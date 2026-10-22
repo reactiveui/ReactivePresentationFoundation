@@ -15,8 +15,8 @@ namespace RPF.Tools
     /// <summary>Plans releases and verifies, signs, and publishes their packages.</summary>
     internal static class Release
     {
-        /// <summary>The private signing session environment variable.</summary>
-        private const string RuntimeDirectory = "XDG_RUNTIME_DIR";
+        /// <summary>The .NET SDK executable used for signing and package operations.</summary>
+        private const string DotNetExecutable = "dotnet";
 
         /// <summary>The number of hexadecimal digits in a SHA256 fingerprint.</summary>
         private const int FingerprintLength = 64;
@@ -133,7 +133,8 @@ namespace RPF.Tools
         {
             string[] expected =
             [
-                "RPF.Core", "RPF.Reactive", "RPF.WindowsBase", "RPF.WindowsBase.Canonical", "RPF.PresentationCore", "RPF.PresentationFramework", "RPF.WindowsBase.Facade", "RPF.System.Xaml", "RPF.Baml",
+                "RPF.Core", "RPF.Reactive", "RPF.WindowsBase", "RPF.WindowsBase.Canonical", "RPF.PresentationCore", "RPF.PresentationFramework",
+                "RPF.WindowsBase.Facade", "RPF.System.Xaml", "RPF.Baml",
                 "RPF.Ribbon",
                 "RPF.PresentationFramework.Aero",
                 "RPF.PresentationFramework.Aero2",
@@ -236,37 +237,22 @@ namespace RPF.Tools
         {
             var packages = Packages(directory, version);
             var fingerprint = Fingerprint();
-            _ = Required("CERTUM_EMAIL");
-            _ = Required("CERTUM_OTP");
-            var module = Required("SSIGN_MODULE");
-            var jar = Required("JSIGN_JAR");
-            if (!OperatingSystem.IsLinux() || !File.Exists(module) || !File.Exists(jar) || module.Contains('\n', StringComparison.Ordinal))
-            {
-                throw new InvalidOperationException("Signing requires Linux and installed signing tools.");
-            }
-
-            var parent = Path.GetFullPath(Required("RUNNER_TEMP"));
-            var session = Path.Combine(parent, $"rpf-ssign-{Guid.NewGuid():N}");
-            _ = Directory.CreateDirectory(session, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
-            var priorRuntime = Environment.GetEnvironmentVariable(RuntimeDirectory);
+            _ = Required("CERTUM_USER_ID");
+            _ = Required("CERTUM_OTP_URI");
+            var session = Directory.CreateTempSubdirectory("rpf-safesign-");
             try
             {
-                Environment.SetEnvironmentVariable(RuntimeDirectory, session);
-                var configuration = Path.Combine(session, "sunpkcs11.conf");
-                await File.WriteAllTextAsync(configuration, $"name = ssign\nlibrary = {module}\nslotListIndex = 0\n");
-                File.SetUnixFileMode(configuration, UnixFileMode.UserRead | UnixFileMode.UserWrite);
                 foreach (var package in packages)
                 {
-                    await SignPayloads(package, session, jar, configuration, fingerprint);
-                    await SignFile(package, jar, configuration);
+                    await SignPayloads(package, session.FullName, fingerprint);
+                    await SignFile(package);
                 }
 
                 await Verify(packages, fingerprint);
             }
             finally
             {
-                Environment.SetEnvironmentVariable(RuntimeDirectory, priorRuntime);
-                Directory.Delete(session, recursive: true);
+                session.Delete(recursive: true);
             }
         }
 
@@ -278,7 +264,7 @@ namespace RPF.Tools
         {
             foreach (var package in packages)
             {
-                await Run("dotnet", ["nuget", "verify", package, "--all", "--certificate-fingerprint", fingerprint]);
+                await Run(DotNetExecutable, ["nuget", "verify", package, "--all", "--certificate-fingerprint", fingerprint]);
                 await VerifyPayloads(package, fingerprint);
             }
         }
@@ -286,11 +272,9 @@ namespace RPF.Tools
         /// <summary>Signs first-party portable executable payloads before author-signing the archive.</summary>
         /// <param name="package">The unsigned package.</param>
         /// <param name="session">The private signing directory.</param>
-        /// <param name="jar">The jsign executable archive.</param>
-        /// <param name="configuration">The PKCS11 configuration.</param>
         /// <param name="fingerprint">The expected Certum certificate fingerprint.</param>
         /// <returns>A task completing after payload signatures are verified and stored.</returns>
-        private static async Task SignPayloads(string package, string session, string jar, string configuration, string fingerprint)
+        private static async Task SignPayloads(string package, string session, string fingerprint)
         {
             await using var archive = await ZipFile.OpenAsync(package, ZipArchiveMode.Update, CancellationToken.None);
             foreach (var entry in Payloads(archive))
@@ -298,7 +282,7 @@ namespace RPF.Tools
                 var path = Path.Combine(session, $"{Guid.NewGuid():N}.dll");
                 entry.ExtractToFile(path);
                 var identity = AssemblyIdentity(path);
-                await SignFile(path, jar, configuration);
+                await SignFile(path);
                 if (!string.Equals(identity, AssemblyIdentity(path), StringComparison.Ordinal))
                 {
                     throw new InvalidDataException("Authenticode signing changed the assembly or strong-name identity.");
@@ -442,17 +426,14 @@ namespace RPF.Tools
             return $"{reader.GetString(assembly.Name)}|{assembly.Version}|{reader.GetGuid(module.Mvid)}|{Convert.ToHexString(reader.GetBlobBytes(assembly.PublicKey))}|{signature}";
         }
 
-        /// <summary>Signs a PE or NuGet file using the same private remote session.</summary>
+        /// <summary>Signs a PE or NuGet file using the pinned local SafeSign tool.</summary>
         /// <param name="path">The executable or package.</param>
-        /// <param name="jar">The jsign executable archive.</param>
-        /// <param name="configuration">The PKCS11 configuration.</param>
-        /// <returns>A task completing when jsign succeeds.</returns>
-        private static async Task SignFile(string path, string jar, string configuration)
+        /// <returns>A task completing when SafeSign succeeds.</returns>
+        private static async Task SignFile(string path)
         {
             await Run(
-                "java",
-                ["-jar", jar, "--storetype", "PKCS11", "--keystore", configuration, "--storepass", string.Empty,
-                "--alg", "SHA-256", "--tsmode", "RFC3161", "--tsaurl", "http://time.certum.pl", "--replace", path]);
+                DotNetExecutable,
+                ["tool", "run", "safesign", "--", "sign", path, "--provider", "certum", "--hash", "SHA256", "--timestamp-url", "http://time.certum.pl"]);
         }
 
         /// <summary>Checks Authenticode content, trust, timestamp, and signer fingerprint.</summary>
@@ -475,7 +456,7 @@ namespace RPF.Tools
             var key = Required("NUGET_API_KEY");
             foreach (var package in packages)
             {
-                await Run("dotnet", ["nuget", "push", package, "--source", "https://api.nuget.org/v3/index.json", "--api-key", key, "--skip-duplicate"]);
+                await Run(DotNetExecutable, ["nuget", "push", package, "--source", "https://api.nuget.org/v3/index.json", "--api-key", key, "--skip-duplicate"]);
             }
         }
 
@@ -552,7 +533,7 @@ namespace RPF.Tools
         /// <returns>The redacted text.</returns>
         private static string Redact(string value)
         {
-            foreach (var variable in new[] { "CERTUM_EMAIL", "CERTUM_OTP", "CERTUM_CERT_FINGERPRINT", "NUGET_API_KEY", "GH_TOKEN" })
+            foreach (var variable in new[] { "CERTUM_USER_ID", "CERTUM_OTP_URI", "CERTUM_CERT_FINGERPRINT", "NUGET_API_KEY", "GH_TOKEN" })
             {
                 var secret = Environment.GetEnvironmentVariable(variable);
                 if (!string.IsNullOrEmpty(secret))

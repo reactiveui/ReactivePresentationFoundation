@@ -47,8 +47,8 @@ The workflow preserves the existing secret names:
 
 | Secret | Purpose |
 | --- | --- |
-| `CERTUM_USER_ID` | Certum account identifier, mapped to `CERTUM_EMAIL` for ssign |
-| `CERTUM_OTP_URI` | Certum OTP URI, mapped to `CERTUM_OTP` for ssign |
+| `CERTUM_USER_ID` | Certum account identifier passed directly to SafeSign |
+| `CERTUM_OTP_URI` | Certum TOTP seed or OTP URI passed directly to SafeSign |
 | `CERTUM_CERT_FINGERPRINT` | SHA256 fingerprint of the expected signing certificate |
 | `NUGET_USER` | NuGet account for OIDC trusted publishing |
 
@@ -64,12 +64,13 @@ or creating a tag or public release. Enable publication only after configuring
 the NuGet publisher. The independent `createGitHubRelease` option is also disabled
 by default and can explicitly create a tagged GitHub release from the signed set.
 
-The copied `setup-ssign` action installs checksum-verified, pinned ssign and jsign
-downloads. `tools/Release.cs` creates a private temporary Linux runtime directory,
-signs first-party PE payloads and packages sequentially using the Certum remote
-session and an RFC3161 timestamp, verifies every package against the configured
-certificate, and removes the session cache even on failure. The twenty-two identities and their planned
-version are checked before signing, publication, and release creation.
+`setup-safesign` restores SafeSign 1.0.0 from `.config/dotnet-tools.json`.
+`tools/Release.cs` signs first-party PE payloads and packages sequentially through
+SafeSign's direct Certum cloud provider, using SHA256 and an RFC3161 timestamp.
+It verifies every package against the configured certificate and removes extracted
+payload files even on failure. Package identities and their planned version are
+checked before signing, publication, and release creation. Signing no longer
+requires a desktop application, signing container, Java signer or PKCS11 middleware.
 
 When enabled, publication downloads the immutable `signed-nuget` artifact and verifies the full
 set again. When `createGitHubRelease` is enabled, the workflow verifies signatures
@@ -98,8 +99,9 @@ The [plugin release helper](../tools/PluginRelease.cs) validates their package
 identities, version metadata, bundled host and canonical branding before signing.
 The compiler is bundled tooling and has no separate NuGet release identity. The planned twenty-two-package set adds `RPF.WindowsBase.Canonical`, keeps `RPF.WindowsBase` as a legacy shim and makes `RPF.WindowsBase.Facade` dependency-only. It includes the optional `RPF.Ribbon` value/converter/enum package and the BCL-only `RPF.Input.Manipulations` Manipulator2D package. Ribbon UI and manipulation/inertia processors remain outside their implemented scope.
 
-The plugin job uses the existing Certum secret names and PKCS11 module supplied
-by `setup-ssign`. It publishes a separate `signed-plugins` artifact:
+The plugin job uses the existing Certum secret names with the SafeSign provider.
+Managed C# adapters preserve the native JetBrains ZIP signature and detached VSCE
+CMS signature formats. It publishes a separate `signed-plugins` artifact:
 
 | Output | Verification |
 | --- | --- |
@@ -135,18 +137,18 @@ defined by the helper and workflow.
 
 ## Credential-free runtime verification
 
-`SigningRuntime` builds the release helper and validates the pinned ssign/jsign
-installation without authenticating or signing. It also retains the copied
-prebuilt Certum runtime check (`ghcr.io/reactiveui/certum-signer:latest`) for the
-legacy desktop signing dependencies. The release workflow uses ssign directly,
-so that container is a compatibility check rather than a release dependency.
-Changes to either setup action trigger this workflow. Manually dispatching
+`SigningRuntime` restores the pinned SafeSign tool, builds the release drivers,
+runs the managed signing TUnit tests, and exercises both plugin signature formats
+and tamper rejection with an ephemeral local certificate. It does not authenticate
+to Certum. Changes to the signer setup, adapters or tests trigger this workflow. Manually dispatching
 `SigningRuntime` is safe without release secrets; manually dispatching
 `BuildDeploy` signs and uploads verified NuGet packages and IDE plugin archives as separate GitHub Actions artifacts.
 NuGet publication requires the explicit `publishNuget` option; tag and GitHub
 release creation requires `createGitHubRelease`.
 
-The actions and release setup originate from CrissCross under the MIT license;
-see `.github/actions/NOTICE.md` for attribution.
+The managed provider and CLI are supplied by [SafeSign](https://github.com/glennawatson/SafeSign)
+under the MIT license. Plugin signatures retain their existing certificate lifetime
+policy and are not RFC3161 timestamped. Node remains necessary for VSCE manifests;
+Java is required only by the Rider plugin build.
 
 The [foundation migration](foundation-ownership.md) is installed in the main working tree and passes its separately pinned managed package and final changed-tool gates. Actual main net10.0 WindowsBase build, 759/759 tests, bounded source/output context binding and mechanical source-only archive checks pass. Fresh independent archive review V2901 and scoped managed acceptance pass. Its eight runtime packages plus the ninth SDK package are not a complete twenty-two-package native release; the recording-runner pack-loop tests produce no packages. Historical twenty-one-package receipts retain their frozen actors and counts.

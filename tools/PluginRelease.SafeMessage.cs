@@ -12,7 +12,7 @@ internal static partial class PluginRelease
     /// <returns>The requested release value.</returns>
     private static string SafeMessage(string message)
     {
-        foreach (var name in new[] { "CERTUM_EMAIL", "CERTUM_OTP", CertificateFingerprint })
+        foreach (var name in new[] { "CERTUM_USER_ID", "CERTUM_OTP_URI", CertificateFingerprint })
         {
             if (Environment.GetEnvironmentVariable(name) is { Length: > 0 } value)
             {

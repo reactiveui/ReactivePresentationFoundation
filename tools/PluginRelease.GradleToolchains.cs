@@ -13,7 +13,7 @@ internal static partial class PluginRelease
     private static void AddGradleToolchains(List<string> arguments, string? localRider)
     {
         var paths = new HashSet<string>(StringComparer.Ordinal);
-        foreach (var name in new[] { "RPF_BUILD_JAVA_HOME", "JAVA_HOME_25_X64", "JAVA_HOME", "RPF_SIGNING_JAVA_HOME", "JAVA_HOME_21_X64" })
+        foreach (var name in new[] { "RPF_BUILD_JAVA_HOME", "JAVA_HOME_25_X64", "JAVA_HOME", "RPF_GRADLE_JAVA_HOME", "JAVA_HOME_21_X64" })
         {
             AddJavaHome(paths, Environment.GetEnvironmentVariable(name));
         }

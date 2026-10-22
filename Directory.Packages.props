@@ -13,6 +13,9 @@
     <PackageVersion Include="ReactiveUI.Primitives" Version="9.0.0" />
     <PackageVersion Include="AngleSharp" Version="1.8.5" />
     <PackageVersion Include="TUnit" Version="1.75.0" />
+    <PackageVersion Include="SafeSign.Signing" Version="1.0.0" />
+    <PackageVersion Include="SafeSign.Providers" Version="1.0.0" />
+    <PackageVersion Include="System.Security.Cryptography.Pkcs" Version="10.0.13" />
     <PackageVersion Include="Tmds.DBus.Protocol" Version="0.95.1" />
     <PackageVersion Include="BenchmarkDotNet" Version="0.15.8" />
     <PackageVersion Include="System.Configuration.ConfigurationManager" Version="10.0.13" />

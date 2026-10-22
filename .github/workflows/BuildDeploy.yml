@@ -87,17 +87,18 @@ jobs:
           path: signed
       - name: Install Authenticode verifier
         run: sudo apt-get update && sudo apt-get install -y osslsigncode
-      - name: Setup Certum ssign and jsign
-        id: signing-tools
-        uses: ./.github/actions/setup-ssign
+      - name: Install SafeSign runtime
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+      - name: Setup pinned SafeSign
+        uses: ./.github/actions/setup-safesign
       - name: Sign all packages and verify author certificate
         env:
           RELEASE_VERSION: ${{ needs.plan.outputs.version }}
-          CERTUM_EMAIL: ${{ secrets.CERTUM_USER_ID }}
-          CERTUM_OTP: ${{ secrets.CERTUM_OTP_URI }}
+          CERTUM_USER_ID: ${{ secrets.CERTUM_USER_ID }}
+          CERTUM_OTP_URI: ${{ secrets.CERTUM_OTP_URI }}
           CERTUM_CERT_FINGERPRINT: ${{ secrets.CERTUM_CERT_FINGERPRINT }}
-          SSIGN_MODULE: ${{ steps.signing-tools.outputs.module-path }}
-          JSIGN_JAR: ${{ steps.signing-tools.outputs.jsign-jar }}
         run: dotnet run tools/Release.cs -- sign signed "$RELEASE_VERSION"
       - uses: actions/upload-artifact@v7
         with:
@@ -124,28 +125,28 @@ jobs:
           node-version: '22'
           cache: npm
           cache-dependency-path: Plugins/RPF.VSCode/package-lock.json
-      - name: Setup the supported plugin signing JDK
-        id: plugin-signing-java
+      - name: Setup Gradle runtime
+        id: gradle-java
         uses: actions/setup-java@v6.1.0
         with:
           distribution: temurin
           java-version: '21'
-      - name: Setup Certum and Java
-        id: signing-tools
-        uses: ./.github/actions/setup-ssign
+      - name: Setup Rider compiler toolchain
+        uses: actions/setup-java@v6.1.0
+        with:
+          distribution: temurin
+          java-version: '25'
       - name: Build branded IDE packages with the release version
         env:
-          RPF_SIGNING_JAVA_HOME: ${{ steps.plugin-signing-java.outputs.path }}
+          RPF_GRADLE_JAVA_HOME: ${{ steps.gradle-java.outputs.path }}
           RELEASE_VERSION: ${{ needs.plan.outputs.version }}
         run: dotnet run tools/PluginRelease.cs -- build artifacts/plugins "$RELEASE_VERSION"
       - name: Sign IDE package formats and verify their author and contents
         env:
-          RPF_SIGNING_JAVA_HOME: ${{ steps.plugin-signing-java.outputs.path }}
           RELEASE_VERSION: ${{ needs.plan.outputs.version }}
-          CERTUM_EMAIL: ${{ secrets.CERTUM_USER_ID }}
-          CERTUM_OTP: ${{ secrets.CERTUM_OTP_URI }}
+          CERTUM_USER_ID: ${{ secrets.CERTUM_USER_ID }}
+          CERTUM_OTP_URI: ${{ secrets.CERTUM_OTP_URI }}
           CERTUM_CERT_FINGERPRINT: ${{ secrets.CERTUM_CERT_FINGERPRINT }}
-          SSIGN_MODULE: ${{ steps.signing-tools.outputs.module-path }}
         run: dotnet run tools/PluginRelease.cs -- sign artifacts/plugins "$RELEASE_VERSION"
       - uses: actions/upload-artifact@v7
         with:
@@ -216,13 +217,13 @@ jobs:
         with:
           name: signed-plugins
           path: artifacts/plugins/signed
+      - name: Install managed plugin verifier runtime
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
       - uses: actions/setup-node@v7
         with:
           node-version: '22'
-      - uses: actions/setup-java@v6.1.0
-        with:
-          distribution: temurin
-          java-version: '21'
       - name: Install locked VSCE verifier
         working-directory: Plugins/RPF.VSCode
         run: npm ci

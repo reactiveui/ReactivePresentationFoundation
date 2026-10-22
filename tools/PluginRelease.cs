@@ -24,9 +24,9 @@
 #:include PluginRelease.RequireNative.cs
 #:include PluginRelease.CopyBranding.cs
 #:include PluginRelease.CheckIcon.cs
-#:include PluginRelease.Signer.cs
+#:include PluginRelease.SignatureAdapter.cs
 #:include PluginRelease.Vsce.cs
-#:include PluginRelease.Java.cs
+#:include PluginRelease.BuildJava.cs
 #:include PluginRelease.Prepend.cs
 #:include PluginRelease.NpmInstall.cs
 #:include PluginRelease.Required.cs
@@ -45,9 +45,6 @@ namespace RPF.Tools
 
         /// <summary>The branding svg.</summary>
         private const string BrandingSvg = "rpf-icon.svg";
-
-        /// <summary>The runtime directory.</summary>
-        private const string RuntimeDirectory = "XDG_RUNTIME_DIR";
 
         /// <summary>The node executable.</summary>
         private const string NodeExecutable = "node";
@@ -73,9 +70,6 @@ namespace RPF.Tools
         /// <summary>The build operation.</summary>
         private const string BuildOperation = "build";
 
-        /// <summary>The signer hash.</summary>
-        private const string SignerHash = "FCDEF5857C53751FFA7E4EEB61980BA88AB10E028B2561DBA4D23A59A48256DC";
-
         /// <summary>The root.</summary>
         private static readonly string Root = Directory.GetCurrentDirectory();
 
@@ -84,9 +78,6 @@ namespace RPF.Tools
 
         /// <summary>The rider.</summary>
         private static readonly string Rider = Path.Combine(Root, "Plugins", "RPF.Rider");
-
-        /// <summary>The client.</summary>
-        private static readonly HttpClient Client = new();
 
         /// <summary>Executes a release operation without exposing signing secrets.</summary>
         /// <param name="arguments">The arguments value.</param>
@@ -107,21 +98,17 @@ namespace RPF.Tools
                 {
                     ValidatePackages(Path.Combine(directory, "unsigned"), version);
                 }
+                else if (arguments[0] == "self-test")
+                {
+                    await SelfTest(directory, version);
+                }
+                else if (arguments[0] == "sign")
+                {
+                    await Sign(directory, version);
+                }
                 else
                 {
-                    var jar = await Signer();
-                    if (arguments[0] == "self-test")
-                    {
-                        await SelfTest(directory, version, jar);
-                    }
-                    else if (arguments[0] == "sign")
-                    {
-                        await Sign(directory, version, jar);
-                    }
-                    else
-                    {
-                        await Verify(Path.Combine(directory, "signed"), version, jar);
-                    }
+                    await Verify(Path.Combine(directory, "signed"), version);
                 }
 
                 return 0;

@@ -13,9 +13,8 @@ internal static partial class PluginRelease
     /// <summary>Exercises both signature formats and tamper rejection.</summary>
     /// <param name="directory">The directory value.</param>
     /// <param name="version">The version value.</param>
-    /// <param name="jar">The jar value.</param>
     /// <returns>A task completing with the release result.</returns>
-    private static async Task SelfTest(string directory, string version, string jar)
+    private static async Task SelfTest(string directory, string version)
     {
         if (Directory.Exists(directory))
         {
@@ -30,14 +29,14 @@ internal static partial class PluginRelease
 
         await Vsce([GenerateManifest, PackagePathOption, vsix, OutputOption, $"{vsix}.manifest"]);
         var certificatePath = Path.Combine(directory, AuthorCertificate);
-        await Java(jar, ["self-test-sign", $"{vsix}.manifest", $"{vsix}.p7s", unsignedZip, signedZip, certificatePath]);
+        await SignatureAdapter(["self-test-sign", $"{vsix}.manifest", $"{vsix}.p7s", unsignedZip, signedZip, certificatePath]);
         using var certificate = X509Certificate2.CreateFromPem(await File.ReadAllTextAsync(certificatePath));
         var priorFingerprint = Environment.GetEnvironmentVariable(CertificateFingerprint);
         Environment.SetEnvironmentVariable(CertificateFingerprint, certificate.GetCertHashString(HashAlgorithmName.SHA256));
         try
         {
-            await Verify(directory, version, jar);
-            await RejectTampering(directory, version, jar, vsix, signedZip);
+            await Verify(directory, version);
+            await RejectTampering(directory, version, vsix, signedZip);
             await Console.Out.WriteLineAsync("Signing runtime self-check passed: both formats verify and reject tampering.");
         }
         finally

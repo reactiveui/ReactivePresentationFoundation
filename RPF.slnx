@@ -1,6 +1,8 @@
 <Solution>
   <Folder Name="/tools/">
     <Project Path="tools/RPF.BuildTools/RPF.BuildTools.csproj" />
+    <Project Path="tools/RPF.Signing/RPF.Signing.csproj" />
+    <Project Path="tools/RPF.Signing.Tests/RPF.Signing.Tests.csproj" />
   </Folder>
   <Folder Name="/benchmarks/">
     <Project Path="benchmarks/RPF.Control.Benchmarks/RPF.Control.Benchmarks.csproj" />

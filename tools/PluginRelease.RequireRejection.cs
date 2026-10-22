@@ -10,14 +10,13 @@ internal static partial class PluginRelease
     /// <summary>Validates and prepares release data for RequireRejection.</summary>
     /// <param name="directory">The directory value.</param>
     /// <param name="version">The version value.</param>
-    /// <param name="jar">The jar value.</param>
     /// <param name="scenario">The scenario value.</param>
     /// <returns>A task completing with the release result.</returns>
-    private static async Task RequireRejection(string directory, string version, string jar, string scenario)
+    private static async Task RequireRejection(string directory, string version, string scenario)
     {
         try
         {
-            await Verify(directory, version, jar);
+            await Verify(directory, version);
         }
         catch (Exception error) when (error is InvalidDataException or InvalidOperationException)
         {

@@ -268,7 +268,11 @@ public sealed class ReleaseTests
         }
 
         start.Environment["GITHUB_OUTPUT"] = Path.Combine(directory, OutputFile);
-        foreach (var credential in new[] { "CERTUM_EMAIL", "CERTUM_OTP", "CERTUM_CERT_FINGERPRINT", "NUGET_API_KEY", "GH_TOKEN" })
+        foreach (var credential in new[]
+        {
+            "CERTUM_USER_ID", "CERTUM_OTP_URI", "CERTUM_SIMPLYSIGN_EMAIL", "CERTUM_SIMPLYSIGN_TOTP_SECRET", "CERTUM_SIMPLYSIGN_OTP",
+            "CERTUM_SIMPLYSIGN_REFRESH_TOKEN", "CERTUM_SIMPLYSIGN_ACCESS_TOKEN", "CERTUM_CERT_FINGERPRINT", "NUGET_API_KEY", "GH_TOKEN",
+        })
         {
             _ = start.Environment.Remove(credential);
         }

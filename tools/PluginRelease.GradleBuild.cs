@@ -30,6 +30,6 @@ internal static partial class PluginRelease
         }
 
         AddGradleToolchains(arguments, localRider);
-        return Run(SigningJava(), arguments, Rider);
+        return Run(BuildJava(), arguments, Rider);
     }
 }

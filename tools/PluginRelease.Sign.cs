@@ -10,37 +10,24 @@ internal static partial class PluginRelease
     /// <summary>Signs verified packages with the Certum hardware identity.</summary>
     /// <param name="directory">The directory value.</param>
     /// <param name="version">The version value.</param>
-    /// <param name="jar">The jar value.</param>
     /// <returns>A task completing with the release result.</returns>
-    private static async Task Sign(string directory, string version, string jar)
+    private static async Task Sign(string directory, string version)
     {
         var unsigned = Path.Combine(directory, "unsigned");
         ValidatePackages(unsigned, version);
-        _ = Required("CERTUM_EMAIL");
-        _ = Required("CERTUM_OTP");
+        _ = Required("CERTUM_USER_ID");
+        _ = Required("CERTUM_OTP_URI");
         _ = Required(CertificateFingerprint);
-        var module = Required("SSIGN_MODULE");
-        if (!OperatingSystem.IsLinux() || !File.Exists(module) || module.Contains('\n', StringComparison.Ordinal))
-        {
-            throw new InvalidOperationException("Signing requires Linux and the installed Certum PKCS11 module.");
-        }
-
         var signed = Path.Combine(directory, "signed");
         if (Directory.Exists(signed))
         {
             throw new IOException("Signed output already exists; use a fresh release directory.");
         }
 
-        var session = Path.Combine(Path.GetFullPath(Required("RUNNER_TEMP")), $"rpf-plugin-sign-{Guid.NewGuid():N}");
-        _ = Directory.CreateDirectory(session, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
-        var previousRuntime = Environment.GetEnvironmentVariable(RuntimeDirectory);
+        var session = Directory.CreateTempSubdirectory("rpf-plugin-sign-");
         try
         {
-            Environment.SetEnvironmentVariable(RuntimeDirectory, session);
-            var configuration = Path.Combine(session, "pkcs11.cfg");
-            await File.WriteAllTextAsync(configuration, $"name = RpfPlugins\nlibrary = {module}\nslotListIndex = 0\n");
-            File.SetUnixFileMode(configuration, UnixFileMode.UserRead | UnixFileMode.UserWrite);
-            var staging = Path.Combine(session, "verified");
+            var staging = Path.Combine(session.FullName, "verified");
             _ = Directory.CreateDirectory(staging);
             var vsix = $"rpf-xaml-designer-{version}.vsix";
             var zip = $"rpf-rider-{version}.zip";
@@ -48,9 +35,9 @@ internal static partial class PluginRelease
             var manifest = Path.Combine(staging, $"{vsix}.manifest");
             await Vsce([GenerateManifest, PackagePathOption, Path.Combine(staging, vsix), OutputOption, manifest]);
             var certificate = Path.Combine(staging, AuthorCertificate);
-            await Java(jar, ["sign-cms", manifest, Path.Combine(staging, $"{vsix}.p7s"), configuration, certificate]);
-            await Java(jar, ["sign-zip", Path.Combine(unsigned, zip), Path.Combine(staging, zip), configuration, certificate]);
-            await Verify(staging, version, jar);
+            await SignatureAdapter(["sign-cms", manifest, Path.Combine(staging, $"{vsix}.p7s"), certificate]);
+            await SignatureAdapter(["sign-zip", Path.Combine(unsigned, zip), Path.Combine(staging, zip), certificate]);
+            await Verify(staging, version);
             _ = Directory.CreateDirectory(signed);
             foreach (var file in Directory.GetFiles(staging))
             {
@@ -59,8 +46,7 @@ internal static partial class PluginRelease
         }
         finally
         {
-            Environment.SetEnvironmentVariable(RuntimeDirectory, previousRuntime);
-            Directory.Delete(session, recursive: true);
+            session.Delete(recursive: true);
         }
     }
 }

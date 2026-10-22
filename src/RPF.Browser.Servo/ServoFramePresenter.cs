@@ -19,7 +19,7 @@ public sealed class ServoFramePresenter : System.Windows.FrameworkElement
             static (owner, args) => ((ServoFramePresenter)owner).OnFrameChanged((ServoFrame?)args.OldValue, (ServoFrame?)args.NewValue)));
 
     /// <summary>The immutable presentation copy used for drawing.</summary>
-    private RPF.Presentation.RgbaBitmapSource? _source;
+    private RgbaBitmapSource? _source;
 
     /// <summary>Gets or sets the latest Servo frame.</summary>
     public ServoFrame? Frame
