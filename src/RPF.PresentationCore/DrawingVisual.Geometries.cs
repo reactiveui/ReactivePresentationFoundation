@@ -19,6 +19,11 @@ public partial class DrawingVisual
                 DrawingResourceGraph.Validate(resource.Drawing);
                 _ = geometries.Add(resource.Drawing);
             }
+            else if (command is RPF.Presentation.TransformDrawCommand { Transform: { } transform })
+            {
+                transform.VerifyAccess();
+                _ = geometries.Add(transform);
+            }
             else if (command is ClipDrawCommand { Geometry: { } geometry })
             {
                 geometry.VerifyAccess();

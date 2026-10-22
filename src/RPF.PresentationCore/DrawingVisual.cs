@@ -62,6 +62,11 @@ public partial class DrawingVisual : Visual
     {
         foreach (var command in commands)
         {
+            if (command is RPF.Presentation.OpacityDrawCommand opacity)
+            {
+                opacity.OpacityClock?.VerifyAccess();
+            }
+
             if (command is ImageDrawCommand image)
             {
                 image.RectangleClock?.VerifyAccess();
@@ -224,6 +229,7 @@ public partial class DrawingVisual : Visual
 
                 var clock = command switch
                 {
+                    RPF.Presentation.OpacityDrawCommand opacity => opacity.OpacityClock,
                     ImageDrawCommand image => image.RectangleClock,
                     VideoDrawCommand movie => movie.RectangleClock,
                     _ => null,

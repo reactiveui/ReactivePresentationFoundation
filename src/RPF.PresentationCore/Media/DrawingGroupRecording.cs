@@ -16,9 +16,8 @@ internal static class DrawingGroupRecording
         scopes.Push(root);
         foreach (var command in commands)
         {
-            if (command is ClipDrawCommand clip)
+            if (CreateScope(command) is { } scope)
             {
-                DrawingGroup scope = new() { ClipGeometry = clip.Geometry ?? new RectangleGeometry(clip.Rect) };
                 scopes.Peek().Children.Add(scope);
                 scopes.Push(scope);
             }
@@ -38,6 +37,35 @@ internal static class DrawingGroupRecording
         }
 
         return root.Children;
+    }
+
+    /// <summary>Creates a group for a scope transition, or null for a leaf or pop.</summary>
+    /// <param name="command">The retained command.</param>
+    /// <returns>The new state group when this command pushes state.</returns>
+    private static DrawingGroup? CreateScope(DrawCommand command)
+    {
+        if (command is ClipDrawCommand clip)
+        {
+            return new() { ClipGeometry = clip.Geometry ?? new RectangleGeometry(clip.Rect) };
+        }
+
+        if (command is RPF.Presentation.TransformDrawCommand transform)
+        {
+            return new() { Transform = transform.Transform };
+        }
+
+        if (command is not RPF.Presentation.OpacityDrawCommand opacity)
+        {
+            return null;
+        }
+
+        DrawingGroup scope = new() { Opacity = opacity.Opacity };
+        if (opacity.OpacityClock is { } clock)
+        {
+            scope.ApplyAnimationClock(DrawingGroup.OpacityProperty, clock);
+        }
+
+        return scope;
     }
 
     /// <summary>Creates a retained resource for a supported leaf command.</summary>

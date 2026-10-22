@@ -112,7 +112,7 @@ public partial class DrawingRecorder : DrawingContext
     public override void Pop()
     {
         VerifyApiNonstructuralChange();
-        _commands.Add(new PopDrawCommand());
+        RecordState(new PopDrawCommand());
     }
 
     /// <summary>Pushes a geometry clip through the canonical WPF drawing API.</summary>
@@ -120,8 +120,14 @@ public partial class DrawingRecorder : DrawingContext
     public override void PushClip(Geometry clipGeometry)
     {
         VerifyApiNonstructuralChange();
-        ArgumentNullException.ThrowIfNull(clipGeometry);
-        _commands.Add(new ClipDrawCommand(clipGeometry.Bounds, clipGeometry));
+        if (clipGeometry is null)
+        {
+            RecordState(new TransformDrawCommand(null));
+            return;
+        }
+
+        clipGeometry.VerifyAccess();
+        RecordState(new ClipDrawCommand(clipGeometry.Bounds, clipGeometry));
     }
 
     /// <summary>Records formatted text.</summary>
@@ -160,7 +166,7 @@ public partial class DrawingRecorder : DrawingContext
     internal new void RecordClip(Rect rectangle)
     {
         VerifyApiNonstructuralChange();
-        _commands.Add(new ClipDrawCommand(rectangle));
+        RecordState(new ClipDrawCommand(rectangle));
     }
 
     /// <summary>Replays retained live-source drawing identity without capturing a transient native pointer.</summary>
@@ -168,7 +174,7 @@ public partial class DrawingRecorder : DrawingContext
     internal void Record(DrawCommand command)
     {
         VerifyApiNonstructuralChange();
-        _commands.Add(command);
+        RecordState(command);
     }
 
     /// <summary>Publishes the recorder during explicit disposal.</summary>
@@ -194,6 +200,11 @@ public partial class DrawingRecorder : DrawingContext
         if (!disposing)
         {
             return;
+        }
+
+        while (_stateDepth > 0)
+        {
+            RecordState(new PopDrawCommand());
         }
 
         _complete?.Invoke(_commands.ToArray());

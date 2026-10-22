@@ -51,6 +51,7 @@ internal static class VisualInkBounds
             // closing it never attaches geometry, brush, video, or visual observers.
             using RPF.Presentation.DrawingRecorder context = new() { IncludeHiddenContent = true };
             visual.RenderDrawing(context);
+            context.Close();
             var bounds = visual is Media3D.Viewport3DVisual viewport
                 ? viewport.ContentBounds
                 : DrawingVisual.MeasureCommandBounds(context.Commands);

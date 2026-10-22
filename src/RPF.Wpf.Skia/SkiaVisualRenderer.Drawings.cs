@@ -85,18 +85,14 @@ public sealed partial class SkiaVisualRenderer
     /// <param name="group">The retained group.</param>
     private static void ValidateDrawingGroup(DrawingGroup group)
     {
-        if (group.OpacityMask is not null || group.BitmapEffect is not null
-            || (group.GuidelineSet is { } guidelines && (guidelines.GuidelinesX.Count != 0 || guidelines.GuidelinesY.Count != 0)))
-        {
-            throw new NotSupportedException("Drawing-image opacity masks, guidelines and legacy bitmap effects are not supported by this backend.");
-        }
-
-        if (double.IsFinite(group.Opacity))
+        var unsupported = group.OpacityMask is not null || group.BitmapEffect is not null
+            || (group.GuidelineSet is { } guidelines && (guidelines.GuidelinesX.Count != 0 || guidelines.GuidelinesY.Count != 0));
+        if (!unsupported)
         {
             return;
         }
 
-        throw new NotSupportedException("Drawing-image opacity must be finite.");
+        throw new NotSupportedException("Drawing-image opacity masks, guidelines and legacy bitmap effects are not supported by this backend.");
     }
 
     /// <summary>Maps a prevalidated drawing's content bounds to its image destination.</summary>
@@ -183,7 +179,7 @@ public sealed partial class SkiaVisualRenderer
     /// <param name="group">The retained group.</param>
     private static void PaintDrawingGroup(SKCanvas canvas, DrawingGroup group)
     {
-        if (group.Opacity <= 0 || group.Children is not { } children)
+        if (!(group.Opacity > 0) || group.Children is not { } children)
         {
             return;
         }

@@ -6,6 +6,8 @@ The [current baseline](api-parity-baseline.md) records 9,604 SDK-signature and 9
 
 ## Current bounded work — 22 October 2026
 
+The [drawing state scope delivery](validation/drawing-state-scopes-2026-10-22/README.md) adds canonical PushTransform and both PushOpacity slots, live resources/clocks, mixed clip-coordinate restoration, group compositing, immediate underflow rejection and automatic closing. Recorder bookkeeping avoids a second stack and full opacity avoids a layer. All 190 selected Linux cases pass; DrawingContext now has four missing operations and zero extra declared rows. Conservative bounds and composite resource hit limitations remain explicit.
+
 The [animated image delivery](validation/draw-image-animated-2026-10-22/README.md) adds canonical animated DrawImage, live destination bounds/hits/query conversion and bitmap/vector playback, plus WPF null-image no-op ordering. Image/video clock observers share deduplication and rollback ownership. All 134 selected Linux cases pass; the DrawingContext comparison now has seven missing operations and zero extra rows. [Drawing state prerequisites](drawing-state-prerequisites.md) record remaining stack, transform and group-opacity work without adding placeholder methods.
 
 The [animated rectangle delivery](validation/drawing-animated-rectangles-2026-10-22/README.md) adds the canonical animated DrawRectangle/DrawRoundedRectangle slots, live typed clocks and independent query geometry. It also fixes static and geometry Skia corner radii to use WPF's independent absolute clamp. All 99 selected Linux tests pass; the current DrawingContext comparison has eight missing operations and zero extra rows.

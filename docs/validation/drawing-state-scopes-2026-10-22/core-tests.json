@@ -1,0 +1,77 @@
+{
+  "total": 64,
+  "results": [
+    {
+      "name": "rpf-state-core-DrawDrawingTests",
+      "total": 3,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "rpf-state-core-DrawingAnimatedImageTests",
+      "total": 3,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "rpf-state-core-DrawingAnimatedRectangleTests",
+      "total": 4,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "rpf-state-core-DrawingContextFacadeTests",
+      "total": 5,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "rpf-state-core-DrawingGroupTests",
+      "total": 4,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "rpf-state-core-DrawingStateScopeEdgeTests",
+      "total": 3,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "rpf-state-core-DrawingStateScopeShapeHitsTests",
+      "total": 3,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "rpf-state-core-DrawingStateScopeTests",
+      "total": 7,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "rpf-state-core-DrawingVisualInkTests",
+      "total": 16,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "rpf-state-core-FrameworkExtensibleLifecycleTests",
+      "total": 6,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "rpf-state-core-RetainedOnRenderTests",
+      "total": 6,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "rpf-state-core-VisualTreeHelperDrawingTests",
+      "total": 4,
+      "failed": 0,
+      "skipped": 0
+    }
+  ]
+}

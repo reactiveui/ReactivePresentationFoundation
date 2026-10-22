@@ -1,12 +1,13 @@
 # Remaining drawing state operations
 
-The remaining DrawingContext state APIs need coordinated recording, conversion,
-bounds, hit-test and playback work. Adding renderer-only PushTransform or
-PushOpacity commands would make the current clip-only ink stack interpret their
-Pops as clip restoration. These APIs have not been added as placeholders.
+PushTransform and both PushOpacity overloads are now delivered through coordinated
+recording, conversion, bounds, point-hit and playback changes; see
+[drawing state scopes](drawing-state-scopes.md). The original clip-only ink stack
+has been replaced with matrix/clip snapshots for mixed scopes. Remaining mask,
+guideline and legacy-effect operations must preserve this shared stack discipline.
 
-The next implementation should use a shared typed state stack, retain Transform
-identity and opacity clocks, reject Pop underflow and automatically balance open
+The implementation uses shared scope bookkeeping, retains Transform
+identity and opacity clocks, rejects Pop underflow and automatically balances open
 scopes when closing. Null/identity transforms and opacity one still establish a
 logical scope. Drawing-tree queries must produce nested DrawingGroups preserving
 the resources and clocks.

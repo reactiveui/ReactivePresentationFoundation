@@ -253,6 +253,65 @@ public sealed partial class SkiaVisualRenderer
         }
     }
 
+    /// <summary>Applies a retained state transition to the backend canvas.</summary>
+    /// <param name="canvas">The current canvas.</param>
+    /// <param name="command">The state command.</param>
+    private static void ApplyDrawingState(SKCanvas canvas, DrawCommand command)
+    {
+        if (command is ClipDrawCommand clip)
+        {
+            PushClip(canvas, clip);
+        }
+        else if (command is TransformDrawCommand transform)
+        {
+            PushDrawingTransform(canvas, transform);
+        }
+        else if (command is OpacityDrawCommand opacity)
+        {
+            PushDrawingOpacity(canvas, opacity);
+        }
+        else if (command is PopDrawCommand)
+        {
+            canvas.Restore();
+        }
+        else
+        {
+            throw new NotSupportedException($"Drawing command '{command.GetType().FullName}' is not supported by this backend.");
+        }
+    }
+
+    /// <summary>Saves a logical scope and applies its current transformation.</summary>
+    /// <param name="canvas">The current canvas.</param>
+    /// <param name="command">The transformation command.</param>
+    private static void PushDrawingTransform(SKCanvas canvas, TransformDrawCommand command)
+    {
+        _ = canvas.Save();
+        var value = command.Transform?.Value ?? Matrix.Identity;
+        if (value.IsIdentity)
+        {
+            return;
+        }
+
+        SKMatrix matrix = new((float)value.M11, (float)value.M21, (float)value.OffsetX, (float)value.M12, (float)value.M22, (float)value.OffsetY, 0, 0, 1);
+        canvas.Concat(in matrix);
+    }
+
+    /// <summary>Composites enclosed commands once, retaining a save-only fast path for full opacity.</summary>
+    /// <param name="canvas">The current canvas.</param>
+    /// <param name="command">The opacity command.</param>
+    private static void PushDrawingOpacity(SKCanvas canvas, OpacityDrawCommand command)
+    {
+        var value = command.GetOpacity();
+        if (value >= 1)
+        {
+            _ = canvas.Save();
+            return;
+        }
+
+        using var paint = new SKPaint { Color = SKColors.White.WithAlpha((byte)Math.Round((value > 0 ? value : 0) * byte.MaxValue)) };
+        _ = canvas.SaveLayer(paint);
+    }
+
     /// <summary>Dispatches a supported geometry shape to Skia.</summary>
     /// <param name="canvas">The target canvas.</param>
     /// <param name="geometry">The live geometry.</param>
@@ -541,6 +600,7 @@ public sealed partial class SkiaVisualRenderer
     {
         using var drawing = new DrawingRecorder();
         visual.RenderDrawing(drawing);
+        drawing.Close();
         foreach (var command in drawing.Commands)
         {
             RenderCommand(canvas, command);
@@ -583,17 +643,9 @@ public sealed partial class SkiaVisualRenderer
         {
             RenderVisual(embedded.Visual, canvas);
         }
-        else if (TryDrawContentResource(canvas, command))
+        else if (!TryDrawContentResource(canvas, command))
         {
-            return;
-        }
-        else if (command is ClipDrawCommand clip)
-        {
-            PushClip(canvas, clip);
-        }
-        else if (command is PopDrawCommand)
-        {
-            canvas.Restore();
+            ApplyDrawingState(canvas, command);
         }
     }
 

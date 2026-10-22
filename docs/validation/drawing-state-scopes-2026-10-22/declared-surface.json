@@ -1,0 +1,43 @@
+{
+  "scope": "Declared accessible type, field, property, event and method symbols plus explicit interface declarations; excludes custom attributes except params/readonly projections, recursive annotations, assembly identity and runtime behavior",
+  "callerChecks": {
+    "candidate": {
+      "success": true,
+      "errors": []
+    },
+    "reference": {
+      "success": true,
+      "errors": []
+    }
+  },
+  "types": [
+    {
+      "name": "System.Windows.Media.DrawingContext",
+      "candidatePresent": true,
+      "referencePresent": true,
+      "missing": [
+        "method:Ordinary:Public:False:True:False:False:False:readonly=False:void:DrawGlyphRun(None:global::System.Windows.Media.Brush:foregroundBrush:params=False:default=False:,None:global::System.Windows.Media.GlyphRun:glyphRun:params=False:default=False:):ref=False:refreadonly=False",
+        "method:Ordinary:Public:False:True:False:False:False:readonly=False:void:PushEffect(None:global::System.Windows.Media.Effects.BitmapEffect:effect:params=False:default=False:,None:global::System.Windows.Media.Effects.BitmapEffectInput:effectInput:params=False:default=False:):ref=False:refreadonly=False",
+        "method:Ordinary:Public:False:True:False:False:False:readonly=False:void:PushGuidelineSet(None:global::System.Windows.Media.GuidelineSet:guidelines:params=False:default=False:):ref=False:refreadonly=False",
+        "method:Ordinary:Public:False:True:False:False:False:readonly=False:void:PushOpacityMask(None:global::System.Windows.Media.Brush:opacityMask:params=False:default=False:):ref=False:refreadonly=False"
+      ],
+      "extra": []
+    },
+    {
+      "name": "System.Windows.Media.DrawingVisual",
+      "candidatePresent": true,
+      "referencePresent": true,
+      "missing": [
+        "method:Ordinary:Protected:False:False:False:True:False:readonly=False:global::System.Windows.Media.GeometryHitTestResult:HitTestCore(None:global::System.Windows.Media.GeometryHitTestParameters:hitTestParameters:params=False:default=False:):ref=False:refreadonly=False",
+        "method:Ordinary:Protected:False:False:False:True:False:readonly=False:global::System.Windows.Media.HitTestResult:HitTestCore(None:global::System.Windows.Media.PointHitTestParameters:hitTestParameters:params=False:default=False:):ref=False:refreadonly=False",
+        "type:Class:Public:sealed=False:abstract=False:readonly=False:static=False:base=global::System.Windows.Media.ContainerVisual:enum=none"
+      ],
+      "extra": [
+        "method:Ordinary:Public:False:False:False:True:False:readonly=False:void:RenderDrawing(None:global::System.Windows.Media.DrawingContext:context:params=False:default=False:):ref=False:refreadonly=False",
+        "method:PropertyGet:Public:False:False:False:False:False:readonly=False:global::System.Windows.Rect:get_ContentBounds():ref=False:refreadonly=False",
+        "property:Public:False:False:False:False:False:global::System.Windows.Rect:ContentBounds():get=Public:set=none",
+        "type:Class:Public:sealed=False:abstract=False:readonly=False:static=False:base=global::System.Windows.Media.Visual:enum=none"
+      ]
+    }
+  ]
+}

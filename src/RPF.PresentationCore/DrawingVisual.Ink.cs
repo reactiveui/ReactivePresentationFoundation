@@ -41,21 +41,18 @@ public partial class DrawingVisual
     {
         List<DrawingInkRegion> regions = [];
         List<DrawingClip> clips = [];
+        Stack<(Matrix Matrix, int ClipCount)> states = new();
+        var matrix = Matrix.Identity;
         var bounds = Rect.Empty;
         foreach (var command in commands)
         {
-            if (command is ClipDrawCommand clip)
+            if (TryApplyInkState(command, clips, states, ref matrix))
             {
-                clips.Add(new(clip.CurrentRect, clip.CurrentRadiusX, clip.CurrentRadiusY, clip.IsEllipse, clip.Geometry));
+                continue;
             }
-            else if (command is PopDrawCommand)
-            {
-                if (clips.Count > 0)
-                {
-                    clips.RemoveAt(clips.Count - 1);
-                }
-            }
-            else if (TryCreateInkRegion(command, clips, out var region))
+
+            if (TryCreateInkRegion(command, [], out var localRegion) &&
+                TryClipRegion(localRegion with { Bounds = TransformInkBounds(localRegion.Bounds, matrix), Matrix = matrix, Clips = SnapshotClips(clips) }, out var region))
             {
                 regions.Add(region);
                 bounds.Union(region.Bounds);
@@ -63,6 +60,78 @@ public partial class DrawingVisual
         }
 
         return (bounds, regions);
+    }
+
+    /// <summary>Applies a typed scope transition before creating leaf ink.</summary>
+    /// <param name="command">The retained command.</param>
+    /// <param name="clips">The active fixed-coordinate clips.</param>
+    /// <param name="states">The saved coordinate systems and clip depths.</param>
+    /// <param name="matrix">The cumulative matrix.</param>
+    /// <returns>Whether the command changed state.</returns>
+    private static bool TryApplyInkState(DrawCommand command, List<DrawingClip> clips, Stack<(Matrix Matrix, int ClipCount)> states, ref Matrix matrix)
+    {
+        if (command is ClipDrawCommand clip)
+        {
+            states.Push((matrix, clips.Count));
+            var shape = clip.CurrentRect;
+            clips.Add(new(TransformInkBounds(shape, matrix), clip.CurrentRadiusX, clip.CurrentRadiusY, clip.IsEllipse, clip.Geometry, matrix, shape));
+            return true;
+        }
+
+        if (command is RPF.Presentation.TransformDrawCommand transform)
+        {
+            states.Push((matrix, clips.Count));
+            matrix = (transform.Transform?.Value ?? Matrix.Identity) * matrix;
+            return true;
+        }
+
+        if (command is PopDrawCommand)
+        {
+            if (states.Count == 0)
+            {
+                throw new InvalidOperationException("The drawing context has no pushed state to restore.");
+            }
+
+            var previous = states.Pop();
+            matrix = previous.Matrix;
+            clips.RemoveRange(previous.ClipCount, clips.Count - previous.ClipCount);
+            return true;
+        }
+
+        if (command is not RPF.Presentation.OpacityDrawCommand)
+        {
+            return false;
+        }
+
+        states.Push((matrix, clips.Count));
+        return true;
+    }
+
+    /// <summary>Maps local ink to the containing visual, rejecting singular area.</summary>
+    /// <param name="bounds">The local ink bounds.</param>
+    /// <param name="matrix">The cumulative drawing matrix.</param>
+    /// <returns>The transformed bounds, or empty for collapsed ink.</returns>
+    private static Rect TransformInkBounds(Rect bounds, Matrix matrix)
+    {
+        if (bounds.IsEmpty || !matrix.HasInverse || !double.IsFinite(matrix.Determinant))
+        {
+            return Rect.Empty;
+        }
+
+        if (matrix.IsIdentity)
+        {
+            return bounds;
+        }
+
+        var first = matrix.Transform(bounds.TopLeft);
+        var second = matrix.Transform(bounds.TopRight);
+        var third = matrix.Transform(bounds.BottomLeft);
+        var fourth = matrix.Transform(bounds.BottomRight);
+        var left = Math.Min(Math.Min(first.X, second.X), Math.Min(third.X, fourth.X));
+        var top = Math.Min(Math.Min(first.Y, second.Y), Math.Min(third.Y, fourth.Y));
+        var right = Math.Max(Math.Max(first.X, second.X), Math.Max(third.X, fourth.X));
+        var bottom = Math.Max(Math.Max(first.Y, second.Y), Math.Max(third.Y, fourth.Y));
+        return new(left, top, right - left, bottom - top);
     }
 
     /// <summary>Creates a clipped ink region for one drawing command.</summary>
@@ -326,7 +395,9 @@ public partial class DrawingVisual
     /// <param name="RadiusY">The vertical corner radius.</param>
     /// <param name="IsEllipse">Whether the clip is elliptical.</param>
     /// <param name="Geometry">The live path clip, when supplied.</param>
-    private readonly record struct DrawingClip(Rect Bounds, double RadiusX, double RadiusY, bool IsEllipse, Geometry? Geometry = null);
+    /// <param name="Matrix">The coordinate system captured when the clip was pushed.</param>
+    /// <param name="Shape">The untransformed clip bounds.</param>
+    private readonly record struct DrawingClip(Rect Bounds, double RadiusX, double RadiusY, bool IsEllipse, Geometry? Geometry = null, Matrix Matrix = default, Rect Shape = default);
 
     /// <summary>Describes a retained rectangular or rounded-rectangular ink contribution.</summary>
     /// <param name="Bounds">The clipped enclosing bounds.</param>
@@ -339,6 +410,7 @@ public partial class DrawingVisual
     /// <param name="IsEllipse">Whether the shape is elliptical.</param>
     /// <param name="Geometry">The live geometry, when supplied.</param>
     /// <param name="Pen">The live stroke settings, when supplied.</param>
+    /// <param name="Matrix">The cumulative local-to-visual transformation.</param>
     private sealed record DrawingInkRegion(
         Rect Bounds,
         IReadOnlyList<DrawingClip> Clips,
@@ -349,7 +421,8 @@ public partial class DrawingVisual
         double PenThickness,
         bool IsEllipse,
         Geometry? Geometry = null,
-        Pen? Pen = null)
+        Pen? Pen = null,
+        Matrix Matrix = default)
     {
         /// <summary>Gets the empty sentinel used by failed creation paths.</summary>
         internal static DrawingInkRegion Empty { get; } = CreateRectangle(Rect.Empty, []);
@@ -418,6 +491,29 @@ public partial class DrawingVisual
             return (normalizedX * normalizedX) + (normalizedY * normalizedY) <= NormalizedRadius;
         }
 
+        /// <summary>Maps a visual-space point into a nonsingular local coordinate system.</summary>
+        /// <param name="matrix">The local-to-visual matrix.</param>
+        /// <param name="point">The visual point.</param>
+        /// <param name="local">The local point.</param>
+        /// <returns>Whether the inverse exists.</returns>
+        private static bool TryMapToLocal(Matrix matrix, Point point, out Point local)
+        {
+            local = point;
+            if (!matrix.HasInverse || !double.IsFinite(matrix.Determinant))
+            {
+                return false;
+            }
+
+            if (matrix.IsIdentity)
+            {
+                return true;
+            }
+
+            matrix.Invert();
+            local = matrix.Transform(point);
+            return true;
+        }
+
         /// <summary>Tests clipped fill and stroke geometry.</summary>
         /// <param name="point">The local point.</param>
         /// <returns>Whether this ink contains the point.</returns>
@@ -428,10 +524,14 @@ public partial class DrawingVisual
                 return false;
             }
 
+            if (!TryMapToLocal(Matrix, point, out point))
+            {
+                return false;
+            }
+
             if (Geometry is { } geometry)
             {
-                return (HasFill && geometry.FillContains(point)) ||
-                    (Pen is { Brush: not null } pen && geometry.StrokeContains(pen, point));
+                return ContainsGeometry(geometry, point);
             }
 
             if (HasFill && ContainsShape(Shape, point))
@@ -442,6 +542,13 @@ public partial class DrawingVisual
             return PenThickness > 0 && ContainsStroke(point);
         }
 
+        /// <summary>Tests the original geometry and stroke in its unscaled coordinates.</summary>
+        /// <param name="geometry">The retained geometry.</param>
+        /// <param name="point">The local point.</param>
+        /// <returns>Whether fill or stroke contains the point.</returns>
+        private bool ContainsGeometry(Geometry geometry, Point point) =>
+            (HasFill && geometry.FillContains(point)) || (Pen is { Brush: not null } pen && geometry.StrokeContains(pen, point));
+
         /// <summary>Tests every active drawing clip.</summary>
         /// <param name="point">The local point.</param>
         /// <returns>Whether every clip retains the point.</returns>
@@ -449,12 +556,17 @@ public partial class DrawingVisual
         {
             foreach (var clip in Clips)
             {
+                if (!TryMapToLocal(clip.Matrix, point, out var localPoint))
+                {
+                    return false;
+                }
+
                 var contains = clip.IsEllipse
-                    ? ContainsEllipse(clip.Bounds, point)
-                    : ContainsRoundedRectangle(clip.Bounds, clip.RadiusX, clip.RadiusY, point);
+                    ? ContainsEllipse(clip.Shape, localPoint)
+                    : ContainsRoundedRectangle(clip.Shape, clip.RadiusX, clip.RadiusY, localPoint);
                 if (clip.Geometry is { } geometry)
                 {
-                    contains = geometry.FillContains(point);
+                    contains = geometry.FillContains(localPoint);
                 }
 
                 if (!contains)
