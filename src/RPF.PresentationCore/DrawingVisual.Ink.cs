@@ -12,6 +12,11 @@ public partial class DrawingVisual
     /// <summary>The normalized squared radius of an ellipse.</summary>
     private const double NormalizedRadius = 1;
 
+    /// <summary>Measures commands without publishing a retained drawing or subscribing to resources.</summary>
+    /// <param name="commands">The transient drawing commands.</param>
+    /// <returns>The local geometric ink bounds.</returns>
+    internal static Rect MeasureCommandBounds(IReadOnlyList<DrawCommand> commands) => BuildInkRegions(commands).Bounds;
+
     /// <summary>Tests the published drawing at a point expressed in local coordinates.</summary>
     /// <param name="point">The local point.</param>
     /// <returns>Whether retained ink contains the point.</returns>
@@ -108,11 +113,7 @@ public partial class DrawingVisual
 
             case VisualDrawCommand embedded:
             {
-                var embeddedBounds = VisualTreeHelper.GetDescendantBounds(embedded.Visual);
-                if (!embeddedBounds.IsEmpty)
-                {
-                    embeddedBounds.Offset(embedded.Visual.Bounds.X, embedded.Visual.Bounds.Y);
-                }
+                var embeddedBounds = VisualInkBounds.GetOuterBounds(embedded.Visual);
 
                 return TryClipRegion(DrawingInkRegion.CreateRectangle(embeddedBounds, SnapshotClips(clips)), out region);
             }

@@ -6,6 +6,8 @@ The [current baseline](api-parity-baseline.md) records 9,604 SDK-signature and 9
 
 ## Current bounded work — 22 October 2026
 
+The [VisualBrush command-ink bounds delivery](validation/visual-brush-ink-bounds-2026-10-22/README.md) replaces arranged-size source bounds with transient command ink, root clips/offsets, and guarded embedded traversal. Sixty-nine selected Linux tests pass. Existing declarations remain unchanged; complete retained OnRender/hidden-content behavior, arbitrary visual effects/transforms and MIL bounds distinctions remain open.
+
 The [VisualBrush raster-playback delivery](validation/visual-brush-rendering-2026-10-22/README.md) adds supported visual subtree rendering, tile mapping, clipping, opacity and shared brush allocation/recursion guards. Seventy-five selected Linux tests pass, including fourteen new brush/bounds cases and existing viewport, media and focus regressions. Declared API is unchanged. Complete WPF composition/bounds equivalence, external HWND hosting and visual-tile viewport/video support remain open.
 
 The [VisualBrush presentation-root delivery](validation/visual-brush-native-root-2026-10-22/README.md) excludes connected and acquiring native-host roots from detached layout, using actual host ownership rather than deferred Loaded/Unloaded state. Forty-eight selected Linux tests pass, including six new production-lifecycle cases with fake hosts. Public/protected declarations remain unchanged. Arbitrary external HWND hosting and complete layout-manager parity remain open.

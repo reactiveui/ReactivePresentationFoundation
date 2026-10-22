@@ -36,67 +36,27 @@ public sealed partial class SkiaVisualRenderer
     /// <summary>Computes positioned source bounds with a bounded recursion path.</summary>
     /// <param name="visual">The source visual.</param>
     /// <returns>The bounds in the root's containing coordinate space.</returns>
-    internal static Rect GetBrushVisualBounds(Visual visual) => GetBrushVisualBounds(visual, [with(comparer: ReferenceEqualityComparer.Instance)]);
-
-    /// <summary>Unions positioned content and child bounds while rejecting recursive trees.</summary>
-    /// <param name="visual">The current visual.</param>
-    /// <param name="active">The active bounds path.</param>
-    /// <returns>The positioned subtree bounds.</returns>
-    private static Rect GetBrushVisualBounds(Visual visual, HashSet<Visual> active)
+    internal static Rect GetBrushVisualBounds(Visual visual)
     {
         visual.VerifyAccess();
-        if (IsUnpaintedVisual(visual))
+        var bounds = VisualTreeHelper.GetDescendantBounds(visual);
+        if (visual is UIElement { ClipToBounds: true } clipped)
+        {
+            bounds.Intersect(new(0, 0, clipped.RenderSize.Width, clipped.RenderSize.Height));
+        }
+
+        if (visual is RPF.Presentation.IVisualLayoutClipProvider { LayoutClip: { } layoutClip })
+        {
+            bounds.Intersect(layoutClip);
+        }
+
+        if (bounds.IsEmpty || bounds.Width <= 0 || bounds.Height <= 0)
         {
             return Rect.Empty;
         }
 
-        if (!active.Add(visual))
-        {
-            throw new InvalidOperationException("A visual contains a recursive bounds graph.");
-        }
-
-        try
-        {
-            if (active.Count > MaximumVisualDepth)
-            {
-                throw new NotSupportedException("Visual bounds graphs cannot exceed 128 nested visuals.");
-            }
-
-            var bounds = VisualTreeHelper.GetContentBounds(visual);
-
-            // Generic containers with no area contribute no ink at the local origin.
-            // UIElement content continues to use its arranged bounds model.
-            if (bounds.Width <= 0 || bounds.Height <= 0)
-            {
-                bounds = Rect.Empty;
-            }
-
-            foreach (var child in visual.DrawingChildren)
-            {
-                bounds.Union(GetBrushVisualBounds(child, active));
-            }
-
-            if (visual is UIElement { ClipToBounds: true } clipped)
-            {
-                bounds.Intersect(new(0, 0, clipped.RenderSize.Width, clipped.RenderSize.Height));
-            }
-
-            if (visual is RPF.Presentation.IVisualLayoutClipProvider { LayoutClip: { } layoutClip })
-            {
-                bounds.Intersect(layoutClip);
-            }
-
-            if (!bounds.IsEmpty)
-            {
-                bounds.Offset(visual.Bounds.X, visual.Bounds.Y);
-            }
-
-            return bounds;
-        }
-        finally
-        {
-            _ = active.Remove(visual);
-        }
+        bounds.Offset(visual.Bounds.X, visual.Bounds.Y);
+        return bounds;
     }
 
     /// <summary>Identifies visuals excluded by the production traversal.</summary>

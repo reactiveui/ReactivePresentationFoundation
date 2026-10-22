@@ -69,13 +69,7 @@ public sealed class VisualBrush : TileBrush
             return;
         }
 
-        contentBounds = VisualTreeHelper.GetDescendantBounds(visual);
-        if (contentBounds.IsEmpty)
-        {
-            return;
-        }
-
-        contentBounds.Offset(visual.Bounds.X, visual.Bounds.Y);
+        contentBounds = VisualInkBounds.GetOuterBounds(visual);
     }
 
     /// <inheritdoc/>

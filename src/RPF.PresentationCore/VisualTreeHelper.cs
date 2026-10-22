@@ -46,12 +46,7 @@ public static class VisualTreeHelper
     {
         ArgumentNullException.ThrowIfNull(reference);
         reference.VerifyAccess();
-        return reference switch
-        {
-            DrawingVisual drawing => drawing.ContentBounds,
-            Viewport3DVisual viewport => viewport.ContentBounds,
-            _ => new Rect(0, 0, reference.Bounds.Width, reference.Bounds.Height),
-        };
+        return VisualInkBounds.GetContentBounds(reference);
     }
 
     /// <summary>Gets the union of a visual's local content and transformed descendant bounds.</summary>
@@ -80,21 +75,7 @@ public static class VisualTreeHelper
     /// <returns>The computed value.</returns>
     public static Rect GetDescendantBounds(Visual reference)
     {
-        var result = GetContentBounds(reference);
-        for (var index = 0; index < reference.DeclaredVisualChildrenCount; index++)
-        {
-            var child = reference.DeclaredVisualChild(index);
-            var bounds = GetDescendantBounds(child);
-            if (bounds.IsEmpty)
-            {
-                continue;
-            }
-
-            bounds.Offset(child.Bounds.X, child.Bounds.Y);
-            result.Union(bounds);
-        }
-
-        return result;
+        return VisualInkBounds.GetInnerBounds(reference);
     }
 
     /// <summary>Gets the visual's actual owner, including the viewport bridge.</summary>
