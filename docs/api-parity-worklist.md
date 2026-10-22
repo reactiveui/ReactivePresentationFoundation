@@ -6,6 +6,8 @@ The [current baseline](api-parity-baseline.md) records 9,604 SDK-signature and 9
 
 ## Current bounded work — 22 October 2026
 
+The [retained DrawDrawing delivery](validation/draw-drawing-2026-10-22/README.md) adds live resource identity, mutable bounds/ownership, cycle/depth guards, conversion and Skia playback, with 83 selected Linux tests passing. Callable signatures match after explicitly normalizing abstract flags; the full DrawingContext facade and composite hit-testing differences remain open.
+
 The [DrawingVisual.Drawing delivery](validation/drawing-visual-drawing-2026-10-22/README.md) adds the canonical completed-content property with a matching scoped declaration and 30 passing Linux tests. The full class hierarchy remains outside this projection. [Glyph prerequisites](glyph-run-prerequisites.md) identify the real font-engine foundation needed for text drawing conversion; no placeholder types are added.
 
 The [BitmapCacheBrush hidden-root delivery](validation/bitmap-cache-brush-hidden-root-2026-10-22/README.md) replays completed hidden/collapsed local content through canonical GetDrawing while retaining ordinary child traversal and failure cleanup. All 63 selected Linux tests pass. Text/extension conversion, persistent caching and full native platform equivalence remain open.

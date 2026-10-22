@@ -214,6 +214,16 @@ public sealed class DrawingGroup : Drawing
 
         _open = true;
         _openedForAppend = append;
-        return new(commands => Close(DrawingGroupRecording.Build(commands)));
+        return new(commands =>
+        {
+            try
+            {
+                Close(DrawingGroupRecording.Build(commands));
+            }
+            finally
+            {
+                _open = false;
+            }
+        });
     }
 }

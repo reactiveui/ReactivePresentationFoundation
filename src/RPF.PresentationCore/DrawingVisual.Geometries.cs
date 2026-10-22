@@ -14,7 +14,12 @@ public partial class DrawingVisual
         var geometries = new HashSet<Freezable>(ReferenceEqualityComparer.Instance);
         foreach (var command in commands)
         {
-            if (command is ClipDrawCommand { Geometry: { } geometry })
+            if (command is RPF.Presentation.DrawingResourceDrawCommand resource)
+            {
+                DrawingResourceGraph.Validate(resource.Drawing);
+                _ = geometries.Add(resource.Drawing);
+            }
+            else if (command is ClipDrawCommand { Geometry: { } geometry })
             {
                 geometry.VerifyAccess();
                 _ = geometries.Add(geometry);

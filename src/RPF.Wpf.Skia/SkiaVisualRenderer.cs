@@ -571,13 +571,9 @@ public sealed partial class SkiaVisualRenderer
         {
             RenderVisual(embedded.Visual, canvas);
         }
-        else if (TryDrawNativeFrame(canvas, command))
+        else if (TryDrawContentResource(canvas, command))
         {
             return;
-        }
-        else if (command is ImageDrawCommand image)
-        {
-            DrawImage(canvas, image);
         }
         else if (command is ClipDrawCommand clip)
         {
@@ -587,6 +583,33 @@ public sealed partial class SkiaVisualRenderer
         {
             canvas.Restore();
         }
+    }
+
+    /// <summary>Dispatches retained resources without duplicating the outer drawing-state walker.</summary>
+    /// <param name="canvas">The current canvas.</param>
+    /// <param name="command">The retained command.</param>
+    /// <returns>Whether resource content was dispatched.</returns>
+    private bool TryDrawContentResource(SKCanvas canvas, DrawCommand command)
+    {
+        if (TryDrawNativeFrame(canvas, command))
+        {
+            return true;
+        }
+
+        if (command is RPF.Presentation.DrawingResourceDrawCommand resource)
+        {
+            ValidateBrushDrawing(resource.Drawing);
+            PaintDrawing(canvas, resource.Drawing);
+            return true;
+        }
+
+        if (command is not ImageDrawCommand image)
+        {
+            return false;
+        }
+
+        DrawImage(canvas, image);
+        return true;
     }
 
     /// <summary>Dispatches viewport and media frames at their existing position in drawing order.</summary>

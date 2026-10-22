@@ -4,9 +4,9 @@
 
 The query reads the last completed recording from `DrawingVisual.RenderOpen` or `UIElement.OnRender`. It does not invoke `RenderDrawing` overrides, run `OnRender`, update layout, or include descendants. Invalidating an element leaves the previous completed recording available until the next render publishes replacement content. Hidden elements can therefore still expose previously recorded content. Visual placement, opacity and layout clipping are not folded into this local drawing; clips recorded inside the drawing context are preserved.
 
-Each call creates new drawing nodes and child collections. Editing those nodes or collections does not replace the visual's retained recording. Referenced brushes, pens, geometries, image sources, video players and animation clocks retain their identities, so changes to those shared resources can still affect both the visual and returned tree.
+Each call creates new enclosing nodes and child collections. Editing those new nodes or collections does not replace retained commands. Explicit DrawDrawing commands retain the supplied Drawing object directly, so edits to it remain live. Referenced brushes, pens, geometries, image sources, video players and animation clocks also retain their identities.
 
-The managed conversion currently supports rectangle and rounded rectangle, geometry, image and video commands, plus nested drawing-context clips. Text commands and RPF's visual/viewport extension commands have no corresponding supported drawing node conversion and throw `NotSupportedException` when encountered. This is a remaining implementation limitation, not a WPF behavior claim.
+The managed conversion currently supports rectangles, rounded rectangles, explicit geometry/drawing resources, images, videos and nested drawing-context clips. Text and RPF visual/viewport extension commands still throw `NotSupportedException` during conversion. This is a remaining limitation, not a WPF behavior claim.
 
 ## Canonical reference
 

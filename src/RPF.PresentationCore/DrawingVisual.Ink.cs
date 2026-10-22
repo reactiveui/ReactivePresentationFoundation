@@ -102,6 +102,14 @@ public partial class DrawingVisual
                         SnapshotClips(clips)),
                     out region);
 
+            case RPF.Presentation.DrawingResourceDrawCommand resource:
+            {
+                DrawingResourceGraph.Validate(resource.Drawing);
+                return resource.Drawing is GeometryDrawing { Geometry: { } shape } drawing
+                    ? TryCreateGeometryInkRegion(new(drawing.Brush, drawing.Pen, shape), clips, out region)
+                    : TryClipRegion(DrawingInkRegion.CreateRectangle(resource.Drawing.Bounds, SnapshotClips(clips)), out region);
+            }
+
             case ImageDrawCommand image:
                 return TryClipRegion(DrawingInkRegion.CreateRectangle(image.Rect, SnapshotClips(clips)), out region);
 

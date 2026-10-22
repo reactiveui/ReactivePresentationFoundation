@@ -45,6 +45,7 @@ internal static class DrawingGroupRecording
     /// <returns>The retained drawing.</returns>
     private static Drawing CreateDrawing(DrawCommand command) => command switch
     {
+        RPF.Presentation.DrawingResourceDrawCommand resource => resource.Drawing,
         RectangleDrawCommand rectangle => new GeometryDrawing(rectangle.Brush, rectangle.Pen, new RectangleGeometry(rectangle.Rect, rectangle.RadiusX, rectangle.RadiusY)),
         GeometryDrawCommand geometry => new GeometryDrawing(geometry.Brush, geometry.Pen, geometry.Geometry),
         ImageDrawCommand image => new ImageDrawing(image.ImageSource, image.Rect),
