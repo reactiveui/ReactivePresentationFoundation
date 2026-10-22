@@ -269,6 +269,39 @@ public sealed class DrawingCollection : Animatable, IList, IList<Drawing>
 
     IEnumerator IEnumerable.GetEnumerator() => ((IEnumerable<Drawing>)this).GetEnumerator();
 
+    /// <summary>Publishes appended children with one notification and rolls back a failed notification.</summary>
+    /// <param name="collectionToAppend">The drawing graph to append.</param>
+    internal void TransactionalAppend(DrawingCollection collectionToAppend)
+    {
+        WritePreamble();
+        var appendCount = collectionToAppend.Count;
+        for (var index = 0; index < appendCount; index++)
+        {
+            var child = collectionToAppend[index];
+            OnFreezablePropertyChanged(null, child);
+            _items.Add(child);
+            _version++;
+        }
+
+        try
+        {
+            WritePostscript();
+        }
+        catch
+        {
+            var originalCount = _items.Count - appendCount;
+            for (var index = _items.Count - 1; index >= originalCount; index--)
+            {
+                var child = _items[index];
+                _items.RemoveAt(index);
+                OnFreezablePropertyChanged(child, null);
+                _version++;
+            }
+
+            throw;
+        }
+    }
+
     /// <inheritdoc/>
     protected override Freezable CreateInstanceCore() => new DrawingCollection();
 

@@ -1,0 +1,53 @@
+// Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
+// Chris Pulman and contributors licenses this file to you under the MIT license.
+// See the LICENSE file in the project root for full license information.
+namespace System.Windows.Media;
+
+/// <summary>Converts supported retained commands into a drawing resource tree.</summary>
+internal static class DrawingGroupRecording
+{
+    /// <summary>Builds a new tree before publishing any children to the owner.</summary>
+    /// <param name="commands">The closed context's commands.</param>
+    /// <returns>The independently owned child collection.</returns>
+    internal static DrawingCollection Build(IReadOnlyList<DrawCommand> commands)
+    {
+        DrawingGroup root = new();
+        Stack<DrawingGroup> scopes = new();
+        scopes.Push(root);
+        foreach (var command in commands)
+        {
+            if (command is ClipDrawCommand clip)
+            {
+                DrawingGroup scope = new() { ClipGeometry = clip.Geometry ?? new RectangleGeometry(clip.Rect) };
+                scopes.Peek().Children.Add(scope);
+                scopes.Push(scope);
+            }
+            else if (command is PopDrawCommand)
+            {
+                if (scopes.Count == 1)
+                {
+                    throw new InvalidOperationException("The drawing context has no pushed state to restore.");
+                }
+
+                _ = scopes.Pop();
+            }
+            else
+            {
+                scopes.Peek().Children.Add(CreateDrawing(command));
+            }
+        }
+
+        return root.Children;
+    }
+
+    /// <summary>Creates a retained resource for a supported leaf command.</summary>
+    /// <param name="command">The recorded command.</param>
+    /// <returns>The retained drawing.</returns>
+    private static Drawing CreateDrawing(DrawCommand command) => command switch
+    {
+        RectangleDrawCommand rectangle => new GeometryDrawing(rectangle.Brush, rectangle.Pen, new RectangleGeometry(rectangle.Rect, rectangle.RadiusX, rectangle.RadiusY)),
+        GeometryDrawCommand geometry => new GeometryDrawing(geometry.Brush, geometry.Pen, geometry.Geometry),
+        ImageDrawCommand image => new ImageDrawing(image.ImageSource, image.Rect),
+        _ => throw new NotSupportedException("This drawing context command cannot yet be represented as a retained drawing resource."),
+    };
+}
