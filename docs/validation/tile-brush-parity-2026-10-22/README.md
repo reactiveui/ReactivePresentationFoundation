@@ -6,6 +6,8 @@ The Linux net10.0 presentation build passes with zero warnings and errors. Eight
 
 The Skia build also passes with zero warnings and errors. Thirty-five selected pixel/decoding tests pass: ImageBrush rendering 5, ImageBrush encoded bitmap handling 4, existing DrawingImage rendering 5, image rendering/decoding 7 and RGBA rendering 14. Source allocations and intermediate tile dimensions are bounded; frozen images use weak identity caching while live brush settings are sampled per paint. Transparent pixels are checked by alpha because premultiplied storage does not preserve invisible RGB channels.
 
+The following [VisualBrush section](../../visual-brush.md) also has [zero scoped declaration differences](visual-brush-surface.json). Its four tests pass, bringing the selected total to 57. The rebuilt presentation tests pass with zero warnings and errors. Core sources were rebuilt through the presentation project graph, followed by a test-only build after test diagnostics were corrected. VisualBrush retains content, typed cloning, freezing restrictions and managed bounds; automatic detached layout, full outer-space bounds equivalence and visual-brush renderer integration remain open. One method-scoped SST1181 suppression preserves WPF's declared protected OnPropertyChanged override.
+
 See [TileBrush](../../tile-brushes.md), [content brush contracts](../../image-drawing-brushes.md) and [raster ImageBrush playback](../../image-brush-rendering.md) for behavior and limits. SDK/settings-only migration is unchanged. These scoped additions do not establish complete WPF API, binary or rendering parity, and do not revise historical inventory totals.
 
 Reproduction:
