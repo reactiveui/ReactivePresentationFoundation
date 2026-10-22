@@ -1,6 +1,8 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Diagnostics.CodeAnalysis;
+
 namespace System.Windows.Media;
 
 /// <summary>Provides the base for transformations that map points and bounds between coordinate spaces.</summary>
@@ -23,18 +25,19 @@ public abstract class GeneralTransform : Animatable, IFormattable
 
     /// <summary>Creates a string representation of the transformation.</summary>
     /// <returns>The string representation.</returns>
-    public override string ToString() => GetType().Name;
+    public override string ToString() => ConvertToString(null, System.Globalization.CultureInfo.CurrentCulture);
 
     /// <summary>Creates a string representation of the transformation using the supplied format provider.</summary>
     /// <param name="provider">The format provider.</param>
     /// <returns>The string representation.</returns>
-    public string ToString(IFormatProvider provider) => GetType().Name;
+    public string ToString(IFormatProvider provider) => ConvertToString(null, provider);
 
     /// <summary>Formats the transformation using the supplied culture.</summary>
     /// <param name="format">The requested format.</param>
-    /// <param name="formatProvider">The format provider.</param>
+    /// <param name="provider">The format provider.</param>
     /// <returns>The string representation.</returns>
-    string IFormattable.ToString(string? format, IFormatProvider? formatProvider) => ToString(formatProvider!);
+    [SuppressMessage("Style", "SST1318", Justification = "WPF names the explicit implementation parameter provider.")]
+    string IFormattable.ToString(string? format, IFormatProvider? provider) => ConvertToString(format, provider);
 
     /// <summary>Transforms a point, throwing when the transformation cannot transform it.</summary>
     /// <param name="point">The point to transform.</param>
@@ -48,4 +51,10 @@ public abstract class GeneralTransform : Animatable, IFormattable
     /// <summary>Creates a mutable deep copy of this transformation with current values.</summary>
     /// <returns>The independent copy.</returns>
     public new GeneralTransform CloneCurrentValue() => (GeneralTransform)base.CloneCurrentValue();
+
+    /// <summary>Formats the transformation without expanding its public contract.</summary>
+    /// <param name="format">The requested numeric format.</param>
+    /// <param name="provider">The format provider.</param>
+    /// <returns>The string representation.</returns>
+    internal virtual string ConvertToString(string? format, IFormatProvider? provider) => base.ToString()!;
 }

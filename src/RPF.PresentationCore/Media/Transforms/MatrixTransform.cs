@@ -46,6 +46,13 @@ public sealed class MatrixTransform : Transform
     /// <returns>The independent copy.</returns>
     public new MatrixTransform CloneCurrentValue() => (MatrixTransform)base.CloneCurrentValue();
 
+    /// <inheritdoc/>
+    internal override bool CanSerializeToString() => CanFreeze;
+
+    /// <inheritdoc/>
+    internal override string ConvertToString(string? format, IFormatProvider? provider) =>
+        CanSerializeToString() ? ((IFormattable)Matrix).ToString(format, provider) : base.ConvertToString(format, provider);
+
     /// <summary>Creates a new empty instance of this transformation.</summary>
     /// <returns>The new instance.</returns>
     protected override Freezable CreateInstanceCore() => new MatrixTransform();

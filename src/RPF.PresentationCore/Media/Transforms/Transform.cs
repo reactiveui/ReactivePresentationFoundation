@@ -4,6 +4,8 @@
 namespace System.Windows.Media;
 
 /// <summary>Provides the base for affine transformations that are described by a matrix.</summary>
+[System.ComponentModel.TypeConverter(typeof(TransformConverter))]
+[System.Windows.Markup.ValueSerializer(typeof(Converters.TransformValueSerializer))]
 public abstract class Transform : GeneralTransform
 {
     /// <summary>Initializes a new instance of the <see cref="Transform"/> class.</summary>
@@ -75,6 +77,10 @@ public abstract class Transform : GeneralTransform
     /// <summary>Creates a mutable deep copy of this transformation with current values.</summary>
     /// <returns>The independent copy.</returns>
     public new Transform CloneCurrentValue() => (Transform)base.CloneCurrentValue();
+
+    /// <summary>Gets whether markup preserves the complete transformation.</summary>
+    /// <returns>Whether the transformation supports matrix markup.</returns>
+    internal virtual bool CanSerializeToString() => false;
 
     /// <summary>Creates the shareable identity without allocating on each read.</summary>
     /// <returns>The frozen identity transform.</returns>
