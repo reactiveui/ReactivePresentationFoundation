@@ -275,6 +275,12 @@ public sealed partial class SkiaVisualRenderer
     /// <param name="command">The image drawing command.</param>
     private static void DrawImage(SKCanvas canvas, ImageDrawCommand command)
     {
+        if (command.ImageSource is DrawingImage drawing)
+        {
+            DrawDrawingImage(canvas, drawing, command.Rect);
+            return;
+        }
+
         SKImage cached;
         if (command.ImageSource is RPF.Presentation.RgbaBitmapSource rgba)
         {

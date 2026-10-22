@@ -1,0 +1,207 @@
+// Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
+// Chris Pulman and contributors licenses this file to you under the MIT license.
+// See the LICENSE file in the project root for full license information.
+namespace RPF.Wpf.Skia;
+
+/// <summary>Plays supported live drawing resource graphs into image destinations.</summary>
+public sealed partial class SkiaVisualRenderer
+{
+    /// <summary>Validates the graph before bounds traversal and draws the mapped image.</summary>
+    /// <param name="canvas">The target canvas.</param>
+    /// <param name="image">The vector image resource.</param>
+    /// <param name="destination">The destination rectangle.</param>
+    private static void DrawDrawingImage(SKCanvas canvas, DrawingImage image, Rect destination)
+    {
+        if (image.Drawing is not { } drawing)
+        {
+            return;
+        }
+
+        ValidateDrawingGraph(drawing, [with(comparer: ReferenceEqualityComparer.Instance)]);
+        PaintDrawingImage(canvas, image, destination);
+    }
+
+    /// <summary>Checks recursive image/group references and unsupported composition settings.</summary>
+    /// <param name="drawing">The current resource.</param>
+    /// <param name="active">The active recursion path, allowing shared acyclic resources.</param>
+    private static void ValidateDrawingGraph(Drawing drawing, HashSet<Drawing> active)
+    {
+        if (!active.Add(drawing))
+        {
+            throw new InvalidOperationException("A drawing image contains a recursive resource graph.");
+        }
+
+        try
+        {
+            if (drawing is DrawingGroup group)
+            {
+                ValidateDrawingGroup(group);
+                if (group.Children is { } children)
+                {
+                    foreach (var child in children)
+                    {
+                        ValidateDrawingGraph(child, active);
+                    }
+                }
+            }
+            else if (drawing is ImageDrawing { ImageSource: DrawingImage { Drawing: { } nested } })
+            {
+                ValidateDrawingGraph(nested, active);
+            }
+            else if (!IsSupportedDrawingLeaf(drawing))
+            {
+                throw new NotSupportedException($"Drawing type '{drawing.GetType().FullName}' is not supported by this backend.");
+            }
+        }
+        finally
+        {
+            _ = active.Remove(drawing);
+        }
+    }
+
+    /// <summary>Identifies leaf resource types supported by this drawing walker.</summary>
+    /// <param name="drawing">The retained resource.</param>
+    /// <returns>Whether the resource is a supported leaf type.</returns>
+    private static bool IsSupportedDrawingLeaf(Drawing drawing) => drawing is GeometryDrawing or ImageDrawing or VideoDrawing;
+
+    /// <summary>Rejects composition operations that this backend cannot reproduce.</summary>
+    /// <param name="group">The retained group.</param>
+    private static void ValidateDrawingGroup(DrawingGroup group)
+    {
+        if (group.OpacityMask is not null || group.BitmapEffect is not null
+            || (group.GuidelineSet is { } guidelines && (guidelines.GuidelinesX.Count != 0 || guidelines.GuidelinesY.Count != 0)))
+        {
+            throw new NotSupportedException("Drawing-image opacity masks, guidelines and legacy bitmap effects are not supported by this backend.");
+        }
+
+        if (double.IsFinite(group.Opacity))
+        {
+            return;
+        }
+
+        throw new NotSupportedException("Drawing-image opacity must be finite.");
+    }
+
+    /// <summary>Maps a prevalidated drawing's content bounds to its image destination.</summary>
+    /// <param name="canvas">The target canvas.</param>
+    /// <param name="image">The vector image.</param>
+    /// <param name="destination">The destination rectangle.</param>
+    private static void PaintDrawingImage(SKCanvas canvas, DrawingImage image, Rect destination)
+    {
+        if (image.Drawing is not { } drawing || !HasPositiveSize(destination))
+        {
+            return;
+        }
+
+        var bounds = drawing.Bounds;
+        if (!HasPositiveSize(bounds))
+        {
+            return;
+        }
+
+        var scaleX = (float)(destination.Width / bounds.Width);
+        var scaleY = (float)(destination.Height / bounds.Height);
+        if (!float.IsFinite(scaleX) || !float.IsFinite(scaleY)
+            || !HasFiniteCoordinates(bounds) || !HasFiniteCoordinates(destination))
+        {
+            throw new NotSupportedException("The drawing image cannot be mapped to finite canvas coordinates.");
+        }
+
+        var saved = canvas.Save();
+        try
+        {
+            canvas.ClipRect(new((float)destination.X, (float)destination.Y, (float)destination.Right, (float)destination.Bottom));
+            canvas.Translate((float)destination.X, (float)destination.Y);
+            canvas.Scale(scaleX, scaleY);
+            canvas.Translate((float)-bounds.X, (float)-bounds.Y);
+            PaintDrawing(canvas, drawing);
+        }
+        finally
+        {
+            canvas.RestoreToCount(saved);
+        }
+    }
+
+    /// <summary>Paints a prevalidated retained resource using current property values.</summary>
+    /// <param name="canvas">The mapped canvas.</param>
+    /// <param name="drawing">The retained resource.</param>
+    private static void PaintDrawing(SKCanvas canvas, Drawing drawing)
+    {
+        if (drawing is GeometryDrawing { Geometry: { } shape } geometry)
+        {
+            DrawGeometry(canvas, new(geometry.Brush, geometry.Pen, shape));
+        }
+        else if (drawing is ImageDrawing { ImageSource: DrawingImage image } vector)
+        {
+            PaintDrawingImage(canvas, image, vector.Rect);
+        }
+        else if (drawing is ImageDrawing { ImageSource: { } source } bitmap)
+        {
+            DrawImage(canvas, new(source, bitmap.Rect));
+        }
+        else if (drawing is VideoDrawing { Player: { } player } video)
+        {
+            DrawVideo(canvas, new(player, video.Rect));
+        }
+        else if (drawing is DrawingGroup group)
+        {
+            PaintDrawingGroup(canvas, group);
+        }
+    }
+
+    /// <summary>Checks whether a destination has drawable area.</summary>
+    /// <param name="rectangle">The source or destination bounds.</param>
+    /// <returns>Whether both extents are positive.</returns>
+    private static bool HasPositiveSize(Rect rectangle) => !rectangle.IsEmpty && rectangle.Width > 0 && rectangle.Height > 0;
+
+    /// <summary>Checks that rectangle coordinates can be represented by the canvas.</summary>
+    /// <param name="rectangle">The source or destination bounds.</param>
+    /// <returns>Whether all coordinates are finite in the canvas precision.</returns>
+    private static bool HasFiniteCoordinates(Rect rectangle) => float.IsFinite((float)rectangle.X) && float.IsFinite((float)rectangle.Y)
+        && float.IsFinite((float)rectangle.Width) && float.IsFinite((float)rectangle.Height)
+        && float.IsFinite((float)rectangle.Right) && float.IsFinite((float)rectangle.Bottom);
+
+    /// <summary>Composes transformed, clipped children into an optional opacity layer.</summary>
+    /// <param name="canvas">The mapped canvas.</param>
+    /// <param name="group">The retained group.</param>
+    private static void PaintDrawingGroup(SKCanvas canvas, DrawingGroup group)
+    {
+        if (group.Opacity <= 0 || group.Children is not { } children)
+        {
+            return;
+        }
+
+        var saved = canvas.Save();
+        try
+        {
+            if (group.Transform is { } transform)
+            {
+                var value = transform.Value;
+                SKMatrix matrix = new((float)value.M11, (float)value.M21, (float)value.OffsetX, (float)value.M12, (float)value.M22, (float)value.OffsetY, 0, 0, 1);
+                canvas.Concat(in matrix);
+            }
+
+            if (group.ClipGeometry is { } clip)
+            {
+                PushClip(canvas, new(clip.Bounds, clip));
+            }
+
+            using var opacity = group.Opacity < 1
+                ? new SKPaint { Color = SKColors.White.WithAlpha((byte)Math.Round(Math.Clamp(group.Opacity, 0, 1) * byte.MaxValue)) }
+                : null;
+            if (opacity is not null)
+            {
+                _ = canvas.SaveLayer(opacity);
+            }
+
+            foreach (var child in children)
+            {
+                PaintDrawing(canvas, child);
+            }
+        }
+        finally
+        {
+            canvas.RestoreToCount(saved);
+        }
+    }
+}
