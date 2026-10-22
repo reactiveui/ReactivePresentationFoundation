@@ -104,6 +104,9 @@ public partial class Window : ContentControl
     /// <summary>Gets the is visible.</summary>
     public bool IsVisible { get; private set; }
 
+    /// <inheritdoc/>
+    internal override bool IsPresentationRoot => _host is not null || base.IsPresentationRoot;
+
     /// <summary>Shows the window while its owner dispatcher remains live.</summary>
     public void Show()
     {

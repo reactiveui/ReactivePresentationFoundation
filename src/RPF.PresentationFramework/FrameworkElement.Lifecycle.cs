@@ -49,6 +49,9 @@ public partial class FrameworkElement
         }
     }
 
+    /// <inheritdoc/>
+    internal override bool IsPresentationRoot => _presentationConnected;
+
     /// <summary>Collects changed framework elements and publishes their loaded state.</summary>
     /// <param name="visual">The visual subtree.</param>
     /// <param name="loaded">The new state.</param>

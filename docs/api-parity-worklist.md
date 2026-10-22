@@ -6,6 +6,8 @@ The [current baseline](api-parity-baseline.md) records 9,604 SDK-signature and 9
 
 ## Current bounded work — 22 October 2026
 
+The [VisualBrush presentation-root delivery](validation/visual-brush-native-root-2026-10-22/README.md) excludes connected and acquiring native-host roots from detached layout, using actual host ownership rather than deferred Loaded/Unloaded state. Forty-eight selected Linux tests pass, including six new production-lifecycle cases with fake hosts. Public/protected declarations remain unchanged. Arbitrary external HWND hosting and complete layout-manager parity remain open.
+
 The [VisualBrush detached-layout delivery](validation/visual-brush-layout-2026-10-22/README.md) adds Normal-priority scheduling and normal arrangement completion, cancellation and reentrant callback protection. Fifty-five selected Linux tests pass, including ten new detached-layout cases. Its declared surface retains zero scoped differences. Full layout-manager behavior, native HWND-root recognition, 3D sources and VisualBrush rendering remain open.
 
 The [DrawingBrush playback delivery](validation/drawing-brush-playback-2026-10-22/README.md) adds Skia rendering for supported retained drawing graphs with tile mapping, brush transforms, clipping and group/brush opacity. Forty-three selected Linux tests pass, including eight new brush tests and failure-recovery cases. Raster sampling budgets and existing unsupported composition features are documented; complete rendering and binary parity remain open.
