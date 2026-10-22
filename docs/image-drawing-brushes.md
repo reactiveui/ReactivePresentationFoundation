@@ -8,6 +8,8 @@ Content participates in the existing Freezable dependency-property lifecycle: fr
 
 These classes provide managed resource and bounds contracts. They do not implement WPF's native composition channels. Renderer behavior, including image decoding, tile mapping, drawing rasterization, and supported drawing node types, belongs to the rendering backend; the presence of these classes alone does not establish full rendering parity.
 
+Skia now implements [bounded raster DrawingBrush playback](drawing-brush-rendering.md) for its supported drawing graphs, alongside [raster ImageBrush playback](image-brush-rendering.md).
+
 `ContentBrushTests` checks null and empty content, nonzero drawing origins, live child changes, the bitmap bounds-hook distinction and source DPI dimensions, and independent typed clones of frozen content.
 
 Sources:

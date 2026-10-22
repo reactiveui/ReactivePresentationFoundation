@@ -37,6 +37,7 @@ internal static partial class SkiaBrushPaintFactory
         return brush switch
         {
             ImageBrush image => CreateImageBrush(image, bounds),
+            DrawingBrush drawing => CreateDrawingBrush(drawing, bounds),
             SolidColorBrush solid => CreateSolid(solid.Color, solid.Opacity),
             LinearGradientBrush linear => CreateLinearGradient(linear, bounds),
             RadialGradientBrush radial => CreateRadialGradient(radial, bounds),

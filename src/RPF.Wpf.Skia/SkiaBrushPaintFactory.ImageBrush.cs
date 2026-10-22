@@ -110,7 +110,7 @@ internal static partial class SkiaBrushPaintFactory
     /// <param name="bounds">The painted bounds.</param>
     /// <param name="viewport">The destination viewport.</param>
     /// <returns>The owned paint.</returns>
-    private static SKPaint CreateImageBrushPaint(SKBitmap tile, ImageBrush brush, Rect bounds, Rect viewport)
+    private static SKPaint CreateImageBrushPaint(SKBitmap tile, TileBrush brush, Rect bounds, Rect viewport)
     {
         var tileX = brush.TileMode switch
         {

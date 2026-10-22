@@ -6,6 +6,18 @@ namespace RPF.Wpf.Skia;
 /// <summary>Plays supported live drawing resource graphs into image destinations.</summary>
 public sealed partial class SkiaVisualRenderer
 {
+    /// <summary>The bounded recursion depth for retained drawing traversal.</summary>
+    private const int MaximumDrawingDepth = 128;
+
+    /// <summary>Validates drawing-brush content before reading recursive bounds.</summary>
+    /// <param name="drawing">The retained content.</param>
+    internal static void ValidateBrushDrawing(Drawing drawing) => ValidateDrawingGraph(drawing, [with(comparer: ReferenceEqualityComparer.Instance)]);
+
+    /// <summary>Paints validated drawing-brush content in drawing coordinates.</summary>
+    /// <param name="canvas">The mapped tile canvas.</param>
+    /// <param name="drawing">The validated content.</param>
+    internal static void PaintBrushDrawing(SKCanvas canvas, Drawing drawing) => PaintDrawing(canvas, drawing);
+
     /// <summary>Validates the graph before bounds traversal and draws the mapped image.</summary>
     /// <param name="canvas">The target canvas.</param>
     /// <param name="image">The vector image resource.</param>
@@ -26,6 +38,11 @@ public sealed partial class SkiaVisualRenderer
     /// <param name="active">The active recursion path, allowing shared acyclic resources.</param>
     private static void ValidateDrawingGraph(Drawing drawing, HashSet<Drawing> active)
     {
+        if (active.Count >= MaximumDrawingDepth)
+        {
+            throw new NotSupportedException("Drawing resource graphs cannot exceed 128 nested drawings.");
+        }
+
         if (!active.Add(drawing))
         {
             throw new InvalidOperationException("A drawing image contains a recursive resource graph.");

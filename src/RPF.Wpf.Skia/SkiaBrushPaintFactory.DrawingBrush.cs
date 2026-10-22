@@ -1,0 +1,114 @@
+// Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
+// Chris Pulman and contributors licenses this file to you under the MIT license.
+// See the LICENSE file in the project root for full license information.
+namespace RPF.Wpf.Skia;
+
+/// <summary>Rasterizes live retained drawings into bounded brush tiles.</summary>
+internal static partial class SkiaBrushPaintFactory
+{
+    /// <summary>The maximum number of nested drawing brushes.</summary>
+    private const int MaximumBrushDepth = 64;
+
+    /// <summary>The aggregate live drawing tile pixel budget.</summary>
+    private const long MaximumDrawingTilePixels = 16 * 1024 * 1024;
+
+    /// <summary>The current thread's active brush path.</summary>
+    [ThreadStatic]
+    private static HashSet<DrawingBrush>? _activeDrawingBrushes;
+
+    /// <summary>The current thread's live drawing tile pixels.</summary>
+    [ThreadStatic]
+    private static long _activeDrawingTilePixels;
+
+    /// <summary>Creates a mapped drawing tile while rejecting recursive brush graphs.</summary>
+    /// <param name="brush">The retained drawing brush.</param>
+    /// <param name="bounds">The painted bounds.</param>
+    /// <returns>The owned paint.</returns>
+    private static SKPaint CreateDrawingBrush(DrawingBrush brush, Rect bounds)
+    {
+        var active = _activeDrawingBrushes ??= [with(comparer: ReferenceEqualityComparer.Instance)];
+        if (!active.Add(brush))
+        {
+            throw new InvalidOperationException("A drawing brush contains a recursive resource graph.");
+        }
+
+        try
+        {
+            if (active.Count > MaximumBrushDepth)
+            {
+                throw new NotSupportedException("Drawing brush graphs cannot exceed 64 nested brushes.");
+            }
+
+            return RasterizeDrawingBrush(brush, bounds);
+        }
+        finally
+        {
+            _ = active.Remove(brush);
+        }
+    }
+
+    /// <summary>Validates and plays drawing content directly into its mapped tile.</summary>
+    /// <param name="brush">The retained drawing brush.</param>
+    /// <param name="bounds">The painted bounds.</param>
+    /// <returns>The owned paint.</returns>
+    private static SKPaint RasterizeDrawingBrush(DrawingBrush brush, Rect bounds)
+    {
+        if (brush.Drawing is not { } drawing)
+        {
+            return CreateSolid(Colors.Transparent, 1);
+        }
+
+        SkiaVisualRenderer.ValidateBrushDrawing(drawing);
+        var contentBounds = drawing.Bounds;
+        var viewbox = ImageBrushRect(brush.Viewbox, brush.ViewboxUnits, contentBounds);
+        var viewport = ImageBrushRect(brush.Viewport, brush.ViewportUnits, bounds);
+        if (!UsableImageRect(contentBounds) || !UsableImageRect(viewbox) || !UsableImageRect(viewport))
+        {
+            return CreateSolid(Colors.Transparent, 1);
+        }
+
+        var resolution = Math.Min(1, MaximumTileEdge / Math.Max(viewport.Width, viewport.Height));
+        var width = Math.Clamp((int)Math.Ceiling(viewport.Width * resolution), 1, MaximumTileEdge);
+        var height = Math.Clamp((int)Math.Ceiling(viewport.Height * resolution), 1, MaximumTileEdge);
+        var pixels = (long)width * height;
+        if (pixels > MaximumDrawingTilePixels - _activeDrawingTilePixels)
+        {
+            throw new NotSupportedException("Nested drawing brush tiles cannot exceed 16,777,216 live pixels.");
+        }
+
+        _activeDrawingTilePixels += pixels;
+        try
+        {
+            using var tile = new SKBitmap(width, height, SKColorType.Rgba8888, SKAlphaType.Premul);
+            PaintDrawingBrushTile(tile, brush, drawing, viewbox, viewport);
+            return CreateImageBrushPaint(tile, brush, bounds, viewport);
+        }
+        finally
+        {
+            _activeDrawingTilePixels -= pixels;
+        }
+    }
+
+    /// <summary>Paints retained drawing coordinates through the selected tile mapping.</summary>
+    /// <param name="tile">The owned tile.</param>
+    /// <param name="brush">The live brush.</param>
+    /// <param name="drawing">The validated content.</param>
+    /// <param name="viewbox">The source rectangle.</param>
+    /// <param name="viewport">The target rectangle.</param>
+    private static void PaintDrawingBrushTile(SKBitmap tile, DrawingBrush brush, Drawing drawing, Rect viewbox, Rect viewport)
+    {
+        using var canvas = new SKCanvas(tile);
+        canvas.Clear(SKColors.Transparent);
+        canvas.Scale((float)(tile.Width / viewport.Width), (float)(tile.Height / viewport.Height));
+        var (scaleX, scaleY) = ImageBrushScale(brush.Stretch, viewport.Width / viewbox.Width, viewport.Height / viewbox.Height);
+        var alignmentX = brush.AlignmentX switch { AlignmentX.Left => 0, AlignmentX.Right => 1, _ => CenterAlignment };
+        var alignmentY = brush.AlignmentY switch { AlignmentY.Top => 0, AlignmentY.Bottom => 1, _ => CenterAlignment };
+        var x = (viewport.Width - (viewbox.Width * scaleX)) * alignmentX;
+        var y = (viewport.Height - (viewbox.Height * scaleY)) * alignmentY;
+        canvas.ClipRect(new((float)x, (float)y, (float)(x + (viewbox.Width * scaleX)), (float)(y + (viewbox.Height * scaleY))));
+        canvas.Translate((float)x, (float)y);
+        canvas.Scale((float)scaleX, (float)scaleY);
+        canvas.Translate((float)-viewbox.X, (float)-viewbox.Y);
+        SkiaVisualRenderer.PaintBrushDrawing(canvas, drawing);
+    }
+}
