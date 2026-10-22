@@ -1,5 +1,11 @@
 # Current WPF API parity worklist
 
+The [poly-segment default correction](validation/poly-segment-defaults-2026-10-22/README.md)
+replaces eager local Points assignments with independent Freezable defaults for all
+three poly-segment types. All 98 selected Linux geometry/drawing cases pass. Scoped
+segment declarations match; eleven existing PointCollection parameter-name pairs
+are recorded separately and remain outstanding at this section's boundary.
+
 The [arc sweep validation correction](validation/arc-sweep-validation-2026-10-22/README.md)
 rejects undefined enum values without changing state or notifying listeners. All 95
 selected Linux geometry/drawing cases pass; scoped ArcSegment declarations have no

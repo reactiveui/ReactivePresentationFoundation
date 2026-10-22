@@ -8,6 +8,9 @@ namespace System.Windows.Media;
 [System.Windows.Markup.ValueSerializer(typeof(System.Windows.Media.Converters.PointCollectionValueSerializer))]
 public sealed class PointCollection : Freezable, IList<Point>, System.Collections.IList, IFormattable
 {
+    /// <summary>Stores the shared immutable prototype for dependency-property defaults.</summary>
+    internal static readonly PointCollection Empty = CreateEmpty();
+
     /// <summary>Stores the owned values.</summary>
     private readonly List<Point> _items;
 
@@ -279,6 +282,15 @@ public sealed class PointCollection : Freezable, IList<Point>, System.Collection
     /// <param name="value">The supplied value.</param>
     /// <returns>The typed value.</returns>
     private static Point Cast(object? value) => value is Point item ? item : throw new ArgumentException("The collection value has the wrong type.", nameof(value));
+
+    /// <summary>Creates the immutable empty prototype shared by point-valued properties.</summary>
+    /// <returns>The frozen empty collection.</returns>
+    private static PointCollection CreateEmpty()
+    {
+        var points = new PointCollection();
+        points.Freeze();
+        return points;
+    }
 
     /// <summary>Copies owned values during a graph clone.</summary>
     /// <param name="source">The source collection.</param>

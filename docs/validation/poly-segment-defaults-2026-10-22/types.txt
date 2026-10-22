@@ -1,0 +1,4 @@
+System.Windows.Media.PolyLineSegment
+System.Windows.Media.PolyBezierSegment
+System.Windows.Media.PolyQuadraticBezierSegment
+System.Windows.Media.PointCollection

@@ -12,12 +12,11 @@ public sealed class PolyQuadraticBezierSegment : PathSegment
         nameof(Points),
         typeof(PointCollection),
         typeof(PolyQuadraticBezierSegment),
-        new(null));
+        PropertyMetadata.CreateFreezableDefault(PointCollection.Empty));
 
     /// <summary>Initializes a new instance of the <see cref="PolyQuadraticBezierSegment"/> class.</summary>
     public PolyQuadraticBezierSegment()
     {
-        Points = new();
     }
 
     /// <summary>Initializes a new instance of the <see cref="PolyQuadraticBezierSegment"/> class.</summary>

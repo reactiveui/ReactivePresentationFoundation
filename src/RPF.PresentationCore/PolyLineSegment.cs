@@ -12,12 +12,11 @@ public sealed class PolyLineSegment : PathSegment
         nameof(Points),
         typeof(PointCollection),
         typeof(PolyLineSegment),
-        new(null));
+        PropertyMetadata.CreateFreezableDefault(PointCollection.Empty));
 
     /// <summary>Initializes a new instance of the <see cref="PolyLineSegment"/> class.</summary>
     public PolyLineSegment()
     {
-        Points = new();
     }
 
     /// <summary>Initializes a new instance of the <see cref="PolyLineSegment"/> class.</summary>
