@@ -9,6 +9,11 @@ use std::sync::atomic::Ordering;
 
 pub const UNSUPPORTED: i32 = -4;
 
+#[cfg(target_os = "macos")]
+pub(crate) fn system_scale() -> Result<f64, i32> {
+    platform::system_scale()
+}
+
 #[repr(C)]
 #[derive(Clone, Copy)]
 pub struct PopupConfiguration {

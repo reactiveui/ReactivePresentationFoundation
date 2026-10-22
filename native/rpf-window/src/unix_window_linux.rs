@@ -101,6 +101,9 @@ impl Drop for AbortWorkerPanic {
 }
 
 enum Command {
+    SystemScale {
+        reply: SyncSender<Result<f64, String>>,
+    },
     #[cfg(test)]
     Ping {
         reply: SyncSender<Result<(), String>>,
@@ -270,6 +273,9 @@ fn worker() -> Result<&'static SyncSender<Command>, String> {
                             command
                         };
                         match command {
+                            Command::SystemScale { reply } => {
+                                let _ = reply.send(LocalWindow::system_scale());
+                            }
                             #[cfg(test)]
                             Command::Ping { reply } => {
                                 let _ = reply.send(Ok(()));
@@ -667,6 +673,10 @@ fn request<T>(command: impl FnOnce(SyncSender<Result<T, String>>) -> Command) ->
     receive
         .recv()
         .map_err(|_| "Linux window worker disconnected".to_owned())?
+}
+
+pub(crate) fn system_scale() -> Result<f64, String> {
+    request(|reply| Command::SystemScale { reply })
 }
 
 pub(crate) struct Window {

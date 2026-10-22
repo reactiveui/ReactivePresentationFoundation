@@ -1,0 +1,45 @@
+{
+  "success": true,
+  "results": [
+    {
+      "mode": "scale",
+      "exitCode": 0,
+      "output": ""
+    },
+    {
+      "mode": "late",
+      "exitCode": 0,
+      "output": ""
+    },
+    {
+      "mode": "invalid",
+      "exitCode": 0,
+      "output": ""
+    },
+    {
+      "mode": "zero",
+      "exitCode": 0,
+      "output": ""
+    },
+    {
+      "mode": "negative",
+      "exitCode": 0,
+      "output": ""
+    },
+    {
+      "mode": "infinite",
+      "exitCode": 0,
+      "output": ""
+    },
+    {
+      "mode": "wrong-type",
+      "exitCode": 0,
+      "output": ""
+    },
+    {
+      "mode": "unavailable",
+      "exitCode": 0,
+      "output": ""
+    }
+  ]
+}

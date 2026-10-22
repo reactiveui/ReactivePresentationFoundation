@@ -1,0 +1,11 @@
+   Compiling rpf-window v0.1.0 (/home/engineer/.copilot/repos/ReactivePresentationFoundation/native/rpf-window)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.69s
+     Running unittests src/lib.rs (native/rpf-window/target/debug/deps/rpf_window-59e607ef1984bf09)
+
+running 3 tests
+test system_scale_tests::null_output_is_rejected_without_querying_display ... ok
+test system_scale_tests::query_requires_no_window_and_never_writes_on_failure ... ok
+test system_scale_tests::rejects_invalid_scales_and_preserves_unavailable_status ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 59 filtered out; finished in 0.02s
+

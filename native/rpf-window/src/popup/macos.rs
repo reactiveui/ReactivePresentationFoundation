@@ -708,6 +708,27 @@ impl Drop for Pool {
     }
 }
 
+pub(super) fn system_scale() -> Result<f64, i32> {
+    if crate::rpf_window_is_main_thread() == 0 {
+        return Err(UNSUPPORTED);
+    }
+    let _pool = Pool::new();
+    let screen_class = class(c"NSScreen");
+    if screen_class.is_null() {
+        return Err(UNSUPPORTED);
+    }
+    let screen = send!(screen_class, c"mainScreen" => Id);
+    if screen.is_null() {
+        return Err(UNSUPPORTED);
+    }
+    let scale = send!(screen, c"backingScaleFactor" => f64);
+    if crate::valid_system_scale(scale) {
+        Ok(scale)
+    } else {
+        Err(UNSUPPORTED)
+    }
+}
+
 fn pump() {
     if crate::rpf_window_is_main_thread() == 0 {
         return;

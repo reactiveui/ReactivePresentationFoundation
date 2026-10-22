@@ -353,6 +353,117 @@ pub extern "C" fn rpf_window_is_main_thread() -> i32 {
     }
 }
 
+fn valid_system_scale(scale: f64) -> bool {
+    scale.is_finite() && scale > 0.0
+}
+
+fn checked_system_scale(result: Result<f64, i32>) -> Result<f64, i32> {
+    result.and_then(|scale| {
+        if valid_system_scale(scale) {
+            Ok(scale)
+        } else {
+            Err(popup::UNSUPPORTED)
+        }
+    })
+}
+
+#[cfg(target_os = "windows")]
+fn platform_system_scale() -> Result<f64, i32> {
+    use std::ffi::c_void;
+    // Resolve dynamically: GetDpiForSystem was introduced after older supported
+    // Windows releases, where absence must be reported rather than guessed.
+    #[link(name = "kernel32")]
+    unsafe extern "system" {
+        fn GetModuleHandleW(name: *const u16) -> *mut c_void;
+        fn GetProcAddress(module: *mut c_void, name: *const i8) -> *const c_void;
+    }
+    let library: Vec<u16> = "user32.dll".encode_utf16().chain([0]).collect();
+    let module = unsafe { GetModuleHandleW(library.as_ptr()) };
+    if module.is_null() {
+        return Err(popup::UNSUPPORTED);
+    }
+    let address = unsafe { GetProcAddress(module, c"GetDpiForSystem".as_ptr()) };
+    if address.is_null() {
+        return Err(popup::UNSUPPORTED);
+    }
+    let get_dpi: unsafe extern "system" fn() -> u32 = unsafe { std::mem::transmute(address) };
+    let dpi = unsafe { get_dpi() };
+    if dpi == 0 {
+        Err(popup::UNSUPPORTED)
+    } else {
+        Ok(f64::from(dpi) / 96.0)
+    }
+}
+
+#[cfg(target_os = "linux")]
+fn platform_system_scale() -> Result<f64, i32> {
+    unix_window::system_scale().map_err(|_| popup::UNSUPPORTED)
+}
+
+#[cfg(target_os = "macos")]
+fn platform_system_scale() -> Result<f64, i32> {
+    popup::system_scale()
+}
+
+/// Reads the process system display scale without requiring a window handle.
+/// Returns 0 and writes a positive finite scale on success, -1 for an invalid
+/// pointer, or -4 when no system display scale is available. On failure the
+/// output is untouched. The value is a system default, not a per-window scale.
+///
+/// # Safety
+/// `output` must point to aligned, writable storage for one `f64`.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rpf_window_system_scale(output: *mut f64) -> i32 {
+    if output.is_null() || !output.is_aligned() {
+        return -1;
+    }
+    match std::panic::catch_unwind(|| checked_system_scale(platform_system_scale())) {
+        Ok(Ok(scale)) => {
+            unsafe { output.write(scale) };
+            0
+        }
+        Ok(Err(status)) => status,
+        Err(_) => popup::UNSUPPORTED,
+    }
+}
+
+#[cfg(test)]
+mod system_scale_tests {
+    use super::*;
+
+    #[test]
+    fn rejects_invalid_scales_and_preserves_unavailable_status() {
+        for scale in [0.0, -1.0, f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
+            assert!(matches!(
+                checked_system_scale(Ok(scale)),
+                Err(popup::UNSUPPORTED)
+            ));
+        }
+        assert_eq!(
+            checked_system_scale(Err(popup::UNSUPPORTED)),
+            Err(popup::UNSUPPORTED)
+        );
+        assert_eq!(checked_system_scale(Ok(1.25)), Ok(1.25));
+    }
+
+    #[test]
+    fn null_output_is_rejected_without_querying_display() {
+        assert_eq!(unsafe { rpf_window_system_scale(std::ptr::null_mut()) }, -1);
+    }
+
+    #[test]
+    fn query_requires_no_window_and_never_writes_on_failure() {
+        let mut scale = -77.0;
+        let status = unsafe { rpf_window_system_scale(&mut scale) };
+        if status == 0 {
+            assert!(valid_system_scale(scale));
+        } else {
+            assert_eq!(status, popup::UNSUPPORTED);
+            assert_eq!(scale, -77.0);
+        }
+    }
+}
+
 #[repr(C)]
 pub struct PointerEvent {
     pub kind: i32,

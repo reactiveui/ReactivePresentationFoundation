@@ -1,0 +1,3 @@
+System.Windows.Media.TextFormatting.TextParagraphProperties
+System.Windows.Media.TextFormatting.TextMarkerProperties
+System.Windows.Media.TextFormatting.TextSource

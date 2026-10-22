@@ -1,0 +1,10 @@
+
+  In process file artifacts produced:
+    - /tmp/rpf-system-text-scale-final-results/RPF.Platform.Rust.Tests-linux-net10.0-report.html
+
+Test run summary: Passed! - /home/engineer/.copilot/repos/ReactivePresentationFoundation/tests/RPF.Platform.Rust.Tests/bin/Debug/net10.0/RPF.Platform.Rust.Tests.dll (net10.0|x64)
+  total: 2
+  failed: 0
+  succeeded: 2
+  skipped: 0
+  duration: 576ms

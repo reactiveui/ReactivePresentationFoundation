@@ -1,5 +1,21 @@
 # Native window input contract
 
+## System display scale
+
+`rpf_window_system_scale(output: *mut f64) -> i32` requires aligned writable storage
+and no application window handle. It returns 0 and writes a finite positive default
+display scale, -1 for null/misaligned output, or -4 when unavailable. Failure leaves
+output untouched. Linux shares the existing winit worker/runtime and caches the
+first available default monitor scale; it does not create a second event loop.
+An initial transport probe prevents ordinary headless requests from consuming
+winit's single-loop allowance. Inherited Wayland descriptors are left for winit
+to own. macOS requires the process main thread for AppKit; Windows dynamically
+resolves GetDpiForSystem. These are system defaults, not per-window scale updates.
+The managed SDK bootstrap uses this optional export for new text-object defaults.
+See [contract and validation](../../docs/text-paragraph-source.md).
+
+## Input packets
+
 The host uses minifb's operating-system key and character callbacks. Physical
 keys and committed text remain separate. Win32 character callbacks deliver
 UTF-16 units; the host joins surrogate pairs before sending a Unicode scalar.

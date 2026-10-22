@@ -1,0 +1,2 @@
+   Compiling rpf-window v0.1.0 (/home/engineer/.copilot/repos/ReactivePresentationFoundation/native/rpf-window)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.69s

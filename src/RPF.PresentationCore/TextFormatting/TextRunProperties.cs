@@ -15,7 +15,7 @@ namespace System.Windows.Media.TextFormatting;
 public abstract class TextRunProperties
 {
     /// <summary>Stores the caller's device pixel scale.</summary>
-    private double _pixelsPerDip = 1;
+    private double _pixelsPerDip = TextDpi.DefaultPixelsPerDip;
 
     /// <summary>Gets the typeface used to format the run.</summary>
     public abstract Typeface Typeface { get; }

@@ -1,5 +1,13 @@
 # Current WPF API parity worklist
 
+The [paragraph/source contracts and native DPI section](validation/text-paragraph-source-2026-10-22/README.md)
+adds TextParagraphProperties, TextMarkerProperties and TextSource, including virtual
+paragraph defaults and a Rust-backed system-scale bootstrap for text construction.
+The three-type declaration cohort and twelve reference-annotation rows match genuine
+WPF. All 220 selected core, two managed platform and three Rust cases pass; isolated
+DPI/legacy bootstrap probes and an unchanged WPF-reference library also pass on Linux.
+TextFormatter layout/shaping and broader native/binary compatibility remain open.
+
 The [path-segment annotation correction](validation/path-segment-nullability-2026-10-22/README.md)
 matches 51 declared top-level reference annotations across eight segment types.
 Null-accepting Points callers now compile against RPF and genuine WPF with warnings

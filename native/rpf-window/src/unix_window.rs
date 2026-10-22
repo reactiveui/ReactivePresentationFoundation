@@ -16,7 +16,7 @@ pub(crate) use linux_worker::{
     Window, active_wayland_popup, clear_wayland_clipboard, close_wayland_popup,
     close_wayland_popup_owner, configure_wayland_popup, create_nested_wayland_popup,
     create_wayland_popup, get_wayland_clipboard, next_wayland_popup_event, poll_wayland_popup,
-    present_wayland_popup, set_wayland_clipboard,
+    present_wayland_popup, set_wayland_clipboard, system_scale,
 };
 use minifb::{MouseButton, MouseMode, WindowOptions};
 use raw_window_handle::{
@@ -307,9 +307,24 @@ struct Creation {
 struct Handler {
     windows: HashMap<WindowId, Weak<RefCell<State>>>,
     creation: Option<Creation>,
+    #[cfg(target_os = "linux")]
+    system_scale: Option<f64>,
 }
 
 impl Handler {
+    #[cfg(target_os = "linux")]
+    fn sample_system_scale(&mut self, event_loop: &ActiveEventLoop) {
+        if self.system_scale.is_some() {
+            return;
+        }
+        // Wayland has no primary monitor, so use the first compositor monitor.
+        let scale = event_loop
+            .primary_monitor()
+            .or_else(|| event_loop.available_monitors().next())
+            .map(|monitor| monitor.scale_factor());
+        self.system_scale = scale.filter(|scale| super::valid_system_scale(*scale));
+    }
+
     fn create_pending(&mut self, event_loop: &ActiveEventLoop) {
         if let Some(creation) = self.creation.as_mut()
             && creation.result.is_none()
@@ -330,11 +345,53 @@ impl Handler {
     }
 }
 
+// Probe transport availability before winit consumes its process-wide one-loop
+// allowance. A headless DPI query must not spend that allowance on a failed build.
+#[cfg(target_os = "linux")]
+fn check_system_display_connection() -> Result<(), String> {
+    if std::env::var_os("DISPLAY").is_some_and(|value| !value.is_empty()) {
+        let xlib = x11_dl::xlib::Xlib::open().map_err(|error| error.to_string())?;
+        // The Linux worker initialized Xlib threading before accepting commands.
+        let display = unsafe { (xlib.XOpenDisplay)(std::ptr::null()) };
+        if display.is_null() {
+            return Err("X11 system display is unavailable".to_owned());
+        }
+        unsafe { (xlib.XCloseDisplay)(display) };
+        return Ok(());
+    }
+    // An inherited Wayland descriptor belongs to the actual event loop. Do not
+    // consume or close it while probing; winit validates it when taking ownership.
+    if std::env::var_os("WAYLAND_SOCKET").is_some() {
+        return Ok(());
+    }
+    let name = std::env::var_os("WAYLAND_DISPLAY")
+        .map(std::path::PathBuf::from)
+        .ok_or_else(|| "Wayland system display is unavailable".to_owned())?;
+    let path = if name.is_absolute() {
+        name
+    } else {
+        let directory = std::env::var_os("XDG_RUNTIME_DIR")
+            .map(std::path::PathBuf::from)
+            .filter(|path| path.is_absolute())
+            .ok_or_else(|| "Wayland runtime directory is unavailable".to_owned())?;
+        directory.join(name)
+    };
+    // Closing a temporary transport does not claim the application's inherited
+    // descriptor or initialize a second Wayland event loop.
+    std::os::unix::net::UnixStream::connect(path)
+        .map(drop)
+        .map_err(|error| error.to_string())
+}
+
 impl ApplicationHandler for Handler {
     fn resumed(&mut self, event_loop: &ActiveEventLoop) {
+        #[cfg(target_os = "linux")]
+        self.sample_system_scale(event_loop);
         self.create_pending(event_loop);
     }
     fn about_to_wait(&mut self, event_loop: &ActiveEventLoop) {
+        #[cfg(target_os = "linux")]
+        self.sample_system_scale(event_loop);
         self.windows.retain(|_, state| state.strong_count() != 0);
         self.create_pending(event_loop);
     }
@@ -415,6 +472,25 @@ impl Rendering {
 }
 
 impl LocalWindow {
+    #[cfg(target_os = "linux")]
+    pub(super) fn system_scale() -> Result<f64, String> {
+        RUNTIME.with(|runtime| {
+            let mut runtime = runtime.borrow_mut();
+            if runtime.is_none() {
+                check_system_display_connection()?;
+                *runtime = Some(Runtime::new()?);
+            }
+            let runtime = runtime.as_mut().ok_or("missing event loop")?;
+            if runtime.handler.system_scale.is_none() {
+                runtime.pump();
+            }
+            runtime
+                .handler
+                .system_scale
+                .ok_or_else(|| "system display scale is unavailable".to_owned())
+        })
+    }
+
     #[cfg(target_os = "linux")]
     pub(super) fn pump_runtime() {
         RUNTIME.with(|runtime| {
