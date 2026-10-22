@@ -360,7 +360,7 @@ internal static partial class RichHtmlCodec
 
             if (!present)
             {
-                target.Add(new() { Location = decoration.Location });
+                target.Add(decoration.CloneCurrentValue());
             }
         }
     }

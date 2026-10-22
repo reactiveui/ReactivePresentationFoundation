@@ -3,38 +3,28 @@
 // See the LICENSE file in the project root for full license information.
 namespace System.Windows;
 
-/// <summary>Provides standard text decoration collections.</summary>
+/// <summary>Provides shared, frozen standard text decoration collections.</summary>
 public static class TextDecorations
 {
-    /// <summary>Gets an underline decoration.</summary>
-    public static TextDecorationCollection Underline => [new()
+    /// <summary>Gets the shared underline collection.</summary>
+    public static TextDecorationCollection Underline { get; } = Create(TextDecorationLocation.Underline);
+
+    /// <summary>Gets the shared overline collection.</summary>
+    public static TextDecorationCollection OverLine { get; } = Create(TextDecorationLocation.OverLine);
+
+    /// <summary>Gets the shared strikethrough collection.</summary>
+    public static TextDecorationCollection Strikethrough { get; } = Create(TextDecorationLocation.Strikethrough);
+
+    /// <summary>Gets the shared baseline collection.</summary>
+    public static TextDecorationCollection Baseline { get; } = Create(TextDecorationLocation.Baseline);
+
+    /// <summary>Creates a standard immutable decoration graph.</summary>
+    /// <param name="location">The standard line location.</param>
+    /// <returns>The frozen collection and child.</returns>
+    private static TextDecorationCollection Create(TextDecorationLocation location)
     {
-        Location = TextDecorationLocation.Underline
+        TextDecorationCollection collection = [new TextDecoration { Location = location }];
+        collection.Freeze();
+        return collection;
     }
-
-    ];
-
-    /// <summary>Gets an overline decoration.</summary>
-    public static TextDecorationCollection OverLine => [new()
-    {
-        Location = TextDecorationLocation.OverLine
-    }
-
-    ];
-
-    /// <summary>Gets a strikethrough decoration.</summary>
-    public static TextDecorationCollection Strikethrough => [new()
-    {
-        Location = TextDecorationLocation.Strikethrough
-    }
-
-    ];
-
-    /// <summary>Gets a baseline decoration.</summary>
-    public static TextDecorationCollection Baseline => [new()
-    {
-        Location = TextDecorationLocation.Baseline
-    }
-
-    ];
 }

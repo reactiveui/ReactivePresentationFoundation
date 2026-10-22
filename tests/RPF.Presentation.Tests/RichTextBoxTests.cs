@@ -148,7 +148,11 @@ public sealed class RichTextBoxTests
     [Test]
     public async Task DecorationHistoryIsIndependentAndUnderlineRetainsStrikethrough()
     {
-        var decorations = TextDecorations.Strikethrough;
+        const double customOffset = 2;
+        var decorations = TextDecorations.Strikethrough.Clone();
+        decorations[0].PenOffset = customOffset;
+        decorations[0].PenOffsetUnit = TextDecorationUnit.Pixel;
+        decorations[0].Pen = new(Brushes.Red, customOffset);
         var box = new RichTextBox();
         box.Selection.ApplyPropertyValue(System.Windows.Documents.Inline.TextDecorationsProperty, decorations);
         Press(box, System.Windows.Input.Key.U, System.Windows.Input.ModifierKeys.Control);
@@ -166,6 +170,9 @@ public sealed class RichTextBoxTests
         await Assert.That(preserved?.Count).IsEqualTo(TextDecorations.Strikethrough.Count + TextDecorations.Underline.Count);
         await Assert.That(remaining?.Count).IsEqualTo(1);
         await Assert.That(remainingLocation).IsEqualTo(TextDecorationLocation.Strikethrough);
+        await Assert.That(remaining?[0].PenOffset).IsEqualTo(customOffset);
+        await Assert.That(remaining?[0].PenOffsetUnit).IsEqualTo(TextDecorationUnit.Pixel);
+        await Assert.That(remaining?[0].Pen?.Thickness).IsEqualTo(customOffset);
     }
 
     /// <summary>Verifies selection and deletion never split grapheme clusters.</summary>

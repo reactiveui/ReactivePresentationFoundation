@@ -172,18 +172,7 @@ public abstract partial class TextElement : FrameworkContentElement
             return brush.CloneCurrentValue();
         }
 
-        if (value is not TextDecorationCollection decorations)
-        {
-            return value;
-        }
-
-        var copy = new TextDecorationCollection();
-        foreach (var decoration in decorations)
-        {
-            copy.Add(new() { Location = decoration.Location });
-        }
-
-        return copy;
+        return value is TextDecorationCollection decorations ? decorations.CloneCurrentValue() : value;
     }
 
     /// <summary>Provides GetDocument.</summary>
@@ -316,7 +305,7 @@ public abstract partial class TextElement : FrameworkContentElement
                 if ((locations & location) == 0)
                 {
                     locations |= location;
-                    decorations.Add(new() { Location = decoration.Location });
+                    decorations.Add(decoration.CloneCurrentValue());
                 }
             }
         }

@@ -297,7 +297,7 @@ internal static class RichXamlCodec
         var decorations = new TextDecorationCollection();
         foreach (var location in decorationText.Value.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
         {
-            decorations.Add(new() { Location = Enum.Parse<TextDecorationLocation>(location, true) });
+            decorations.Add(new TextDecoration { Location = Enum.Parse<TextDecorationLocation>(location, true) });
         }
 
         element.SetValue(TextElement.TextDecorationsProperty, decorations);

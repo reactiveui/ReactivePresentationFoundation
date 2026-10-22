@@ -711,7 +711,7 @@ internal static partial class RichRtfCodec
             var decorations = new TextDecorationCollection();
             if (state.Underline)
             {
-                decorations.Add(new() { Location = TextDecorationLocation.Underline });
+                decorations.Add(new TextDecoration { Location = TextDecorationLocation.Underline });
             }
 
             if (!state.Strike)
@@ -719,7 +719,7 @@ internal static partial class RichRtfCodec
                 return decorations;
             }
 
-            decorations.Add(new() { Location = TextDecorationLocation.Strikethrough });
+            decorations.Add(new TextDecoration { Location = TextDecorationLocation.Strikethrough });
             return decorations;
         }
 

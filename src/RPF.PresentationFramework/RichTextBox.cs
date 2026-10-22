@@ -531,14 +531,14 @@ public partial class RichTextBox : Primitives.TextBoxBase
                 }
                 else
                 {
-                    decorations.Add(new() { Location = decoration.Location });
+                    decorations.Add(decoration.CloneCurrentValue());
                 }
             }
         }
 
         if (!underline)
         {
-            decorations.Add(new() { Location = TextDecorationLocation.Underline });
+            decorations.Add(new TextDecoration { Location = TextDecorationLocation.Underline });
         }
 
         Selection.ApplyPropertyValue(Documents.TextElement.TextDecorationsProperty, decorations);
