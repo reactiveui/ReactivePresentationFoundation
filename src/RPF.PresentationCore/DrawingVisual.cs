@@ -18,6 +18,12 @@ public partial class DrawingVisual : Visual
     /// <summary>Stores the union of successfully published retained ink.</summary>
     private Rect _contentBounds = Rect.Empty;
 
+    /// <summary>Gets a mutable drawing tree representing the last completed local drawing.</summary>
+    /// <remarks>Drawing nodes are independent of retained content; referenced drawing resources remain shared.</remarks>
+#nullable disable annotations
+    public DrawingGroup Drawing => VisualTreeHelper.GetDrawing(this);
+#nullable restore annotations
+
     /// <summary>Gets the bounds of the retained drawing content in local coordinates.</summary>
     public Rect ContentBounds
     {
