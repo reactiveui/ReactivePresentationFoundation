@@ -37,6 +37,25 @@ public sealed partial class SkiaVisualRenderer
         }
     }
 
+    /// <summary>Plays cached root content without the root's offset, clip or opacity.</summary>
+    /// <param name="canvas">The normalized cache canvas.</param>
+    /// <param name="visual">The cache target.</param>
+    internal static void PaintBitmapCacheVisual(SKCanvas canvas, Visual visual)
+    {
+        visual.VerifyAccess();
+        var active = EnterBrushVisualPath(visual);
+        _visualBrushDepth++;
+        try
+        {
+            (_activeRenderer ?? new SkiaVisualRenderer()).RenderVisualContent(visual, canvas);
+        }
+        finally
+        {
+            _visualBrushDepth--;
+            _ = active.Remove(visual);
+        }
+    }
+
     /// <summary>Computes positioned source bounds with a bounded recursion path.</summary>
     /// <param name="visual">The source visual.</param>
     /// <returns>The bounds in the root's containing coordinate space.</returns>

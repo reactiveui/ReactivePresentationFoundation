@@ -513,25 +513,33 @@ public sealed partial class SkiaVisualRenderer
                 _ = canvas.SaveLayer(opacity);
             }
 
-            using var drawing = new DrawingContext();
-            visual.RenderDrawing(drawing);
-            foreach (var command in drawing.Commands)
-            {
-                RenderCommand(canvas, command);
-            }
-
-            foreach (var child in visual.DrawingChildren)
-            {
-                if (!IsEmbeddedVisual(drawing.Commands, child))
-                {
-                    RenderVisual(child, canvas);
-                }
-            }
+            RenderVisualContent(visual, canvas);
         }
         finally
         {
             canvas.RestoreToCount(savedState);
             _ = active.Remove(visual);
+        }
+    }
+
+    /// <summary>Plays root content and ordinary descendants after root state has been established.</summary>
+    /// <param name="visual">The source visual.</param>
+    /// <param name="canvas">The target canvas.</param>
+    private void RenderVisualContent(Visual visual, SKCanvas canvas)
+    {
+        using var drawing = new DrawingContext();
+        visual.RenderDrawing(drawing);
+        foreach (var command in drawing.Commands)
+        {
+            RenderCommand(canvas, command);
+        }
+
+        foreach (var child in visual.DrawingChildren)
+        {
+            if (!IsEmbeddedVisual(drawing.Commands, child))
+            {
+                RenderVisual(child, canvas);
+            }
         }
     }
 

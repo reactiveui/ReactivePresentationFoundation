@@ -37,9 +37,9 @@ No new resource graph or public helper API is introduced.
 
 ## Presentation backend work
 
-This change supplies managed state and resource semantics. It does not provide
-bitmap allocation, raster caching, cache invalidation, compositor resources,
-cyclic visual rendering, or backend paint support for this brush.
+Skia now provides [bounded per-paint bitmap snapshots](bitmap-cache-brush-rendering.md)
+for supported target content. Persistent raster caching, compositor resources,
+complete invalidation and native device policies remain separate work.
 `AutoLayoutContent` schedules detached UIElement measurement and arrangement as
 described in [BitmapCacheBrush detached layout](bitmap-cache-brush-layout.md). WPF's internal auto-wrapping and
 composition channel machinery are not public managed API and are not emulated.

@@ -6,6 +6,8 @@ The [current baseline](api-parity-baseline.md) records 9,604 SDK-signature and 9
 
 ## Current bounded work — 22 October 2026
 
+The [BitmapCacheBrush playback delivery](validation/bitmap-cache-brush-rendering-2026-10-22/README.md) adds bounded Skia snapshots with native coordinate/repeat rules, cache-policy fallback and shared lifetime/recursion/allocation guards. All 86 selected Linux pixel/regression tests pass. Hidden roots, persistent caching, native device policies and complete platform equivalence remain open.
+
 The [VisualTreeHelper.GetDrawing delivery](validation/visual-tree-helper-drawing-2026-10-22/README.md) adds the canonical retained local-content query without render callbacks. All 26 selected Linux tests pass; the scoped declaration matches WPF. Text and RPF visual/viewport command conversion, the remaining helper API and complete platform parity remain open.
 
 The [UIElement CacheMode delivery](validation/ui-element-cache-mode-2026-10-22/README.md) adds its canonical dependency property, resource-only repaint notifications and ordinary XAML consumption. All 59 selected Linux tests pass; scoped declarations match the pinned reference. Persistent ordinary-element raster caching and full UIElement/platform parity remain open.

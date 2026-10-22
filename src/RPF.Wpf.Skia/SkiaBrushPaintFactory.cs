@@ -38,6 +38,7 @@ internal static partial class SkiaBrushPaintFactory
         {
             ImageBrush image => CreateImageBrush(image, bounds),
             DrawingBrush drawing => CreateDrawingBrush(drawing, bounds),
+            BitmapCacheBrush bitmapCache => CreateBitmapCacheBrush(bitmapCache, bounds),
             VisualBrush visual => CreateVisualBrush(visual, bounds),
             SolidColorBrush solid => CreateSolid(solid.Color, solid.Opacity),
             LinearGradientBrush linear => CreateLinearGradient(linear, bounds),
