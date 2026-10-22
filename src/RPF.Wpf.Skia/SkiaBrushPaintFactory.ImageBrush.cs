@@ -30,9 +30,21 @@ internal static partial class SkiaBrushPaintFactory
             return CreateSolid(Colors.Transparent, 1);
         }
 
+        return source is DrawingImage vector
+            ? CreateDrawingTileBrush(brush, vector.Drawing, bounds)
+            : CreateRasterImageBrush(brush, source, bounds);
+    }
+
+    /// <summary>Maps supported bitmap content into a bounded tile.</summary>
+    /// <param name="brush">The live brush.</param>
+    /// <param name="source">The nonnull image source.</param>
+    /// <param name="bounds">The painted bounds.</param>
+    /// <returns>The owned paint.</returns>
+    private static SKPaint CreateRasterImageBrush(ImageBrush brush, ImageSource source, Rect bounds)
+    {
         if (!IsRasterBrushSource(source))
         {
-            throw new NotSupportedException($"ImageBrush cannot render {source.GetType().Name}; only raster bitmap sources are supported.");
+            throw new NotSupportedException($"ImageBrush cannot render {source.GetType().Name}; only bitmap and DrawingImage sources are supported.");
         }
 
         var viewbox = ImageBrushRect(brush.Viewbox, brush.ViewboxUnits, new(0, 0, source.Width, source.Height));

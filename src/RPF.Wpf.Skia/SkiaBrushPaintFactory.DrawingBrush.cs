@@ -24,7 +24,14 @@ internal static partial class SkiaBrushPaintFactory
     /// <param name="brush">The retained drawing brush.</param>
     /// <param name="bounds">The painted bounds.</param>
     /// <returns>The owned paint.</returns>
-    private static SKPaint CreateDrawingBrush(DrawingBrush brush, Rect bounds)
+    private static SKPaint CreateDrawingBrush(DrawingBrush brush, Rect bounds) => CreateDrawingTileBrush(brush, brush.Drawing, bounds);
+
+    /// <summary>Shares recursion protection and tile playback for retained vector brushes.</summary>
+    /// <param name="brush">The live tile brush.</param>
+    /// <param name="drawing">The retained vector content.</param>
+    /// <param name="bounds">The painted bounds.</param>
+    /// <returns>The owned paint.</returns>
+    private static SKPaint CreateDrawingTileBrush(TileBrush brush, Drawing? drawing, Rect bounds)
     {
         var active = _activeDrawingBrushes ??= [with(comparer: ReferenceEqualityComparer.Instance)];
         if (!active.Add(brush))
@@ -39,7 +46,7 @@ internal static partial class SkiaBrushPaintFactory
                 throw new NotSupportedException("Drawing brush graphs cannot exceed 64 nested brushes.");
             }
 
-            return RasterizeDrawingBrush(brush, bounds);
+            return RasterizeDrawingBrush(brush, drawing, bounds);
         }
         finally
         {
@@ -49,11 +56,12 @@ internal static partial class SkiaBrushPaintFactory
 
     /// <summary>Validates and plays drawing content directly into its mapped tile.</summary>
     /// <param name="brush">The retained drawing brush.</param>
+    /// <param name="drawing">The retained vector content.</param>
     /// <param name="bounds">The painted bounds.</param>
     /// <returns>The owned paint.</returns>
-    private static SKPaint RasterizeDrawingBrush(DrawingBrush brush, Rect bounds)
+    private static SKPaint RasterizeDrawingBrush(TileBrush brush, Drawing? drawing, Rect bounds)
     {
-        if (brush.Drawing is not { } drawing)
+        if (drawing is null)
         {
             return CreateSolid(Colors.Transparent, 1);
         }

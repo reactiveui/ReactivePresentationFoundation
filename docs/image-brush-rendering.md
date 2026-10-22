@@ -1,6 +1,6 @@
 # ImageBrush raster playback
 
-Skia playback supports encoded `BitmapSource` and immutable `RgbaBitmapSource` content. Null content and empty viewbox/viewport rectangles paint transparently. Unsupported image source types, including `DrawingImage`, throw `NotSupportedException`.
+Skia playback supports encoded `BitmapSource` and immutable `RgbaBitmapSource` content. Null content and empty viewbox/viewport rectangles paint transparently. `DrawingImage` uses the shared vector drawing tile path described in [vector ImageBrush playback](image-brush-vector.md). Other unsupported source types throw `NotSupportedException`.
 
 The viewbox is resolved against source device independent dimensions (including bitmap DPI). The viewport is resolved against the painted bounds, including its origin. Absolute viewbox coordinates are DIPs. Stretch and alignment place the viewbox inside the viewport; content outside that viewbox or viewport is clipped. Uniform and None preserve transparent padding. Tile repeats each viewport, and FlipX, FlipY and FlipXY mirror alternate tiles on the specified axes. None uses transparent decal outside the single viewport. RelativeTransform is composed in target bounding-box coordinates before Transform. Brush opacity multiplies the resulting source alpha.
 
@@ -8,4 +8,4 @@ Each paint snapshots one tile at up to one pixel per DIP. Its longest edge is li
 
 Decoded source images are cached by weak object identity only when the `ImageSource` is frozen. Individual paints borrow those native images without disposing them; once the source and cache entry become unreachable, Skia's native image finalizer releases the handle, matching the renderer's image caches. Unfrozen sources instead use a fresh decoded snapshot owned and disposed by each paint. Tile textures are regenerated for every paint so live brush settings remain visible.
 
-Pixel tests cover default Fill, Uniform alignment/padding, all three mirror modes, transform displacement and alpha multiplication. The FlipX test renders the same frozen source twice to exercise cached image ownership. Encoded PNG tests exercise BitmapImage decoding, absolute viewbox coordinates at 192 DPI, transparent missing/empty content and explicit rejection of DrawingImage. These are exercised through retained DrawingVisual playback.
+Pixel tests cover default Fill, Uniform alignment/padding, all three mirror modes, transform displacement and alpha multiplication. The FlipX test renders the same frozen source twice to exercise cached image ownership. Encoded PNG tests exercise BitmapImage decoding, absolute viewbox coordinates at 192 DPI, transparent missing/empty content and transparent empty DrawingImage content. These are exercised through retained DrawingVisual playback.

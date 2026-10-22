@@ -91,15 +91,13 @@ public sealed class ImageBrushBitmapTests
         await Assert.That(empty.GetPixel(CenterSample, CenterSample).Alpha).IsEqualTo((byte)0);
     }
 
-    /// <summary>Vector sources report the unsupported image brush source explicitly.</summary>
+    /// <summary>An empty vector image supplies transparent content.</summary>
     /// <returns>The asynchronous assertion.</returns>
     [Test]
-    public async Task DrawingImageSourceThrowsNotSupported()
+    public async Task EmptyDrawingImageSourceRendersTransparent()
     {
-        await Assert.That(static () =>
-        {
-            using var bitmap = Render(new(new DrawingImage()));
-        }).Throws<NotSupportedException>();
+        using var bitmap = Render(new(new DrawingImage()));
+        await Assert.That(bitmap.GetPixel(CenterSample, CenterSample).Alpha).IsEqualTo((byte)0);
     }
 
     /// <summary>Encodes a raster with broad red and blue regions for interior sampling.</summary>
