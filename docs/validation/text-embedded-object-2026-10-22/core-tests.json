@@ -1,0 +1,131 @@
+{
+  "total": 116,
+  "results": [
+    {
+      "name": "rpf-embedded-core-DrawDrawingTests",
+      "total": 3,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "rpf-embedded-core-DrawingAnimatedImageTests",
+      "total": 3,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "rpf-embedded-core-DrawingAnimatedRectangleTests",
+      "total": 4,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "rpf-embedded-core-DrawingContextFacadeTests",
+      "total": 5,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "rpf-embedded-core-DrawingGroupTests",
+      "total": 4,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "rpf-embedded-core-DrawingMaskRangeBoundsTests",
+      "total": 1,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "rpf-embedded-core-DrawingOpacityMaskTests",
+      "total": 4,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "rpf-embedded-core-DrawingStateScopeEdgeTests",
+      "total": 3,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "rpf-embedded-core-DrawingStateScopeShapeHitsTests",
+      "total": 3,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "rpf-embedded-core-DrawingStateScopeTests",
+      "total": 7,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "rpf-embedded-core-DrawingVisualInkTests",
+      "total": 16,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "rpf-embedded-core-FrameworkExtensibleLifecycleTests",
+      "total": 6,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "rpf-embedded-core-LegacyEffectScopeTests",
+      "total": 5,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "rpf-embedded-core-RetainedOnRenderTests",
+      "total": 6,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "rpf-embedded-core-TextCharactersTests",
+      "total": 12,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "rpf-embedded-core-TextCollapsingPropertiesTests",
+      "total": 8,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "rpf-embedded-core-TextControlRunTests",
+      "total": 8,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "rpf-embedded-core-TextEmbeddedObjectContractTests",
+      "total": 2,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "rpf-embedded-core-TextModifierTests",
+      "total": 4,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "rpf-embedded-core-TextRunContractTests",
+      "total": 8,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "rpf-embedded-core-VisualTreeHelperDrawingTests",
+      "total": 4,
+      "failed": 0,
+      "skipped": 0
+    }
+  ]
+}
