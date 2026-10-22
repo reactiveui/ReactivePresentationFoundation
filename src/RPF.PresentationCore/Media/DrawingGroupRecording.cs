@@ -48,7 +48,7 @@ internal static class DrawingGroupRecording
         RPF.Presentation.DrawingResourceDrawCommand resource => resource.Drawing,
         RectangleDrawCommand rectangle => new GeometryDrawing(rectangle.Brush, rectangle.Pen, new RectangleGeometry(rectangle.Rect, rectangle.RadiusX, rectangle.RadiusY)),
         GeometryDrawCommand geometry => CreateGeometryDrawing(geometry),
-        ImageDrawCommand image => new ImageDrawing(image.ImageSource, image.Rect),
+        ImageDrawCommand image => CreateImageDrawing(image),
         VideoDrawCommand video => CreateVideoDrawing(video),
         _ => throw new NotSupportedException("This drawing context command cannot yet be represented as a retained drawing resource."),
     };
@@ -81,6 +81,20 @@ internal static class DrawingGroupRecording
         }
 
         return new(command.Brush, command.Pen, geometry);
+    }
+
+    /// <summary>Creates an independent destination while retaining source and clock identities.</summary>
+    /// <param name="command">The recorded image command.</param>
+    /// <returns>The live image drawing.</returns>
+    private static ImageDrawing CreateImageDrawing(ImageDrawCommand command)
+    {
+        ImageDrawing drawing = new(command.ImageSource, command.Rect);
+        if (command.RectangleClock is { } clock)
+        {
+            drawing.ApplyAnimationClock(ImageDrawing.RectProperty, clock);
+        }
+
+        return drawing;
     }
 
     /// <summary>Retains video identity and any rectangle animation.</summary>

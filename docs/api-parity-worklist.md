@@ -6,6 +6,8 @@ The [current baseline](api-parity-baseline.md) records 9,604 SDK-signature and 9
 
 ## Current bounded work — 22 October 2026
 
+The [animated image delivery](validation/draw-image-animated-2026-10-22/README.md) adds canonical animated DrawImage, live destination bounds/hits/query conversion and bitmap/vector playback, plus WPF null-image no-op ordering. Image/video clock observers share deduplication and rollback ownership. All 134 selected Linux cases pass; the DrawingContext comparison now has seven missing operations and zero extra rows. [Drawing state prerequisites](drawing-state-prerequisites.md) record remaining stack, transform and group-opacity work without adding placeholder methods.
+
 The [animated rectangle delivery](validation/drawing-animated-rectangles-2026-10-22/README.md) adds the canonical animated DrawRectangle/DrawRoundedRectangle slots, live typed clocks and independent query geometry. It also fixes static and geometry Skia corner radii to use WPF's independent absolute clamp. All 99 selected Linux tests pass; the current DrawingContext comparison has eight missing operations and zero extra rows.
 
 The [DrawingContext facade delivery](validation/drawing-context-facade-2026-10-22/README.md) restores the abstract DispatcherObject hierarchy, internal construction, canonical implemented slots and explicit disposal contract. The raw declared comparison has zero extra DrawingContext rows and ten missing operations, with an unchanged ordinary drawing caller compiling against both WPF and RPF. RPF direct recording and convenience extensions move to RPF.Presentation. This supersedes the facade debt recorded by the earlier callable projections below; it does not certify complete API or native equivalence.

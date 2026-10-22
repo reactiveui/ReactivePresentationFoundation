@@ -79,7 +79,11 @@ public partial class DrawingRecorder : DrawingContext
     public override void DrawImage(ImageSource imageSource, Rect rectangle)
     {
         VerifyApiNonstructuralChange();
-        ArgumentNullException.ThrowIfNull(imageSource);
+        if (imageSource is null)
+        {
+            return;
+        }
+
         _commands.Add(new ImageDrawCommand(imageSource, rectangle));
     }
 

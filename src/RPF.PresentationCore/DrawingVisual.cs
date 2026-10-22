@@ -62,6 +62,12 @@ public partial class DrawingVisual : Visual
     {
         foreach (var command in commands)
         {
+            if (command is ImageDrawCommand image)
+            {
+                image.RectangleClock?.VerifyAccess();
+                continue;
+            }
+
             if (command is not VideoDrawCommand video)
             {
                 continue;
@@ -118,6 +124,46 @@ public partial class DrawingVisual : Visual
         visual.RefreshInkAndInvalidate();
     }
 
+    /// <summary>Stages one observer per retained player under rollback ownership.</summary>
+    /// <param name="player">The retained player.</param>
+    /// <param name="players">The distinct observed players.</param>
+    /// <param name="changed">The weak owner callback.</param>
+    /// <param name="subscriptions">The staged removal actions.</param>
+    private static void StageRetainedPlayer(MediaPlayer player, HashSet<MediaPlayer> players, EventHandler changed, List<Action> subscriptions)
+    {
+        if (player.IsFrozen || !players.Add(player))
+        {
+            return;
+        }
+
+        subscriptions.Add(() =>
+        {
+            if (player.IsFrozen)
+            {
+                return;
+            }
+
+            player.Changed -= changed;
+        });
+        player.Changed += changed;
+    }
+
+    /// <summary>Stages one observer per shared image or video clock under rollback ownership.</summary>
+    /// <param name="clock">The optional destination clock.</param>
+    /// <param name="clocks">The distinct observed clocks.</param>
+    /// <param name="changed">The weak owner callback.</param>
+    /// <param name="subscriptions">The staged removal actions.</param>
+    private static void StageRetainedClock(AnimationClock? clock, HashSet<AnimationClock> clocks, EventHandler changed, List<Action> subscriptions)
+    {
+        if (clock is null || !clocks.Add(clock))
+        {
+            return;
+        }
+
+        subscriptions.Add(() => clock.CurrentTimeInvalidated -= changed);
+        clock.CurrentTimeInvalidated += changed;
+    }
+
     /// <summary>Publishes only a completely staged drawing and then retires the previous observer set.</summary>
     /// <param name="commands">The proposed retained drawing identities.</param>
     private void CommitDrawing(IReadOnlyList<DrawCommand> commands)
@@ -171,30 +217,18 @@ public partial class DrawingVisual : Visual
             StageRetainedGeometryInvalidations(geometries, subscriptions);
             foreach (var command in commands)
             {
-                if (command is not VideoDrawCommand video)
+                if (command is VideoDrawCommand video)
                 {
-                    continue;
+                    StageRetainedPlayer(video.Player, players, changed, subscriptions);
                 }
 
-                if (!video.Player.IsFrozen && players.Add(video.Player))
+                var clock = command switch
                 {
-                    subscriptions.Add(() =>
-                    {
-                        if (video.Player.IsFrozen)
-                        {
-                            return;
-                        }
-
-                        video.Player.Changed -= changed;
-                    });
-                    video.Player.Changed += changed;
-                }
-
-                if (video.RectangleClock is { } clock && clocks.Add(clock))
-                {
-                    subscriptions.Add(() => clock.CurrentTimeInvalidated -= clockChanged);
-                    clock.CurrentTimeInvalidated += clockChanged;
-                }
+                    ImageDrawCommand image => image.RectangleClock,
+                    VideoDrawCommand movie => movie.RectangleClock,
+                    _ => null,
+                };
+                StageRetainedClock(clock, clocks, clockChanged, subscriptions);
             }
         }
         catch (Exception exception)

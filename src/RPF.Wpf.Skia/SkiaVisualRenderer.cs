@@ -282,7 +282,7 @@ public sealed partial class SkiaVisualRenderer
     {
         if (command.ImageSource is DrawingImage drawing)
         {
-            DrawDrawingImage(canvas, drawing, command.Rect);
+            DrawDrawingImage(canvas, drawing, command.GetCurrentRectangle());
             return;
         }
 
@@ -301,7 +301,7 @@ public sealed partial class SkiaVisualRenderer
             throw new NotSupportedException("Only raw RGBA and encoded bitmap image sources can be rendered.");
         }
 
-        var rect = command.Rect;
+        var rect = command.GetCurrentRectangle();
         var destination = new SKRect((float)rect.X, (float)rect.Y, (float)rect.Right, (float)rect.Bottom);
         canvas.DrawImage(cached, destination, new SKSamplingOptions(SKFilterMode.Linear));
     }

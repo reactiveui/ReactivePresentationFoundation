@@ -111,7 +111,7 @@ public partial class DrawingVisual
             }
 
             case ImageDrawCommand image:
-                return TryClipRegion(DrawingInkRegion.CreateRectangle(image.Rect, SnapshotClips(clips)), out region);
+                return TryClipRegion(DrawingInkRegion.CreateRectangle(image.GetRectangle(), SnapshotClips(clips)), out region);
 
             case VideoDrawCommand video:
                 return TryClipRegion(DrawingInkRegion.CreateRectangle(video.GetRectangle(), SnapshotClips(clips)), out region);
