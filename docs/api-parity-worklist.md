@@ -6,6 +6,8 @@ The [current baseline](api-parity-baseline.md) records 9,604 SDK-signature and 9
 
 ## Current bounded work — 22 October 2026
 
+The [native Bezier foundation](validation/native-bezier-paths-2026-10-22/README.md) preserves path/stream cubic and quadratic controls in drawing and clipping, with transformed poly-curves and stroke gaps. All 148 selected Linux Skia cases pass; a fixed-input sample halves managed allocation. Arc-containing paths retain the established fallback. The scoped API report is unchanged; full pen/outline/sampling work still precedes guideline delivery.
+
 The [opacity mask delivery](validation/drawing-opacity-masks-2026-10-22/README.md) adds canonical PushOpacityMask, live brush scopes, group alpha composition, independent enclosed-content bounds and unchanged geometric queries. Command ranges avoid copies and null masks avoid layers. All 211 selected Linux cases pass; DrawingContext now has two missing operations and zero extra declared rows. Recursive mask resources and excessive command nesting fail with state cleanup. Existing complex bounds/brush limitations remain explicit.
 
 The [legacy effect scope delivery](validation/legacy-effect-scopes-2026-10-22/README.md) adds the canonical obsolete PushEffect slot, per-push null-input normalization, retained resource identity and paired playback. It preserves modern WPF's retired bitmap-effect behavior without invoking unmanaged extensions. All 193 selected Linux cases pass; DrawingContext now has three missing operations and zero extra declared rows. [Guideline prerequisites](drawing-guideline-prerequisites.md) record native snapping requirements for later implementation.

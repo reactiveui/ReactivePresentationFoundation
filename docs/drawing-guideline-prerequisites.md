@@ -29,6 +29,11 @@ queries need separate checks against WPF rather than assuming raster snapping
 changes stored geometry. Device rounding ties and nonfinite inputs also require
 explicit evidence.
 
+The [native Bezier foundation](native-bezier-path-rendering.md) now preserves
+line/cubic/quadratic controls for path and stream drawing/clipping. Arc and other
+geometry fallback, widened device-space stroke coverage and original sampling
+still require work before guideline rendering can be delivered.
+
 The native [coverage path](https://github.com/dotnet/wpf/blob/v10.0.13/src/Microsoft.DotNet.Wpf/src/WpfGfx/core/hw/hwsurfrt.cpp)
 widens strokes before snapping their outlines and keeps the original brush or
 bitmap sampling transform. Moving a stroked centerline or stretching image texels

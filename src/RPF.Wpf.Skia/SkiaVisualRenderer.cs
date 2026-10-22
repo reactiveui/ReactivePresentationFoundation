@@ -113,7 +113,7 @@ public sealed partial class SkiaVisualRenderer
             return;
         }
 
-        DrawPathGeometry(canvas, command, geometry.GetFlattenedPathGeometry());
+        DrawPathGeometry(canvas, command, GetRenderingPathGeometry(geometry));
     }
 
     /// <summary>Identifies the geometry families supported by the portable renderer.</summary>
@@ -151,10 +151,10 @@ public sealed partial class SkiaVisualRenderer
         DrawGeometryShape(canvas, command.Geometry, rectangle, stroke);
     }
 
-    /// <summary>Draws a flattened geometry's independent fill and stroke paths.</summary>
+    /// <summary>Draws a geometry's independent fill and stroke paths.</summary>
     /// <param name="canvas">The target canvas.</param>
     /// <param name="command">The live geometry command.</param>
-    /// <param name="geometry">The transformed line contours.</param>
+    /// <param name="geometry">The retained contours and their transform.</param>
     private static void DrawPathGeometry(SKCanvas canvas, GeometryDrawCommand command, PathGeometry geometry)
     {
         var bounds = geometry.Bounds;
@@ -182,8 +182,8 @@ public sealed partial class SkiaVisualRenderer
         canvas.DrawPath(strokePath, stroke);
     }
 
-    /// <summary>Builds a Skia path from a flattened path geometry.</summary>
-    /// <param name="geometry">The flattened geometry.</param>
+    /// <summary>Builds a Skia path while preserving supported curve control points.</summary>
+    /// <param name="geometry">The retained geometry.</param>
     /// <param name="filledFiguresOnly">Whether only filled figures contribute.</param>
     /// <returns>The owned path.</returns>
     private static SKPath CreateGeometryPath(PathGeometry geometry, bool filledFiguresOnly)
@@ -192,50 +192,51 @@ public sealed partial class SkiaVisualRenderer
         {
             FillType = geometry.FillRule == FillRule.Nonzero ? SKPathFillType.Winding : SKPathFillType.EvenOdd,
         };
+        if (geometry.Figures is null)
+        {
+            return path.Detach();
+        }
+
+        var transform = geometry.Transform?.Value ?? Matrix.Identity;
         foreach (var figure in geometry.Figures)
         {
             if (!filledFiguresOnly || figure.IsFilled)
             {
-                AppendGeometryFigure(path, figure, filledFiguresOnly);
+                AppendGeometryFigure(path, figure, filledFiguresOnly, transform);
             }
         }
 
         return path.Detach();
     }
 
-    /// <summary>Appends one transformed line contour.</summary>
+    /// <summary>Appends one transformed contour.</summary>
     /// <param name="path">The path builder.</param>
     /// <param name="figure">The source figure.</param>
     /// <param name="fill">Whether all segments contribute to fill.</param>
-    private static void AppendGeometryFigure(SKPathBuilder path, PathFigure figure, bool fill)
+    /// <param name="transform">The geometry transform applied before rasterization.</param>
+    private static void AppendGeometryFigure(SKPathBuilder path, PathFigure figure, bool fill, Matrix transform)
     {
-        var start = figure.StartPoint;
+        var start = transform.Transform(figure.StartPoint);
         path.MoveTo((float)start.X, (float)start.Y);
         var current = start;
-        foreach (var segment in figure.Segments)
+        if (figure.Segments is { } segments)
         {
-            var line = (LineSegment)segment;
-            if (fill || line.IsStroked)
+            foreach (var segment in segments)
             {
-                path.LineTo((float)line.Point.X, (float)line.Point.Y);
+                current = AppendGeometrySegment(path, segment, current, fill, transform);
             }
-            else
-            {
-                path.MoveTo((float)line.Point.X, (float)line.Point.Y);
-            }
-
-            current = line.Point;
         }
 
-        CloseGeometryFigure(path, figure, current, fill);
+        CloseGeometryFigure(path, figure, start, current, fill);
     }
 
     /// <summary>Closes filled contours and strokes the closing edge.</summary>
     /// <param name="path">The path builder.</param>
     /// <param name="figure">The source figure.</param>
+    /// <param name="start">The transformed start point.</param>
     /// <param name="current">The last point.</param>
     /// <param name="fill">Whether to close a fill contour.</param>
-    private static void CloseGeometryFigure(SKPathBuilder path, PathFigure figure, Point current, bool fill)
+    private static void CloseGeometryFigure(SKPathBuilder path, PathFigure figure, Point start, Point current, bool fill)
     {
         if (!figure.IsClosed)
         {
@@ -246,10 +247,10 @@ public sealed partial class SkiaVisualRenderer
         {
             path.Close();
         }
-        else if (current != figure.StartPoint)
+        else if (current != start)
         {
             path.MoveTo((float)current.X, (float)current.Y);
-            path.LineTo((float)figure.StartPoint.X, (float)figure.StartPoint.Y);
+            path.LineTo((float)start.X, (float)start.Y);
         }
     }
 
@@ -449,7 +450,7 @@ public sealed partial class SkiaVisualRenderer
         if (clip.Geometry is { } geometry &&
             (geometry.Transform?.Value.IsIdentity == false || geometry is not RectangleGeometry and not EllipseGeometry))
         {
-            using var path = CreateGeometryPath(geometry.GetFlattenedPathGeometry(), filledFiguresOnly: true);
+            using var path = CreateGeometryPath(GetRenderingPathGeometry(geometry), filledFiguresOnly: true);
             canvas.ClipPath(path, antialias: true);
             return;
         }

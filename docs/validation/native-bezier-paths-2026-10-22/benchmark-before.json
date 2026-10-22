@@ -1,0 +1,9 @@
+{
+  "frames": 500,
+  "nativeCurves": false,
+  "elapsedMilliseconds": 1960.6897,
+  "allocatedBytes": 399612088,
+  "bytesPerFrame": 799224,
+  "runtime": "10.0.13",
+  "scope": "Linux CPU Skia rendering; eight open cubic contours; managed current-thread allocation only; not WPF performance comparison"
+}
