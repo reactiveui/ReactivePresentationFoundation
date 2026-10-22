@@ -6,6 +6,8 @@ The [current baseline](api-parity-baseline.md) records 9,604 SDK-signature and 9
 
 ## Current bounded work — 22 October 2026
 
+The [tile-brush delivery](validation/tile-brush-parity-2026-10-22/README.md) adds TileBrush, ImageBrush and DrawingBrush contracts, canonical caching annotations and Skia raster ImageBrush playback. The four selected declarations match the pinned reference under the scoped comparison; 18 presentation tests and 35 image/drawing pixel and decoding tests pass on Linux. DrawingBrush rendering, vector-source ImageBrush playback, native composition and binary/platform parity remain open. Frozen inventory totals are unchanged.
+
 The [render options and drawing playback delivery](validation/render-options-playback-2026-10-22/README.md) adds RenderOptions, canonical Framework-owned TextOptions and VideoDrawing, including context recording of video resources. The three selected declarations match the pinned reference under the scoped comparison. Supported DrawingImage graphs now paint on Skia with destination mapping, nested vector/raster content, transforms, clips and group opacity. Forty-seven selected Linux tests pass, including XAML consumption and pixel regressions. Backend consumption of options, complete composition/media behavior and binary/platform parity remain open.
 
 The [image-conversion delivery](validation/image-conversion-parity-2026-10-22/README.md) adds ImageSourceConverter and ImageSourceValueSerializer with the base attributes, local URI/encoded-data conversion and URI-backed markup strings. All three selected declarations match the pinned reference under the scoped comparison; 24 selected Skia tests pass on Linux. Full BitmapFrame/WIC identity, pack/network input and native OLE decoding remain open.
