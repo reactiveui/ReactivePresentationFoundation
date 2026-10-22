@@ -1,11 +1,31 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.ComponentModel;
+using System.Globalization;
+
 namespace System.Windows.Media.Animation;
 
 /// <summary>Describes one independent clock's timing. Clocks capture immutable snapshots.</summary>
 public abstract class Timeline : Animatable
 {
+    /// <summary>Identifies the fraction of an iteration spent accelerating.</summary>
+    public static readonly DependencyProperty AccelerationRatioProperty = DependencyProperty.Register(nameof(AccelerationRatio), typeof(double), typeof(Timeline), new(0D), ValidateRatio);
+
+    /// <summary>Identifies the fraction of an iteration spent decelerating.</summary>
+    public static readonly DependencyProperty DecelerationRatioProperty = DependencyProperty.Register(nameof(DecelerationRatio), typeof(double), typeof(Timeline), new(0D), ValidateRatio);
+
+    /// <summary>Identifies the optional desired clock update rate.</summary>
+    public static readonly DependencyProperty DesiredFrameRateProperty = DependencyProperty.RegisterAttached(
+        "DesiredFrameRate",
+        typeof(int?),
+        typeof(Timeline),
+        new(null),
+        static value => value is null or > 0);
+
+    /// <summary>Identifies the optional XAML identifier.</summary>
+    public static readonly DependencyProperty NameProperty = DependencyProperty.Register(nameof(Name), typeof(string), typeof(Timeline), new(null), ValidateName);
+
     /// <summary>Identifies the delay before the active interval.</summary>
     public static readonly DependencyProperty BeginTimeProperty = DependencyProperty.Register(nameof(BeginTime), typeof(TimeSpan?), typeof(Timeline), new((TimeSpan?)TimeSpan.Zero));
 
@@ -155,6 +175,31 @@ public abstract class Timeline : Animatable
         }
     }
 
+    /// <summary>Gets or sets the fraction of an iteration spent accelerating.</summary>
+    public double AccelerationRatio
+    {
+        get => (double)GetValue(AccelerationRatioProperty)!;
+        set => SetValue(AccelerationRatioProperty, value);
+    }
+
+    /// <summary>Gets or sets the fraction of an iteration spent decelerating.</summary>
+    public double DecelerationRatio
+    {
+        get => (double)GetValue(DecelerationRatioProperty)!;
+        set => SetValue(DecelerationRatioProperty, value);
+    }
+
+    /// <summary>Gets or sets the optional XAML identifier.</summary>
+    [DefaultValue(null)]
+    [MergableProperty(false)]
+#nullable disable annotations
+    public string Name
+#nullable restore annotations
+    {
+        get => (string?)GetValue(NameProperty);
+        set => SetValue(NameProperty, value);
+    }
+
     /// <summary>Gets or sets the delay; null suppresses activation.</summary>
     public TimeSpan? BeginTime
     {
@@ -184,6 +229,7 @@ public abstract class Timeline : Animatable
     }
 
     /// <summary>Gets or sets whether each iteration includes a return interval.</summary>
+    [DefaultValue(false)]
     public bool AutoReverse
     {
         get => (bool)GetValue(AutoReverseProperty)!;
@@ -191,10 +237,30 @@ public abstract class Timeline : Animatable
     }
 
     /// <summary>Gets or sets a positive finite playback rate.</summary>
+    [DefaultValue(1)]
     public double SpeedRatio
     {
         get => (double)GetValue(SpeedRatioProperty)!;
         set => SetValue(SpeedRatioProperty, value);
+    }
+
+    /// <summary>Reads the desired update rate captured by future clocks.</summary>
+    /// <param name="timeline">The timeline to inspect.</param>
+    /// <returns>The desired rate, or null for the dispatcher default.</returns>
+    public static int? GetDesiredFrameRate(Timeline timeline)
+    {
+        ArgumentNullException.ThrowIfNull(timeline);
+        return (int?)timeline.GetValue(DesiredFrameRateProperty);
+    }
+
+    /// <summary>Sets a desired update rate for future clocks.</summary>
+    /// <remarks>Managed clock updates can be throttled, but the shared dispatcher timer and native presentation cadence are not increased by this hint.</remarks>
+    /// <param name="timeline">The timeline to update.</param>
+    /// <param name="desiredFrameRate">A positive rate, or null for the dispatcher default.</param>
+    public static void SetDesiredFrameRate(Timeline timeline, int? desiredFrameRate)
+    {
+        ArgumentNullException.ThrowIfNull(timeline);
+        timeline.SetValue(DesiredFrameRateProperty, desiredFrameRate);
     }
 
     /// <summary>Copies base property values without running clocks.</summary>
@@ -242,8 +308,87 @@ public abstract class Timeline : Animatable
         return GetNaturalDurationCore(clock);
     }
 
+    /// <summary>Validates combined acceleration and deceleration before freezing.</summary>
+    /// <param name="isChecking">Whether only feasibility is checked.</param>
+    /// <returns>Whether the timeline can be frozen.</returns>
+    protected override bool FreezeCore(bool isChecking)
+    {
+        if (AccelerationRatio + DecelerationRatio > 1)
+        {
+            throw new InvalidOperationException("AccelerationRatio and DecelerationRatio must sum to at most one.");
+        }
+
+        return base.FreezeCore(isChecking);
+    }
+
+    /// <summary>Copies base values and timeline event subscriptions into a frozen snapshot.</summary>
+    /// <param name="sourceFreezable">The source timeline.</param>
+    protected override void GetAsFrozenCore(Freezable sourceFreezable)
+    {
+        base.GetAsFrozenCore(sourceFreezable);
+        CopyHandlers((Timeline)sourceFreezable);
+    }
+
+    /// <summary>Copies current values and timeline event subscriptions into a frozen snapshot.</summary>
+    /// <param name="sourceFreezable">The source timeline.</param>
+    protected override void GetCurrentValueAsFrozenCore(Freezable sourceFreezable)
+    {
+        base.GetCurrentValueAsFrozenCore(sourceFreezable);
+        CopyHandlers((Timeline)sourceFreezable);
+    }
+
     /// <summary>Reports unspecified duration for timelines without intrinsic content.</summary>
     /// <param name="clock">The clock asking for a duration.</param>
     /// <returns>Automatic; leaf clocks interpret an unresolved duration as unbounded.</returns>
     protected virtual Duration GetNaturalDurationCore(Clock clock) => Duration.Automatic;
+
+    /// <summary>Validates an individual acceleration or deceleration fraction.</summary>
+    /// <param name="value">The proposed fraction.</param>
+    /// <returns>Whether the fraction is finite and in the unit interval.</returns>
+    private static bool ValidateRatio(object value) => value is double ratio && ratio >= 0 && ratio <= 1;
+
+    /// <summary>Validates WPF identifier start and continuation categories.</summary>
+    /// <param name="value">The proposed name.</param>
+    /// <returns>Whether the name is null, empty, or a valid identifier.</returns>
+    private static bool ValidateName(object value)
+    {
+        if (value is not string name)
+        {
+            return value is null;
+        }
+
+        for (var index = 0; index < name.Length; index++)
+        {
+            if (!IsNameStart(name[index]) && (index == 0 || !IsNameContinuation(name[index])))
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /// <summary>Recognizes WPF identifier leading characters.</summary>
+    /// <param name="value">The UTF-16 character.</param>
+    /// <returns>Whether the character can begin a name.</returns>
+    private static bool IsNameStart(char value) => value == '_' || char.GetUnicodeCategory(value) is
+        UnicodeCategory.UppercaseLetter or UnicodeCategory.LowercaseLetter or UnicodeCategory.TitlecaseLetter or
+        UnicodeCategory.OtherLetter or UnicodeCategory.LetterNumber;
+
+    /// <summary>Recognizes additional identifier continuation characters.</summary>
+    /// <param name="value">The UTF-16 character.</param>
+    /// <returns>Whether the character can continue a name.</returns>
+    private static bool IsNameContinuation(char value) => char.GetUnicodeCategory(value) is
+        UnicodeCategory.NonSpacingMark or UnicodeCategory.SpacingCombiningMark or UnicodeCategory.ModifierLetter or UnicodeCategory.DecimalDigitNumber;
+
+    /// <summary>Preserves subscriptions only for frozen-copy operations.</summary>
+    /// <param name="source">The source timeline.</param>
+    private void CopyHandlers(Timeline source)
+    {
+        _completed = source._completed;
+        _timeInvalidated = source._timeInvalidated;
+        _stateInvalidated = source._stateInvalidated;
+        _speedInvalidated = source._speedInvalidated;
+        _removeRequested = source._removeRequested;
+    }
 }

@@ -70,7 +70,8 @@ public sealed class SolidColorBrush : Brush
     }
 
     /// <inheritdoc/>
-    internal override bool CanSerializeToString() => !HasAnimatedProperties && Math.Abs(Opacity - 1.0) <= double.Epsilon;
+    internal override bool CanSerializeToString() =>
+        !HasAnimatedProperties && Math.Abs(Opacity - 1.0) <= double.Epsilon && (Transform?.Value.IsIdentity ?? true);
 
     /// <inheritdoc/>
     protected override Freezable CreateInstanceCore() => new SolidColorBrush();

@@ -4,10 +4,11 @@
 namespace System.Windows.Media;
 
 /// <summary>Provides the base for transformations that map points and bounds between coordinate spaces.</summary>
-public abstract class GeneralTransform : Animatable
+[Localizability(LocalizationCategory.None, Readability = Readability.Unreadable)]
+public abstract class GeneralTransform : Animatable, IFormattable
 {
     /// <summary>Gets the inverse of this transformation, or null when it cannot be inverted.</summary>
-    public virtual GeneralTransform? Inverse => throw new NotSupportedException();
+    public abstract GeneralTransform? Inverse { get; }
 
     /// <summary>Transforms the bounds of a rectangle.</summary>
     /// <param name="rect">The rectangle to transform.</param>
@@ -25,9 +26,15 @@ public abstract class GeneralTransform : Animatable
     public override string ToString() => GetType().Name;
 
     /// <summary>Creates a string representation of the transformation using the supplied format provider.</summary>
+    /// <param name="provider">The format provider.</param>
+    /// <returns>The string representation.</returns>
+    public string ToString(IFormatProvider provider) => GetType().Name;
+
+    /// <summary>Formats the transformation using the supplied culture.</summary>
+    /// <param name="format">The requested format.</param>
     /// <param name="formatProvider">The format provider.</param>
     /// <returns>The string representation.</returns>
-    public string ToString(IFormatProvider formatProvider) => GetType().Name;
+    string IFormattable.ToString(string? format, IFormatProvider? formatProvider) => ToString(formatProvider!);
 
     /// <summary>Transforms a point, throwing when the transformation cannot transform it.</summary>
     /// <param name="point">The point to transform.</param>

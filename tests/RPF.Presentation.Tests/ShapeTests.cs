@@ -20,6 +20,9 @@ public sealed class ShapeTests
     /// <summary>The stroke thickness used by stroke-only probes.</summary>
     private const double StrokeOnlyThickness = 4;
 
+    /// <summary>Converts centered stroke diameter to the positive-axis extent.</summary>
+    private const double CenterDivisor = 2;
+
     /// <summary>The explicit width used in arrangement.</summary>
     private const double ExplicitWidth = 80;
 
@@ -62,10 +65,10 @@ public sealed class ShapeTests
         await Assert.That(shape.DesiredSize).IsEqualTo(new(ConstrainedWidth, NaturalHeight));
     }
 
-    /// <summary>A zero-size outline with a stroke and no explicit dimensions measures as the stroke thickness.</summary>
+    /// <summary>A zero-size outline measures the nonnegative right and bottom of its centered ink bounds.</summary>
     /// <returns>The assertion task.</returns>
     [Test]
-    public async Task StrokeOnlyZeroGeometryMeasuresAsStrokeThickness()
+    public async Task StrokeOnlyZeroGeometryMeasuresItsInkExtents()
     {
         var shape = new ProbeShape(new RectangleGeometry(new(0, 0, 0, 0)))
         {
@@ -73,7 +76,7 @@ public sealed class ShapeTests
             StrokeThickness = StrokeOnlyThickness,
         };
         shape.Measure(new(AvailableSize, AvailableSize));
-        await Assert.That(shape.DesiredSize).IsEqualTo(new(StrokeOnlyThickness, StrokeOnlyThickness));
+        await Assert.That(shape.DesiredSize).IsEqualTo(new(StrokeOnlyThickness / CenterDivisor, StrokeOnlyThickness / CenterDivisor));
     }
 
     /// <summary>An explicit width is kept while an unset height takes the arranged height.</summary>
@@ -87,14 +90,15 @@ public sealed class ShapeTests
         await Assert.That(shape.RenderSize).IsEqualTo(new(ExplicitWidth, ArrangedHeight));
     }
 
-    /// <summary>The rendered geometry is the defining geometry supplied by the derived shape.</summary>
+    /// <summary>The rendered geometry is an independent copy of the defining geometry.</summary>
     /// <returns>The assertion task.</returns>
     [Test]
-    public async Task RenderedGeometryIsDefiningGeometry()
+    public async Task RenderedGeometryCopiesDefiningGeometry()
     {
         var geometry = new RectangleGeometry(new(0, 0, NaturalWidth, NaturalHeight));
         var shape = new ProbeShape(geometry);
-        await Assert.That(shape.RenderedGeometry).IsSameReferenceAs(geometry);
+        await Assert.That(shape.RenderedGeometry).IsNotSameReferenceAs(geometry);
+        await Assert.That(shape.RenderedGeometry.Bounds).IsEqualTo(geometry.Bounds);
     }
 
     /// <summary>A minimal shape that exposes a fixed defining geometry.</summary>

@@ -20,10 +20,18 @@ public sealed class Rectangle : Shape
         typeof(Rectangle),
         new FrameworkPropertyMetadata(0D, FrameworkPropertyMetadataOptions.AffectsRender));
 
+    /// <summary>Retains the arranged geometry bounds without scaling its outline.</summary>
+    private Rect _layoutBounds = Rect.Empty;
+
+    /// <summary>Initializes the default stretch mode for rectangle layout.</summary>
+    static Rectangle() => StretchProperty.OverrideMetadata(typeof(Rectangle), new FrameworkPropertyMetadata(Stretch.Fill));
+
     /// <summary>Gets or sets the horizontal radius of the rounded corners.</summary>
+    [System.ComponentModel.TypeConverter(typeof(LengthConverter))]
     public double RadiusX { get => (double)GetValue(RadiusXProperty)!; set => SetValue(RadiusXProperty, value); }
 
     /// <summary>Gets or sets the vertical radius of the rounded corners.</summary>
+    [System.ComponentModel.TypeConverter(typeof(LengthConverter))]
     public double RadiusY { get => (double)GetValue(RadiusYProperty)!; set => SetValue(RadiusYProperty, value); }
 
     /// <summary>Gets the geometry that is rendered for this shape.</summary>
@@ -35,7 +43,7 @@ public sealed class Rectangle : Shape
     public override Transform GeometryTransform => base.GeometryTransform;
 
     /// <summary>Gets the rounded rectangle that fills the rendered size.</summary>
-    protected override Geometry DefiningGeometry => new RectangleGeometry(new(0, 0, RenderSize.Width, RenderSize.Height), RadiusX, RadiusY);
+    protected override Geometry DefiningGeometry => new RectangleGeometry(_layoutBounds, RadiusX, RadiusY);
 
     /// <summary>Uses explicit width and height, treating unset dimensions as zero.</summary>
     /// <returns>The explicit natural size.</returns>
@@ -46,14 +54,19 @@ public sealed class Rectangle : Shape
     /// <returns>The desired size.</returns>
     [SuppressMessage("Naming", "CA1725", Justification = "Retains the pinned WPF Shape override parameter name.")]
     [SuppressMessage("Style", "SST1318", Justification = "Retains the pinned WPF Shape override parameter name.")]
-    protected override Size MeasureOverride(Size constraint) => base.MeasureOverride(constraint);
+    protected override Size MeasureOverride(Size constraint) => MeasureLayoutGeometry(constraint);
 
     /// <summary>Arranges the shape using the base shape rules.</summary>
     /// <param name="finalSize">The allocated size.</param>
     /// <returns>The arranged size.</returns>
     [SuppressMessage("Naming", "CA1725", Justification = "Retains the pinned WPF Shape override parameter name.")]
     [SuppressMessage("Style", "SST1318", Justification = "Retains the pinned WPF Shape override parameter name.")]
-    protected override Size ArrangeOverride(Size finalSize) => base.ArrangeOverride(finalSize);
+    protected override Size ArrangeOverride(Size finalSize)
+    {
+        var size = base.ArrangeOverride(finalSize);
+        _layoutBounds = ArrangeLayoutGeometry(size);
+        return size;
+    }
 
     /// <summary>Renders the shape using the base shape rules.</summary>
     /// <param name="drawingContext">The drawing context.</param>

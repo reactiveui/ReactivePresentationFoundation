@@ -17,7 +17,10 @@ public struct Quaternion : IFormattable
     private const double NormalizationTolerance = 2.2204460492503131e-15;
 
     /// <summary>Stores the SlerpLinearThreshold mathematical component or constant.</summary>
-    private const double SlerpLinearThreshold = 0.999999999999;
+    private const double SlerpLinearThreshold = 1 - 1e-6;
+
+    /// <summary>The WPF threshold for the fixed perpendicular fallback.</summary>
+    private const double SlerpOppositeThreshold = 1e-10 - 1;
 
     /// <summary>Stores the x mathematical component or constant.</summary>
     private double _x;
@@ -233,11 +236,12 @@ public struct Quaternion : IFormattable
     /// <returns>The operation result.</returns>
     public static Quaternion Slerp(Quaternion from, Quaternion to, double t, bool useShortestPath)
     {
-        var fromMagnitude = from.Magnitude;
-        var toMagnitude = to.Magnitude;
-
-        from.Normalize();
-        to.Normalize();
+        var fromMagnitude = SlerpLength(from);
+        var toMagnitude = SlerpLength(to);
+        var fromScale = 1 / fromMagnitude;
+        var toScale = 1 / toMagnitude;
+        from = new(from.X * fromScale, from.Y * fromScale, from.Z * fromScale, from.W * fromScale);
+        to = new(to.X * toScale, to.Y * toScale, to.Z * toScale, to.W * toScale);
 
         var dot = (from.X * to.X) + (from.Y * to.Y) + (from.Z * to.Z) + (from.W * to.W);
 
@@ -249,37 +253,36 @@ public struct Quaternion : IFormattable
 
         dot = Math.Clamp(dot, -1, 1);
 
-        Quaternion unit;
-
+        double scaleFrom;
+        double scaleTo;
         if (dot > SlerpLinearThreshold)
         {
-            unit = new(from.X + (t * (to.X - from.X)), from.Y + (t * (to.Y - from.Y)), from.Z + (t * (to.Z - from.Z)), from.W + (t * (to.W - from.W)));
-
-            unit.Normalize();
+            scaleFrom = 1 - t;
+            scaleTo = t;
+        }
+        else if (dot < SlerpOppositeThreshold)
+        {
+            to = new(-from.Y, from.X, -from.W, from.Z);
+            var angle = t * Math.PI;
+            scaleFrom = Math.Cos(angle);
+            scaleTo = Math.Sin(angle);
         }
         else
         {
-            // Resolve the otherwise undefined great circle for antipodal endpoints
-            // using a deterministic orthogonal vector in four dimensions.
-            Quaternion tangent = new(to.X - (dot * from.X), to.Y - (dot * from.Y), to.Z - (dot * from.Z), to.W - (dot * from.W));
-
-            if (tangent.Magnitude == 0)
-            {
-                tangent = new(-from.Y, from.X, -from.W, from.Z);
-            }
-
-            tangent.Normalize();
-
             var angle = Math.Acos(dot);
-            var a = Math.Cos(t * angle);
-            var b = Math.Sin(t * angle);
-
-            unit = new((a * from.X) + (b * tangent.X), (a * from.Y) + (b * tangent.Y), (a * from.Z) + (b * tangent.Z), (a * from.W) + (b * tangent.W));
+            var sine = Math.Sqrt(1 - (dot * dot));
+            scaleFrom = Math.Sin((1 - t) * angle) / sine;
+            scaleTo = Math.Sin(t * angle) / sine;
         }
 
-        var magnitude = Math.Exp(((1 - t) * Math.Log(fromMagnitude)) + (t * Math.Log(toMagnitude)));
-
-        return new(unit.X * magnitude, unit.Y * magnitude, unit.Z * magnitude, unit.W * magnitude);
+        var magnitude = fromMagnitude * Math.Pow(toMagnitude / fromMagnitude, t);
+        scaleFrom *= magnitude;
+        scaleTo *= magnitude;
+        return new(
+            (scaleFrom * from.X) + (scaleTo * to.X),
+            (scaleFrom * from.Y) + (scaleTo * to.Y),
+            (scaleFrom * from.Z) + (scaleTo * to.Z),
+            (scaleFrom * from.W) + (scaleTo * to.W));
     }
 
     /// <summary>Performs the Subtract operation.</summary>
@@ -386,6 +389,15 @@ public struct Quaternion : IFormattable
     /// <param name="provider">The provider value.</param>
     /// <returns>The operation result.</returns>
     public readonly string ToString(IFormatProvider? provider) => ((IFormattable)this).ToString(null, provider);
+
+    /// <summary>Measures length with WPF's ordinary-first overflow fallback.</summary>
+    /// <param name="value">The quaternion.</param>
+    /// <returns>The component length.</returns>
+    private static double SlerpLength(Quaternion value)
+    {
+        var squared = (value.X * value.X) + (value.Y * value.Y) + (value.Z * value.Z) + (value.W * value.W);
+        return squared <= double.MaxValue ? Math.Sqrt(squared) : value.Magnitude;
+    }
 
     /// <summary>Expands default identity storage before a component mutation.</summary>
     private void Materialize()

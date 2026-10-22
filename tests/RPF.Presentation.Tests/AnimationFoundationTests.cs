@@ -124,6 +124,54 @@ public sealed class AnimationFoundationTests
     /// <summary>Defines the elapsed observation gap after completion in milliseconds.</summary>
     private const int PostCompletionGapMilliseconds = 5000;
 
+    /// <summary>Children follow the parent timer and remain held while the root is paused.</summary>
+    [Test]
+    public void ParallelTreeUsesParentTime() => Run(static (time, dispatcher) =>
+    {
+        ParallelTimeline timeline = new();
+        timeline.Children.Add(new DoubleAnimation(0, AnimationEndpoint, TimeSpan.FromMilliseconds(IterationMilliseconds)));
+        var root = timeline.CreateClock();
+        try
+        {
+            var child = (AnimationClock)root.Children[0];
+            Advance(time, dispatcher, QuarterIterationMilliseconds);
+            Equal((double)child.GetCurrentValue(0D, 0D), QuarterValue, "The child must follow its parent time.");
+            root.Controller!.Pause();
+            Advance(time, dispatcher, QuarterIterationMilliseconds);
+            Equal((double)child.GetCurrentValue(0D, 0D), QuarterValue, "Pausing the root must hold the child.");
+            root.Controller.SeekAlignedToLastTick(TimeSpan.FromMilliseconds(ThreeQuarterIterationMilliseconds), TimeSeekOrigin.BeginTime);
+            Equal((double)child.GetCurrentValue(0D, 0D), ThreeQuarterValue, "Root seeking must publish child values.");
+        }
+        finally
+        {
+            root.Controller!.Remove();
+        }
+    });
+
+    /// <summary>Desired frame rate throttles publications without dropping elapsed time or aligned seeks.</summary>
+    [Test]
+    public void DesiredFrameRateRetainsElapsedTime() => Run(static (time, dispatcher) =>
+    {
+        DoubleAnimation animation = new(0, 1, TimeSpan.FromMilliseconds(OneAndHalfIterationsMilliseconds));
+        Timeline.SetDesiredFrameRate(animation, 1);
+        var clock = animation.CreateClock();
+        try
+        {
+            Advance(time, dispatcher, SchedulerTickMilliseconds);
+            var firstTime = clock.CurrentTime;
+            Advance(time, dispatcher, SchedulerTickMilliseconds);
+            Check(clock.CurrentTime == firstTime, "A scheduled publication must honor the desired rate.");
+            Advance(time, dispatcher, IterationMilliseconds);
+            Check(clock.CurrentTime == TimeSpan.FromMilliseconds(IterationMilliseconds + SchedulerTickMilliseconds + SchedulerTickMilliseconds), "Throttling must retain elapsed time.");
+            clock.Controller!.SeekAlignedToLastTick(TimeSpan.FromMilliseconds(QuarterIterationMilliseconds), TimeSeekOrigin.BeginTime);
+            Check(clock.CurrentTime == TimeSpan.FromMilliseconds(QuarterIterationMilliseconds), "An aligned seek must bypass throttling.");
+        }
+        finally
+        {
+            clock.Controller!.Remove();
+        }
+    });
+
     /// <summary>Assignments change the base while replacement clocks preserve their captured origin.</summary>
     [Test]
     public void BaseAssignmentsRemainIndependentFromAnimationAndRemoval()

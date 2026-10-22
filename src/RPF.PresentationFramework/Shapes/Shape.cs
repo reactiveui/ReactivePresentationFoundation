@@ -6,84 +6,93 @@ using System.Diagnostics.CodeAnalysis;
 namespace System.Windows.Shapes;
 
 /// <summary>Provides the base for elements that fill and stroke a defining geometry.</summary>
-public abstract class Shape : FrameworkElement
+[Localizability(LocalizationCategory.None, Readability = Readability.Unreadable)]
+public abstract partial class Shape : FrameworkElement
 {
     /// <summary>Identifies the Fill dependency property.</summary>
     public static readonly DependencyProperty FillProperty = DependencyProperty.Register(
         nameof(Fill),
         typeof(Brush),
         typeof(Shape),
-        new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender));
+        new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender | FrameworkPropertyMetadataOptions.SubPropertiesDoNotAffectRender));
 
     /// <summary>Identifies the Stroke dependency property.</summary>
     public static readonly DependencyProperty StrokeProperty = DependencyProperty.Register(
         nameof(Stroke),
         typeof(Brush),
         typeof(Shape),
-        new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender));
+        new FrameworkPropertyMetadata(
+            null,
+            FrameworkPropertyMetadataOptions.AffectsMeasure | FrameworkPropertyMetadataOptions.AffectsRender | FrameworkPropertyMetadataOptions.SubPropertiesDoNotAffectRender,
+            OnPenChanged));
 
     /// <summary>Identifies the StrokeThickness dependency property.</summary>
     public static readonly DependencyProperty StrokeThicknessProperty = DependencyProperty.Register(
         nameof(StrokeThickness),
         typeof(double),
         typeof(Shape),
-        new FrameworkPropertyMetadata(1D, FrameworkPropertyMetadataOptions.AffectsRender));
+        new FrameworkPropertyMetadata(1D, FrameworkPropertyMetadataOptions.AffectsMeasure | FrameworkPropertyMetadataOptions.AffectsRender, OnPenChanged));
 
     /// <summary>Identifies the Stretch dependency property.</summary>
     public static readonly DependencyProperty StretchProperty = DependencyProperty.Register(
         nameof(Stretch),
         typeof(Stretch),
         typeof(Shape),
-        new FrameworkPropertyMetadata(Stretch.None, FrameworkPropertyMetadataOptions.AffectsMeasure | FrameworkPropertyMetadataOptions.AffectsRender));
+        new FrameworkPropertyMetadata(Stretch.None, FrameworkPropertyMetadataOptions.AffectsMeasure | FrameworkPropertyMetadataOptions.AffectsArrange),
+        IsValidStretch);
 
     /// <summary>Identifies the StrokeDashArray dependency property.</summary>
     public static readonly DependencyProperty StrokeDashArrayProperty = DependencyProperty.Register(
         nameof(StrokeDashArray),
         typeof(DoubleCollection),
         typeof(Shape),
-        new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender));
+        CreateDashMetadata());
 
     /// <summary>Identifies the StrokeDashCap dependency property.</summary>
     public static readonly DependencyProperty StrokeDashCapProperty = DependencyProperty.Register(
         nameof(StrokeDashCap),
         typeof(PenLineCap),
         typeof(Shape),
-        new FrameworkPropertyMetadata(PenLineCap.Flat, FrameworkPropertyMetadataOptions.AffectsRender));
+        new FrameworkPropertyMetadata(PenLineCap.Flat, FrameworkPropertyMetadataOptions.AffectsMeasure | FrameworkPropertyMetadataOptions.AffectsRender, OnPenChanged),
+        IsValidCap);
 
     /// <summary>Identifies the StrokeDashOffset dependency property.</summary>
     public static readonly DependencyProperty StrokeDashOffsetProperty = DependencyProperty.Register(
         nameof(StrokeDashOffset),
         typeof(double),
         typeof(Shape),
-        new FrameworkPropertyMetadata(0D, FrameworkPropertyMetadataOptions.AffectsRender));
+        new FrameworkPropertyMetadata(0D, FrameworkPropertyMetadataOptions.AffectsMeasure | FrameworkPropertyMetadataOptions.AffectsRender, OnPenChanged));
 
     /// <summary>Identifies the StrokeEndLineCap dependency property.</summary>
     public static readonly DependencyProperty StrokeEndLineCapProperty = DependencyProperty.Register(
         nameof(StrokeEndLineCap),
         typeof(PenLineCap),
         typeof(Shape),
-        new FrameworkPropertyMetadata(PenLineCap.Flat, FrameworkPropertyMetadataOptions.AffectsRender));
+        new FrameworkPropertyMetadata(PenLineCap.Flat, FrameworkPropertyMetadataOptions.AffectsMeasure | FrameworkPropertyMetadataOptions.AffectsRender, OnPenChanged),
+        IsValidCap);
 
     /// <summary>Identifies the StrokeLineJoin dependency property.</summary>
     public static readonly DependencyProperty StrokeLineJoinProperty = DependencyProperty.Register(
         nameof(StrokeLineJoin),
         typeof(PenLineJoin),
         typeof(Shape),
-        new FrameworkPropertyMetadata(PenLineJoin.Miter, FrameworkPropertyMetadataOptions.AffectsRender));
+        new FrameworkPropertyMetadata(PenLineJoin.Miter, FrameworkPropertyMetadataOptions.AffectsMeasure | FrameworkPropertyMetadataOptions.AffectsRender, OnPenChanged),
+        IsValidJoin);
 
     /// <summary>Identifies the StrokeMiterLimit dependency property.</summary>
     public static readonly DependencyProperty StrokeMiterLimitProperty = DependencyProperty.Register(
         nameof(StrokeMiterLimit),
         typeof(double),
         typeof(Shape),
-        new FrameworkPropertyMetadata(10D, FrameworkPropertyMetadataOptions.AffectsRender));
+        new FrameworkPropertyMetadata(10D, FrameworkPropertyMetadataOptions.AffectsMeasure | FrameworkPropertyMetadataOptions.AffectsRender, OnPenChanged));
 
     /// <summary>Identifies the StrokeStartLineCap dependency property.</summary>
     public static readonly DependencyProperty StrokeStartLineCapProperty = DependencyProperty.Register(
         nameof(StrokeStartLineCap),
         typeof(PenLineCap),
         typeof(Shape),
-        new FrameworkPropertyMetadata(PenLineCap.Flat, FrameworkPropertyMetadataOptions.AffectsRender));
+        new FrameworkPropertyMetadata(PenLineCap.Flat, FrameworkPropertyMetadataOptions.AffectsMeasure | FrameworkPropertyMetadataOptions.AffectsRender, OnPenChanged),
+        IsValidCap);
 
     /// <summary>Gets or sets the brush that fills the interior of the shape.</summary>
     public Brush? Fill { get => (Brush?)GetValue(FillProperty); set => SetValue(FillProperty, value); }
@@ -92,6 +101,7 @@ public abstract class Shape : FrameworkElement
     public Brush? Stroke { get => (Brush?)GetValue(StrokeProperty); set => SetValue(StrokeProperty, value); }
 
     /// <summary>Gets or sets the outline thickness in device-independent units.</summary>
+    [System.ComponentModel.TypeConverter(typeof(LengthConverter))]
     public double StrokeThickness { get => (double)GetValue(StrokeThicknessProperty)!; set => SetValue(StrokeThicknessProperty, value); }
 
     /// <summary>Gets or sets how the shape is scaled into its arranged size.</summary>
@@ -120,10 +130,22 @@ public abstract class Shape : FrameworkElement
     public PenLineCap StrokeStartLineCap { get => (PenLineCap)GetValue(StrokeStartLineCapProperty)!; set => SetValue(StrokeStartLineCapProperty, value); }
 
     /// <summary>Gets the geometry that is rendered for this shape.</summary>
-    public virtual Geometry RenderedGeometry => DefiningGeometry;
+    public virtual Geometry RenderedGeometry
+    {
+        get
+        {
+            var geometry = DefiningGeometry.CloneCurrentValue();
+            if (!_stretchMatrix.IsIdentity)
+            {
+                geometry.Transform = new MatrixTransform((geometry.Transform?.Value ?? Matrix.Identity) * _stretchMatrix);
+            }
+
+            return geometry;
+        }
+    }
 
     /// <summary>Gets the transformation applied to the defining geometry.</summary>
-    public virtual Transform GeometryTransform => Transform.Identity;
+    public virtual Transform GeometryTransform => _stretchMatrix.IsIdentity ? Transform.Identity : new MatrixTransform(_stretchMatrix);
 
     /// <summary>Gets a value that indicates whether the shape has geometry to draw.</summary>
     /// <returns>True when the shape has geometry.</returns>
@@ -137,46 +159,15 @@ public abstract class Shape : FrameworkElement
     internal virtual Size GetGeometrySize()
     {
         var bounds = DefiningGeometry.Bounds;
-        return new(bounds.Right, bounds.Bottom);
+        return bounds.IsEmpty ? default : new(Math.Max(0, bounds.Right), Math.Max(0, bounds.Bottom));
     }
-
-    /// <summary>Gets the natural size from the explicit dimensions and the geometry, including the stroke-only floor.</summary>
-    /// <returns>The natural size before constraints.</returns>
-    internal Size GetNaturalSize()
-    {
-        var geometry = GetGeometrySize();
-        var width = double.IsNaN(Width) ? geometry.Width : Width;
-        var height = double.IsNaN(Height) ? geometry.Height : Height;
-        return HasGeometry && double.IsNaN(Width) && double.IsNaN(Height) && geometry.Width == 0 && geometry.Height == 0 && Stroke is not null
-            ? new(StrokeThickness, StrokeThickness)
-            : new(width, height);
-    }
-
-    /// <summary>Measures the natural size, reduced to the available space in each dimension.</summary>
-    /// <param name="constraint">The available size.</param>
-    /// <returns>The shape's desired size.</returns>
-    [SuppressMessage("Naming", "CA1725", Justification = "Retains the pinned WPF Shape override parameter name.")]
-    [SuppressMessage("Style", "SST1318", Justification = "Retains the pinned WPF Shape override parameter name.")]
-    protected override Size MeasureOverride(Size constraint)
-    {
-        var natural = GetNaturalSize();
-
-        return new(Math.Min(natural.Width, constraint.Width), Math.Min(natural.Height, constraint.Height));
-    }
-
-    /// <summary>Uses explicit dimensions and otherwise takes the arranged space.</summary>
-    /// <param name="finalSize">The arranged size.</param>
-    /// <returns>The rendered size.</returns>
-    [SuppressMessage("Naming", "CA1725", Justification = "Retains the pinned WPF Shape override parameter name.")]
-    [SuppressMessage("Style", "SST1318", Justification = "Retains the pinned WPF Shape override parameter name.")]
-    protected override Size ArrangeOverride(Size finalSize) => new(double.IsNaN(Width) ? finalSize.Width : Width, double.IsNaN(Height) ? finalSize.Height : Height);
 
     /// <summary>Fills and strokes the rendered geometry with the current brushes.</summary>
     /// <param name="drawingContext">The drawing context.</param>
     protected override void OnRender(DrawingContext drawingContext)
     {
         base.OnRender(drawingContext);
-        var pen = Stroke is null || StrokeThickness <= 0 ? null : new Pen(Stroke, StrokeThickness);
+        var pen = GetPen();
         if (Fill is null && pen is null)
         {
             return;

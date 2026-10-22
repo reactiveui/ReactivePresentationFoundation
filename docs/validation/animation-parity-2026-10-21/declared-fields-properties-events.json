@@ -1,0 +1,185 @@
+{
+  "scope": "Declared accessible fields, properties and events, excluding annotations and custom attributes; method contracts audited separately",
+  "types": [
+    {
+      "name": "System.Windows.Media.Animation.PointAnimationBase",
+      "missing": [],
+      "extra": [],
+      "candidatePresent": true
+    },
+    {
+      "name": "System.Windows.Media.Animation.PointAnimation",
+      "missing": [],
+      "extra": [],
+      "candidatePresent": true
+    },
+    {
+      "name": "System.Windows.Media.Animation.PointAnimationUsingPath",
+      "missing": [],
+      "extra": [],
+      "candidatePresent": true
+    },
+    {
+      "name": "System.Windows.Media.Animation.PointKeyFrame",
+      "missing": [],
+      "extra": [],
+      "candidatePresent": true
+    },
+    {
+      "name": "System.Windows.Media.Animation.DiscretePointKeyFrame",
+      "missing": [],
+      "extra": [],
+      "candidatePresent": true
+    },
+    {
+      "name": "System.Windows.Media.Animation.LinearPointKeyFrame",
+      "missing": [],
+      "extra": [],
+      "candidatePresent": true
+    },
+    {
+      "name": "System.Windows.Media.Animation.SplinePointKeyFrame",
+      "missing": [],
+      "extra": [],
+      "candidatePresent": true
+    },
+    {
+      "name": "System.Windows.Media.Animation.EasingPointKeyFrame",
+      "missing": [],
+      "extra": [],
+      "candidatePresent": true
+    },
+    {
+      "name": "System.Windows.Media.Animation.PointKeyFrameCollection",
+      "missing": [],
+      "extra": [],
+      "candidatePresent": true
+    },
+    {
+      "name": "System.Windows.Media.Animation.PointAnimationUsingKeyFrames",
+      "missing": [],
+      "extra": [],
+      "candidatePresent": true
+    },
+    {
+      "name": "System.Windows.Media.Animation.ColorAnimationBase",
+      "missing": [],
+      "extra": [],
+      "candidatePresent": true
+    },
+    {
+      "name": "System.Windows.Media.Animation.ColorAnimation",
+      "missing": [],
+      "extra": [],
+      "candidatePresent": true
+    },
+    {
+      "name": "System.Windows.Media.Animation.ObjectAnimationBase",
+      "missing": [],
+      "extra": [],
+      "candidatePresent": true
+    },
+    {
+      "name": "System.Windows.Media.Animation.ObjectKeyFrame",
+      "missing": [],
+      "extra": [],
+      "candidatePresent": true
+    },
+    {
+      "name": "System.Windows.Media.Animation.DiscreteObjectKeyFrame",
+      "missing": [],
+      "extra": [],
+      "candidatePresent": true
+    },
+    {
+      "name": "System.Windows.Media.Animation.ObjectKeyFrameCollection",
+      "missing": [],
+      "extra": [],
+      "candidatePresent": true
+    },
+    {
+      "name": "System.Windows.Media.Animation.StringAnimationBase",
+      "missing": [],
+      "extra": [],
+      "candidatePresent": true
+    },
+    {
+      "name": "System.Windows.Media.Animation.StringKeyFrame",
+      "missing": [],
+      "extra": [],
+      "candidatePresent": true
+    },
+    {
+      "name": "System.Windows.Media.Animation.DiscreteStringKeyFrame",
+      "missing": [],
+      "extra": [],
+      "candidatePresent": true
+    },
+    {
+      "name": "System.Windows.Media.Animation.StringKeyFrameCollection",
+      "missing": [],
+      "extra": [],
+      "candidatePresent": true
+    },
+    {
+      "name": "System.Windows.Media.Animation.ObjectAnimationUsingKeyFrames",
+      "missing": [],
+      "extra": [],
+      "candidatePresent": true
+    },
+    {
+      "name": "System.Windows.Media.Animation.StringAnimationUsingKeyFrames",
+      "missing": [],
+      "extra": [],
+      "candidatePresent": true
+    },
+    {
+      "name": "System.Windows.Media.Animation.ColorKeyFrame",
+      "missing": [],
+      "extra": [],
+      "candidatePresent": true
+    },
+    {
+      "name": "System.Windows.Media.Animation.DiscreteColorKeyFrame",
+      "missing": [],
+      "extra": [],
+      "candidatePresent": true
+    },
+    {
+      "name": "System.Windows.Media.Animation.LinearColorKeyFrame",
+      "missing": [],
+      "extra": [],
+      "candidatePresent": true
+    },
+    {
+      "name": "System.Windows.Media.Animation.SplineColorKeyFrame",
+      "missing": [],
+      "extra": [],
+      "candidatePresent": true
+    },
+    {
+      "name": "System.Windows.Media.Animation.EasingColorKeyFrame",
+      "missing": [],
+      "extra": [],
+      "candidatePresent": true
+    },
+    {
+      "name": "System.Windows.Media.Animation.ColorKeyFrameCollection",
+      "missing": [],
+      "extra": [],
+      "candidatePresent": true
+    },
+    {
+      "name": "System.Windows.Media.Animation.ColorAnimationUsingKeyFrames",
+      "missing": [],
+      "extra": [],
+      "candidatePresent": true
+    },
+    {
+      "name": "System.Windows.Media.Animation.DoubleAnimationUsingKeyFrames",
+      "missing": [],
+      "extra": [],
+      "candidatePresent": true
+    }
+  ]
+}

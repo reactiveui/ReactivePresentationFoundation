@@ -1,0 +1,78 @@
+// Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
+// Chris Pulman and contributors licenses this file to you under the MIT license.
+// See the LICENSE file in the project root for full license information.
+namespace System.Windows.Media.Animation;
+
+/// <summary>Defines a vector value at a specified animation time.</summary>
+public abstract class VectorKeyFrame : Freezable, IKeyFrame
+{
+    /// <summary>Identifies the key time dependency property.</summary>
+    public static readonly DependencyProperty KeyTimeProperty = DependencyProperty.Register(
+        nameof(KeyTime),
+        typeof(KeyTime),
+        typeof(VectorKeyFrame),
+        new(KeyTime.Uniform));
+
+    /// <summary>Identifies the target value dependency property.</summary>
+    public static readonly DependencyProperty ValueProperty = DependencyProperty.Register(
+        nameof(Value),
+        typeof(Vector),
+        typeof(VectorKeyFrame),
+        new(default(Vector)));
+
+    /// <summary>Initializes a new instance of the <see cref="VectorKeyFrame"/> class.</summary>
+    protected VectorKeyFrame()
+    {
+    }
+
+    /// <summary>Initializes a new instance of the <see cref="VectorKeyFrame"/> class.</summary>
+    /// <param name="value">The target value.</param>
+    protected VectorKeyFrame(Vector value) => Value = value;
+
+    /// <summary>Initializes a new instance of the <see cref="VectorKeyFrame"/> class.</summary>
+    /// <param name="value">The target value.</param>
+    /// <param name="keyTime">The target time.</param>
+    protected VectorKeyFrame(Vector value, KeyTime keyTime)
+        : this(value) => KeyTime = keyTime;
+
+    /// <summary>Gets or sets the target time.</summary>
+    public KeyTime KeyTime
+    {
+        get => (KeyTime)GetValue(KeyTimeProperty);
+        set => SetValue(KeyTimeProperty, value);
+    }
+
+    /// <summary>Gets or sets the target value.</summary>
+    public Vector Value
+    {
+        get => (Vector)GetValue(ValueProperty);
+        set => SetValue(ValueProperty, value);
+    }
+
+    object IKeyFrame.Value
+    {
+        get => Value;
+        set => Value = (Vector)value;
+    }
+
+    /// <summary>Interpolates from a base value to the target value.</summary>
+    /// <param name="baseValue">The starting value.</param>
+    /// <param name="keyFrameProgress">The normalized progress.</param>
+    /// <returns>The interpolated value.</returns>
+    public Vector InterpolateValue(Vector baseValue, double keyFrameProgress)
+    {
+        ReadPreamble();
+        if (keyFrameProgress < 0D || keyFrameProgress > 1D)
+        {
+            throw new ArgumentOutOfRangeException(nameof(keyFrameProgress));
+        }
+
+        return InterpolateValueCore(baseValue, keyFrameProgress);
+    }
+
+    /// <summary>Interpolates the value using the key frame's curve.</summary>
+    /// <param name="baseValue">The starting value.</param>
+    /// <param name="keyFrameProgress">The normalized progress.</param>
+    /// <returns>The interpolated value.</returns>
+    protected abstract Vector InterpolateValueCore(Vector baseValue, double keyFrameProgress);
+}

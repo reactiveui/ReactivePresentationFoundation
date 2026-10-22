@@ -4,7 +4,7 @@
 namespace RPF.Wpf.Skia;
 
 /// <summary>Composes Skia paint resources from live WPF-compatible brush graphs.</summary>
-internal static class SkiaBrushPaintFactory
+internal static partial class SkiaBrushPaintFactory
 {
     /// <summary>The sRGB transfer curve's linear segment divisor.</summary>
     private const float SrgbLinearDivisor = 12.92F;
@@ -38,6 +38,7 @@ internal static class SkiaBrushPaintFactory
         {
             SolidColorBrush solid => CreateSolid(solid.Color, solid.Opacity),
             LinearGradientBrush linear => CreateLinearGradient(linear, bounds),
+            RadialGradientBrush radial => CreateRadialGradient(radial, bounds),
             _ => throw new NotSupportedException($"The {brush.GetType().Name} brush cannot be rendered."),
         };
     }
@@ -76,50 +77,80 @@ internal static class SkiaBrushPaintFactory
             return CreateSolid(stops[^1].Color, brush.Opacity);
         }
 
+        var (colors, positions) = ShaderStops(brush, stops);
+        using var shader = SKShader.CreateLinearGradient(start, end, colors, positions, TileMode(brush.SpreadMethod));
+        var paint = new SKPaint
+        {
+            Color = SKColors.White,
+            IsAntialias = true,
+        };
+        using var transformed = shader.WithLocalMatrix(BrushMatrix(brush, bounds));
+        paint.Shader = transformed;
+        return paint;
+    }
+
+    /// <summary>Composes relative and absolute transforms in the brush's coordinate space.</summary>
+    /// <param name="brush">The source brush.</param>
+    /// <param name="bounds">The painted content bounds.</param>
+    /// <returns>The shader's forward local matrix.</returns>
+    private static SKMatrix BrushMatrix(Brush brush, Rect bounds)
+    {
+        var matrix = Matrix.Identity;
+        var relative = brush.RelativeTransform?.Value ?? Matrix.Identity;
+        if (!relative.IsIdentity && bounds.Width > 0 && bounds.Height > 0)
+        {
+            matrix.Translate(-bounds.X, -bounds.Y);
+            matrix.Scale(1 / bounds.Width, 1 / bounds.Height);
+            matrix.Append(relative);
+            matrix.Scale(bounds.Width, bounds.Height);
+            matrix.Translate(bounds.X, bounds.Y);
+        }
+
+        matrix.Append(brush.Transform?.Value ?? Matrix.Identity);
+        return new()
+        {
+            ScaleX = (float)matrix.M11,
+            SkewX = (float)matrix.M21,
+            TransX = (float)matrix.OffsetX,
+            SkewY = (float)matrix.M12,
+            ScaleY = (float)matrix.M22,
+            TransY = (float)matrix.OffsetY,
+            Persp2 = 1,
+        };
+    }
+
+    /// <summary>Prepares native stops shared by linear and radial gradient shaders.</summary>
+    /// <param name="brush">The gradient resource.</param>
+    /// <param name="stops">The sorted clipped stop snapshot.</param>
+    /// <returns>The encoded colors and normalized positions.</returns>
+    private static (SKColor[] Colors, float[] Positions) ShaderStops(GradientBrush brush, StopSnapshot[] stops)
+    {
         var positions = new float[stops.Length];
         for (var index = 0; index < stops.Length; index++)
         {
             positions[index] = (float)stops[index].Offset;
         }
 
-        using var shader = brush.ColorInterpolationMode == ColorInterpolationMode.ScRgbLinearInterpolation
-            ? CreateLinearLightShader(brush, start, end, stops, positions)
-            : CreateSrgbShader(brush, start, end, stops, positions);
-        var paint = new SKPaint
+        if (brush.ColorInterpolationMode == ColorInterpolationMode.ScRgbLinearInterpolation)
         {
-            Color = SKColors.White,
-            IsAntialias = true,
-        };
-        paint.Shader = shader;
-        return paint;
-    }
+            return LinearLightStops(brush, stops, positions);
+        }
 
-    /// <summary>Creates an encoded-sRGB interpolation shader.</summary>
-    /// <param name="brush">The source brush.</param>
-    /// <param name="start">The mapped start point.</param>
-    /// <param name="end">The mapped end point.</param>
-    /// <param name="stops">The sorted stop snapshot.</param>
-    /// <param name="positions">The normalized stop positions.</param>
-    /// <returns>The shader.</returns>
-    private static SKShader CreateSrgbShader(LinearGradientBrush brush, SKPoint start, SKPoint end, IReadOnlyList<StopSnapshot> stops, float[] positions)
-    {
-        var colors = new SKColor[stops.Count];
-        for (var index = 0; index < colors.Length; index++)
+        var colors = new SKColor[stops.Length];
+        for (var index = 0; index < stops.Length; index++)
         {
             colors[index] = ToSkiaColor(stops[index].Color, brush.Opacity);
         }
 
-        return SKShader.CreateLinearGradient(start, end, colors, positions, TileMode(brush.SpreadMethod));
+        return (colors, positions);
     }
 
-    /// <summary>Creates a linear-light scRGB interpolation shader.</summary>
+    /// <summary>Samples linear-light color intervals before encoding native shader stops.</summary>
     /// <param name="brush">The source brush.</param>
-    /// <param name="start">The mapped start point.</param>
-    /// <param name="end">The mapped end point.</param>
     /// <param name="stops">The sorted stop snapshot.</param>
-    /// <param name="positions">The normalized stop positions.</param>
-    /// <returns>The shader.</returns>
-    private static SKShader CreateLinearLightShader(LinearGradientBrush brush, SKPoint start, SKPoint end, IReadOnlyList<StopSnapshot> stops, float[] positions)
+    /// <param name="positions">The normalized positions.</param>
+    /// <returns>The expanded encoded colors and positions.</returns>
+    private static (SKColor[] Colors, float[] Positions) LinearLightStops(GradientBrush brush, IReadOnlyList<StopSnapshot> stops, float[] positions)
     {
         var capacity = ((stops.Count - 1) * LinearInterpolationSubdivisions) + 1;
         var colors = new List<SKColor>(capacity);
@@ -147,7 +178,7 @@ internal static class SkiaBrushPaintFactory
             }
         }
 
-        return SKShader.CreateLinearGradient(start, end, [.. colors], [.. expandedPositions], TileMode(brush.SpreadMethod));
+        return ([.. colors], [.. expandedPositions]);
     }
 
     /// <summary>Adds one color to an expanded linear-light gradient.</summary>
@@ -182,7 +213,7 @@ internal static class SkiaBrushPaintFactory
     /// <summary>Snapshots and stably orders mutable stops for one render pass.</summary>
     /// <param name="brush">The source brush.</param>
     /// <returns>The ordered stop values.</returns>
-    private static StopSnapshot[] SnapshotStops(LinearGradientBrush brush)
+    private static StopSnapshot[] SnapshotStops(GradientBrush brush)
     {
         var gradientStops = brush.GradientStops;
         if (gradientStops is null)

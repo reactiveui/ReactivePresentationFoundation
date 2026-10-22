@@ -5,6 +5,7 @@ namespace System.Windows.Media;
 
 /// <summary>Defines thread-affine, animatable paint resources that become shareable after freezing.</summary>
 [System.ComponentModel.TypeConverter(typeof(BrushConverter))]
+[Localizability(LocalizationCategory.None, Readability = Readability.Unreadable)]
 [System.Windows.Markup.ValueSerializer(typeof(Converters.BrushValueSerializer))]
 public abstract class Brush : Animatable, IFormattable
 {
@@ -15,6 +16,20 @@ public abstract class Brush : Animatable, IFormattable
         typeof(Brush),
         new(1.0),
         IsValidOpacity);
+
+    /// <summary>Identifies the transform applied in painted-area coordinates.</summary>
+    public static readonly DependencyProperty TransformProperty = DependencyProperty.Register(
+        nameof(Transform),
+        typeof(Transform),
+        typeof(Brush),
+        new(System.Windows.Media.Transform.Identity));
+
+    /// <summary>Identifies the transform applied in normalized painted-area coordinates.</summary>
+    public static readonly DependencyProperty RelativeTransformProperty = DependencyProperty.Register(
+        nameof(RelativeTransform),
+        typeof(Transform),
+        typeof(Brush),
+        new(System.Windows.Media.Transform.Identity));
 
     /// <summary>Initializes a new instance of the <see cref="Brush"/> class. The mutable resource belongs to the current dispatcher.</summary>
     protected Brush()
@@ -36,6 +51,20 @@ public abstract class Brush : Animatable, IFormattable
 
             SetValue(OpacityProperty, value);
         }
+    }
+
+    /// <summary>Gets or sets the transform applied after mapping the brush to the painted area.</summary>
+    public Transform? Transform
+    {
+        get => (Transform?)GetValue(TransformProperty);
+        set => SetValue(TransformProperty, value);
+    }
+
+    /// <summary>Gets or sets the transform applied in the unit rectangle before the absolute transform.</summary>
+    public Transform? RelativeTransform
+    {
+        get => (Transform?)GetValue(RelativeTransformProperty);
+        set => SetValue(RelativeTransformProperty, value);
     }
 
     /// <summary>Creates a mutable deep copy of base paint values without attached clocks.</summary>

@@ -21,5 +21,5 @@ public sealed class Path : Shape
     internal override bool HasGeometry => Data is not null;
 
     /// <summary>Gets the path data, or an empty geometry when no data is set.</summary>
-    protected override Geometry DefiningGeometry => Data ?? new RectangleGeometry(new(0, 0, 0, 0));
+    protected override Geometry DefiningGeometry => Data ?? Geometry.Empty;
 }

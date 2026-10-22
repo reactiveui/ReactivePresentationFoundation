@@ -1,0 +1,203 @@
+{
+  "scope": "Declared accessible fields, properties and events, excluding annotations and custom attributes; method contracts audited separately",
+  "types": [
+    {
+      "name": "System.Windows.Media.Brush",
+      "missing": [],
+      "extra": [],
+      "candidatePresent": true
+    },
+    {
+      "name": "System.Windows.Media.RadialGradientBrush",
+      "missing": [],
+      "extra": [],
+      "candidatePresent": true
+    },
+    {
+      "name": "System.Windows.Media.GeneralTransform",
+      "missing": [],
+      "extra": [],
+      "candidatePresent": true
+    },
+    {
+      "name": "System.Windows.Media.GeneralTransformGroup",
+      "missing": [],
+      "extra": [],
+      "candidatePresent": true
+    },
+    {
+      "name": "System.Windows.Media.GeneralTransformCollection",
+      "missing": [],
+      "extra": [],
+      "candidatePresent": true
+    },
+    {
+      "name": "System.Windows.Media.Animation.EasingFunctionBase",
+      "missing": [],
+      "extra": [],
+      "candidatePresent": true
+    },
+    {
+      "name": "System.Windows.Media.Animation.BackEase",
+      "missing": [],
+      "extra": [],
+      "candidatePresent": true
+    },
+    {
+      "name": "System.Windows.Media.Animation.BounceEase",
+      "missing": [],
+      "extra": [],
+      "candidatePresent": true
+    },
+    {
+      "name": "System.Windows.Media.Animation.CircleEase",
+      "missing": [],
+      "extra": [],
+      "candidatePresent": true
+    },
+    {
+      "name": "System.Windows.Media.Animation.CubicEase",
+      "missing": [],
+      "extra": [],
+      "candidatePresent": true
+    },
+    {
+      "name": "System.Windows.Media.Animation.ElasticEase",
+      "missing": [],
+      "extra": [],
+      "candidatePresent": true
+    },
+    {
+      "name": "System.Windows.Media.Animation.ExponentialEase",
+      "missing": [],
+      "extra": [],
+      "candidatePresent": true
+    },
+    {
+      "name": "System.Windows.Media.Animation.PowerEase",
+      "missing": [],
+      "extra": [],
+      "candidatePresent": true
+    },
+    {
+      "name": "System.Windows.Media.Animation.QuadraticEase",
+      "missing": [],
+      "extra": [],
+      "candidatePresent": true
+    },
+    {
+      "name": "System.Windows.Media.Animation.QuarticEase",
+      "missing": [],
+      "extra": [],
+      "candidatePresent": true
+    },
+    {
+      "name": "System.Windows.Media.Animation.QuinticEase",
+      "missing": [],
+      "extra": [],
+      "candidatePresent": true
+    },
+    {
+      "name": "System.Windows.Media.Animation.SineEase",
+      "missing": [],
+      "extra": [],
+      "candidatePresent": true
+    },
+    {
+      "name": "System.Windows.Media.Animation.DoubleAnimation",
+      "missing": [],
+      "extra": [],
+      "candidatePresent": true
+    },
+    {
+      "name": "System.Windows.Media.Animation.DoubleKeyFrame",
+      "missing": [],
+      "extra": [],
+      "candidatePresent": true
+    },
+    {
+      "name": "System.Windows.Media.Animation.DiscreteDoubleKeyFrame",
+      "missing": [],
+      "extra": [],
+      "candidatePresent": true
+    },
+    {
+      "name": "System.Windows.Media.Animation.LinearDoubleKeyFrame",
+      "missing": [],
+      "extra": [],
+      "candidatePresent": true
+    },
+    {
+      "name": "System.Windows.Media.Animation.SplineDoubleKeyFrame",
+      "missing": [],
+      "extra": [],
+      "candidatePresent": true
+    },
+    {
+      "name": "System.Windows.Media.Animation.EasingDoubleKeyFrame",
+      "missing": [],
+      "extra": [],
+      "candidatePresent": true
+    },
+    {
+      "name": "System.Windows.Media.Animation.DoubleKeyFrameCollection",
+      "missing": [],
+      "extra": [],
+      "candidatePresent": true
+    },
+    {
+      "name": "System.Windows.Media.Animation.DoubleAnimationUsingKeyFrames",
+      "missing": [],
+      "extra": [],
+      "candidatePresent": true
+    },
+    {
+      "name": "System.Windows.Media.Animation.DoubleAnimationUsingPath",
+      "missing": [],
+      "extra": [],
+      "candidatePresent": true
+    },
+    {
+      "name": "System.Windows.Shapes.Shape",
+      "missing": [],
+      "extra": [],
+      "candidatePresent": true
+    },
+    {
+      "name": "System.Windows.Shapes.Ellipse",
+      "missing": [],
+      "extra": [],
+      "candidatePresent": true
+    },
+    {
+      "name": "System.Windows.Shapes.Rectangle",
+      "missing": [],
+      "extra": [],
+      "candidatePresent": true
+    },
+    {
+      "name": "System.Windows.Shapes.Line",
+      "missing": [],
+      "extra": [],
+      "candidatePresent": true
+    },
+    {
+      "name": "System.Windows.Shapes.Polygon",
+      "missing": [],
+      "extra": [],
+      "candidatePresent": true
+    },
+    {
+      "name": "System.Windows.Shapes.Polyline",
+      "missing": [],
+      "extra": [],
+      "candidatePresent": true
+    },
+    {
+      "name": "System.Windows.Shapes.Path",
+      "missing": [],
+      "extra": [],
+      "candidatePresent": true
+    }
+  ]
+}

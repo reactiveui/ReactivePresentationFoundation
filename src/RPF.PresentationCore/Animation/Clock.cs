@@ -7,12 +7,14 @@ using System.Windows.Threading;
 
 namespace System.Windows.Media.Animation;
 
-/// <summary>Runs an independent immutable timeline on its creating dispatcher.</summary>
-/// <remarks>This slice implements leaf clocks. Clock trees and synchronized media clocks are not supported.</remarks>
+/// <summary>Runs an immutable timeline on its creating dispatcher, independently or within a clock tree.</summary>
 public class Clock : DispatcherObject
 {
     /// <summary>Defines the number of halves in a reversing cycle.</summary>
     private const int ReverseCycleMultiplier = 2;
+
+    /// <summary>Defines the integration divisor for a linearly changing speed.</summary>
+    private const double RampDivisor = 2;
 
     /// <summary>Reserves ticks below the rounded double representation of Int64's maximum.</summary>
     private const int TimeSpanSaturationMargin = 1024;
@@ -34,6 +36,12 @@ public class Clock : DispatcherObject
 
     /// <summary>Stores removal handlers and their cached invocation snapshot.</summary>
     private readonly ClockEvent _removeHandlers = new();
+
+    /// <summary>Stores the timestamp of the most recent scheduled publication.</summary>
+    private long? _lastFrameTimestamp;
+
+    /// <summary>Stores the owning group for a parent-driven child.</summary>
+    private ClockGroup? _parent;
 
     /// <summary>Stores the content-dependent forward duration.</summary>
     private Duration _naturalDuration;
@@ -95,7 +103,7 @@ public class Clock : DispatcherObject
     {
         ArgumentNullException.ThrowIfNull(timeline);
         _timeline = (Timeline)timeline.GetCurrentValueAsFrozen();
-        _naturalDuration = _timeline.GetNaturalDuration(this);
+        _naturalDuration = _timeline is TimelineGroup ? Duration.Automatic : _timeline.GetNaturalDuration(this);
         var duration = _timeline.Duration;
         if (duration == Duration.Automatic)
         {
@@ -254,13 +262,13 @@ public class Clock : DispatcherObject
         }
     }
 
-    /// <summary>Gets whether this leaf is controllable.</summary>
+    /// <summary>Gets whether this clock belongs to a controllable root.</summary>
     public bool HasControllableRoot
     {
         get
         {
             VerifyAccess();
-            return _controller is not null;
+            return _parent?.HasControllableRoot ?? (_controller is not null);
         }
     }
 
@@ -281,6 +289,16 @@ public class Clock : DispatcherObject
         {
             VerifyAccess();
             return _naturalDuration;
+        }
+    }
+
+    /// <summary>Gets the containing clock, or null for a root.</summary>
+    public Clock? Parent
+    {
+        get
+        {
+            VerifyAccess();
+            return _parent;
         }
     }
 
@@ -310,6 +328,9 @@ public class Clock : DispatcherObject
         }
     }
 
+    /// <summary>Gets the enabled timeline's end relative to its parent's iteration.</summary>
+    internal Duration EndOfActivePeriod => ResolveEndOfActivePeriod();
+
     /// <summary>Gets whether the next scheduled interval precedes activation.</summary>
     internal bool IsWaitingForBegin => _running && _timeline.BeginTime is { } begin && _position < begin.Ticks;
 
@@ -319,7 +340,7 @@ public class Clock : DispatcherObject
         get
         {
             VerifyAccess();
-            return ToTimeSpan(_position);
+            return _parent is null ? ToTimeSpan(_position) : _parent.CurrentGlobalTime;
         }
     }
 
@@ -327,6 +348,84 @@ public class Clock : DispatcherObject
     /// <param name="timeline">The source timeline.</param>
     /// <returns>The new unscheduled leaf clock.</returns>
     internal static Clock Allocate(Timeline timeline) => new(timeline);
+
+    /// <summary>Attaches an unscheduled child to its immutable parent tree.</summary>
+    /// <param name="parent">The owning clock group.</param>
+    internal void AttachToParent(ClockGroup parent) => _parent = parent;
+
+    /// <summary>Resolves a group's natural duration after its children have been allocated.</summary>
+    internal void InitializeGroupDuration()
+    {
+        _naturalDuration = _timeline.GetNaturalDuration(this);
+        var duration = _timeline.Duration == Duration.Automatic ? _naturalDuration : _timeline.Duration;
+        _iterationTicks = duration.HasTimeSpan ? duration.TimeSpan.Ticks : double.PositiveInfinity;
+        _cycleTicks = _iterationTicks * (_timeline.AutoReverse ? ReverseCycleMultiplier : 1);
+        _activeTicks = ResolveActiveTicks(_timeline.RepeatBehavior, _cycleTicks);
+    }
+
+    /// <summary>Publishes timing inherited from the owning group's current iteration.</summary>
+    internal void UpdateFromParent()
+    {
+        var parent = _parent!;
+        _position = parent.CurrentTime?.Ticks ?? 0;
+        _running = parent.CurrentState != ClockState.Stopped;
+        _paused = parent.IsPaused;
+        _interactiveSpeed = parent.CurrentGlobalSpeed ?? 0;
+        Evaluate();
+    }
+
+    /// <summary>Builds descendants after runtime constructors have completed.</summary>
+    internal virtual void BuildTree()
+    {
+    }
+
+    /// <summary>Validates synchronized timing support before activation.</summary>
+    internal virtual void ValidateTree()
+    {
+        if (!GetCanSlip())
+        {
+            return;
+        }
+
+        throw new NotSupportedException("Synchronized clock slipping requires a supported media time source.");
+    }
+
+    /// <summary>Publishes timing to descendants when present.</summary>
+    /// <param name="failure">The first callback failure.</param>
+    internal virtual void UpdateChildren(ref ExceptionDispatchInfo? failure)
+    {
+    }
+
+    /// <summary>Delivers removal to descendants when present.</summary>
+    /// <param name="failure">The first callback failure.</param>
+    internal virtual void RemoveChildren(ref ExceptionDispatchInfo? failure)
+    {
+    }
+
+    /// <summary>Forwards explicit time discontinuities to descendants when present.</summary>
+    internal virtual void DiscontinueChildren()
+    {
+    }
+
+    /// <summary>Accepts a seek or restart inherited from the root.</summary>
+    internal void DiscontinueFromParent()
+    {
+        DiscontinuousTimeMovement();
+        DiscontinueChildren();
+    }
+
+    /// <summary>Refreshes ancestor durations before publishing updated tree state.</summary>
+    internal void PublishDurationChange()
+    {
+        if (_parent is not null)
+        {
+            _parent.RefreshNaturalDuration();
+        }
+        else
+        {
+            Evaluate();
+        }
+    }
 
     /// <summary>Resets root timing and publishes the beginning of a new run.</summary>
     internal void Begin()
@@ -339,6 +438,7 @@ public class Clock : DispatcherObject
         _position = 0;
         _pendingSeek = null;
         DiscontinuousTimeMovement();
+        DiscontinueChildren();
         Evaluate();
     }
 
@@ -366,6 +466,8 @@ public class Clock : DispatcherObject
             failure = ExceptionDispatchInfo.Capture(exception);
         }
 
+        RemoveChildren(ref failure);
+
         InvokeHandlers(_removeHandlers, ref failure);
         failure?.Throw();
     }
@@ -385,7 +487,7 @@ public class Clock : DispatcherObject
         _iterationTicks = effective.HasTimeSpan ? effective.TimeSpan.Ticks : double.PositiveInfinity;
         _cycleTicks = _iterationTicks * (_timeline.AutoReverse ? ReverseCycleMultiplier : 1);
         _activeTicks = ResolveActiveTicks(_timeline.RepeatBehavior, _cycleTicks);
-        Evaluate();
+        PublishDurationChange();
     }
 
     /// <summary>Queues resume from a new monotonic anchor for the next dispatcher timing tick.</summary>
@@ -481,10 +583,8 @@ public class Clock : DispatcherObject
     internal void Start(bool controllable)
     {
         VerifyAccess();
-        if (GetCanSlip())
-        {
-            throw new NotSupportedException("Synchronized clock slipping is not supported by the independent leaf scheduler.");
-        }
+        BuildTree();
+        ValidateTree();
 
         _controller = controllable ? new ClockController(this) : null;
         Begin();
@@ -504,6 +604,15 @@ public class Clock : DispatcherObject
     internal void Tick()
     {
         VerifyAccess();
+        var now = Dispatcher.TimeProvider.GetTimestamp();
+        var rate = Timeline.GetDesiredFrameRate(_timeline);
+        if (!_pendingSeek.HasValue && !_resumePending && rate.HasValue && _lastFrameTimestamp.HasValue &&
+            Dispatcher.TimeProvider.GetElapsedTime(_lastFrameTimestamp.Value, now).TotalSeconds < 1D / rate.Value)
+        {
+            return;
+        }
+
+        _lastFrameTimestamp = now;
         Advance();
         Evaluate();
     }
@@ -594,6 +703,7 @@ public class Clock : DispatcherObject
         _position = position;
         _pendingSeek = null;
         DiscontinuousTimeMovement();
+        DiscontinueChildren();
     }
 
     /// <summary>Resolves repeat position, reverse direction, and interpolation progress.</summary>
@@ -602,6 +712,7 @@ public class Clock : DispatcherObject
     private void CalculateIteration(double local, bool ended)
     {
         var reverse = false;
+        var speedFactor = 1D;
         if (double.IsPositiveInfinity(_iterationTicks))
         {
             _iteration = 1;
@@ -621,11 +732,42 @@ public class Clock : DispatcherObject
             reverse = _timeline.AutoReverse && phase > _iterationTicks;
             var forwardTicks = reverse ? _cycleTicks - phase : phase;
             _iteration = (int)Math.Min(int.MaxValue, iteration);
-            _progress = Math.Clamp(forwardTicks / _iterationTicks, 0, 1);
-            _currentTime = ToTimeSpan(forwardTicks);
+            var linearProgress = Math.Clamp(forwardTicks / _iterationTicks, 0, 1);
+            (_progress, speedFactor) = CalculateRamp(linearProgress);
+            _currentTime = ResolveRampTime(forwardTicks);
         }
 
-        _globalSpeed = (_paused || _state == ClockState.Filling) ? 0 : _timeline.SpeedRatio * _interactiveSpeed * (reverse ? -1 : 1);
+        _globalSpeed = (_paused || _state == ClockState.Filling) ? 0 : _timeline.SpeedRatio * _interactiveSpeed * speedFactor * (reverse ? -1 : 1);
+    }
+
+    /// <summary>Preserves unmodified tick precision when no ramps are requested.</summary>
+    /// <param name="forwardTicks">The uneased forward time.</param>
+    /// <returns>The eased current time.</returns>
+    private TimeSpan ResolveRampTime(double forwardTicks) =>
+        ToTimeSpan(_timeline.AccelerationRatio == 0 && _timeline.DecelerationRatio == 0 ? forwardTicks : _progress!.Value * _iterationTicks);
+
+    /// <summary>Integrates the piecewise linear acceleration profile and calculates its instantaneous speed.</summary>
+    /// <param name="progress">The uneased forward fraction.</param>
+    /// <returns>The eased fraction and speed relative to uniform playback.</returns>
+    private (double Progress, double Speed) CalculateRamp(double progress)
+    {
+        var acceleration = _timeline.AccelerationRatio;
+        var deceleration = _timeline.DecelerationRatio;
+        var maximumSpeed = 1 / (1 - ((acceleration + deceleration) / RampDivisor));
+        if (acceleration > 0 && progress < acceleration)
+        {
+            var speed = maximumSpeed * progress / acceleration;
+            return (progress * speed / RampDivisor, speed);
+        }
+
+        if (deceleration > 0 && progress > 1 - deceleration)
+        {
+            var remaining = 1 - progress;
+            var speed = maximumSpeed * remaining / deceleration;
+            return (1 - (remaining * speed / RampDivisor), speed);
+        }
+
+        return ((progress - (acceleration / RampDivisor)) * maximumSpeed, maximumSpeed);
     }
 
     /// <summary>Publishes the current state, time, speed, and completion transitions.</summary>
@@ -635,7 +777,7 @@ public class Clock : DispatcherObject
         var previousSpeed = _globalSpeed;
         var begin = _timeline.BeginTime;
         var local = Math.Clamp((_position - (begin?.Ticks ?? 0)) * _timeline.SpeedRatio, -double.MaxValue, double.MaxValue);
-        var ended = _running && begin.HasValue && double.IsFinite(_activeTicks) && local >= _activeTicks;
+        var ended = HasEnded(begin.HasValue, local);
         _state = ResolveState(begin.HasValue, local, ended);
         if (_state == ClockState.Stopped)
         {
@@ -656,6 +798,8 @@ public class Clock : DispatcherObject
         _completed = ended;
         UpdateScheduling(local, begin.HasValue);
         ExceptionDispatchInfo? failure = null;
+        UpdateChildren(ref failure);
+
         PublishStateTransition(previousState, ref failure);
         PublishSpeedTransition(previousSpeed, ref failure);
 
@@ -763,6 +907,32 @@ public class Clock : DispatcherObject
         InvokeHandlers(_stateHandlers, ref failure);
     }
 
+    /// <summary>Resolves the enabled timeline's end relative to its parent.</summary>
+    /// <returns>The resolved or unresolved end duration.</returns>
+    private Duration ResolveEndOfActivePeriod()
+    {
+        if (_timeline.BeginTime is not { } begin)
+        {
+            return new(TimeSpan.Zero);
+        }
+
+        var duration = _timeline.Duration == Duration.Automatic ? _naturalDuration : _timeline.Duration;
+        if (duration == Duration.Automatic)
+        {
+            return Duration.Automatic;
+        }
+
+        var ticks = begin.Ticks + (_activeTicks / _timeline.SpeedRatio);
+        return double.IsPositiveInfinity(ticks) ? Duration.Forever : new(ToTimeSpan(Math.Max(0, ticks)));
+    }
+
+    /// <summary>Determines whether this clock or its parent has reached fill.</summary>
+    /// <param name="hasBegin">Whether activation is enabled.</param>
+    /// <param name="local">The elapsed local ticks.</param>
+    /// <returns>Whether the active interval has ended.</returns>
+    private bool HasEnded(bool hasBegin, double local) => _running && hasBegin &&
+        (_parent?.CurrentState == ClockState.Filling || (double.IsFinite(_activeTicks) && local >= _activeTicks));
+
     /// <summary>Resolves stopped, active, and filling timing states.</summary>
     /// <param name="hasBegin">Whether activation is enabled.</param>
     /// <param name="local">The time since activation.</param>
@@ -783,6 +953,11 @@ public class Clock : DispatcherObject
     /// <param name="hasBegin">Whether activation is enabled.</param>
     private void UpdateScheduling(double local, bool hasBegin)
     {
+        if (_parent is not null)
+        {
+            return;
+        }
+
         var needsTick = _pendingSeek.HasValue || (_running && (!_paused || _resumePending) && hasBegin && local < _activeTicks);
         var scheduler = AnimationScheduler.Get(Dispatcher);
         if (needsTick)

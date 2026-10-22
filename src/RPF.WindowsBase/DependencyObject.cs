@@ -401,18 +401,16 @@ public partial class DependencyObject : DispatcherObject
         return values;
     }
 
-    /// <summary>Resolves a factory prototype for an ordinary owner without creating mutable state.</summary>
+    /// <summary>Resolves a mutable factory default for an ordinary owner.</summary>
     /// <param name="property">The defaulted property.</param>
     /// <param name="prototype">The immutable default.</param>
-    /// <returns>The immutable prototype for ordinary dependency objects.</returns>
-    internal virtual Freezable GetFactoryDefault(DependencyProperty property, Freezable prototype) => prototype;
+    /// <returns>The ordinary owner’s cached mutable default.</returns>
+    internal virtual Freezable GetFactoryDefault(DependencyProperty property, Freezable prototype) => GetOrdinaryFactoryDefault(property, prototype);
 
     /// <summary>Releases an internal factory cache when an assigned value takes ownership.</summary>
     /// <param name="property">The assigned property.</param>
     /// <param name="value">The synchronized effective value.</param>
-    internal virtual void RetireAssignedFactoryDefault(DependencyProperty property, object? value)
-    {
-    }
+    internal virtual void RetireAssignedFactoryDefault(DependencyProperty property, object? value) => RetireOrdinaryAssignedFactoryDefault(property, value);
 
     /// <summary>Notifies an ordinary owner's metadata when its current Freezable value changes internally.</summary>
     /// <param name="property">The owning property.</param>

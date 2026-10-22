@@ -1,0 +1,65 @@
+{
+  "scope": "Declared accessible fields, properties and events, excluding annotations and custom attributes; method contracts audited separately",
+  "types": [
+    {
+      "name": "System.Windows.Media.Animation.BooleanAnimationBase",
+      "missing": [],
+      "extra": [],
+      "candidatePresent": true
+    },
+    {
+      "name": "System.Windows.Media.Animation.BooleanAnimationUsingKeyFrames",
+      "missing": [],
+      "extra": [],
+      "candidatePresent": true
+    },
+    {
+      "name": "System.Windows.Media.Animation.BooleanKeyFrame",
+      "missing": [],
+      "extra": [],
+      "candidatePresent": true
+    },
+    {
+      "name": "System.Windows.Media.Animation.DiscreteBooleanKeyFrame",
+      "missing": [],
+      "extra": [],
+      "candidatePresent": true
+    },
+    {
+      "name": "System.Windows.Media.Animation.BooleanKeyFrameCollection",
+      "missing": [],
+      "extra": [],
+      "candidatePresent": true
+    },
+    {
+      "name": "System.Windows.Media.Animation.CharAnimationBase",
+      "missing": [],
+      "extra": [],
+      "candidatePresent": true
+    },
+    {
+      "name": "System.Windows.Media.Animation.CharAnimationUsingKeyFrames",
+      "missing": [],
+      "extra": [],
+      "candidatePresent": true
+    },
+    {
+      "name": "System.Windows.Media.Animation.CharKeyFrame",
+      "missing": [],
+      "extra": [],
+      "candidatePresent": true
+    },
+    {
+      "name": "System.Windows.Media.Animation.DiscreteCharKeyFrame",
+      "missing": [],
+      "extra": [],
+      "candidatePresent": true
+    },
+    {
+      "name": "System.Windows.Media.Animation.CharKeyFrameCollection",
+      "missing": [],
+      "extra": [],
+      "candidatePresent": true
+    }
+  ]
+}

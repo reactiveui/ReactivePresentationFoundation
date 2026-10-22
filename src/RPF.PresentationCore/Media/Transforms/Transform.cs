@@ -12,7 +12,7 @@ public abstract class Transform : GeneralTransform
     }
 
     /// <summary>Gets a transformation that leaves points unchanged.</summary>
-    public static Transform Identity => new MatrixTransform(Matrix.Identity);
+    public static Transform Identity { get; } = CreateIdentity();
 
     /// <summary>Gets the matrix that represents this transformation.</summary>
     [System.Diagnostics.CodeAnalysis.SuppressMessage(
@@ -75,4 +75,13 @@ public abstract class Transform : GeneralTransform
     /// <summary>Creates a mutable deep copy of this transformation with current values.</summary>
     /// <returns>The independent copy.</returns>
     public new Transform CloneCurrentValue() => (Transform)base.CloneCurrentValue();
+
+    /// <summary>Creates the shareable identity without allocating on each read.</summary>
+    /// <returns>The frozen identity transform.</returns>
+    private static MatrixTransform CreateIdentity()
+    {
+        var identity = new MatrixTransform(Matrix.Identity);
+        identity.Freeze();
+        return identity;
+    }
 }

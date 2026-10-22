@@ -3,9 +3,12 @@
 // See the LICENSE file in the project root for full license information.
 namespace System.Windows.Media.Animation;
 
-/// <summary>Linearly animates doubles using explicit or implicit endpoints.</summary>
+/// <summary>Animates doubles using explicit or implicit endpoints and optional easing.</summary>
 public class DoubleAnimation : DoubleAnimationBase
 {
+    /// <summary>Identifies the optional progress transformation.</summary>
+    public static readonly DependencyProperty EasingFunctionProperty = DependencyProperty.Register(nameof(EasingFunction), typeof(IEasingFunction), typeof(DoubleAnimation), new((object?)null));
+
     /// <summary>Identifies the optional start value.</summary>
     public static readonly DependencyProperty FromProperty = DependencyProperty.Register(nameof(From), typeof(double?), typeof(DoubleAnimation), new((object?)null), IsFiniteOptional);
 
@@ -16,10 +19,10 @@ public class DoubleAnimation : DoubleAnimationBase
     public static readonly DependencyProperty ByProperty = DependencyProperty.Register(nameof(By), typeof(double?), typeof(DoubleAnimation), new((object?)null), IsFiniteOptional);
 
     /// <summary>Identifies whether explicit endpoints are offsets from the implicit origin.</summary>
-    public static readonly DependencyProperty IsAdditiveProperty = DependencyProperty.Register(nameof(IsAdditive), typeof(bool), typeof(DoubleAnimation), new(false));
+    private static readonly DependencyProperty IsAdditiveProperty = DependencyProperty.Register(nameof(IsAdditive), typeof(bool), typeof(DoubleAnimation), new(false));
 
     /// <summary>Identifies whether each completed iteration adds its displacement.</summary>
-    public static readonly DependencyProperty IsCumulativeProperty = DependencyProperty.Register(nameof(IsCumulative), typeof(bool), typeof(DoubleAnimation), new(false));
+    private static readonly DependencyProperty IsCumulativeProperty = DependencyProperty.Register(nameof(IsCumulative), typeof(bool), typeof(DoubleAnimation), new(false));
 
     /// <summary>Initializes a new instance of the <see cref="DoubleAnimation"/> class.</summary>
     public DoubleAnimation()
@@ -57,6 +60,13 @@ public class DoubleAnimation : DoubleAnimationBase
     public DoubleAnimation(double fromValue, double toValue, Duration duration, FillBehavior fillBehavior)
         : this(fromValue, toValue, duration) => FillBehavior = fillBehavior;
 
+    /// <summary>Gets or sets the function that transforms iteration progress.</summary>
+    public IEasingFunction? EasingFunction
+    {
+        get => (IEasingFunction?)GetValue(EasingFunctionProperty);
+        set => SetValue(EasingFunctionProperty, value);
+    }
+
     /// <summary>Gets or sets the optional origin.</summary>
     public double? From
     {
@@ -92,9 +102,6 @@ public class DoubleAnimation : DoubleAnimationBase
         set => SetValue(IsCumulativeProperty, value);
     }
 
-    /// <inheritdoc/>
-    public override bool IsDestinationDefault => To is null && By is null;
-
     /// <summary>Copies base parameters without clocks.</summary>
     /// <returns>The mutable animation.</returns>
     public new DoubleAnimation Clone() => (DoubleAnimation)base.Clone();
@@ -112,25 +119,47 @@ public class DoubleAnimation : DoubleAnimationBase
         var origin = From ?? (additive ? 0 : defaultOriginValue);
         var destination = ResolveDestination(origin, defaultDestinationValue);
         var progress = animationClock.CurrentProgress ?? throw new InvalidOperationException("The clock has no active progress.");
-        var value = (origin * (1 - progress)) + (destination * progress);
+        progress = EaseProgress(progress);
+        ValidateImplicitValues(defaultOriginValue, defaultDestinationValue, additive);
+        var value = origin + ((destination - origin) * progress);
+        var accumulated = 0D;
         if (IsCumulative && animationClock.CurrentIteration is int iteration && iteration > 1)
         {
-            value += (destination - origin) * (iteration - 1);
+            accumulated = (destination - origin) * (iteration - 1);
         }
 
-        value = additive ? value + defaultOriginValue : value;
-        if (!double.IsFinite(value))
-        {
-            throw new InvalidOperationException("The animation produced a nonfinite double value.");
-        }
-
-        return value;
+        var foundation = additive ? defaultOriginValue : 0D;
+        return foundation + (accumulated + value);
     }
 
     /// <summary>Accepts only absent or finite animation endpoint values.</summary>
     /// <param name="value">The requested value.</param>
     /// <returns>Whether the endpoint is valid.</returns>
     private static bool IsFiniteOptional(object? value) => value is null || (value is double number && double.IsFinite(number));
+
+    /// <summary>Validates only implicit values used by the selected endpoint mode.</summary>
+    /// <param name="origin">The underlying origin.</param>
+    /// <param name="destination">The underlying destination.</param>
+    /// <param name="additive">Whether the origin supplies a foundation.</param>
+    private void ValidateImplicitValues(double origin, double destination, bool additive)
+    {
+        if ((!From.HasValue || additive) && !double.IsFinite(origin))
+        {
+            throw new InvalidOperationException("The implicit animation origin is nonfinite.");
+        }
+
+        if (To is not null || By is not null || double.IsFinite(destination))
+        {
+            return;
+        }
+
+        throw new InvalidOperationException("The implicit animation destination is nonfinite.");
+    }
+
+    /// <summary>Transforms progress without changing endpoint or iteration accumulation.</summary>
+    /// <param name="progress">The clock progress.</param>
+    /// <returns>The eased progress.</returns>
+    private double EaseProgress(double progress) => EasingFunction?.Ease(progress) ?? progress;
 
     /// <summary>Resolves the explicit endpoint or relative displacement.</summary>
     /// <param name="origin">The resolved start value.</param>
