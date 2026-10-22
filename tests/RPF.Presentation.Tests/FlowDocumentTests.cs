@@ -77,8 +77,8 @@ public sealed class FlowDocumentTests
     {
         var bold = new Bold(new Run("abc"));
         var document = new FlowDocument(new Paragraph(bold));
-        var start = document.ContentStart.GetPositionAtOffset(1)!;
-        var end = start.GetPositionAtOffset(1)!;
+        var start = DocumentTextPositions.AtTextOffset(document, 1);
+        var end = DocumentTextPositions.AtTextOffset(document, "ab".Length);
         var range = new TextRange(start, end);
         range.ApplyPropertyValue(TextElement.FontStyleProperty, FontStyles.Italic);
         var runs = new Run[3];
@@ -109,7 +109,7 @@ public sealed class FlowDocumentTests
     public async Task CaretFormattingAppliesToInsertedText()
     {
         var document = new FlowDocument(new Paragraph(new Run("abc")));
-        var caret = document.ContentStart.GetPositionAtOffset(1)!;
+        var caret = DocumentTextPositions.AtTextOffset(document, 1);
         var selection = new TextSelection(caret, caret);
         selection.ApplyPropertyValue(TextElement.FontWeightProperty, FontWeights.Bold);
         selection.Text = "X";
@@ -131,7 +131,7 @@ public sealed class FlowDocumentTests
         var changed = 0;
         document.Changed += (_, _) => changed++;
         var revision = document.Revision;
-        var range = new TextRange(document.ContentStart.GetPositionAtOffset(1)!, document.ContentStart.GetPositionAtOffset("abc\r\nd".Length)!);
+        var range = new TextRange(DocumentTextPositions.AtTextOffset(document, 1), DocumentTextPositions.AtTextOffset(document, "abc\r\nd".Length));
         range.Text = "X\nY";
         var text = new TextRange(document.ContentStart, document.ContentEnd).Text;
         var difference = document.Revision - revision;
@@ -160,7 +160,7 @@ public sealed class FlowDocumentTests
         var first = new FlowDocument(new Paragraph(new Run("abc")));
         var second = new FlowDocument();
         var outside = first.ContentStart.GetPositionAtOffset(-1);
-        var distance = first.ContentStart.GetOffsetToPosition(first.ContentEnd);
+        var distance = new TextRange(first.ContentStart, first.ContentEnd).Text.Length;
         await Assert.That(outside).IsNull();
         await Assert.That(distance).IsEqualTo("abc\r\n".Length);
         await Assert.That(() => first.ContentStart.CompareTo(second.ContentStart)).Throws<ArgumentException>();

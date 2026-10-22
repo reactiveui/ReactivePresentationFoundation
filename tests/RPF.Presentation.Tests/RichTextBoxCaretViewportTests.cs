@@ -75,7 +75,7 @@ public sealed class RichTextBoxCaretViewportTests
         Insert(editor, TypedText);
         Layout(parent);
 
-        var caretOffset = editor.Document.ContentStart.GetOffsetToPosition(editor.CaretPosition);
+        var caretOffset = new TextRange(editor.Document.ContentStart, editor.CaretPosition).Text.Length;
         var caret = editor.GetCharacterRect(caretOffset);
         await Assert.That(editor.VerticalOffset).IsGreaterThan(0);
         await Assert.That(caret.Y).IsGreaterThanOrEqualTo(0);

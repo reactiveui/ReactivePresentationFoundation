@@ -1,0 +1,389 @@
+// Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
+// Chris Pulman and contributors licenses this file to you under the MIT license.
+// See the LICENSE file in the project root for full license information.
+using System.Globalization;
+
+namespace System.Windows.Documents;
+
+/// <summary>Captures structural symbols and a separate editor text projection.</summary>
+internal sealed class TextSymbolSnapshot
+{
+    /// <summary>The synthesized editor newline width.</summary>
+    private const int NewlineLength = 2;
+
+    /// <summary>The immutable symbol sequence.</summary>
+    private readonly List<Symbol> _symbols = [];
+
+    /// <summary>The containing scope at each boundary.</summary>
+    private readonly List<DependencyObject> _parents = [];
+
+    /// <summary>The editor projection at each boundary.</summary>
+    private readonly List<int> _textOffsets = [];
+
+    /// <summary>The captured element boundaries.</summary>
+    private readonly Dictionary<TextElement, ElementOffsets> _elements = [];
+
+    /// <summary>The captured run text.</summary>
+    private readonly Dictionary<Run, string> _texts = [];
+
+    /// <summary>The captured Unicode caret boundaries.</summary>
+    private readonly Dictionary<Run, int[]> _caretStops = [];
+
+    /// <summary>The run whose previous text is needed during property publication.</summary>
+    private readonly Run? _changingRun;
+
+    /// <summary>The previous text used for a pre-change topology.</summary>
+    private readonly string? _previousText;
+
+    /// <summary>Initializes a new instance of the <see cref="TextSymbolSnapshot"/> class.</summary>
+    /// <param name="document">The container root.</param>
+    /// <param name="changingRun">The optional changing run.</param>
+    /// <param name="previousText">Its previous text.</param>
+    private TextSymbolSnapshot(FlowDocument document, Run? changingRun = null, string? previousText = null)
+    {
+        _changingRun = changingRun;
+        _previousText = previousText;
+        _parents.Add(document);
+        _textOffsets.Add(0);
+        foreach (var child in document.Children)
+        {
+            AppendElement(child, document);
+        }
+
+        _elements.Add(document, new(0, 0, SymbolCount, SymbolCount));
+    }
+
+    /// <summary>Gets the symbol count.</summary>
+    internal int SymbolCount => _symbols.Count;
+
+    /// <summary>Gets the editor projection length.</summary>
+    internal int Utf16Length => _textOffsets[^1];
+
+    /// <summary>Captures the current document topology.</summary>
+    /// <param name="document">The document.</param>
+    /// <returns>The immutable snapshot.</returns>
+    internal static TextSymbolSnapshot Create(FlowDocument document) => new(document);
+
+    /// <summary>Captures topology immediately before a run text change.</summary>
+    /// <param name="document">The document.</param>
+    /// <param name="run">The changing run.</param>
+    /// <param name="previousText">Its previous text.</param>
+    /// <returns>The pre-change topology.</returns>
+    internal static TextSymbolSnapshot CreateBeforeRunEdit(FlowDocument document, Run run, string previousText) => new(document, run, previousText);
+
+    /// <summary>Gets all boundaries of a captured element.</summary>
+    /// <param name="element">The element.</param>
+    /// <returns>The four boundaries.</returns>
+    internal ElementOffsets GetElementOffsets(TextElement element) => _elements[element];
+
+    /// <summary>Finds a surviving element.</summary>
+    /// <param name="element">The element.</param>
+    /// <param name="offsets">The boundaries.</param>
+    /// <returns>Whether it belongs to this snapshot.</returns>
+    internal bool TryGetElementOffsets(TextElement element, out ElementOffsets offsets) => _elements.TryGetValue(element, out offsets);
+
+    /// <summary>Gets the containing scope.</summary>
+    /// <param name="offset">The boundary.</param>
+    /// <returns>The immediate parent.</returns>
+    internal DependencyObject GetParent(int offset) => _parents[offset];
+
+    /// <summary>Gets the symbol context on a side.</summary>
+    /// <param name="offset">The boundary.</param>
+    /// <param name="direction">The side.</param>
+    /// <returns>The context.</returns>
+    internal TextPointerContext GetPointerContext(int offset, LogicalDirection direction)
+    {
+        var index = direction == LogicalDirection.Forward ? offset : offset - 1;
+        return index < 0 || index >= SymbolCount ? TextPointerContext.None : _symbols[index].Context;
+    }
+
+    /// <summary>Gets the object adjacent to a boundary.</summary>
+    /// <param name="offset">The boundary.</param>
+    /// <param name="direction">The side.</param>
+    /// <returns>The element or embedded child.</returns>
+    internal DependencyObject? GetAdjacentElement(int offset, LogicalDirection direction)
+    {
+        var index = direction == LogicalDirection.Forward ? offset : offset - 1;
+        if (index < 0 || index >= SymbolCount)
+        {
+            return null;
+        }
+
+        var symbol = _symbols[index];
+        return symbol.Context switch
+        {
+            TextPointerContext.Text => null,
+            TextPointerContext.EmbeddedElement => symbol.Child,
+            _ => symbol.Owner,
+        };
+    }
+
+    /// <summary>Gets an adjacent or containing run.</summary>
+    /// <param name="offset">The boundary.</param>
+    /// <param name="direction">The side.</param>
+    /// <returns>The run, or null.</returns>
+    internal Run? GetTextOwner(int offset, LogicalDirection direction)
+    {
+        var index = direction == LogicalDirection.Forward ? offset : offset - 1;
+        return index >= 0 && index < SymbolCount && _symbols[index].Context == TextPointerContext.Text
+            ? (Run)_symbols[index].Owner
+            : _parents[offset] as Run;
+    }
+
+    /// <summary>Gets adjoining text length.</summary>
+    /// <param name="offset">The boundary.</param>
+    /// <param name="direction">The side.</param>
+    /// <returns>The contiguous length.</returns>
+    internal int GetTextRunLength(int offset, LogicalDirection direction)
+    {
+        if (GetPointerContext(offset, direction) != TextPointerContext.Text)
+        {
+            return 0;
+        }
+
+        var run = GetTextOwner(offset, direction)!;
+        var edges = _elements[run];
+        return direction == LogicalDirection.Forward ? edges.ContentEnd - offset : offset - edges.ContentStart;
+    }
+
+    /// <summary>Reads adjoining text in natural order.</summary>
+    /// <param name="offset">The boundary.</param>
+    /// <param name="direction">The side.</param>
+    /// <returns>The captured text.</returns>
+    internal string GetTextInRun(int offset, LogicalDirection direction)
+    {
+        var length = GetTextRunLength(offset, direction);
+        if (length == 0)
+        {
+            return string.Empty;
+        }
+
+        var run = GetTextOwner(offset, direction)!;
+        var start = direction == LogicalDirection.Forward ? offset - _elements[run].ContentStart : 0;
+        return _texts[run].Substring(start, length);
+    }
+
+    /// <summary>Finds the next context boundary.</summary>
+    /// <param name="offset">The original boundary.</param>
+    /// <param name="direction">The direction.</param>
+    /// <returns>The next boundary, or null.</returns>
+    internal int? GetNextContextOffset(int offset, LogicalDirection direction)
+    {
+        var context = GetPointerContext(offset, direction);
+        if (context == TextPointerContext.None)
+        {
+            return null;
+        }
+
+        var length = context == TextPointerContext.Text ? GetTextRunLength(offset, direction) : 1;
+        return direction == LogicalDirection.Forward ? offset + length : offset - length;
+    }
+
+    /// <summary>Projects a symbol boundary into editor text.</summary>
+    /// <param name="offset">The symbol boundary.</param>
+    /// <returns>The UTF-16 offset.</returns>
+    internal int ToUtf16Offset(int offset) => _textOffsets[offset];
+
+    /// <summary>Projects an editor offset without treating synthetic newlines as text symbols.</summary>
+    /// <param name="offset">The editor offset.</param>
+    /// <param name="direction">The ambiguity direction.</param>
+    /// <returns>The symbol boundary.</returns>
+    internal int FromUtf16Offset(int offset, LogicalDirection direction)
+    {
+        var first = _textOffsets.BinarySearch(offset);
+        if (first < 0)
+        {
+            var following = ~first;
+            return direction == LogicalDirection.Forward ? Math.Min(following, SymbolCount) : Math.Max(0, following - 1);
+        }
+
+        var increment = direction == LogicalDirection.Forward ? 1 : -1;
+        while (first + increment >= 0 && first + increment <= SymbolCount && _textOffsets[first + increment] == offset)
+        {
+            first += increment;
+        }
+
+        return first;
+    }
+
+    /// <summary>Compares captured symbols without consulting mutable source text.</summary>
+    /// <param name="offset">The first symbol.</param>
+    /// <param name="other">The other snapshot.</param>
+    /// <param name="otherOffset">The other symbol.</param>
+    /// <returns>Whether symbol identity and content match.</returns>
+    internal bool HasSameSymbol(int offset, TextSymbolSnapshot other, int otherOffset) => _symbols[offset] == other._symbols[otherOffset];
+
+    /// <summary>Tests caret legality in the represented flow tree.</summary>
+    /// <param name="offset">The boundary.</param>
+    /// <returns>Whether it is a legal insertion position.</returns>
+    internal bool IsInsertionPosition(int offset)
+    {
+        if (_parents[offset] is Run run)
+        {
+            var local = offset - _elements[run].ContentStart;
+            return local == _texts[run].Length || Array.BinarySearch(_caretStops[run], local) >= 0;
+        }
+
+        var backward = GetPointerContext(offset, LogicalDirection.Backward);
+        var forward = GetPointerContext(offset, LogicalDirection.Forward);
+        if (SymbolCount == 0 || (backward == TextPointerContext.ElementStart && forward == TextPointerContext.ElementEnd))
+        {
+            return true;
+        }
+
+        return IsPotentialInlinePosition(offset, backward, forward);
+    }
+
+    /// <summary>Normalizes across formatting edges and invalid caret units.</summary>
+    /// <param name="offset">The original boundary.</param>
+    /// <param name="direction">The preferred side.</param>
+    /// <returns>The nearest insertion boundary, or the original boundary.</returns>
+    internal int GetInsertionOffset(int offset, LogicalDirection direction)
+    {
+        var start = SkipFormatting(offset, direction);
+        var found = FindInsertion(start, direction);
+        return found ?? FindInsertion(offset, direction == LogicalDirection.Forward ? LogicalDirection.Backward : LogicalDirection.Forward) ?? offset;
+    }
+
+    /// <summary>Finds a strictly next caret position while ignoring formatting-only equivalents.</summary>
+    /// <param name="offset">The original boundary.</param>
+    /// <param name="direction">The direction.</param>
+    /// <returns>The next caret position, or null.</returns>
+    internal int? GetNextInsertionOffset(int offset, LogicalDirection direction)
+    {
+        var normalized = GetInsertionOffset(offset, direction);
+        if (!IsInsertionPosition(offset) && (direction == LogicalDirection.Forward ? normalized > offset : normalized < offset))
+        {
+            return normalized;
+        }
+
+        var start = SkipFormatting(normalized, direction) + (direction == LogicalDirection.Forward ? 1 : -1);
+        return FindInsertion(start, direction);
+    }
+
+    /// <summary>Tests potential text positions beside non-formatting inline elements.</summary>
+    /// <param name="offset">The boundary.</param>
+    /// <param name="backward">The preceding context.</param>
+    /// <param name="forward">The following context.</param>
+    /// <returns>Whether a Run can be inserted here.</returns>
+    private bool IsPotentialInlinePosition(int offset, TextPointerContext backward, TextPointerContext forward)
+    {
+        if (_parents[offset] is not (Paragraph or Span))
+        {
+            return false;
+        }
+
+        var previous = GetAdjacentElement(offset, LogicalDirection.Backward);
+        var next = GetAdjacentElement(offset, LogicalDirection.Forward);
+        var afterObject = backward == TextPointerContext.ElementEnd && previous is LineBreak or InlineUIContainer;
+        var beforeObject = forward == TextPointerContext.ElementStart && next is LineBreak or InlineUIContainer;
+        return afterObject ? beforeObject || forward == TextPointerContext.ElementEnd : beforeObject && backward == TextPointerContext.ElementStart;
+    }
+
+    /// <summary>Skips mergeable inline formatting tags.</summary>
+    /// <param name="offset">The original boundary.</param>
+    /// <param name="direction">The direction.</param>
+    /// <returns>The boundary beyond adjacent formatting tags.</returns>
+    private int SkipFormatting(int offset, LogicalDirection direction)
+    {
+        var increment = direction == LogicalDirection.Forward ? 1 : -1;
+        while (GetAdjacentElement(offset, direction) is Run or Span and not Hyperlink)
+        {
+            offset += increment;
+        }
+
+        return offset;
+    }
+
+    /// <summary>Searches for a legal caret boundary.</summary>
+    /// <param name="offset">The first candidate.</param>
+    /// <param name="direction">The direction.</param>
+    /// <returns>The boundary, or null.</returns>
+    private int? FindInsertion(int offset, LogicalDirection direction)
+    {
+        var increment = direction == LogicalDirection.Forward ? 1 : -1;
+        for (; offset >= 0 && offset <= SymbolCount; offset += increment)
+        {
+            if (IsInsertionPosition(offset))
+            {
+                return offset;
+            }
+        }
+
+        return null;
+    }
+
+    /// <summary>Appends one element and its distinct opening and closing edges.</summary>
+    /// <param name="element">The element.</param>
+    /// <param name="parent">The containing scope.</param>
+    private void AppendElement(TextElement element, DependencyObject parent)
+    {
+        var start = SymbolCount;
+        AppendSymbol(new(TextPointerContext.ElementStart, element, null, default), element, 0);
+        var contentStart = SymbolCount;
+        AppendContent(element);
+        var contentEnd = SymbolCount;
+        var projected = element is InlineUIContainer { Child: null } ? 1 : 0;
+        if (element is Paragraph or LineBreak)
+        {
+            projected = NewlineLength;
+        }
+
+        AppendSymbol(new(TextPointerContext.ElementEnd, element, null, default), parent, projected);
+        _elements.Add(element, new(start, contentStart, contentEnd, SymbolCount));
+    }
+
+    /// <summary>Appends characters, objects or nested elements.</summary>
+    /// <param name="element">The content owner.</param>
+    private void AppendContent(TextElement element)
+    {
+        if (element is Run run)
+        {
+            var text = ReferenceEquals(run, _changingRun) ? _previousText! : run.Text;
+            _texts.Add(run, text);
+            _caretStops.Add(run, StringInfo.ParseCombiningCharacters(text));
+            foreach (var character in text)
+            {
+                AppendSymbol(new(TextPointerContext.Text, run, null, character), run, 1);
+            }
+
+            return;
+        }
+
+        if (element is InlineUIContainer { Child: { } child })
+        {
+            AppendSymbol(new(TextPointerContext.EmbeddedElement, element, child, default), element, 1);
+            return;
+        }
+
+        foreach (var nested in element.Children)
+        {
+            AppendElement(nested, element);
+        }
+    }
+
+    /// <summary>Appends a symbol and its following boundary.</summary>
+    /// <param name="symbol">The immutable symbol.</param>
+    /// <param name="parent">The following scope.</param>
+    /// <param name="textLength">The projected editor length.</param>
+    private void AppendSymbol(in Symbol symbol, DependencyObject parent, int textLength)
+    {
+        _symbols.Add(symbol);
+        _parents.Add(parent);
+        _textOffsets.Add(_textOffsets[^1] + textLength);
+    }
+
+    /// <summary>Captures all four boundaries of an element.</summary>
+    /// <param name="ElementStart">The opening edge.</param>
+    /// <param name="ContentStart">The content start.</param>
+    /// <param name="ContentEnd">The content end.</param>
+    /// <param name="ElementEnd">The closing edge.</param>
+    internal readonly record struct ElementOffsets(int ElementStart, int ContentStart, int ContentEnd, int ElementEnd);
+
+    /// <summary>Captures one immutable structural or text symbol.</summary>
+    /// <param name="Context">The category.</param>
+    /// <param name="Owner">The logical owner.</param>
+    /// <param name="Child">The embedded child.</param>
+    /// <param name="Character">The UTF-16 character.</param>
+    private readonly record struct Symbol(TextPointerContext Context, TextElement Owner, DependencyObject? Child, char Character);
+}

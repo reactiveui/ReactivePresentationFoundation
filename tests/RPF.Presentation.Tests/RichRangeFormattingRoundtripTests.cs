@@ -28,8 +28,8 @@ public sealed class RichRangeFormattingRoundtripTests
             document = Roundtrip(document, DataFormats.Html);
         }
 
-        var first = new TextRange(document.ContentStart, document.ContentStart.GetPositionAtOffset(1)!);
-        var second = new TextRange(document.ContentStart.GetPositionAtOffset(1)!, document.ContentStart.GetPositionAtOffset("AB".Length)!);
+        var first = new TextRange(document.ContentStart, DocumentTextPositions.AtTextOffset(document, 1));
+        var second = new TextRange(DocumentTextPositions.AtTextOffset(document, 1), DocumentTextPositions.AtTextOffset(document, "AB".Length));
         var firstBackground = (SolidColorBrush?)first.GetPropertyValue(TextElement.BackgroundProperty);
         ArgumentNullException.ThrowIfNull(firstBackground);
         await Assert.That(firstBackground.Color).IsEqualTo(Color.FromRgb(byte.MaxValue, byte.MaxValue, 0));
@@ -55,7 +55,7 @@ public sealed class RichRangeFormattingRoundtripTests
         var run = new Run("A") { TextDecorations = TextDecorations.Strikethrough };
         var underline = new Underline(run) { Background = Brushes.Red };
         var document = Roundtrip(new(new Paragraph(underline)), DataFormats.Rtf);
-        var range = new TextRange(document.ContentStart, document.ContentStart.GetPositionAtOffset(1)!);
+        var range = new TextRange(document.ContentStart, DocumentTextPositions.AtTextOffset(document, 1));
         var background = (SolidColorBrush?)range.GetPropertyValue(TextElement.BackgroundProperty);
         ArgumentNullException.ThrowIfNull(background);
         await Assert.That(background.Color).IsEqualTo(Colors.Red);

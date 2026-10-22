@@ -36,11 +36,11 @@ public partial class TextRange
     /// <param name="fragment">The parsed content.</param>
     internal void ReplaceFragment(FlowDocument fragment)
     {
-        var start = Start.CurrentOffset;
+        var start = Start.Utf16Offset;
         var document = Start.Document;
-        var inserted = document.ReplaceDocument(start, End.CurrentOffset - start, fragment);
-        _start = new(document, start);
-        _end = new(document, start + inserted);
+        var inserted = document.ReplaceDocument(start, End.Utf16Offset - start, fragment);
+        _start = TextPointer.FromTextOffset(document, start);
+        _end = TextPointer.FromTextOffset(document, start + inserted);
         Changed?.Invoke(this, EventArgs.Empty);
     }
 }

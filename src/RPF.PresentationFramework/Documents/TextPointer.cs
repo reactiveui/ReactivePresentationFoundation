@@ -1,96 +1,278 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.ComponentModel;
+
 namespace System.Windows.Documents;
 
-/// <summary>Identifies a document position using UTF-16 text offsets.</summary>
-public class TextPointer
+/// <summary>Identifies a live position between document symbols.</summary>
+public partial class TextPointer : ContentPosition
 {
-    /// <summary>Initializes a new instance of the <see cref = "TextPointer"/> class.</summary>
-    /// <param name = "document">The document value.</param>
-    /// <param name = "offset">The offset value.</param>
-    /// <param name = "direction">The direction value.</param>
+    /// <summary>The last resolved topology.</summary>
+    private TextSymbolSnapshot _snapshot;
+
+    /// <summary>The position in the retained topology.</summary>
+    private int _symbolOffset;
+
+    /// <summary>Initializes a new instance of the <see cref="TextPointer"/> class from an editor UTF-16 offset.</summary>
+    /// <param name="document">The document.</param>
+    /// <param name="offset">The editor offset.</param>
+    /// <param name="direction">The gravity.</param>
     internal TextPointer(FlowDocument document, int offset, LogicalDirection direction = LogicalDirection.Forward)
     {
+        ValidateDirection(direction);
         Document = document;
-        Offset = offset;
+        LogicalDirection = direction;
+        _snapshot = document.GetSymbolSnapshot();
+        _symbolOffset = _snapshot.FromUtf16Offset(Math.Clamp(offset, 0, _snapshot.Utf16Length), direction);
+    }
+
+    /// <summary>Initializes a new instance of the <see cref="TextPointer"/> class from a symbol offset.</summary>
+    /// <param name="document">The document.</param>
+    /// <param name="snapshot">The captured topology.</param>
+    /// <param name="offset">The symbol offset.</param>
+    /// <param name="direction">The gravity.</param>
+    private TextPointer(FlowDocument document, TextSymbolSnapshot snapshot, int offset, LogicalDirection direction)
+    {
+        Document = document;
+        _snapshot = snapshot;
+        _symbolOffset = offset;
         LogicalDirection = direction;
     }
 
-    /// <summary>Gets the position's insertion side.</summary>
+    /// <summary>Gets the first position in the document.</summary>
+    public TextPointer DocumentStart => CreateSymbol(Document, 0, LogicalDirection.Backward);
+
+    /// <summary>Gets the last position in the document.</summary>
+    public TextPointer DocumentEnd => CreateSymbol(Document, Document.GetSymbolSnapshot().SymbolCount);
+
+    /// <summary>Gets whether this position is a caret boundary.</summary>
+    public bool IsAtInsertionPosition => CurrentSnapshot.IsInsertionPosition(SymbolOffset);
+
+    /// <summary>Gets the insertion gravity.</summary>
     public LogicalDirection LogicalDirection { get; }
 
-    /// <summary>Gets whether the position lies at an insertion boundary.</summary>
-    public bool IsAtInsertionPosition => true;
-
     /// <summary>Gets the containing paragraph.</summary>
-    public Paragraph? Paragraph => FlowDocument.FindCaretSegment(Document.GetSegments(), CurrentOffset)?.Paragraph;
-
-    /// <summary>Gets Document.</summary>
-    internal FlowDocument Document { get; }
-
-    /// <summary>Gets Offset.</summary>
-    internal int Offset { get; }
-
-    /// <summary>Gets CurrentOffset.</summary>
-    internal int CurrentOffset => Math.Min(Offset, Document.PlainText.Length);
-
-    /// <summary>Compares two positions in the same document.</summary>
-    /// <param name = "other">The other position.</param>
-    /// <returns>The ordering.</returns>
-    public int CompareTo(TextPointer other)
+    public Paragraph? Paragraph
     {
-        ArgumentNullException.ThrowIfNull(other);
-        EnsureSameDocument(other);
-        return CurrentOffset.CompareTo(other.CurrentOffset);
+        get
+        {
+            for (var parent = Parent; parent is TextElement element; parent = element.Parent)
+            {
+                if (element is Paragraph paragraph)
+                {
+                    return paragraph;
+                }
+            }
+
+            return null;
+        }
     }
 
-    /// <summary>Measures the UTF-16 distance to another position.</summary>
-    /// <param name = "position">The other position.</param>
-    /// <returns>The signed text offset.</returns>
+    /// <summary>Gets the immediate containing element.</summary>
+    public DependencyObject Parent => CurrentSnapshot.GetParent(SymbolOffset);
+
+    /// <summary>Gets the owning document.</summary>
+    internal FlowDocument Document { get; }
+
+    /// <summary>Gets the current symbol offset.</summary>
+    internal int SymbolOffset
+    {
+        get
+        {
+            Synchronize();
+            return _symbolOffset;
+        }
+    }
+
+    /// <summary>Gets the explicit UTF-16 editor projection.</summary>
+    internal int Utf16Offset => CurrentSnapshot.ToUtf16Offset(SymbolOffset);
+
+    /// <summary>Gets the current immutable topology.</summary>
+    private TextSymbolSnapshot CurrentSnapshot
+    {
+        get
+        {
+            Synchronize();
+            return _snapshot;
+        }
+    }
+
+    /// <summary>Compares symbol positions.</summary>
+    /// <param name="position">The other position.</param>
+    /// <returns>The ordering.</returns>
+    public int CompareTo(TextPointer position)
+    {
+        ArgumentNullException.ThrowIfNull(position);
+        EnsureSameDocument(position);
+        return SymbolOffset.CompareTo(position.SymbolOffset);
+    }
+
+    /// <summary>Gets an adjacent element or embedded object.</summary>
+    /// <param name="direction">The side.</param>
+    /// <returns>The adjacent element, or null.</returns>
+    public DependencyObject? GetAdjacentElement(LogicalDirection direction)
+    {
+        ValidateDirection(direction);
+        return CurrentSnapshot.GetAdjacentElement(SymbolOffset, direction);
+    }
+
+    /// <summary>Normalizes to an insertion position.</summary>
+    /// <param name="direction">The search direction.</param>
+    /// <returns>The insertion position with original gravity.</returns>
+    public TextPointer GetInsertionPosition(LogicalDirection direction)
+    {
+        ValidateDirection(direction);
+        return CreateSymbol(Document, CurrentSnapshot.GetInsertionOffset(SymbolOffset, direction), LogicalDirection);
+    }
+
+    /// <summary>Crosses an adjoining element, object or text run.</summary>
+    /// <param name="direction">The direction.</param>
+    /// <returns>The next context boundary, or null.</returns>
+    public TextPointer? GetNextContextPosition(LogicalDirection direction)
+    {
+        ValidateDirection(direction);
+        var offset = CurrentSnapshot.GetNextContextOffset(SymbolOffset, direction);
+        return offset is { } value ? CreateSymbol(Document, value, LogicalDirection) : null;
+    }
+
+    /// <summary>Gets the next insertion position.</summary>
+    /// <param name="direction">The direction.</param>
+    /// <returns>The next insertion position, or null.</returns>
+    public TextPointer? GetNextInsertionPosition(LogicalDirection direction)
+    {
+        ValidateDirection(direction);
+        var offset = CurrentSnapshot.GetNextInsertionOffset(SymbolOffset, direction);
+        return offset is { } value ? CreateSymbol(Document, value, LogicalDirection) : null;
+    }
+
+    /// <summary>Measures the signed symbol distance.</summary>
+    /// <param name="position">The target.</param>
+    /// <returns>The signed symbol count.</returns>
     public int GetOffsetToPosition(TextPointer position)
     {
         ArgumentNullException.ThrowIfNull(position);
         EnsureSameDocument(position);
-        return position.CurrentOffset - CurrentOffset;
+        return position.SymbolOffset - SymbolOffset;
     }
 
-    /// <summary>Gets a position at a relative text offset.</summary>
-    /// <param name = "offset">The relative UTF-16 offset.</param>
-    /// <returns>The position, or null outside the document.</returns>
+    /// <summary>Gets the immediate symbol category.</summary>
+    /// <param name="direction">The side.</param>
+    /// <returns>The context.</returns>
+    public TextPointerContext GetPointerContext(LogicalDirection direction)
+    {
+        ValidateDirection(direction);
+        return CurrentSnapshot.GetPointerContext(SymbolOffset, direction);
+    }
+
+    /// <summary>Gets a position at a signed symbol distance.</summary>
+    /// <param name="offset">The distance.</param>
+    /// <returns>The position, or null.</returns>
     public TextPointer? GetPositionAtOffset(int offset) => GetPositionAtOffset(offset, LogicalDirection);
 
-    /// <summary>Gets a position at a relative text offset.</summary>
-    /// <param name = "offset">The relative UTF-16 offset.</param>
-    /// <param name = "direction">The insertion side.</param>
-    /// <returns>The position, or null outside the document.</returns>
+    /// <summary>Gets a position at a signed symbol distance with specified gravity.</summary>
+    /// <param name="offset">The distance.</param>
+    /// <param name="direction">The gravity.</param>
+    /// <returns>The position, or null.</returns>
     public TextPointer? GetPositionAtOffset(int offset, LogicalDirection direction)
     {
-        var target = (long)CurrentOffset + offset;
-        return target < 0 || target > Document.PlainText.Length ? null : new(Document, (int)target, direction);
+        ValidateDirection(direction);
+        var target = (long)SymbolOffset + offset;
+        return target < 0 || target > CurrentSnapshot.SymbolCount ? null : CreateSymbol(Document, (int)target, direction);
     }
 
-    /// <summary>Gets this position with an insertion direction.</summary>
-    /// <param name = "direction">The insertion side.</param>
-    /// <returns>The insertion position.</returns>
-    public TextPointer GetInsertionPosition(LogicalDirection direction) => new(Document, CurrentOffset, direction);
-
-    /// <summary>Reads adjacent text.</summary>
-    /// <param name = "direction">The reading direction.</param>
-    /// <returns>The adjacent text.</returns>
+    /// <summary>Reads adjacent text in natural order.</summary>
+    /// <param name="direction">The side.</param>
+    /// <returns>The text, excluding structural symbols.</returns>
     public string GetTextInRun(LogicalDirection direction)
     {
-        var segment = FlowDocument.FindCaretSegment(Document.GetSegments(), CurrentOffset);
-        if (segment is null || segment.Element is not Run || CurrentOffset < segment.Start || CurrentOffset > segment.Start + segment.Text.Length)
-        {
-            return string.Empty;
-        }
-
-        return direction == LogicalDirection.Forward ? segment.Text[(CurrentOffset - segment.Start)..] : segment.Text[..(CurrentOffset - segment.Start)];
+        ValidateDirection(direction);
+        return CurrentSnapshot.GetTextInRun(SymbolOffset, direction);
     }
 
-    /// <summary>Provides EnsureSameDocument.</summary>
-    /// <param name = "other">The other value.</param>
+    /// <summary>Copies adjacent text into a buffer.</summary>
+    /// <param name="direction">The side.</param>
+    /// <param name="textBuffer">The buffer.</param>
+    /// <param name="startIndex">The destination offset.</param>
+    /// <param name="count">The maximum count.</param>
+    /// <returns>The number copied.</returns>
+    public int GetTextInRun(LogicalDirection direction, char[] textBuffer, int startIndex, int count)
+    {
+        var text = GetTextInRun(direction);
+        if (text.Length == 0)
+        {
+            return 0;
+        }
+
+        ValidateTextBuffer(textBuffer, startIndex, count);
+        var copied = Math.Min(count, text.Length);
+        text.CopyTo(direction == LogicalDirection.Forward ? 0 : text.Length - copied, textBuffer, startIndex, copied);
+        return copied;
+    }
+
+    /// <summary>Gets the adjacent text length.</summary>
+    /// <param name="direction">The side.</param>
+    /// <returns>The character count.</returns>
+    public int GetTextRunLength(LogicalDirection direction)
+    {
+        ValidateDirection(direction);
+        return CurrentSnapshot.GetTextRunLength(SymbolOffset, direction);
+    }
+
+    /// <summary>Checks container identity.</summary>
+    /// <param name="textPosition">The other position.</param>
+    /// <returns>Whether the containers match.</returns>
+    public bool IsInSameDocument(TextPointer textPosition)
+    {
+        ArgumentNullException.ThrowIfNull(textPosition);
+        return ReferenceEquals(Document, textPosition.Document);
+    }
+
+    /// <inheritdoc/>
+    public override string ToString() => base.ToString()!;
+
+    /// <summary>Creates a symbol-backed pointer.</summary>
+    /// <param name="document">The document.</param>
+    /// <param name="offset">The symbol offset.</param>
+    /// <param name="direction">The gravity.</param>
+    /// <returns>The pointer.</returns>
+    internal static TextPointer CreateSymbol(FlowDocument document, int offset, LogicalDirection direction = LogicalDirection.Forward)
+    {
+        ValidateDirection(direction);
+        var snapshot = document.GetSymbolSnapshot();
+        ArgumentOutOfRangeException.ThrowIfNegative(offset);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(offset, snapshot.SymbolCount);
+        TextPointer pointer = new(document, snapshot, offset, direction);
+        document.RegisterPointer(pointer);
+        return pointer;
+    }
+
+    /// <summary>Converts an editor UTF-16 offset explicitly.</summary>
+    /// <param name="document">The document.</param>
+    /// <param name="offset">The editor offset.</param>
+    /// <param name="direction">The gravity.</param>
+    /// <returns>The pointer.</returns>
+    internal static TextPointer FromTextOffset(FlowDocument document, int offset, LogicalDirection direction = LogicalDirection.Forward)
+    {
+        TextPointer pointer = new(document, offset, direction);
+        document.RegisterPointer(pointer);
+        return pointer;
+    }
+
+    /// <summary>Validates a direction.</summary>
+    /// <param name="direction">The value.</param>
+    internal static void ValidateDirection(LogicalDirection direction)
+    {
+        if (direction is LogicalDirection.Forward or LogicalDirection.Backward)
+        {
+            return;
+        }
+
+        throw new InvalidEnumArgumentException(nameof(direction), (int)direction, typeof(LogicalDirection));
+    }
+
+    /// <summary>Checks that two positions share their container.</summary>
+    /// <param name="other">The other position.</param>
     internal void EnsureSameDocument(TextPointer other)
     {
         if (ReferenceEquals(Document, other.Document))
@@ -98,6 +280,21 @@ public class TextPointer
             return;
         }
 
-        throw new ArgumentException("Text positions belong to different documents.", nameof(other));
+        throw new ArgumentException("Text positions belong to different documents.");
+    }
+
+    /// <summary>Validates a buffer when text is available.</summary>
+    /// <param name="textBuffer">The buffer.</param>
+    /// <param name="startIndex">The offset.</param>
+    /// <param name="count">The count.</param>
+    private static void ValidateTextBuffer(char[] textBuffer, int startIndex, int count)
+    {
+        ArgumentNullException.ThrowIfNull(textBuffer);
+        if (startIndex >= 0 && startIndex <= textBuffer.Length && count >= 0 && count <= textBuffer.Length - startIndex)
+        {
+            return;
+        }
+
+        throw new ArgumentException("The buffer range is invalid.");
     }
 }

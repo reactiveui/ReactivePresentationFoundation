@@ -47,7 +47,7 @@ public sealed class RichTextBoxPointerTests
         editor.DispatchPointerMoved(new(start.X, start.Y + 1));
         editor.DispatchPointerReleased(new(start.X, start.Y + 1));
         var selected = editor.Selection.Text;
-        var caret = editor.Document.ContentStart.GetOffsetToPosition(editor.CaretPosition);
+        var caret = new System.Windows.Documents.TextRange(editor.Document.ContentStart, editor.CaretPosition).Text.Length;
         editor.DispatchPointerMoved(new(end.X, end.Y + 1));
         await Assert.That(selected).IsEqualTo("😀e\u0301z");
         await Assert.That(caret).IsEqualTo(1);

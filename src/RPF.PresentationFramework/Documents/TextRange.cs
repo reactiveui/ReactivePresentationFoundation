@@ -45,15 +45,15 @@ public partial class TextRange
     /// <summary>Gets or sets the selected text.</summary>
     public string Text
     {
-        get => Start.Document.PlainText.Substring(Start.CurrentOffset, End.CurrentOffset - Start.CurrentOffset);
+        get => Start.Document.PlainText.Substring(Start.Utf16Offset, End.Utf16Offset - Start.Utf16Offset);
         set
         {
             ArgumentNullException.ThrowIfNull(value);
             var normalized = value.Replace("\r\n", "\n", StringComparison.Ordinal).Replace('\r', '\n').Replace("\n", "\r\n", StringComparison.Ordinal);
-            var start = Start.CurrentOffset;
-            Start.Document.ReplaceText(start, End.CurrentOffset - start, normalized, _typingFormatting);
-            _start = new(Start.Document, start);
-            _end = new(Start.Document, start + normalized.Length);
+            var start = Start.Utf16Offset;
+            Start.Document.ReplaceText(start, End.Utf16Offset - start, normalized, _typingFormatting);
+            _start = TextPointer.FromTextOffset(Start.Document, start);
+            _end = TextPointer.FromTextOffset(Start.Document, start + normalized.Length);
             Changed?.Invoke(this, EventArgs.Empty);
         }
     }
@@ -104,7 +104,12 @@ public partial class TextRange
         }
         else
         {
-            Start.Document.ApplyProperty(Start.CurrentOffset, End.CurrentOffset - Start.CurrentOffset, formattingProperty, value);
+            var document = Start.Document;
+            var start = Start.Utf16Offset;
+            var end = End.Utf16Offset;
+            document.ApplyProperty(start, end - start, formattingProperty, value);
+            _start = TextPointer.FromTextOffset(document, start, Start.LogicalDirection);
+            _end = TextPointer.FromTextOffset(document, end, End.LogicalDirection);
         }
 
         IsFormattingChange = true;
@@ -131,7 +136,7 @@ public partial class TextRange
                 return typingValue;
             }
 
-            var segment = FlowDocument.FindCaretSegment(Start.Document.GetSegments(), Start.CurrentOffset);
+            var segment = FlowDocument.FindCaretSegment(Start.Document.GetSegments(), Start.Utf16Offset);
             return segment is null ? Start.Document.GetValue(formattingProperty) : ReadSegmentValue(segment, formattingProperty);
         }
 
@@ -209,7 +214,7 @@ public partial class TextRange
     /// <param name = "property">The property.</param>
     /// <returns>The operation result.</returns>
     private bool IsSelectedSegment(FlowDocument.DocumentSegment segment, DependencyProperty property)
-        => segment.Start + segment.Text.Length > Start.CurrentOffset
-            && segment.Start < End.CurrentOffset
+        => segment.Start + segment.Text.Length > Start.Utf16Offset
+            && segment.Start < End.Utf16Offset
             && (!segment.IsParagraphBreak || property == Block.TextAlignmentProperty);
 }

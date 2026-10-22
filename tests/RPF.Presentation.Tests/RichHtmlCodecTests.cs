@@ -61,7 +61,7 @@ public sealed class RichHtmlCodecTests
         var link = FindInline<Hyperlink>(document);
         await Assert.That(link.NavigateUri?.OriginalString).IsEqualTo("https://example.org/path?x=1&y=2");
         await Assert.That(link.TargetName).IsEqualTo("_blank");
-        var range = new TextRange(document.ContentStart, document.ContentStart.GetPositionAtOffset("link".Length)!);
+        var range = new TextRange(document.ContentStart, DocumentTextPositions.AtTextOffset(document, "link".Length));
         await Assert.That(range.GetPropertyValue(TextElement.FontWeightProperty)).IsEqualTo(FontWeights.Bold);
     }
 
@@ -80,7 +80,7 @@ public sealed class RichHtmlCodecTests
     public async Task LoadInlineFragmentJoinsDestinationParagraph()
     {
         var document = new FlowDocument(new Paragraph(new Run(DestinationText)));
-        var position = document.ContentStart.GetPositionAtOffset(1)!;
+        var position = DocumentTextPositions.AtTextOffset(document, 1);
         await using var stream = new MemoryStream("<b>X</b>"u8.ToArray());
         new TextRange(position, position).Load(stream, DataFormats.Html);
         await Assert.That(new TextRange(document.ContentStart, document.ContentEnd).Text).IsEqualTo("AXB\r\n");
@@ -93,7 +93,7 @@ public sealed class RichHtmlCodecTests
     {
         var document = Load("<div style='color:rgb(255,0,0);background-color:#ff0;font-family:Arial;font-size:18pt'>"
             + "<p style='text-align:center'><b>A<span style='color:#00f;font-style:italic'>B</span></b></p></div>");
-        var range = new TextRange(document.ContentStart, document.ContentStart.GetPositionAtOffset(1)!);
+        var range = new TextRange(document.ContentStart, DocumentTextPositions.AtTextOffset(document, 1));
         await Assert.That(range.GetPropertyValue(TextElement.FontSizeProperty)).IsEqualTo(ExpectedFontSize);
         var family = await Assert.That(range.GetPropertyValue(TextElement.FontFamilyProperty)).IsTypeOf<FontFamily>();
         ArgumentNullException.ThrowIfNull(family);
@@ -103,7 +103,7 @@ public sealed class RichHtmlCodecTests
         await Assert.That(background.Color).IsEqualTo(Color.FromRgb(byte.MaxValue, byte.MaxValue, 0));
         await Assert.That(range.GetPropertyValue(TextElement.FontWeightProperty)).IsEqualTo(FontWeights.Bold);
         await Assert.That(((SolidColorBrush)range.GetPropertyValue(TextElement.ForegroundProperty)!).Color).IsEqualTo(Colors.Red);
-        range.Select(document.ContentStart.GetPositionAtOffset(1)!, document.ContentStart.GetPositionAtOffset(DestinationText.Length)!);
+        range.Select(DocumentTextPositions.AtTextOffset(document, 1), DocumentTextPositions.AtTextOffset(document, DestinationText.Length));
         await Assert.That(range.GetPropertyValue(TextElement.FontStyleProperty)).IsEqualTo(FontStyles.Italic);
         await Assert.That(((SolidColorBrush)range.GetPropertyValue(TextElement.ForegroundProperty)!).Color).IsEqualTo(Color.FromRgb(0, 0, byte.MaxValue));
     }
@@ -123,7 +123,7 @@ public sealed class RichHtmlCodecTests
     public async Task LoadParagraphFragmentPreservesTrailingBoundary()
     {
         var document = new FlowDocument(new Paragraph(new Run(DestinationText)));
-        var position = document.ContentStart.GetPositionAtOffset(1)!;
+        var position = DocumentTextPositions.AtTextOffset(document, 1);
         await using var stream = new MemoryStream("<p>X</p>"u8.ToArray());
         new TextRange(position, position).Load(stream, DataFormats.Html);
         await Assert.That(new TextRange(document.ContentStart, document.ContentEnd).Text).IsEqualTo("AX\r\nB\r\n");
@@ -151,7 +151,7 @@ public sealed class RichHtmlCodecTests
     {
         var document = Load("<!DOCTYPE html><html><head><meta charset='utf-8'></head><body style='color:#f00'><p><u>One</u></p><p>Two</p></body></html>");
         await Assert.That(new TextRange(document.ContentStart, document.ContentEnd).Text).IsEqualTo("One\r\nTwo\r\n");
-        var range = new TextRange(document.ContentStart, document.ContentStart.GetPositionAtOffset("One".Length)!);
+        var range = new TextRange(document.ContentStart, DocumentTextPositions.AtTextOffset(document, "One".Length));
         await Assert.That(((SolidColorBrush)range.GetPropertyValue(TextElement.ForegroundProperty)!).Color).IsEqualTo(Colors.Red);
         var decorations = await Assert.That(range.GetPropertyValue(Inline.TextDecorationsProperty)).IsTypeOf<TextDecorationCollection>();
         ArgumentNullException.ThrowIfNull(decorations);
@@ -165,7 +165,7 @@ public sealed class RichHtmlCodecTests
     public async Task SaveSelectedInlineTextEncodesMarkupAndPreservesSpacing()
     {
         var document = new FlowDocument(new Paragraph(new Run(SelectedText)));
-        var selection = new TextRange(document.ContentStart, document.ContentStart.GetPositionAtOffset(SelectedText.Length)!);
+        var selection = new TextRange(document.ContentStart, DocumentTextPositions.AtTextOffset(document, SelectedText.Length));
         await using var stream = new MemoryStream();
         selection.Save(stream, DataFormats.Html);
         var html = Encoding.UTF8.GetString(stream.ToArray());
@@ -174,7 +174,7 @@ public sealed class RichHtmlCodecTests
         stream.Position = 0;
         var restored = new FlowDocument();
         new TextRange(restored.ContentStart, restored.ContentEnd).Load(stream, DataFormats.Html);
-        await Assert.That(new TextRange(restored.ContentStart, restored.ContentStart.GetPositionAtOffset(SelectedText.Length)!).Text).IsEqualTo(SelectedText);
+        await Assert.That(new TextRange(restored.ContentStart, DocumentTextPositions.AtTextOffset(restored, SelectedText.Length)).Text).IsEqualTo(SelectedText);
     }
 
     /// <summary>Finds a top-level inline of the required type.</summary>

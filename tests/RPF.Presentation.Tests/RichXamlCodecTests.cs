@@ -28,14 +28,14 @@ public sealed class RichXamlCodecTests
     public async Task LoadsNativeInlineFragmentWithoutAddingParagraphBreak()
     {
         var document = new FlowDocument(new Paragraph(new Run("beforeafter")));
-        var caret = document.ContentStart.GetPositionAtOffset("before".Length)!;
+        var caret = DocumentTextPositions.AtTextOffset(document, "before".Length);
         var range = new TextRange(caret, caret);
         await using var stream = File.OpenRead(Fixture("native-partial.Xaml"));
         range.Load(stream, DataFormats.Xaml);
         var inserted = range.Text;
         var text = new TextRange(document.ContentStart, document.ContentEnd).Text;
         var boldStart = range.Start;
-        var boldEnd = boldStart.GetPositionAtOffset(SelectedCharacterCount)!;
+        var boldEnd = DocumentTextPositions.AtTextOffset(document, "before".Length + SelectedCharacterCount);
         var weight = new TextRange(boldStart, boldEnd).GetPropertyValue(TextElement.FontWeightProperty);
         await Assert.That(inserted).IsEqualTo("ld plus ita");
         await Assert.That(text).IsEqualTo("beforeld plus itaafter\r\n");
@@ -218,14 +218,14 @@ public sealed class RichXamlCodecTests
     public async Task SelectedInlineFragmentKeepsExactBoundaries(string format)
     {
         var source = new FlowDocument(new Paragraph(new Bold(new Run("abcdef"))));
-        var start = source.ContentStart.GetPositionAtOffset(SelectionStartOffset)!;
-        var end = start.GetPositionAtOffset(SelectedCharacterCount)!;
+        var start = DocumentTextPositions.AtTextOffset(source, SelectionStartOffset);
+        var end = DocumentTextPositions.AtTextOffset(source, SelectionStartOffset + SelectedCharacterCount);
         var selection = new TextRange(start, end);
         await using var stream = new MemoryStream();
         selection.Save(stream, format);
         stream.Position = 0;
         var destination = new FlowDocument(new Paragraph(new Run("XY")));
-        var caret = destination.ContentStart.GetPositionAtOffset(1)!;
+        var caret = DocumentTextPositions.AtTextOffset(destination, 1);
         var inserted = new TextRange(caret, caret);
         inserted.Load(stream, format);
         var content = new TextRange(destination.ContentStart, destination.ContentEnd).Text;

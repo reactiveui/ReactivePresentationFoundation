@@ -1,0 +1,270 @@
+// Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
+// Chris Pulman and contributors licenses this file to you under the MIT license.
+// See the LICENSE file in the project root for full license information.
+namespace System.Windows.Documents;
+
+/// <summary>Provides edits at symbol positions while retaining the flow tree.</summary>
+public partial class TextPointer
+{
+    /// <summary>Deletes adjacent text within the containing run.</summary>
+    /// <param name="count">The signed number of UTF-16 characters to delete.</param>
+    /// <returns>The signed number of characters actually deleted.</returns>
+    public int DeleteTextInRun(int count)
+    {
+        Document.VerifyAccess();
+        if (Parent is not Run run || count == 0)
+        {
+            return 0;
+        }
+
+        var offset = Math.Clamp(SymbolOffset - run.ContentStart.SymbolOffset, 0, run.Text.Length);
+        var deleted = count > 0 ? Math.Min(count, run.Text.Length - offset) : Math.Max(count, -offset);
+        if (deleted != 0)
+        {
+            run.ReplaceTextRange(deleted > 0 ? offset : offset + deleted, Math.Abs(deleted), string.Empty);
+        }
+
+        return deleted;
+    }
+
+    /// <summary>Inserts text, creating a legal text scope when needed.</summary>
+    /// <param name="textData">The text to insert.</param>
+    public void InsertTextInRun(string textData)
+    {
+        ArgumentNullException.ThrowIfNull(textData);
+        Document.VerifyAccess();
+        Document.BeginChange();
+        try
+        {
+            if (Parent is Run run)
+            {
+                var offset = Math.Clamp(SymbolOffset - run.ContentStart.SymbolOffset, 0, run.Text.Length);
+                run.ReplaceTextRange(offset, 0, textData);
+                return;
+            }
+
+            var boundary = GetEditingBoundary();
+            boundary.Inlines.Insert(boundary.Index, new Run(textData));
+        }
+        finally
+        {
+            Document.EndChange();
+        }
+    }
+
+    /// <summary>Splits the containing run and inserts a line break.</summary>
+    /// <returns>The symbol position immediately after the inserted line break.</returns>
+    public TextPointer InsertLineBreak()
+    {
+        Document.VerifyAccess();
+        Document.BeginChange();
+        try
+        {
+            var boundary = GetEditingBoundary();
+            LineBreak lineBreak = new();
+            boundary.Inlines.Insert(boundary.Index, lineBreak);
+            return CreateSymbol(Document, lineBreak.ElementEnd.SymbolOffset);
+        }
+        finally
+        {
+            Document.EndChange();
+        }
+    }
+
+    /// <summary>Splits inline ancestors and the containing paragraph.</summary>
+    /// <returns>An insertion position at the beginning of the second paragraph.</returns>
+    public TextPointer InsertParagraphBreak()
+    {
+        Document.VerifyAccess();
+        VerifySplittableAncestors();
+        Document.BeginChange();
+        try
+        {
+            if (Paragraph is null)
+            {
+                var created = CreateEditingParagraph();
+                return created.ContentStart.GetInsertionPosition(LogicalDirection.Forward);
+            }
+
+            var boundary = GetEditingBoundary();
+            while (boundary.Owner is Span span)
+            {
+                boundary = SplitEditingSpan(span, boundary.Index);
+            }
+
+            var paragraph = (Paragraph)boundary.Owner;
+            var second = SplitEditingParagraph(paragraph, boundary.Index);
+            return second.ContentStart.GetInsertionPosition(LogicalDirection.Forward);
+        }
+        finally
+        {
+            Document.EndChange();
+        }
+    }
+
+    /// <summary>Divides a formatting span while moving its existing trailing children.</summary>
+    /// <param name="span">The span to split.</param>
+    /// <param name="index">The first trailing child.</param>
+    /// <returns>The boundary in the parent collection.</returns>
+    private static EditingBoundary SplitEditingSpan(Span span, int index)
+    {
+        var owner = span.Parent as TextElement ?? throw new InvalidOperationException("The span has no owner.");
+        var collection = GetEditingInlines(owner);
+        Span second = span switch
+        {
+            Bold => new Bold(),
+            Italic => new Italic(),
+            Underline => new Underline(),
+            _ => new Span(),
+        };
+        span.CopyLocalFormattingTo(second);
+        MoveEditingInlines(span.Inlines, index, second.Inlines);
+        var splitIndex = collection.IndexOf(span) + 1;
+        collection.Insert(splitIndex, second);
+        return new(owner, collection, splitIndex);
+    }
+
+    /// <summary>Divides a paragraph within its existing block owner.</summary>
+    /// <param name="paragraph">The paragraph to split.</param>
+    /// <param name="index">The first trailing inline.</param>
+    /// <returns>The second paragraph.</returns>
+    private static Paragraph SplitEditingParagraph(Paragraph paragraph, int index)
+    {
+        var blocks = paragraph.Parent switch
+        {
+            FlowDocument document => document.Blocks,
+            Section section => section.Blocks,
+            _ => throw new InvalidOperationException("The paragraph has no block owner."),
+        };
+        Paragraph second = new();
+        paragraph.CopyLocalFormattingTo(second);
+        if (paragraph.HasLocalValue(Block.TextAlignmentProperty))
+        {
+            second.TextAlignment = paragraph.TextAlignment;
+        }
+
+        MoveEditingInlines(paragraph.Inlines, index, second.Inlines);
+        blocks.Insert(blocks.IndexOf(paragraph) + 1, second);
+        return second;
+    }
+
+    /// <summary>Moves children without sharing ownership or rebuilding their descendants.</summary>
+    /// <param name="source">The original collection.</param>
+    /// <param name="index">The first child to move.</param>
+    /// <param name="target">The destination collection.</param>
+    private static void MoveEditingInlines(InlineCollection source, int index, InlineCollection target)
+    {
+        while (index < source.Count)
+        {
+            var inline = source[index];
+            source.RemoveAt(index);
+            target.Add(inline);
+        }
+    }
+
+    /// <summary>Gets the inline children of a supported owner.</summary>
+    /// <param name="owner">The inline owner.</param>
+    /// <returns>The owner's collection.</returns>
+    private static InlineCollection GetEditingInlines(TextElement owner) => owner switch
+    {
+        Paragraph paragraph => paragraph.Inlines,
+        Span span => span.Inlines,
+        _ => throw new InvalidOperationException("The element cannot contain inline content."),
+    };
+
+    /// <summary>Rejects ancestors whose identity cannot be divided.</summary>
+    private void VerifySplittableAncestors()
+    {
+        for (var ancestor = Parent as TextElement; ancestor is not null; ancestor = ancestor.Parent as TextElement)
+        {
+            if (ancestor is Hyperlink)
+            {
+                throw new InvalidOperationException("A paragraph break cannot split a Hyperlink.");
+            }
+        }
+    }
+
+    /// <summary>Finds or creates an inline scope and divides a containing run.</summary>
+    /// <returns>The insertion collection and index.</returns>
+    private EditingBoundary GetEditingBoundary()
+    {
+        var owner = Parent as TextElement ?? Document;
+        if (owner is Run run)
+        {
+            return SplitEditingRun(run);
+        }
+
+        if (owner is Inline inline && owner is not Span)
+        {
+            var parent = inline.Parent as TextElement ?? throw new InvalidOperationException("The inline has no owner.");
+            var inlines = GetEditingInlines(parent);
+            var index = inlines.IndexOf(inline);
+            return new(parent, inlines, SymbolOffset <= inline.ContentStart.SymbolOffset ? index : index + 1);
+        }
+
+        if (owner is not Documents.Paragraph && owner is not Span)
+        {
+            owner = CreateEditingParagraph();
+        }
+
+        var collection = GetEditingInlines(owner);
+        return new(owner, collection, FindEditingIndex(collection));
+    }
+
+    /// <summary>Divides a run into independently owned, identically formatted halves.</summary>
+    /// <param name="run">The run to divide.</param>
+    /// <returns>The boundary between the halves.</returns>
+    private EditingBoundary SplitEditingRun(Run run)
+    {
+        var owner = run.Parent as TextElement ?? throw new InvalidOperationException("The run has no owner.");
+        var collection = GetEditingInlines(owner);
+        var index = collection.IndexOf(run) + 1;
+        var offset = Math.Clamp(SymbolOffset - run.ContentStart.SymbolOffset, 0, run.Text.Length);
+        var after = (Run)FlowDocument.CloneInline(run, run.Text[offset..], false);
+        Document.SplitRunText(run, after, offset);
+        collection.Insert(index, after);
+        return new(owner, collection, index);
+    }
+
+    /// <summary>Creates a paragraph at a block boundary.</summary>
+    /// <returns>The newly attached paragraph.</returns>
+    private Paragraph CreateEditingParagraph()
+    {
+        var owner = Parent as TextElement ?? Document;
+        var blocks = owner switch
+        {
+            FlowDocument document => document.Blocks,
+            Section section => section.Blocks,
+            _ => throw new InvalidOperationException("This position cannot contain paragraph content."),
+        };
+        var index = 0;
+        while (index < blocks.Count && blocks[index].ElementEnd.SymbolOffset <= SymbolOffset)
+        {
+            index++;
+        }
+
+        Paragraph paragraph = new();
+        blocks.Insert(index, paragraph);
+        return paragraph;
+    }
+
+    /// <summary>Finds a child boundary without using flattened text offsets.</summary>
+    /// <param name="inlines">The containing collection.</param>
+    /// <returns>The index of the next child.</returns>
+    private int FindEditingIndex(InlineCollection inlines)
+    {
+        var index = 0;
+        while (index < inlines.Count && inlines[index].ElementEnd.SymbolOffset <= SymbolOffset)
+        {
+            index++;
+        }
+
+        return index;
+    }
+
+    /// <summary>Describes an insertion boundary within an inline owner.</summary>
+    /// <param name="Owner">The owner of the collection.</param>
+    /// <param name="Inlines">The inline collection.</param>
+    /// <param name="Index">The insertion index.</param>
+    private sealed record EditingBoundary(TextElement Owner, InlineCollection Inlines, int Index);
+}

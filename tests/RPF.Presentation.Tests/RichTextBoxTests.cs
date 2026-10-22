@@ -255,9 +255,9 @@ public sealed class RichTextBoxTests
         Insert(box, "a\nb");
         Insert(box, "x");
         var text = Text(box);
-        var atEnd = box.CaretPosition.CompareTo(Pointer(box, Text(box).Length - "\r\n".Length));
+        var beforeCaret = new System.Windows.Documents.TextRange(box.Document.ContentStart, box.CaretPosition).Text;
         await Assert.That(text).IsEqualTo("a\r\nbx\r\n");
-        await Assert.That(atEnd).IsEqualTo(0);
+        await Assert.That(beforeCaret).IsEqualTo("a\r\nbx");
     }
 
     /// <summary>Verifies selection collapse, shift extension and document navigation.</summary>
@@ -278,7 +278,7 @@ public sealed class RichTextBoxTests
         Press(box, System.Windows.Input.Key.Down);
         var down = box.CaretPosition.CompareTo(Pointer(box, FirstLineEndOffset));
         Press(box, System.Windows.Input.Key.Up);
-        var up = box.CaretPosition.CompareTo(box.Document.ContentStart);
+        var up = box.CaretPosition.CompareTo(Pointer(box, 0));
         Press(box, System.Windows.Input.Key.End, System.Windows.Input.ModifierKeys.Control);
         var end = box.CaretPosition.CompareTo(Pointer(box, Text(box).Length - "\r\n".Length));
         Press(box, System.Windows.Input.Key.Home);
@@ -430,8 +430,7 @@ public sealed class RichTextBoxTests
     /// <returns>The pointer.</returns>
     private static System.Windows.Documents.TextPointer Pointer(RichTextBox box, int offset)
     {
-        return box.Document.ContentStart.GetPositionAtOffset(offset)
-            ?? throw new InvalidOperationException("Invalid test offset.");
+        return DocumentTextPositions.AtTextOffset(box.Document, offset);
     }
 
     /// <summary>Selects a document interval.</summary>

@@ -124,13 +124,13 @@ public sealed class RichRtfCodecTests
     {
         const int selectionLength = 3;
         var source = new FlowDocument(new Paragraph(new Bold(new Run("abcdef"))));
-        var start = source.ContentStart.GetPositionAtOffset(1)!;
-        var selected = new TextRange(start, start.GetPositionAtOffset(selectionLength)!);
+        var start = DocumentTextPositions.AtTextOffset(source, 1);
+        var selected = new TextRange(start, DocumentTextPositions.AtTextOffset(source, 1 + selectionLength));
         await using var stream = new MemoryStream();
         selected.Save(stream, DataFormats.Rtf);
         stream.Position = 0;
         var destination = new FlowDocument(new Paragraph(new Run("XY")));
-        var caret = destination.ContentStart.GetPositionAtOffset(1)!;
+        var caret = DocumentTextPositions.AtTextOffset(destination, 1);
         new TextRange(caret, caret).Load(stream, DataFormats.Rtf);
         await Assert.That(new TextRange(destination.ContentStart, destination.ContentEnd).Text).IsEqualTo("XbcdY\r\n");
     }

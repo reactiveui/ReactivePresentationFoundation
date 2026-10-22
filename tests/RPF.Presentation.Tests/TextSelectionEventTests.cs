@@ -72,9 +72,9 @@ public sealed class TextSelectionEventTests
         var paragraph = new System.Windows.Documents.Paragraph(span);
         var document = new System.Windows.Documents.FlowDocument(paragraph);
         var button = new Button();
-        var position = document.ContentStart.GetPositionAtOffset(ContainerOffset) ?? throw new InvalidOperationException();
+        var position = DocumentTextPositions.AtTextOffset(document, ContainerOffset);
         var container = new System.Windows.Documents.InlineUIContainer(button, position);
-        var linkPosition = document.ContentStart.GetPositionAtOffset(LinkOffset) ?? throw new InvalidOperationException();
+        var linkPosition = DocumentTextPositions.AtTextOffset(document, LinkOffset);
         var link = new System.Windows.Documents.Hyperlink(new System.Windows.Documents.Run("link"), linkPosition);
         var text = new System.Windows.Documents.TextRange(document.ContentStart, document.ContentEnd).Text;
         await Assert.That(text).IsEqualTo("ab\uFFFClinkcd\r\n");

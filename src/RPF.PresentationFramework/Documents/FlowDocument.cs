@@ -4,7 +4,7 @@
 namespace System.Windows.Documents;
 
 /// <summary>Owns editable flow content and publishes document revisions.</summary>
-public class FlowDocument : TextElement
+public partial class FlowDocument : TextElement
 {
     /// <summary>Identifies effects applied to the document text.</summary>
     public static new readonly DependencyProperty TextEffectsProperty = TextElement.TextEffectsProperty.AddOwner(
@@ -61,10 +61,10 @@ public class FlowDocument : TextElement
     public long Revision { get; private set; }
 
     /// <summary>Gets the document start.</summary>
-    public new TextPointer ContentStart => new(this, 0);
+    public new TextPointer ContentStart => TextPointer.CreateSymbol(this, 0, LogicalDirection.Backward);
 
     /// <summary>Gets the document end.</summary>
-    public new TextPointer ContentEnd => new(this, PlainText.Length);
+    public new TextPointer ContentEnd => TextPointer.CreateSymbol(this, GetSymbolSnapshot().SymbolCount);
 
     /// <summary>Gets the generation of content and formatting visible to geometry queries.</summary>
     internal long LayoutGeneration { get; private set; }
@@ -257,7 +257,7 @@ public class FlowDocument : TextElement
             throw new InvalidOperationException("A document element already has an owner.");
         }
 
-        var segment = FindCaretSegment(GetSegments(), position.CurrentOffset);
+        var segment = FindCaretSegment(GetSegments(), position.Utf16Offset);
         BeginChange();
         try
         {
@@ -282,7 +282,7 @@ public class FlowDocument : TextElement
                 _ => throw new InvalidOperationException("The inline has no owner.")
             };
             var index = collection.IndexOf(existing);
-            var offset = Math.Clamp(position.CurrentOffset - segment.Start, 0, segment.Text.Length);
+            var offset = Math.Clamp(position.Utf16Offset - segment.Start, 0, segment.Text.Length);
             if (existing is Run run && offset > 0 && offset < run.Text.Length)
             {
                 var after = CloneInline(run, run.Text[offset..], false);
@@ -469,6 +469,21 @@ public class FlowDocument : TextElement
         }
 
         return insertedLength;
+    }
+
+    /// <summary>Provides BeginChange.</summary>
+    internal void BeginChange() => _changeDepth++;
+
+    /// <summary>Provides EndChange.</summary>
+    internal void EndChange()
+    {
+        _changeDepth--;
+        if (_changeDepth != 0 || !_changePending)
+        {
+            return;
+        }
+
+        NotifyDocumentChanged();
     }
 
     /// <summary>Provides IsDescendant.</summary>
@@ -688,6 +703,7 @@ public class FlowDocument : TextElement
     private void InvalidateSnapshot()
     {
         _plainText = null;
+        _symbolSnapshot = null;
         LayoutGeneration++;
     }
 
@@ -811,21 +827,6 @@ public class FlowDocument : TextElement
         }
 
         failure?.Throw();
-    }
-
-    /// <summary>Provides BeginChange.</summary>
-    private void BeginChange() => _changeDepth++;
-
-    /// <summary>Provides EndChange.</summary>
-    private void EndChange()
-    {
-        _changeDepth--;
-        if (_changeDepth != 0 || !_changePending)
-        {
-            return;
-        }
-
-        NotifyDocumentChanged();
     }
 
     /// <summary>Provides DocumentSegment.</summary>

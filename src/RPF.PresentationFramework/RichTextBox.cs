@@ -118,7 +118,7 @@ public partial class RichTextBox : Primitives.TextBoxBase
                 throw new ArgumentException("The pointer belongs to a different document.", nameof(value));
             }
 
-            SelectOffsets(value.Offset, 0);
+            SelectOffsets(value.Utf16Offset, 0);
         }
     }
 
@@ -145,13 +145,13 @@ public partial class RichTextBox : Primitives.TextBoxBase
     }
 
     /// <summary>Gets the first selected UTF-16 offset.</summary>
-    internal int SelectedStart => Selection.Start.CurrentOffset;
+    internal int SelectedStart => Selection.Start.Utf16Offset;
 
     /// <summary>Gets the selected UTF-16 length.</summary>
-    internal int SelectedLength => Selection.End.CurrentOffset - Selection.Start.CurrentOffset;
+    internal int SelectedLength => Selection.End.Utf16Offset - Selection.Start.Utf16Offset;
 
     /// <summary>Gets the active UTF-16 endpoint.</summary>
-    internal int CaretOffset => _caret >= SelectedStart && _caret <= SelectedStart + SelectedLength ? _caret : Selection.End.CurrentOffset;
+    internal int CaretOffset => _caret >= SelectedStart && _caret <= SelectedStart + SelectedLength ? _caret : Selection.End.Utf16Offset;
 
     /// <summary>Selects the entire document.</summary>
     public void SelectAll()
@@ -568,7 +568,7 @@ public partial class RichTextBox : Primitives.TextBoxBase
         {
             if (Documents.RichDocumentFormats.TryLoadSelection(Selection, data))
             {
-                SelectOffsets(Selection.End.CurrentOffset, 0, true);
+                SelectOffsets(Selection.End.Utf16Offset, 0, true);
             }
         }
         finally
@@ -589,7 +589,7 @@ public partial class RichTextBox : Primitives.TextBoxBase
         try
         {
             Selection.Text = text;
-            SelectOffsets(Selection.End.CurrentOffset, 0, true);
+            SelectOffsets(Selection.End.Utf16Offset, 0, true);
         }
         finally
         {
@@ -698,7 +698,7 @@ public partial class RichTextBox : Primitives.TextBoxBase
     /// <summary>Creates a document pointer for an offset.</summary>
     /// <param name="offset">The UTF-16 offset.</param>
     /// <returns>The document pointer.</returns>
-    private Documents.TextPointer Pointer(int offset) => Document.ContentStart.GetPositionAtOffset(offset) ?? throw new InvalidOperationException("The document offset is invalid.");
+    private Documents.TextPointer Pointer(int offset) => Documents.TextPointer.FromTextOffset(Document, offset).GetInsertionPosition(Documents.LogicalDirection.Forward);
 
     /// <summary>Captures the document and active selection.</summary>
     /// <returns>The formatted editor snapshot.</returns>
@@ -738,14 +738,14 @@ public partial class RichTextBox : Primitives.TextBoxBase
     {
         if (!_movingSelection)
         {
-            if (!_editingSelection && (SelectedStart != Math.Min(_anchor, _caret) || Selection.End.CurrentOffset != Math.Max(_anchor, _caret)))
+            if (!_editingSelection && (SelectedStart != Math.Min(_anchor, _caret) || Selection.End.Utf16Offset != Math.Max(_anchor, _caret)))
             {
                 Selection.TypingFormatting.Clear();
             }
 
             _anchor = Boundary(SelectedStart, false);
-            _caret = SelectedLength == 0 ? _anchor : Boundary(Selection.End.CurrentOffset, true);
-            if (_anchor != SelectedStart || _caret != Selection.End.CurrentOffset)
+            _caret = SelectedLength == 0 ? _anchor : Boundary(Selection.End.Utf16Offset, true);
+            if (_anchor != SelectedStart || _caret != Selection.End.Utf16Offset)
             {
                 UpdateSelection();
             }

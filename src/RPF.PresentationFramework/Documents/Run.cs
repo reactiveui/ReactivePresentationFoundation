@@ -7,7 +7,14 @@ namespace System.Windows.Documents;
 public partial class Run : Inline
 {
     /// <summary>Identifies the text.</summary>
-    public static readonly DependencyProperty TextProperty = DependencyProperty.Register(nameof(Text), typeof(string), typeof(Run), new(string.Empty));
+    public static readonly DependencyProperty TextProperty = DependencyProperty.Register(
+        nameof(Text),
+        typeof(string),
+        typeof(Run),
+        new(string.Empty, null, static (_, value) => value ?? string.Empty));
+
+    /// <summary>Identifies an exact text edit made through a pointer.</summary>
+    private TextEdit? _textEdit;
 
     /// <summary>Initializes a new instance of the <see cref = "Run"/> class.</summary>
     public Run()
@@ -19,16 +26,53 @@ public partial class Run : Inline
     public Run(string text) => Text = text;
 
     /// <summary>Gets or sets the run text.</summary>
+#nullable disable annotations
     public string Text
+#nullable restore annotations
     {
         get => (string?)GetValue(TextProperty) ?? string.Empty;
-        set
-        {
-            ArgumentNullException.ThrowIfNull(value);
-            SetValue(TextProperty, value);
-        }
+        set => SetValue(TextProperty, value);
     }
 
     /// <summary>Gets the logical child elements.</summary>
     internal override IEnumerable<TextElement> Children => [];
+
+    /// <summary>Records the actual text interval before property publication.</summary>
+    /// <param name="args">The pending property change.</param>
+    internal override void PrepareContentChange(DependencyPropertyChangedEventArgs args)
+    {
+        if (args.Property != TextProperty)
+        {
+            return;
+        }
+
+        var before = args.OldValue as string ?? string.Empty;
+        var after = args.NewValue as string ?? string.Empty;
+        var edit = _textEdit ?? new TextEdit(0, before.Length, after.Length);
+        RootDocument?.PrepareRunEdit(this, before, edit.Offset, edit.Removed, edit.Inserted);
+    }
+
+    /// <summary>Changes an exact text interval while retaining live pointer gravity.</summary>
+    /// <param name="offset">The first changed character.</param>
+    /// <param name="removed">The removed count.</param>
+    /// <param name="inserted">The inserted text.</param>
+    internal void ReplaceTextRange(int offset, int removed, string inserted)
+    {
+        var replacement = Text.Remove(offset, removed).Insert(offset, inserted);
+        _textEdit = new(offset, removed, inserted.Length);
+        try
+        {
+            SetValue(TextProperty, replacement);
+        }
+        finally
+        {
+            _textEdit = null;
+        }
+    }
+
+    /// <summary>Describes an exact character interval change.</summary>
+    /// <param name="Offset">The start.</param>
+    /// <param name="Removed">The removed count.</param>
+    /// <param name="Inserted">The inserted count.</param>
+    private readonly record struct TextEdit(int Offset, int Removed, int Inserted);
 }

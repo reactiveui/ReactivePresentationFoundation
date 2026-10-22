@@ -19,7 +19,7 @@ internal static class RichDocumentFormats
         var data = new DataObject();
         data.SetData(DataFormats.UnicodeText, range.Text, true);
         data.SetData(DataFormats.Text, range.Text, true);
-        var fragment = range.Start.Document.ExtractRange(range.Start.CurrentOffset, range.End.CurrentOffset - range.Start.CurrentOffset);
+        var fragment = range.Start.Document.ExtractRange(range.Start.Utf16Offset, range.End.Utf16Offset - range.Start.Utf16Offset);
         data.SetData(DataFormats.Rtf, Encoding.UTF8.GetString(RichRtfCodec.Write(fragment)), false);
         data.SetData(DataFormats.Html, Encoding.UTF8.GetString(RichHtmlCodec.Write(fragment)), false);
         data.SetData(DataFormats.XamlPackage, RichXamlPackageCodec.Write(fragment), false);
@@ -95,7 +95,7 @@ internal static class RichDocumentFormats
         }
 
         EnsureSupported(format);
-        var fragment = range.Start.Document.ExtractRange(range.Start.CurrentOffset, range.End.CurrentOffset - range.Start.CurrentOffset);
+        var fragment = range.Start.Document.ExtractRange(range.Start.Utf16Offset, range.End.Utf16Offset - range.Start.Utf16Offset);
         var bytes = Write(fragment, format, range.Text);
         stream.Write(bytes);
     }

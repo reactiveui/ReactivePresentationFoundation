@@ -60,7 +60,7 @@ public sealed class RichTextBoxLayoutReuseTests
         editor.RenderDrawing(drawing);
         await Assert.That(repeated).IsEqualTo(rectangle);
         await Assert.That(offset).IsEqualTo(0);
-        await Assert.That(position?.GetOffsetToPosition(editor.Document.ContentStart)).IsEqualTo(0);
+        await Assert.That(position?.CompareTo(editor.Document.ContentStart.GetInsertionPosition(System.Windows.Documents.LogicalDirection.Forward))).IsEqualTo(0);
         await Assert.That(drawing.Commands.Count).IsGreaterThan(0);
         await Assert.That(_measurer.Calls).IsEqualTo(calls);
     }

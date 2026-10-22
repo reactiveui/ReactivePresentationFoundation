@@ -131,16 +131,16 @@ public abstract partial class TextElement : FrameworkContentElement
     public Brush? Background { get => (Brush?)GetValue(BackgroundProperty); set => SetValue(BackgroundProperty, value); }
 
     /// <summary>Gets the start of this element's content.</summary>
-    public TextPointer ContentStart => GetDocument().GetElementPointer(this, false);
+    public TextPointer ContentStart => GetDocument().GetElementSymbolPointer(this, false, false);
 
     /// <summary>Gets the end of this element's content.</summary>
-    public TextPointer ContentEnd => GetDocument().GetElementPointer(this, true);
+    public TextPointer ContentEnd => GetDocument().GetElementSymbolPointer(this, true, false);
 
     /// <summary>Gets the start of this element.</summary>
-    public TextPointer ElementStart => ContentStart;
+    public TextPointer ElementStart => GetDocument().GetElementSymbolPointer(this, false, true);
 
     /// <summary>Gets the end of this element.</summary>
-    public TextPointer ElementEnd => ContentEnd;
+    public TextPointer ElementEnd => GetDocument().GetElementSymbolPointer(this, true, true);
 
     /// <summary>Gets text decoration lines.</summary>
     internal TextDecorationCollection? TextDecorations => (TextDecorationCollection?)GetValue(TextDecorationsProperty);
@@ -189,6 +189,12 @@ public abstract partial class TextElement : FrameworkContentElement
     /// <summary>Provides GetDocument.</summary>
     /// <returns>The operation result.</returns>
     internal FlowDocument GetDocument() => RootDocument ?? throw new InvalidOperationException("The element is not attached to a document.");
+
+    /// <summary>Records content changes before document mutation starts.</summary>
+    /// <param name="args">The pending property change.</param>
+    internal virtual void PrepareContentChange(DependencyPropertyChangedEventArgs args)
+    {
+    }
 
     /// <summary>Refreshes default style values after the owning editor's state changes.</summary>
     internal void RefreshDocumentPresentation()
@@ -382,6 +388,8 @@ public abstract partial class TextElement : FrameworkContentElement
     protected override object? BeginPropertyChange(DependencyPropertyChangedEventArgs args)
     {
         _propertyChangeDepth++;
+        PrepareContentChange(args);
+
         var document = RootDocument;
         document?.BeginMutation();
         return document;
