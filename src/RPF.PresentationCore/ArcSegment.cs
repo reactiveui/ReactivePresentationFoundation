@@ -39,7 +39,8 @@ public sealed class ArcSegment : PathSegment
         nameof(SweepDirection),
         typeof(SweepDirection),
         typeof(ArcSegment),
-        new(SweepDirection.Counterclockwise));
+        new(SweepDirection.Counterclockwise),
+        static value => value is SweepDirection.Counterclockwise or SweepDirection.Clockwise);
 
     /// <summary>Initializes a new instance of the <see cref="ArcSegment"/> class.</summary>
     public ArcSegment()

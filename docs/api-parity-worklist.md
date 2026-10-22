@@ -1,5 +1,10 @@
 # Current WPF API parity worklist
 
+The [arc sweep validation correction](validation/arc-sweep-validation-2026-10-22/README.md)
+rejects undefined enum values without changing state or notifying listeners. All 95
+selected Linux geometry/drawing cases pass; scoped ArcSegment declarations have no
+missing/extra rows. Full arc conversion and platform equivalence remain open.
+
 The [arc size correction](validation/arc-size-coercion-2026-10-22/README.md) coerces
 Size.Empty to an effective zero size while retaining the local base value. All 90
 selected Linux geometry/drawing cases pass, and scoped ArcSegment declarations
