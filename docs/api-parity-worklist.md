@@ -6,6 +6,8 @@ The [current baseline](api-parity-baseline.md) records 9,604 SDK-signature and 9
 
 ## Current bounded work — 22 October 2026
 
+The [animated rectangle delivery](validation/drawing-animated-rectangles-2026-10-22/README.md) adds the canonical animated DrawRectangle/DrawRoundedRectangle slots, live typed clocks and independent query geometry. It also fixes static and geometry Skia corner radii to use WPF's independent absolute clamp. All 99 selected Linux tests pass; the current DrawingContext comparison has eight missing operations and zero extra rows.
+
 The [DrawingContext facade delivery](validation/drawing-context-facade-2026-10-22/README.md) restores the abstract DispatcherObject hierarchy, internal construction, canonical implemented slots and explicit disposal contract. The raw declared comparison has zero extra DrawingContext rows and ten missing operations, with an unchanged ordinary drawing caller compiling against both WPF and RPF. RPF direct recording and convenience extensions move to RPF.Presentation. This supersedes the facade debt recorded by the earlier callable projections below; it does not certify complete API or native equivalence.
 
 The [line/ellipse command delivery](validation/drawing-primitives-2026-10-22/README.md) adds four callable overloads, typed live geometry clocks and isolated drawing-query conversion, with 60 selected Linux tests passing. Immutable unanimated geometry avoids observer/animation work. One narrow suppression preserves WPF's eight-parameter signature. Its historical facade/abstract-slot differences are corrected by the facade delivery above.

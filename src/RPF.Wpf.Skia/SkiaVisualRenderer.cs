@@ -9,6 +9,9 @@ namespace RPF.Wpf.Skia;
 /// <summary>Provides skia visual renderer behavior.</summary>
 public sealed partial class SkiaVisualRenderer
 {
+    /// <summary>The diameter-to-radius ratio used to clamp rectangle corners.</summary>
+    private const int CornerDiameterRatio = 2;
+
     /// <summary>The number of radii spanning an ellipse diameter.</summary>
     private const float EllipseDiameterScale = 2;
 
@@ -68,10 +71,12 @@ public sealed partial class SkiaVisualRenderer
     private static void DrawRectangle(SKCanvas canvas, RectangleDrawCommand command)
     {
         var rect = new SKRect((float)command.Rect.X, (float)command.Rect.Y, (float)(command.Rect.X + command.Rect.Width), (float)(command.Rect.Y + command.Rect.Height));
+        var radiusX = GetCornerRadius(command.RadiusX, command.Rect.Width);
+        var radiusY = GetCornerRadius(command.RadiusY, command.Rect.Height);
         if (command.Brush is not null)
         {
             using var fill = SkiaBrushPaintFactory.Create(command.Brush, command.Rect);
-            canvas.DrawRoundRect(rect, (float)command.RadiusX, (float)command.RadiusY, fill);
+            canvas.DrawRoundRect(rect, radiusX, radiusY, fill);
         }
 
         if (command.Pen is not { Brush: { } } pen)
@@ -82,8 +87,14 @@ public sealed partial class SkiaVisualRenderer
         using var stroke = SkiaBrushPaintFactory.Create(pen.Brush, command.Rect);
         stroke.Style = SKPaintStyle.Stroke;
         stroke.StrokeWidth = (float)pen.Thickness;
-        canvas.DrawRoundRect(rect, (float)command.RadiusX, (float)command.RadiusY, stroke);
+        canvas.DrawRoundRect(rect, radiusX, radiusY, stroke);
     }
+
+    /// <summary>Clamps the absolute corner radius independently along each rectangle dimension.</summary>
+    /// <param name="radius">The signed radius.</param>
+    /// <param name="extent">The corresponding rectangle dimension.</param>
+    /// <returns>The effective backend radius.</returns>
+    private static float GetCornerRadius(double radius, double extent) => (float)Math.Min(Math.Abs(radius), extent / CornerDiameterRatio);
 
     /// <summary>Draws a retained geometry using its current dependency-property values.</summary>
     /// <param name="canvas">The target canvas.</param>
@@ -257,7 +268,7 @@ public sealed partial class SkiaVisualRenderer
 
         if (geometry is RectangleGeometry rectangle)
         {
-            canvas.DrawRoundRect(bounds, (float)rectangle.RadiusX, (float)rectangle.RadiusY, paint);
+            canvas.DrawRoundRect(bounds, GetCornerRadius(rectangle.RadiusX, rectangle.Rect.Width), GetCornerRadius(rectangle.RadiusY, rectangle.Rect.Height), paint);
             return;
         }
 

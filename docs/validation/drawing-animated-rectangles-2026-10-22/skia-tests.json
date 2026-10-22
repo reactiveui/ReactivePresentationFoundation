@@ -1,0 +1,53 @@
+{
+  "total": 58,
+  "results": [
+    {
+      "name": "rpf-rect-skia-BitmapCacheBrushRenderingTests",
+      "total": 21,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "rpf-rect-skia-DrawDrawingRenderingTests",
+      "total": 2,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "rpf-rect-skia-DrawingAnimatedRectangleRenderingTests",
+      "total": 6,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "rpf-rect-skia-DrawingBrushRenderingTests",
+      "total": 8,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "rpf-rect-skia-DrawingImageRenderingTests",
+      "total": 5,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "rpf-rect-skia-DrawingPrimitiveRenderingTests",
+      "total": 2,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "rpf-rect-skia-SkiaVisualRendererTests",
+      "total": 4,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "rpf-rect-skia-VisualBrushRenderingTests",
+      "total": 10,
+      "failed": 0,
+      "skipped": 0
+    }
+  ]
+}
