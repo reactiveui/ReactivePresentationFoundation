@@ -1,6 +1,6 @@
-# TextEffectResolver and TextEffectTarget investigation
+# TextEffectResolver and TextEffectTarget prerequisite status
 
-No product source or tests are staged. Exact WPF resolution cannot be implemented on the current flattened position model without first changing its text-container semantics.
+The former flattened-position blocker has been addressed by symbol-based pointers and an explicit separate editor projection. `TextEffectResolver` and `TextEffectTarget` are implemented against those symbol contexts. The focused Linux tests pass; this document does not claim full WPF parity.
 
 ## Required public API
 
@@ -9,26 +9,28 @@ The canonical reference at `docs/validation/return-carrier-2026-10-18/Guidance/P
 - `public static class TextEffectResolver` with `public static TextEffectTarget[] Resolve(TextPointer startPosition, TextPointer endPosition, TextEffect effect)`.
 - Nonsealed `public class TextEffectTarget`, no public constructor, get-only `DependencyObject Element`, `bool IsEnabled`, and `TextEffect TextEffect`, plus `void Enable()` and `void Disable()`.
 
-The reference's internal parameterless constructor is a reference-assembly artifact; official implementation has an internal `(DependencyObject element, TextEffect effect)` constructor. It null-checks both arguments.
+The reference's internal parameterless constructor is a reference-assembly artifact; the implementation uses an internal `(DependencyObject element, TextEffect effect)` constructor and null-checks both arguments.
 
-## Official implementation evidence
+## Implementation evidence and current behavior
 
-- [dotnet/wpf TextEffectResolver.cs](https://github.com/dotnet/wpf/blob/main/src/Microsoft.DotNet.Wpf/src/PresentationFramework/System/Windows/Documents/TextEffectResolver.cs), lines 33–103: first null-checks `effect`, then validates the position pair. It traverses actual text-pointer contexts, skips all non-character symbols, clones the supplied effect once per continuous character block, targets each block's immediate parent, sets `PositionStart` to the text-container start's symbol distance, and sets `PositionCount` to the selected character block's symbol distance. Resolve returns targets without enabling them and leaves the source effect unchanged.
-- [dotnet/wpf ValidationHelper.cs](https://github.com/dotnet/wpf/blob/main/src/Microsoft.DotNet.Wpf/src/PresentationFramework/System/Windows/Documents/ValidationHelper.cs), lines 48–59: null-checks `startPosition`, then `endPosition`; different containers or reversed positions cause `ArgumentException` without an explicit parameter name.
-- `TextEffectResolver.cs`, lines 144–203: enabled state comes from reference identity in the owner's current effects collection. Enable creates/assigns a collection only when null, returns if the exact instance is present, otherwise adds it. Disable removes only the first identical entry. Collection replacement and duplicate entries therefore matter. Frozen collections are not cloned: operations needing Add/Remove throw through the collection; existing/absent no-op cases return before mutation. This is required behavior, not a reason to make collections mutable automatically.
+The [official resolver implementation](https://github.com/dotnet/wpf/blob/main/src/Microsoft.DotNet.Wpf/src/PresentationFramework/System/Windows/Documents/TextEffectResolver.cs) and [position-pair validation](https://github.com/dotnet/wpf/blob/main/src/Microsoft.DotNet.Wpf/src/PresentationFramework/System/Windows/Documents/ValidationHelper.cs) supplied the behavioral reference for this implementation.
 
-## Concrete current-model blockers
+`TextSymbolSnapshot` captures Run UTF-16 code units, distinct element-start/element-end symbols, embedded-child symbols, and immediate parent scopes. Empty elements and nested Spans retain structural boundaries. The FlowDocument root has no enclosing symbols. `TextElement` exposes distinct element/content edges, and document boundaries span the root's content.
 
-- `src/RPF.PresentationFramework/Documents/TextPointer.cs:7` documents UTF-16 offsets. The pointer stores only `(FlowDocument Document, int Offset, LogicalDirection)` and computes comparisons/distance using flattened `CurrentOffset`. It has no structural symbol position, containing text-container abstraction, context traversal, or immediate-parent lookup.
-- `src/RPF.PresentationFramework/Documents/TextElement.cs:134` obtains its content boundaries from flattened segment offsets. Lines 140 and 143 alias `ElementStart` to `ContentStart` and `ElementEnd` to `ContentEnd`; opening and closing element edges have already been discarded.
-- `src/RPF.PresentationFramework/Documents/FlowDocument.cs:220` (`GetElementPointer`) derives positions from descendant text segments. `GetSegments` and `AppendBlocks`/`AppendInlines` flatten Run text, synthesize paragraph and LineBreak CRLF text, emit an object replacement character for InlineUIContainer, and omit Span boundaries. These synthetic characters are not WPF character-symbol blocks.
-- Consequently, a resolver over segments would expose flattened offsets as `TextEffect.PositionStart`, lose WPF structural indexes and boundary identity, and risk treating synthesized text as resolvable characters. A Run-only implementation would be an approximation expressly excluded from this task. No such implementation or placeholder is staged.
+`TextPointer` comparison, distance, offset navigation, and context traversal use symbol positions. The snapshot's separate editor UTF-16 projection preserves synthesized Paragraph/LineBreak CRLF and inline-object placeholders through explicit conversions; these are not character blocks exposed to the resolver. Live pointers retain surviving Run-relative or adjacent-element anchors, map precise Run replacements using logical gravity, and use a replacement-interval fallback when an anchor disappears. See [symbol-based text pointers](../../symbol-text-pointers.md) for the coordinate model and editing scope.
 
-## Minimal prerequisites for a future exact implementation
+Resolve null-checks `effect`, then `startPosition`, then `endPosition`. Different documents or reversed positions cause `ArgumentException`. It traverses the half-open range, skips non-text contexts, and clones the supplied effect once per selected contiguous character block. Each target receives that block's immediate parent and a clone whose `PositionStart` is the document-start symbol distance and whose `PositionCount` is the selected text-symbol distance. Targets are returned disabled; the source effect is unchanged.
 
-1. A symbol-aware text container with element-start/element-end, character, and embedded-element positions, supporting actual parent scopes and stable boundary identity, including empty elements and nested spans.
-2. TextPointer positions backed by that container, with WPF-compatible symbol-based comparison/distance and forward pointer-context navigation. Preserve existing editor UTF-16 operations through explicit conversions rather than silently changing their meaning.
-3. Distinct TextElement element/content boundaries and correct FlowDocument container boundaries; paragraph/LineBreak/object symbols must remain structural rather than flattened character blocks.
-4. Tests exercising nested and adjacent Runs, empty elements, structural-only ranges, embedded elements, paragraph/line breaks, cross-container/reversed/null guards, copied effect ranges, source immutability, and reference-based enable/disable/frozen/duplicate behavior.
+Enabled state uses reference identity in the owner's current effects collection. Enable creates/assigns a collection only when null, returns if the exact instance is present, and otherwise adds it. Disable removes only the first identical entry. Collection replacement and duplicate entries affect enabled state. Frozen collections are not cloned: required Add/Remove operations throw through the collection; existing/absent no-op cases return before mutation.
 
-After those prerequisites, the target wrapper itself is straightforward, but shipping it alone would leave it without its public producer and would create an incomplete feature.
+## Remaining runtime limits
+
+- Detached text elements do not have a supported independent pointer container; pointer access requires attachment to a FlowDocument.
+- Insertion navigation uses per-Run text-element boundaries and supported structural positions. Full Unicode shaping and WPF caret behavior, including arbitrary cross-formatting/script boundaries, are absent.
+- Layout methods use current RichTextBox arranged geometry through the editor projection. WPF forced layout revalidation is absent.
+- Supported Run edits and inline/paragraph splits retain the tree, but complex arbitrary tree edits and fallback anchor mapping do not implement a complete WPF `TextContainer`.
+- Renderer application of text effects and unrelated owner API/inheritance gaps remain outside this change.
+
+## Scoped validation
+
+The net10.0 presentation test project builds with zero warnings and errors. All 156 selected tests pass on Linux: 27 pointer/edit/anchor/layout tests, 114 rich-text/editor/codec tests, nine FlowDocument tests, three selection tests and three resolver/target tests. The metadata comparison has no missing or extra accessible declarations for the six selected pointer/effect types. See the [validation record](../symbol-text-pointers-2026-10-22/README.md) for scope and receipts. These checks do not establish full renderer or arbitrary text-container behavior.
