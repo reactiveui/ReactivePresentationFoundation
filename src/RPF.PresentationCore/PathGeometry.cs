@@ -80,6 +80,7 @@ public sealed class PathGeometry : Geometry
             null => null!,
             PathGeometry path => path.CloneCurrentValue(),
             LineGeometry line => CopyLine(line),
+            EllipseGeometry ellipse => EllipsePathConversion.Create(ellipse),
             RectangleGeometry rectangle => RectanglePathConversion.Create(rectangle),
             StreamGeometry stream => CopyStream(stream),
             _ => GeometryAlgorithms.Flatten(geometry, StandardFlatteningTolerance, ToleranceType.Absolute),

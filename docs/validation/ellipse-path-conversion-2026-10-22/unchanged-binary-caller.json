@@ -1,0 +1,11 @@
+{
+  "success": true,
+  "unchangedBinary": true,
+  "libraryCompiledAgainst": "Microsoft.WindowsDesktop.App.Ref 10.0.13",
+  "runtime": "10.0.13",
+  "expectedIdentity": "PresentationCore, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+  "actualIdentity": "PresentationCore, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+  "windowsBaseIdentity": "WindowsBase, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+  "dependencyLoading": "isolated context prioritizing RPF outputs over the framework WindowsBase shim",
+  "cubicPathChecks": true
+}
