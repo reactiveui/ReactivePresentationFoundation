@@ -1,0 +1,53 @@
+{
+  "scope": "Declared accessible reference-typed fields/properties, method returns and parameters: top-level nullable annotations; excludes raw attribute bytes, recursive annotations and unrelated members",
+  "candidate": [
+    "field:ChildrenProperty:NotAnnotated",
+    "field:FillRuleProperty:NotAnnotated",
+    "parameter:set_Children:value:NotAnnotated",
+    "property:Children:NotAnnotated",
+    "return:Clone:NotAnnotated",
+    "return:CloneCurrentValue:NotAnnotated",
+    "return:CreateInstanceCore:NotAnnotated",
+    "return:get_Children:NotAnnotated"
+  ],
+  "reference": [
+    "field:ChildrenProperty:None",
+    "field:FillRuleProperty:None",
+    "parameter:set_Children:value:None",
+    "property:Children:None",
+    "return:Clone:None",
+    "return:CloneCurrentValue:None",
+    "return:CreateInstanceCore:None",
+    "return:get_Children:None"
+  ],
+  "missing": [
+    "field:ChildrenProperty:None",
+    "field:FillRuleProperty:None",
+    "parameter:set_Children:value:None",
+    "property:Children:None",
+    "return:Clone:None",
+    "return:CloneCurrentValue:None",
+    "return:CreateInstanceCore:None",
+    "return:get_Children:None"
+  ],
+  "extra": [
+    "field:ChildrenProperty:NotAnnotated",
+    "field:FillRuleProperty:NotAnnotated",
+    "parameter:set_Children:value:NotAnnotated",
+    "property:Children:NotAnnotated",
+    "return:Clone:NotAnnotated",
+    "return:CloneCurrentValue:NotAnnotated",
+    "return:CreateInstanceCore:NotAnnotated",
+    "return:get_Children:NotAnnotated"
+  ],
+  "candidateCaller": {
+    "success": false,
+    "diagnostics": [
+      "(8,26): error CS8625: Cannot convert null literal to non-nullable reference type."
+    ]
+  },
+  "referenceCaller": {
+    "success": true,
+    "diagnostics": []
+  }
+}
