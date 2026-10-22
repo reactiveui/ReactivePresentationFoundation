@@ -48,6 +48,21 @@ internal static class DrawingGroupRecording
         RectangleDrawCommand rectangle => new GeometryDrawing(rectangle.Brush, rectangle.Pen, new RectangleGeometry(rectangle.Rect, rectangle.RadiusX, rectangle.RadiusY)),
         GeometryDrawCommand geometry => new GeometryDrawing(geometry.Brush, geometry.Pen, geometry.Geometry),
         ImageDrawCommand image => new ImageDrawing(image.ImageSource, image.Rect),
+        VideoDrawCommand video => CreateVideoDrawing(video),
         _ => throw new NotSupportedException("This drawing context command cannot yet be represented as a retained drawing resource."),
     };
+
+    /// <summary>Retains video identity and any rectangle animation.</summary>
+    /// <param name="command">The recorded video command.</param>
+    /// <returns>The live video drawing.</returns>
+    private static VideoDrawing CreateVideoDrawing(VideoDrawCommand command)
+    {
+        VideoDrawing drawing = new() { Player = command.Player, Rect = command.Rect };
+        if (command.RectangleClock is { } clock)
+        {
+            drawing.ApplyAnimationClock(VideoDrawing.RectProperty, clock);
+        }
+
+        return drawing;
+    }
 }
