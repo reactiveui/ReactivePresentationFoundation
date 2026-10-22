@@ -7,6 +7,8 @@ using System.Windows.Interop;
 
 namespace System.Windows.Media;
 
+#nullable disable annotations
+
 /// <summary>Stores attached rendering preferences and a process rendering preference.</summary>
 public static class RenderOptions
 {
