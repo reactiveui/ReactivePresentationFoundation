@@ -1,5 +1,10 @@
 # Current WPF API parity worklist
 
+The [arc size correction](validation/arc-size-coercion-2026-10-22/README.md) coerces
+Size.Empty to an effective zero size while retaining the local base value. All 90
+selected Linux geometry/drawing cases pass, and scoped ArcSegment declarations
+have no missing/extra rows. Transformed arcs and complete geometry parity remain open.
+
 The latest published inventory snapshot is [v2534, 18 October 2026](api-parity-worklist-2026-10-18-v2534.json), with a [bounded usage guide](api-parity-worklist-2026-10-18-v2534.md). It contains 2,428 reference types, 880 present and 1,548 absent within six accepted frozen core/facade candidates, 1,557 acyclic dependency edges and no certified complete types. Absence from these candidates is not platform-wide absence; other module outputs were not scanned. CharacterMetrics is outside this accepted typography cohort.
 
 The [current baseline](api-parity-baseline.md) records 9,604 SDK-signature and 9,363 strict declared-row matches among 37,100 reference rows. The [dossier](validation/api-parity-inventory-v2534/README.md) records frozen source/artifact provenance and limitations, including logical owner aliases and unverified physical owner/forwarder identity. WebBrowser and BrowserInteropHelper remain user-owned excluded work.

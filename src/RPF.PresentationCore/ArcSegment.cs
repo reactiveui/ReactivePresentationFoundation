@@ -18,7 +18,7 @@ public sealed class ArcSegment : PathSegment
         nameof(Size),
         typeof(Size),
         typeof(ArcSegment),
-        new(default(Size)));
+        new(default(Size), null, static (_, value) => ((Size)value!).IsEmpty ? new Size(0, 0) : value));
 
     /// <summary>Identifies the RotationAngle dependency property.</summary>
     public static readonly DependencyProperty RotationAngleProperty = DependencyProperty.Register(
