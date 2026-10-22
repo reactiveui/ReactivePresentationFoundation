@@ -354,6 +354,7 @@ public partial class UIElement : Media.Visual, IInputElement
         var version = _arrangeVersion;
         _previousFinalRect = finalRect;
         IsArrangeValid = false;
+        LayoutCompletion.Enter(Dispatcher);
         _arranging = true;
         try
         {
@@ -372,6 +373,7 @@ public partial class UIElement : Media.Visual, IInputElement
         finally
         {
             _arranging = false;
+            LayoutCompletion.Exit(Dispatcher, IsArrangeValid);
         }
     }
 

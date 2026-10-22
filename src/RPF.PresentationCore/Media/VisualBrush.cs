@@ -4,7 +4,7 @@
 namespace System.Windows.Media;
 
 /// <summary>Defines tile content using a visual.</summary>
-/// <remarks>Automatic detached-content layout and visual-brush rendering are not implemented.</remarks>
+/// <remarks>Schedules detached UIElement layout; visual-brush rendering is not implemented.</remarks>
 public sealed class VisualBrush : TileBrush
 {
     /// <summary>Identifies the Visual dependency property.</summary>
@@ -12,6 +12,9 @@ public sealed class VisualBrush : TileBrush
 
     /// <summary>Identifies the AutoLayoutContent dependency property.</summary>
     public static readonly DependencyProperty AutoLayoutContentProperty = DependencyProperty.Register(nameof(AutoLayoutContent), typeof(bool), typeof(VisualBrush), new(true));
+
+    /// <summary>Retains the current one-shot layout request.</summary>
+    private DetachedVisualLayoutRequest? _layoutRequest;
 
     /// <summary>Initializes a new instance of the <see cref="VisualBrush"/> class.</summary>
     public VisualBrush()
@@ -30,7 +33,7 @@ public sealed class VisualBrush : TileBrush
     }
 
     /// <summary>Gets or sets whether automatic content layout is requested.</summary>
-    /// <remarks>The value is retained; detached-content layout is not scheduled.</remarks>
+    /// <remarks>Detached content is measured without constraints and arranged at its desired size.</remarks>
     public bool AutoLayoutContent
     {
         get => (bool)GetValue(AutoLayoutContentProperty)!;
@@ -44,6 +47,14 @@ public sealed class VisualBrush : TileBrush
     /// <summary>Creates a mutable copy of current values, retaining the visual reference.</summary>
     /// <returns>The independent brush.</returns>
     public new VisualBrush CloneCurrentValue() => (VisualBrush)base.CloneCurrentValue();
+
+    /// <summary>Checks whether a scheduled request still owns detached content.</summary>
+    /// <param name="request">The request identity.</param>
+    /// <param name="element">The original content.</param>
+    /// <returns>Whether layout is still permitted.</returns>
+    internal bool OwnsLayoutRequest(DetachedVisualLayoutRequest request, UIElement element) =>
+        ReferenceEquals(_layoutRequest, request) && AutoLayoutContent && ReferenceEquals(Visual, element)
+        && element.VisualParent is null && !Dispatcher.HasShutdownStarted;
 
     /// <inheritdoc/>
     protected override Freezable CreateInstanceCore() => new VisualBrush();
@@ -68,6 +79,23 @@ public sealed class VisualBrush : TileBrush
     }
 
     /// <inheritdoc/>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("Style", "SST1181", Justification = "WPF declares this protected override on VisualBrush; preserve its declared API shape.")]
-    protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs e) => base.OnPropertyChanged(e);
+    protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs e)
+    {
+        base.OnPropertyChanged(e);
+        if (e.Property != VisualProperty && e.Property != AutoLayoutContentProperty)
+        {
+            return;
+        }
+
+        _layoutRequest?.Cancel();
+        _layoutRequest = null;
+        if (!AutoLayoutContent || Visual is not UIElement { VisualParent: null } element || Dispatcher.HasShutdownStarted)
+        {
+            return;
+        }
+
+        var request = new DetachedVisualLayoutRequest(this, element);
+        _layoutRequest = request;
+        request.Schedule();
+    }
 }

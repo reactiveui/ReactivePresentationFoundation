@@ -6,6 +6,8 @@ The [current baseline](api-parity-baseline.md) records 9,604 SDK-signature and 9
 
 ## Current bounded work — 22 October 2026
 
+The [VisualBrush detached-layout delivery](validation/visual-brush-layout-2026-10-22/README.md) adds Normal-priority scheduling and normal arrangement completion, cancellation and reentrant callback protection. Fifty-five selected Linux tests pass, including ten new detached-layout cases. Its declared surface retains zero scoped differences. Full layout-manager behavior, native HWND-root recognition, 3D sources and VisualBrush rendering remain open.
+
 The [DrawingBrush playback delivery](validation/drawing-brush-playback-2026-10-22/README.md) adds Skia rendering for supported retained drawing graphs with tile mapping, brush transforms, clipping and group/brush opacity. Forty-three selected Linux tests pass, including eight new brush tests and failure-recovery cases. Raster sampling budgets and existing unsupported composition features are documented; complete rendering and binary parity remain open.
 
 The [tile-brush delivery](validation/tile-brush-parity-2026-10-22/README.md) adds TileBrush, ImageBrush and DrawingBrush contracts, canonical caching annotations and Skia raster ImageBrush playback. The four selected declarations match the pinned reference under the scoped comparison; 18 presentation tests and 35 image/drawing pixel and decoding tests pass on Linux. DrawingBrush rendering, vector-source ImageBrush playback, native composition and binary/platform parity remain open. Frozen inventory totals are unchanged.
