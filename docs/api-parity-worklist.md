@@ -6,6 +6,8 @@ The [current baseline](api-parity-baseline.md) records 9,604 SDK-signature and 9
 
 ## Current bounded work — 22 October 2026
 
+The [opacity mask delivery](validation/drawing-opacity-masks-2026-10-22/README.md) adds canonical PushOpacityMask, live brush scopes, group alpha composition, independent enclosed-content bounds and unchanged geometric queries. Command ranges avoid copies and null masks avoid layers. All 211 selected Linux cases pass; DrawingContext now has two missing operations and zero extra declared rows. Recursive mask resources and excessive command nesting fail with state cleanup. Existing complex bounds/brush limitations remain explicit.
+
 The [legacy effect scope delivery](validation/legacy-effect-scopes-2026-10-22/README.md) adds the canonical obsolete PushEffect slot, per-push null-input normalization, retained resource identity and paired playback. It preserves modern WPF's retired bitmap-effect behavior without invoking unmanaged extensions. All 193 selected Linux cases pass; DrawingContext now has three missing operations and zero extra declared rows. [Guideline prerequisites](drawing-guideline-prerequisites.md) record native snapping requirements for later implementation.
 
 The [drawing state scope delivery](validation/drawing-state-scopes-2026-10-22/README.md) adds canonical PushTransform and both PushOpacity slots, live resources/clocks, mixed clip-coordinate restoration, group compositing, immediate underflow rejection and automatic closing. Recorder bookkeeping avoids a second stack and full opacity avoids a layer. All 190 selected Linux cases pass; DrawingContext now has four missing operations and zero extra declared rows. Conservative bounds and composite resource hit limitations remain explicit.

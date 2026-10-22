@@ -53,6 +53,7 @@ public sealed partial class SkiaVisualRenderer
             if (drawing is DrawingGroup group)
             {
                 ValidateDrawingGroup(group);
+                ValidateMaskBrush(group.OpacityMask, active);
                 if (group.Children is { } children)
                 {
                     foreach (var child in children)
@@ -76,6 +77,25 @@ public sealed partial class SkiaVisualRenderer
         }
     }
 
+    /// <summary>Checks vector mask references before any recursive bounds traversal.</summary>
+    /// <param name="brush">The mask brush.</param>
+    /// <param name="active">The active drawing path.</param>
+    private static void ValidateMaskBrush(Brush? brush, HashSet<Drawing> active)
+    {
+        var drawing = brush switch
+        {
+            DrawingBrush vector => vector.Drawing,
+            ImageBrush { ImageSource: DrawingImage image } => image.Drawing,
+            _ => null,
+        };
+        if (drawing is null)
+        {
+            return;
+        }
+
+        ValidateDrawingGraph(drawing, active);
+    }
+
     /// <summary>Identifies leaf resource types supported by this drawing walker.</summary>
     /// <param name="drawing">The retained resource.</param>
     /// <returns>Whether the resource is a supported leaf type.</returns>
@@ -85,14 +105,13 @@ public sealed partial class SkiaVisualRenderer
     /// <param name="group">The retained group.</param>
     private static void ValidateDrawingGroup(DrawingGroup group)
     {
-        var unsupported = group.OpacityMask is not null
-            || (group.GuidelineSet is { } guidelines && (guidelines.GuidelinesX.Count != 0 || guidelines.GuidelinesY.Count != 0));
+        var unsupported = group.GuidelineSet is { } guidelines && (guidelines.GuidelinesX.Count != 0 || guidelines.GuidelinesY.Count != 0);
         if (!unsupported)
         {
             return;
         }
 
-        throw new NotSupportedException("Drawing-image opacity masks and guidelines are not supported by this backend.");
+        throw new NotSupportedException("Drawing-image guidelines are not supported by this backend.");
     }
 
     /// <summary>Maps a prevalidated drawing's content bounds to its image destination.</summary>
@@ -202,7 +221,7 @@ public sealed partial class SkiaVisualRenderer
             using var opacity = group.Opacity < 1
                 ? new SKPaint { Color = SKColors.White.WithAlpha((byte)Math.Round(Math.Clamp(group.Opacity, 0, 1) * byte.MaxValue)) }
                 : null;
-            if (opacity is not null)
+            if (opacity is not null || group.OpacityMask is not null)
             {
                 _ = canvas.SaveLayer(opacity);
             }
@@ -210,6 +229,11 @@ public sealed partial class SkiaVisualRenderer
             foreach (var child in children)
             {
                 PaintDrawing(canvas, child);
+            }
+
+            if (group.OpacityMask is { } mask)
+            {
+                ApplyOpacityMask(canvas, mask, GetMaskContentBounds(children));
             }
         }
         finally

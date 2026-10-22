@@ -57,7 +57,7 @@ public sealed class DrawDrawingRenderingTests
         DrawingVisual visual = new();
         using (var context = visual.RenderOpen())
         {
-            context.DrawDrawing(new DrawingGroup { OpacityMask = Brushes.Black });
+            context.DrawDrawing(new DrawingGroup { GuidelineSet = new([0], null) });
         }
 
         using var bitmap = new SKBitmap(OutputSize, OutputSize);

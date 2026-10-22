@@ -14,7 +14,11 @@ public partial class DrawingVisual
         var brushes = new HashSet<Brush>(ReferenceEqualityComparer.Instance);
         foreach (var command in commands)
         {
-            if (command is RectangleDrawCommand rectangle)
+            if (command is RPF.Presentation.OpacityMaskDrawCommand mask)
+            {
+                AddBrush(brushes, mask.OpacityMask);
+            }
+            else if (command is RectangleDrawCommand rectangle)
             {
                 AddBrush(brushes, rectangle.Brush);
             }

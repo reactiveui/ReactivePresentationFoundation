@@ -20,6 +20,14 @@ public partial class DrawingRecorder
     }
 
     /// <inheritdoc/>
+    public override void PushOpacityMask(Brush? opacityMask)
+    {
+        VerifyApiNonstructuralChange();
+        opacityMask?.VerifyAccess();
+        RecordState(new OpacityMaskDrawCommand(opacityMask));
+    }
+
+    /// <inheritdoc/>
     public override void PushOpacity(double opacity) => PushOpacity(opacity, null);
 
     /// <inheritdoc/>
@@ -48,7 +56,7 @@ public partial class DrawingRecorder
 
             _stateDepth--;
         }
-        else if (command is ClipDrawCommand or TransformDrawCommand or OpacityDrawCommand or EffectDrawCommand)
+        else if (command is ClipDrawCommand or TransformDrawCommand or OpacityDrawCommand or EffectDrawCommand or OpacityMaskDrawCommand)
         {
             _stateDepth++;
         }

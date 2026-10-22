@@ -14,8 +14,10 @@ public partial class DrawingVisual
 
     /// <summary>Measures commands without publishing a retained drawing or subscribing to resources.</summary>
     /// <param name="commands">The transient drawing commands.</param>
+    /// <param name="start">The first command.</param>
+    /// <param name="count">The command count, or negative for all remaining commands.</param>
     /// <returns>The local geometric ink bounds.</returns>
-    internal static Rect MeasureCommandBounds(IReadOnlyList<DrawCommand> commands) => BuildInkRegions(commands).Bounds;
+    internal static Rect MeasureCommandBounds(IReadOnlyList<DrawCommand> commands, int start = 0, int count = -1) => BuildInkRegions(commands, start, count).Bounds;
 
     /// <summary>Tests the published drawing at a point expressed in local coordinates.</summary>
     /// <param name="point">The local point.</param>
@@ -36,16 +38,20 @@ public partial class DrawingVisual
 
     /// <summary>Builds the immutable ink description published with one retained drawing.</summary>
     /// <param name="commands">The proposed retained drawing commands.</param>
+    /// <param name="start">The first command.</param>
+    /// <param name="count">The command count, or negative for all remaining commands.</param>
     /// <returns>The drawing bounds and hit-test regions.</returns>
-    private static (Rect Bounds, IReadOnlyList<DrawingInkRegion> Regions) BuildInkRegions(IReadOnlyList<DrawCommand> commands)
+    private static (Rect Bounds, IReadOnlyList<DrawingInkRegion> Regions) BuildInkRegions(IReadOnlyList<DrawCommand> commands, int start = 0, int count = -1)
     {
         List<DrawingInkRegion> regions = [];
         List<DrawingClip> clips = [];
         Stack<(Matrix Matrix, int ClipCount)> states = new();
         var matrix = Matrix.Identity;
         var bounds = Rect.Empty;
-        foreach (var command in commands)
+        var end = count < 0 ? commands.Count : start + count;
+        for (var index = start; index < end; index++)
         {
+            var command = commands[index];
             if (TryApplyInkState(command, clips, states, ref matrix))
             {
                 continue;
@@ -98,7 +104,7 @@ public partial class DrawingVisual
             return true;
         }
 
-        if (command is not (RPF.Presentation.OpacityDrawCommand or RPF.Presentation.EffectDrawCommand))
+        if (command is not (RPF.Presentation.OpacityDrawCommand or RPF.Presentation.EffectDrawCommand or RPF.Presentation.OpacityMaskDrawCommand))
         {
             return false;
         }

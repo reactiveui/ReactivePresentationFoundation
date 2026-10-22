@@ -270,7 +270,7 @@ public sealed partial class SkiaVisualRenderer
         {
             PushDrawingOpacity(canvas, opacity);
         }
-        else if (command is EffectDrawCommand)
+        else if (command is EffectDrawCommand or OpacityMaskDrawCommand { OpacityMask: null })
         {
             _ = canvas.Save();
         }
@@ -605,10 +605,7 @@ public sealed partial class SkiaVisualRenderer
         using var drawing = new DrawingRecorder();
         visual.RenderDrawing(drawing);
         drawing.Close();
-        foreach (var command in drawing.Commands)
-        {
-            RenderCommand(canvas, command);
-        }
+        RenderCommands(canvas, drawing.Commands, 0, drawing.Commands.Count);
 
         foreach (var child in visual.DrawingChildren)
         {

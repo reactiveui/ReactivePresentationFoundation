@@ -13,6 +13,26 @@ internal static class DrawingResourceGraph
     /// <param name="drawing">The root resource.</param>
     internal static void Validate(Drawing drawing) => Visit(drawing, [with(comparer: ReferenceEqualityComparer.Instance)]);
 
+    /// <summary>Checks vector mask resources before recursive bounds evaluation.</summary>
+    /// <param name="brush">The mask brush.</param>
+    /// <param name="active">The active drawing path.</param>
+    private static void VisitMask(Brush? brush, HashSet<Drawing> active)
+    {
+        brush?.VerifyAccess();
+        var drawing = brush switch
+        {
+            DrawingBrush vector => vector.Drawing,
+            ImageBrush { ImageSource: DrawingImage image } => image.Drawing,
+            _ => null,
+        };
+        if (drawing is null)
+        {
+            return;
+        }
+
+        Visit(drawing, active);
+    }
+
     /// <summary>Visits a bounded active resource path.</summary>
     /// <param name="drawing">The current resource.</param>
     /// <param name="active">The active path.</param>
@@ -31,7 +51,12 @@ internal static class DrawingResourceGraph
 
         try
         {
-            if (drawing is DrawingGroup group && group.Children is { } children)
+            if (drawing is DrawingGroup group)
+            {
+                VisitMask(group.OpacityMask, active);
+            }
+
+            if (drawing is DrawingGroup { Children: { } children })
             {
                 foreach (var child in children)
                 {

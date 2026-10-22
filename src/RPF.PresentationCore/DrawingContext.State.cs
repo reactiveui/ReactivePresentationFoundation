@@ -12,6 +12,10 @@ public abstract partial class DrawingContext
     /// <param name="transform">The transformation, or null for identity.</param>
     public abstract void PushTransform(Transform transform);
 
+    /// <summary>Pushes an alpha mask over the enclosed drawing content.</summary>
+    /// <param name="opacityMask">The retained mask brush, or null for identity.</param>
+    public abstract void PushOpacityMask(Brush opacityMask);
+
     /// <summary>Pushes a composition opacity.</summary>
     /// <param name="opacity">The composition opacity.</param>
     public abstract void PushOpacity(double opacity);

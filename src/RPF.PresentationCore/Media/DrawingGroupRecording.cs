@@ -54,6 +54,11 @@ internal static class DrawingGroupRecording
             return new() { Transform = transform.Transform };
         }
 
+        if (command is RPF.Presentation.OpacityMaskDrawCommand mask)
+        {
+            return new() { OpacityMask = mask.OpacityMask };
+        }
+
         if (command is RPF.Presentation.EffectDrawCommand effect)
         {
             return new() { BitmapEffect = effect.Effect, BitmapEffectInput = effect.EffectInput };
