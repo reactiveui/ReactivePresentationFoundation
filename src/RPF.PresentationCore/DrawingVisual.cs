@@ -28,6 +28,9 @@ public partial class DrawingVisual : Visual
         }
     }
 
+    /// <summary>Gets the last successfully published commands without rendering the visual.</summary>
+    internal IReadOnlyList<DrawCommand> RetainedDrawingCommands => _drawing;
+
     /// <summary>Opens a drawing transaction that commits when its context closes.</summary>
     /// <returns>The context whose retained commands replace the previous drawing after validation.</returns>
     public DrawingContext RenderOpen()

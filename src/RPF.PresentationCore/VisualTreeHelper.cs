@@ -49,6 +49,26 @@ public static class VisualTreeHelper
         return VisualInkBounds.GetContentBounds(reference);
     }
 
+    /// <summary>Gets a drawing tree representing the visual's retained local content.</summary>
+    /// <param name="reference">The visual whose content is read.</param>
+    /// <returns>A mutable drawing tree, or null when the visual has no retained drawing.</returns>
+#nullable disable annotations
+    public static DrawingGroup GetDrawing(Visual reference)
+#nullable restore annotations
+    {
+        ArgumentNullException.ThrowIfNull(reference);
+        reference.VerifyAccess();
+        IReadOnlyList<DrawCommand>? commands = reference switch
+        {
+            DrawingVisual drawing => drawing.RetainedDrawingCommands,
+            UIElement element => element.RetainedDrawingCommands,
+            _ => null,
+        };
+        return commands is { Count: > 0 }
+            ? new DrawingGroup { Children = DrawingGroupRecording.Build(commands) }
+            : null;
+    }
+
     /// <summary>Gets the union of a visual's local content and transformed descendant bounds.</summary>
     /// <param name="reference">The reference value.</param>
     /// <returns>The computed value.</returns>

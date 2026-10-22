@@ -180,6 +180,9 @@ public partial class UIElement : Media.Visual, IInputElement
         }
     }
 
+    /// <summary>Gets the last completed local recording without invoking the render callback.</summary>
+    internal IReadOnlyList<Media.DrawCommand> RetainedDrawingCommands => _renderCommands;
+
     /// <summary>Gets whether this element is connected directly to a presentation source.</summary>
     internal virtual bool IsPresentationRoot => false;
 
