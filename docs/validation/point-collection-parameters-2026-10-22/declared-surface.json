@@ -1,0 +1,22 @@
+{
+  "scope": "Declared accessible type, field, property, event and method symbols plus explicit interface declarations; excludes custom attributes except params/readonly projections, recursive annotations, assembly identity and runtime behavior",
+  "callerChecks": {
+    "candidate": {
+      "success": true,
+      "errors": []
+    },
+    "reference": {
+      "success": true,
+      "errors": []
+    }
+  },
+  "types": [
+    {
+      "name": "System.Windows.Media.PointCollection",
+      "candidatePresent": true,
+      "referencePresent": true,
+      "missing": [],
+      "extra": []
+    }
+  ]
+}

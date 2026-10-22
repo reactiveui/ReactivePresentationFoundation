@@ -1,5 +1,11 @@
 # Current WPF API parity worklist
 
+The [PointCollection parameter correction](validation/point-collection-parameters-2026-10-22/README.md)
+closes the eleven parameter-name pairs recorded in the preceding poly-segment
+section. Scoped declarations now have zero missing/extra rows; the same named
+caller compiles against RPF and genuine WPF. All 100 selected Linux geometry/drawing
+cases pass. Broader annotations, collection behavior and geometry parity remain open.
+
 The [poly-segment default correction](validation/poly-segment-defaults-2026-10-22/README.md)
 replaces eager local Points assignments with independent Freezable defaults for all
 three poly-segment types. All 98 selected Linux geometry/drawing cases pass. Scoped

@@ -1,6 +1,8 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Diagnostics.CodeAnalysis;
+
 namespace System.Windows.Media;
 
 /// <summary>Provides an owned, freezable collection of Point values.</summary>
@@ -107,13 +109,15 @@ public sealed class PointCollection : Freezable, IList<Point>, System.Collection
     }
 
     /// <summary>Adds a value.</summary>
-    /// <param name="item">The value to add.</param>
-    public void Add(Point item) => Insert(Count, item);
+    /// <param name="value">The value to add.</param>
+    [SuppressMessage("Naming", "SST1318", Justification = "Preserves the genuine WPF parameter name for named callers and metadata.")]
+    public void Add(Point value) => Insert(Count, value);
 
     /// <summary>Inserts a value at the supplied index.</summary>
     /// <param name="index">The zero-based insertion index.</param>
-    /// <param name="item">The value to insert.</param>
-    public void Insert(int index, Point item)
+    /// <param name="value">The value to insert.</param>
+    [SuppressMessage("Naming", "SST1318", Justification = "Preserves the genuine WPF parameter name for named callers and metadata.")]
+    public void Insert(int index, Point value)
     {
         WritePreamble();
         if ((uint)index > (uint)_items.Count)
@@ -121,18 +125,19 @@ public sealed class PointCollection : Freezable, IList<Point>, System.Collection
             throw new ArgumentOutOfRangeException(nameof(index));
         }
 
-        _items.Insert(index, item);
+        _items.Insert(index, value);
         _version++;
         WritePostscript();
     }
 
     /// <summary>Removes a value.</summary>
-    /// <param name="item">The value to remove.</param>
+    /// <param name="value">The value to remove.</param>
     /// <returns>Whether the value was present.</returns>
-    public bool Remove(Point item)
+    [SuppressMessage("Naming", "SST1318", Justification = "Preserves the genuine WPF parameter name for named callers and metadata.")]
+    public bool Remove(Point value)
     {
         WritePreamble();
-        var index = _items.IndexOf(item);
+        var index = _items.IndexOf(value);
         if (index < 0)
         {
             return false;
@@ -162,30 +167,33 @@ public sealed class PointCollection : Freezable, IList<Point>, System.Collection
     }
 
     /// <summary>Determines whether the value is present.</summary>
-    /// <param name="item">The value to find.</param>
+    /// <param name="value">The value to find.</param>
     /// <returns>Whether the value is present.</returns>
-    public bool Contains(Point item)
+    [SuppressMessage("Naming", "SST1318", Justification = "Preserves the genuine WPF parameter name for named callers and metadata.")]
+    public bool Contains(Point value)
     {
         ReadPreamble();
-        return _items.Contains(item);
+        return _items.Contains(value);
     }
 
     /// <summary>Finds the first matching value.</summary>
-    /// <param name="item">The value to find.</param>
+    /// <param name="value">The value to find.</param>
     /// <returns>The first matching index, or negative one.</returns>
-    public int IndexOf(Point item)
+    [SuppressMessage("Naming", "SST1318", Justification = "Preserves the genuine WPF parameter name for named callers and metadata.")]
+    public int IndexOf(Point value)
     {
         ReadPreamble();
-        return _items.IndexOf(item);
+        return _items.IndexOf(value);
     }
 
     /// <summary>Copies the values into an array.</summary>
     /// <param name="array">The destination array.</param>
-    /// <param name="arrayIndex">The starting destination index.</param>
-    public void CopyTo(Point[] array, int arrayIndex)
+    /// <param name="index">The starting destination index.</param>
+    [SuppressMessage("Naming", "SST1318", Justification = "Preserves the genuine WPF parameter name for named callers and metadata.")]
+    public void CopyTo(Point[] array, int index)
     {
         ReadPreamble();
-        _items.CopyTo(array, arrayIndex);
+        _items.CopyTo(array, index);
     }
 
     /// <summary>Enumerates values while checking access and modifications.</summary>
@@ -212,7 +220,8 @@ public sealed class PointCollection : Freezable, IList<Point>, System.Collection
     /// <returns>The formatted values.</returns>
     public string ToString(IFormatProvider? provider) => Format(null, provider);
 
-    string IFormattable.ToString(string? format, IFormatProvider? formatProvider) => Format(format, formatProvider);
+    [SuppressMessage("Naming", "SST1318", Justification = "Preserves the genuine WPF parameter name for named callers and metadata.")]
+    string IFormattable.ToString(string? format, IFormatProvider? provider) => Format(format, provider);
 
     int System.Collections.IList.Add(object? value)
     {
@@ -251,31 +260,39 @@ public sealed class PointCollection : Freezable, IList<Point>, System.Collection
     protected override Freezable CreateInstanceCore() => new PointCollection();
 
     /// <inheritdoc/>
-    protected override void CloneCore(Freezable sourceFreezable)
+    [SuppressMessage("Naming", "CA1725", Justification = "WPF collection overrides use source although Freezable uses sourceFreezable.")]
+    [SuppressMessage("Naming", "SST1318", Justification = "Preserves the genuine WPF collection override parameter name.")]
+    protected override void CloneCore(Freezable source)
     {
-        base.CloneCore(sourceFreezable);
-        CopyItems((PointCollection)sourceFreezable);
+        base.CloneCore(source);
+        CopyItems((PointCollection)source);
     }
 
     /// <inheritdoc/>
-    protected override void CloneCurrentValueCore(Freezable sourceFreezable)
+    [SuppressMessage("Naming", "CA1725", Justification = "WPF collection overrides use source although Freezable uses sourceFreezable.")]
+    [SuppressMessage("Naming", "SST1318", Justification = "Preserves the genuine WPF collection override parameter name.")]
+    protected override void CloneCurrentValueCore(Freezable source)
     {
-        base.CloneCurrentValueCore(sourceFreezable);
-        CopyItems((PointCollection)sourceFreezable);
+        base.CloneCurrentValueCore(source);
+        CopyItems((PointCollection)source);
     }
 
     /// <inheritdoc/>
-    protected override void GetAsFrozenCore(Freezable sourceFreezable)
+    [SuppressMessage("Naming", "CA1725", Justification = "WPF collection overrides use source although Freezable uses sourceFreezable.")]
+    [SuppressMessage("Naming", "SST1318", Justification = "Preserves the genuine WPF collection override parameter name.")]
+    protected override void GetAsFrozenCore(Freezable source)
     {
-        base.GetAsFrozenCore(sourceFreezable);
-        CopyItems((PointCollection)sourceFreezable);
+        base.GetAsFrozenCore(source);
+        CopyItems((PointCollection)source);
     }
 
     /// <inheritdoc/>
-    protected override void GetCurrentValueAsFrozenCore(Freezable sourceFreezable)
+    [SuppressMessage("Naming", "CA1725", Justification = "WPF collection overrides use source although Freezable uses sourceFreezable.")]
+    [SuppressMessage("Naming", "SST1318", Justification = "Preserves the genuine WPF collection override parameter name.")]
+    protected override void GetCurrentValueAsFrozenCore(Freezable source)
     {
-        base.GetCurrentValueAsFrozenCore(sourceFreezable);
-        CopyItems((PointCollection)sourceFreezable);
+        base.GetCurrentValueAsFrozenCore(source);
+        CopyItems((PointCollection)source);
     }
 
     /// <summary>Validates and unboxes a value from the non-generic collection interface.</summary>

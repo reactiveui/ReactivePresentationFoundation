@@ -1,0 +1,53 @@
+{
+  "scope": "Declared accessible type, field, property, event and method symbols plus explicit interface declarations; excludes custom attributes except params/readonly projections, recursive annotations, assembly identity and runtime behavior",
+  "callerChecks": {
+    "candidate": {
+      "success": false,
+      "errors": [
+        "(9,20): error CS1739: The best overload for \u0027Add\u0027 does not have a parameter named \u0027value\u0027",
+        "(10,38): error CS1739: The best overload for \u0027Contains\u0027 does not have a parameter named \u0027value\u0027",
+        "(11,36): error CS1739: The best overload for \u0027IndexOf\u0027 does not have a parameter named \u0027value\u0027",
+        "(12,33): error CS1739: The best overload for \u0027Insert\u0027 does not have a parameter named \u0027value\u0027",
+        "(14,37): error CS1739: The best overload for \u0027CopyTo\u0027 does not have a parameter named \u0027index\u0027",
+        "(15,74): error CS1739: The best overload for \u0027Remove\u0027 does not have a parameter named \u0027value\u0027"
+      ]
+    },
+    "reference": {
+      "success": true,
+      "errors": []
+    }
+  },
+  "types": [
+    {
+      "name": "System.Windows.Media.PointCollection",
+      "candidatePresent": true,
+      "referencePresent": true,
+      "missing": [
+        "method:ExplicitInterfaceImplementation:Private:False:False:False:False:False:readonly=False:string:System.IFormattable.ToString(None:string:format:params=False:default=False:,None:global::System.IFormatProvider:provider:params=False:default=False:):ref=False:refreadonly=False",
+        "method:Ordinary:Protected:False:False:False:True:False:readonly=False:void:CloneCore(None:global::System.Windows.Freezable:source:params=False:default=False:):ref=False:refreadonly=False",
+        "method:Ordinary:Protected:False:False:False:True:False:readonly=False:void:CloneCurrentValueCore(None:global::System.Windows.Freezable:source:params=False:default=False:):ref=False:refreadonly=False",
+        "method:Ordinary:Protected:False:False:False:True:False:readonly=False:void:GetAsFrozenCore(None:global::System.Windows.Freezable:source:params=False:default=False:):ref=False:refreadonly=False",
+        "method:Ordinary:Protected:False:False:False:True:False:readonly=False:void:GetCurrentValueAsFrozenCore(None:global::System.Windows.Freezable:source:params=False:default=False:):ref=False:refreadonly=False",
+        "method:Ordinary:Public:False:False:False:False:False:readonly=False:bool:Contains(None:global::System.Windows.Point:value:params=False:default=False:):ref=False:refreadonly=False",
+        "method:Ordinary:Public:False:False:False:False:False:readonly=False:bool:Remove(None:global::System.Windows.Point:value:params=False:default=False:):ref=False:refreadonly=False",
+        "method:Ordinary:Public:False:False:False:False:False:readonly=False:int:IndexOf(None:global::System.Windows.Point:value:params=False:default=False:):ref=False:refreadonly=False",
+        "method:Ordinary:Public:False:False:False:False:False:readonly=False:void:Add(None:global::System.Windows.Point:value:params=False:default=False:):ref=False:refreadonly=False",
+        "method:Ordinary:Public:False:False:False:False:False:readonly=False:void:CopyTo(None:global::System.Windows.Point[]:array:params=False:default=False:,None:int:index:params=False:default=False:):ref=False:refreadonly=False",
+        "method:Ordinary:Public:False:False:False:False:False:readonly=False:void:Insert(None:int:index:params=False:default=False:,None:global::System.Windows.Point:value:params=False:default=False:):ref=False:refreadonly=False"
+      ],
+      "extra": [
+        "method:ExplicitInterfaceImplementation:Private:False:False:False:False:False:readonly=False:string:System.IFormattable.ToString(None:string:format:params=False:default=False:,None:global::System.IFormatProvider:formatProvider:params=False:default=False:):ref=False:refreadonly=False",
+        "method:Ordinary:Protected:False:False:False:True:False:readonly=False:void:CloneCore(None:global::System.Windows.Freezable:sourceFreezable:params=False:default=False:):ref=False:refreadonly=False",
+        "method:Ordinary:Protected:False:False:False:True:False:readonly=False:void:CloneCurrentValueCore(None:global::System.Windows.Freezable:sourceFreezable:params=False:default=False:):ref=False:refreadonly=False",
+        "method:Ordinary:Protected:False:False:False:True:False:readonly=False:void:GetAsFrozenCore(None:global::System.Windows.Freezable:sourceFreezable:params=False:default=False:):ref=False:refreadonly=False",
+        "method:Ordinary:Protected:False:False:False:True:False:readonly=False:void:GetCurrentValueAsFrozenCore(None:global::System.Windows.Freezable:sourceFreezable:params=False:default=False:):ref=False:refreadonly=False",
+        "method:Ordinary:Public:False:False:False:False:False:readonly=False:bool:Contains(None:global::System.Windows.Point:item:params=False:default=False:):ref=False:refreadonly=False",
+        "method:Ordinary:Public:False:False:False:False:False:readonly=False:bool:Remove(None:global::System.Windows.Point:item:params=False:default=False:):ref=False:refreadonly=False",
+        "method:Ordinary:Public:False:False:False:False:False:readonly=False:int:IndexOf(None:global::System.Windows.Point:item:params=False:default=False:):ref=False:refreadonly=False",
+        "method:Ordinary:Public:False:False:False:False:False:readonly=False:void:Add(None:global::System.Windows.Point:item:params=False:default=False:):ref=False:refreadonly=False",
+        "method:Ordinary:Public:False:False:False:False:False:readonly=False:void:CopyTo(None:global::System.Windows.Point[]:array:params=False:default=False:,None:int:arrayIndex:params=False:default=False:):ref=False:refreadonly=False",
+        "method:Ordinary:Public:False:False:False:False:False:readonly=False:void:Insert(None:int:index:params=False:default=False:,None:global::System.Windows.Point:item:params=False:default=False:):ref=False:refreadonly=False"
+      ]
+    }
+  ]
+}
