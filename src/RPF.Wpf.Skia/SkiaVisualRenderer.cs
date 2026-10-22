@@ -26,6 +26,8 @@ public sealed partial class SkiaVisualRenderer
         ArgumentNullException.ThrowIfNull(canvas);
         visual.VerifyAccess();
         var previousPath = _activeVisuals;
+        var previousRenderer = _activeRenderer;
+        _activeRenderer = this;
         if (_visualBrushDepth == 0)
         {
             _activeVisuals = null;
@@ -38,6 +40,7 @@ public sealed partial class SkiaVisualRenderer
         finally
         {
             _activeVisuals = previousPath;
+            _activeRenderer = previousRenderer;
         }
     }
 
@@ -308,11 +311,6 @@ public sealed partial class SkiaVisualRenderer
     /// <param name="command">The live playback source.</param>
     private static void DrawVideo(SKCanvas canvas, VideoDrawCommand command)
     {
-        if (_visualBrushDepth > 0)
-        {
-            throw new NotSupportedException("VisualBrush video content is not supported by this backend.");
-        }
-
         using var lease = command.AcquireFrame();
         if (lease is null)
         {
@@ -589,11 +587,6 @@ public sealed partial class SkiaVisualRenderer
     /// <returns>Whether a viewport or video command was dispatched.</returns>
     private bool TryDrawNativeFrame(SKCanvas canvas, DrawCommand command)
     {
-        if (_visualBrushDepth > 0 && command is ViewportDrawCommand or VideoDrawCommand)
-        {
-            throw new NotSupportedException("VisualBrush viewport and video content are not supported by this backend.");
-        }
-
         if (command is ViewportDrawCommand viewport)
         {
             DrawViewport(canvas, viewport);

@@ -18,7 +18,7 @@ namespace RPF.Wpf.Skia.Tests;
 
 /// <summary>Verifies actual video raster output and independently retained native frame lifetimes.</summary>
 [NotInParallel]
-public sealed class MediaVideoRenderingTests
+public sealed partial class MediaVideoRenderingTests
 {
     /// <summary>The width and height of the independently allocated source frame.</summary>
     private const int FrameExtent = 4;

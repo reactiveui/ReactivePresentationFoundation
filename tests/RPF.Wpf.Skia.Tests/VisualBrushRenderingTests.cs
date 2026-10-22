@@ -187,13 +187,13 @@ public sealed class VisualBrushRenderingTests
         await Assert.That(recovered.GetPixel(LeftSample, CenterSample)).IsEqualTo(SKColors.Red);
     }
 
-    /// <summary>Rejects unsupported live video through direct and nested drawing paths.</summary>
+    /// <summary>Allows unopened live video through direct and nested drawing paths.</summary>
     /// <param name="nested">Whether video is embedded in a drawing image.</param>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
     [Arguments(false)]
     [Arguments(true)]
-    public async Task VideoRejectsAndRendererRecovers(bool nested)
+    public async Task UnopenedVideoPaintsTransparentAndRendererRecovers(bool nested)
     {
         MediaPlayer player = new();
         DrawingVisual source = new();
@@ -210,10 +210,8 @@ public sealed class VisualBrushRenderingTests
             }
         }
 
-        await Assert.That(() =>
-        {
-            using var rejected = Render(new(source));
-        }).Throws<NotSupportedException>();
+        using var video = Render(new(source));
+        await Assert.That(video.GetPixel(LeftSample, CenterSample).Alpha).IsEqualTo((byte)0);
         using var recovered = Render(new(Source()));
         await Assert.That(recovered.GetPixel(LeftSample, CenterSample)).IsEqualTo(SKColors.Red);
     }

@@ -6,6 +6,8 @@ The [current baseline](api-parity-baseline.md) records 9,604 SDK-signature and 9
 
 ## Current bounded work — 22 October 2026
 
+The [visual-tile live-frame delivery](validation/visual-tile-live-frames-2026-10-22/README.md) enables viewport and direct/nested video content inside VisualBrush tiles under the outer renderer's provider and ownership scope. Forty selected Linux tests pass, covering pixels/alpha, leases, root omission, failure recovery and reentrant rendering. No public API changes are introduced. Hardware GPU/decoder verification and complete platform/composition parity remain open.
+
 The [VisualBrush command-ink bounds delivery](validation/visual-brush-ink-bounds-2026-10-22/README.md) replaces arranged-size source bounds with transient command ink, root clips/offsets, and guarded embedded traversal. Sixty-nine selected Linux tests pass. Existing declarations remain unchanged; complete retained OnRender/hidden-content behavior, arbitrary visual effects/transforms and MIL bounds distinctions remain open.
 
 The [VisualBrush raster-playback delivery](validation/visual-brush-rendering-2026-10-22/README.md) adds supported visual subtree rendering, tile mapping, clipping, opacity and shared brush allocation/recursion guards. Seventy-five selected Linux tests pass, including fourteen new brush/bounds cases and existing viewport, media and focus regressions. Declared API is unchanged. Complete WPF composition/bounds equivalence, external HWND hosting and visual-tile viewport/video support remain open.

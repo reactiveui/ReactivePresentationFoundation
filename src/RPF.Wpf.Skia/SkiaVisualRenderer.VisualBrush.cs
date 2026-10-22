@@ -17,7 +17,11 @@ public sealed partial class SkiaVisualRenderer
     [ThreadStatic]
     private static int _visualBrushDepth;
 
-    /// <summary>Paints a visual without focus adorners or viewport lifetime scopes.</summary>
+    /// <summary>The renderer whose root owns nested brush playback.</summary>
+    [ThreadStatic]
+    private static SkiaVisualRenderer? _activeRenderer;
+
+    /// <summary>Paints a visual within the outer root without focus adorners or new lifetime scopes.</summary>
     /// <param name="canvas">The mapped tile canvas.</param>
     /// <param name="visual">The source visual.</param>
     internal static void PaintBrushVisual(SKCanvas canvas, Visual visual)
@@ -25,7 +29,7 @@ public sealed partial class SkiaVisualRenderer
         _visualBrushDepth++;
         try
         {
-            new SkiaVisualRenderer().RenderVisual(visual, canvas);
+            (_activeRenderer ?? new SkiaVisualRenderer()).RenderVisual(visual, canvas);
         }
         finally
         {
