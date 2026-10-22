@@ -18,6 +18,9 @@ public sealed class BitmapImage : BitmapSource, System.ComponentModel.ISupportIn
     /// <summary>Stores initialization state or image data.</summary>
     private Stream? _streamSource;
 
+    /// <summary>Stores the selected cache option.</summary>
+    private BitmapCacheOption _cacheOption;
+
     /// <summary>Initializes a new instance of the <see cref="BitmapImage"/> class.</summary>
     public BitmapImage() { }
 
@@ -34,43 +37,65 @@ public sealed class BitmapImage : BitmapSource, System.ComponentModel.ISupportIn
     /// <summary>Gets or sets the local source URI during initialization.</summary>
     public Uri? UriSource
     {
-        get => _uriSource; set
+        get
+        {
+            ReadPreamble();
+            return _uriSource;
+        }
+
+        set
         {
             VerifyInitializing();
             _uriSource = value;
+            WritePostscript();
         }
     }
 
     /// <summary>Gets or sets the caller-owned source stream during initialization.</summary>
     public Stream? StreamSource
     {
-        get => _streamSource; set
+        get
+        {
+            ReadPreamble();
+            return _streamSource;
+        }
+
+        set
         {
             VerifyInitializing();
             _streamSource = value;
+            WritePostscript();
         }
     }
 
     /// <summary>Gets or sets the cache option. All modes eagerly snapshot the input.</summary>
     public BitmapCacheOption CacheOption
     {
-        get;
+        get
+        {
+            ReadPreamble();
+            return _cacheOption;
+        }
+
         set
         {
             VerifyInitializing();
-            field = value;
+            _cacheOption = value;
+            WritePostscript();
         }
     }
 
     /// <inheritdoc/>
     public void BeginInit()
     {
+        WritePreamble();
         if (_initializing || _initialized)
         {
             throw new InvalidOperationException("A bitmap can only be initialized once.");
         }
 
         _initializing = true;
+        WritePostscript();
     }
 
     /// <inheritdoc/>
@@ -104,11 +129,58 @@ public sealed class BitmapImage : BitmapSource, System.ComponentModel.ISupportIn
         _streamSource = null;
         _initializing = false;
         _initialized = true;
+        WritePostscript();
+    }
+
+    /// <inheritdoc/>
+    protected override Freezable CreateInstanceCore() => new BitmapImage();
+
+    /// <inheritdoc/>
+    protected override void CloneCore(Freezable sourceFreezable)
+    {
+        base.CloneCore(sourceFreezable);
+        CopyInitialization((BitmapImage)sourceFreezable);
+    }
+
+    /// <inheritdoc/>
+    protected override void CloneCurrentValueCore(Freezable sourceFreezable)
+    {
+        base.CloneCurrentValueCore(sourceFreezable);
+        CopyInitialization((BitmapImage)sourceFreezable);
+    }
+
+    /// <inheritdoc/>
+    protected override void GetAsFrozenCore(Freezable sourceFreezable)
+    {
+        base.GetAsFrozenCore(sourceFreezable);
+        CopyInitialization((BitmapImage)sourceFreezable);
+    }
+
+    /// <inheritdoc/>
+    protected override void GetCurrentValueAsFrozenCore(Freezable sourceFreezable)
+    {
+        base.GetCurrentValueAsFrozenCore(sourceFreezable);
+        CopyInitialization((BitmapImage)sourceFreezable);
+    }
+
+    /// <inheritdoc/>
+    protected override bool FreezeCore(bool isChecking) => !_initializing && base.FreezeCore(isChecking);
+
+    /// <summary>Copies source configuration alongside the bitmap snapshot.</summary>
+    /// <param name="source">The source bitmap.</param>
+    private void CopyInitialization(BitmapImage source)
+    {
+        _initializing = source._initializing;
+        _initialized = source._initialized;
+        _uriSource = source._uriSource;
+        _streamSource = source._streamSource;
+        _cacheOption = source._cacheOption;
     }
 
     /// <summary>Checks that initialization is active.</summary>
     private void VerifyInitializing()
     {
+        WritePreamble();
         if (_initializing && !_initialized)
         {
             return;

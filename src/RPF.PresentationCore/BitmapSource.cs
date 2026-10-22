@@ -35,8 +35,6 @@ public class BitmapSource : ImageSource
         PixelHeight = pixelHeight;
         DpiX = dpiX;
         DpiY = dpiY;
-        Width = pixelWidth * DefaultDpi / dpiX;
-        Height = pixelHeight * DefaultDpi / dpiY;
         _hasData = true;
     }
 
@@ -52,6 +50,36 @@ public class BitmapSource : ImageSource
     /// <summary>Initializes a new instance of the <see cref="BitmapSource"/> class.</summary>
     protected BitmapSource()
     {
+    }
+
+    /// <inheritdoc/>
+    public override double Width
+    {
+        get
+        {
+            ReadPreamble();
+            return PixelsToDIPs(DpiX, PixelWidth);
+        }
+    }
+
+    /// <inheritdoc/>
+    public override double Height
+    {
+        get
+        {
+            ReadPreamble();
+            return PixelsToDIPs(DpiY, PixelHeight);
+        }
+    }
+
+    /// <inheritdoc/>
+    public override ImageMetadata? Metadata
+    {
+        get
+        {
+            ReadPreamble();
+            return null;
+        }
     }
 
     /// <summary>Gets the width in pixels.</summary>
@@ -73,25 +101,67 @@ public class BitmapSource : ImageSource
 
     /// <summary>Returns a copy of the encoded data.</summary>
     /// <returns>The independent byte array.</returns>
-    public byte[] GetEncodedBytes() => (byte[])_encodedBytes.Clone();
+    public byte[] GetEncodedBytes()
+    {
+        ReadPreamble();
+        return (byte[])_encodedBytes.Clone();
+    }
+
+    /// <inheritdoc/>
+    protected override Freezable CreateInstanceCore() => new BitmapSource();
+
+    /// <inheritdoc/>
+    protected override void CloneCore(Freezable sourceFreezable)
+    {
+        base.CloneCore(sourceFreezable);
+        CopySnapshot((BitmapSource)sourceFreezable);
+    }
+
+    /// <inheritdoc/>
+    protected override void CloneCurrentValueCore(Freezable sourceFreezable)
+    {
+        base.CloneCurrentValueCore(sourceFreezable);
+        CopySnapshot((BitmapSource)sourceFreezable);
+    }
+
+    /// <inheritdoc/>
+    protected override void GetAsFrozenCore(Freezable sourceFreezable)
+    {
+        base.GetAsFrozenCore(sourceFreezable);
+        CopySnapshot((BitmapSource)sourceFreezable);
+    }
+
+    /// <inheritdoc/>
+    protected override void GetCurrentValueAsFrozenCore(Freezable sourceFreezable)
+    {
+        base.GetCurrentValueAsFrozenCore(sourceFreezable);
+        CopySnapshot((BitmapSource)sourceFreezable);
+    }
 
     /// <summary>Copies an initialized snapshot into a derived bitmap.</summary>
     /// <param name="source">The decoded snapshot.</param>
     protected void InitializeFrom(BitmapSource source)
     {
         ArgumentNullException.ThrowIfNull(source);
+        WritePreamble();
         if (_hasData)
         {
             throw new InvalidOperationException("A bitmap snapshot cannot be replaced.");
         }
 
+        CopySnapshot(source);
+        WritePostscript();
+    }
+
+    /// <summary>Copies the independently owned snapshot and initialization state.</summary>
+    /// <param name="source">The source snapshot.</param>
+    private void CopySnapshot(BitmapSource source)
+    {
         _encodedBytes = source.GetEncodedBytes();
         PixelWidth = source.PixelWidth;
         PixelHeight = source.PixelHeight;
         DpiX = source.DpiX;
         DpiY = source.DpiY;
-        Width = source.Width;
-        Height = source.Height;
-        _hasData = true;
+        _hasData = source._hasData;
     }
 }
