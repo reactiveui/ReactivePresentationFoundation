@@ -1,0 +1,23 @@
+{
+  "success": true,
+  "libraryCompiledAgainst": "Microsoft.WindowsDesktop.App.Ref 10.0.13",
+  "unchangedBinary": true,
+  "runtime": "10.0.13",
+  "expectedIdentity": "PresentationCore, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+  "checks": [
+    {
+      "width": 17.25,
+      "style": "TrailingCharacter",
+      "length": 1,
+      "actualIdentity": "PresentationCore, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+      "retainedSymbol": true
+    },
+    {
+      "width": 17.25,
+      "style": "TrailingWord",
+      "length": 1,
+      "actualIdentity": "PresentationCore, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+      "retainedSymbol": true
+    }
+  ]
+}
