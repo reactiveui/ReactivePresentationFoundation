@@ -1,0 +1,26 @@
+{
+  "scope": "Declared accessible type, field, property, event and method symbols plus explicit interface declarations; excludes custom attributes except params/readonly projections, recursive annotations, assembly identity and runtime behavior",
+  "types": [
+    {
+      "name": "System.Windows.Media.RenderOptions",
+      "candidatePresent": true,
+      "referencePresent": true,
+      "missing": [],
+      "extra": []
+    },
+    {
+      "name": "System.Windows.Media.TextOptions",
+      "candidatePresent": true,
+      "referencePresent": true,
+      "missing": [],
+      "extra": []
+    },
+    {
+      "name": "System.Windows.Media.VideoDrawing",
+      "candidatePresent": true,
+      "referencePresent": true,
+      "missing": [],
+      "extra": []
+    }
+  ]
+}
