@@ -9,9 +9,6 @@ namespace System.Windows.Markup;
 /// <summary>Associates an XML namespace with an assembly and a CLR namespace.</summary>
 public class NamespaceMapEntry
 {
-    /// <summary>The path captured when an implicit namespace binding was created.</summary>
-    private readonly string _assemblyPath;
-
     /// <summary>The first assigned XML namespace.</summary>
     private string _xmlNamespace;
 
@@ -51,7 +48,7 @@ public class NamespaceMapEntry
     internal NamespaceMapEntry(string xmlNamespace, string assemblyName, string clrNamespace, string assemblyPath)
         : this(xmlNamespace, assemblyName, clrNamespace)
     {
-        _assemblyPath = assemblyPath;
+        AssemblyPath = assemblyPath;
     }
 
     /// <summary>Gets or sets the XML namespace. Only its first assignment is retained.</summary>
@@ -87,13 +84,16 @@ public class NamespaceMapEntry
         }
     }
 
+    /// <summary>Gets or sets the captured assembly path.</summary>
+    internal string AssemblyPath { get; set; }
+
     /// <summary>Loads and retains the assembly associated with this mapping.</summary>
     /// <returns>The assembly, or null for an unresolved identity.</returns>
     internal Assembly GetAssembly()
     {
         if (_assembly is null && _assemblyName.Length > 0)
         {
-            _assembly = XamlTypeMapper.LoadAssembly(_assemblyName, _assemblyPath);
+            _assembly = XamlTypeMapper.LoadAssembly(_assemblyName, AssemblyPath);
         }
 
         return _assembly;
