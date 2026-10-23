@@ -144,7 +144,9 @@
         "tests/RPF.Sdk.Tests/CompiledBinding",
         "docs/compiled-bindings.md",
         "tests/RPF.Presentation.Tests/",
-        "src/RPF.PresentationFramework/"
+        "src/RPF.PresentationFramework/",
+        "tools/RPF.BuildTools/AgentWork.cs",
+        "tests/RPF.Sdk.Tests/AgentWorkTests"
       ]
     }
   ]

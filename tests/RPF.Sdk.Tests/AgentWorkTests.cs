@@ -7,7 +7,7 @@ using RPF.BuildTools;
 namespace RPF.Sdk.Tests;
 
 /// <summary>Checks isolated durable work coordination, including real process contention.</summary>
-public sealed class AgentWorkTests
+public sealed partial class AgentWorkTests
 {
     /// <summary>Tracked queue filename.</summary>
     private const string QueueFile = "work-items.json";

@@ -107,7 +107,7 @@ public sealed class AgentWork
 
         _ = Git("cat-file", "-e", $"{commit}^{{commit}}");
         _ = Git("merge-base", "--is-ancestor", commit, "HEAD");
-        foreach (var path in Git("diff-tree", "--root", "--no-commit-id", "--name-only", "-r", commit).Split('\n', StringSplitOptions.RemoveEmptyEntries))
+        foreach (var path in Git("diff-tree", "--root", "--no-commit-id", "--name-only", "--diff-merges=first-parent", "-r", commit).Split('\n', StringSplitOptions.RemoveEmptyEntries))
         {
             foreach (var scope in target["scopes"]!.AsArray())
             {

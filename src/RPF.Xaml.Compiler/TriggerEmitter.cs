@@ -179,14 +179,39 @@ internal sealed class TriggerEmitter
         _resources.ValidateAttributes(element, []);
         foreach (var condition in element.Elements())
         {
-            if (condition.Name.LocalName != "Condition" || condition.HasElements)
+            if (condition.Name.LocalName != "Condition" || (!data && condition.HasElements))
             {
                 throw _syntax.Error(condition, "Conditions requires scalar Condition declarations.");
             }
 
+            ValidateConditionContent(condition, data);
             _resources.ValidateAttributes(condition, data ? [BindingAttribute, ValueAttribute, SourceNameAttribute] : [PropertyAttribute, ValueAttribute, SourceNameAttribute]);
             var comparison = ConditionComparison(condition, dictionary, target, names, data).Replace("; ", ", ", StringComparison.Ordinal);
             Append($"{variable}.Conditions.Add(new global::System.Windows.Condition {{ {comparison} }});");
+        }
+    }
+
+    /// <summary>Validates the supported binding property and whitespace within a data condition.</summary>
+    /// <param name="condition">The condition declaration.</param>
+    /// <param name="data">Whether the condition uses a binding.</param>
+    private void ValidateConditionContent(XamlElement condition, bool data)
+    {
+        if (!data)
+        {
+            return;
+        }
+
+        foreach (var node in condition.Nodes())
+        {
+            if (node is XamlElement child && child.Name.LocalName != "Condition.Binding")
+            {
+                throw _syntax.Error(child, "Data conditions support only Condition.Binding child declarations.");
+            }
+
+            if (node is XamlText text && !string.IsNullOrWhiteSpace(text.Value))
+            {
+                throw _syntax.Error(text, "Data conditions cannot contain text.");
+            }
         }
     }
 
@@ -202,7 +227,7 @@ internal sealed class TriggerEmitter
         var sourceName = condition.Attribute(SourceNameAttribute);
         if (sourceName is null)
         {
-            return Comparison(condition, dictionary, target, data);
+            return Comparison(condition, dictionary, target, data, names is not null);
         }
 
         if (data && sourceName.Value.Length != 0)
@@ -211,7 +236,7 @@ internal sealed class TriggerEmitter
         }
 
         var sourceTarget = data ? target : NamedSourceTarget(sourceName, names);
-        return $"{Comparison(condition, dictionary, sourceTarget, data)}; SourceName = {XamlSyntax.Quote(sourceName.Value)}";
+        return $"{Comparison(condition, dictionary, sourceTarget, data, names is not null)}; SourceName = {XamlSyntax.Quote(sourceName.Value)}";
     }
 
     /// <summary>Compiles the observed property or binding and comparison value.</summary>
@@ -226,9 +251,7 @@ internal sealed class TriggerEmitter
         var value = Required(element, ValueAttribute);
         if (data)
         {
-            var binding = element.Name.LocalName == "DataTrigger"
-                ? DataTriggerBinding(element, dictionary, template)
-                : new BindingMarkupParser(_syntax).Parse(Required(element, BindingAttribute), $"{dictionary}[{{0}}]");
+            var binding = ComparisonBinding(element, dictionary, template);
             if (value.Value.StartsWith('{'))
             {
                 throw _syntax.Error(value, "Data trigger values require a scalar literal.");
@@ -259,30 +282,31 @@ internal sealed class TriggerEmitter
         return $"Property = {owner}.{name}Property; Value = {literal}";
     }
 
-    /// <summary>Compiles the single attribute or object assignment to DataTrigger.Binding.</summary>
-    /// <param name="trigger">The data trigger declaration.</param>
+    /// <summary>Compiles the single attribute or object assignment to a comparison binding.</summary>
+    /// <param name="trigger">The data comparison declaration.</param>
     /// <param name="dictionary">The resource lookup dictionary.</param>
     /// <param name="template">Whether binding rule objects belong to template content.</param>
     /// <returns>The binding expression or emitted object variable.</returns>
-    private string DataTriggerBinding(XamlElement trigger, string dictionary, bool template)
+    private string ComparisonBinding(XamlElement trigger, string dictionary, bool template)
     {
-        var property = FindDataTriggerBindingProperty(trigger);
-        var lookup = $"{dictionary}[{{0}}]";
+        var propertyName = XamlName.Get($"{trigger.Name.LocalName}.Binding", XamlTypes.PresentationNamespace);
+        var property = FindBindingProperty(trigger, propertyName);
+        var lookup = BindingLookup(trigger, dictionary);
         if (property is null)
         {
             return new BindingMarkupParser(_syntax).Parse(Required(trigger, BindingAttribute), lookup);
         }
 
-        _syntax.RejectAttributes(property, "DataTrigger.Binding cannot contain attributes.");
+        _syntax.RejectAttributes(property, $"{propertyName.LocalName} cannot contain attributes.");
         foreach (var node in property.Nodes())
         {
             if (node is XamlText text && !string.IsNullOrWhiteSpace(text.Value))
             {
-                throw _syntax.Error(text, "DataTrigger.Binding cannot contain text.");
+                throw _syntax.Error(text, $"{propertyName.LocalName} cannot contain text.");
             }
         }
 
-        var binding = _syntax.SingleChild(property, "DataTrigger.Binding requires exactly one Binding or MultiBinding object.");
+        var binding = _syntax.SingleChild(property, $"{propertyName.LocalName} requires exactly one Binding or MultiBinding object.");
         if (binding.Name == BindingName)
         {
             return new BindingElementEmitter(_syntax, _emitter).EmitObject(binding, lookup, allowKey: false, template);
@@ -290,36 +314,53 @@ internal sealed class TriggerEmitter
 
         return binding.Name == MultiBindingName
             ? new MultiBindingElementEmitter(_syntax, _emitter).EmitObject(binding, lookup, allowKey: false, template)
-            : throw _syntax.Error(binding, "DataTrigger.Binding requires a presentation Binding or MultiBinding object.");
+            : throw _syntax.Error(binding, $"{propertyName.LocalName} requires a presentation Binding or MultiBinding object.");
     }
 
     /// <summary>Finds a single canonical property assignment and rejects duplicates.</summary>
-    /// <param name="trigger">The data trigger declaration.</param>
+    /// <param name="trigger">The comparison declaration.</param>
+    /// <param name="propertyName">The canonical binding property name.</param>
     /// <returns>The property assignment, or null for attribute syntax.</returns>
-    private XamlElement? FindDataTriggerBindingProperty(XamlElement trigger)
+    private XamlElement? FindBindingProperty(XamlElement trigger, XamlName propertyName)
     {
         XamlElement? property = null;
         foreach (var child in trigger.Elements())
         {
-            if (child.Name.LocalName != DataTriggerBindingName.LocalName)
+            if (child.Name.LocalName != propertyName.LocalName)
             {
                 continue;
             }
 
-            if (child.Name != DataTriggerBindingName)
+            if (child.Name != propertyName)
             {
-                throw _syntax.Error(child, "DataTrigger.Binding requires the presentation namespace.");
+                throw _syntax.Error(child, $"{propertyName.LocalName} requires the presentation namespace.");
             }
 
             if (property is not null || trigger.Attribute(BindingAttribute) is not null)
             {
-                throw _syntax.Error(child, "DataTrigger.Binding can be assigned only once.");
+                throw _syntax.Error(child, $"{propertyName.LocalName} can be assigned only once.");
             }
 
             property = child;
         }
 
         return property;
+    }
+
+    /// <summary>Captures lexical resources before generated framework ancestors are attached.</summary>
+    /// <param name="element">The binding's comparison declaration.</param>
+    /// <param name="dictionary">The fallback resource dictionary.</param>
+    /// <returns>A resource lookup containing a quoted-key placeholder.</returns>
+    private string BindingLookup(XamlElement element, string dictionary)
+    {
+        if (_emitter.SceneLookup(element, "resourceKey") is not { } lookup)
+        {
+            return $"{dictionary}[{{0}}]";
+        }
+
+        var function = _emitter.NextVariable();
+        Append($"object {function}(object resourceKey) => ({lookup})!;");
+        return $"{function}({{0}})";
     }
 
     /// <summary>Requires an attribute with source diagnostics.</summary>

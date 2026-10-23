@@ -33,7 +33,10 @@ internal sealed class ConditionBindingObserver : IDisposable
     /// <summary>Tracks source changes occurring inside application converters.</summary>
     private ulong _revision;
 
-    /// <summary>Retains the last aggregate when a converter returns DoNothing.</summary>
+    /// <summary>Identifies the last settled single-binding transfer, including retained DoNothing.</summary>
+    private ulong? _singleTransferRevision;
+
+    /// <summary>Retains the last transferred value when a converter returns DoNothing.</summary>
     private object? _value;
 
     /// <summary>Initializes a new instance of the <see cref="ConditionBindingObserver"/> class.</summary>
@@ -132,7 +135,7 @@ internal sealed class ConditionBindingObserver : IDisposable
         _initialized = true;
     }
 
-    /// <summary>Reads the historical single-binding value or a current aggregate transfer.</summary>
+    /// <summary>Reads a current object transfer while retaining settled values during callbacks.</summary>
     /// <returns>The converted condition value.</returns>
     internal object? ReadValue()
     {
@@ -141,18 +144,10 @@ internal sealed class ConditionBindingObserver : IDisposable
             return _value;
         }
 
-        if (_binding is Data.Binding single)
-        {
-            var value = _leaves[0].RawValue;
-            return single.Converter is { } converter
-                ? converter.Convert(value, typeof(object), single.ConverterParameter, single.ConverterCulture ?? Globalization.CultureInfo.CurrentCulture)
-                : value;
-        }
-
         _reading = true;
         try
         {
-            return ReadAggregate((Data.MultiBinding)_binding);
+            return _binding is Data.Binding single ? ReadSingle(single) : ReadAggregate((Data.MultiBinding)_binding);
         }
         finally
         {
@@ -181,7 +176,7 @@ internal sealed class ConditionBindingObserver : IDisposable
     /// <summary>Recognizes CLR, database and SQL null values under the canonical binding contract.</summary>
     /// <param name="value">The value transferred by a source or converter.</param>
     /// <returns>Whether the value represents null.</returns>
-    private static bool IsNullValue(object? value) => value is null or DBNull || value is global::System.Data.SqlTypes.INullable { IsNull: true };
+    private static bool IsNullValue(object? value) => value is null || Convert.IsDBNull(value) || value is global::System.Data.SqlTypes.INullable { IsNull: true };
 
     /// <summary>Applies aggregate fallback and null policies after successful object conversion.</summary>
     /// <param name="multi">The parent definition.</param>
@@ -197,6 +192,28 @@ internal sealed class ConditionBindingObserver : IDisposable
         return IsNullValue(value) && !ReferenceEquals(multi.TargetNullValue, DependencyProperty.UnsetValue) ? multi.TargetNullValue : value;
     }
 
+    /// <summary>Applies single-binding null conversion before sentinel and fallback handling.</summary>
+    /// <param name="single">The condition definition.</param>
+    /// <param name="value">The source or converted value.</param>
+    /// <returns>The transferred object value.</returns>
+    private static object? ResolveSingleValue(Data.Binding single, object? value)
+    {
+        if (!ReferenceEquals(value, DependencyProperty.UnsetValue))
+        {
+            if (!ReferenceEquals(single.TargetNullValue, DependencyProperty.UnsetValue) && IsNullValue(value))
+            {
+                return single.TargetNullValue;
+            }
+
+            if (ReferenceEquals(value, DBNull.Value) && single.Converter is null)
+            {
+                value = DependencyProperty.UnsetValue;
+            }
+        }
+
+        return value;
+    }
+
     /// <summary>Retains one context-aware leaf before source observation can invoke application code.</summary>
     /// <param name="binding">The child definition.</param>
     private void AddLeaf(Data.Binding binding)
@@ -204,6 +221,67 @@ internal sealed class ConditionBindingObserver : IDisposable
         var leaf = new Leaf(binding);
         _leaves.Add(leaf);
         leaf.Initialize(_target, SourceChanged);
+    }
+
+    /// <summary>Evaluates a single binding using the untargeted object contract.</summary>
+    /// <param name="single">The condition definition.</param>
+    /// <returns>The retained current condition value.</returns>
+    private object? ReadSingle(Data.Binding single)
+    {
+        if (_singleTransferRevision == _revision)
+        {
+            return _value;
+        }
+
+        for (var pass = 0; pass < TransferPassLimit && !_disposed; pass++)
+        {
+            var revision = _revision;
+            var value = _leaves[0].RawValue;
+            if (!ReferenceEquals(value, DependencyProperty.UnsetValue) && single.Converter is { } converter)
+            {
+                value = converter.Convert(value, typeof(object), single.ConverterParameter, single.ConverterCulture ?? Globalization.CultureInfo.CurrentCulture);
+            }
+
+            if (TryTransferSingle(single, value, revision))
+            {
+                return _value;
+            }
+        }
+
+        return _disposed ? _value : throw new InvalidOperationException("Condition Binding source changes did not settle within the supported transfer limit.");
+    }
+
+    /// <summary>Publishes a single transfer only while its source revision remains current.</summary>
+    /// <param name="single">The condition definition.</param>
+    /// <param name="value">The source or converted value.</param>
+    /// <param name="revision">The revision before application conversion.</param>
+    /// <returns>Whether this pass settled without invalidation.</returns>
+    private bool TryTransferSingle(Data.Binding single, object? value, ulong revision)
+    {
+        if (_disposed || revision != _revision)
+        {
+            return false;
+        }
+
+        var resolved = ResolveSingleValue(single, value);
+        if (_disposed || revision != _revision)
+        {
+            return false;
+        }
+
+        _singleTransferRevision = revision;
+        if (ReferenceEquals(resolved, Data.Binding.DoNothing))
+        {
+            return true;
+        }
+
+        if (ReferenceEquals(resolved, DependencyProperty.UnsetValue))
+        {
+            resolved = ReferenceEquals(single.FallbackValue, DependencyProperty.UnsetValue) ? null : single.FallbackValue;
+        }
+
+        _value = resolved;
+        return true;
     }
 
     /// <summary>Evaluates an untargeted aggregate using the object target contract.</summary>
@@ -307,7 +385,7 @@ internal sealed class ConditionBindingObserver : IDisposable
         /// <summary>Tracks retirement during application-owned source registration.</summary>
         private bool _disposed;
 
-        /// <summary>Gets the unmodified source value used by historical single-binding triggers.</summary>
+        /// <summary>Gets the unmodified source value before binding transfer policies.</summary>
         internal object? RawValue => _observer!.Value;
 
         /// <inheritdoc/>
