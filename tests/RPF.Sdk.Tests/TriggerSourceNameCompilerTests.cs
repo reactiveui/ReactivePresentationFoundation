@@ -102,14 +102,13 @@ public sealed class TriggerSourceNameCompilerTests
         await Assert.That(exception.Message).Contains("Trigger SourceName requires a named template element.");
     }
 
-    /// <summary>Leaves named sources unsupported on binding and multi-condition declarations.</summary>
+    /// <summary>Leaves named sources unsupported on binding and multi-trigger declarations.</summary>
     /// <param name="trigger">The unsupported trigger declaration.</param>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
     [Arguments("<DataTrigger SourceName=\"Chrome\" Binding=\"{Binding Ready}\" Value=\"True\" />")]
     [Arguments("<MultiTrigger SourceName=\"Chrome\" />")]
     [Arguments("<MultiDataTrigger SourceName=\"Chrome\" />")]
-    [Arguments("<MultiTrigger><MultiTrigger.Conditions><Condition SourceName=\"Chrome\" Property=\"Opacity\" Value=\"1\" /></MultiTrigger.Conditions></MultiTrigger>")]
     public async Task RejectsSourcesOnOtherTriggerShapes(string trigger)
     {
         var resource = $"<ControlTemplate x:Key=\"T\" TargetType=\"Button\"><Border x:Name=\"Chrome\" /><ControlTemplate.Triggers>{trigger}</ControlTemplate.Triggers></ControlTemplate>";

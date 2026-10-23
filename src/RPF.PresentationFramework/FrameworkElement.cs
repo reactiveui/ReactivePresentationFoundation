@@ -95,6 +95,15 @@ public partial class FrameworkElement : UIElement
     /// <summary>Stores the currently observed style.</summary>
     private Style? _observedStyle;
 
+    /// <summary>Tracks failures from retiring observations during a local style application.</summary>
+    private StyleApplication? _styleApplication;
+
+    /// <summary>Identifies the latest explicit style request across application callbacks.</summary>
+    private ulong _styleRequest;
+
+    /// <summary>Defers implicit resource refresh until a local style mutation has published its value.</summary>
+    private bool _publishingLocalStyle;
+
     /// <summary>Stores the composed trigger evaluator.</summary>
     private StyleTriggerEvaluator? _triggerEvaluator;
 
@@ -537,7 +546,7 @@ public partial class FrameworkElement : UIElement
         ArgumentNullException.ThrowIfNull(dp);
         VerifyAccess();
         EnsureResourceSubscription();
-        if (!_admittingResourceStyle && (!_resourcesResolved || _resourceVersion != ResourceDictionary.GetVersion() || HasInvalidResourceExpression))
+        if (!_admittingResourceStyle && !_publishingLocalStyle && (!_resourcesResolved || _resourceVersion != ResourceDictionary.GetVersion() || HasInvalidResourceExpression))
         {
             RefreshResources(false);
         }
@@ -561,18 +570,7 @@ public partial class FrameworkElement : UIElement
         VerifyAccess();
         if (value is ResourceReferenceExpression)
         {
-            var previousAdmission = _admittingResourceStyle;
-            _admittingResourceStyle |= ReferenceEquals(dp, StyleProperty);
-            try
-            {
-                base.SetValueCore(dp, value);
-            }
-            finally
-            {
-                _admittingResourceStyle = previousAdmission;
-                RemoveDetachedBinding(dp);
-            }
-
+            SetResourceReferenceValue(dp, value);
             return;
         }
 
@@ -623,9 +621,14 @@ public partial class FrameworkElement : UIElement
             RemoveBinding(dp);
         }
 
-        var previous = GetValue(dp);
+        var previous = ReferenceEquals(dp, StyleProperty) ? base.GetValueCore(dp) : GetValue(dp);
         var wasLocal = HasLocalValue(dp);
-        base.ClearValueCore(dp);
+        if (ReferenceEquals(dp, StyleProperty))
+        {
+            _styleRequest++;
+        }
+
+        ClearLocalValueWithStylePublication(dp);
         RefreshResources();
         if (!wasLocal || !ReferenceEquals(dp, DataContextProperty) || !Equals(previous, GetValue(dp)))
         {
@@ -904,6 +907,36 @@ public partial class FrameworkElement : UIElement
     {
         var previous = base.GetValueCore(StyleProperty);
         var wasLocal = HasLocalValue(StyleProperty);
+        var request = ++_styleRequest;
+        var previousApplication = _styleApplication;
+        var application = new StyleApplication();
+        _styleApplication = application;
+        Runtime.ExceptionServices.ExceptionDispatchInfo? failure = null;
+        try
+        {
+            PublishLocalStyle(value, validated);
+            RefreshResources();
+        }
+        catch (Exception exception)
+        {
+            failure = application.RetirementFailure ?? Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(exception);
+            RestoreFailedStyle(previous, wasLocal, request, ref failure);
+        }
+        finally
+        {
+            _styleApplication = previousApplication;
+        }
+
+        (failure ?? application.RetirementFailure)?.Throw();
+    }
+
+    /// <summary>Publishes the local style before resource reads may retire the prior observations.</summary>
+    /// <param name="value">The requested local style.</param>
+    /// <param name="validated">Whether registered validation already completed.</param>
+    private void PublishLocalStyle(object? value, bool validated)
+    {
+        var previousPublication = _publishingLocalStyle;
+        _publishingLocalStyle = true;
         try
         {
             if (validated)
@@ -914,27 +947,75 @@ public partial class FrameworkElement : UIElement
             {
                 base.SetValueCore(StyleProperty, value);
             }
-
-            RefreshResources();
         }
-        catch
+        finally
         {
-            RestoreStyle(previous, wasLocal);
-            throw;
+            _publishingLocalStyle = previousPublication;
+        }
+    }
+
+    /// <summary>Prevents a style clear's internal reads from refreshing before its publication.</summary>
+    /// <param name="property">The cleared local property.</param>
+    private void ClearLocalValueWithStylePublication(DependencyProperty property)
+    {
+        var previousPublication = _publishingLocalStyle;
+        _publishingLocalStyle |= ReferenceEquals(property, StyleProperty);
+        try
+        {
+            base.ClearValueCore(property);
+        }
+        finally
+        {
+            _publishingLocalStyle = previousPublication;
+        }
+    }
+
+    /// <summary>Publishes resource expressions while fencing pending style admissions.</summary>
+    /// <param name="property">The destination property.</param>
+    /// <param name="value">The resource expression.</param>
+    private void SetResourceReferenceValue(DependencyProperty property, object? value)
+    {
+        var previousAdmission = _admittingResourceStyle;
+        if (ReferenceEquals(property, StyleProperty))
+        {
+            _styleRequest++;
+        }
+
+        _admittingResourceStyle |= ReferenceEquals(property, StyleProperty);
+        try
+        {
+            base.SetValueCore(property, value);
+        }
+        finally
+        {
+            _admittingResourceStyle = previousAdmission;
+            RemoveDetachedBinding(property);
         }
     }
 
     /// <summary>Detaches rejected conditions before publishing the restored style.</summary>
     /// <param name="previous">The previous effective style.</param>
     /// <param name="wasLocal">Whether the previous style was explicitly assigned.</param>
-    private void RestoreStyle(object? previous, bool wasLocal)
+    /// <param name="request">The failed request that still owns restoration.</param>
+    private void RestoreStyle(object? previous, bool wasLocal, ulong request)
     {
         _refreshingResources = true;
         _triggerRefreshPending = false;
+        Runtime.ExceptionServices.ExceptionDispatchInfo? failure = null;
         try
         {
-            ObserveStyle(null);
-            base.SetValueCore(StyleProperty, previous);
+            ObserveStyle(null, ref failure);
+            if (request == _styleRequest)
+            {
+                if (wasLocal)
+                {
+                    base.SetValueCore(StyleProperty, previous);
+                }
+                else
+                {
+                    base.ClearValueCore(StyleProperty);
+                }
+            }
         }
         finally
         {
@@ -942,12 +1023,7 @@ public partial class FrameworkElement : UIElement
         }
 
         RefreshResources();
-        if (wasLocal)
-        {
-            return;
-        }
-
-        base.ClearValueCore(StyleProperty);
+        failure?.Throw();
     }
 
     /// <summary>Performs the notify data context changed operation.</summary>
@@ -1031,6 +1107,36 @@ public partial class FrameworkElement : UIElement
     /// <param name="refreshChildren">Whether a scope mutation requires descendant resolution.</param>
     private void RefreshResources(bool refreshChildren = true)
     {
+        Runtime.ExceptionServices.ExceptionDispatchInfo? failure = null;
+        try
+        {
+            RefreshResourcesCore(refreshChildren, ref failure);
+        }
+        catch (Exception exception)
+        {
+            (failure ?? Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(exception)).Throw();
+        }
+        finally
+        {
+            if (_styleApplication is { } application)
+            {
+                application.RetirementFailure ??= failure;
+            }
+        }
+
+        if (_styleApplication is not null)
+        {
+            return;
+        }
+
+        failure?.Throw();
+    }
+
+    /// <summary>Completes style replacement while retaining independent observation retirement failures.</summary>
+    /// <param name="refreshChildren">Whether descendant resources need refresh.</param>
+    /// <param name="failure">The first retired observation failure.</param>
+    private void RefreshResourcesCore(bool refreshChildren, ref Runtime.ExceptionServices.ExceptionDispatchInfo? failure)
+    {
         EnsureResourceSubscription();
         if (_refreshingResources)
         {
@@ -1057,7 +1163,7 @@ public partial class FrameworkElement : UIElement
             _styleTraversal.Clear();
             Controls.DefaultControlStyle.CollectValues(GetType(), _styleTraversal, _styleSetterValues);
             style?.CollectValues(GetType(), _styleTraversal, _styleSetterValues);
-            ObserveStyle(style);
+            ObserveStyle(style, ref failure);
             _triggerEvaluator?.CollectValues(_styleTriggerValues);
             SetStyleValue(StyleProperty, style);
             ApplyStyleValues(_styleSetterValues, _styledProperties, false);
@@ -1129,22 +1235,33 @@ public partial class FrameworkElement : UIElement
 
     /// <summary>Replaces subscriptions when the selected style changes.</summary>
     /// <param name="style">The selected style.</param>
-    private void ObserveStyle(Style? style)
+    /// <param name="failure">The first observation retirement error.</param>
+    private void ObserveStyle(Style? style, ref Runtime.ExceptionServices.ExceptionDispatchInfo? failure)
     {
         if (ReferenceEquals(style, _observedStyle) && _resourceVersion == ResourceDictionary.GetVersion())
         {
             return;
         }
 
-        _triggerEvaluator?.Detach();
+        var retired = _triggerEvaluator;
         _triggerEvaluator = null;
-        _observedStyle = style;
+        _observedStyle = null;
+        try
+        {
+            retired?.Detach();
+        }
+        catch (Exception exception)
+        {
+            failure ??= Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(exception);
+        }
+
         if (style is null)
         {
             return;
         }
 
         _triggerEvaluator = new(this, style, RequestTriggerRefresh);
+        _observedStyle = style;
     }
 
     /// <summary>Updates one style precedence layer and restores inactive values.</summary>

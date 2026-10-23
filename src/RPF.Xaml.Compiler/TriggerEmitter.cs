@@ -104,12 +104,22 @@ internal sealed class TriggerEmitter
             return target;
         }
 
+        var namedType = NamedSourceTarget(sourceName, names);
+        Append($"{variable}.SourceName = {XamlSyntax.Quote(sourceName.Value)};");
+        return namedType;
+    }
+
+    /// <summary>Resolves an exact name within the owning template's visual scope.</summary>
+    /// <param name="sourceName">The explicit source name.</param>
+    /// <param name="names">The optional template element name map.</param>
+    /// <returns>The source element's declared type.</returns>
+    private string NamedSourceTarget(XamlAttribute sourceName, Dictionary<string, string>? names)
+    {
         if (names is null || !names.TryGetValue(sourceName.Value, out var namedType))
         {
             throw _syntax.Error(sourceName, "Trigger SourceName requires a named template element.");
         }
 
-        Append($"{variable}.SourceName = {XamlSyntax.Quote(sourceName.Value)};");
         return namedType;
     }
 
@@ -130,7 +140,7 @@ internal sealed class TriggerEmitter
         {
             if (multi && child.Name.LocalName == $"{kind}.Conditions")
             {
-                conditionCount += EmitConditions(child, dictionary, variable, target, data);
+                conditionCount += EmitConditions(child, dictionary, variable, target, names, data);
                 continue;
             }
 
@@ -156,9 +166,10 @@ internal sealed class TriggerEmitter
     /// <param name="dictionary">The resource lookup.</param>
     /// <param name="variable">The trigger variable.</param>
     /// <param name="target">The target type.</param>
+    /// <param name="names">The optional template name map.</param>
     /// <param name="data">Whether conditions use bindings.</param>
     /// <returns>The condition count.</returns>
-    private int EmitConditions(XamlElement element, string dictionary, string variable, string target, bool data)
+    private int EmitConditions(XamlElement element, string dictionary, string variable, string target, Dictionary<string, string>? names, bool data)
     {
         _resources.ValidateAttributes(element, []);
         var count = 0;
@@ -169,13 +180,37 @@ internal sealed class TriggerEmitter
                 throw _syntax.Error(condition, "Conditions requires scalar Condition declarations.");
             }
 
-            _resources.ValidateAttributes(condition, data ? [BindingAttribute, ValueAttribute] : [PropertyAttribute, ValueAttribute]);
-            var comparison = Comparison(condition, dictionary, target, data).Replace("; ", ", ", StringComparison.Ordinal);
+            _resources.ValidateAttributes(condition, data ? [BindingAttribute, ValueAttribute, SourceNameAttribute] : [PropertyAttribute, ValueAttribute, SourceNameAttribute]);
+            var comparison = ConditionComparison(condition, dictionary, target, names, data).Replace("; ", ", ", StringComparison.Ordinal);
             Append($"{variable}.Conditions.Add(new global::System.Windows.Condition {{ {comparison} }});");
             count++;
         }
 
         return count;
+    }
+
+    /// <summary>Compiles one condition and preserves its explicit source metadata.</summary>
+    /// <param name="condition">The condition declaration.</param>
+    /// <param name="dictionary">The resource lookup.</param>
+    /// <param name="target">The default dependency property owner.</param>
+    /// <param name="names">The optional template element name map.</param>
+    /// <param name="data">Whether the condition uses a binding.</param>
+    /// <returns>The assignment expressions.</returns>
+    private string ConditionComparison(XamlElement condition, string dictionary, string target, Dictionary<string, string>? names, bool data)
+    {
+        var sourceName = condition.Attribute(SourceNameAttribute);
+        if (sourceName is null)
+        {
+            return Comparison(condition, dictionary, target, data);
+        }
+
+        if (data && sourceName.Value.Length != 0)
+        {
+            throw _syntax.Error(sourceName, "MultiDataTrigger Condition SourceName must be empty or omitted.");
+        }
+
+        var sourceTarget = data ? target : NamedSourceTarget(sourceName, names);
+        return $"{Comparison(condition, dictionary, sourceTarget, data)}; SourceName = {XamlSyntax.Quote(sourceName.Value)}";
     }
 
     /// <summary>Compiles the observed property or binding and comparison value.</summary>

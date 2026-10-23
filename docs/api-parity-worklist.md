@@ -1,5 +1,12 @@
 # Current WPF API parity worklist
 
+The [canonical condition section](compatibility-receipts/condition69/README.md)
+adds exact Condition/ConditionCollection contracts, immutable effective condition
+snapshots, named multi-trigger sources and composite binding observations.
+Style retirement and reentrant publication preserve current ownership. All 976
+selected cases pass across 101 groups, with four strict builds clean. PriorityBinding,
+trigger actions, data-template execution and broader WPF parity remain open.
+
 The [Trigger conversion and named-source section](compatibility-receipts/trigger63/README.md)
 adds canonical Trigger initialization/conversion metadata and working SourceName
 conditions in runtime and compiled control templates. Exact-root authority fences

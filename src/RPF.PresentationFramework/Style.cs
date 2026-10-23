@@ -252,7 +252,7 @@ public partial class Style : Threading.DispatcherObject
     /// <param name = "conditions">The conditions.</param>
     /// <param name = "useBindings">Whether binding sources are required.</param>
     /// <returns>Whether every condition is complete.</returns>
-    private static bool ValidateConditions(Collection<Condition> conditions, bool useBindings)
+    private static bool ValidateConditions(IReadOnlyList<Condition> conditions, bool useBindings)
     {
         foreach (var condition in conditions)
         {
@@ -260,9 +260,14 @@ public partial class Style : Threading.DispatcherObject
             {
                 return false;
             }
+
+            if (useBindings)
+            {
+                ConditionBindingObserver.ValidateDefinition(condition.Binding!);
+            }
         }
 
-        return conditions.Count != 0;
+        return true;
     }
 
     /// <summary>Rejects incomplete triggers before changing the selected style.</summary>
@@ -274,8 +279,8 @@ public partial class Style : Threading.DispatcherObject
         {
             Trigger property => property.Property is not null,
             DataTrigger data => data.Binding is not null,
-            MultiTrigger multi => ValidateConditions(multi.Conditions, false),
-            MultiDataTrigger multi => ValidateConditions(multi.Conditions, true),
+            MultiTrigger multi => ValidateConditions(multi.EffectiveConditions, false),
+            MultiDataTrigger multi => ValidateConditions(multi.EffectiveConditions, true),
             _ => false,
         };
         if (!valid)
@@ -283,7 +288,7 @@ public partial class Style : Threading.DispatcherObject
             throw new InvalidOperationException("A trigger requires complete conditions of a supported type.");
         }
 
-        if (!allowNamedTargets && trigger is Trigger { SourceName: not null })
+        if (!allowNamedTargets && HasNamedSource(trigger))
         {
             throw new InvalidOperationException("Named trigger sources require a control template.");
         }
@@ -292,6 +297,32 @@ public partial class Style : Threading.DispatcherObject
         {
             ValidateTriggerSetter(definition, allowNamedTargets);
         }
+    }
+
+    /// <summary>Reports explicit property source names, including an empty name.</summary>
+    /// <param name="trigger">The validated trigger.</param>
+    /// <returns>Whether a property trigger or one of its conditions declares a source name.</returns>
+    private static bool HasNamedSource(TriggerBase trigger)
+    {
+        if (trigger is Trigger { SourceName: not null })
+        {
+            return true;
+        }
+
+        if (trigger is not MultiTrigger multi)
+        {
+            return false;
+        }
+
+        foreach (var condition in multi.EffectiveConditions)
+        {
+            if (condition.SourceName is not null)
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /// <summary>Rejects named targets in ordinary styles while building shared style tables.</summary>
