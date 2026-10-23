@@ -163,6 +163,24 @@
         "completedUtc": "2026-10-23T22:27:39.6418355\u002B00:00",
         "owner": "codex-merge-main-20261023"
       }
+    },
+    {
+      "id": "priority-binding-parity",
+      "priority": 2,
+      "status": "ready",
+      "title": "Implement canonical PriorityBinding selection, compiler support and definition sealing",
+      "source": "User request for exact WPF parity; work already in flight when upstream coordination instructions arrived",
+      "dependsOn": [
+        "compiled-bindings-nonvisual"
+      ],
+      "scopes": [
+        "src/RPF.PresentationFramework/",
+        "src/RPF.Xaml.Compiler/",
+        "tests/RPF.Presentation.Tests/",
+        "tests/RPF.Sdk.Tests/",
+        "docs/priority-binding-compatibility.md",
+        "docs/compatibility-receipts/priority84/"
+      ]
     }
   ]
 }
