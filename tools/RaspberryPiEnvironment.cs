@@ -325,10 +325,9 @@ namespace RPF.Tools
 
             _ = script.Append("""
         dotnet --version
-        cargo build --locked --release --manifest-path native/rpf-native/Cargo.toml
+        dotnet publish native/rpf-native/Rpf.Native.csproj -c Release -r linux-arm64 -o artifacts/native/linux-arm64 -p:TreatWarningsAsErrors=true
         cargo build --locked --release --manifest-path native/rpf-window/Cargo.toml
         mkdir -p artifacts/native/linux-arm64
-        cp native/rpf-native/target/release/librpf_native.so artifacts/native/linux-arm64/
         cp native/rpf-window/target/release/librpf_window.so artifacts/native/linux-arm64/
         dotnet run tools/BuildServoEngine.cs
         dotnet run tools/BuildServoAdapter.cs

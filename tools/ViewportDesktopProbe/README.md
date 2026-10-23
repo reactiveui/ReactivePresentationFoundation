@@ -6,18 +6,18 @@ The [desktop validation record](../../docs/validation/viewport-desktop/README.md
 
 ## Build and deploy explicitly
 
-Use the SDK selected by the repository's `global.json` and install the .NET 10 runtime. Building the native components requires Rust/Cargo and the platform linker. On Linux, provide X11/Wayland development/runtime libraries for the window backend and a working Vulkan loader/driver for the viewport engine. The recorded desktop run used Xvfb and Mesa Lavapipe; a software driver exercises native rendering without establishing hardware performance.
+Use the SDK selected by the repository's `global.json` and install the .NET 10 runtime. Building the native components requires the .NET Native AOT prerequisites, Rust/Cargo and the platform linker. On Linux, provide X11/Wayland development/runtime libraries for the window backend and a working Vulkan loader/driver for the viewport engine. The recorded desktop run used Xvfb and Mesa Lavapipe; a software driver exercises native rendering without establishing hardware performance.
 
 From the repository root, build native payloads and publish this explicit tool for the host RID:
 
 ```sh
-cargo build --locked --release --manifest-path native/rpf-native/Cargo.toml
+dotnet publish native/rpf-native/Rpf.Native.csproj -c Release -r linux-x64 -o artifacts/native-aot/linux-x64 -p:TreatWarningsAsErrors=true
 cargo build --locked --release --manifest-path native/rpf-window/Cargo.toml
 cargo build --locked --release --manifest-path native/rpf-viewport-native/Cargo.toml
 dotnet publish tools/ViewportDesktopProbe/ViewportDesktopProbe.csproj -c Release -f net10.0 -r linux-x64 --self-contained false -o artifacts/viewport-desktop-probe/linux-x64
 ```
 
-Copy the matching `librpf_native.so`, `librpf_window.so` and `librpf_viewport_native.so` beside the tool's managed assemblies. With Cargo's ordinary per-crate target directories, those release outputs are under `native/rpf-native/target/release`, `native/rpf-window/target/release` and `native/rpf-viewport-native/target/release`. A configured `CARGO_TARGET_DIR` or explicit target changes their locations. Preserve the complete publish output, including SkiaSharp/HarfBuzz native runtime assets; copying only the tool DLL is insufficient. The first-party resolver checks known library names beside their owning managed assembly, then permits normal runtime-asset resolution. Native payloads must match the managed ABI and deployment OS/architecture.
+Copy the matching `librpf_native.so`, `librpf_window.so` and `librpf_viewport_native.so` beside the tool's managed assemblies. The geometry publish output is under `artifacts/native-aot/linux-x64`. With Cargo's ordinary per-crate target directories, the other release outputs are under `native/rpf-window/target/release` and `native/rpf-viewport-native/target/release`. A configured `CARGO_TARGET_DIR` or explicit target changes their locations. Preserve the complete publish output, including SkiaSharp/HarfBuzz native runtime assets; copying only the tool DLL is insufficient. The first-party resolver checks known library names beside their owning managed assembly, then permits normal runtime-asset resolution. Native payloads must match the managed ABI and deployment OS/architecture.
 
 On Windows the first-party filenames are `rpf_native.dll`, `rpf_window.dll` and `rpf_viewport_native.dll`; on macOS they are `librpf_native.dylib`, `librpf_window.dylib` and `librpf_viewport_native.dylib`. Use an appropriate RID/toolchain and retain required dependency/driver notices for the actual distribution. These filename/deployment contracts do not establish Windows/macOS tool execution. See [native viewport build and dependency scope](../../docs/native-viewport.md) and [manual provider ownership](../../docs/viewport-controls.md#select-and-own-the-optional-renderer).
 

@@ -39,7 +39,7 @@ public static class NativeAssetProvenance
     /// <summary>Gets the native artifact manifest filename.</summary>
     public static string ManifestName => "native-manifest.json";
 
-    /// <summary>Computes a normalized fingerprint of both production Rust crates.</summary>
+    /// <summary>Computes a normalized fingerprint of production native library sources and build configuration.</summary>
     /// <param name="repository">The repository directory.</param>
     /// <returns>The SHA256 fingerprint.</returns>
     public static string ComputeSourceFingerprint(string repository)
@@ -420,7 +420,24 @@ public static class NativeAssetProvenance
     {
         var files = new List<string>();
         var entries = 0;
-        foreach (var crate in new[] { "rpf-native", "rpf-window" })
+        foreach (var name in new[] { "Directory.Build.props", "Directory.Build.targets", "Directory.Packages.props", "global.json", "native/rpf-native/Rpf.Native.csproj" })
+        {
+            if (!File.Exists(Path.Combine(root, name)))
+            {
+                throw new InvalidDataException($"Native source input is missing: {name}");
+            }
+
+            files.Add(name);
+        }
+
+        var geometrySource = Path.Combine(root, "native", "rpf-native", "src");
+        if (!Directory.Exists(geometrySource))
+        {
+            throw new InvalidDataException($"Native source directory is missing: {geometrySource}");
+        }
+
+        entries = AddSourceTree(root, geometrySource, files, entries);
+        foreach (var crate in new[] { "rpf-window" })
         {
             var directory = Path.Combine(root, "native", crate);
             foreach (var name in new[] { "Cargo.toml", "Cargo.lock" })

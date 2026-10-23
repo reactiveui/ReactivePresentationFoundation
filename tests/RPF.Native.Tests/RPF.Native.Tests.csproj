@@ -1,5 +1,5 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <PropertyGroup><OutputType>Exe</OutputType><IsPackable>false</IsPackable></PropertyGroup>
+  <PropertyGroup><OutputType>Exe</OutputType><IsPackable>false</IsPackable><AllowUnsafeBlocks>true</AllowUnsafeBlocks></PropertyGroup>
   <ItemGroup>
     <PackageReference Include="TUnit" />
     <PackageReference Include="Microsoft.Testing.Extensions.CodeCoverage" />
@@ -9,6 +9,7 @@
     <Using Include="TUnit.Assertions" />
     <Using Include="TUnit.Assertions.Extensions" />
   </ItemGroup>
+  <ItemGroup><Compile Include="../../native/rpf-native/src/NativeExports.cs" Link="NativeExports.cs" /></ItemGroup>
   <Import Project="../../scripts/native-assets.props" />
   <ItemGroup>
     <None Include="$(RPFNativeAssetsRoot)/$(RPFNativeRid)/$(RPFNativeLibraryPrefix)rpf_native$(RPFNativeLibraryExtension)" Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />

@@ -48,7 +48,7 @@ jobs:
           toolchain: stable-${{ matrix.target }}
           targets: ${{ matrix.target }}
       - if: runner.os == 'Linux'
-        run: sudo apt-get update && sudo apt-get install -y libxkbcommon-dev libwayland-dev libx11-dev
+        run: sudo apt-get update && sudo apt-get install -y clang zlib1g-dev libxkbcommon-dev libwayland-dev libx11-dev
       - run: dotnet run tools/Build.cs -- native --rid ${{ matrix.rid }}
       - name: Build first-party Servo adapter for the runner architecture
         run: dotnet run tools/BuildServoAdapter.cs

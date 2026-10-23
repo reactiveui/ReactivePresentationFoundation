@@ -108,6 +108,9 @@ namespace RPF.Tools
         /// <summary>The production native window library name.</summary>
         private const string NativeWindowLibraryName = "rpf_window";
 
+        /// <summary>The stable geometry shared library name.</summary>
+        private const string NativeGeometryLibraryName = "rpf_native";
+
         /// <summary>The x64 Windows runtime identifier.</summary>
         private const string WindowsX64Rid = "win-x64";
 
@@ -450,12 +453,19 @@ namespace RPF.Tools
         /// <returns>The resolved absolute path.</returns>
         private string Full(string path) => Path.Combine(_root, path.Replace('/', Path.DirectorySeparatorChar));
 
-        /// <summary>Builds and validates the two native Rust libraries.</summary>
+        /// <summary>Builds and validates the Native AOT geometry and Rust window libraries.</summary>
         /// <param name = "rid">The native runtime identifier.</param>
         /// <param name = "toolchain">An optional Rust toolchain override.</param>
         /// <returns>A task that completes when the operation finishes.</returns>
         private async Task Native(string rid, string? toolchain)
         {
+            var platform = rid.Split('-')[0];
+            var hostPlatform = HostRid().Split('-')[0];
+            if (!string.Equals(platform, hostPlatform, StringComparison.Ordinal))
+            {
+                throw new ArgumentException($"Native AOT does not support cross-OS compilation. Build {rid} on its target operating system.");
+            }
+
             var sourceFingerprint = NativeAssetProvenance.ComputeSourceFingerprint(_root);
             var target = rid switch
             {
@@ -477,15 +487,15 @@ namespace RPF.Tools
                 target = "x86_64-pc-windows-gnu";
             }
 
-            if (OperatingSystem.IsWindows() && target.EndsWith("msvc", StringComparison.Ordinal))
+            if (OperatingSystem.IsWindows())
             {
                 await LoadMsvc(rid);
             }
 
             _ = Directory.CreateDirectory(Full($"artifacts/native/{rid}"));
+            await PublishGeometry(rid);
             foreach (var crate in new[]
             {
-                "rpf-native",
                 "rpf-window"
             }
 
@@ -509,6 +519,20 @@ namespace RPF.Tools
 
             NativeAssetProvenance.WriteManifest(_root, Full($"artifacts/native/{rid}"), rid, sourceFingerprint);
             await BuildNativeTestSupport(rid, target, toolchain);
+        }
+
+        /// <summary>Publishes and stages the Native AOT geometry library.</summary>
+        /// <param name="rid">The native runtime identifier.</param>
+        /// <returns>The publish operation.</returns>
+        private async Task PublishGeometry(string rid)
+        {
+            var output = Full($"artifacts/native-aot/{rid}");
+            await Run("dotnet", ["publish", Full("native/rpf-native/Rpf.Native.csproj"), "-c", "Release", "-r", rid,
+                "-o", output, "-p:TreatWarningsAsErrors=true"]);
+            var file = Library(rid, NativeGeometryLibraryName);
+            var source = Path.Combine(output, file);
+            Validate(source, rid);
+            File.Copy(source, Full($"artifacts/native/{rid}/{file}"), true);
         }
 
         /// <summary>Builds the separate native library used by TUnit algorithm tests.</summary>
@@ -1237,7 +1261,7 @@ namespace RPF.Tools
 
                     var destination = Path.Combine(nativeSnapshot, rid);
                     _ = Directory.CreateDirectory(destination);
-                    foreach (var name in new[] { "rpf_native", NativeWindowLibraryName })
+                    foreach (var name in new[] { NativeGeometryLibraryName, NativeWindowLibraryName })
                     {
                         var filename = Library(rid, name);
                         File.Copy(Path.Combine(source, filename), Path.Combine(destination, filename));
@@ -1245,7 +1269,7 @@ namespace RPF.Tools
 
                     File.Copy(Path.Combine(source, NativeAssetProvenance.ManifestName), Path.Combine(destination, NativeAssetProvenance.ManifestName));
                     NativeAssetProvenance.Validate(destination, rid, fingerprint);
-                    foreach (var name in new[] { "rpf_native", NativeWindowLibraryName })
+                    foreach (var name in new[] { NativeGeometryLibraryName, NativeWindowLibraryName })
                     {
                         Validate(Path.Combine(destination, Library(rid, name)), rid);
                     }

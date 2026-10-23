@@ -1,14 +1,14 @@
-# RPF Rust native components
+# RPF native components
 
-All native code authored here is Rust. `rpf-native` is a dependency-free geometry ABI foundation; `rpf-window` provides the current minifb window/pixel host. SkiaSharp and HarfBuzz remain external native dependencies.
+`rpf-native` is a dependency-free C# Native AOT geometry ABI foundation; `rpf-window` provides the current Rust minifb window/pixel host. SkiaSharp and HarfBuzz remain external native dependencies. The original geometry Rust implementation is retained only as a differential test oracle in `tests/fixtures/native-geometry-rust`.
 
 ```text
 dotnet run tools/Build.cs -- native --rid win-x64 --toolchain stable-x86_64-pc-windows-gnu
 ```
 
-Rust's Windows MSVC target requires Visual Studio linker libraries and the Windows SDK. The GNU toolchain includes its linker and works on this machine without administrator installation. RustRover alone does not install MSVC dependencies. On other hosts, install the normal platform toolchain. GitHub Actions builds six native asset sets and verifies runtime behavior on Windows, Linux and macOS.
+Native AOT on Windows requires Visual Studio C++ linker libraries and the Windows SDK even when the Rust window library uses a GNU toolchain. On Linux install clang and zlib development headers; on macOS install the Xcode command line tools. Native AOT does not support cross-OS compilation: build on the target operating system. GitHub Actions builds six native asset sets and verifies runtime behavior on Windows, Linux and macOS.
 
-Each native build writes `artifacts/native/{rid}/native-manifest.json` after both production libraries are copied. The manifest binds the RID and SHA256 digests of `rpf_native` and `rpf_window` to a source fingerprint covering both crates' `src` trees, `Cargo.toml`, `Cargo.lock`, and any `build.rs`. Paths use forward slashes, files are sorted ordinally, and UTF-8 text line endings are normalized to LF so Windows and Unix checkouts agree.
+Each native build writes `artifacts/native/{rid}/native-manifest.json` after both production libraries are copied. The manifest binds the RID and SHA256 digests of `rpf_native` and `rpf_window` to a source fingerprint covering geometry C# sources/project, repository build props/targets, central package versions and SDK selection, plus the window crate's `src`, `Cargo.toml`, `Cargo.lock`, and any `build.rs`. Paths use forward slashes, files are sorted ordinally, and UTF-8 text line endings are normalized to LF so Windows and Unix checkouts agree.
 
 Packaging validates the complete manifest and both binary digests before using an artifact set. `--require-all-native` rejects any missing, stale, mixed or modified RID. `--allow-partial-native` reports skipped invalid RIDs and packages only a separate validated snapshot, preserving existing native artifacts. Rebuild stale RIDs from the current source; copying a manifest onto an older binary is not a replacement for rebuilding it. These digests detect inconsistent artifacts; they do not establish a trusted external build origin or replace code signing.
 
@@ -21,6 +21,8 @@ Packaging validates the complete manifest and both binary digests before using a
 | `rpf_rect_contains(x, y, width, height, px, py)` | `int32_t` | Six doubles; -1 invalid, 0 outside, 1 inside |
 
 Rectangles include left/top edges and exclude right/bottom edges. Zero-size rectangles are empty. Negative extents, non-finite values and overflowed bounds are invalid. This ABI allocates no resources and exposes no handles.
+
+The Cdecl exports and filenames remain unchanged. Keep a loaded Native AOT geometry library loaded for the lifetime of the process: unloading Native AOT libraries with `NativeLibrary.Free`, `FreeLibrary`, or `dlclose` is unsupported. Managed consumers do not need a .NET 10 runtime to load the native library; its runtime is compiled into the library.
 
 ## Preliminary window ABI
 

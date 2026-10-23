@@ -3,9 +3,12 @@
 // See the LICENSE file in the project root for full license information.
 namespace RPF.Sdk.Tests;
 
-/// <summary>Checks native artifact provenance against isolated Rust source trees.</summary>
+/// <summary>Checks native artifact provenance against isolated native source trees.</summary>
 public sealed class NativeAssetProvenanceTests
 {
+    /// <summary>The native source directory.</summary>
+    private const string NativeDirectory = "native";
+
     /// <summary>The fixture runtime identifier.</summary>
     private const string RuntimeIdentifier = "win-x64";
 
@@ -63,9 +66,13 @@ public sealed class NativeAssetProvenanceTests
     /// <param name="path">The relative source input.</param>
     /// <returns>The assertion task.</returns>
     [Test]
-    [Arguments("native/rpf-native/src/lib.rs")]
+    [Arguments("native/rpf-native/src/NativeExports.cs")]
     [Arguments(WindowSource)]
-    [Arguments("native/rpf-native/Cargo.toml")]
+    [Arguments("Directory.Build.props")]
+    [Arguments("Directory.Build.targets")]
+    [Arguments("Directory.Packages.props")]
+    [Arguments("global.json")]
+    [Arguments("native/rpf-native/Rpf.Native.csproj")]
     [Arguments("native/rpf-window/Cargo.lock")]
     public async Task ValidateStaleSourceRejectsAssets(string path)
     {
@@ -154,7 +161,7 @@ public sealed class NativeAssetProvenanceTests
     {
         CreateFixture();
         var first = RPF.BuildTools.NativeAssetProvenance.ComputeSourceFingerprint(_directory);
-        foreach (var path in Directory.EnumerateFiles(Path.Combine(_directory, "native"), "*", SearchOption.AllDirectories))
+        foreach (var path in Directory.EnumerateFiles(Path.Combine(_directory, NativeDirectory), "*", SearchOption.AllDirectories))
         {
             var content = await File.ReadAllTextAsync(path);
             File.Delete(path);
@@ -387,9 +394,10 @@ public sealed class NativeAssetProvenanceTests
     /// <param name="relative">The file or directory to remove.</param>
     /// <returns>The assertion task.</returns>
     [Test]
-    [Arguments("native/rpf-native/Cargo.toml")]
+    [Arguments("native/rpf-native/Rpf.Native.csproj")]
     [Arguments("native/rpf-window/Cargo.lock")]
     [Arguments("native/rpf-window/src")]
+    [Arguments("native/rpf-native/src")]
     public async Task ComputeSourceFingerprintRejectsMissingInputs(string relative)
     {
         CreateFixture();
@@ -436,7 +444,7 @@ public sealed class NativeAssetProvenanceTests
     /// <returns>The assertion task.</returns>
     [Test]
     [Arguments("native/rpf-window/src/nested/module.rs")]
-    [Arguments("native/rpf-native/build.rs")]
+    [Arguments("native/rpf-native/src/nested/Geometry.cs")]
     public async Task ComputeSourceFingerprintIncludesAdditionalInputs(string relative)
     {
         CreateFixture();
@@ -482,13 +490,22 @@ public sealed class NativeAssetProvenanceTests
     /// <summary>Creates two source crates and two production binary fixtures.</summary>
     private void CreateFixture()
     {
-        foreach (var crate in new[] { "rpf-native", "rpf-window" })
+        foreach (var crate in new[] { "rpf-window" })
         {
-            var directory = Path.Combine(_directory, "native", crate);
+            var directory = Path.Combine(_directory, NativeDirectory, crate);
             _ = Directory.CreateDirectory(Path.Combine(directory, "src"));
             File.WriteAllText(Path.Combine(directory, "Cargo.toml"), "[package]\nname = \"test\"\n");
             File.WriteAllText(Path.Combine(directory, "Cargo.lock"), "version = 4\n");
             File.WriteAllText(Path.Combine(directory, "src", "lib.rs"), "pub fn example() {}\n");
+        }
+
+        var geometryDirectory = Path.Combine(_directory, NativeDirectory, "rpf-native");
+        _ = Directory.CreateDirectory(Path.Combine(geometryDirectory, "src"));
+        File.WriteAllText(Path.Combine(geometryDirectory, "Rpf.Native.csproj"), "<Project Sdk=\"Microsoft.NET.Sdk\" />\n");
+        File.WriteAllText(Path.Combine(geometryDirectory, "src", "NativeExports.cs"), "public static class NativeExports {}\n");
+        foreach (var config in new[] { "Directory.Build.props", "Directory.Build.targets", "Directory.Packages.props", "global.json" })
+        {
+            File.WriteAllText(Path.Combine(_directory, config), "fixture configuration\n");
         }
 
         _ = Directory.CreateDirectory(Assets());

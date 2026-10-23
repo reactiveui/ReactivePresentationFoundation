@@ -5,7 +5,7 @@
 // Licensed to the .NET Foundation under one or more agreements under the MIT license.
 #nullable disable annotations
 #if NET8_0
-using NamespaceLock = System.Object;
+using NamespaceLock = object;
 #else
 using NamespaceLock = System.Threading.Lock;
 #endif

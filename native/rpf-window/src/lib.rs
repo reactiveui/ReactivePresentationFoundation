@@ -370,12 +370,13 @@ fn checked_system_scale(result: Result<f64, i32>) -> Result<f64, i32> {
 #[cfg(target_os = "windows")]
 fn platform_system_scale() -> Result<f64, i32> {
     use std::ffi::c_void;
+    use winapi::shared::minwindef::HINSTANCE;
     // Resolve dynamically: GetDpiForSystem was introduced after older supported
     // Windows releases, where absence must be reported rather than guessed.
     #[link(name = "kernel32")]
     unsafe extern "system" {
-        fn GetModuleHandleW(name: *const u16) -> *mut c_void;
-        fn GetProcAddress(module: *mut c_void, name: *const i8) -> *const c_void;
+        fn GetModuleHandleW(name: *const u16) -> HINSTANCE;
+        fn GetProcAddress(module: HINSTANCE, name: *const i8) -> *const c_void;
     }
     let library: Vec<u16> = "user32.dll".encode_utf16().chain([0]).collect();
     let module = unsafe { GetModuleHandleW(library.as_ptr()) };
