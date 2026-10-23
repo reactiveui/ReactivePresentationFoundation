@@ -16,9 +16,16 @@ internal static class WpfXamlLoader
     /// <param name="reader">The XAML node reader.</param>
     /// <param name="baseUri">The URI used to resolve relative references.</param>
     /// <returns>The root object created by the object writer.</returns>
-    internal static object Load(XamlReader reader, Uri baseUri)
+    internal static object Load(XamlReader reader, Uri baseUri) => Load(reader, false, baseUri);
+
+    /// <summary>Loads all nodes from a reader and returns the created root object.</summary>
+    /// <param name="reader">The XAML node reader.</param>
+    /// <param name="skipJournaledProperties">Whether to skip journaled dependency properties.</param>
+    /// <param name="baseUri">The URI used to resolve relative references.</param>
+    /// <returns>The root object created by the object writer.</returns>
+    internal static object Load(XamlReader reader, bool skipJournaledProperties, Uri baseUri)
     {
-        WpfXamlLoaderState state = new(reader);
+        WpfXamlLoaderState state = new(reader, null, skipJournaledProperties);
         object result;
         try
         {

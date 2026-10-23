@@ -10,7 +10,7 @@ using System.Xaml;
 namespace System.Windows.Markup;
 
 /// <summary>Maintains one reader and writer session while translating WPF-specific nodes.</summary>
-internal sealed class WpfXamlLoaderState
+internal sealed partial class WpfXamlLoaderState
 {
     /// <summary>The presentation options namespace used by Freeze.</summary>
     private const string PresentationOptionsNamespace = "http://schemas.microsoft.com/winfx/2006/xaml/presentation/options";
@@ -44,9 +44,19 @@ internal sealed class WpfXamlLoaderState
     /// <param name="reader">The XAML node reader.</param>
     /// <param name="styleConnector">The connector supplied by an existing root object.</param>
     internal WpfXamlLoaderState(XamlReader reader, IStyleConnector styleConnector = null)
+        : this(reader, styleConnector, false)
+    {
+    }
+
+    /// <summary>Initializes a new instance of the <see cref="WpfXamlLoaderState"/> class.</summary>
+    /// <param name="reader">The XAML node reader.</param>
+    /// <param name="styleConnector">The connector supplied by an existing root object.</param>
+    /// <param name="skipJournaledProperties">Whether to skip journaled dependency properties.</param>
+    internal WpfXamlLoaderState(XamlReader reader, IStyleConnector styleConnector, bool skipJournaledProperties)
     {
         Reader = reader;
         _styleConnector = styleConnector;
+        _skipJournaledProperties = skipJournaledProperties;
         LineInfo = reader as IXamlLineInfo;
         XamlObjectWriterSettings settings = new()
         {
@@ -241,6 +251,7 @@ internal sealed class WpfXamlLoaderState
         }
 
         CurrentFrame.Property = Reader.Member;
+        TrySkipJournaledProperty();
     }
 
     /// <summary>Ends the active member and omits WPF-only directives from the writer.</summary>
