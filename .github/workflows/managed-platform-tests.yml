@@ -28,6 +28,7 @@ jobs:
         with:
           global-json-file: global.json
           dotnet-version: 10.0.x
+      - run: dotnet workload restore RPF.slnx
       - if: runner.os == 'macOS'
         run: brew install ffmpeg
       - if: runner.os == 'Linux'
