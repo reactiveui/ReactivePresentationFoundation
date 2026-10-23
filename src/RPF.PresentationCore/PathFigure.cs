@@ -39,6 +39,12 @@ public sealed class PathFigure : Animatable, IFormattable
         typeof(PathFigure),
         new(true));
 
+    /// <summary>The minimum point count of a cubic segment.</summary>
+    private const int CubicPointCount = 3;
+
+    /// <summary>The minimum point count of a quadratic segment.</summary>
+    private const int QuadraticPointCount = 2;
+
     /// <summary>Initializes a new instance of the <see cref="PathFigure"/> class.</summary>
     public PathFigure()
     {
@@ -116,9 +122,21 @@ public sealed class PathFigure : Animatable, IFormattable
     public bool MayHaveCurves()
     {
         ReadPreamble();
-        foreach (var segment in Segments)
+        PathSegmentCollection? segments = Segments;
+        if (segments is null)
         {
-            if (segment is not LineSegment and not PolyLineSegment)
+            return false;
+        }
+
+        foreach (var segment in segments)
+        {
+            if (segment switch
+            {
+                LineSegment or PolyLineSegment => false,
+                PolyBezierSegment cubic => cubic.Points is { Count: >= CubicPointCount },
+                PolyQuadraticBezierSegment quadratic => quadratic.Points is { Count: >= QuadraticPointCount },
+                _ => true,
+            })
             {
                 return true;
             }

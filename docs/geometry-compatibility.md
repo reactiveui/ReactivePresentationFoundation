@@ -6,6 +6,8 @@ The managed C# implementation supports dependency properties, graph cloning and 
 
 `Pen`, `DashStyle`, and `DashStyles` expose the WPF stroke configuration and Freezable lifecycle. Radius properties follow the WPF dependency-property contract, including storage of negative/nonfinite values. `EllipseGeometry(Rect.Empty)` throws `ArgumentException`, matching WPF. Primitive area calculations use analytic formulas and affine determinants.
 
+`PathGeometry` keeps WPF's nullable-oblivious reference metadata on its figure-taking constructors, `Figures` property and `AddGeometry` parameter. This preserves the source and reflection contract of the .NET 10.0.13 WPF reference surface while retaining the implementation's explicit argument checks.
+
 The portable Skia renderer accepts line, path, stream, group and Boolean geometries and transformed primitive contours. Fill rules, unfilled figures and unstroked segments are retained. Geometry bounds and calculations use adaptive line approximation for general paths; this is not a bit-for-bit reproduction of WPF's native curve processing. Flattening tolerance, extreme/nonfinite coordinates, stroke cap/join/dash details, exact serialization metadata and package consumption require explicit validation before making an application-level parity claim.
 
 ## Migration and binary libraries

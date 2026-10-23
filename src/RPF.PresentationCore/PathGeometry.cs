@@ -27,6 +27,7 @@ public sealed class PathGeometry : Geometry
     {
     }
 
+#nullable disable annotations
     /// <summary>Initializes a new instance of the <see cref="PathGeometry"/> class.</summary>
     /// <param name="figures">The figures to retain.</param>
     public PathGeometry(IEnumerable<PathFigure> figures)
@@ -45,6 +46,7 @@ public sealed class PathGeometry : Geometry
         FillRule = fillRule;
         Transform = transform;
     }
+#nullable restore annotations
 
     /// <summary>Gets or sets the fill rule used to determine the interior of this path.</summary>
     public FillRule FillRule
@@ -53,12 +55,14 @@ public sealed class PathGeometry : Geometry
         set => SetValue(FillRuleProperty, value);
     }
 
+#nullable disable annotations
     /// <summary>Gets or sets the figures that describe this path.</summary>
     public PathFigureCollection Figures
     {
         get => (PathFigureCollection)GetValue(FiguresProperty)!;
         set => SetValue(FiguresProperty, value);
     }
+#nullable restore annotations
 
     /// <inheritdoc/>
     public override Rect Bounds
@@ -109,12 +113,9 @@ public sealed class PathGeometry : Geometry
 
         foreach (var figure in Figures)
         {
-            foreach (var segment in figure.Segments)
+            if (figure.MayHaveCurves())
             {
-                if (segment is not LineSegment and not PolyLineSegment)
-                {
-                    return true;
-                }
+                return true;
             }
         }
 
@@ -138,6 +139,7 @@ public sealed class PathGeometry : Geometry
 
     /// <summary>Adds a geometry's figures to this path.</summary>
     /// <param name="geometry">The geometry to append.</param>
+#nullable disable annotations
     public void AddGeometry(Geometry geometry)
     {
         ArgumentNullException.ThrowIfNull(geometry);
@@ -151,6 +153,7 @@ public sealed class PathGeometry : Geometry
 
         WritePostscript();
     }
+#nullable restore annotations
 
     /// <summary>Removes all figures from this path.</summary>
     public void Clear()
