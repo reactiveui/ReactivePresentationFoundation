@@ -33,7 +33,7 @@ public sealed class XamlWriterContextLocationTests
     {
         List<XamlObjectEventArgs> beginArgs = [];
         var schema = new XamlSchemaContext();
-        using var writer = new XamlObjectWriter(schema, new
+        using var writer = new XamlObjectWriter(schema, new XamlObjectWriterSettings
         {
             AfterBeginInitHandler = (_, args) => beginArgs.Add(args),
         });
