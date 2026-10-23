@@ -12,6 +12,12 @@ public sealed class AgentWorkTests
     /// <summary>Tracked queue filename.</summary>
     private const string QueueFile = "work-items.json";
 
+    /// <summary>The file-based command entry point.</summary>
+    private const string CliFile = "AgentWork.cs";
+
+    /// <summary>The repository's build-tool directory.</summary>
+    private const string ToolsDirectory = "tools";
+
     /// <summary>Task status key.</summary>
     private const string StatusKey = "status";
 
@@ -259,6 +265,16 @@ public sealed class AgentWorkTests
     /// <returns>The process exit code.</returns>
     private static async Task<int> RunCli(string sourceRoot, string root, string shared, bool noBuild, string command, string owner)
     {
+        var cliDirectory = Path.Combine(shared, "cli");
+        var cliPath = Path.Combine(cliDirectory, CliFile);
+        if (!noBuild)
+        {
+            _ = Directory.CreateDirectory(cliDirectory);
+            var source = await File.ReadAllTextAsync(Path.Combine(sourceRoot, ToolsDirectory, CliFile));
+            var project = Path.Combine(sourceRoot, ToolsDirectory, "RPF.BuildTools", "RPF.BuildTools.csproj").Replace('\\', '/');
+            await File.WriteAllTextAsync(cliPath, source.Replace("RPF.BuildTools/RPF.BuildTools.csproj", project, StringComparison.Ordinal));
+        }
+
         var start = new ProcessStartInfo("dotnet") { WorkingDirectory = sourceRoot, RedirectStandardOutput = true, RedirectStandardError = true, UseShellExecute = false };
         start.ArgumentList.Add("run");
         if (noBuild)
@@ -271,7 +287,9 @@ public sealed class AgentWorkTests
             start.ArgumentList.Add("--disable-build-servers");
         }
 
-        start.ArgumentList.Add("tools/AgentWork.cs");
+        start.ArgumentList.Add("--artifacts-path");
+        start.ArgumentList.Add(Path.Combine(shared, "cli-build"));
+        start.ArgumentList.Add(cliPath);
         start.ArgumentList.Add("--");
         start.ArgumentList.Add(command);
         start.ArgumentList.Add(owner);
@@ -286,7 +304,7 @@ public sealed class AgentWorkTests
         await Task.WhenAll(output, error).WaitAsync(TimeSpan.FromSeconds(drainSeconds));
         if (exitCode != 0 && !(exitCode == 1 && (await error).Contains("leased", StringComparison.Ordinal)))
         {
-            throw new InvalidOperationException(await error);
+            throw new InvalidOperationException((await output) + Environment.NewLine + await error);
         }
 
         return exitCode;
