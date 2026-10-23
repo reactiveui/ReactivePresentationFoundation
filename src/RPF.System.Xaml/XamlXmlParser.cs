@@ -1,6 +1,9 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+// ProcessContent rules adapted from dotnet/wpf commit 4726a1a94599e1c2aa090f5326e2ca930f016c7d.
+// Licensed to the .NET Foundation under one or more agreements under the MIT license.
+using System.Runtime.InteropServices;
 using System.Text;
 using System.Xaml.Schema;
 using System.Xml;
@@ -35,6 +38,9 @@ internal sealed partial class XamlXmlParser
 
     /// <summary>Compatibility wrapper depths that do not appear in the XAML stream.</summary>
     private readonly Dictionary<int, bool> _alternateContent = [];
+
+    /// <summary>Physical closing tags for transparent ProcessContent wrappers.</summary>
+    private readonly HashSet<int> _processContentEnds = [];
 
     /// <summary>The first start tag, retained while the scanner reads one token ahead.</summary>
     private readonly XmlToken _root;
@@ -582,9 +588,8 @@ internal sealed partial class XamlXmlParser
     /// <returns>True if the requested condition holds.</returns>
     private bool SkipPhysicalToken(XmlNodeType kind)
     {
-        if (kind == XmlNodeType.EndElement && !_settings.SkipXmlCompatibilityProcessing && _xml.NamespaceURI == CompatibilityNamespace)
+        if (kind == XmlNodeType.EndElement && !_settings.SkipXmlCompatibilityProcessing && SkipCompatibilityEnd())
         {
-            _ = _alternateContent.Remove(_xml.Depth);
             return true;
         }
 
@@ -594,6 +599,24 @@ internal sealed partial class XamlXmlParser
         }
 
         return !IsTextKind(kind) && kind != XmlNodeType.EndElement;
+    }
+
+    /// <summary>Suppresses the physical closing tag of a compatibility wrapper.</summary>
+    /// <returns>True when the closing tag does not appear in the XAML stream.</returns>
+    private bool SkipCompatibilityEnd()
+    {
+        if (_processContentEnds.Remove(_xml.Depth))
+        {
+            return true;
+        }
+
+        if (_xml.NamespaceURI != CompatibilityNamespace)
+        {
+            return false;
+        }
+
+        _ = _alternateContent.Remove(_xml.Depth);
+        return true;
     }
 
     /// <summary>Processes compatibility-only start elements and suppresses their wrappers.</summary>
@@ -608,6 +631,16 @@ internal sealed partial class XamlXmlParser
 
         if (next.Scope.IsIgnorable(next.Namespace))
         {
+            if (next.Scope.ShouldProcessContent(next.Namespace, next.Name))
+            {
+                if (!next.IsEmpty)
+                {
+                    _ = _processContentEnds.Add(next.Depth);
+                }
+
+                return true;
+            }
+
             SkipElement();
             return true;
         }
@@ -676,6 +709,7 @@ internal sealed partial class XamlXmlParser
 
         ReadAttributes(token);
         ReadIgnorableNamespaces(token);
+        ReadProcessContent(token);
         _scopes[token.Depth] = scope;
         return token;
     }
@@ -737,11 +771,62 @@ internal sealed partial class XamlXmlParser
         foreach (var prefix in ignorable.Value.Split((char[])null, StringSplitOptions.RemoveEmptyEntries))
         {
             var ns = RequiredNamespace(token.Scope, prefix, ignorable.Location);
+            token.Scope.AddLocalIgnorable(ns);
             if (!NamespaceSupported(ns))
             {
                 token.Scope.AddIgnorable(ns);
             }
         }
+    }
+
+    /// <summary>Parses scoped ProcessContent element names and validates their ignorable namespaces.</summary>
+    /// <param name="token">The captured XML token.</param>
+    private void ReadProcessContent(XmlToken token)
+    {
+        if (_settings.SkipXmlCompatibilityProcessing)
+        {
+            return;
+        }
+
+        var attribute = token.Attributes.Find(static item => item.Namespace == CompatibilityNamespace && item.Name == "ProcessContent");
+        if (attribute is null)
+        {
+            return;
+        }
+
+        foreach (var pair in attribute.Value.Trim().Split(' '))
+        {
+            if (pair.Length == 0)
+            {
+                continue;
+            }
+
+            var colon = pair.IndexOf(':');
+            if (colon <= 0 || colon >= pair.Length - 1 || colon != pair.LastIndexOf(':'))
+            {
+                throw CompatibilityError("ProcessContent contains an invalid namespace and element pair.", attribute.Location);
+            }
+
+            var prefix = pair[..colon];
+            var name = pair[(colon + 1)..];
+            var ns = RequiredNamespace(token.Scope, prefix, attribute.Location);
+
+            if (name != "*")
+            {
+                try
+                {
+                    _ = XmlConvert.VerifyName(name);
+                }
+                catch (XmlException)
+                {
+                    throw CompatibilityError($"'{pair}' is not a valid XML name.", attribute.Location);
+                }
+            }
+
+            token.Scope.AddProcessContent(ns, name, attribute.Location);
+        }
+
+        token.Scope.VerifyProcessContent(attribute.Location);
     }
 
     /// <summary>Tests whether a compatibility choice's namespace requirements are met.</summary>
@@ -1129,16 +1214,26 @@ internal sealed partial class XamlXmlParser
     /// <summary>A lexical namespace resolver retained across scanner lookahead.</summary>
     private sealed class XmlScope : IXamlNamespaceResolver
     {
+        /// <summary>The enclosing compatibility scope used for namespace-specific fallback.</summary>
+        private readonly XmlScope _parent;
+
         /// <summary>The current prefix bindings.</summary>
         private readonly Dictionary<string, NamespaceDeclaration> _namespaces = [with(comparer: StringComparer.Ordinal)];
 
         /// <summary>The inherited ignorable namespace identifiers.</summary>
         private readonly HashSet<string> _ignorable = [with(comparer: StringComparer.Ordinal)];
 
+        /// <summary>Namespaces declared ignorable directly on this element.</summary>
+        private HashSet<string> _localIgnorable;
+
+        /// <summary>ProcessContent rules declared directly on this element.</summary>
+        private Dictionary<string, ProcessContentSet> _processContent;
+
         /// <summary>Initializes a new instance of the <see cref="XmlScope"/> class.</summary>
         /// <param name="parent">The enclosing lexical scope, or null for the document root.</param>
         internal XmlScope(XmlScope parent)
         {
+            _parent = parent;
             if (parent is not null)
             {
                 foreach (var item in parent._namespaces)
@@ -1171,9 +1266,95 @@ internal sealed partial class XamlXmlParser
         /// <param name="ns">The namespace URI.</param>
         internal void AddIgnorable(string ns) => _ = _ignorable.Add(ns);
 
+        /// <summary>Marks a namespace as locally declared ignorable, including supported namespaces.</summary>
+        /// <param name="ns">The namespace URI.</param>
+        internal void AddLocalIgnorable(string ns) => _ = (_localIgnorable ??= [with(comparer: StringComparer.Ordinal)]).Add(ns);
+
         /// <summary>Tests whether a namespace is ignorable in this lexical scope.</summary>
         /// <param name="ns">The namespace URI.</param>
         /// <returns>True if the namespace is ignorable.</returns>
         internal bool IsIgnorable(string ns) => _ignorable.Contains(ns);
+
+        /// <summary>Adds one ProcessContent element name to its namespace's local rule set.</summary>
+        /// <param name="ns">The namespace URI.</param>
+        /// <param name="name">The local element name or wildcard.</param>
+        /// <param name="location">The attribute source location used for diagnostics.</param>
+        internal void AddProcessContent(string ns, string name, XmlLocation location)
+        {
+            _processContent ??= [with(comparer: StringComparer.Ordinal)];
+            ref ProcessContentSet set = ref CollectionsMarshal.GetValueRefOrAddDefault(_processContent, ns, out _);
+            set ??= new();
+            set.Add(ns, name, location);
+        }
+
+        /// <summary>Tests whether this or an eligible parent scope processes the element content.</summary>
+        /// <param name="ns">The element namespace URI.</param>
+        /// <param name="name">The element local name.</param>
+        /// <returns>True when the element is a transparent wrapper.</returns>
+        internal bool ShouldProcessContent(string ns, string name)
+        {
+            return _processContent?.TryGetValue(ns, out var set) == true
+                ? set.Contains(name)
+                : _parent?.ShouldProcessContent(ns, name) == true;
+        }
+
+        /// <summary>Checks that every ProcessContent namespace was declared ignorable on this element.</summary>
+        /// <param name="location">The ProcessContent attribute source location.</param>
+        internal void VerifyProcessContent(XmlLocation location)
+        {
+            if (_processContent is null)
+            {
+                return;
+            }
+
+            foreach (var ns in _processContent.Keys)
+            {
+                if (_localIgnorable?.Contains(ns) != true)
+                {
+                    throw CompatibilityError($"ProcessContent namespace '{ns}' is not declared Ignorable at this scope.", location);
+                }
+            }
+        }
+    }
+
+    /// <summary>Stores ProcessContent names with the markup compatibility duplicate rules.</summary>
+    private sealed class ProcessContentSet
+    {
+        /// <summary>The explicitly named elements.</summary>
+        private readonly HashSet<string> _names = [with(comparer: StringComparer.Ordinal)];
+
+        /// <summary>Whether every element name in the namespace is selected.</summary>
+        private bool _all;
+
+        /// <summary>Adds one name, rejecting duplicate and mixed wildcard declarations.</summary>
+        /// <param name="ns">The namespace URI.</param>
+        /// <param name="name">The local element name or wildcard.</param>
+        /// <param name="location">The attribute source location used for diagnostics.</param>
+        internal void Add(string ns, string name, XmlLocation location)
+        {
+            if (Contains(name))
+            {
+                var detail = name == "*" ? $"duplicate wildcard for '{ns}'" : $"duplicate element '{name}' in '{ns}'";
+                throw CompatibilityError($"ProcessContent contains a {detail}.", location);
+            }
+
+            if (name == "*")
+            {
+                if (_names.Count != 0)
+                {
+                    throw CompatibilityError($"ProcessContent wildcard cannot be combined with names in '{ns}'.", location);
+                }
+
+                _all = true;
+                return;
+            }
+
+            _ = _names.Add(name);
+        }
+
+        /// <summary>Tests whether a name or wildcard has already been declared.</summary>
+        /// <param name="name">The local element name or wildcard.</param>
+        /// <returns>True if the name matches this set.</returns>
+        internal bool Contains(string name) => _all || _names.Contains(name);
     }
 }
