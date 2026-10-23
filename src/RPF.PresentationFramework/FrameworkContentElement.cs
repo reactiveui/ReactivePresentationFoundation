@@ -13,7 +13,7 @@ public partial class FrameworkContentElement : ContentElement, IParentContext
         new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.Inherits));
 #nullable restore annotations
 
-    /// <summary>Identifies the explicit content style.</summary>
+    /// <summary>Identifies the content style.</summary>
     public static readonly DependencyProperty StyleProperty = FrameworkElement.StyleProperty.AddOwner(typeof(FrameworkContentElement));
 
     /// <summary>Stores style tracking and inherited requests only when content uses them.</summary>
@@ -25,7 +25,7 @@ public partial class FrameworkContentElement : ContentElement, IParentContext
     /// <summary>Fences captured contexts across logical ownership and document fallback source changes.</summary>
     private ulong _logicalParentVersion;
 
-    /// <summary>Gets or sets the explicit content style.</summary>
+    /// <summary>Gets or sets the explicit or implicit content style.</summary>
     public Style? Style { get => GetValue(StyleProperty) as Style; set => SetValue(StyleProperty, value); }
 
     /// <summary>Gets the owning content element.</summary>
@@ -118,20 +118,29 @@ public partial class FrameworkContentElement : ContentElement, IParentContext
     protected override void SetValueCore(DependencyProperty dp, object value)
 #nullable restore annotations
     {
-        if (!ReferenceEquals(dp, StyleProperty))
+        if (!ReferenceEquals(dp, StyleProperty) && value is not ResourceReferenceExpression)
         {
             base.SetValueCore(dp, value);
             return;
         }
 
-        var values = new Dictionary<DependencyProperty, object?>();
         if (value is Style style)
         {
-            style.CollectValues(GetType(), [with(comparer: ReferenceEqualityComparer.Instance)], values);
+            style.CollectValues(GetType(), [with(comparer: ReferenceEqualityComparer.Instance)], []);
         }
 
-        base.SetValueCore(dp, value);
-        ApplyStyleValues(values);
+        var previousAdmission = _admittingContentStyle;
+        _admittingContentStyle = true;
+        try
+        {
+            base.SetValueCore(dp, value);
+        }
+        finally
+        {
+            _admittingContentStyle = previousAdmission;
+        }
+
+        RefreshContentStyle();
     }
 
     /// <inheritdoc/>
@@ -140,13 +149,24 @@ public partial class FrameworkContentElement : ContentElement, IParentContext
     protected override void ClearValueCore(DependencyProperty dp)
 #nullable restore annotations
     {
-        base.ClearValueCore(dp);
         if (!ReferenceEquals(dp, StyleProperty))
         {
+            base.ClearValueCore(dp);
             return;
         }
 
-        ApplyStyleValues([]);
+        var previousAdmission = _admittingContentStyle;
+        _admittingContentStyle = true;
+        try
+        {
+            base.ClearValueCore(dp);
+        }
+        finally
+        {
+            _admittingContentStyle = previousAdmission;
+        }
+
+        RefreshContentStyle();
     }
 
     /// <summary>Refreshes context-dependent values after logical ownership changes.</summary>
@@ -155,25 +175,40 @@ public partial class FrameworkContentElement : ContentElement, IParentContext
         RefreshContentContext();
     }
 
-    /// <summary>Replaces explicit style setter values while preserving higher precedence layers.</summary>
+    /// <summary>Replaces style setters until a callback selects a different style.</summary>
     /// <param name="values">The validated effective style setters.</param>
-    private void ApplyStyleValues(Dictionary<DependencyProperty, object?> values)
+    /// <param name="isCurrent">Whether callbacks have preserved the selected style.</param>
+    /// <returns>Whether every setter belongs to the still-current selection.</returns>
+    private bool ApplyStyleValues(Dictionary<DependencyProperty, object?> values, Func<bool> isCurrent)
     {
         var styledProperties = (_contentContext ??= new()).StyledProperties ??= [];
-        foreach (var property in styledProperties)
+        var previousProperties = new DependencyProperty[styledProperties.Count];
+        styledProperties.CopyTo(previousProperties);
+        foreach (var property in previousProperties)
         {
             if (!values.ContainsKey(property))
             {
+                _ = styledProperties.Remove(property);
                 ClearStyleValue(property);
+                if (!isCurrent())
+                {
+                    return false;
+                }
             }
         }
 
-        styledProperties.Clear();
         foreach (var pair in values)
         {
-            SetStyleValue(pair.Key, pair.Value);
+            // Keep partial application tracked if a callback changes selection or throws.
             _ = styledProperties.Add(pair.Key);
+            SetStyleValue(pair.Key, pair.Value);
+            if (!isCurrent())
+            {
+                return false;
+            }
         }
+
+        return true;
     }
 
     /// <summary>Reuses one lazy reference for existing style tracking and inherited request revisions.</summary>

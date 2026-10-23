@@ -347,6 +347,7 @@ public abstract partial class TextElement : FrameworkContentElement
     {
         ArgumentNullException.ThrowIfNull(dp);
         VerifyAccess();
+        RefreshContentStyle();
         if (!IsFormattingProperty(dp) || HasValueAboveInheritance(dp))
         {
             return base.GetValueCore(dp);

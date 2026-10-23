@@ -20,6 +20,12 @@ the public extension, real writer ambient lookup and Setter receiver support.
 All 488 selected cases pass. Deferred references, template ambient resources,
 system/theme resources and BAML prefetch remain open.
 
+The [content-element implicit Style section](compatibility-receipts/fce48/README.md)
+adds exact type-key selection, effective Style publication and setter application,
+callback authority, and cache-aware deep-tree lookup. All 57 selected groups pass.
+Theme/template boundaries, initialization timing and full FCE trigger behavior
+remain open.
+
 The [paragraph/source contracts and native DPI section](validation/text-paragraph-source-2026-10-22/README.md)
 adds TextParagraphProperties, TextMarkerProperties and TextSource, including virtual
 paragraph defaults and a Rust-backed system-scale bootstrap for text construction.

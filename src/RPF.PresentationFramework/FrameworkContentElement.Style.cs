@@ -1,0 +1,219 @@
+// Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
+// Chris Pulman and contributors licenses this file to you under the MIT license.
+// See the LICENSE file in the project root for full license information.
+namespace System.Windows;
+
+/// <summary>Selects exact runtime type styles through the existing framework resource route.</summary>
+public partial class FrameworkContentElement
+{
+    /// <summary>Prevents lookup hooks from recursively selecting an implicit style.</summary>
+    private bool _selectingContentStyle;
+
+    /// <summary>Caches selections against resource and actual ownership revisions.</summary>
+    private FrameworkElement.ResourceStyleSelectionCache? _contentStyleSelection;
+
+    /// <summary>Protects pending local assignments from internal implicit style publications.</summary>
+    private bool _admittingContentStyle;
+
+    /// <summary>Prevents setter publications from recursively starting another refresh.</summary>
+    private bool _refreshingContentStyle;
+
+    /// <summary>Stores the style whose immutable setters were last applied successfully.</summary>
+    private Style? _appliedContentStyle;
+
+    /// <summary>Tracks whether the setter layer completely matches the last selected style.</summary>
+    private bool _hasAppliedContentStyle;
+
+    /// <summary>Reads local or implicit style scopes without publishing dependency property values.</summary>
+    /// <returns>The applicable content style.</returns>
+    internal Style? ReadResourceLookupStyle() => SelectContentStyle(out _, out _) as Style;
+
+    /// <summary>Reads a resource style and preserves nested dictionary cache permissions.</summary>
+    /// <param name="canCache">Whether the complete selection route permits caching.</param>
+    /// <returns>The current explicit or implicit style.</returns>
+    internal Style? ReadResourceLookupStyle(out bool canCache) => SelectContentStyle(out _, out canCache) as Style;
+
+    /// <summary>Publishes the selected implicit style and its setters using existing value layers.</summary>
+    internal void RefreshContentStyle()
+    {
+        if (_refreshingContentStyle || _selectingContentStyle || _admittingContentStyle)
+        {
+            return;
+        }
+
+        _refreshingContentStyle = true;
+        try
+        {
+            if (GetLocalExpression(StyleProperty) is ResourceReferenceExpression { IsRefreshingResource: false } expression)
+            {
+                _ = expression.RefreshResource();
+            }
+
+            RefreshContentStyleValues();
+        }
+        finally
+        {
+            _refreshingContentStyle = false;
+        }
+    }
+
+    /// <summary>Selects a local value or the exact runtime type resource, preserving missing metadata.</summary>
+    /// <param name="found">Whether implicit lookup found a resource, including null.</param>
+    /// <returns>The selected value or metadata fallback.</returns>
+    private object? SelectContentStyle(out bool found) => SelectContentStyle(out found, out _);
+
+    /// <summary>Selects a style while honoring dictionary cache permissions.</summary>
+    /// <param name="found">Whether lookup found an implicit resource.</param>
+    /// <param name="canCache">Whether the complete lookup permits caching.</param>
+    /// <returns>The explicit or implicit selection.</returns>
+    private object? SelectContentStyle(out bool found, out bool canCache)
+    {
+        found = false;
+        canCache = true;
+        if (HasLocalValue(StyleProperty) || _selectingContentStyle)
+        {
+            canCache = !_selectingContentStyle && GetLocalExpression(StyleProperty) is null;
+            return ReadExplicitContentStyle();
+        }
+
+        if (_contentStyleSelection is { } cached && cached.IsCurrent())
+        {
+            found = cached.Found;
+            return cached.Value;
+        }
+
+        _contentStyleSelection = null;
+        var context = new FrameworkElement.ResourceStyleSelectionCache(this);
+        _selectingContentStyle = true;
+        try
+        {
+            var value = FrameworkElement.TryFindResource(this, GetType(), out canCache, out found, StyleProperty);
+            if (HasLocalValue(StyleProperty))
+            {
+                return ReadExplicitContentStyle();
+            }
+
+            value = found ? value : ReadContentStyleFallback();
+            canCache &= context.IsCurrent();
+            if (canCache)
+            {
+                context.Value = value;
+                context.Found = found;
+                _contentStyleSelection = context;
+            }
+
+            return value;
+        }
+        finally
+        {
+            _selectingContentStyle = false;
+        }
+    }
+
+    /// <summary>Validates selection before publishing implicit identity and setter layers.</summary>
+    private void RefreshContentStyleValues()
+    {
+        while (true)
+        {
+            var parentVersion = _logicalParentVersion;
+            var resourceVersion = ResourceDictionary.GetVersion();
+            var wasLocal = HasLocalValue(StyleProperty);
+            var context = new FrameworkElement.ResourceStyleSelectionCache(this);
+            var selected = SelectContentStyle(out var found);
+            var values = CollectContentStyleValues(selected);
+            bool IsCurrent() => IsContentStyleSelectionCurrent(selected, ref parentVersion, ref resourceVersion, ref wasLocal, ref found, ref context);
+            if (!IsCurrent())
+            {
+                continue;
+            }
+
+            if (!HasLocalValue(StyleProperty))
+            {
+                PublishImplicitContentStyle(selected, found);
+                if (!IsCurrent())
+                {
+                    continue;
+                }
+            }
+
+            if (_hasAppliedContentStyle && ReferenceEquals(_appliedContentStyle, selected))
+            {
+                return;
+            }
+
+            _hasAppliedContentStyle = false;
+            if (!ApplyStyleValues(values, IsCurrent))
+            {
+                continue;
+            }
+
+            _appliedContentStyle = selected as Style;
+            _hasAppliedContentStyle = true;
+            return;
+        }
+    }
+
+    /// <summary>Rechecks selection only when callbacks changed its local or resource context.</summary>
+    /// <param name="selected">The style whose setters are being applied.</param>
+    /// <param name="parentVersion">The last checked ownership revision.</param>
+    /// <param name="resourceVersion">The last checked resource revision.</param>
+    /// <param name="wasLocal">Whether the last checked selection was local.</param>
+    /// <param name="found">Whether the current lookup found an implicit resource.</param>
+    /// <param name="context">The captured complete ownership route.</param>
+    /// <returns>Whether the selected style still supplies the setter layer.</returns>
+    private bool IsContentStyleSelectionCurrent(
+        object? selected,
+        ref ulong parentVersion,
+        ref long resourceVersion,
+        ref bool wasLocal,
+        ref bool found,
+        ref FrameworkElement.ResourceStyleSelectionCache context)
+    {
+        var isLocal = HasLocalValue(StyleProperty);
+        if (isLocal)
+        {
+            wasLocal = true;
+            return ReferenceEquals(selected, ReadExplicitContentStyle());
+        }
+
+        if (!wasLocal && parentVersion == _logicalParentVersion && resourceVersion == ResourceDictionary.GetVersion() && context.IsCurrent(allowExpressions: true))
+        {
+            return true;
+        }
+
+        parentVersion = _logicalParentVersion;
+        resourceVersion = ResourceDictionary.GetVersion();
+        wasLocal = false;
+        context = new(this);
+        return ReferenceEquals(selected, SelectContentStyle(out found));
+    }
+
+    /// <summary>Collects immutable setter definitions before changing effective layers.</summary>
+    /// <param name="selected">The selected local or implicit style.</param>
+    /// <returns>The validated setter values.</returns>
+    private Dictionary<DependencyProperty, object?> CollectContentStyleValues(object? selected)
+    {
+        var values = new Dictionary<DependencyProperty, object?>();
+        if (selected is Style style)
+        {
+            style.CollectValues(GetType(), [with(comparer: ReferenceEqualityComparer.Instance)], values);
+        }
+
+        return values;
+    }
+
+    /// <summary>Stores found resources, including null, and removes a stale layer on a miss.</summary>
+    /// <param name="selected">The validated implicit candidate.</param>
+    /// <param name="found">Whether the exact type key was found.</param>
+    private void PublishImplicitContentStyle(object? selected, bool found)
+    {
+        if (!found)
+        {
+            ClearStyleValue(StyleProperty);
+        }
+        else if (!ReferenceEquals(ReadExplicitContentStyle(), selected))
+        {
+            SetStyleValue(StyleProperty, selected);
+        }
+    }
+}
