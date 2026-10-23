@@ -1,10 +1,16 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+// Adapted from dotnet/wpf Style.cs at commit 4726a1a94599e1c2aa090f5326e2ca930f016c7d.
+// Licensed to the .NET Foundation under one or more agreements.
+// The .NET Foundation licenses this file to you under the MIT license.
 namespace System.Windows;
 
 /// <summary>Defines dependency-property defaults for compatible elements.</summary>
-public class Style : Threading.DispatcherObject, IStyleSealable
+[Localizability(LocalizationCategory.Ignore)]
+[Markup.ContentProperty(nameof(Setters))]
+[Markup.DictionaryKeyProperty(nameof(TargetType))]
+public partial class Style : Threading.DispatcherObject, IStyleSealable
 {
     /// <summary>Rejects mutation while validation callbacks inspect the guarded graph.</summary>
     private bool _sealing;
@@ -19,7 +25,6 @@ public class Style : Threading.DispatcherObject, IStyleSealable
     public Style(Type targetType)
         : this()
     {
-        ArgumentNullException.ThrowIfNull(targetType);
         TargetType = targetType;
     }
 
@@ -30,8 +35,9 @@ public class Style : Threading.DispatcherObject, IStyleSealable
         : this(targetType) => BasedOn = basedOn;
 
     /// <summary>Gets or sets the supported element type.</summary>
-    [System.Windows.Markup.Ambient]
-    public Type? TargetType
+    [Markup.Ambient]
+    [Localizability(LocalizationCategory.NeverLocalize)]
+    public Type TargetType
     {
         get
         {
@@ -41,12 +47,15 @@ public class Style : Threading.DispatcherObject, IStyleSealable
         set
         {
             CheckMutable();
+            ValidateTargetType(value);
             field = value;
             ResourceDictionary.AdvanceVersion();
         }
-    }
+    } = typeof(IFrameworkInputElement);
 
     /// <summary>Gets or sets the inherited style.</summary>
+    [DefaultValue(null)]
+    [Markup.Ambient]
     public Style? BasedOn
     {
         get
@@ -57,6 +66,11 @@ public class Style : Threading.DispatcherObject, IStyleSealable
         set
         {
             CheckMutable();
+            if (ReferenceEquals(value, this))
+            {
+                throw new ArgumentException("A Style cannot be based on itself.");
+            }
+
             field = value;
             ResourceDictionary.AdvanceVersion();
         }
@@ -64,6 +78,7 @@ public class Style : Threading.DispatcherObject, IStyleSealable
 
     /// <summary>Gets property setters in application order.</summary>
     [field: MaybeNull]
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Content)]
     public SetterBaseCollection Setters
     {
         get
@@ -78,6 +93,7 @@ public class Style : Threading.DispatcherObject, IStyleSealable
 
     /// <summary>Gets the triggers evaluated after style setters.</summary>
     [field: MaybeNull]
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Content)]
     public TriggerCollection Triggers
     {
         get
@@ -295,16 +311,34 @@ public class Style : Threading.DispatcherObject, IStyleSealable
         throw new ArgumentException("A trigger setter value does not match the dependency property type.");
     }
 
+    /// <summary>Rejects target types outside the framework element families.</summary>
+    /// <param name="value">The requested target type.</param>
+    private static void ValidateTargetType(Type value)
+    {
+        ArgumentNullException.ThrowIfNull(value);
+        if (value == typeof(IFrameworkInputElement) ||
+            typeof(FrameworkElement).IsAssignableFrom(value) ||
+            typeof(FrameworkContentElement).IsAssignableFrom(value))
+        {
+            return;
+        }
+
+        throw new ArgumentException($"'{value.Name}' type must derive from FrameworkElement or FrameworkContentElement.");
+    }
+
     /// <summary>Checks the supported target family and inherited target relationship before sealing.</summary>
     private void ValidateDeclaredTarget()
     {
-        if (TargetType is { } declared && !typeof(FrameworkElement).IsAssignableFrom(declared) &&
-            !typeof(FrameworkContentElement).IsAssignableFrom(declared))
+        if (TargetType != typeof(IFrameworkInputElement) &&
+            !typeof(FrameworkElement).IsAssignableFrom(TargetType) &&
+            !typeof(FrameworkContentElement).IsAssignableFrom(TargetType))
         {
             throw new ArgumentException("A style target must be a framework element or framework content element.");
         }
 
-        if (BasedOn?.TargetType is not { } baseType || TargetType is not { } targetType || baseType.IsAssignableFrom(targetType))
+        if (BasedOn?.TargetType is not { } baseType ||
+            baseType == typeof(IFrameworkInputElement) ||
+            baseType.IsAssignableFrom(TargetType))
         {
             return;
         }
@@ -316,12 +350,14 @@ public class Style : Threading.DispatcherObject, IStyleSealable
     /// <param name = "elementType">The styled element type.</param>
     private void ValidateTarget(Type elementType)
     {
-        if (TargetType?.IsAssignableFrom(elementType) == false)
+        if (TargetType != typeof(IFrameworkInputElement) && !TargetType.IsAssignableFrom(elementType))
         {
             throw new InvalidOperationException("The style target type is incompatible with the element.");
         }
 
-        if (BasedOn?.TargetType is not { } baseType || TargetType is not { } targetType || baseType.IsAssignableFrom(targetType))
+        if (BasedOn?.TargetType is not { } baseType ||
+            baseType == typeof(IFrameworkInputElement) ||
+            baseType.IsAssignableFrom(TargetType))
         {
             return;
         }

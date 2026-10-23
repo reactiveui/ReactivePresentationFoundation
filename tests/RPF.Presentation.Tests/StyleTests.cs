@@ -118,8 +118,7 @@ public sealed class StyleTests
     public async Task InvalidStylesAreRejected()
     {
         var cycle = new Style(typeof(FrameworkElement));
-        cycle.BasedOn = cycle;
-        await Assert.That(() => new FrameworkElement { Style = cycle }).Throws<InvalidOperationException>();
+        await Assert.That(() => cycle.BasedOn = cycle).Throws<ArgumentException>();
         await Assert.That(static () => new FrameworkElement { Style = new(typeof(Button)) }).Throws<InvalidOperationException>();
     }
 

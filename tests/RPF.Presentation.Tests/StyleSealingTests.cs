@@ -208,22 +208,21 @@ public sealed class StyleSealingTests
         first.BasedOn = null;
         second.Setters.Add(new Setter(FrameworkElement.WidthProperty, StyledWidth));
         second.Seal();
-        var invalid = new Style(typeof(string));
-        var element = new FrameworkElement { Style = second };
         Exception? target = null;
         try
         {
-            element.Style = invalid;
+            _ = new Style(typeof(string));
         }
         catch (ArgumentException failure)
         {
             target = failure;
         }
 
+        var element = new FrameworkElement { Style = second };
         var width = element.Width;
         await Assert.That(cycle is not null && retryable).IsTrue();
         await Assert.That(first.IsSealed && second.IsSealed).IsTrue();
-        await Assert.That(target is not null && !invalid.IsSealed).IsTrue();
+        await Assert.That(target is not null).IsTrue();
         await Assert.That(width).IsEqualTo(StyledWidth);
     }
 
