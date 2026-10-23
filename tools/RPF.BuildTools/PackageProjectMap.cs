@@ -39,6 +39,8 @@ public static class PackageProjectMap
         "RPF.Wpf.Skia",
         "RPF.Platform.Rust",
         "RPF.Linux.DBus",
+        "RPF.Accessibility",
+        "RPF.Linux.AtSpi",
         "RPF.Media.Rust",
         "RPF.Viewport.Rust",
         "RPF.Browser.Servo",

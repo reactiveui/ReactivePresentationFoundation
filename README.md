@@ -124,7 +124,7 @@ The [Linux popup scaling and local geometry guide](docs/wayland-popup-scaling.md
 
 The latest [03:13 UTC hourly producer/consumer receipt](docs/validation/hourly-regression-2026-10-17-0313/report.md) records 2,884 passing Linux .NET 10 tests and two successful samples against 1,021 pinned files, with source/input and producer/copy hash guards for the enum, CSV and official Extensions composition. Focused declaration/behavior receipts retain their separate scope.
 
-The optional [Linux D-Bus transport](docs/linux-dbus.md) supports session, system, and explicit-address connections for applications and headless libraries through `RPFEnableLinuxDbus=true`. See the [SDK options](docs/consumer/sdk-and-packages.md) and [console sample](samples/LinuxDbusProbe/README.md). This transport is a foundation for future AT-SPI2 integration; it does not expose an accessibility tree.
+The optional [Linux D-Bus transport](docs/linux-dbus.md) supports session, system, and explicit-address connections for applications and headless libraries through `RPFEnableLinuxDbus=true`. See the [SDK options](docs/consumer/sdk-and-packages.md) and [console sample](samples/LinuxDbusProbe/README.md). The transport itself does not expose an accessibility tree; the [Linux accessibility](docs/linux-atspi.md) packages (`RPFEnableLinuxAtSpi=true`) build on it to serve the automation tree over AT-SPI2.
 
 The [live-shaping interface ownership guide](docs/live-shaping-interface-ownership.md) records direct canonical WindowsBase ownership, the required rebuild for old RPF.WindowsBase-qualified consumers, and bounded dispatch validation without a genuine WindowsDesktop runtime oracle.
 
@@ -266,7 +266,7 @@ This README is the canonical entry point. The [complete guide index](docs/consum
 
 [ValueSerializer context selection](docs/guides/value-serializer-context-authority.md) now precedes null-identity validation, preserving the application's selected instance and original callback exceptions. The public API is unchanged; 26 focused cases and a shared Linux regression of 2,697 cases pass. Converter adaptation remains separate work.
 
-The [automation enum foundation](docs/automation-enums.md) adds six canonical WPF enums with all 97 values. Exact declaration checks and unchanged-source WPF/SDK callers pass, alongside the shared 2,697-case Linux regression. Automation peers, providers and an AT-SPI2 accessibility tree remain pending.
+The [automation enum foundation](docs/automation-enums.md) adds six canonical WPF enums with all 97 values. Exact declaration checks and unchanged-source WPF/SDK callers pass, alongside the shared 2,697-case Linux regression. Automation peers and a Linux AT-SPI2 accessibility tree are available through the [Linux accessibility](docs/linux-atspi.md) packages; UI Automation providers for other platforms remain pending.
 
 | Task | Guide |
 | --- | --- |

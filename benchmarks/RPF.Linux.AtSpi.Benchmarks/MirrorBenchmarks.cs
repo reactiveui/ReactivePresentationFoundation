@@ -4,10 +4,11 @@
 using System.Windows.Automation.Peers;
 using RPF.Accessibility;
 using RPF.Accessibility.Mirror;
+using RPF.Presentation.Automation;
 
 namespace RPF.Linux.AtSpi.Benchmarks;
 
-/// <summary>Reading peers into the mirror, refreshing a changed node and building a whole mirror.</summary>
+/// <summary>Reading peers into the mirror and refreshing a changed node.</summary>
 [MemoryDiagnoser]
 public class MirrorBenchmarks : IPeerRootSource, IDisposable
 {
@@ -38,11 +39,7 @@ public class MirrorBenchmarks : IPeerRootSource, IDisposable
     /// <summary>The surroundings used for reads.</summary>
     private ReadContext _context;
 
-    /// <summary>Gets or sets the number of buttons in the window used to build a whole mirror.</summary>
-    [Params(10, 100, 1000)]
-    public int Controls { get; set; }
-
-    /// <summary>Builds a window of buttons and a mirror of it.</summary>
+    /// <summary>Builds a window of a button and a text box, and a mirror of it.</summary>
     [GlobalSetup]
     public void Setup()
     {
@@ -51,11 +48,6 @@ public class MirrorBenchmarks : IPeerRootSource, IDisposable
         _textBox = new TextBox { Text = "Hello world. Second sentence." };
         _ = panel.Children.Add(_button);
         _ = panel.Children.Add(_textBox);
-        for (var index = 0; index < Controls; index++)
-        {
-            _ = panel.Children.Add(new Button { Content = $"Button {index}" });
-        }
-
         _window = new Window { Title = Title, Content = panel };
         _store = new(null);
         _mirror = new(_store, Dispatcher.CurrentDispatcher, this, new AccessibilityOptions());
@@ -96,15 +88,14 @@ public class MirrorBenchmarks : IPeerRootSource, IDisposable
         return _textBox.Text.Length;
     }
 
-    /// <summary>Builds a whole mirror of the window and releases it.</summary>
+    /// <summary>Queues a change for the text box and applies it, without changing the control, so only the mirror's own work is measured.</summary>
     /// <returns>The number of nodes.</returns>
     [Benchmark]
-    public int BuildWholeMirror()
+    public int RefreshQueuedNode()
     {
-        var store = new NodeStore(null);
-        using var mirror = new TreeMirror(store, Dispatcher.CurrentDispatcher, this, new AccessibilityOptions());
-        mirror.Start(Title);
-        return store.Count;
+        _mirror.PeerInvalidated(_textBoxNode.Peer!, AutomationPeerInvalidation.Data);
+        _mirror.ProcessPending();
+        return _store.Count;
     }
 
     /// <summary>Releases the mirror.</summary>

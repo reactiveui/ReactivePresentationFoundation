@@ -26,7 +26,8 @@ internal sealed class MirrorFixture : IPeerRootSource, IDisposable
     internal const int ControlCount = 4;
 
     /// <summary>Initializes a new instance of the <see cref="MirrorFixture"/> class. It must run on the UI thread.</summary>
-    private MirrorFixture()
+    /// <param name="backend">The backend that receives the events, or null.</param>
+    private MirrorFixture(IAccessibilityBackend? backend)
     {
         Panel = new();
         Button = new() { Content = "Save" };
@@ -38,7 +39,7 @@ internal sealed class MirrorFixture : IPeerRootSource, IDisposable
         _ = Panel.Children.Add(TextBox);
         _ = Panel.Children.Add(Slider);
         Window = new() { Title = "Main", Content = Panel };
-        Store = new(null);
+        Store = new(backend);
     }
 
     /// <summary>Gets the panel holding the controls.</summary>
@@ -72,10 +73,11 @@ internal sealed class MirrorFixture : IPeerRootSource, IDisposable
     public void Dispose() => Mirror.Dispose();
 
     /// <summary>Builds the controls and mirrors them. It must run on the UI thread.</summary>
+    /// <param name="backend">The backend that receives the events, or null for none.</param>
     /// <returns>The fixture.</returns>
-    internal static MirrorFixture Create()
+    internal static MirrorFixture Create(IAccessibilityBackend? backend = null)
     {
-        var fixture = new MirrorFixture();
+        var fixture = new MirrorFixture(backend);
         fixture.Mirror = new(fixture.Store, Dispatcher.CurrentDispatcher, fixture, new AccessibilityOptions());
         fixture.Mirror.Start("Test app");
         return fixture;

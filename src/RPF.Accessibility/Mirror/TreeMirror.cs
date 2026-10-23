@@ -125,7 +125,7 @@ internal sealed class TreeMirror : IAutomationPeerObserver, IDisposable
 
         if (!_dispatcher.CheckAccess())
         {
-            _ = _dispatcher.BeginInvoke(() => PeerInvalidated(peer, invalidation), DispatcherPriority.Background);
+            InvalidateOnUiThread(peer, invalidation);
             return;
         }
 
@@ -229,6 +229,12 @@ internal sealed class TreeMirror : IAutomationPeerObserver, IDisposable
 
         UpdateActiveWindow();
     }
+
+    /// <summary>Hands an invalidation raised on another thread to the UI thread. The closure lives here so the UI-thread path allocates none.</summary>
+    /// <param name="peer">The peer.</param>
+    /// <param name="invalidation">How much of the tree below it may have changed.</param>
+    private void InvalidateOnUiThread(AutomationPeer peer, AutomationPeerInvalidation invalidation) =>
+        _ = _dispatcher.BeginInvoke(() => PeerInvalidated(peer, invalidation), DispatcherPriority.Background);
 
     /// <summary>Gets the screen position of a node's left and top edges.</summary>
     /// <param name="slot">The slot.</param>
@@ -467,6 +473,7 @@ internal sealed class TreeMirror : IAutomationPeerObserver, IDisposable
         CollectChildren(slot, deep, _peerScratch);
 
         var stamp = ++_stamp;
+        _ = _slots.EnsureCapacity(_slots.Count + _peerScratch.Count);
         _slotScratch.Clear();
         foreach (var peer in _peerScratch)
         {
@@ -689,8 +696,8 @@ internal sealed class TreeMirror : IAutomationPeerObserver, IDisposable
             }
         }
 
-        var children = parent.GetChildren();
-        for (var index = 0; index < children.Count; index++)
+        var children = AutomationPeerTree.GetChildren(parent);
+        for (var index = 0; index < children.Length; index++)
         {
             AddControlPeers(children[index], resetCaches, into);
         }

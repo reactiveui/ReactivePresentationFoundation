@@ -48,6 +48,9 @@ internal static class AtSpiNames
     /// <summary>The standard properties interface.</summary>
     internal const string PropertiesInterface = "org.freedesktop.DBus.Properties";
 
+    /// <summary>The signal that reports a changed property.</summary>
+    internal const string PropertiesChangedSignal = "PropertiesChanged";
+
     /// <summary>The Accessible interface.</summary>
     internal const string AccessibleInterface = "org.a11y.atspi.Accessible";
 

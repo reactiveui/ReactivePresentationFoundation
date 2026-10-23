@@ -1,6 +1,7 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Collections.Concurrent;
 using System.Windows.Media;
 
 namespace System.Windows.Automation.Peers;
@@ -10,6 +11,9 @@ public class UIElementAutomationPeer : AutomationPeer
 {
     /// <summary>Scales a size to its midpoint.</summary>
     private const double Half = 0.5;
+
+    /// <summary>Remembers, for each peer type, whether its children come from the default walk.</summary>
+    private static readonly ConcurrentDictionary<Type, bool> DefaultChildrenByType = new();
 
     /// <summary>Initializes a new instance of the <see cref="UIElementAutomationPeer"/> class.</summary>
     /// <param name="owner">The element this peer describes.</param>
@@ -58,6 +62,20 @@ public class UIElementAutomationPeer : AutomationPeer
     }
 
     /// <inheritdoc/>
+    internal override List<AutomationPeer>? CreateChildren()
+    {
+        // A peer that overrides GetChildrenCore keeps its own list. The default walk allocates a list only when it finds a child.
+        if (!UsesDefaultChildren())
+        {
+            return GetChildrenCore();
+        }
+
+        List<AutomationPeer>? children = null;
+        CollectChildren(Owner, ref children);
+        return children;
+    }
+
+    /// <inheritdoc/>
     protected override string GetAcceleratorKeyCore() => AutomationProperties.GetAcceleratorKey(Owner);
 
     /// <inheritdoc/>
@@ -92,9 +110,9 @@ public class UIElementAutomationPeer : AutomationPeer
     /// <inheritdoc/>
     protected override List<AutomationPeer> GetChildrenCore()
     {
-        var children = new List<AutomationPeer>();
-        CollectChildren(Owner, children);
-        return children;
+        List<AutomationPeer>? children = null;
+        CollectChildren(Owner, ref children);
+        return children ?? [];
     }
 
     /// <inheritdoc/>
@@ -190,8 +208,8 @@ public class UIElementAutomationPeer : AutomationPeer
 
     /// <summary>Adds the peers below an element, looking through elements that have no peer of their own.</summary>
     /// <param name="parent">The visual whose children are walked.</param>
-    /// <param name="children">The list receiving peers.</param>
-    private static void CollectChildren(Visual parent, List<AutomationPeer> children)
+    /// <param name="children">The list receiving peers, created when the first peer is found.</param>
+    private static void CollectChildren(Visual parent, ref List<AutomationPeer>? children)
     {
         var visuals = parent.VisualChildren;
         for (var index = 0; index < visuals.Count; index++)
@@ -199,12 +217,29 @@ public class UIElementAutomationPeer : AutomationPeer
             var visual = visuals[index];
             if (visual is UIElement element && element.GetAutomationPeer() is { } peer)
             {
-                children.Add(peer);
+                (children ??= []).Add(peer);
             }
             else
             {
-                CollectChildren(visual, children);
+                CollectChildren(visual, ref children);
             }
         }
+    }
+
+    /// <summary>Checks whether this peer's children come from the default walk, which is true unless a derived peer overrides <c>GetChildrenCore</c>.</summary>
+    /// <returns>True when the default walk supplies the children.</returns>
+    private bool UsesDefaultChildren()
+    {
+        var type = GetType();
+        if (DefaultChildrenByType.TryGetValue(type, out var known))
+        {
+            return known;
+        }
+
+        // A delegate to a virtual method names the method that will really run, so no reflection by name is needed and trimming is unaffected.
+        Func<List<AutomationPeer>> core = GetChildrenCore;
+        var usesDefault = core.Method.DeclaringType == typeof(UIElementAutomationPeer);
+        DefaultChildrenByType[type] = usesDefault;
+        return usesDefault;
     }
 }

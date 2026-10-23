@@ -15,6 +15,7 @@ These options are implemented in [Sdk.props](../../src/RPF.Sdk/Sdk/Sdk.props) an
 | `RPFVersion` | Version embedded by the packed SDK | Runtime dependency version override; normally leave it aligned with the SDK package |
 | `RPFIncludeNativeGeometry` | Not enabled; `true` opts in | Adds `RPF.Native` to portable executable projects; the window bridge remains part of the default graph |
 | `RPFEnableLinuxDbus` | Off; `true` opts in | Adds managed `RPF.Linux.DBus` to portable applications or libraries, including headless projects; connections open only on Linux. See [Linux D-Bus](../linux-dbus.md). |
+| `RPFEnableLinuxAtSpi` | Off; `true` opts in | Adds managed `RPF.Linux.AtSpi` (and `RPF.Accessibility`) to portable applications. It serves the automation tree to Linux screen readers once the application calls `AtSpiBridgeWatcher.WatchAsync` or `AtSpiBridge.StartAsync`. See [Linux accessibility](../linux-atspi.md). |
 | `RPFEnableWebBrowser` | `true`; `false` opts out for portable executables | Adds the lazy default `RPF.Browser.Servo` provider; external engine deployment remains separate |
 | `RPFEnableMedia` | `true` for portable executables; `false` opts out | Adds the lazy default `RPF.Media.Rust` provider |
 | `RPFEnableViewport3D` | `true` for portable executables; `false` opts out | Adds the lazy default `RPF.Viewport.Rust` provider |

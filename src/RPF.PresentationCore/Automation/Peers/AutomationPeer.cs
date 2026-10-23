@@ -14,6 +14,9 @@ namespace System.Windows.Automation.Peers;
 [SuppressMessage("Style", "SST1420", Justification = "The protected constructor matches the WPF AutomationPeer surface.")]
 public abstract class AutomationPeer : Threading.DispatcherObject
 {
+    /// <summary>Stands in for the child list of a peer known to have no children. It is never handed out, so nobody can add to it.</summary>
+    private static readonly List<AutomationPeer> NoChildren = [];
+
     /// <summary>Stores the peer that supplies the events for this peer.</summary>
     private AutomationPeer? _eventsSource;
 
@@ -85,19 +88,8 @@ public abstract class AutomationPeer : Threading.DispatcherObject
     /// <returns>The child peers.</returns>
     public List<AutomationPeer> GetChildren()
     {
-        if (_children is { } cached)
-        {
-            return cached;
-        }
-
-        var children = GetChildrenCore() ?? [];
-        for (var index = 0; index < children.Count; index++)
-        {
-            children[index]._parent = this;
-        }
-
-        _children = children;
-        return children;
+        var children = ReadChildren();
+        return ReferenceEquals(children, NoChildren) ? [] : children;
     }
 
     /// <summary>Gets the child peers of this peer.</summary>
@@ -388,6 +380,14 @@ public abstract class AutomationPeer : Threading.DispatcherObject
     /// <summary>Clears the cached child peers.</summary>
     public void ResetChildrenCache() => InvalidatePeer();
 
+    /// <summary>Gets the child peers for reading only, without allocating a list for a peer that has none.</summary>
+    /// <returns>The cached child peers; the caller must not change them.</returns>
+    internal ReadOnlySpan<AutomationPeer> GetChildrenForRead() => System.Runtime.InteropServices.CollectionsMarshal.AsSpan(ReadChildren());
+
+    /// <summary>Creates the child list for this peer, or returns null when it has none.</summary>
+    /// <returns>The children, or null for a peer with no children.</returns>
+    internal virtual List<AutomationPeer>? CreateChildren() => GetChildrenCore();
+
     /// <summary>Reports that part of the tree at or below this peer changed.</summary>
     /// <param name="invalidation">How much of the tree changed.</param>
     internal void NotifyInvalidated(AutomationPeerInvalidation invalidation)
@@ -405,4 +405,23 @@ public abstract class AutomationPeer : Threading.DispatcherObject
 
     /// <summary>Sets keyboard focus to the element.</summary>
     protected abstract void SetFocusCore();
+
+    /// <summary>Gets the cached child list, creating it on first use.</summary>
+    /// <returns>The children, or the shared empty list for a peer with none. The caller must not hand the shared list out or change it.</returns>
+    private List<AutomationPeer> ReadChildren()
+    {
+        if (_children is { } cached)
+        {
+            return cached;
+        }
+
+        var children = CreateChildren() ?? NoChildren;
+        for (var index = 0; index < children.Count; index++)
+        {
+            children[index]._parent = this;
+        }
+
+        _children = children;
+        return children;
+    }
 }

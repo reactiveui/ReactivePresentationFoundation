@@ -29,6 +29,12 @@
   <ItemGroup Condition="'$(RPFEffectiveBackend)' == 'Portable' and '$(RPFEnableLinuxDbus)' == 'true' and '$(ManagePackageVersionsCentrally)' == 'true'">
     <PackageReference Include="RPF.Linux.DBus" VersionOverride="$(RPFVersion)" />
   </ItemGroup>
+  <ItemGroup Condition="'$(RPFEffectiveBackend)' == 'Portable' and '$(RPFEnableLinuxAtSpi)' == 'true' and '$(ManagePackageVersionsCentrally)' != 'true'">
+    <PackageReference Include="RPF.Linux.AtSpi" Version="$(RPFVersion)" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(RPFEffectiveBackend)' == 'Portable' and '$(RPFEnableLinuxAtSpi)' == 'true' and '$(ManagePackageVersionsCentrally)' == 'true'">
+    <PackageReference Include="RPF.Linux.AtSpi" VersionOverride="$(RPFVersion)" />
+  </ItemGroup>
   <PropertyGroup Condition="'$(RPFPortableWpf)' == 'true'">
     <DefineConstants>$(DefineConstants);RPF_PORTABLE</DefineConstants>
     <UseWPF>false</UseWPF>
@@ -223,6 +229,7 @@
     <Error Condition="'$(RPFSourceNativeWindowEnabled)' == 'true' and '$(RPFNativeLibraryExtension)' == ''" Code="RPF0008" Text="The source-backed Portable RPF window host does not support runtime identifier '$(RPFNativeRid)'. Select a win-, linux-, or osx- RID with a built native asset." />
     <Error Condition="'$(RPFSourceNativeWindowEnabled)' == 'true' and '$(RPFNativeLibraryExtension)' != '' and !Exists('$(RPFSourceNativeWindowPath)')" Code="RPF0009" Text="The source-backed Portable RPF window host is missing at $(RPFSourceNativeWindowPath). Build the native platform assets for $(RPFNativeRid) before building this application." />
     <Error Condition="'$(RPFEnableLinuxDbus)' == 'true' and '$(RPFEffectiveBackend)' != 'Portable'" Code="RPF0007" Text="RPFEnableLinuxDbus requires RPFBackend=Portable. Reference RPF.Linux.DBus explicitly for a standalone Linux service." />
+    <Error Condition="'$(RPFEnableLinuxAtSpi)' == 'true' and '$(RPFEffectiveBackend)' != 'Portable'" Code="RPF0010" Text="RPFEnableLinuxAtSpi requires RPFBackend=Portable. The native WindowsWpf backend uses Windows UI Automation." />
     <Error Condition="'$(RPFBackend)' != 'Portable' and '$(RPFBackend)' != 'WindowsWpf'" Code="RPF0003" Text="RPFBackend must be WindowsWpf or Portable." />
     <Error Condition="'$(RPFUseWpf)' == 'true' and '$(RPFEffectiveBackend)' == 'WindowsWpf' and '$(RPFWindowsTarget)' != 'true'" Code="RPF0006" Text="Native WPF requires a Windows target framework such as net10.0-windows." />
     <Warning Condition="'$(RPFEffectiveBackend)' == 'Portable' and '$(UseWindowsForms)' == 'true'" Code="RPF0002" Text="Windows Forms interop is unsupported by the portable RPF runtime. Remove or isolate Windows Forms dependencies for Linux and macOS." />

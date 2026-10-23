@@ -149,12 +149,13 @@ namespace RPF.Tools
                 "RPF.System.Printing",
                 "RPF.Input.Manipulations",
                 "RPF.Wpf.Compatibility", "RPF.Rendering", "RPF.Rendering.Skia", "RPF.Native", "RPF.Wpf.Skia", "RPF.Platform.Rust", "RPF.Linux.DBus",
+                "RPF.Accessibility", "RPF.Linux.AtSpi",
                 "RPF.Media.Rust", "RPF.Viewport.Rust", "RPF.Browser.Servo", "RPF.Sdk"
             ];
             var packages = Directory.GetFiles(directory, "*.nupkg");
             if (packages.Length != expected.Length)
             {
-                throw new InvalidDataException("Release requires exactly thirty-three first-party NuGet packages.");
+                throw new InvalidDataException("Release requires exactly thirty-five first-party NuGet packages.");
             }
 
             var seen = new HashSet<string>(StringComparer.Ordinal);

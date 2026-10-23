@@ -12,6 +12,8 @@ Configure SDK resolution as described in the consumer guide; do not add the SDK 
 
 Linux D-Bus is an optional managed transport. Set `RPFBackend=Portable` and `RPFEnableLinuxDbus=true` to reference `RPF.Linux.DBus` at the matching RPF version. The default is off; opting in opens no connection. Package selection supports ridless and Linux cross-published builds independently of the build host. The APIs require Linux at runtime. The native `WindowsWpf` backend rejects this option with `RPF0007`.
 
+Linux accessibility is an optional managed package. Set `RPFBackend=Portable` and `RPFEnableLinuxAtSpi=true` to reference `RPF.Linux.AtSpi` at the matching RPF version, which brings in `RPF.Accessibility` and `RPF.Linux.DBus`. The default is off and opting in starts nothing: call `AtSpiBridgeWatcher.WatchAsync` or `AtSpiBridge.StartAsync` from the application. See [Linux accessibility](../../docs/linux-atspi.md). The native `WindowsWpf` backend rejects this option with `RPF0010`.
+
 Portable `UseWPF=true` projects select `RPF.WindowsBase.Canonical` and dependency-only `RPF.WindowsBase.Facade` in both ordinary `Version` and central `VersionOverride` modes. Source substitution selects the implementation and legacy-shim projects. WindowsWpf receives neither portable foundation package. All 16 source/installed SDK evaluations pass; this evaluation matrix does not establish a complete native release or all application profiles. See the foundation migration guide for actual main build/759-test results, completed bounded context binding and mechanical archive checks; fresh archive review V2901 and scoped managed acceptance pass.
 
 ## Requirements and limits

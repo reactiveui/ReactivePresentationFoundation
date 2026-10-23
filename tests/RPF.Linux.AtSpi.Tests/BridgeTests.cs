@@ -8,10 +8,14 @@ using Tmds.DBus.Protocol;
 namespace RPF.Linux.AtSpi.Tests;
 
 /// <summary>Runs the whole bridge against a private D-Bus daemon, with a stand-in registry and a client that asks what a screen reader asks.</summary>
+[NotInParallel]
 public sealed class BridgeTests
 {
-    /// <summary>The service name of the stand-in registry.</summary>
-    private const string Registry = "org.a11y.atspi.Registry";
+    /// <summary>The service name of the server the handler measurement talks to.</summary>
+    private const string ServerName = "test.rpf.Measured";
+
+    /// <summary>The Accessible method that returns a role's name.</summary>
+    private const string RoleNameMember = "GetRoleName";
 
     /// <summary>The number of controls in the test window.</summary>
     private const int ControlCount = 2;
@@ -19,11 +23,14 @@ public sealed class BridgeTests
     /// <summary>An offset inside the second word of the text box.</summary>
     private const int WordOffset = 7;
 
-    /// <summary>How often the wait checks its condition, in milliseconds.</summary>
-    private const int PollMilliseconds = 25;
+    /// <summary>How many calls the allocation measurement makes to warm up.</summary>
+    private const int CallCount = 500;
 
-    /// <summary>How long the wait gives up after, in seconds.</summary>
-    private const int TimeoutSeconds = 10;
+    /// <summary>How many rounds of calls the allocation measurement makes for each request.</summary>
+    private const int Rounds = 5;
+
+    /// <summary>How many calls are in each round.</summary>
+    private const int RoundCalls = 100;
 
     /// <summary>The AT-SPI code for a word stretch.</summary>
     private const uint WordGranularity = 1;
@@ -35,7 +42,7 @@ public sealed class BridgeTests
     {
         using var daemon = await PrivateDaemon.StartAsync();
         using var ui = await UiThread.StartAsync();
-        using var registry = await StartRegistryAsync(daemon.Address);
+        using var registry = await FakeRegistry.StartAsync(daemon.Address);
         var clicks = new int[1];
         var parts = await ui.InvokeAsync(static () => new Parts());
         await ui.InvokeAsync(() => parts.Button.Click += (_, _) => clicks[0]++);
@@ -52,19 +59,75 @@ public sealed class BridgeTests
         await Assert.That(await PropertyStringAsync(client, target, AtSpiNames.RootPath, "Name")).IsEqualTo("Bridge test");
 
         var windowPath = rootChildren[0];
-        await Assert.That(await StringCallAsync(client, target, windowPath, AtSpiNames.AccessibleInterface, "GetRoleName")).IsEqualTo("frame");
+        await Assert.That(await StringCallAsync(client, target, windowPath, AtSpiNames.AccessibleInterface, RoleNameMember)).IsEqualTo("frame");
         var controls = await ChildrenAsync(client, target, windowPath);
         await Assert.That(controls.Count).IsEqualTo(ControlCount);
 
         var buttonPath = controls[0];
         await Assert.That(await PropertyStringAsync(client, target, buttonPath, "Name")).IsEqualTo("Save");
-        await Assert.That(await StringCallAsync(client, target, buttonPath, AtSpiNames.AccessibleInterface, "GetRoleName")).IsEqualTo("push button");
+        await Assert.That(await StringCallAsync(client, target, buttonPath, AtSpiNames.AccessibleInterface, RoleNameMember)).IsEqualTo("push button");
         await Assert.That(await DoActionAsync(client, target, buttonPath, 0)).IsTrue();
-        await WaitForAsync(() => clicks[0] == 1);
+        await Eventually.HoldsAsync(() => clicks[0] == 1);
         await Assert.That(clicks[0]).IsEqualTo(1);
 
         var entryPath = controls[1];
         await Assert.That(await TextAtOffsetAsync(client, target, entryPath, WordOffset)).IsEqualTo("world. ");
+    }
+
+    /// <summary>Routing and answering a request allocates nothing on the thread that serves it.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task AnsweringARequestAllocatesNothingOnTheServingThread()
+    {
+        using var daemon = await PrivateDaemon.StartAsync();
+        using var ui = await UiThread.StartAsync();
+        using var server = new DBusConnection(daemon.Address);
+        await server.ConnectAsync();
+        var backend = new AtSpiBackend(server);
+        var (fixture, paths) = await ui.InvokeAsync(() =>
+        {
+            var created = MirrorFixture.Create(backend);
+            return (created, new Paths(
+                PathOf(created, AutomationControlType.Button),
+                PathOf(created, AutomationControlType.Window),
+                PathOf(created, AutomationControlType.Edit),
+                PathOf(created, AutomationControlType.Slider)));
+        });
+        using var mirrorOwner = fixture;
+        var buttonPath = paths.Button;
+        var measuring = new MeasuringHandler(new AtSpiRequestHandler(fixture.Mirror));
+        server.AddMethodHandler(measuring);
+        await server.RequestNameAsync(ServerName, RequestNameOptions.Default);
+        using var client = new DBusConnection(daemon.Address);
+        await client.ConnectAsync();
+
+        var requests = new (string Name, Func<Task> Call)[]
+        {
+            ("GetRoleName", async () => _ = await StringCallAsync(client, ServerName, buttonPath, AtSpiNames.AccessibleInterface, RoleNameMember)),
+            ("Name", async () => _ = await PropertyStringAsync(client, ServerName, buttonPath, "Name")),
+            ("GetChildren", async () => _ = await ChildrenAsync(client, ServerName, paths.Window)),
+            ("GetStringAtOffset", async () => _ = await TextAtOffsetAsync(client, ServerName, paths.Edit, WordOffset)),
+            ("GetState", async () => _ = await CallIgnoringReplyAsync(client, ServerName, buttonPath, AtSpiNames.AccessibleInterface, "GetState")),
+            ("GetIndexInParent", async () => _ = await CallIgnoringReplyAsync(client, ServerName, buttonPath, AtSpiNames.AccessibleInterface, "GetIndexInParent")),
+            ("GetAttributes", async () => _ = await CallIgnoringReplyAsync(client, ServerName, buttonPath, AtSpiNames.AccessibleInterface, "GetAttributes")),
+            ("GetInterfaces", async () => _ = await CallIgnoringReplyAsync(client, ServerName, buttonPath, AtSpiNames.AccessibleInterface, "GetInterfaces")),
+            ("Parent", async () => _ = await PropertyIgnoringValueAsync(client, ServerName, buttonPath, AtSpiNames.AccessibleInterface, "Parent")),
+            ("ChildCount", async () => _ = await PropertyIgnoringValueAsync(client, ServerName, paths.Window, AtSpiNames.AccessibleInterface, "ChildCount")),
+            ("NActions", async () => _ = await PropertyIgnoringValueAsync(client, ServerName, buttonPath, AtSpiNames.ActionInterface, "NActions")),
+            ("CharacterCount", async () => _ = await PropertyIgnoringValueAsync(client, ServerName, paths.Edit, AtSpiNames.TextInterface, "CharacterCount")),
+            ("CurrentValue", async () => _ = await PropertyIgnoringValueAsync(client, ServerName, paths.Slider, AtSpiNames.ValueInterface, "CurrentValue")),
+        };
+        var report = new List<string>();
+        foreach (var (name, call) in requests)
+        {
+            var least = await LeastBytesAsync(measuring, call);
+            if (least != 0)
+            {
+                report.Add($"{name}={least / RoundCalls}");
+            }
+        }
+
+        await Assert.That(string.Join(' ', report)).IsEqualTo(string.Empty).Because("each of these requests allocated bytes (per call) on the serving thread");
     }
 
     /// <summary>A request for a node that is gone gets the unknown object error instead of another node.</summary>
@@ -74,7 +137,7 @@ public sealed class BridgeTests
     {
         using var daemon = await PrivateDaemon.StartAsync();
         using var ui = await UiThread.StartAsync();
-        using var registry = await StartRegistryAsync(daemon.Address);
+        using var registry = await FakeRegistry.StartAsync(daemon.Address);
         var parts = await ui.InvokeAsync(static () => new Parts());
         var options = new AtSpiBridgeOptions { BusAddress = daemon.Address };
         using var bridge = await AtSpiBridge.StartAsync(new FixedRoots(parts.Window), ui.Dispatcher, options, CancellationToken.None);
@@ -93,30 +156,41 @@ public sealed class BridgeTests
         await Assert.That(failed).IsTrue();
     }
 
-    /// <summary>Starts a connection that owns the registry name and accepts the embed call.</summary>
-    /// <param name="address">The bus address.</param>
-    /// <returns>The connection, to dispose at the end of the test.</returns>
-    private static async Task<DBusConnection> StartRegistryAsync(string address)
+    /// <summary>Measures the fewest bytes the handler allocates in a round of calls.</summary>
+    /// <remarks>
+    /// A request that allocates does so in every round. The runtime itself can add a few bytes to one round (tiered compilation, for
+    /// example), so the least of several rounds is the cost of the request.
+    /// </remarks>
+    /// <param name="measuring">The handler wrapper that counts bytes.</param>
+    /// <param name="call">The request to make.</param>
+    /// <returns>The fewest bytes allocated in any round.</returns>
+    private static async Task<long> LeastBytesAsync(MeasuringHandler measuring, Func<Task> call)
     {
-        var connection = new DBusConnection(address);
-        await connection.ConnectAsync();
-        connection.AddMethodHandler(new EmbedHandler());
-        await connection.RequestNameAsync(Registry, RequestNameOptions.Default);
-        return connection;
+        for (var warm = 0; warm < CallCount; warm++)
+        {
+            await call();
+        }
+
+        var least = long.MaxValue;
+        for (var round = 0; round < Rounds; round++)
+        {
+            measuring.Reset();
+            for (var run = 0; run < RoundCalls; run++)
+            {
+                await call();
+            }
+
+            least = Math.Min(least, measuring.Bytes);
+        }
+
+        return least;
     }
 
-    /// <summary>Waits until a condition holds, up to a deadline.</summary>
-    /// <param name="condition">The condition.</param>
-    /// <returns>A task that finishes when the condition holds.</returns>
-    private static async Task WaitForAsync(Func<bool> condition)
-    {
-        using var timer = new PeriodicTimer(TimeSpan.FromMilliseconds(PollMilliseconds));
-        using var cancellation = new CancellationTokenSource(TimeSpan.FromSeconds(TimeoutSeconds));
-        while (!condition())
-        {
-            _ = await timer.WaitForNextTickAsync(cancellation.Token);
-        }
-    }
+    /// <summary>Builds the object path of the first node with a control type.</summary>
+    /// <param name="fixture">The mirrored window.</param>
+    /// <param name="type">The control type.</param>
+    /// <returns>The object path.</returns>
+    private static string PathOf(MirrorFixture fixture, AutomationControlType type) => $"{AtSpiNames.ObjectPrefix}/{fixture.Store.IdOf(fixture.Find(type))}";
 
     /// <summary>Calls a method with no arguments that returns a string.</summary>
     /// <param name="client">The client connection.</param>
@@ -155,6 +229,46 @@ public sealed class BridgeTests
         }
 
         return client.CallMethodAsync(message, static (reply, _) => reply.GetBodyReader().ReadVariantValue().GetString());
+    }
+
+    /// <summary>Calls a method with no arguments and ignores the reply.</summary>
+    /// <param name="client">The client connection.</param>
+    /// <param name="target">The bridge's bus name.</param>
+    /// <param name="path">The object path.</param>
+    /// <param name="interfaceName">The interface.</param>
+    /// <param name="member">The method.</param>
+    /// <returns>A task that finishes when the reply arrives.</returns>
+    private static Task<bool> CallIgnoringReplyAsync(DBusConnection client, string target, string path, string interfaceName, string member)
+    {
+        MessageBuffer message;
+        using (var writer = client.GetMessageWriter())
+        {
+            writer.WriteMethodCallHeader(target, path, interfaceName, member);
+            message = writer.CreateMessage();
+        }
+
+        return client.CallMethodAsync(message, static (_, _) => true);
+    }
+
+    /// <summary>Reads a property of any interface and ignores its value.</summary>
+    /// <param name="client">The client connection.</param>
+    /// <param name="target">The bridge's bus name.</param>
+    /// <param name="path">The object path.</param>
+    /// <param name="interfaceName">The interface the property belongs to.</param>
+    /// <param name="property">The property.</param>
+    /// <returns>A task that finishes when the reply arrives.</returns>
+    private static Task<bool> PropertyIgnoringValueAsync(DBusConnection client, string target, string path, string interfaceName, string property)
+    {
+        MessageBuffer message;
+        using (var writer = client.GetMessageWriter())
+        {
+            writer.WriteMethodCallHeader(target, path, AtSpiNames.PropertiesInterface, "Get", "ss");
+            writer.WriteString(interfaceName);
+            writer.WriteString(property);
+            message = writer.CreateMessage();
+        }
+
+        return client.CallMethodAsync(message, static (_, _) => true);
     }
 
     /// <summary>Lists the object paths of a node's children.</summary>
@@ -231,24 +345,50 @@ public sealed class BridgeTests
         return client.CallMethodAsync(message, static (reply, _) => reply.GetBodyReader().ReadString());
     }
 
-    /// <summary>Accepts the embed call and answers nothing else.</summary>
-    private sealed class EmbedHandler : IPathMethodHandler
+    /// <summary>The object paths of three nodes in the fixture.</summary>
+    /// <param name="Button">The button.</param>
+    /// <param name="Window">The window.</param>
+    /// <param name="Edit">The text box.</param>
+    /// <param name="Slider">The slider.</param>
+    private readonly record struct Paths(string Button, string Window, string Edit, string Slider);
+
+    /// <summary>Passes each request to another handler and adds up the bytes that handler allocates on the serving thread.</summary>
+    private sealed class MeasuringHandler : IPathMethodHandler
     {
-        /// <inheritdoc/>
-        public string Path => AtSpiNames.RootPath;
+        /// <summary>The handler being measured.</summary>
+        private readonly AtSpiRequestHandler _inner;
+
+        /// <summary>Initializes a new instance of the <see cref="MeasuringHandler"/> class.</summary>
+        /// <param name="inner">The handler to measure.</param>
+        internal MeasuringHandler(AtSpiRequestHandler inner) => _inner = inner;
 
         /// <inheritdoc/>
-        public bool HandlesChildPaths => false;
+        public string Path => _inner.Path;
+
+        /// <inheritdoc/>
+        public bool HandlesChildPaths => _inner.HandlesChildPaths;
+
+        /// <summary>Gets the bytes allocated inside the handler since the last reset.</summary>
+        internal long Bytes { get; private set; }
+
+        /// <summary>Gets the number of requests since the last reset.</summary>
+        internal int Calls { get; private set; }
 
         /// <inheritdoc/>
         public ValueTask HandleMethodAsync(MethodContext context)
         {
-            using var writer = context.CreateReplyWriter("(so)");
-            writer.WriteStructureStart();
-            writer.WriteString(string.Empty);
-            writer.WriteObjectPath(AtSpiNames.NullPath);
-            context.Reply(writer.CreateMessage());
-            return ValueTask.CompletedTask;
+            var before = GC.GetAllocatedBytesForCurrentThread();
+            var result = _inner.HandleMethodAsync(context);
+            Bytes += GC.GetAllocatedBytesForCurrentThread() - before;
+            Calls++;
+            return result;
+        }
+
+        /// <summary>Starts counting again from zero.</summary>
+        internal void Reset()
+        {
+            Bytes = 0;
+            Calls = 0;
         }
     }
 

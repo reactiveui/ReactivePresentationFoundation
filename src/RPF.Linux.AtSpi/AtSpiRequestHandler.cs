@@ -78,14 +78,14 @@ internal sealed class AtSpiRequestHandler : IPathMethodHandler
         }
 
         var call = new AtSpiCall(_mirror, slot, context);
-        if (context.IsDBusIntrospectRequest)
+        var interfaceName = request.Interface;
+        var member = request.Member;
+        if (member.SequenceEqual("Introspect"u8) && interfaceName.SequenceEqual("org.freedesktop.DBus.Introspectable"u8))
         {
             ReplyIntrospection(in call);
             return;
         }
 
-        var interfaceName = request.Interface;
-        var member = request.Member;
         var reader = request.GetBodyReader();
         if (interfaceName.SequenceEqual("org.freedesktop.DBus.Properties"u8))
         {

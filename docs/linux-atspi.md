@@ -11,7 +11,19 @@ RPF exposes the full automation tree of a running application to screen readers 
 
 Windows (UI Automation) and macOS (NSAccessibility) backends plug into the same core. They need native interop, so they are not part of this change.
 
+## Adding the package
+
+Set `RPFBackend=Portable` and `RPFEnableLinuxAtSpi=true` in the project. The SDK adds `RPF.Linux.AtSpi` at the matching RPF version, which brings in `RPF.Accessibility` and `RPF.Linux.DBus`. The option does not start anything by itself. The native `WindowsWpf` backend rejects it with `RPF0010`, because that backend uses Windows UI Automation.
+
 ## Starting the bridge
+
+Most applications should let the watcher decide. It costs one session bus connection and one signal subscription while no screen reader is on, and builds no mirror of the windows. It starts the bridge when a screen reader is switched on and stops it when it is switched off:
+
+```csharp
+await using var watcher = await AtSpiBridgeWatcher.WatchAsync(Application.Current, new AtSpiBridgeOptions(), cancellationToken);
+```
+
+To serve the application unconditionally, start the bridge directly:
 
 ```csharp
 using var bridge = await AtSpiBridge.StartAsync(Application.Current, new AtSpiBridgeOptions(), cancellationToken);
@@ -27,15 +39,54 @@ using var bridge = await AtSpiBridge.StartAsync(Application.Current, new AtSpiBr
 
 ## Allocation behaviour
 
-Hot paths allocate nothing in steady state. `AllocationTests` asserts zero bytes per call for text stretches, action and interface lookups, path parsing, state mapping and for re-reading an unchanged Button, CheckBox, TextBox, Slider and Window. A control test shows the measurement does notice an allocation.
+The tests measure allocations with `GC.GetAllocatedBytesForCurrentThread`, after a warm-up. They run one at a time, because the observer list is shared by the whole process and another test's mirror would otherwise allocate on the measuring thread. A control test shows the measurement does notice an allocation.
 
-Techniques used: UTF-8 literals for routing, `static` lambdas, `ref` access to nodes, pooled writers and cached number text.
+| Path | Result |
+| --- | --- |
+| Text stretches, action and interface lookups, path parsing, state mapping | 0 bytes per call |
+| Re-reading an unchanged Button, CheckBox, TextBox, Slider or Window | 0 bytes per read |
+| Queuing a change for a node | 0 bytes |
+| Applying queued changes | 0 bytes, apart from one dispatcher operation (about 170 bytes) that schedules each batch. The batch is shared by every change in it. |
+| Answering a D-Bus request on the serving thread | 0 bytes for GetRoleName, GetState, GetIndexInParent, GetAttributes, GetInterfaces, GetChildren, GetStringAtOffset and the Name, Parent, ChildCount, NActions, CharacterCount and CurrentValue properties |
+| Building a whole mirror | About 300 to 375 bytes per node: a 192 byte node record, a 32 byte child list that the peer keeps, and a dictionary entry |
+
+Measured with BenchmarkDotNet `--job short` on net10.0 (three iterations, so treat the times as indicative, not exact):
+
+| Benchmark | Mean | Allocated |
+| --- | --- | --- |
+| Re-read an unchanged Button | 1.0 µs | 0 |
+| Re-read an unchanged TextBox | 1.2 µs | 0 |
+| Queue and apply a change to one node | 5.6 µs | 168 B (the dispatcher operation) |
+| Build a mirror of 10 buttons | 15 µs | 26.5 KB (mostly the first 24.5 KB page of the node table) |
+| Build a mirror of 100 buttons | 124 µs | 36.9 KB |
+| Build a mirror of 1000 buttons | 1.26 ms | 299 KB |
+| Lookups (text stretch, interface, path, states) | 1.7 to 40 ns | 0 |
+
+Techniques used: UTF-8 literals for routing, `static` lambdas, `ref` access to nodes, pooled writers, cached number text, a node table in fixed pages (growth never copies old arrays or reaches the large object heap), a presized peer lookup, and closures kept off the UI-thread path.
+
+What is left and why:
+
+- The dispatcher operation per batch. `Dispatcher.BeginInvoke` always creates one, and `Dispatcher` is a public WPF type, so it is not changed here.
+- The child list of a peer that has children (32 bytes plus its items). `AutomationPeer.GetChildren` returns a `List<AutomationPeer>` in the WPF API, and the caller may change it, so a peer with children must keep one. A peer with no children keeps none: the mirror reads children through `AutomationPeerTree.GetChildren`, an RPF extension that returns a span and allocates nothing for a leaf. A peer that overrides `GetChildrenCore` outside RPF is detected from the delegate's declaring type and keeps its own list. The public `GetChildren` is unchanged and returns a fresh empty list for a leaf, never a shared one.
+- Setting a control property (for example `TextBox.Text`, about 1.2 KB) costs the same with or without the bridge. That cost is in the control, not the bridge.
 
 Benchmarks live in `benchmarks/RPF.Linux.AtSpi.Benchmarks`. Run them in process, because the generated BenchmarkDotNet project cannot load the WPF-compatible `WindowsBase` assembly:
 
 ```
 dotnet run -c Release -f net10.0 -- --filter "*Lookup*" --job short --inProcess
 ```
+
+## Fast paths considered and not taken
+
+| Idea | Decision |
+| --- | --- |
+| Frozen dictionaries and sets for the lookup tables | Not used. The repository bans frozen collections in reusable libraries; the tables are small arrays scanned by UTF-8 prefix. |
+| Pool the child arrays in the node table | Not done. A reader keeps a child array after it releases the lock, so the array must not be reused. |
+| Skip the child list for leaf elements | Done through `AutomationPeerTree.GetChildren`. A peer that overrides `GetChildrenCore` is detected and keeps its own list. |
+| Reuse one `DispatcherOperation` | Not possible with the public `Dispatcher` API. |
+| Cache each node's absolute origin | Not done. It saves a short walk up the parent chain per node and adds a field that has to stay in step with every move. |
+| Read peers from the D-Bus thread | Not done. Peers belong to the UI thread; the D-Bus thread reads the mirror instead. |
+| Windows UI Automation and macOS NSAccessibility backends | Not implemented. They need native interop, which needs approval before it is added. `RPF.Accessibility` is the neutral core those backends would use. |
 
 ## Wayland coordinates
 

@@ -1,6 +1,6 @@
 # Linux D-Bus
 
-`RPF.Linux.DBus` provides an optional managed transport for Linux session, system and explicit-address D-Bus connections. It uses the MIT-licensed `Tmds.DBus.Protocol` library. It supplies the transport needed for later desktop integrations such as AT-SPI2; it does not publish an accessibility object tree, screen-reader semantics or an automatic AT-SPI2 bridge.
+`RPF.Linux.DBus` provides an optional managed transport for Linux session, system and explicit-address D-Bus connections. It uses the MIT-licensed `Tmds.DBus.Protocol` library. It supplies the transport needed for later desktop integrations such as AT-SPI2; it does not publish an accessibility object tree by itself. The separate [`RPF.Linux.AtSpi`](linux-atspi.md) package builds on it to serve the automation tree to screen readers.
 
 ## Select the package
 

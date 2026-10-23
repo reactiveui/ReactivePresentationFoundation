@@ -4,6 +4,7 @@
 using System.Windows.Automation.Peers;
 using RPF.Accessibility;
 using RPF.Accessibility.Mirror;
+using RPF.Presentation.Automation;
 
 namespace RPF.Linux.AtSpi.Tests;
 
@@ -11,10 +12,23 @@ namespace RPF.Linux.AtSpi.Tests;
 /// Tracks the bytes the hot paths allocate. Each test runs a path many times after a warm-up and divides the thread's allocated bytes by the
 /// number of runs, so a path that starts allocating again fails here before it shows up as a stutter in a screen reader.
 /// </summary>
+[NotInParallel]
 public sealed class AllocationTests
 {
     /// <summary>How many times a path runs inside the measured window.</summary>
     private const int Runs = 2_000;
+
+    /// <summary>The most bytes a queued change may cost: the dispatcher operation that schedules the batch is about 170 bytes and is shared by every change in the batch.</summary>
+    private const int BatchPostLimit = 256;
+
+    /// <summary>The number of buttons in the window the build test mirrors.</summary>
+    private const int BuildButtons = 200;
+
+    /// <summary>How many times the build test builds the mirror.</summary>
+    private const int BuildRuns = 20;
+
+    /// <summary>The most bytes a node may cost to build: a 192 byte node record, a 32 byte peer child list and a dictionary entry, with some headroom.</summary>
+    private const int BytesPerNodeLimit = 450;
 
     /// <summary>An offset inside the second word run of the sample text.</summary>
     private const int WordOffset = 17;
@@ -83,6 +97,56 @@ public sealed class AllocationTests
         }
     }
 
+    /// <summary>Queuing a change for a node allocates nothing, and applying it costs only the one dispatcher post that schedules each batch.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task InvalidatingAndRefreshingAllocateNothingBeyondTheBatchPost()
+    {
+        using var ui = await UiThread.StartAsync();
+        var bytes = await ui.InvokeAsync(static () =>
+        {
+            using var fixture = MirrorFixture.Create();
+            var peer = fixture.Store.At(fixture.Find(AutomationControlType.Edit)).Peer!;
+            var invalidate = BytesPerRun(() => fixture.Mirror.PeerInvalidated(peer, AutomationPeerInvalidation.Data));
+            var cycle = BytesPerRun(() =>
+            {
+                fixture.Mirror.PeerInvalidated(peer, AutomationPeerInvalidation.Data);
+                fixture.Mirror.ProcessPending();
+            });
+            return (Invalidate: invalidate, Cycle: cycle);
+        });
+        await Assert.That(bytes.Invalidate).IsEqualTo(0L);
+        await Assert.That(bytes.Cycle).IsLessThanOrEqualTo(BatchPostLimit);
+    }
+
+    /// <summary>Building a mirror costs about one node record, one child list entry and one lookup entry per control, and nothing grows by copying.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task BuildingAMirrorStaysNearTheSizeOfItsNodes()
+    {
+        using var ui = await UiThread.StartAsync();
+        var perNode = await ui.InvokeAsync(static () =>
+        {
+            var panel = new StackPanel();
+            for (var index = 0; index < BuildButtons; index++)
+            {
+                _ = panel.Children.Add(new Button { Content = "Save" });
+            }
+
+            var roots = new WindowRoots(new() { Title = "Build", Content = panel });
+            var dispatcher = Dispatcher.CurrentDispatcher;
+            return BytesPerRun(
+                () =>
+                {
+                    var store = new NodeStore(null);
+                    using var mirror = new TreeMirror(store, dispatcher, roots, new());
+                    mirror.Start("Build");
+                },
+                BuildRuns) / BuildButtons;
+        });
+        await Assert.That(perNode).IsLessThanOrEqualTo(BytesPerNodeLimit);
+    }
+
     /// <summary>Measures the bytes a read of one control allocates.</summary>
     /// <param name="fixture">The mirrored window.</param>
     /// <param name="type">The control type to read.</param>
@@ -103,19 +167,39 @@ public sealed class AllocationTests
     /// <summary>Measures the bytes a delegate allocates per run on the current thread, after a warm-up.</summary>
     /// <param name="work">The work.</param>
     /// <returns>The bytes allocated per run, rounded down.</returns>
-    private static long BytesPerRun(Action work)
+    private static long BytesPerRun(Action work) => BytesPerRun(work, Runs);
+
+    /// <summary>Measures the bytes a delegate allocates per run on the current thread, after a warm-up.</summary>
+    /// <param name="work">The work.</param>
+    /// <param name="runs">How many times the work runs, both for the warm-up and for the measurement.</param>
+    /// <returns>The bytes allocated per run, rounded down.</returns>
+    private static long BytesPerRun(Action work, int runs)
     {
-        for (var warm = 0; warm < Runs; warm++)
+        for (var warm = 0; warm < runs; warm++)
         {
             work();
         }
 
         var before = GC.GetAllocatedBytesForCurrentThread();
-        for (var run = 0; run < Runs; run++)
+        for (var run = 0; run < runs; run++)
         {
             work();
         }
 
-        return (GC.GetAllocatedBytesForCurrentThread() - before) / Runs;
+        return (GC.GetAllocatedBytesForCurrentThread() - before) / runs;
+    }
+
+    /// <summary>Gives a mirror one window as the top of the tree.</summary>
+    private sealed class WindowRoots : IPeerRootSource
+    {
+        /// <summary>The window.</summary>
+        private readonly Window _window;
+
+        /// <summary>Initializes a new instance of the <see cref="WindowRoots"/> class.</summary>
+        /// <param name="window">The window.</param>
+        internal WindowRoots(Window window) => _window = window;
+
+        /// <inheritdoc/>
+        public void CollectRoots(List<AutomationPeer> roots) => roots.Add(UIElementAutomationPeer.CreatePeerForElement(_window)!);
     }
 }
