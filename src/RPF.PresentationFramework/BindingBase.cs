@@ -13,6 +13,9 @@ namespace System.Windows.Data;
 [Localizability(LocalizationCategory.None, Modifiability = Modifiability.Unmodifiable, Readability = Readability.Unreadable)]
 public abstract class BindingBase : Markup.MarkupExtension
 {
+    /// <summary>Whether this definition has begun creating an expression.</summary>
+    private bool _isSealed;
+
     /// <summary>Whether a fallback value has been explicitly assigned.</summary>
     private bool _hasFallbackValue;
 
@@ -31,6 +34,7 @@ public abstract class BindingBase : Markup.MarkupExtension
         get;
         set
         {
+            CheckSealed();
             field = value;
             _hasFallbackValue = true;
         }
@@ -42,6 +46,7 @@ public abstract class BindingBase : Markup.MarkupExtension
         get;
         set
         {
+            CheckSealed();
             field = value;
             _hasTargetNullValue = true;
         }
@@ -49,11 +54,27 @@ public abstract class BindingBase : Markup.MarkupExtension
 
     /// <summary>Gets or sets the composite format used for a string target.</summary>
     [DefaultValue(null)]
-    public string StringFormat { get; set; }
+    public string StringFormat
+    {
+        get;
+        set
+        {
+            CheckSealed();
+            field = value;
+        }
+    }
 
     /// <summary>Gets or sets the name of the binding group this binding explicitly joins.</summary>
     [DefaultValue("")]
-    public string BindingGroupName { get; set; } = string.Empty;
+    public string BindingGroupName
+    {
+        get;
+        set
+        {
+            CheckSealed();
+            field = value;
+        }
+    } = string.Empty;
 
     /// <summary>Attaches this definition to an available dependency-property markup target.</summary>
     /// <param name="serviceProvider">The services supplied by the markup consumer.</param>
@@ -76,6 +97,20 @@ public abstract class BindingBase : Markup.MarkupExtension
     /// <returns>Whether the replacement has an explicit value, including null or the unavailable sentinel.</returns>
     [EditorBrowsable(EditorBrowsableState.Never)]
     public bool ShouldSerializeTargetNullValue() => _hasTargetNullValue;
+
+    /// <summary>Prevents definition changes once expression creation has begun.</summary>
+    internal void SealDefinition() => _isSealed = true;
+
+    /// <summary>Rejects changes to a definition already used to create an expression.</summary>
+    internal void CheckSealed()
+    {
+        if (!_isSealed)
+        {
+            return;
+        }
+
+        throw new InvalidOperationException("Binding cannot be changed after it has been used.");
+    }
 
     /// <summary>Applies common target policies after source conversion.</summary>
     /// <param name="value">The resolved or converted source value.</param>
@@ -122,6 +157,7 @@ public abstract class BindingBase : Markup.MarkupExtension
     /// <param name="property">The receiving dependency property.</param>
     internal virtual void ValidateForTarget(FrameworkElement target, DependencyProperty property)
     {
+        SealDefinition();
     }
 
     /// <summary>Resolves an unavailable value without reading target metadata on ordinary transfers.</summary>

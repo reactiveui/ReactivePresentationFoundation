@@ -25,6 +25,9 @@ internal sealed class TriggerEmitter
     /// <summary>The canonical Binding object element.</summary>
     private static readonly XamlName BindingName = XamlName.Get("Binding", XamlTypes.PresentationNamespace);
 
+    /// <summary>The canonical PriorityBinding object element.</summary>
+    private static readonly XamlName PriorityBindingName = XamlName.Get("PriorityBinding", XamlTypes.PresentationNamespace);
+
     /// <summary>The canonical MultiBinding object element.</summary>
     private static readonly XamlName MultiBindingName = XamlName.Get("MultiBinding", XamlTypes.PresentationNamespace);
 
@@ -289,28 +292,11 @@ internal sealed class TriggerEmitter
     /// <returns>The binding expression or emitted object variable.</returns>
     private string ComparisonBinding(XamlElement trigger, string dictionary, bool template)
     {
-        if (_emitter.SceneLookup(trigger, "resourceKey") is not { } lookup)
-        {
-            return EmitComparisonBinding(trigger, $"{dictionary}[{{0}}]", template);
-        }
-
-        var function = _emitter.NextVariable();
-
-        // XML cannot supply a NUL, and quoted user values escape control characters.
-        // Track actual lookup emission without interpreting user text or generated C# tokens.
-        var marker = $"\0{function}\0";
-        var start = _emitter.Statements.Length;
-        var binding = EmitComparisonBinding(trigger, $"{marker}({{0}})", template);
-        var length = _emitter.Statements.Length - start;
-        var statements = _emitter.Statements.ToString(start, length);
-        if (binding.Contains(marker, StringComparison.Ordinal) || statements.Contains(marker, StringComparison.Ordinal))
-        {
-            _ = _emitter.Statements.Replace(marker, function, start, length);
-            binding = binding.Replace(marker, function, StringComparison.Ordinal);
-            Append($"object {function}(object resourceKey) => ({lookup})!;");
-        }
-
-        return binding;
+        return BindingResourceLookup.Emit(
+            _emitter,
+            trigger,
+            $"{dictionary}[{{0}}]",
+            lookup => EmitComparisonBinding(trigger, lookup, template));
     }
 
     /// <summary>Emits a validated binding using the supplied resource lookup expression.</summary>
@@ -336,15 +322,14 @@ internal sealed class TriggerEmitter
             }
         }
 
-        var binding = _syntax.SingleChild(property, $"{propertyName.LocalName} requires exactly one Binding or MultiBinding object.");
-        if (binding.Name == BindingName)
+        var binding = _syntax.SingleChild(property, $"{propertyName.LocalName} requires exactly one Binding or MultiBinding or PriorityBinding object.");
+        return binding.Name switch
         {
-            return new BindingElementEmitter(_syntax, _emitter).EmitObject(binding, lookup, allowKey: false, template);
-        }
-
-        return binding.Name == MultiBindingName
-            ? new MultiBindingElementEmitter(_syntax, _emitter).EmitObject(binding, lookup, allowKey: false, template)
-            : throw _syntax.Error(binding, $"{propertyName.LocalName} requires a presentation Binding or MultiBinding object.");
+            var value when value == BindingName => new BindingElementEmitter(_syntax, _emitter).EmitObject(binding, lookup, allowKey: false, template),
+            var value when value == MultiBindingName => new MultiBindingElementEmitter(_syntax, _emitter).EmitObject(binding, lookup, allowKey: false, template),
+            var value when value == PriorityBindingName => new PriorityBindingElementEmitter(_syntax, _emitter).EmitObject(binding, lookup, allowKey: false, template),
+            _ => throw _syntax.Error(binding, $"{propertyName.LocalName} requires a presentation Binding or MultiBinding or PriorityBinding object."),
+        };
     }
 
     /// <summary>Finds a single canonical property assignment and rejects duplicates.</summary>

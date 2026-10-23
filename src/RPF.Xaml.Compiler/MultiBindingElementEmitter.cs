@@ -79,12 +79,15 @@ internal sealed class MultiBindingElementEmitter
         }
 
         ValidateSingleAssignment(property, parts[1]);
-        var lookup = _emitter.ResourceLookup is { } dictionary
-            ? $"{dictionary}[{{0}}]"
-            : _emitter.SceneLookup(binding, "{0}") ?? $"{target}.FindResource({{0}})";
-        var value = EmitObject(binding, lookup, allowKey: false, template);
+        var bindingTarget = BindingPropertyTarget.Resolve(property, BindingTarget(property.Name.LocalName, parts[1]), _syntax);
+        var fallback = _emitter.ResourceLookup is { } dictionary ? $"{dictionary}[{{0}}]" : $"{target}.FindResource({{0}})";
+        var value = BindingResourceLookup.Emit(
+            _emitter,
+            binding,
+            fallback,
+            lookup => EmitObject(binding, lookup, allowKey: false, template),
+            useScene: _emitter.ResourceLookup is null);
         var method = template ? "SetTemplateBinding" : "SetBinding";
-        var bindingTarget = BindingTarget(property.Name.LocalName, parts[1]);
         _ = _emitter.Statements.AppendLine(CultureInfo.InvariantCulture, $"{target}.{method}({bindingTarget}, {value});");
         return true;
     }
@@ -222,7 +225,7 @@ internal sealed class MultiBindingElementEmitter
 
         return attribute.Value.StartsWith(StaticResourcePrefix, StringComparison.Ordinal)
             ? ReadStaticResource(attribute, resourceLookup)
-            : XamlSyntax.Quote(attribute.Value);
+            : XamlSyntax.QuoteEscapedMarkupString(attribute.Value);
     }
 
     /// <summary>Parses a string-key StaticResource lookup.</summary>

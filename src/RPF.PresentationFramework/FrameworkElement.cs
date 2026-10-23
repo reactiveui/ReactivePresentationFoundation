@@ -407,7 +407,12 @@ public partial class FrameworkElement : UIElement
         ArgumentNullException.ThrowIfNull(dp);
         VerifyAccess();
         var expression = _bindings.GetValueOrDefault(dp);
-        return expression is Data.BindingExpression { IsTemplateBinding: false } single ? single : null;
+        return expression switch
+        {
+            Data.BindingExpression { IsTemplateBinding: false } single => single,
+            Data.PriorityBindingExpression priority => priority.ActiveBindingExpression as Data.BindingExpression,
+            _ => null,
+        };
     }
 
     /// <summary>Removes a binding from a dependency property.</summary>

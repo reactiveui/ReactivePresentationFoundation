@@ -255,17 +255,23 @@ public sealed partial class NonvisualOneWayBindingTests
         var source = new NotificationSource();
         var other = new NotificationSource();
         var definition = Define(source);
+        var failures = new List<Exception?>();
         source.Adding = () =>
         {
-            definition.Source = other;
-            definition.Mode = BindingMode.OneTime;
-            definition.Path = new("DifferentProperty");
+            failures.Add(Capture(() => definition.Source = other));
+            failures.Add(Capture(() => definition.Mode = BindingMode.OneTime));
+            failures.Add(Capture(() => definition.Path = new("DifferentProperty")));
             source.Number = ChangedValue;
         };
         _ = BindingOperations.SetBinding(target, ValueProperty, definition);
         source.Number = LaterValue;
         var value = target.GetValue(ValueProperty);
         BindingOperations.ClearBinding(target, ValueProperty);
+        foreach (var failure in failures)
+        {
+            await Assert.That(failure).IsTypeOf<InvalidOperationException>();
+        }
+
         await Assert.That(value).IsEqualTo(LaterValue);
         await Assert.That(other.Reads).IsEqualTo(0);
         await Assert.That(other.Adds).IsEqualTo(0);

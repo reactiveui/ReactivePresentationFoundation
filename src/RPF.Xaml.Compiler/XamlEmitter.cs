@@ -348,6 +348,13 @@ internal sealed partial class XamlEmitter
     internal string EmitBindingResource(XamlElement binding, string dictionary) =>
         new BindingElementEmitter(_syntax, this).EmitObject(binding, $"{dictionary}[{{0}}]", allowKey: true, template: false);
 
+    /// <summary>Emits a PriorityBinding object used as a keyed resource.</summary>
+    /// <param name="binding">The PriorityBinding resource declaration.</param>
+    /// <param name="dictionary">The owning dictionary lookup.</param>
+    /// <returns>The generated PriorityBinding variable.</returns>
+    internal string EmitPriorityBindingResource(XamlElement binding, string dictionary) =>
+        new PriorityBindingElementEmitter(_syntax, this).EmitObject(binding, $"{dictionary}[{{0}}]", allowKey: true, template: false);
+
     /// <summary>Emits a MultiBinding object used as a keyed resource.</summary>
     /// <param name="binding">The MultiBinding resource declaration.</param>
     /// <param name="dictionary">The resource dictionary lookup expression.</param>

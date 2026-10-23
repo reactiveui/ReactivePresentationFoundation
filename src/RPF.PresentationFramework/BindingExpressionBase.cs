@@ -9,6 +9,9 @@ namespace System.Windows.Data;
 /// <summary>Owns a binding expression's identity, update dispatch and attachment lifetime.</summary>
 public abstract class BindingExpressionBase : Expression, IWeakEventListener, IDisposable
 {
+    /// <summary>Identifies an untargeted expression used by a binding condition.</summary>
+    internal static readonly DependencyProperty NoTargetProperty = DependencyProperty.RegisterAttached("NoTarget", typeof(object), typeof(BindingExpressionBase), new FrameworkPropertyMetadata(null));
+
     /// <summary>Tracks the validation errors currently published on the target.</summary>
     private readonly List<ValidationError> _attachedValidationErrors = [];
 
@@ -34,6 +37,7 @@ public abstract class BindingExpressionBase : Expression, IWeakEventListener, ID
     internal BindingExpressionBase(DependencyObject target, DependencyProperty? property, BindingBase binding)
         : base(target)
     {
+        binding.SealDefinition();
         TargetProperty = property;
         ParentBindingBase = binding;
     }
@@ -42,7 +46,7 @@ public abstract class BindingExpressionBase : Expression, IWeakEventListener, ID
     public BindingBase ParentBindingBase { get; }
 
     /// <summary>Gets the binding group currently coordinating this expression.</summary>
-    public BindingGroup? BindingGroup => _bindingGroup;
+    public BindingGroup? BindingGroup => RootBindingExpression._bindingGroup;
 
     /// <summary>Gets the object receiving this expression's values.</summary>
     public DependencyObject Target => ExpressionTarget;
@@ -68,6 +72,9 @@ public abstract class BindingExpressionBase : Expression, IWeakEventListener, ID
     /// <summary>Gets the target element supplying the source-resolution context.</summary>
     internal FrameworkElement TargetElement => (FrameworkElement)ExpressionTarget;
 
+    /// <summary>Gets the root expression that owns binding-group membership.</summary>
+    internal virtual BindingExpressionBase RootBindingExpression => this;
+
     /// <summary>Gets the implementation-specific pending target state.</summary>
     internal virtual bool IsDirtyCore => false;
 
@@ -80,8 +87,11 @@ public abstract class BindingExpressionBase : Expression, IWeakEventListener, ID
     /// <summary>Gets whether a target assignment keeps this source-writing expression installed.</summary>
     internal virtual bool PreservesTargetAssignment => false;
 
+    /// <summary>Gets whether this expression currently publishes errors on its target.</summary>
+    internal virtual bool PublishesValidationErrors => true;
+
     /// <summary>Gets whether collection membership must survive inherited-group reevaluation.</summary>
-    internal bool HasExplicitBindingGroup => _explicitBindingGroup;
+    internal bool HasExplicitBindingGroup => RootBindingExpression._explicitBindingGroup;
 
     /// <summary>Copies the current target value to a supported source-writing binding.</summary>
     public virtual void UpdateSource()
@@ -111,6 +121,13 @@ public abstract class BindingExpressionBase : Expression, IWeakEventListener, ID
         GC.SuppressFinalize(this);
     }
 
+    /// <summary>Updates target error publication after child activation changes.</summary>
+    internal void RefreshValidationPublication()
+    {
+        _validationRevision++;
+        ReconcileValidationErrors();
+    }
+
     /// <summary>Routes a notification from this expression's retained source observer.</summary>
     /// <param name="observer">The observer forwarding an already resolved source change.</param>
     /// <returns>Whether this expression owns and handled the notification.</returns>
@@ -131,6 +148,12 @@ public abstract class BindingExpressionBase : Expression, IWeakEventListener, ID
     internal void SetBindingGroup(BindingGroup? group, bool isExplicit, int? index = null)
     {
         Target.VerifyAccess();
+        if (!ReferenceEquals(RootBindingExpression, this))
+        {
+            RootBindingExpression.SetBindingGroup(group, isExplicit, index);
+            return;
+        }
+
         if (ReferenceEquals(_bindingGroup, group))
         {
             _explicitBindingGroup |= isExplicit;
@@ -251,7 +274,11 @@ public abstract class BindingExpressionBase : Expression, IWeakEventListener, ID
         }
 
         ClearValidationErrors();
-        SetBindingGroup(null, false);
+        if (ReferenceEquals(RootBindingExpression, this))
+        {
+            SetBindingGroup(null, false);
+        }
+
         _ = DetachExpression();
     }
 
@@ -315,6 +342,11 @@ public abstract class BindingExpressionBase : Expression, IWeakEventListener, ID
         var desired = _validationError is null
             ? new List<ValidationError>(_notifyValidationErrors)
             : [_validationError, .. _notifyValidationErrors];
+        if (!PublishesValidationErrors)
+        {
+            desired.Clear();
+        }
+
         var notify = ParentBindingBase is Binding { NotifyOnValidationError: true };
         if (!AttachDesiredErrors(desired, notify, revision) || !RemoveObsoleteErrors(desired, notify, revision) || !IsDetached)
         {

@@ -295,18 +295,24 @@ public sealed partial class NonvisualOneTimeBindingTests
         var selected = new ValueSource();
         var unselected = new ValueSource { Value = ReplacementValue };
         var binding = Define(selected);
+        var failures = new List<Exception?>();
         target.BeforeMutation = () =>
         {
-            binding.Source = unselected;
-            binding.Mode = BindingMode.TwoWay;
-            binding.Path = new("Missing");
-            binding.RelativeSource = RelativeSource.Self;
-            binding.ElementName = "other";
+            failures.Add(Capture(() => binding.Source = unselected));
+            failures.Add(Capture(() => binding.Mode = BindingMode.TwoWay));
+            failures.Add(Capture(() => binding.Path = new("Missing")));
+            failures.Add(Capture(() => binding.RelativeSource = RelativeSource.Self));
+            failures.Add(Capture(() => binding.ElementName = "other"));
         };
         var expression = BindingOperations.SetBinding(target, ProjectionTarget.Property, binding);
         var value = target.GetValue(ProjectionTarget.Property);
         var raw = target.ReadLocalValue(ProjectionTarget.Property);
         BindingOperations.ClearBinding(target, ProjectionTarget.Property);
+        foreach (var failure in failures)
+        {
+            await Assert.That(failure).IsTypeOf<InvalidOperationException>();
+        }
+
         await Assert.That(value).IsEqualTo(InitialEffectiveValue);
         await Assert.That(raw).IsSameReferenceAs(expression);
         await Assert.That(selected.Reads).IsEqualTo(1);

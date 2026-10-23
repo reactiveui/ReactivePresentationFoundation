@@ -54,25 +54,23 @@ internal sealed partial class BindingValueObserver : IDisposable
     /// <summary>Stores the disposed value.</summary>
     private bool _disposed;
 
+    /// <summary>Tracks whether deferred observation has started.</summary>
+    private bool _started;
+
     /// <summary>Initializes a new instance of the <see cref="BindingValueObserver"/> class.</summary>
     /// <param name="target">The binding context.</param>
     /// <param name="binding">The binding definition.</param>
     /// <param name="changed">The change callback.</param>
-    internal BindingValueObserver(FrameworkElement target, Binding binding, Action changed)
+    /// <param name="deferInitialization">Whether the owner will initialize after retaining the observer.</param>
+    internal BindingValueObserver(FrameworkElement target, Binding binding, Action changed, bool deferInitialization = false)
         : this(target, binding, changed, binding.Path.Path)
     {
-        target.DataContextChanged += ContextChanged;
-        try
+        if (deferInitialization)
         {
-            Refresh();
+            return;
         }
-        catch (Exception exception)
-        {
-            var original = Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(exception);
-            Runtime.ExceptionServices.ExceptionDispatchInfo? failure = original;
-            DisposeCore(ref failure);
-            original.Throw();
-        }
+
+        Initialize();
     }
 
     /// <summary>Initializes a new instance of the <see cref="BindingValueObserver"/> class.</summary>
@@ -154,6 +152,29 @@ internal sealed partial class BindingValueObserver : IDisposable
     /// <returns>The property identity.</returns>
     internal static DependencyProperty? FindDependencyProperty(Type type, string name) =>
         type.GetField($"{name}Property", Reflection.BindingFlags.Public | Reflection.BindingFlags.Static | Reflection.BindingFlags.FlattenHierarchy)?.GetValue(null) as DependencyProperty;
+
+    /// <summary>Starts observation after the expression has retained this observer.</summary>
+    internal void Initialize()
+    {
+        if (_started || _disposed)
+        {
+            return;
+        }
+
+        _started = true;
+        ContextTarget.DataContextChanged += ContextChanged;
+        try
+        {
+            Refresh();
+        }
+        catch (Exception exception)
+        {
+            var original = Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(exception);
+            Runtime.ExceptionServices.ExceptionDispatchInfo? failure = original;
+            DisposeCore(ref failure);
+            original.Throw();
+        }
+    }
 
     /// <summary>Resolves the path and retains subscriptions for unchanged owners.</summary>
     internal void Refresh()

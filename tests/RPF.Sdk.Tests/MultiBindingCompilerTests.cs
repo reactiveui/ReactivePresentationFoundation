@@ -30,7 +30,8 @@ public sealed class MultiBindingCompilerTests
         var first = generated.IndexOf("new global::System.Windows.Data.Binding(\"FirstName\")", StringComparison.Ordinal);
         var last = generated.IndexOf("new global::System.Windows.Data.Binding(\"LastName\")", StringComparison.Ordinal);
         await Assert.That(generated).Contains("new global::System.Windows.Data.MultiBinding()");
-        await Assert.That(generated).Contains("Converter = (global::System.Windows.Data.IMultiValueConverter)(rpf0.FindResource(\"NameConverter\"))");
+        await Assert.That(generated).Contains("Converter = (global::System.Windows.Data.IMultiValueConverter)(");
+        await Assert.That(generated).Contains("rpf0.FindResource(resourceKey)");
         await Assert.That(generated).Contains("ConverterParameter = \"last-first\"");
         await Assert.That(generated).Contains("CultureInfo.GetCultureInfo(\"en-GB\")");
         await Assert.That(generated).Contains("Mode = global::System.Windows.Data.BindingMode.OneWay");
@@ -141,7 +142,7 @@ public sealed class MultiBindingCompilerTests
 
         var generated = emitter.Statements.ToString();
         await Assert.That(generated).Contains("Converter = (global::System.Windows.Data.IMultiValueConverter)(");
-        await Assert.That(generated).Contains(".Resources.TryGetValue(\"NameConverter\"");
+        await Assert.That(generated).Contains(".Resources.TryGetValue(resourceKey");
     }
 
     /// <summary>Emits keyed MultiBinding resources using the owning dictionary lookup.</summary>

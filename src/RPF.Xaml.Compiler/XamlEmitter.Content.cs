@@ -70,6 +70,7 @@ internal sealed partial class XamlEmitter
     /// <param name="template">Whether the property belongs to template content.</param>
     /// <returns>Whether a binding property element was emitted.</returns>
     private bool EmitBindingProperty(XamlElement child, string variable, bool template) =>
+        new PriorityBindingElementEmitter(_syntax, this).EmitProperty(child, variable, template) ||
         new MultiBindingElementEmitter(_syntax, this).EmitProperty(child, variable, template) ||
         new BindingElementEmitter(_syntax, this).EmitProperty(child, variable, template);
 

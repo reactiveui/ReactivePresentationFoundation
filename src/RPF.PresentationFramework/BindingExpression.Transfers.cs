@@ -1,0 +1,348 @@
+// Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
+// Chris Pulman and contributors licenses this file to you under the MIT license.
+// See the LICENSE file in the project root for full license information.
+using System.Windows.Controls;
+
+namespace System.Windows.Data;
+
+/// <content>Provides source and target transfers for a single-source binding expression.</content>
+public sealed partial class BindingExpression
+{
+    /// <summary>Runs the staged source-update and validation pipeline.</summary>
+    private void UpdateSourceCore()
+    {
+        var initialValidationError = ValidationError;
+        var value = TargetProperty is { } dependencyProperty ? Target.GetValue(dependencyProperty) : GetClrProperty().GetValue(TargetElement);
+        if (!ValidateRules(value, ValidationStep.RawProposedValue))
+        {
+            return;
+        }
+
+        value = ConvertProposedValue(value);
+        if (ShouldSkipSourceUpdate(value) || !ValidateRules(value, ValidationStep.ConvertedProposedValue))
+        {
+            return;
+        }
+
+        if (!AttemptSourceUpdate(value, out _))
+        {
+            return;
+        }
+
+        if (!CompleteSourceValidation(value))
+        {
+            return;
+        }
+
+        if (!ReferenceEquals(ValidationError, initialValidationError))
+        {
+            return;
+        }
+
+        UpdateValidationError(null);
+    }
+
+    /// <summary>Attempts the setter call and completes WPF's source-update lifetime.</summary>
+    /// <param name="value">The converted proposed value.</param>
+    /// <param name="forwardValidationError">A forward error published while retransferring a successful or critical update.</param>
+    /// <returns>Whether the source setter succeeded.</returns>
+    private bool AttemptSourceUpdate(object? value, out ValidationError? forwardValidationError)
+    {
+        var sourceWritten = false;
+        var criticalFailure = false;
+        ValidationError? sourceWriteError = null;
+        forwardValidationError = null;
+        try
+        {
+            sourceWritten = TryWriteSource(value);
+            sourceWriteError = sourceWritten ? null : ValidationError;
+            return sourceWritten;
+        }
+        catch
+        {
+            criticalFailure = true;
+            throw;
+        }
+        finally
+        {
+            _isDirty = false;
+            if (sourceWritten || criticalFailure)
+            {
+                forwardValidationError = RetransferAfterSourceUpdate(sourceWritten);
+            }
+
+            if (!sourceWritten && sourceWriteError is not null && !IsDetached)
+            {
+                UpdateValidationError(sourceWriteError);
+            }
+        }
+    }
+
+    /// <summary>Completes post-write rules and implicit synchronous source validation.</summary>
+    /// <param name="value">The converted value already written to the source.</param>
+    /// <returns>Whether every post-write validation stage succeeded.</returns>
+    private bool CompleteSourceValidation(object? value) =>
+        !IsDetached &&
+        ValidateRules(value, ValidationStep.UpdatedValue) &&
+        ApplyImplicitDataErrorValidation() &&
+        ValidateRules(value, ValidationStep.CommittedValue);
+
+    /// <summary>Converts the proposed target value back to the source type.</summary>
+    /// <param name="value">The raw target value.</param>
+    /// <returns>The converted or unchanged proposed value.</returns>
+    private object? ConvertProposedValue(object? value)
+    {
+        var culture = ParentBinding.ConverterCulture ?? Globalization.CultureInfo.CurrentCulture;
+        var rawValue = value;
+        value = ParentBinding.Converter is { } converter
+            ? converter.ConvertBack(value, _source.ValueType, ParentBinding.ConverterParameter, culture)
+            : DefaultValueConverter.ConvertBack(value, _source.ValueType, culture);
+        if (NeedsDefaultConversion(value, _source.ValueType))
+        {
+            value = DefaultValueConverter.ConvertBack(value, _source.ValueType, culture);
+        }
+
+        if (ReferenceEquals(value, DependencyProperty.UnsetValue) && ValidationError is null)
+        {
+            UpdateValidationError(new(
+                ConversionValidationRule.Instance,
+                this,
+                $"Value '{rawValue}' could not be converted.",
+                null));
+        }
+
+        return value;
+    }
+
+    /// <summary>Checks transfer sentinels and expression lifetime before a source write.</summary>
+    /// <param name="value">The converted proposed value.</param>
+    /// <returns>Whether no source update should occur.</returns>
+    private bool ShouldSkipSourceUpdate(object? value) =>
+        IsDetached || ReferenceEquals(value, Binding.DoNothing) || ReferenceEquals(value, DependencyProperty.UnsetValue);
+
+    /// <summary>Checks request ownership and transfer sentinels before target publication.</summary>
+    /// <param name="request">The captured target-value authority.</param>
+    /// <param name="value">The resolved target value.</param>
+    /// <returns>Whether the target value may be published.</returns>
+    private bool CanPublishTargetValue(ulong request, object? value) =>
+        IsValueRequestCurrent(request) && !ReferenceEquals(value, Binding.DoNothing) && !ReferenceEquals(value, DependencyProperty.UnsetValue);
+
+    /// <summary>Writes the resolved source property or publishes an opted-in exception error.</summary>
+    /// <param name="value">The converted proposed value.</param>
+    /// <returns>Whether the source write completed.</returns>
+    private bool TryWriteSource(object? value)
+    {
+        try
+        {
+            _source.SetValue(value);
+            return true;
+        }
+        catch (Exception exception) when (!IsCriticalException(exception))
+        {
+            PublishExceptionValidationError(exception);
+            return false;
+        }
+    }
+
+    /// <summary>Copies the already resolved source value to the target.</summary>
+    /// <param name="refreshSource">Whether to resolve the source before transfer.</param>
+    /// <param name="parentRequest">The optional request already captured by context refresh.</param>
+    private void TransferTargetValue(bool refreshSource = false, ulong? parentRequest = null)
+    {
+        Target.VerifyAccess();
+        if (IsDetached || _updating || _mode == BindingMode.OneWayToSource)
+        {
+            return;
+        }
+
+        var request = parentRequest ?? BeginValueRequest();
+        _updating = true;
+        try
+        {
+            TransferTargetValueCore(refreshSource, request, false);
+        }
+        finally
+        {
+            _updating = false;
+        }
+    }
+
+    /// <summary>Runs a target transfer while the caller owns the general update gate.</summary>
+    /// <param name="refreshSource">Whether to resolve the source before transfer.</param>
+    /// <param name="request">The captured target-value authority.</param>
+    /// <param name="skipUnchanged">Whether an unchanged effective target value should skip publication and forward validation.</param>
+    private void TransferTargetValueCore(bool refreshSource, ulong request, bool skipUnchanged)
+    {
+        _transferringTarget = true;
+        try
+        {
+            TransferPendingTargetValues(refreshSource, request, skipUnchanged);
+        }
+        finally
+        {
+            _transferringTarget = false;
+            _sourceTransferPending = false;
+        }
+    }
+
+    /// <summary>Retransfers an accepted or coerced source value before post-write validation.</summary>
+    /// <returns>A forward-validation error published by the transfer, if any.</returns>
+    /// <param name="skipUnchanged">Whether a successful write may retain an unchanged effective transfer.</param>
+    private ValidationError? RetransferAfterSourceUpdate(bool skipUnchanged)
+    {
+        if (IsDetached)
+        {
+            return null;
+        }
+
+        if (_mode == BindingMode.OneWayToSource)
+        {
+            return null;
+        }
+
+        var previousError = ValidationError;
+        TransferTargetValueCore(true, BeginValueRequest(), skipUnchanged);
+        return ReferenceEquals(previousError, ValidationError) ? null : ValidationError;
+    }
+
+    /// <summary>Settles newer source notifications without recursive conversion or stale publication.</summary>
+    /// <param name="refreshSource">Whether the initial source must be read again.</param>
+    /// <param name="request">The initial target-value authority.</param>
+    /// <param name="skipUnchanged">Whether unchanged effective target values should skip publication.</param>
+    private void TransferPendingTargetValues(bool refreshSource, ulong request, bool skipUnchanged)
+    {
+        for (var pass = 0; pass < SourceTransferPassLimit; pass++)
+        {
+            _sourceTransferPending = false;
+            TransferCurrentTargetValue(refreshSource, request, skipUnchanged);
+            if (!_sourceTransferPending || IsDetached)
+            {
+                return;
+            }
+
+            _oneTimeSource = _source.Root;
+            request = BeginValueRequest();
+            refreshSource = true;
+        }
+
+        throw new InvalidOperationException("Binding source changes did not settle during target conversion.");
+    }
+
+    /// <summary>Resolves and publishes a value only while its captured request owns the transfer.</summary>
+    /// <param name="refreshSource">Whether to resolve the source before transfer.</param>
+    /// <param name="request">The captured owner request.</param>
+    /// <param name="skipUnchanged">Whether an unchanged effective target value should skip publication.</param>
+    private void TransferCurrentTargetValue(bool refreshSource, ulong request, bool skipUnchanged)
+    {
+        var priorityRequest = _priorityOwner?.CaptureValueRequestState();
+        var sourceValue = GetSourceValue(refreshSource);
+        if (!PrepareNotificationValidation(request))
+        {
+            return;
+        }
+
+        var value = ConvertSourceValue(sourceValue);
+        if (!IsValueRequestCurrent(request) || !IsPriorityRequestCurrent(priorityRequest))
+        {
+            return;
+        }
+
+        value = ResolveExpressionTargetValue(value);
+        if (!AcceptPriorityTargetValue(value, sourceValue, request, skipUnchanged, priorityRequest) || !CanPublishTargetValue(request, value))
+        {
+            return;
+        }
+
+        CompleteTargetTransfer(value, sourceValue, request, skipUnchanged);
+    }
+
+    /// <summary>Completes publication and forward validation for an ordinary single-source transfer.</summary>
+    /// <param name="value">The resolved target value.</param>
+    /// <param name="sourceValue">The unconverted source snapshot.</param>
+    /// <param name="request">The captured child request.</param>
+    /// <param name="skipUnchanged">Whether unchanged values may skip publication.</param>
+    private void CompleteTargetTransfer(object? value, object? sourceValue, ulong request, bool skipUnchanged)
+    {
+        if (ShouldSkipUnchangedTargetValue(skipUnchanged, value))
+        {
+            return;
+        }
+
+        if (ShouldPreserveCurrentTargetValue(skipUnchanged, value))
+        {
+            _lastTransferredTargetValue = value;
+            _hasTransferredTargetValue = true;
+            _isDirty = false;
+            return;
+        }
+
+        PublishTargetValue(value, request);
+        if (!IsValueRequestCurrent(request))
+        {
+            return;
+        }
+
+        _lastTransferredTargetValue = value;
+        _hasTransferredTargetValue = true;
+        _isDirty = false;
+        if (!ValidatePublishedTarget(request, sourceValue))
+        {
+            return;
+        }
+
+        UpdateValidationError(null);
+    }
+
+    /// <summary>Checks whether an effective source value already owns the target.</summary>
+    /// <param name="skipUnchanged">Whether the caller permits an unchanged transfer to be skipped.</param>
+    /// <param name="value">The newly resolved effective target value.</param>
+    /// <returns>Whether publication and forward validation can be skipped.</returns>
+    private bool ShouldSkipUnchangedTargetValue(bool skipUnchanged, object? value) =>
+        skipUnchanged && _hasTransferredTargetValue && Equals(_lastTransferredTargetValue, value);
+
+    /// <summary>Checks whether an accepted source value already matches an in-progress target assignment.</summary>
+    /// <param name="skipUnchanged">Whether the caller permits retaining the current effective value.</param>
+    /// <param name="value">The accepted effective source value.</param>
+    /// <returns>Whether publication can be omitted while forward validation still runs.</returns>
+    private bool ShouldPreserveCurrentTargetValue(bool skipUnchanged, object? value)
+    {
+        if (!skipUnchanged)
+        {
+            return false;
+        }
+
+        var current = TargetProperty is { } dependencyProperty
+            ? Target.GetValue(dependencyProperty)
+            : GetClrProperty().GetValue(TargetElement);
+        return Equals(current, value);
+    }
+
+    /// <summary>Refreshes notification subscriptions and errors while a source transfer retains authority.</summary>
+    /// <param name="request">The captured owner request.</param>
+    /// <returns>Whether the source transfer still owns publication.</returns>
+    private bool PrepareNotificationValidation(ulong request)
+    {
+        RefreshNotifyDataErrorSubscriptions();
+        if (!IsValueRequestCurrent(request))
+        {
+            return false;
+        }
+
+        RefreshNotificationErrors();
+        return IsValueRequestCurrent(request);
+    }
+
+    /// <summary>Validates the value that was just published to the target.</summary>
+    /// <param name="request">The target-value authority that performed publication.</param>
+    /// <param name="sourceValue">The unconverted source value.</param>
+    /// <returns>Whether the publication remains current and valid.</returns>
+    private bool ValidatePublishedTarget(ulong request, object? sourceValue)
+    {
+        var rawTargetValue = GetTargetValue();
+        return IsValueRequestCurrent(request) && IsPriorityValidationCurrent() &&
+            ValidateTargetUpdatedRules(rawTargetValue, sourceValue, out var ranDataErrorRule) &&
+            IsPriorityValidationCurrent() &&
+            (ranDataErrorRule || ApplyImplicitDataErrorValidation()) &&
+            IsPriorityValidationCurrent();
+    }
+}

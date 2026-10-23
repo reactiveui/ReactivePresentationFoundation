@@ -74,6 +74,7 @@ public partial class FrameworkElement
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(property);
         ArgumentNullException.ThrowIfNull(binding);
+        binding.SealDefinition();
         VerifyAccess();
         var key = ResolveBindingProperty(property);
         if (key is DependencyProperty dependencyProperty)

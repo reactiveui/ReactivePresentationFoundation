@@ -50,13 +50,13 @@ public sealed partial class CompiledBindingRuntimeTests
         var definition = CreateDefinition();
         definition.Converter = converter;
         definition.FallbackValue = FallbackText;
+        definition.TargetNullValue = NullText;
         using var expression = target.SetBinding(TextBlock.TextProperty, definition);
         var declined = target.Text;
         converter.Forward = DependencyProperty.UnsetValue;
         source.Text = ChangedText;
         var fallback = target.Text;
         converter.Forward = null;
-        definition.TargetNullValue = NullText;
         source.Text = ReplacementText;
         var nullValue = target.Text;
         await Assert.That(declined).IsEqualTo(ReplacementText);

@@ -282,13 +282,21 @@ public partial class BindingGroup : DependencyObject
     internal void RemoveMember(BindingExpressionBase expression)
     {
         VerifyAccess();
-        if (_sharesProposedValues && expression is BindingExpression binding && binding.CanUpdateSource && binding.IsDirty &&
+        if (_sharesProposedValues && GetSourceBinding(expression) is { } binding && binding.CanUpdateSource && binding.IsDirty &&
             binding.TryGetGroupRawValue(out var rawValue) && binding.TryGetGroupConvertedValue(rawValue, out var convertedValue))
         {
             StoreSharedProposal(new(binding, rawValue, convertedValue));
         }
 
         Expressions.RemoveOwned(expression);
+        ReconcileNotifyDataErrorSubscriptions();
+    }
+
+    /// <summary>Refreshes the source-item projection when a priority root changes its active child.</summary>
+    /// <param name="expression">The retained root member whose active source changed.</param>
+    internal void RefreshPriorityMember(BindingExpressionBase expression)
+    {
+        RemoveSharedProposal(expression);
         ReconcileNotifyDataErrorSubscriptions();
     }
 
@@ -300,6 +308,16 @@ public partial class BindingGroup : DependencyObject
         VerifyAccess();
         Expressions.MoveOwned(expression, index);
     }
+
+    /// <summary>Projects a root group member to the actual source-writing single-source expression.</summary>
+    /// <param name="expression">The public root member.</param>
+    /// <returns>The ordinary or currently active priority child expression.</returns>
+    private static BindingExpression? GetSourceBinding(BindingExpressionBase expression) => expression switch
+    {
+        BindingExpression binding => binding,
+        PriorityBindingExpression priority => priority.ActiveBindingExpression as BindingExpression,
+        _ => null,
+    };
 
     /// <summary>Updates proposal-retention behavior and discards values that are no longer shared.</summary>
     /// <param name="value">Whether detached proposals should be retained.</param>
@@ -365,7 +383,8 @@ public partial class BindingGroup : DependencyObject
         var errors = new List<ValidationError>(_groupErrors);
         foreach (var expression in Expressions)
         {
-            if (expression.ValidationErrors is not { } expressionErrors)
+            var member = (BindingExpressionBase?)GetSourceBinding(expression) ?? expression;
+            if (member.ValidationErrors is not { } expressionErrors)
             {
                 continue;
             }
@@ -417,7 +436,7 @@ public partial class BindingGroup : DependencyObject
     {
         foreach (var expression in Expressions)
         {
-            if (expression is BindingExpression { CanUpdateSource: true })
+            if (GetSourceBinding(expression) is { CanUpdateSource: true })
             {
                 return true;
             }
@@ -472,7 +491,7 @@ public partial class BindingGroup : DependencyObject
         var proposals = new List<ProposedValue>(Expressions.Count + _sharedProposedValues.Count);
         foreach (var expression in Expressions)
         {
-            if (expression is not BindingExpression binding || !binding.CanUpdateSource || binding.SourceItem is null || string.IsNullOrEmpty(binding.SourcePropertyName))
+            if (GetSourceBinding(expression) is not { } binding || !binding.CanUpdateSource || binding.SourceItem is null || string.IsNullOrEmpty(binding.SourcePropertyName))
             {
                 continue;
             }
@@ -651,7 +670,7 @@ public partial class BindingGroup : DependencyObject
     /// <param name="expression">The expression whose retained proposal is obsolete.</param>
     private void RemoveSharedProposal(BindingExpressionBase expression)
     {
-        if (expression is not BindingExpression binding || binding.SourceItem is null || string.IsNullOrEmpty(binding.SourcePropertyName))
+        if (GetSourceBinding(expression) is not { } binding || binding.SourceItem is null || string.IsNullOrEmpty(binding.SourcePropertyName))
         {
             return;
         }
@@ -677,7 +696,7 @@ public partial class BindingGroup : DependencyObject
 
         foreach (var expression in Expressions)
         {
-            if (expression is BindingExpression { CanUpdateSource: true, SourceItem: { } item })
+            if (GetSourceBinding(expression) is { CanUpdateSource: true, SourceItem: { } item })
             {
                 AddUniqueItem(items, item);
             }

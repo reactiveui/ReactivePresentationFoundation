@@ -13,8 +13,10 @@ public static class BindingOperations
     /// <returns>The active expression.</returns>
     public static BindingExpressionBase SetBinding(DependencyObject target, DependencyProperty dp, BindingBase binding)
     {
+        ArgumentNullException.ThrowIfNull(target);
         ArgumentNullException.ThrowIfNull(dp);
         ArgumentNullException.ThrowIfNull(binding);
+        binding.SealDefinition();
         var owner = GetTarget(target);
         return owner is FrameworkElement element ? element.SetBinding(dp, binding) : SetNonvisualBinding(owner, dp, binding);
     }
@@ -35,7 +37,12 @@ public static class BindingOperations
     /// <param name="dp">The target property.</param>
     /// <returns>The installed expression, if present.</returns>
     public static BindingExpression? GetBindingExpression(DependencyObject target, DependencyProperty dp) =>
-        GetTarget(target) is FrameworkElement element ? element.GetBindingExpression(dp) : target.GetLocalExpression(dp) as BindingExpression;
+        GetBindingExpressionBase(target, dp) switch
+        {
+            PriorityBindingExpression priority => priority.ActiveBindingExpression as BindingExpression,
+            BindingExpression single => single,
+            _ => null,
+        };
 
     /// <summary>Detaches an expression from a dependency-property target.</summary>
     /// <param name="target">The target object.</param>
@@ -58,6 +65,7 @@ public static class BindingOperations
     /// <returns>The installed expression, if present.</returns>
     public static BindingExpressionBase? GetBindingExpressionBase(DependencyObject target, DependencyProperty dp)
     {
+        ArgumentNullException.ThrowIfNull(target);
         ArgumentNullException.ThrowIfNull(dp);
         return GetTarget(target) is FrameworkElement element ? element.GetBindingExpressionBase(dp) : target.GetLocalExpression(dp) as BindingExpressionBase;
     }
@@ -90,6 +98,22 @@ public static class BindingOperations
     /// <param name="dp">The target property.</param>
     /// <returns>The installed multi-source expression, if present.</returns>
     public static MultiBindingExpression? GetMultiBindingExpression(DependencyObject target, DependencyProperty dp) => GetBindingExpressionBase(target, dp) as MultiBindingExpression;
+
+    /// <summary>Gets the priority definition retained by an installed expression.</summary>
+    /// <param name="target">The target object.</param>
+    /// <param name="dp">The target property.</param>
+    /// <returns>The installed priority definition, if present.</returns>
+#nullable disable annotations
+    public static PriorityBinding GetPriorityBinding(DependencyObject target, DependencyProperty dp) => GetBindingBase(target, dp) as PriorityBinding;
+#nullable restore annotations
+
+    /// <summary>Gets the priority expression installed on a dependency property.</summary>
+    /// <param name="target">The target object.</param>
+    /// <param name="dp">The target property.</param>
+    /// <returns>The installed priority expression, if present.</returns>
+#nullable disable annotations
+    public static PriorityBindingExpression GetPriorityBindingExpression(DependencyObject target, DependencyProperty dp) => GetBindingExpressionBase(target, dp) as PriorityBindingExpression;
+#nullable restore annotations
 
     /// <summary>Determines whether a dependency property has an installed binding.</summary>
     /// <param name="target">The target object.</param>

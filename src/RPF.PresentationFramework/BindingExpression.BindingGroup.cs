@@ -17,7 +17,12 @@ public sealed partial class BindingExpression
             return;
         }
 
-        var requestedName = ParentBinding.BindingGroupName;
+        if (!IsPriorityActive)
+        {
+            return;
+        }
+
+        var requestedName = _priorityOwner?.ParentPriorityBinding.BindingGroupName ?? ParentBinding.BindingGroupName;
         var candidate = string.IsNullOrEmpty(requestedName)
             ? element.BindingGroup
             : FindNamedBindingGroup(element, requestedName);
@@ -27,10 +32,7 @@ public sealed partial class BindingExpression
             return;
         }
 
-        var joins = !string.IsNullOrEmpty(requestedName)
-            ? string.Equals(requestedName, candidate.Name, StringComparison.Ordinal)
-            : ReferenceEquals(DataItem, candidate.Owner?.GetValue(FrameworkElement.DataContextProperty));
-        SetBindingGroup(joins ? candidate : null, false);
+        SetBindingGroup(JoinsBindingGroup(candidate, requestedName) ? candidate : null, false);
     }
 
     /// <summary>Reads and validates the raw target proposal for a group transaction.</summary>
@@ -124,4 +126,12 @@ public sealed partial class BindingExpression
         Visual visual => visual.VisualParent,
         _ => null,
     };
+
+    /// <summary>Checks whether the candidate group accepts this binding by name or source identity.</summary>
+    /// <param name="candidate">The candidate group.</param>
+    /// <param name="requestedName">The requested group name.</param>
+    /// <returns>Whether this binding belongs to the group.</returns>
+    private bool JoinsBindingGroup(BindingGroup candidate, string? requestedName) => !string.IsNullOrEmpty(requestedName)
+        ? string.Equals(requestedName, candidate.Name, StringComparison.Ordinal)
+        : ReferenceEquals(DataItem, candidate.Owner?.GetValue(FrameworkElement.DataContextProperty));
 }

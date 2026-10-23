@@ -13,28 +13,65 @@ public class MultiBinding : BindingBase, Markup.IAddChild
     private const string InvalidChildMessage = "MultiBinding accepts only single-source Binding children.";
 
     /// <summary>The owned collection used by the content-property contract.</summary>
-    private readonly BindingCollection _bindings;
-
-    /// <summary>Initializes a new instance of the <see cref="MultiBinding"/> class.</summary>
-    public MultiBinding() => _bindings = [];
+    private BindingCollection? _bindings;
 
     /// <summary>Gets the ordered child bindings.</summary>
-    public Collection<BindingBase> Bindings => _bindings;
+    public Collection<BindingBase> Bindings => _bindings ??= new(this);
 
     /// <summary>Gets or sets the synchronization direction.</summary>
-    public BindingMode Mode { get; set; } = BindingMode.Default;
+    public BindingMode Mode
+    {
+        get;
+        set
+        {
+            CheckSealed();
+            field = value;
+        }
+    } = BindingMode.Default;
 
     /// <summary>Gets or sets when target edits update the sources.</summary>
-    public UpdateSourceTrigger UpdateSourceTrigger { get; set; }
+    public UpdateSourceTrigger UpdateSourceTrigger
+    {
+        get;
+        set
+        {
+            CheckSealed();
+            field = value;
+        }
+    }
 
     /// <summary>Gets or sets the converter that combines the child values.</summary>
-    public IMultiValueConverter? Converter { get; set; }
+    public IMultiValueConverter? Converter
+    {
+        get;
+        set
+        {
+            CheckSealed();
+            field = value;
+        }
+    }
 
     /// <summary>Gets or sets the converter parameter.</summary>
-    public object? ConverterParameter { get; set; }
+    public object? ConverterParameter
+    {
+        get;
+        set
+        {
+            CheckSealed();
+            field = value;
+        }
+    }
 
     /// <summary>Gets or sets the converter culture.</summary>
-    public Globalization.CultureInfo? ConverterCulture { get; set; }
+    public Globalization.CultureInfo? ConverterCulture
+    {
+        get;
+        set
+        {
+            CheckSealed();
+            field = value;
+        }
+    }
 
     /// <summary>Reports whether the child collection participates in serialization.</summary>
     /// <returns>Whether at least one child binding is present.</returns>
@@ -62,11 +99,11 @@ public class MultiBinding : BindingBase, Markup.IAddChild
     /// <inheritdoc/>
     internal override BindingExpressionBase CreateExpression(FrameworkElement target, DependencyProperty property, bool template)
     {
-        _bindings.Seal();
-        var children = new Binding[_bindings.Count];
+        SealDefinition();
+        var children = new Binding[Bindings.Count];
         for (var index = 0; index < children.Length; index++)
         {
-            children[index] = (Binding)_bindings[index];
+            children[index] = (Binding)Bindings[index];
         }
 
         return new MultiBindingExpression(target, property, this, template, children);
@@ -77,6 +114,7 @@ public class MultiBinding : BindingBase, Markup.IAddChild
     {
         ArgumentNullException.ThrowIfNull(target);
         ArgumentNullException.ThrowIfNull(property);
+        SealDefinition();
         ValidateAggregateShape();
         var metadata = property.GetMetadata(target.GetType()) as FrameworkPropertyMetadata;
         var defaultMode = metadata?.BindsTwoWayByDefault == true ? BindingMode.TwoWay : BindingMode.OneWay;
@@ -92,7 +130,7 @@ public class MultiBinding : BindingBase, Markup.IAddChild
     /// <summary>Validates the definition-level aggregate contract.</summary>
     private void ValidateAggregateShape()
     {
-        _ = _bindings.Count != 0
+        _ = Bindings.Count != 0
             ? true
             : throw new InvalidOperationException("MultiBinding requires at least one child Binding.");
         _ = Converter is not null || !string.IsNullOrEmpty(StringFormat)
@@ -106,7 +144,7 @@ public class MultiBinding : BindingBase, Markup.IAddChild
     /// <summary>Validates child directions and source-update triggers.</summary>
     private void ValidateChildren()
     {
-        foreach (var binding in _bindings)
+        foreach (var binding in Bindings)
         {
             if (binding is not Binding child)
             {
@@ -123,8 +161,12 @@ public class MultiBinding : BindingBase, Markup.IAddChild
     /// <summary>Preserves WPF's child type and null restrictions.</summary>
     internal sealed class BindingCollection : Collection<BindingBase>
     {
-        /// <summary>Tracks whether the owning definition has created an expression.</summary>
-        private bool _sealed;
+        /// <summary>The definition whose sealing state controls collection mutation.</summary>
+        private readonly MultiBinding _owner;
+
+        /// <summary>Initializes a new instance of the <see cref="BindingCollection"/> class.</summary>
+        /// <param name="owner">The definition owning these child bindings.</param>
+        internal BindingCollection(MultiBinding owner) => _owner = owner;
 
         /// <summary>Validates one collection value.</summary>
         /// <param name="item">The requested child definition.</param>
@@ -134,48 +176,34 @@ public class MultiBinding : BindingBase, Markup.IAddChild
             _ = item is Binding ? true : throw new NotSupportedException(InvalidChildMessage);
         }
 
-        /// <summary>Prevents subsequent collection mutation.</summary>
-        internal void Seal() => _sealed = true;
-
         /// <inheritdoc/>
         protected override void ClearItems()
         {
-            CheckMutable();
+            _owner.CheckSealed();
             base.ClearItems();
         }
 
         /// <inheritdoc/>
         protected override void InsertItem(int index, BindingBase item)
         {
-            CheckMutable();
             ValidateItem(item);
+            _owner.CheckSealed();
             base.InsertItem(index, item);
         }
 
         /// <inheritdoc/>
         protected override void RemoveItem(int index)
         {
-            CheckMutable();
+            _owner.CheckSealed();
             base.RemoveItem(index);
         }
 
         /// <inheritdoc/>
         protected override void SetItem(int index, BindingBase item)
         {
-            CheckMutable();
             ValidateItem(item);
+            _owner.CheckSealed();
             base.SetItem(index, item);
-        }
-
-        /// <summary>Checks collection mutability after the definition has been attached.</summary>
-        private void CheckMutable()
-        {
-            if (!_sealed)
-            {
-                return;
-            }
-
-            throw new InvalidOperationException("A MultiBinding child collection cannot be changed after attachment.");
         }
     }
 }

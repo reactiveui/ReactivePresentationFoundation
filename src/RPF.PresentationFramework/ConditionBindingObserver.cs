@@ -21,6 +21,9 @@ internal sealed class ConditionBindingObserver : IDisposable
     /// <summary>Owns every admitted leaf before any aggregate conversion can run.</summary>
     private readonly List<Leaf> _leaves = [];
 
+    /// <summary>Owns the canonical untargeted priority expression before observation begins.</summary>
+    private Data.PriorityBindingExpression? _priority;
+
     /// <summary>Tracks whether all leaf observers have been retained.</summary>
     private bool _initialized;
 
@@ -60,9 +63,20 @@ internal sealed class ConditionBindingObserver : IDisposable
         }
 
         _disposed = true;
+        var priority = _priority;
+        _priority = null;
         var leaves = _leaves.ToArray();
         _leaves.Clear();
         Runtime.ExceptionServices.ExceptionDispatchInfo? failure = null;
+        try
+        {
+            priority?.Dispose();
+        }
+        catch (Exception exception)
+        {
+            failure = Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(exception);
+        }
+
         foreach (var leaf in leaves)
         {
             try
@@ -82,7 +96,7 @@ internal sealed class ConditionBindingObserver : IDisposable
     /// <param name="binding">The requested definition.</param>
     internal static void ValidateDefinition(Data.BindingBase binding)
     {
-        if (binding is Data.Binding)
+        if (binding is Data.Binding or Data.PriorityBinding)
         {
             return;
         }
@@ -131,6 +145,11 @@ internal sealed class ConditionBindingObserver : IDisposable
                 AddLeaf(definition);
             }
         }
+        else if (_binding is Data.PriorityBinding priority)
+        {
+            _priority = new(_target, priority, SourceChanged);
+            _priority.RefreshExpression();
+        }
 
         _initialized = true;
     }
@@ -147,6 +166,12 @@ internal sealed class ConditionBindingObserver : IDisposable
         _reading = true;
         try
         {
+            if (_binding is Data.PriorityBinding)
+            {
+                _value = _priority!.CurrentValue;
+                return _value;
+            }
+
             return _binding is Data.Binding single ? ReadSingle(single) : ReadAggregate((Data.MultiBinding)_binding);
         }
         finally
