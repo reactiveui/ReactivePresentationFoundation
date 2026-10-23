@@ -1,10 +1,30 @@
 {
   "version": 1,
   "nextReady": [
-    "compiled-bindings-nonvisual",
-    "baml-complex-property-fixture"
+    "baml-complex-property-fixture",
+    "textblock-inline-formatting"
   ],
   "items": [
+    {
+      "id": "agent-work-test-build-isolation",
+      "priority": 1,
+      "status": "complete",
+      "title": "Isolate file-based CLI build caches across concurrent framework test hosts",
+      "source": "Concurrent net10/net11 AgentWork process-contention tests reproduced a shared CLI warmup build failure",
+      "dependsOn": [
+        "compiled-bindings"
+      ],
+      "scopes": [
+        "tests/RPF.Sdk.Tests/AgentWorkTests.cs"
+      ],
+      "completion": {
+        "commit": "74a73f93ecebb9ddbe9c181513616aa4e15e0e5f",
+        "summary": "Isolated CLI source caches and build outputs across concurrent framework test hosts while preserving real claim contention.",
+        "tests": "Release net10/net11 AgentWork five passing each in concurrent hosts, including six contenders; final parallel full solution zero warnings/errors; stdout retained for failed child builds.",
+        "completedUtc": "2026-10-23T21:43:50.9733575\u002B00:00",
+        "owner": "codex-agent-work-isolation-20261023"
+      }
+    },
     {
       "id": "compiled-bindings",
       "priority": 1,
@@ -39,7 +59,7 @@
     {
       "id": "compiled-bindings-nonvisual",
       "priority": 2,
-      "status": "ready",
+      "status": "complete",
       "title": "Extend typed compiled bindings to nonvisual dependency-property targets",
       "source": "docs/compiled-bindings.md explicit FrameworkElement target boundary; continue compiled-binding work before broader migration gaps",
       "dependsOn": [
@@ -51,8 +71,16 @@
         "tests/RPF.Presentation.Tests/CompiledBinding",
         "tests/RPF.Sdk.Tests/CompiledBinding",
         "docs/compiled-bindings.md",
-        "samples/CompiledBindingsSample/"
-      ]
+        "samples/CompiledBindingsSample/",
+        "README.md"
+      ],
+      "completion": {
+        "commit": "44effdcf10ea5a5f6b53b894301caf784d77f50b",
+        "summary": "Completed typed nonvisual dependency-property bindings, inherited mentor and Freezable lifetimes, resource/template generation, live TextBlock.Inlines and WPF serialization decisions. Per-inline formatting renderer remains separately queued.",
+        "tests": "Final parallel Release solution zero warnings/errors. Per net10/net11: Presentation4038 passed plus one existing native-dialog skip; SDK643 plus AgentWork5, WindowsBase776, Skia363, Core51 passed. Focused runtime59/compiler14. Sample exact-source Debug/Release both targets0warnings/errors. MTP Release expression91.08% lines; serialization lines covered. Prior Linux symlink and unchanged Core AOT51 each retained. No forced GC or new suppressions.",
+        "completedUtc": "2026-10-23T21:44:15.7975722\u002B00:00",
+        "owner": "codex-compiled-bindings-nonvisual-20261023"
+      }
     },
     {
       "id": "baml-complex-property-fixture",
@@ -71,8 +99,26 @@
       ]
     },
     {
-      "id": "namescope-owning-scope",
+      "id": "textblock-inline-formatting",
       "priority": 4,
+      "status": "ready",
+      "title": "Render TextBlock inline formatting ranges and inline UI content with WPF-compatible layout",
+      "source": "Nonvisual compiled-binding consumer exposed absent TextBlock.Inlines; collection and live text support retain the existing uniform-style renderer",
+      "dependsOn": [
+        "compiled-bindings-nonvisual"
+      ],
+      "scopes": [
+        "src/RPF.PresentationFramework/TextBlock",
+        "src/RPF.PresentationFramework/Documents/",
+        "src/RPF.Wpf.Skia/",
+        "tests/RPF.Presentation.Tests/TextBlock",
+        "tests/RPF.Wpf.Skia.Tests/",
+        "docs/compiled-bindings.md"
+      ]
+    },
+    {
+      "id": "namescope-owning-scope",
+      "priority": 5,
       "status": "ready",
       "title": "Bound and verify runtime owning-scope traversal and template lookup boundaries",
       "source": "docs/desktop-compatibility-backlog.md priority 1 namescope work",
