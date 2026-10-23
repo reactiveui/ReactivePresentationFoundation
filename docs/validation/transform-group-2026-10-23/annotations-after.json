@@ -1,0 +1,28 @@
+{
+  "scope": "Declared accessible top-level reference annotations; excludes raw attributes, recursive/inherited annotations and runtime behavior",
+  "types": [
+    {
+      "name": "System.Windows.Media.TransformGroup",
+      "candidate": [
+        "field:ChildrenProperty:None",
+        "parameter:set_Children:value:None",
+        "property:Children:None",
+        "return:Clone:None",
+        "return:CloneCurrentValue:None",
+        "return:CreateInstanceCore:None",
+        "return:get_Children:None"
+      ],
+      "reference": [
+        "field:ChildrenProperty:None",
+        "parameter:set_Children:value:None",
+        "property:Children:None",
+        "return:Clone:None",
+        "return:CloneCurrentValue:None",
+        "return:CreateInstanceCore:None",
+        "return:get_Children:None"
+      ],
+      "missing": [],
+      "extra": []
+    }
+  ]
+}
