@@ -1,6 +1,9 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+// Licensed to the .NET Foundation under one or more agreements.
+// The .NET Foundation licenses those portions under the MIT license.
+// Adapted from dotnet/wpf v10.0.13 Matrix.cs and MatrixUtil.cs.
 using System.ComponentModel;
 using System.Globalization;
 using System.Windows.Markup;
@@ -14,7 +17,6 @@ namespace System.Windows.Media;
 [ValueSerializer(typeof(Converters.MatrixValueSerializer))]
 [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "CA1066", Justification = "The canonical WPF Matrix implements IFormattable only.")]
 [System.Diagnostics.CodeAnalysis.SuppressMessage("Style", "SST1460", Justification = "Canonical WPF value-type members do not carry readonly metadata.")]
-[System.Diagnostics.CodeAnalysis.SuppressMessage("Style", "SST1204", Justification = "Internal parsing helpers follow the public contract.")]
 public struct Matrix : IFormattable
 {
     /// <summary>The conversion divisor for degrees.</summary>
@@ -25,9 +27,6 @@ public struct Matrix : IFormattable
 
     /// <summary>The absolute near-zero threshold used for invertibility.</summary>
     private const double InversionThreshold = 2.2204460492503131e-15;
-
-    /// <summary>Whether storage has been initialized from the implicit identity.</summary>
-    private bool _initialized;
 
     /// <summary>The first diagonal coefficient.</summary>
     private double _m11;
@@ -47,6 +46,9 @@ public struct Matrix : IFormattable
     /// <summary>The vertical displacement.</summary>
     private double _offsetY;
 
+    /// <summary>The arithmetic paths retained by construction and mutation history.</summary>
+    private MatrixTypes _type;
+
     /// <summary>Initializes a new instance of the <see cref="Matrix"/> struct.</summary>
     /// <param name="m11">The first diagonal coefficient.</param>
     /// <param name="m12">The first row's second coefficient.</param>
@@ -56,13 +58,31 @@ public struct Matrix : IFormattable
     /// <param name="offsetY">The vertical displacement.</param>
     public Matrix(double m11, double m12, double m21, double m22, double offsetX, double offsetY)
     {
-        _initialized = true;
+        _type = MatrixTypes.Identity;
         _m11 = m11;
         _m12 = m12;
         _m21 = m21;
         _m22 = m22;
         _offsetX = offsetX;
         _offsetY = offsetY;
+        DeriveMatrixTypes();
+    }
+
+    /// <summary>Identifies the WPF arithmetic paths; values are retained through mutations.</summary>
+    [Flags]
+    private enum MatrixTypes
+    {
+        /// <summary>The distinguished identity, whose storage may be stale.</summary>
+        Identity = 0,
+
+        /// <summary>A displacement without scaling.</summary>
+        Translation = 1,
+
+        /// <summary>A diagonal linear transform.</summary>
+        Scaling = 2,
+
+        /// <summary>A general transform without specialized arithmetic.</summary>
+        Unknown = 4,
     }
 
     /// <summary>Gets the identity transformation.</summary>
@@ -71,66 +91,72 @@ public struct Matrix : IFormattable
     /// <summary>Gets or sets the first diagonal coefficient.</summary>
     public double M11
     {
-        get => _initialized ? _m11 : 1;
+        get => _type == MatrixTypes.Identity ? 1 : _m11;
         set
         {
             Initialize();
             _m11 = value;
+            AddType(MatrixTypes.Scaling);
         }
     }
 
     /// <summary>Gets or sets the first row's second coefficient.</summary>
     public double M12
     {
-        get => _m12;
+        get => _type == MatrixTypes.Identity ? 0 : _m12;
         set
         {
             Initialize();
             _m12 = value;
+            _type = MatrixTypes.Unknown;
         }
     }
 
     /// <summary>Gets or sets the second row's first coefficient.</summary>
     public double M21
     {
-        get => _m21;
+        get => _type == MatrixTypes.Identity ? 0 : _m21;
         set
         {
             Initialize();
             _m21 = value;
+            _type = MatrixTypes.Unknown;
         }
     }
 
     /// <summary>Gets or sets the second diagonal coefficient.</summary>
     public double M22
     {
-        get => _initialized ? _m22 : 1;
+        get => _type == MatrixTypes.Identity ? 1 : _m22;
         set
         {
             Initialize();
             _m22 = value;
+            AddType(MatrixTypes.Scaling);
         }
     }
 
     /// <summary>Gets or sets the horizontal displacement.</summary>
     public double OffsetX
     {
-        get => _offsetX;
+        get => _type == MatrixTypes.Identity ? 0 : _offsetX;
         set
         {
             Initialize();
             _offsetX = value;
+            AddType(MatrixTypes.Translation);
         }
     }
 
     /// <summary>Gets or sets the vertical displacement.</summary>
     public double OffsetY
     {
-        get => _offsetY;
+        get => _type == MatrixTypes.Identity ? 0 : _offsetY;
         set
         {
             Initialize();
             _offsetY = value;
+            AddType(MatrixTypes.Translation);
         }
     }
 
@@ -139,13 +165,15 @@ public struct Matrix : IFormattable
     public bool IsIdentity => M11 == 1 && M12 == 0 && M21 == 0 && M22 == 1 && OffsetX == 0 && OffsetY == 0;
 
     /// <summary>Gets the signed area multiplier.</summary>
-    public double Determinant => IsDiagonal ? M11 * M22 : (M11 * M22) - (M12 * M21);
+    public double Determinant => _type switch
+    {
+        MatrixTypes.Identity or MatrixTypes.Translation => 1,
+        MatrixTypes.Scaling or (MatrixTypes.Scaling | MatrixTypes.Translation) => _m11 * _m22,
+        _ => (_m11 * _m22) - (_m12 * _m21),
+    };
 
     /// <summary>Gets whether the matrix has an inverse under the WPF near-zero threshold.</summary>
     public bool HasInverse => !(Math.Abs(Determinant) < InversionThreshold);
-
-    /// <summary>Gets whether the linear part has no cross-axis terms.</summary>
-    private bool IsDiagonal => M12 == 0 && M21 == 0;
 
     /// <summary>Compares exact coefficients using numeric equality.</summary>
     /// <param name="matrix1">The first matrix.</param>
@@ -181,31 +209,25 @@ public struct Matrix : IFormattable
     /// <returns>The composite transformation.</returns>
     public static Matrix Multiply(Matrix trans1, Matrix trans2)
     {
-        if (trans1.IsIdentity)
-        {
-            return trans2;
-        }
-
-        if (trans2.IsIdentity)
+        if (trans2._type == MatrixTypes.Identity)
         {
             return trans1;
         }
 
-        return trans1.IsDiagonal && trans2.IsDiagonal
-            ? new(
-                trans1.M11 * trans2.M11,
-                0,
-                0,
-                trans1.M22 * trans2.M22,
-                (trans1.OffsetX * trans2.M11) + trans2.OffsetX,
-                (trans1.OffsetY * trans2.M22) + trans2.OffsetY)
-            : new(
-                (trans1.M11 * trans2.M11) + (trans1.M12 * trans2.M21),
-                (trans1.M11 * trans2.M12) + (trans1.M12 * trans2.M22),
-                (trans1.M21 * trans2.M11) + (trans1.M22 * trans2.M21),
-                (trans1.M21 * trans2.M12) + (trans1.M22 * trans2.M22),
-                (trans1.OffsetX * trans2.M11) + (trans1.OffsetY * trans2.M21) + trans2.OffsetX,
-                (trans1.OffsetX * trans2.M12) + (trans1.OffsetY * trans2.M22) + trans2.OffsetY);
+        if (trans1._type == MatrixTypes.Identity)
+        {
+            return trans2;
+        }
+
+        if (trans2._type == MatrixTypes.Translation)
+        {
+            trans1._offsetX += trans2._offsetX;
+            trans1._offsetY += trans2._offsetY;
+            trans1.AddType(MatrixTypes.Translation);
+            return trans1;
+        }
+
+        return trans1._type == MatrixTypes.Translation ? MultiplyTranslation(trans1, trans2) : MultiplyLinear(trans1, trans2);
     }
 
     /// <summary>Parses invariant coefficients or the Identity token.</summary>
@@ -243,34 +265,45 @@ public struct Matrix : IFormattable
     /// <summary>Replaces the transformation with its inverse.</summary>
     public void Invert()
     {
-        if (!HasInverse)
+        var determinant = Determinant;
+        if (Math.Abs(determinant) < InversionThreshold)
         {
             throw new InvalidOperationException("The matrix does not have an inverse.");
         }
 
-        if (IsIdentity)
+        if (_type == MatrixTypes.Identity)
         {
             return;
         }
 
-        if (IsDiagonal)
+        if (_type == MatrixTypes.Translation)
         {
-            this = new(1 / M11, 0, 0, 1 / M22, -OffsetX / M11, -OffsetY / M22);
+            _offsetX = -_offsetX;
+            _offsetY = -_offsetY;
             return;
         }
 
-        var determinant = Determinant;
-        this = new(
-            M22 / determinant,
-            -M12 / determinant,
-            -M21 / determinant,
-            M11 / determinant,
-            ((M21 * OffsetY) - (M22 * OffsetX)) / determinant,
-            ((M12 * OffsetX) - (M11 * OffsetY)) / determinant);
+        if (_type == MatrixTypes.Scaling)
+        {
+            _m11 = 1 / _m11;
+            _m22 = 1 / _m22;
+            return;
+        }
+
+        if (_type == (MatrixTypes.Scaling | MatrixTypes.Translation))
+        {
+            _m11 = 1 / _m11;
+            _m22 = 1 / _m22;
+            _offsetX = -_offsetX * _m11;
+            _offsetY = -_offsetY * _m22;
+            return;
+        }
+
+        InvertUnknown(determinant);
     }
 
     /// <summary>Replaces the transformation with identity.</summary>
-    public void SetIdentity() => this = default;
+    public void SetIdentity() => _type = MatrixTypes.Identity;
 
     /// <summary>Appends a rotation, measured in degrees.</summary>
     /// <param name="angle">The rotation angle.</param>
@@ -295,12 +328,12 @@ public struct Matrix : IFormattable
     /// <summary>Appends scaling about the origin.</summary>
     /// <param name="scaleX">The horizontal factor.</param>
     /// <param name="scaleY">The vertical factor.</param>
-    public void Scale(double scaleX, double scaleY) => Append(new(scaleX, 0, 0, scaleY, 0, 0));
+    public void Scale(double scaleX, double scaleY) => Append(CreateScale(scaleX, scaleY));
 
     /// <summary>Prepends scaling about the origin.</summary>
     /// <param name="scaleX">The horizontal factor.</param>
     /// <param name="scaleY">The vertical factor.</param>
-    public void ScalePrepend(double scaleX, double scaleY) => Prepend(new(scaleX, 0, 0, scaleY, 0, 0));
+    public void ScalePrepend(double scaleX, double scaleY) => Prepend(CreateScale(scaleX, scaleY));
 
     /// <summary>Appends scaling about a center.</summary>
     /// <param name="scaleX">The horizontal factor.</param>
@@ -329,26 +362,37 @@ public struct Matrix : IFormattable
     /// <summary>Appends a displacement.</summary>
     /// <param name="offsetX">The horizontal displacement.</param>
     /// <param name="offsetY">The vertical displacement.</param>
-    public void Translate(double offsetX, double offsetY) => Append(new(1, 0, 0, 1, offsetX, offsetY));
+    public void Translate(double offsetX, double offsetY)
+    {
+        if (_type == MatrixTypes.Identity)
+        {
+            this = CreateTranslation(offsetX, offsetY);
+            return;
+        }
+
+        _offsetX += offsetX;
+        _offsetY += offsetY;
+        AddType(MatrixTypes.Translation);
+    }
 
     /// <summary>Prepends a displacement.</summary>
     /// <param name="offsetX">The horizontal displacement.</param>
     /// <param name="offsetY">The vertical displacement.</param>
-    public void TranslatePrepend(double offsetX, double offsetY) => Prepend(new(1, 0, 0, 1, offsetX, offsetY));
+    public void TranslatePrepend(double offsetX, double offsetY) => Prepend(CreateTranslation(offsetX, offsetY));
 
     /// <summary>Transforms a point, including translation.</summary>
     /// <param name="point">The point.</param>
     /// <returns>The transformed point.</returns>
     public Point Transform(Point point)
     {
-        if (IsIdentity)
+        return _type switch
         {
-            return point;
-        }
-
-        return IsDiagonal
-            ? new((point.X * M11) + OffsetX, (point.Y * M22) + OffsetY)
-            : new((point.X * M11) + OffsetX + (point.Y * M21), (point.X * M12) + OffsetY + (point.Y * M22));
+            MatrixTypes.Identity => point,
+            MatrixTypes.Translation => new(point.X + _offsetX, point.Y + _offsetY),
+            MatrixTypes.Scaling => new(point.X * _m11, point.Y * _m22),
+            MatrixTypes.Scaling | MatrixTypes.Translation => new((point.X * _m11) + _offsetX, (point.Y * _m22) + _offsetY),
+            _ => new((point.X * _m11) + ((point.Y * _m21) + _offsetX), (point.Y * _m22) + ((point.X * _m12) + _offsetY)),
+        };
     }
 
     /// <summary>Transforms a vector without translation.</summary>
@@ -356,14 +400,12 @@ public struct Matrix : IFormattable
     /// <returns>The transformed vector.</returns>
     public Vector Transform(Vector vector)
     {
-        if (IsIdentity)
+        return _type switch
         {
-            return vector;
-        }
-
-        return IsDiagonal
-            ? new(vector.X * M11, vector.Y * M22)
-            : new((vector.X * M11) + (vector.Y * M21), (vector.X * M12) + (vector.Y * M22));
+            MatrixTypes.Identity or MatrixTypes.Translation => vector,
+            MatrixTypes.Scaling or (MatrixTypes.Scaling | MatrixTypes.Translation) => new(vector.X * _m11, vector.Y * _m22),
+            _ => new((vector.X * _m11) + (vector.Y * _m21), (vector.Y * _m22) + (vector.X * _m12)),
+        };
     }
 
     /// <summary>Transforms an array of points in place.</summary>
@@ -421,68 +463,202 @@ public struct Matrix : IFormattable
     public string ToString(IFormatProvider provider) => ((IFormattable)this).ToString(null, provider);
 
     /// <inheritdoc/>
-    string IFormattable.ToString(string format, IFormatProvider formatProvider)
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Style", "SST1318", Justification = "WPF declares this explicit formatting parameter as provider.")]
+    string IFormattable.ToString(string format, IFormatProvider provider)
     {
         if (IsIdentity)
         {
             return "Identity";
         }
 
-        var separator = NumberFormatInfo.GetInstance(formatProvider).NumberDecimalSeparator.StartsWith(',') ? ';' : ',';
+        var separator = NumberFormatInfo.GetInstance(provider).NumberDecimalSeparator.StartsWith(',') ? ';' : ',';
         var template = string.Concat("{0:", format, "}{1}{2:", format, "}{1}{3:", format, "}{1}{4:", format, "}{1}{5:", format, "}{1}{6:", format, "}");
-        return string.Format(formatProvider, template, M11, separator, M12, M21, M22, OffsetX, OffsetY);
+        return string.Format(provider, template, M11, separator, M12, M21, M22, OffsetX, OffsetY);
     }
 
-    /// <summary>Creates a rotation around the origin.</summary>
+    /// <summary>Composes a leading translation using WPF's general offset arithmetic.</summary>
+    /// <param name="first">The translation.</param>
+    /// <param name="second">The following transform.</param>
+    /// <returns>The composite transformation.</returns>
+    private static Matrix MultiplyTranslation(Matrix first, Matrix second)
+    {
+        second._offsetX = (first._offsetX * second._m11) + (first._offsetY * second._m21) + second._offsetX;
+        second._offsetY = (first._offsetX * second._m12) + (first._offsetY * second._m22) + second._offsetY;
+        second.AddType(MatrixTypes.Scaling | MatrixTypes.Translation);
+        return second;
+    }
+
+    /// <summary>Composes the remaining specialized scaling and general arithmetic paths.</summary>
+    /// <param name="first">The preceding transform.</param>
+    /// <param name="second">The following transform.</param>
+    /// <returns>The composite transformation.</returns>
+    private static Matrix MultiplyLinear(Matrix first, Matrix second)
+    {
+        if (first._type == MatrixTypes.Unknown || second._type == MatrixTypes.Unknown)
+        {
+            return MultiplyUnknown(first, second);
+        }
+
+        first._m11 *= second._m11;
+        first._m22 *= second._m22;
+        if (first._type == MatrixTypes.Scaling)
+        {
+            if (second._type != MatrixTypes.Scaling)
+            {
+                first._offsetX = second._offsetX;
+                first._offsetY = second._offsetY;
+                first._type = MatrixTypes.Scaling | MatrixTypes.Translation;
+            }
+        }
+        else if (second._type == MatrixTypes.Scaling)
+        {
+            first._offsetX *= second._m11;
+            first._offsetY *= second._m22;
+        }
+        else
+        {
+            first._offsetX = (second._m11 * first._offsetX) + second._offsetX;
+            first._offsetY = (second._m22 * first._offsetY) + second._offsetY;
+        }
+
+        return first;
+    }
+
+    /// <summary>Composes general matrices and reclassifies the resulting coefficients as WPF does.</summary>
+    /// <param name="first">The preceding transform.</param>
+    /// <param name="second">The following transform.</param>
+    /// <returns>The composite transformation.</returns>
+    private static Matrix MultiplyUnknown(Matrix first, Matrix second) => new(
+        (first._m11 * second._m11) + (first._m12 * second._m21),
+        (first._m11 * second._m12) + (first._m12 * second._m22),
+        (first._m21 * second._m11) + (first._m22 * second._m21),
+        (first._m21 * second._m12) + (first._m22 * second._m22),
+        (first._offsetX * second._m11) + (first._offsetY * second._m21) + second._offsetX,
+        (first._offsetX * second._m12) + (first._offsetY * second._m22) + second._offsetY);
+
+    /// <summary>Creates a rotation about the origin with the general arithmetic path.</summary>
     /// <param name="angle">The angle in degrees.</param>
     /// <returns>The rotation.</returns>
-    private static Matrix CreateRotation(double angle)
-    {
-        var radians = (angle % FullTurnDegrees) * (Math.PI / HalfTurnDegrees);
-        var cosine = Math.Cos(radians);
-        var sine = Math.Sin(radians);
-        return new(cosine, sine, -sine, cosine, 0, 0);
-    }
+    private static Matrix CreateRotation(double angle) => CreateRotation(angle, 0, 0);
 
-    /// <summary>Creates a rotation around a center.</summary>
+    /// <summary>Creates a rotation about a center with the general arithmetic path.</summary>
     /// <param name="angle">The angle in degrees.</param>
     /// <param name="centerX">The horizontal center.</param>
     /// <param name="centerY">The vertical center.</param>
     /// <returns>The rotation.</returns>
     private static Matrix CreateRotation(double angle, double centerX, double centerY)
     {
-        var rotation = CreateRotation(angle);
-        rotation.OffsetX = (centerX * (1 - rotation.M11)) + (centerY * rotation.M12);
-        rotation.OffsetY = (centerY * (1 - rotation.M22)) - (centerX * rotation.M12);
-        return rotation;
+        var radians = (angle % FullTurnDegrees) * (Math.PI / HalfTurnDegrees);
+        var cosine = Math.Cos(radians);
+        var sine = Math.Sin(radians);
+        return new(
+            cosine,
+            sine,
+            -sine,
+            cosine,
+            (centerX * (1 - cosine)) + (centerY * sine),
+            (centerY * (1 - cosine)) - (centerX * sine))
+        {
+            _type = MatrixTypes.Unknown,
+        };
     }
 
-    /// <summary>Creates scaling around a center.</summary>
+    /// <summary>Creates scaling about the origin, retaining scaling even for unit factors.</summary>
+    /// <param name="scaleX">The horizontal factor.</param>
+    /// <param name="scaleY">The vertical factor.</param>
+    /// <returns>The scaling transformation.</returns>
+    private static Matrix CreateScale(double scaleX, double scaleY) => new(scaleX, 0, 0, scaleY, 0, 0)
+    {
+        _type = MatrixTypes.Scaling,
+    };
+
+    /// <summary>Creates scaling about a center, retaining both scaling and translation.</summary>
     /// <param name="scaleX">The horizontal factor.</param>
     /// <param name="scaleY">The vertical factor.</param>
     /// <param name="centerX">The horizontal center.</param>
     /// <param name="centerY">The vertical center.</param>
     /// <returns>The scaling transformation.</returns>
     private static Matrix CreateScale(double scaleX, double scaleY, double centerX, double centerY) =>
-        new(scaleX, 0, 0, scaleY, centerX - (centerX * scaleX), centerY - (centerY * scaleY));
+        new(scaleX, 0, 0, scaleY, centerX - (scaleX * centerX), centerY - (scaleY * centerY))
+        {
+            _type = MatrixTypes.Scaling | MatrixTypes.Translation,
+        };
 
-    /// <summary>Creates skew angles measured in degrees.</summary>
-    /// <param name="skewX">The horizontal angle.</param>
-    /// <param name="skewY">The vertical angle.</param>
+    /// <summary>Creates a skew retaining the general arithmetic path even for zero angles.</summary>
+    /// <param name="skewX">The horizontal angle in degrees.</param>
+    /// <param name="skewY">The vertical angle in degrees.</param>
     /// <returns>The skew transformation.</returns>
     private static Matrix CreateSkew(double skewX, double skewY) =>
-        new(1, Math.Tan((skewY % FullTurnDegrees) * (Math.PI / HalfTurnDegrees)), Math.Tan((skewX % FullTurnDegrees) * (Math.PI / HalfTurnDegrees)), 1, 0, 0);
+        new(1, Math.Tan((skewY % FullTurnDegrees) * (Math.PI / HalfTurnDegrees)), Math.Tan((skewX % FullTurnDegrees) * (Math.PI / HalfTurnDegrees)), 1, 0, 0)
+        {
+            _type = MatrixTypes.Unknown,
+        };
 
-    /// <summary>Materializes the default identity before component mutation.</summary>
+    /// <summary>Creates a translation retaining its arithmetic path even for zero offsets.</summary>
+    /// <param name="offsetX">The horizontal displacement.</param>
+    /// <param name="offsetY">The vertical displacement.</param>
+    /// <returns>The translation.</returns>
+    private static Matrix CreateTranslation(double offsetX, double offsetY) => new(1, 0, 0, 1, offsetX, offsetY)
+    {
+        _type = MatrixTypes.Translation,
+    };
+
+    /// <summary>Materializes the distinguished identity before component mutation.</summary>
     private void Initialize()
     {
-        if (_initialized)
+        if (_type != MatrixTypes.Identity)
         {
             return;
         }
 
-        _m11 = 1;
-        _m22 = 1;
-        _initialized = true;
+        this = new(1, 0, 0, 1, 0, 0);
+    }
+
+    /// <summary>Adds a specialization without changing an unknown matrix's history.</summary>
+    /// <param name="type">The specialization to add.</param>
+    private void AddType(MatrixTypes type)
+    {
+        if (_type == MatrixTypes.Unknown)
+        {
+            return;
+        }
+
+        _type |= type;
+    }
+
+    /// <summary>Classifies coefficients only when the public coefficient constructor is used.</summary>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Reliability", "SST1473", Justification = "WPF classifies exact zero and unit coefficients.")]
+    private void DeriveMatrixTypes()
+    {
+        if (_m12 != 0 || _m21 != 0)
+        {
+            _type = MatrixTypes.Unknown;
+            return;
+        }
+
+        _type = _m11 == 1 && _m22 == 1 ? MatrixTypes.Identity : MatrixTypes.Scaling;
+        if (_offsetX == 0 && _offsetY == 0)
+        {
+            return;
+        }
+
+        _type |= MatrixTypes.Translation;
+    }
+
+    /// <summary>Inverts a general matrix while retaining its general arithmetic path.</summary>
+    /// <param name="determinant">The previously computed determinant.</param>
+    private void InvertUnknown(double determinant)
+    {
+        var inverse = 1 / determinant;
+        this = new(
+            _m22 * inverse,
+            -_m12 * inverse,
+            -_m21 * inverse,
+            _m11 * inverse,
+            ((_m21 * _offsetY) - (_offsetX * _m22)) * inverse,
+            ((_offsetX * _m12) - (_m11 * _offsetY)) * inverse)
+        {
+            _type = MatrixTypes.Unknown,
+        };
     }
 }

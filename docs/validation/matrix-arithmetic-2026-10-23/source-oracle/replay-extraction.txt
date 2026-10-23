@@ -1,0 +1,1 @@
+Canonical numerical source emitted; removed IFormattable interface (formatting-only generated partial absent), renamed namespaces, omitted TransformRect. All numerical method bodies verbatim.

@@ -13,9 +13,10 @@ recursive annotations, assembly identity and native runtime behavior. Source
 comparison confirms that these transforms' numeric dependency properties have
 no finite-value validation callbacks; nonfinite values remain accepted.
 
-Runtime matrix composition, transform bounds and the larger WPF markup loader
-are separate work. Matching these declarations does not establish complete WPF
-parity.
+Matrix composition state is covered by the later
+[arithmetic foundation](matrix-arithmetic-compatibility.md). Transform bounds and
+the larger WPF markup loader remain separate work. Matching these declarations
+does not establish complete WPF parity.
 
 Local Linux validation on 23 October 2026 passed 25 selected cases. Strict
 compilation completed with zero warnings or errors. All 29 examined reference

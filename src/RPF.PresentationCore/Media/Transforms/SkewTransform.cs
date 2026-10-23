@@ -80,10 +80,24 @@ public sealed class SkewTransform : Transform
     {
         get
         {
+            ReadPreamble();
             var matrix = Matrix.Identity;
-            matrix.Translate(-CenterX, -CenterY);
-            matrix.Skew(AngleX, AngleY);
-            matrix.Translate(CenterX, CenterY);
+            var angleX = AngleX;
+            var angleY = AngleY;
+            var centerX = CenterX;
+            var centerY = CenterY;
+            var hasCenter = centerX != 0 || centerY != 0;
+            if (hasCenter)
+            {
+                matrix.Translate(-centerX, -centerY);
+            }
+
+            matrix.Skew(angleX, angleY);
+            if (hasCenter)
+            {
+                matrix.Translate(centerX, centerY);
+            }
+
             return matrix;
         }
     }
