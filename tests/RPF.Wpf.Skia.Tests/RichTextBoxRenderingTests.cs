@@ -37,7 +37,9 @@ public sealed class RichTextBoxRenderingTests
             editor.Arrange(new(0, 0, Width, Height));
             var expectedHeight = measurer.Measure("one", FontSize, new("Segoe UI")).Height + Inset + Inset;
             await Assert.That(Math.Abs(editor.DesiredSize.Height - expectedHeight)).IsLessThan(Tolerance);
-            var length = editor.Document.ContentStart.GetOffsetToPosition(editor.Document.ContentEnd);
+
+            // Character rectangles use UTF-16 text offsets, while TextPointer distances include element symbols.
+            var length = new Documents.TextRange(editor.Document.ContentStart, editor.Document.ContentEnd).Text.Length;
             await Assert.That(editor.GetCharacterRect(length).X).IsEqualTo((double)(Width - Inset));
             await Assert.That(editor.HitTestPosition(new(Width - Inset, Inset))).IsLessThan(length);
         }

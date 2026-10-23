@@ -21,10 +21,10 @@ public sealed class RetainedBrushRenderingTests
     /// <summary>Defines the midpoint of a one-second animation in milliseconds.</summary>
     private const int MidpointMilliseconds = 500;
 
-    /// <summary>Defines the number of distinct retained paint edits.</summary>
-    private const int ExpectedPaintEdits = 2;
+    /// <summary>Counts both brush and owning-pen notifications for two edits, matching Microsoft WPF.</summary>
+    private const int ExpectedPaintNotifications = 4;
 
-    /// <summary>Checks retained fill/stroke references observe one paint edit and replay the current color and opacity.</summary>
+    /// <summary>Checks independent fill/stroke notifications and replay of current color and opacity.</summary>
     /// <returns>The asynchronous assertion sequence.</returns>
     [Test]
     public async Task RetainedCommandsReplayChangedColorAndOpacity()
@@ -49,7 +49,7 @@ public sealed class RetainedBrushRenderingTests
         await Assert.That(edited.Blue).IsEqualTo(byte.MaxValue);
         await Assert.That(edited.Red).IsEqualTo((byte)0);
         await Assert.That(edited.Alpha).IsEqualTo(HalfAlpha);
-        await Assert.That(invalidations).IsEqualTo(ExpectedPaintEdits);
+        await Assert.That(invalidations).IsEqualTo(ExpectedPaintNotifications);
     }
 
     /// <summary>Checks replacing the command list detaches old brush invalidation and freezes global paint safely.</summary>

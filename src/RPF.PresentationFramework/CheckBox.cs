@@ -13,7 +13,7 @@ public class CheckBox : Primitives.ToggleButton
     private static readonly Brush SelectionAccent = RPF.Presentation.FrozenBrushes.Create(Color.Parse("#0078D4"));
 
     /// <summary>The checked-state outline sharing the selection accent.</summary>
-    private static readonly Pen SelectionOutline = new(SelectionAccent, 1);
+    private static readonly Pen SelectionOutline = RPF.Presentation.FrozenPens.Create(SelectionAccent, 1);
 
     /// <summary>Initializes the default check box text and indicator brushes.</summary>
     static CheckBox()

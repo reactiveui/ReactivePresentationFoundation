@@ -34,13 +34,13 @@ public partial class ButtonBase : ContentControl
     private static readonly Brush DisabledOverlay = RPF.Presentation.FrozenBrushes.Create(Color.Parse("#80FFFFFF"));
 
     /// <summary>Draws the normal default button outline.</summary>
-    private static readonly Pen NormalOutline = new(RPF.Presentation.FrozenBrushes.Create(Color.Parse("#707070")), 1);
+    private static readonly Pen NormalOutline = RPF.Presentation.FrozenPens.Create(RPF.Presentation.FrozenBrushes.Create(Color.Parse("#707070")), 1);
 
     /// <summary>Draws the activated default button outline.</summary>
-    private static readonly Pen PressedOutline = new(RPF.Presentation.FrozenBrushes.Create(Color.Parse("#404040")), 1);
+    private static readonly Pen PressedOutline = RPF.Presentation.FrozenPens.Create(RPF.Presentation.FrozenBrushes.Create(Color.Parse("#404040")), 1);
 
     /// <summary>Draws the disabled default button outline.</summary>
-    private static readonly Pen DisabledOutline = new(RPF.Presentation.FrozenBrushes.Create(Color.Parse("#B8B8B8")), 1);
+    private static readonly Pen DisabledOutline = RPF.Presentation.FrozenPens.Create(RPF.Presentation.FrozenBrushes.Create(Color.Parse("#B8B8B8")), 1);
 
     /// <summary>Tracks the captured pointer gesture.</summary>
     private bool _pointerHeld;

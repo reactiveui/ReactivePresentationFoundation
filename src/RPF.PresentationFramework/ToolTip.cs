@@ -42,7 +42,7 @@ public class ToolTip : ContentControl
     private const double DefaultPadding = 6;
 
     /// <summary>Stores the portable outline around default explanatory content.</summary>
-    private static readonly Pen DefaultOutline = new(Brushes.Gray, 1);
+    private static readonly Pen DefaultOutline = RPF.Presentation.FrozenPens.Create(Brushes.Gray, 1);
 
     /// <summary>Stores the composed transient presenter.</summary>
     private readonly Primitives.Popup _popup = new();

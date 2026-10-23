@@ -51,6 +51,7 @@
     <Project Path="src/RPF.Xaml.Compiler/RPF.Xaml.Compiler.csproj" />
   </Folder>
   <Folder Name="/tests/">
+    <Project Path="tests/RPF.Xaml.NamespaceFixture/RPF.Xaml.NamespaceFixture.csproj" />
     <Project Path="tests/RPF.Platform.Tests/RPF.Platform.Tests.csproj" />
     <Project Path="tests/RPF.Linux.DBus.Tests/RPF.Linux.DBus.Tests.csproj" />
     <Project Path="tests/RPF.Gpu.Tests/RPF.Gpu.Tests.csproj" />

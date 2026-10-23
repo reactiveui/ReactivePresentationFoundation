@@ -38,6 +38,13 @@ public partial class ProgressBar : Primitives.RangeBase
     /// <summary>Gets or sets the progress axis.</summary>
     public Orientation Orientation { get => (Orientation?)GetValue(OrientationProperty) ?? Orientation.Horizontal; set => SetValue(OrientationProperty, value); }
 
+    /// <summary>Resumes visible feedback before retained drawing commands are replayed.</summary>
+    internal override void OnPresentationStarting()
+    {
+        base.OnPresentationStarting();
+        RefreshFeedbackForRender();
+    }
+
     /// <summary>Creates the automation peer for this progress bar.</summary>
     /// <returns>The peer.</returns>
     protected override Automation.Peers.AutomationPeer? OnCreateAutomationPeer() => new Automation.Peers.ProgressBarAutomationPeer(this);
@@ -59,7 +66,6 @@ public partial class ProgressBar : Primitives.RangeBase
     /// <param name="drawingContext">The retained drawing context.</param>
     protected override void OnRender(DrawingContext drawingContext)
     {
-        RefreshFeedbackForRender();
         base.OnRender(drawingContext);
         if (Template is not null)
         {

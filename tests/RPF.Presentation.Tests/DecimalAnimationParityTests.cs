@@ -21,16 +21,30 @@ public sealed class DecimalAnimationParityTests
     private const decimal Eased = 2;
 
     /// <summary>The expected additive cumulative value.</summary>
+#if NET11_0_OR_GREATER
+    private const decimal Accumulated = 12.999999999999999888977697537M;
+#else
     private const decimal Accumulated = 12.999999999999998M;
+#endif
 
     /// <summary>The paced midpoint after conversion of one-third segment progress.</summary>
+#if NET11_0_OR_GREATER
+    private const decimal PacedMiddle = 3.9999999999999998889776975372M;
+#else
     private const decimal PacedMiddle = 3.999999999999998M;
+#endif
 
     /// <summary>The fractional progress.</summary>
     private const double Third = 1D / 3;
 
     /// <summary>The decimal conversion of fractional double progress.</summary>
+#if NET11_0_OR_GREATER
+    // .NET 11 preserves more double precision in decimal conversion. These exact values
+    // are also produced by Microsoft WPF on the corresponding target runtime.
+    private const decimal DecimalThird = 0.3333333333333333148296162562M;
+#else
     private const decimal DecimalThird = 0.333333333333333M;
+#endif
 
     /// <summary>Progress converts to decimal before interpolation; arithmetic overflow is preserved.</summary>
     /// <returns>The asynchronous assertions.</returns>

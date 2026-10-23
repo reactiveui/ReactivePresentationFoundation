@@ -25,6 +25,11 @@ public sealed class FocusVisualRenderingTests
         };
         target.Measure(new(extent, extent));
         target.Arrange(new(0, 0, extent, extent));
+
+        // Programmatic focus preserves the last input modality; establish pointer input on this reused worker thread.
+        target.DispatchPointerPressed(new(1, 1));
+        target.DispatchPointerReleased(new(1, 1));
+        _ = Keyboard.Focus(null);
         _ = target.Focus();
 
         using var programmatic = Render(target, extent);

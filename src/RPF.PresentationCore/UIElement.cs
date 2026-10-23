@@ -427,6 +427,7 @@ public partial class UIElement : Media.Visual, IInputElement
             return;
         }
 
+        OnPresentationStarting();
         base.RenderDrawing(context);
         if (Visibility == Visibility.Visible && !_recordingRender && _recordedRenderVersion != _renderVersion)
         {
@@ -695,6 +696,11 @@ public partial class UIElement : Media.Visual, IInputElement
         var handlers = routedEvent is not null && _handlers.TryGetValue(routedEvent, out var registrations) ? registrations.ToArray() : [];
         var classHandlers = routedEvent is null ? [] : EventManager.GetClassHandlers(GetType(), routedEvent);
         return new(this, classHandlers, handlers);
+    }
+
+    /// <summary>Prepares presentation even when retained drawing commands can be replayed.</summary>
+    internal virtual void OnPresentationStarting()
+    {
     }
 
     /// <summary>Allows framework measurement preparation after owner access is verified.</summary>

@@ -92,7 +92,7 @@ public sealed class PathTests
         await Assert.That(path.DesiredSize).IsEqualTo(new(ConstrainedSize, ConstrainedSize));
     }
 
-    /// <summary>The rendered geometry is the supplied path data object.</summary>
+    /// <summary>Rendering preserves the supplied path data and its geometry content.</summary>
     /// <returns>The assertion task.</returns>
     [Test]
     public async Task RendersSuppliedGeometry()
@@ -109,6 +109,8 @@ public sealed class PathTests
         await Assert.That(drawing.Commands.Count).IsEqualTo(1);
         var command = (GeometryDrawCommand)drawing.Commands[0];
         await Assert.That(command.Brush).IsSameReferenceAs(brush);
-        await Assert.That(command.Geometry).IsSameReferenceAs(data);
+        await Assert.That(path.Data).IsSameReferenceAs(data);
+        await Assert.That(command.Geometry.Bounds).IsEqualTo(data.Bounds);
+        await Assert.That(command.Geometry.ToString(System.Globalization.CultureInfo.InvariantCulture)).IsEqualTo(data.ToString(System.Globalization.CultureInfo.InvariantCulture));
     }
 }

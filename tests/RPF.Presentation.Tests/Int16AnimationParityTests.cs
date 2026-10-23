@@ -41,8 +41,13 @@ public sealed class Int16AnimationParityTests
         await Assert.That(positive.InterpolateValue(short.MinValue, 0)).IsEqualTo(short.MinValue);
         await Assert.That(positive.InterpolateValue(short.MinValue, 1)).IsEqualTo(short.MaxValue);
 
-        // The rounded displacement narrows before the origin is added.
+        // The rounded displacement narrows before the origin is added. Microsoft WPF
+        // follows the runtime's floating-point-to-short conversion at this overflow.
+#if NET11_0_OR_GREATER
+        await Assert.That(positive.InterpolateValue(short.MinValue, Half)).IsEqualTo((short)-1);
+#else
         await Assert.That(positive.InterpolateValue(short.MinValue, Half)).IsEqualTo((short)0);
+#endif
         negative.Value = short.MinValue;
         await Assert.That(negative.InterpolateValue(short.MaxValue, Half)).IsEqualTo((short)-1);
         Int16Animation animation = new(0, 1, TimeSpan.FromSeconds(Seconds));

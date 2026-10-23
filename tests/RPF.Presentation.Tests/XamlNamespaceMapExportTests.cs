@@ -97,18 +97,20 @@ public sealed class XamlNamespaceMapExportTests
     [Test]
     public async Task ExportOmitsObservedClrNamespaceWithRegisteredPath()
     {
-        Assembly testAssembly = typeof(XamlNamespaceMapExportTests).Assembly;
+        // LoadFile intentionally creates an independent identity. Never cache another copy of the running test assembly.
+        Assembly testAssembly = typeof(RPF.Xaml.NamespaceFixture.NamespaceMarker).Assembly;
         string assemblyName = testAssembly.GetName().Name
             ?? throw new InvalidOperationException("The test assembly name was not found.");
-        string clrNamespace = typeof(XamlNamespaceMapExportTests).Namespace
+        string clrNamespace = typeof(RPF.Xaml.NamespaceFixture.NamespaceMarker).Namespace
             ?? throw new InvalidOperationException("The test namespace was not found.");
         string clrNamespaceUri = $"clr-namespace:{clrNamespace};assembly={assemblyName}";
         XamlTypeMapper mapper = new([]);
         mapper.SetAssemblyPath(assemblyName, testAssembly.Location);
         XamlSchemaContext context = GetSchemaContext(mapper);
-        _ = context.GetXamlType(new XamlTypeName(clrNamespaceUri, nameof(XamlTypeMapper)));
+        var resolved = context.GetXamlType(new XamlTypeName(clrNamespaceUri, nameof(RPF.Xaml.NamespaceFixture.NamespaceMarker)));
 
         Hashtable exported = InvokeExporter(context);
+        await Assert.That(resolved).IsNotNull();
         await Assert.That(exported.ContainsKey(clrNamespaceUri)).IsFalse();
     }
 
