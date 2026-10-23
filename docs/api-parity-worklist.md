@@ -1,5 +1,11 @@
 # Current WPF API parity worklist
 
+The [localization attribute section](compatibility-receipts/localization77/README.md)
+restores readable/modifiable defaults and exact invalid-enum validation while
+preserving public metadata. All 102 selected cases pass across 15 groups, with
+both strict builds clean. This is a bounded attribute correction; full localization
+and WPF parity remain incomplete.
+
 The [empty conjunction compiler section](compatibility-receipts/empty76/README.md)
 accepts omitted and explicit empty multi-trigger conditions, matching WPF setter
 lookup. Four generated consumers verify unconditional setters and style lifetime.
