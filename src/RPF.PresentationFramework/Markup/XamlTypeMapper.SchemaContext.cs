@@ -11,6 +11,7 @@ using NamespaceLock = System.Threading.Lock;
 #endif
 using System.Collections;
 using System.Reflection;
+using System.Windows.Baml2006;
 using System.Xaml;
 
 namespace System.Windows.Markup;
@@ -41,6 +42,15 @@ public partial class XamlTypeMapper
         /// <summary>Initializes a new instance of the <see cref="MapperSchemaContext"/> class.</summary>
         /// <param name="mapper">The owning mapper.</param>
         internal MapperSchemaContext(XamlTypeMapper mapper) => _mapper = mapper;
+
+        /// <summary>Shares WPF member descriptors for public CLR types.</summary>
+        /// <param name="type">The CLR type to describe.</param>
+        /// <returns>The WPF descriptor for a public type, or this context's internal descriptor.</returns>
+        public override XamlType GetXamlType(Type type)
+        {
+            ArgumentNullException.ThrowIfNull(type);
+            return type.IsVisible ? WpfSharedXamlSchemaContext.Instance.GetXamlType(type) : base.GetXamlType(type);
+        }
 
         /// <summary>Exports mappings that differ from ordinary reflected namespace mappings.</summary>
         /// <returns>Namespace keys mapped to arrays of mapper entries.</returns>
