@@ -17,6 +17,10 @@ internal sealed class StyleSealContext
         {
             style.Seal();
         }
+        else if (value is FrameworkTemplate template)
+        {
+            template.Seal();
+        }
         else if (value is Freezable { IsFrozen: false } freezable && freezable.CanFreeze)
         {
             freezable.Freeze();

@@ -10,7 +10,7 @@ public sealed partial class VisualParentHookTests
     /// <param name="joint">Whether logical and physical pointers commit together.</param>
     /// <param name="context">The independently distinguishable context.</param>
     /// <returns>The real owner.</returns>
-    private static FrameworkElement CreateOwner(bool joint, object context) => joint ? new Decorator { DataContext = context } : new StackPanel { DataContext = context };
+    private static FrameworkElement CreateOwner(bool joint, object context) => joint ? new Decorator { DataContext = context } : new VisualOnlyOwner { DataContext = context };
 
     /// <summary>Admits a child through the owner's actual public collection or slot.</summary>
     /// <param name="owner">The actual owner.</param>
@@ -23,7 +23,7 @@ public sealed partial class VisualParentHookTests
             return;
         }
 
-        _ = ((Panel)owner).Children.Add(child);
+        ((VisualOnlyOwner)owner).Attach(child);
     }
 
     /// <summary>Removes the actual public membership.</summary>
@@ -37,7 +37,7 @@ public sealed partial class VisualParentHookTests
             return;
         }
 
-        _ = ((Panel)owner).Children.Remove(child);
+        ((VisualOnlyOwner)owner).Detach(child);
     }
 
     /// <summary>Observes the original canonical attachment predicate without changing its read order.</summary>
@@ -101,6 +101,35 @@ public sealed partial class VisualParentHookTests
     /// <param name="failure">The original error.</param>
     [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
     private static void ThrowFailure(Exception failure) => throw failure;
+
+    /// <summary>Publishes ordinary visual-only transitions independently of logical ownership.</summary>
+    private sealed class VisualOnlyOwner : FrameworkElement
+    {
+        /// <summary>The actual visual slot.</summary>
+        private Visual? _child;
+
+        /// <inheritdoc/>
+        protected override int VisualChildrenCount => _child is null ? 0 : 1;
+
+        /// <summary>Attaches a child through the protected visual ownership API.</summary>
+        /// <param name="child">The new child.</param>
+        internal void Attach(Visual child)
+        {
+            _child = child;
+            AddVisualChild(child);
+        }
+
+        /// <summary>Detaches a child through the protected visual ownership API.</summary>
+        /// <param name="child">The old child.</param>
+        internal void Detach(Visual child)
+        {
+            _child = null;
+            RemoveVisualChild(child);
+        }
+
+        /// <inheritdoc/>
+        protected override Visual GetVisualChild(int index) => index == 0 && _child is not null ? _child : throw new ArgumentOutOfRangeException(nameof(index));
+    }
 
     /// <summary>Overrides only the canonical hook and records state at actual callback entry.</summary>
     private class CanonicalChild : FrameworkElement

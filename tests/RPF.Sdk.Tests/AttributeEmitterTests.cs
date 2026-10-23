@@ -14,9 +14,7 @@ public sealed class AttributeEmitterTests
     [Arguments("Unloaded")]
     public async Task LifetimeEventAttributesUseRoutedHandlers(string eventName)
     {
-        var root = new XElement(
-            XNamespace.Get("http://schemas.microsoft.com/winfx/2006/xaml/presentation") + "UserControl",
-            new XAttribute(eventName, "HandleLifetime"));
+        var root = XamlDocument.Parse($"<UserControl xmlns=\"http://schemas.microsoft.com/winfx/2006/xaml/presentation\" {eventName}=\"HandleLifetime\" />");
         var emitter = new XamlEmitter(new("Lifetime.xaml"));
         _ = emitter.Emit(root, "this", false);
         await Assert.That(emitter.Statements.ToString()).Contains($"this.{eventName} +=");
@@ -28,7 +26,7 @@ public sealed class AttributeEmitterTests
     [Test]
     public async Task BindingConverterResourceWaitsForAttachedVisualTree()
     {
-        var root = XElement.Parse("""
+        var root = XamlDocument.Parse("""
             <UserControl xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                          xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                          xmlns:local="clr-namespace:Example">
@@ -52,7 +50,7 @@ public sealed class AttributeEmitterTests
     [Test]
     public async Task TemplateConverterUsesCapturedDictionaryImmediately()
     {
-        var root = XElement.Parse("""
+        var root = XamlDocument.Parse("""
             <TextBlock xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                        Text="{Binding Done, Converter={StaticResource Status}}" />
             """);
@@ -68,7 +66,7 @@ public sealed class AttributeEmitterTests
     [Test]
     public async Task BindingWithoutResourceRemainsImmediate()
     {
-        var root = XElement.Parse("""
+        var root = XamlDocument.Parse("""
             <TextBlock xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" Text="{Binding Title}" />
             """);
         var emitter = new XamlEmitter(new("Title.xaml"));

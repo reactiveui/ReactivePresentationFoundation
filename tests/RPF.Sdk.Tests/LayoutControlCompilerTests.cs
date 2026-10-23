@@ -11,7 +11,7 @@ public sealed class LayoutControlCompilerTests
     [Test]
     public async Task GridTracksPreserveUnitsAndSpans()
     {
-        var element = XElement.Parse("""
+        var element = XamlDocument.Parse("""
             <Grid xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation">
               <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="2*"/></Grid.RowDefinitions>
               <Grid.ColumnDefinitions><ColumnDefinition Width="100"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
@@ -35,7 +35,7 @@ public sealed class LayoutControlCompilerTests
     [Test]
     public async Task SelectionControlCompilesNativePropertyTypes()
     {
-        var element = XElement.Parse("""
+        var element = XamlDocument.Parse("""
             <WrapPanel xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" ItemWidth="100" ItemHeight="24">
               <ComboBox SelectedIndex="-1" IsEditable="True" IsTextSearchEnabled="True" IsDropDownOpen="False"
                         SelectedItem="{Binding Selected}" SelectionChanged="SelectionUpdated" TextSearch.TextPath="Title">

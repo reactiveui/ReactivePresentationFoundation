@@ -15,7 +15,7 @@ namespace System.Windows;
 [MarkupExtensionReturnType(typeof(object))]
 [Localizability(LocalizationCategory.NeverLocalize)]
 
-// Theme and system resources, template ambient resources, and deferred references are not implemented yet.
+// Theme and system resources and deferred references are not implemented yet.
 public class StaticResourceExtension : MarkupExtension
 {
     /// <summary>The canonical diagnostic for a missing writer service.</summary>
@@ -93,13 +93,13 @@ public class StaticResourceExtension : MarkupExtension
         var applicationType = schema.GetXamlType(typeof(Application));
         var resourceDictionaryType = schema.GetXamlType(typeof(ResourceDictionary));
 
-        // FrameworkTemplate is not present in this foundation, so its Resources property
-        // cannot participate in the ambient request until that type is implemented.
+        var templateType = schema.GetXamlType(typeof(FrameworkTemplate));
         XamlMember[] properties =
         [
             frameworkContentElementType.GetMember(nameof(FrameworkContentElement.Resources)),
             frameworkElementType.GetMember(nameof(FrameworkElement.Resources)),
             styleType.GetMember(nameof(Style.Resources)),
+            templateType.GetMember(nameof(FrameworkTemplate.Resources)),
             styleType.GetMember(nameof(Style.BasedOn)),
             applicationType.GetMember(nameof(Application.Resources)),
         ];
@@ -150,6 +150,11 @@ public class StaticResourceExtension : MarkupExtension
         }
 
         if (ambientValue is Style style && style.TryFindResource(ResourceKey, out value, out _))
+        {
+            return true;
+        }
+
+        if (ambientValue is FrameworkTemplate template && template.TryFindResource(ResourceKey, out value, out _))
         {
             return true;
         }

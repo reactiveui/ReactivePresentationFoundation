@@ -1,12 +1,14 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using LogicalChildChange = (System.Windows.FrameworkElement Element, System.Windows.DependencyObject? Parent, ulong OwnershipVersion, ulong ContextVersion, ulong VisualVersion);
+
 namespace System.Windows.Controls;
 
-/// <summary>Provides dispatcher-owned children with coherent retained visual membership.</summary>
+/// <summary>Provides dispatcher-owned panel children with coherent collection, visual and logical membership.</summary>
 public class UIElementCollection : Collection<UIElement>, IList
 {
-    /// <summary>Stores the actual panel owning both retained structures.</summary>
+    /// <summary>Stores the actual panel owning collection membership and both parent routes.</summary>
     private readonly Panel _owner;
 
     /// <summary>Initializes a new instance of the <see cref="UIElementCollection"/> class.</summary>
@@ -51,20 +53,12 @@ public class UIElementCollection : Collection<UIElement>, IList
         ArgumentNullException.ThrowIfNull(item);
         ArgumentOutOfRangeException.ThrowIfNegative(index);
         ArgumentOutOfRangeException.ThrowIfGreaterThan(index, Count);
-        _owner.ValidateChildAttachment(item);
+        _owner.PrepareChildAttachment(item);
+        _owner.PrepareLogicalChildAttachment(item);
         base.InsertItem(index, item);
-        VisualParentChange notification;
-        try
-        {
-            notification = _owner.CommitChildAttachment(item, index);
-        }
-        catch
-        {
-            base.RemoveItem(index);
-            throw;
-        }
-
-        NotifyCommitted(notification, null, item);
+        var visual = _owner.CommitPreparedChildAttachment(item, index);
+        var logical = _owner.CommitPreparedLogicalChildAttachment(item);
+        NotifyCommitted(null, null, logical, visual, item);
     }
 
     /// <summary>Removes both memberships before detached-child callbacks.</summary>
@@ -74,13 +68,9 @@ public class UIElementCollection : Collection<UIElement>, IList
         _owner.VerifyAccess();
         var previous = this[index];
         base.RemoveItem(index);
-        var notification = _owner.CommitChildDetachment(previous);
-        if (notification is null)
-        {
-            return;
-        }
-
-        NotifyCommitted(notification, null, null);
+        var visual = _owner.CommitChildDetachment(previous);
+        var logical = _owner.CommitLogicalChildDetachment(previous);
+        NotifyCommitted(logical, visual, null, null, null);
     }
 
     /// <summary>Publishes replacement ownership before either changed child's callbacks.</summary>
@@ -96,11 +86,14 @@ public class UIElementCollection : Collection<UIElement>, IList
             return;
         }
 
-        _owner.ValidateChildAttachment(item);
+        _owner.PrepareChildAttachment(item);
+        _owner.PrepareLogicalChildAttachment(item);
         base.SetItem(index, item);
-        var detached = _owner.CommitChildDetachment(previous);
-        var attached = _owner.CommitChildAttachment(item, index);
-        NotifyCommitted(detached, attached, item);
+        var oldVisual = _owner.CommitChildDetachment(previous);
+        var oldLogical = _owner.CommitLogicalChildDetachment(previous);
+        var newVisual = _owner.CommitPreparedChildAttachment(item, index);
+        var newLogical = _owner.CommitPreparedLogicalChildAttachment(item);
+        NotifyCommitted(oldLogical, oldVisual, newLogical, newVisual, item);
     }
 
     /// <summary>Clears every retained membership before any notification can reenter.</summary>
@@ -109,50 +102,52 @@ public class UIElementCollection : Collection<UIElement>, IList
         _owner.VerifyAccess();
         var snapshot = new UIElement[Count];
         CopyTo(snapshot, 0);
+        var notifications = new (LogicalChildChange? Logical, VisualParentChange? Visual)[snapshot.Length];
         base.ClearItems();
-        var notifications = new VisualParentChange[snapshot.Length];
-        var notificationCount = 0;
-        foreach (var child in snapshot)
+        for (var index = 0; index < snapshot.Length; index++)
         {
-            var notification = _owner.CommitChildDetachment(child);
-            if (notification.HasValue)
-            {
-                notifications[notificationCount] = notification.Value;
-                notificationCount++;
-            }
+            var child = snapshot[index];
+            var visual = _owner.CommitChildDetachment(child);
+            notifications[index] = (_owner.CommitLogicalChildDetachment(child), visual);
         }
 
         Runtime.ExceptionServices.ExceptionDispatchInfo? failure = null;
-        for (var index = 0; index < notificationCount; index++)
+        foreach (var notification in notifications)
         {
-            FrameworkElement.CaptureInitializationFailure(notifications[index], ref failure);
+            FrameworkElement.PublishChildParentChanges(notification.Logical, notification.Visual, ref failure);
         }
 
         failure?.Throw();
     }
 
-    /// <summary>Completes independent notification phases without losing the first original failure.</summary>
-    /// <param name="first">The first already committed transition.</param>
-    /// <param name="second">The optional second committed transition.</param>
-    /// <param name="inserted">The actual inserted child, if this transaction has one.</param>
-    private void NotifyCommitted(VisualParentChange? first, VisualParentChange? second, UIElement? inserted)
+    /// <summary>Publishes independent committed phases and preserves their first exact failure.</summary>
+    /// <param name="oldLogical">The removed logical transition.</param>
+    /// <param name="oldVisual">The removed visual transition.</param>
+    /// <param name="newLogical">The attached logical transition.</param>
+    /// <param name="newVisual">The attached visual transition.</param>
+    /// <param name="inserted">The originally inserted child.</param>
+    private void NotifyCommitted(LogicalChildChange? oldLogical, VisualParentChange? oldVisual, LogicalChildChange? newLogical, VisualParentChange? newVisual, UIElement? inserted)
     {
+        var logicalVersion = (inserted as FrameworkElement)?.LogicalOwnershipVersion ?? 0;
         Runtime.ExceptionServices.ExceptionDispatchInfo? failure = null;
-        if (first.HasValue)
+        FrameworkElement.PublishChildParentChanges(oldLogical, oldVisual, ref failure);
+        FrameworkElement.PublishChildParentChanges(newLogical, newVisual, ref failure);
+        if (newLogical.HasValue || inserted is null || newVisual is not { IsCurrent: true } ||
+            !IsLogicalOwnershipCurrent(inserted, logicalVersion))
         {
-            FrameworkElement.CaptureInitializationFailure(first.Value, ref failure);
+            failure?.Throw();
+            return;
         }
 
-        if (second.HasValue)
-        {
-            FrameworkElement.CaptureInitializationFailure(second.Value, ref failure);
-        }
-
-        if (inserted is not null && ReferenceEquals(inserted.VisualParent, _owner))
-        {
-            FrameworkElement.InitializeSubtreePreservingFailure(inserted, ref failure);
-        }
-
+        FrameworkElement.InitializeSubtreePreservingFailure(inserted, ref failure);
         failure?.Throw();
     }
+
+    /// <summary>Checks that callback publication retained the inserted child's logical ownership.</summary>
+    /// <param name="child">The inserted child.</param>
+    /// <param name="version">The ownership version before publication.</param>
+    /// <returns>Whether the original logical ownership remains current.</returns>
+    private bool IsLogicalOwnershipCurrent(UIElement child, ulong version) =>
+        child is not FrameworkElement element ||
+        (element.LogicalOwnershipVersion == version && ReferenceEquals(element.Parent, _owner));
 }

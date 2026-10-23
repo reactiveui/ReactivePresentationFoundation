@@ -5,7 +5,6 @@
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
-using System.Xml;
 
 namespace RPF.Sdk.Tests;
 
@@ -264,16 +263,15 @@ public sealed class BindingAttachedAssignmentCompilerTests
     /// <param name="file">The diagnostic source file.</param>
     /// <param name="detail">The expected diagnostic detail.</param>
     /// <returns>The asynchronous assertion task.</returns>
-    private static async Task AssertDuplicate(XElement root, string file, string detail)
+    private static async Task AssertDuplicate(XamlElement root, string file, string detail)
     {
         var emitter = new XamlEmitter(new(file));
-        using var elements = root.Elements().GetEnumerator();
-        if (!elements.MoveNext())
+        if (!root.HasElements)
         {
             throw new InvalidOperationException("Sequence contains no elements");
         }
 
-        var location = (IXmlLineInfo)elements.Current;
+        var location = root.Elements()[0];
 
         var failure = await Assert.That(() => emitter.Emit(root, null, false)).Throws<InvalidDataException>();
         var exception = await Assert.That(failure).IsNotNull();
@@ -285,5 +283,5 @@ public sealed class BindingAttachedAssignmentCompilerTests
     /// <summary>Retains XML line information for source diagnostic assertions.</summary>
     /// <param name="source">The source XAML.</param>
     /// <returns>The root element.</returns>
-    private static XElement Parse(string source) => XElement.Parse(source, LoadOptions.SetLineInfo);
+    private static XamlElement Parse(string source) => XamlDocument.Parse(source);
 }

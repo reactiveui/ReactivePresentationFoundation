@@ -112,14 +112,14 @@ public sealed class TemplateOwnershipFailureCleanupTests
     public async Task PartialConditionConstructionReleasesEarlierBinding()
     {
         var source = new CountingSource();
-        var second = new Condition { Binding = new("Flag") { Source = new CountingSource() }, Value = true };
+        var second = new Condition { Binding = new Binding("Flag") { Source = new CountingSource() }, Value = true };
         source.Added = () =>
         {
             source.Added = null;
             second.Binding = null;
         };
         var trigger = new MultiDataTrigger();
-        trigger.Conditions.Add(new() { Binding = new("Flag") { Source = source }, Value = true });
+        trigger.Conditions.Add(new() { Binding = new Binding("Flag") { Source = source }, Value = true });
         trigger.Conditions.Add(second);
         var control = new Control();
         var template = new ControlTemplate { Factory = static _ => new Border() };
@@ -219,7 +219,7 @@ public sealed class TemplateOwnershipFailureCleanupTests
         var source = new CountingSource();
         var control = new Control();
         var template = new ControlTemplate { Factory = static _ => new Border() };
-        var trigger = new DataTrigger { Binding = new("Flag") { Source = source }, Value = true };
+        var trigger = new DataTrigger { Binding = new Binding("Flag") { Source = source }, Value = true };
         trigger.Setters.Add(new Setter(UIElement.OpacityProperty, OriginalOpacity));
         template.Triggers.Add(trigger);
         control.Template = template;

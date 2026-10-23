@@ -83,7 +83,7 @@ public sealed class TriggerTests
         var replacement = new TriggerSource();
         var style = new Style(typeof(FrameworkElement));
         style.Setters.Add(new Setter(FrameworkElement.WidthProperty, OrdinaryWidth));
-        var trigger = new DataTrigger { Binding = new("Child.Active"), Value = "True" };
+        var trigger = new DataTrigger { Binding = new Binding("Child.Active"), Value = "True" };
         trigger.Setters.Add(new Setter(FrameworkElement.WidthProperty, ActiveWidth));
         style.Triggers.Add(trigger);
         var element = new FrameworkElement { DataContext = source, Style = style };
@@ -120,8 +120,8 @@ public sealed class TriggerTests
         inherited.Triggers.Add(property);
         var style = new Style(typeof(FrameworkElement), inherited);
         var data = new MultiDataTrigger();
-        data.Conditions.Add(new() { Binding = new("Child.Active"), Value = "True" });
-        data.Conditions.Add(new() { Binding = new("Child.Ready"), Value = true });
+        data.Conditions.Add(new() { Binding = new Binding("Child.Active"), Value = "True" });
+        data.Conditions.Add(new() { Binding = new Binding("Child.Ready"), Value = true });
         data.Setters.Add(new Setter(FrameworkElement.WidthProperty, DerivedWidth));
         style.Triggers.Add(data);
         var element = new FrameworkElement { DataContext = source, Height = ActiveHeight, Style = style };

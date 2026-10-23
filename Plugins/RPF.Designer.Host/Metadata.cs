@@ -1,7 +1,7 @@
 using System.Globalization;
 using System.Reflection;
 using System.Runtime.Versioning;
-using System.Xml.Linq;
+using RPF.Xaml.Compiler;
 
 namespace RPF.Designer.Host;
 
@@ -51,8 +51,6 @@ public static class Metadata
     {
         ["WebBrowser"] = "rpf_servo",
     };
-
-    private static readonly Lazy<Func<XElement, string?>> ResolveWithCompiler = new(CreateCompilerProbe);
 
     /// <summary>Gets the platform name used by the plugin: windows, linux or macos.</summary>
     public static string Platform => OperatingSystem.IsWindows() ? "windows" : OperatingSystem.IsMacOS() ? "macos" : "linux";
@@ -108,29 +106,12 @@ public static class Metadata
     {
         try
         {
-            return ResolveWithCompiler.Value(new XElement(XName.Get(name, PresentationNs))) is not null;
+            return XamlTypes.Resolve(PresentationNs, name).Length != 0;
         }
-        catch (Exception error) when (error is InvalidDataException or TargetInvocationException or ArgumentException)
+        catch (Exception error) when (error is InvalidDataException or ArgumentException)
         {
             return false;
         }
-    }
-
-    private static Func<XElement, string?> CreateCompilerProbe()
-    {
-        var type = Assembly.Load("RPF.Xaml.Compiler").GetType("RPF.Xaml.Compiler.XamlTypes", throwOnError: true)!;
-        var method = type.GetMethod("Resolve", BindingFlags.NonPublic | BindingFlags.Public | BindingFlags.Static, [typeof(XElement)])!;
-        return element =>
-        {
-            try
-            {
-                return method.Invoke(null, [element]) as string;
-            }
-            catch (TargetInvocationException)
-            {
-                return null;
-            }
-        };
     }
 
     /// <summary>Honours [SupportedOSPlatform]/[UnsupportedOSPlatform] and treats Win32 interop as Windows-only.</summary>

@@ -18,7 +18,7 @@ internal sealed partial class XamlEmitter
     /// <summary>Emits independently acquired local phases inside each actual template factory invocation.</summary>
     /// <param name="root">The factory's visual root.</param>
     /// <returns>The isolated generated factory body including its return.</returns>
-    internal string EmitFactoryInitialization(XElement root)
+    internal string EmitFactoryInitialization(XamlElement root)
     {
         var previous = _initializationSites;
         var statementsStart = Statements.Length;

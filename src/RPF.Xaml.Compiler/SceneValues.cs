@@ -27,7 +27,7 @@ internal sealed class SceneValues(XamlSyntax syntax)
     /// <param name="text">The source literal.</param>
     /// <param name="node">The source diagnostic node.</param>
     /// <returns>The typed C# expression.</returns>
-    internal string Literal(string type, string text, XObject node)
+    internal string Literal(string type, string text, XamlNode node)
     {
         if (type is "Color" or "Brush")
         {
@@ -61,7 +61,7 @@ internal sealed class SceneValues(XamlSyntax syntax)
     /// <param name="text">The source numeric text.</param>
     /// <param name="node">The original diagnostic node.</param>
     /// <returns>The typed C# expression.</returns>
-    private string Tuple(string type, string text, XObject node)
+    private string Tuple(string type, string text, XamlNode node)
     {
         var components = ComponentCount(type);
         if (components == 0)
@@ -89,7 +89,7 @@ internal sealed class SceneValues(XamlSyntax syntax)
     /// <param name="components">The required tuple width.</param>
     /// <param name="collection">Whether repeated complete tuples are allowed.</param>
     /// <param name="node">The original diagnostic node.</param>
-    private void ValidateComponentCount(string type, int tokens, int components, bool collection, XObject node)
+    private void ValidateComponentCount(string type, int tokens, int components, bool collection, XamlNode node)
     {
         var invalid = collection ? tokens % components != 0 : tokens != components;
         if (!invalid)
@@ -104,9 +104,9 @@ internal sealed class SceneValues(XamlSyntax syntax)
     /// <param name="text">The literal component.</param>
     /// <param name="node">The source diagnostic node.</param>
     /// <returns>The emitted numeric literal.</returns>
-    private string Number(string text, XObject node)
+    private string Number(string text, XamlNode node)
     {
-        if (text == "Infinity" && node is XAttribute attribute && attribute.Name.LocalName is "FarPlaneDistance" or "Range")
+        if (text == "Infinity" && node is XamlAttribute attribute && attribute.Name.LocalName is "FarPlaneDistance" or "Range")
         {
             return "global::System.Double.PositiveInfinity";
         }
@@ -123,7 +123,7 @@ internal sealed class SceneValues(XamlSyntax syntax)
     /// <param name="text">The index component.</param>
     /// <param name="node">The source diagnostic node.</param>
     /// <returns>The emitted integer literal.</returns>
-    private string Integer(string text, XObject node)
+    private string Integer(string text, XamlNode node)
     {
         if (!int.TryParse(text, NumberStyles.Integer, CultureInfo.InvariantCulture, out var value) || value < 0)
         {

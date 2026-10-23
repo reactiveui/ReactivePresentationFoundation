@@ -14,7 +14,7 @@ public sealed class GroupingElementEmitterTests
     [Test]
     public async Task EmitObjectCollectionViewSourcePreservesInitializationAndDescriptionOrder()
     {
-        var element = XElement.Parse($$$"""
+        var element = XamlDocument.Parse($$$"""
             <CollectionViewSource xmlns="{{{PresentationNamespace}}}" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                 xmlns:scm="clr-namespace:System.ComponentModel;assembly=WindowsBase" x:Key="View" Source="{StaticResource Rows}">
               <CollectionViewSource.SortDescriptions>
@@ -59,7 +59,7 @@ public sealed class GroupingElementEmitterTests
     [Test]
     public async Task EmitObjectCollectionViewSourceBindingUsesDependencyProperty()
     {
-        var element = XElement.Parse($$$"""
+        var element = XamlDocument.Parse($$$"""
             <CollectionViewSource xmlns="{{{PresentationNamespace}}}" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                 x:Key="View" Source="{Binding Rows}" />
             """);
@@ -80,7 +80,7 @@ public sealed class GroupingElementEmitterTests
     [Test]
     public async Task EmitPropertyGroupStyleCollectionEmitsResourcesAndInlineHeaderTemplates()
     {
-        var element = XElement.Parse($$$"""
+        var element = XamlDocument.Parse($$$"""
             <StackPanel xmlns="{{{PresentationNamespace}}}" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
               <StackPanel.Resources>
                 <DataTemplateSelector x:Key="HeaderSelector" />
@@ -121,7 +121,7 @@ public sealed class GroupingElementEmitterTests
     [Test]
     public async Task ParseBindingStaticResourceSourcePreservesDeclaredPaths()
     {
-        var element = XElement.Parse($$$"""
+        var element = XamlDocument.Parse($$$"""
             <StackPanel xmlns="{{{PresentationNamespace}}}" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
               <StackPanel.Resources><CollectionViewSource x:Key="Grouped" /><x:String x:Key="Literal">value</x:String></StackPanel.Resources>
               <ListBox ItemsSource="{Binding Source={StaticResource Grouped}}" />
@@ -154,7 +154,7 @@ public sealed class GroupingElementEmitterTests
     [Test]
     public async Task ParseBindingOpaqueNearerDictionaryPreservesDeclaredPath()
     {
-        var element = XElement.Parse($$$"""
+        var element = XamlDocument.Parse($$$"""
             <StackPanel xmlns="{{{PresentationNamespace}}}" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
               <StackPanel.Resources><CollectionViewSource x:Key="Grouped" /></StackPanel.Resources>
               <Grid>
@@ -180,7 +180,7 @@ public sealed class GroupingElementEmitterTests
     [Test]
     public async Task EmitAttributeGroupStyleSelectorEmitsStaticDelegateMember()
     {
-        var element = XElement.Parse($$$"""
+        var element = XamlDocument.Parse($$$"""
             <ListBox xmlns="{{{PresentationNamespace}}}" xmlns:local="clr-namespace:Host"
                 GroupStyleSelector="{x:Static local:Selectors.Groups}" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" />
             """);
@@ -211,13 +211,12 @@ public sealed class GroupingElementEmitterTests
         "</PropertyGroupDescription.SortDescriptions></PropertyGroupDescription>")]
     public async Task EmitUnsupportedGroupingGrammarReportsLocatedDiagnostic(string content)
     {
-        var element = XElement.Parse(
+        var element = XamlDocument.Parse(
             $$$"""
             <StackPanel xmlns="{{{PresentationNamespace}}}">
               {{{content}}}
             </StackPanel>
-            """,
-            LoadOptions.SetLineInfo);
+            """);
         var emitter = new XamlEmitter(new("UnsupportedGroups.xaml"));
         var exception = await Assert.That(() => emitter.Emit(element, null, false)).Throws<InvalidDataException>();
         ArgumentNullException.ThrowIfNull(exception);

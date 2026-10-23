@@ -230,19 +230,7 @@ public sealed partial class DesignerSession
 
     private static HashSet<string> LoadEventNames()
     {
-        var set = new HashSet<string>(StringComparer.Ordinal);
-        try
-        {
-            var type = Assembly.Load("RPF.Xaml.Compiler").GetType("RPF.Xaml.Compiler.AttributeEmitter");
-            if (type?.GetField("EventNames", BindingFlags.NonPublic | BindingFlags.Static)?.GetValue(null) is IDictionary<string, string> names)
-            {
-                set.UnionWith(names.Keys);
-            }
-        }
-        catch (Exception error) when (error is IOException or BadImageFormatException)
-        {
-        }
-
+        var set = new HashSet<string>(RPF.Xaml.Compiler.AttributeEmitter.KnownEventNames, StringComparer.Ordinal);
         set.UnionWith(["Click", "Loaded", "Unloaded", "Closed", "Closing", "Initialized", "SizeChanged", "MouseDown", "MouseUp", "MouseMove", "MouseEnter", "MouseLeave", "MouseLeftButtonDown", "MouseLeftButtonUp", "MouseRightButtonDown", "MouseRightButtonUp", "MouseWheel", "PreviewMouseDown", "PreviewMouseUp", "PreviewKeyDown", "PreviewKeyUp", "PreviewTextInput", "Drop", "DragEnter", "DragLeave", "DragOver", "ContextMenuOpening", "ToolTipOpening", "ToolTipClosing", "Activated", "Deactivated", "StateChanged", "ContentRendered"]);
         return set;
     }

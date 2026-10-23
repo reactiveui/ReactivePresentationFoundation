@@ -17,7 +17,7 @@ public sealed class InputScopeCompilerTests
     [Arguments(true)]
     public async Task EmitsLiteralAndAttachedScope(bool template)
     {
-        var source = XElement.Parse("""
+        var source = XamlDocument.Parse("""
             <StackPanel xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" InputScope="Number">
               <TextBox InputMethod.InputScope="EmailSmtpAddress" />
             </StackPanel>
@@ -39,7 +39,7 @@ public sealed class InputScopeCompilerTests
     [Arguments(true)]
     public async Task EmitsNestedScopeCollections(bool template)
     {
-        var source = XElement.Parse("""
+        var source = XamlDocument.Parse("""
             <TextBox xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation">
               <TextBox.InputScope>
                 <InputScope RegularExpression="[0-9]+" SrgsMarkup="grammar" xmlns:i="http://schemas.microsoft.com/winfx/2006/xaml/presentation">
@@ -79,7 +79,7 @@ public sealed class InputScopeCompilerTests
     [Arguments("<InputScope><InputScope.PhraseList><InputScopePhrase><Border /></InputScopePhrase></InputScope.PhraseList></InputScope>")]
     public async Task RejectsMalformedScope(string declaration)
     {
-        var source = XElement.Parse($"""
+        var source = XamlDocument.Parse($"""
             <TextBox xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation">
               <TextBox.InputScope>{declaration}</TextBox.InputScope>
             </TextBox>

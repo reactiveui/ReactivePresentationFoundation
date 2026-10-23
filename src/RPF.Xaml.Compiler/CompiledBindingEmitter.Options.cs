@@ -12,7 +12,7 @@ internal sealed partial class CompiledBindingEmitter
     /// <param name="options">The parsed options.</param>
     /// <param name="resourceLookup">The resource lookup expression.</param>
     /// <returns>The checked assignments.</returns>
-    private List<string> Options(XAttribute attribute, Dictionary<string, string> options, string resourceLookup)
+    private List<string> Options(XamlAttribute attribute, Dictionary<string, string> options, string resourceLookup)
     {
         var result = new List<string>();
         foreach (var (name, text) in options)
@@ -29,7 +29,7 @@ internal sealed partial class CompiledBindingEmitter
     /// <param name="text">The option text.</param>
     /// <param name="resourceLookup">The resource lookup expression.</param>
     /// <returns>The generated expression.</returns>
-    private string Option(XAttribute attribute, string name, string text, string resourceLookup) => name switch
+    private string Option(XamlAttribute attribute, string name, string text, string resourceLookup) => name switch
     {
         "Mode" => Mode(attribute, text),
         "UpdateSourceTrigger" when text is "Default" or "PropertyChanged" or "LostFocus" or "Explicit" => $"global::System.Windows.Data.UpdateSourceTrigger.{text}",
@@ -46,7 +46,7 @@ internal sealed partial class CompiledBindingEmitter
     /// <param name="text">The source option.</param>
     /// <param name="resourceLookup">The lexical resource lookup.</param>
     /// <returns>The source expression.</returns>
-    private string ExplicitSource(XAttribute attribute, string text, string resourceLookup) =>
+    private string ExplicitSource(XamlAttribute attribute, string text, string resourceLookup) =>
         text.StartsWith('{') && !text.StartsWith(XamlSyntax.EscapedMarkupPrefix, StringComparison.Ordinal)
             ? Scalar(attribute, text, resourceLookup)
             : throw syntax.Error(attribute, "x:Bind Source requires StaticResource or x:Null.");
@@ -56,7 +56,7 @@ internal sealed partial class CompiledBindingEmitter
     /// <param name="text">The option text.</param>
     /// <param name="resourceLookup">The resource lookup expression.</param>
     /// <returns>The value expression.</returns>
-    private string Scalar(XAttribute attribute, string text, string resourceLookup)
+    private string Scalar(XamlAttribute attribute, string text, string resourceLookup)
     {
         if (text.StartsWith("{StaticResource ", StringComparison.Ordinal))
         {
@@ -82,7 +82,7 @@ internal sealed partial class CompiledBindingEmitter
     /// <param name="attribute">The markup location.</param>
     /// <param name="text">The mode name.</param>
     /// <returns>The enum expression.</returns>
-    private string Mode(XAttribute attribute, string text) => text is "Default" or "OneWay" or "TwoWay" or "OneTime" or "OneWayToSource"
+    private string Mode(XamlAttribute attribute, string text) => text is "Default" or "OneWay" or "TwoWay" or "OneTime" or "OneWayToSource"
         ? $"global::System.Windows.Data.BindingMode.{text}"
         : throw syntax.Error(attribute, $"Unsupported x:Bind Mode '{text}'.");
 
@@ -91,7 +91,7 @@ internal sealed partial class CompiledBindingEmitter
     /// <param name="text">The converter markup.</param>
     /// <param name="resourceLookup">The resource lookup expression.</param>
     /// <returns>The typed converter expression.</returns>
-    private string Converter(XAttribute attribute, string text, string resourceLookup) =>
+    private string Converter(XamlAttribute attribute, string text, string resourceLookup) =>
         $"(global::System.Windows.Data.IValueConverter){Resource(attribute, text, resourceLookup)}";
 
     /// <summary>Resolves a lexical StaticResource value.</summary>
@@ -99,7 +99,7 @@ internal sealed partial class CompiledBindingEmitter
     /// <param name="text">The resource markup.</param>
     /// <param name="resourceLookup">The resource lookup expression.</param>
     /// <returns>The resource expression.</returns>
-    private string Resource(XAttribute attribute, string text, string resourceLookup)
+    private string Resource(XamlAttribute attribute, string text, string resourceLookup)
     {
         const string Prefix = "{StaticResource ";
         if (!text.StartsWith(Prefix, StringComparison.Ordinal) || !text.EndsWith('}'))

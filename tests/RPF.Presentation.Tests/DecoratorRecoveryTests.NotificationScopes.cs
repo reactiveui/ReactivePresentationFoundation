@@ -61,9 +61,9 @@ public sealed partial class DecoratorRecoveryTests
         }
         else
         {
-            var owner = new StackPanel();
+            var owner = new TestDecorator();
             owner.SetValue(ScopedBaseChild.ProbeProperty, Value);
-            _ = owner.Children.Add(child);
+            owner.AttachRaw(child);
         }
 
         var calls = child.Coercions - before;
@@ -79,19 +79,24 @@ public sealed partial class DecoratorRecoveryTests
         const int FirstValue = 17;
         const int SecondValue = 42;
         var first = new TestDecorator();
-        var second = new StackPanel();
+        var second = new TestDecorator();
         first.SetValue(ScopedBaseChild.ProbeProperty, FirstValue);
         second.SetValue(ScopedBaseChild.ProbeProperty, SecondValue);
         var child = new ScopedBaseChild();
         first.Child = child;
         child.CoerceValue(ScopedBaseChild.ProbeProperty);
         var before = child.Coercions;
-        child.BeforeBase = () => _ = second.Children.Add(child);
+        child.BeforeBase = () => second.AttachRaw(child);
         first.Child = null;
         var calls = child.Coercions - before;
         var value = (int)child.GetValue(ScopedBaseChild.ProbeProperty)!;
-        var winner = first.Child is null && child.Parent is null && ReferenceEquals(child.VisualParent, second) && second.Children.Count == 1;
-        await Assert.That(winner && value == SecondValue && calls == ExpectedOwnedPhysicalPhases).IsTrue();
+        var winner = first.Child is null && first.VisualChildren.Count == 0 && first.ReadOnlyLogicalChild() is null &&
+            second.Child is null && second.ReadOnlyLogicalChild() is null && child.Parent is null &&
+            ReferenceEquals(child.VisualParent, second) && second.VisualChildren.Count == 1 &&
+            ReferenceEquals(second.VisualChildren[0], child);
+        await Assert.That(winner).IsTrue();
+        await Assert.That(value).IsEqualTo(SecondValue);
+        await Assert.That(calls).IsEqualTo(ExpectedOwnedPhysicalPhases);
     }
 
     /// <summary>Reparenting inside the protected callback fences both delayed and repeated outer base calls.</summary>

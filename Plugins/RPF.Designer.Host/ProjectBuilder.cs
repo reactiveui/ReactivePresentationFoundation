@@ -286,16 +286,13 @@ public sealed partial class DesignerSession
 
     private static void InvokeCompiler(string input, string output, string assemblyName)
     {
-        var assembly = Assembly.Load("RPF.Xaml.Compiler");
-        var type = assembly.GetType("RPF.Xaml.Compiler.Compiler", throwOnError: true)!;
-        var method = type.GetMethod("Compile", BindingFlags.NonPublic | BindingFlags.Public | BindingFlags.Static)!;
         try
         {
-            _ = method.Invoke(null, [input, output, assemblyName, null]);
+            RPF.Xaml.Compiler.Compiler.Compile(input, output, assemblyName);
         }
-        catch (TargetInvocationException error) when (error.InnerException is not null)
+        catch (Exception error) when (error is InvalidDataException or IOException or System.Xml.XmlException or ArgumentException)
         {
-            var message = error.InnerException.Message;
+            var message = error.Message;
             var match = DiagnosticLocation().Match(message);
             throw match.Success
                 ? new DesignerException(message, int.Parse(match.Groups["l"].Value, CultureInfo.InvariantCulture), int.Parse(match.Groups["c"].Value, CultureInfo.InvariantCulture))

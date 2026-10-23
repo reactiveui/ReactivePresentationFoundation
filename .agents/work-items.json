@@ -21,7 +21,7 @@
         "commit": "74a73f93ecebb9ddbe9c181513616aa4e15e0e5f",
         "summary": "Isolated CLI source caches and build outputs across concurrent framework test hosts while preserving real claim contention.",
         "tests": "Release net10/net11 AgentWork five passing each in concurrent hosts, including six contenders; final parallel full solution zero warnings/errors; stdout retained for failed child builds.",
-        "completedUtc": "2026-10-23T21:43:50.9733575\u002B00:00",
+        "completedUtc": "2026-10-23T22:43:50.9733575+01:00",
         "owner": "codex-agent-work-isolation-20261023"
       }
     },
@@ -51,8 +51,8 @@
       "completion": {
         "commit": "de6df97b3498092bf7e36dfff01a8e96ea7fcec9",
         "summary": "Typed control compiled-binding foundation implemented; WPF defaults and signatures preserved. Nonvisual target extension remains explicitly queued.",
-        "tests": "Release solution0warnings0errors; per net10/net11: Core51,Presentation4001\u002B1existingnative-dialogskip,WindowsBase776,Skia363,SDK642\u002BAgentWork5 passing. NativeAOTCore51eachLinuxx64. ExactsampleDebug/ReleasebothTFMs0warnings0errors. ManagedcoverageinspectedviaMTP; symlinkLinuxreceiptretained; nofullPF-AOTclaim.",
-        "completedUtc": "2026-10-23T21:06:06.8403169\u002B00:00",
+        "tests": "Release solution0warnings0errors; per net10/net11: Core51,Presentation4001+1existingnative-dialogskip,WindowsBase776,Skia363,SDK642+AgentWork5 passing. NativeAOTCore51eachLinuxx64. ExactsampleDebug/ReleasebothTFMs0warnings0errors. ManagedcoverageinspectedviaMTP; symlinkLinuxreceiptretained; nofullPF-AOTclaim.",
+        "completedUtc": "2026-10-23T22:06:06.8403169+01:00",
         "owner": "codex-compiled-bindings-20261023"
       }
     },
@@ -78,7 +78,7 @@
         "commit": "44effdcf10ea5a5f6b53b894301caf784d77f50b",
         "summary": "Completed typed nonvisual dependency-property bindings, inherited mentor and Freezable lifetimes, resource/template generation, live TextBlock.Inlines and WPF serialization decisions. Per-inline formatting renderer remains separately queued.",
         "tests": "Final parallel Release solution zero warnings/errors. Per net10/net11: Presentation4038 passed plus one existing native-dialog skip; SDK643 plus AgentWork5, WindowsBase776, Skia363, Core51 passed. Focused runtime59/compiler14. Sample exact-source Debug/Release both targets0warnings/errors. MTP Release expression91.08% lines; serialization lines covered. Prior Linux symlink and unchanged Core AOT51 each retained. No forced GC or new suppressions.",
-        "completedUtc": "2026-10-23T21:44:15.7975722\u002B00:00",
+        "completedUtc": "2026-10-23T22:44:15.7975722+01:00",
         "owner": "codex-compiled-bindings-nonvisual-20261023"
       }
     },
@@ -130,6 +130,21 @@
         "src/RPF.PresentationFramework/",
         "tests/RPF.Sdk.Tests/NameScope",
         "docs/generated-page-names.md"
+      ]
+    },
+    {
+      "id": "merge-main-xmlreader-compiled-bindings",
+      "priority": 1,
+      "status": "ready",
+      "title": "Resolve main merge between XmlReader compiler and typed bindings, validate and push",
+      "source": "Explicit user request to resolve conflicts and push main",
+      "dependsOn": [],
+      "scopes": [
+        "src/RPF.Xaml.Compiler/",
+        "tests/RPF.Sdk.Tests/CompiledBinding",
+        "docs/compiled-bindings.md",
+        "tests/RPF.Presentation.Tests/",
+        "src/RPF.PresentationFramework/"
       ]
     }
   ]

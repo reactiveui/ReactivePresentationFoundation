@@ -12,7 +12,7 @@ internal static class StaticMemberMarkup
     /// <param name="syntax">The source diagnostics.</param>
     /// <param name="expression">The qualified static member expression.</param>
     /// <returns>Whether the attribute selects a Static extension.</returns>
-    internal static bool TryParse(XAttribute attribute, XamlSyntax syntax, out string expression)
+    internal static bool TryParse(XamlAttribute attribute, XamlSyntax syntax, out string expression)
     {
         expression = string.Empty;
         if (!TryGetExtension(attribute.Value, out var extension, out var end) || !IsStaticExtension(extension))
@@ -58,7 +58,7 @@ internal static class StaticMemberMarkup
     /// <param name="extension">The parsed extension token.</param>
     /// <param name="end">The end position of the extension token.</param>
     /// <returns>The generated static member expression.</returns>
-    private static string ResolveExpression(XAttribute attribute, XamlSyntax syntax, string extension, int end)
+    private static string ResolveExpression(XamlAttribute attribute, XamlSyntax syntax, string extension, int end)
     {
         var element = attribute.Parent ?? throw syntax.Error(attribute, "x:Static requires an owning element.");
         var separator = extension.IndexOf(':', StringComparison.Ordinal);

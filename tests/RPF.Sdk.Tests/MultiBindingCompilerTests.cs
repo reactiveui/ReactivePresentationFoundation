@@ -216,5 +216,5 @@ public sealed class MultiBindingCompilerTests
     /// <summary>Parses source text while retaining line information for diagnostics.</summary>
     /// <param name="source">The XAML source.</param>
     /// <returns>The root element.</returns>
-    private static XElement Parse(string source) => XElement.Parse(source, LoadOptions.SetLineInfo);
+    private static XamlElement Parse(string source) => XamlDocument.Parse(source);
 }

@@ -114,7 +114,7 @@ internal sealed class GroupingElementEmitter(XamlSyntax syntax, XamlEmitter emit
     /// <summary>Recognizes canonical framework grouping object declarations.</summary>
     /// <param name="element">The declaration.</param>
     /// <returns>Whether this emitter owns its grammar.</returns>
-    internal static bool IsObject(XElement element)
+    internal static bool IsObject(XamlElement element)
     {
         var name = element.Name.LocalName;
         if (name is not (GroupStyleName or CollectionViewSourceName or PropertyGroupDescriptionName))
@@ -138,7 +138,7 @@ internal sealed class GroupingElementEmitter(XamlSyntax syntax, XamlEmitter emit
     /// <param name="useSceneLookup">Whether static resources use lexical scene scopes.</param>
     /// <returns>The generated local variable.</returns>
     internal string EmitObject(
-        XElement element,
+        XamlElement element,
         string dictionary,
         bool allowKey,
         bool useSceneLookup)
@@ -169,7 +169,7 @@ internal sealed class GroupingElementEmitter(XamlSyntax syntax, XamlEmitter emit
     /// <param name="property">The qualified property.</param>
     /// <param name="variable">The receiving control.</param>
     /// <returns>Whether grouping handled the property.</returns>
-    internal bool EmitProperty(XElement property, string variable)
+    internal bool EmitProperty(XamlElement property, string variable)
     {
         var parts = property.Name.LocalName.Split('.');
         if (!IsGroupingProperty(parts))
@@ -232,13 +232,13 @@ internal sealed class GroupingElementEmitter(XamlSyntax syntax, XamlEmitter emit
     /// <summary>Checks whether an element is a custom or known framework ItemsControl.</summary>
     /// <param name="element">The candidate owner.</param>
     /// <returns>Whether the owner can expose grouping properties.</returns>
-    private static bool IsItemsControl(XElement element) =>
+    private static bool IsItemsControl(XamlElement element) =>
         XamlTypes.IsCustomClrElement(element) || ItemsControlTypes.Contains(XamlTypes.Resolve(element));
 
     /// <summary>Checks whether a grouping property is nested beneath an ItemsControl.</summary>
     /// <param name="property">The grouping property.</param>
     /// <returns>Whether the parent is a supported ItemsControl.</returns>
-    private static bool HasItemsControlOwner(XElement property) =>
+    private static bool HasItemsControlOwner(XamlElement property) =>
         property.Parent is { } parent && IsItemsControl(parent);
 
     /// <summary>Checks the accepted ComponentModel CLR namespace spelling.</summary>
@@ -251,8 +251,8 @@ internal sealed class GroupingElementEmitter(XamlSyntax syntax, XamlEmitter emit
     /// <summary>Checks one SortDescription attribute name.</summary>
     /// <param name="attribute">The candidate attribute.</param>
     /// <returns>Whether the attribute is supported.</returns>
-    private static bool IsSortDescriptionAttribute(XAttribute attribute) =>
-        attribute.Name.Namespace == XNamespace.None &&
+    private static bool IsSortDescriptionAttribute(XamlAttribute attribute) =>
+        attribute.Name.Namespace == XamlNamespace.None &&
         attribute.Name.LocalName is PropertyNameName or DirectionName;
 
     /// <summary>Removes the XAML escaped-markup prefix from a string format.</summary>
@@ -273,7 +273,7 @@ internal sealed class GroupingElementEmitter(XamlSyntax syntax, XamlEmitter emit
     {
         foreach (var attribute in lookup.Element.Attributes())
         {
-            if (attribute.IsNamespaceDeclaration || attribute.Name.Namespace == XamlSyntax.Language)
+            if (attribute.Name.Namespace == XamlSyntax.Language)
             {
                 continue;
             }
@@ -299,7 +299,7 @@ internal sealed class GroupingElementEmitter(XamlSyntax syntax, XamlEmitter emit
     /// <summary>Emits the CollectionViewSource filter event handler.</summary>
     /// <param name="attribute">The Filter attribute.</param>
     /// <param name="variable">The generated object variable.</param>
-    private void EmitFilter(XAttribute attribute, string variable)
+    private void EmitFilter(XamlAttribute attribute, string variable)
     {
         if (!XamlSyntax.IsIdentifier(attribute.Value))
         {
@@ -313,7 +313,7 @@ internal sealed class GroupingElementEmitter(XamlSyntax syntax, XamlEmitter emit
     /// <param name="attribute">The Source binding attribute.</param>
     /// <param name="lookup">The lexical resource context.</param>
     /// <param name="variable">The generated CollectionViewSource variable.</param>
-    private void EmitSourceBinding(XAttribute attribute, ResourceContext lookup, string variable)
+    private void EmitSourceBinding(XamlAttribute attribute, ResourceContext lookup, string variable)
     {
         var resourceLookup = lookup.UseSceneLookup
             ? emitter.SceneLookup(lookup.Element, "{0}") ?? $"{lookup.Dictionary}[{{0}}]"
@@ -358,7 +358,7 @@ internal sealed class GroupingElementEmitter(XamlSyntax syntax, XamlEmitter emit
     /// <param name="property">The property element.</param>
     /// <param name="assigned">The already assigned property names.</param>
     /// <returns>The property member name.</returns>
-    private string ValidateOwnedProperty(XElement element, XElement property, HashSet<string> assigned)
+    private string ValidateOwnedProperty(XamlElement element, XamlElement property, HashSet<string> assigned)
     {
         var parts = property.Name.LocalName.Split('.');
         var isOwned = parts.Length == QualifiedPropertyPartCount &&
@@ -387,7 +387,7 @@ internal sealed class GroupingElementEmitter(XamlSyntax syntax, XamlEmitter emit
     /// <param name="isStyle">Whether the object is a GroupStyle.</param>
     /// <param name="isView">Whether the object is a CollectionViewSource.</param>
     private void EmitPropertyValue(
-        XElement property,
+        XamlElement property,
         ResourceContext lookup,
         string variable,
         ResourceEmitter resources,
@@ -427,7 +427,7 @@ internal sealed class GroupingElementEmitter(XamlSyntax syntax, XamlEmitter emit
     /// <param name="isView">Whether the object is a CollectionViewSource.</param>
     /// <returns>Whether a collection property was emitted.</returns>
     private bool TryEmitDescriptionCollection(
-        XElement property,
+        XamlElement property,
         ResourceContext lookup,
         string variable,
         ResourceEmitter resources,
@@ -457,7 +457,7 @@ internal sealed class GroupingElementEmitter(XamlSyntax syntax, XamlEmitter emit
     /// <param name="isStyle">Whether the object is a GroupStyle.</param>
     /// <returns>Whether a GroupStyle property was emitted.</returns>
     private bool TryEmitGroupStyleProperty(
-        XElement property,
+        XamlElement property,
         string dictionary,
         string variable,
         ResourceEmitter resources,
@@ -491,7 +491,7 @@ internal sealed class GroupingElementEmitter(XamlSyntax syntax, XamlEmitter emit
     /// <param name="useSceneLookup">Whether static resources use lexical scene scopes.</param>
     /// <returns>Always true after successful emission.</returns>
     private bool EmitGroupDescriptions(
-        XElement property,
+        XamlElement property,
         string dictionary,
         string variable,
         bool useSceneLookup)
@@ -520,7 +520,7 @@ internal sealed class GroupingElementEmitter(XamlSyntax syntax, XamlEmitter emit
     /// <param name="resources">The shared resource emitter.</param>
     /// <returns>Always true after successful emission.</returns>
     private bool EmitGroupNames(
-        XElement property,
+        XamlElement property,
         string dictionary,
         string variable,
         ResourceEmitter resources)
@@ -545,7 +545,7 @@ internal sealed class GroupingElementEmitter(XamlSyntax syntax, XamlEmitter emit
     /// <param name="resources">The shared resource emitter.</param>
     /// <param name="name">The property member name.</param>
     private void EmitGroupStyleObject(
-        XElement property,
+        XamlElement property,
         string dictionary,
         string variable,
         ResourceEmitter resources,
@@ -567,7 +567,7 @@ internal sealed class GroupingElementEmitter(XamlSyntax syntax, XamlEmitter emit
     /// <param name="variable">The generated GroupStyle variable.</param>
     /// <param name="resources">The shared resource emitter.</param>
     private void EmitHeaderStringFormat(
-        XElement property,
+        XamlElement property,
         string dictionary,
         string variable,
         ResourceEmitter resources)
@@ -586,7 +586,7 @@ internal sealed class GroupingElementEmitter(XamlSyntax syntax, XamlEmitter emit
     /// <summary>Requires the property and its parent to describe a supported ItemsControl.</summary>
     /// <param name="property">The owner-qualified grouping property.</param>
     /// <param name="parts">The qualified property components.</param>
-    private void ValidateItemsControlOwner(XElement property, string[] parts)
+    private void ValidateItemsControlOwner(XamlElement property, string[] parts)
     {
         ValidateGroupingPropertyName(property, parts);
         ValidateGroupingPropertyParent(property);
@@ -595,7 +595,7 @@ internal sealed class GroupingElementEmitter(XamlSyntax syntax, XamlEmitter emit
     /// <summary>Requires a presentation-namespace property on a known ItemsControl type.</summary>
     /// <param name="property">The owner-qualified grouping property.</param>
     /// <param name="parts">The qualified property components.</param>
-    private void ValidateGroupingPropertyName(XElement property, string[] parts)
+    private void ValidateGroupingPropertyName(XamlElement property, string[] parts)
     {
         if (property.Name.NamespaceName == XamlTypes.PresentationNamespace &&
             ItemsControlNames.Contains(parts[OwnerPartIndex]))
@@ -608,7 +608,7 @@ internal sealed class GroupingElementEmitter(XamlSyntax syntax, XamlEmitter emit
 
     /// <summary>Requires the grouping property parent to be an ItemsControl.</summary>
     /// <param name="property">The owner-qualified grouping property.</param>
-    private void ValidateGroupingPropertyParent(XElement property)
+    private void ValidateGroupingPropertyParent(XamlElement property)
     {
         if (HasItemsControlOwner(property))
         {
@@ -621,12 +621,12 @@ internal sealed class GroupingElementEmitter(XamlSyntax syntax, XamlEmitter emit
     /// <summary>Emits ordered GroupStyle collection entries.</summary>
     /// <param name="property">The GroupStyle property element.</param>
     /// <param name="variable">The receiving ItemsControl variable.</param>
-    private void EmitGroupStyleCollection(XElement property, string variable)
+    private void EmitGroupStyleCollection(XamlElement property, string variable)
     {
         var resources = new ResourceEmitter(syntax, emitter);
         foreach (var child in property.Elements())
         {
-            if (child.Name == XName.Get("StaticResource", XamlTypes.PresentationNamespace))
+            if (child.Name == XamlName.Get("StaticResource", XamlTypes.PresentationNamespace))
             {
                 EmitGroupStyleResource(child, property, variable, resources);
                 continue;
@@ -650,8 +650,8 @@ internal sealed class GroupingElementEmitter(XamlSyntax syntax, XamlEmitter emit
     /// <param name="variable">The receiving ItemsControl variable.</param>
     /// <param name="resources">The shared resource emitter.</param>
     private void EmitGroupStyleResource(
-        XElement child,
-        XElement property,
+        XamlElement child,
+        XamlElement property,
         string variable,
         ResourceEmitter resources)
     {
@@ -674,7 +674,7 @@ internal sealed class GroupingElementEmitter(XamlSyntax syntax, XamlEmitter emit
     /// <param name="property">The description collection.</param>
     /// <param name="variable">The containing object.</param>
     /// <returns>Always true after successful emission.</returns>
-    private bool EmitSortDescriptions(XElement property, string variable)
+    private bool EmitSortDescriptions(XamlElement property, string variable)
     {
         foreach (var child in property.Elements())
         {
@@ -687,7 +687,7 @@ internal sealed class GroupingElementEmitter(XamlSyntax syntax, XamlEmitter emit
 
     /// <summary>Validates one bounded SortDescription declaration.</summary>
     /// <param name="element">The SortDescription element.</param>
-    private void ValidateSortDescription(XElement element)
+    private void ValidateSortDescription(XamlElement element)
     {
         if (element.Name.LocalName != "SortDescription" || !IsComponentModelNamespace(element.Name.NamespaceName))
         {
@@ -703,11 +703,11 @@ internal sealed class GroupingElementEmitter(XamlSyntax syntax, XamlEmitter emit
 
     /// <summary>Rejects unsupported SortDescription attributes.</summary>
     /// <param name="element">The SortDescription element.</param>
-    private void ValidateSortDescriptionAttributes(XElement element)
+    private void ValidateSortDescriptionAttributes(XamlElement element)
     {
         foreach (var attribute in element.Attributes())
         {
-            if (!attribute.IsNamespaceDeclaration && !IsSortDescriptionAttribute(attribute))
+            if (!IsSortDescriptionAttribute(attribute))
             {
                 throw syntax.Error(attribute, "Unsupported SortDescription attribute.");
             }
@@ -716,7 +716,7 @@ internal sealed class GroupingElementEmitter(XamlSyntax syntax, XamlEmitter emit
 
     /// <summary>Rejects nested property elements on SortDescription.</summary>
     /// <param name="element">The SortDescription element.</param>
-    private void ValidateSortDescriptionContent(XElement element)
+    private void ValidateSortDescriptionContent(XamlElement element)
     {
         if (!element.HasElements)
         {
@@ -729,7 +729,7 @@ internal sealed class GroupingElementEmitter(XamlSyntax syntax, XamlEmitter emit
     /// <summary>Emits one validated SortDescription value.</summary>
     /// <param name="element">The SortDescription element.</param>
     /// <param name="variable">The containing object.</param>
-    private void EmitSortDescription(XElement element, string variable)
+    private void EmitSortDescription(XamlElement element, string variable)
     {
         var name = element.Attribute(PropertyNameName)?.Value ?? string.Empty;
         var direction = element.Attribute(DirectionName)?.Value ?? "Ascending";
@@ -749,7 +749,7 @@ internal sealed class GroupingElementEmitter(XamlSyntax syntax, XamlEmitter emit
     /// <param name="attribute">The original attribute.</param>
     /// <param name="lookup">The lexical resource context.</param>
     /// <returns>The typed value expression.</returns>
-    private string AttributeValue(XAttribute attribute, ResourceContext lookup)
+    private string AttributeValue(XamlAttribute attribute, ResourceContext lookup)
     {
         if (StaticMemberMarkup.TryParse(attribute, syntax, out var member))
         {
@@ -779,7 +779,7 @@ internal sealed class GroupingElementEmitter(XamlSyntax syntax, XamlEmitter emit
     /// <param name="attribute">The grouping attribute.</param>
     /// <param name="lookup">The lexical resource context.</param>
     /// <returns>The typed resource expression.</returns>
-    private string StaticResourceValue(XAttribute attribute, ResourceContext lookup)
+    private string StaticResourceValue(XamlAttribute attribute, ResourceContext lookup)
     {
         var key = attribute.Value[StaticResourcePrefix.Length..^1].Trim();
         if (key.Length == 0 || key.Contains('{', StringComparison.Ordinal) || key.Contains('}', StringComparison.Ordinal))
@@ -798,7 +798,7 @@ internal sealed class GroupingElementEmitter(XamlSyntax syntax, XamlEmitter emit
     /// <summary>Compiles one supported scalar grouping literal.</summary>
     /// <param name="attribute">The grouping attribute.</param>
     /// <returns>The generated scalar expression.</returns>
-    private string LiteralAttributeValue(XAttribute attribute)
+    private string LiteralAttributeValue(XamlAttribute attribute)
     {
         var text = attribute.Value;
         return attribute.Name.LocalName switch
@@ -816,7 +816,7 @@ internal sealed class GroupingElementEmitter(XamlSyntax syntax, XamlEmitter emit
     /// <summary>Compiles a supported StringComparison literal.</summary>
     /// <param name="attribute">The StringComparison attribute.</param>
     /// <returns>The qualified enum expression.</returns>
-    private string StringComparisonValue(XAttribute attribute)
+    private string StringComparisonValue(XamlAttribute attribute)
     {
         if (!StringComparisonNames.Contains(attribute.Value))
         {
@@ -831,7 +831,7 @@ internal sealed class GroupingElementEmitter(XamlSyntax syntax, XamlEmitter emit
     /// <summary>Compiles a supported Boolean grouping literal.</summary>
     /// <param name="attribute">The Boolean attribute.</param>
     /// <returns>The generated Boolean literal.</returns>
-    private string BooleanValue(XAttribute attribute)
+    private string BooleanValue(XamlAttribute attribute)
     {
         if (!bool.TryParse(attribute.Value, out var value))
         {
@@ -845,26 +845,19 @@ internal sealed class GroupingElementEmitter(XamlSyntax syntax, XamlEmitter emit
 
     /// <summary>Rejects property metadata and non-whitespace text with original source locations.</summary>
     /// <param name="property">The property declaration.</param>
-    private void ValidateProperty(XElement property)
+    private void ValidateProperty(XamlElement property)
     {
-        foreach (var attribute in property.Attributes())
-        {
-            if (!attribute.IsNamespaceDeclaration)
-            {
-                throw syntax.Error(attribute, "Property elements do not support attributes.");
-            }
-        }
-
+        syntax.RejectAttributes(property, "Property elements do not support attributes.");
         ValidateWhitespace(property);
     }
 
     /// <summary>Rejects significant text in object and collection declarations.</summary>
     /// <param name="element">The declaration.</param>
-    private void ValidateWhitespace(XElement element)
+    private void ValidateWhitespace(XamlElement element)
     {
         foreach (var node in element.Nodes())
         {
-            if (node is XText text && !string.IsNullOrWhiteSpace(text.Value))
+            if (node is XamlText text && !string.IsNullOrWhiteSpace(text.Value))
             {
                 throw syntax.Error(text, "Grouping declarations do not accept direct text.");
             }
@@ -880,7 +873,7 @@ internal sealed class GroupingElementEmitter(XamlSyntax syntax, XamlEmitter emit
     /// <param name="Dictionary">The direct dictionary expression.</param>
     /// <param name="UseSceneLookup">Whether scene scopes participate in lookup.</param>
     private readonly record struct ResourceContext(
-        XElement Element,
+        XamlElement Element,
         string Dictionary,
         bool UseSceneLookup);
 }

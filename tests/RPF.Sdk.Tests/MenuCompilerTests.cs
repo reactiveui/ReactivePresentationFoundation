@@ -11,7 +11,7 @@ public sealed class MenuCompilerTests
     [Test]
     public async Task NestedMenuItemsAndEventsCompile()
     {
-        var source = XElement.Parse("""
+        var source = XamlDocument.Parse("""
             <Menu xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation">
               <MenuItem Header="File" SubmenuOpened="OnOpened" SubmenuClosed="OnClosed">
                 <MenuItem Header="Pin" IsCheckable="True" IsChecked="True" StaysOpenOnClick="True" Click="OnClick" />
@@ -39,7 +39,7 @@ public sealed class MenuCompilerTests
     {
         const int ExpectedBindingSegments = 3;
         const string CommandBinding = "SetBinding(\"Command\", new global::System.Windows.Data.Binding(\"SharedCommand\"));";
-        var source = XElement.Parse("""
+        var source = XamlDocument.Parse("""
             <DockPanel xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation">
               <Menu DockPanel.Dock="Top">
                 <MenuItem Header="File">

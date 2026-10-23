@@ -26,7 +26,7 @@ internal static class KeyBindingLiterals
     /// <param name="attribute">The key attribute.</param>
     /// <param name="syntax">The source diagnostics.</param>
     /// <returns>The typed Key expression.</returns>
-    internal static string Key(XAttribute attribute, XamlSyntax syntax)
+    internal static string Key(XamlAttribute attribute, XamlSyntax syntax)
     {
         var source = attribute.Value.Trim();
         if (!TryGetKeyName(source, out var name))
@@ -41,7 +41,7 @@ internal static class KeyBindingLiterals
     /// <param name="attribute">The modifier attribute.</param>
     /// <param name="syntax">The source diagnostics.</param>
     /// <returns>The typed modifier expression.</returns>
-    internal static string Modifiers(XAttribute attribute, XamlSyntax syntax)
+    internal static string Modifiers(XamlAttribute attribute, XamlSyntax syntax)
     {
         List<string> modifiers = [];
         foreach (var item in attribute.Value.Split('+'))

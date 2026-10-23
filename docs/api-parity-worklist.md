@@ -1,5 +1,60 @@
 # Current WPF API parity worklist
 
+The [localization attribute section](compatibility-receipts/localization77/README.md)
+restores readable/modifiable defaults and exact invalid-enum validation while
+preserving public metadata. All 102 selected cases pass across 15 groups, with
+both strict builds clean. This is a bounded attribute correction; full localization
+and WPF parity remain incomplete.
+
+The [empty conjunction compiler section](compatibility-receipts/empty76/README.md)
+accepts omitted and explicit empty multi-trigger conditions, matching WPF setter
+lookup. Four generated consumers verify unconditional setters and style lifetime.
+All 111 selected SDK cases pass across ten groups; both strict builds are clean.
+No runtime changes were required. Trigger actions and broader WPF parity remain open.
+
+The [DataTrigger section](compatibility-receipts/datatrigger71/README.md) adds the
+canonical BindingBase declaration, defaults, guards and XAML contracts, retained
+condition snapshots, composite binding execution and tolerant cached literal
+conversion. Binding/MultiBinding property elements compile and execute. All 1,067
+selected cases pass across 109 groups with four strict builds clean. TriggerBase,
+actions, remaining binding policies, shared conversion cache ownership and full
+WPF parity remain open.
+
+The [canonical condition section](compatibility-receipts/condition69/README.md)
+adds exact Condition/ConditionCollection contracts, immutable effective condition
+snapshots, named multi-trigger sources and composite binding observations.
+Style retirement and reentrant publication preserve current ownership. All 976
+selected cases pass across 101 groups, with four strict builds clean. PriorityBinding,
+trigger actions, data-template execution and broader WPF parity remain open.
+
+The [Trigger conversion and named-source section](compatibility-receipts/trigger63/README.md)
+adds canonical Trigger initialization/conversion metadata and working SourceName
+conditions in runtime and compiled control templates. Exact-root authority fences
+cover construction-time replacement; compiler names exclude nested scopes.
+All 900 selected cases pass in 95 groups, including generated consumer execution,
+with four strict builds clean. TriggerBase inheritance/actions, data-template
+trigger execution, complete multi-trigger source contracts and broader parity remain open.
+
+The [template owner-resolution section](compatibility-receipts/template58/README.md)
+adds node-only declared-name parsing before definition publication and canonical
+owner/name-aware setter dependency-property conversion. All 828 selected cases
+pass across 88 groups with clean strict builds. Typed Trigger values, SourceName
+execution, full parsing/optimization, BAML and binary compatibility remain open.
+
+The [known template routing section](compatibility-receipts/template51/README.md)
+adds exact-type deferred content routing for the three implemented template
+types and the canonical FrameworkElement.Tag dependency property. Public parsing,
+fresh namescopes, aliases, static/dynamic resource precedence and related
+regressions pass: 816 cases in 87 groups, with clean strict builds. Owner-aware
+deferred parsing, template setter target resolution and full triggers remain open.
+
+The [framework template foundation](compatibility-receipts/template49/README.md)
+adds FrameworkTemplate, FrameworkElementFactory, deferred TemplateContent capture
+and replay, template resource scopes, runtime names and normal Panel logical
+ownership. All 789 selected cases pass across 79 groups with strict builds clean.
+Known-template XAML routing, full template triggers and precedence, theme/BAML
+integration, remaining Panel declarations and binary compatibility remain open.
+
 The [23 October observed-producer inventory](compatibility-receipts/inventory45/README.md)
 records a newer metadata-only scan of six frozen Debug/net10.0 outputs against
 22 genuine Windows Desktop 10.0.13 reference assemblies. It finds 1,401 present
@@ -19,6 +74,16 @@ The [StaticResource markup section](compatibility-receipts/static47/README.md) a
 the public extension, real writer ambient lookup and Setter receiver support.
 All 488 selected cases pass. Deferred references, template ambient resources,
 system/theme resources and BAML prefetch remain open.
+
+The [content-element implicit Style section](compatibility-receipts/fce48/README.md)
+adds exact type-key selection, effective Style publication and setter application,
+callback authority, and cache-aware deep-tree lookup. All 57 selected groups pass.
+Theme/template boundaries, initialization timing and full FCE trigger behavior
+remain open.
+
+The [lifecycle event metadata section](compatibility-receipts/lifecycle50/README.md)
+registers Loaded/Unloaded with canonical owner/handler metadata and verifies the
+existing generated CLR event delegates. Ten focused lifecycle/template groups pass.
 
 The [paragraph/source contracts and native DPI section](validation/text-paragraph-source-2026-10-22/README.md)
 adds TextParagraphProperties, TextMarkerProperties and TextSource, including virtual

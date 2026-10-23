@@ -271,6 +271,7 @@ internal sealed class ResourceReferenceExpression(object resourceKey) : Expressi
             }
 
             FrameworkElement.GetResourceLookupStyle(owner!, ancestor, _property)?.CaptureResourceScopes(scopes);
+            FrameworkElement.GetResourceLookupTemplate(owner!, ancestor, _property)?.CaptureResourceScopes(scopes);
         }
 
         if (Application.CurrentOrNull is { } application)

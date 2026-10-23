@@ -60,5 +60,10 @@ internal sealed class WpfSharedXamlSchemaContext : XamlSchemaContext
     /// <summary>Creates a descriptor for a CLR type not yet present in the cache.</summary>
     /// <param name="type">The CLR type to describe.</param>
     /// <returns>A WPF-aware descriptor.</returns>
-    private XamlType CreateXamlType(Type type) => new WpfXamlType(type, this);
+    private XamlType CreateXamlType(Type type)
+    {
+        return WpfKnownTypes.TryGetContentProperty(type, out string contentPropertyName)
+            ? new WpfKnownType(type, this, contentPropertyName)
+            : new WpfXamlType(type, this);
+    }
 }

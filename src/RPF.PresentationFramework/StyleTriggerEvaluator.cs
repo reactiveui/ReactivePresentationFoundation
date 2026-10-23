@@ -21,6 +21,12 @@ internal sealed class StyleTriggerEvaluator
     /// <summary>Stores the current owner's refresh callback.</summary>
     private readonly Action _changed;
 
+    /// <summary>Resolves names only within the selected template instance.</summary>
+    private readonly Func<string, DependencyObject>? _resolveSource;
+
+    /// <summary>Retains the same source object for observation and matching.</summary>
+    private readonly Dictionary<object, DependencyObject> _sources = [with(comparer: ReferenceEqualityComparer.Instance)];
+
     /// <summary>Stores triggers in inherited precedence order.</summary>
     private readonly List<TriggerBase> _triggers = [];
 
@@ -28,7 +34,13 @@ internal sealed class StyleTriggerEvaluator
     private readonly List<IDisposable> _subscriptions = [];
 
     /// <summary>Stores binding condition observations.</summary>
-    private readonly Dictionary<Data.Binding, Data.BindingValueObserver> _bindings = [];
+    private readonly Dictionary<Data.BindingBase, ConditionBindingObserver> _bindings = [with(comparer: ReferenceEqualityComparer.Instance)];
+
+    /// <summary>Caches the last observed type and converted literal separately for each data condition.</summary>
+    private readonly Dictionary<object, BindingValueCache> _bindingValues = [with(comparer: ReferenceEqualityComparer.Instance)];
+
+    /// <summary>Publishes callbacks only after every condition observation has been retained.</summary>
+    private readonly bool _observing;
 
     /// <summary>Rejects notifications captured before observation retirement.</summary>
     private bool _detached;
@@ -37,13 +49,16 @@ internal sealed class StyleTriggerEvaluator
     /// <param name="element">The styled element.</param>
     /// <param name="style">The selected style.</param>
     /// <param name="changed">The refresh callback.</param>
-    internal StyleTriggerEvaluator(FrameworkElement element, Style style, Action changed)
+    /// <param name="resolveSource">The optional template source name resolver.</param>
+    internal StyleTriggerEvaluator(FrameworkElement element, Style style, Action changed, Func<string, DependencyObject>? resolveSource = null)
     {
         _element = element;
         _changed = changed;
+        _resolveSource = resolveSource;
         try
         {
             ObserveTriggers(style);
+            _observing = true;
         }
         catch (Exception exception)
         {
@@ -98,22 +113,69 @@ internal sealed class StyleTriggerEvaluator
         }
     }
 
-    /// <summary>Converts XAML data condition literals to the observed value type.</summary>
+    /// <summary>Records one observation per source identity and dependency property.</summary>
+    /// <param name="properties">The distinct observed properties by source.</param>
+    /// <param name="source">The actual dependency object.</param>
+    /// <param name="property">The observed dependency property.</param>
+    private static void AddProperty(Dictionary<DependencyObject, HashSet<DependencyProperty>> properties, DependencyObject source, DependencyProperty property)
+    {
+        ref var observed = ref Runtime.InteropServices.CollectionsMarshal.GetValueRefOrAddDefault(properties, source, out _);
+        observed ??= [];
+        _ = observed.Add(property);
+    }
+
+    /// <summary>Uses invariant English conversion and retains the original literal on noncritical failure.</summary>
+    /// <param name="type">The observed binding type.</param>
+    /// <param name="literal">The declared string value.</param>
+    /// <returns>The converted value or original literal.</returns>
+    private static object? ConvertLiteral(Type type, string literal)
+    {
+        var converter = ComponentModel.TypeDescriptor.GetConverter(type);
+        if (!converter.CanConvertFrom(typeof(string)))
+        {
+            return literal;
+        }
+
+        try
+        {
+            return converter.ConvertFromString(null, Globalization.CultureInfo.GetCultureInfo("en-US"), literal);
+        }
+        catch (Exception exception) when (!Data.BindingExpression.IsCriticalException(exception))
+        {
+            return literal;
+        }
+    }
+
+    /// <summary>Converts data condition literals using the canonical observed-type cache.</summary>
+    /// <param name="condition">The identity of the compiled data condition.</param>
     /// <param name="value">The current binding value.</param>
     /// <param name="expected">The declared condition value.</param>
     /// <returns>Whether the condition matches.</returns>
-    private static bool MatchesValue(object? value, object? expected)
+    private bool MatchesValue(object condition, object? value, object? expected)
     {
         if (value is not null and not string && expected is string text)
         {
-            var converter = ComponentModel.TypeDescriptor.GetConverter(value.GetType());
-            if (converter.CanConvertFrom(typeof(string)))
-            {
-                expected = converter.ConvertFromInvariantString(text);
-            }
+            expected = ReadConvertedLiteral(condition, value.GetType(), text);
         }
 
         return Equals(value, expected);
+    }
+
+    /// <summary>Retains the last conversion per condition while accommodating live template definitions.</summary>
+    /// <param name="condition">The condition identity.</param>
+    /// <param name="type">The observed binding type.</param>
+    /// <param name="literal">The declared string value.</param>
+    /// <returns>The converted value or original literal.</returns>
+    private object? ReadConvertedLiteral(object condition, Type type, string literal)
+    {
+        if (_bindingValues.TryGetValue(condition, out var cached) && cached.Type == type && cached.Literal == literal)
+        {
+            return cached.Value;
+        }
+
+        var converted = ConvertLiteral(type, literal);
+        _bindingValues[condition] = new(type, literal, converted);
+        return converted;
     }
 
     /// <summary>Registers conditions only after retaining ownership of their refresh callback.</summary>
@@ -121,15 +183,18 @@ internal sealed class StyleTriggerEvaluator
     private void ObserveTriggers(Style style)
     {
         CollectTriggers(style);
-        var properties = new HashSet<DependencyProperty>();
+        var properties = new Dictionary<DependencyObject, HashSet<DependencyProperty>>(ReferenceEqualityComparer.Instance);
         foreach (var trigger in _triggers)
         {
             ObserveTrigger(trigger, properties, NotifyChanged);
         }
 
-        foreach (var property in properties)
+        foreach (var source in properties)
         {
-            _subscriptions.Add(_element.ObserveChanges(property).Subscribe(new ChangeObserver(NotifyChanged)));
+            foreach (var property in source.Value)
+            {
+                _subscriptions.Add(source.Key.ObserveChanges(property).Subscribe(new ChangeObserver(NotifyChanged)));
+            }
         }
     }
 
@@ -170,7 +235,7 @@ internal sealed class StyleTriggerEvaluator
     /// <summary>Ignores late callbacks from an observation whose owner has already retired it.</summary>
     private void NotifyChanged()
     {
-        if (_detached)
+        if (_detached || !_observing)
         {
             return;
         }
@@ -193,19 +258,22 @@ internal sealed class StyleTriggerEvaluator
     /// <summary>Creates one observation for each distinct binding.</summary>
     /// <param name="binding">The condition binding.</param>
     /// <param name="changed">The refresh callback.</param>
-    private void AddBinding(Data.Binding? binding, Action changed)
+    private void AddBinding(Data.BindingBase? binding, Action changed)
     {
         if (binding is null)
         {
             throw new InvalidOperationException(MissingConditionBindingMessage);
         }
 
-        if (_bindings.ContainsKey(binding))
+        ref var observation = ref Runtime.InteropServices.CollectionsMarshal.GetValueRefOrAddDefault(_bindings, binding, out var exists);
+        if (exists)
         {
             return;
         }
 
-        _bindings.Add(binding, new(_element, binding, changed));
+        var retained = new ConditionBindingObserver(_element, binding, changed);
+        observation = retained;
+        retained.Initialize();
     }
 
     /// <summary>Evaluates one trigger against current effective values.</summary>
@@ -213,10 +281,10 @@ internal sealed class StyleTriggerEvaluator
     /// <returns>Whether all conditions match.</returns>
     private bool Matches(TriggerBase trigger) => trigger switch
     {
-        Trigger property => Equals(_element.ReadEffectiveValue(property.Property ?? throw new InvalidOperationException(MissingTriggerPropertyMessage)), property.Value),
-        DataTrigger data => data.Binding is { } binding && MatchesValue(ReadBindingValue(binding), data.Value),
-        MultiTrigger multi => MatchConditions(multi.Conditions, false),
-        MultiDataTrigger multi => MatchConditions(multi.Conditions, true),
+        Trigger property => Equals(ReadTriggerValue(property), property.Value),
+        DataTrigger data => data.EffectiveBinding is { } binding && MatchesValue(data, ReadBindingValue(binding), data.EffectiveValue),
+        MultiTrigger multi => MatchConditions(multi.EffectiveConditions, false),
+        MultiDataTrigger multi => MatchConditions(multi.EffectiveConditions, true),
         _ => throw new InvalidOperationException("The trigger type is not supported."),
     };
 
@@ -224,55 +292,49 @@ internal sealed class StyleTriggerEvaluator
     /// <param name="conditions">The conditions.</param>
     /// <param name="useBindings">Whether to compare binding values.</param>
     /// <returns>Whether every condition matches.</returns>
-    private bool MatchConditions(Collection<Condition> conditions, bool useBindings)
+    private bool MatchConditions(IReadOnlyList<Condition> conditions, bool useBindings)
     {
         foreach (var condition in conditions)
         {
             var value = useBindings
                 ? ReadBindingValue(condition.Binding ?? throw new InvalidOperationException(MissingConditionBindingMessage))
-                : _element.ReadEffectiveValue(condition.Property ?? throw new InvalidOperationException(MissingConditionPropertyMessage));
-            if (!(useBindings ? MatchesValue(value, condition.Value) : Equals(value, condition.Value)))
+                : ReadConditionValue(condition);
+            if (!(useBindings ? MatchesValue(condition, value, condition.Value) : Equals(value, condition.Value)))
             {
                 return false;
             }
         }
 
-        return conditions.Count != 0;
+        return true;
     }
 
-    /// <summary>Applies the binding converter to a data condition value.</summary>
+    /// <summary>Reads the current value from the owned single or aggregate observation.</summary>
     /// <param name="binding">The observed binding.</param>
-    /// <returns>The converted value.</returns>
-    private object? ReadBindingValue(Data.Binding binding)
-    {
-        var value = _bindings[binding].Value;
-        return binding.Converter is { } converter
-            ? converter.Convert(value, typeof(object), binding.ConverterParameter, binding.ConverterCulture ?? Globalization.CultureInfo.CurrentCulture)
-            : value;
-    }
+    /// <returns>The converted condition value.</returns>
+    private object? ReadBindingValue(Data.BindingBase binding) => _bindings[binding].ReadValue();
 
     /// <summary>Observes the conditions for one supported trigger shape.</summary>
     /// <param name="trigger">The trigger definition.</param>
     /// <param name="properties">The observed dependency properties.</param>
     /// <param name="changed">The refresh callback.</param>
-    private void ObserveTrigger(TriggerBase trigger, HashSet<DependencyProperty> properties, Action changed)
+    private void ObserveTrigger(TriggerBase trigger, Dictionary<DependencyObject, HashSet<DependencyProperty>> properties, Action changed)
     {
         if (trigger is Trigger propertyTrigger)
         {
-            _ = properties.Add(propertyTrigger.Property ?? throw new InvalidOperationException(MissingTriggerPropertyMessage));
+            AddProperty(properties, ResolveSource(propertyTrigger), propertyTrigger.Property ?? throw new InvalidOperationException(MissingTriggerPropertyMessage));
             return;
         }
 
         if (trigger is DataTrigger dataTrigger)
         {
-            AddBinding(dataTrigger.Binding, changed);
+            AddBinding(dataTrigger.EffectiveBinding, changed);
             return;
         }
 
         var conditions = trigger switch
         {
-            MultiTrigger multi => multi.Conditions,
-            MultiDataTrigger multi => multi.Conditions,
+            MultiTrigger multi => multi.EffectiveConditions,
+            MultiDataTrigger multi => multi.EffectiveConditions,
             _ => throw new InvalidOperationException("The trigger cannot be observed."),
         };
         foreach (var condition in conditions)
@@ -283,9 +345,51 @@ internal sealed class StyleTriggerEvaluator
             }
             else
             {
-                _ = properties.Add(condition.Property ?? throw new InvalidOperationException(MissingConditionPropertyMessage));
+                AddProperty(properties, ResolveConditionSource(condition, condition.SourceName), condition.Property ?? throw new InvalidOperationException(MissingConditionPropertyMessage));
             }
         }
+    }
+
+    /// <summary>Reads the resolved source without reentering container style selection.</summary>
+    /// <param name="trigger">The property trigger.</param>
+    /// <returns>The source's effective property value.</returns>
+    private object? ReadTriggerValue(Trigger trigger)
+    {
+        var source = _sources[trigger];
+        var property = trigger.Property ?? throw new InvalidOperationException(MissingTriggerPropertyMessage);
+        return ReferenceEquals(source, _element) ? _element.ReadEffectiveValue(property) : source.GetValue(property);
+    }
+
+    /// <summary>Resolves a named source once for the lifetime of its condition observation.</summary>
+    /// <param name="trigger">The property trigger.</param>
+    /// <returns>The container or actual named source.</returns>
+    private DependencyObject ResolveSource(Trigger trigger) => ResolveConditionSource(trigger, trigger.SourceName);
+
+    /// <summary>Reads the same source identity retained by the property condition subscription.</summary>
+    /// <param name="condition">The property condition.</param>
+    /// <returns>The current effective condition value.</returns>
+    private object? ReadConditionValue(Condition condition)
+    {
+        var source = _sources[condition];
+        var property = condition.Property ?? throw new InvalidOperationException(MissingConditionPropertyMessage);
+        return ReferenceEquals(source, _element) ? _element.ReadEffectiveValue(property) : source.GetValue(property);
+    }
+
+    /// <summary>Resolves a condition source once and preserves its actual dependency object identity.</summary>
+    /// <param name="condition">The owning condition or trigger.</param>
+    /// <param name="name">The explicit source name, or null for self.</param>
+    /// <returns>The retained source object.</returns>
+    private DependencyObject ResolveConditionSource(object condition, string? name)
+    {
+        ref var source = ref Runtime.InteropServices.CollectionsMarshal.GetValueRefOrAddDefault(_sources, condition, out var exists);
+        if (!exists)
+        {
+            source = name is not null
+                ? _resolveSource?.Invoke(name) ?? throw new InvalidOperationException($"Template source '{name}' was not found.")
+                : _element;
+        }
+
+        return source!;
     }
 
     /// <summary>Requests reevaluation through the reactive property stream.</summary>
@@ -305,4 +409,10 @@ internal sealed class StyleTriggerEvaluator
         {
         }
     }
+
+    /// <summary>Retains a condition literal converted for its last non-string binding type.</summary>
+    /// <param name="Type">The observed binding type.</param>
+    /// <param name="Literal">The declared literal, including live template changes.</param>
+    /// <param name="Value">The converted literal or original string when conversion failed.</param>
+    private sealed record BindingValueCache(Type Type, string Literal, object? Value);
 }

@@ -29,6 +29,7 @@ public partial class XamlObjectWriter
     /// <param name="key">The dictionary entry key, if any.</param>
     private void AssignDirective(ObjectFrame frame, XamlMember member, object value, object key)
     {
+        AssignDirectiveAlias(frame, (XamlDirective)member, value);
         if (member == XamlLanguage.Items)
         {
             AddItem(frame, key, value);
@@ -53,6 +54,27 @@ public partial class XamlObjectWriter
         {
             frame.FactoryMethod = (string)value;
         }
+    }
+
+    /// <summary>Applies a directive's value to its declared property alias.</summary>
+    /// <param name="frame">The destination object.</param>
+    /// <param name="directive">The directive being applied.</param>
+    /// <param name="value">The directive value.</param>
+    private void AssignDirectiveAlias(ObjectFrame frame, XamlDirective directive, object value)
+    {
+        if (directive == XamlLanguage.Key)
+        {
+            return;
+        }
+
+        var property = frame.Type.GetAliasedProperty(directive);
+        if (property is null)
+        {
+            return;
+        }
+
+        PrepareMember(frame, property);
+        AssignMember(frame, property, ConvertValue(frame, property, value, property.Type), null);
     }
 
     /// <summary>Adds a value to a collection or dictionary with typed failure wrapping.</summary>

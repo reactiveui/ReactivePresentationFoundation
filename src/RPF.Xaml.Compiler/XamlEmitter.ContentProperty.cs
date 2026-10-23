@@ -9,13 +9,13 @@ internal sealed partial class XamlEmitter
     /// <summary>Recognizes only the two actual canonical interface contracts admitted in this slice.</summary>
     /// <param name="element">The source object.</param>
     /// <returns>Whether its exact framework type has the proven markup interface.</returns>
-    private static bool IsCanonicalContentMarkupOwner(XElement element) => Resolve(element) is
+    private static bool IsCanonicalContentMarkupOwner(XamlElement element) => Resolve(element) is
         "global::System.Windows.Controls.ContentControl" or "global::System.Windows.Controls.UserControl";
 
     /// <summary>Recognizes explicitly selected Content without inspecting application type metadata.</summary>
     /// <param name="element">The actual source owner.</param>
     /// <returns>Whether a Content property is selected.</returns>
-    private static bool HasExplicitContent(XElement element)
+    private static bool HasExplicitContent(XamlElement element)
     {
         foreach (var child in element.Elements())
         {
@@ -32,7 +32,7 @@ internal sealed partial class XamlEmitter
     /// <param name="property">The source property QName.</param>
     /// <param name="owner">Its declaring local name.</param>
     /// <returns>Whether the QName denotes a known framework Content owner.</returns>
-    private static bool IsFrameworkContentOwner(XElement property, string owner)
+    private static bool IsFrameworkContentOwner(XamlElement property, string owner)
     {
         if (!ContentTypes.Contains(owner))
         {
@@ -47,16 +47,16 @@ internal sealed partial class XamlEmitter
     /// <summary>Recognizes real content values without counting unrelated property/resource elements.</summary>
     /// <param name="node">The next original XML node.</param>
     /// <returns>Whether it assigns a content value.</returns>
-    private static bool IsContentAssignment(XNode node) => node switch
+    private static bool IsContentAssignment(XamlNode node) => node switch
     {
-        XElement element => !element.Name.LocalName.Contains('.', StringComparison.Ordinal) || element.Name.LocalName.EndsWith(".Content", StringComparison.Ordinal),
-        XText text => node is XCData || !string.IsNullOrWhiteSpace(text.Value),
+        XamlElement element => !element.Name.LocalName.Contains('.', StringComparison.Ordinal) || element.Name.LocalName.EndsWith(".Content", StringComparison.Ordinal),
+        XamlText text => text.IsCData || !string.IsNullOrWhiteSpace(text.Value),
         _ => false,
     };
 
     /// <summary>Rejects multiple assignments while leaving custom implicit interface policy to the application.</summary>
     /// <param name="element">The actual source owner.</param>
-    private void ValidateContentAssignments(XElement element)
+    private void ValidateContentAssignments(XamlElement element)
     {
         if (!HasExplicitContent(element) && (XamlTypes.IsCustomClrElement(element) || !ContentTypes.Contains(element.Name.LocalName)))
         {
@@ -82,7 +82,7 @@ internal sealed partial class XamlEmitter
     /// <param name="variable">The actual owner variable.</param>
     /// <param name="template">Whether its object value belongs to a template.</param>
     /// <returns>Whether Content was emitted.</returns>
-    private bool EmitContentProperty(XElement property, string variable, bool template)
+    private bool EmitContentProperty(XamlElement property, string variable, bool template)
     {
         var parts = property.Name.LocalName.Split('.');
         if (parts[1] != "Content")
@@ -106,7 +106,7 @@ internal sealed partial class XamlEmitter
     /// <param name="variable">The actual generated owner.</param>
     /// <param name="owner">The selected declaring local name.</param>
     /// <returns>The actual property target.</returns>
-    private string ContentPropertyTarget(XElement property, string variable, string owner)
+    private string ContentPropertyTarget(XamlElement property, string variable, string owner)
     {
         var parent = property.Parent ?? throw _syntax.Error(property, "A Content property requires an owning element.");
         if (property.Name.Namespace == parent.Name.Namespace && owner == parent.Name.LocalName &&
@@ -128,14 +128,14 @@ internal sealed partial class XamlEmitter
     /// <param name="property">The actual Content property.</param>
     /// <param name="template">Whether its object belongs to a template.</param>
     /// <returns>The actual generated value expression.</returns>
-    private string EmitContentValue(XElement property, bool template)
+    private string EmitContentValue(XamlElement property, bool template)
     {
-        XElement? content = null;
+        XamlElement? content = null;
         string? text = null;
         var significant = false;
         foreach (var node in property.Nodes())
         {
-            if (node is XElement element)
+            if (node is XamlElement element)
             {
                 if (content is not null)
                 {
@@ -144,10 +144,10 @@ internal sealed partial class XamlEmitter
 
                 content = element;
             }
-            else if (node is XText value)
+            else if (node is XamlText value)
             {
                 text = text is null ? value.Value : string.Concat(text, value.Value);
-                significant |= node is XCData || !string.IsNullOrWhiteSpace(value.Value);
+                significant |= value.IsCData || !string.IsNullOrWhiteSpace(value.Value);
             }
         }
 

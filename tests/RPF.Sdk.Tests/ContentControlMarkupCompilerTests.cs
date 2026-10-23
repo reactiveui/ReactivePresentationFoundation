@@ -101,7 +101,7 @@ public sealed class ContentControlMarkupCompilerTests
     {
         const string Namespaces = $"xmlns=\"{XamlTypes.PresentationNamespace}\" xmlns:local=\"clr-namespace:ContentControlMarkupFixture\" " +
             "xmlns:foreign=\"clr-namespace:ForeignContent\" xmlns:framework=\"clr-namespace:System.Windows.Controls;assembly=PresentationFramework\"";
-        var document = XElement.Parse($"<Grid {Namespaces}>{markup}</Grid>", LoadOptions.SetLineInfo);
+        var document = XamlDocument.Parse($"<Grid {Namespaces}>{markup}</Grid>");
         using var children = document.Elements().GetEnumerator();
         if (!children.MoveNext())
         {

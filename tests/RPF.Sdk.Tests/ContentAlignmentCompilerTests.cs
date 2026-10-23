@@ -11,7 +11,7 @@ public sealed class ContentAlignmentCompilerTests
     [Test]
     public async Task AlignmentLiteralsBindingsAndTemplateValuesCompile()
     {
-        var element = XElement.Parse("""
+        var element = XamlDocument.Parse("""
             <UserControl xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                          xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                          HorizontalContentAlignment="Right" VerticalContentAlignment="Bottom">

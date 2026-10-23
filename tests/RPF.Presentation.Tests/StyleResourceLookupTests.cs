@@ -240,11 +240,21 @@ public sealed class StyleResourceLookupTests
     public async Task ScopeCapturePreservesNewerCurrentOrLocalReplacement(bool keepExpression)
     {
         var (element, style, dictionary) = CreateImplicitLookupOwner();
-        dictionary.Callback = keepExpression
-            ? () => element.SetCurrentValue(FrameworkElement.WidthProperty, ChangedResourceValue)
-            : () => element.Width = ChangedResourceValue;
+        dictionary.CallbackReady = () => element.ReadLocalValue(FrameworkElement.WidthProperty) is Expression;
+        dictionary.Callback = () =>
+        {
+            dictionary.Cache = true;
+            if (keepExpression)
+            {
+                element.SetCurrentValue(FrameworkElement.WidthProperty, ChangedResourceValue);
+                return;
+            }
+
+            element.Width = ChangedResourceValue;
+        };
         element.SetResourceReference(FrameworkElement.WidthProperty, WidthKey);
         await Assert.That(element.Width).IsEqualTo(ChangedResourceValue);
+        await Assert.That(element.ReadLocalValue(FrameworkElement.WidthProperty) is Expression).IsEqualTo(keepExpression);
         style.Resources.MergedDictionaries.Add(new ResourceDictionary { [WidthKey] = DerivedResourceValue });
         await Assert.That(element.Width).IsEqualTo(keepExpression ? DerivedResourceValue : ChangedResourceValue);
     }
@@ -255,7 +265,7 @@ public sealed class StyleResourceLookupTests
     {
         var style = new Style(typeof(FrameworkElement));
         style.Resources.MergedDictionaries.Add(new ResourceDictionary { [WidthKey] = InitialResourceValue });
-        var dictionary = new ReentrantDictionary { [typeof(FrameworkElement)] = style };
+        var dictionary = new ReentrantDictionary { Cache = false, [typeof(FrameworkElement)] = style };
         var element = new FrameworkElement { Resources = dictionary };
         _ = element.Width;
         return (element, style, dictionary);
@@ -264,8 +274,14 @@ public sealed class StyleResourceLookupTests
     /// <summary>Runs one callback while an implicit style resource is being selected.</summary>
     private sealed class ReentrantDictionary : ResourceDictionary
     {
+        /// <summary>Gets or sets whether the current implicit selection may be cached.</summary>
+        internal bool Cache { get; set; } = true;
+
         /// <summary>Gets or sets the one-shot lookup callback.</summary>
         internal Action? Callback { get; set; }
+
+        /// <summary>Gets or sets the attachment condition required before invoking the callback.</summary>
+        internal Func<bool>? CallbackReady { get; set; }
 
         /// <summary>Gets the number of callbacks run.</summary>
         internal int CallbackCalls { get; private set; }
@@ -273,8 +289,8 @@ public sealed class StyleResourceLookupTests
         /// <inheritdoc/>
         protected override void OnGettingValue(object key, ref object value, out bool canCache)
         {
-            canCache = true;
-            if (Callback is not { } callback)
+            canCache = Cache;
+            if (Callback is not { } callback || CallbackReady?.Invoke() == false)
             {
                 return;
             }

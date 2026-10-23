@@ -11,7 +11,7 @@ public sealed class KeyboardNavigationCompilerTests
     [Test]
     public async Task LiteralsAndSettersCompileToKeyboardNavigationProperties()
     {
-        var root = XElement.Parse("""
+        var root = XamlDocument.Parse("""
             <UserControl xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                          xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                          KeyboardNavigation.TabNavigation="Cycle"
@@ -45,7 +45,7 @@ public sealed class KeyboardNavigationCompilerTests
     [Test]
     public async Task AttachedPropertyBindingPreservesInputOwner()
     {
-        var root = XElement.Parse("""
+        var root = XamlDocument.Parse("""
             <UserControl xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation">
               <Button>
                 <KeyboardNavigation.TabIndex><Binding Path="Order" /></KeyboardNavigation.TabIndex>
@@ -64,7 +64,7 @@ public sealed class KeyboardNavigationCompilerTests
     [Test]
     public async Task UndefinedModeIsDiagnosed()
     {
-        var root = XElement.Parse("""
+        var root = XamlDocument.Parse("""
             <UserControl xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                          KeyboardNavigation.TabNavigation="Orbit" />
             """);

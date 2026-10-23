@@ -28,8 +28,7 @@ internal static class Compiler
         ArgumentException.ThrowIfNullOrWhiteSpace(outputDirectory);
         projectDirectory = Path.GetFullPath(projectDirectory);
         assemblyName = GetAssemblyName(projectDirectory, assemblyName);
-        var pages = CompilerInputs.Load(projectDirectory, pageManifest);
-        var sources = CompilerInputs.CreateSourceMap(pages);
+        var pages = CompilerInputs.Load(projectDirectory, pageManifest, assemblyName);
         var semantics = CompiledBindingSemantics.Load(semanticManifest, assemblyName);
         _ = Directory.CreateDirectory(outputDirectory);
         foreach (var generatedFile in Directory.EnumerateFiles(outputDirectory, "*.g.cs"))
@@ -44,7 +43,6 @@ internal static class Compiler
         foreach (var page in pages)
         {
             var syntax = new XamlSyntax(page.File, semantics);
-            RebaseSources(page, projectDirectory, assemblyName, sources);
             var emitter = new XamlEmitter(
                 syntax,
                 page.LogicalPath,
@@ -184,77 +182,13 @@ internal static class Compiler
         return assemblyName;
     }
 
-    /// <summary>Resolves dictionary-relative sources to an assembly component URI.</summary>
-    /// <param name="page">The parsed page and its physical and logical paths.</param>
-    /// <param name="projectDirectory">The project source directory.</param>
-    /// <param name="assemblyName">The resource assembly identity.</param>
-    /// <param name="sources">The selected physical-to-logical resource path map.</param>
-    private static void RebaseSources(CompilerPage page, string projectDirectory, string assemblyName, Dictionary<string, string> sources)
-    {
-        RebaseStartup(page, projectDirectory, sources);
-        foreach (var element in page.Root.DescendantsAndSelf())
-        {
-            if (element.Name.LocalName != DictionaryElement || element.Attribute("Source") is not { } source)
-            {
-                continue;
-            }
-
-            const string PackPrefix = "pack://application:,,,";
-            if (source.Value.StartsWith(PackPrefix, StringComparison.OrdinalIgnoreCase))
-            {
-                source.Value = source.Value[PackPrefix.Length..];
-            }
-            else if (!source.Value.StartsWith('/') && !source.Value.Contains(":", StringComparison.Ordinal))
-            {
-                var sourceDirectory = Path.GetDirectoryName(page.File) ?? projectDirectory;
-                var resolved = Path.GetFullPath(Path.Combine(sourceDirectory, Uri.UnescapeDataString(source.Value)));
-                var logical = ResolveDictionaryPath(resolved, projectDirectory, sources);
-                source.Value = $"/{assemblyName};component/{logical}";
-            }
-        }
-    }
-
-    /// <summary>Resolves a selected dictionary to its linked resource identity.</summary>
-    /// <param name="resolved">The physical dictionary path relative to its referring source.</param>
-    /// <param name="projectDirectory">The project directory used by legacy source paths.</param>
-    /// <param name="sources">The selected physical-to-logical path map.</param>
-    /// <returns>The dictionary's logical resource path.</returns>
-    private static string ResolveDictionaryPath(string resolved, string projectDirectory, Dictionary<string, string> sources) =>
-        sources.TryGetValue(resolved, out var logical) ? logical : Path.GetRelativePath(projectDirectory, resolved).Replace('\\', '/');
-
-    /// <summary>Maps a linked application's physical-relative startup page to its declared logical Link path.</summary>
-    /// <param name="page">The parsed application source.</param>
-    /// <param name="projectDirectory">The source project directory.</param>
-    /// <param name="sources">The selected physical-to-logical path map.</param>
-    private static void RebaseStartup(CompilerPage page, string projectDirectory, Dictionary<string, string> sources)
-    {
-        if (page.Root.Name.LocalName != ApplicationElement || page.Root.Attribute("StartupUri") is not { } startup)
-        {
-            return;
-        }
-
-        if (startup.Value.StartsWith('/') || startup.Value.Contains(':', StringComparison.Ordinal))
-        {
-            return;
-        }
-
-        var directory = Path.GetDirectoryName(page.File) ?? projectDirectory;
-        var resolved = Path.GetFullPath(Path.Combine(directory, Uri.UnescapeDataString(startup.Value)));
-        if (!sources.TryGetValue(resolved, out var logical))
-        {
-            return;
-        }
-
-        startup.Value = logical;
-    }
-
     /// <summary>Requires a namespace-qualified valid class name.</summary>
     /// <param name="root">The page root.</param>
     /// <param name="syntax">The page diagnostics.</param>
     /// <returns>The validated class name.</returns>
-    private static string GetClassName(XElement root, XamlSyntax syntax)
+    private static string GetClassName(XamlElement root, XamlSyntax syntax)
     {
-        var className = (string?)root.Attribute(XamlSyntax.Language + ClassAttribute)
+        var className = root.Attribute(XamlSyntax.Language + ClassAttribute)?.Value
             ?? throw syntax.Error(root, "Root requires x:Class.");
         if (className.LastIndexOf('.') < 1)
         {
@@ -296,7 +230,7 @@ internal static class Compiler
     /// <param name="emitter">The emitted fields and initialization statements.</param>
     /// <param name="hasResources">Whether generated dictionary sources require registration.</param>
     /// <returns>The generated C# source.</returns>
-    private static string CreateSource(XElement root, string className, XamlEmitter emitter, bool hasResources)
+    private static string CreateSource(XamlElement root, string className, XamlEmitter emitter, bool hasResources)
     {
         var separator = className.LastIndexOf('.');
         var typeName = className[(separator + 1)..];

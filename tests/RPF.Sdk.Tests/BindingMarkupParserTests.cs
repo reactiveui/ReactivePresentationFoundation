@@ -148,8 +148,17 @@ public sealed class BindingMarkupParserTests
     [Arguments("{RelativeSource\nMode=FindAncestor, AncestorType={x:Type local:Owner}}", "typeof(global::BindingMarkupFixture.Owner)")]
     public async Task ParseRelativeWhitespaceAndLocalType(string relative, string expected)
     {
-        var attribute = Attribute("{Binding Width}");
-        attribute.Value = $"{{Binding Width, RelativeSource={relative}}}";
+        var source = Attribute("{Binding Width}");
+
+        // XML attribute normalization would turn the tab and newline into spaces, so the value is set after parsing.
+        var attribute = new XamlAttribute
+        {
+            Name = source.Name,
+            Value = $"{{Binding Width, RelativeSource={relative}}}",
+            Parent = source.Parent,
+            LineNumber = source.LineNumber,
+            LinePosition = source.LinePosition,
+        };
         await Assert.That(_parser.Parse(attribute, ResourceLookup)).Contains(expected);
     }
 
@@ -192,9 +201,8 @@ public sealed class BindingMarkupParserTests
     public async Task ParseStringFormatPreservesCompositeFormat()
     {
         var markupExpression = _parser.Parse(Attribute("{Binding Value, StringFormat=Source: {0}}"), ResourceLookup);
-        var element = XElement.Parse(
-            "<Binding xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation' Path='Value' StringFormat='Currency: {0:N2}' />",
-            LoadOptions.SetLineInfo);
+        var element = XamlDocument.Parse(
+            "<Binding xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation' Path='Value' StringFormat='Currency: {0:N2}' />");
         var elementExpression = _parser.Parse(element, ResourceLookup, allowKey: false);
 
         await Assert.That(markupExpression).Contains("StringFormat = \"Source: {0}\"");
@@ -220,7 +228,7 @@ public sealed class BindingMarkupParserTests
     /// <summary>Creates a line-numbered XAML attribute carrying the provided markup text.</summary>
     /// <param name="value">The markup extension text.</param>
     /// <returns>The source attribute.</returns>
-    private static XAttribute Attribute(string value)
+    private static XamlAttribute Attribute(string value)
     {
         var escaped = System.Security.SecurityElement.Escape(value);
         var source = $"""
@@ -228,7 +236,7 @@ public sealed class BindingMarkupParserTests
               <TextBlock Text='{escaped}' />
             </Root>
             """;
-        var root = XElement.Parse(source, LoadOptions.SetLineInfo);
-        return root.Element(XName.Get("TextBlock", "http://schemas.microsoft.com/winfx/2006/xaml/presentation"))!.Attribute("Text")!;
+        var root = XamlDocument.Parse(source);
+        return root.Elements()[0].Attribute("Text")!;
     }
 }

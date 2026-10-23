@@ -19,7 +19,7 @@ internal sealed partial class CompiledBindingEmitter(XamlSyntax syntax)
     /// <summary>Recognizes any prefix mapped to the XAML language namespace.</summary>
     /// <param name="attribute">The candidate markup.</param>
     /// <returns>Whether this is a compiled binding extension.</returns>
-    internal static bool IsMarkup(XAttribute attribute)
+    internal static bool IsMarkup(XamlAttribute attribute)
     {
         var colon = attribute.Value.IndexOf(':');
         return attribute.Value.StartsWith('{') && colon > 1 &&
@@ -30,7 +30,7 @@ internal sealed partial class CompiledBindingEmitter(XamlSyntax syntax)
     /// <summary>Checks an object declaration for compiled markup.</summary>
     /// <param name="element">The source object.</param>
     /// <returns>Whether any attribute contains compiled markup.</returns>
-    internal static bool ContainsMarkup(XElement element)
+    internal static bool ContainsMarkup(XamlElement element)
     {
         foreach (var attribute in element.Attributes())
         {
@@ -49,7 +49,7 @@ internal sealed partial class CompiledBindingEmitter(XamlSyntax syntax)
     /// <param name="template">Whether the target is in a template.</param>
     /// <param name="resourceLookup">The lexical resource expression.</param>
     /// <returns>The generated statements.</returns>
-    internal string Emit(XAttribute attribute, string variable, bool template, string resourceLookup)
+    internal string Emit(XamlAttribute attribute, string variable, bool template, string resourceLookup)
     {
         var context = attribute.Parent ?? throw syntax.Error(attribute, "x:Bind requires an owning element.");
         var semantic = syntax.Semantics ?? throw syntax.Error(attribute, "x:Bind requires the compiler semantic-input manifest containing Compile and ReferencePath items.");
@@ -88,15 +88,15 @@ internal sealed partial class CompiledBindingEmitter(XamlSyntax syntax)
     /// <param name="context">The namespace context.</param>
     /// <param name="owner">The owner name.</param>
     /// <returns>The qualified owner type.</returns>
-    private static string AttachedOwner(XAttribute attribute, XElement context, string owner) =>
-        attribute.Name.Namespace == XNamespace.None ? XamlTypes.ResolveType(context, owner) : XamlTypes.ResolveAttachedOwner(attribute, owner);
+    private static string AttachedOwner(XamlAttribute attribute, XamlElement context, string owner) =>
+        attribute.Name.Namespace == XamlNamespace.None ? XamlTypes.ResolveType(context, owner) : XamlTypes.ResolveAttachedOwner(attribute, owner);
 
     /// <summary>Finds the declaration before crossing a template scope boundary.</summary>
     /// <param name="element">The binding target.</param>
     /// <returns>The lexical declaration.</returns>
-    private static XAttribute? FindDataType(XElement element)
+    private static XamlAttribute? FindDataType(XamlElement element)
     {
-        foreach (var ancestor in element.AncestorsAndSelf())
+        for (var ancestor = element; ancestor is not null; ancestor = ancestor.Parent)
         {
             if (ancestor.Attribute(XamlSyntax.Language + "DataType") is { } declaration)
             {
@@ -117,7 +117,7 @@ internal sealed partial class CompiledBindingEmitter(XamlSyntax syntax)
     /// <param name="semantic">The symbol context.</param>
     /// <param name="attribute">The binding location.</param>
     /// <returns>The checked source type.</returns>
-    private INamedTypeSymbol SourceType(XElement context, CompiledBindingSemantics semantic, XAttribute attribute)
+    private INamedTypeSymbol SourceType(XamlElement context, CompiledBindingSemantics semantic, XamlAttribute attribute)
     {
         var declaration = FindDataType(context) ?? throw syntax.Error(attribute, "x:Bind requires lexical x:DataType; templates require their own declaration.");
         var sourceName = SourceTypeName(declaration);
@@ -133,7 +133,7 @@ internal sealed partial class CompiledBindingEmitter(XamlSyntax syntax)
     /// <summary>Resolves direct and namespace-aliased type declarations with source diagnostics.</summary>
     /// <param name="declaration">The x:DataType directive.</param>
     /// <returns>The qualified source type name.</returns>
-    private string SourceTypeName(XAttribute declaration)
+    private string SourceTypeName(XamlAttribute declaration)
     {
         var value = declaration.Value;
         if (value.StartsWith('{'))
@@ -161,7 +161,7 @@ internal sealed partial class CompiledBindingEmitter(XamlSyntax syntax)
     /// <summary>Parses options after the namespace-qualified extension name.</summary>
     /// <param name="attribute">The binding markup.</param>
     /// <returns>The duplicate-checked option map.</returns>
-    private Dictionary<string, string> ReadOptions(XAttribute attribute)
+    private Dictionary<string, string> ReadOptions(XamlAttribute attribute)
     {
         const int BindNameLength = 5;
         var prefixLength = attribute.Value.IndexOf(':') + BindNameLength;
@@ -178,7 +178,7 @@ internal sealed partial class CompiledBindingEmitter(XamlSyntax syntax)
     /// <param name="attribute">The source location.</param>
     /// <param name="options">The parsed options.</param>
     /// <returns>The member names.</returns>
-    private string[] PathParts(XAttribute attribute, Dictionary<string, string> options)
+    private string[] PathParts(XamlAttribute attribute, Dictionary<string, string> options)
     {
         if (!options.Remove("Path", out var path) || path.Length == 0)
         {
@@ -193,7 +193,7 @@ internal sealed partial class CompiledBindingEmitter(XamlSyntax syntax)
     /// <param name="context">The namespace context.</param>
     /// <param name="semantic">The symbol context.</param>
     /// <returns>The field expression.</returns>
-    private string Target(XAttribute attribute, XElement context, CompiledBindingSemantics semantic)
+    private string Target(XamlAttribute attribute, XamlElement context, CompiledBindingSemantics semantic)
     {
         var receiver = semantic.FindType(XamlTypes.Resolve(context));
         if (receiver is null || !CompiledBindingSemantics.IsDependencyObject(receiver))

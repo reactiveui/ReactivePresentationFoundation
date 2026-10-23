@@ -7,7 +7,7 @@ namespace RPF.Xaml.Compiler;
 /// <summary>Parses member names and constant integer or string index arguments.</summary>
 /// <param name="syntax">The source diagnostics.</param>
 /// <param name="attribute">The markup location.</param>
-internal sealed class CompiledBindingPathParser(XamlSyntax syntax, XAttribute attribute)
+internal sealed class CompiledBindingPathParser(XamlSyntax syntax, XamlAttribute attribute)
 {
     /// <summary>Tokenizes the deliberately limited compiled-path grammar.</summary>
     /// <param name="path">The source path.</param>

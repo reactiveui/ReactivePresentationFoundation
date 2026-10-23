@@ -6,6 +6,7 @@
 // The .NET Foundation licenses this file to you under the MIT license.
 using System.ComponentModel;
 using System.Globalization;
+using System.Windows.Controls;
 using System.Xaml;
 
 namespace System.Windows.Markup;
@@ -13,7 +14,7 @@ namespace System.Windows.Markup;
 #nullable disable annotations
 
 /// <summary>Converts XAML property names to registered dependency property identities.</summary>
-/// <remarks>Style target types are resolved from ambient XAML context. Template and BAML resolution are not implemented.</remarks>
+/// <remarks>Style target types are resolved from ambient XAML context. Template owners and named targets are resolved from deferred template metadata. BAML resolution is not implemented.</remarks>
 public sealed class DependencyPropertyConverter : TypeConverter
 {
     /// <inheritdoc/>
@@ -39,12 +40,11 @@ public sealed class DependencyPropertyConverter : TypeConverter
 
     /// <summary>Resolves a dependency property from a qualified name or the ambient style target type.</summary>
     /// <param name="serviceProvider">The XAML services used for type and ambient lookup.</param>
-    /// <param name="targetName">An optional template target name, currently unsupported.</param>
+    /// <param name="targetName">An optional template target name.</param>
     /// <param name="source">The dependency property or property name.</param>
     /// <returns>The registered dependency property, or null when the name is not registered.</returns>
     internal static DependencyProperty ResolveProperty(IServiceProvider serviceProvider, string targetName, object source)
     {
-        ArgumentNullException.ThrowIfNull(source);
         if (source is DependencyProperty dependencyProperty)
         {
             return dependencyProperty;
@@ -60,7 +60,7 @@ public sealed class DependencyPropertyConverter : TypeConverter
         var owner = ResolveOwner(serviceProvider, value, separator);
         if (owner is null && targetName is not null)
         {
-            throw new NotSupportedException("Setter target-name resolution requires unsupported template ambient data.");
+            owner = ResolveNamedOwner(serviceProvider, targetName);
         }
 
         owner ??= ResolveAmbientOwner(serviceProvider);
@@ -84,7 +84,21 @@ public sealed class DependencyPropertyConverter : TypeConverter
         return resolver!.Resolve(value[..separator]);
     }
 
-    /// <summary>Finds the nearest ambient style target type.</summary>
+    /// <summary>Finds a declared name in the nearest ambient template content.</summary>
+    /// <param name="serviceProvider">The XAML services.</param>
+    /// <param name="targetName">The declared template name.</param>
+    /// <returns>The declared runtime type, when available.</returns>
+    private static Type ResolveNamedOwner(IServiceProvider serviceProvider, string targetName)
+    {
+        var ambientProvider = serviceProvider.GetService(typeof(IAmbientProvider)) as IAmbientProvider;
+        var schemaProvider = serviceProvider.GetService(typeof(IXamlSchemaContextProvider)) as IXamlSchemaContextProvider;
+        var templateType = schemaProvider!.SchemaContext.GetXamlType(typeof(FrameworkTemplate));
+        var ambient = ambientProvider!.GetFirstAmbientValue([templateType], templateType.GetMember(nameof(FrameworkTemplate.Template)));
+        var content = ambient!.Value as TemplateContent;
+        return content?.GetTypeForName(targetName).UnderlyingType;
+    }
+
+    /// <summary>Finds the nearest ambient style or template target type.</summary>
     /// <param name="serviceProvider">The XAML services.</param>
     /// <returns>The ambient target type, when available.</returns>
     private static Type ResolveAmbientOwner(IServiceProvider serviceProvider)
@@ -95,15 +109,23 @@ public sealed class DependencyPropertyConverter : TypeConverter
             throw CannotResolveProperty();
         }
 
-        var styleType = schemaProvider.SchemaContext.GetXamlType(typeof(Style));
-        var targetTypeMember = styleType.GetMember(nameof(Style.TargetType));
-        var ambient = ambientProvider.GetFirstAmbientValue([styleType], targetTypeMember);
-        if (ambient is not null && ambient.Value is not Type)
+        var schema = schemaProvider.SchemaContext;
+        var styleType = schema.GetXamlType(typeof(Style));
+        var templateType = schema.GetXamlType(typeof(FrameworkTemplate));
+        var dataType = schema.GetXamlType(typeof(DataTemplate));
+        var controlType = schema.GetXamlType(typeof(ControlTemplate));
+        var ambient = ambientProvider.GetFirstAmbientValue(
+            [styleType, templateType, dataType, controlType],
+            styleType.GetMember(nameof(Style.TargetType)),
+            templateType.GetMember(nameof(FrameworkTemplate.Template)),
+            controlType.GetMember(nameof(ControlTemplate.TargetType)));
+        return ambient?.Value switch
         {
-            throw CannotResolveProperty();
-        }
-
-        return ambient?.Value as Type;
+            Type type => type,
+            TemplateContent content => content.OwnerTemplate.TargetTypeInternal,
+            null when ambient is null => null,
+            _ => throw CannotResolveProperty(),
+        };
     }
 
     /// <summary>Creates the canonical property conversion failure.</summary>

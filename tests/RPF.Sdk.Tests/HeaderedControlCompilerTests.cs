@@ -11,7 +11,7 @@ public sealed class HeaderedControlCompilerTests
     [Test]
     public async Task HeaderPropertyElementsAndExpansionEventsCompile()
     {
-        var element = XElement.Parse("""
+        var element = XamlDocument.Parse("""
             <GroupBox xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" Header="Options">
               <Expander IsExpanded="True" ExpandDirection="Right" Expanded="OnExpanded" Collapsed="OnCollapsed">
                 <Expander.Header><TextBlock Text="Choices" /></Expander.Header>

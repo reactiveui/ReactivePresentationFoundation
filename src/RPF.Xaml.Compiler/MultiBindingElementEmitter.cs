@@ -11,13 +11,13 @@ internal sealed class MultiBindingElementEmitter
     private const string StaticResourcePrefix = "{StaticResource ";
 
     /// <summary>The canonical Binding element name.</summary>
-    private static readonly XName BindingName = XName.Get("Binding", XamlTypes.PresentationNamespace);
+    private static readonly XamlName BindingName = XamlName.Get("Binding", XamlTypes.PresentationNamespace);
 
     /// <summary>The canonical MultiBinding element name.</summary>
-    private static readonly XName MultiBindingName = XName.Get("MultiBinding", XamlTypes.PresentationNamespace);
+    private static readonly XamlName MultiBindingName = XamlName.Get("MultiBinding", XamlTypes.PresentationNamespace);
 
     /// <summary>The canonical explicit child collection name.</summary>
-    private static readonly XName BindingsName = XName.Get("MultiBinding.Bindings", XamlTypes.PresentationNamespace);
+    private static readonly XamlName BindingsName = XamlName.Get("MultiBinding.Bindings", XamlTypes.PresentationNamespace);
 
     /// <summary>The built-in attached targets whose declared owner must be retained.</summary>
     private static readonly HashSet<string> AttachedBindingTargets =
@@ -57,7 +57,7 @@ internal sealed class MultiBindingElementEmitter
     /// <param name="target">The bound element variable.</param>
     /// <param name="template">Whether the binding belongs to template content.</param>
     /// <returns>Whether the property contained a MultiBinding object element.</returns>
-    internal bool EmitProperty(XElement property, string target, bool template)
+    internal bool EmitProperty(XamlElement property, string target, bool template)
     {
         if (property.Name.LocalName.EndsWith(".Resources", StringComparison.Ordinal))
         {
@@ -95,7 +95,7 @@ internal sealed class MultiBindingElementEmitter
     /// <param name="allowKey">Whether the object is a keyed dictionary resource.</param>
     /// <param name="template">Whether child objects belong to template content.</param>
     /// <returns>The generated MultiBinding variable.</returns>
-    internal string EmitObject(XElement binding, string resourceLookup, bool allowKey, bool template)
+    internal string EmitObject(XamlElement binding, string resourceLookup, bool allowKey, bool template)
     {
         if (binding.Name != MultiBindingName)
         {
@@ -138,7 +138,7 @@ internal sealed class MultiBindingElementEmitter
     /// <param name="ownerQualifiedName">The source name, including an attached owner when present.</param>
     /// <param name="propertyName">The instance property name or original attribute name.</param>
     /// <returns>The canonical target used only for duplicate-assignment validation.</returns>
-    private static string AssignmentTarget(XElement owner, string ownerQualifiedName, string propertyName)
+    private static string AssignmentTarget(XamlElement owner, string ownerQualifiedName, string propertyName)
     {
         if (propertyName == "ToolTip" && !XamlTypes.IsCustomClrElement(owner))
         {
@@ -156,17 +156,17 @@ internal sealed class MultiBindingElementEmitter
     /// <param name="resourceLookup">The lexical resource lookup.</param>
     /// <param name="allowKey">Whether x:Key is admitted.</param>
     /// <returns>The C# initializer suffix.</returns>
-    private string ReadInitializer(XElement binding, string resourceLookup, bool allowKey)
+    private string ReadInitializer(XamlElement binding, string resourceLookup, bool allowKey)
     {
         var values = new List<string>();
         foreach (var attribute in binding.Attributes())
         {
-            if (attribute.IsNamespaceDeclaration || (allowKey && attribute.Name == XamlSyntax.Language + "Key"))
+            if (allowKey && attribute.Name == XamlSyntax.Language + "Key")
             {
                 continue;
             }
 
-            if (attribute.Name.Namespace != XNamespace.None)
+            if (attribute.Name.Namespace != XamlNamespace.None)
             {
                 throw _syntax.Error(attribute, "MultiBinding object attributes must be unqualified.");
             }
@@ -181,7 +181,7 @@ internal sealed class MultiBindingElementEmitter
     /// <param name="attribute">The option attribute.</param>
     /// <param name="resourceLookup">The lexical resource lookup.</param>
     /// <returns>The generated initializer assignment.</returns>
-    private string ReadOption(XAttribute attribute, string resourceLookup) => attribute.Name.LocalName switch
+    private string ReadOption(XamlAttribute attribute, string resourceLookup) => attribute.Name.LocalName switch
     {
         "Converter" => $"Converter = (global::System.Windows.Data.IMultiValueConverter)({ReadStaticResource(attribute, resourceLookup)})",
         "ConverterParameter" => $"ConverterParameter = {XamlSyntax.Quote(attribute.Value)}",
@@ -198,14 +198,14 @@ internal sealed class MultiBindingElementEmitter
     /// <summary>Parses one admitted synchronization mode.</summary>
     /// <param name="attribute">The Mode attribute.</param>
     /// <returns>The admitted enum member name.</returns>
-    private string ReadMode(XAttribute attribute) => attribute.Value is "Default" or "OneWay" or "OneTime" or "TwoWay" or "OneWayToSource"
+    private string ReadMode(XamlAttribute attribute) => attribute.Value is "Default" or "OneWay" or "OneTime" or "TwoWay" or "OneWayToSource"
         ? attribute.Value
         : throw _syntax.Error(attribute, $"Unsupported MultiBinding mode '{attribute.Value}'.");
 
     /// <summary>Parses one canonical parent update trigger.</summary>
     /// <param name="attribute">The UpdateSourceTrigger attribute.</param>
     /// <returns>The admitted enum member name.</returns>
-    private string ReadTrigger(XAttribute attribute) => attribute.Value is "Default" or "PropertyChanged" or "LostFocus" or "Explicit"
+    private string ReadTrigger(XamlAttribute attribute) => attribute.Value is "Default" or "PropertyChanged" or "LostFocus" or "Explicit"
         ? attribute.Value
         : throw _syntax.Error(attribute, $"Unsupported MultiBinding UpdateSourceTrigger '{attribute.Value}'.");
 
@@ -213,7 +213,7 @@ internal sealed class MultiBindingElementEmitter
     /// <param name="attribute">The policy attribute.</param>
     /// <param name="resourceLookup">The lexical resource lookup.</param>
     /// <returns>The generated value expression.</returns>
-    private string ReadLiteral(XAttribute attribute, string resourceLookup)
+    private string ReadLiteral(XamlAttribute attribute, string resourceLookup)
     {
         if (attribute.Value == "{x:Null}")
         {
@@ -229,7 +229,7 @@ internal sealed class MultiBindingElementEmitter
     /// <param name="attribute">The resource-bearing attribute.</param>
     /// <param name="resourceLookup">The lexical resource lookup.</param>
     /// <returns>The generated lookup expression.</returns>
-    private string ReadStaticResource(XAttribute attribute, string resourceLookup)
+    private string ReadStaticResource(XamlAttribute attribute, string resourceLookup)
     {
         if (!attribute.Value.StartsWith(StaticResourcePrefix, StringComparison.Ordinal) || !attribute.Value.EndsWith('}'))
         {
@@ -249,10 +249,10 @@ internal sealed class MultiBindingElementEmitter
     /// <summary>Gets direct children or the explicit MultiBinding.Bindings collection.</summary>
     /// <param name="binding">The source object element.</param>
     /// <returns>The ordered Binding children.</returns>
-    private IEnumerable<XElement> GetBindingChildren(XElement binding)
+    private List<XamlElement> GetBindingChildren(XamlElement binding)
     {
-        XElement? property = null;
-        var direct = new List<XElement>();
+        XamlElement? property = null;
+        var direct = new List<XamlElement>();
         foreach (var child in binding.Elements())
         {
             if (child.Name == BindingName)
@@ -282,17 +282,17 @@ internal sealed class MultiBindingElementEmitter
             {
                 throw _syntax.Error(child, "MultiBinding accepts only Binding children.");
             }
-
-            yield return child;
         }
+
+        return [.. owner.Elements()];
     }
 
     /// <summary>Finds the sole MultiBinding child without claiming unrelated property elements.</summary>
     /// <param name="property">The candidate target property element.</param>
     /// <returns>The recognized child or null.</returns>
-    private XElement? FindMultiBindingChild(XElement property)
+    private XamlElement? FindMultiBindingChild(XamlElement property)
     {
-        XElement? binding = null;
+        XamlElement? binding = null;
         foreach (var candidate in property.Elements())
         {
             if (candidate.Name != MultiBindingName)
@@ -314,7 +314,7 @@ internal sealed class MultiBindingElementEmitter
     /// <summary>Requires the recognized MultiBinding to be the only object value.</summary>
     /// <param name="property">The target property element.</param>
     /// <param name="binding">The recognized value child.</param>
-    private void ValidateSoleChild(XElement property, XElement binding)
+    private void ValidateSoleChild(XamlElement property, XamlElement binding)
     {
         foreach (var candidate in property.Elements())
         {
@@ -328,11 +328,11 @@ internal sealed class MultiBindingElementEmitter
     /// <summary>Rejects non-whitespace direct text.</summary>
     /// <param name="element">The source element.</param>
     /// <param name="diagnostic">The failure message.</param>
-    private void ValidateWhitespace(XElement element, string diagnostic)
+    private void ValidateWhitespace(XamlElement element, string diagnostic)
     {
         foreach (var node in element.Nodes())
         {
-            if (node is XText text && !string.IsNullOrWhiteSpace(text.Value))
+            if (node is XamlText text && !string.IsNullOrWhiteSpace(text.Value))
             {
                 throw _syntax.Error(text, diagnostic);
             }
@@ -346,13 +346,13 @@ internal sealed class MultiBindingElementEmitter
         "Security",
         "SES1005",
         Justification = "Canonical WPF contract: duplicate XAML dependency-property names are public schema identifiers, not authentication material.")]
-    private void ValidateSingleAssignment(XElement property, string name)
+    private void ValidateSingleAssignment(XamlElement property, string name)
     {
         var parent = property.Parent ?? throw _syntax.Error(property, "A multi-binding property element requires an owning element.");
         var bindingTarget = AssignmentTarget(parent, property.Name.LocalName, name);
         foreach (var attribute in parent.Attributes())
         {
-            if (!attribute.IsNamespaceDeclaration && AssignmentTarget(parent, attribute.Name.LocalName, attribute.Name.LocalName) == bindingTarget)
+            if (AssignmentTarget(parent, attribute.Name.LocalName, attribute.Name.LocalName) == bindingTarget)
             {
                 throw _syntax.Error(property, $"Property '{name}' cannot be assigned by both an attribute and a property element.");
             }

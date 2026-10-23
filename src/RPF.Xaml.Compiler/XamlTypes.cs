@@ -56,18 +56,24 @@ internal static class XamlTypes
     /// <summary>Resolves an element type.</summary>
     /// <param name="element">The source element.</param>
     /// <returns>The qualified C# name.</returns>
-    internal static string Resolve(XElement element) => ResolveNamespace(element.Name.NamespaceName, element.Name.LocalName);
+    internal static string Resolve(XamlElement element) => ResolveNamespace(element.Name.NamespaceName, element.Name.LocalName);
+
+    /// <summary>Resolves an element type from its namespace and local name; the designer host calls this by reflection.</summary>
+    /// <param name="namespaceName">The XML namespace of the element.</param>
+    /// <param name="localName">The element's local name.</param>
+    /// <returns>The qualified C# name.</returns>
+    internal static string Resolve(string namespaceName, string localName) => ResolveNamespace(namespaceName, localName);
 
     /// <summary>Resolves the owner of an application-defined attached member.</summary>
     /// <param name="attribute">The attached-member attribute.</param>
     /// <param name="owner">The unqualified owner name.</param>
     /// <returns>The qualified C# owner type.</returns>
-    internal static string ResolveAttachedOwner(XAttribute attribute, string owner) => ResolveNamespace(attribute.Name.NamespaceName, owner);
+    internal static string ResolveAttachedOwner(XamlAttribute attribute, string owner) => ResolveNamespace(attribute.Name.NamespaceName, owner);
 
     /// <summary>Distinguishes application types from existing framework aliases without loading assemblies.</summary>
     /// <param name="element">The source object declaration.</param>
     /// <returns>Whether content must use the application's declared IAddChild contract.</returns>
-    internal static bool IsCustomClrElement(XElement element)
+    internal static bool IsCustomClrElement(XamlElement element)
     {
         if (!element.Name.NamespaceName.StartsWith(ClrPrefix, StringComparison.Ordinal))
         {
@@ -81,7 +87,7 @@ internal static class XamlTypes
     /// <param name="element">The namespace context.</param>
     /// <param name="value">The type reference.</param>
     /// <returns>The qualified C# name.</returns>
-    internal static string ResolveType(XElement element, string value)
+    internal static string ResolveType(XamlElement element, string value)
     {
         const string TypePrefix = "{x:Type ";
         if (value.StartsWith(TypePrefix, StringComparison.Ordinal) && value.EndsWith('}'))

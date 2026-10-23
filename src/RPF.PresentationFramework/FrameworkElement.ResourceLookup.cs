@@ -12,6 +12,9 @@ public partial class FrameworkElement
     /// <summary>Prevents resource hooks from recursively selecting the same implicit style.</summary>
     private bool _selectingResourceStyle;
 
+    /// <summary>Caches implicit selection while its resource and ownership scopes remain current.</summary>
+    private ResourceStyleSelectionCache? _resourceStyleSelection;
+
     /// <summary>Prevents implicit refresh from retiring a pending local resource-style admission.</summary>
     private bool _admittingResourceStyle;
 
@@ -26,6 +29,7 @@ public partial class FrameworkElement
     {
         ArgumentNullException.ThrowIfNull(resourceKey);
         owner.VerifyAccess();
+        var scopesCanCache = true;
         for (DependencyObject? ancestor = owner; ancestor is not null; ancestor = GetResourceParent(ancestor))
         {
             var resources = ancestor switch
@@ -36,22 +40,30 @@ public partial class FrameworkElement
             };
             if (resources is not null && resources.TryGetValue(resourceKey, out var value, out canCache))
             {
+                canCache &= scopesCanCache;
                 found = true;
                 return value;
             }
 
-            var style = GetResourceLookupStyle(owner, ancestor, property);
+            var style = GetResourceLookupStyle(owner, ancestor, property, out var styleCanCache);
+            scopesCanCache &= styleCanCache;
             if (style is not null && style.TryFindResource(resourceKey, out var styledValue, out canCache))
             {
+                canCache &= scopesCanCache;
                 found = true;
                 return styledValue;
             }
+
+            if (GetResourceLookupTemplate(owner, ancestor, property) is { } template
+                && template.TryFindResource(resourceKey, out var templateValue, out canCache))
+            {
+                canCache &= scopesCanCache;
+                found = true;
+                return templateValue;
+            }
         }
 
-        canCache = true;
-        object? applicationValue = null;
-        found = Application.CurrentOrNull?.Resources.TryGetValue(resourceKey, out applicationValue, out canCache) == true;
-        return found ? applicationValue : null;
+        return FindApplicationResource(resourceKey, scopesCanCache, out canCache, out found);
     }
 
     /// <summary>Selects an applicable style while excluding a starting owner's Style dependency.</summary>
@@ -60,12 +72,24 @@ public partial class FrameworkElement
     /// <param name="property">The consuming property.</param>
     /// <returns>The applicable style, or null.</returns>
     internal static Style? GetResourceLookupStyle(DependencyObject owner, DependencyObject scope, DependencyProperty? property) =>
-        ReferenceEquals(owner, scope) && ReferenceEquals(property, StyleProperty) ? null : scope switch
+        GetResourceLookupStyle(owner, scope, property, out _);
+
+    /// <summary>Reads the template belonging to an actual resource scope without refreshing properties.</summary>
+    /// <param name="owner">The consuming owner.</param>
+    /// <param name="scope">The current resource scope.</param>
+    /// <param name="property">The consuming property.</param>
+    /// <returns>The current control or admitted content template.</returns>
+    internal static FrameworkTemplate? GetResourceLookupTemplate(DependencyObject owner, DependencyObject scope, DependencyProperty? property)
+    {
+        if (ReferenceEquals(owner, scope) && (ReferenceEquals(property, StyleProperty) || ReferenceEquals(property, Control.TemplateProperty)))
         {
-            FrameworkElement element => element.ReadResourceLookupStyle(),
-            FrameworkContentElement content => content.ReadResourceLookupStyle(),
-            _ => null,
-        };
+            return null;
+        }
+
+        return scope is Control control
+            ? control.ReadEffectiveValue(Control.TemplateProperty) as FrameworkTemplate ?? (control as ContentControl)?.AppliedContentTemplate
+            : null;
+    }
 
     /// <summary>Gets the next resource scope without changing public logical ownership.</summary>
     /// <param name="owner">The current resource owner.</param>
@@ -75,6 +99,38 @@ public partial class FrameworkElement
             ? content.GetContentContextParent()
             : Media.Visual.GetParentContext(owner);
 
+    /// <summary>Resolves the application scope after preserving preceding scope cache permissions.</summary>
+    /// <param name="resourceKey">The requested key.</param>
+    /// <param name="scopesCanCache">Whether preceding scopes permit caching.</param>
+    /// <param name="canCache">Whether the result may be cached.</param>
+    /// <param name="found">Whether application resources contain the key.</param>
+    /// <returns>The application value, including a stored null.</returns>
+    private static object? FindApplicationResource(object resourceKey, bool scopesCanCache, out bool canCache, out bool found)
+    {
+        canCache = true;
+        object? value = null;
+        found = Application.CurrentOrNull?.Resources.TryGetValue(resourceKey, out value, out canCache) == true;
+        canCache &= scopesCanCache;
+        return found ? value : null;
+    }
+
+    /// <summary>Reads a scope and preserves any implicit selection's cache permission.</summary>
+    /// <param name="owner">The consuming owner.</param>
+    /// <param name="scope">The current resource scope.</param>
+    /// <param name="property">The consuming property.</param>
+    /// <param name="canCache">Whether selection permits caching.</param>
+    /// <returns>The selected scope style.</returns>
+    private static Style? GetResourceLookupStyle(DependencyObject owner, DependencyObject scope, DependencyProperty? property, out bool canCache)
+    {
+        canCache = true;
+        return ReferenceEquals(owner, scope) && ReferenceEquals(property, StyleProperty) ? null : scope switch
+        {
+            FrameworkElement element => element.ReadResourceLookupStyle(out canCache),
+            FrameworkContentElement content => content.ReadResourceLookupStyle(out canCache),
+            _ => null,
+        };
+    }
+
     /// <summary>Reads explicit styles without triggering the framework resource refresh override.</summary>
     /// <param name="canCache">Whether implicit style selection permits caching.</param>
     /// <returns>The explicit or implicit style.</returns>
@@ -83,18 +139,36 @@ public partial class FrameworkElement
         canCache = true;
         if (HasLocalValue(StyleProperty))
         {
+            canCache = GetLocalExpression(StyleProperty) is null;
             return ReadExplicitResourceStyle();
         }
 
         if (_selectingResourceStyle)
         {
+            canCache = false;
             return null;
         }
 
+        if (_resourceStyleSelection is { } cached && cached.IsCurrent())
+        {
+            return cached.Value as Style;
+        }
+
+        _resourceStyleSelection = null;
+        var context = new ResourceStyleSelectionCache(this);
         _selectingResourceStyle = true;
         try
         {
-            return TryFindResource(this, GetType(), out canCache, out _, StyleProperty) as Style;
+            var value = TryFindResource(this, GetType(), out canCache, out var found, StyleProperty) as Style;
+            canCache &= context.IsCurrent();
+            if (canCache)
+            {
+                context.Value = value;
+                context.Found = found;
+                _resourceStyleSelection = context;
+            }
+
+            return value;
         }
         finally
         {
@@ -105,4 +179,109 @@ public partial class FrameworkElement
     /// <summary>Reads a style for resource scope enumeration without refreshing unrelated values.</summary>
     /// <returns>The explicit or implicit style.</returns>
     private Style? ReadResourceLookupStyle() => ReadResourceLookupStyle(out _);
+
+    /// <summary>Validates implicit selections without resolving ancestor styles recursively.</summary>
+    internal sealed class ResourceStyleSelectionCache
+    {
+        /// <summary>The dictionary generation at capture time.</summary>
+        private readonly long _resourceVersion = ResourceDictionary.GetVersion();
+
+        /// <summary>Weak scopes avoid retaining detached owners through a resource miss.</summary>
+        private readonly List<(WeakReference<DependencyObject> Owner, ulong Version, WeakReference<object>? LocalStyle, WeakReference<FrameworkTemplate>? Template)> _scopes = [];
+
+        /// <summary>Initializes a new instance of the <see cref="ResourceStyleSelectionCache"/> class.</summary>
+        /// <param name="owner">The implicit style consumer.</param>
+        internal ResourceStyleSelectionCache(DependencyObject owner)
+        {
+            for (DependencyObject? current = owner; current is not null; current = GetResourceParent(current))
+            {
+                var local = current.ReadLocalValue(StyleProperty);
+                var template = GetResourceLookupTemplate(owner, current, StyleProperty);
+                _scopes.Add((new(current), GetParentVersion(current), local is null ? null : new(local), template is null ? null : new(template)));
+            }
+        }
+
+        /// <summary>Gets or sets the selected resource or metadata fallback.</summary>
+        internal object? Value { get; set; }
+
+        /// <summary>Gets or sets whether selection found a key, including a null resource.</summary>
+        internal bool Found { get; set; }
+
+        /// <summary>Checks every captured scope without invoking dependency property value hooks.</summary>
+        /// <param name="allowExpressions">Whether this is a transient callback check rather than a reusable cache check.</param>
+        /// <returns>Whether resources, ownership and explicit style identities are unchanged.</returns>
+        internal bool IsCurrent(bool allowExpressions = false)
+        {
+            if (_resourceVersion != ResourceDictionary.GetVersion())
+            {
+                return false;
+            }
+
+            for (var index = 0; index < _scopes.Count; index++)
+            {
+                if (!IsScopeCurrent(index, allowExpressions))
+                {
+                    return false;
+                }
+            }
+
+            return true;
+        }
+
+        /// <summary>Reads existing framework ownership revisions without allocating parent state.</summary>
+        /// <param name="owner">The captured framework owner.</param>
+        /// <returns>The existing ownership revision.</returns>
+        private static ulong GetParentVersion(DependencyObject owner) => owner switch
+        {
+            FrameworkContentElement content => content.LogicalParentVersion,
+            IVisualParentContext visual => visual.ContextVersion,
+            _ => 0,
+        };
+
+        /// <summary>Checks a weak template identity without resolving effective value hooks.</summary>
+        /// <param name="recorded">The captured template identity.</param>
+        /// <param name="owner">The current resource scope.</param>
+        /// <param name="property">The excluded starting property, when applicable.</param>
+        /// <returns>Whether the same template still contributes resources.</returns>
+        private static bool IsTemplateCurrent(WeakReference<FrameworkTemplate>? recorded, DependencyObject owner, DependencyProperty? property)
+        {
+            FrameworkTemplate? value = null;
+            return (recorded is null || recorded.TryGetTarget(out value)) && ReferenceEquals(value, GetResourceLookupTemplate(owner, owner, property));
+        }
+
+        /// <summary>Checks one scope's existing ownership and raw style storage.</summary>
+        /// <param name="index">The captured scope index.</param>
+        /// <param name="allowExpressions">Whether reusable expression caching is unnecessary.</param>
+        /// <returns>Whether this scope remains unchanged.</returns>
+        private bool IsScopeCurrent(int index, bool allowExpressions)
+        {
+            var entry = _scopes[index];
+            if (!entry.Owner.TryGetTarget(out var owner) || entry.Version != GetParentVersion(owner) || (!allowExpressions && owner.GetLocalExpression(StyleProperty) is not null))
+            {
+                return false;
+            }
+
+            object? local = null;
+            if ((entry.LocalStyle is not null && !entry.LocalStyle.TryGetTarget(out local)) || !ReferenceEquals(local, owner.ReadLocalValue(StyleProperty)))
+            {
+                return false;
+            }
+
+            if (!IsTemplateCurrent(entry.Template, owner, index == 0 ? StyleProperty : null))
+            {
+                return false;
+            }
+
+            return IsParentCurrent(index, GetResourceParent(owner));
+        }
+
+        /// <summary>Checks an ownership edge against the next weak captured scope.</summary>
+        /// <param name="index">The captured scope index.</param>
+        /// <param name="parent">The current actual resource parent.</param>
+        /// <returns>Whether the same edge or root remains current.</returns>
+        private bool IsParentCurrent(int index, DependencyObject? parent) =>
+            index + 1 < _scopes.Count
+                ? _scopes[index + 1].Owner.TryGetTarget(out var expected) && ReferenceEquals(parent, expected)
+                : parent is null;
+    }
 }

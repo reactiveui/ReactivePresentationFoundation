@@ -88,13 +88,13 @@ internal sealed class AttributeValues
     /// <summary>Compiles a supported attribute literal.</summary>
     /// <param name="attribute">The source attribute.</param>
     /// <returns>The generated C# value expression.</returns>
-    internal string Parse(XAttribute attribute) => Parse(attribute, attribute.Name.LocalName);
+    internal string Parse(XamlAttribute attribute) => Parse(attribute, attribute.Name.LocalName);
 
     /// <summary>Compiles an attached-property literal while preserving the original attribute's location and namespace context.</summary>
     /// <param name="attribute">The original source attribute.</param>
     /// <param name="property">The scalar property name without its attached owner.</param>
     /// <returns>The generated C# value expression.</returns>
-    internal string Parse(XAttribute attribute, string property)
+    internal string Parse(XamlAttribute attribute, string property)
         => attribute.Value.StartsWith('{')
             ? throw _syntax.Error(attribute, "Unsupported markup extension.")
             : ParseValue(attribute, property);
@@ -102,7 +102,7 @@ internal sealed class AttributeValues
     /// <summary>Builds a runtime conversion of an input scope category.</summary>
     /// <param name="attribute">The literal input scope.</param>
     /// <returns>The generated conversion expression.</returns>
-    private static string InputScopeValue(XAttribute attribute)
+    private static string InputScopeValue(XamlAttribute attribute)
     {
         const string Converter = "(global::System.Windows.Input.InputScope)new global::System.Windows.Input.InputScopeConverter().ConvertFromInvariantString";
         return $"{Converter}({XamlSyntax.Quote(attribute.Value)})!";
@@ -111,7 +111,7 @@ internal sealed class AttributeValues
     /// <summary>Compiles a bitmap URI literal.</summary>
     /// <param name="attribute">The image source attribute.</param>
     /// <returns>The bitmap construction expression.</returns>
-    private static string ImageSource(XAttribute attribute)
+    private static string ImageSource(XamlAttribute attribute)
     {
         var uri = $"new global::System.Uri({XamlSyntax.Quote(attribute.Value)}, global::System.UriKind.RelativeOrAbsolute)";
         return $"new global::System.Windows.Media.Imaging.BitmapImage({uri})";
@@ -120,7 +120,7 @@ internal sealed class AttributeValues
     /// <summary>Compiles a solid color brush literal.</summary>
     /// <param name="attribute">The source brush attribute.</param>
     /// <returns>The brush construction expression.</returns>
-    private static string BrushValue(XAttribute attribute)
+    private static string BrushValue(XamlAttribute attribute)
     {
         var color = $"global::System.Windows.Media.Color.Parse({XamlSyntax.Quote(attribute.Value)})";
         return $"new global::System.Windows.Media.SolidColorBrush({color})";
@@ -158,7 +158,7 @@ internal sealed class AttributeValues
     /// <param name="attribute">The source attribute.</param>
     /// <param name="property">The scalar property name.</param>
     /// <returns>The generated C# value expression.</returns>
-    private string ParseValue(XAttribute attribute, string property)
+    private string ParseValue(XamlAttribute attribute, string property)
     {
         if (attribute.Parent?.Name.LocalName is "RowDefinition" or "ColumnDefinition" && property is "Width" or "Height")
         {
@@ -182,7 +182,7 @@ internal sealed class AttributeValues
     /// <param name="attribute">The source attribute.</param>
     /// <param name="property">The scalar property name.</param>
     /// <returns>The generated C# value expression.</returns>
-    private string ParseKnownValue(XAttribute attribute, string property)
+    private string ParseKnownValue(XamlAttribute attribute, string property)
     {
         if (TextProperties.Contains(property))
         {
@@ -196,7 +196,7 @@ internal sealed class AttributeValues
     /// <param name="attribute">The original source attribute.</param>
     /// <param name="property">The scalar property name.</param>
     /// <returns>The generated value expression.</returns>
-    private string ParseStructuredValue(XAttribute attribute, string property)
+    private string ParseStructuredValue(XamlAttribute attribute, string property)
     {
         if (property == "Source" && attribute.Parent?.Name.LocalName == "Image")
         {
@@ -226,7 +226,7 @@ internal sealed class AttributeValues
     /// <param name="attribute">The source attribute.</param>
     /// <param name="property">The scalar property name.</param>
     /// <returns>The generated scalar value expression.</returns>
-    private string ParseScalar(XAttribute attribute, string property) => IsKeyboardNavigationModeProperty(property)
+    private string ParseScalar(XamlAttribute attribute, string property) => IsKeyboardNavigationModeProperty(property)
         ? KeyboardNavigationMode(attribute)
         : ParseStandardScalar(attribute, property);
 
@@ -234,7 +234,7 @@ internal sealed class AttributeValues
     /// <param name="attribute">The source attribute.</param>
     /// <param name="property">The target property.</param>
     /// <returns>The generated scalar expression.</returns>
-    private string ParseStandardScalar(XAttribute attribute, string property) => property switch
+    private string ParseStandardScalar(XamlAttribute attribute, string property) => property switch
         {
         "HorizontalAlignment" or "VerticalAlignment" => $"global::System.Windows.{property}.{attribute.Value}",
         "HorizontalContentAlignment" => $"global::System.Windows.HorizontalAlignment.{attribute.Value}",
@@ -267,7 +267,7 @@ internal sealed class AttributeValues
     /// <summary>Compiles one defined keyboard-navigation mode.</summary>
     /// <param name="attribute">The source mode attribute.</param>
     /// <returns>The typed enumeration expression.</returns>
-    private string KeyboardNavigationMode(XAttribute attribute)
+    private string KeyboardNavigationMode(XamlAttribute attribute)
     {
         var names = new[] { "Continue", "Once", "Cycle", "None", "Contained", "Local" };
         return names.Contains(attribute.Value, StringComparer.Ordinal)
@@ -278,7 +278,7 @@ internal sealed class AttributeValues
     /// <summary>Compiles a defined TextBox casing literal.</summary>
     /// <param name="attribute">The source casing attribute.</param>
     /// <returns>The typed casing expression.</returns>
-    private string CharacterCasing(XAttribute attribute)
+    private string CharacterCasing(XamlAttribute attribute)
     {
         CharacterCasingLiteral value;
         try
@@ -298,14 +298,14 @@ internal sealed class AttributeValues
     /// <summary>Compiles a single UTF-16 password mask character.</summary>
     /// <param name="attribute">The mask character attribute.</param>
     /// <returns>The C# character expression.</returns>
-    private string Character(XAttribute attribute) => attribute.Value.Length == 1
+    private string Character(XamlAttribute attribute) => attribute.Value.Length == 1
         ? $"{XamlSyntax.Quote(attribute.Value)}[0]"
         : throw _syntax.Error(attribute, "PasswordChar requires one UTF-16 character.");
 
     /// <summary>Compiles fixed, automatic, and proportional grid lengths.</summary>
     /// <param name="attribute">The definition length.</param>
     /// <returns>The grid length expression.</returns>
-    private string GridLength(XAttribute attribute)
+    private string GridLength(XamlAttribute attribute)
     {
         var text = attribute.Value.Trim();
         if (string.Equals(text, "Auto", StringComparison.OrdinalIgnoreCase))
@@ -334,7 +334,7 @@ internal sealed class AttributeValues
     /// <param name="attribute">The source attribute.</param>
     /// <param name="property">The scalar property name.</param>
     /// <returns>The generated double literal.</returns>
-    private string Number(XAttribute attribute, string property)
+    private string Number(XamlAttribute attribute, string property)
     {
         if (!double.TryParse(attribute.Value, NumberStyles.Float, CultureInfo.InvariantCulture, out var number))
         {
@@ -362,7 +362,7 @@ internal sealed class AttributeValues
     /// <summary>Requires a Boolean literal.</summary>
     /// <param name="attribute">The source attribute.</param>
     /// <returns>The generated Boolean literal.</returns>
-    private string Boolean(XAttribute attribute)
+    private string Boolean(XamlAttribute attribute)
     {
         if (!bool.TryParse(attribute.Value, out var boolean))
         {
@@ -376,7 +376,7 @@ internal sealed class AttributeValues
     /// <param name="attribute">The source attribute.</param>
     /// <param name="property">The scalar property name.</param>
     /// <returns>The invariant integer literal.</returns>
-    private string Integer(XAttribute attribute, string property)
+    private string Integer(XamlAttribute attribute, string property)
     {
         if (!int.TryParse(attribute.Value, NumberStyles.Integer, CultureInfo.InvariantCulture, out var value) || !IsValidInteger(property, value))
         {
@@ -390,7 +390,7 @@ internal sealed class AttributeValues
     /// <param name="attribute">The source thickness or corner-radius attribute.</param>
     /// <param name="type">The runtime value type name.</param>
     /// <returns>The generated value constructor.</returns>
-    private string Thickness(XAttribute attribute, string type)
+    private string Thickness(XamlAttribute attribute, string type)
     {
         const int PairedComponents = 2;
         const int EdgeComponents = 4;

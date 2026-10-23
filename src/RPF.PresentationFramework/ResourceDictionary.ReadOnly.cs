@@ -22,6 +22,12 @@ public partial class ResourceDictionary
             return;
         }
 
+        if (value is FrameworkTemplate template)
+        {
+            template.Seal();
+            return;
+        }
+
         if (value is not Freezable { IsFrozen: false } freezable || !freezable.CanFreeze)
         {
             return;

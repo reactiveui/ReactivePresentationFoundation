@@ -13,7 +13,7 @@ internal sealed class CompiledBindingPath
     private readonly XamlSyntax _syntax;
 
     /// <summary>The markup location.</summary>
-    private readonly XAttribute _attribute;
+    private readonly XamlAttribute _attribute;
 
     /// <summary>Initializes a new instance of the <see cref="CompiledBindingPath"/> class.</summary>
     /// <param name="syntax">The source diagnostics.</param>
@@ -21,7 +21,7 @@ internal sealed class CompiledBindingPath
     /// <param name="attribute">The markup location.</param>
     /// <param name="source">The source type.</param>
     /// <param name="parts">The path components.</param>
-    internal CompiledBindingPath(XamlSyntax syntax, CompiledBindingSemantics semantic, XAttribute attribute, ITypeSymbol source, string[] parts)
+    internal CompiledBindingPath(XamlSyntax syntax, CompiledBindingSemantics semantic, XamlAttribute attribute, ITypeSymbol source, string[] parts)
     {
         _syntax = syntax;
         _attribute = attribute;

@@ -11,7 +11,7 @@ public sealed class RichDocumentCompilerTests
     [Test]
     public async Task RichDocumentPreservesMixedInlineOrder()
     {
-        var element = XElement.Parse("""
+        var element = XamlDocument.Parse("""
             <RichTextBox xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation">
               <FlowDocument FontSize="18" FontFamily="Arial">
                 <Paragraph TextAlignment="Center">Before <Bold>bold</Bold> after<LineBreak/><Hyperlink NavigateUri="https://example.com">link</Hyperlink></Paragraph>
@@ -39,7 +39,7 @@ public sealed class RichDocumentCompilerTests
     [Test]
     public async Task ExplicitDocumentCollectionsCompile()
     {
-        var element = XElement.Parse("""
+        var element = XamlDocument.Parse("""
             <RichTextBox xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation">
               <RichTextBox.Document>
                 <FlowDocument><FlowDocument.Blocks>

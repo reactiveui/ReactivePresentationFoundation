@@ -12,7 +12,7 @@ public sealed class CustomAttachedPropertyCompilerTests
     [Test]
     public async Task LiteralUsesCustomAttachedAccessors()
     {
-        var root = XElement.Parse("""
+        var root = XamlDocument.Parse("""
             <Grid xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                   xmlns:local="clr-namespace:Parity.Controls"
                   local:ScopeOwner.Label="workspace" />
@@ -33,7 +33,7 @@ public sealed class CustomAttachedPropertyCompilerTests
     [Test]
     public async Task TemplateLiteralUsesAttachedDependencyPropertyIdentity()
     {
-        var root = XElement.Parse("""
+        var root = XamlDocument.Parse("""
             <Border xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:local="clr-namespace:Parity.Controls"
                     local:ScopeOwner.Label="template" />
@@ -52,7 +52,7 @@ public sealed class CustomAttachedPropertyCompilerTests
     [Test]
     public async Task MarkupUsesCustomAttachedDependencyPropertyIdentity()
     {
-        var root = XElement.Parse("""
+        var root = XamlDocument.Parse("""
             <Grid xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                   xmlns:local="clr-namespace:Parity.Controls">
               <Border local:ScopeOwner.Label="{Binding Scope}" />
@@ -75,7 +75,7 @@ public sealed class CustomAttachedPropertyCompilerTests
     [Test]
     public async Task TemplateMarkupUsesCustomAttachedDependencyPropertyIdentity()
     {
-        var root = XElement.Parse("""
+        var root = XamlDocument.Parse("""
             <Grid xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                   xmlns:local="clr-namespace:Parity.Controls">
               <Border local:ScopeOwner.Label="{Binding Scope}" />
@@ -100,7 +100,7 @@ public sealed class CustomAttachedPropertyCompilerTests
     [Test]
     public async Task StaticMemberUsesCustomAttachedSetter()
     {
-        var root = XElement.Parse("""
+        var root = XamlDocument.Parse("""
             <Border xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:local="clr-namespace:Parity.Controls"

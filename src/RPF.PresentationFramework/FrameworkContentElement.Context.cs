@@ -158,10 +158,6 @@ public partial class FrameworkContentElement
         return _logicalParentVersion;
     }
 
-    /// <summary>Reads the explicit style without entering the content-refresh override.</summary>
-    /// <returns>The explicit content style.</returns>
-    internal Style? ReadResourceLookupStyle() => base.GetValueCore(StyleProperty) as Style;
-
     /// <inheritdoc/>
     /// <param name="dp">The property identity.</param>
     /// <returns>The effective value on the current ownership route.</returns>
@@ -171,6 +167,7 @@ public partial class FrameworkContentElement
     {
         ArgumentNullException.ThrowIfNull(dp);
         VerifyAccess();
+        RefreshContentStyle();
         if (!ReferenceEquals(dp, DataContextProperty) && dp.GetMetadata(GetType()) is FrameworkPropertyMetadata { Inherits: true })
         {
             TrackContentProperty(dp);
@@ -204,6 +201,14 @@ public partial class FrameworkContentElement
 
         _contentContext?.DataContextChanged?.Invoke(this, args);
     }
+
+    /// <summary>Reads the stored style without entering content resource refresh.</summary>
+    /// <returns>The currently stored effective style value.</returns>
+    private object? ReadExplicitContentStyle() => base.GetValueCore(StyleProperty);
+
+    /// <summary>Reads Style metadata fallback without reusing an obsolete implicit layer.</summary>
+    /// <returns>The default Style value.</returns>
+    private object? ReadContentStyleFallback() => base.ResolveFallbackValue(StyleProperty);
 
     /// <summary>Tracks an identity without changing an active inherited request's authority.</summary>
     /// <param name="property">The inherited property identity.</param>

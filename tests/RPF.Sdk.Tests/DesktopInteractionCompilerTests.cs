@@ -51,7 +51,7 @@ public sealed class DesktopInteractionCompilerTests
     [Test]
     public async Task PopupAndToolTipPropertyElementsUseChildAndContent()
     {
-        var root = XElement.Parse($"""
+        var root = XamlDocument.Parse($"""
             <StackPanel xmlns="{PresentationNamespace}">
               <Popup><Popup.Child><TextBlock Text="Popup child" /></Popup.Child></Popup>
               <Button Content="Owner"><Button.ToolTip>
@@ -148,7 +148,7 @@ public sealed class DesktopInteractionCompilerTests
     [Arguments(true)]
     public async Task ToolTipBindingsUseActualDependencyPropertyOwner(bool template)
     {
-        var root = XElement.Parse($$"""
+        var root = XamlDocument.Parse($$"""
             <Button xmlns="{{PresentationNamespace}}" ToolTipService.IsEnabled="{Binding Enabled}"
                     ToolTipService.InitialShowDelay="{Binding Delay}" ToolTipService.Placement="{Binding Placement}" />
             """);
@@ -171,7 +171,7 @@ public sealed class DesktopInteractionCompilerTests
     [Arguments(true)]
     public async Task ToolTipResourcesUseTypedAttachedAssignments(bool template)
     {
-        var root = XElement.Parse($$"""
+        var root = XamlDocument.Parse($$"""
             <Button xmlns="{{PresentationNamespace}}" ToolTipService.InitialShowDelay="{StaticResource Delay}"
                     ToolTipService.ShowDuration="{DynamicResource Duration}" ToolTipService.ToolTip="{StaticResource Help}" />
             """);
@@ -287,7 +287,7 @@ public sealed class DesktopInteractionCompilerTests
     /// <returns>The emitted source buffers.</returns>
     private static XamlEmitter EmitDesktopView()
     {
-        var root = XElement.Parse($$"""
+        var root = XamlDocument.Parse($$"""
             <UserControl xmlns="{{PresentationNamespace}}" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
               <UserControl.Resources>
                 <SolidColorBrush x:Key="Accent" Color="#336699" />

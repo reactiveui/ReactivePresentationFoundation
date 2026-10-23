@@ -14,7 +14,7 @@ using System.Xaml.Schema;
 namespace System.Windows.Baml2006;
 
 /// <summary>Describes a CLR type using WPF dependency property and routed event metadata.</summary>
-internal sealed class WpfXamlType : XamlType
+internal class WpfXamlType : XamlType
 {
     /// <summary>The cache of regular members.</summary>
     private readonly ConcurrentDictionary<string, XamlMember> _members = new(StringComparer.Ordinal);

@@ -58,7 +58,7 @@ public sealed class HeaderedItemsCompilerTests
     public async Task HeaderPropertyElementsUseIndependentHeaderAndItemSlots()
     {
         const int CollectionSegments = 3;
-        var element = XElement.Parse($$"""
+        var element = XamlDocument.Parse($$"""
             <HeaderedItemsControl xmlns="{{PresentationNamespace}}" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
               <HeaderedItemsControl.Header><TextBlock Text="Header visual" /></HeaderedItemsControl.Header>
               <HeaderedItemsControl.HeaderTemplate><DataTemplate><TextBlock Text="{Binding}" /></DataTemplate></HeaderedItemsControl.HeaderTemplate>
@@ -90,7 +90,7 @@ public sealed class HeaderedItemsCompilerTests
     [Arguments(true)]
     public async Task HeaderAndInheritedItemResourcesKeepTheirActualOwner(bool template)
     {
-        var element = XElement.Parse($$"""
+        var element = XamlDocument.Parse($$"""
             <HeaderedItemsControl xmlns="{{PresentationNamespace}}" Header="{DynamicResource Header}"
                  HeaderTemplate="{StaticResource HeaderTemplate}" HeaderTemplateSelector="{DynamicResource Selector}"
                  HeaderStringFormat="{StaticResource Format}" ItemsSource="{DynamicResource Items}"
@@ -202,7 +202,7 @@ public sealed class HeaderedItemsCompilerTests
     /// <returns>The generated source buffers.</returns>
     private static XamlEmitter EmitView(bool template)
     {
-        var root = XElement.Parse($$"""
+        var root = XamlDocument.Parse($$"""
             <UserControl xmlns="{{PresentationNamespace}}" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
               <UserControl.Resources>
                 {{ViewResources}}

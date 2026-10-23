@@ -5,7 +5,7 @@ namespace System.Windows.Controls;
 
 /// <summary>Provides panel behavior.</summary>
 [Markup.ContentProperty(nameof(Children))]
-public class Panel : FrameworkElement
+public class Panel : FrameworkElement, Markup.IAddChild
 {
     /// <summary>Identifies the background dependency property.</summary>
     public static readonly DependencyProperty BackgroundProperty = DependencyProperty.Register(
@@ -56,6 +56,16 @@ public class Panel : FrameworkElement
         }
     }
 
+    /// <summary>Gets the actual manually owned logical children.</summary>
+    protected internal override IEnumerator LogicalChildren
+    {
+        get
+        {
+            VerifyAccess();
+            return Children.GetEnumerator();
+        }
+    }
+
     /// <summary>Gets the drawing index of an element.</summary>
     /// <param name="element">The element whose index is read.</param>
     /// <returns>The drawing index.</returns>
@@ -72,6 +82,41 @@ public class Panel : FrameworkElement
     {
         ArgumentNullException.ThrowIfNull(element);
         element.SetValue(ZIndexProperty, value);
+    }
+
+    /// <summary>Adds a UIElement supplied by the markup reader.</summary>
+    /// <param name="value">The child object.</param>
+    void Markup.IAddChild.AddChild(object value)
+    {
+        VerifyAccess();
+        ArgumentNullException.ThrowIfNull(value);
+        if (value is not UIElement child)
+        {
+            throw new ArgumentException(
+                $"Parameter is unexpected type '{value.GetType()}'. Expected type is '{typeof(UIElement)}'.",
+                nameof(value));
+        }
+
+        _ = Children.Add(child);
+    }
+
+    /// <summary>Accepts null and insignificant markup whitespace.</summary>
+    /// <param name="text">The markup text.</param>
+    void Markup.IAddChild.AddText(string text)
+    {
+        VerifyAccess();
+        if (text is null)
+        {
+            return;
+        }
+
+        foreach (var character in text)
+        {
+            if (!char.IsWhiteSpace(character))
+            {
+                throw new ArgumentException($"'{text}' text cannot be added because text is not valid in this element.");
+            }
+        }
     }
 
     /// <summary>Discards drawing order after child membership changes.</summary>

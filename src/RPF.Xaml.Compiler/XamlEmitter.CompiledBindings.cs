@@ -12,17 +12,17 @@ internal sealed partial class XamlEmitter
     /// <param name="variable">The resource object local.</param>
     /// <param name="dictionary">The captured dictionary lookup.</param>
     /// <returns>Whether the attribute was compiled markup.</returns>
-    internal bool EmitCompiledResourceBinding(XAttribute attribute, string variable, string dictionary) =>
+    internal bool EmitCompiledResourceBinding(XamlAttribute attribute, string variable, string dictionary) =>
         _attributes.EmitCompiledBinding(attribute, variable, false, $"{dictionary}[{{0}}]");
 
     /// <summary>Checks a property graph without evaluating semantic inputs for ordinary markup.</summary>
     /// <param name="property">The containing property element.</param>
     /// <returns>Whether the graph contains a compiled binding.</returns>
-    private static bool ContainsCompiledDescendant(XElement property)
+    private static bool ContainsCompiledDescendant(XamlElement property)
     {
-        foreach (var child in property.Descendants())
+        foreach (var child in property.DescendantsAndSelf())
         {
-            if (CompiledBindingEmitter.ContainsMarkup(child))
+            if (!ReferenceEquals(child, property) && CompiledBindingEmitter.ContainsMarkup(child))
             {
                 return true;
             }
@@ -37,7 +37,7 @@ internal sealed partial class XamlEmitter
     /// <param name="variable">The constructed object local.</param>
     /// <param name="template">Whether the object belongs to a template.</param>
     /// <returns>Whether a specialized emitter handled the attribute.</returns>
-    private bool EmitSpecializedAttribute(XElement element, XAttribute attribute, string variable, bool template) =>
+    private bool EmitSpecializedAttribute(XamlElement element, XamlAttribute attribute, string variable, bool template) =>
         _attributes.EmitCompiledBinding(attribute, variable, template) ||
         new SceneEmitter(_syntax, this).EmitAttribute(element, attribute, variable, template);
 
@@ -46,7 +46,7 @@ internal sealed partial class XamlEmitter
     /// <param name="variable">The receiving framework object.</param>
     /// <param name="template">Whether the graph belongs to a template instance.</param>
     /// <returns>Whether this is a semantically proven dependency-object property.</returns>
-    private bool EmitCompiledObjectProperty(XElement property, string variable, bool template)
+    private bool EmitCompiledObjectProperty(XamlElement property, string variable, bool template)
     {
         if (property.Name.LocalName.EndsWith(".Template", StringComparison.Ordinal) || !ContainsCompiledDescendant(property) ||
             property.Parent is not { } owner ||
@@ -77,7 +77,7 @@ internal sealed partial class XamlEmitter
     /// <param name="semantics">The checked symbol context.</param>
     /// <returns>The writable property symbol.</returns>
     private Microsoft.CodeAnalysis.IPropertySymbol CompiledObjectProperty(
-        XElement property,
+        XamlElement property,
         Microsoft.CodeAnalysis.INamedTypeSymbol type,
         string[] parts,
         CompiledBindingSemantics semantics)
@@ -98,7 +98,7 @@ internal sealed partial class XamlEmitter
     /// <param name="property">The source property node.</param>
     /// <param name="name">The declaring owner's local name.</param>
     /// <returns>The qualified owner type name.</returns>
-    private string ResolveCompiledPropertyOwner(XElement property, string name)
+    private string ResolveCompiledPropertyOwner(XamlElement property, string name)
     {
         try
         {

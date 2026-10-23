@@ -11,7 +11,7 @@ public sealed class ScrollViewerCompilerTests
     [Test]
     public async Task ContentAndVisibilityPoliciesCompile()
     {
-        var element = XElement.Parse("""
+        var element = XamlDocument.Parse("""
             <ScrollViewer xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                           HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Hidden" CanContentScroll="False">
               <TextBlock Text="Scrollable content"/>
@@ -32,7 +32,7 @@ public sealed class ScrollViewerCompilerTests
     [Test]
     public async Task AttachedVisibilityPoliciesCompile()
     {
-        var element = XElement.Parse("""
+        var element = XamlDocument.Parse("""
             <ContentControl xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                             ScrollViewer.HorizontalScrollBarVisibility="Disabled"
                             ScrollViewer.VerticalScrollBarVisibility="Visible" ScrollViewer.CanContentScroll="False"/>
@@ -52,7 +52,7 @@ public sealed class ScrollViewerCompilerTests
     [Test]
     public async Task TemplateVisibilityPoliciesUseTemplateStorage()
     {
-        var element = XElement.Parse("""
+        var element = XamlDocument.Parse("""
             <ScrollViewer xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                           HorizontalScrollBarVisibility="Auto" ScrollViewer.VerticalScrollBarVisibility="Visible" MinHeight="20" MaxHeight="50"/>
             """);
@@ -70,7 +70,7 @@ public sealed class ScrollViewerCompilerTests
     [Test]
     public async Task InfiniteMaximumDimensionsCompile()
     {
-        var element = XElement.Parse("""
+        var element = XamlDocument.Parse("""
             <ScrollViewer xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" MaxWidth="Infinity" MaxHeight="Infinity"/>
             """);
         var emitter = new XamlEmitter(new("UnboundedScrolling.xaml"));

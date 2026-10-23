@@ -32,7 +32,7 @@ internal sealed class CommandElementEmitter
     /// <param name="property">The owner-qualified collection declaration.</param>
     /// <param name="target">The owning object variable.</param>
     /// <returns>Whether this is a command collection declaration.</returns>
-    internal bool EmitProperty(XElement property, string target)
+    internal bool EmitProperty(XamlElement property, string target)
     {
         if (!TryGetCollectionName(property, out var ownerName, out var collectionName))
         {
@@ -54,7 +54,7 @@ internal sealed class CommandElementEmitter
     /// <param name="ownerName">The parsed owner name.</param>
     /// <param name="collectionName">The parsed collection name.</param>
     /// <returns>Whether the property represents a supported command collection.</returns>
-    private static bool TryGetCollectionName(XElement property, out string ownerName, out string collectionName)
+    private static bool TryGetCollectionName(XamlElement property, out string ownerName, out string collectionName)
     {
         var parts = property.Name.LocalName.Split('.');
         if (parts.Length != 2 || parts[1] is not ("CommandBindings" or "InputBindings"))
@@ -73,7 +73,7 @@ internal sealed class CommandElementEmitter
     /// <param name="property">The collection property.</param>
     /// <param name="ownerName">The parsed owner name.</param>
     /// <returns>Whether the property explicitly selects a canonical base owner.</returns>
-    private static bool IsCanonicalOwner(XElement property, string ownerName) =>
+    private static bool IsCanonicalOwner(XamlElement property, string ownerName) =>
         property.Name.NamespaceName == XamlTypes.PresentationNamespace && ownerName is "UIElement" or "ContentElement";
 
     /// <summary>Determines whether a sibling is another declaration of the same collection.</summary>
@@ -81,7 +81,7 @@ internal sealed class CommandElementEmitter
     /// <param name="property">The original collection property.</param>
     /// <param name="collectionName">The parsed collection name.</param>
     /// <returns>Whether the sibling is a duplicate declaration.</returns>
-    private static bool IsDuplicateCollection(XElement sibling, XElement property, string collectionName)
+    private static bool IsDuplicateCollection(XamlElement sibling, XamlElement property, string collectionName)
     {
         if (ReferenceEquals(sibling, property))
         {
@@ -95,17 +95,16 @@ internal sealed class CommandElementEmitter
     /// <summary>Determines whether an attribute is supplied through the KeyBinding constructor.</summary>
     /// <param name="attribute">The attribute to inspect.</param>
     /// <returns>Whether the generated constructor consumes the attribute.</returns>
-    private static bool IsKeyBindingConstructorAttribute(XAttribute attribute) =>
-        attribute.IsNamespaceDeclaration ||
-        (attribute.Name.Namespace == XNamespace.None &&
-         attribute.Name.LocalName is CommandAttributeName or "Key" or "Modifiers");
+    private static bool IsKeyBindingConstructorAttribute(XamlAttribute attribute) =>
+        attribute.Name.Namespace == XamlNamespace.None &&
+        attribute.Name.LocalName is CommandAttributeName or "Key" or "Modifiers";
 
     /// <summary>Validates the declared collection owner.</summary>
     /// <param name="property">The collection property.</param>
     /// <param name="parent">The owning XAML element.</param>
     /// <param name="ownerName">The parsed owner name.</param>
     /// <param name="canonicalOwner">Whether a canonical base owner was selected.</param>
-    private void ValidateOwner(XElement property, XElement parent, string ownerName, bool canonicalOwner)
+    private void ValidateOwner(XamlElement property, XamlElement parent, string ownerName, bool canonicalOwner)
     {
         var directOwner = property.Name.Namespace == parent.Name.Namespace && ownerName == parent.Name.LocalName;
         if (directOwner || canonicalOwner)
@@ -120,7 +119,7 @@ internal sealed class CommandElementEmitter
     /// <param name="property">The collection property.</param>
     /// <param name="parent">The owning XAML element.</param>
     /// <param name="collectionName">The parsed collection name.</param>
-    private void ValidateSingleDeclaration(XElement property, XElement parent, string collectionName)
+    private void ValidateSingleDeclaration(XamlElement property, XamlElement parent, string collectionName)
     {
         foreach (var sibling in parent.Elements())
         {
@@ -135,12 +134,12 @@ internal sealed class CommandElementEmitter
     /// <param name="property">The collection property.</param>
     /// <param name="owner">The generated owning expression.</param>
     /// <param name="collectionName">The parsed collection name.</param>
-    private void EmitEntries(XElement property, string owner, string collectionName)
+    private void EmitEntries(XamlElement property, string owner, string collectionName)
     {
         var expected = collectionName == "CommandBindings" ? "CommandBinding" : "KeyBinding";
         foreach (var child in property.Elements())
         {
-            if (child.Name != XName.Get(expected, XamlTypes.PresentationNamespace))
+            if (child.Name != XamlName.Get(expected, XamlTypes.PresentationNamespace))
             {
                 throw _syntax.Error(child, $"{collectionName} requires canonical {expected} objects.");
             }
@@ -159,20 +158,20 @@ internal sealed class CommandElementEmitter
     /// <summary>Emits a routed command registration with strongly typed event adapters.</summary>
     /// <param name="element">The command binding declaration.</param>
     /// <returns>The generated binding variable.</returns>
-    private string EmitCommandBinding(XElement element)
+    private string EmitCommandBinding(XamlElement element)
     {
         var command = ReadCommand(element);
         var variable = _emitter.NextVariable();
         _ = _emitter.Statements.AppendLine(CultureInfo.InvariantCulture, $"var {variable} = new {InputNamespace}CommandBinding({command});");
         foreach (var attribute in element.Attributes())
         {
-            if (attribute.IsNamespaceDeclaration || attribute.Name == CommandAttributeName)
+            if (attribute.Name == CommandAttributeName)
             {
                 continue;
             }
 
             var name = attribute.Name.LocalName;
-            if (attribute.Name.Namespace != XNamespace.None || name is not ("Executed" or "CanExecute" or "PreviewExecuted" or "PreviewCanExecute"))
+            if (attribute.Name.Namespace != XamlNamespace.None || name is not ("Executed" or "CanExecute" or "PreviewExecuted" or "PreviewCanExecute"))
             {
                 throw _syntax.Error(attribute, $"Unsupported CommandBinding attribute '{name}'.");
             }
@@ -193,7 +192,7 @@ internal sealed class CommandElementEmitter
     /// <summary>Constructs a complete key gesture before adding its binding to the owner.</summary>
     /// <param name="element">The key binding declaration.</param>
     /// <returns>The generated binding variable.</returns>
-    private string EmitKeyBinding(XElement element)
+    private string EmitKeyBinding(XamlElement element)
     {
         var command = ReadCommand(element);
         var keyAttribute = element.Attribute("Key") ?? throw _syntax.Error(element, "KeyBinding requires a Key attribute.");
@@ -210,7 +209,7 @@ internal sealed class CommandElementEmitter
     /// <summary>Emits the attributes assigned after KeyBinding construction.</summary>
     /// <param name="element">The KeyBinding declaration.</param>
     /// <param name="variable">The generated binding variable.</param>
-    private void EmitKeyBindingAttributes(XElement element, string variable)
+    private void EmitKeyBindingAttributes(XamlElement element, string variable)
     {
         foreach (var attribute in element.Attributes())
         {
@@ -234,7 +233,7 @@ internal sealed class CommandElementEmitter
     /// <summary>Requires a statically resolved command instead of accepting an ambiguous string literal.</summary>
     /// <param name="element">The command source declaration.</param>
     /// <returns>The statically qualified command expression.</returns>
-    private string ReadCommand(XElement element)
+    private string ReadCommand(XamlElement element)
     {
         var command = element.Attribute(CommandAttributeName) ?? throw _syntax.Error(element, $"{element.Name.LocalName} requires a Command attribute.");
         return StaticMemberMarkup.TryParse(command, _syntax, out var expression)
@@ -244,11 +243,11 @@ internal sealed class CommandElementEmitter
 
     /// <summary>Rejects text that cannot populate a strongly typed command collection.</summary>
     /// <param name="element">The collection or binding declaration.</param>
-    private void ValidateWhitespace(XElement element)
+    private void ValidateWhitespace(XamlElement element)
     {
         foreach (var node in element.Nodes())
         {
-            if (node is XText text && !string.IsNullOrWhiteSpace(text.Value))
+            if (node is XamlText text && !string.IsNullOrWhiteSpace(text.Value))
             {
                 throw _syntax.Error(text, "Command collection declarations and bindings cannot contain text.");
             }
