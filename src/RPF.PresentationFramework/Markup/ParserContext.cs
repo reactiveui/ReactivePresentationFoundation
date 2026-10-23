@@ -139,6 +139,9 @@ public class ParserContext : IUriContext
         }
     }
 
+    /// <summary>Gets or sets a value indicating whether journaled dependency properties should be skipped.</summary>
+    internal bool SkipJournaledProperties { get; set; }
+
     /// <summary>Gets or sets a value indicating whether freezables in this scope should be frozen.</summary>
     internal bool FreezeFreezables
     {

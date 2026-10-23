@@ -43,7 +43,7 @@ internal sealed partial class WpfXamlLoaderState
     /// <summary>Initializes a new instance of the <see cref="WpfXamlLoaderState"/> class.</summary>
     /// <param name="reader">The XAML node reader.</param>
     /// <param name="styleConnector">The connector supplied by an existing root object.</param>
-    internal WpfXamlLoaderState(XamlReader reader, IStyleConnector styleConnector = null)
+    internal WpfXamlLoaderState(System.Xaml.XamlReader reader, IStyleConnector styleConnector = null)
         : this(reader, styleConnector, false)
     {
     }
@@ -52,7 +52,7 @@ internal sealed partial class WpfXamlLoaderState
     /// <param name="reader">The XAML node reader.</param>
     /// <param name="styleConnector">The connector supplied by an existing root object.</param>
     /// <param name="skipJournaledProperties">Whether to skip journaled dependency properties.</param>
-    internal WpfXamlLoaderState(XamlReader reader, IStyleConnector styleConnector, bool skipJournaledProperties)
+    internal WpfXamlLoaderState(System.Xaml.XamlReader reader, IStyleConnector styleConnector, bool skipJournaledProperties)
     {
         Reader = reader;
         _styleConnector = styleConnector;
@@ -69,7 +69,7 @@ internal sealed partial class WpfXamlLoaderState
     }
 
     /// <summary>Gets the reader associated with this load session.</summary>
-    internal XamlReader Reader { get; }
+    internal System.Xaml.XamlReader Reader { get; }
 
     /// <summary>Gets the object writer associated with this load session.</summary>
     internal XamlObjectWriter Writer { get; }
