@@ -1,0 +1,17 @@
+{
+  "total": 12,
+  "results": [
+    {
+      "name": "rpf-baseuri24-BaseUriHelperTests",
+      "total": 8,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "rpf-baseuri24-UIParentCoreTests",
+      "total": 4,
+      "failed": 0,
+      "skipped": 0
+    }
+  ]
+}

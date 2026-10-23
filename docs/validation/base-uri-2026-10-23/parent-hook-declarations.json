@@ -1,0 +1,43 @@
+{
+  "scope": "Only the GetUIParentCore method declarations on four types, plus external derived nullable callers; other members, custom attributes, assembly identity and runtime behavior are excluded. Other members of these types remain incomplete.",
+  "callerChecks": {
+    "candidate": {
+      "success": true,
+      "errors": []
+    },
+    "reference": {
+      "success": true,
+      "errors": []
+    }
+  },
+  "types": [
+    {
+      "name": "System.Windows.UIElement",
+      "candidatePresent": true,
+      "referencePresent": true,
+      "missing": [],
+      "extra": []
+    },
+    {
+      "name": "System.Windows.ContentElement",
+      "candidatePresent": true,
+      "referencePresent": true,
+      "missing": [],
+      "extra": []
+    },
+    {
+      "name": "System.Windows.FrameworkElement",
+      "candidatePresent": true,
+      "referencePresent": true,
+      "missing": [],
+      "extra": []
+    },
+    {
+      "name": "System.Windows.FrameworkContentElement",
+      "candidatePresent": true,
+      "referencePresent": true,
+      "missing": [],
+      "extra": []
+    }
+  ]
+}
