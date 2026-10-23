@@ -1,6 +1,8 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+// Collection directive value handling adapted from dotnet/wpf commit 4726a1a94599e1c2aa090f5326e2ca930f016c7d.
+// Licensed to the .NET Foundation under one or more agreements under the MIT license.
 #nullable disable
 namespace System.Xaml;
 
@@ -99,10 +101,24 @@ public partial class XamlObjectWriter
         }
 
         ValidateValue(value);
+        _result = null;
+        var member = Current.Member;
+        if (IsImmediateCollectionDirective(member))
+        {
+            AssignDirective(Current, member, value, null);
+            return;
+        }
+
         Current.Value = value;
         Current.HasValue = true;
-        _result = null;
     }
+
+    /// <summary>Checks whether a collection directive consumes each scalar value immediately.</summary>
+    /// <param name="member">The member receiving the scalar.</param>
+    /// <returns>Whether the scalar should be applied without an EndMember boundary.</returns>
+    private static bool IsImmediateCollectionDirective(XamlMember member) => member?.IsDirective == true &&
+        (member.Type.IsCollection || member.Type.IsDictionary) &&
+        (member == XamlLanguage.Items || member == XamlLanguage.Arguments || member == XamlLanguage.PositionalParameters);
 
     /// <summary>Validates the position of a scalar node.</summary>
     /// <param name="value">The proposed scalar value.</param>
