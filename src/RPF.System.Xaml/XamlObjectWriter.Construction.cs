@@ -33,6 +33,7 @@ public partial class XamlObjectWriter
         }
 
         BeginInitialization(frame);
+        SetInstanceBaseUri(frame);
         OnAfterBeginInit(frame.Instance);
     }
 
