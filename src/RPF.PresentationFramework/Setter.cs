@@ -118,6 +118,14 @@ public class Setter : SetterBase, ISupportInitialize
             return;
         }
 
+        if (eventArgs.MarkupExtension is StaticResourceExtension staticResource)
+        {
+            // Resolve immediately because deferred resource references are unavailable in this foundation.
+            setter.Value = staticResource.ProvideValue(eventArgs.ServiceProvider);
+            eventArgs.Handled = true;
+            return;
+        }
+
         if (eventArgs.MarkupExtension is not (DynamicResourceExtension or Data.BindingBase))
         {
             return;

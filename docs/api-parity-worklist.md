@@ -15,6 +15,11 @@ selected passing cases. These strict builds and focused receipts establish the s
 contracts only. Template/theme/system resource lookup, FCE implicit styles and broader
 XAML/BAML and platform compatibility remain open.
 
+The [StaticResource markup section](compatibility-receipts/static47/README.md) adds
+the public extension, real writer ambient lookup and Setter receiver support.
+All 488 selected cases pass. Deferred references, template ambient resources,
+system/theme resources and BAML prefetch remain open.
+
 The [paragraph/source contracts and native DPI section](validation/text-paragraph-source-2026-10-22/README.md)
 adds TextParagraphProperties, TextMarkerProperties and TextSource, including virtual
 paragraph defaults and a Rust-backed system-scale bootstrap for text construction.
