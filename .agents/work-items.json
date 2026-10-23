@@ -287,7 +287,7 @@
     {
       "id": "collection-view-legacy-changes",
       "priority": 2,
-      "status": "ready",
+      "status": "complete",
       "title": "Match retained protected CollectionView logging APIs",
       "source": "Pinned WPF reference exposes ClearChangeLog, OnBeginChangeLogging and UpdatedOutsideDispatcher",
       "dependsOn": [
@@ -297,6 +297,28 @@
         "src/RPF.PresentationFramework/Data/CollectionView.LegacyChanges.cs",
         "tests/RPF.Presentation.Tests/CollectionViewLegacyChangesTests.cs",
         "docs/compatibility-receipts/legacy110/"
+      ],
+      "completion": {
+        "commit": "ca96906a9e767bcfaabe96539d0ac51a5be4e1a6",
+        "summary": "Matched retained protected collection view logging members",
+        "tests": "Linux x64 net10.0 strict framework and test builds zero warnings/errors; 1606 direct TUnit aggregate cases passed with zero failures/skips, including three new metadata and behavior cases. Exact pinned API obsolete metadata checked; two scoped SST2310 compatibility suppressions. No full WPF or AOT claim.",
+        "completedUtc": "2026-10-23T23:39:47.4434797\u002B00:00",
+        "owner": "codex-legacy110-20261024"
+      }
+    },
+    {
+      "id": "collection-view-registration-events",
+      "priority": 2,
+      "status": "ready",
+      "title": "Implement canonical collection and cached-view registration events",
+      "source": "Missing BindingOperations producer events require shared collection records and cached view lifecycle",
+      "dependsOn": [
+        "collection-view-notification-queue"
+      ],
+      "scopes": [
+        "src/RPF.PresentationFramework/Data/",
+        "tests/RPF.Presentation.Tests/",
+        "docs/compatibility-receipts/events111/"
       ]
     }
   ]
