@@ -1,11 +1,16 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Buffers;
+
 namespace RPF.Wpf.Skia;
 
 /// <summary>Shares fallback selection and positioned glyphs across measurement and drawing.</summary>
 internal sealed class SkiaTextLayout : IDisposable
 {
+    /// <summary>Bounds stack storage for temporary glyph data.</summary>
+    private const int StackGlyphCapacity = 256;
+
     /// <summary>Owns temporary fallback faces after the process cache reaches capacity.</summary>
     private readonly List<SKTypeface> _ownedFaces = [];
 
@@ -108,40 +113,64 @@ internal sealed class SkiaTextLayout : IDisposable
     /// <returns>The union of visible glyph bounds, or an empty rectangle when no glyph paints ink.</returns>
     internal Rect GetInkBounds(double fontSize)
     {
-        var result = Rect.Empty;
-        foreach (var run in _runs)
+        var capacity = GetMaximumGlyphCount();
+        ushort[]? rentedGlyphs = null;
+        SKRect[]? rentedBounds = null;
+        Span<ushort> glyphBuffer = capacity <= StackGlyphCapacity ? stackalloc ushort[capacity] : rentedGlyphs = ArrayPool<ushort>.Shared.Rent(capacity);
+        Span<SKRect> boundsBuffer = capacity <= StackGlyphCapacity ? stackalloc SKRect[capacity] : Span<SKRect>.Empty;
+        try
         {
-            if (run.Result.Codepoints.Length == 0)
+            if (capacity > StackGlyphCapacity)
             {
-                continue;
+                rentedBounds = ArrayPool<SKRect>.Shared.Rent(capacity);
+                boundsBuffer = rentedBounds;
             }
 
-            using var font = new SKFont(run.Face, (float)fontSize);
-            var glyphs = new ushort[run.Result.Codepoints.Length];
-            for (var index = 0; index < glyphs.Length; index++)
+            var result = Rect.Empty;
+            foreach (var run in _runs)
             {
-                glyphs[index] = checked((ushort)run.Result.Codepoints[index]);
-            }
-
-            _ = font.GetGlyphWidths(glyphs, out var bounds);
-            for (var index = 0; index < bounds.Length; index++)
-            {
-                var ink = bounds[index];
-                if (ink.IsEmpty)
+                var count = run.Result.Codepoints.Length;
+                if (count == 0)
                 {
                     continue;
                 }
 
-                var position = run.Result.Points[index];
-                result.Union(new Rect(
-                    run.X + position.X + ink.Left,
-                    Ascent + position.Y + ink.Top,
-                    ink.Width,
-                    ink.Height));
+                using var font = new SKFont(run.Face, (float)fontSize);
+                var glyphs = glyphBuffer[..count];
+                CopyGlyphs(run, glyphs);
+                var bounds = boundsBuffer[..count];
+                font.GetGlyphWidths(glyphs, Span<float>.Empty, bounds);
+                for (var index = 0; index < bounds.Length; index++)
+                {
+                    var ink = bounds[index];
+                    if (ink.IsEmpty)
+                    {
+                        continue;
+                    }
+
+                    var position = run.Result.Points[index];
+                    result.Union(new Rect(
+                        run.X + position.X + ink.Left,
+                        Ascent + position.Y + ink.Top,
+                        ink.Width,
+                        ink.Height));
+                }
+            }
+
+            return result;
+        }
+        finally
+        {
+            if (rentedGlyphs is not null)
+            {
+                ArrayPool<ushort>.Shared.Return(rentedGlyphs);
+            }
+
+            if (rentedBounds is not null)
+            {
+                ArrayPool<SKRect>.Shared.Return(rentedBounds);
             }
         }
-
-        return result;
     }
 
     /// <summary>Draws the exact glyph positions used for measurement.</summary>
@@ -152,24 +181,45 @@ internal sealed class SkiaTextLayout : IDisposable
     /// <param name="paint">The foreground paint.</param>
     internal void Draw(SKCanvas canvas, float x, float y, float fontSize, SKPaint paint)
     {
-        foreach (var run in _runs)
+        var capacity = GetMaximumGlyphCount();
+        ushort[]? rentedGlyphs = null;
+        Span<ushort> glyphBuffer = capacity <= StackGlyphCapacity ? stackalloc ushort[capacity] : rentedGlyphs = ArrayPool<ushort>.Shared.Rent(capacity);
+        try
         {
-            if (run.Result.Codepoints.Length == 0)
+            foreach (var run in _runs)
             {
-                continue;
-            }
+                var count = run.Result.Codepoints.Length;
+                if (count == 0)
+                {
+                    continue;
+                }
 
-            using var font = new SKFont(run.Face, fontSize);
-            using var builder = new SKTextBlobBuilder();
-            var glyphs = new ushort[run.Result.Codepoints.Length];
-            for (var index = 0; index < glyphs.Length; index++)
+                using var font = new SKFont(run.Face, fontSize);
+                using var builder = new SKTextBlobBuilder();
+                var glyphs = glyphBuffer[..count];
+                CopyGlyphs(run, glyphs);
+                builder.AddPositionedRun(glyphs, font, run.Result.Points);
+                using var blob = builder.Build();
+                canvas.DrawText(blob, x + (float)run.X, y + Ascent, paint);
+            }
+        }
+        finally
+        {
+            if (rentedGlyphs is not null)
             {
-                glyphs[index] = checked((ushort)run.Result.Codepoints[index]);
+                ArrayPool<ushort>.Shared.Return(rentedGlyphs);
             }
+        }
+    }
 
-            builder.AddPositionedRun(glyphs, font, run.Result.Points);
-            using var blob = builder.Build();
-            canvas.DrawText(blob, x + (float)run.X, y + Ascent, paint);
+    /// <summary>Copies shaped glyph identifiers without changing checked conversion behavior.</summary>
+    /// <param name="run">The positioned native run.</param>
+    /// <param name="glyphs">The temporary glyph destination.</param>
+    private static void CopyGlyphs(in ShapedRun run, Span<ushort> glyphs)
+    {
+        for (var index = 0; index < glyphs.Length; index++)
+        {
+            glyphs[index] = checked((ushort)run.Result.Codepoints[index]);
         }
     }
 
@@ -190,6 +240,19 @@ internal sealed class SkiaTextLayout : IDisposable
 
         offsets.Add(bytes, characters);
         return offsets;
+    }
+
+    /// <summary>Finds the scratch capacity shared by all runs without retaining drawing data during measurement.</summary>
+    /// <returns>The largest shaped run's glyph count.</returns>
+    private int GetMaximumGlyphCount()
+    {
+        var count = 0;
+        foreach (var run in _runs)
+        {
+            count = Math.Max(count, run.Result.Codepoints.Length);
+        }
+
+        return count;
     }
 
     /// <summary>Builds a shaped layout.</summary>

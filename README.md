@@ -1,5 +1,7 @@
 # Reactive Presentation Foundation (RPF)
 
+The [.NET 10/11 optimization and validation record](docs/optimization-net10-net11-2026-10-23.md) covers the current target matrix, bounded text-rendering allocations, retained-rendering fixes and verified Native AOT core tests.
+
 The [client-side provider description](docs/client-side-provider-description.md) adds the complete managed struct and callback contract: four-target builds, 22 focused cases, exact public reference/runtime metadata and 100% executable line and branch coverage pass.
 
 The [resize and packaging event data](docs/guides/simple-event-carriers.md) add two payload classes and their delegates, with exact public reference/runtime metadata, typed caller checks and complete executable line coverage. Official PresentationCore behavior remains unverified because its module initializer requires DirectWriteForwarder on this Linux host.
@@ -42,7 +44,7 @@ RPF lets WPF application and control-library source select Microsoft WPF on Wind
 | Browser | Provider-backed WebBrowser, navigation, input, tabs/popups, script and selected WebGL/WebAudio scenarios | [Browser deployment and limits](docs/consumer/browser-media-and-3d.md) |
 | Media and 3D | Provider-backed transport/clocks, MediaElement, Media3D scene/math contracts, picking and optional Vulkan viewport rendering | [Media and 3D](docs/consumer/browser-media-and-3d.md) |
 | Reactive APIs | ReactiveProperty storage, effective-value/event streams and dispatcher-backed ReactiveUI.Primitives `ISequencer` | [Reactive programming](docs/consumer/reactive-programming.md) |
-| Developer workflow | SDK selection, .NET 8–11 assets, RID publishing, local packages, native WPF design-time route and Rider/VS Code preview plugins | [Platforms and frameworks](docs/consumer/platforms-and-targeting.md), [editors/designers](docs/consumer/designers-and-mobile.md) |
+| Developer workflow | SDK selection, .NET 10/11 assets, RID publishing, local packages, native WPF design-time route and Rider/VS Code preview plugins | [Platforms and frameworks](docs/consumer/platforms-and-targeting.md), [editors/designers](docs/consumer/designers-and-mobile.md) |
 
 ### In development or awaiting validation
 
@@ -271,7 +273,7 @@ The [automation enum foundation](docs/automation-enums.md) adds six canonical WP
 | Task | Guide |
 | --- | --- |
 | Start an app or switch an existing WPF app/library SDK | [Getting started and migration](docs/consumer/getting-started.md) |
-| Choose Windows native or portable, OS, RID and .NET 8–11 targets | [Platforms and targeting](docs/consumer/platforms-and-targeting.md) |
+| Choose Windows native or portable, OS, RID and .NET 10/11 targets | [Platforms and targeting](docs/consumer/platforms-and-targeting.md) |
 | Build, run and publish a distribution | [Build and publish](docs/consumer/build-and-publish.md) |
 | Select packages, SDK properties or compatible vendor replacements | [SDK and packages](docs/consumer/sdk-and-packages.md) |
 | Use controls, runtime bindings, resources, styles and templates | [Controls and XAML](docs/consumer/controls-and-xaml.md) |
@@ -298,7 +300,7 @@ Resolve `RPF.Sdk` at the actual version from your package set using a local/veri
 </Project>
 ```
 
-On Windows this selects Microsoft WPF. Use `-p:RPFBackend=Portable` to check the portable runtime on Windows; Linux selects Portable automatically for this source TFM. Install the .NET 10 runtime for the packaged XAML compiler even when the application targets .NET 8, 9 or 11. The repository SDK is pinned in [global.json](global.json). Follow [complete feed, SDK and migration instructions](docs/consumer/getting-started.md).
+On Windows this selects Microsoft WPF. Use `-p:RPFBackend=Portable` to check the portable runtime on Windows; Linux selects Portable automatically for this source TFM. Install the .NET 10 runtime for the packaged XAML compiler even when the application targets .NET 11. The repository SDK is pinned in [global.json](global.json). Follow [complete feed, SDK and migration instructions](docs/consumer/getting-started.md).
 
 ## Migrate an application or control library
 
@@ -310,7 +312,7 @@ See [selection rules and RID matrix](docs/consumer/platforms-and-targeting.md#ch
 
 ## Target frameworks and multiple TFMs
 
-See [.NET 8–11 and safe multi-target examples](docs/consumer/platforms-and-targeting.md#target-frameworks-and-multiple-tfms). Portable normalization strips a Windows TFM suffix, so avoid duplicate effective targets and shared generated output.
+See [.NET 10/11 and safe multi-target examples](docs/consumer/platforms-and-targeting.md#target-frameworks-and-multiple-tfms). Portable normalization strips a Windows TFM suffix, so avoid duplicate effective targets and shared generated output.
 
 ## Build, run and publish
 
