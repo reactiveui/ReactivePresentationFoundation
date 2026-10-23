@@ -39,17 +39,20 @@ public partial class XamlTypeMapper
         /// <summary>Protects the observed CLR namespace set.</summary>
         private readonly NamespaceLock _namespaceLock = new();
 
+        /// <summary>Descriptors for non-public types, including visibility denials.</summary>
+        private readonly Dictionary<Type, XamlType> _internalTypes = [];
+
         /// <summary>Initializes a new instance of the <see cref="MapperSchemaContext"/> class.</summary>
         /// <param name="mapper">The owning mapper.</param>
         internal MapperSchemaContext(XamlTypeMapper mapper) => _mapper = mapper;
 
         /// <summary>Shares WPF member descriptors for public CLR types.</summary>
         /// <param name="type">The CLR type to describe.</param>
-        /// <returns>The WPF descriptor for a public type, or this context's internal descriptor.</returns>
+        /// <returns>The WPF descriptor for a public type, or this mapper's visibility-aware descriptor.</returns>
         public override XamlType GetXamlType(Type type)
         {
             ArgumentNullException.ThrowIfNull(type);
-            return type.IsVisible ? WpfSharedXamlSchemaContext.Instance.GetXamlType(type) : base.GetXamlType(type);
+            return type.IsVisible ? WpfSharedXamlSchemaContext.Instance.GetXamlType(type) : GetInternalType(type, null);
         }
 
         /// <summary>Exports mappings that differ from ordinary reflected namespace mappings.</summary>
@@ -143,9 +146,14 @@ public partial class XamlTypeMapper
                 {
                     _ = _clrNamespaces.Add(xamlNamespace);
                 }
+
+                return base.GetXamlType(xamlNamespace, name, typeArguments);
             }
 
-            return base.GetXamlType(xamlNamespace, name, typeArguments);
+            XamlType reflected = WpfSharedXamlSchemaContext.Instance.GetXamlTypeInternal(xamlNamespace, name, typeArguments);
+            return reflected is { IsPublic: false, UnderlyingType: Type reflectedType }
+                ? GetInternalType(reflectedType, reflected)
+                : reflected;
         }
 
         /// <summary>Resolves an assembly through the mapper's registered path policy.</summary>
@@ -215,13 +223,45 @@ public partial class XamlTypeMapper
         private XamlType ResolveMapping(NamespaceMapEntry entry, string name, XamlType[] arguments)
         {
             string clrUri = $"clr-namespace:{entry.ClrNamespace};assembly={entry.AssemblyName}";
-            XamlType result = base.GetXamlType(clrUri, name, arguments);
-            if (result?.UnderlyingType is Type type)
-            {
-                _ = _mapper.ValidateVisibility(type);
-            }
-
-            return result;
+            return base.GetXamlType(clrUri, name, arguments);
         }
+
+        /// <summary>Gets the cached descriptor for a non-public type under this mapper's policy.</summary>
+        /// <param name="type">The CLR type.</param>
+        /// <param name="sharedType">An existing shared descriptor, when namespace reflection supplied one.</param>
+        /// <returns>The allowed masked descriptor or the shared descriptor.</returns>
+        private XamlType GetInternalType(Type type, XamlType sharedType)
+        {
+            lock (_namespaceLock)
+            {
+                if (_internalTypes.TryGetValue(type, out XamlType cached))
+                {
+                    return cached;
+                }
+
+                WpfSharedXamlSchemaContext.RequireRuntimeType(type);
+                XamlType result = IsInternalType(type) && _mapper.AllowInternalType(type)
+                    ? new VisibilityMaskingXamlType(type, WpfSharedXamlSchemaContext.Instance)
+                    : sharedType ?? WpfSharedXamlSchemaContext.Instance.GetXamlType(type);
+                _internalTypes.Add(type, result);
+                return result;
+            }
+        }
+    }
+
+    /// <summary>Reports an admitted non-public type as public to XAML visibility checks.</summary>
+    private sealed class VisibilityMaskingXamlType : XamlType
+    {
+        /// <summary>Initializes a new instance of the <see cref="VisibilityMaskingXamlType"/> class.</summary>
+        /// <param name="underlyingType">The admitted CLR type.</param>
+        /// <param name="schemaContext">The shared schema context.</param>
+        internal VisibilityMaskingXamlType(Type underlyingType, XamlSchemaContext schemaContext)
+            : base(underlyingType, schemaContext)
+        {
+        }
+
+        /// <summary>Reports the admitted type as public to XAML readers.</summary>
+        /// <returns>True.</returns>
+        protected override bool LookupIsPublic() => true;
     }
 }

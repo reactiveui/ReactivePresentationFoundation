@@ -26,7 +26,7 @@ The routed-event invoker registers delegate values with `AddHandler` on `UIEleme
 
 ## Mapper integration
 
-`XamlTypeMapper` uses its own schema context to honor explicit namespace mappings, mapper instructions, assembly paths, and visibility policy. For public CLR types, `MapperSchemaContext.GetXamlType(Type)` shares descriptors from `WpfSharedXamlSchemaContext`; non-visible types remain in the mapper-local base context. The mapper also exports explicit and processing-instruction namespace mappings (ordinary observed `clr-namespace:` URIs remain omitted by the pinned source guard) so the loader can place them on the root object's `XmlNamespaceMaps` property.
+`XamlTypeMapper` uses its own schema context to honor explicit namespace mappings, mapper instructions, assembly paths, and visibility policy. For public CLR types, `MapperSchemaContext.GetXamlType(Type)` shares descriptors from `WpfSharedXamlSchemaContext`. Non-public descriptors are cached per mapper: admitted internal types receive a plain `XamlType` that masks public visibility, while denied types retain their shared descriptor. The [visibility compatibility note](xaml-type-visibility-compatibility.md) describes reader and friend-assembly checks. The mapper also exports explicit and processing-instruction namespace mappings (ordinary observed `clr-namespace:` URIs remain omitted by the pinned source guard) so the loader can place them on the root object's `XmlNamespaceMaps` property.
 
 The loader recognizes both the XAML `Space` directive and the attached member backed by `XmlAttributeProperties.XmlSpaceProperty`. It records the setting on the current frame and applies it after object completion. A real XML regression checks the attached-property spelling through the shared schema.
 

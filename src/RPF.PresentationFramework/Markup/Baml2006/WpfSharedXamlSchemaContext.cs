@@ -49,6 +49,14 @@ internal sealed class WpfSharedXamlSchemaContext : XamlSchemaContext
         throw new ArgumentException("The type must be a runtime type.", nameof(type));
     }
 
+    /// <summary>Resolves namespace names through the shared reflection namespace cache.</summary>
+    /// <param name="xamlNamespace">The requested namespace.</param>
+    /// <param name="name">The local type name.</param>
+    /// <param name="typeArguments">The generic type arguments.</param>
+    /// <returns>The shared descriptor, or null when resolution fails.</returns>
+    internal XamlType GetXamlTypeInternal(string xamlNamespace, string name, params XamlType[] typeArguments)
+        => GetXamlType(xamlNamespace, name, typeArguments);
+
     /// <summary>Creates a descriptor for a CLR type not yet present in the cache.</summary>
     /// <param name="type">The CLR type to describe.</param>
     /// <returns>A WPF-aware descriptor.</returns>

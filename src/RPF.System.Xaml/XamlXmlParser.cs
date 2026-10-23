@@ -1,7 +1,6 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
-using System.Reflection;
 using System.Text;
 using System.Xaml.Schema;
 using System.Xml;
@@ -351,7 +350,7 @@ internal sealed partial class XamlXmlParser
         }
 
         SkipWhitespace(start.Scope.PreserveSpace);
-        foreach (var node in PropertyContent(start, member))
+        foreach (var node in PropertyContent(start, member, owner, isRoot))
         {
             yield return node;
         }
@@ -449,7 +448,17 @@ internal sealed partial class XamlXmlParser
     private XamlType ResolveType(string ns, string name, XamlType[] arguments, bool extension)
     {
         var type = extension ? _schema.GetXamlType(ns, $"{name}Extension", arguments) : null;
+        if (type?.IsVisibleTo(_settings.LocalAssembly) == false)
+        {
+            type = null;
+        }
+
         type ??= _schema.GetXamlType(ns, name, arguments);
+        if (type?.IsVisibleTo(_settings.LocalAssembly) == false)
+        {
+            type = null;
+        }
+
         return type ?? new XamlType(ns, name, arguments.Length == 0 ? null : arguments, _schema);
     }
 
@@ -486,12 +495,11 @@ internal sealed partial class XamlXmlParser
     private XamlMember VisibleMember(XamlType owner, string name, bool isRoot)
     {
         var member = owner.GetMember(name);
-        if (member is not null && (member.IsWritePublic || member.IsReadPublic))
-        {
-            return member;
-        }
-
-        return isRoot && _settings.AllowProtectedMembersOnRoot ? ProtectedMember(owner, name) : null;
+        Type accessingType = isRoot && _settings.AllowProtectedMembersOnRoot ? owner.UnderlyingType : null;
+        return member is not null && (member.IsWriteVisibleTo(_settings.LocalAssembly, accessingType) ||
+            ((member.IsReadOnly || member.Type?.IsUsableAsReadOnly == true) && member.IsReadVisibleTo(_settings.LocalAssembly, accessingType)))
+            ? member
+            : null;
     }
 
     /// <summary>Qualifies a local CLR namespace using the supplied local assembly.</summary>
@@ -790,19 +798,6 @@ internal sealed partial class XamlXmlParser
     /// <returns>The parsed or resolved result.</returns>
     private XmlLocation Location() => _xml is IXmlLineInfo info && info.HasLineInfo() ? new(info.LineNumber, info.LinePosition) : default;
 
-    /// <summary>Resolves a family-accessible reflected property using the schema cache.</summary>
-    /// <param name="owner">The schema type that owns the member.</param>
-    /// <param name="name">The local or qualified schema name.</param>
-    /// <returns>The parsed or resolved result.</returns>
-    private XamlMember ProtectedMember(XamlType owner, string name)
-    {
-        var property = owner.UnderlyingType?.GetProperty(name, BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
-        var accessor = property?.SetMethod;
-        return accessor is not null && (accessor.IsFamily || accessor.IsFamilyOrAssembly)
-            ? _schema.GetProperty(property)
-            : null;
-    }
-
     /// <summary>Resolves a qualified property name against its declaring type.</summary>
     /// <param name="owner">The schema type that owns the member.</param>
     /// <param name="ns">The namespace URI.</param>
@@ -866,10 +861,12 @@ internal sealed partial class XamlXmlParser
     /// <summary>Emits scalar or collection contents within a nonempty property element.</summary>
     /// <param name="start">The captured opening XML token.</param>
     /// <param name="member">The schema member to emit.</param>
+    /// <param name="owner">The type owning the property element.</param>
+    /// <param name="isRoot">Whether the property belongs to the document root.</param>
     /// <returns>The parsed or resolved result.</returns>
-    private IEnumerable<XamlBufferNode> PropertyContent(XmlToken start, XamlMember member)
+    private IEnumerable<XamlBufferNode> PropertyContent(XmlToken start, XamlMember member, XamlType owner, bool isRoot)
     {
-        var collection = IsCollection(member.Type) && HasContent() && !IsExplicitCollectionValue(member);
+        var collection = IsCollection(member.Type) && HasContent() && !IsExplicitCollectionValue(member, owner, isRoot);
         if (collection)
         {
             yield return Node(XamlNodeType.GetObject, null, _token.Location);
@@ -897,10 +894,13 @@ internal sealed partial class XamlXmlParser
 
     /// <summary>Checks whether a property element supplies its writable collection as an object value.</summary>
     /// <param name="member">The property receiving the collection.</param>
+    /// <param name="owner">The type owning the property element.</param>
+    /// <param name="isRoot">Whether the property belongs to the document root.</param>
     /// <returns>Whether the next element is a collection value rather than an item.</returns>
-    private bool IsExplicitCollectionValue(XamlMember member)
+    private bool IsExplicitCollectionValue(XamlMember member, XamlType owner, bool isRoot)
     {
-        if (!member.IsWritePublic || _token.Kind != XmlNodeType.Element)
+        Type accessingType = isRoot && _settings.AllowProtectedMembersOnRoot ? owner.UnderlyingType : null;
+        if (!member.IsWriteVisibleTo(_settings.LocalAssembly, accessingType) || _token.Kind != XmlNodeType.Element)
         {
             return false;
         }

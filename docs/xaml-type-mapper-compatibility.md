@@ -17,6 +17,10 @@ assembly search list. The containing assembly supplies each attribute's identity
 A mapper-aware System.Xaml schema context supports live processing instructions,
 explicit namespace maps, visibility policy and registered assembly paths. This
 provides actual parser resolution rather than aliasing a different XamlReader API.
+Allowed internal types now use the pinned source's plain visibility-masking
+descriptor, with both allowed and denied descriptors cached per mapper. Ordinary
+readers apply local/friend assembly checks before accepting a non-public type;
+see [the visibility note](xaml-type-visibility-compatibility.md) for scope and receipts.
 
 Scope: declaration matching is not complete runtime or binary compatibility.
 The legacy BAML serializer/member tables and BAML-driven namespace-cache population
