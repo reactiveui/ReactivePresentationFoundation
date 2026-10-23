@@ -1,0 +1,183 @@
+// Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
+// Chris Pulman and contributors licenses this file to you under the MIT license.
+// See the LICENSE file in the project root for full license information.
+using System.Reflection;
+
+namespace System.Windows.Data;
+
+/// <summary>Stores collection synchronization registrations belonging to the calling thread.</summary>
+internal sealed class CollectionSynchronizationRegistry
+{
+    /// <summary>Matches the thread-local lifetime of the WPF data-binding engine.</summary>
+    [ThreadStatic]
+    private static CollectionSynchronizationRegistry? _current;
+
+    /// <summary>Indexes registrations by weak collection identity.</summary>
+    private readonly Dictionary<WeakCollectionKey, SynchronizationInfo> _registrations = [];
+
+    /// <summary>Gets the registry associated with the calling thread.</summary>
+    internal static CollectionSynchronizationRegistry Current => _current ??= new();
+
+    /// <summary>Replaces the synchronization information for a collection.</summary>
+    /// <param name="collection">The collection identity.</param>
+    /// <param name="context">The lock object or weak callback context.</param>
+    /// <param name="callback">The callback, or null for monitor synchronization.</param>
+    internal void Register(IEnumerable collection, object? context, CollectionSynchronizationCallback? callback)
+    {
+        RemoveCollectedCollections();
+        _registrations[new(collection)] = new(context, callback);
+    }
+
+    /// <summary>Runs an access under the synchronization registered on the calling thread.</summary>
+    /// <param name="collection">The collection identity, which may be null.</param>
+    /// <param name="accessMethod">The application access action.</param>
+    /// <param name="writeAccess">Whether the action modifies the collection.</param>
+    internal void AccessCollection(IEnumerable? collection, Action? accessMethod, bool writeAccess) =>
+        GetSynchronizationInfo(collection).AccessCollection(collection, accessMethod, writeAccess);
+
+    /// <summary>Gets the current registration, or the unsynchronized default.</summary>
+    /// <param name="collection">The collection identity, which may be null.</param>
+    /// <returns>The registration snapshot.</returns>
+    internal SynchronizationInfo GetSynchronizationInfo(IEnumerable? collection) =>
+        _registrations.TryGetValue(new(collection), out var information) ? information : default;
+
+    /// <summary>Removes keys whose collections have been collected.</summary>
+    private void RemoveCollectedCollections()
+    {
+        List<WeakCollectionKey>? collected = null;
+        foreach (var key in _registrations.Keys)
+        {
+            if (key.Target is null)
+            {
+                (collected ??= []).Add(key);
+            }
+        }
+
+        if (collected is null)
+        {
+            return;
+        }
+
+        foreach (var key in collected)
+        {
+            _ = _registrations.Remove(key);
+        }
+    }
+
+    /// <summary>Captures one synchronization policy without retaining application callback owners.</summary>
+    internal readonly record struct SynchronizationInfo
+    {
+        /// <summary>Distinguishes a static callback from a collected callback target.</summary>
+        private static readonly object StaticCallbackTarget = new();
+
+        /// <summary>Retains the sentinel weak reference without retaining application targets.</summary>
+        private static readonly WeakReference StaticCallbackReference = new(StaticCallbackTarget);
+
+        /// <summary>Stores a strong monitor object or a weak callback context.</summary>
+        private readonly object? _context;
+
+        /// <summary>Retains the callback method independently of its application target.</summary>
+        private readonly MethodInfo? _callbackMethod;
+
+        /// <summary>References the callback target weakly, or references the static sentinel.</summary>
+        private readonly WeakReference? _callbackTarget;
+
+        /// <summary>Initializes a new instance of the <see cref="SynchronizationInfo"/> struct.</summary>
+        /// <param name="context">The monitor object or callback context.</param>
+        /// <param name="callback">The callback, or null for monitor synchronization.</param>
+        internal SynchronizationInfo(object? context, CollectionSynchronizationCallback? callback)
+        {
+            if (callback is null)
+            {
+                _context = context;
+                _callbackMethod = null;
+                _callbackTarget = null;
+            }
+            else
+            {
+                _context = new WeakReference(context);
+                _callbackMethod = callback.Method;
+                _callbackTarget = callback.Target is { } target ? new(target) : StaticCallbackReference;
+            }
+        }
+
+        /// <summary>Invokes the application policy or directly acquires its monitor.</summary>
+        /// <param name="collection">The collection passed back to the callback.</param>
+        /// <param name="accessMethod">The access action passed back to the callback.</param>
+        /// <param name="writeAccess">Whether the access modifies the collection.</param>
+        internal void AccessCollection(IEnumerable? collection, Action? accessMethod, bool writeAccess)
+        {
+            if (_callbackMethod is not null)
+            {
+                var callbackTarget = _callbackTarget!.Target ?? throw new InvalidOperationException(
+                    $"Synchronization callback for '{collection}' collection is no longer available.\\n This could happen if the callback is an anonymous method.");
+                var target = ReferenceEquals(_callbackTarget, StaticCallbackReference) ? null : callbackTarget;
+                var context = _context is WeakReference reference ? reference.Target : _context;
+                _ = _callbackMethod.Invoke(target, [collection, context, accessMethod, writeAccess]);
+            }
+            else if (_context is not null)
+            {
+                lock (_context)
+                {
+                    accessMethod!();
+                }
+            }
+            else
+            {
+                accessMethod!();
+            }
+        }
+    }
+
+    /// <summary>Preserves weak collection identity and the canonical virtual hash-code lookup.</summary>
+    private readonly struct WeakCollectionKey : IEquatable<WeakCollectionKey>
+    {
+        /// <summary>The canonical hash used for null lookup keys.</summary>
+        private const int NullHashCode = 314_159;
+
+        /// <summary>References the collection without extending its lifetime.</summary>
+        private readonly WeakReference _reference;
+
+        /// <summary>Stores the collection hash calculated when this lookup key was created.</summary>
+        private readonly int _hashCode;
+
+        /// <summary>Initializes a new instance of the <see cref="WeakCollectionKey"/> struct.</summary>
+        /// <param name="collection">The collection identity.</param>
+        internal WeakCollectionKey(IEnumerable? collection)
+        {
+            _reference = new(collection);
+            _hashCode = collection?.GetHashCode() ?? NullHashCode;
+        }
+
+        /// <summary>Gets the currently live collection.</summary>
+        internal object? Target => _reference.Target;
+
+        /// <summary>Compares two weak collection identities.</summary>
+        /// <param name="left">The first identity.</param>
+        /// <param name="right">The second identity.</param>
+        /// <returns>Whether both identities match.</returns>
+        public static bool operator ==(WeakCollectionKey left, WeakCollectionKey right) => left.Equals(right);
+
+        /// <summary>Compares two weak collection identities for inequality.</summary>
+        /// <param name="left">The first identity.</param>
+        /// <param name="right">The second identity.</param>
+        /// <returns>Whether the identities differ.</returns>
+        public static bool operator !=(WeakCollectionKey left, WeakCollectionKey right) => !left.Equals(right);
+
+        /// <inheritdoc/>
+        public bool Equals(WeakCollectionKey other)
+        {
+            var target = Target;
+            var otherTarget = other.Target;
+            return target is not null && otherTarget is not null
+                ? ReferenceEquals(target, otherTarget)
+                : ReferenceEquals(_reference, other._reference);
+        }
+
+        /// <inheritdoc/>
+        public override bool Equals(object? obj) => obj is WeakCollectionKey other && Equals(other);
+
+        /// <inheritdoc/>
+        public override int GetHashCode() => _hashCode;
+    }
+}
