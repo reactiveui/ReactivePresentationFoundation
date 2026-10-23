@@ -53,6 +53,18 @@ public sealed class RuntimeXamlServicesTests
     /// <summary>The replacement offset supplied to a runtime attachable-property binding.</summary>
     private const double UpdatedOffset = 27.75;
 
+    /// <summary>The explicit collection effect's starting index.</summary>
+    private const int ExplicitEffectStart = 2;
+
+    /// <summary>The explicit collection effect's character count.</summary>
+    private const int ExplicitEffectCount = 3;
+
+    /// <summary>The direct collection effect's starting index.</summary>
+    private const int DirectEffectStart = 4;
+
+    /// <summary>The direct collection effect's character count.</summary>
+    private const int DirectEffectCount = 5;
+
     /// <summary>Runtime loading resolves the WPF presentation namespace and implicit panel children.</summary>
     /// <returns>The asynchronous assertion task.</returns>
     [Test]
@@ -71,6 +83,68 @@ public sealed class RuntimeXamlServicesTests
         var serialized = XamlServices.Save(original);
         var result = XamlServices.Parse(serialized);
         await AssertGraph(result);
+    }
+
+    /// <summary>Explicit collection values and direct items both load into a text-effects property.</summary>
+    /// <returns>The asynchronous assertion task.</returns>
+    [Test]
+    public async Task ParseTextEffectsCollectionPropertyForms()
+    {
+        const string explicitCollection = """
+            <TextBlock xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation">
+              <TextBlock.TextEffects>
+                <TextEffectCollection>
+                  <TextEffect PositionStart="2" PositionCount="3" />
+                </TextEffectCollection>
+              </TextBlock.TextEffects>
+            </TextBlock>
+            """;
+        const string directItems = """
+            <TextBlock xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation">
+              <TextBlock.TextEffects>
+                <TextEffect PositionStart="4" PositionCount="5" />
+              </TextBlock.TextEffects>
+            </TextBlock>
+            """;
+        var explicitBlock = (TextBlock)XamlServices.Parse(explicitCollection);
+        var directBlock = (TextBlock)XamlServices.Parse(directItems);
+
+        await Assert.That(explicitBlock.TextEffects.Count).IsEqualTo(1);
+        await Assert.That(explicitBlock.TextEffects[0].PositionStart).IsEqualTo(ExplicitEffectStart);
+        await Assert.That(explicitBlock.TextEffects[0].PositionCount).IsEqualTo(ExplicitEffectCount);
+        await Assert.That(directBlock.TextEffects.Count).IsEqualTo(1);
+        await Assert.That(directBlock.TextEffects[0].PositionStart).IsEqualTo(DirectEffectStart);
+        await Assert.That(directBlock.TextEffects[0].PositionCount).IsEqualTo(DirectEffectCount);
+    }
+
+    /// <summary>A null markup extension replaces a writable collection rather than becoming its item.</summary>
+    /// <returns>The asynchronous assertion task.</returns>
+    [Test]
+    public async Task ParseNullTextEffectsCollectionValue()
+    {
+        const string markup = """
+            <TextBlock xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                       xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+              <TextBlock.TextEffects><x:Null /></TextBlock.TextEffects>
+            </TextBlock>
+            """;
+        var block = (TextBlock)XamlServices.Parse(markup);
+        await Assert.That(block.ReadLocalValue(TextBlock.TextEffectsProperty)).IsNull();
+    }
+
+    /// <summary>An empty explicit collection is assigned as a local property value.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task ParseEmptyTextEffectsCollectionValue()
+    {
+        const string markup = """
+            <TextBlock xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation">
+              <TextBlock.TextEffects><TextEffectCollection /></TextBlock.TextEffects>
+            </TextBlock>
+            """;
+        var block = (TextBlock)XamlServices.Parse(markup);
+        await Assert.That(block.ReadLocalValue(TextBlock.TextEffectsProperty)).IsTypeOf<TextEffectCollection>();
+        await Assert.That(block.TextEffects.Count).IsEqualTo(0);
     }
 
     /// <summary>Runtime XAML resolves an attachable setter member to its dependency-property identifier before providing a binding.</summary>

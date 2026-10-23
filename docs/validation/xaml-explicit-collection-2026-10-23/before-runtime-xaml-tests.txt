@@ -1,0 +1,30 @@
+failed SaveAndParseRoundTripsPresentationGraph (265ms)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] XamlObjectWriterException: Add value to collection of type 'System.Windows.Media.TextEffectCollection' threw an exception.
+    at System.Xaml.XamlObjectWriter.AddItem(ObjectFrame frame, Object key, Object value) in /home/engineer/.copilot/repos/ReactivePresentationFoundation/src/RPF.System.Xaml/XamlObjectWriter.Directives.cs:78
+    at System.Xaml.XamlObjectWriter.AssignDirective(ObjectFrame frame, XamlMember member, Object value, Object key) in /home/engineer/.copilot/repos/ReactivePresentationFoundation/src/RPF.System.Xaml/XamlObjectWriter.Directives.cs:34
+    at System.Xaml.XamlObjectWriter.AssignMember(ObjectFrame frame, XamlMember member, Object value, Object key) in /home/engineer/.copilot/repos/ReactivePresentationFoundation/src/RPF.System.Xaml/XamlObjectWriter.Values.cs:100
+    at System.Xaml.XamlObjectWriter.AttachObject(ObjectFrame parent, ObjectFrame child, Object value) in /home/engineer/.copilot/repos/ReactivePresentationFoundation/src/RPF.System.Xaml/XamlObjectWriter.Completion.cs:164
+    at System.Xaml.XamlObjectWriter.CompleteObject(ObjectFrame frame) in /home/engineer/.copilot/repos/ReactivePresentationFoundation/src/RPF.System.Xaml/XamlObjectWriter.Completion.cs:78
+    at System.Xaml.XamlObjectWriter.WriteEndObject() in /home/engineer/.copilot/repos/ReactivePresentationFoundation/src/RPF.System.Xaml/XamlObjectWriter.Completion.cs:42
+    at System.Xaml.XamlWriter.WriteNode(XamlReader reader) in /home/engineer/.copilot/repos/ReactivePresentationFoundation/src/RPF.System.Xaml/XamlWriter.cs:89
+    at System.Xaml.XamlServices.Transform(XamlReader xamlReader, XamlWriter xamlWriter, Boolean closeWriter) in /home/engineer/.copilot/repos/ReactivePresentationFoundation/src/RPF.System.Xaml/XamlServices.cs:116
+    at System.Xaml.XamlServices.Transform(XamlReader xamlReader, XamlWriter xamlWriter) in /home/engineer/.copilot/repos/ReactivePresentationFoundation/src/RPF.System.Xaml/XamlServices.cs:94
+    at System.Xaml.XamlServices.Load(XamlReader xamlReader) in /home/engineer/.copilot/repos/ReactivePresentationFoundation/src/RPF.System.Xaml/XamlServices.cs:86
+    at System.Xaml.XamlServices.Parse(String xaml) in /home/engineer/.copilot/repos/ReactivePresentationFoundation/src/RPF.System.Xaml/XamlServices.cs:33
+    at RPF.Presentation.Tests.RuntimeXamlServicesTests.SaveAndParseRoundTripsPresentationGraph() in /home/engineer/.copilot/repos/ReactivePresentationFoundation/tests/RPF.Presentation.Tests/RuntimeXamlServicesTests.cs:72
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+  --->  System.ArgumentException: The collection entry has an incompatible type.
+    at System.Windows.Media.TextEffectCollection.Cast(Object value) in /home/engineer/.copilot/repos/ReactivePresentationFoundation/src/RPF.PresentationCore/Media/TextEffectCollection.cs:355
+    at System.Windows.Media.TextEffectCollection.System.Collections.IList.Add(Object value) in /home/engineer/.copilot/repos/ReactivePresentationFoundation/src/RPF.PresentationCore/Media/TextEffectCollection.cs:240
+    at System.Xaml.Schema.XamlTypeInvoker.AddToCollection(Object instance, Object item) in /home/engineer/.copilot/repos/ReactivePresentationFoundation/src/RPF.System.Xaml/Schema/XamlTypeInvoker.cs:56
+    at System.Xaml.XamlObjectWriter.AddItem(ObjectFrame frame, Object key, Object value) in /home/engineer/.copilot/repos/ReactivePresentationFoundation/src/RPF.System.Xaml/XamlObjectWriter.Directives.cs:72
+
+  In process file artifacts produced:
+    - /tmp/rpf-solid-brush-RuntimeXamlServicesTests/RPF.Presentation.Tests-linux-net10.0-report.html
+
+Test run summary: Failed! - /home/engineer/.copilot/repos/ReactivePresentationFoundation/tests/RPF.Presentation.Tests/bin/Debug/net10.0/RPF.Presentation.Tests.dll (net10.0|x64)
+  total: 6
+  failed: 1
+  succeeded: 5
+  skipped: 0
+  duration: 831ms

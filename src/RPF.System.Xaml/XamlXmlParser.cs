@@ -869,7 +869,7 @@ internal sealed partial class XamlXmlParser
     /// <returns>The parsed or resolved result.</returns>
     private IEnumerable<XamlBufferNode> PropertyContent(XmlToken start, XamlMember member)
     {
-        var collection = IsCollection(member.Type) && HasContent();
+        var collection = IsCollection(member.Type) && HasContent() && !IsExplicitCollectionValue(member);
         if (collection)
         {
             yield return Node(XamlNodeType.GetObject, null, _token.Location);
@@ -893,6 +893,21 @@ internal sealed partial class XamlXmlParser
 
         yield return Node(XamlNodeType.EndMember, null, _token.Location);
         yield return Node(XamlNodeType.EndObject, null, _token.Location);
+    }
+
+    /// <summary>Checks whether a property element supplies its writable collection as an object value.</summary>
+    /// <param name="member">The property receiving the collection.</param>
+    /// <returns>Whether the next element is a collection value rather than an item.</returns>
+    private bool IsExplicitCollectionValue(XamlMember member)
+    {
+        if (!member.IsWritePublic || _token.Kind != XmlNodeType.Element)
+        {
+            return false;
+        }
+
+        var valueType = ResolveObjectType(_token);
+        return valueType.CanAssignTo(member.Type) ||
+            (valueType.IsMarkupExtension && valueType != XamlLanguage.Array && !_token.HasAttribute(XamlLanguage.Xaml2006Namespace, "Key"));
     }
 
     /// <summary>Emits one implicit member and its scalar, object or collection content.</summary>

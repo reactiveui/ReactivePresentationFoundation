@@ -1,0 +1,41 @@
+{
+  "total": 47,
+  "results": [
+    {
+      "name": "rpf-xaml23-RenderTextOptionsXamlTests",
+      "total": 1,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "rpf-xaml23-RichXamlCodecTests",
+      "total": 21,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "rpf-xaml23-RuntimeXamlServicesTests",
+      "total": 9,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "rpf-xaml23-TextEffectCollectionTests",
+      "total": 8,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "rpf-xaml23-TiledBrushXamlTests",
+      "total": 1,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "rpf-xaml23-XamlSourceInfoTests",
+      "total": 7,
+      "failed": 0,
+      "skipped": 0
+    }
+  ]
+}
