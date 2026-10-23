@@ -26,6 +26,10 @@ callback authority, and cache-aware deep-tree lookup. All 57 selected groups pas
 Theme/template boundaries, initialization timing and full FCE trigger behavior
 remain open.
 
+The [lifecycle event metadata section](compatibility-receipts/lifecycle50/README.md)
+registers Loaded/Unloaded with canonical owner/handler metadata and verifies the
+existing generated CLR event delegates. Ten focused lifecycle/template groups pass.
+
 The [paragraph/source contracts and native DPI section](validation/text-paragraph-source-2026-10-22/README.md)
 adds TextParagraphProperties, TextMarkerProperties and TextSource, including virtual
 paragraph defaults and a Rust-backed system-scale bootstrap for text construction.

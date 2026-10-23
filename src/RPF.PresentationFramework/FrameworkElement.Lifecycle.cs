@@ -7,10 +7,20 @@ namespace System.Windows;
 public partial class FrameworkElement
 {
     /// <summary>Identifies the event raised when an element is loaded for presentation.</summary>
-    public static readonly RoutedEvent LoadedEvent = new(nameof(Loaded), RoutingStrategy.Direct);
+#nullable disable annotations
+    public static readonly RoutedEvent LoadedEvent = EventManager.RegisterRoutedEvent(
+        nameof(Loaded),
+        RoutingStrategy.Direct,
+        typeof(RoutedEventHandler),
+        typeof(FrameworkElement));
 
     /// <summary>Identifies the event raised when an element leaves presentation.</summary>
-    public static readonly RoutedEvent UnloadedEvent = new(nameof(Unloaded), RoutingStrategy.Direct);
+    public static readonly RoutedEvent UnloadedEvent = EventManager.RegisterRoutedEvent(
+        nameof(Unloaded),
+        RoutingStrategy.Direct,
+        typeof(RoutedEventHandler),
+        typeof(FrameworkElement));
+#nullable restore annotations
 
     /// <summary>Stores whether the last presentation transition loaded this element.</summary>
     private bool _isLoaded;
