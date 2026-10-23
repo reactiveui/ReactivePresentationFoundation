@@ -24,9 +24,9 @@ rules and exposes the attributes as ordinary directives.
 
 The implementation adds no public declarations or platform-specific code.
 Ordinary documents without preserve declarations do not allocate preserve rule
-sets. This section does not establish complete markup compatibility; complete
-alternate-content grammar, namespace substitution, and other XML-reader details
-remain separate work. Full WPF API and binary compatibility remain incomplete.
+sets. [Alternate-content grammar](xaml-alternate-content-compatibility.md) is
+covered separately. Namespace substitution and other XML-reader details remain
+further work. Full WPF API and binary compatibility remain incomplete.
 
 [Linux validation receipts](compatibility-receipts/xaml-preserve29/tests.json)
 record the new declaration checks and surrounding reader, writer, and loader
