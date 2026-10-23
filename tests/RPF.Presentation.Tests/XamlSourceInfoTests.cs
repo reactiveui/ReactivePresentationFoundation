@@ -11,6 +11,9 @@ namespace RPF.Presentation.Tests;
 /// <summary>Verifies the passive XAML source information carrier.</summary>
 public sealed class XamlSourceInfoTests
 {
+    /// <summary>The compiler markers emitted on an unoptimized auto-property field.</summary>
+    private const int DebugFieldAttributeCount = 2;
+
     /// <summary>The number of stored values.</summary>
     private const int PayloadCount = 3;
 
@@ -229,7 +232,7 @@ public sealed class XamlSourceInfoTests
         var field = type.GetField(fieldName, Declared)!;
         await Assert.That(field.FieldType).IsEqualTo(propertyType);
         await Assert.That(field.Attributes).IsEqualTo(FieldAttributes.Private);
-        await VerifyCompilerGeneratedOnly(field.GetCustomAttributesData());
+        await VerifyBackingFieldAttributes(field.GetCustomAttributesData());
     }
 
     /// <summary>Checks the sole auto-property compiler marker.</summary>
@@ -239,5 +242,27 @@ public sealed class XamlSourceInfoTests
     {
         await Assert.That(attributes.Count).IsEqualTo(1);
         await Assert.That(attributes[0].AttributeType).IsEqualTo(typeof(CompilerGeneratedAttribute));
+    }
+
+    /// <summary>Checks auto-property field markers while accounting for unoptimized compiler output.</summary>
+    /// <param name="attributes">The emitted field attributes.</param>
+    /// <returns>The assertion task.</returns>
+    private static async Task VerifyBackingFieldAttributes(IList<CustomAttributeData> attributes)
+    {
+        if (attributes.Count == 1)
+        {
+            await VerifyCompilerGeneratedOnly(attributes);
+            return;
+        }
+
+        await Assert.That(attributes.Count).IsEqualTo(DebugFieldAttributeCount);
+        await Assert.That(typeof(XamlSourceInfo).Assembly.GetCustomAttribute<DebuggableAttribute>()?.IsJITOptimizerDisabled).IsTrue();
+        await Assert.That(attributes[0].AttributeType).IsEqualTo(typeof(CompilerGeneratedAttribute));
+        var debuggerBrowsable = attributes[1];
+        await Assert.That(debuggerBrowsable.AttributeType).IsEqualTo(typeof(DebuggerBrowsableAttribute));
+        await Assert.That(debuggerBrowsable.ConstructorArguments.Count).IsEqualTo(1);
+        await Assert.That(debuggerBrowsable.ConstructorArguments[0].ArgumentType).IsEqualTo(typeof(DebuggerBrowsableState));
+        await Assert.That(debuggerBrowsable.ConstructorArguments[0].Value).IsEqualTo((int)DebuggerBrowsableState.Never);
+        await Assert.That(debuggerBrowsable.NamedArguments.Count).IsEqualTo(0);
     }
 }
