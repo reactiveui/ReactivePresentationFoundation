@@ -385,6 +385,10 @@ public sealed class FrameworkAutomaticInitializationTests
         var result = await OnOwnerAsync(static () =>
         {
             var panel = new StackPanel();
+            var lateDescendant = new FrameworkElement();
+            var initialized = 0;
+            var initializedAfterRemoval = 0;
+            var initializedDuringRemoval = false;
             var child = new ParentProbe
             {
                 ParentChanged = current =>
@@ -395,12 +399,24 @@ public sealed class FrameworkAutomaticInitializationTests
                     }
 
                     _ = panel.Children.Remove(current);
+                    initializedAfterRemoval = initialized;
+
+                    // The current logical detachment completes independently. Only the
+                    // abandoned attachment could initialize this later raw descendant.
+                    current.AttachRaw(lateDescendant);
                 },
             };
+            child.Initialized += (_, _) =>
+            {
+                initialized++;
+                initializedDuringRemoval = child.Parent is null && child.VisualParent is null && panel.Children.Count == 0;
+            };
             _ = panel.Children.Add(child);
-            return (Uninitialized: !child.IsInitialized, Empty: panel.Children.Count == 0 && panel.VisualChildren.Count == 0 && child.VisualParent is null);
+            return (NoStaleInitialization: initializedDuringRemoval && initializedAfterRemoval == 1 && initialized == initializedAfterRemoval &&
+                !lateDescendant.IsInitialized && ReferenceEquals(lateDescendant.VisualParent, child),
+                Empty: panel.Children.Count == 0 && panel.VisualChildren.Count == 0 && child.Parent is null && child.VisualParent is null);
         });
-        await Assert.That(result.Uninitialized && result.Empty).IsTrue();
+        await Assert.That(result.NoStaleInitialization && result.Empty).IsTrue();
     }
 
     /// <summary>Uses genuine Show and lifetime dispatch while recording the real host seam's ownership.</summary>
@@ -607,6 +623,10 @@ public sealed class FrameworkAutomaticInitializationTests
 
         /// <summary>Gets the actual parent-change hook count.</summary>
         internal int ParentChangeCalls { get; private set; }
+
+        /// <summary>Retains a descendant without an automatic initialization boundary.</summary>
+        /// <param name="child">The fresh retained descendant.</param>
+        internal void AttachRaw(Visual child) => AddVisualChild(child);
 
         /// <inheritdoc/>
         protected override void OnVisualParentChanged()

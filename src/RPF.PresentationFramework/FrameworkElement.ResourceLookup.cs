@@ -53,13 +53,17 @@ public partial class FrameworkElement
                 found = true;
                 return styledValue;
             }
+
+            if (GetResourceLookupTemplate(owner, ancestor, property) is { } template
+                && template.TryFindResource(resourceKey, out var templateValue, out canCache))
+            {
+                canCache &= scopesCanCache;
+                found = true;
+                return templateValue;
+            }
         }
 
-        canCache = true;
-        object? applicationValue = null;
-        found = Application.CurrentOrNull?.Resources.TryGetValue(resourceKey, out applicationValue, out canCache) == true;
-        canCache &= scopesCanCache;
-        return found ? applicationValue : null;
+        return FindApplicationResource(resourceKey, scopesCanCache, out canCache, out found);
     }
 
     /// <summary>Selects an applicable style while excluding a starting owner's Style dependency.</summary>
@@ -70,6 +74,23 @@ public partial class FrameworkElement
     internal static Style? GetResourceLookupStyle(DependencyObject owner, DependencyObject scope, DependencyProperty? property) =>
         GetResourceLookupStyle(owner, scope, property, out _);
 
+    /// <summary>Reads the template belonging to an actual resource scope without refreshing properties.</summary>
+    /// <param name="owner">The consuming owner.</param>
+    /// <param name="scope">The current resource scope.</param>
+    /// <param name="property">The consuming property.</param>
+    /// <returns>The current control or admitted content template.</returns>
+    internal static FrameworkTemplate? GetResourceLookupTemplate(DependencyObject owner, DependencyObject scope, DependencyProperty? property)
+    {
+        if (ReferenceEquals(owner, scope) && (ReferenceEquals(property, StyleProperty) || ReferenceEquals(property, Control.TemplateProperty)))
+        {
+            return null;
+        }
+
+        return scope is Control control
+            ? control.ReadEffectiveValue(Control.TemplateProperty) as FrameworkTemplate ?? (control as ContentControl)?.AppliedContentTemplate
+            : null;
+    }
+
     /// <summary>Gets the next resource scope without changing public logical ownership.</summary>
     /// <param name="owner">The current resource owner.</param>
     /// <returns>The next resource context.</returns>
@@ -77,6 +98,21 @@ public partial class FrameworkElement
         owner is FrameworkContentElement content
             ? content.GetContentContextParent()
             : Media.Visual.GetParentContext(owner);
+
+    /// <summary>Resolves the application scope after preserving preceding scope cache permissions.</summary>
+    /// <param name="resourceKey">The requested key.</param>
+    /// <param name="scopesCanCache">Whether preceding scopes permit caching.</param>
+    /// <param name="canCache">Whether the result may be cached.</param>
+    /// <param name="found">Whether application resources contain the key.</param>
+    /// <returns>The application value, including a stored null.</returns>
+    private static object? FindApplicationResource(object resourceKey, bool scopesCanCache, out bool canCache, out bool found)
+    {
+        canCache = true;
+        object? value = null;
+        found = Application.CurrentOrNull?.Resources.TryGetValue(resourceKey, out value, out canCache) == true;
+        canCache &= scopesCanCache;
+        return found ? value : null;
+    }
 
     /// <summary>Reads a scope and preserves any implicit selection's cache permission.</summary>
     /// <param name="owner">The consuming owner.</param>
@@ -151,7 +187,7 @@ public partial class FrameworkElement
         private readonly long _resourceVersion = ResourceDictionary.GetVersion();
 
         /// <summary>Weak scopes avoid retaining detached owners through a resource miss.</summary>
-        private readonly List<(WeakReference<DependencyObject> Owner, ulong Version, WeakReference<object>? LocalStyle)> _scopes = [];
+        private readonly List<(WeakReference<DependencyObject> Owner, ulong Version, WeakReference<object>? LocalStyle, WeakReference<FrameworkTemplate>? Template)> _scopes = [];
 
         /// <summary>Initializes a new instance of the <see cref="ResourceStyleSelectionCache"/> class.</summary>
         /// <param name="owner">The implicit style consumer.</param>
@@ -160,7 +196,8 @@ public partial class FrameworkElement
             for (DependencyObject? current = owner; current is not null; current = GetResourceParent(current))
             {
                 var local = current.ReadLocalValue(StyleProperty);
-                _scopes.Add((new(current), GetParentVersion(current), local is null ? null : new(local)));
+                var template = GetResourceLookupTemplate(owner, current, StyleProperty);
+                _scopes.Add((new(current), GetParentVersion(current), local is null ? null : new(local), template is null ? null : new(template)));
             }
         }
 
@@ -201,6 +238,17 @@ public partial class FrameworkElement
             _ => 0,
         };
 
+        /// <summary>Checks a weak template identity without resolving effective value hooks.</summary>
+        /// <param name="recorded">The captured template identity.</param>
+        /// <param name="owner">The current resource scope.</param>
+        /// <param name="property">The excluded starting property, when applicable.</param>
+        /// <returns>Whether the same template still contributes resources.</returns>
+        private static bool IsTemplateCurrent(WeakReference<FrameworkTemplate>? recorded, DependencyObject owner, DependencyProperty? property)
+        {
+            FrameworkTemplate? value = null;
+            return (recorded is null || recorded.TryGetTarget(out value)) && ReferenceEquals(value, GetResourceLookupTemplate(owner, owner, property));
+        }
+
         /// <summary>Checks one scope's existing ownership and raw style storage.</summary>
         /// <param name="index">The captured scope index.</param>
         /// <param name="allowExpressions">Whether reusable expression caching is unnecessary.</param>
@@ -215,6 +263,11 @@ public partial class FrameworkElement
 
             object? local = null;
             if ((entry.LocalStyle is not null && !entry.LocalStyle.TryGetTarget(out local)) || !ReferenceEquals(local, owner.ReadLocalValue(StyleProperty)))
+            {
+                return false;
+            }
+
+            if (!IsTemplateCurrent(entry.Template, owner, index == 0 ? StyleProperty : null))
             {
                 return false;
             }

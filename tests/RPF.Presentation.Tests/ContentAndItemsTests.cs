@@ -176,29 +176,45 @@ public sealed class ContentAndItemsTests
         await Assert.That(presenter.Foreground).IsSameReferenceAs(foreground);
     }
 
-    /// <summary>Verifies implicit templates, independent trees and missing factory errors.</summary>
+    /// <summary>Verifies implicit templates create independent presenter trees, including repeated data items.</summary>
     /// <returns>The asynchronous test.</returns>
     [Test]
     public async Task ImplicitDataTemplateCreatesDistinctItemTrees()
     {
+        const int ItemCount = 3;
+        const string FirstItem = "alpha";
+        const string SecondItem = "beta";
         var template = new DataTemplate(typeof(string)) { Factory = static item => new TextBlock { Text = item?.ToString() ?? string.Empty } };
         var items = new ItemsControl();
         items.Resources.Add(typeof(string), template);
         items.ItemTemplate = template;
         items.ItemTemplate = null;
-        _ = items.Items.Add("alpha");
-        _ = items.Items.Add("beta");
+        _ = items.Items.Add(FirstItem);
+        _ = items.Items.Add(SecondItem);
+        _ = items.Items.Add(FirstItem);
         items.Measure(new(AvailableExtent, AvailableExtent));
         items.Arrange(new(0, 0, AvailableExtent, AvailableExtent));
         var host = (StackPanel)VisualTreeHelper.GetChild(items, 0);
         var first = (ContentPresenter)host.Children[0];
         var second = (ContentPresenter)host.Children[1];
+        var third = (ContentPresenter)host.Children[ItemCount - 1];
         var firstVisual = (TextBlock)VisualTreeHelper.GetChild(first, 0);
         var secondVisual = (TextBlock)VisualTreeHelper.GetChild(second, 0);
-        await Assert.That(firstVisual.DataContext).IsEqualTo("alpha");
-        await Assert.That(secondVisual.DataContext).IsEqualTo("beta");
-        await Assert.That(template.LoadContent()).IsNotSameReferenceAs(template.LoadContent());
-        await Assert.That(static () => new DataTemplate().LoadContent()).Throws<InvalidOperationException>();
+        var thirdVisual = (TextBlock)VisualTreeHelper.GetChild(third, 0);
+        await Assert.That(host.Children.Count).IsEqualTo(ItemCount);
+        await Assert.That(firstVisual.DataContext).IsEqualTo(FirstItem);
+        await Assert.That(secondVisual.DataContext).IsEqualTo(SecondItem);
+        await Assert.That(thirdVisual.DataContext).IsEqualTo(FirstItem);
+        await Assert.That(firstVisual.Text).IsEqualTo(FirstItem);
+        await Assert.That(secondVisual.Text).IsEqualTo(SecondItem);
+        await Assert.That(thirdVisual.Text).IsEqualTo(FirstItem);
+        await Assert.That(firstVisual).IsNotSameReferenceAs(secondVisual);
+        await Assert.That(firstVisual).IsNotSameReferenceAs(thirdVisual);
+        await Assert.That(secondVisual).IsNotSameReferenceAs(thirdVisual);
+        await Assert.That(firstVisual.VisualParent).IsSameReferenceAs(first);
+        await Assert.That(secondVisual.VisualParent).IsSameReferenceAs(second);
+        await Assert.That(thirdVisual.VisualParent).IsSameReferenceAs(third);
+        await Assert.That(new DataTemplate().LoadContent()).IsNull();
     }
 
     /// <summary>Verifies direct view content attaches before measure for inherited resources.</summary>

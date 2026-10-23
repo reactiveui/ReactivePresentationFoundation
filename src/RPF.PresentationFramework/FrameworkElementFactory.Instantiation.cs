@@ -1,0 +1,137 @@
+// Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
+// Chris Pulman and contributors licenses this file to you under the MIT license.
+// See the LICENSE file in the project root for full license information.
+#nullable disable
+using System.ComponentModel;
+using System.Globalization;
+using System.Windows.Controls;
+using System.Windows.Markup;
+
+namespace System.Windows;
+
+/// <summary>Constructs independent object graphs through actual content and dependency-property APIs.</summary>
+public partial class FrameworkElementFactory
+{
+    /// <summary>Creates a fresh tree with an independent template scope.</summary>
+    /// <param name="nameScope">The template scope, or null to allocate one for this tree.</param>
+    /// <param name="initialize">Optional owner-controlled initialization before names, values, and children are applied.</param>
+    /// <returns>The new root, or null for a text-only factory.</returns>
+    internal DependencyObject CreateInstance(INameScope nameScope = null, Action<DependencyObject> initialize = null)
+    {
+        if (!_sealed)
+        {
+            throw new InvalidOperationException("FrameworkElementFactory must be in a sealed template for this operation.");
+        }
+
+        return CreateNode(nameScope ?? new NameScope(), initialize, true);
+    }
+
+    /// <summary>Uses IAddChild where available and the existing XAML content invoker otherwise.</summary>
+    /// <param name="parent">The actual receiver.</param>
+    /// <param name="value">The actual child object or text.</param>
+    /// <param name="isText">Whether the factory represents a text node.</param>
+    private static void AddContent(DependencyObject parent, object value, bool isText)
+    {
+        if (parent is IAddChild receiver)
+        {
+            if (isText)
+            {
+                receiver.AddText((string)value);
+            }
+            else
+            {
+                receiver.AddChild(value);
+            }
+
+            return;
+        }
+
+        if (isText && parent is TextBlock text)
+        {
+            text.Text += (string)value;
+            return;
+        }
+
+        var member = GetContentMember(parent.GetType())
+            ?? throw new InvalidOperationException(string.Format(CultureInfo.CurrentCulture, ContentMessage, parent.GetType().Name));
+
+        if (member.Type.IsCollection)
+        {
+            member.Type.Invoker.AddToCollection(member.Invoker.GetValue(parent), value);
+        }
+        else
+        {
+            member.Invoker.SetValue(parent, value);
+        }
+    }
+
+    /// <summary>Constructs one element with property values, event handlers, names, and actual children.</summary>
+    /// <param name="scope">The scope shared by this one instantiated tree.</param>
+    /// <param name="initialize">The caller's checked owner initialization hook.</param>
+    /// <param name="isRoot">Whether to attach the tree's scope to this node.</param>
+    /// <returns>A fresh element, or null for a text node.</returns>
+    private DependencyObject CreateNode(INameScope scope, Action<DependencyObject> initialize, bool isRoot)
+    {
+        if (_text is not null)
+        {
+            return null;
+        }
+
+        var instance = (DependencyObject)Activator.CreateInstance(_type);
+        var initialization = instance as ISupportInitialize;
+        initialization?.BeginInit();
+        initialize?.Invoke(instance);
+        if (isRoot)
+        {
+            NameScope.SetNameScope(instance, scope);
+        }
+
+        ApplyName(instance, scope);
+        ApplyValues(instance);
+        ApplyHandlers(instance);
+        PopulateChildren(instance, scope, initialize);
+        initialization?.EndInit();
+        return instance;
+    }
+
+    /// <summary>Registers explicit names in the tree's own scope and assigns the element name property.</summary>
+    /// <param name="instance">The newly constructed object.</param>
+    /// <param name="scope">The scope shared by this instantiated template.</param>
+    private void ApplyName(DependencyObject instance, INameScope scope)
+    {
+        if (_name?.StartsWith(GeneratedNamePrefix, StringComparison.Ordinal) != false)
+        {
+            return;
+        }
+
+        if (instance is FrameworkElement element)
+        {
+            element.Name = _name;
+        }
+        else if (instance is FrameworkContentElement content)
+        {
+            content.Name = _name;
+        }
+
+        scope.RegisterName(_name, instance);
+    }
+
+    /// <summary>Feeds children and text through the receiving type's existing content contract.</summary>
+    /// <param name="instance">The newly constructed content receiver.</param>
+    /// <param name="scope">The tree's shared scope.</param>
+    /// <param name="initialize">The checked initialization hook for fresh descendants.</param>
+    private void PopulateChildren(DependencyObject instance, INameScope scope, Action<DependencyObject> initialize)
+    {
+        for (var child = _firstChild; child is not null; child = child._nextSibling)
+        {
+            if (child._text is not null)
+            {
+                AddContent(instance, child._text, true);
+            }
+            else
+            {
+                AddContent(instance, child.CreateNode(scope, initialize, false), false);
+            }
+        }
+    }
+}

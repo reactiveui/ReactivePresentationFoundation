@@ -134,19 +134,21 @@ public partial class Control : FrameworkElement
         VerifyAccess();
         var version = _templateChangeVersion;
         var template = Template;
-        if (_templateRoot is not null || template is null || template.Factory is not { } factory ||
+        if (_templateRoot is not null || template?.HasTemplateContent != true ||
             version != _templateChangeVersion || _templateFactoryVersion == version)
         {
             return false;
         }
 
-        return ApplyTemplateFactory(template, factory, version);
+        return ApplyTemplateFactory(template, template.ContentVersion, version);
     }
 
     /// <summary>Finds an element in the active template.</summary>
     /// <param name="name">The element name.</param>
     /// <returns>The named element or null.</returns>
-    internal object? FindTemplateName(string name) => _templateRoot?.FindBindingName(name, this);
+    internal object? FindTemplateName(string name) => _templateRoot is { } root
+        ? NameScope.GetNameScope(root)?.FindName(name) ?? root.FindBindingName(name, this)
+        : null;
 
     /// <summary>Refreshes existing template presentation without creating another template root.</summary>
     internal void RefreshCurrentTemplateOwner()
@@ -234,17 +236,17 @@ public partial class Control : FrameworkElement
 
     /// <summary>Admits a factory result before binding, ancestry and trigger callbacks can reenter.</summary>
     /// <param name="template">The captured template.</param>
-    /// <param name="factory">The captured public factory.</param>
+    /// <param name="contentVersion">The captured template definition revision.</param>
     /// <param name="version">The captured owner revision.</param>
     /// <returns>Whether this request still owns the installed root.</returns>
-    private bool ApplyTemplateFactory(ControlTemplate template, Func<Control, FrameworkElement> factory, ulong version)
+    private bool ApplyTemplateFactory(ControlTemplate template, ulong contentVersion, ulong version)
     {
         var previousFactoryVersion = _templateFactoryVersion;
         _templateFactoryVersion = version;
         try
         {
-            var root = factory(this);
-            if (version != _templateChangeVersion || !ReferenceEquals(template.Factory, factory))
+            var root = template.CreateContent(this);
+            if (root is null || version != _templateChangeVersion || template.ContentVersion != contentVersion)
             {
                 return false;
             }
@@ -252,30 +254,14 @@ public partial class Control : FrameworkElement
             ValidateTemplateRoot(root);
             _templateRootVersion = version;
             _templateRoot = root;
-            VisualParentChange notification;
-            try
+            if (!TryCommitTemplateRoot(root, version, out var notification))
             {
-                if (!AssignOwner(root, version))
-                {
-                    return false;
-                }
-
-                notification = CommitChildAttachment(root, VisualChildren.Count);
-            }
-            catch (Exception exception)
-            {
-                Runtime.ExceptionServices.ExceptionDispatchInfo? admissionFailure = Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(exception);
-                ReleaseFailedTemplateAdmission(root, version, ref admissionFailure);
-                admissionFailure?.Throw();
-                throw;
+                return false;
             }
 
             Runtime.ExceptionServices.ExceptionDispatchInfo? failure = null;
             CaptureInitializationFailure(notification, ref failure);
-            if (IsCurrentTemplateRoot(root, version) && ReferenceEquals(root.VisualParent, this))
-            {
-                InitializeSubtreePreservingFailure(root, ref failure);
-            }
+            InitializeCurrentTemplateRoot(root, version, ref failure);
 
             failure?.Throw();
             if (!IsCurrentTemplateRoot(root, version))
@@ -296,6 +282,47 @@ public partial class Control : FrameworkElement
         {
             _templateFactoryVersion = previousFactoryVersion;
         }
+    }
+
+    /// <summary>Commits attachment while preserving the first admission failure.</summary>
+    /// <param name="root">The pending template root.</param>
+    /// <param name="version">The owning request revision.</param>
+    /// <param name="notification">The committed parent change.</param>
+    /// <returns>Whether ownership remained current through assignment.</returns>
+    private bool TryCommitTemplateRoot(FrameworkElement root, ulong version, out VisualParentChange notification)
+    {
+        notification = default;
+        try
+        {
+            if (!AssignOwner(root, version))
+            {
+                return false;
+            }
+
+            notification = CommitChildAttachment(root, VisualChildren.Count);
+            return true;
+        }
+        catch (Exception exception)
+        {
+            Runtime.ExceptionServices.ExceptionDispatchInfo? admissionFailure = Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(exception);
+            ReleaseFailedTemplateAdmission(root, version, ref admissionFailure);
+            admissionFailure?.Throw();
+            throw;
+        }
+    }
+
+    /// <summary>Initializes an attached root only while the request retains ownership.</summary>
+    /// <param name="root">The admitted root.</param>
+    /// <param name="version">The owning request revision.</param>
+    /// <param name="failure">The first initialization failure.</param>
+    private void InitializeCurrentTemplateRoot(FrameworkElement root, ulong version, ref Runtime.ExceptionServices.ExceptionDispatchInfo? failure)
+    {
+        if (!IsCurrentTemplateRoot(root, version) || !ReferenceEquals(root.VisualParent, this))
+        {
+            return;
+        }
+
+        InitializeSubtreePreservingFailure(root, ref failure);
     }
 
     /// <summary>Releases a failed pending request while preserving actual attached or newer template ownership.</summary>

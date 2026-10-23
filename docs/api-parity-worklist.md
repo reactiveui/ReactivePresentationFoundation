@@ -1,5 +1,12 @@
 # Current WPF API parity worklist
 
+The [framework template foundation](compatibility-receipts/template49/README.md)
+adds FrameworkTemplate, FrameworkElementFactory, deferred TemplateContent capture
+and replay, template resource scopes, runtime names and normal Panel logical
+ownership. All 789 selected cases pass across 79 groups with strict builds clean.
+Known-template XAML routing, full template triggers and precedence, theme/BAML
+integration, remaining Panel declarations and binary compatibility remain open.
+
 The [23 October observed-producer inventory](compatibility-receipts/inventory45/README.md)
 records a newer metadata-only scan of six frozen Debug/net10.0 outputs against
 22 genuine Windows Desktop 10.0.13 reference assemblies. It finds 1,401 present

@@ -94,7 +94,7 @@ public abstract class TemplateKey : ResourceKey, ISupportInitialize
     /// <summary>Validates the type or XML name accepted by a template key.</summary>
     /// <param name="dataType">The candidate data type.</param>
     /// <param name="parameterName">The caller parameter used by validation exceptions.</param>
-    private static void ValidateDataType(object dataType, string parameterName)
+    internal static void ValidateDataType(object dataType, string parameterName)
     {
         ArgumentNullException.ThrowIfNull(dataType, parameterName);
         if (dataType is not Type && dataType is not string)

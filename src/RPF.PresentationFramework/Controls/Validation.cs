@@ -32,7 +32,7 @@ public static class Validation
         new(new ObservableCollection<ValidationError>());
 
     /// <summary>The default WPF-compatible validation feedback template identity.</summary>
-    private static readonly ControlTemplate DefaultErrorTemplate = new(typeof(Control));
+    private static readonly ControlTemplate DefaultErrorTemplate = CreateDefaultErrorTemplate();
 
     /// <summary>Stores mutable collections without making them public dependency-property values.</summary>
     private static readonly ConditionalWeakTable<DependencyObject, ErrorStore> ErrorStores = new();
@@ -248,6 +248,15 @@ public static class Validation
         }
 
         RaiseErrorEvent(target, new(error, ValidationErrorEventAction.Removed));
+    }
+
+    /// <summary>Creates an immutable, dispatcher-independent shared metadata default.</summary>
+    /// <returns>The sealed validation feedback template.</returns>
+    private static ControlTemplate CreateDefaultErrorTemplate()
+    {
+        var template = new ControlTemplate(typeof(Control));
+        template.Seal();
+        return template;
     }
 
     /// <summary>Checks that reentrant callbacks have not retired or replaced an error store.</summary>
