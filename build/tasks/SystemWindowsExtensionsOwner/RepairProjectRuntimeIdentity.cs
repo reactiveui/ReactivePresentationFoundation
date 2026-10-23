@@ -10,6 +10,7 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using System.Threading;
 using Microsoft.Build.Framework;
 using Microsoft.Build.Utilities;
 
@@ -18,6 +19,9 @@ namespace RPF.System.Xaml.Build
     /// <summary>Corrects SDK project runtime versions using resolved physical project assemblies.</summary>
     public sealed class RepairProjectRuntimeIdentity : Task
     {
+        private const int MaximumAccessRetries = 50;
+        private const int AccessRetryDelayMilliseconds = 20;
+
         [Required] public string DependencyFile { get; set; } = "";
         public ITaskItem[] References { get; set; } = Array.Empty<ITaskItem>();
 
@@ -39,6 +43,32 @@ namespace RPF.System.Xaml.Build
         // Kept independent of MSBuild items and logging so the file transformation
         // can also be exercised directly without loading any reference assembly.
         internal static bool Repair(string dependencyFile, IEnumerable<string> references)
+        {
+            string[] referencePaths = references.ToArray();
+            for (int attempt = 0; ; attempt++)
+            {
+                try
+                {
+                    return RepairOnce(dependencyFile, referencePaths);
+                }
+                catch (Exception error) when (attempt < MaximumAccessRetries && IsTransientWindowsAccessFailure(error))
+                {
+                    // Parallel SDK targets can briefly hold the destination without delete sharing.
+                    // Read and validate the latest document again instead of overwriting a stale snapshot.
+                    Thread.Sleep(AccessRetryDelayMilliseconds);
+                }
+            }
+        }
+
+        private static bool IsTransientWindowsAccessFailure(Exception error)
+        {
+            if (!OperatingSystem.IsWindows() || !(error is IOException || error is UnauthorizedAccessException))
+                return false;
+            int code = error.HResult & 0xffff;
+            return code == 5 || code == 32 || code == 33;
+        }
+
+        private static bool RepairOnce(string dependencyFile, IEnumerable<string> references)
         {
             string destination = Path.GetFullPath(dependencyFile);
             var root = JsonNode.Parse(File.ReadAllText(destination)) as JsonObject
