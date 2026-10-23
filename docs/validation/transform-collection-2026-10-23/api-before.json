@@ -1,0 +1,66 @@
+{
+  "scope": "Declared accessible type, field, property, event and method symbols plus explicit interface declarations; excludes custom attributes except params/readonly projections, recursive annotations, assembly identity and runtime behavior",
+  "callerChecks": {
+    "candidate": {
+      "success": true,
+      "errors": []
+    },
+    "reference": {
+      "success": true,
+      "errors": []
+    }
+  },
+  "types": [
+    {
+      "name": "System.Windows.Media.TransformCollection",
+      "candidatePresent": true,
+      "referencePresent": true,
+      "missing": [
+        "method:Ordinary:Protected:False:False:False:True:False:readonly=False:void:CloneCore(None:global::System.Windows.Freezable:source:params=False:default=False:):ref=False:refreadonly=False",
+        "method:Ordinary:Protected:False:False:False:True:False:readonly=False:void:CloneCurrentValueCore(None:global::System.Windows.Freezable:source:params=False:default=False:):ref=False:refreadonly=False",
+        "method:Ordinary:Protected:False:False:False:True:False:readonly=False:void:GetAsFrozenCore(None:global::System.Windows.Freezable:source:params=False:default=False:):ref=False:refreadonly=False",
+        "method:Ordinary:Protected:False:False:False:True:False:readonly=False:void:GetCurrentValueAsFrozenCore(None:global::System.Windows.Freezable:source:params=False:default=False:):ref=False:refreadonly=False",
+        "method:Ordinary:Public:False:False:False:False:False:readonly=False:bool:Contains(None:global::System.Windows.Media.Transform:value:params=False:default=False:):ref=False:refreadonly=False",
+        "method:Ordinary:Public:False:False:False:False:False:readonly=False:bool:Remove(None:global::System.Windows.Media.Transform:value:params=False:default=False:):ref=False:refreadonly=False",
+        "method:Ordinary:Public:False:False:False:False:False:readonly=False:int:IndexOf(None:global::System.Windows.Media.Transform:value:params=False:default=False:):ref=False:refreadonly=False",
+        "method:Ordinary:Public:False:False:False:False:False:readonly=False:void:Add(None:global::System.Windows.Media.Transform:value:params=False:default=False:):ref=False:refreadonly=False",
+        "method:Ordinary:Public:False:False:False:False:False:readonly=False:void:CopyTo(None:global::System.Windows.Media.Transform[]:array:params=False:default=False:,None:int:index:params=False:default=False:):ref=False:refreadonly=False",
+        "method:Ordinary:Public:False:False:False:False:False:readonly=False:void:Insert(None:int:index:params=False:default=False:,None:global::System.Windows.Media.Transform:value:params=False:default=False:):ref=False:refreadonly=False"
+      ],
+      "extra": [
+        "method:ExplicitInterfaceImplementation:Private:False:False:False:False:False:readonly=False:void:System.Collections.IList.RemoveAt(None:int:index:params=False:default=False:):ref=False:refreadonly=False",
+        "method:Ordinary:Protected:False:False:False:True:False:readonly=False:void:CloneCore(None:global::System.Windows.Freezable:sourceFreezable:params=False:default=False:):ref=False:refreadonly=False",
+        "method:Ordinary:Protected:False:False:False:True:False:readonly=False:void:CloneCurrentValueCore(None:global::System.Windows.Freezable:sourceFreezable:params=False:default=False:):ref=False:refreadonly=False",
+        "method:Ordinary:Protected:False:False:False:True:False:readonly=False:void:GetAsFrozenCore(None:global::System.Windows.Freezable:sourceFreezable:params=False:default=False:):ref=False:refreadonly=False",
+        "method:Ordinary:Protected:False:False:False:True:False:readonly=False:void:GetCurrentValueAsFrozenCore(None:global::System.Windows.Freezable:sourceFreezable:params=False:default=False:):ref=False:refreadonly=False",
+        "method:Ordinary:Public:False:False:False:False:False:readonly=False:bool:Contains(None:global::System.Windows.Media.Transform:item:params=False:default=False:):ref=False:refreadonly=False",
+        "method:Ordinary:Public:False:False:False:False:False:readonly=False:bool:Remove(None:global::System.Windows.Media.Transform:item:params=False:default=False:):ref=False:refreadonly=False",
+        "method:Ordinary:Public:False:False:False:False:False:readonly=False:int:IndexOf(None:global::System.Windows.Media.Transform:item:params=False:default=False:):ref=False:refreadonly=False",
+        "method:Ordinary:Public:False:False:False:False:False:readonly=False:void:Add(None:global::System.Windows.Media.Transform:item:params=False:default=False:):ref=False:refreadonly=False",
+        "method:Ordinary:Public:False:False:False:False:False:readonly=False:void:CopyTo(None:global::System.Windows.Media.Transform[]:array:params=False:default=False:,None:int:arrayIndex:params=False:default=False:):ref=False:refreadonly=False",
+        "method:Ordinary:Public:False:False:False:False:False:readonly=False:void:Insert(None:int:index:params=False:default=False:,None:global::System.Windows.Media.Transform:item:params=False:default=False:):ref=False:refreadonly=False"
+      ]
+    },
+    {
+      "name": "System.Windows.Media.TransformCollection\u002BEnumerator",
+      "candidatePresent": true,
+      "referencePresent": true,
+      "missing": [
+        "method:ExplicitInterfaceImplementation:Private:False:False:False:False:False:readonly=False:void:System.IDisposable.Dispose():ref=False:refreadonly=False",
+        "method:Ordinary:Public:False:False:False:False:False:readonly=False:bool:MoveNext():ref=False:refreadonly=False",
+        "method:Ordinary:Public:False:False:False:False:False:readonly=False:void:Reset():ref=False:refreadonly=False",
+        "method:PropertyGet:Private:False:False:False:False:False:readonly=False:object:System.Collections.IEnumerator.get_Current():ref=False:refreadonly=False",
+        "method:PropertyGet:Public:False:False:False:False:False:readonly=False:global::System.Windows.Media.Transform:get_Current():ref=False:refreadonly=False",
+        "type:Struct:Public:sealed=True:abstract=False:readonly=False:static=False:base=global::System.ValueType:enum=none"
+      ],
+      "extra": [
+        "method:Ordinary:Public:False:False:False:False:False:readonly=True:bool:MoveNext():ref=False:refreadonly=False",
+        "method:Ordinary:Public:False:False:False:False:False:readonly=True:void:Dispose():ref=False:refreadonly=False",
+        "method:Ordinary:Public:False:False:False:False:False:readonly=True:void:Reset():ref=False:refreadonly=False",
+        "method:PropertyGet:Private:False:False:False:False:False:readonly=True:object:System.Collections.IEnumerator.get_Current():ref=False:refreadonly=False",
+        "method:PropertyGet:Public:False:False:False:False:False:readonly=True:global::System.Windows.Media.Transform:get_Current():ref=False:refreadonly=False",
+        "type:Struct:Public:sealed=True:abstract=False:readonly=True:static=False:base=global::System.ValueType:enum=none"
+      ]
+    }
+  ]
+}

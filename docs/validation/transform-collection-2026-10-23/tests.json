@@ -1,0 +1,53 @@
+{
+  "total": 49,
+  "results": [
+    {
+      "name": "rpf-transform-collection24-BrushTransformParityTests",
+      "total": 4,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "rpf-transform-collection24-StreamGeometryResourceInvalidationTests",
+      "total": 3,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "rpf-transform-collection24-StreamGeometrySerializationTests",
+      "total": 9,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "rpf-transform-collection24-TransformCollectionContractTests",
+      "total": 4,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "rpf-transform-collection24-TransformCollectionLifecycleTests",
+      "total": 9,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "rpf-transform-collection24-TransformIdentitySerializationTests",
+      "total": 5,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "rpf-transform-collection24-TransformMarkupParityTests",
+      "total": 5,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "rpf-transform-collection24-TransformTests",
+      "total": 10,
+      "failed": 0,
+      "skipped": 0
+    }
+  ]
+}

@@ -1,0 +1,103 @@
+{
+  "scope": "Declared accessible top-level reference annotations; excludes raw attributes, recursive/inherited annotations and runtime behavior",
+  "types": [
+    {
+      "name": "System.Windows.Media.TransformCollection",
+      "candidate": [
+        "parameter:.ctor:collection:NotAnnotated",
+        "parameter:Add:item:NotAnnotated",
+        "parameter:CloneCore:sourceFreezable:NotAnnotated",
+        "parameter:CloneCurrentValueCore:sourceFreezable:NotAnnotated",
+        "parameter:Contains:item:NotAnnotated",
+        "parameter:CopyTo:array:NotAnnotated",
+        "parameter:GetAsFrozenCore:sourceFreezable:NotAnnotated",
+        "parameter:GetCurrentValueAsFrozenCore:sourceFreezable:NotAnnotated",
+        "parameter:IndexOf:item:NotAnnotated",
+        "parameter:Insert:item:NotAnnotated",
+        "parameter:Remove:item:NotAnnotated",
+        "parameter:set_Item:value:NotAnnotated",
+        "property:this[]:NotAnnotated",
+        "return:Clone:NotAnnotated",
+        "return:CloneCurrentValue:NotAnnotated",
+        "return:CreateInstanceCore:NotAnnotated",
+        "return:get_Item:NotAnnotated"
+      ],
+      "reference": [
+        "parameter:.ctor:collection:None",
+        "parameter:Add:value:None",
+        "parameter:CloneCore:source:None",
+        "parameter:CloneCurrentValueCore:source:None",
+        "parameter:Contains:value:None",
+        "parameter:CopyTo:array:None",
+        "parameter:GetAsFrozenCore:source:None",
+        "parameter:GetCurrentValueAsFrozenCore:source:None",
+        "parameter:IndexOf:value:None",
+        "parameter:Insert:value:None",
+        "parameter:Remove:value:None",
+        "parameter:set_Item:value:None",
+        "property:this[]:None",
+        "return:Clone:None",
+        "return:CloneCurrentValue:None",
+        "return:CreateInstanceCore:None",
+        "return:get_Item:None"
+      ],
+      "missing": [
+        "parameter:.ctor:collection:None",
+        "parameter:Add:value:None",
+        "parameter:CloneCore:source:None",
+        "parameter:CloneCurrentValueCore:source:None",
+        "parameter:Contains:value:None",
+        "parameter:CopyTo:array:None",
+        "parameter:GetAsFrozenCore:source:None",
+        "parameter:GetCurrentValueAsFrozenCore:source:None",
+        "parameter:IndexOf:value:None",
+        "parameter:Insert:value:None",
+        "parameter:Remove:value:None",
+        "parameter:set_Item:value:None",
+        "property:this[]:None",
+        "return:Clone:None",
+        "return:CloneCurrentValue:None",
+        "return:CreateInstanceCore:None",
+        "return:get_Item:None"
+      ],
+      "extra": [
+        "parameter:.ctor:collection:NotAnnotated",
+        "parameter:Add:item:NotAnnotated",
+        "parameter:CloneCore:sourceFreezable:NotAnnotated",
+        "parameter:CloneCurrentValueCore:sourceFreezable:NotAnnotated",
+        "parameter:Contains:item:NotAnnotated",
+        "parameter:CopyTo:array:NotAnnotated",
+        "parameter:GetAsFrozenCore:sourceFreezable:NotAnnotated",
+        "parameter:GetCurrentValueAsFrozenCore:sourceFreezable:NotAnnotated",
+        "parameter:IndexOf:item:NotAnnotated",
+        "parameter:Insert:item:NotAnnotated",
+        "parameter:Remove:item:NotAnnotated",
+        "parameter:set_Item:value:NotAnnotated",
+        "property:this[]:NotAnnotated",
+        "return:Clone:NotAnnotated",
+        "return:CloneCurrentValue:NotAnnotated",
+        "return:CreateInstanceCore:NotAnnotated",
+        "return:get_Item:NotAnnotated"
+      ]
+    },
+    {
+      "name": "System.Windows.Media.TransformCollection\u002BEnumerator",
+      "candidate": [
+        "property:Current:NotAnnotated",
+        "return:get_Current:NotAnnotated"
+      ],
+      "reference": [
+        "property:Current:None",
+        "return:get_Current:None"
+      ],
+      "missing": [
+        "property:Current:None",
+        "return:get_Current:None"
+      ],
+      "extra": [
+        "property:Current:NotAnnotated",
+        "return:get_Current:NotAnnotated"
+      ]
+    }
+  ]
+}

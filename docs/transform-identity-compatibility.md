@@ -21,8 +21,9 @@ The exact unit-scale comparison has a property-scoped `SST1473` suppression.
 Approximate comparison would change WPF's predicate and could discard a
 nonidentity transform. No other analyzer suppression was introduced.
 
-Populated transform collections currently lack complete child freezing behavior;
-this section does not claim frozen populated-group access across threads.
+The later [collection lifecycle section](transform-collection-compatibility.md)
+adds recursive child freezing and validates frozen populated-group reads across
+threads. The identity predicates and their validation remain scoped here.
 
 Local Linux validation passed 29 selected cases across the new identity tests,
 existing transform and markup tests, and stream scalar conversion tests. The
