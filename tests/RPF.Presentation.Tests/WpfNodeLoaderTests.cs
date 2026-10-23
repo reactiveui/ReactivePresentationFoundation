@@ -97,7 +97,7 @@ public sealed class WpfNodeLoaderTests
     private static readonly CompositeFormat SharedMarkup = CompositeFormat.Parse(SharedMarkupFormat);
 
     /// <summary>The method that loads an entire reader using WPF node transformations.</summary>
-    private static readonly MethodInfo LoadMethod = GetLoaderType().GetMethod(nameof(Load), BindingFlags.Static | BindingFlags.NonPublic, null, [typeof(XamlReader), typeof(Uri)], null)
+    private static readonly MethodInfo LoadMethod = GetLoaderType().GetMethod(nameof(Load), BindingFlags.Static | BindingFlags.NonPublic, null, [typeof(System.Xaml.XamlReader), typeof(Uri)], null)
         ?? throw new InvalidOperationException("The WPF XAML loader entry point was not found.");
 
     /// <summary>Loads real XML and preserves scoped, sealed namespace dictionaries and an empty namespace map table.</summary>
@@ -195,7 +195,7 @@ public sealed class WpfNodeLoaderTests
 
         using var steppedReader = CreateReader(NamespaceMarkup);
         Type stateType = GetLoaderType().Assembly.GetType("System.Windows.Markup.WpfXamlLoaderState", throwOnError: true)!;
-        ConstructorInfo constructor = stateType.GetConstructor(BindingFlags.Instance | BindingFlags.NonPublic, null, [typeof(XamlReader), typeof(IStyleConnector)], null)
+        ConstructorInfo constructor = stateType.GetConstructor(BindingFlags.Instance | BindingFlags.NonPublic, null, [typeof(System.Xaml.XamlReader), typeof(IStyleConnector)], null)
             ?? throw new InvalidOperationException("The WPF XAML loader state constructor was not found.");
         object state = InvokeUnwrapped(constructor, null, steppedReader, null)!;
         MethodInfo transformMethod = stateType.GetMethod("ReadAndTransformOneNode", BindingFlags.Instance | BindingFlags.NonPublic)
