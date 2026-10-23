@@ -119,6 +119,25 @@ public sealed class MultiBindingExpression : BindingExpressionBase
     }
 
     /// <inheritdoc/>
+    internal override object? GetSourceItem(object? newValue)
+    {
+        if (newValue is null)
+        {
+            return null;
+        }
+
+        foreach (var child in _children)
+        {
+            if (Equals(child.CurrentValue, newValue))
+            {
+                return child.GetSourceItem(newValue);
+            }
+        }
+
+        return null;
+    }
+
+    /// <inheritdoc/>
     internal override bool ReceiveSourceChange(BindingValueObserver observer) => false;
 
     /// <inheritdoc/>
@@ -698,6 +717,9 @@ public sealed class MultiBindingExpression : BindingExpressionBase
         /// <summary>Forces the next read to replace the retained one-time value.</summary>
         private bool _refreshOneTime;
 
+        /// <summary>Stores the last converted value offered to the aggregate converter.</summary>
+        private object? _currentValue = DependencyProperty.UnsetValue;
+
         /// <summary>Initializes a new instance of the <see cref="MultiBindingChildExpression"/> class.</summary>
         /// <param name="parent">The aggregate owner.</param>
         /// <param name="target">The binding target.</param>
@@ -712,6 +734,9 @@ public sealed class MultiBindingExpression : BindingExpressionBase
             _writesSource = ResolveWritesSource(binding.Mode, property.GetMetadata(target.GetType()) as FrameworkPropertyMetadata);
             _source = new(target, binding, SourceChanged);
         }
+
+        /// <summary>Gets the last converted value without reevaluating application converters.</summary>
+        internal object? CurrentValue => _currentValue;
 
         /// <summary>Gets the current source root.</summary>
         internal object? Root => _source.Root;
@@ -732,6 +757,9 @@ public sealed class MultiBindingExpression : BindingExpressionBase
             _parent.UpdateTarget();
         }
 
+        /// <inheritdoc/>
+        internal override object? GetSourceItem(object? newValue) => _source.SourceItem;
+
         /// <summary>Refreshes the retained source route.</summary>
         internal void RefreshSource()
         {
@@ -746,6 +774,7 @@ public sealed class MultiBindingExpression : BindingExpressionBase
             var root = _source.Root;
             if (TryGetRetainedValue(root, out var retained))
             {
+                _currentValue = retained;
                 return retained;
             }
 
@@ -754,6 +783,7 @@ public sealed class MultiBindingExpression : BindingExpressionBase
             value = ResolveFallback(value);
             value = ResolveTargetNull(value);
             RetainOneTimeValue(root, value);
+            _currentValue = value;
             return value;
         }
 

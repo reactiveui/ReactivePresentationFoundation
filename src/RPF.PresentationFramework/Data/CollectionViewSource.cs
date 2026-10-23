@@ -7,7 +7,6 @@ using System.Collections.Specialized;
 using System.ComponentModel;
 using System.Globalization;
 using System.Runtime.CompilerServices;
-using System.Windows.Threading;
 
 namespace System.Windows.Data;
 
@@ -26,8 +25,8 @@ public class CollectionViewSource : DependencyObject, ISupportInitialize
     /// <summary>Identifies the read-only configured view.</summary>
     public static readonly DependencyProperty ViewProperty;
 
-    /// <summary>Stores dispatcher-scoped default views by source identity.</summary>
-    private static readonly ConditionalWeakTable<object, DispatcherViewTable> DefaultViews = new();
+    /// <summary>Identifies default views in each calling thread's collection registry.</summary>
+    private static readonly object DefaultViewOwner = new();
 
     /// <summary>Marks views created as shared default views.</summary>
     private static readonly ConditionalWeakTable<ICollectionView, object> DefaultViewMarkers = new();
@@ -53,8 +52,11 @@ public class CollectionViewSource : DependencyObject, ISupportInitialize
     /// <summary>Stores whether configuration must be applied.</summary>
     private bool _needsApply;
 
-    /// <summary>Stores whether this source created and owns the current view.</summary>
-    private bool _ownsView;
+    /// <summary>Detects source changes made by registration event handlers.</summary>
+    private ulong _sourceChangeRevision;
+
+    /// <summary>Identifies the source whose view was last installed successfully.</summary>
+    private object _viewSource;
 
     /// <summary>Stores the single accepted definition context until contexts become ambiguous.</summary>
     private DependencyObject _inheritanceContext;
@@ -106,7 +108,19 @@ public class CollectionViewSource : DependencyObject, ISupportInitialize
     }
 
     /// <summary>Gets the independently configured view.</summary>
-    public ICollectionView View => (ICollectionView)GetValue(ViewProperty);
+    public ICollectionView View
+    {
+        get
+        {
+            var source = Source;
+            if (!ReferenceEquals(source, _viewSource))
+            {
+                _ = UpdateSourceView(source);
+            }
+
+            return (ICollectionView)GetValue(ViewProperty);
+        }
+    }
 
     /// <summary>Gets or sets the culture forwarded to the configured view.</summary>
     [DefaultValue(null)]
@@ -154,21 +168,7 @@ public class CollectionViewSource : DependencyObject, ISupportInitialize
             throw new ArgumentException("The source must implement IEnumerable or ICollectionView.", nameof(source));
         }
 
-        var dispatcher = Dispatcher.CurrentDispatcher;
-        var table = DefaultViews.GetValue(source, static _ => new());
-        lock (table.Gate)
-        {
-            if (table.Views.TryGetValue(dispatcher, out var view))
-            {
-                return view;
-            }
-
-            view = CreateView(source, enumerable);
-            table.Views.Add(dispatcher, view);
-            RegisterCachedView(enumerable, view);
-            _ = DefaultViewMarkers.GetValue(view, static _ => new object());
-            return view;
-        }
+        return CollectionSynchronizationRegistry.Current.GetView(source, DefaultViewOwner, null, () => CreateDefaultView(source, enumerable));
     }
 
     /// <summary>Determines whether <paramref name="view"/> was created as a shared default view.</summary>
@@ -252,58 +252,60 @@ public class CollectionViewSource : DependencyObject, ISupportInitialize
         return source is IList list ? new ListCollectionView(list) : new CollectionView(enumerable);
     }
 
-    /// <summary>Associates only cached views with later synchronization registration changes.</summary>
-    /// <param name="source">The source identity, when enumerable.</param>
-    /// <param name="view">The created or factory-supplied view.</param>
-    private static void RegisterCachedView(IEnumerable source, ICollectionView view)
+    /// <summary>Creates and marks a shared default view before registration notification.</summary>
+    /// <param name="source">The source identity.</param>
+    /// <param name="enumerable">The enumerable source, when available.</param>
+    /// <returns>The newly created default view.</returns>
+    private static ICollectionView CreateDefaultView(object source, IEnumerable enumerable)
     {
-        if (source is null || view is not CollectionView collectionView)
-        {
-            return;
-        }
-
-        CollectionSynchronizationRegistry.Current.AddCachedView(source, collectionView);
+        var view = CreateView(source, enumerable);
+        _ = DefaultViewMarkers.GetValue(view, static _ => new object());
+        return view;
     }
 
-    /// <summary>Replaces the configured source and its independent view.</summary>
+    /// <summary>Replaces the configured source while retaining owner-scoped cached views.</summary>
     /// <param name="oldSource">The previous source.</param>
     /// <param name="newSource">The new source.</param>
     private void ChangeSource(object oldSource, object newSource)
     {
         VerifyAccess();
-
-        if (_ownsView && View is CollectionView oldView)
+        if (!UpdateSourceView(newSource))
         {
-            oldView.DetachFromSourceCollection();
+            return;
         }
 
-        _ownsView = false;
-        ICollectionView newView = null;
-        if (newSource is ICollectionView existing)
+        OnSourceChanged(oldSource, newSource);
+    }
+
+    /// <summary>Installs a cached view only while this source change retains publication authority.</summary>
+    /// <param name="source">The source whose view is requested.</param>
+    /// <returns>Whether this request remained current through configuration callbacks.</returns>
+    private bool UpdateSourceView(object source)
+    {
+        var revision = ++_sourceChangeRevision;
+        var newView = source is null ? null : GetSourceView(source);
+        if (revision != _sourceChangeRevision)
         {
-            newView = existing;
-        }
-        else if (newSource is ICollectionViewFactory factory)
-        {
-            newView = factory.CreateView() ?? throw new InvalidOperationException("The collection-view factory returned null.");
-            _ownsView = true;
-        }
-        else if (newSource is IEnumerable enumerable)
-        {
-            newView = newSource is IList list ? new ListCollectionView(list) : new CollectionView(enumerable);
-            _ownsView = true;
+            return false;
         }
 
-        if (_ownsView)
-        {
-            RegisterCachedView(newSource as IEnumerable, newView);
-        }
-
+        _viewSource = source;
         SetValue(ViewPropertyKey, newView);
         _needsApply = true;
         ApplyOrDefer();
-        OnSourceChanged(oldSource, newSource);
+        return revision == _sourceChangeRevision;
     }
+
+    /// <summary>Locates this source's cached view after resolving its binding parent.</summary>
+    /// <param name="source">The source identity.</param>
+    /// <returns>The cached view or a directly supplied view.</returns>
+    private ICollectionView GetSourceView(object source) => source is ICollectionView existing
+        ? existing
+        : CollectionSynchronizationRegistry.Current.GetView(
+            source,
+            this,
+            value => BindingOperations.GetBindingExpressionBase(this, SourceProperty)?.GetSourceItem(value),
+            () => CreateView(source, source as IEnumerable));
 
     /// <summary>Applies configuration immediately or records a deferred update.</summary>
     private void ApplyOrDefer()
@@ -422,16 +424,6 @@ public class CollectionViewSource : DependencyObject, ISupportInitialize
         }
 
         ApplyPropertiesToView();
-    }
-
-    /// <summary>Stores default views for one source, partitioned by dispatcher.</summary>
-    private sealed class DispatcherViewTable
-    {
-        /// <summary>Gets the table synchronization gate.</summary>
-        internal object Gate { get; } = new();
-
-        /// <summary>Gets the views indexed by owning dispatcher.</summary>
-        internal Dictionary<Dispatcher, ICollectionView> Views { get; } = [];
     }
 
     /// <summary>Ends one source-level configuration deferral when disposed.</summary>

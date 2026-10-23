@@ -113,6 +113,10 @@ public sealed class PriorityBindingExpression : BindingExpressionBase
     public override void UpdateTarget() => ActiveChild?.UpdateTarget();
 
     /// <inheritdoc/>
+    internal override object? GetSourceItem(object? newValue) =>
+        ActiveBindingExpression is { } active ? active.GetSourceItem(newValue) : true;
+
+    /// <inheritdoc/>
     internal override bool ReceiveSourceChange(BindingValueObserver observer) => false;
 
     /// <inheritdoc/>

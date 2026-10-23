@@ -1,8 +1,9 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.ComponentModel;
 using System.Reflection;
-using System.Runtime.InteropServices;
+using System.Runtime.CompilerServices;
 using System.Threading;
 
 namespace System.Windows.Data;
@@ -14,14 +15,14 @@ internal sealed class CollectionSynchronizationRegistry
     [ThreadStatic]
     private static CollectionSynchronizationRegistry? _current;
 
-    /// <summary>Indexes registrations by weak collection identity.</summary>
-    private readonly Dictionary<WeakCollectionKey, SynchronizationInfo> _registrations = [];
+    /// <summary>Indexes collection records without retaining their collection or cached views.</summary>
+    private readonly Dictionary<WeakCollectionKey, WeakReference<CollectionRecord>> _records = [];
+
+    /// <summary>Keeps each record alive only while its source collection is reachable.</summary>
+    private readonly ConditionalWeakTable<object, CollectionRecord> _recordLifetimes = new();
 
     /// <summary>Protects owner registrations read by source notifications on other threads.</summary>
     private readonly Lock _gate = new();
-
-    /// <summary>Tracks only views inserted into the owner's default or CollectionViewSource cache.</summary>
-    private readonly Dictionary<WeakCollectionKey, List<WeakReference<CollectionView>>> _cachedViews = [];
 
     /// <summary>Gets the registry associated with the calling thread.</summary>
     internal static CollectionSynchronizationRegistry Current => _current ??= new();
@@ -32,25 +33,20 @@ internal sealed class CollectionSynchronizationRegistry
     /// <param name="callback">The callback, or null for monitor synchronization.</param>
     internal void Register(IEnumerable collection, object? context, CollectionSynchronizationCallback? callback)
     {
-        var information = new SynchronizationInfo(context, callback);
-        var key = new WeakCollectionKey(collection);
+        var record = EnsureCollectionRecord(collection, null);
         List<CollectionView> views = [];
         lock (_gate)
         {
-            RemoveCollectedCollections();
-            _registrations[key] = information;
-            if (_cachedViews.TryGetValue(key, out var references))
+            record.SynchronizationInfo = new(context, callback);
+            foreach (var reference in record.CachedViews)
             {
-                foreach (var reference in references)
+                if (reference.TryGetTarget(out var view))
                 {
-                    if (reference.TryGetTarget(out var view))
-                    {
-                        views.Add(view);
-                    }
+                    views.Add(view);
                 }
-
-                _ = references.RemoveAll(static reference => !reference.TryGetTarget(out _));
             }
+
+            _ = record.CachedViews.RemoveAll(static reference => !reference.TryGetTarget(out _));
         }
 
         foreach (var view in views)
@@ -59,22 +55,44 @@ internal sealed class CollectionSynchronizationRegistry
         }
     }
 
-    /// <summary>Associates a cached view without retaining either the source or the view.</summary>
-    /// <param name="collection">The source identity used by the cache.</param>
-    /// <param name="view">The cached view.</param>
-    internal void AddCachedView(IEnumerable collection, CollectionView view)
+    /// <summary>Gets or creates a view after registering its source collection.</summary>
+    /// <param name="collection">The source identity.</param>
+    /// <param name="owner">The default-view marker or weakly owned collection-view source.</param>
+    /// <param name="getSourceItem">The optional binding source-item lookup.</param>
+    /// <param name="createView">Creates the view outside the registry gate.</param>
+    /// <returns>The existing or newly cached view.</returns>
+    internal ICollectionView GetView(object collection, object owner, Func<object, object?>? getSourceItem, Func<ICollectionView> createView)
     {
-        var key = new WeakCollectionKey(collection);
+        var record = EnsureCollectionRecord(collection, getSourceItem);
         lock (_gate)
         {
-            ref var slot = ref CollectionsMarshal.GetValueRefOrAddDefault(_cachedViews, key, out _);
-            var references = slot ??= [];
-            _ = references.RemoveAll(static reference => !reference.TryGetTarget(out _));
-            if (!references.Exists(reference => reference.TryGetTarget(out var existing) && ReferenceEquals(existing, view)))
+            if (record.Views.TryGetValue(owner, out var existing))
             {
-                references.Add(new(view));
+                return existing;
             }
         }
+
+        var view = createView();
+        lock (_gate)
+        {
+            if (record.Views.TryGetValue(owner, out var existing))
+            {
+                return existing;
+            }
+
+            record.Views.Add(owner, view);
+            if (view is CollectionView cached)
+            {
+                record.CachedViews.Add(new(cached));
+            }
+        }
+
+        if (view is CollectionView collectionView)
+        {
+            BindingOperations.OnCollectionViewRegistering(collectionView);
+        }
+
+        return view;
     }
 
     /// <summary>Runs an access under the synchronization registered on the calling thread.</summary>
@@ -84,7 +102,7 @@ internal sealed class CollectionSynchronizationRegistry
     internal void AccessCollection(IEnumerable? collection, Action? accessMethod, bool writeAccess) =>
         GetSynchronizationInfo(collection).AccessCollection(collection, accessMethod, writeAccess);
 
-    /// <summary>Gets the current registration, or the unsynchronized default.</summary>
+    /// <summary>Gets the current registration without creating a collection record.</summary>
     /// <param name="collection">The collection identity, which may be null.</param>
     /// <returns>The registration snapshot.</returns>
     internal SynchronizationInfo GetSynchronizationInfo(IEnumerable? collection)
@@ -92,45 +110,56 @@ internal sealed class CollectionSynchronizationRegistry
         var key = new WeakCollectionKey(collection);
         lock (_gate)
         {
-            return _registrations.TryGetValue(key, out var information) ? information : default;
+            return _records.TryGetValue(key, out var reference) && reference.TryGetTarget(out var record)
+                ? record.SynchronizationInfo
+                : default;
         }
     }
 
-    /// <summary>Removes keys whose collections have been collected.</summary>
+    /// <summary>Inserts a record before asking application code for its parent or announcing it.</summary>
+    /// <param name="collection">The collection identity.</param>
+    /// <param name="getSourceItem">The optional binding source-item lookup.</param>
+    /// <returns>The previously inserted or newly created record.</returns>
+    private CollectionRecord EnsureCollectionRecord(object collection, Func<object, object?>? getSourceItem)
+    {
+        var key = new WeakCollectionKey(collection);
+        CollectionRecord record;
+        lock (_gate)
+        {
+            if (_records.TryGetValue(key, out var reference) && reference.TryGetTarget(out var existing))
+            {
+                return existing;
+            }
+
+            RemoveCollectedCollections();
+            record = _recordLifetimes.GetValue(collection, static _ => new());
+            _records[key] = new(record);
+        }
+
+        var parent = getSourceItem?.Invoke(collection);
+        if (collection is IEnumerable enumerable)
+        {
+            BindingOperations.OnCollectionRegistering(enumerable, parent);
+        }
+
+        return record;
+    }
+
+    /// <summary>Removes source identities whose collection records have expired.</summary>
     private void RemoveCollectedCollections()
     {
         List<WeakCollectionKey>? collected = null;
-        foreach (var key in _registrations.Keys)
+        foreach (var entry in _records)
         {
-            if (key.Target is null)
+            if (entry.Key.Target is null || !entry.Value.TryGetTarget(out _))
             {
-                (collected ??= []).Add(key);
+                (collected ??= []).Add(entry.Key);
             }
         }
 
         foreach (var key in collected ?? [])
         {
-            _ = _registrations.Remove(key);
-        }
-
-        RemoveCollectedViewCollections();
-    }
-
-    /// <summary>Removes cached view entries whose source collections have been collected.</summary>
-    private void RemoveCollectedViewCollections()
-    {
-        List<WeakCollectionKey>? collected = null;
-        foreach (var key in _cachedViews.Keys)
-        {
-            if (key.Target is null)
-            {
-                (collected ??= []).Add(key);
-            }
-        }
-
-        foreach (var key in collected ?? [])
-        {
-            _ = _cachedViews.Remove(key);
+            _ = _records.Remove(key);
         }
     }
 
@@ -216,7 +245,7 @@ internal sealed class CollectionSynchronizationRegistry
 
         /// <summary>Initializes a new instance of the <see cref="WeakCollectionKey"/> struct.</summary>
         /// <param name="collection">The collection identity.</param>
-        internal WeakCollectionKey(IEnumerable? collection)
+        internal WeakCollectionKey(object? collection)
         {
             _reference = new(collection);
             _hashCode = collection?.GetHashCode() ?? NullHashCode;
@@ -252,5 +281,18 @@ internal sealed class CollectionSynchronizationRegistry
 
         /// <inheritdoc/>
         public override int GetHashCode() => _hashCode;
+    }
+
+    /// <summary>Shares synchronization and owner-scoped cached views for one weak collection identity.</summary>
+    private sealed class CollectionRecord
+    {
+        /// <summary>Gets or sets the collection's current synchronization policy.</summary>
+        internal SynchronizationInfo SynchronizationInfo { get; set; }
+
+        /// <summary>Gets views retained only while their default or CollectionViewSource owner lives.</summary>
+        internal ConditionalWeakTable<object, ICollectionView> Views { get; } = new();
+
+        /// <summary>Gets weak references used to update live cached views after policy changes.</summary>
+        internal List<WeakReference<CollectionView>> CachedViews { get; } = [];
     }
 }

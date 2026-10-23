@@ -133,6 +133,11 @@ public abstract class BindingExpressionBase : Expression, IWeakEventListener, ID
     /// <returns>Whether this expression owns and handled the notification.</returns>
     internal abstract bool ReceiveSourceChange(BindingValueObserver observer);
 
+    /// <summary>Finds the source item that supplied a collection-valued result.</summary>
+    /// <param name="newValue">The published collection value.</param>
+    /// <returns>The source item when the expression can identify it.</returns>
+    internal virtual object? GetSourceItem(object? newValue) => null;
+
     /// <summary>Refreshes the complete expression after a source-context or tree change.</summary>
     internal abstract void RefreshExpression();
 

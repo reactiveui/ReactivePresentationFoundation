@@ -293,6 +293,9 @@ public sealed partial class BindingExpression : BindingExpressionBase
     internal override void RefreshExpression() => Refresh();
 
     /// <inheritdoc/>
+    internal override object? GetSourceItem(object? newValue) => SourceItem;
+
+    /// <inheritdoc/>
     internal override Expression CopyForFreezable(DependencyObject target, DependencyProperty property)
     {
         var path = _nonvisualPath ?? string.Empty;

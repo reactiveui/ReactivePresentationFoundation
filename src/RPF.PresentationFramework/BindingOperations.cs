@@ -4,7 +4,7 @@
 namespace System.Windows.Data;
 
 /// <summary>Attaches, retrieves and retires real dependency-property binding expressions.</summary>
-public static class BindingOperations
+public static partial class BindingOperations
 {
     /// <summary>Attaches a supported binding to a dependency-property target.</summary>
     /// <param name="target">The target object.</param>
