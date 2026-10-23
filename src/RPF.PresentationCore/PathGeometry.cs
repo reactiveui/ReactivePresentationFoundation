@@ -1,6 +1,7 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+#nullable disable annotations
 namespace System.Windows.Media;
 
 /// <summary>Describes a complex shape composed of connected figures and segments.</summary>
@@ -27,7 +28,6 @@ public sealed class PathGeometry : Geometry
     {
     }
 
-#nullable disable annotations
     /// <summary>Initializes a new instance of the <see cref="PathGeometry"/> class.</summary>
     /// <param name="figures">The figures to retain.</param>
     public PathGeometry(IEnumerable<PathFigure> figures)
@@ -46,7 +46,6 @@ public sealed class PathGeometry : Geometry
         FillRule = fillRule;
         Transform = transform;
     }
-#nullable restore annotations
 
     /// <summary>Gets or sets the fill rule used to determine the interior of this path.</summary>
     public FillRule FillRule
@@ -55,14 +54,12 @@ public sealed class PathGeometry : Geometry
         set => SetValue(FillRuleProperty, value);
     }
 
-#nullable disable annotations
     /// <summary>Gets or sets the figures that describe this path.</summary>
     public PathFigureCollection Figures
     {
         get => (PathFigureCollection)GetValue(FiguresProperty)!;
         set => SetValue(FiguresProperty, value);
     }
-#nullable restore annotations
 
     /// <inheritdoc/>
     public override Rect Bounds
@@ -73,8 +70,6 @@ public sealed class PathGeometry : Geometry
             return GeometryAlgorithms.Bounds(GeometryAlgorithms.Flatten(this, StandardFlatteningTolerance, ToleranceType.Absolute));
         }
     }
-
-#nullable disable annotations
 
     /// <summary>Creates a path geometry with the same shape as the specified geometry.</summary>
     /// <param name="geometry">The source geometry.</param>
@@ -92,8 +87,6 @@ public sealed class PathGeometry : Geometry
             _ => GeometryAlgorithms.Flatten(geometry, StandardFlatteningTolerance, ToleranceType.Absolute),
         };
     }
-
-#nullable restore annotations
 
     /// <inheritdoc/>
     public override bool IsEmpty()
@@ -129,6 +122,13 @@ public sealed class PathGeometry : Geometry
     public void GetPointAtFractionLength(double progress, out Point point, out Point tangent)
     {
         ReadPreamble();
+        if (IsEmpty())
+        {
+            point = default;
+            tangent = default;
+            return;
+        }
+
         if (!double.IsFinite(progress))
         {
             throw new ArgumentOutOfRangeException(nameof(progress));
@@ -139,10 +139,14 @@ public sealed class PathGeometry : Geometry
 
     /// <summary>Adds a geometry's figures to this path.</summary>
     /// <param name="geometry">The geometry to append.</param>
-#nullable disable annotations
     public void AddGeometry(Geometry geometry)
     {
         ArgumentNullException.ThrowIfNull(geometry);
+        if (geometry.IsEmpty())
+        {
+            return;
+        }
+
         WritePreamble();
         var path = GeometryAlgorithms.Flatten(geometry, StandardFlatteningTolerance, ToleranceType.Absolute);
         Figures ??= new();
@@ -153,7 +157,6 @@ public sealed class PathGeometry : Geometry
 
         WritePostscript();
     }
-#nullable restore annotations
 
     /// <summary>Removes all figures from this path.</summary>
     public void Clear()
@@ -190,6 +193,7 @@ public sealed class PathGeometry : Geometry
     /// <summary>Copies a line while preserving its local coordinates and separate transform.</summary>
     /// <param name="line">The source line.</param>
     /// <returns>The independent unclosed path.</returns>
+#nullable enable annotations
     private static PathGeometry CopyLine(LineGeometry line)
     {
         PathGeometry path = new();
@@ -212,4 +216,5 @@ public sealed class PathGeometry : Geometry
         path.Transform = stream.Transform?.CloneCurrentValue();
         return path;
     }
+#nullable disable annotations
 }

@@ -1,0 +1,95 @@
+{
+  "total": 79,
+  "results": [
+    {
+      "name": "rpf-path-declared23-CompositeGeometryTests",
+      "total": 4,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "rpf-path-declared23-GeometryConverterTests",
+      "total": 13,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "rpf-path-declared23-GeometryGroupEmptyTests",
+      "total": 6,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "rpf-path-declared23-GeometryGroupNullabilityTests",
+      "total": 2,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "rpf-path-declared23-GeometryOperationsTests",
+      "total": 3,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "rpf-path-declared23-GeometryPrimitiveParityTests",
+      "total": 3,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "rpf-path-declared23-MutableGeometryValueTests",
+      "total": 2,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "rpf-path-declared23-PathConversionNullabilityTests",
+      "total": 2,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "rpf-path-declared23-PathCurvePresenceTests",
+      "total": 13,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "rpf-path-declared23-PathDeclaredNullabilityTests",
+      "total": 3,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "rpf-path-declared23-PathFigureApiTests",
+      "total": 4,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "rpf-path-declared23-PathFigureDataTests",
+      "total": 4,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "rpf-path-declared23-PathFigureFormattingParityTests",
+      "total": 3,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "rpf-path-declared23-PathGeometryEmptyOperationTests",
+      "total": 8,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "rpf-path-declared23-PathSegmentNullabilityTests",
+      "total": 9,
+      "failed": 0,
+      "skipped": 0
+    }
+  ]
+}

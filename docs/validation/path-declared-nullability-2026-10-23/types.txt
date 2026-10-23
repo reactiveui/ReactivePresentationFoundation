@@ -1,0 +1,2 @@
+System.Windows.Media.PathFigure
+System.Windows.Media.PathGeometry

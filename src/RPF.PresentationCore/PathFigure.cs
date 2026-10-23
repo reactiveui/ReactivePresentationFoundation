@@ -4,6 +4,8 @@
 using System.Globalization;
 using System.Text;
 
+#nullable disable annotations
+
 namespace System.Windows.Media;
 
 /// <summary>Represents a connected sequence of path segments.</summary>
@@ -122,7 +124,7 @@ public sealed class PathFigure : Animatable, IFormattable
     public bool MayHaveCurves()
     {
         ReadPreamble();
-        PathSegmentCollection? segments = Segments;
+        PathSegmentCollection segments = Segments;
         if (segments is null)
         {
             return false;
@@ -152,21 +154,23 @@ public sealed class PathFigure : Animatable, IFormattable
     /// <summary>Formats the figure using the specified culture.</summary>
     /// <param name="provider">The numeric format provider.</param>
     /// <returns>The path markup.</returns>
-    public string ToString(IFormatProvider? provider) => ((IFormattable)this).ToString(null, provider);
+    public string ToString(IFormatProvider provider) => ((IFormattable)this).ToString(null, provider);
 
-    string IFormattable.ToString(string? format, IFormatProvider? formatProvider) => ConvertToString(format, formatProvider);
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Style", "SST1318", Justification = "WPF names this explicit IFormattable implementation parameter provider.")]
+    string IFormattable.ToString(string format, IFormatProvider provider) => ConvertToString(format, provider);
 
     /// <summary>Formats the original segment commands without approximating curves.</summary>
     /// <param name="format">The numeric format.</param>
     /// <param name="provider">The numeric format provider.</param>
     /// <returns>The path markup.</returns>
+#nullable enable annotations
     internal string ConvertToString(string? format, IFormatProvider? provider)
     {
         ReadPreamble();
         var separator = NumberFormatInfo.GetInstance(provider).NumberDecimalSeparator == "," ? ";" : ",";
         var text = new StringBuilder("M");
         AppendPoint(text, StartPoint, format, provider, separator);
-        PathSegmentCollection? segments = Segments;
+        PathSegmentCollection segments = Segments;
         if (segments is not null)
         {
             foreach (var segment in segments)
@@ -183,11 +187,13 @@ public sealed class PathFigure : Animatable, IFormattable
         return text.ToString();
     }
 
+#nullable disable annotations
     /// <inheritdoc/>
     protected override Freezable CreateInstanceCore() => new PathFigure();
 
     /// <summary>Creates the frozen prototype used for per-figure default segments.</summary>
     /// <returns>The immutable empty segment collection.</returns>
+#nullable enable annotations
     private static PathSegmentCollection CreateDefaultSegments()
     {
         var segments = new PathSegmentCollection();
@@ -273,4 +279,5 @@ public sealed class PathFigure : Animatable, IFormattable
     /// <param name="separator">The coordinate separator.</param>
     private static void AppendPoint(StringBuilder text, Point point, string? format, IFormatProvider? provider, string separator) =>
         _ = text.Append(point.X.ToString(format, provider)).Append(separator).Append(point.Y.ToString(format, provider));
+#nullable disable annotations
 }
