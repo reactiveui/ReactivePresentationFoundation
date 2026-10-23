@@ -29,7 +29,7 @@ internal static partial class Program
     /// <returns>Zero only after all actual observations succeed.</returns>
     private static int RunNameScopes(string directory)
     {
-        RustWpfBootstrap.Initialize();
+        RPF.Platform.Linux.LinuxWpfBootstrap.Initialize();
         var first = new ControlCatalog();
         var second = new ControlCatalog();
         var panel = FindNameScopeLabPanel(first);

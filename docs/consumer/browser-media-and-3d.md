@@ -9,10 +9,10 @@ Portable executable projects using `UseWPF=true` automatically reference and laz
 | Feature | SDK opt-out | Adapter and external requirements |
 | --- | --- | --- |
 | WebBrowser | `RPFEnableWebBrowser=false` | `RPF.Browser.Servo`; separately deployed Servo engine and dependencies |
-| MediaElement/MediaPlayer | `RPFEnableMedia=false` | `RPF.Media.Rust`; actual reviewed native media engine and its FFmpeg/platform dependencies |
-| Viewport3D | `RPFEnableViewport3D=false` | `RPF.Viewport.Rust`; actual reviewed viewport engine and working Vulkan/platform driver |
+| MediaElement/MediaPlayer | `RPFEnableMedia=false` | `RPF.Media.Rust` (managed); FFmpeg 6.1 to 9.x shared libraries installed on the machine, plus PulseAudio/PipeWire, `winmm` or AudioToolbox for sound |
+| Viewport3D | `RPFEnableViewport3D=false` | `RPF.Viewport.Rust` (managed software rasterizer); nothing else to install |
 
-Managed adapter packages and a six-RID window package do not supply or validate every external engine. Current real browser/media/viewport engine evidence is Linux-specific; macOS and untested ARM engines remain unverified. Native Windows WPF builds retain Microsoft's native implementations.
+Only the browser needs a separately deployed native engine. Media decoding depends on FFmpeg being installed. Current evidence is Linux-specific: the Windows and macOS audio sinks have not been run. Native Windows WPF builds retain Microsoft's native implementations.
 
 ## Browser
 
@@ -24,17 +24,17 @@ The [browser compatibility assessment](../browser-compatibility.md), [provider p
 
 Start with [media controls](../media-controls.md), [lifecycle](../media-lifecycle.md), [logical MediaClock binding](../media-clock-binding.md) and [SDK integration](../desktop-media-viewport-sdk.md). These guides cover source URI/copy metadata, independent transport, retained frames, asynchronous failures, provider ownership and logical clock transport. Logical clock time and acknowledged provider position do not establish physical device/audio-slip synchronization.
 
-The [native media guide](../native-media.md) documents real FFmpeg local-file decoding and dependencies, bounded frame budgets, teardown and the Linux correctness receipts. Device audio, complete codec/container coverage, hardware/platform behavior and full WPF parity require separate validation. Observe source failures and release owned sessions/resources through the documented lifecycle.
+The [media guide](../native-media.md) documents local-file decoding through FFmpeg, its dependencies, bounded frame budgets and teardown. Device audio, complete codec/container coverage, hardware/platform behavior and full WPF parity require separate validation. Observe source failures and release owned sessions/resources through the documented lifecycle.
 
 ## Media3D and Viewport3D
 
 [Media3D mathematics](../media3d-mathematics.md) describes double-precision values, row-vector conventions, transforms, quaternions and matrix inversion. [Scenes](../media3d-scenes.md) covers Freezable scene resources, cameras, meshes, models, materials/lights and collection ownership. [Viewport controls](../viewport-controls.md) adds actual visual children, CPU picking, scoped XAML and optional provider-backed rendering.
 
-The [native viewport guide](../native-viewport.md) records offscreen Vulkan depth/lighting/opaque-texture correctness, resource lifetimes and software-Vulkan evidence. Full brushes/transparency/material groups, routed 3D input, automation, hardware behavior and all-platform WPF pixel parity remain incomplete.
+The [Viewport3D guide](../native-viewport.md) describes the managed software rasterizer: depth, lighting, opaque textures and resource lifetimes. Full brushes/transparency/material groups, routed 3D input, automation and all-platform WPF pixel parity remain incomplete.
 
-## Explicit optional media/viewport engine payloads
+## Explicit optional native engine payloads
 
-The [SDK native asset target](../../src/RPF.Sdk/Sdk/DesktopNativeAssets.targets) accepts reviewed external bytes:
+The [SDK native asset target](../../src/RPF.Sdk/Sdk/DesktopNativeAssets.targets) accepts reviewed external bytes, for example for the Servo browser engine:
 
 ```xml
 <PropertyGroup>
@@ -47,8 +47,8 @@ The [SDK native asset target](../../src/RPF.Sdk/Sdk/DesktopNativeAssets.targets)
 </ItemGroup>
 ```
 
-These absolute paths and the dependency filename are examples; supply real platform-specific inputs. The root has direct RID subdirectories: for this RID, enabled providers require `/reviewed/engines/linux-x64/librpf_media.so` and `librpf_viewport_native.so`. Windows uses `rpf_media.dll`/`rpf_viewport_native.dll`; macOS uses `librpf_media.dylib`/`librpf_viewport_native.dylib`. Disable unused providers rather than supplying placeholders.
+These absolute paths and the dependency filename are examples; supply real platform-specific inputs. The root has direct RID subdirectories, and files from `RPFOptionalNativeDependency` items are copied beside the application. Media and Viewport3D need no entries here.
 
 The SDK copies enabled engine files/dependencies to build/publish output and copies configuration-specific notices/provenance under `licenses/optional-native`. It requires an explicit supported desktop RID, a nonempty notices tree and existing input files (`RPF0100`–`RPF0103`). These checks do not verify arbitrary supplied engine ABI/platform behavior. Deploy and validate all actual transitive dependencies on the target machine.
 
-Servo and FFmpeg/platform dependencies have their own licenses. Consult [licensing](../licensing.md), [native media](../native-media.md), [native viewport](../native-viewport.md) and the configuration-specific notices before redistributing. The signed window/geometry package workflow is separate from external engine payload review.
+Servo and FFmpeg have their own licenses. Consult [licensing](../licensing.md), [media](../native-media.md) and the configuration-specific notices before redistributing.

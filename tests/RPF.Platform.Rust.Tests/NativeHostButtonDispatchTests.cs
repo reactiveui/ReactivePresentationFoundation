@@ -291,7 +291,7 @@ public sealed class NativeHostButtonDispatchTests
         var window = new Window { Width = Extent, Height = Extent, Content = content };
         window.Measure(new(Extent, Extent));
         window.Arrange(new(0, 0, Extent, Extent));
-        var host = new RustWpfWindow(window);
+        var host = new RustWpfWindow(window, InertWindowBackend.Instance);
         var input = (WindowInputDispatcher)InputField.GetValue(host)!;
         return (new(host, activate), input);
     }

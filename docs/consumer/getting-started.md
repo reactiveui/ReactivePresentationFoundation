@@ -4,49 +4,48 @@
 
 ## Get started
 
-Use the .NET SDK selected by [global.json](../../global.json): **11.0.100-rc.2.26504.105**, rolling forward to compatible installed patches with prereleases enabled. The packaged XAML compiler runs on .NET 10, so install a .NET 10 runtime alongside the build SDK. Rust stable is required to build the repository's native assets; consumers of complete packages do not need Rust. Windows MSVC native builds need the Visual Studio C++ linker and Windows SDK. Linux native window builds need X11/Wayland development libraries.
+Use the .NET SDK selected by [global.json](../../global.json): **11.0.100-rc.2.26504.105**, rolling forward to compatible installed patches with prereleases enabled. The packaged XAML compiler runs on .NET 10, so install a .NET 10 runtime alongside the build SDK. The window, input, rendering, media and Viewport3D layers are managed code, so building and running them needs no Rust. Rust stable is needed only to build the Servo browser adapter. Linux windows use Wayland; media playback needs the FFmpeg shared libraries and an audio server such as PulseAudio or PipeWire.
 
-From this repository, build host native assets and a local package set:
+From this repository, build the Servo adapter and a local package set:
 
 ```text
-dotnet run tools/Build.cs -- native
 dotnet run tools/BuildServoAdapter.cs
 dotnet run tools/Build.cs -- pack --allow-partial-native
 dotnet run --project samples/WpfSdkSwitch -c Release
 ```
 
-Partial packages are for local development on the available architectures and require at least one current-source core/window pair and Servo adapter. Complete distribution packages require all twelve core/window libraries and all six Servo adapters. The separately licensed Servo engine remains an external deployment choice. Packing writes packages to `artifacts/packages`, generates `samples/global.json` with the actual SDK package version, and generates the sample package-version props. [samples/NuGet.Config](../../samples/NuGet.Config) resolves that feed and nuget.org using an isolated verification cache.
+Partial packages are for local development on the available architectures and require at least one current-source Servo adapter. Complete distribution packages require all six Servo adapters. The separately licensed Servo engine remains an external deployment choice. Packing writes packages to `artifacts/packages`, generates `samples/global.json` with the actual SDK package version, and generates the sample package-version props. [samples/NuGet.Config](../../samples/NuGet.Config) resolves that feed and nuget.org using an isolated verification cache.
 
 ### Fedora development host
 
-Install the pinned SDK, the .NET 8–10 runtimes for the sample verification matrix, and Rust stable. On Fedora 45, install the native build, virtual-display and font prerequisites with:
+Install the pinned SDK, the .NET 8–10 runtimes for the sample verification matrix, and (only for the Servo adapter) Rust stable. On Fedora 45, install the compositor, font, media and GPU prerequisites with:
 
 ```sh
-sudo dnf install -y gcc gcc-c++ make cmake pkgconf-pkg-config \
-  libX11-devel wayland-devel libxkbcommon-devel libXtst-devel \
-  openssl-devel fontconfig-devel freetype-devel \
-  xorg-x11-server-Xvfb xorg-x11-xauth xdotool \
+sudo dnf install -y weston libxkbcommon fontconfig freetype \
   dejavu-sans-fonts dejavu-serif-fonts google-noto-sans-cjk-fonts \
-  google-noto-color-emoji-fonts mesa-vulkan-drivers vulkan-loader
+  google-noto-color-emoji-fonts mesa-vulkan-drivers vulkan-loader \
+  ffmpeg-free pulseaudio-libs
 ```
+
+The Servo adapter build additionally needs `gcc gcc-c++ make cmake pkgconf-pkg-config openssl-devel`.
 
 The Linux open/save dialogs additionally require the GTK 3 runtime (`sudo dnf install gtk3`). See [file dialogs](../file-dialogs.md) for supported behavior and native validation.
 
 The portable renderer recognizes Fedora's DejaVu, Liberation, Noto CJK and Noto COLRv1 font locations. No Debian font-directory symlinks are required. Explicit `RPF_FONT_PATH`, `RPF_FONT_BOLD_PATH`, `RPF_FONT_ITALIC_PATH` and `RPF_FONT_BOLD_ITALIC_PATH` settings still override the primary font files.
 
-From the repository root, create the local feed directory before restoring, then build native assets and packages using the commands above:
+From the repository root, create the local feed directory before restoring, then build the packages using the commands above:
 
 ```sh
 mkdir -p artifacts/packages
 dotnet restore RPF.slnx
 dotnet build RPF.slnx -c Release -m:2 --disable-build-servers -nr:false --no-restore
-env -u WAYLAND_DISPLAY xvfb-run -a dotnet run tools/Build.cs -- smoke
+dotnet run tools/RunUnderWeston.cs -- dotnet run tools/Build.cs -- smoke
 dotnet run --project samples/TaskBoard -c Release -p:RPFBackend=Portable
 ```
 
-The smoke command publishes and exercises the SDK-switch fixture, reusable-control application, gallery, task board and dashboard on .NET 8–11. Xvfb supplies X11; it does not verify native Wayland or physical display hardware. Optional Viewport3D and media engines require separate builds and deployment inputs described in [native viewport](../native-viewport.md) and [native media](../native-media.md). Media compilation additionally needs `ffmpeg-free-devel`, `alsa-lib-devel` and `clang-devel` on Fedora.
+The smoke command publishes and exercises the SDK-switch fixture, reusable-control application, gallery, task board and dashboard on .NET 8–11. `tools/RunUnderWeston.cs` starts a private headless Weston compositor for the command; it does not verify physical display hardware. Media and Viewport3D are managed and need no extra build step; see [Viewport3D](../native-viewport.md) and [media](../native-media.md) for the FFmpeg and audio requirements.
 
-For persistent machine-local sample settings, `samples/Directory.Build.props` imports an optional, Git-ignored `samples/RPF.LocalDevelopment.props`. After building the optional engines, that file can select `RuntimeIdentifier=linux-x64`, `RPFOptionalNativeAssetsRoot` and `RPFOptionalNativeNoticesRoot` for local portable runs. The asset root must contain `linux-x64/librpf_media.so` and `linux-x64/librpf_viewport_native.so`, with real dependency notices and local build provenance in the notices root. Keep these settings conditional on Linux and the portable backend; exclude `RPFVerificationBackend` runs so the smoke matrix retains its isolated output paths. Local settings survive rebuilding the generated package-version props and should not be committed or treated as portable distribution packages.
+For persistent machine-local sample settings, `samples/Directory.Build.props` imports an optional, Git-ignored `samples/RPF.LocalDevelopment.props`. It can select `RuntimeIdentifier=linux-x64` and, for the Servo engine, `RPFOptionalNativeAssetsRoot` and `RPFOptionalNativeNoticesRoot` for local portable runs. Keep these settings conditional on Linux and the portable backend; exclude `RPFVerificationBackend` runs so the smoke matrix retains its isolated output paths. Local settings survive rebuilding the generated package-version props and should not be committed or treated as portable distribution packages.
 
 For an application outside this repository:
 

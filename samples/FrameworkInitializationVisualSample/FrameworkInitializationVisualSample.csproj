@@ -10,6 +10,7 @@
   <ItemGroup>
     <Compile Remove="sample-xaml/**/*.cs" />
     <ProjectReference Include="$(RpfSourceRoot)/src/RPF.Platform.Rust/RPF.Platform.Rust.csproj" />
+    <ProjectReference Include="$(RpfSourceRoot)/src/RPF.Platform.Linux/RPF.Platform.Linux.csproj" />
     <ProjectReference Include="$(RpfSourceRoot)/src/RPF.Xaml.Compiler/RPF.Xaml.Compiler.csproj" ReferenceOutputAssembly="false" />
     <AssemblyMetadata Include="RpfSourceRoot" Value="$(RpfSourceRoot)" />
     <AssemblyMetadata Include="SampleSourceRoot" Value="$(MSBuildProjectDirectory)" />

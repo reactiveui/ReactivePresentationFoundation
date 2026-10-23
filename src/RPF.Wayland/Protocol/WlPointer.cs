@@ -1,0 +1,161 @@
+// Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
+// Chris Pulman and contributors licenses this file to you under the MIT license.
+// See the LICENSE file in the project root for full license information.
+
+using RPF.Wayland.Wire;
+
+namespace RPF.Wayland.Protocol;
+
+/// <summary>A pointing device (wl_pointer).</summary>
+internal sealed class WlPointer : WaylandObject
+{
+    /// <summary>The vertical scroll axis.</summary>
+    internal const uint VerticalAxis = 0;
+
+    /// <summary>The horizontal scroll axis.</summary>
+    internal const uint HorizontalAxis = 1;
+
+    /// <summary>The enter event opcode.</summary>
+    private const int EnterEvent = 0;
+
+    /// <summary>The leave event opcode.</summary>
+    private const int LeaveEvent = 1;
+
+    /// <summary>The motion event opcode.</summary>
+    private const int MotionEvent = 2;
+
+    /// <summary>The button event opcode.</summary>
+    private const int ButtonEvent = 3;
+
+    /// <summary>The axis event opcode.</summary>
+    private const int AxisEvent = 4;
+
+    /// <summary>The frame event opcode.</summary>
+    private const int FrameEvent = 5;
+
+    /// <summary>The axis_value120 event opcode.</summary>
+    private const int AxisValue120Event = 9;
+
+    /// <summary>The wl_pointer.button_state value for pressed.</summary>
+    private const uint ButtonPressed = 1;
+
+    /// <summary>Initializes a new instance of the <see cref="WlPointer"/> class.</summary>
+    /// <param name="connection">The owning connection.</param>
+    internal WlPointer(WaylandConnection connection)
+        : base(connection, connection.AllocateId())
+    {
+    }
+
+    /// <summary>Gets or sets the handler called when the pointer enters a surface, with the surface id, x and y.</summary>
+    internal Action<uint, double, double>? Entered { get; set; }
+
+    /// <summary>Gets or sets the handler called when the pointer leaves a surface, with the surface id.</summary>
+    internal Action<uint>? Left { get; set; }
+
+    /// <summary>Gets or sets the handler called when the pointer moves within the focused surface, with x and y in surface units.</summary>
+    internal Action<double, double>? Moved { get; set; }
+
+    /// <summary>Gets or sets the handler called when a button changes, with the Linux button code and whether it is now pressed.</summary>
+    internal Action<uint, bool>? ButtonChanged { get; set; }
+
+    /// <summary>Gets or sets the handler called for a continuous scroll, with the axis and distance in surface units.</summary>
+    internal Action<uint, double>? Scrolled { get; set; }
+
+    /// <summary>Gets or sets the handler called for a wheel scroll, with the axis and distance in 120ths of a notch.</summary>
+    internal Action<uint, int>? WheelScrolled { get; set; }
+
+    /// <summary>Gets or sets the handler called when a group of pointer events is complete.</summary>
+    internal Action? FrameEnded { get; set; }
+
+    /// <inheritdoc />
+    internal override void Dispatch(int opcode, ref WireReader body)
+    {
+        _ = opcode switch
+        {
+            EnterEvent => AnnounceEnter(ref body),
+            LeaveEvent => AnnounceLeave(ref body),
+            MotionEvent => AnnounceMotion(ref body),
+            ButtonEvent => AnnounceButton(ref body),
+            AxisEvent => AnnounceAxis(ref body),
+            FrameEvent => AnnounceFrame(),
+            AxisValue120Event => AnnounceWheel(ref body),
+            _ => false,
+        };
+    }
+
+    /// <summary>Notifies the handler that a group of pointer events is complete.</summary>
+    /// <returns>Always <see langword="true"/>.</returns>
+    private bool AnnounceFrame()
+    {
+        FrameEnded?.Invoke();
+        return true;
+    }
+
+    /// <summary>Reads an enter event.</summary>
+    /// <param name="body">The event arguments.</param>
+    /// <returns>Always <see langword="true"/>.</returns>
+    private bool AnnounceEnter(ref WireReader body)
+    {
+        Connection.InputSerial = body.ReadUInt();
+        var surface = body.ReadUInt();
+        var x = body.ReadFixed();
+        var y = body.ReadFixed();
+        Entered?.Invoke(surface, x, y);
+        return true;
+    }
+
+    /// <summary>Reads a leave event.</summary>
+    /// <param name="body">The event arguments.</param>
+    /// <returns>Always <see langword="true"/>.</returns>
+    private bool AnnounceLeave(ref WireReader body)
+    {
+        _ = body.ReadUInt();
+        Left?.Invoke(body.ReadUInt());
+        return true;
+    }
+
+    /// <summary>Reads a motion event.</summary>
+    /// <param name="body">The event arguments.</param>
+    /// <returns>Always <see langword="true"/>.</returns>
+    private bool AnnounceMotion(ref WireReader body)
+    {
+        _ = body.ReadUInt();
+        var x = body.ReadFixed();
+        var y = body.ReadFixed();
+        Moved?.Invoke(x, y);
+        return true;
+    }
+
+    /// <summary>Reads a button event.</summary>
+    /// <param name="body">The event arguments.</param>
+    /// <returns>Always <see langword="true"/>.</returns>
+    private bool AnnounceButton(ref WireReader body)
+    {
+        Connection.InputSerial = body.ReadUInt();
+        _ = body.ReadUInt();
+        var button = body.ReadUInt();
+        ButtonChanged?.Invoke(button, body.ReadUInt() == ButtonPressed);
+        return true;
+    }
+
+    /// <summary>Reads a continuous axis event.</summary>
+    /// <param name="body">The event arguments.</param>
+    /// <returns>Always <see langword="true"/>.</returns>
+    private bool AnnounceAxis(ref WireReader body)
+    {
+        _ = body.ReadUInt();
+        var axis = body.ReadUInt();
+        Scrolled?.Invoke(axis, body.ReadFixed());
+        return true;
+    }
+
+    /// <summary>Reads a high-resolution wheel event.</summary>
+    /// <param name="body">The event arguments.</param>
+    /// <returns>Always <see langword="true"/>.</returns>
+    private bool AnnounceWheel(ref WireReader body)
+    {
+        var axis = body.ReadUInt();
+        WheelScrolled?.Invoke(axis, body.ReadInt());
+        return true;
+    }
+}

@@ -9,8 +9,6 @@
     <_RPFDesktopNativeDirectory>$(RPFOptionalNativeAssetsRoot)/$(RuntimeIdentifier)</_RPFDesktopNativeDirectory>
   </PropertyGroup>
   <ItemGroup Condition="'$(RPFOptionalNativeAssetsRoot)' != ''">
-    <_RPFDesktopNativeRequired Include="$(_RPFDesktopNativeDirectory)/$(_RPFDesktopNativePrefix)rpf_media$(_RPFDesktopNativeExtension)" Condition="'$(RPFEnableMedia)' == 'true'" />
-    <_RPFDesktopNativeRequired Include="$(_RPFDesktopNativeDirectory)/$(_RPFDesktopNativePrefix)rpf_viewport_native$(_RPFDesktopNativeExtension)" Condition="'$(RPFEnableViewport3D)' == 'true'" />
     <Content Include="@(_RPFDesktopNativeRequired)" Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <Content Include="@(RPFOptionalNativeDependency)" Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <_RPFDesktopNativeNotice Include="$(RPFOptionalNativeNoticesRoot)/**/*" Condition="'$(RPFOptionalNativeNoticesRoot)' != ''" />

@@ -9,6 +9,7 @@
     <ProjectReference Include="../DashboardSdk/DecoratorDashboard.SourceSdk.csproj" AdditionalProperties="RPFBackend=Portable" />
     <ProjectReference Include="../../../samples/OperationsDashboard/OperationsDashboard.DataService/OperationsDashboard.DataService.csproj" />
     <ProjectReference Include="../../../src/RPF.Platform.Rust/RPF.Platform.Rust.csproj" />
+    <ProjectReference Include="../../../src/RPF.Platform.Linux/RPF.Platform.Linux.csproj" />
     <ProjectReference Include="../../../src/RPF.Wpf.Skia/RPF.Wpf.Skia.csproj" />
   </ItemGroup>
 </Project>

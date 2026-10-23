@@ -36,7 +36,7 @@ internal static class Program
         _ = Directory.CreateDirectory(directory);
         var sources = ReadSources();
         var ownerThread = Environment.CurrentManagedThreadId;
-        RustWpfBootstrap.Initialize();
+        RPF.Platform.Linux.LinuxWpfBootstrap.Initialize();
         var originalFactory = PresentationRuntime.HostFactory ?? throw new InvalidOperationException("Native bootstrap did not register a factory.");
         var factory = new RetainingFactory(originalFactory);
         PresentationRuntime.HostFactory = factory;

@@ -1,6 +1,0 @@
-Unhandled exception. System.Threading.Tasks.TaskCanceledException: A task was canceled.
-   at System.Diagnostics.Process.WaitForExitAsync(CancellationToken cancellationToken)
-   at ComparisonNegativeProof.FixtureProcesses.RetireAll(String directory) in /workspace/ReactivePresentationFoundation/artifacts/csharp-viewport-comparison-negative-build/source/FixtureProcesses.cs:line 99
-   at ComparisonNegativeProof.ProofRunner.Run(ProofOptions options, NegativeCase scenario) in /workspace/ReactivePresentationFoundation/artifacts/csharp-viewport-comparison-negative-build/source/ProofRunner.cs:line 47
-   at ComparisonNegativeProof.Program.Main(String[] args) in /workspace/ReactivePresentationFoundation/artifacts/csharp-viewport-comparison-negative-build/source/Program.cs:line 29
-   at ComparisonNegativeProof.Program.<Main>(String[] args)

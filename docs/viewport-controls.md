@@ -1,21 +1,21 @@
 # Portable Viewport3D controls
 
-The portable `System.Windows.Controls.Viewport3D` is **Partial**. It provides real `ModelVisual3D` ownership, camera-projected managed picking, scoped declarative scene compilation and an optional persistent Rust renderer. Mutable controls/visuals remain owned by their UI thread. Native rendering is explicitly opt-in; automatic SDK provider registration and native RID payload inclusion remain pending.
+The portable `System.Windows.Controls.Viewport3D` is **Partial**. It provides real `ModelVisual3D` ownership, camera-projected managed picking, scoped declarative scene compilation and a managed software renderer (`RPF.Viewport.Rust`, see the [Viewport3D guide](native-viewport.md)). Mutable controls/visuals remain owned by their UI thread. Portable executables register the provider automatically; there is no native renderer to deploy.
 
 Final child integration passes 813 presentation tests on each of Linux .NET 8–11 and 226 SDK/compiler tests on each of .NET 10/11, with zero warnings, errors or skips. The SDK checks include three actual emitted-C# compile/execute scene cases. The [validation receipt](validation/viewport-declarations/validation.json) records these final ChildrenProperty/IAddChild results alongside the actual post-child Skia/adapter refresh and strict platform builds; earlier phases remain separately identified. The [actual declaration audit](validation/viewport-declarations/README.md) verifies the child property/interface but retains automation and inherited-interface gaps.
 
-The [final runtime receipt](validation/viewport-runtime/README.md) records Skia/adapter/platform checks and the latest real managed/native correctness probe. That probe passes on Linux .NET 10 with a Vulkan software device (`Backend = 1`, `DeviceKind = 4`). It checks known center/corner depth pixels, a camera-moved image with unchanged mesh-upload bytes, the first image after provider disposal, and eventual drain to zero native client actors after releasing independent leases. Its diagnostic counters report two submitted/rendered frames, 216 uploaded mesh bytes and 171,304 native resident bytes. Those counters describe this correctness fixture; they are not application memory, throughput or FPS measurements and establish no performance improvement.
+The rasterizer is managed code, so `tests/RPF.Viewport.Rust.Tests` checks known depth and color pixels, clipping, lighting, textures, camera-only updates, handle epochs, budgets, thread rules and context destruction on every target framework without graphics hardware. The older [runtime receipt](validation/viewport-runtime/README.md) describes the previous native wgpu renderer. It is kept as history and does not describe the current renderer.
 
 | Work | Evidence and phase |
 | --- | --- |
 | Final managed child integration | 813 presentation scenarios pass on each of .NET 8–11; nine child runtime cases are included |
 | Final SDK/compiler child integration | 226 scenarios pass on each of .NET 10/11; three generated-scene compile/execute checks are included |
-| Latest real native correctness probe | Linux .NET 10 passes with software Vulkan, checked depth/camera pixels and frame/disposal lifetime |
+| Managed rasterizer tests | Known-pixel, clipping, lighting, texture and lifetime checks run on every target framework without a GPU |
 | Final managed viewport adapter | 20 scenarios pass on each of .NET 8–11 after the child repair, with zero warnings/errors/skips |
 | Final Skia wrapper/cache and lifetime integration | 148 scenarios pass on each of .NET 8–11 after the child repair, with zero warnings/errors/skips; the earlier 147-case wrapper run is historical |
 | Final platform host compilation | Strict builds pass on each of .NET 8–11; this is compilation evidence rather than a native-window/platform execution result |
 | Declared metadata | Actual .NET 10 audit verifies ChildrenProperty and IAddChild; automation-peer override and four inherited framework interfaces remain missing |
-| Deployment and platform scope | Manual optional provider registration; automatic SDK provider/RID payloads, hardware rendering and Windows/macOS execution remain pending |
+| Deployment and platform scope | Managed provider registered by the SDK; rendering runs on the CPU, with no native library to deploy. Windows and macOS execution of the full window path is separate |
 
 Earlier native or performance-functional fixtures preceding the callback-fence repairs are historical baseline phases, not measurements of this final adapter revision. This publication makes no viewport performance, hardware-GPU or WPF pixel/behavior parity claim.
 
@@ -122,13 +122,13 @@ Keep the provider alive until its host has stopped requesting frames. Disposal s
 
 Hiding or detaching the control retires its target. Hosts that directly own a `Viewport3DVisual` can call `ViewportRendering.RetireTarget(visual)` when its target is no longer used. Shared native resources are retained while another active owner still needs them; target retirement does not transfer ownership of a visual tree to another thread. The current Skia path holds one copied image per weak viewport source, releases old copies on replacement or target retirement, and avoids retaining discarded scene wrappers.
 
-The provider needs the matching native library: `librpf_viewport_native.so` on Linux, `rpf_viewport_native.dll` on Windows, or `librpf_viewport_native.dylib` on macOS. The resolver checks the known library beside its managed assembly, then allows normal runtime-asset resolution. Automatic SDK registration, native RID payload inclusion and platform execution remain separate pending integration work. Merely referencing the managed provider does not establish a complete deployment.
+The provider is entirely managed and needs no native library.
 
 ## Run the genuine desktop probe
 
-The [standalone desktop tool](../tools/ViewportDesktopProbe/README.md) explicitly initializes the Rust host, registers an application-owned viewport provider and shows a real Window containing this control. Its README explains native/managed deployment and bounded capture acknowledgment.
+The [standalone desktop tool](../tools/ViewportDesktopProbe/README.md) registers an application-owned viewport provider and shows a real Window containing this control.
 
-The [stable final Linux .NET 10 run](validation/viewport-desktop/README.md) on Xvfb/software Vulkan preserves two actual X11 window PNGs and two same-tree Skia PNGs against the final Application owner guard. It checks depth/camera pixels, exact nearest-model CPU picking, real close, held-image survival and zero remaining native client threads. Camera-only motion leaves this quad fixture's 304-byte geometry-upload sample unchanged; the earlier triangle probe's 216 bytes remain separate. A frozen BCL C# capture fixture reproduces the checks without Python, preserving the earlier run1 and rejected source-drift attempt as separate history. These observations establish no FPS, hardware/platform, physical input, WPF parity or automatic SDK/RID deployment result.
+The [older Linux run](validation/viewport-desktop/README.md) on Xvfb preserves window PNGs from the previous native renderer. It is history and does not describe the managed renderer.
 
 ## Pick geometry synchronously
 
@@ -182,8 +182,6 @@ The final child-phase SDK/compiler suite passes 226 cases on .NET 10 and 11. Thr
 
 Full 3D brush support, transparent material rendering, arbitrary or repeated material-group responses, complete routed 3D input, shared UIElement/Visual3D animation storage and Windows behavior comparisons remain pending. The compiler retains diagnostics for unsupported scene bindings, dynamic resources, animations, names in scene templates and remaining scalar/object conversion forms. The actual declared metadata audit still lacks the protected OnCreateAutomationPeer override and inherited System.ComponentModel.ISupportInitialize, System.Windows.IFrameworkInputElement, System.Windows.Markup.IQueryAmbient and System.Windows.Media.Animation.IAnimatable interfaces. No automation or broad interface stubs are supplied by this feature. Declared matches, headless tests and software-native pixel checks do not establish complete WPF 3D compatibility.
 
-## Native dependency licenses
+## Licenses
 
-The independently authored RPF viewport engine and shader are MIT-licensed. Its native Cargo manifest pins `wgpu` 27.0.1, `bytemuck` 1.24.0 and `pollster` 0.4.0. The recorded dependency metadata declares `wgpu` and its inspected core/HAL/shader components under MIT or Apache-2.0; `bytemuck` offers Zlib, Apache-2.0 or MIT; and `pollster` declares Apache-2.0/MIT. Vulkan/Metal/DX12 and platform drivers retain their own distribution terms.
-
-The [dependency inventory](../native/rpf-viewport-native/dependency-inventory.json) records inspected package declarations and explicitly identifies unavailable manifests. It is not a completed target-specific redistribution audit. Include the required dependency notices for the actual native payloads you distribute; RPF's license does not replace those licenses.
+The RPF rasterizer is MIT-licensed managed code with no third-party native dependency.

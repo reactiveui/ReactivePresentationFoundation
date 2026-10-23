@@ -39,6 +39,9 @@ internal static class NativeAbi
     /// <summary>Defines the Direct3D twelve backend mask.</summary>
     internal const uint Direct3DBackend = 4;
 
+    /// <summary>Defines the backend value reported by the managed software renderer.</summary>
+    internal const uint SoftwareBackend = 8;
+
     /// <summary>Defines the scalar bound used by the native shader contract.</summary>
     internal const double ScalarLimit = 1_000_000;
 

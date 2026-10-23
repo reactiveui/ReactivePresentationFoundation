@@ -1,7 +1,0 @@
-Unhandled exception. System.IO.InvalidDataException: No actual live inherited-pipe holder demonstrated the pipe deadline.
-   at ComparisonNegativeProof.FileGuards.Require(Boolean condition, String message) in /workspace/ReactivePresentationFoundation/artifacts/csharp-viewport-comparison-negative-build/source/ProofOptions.cs:line 105
-   at ComparisonNegativeProof.ProofRunner.VerifyFixtureState(NegativeCase scenario, String directory) in /workspace/ReactivePresentationFoundation/artifacts/csharp-viewport-comparison-negative-build/source/ProofRunner.cs:line 158
-   at ComparisonNegativeProof.ProofRunner.Run(ProofOptions options, NegativeCase scenario) in /workspace/ReactivePresentationFoundation/artifacts/csharp-viewport-comparison-negative-build/source/ProofRunner.cs:line 22
-   at ComparisonNegativeProof.ProofRunner.Run(ProofOptions options, NegativeCase scenario) in /workspace/ReactivePresentationFoundation/artifacts/csharp-viewport-comparison-negative-build/source/ProofRunner.cs:line 26
-   at ComparisonNegativeProof.Program.Main(String[] args) in /workspace/ReactivePresentationFoundation/artifacts/csharp-viewport-comparison-negative-build/source/Program.cs:line 29
-   at ComparisonNegativeProof.Program.<Main>(String[] args)

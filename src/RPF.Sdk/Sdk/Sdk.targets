@@ -77,6 +77,7 @@
     <PackageReference Include="RPF.Wpf.Skia" Version="$(RPFVersion)" />
     <PackageReference Include="RPF.Native" Version="$(RPFVersion)" Condition="'$(RPFIncludeNativeGeometry)' == 'true'" />
     <PackageReference Include="RPF.Platform.Rust" Version="$(RPFVersion)" />
+    <PackageReference Include="RPF.Platform.Linux" Version="$(RPFVersion)" />
     <PackageReference Include="RPF.Media.Rust" Version="$(RPFVersion)" Condition="'$(RPFEnableMedia)' == 'true'" />
     <PackageReference Include="RPF.Viewport.Rust" Version="$(RPFVersion)" Condition="'$(RPFEnableViewport3D)' == 'true'" />
     <PackageReference Include="RPF.Wpf.Compatibility" Version="$(RPFVersion)" />
@@ -106,6 +107,7 @@
     <PackageReference Include="RPF.Wpf.Skia" VersionOverride="$(RPFVersion)" />
     <PackageReference Include="RPF.Native" VersionOverride="$(RPFVersion)" Condition="'$(RPFIncludeNativeGeometry)' == 'true'" />
     <PackageReference Include="RPF.Platform.Rust" VersionOverride="$(RPFVersion)" />
+    <PackageReference Include="RPF.Platform.Linux" VersionOverride="$(RPFVersion)" />
     <PackageReference Include="RPF.Media.Rust" VersionOverride="$(RPFVersion)" Condition="'$(RPFEnableMedia)' == 'true'" />
     <PackageReference Include="RPF.Viewport.Rust" VersionOverride="$(RPFVersion)" Condition="'$(RPFEnableViewport3D)' == 'true'" />
     <PackageReference Include="RPF.Wpf.Compatibility" VersionOverride="$(RPFVersion)" />
@@ -170,26 +172,9 @@
     <ProjectReference Include="$(MSBuildThisFileDirectory)../../RPF.WindowsBase/RPF.WindowsBase.csproj" />
     <ProjectReference Include="$(MSBuildThisFileDirectory)../../RPF.WindowsBase.LegacyShim/RPF.WindowsBase.LegacyShim.csproj" />
   </ItemGroup>
-  <!-- ProjectReference does not propagate the Pack-only native items from
-       RPF.Platform.Rust. Source-backed executable validation therefore links
-       the same RID asset that its package supplies to installed consumers. -->
-  <PropertyGroup>
-    <RPFSourcePlatformProject Condition="'$(RPFSourcePlatformProject)' == ''">$(MSBuildThisFileDirectory)../../RPF.Platform.Rust/RPF.Platform.Rust.csproj</RPFSourcePlatformProject>
-    <RPFSourceNativeWindowEnabled Condition="'$(RPFPortableWpf)' == 'true' and ('$(OutputType)' == 'Exe' or '$(OutputType)' == 'WinExe') and '$(RPFVersion)' == 'RPF_SOURCE_VERSION' and Exists('$(RPFSourcePlatformProject)')">true</RPFSourceNativeWindowEnabled>
+  <PropertyGroup Condition="'$(RPFPortableWpf)' == 'true' and ('$(OutputType)' == 'Exe' or '$(OutputType)' == 'WinExe')">
+    <DefineConstants>$(DefineConstants);RPF_PLATFORM_LINUX</DefineConstants>
   </PropertyGroup>
-  <Import Project="$(MSBuildThisFileDirectory)../../../scripts/native-assets.props" Condition="'$(RPFSourceNativeWindowEnabled)' == 'true'" />
-  <PropertyGroup Condition="'$(RPFSourceNativeWindowEnabled)' == 'true'">
-    <RPFSourceNativeWindowFile>$(RPFNativeLibraryPrefix)rpf_window$(RPFNativeLibraryExtension)</RPFSourceNativeWindowFile>
-    <RPFSourceNativeWindowPath>$(RPFNativeAssetsRoot)/$(RPFNativeRid)/$(RPFSourceNativeWindowFile)</RPFSourceNativeWindowPath>
-  </PropertyGroup>
-  <ItemGroup Condition="'$(RPFSourceNativeWindowEnabled)' == 'true' and '$(RPFNativeLibraryExtension)' != '' and Exists('$(RPFSourceNativeWindowPath)')">
-    <Content Include="$(RPFSourceNativeWindowPath)"
-             Link="$(RPFSourceNativeWindowFile)"
-             TargetPath="$(RPFSourceNativeWindowFile)"
-             CopyToOutputDirectory="PreserveNewest"
-             CopyToPublishDirectory="PreserveNewest"
-             Visible="false" />
-  </ItemGroup>
   <ItemGroup Condition="'$(RPFPortableWpf)' == 'true' and ('$(OutputType)' == 'Exe' or '$(OutputType)' == 'WinExe')"><Compile Include="$(MSBuildThisFileDirectory)WpfBootstrap.cs" Link="RPF.Bootstrap.g.cs" /></ItemGroup>
   <PropertyGroup Condition="'$(RPFPortableWpf)' == 'true' and ('$(OutputType)' == 'Exe' or '$(OutputType)' == 'WinExe') and '$(RPFEnableWebBrowser)' == 'true'">
     <DefineConstants>$(DefineConstants);RPF_ENABLE_WEB_BROWSER</DefineConstants>
@@ -226,8 +211,6 @@
     </ItemGroup>
   </Target>
   <Target Name="RPFValidateCompatibility" BeforeTargets="PrepareForBuild">
-    <Error Condition="'$(RPFSourceNativeWindowEnabled)' == 'true' and '$(RPFNativeLibraryExtension)' == ''" Code="RPF0008" Text="The source-backed Portable RPF window host does not support runtime identifier '$(RPFNativeRid)'. Select a win-, linux-, or osx- RID with a built native asset." />
-    <Error Condition="'$(RPFSourceNativeWindowEnabled)' == 'true' and '$(RPFNativeLibraryExtension)' != '' and !Exists('$(RPFSourceNativeWindowPath)')" Code="RPF0009" Text="The source-backed Portable RPF window host is missing at $(RPFSourceNativeWindowPath). Build the native platform assets for $(RPFNativeRid) before building this application." />
     <Error Condition="'$(RPFEnableLinuxDbus)' == 'true' and '$(RPFEffectiveBackend)' != 'Portable'" Code="RPF0007" Text="RPFEnableLinuxDbus requires RPFBackend=Portable. Reference RPF.Linux.DBus explicitly for a standalone Linux service." />
     <Error Condition="'$(RPFEnableLinuxAtSpi)' == 'true' and '$(RPFEffectiveBackend)' != 'Portable'" Code="RPF0010" Text="RPFEnableLinuxAtSpi requires RPFBackend=Portable. The native WindowsWpf backend uses Windows UI Automation." />
     <Error Condition="'$(RPFBackend)' != 'Portable' and '$(RPFBackend)' != 'WindowsWpf'" Code="RPF0003" Text="RPFBackend must be WindowsWpf or Portable." />

@@ -45,6 +45,19 @@ internal struct NativeEvent
     /// <summary>Bounded UTF8 diagnostics, with explicit byte length.</summary>
     internal unsafe fixed byte Message[MessageCapacity];
 
+    /// <summary>Stores a UTF8 diagnostic and its length.</summary>
+    /// <param name="utf8">The bytes; at most <see cref="MessageCapacity"/> are used.</param>
+    internal unsafe void SetMessage(ReadOnlySpan<byte> utf8)
+    {
+        var count = Math.Min(utf8.Length, MessageCapacity);
+        fixed (byte* message = Message)
+        {
+            utf8[..count].CopyTo(new(message, MessageCapacity));
+        }
+
+        MessageLength = (uint)count;
+    }
+
     /// <summary>Copies and strictly decodes the bounded native UTF8 diagnostic.</summary>
     /// <returns>The native message without a separately retained pointer.</returns>
     internal readonly unsafe string GetMessage()

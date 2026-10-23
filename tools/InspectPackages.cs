@@ -68,8 +68,8 @@ internal static class InspectPackages
             "RPF.System.Printing",
             "RPF.Input.Manipulations",
             "RPF.WindowsBase.Facade", "RPF.System.Xaml", "RPF.Baml", "RPF.Wpf.Compatibility",
-            "RPF.Rendering", "RPF.Rendering.Skia", NativePackageInspector.NativePackageId,
-            "RPF.Wpf.Skia", "RPF.Platform.Rust", "RPF.Linux.DBus", "RPF.Accessibility", "RPF.Linux.AtSpi", "RPF.Media.Rust", "RPF.Viewport.Rust", "RPF.Browser.Servo", SdkPackageId,
+            "RPF.Rendering", "RPF.Rendering.Skia", "RPF.Native",
+            "RPF.Wpf.Skia", "RPF.Platform.Input", "RPF.Platform.Rust", "RPF.Wayland", "RPF.Platform.Linux", "RPF.Linux.DBus", "RPF.Accessibility", "RPF.Linux.AtSpi", "RPF.Media.Rust", "RPF.Viewport.Rust", "RPF.Browser.Servo", SdkPackageId,
         ];
 
         /// <summary>Validates package identities, metadata, framework assets, and payloads.</summary>
@@ -626,9 +626,6 @@ internal static class InspectPackages
     /// <summary>Validates native payload paths and RID coverage.</summary>
     internal static class NativePackageInspector
     {
-        /// <summary>Identifies the primary native package.</summary>
-        internal const string NativePackageId = "RPF.Native";
-
         /// <summary>Required RID count for complete native coverage.</summary>
         private const int RequiredRidCount = 6;
 
@@ -643,8 +640,6 @@ internal static class InspectPackages
         /// <returns>The adapter definition, or <see langword="null"/> when the package has no native adapter.</returns>
         internal static NativePackageDefinition? GetDefinition(string packageId) => packageId switch
         {
-            NativePackageId => new NativePackageDefinition(NativePackageId, "rpf_native"),
-            "RPF.Platform.Rust" => new NativePackageDefinition("RPF.Platform.Rust", "rpf_window"),
             "RPF.Browser.Servo" => new NativePackageDefinition("RPF.Browser.Servo", "rpf_servo"),
             _ => null,
         };

@@ -37,7 +37,7 @@ internal static class Program
     /// <param name="acknowledged">Whether root captures the X11 window before acknowledging each phase.</param>
     private static void Run(string directory, bool acknowledged)
     {
-        RustWpfBootstrap.Initialize();
+        RPF.Platform.Linux.LinuxWpfBootstrap.Initialize();
         var originalFactory = PresentationRuntime.HostFactory ?? throw new InvalidOperationException("Native bootstrap did not register a host factory.");
         var factory = new RetainingHostFactory(originalFactory);
         PresentationRuntime.HostFactory = factory;

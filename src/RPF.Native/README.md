@@ -1,6 +1,6 @@
 # RPF.Native
 
-Optional first-party Rust native geometry runtime assets.
+Optional first-party geometry helpers, implemented in managed code.
 
 RPF is a development preview. Packages are not yet published to a public NuGet feed; obtain the matching package set from a release artifact or build a local feed. Keep all RPF package versions aligned.
 
@@ -12,7 +12,7 @@ Add `<PackageReference Include="RPF.Native" Version="YOUR_ARTIFACT_VERSION" />` 
 
 ## Requirements and limits
 
-Native assets target Windows, Linux and macOS on x64 and arm64. Publish for the intended runtime identifier and verify the release artifact contains that RID. Packaged architecture coverage does not prove execution on every host.
+The package is plain managed code and runs wherever .NET runs. It carries no native assets.
 
 ## Consumer documentation
 

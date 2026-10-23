@@ -4,8 +4,8 @@
 
 namespace RPF.Platform.Rust;
 
-/// <summary>Provides rust wpf bootstrap behavior.</summary>
-public static class RustWpfBootstrap
+/// <summary>Installs text, image, clipboard and window services over a platform backend.</summary>
+internal static class RustWpfBootstrap
 {
     /// <summary>Identifies the internal default-scale bridge shared with text contracts.</summary>
     private const string SystemPixelsPerDipKey = "RPF.Text.SystemPixelsPerDip";
@@ -19,57 +19,53 @@ public static class RustWpfBootstrap
     /// <summary>The native status for an unavailable system display scale.</summary>
     private const int SystemScaleUnavailable = -4;
 
-    /// <summary>Performs the initialize operation.</summary>
-    public static void Initialize()
+    /// <summary>Installs the presentation services over a specific platform backend.</summary>
+    /// <param name="backend">The native window, input and clipboard services.</param>
+    internal static void Initialize(INativeWindowBackend backend)
     {
-        PublishSystemPixelsPerDip();
+        ArgumentNullException.ThrowIfNull(backend);
+        PublishSystemPixelsPerDip(backend);
         System.Windows.Media.TextServices.Measurer = new SkiaTextMeasurer();
         var imageDecoder = new SkiaImageDecoder();
         System.Windows.Media.ImageServices.Decoder = imageDecoder;
         System.Windows.Media.ImageServices.PngEncoder = imageDecoder;
-        Clipboard.Backend = new RustClipboardBackend();
-        RPF.Presentation.PresentationRuntime.HostFactory = new RustPresentationHostFactory();
+        Clipboard.Backend = new RustClipboardBackend(backend);
+        RPF.Presentation.PresentationRuntime.HostFactory = new RustPresentationHostFactory(backend);
     }
 
     /// <summary>Publishes the platform scale before constructing text services.</summary>
-    private static void PublishSystemPixelsPerDip()
+    /// <param name="backend">The native display services.</param>
+    private static void PublishSystemPixelsPerDip(INativeWindowBackend backend)
     {
         var pixelsPerDip = DefaultPixelsPerDip;
-        try
+        var status = backend.GetSystemScale(out var nativeScale);
+        if (status == SystemScaleSuccess)
         {
-            var status = NativeMethods.GetSystemScale(out var nativeScale);
-            if (status == SystemScaleSuccess)
+            if (!double.IsFinite(nativeScale) || nativeScale <= 0)
             {
-                if (!double.IsFinite(nativeScale) || nativeScale <= 0)
-                {
-                    throw new InvalidOperationException("The native system text scale was not finite and positive.");
-                }
+                throw new InvalidOperationException("The native system text scale was not finite and positive.");
+            }
 
-                pixelsPerDip = nativeScale;
-            }
-            else if (status != SystemScaleUnavailable)
-            {
-                throw new InvalidOperationException($"The native system text scale query failed with status {status}.");
-            }
+            pixelsPerDip = nativeScale;
         }
-        catch (DllNotFoundException)
+        else if (status != SystemScaleUnavailable)
         {
-            // Library-only and older deployments may not supply a native window backend.
-        }
-        catch (EntryPointNotFoundException)
-        {
-            // Older native assets predate the optional system-scale query.
+            throw new InvalidOperationException($"The native system text scale query failed with status {status}.");
         }
 
         AppContext.SetData(SystemPixelsPerDipKey, pixelsPerDip);
     }
 
     /// <summary>Provides rust presentation host factory behavior.</summary>
-    private sealed class RustPresentationHostFactory : IPresentationHostFactory
+    /// <param name="backend">The native window services each host uses.</param>
+    private sealed class RustPresentationHostFactory(INativeWindowBackend backend) : IPresentationHostFactory
     {
+        /// <summary>Shares one GPU context between the windows of the thread that creates the first window.</summary>
+        private readonly GpuRendering _gpu = new();
+
         /// <summary>Performs the create operation.</summary>
         /// <param name="window">The window value.</param>
         /// <returns>The operation result.</returns>
-        public IWindowHost Create(Window window) => new RustWpfWindow(window);
+        public IWindowHost Create(Window window) => new RustWpfWindow(window, backend, _gpu.ForCurrentThread());
     }
 }

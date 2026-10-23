@@ -1,5 +1,0 @@
-{
-  "outcome": "bounded_async_error",
-  "video_bytes": 33554432,
-  "message": "Video byte budget must retain at least two converted frames"
-}

@@ -148,14 +148,15 @@ namespace RPF.Tools
                 "RPF.ReachFramework",
                 "RPF.System.Printing",
                 "RPF.Input.Manipulations",
-                "RPF.Wpf.Compatibility", "RPF.Rendering", "RPF.Rendering.Skia", "RPF.Native", "RPF.Wpf.Skia", "RPF.Platform.Rust", "RPF.Linux.DBus",
+                "RPF.Wpf.Compatibility", "RPF.Rendering", "RPF.Rendering.Skia", "RPF.Native", "RPF.Wpf.Skia",
+                "RPF.Platform.Input", "RPF.Platform.Rust", "RPF.Wayland", "RPF.Platform.Linux", "RPF.Linux.DBus",
                 "RPF.Accessibility", "RPF.Linux.AtSpi",
                 "RPF.Media.Rust", "RPF.Viewport.Rust", "RPF.Browser.Servo", "RPF.Sdk"
             ];
             var packages = Directory.GetFiles(directory, "*.nupkg");
             if (packages.Length != expected.Length)
             {
-                throw new InvalidDataException("Release requires exactly thirty-five first-party NuGet packages.");
+                throw new InvalidDataException("Release requires exactly thirty-eight first-party NuGet packages.");
             }
 
             var seen = new HashSet<string>(StringComparer.Ordinal);
@@ -403,7 +404,7 @@ namespace RPF.Tools
         /// <summary>Checks the explicit first-party Windows native library list.</summary>
         /// <param name="name">The native library filename.</param>
         /// <returns>Whether Authenticode signing is required.</returns>
-        private static bool OwnedNativePayload(string name) => name is "rpf_native.dll" or "rpf_window.dll" or "rpf_servo.dll";
+        private static bool OwnedNativePayload(string name) => name is "rpf_servo.dll";
 
         /// <summary>Captures metadata identity and strong-name bytes before Authenticode changes.</summary>
         /// <param name="path">The portable executable.</param>

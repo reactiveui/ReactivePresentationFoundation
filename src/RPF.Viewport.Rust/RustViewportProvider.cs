@@ -18,7 +18,7 @@ public sealed class RustViewportProvider : IViewportFrameProvider, IDisposable, 
 
     /// <summary>Initializes a new instance of the <see cref="RustViewportProvider"/> class.</summary>
     public RustViewportProvider()
-        : this(static () => new NativeViewportApi())
+        : this(static () => new Software.SoftwareViewportApi())
     {
     }
 

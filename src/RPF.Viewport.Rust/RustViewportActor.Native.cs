@@ -129,7 +129,7 @@ internal sealed partial class RustViewportActor
         ViewportPackets.RequireSuccess(_api!.Capabilities(_context, out var capabilities), "device capabilities");
         NativeAbi.ValidateHeader<NativeCapabilities>(capabilities.Header);
         if ((capabilities.Flags & RequiredCapabilities) != RequiredCapabilities || capabilities.Reserved != 0
-            || capabilities.DeviceGeneration == 0 || capabilities.Backend is not (NativeAbi.VulkanBackend or NativeAbi.MetalBackend or NativeAbi.Direct3DBackend))
+            || capabilities.DeviceGeneration == 0 || capabilities.Backend is not (NativeAbi.VulkanBackend or NativeAbi.MetalBackend or NativeAbi.Direct3DBackend or NativeAbi.SoftwareBackend))
         {
             throw new NotSupportedException("The selected viewport device lacks indexed depth rendering and BGRA image leases.");
         }

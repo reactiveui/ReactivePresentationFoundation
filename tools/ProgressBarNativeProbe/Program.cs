@@ -79,7 +79,7 @@ internal static class Program
                 }
             }
 
-            Require(modules.Count == 1, "Exactly one actual loaded rpf_window native module must be attributed.");
+            Require(modules.Count == 0, "The window layer is managed; no rpf_window native module may be loaded.");
             WriteJson(new
             {
                 schema = "rpf-progress-native-observation-v1",
@@ -555,7 +555,7 @@ internal static class Program
         {
             _ = PresentationRuntime.BeginApplicationConstruction();
             _previousFactory = PresentationRuntime.HostFactory;
-            RustWpfBootstrap.Initialize();
+            RPF.Platform.Linux.LinuxWpfBootstrap.Initialize();
             var inner = PresentationRuntime.HostFactory ?? throw new InvalidOperationException("Real Rust bootstrap did not register its factory.");
             Factory = new(inner);
             PresentationRuntime.HostFactory = Factory;

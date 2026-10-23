@@ -46,12 +46,10 @@ public static class Metadata
 
     private static readonly string[] FontStyles = ["Normal", "Italic", "Oblique"];
 
-    // Controls backed by RPF's native Rust libraries; they cannot render unless the host ships the library for this OS.
+    // Controls backed by RPF's native Rust library; they cannot render unless the host ships the library for this OS.
     private static readonly Dictionary<string, string> NativeBacked = new(StringComparer.Ordinal)
     {
-        ["MediaElement"] = "rpf_media",
         ["WebBrowser"] = "rpf_servo",
-        ["Viewport3D"] = "rpf_viewport",
     };
 
     private static readonly Lazy<Func<XElement, string?>> ResolveWithCompiler = new(CreateCompilerProbe);

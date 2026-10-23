@@ -30,7 +30,7 @@ internal static partial class Program
     /// <returns>Zero on actual success.</returns>
     private static int RunSample(string directory)
     {
-        RustWpfBootstrap.Initialize();
+        RPF.Platform.Linux.LinuxWpfBootstrap.Initialize();
         var window = new global::DecoratorContent.MainWindow();
         Layout(window, window.Width, window.Height);
         Require(window.VerifyContent(), "Generated sample ownership or mixed-text order failed.");
@@ -61,7 +61,7 @@ internal static partial class Program
     /// <returns>Zero on actual success.</returns>
     private static int RunDashboard(string directory)
     {
-        RustWpfBootstrap.Initialize();
+        RPF.Platform.Linux.LinuxWpfBootstrap.Initialize();
         var model = new DashboardViewModel(SensorCount, RowCount);
         var catalog = new ControlCatalog { DataContext = model };
         Require(catalog.VerifyThemeResources(), "The actual classed dictionary resources failed before measure.");

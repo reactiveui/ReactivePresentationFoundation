@@ -30,15 +30,6 @@ public sealed partial class SdkTests
     /// <summary>The SDK project directory name.</summary>
     private const string SdkProjectName = "RPF.Sdk";
 
-    /// <summary>The Linux x64 runtime identifier.</summary>
-    private const string LinuxX64Rid = "linux-x64";
-
-    /// <summary>The Linux native window host file.</summary>
-    private const string LinuxNativeWindowFile = "librpf_window.so";
-
-    /// <summary>The native window fixture contents.</summary>
-    private const string NativeWindowFixtureContent = "native-window-host";
-
     /// <summary>The shared portable executable project properties.</summary>
     private const string PortableWinExeProperties = "<UseWPF>true</UseWPF><RPFBackend>Portable</RPFBackend><OutputType>WinExe</OutputType>";
 
@@ -273,116 +264,6 @@ public sealed partial class SdkTests
         await Assert.That(result.Output).DoesNotContain(LegacyFoundationProject);
     }
 
-    /// <summary>Copies the source-built platform host using the package-equivalent RID name.</summary>
-    /// <param name="runtimeIdentifier">The runtime identifier under test.</param>
-    /// <param name="nativeFile">The expected native host file.</param>
-    /// <returns>The asynchronous test.</returns>
-    [Test]
-    [Arguments("win-x64", "rpf_window.dll")]
-    [Arguments("win-arm64", "rpf_window.dll")]
-    [Arguments(LinuxX64Rid, LinuxNativeWindowFile)]
-    [Arguments("linux-arm64", LinuxNativeWindowFile)]
-    [Arguments("osx-x64", "librpf_window.dylib")]
-    [Arguments("osx-arm64", "librpf_window.dylib")]
-    public async Task SourceSdkCopiesNativeWindowHost(string runtimeIdentifier, string nativeFile)
-    {
-        var nativeRoot = Path.Combine(Path.GetTempPath(), "RPF", Guid.NewGuid().ToString("N"));
-        var runtimeDirectory = Path.Combine(nativeRoot, runtimeIdentifier);
-        _ = Directory.CreateDirectory(runtimeDirectory);
-        await File.WriteAllTextAsync(Path.Combine(runtimeDirectory, nativeFile), runtimeIdentifier);
-        try
-        {
-            var result = await EvaluateAsync(
-                PortableWinExeProperties +
-                $"<RuntimeIdentifier>{runtimeIdentifier}</RuntimeIdentifier><RPFNativeAssetsRoot>{nativeRoot}</RPFNativeAssetsRoot>");
-            await Assert.That(result.ExitCode).IsEqualTo(0);
-            await Assert.That(result.Output).Contains($"{nativeRoot}/{runtimeIdentifier}/{nativeFile}|{nativeFile}|PreserveNewest|PreserveNewest");
-        }
-        finally
-        {
-            Directory.Delete(nativeRoot, recursive: true);
-        }
-    }
-
-    /// <summary>Exercises the standard output and publish content pipelines for the source native host.</summary>
-    /// <returns>The asynchronous test.</returns>
-    [Test]
-    public async Task SourceSdkCopiesNativeWindowHostToBuildAndPublishOutputs()
-    {
-        var root = FindRoot();
-        var directory = Path.Combine(Path.GetTempPath(), "RPF", Guid.NewGuid().ToString("N"));
-        var nativeRoot = Path.Combine(directory, "native");
-        var nativeDirectory = Path.Combine(nativeRoot, LinuxX64Rid);
-        var nativePath = Path.Combine(nativeDirectory, LinuxNativeWindowFile);
-        var buildOutput = Path.Combine(directory, "build");
-        var publishOutput = Path.Combine(directory, "publish");
-        _ = Directory.CreateDirectory(nativeDirectory);
-        await File.WriteAllTextAsync(nativePath, NativeWindowFixtureContent);
-        try
-        {
-            var project = await CreateNativeCopyProbeAsync(root, directory, nativeRoot, buildOutput, publishOutput);
-            using var process = CreateEvaluationProcess(root, project, globalProperties: null, target: "CopyNativeProbe", restore: true);
-            _ = process.Start();
-            var output = process.StandardOutput.ReadToEndAsync();
-            var error = process.StandardError.ReadToEndAsync();
-            var exitCode = await WaitForNormalExitAsync(process);
-            var combinedOutput = await output + await error;
-
-            await Assert.That(exitCode).IsEqualTo(0).Because(combinedOutput);
-            await Assert.That(await File.ReadAllTextAsync(Path.Combine(buildOutput, LinuxNativeWindowFile))).IsEqualTo(NativeWindowFixtureContent);
-            await Assert.That(await File.ReadAllTextAsync(Path.Combine(publishOutput, LinuxNativeWindowFile))).IsEqualTo(NativeWindowFixtureContent);
-        }
-        finally
-        {
-            Directory.Delete(directory, recursive: true);
-        }
-    }
-
-    /// <summary>Fails source application builds when their required native host has not been built.</summary>
-    /// <returns>The asynchronous test.</returns>
-    [Test]
-    public async Task SourceSdkRejectsMissingNativeWindowHost()
-    {
-        var nativeRoot = Path.Combine(Path.GetTempPath(), "RPF", Guid.NewGuid().ToString("N"));
-        _ = Directory.CreateDirectory(nativeRoot);
-        try
-        {
-            var result = await EvaluateAsync(
-                PortableWinExeProperties +
-                $"<RuntimeIdentifier>{LinuxX64Rid}</RuntimeIdentifier><RPFNativeAssetsRoot>{nativeRoot}</RPFNativeAssetsRoot>");
-            await Assert.That(result.ExitCode).IsNotEqualTo(0);
-            await Assert.That(result.Output).Contains("RPF0009").And.Contains($"{nativeRoot}/{LinuxX64Rid}/{LinuxNativeWindowFile}");
-        }
-        finally
-        {
-            Directory.Delete(nativeRoot, recursive: true);
-        }
-    }
-
-    /// <summary>Rejects source application RIDs without a native window-library convention.</summary>
-    /// <returns>The asynchronous test.</returns>
-    [Test]
-    public async Task SourceSdkRejectsUnsupportedNativeWindowRid()
-    {
-        var result = await EvaluateAsync($"{PortableWinExeProperties}<RuntimeIdentifier>browser-wasm</RuntimeIdentifier>");
-        await Assert.That(result.ExitCode).IsNotEqualTo(0);
-        await Assert.That(result.Output).Contains("RPF0008").And.Contains("browser-wasm");
-    }
-
-    /// <summary>Leaves installed SDK applications on NuGet runtime-asset resolution.</summary>
-    /// <returns>The asynchronous test.</returns>
-    [Test]
-    public async Task InstalledSdkDoesNotInjectSourceNativeWindowHost()
-    {
-        var isolatedPlatformProject = Path.Combine(Path.GetTempPath(), "RPF", Guid.NewGuid().ToString("N"), "RPF.Platform.Rust.csproj");
-        var result = await EvaluateAsync(
-            PortableWinExeProperties +
-            $"<RuntimeIdentifier>{LinuxX64Rid}</RuntimeIdentifier><RPFSourcePlatformProject>{isolatedPlatformProject}</RPFSourcePlatformProject>");
-        await Assert.That(result.ExitCode).IsEqualTo(0);
-        await Assert.That(result.Output).Contains("native=;");
-        await Assert.That(result.Output).DoesNotContain("RPF0009");
-    }
-
     /// <summary>Ensures geometry packages require an explicit application option.</summary>
     /// <param name="geometry">Whether the optional package is requested.</param>
     /// <returns>The asynchronous test.</returns>
@@ -401,6 +282,7 @@ public sealed partial class SdkTests
         await Assert.That(result.ExitCode).IsEqualTo(0);
         await Assert.That(result.Output).Contains("RPF.Wpf.Skia");
         await Assert.That(result.Output).Contains("RPF.Platform.Rust");
+        await Assert.That(result.Output).Contains("RPF.Platform.Linux");
         await Assert.That(result.Output).Contains(CompatibilityPackage);
         await Assert.That(result.Output).Contains(BamlPackage);
         await Assert.That(result.Output).Contains(LegacyFoundationProject);
@@ -547,56 +429,6 @@ public sealed partial class SdkTests
         {
             Directory.Delete(directory, recursive: true);
         }
-    }
-
-    /// <summary>Creates an isolated project that exercises standard native content copy targets.</summary>
-    /// <param name="root">The repository root.</param>
-    /// <param name="directory">The isolated fixture directory.</param>
-    /// <param name="nativeRoot">The native asset root.</param>
-    /// <param name="buildOutput">The build output directory.</param>
-    /// <param name="publishOutput">The publish output directory.</param>
-    /// <returns>The generated project path.</returns>
-    private static async Task<string> CreateNativeCopyProbeAsync(
-        string root,
-        string directory,
-        string nativeRoot,
-        string buildOutput,
-        string publishOutput)
-    {
-        var sdk = Path.Combine(root, "src", SdkProjectName, "Sdk");
-        var project = Path.Combine(directory, "CopyProbe.csproj");
-        await File.WriteAllTextAsync(project, $"""
-            <Project>
-              <Import Project="{sdk}/Sdk.props" />
-              <PropertyGroup>
-                <TargetFramework>net10.0-windows</TargetFramework>
-                <UseWPF>true</UseWPF>
-                <RPFBackend>Portable</RPFBackend>
-                <OutputType>WinExe</OutputType>
-                <RuntimeIdentifier>{LinuxX64Rid}</RuntimeIdentifier>
-                <RPFNativeAssetsRoot>{nativeRoot}</RPFNativeAssetsRoot>
-                <OutDir>{buildOutput}{Path.DirectorySeparatorChar}</OutDir>
-                <PublishDir>{publishOutput}{Path.DirectorySeparatorChar}</PublishDir>
-                <UseAppHost>false</UseAppHost>
-                <SelfContained>false</SelfContained>
-              </PropertyGroup>
-              <Import Project="{sdk}/Sdk.targets" />
-              <ItemGroup>
-                <PackageReference Remove="@(PackageReference)" />
-                <ProjectReference Remove="@(ProjectReference)" />
-                <Compile Remove="@(Compile)" />
-              </ItemGroup>
-              <Target Name="CopyNativeProbe" DependsOnTargets="RPFValidateCompatibility;_CopySourceItemsToOutputDirectory;_ComputeCopyToPublishDirectoryItems">
-                <ItemGroup>
-                  <_NativePublish Include="@(ResolvedFileToPublish)" Condition="'%(Filename)%(Extension)' == '{LinuxNativeWindowFile}'" />
-                </ItemGroup>
-                <Error Condition="'@(_NativePublish->Count())' != '1'" Text="Expected exactly one native publish item, found @(_NativePublish->Count())." />
-                <MakeDir Directories="$(PublishDir)" />
-                <Copy SourceFiles="@(_NativePublish)" DestinationFiles="@(_NativePublish->'$(PublishDir)%(RelativePath)')" />
-              </Target>
-            </Project>
-            """);
-        return project;
     }
 
     /// <summary>Creates an MSBuild evaluation process with optional global properties.</summary>

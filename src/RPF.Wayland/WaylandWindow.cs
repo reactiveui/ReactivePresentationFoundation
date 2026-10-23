@@ -1,0 +1,642 @@
+// Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
+// Chris Pulman and contributors licenses this file to you under the MIT license.
+// See the LICENSE file in the project root for full license information.
+
+using System.Diagnostics;
+using RPF.Wayland.Protocol;
+
+namespace RPF.Wayland;
+
+/// <summary>A top-level window drawn from shared-memory frames, with ordered input.</summary>
+internal sealed unsafe class WaylandWindow : IDisposable
+{
+    /// <summary>The xdg_wm_base version that adds popup repositioning and reactive positioners.</summary>
+    private const uint RepositionVersion = 3;
+
+    /// <summary>The number of buffers rotated between frames.</summary>
+    private const int BufferCount = 3;
+
+    /// <summary>The longest wait for the compositor to release a buffer, in milliseconds.</summary>
+    private const int BufferWaitMilliseconds = 100;
+
+    /// <summary>The longest wait for the first configure, in milliseconds.</summary>
+    private const int ConfigureWaitMilliseconds = 10_000;
+
+    /// <summary>The wheel delta for one pixel of continuous scrolling.</summary>
+    private const int PixelDelta = 1;
+
+    /// <summary>The axis event direction sign: Wayland scrolls positive downward, the host positive upward.</summary>
+    private const int ScrollSign = -1;
+
+    /// <summary>The first printable Unicode scalar, after the C0 control characters.</summary>
+    private const uint FirstPrintable = 32;
+
+    /// <summary>The Unicode delete control character.</summary>
+    private const uint Delete = 127;
+
+    /// <summary>The number of scroll axes.</summary>
+    private const int AxisCount = 2;
+
+    /// <summary>The milliseconds in a second.</summary>
+    private const double MillisecondsPerSecond = 1000.0;
+
+    /// <summary>The client that owns the connection.</summary>
+    private readonly WaylandClient _client;
+
+    /// <summary>The base surface.</summary>
+    private readonly WlSurface _surface;
+
+    /// <summary>The xdg role of the surface.</summary>
+    private readonly XdgSurface _xdgSurface;
+
+    /// <summary>The top-level role, or null for a popup.</summary>
+    private readonly XdgToplevel? _toplevel;
+
+    /// <summary>The popup role, or null for a top-level window.</summary>
+    private readonly XdgPopup? _popup;
+
+    /// <summary>The window that anchors this popup, or null for a top-level window.</summary>
+    private readonly WaylandWindow? _owner;
+
+    /// <summary>The fractional scroll carried between events, per axis.</summary>
+    private readonly double[] _scrollRemainder = new double[AxisCount];
+
+    /// <summary>The continuous scroll gathered for the current pointer frame, per axis.</summary>
+    private readonly double[] _pendingScroll = new double[AxisCount];
+
+    /// <summary>The wheel scroll gathered for the current pointer frame in 120ths of a notch, per axis.</summary>
+    private readonly int[] _pendingWheel = new int[AxisCount];
+
+    /// <summary>The timestamp key repeat timing is measured from.</summary>
+    private readonly long _clockStart = Stopwatch.GetTimestamp();
+
+    /// <summary>The frame memory for the current size.</summary>
+    private ShmFramebuffer? _framebuffer;
+
+    /// <summary>The size proposed by the latest top-level configure, or zero.</summary>
+    private int _proposedWidth;
+
+    /// <summary>The height proposed by the latest top-level configure, or zero.</summary>
+    private int _proposedHeight;
+
+    /// <summary>Whether the latest configure reported activation.</summary>
+    private bool _proposedActive;
+
+    /// <summary>Whether the first configure has been acknowledged.</summary>
+    private bool _configured;
+
+    /// <summary>The token of the latest reposition request.</summary>
+    private uint _repositionToken;
+
+    /// <summary>The scale last sent to the compositor.</summary>
+    private int _committedScale;
+
+    /// <summary>The host key being auto-repeated, or zero.</summary>
+    private uint _repeatKey;
+
+    /// <summary>The Unicode scalar the repeating key produces, or zero.</summary>
+    private uint _repeatScalar;
+
+    /// <summary>The Linux code of the key being auto-repeated, or zero when none repeats.</summary>
+    private uint _repeatCode;
+
+    /// <summary>The clock time of the next auto-repeat, in milliseconds.</summary>
+    private double _nextRepeat;
+
+    /// <summary>Initializes a new instance of the <see cref="WaylandWindow"/> class and creates its protocol objects.</summary>
+    /// <param name="client">The client.</param>
+    /// <param name="width">The initial logical width.</param>
+    /// <param name="height">The initial logical height.</param>
+    private WaylandWindow(WaylandClient client, int width, int height)
+    {
+        _client = client;
+        Width = width;
+        Height = height;
+        Scale = client.OutputScale;
+        _surface = client.Compositor.CreateSurface();
+        _xdgSurface = client.WmBase.GetXdgSurface(_surface);
+        _toplevel = _xdgSurface.GetToplevel();
+    }
+
+    /// <summary>Initializes a new instance of the <see cref="WaylandWindow"/> class as a popup of another window.</summary>
+    /// <param name="client">The client.</param>
+    /// <param name="owner">The window the popup is anchored to.</param>
+    /// <param name="bounds">The popup rectangle in the owner's logical client coordinates.</param>
+    private WaylandWindow(WaylandClient client, WaylandWindow owner, PopupBounds bounds)
+    {
+        _client = client;
+        _owner = owner;
+        Width = bounds.Width;
+        Height = bounds.Height;
+        Scale = owner.Scale;
+        _surface = client.Compositor.CreateSurface();
+        _xdgSurface = client.WmBase.GetXdgSurface(_surface);
+        var positioner = CreatePositioner(client, owner, bounds);
+        _popup = _xdgSurface.GetPopup(owner._xdgSurface, positioner);
+        positioner.Destroy();
+    }
+
+    /// <summary>Gets the surface id used to route input.</summary>
+    internal uint SurfaceId => _surface.Id;
+
+    /// <summary>Gets the logical width.</summary>
+    internal int Width { get; private set; }
+
+    /// <summary>Gets the logical height.</summary>
+    internal int Height { get; private set; }
+
+    /// <summary>Gets the integer buffer scale.</summary>
+    internal int Scale { get; private set; }
+
+    /// <summary>Gets whether the window is open.</summary>
+    internal bool IsOpen { get; private set; }
+
+    /// <summary>Gets whether the window has keyboard activation.</summary>
+    internal bool IsActive { get; private set; }
+
+    /// <summary>Gets the pointer x position in buffer pixels.</summary>
+    internal float PointerX { get; private set; }
+
+    /// <summary>Gets the pointer y position in buffer pixels.</summary>
+    internal float PointerY { get; private set; }
+
+    /// <summary>Gets whether the primary button is held.</summary>
+    internal bool LeftButtonDown { get; private set; }
+
+    /// <summary>Gets the ordered input waiting for the host.</summary>
+    internal InputQueue Input { get; } = new();
+
+    /// <inheritdoc />
+    public void Dispose()
+    {
+        _client.Detach(_surface.Id);
+        _framebuffer?.Dispose();
+        _popup?.Destroy();
+        _toplevel?.Destroy();
+        _xdgSurface.Destroy();
+        _surface.Destroy();
+        _client.Connection.Flush();
+        IsOpen = false;
+    }
+
+    /// <summary>Creates a window and waits for the compositor to configure it.</summary>
+    /// <param name="client">The client.</param>
+    /// <param name="title">The UTF-8 title.</param>
+    /// <param name="width">The initial logical width.</param>
+    /// <param name="height">The initial logical height.</param>
+    /// <returns>The configured window.</returns>
+    internal static WaylandWindow Open(WaylandClient client, ReadOnlySpan<byte> title, int width, int height)
+    {
+        ArgumentNullException.ThrowIfNull(client);
+        WaylandWindow window = new(client, width, height);
+        window.Initialize(title);
+        return window;
+    }
+
+    /// <summary>Creates a popup anchored to a window and waits for the compositor to place it.</summary>
+    /// <param name="client">The client.</param>
+    /// <param name="owner">The window the popup is anchored to.</param>
+    /// <param name="bounds">The popup rectangle in the owner's logical client coordinates.</param>
+    /// <returns>The placed popup.</returns>
+    internal static WaylandWindow OpenPopup(WaylandClient client, WaylandWindow owner, PopupBounds bounds)
+    {
+        ArgumentNullException.ThrowIfNull(client);
+        ArgumentNullException.ThrowIfNull(owner);
+        WaylandWindow window = new(client, owner, bounds);
+        window.InitializePopup();
+        return window;
+    }
+
+    /// <summary>Asks the compositor to move and resize the popup.</summary>
+    /// <param name="bounds">The new rectangle in the owner's logical client coordinates.</param>
+    /// <returns><see langword="true"/> when the request was sent; false when the compositor is too old to reposition.</returns>
+    internal bool Reposition(PopupBounds bounds)
+    {
+        if (_popup is null || _owner is null || _client.BoundVersion("xdg_wm_base") < RepositionVersion)
+        {
+            return false;
+        }
+
+        var positioner = CreatePositioner(_client, _owner, bounds);
+        _repositionToken++;
+        _popup.Reposition(positioner, _repositionToken);
+        positioner.Destroy();
+        _client.Connection.Flush();
+        Width = bounds.Width;
+        Height = bounds.Height;
+        return true;
+    }
+
+    /// <summary>Shows a frame.</summary>
+    /// <param name="pixels">The first of width times height 32-bit pixels.</param>
+    /// <param name="width">The frame width in buffer pixels.</param>
+    /// <param name="height">The frame height in buffer pixels.</param>
+    /// <returns><see langword="true"/> when the frame was committed.</returns>
+    internal bool Present(nint pixels, int width, int height)
+    {
+        if (!IsOpen || pixels == 0)
+        {
+            return false;
+        }
+
+        if (_framebuffer is null || _framebuffer.Width != width || _framebuffer.Height != height)
+        {
+            _framebuffer?.Dispose();
+            _framebuffer = new(_client.Connection, _client.Shm, width, height, BufferCount);
+        }
+
+        var slot = WaitForFreeBuffer();
+        if (slot < 0)
+        {
+            return false;
+        }
+
+        ReadOnlySpan<byte> frame = new((void*)pixels, _framebuffer.FrameSize);
+        frame.CopyTo(_framebuffer.Pixels(slot));
+        if (_committedScale != Scale)
+        {
+            _surface.SetBufferScale(Scale);
+            _committedScale = Scale;
+        }
+
+        _surface.Attach(_framebuffer.Submit(slot));
+        _surface.DamageBuffer(0, 0, width, height);
+        _surface.Commit();
+        _client.Connection.Flush();
+        return true;
+    }
+
+    /// <summary>Applies pending events and generates key repeats.</summary>
+    internal void Update()
+    {
+        _ = _client.Pump();
+        FlushScroll();
+        PumpRepeat();
+    }
+
+    /// <summary>Records the pointer position and queues motion.</summary>
+    /// <param name="x">The x position in surface units.</param>
+    /// <param name="y">The y position in surface units.</param>
+    internal void OnPointerMoved(double x, double y)
+    {
+        PointerX = (float)(x * Scale);
+        PointerY = (float)(y * Scale);
+        Input.Push(PointerPacket(InputPacket.PointerMoved, 0));
+    }
+
+    /// <summary>Queues a pointer exit.</summary>
+    internal void OnPointerLeft() => Input.Push(PointerPacket(InputPacket.PointerExited, 0));
+
+    /// <summary>Queues a button transition.</summary>
+    /// <param name="evdevButton">The Linux button code.</param>
+    /// <param name="pressed">Whether the button is now down.</param>
+    internal void OnPointerButton(uint evdevButton, bool pressed)
+    {
+        var button = KeyMap.HostButton(evdevButton);
+        if (button == 0)
+        {
+            return;
+        }
+
+        if (button == 1)
+        {
+            LeftButtonDown = pressed;
+        }
+
+        Input.Push(PointerPacket(pressed ? InputPacket.PointerPressed : InputPacket.PointerReleased, button));
+    }
+
+    /// <summary>Gathers continuous scroll for the current pointer frame.</summary>
+    /// <param name="axis">The scroll axis.</param>
+    /// <param name="value">The distance in surface units.</param>
+    internal void OnScroll(uint axis, double value)
+    {
+        if (axis >= AxisCount)
+        {
+            return;
+        }
+
+        _pendingScroll[axis] += value;
+    }
+
+    /// <summary>Gathers wheel scroll for the current pointer frame.</summary>
+    /// <param name="axis">The scroll axis.</param>
+    /// <param name="value120">The distance in 120ths of a notch.</param>
+    internal void OnWheel(uint axis, int value120)
+    {
+        if (axis >= AxisCount)
+        {
+            return;
+        }
+
+        _pendingWheel[axis] += value120;
+    }
+
+    /// <summary>Turns the scroll gathered in the finished pointer frame into one wheel packet.</summary>
+    internal void FlushScroll()
+    {
+        var horizontal = TakeScroll((int)WlPointer.HorizontalAxis);
+        var vertical = TakeScroll((int)WlPointer.VerticalAxis);
+        if (horizontal == 0 && vertical == 0)
+        {
+            return;
+        }
+
+        Input.Push(new InputPacket
+        {
+            Category = InputPacket.WheelCategory,
+            X = PointerX,
+            Y = PointerY,
+            Horizontal = horizontal,
+            Vertical = vertical,
+            Modifiers = _client.Modifiers,
+        });
+    }
+
+    /// <summary>Queues a key transition and starts or stops auto-repeat.</summary>
+    /// <param name="evdevCode">The Linux key code.</param>
+    /// <param name="pressed">Whether the key is down.</param>
+    /// <param name="modifiers">The held modifier flags.</param>
+    /// <param name="scalar">The Unicode scalar the key produces, or zero.</param>
+    internal void OnKey(uint evdevCode, bool pressed, uint modifiers, uint scalar)
+    {
+        var key = KeyMap.HostKeyCode(evdevCode);
+        if (key != 0)
+        {
+            Input.Push(KeyPacket(pressed ? InputPacket.KeyPressed : InputPacket.KeyReleased, key, modifiers, 0));
+        }
+
+        if (!pressed)
+        {
+            _repeatCode = _repeatCode == evdevCode ? 0 : _repeatCode;
+            return;
+        }
+
+        PushText(scalar, modifiers);
+        if (KeyMap.ModifierFlag(evdevCode) != 0 || _client.RepeatRate <= 0)
+        {
+            return;
+        }
+
+        _repeatKey = key;
+        _repeatScalar = scalar;
+        _repeatCode = evdevCode;
+        _nextRepeat = ElapsedMilliseconds() + _client.RepeatDelay;
+    }
+
+    /// <summary>Stops auto-repeat and records the loss of keyboard focus.</summary>
+    internal void OnKeyboardLeft() => _repeatCode = 0;
+
+    /// <summary>Builds the placement the Rust window used: the popup's top-left corner at the requested point, kept on screen by sliding, flipping or resizing.</summary>
+    /// <param name="client">The client.</param>
+    /// <param name="owner">The window the popup is anchored to.</param>
+    /// <param name="bounds">The popup rectangle in the owner's logical client coordinates.</param>
+    /// <returns>The positioner; the caller destroys it after use.</returns>
+    private static XdgPositioner CreatePositioner(WaylandClient client, WaylandWindow owner, PopupBounds bounds)
+    {
+        var positioner = client.WmBase.CreatePositioner();
+        var anchorX = Math.Clamp(bounds.X, 0, Math.Max(owner.Width - 1, 0));
+        var anchorY = Math.Clamp(bounds.Y, 0, Math.Max(owner.Height - 1, 0));
+        positioner.SetSize(bounds.Width, bounds.Height);
+        positioner.SetAnchorRect(anchorX, anchorY, 1, 1);
+        positioner.SetAnchor(XdgPositioner.TopLeft);
+        positioner.SetGravity(XdgPositioner.BottomRight);
+        positioner.SetOffset(bounds.X - anchorX, bounds.Y - anchorY);
+        positioner.SetConstraintAdjustment(
+            XdgPositioner.FlipX | XdgPositioner.FlipY | XdgPositioner.SlideX | XdgPositioner.SlideY | XdgPositioner.ResizeX | XdgPositioner.ResizeY);
+        if (client.BoundVersion("xdg_wm_base") < RepositionVersion)
+        {
+            return positioner;
+        }
+
+        positioner.SetReactive();
+        positioner.SetParentSize(owner.Width, owner.Height);
+        return positioner;
+    }
+
+    /// <summary>Builds an application id from the process name so shells can match a desktop entry.</summary>
+    /// <returns>The application id.</returns>
+    private static string ApplicationId() => Path.GetFileNameWithoutExtension(Environment.ProcessPath) ?? "rpf";
+
+    /// <summary>Decides whether a key's text is typed: control characters and shortcut chords are not.</summary>
+    /// <param name="scalar">The Unicode scalar the key produces.</param>
+    /// <param name="modifiers">The held modifier flags.</param>
+    /// <returns>Whether the scalar is committed as text.</returns>
+    private static bool IsTypedText(uint scalar, uint modifiers) =>
+        scalar >= FirstPrintable && scalar != Delete && (modifiers & (KeyMap.ControlFlag | KeyMap.AltFlag | KeyMap.SuperFlag)) == 0;
+
+    /// <summary>Builds a keyboard packet.</summary>
+    /// <param name="kind">The key kind.</param>
+    /// <param name="key">The host key.</param>
+    /// <param name="modifiers">The held modifiers.</param>
+    /// <param name="repeat">One for an auto-repeat.</param>
+    /// <returns>The packet.</returns>
+    private static InputPacket KeyPacket(uint kind, uint key, uint modifiers, uint repeat) => new()
+    {
+        Category = InputPacket.KeyboardCategory,
+        Kind = kind,
+        Key = key,
+        Modifiers = modifiers,
+        Repeat = repeat,
+    };
+
+    /// <summary>Builds a pointer packet at the current position.</summary>
+    /// <param name="kind">The pointer kind.</param>
+    /// <param name="button">The button identity.</param>
+    /// <returns>The packet.</returns>
+    private InputPacket PointerPacket(uint kind, uint button) => new()
+    {
+        Category = InputPacket.PointerCategory,
+        Kind = kind,
+        X = PointerX,
+        Y = PointerY,
+        Button = button,
+    };
+
+    /// <summary>Queues committed text for a key when it is typed text.</summary>
+    /// <param name="scalar">The Unicode scalar the key produces.</param>
+    /// <param name="modifiers">The held modifier flags.</param>
+    private void PushText(uint scalar, uint modifiers)
+    {
+        if (!IsTypedText(scalar, modifiers))
+        {
+            return;
+        }
+
+        Input.Push(new InputPacket
+        {
+            Category = InputPacket.KeyboardCategory,
+            Kind = InputPacket.TextCommitted,
+            Scalar = scalar,
+            Modifiers = modifiers,
+        });
+    }
+
+    /// <summary>Converts the gathered scroll of one axis to a signed host delta and keeps the fraction.</summary>
+    /// <param name="axis">The axis index.</param>
+    /// <returns>The whole delta.</returns>
+    private int TakeScroll(int axis)
+    {
+        var delta = ScrollSign * (_pendingWheel[axis] != 0 ? _pendingWheel[axis] : PixelDelta * _pendingScroll[axis]);
+        _pendingWheel[axis] = 0;
+        _pendingScroll[axis] = 0;
+        var accumulated = _scrollRemainder[axis] + delta;
+        var whole = Math.Truncate(accumulated);
+        _scrollRemainder[axis] = accumulated - whole;
+        return (int)Math.Clamp(whole, int.MinValue, int.MaxValue);
+    }
+
+    /// <summary>Emits an auto-repeat press for the held key when its time has come.</summary>
+    private void PumpRepeat()
+    {
+        if (_repeatCode == 0 || _client.RepeatRate <= 0)
+        {
+            return;
+        }
+
+        var now = ElapsedMilliseconds();
+        var interval = MillisecondsPerSecond / _client.RepeatRate;
+        while (_repeatCode != 0 && now >= _nextRepeat)
+        {
+            if (_repeatKey != 0)
+            {
+                Input.Push(KeyPacket(InputPacket.KeyPressed, _repeatKey, _client.Modifiers, 1));
+            }
+
+            PushText(_repeatScalar, _client.Modifiers);
+            _nextRepeat += interval;
+        }
+    }
+
+    /// <summary>Keeps the proposed size until the surface configure confirms it.</summary>
+    /// <param name="width">The proposed width, or zero.</param>
+    /// <param name="height">The proposed height, or zero.</param>
+    /// <param name="active">Whether the window is activated.</param>
+    private void OnToplevelConfigured(int width, int height, bool active)
+    {
+        _proposedWidth = width;
+        _proposedHeight = height;
+        _proposedActive = active;
+    }
+
+    /// <summary>Acknowledges a configure batch and applies the proposed size and activation.</summary>
+    /// <param name="serial">The configure serial.</param>
+    private void OnSurfaceConfigured(uint serial)
+    {
+        _xdgSurface.AckConfigure(serial);
+        if (_proposedWidth > 0)
+        {
+            Width = _proposedWidth;
+        }
+
+        if (_proposedHeight > 0)
+        {
+            Height = _proposedHeight;
+        }
+
+        if (IsActive && !_proposedActive)
+        {
+            _repeatCode = 0;
+        }
+
+        if (_popup is not null)
+        {
+            _xdgSurface.SetWindowGeometry(0, 0, Width, Height);
+        }
+
+        IsActive = _proposedActive;
+        _configured = true;
+    }
+
+    /// <summary>Wires events, names the window and waits for its first configure.</summary>
+    /// <param name="title">The UTF-8 title.</param>
+    private void Initialize(ReadOnlySpan<byte> title)
+    {
+        _toplevel!.Configured = OnToplevelConfigured;
+        _toplevel.CloseRequested = () => IsOpen = false;
+        _xdgSurface.Configured = OnSurfaceConfigured;
+        _surface.PreferredScaleChanged = scale => Scale = Math.Max(1, scale);
+        _toplevel.SetTitle(title);
+        _toplevel.SetAppId(ApplicationId());
+        _client.Attach(_surface.Id, this);
+        IsOpen = true;
+        _surface.Commit();
+        AwaitFirstConfigure();
+    }
+
+    /// <summary>Wires events for a popup and waits for the compositor to place it.</summary>
+    private void InitializePopup()
+    {
+        _popup!.Configured = OnPopupConfigured;
+        _popup.Dismissed = OnPopupDismissed;
+        _xdgSurface.Configured = OnSurfaceConfigured;
+        _surface.PreferredScaleChanged = scale => Scale = Math.Max(1, scale);
+        _surface.SetBufferScale(Scale);
+        _committedScale = Scale;
+        _client.Attach(_surface.Id, this);
+        IsOpen = true;
+        _surface.Commit();
+        AwaitFirstConfigure();
+    }
+
+    /// <summary>Keeps the placed size until the surface configure confirms it.</summary>
+    /// <param name="x">The placed left edge.</param>
+    /// <param name="y">The placed top edge.</param>
+    /// <param name="width">The placed width.</param>
+    /// <param name="height">The placed height.</param>
+    private void OnPopupConfigured(int x, int y, int width, int height)
+    {
+        _proposedWidth = width;
+        _proposedHeight = height;
+    }
+
+    /// <summary>Closes the popup and cancels any gesture on it when the compositor dismisses it.</summary>
+    private void OnPopupDismissed()
+    {
+        IsOpen = false;
+        Input.Push(PointerPacket(InputPacket.PointerCanceled, 0));
+    }
+
+    /// <summary>Gets the milliseconds since the window was created.</summary>
+    /// <returns>The elapsed time.</returns>
+    private double ElapsedMilliseconds() => Stopwatch.GetElapsedTime(_clockStart).TotalMilliseconds;
+
+    /// <summary>Pumps the connection until the compositor has configured the window.</summary>
+    private void AwaitFirstConfigure()
+    {
+        var start = Stopwatch.GetTimestamp();
+        while (!_configured)
+        {
+            var remaining = ConfigureWaitMilliseconds - (int)Stopwatch.GetElapsedTime(start).TotalMilliseconds;
+            if (remaining <= 0)
+            {
+                throw new WaylandProtocolException("The compositor did not configure the window in time.");
+            }
+
+            _ = _client.Connection.Pump(remaining);
+        }
+    }
+
+    /// <summary>Waits briefly for the compositor to release a buffer.</summary>
+    /// <returns>The free slot, or minus one when none was released in time.</returns>
+    private int WaitForFreeBuffer()
+    {
+        var start = Stopwatch.GetTimestamp();
+        while (true)
+        {
+            var slot = _framebuffer!.AcquireFree();
+            if (slot >= 0)
+            {
+                return slot;
+            }
+
+            var remaining = BufferWaitMilliseconds - (int)Stopwatch.GetElapsedTime(start).TotalMilliseconds;
+            if (remaining <= 0)
+            {
+                return -1;
+            }
+
+            _ = _client.Connection.Pump(remaining);
+        }
+    }
+}

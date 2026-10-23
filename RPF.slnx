@@ -21,6 +21,10 @@
     <Project Path="src/RPF.Wpf.Skia/RPF.Wpf.Skia.csproj" />
     <Project Path="src/RPF.Platform.Rust/RPF.Platform.Rust.csproj" />
     <Project Path="src/RPF.Linux.DBus/RPF.Linux.DBus.csproj" />
+    <Project Path="src/RPF.Platform.Input/RPF.Platform.Input.csproj" />
+    <Project Path="src/RPF.Gpu/RPF.Gpu.csproj" />
+    <Project Path="src/RPF.Wayland/RPF.Wayland.csproj" />
+    <Project Path="src/RPF.Platform.Linux/RPF.Platform.Linux.csproj" />
     <Project Path="src/RPF.Accessibility/RPF.Accessibility.csproj" />
     <Project Path="src/RPF.Linux.AtSpi/RPF.Linux.AtSpi.csproj" />
     <Project Path="src/RPF.Media.Rust/RPF.Media.Rust.csproj" />
@@ -53,6 +57,10 @@
   <Folder Name="/tests/">
     <Project Path="tests/RPF.Platform.Rust.Tests/RPF.Platform.Rust.Tests.csproj" />
     <Project Path="tests/RPF.Linux.DBus.Tests/RPF.Linux.DBus.Tests.csproj" />
+    <Project Path="tests/RPF.Gpu.Tests/RPF.Gpu.Tests.csproj" />
+    <Project Path="tests/RPF.Wayland.Tests/RPF.Wayland.Tests.csproj" />
+    <Project Path="tests/RPF.Platform.Linux.Tests/RPF.Platform.Linux.Tests.csproj" />
+    <Project Path="tests/RPF.Platform.Windows.Tests/RPF.Platform.Windows.Tests.csproj" />
     <Project Path="tests/RPF.Linux.AtSpi.Tests/RPF.Linux.AtSpi.Tests.csproj" />
     <Project Path="tests/RPF.WindowsBase.Tests/RPF.WindowsBase.Tests.csproj" />
     <Project Path="tests/RPF.Media.Tests/RPF.Media.Tests.csproj" />

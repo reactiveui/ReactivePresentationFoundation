@@ -1,10 +1,35 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
+    <TargetFrameworks>$(RPFPlatformTargetFrameworks)</TargetFrameworks>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'macos'">12.0</SupportedOSPlatformVersion>
+  </PropertyGroup>
+  <!-- Per-OS backends live under Platforms/<os>. Linux and Windows are plain .NET and compile everywhere; the Cocoa backend compiles for the macOS targets only. -->
+  <ItemGroup>
+    <Compile Remove="Platforms\**\*.cs" />
+    <None Include="Platforms\**\*.cs" />
+    <Compile Include="Platforms\windows\**\*.cs" />
+    <Compile Include="Platforms\macos-keys\**\*.cs" />
+  </ItemGroup>
+  <ItemGroup Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'macos'">
+    <Compile Include="Platforms\macos\**\*.cs" />
+  </ItemGroup>
+  <PropertyGroup Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'macos'">
+    <DefineConstants>$(DefineConstants);RPF_MACOS_BACKEND</DefineConstants>
   </PropertyGroup>
   <ItemGroup>
+    <ProjectReference Include="../RPF.Platform.Input/RPF.Platform.Input.csproj" />
+    <ProjectReference Include="../RPF.Gpu/RPF.Gpu.csproj" />
+    <Using Include="RPF.Gpu" />
+    <Using Include="RPF.Platform.Input" />
+    <Using Include="RPF.Platform.Rust" />
+  </ItemGroup>
+  <ItemGroup>
     <InternalsVisibleTo Include="RPF.Platform.Rust.Tests" />
-    <Compile Include="../Shared/NativeLibraryResolver.cs" Link="NativeLibraryResolver.cs" />
+    <InternalsVisibleTo Include="RPF.Platform.Linux" />
+    <InternalsVisibleTo Include="RPF.Platform.Windows.Tests" />
+    <InternalsVisibleTo Include="RPF.Platform.MacOS.Tests" />
+    <InternalsVisibleTo Include="RPF.Platform.Linux.Tests" />
     <ProjectReference Include="../RPF.Wpf.Skia/RPF.Wpf.Skia.csproj" />
     <Using Include="System.Reflection" />
     <Using Include="System.Runtime.InteropServices" />
@@ -18,10 +43,6 @@
     <Using Include="System.Windows.Controls.Primitives" />
     <Using Include="System.Windows.Controls.RichTextBox" Alias="RichTextBox" />
     <Using Include="System.Windows.Media" />
-  </ItemGroup>
-  <Import Project="../../scripts/native-assets.props" />
-  <ItemGroup>
-    <None Include="$(RPFNativeAssetsRoot)/**/*rpf_window.*" Pack="true" PackagePath="runtimes/%(RecursiveDir)native/%(Filename)%(Extension)" />
   </ItemGroup>
   <PropertyGroup>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>

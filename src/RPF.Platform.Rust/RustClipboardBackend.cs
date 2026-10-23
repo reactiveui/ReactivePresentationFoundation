@@ -12,43 +12,45 @@ public sealed class RustClipboardBackend : IClipboardBackend
     /// <summary>The native status when clipboard persistence is unavailable.</summary>
     private const int PersistenceUnavailable = -3;
 
+    /// <summary>Supplies the platform clipboard services.</summary>
+    private readonly INativeWindowBackend _backend;
+
+    /// <summary>Initializes a new instance of the <see cref="RustClipboardBackend"/> class over a specific platform backend.</summary>
+    /// <param name="backend">The native clipboard services.</param>
+    internal RustClipboardBackend(INativeWindowBackend backend)
+    {
+        ArgumentNullException.ThrowIfNull(backend);
+        _backend = backend;
+    }
+
     /// <inheritdoc />
     public IDataObject GetDataObject()
     {
-        Check(NativeMethods.GetClipboard(out var pointer, out var length));
-        try
+        Check(_backend.GetClipboard(out var bytes));
+        using var stream = new MemoryStream(bytes!, false);
+        using var reader = new BinaryReader(stream, Encoding.UTF8);
+        var count = reader.ReadUInt32();
+        if (count > MaximumFormats)
         {
-            var bytes = new byte[checked((int)length)];
-            Marshal.Copy(pointer, bytes, 0, bytes.Length);
-            using var stream = new MemoryStream(bytes, false);
-            using var reader = new BinaryReader(stream, Encoding.UTF8);
-            var count = reader.ReadUInt32();
-            if (count > MaximumFormats)
-            {
-                throw new InvalidDataException("Invalid clipboard format count.");
-            }
-
-            var result = new DataObject();
-            for (var index = 0U; index < count; index++)
-            {
-                var names = checked((int)reader.ReadUInt32());
-                var size = checked((int)reader.ReadUInt32());
-                var name = Encoding.UTF8.GetString(Read(reader, names));
-                var data = Read(reader, size);
-                result.SetData(name, IsText(name) ? Encoding.UTF8.GetString(data) : data);
-            }
-
-            if (stream.Position != stream.Length)
-            {
-                throw new InvalidDataException("Invalid clipboard packet length.");
-            }
-
-            return result;
+            throw new InvalidDataException("Invalid clipboard format count.");
         }
-        finally
+
+        var result = new DataObject();
+        for (var index = 0U; index < count; index++)
         {
-            NativeMethods.FreeClipboard(pointer, length);
+            var names = checked((int)reader.ReadUInt32());
+            var size = checked((int)reader.ReadUInt32());
+            var name = Encoding.UTF8.GetString(Read(reader, names));
+            var data = Read(reader, size);
+            result.SetData(name, IsText(name) ? Encoding.UTF8.GetString(data) : data);
         }
+
+        if (stream.Position != stream.Length)
+        {
+            throw new InvalidDataException("Invalid clipboard packet length.");
+        }
+
+        return result;
     }
 
     /// <inheritdoc />
@@ -77,11 +79,11 @@ public sealed class RustClipboardBackend : IClipboardBackend
 
         writer.Flush();
         var packet = stream.ToArray();
-        Check(NativeMethods.SetClipboard(packet, checked((uint)packet.Length), copy ? 1U : 0U));
+        Check(_backend.SetClipboard(packet, copy));
     }
 
     /// <inheritdoc />
-    public void Clear() => Check(NativeMethods.ClearClipboard());
+    public void Clear() => Check(_backend.ClearClipboard());
 
     /// <summary>Identifies UTF-8 text representations.</summary>
     /// <param name="format">The format name.</param>

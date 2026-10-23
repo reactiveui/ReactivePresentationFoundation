@@ -22,9 +22,4 @@
       <Reference Remove="@(Reference)" Condition="'%(Reference.Filename)' == 'WindowsBase' And $([System.String]::Copy('%(Reference.RootDir)%(Reference.Directory)').Contains('microsoft.netcore.app.ref'))" />
     </ItemGroup>
   </Target>
-  <Import Project="../../scripts/native-assets.props" />
-  <ItemGroup>
-    <None Include="$(RPFNativeAssetsRoot)/$(RPFNativeRid)/$(RPFNativeLibraryPrefix)rpf_window$(RPFNativeLibraryExtension)" Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
-    <None Include="../../artifacts/native-tests/$(RPFNativeRid)/$(RPFNativeLibraryPrefix)rpf_window_tests$(RPFNativeLibraryExtension)" Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
-  </ItemGroup>
 </Project>

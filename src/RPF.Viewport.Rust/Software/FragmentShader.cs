@@ -1,0 +1,127 @@
+// Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
+// Chris Pulman and contributors licenses this file to you under the MIT license.
+// See the LICENSE file in the project root for full license information.
+
+namespace RPF.Viewport.Rust.Software;
+
+/// <summary>Per-pixel opaque lighting: ambient, diffuse, specular and emissive terms over up to a context's light limit.</summary>
+internal static class FragmentShader
+{
+    /// <summary>The kind of an ambient light.</summary>
+    private const uint Ambient = 0;
+
+    /// <summary>The mask bit of a specular layer.</summary>
+    private const uint SpecularBit = 2;
+
+    /// <summary>The smallest attenuation denominator, which avoids dividing by zero.</summary>
+    private const float MinimumDenominator = 0.00000001F;
+
+    /// <summary>Shades one pixel.</summary>
+    /// <param name="material">The material facing the viewer.</param>
+    /// <param name="lights">The scene lights.</param>
+    /// <param name="eye">The camera position.</param>
+    /// <param name="position">The world position of the pixel.</param>
+    /// <param name="normal">The world normal of the pixel, already flipped for back faces.</param>
+    /// <returns>The linear colour, or null when the material draws nothing.</returns>
+    internal static Vector3? Shade(in MaterialValues material, LightValues[] lights, Vector3 eye, Vector3 position, Vector3 normal)
+    {
+        if (material.Mask == 0)
+        {
+            return null;
+        }
+
+        var view = Unit(eye - position);
+        var rgb = material.Emissive;
+        foreach (var light in lights)
+        {
+            rgb += Contribution(material, light, normal, position, view);
+        }
+
+        return rgb;
+    }
+
+    /// <summary>Scales a vector to unit length without overflow or a division by zero.</summary>
+    /// <param name="vector">The vector.</param>
+    /// <returns>The unit vector, or zero for a zero vector.</returns>
+    internal static Vector3 Unit(Vector3 vector)
+    {
+        var scale = MathF.Max(MathF.Max(MathF.Abs(vector.X), MathF.Abs(vector.Y)), MathF.Abs(vector.Z));
+        if (scale == 0)
+        {
+            return Vector3.Zero;
+        }
+
+        var scaled = vector / scale;
+        return scaled / MathF.Sqrt(Vector3.Dot(scaled, scaled));
+    }
+
+    /// <summary>Computes what one light adds to a pixel.</summary>
+    /// <param name="material">The material.</param>
+    /// <param name="light">The light.</param>
+    /// <param name="normal">The unit normal.</param>
+    /// <param name="position">The world position.</param>
+    /// <param name="view">The unit direction to the viewer.</param>
+    /// <returns>The linear colour the light adds.</returns>
+    private static Vector3 Contribution(in MaterialValues material, in LightValues light, Vector3 normal, Vector3 position, Vector3 view)
+    {
+        if (light.Kind == Ambient)
+        {
+            return material.Ambient * light.Color;
+        }
+
+        var toward = -light.Direction;
+        var intensity = 1F;
+        if (light.Kind >= LightValues.Point)
+        {
+            var displacement = light.Position - position;
+            var distance = displacement.Length();
+            if (light.Range > 0 && distance > light.Range)
+            {
+                return Vector3.Zero;
+            }
+
+            toward = Unit(displacement);
+            intensity = 1 / MathF.Max(light.Constant + (light.Linear * distance) + (light.Quadratic * distance * distance), MinimumDenominator);
+            if (light.Kind == LightValues.Spot)
+            {
+                var coneFactor = ConeFactor(light, toward);
+                if (coneFactor < 0)
+                {
+                    return Vector3.Zero;
+                }
+
+                intensity *= coneFactor;
+            }
+        }
+
+        var normalLight = MathF.Max(Vector3.Dot(normal, toward), 0);
+        var response = material.Diffuse * normalLight;
+        if (normalLight > 0 && (material.Mask & SpecularBit) != 0)
+        {
+            var normalHalf = MathF.Max(Vector3.Dot(normal, Unit(toward + view)), 0);
+            if (normalHalf > 0)
+            {
+                response += material.Specular * MathF.Pow(normalHalf, material.SpecularPower);
+            }
+        }
+
+        return response * light.Color * intensity;
+    }
+
+    /// <summary>Computes the spot cone falloff.</summary>
+    /// <param name="light">The spot light.</param>
+    /// <param name="toward">The unit direction from the pixel to the light.</param>
+    /// <returns>The factor from zero through one, or a negative number outside the outer cone.</returns>
+    private static float ConeFactor(in LightValues light, Vector3 toward)
+    {
+        var cone = Vector3.Dot(-toward, light.Direction);
+        if (cone < light.OuterCosine)
+        {
+            return -1;
+        }
+
+        return light.InnerCosine > light.OuterCosine
+            ? Math.Clamp((cone - light.OuterCosine) / (light.InnerCosine - light.OuterCosine), 0, 1)
+            : 1;
+    }
+}

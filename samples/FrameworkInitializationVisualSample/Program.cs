@@ -45,7 +45,7 @@ internal static class Program
         using var reservation = new FileStream(directory + ".reservation", FileMode.CreateNew, FileAccess.Write, FileShare.None);
         _ = Directory.CreateDirectory(directory);
         var sources = ReadSources();
-        RustWpfBootstrap.Initialize();
+        RPF.Platform.Linux.LinuxWpfBootstrap.Initialize();
         var originalFactory = PresentationRuntime.HostFactory ?? throw new InvalidOperationException("Native bootstrap did not register a real factory.");
         var factory = new RetainingFactory(originalFactory);
         PresentationRuntime.HostFactory = factory;

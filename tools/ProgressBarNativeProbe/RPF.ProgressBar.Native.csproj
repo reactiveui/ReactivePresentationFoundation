@@ -10,6 +10,7 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="$(RpfSourceRoot)/src/RPF.Platform.Rust/RPF.Platform.Rust.csproj" />
+    <ProjectReference Include="$(RpfSourceRoot)/src/RPF.Platform.Linux/RPF.Platform.Linux.csproj" />
   </ItemGroup>
   <Target Name="RequireProgressNativeSourceRoot" BeforeTargets="PrepareForBuild">
     <Error Condition="'$(RpfSourceRoot)' == ''" Text="Supply an independently guarded source snapshot in RpfSourceRoot." />

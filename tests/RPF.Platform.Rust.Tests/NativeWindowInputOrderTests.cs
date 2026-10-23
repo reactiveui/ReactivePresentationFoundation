@@ -110,7 +110,7 @@ public sealed partial class NativeWindowInputOrderTests
         var observed = Key.None;
         combo.KeyUp += (_, args) => observed = args.Key;
         var window = new Window { Title = title, Width = HostWidth, Height = HostHeight, Content = combo };
-        var host = new RustWpfWindow(window);
+        var host = new RustWpfWindow(window, new RPF.Platform.Windows.WindowsNativeWindowBackend());
         var previousMeasurer = System.Windows.Media.TextServices.Measurer;
         try
         {
@@ -143,7 +143,7 @@ public sealed partial class NativeWindowInputOrderTests
         var title = $"RPF input-order {Guid.NewGuid():N}";
         var editor = new TextBox { Width = EditorWidth, Height = EditorHeight };
         var window = new Window { Title = title, Width = HostWidth, Height = HostHeight, Content = editor };
-        var host = new RustWpfWindow(window);
+        var host = new RustWpfWindow(window, new RPF.Platform.Windows.WindowsNativeWindowBackend());
         var previousMeasurer = System.Windows.Media.TextServices.Measurer;
         try
         {

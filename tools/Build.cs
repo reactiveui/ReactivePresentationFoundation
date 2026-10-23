@@ -24,9 +24,6 @@ namespace RPF.Tools
         /// <summary>The explicit project selection option.</summary>
         private const string ProjectOption = "--project";
 
-        /// <summary>The native clipboard helper assembly path.</summary>
-        private const string ClipboardProbePath = "RPF_CLIPBOARD_PROBE_PATH";
-
         /// <summary>The AllowPartialNative command or configuration value ("--allow-partial-native").</summary>
         private const string AllowPartialNative = "--allow-partial-native";
 
@@ -41,12 +38,6 @@ namespace RPF.Tools
 
         /// <summary>The native Microsoft WPF backend selection.</summary>
         private const string WindowsBackend = "-p:RPFBackend=WindowsWpf";
-
-        /// <summary>The RidOption command or configuration value ("--rid").</summary>
-        private const string RidOption = "--rid";
-
-        /// <summary>The ToolchainOption command or configuration value ("--toolchain").</summary>
-        private const string ToolchainOption = "--toolchain";
 
         /// <summary>The PackageFeed command or configuration value ("artifacts/packages").</summary>
         private const string PackageFeed = "artifacts/packages";
@@ -105,20 +96,11 @@ namespace RPF.Tools
         /// <summary>The replacement WPF SDK name.</summary>
         private const string RpfSdk = "RPF.Sdk";
 
-        /// <summary>The production native window library name.</summary>
-        private const string NativeWindowLibraryName = "rpf_window";
-
-        /// <summary>The stable geometry shared library name.</summary>
-        private const string NativeGeometryLibraryName = "rpf_native";
-
         /// <summary>The x64 Windows runtime identifier.</summary>
         private const string WindowsX64Rid = "win-x64";
 
         /// <summary>The Windows ARM64 runtime identifier.</summary>
         private const string WindowsArm64Rid = "win-arm64";
-
-        /// <summary>The production library count per native RID.</summary>
-        private const int NativeLibrariesPerRid = 2;
 
         /// <summary>The SolutionFile command or configuration value ("RPF.slnx").</summary>
         private const string SolutionFile = "RPF.slnx";
@@ -142,7 +124,7 @@ namespace RPF.Tools
             {
                 if (args.Length == 0)
                 {
-                    throw new ArgumentException("Usage: dotnet run tools/Build.cs -- native|pack|verify|smoke|clipboard [options]");
+                    throw new ArgumentException("Usage: dotnet run tools/Build.cs -- pack|verify|smoke [options]");
                 }
 
                 var options = args[1..];
@@ -155,21 +137,6 @@ namespace RPF.Tools
                 await Console.Error.WriteLineAsync(error.Message);
                 return 1;
             }
-        }
-
-        /// <summary>Selects a native library filename for a runtime identifier.</summary>
-        /// <param name = "rid">The native runtime identifier.</param>
-        /// <param name = "name">The native library name.</param>
-        /// <returns>The platform-specific library filename.</returns>
-        private static string Library(string rid, string name)
-        {
-            if (rid.StartsWith("win-", StringComparison.Ordinal))
-            {
-                return $"{name}.dll";
-            }
-
-            var extension = rid.StartsWith("osx-", StringComparison.Ordinal) ? ".dylib" : ".so";
-            return $"lib{name}{extension}";
         }
 
         /// <summary>Adds the requested verification TFM to an unchanged WPF sample build.</summary>
@@ -238,57 +205,6 @@ namespace RPF.Tools
             }
 
             return specification ?? throw new InvalidDataException("SDK package specification is missing.");
-        }
-
-        /// <summary>Loads the Visual Studio compiler environment for the target architecture.</summary>
-        /// <param name = "rid">The native runtime identifier.</param>
-        /// <returns>A task that completes when the operation finishes.</returns>
-        private static async Task LoadMsvc(string rid)
-        {
-            var vswhere = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86), "Microsoft Visual Studio", "Installer", "vswhere.exe");
-            if (!File.Exists(vswhere) || RuntimeInformation.ProcessArchitecture == Architecture.Arm64)
-            {
-                ApplyMsvcEnvironment(await Capture(DotNet, ["run", "tools/ConfigureMsvc.cs", "--", RidOption, rid]));
-                return;
-            }
-
-            var installation = (await Capture(
-                vswhere,
-                ["-latest", "-prerelease", "-products", "*", "-requires", "Microsoft.VisualStudio.Component.VC.Tools.x86.x64", "-property", "installationPath"])).Trim();
-            var vcvars = Path.Combine(installation, "VC", "Auxiliary", "Build", "vcvarsall.bat");
-            if (!File.Exists(vcvars))
-            {
-                ApplyMsvcEnvironment(await Capture(DotNet, ["run", "tools/ConfigureMsvc.cs", "--", RidOption, rid]));
-                return;
-            }
-
-            var architecture = rid == WindowsArm64Rid ? "amd64_arm64" : "amd64";
-
-            // cmd.exe parses its command with different quoting rules from ordinary executables.
-            var environment = await Execute("cmd.exe", [], true, $"/d /s /c \"\"{vcvars}\" {architecture} >nul && set\"");
-            foreach (var line in environment.Split('\n'))
-            {
-                var separator = line.IndexOf('=');
-                if (separator > 0)
-                {
-                    Environment.SetEnvironmentVariable(line[..separator], line[(separator + 1)..].TrimEnd('\r'));
-                }
-            }
-        }
-
-        /// <summary>Applies only the native compiler paths returned by the bootstrap helper.</summary>
-        /// <param name="configuration">The serialized compiler path configuration.</param>
-        private static void ApplyMsvcEnvironment(string configuration)
-        {
-            foreach (var property in JsonNode.Parse(configuration)?.AsObject() ?? throw new InvalidDataException("MSVC environment configuration is empty."))
-            {
-                if (property.Key is not ("PATH" or "LIB" or "INCLUDE" or "LIBPATH"))
-                {
-                    throw new InvalidDataException("MSVC configuration contains an unexpected environment variable.");
-                }
-
-                Environment.SetEnvironmentVariable(property.Key, property.Value?.GetValue<string>() ?? throw new InvalidDataException("MSVC environment value is missing."));
-            }
         }
 
         /// <summary>Selects the current operating system and architecture identifier.</summary>
@@ -410,17 +326,6 @@ namespace RPF.Tools
                 {
                     throw new ArgumentException($"Unknown option: {options[index]}");
                 }
-
-                if (options[index] is not (RidOption or ToolchainOption))
-                {
-                    continue;
-                }
-
-                index++;
-                if (index >= options.Length || options[index].StartsWith("--", StringComparison.Ordinal))
-                {
-                    throw new ArgumentException("Option value is missing.");
-                }
             }
 
             if (Array.IndexOf(options, "--require-all-native") < 0 || Array.IndexOf(options, AllowPartialNative) < 0)
@@ -436,128 +341,16 @@ namespace RPF.Tools
         /// <returns>The accepted option names.</returns>
         private static string[] GetAllowedOptions(string command) => command switch
         {
-            "native" => [RidOption, ToolchainOption],
             "pack" => ["--require-all-native", AllowPartialNative],
-            "verify" => ["--skip-native", "--skip-pack", ToolchainOption, AllowPartialNative],
-            "smoke" or "clipboard" => [],
+            "verify" => ["--skip-native", "--skip-pack", AllowPartialNative],
+            "smoke" => [],
             _ => throw new ArgumentException($"Unknown command: {command}")
         };
-
-        /// <summary>Checks the native asset header and target architecture.</summary>
-        /// <param name = "path">The native asset or repository-relative path.</param>
-        /// <param name = "rid">The native runtime identifier.</param>
-        private static void Validate(string path, string rid) => NativeBinaryHeader.Validate(path, rid);
 
         /// <summary>Resolves a repository-relative path.</summary>
         /// <param name = "path">The native asset or repository-relative path.</param>
         /// <returns>The resolved absolute path.</returns>
         private string Full(string path) => Path.Combine(_root, path.Replace('/', Path.DirectorySeparatorChar));
-
-        /// <summary>Builds and validates the Native AOT geometry and Rust window libraries.</summary>
-        /// <param name = "rid">The native runtime identifier.</param>
-        /// <param name = "toolchain">An optional Rust toolchain override.</param>
-        /// <returns>A task that completes when the operation finishes.</returns>
-        private async Task Native(string rid, string? toolchain)
-        {
-            var platform = rid.Split('-')[0];
-            var hostPlatform = HostRid().Split('-')[0];
-            if (!string.Equals(platform, hostPlatform, StringComparison.Ordinal))
-            {
-                throw new ArgumentException($"Native AOT does not support cross-OS compilation. Build {rid} on its target operating system.");
-            }
-
-            var sourceFingerprint = NativeAssetProvenance.ComputeSourceFingerprint(_root);
-            var target = rid switch
-            {
-                WindowsX64Rid => "x86_64-pc-windows-msvc",
-                WindowsArm64Rid => "aarch64-pc-windows-msvc",
-                "linux-x64" => "x86_64-unknown-linux-gnu",
-                "linux-arm64" => "aarch64-unknown-linux-gnu",
-                "osx-x64" => "x86_64-apple-darwin",
-                "osx-arm64" => "aarch64-apple-darwin",
-                _ => throw new ArgumentException($"Unsupported native RID: {rid}")
-            };
-            if (toolchain?.Contains("windows-gnu", StringComparison.Ordinal) == true)
-            {
-                if (rid != WindowsX64Rid)
-                {
-                    throw new ArgumentException("The GNU Windows toolchain requires win-x64.");
-                }
-
-                target = "x86_64-pc-windows-gnu";
-            }
-
-            if (OperatingSystem.IsWindows())
-            {
-                await LoadMsvc(rid);
-            }
-
-            _ = Directory.CreateDirectory(Full($"artifacts/native/{rid}"));
-            await PublishGeometry(rid);
-            foreach (var crate in new[]
-            {
-                "rpf-window"
-            }
-
-            )
-            {
-                var arguments = new List<string>();
-                if (toolchain is not null)
-                {
-                    arguments.Add($"+{toolchain}");
-                }
-
-                arguments.AddRange([BuildCommand, "--locked", "--manifest-path", Full($"native/{crate}/Cargo.toml"), "--target", target, "--release"]);
-                await Run("cargo", arguments);
-                var file = Library(rid, crate.Replace('-', '_'));
-                var targetDirectory = Environment.GetEnvironmentVariable("CARGO_TARGET_DIR");
-                var directory = targetDirectory is null ? Full($"native/{crate}/target") : Path.GetFullPath(targetDirectory, _root);
-                var source = Path.Combine(directory, target, "release", file);
-                Validate(source, rid);
-                File.Copy(source, Full($"artifacts/native/{rid}/{file}"), true);
-            }
-
-            NativeAssetProvenance.WriteManifest(_root, Full($"artifacts/native/{rid}"), rid, sourceFingerprint);
-            await BuildNativeTestSupport(rid, target, toolchain);
-        }
-
-        /// <summary>Publishes and stages the Native AOT geometry library.</summary>
-        /// <param name="rid">The native runtime identifier.</param>
-        /// <returns>The publish operation.</returns>
-        private async Task PublishGeometry(string rid)
-        {
-            var output = Full($"artifacts/native-aot/{rid}");
-            await Run("dotnet", ["publish", Full("native/rpf-native/Rpf.Native.csproj"), "-c", "Release", "-r", rid,
-                "-o", output, "-p:TreatWarningsAsErrors=true"]);
-            var file = Library(rid, NativeGeometryLibraryName);
-            var source = Path.Combine(output, file);
-            Validate(source, rid);
-            File.Copy(source, Full($"artifacts/native/{rid}/{file}"), true);
-        }
-
-        /// <summary>Builds the separate native library used by TUnit algorithm tests.</summary>
-        /// <param name="rid">The test runtime identifier.</param>
-        /// <param name="target">The Rust target triple.</param>
-        /// <param name="toolchain">An optional Rust toolchain override.</param>
-        /// <returns>The native test support build.</returns>
-        private async Task BuildNativeTestSupport(string rid, string target, string? toolchain)
-        {
-            var testTarget = Full("artifacts/native-test-build");
-            var testArguments = new List<string>();
-            if (toolchain is not null)
-            {
-                testArguments.Add($"+{toolchain}");
-            }
-
-            testArguments.AddRange([BuildCommand, "--locked", "--manifest-path", Full("native/rpf-window/Cargo.toml"),
-                "--target", target, "--release", "--features", "test-support", "--target-dir", testTarget]);
-            await Run("cargo", testArguments);
-            var testSource = Path.Combine(testTarget, target, "release", Library(rid, NativeWindowLibraryName));
-            Validate(testSource, rid);
-            var testDirectory = Full($"artifacts/native-tests/{rid}");
-            _ = Directory.CreateDirectory(testDirectory);
-            File.Copy(testSource, Path.Combine(testDirectory, Library(rid, "rpf_window_tests")), true);
-        }
 
         /// <summary>Publishes the compiler and packs the first-party NuGet packages.</summary>
         /// <param name = "requireAll">Whether every native runtime asset is required.</param>
@@ -583,12 +376,6 @@ namespace RPF.Tools
         {
             var packageVersion = (await Capture(DotNet, ["msbuild", "src/RPF.Core/RPF.Core.csproj", "-nologo", "-t:MinVer", "-getProperty:PackageVersion"])).Trim();
 
-            var count = await CollectNative(requireAll, nativeSnapshot);
-            if (count == 0)
-            {
-                throw new InvalidOperationException("Build at least one native RID before packing.");
-            }
-
             var servoSnapshot = Path.Combine(nativeSnapshot, "servo");
             var adapterCount = await CollectServoAdapters(requireAll, servoSnapshot);
             if (adapterCount == 0)
@@ -596,7 +383,7 @@ namespace RPF.Tools
                 throw new InvalidOperationException("Build at least one current-source Servo adapter before packing.");
             }
 
-            await Log($"Packing with {count}/12 native libraries and {adapterCount}/6 first-party Servo adapters. External Servo engines are not bundled.");
+            await Log($"Packing with {adapterCount}/6 first-party Servo adapters. External Servo engines are not bundled.");
             var feed = Full(PackageFeed);
             _ = Directory.CreateDirectory(feed);
             foreach (var package in Directory.EnumerateFiles(feed, "RPF.*.nupkg"))
@@ -1038,37 +825,15 @@ namespace RPF.Tools
         /// <returns>A task that completes when the operation finishes.</returns>
         private async Task Dispatch(string command, string[] options)
         {
-            string? Value(string name) => Array.IndexOf(options, name) is var index && index >= 0 ? options[index + 1] : null;
             bool Has(string name) => Array.IndexOf(options, name) >= 0;
             var operation = command switch
             {
-                "native" => Native(Value(RidOption) ?? HostRid(), Value(ToolchainOption)),
                 "pack" => Pack(!Has(AllowPartialNative)),
                 "smoke" => WithPackages(() => SmokeFrameworks(false)),
-                "clipboard" => ClipboardIntegration(),
                 "verify" => Verify(options),
                 _ => throw new ArgumentException($"Unknown command: {command}")
             };
             await operation;
-        }
-
-        /// <summary>Builds an independent clipboard helper and tests the real host OS transport.</summary>
-        /// <returns>A task representing native clipboard verification.</returns>
-        private async Task ClipboardIntegration()
-        {
-            var output = Full("artifacts/clipboard-probe");
-            await Run(DotNet, [PublishCommand, "tools/ClipboardProbe/ClipboardProbe.csproj", "-c", ReleaseConfiguration, "-o", output, DisableBuildServers]);
-            var previous = Environment.GetEnvironmentVariable(ClipboardProbePath);
-            try
-            {
-                Environment.SetEnvironmentVariable(ClipboardProbePath, Path.Combine(output, "ClipboardProbe.dll"));
-                await Run(DotNet, ["test", ProjectOption, "tests/RPF.Clipboard.Tests/RPF.Clipboard.Tests.csproj", "-c", ReleaseConfiguration,
-                    "--coverage", "--coverage-output-format", "cobertura", "--results-directory", Full("artifacts/test-results/RPF.Clipboard.Tests")]);
-            }
-            finally
-            {
-                Environment.SetEnvironmentVariable(ClipboardProbePath, previous);
-            }
         }
 
         /// <summary>Builds the solution and verifies packed SDK consumers.</summary>
@@ -1079,8 +844,6 @@ namespace RPF.Tools
             _ = Directory.CreateDirectory(Full(PackageFeed));
             if (Array.IndexOf(options, "--skip-native") < 0)
             {
-                var index = Array.IndexOf(options, ToolchainOption);
-                await Native(HostRid(), index < 0 ? null : options[index + 1]);
                 await Run(DotNet, ["run", "tools/BuildServoAdapter.cs"]);
             }
 
@@ -1232,65 +995,6 @@ namespace RPF.Tools
                 await Run(DotNet, [BuildCommand, project, "-c", ReleaseConfiguration, DisableBuildServers,
                     $"-p:RestoreAdditionalProjectSources={Full(PackageFeed)}"]);
             }
-        }
-
-        /// <summary>Copies validated production artifact sets into the package snapshot.</summary>
-        /// <param name = "requireAll">Whether every native runtime asset is required.</param>
-        /// <param name="nativeSnapshot">The isolated package input directory.</param>
-        /// <returns>The number of available native libraries.</returns>
-        private async Task<int> CollectNative(bool requireAll, string nativeSnapshot)
-        {
-            var count = 0;
-            var fingerprint = NativeAssetProvenance.ComputeSourceFingerprint(_root);
-            foreach (var rid in new[]
-            {
-                WindowsX64Rid,
-                WindowsArm64Rid,
-                "linux-x64",
-                "linux-arm64",
-                "osx-x64",
-                "osx-arm64"
-            }
-
-            )
-            {
-                var downloaded = Full($"artifacts/downloaded-native/native-{rid}");
-                try
-                {
-                    var source = NativeAssetProvenance.SelectDirectory(downloaded, Full($"artifacts/native/{rid}"), rid, fingerprint, Validate);
-
-                    var destination = Path.Combine(nativeSnapshot, rid);
-                    _ = Directory.CreateDirectory(destination);
-                    foreach (var name in new[] { NativeGeometryLibraryName, NativeWindowLibraryName })
-                    {
-                        var filename = Library(rid, name);
-                        File.Copy(Path.Combine(source, filename), Path.Combine(destination, filename));
-                    }
-
-                    File.Copy(Path.Combine(source, NativeAssetProvenance.ManifestName), Path.Combine(destination, NativeAssetProvenance.ManifestName));
-                    NativeAssetProvenance.Validate(destination, rid, fingerprint);
-                    foreach (var name in new[] { NativeGeometryLibraryName, NativeWindowLibraryName })
-                    {
-                        Validate(Path.Combine(destination, Library(rid, name)), rid);
-                    }
-
-                    count += NativeLibrariesPerRid;
-                }
-                catch (Exception error) when (error is IOException or InvalidDataException or UnauthorizedAccessException)
-                {
-                    if (requireAll)
-                    {
-                        throw new InvalidDataException($"Full native packages require valid current-source assets for {rid}: {error.Message}", error);
-                    }
-
-                    // A failed copy can leave a partial snapshot; it must never enter a package.
-                    DeleteNativeSnapshot(Path.Combine(nativeSnapshot, rid));
-
-                    await Log($"Skipping native RID {rid}: {error.Message}");
-                }
-            }
-
-            return count;
         }
 
         /// <summary>Collects complete current-source first-party adapter artifacts for packaging.</summary>

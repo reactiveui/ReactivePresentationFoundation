@@ -6,6 +6,7 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="$(RPFViewportSourceRoot)/src/RPF.Platform.Rust/RPF.Platform.Rust.csproj" />
+    <ProjectReference Include="$(RPFViewportSourceRoot)/src/RPF.Platform.Linux/RPF.Platform.Linux.csproj" />
     <ProjectReference Include="$(RPFViewportSourceRoot)/src/RPF.Viewport.Rust/RPF.Viewport.Rust.csproj" />
     <Using Include="RPF.Platform.Rust" />
     <Using Include="RPF.Presentation" />

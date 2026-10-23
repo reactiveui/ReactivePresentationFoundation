@@ -69,7 +69,7 @@ internal static class WpfBootstrap
 
         _dispatcher = dispatcher;
         dispatcher.ShutdownStarted += OnShutdown;
-        RustWpfBootstrap.Initialize();
+        InitializePlatform();
         PresentationRuntime.ComponentLoader = new BamlComponentLoader();
 #if RPF_ENABLE_WEB_BROWSER
         PresentationRuntime.BrowserBackendFactory ??= new ServoBrowserBackendFactory();
@@ -101,6 +101,24 @@ internal static class WpfBootstrap
             viewport.Dispose();
         }
 #endif
+    }
+
+    /// <summary>Installs the window, input, clipboard and text services of the operating system the app runs on.</summary>
+    private static void InitializePlatform()
+    {
+        if (RPF.Platform.Rust.PlatformBootstrap.TryInitialize())
+        {
+            return;
+        }
+
+#if RPF_PLATFORM_LINUX
+        if (OperatingSystem.IsLinux())
+        {
+            RPF.Platform.Linux.LinuxWpfBootstrap.Initialize();
+            return;
+        }
+#endif
+        throw new PlatformNotSupportedException("No RPF window backend is available for this operating system.");
     }
 
     /// <summary>Runs a real generated application and preserves its first error through all mandatory cleanup paths.</summary>

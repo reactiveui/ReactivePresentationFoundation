@@ -34,7 +34,7 @@ public sealed class BrowserActivationInputTests
         var window = new Window { Content = button };
         window.Measure(new(ViewSize, ViewSize));
         window.Arrange(new(0, 0, ViewSize, ViewSize));
-        using var scope = new NativeHostButtonDispatchTests.ManagedHostScope(new(window), true);
+        using var scope = new NativeHostButtonDispatchTests.ManagedHostScope(new(window, InertWindowBackend.Instance), true);
         NativeHostButtonDispatchTests.SendManagedPointer(scope.Host, new() { Kind = PressKind, X = PointerPosition, Y = PointerPosition, Button = 1 });
         NativeHostButtonDispatchTests.SendManagedPointer(scope.Host, new() { Kind = ReleaseKind, X = PointerPosition, Y = PointerPosition, Button = 1 });
         await Assert.That(clicks).IsEqualTo(1);

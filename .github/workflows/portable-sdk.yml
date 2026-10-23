@@ -21,7 +21,7 @@ env:
   MinVerVersionOverride: ${{ inputs.releaseVersion || '' }}
   RUSTFLAGS: '-D warnings'
 jobs:
-  native:
+  servo:
     timeout-minutes: 40
     strategy:
       fail-fast: false
@@ -47,9 +47,6 @@ jobs:
         with:
           toolchain: stable-${{ matrix.target }}
           targets: ${{ matrix.target }}
-      - if: runner.os == 'Linux'
-        run: sudo apt-get update && sudo apt-get install -y clang zlib1g-dev libxkbcommon-dev libwayland-dev libx11-dev
-      - run: dotnet run tools/Build.cs -- native --rid ${{ matrix.rid }}
       - name: Build first-party Servo adapter for the runner architecture
         run: dotnet run tools/BuildServoAdapter.cs
       - uses: actions/upload-artifact@v7
@@ -57,18 +54,8 @@ jobs:
           name: servo-native-${{ matrix.rid }}
           path: artifacts/servo-native/
           if-no-files-found: error
-      - uses: actions/upload-artifact@v7
-        with:
-          name: native-${{ matrix.rid }}
-          path: artifacts/native/${{ matrix.rid }}/*
-          if-no-files-found: error
-      - uses: actions/upload-artifact@v7
-        with:
-          name: protocol-${{ matrix.rid }}
-          path: artifacts/native-tests/${{ matrix.rid }}/*
-          if-no-files-found: error
   packages:
-    needs: native
+    needs: servo
     runs-on: ubuntu-26.04
     timeout-minutes: 20
     steps:
@@ -80,10 +67,6 @@ jobs:
         with:
           global-json-file: global.json
           dotnet-version: 10.0.x
-      - uses: actions/download-artifact@v8
-        with:
-          pattern: native-*
-          path: artifacts/downloaded-native
       - uses: actions/download-artifact@v8
         with:
           pattern: servo-native-*
@@ -129,14 +112,6 @@ jobs:
             9.0.x
       - uses: actions/download-artifact@v8
         with:
-          name: native-${{ matrix.rid }}
-          path: artifacts/native/${{ matrix.rid }}
-      - uses: actions/download-artifact@v8
-        with:
-          name: protocol-${{ matrix.rid }}
-          path: artifacts/native-tests/${{ matrix.rid }}
-      - uses: actions/download-artifact@v8
-        with:
           name: servo-native-${{ matrix.rid }}
           path: artifacts/servo-native
       - uses: actions/download-artifact@v8
@@ -144,32 +119,15 @@ jobs:
           name: sdk-packages
           path: artifacts/packages
       - if: runner.os == 'Linux'
-        run: sudo apt-get update && sudo apt-get install -y xvfb libxkbcommon0 libwayland-client0 libx11-6 libxtst6 fonts-dejavu-core fonts-dejavu-extra fonts-noto-cjk fonts-noto-color-emoji
+        run: sudo apt-get update && sudo apt-get install -y weston libxkbcommon0 libwayland-client0 libxtst6 fonts-dejavu-core fonts-dejavu-extra fonts-noto-cjk fonts-noto-color-emoji
       - name: Build, publish and test WPF application and control-library fixtures
         if: runner.os != 'Linux'
         run: dotnet run tools/Build.cs -- verify --skip-native --skip-pack
-      - name: Build, publish and test WPF fixtures with a virtual display
+      - name: Build, publish and test WPF fixtures under a headless Wayland compositor
         if: runner.os == 'Linux'
         env:
           RPF_REQUIRE_FALLBACK_FONTS: '1'
-        run: xvfb-run -a dotnet run tools/Build.cs -- verify --skip-native --skip-pack
-      - name: Verify native X11 event capture on each managed runtime
-        if: runner.os == 'Linux'
-        env:
-          RPF_ISOLATED_X11_CAPTURE: '1'
-        run: >-
-          xvfb-run -a env -u WAYLAND_DISPLAY dotnet test
-          --test-modules 'tests/RPF.Platform.Rust.Tests/bin/Release/*/RPF.Platform.Rust.Tests.dll'
-          --root-directory . --max-parallel-test-modules 1 --minimum-expected-tests 1
-          --treenode-filter '/*/*/NativeX11InputTests/*'
-          --coverage --coverage-output-format cobertura
-          --results-directory artifacts/test-results/RPF.Platform.Rust.X11.Tests
-      - name: Verify native clipboard transfer between independent processes
-        if: runner.os != 'Linux'
-        run: dotnet run tools/Build.cs -- clipboard
-      - name: Verify native X11 clipboard with a live selection owner
-        if: runner.os == 'Linux'
-        run: xvfb-run -a dotnet run tools/Build.cs -- clipboard
+        run: dotnet run tools/RunUnderWeston.cs -- dotnet run tools/Build.cs -- verify --skip-native --skip-pack
       - if: always()
         uses: actions/upload-artifact@v7
         with:

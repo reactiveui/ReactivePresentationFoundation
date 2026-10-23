@@ -361,17 +361,12 @@ public sealed class WindowInputDispatcherTests
         await Assert.That(() => input.Dispatch(new() { Version = version, Kind = kind, Key = key, Scalar = scalar, Modifiers = modifiers, Repeat = repeat })).Throws<InvalidOperationException>();
     }
 
-    /// <summary>The native API rejects incompatible packet contracts and foreign handles.</summary>
+    /// <summary>The keyboard packet keeps the 24-byte version-one layout the backends write.</summary>
     /// <returns>A task representing the asynchronous test.</returns>
     [Test]
-    public async Task NativeAbiRejectsIncompatiblePackets()
+    public async Task KeyboardPacketKeepsItsVersionOneSize()
     {
-        const uint WrongVersion = 2;
         await Assert.That(Unsafe.SizeOf<NativeInputEvent>()).IsEqualTo((int)PacketSize);
-        await Assert.That(NativeMethods.NextInput(ulong.MaxValue, WrongVersion, PacketSize, out _)).IsEqualTo(IncompatibleAbi);
-        await Assert.That(NativeMethods.NextInput(ulong.MaxValue, 1, PacketSize - 1, out _)).IsEqualTo(IncompatibleAbi);
-        await Assert.That(NativeMethods.NextInput(ulong.MaxValue, 1, PacketSize, out _)).IsEqualTo(-1);
-        await Assert.That(NativeMethods.IsActive(ulong.MaxValue)).IsEqualTo(-1);
     }
 
     /// <summary>Records element-local pointer input.</summary>

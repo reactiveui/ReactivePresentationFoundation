@@ -1,0 +1,119 @@
+// Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
+// Chris Pulman and contributors licenses this file to you under the MIT license.
+// See the LICENSE file in the project root for full license information.
+
+using System.Buffers.Binary;
+using RPF.Wayland.Wire;
+
+namespace RPF.Wayland.Protocol;
+
+/// <summary>A top-level desktop window (xdg_toplevel).</summary>
+internal sealed class XdgToplevel : WaylandObject
+{
+    /// <summary>The state value for the focused window.</summary>
+    internal const uint StateActivated = 4;
+
+    /// <summary>The destroy request opcode.</summary>
+    private const int DestroyRequest = 0;
+
+    /// <summary>The set_title request opcode.</summary>
+    private const int SetTitleRequest = 2;
+
+    /// <summary>The set_app_id request opcode.</summary>
+    private const int SetAppIdRequest = 3;
+
+    /// <summary>The configure event opcode.</summary>
+    private const int ConfigureEvent = 0;
+
+    /// <summary>The close event opcode.</summary>
+    private const int CloseEvent = 1;
+
+    /// <summary>The width of one state entry in bytes.</summary>
+    private const int StateSize = sizeof(uint);
+
+    /// <summary>Initializes a new instance of the <see cref="XdgToplevel"/> class.</summary>
+    /// <param name="connection">The owning connection.</param>
+    internal XdgToplevel(WaylandConnection connection)
+        : base(connection, connection.AllocateId())
+    {
+    }
+
+    /// <summary>Gets or sets the handler called when the compositor proposes a size (zero means choose your own) and activation.</summary>
+    internal Action<int, int, bool>? Configured { get; set; }
+
+    /// <summary>Gets or sets the handler called when the user asks to close the window.</summary>
+    internal Action? CloseRequested { get; set; }
+
+    /// <summary>Sets the window title.</summary>
+    /// <param name="title">The title.</param>
+    internal void SetTitle(ReadOnlySpan<byte> title)
+    {
+        var writer = Request(SetTitleRequest);
+        writer.WriteString(title);
+        writer.End();
+    }
+
+    /// <summary>Sets the application id the shell uses to find the desktop entry and icon.</summary>
+    /// <param name="appId">The application id.</param>
+    internal void SetAppId(string appId)
+    {
+        var writer = Request(SetAppIdRequest);
+        writer.WriteString(appId);
+        writer.End();
+    }
+
+    /// <summary>Destroys the top-level.</summary>
+    internal void Destroy()
+    {
+        var writer = Request(DestroyRequest);
+        writer.End();
+    }
+
+    /// <inheritdoc />
+    internal override void Dispatch(int opcode, ref WireReader body)
+    {
+        _ = opcode switch
+        {
+            ConfigureEvent => AnnounceConfigure(ref body),
+            CloseEvent => AnnounceClose(),
+            _ => false,
+        };
+    }
+
+    /// <summary>Checks a state array for a value.</summary>
+    /// <param name="states">The packed state values.</param>
+    /// <param name="state">The state to find.</param>
+    /// <returns>Whether the state is present.</returns>
+    private static bool ContainsState(ReadOnlySpan<byte> states, uint state)
+    {
+        for (var offset = 0; offset + StateSize <= states.Length; offset += StateSize)
+        {
+            if (BinaryPrimitives.ReadUInt32LittleEndian(states[offset..]) == state)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>Notifies the handler that the user asked to close the window.</summary>
+    /// <returns>Always <see langword="true"/>.</returns>
+    private bool AnnounceClose()
+    {
+        CloseRequested?.Invoke();
+        return true;
+    }
+
+    /// <summary>Reads a configure event and notifies the handler.</summary>
+    /// <param name="body">The event arguments.</param>
+    /// <returns>Always <see langword="true"/>.</returns>
+    private bool AnnounceConfigure(ref WireReader body)
+    {
+        var width = body.ReadInt();
+        var height = body.ReadInt();
+        var activated = ContainsState(body.ReadArray(), StateActivated);
+        Configured?.Invoke(width, height, activated);
+        return true;
+    }
+}

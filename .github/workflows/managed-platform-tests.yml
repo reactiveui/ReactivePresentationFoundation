@@ -1,0 +1,51 @@
+name: Managed platform tests
+on:
+  push:
+    branches: [main, managed-platform-layer]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  tests:
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: macos-15-intel, rid: osx-x64 }
+          - { os: macos-15, rid: osx-arm64 }
+          - { os: ubuntu-24.04, rid: linux-x64 }
+          - { os: windows-2025, rid: win-x64 }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+          dotnet-version: 10.0.x
+      - if: runner.os == 'macOS'
+        run: brew install ffmpeg
+      - if: runner.os == 'Linux'
+        run: sudo apt-get update
+      - if: runner.os == 'Linux'
+        run: sudo apt-get install -y ffmpeg libpulse0 libvulkan1 mesa-vulkan-drivers libxkbcommon0 libwayland-client0
+      - if: runner.os == 'Windows'
+        run: choco install ffmpeg-shared -y
+      - name: Gpu tests
+        if: always()
+        run: dotnet test --project tests/RPF.Gpu.Tests -f net11.0 --results-directory artifacts/test-results/gpu
+      - name: Platform tests
+        if: always()
+        run: dotnet test --project tests/RPF.Platform.Rust.Tests -f net11.0 --results-directory artifacts/test-results/platform
+      - name: Media tests
+        if: always()
+        run: dotnet test --project tests/RPF.Media.Rust.Tests -f net11.0 --results-directory artifacts/test-results/media
+      - if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: managed-platform-tests-${{ matrix.rid }}
+          path: artifacts/test-results/
+          if-no-files-found: ignore

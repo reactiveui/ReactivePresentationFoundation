@@ -19,7 +19,7 @@ These options are implemented in [Sdk.props](../../src/RPF.Sdk/Sdk/Sdk.props) an
 | `RPFEnableWebBrowser` | `true`; `false` opts out for portable executables | Adds the lazy default `RPF.Browser.Servo` provider; external engine deployment remains separate |
 | `RPFEnableMedia` | `true` for portable executables; `false` opts out | Adds the lazy default `RPF.Media.Rust` provider |
 | `RPFEnableViewport3D` | `true` for portable executables; `false` opts out | Adds the lazy default `RPF.Viewport.Rust` provider |
-| `RPFOptionalNativeAssetsRoot` | Unset | Explicit reviewed media/viewport engine root with direct RID subdirectories |
+| `RPFOptionalNativeAssetsRoot` | Unset | Explicit reviewed native engine root (for example Servo) with direct RID subdirectories |
 | `RPFOptionalNativeNoticesRoot` | Required with an optional engine root | Configuration-specific notices and provenance copied under `licenses/optional-native` |
 | `RPFOptionalNativeDependency` item | None | Explicit additional native dependencies for the selected payload |
 | `RPFIncludeNativeDebugSymbols` | Not enabled; `true` retains them | Keeps native PDBs during portable Release publish |

@@ -98,7 +98,7 @@ public sealed class ViewportAbiTests
         await using var provider = new RustViewportProvider(() =>
         {
             _ = Interlocked.Increment(ref calls);
-            return new NativeViewportApi();
+            return new Software.SoftwareViewportApi();
         });
         var threads = provider.ActiveNativeClientThreads;
         var generation = provider.Statistics.DeviceGeneration;

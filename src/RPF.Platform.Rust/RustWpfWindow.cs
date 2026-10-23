@@ -63,6 +63,9 @@ public sealed class RustWpfWindow : IPopupWindowHost
     /// <summary>Stores the window.</summary>
     private readonly Window _window;
 
+    /// <summary>Supplies the platform window services.</summary>
+    private readonly INativeWindowBackend _backend;
+
     /// <summary>Routes keyboard and focus input.</summary>
     private readonly WindowInputDispatcher _input;
 
@@ -93,6 +96,12 @@ public sealed class RustWpfWindow : IPopupWindowHost
     /// <summary>Stores the handle.</summary>
     private ulong _handle;
 
+    /// <summary>Stores the GPU context shared with other windows of this thread, or null once GPU rendering is unavailable.</summary>
+    private GpuContext? _gpu;
+
+    /// <summary>Stores the GPU surface frames are drawn on before they are read back into the bitmap.</summary>
+    private SKSurface? _gpuSurface;
+
     /// <summary>Stores the bitmap.</summary>
     private SKBitmap? _bitmap;
 
@@ -111,12 +120,25 @@ public sealed class RustWpfWindow : IPopupWindowHost
     /// <summary>Stores the disposed.</summary>
     private int _disposed;
 
-    /// <summary>Initializes a new instance of the <see cref="RustWpfWindow"/> class.</summary>
+    /// <summary>Initializes a new instance of the <see cref="RustWpfWindow"/> class over a specific platform backend.</summary>
     /// <param name="window">The window value.</param>
-    public RustWpfWindow(Window window)
+    /// <param name="backend">The native window services.</param>
+    internal RustWpfWindow(Window window, INativeWindowBackend backend)
+        : this(window, backend, null)
+    {
+    }
+
+    /// <summary>Initializes a new instance of the <see cref="RustWpfWindow"/> class that renders on a GPU when one is supplied.</summary>
+    /// <param name="window">The window value.</param>
+    /// <param name="backend">The native window services.</param>
+    /// <param name="gpu">The GPU context shared by the windows of this thread, or null to render on the CPU.</param>
+    internal RustWpfWindow(Window window, INativeWindowBackend backend, GpuContext? gpu)
     {
         ArgumentNullException.ThrowIfNull(window);
+        ArgumentNullException.ThrowIfNull(backend);
         _window = window;
+        _backend = backend;
+        _gpu = gpu;
         _input = new(window);
         _pointerCanceled = _ => _input.PointerCanceled();
         _pointerExited = _ => DispatchPointerExit();
@@ -134,7 +156,7 @@ public sealed class RustWpfWindow : IPopupWindowHost
         get
         {
             VerifyAccess();
-            return _handle != 0 && NativeMethods.SupportsPopup(_handle) == OwnerRelativePopupSupport
+            return _handle != 0 && _backend.SupportsPopup(_handle) == OwnerRelativePopupSupport
                 ? PopupCoordinateSpace.OwnerClient
                 : PopupCoordinateSpace.Screen;
         }
@@ -201,12 +223,12 @@ public sealed class RustWpfWindow : IPopupWindowHost
         var configuration = CreatePopupConfiguration(bounds, activate);
         _popupConfiguration = configuration;
         var owner = (_window.Owner?.NativeHost as RustWpfWindow)?._handle ?? 0;
-        if (_handle == 0 && NativeMethods.SupportsPopup(owner) <= 0)
+        if (_handle == 0 && _backend.SupportsPopup(owner) <= 0)
         {
             throw new PlatformNotSupportedException("This native backend does not support popup presentation.");
         }
 
-        if (_handle == 0 || NativeMethods.ConfigurePopup(_handle, 1, PopupPacketSize, in configuration) == 0)
+        if (_handle == 0 || _backend.ConfigurePopup(_handle, 1, PopupPacketSize, configuration) == 0)
         {
             return;
         }
@@ -224,7 +246,7 @@ public sealed class RustWpfWindow : IPopupWindowHost
             return;
         }
 
-        if (OperatingSystem.IsMacOS() && NativeMethods.IsMainThread() == 0)
+        if (OperatingSystem.IsMacOS() && _backend.IsMainThread() == 0)
         {
             throw new InvalidOperationException("macOS presentation requires the process main thread.");
         }
@@ -250,7 +272,7 @@ public sealed class RustWpfWindow : IPopupWindowHost
             return;
         }
 
-        if (NativeMethods.Poll(_handle, out var state) != 0 || state.Open == 0)
+        if (_backend.Poll(_handle, out var state) != 0 || state.Open == 0)
         {
             IsOpen = false;
             return;
@@ -315,12 +337,15 @@ public sealed class RustWpfWindow : IPopupWindowHost
         {
             var handle = _handle;
             _handle = 0;
-            CaptureDisposeFailure(() => CloseNativeWindow(handle), ref failure);
+            CaptureDisposeFailure(() => CloseNativeWindow(_backend, handle), ref failure);
         }
 
         var bitmap = _bitmap;
         _bitmap = null;
         CaptureDisposeFailure(() => bitmap?.Dispose(), ref failure);
+        var surface = _gpuSurface;
+        _gpuSurface = null;
+        CaptureDisposeFailure(() => surface?.Dispose(), ref failure);
         failure?.Throw();
     }
 
@@ -375,10 +400,11 @@ public sealed class RustWpfWindow : IPopupWindowHost
     }
 
     /// <summary>Checks the native owned-handle close result so disposal can report a failed shutdown phase.</summary>
+    /// <param name="backend">The backend that owns the handle.</param>
     /// <param name="handle">The native handle detached from this host before cleanup.</param>
-    private static void CloseNativeWindow(ulong handle)
+    private static void CloseNativeWindow(INativeWindowBackend backend, ulong handle)
     {
-        if (NativeMethods.Close(handle) == 0)
+        if (backend.Close(handle) == 0)
         {
             return;
         }
@@ -450,12 +476,12 @@ public sealed class RustWpfWindow : IPopupWindowHost
         var title = Encoding.UTF8.GetBytes(_window.Title ?? string.Empty);
         if (!PopupPresentationRuntime.TryGetPopupBounds(_window, out var bounds))
         {
-            return NativeMethods.Create(title, checked((uint)title.Length), Dimension(_window.Width), Dimension(_window.Height));
+            return _backend.Create(title, Dimension(_window.Width), Dimension(_window.Height));
         }
 
         var configuration = _popupConfiguration ?? CreatePopupConfiguration(bounds, false);
         var owner = (_window.Owner?.NativeHost as RustWpfWindow)?._handle ?? 0;
-        var status = NativeMethods.CreatePopup(owner, title, checked((uint)title.Length), 1, PopupPacketSize, in configuration, out var handle);
+        var status = _backend.CreatePopup(owner, title, 1, PopupPacketSize, configuration, out var handle);
         if (status == 0)
         {
             return handle;
@@ -468,7 +494,7 @@ public sealed class RustWpfWindow : IPopupWindowHost
     /// <param name="state">The sampled native client dimensions.</param>
     private void RefreshClientGeometry(NativeWindowState state)
     {
-        var status = NativeMethods.GetGeometry(_handle, LocalGeometryVersion, GeometryPacketSize, out var geometry);
+        var status = _backend.GetGeometry(_handle, LocalGeometryVersion, GeometryPacketSize, out var geometry);
         (_hasScreenGeometry, _scale) = ResolveClientScale(status, geometry.Scale, _scale);
 
         _ = ApplyClientSize(_window, new(state.Width / _scale, state.Height / _scale));
@@ -477,7 +503,7 @@ public sealed class RustWpfWindow : IPopupWindowHost
     /// <summary>Cancels logical input only when native activation actually leaves the host.</summary>
     private void UpdateActivation()
     {
-        var active = NativeMethods.IsActive(_handle) == 1;
+        var active = _backend.IsActive(_handle) == 1;
         if (_wasActive && !active)
         {
             _input.Deactivate();
@@ -493,7 +519,7 @@ public sealed class RustWpfWindow : IPopupWindowHost
     {
         VerifyAccess();
         ObjectDisposedException.ThrowIf(Volatile.Read(ref _disposed) != 0, this);
-        if (_handle == 0 || NativeMethods.GetGeometry(_handle, 1, GeometryPacketSize, out var geometry) != 0)
+        if (_handle == 0 || _backend.GetGeometry(_handle, 1, GeometryPacketSize, out var geometry) != 0)
         {
             throw new PlatformNotSupportedException("The native backend cannot report absolute screen geometry.");
         }
@@ -516,7 +542,7 @@ public sealed class RustWpfWindow : IPopupWindowHost
         }
 
         var bytes = Encoding.UTF8.GetBytes(executable);
-        if (NativeMethods.SetIconPath(_handle, bytes, checked((uint)bytes.Length)) == 0)
+        if (_backend.SetIconPath(_handle, bytes) == 0)
         {
             return;
         }
@@ -542,7 +568,7 @@ public sealed class RustWpfWindow : IPopupWindowHost
     private void DrainOrderedInput()
     {
         var status = 0;
-        while (CanPump && (status = NativeMethods.NextEvent(_handle, 1, EventPacketSize, out var input)) == 1)
+        while (CanPump && (status = _backend.NextEvent(_handle, 1, EventPacketSize, out var input)) == 1)
         {
             switch (input.Category)
             {
@@ -670,7 +696,7 @@ public sealed class RustWpfWindow : IPopupWindowHost
     /// <param name="value">Whether the window should stay above other windows.</param>
     private void ApplyTopmost(bool value)
     {
-        if (_handle == 0 || NativeMethods.SetTopmost(_handle, value ? 1U : 0U) == 0)
+        if (_handle == 0 || _backend.SetTopmost(_handle, value ? 1U : 0U) == 0)
         {
             return;
         }
@@ -690,17 +716,57 @@ public sealed class RustWpfWindow : IPopupWindowHost
         }
 
         _window.UpdateLayout();
-        using var canvas = new SKCanvas(_bitmap);
-        canvas.Clear(SKColors.Transparent);
-        canvas.Scale((float)_scale);
-        _renderer.Render(_window, canvas);
-        canvas.Flush();
-        if (NativeMethods.Present(_handle, _bitmap.GetPixels(), (ulong)width * height, width, height) != 0)
+        if (!TryRenderOnGpu(_bitmap))
+        {
+            using var canvas = new SKCanvas(_bitmap);
+            canvas.Clear(SKColors.Transparent);
+            canvas.Scale((float)_scale);
+            _renderer.Render(_window, canvas);
+            canvas.Flush();
+        }
+
+        if (_backend.Present(_handle, _bitmap.GetPixels(), (ulong)width * height, width, height) != 0)
         {
             throw new InvalidOperationException("The native window rejected the rendered frame.");
         }
 
         PresentedFrames++;
+    }
+
+    /// <summary>Draws the frame on the GPU and reads it back into the bitmap that the platform presents.</summary>
+    /// <param name="target">The bitmap that receives the pixels.</param>
+    /// <returns>Whether the GPU drew the frame; false means the caller must draw it on the CPU.</returns>
+    private bool TryRenderOnGpu(SKBitmap target)
+    {
+        var gpu = _gpu;
+        if (gpu is null)
+        {
+            return false;
+        }
+
+        if (_gpuSurface is null || _gpuSurface.Canvas.DeviceClipBounds.Size != target.Info.Size)
+        {
+            _gpuSurface?.Dispose();
+            _gpuSurface = null;
+            try
+            {
+                _gpuSurface = gpu.CreateSurface(target.Width, target.Height);
+            }
+            catch (ArgumentNullException)
+            {
+                // The device cannot allocate this size; keep drawing on the CPU for this window.
+                _gpu = null;
+                return false;
+            }
+        }
+
+        var canvas = _gpuSurface.Canvas;
+        canvas.Clear(SKColors.Transparent);
+        canvas.Scale((float)_scale);
+        _renderer.Render(_window, canvas);
+        canvas.Flush();
+        gpu.Context.Flush();
+        return _gpuSurface.ReadPixels(target.Info, target.GetPixels(), target.RowBytes, 0, 0);
     }
 
     /// <summary>Performs the verify access operation.</summary>

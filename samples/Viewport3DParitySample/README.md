@@ -10,7 +10,7 @@ This sample keeps one ordinary WPF XAML and C# source tree for Microsoft WPF and
 - live Freezable material cloning and color mutation;
 - projected point picking with nearest-depth identity, mesh identity, triangle indices, distance and barycentric weights.
 
-Build or run with `-p:RPFBackend=WindowsWpf` for Microsoft WPF on Windows, or `-p:RPFBackend=Portable` for Portable RPF on Windows and Linux. Portable rendering requires the matching reviewed `rpf_viewport_native` library and a working Vulkan/platform graphics driver. The source-backed validation wrapper under `validation/Viewport3DParitySample` documents repository-local engine builds and keeps Windows and WSL2 intermediates isolated.
+Build or run with `-p:RPFBackend=WindowsWpf` for Microsoft WPF on Windows, or `-p:RPFBackend=Portable` for Portable RPF on Windows and Linux. Portable rendering uses the managed software rasterizer, so it needs no native viewport library or graphics driver. The source-backed validation wrapper under `validation/Viewport3DParitySample` keeps Windows and WSL2 intermediates isolated.
 
 The four-host validation matrix and screenshots are recorded in [`docs/validation/viewport3d-parity-2026-10-18`](../../docs/validation/viewport3d-parity-2026-10-18/README.md). Native WPF and Portable RPF on Windows, plus Portable RPF through WSLg X11 and native Wayland on Linux, all reach the same semantic `PASS` receipts.
 

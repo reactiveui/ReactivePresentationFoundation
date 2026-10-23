@@ -1,18 +1,18 @@
 # RPF.Viewport.Rust
 
-Optional persistent Rust wgpu provider for portable Viewport3D scenes.
+Managed software-rasterizer provider for portable Viewport3D scenes.
 
 RPF is a development preview. Packages are not yet published to a public NuGet feed; obtain the matching package set from a release artifact or build a local feed. Keep all RPF package versions aligned.
 
 ## Use
 
-RPF.Sdk enables this provider for portable executable projects by default. Set `<RPFEnableViewport3D>false</RPFEnableViewport3D>` to omit it. Deploy matching native assets and use supported scene and camera APIs described in the viewport guide.
+RPF.Sdk enables this provider for portable executable projects by default. Set `<RPFEnableViewport3D>false</RPFEnableViewport3D>` to omit it. No native assets are needed. Use the supported scene and camera APIs described in the viewport guide.
 
 Add `<PackageReference Include="RPF.Viewport.Rust" Version="YOUR_ARTIFACT_VERSION" />` using the exact version from that feed. For ordinary XAML applications, start with RPF.Sdk so it selects a consistent backend and dependency graph.
 
 ## Requirements and limits
 
-Requires a compatible graphics adapter/driver and target RID assets. Supported scene features are bounded; transparency sorting, arbitrary brushes and zero-copy Skia interoperation are outside the documented slice.
+Rendering runs on the CPU and needs no graphics adapter. Supported scene features are bounded; transparency sorting, arbitrary brushes and zero-copy Skia interoperation are outside the documented slice.
 
 ## Consumer documentation
 
