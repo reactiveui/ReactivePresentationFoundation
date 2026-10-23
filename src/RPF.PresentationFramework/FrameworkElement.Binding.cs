@@ -9,6 +9,23 @@ public partial class FrameworkElement
     /// <summary>The number of active bindings snapshotted locally without allocating.</summary>
     private const int BindingSnapshotCapacity = 8;
 
+    /// <summary>Captures locally attached dependency-property binding identities before retirement callbacks.</summary>
+    /// <returns>The independent list of locally bound dependency properties.</returns>
+    internal List<DependencyProperty> GetLocalBindingProperties()
+    {
+        VerifyAccess();
+        var properties = new List<DependencyProperty>();
+        foreach (var pair in _bindings)
+        {
+            if (pair.Key is DependencyProperty property && pair.Value is { IsTemplate: false, IsDetached: false })
+            {
+                properties.Add(property);
+            }
+        }
+
+        return properties;
+    }
+
     /// <summary>Reports current local expressions independently of whether their latest request produced a value.</summary>
     /// <param name="property">The dependency property identity.</param>
     /// <returns>Whether a local binding or local dynamic resource owns the property.</returns>

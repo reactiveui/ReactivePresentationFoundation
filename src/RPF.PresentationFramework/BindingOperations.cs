@@ -44,6 +44,30 @@ public static class BindingOperations
             _ => null,
         };
 
+    /// <summary>Clears the local values of all dependency properties bound when this call begins.</summary>
+    /// <param name="target">The target object.</param>
+#nullable disable annotations
+    public static void ClearAllBindings(DependencyObject target)
+    {
+        ArgumentNullException.ThrowIfNull(target);
+        var properties = target is FrameworkElement element ? element.GetLocalBindingProperties() : new List<DependencyProperty>();
+        var values = target.GetLocalValueEnumerator();
+        while (values.MoveNext())
+        {
+            var entry = values.Current;
+            if (entry.Value is BindingExpressionBase { IsDetached: false } && !properties.Contains(entry.Property))
+            {
+                properties.Add(entry.Property);
+            }
+        }
+
+        foreach (var property in properties)
+        {
+            target.ClearValue(property);
+        }
+    }
+#nullable restore annotations
+
     /// <summary>Detaches an expression from a dependency-property target.</summary>
     /// <param name="target">The target object.</param>
     /// <param name="dp">The target property.</param>
