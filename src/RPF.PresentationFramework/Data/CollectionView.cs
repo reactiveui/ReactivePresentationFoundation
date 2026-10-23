@@ -12,6 +12,10 @@ using System.Windows.Threading;
 namespace System.Windows.Data;
 
 /// <summary>Provides a WPF-compatible view over an enumerable collection.</summary>
+/// <remarks>
+/// Source enumeration uses the synchronization registered on the calling thread.
+/// Source notifications still require the owning dispatcher; background notification queues and shadow copies are not implemented.
+/// </remarks>
 #nullable disable annotations
 public class CollectionView : DispatcherObject, ICollectionView, INotifyPropertyChanged
 {
@@ -495,15 +499,23 @@ public class CollectionView : DispatcherObject, ICollectionView, INotifyProperty
     /// <returns>The projected items.</returns>
     private List<object> BuildProjection()
     {
-        var result = new List<object>();
-        foreach (var item in _sourceCollection)
-        {
-            if (PassesFilter(item))
+        var result = _items;
+        BindingOperations.AccessCollection(
+            _sourceCollection,
+            () =>
             {
-                result.Add(item);
-            }
-        }
+                var projection = new List<object>();
+                foreach (var item in _sourceCollection)
+                {
+                    if (PassesFilter(item))
+                    {
+                        projection.Add(item);
+                    }
+                }
 
+                result = projection;
+            },
+            false);
         return result;
     }
 

@@ -11,6 +11,10 @@ using System.Reflection;
 namespace System.Windows.Data;
 
 /// <summary>Provides filtering, stable sorting, grouping and currency over an <see cref="IList"/>.</summary>
+/// <remarks>
+/// Source access uses the synchronization registered on the calling thread; projected items need no source lock.
+/// Source notifications still require the owning dispatcher. Background notification queues and shadow copies are not implemented.
+/// </remarks>
 #nullable disable annotations
 public class ListCollectionView : CollectionView, IComparer, IEditableCollectionViewAddNewItem
 {
@@ -62,7 +66,12 @@ public class ListCollectionView : CollectionView, IComparer, IEditableCollection
         _sourceList = list;
         _grouping = new(OnGroupingChanged);
         ((INotifyCollectionChanged)_sortDescriptions).CollectionChanged += OnSortDescriptionsChanged;
-        _projection.Reset(list);
+        var source = ReadSourceSnapshot();
+        if (source is not null)
+        {
+            _projection.Reset(source);
+        }
+
         RebuildProjection(new(NotifyCollectionChangedAction.Reset));
     }
 
@@ -493,7 +502,17 @@ public class ListCollectionView : CollectionView, IComparer, IEditableCollection
     {
         ArgumentNullException.ThrowIfNull(args);
         ReconcileEditTransactionBeforeSourceChange(args);
-        _projection.Apply(args, _sourceList);
+        if (!_projection.TryApply(args))
+        {
+            var source = ReadSourceSnapshot();
+            if (source is null)
+            {
+                return;
+            }
+
+            _projection.Reset(source);
+        }
+
         if (_awaitingNewItem && args.Action == NotifyCollectionChangedAction.Add)
         {
             _newItemIdentity = ResolveAddedIdentity(args);
@@ -519,7 +538,13 @@ public class ListCollectionView : CollectionView, IComparer, IEditableCollection
     protected override void RefreshOverride()
     {
         VerifyNoTransaction(nameof(Refresh));
-        _projection.Reset(_sourceList);
+        var source = ReadSourceSnapshot();
+        if (source is null)
+        {
+            return;
+        }
+
+        _projection.Reset(source);
         RebuildProjection(new(NotifyCollectionChangedAction.Reset));
     }
 
@@ -755,6 +780,31 @@ public class ListCollectionView : CollectionView, IComparer, IEditableCollection
     /// <returns>The supplied item.</returns>
     private object AddNewItemCore(object newItem)
     {
+        long addedIdentity = 0;
+        BindingOperations.AccessCollection(_sourceList, () => addedIdentity = AddSourceItem(newItem), true);
+        if (addedIdentity == 0)
+        {
+            _ = MoveCurrentTo(newItem);
+        }
+        else
+        {
+            var position = FindViewIdentity(addedIdentity);
+            if (position >= 0)
+            {
+                _ = MoveCurrentToPosition(position);
+            }
+        }
+
+        (newItem as ISupportInitialize)?.BeginInit();
+        (newItem as IEditableObject)?.BeginEdit();
+        return newItem;
+    }
+
+    /// <summary>Adds an item while the caller owns registered write access.</summary>
+    /// <param name="newItem">The new item, which may be null.</param>
+    /// <returns>The identity of the actual inserted occurrence.</returns>
+    private long AddSourceItem(object newItem)
+    {
         _newItemIdentity = 0;
         _awaitingNewItem = true;
         SetAddItem(true, newItem);
@@ -763,22 +813,24 @@ public class ListCollectionView : CollectionView, IComparer, IEditableCollection
             var sourceIndex = _sourceList.Add(newItem);
             if (_awaitingNewItem)
             {
-                _projection.Reset(_sourceList);
-                if (sourceIndex < 0 || sourceIndex >= _projection.SourceEntries.Count ||
-                    !ItemsEqual(_projection.SourceEntries[sourceIndex].Item, newItem))
+                var source = CaptureSourceSnapshot();
+                if (sourceIndex < 0 || sourceIndex >= source.Count || !ItemsEqual(source[sourceIndex], newItem))
                 {
                     sourceIndex = _sourceList.IndexOf(newItem);
                 }
 
-                if (sourceIndex < 0)
+                if (sourceIndex < 0 || sourceIndex >= source.Count || !ItemsEqual(source[sourceIndex], newItem))
                 {
                     throw new InvalidOperationException("The item added by AddNew was not found in the source list.");
                 }
 
+                _projection.Reset(source);
                 _newItemIdentity = _projection.SourceEntries[sourceIndex].Identity;
                 _awaitingNewItem = false;
                 RebuildProjectionWithDelta();
             }
+
+            return _newItemIdentity;
         }
         catch
         {
@@ -786,16 +838,6 @@ public class ListCollectionView : CollectionView, IComparer, IEditableCollection
             SetAddItem(false, null);
             throw;
         }
-
-        var position = FindViewIdentity(_newItemIdentity);
-        if (position >= 0)
-        {
-            _ = MoveCurrentToPosition(position);
-        }
-
-        (newItem as ISupportInitialize)?.BeginInit();
-        (newItem as IEditableObject)?.BeginEdit();
-        return newItem;
     }
 
     /// <summary>Publishes changes to the active add transaction.</summary>
@@ -847,17 +889,50 @@ public class ListCollectionView : CollectionView, IComparer, IEditableCollection
             return genericType;
         }
 
+        Type itemType = null;
+        BindingOperations.AccessCollection(
+            _sourceList,
+            () =>
+            {
+                itemType = null;
+                foreach (var item in _sourceList)
+                {
+                    if (item is not null && !ReferenceEquals(item, NewItemPlaceholder))
+                    {
+                        itemType = item is ICustomTypeProvider customTypeProvider
+                            ? customTypeProvider.GetCustomType()
+                            : TypeDescriptor.GetReflectionType(item);
+                        break;
+                    }
+                }
+            },
+            false);
+        return itemType;
+    }
+
+    /// <summary>Reads a complete source snapshot through the calling thread's synchronization policy.</summary>
+    /// <returns>The last snapshot supplied by the callback, or null when access was declined.</returns>
+    private List<object> ReadSourceSnapshot()
+    {
+        List<object> result = null;
+        BindingOperations.AccessCollection(
+            _sourceList,
+            () => result = CaptureSourceSnapshot(),
+            false);
+        return result;
+    }
+
+    /// <summary>Copies the source while the caller owns a registered read or write access.</summary>
+    /// <returns>The complete source snapshot.</returns>
+    private List<object> CaptureSourceSnapshot()
+    {
+        var source = new List<object>();
         foreach (var item in _sourceList)
         {
-            if (item is not null && !ReferenceEquals(item, NewItemPlaceholder))
-            {
-                return item is ICustomTypeProvider customTypeProvider
-                    ? customTypeProvider.GetCustomType()
-                    : TypeDescriptor.GetReflectionType(item);
-            }
+            source.Add(item);
         }
 
-        return null;
+        return source;
     }
 
     /// <summary>Resolves the identity inserted by the source notification caused by AddNew.</summary>
@@ -901,29 +976,35 @@ public class ListCollectionView : CollectionView, IComparer, IEditableCollection
     /// <param name="identity">The occurrence identity.</param>
     private void RemoveSourceOccurrence(long identity)
     {
-        var sourceIndex = -1;
-        for (var index = 0; index < _projection.SourceEntries.Count; index++)
-        {
-            if (_projection.SourceEntries[index].Identity == identity)
+        BindingOperations.AccessCollection(
+            _sourceList,
+            () =>
             {
-                sourceIndex = index;
-                break;
-            }
-        }
+                var sourceIndex = -1;
+                for (var index = 0; index < _projection.SourceEntries.Count; index++)
+                {
+                    if (_projection.SourceEntries[index].Identity == identity)
+                    {
+                        sourceIndex = index;
+                        break;
+                    }
+                }
 
-        if (sourceIndex < 0)
-        {
-            return;
-        }
+                if (sourceIndex < 0)
+                {
+                    return;
+                }
 
-        _sourceList.RemoveAt(sourceIndex);
-        if (_sourceList is INotifyCollectionChanged)
-        {
-            return;
-        }
+                _sourceList.RemoveAt(sourceIndex);
+                if (_sourceList is INotifyCollectionChanged)
+                {
+                    return;
+                }
 
-        _projection.Reset(_sourceList);
-        RebuildProjectionWithDelta();
+                _projection.Reset(CaptureSourceSnapshot());
+                RebuildProjectionWithDelta();
+            },
+            true);
     }
 
     /// <summary>Cancels an edit transaction invalidated by a reset or external removal.</summary>

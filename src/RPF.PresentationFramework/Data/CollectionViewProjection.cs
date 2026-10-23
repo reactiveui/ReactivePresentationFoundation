@@ -30,18 +30,11 @@ internal sealed class CollectionViewProjection
         }
     }
 
-    /// <summary>Applies a source notification, rebuilding when its positions are not usable.</summary>
+    /// <summary>Applies a positioned source notification without reading the live source.</summary>
     /// <param name="args">The source change.</param>
-    /// <param name="source">The current source sequence.</param>
-    internal void Apply(NotifyCollectionChangedEventArgs args, IEnumerable source)
-    {
-        if (TryApplyAdd(args) || TryApplyRemove(args) || TryApplyReplace(args) || TryApplyMove(args))
-        {
-            return;
-        }
-
-        Reset(source);
-    }
+    /// <returns>Whether the notification was applied without requiring a source snapshot.</returns>
+    internal bool TryApply(NotifyCollectionChangedEventArgs args) =>
+        TryApplyAdd(args) || TryApplyRemove(args) || TryApplyReplace(args) || TryApplyMove(args);
 
     /// <summary>Applies a positioned insertion.</summary>
     /// <param name="args">The source change.</param>
