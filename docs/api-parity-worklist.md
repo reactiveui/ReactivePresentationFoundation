@@ -1,5 +1,11 @@
 # Current WPF API parity worklist
 
+The [single condition transfer section](compatibility-receipts/single79/README.md)
+adds canonical fallback/null/DoNothing ordering, database-null recognition and
+cached revision-safe object transfers under both data-trigger owners. All 1,163
+selected cases pass in 113 groups; three strict builds are clean. OneTime source
+observation, complete aggregate policies, PriorityBinding and full WPF parity remain open.
+
 The [condition binding compiler section](compatibility-receipts/conditionbinding80/README.md)
 adds Binding/MultiBinding property objects to MultiDataTrigger conditions and fixes
 lexical converter resource lookup before tree attachment. All 146 selected SDK
