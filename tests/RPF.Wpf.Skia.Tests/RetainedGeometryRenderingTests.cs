@@ -76,6 +76,56 @@ public sealed class RetainedGeometryRenderingTests
         await Assert.That(mutated.GetPixel(MutatedCenter, MutatedCenter)).IsEqualTo(SKColors.Lime);
     }
 
+    /// <summary>A stream inside a retained drawing group redraws after its writer closes.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task NestedStreamPublicationUpdatesRaster()
+    {
+        var stream = new StreamGeometry();
+        WriteSquare(stream, InitialCenter);
+        var group = new DrawingGroup();
+        group.Children.Add(new GeometryDrawing(Brushes.Lime, null, stream));
+        var visual = new DrawingVisual();
+        using (var drawing = visual.RenderOpen())
+        {
+            drawing.DrawDrawing(group);
+        }
+
+        using var baseline = Render(visual);
+        WriteSquare(stream, MutatedCenter);
+        using var mutated = Render(visual);
+
+        await Assert.That(baseline.GetPixel(RasterCenter, RasterCenter)).IsEqualTo(SKColors.White);
+        await Assert.That(mutated.GetPixel(RasterCenter, RasterCenter)).IsEqualTo(SKColors.Lime);
+    }
+
+    /// <summary>A stream reached through a retained drawing brush invalidates and repaints its visual.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task DrawingBrushStreamPublicationInvalidatesAndUpdatesRaster()
+    {
+        var stream = new StreamGeometry();
+        WriteSquare(stream, InitialCenter);
+        var group = new DrawingGroup();
+        group.Children.Add(new GeometryDrawing(Brushes.White, null, new RectangleGeometry(new(0, 0, Extent, Extent))));
+        group.Children.Add(new GeometryDrawing(Brushes.Lime, null, stream));
+        var visual = new DrawingVisual();
+        using (var drawing = visual.RenderOpen())
+        {
+            drawing.DrawRectangle(new DrawingBrush(group), null, new(0, 0, Extent, Extent));
+        }
+
+        using var baseline = Render(visual);
+        var invalidations = 0;
+        visual.Invalidated += (_, _) => invalidations++;
+        WriteSquare(stream, MutatedCenter);
+        using var mutated = Render(visual);
+
+        await Assert.That(baseline.GetPixel(RasterCenter, RasterCenter)).IsEqualTo(SKColors.White);
+        await Assert.That(invalidations).IsGreaterThan(0);
+        await Assert.That(mutated.GetPixel(RasterCenter, RasterCenter)).IsEqualTo(SKColors.Lime);
+    }
+
     /// <summary>An ellipse geometry clip removes the corners of its bounding rectangle.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
@@ -148,5 +198,17 @@ public sealed class RetainedGeometryRenderingTests
         canvas.Clear(SKColors.White);
         new SkiaVisualRenderer().Render(visual, canvas);
         return bitmap;
+    }
+
+    /// <summary>Publishes a filled square in an existing stream.</summary>
+    /// <param name="stream">The destination stream.</param>
+    /// <param name="extent">The square extent.</param>
+    private static void WriteSquare(StreamGeometry stream, double extent)
+    {
+        using var context = stream.Open();
+        context.BeginFigure(new(0, 0), isFilled: true, isClosed: true);
+        context.LineTo(new(extent, 0), isStroked: true, isSmoothJoin: false);
+        context.LineTo(new(extent, extent), isStroked: true, isSmoothJoin: false);
+        context.LineTo(new(0, extent), isStroked: true, isSmoothJoin: false);
     }
 }

@@ -3,6 +3,8 @@
 // See the LICENSE file in the project root for full license information.
 using System.Windows.Threading;
 
+#nullable disable annotations
+
 namespace System.Windows.Media;
 
 /// <summary>Writes path figures to a <see cref="StreamGeometry"/>.</summary>
@@ -72,13 +74,20 @@ public abstract class StreamGeometryContext : DispatcherObject, IDisposable
     /// <summary>Closes the context and commits the geometry.</summary>
     public virtual void Close()
     {
-        VerifyAccess();
+        DisposeCore();
     }
 
     /// <inheritdoc/>
     void IDisposable.Dispose()
     {
-        Close();
+        VerifyAccess();
+        DisposeCore();
         GC.SuppressFinalize(this);
     }
+
+    /// <summary>Commits and closes the context.</summary>
+    internal virtual void DisposeCore()
+    {
+    }
 }
+#nullable restore

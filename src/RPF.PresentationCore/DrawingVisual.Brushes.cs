@@ -60,6 +60,12 @@ public partial class DrawingVisual
     {
         foreach (var brush in brushes)
         {
+            if (GeometryResourceObserver.CanObserve(brush))
+            {
+                var observer = new GeometryResourceObserver(brush, this, static owner => ((DrawingVisual)owner).InvalidateVisual());
+                subscriptions.Add(observer.Dispose);
+            }
+
             if (!brush.IsFrozen)
             {
                 var subscription = new RetainedBrushSubscription(this, brush);

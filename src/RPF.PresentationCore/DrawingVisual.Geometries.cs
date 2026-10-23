@@ -77,6 +77,12 @@ public partial class DrawingVisual
     {
         foreach (var geometry in geometries)
         {
+            if (GeometryResourceObserver.CanObserve(geometry))
+            {
+                var observer = new GeometryResourceObserver(geometry, this, static owner => ((DrawingVisual)owner).RefreshInkAndInvalidate());
+                subscriptions.Add(observer.Dispose);
+            }
+
             if (!geometry.IsFrozen)
             {
                 var subscription = new RetainedGeometrySubscription(this, geometry);

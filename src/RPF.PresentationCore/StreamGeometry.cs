@@ -1,6 +1,11 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+// Licensed to the .NET Foundation under one or more agreements.
+// The .NET Foundation licenses those portions under the MIT license.
+// Adapted from dotnet/wpf v10.0.13 stream geometry contexts.
+#nullable disable annotations
+
 namespace System.Windows.Media;
 
 /// <summary>Provides a lightweight geometry that can be built using a streaming context.</summary>
@@ -15,11 +20,14 @@ public sealed class StreamGeometry : Geometry
         new(FillRule.EvenOdd, OnFillRuleChanged),
         static value => value is FillRule.EvenOdd or FillRule.Nonzero);
 
-    /// <summary>Stores the streamed figures.</summary>
-    private PathGeometry _path = new();
+    /// <summary>Shares immutable empty command data between newly created streams.</summary>
+    private static readonly PathGeometry EmptyPath = CreateEmptyPath();
 
-    /// <summary>Tracks whether a writer currently owns this geometry.</summary>
-    private bool _contextOpen;
+    /// <summary>Stores the immutable committed figures.</summary>
+    private PathGeometry _path = EmptyPath;
+
+    /// <summary>Notifies retained render resources when committed command data changes.</summary>
+    internal event EventHandler ContentChanged;
 
     /// <summary>Gets or sets the fill rule used to determine the interior of this geometry.</summary>
     public FillRule FillRule
@@ -33,7 +41,6 @@ public sealed class StreamGeometry : Geometry
         set
         {
             WritePreamble();
-            EnsureContextClosed();
             SetValue(FillRuleProperty, value);
         }
     }
@@ -52,9 +59,8 @@ public sealed class StreamGeometry : Geometry
     public void Clear()
     {
         WritePreamble();
-        EnsureContextClosed();
-        _path = new PathGeometry { FillRule = FillRule };
-        WritePostscript();
+        _path = CreateSnapshot(EmptyPath, FillRule);
+        ContentChanged?.Invoke(this, EventArgs.Empty);
     }
 
     /// <inheritdoc/>
@@ -76,15 +82,7 @@ public sealed class StreamGeometry : Geometry
     public StreamGeometryContext Open()
     {
         WritePreamble();
-        if (_contextOpen)
-        {
-            throw new InvalidOperationException("A stream geometry context is already open.");
-        }
-
-        _contextOpen = true;
-        var builder = new StreamGeometryContextImpl(this, _path.FillRule);
-        _path = builder.Path;
-        return builder;
+        return new StreamGeometryContextImpl(this, FillRule);
     }
 
     /// <summary>Creates a mutable deep copy of base values.</summary>
@@ -101,7 +99,7 @@ public sealed class StreamGeometry : Geometry
     internal static StreamGeometry FromPath(PathGeometry path)
     {
         var stream = new StreamGeometry { FillRule = path.FillRule };
-        stream._path = path;
+        stream._path = CreateSnapshot(path, path.FillRule);
         return stream;
     }
 
@@ -112,9 +110,6 @@ public sealed class StreamGeometry : Geometry
         ReadPreamble();
         return _path;
     }
-
-    /// <inheritdoc/>
-    protected override bool FreezeCore(bool isChecking) => !_contextOpen && base.FreezeCore(isChecking) && Freeze(_path, isChecking);
 
     /// <inheritdoc/>
     protected override Freezable CreateInstanceCore() => new StreamGeometry();
@@ -129,7 +124,7 @@ public sealed class StreamGeometry : Geometry
     protected override void CloneCore(Freezable source)
     {
         base.CloneCore(source);
-        _path = ((StreamGeometry)source)._path.Clone();
+        _path = CreateSnapshot(((StreamGeometry)source)._path, FillRule);
     }
 
     /// <inheritdoc/>
@@ -138,7 +133,7 @@ public sealed class StreamGeometry : Geometry
     protected override void CloneCurrentValueCore(Freezable source)
     {
         base.CloneCurrentValueCore(source);
-        _path = ((StreamGeometry)source)._path.CloneCurrentValue();
+        _path = CreateSnapshot(((StreamGeometry)source)._path, FillRule);
     }
 
     /// <inheritdoc/>
@@ -147,7 +142,7 @@ public sealed class StreamGeometry : Geometry
     protected override void GetAsFrozenCore(Freezable source)
     {
         base.GetAsFrozenCore(source);
-        _path = (PathGeometry)((StreamGeometry)source)._path.GetAsFrozen();
+        _path = CreateSnapshot(((StreamGeometry)source)._path, FillRule);
     }
 
     /// <inheritdoc/>
@@ -156,8 +151,10 @@ public sealed class StreamGeometry : Geometry
     protected override void GetCurrentValueAsFrozenCore(Freezable source)
     {
         base.GetCurrentValueAsFrozenCore(source);
-        _path = (PathGeometry)((StreamGeometry)source)._path.GetCurrentValueAsFrozen();
+        _path = CreateSnapshot(((StreamGeometry)source)._path, FillRule);
     }
+
+#nullable enable annotations
 
     /// <summary>Updates the retained path when its fill rule changes.</summary>
     /// <param name="dependencyObject">The owning geometry.</param>
@@ -165,28 +162,41 @@ public sealed class StreamGeometry : Geometry
     private static void OnFillRuleChanged(DependencyObject dependencyObject, DependencyPropertyChangedEventArgs args)
     {
         var geometry = (StreamGeometry)dependencyObject;
-        geometry._path.FillRule = (FillRule)args.NewValue!;
+        geometry._path = CreateSnapshot(geometry._path, (FillRule)args.NewValue!);
+    }
+
+    /// <summary>Creates shared empty command data with no writer ownership.</summary>
+    /// <returns>The frozen empty path.</returns>
+    private static PathGeometry CreateEmptyPath()
+    {
+        PathGeometry path = new();
+        path.Freeze();
+        return path;
+    }
+
+    /// <summary>Adopts completed command data or shares an existing immutable snapshot.</summary>
+    /// <param name="path">The command data to retain.</param>
+    /// <param name="fillRule">The effective fill rule of the stream.</param>
+    /// <returns>The immutable path snapshot.</returns>
+    private static PathGeometry CreateSnapshot(PathGeometry path, FillRule fillRule)
+    {
+        if (path.IsFrozen && path.FillRule == fillRule)
+        {
+            return path;
+        }
+
+        var snapshot = path.IsFrozen ? path.CloneCurrentValue() : path;
+        snapshot.FillRule = fillRule;
+        snapshot.Freeze();
+        return snapshot;
     }
 
     /// <summary>Commits a completed streaming context.</summary>
     /// <param name="path">The written path.</param>
     private void Complete(PathGeometry path)
     {
-        WritePreamble();
-        _path = path;
-        _contextOpen = false;
-        WritePostscript();
-    }
-
-    /// <summary>Rejects edits while a streaming context is open.</summary>
-    private void EnsureContextClosed()
-    {
-        if (!_contextOpen)
-        {
-            return;
-        }
-
-        throw new InvalidOperationException("The stream geometry cannot be changed while its context is open.");
+        _path = CreateSnapshot(path, FillRule);
+        ContentChanged?.Invoke(this, EventArgs.Empty);
     }
 
     /// <summary>Builds and commits a stream geometry on its owning thread.</summary>
@@ -194,8 +204,32 @@ public sealed class StreamGeometry : Geometry
     /// <param name="fillRule">The initial fill rule.</param>
     private sealed class StreamGeometryContextImpl(StreamGeometry owner, FillRule fillRule) : StreamGeometryContext
     {
+        /// <summary>Number of points in a complete cubic curve.</summary>
+        private const int CubicPointCount = 3;
+
+        /// <summary>Number of points in a complete quadratic curve.</summary>
+        private const int QuadraticPointCount = 2;
+
+        /// <summary>The concrete WPF context name exposed by disposal exceptions.</summary>
+        private const string DisposedContextName = "System.Windows.Media.ByteStreamGeometryContext";
+
+        /// <summary>The message used when a command has no current figure.</summary>
+        private const string MissingFigureMessage = "BeginFigure must be called before this API.";
+
         /// <summary>Stores the path being written.</summary>
         private readonly PathGeometry _path = new() { FillRule = fillRule };
+
+        /// <summary>Stores points until a command boundary materializes their segment.</summary>
+        private readonly List<Point> _pendingPoints = [];
+
+        /// <summary>Stores the pending point sequence kind.</summary>
+        private PointKind _pendingKind;
+
+        /// <summary>Stores whether the pending sequence is stroked.</summary>
+        private bool _pendingIsStroked;
+
+        /// <summary>Stores whether the pending sequence uses smooth joins.</summary>
+        private bool _pendingIsSmoothJoin;
 
         /// <summary>Stores the current figure until it is complete.</summary>
         private PathFigure? _figure;
@@ -203,8 +237,21 @@ public sealed class StreamGeometry : Geometry
         /// <summary>Indicates that the writer has committed its path.</summary>
         private bool _completed;
 
-        /// <summary>Gets the path being written.</summary>
-        internal PathGeometry Path => _path;
+        /// <summary>Identifies the kind of pending point sequence.</summary>
+        private enum PointKind
+        {
+            /// <summary>No pending points.</summary>
+            None,
+
+            /// <summary>A sequence of line endpoints.</summary>
+            Line,
+
+            /// <summary>A sequence of cubic controls and endpoints.</summary>
+            Cubic,
+
+            /// <summary>A sequence of quadratic controls and endpoints.</summary>
+            Quadratic,
+        }
 
         /// <inheritdoc/>
         public override void BeginFigure(Point startPoint, bool isFilled, bool isClosed)
@@ -218,63 +265,77 @@ public sealed class StreamGeometry : Geometry
         public override void LineTo(Point point, bool isStroked, bool isSmoothJoin)
         {
             EnsureOpen();
-            Add(new LineSegment(point, isStroked) { IsSmoothJoin = isSmoothJoin });
+            PreparePoints(PointKind.Line, isStroked, isSmoothJoin);
+            _pendingPoints.Add(point);
         }
 
         /// <inheritdoc/>
         public override void BezierTo(Point point1, Point point2, Point point3, bool isStroked, bool isSmoothJoin)
         {
             EnsureOpen();
-            Add(new BezierSegment(point1, point2, point3, isStroked) { IsSmoothJoin = isSmoothJoin });
+            PreparePoints(PointKind.Cubic, isStroked, isSmoothJoin);
+            _pendingPoints.Add(point1);
+            _pendingPoints.Add(point2);
+            _pendingPoints.Add(point3);
         }
 
         /// <inheritdoc/>
         public override void QuadraticBezierTo(Point point1, Point point2, bool isStroked, bool isSmoothJoin)
         {
             EnsureOpen();
-            Add(new QuadraticBezierSegment(point1, point2, isStroked) { IsSmoothJoin = isSmoothJoin });
+            PreparePoints(PointKind.Quadratic, isStroked, isSmoothJoin);
+            _pendingPoints.Add(point1);
+            _pendingPoints.Add(point2);
         }
 
         /// <inheritdoc/>
         public override void PolyLineTo(IList<Point> points, bool isStroked, bool isSmoothJoin)
         {
             EnsureOpen();
-            Add(new PolyLineSegment(points, isStroked) { IsSmoothJoin = isSmoothJoin });
+            AppendPoints(points, PointKind.Line, 1, isStroked, isSmoothJoin);
         }
 
         /// <inheritdoc/>
         public override void PolyBezierTo(IList<Point> points, bool isStroked, bool isSmoothJoin)
         {
             EnsureOpen();
-            Add(new PolyBezierSegment(points, isStroked) { IsSmoothJoin = isSmoothJoin });
+            AppendPoints(points, PointKind.Cubic, CubicPointCount, isStroked, isSmoothJoin);
         }
 
         /// <inheritdoc/>
         public override void PolyQuadraticBezierTo(IList<Point> points, bool isStroked, bool isSmoothJoin)
         {
             EnsureOpen();
-            Add(new PolyQuadraticBezierSegment(points, isStroked) { IsSmoothJoin = isSmoothJoin });
+            AppendPoints(points, PointKind.Quadratic, QuadraticPointCount, isStroked, isSmoothJoin);
         }
 
         /// <inheritdoc/>
         public override void ArcTo(Point point, Size size, double rotationAngle, bool isLargeArc, SweepDirection sweepDirection, bool isStroked, bool isSmoothJoin)
         {
             EnsureOpen();
-            Add(new ArcSegment(point, size, rotationAngle, isLargeArc, sweepDirection, isStroked) { IsSmoothJoin = isSmoothJoin });
+            FinishSegment();
+            var direction = sweepDirection == SweepDirection.Clockwise ? SweepDirection.Clockwise : SweepDirection.Counterclockwise;
+            Add(new ArcSegment(point, size, rotationAngle, isLargeArc, direction, isStroked) { IsSmoothJoin = isSmoothJoin });
         }
 
         /// <inheritdoc/>
         public override void Close()
         {
-            VerifyAccess();
+            EnsureOpen();
+            ((IDisposable)this).Dispose();
+        }
+
+        /// <inheritdoc/>
+        internal override void DisposeCore()
+        {
             if (_completed)
             {
                 return;
             }
 
             FinishFigure();
-            owner.Complete(_path);
             _completed = true;
+            owner.Complete(_path);
         }
 
         /// <summary>Adds a segment to the current figure.</summary>
@@ -284,15 +345,93 @@ public sealed class StreamGeometry : Geometry
             EnsureOpen();
             if (_figure is null)
             {
-                throw new InvalidOperationException("BeginFigure must be called before adding path segments.");
+                throw new InvalidOperationException(MissingFigureMessage);
             }
 
             _figure.Segments.Add(segment);
         }
 
+        /// <summary>Appends only complete point groups from a poly command.</summary>
+        /// <param name="points">The supplied points.</param>
+        /// <param name="kind">The sequence kind.</param>
+        /// <param name="groupSize">The number of points per command.</param>
+        /// <param name="isStroked">Whether the sequence is stroked.</param>
+        /// <param name="isSmoothJoin">Whether joins are smooth.</param>
+        private void AppendPoints(IList<Point> points, PointKind kind, int groupSize, bool isStroked, bool isSmoothJoin)
+        {
+            if (_figure is null)
+            {
+                throw new InvalidOperationException(MissingFigureMessage);
+            }
+
+            if (points is null)
+            {
+                return;
+            }
+
+            var count = points.Count - (points.Count % groupSize);
+            if (count == 0)
+            {
+                return;
+            }
+
+            PreparePoints(kind, isStroked, isSmoothJoin);
+            for (var index = 0; index < count; index++)
+            {
+                _pendingPoints.Add(points[index]);
+            }
+        }
+
+        /// <summary>Begins a new batch when its kind or flags change.</summary>
+        /// <param name="kind">The sequence kind.</param>
+        /// <param name="isStroked">Whether the sequence is stroked.</param>
+        /// <param name="isSmoothJoin">Whether joins are smooth.</param>
+        private void PreparePoints(PointKind kind, bool isStroked, bool isSmoothJoin)
+        {
+            if (_figure is null)
+            {
+                throw new InvalidOperationException(MissingFigureMessage);
+            }
+
+            if (_pendingKind == kind && _pendingIsStroked == isStroked && _pendingIsSmoothJoin == isSmoothJoin)
+            {
+                return;
+            }
+
+            FinishSegment();
+            _pendingKind = kind;
+            _pendingIsStroked = isStroked;
+            _pendingIsSmoothJoin = isSmoothJoin;
+        }
+
+        /// <summary>Materializes the pending point sequence as one scalar or poly segment.</summary>
+        private void FinishSegment()
+        {
+            if (_pendingPoints.Count == 0)
+            {
+                return;
+            }
+
+            PathSegment segment = _pendingKind switch
+            {
+                PointKind.Line when _pendingPoints.Count == 1 => new LineSegment(_pendingPoints[0], _pendingIsStroked),
+                PointKind.Line => new PolyLineSegment(_pendingPoints, _pendingIsStroked),
+                PointKind.Cubic when _pendingPoints.Count == CubicPointCount => new BezierSegment(_pendingPoints[0], _pendingPoints[1], _pendingPoints[2], _pendingIsStroked),
+                PointKind.Cubic => new PolyBezierSegment(_pendingPoints, _pendingIsStroked),
+                PointKind.Quadratic when _pendingPoints.Count == QuadraticPointCount => new QuadraticBezierSegment(_pendingPoints[0], _pendingPoints[1], _pendingIsStroked),
+                PointKind.Quadratic => new PolyQuadraticBezierSegment(_pendingPoints, _pendingIsStroked),
+                _ => throw new InvalidOperationException("The pending point sequence has no segment kind."),
+            };
+            segment.IsSmoothJoin = _pendingIsSmoothJoin;
+            Add(segment);
+            _pendingPoints.Clear();
+            _pendingKind = PointKind.None;
+        }
+
         /// <summary>Retains the current figure in the written path.</summary>
         private void FinishFigure()
         {
+            FinishSegment();
             if (_figure is null)
             {
                 return;
@@ -306,7 +445,12 @@ public sealed class StreamGeometry : Geometry
         private void EnsureOpen()
         {
             VerifyAccess();
-            ObjectDisposedException.ThrowIf(_completed, this);
+            if (!_completed)
+            {
+                return;
+            }
+
+            throw new ObjectDisposedException(DisposedContextName);
         }
     }
 }

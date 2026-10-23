@@ -1,0 +1,47 @@
+{
+  "scope": "Declared accessible top-level reference annotations; excludes raw attributes, recursive/inherited annotations and runtime behavior",
+  "types": [
+    {
+      "name": "System.Windows.Media.StreamGeometry",
+      "candidate": [
+        "field:FillRuleProperty:None",
+        "parameter:CloneCore:source:None",
+        "parameter:CloneCurrentValueCore:source:None",
+        "parameter:GetAsFrozenCore:source:None",
+        "parameter:GetCurrentValueAsFrozenCore:source:None",
+        "return:Clone:None",
+        "return:CloneCurrentValue:None",
+        "return:CreateInstanceCore:None",
+        "return:Open:None"
+      ],
+      "reference": [
+        "field:FillRuleProperty:None",
+        "parameter:CloneCore:source:None",
+        "parameter:CloneCurrentValueCore:source:None",
+        "parameter:GetAsFrozenCore:source:None",
+        "parameter:GetCurrentValueAsFrozenCore:source:None",
+        "return:Clone:None",
+        "return:CloneCurrentValue:None",
+        "return:CreateInstanceCore:None",
+        "return:Open:None"
+      ],
+      "missing": [],
+      "extra": []
+    },
+    {
+      "name": "System.Windows.Media.StreamGeometryContext",
+      "candidate": [
+        "parameter:PolyBezierTo:points:None",
+        "parameter:PolyLineTo:points:None",
+        "parameter:PolyQuadraticBezierTo:points:None"
+      ],
+      "reference": [
+        "parameter:PolyBezierTo:points:None",
+        "parameter:PolyLineTo:points:None",
+        "parameter:PolyQuadraticBezierTo:points:None"
+      ],
+      "missing": [],
+      "extra": []
+    }
+  ]
+}

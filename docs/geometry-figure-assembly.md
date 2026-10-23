@@ -37,8 +37,9 @@ uninitialized storage. Managed stack initialization does not initialize the
 wrapper's separate native buffer. RPF deterministically uses the narrowed and
 transformed endpoint, following the intended line behavior and the native
 serialized-path route; this is not a claim to reproduce undefined memory contents.
-Stream command coalescing and serialization retain their existing implementation
-and remain separate compatibility work. Platform math libraries may differ in the last bits of trigonometric results; no
+Stream command coalescing and writer publication are documented in
+[stream geometry compatibility](stream-geometry-compatibility.md); native byte
+serialization remains separate compatibility work. Platform math libraries may differ in the last bits of trigonometric results; no
 Windows execution oracle was run. Boolean/custom geometry leaves retain the
 existing flattening fallback. Native Boolean operations, general geometry bounds,
 length calculations and full rendering parity remain separate work.

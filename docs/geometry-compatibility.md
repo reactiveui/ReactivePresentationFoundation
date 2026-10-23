@@ -14,6 +14,8 @@ Path appending and group conversion now retain curve segments and WPF's identity
 figure sharing. Transformed arcs use the source-derived native float calculation
 in C#. See [figure assembly](geometry-figure-assembly.md) for transform ordering,
 primitive packaging, validation, and the native zero-radius output limitation.
+See [stream geometry compatibility](stream-geometry-compatibility.md) for command
+coalescing, writer publication and retained resource invalidation.
 
 ## Migration and binary libraries
 
