@@ -286,7 +286,7 @@ internal static class InspectPackages
     internal static class FoundationPackageInspector
     {
         /// <summary>Required runtime target frameworks.</summary>
-        private static readonly string[] Frameworks = ["net8.0", "net9.0", "net10.0", "net11.0"];
+        private static readonly string[] Frameworks = ["net10.0", "net11.0"];
 
         /// <summary>Validates the exact foundation payloads and dependency groups.</summary>
         /// <param name="archive">Package archive.</param>
@@ -484,7 +484,7 @@ internal static class InspectPackages
         }
     }
 
-    /// <summary>Requires the four canonical managed assets of the UI Automation enum package.</summary>
+    /// <summary>Requires the two canonical managed assets of the UI Automation enum package.</summary>
     internal static class UIAutomationPackageInspector
     {
         /// <summary>Checks every DLL entry, including duplicate and misplaced assets.</summary>
@@ -499,8 +499,6 @@ internal static class InspectPackages
 
             var expected = new HashSet<string>(StringComparer.Ordinal)
             {
-                "lib/net8.0/UIAutomationTypes.dll",
-                "lib/net9.0/UIAutomationTypes.dll",
                 "lib/net10.0/UIAutomationTypes.dll",
                 "lib/net11.0/UIAutomationTypes.dll",
             };
@@ -522,7 +520,7 @@ internal static class InspectPackages
                 return;
             }
 
-            throw new InvalidDataException("UI Automation package must contain exactly one canonical DLL for each of net8.0, net9.0, net10.0 and net11.0.");
+            throw new InvalidDataException("UI Automation package must contain exactly one canonical DLL for each of net10.0 and net11.0.");
         }
     }
 
@@ -542,8 +540,6 @@ internal static class InspectPackages
             var owner = id[4..];
             var expected = new HashSet<string>(StringComparer.Ordinal)
             {
-                $"lib/net8.0/{owner}.dll",
-                $"lib/net9.0/{owner}.dll",
                 $"lib/net10.0/{owner}.dll",
                 $"lib/net11.0/{owner}.dll",
             };
@@ -562,7 +558,7 @@ internal static class InspectPackages
 
             if (expected.Count != 0)
             {
-                throw new InvalidDataException($"{id} must contain exactly one canonical DLL for each of net8.0, net9.0, net10.0 and net11.0.");
+                throw new InvalidDataException($"{id} must contain exactly one canonical DLL for each of net10.0 and net11.0.");
             }
         }
 
@@ -581,7 +577,7 @@ internal static class InspectPackages
                 "RPF.PresentationFramework.Classic" or "RPF.PresentationFramework.Luna" or "RPF.PresentationFramework.Royale";
     }
 
-    /// <summary>Requires the four canonical managed assets of the BCL-only manipulations package.</summary>
+    /// <summary>Requires the two canonical managed assets of the BCL-only manipulations package.</summary>
     internal static class ManipulationsPackageInspector
     {
         /// <summary>Checks the complete DLL entry set, including duplicate and misplaced assets.</summary>
@@ -596,8 +592,6 @@ internal static class InspectPackages
 
             var expected = new HashSet<string>(StringComparer.Ordinal)
             {
-                "lib/net8.0/System.Windows.Input.Manipulations.dll",
-                "lib/net9.0/System.Windows.Input.Manipulations.dll",
                 "lib/net10.0/System.Windows.Input.Manipulations.dll",
                 "lib/net11.0/System.Windows.Input.Manipulations.dll",
             };
@@ -619,7 +613,7 @@ internal static class InspectPackages
                 return;
             }
 
-            throw new InvalidDataException("Manipulations package must contain exactly one canonical DLL for each of net8.0, net9.0, net10.0 and net11.0.");
+            throw new InvalidDataException("Manipulations package must contain exactly one canonical DLL for each of net10.0 and net11.0.");
         }
     }
 
@@ -858,8 +852,6 @@ internal static class InspectPackages
                 var framework = entry.FullName.Split('/')[1];
                 var expected = framework switch
                 {
-                    "net8.0" => "234216D125B119D4B83C8FEDF76B9B766C74FC4F185BEEB0A7DE1D49DC54ACCE",
-                    "net9.0" => "17AFA41D3FDE99F68302FCA083D26F37C072892A93F885A5165C912A27C5DCCE",
                     "net10.0" or "net11.0" => "54163AEF0B78412550C50FFE0826E53B6F39DD3CC718D1EB9D16B73C27FD75F9",
                     _ => throw new InvalidDataException($"Unreviewed Extensions framework {framework}."),
                 };
@@ -1012,7 +1004,7 @@ internal static class InspectPackages
     internal static class ManagedFrameworkInspector
     {
         /// <summary>Supported base target frameworks.</summary>
-        private static readonly string[] Frameworks = ["net8.0", "net9.0", "net10.0", "net11.0"];
+        private static readonly string[] Frameworks = ["net10.0", "net11.0"];
 
         /// <summary>Requires the package's managed DLL frameworks to match its supported targets.</summary>
         /// <param name="archive">Package archive to inspect.</param>

@@ -19,7 +19,7 @@
   <ItemGroup>
     <ProjectReference Include="../RPF.WindowsBase.LegacyShim/RPF.WindowsBase.LegacyShim.csproj" />
     <None Remove="_._" />
-    <None Include="_._" Pack="true" PackagePath="lib/net8.0/_._;lib/net9.0/_._;lib/net10.0/_._;lib/net11.0/_._" />
+    <None Include="_._" Pack="true" PackagePath="lib/net10.0/_._;lib/net11.0/_._" />
   </ItemGroup>
   <Import Project="Sdk.targets" Sdk="Microsoft.NET.Sdk" />
   <!-- This package entry point has no assembly, including for project consumers. -->

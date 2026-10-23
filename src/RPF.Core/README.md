@@ -14,6 +14,8 @@ Add `<PackageReference Include="RPF.Core" Version="YOUR_ARTIFACT_VERSION" />` us
 
 The core has no Skia or native-window dependency. Property storage does not supply a UI dispatcher or a complete WPF object model.
 
+The library enables Native AOT and trimming compatibility analysis on .NET 10 and 11. Its source-generated TUnit suite can be published and executed as a native Linux executable. This applies to the core library; the portable WPF package graph has separate assembly-ownership and publishing requirements.
+
 ## Consumer documentation
 
 - [Getting started and package acquisition](https://github.com/ChrisPulman/ReactivePresentationFoundation/blob/main/README.md)

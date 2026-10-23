@@ -174,8 +174,6 @@ namespace RPF.System.Xaml.Build
         {
             switch (framework)
             {
-                case "net8.0": return "234216D125B119D4B83C8FEDF76B9B766C74FC4F185BEEB0A7DE1D49DC54ACCE";
-                case "net9.0": return "17AFA41D3FDE99F68302FCA083D26F37C072892A93F885A5165C912A27C5DCCE";
                 case "net10.0":
                 case "net11.0": return "54163AEF0B78412550C50FFE0826E53B6F39DD3CC718D1EB9D16B73C27FD75F9";
                 default: throw new InvalidDataException("Unreviewed Extensions consumer target: " + framework);

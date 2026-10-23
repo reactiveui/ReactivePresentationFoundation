@@ -18,7 +18,7 @@ Partial packages are for local development on the available architectures and re
 
 ### Fedora development host
 
-Install the pinned SDK, the .NET 8–10 runtimes for the sample verification matrix, and (only for the Servo adapter) Rust stable. On Fedora 45, install the compositor, font, media and GPU prerequisites with:
+Install the pinned SDK, the .NET 10 and 11 runtimes for the sample verification matrix, and (only for the Servo adapter) Rust stable. On Fedora 45, install the compositor, font, media and GPU prerequisites with:
 
 ```sh
 sudo dnf install -y weston libxkbcommon fontconfig freetype \
@@ -43,7 +43,7 @@ dotnet run tools/RunUnderWeston.cs -- dotnet run tools/Build.cs -- smoke
 dotnet run --project samples/TaskBoard -c Release -p:RPFBackend=Portable
 ```
 
-The smoke command publishes and exercises the SDK-switch fixture, reusable-control application, gallery, task board and dashboard on .NET 8–11. `tools/RunUnderWeston.cs` starts a private headless Weston compositor for the command; it does not verify physical display hardware. Media and Viewport3D are managed and need no extra build step; see [Viewport3D](../native-viewport.md) and [media](../native-media.md) for the FFmpeg and audio requirements.
+The smoke command publishes and exercises the SDK-switch fixture, reusable-control application, gallery, task board and dashboard on .NET 10 and 11. `tools/RunUnderWeston.cs` starts a private headless Weston compositor for the command; it does not verify physical display hardware. Media and Viewport3D are managed and need no extra build step; see [Viewport3D](../native-viewport.md) and [media](../native-media.md) for the FFmpeg and audio requirements.
 
 For persistent machine-local sample settings, `samples/Directory.Build.props` imports an optional, Git-ignored `samples/RPF.LocalDevelopment.props`. It can select `RuntimeIdentifier=linux-x64` and, for the Servo engine, `RPFOptionalNativeAssetsRoot` and `RPFOptionalNativeNoticesRoot` for local portable runs. Keep these settings conditional on Linux and the portable backend; exclude `RPFVerificationBackend` runs so the smoke matrix retains its isolated output paths. Local settings survive rebuilding the generated package-version props and should not be committed or treated as portable distribution packages.
 

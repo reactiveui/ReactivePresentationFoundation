@@ -18,8 +18,7 @@
     <Using Include="System.ComponentModel" />
     <Using Include="System.ComponentModel.Design.Serialization" />
     <Using Include="System.Globalization" />
-    <Using Include="System.Threading.Lock" Alias="MediaTestLock" Condition="'$(TargetFramework)' != 'net8.0'" />
-    <Using Include="System.Object" Alias="MediaTestLock" Condition="'$(TargetFramework)' == 'net8.0'" />
+    <Using Include="System.Threading.Lock" Alias="MediaTestLock" />
     <Using Include="RPF.Media" />
     <Using Include="System.Windows.Controls" />
     <Using Include="System.Windows.Markup" />

@@ -12,8 +12,7 @@
     <Using Include="System.Windows" />
     <Using Include="System.Windows.Media" />
     <InternalsVisibleTo Include="RPF.Wpf.Skia.Tests" />
-    <Using Include="System.Threading.Lock" Alias="FontCacheLock" Condition="'$(TargetFramework)' != 'net8.0'" />
-    <Using Include="System.Object" Alias="FontCacheLock" Condition="'$(TargetFramework)' == 'net8.0'" />
+    <Using Include="System.Threading.Lock" Alias="FontCacheLock" />
   </ItemGroup>
   <PropertyGroup>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>

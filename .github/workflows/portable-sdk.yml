@@ -19,6 +19,25 @@ env:
   DOTNET_PROCESSOR_COUNT: '2'
   MinVerVersionOverride: ${{ inputs.releaseVersion || '' }}
 jobs:
+  core-native-aot:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    strategy:
+      matrix:
+        framework: [net10.0, net11.0]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.sourceSha || github.sha }}
+          fetch-depth: 0
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+          dotnet-version: 10.0.x
+      - name: Publish core TUnit tests as a native executable
+        run: dotnet publish tests/RPF.Core.Tests/RPF.Core.Tests.csproj -c Release -f ${{ matrix.framework }} -r linux-x64 -p:PublishAot=true -p:CppCompilerAndLinker=gcc -p:PublishDocumentationFile=false -o artifacts/core-aot/${{ matrix.framework }}
+      - name: Execute native core tests
+        run: ./artifacts/core-aot/${{ matrix.framework }}/RPF.Core.Tests
   packages:
     runs-on: ubuntu-26.04
     timeout-minutes: 20
@@ -64,11 +83,6 @@ jobs:
       - name: Reclaim unused SDK storage for desktop verification
         if: runner.os == 'Linux'
         run: dotnet run tools/CleanHostedRunner.cs
-      - uses: actions/setup-dotnet@v6
-        with:
-          dotnet-version: |
-            8.0.x
-            9.0.x
       - uses: actions/download-artifact@v8
         with:
           name: sdk-packages

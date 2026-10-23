@@ -5,7 +5,7 @@
     <_RPFProjectRuntimeIdentityTaskProject>$(MSBuildThisFileDirectory)build/tasks/SystemWindowsExtensionsOwner/SystemWindowsExtensionsOwner.csproj</_RPFProjectRuntimeIdentityTaskProject>
     <!-- UsingTask is evaluated before targets run, so its assembly location
          must be known here and passed explicitly to the bootstrap build. -->
-    <_RPFProjectRuntimeIdentityTaskOutput>$(MSBuildThisFileDirectory)build/tasks/SystemWindowsExtensionsOwner/bin/$(Configuration)/net8.0/</_RPFProjectRuntimeIdentityTaskOutput>
+    <_RPFProjectRuntimeIdentityTaskOutput>$(MSBuildThisFileDirectory)build/tasks/SystemWindowsExtensionsOwner/bin/$(Configuration)/net10.0/</_RPFProjectRuntimeIdentityTaskOutput>
     <_RPFProjectRuntimeIdentityTaskArtifactsRoot>$(ArtifactsPath)</_RPFProjectRuntimeIdentityTaskArtifactsRoot>
     <!-- The owner's isolated props file is its SDK default artifacts root. -->
     <_RPFProjectRuntimeIdentityTaskArtifactsRoot Condition="'$(_ArtifactsPathLocationType)' == 'DirectoryBuildPropsFolder'">$(MSBuildThisFileDirectory)build/tasks/SystemWindowsExtensionsOwner/artifacts</_RPFProjectRuntimeIdentityTaskArtifactsRoot>

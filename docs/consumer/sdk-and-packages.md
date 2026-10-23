@@ -25,7 +25,7 @@ These options are implemented in [Sdk.props](../../src/RPF.Sdk/Sdk/Sdk.props) an
 | `RPFIncludeNativeDebugSymbols` | Not enabled; `true` retains them | Keeps native PDBs during portable Release publish |
 | `RPFCompilerPath` | SDK `tools/net10.0/RPF.Xaml.Compiler.dll` | Advanced replacement compiler path; missing compiler is `RPF0005` |
 | `RPFGeneratedDirectory` | `$(BaseIntermediateOutputPath)rpf-xaml/$(Configuration)/$(TargetFramework)` | Advanced generated C# directory override; isolate concurrent builds |
-| `TargetFramework` / `TargetFrameworks` | Application-defined .NET 8–11 target(s) | Managed targets; Windows suffix is stripped on portable WPF builds |
+| `TargetFramework` / `TargetFrameworks` | Application-defined .NET 10/11 target(s) | Managed targets; Windows suffix is stripped on portable WPF builds |
 | `RuntimeIdentifier` | Unset for host builds | Selects deployment OS/architecture and contributes to automatic backend selection |
 | `RuntimeIdentifiers` | Standard optional restore list | Lists possible RIDs for restore; plural does not select a backend or publish every RID |
 | `ManagePackageVersionsCentrally` | Standard MSBuild/NuGet setting | Automatic RPF references use `VersionOverride` under central package management |

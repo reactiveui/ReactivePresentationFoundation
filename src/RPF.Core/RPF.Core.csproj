@@ -1,13 +1,13 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <Description>Portable synchronous reactive property hooks for future RPF integration.</Description>
+    <IsAotCompatible>true</IsAotCompatible>
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="ReactiveUI.Primitives" />
     <Using Include="ReactiveUI.Primitives" />
     <Using Include="ReactiveUI.Primitives.Disposables" />
-    <Using Include="System.Object" Alias="ReactiveChangeLock" Condition="$(TargetFramework.StartsWith('net8.0'))" />
-    <Using Include="System.Threading.Lock" Alias="ReactiveChangeLock" Condition="!$(TargetFramework.StartsWith('net8.0'))" />
+    <Using Include="System.Threading.Lock" Alias="ReactiveChangeLock" />
   </ItemGroup>
   <PropertyGroup>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>

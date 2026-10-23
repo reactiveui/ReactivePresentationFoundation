@@ -1,9 +1,9 @@
 <Project>
   <!-- No enable/disable property: this package owns a single approved closure. -->
-  <UsingTask TaskName="RPF.System.Xaml.Build.ValidateExtensionsOwner" AssemblyFile="$(MSBuildThisFileDirectory)tools/net8.0/RPF.System.Xaml.Build.dll" />
+  <UsingTask TaskName="RPF.System.Xaml.Build.ValidateExtensionsOwner" AssemblyFile="$(MSBuildThisFileDirectory)tools/net10.0/RPF.System.Xaml.Build.dll" />
   <Target Name="RPFInitializeExtensionsValidation">
     <Error Condition="'$(MSBuildRuntimeType)' != 'Core'" Code="RPF0011" Text="RPF Portable ownership validation requires dotnet MSBuild. Native WindowsWpf projects must not reference RPF.System.Xaml." />
-    <Error Condition="!Exists('$(MSBuildThisFileDirectory)tools/net8.0/RPF.System.Xaml.Build.dll')" Code="RPF0011" Text="RPF.System.Xaml's packaged ownership validator is missing. Restore a complete package." />
+    <Error Condition="!Exists('$(MSBuildThisFileDirectory)tools/net10.0/RPF.System.Xaml.Build.dll')" Code="RPF0011" Text="RPF.System.Xaml's packaged ownership validator is missing. Restore a complete package." />
   </Target>
   <Target Name="RPFValidateExtensionsAssets" AfterTargets="ResolvePackageAssets" BeforeTargets="ResolveAssemblyReferences" DependsOnTargets="RPFInitializeExtensionsValidation" Condition="'$(TargetFramework)' != ''">
     <RPF.System.Xaml.Build.ValidateExtensionsOwner AssetsFile="$(ProjectAssetsFile)" TargetFramework="$(TargetFramework)" NuGetTargetMoniker="$(NuGetTargetMoniker)" RuntimeIdentifier="$(RuntimeIdentifier)" Backend="$(RPFEffectiveBackend)$(RPFBackend)" UseWpf="$(UseWPF)" Phase="Assets" />

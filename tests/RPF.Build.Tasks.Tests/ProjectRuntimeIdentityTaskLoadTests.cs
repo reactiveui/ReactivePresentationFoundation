@@ -152,7 +152,7 @@ public sealed class ProjectRuntimeIdentityTaskLoadTests
     {
         var artifactRoot = layout == ExplicitLayout ? Path.Combine(directory, ArtifactsDirectoryName) : Path.Combine(owner, ArtifactsDirectoryName);
         var expectedTaskPath = layout == "legacy"
-            ? Path.Combine(owner, "bin", "Release", "net8.0", TaskAssemblyFileName)
+            ? Path.Combine(owner, "bin", "Release", "net10.0", TaskAssemblyFileName)
             : Path.Combine(artifactRoot, "bin", OwnerProjectName, "release", TaskAssemblyFileName);
         Check(Path.GetFullPath(taskPath) == expectedTaskPath, $"Unexpected registered task path: {taskPath}");
         var ownerAssets = layout is "legacy" or "props"

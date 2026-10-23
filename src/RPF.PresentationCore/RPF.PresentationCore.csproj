@@ -21,8 +21,7 @@
     <Compile Include="../RPF.PresentationFramework/IDataObject.cs" Link="IDataObject.cs" />
     <Compile Include="../RPF.PresentationFramework/TextDataFormat.cs" Link="TextDataFormat.cs" />
     <Compile Include="../RPF.PresentationFramework/IClipboardBackend.cs" Link="IClipboardBackend.cs" />
-    <Using Include="System.Threading.Lock" Alias="MediaFrameLock" Condition="'$(TargetFramework)' != 'net8.0'" />
-    <Using Include="System.Object" Alias="MediaFrameLock" Condition="'$(TargetFramework)' == 'net8.0'" />
+    <Using Include="System.Threading.Lock" Alias="MediaFrameLock" />
     <Using Include="ReactiveUI.Primitives" />
     <Using Include="ReactiveUI.Primitives.Disposables" />
     <Using Include="RPF.Media" />

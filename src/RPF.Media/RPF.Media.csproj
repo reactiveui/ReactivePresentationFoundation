@@ -7,8 +7,7 @@
     <ProjectReference Include="../RPF.PresentationCore/RPF.PresentationCore.csproj" />
     <Using Include="System.Reflection" />
     <Using Include="System.Diagnostics.CodeAnalysis" />
-    <Using Include="System.Threading.Lock" Alias="MediaAdapterLock" Condition="'$(TargetFramework)' != 'net8.0'" />
-    <Using Include="System.Object" Alias="MediaAdapterLock" Condition="'$(TargetFramework)' == 'net8.0'" />
+    <Using Include="System.Threading.Lock" Alias="MediaAdapterLock" />
     <Using Include="System.Runtime.InteropServices" />
     <Using Include="System.Runtime.CompilerServices" />
     <Using Include="System.Threading.Channels" />

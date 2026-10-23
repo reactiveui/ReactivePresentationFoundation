@@ -48,9 +48,9 @@ These exclusions do not make an entire application Windows-only. Prefer composit
 
 ## Target frameworks and multiple TFMs
 
-Runtime packages include `net8.0`, `net9.0`, `net10.0` and `net11.0` assets. `RPF.Reactive` additionally includes the matching Windows TFMs for Microsoft WPF applications. The XAML compiler and SDK build-time tools remain `net10.0`: the compiler host requirement and application runtime TFM are separate choices. .NET 11 uses the pinned release-candidate SDK until a stable release is adopted. The reactive dependency graph does not provide a .NET Standard target; these packages require .NET 8 or newer.
+Runtime packages include `net10.0` and `net11.0` assets. `RPF.Reactive` additionally includes the matching Windows TFMs for Microsoft WPF applications. The XAML compiler and SDK build-time tools remain `net10.0`: the compiler host requirement and application runtime TFM are separate choices. .NET 11 uses the pinned release-candidate SDK until a stable release is adopted. The reactive dependency graph does not provide a .NET Standard target; these packages require .NET 10 or newer.
 
-Precompiled third-party assemblies retain their original minimum .NET runtime. RPF cannot make an unchanged .NET 10 binary run on .NET 8; rebuild available source for the lower target. Binary fixture tests preserve their original .NET 10 assemblies and run on .NET 10 and 11.
+Precompiled third-party assemblies retain their original minimum .NET runtime. RPF supports .NET 10 and 11; rebuild available application source for a supported target. Binary fixture tests preserve their original .NET 10 assemblies and run on .NET 10 and 11.
 
 For portable WPF compatibility, `UseWPF=true` remains the opt-in in the source project. The SDK records it, disables the Microsoft WPF compiler, strips the `-windows` suffix (including its OS version), clears Windows platform properties and removes Windows Desktop framework references. Thus `net10.0-windows` becomes an effective `net10.0` build when Portable is selected.
 
@@ -62,8 +62,8 @@ MSBuild `TargetFrameworks` is available, but **do not treat `net10.0;net10.0-win
     <OutputType>WinExe</OutputType>
     <UseWPF>true</UseWPF>
     <TargetFramework />
-    <TargetFrameworks Condition="'$(RPFBackend)' != 'Portable'">net8.0-windows;net9.0-windows;net10.0-windows;net11.0-windows</TargetFrameworks>
-    <TargetFrameworks Condition="'$(RPFBackend)' == 'Portable'">net8.0;net9.0;net10.0;net11.0</TargetFrameworks>
+    <TargetFrameworks Condition="'$(RPFBackend)' != 'Portable'">net10.0-windows;net11.0-windows</TargetFrameworks>
+    <TargetFrameworks Condition="'$(RPFBackend)' == 'Portable'">net10.0;net11.0</TargetFrameworks>
   </PropertyGroup>
 </Project>
 ```

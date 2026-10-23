@@ -830,8 +830,8 @@ namespace RPF.Tools
                   <PropertyGroup>
                     <UseWPF>true</UseWPF>
                     <TargetFramework />
-                    <TargetFrameworks Condition="'$(RPFBackend)' != 'Portable'">net8.0-windows;net9.0-windows;net10.0-windows;net11.0-windows</TargetFrameworks>
-                    <TargetFrameworks Condition="'$(RPFBackend)' == 'Portable'">net8.0;net9.0;net10.0;net11.0</TargetFrameworks>
+                    <TargetFrameworks Condition="'$(RPFBackend)' != 'Portable'">net10.0-windows;net11.0-windows</TargetFrameworks>
+                    <TargetFrameworks Condition="'$(RPFBackend)' == 'Portable'">net10.0;net11.0</TargetFrameworks>
                   </PropertyGroup>
                 </Project>
                 """);
@@ -890,7 +890,7 @@ namespace RPF.Tools
             var previous = Environment.GetEnvironmentVariable(VerificationFramework);
             try
             {
-                foreach (var framework in new[] { CompilerHostFramework, "net8.0", "net9.0", "net11.0" })
+                foreach (var framework in new[] { CompilerHostFramework, "net11.0" })
                 {
                     Environment.SetEnvironmentVariable(VerificationFramework, framework);
                     await SmokeBoth(solution && framework == CompilerHostFramework);

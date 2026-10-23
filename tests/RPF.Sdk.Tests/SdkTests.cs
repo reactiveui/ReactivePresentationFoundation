@@ -152,7 +152,8 @@ public sealed partial class SdkTests
     /// <param name="portableFramework">The effective portable framework.</param>
     /// <returns>The asynchronous test.</returns>
     [Test]
-    [Arguments("net8.0-windows", "net8.0")]
+    [Arguments("net10.0-windows", "net10.0")]
+    [Arguments("net11.0-windows", "net11.0")]
     [Arguments("net10.0-windows10.0.19041.0", "net10.0")]
     public async Task PortableWpfNormalizesGlobalFramework(string framework, string portableFramework)
     {
@@ -172,9 +173,9 @@ public sealed partial class SdkTests
     {
         var result = await EvaluateAsync(
             "<UseWPF>true</UseWPF><RPFBackend>WindowsWpf</RPFBackend>",
-            globalProperties: ["TargetFramework=net8.0-windows"]);
+            globalProperties: ["TargetFramework=net11.0-windows"]);
         await Assert.That(result.ExitCode).IsEqualTo(0);
-        await Assert.That(result.Output).Contains("backend=WindowsWpf;wpf=true;tfm=net8.0-windows");
+        await Assert.That(result.Output).Contains("backend=WindowsWpf;wpf=true;tfm=net11.0-windows");
         await Assert.That(result.Output).DoesNotContain("RPF.PresentationFramework");
         await Assert.That(result.Output).DoesNotContain("RPF.Input.Manipulations");
         await Assert.That(result.Output).DoesNotContain(CanonicalFoundationPackage);

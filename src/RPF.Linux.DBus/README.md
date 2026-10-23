@@ -19,4 +19,4 @@ All internal awaits avoid synchronization-context capture. `WatchNameOwnerChange
 
 Connection-establishment cancellation closes the newly owned transport before ownership is returned. Cancellation of a method/disconnect **wait** leaves the connection and other calls open; D-Bus has no per-call cancellation protocol, so a remote operation may still finish. Eventual failures of abandoned waits are observed. No synchronous waits on a GUI context are required.
 
-The package targets the RPF .NET 8–11 runtime matrix and opens transports only on Linux. Test with isolated `dbus-run-session` or a private daemon; this component does not change WPF public namespaces or platform rendering. Desktop bus policies and remote service permissions still apply.
+The package targets the RPF .NET 8â€“11 runtime matrix and opens transports only on Linux. Test with isolated `dbus-run-session` or a private daemon; this component does not change WPF public namespaces or platform rendering. Desktop bus policies and remote service permissions still apply.

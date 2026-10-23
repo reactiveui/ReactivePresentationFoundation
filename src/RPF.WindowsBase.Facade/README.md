@@ -1,6 +1,6 @@
 # RPF.WindowsBase.Facade
 
-Dependency-only compatibility entry point. This package contains no DLL: it carries exactly `lib/net8.0/_._`, `lib/net9.0/_._`, `lib/net10.0/_._` and `lib/net11.0/_._` plus package metadata and licensing assets.
+Dependency-only compatibility entry point. This package contains no DLL: it carries exactly `lib/net10.0/_._` and `lib/net11.0/_._` plus package metadata and licensing assets.
 
 Existing package references can retain `RPF.WindowsBase.Facade` at the exact matching artifact version. It depends on the unsigned `RPF.WindowsBase` shim, which reaches canonical WindowsBase and PresentationFramework and their complete transitive graph. The former Facade's 12 accessible definitions now live in `RPF.WindowsBase.Canonical` (`WindowsBase.dll`). There is no separate Facade assembly to deploy.
 

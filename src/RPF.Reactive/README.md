@@ -12,7 +12,7 @@ Add `<PackageReference Include="RPF.Reactive" Version="YOUR_ARTIFACT_VERSION" />
 
 ## Requirements and limits
 
-Portable and Windows-specific assets cover .NET 8, 9, 10 and 11. The Windows assets use Microsoft WPF; portable assets use the RPF presentation engine. Select the asset matching the application's backend.
+Portable and Windows-specific assets cover .NET 10 and 11. The Windows assets use Microsoft WPF; portable assets use the RPF presentation engine. Select the asset matching the application's backend.
 
 ## Consumer documentation
 

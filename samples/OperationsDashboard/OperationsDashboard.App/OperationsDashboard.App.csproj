@@ -2,8 +2,8 @@
 <Project Sdk="RPF.Sdk">
   <PropertyGroup>
     <TargetFramework></TargetFramework>
-    <TargetFrameworks>net8.0;net9.0;net10.0;net11.0</TargetFrameworks>
-    <TargetFrameworks Condition="'$(RPFBackend)' == 'WindowsWpf'">net8.0-windows;net9.0-windows;net10.0-windows;net11.0-windows</TargetFrameworks>
+    <TargetFrameworks>net10.0;net11.0</TargetFrameworks>
+    <TargetFrameworks Condition="'$(RPFBackend)' == 'WindowsWpf'">net10.0-windows;net11.0-windows</TargetFrameworks>
     <UseWPF>true</UseWPF>
     <EnableWindowsTargeting>true</EnableWindowsTargeting>
     <LangVersion>12.0</LangVersion>
