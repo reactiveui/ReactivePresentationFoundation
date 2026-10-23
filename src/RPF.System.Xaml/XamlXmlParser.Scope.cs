@@ -15,6 +15,9 @@ internal sealed partial class XamlXmlParser
     /// <summary>A lexical namespace resolver retained across scanner lookahead.</summary>
     private sealed class XmlScope : IXamlNamespaceResolver
     {
+        /// <summary>Maps a physical namespace URI when a binding is resolved.</summary>
+        private readonly Func<string, string> _mapNamespace;
+
         /// <summary>The enclosing compatibility scope used for namespace-specific fallback.</summary>
         private readonly XmlScope _parent;
 
@@ -38,9 +41,11 @@ internal sealed partial class XamlXmlParser
 
         /// <summary>Initializes a new instance of the <see cref="XmlScope"/> class.</summary>
         /// <param name="parent">The enclosing lexical scope, or null for the document root.</param>
-        internal XmlScope(XmlScope parent)
+        /// <param name="mapNamespace">Maps physical namespace URIs to their compatible identifiers.</param>
+        internal XmlScope(XmlScope parent, Func<string, string> mapNamespace)
         {
             _parent = parent;
+            _mapNamespace = mapNamespace;
             if (parent is not null)
             {
                 foreach (var item in parent._namespaces)
@@ -62,11 +67,26 @@ internal sealed partial class XamlXmlParser
         internal bool HasCompatibilityScope { get; set; }
 
         /// <inheritdoc/>
-        public string GetNamespace(string prefix) =>
-            prefix == XmlnsPrefix ? XmlnsNamespace : _namespaces.GetValueOrDefault(prefix)?.Namespace;
+        public string GetNamespace(string prefix)
+        {
+            if (prefix == XmlnsPrefix)
+            {
+                return XmlnsNamespace;
+            }
+
+            return _namespaces.TryGetValue(prefix, out var declaration)
+                ? _mapNamespace(declaration.Namespace)
+                : null;
+        }
 
         /// <inheritdoc/>
-        public IEnumerable<NamespaceDeclaration> GetNamespacePrefixes() => _namespaces.Values;
+        public IEnumerable<NamespaceDeclaration> GetNamespacePrefixes()
+        {
+            foreach (var declaration in _namespaces.Values)
+            {
+                yield return new(_mapNamespace(declaration.Namespace), declaration.Prefix);
+            }
+        }
 
         /// <summary>Updates one binding within this lexical scope.</summary>
         /// <param name="prefix">The bound namespace prefix.</param>

@@ -853,6 +853,9 @@ internal sealed partial class XamlXmlParser
         /// <summary>Gets or sets the attribute's namespace URI.</summary>
         internal string Namespace { get; init; }
 
+        /// <summary>Gets or sets the physical namespace URI before compatibility substitution.</summary>
+        internal string RawNamespace { get; init; }
+
         /// <summary>Gets or sets the decoded attribute value.</summary>
         internal string Value { get; init; }
 

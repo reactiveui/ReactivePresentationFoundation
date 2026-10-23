@@ -15,6 +15,15 @@ internal sealed partial class XamlXmlParser
     /// <summary>The diagnostic for a block without a Choice.</summary>
     private const string ChoiceRequiredMessage = "AlternateContent must contain a Choice element.";
 
+    /// <summary>Cached mappings for XML namespace identifiers, including unsupported callback results.</summary>
+    private readonly Dictionary<string, string> _namespaceMap = [with(comparer: StringComparer.Ordinal)];
+
+    /// <summary>Namespaces whose compatibility callback has succeeded.</summary>
+    private readonly HashSet<string> _knownNamespaces = [with(comparer: StringComparer.Ordinal)];
+
+    /// <summary>Namespaces that currently subsume another namespace.</summary>
+    private readonly HashSet<string> _subsumingNamespaces = [with(comparer: StringComparer.Ordinal)];
+
     /// <summary>Creates a compatibility error at its physical XML location.</summary>
     /// <param name="message">The compatibility diagnostic.</param>
     /// <param name="location">The physical XML location.</param>
@@ -124,6 +133,28 @@ internal sealed partial class XamlXmlParser
         return count;
     }
 
+    /// <summary>Rechecks attributes preceding a newly encountered Ignorable declaration.</summary>
+    /// <param name="token">The captured XML token.</param>
+    /// <param name="position">The Ignorable attribute position.</param>
+    private static void RecomputePriorIgnoredAttributes(XmlToken token, int position)
+    {
+        token.IgnoredCompatibilityAttributes.Clear();
+        for (var index = 0; index < position; index++)
+        {
+            var attribute = token.Attributes[index];
+            if (attribute.RawNamespace == CompatibilityNamespace || token.Scope.IsIgnorable(attribute.RawNamespace))
+            {
+                _ = token.IgnoredCompatibilityAttributes.Add(attribute);
+            }
+        }
+    }
+
+    /// <summary>Tests whether a namespace has predefined compatibility support.</summary>
+    /// <param name="ns">The namespace URI.</param>
+    /// <returns>Whether the namespace is predefined.</returns>
+    private static bool IsPredefinedNamespace(string ns) =>
+        ns is XmlNamespace or XmlnsNamespace or XmlSchemaInstanceNamespace or CompatibilityNamespace;
+
     /// <summary>Tests whether compatibility processing suppresses an attribute.</summary>
     /// <param name="attribute">The captured source attribute.</param>
     /// <param name="scope">The lexical namespace and compatibility scope.</param>
@@ -173,7 +204,7 @@ internal sealed partial class XamlXmlParser
         {
             Kind = kind,
             Name = _xml.LocalName,
-            Namespace = _xml.NamespaceURI,
+            Namespace = MapNamespace(_xml.NamespaceURI),
             Value = _xml.Value,
             Location = _location,
             Depth = _xml.Depth,
@@ -204,12 +235,12 @@ internal sealed partial class XamlXmlParser
     private XmlToken CaptureStart()
     {
         var parent = _scopes.GetValueOrDefault(_xml.Depth - 1);
-        var scope = new XmlScope(parent) { PreserveSpace = parent?.PreserveSpace ?? _settings.XmlSpacePreserve };
+        var scope = new XmlScope(parent, MapNamespace) { PreserveSpace = parent?.PreserveSpace ?? _settings.XmlSpacePreserve };
         var token = new XmlToken
         {
             Kind = XmlNodeType.Element,
             Name = _xml.LocalName,
-            Namespace = _xml.NamespaceURI,
+            Namespace = MapNamespace(_xml.NamespaceURI),
             Location = _location,
             IsEmpty = _xml.IsEmptyElement,
             Depth = _xml.Depth,
@@ -249,7 +280,7 @@ internal sealed partial class XamlXmlParser
             token.Attributes.Add(attribute);
             if (attribute.IsNamespace)
             {
-                token.Scope.SetNamespace(attribute.Prefix == XmlnsPrefix ? attribute.Name : string.Empty, attribute.Value);
+                token.Scope.SetNamespace(attribute.Prefix == XmlnsPrefix ? attribute.Name : string.Empty, _xml.Value);
             }
             else if (attribute.Namespace == XmlNamespace && attribute.Name == "space")
             {
@@ -266,9 +297,10 @@ internal sealed partial class XamlXmlParser
     private XmlAttributeToken CaptureAttribute() => new()
     {
         Name = _xml.LocalName,
-        Namespace = _xml.NamespaceURI,
+        Namespace = MapNamespace(_xml.NamespaceURI),
+        RawNamespace = _xml.NamespaceURI,
         Prefix = _xml.Prefix,
-        Value = _xml.Value,
+        Value = _xml.NamespaceURI == XmlnsNamespace ? MapNamespace(_xml.Value) : _xml.Value,
         Location = Location(),
         IsNamespace = _xml.NamespaceURI == XmlnsNamespace,
     };
@@ -323,22 +355,38 @@ internal sealed partial class XamlXmlParser
             return;
         }
 
-        foreach (var attribute in token.Attributes)
+        for (var index = 0; index < token.Attributes.Count; index++)
         {
-            if (attribute.Namespace == CompatibilityNamespace || token.Scope.IsIgnorable(attribute.Namespace))
-            {
-                _ = token.IgnoredCompatibilityAttributes.Add(attribute);
-            }
-
-            if (attribute.Namespace == CompatibilityNamespace)
-            {
-                ReadCompatibilityAttribute(token, attribute);
-            }
+            ProcessCompatibilityAttribute(token, token.Attributes[index], index);
         }
 
         XmlLocation location = token.Attributes[^1].Location;
         token.Scope.VerifyProcessContent(location);
         token.Scope.VerifyPreserveItems(location);
+    }
+
+    /// <summary>Applies compatibility handling to one captured attribute.</summary>
+    /// <param name="token">The captured XML token.</param>
+    /// <param name="attribute">The source attribute.</param>
+    /// <param name="position">The attribute's source position.</param>
+    private void ProcessCompatibilityAttribute(XmlToken token, XmlAttributeToken attribute, int position)
+    {
+        var ignored = IgnoreAttribute(attribute, token.Scope);
+        if (attribute.Namespace == CompatibilityNamespace)
+        {
+            ReadCompatibilityAttribute(token, attribute);
+            if (attribute.Name == "Ignorable" && token.IgnoredCompatibilityAttributes.Count < position)
+            {
+                RecomputePriorIgnoredAttributes(token, position);
+            }
+        }
+
+        if (!ignored)
+        {
+            return;
+        }
+
+        _ = token.IgnoredCompatibilityAttributes.Add(attribute);
     }
 
     /// <summary>Dispatches one recognized compatibility attribute or reports an unknown name.</summary>
@@ -381,9 +429,122 @@ internal sealed partial class XamlXmlParser
             return true;
         }
 
-        return (_settings.LocalAssembly is not null &&
-            XamlSchemaContext.TryParseClrNamespace(ns, out _, out string assemblyName) && string.IsNullOrEmpty(assemblyName)) ||
-            _schema.TryGetCompatibleXamlNamespace(ns, out _);
+        var mapped = MapNamespace(ns);
+        return mapped is not null && _knownNamespaces.Contains(mapped);
+    }
+
+    /// <summary>Maps one namespace URI through the schema compatibility rules.</summary>
+    /// <param name="ns">The source namespace URI.</param>
+    /// <returns>The namespace URI after compatibility substitution.</returns>
+    private string MapNamespace(string ns)
+    {
+        if (_settings.SkipXmlCompatibilityProcessing)
+        {
+            return ns;
+        }
+
+        if (_namespaceMap.TryGetValue(ns, out var mapped))
+        {
+            // A null entry is the canonical negative cache: unsupported namespaces
+            // remain visible as themselves, and their support callback is not repeated.
+            return mapped ?? ns;
+        }
+
+        if (IsPredefinedNamespace(ns))
+        {
+            _ = _knownNamespaces.Add(ns);
+            _namespaceMap[ns] = ns;
+            return ns;
+        }
+
+        if (!TryGetReplacementNamespace(ns, out var replacement))
+        {
+            _namespaceMap[ns] = null;
+            return ns;
+        }
+
+        _ = _knownNamespaces.Add(ns);
+        return ResolveReplacementNamespace(ns, replacement);
+    }
+
+    /// <summary>Consults the local assembly or schema for a namespace replacement.</summary>
+    /// <param name="ns">The source namespace URI.</param>
+    /// <param name="replacement">The replacement URI.</param>
+    /// <returns>Whether the namespace is supported.</returns>
+    private bool TryGetReplacementNamespace(string ns, out string replacement)
+    {
+        if (_settings.LocalAssembly is not null &&
+            XamlSchemaContext.TryParseClrNamespace(ns, out var clrNamespace, out var assemblyName) &&
+            string.IsNullOrEmpty(assemblyName))
+        {
+            replacement = $"clr-namespace:{clrNamespace};assembly={_settings.LocalAssembly.FullName}";
+            return true;
+        }
+
+        var supported = _schema.TryGetCompatibleXamlNamespace(ns, out replacement);
+        replacement ??= string.Empty;
+        return supported;
+    }
+
+    /// <summary>Resolves a supported namespace replacement and checks for cycles.</summary>
+    /// <param name="ns">The source namespace URI.</param>
+    /// <param name="replacement">The replacement URI.</param>
+    /// <returns>The final replacement URI.</returns>
+    private string ResolveReplacementNamespace(string ns, string replacement)
+    {
+        if (string.IsNullOrEmpty(replacement) || ns == replacement)
+        {
+            _namespaceMap[ns] = ns;
+            return ns;
+        }
+
+        if (!_namespaceMap.TryGetValue(replacement, out var resolved))
+        {
+            // A known namespace without a map is currently being resolved recursively.
+            if (_knownNamespaces.Contains(replacement))
+            {
+                throw CompatibilityError($"Circular namespace compatibility mapping involving '{replacement}'.", Location());
+            }
+
+            resolved = MapNamespace(replacement);
+        }
+
+        DeclareNamespaceCompatibility(resolved, ns);
+        return resolved;
+    }
+
+    /// <summary>Registers a subsuming namespace and updates existing chains to the newest URI.</summary>
+    /// <param name="newNamespace">The namespace that subsumes the old namespace.</param>
+    /// <param name="oldNamespace">The namespace being subsumed.</param>
+    private void DeclareNamespaceCompatibility(string newNamespace, string oldNamespace)
+    {
+        if (newNamespace != oldNamespace)
+        {
+            _ = _subsumingNamespaces.Add(newNamespace);
+            if (_namespaceMap.TryGetValue(newNamespace, out var newest))
+            {
+                newNamespace = newest;
+            }
+
+            if (_subsumingNamespaces.Contains(oldNamespace))
+            {
+                var keysToUpdate = new List<string>();
+                foreach (var pair in _namespaceMap)
+                {
+                    if (pair.Value == oldNamespace)
+                    {
+                        keysToUpdate.Add(pair.Key);
+                    }
+                }
+
+                foreach (var key in keysToUpdate)
+                {
+                    _namespaceMap[key] = newNamespace;
+                }
+            }
+        }
+
+        _namespaceMap[oldNamespace] = newNamespace;
     }
 
     /// <summary>Consumes an ignored element without closing or replacing the input reader.</summary>
@@ -421,7 +582,7 @@ internal sealed partial class XamlXmlParser
             return true;
         }
 
-        if (_xml.NamespaceURI != CompatibilityNamespace)
+        if (MapNamespace(_xml.NamespaceURI) != CompatibilityNamespace)
         {
             return false;
         }

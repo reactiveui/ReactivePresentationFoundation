@@ -17,7 +17,8 @@ selection, but their prefix lists are not resolved.
 
 WPF's less obvious behaviors are preserved: namespace declarations on Choice or
 Fallback count as exposed attributes; compatibility attributes are processed in
-source order; transparent ProcessContent wrappers delegate branch state. A local
+source order, with Ignorable rechecking preceding attributes; transparent
+ProcessContent wrappers delegate branch state. A local
 Ignorable, ProcessContent or Preserve directive creates a compatibility scope that
 can mask enclosing AlternateContent state for ordinary elements, whereas
 MustUnderstand does not. Structural errors retain the physical element location;
@@ -25,7 +26,8 @@ missing choices on nonempty blocks are reported at the closing tag.
 
 `SkipXmlCompatibilityProcessing` exposes the compatibility markup as ordinary
 XAML nodes. This section does not establish complete WPF parity: namespace
-substitution, broader whitespace behavior, public WPF loader integration and BAML
+substitution is covered in [its own section](xaml-namespace-mapping-compatibility.md).
+Broader whitespace behavior, public WPF loader integration and BAML
 still require further work.
 
 Focused tests are in `XamlAlternateContentTests`; validation receipts are stored
