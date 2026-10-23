@@ -76,6 +76,12 @@ public abstract class BindingBase : Markup.MarkupExtension
     /// <returns>The expression owning the binding's real source observer.</returns>
     internal abstract BindingExpressionBase CreateExpression(FrameworkElement target, DependencyProperty property, bool template);
 
+    /// <summary>Creates an optional raw local expression for a nonvisual target.</summary>
+    /// <param name="target">The receiving object.</param>
+    /// <param name="property">The receiving dependency property.</param>
+    /// <returns>A supported expression, or null when this definition uses the ordinary nonvisual admission path.</returns>
+    internal virtual BindingExpressionBase? CreateNonvisualExpression(DependencyObject target, DependencyProperty property) => null;
+
     /// <summary>Validates definition-specific admission before an existing target expression is retired.</summary>
     /// <param name="target">The receiving element.</param>
     /// <param name="property">The receiving dependency property.</param>

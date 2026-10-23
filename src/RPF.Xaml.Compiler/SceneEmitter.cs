@@ -193,7 +193,7 @@ internal sealed class SceneEmitter(XamlSyntax syntax, XamlEmitter emitter)
     /// <param name="template">Whether it is inside a template.</param>
     private void EmitLanguage(XElement element, XAttribute attribute, string variable, bool template)
     {
-        if (attribute.Name.LocalName is "Key" or "Class")
+        if (attribute.Name.LocalName is "Key" or "Class" or "DataType")
         {
             return;
         }

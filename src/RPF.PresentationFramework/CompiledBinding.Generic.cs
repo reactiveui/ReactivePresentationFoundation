@@ -60,7 +60,7 @@ public sealed class CompiledBinding<TValue> : BindingBase
     /// <param name="target">The receiving element.</param>
     /// <param name="property">The receiving property.</param>
     /// <returns>The effective transfer direction.</returns>
-    internal BindingMode ResolveMode(FrameworkElement target, DependencyProperty property)
+    internal BindingMode ResolveMode(DependencyObject target, DependencyProperty property)
     {
         if (Mode != BindingMode.Default)
         {
@@ -75,7 +75,16 @@ public sealed class CompiledBinding<TValue> : BindingBase
         new CompiledBindingExpression<TValue>(target, property, this, template, _sourceFactory(ResolveMode(target, property) != BindingMode.OneTime));
 
     /// <inheritdoc/>
-    internal override void ValidateForTarget(FrameworkElement target, DependencyProperty property)
+    internal override BindingExpressionBase CreateNonvisualExpression(DependencyObject target, DependencyProperty property) =>
+        new CompiledBindingNonvisualExpression<TValue>(target, property, this, _sourceFactory(ResolveMode(target, property) != BindingMode.OneTime));
+
+    /// <inheritdoc/>
+    internal override void ValidateForTarget(FrameworkElement target, DependencyProperty property) => ValidateForObject(target, property);
+
+    /// <summary>Validates the definition before any existing expression is retired.</summary>
+    /// <param name="target">The receiving object.</param>
+    /// <param name="property">The receiving property.</param>
+    internal void ValidateForObject(DependencyObject target, DependencyProperty property)
     {
         if (!Enum.IsDefined(Mode))
         {

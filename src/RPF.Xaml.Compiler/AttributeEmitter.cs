@@ -336,6 +336,15 @@ internal sealed class AttributeEmitter
         EmitScalar(attribute, type, variable, name, template);
     }
 
+    /// <summary>Installs compiled markup before specialized attribute emission.</summary>
+    /// <param name="attribute">The binding attribute.</param>
+    /// <param name="variable">The target object local.</param>
+    /// <param name="template">Whether the target belongs to a template.</param>
+    /// <param name="resourceLookup">The optional captured resource expression.</param>
+    /// <returns>Whether compiled markup was handled.</returns>
+    internal bool EmitCompiledBinding(XAttribute attribute, string variable, bool template, string? resourceLookup = null) =>
+        TryEmitCompiledBinding(attribute, variable, template, resourceLookup);
+
     /// <summary>Builds a template or local property assignment.</summary>
     /// <param name="type">The dependency-property owner type.</param>
     /// <param name="variable">The target variable.</param>
@@ -533,19 +542,39 @@ internal sealed class AttributeEmitter
     /// <param name="attribute">The source attribute.</param>
     /// <param name="variable">The target local.</param>
     /// <param name="template">Whether the target is in a template.</param>
+    /// <param name="resourceLookup">An optional lexical resource expression from specialized construction.</param>
     /// <returns>Whether compiled markup was handled.</returns>
-    private bool TryEmitCompiledBinding(XAttribute attribute, string variable, bool template)
+    private bool TryEmitCompiledBinding(XAttribute attribute, string variable, bool template, string? resourceLookup = null)
     {
         if (attribute.Name.Namespace == XamlSyntax.Language || !CompiledBindingEmitter.IsMarkup(attribute))
         {
             return false;
         }
 
-        var lookup = ResourceLookup is { } dictionary ? $"{dictionary}[{{0}}]" : $"{variable}.FindResource({{0}})";
+        var lookup = resourceLookup ?? CompiledResourceLookup(attribute, variable);
         var statement = new CompiledBindingEmitter(_syntax).Emit(attribute, variable, template, lookup);
         var output = !template && ResourceLookup is null ? _deferredStatements : _statements;
         _ = output.AppendLine(statement);
         return true;
+    }
+
+    /// <summary>Chooses lexical dictionary or framework resource lookup for a compiled target.</summary>
+    /// <param name="attribute">The binding target attribute.</param>
+    /// <param name="variable">The target local.</param>
+    /// <returns>The lookup with a resource-key placeholder.</returns>
+    private string CompiledResourceLookup(XAttribute attribute, string variable)
+    {
+        if (ResourceLookup is { } dictionary)
+        {
+            return $"{dictionary}[{{0}}]";
+        }
+
+        var receiver = _syntax.Semantics?.FindType(XamlTypes.Resolve(attribute.Parent!));
+        var frameworkScope = receiver is not null &&
+            (CompiledBindingSemantics.IsFrameworkElement(receiver) || CompiledBindingSemantics.IsFrameworkContentElement(receiver));
+        return frameworkScope
+            ? $"{variable}.FindResource({{0}})"
+            : $"global::RPF.CompiledBindings.CompiledBinding.FindResource({variable}, {{0}})";
     }
 
     /// <summary>Dispatches attached layout, search and scrolling properties to their emitters.</summary>

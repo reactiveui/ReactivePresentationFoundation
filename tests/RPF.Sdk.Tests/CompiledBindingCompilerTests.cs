@@ -85,15 +85,15 @@ public sealed partial class CompiledBindingCompilerTests
         await Assert.That(failure.Message).Contains("View.xaml(");
     }
 
-    /// <summary>Rejects nonvisual targets before generating an unsupported runtime call.</summary>
+    /// <summary>Generates a real nonvisual dependency-property attachment.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    public async Task NonvisualTargetReportsLocatedDiagnostic()
+    public async Task NonvisualTargetEmitsBindingOperationsAttachment()
     {
         using var fixture = new Fixture("<Run Text=\"{q:Bind Name}\" />");
-        var failure = await Assert.That(() => fixture.Compile()).Throws<InvalidDataException>();
-        await Assert.That(failure!.Message).Contains("FrameworkElement target");
-        await Assert.That(failure.Message).Contains("View.xaml(");
+        var generated = fixture.Compile();
+        await Assert.That(generated).Contains("global::System.Windows.Data.BindingOperations.SetBinding(");
+        await Assert.That(generated).Contains("global::System.Windows.Documents.Run.TextProperty");
     }
 
     /// <summary>Requires an independent source declaration on each template.</summary>

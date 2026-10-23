@@ -5,14 +5,19 @@
 namespace System.Windows.Controls;
 
 /// <summary>Provides text block behavior.</summary>
-public class TextBlock : FrameworkElement
+[Markup.ContentProperty(nameof(Inlines))]
+public partial class TextBlock : FrameworkElement
 {
     /// <summary>Stores the text property.</summary>
     public static readonly DependencyProperty TextProperty = DependencyProperty.Register(
         nameof(Text),
         typeof(string),
         typeof(TextBlock),
-        new FrameworkPropertyMetadata(string.Empty, FrameworkPropertyMetadataOptions.AffectsMeasure | FrameworkPropertyMetadataOptions.AffectsRender));
+        new FrameworkPropertyMetadata(
+            string.Empty,
+            FrameworkPropertyMetadataOptions.AffectsMeasure | FrameworkPropertyMetadataOptions.AffectsRender,
+            static (owner, args) => ((TextBlock)owner).ReplaceInlineText((string)args.NewValue!),
+            static (owner, value) => ((TextBlock)owner).CoerceText(value)));
 
     /// <summary>Identifies the font family.</summary>
     public static readonly DependencyProperty FontFamilyProperty = Documents.TextElement.FontFamilyProperty.AddOwner(typeof(TextBlock));

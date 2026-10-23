@@ -112,23 +112,24 @@ public sealed partial class CompiledBindingRuntimeTests
         await Assert.That(afterDispatch).IsEqualTo(ChangedText);
     }
 
-    /// <summary>Checks nonvisual targets fail explicitly instead of installing a nonfunctional binding.</summary>
+    /// <summary>Checks nonvisual targets retain the real expression and observe their explicit source.</summary>
     /// <returns>The assertion task.</returns>
     [Test]
-    public async Task NonvisualTargetsRejectUnsupportedCompiledDefinitions()
+    public async Task NonvisualTargetsInstallCompiledDefinitions()
     {
         var definition = CreateDefinition();
-        definition.Source = new Model { Text = InitialText };
-        Exception? error = null;
-        try
-        {
-            _ = BindingOperations.SetBinding(new System.Windows.Documents.Run(), System.Windows.Documents.Run.TextProperty, definition);
-        }
-        catch (NotSupportedException exception)
-        {
-            error = exception;
-        }
-
-        await Assert.That(error).IsNotNull();
+        var source = new Model { Text = InitialText };
+        definition.Source = source;
+        var run = new System.Windows.Documents.Run();
+        using var expression = BindingOperations.SetBinding(run, System.Windows.Documents.Run.TextProperty, definition);
+        var initial = run.Text;
+        source.Text = ChangedText;
+        var changed = run.Text;
+        var local = run.ReadLocalValue(System.Windows.Documents.Run.TextProperty);
+        var retainedDefinition = BindingOperations.GetBindingBase(run, System.Windows.Documents.Run.TextProperty);
+        await Assert.That(initial).IsEqualTo(InitialText);
+        await Assert.That(changed).IsEqualTo(ChangedText);
+        await Assert.That(local).IsSameReferenceAs(expression);
+        await Assert.That(retainedDefinition).IsSameReferenceAs(definition);
     }
 }

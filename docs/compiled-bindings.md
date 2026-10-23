@@ -39,7 +39,22 @@ Supported modes are `Default`, `OneWay`, `TwoWay`, `OneTime`, and `OneWayToSourc
 
 An explicit `Source={StaticResource MyModel}` overrides DataContext; `Source={x:Null}` selects an explicitly null source. The lexical `x:DataType` still declares the expected type. Converters use `Converter={StaticResource MyConverter}` with optional `ConverterParameter` and `ConverterCulture`. `FallbackValue`, `TargetNullValue`, and `StringFormat` share the framework binding value policies. Value options accept literals, StaticResource and x:Null where applicable.
 
-Targets must be dependency properties on `FrameworkElement` controls. Nonvisual targets such as brush properties are outside this initial extension's target contract. Unknown options and unsupported path syntax produce build errors instead of falling back to reflective binding. Function calls, arbitrary C# expressions and WinUI's complete x:Bind language are outside this path-binding grammar.
+Targets can be dependency properties on controls, framework content elements such as `Run`, and other dependency objects such as brushes. Nonvisual objects use their framework mentor's DataContext unless an explicit Source is supplied. A Freezable shared by different owners follows WPF's ambiguous inheritance-context rules; use an explicit Source when a shared resource needs an unambiguous model.
+
+```xml
+<Border>
+    <Border.Background>
+        <SolidColorBrush Color="{x:Bind Accent}" />
+    </Border.Background>
+    <TextBlock><Run Text="Name: " /><Run Text="{x:Bind Name}" /></TextBlock>
+</Border>
+```
+
+Each nonvisual target owns its subscriptions and transfer state. Removing or replacing its binding detaches the exact listeners. Freezable `Clone()` creates an independent expression; `CloneCurrentValue()` snapshots the current value. An active binding prevents freezing. Template instances construct separate objects and expressions, including nonvisual children. Resource options resolve through the lexical resource dictionary or the attached object's framework scope.
+
+`TextBlock.Inlines` maintains logical ownership and projects live inline text into the existing TextBlock text layout. The current renderer applies the TextBlock's uniform formatting; individual inline formatting ranges and inline UI rendering remain a separate WPF rendering gap, tracked as `textblock-inline-formatting` in the agent queue.
+
+Unknown options and unsupported path syntax produce build errors instead of falling back to reflective binding. Function calls, arbitrary C# expressions and WinUI's complete x:Bind language are outside this path-binding grammar.
 
 ## Native AOT
 
@@ -49,9 +64,9 @@ This does not establish Native AOT support for every WPF-compatible application 
 
 See [the sample](../samples/CompiledBindingsSample/README.md) for editable and read-only paths, source replacement, templates and update triggers. Validation evidence is recorded with the tested implementation commits.
 
-## Validation on 23 October 2026
+## Foundation validation on 23 October 2026
 
-The final implementation was checked with the pinned .NET 11 RC2 SDK and .NET 10/11 runtimes:
+The control-target foundation in commit `de6df97b` was checked with the pinned .NET 11 RC2 SDK and .NET 10/11 runtimes:
 
 | Check | Result |
 | --- | --- |
@@ -79,3 +94,21 @@ dotnet publish tests/RPF.Core.Tests/RPF.Core.Tests.csproj -c Release -f net10.0 
 ```
 
 Repeat with `net11.0`. Isolated `UseArtifactsOutput`/`ArtifactsPath` values avoid sharing intermediate outputs with Windows builds. A validation-only `MinVerVersionOverride=0.1.0-preview.0` avoids slow Git version discovery through WSL; it does not alter binding behavior.
+
+## Nonvisual extension validation on 23 October 2026
+
+The subsequent extension adds Run, Freezable and other dependency-object targets, generated resource/template consumers, and TextBlock inline ownership with live text projection. The Release validation includes:
+
+| Check | Result per .NET 10 and 11 |
+| --- | --- |
+| Presentation TUnit suite | 4,038 passed; one existing native-dialog opt-in skip |
+| Compiled runtime/inline cases within that suite | 59 cases |
+| SDK/compiler TUnit suite excluding queue cohort | 643 passed, including 14 compiled-binding cases |
+| Queue cohort in concurrent framework hosts | Five passed, including six actual claim contenders across two working directories |
+| WindowsBase / Skia / Core TUnit suites | 776 / 363 / 51 passed |
+
+The Windows symlink exclusion and existing Linux receipt remain as described above. The full parallel solution Release build and exact sample source builds in Debug/Release pass without warnings or errors. Core source is unchanged by this extension; the Linux Native AOT acceptance above remains the applicable native evidence.
+
+Full-suite validation exposed and fixed duplicate TextBlock text during runtime XAML serialization. `ShouldSerializeText` and the designer inline decision follow the [WPF TextBlock implementation](https://github.com/dotnet/wpf/blob/main/src/Microsoft.DotNet.Wpf/src/PresentationFramework/System/Windows/Controls/TextBlock.cs); regression tests round-trip simple and complex content twice. An actual Windows WPF oracle also confirmed whitespace replacement behavior. Concurrent queue tests exposed shared file-application build caches, now isolated per fixture while retaining contention against shared claim storage.
+
+Fresh Release reports are under `artifacts/nonvisual-final-reports/`, with build output in `artifacts/nonvisual-full-build.log`. Mtpunittest inspected the Release reports: the nonvisual expression has 91.08% line coverage and 84.85% branch coverage; all executable lines in `TextBlock.Serialization.cs` are covered. Focused tests also check measurement invalidation and the retained drawing command after a compiled Run update. These checks establish the documented binding contract, while the inline rendering limitation remains explicitly queued.

@@ -175,6 +175,21 @@ public abstract partial class TextElement : FrameworkContentElement
         return value is TextDecorationCollection decorations ? decorations.CloneCurrentValue() : value;
     }
 
+    /// <summary>Finds the actual text block owner without retaining detached elements.</summary>
+    /// <param name="element">The changed element or inline collection owner.</param>
+    /// <param name="textChanged">Whether content rather than formatting changed.</param>
+    internal static void NotifyTextBlockChanged(DependencyObject element, bool textChanged)
+    {
+        for (DependencyObject? current = element; current is not null; current = (current as FrameworkContentElement)?.Parent)
+        {
+            if (current is TextBlock block)
+            {
+                block.OnInlineContentChanged(textChanged);
+                return;
+            }
+        }
+    }
+
     /// <summary>Provides GetDocument.</summary>
     /// <returns>The operation result.</returns>
     internal FlowDocument GetDocument() => RootDocument ?? throw new InvalidOperationException("The element is not attached to a document.");
@@ -265,8 +280,19 @@ public abstract partial class TextElement : FrameworkContentElement
     /// <inheritdoc/>
     internal override void RefreshContentResources() => RefreshDocumentPresentation();
 
-    /// <summary>Provides NotifyChanged.</summary>
-    internal void NotifyChanged() => RootDocument?.NotifyDocumentChanged();
+    /// <summary>Publishes a content edit to the actual document or text block owner.</summary>
+    /// <param name="textChanged">Whether the plain text projection changed.</param>
+    internal void NotifyChanged(bool textChanged = true)
+    {
+        if (RootDocument is { } document)
+        {
+            document.NotifyDocumentChanged();
+        }
+        else
+        {
+            NotifyTextBlockChanged(this, textChanged);
+        }
+    }
 
     /// <summary>Provides CopyFormattingTo.</summary>
     /// <param name = "target">The target value.</param>
@@ -458,7 +484,7 @@ public abstract partial class TextElement : FrameworkContentElement
             return;
         }
 
-        NotifyChanged();
+        NotifyChanged(ReferenceEquals(e.Property, Run.TextProperty));
     }
 
     /// <summary>Creates the render-only metadata with an independent mutable default per owner.</summary>

@@ -120,7 +120,8 @@ public sealed partial class CompiledBindingCompilerTests
 
         /// <summary>Initializes a new instance of the <see cref="Fixture"/> class.</summary>
         /// <param name="content">The XAML body.</param>
-        internal Fixture(string content)
+        /// <param name="consumerSource">The optional independently authored consumer source.</param>
+        internal Fixture(string content, string? consumerSource = null)
         {
             _ = Directory.CreateDirectory(_directory);
             const string prefix = """
@@ -130,7 +131,7 @@ public sealed partial class CompiledBindingCompilerTests
                 """;
             File.WriteAllText(Path.Combine(_directory, "View.xaml"), $"{prefix}{content}</UserControl>");
             var source = Path.Combine(_directory, "View.cs");
-            File.WriteAllText(source, CodeBehind);
+            File.WriteAllText(source, consumerSource ?? CodeBehind);
             var lines = new List<string> { $"S|{source}" };
             foreach (var path in ReferencePaths())
             {

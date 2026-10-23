@@ -11,6 +11,7 @@ internal sealed class DocumentEmitter(XamlSyntax syntax, XamlEmitter emitter)
     /// <summary>The default child member for each document container.</summary>
     private static readonly Dictionary<string, string> Members = new(StringComparer.Ordinal)
     {
+        ["TextBlock"] = "Inlines.Add",
         ["RichTextBox"] = "Document",
         ["FlowDocument"] = "Blocks.Add",
         ["Section"] = "Blocks.Add",

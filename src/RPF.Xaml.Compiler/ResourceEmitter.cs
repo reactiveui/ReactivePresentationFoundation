@@ -168,12 +168,12 @@ internal sealed class ResourceEmitter
                 "ControlTemplate" or "DataTemplate" => EmitTemplate(element, dictionary),
                 "Binding" => _emitter.EmitBindingResource(element, dictionary),
                 "MultiBinding" => _emitter.EmitMultiBindingResource(element, dictionary),
-                "SolidColorBrush" => EmitBrush(element),
+                "SolidColorBrush" => EmitBrush(element, dictionary),
                 "LinearGradientBrush" => EmitLinearGradientBrush(element, dictionary),
                 DoubleAnimationName => EmitDoubleAnimation(element),
                 ColorName => EmitColor(element),
                 "String" => EmitString(element),
-                _ => EmitObject(element),
+                _ => EmitObject(element, dictionary),
             };
         }
         finally
@@ -467,9 +467,24 @@ internal sealed class ResourceEmitter
 
     /// <summary>Emits an ordinary keyed resource object.</summary>
     /// <param name="element">The element input.</param>
+    /// <param name="dictionary">The lexical dictionary for compiled options.</param>
     /// <returns>The computed result.</returns>
-    private string EmitObject(XElement element)
+    private string EmitObject(XElement element, string dictionary)
     {
+        if (CompiledBindingEmitter.ContainsMarkup(element))
+        {
+            var previous = _emitter.ResourceLookup;
+            _emitter.ResourceLookup = dictionary;
+            try
+            {
+                return _emitter.Emit(element, null, false);
+            }
+            finally
+            {
+                _emitter.ResourceLookup = previous;
+            }
+        }
+
         var clone = new XElement(element);
         clone.Attribute(XamlSyntax.Language + "Key")?.Remove();
         return _emitter.Emit(clone, null, false);
@@ -499,13 +514,35 @@ internal sealed class ResourceEmitter
 
     /// <summary>Compiles a brush including its opacity.</summary>
     /// <param name="element">The brush declaration.</param>
+    /// <param name="dictionary">The resource lookup captured by compiled options.</param>
     /// <returns>The constructed brush expression.</returns>
-    private string EmitBrush(XElement element)
+    private string EmitBrush(XElement element, string dictionary)
     {
         ValidateAttributes(element, [ColorName, OpacityName]);
         if (element.HasElements)
         {
             throw _syntax.Error(element, "SolidColorBrush does not support property elements.");
+        }
+
+        if (CompiledBindingEmitter.ContainsMarkup(element))
+        {
+            var variable = _emitter.NextVariable();
+            Append($"var {variable} = new global::System.Windows.Media.SolidColorBrush();");
+            foreach (var attribute in element.Attributes())
+            {
+                if (attribute.IsNamespaceDeclaration || attribute.Name.Namespace == XamlSyntax.Language ||
+                    _emitter.EmitCompiledResourceBinding(attribute, variable, dictionary))
+                {
+                    continue;
+                }
+
+                var value = attribute.Name.LocalName == ColorName
+                    ? $"global::System.Windows.Media.Color.Parse({XamlSyntax.Quote(attribute.Value)})"
+                    : _values.Parse(attribute);
+                Append($"{variable}.{attribute.Name.LocalName} = {value};");
+            }
+
+            return variable;
         }
 
         var expression = $"new global::System.Windows.Media.SolidColorBrush(global::System.Windows.Media.Color.Parse({XamlSyntax.Quote(Required(element, ColorName))}))";

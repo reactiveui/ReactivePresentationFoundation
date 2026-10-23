@@ -38,6 +38,11 @@ internal sealed class CompiledBindingSemantics
     /// <returns>Whether the target is a framework element.</returns>
     internal static bool IsFrameworkElement(ITypeSymbol type) => DerivesFrom(type, "System.Windows.FrameworkElement");
 
+    /// <summary>Checks whether the object provides a resource and data-context scope.</summary>
+    /// <param name="type">The target type.</param>
+    /// <returns>Whether the target is a framework content element.</returns>
+    internal static bool IsFrameworkContentElement(ITypeSymbol type) => DerivesFrom(type, "System.Windows.FrameworkContentElement");
+
     /// <summary>Resolves a fully qualified type.</summary>
     /// <param name="name">The C# type name.</param>
     /// <returns>The matching symbol.</returns>
@@ -47,6 +52,12 @@ internal sealed class CompiledBindingSemantics
     /// <param name="symbol">The referenced symbol.</param>
     /// <returns>Whether the source assembly can access the symbol.</returns>
     internal bool Accessible(ISymbol symbol) => _compilation.Value.IsSymbolAccessibleWithin(symbol, _compilation.Value.Assembly);
+
+    /// <summary>Checks whether a constructed object can be assigned to a property.</summary>
+    /// <param name="source">The constructed type.</param>
+    /// <param name="target">The receiving property type.</param>
+    /// <returns>Whether C# permits an implicit conversion.</returns>
+    internal bool Assignable(ITypeSymbol source, ITypeSymbol target) => _compilation.Value.ClassifyConversion(source, target).IsImplicit;
 
     /// <summary>Resolves a readable instance member.</summary>
     /// <param name="type">The owning type.</param>

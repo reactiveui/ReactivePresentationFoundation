@@ -130,8 +130,14 @@ public static class BindingOperations
     /// <param name="dp">The target property.</param>
     /// <param name="binding">The requested binding.</param>
     /// <returns>The active expression.</returns>
-    private static BindingExpression SetNonvisualBinding(DependencyObject owner, DependencyProperty dp, BindingBase binding)
+    private static BindingExpressionBase SetNonvisualBinding(DependencyObject owner, DependencyProperty dp, BindingBase binding)
     {
+        if (binding.CreateNonvisualExpression(owner, dp) is { } compiled)
+        {
+            owner.AttachLocalExpression(dp, compiled);
+            return compiled;
+        }
+
         var single = GetNonvisualBinding(binding);
         var mode = single.Mode == BindingMode.Default ? BindingMode.OneWay : single.Mode;
         ValidateNonvisualSource(owner, single, mode);

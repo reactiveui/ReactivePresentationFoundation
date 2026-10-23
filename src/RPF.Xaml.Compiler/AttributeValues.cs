@@ -212,6 +212,8 @@ internal sealed class AttributeValues
             ? Thickness(attribute, "Thickness")
             : property switch
             {
+                "Color" when attribute.Parent?.Name.LocalName is "SolidColorBrush" or "GradientStop" =>
+                    $"global::System.Windows.Media.Color.Parse({XamlSyntax.Quote(attribute.Value)})",
                 "PasswordChar" => Character(attribute),
                 "FontFamily" => $"new global::System.Windows.Media.FontFamily({XamlSyntax.Quote(attribute.Value)})",
                 "CornerRadius" => Thickness(attribute, "CornerRadius"),

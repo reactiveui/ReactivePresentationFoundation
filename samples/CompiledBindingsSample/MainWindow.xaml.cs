@@ -19,6 +19,7 @@ public partial class MainWindow : Window
         if (DataContext is Workspace workspace)
         {
             workspace.Address = new Address { City = "Cambridge" };
+            workspace.Accent = System.Windows.Media.Colors.LightSkyBlue;
         }
     }
 

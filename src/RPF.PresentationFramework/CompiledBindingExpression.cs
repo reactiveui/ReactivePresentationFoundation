@@ -129,11 +129,6 @@ public sealed class CompiledBindingExpression<TValue> : BindingExpressionBase
         TargetElement.Unloaded -= TargetUnloaded;
     }
 
-    /// <summary>Recognizes values that decline a transfer.</summary>
-    /// <param name="value">The proposed value.</param>
-    /// <returns>Whether the value is a binding sentinel.</returns>
-    private static bool IsSentinel(object? value) => ReferenceEquals(value, Binding.DoNothing) || ReferenceEquals(value, DependencyProperty.UnsetValue);
-
     /// <summary>Resolves an explicit source or the inherited data context.</summary>
     /// <returns>The source root.</returns>
     private object? GetSource() => _binding.HasExplicitSource ? _binding.Source : TargetElement.DataContext;
@@ -194,7 +189,7 @@ public sealed class CompiledBindingExpression<TValue> : BindingExpressionBase
         var request = BeginValueRequest();
         var property = TargetProperty!;
         var culture = _binding.ConverterCulture ?? CultureInfo.CurrentCulture;
-        var value = ConvertSourceValue(source, property, culture);
+        var value = CompiledBindingValueAdapter<TValue>.ConvertSourceValue(_binding, Target, source, property, culture);
         if (ReferenceEquals(value, Binding.DoNothing) || !IsValueRequestCurrent(request))
         {
             return;
@@ -202,7 +197,7 @@ public sealed class CompiledBindingExpression<TValue> : BindingExpressionBase
 
         if (!property.IsValidValue(value))
         {
-            value = ConvertFallback(property, culture);
+            value = CompiledBindingValueAdapter<TValue>.ConvertFallback(_binding, Target, property, culture);
         }
 
         if (!IsValueRequestCurrent(request))
@@ -213,69 +208,13 @@ public sealed class CompiledBindingExpression<TValue> : BindingExpressionBase
         Target.SetExpressionValue(property, value, this, request, _template);
     }
 
-    /// <summary>Applies converter, null, formatting, fallback, and scalar policies.</summary>
-    /// <param name="source">The typed source result.</param>
-    /// <param name="property">The receiving property.</param>
-    /// <param name="culture">The conversion culture.</param>
-    /// <returns>The proposed target value.</returns>
-    private object? ConvertSourceValue(CompiledBindingValue<TValue> source, DependencyProperty property, CultureInfo culture)
-    {
-        object? value = source.HasValue ? source.Value : DependencyProperty.UnsetValue;
-        if (source.HasValue && _binding.Converter is { } converter)
-        {
-            value = converter.Convert(value!, property.PropertyType, _binding.ConverterParameter!, culture);
-        }
-
-        value = _binding.ResolveTargetValue(value, property.PropertyType, culture, property, Target);
-        if (IsSentinel(value))
-        {
-            return value;
-        }
-
-        return CompiledBindingConversion.TryConvert(value, property.PropertyType, culture, out var converted)
-            ? converted
-            : ConvertFallback(property, culture);
-    }
-
-    /// <summary>Converts and validates fallback values before using the metadata default.</summary>
-    /// <param name="property">The receiving property.</param>
-    /// <param name="culture">The conversion culture.</param>
-    /// <returns>A valid fallback or the metadata default.</returns>
-    private object? ConvertFallback(DependencyProperty property, CultureInfo culture)
-    {
-        var fallback = _binding.ResolveTargetValue(DependencyProperty.UnsetValue, property.PropertyType, culture, property, Target);
-        return CompiledBindingConversion.TryConvert(fallback, property.PropertyType, culture, out var converted) && property.IsValidValue(converted)
-            ? converted
-            : property.GetMetadata(Target.GetType()).DefaultValue;
-    }
-
-    /// <summary>Converts a target edit to the statically selected source type.</summary>
+    /// <summary>Converts a target edit under its expression request authority.</summary>
     /// <returns>The typed proposal, or unavailable when conversion declines the edit.</returns>
     private CompiledBindingValue<TValue> ReadTarget()
     {
-        var property = TargetProperty!;
         var request = BeginValueRequest();
-        var value = Target.GetValue(property);
-        if (_binding.Converter is { } converter)
-        {
-            value = converter.ConvertBack(value!, typeof(TValue), _binding.ConverterParameter!, _binding.ConverterCulture ?? CultureInfo.CurrentCulture);
-        }
-        else if (!CompiledBindingConversion.TryConvert(value, typeof(TValue), _binding.ConverterCulture ?? CultureInfo.CurrentCulture, out value))
-        {
-            return default;
-        }
-
-        if (!IsValueRequestCurrent(request) || IsSentinel(value))
-        {
-            return default;
-        }
-
-        if (value is TValue typed)
-        {
-            return new(typed);
-        }
-
-        return value is null && default(TValue) is null ? new(default!) : default;
+        var value = CompiledBindingValueAdapter<TValue>.ReadTarget(_binding, Target, TargetProperty!);
+        return IsValueRequestCurrent(request) ? value : default;
     }
 
     /// <summary>Marshals before getters or notification-chain rebuilding can run.</summary>

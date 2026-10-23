@@ -3,7 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:local="clr-namespace:CompiledBindingsSample"
         x:DataType="local:Workspace"
-        Title="RPF Compiled Bindings" Width="640" Height="520">
+        Title="RPF Compiled Bindings" Width="640" Height="620">
   <StackPanel Margin="20">
     <TextBlock Text="Typed bindings with WPF defaults" FontSize="24" />
     <TextBlock Text="This editor uses TextBox's default TwoWay/LostFocus policy." Margin="0,12,0,4" />
@@ -13,6 +13,15 @@
     <TextBlock Text="{x:Bind DisplayName}" Margin="0,12,0,4" />
     <TextBlock Text="{x:Bind Address.City, FallbackValue=No city, TargetNullValue=No city}" />
     <TextBlock Text="{x:Bind SessionLabel, Mode=OneTime}" Margin="0,4,0,12" />
+    <Border Padding="12" Margin="0,0,0,12">
+      <Border.Background>
+        <SolidColorBrush Color="{x:Bind Accent}" />
+      </Border.Background>
+      <TextBlock>
+        <Run Text="Document and brush bindings: " />
+        <Run Text="{x:Bind Name}" />
+      </TextBlock>
+    </Border>
     <Button Content="Replace the nested address" Click="OnReplaceAddress" Margin="0,0,0,8" />
     <Button Content="Replace the entire DataContext" Click="OnReplaceWorkspace" Margin="0,0,0,12" />
     <ItemsControl ItemsSource="{x:Bind People}">

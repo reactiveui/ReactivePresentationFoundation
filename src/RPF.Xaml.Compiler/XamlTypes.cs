@@ -126,9 +126,17 @@ internal static class XamlTypes
             return $"global::System.Windows.Data.{name}";
         }
 
-        if (IsCore(name))
+        return IsCore(name) ? $"global::System.Windows.{name}" : KnownRenderingType(name);
+    }
+
+    /// <summary>Resolves the remaining media and control aliases.</summary>
+    /// <param name="name">The source element name.</param>
+    /// <returns>The qualified framework type or null.</returns>
+    private static string? KnownRenderingType(string name)
+    {
+        if (name is "SolidColorBrush" or "LinearGradientBrush" or "GradientStop")
         {
-            return $"global::System.Windows.{name}";
+            return $"global::System.Windows.Media.{name}";
         }
 
         return IsControl(name) ? $"global::System.Windows.Controls.{name}" : null;

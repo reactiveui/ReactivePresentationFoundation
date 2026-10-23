@@ -203,7 +203,7 @@ internal sealed partial class XamlEmitter
 
         foreach (var attribute in element.Attributes())
         {
-            if (!attribute.IsNamespaceDeclaration && !new SceneEmitter(_syntax, this).EmitAttribute(element, attribute, variable, template))
+            if (!attribute.IsNamespaceDeclaration && !EmitSpecializedAttribute(element, attribute, variable, template))
             {
                 _attributes.Emit(element, attribute, type, variable, template);
             }
@@ -330,6 +330,11 @@ internal sealed partial class XamlEmitter
                 _syntax.SingleChild(child, UnsupportedProperty),
                 $"{variable}.Resources");
             _ = Statements.AppendLine(CultureInfo.InvariantCulture, $"{variable}.{property} = {resource};");
+            return;
+        }
+
+        if (EmitCompiledObjectProperty(child, variable, template))
+        {
             return;
         }
 

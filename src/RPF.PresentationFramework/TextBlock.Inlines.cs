@@ -1,0 +1,209 @@
+// Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
+// Chris Pulman and contributors licenses this file to you under the MIT license.
+// See the LICENSE file in the project root for full license information.
+using System.Text;
+using System.Windows.Documents;
+
+namespace System.Windows.Controls;
+
+/// <summary>Hosts logical inline content and projects its plain text for layout.</summary>
+public partial class TextBlock
+{
+    /// <summary>Bounds content callbacks that continuously mutate their own text.</summary>
+    private const int InlineProjectionPassLimit = 32;
+
+    /// <summary>The lazily created collection of actual logical children.</summary>
+    private InlineCollection? _inlines;
+
+    /// <summary>Defers projection while Text replaces the inline graph.</summary>
+    private int _inlineSynchronizationDepth;
+
+    /// <summary>Prevents recursive source-to-text projection.</summary>
+    private bool _projectingInlineText;
+
+    /// <summary>Remembers content changed during a text projection.</summary>
+    private bool _inlineProjectionPending;
+
+    /// <summary>Identifies the exact text currently being published from inline content.</summary>
+    private string? _inlineTextPublication;
+
+    /// <summary>Invalidates an older Text replacement after a reentrant replacement.</summary>
+    private ulong _inlineTextRevision;
+
+    /// <summary>Initializes a new instance of the <see cref="TextBlock"/> class.</summary>
+    public TextBlock()
+    {
+    }
+
+    /// <summary>Initializes a new instance of the <see cref="TextBlock"/> class with one inline.</summary>
+    /// <param name="inline">The first logical inline child.</param>
+    public TextBlock(Inline inline)
+    {
+        ArgumentNullException.ThrowIfNull(inline);
+        Inlines.Add(inline);
+    }
+
+    /// <summary>Gets the logically owned inline content.</summary>
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Content)]
+    public InlineCollection Inlines
+    {
+        get
+        {
+            VerifyAccess();
+            if (_inlines is not null)
+            {
+                return _inlines;
+            }
+
+            var text = Text;
+            _inlines = new(this);
+            _inlineSynchronizationDepth++;
+            try
+            {
+                if (text.Length != 0)
+                {
+                    _inlines.Add(new Run(text));
+                }
+            }
+            finally
+            {
+                _inlineSynchronizationDepth--;
+                _inlineProjectionPending = false;
+            }
+
+            return _inlines;
+        }
+    }
+
+    /// <inheritdoc/>
+    protected internal override IEnumerator LogicalChildren
+    {
+        get
+        {
+            VerifyAccess();
+            return _inlines is not null ? _inlines.GetEnumerator() : new object[] { Text }.GetEnumerator();
+        }
+    }
+
+    /// <summary>Accepts committed collection, run and formatting changes through actual ownership.</summary>
+    /// <param name="textChanged">Whether content rather than only formatting changed.</param>
+    internal void OnInlineContentChanged(bool textChanged)
+    {
+        VerifyAccess();
+        InvalidateMeasure();
+        InvalidateVisual();
+        if (!textChanged)
+        {
+            return;
+        }
+
+        _inlineProjectionPending = true;
+        if (_inlineSynchronizationDepth != 0 || _projectingInlineText)
+        {
+            return;
+        }
+
+        ProjectInlineText();
+    }
+
+    /// <summary>Flattens current logical text without exposing formatting tags.</summary>
+    /// <param name="inlines">The current collection.</param>
+    /// <param name="text">The projection buffer.</param>
+    private static void AppendInlineText(InlineCollection inlines, StringBuilder text)
+    {
+        var children = new Inline[inlines.Count];
+        inlines.CopyTo(children, 0);
+        foreach (var inline in children)
+        {
+            if (inline is Span span)
+            {
+                AppendInlineText(span.Inlines, text);
+                continue;
+            }
+
+            _ = text.Append(inline switch
+            {
+                Run run => run.Text,
+                LineBreak => Environment.NewLine,
+                InlineUIContainer { Child: not null } => " ",
+                _ => string.Empty,
+            });
+        }
+    }
+
+    /// <summary>Coerces null and applies explicit same-text assignments to complex content.</summary>
+    /// <param name="value">The requested text value.</param>
+    /// <returns>The nonnull text.</returns>
+    private string CoerceText(object? value)
+    {
+        var text = value as string ?? string.Empty;
+        if (_inlineTextPublication is null && _inlines is not null && text == Text)
+        {
+            ReplaceInlineText(text);
+        }
+
+        return text;
+    }
+
+    /// <summary>Replaces complex content after an accepted external Text change.</summary>
+    /// <param name="text">The new effective text.</param>
+    private void ReplaceInlineText(string text)
+    {
+        if (_inlines is null || text == _inlineTextPublication)
+        {
+            return;
+        }
+
+        var revision = ++_inlineTextRevision;
+        _inlineSynchronizationDepth++;
+        try
+        {
+            _inlines.Clear();
+            if (revision == _inlineTextRevision && !string.IsNullOrWhiteSpace(text))
+            {
+                _inlines.Add(new Run(text));
+            }
+        }
+        finally
+        {
+            _inlineSynchronizationDepth--;
+            if (_inlineSynchronizationDepth == 0)
+            {
+                _inlineProjectionPending = false;
+            }
+        }
+    }
+
+    /// <summary>Publishes plain text while retaining the current inline graph.</summary>
+    private void ProjectInlineText()
+    {
+        _projectingInlineText = true;
+        try
+        {
+            for (var pass = 0; pass < InlineProjectionPassLimit; pass++)
+            {
+                _inlineProjectionPending = false;
+                var text = new StringBuilder();
+                AppendInlineText(_inlines!, text);
+                if (_inlineProjectionPending)
+                {
+                    continue;
+                }
+
+                _inlineTextPublication = text.ToString();
+                SetValue(TextProperty, _inlineTextPublication);
+                if (!_inlineProjectionPending)
+                {
+                    return;
+                }
+            }
+
+            throw new InvalidOperationException("The inline content continuously changed during text projection.");
+        }
+        finally
+        {
+            _inlineTextPublication = null;
+            _projectingInlineText = false;
+        }
+    }
+}

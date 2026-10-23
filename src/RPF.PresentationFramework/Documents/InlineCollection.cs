@@ -13,6 +13,13 @@ public class InlineCollection : TextElementCollection<Inline>
     {
     }
 
+    /// <summary>Initializes a new instance of the <see cref="InlineCollection"/> class for a text display owner.</summary>
+    /// <param name="owner">The logical text block owner.</param>
+    internal InlineCollection(TextBlock owner)
+        : base(owner)
+    {
+    }
+
     /// <summary>Appends a text run.</summary>
     /// <param name = "text">The text.</param>
     public void Add(string text) => Add(new Run(text));

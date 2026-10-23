@@ -9,11 +9,11 @@ public class TextElementCollection<T> : Collection<T>
     where T : TextElement
 {
     /// <summary>Stores owner.</summary>
-    private readonly TextElement _owner;
+    private readonly DependencyObject _owner;
 
     /// <summary>Initializes a new instance of the <see cref = "TextElementCollection{T}"/> class.</summary>
     /// <param name = "owner">The owner value.</param>
-    internal TextElementCollection(TextElement owner) => _owner = owner;
+    internal TextElementCollection(DependencyObject owner) => _owner = owner;
 
     /// <summary>Gets the first element.</summary>
     public T? FirstElement => Count == 0 ? null : this[0];
@@ -50,7 +50,7 @@ public class TextElementCollection<T> : Collection<T>
         Validate(item);
         ArgumentOutOfRangeException.ThrowIfNegative(index);
         ArgumentOutOfRangeException.ThrowIfGreaterThan(index, Count);
-        var document = _owner.RootDocument;
+        var document = (_owner as TextElement)?.RootDocument;
         document?.BeginMutation();
         try
         {
@@ -77,7 +77,7 @@ public class TextElementCollection<T> : Collection<T>
 
         Validate(item);
         var previous = this[index];
-        var document = _owner.RootDocument;
+        var document = (_owner as TextElement)?.RootDocument;
         document?.BeginMutation();
         try
         {
@@ -105,7 +105,7 @@ public class TextElementCollection<T> : Collection<T>
     {
         _owner.VerifyAccess();
         var item = this[index];
-        var document = _owner.RootDocument;
+        var document = (_owner as TextElement)?.RootDocument;
         document?.BeginMutation();
         try
         {
@@ -125,7 +125,7 @@ public class TextElementCollection<T> : Collection<T>
         _owner.VerifyAccess();
         var children = new T[Count];
         CopyTo(children, 0);
-        var document = _owner.RootDocument;
+        var document = (_owner as TextElement)?.RootDocument;
         document?.BeginMutation();
         try
         {
@@ -158,11 +158,18 @@ public class TextElementCollection<T> : Collection<T>
 
     /// <summary>Publishes the captured document mutation and discards callback snapshots.</summary>
     /// <param name="document">The document owning the collection before mutation.</param>
-    private static void FinishChange(FlowDocument? document)
+    private void FinishChange(FlowDocument? document)
     {
         try
         {
-            document?.NotifyDocumentChanged();
+            if (document is not null)
+            {
+                document.NotifyDocumentChanged();
+            }
+            else
+            {
+                TextElement.NotifyTextBlockChanged(_owner, true);
+            }
         }
         finally
         {
@@ -192,7 +199,7 @@ public class TextElementCollection<T> : Collection<T>
             throw new InvalidOperationException("A document element already has an owner.");
         }
 
-        for (var ancestor = _owner; ancestor is not null; ancestor = ancestor.Parent as TextElement)
+        for (var ancestor = _owner; ancestor is not null; ancestor = LogicalTreeHelper.GetParent(ancestor))
         {
             if (ReferenceEquals(ancestor, item))
             {

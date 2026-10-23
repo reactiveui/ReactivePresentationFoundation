@@ -27,6 +27,22 @@ internal sealed partial class CompiledBindingEmitter(XamlSyntax syntax)
             attribute.Value.AsSpan(colon + 1).StartsWith("Bind", StringComparison.Ordinal);
     }
 
+    /// <summary>Checks an object declaration for compiled markup.</summary>
+    /// <param name="element">The source object.</param>
+    /// <returns>Whether any attribute contains compiled markup.</returns>
+    internal static bool ContainsMarkup(XElement element)
+    {
+        foreach (var attribute in element.Attributes())
+        {
+            if (IsMarkup(attribute))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     /// <summary>Emits direct typed binding delegates and installs their definition.</summary>
     /// <param name="attribute">The source markup.</param>
     /// <param name="variable">The target local.</param>
@@ -59,7 +75,11 @@ internal sealed partial class CompiledBindingEmitter(XamlSyntax syntax)
         }
 
         var target = Target(attribute, context, semantic);
-        _ = statements.Append(CultureInfo.InvariantCulture, $"{variable}.{(template ? "SetTemplateBinding" : "SetBinding")}({target}, {binding});");
+        var receiver = semantic.FindType(XamlTypes.Resolve(context))!;
+        var assignment = CompiledBindingSemantics.IsFrameworkElement(receiver)
+            ? $"{variable}.{(template ? "SetTemplateBinding" : "SetBinding")}({target}, {binding});"
+            : $"global::System.Windows.Data.BindingOperations.SetBinding({variable}, {target}, {binding});";
+        _ = statements.Append(assignment);
         return $"\n{syntax.LineDirective(attribute)}\n{statements}\n#line default\n";
     }
 
@@ -176,9 +196,9 @@ internal sealed partial class CompiledBindingEmitter(XamlSyntax syntax)
     private string Target(XAttribute attribute, XElement context, CompiledBindingSemantics semantic)
     {
         var receiver = semantic.FindType(XamlTypes.Resolve(context));
-        if (receiver is null || !CompiledBindingSemantics.IsFrameworkElement(receiver))
+        if (receiver is null || !CompiledBindingSemantics.IsDependencyObject(receiver))
         {
-            throw syntax.Error(attribute, "x:Bind currently requires a FrameworkElement target; nonvisual targets are unsupported.");
+            throw syntax.Error(attribute, "x:Bind requires a DependencyObject target.");
         }
 
         var name = attribute.Name.LocalName;

@@ -3,6 +3,7 @@
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
+using System.Windows.Media;
 
 namespace CompiledBindingsSample;
 
@@ -11,6 +12,7 @@ public sealed class Workspace : INotifyPropertyChanged
 {
     private string _name = "Ada";
     private Address? _address = new() { City = "London" };
+    private Color _accent = Colors.PaleGoldenrod;
 
     /// <inheritdoc/>
     public event PropertyChangedEventHandler? PropertyChanged;
@@ -37,6 +39,22 @@ public sealed class Workspace : INotifyPropertyChanged
 
     /// <summary>Gets a read-only value displayed with an explicit OneTime binding.</summary>
     public string SessionLabel { get; } = $"Workspace created at {DateTime.Now:T}";
+
+    /// <summary>Gets or sets the color supplied to an inherited-context brush binding.</summary>
+    public Color Accent
+    {
+        get => _accent;
+        set
+        {
+            if (_accent == value)
+            {
+                return;
+            }
+
+            _accent = value;
+            Notify();
+        }
+    }
 
     /// <summary>Gets or sets a replaceable nested source.</summary>
     public Address? Address
