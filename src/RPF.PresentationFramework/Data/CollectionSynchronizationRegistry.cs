@@ -2,6 +2,8 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 using System.Reflection;
+using System.Runtime.InteropServices;
+using System.Threading;
 
 namespace System.Windows.Data;
 
@@ -15,6 +17,12 @@ internal sealed class CollectionSynchronizationRegistry
     /// <summary>Indexes registrations by weak collection identity.</summary>
     private readonly Dictionary<WeakCollectionKey, SynchronizationInfo> _registrations = [];
 
+    /// <summary>Protects owner registrations read by source notifications on other threads.</summary>
+    private readonly Lock _gate = new();
+
+    /// <summary>Tracks only views inserted into the owner's default or CollectionViewSource cache.</summary>
+    private readonly Dictionary<WeakCollectionKey, List<WeakReference<CollectionView>>> _cachedViews = [];
+
     /// <summary>Gets the registry associated with the calling thread.</summary>
     internal static CollectionSynchronizationRegistry Current => _current ??= new();
 
@@ -24,8 +32,49 @@ internal sealed class CollectionSynchronizationRegistry
     /// <param name="callback">The callback, or null for monitor synchronization.</param>
     internal void Register(IEnumerable collection, object? context, CollectionSynchronizationCallback? callback)
     {
-        RemoveCollectedCollections();
-        _registrations[new(collection)] = new(context, callback);
+        var information = new SynchronizationInfo(context, callback);
+        var key = new WeakCollectionKey(collection);
+        List<CollectionView> views = [];
+        lock (_gate)
+        {
+            RemoveCollectedCollections();
+            _registrations[key] = information;
+            if (_cachedViews.TryGetValue(key, out var references))
+            {
+                foreach (var reference in references)
+                {
+                    if (reference.TryGetTarget(out var view))
+                    {
+                        views.Add(view);
+                    }
+                }
+
+                _ = references.RemoveAll(static reference => !reference.TryGetTarget(out _));
+            }
+        }
+
+        foreach (var view in views)
+        {
+            view.SetAllowsCrossThreadChanges(GetSynchronizationInfo(collection).IsSynchronized);
+        }
+    }
+
+    /// <summary>Associates a cached view without retaining either the source or the view.</summary>
+    /// <param name="collection">The source identity used by the cache.</param>
+    /// <param name="view">The cached view.</param>
+    internal void AddCachedView(IEnumerable collection, CollectionView view)
+    {
+        var key = new WeakCollectionKey(collection);
+        lock (_gate)
+        {
+            ref var slot = ref CollectionsMarshal.GetValueRefOrAddDefault(_cachedViews, key, out _);
+            var references = slot ??= [];
+            _ = references.RemoveAll(static reference => !reference.TryGetTarget(out _));
+            if (!references.Exists(reference => reference.TryGetTarget(out var existing) && ReferenceEquals(existing, view)))
+            {
+                references.Add(new(view));
+            }
+        }
     }
 
     /// <summary>Runs an access under the synchronization registered on the calling thread.</summary>
@@ -38,8 +87,14 @@ internal sealed class CollectionSynchronizationRegistry
     /// <summary>Gets the current registration, or the unsynchronized default.</summary>
     /// <param name="collection">The collection identity, which may be null.</param>
     /// <returns>The registration snapshot.</returns>
-    internal SynchronizationInfo GetSynchronizationInfo(IEnumerable? collection) =>
-        _registrations.TryGetValue(new(collection), out var information) ? information : default;
+    internal SynchronizationInfo GetSynchronizationInfo(IEnumerable? collection)
+    {
+        var key = new WeakCollectionKey(collection);
+        lock (_gate)
+        {
+            return _registrations.TryGetValue(key, out var information) ? information : default;
+        }
+    }
 
     /// <summary>Removes keys whose collections have been collected.</summary>
     private void RemoveCollectedCollections()
@@ -53,14 +108,29 @@ internal sealed class CollectionSynchronizationRegistry
             }
         }
 
-        if (collected is null)
-        {
-            return;
-        }
-
-        foreach (var key in collected)
+        foreach (var key in collected ?? [])
         {
             _ = _registrations.Remove(key);
+        }
+
+        RemoveCollectedViewCollections();
+    }
+
+    /// <summary>Removes cached view entries whose source collections have been collected.</summary>
+    private void RemoveCollectedViewCollections()
+    {
+        List<WeakCollectionKey>? collected = null;
+        foreach (var key in _cachedViews.Keys)
+        {
+            if (key.Target is null)
+            {
+                (collected ??= []).Add(key);
+            }
+        }
+
+        foreach (var key in collected ?? [])
+        {
+            _ = _cachedViews.Remove(key);
         }
     }
 
@@ -100,6 +170,9 @@ internal sealed class CollectionSynchronizationRegistry
                 _callbackTarget = callback.Target is { } target ? new(target) : StaticCallbackReference;
             }
         }
+
+        /// <summary>Gets whether a monitor or callback was registered, including an expired weak callback.</summary>
+        internal bool IsSynchronized => _context is not null || _callbackMethod is not null;
 
         /// <summary>Invokes the application policy or directly acquires its monitor.</summary>
         /// <param name="collection">The collection passed back to the callback.</param>

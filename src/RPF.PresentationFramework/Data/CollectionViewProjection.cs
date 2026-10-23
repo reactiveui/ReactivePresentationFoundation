@@ -15,8 +15,27 @@ internal sealed class CollectionViewProjection
     /// <summary>Stores the next stable occurrence identity.</summary>
     private long _nextIdentity;
 
+    /// <summary>Identifies changes to the source occurrence snapshot across reentrant callbacks.</summary>
+    private long _version;
+
     /// <summary>Gets the tracked source occurrences.</summary>
     internal IReadOnlyList<Entry> SourceEntries => _source;
+
+    /// <summary>Gets the current source occurrence version.</summary>
+    internal long Version => _version;
+
+    /// <summary>Validates positioned ranges before either a shadow copy or occurrence list is changed.</summary>
+    /// <param name="args">The source change.</param>
+    /// <param name="count">The current source snapshot count.</param>
+    /// <returns>Whether all positions describe valid snapshot ranges.</returns>
+    internal static bool CanApply(NotifyCollectionChangedEventArgs args, int count) => args.Action switch
+    {
+        NotifyCollectionChangedAction.Add => args.NewItems is not null && args.NewStartingIndex >= 0 && args.NewStartingIndex <= count,
+        NotifyCollectionChangedAction.Remove => IsValidOldRange(args, count),
+        NotifyCollectionChangedAction.Replace => IsValidOldRange(args, count) && args.NewItems is not null && args.NewStartingIndex == args.OldStartingIndex,
+        NotifyCollectionChangedAction.Move => IsValidOldRange(args, count) && args.NewStartingIndex >= 0 && args.NewStartingIndex <= count - args.OldItems!.Count,
+        _ => false,
+    };
 
     /// <summary>Replaces the tracked occurrences with a source snapshot.</summary>
     /// <param name="source">The current source sequence.</param>
@@ -28,13 +47,31 @@ internal sealed class CollectionViewProjection
             _nextIdentity++;
             _source.Add(new(_nextIdentity, item));
         }
+
+        _version++;
     }
 
     /// <summary>Applies a positioned source notification without reading the live source.</summary>
     /// <param name="args">The source change.</param>
     /// <returns>Whether the notification was applied without requiring a source snapshot.</returns>
-    internal bool TryApply(NotifyCollectionChangedEventArgs args) =>
-        TryApplyAdd(args) || TryApplyRemove(args) || TryApplyReplace(args) || TryApplyMove(args);
+    internal bool TryApply(NotifyCollectionChangedEventArgs args)
+    {
+        var applied = CanApply(args, _source.Count) &&
+            (TryApplyAdd(args) || TryApplyRemove(args) || TryApplyReplace(args) || TryApplyMove(args));
+        if (applied)
+        {
+            _version++;
+        }
+
+        return applied;
+    }
+
+    /// <summary>Checks that a positioned old-item range lies entirely inside the snapshot.</summary>
+    /// <param name="args">The source change.</param>
+    /// <param name="count">The snapshot count.</param>
+    /// <returns>Whether the old range is valid.</returns>
+    private static bool IsValidOldRange(NotifyCollectionChangedEventArgs args, int count) =>
+        args.OldItems is not null && args.OldStartingIndex >= 0 && args.OldStartingIndex <= count - args.OldItems.Count;
 
     /// <summary>Applies a positioned insertion.</summary>
     /// <param name="args">The source change.</param>

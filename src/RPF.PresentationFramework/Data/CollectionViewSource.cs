@@ -165,6 +165,7 @@ public class CollectionViewSource : DependencyObject, ISupportInitialize
 
             view = CreateView(source, enumerable);
             table.Views.Add(dispatcher, view);
+            RegisterCachedView(enumerable, view);
             _ = DefaultViewMarkers.GetValue(view, static _ => new object());
             return view;
         }
@@ -251,6 +252,19 @@ public class CollectionViewSource : DependencyObject, ISupportInitialize
         return source is IList list ? new ListCollectionView(list) : new CollectionView(enumerable);
     }
 
+    /// <summary>Associates only cached views with later synchronization registration changes.</summary>
+    /// <param name="source">The source identity, when enumerable.</param>
+    /// <param name="view">The created or factory-supplied view.</param>
+    private static void RegisterCachedView(IEnumerable source, ICollectionView view)
+    {
+        if (source is null || view is not CollectionView collectionView)
+        {
+            return;
+        }
+
+        CollectionSynchronizationRegistry.Current.AddCachedView(source, collectionView);
+    }
+
     /// <summary>Replaces the configured source and its independent view.</summary>
     /// <param name="oldSource">The previous source.</param>
     /// <param name="newSource">The new source.</param>
@@ -278,6 +292,11 @@ public class CollectionViewSource : DependencyObject, ISupportInitialize
         {
             newView = newSource is IList list ? new ListCollectionView(list) : new CollectionView(enumerable);
             _ownsView = true;
+        }
+
+        if (_ownsView)
+        {
+            RegisterCachedView(newSource as IEnumerable, newView);
         }
 
         SetValue(ViewPropertyKey, newView);

@@ -1,5 +1,7 @@
 # Collection synchronization: direct access and owner-thread source operations
 
+The subsequent [notification queue section](compatibility-receipts/viewqueue102/compatibility.md) implements synchronized worker replay, list shadows and cached-view policy propagation. Its [validation receipt](compatibility-receipts/viewqueue102/README.md) records 1,603 passing Presentation cases, including 54 focused cases, with clean strict builds. References below to those mechanisms as pending describe the earlier source-access increment.
+
 Canonical source is [dotnet/wpf commit 4726a1a94599e1c2aa090f5326e2ca930f016c7d](https://github.com/dotnet/wpf/tree/4726a1a94599e1c2aa090f5326e2ca930f016c7d). This section supplies real `BindingOperations.EnableCollectionSynchronization` overloads, `DisableCollectionSynchronization` and `AccessCollection`, and routes bounded owner-thread collection-view source operations through them. Enabling synchronization still does not allow background collection notifications to update a view. The canonical pending-change queue, shadow snapshots, view registration records and engine lifecycle remain pending.
 
 ## Implemented direct access

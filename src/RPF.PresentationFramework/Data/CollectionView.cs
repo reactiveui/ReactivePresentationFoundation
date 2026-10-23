@@ -13,11 +13,11 @@ namespace System.Windows.Data;
 
 /// <summary>Provides a WPF-compatible view over an enumerable collection.</summary>
 /// <remarks>
-/// Source enumeration uses the synchronization registered on the calling thread.
-/// Source notifications still require the owning dispatcher; background notification queues and shadow copies are not implemented.
+/// Source access uses the synchronization registry captured on the owning thread.
+/// Registered cross-thread notifications are queued for the owning dispatcher.
 /// </remarks>
 #nullable disable annotations
-public class CollectionView : DispatcherObject, ICollectionView, INotifyPropertyChanged
+public partial class CollectionView : DispatcherObject, ICollectionView, INotifyPropertyChanged
 {
     /// <summary>Limits refresh passes used to settle callback-driven projection invalidations.</summary>
     private const int MaximumReentrantRefreshPasses = 32;
@@ -50,7 +50,7 @@ public class CollectionView : DispatcherObject, ICollectionView, INotifyProperty
     private bool _isDrainingProjectionRefreshes;
 
     /// <summary>Stores whether source observation has been detached.</summary>
-    private bool _detached;
+    private volatile bool _detached;
 
     /// <summary>Initializes a new instance of the <see cref="CollectionView"/> class.</summary>
     /// <param name="collection">The underlying collection.</param>
@@ -58,14 +58,20 @@ public class CollectionView : DispatcherObject, ICollectionView, INotifyProperty
     {
         ArgumentNullException.ThrowIfNull(collection);
         _sourceCollection = collection;
-        _items = BuildProjection();
+        _synchronizationRegistry = CollectionSynchronizationRegistry.Current;
+        _allowsCrossThreadChanges = _synchronizationRegistry.GetSynchronizationInfo(collection).IsSynchronized;
+        if (TryBuildProjection(out var initialItems))
+        {
+            _items = initialItems;
+        }
+
         SetInitialCurrency();
         if (collection is not INotifyCollectionChanged notifications)
         {
             return;
         }
 
-        notifications.CollectionChanged += OnSourceCollectionChanged;
+        notifications.CollectionChanged += OnCollectionChanged;
     }
 
     /// <summary>Occurs after the current item changes.</summary>
@@ -290,12 +296,14 @@ public class CollectionView : DispatcherObject, ICollectionView, INotifyProperty
             return;
         }
 
-        if (_sourceCollection is INotifyCollectionChanged notifications)
+        _detached = true;
+        ClearPendingChanges();
+        if (_sourceCollection is not INotifyCollectionChanged notifications)
         {
-            notifications.CollectionChanged -= OnSourceCollectionChanged;
+            return;
         }
 
-        _detached = true;
+        notifications.CollectionChanged -= OnCollectionChanged;
     }
 
     /// <summary>Updates composed view state before projection notifications are raised.</summary>
@@ -361,7 +369,11 @@ public class CollectionView : DispatcherObject, ICollectionView, INotifyProperty
     protected virtual void RefreshOverride()
     {
         var oldItems = _items;
-        var newItems = BuildProjection();
+        if (!TryBuildProjection(out var newItems))
+        {
+            return;
+        }
+
         var preferred = CollectionViewProjectionChange.FindEquivalentOccurrence(oldItems, newItems, CurrentPosition);
         PublishProjection(newItems, preferred, new(NotifyCollectionChangedAction.Reset));
     }
@@ -496,12 +508,13 @@ public class CollectionView : DispatcherObject, ICollectionView, INotifyProperty
     }
 
     /// <summary>Builds the current filtered projection.</summary>
-    /// <returns>The projected items.</returns>
-    private List<object> BuildProjection()
+    /// <param name="result">The proposed projection, usable only when the request remains current.</param>
+    /// <returns>Whether the proposal still has authority to replace the projection.</returns>
+    private bool TryBuildProjection(out List<object> result)
     {
-        var result = _items;
-        BindingOperations.AccessCollection(
-            _sourceCollection,
+        var generation = BeginSourceSnapshot();
+        var candidate = _items;
+        AccessSourceCollection(
             () =>
             {
                 var projection = new List<object>();
@@ -513,10 +526,17 @@ public class CollectionView : DispatcherObject, ICollectionView, INotifyProperty
                     }
                 }
 
-                result = projection;
+                if (!IsSourceSnapshotCurrent(generation))
+                {
+                    return;
+                }
+
+                ClearPendingChanges();
+                candidate = projection;
             },
             false);
-        return result;
+        result = candidate;
+        return IsSourceSnapshotCurrent(generation);
     }
 
     /// <summary>Places initial currency on the first item or before an empty view.</summary>
@@ -565,16 +585,6 @@ public class CollectionView : DispatcherObject, ICollectionView, INotifyProperty
         }
 
         throw new InvalidOperationException("Cannot change or refresh the view while a DeferRefresh transaction is active.");
-    }
-
-    /// <summary>Processes a source collection notification on the owning dispatcher.</summary>
-    /// <param name="sender">The source collection.</param>
-    /// <param name="args">The source change.</param>
-    private void OnSourceCollectionChanged(object sender, NotifyCollectionChangedEventArgs args)
-    {
-        _ = sender;
-        VerifyAccess();
-        ProcessCollectionChanged(args);
     }
 
     /// <summary>Ends one nested refresh deferral and performs the pending refresh.</summary>

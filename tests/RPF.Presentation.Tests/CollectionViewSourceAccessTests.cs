@@ -6,7 +6,7 @@ using System.Collections.Specialized;
 
 namespace RPF.Presentation.Tests;
 
-/// <summary>Checks owner-thread source access without claiming cross-thread notification support.</summary>
+/// <summary>Checks synchronized source access for owner-thread collection views.</summary>
 public sealed class CollectionViewSourceAccessTests
 {
     /// <summary>The first fixture item.</summary>
@@ -541,10 +541,10 @@ public sealed class CollectionViewSourceAccessTests
         await Assert.That(source.AllAccessesHeldMonitor).IsFalse();
     }
 
-    /// <summary>Registering synchronization still rejects background notifications before view publication.</summary>
+    /// <summary>Registered background notifications remain pending until the owning dispatcher processes them.</summary>
     /// <returns>The assertion task.</returns>
     [Test]
-    public async Task BackgroundSourceNotificationsStillRequireTheOwningDispatcher()
+    public async Task BackgroundSourceNotificationsWaitForTheOwningDispatcher()
     {
         var gate = new object();
         var storage = new GuardedList(gate, FirstItem);
@@ -564,14 +564,15 @@ public sealed class CollectionViewSourceAccessTests
             }));
             worker.Start();
             Join(worker);
+            view.Dispatcher.Pump();
         }
         finally
         {
             BindingOperations.DisableCollectionSynchronization(source);
         }
 
-        await Assert.That(failure?.GetType()).IsEqualTo(typeof(InvalidOperationException));
-        await Assert.That(view.Count).IsEqualTo(1);
+        await Assert.That(failure).IsNull();
+        await Assert.That(view.Count).IsEqualTo(PairCount);
         await Assert.That(view.CurrentItem).IsEqualTo(FirstItem);
     }
 
