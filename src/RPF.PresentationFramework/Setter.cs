@@ -178,7 +178,7 @@ public class Setter : SetterBase, ISupportInitialize
     /// <inheritdoc/>
     internal override void ValidateSeal()
     {
-        var property = Property ?? throw new InvalidOperationException("A setter requires a dependency property.");
+        var property = Property ?? throw new ArgumentException("Must have non-null value for 'Setter.Property'.");
         ValidateExpressionSupport(Value);
 
         if (ReferenceEquals(Value, DependencyProperty.UnsetValue) || !property.IsValidValue(Value))

@@ -3,20 +3,10 @@
 // See the LICENSE file in the project root for full license information.
 namespace System.Windows;
 
-/// <summary>Stages structural immutability before running user value validators.</summary>
+/// <summary>Seals one definition in source traversal order.</summary>
 internal interface IStyleSealable
 {
-    /// <summary>Gets whether this definition is immutable.</summary>
-    bool IsSealed { get; }
-
-    /// <summary>Guards this definition and visits its owned definitions.</summary>
-    /// <param name="context">The graph being sealed.</param>
-    void PrepareSeal(StyleSealContext context);
-
-    /// <summary>Validates the guarded definition.</summary>
-    void ValidateSeal();
-
-    /// <summary>Commits or abandons structural sealing.</summary>
-    /// <param name="success">Whether every validation succeeded.</param>
-    void FinishSeal(bool success);
+    /// <summary>Seals the definition and its owned children without rolling back completed work.</summary>
+    /// <param name="context">The sequential sealing operation.</param>
+    void Seal(StyleSealContext context);
 }

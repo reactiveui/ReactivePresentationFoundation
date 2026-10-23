@@ -21,11 +21,11 @@ public sealed class StyleSealTraversalTests
     /// <summary>The value used after a failed seal is repaired.</summary>
     private const double RepairedValue = 43D;
 
-    /// <summary>The number of independently guarded reentrant mutations.</summary>
-    private const int BlockedMutations = 5;
-
     /// <summary>The number of triggers sharing definitions.</summary>
     private const int SharedTriggerCount = 2;
+
+    /// <summary>The initial and shared-table setter occurrences outside trigger collections.</summary>
+    private const int NonTriggerSetterOccurrences = 5;
 
     /// <summary>Different graph sizes retain every setter and its actual application order.</summary>
     /// <param name="count">The number of distinct setter definitions.</param>
@@ -55,7 +55,7 @@ public sealed class StyleSealTraversalTests
         await Assert.That(() => ((Setter)style.Setters[count - 1]).Value = 0D).Throws<InvalidOperationException>();
     }
 
-    /// <summary>Cycles at several depths release every guard and permit a real repaired application.</summary>
+    /// <summary>Cycles at several depths fail after the root definitions seal and before inherited definitions are visited.</summary>
     /// <param name="depth">The inheritance depth.</param>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
@@ -63,16 +63,20 @@ public sealed class StyleSealTraversalTests
     [Arguments(9)]
     [Arguments(32)]
     [Arguments(128)]
-    public async Task DeepCycleFailureLeavesEveryDefinitionRepairable(int depth)
+    public async Task DeepCycleFailureSealsOnlyTheCurrentLocalDefinitions(int depth)
     {
         var styles = CreateChain(depth);
         var root = styles[^1];
         styles[0].BasedOn = root;
         var failure = Capture(root.Seal);
-        var retryable = Array.TrueForAll(styles, static style => !style.IsSealed && !style.Setters.IsSealed && !style.Setters[0].IsSealed);
+        var retryable = !root.IsSealed && root.Setters.IsSealed && root.Setters[0].IsSealed;
         foreach (var style in styles)
         {
-            ((Setter)style.Setters[0]).Value = StyledWidth;
+            if (!ReferenceEquals(style, root))
+            {
+                retryable &= !style.IsSealed && !style.Setters.IsSealed && !style.Setters[0].IsSealed;
+                ((Setter)style.Setters[0]).Value = StyledWidth;
+            }
         }
 
         styles[0].BasedOn = null;
@@ -80,16 +84,16 @@ public sealed class StyleSealTraversalTests
         var sealedGraph = Array.TrueForAll(styles, static style => style.IsSealed && style.Setters.IsSealed && style.Setters[0].IsSealed);
         var element = new FrameworkElement { Style = root };
         await Assert.That(failure is InvalidOperationException && retryable && sealedGraph).IsTrue();
-        await Assert.That(element.Width).IsEqualTo(StyledWidth);
+        await Assert.That(element.Width).IsEqualTo(depth - 1D);
     }
 
-    /// <summary>Sharing real setters and conditions must not look like an ancestry cycle or repeat validation.</summary>
+    /// <summary>Sharing real setters and conditions retains reference identity and validates each setter occurrence.</summary>
     /// <param name="padding">The number of other setters before a shared definition.</param>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
     [Arguments(0)]
     [Arguments(12)]
-    public async Task SharedTriggerDefinitionsValidateOnceAndKeepActualBehavior(int padding)
+    public async Task SharedTriggerDefinitionsValidateEachOccurrenceAndKeepActualBehavior(int padding)
     {
         var validations = 0;
         var property = DependencyProperty.RegisterAttached($"SharedSeal{Guid.NewGuid():N}", typeof(double), typeof(StyleSealTraversalTests), new(0D), _ =>
@@ -125,20 +129,20 @@ public sealed class StyleSealTraversalTests
         var active = Math.Abs(element.Width - TriggerWidth) < double.Epsilon && Equals(element.GetValue(property), StyledWidth);
         element.Height = 0D;
         var inactive = Equals(element.GetValue(property), StyledWidth);
-        await Assert.That(sealValidations).IsEqualTo(1);
+        await Assert.That(sealValidations).IsEqualTo(SharedTriggerCount + NonTriggerSetterOccurrences);
         await Assert.That(identityCalls).IsEqualTo(0);
         await Assert.That(style.IsSealed && inherited.IsSealed && sharedSetter.IsSealed && active && inactive).IsTrue();
         await Assert.That(() => sharedCondition.Value = 0D).Throws<InvalidOperationException>();
     }
 
-    /// <summary>Validation failure preserves its identity and frees the graph while independent sealing remains possible.</summary>
-    /// <param name="padding">The number of ordinary setters in the graph.</param>
+    /// <summary>Setter failure retains earlier sealed siblings while callbacks can seal an inherited style independently.</summary>
+    /// <param name="padding">The number of setters before the failure.</param>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
     [Arguments(0)]
     [Arguments(8)]
     [Arguments(64)]
-    public async Task ThrowingValidatorReentryRollsBackGuardsAndKeepsFreezeSideEffects(int padding)
+    public async Task ThrowingValidatorRetainsCompletedPhasesAndPermitsSetterRepair(int padding)
     {
         Action? validate = null;
         var property = DependencyProperty.RegisterAttached($"ThrowingSeal{Guid.NewGuid():N}", typeof(double), typeof(StyleSealTraversalTests), new(0D), _ =>
@@ -158,42 +162,48 @@ public sealed class StyleSealTraversalTests
 
         var failingSetter = new Setter(property, StyledWidth);
         style.Setters.Add(failingSetter);
+        var untouchedTrigger = new Trigger { Property = FrameworkElement.HeightProperty, Value = TriggerHeight };
+        style.Triggers.Add(untouchedTrigger);
+        var resources = style.Resources;
         var independent = new Style(typeof(FrameworkElement));
         independent.Setters.Add(new Setter(FrameworkElement.WidthProperty, IndependentWidth));
         var original = new InvalidOperationException("The actual seal validator failed.");
-        var blocked = 0;
+        var callbackSawExpectedPhase = false;
         validate = () =>
         {
-            foreach (var change in (Action[])[style.Seal, inherited.Seal, () => brushSetter.Value = Brushes.Blue, () => failingSetter.Value = 0D, style.Setters.Clear])
-            {
-                if (Capture(change) is InvalidOperationException)
-                {
-                    blocked++;
-                }
-            }
-
+            callbackSawExpectedPhase = IsExpectedSetterCallbackPhase(style, inherited, brushSetter, failingSetter, resources);
+            untouchedTrigger.Value = 0D;
+            style.TargetType = typeof(Border);
+            failingSetter.Value = RepairedValue;
+            resources["duringSetter"] = StyledWidth;
+            inherited.Seal();
             independent.Seal();
             throw original;
         };
         var failure = Capture(style.Seal);
         validate = null;
-        var retryable = !style.IsSealed && !inherited.IsSealed && !failingSetter.IsSealed && !brushSetter.IsSealed && !style.Setters.IsSealed;
-        failingSetter.Value = RepairedValue;
+        var partialFailure = HasExpectedPartialFailure(style, inherited, failingSetter, brushSetter, resources);
+
+        await Assert.That(() => style.Setters.Clear()).Throws<InvalidOperationException>();
         style.Seal();
         var element = new Border { Style = style };
-        await Assert.That(ReferenceEquals(failure, original) && retryable && independent.IsSealed && brush.IsFrozen).IsTrue();
-        await Assert.That(blocked).IsEqualTo(BlockedMutations);
-        await Assert.That(ReferenceEquals(element.Background, brush) && Equals(element.GetValue(property), RepairedValue)).IsTrue();
+        await Assert.That(ReferenceEquals(failure, original)).IsTrue();
+        await Assert.That(callbackSawExpectedPhase).IsTrue();
+        await Assert.That(partialFailure).IsTrue();
+        await Assert.That(independent.IsSealed).IsTrue();
+        await Assert.That(brush.IsFrozen).IsTrue();
+        await Assert.That(ReferenceEquals(element.Background, brush)).IsTrue();
+        await Assert.That(element.GetValue(property)).IsEqualTo(RepairedValue);
     }
 
-    /// <summary>Derived value equality must never collapse distinct definitions or active ancestors.</summary>
+    /// <summary>Derived style equality participates in canonical loop detection after local definitions seal.</summary>
     /// <param name="depth">The number of independently identifiable derived styles.</param>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
     [Arguments(8)]
     [Arguments(9)]
     [Arguments(32)]
-    public async Task DerivedStyleValueEqualityDoesNotParticipateInSealing(int depth)
+    public async Task DerivedStyleValueEqualityParticipatesInLoopDetection(int depth)
     {
         var inherited = new Style(typeof(FrameworkElement));
         var styles = new IdentityStyle[depth];
@@ -205,9 +215,51 @@ public sealed class StyleSealTraversalTests
             inherited = style;
         }
 
-        styles[^1].Seal();
-        var coherent = Array.TrueForAll(styles, static style => style.IsSealed && style.Setters[0].IsSealed && style.EqualityCalls == 0 && style.HashCalls == 0);
+        await Assert.That(() => styles[^1].Seal()).Throws<InvalidOperationException>();
+        var coherent = Array.TrueForAll(styles, static style => !style.IsSealed && style.HashCalls == 0);
         await Assert.That(coherent).IsTrue();
+        await Assert.That(styles[^1].Setters[0].IsSealed).IsTrue();
+        await Assert.That(styles[^1].EqualityCalls).IsEqualTo(1);
+        for (var index = 0; index < depth - 1; index++)
+        {
+            await Assert.That(styles[index].Setters[0].IsSealed).IsFalse();
+            await Assert.That(styles[index].EqualityCalls).IsEqualTo(0);
+        }
+    }
+
+    /// <summary>Checks the source phase visible from a failing setter validator.</summary>
+    /// <param name="style">The containing style.</param>
+    /// <param name="inherited">The base style not yet visited.</param>
+    /// <param name="brushSetter">The inherited setter not yet visited.</param>
+    /// <param name="failingSetter">The setter currently validating.</param>
+    /// <param name="resources">The dictionary whose phase has not started.</param>
+    /// <returns>Whether only the containing setter collection has sealed.</returns>
+    private static bool IsExpectedSetterCallbackPhase(Style style, Style inherited, Setter brushSetter, Setter failingSetter, ResourceDictionary resources) =>
+        !style.IsSealed && !inherited.IsSealed && !brushSetter.IsSealed && !failingSetter.IsSealed && style.Setters.IsSealed && !resources.IsReadOnly;
+
+    /// <summary>Checks completed and untouched definitions after the validator throws.</summary>
+    /// <param name="style">The containing style.</param>
+    /// <param name="inherited">The independently sealed inherited style.</param>
+    /// <param name="failingSetter">The setter whose validation failed.</param>
+    /// <param name="brushSetter">The completed inherited setter.</param>
+    /// <param name="resources">The dictionary not yet sealed.</param>
+    /// <returns>Whether completed phases persist and later phases remain mutable.</returns>
+    private static bool HasExpectedPartialFailure(Style style, Style inherited, SetterBase failingSetter, SetterBase brushSetter, ResourceDictionary resources)
+    {
+        if (style.IsSealed || !inherited.IsSealed || failingSetter.IsSealed || !brushSetter.IsSealed || !style.Setters.IsSealed || resources.IsReadOnly)
+        {
+            return false;
+        }
+
+        foreach (var definition in style.Setters)
+        {
+            if (!ReferenceEquals(definition, failingSetter) && !definition.IsSealed)
+            {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     /// <summary>Builds independent definitions at every inheritance level.</summary>

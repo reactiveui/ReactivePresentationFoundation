@@ -10,10 +10,19 @@ namespace System.Windows;
 [Localizability(LocalizationCategory.Ignore)]
 [Markup.ContentProperty(nameof(Setters))]
 [Markup.DictionaryKeyProperty(nameof(TargetType))]
-public partial class Style : Threading.DispatcherObject, IStyleSealable
+public partial class Style : Threading.DispatcherObject
 {
-    /// <summary>Rejects mutation while validation callbacks inspect the guarded graph.</summary>
-    private bool _sealing;
+    /// <summary>Stores inheritance without forcing ambient getter access.</summary>
+    private Style? _basedOn;
+
+    /// <summary>Stores the published immutable state.</summary>
+    private bool _sealed;
+
+    /// <summary>Stores setters only after their first use.</summary>
+    private SetterBaseCollection? _setters;
+
+    /// <summary>Stores triggers only after their first use.</summary>
+    private TriggerCollection? _triggers;
 
     /// <summary>Initializes a new instance of the <see cref = "Style"/> class.</summary>
     public Style()
@@ -61,7 +70,7 @@ public partial class Style : Threading.DispatcherObject, IStyleSealable
         get
         {
             VerifyAccess();
-            return field;
+            return _basedOn;
         }
         set
         {
@@ -71,39 +80,49 @@ public partial class Style : Threading.DispatcherObject, IStyleSealable
                 throw new ArgumentException("A Style cannot be based on itself.");
             }
 
-            field = value;
+            _basedOn = value;
             ResourceDictionary.AdvanceVersion();
         }
     }
 
     /// <summary>Gets property setters in application order.</summary>
-    [field: MaybeNull]
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Content)]
     public SetterBaseCollection Setters
     {
         get
         {
             VerifyAccess();
-            return field ??= new(this);
+            return _setters ?? CreateSetters();
         }
     }
 
     /// <summary>Gets whether this style is immutable and available to other threads.</summary>
-    public bool IsSealed { get; private set; }
+    public bool IsSealed
+    {
+        get
+        {
+            VerifyAccess();
+            return _sealed;
+        }
+    }
 
     /// <summary>Gets the triggers evaluated after style setters.</summary>
-    [field: MaybeNull]
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Content)]
     public TriggerCollection Triggers
     {
         get
         {
             VerifyAccess();
-            return field ??= new(this);
+            return _triggers ?? CreateTriggers();
         }
     }
 
-    /// <summary>Validates and seals the inheritance, setter and trigger definition graph.</summary>
+    /// <summary>Seals local definitions, inheritance and resources before publishing immutable style state.</summary>
+    /// <remarks>
+    /// Local setter and trigger collections become immutable before their children are sealed.
+    /// A failure preserves all completed phases, including sealed children and read-only resources.
+    /// The style itself becomes sealed and loses dispatcher affinity only after shared validation succeeds.
+    /// </remarks>
     public void Seal()
     {
         VerifyAccess();
@@ -112,7 +131,6 @@ public partial class Style : Threading.DispatcherObject, IStyleSealable
             return;
         }
 
-        CheckMutable();
         new StyleSealContext().Seal(this);
     }
 
@@ -167,16 +185,16 @@ public partial class Style : Threading.DispatcherObject, IStyleSealable
         _ = visited.Remove(this);
     }
 
-    /// <summary>Rejects immutable or in-progress definition changes.</summary>
+    /// <summary>Rejects immutable definition changes and foreign thread access.</summary>
     internal void CheckMutable()
     {
         VerifyAccess();
-        if (!IsSealed && !_sealing)
+        if (!IsSealed)
         {
             return;
         }
 
-        throw new InvalidOperationException("A sealed style cannot be changed.");
+        throw new InvalidOperationException("After a 'Style' is in use (sealed), it cannot be modified.");
     }
 
     /// <summary>Validates a private template trigger container without imposing the Style sealing lifecycle.</summary>
@@ -190,50 +208,43 @@ public partial class Style : Threading.DispatcherObject, IStyleSealable
         }
     }
 
-    /// <inheritdoc/>
-    bool IStyleSealable.IsSealed => IsSealed;
-
-    /// <inheritdoc/>
-    void IStyleSealable.PrepareSeal(StyleSealContext context)
-    {
-        CheckMutable();
-        _sealing = true;
-        context.Track(this);
-        if (BasedOn is { } inherited)
-        {
-            context.VisitStyle(inherited);
-        }
-
-        context.Visit(Setters);
-        context.Visit(Triggers);
-    }
-
-    /// <inheritdoc/>
-    void IStyleSealable.ValidateSeal()
+    /// <summary>Validates the target, then seals local setters and triggers in source order.</summary>
+    /// <param name="context">The sequential sealing operation.</param>
+    internal void SealDefinitions(StyleSealContext context)
     {
         ValidateDeclaredTarget();
-
-        foreach (var definition in Setters)
+        if (_setters is not null)
         {
-            ValidateSetterTarget(RequireSetter(definition));
+            context.Visit(_setters);
         }
 
-        foreach (var trigger in Triggers)
-        {
-            ValidateTrigger(trigger, false);
-        }
-    }
-
-    /// <inheritdoc/>
-    void IStyleSealable.FinishSeal(bool success)
-    {
-        _sealing = false;
-        IsSealed = success;
-        if (!success)
+        if (_triggers is null)
         {
             return;
         }
 
+        context.Visit(_triggers);
+    }
+
+    /// <summary>Seals resources and validates portable shared tables before publishing the sealed style.</summary>
+    internal void CompleteSeal()
+    {
+        if (_resources is not null)
+        {
+            _resources.IsReadOnly = true;
+        }
+
+        ProcessSetterDefinitions();
+
+        if (_triggers is not null)
+        {
+            foreach (var trigger in _triggers)
+            {
+                ValidateTrigger(trigger, false);
+            }
+        }
+
+        _sealed = true;
         DetachFromDispatcher();
     }
 
@@ -278,7 +289,7 @@ public partial class Style : Threading.DispatcherObject, IStyleSealable
         }
     }
 
-    /// <summary>Rejects named targets in ordinary styles before they can become immutable.</summary>
+    /// <summary>Rejects named targets in ordinary styles while building shared style tables.</summary>
     /// <param name="setter">The property setter.</param>
     private static void ValidateSetterTarget(Setter setter)
     {
@@ -324,6 +335,46 @@ public partial class Style : Threading.DispatcherObject, IStyleSealable
         }
 
         throw new ArgumentException($"'{value.Name}' type must derive from FrameworkElement or FrameworkContentElement.");
+    }
+
+    /// <summary>Materializes setters before sealing them so callbacks observe the same collection.</summary>
+    /// <returns>The materialized setter collection.</returns>
+    private SetterBaseCollection CreateSetters()
+    {
+        _setters = new(this);
+        if (IsSealed)
+        {
+            new StyleSealContext().Visit(_setters);
+        }
+
+        return _setters;
+    }
+
+    /// <summary>Materializes triggers before sealing them so callbacks observe the same collection.</summary>
+    /// <returns>The materialized trigger collection.</returns>
+    private TriggerCollection CreateTriggers()
+    {
+        _triggers = new(this);
+        if (IsSealed)
+        {
+            new StyleSealContext().Visit(_triggers);
+        }
+
+        return _triggers;
+    }
+
+    /// <summary>Repeats setter sealing during shared-table processing over the live inheritance chain.</summary>
+    private void ProcessSetterDefinitions()
+    {
+        var context = new StyleSealContext();
+        for (Style? current = this; current is not null; current = current._basedOn)
+        {
+            context.Visit(current.Setters);
+            foreach (var definition in current.Setters)
+            {
+                ValidateSetterTarget(RequireSetter(definition));
+            }
+        }
     }
 
     /// <summary>Checks the supported target family and inherited target relationship before sealing.</summary>

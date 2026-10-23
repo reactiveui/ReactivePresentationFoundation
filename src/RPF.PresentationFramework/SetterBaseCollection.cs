@@ -1,6 +1,9 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+// Adapted from dotnet/wpf SetterBaseCollection.cs at commit 4726a1a94599e1c2aa090f5326e2ca930f016c7d.
+// Licensed to the .NET Foundation under one or more agreements.
+// The .NET Foundation licenses this file to you under the MIT license.
 namespace System.Windows;
 
 /// <summary>Stores property setters and becomes immutable with its owning style.</summary>
@@ -8,9 +11,6 @@ public sealed class SetterBaseCollection : Collection<SetterBase>, IStyleSealabl
 {
     /// <summary>Checks mutable style ownership without retaining any styled element.</summary>
     private readonly Style? _owner;
-
-    /// <summary>Rejects edits during seal validation.</summary>
-    private bool _sealing;
 
     /// <summary>Initializes a new instance of the <see cref="SetterBaseCollection"/> class.</summary>
     public SetterBaseCollection()
@@ -59,37 +59,20 @@ public sealed class SetterBaseCollection : Collection<SetterBase>, IStyleSealabl
     }
 
     /// <inheritdoc/>
-    bool IStyleSealable.IsSealed => IsSealed;
-
-    /// <inheritdoc/>
-    void IStyleSealable.PrepareSeal(StyleSealContext context)
+    void IStyleSealable.Seal(StyleSealContext context)
     {
-        CheckMutable();
-        _sealing = true;
-        context.Track(this);
+        IsSealed = true;
         foreach (var setter in this)
         {
             context.Visit(setter);
         }
     }
 
-    /// <inheritdoc/>
-    void IStyleSealable.ValidateSeal()
-    {
-    }
-
-    /// <inheritdoc/>
-    void IStyleSealable.FinishSeal(bool success)
-    {
-        IsSealed = success;
-        _sealing = false;
-    }
-
     /// <summary>Rejects immutable edits and foreign mutable-owner access.</summary>
     private void CheckMutable()
     {
         _owner?.VerifyAccess();
-        if (!IsSealed && !_sealing)
+        if (!IsSealed)
         {
             return;
         }

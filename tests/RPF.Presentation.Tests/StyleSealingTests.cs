@@ -116,12 +116,12 @@ public sealed class StyleSealingTests
         {
             style.Seal();
         }
-        catch (InvalidOperationException failure)
+        catch (ArgumentException failure)
         {
             incomplete = failure;
         }
 
-        var mutableAfterFailure = !style.IsSealed && !style.Setters.IsSealed && !setter.IsSealed;
+        var mutableAfterFailure = !style.IsSealed && style.Setters.IsSealed && !setter.IsSealed;
         setter.Property = FrameworkElement.WidthProperty;
         setter.Value = StyledWidth;
         style.Seal();
@@ -136,12 +136,11 @@ public sealed class StyleSealingTests
         await Assert.That(static () => new SetterBaseCollection().Add(null!)).Throws<ArgumentNullException>();
     }
 
-    /// <summary>User value validation cannot edit or recursively seal a partially checked graph.</summary>
+    /// <summary>Callbacks observe the current collection phase while the setter and style remain mutable.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    public async Task ValidatorReentryAndExactFailuresLeaveTheGraphRetryable()
+    public async Task ValidatorReentryObservesSequentialMutationGuards()
     {
-        const int ExpectedBlockedEdits = 3;
         Action? validate = null;
         var property = DependencyProperty.Register("GuardedSetterProbe", typeof(double), typeof(StyleSealingTests), new(0D), _ =>
         {
@@ -163,30 +162,35 @@ public sealed class StyleSealingTests
             actual = error;
         }
 
-        var blockedEdits = 0;
-        Action[] mutations = [() => setter.Value = 0D, style.Setters.Clear, style.Seal];
+        var collectionBlocked = false;
+        var callbackSawMutableDefinitions = false;
         validate = () =>
         {
-            foreach (var mutation in mutations)
+            validate = null;
+            callbackSawMutableDefinitions = !style.IsSealed && !setter.IsSealed;
+            setter.Value = 0D;
+            style.TargetType = typeof(FrameworkElement);
+            style.Resources["duringSetter"] = StyledWidth;
+            try
             {
-                try
-                {
-                    mutation();
-                }
-                catch (InvalidOperationException)
-                {
-                    blockedEdits++;
-                }
+                style.Setters.Clear();
             }
+            catch (InvalidOperationException)
+            {
+                collectionBlocked = true;
+            }
+
+            // Bound recursive entry explicitly; Style.Seal has no graph-wide reentry guard.
+            style.Seal();
         };
         style.Seal();
         await Assert.That(ReferenceEquals(actual, failure)).IsTrue();
-        await Assert.That(blockedEdits).IsEqualTo(ExpectedBlockedEdits);
-        await Assert.That(style.IsSealed && setter.IsSealed).IsTrue();
-        await Assert.That(setter.Value).IsEqualTo(StyledWidth);
+        await Assert.That(collectionBlocked && callbackSawMutableDefinitions).IsTrue();
+        await Assert.That(style.IsSealed && setter.IsSealed && style.Resources.IsReadOnly).IsTrue();
+        await Assert.That(setter.Value).IsEqualTo(0D);
     }
 
-    /// <summary>Invalid inheritance and target declarations cannot leave a partially sealed graph.</summary>
+    /// <summary>Cycle failures leave styles mutable while retaining any completed collection phases.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
     public async Task FailedGraphValidationCanBeCorrectedBeforeApplication()
@@ -329,40 +333,22 @@ public sealed class StyleSealingTests
         await Assert.That(ReferenceEquals(second.GetValue(property), literal)).IsTrue();
     }
 
-    /// <summary>An inactive style trigger must reject a named setter before sealing, allowing repair and retry.</summary>
+    /// <summary>Shared-table validation fails after trigger setters and resources have become immutable.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    public async Task InactiveStyleTriggerNamedSetterIsRejectedBeforeSealingAndCanBeRepaired()
+    public async Task NamedTriggerTargetFailureRetainsCompletedSealingPhases()
     {
         var setter = new Setter(FrameworkElement.WidthProperty, TriggerWidth, "templatePart");
         var trigger = new Trigger { Property = FrameworkElement.HeightProperty, Value = StyledWidth };
         trigger.Setters.Add(setter);
         var style = new Style(typeof(FrameworkElement));
-        style.Setters.Add(new Setter(FrameworkElement.WidthProperty, StyledWidth));
         style.Triggers.Add(trigger);
-        Exception? failure = null;
-        try
-        {
-            style.Seal();
-        }
-        catch (InvalidOperationException error)
-        {
-            failure = error;
-        }
-
-        var retryable = !style.IsSealed && !setter.IsSealed && !trigger.Setters.IsSealed;
-        setter.TargetName = null;
-        style.Seal();
-        var element = new FrameworkElement { Style = style };
-        var inactive = element.Width;
-        element.Height = StyledWidth;
-        var active = element.Width;
-        element.Height = 0;
-        var restored = element.Width;
-        await Assert.That(failure is not null && retryable).IsTrue();
-        await Assert.That(inactive).IsEqualTo(StyledWidth);
-        await Assert.That(active).IsEqualTo(TriggerWidth);
-        await Assert.That(restored).IsEqualTo(StyledWidth);
+        var resources = style.Resources;
+        await Assert.That(() => style.Seal()).Throws<InvalidOperationException>();
+        await Assert.That(!style.IsSealed && setter.IsSealed && trigger.Setters.IsSealed && resources.IsReadOnly).IsTrue();
+        await Assert.That(() => setter.TargetName = null).Throws<InvalidOperationException>();
+        await Assert.That(() => trigger.Setters.Clear()).Throws<InvalidOperationException>();
+        await Assert.That(() => style.Seal()).Throws<InvalidOperationException>();
     }
 
     /// <summary>Mutable template definitions must recheck unsupported expressions when an inactive trigger activates.</summary>

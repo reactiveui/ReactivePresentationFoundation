@@ -5,7 +5,7 @@ using System.Windows.Documents;
 
 namespace RPF.Presentation.Tests;
 
-/// <summary>Exercises application graphs whose distinct style nodes deliberately compare equal.</summary>
+/// <summary>Exercises style application while observing canonical equality calls during sealing.</summary>
 [NotInParallel]
 public sealed class StyleApplicationIdentityTests
 {
@@ -30,7 +30,7 @@ public sealed class StyleApplicationIdentityTests
     /// <summary>The width assigned above all style layers.</summary>
     private const double LocalWidth = 99D;
 
-    /// <summary>Explicit application must compose distinct inherited nodes instead of inventing a cycle.</summary>
+    /// <summary>Explicit application composes inherited nodes after canonical loop checks.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
     public async Task ExplicitApplicationUsesReferenceIdentityAndActualInheritance()
@@ -47,13 +47,13 @@ public sealed class StyleApplicationIdentityTests
         await Assert.That(derivedWidth).IsEqualTo(DerivedValue);
         await Assert.That(localWidth).IsEqualTo(LocalWidth);
         await Assert.That(restoredWidth).IsEqualTo(DerivedValue);
-        await Assert.That(inherited.IsSealed && style.IsSealed && HasNoGraphEqualityCalls(inherited, style)).IsTrue();
+        await Assert.That(inherited.IsSealed && style.IsSealed && HasCanonicalSealingEqualityCalls(inherited, style)).IsTrue();
     }
 
-    /// <summary>Implicit selection and later resource refresh reuse an identity path independently of explicit preflight.</summary>
+    /// <summary>Implicit selection and resource refresh preserve inherited values without repeating loop checks.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    public async Task ImplicitResourceRefreshKeepsDistinctEqualStyleNodes()
+    public async Task ImplicitResourceRefreshKeepsDistinctStyleNodes()
     {
         var (inherited, style) = CreateElementStyles(typeof(Border));
         var element = new Border();
@@ -67,7 +67,7 @@ public sealed class StyleApplicationIdentityTests
         await Assert.That(initial).IsEqualTo(DerivedValue);
         await Assert.That(refreshed).IsEqualTo(DerivedValue);
         await Assert.That(height).IsEqualTo(BaseHeight);
-        await Assert.That(retired && HasNoGraphEqualityCalls(inherited, style)).IsTrue();
+        await Assert.That(retired && HasCanonicalSealingEqualityCalls(inherited, style)).IsTrue();
     }
 
     /// <summary>Default/theme collection, trigger refresh, local masking and observation retirement retain actual precedence.</summary>
@@ -106,7 +106,7 @@ public sealed class StyleApplicationIdentityTests
         await Assert.That(local).IsEqualTo(LocalWidth);
         await Assert.That(unmasked).IsEqualTo(DerivedTriggerWidth);
         await Assert.That(inactive).IsEqualTo(DerivedValue);
-        await Assert.That(themePreserved && retired && HasNoGraphEqualityCalls(inherited, style)).IsTrue();
+        await Assert.That(themePreserved && retired && HasCanonicalSealingEqualityCalls(inherited, style)).IsTrue();
     }
 
     /// <summary>Framework content uses its independent explicit-style preflight and retains actual inherited formatting.</summary>
@@ -114,10 +114,10 @@ public sealed class StyleApplicationIdentityTests
     [Test]
     public async Task ContentApplicationComposesBaseAndDerivedValuesAndClearsThem()
     {
-        var inherited = new EqualStyle(typeof(Run));
+        var inherited = new ObservedStyle(typeof(Run));
         inherited.Setters.Add(new Setter(TextElement.FontSizeProperty, BaseValue));
         inherited.Setters.Add(new Setter(TextElement.ForegroundProperty, Brushes.Red));
-        var style = new EqualStyle(typeof(Run)) { BasedOn = inherited };
+        var style = new ObservedStyle(typeof(Run)) { BasedOn = inherited };
         style.Setters.Add(new Setter(TextElement.FontSizeProperty, DerivedValue));
         var element = new Run("identity");
         var originalFontSize = element.FontSize;
@@ -128,7 +128,7 @@ public sealed class StyleApplicationIdentityTests
         element.ClearValue(FrameworkContentElement.StyleProperty);
         var restored = Math.Abs(element.FontSize - originalFontSize) < double.Epsilon && ReferenceEquals(element.Foreground, originalForeground);
         await Assert.That(fontSize).IsEqualTo(DerivedValue);
-        await Assert.That(inheritedForeground && restored && inherited.IsSealed && style.IsSealed && HasNoGraphEqualityCalls(inherited, style)).IsTrue();
+        await Assert.That(inheritedForeground && restored && inherited.IsSealed && style.IsSealed && HasCanonicalSealingEqualityCalls(inherited, style)).IsTrue();
     }
 
     /// <summary>A genuine reference cycle remains invalid before any local style is replaced.</summary>
@@ -151,9 +151,14 @@ public sealed class StyleApplicationIdentityTests
             failure = error;
         }
 
-        var rejected = failure is InvalidOperationException && ReferenceEquals(element.Style, previous) && !inherited.IsSealed && !style.IsSealed;
+        var rejected = failure is InvalidOperationException && ReferenceEquals(element.Style, previous) &&
+            !inherited.IsSealed && !style.IsSealed && style.Setters.IsSealed &&
+            !inherited.Setters.IsSealed && style.Setters[0].IsSealed && !inherited.Setters[0].IsSealed;
         inherited.BasedOn = null;
-        await Assert.That(rejected && HasNoGraphEqualityCalls(inherited, style)).IsTrue();
+        await Assert.That(rejected).IsTrue();
+        await Assert.That(inherited.HashCalls + style.HashCalls).IsEqualTo(0);
+        await Assert.That(inherited.DifferentStyleEqualityCalls).IsEqualTo(1);
+        await Assert.That(style.DifferentStyleEqualityCalls).IsEqualTo(1);
         await Assert.That(element.Width).IsEqualTo(BaseValue);
     }
 
@@ -184,26 +189,26 @@ public sealed class StyleApplicationIdentityTests
     /// <summary>Builds different nodes with both inherited and overridden public property values.</summary>
     /// <param name="type">The actual target type.</param>
     /// <returns>The actual base and derived style definitions.</returns>
-    private static (EqualStyle Inherited, EqualStyle Style) CreateElementStyles(Type type)
+    private static (ObservedStyle Inherited, ObservedStyle Style) CreateElementStyles(Type type)
     {
-        var inherited = new EqualStyle(type);
+        var inherited = new ObservedStyle(type);
         inherited.Setters.Add(new Setter(FrameworkElement.WidthProperty, BaseValue));
         inherited.Setters.Add(new Setter(FrameworkElement.HeightProperty, BaseHeight));
-        var style = new EqualStyle(type) { BasedOn = inherited };
+        var style = new ObservedStyle(type) { BasedOn = inherited };
         style.Setters.Add(new Setter(FrameworkElement.WidthProperty, DerivedValue));
         return (inherited, style);
     }
 
-    /// <summary>Allows legitimate DP self-equality while rejecting cross-reference graph equality and user hashing.</summary>
+    /// <summary>Checks the one derived-to-base equality comparison made by canonical loop detection.</summary>
     /// <param name="inherited">The base style.</param>
     /// <param name="style">The derived style.</param>
-    /// <returns>Whether no user equality was used to identify graph nodes.</returns>
-    private static bool HasNoGraphEqualityCalls(EqualStyle inherited, EqualStyle style) =>
-        inherited.HashCalls == 0 && style.HashCalls == 0 && inherited.DifferentStyleEqualityCalls == 0 && style.DifferentStyleEqualityCalls == 0;
+    /// <returns>Whether sealing alone performed the expected equality comparison without hashing.</returns>
+    private static bool HasCanonicalSealingEqualityCalls(ObservedStyle inherited, ObservedStyle style) =>
+        inherited.HashCalls == 0 && style.HashCalls == 0 && inherited.DifferentStyleEqualityCalls == 0 && style.DifferentStyleEqualityCalls == 1;
 
-    /// <summary>Supplies legal colliding value equality for otherwise distinct style definitions.</summary>
+    /// <summary>Observes equality and colliding hashes while preserving reference comparisons.</summary>
     /// <param name="type">The target element or content type.</param>
-    private sealed class EqualStyle(Type type) : Style(type)
+    private sealed class ObservedStyle(Type type) : Style(type)
     {
         /// <summary>Gets observed virtual user hash calls.</summary>
         internal int HashCalls { get; private set; }
@@ -219,7 +224,7 @@ public sealed class StyleApplicationIdentityTests
                 DifferentStyleEqualityCalls++;
             }
 
-            return obj is Style;
+            return ReferenceEquals(this, obj);
         }
 
         /// <inheritdoc/>

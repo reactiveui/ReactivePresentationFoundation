@@ -29,4 +29,7 @@ public class DataTrigger : TriggerBase
             ResourceDictionary.AdvanceVersion();
         }
     }
+
+    /// <inheritdoc/>
+    internal override void SealAfterSetters() => StyleSealContext.SealValue(Value);
 }

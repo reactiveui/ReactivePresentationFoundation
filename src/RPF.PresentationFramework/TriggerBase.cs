@@ -1,6 +1,9 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+// Adapted from dotnet/wpf Trigger.cs, DataTrigger.cs and TriggerBase.cs at commit 4726a1a94599e1c2aa090f5326e2ca930f016c7d.
+// Licensed to the .NET Foundation under one or more agreements.
+// The .NET Foundation licenses this file to you under the MIT license.
 namespace System.Windows;
 
 /// <summary>Defines setters applied while a trigger is active.</summary>
@@ -9,19 +12,13 @@ public class TriggerBase : IStyleSealable
     /// <summary>Rejects edits after the owning style has been sealed.</summary>
     private bool _sealed;
 
-    /// <summary>Rejects edits while validators inspect the graph.</summary>
-    private bool _sealing;
-
     /// <summary>Gets the setters applied when the conditions match.</summary>
     public SetterBaseCollection Setters { get; } = [];
-
-    /// <inheritdoc/>
-    bool IStyleSealable.IsSealed => _sealed;
 
     /// <summary>Rejects structural changes during or after sealing.</summary>
     internal void CheckMutable()
     {
-        if (!_sealed && !_sealing)
+        if (!_sealed)
         {
             return;
         }
@@ -35,25 +32,28 @@ public class TriggerBase : IStyleSealable
     {
     }
 
-    /// <inheritdoc/>
-    void IStyleSealable.PrepareSeal(StyleSealContext context)
+    /// <summary>Performs type-specific work before setter collections seal.</summary>
+    internal virtual void SealBeforeSetters()
     {
-        CheckMutable();
-        _sealing = true;
-        context.Track(this);
+    }
+
+    /// <summary>Performs type-specific work after setter collections seal.</summary>
+    internal virtual void SealAfterSetters()
+    {
+    }
+
+    /// <inheritdoc/>
+    void IStyleSealable.Seal(StyleSealContext context)
+    {
+        if (_sealed)
+        {
+            return;
+        }
+
+        SealBeforeSetters();
         context.Visit(Setters);
+        SealAfterSetters();
         PrepareChildren(context);
-    }
-
-    /// <inheritdoc/>
-    void IStyleSealable.ValidateSeal()
-    {
-    }
-
-    /// <inheritdoc/>
-    void IStyleSealable.FinishSeal(bool success)
-    {
-        _sealed = success;
-        _sealing = false;
+        _sealed = true;
     }
 }

@@ -29,4 +29,15 @@ public class Trigger : TriggerBase
             ResourceDictionary.AdvanceVersion();
         }
     }
+
+    /// <inheritdoc/>
+    internal override void SealBeforeSetters()
+    {
+        if (Property?.IsValidValue(Value) == false)
+        {
+            throw new InvalidOperationException("A trigger value is invalid for the dependency property.");
+        }
+
+        StyleSealContext.SealValue(Value);
+    }
 }
