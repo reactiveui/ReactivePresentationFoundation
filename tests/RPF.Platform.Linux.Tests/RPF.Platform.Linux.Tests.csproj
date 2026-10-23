@@ -9,7 +9,7 @@
     <PackageReference Include="TUnit" />
     <PackageReference Include="Microsoft.Testing.Extensions.CodeCoverage" />
     <Using Include="RPF.Platform.Linux" />
-    <Using Include="RPF.Platform.Rust" />
+    <Using Include="RPF.Platform" />
     <Using Include="RPF.Presentation" />
     <Using Include="System.Windows" />
     <Using Include="System.Windows.Controls" />

@@ -41,7 +41,7 @@ internal static class Program
         var originalFactory = PresentationRuntime.HostFactory ?? throw new InvalidOperationException("Native bootstrap did not register a host factory.");
         var factory = new RetainingHostFactory(originalFactory);
         PresentationRuntime.HostFactory = factory;
-        using var provider = new RustViewportProvider();
+        using var provider = new SoftwareViewportProvider();
         ViewportServices.Provider = provider;
         var application = new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
         PresentationRuntime.ActivateApplication(application);
@@ -50,7 +50,7 @@ internal static class Program
         {
             scene.Window.Show();
             var host = factory.Host ?? throw new InvalidOperationException("Showing the real window did not create a native host.");
-            ProbeChecks.Require(ReferenceEquals(scene.Window.NativeHost, host), "Window.NativeHost is not the original RustWpfWindow.");
+            ProbeChecks.Require(ReferenceEquals(scene.Window.NativeHost, host), "Window.NativeHost is not the original PlatformWpfWindow.");
             Observe(directory, acknowledged, provider, application, scene, host);
         }
         finally
@@ -69,7 +69,7 @@ internal static class Program
     /// <param name="application">The genuine application owning the shown window.</param>
     /// <param name="scene">The actual displayed tree.</param>
     /// <param name="host">The actual retained native host.</param>
-    private static void Observe(string directory, bool acknowledged, RustViewportProvider provider, Application application, ProbeScene scene, RustWpfWindow host)
+    private static void Observe(string directory, bool acknowledged, SoftwareViewportProvider provider, Application application, ProbeScene scene, PlatformWpfWindow host)
     {
         var source = scene.GetSource();
         var context = new ProbeContext(directory, acknowledged, provider, application, scene, host);
@@ -185,7 +185,7 @@ internal static class Program
         /// <param name="application">The genuine application.</param>
         /// <param name="scene">The displayed tree.</param>
         /// <param name="host">The original native host.</param>
-        internal ProbeContext(string directory, bool acknowledged, RustViewportProvider provider, Application application, ProbeScene scene, RustWpfWindow host)
+        internal ProbeContext(string directory, bool acknowledged, SoftwareViewportProvider provider, Application application, ProbeScene scene, PlatformWpfWindow host)
         {
             Directory = directory;
             Acknowledged = acknowledged;
@@ -203,7 +203,7 @@ internal static class Program
         internal bool Acknowledged { get; }
 
         /// <summary>Gets the actual native provider.</summary>
-        internal RustViewportProvider Provider { get; }
+        internal SoftwareViewportProvider Provider { get; }
 
         /// <summary>Gets the genuine application.</summary>
         internal Application Application { get; }
@@ -212,7 +212,7 @@ internal static class Program
         internal ProbeScene Scene { get; }
 
         /// <summary>Gets the original native host.</summary>
-        internal RustWpfWindow Host { get; }
+        internal PlatformWpfWindow Host { get; }
 
         /// <summary>Gets the owner dispatcher and actual host pump.</summary>
         internal OwnerLoop Loop { get; }
@@ -237,8 +237,8 @@ internal static class Program
             IViewportFrameLease first,
             IViewportFrameLease moved,
             int retirementsBeforeClose,
-            RustViewportStatistics baselineStatistics,
-            RustViewportStatistics movedStatistics)
+            SoftwareViewportStatistics baselineStatistics,
+            SoftwareViewportStatistics movedStatistics)
         {
             First = first;
             Moved = moved;
@@ -257,10 +257,10 @@ internal static class Program
         internal int RetirementsBeforeClose { get; }
 
         /// <summary>Gets the actual baseline native statistics sample.</summary>
-        internal RustViewportStatistics BaselineStatistics { get; }
+        internal SoftwareViewportStatistics BaselineStatistics { get; }
 
         /// <summary>Gets the actual camera native statistics sample.</summary>
-        internal RustViewportStatistics MovedStatistics { get; }
+        internal SoftwareViewportStatistics MovedStatistics { get; }
     }
 
     /// <summary>Holds live callback counts on the owning dispatcher, avoiding assumptions about inlined event dispatch.</summary>

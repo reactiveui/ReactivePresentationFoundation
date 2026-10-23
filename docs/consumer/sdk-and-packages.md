@@ -17,8 +17,8 @@ These options are implemented in [Sdk.props](../../src/RPF.Sdk/Sdk/Sdk.props) an
 | `RPFEnableLinuxDbus` | Off; `true` opts in | Adds managed `RPF.Linux.DBus` to portable applications or libraries, including headless projects; connections open only on Linux. See [Linux D-Bus](../linux-dbus.md). |
 | `RPFEnableLinuxAtSpi` | Off; `true` opts in | Adds managed `RPF.Linux.AtSpi` (and `RPF.Accessibility`) to portable applications. It serves the automation tree to Linux screen readers once the application calls `AtSpiBridgeWatcher.WatchAsync` or `AtSpiBridge.StartAsync`. See [Linux accessibility](../linux-atspi.md). |
 | `RPFEnableWebBrowser` | `true`; `false` opts out for portable executables | Adds the lazy default `RPF.Browser.Servo` provider; external engine deployment remains separate |
-| `RPFEnableMedia` | `true` for portable executables; `false` opts out | Adds the lazy default `RPF.Media.Rust` provider |
-| `RPFEnableViewport3D` | `true` for portable executables; `false` opts out | Adds the lazy default `RPF.Viewport.Rust` provider |
+| `RPFEnableMedia` | `true` for portable executables; `false` opts out | Adds the lazy default `RPF.Media` provider |
+| `RPFEnableViewport3D` | `true` for portable executables; `false` opts out | Adds the lazy default `RPF.Viewport` provider |
 | `RPFOptionalNativeAssetsRoot` | Unset | Explicit reviewed native engine root (for example Servo) with direct RID subdirectories |
 | `RPFOptionalNativeNoticesRoot` | Required with an optional engine root | Configuration-specific notices and provenance copied under `licenses/optional-native` |
 | `RPFOptionalNativeDependency` item | None | Explicit additional native dependencies for the selected payload |
@@ -50,7 +50,7 @@ The vendor names are illustrative, not packages provided by RPF. Supply real com
 | --- | --- |
 | Native Windows app/library | `RPF.Reactive` alongside Microsoft WPF |
 | Portable app/library (migrated foundation source) | `RPF.PresentationFramework`, `RPF.Reactive`, `RPF.System.Xaml`, `RPF.Input.Manipulations`, `RPF.WindowsBase.Canonical`, `RPF.WindowsBase.Facade` |
-| Portable `Exe` / `WinExe`, additionally | `RPF.Wpf.Skia`, `RPF.Platform.Rust`, `RPF.Wpf.Compatibility`, `RPF.Baml`; `RPF.Browser.Servo`, `RPF.Media.Rust` and `RPF.Viewport.Rust` unless opted out; `RPF.Native` only when opted in |
+| Portable `Exe` / `WinExe`, additionally | `RPF.Wpf.Skia`, `RPF.Platform`, `RPF.Wpf.Compatibility`, `RPF.Baml`; `RPF.Browser.Servo`, `RPF.Media` and `RPF.Viewport` unless opted out; `RPF.Native` only when opted in |
 
 [RPF.Ribbon](../../src/RPF.Ribbon/README.md) is an optional explicit package for `RibbonControlLength`, `RibbonControlLengthConverter` and `RibbonControlLengthUnitType` in the canonical `System.Windows.Controls.Ribbon` assembly. Add it at the matching artifact version through `RPFPortablePackageReference` for a project that selects both backends, or a `PackageReference` in a portable-only/headless project. The SDK does not add it automatically. Ribbon controls, layout, rendering, resources and themes remain unsupported.
 

@@ -1,6 +1,6 @@
 # Desktop media
 
-RPF plays local audio and video files with a managed engine in `RPF.Media.Rust`. It binds the FFmpeg shared libraries at run time through `LibraryImport`, so no Rust code or bundled native engine is involved. The engine supports play, pause, stop, seek, playback rate, scrubbing and close, and hands out bounded RGBA frame leases.
+RPF plays local audio and video files with a managed engine in `RPF.Media`. It binds the FFmpeg shared libraries at run time through `LibraryImport`, so no Rust code or bundled native engine is involved. The engine supports play, pause, stop, seek, playback rate, scrubbing and close, and hands out bounded RGBA frame leases.
 
 ## Register the provider
 
@@ -8,15 +8,15 @@ Portable executable projects register the provider automatically (see [SDK integ
 
 ```csharp
 using RPF.Media;
-using RPF.Media.Rust;
+using RPF.Media;
 
-var mediaProvider = new RustMediaProvider();
+var mediaProvider = new FFmpegMediaProvider();
 MediaServices.Provider = mediaProvider;
 ```
 
 Creating the provider does not load FFmpeg or open an audio device. Opening a supported absolute local file starts the decode worker. At shutdown, close players and sessions, clear the registration with `MediaServices.Provider = null`, and await `mediaProvider.DisposeAsync()`.
 
-An opened session can expose `IRustMediaDiagnostics` for acknowledged state snapshots and resource counters. These snapshots do not prove what was displayed or heard.
+An opened session can expose `IFFmpegMediaDiagnostics` for acknowledged state snapshots and resource counters. These snapshots do not prove what was displayed or heard.
 
 ## What the machine needs
 
@@ -39,7 +39,7 @@ If the libraries are missing or too old, opening a file fails with an error. The
 
 ## Tests
 
-`tests/RPF.Media.Rust.Tests` generates short clips with the `ffmpeg` command line and decodes them through the real libraries (frame count, audio length, ordering, seek, interruption, rejected inputs). Those tests skip themselves when FFmpeg is not installed. `tests/RPF.Media.Rust.Native.Tests` opens a real video through the provider and checks that seek and pause still complete while lifecycle events are backed up. It reads the clip path from `RPF_MEDIA_VIDEO_FIXTURE`, which must be an absolute path to a finite, video-only file.
+`tests/RPF.Media.Decoder.Tests` generates short clips with the `ffmpeg` command line and decodes them through the real libraries (frame count, audio length, ordering, seek, interruption, rejected inputs). Those tests skip themselves when FFmpeg is not installed. `tests/RPF.Media.Native.Tests` opens a real video through the provider and checks that seek and pause still complete while lifecycle events are backed up. It reads the clip path from `RPF_MEDIA_VIDEO_FIXTURE`, which must be an absolute path to a finite, video-only file.
 
 Linux has been run end to end with a real FFmpeg and the decode tests above. The Windows `winmm` and macOS AudioToolbox sinks, and FFmpeg on those systems, have not been run. Audible output and audio/video synchronization against a physical device are not measured.
 

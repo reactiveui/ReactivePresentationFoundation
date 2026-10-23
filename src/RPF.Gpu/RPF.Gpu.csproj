@@ -11,6 +11,6 @@
     <Using Include="System.Runtime.InteropServices" />
     <Using Include="System.Runtime.CompilerServices" />
     <InternalsVisibleTo Include="RPF.Gpu.Tests" />
-    <InternalsVisibleTo Include="RPF.Platform.Rust" />
+    <InternalsVisibleTo Include="RPF.Platform" />
   </ItemGroup>
 </Project>

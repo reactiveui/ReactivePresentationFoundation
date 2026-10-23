@@ -9,8 +9,8 @@ Portable executable projects using `UseWPF=true` automatically reference and laz
 | Feature | SDK opt-out | Adapter and external requirements |
 | --- | --- | --- |
 | WebBrowser | `RPFEnableWebBrowser=false` | `RPF.Browser.Servo`; separately deployed Servo engine and dependencies |
-| MediaElement/MediaPlayer | `RPFEnableMedia=false` | `RPF.Media.Rust` (managed); FFmpeg 6.1 to 9.x shared libraries installed on the machine, plus PulseAudio/PipeWire, `winmm` or AudioToolbox for sound |
-| Viewport3D | `RPFEnableViewport3D=false` | `RPF.Viewport.Rust` (managed software rasterizer); nothing else to install |
+| MediaElement/MediaPlayer | `RPFEnableMedia=false` | `RPF.Media` (managed); FFmpeg 6.1 to 9.x shared libraries installed on the machine, plus PulseAudio/PipeWire, `winmm` or AudioToolbox for sound |
+| Viewport3D | `RPFEnableViewport3D=false` | `RPF.Viewport` (managed software rasterizer); nothing else to install |
 
 Only the browser needs a separately deployed native engine. Media decoding depends on FFmpeg being installed. Current evidence is Linux-specific: the Windows and macOS audio sinks have not been run. Native Windows WPF builds retain Microsoft's native implementations.
 

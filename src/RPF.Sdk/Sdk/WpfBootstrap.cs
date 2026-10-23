@@ -5,17 +5,17 @@ using System.Runtime.ExceptionServices;
 using System.Windows;
 using System.Windows.Threading;
 using RPF.Baml;
-using RPF.Platform.Rust;
+using RPF.Platform;
 using RPF.Presentation;
 #if RPF_ENABLE_WEB_BROWSER
 using RPF.Browser.Servo;
 #endif
 #if RPF_RUST_MEDIA
 using RPF.Media;
-using RPF.Media.Rust;
+using RPF.Media;
 #endif
 #if RPF_RUST_VIEWPORT
-using RPF.Viewport.Rust;
+using RPF.Viewport;
 #endif
 
 namespace RPF.Sdk.Internal;
@@ -40,11 +40,11 @@ internal static class WpfBootstrap
 
 #if RPF_RUST_MEDIA
     /// <summary>The default media provider actually owned by this bootstrap, if registration was absent.</summary>
-    private static RustMediaProvider? _media;
+    private static FFmpegMediaProvider? _media;
 #endif
 #if RPF_RUST_VIEWPORT
     /// <summary>The default viewport provider actually owned by this bootstrap, if registration was absent.</summary>
-    private static RustViewportProvider? _viewport;
+    private static SoftwareViewportProvider? _viewport;
 #endif
 
     /// <summary>Preserves window/input/text/image setup while lazily registering enabled absent native providers.</summary>
@@ -77,7 +77,7 @@ internal static class WpfBootstrap
 #if RPF_RUST_MEDIA
         if (MediaServices.Provider is null)
         {
-            var media = new RustMediaProvider();
+            var media = new FFmpegMediaProvider();
             if (MediaServices.CompareExchangeProvider(media, null) is null)
             {
                 _media = media;
@@ -91,7 +91,7 @@ internal static class WpfBootstrap
             return;
         }
 
-        var viewport = new RustViewportProvider();
+        var viewport = new SoftwareViewportProvider();
         if (ViewportServices.CompareExchangeProvider(viewport, null) is null)
         {
             _viewport = viewport;
@@ -106,7 +106,7 @@ internal static class WpfBootstrap
     /// <summary>Installs the window, input, clipboard and text services of the operating system the app runs on.</summary>
     private static void InitializePlatform()
     {
-        if (RPF.Platform.Rust.PlatformBootstrap.TryInitialize())
+        if (RPF.Platform.PlatformBootstrap.TryInitialize())
         {
             return;
         }

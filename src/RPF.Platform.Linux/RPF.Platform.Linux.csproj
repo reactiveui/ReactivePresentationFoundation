@@ -6,11 +6,11 @@
   </PropertyGroup>
   <!-- Linux has no target framework of its own, so it ships as its own library that apps reference on Linux. -->
   <ItemGroup>
-    <ProjectReference Include="../RPF.Platform.Rust/RPF.Platform.Rust.csproj" />
+    <ProjectReference Include="../RPF.Platform/RPF.Platform.csproj" />
     <ProjectReference Include="../RPF.Wayland/RPF.Wayland.csproj" />
     <ProjectReference Include="../RPF.Platform.Input/RPF.Platform.Input.csproj" />
     <InternalsVisibleTo Include="RPF.Platform.Linux.Tests" />
-    <Using Include="RPF.Platform.Rust" />
+    <Using Include="RPF.Platform" />
     <Using Include="RPF.Wayland" />
     <Using Include="RPF.Platform.Input" />
   </ItemGroup>

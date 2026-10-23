@@ -1,6 +1,6 @@
 # Portable SDK media and Viewport3D integration
 
-A portable executable using the RPF SDK registers the media and viewport providers automatically. Both providers are managed code: `RPF.Media.Rust` decodes with the FFmpeg libraries installed on the machine, and `RPF.Viewport.Rust` is a software rasterizer. The adapters are included by default for portable Exe and WinExe projects. Set `RPFEnableMedia=false` or `RPFEnableViewport3D=false` to leave one out. Native WindowsWpf projects and portable libraries get no automatic provider references or registration.
+A portable executable using the RPF SDK registers the media and viewport providers automatically. Both providers are managed code: `RPF.Media` decodes with the FFmpeg libraries installed on the machine, and `RPF.Viewport` is a software rasterizer. The adapters are included by default for portable Exe and WinExe projects. Set `RPFEnableMedia=false` or `RPFEnableViewport3D=false` to leave one out. Native WindowsWpf projects and portable libraries get no automatic provider references or registration.
 
 Registration creates lazy providers only. It does not load FFmpeg, open an audio device or start a worker. A missing FFmpeg install or audio device fails when media is used, not at startup. Defaults are installed with an atomic compare-and-exchange only while the registry is empty. A provider registered by the application wins and is never overwritten. An unused losing default is disposed. At shutdown the bootstrap removes a default only if the registry still holds that exact instance.
 

@@ -1,0 +1,782 @@
+// Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
+// Chris Pulman and contributors licenses this file to you under the MIT license.
+// See the LICENSE file in the project root for full license information.
+
+using System.Runtime.ExceptionServices;
+
+namespace RPF.Platform;
+
+/// <summary>Provides rust wpf window behavior.</summary>
+public sealed class PlatformWpfWindow : IPopupWindowHost
+{
+    /// <summary>The native pointer button press event kind.</summary>
+    private const int PointerButtonPressed = 4;
+
+    /// <summary>The maximum logical client-size jitter ignored between native geometry samples.</summary>
+    private const double ClientGeometryTolerance = 0.000001;
+
+    /// <summary>The native pointer leave event kind.</summary>
+    private const int PointerExited = 6;
+
+    /// <summary>The native pointer capture cancellation event kind.</summary>
+    private const int PointerCanceled = 7;
+
+    /// <summary>The native pointer motion event kind.</summary>
+    private const int PointerMoved = 3;
+
+    /// <summary>The native pointer button release event kind.</summary>
+    private const int PointerButtonReleased = 5;
+
+    /// <summary>The window dimension used when a requested size is not finite.</summary>
+    private const int DefaultWindowDimension = 640;
+
+    /// <summary>The largest dimension supported by the native window host.</summary>
+    private const int MaximumWindowDimension = 8192;
+
+    /// <summary>The version-one ordered input packet size in bytes.</summary>
+    private const uint EventPacketSize = 48;
+
+    /// <summary>The native popup configuration packet size in bytes.</summary>
+    private const uint PopupPacketSize = 48;
+
+    /// <summary>The native screen geometry packet size in bytes.</summary>
+    private const uint GeometryPacketSize = 80;
+
+    /// <summary>The native geometry version supporting local client scale.</summary>
+    private const uint LocalGeometryVersion = 2;
+
+    /// <summary>The ordered keyboard packet category.</summary>
+    private const uint KeyboardCategory = 1;
+
+    /// <summary>The ordered pointer packet category.</summary>
+    private const uint PointerCategory = 2;
+
+    /// <summary>The ordered wheel packet category.</summary>
+    private const uint WheelCategory = 3;
+
+    /// <summary>The native input overflow result.</summary>
+    private const int InputQueueOverflow = -3;
+
+    /// <summary>The native capability value for owner-relative compositor popups.</summary>
+    private const int OwnerRelativePopupSupport = 2;
+
+    /// <summary>Stores the window.</summary>
+    private readonly Window _window;
+
+    /// <summary>Supplies the platform window services.</summary>
+    private readonly INativeWindowBackend _backend;
+
+    /// <summary>Routes keyboard and focus input.</summary>
+    private readonly WindowInputDispatcher _input;
+
+    /// <summary>Stores the owner thread.</summary>
+    private readonly int _ownerThread = Environment.CurrentManagedThreadId;
+
+    /// <summary>Coalesces redraw requests between native event-pump iterations.</summary>
+    private readonly PresentationInvalidationState _presentationInvalidation = new();
+
+    /// <summary>Stores the renderer.</summary>
+    private readonly SkiaVisualRenderer _renderer = new();
+
+    /// <summary>Caches pointer cancellation dispatch for this host's lifetime.</summary>
+    private readonly Action<NativePointerEvent> _pointerCanceled;
+
+    /// <summary>Caches pointer exit dispatch for this host's lifetime.</summary>
+    private readonly Action<NativePointerEvent> _pointerExited;
+
+    /// <summary>Caches pointer motion dispatch without allocating per packet.</summary>
+    private readonly Action<NativePointerEvent> _pointerMoved;
+
+    /// <summary>Caches left-button press dispatch without allocating per packet.</summary>
+    private readonly Action<NativePointerEvent> _pointerPressed;
+
+    /// <summary>Caches left-button release dispatch without allocating per packet.</summary>
+    private readonly Action<NativePointerEvent> _pointerReleased;
+
+    /// <summary>Stores the handle.</summary>
+    private ulong _handle;
+
+    /// <summary>Stores the GPU context shared with other windows of this thread, or null once GPU rendering is unavailable.</summary>
+    private GpuContext? _gpu;
+
+    /// <summary>Stores the GPU surface frames are drawn on before they are read back into the bitmap.</summary>
+    private SKSurface? _gpuSurface;
+
+    /// <summary>Stores the bitmap.</summary>
+    private SKBitmap? _bitmap;
+
+    /// <summary>Converts native client pixels to logical screen units.</summary>
+    private double _scale = 1;
+
+    /// <summary>Stores popup configuration supplied before native creation.</summary>
+    private NativePopupConfiguration? _popupConfiguration;
+
+    /// <summary>Records whether the backend can report absolute screen geometry.</summary>
+    private bool _hasScreenGeometry;
+
+    /// <summary>Tracks activation transitions for popup dismissal.</summary>
+    private bool _wasActive;
+
+    /// <summary>Stores the disposed.</summary>
+    private int _disposed;
+
+    /// <summary>Initializes a new instance of the <see cref="PlatformWpfWindow"/> class over a specific platform backend.</summary>
+    /// <param name="window">The window value.</param>
+    /// <param name="backend">The native window services.</param>
+    internal PlatformWpfWindow(Window window, INativeWindowBackend backend)
+        : this(window, backend, null)
+    {
+    }
+
+    /// <summary>Initializes a new instance of the <see cref="PlatformWpfWindow"/> class that renders on a GPU when one is supplied.</summary>
+    /// <param name="window">The window value.</param>
+    /// <param name="backend">The native window services.</param>
+    /// <param name="gpu">The GPU context shared by the windows of this thread, or null to render on the CPU.</param>
+    internal PlatformWpfWindow(Window window, INativeWindowBackend backend, GpuContext? gpu)
+    {
+        ArgumentNullException.ThrowIfNull(window);
+        ArgumentNullException.ThrowIfNull(backend);
+        _window = window;
+        _backend = backend;
+        _gpu = gpu;
+        _input = new(window);
+        _pointerCanceled = _ => _input.PointerCanceled();
+        _pointerExited = _ => DispatchPointerExit();
+        _pointerMoved = pointer => DispatchPointerMove(new(pointer.X / _scale, pointer.Y / _scale));
+        _pointerPressed = pointer => DispatchPointerPress(new(pointer.X / _scale, pointer.Y / _scale));
+        _pointerReleased = pointer => _input.PointerReleased(new(pointer.X / _scale, pointer.Y / _scale));
+    }
+
+    /// <summary>Gets the is open.</summary>
+    public bool IsOpen { get; private set; }
+
+    /// <summary>Gets whether transient coordinates are desktop-absolute or owner-relative.</summary>
+    public PopupCoordinateSpace CoordinateSpace
+    {
+        get
+        {
+            VerifyAccess();
+            return _handle != 0 && _backend.SupportsPopup(_handle) == OwnerRelativePopupSupport
+                ? PopupCoordinateSpace.OwnerClient
+                : PopupCoordinateSpace.Screen;
+        }
+    }
+
+    /// <summary>Gets the presented frames.</summary>
+    public long PresentedFrames { get; private set; }
+
+    /// <summary>Gets or sets the topmost.</summary>
+    public bool Topmost
+    {
+        get => field;
+        set
+        {
+            VerifyAccess();
+            field = value;
+            ApplyTopmost(value);
+        }
+    }
+
+    /// <summary>Gets the client origin in logical screen coordinates.</summary>
+    public Point ClientOrigin
+    {
+        get
+        {
+            if (CoordinateSpace == PopupCoordinateSpace.OwnerClient)
+            {
+                return default;
+            }
+
+            var geometry = GetGeometry();
+            return new(geometry.ClientX, geometry.ClientY);
+        }
+    }
+
+    /// <summary>Gets the monitor work area in logical screen coordinates.</summary>
+    public Rect WorkArea
+    {
+        get
+        {
+            if (CoordinateSpace == PopupCoordinateSpace.OwnerClient)
+            {
+                throw new PlatformNotSupportedException("The native backend cannot report an absolute monitor work area.");
+            }
+
+            var geometry = GetGeometry();
+            return new(geometry.WorkX, geometry.WorkY, geometry.WorkWidth, geometry.WorkHeight);
+        }
+    }
+
+    /// <summary>Gets whether callbacks have left a valid open host to pump.</summary>
+    private bool CanPump => IsOpen && _handle != 0;
+
+    /// <summary>Gets whether pointer packets can be compared in the transient host's coordinate space.</summary>
+    private bool CanRouteTransientPointer => SupportsTransientPointerRouting(_hasScreenGeometry, CoordinateSpace);
+
+    /// <summary>Places a popup client rectangle without changing regular window styles.</summary>
+    /// <param name="bounds">The client bounds in logical screen coordinates.</param>
+    /// <param name="activate">Whether the popup should receive native activation.</param>
+    public void ConfigurePopup(Rect bounds, bool activate)
+    {
+        VerifyAccess();
+        ObjectDisposedException.ThrowIf(Volatile.Read(ref _disposed) != 0, this);
+        var configuration = CreatePopupConfiguration(bounds, activate);
+        _popupConfiguration = configuration;
+        var owner = (_window.Owner?.NativeHost as PlatformWpfWindow)?._handle ?? 0;
+        if (_handle == 0 && _backend.SupportsPopup(owner) <= 0)
+        {
+            throw new PlatformNotSupportedException("This native backend does not support popup presentation.");
+        }
+
+        if (_handle == 0 || _backend.ConfigurePopup(_handle, 1, PopupPacketSize, configuration) == 0)
+        {
+            return;
+        }
+
+        throw new PlatformNotSupportedException("The native backend cannot place this popup rectangle.");
+    }
+
+    /// <summary>Performs the show operation.</summary>
+    public void Show()
+    {
+        VerifyAccess();
+        ObjectDisposedException.ThrowIf(Volatile.Read(ref _disposed) != 0, this);
+        if (IsOpen)
+        {
+            return;
+        }
+
+        if (OperatingSystem.IsMacOS() && _backend.IsMainThread() == 0)
+        {
+            throw new InvalidOperationException("macOS presentation requires the process main thread.");
+        }
+
+        _handle = CreateNativeWindow();
+        if (_handle == 0)
+        {
+            throw new InvalidOperationException("The native window could not be created.");
+        }
+
+        IsOpen = true;
+        ApplyApplicationIcon();
+        Topmost = _window.Topmost;
+        Pump();
+    }
+
+    /// <summary>Performs the pump operation.</summary>
+    public void Pump()
+    {
+        VerifyAccess();
+        if (!CanPump)
+        {
+            return;
+        }
+
+        if (_backend.Poll(_handle, out var state) != 0 || state.Open == 0)
+        {
+            IsOpen = false;
+            return;
+        }
+
+        RefreshClientGeometry(state);
+        if (!CanPump)
+        {
+            return;
+        }
+
+        UpdateActivation();
+        if (!CanPump)
+        {
+            return;
+        }
+
+        DrainOrderedInput();
+        if (!CanPump)
+        {
+            return;
+        }
+
+        if (!_presentationInvalidation.TryBegin(state.Width, state.Height))
+        {
+            return;
+        }
+
+        try
+        {
+            Present(state.Width, state.Height);
+            _presentationInvalidation.Complete(state.Width, state.Height);
+        }
+        catch
+        {
+            _presentationInvalidation.Invalidate();
+            throw;
+        }
+    }
+
+    /// <summary>Performs the invalidate operation.</summary>
+    public void Invalidate()
+    {
+        VerifyAccess();
+        _presentationInvalidation.Invalidate();
+    }
+
+    /// <summary>Performs the dispose operation.</summary>
+    public void Dispose()
+    {
+        VerifyAccess();
+        if (Interlocked.Exchange(ref _disposed, 1) != 0)
+        {
+            return;
+        }
+
+        IsOpen = false;
+        ExceptionDispatchInfo? failure = null;
+        CaptureDisposeFailure(_input.Deactivate, ref failure);
+        CaptureDisposeFailure(() => ViewportTargetRetirement.Retire(_window), ref failure);
+        if (_handle != 0)
+        {
+            var handle = _handle;
+            _handle = 0;
+            CaptureDisposeFailure(() => CloseNativeWindow(_backend, handle), ref failure);
+        }
+
+        var bitmap = _bitmap;
+        _bitmap = null;
+        CaptureDisposeFailure(() => bitmap?.Dispose(), ref failure);
+        var surface = _gpuSurface;
+        _gpuSurface = null;
+        CaptureDisposeFailure(() => surface?.Dispose(), ref failure);
+        failure?.Throw();
+    }
+
+    /// <summary>Resolves owner keyboard packets to a focused registered transient tree.</summary>
+    /// <param name="source">The native window that received the packet.</param>
+    /// <returns>The source window or its focused registered popup descendant.</returns>
+    internal static Window ResolveKeyboardRecipient(Window source)
+    {
+        ArgumentNullException.ThrowIfNull(source);
+        source.VerifyAccess();
+        for (var visual = InputTargetTraversal.GetContainingVisual(Keyboard.FocusedElement); visual is not null; visual = visual.VisualParent)
+        {
+            if (visual is Window focused)
+            {
+                return ResolveFocusedPopup(source, focused);
+            }
+        }
+
+        return source;
+    }
+
+    /// <summary>Determines whether pointer coordinates can be compared with registered transient bounds.</summary>
+    /// <param name="hasScreenGeometry">Whether the host reports absolute desktop geometry.</param>
+    /// <param name="coordinateSpace">The popup coordinate convention used by the host.</param>
+    /// <returns><see langword="true"/> when pointer routing has a coherent coordinate space.</returns>
+    internal static bool SupportsTransientPointerRouting(bool hasScreenGeometry, PopupCoordinateSpace coordinateSpace) =>
+        hasScreenGeometry || coordinateSpace == PopupCoordinateSpace.OwnerClient;
+
+    /// <summary>Uses native local scale without claiming absolute screen coordinates.</summary>
+    /// <param name="status">Zero for screen geometry, one for local geometry, or a negative failure.</param>
+    /// <param name="nativeScale">The scale of the sampled framebuffer.</param>
+    /// <param name="previousScale">The scale retained when geometry is unavailable.</param>
+    /// <returns>The absolute geometry capability and current pixel scale.</returns>
+    internal static (bool HasScreenGeometry, double Scale) ResolveClientScale(int status, double nativeScale, double previousScale) =>
+        (status == 0, status is 0 or 1 ? nativeScale : previousScale);
+
+    /// <summary>Updates managed layout only when native geometry changes its logical client size.</summary>
+    /// <param name="window">The managed window.</param>
+    /// <param name="size">The sampled logical client size.</param>
+    /// <returns>Whether layout was updated.</returns>
+    internal static bool ApplyClientSize(Window window, Size size)
+    {
+        ArgumentNullException.ThrowIfNull(window);
+        if (Math.Abs(window.Width - size.Width) <= ClientGeometryTolerance &&
+            Math.Abs(window.Height - size.Height) <= ClientGeometryTolerance)
+        {
+            return false;
+        }
+
+        window.SetClientSize(size);
+        return true;
+    }
+
+    /// <summary>Checks the native owned-handle close result so disposal can report a failed shutdown phase.</summary>
+    /// <param name="backend">The backend that owns the handle.</param>
+    /// <param name="handle">The native handle detached from this host before cleanup.</param>
+    private static void CloseNativeWindow(INativeWindowBackend backend, ulong handle)
+    {
+        if (backend.Close(handle) == 0)
+        {
+            return;
+        }
+
+        throw new InvalidOperationException("The native window close operation rejected its owned handle.");
+    }
+
+    /// <summary>Completes each host shutdown phase while preserving the first callback failure.</summary>
+    /// <param name="cleanup">The shutdown operation.</param>
+    /// <param name="failure">The first captured exception.</param>
+    private static void CaptureDisposeFailure(Action cleanup, ref ExceptionDispatchInfo? failure)
+    {
+        try
+        {
+            cleanup();
+        }
+        catch (Exception error)
+        {
+            failure ??= ExceptionDispatchInfo.Capture(error);
+        }
+    }
+
+    /// <summary>Rejects ordinary and unrelated owned windows when forwarding popup input.</summary>
+    /// <param name="source">The native packet's source window.</param>
+    /// <param name="focused">The focused visual's containing window.</param>
+    /// <returns>The registered owned popup, or the source window.</returns>
+    private static Window ResolveFocusedPopup(Window source, Window focused)
+    {
+        if (!PopupPresentationRuntime.TryGetPopupBounds(focused, out _))
+        {
+            return source;
+        }
+
+        for (var owner = focused.Owner; owner is not null; owner = owner.Owner)
+        {
+            if (ReferenceEquals(owner, source))
+            {
+                return focused;
+            }
+        }
+
+        return source;
+    }
+
+    /// <summary>Performs the dimension operation.</summary>
+    /// <param name="value">The value.</param>
+    /// <returns>The operation result.</returns>
+    private static uint Dimension(double value) => checked((uint)Math.Clamp(double.IsFinite(value) ? value : DefaultWindowDimension, 1, MaximumWindowDimension));
+
+    /// <summary>Builds a validated versioned popup configuration packet.</summary>
+    /// <param name="bounds">The logical screen client bounds.</param>
+    /// <param name="activate">Whether native activation is requested.</param>
+    /// <returns>The native configuration.</returns>
+    private static NativePopupConfiguration CreatePopupConfiguration(Rect bounds, bool activate)
+    {
+        if (!double.IsFinite(bounds.X) || !double.IsFinite(bounds.Y) ||
+            !double.IsFinite(bounds.Width) || !double.IsFinite(bounds.Height) || bounds.Width <= 0 || bounds.Height <= 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(bounds));
+        }
+
+        return new() { Version = 1, Activate = activate ? 1U : 0U, X = bounds.X, Y = bounds.Y, Width = bounds.Width, Height = bounds.Height, Reserved = 0 };
+    }
+
+    /// <summary>Creates regular or registered popup windows with their initial native policy.</summary>
+    /// <returns>The private native window identity.</returns>
+    private ulong CreateNativeWindow()
+    {
+        var title = Encoding.UTF8.GetBytes(_window.Title ?? string.Empty);
+        if (!PopupPresentationRuntime.TryGetPopupBounds(_window, out var bounds))
+        {
+            return _backend.Create(title, Dimension(_window.Width), Dimension(_window.Height));
+        }
+
+        var configuration = _popupConfiguration ?? CreatePopupConfiguration(bounds, false);
+        var owner = (_window.Owner?.NativeHost as PlatformWpfWindow)?._handle ?? 0;
+        var status = _backend.CreatePopup(owner, title, 1, PopupPacketSize, configuration, out var handle);
+        if (status == 0)
+        {
+            return handle;
+        }
+
+        throw new PlatformNotSupportedException($"The native backend cannot create this popup (status {status}).");
+    }
+
+    /// <summary>Updates logical layout dimensions from native geometry and framebuffer pixels.</summary>
+    /// <param name="state">The sampled native client dimensions.</param>
+    private void RefreshClientGeometry(NativeWindowState state)
+    {
+        var status = _backend.GetGeometry(_handle, LocalGeometryVersion, GeometryPacketSize, out var geometry);
+        (_hasScreenGeometry, _scale) = ResolveClientScale(status, geometry.Scale, _scale);
+
+        _ = ApplyClientSize(_window, new(state.Width / _scale, state.Height / _scale));
+    }
+
+    /// <summary>Cancels logical input only when native activation actually leaves the host.</summary>
+    private void UpdateActivation()
+    {
+        var active = _backend.IsActive(_handle) == 1;
+        if (_wasActive && !active)
+        {
+            _input.Deactivate();
+            PopupPresentationRuntime.NotifyWindowDeactivated(_window);
+        }
+
+        _wasActive = active;
+    }
+
+    /// <summary>Reads the current native geometry without exposing OS window handles.</summary>
+    /// <returns>The client origin, monitor work area and pixel scale.</returns>
+    private NativeWindowGeometry GetGeometry()
+    {
+        VerifyAccess();
+        ObjectDisposedException.ThrowIf(Volatile.Read(ref _disposed) != 0, this);
+        if (_handle == 0 || _backend.GetGeometry(_handle, 1, GeometryPacketSize, out var geometry) != 0)
+        {
+            throw new PlatformNotSupportedException("The native backend cannot report absolute screen geometry.");
+        }
+
+        return geometry;
+    }
+
+    /// <summary>Uses the window application's apphost icon during DLL-based execution.</summary>
+    private void ApplyApplicationIcon()
+    {
+        if (!OperatingSystem.IsWindows())
+        {
+            return;
+        }
+
+        var executable = Path.ChangeExtension(_window.GetType().Assembly.Location, ".exe");
+        if (!File.Exists(executable))
+        {
+            return;
+        }
+
+        var bytes = Encoding.UTF8.GetBytes(executable);
+        if (_backend.SetIconPath(_handle, bytes) == 0)
+        {
+            return;
+        }
+
+        throw new InvalidOperationException("The application icon could not be loaded from its executable.");
+    }
+
+    /// <summary>Forwards native owner keys to an open popup retaining logical keyboard focus.</summary>
+    /// <param name="packet">The ordered native keyboard packet.</param>
+    private void DispatchKeyboard(NativeInputEvent packet)
+    {
+        var window = ResolveKeyboardRecipient(_window);
+        if (window.NativeHost is PlatformWpfWindow recipient && recipient.CanPump)
+        {
+            recipient._input.Dispatch(packet);
+            return;
+        }
+
+        _input.Dispatch(packet);
+    }
+
+    /// <summary>Routes captured keyboard, pointer and wheel packets in arrival order.</summary>
+    private void DrainOrderedInput()
+    {
+        var status = 0;
+        while (CanPump && (status = _backend.NextEvent(_handle, 1, EventPacketSize, out var input)) == 1)
+        {
+            switch (input.Category)
+            {
+                case KeyboardCategory:
+                    {
+                        var packet = new NativeInputEvent
+                        {
+                            Version = input.Version,
+                            Kind = input.Kind,
+                            Key = input.Key,
+                            Scalar = input.Scalar,
+                            Modifiers = input.Modifiers,
+                            Repeat = input.Repeat,
+                        };
+                        DispatchKeyboard(packet);
+                        break;
+                    }
+
+                case PointerCategory:
+                    {
+                        var packet = new NativePointerEvent
+                        {
+                            Kind = checked((int)input.Kind),
+                            X = input.X,
+                            Y = input.Y,
+                            Button = input.Button,
+                        };
+                        DispatchPointer(packet);
+                        break;
+                    }
+
+                case WheelCategory:
+                    {
+                        var packet = new NativeWheelEvent
+                        {
+                            Version = input.Version,
+                            X = (float)(input.X / _scale),
+                            Y = (float)(input.Y / _scale),
+                            Horizontal = input.Horizontal,
+                            Vertical = input.Vertical,
+                            Modifiers = input.Modifiers,
+                        };
+                        _input.DispatchWheel(packet);
+                        break;
+                    }
+
+                default:
+                    throw new InvalidOperationException("The native input ABI returned an unknown event category.");
+            }
+        }
+
+        if (status >= 0)
+        {
+            return;
+        }
+
+        throw new InvalidOperationException(status == InputQueueOverflow
+            ? "The native input queue overflowed; pending input was discarded."
+            : "The native ordered input ABI rejected the poll request.");
+    }
+
+    /// <summary>Preserves ordered pointer button transitions and routes focus.</summary>
+    /// <param name="pointer">The captured pointer transition.</param>
+    private void DispatchPointer(NativePointerEvent pointer)
+    {
+        var dispatch = pointer.Kind switch
+        {
+            PointerCanceled => _pointerCanceled,
+            PointerExited => _pointerExited,
+            PointerMoved => _pointerMoved,
+            PointerButtonPressed when pointer.Button == 1 => _pointerPressed,
+            PointerButtonReleased when pointer.Button == 1 => _pointerReleased,
+            _ => null,
+        };
+        dispatch?.Invoke(pointer);
+    }
+
+    /// <summary>Clears tooltip and input hover while retaining a captured gesture.</summary>
+    private void DispatchPointerExit()
+    {
+        PopupPresentationRuntime.NotifyPointerExited(_window);
+        if (!CanPump)
+        {
+            return;
+        }
+
+        _input.PointerExited();
+    }
+
+    /// <summary>Reports tooltip motion before routing an eligible captured or hovered target.</summary>
+    /// <param name="position">The logical client point.</param>
+    private void DispatchPointerMove(Point position)
+    {
+        if (CanRouteTransientPointer)
+        {
+            PopupPresentationRuntime.NotifyPointerMoved(_window, position);
+        }
+
+        if (!CanPump)
+        {
+            return;
+        }
+
+        _input.PointerMoved(position);
+    }
+
+    /// <summary>Dismisses outside transient surfaces before beginning a pointer gesture.</summary>
+    /// <param name="position">The logical client point.</param>
+    private void DispatchPointerPress(Point position)
+    {
+        if (CanRouteTransientPointer)
+        {
+            PopupPresentationRuntime.NotifyPointerPressed(_window, position);
+        }
+
+        if (!CanPump)
+        {
+            return;
+        }
+
+        _input.PointerPressed(position);
+    }
+
+    /// <summary>Applies the topmost state to an existing native window.</summary>
+    /// <param name="value">Whether the window should stay above other windows.</param>
+    private void ApplyTopmost(bool value)
+    {
+        if (_handle == 0 || _backend.SetTopmost(_handle, value ? 1U : 0U) == 0)
+        {
+            return;
+        }
+
+        throw new InvalidOperationException("The native window rejected its topmost state.");
+    }
+
+    /// <summary>Performs the present operation.</summary>
+    /// <param name="width">The width value.</param>
+    /// <param name="height">The height value.</param>
+    private void Present(uint width, uint height)
+    {
+        if (_bitmap is null || _bitmap.Width != width || _bitmap.Height != height)
+        {
+            _bitmap?.Dispose();
+            _bitmap = new(checked((int)width), checked((int)height), SKColorType.Bgra8888, SKAlphaType.Opaque);
+        }
+
+        _window.UpdateLayout();
+        if (!TryRenderOnGpu(_bitmap))
+        {
+            using var canvas = new SKCanvas(_bitmap);
+            canvas.Clear(SKColors.Transparent);
+            canvas.Scale((float)_scale);
+            _renderer.Render(_window, canvas);
+            canvas.Flush();
+        }
+
+        if (_backend.Present(_handle, _bitmap.GetPixels(), (ulong)width * height, width, height) != 0)
+        {
+            throw new InvalidOperationException("The native window rejected the rendered frame.");
+        }
+
+        PresentedFrames++;
+    }
+
+    /// <summary>Draws the frame on the GPU and reads it back into the bitmap that the platform presents.</summary>
+    /// <param name="target">The bitmap that receives the pixels.</param>
+    /// <returns>Whether the GPU drew the frame; false means the caller must draw it on the CPU.</returns>
+    private bool TryRenderOnGpu(SKBitmap target)
+    {
+        var gpu = _gpu;
+        if (gpu is null)
+        {
+            return false;
+        }
+
+        if (_gpuSurface is null || _gpuSurface.Canvas.DeviceClipBounds.Size != target.Info.Size)
+        {
+            _gpuSurface?.Dispose();
+            _gpuSurface = null;
+            try
+            {
+                _gpuSurface = gpu.CreateSurface(target.Width, target.Height);
+            }
+            catch (ArgumentNullException)
+            {
+                // The device cannot allocate this size; keep drawing on the CPU for this window.
+                _gpu = null;
+                return false;
+            }
+        }
+
+        var canvas = _gpuSurface.Canvas;
+        canvas.Clear(SKColors.Transparent);
+        canvas.Scale((float)_scale);
+        _renderer.Render(_window, canvas);
+        canvas.Flush();
+        gpu.Context.Flush();
+        return _gpuSurface.ReadPixels(target.Info, target.GetPixels(), target.RowBytes, 0, 0);
+    }
+
+    /// <summary>Performs the verify access operation.</summary>
+    private void VerifyAccess()
+    {
+        if (_ownerThread == Environment.CurrentManagedThreadId)
+        {
+            return;
+        }
+
+        throw new InvalidOperationException("The native window must be used on its creating thread.");
+    }
+}

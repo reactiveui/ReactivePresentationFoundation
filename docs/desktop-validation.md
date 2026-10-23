@@ -74,7 +74,7 @@ See [native popup validation](native-popups.md) for platform-specific scope and 
 
 ## Input evidence boundary
 
-The tests that call the C# `WindowInputDispatcher` ([source](../src/RPF.Platform.Rust/WindowInputDispatcher.cs)) inject synthetic packets into the managed dispatcher. They verify routing, hit testing and control behavior for those packets. Native protocol tests, the real X11 sample run and the programmatic scene captures add separate evidence, but none demonstrates physical mouse or keyboard delivery. Synthetic raster tests and sample images do not establish Microsoft WPF pixel parity.
+The tests that call the C# `WindowInputDispatcher` ([source](../src/RPF.Platform/WindowInputDispatcher.cs)) inject synthetic packets into the managed dispatcher. They verify routing, hit testing and control behavior for those packets. Native protocol tests, the real X11 sample run and the programmatic scene captures add separate evidence, but none demonstrates physical mouse or keyboard delivery. Synthetic raster tests and sample images do not establish Microsoft WPF pixel parity.
 
 ## Scope
 

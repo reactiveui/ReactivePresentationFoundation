@@ -14,14 +14,14 @@ ReleaseDC, then divides the integer DPI by 96 using float arithmetic. Preserving
 that float rounding matters when widening the result to the public double.
 
 RPF's native window backend already samples real window scale. In
-`RPF.Platform.Rust/RustWpfWindow.cs`, RefreshClientGeometry consumes the geometry
+`RPF.Platform/PlatformWpfWindow.cs`, RefreshClientGeometry consumes the geometry
 Scale and retains it in `_scale`. Rust's Linux winit path supplies scale_factor;
 the X11 popup path reads Xft.dpi; macOS popup geometry uses backingScaleFactor;
 Windows popup geometry uses GetDpiForWindow. These are existing native sources,
 but none is a shared pre-window desktop-scale query today.
 
 A portable initialization service should be owned by Core and registered by
-RustWpfBootstrap, avoiding a Core-to-backend assembly cycle. Any native startup
+PlatformWpfBootstrap, avoiding a Core-to-backend assembly cycle. Any native startup
 query must respect event-loop/main-thread ownership. X11 logical desktop DPI and
 Wayland surface/output scale have different availability; a fallback must be
 explicit when no native value exists. Do not overwrite a process default with

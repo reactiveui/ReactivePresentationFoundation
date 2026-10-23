@@ -339,7 +339,7 @@ namespace RPF.Tools
         /// <returns>A task that completes when the operation finishes.</returns>
         private async Task Pack()
         {
-            var packageVersion = (await Capture(DotNet, ["msbuild", "src/RPF.Core/RPF.Core.csproj", "-nologo", "-t:MinVer", "-getProperty:PackageVersion"])).Trim();
+            var packageVersion = (await Capture(DotNet, ["msbuild", "src/RPF.Core/RPF.Core.csproj", "-nologo", "-restore", "-t:MinVer", "-getProperty:PackageVersion"])).Trim();
 
             var feed = Full(PackageFeed);
             _ = Directory.CreateDirectory(feed);

@@ -281,7 +281,7 @@ public sealed partial class SdkTests
         var result = await EvaluateAsync(properties);
         await Assert.That(result.ExitCode).IsEqualTo(0);
         await Assert.That(result.Output).Contains("RPF.Wpf.Skia");
-        await Assert.That(result.Output).Contains("RPF.Platform.Rust");
+        await Assert.That(result.Output).Contains("RPF.Platform");
         await Assert.That(result.Output).Contains("RPF.Platform.Linux");
         await Assert.That(result.Output).Contains(CompatibilityPackage);
         await Assert.That(result.Output).Contains(BamlPackage);

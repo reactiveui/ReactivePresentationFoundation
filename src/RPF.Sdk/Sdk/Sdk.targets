@@ -76,10 +76,10 @@
   <ItemGroup Condition="'$(RPFPortableWpf)' == 'true' and ('$(OutputType)' == 'Exe' or '$(OutputType)' == 'WinExe') and '$(ManagePackageVersionsCentrally)' != 'true'">
     <PackageReference Include="RPF.Wpf.Skia" Version="$(RPFVersion)" />
     <PackageReference Include="RPF.Native" Version="$(RPFVersion)" Condition="'$(RPFIncludeNativeGeometry)' == 'true'" />
-    <PackageReference Include="RPF.Platform.Rust" Version="$(RPFVersion)" />
+    <PackageReference Include="RPF.Platform" Version="$(RPFVersion)" />
     <PackageReference Include="RPF.Platform.Linux" Version="$(RPFVersion)" />
-    <PackageReference Include="RPF.Media.Rust" Version="$(RPFVersion)" Condition="'$(RPFEnableMedia)' == 'true'" />
-    <PackageReference Include="RPF.Viewport.Rust" Version="$(RPFVersion)" Condition="'$(RPFEnableViewport3D)' == 'true'" />
+    <PackageReference Include="RPF.Media" Version="$(RPFVersion)" Condition="'$(RPFEnableMedia)' == 'true'" />
+    <PackageReference Include="RPF.Viewport" Version="$(RPFVersion)" Condition="'$(RPFEnableViewport3D)' == 'true'" />
     <PackageReference Include="RPF.Wpf.Compatibility" Version="$(RPFVersion)" />
     <PackageReference Include="RPF.Baml" Version="$(RPFVersion)" />
     <PackageReference Include="RPF.Browser.Servo" Version="$(RPFVersion)" Condition="'$(RPFEnableWebBrowser)' == 'true'" />
@@ -106,10 +106,10 @@
   <ItemGroup Condition="'$(RPFPortableWpf)' == 'true' and ('$(OutputType)' == 'Exe' or '$(OutputType)' == 'WinExe') and '$(ManagePackageVersionsCentrally)' == 'true'">
     <PackageReference Include="RPF.Wpf.Skia" VersionOverride="$(RPFVersion)" />
     <PackageReference Include="RPF.Native" VersionOverride="$(RPFVersion)" Condition="'$(RPFIncludeNativeGeometry)' == 'true'" />
-    <PackageReference Include="RPF.Platform.Rust" VersionOverride="$(RPFVersion)" />
+    <PackageReference Include="RPF.Platform" VersionOverride="$(RPFVersion)" />
     <PackageReference Include="RPF.Platform.Linux" VersionOverride="$(RPFVersion)" />
-    <PackageReference Include="RPF.Media.Rust" VersionOverride="$(RPFVersion)" Condition="'$(RPFEnableMedia)' == 'true'" />
-    <PackageReference Include="RPF.Viewport.Rust" VersionOverride="$(RPFVersion)" Condition="'$(RPFEnableViewport3D)' == 'true'" />
+    <PackageReference Include="RPF.Media" VersionOverride="$(RPFVersion)" Condition="'$(RPFEnableMedia)' == 'true'" />
+    <PackageReference Include="RPF.Viewport" VersionOverride="$(RPFVersion)" Condition="'$(RPFEnableViewport3D)' == 'true'" />
     <PackageReference Include="RPF.Wpf.Compatibility" VersionOverride="$(RPFVersion)" />
     <PackageReference Include="RPF.Baml" VersionOverride="$(RPFVersion)" />
     <PackageReference Include="RPF.Browser.Servo" VersionOverride="$(RPFVersion)" Condition="'$(RPFEnableWebBrowser)' == 'true'" />

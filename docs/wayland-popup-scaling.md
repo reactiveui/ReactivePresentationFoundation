@@ -6,7 +6,7 @@ The Linux popup scaling and local geometry change meets the requested 98% native
 
 `rpf_window_geometry` accepts geometry versions 1 and 2 with the existing packet size. Version 1 retains its absolute-coordinate requirement. Version 2 additionally returns positive status **1** for local Wayland geometry; status **0** still means absolute screen geometry. Invalid ABI versions or sizes return `-2`, and invalid destinations or thread access return `-1`.
 
-Local geometry supplies logical client dimensions and the sampled framebuffer scale for ordinary owner windows and Wayland popups. Client origins and work-area fields are zero placeholders: they are not desktop coordinates or a usable monitor work area. Absolute screen placement remains unsupported on Wayland. Managed `RustWpfWindow.ResolveClientScale` accepts scale from status 0 or 1, sets `HasScreenGeometry` only for status 0, and preserves the previous scale when a query fails.
+Local geometry supplies logical client dimensions and the sampled framebuffer scale for ordinary owner windows and Wayland popups. Client origins and work-area fields are zero placeholders: they are not desktop coordinates or a usable monitor work area. Absolute screen placement remains unsupported on Wayland. Managed `PlatformWpfWindow.ResolveClientScale` accepts scale from status 0 or 1, sets `HasScreenGeometry` only for status 0, and preserves the previous scale when a query fails.
 
 Popup polling samples scale with framebuffer dimensions and caches matching local geometry. Owner geometry uses the owner's sampled window metrics. Consumers must use dimensions and scale from the same poll epoch.
 

@@ -7,7 +7,7 @@ using System.Security.Cryptography;
 using System.Text.Json;
 using System.Windows;
 using System.Windows.Threading;
-using RPF.Platform.Rust;
+using RPF.Platform;
 using RPF.Presentation;
 
 namespace FrameworkParentChangeVisualSample;
@@ -50,7 +50,7 @@ internal static class Program
         {
             scene = new();
             scene.Window.Show();
-            var host = factory.Host ?? throw new InvalidOperationException("Show did not create RustWpfWindow.");
+            var host = factory.Host ?? throw new InvalidOperationException("Show did not create PlatformWpfWindow.");
             Require(ReferenceEquals(scene.Window.NativeHost, host) && host.IsOpen, "Window does not own the actual open native host.");
             var observations = scene.Observe();
             passed = observations.All(static item => item.Passed);
@@ -124,7 +124,7 @@ internal static class Program
     /// <summary>Pumps the genuine host/dispatcher until the actual readiness boundary or bounded deadline.</summary>
     /// <param name="host">The actual native host.</param>
     /// <param name="ready">The independently observed readiness condition.</param>
-    private static void PumpUntil(RustWpfWindow host, Func<bool> ready)
+    private static void PumpUntil(PlatformWpfWindow host, Func<bool> ready)
     {
         var deadline = Environment.TickCount64 + DeadlineMilliseconds;
         while (!ready())
@@ -152,7 +152,7 @@ internal static class Program
             "src/RPF.PresentationFramework/FrameworkElement.cs", "src/RPF.PresentationFramework/FrameworkElement.Initialization.cs",
             "src/RPF.PresentationFramework/FrameworkElement.Lifecycle.cs", "src/RPF.PresentationFramework/UIElementCollection.cs",
             "src/RPF.PresentationFramework/Panel.cs", "src/RPF.PresentationFramework/Application.cs", "src/RPF.PresentationFramework/Window.cs",
-            "src/RPF.Platform.Rust/RustWpfBootstrap.cs", "src/RPF.Platform.Rust/RustWpfWindow.cs",
+            "src/RPF.Platform/PlatformWpfBootstrap.cs", "src/RPF.Platform/PlatformWpfWindow.cs",
         })
         {
             var path = Path.GetFullPath(Path.Combine(runtimeRoot, relative));
@@ -217,13 +217,13 @@ internal static class Program
     private sealed class RetainingFactory(IPresentationHostFactory inner) : IPresentationHostFactory
     {
         /// <summary>Gets the actual owned host.</summary>
-        internal RustWpfWindow? Host { get; private set; }
+        internal PlatformWpfWindow? Host { get; private set; }
 
         /// <inheritdoc/>
         public IWindowHost Create(Window window)
         {
             var host = inner.Create(window);
-            Host = host as RustWpfWindow ?? throw new InvalidOperationException("Bootstrap returned an unexpected native host.");
+            Host = host as PlatformWpfWindow ?? throw new InvalidOperationException("Bootstrap returned an unexpected native host.");
             return host;
         }
     }

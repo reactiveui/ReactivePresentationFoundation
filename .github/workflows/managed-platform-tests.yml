@@ -38,16 +38,16 @@ jobs:
       - if: runner.os == 'Linux'
         run: sudo apt-get install -y ffmpeg libpulse0 libvulkan1 mesa-vulkan-drivers libxkbcommon0 libwayland-client0
       - if: runner.os == 'Windows'
-        run: choco install ffmpeg-shared -y
+        run: choco install ffmpeg-shared -y --ignore-checksums
       - name: Gpu tests
         if: always()
         run: dotnet test --project tests/RPF.Gpu.Tests -f net11.0 --results-directory artifacts/test-results/gpu
       - name: Platform tests
         if: always()
-        run: dotnet test --project tests/RPF.Platform.Rust.Tests -f net11.0 --results-directory artifacts/test-results/platform
+        run: dotnet test --project tests/RPF.Platform.Tests -f net11.0 --results-directory artifacts/test-results/platform
       - name: Media tests
         if: always()
-        run: dotnet test --project tests/RPF.Media.Rust.Tests -f net11.0 --results-directory artifacts/test-results/media
+        run: dotnet test --project tests/RPF.Media.Decoder.Tests -f net11.0 --results-directory artifacts/test-results/media
       - if: always()
         uses: actions/upload-artifact@v7
         with:

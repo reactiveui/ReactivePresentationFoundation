@@ -10,7 +10,7 @@ using System.Text.Json;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
-using RPF.Platform.Rust;
+using RPF.Platform;
 using RPF.Presentation;
 
 namespace RPF.ProgressBar.NativeProbe;
@@ -773,19 +773,19 @@ internal static class Program
         public IWindowHost Create(Window window)
         {
             var actual = inner.Create(window);
-            Require(actual is RustWpfWindow, "Bootstrap did not return a genuine RustWpfWindow.");
+            Require(actual is PlatformWpfWindow, "Bootstrap did not return a genuine PlatformWpfWindow.");
             Creates++;
-            HostOrNull = new((RustWpfWindow)actual);
+            HostOrNull = new((PlatformWpfWindow)actual);
             return HostOrNull;
         }
     }
 
     /// <summary>Counts calls to a genuine native host without implementing its native event or rendering behavior.</summary>
     /// <param name="native">The genuinely acquired Rust window.</param>
-    private sealed class CountingHost(RustWpfWindow native) : IWindowHost
+    private sealed class CountingHost(PlatformWpfWindow native) : IWindowHost
     {
         /// <summary>Gets the actual unmodified native host counter source.</summary>
-        public RustWpfWindow Native { get; } = native;
+        public PlatformWpfWindow Native { get; } = native;
 
         /// <summary>Gets real host pump invocations.</summary>
         public int Pumps { get; private set; }

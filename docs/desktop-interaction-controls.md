@@ -159,7 +159,7 @@ The presentation tests cover control contracts; managed platform-input tests rou
 
 ```sh
 dotnet test --project "$PWD/tests/RPF.Presentation.Tests/RPF.Presentation.Tests.csproj" -c Release -f net10.0
-dotnet test --project "$PWD/tests/RPF.Platform.Rust.Tests/RPF.Platform.Rust.Tests.csproj" -c Release -f net10.0
+dotnet test --project "$PWD/tests/RPF.Platform.Tests/RPF.Platform.Tests.csproj" -c Release -f net10.0
 dotnet test --project "$PWD/tests/RPF.Wpf.Skia.Tests/RPF.Wpf.Skia.Tests.csproj" -c Release -f net10.0
 dotnet test --project "$PWD/tests/RPF.Sdk.Tests/RPF.Sdk.Tests.csproj" -c Release -f net10.0
 ```

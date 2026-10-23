@@ -6,7 +6,7 @@
     <AssemblyName>FrameworkParentChangeVisualSample</AssemblyName>
   </PropertyGroup>
   <ItemGroup>
-    <ProjectReference Include="$(RpfSourceRoot)/src/RPF.Platform.Rust/RPF.Platform.Rust.csproj" />
+    <ProjectReference Include="$(RpfSourceRoot)/src/RPF.Platform/RPF.Platform.csproj" />
     <ProjectReference Include="$(RpfSourceRoot)/src/RPF.Platform.Linux/RPF.Platform.Linux.csproj" />
     <AssemblyMetadata Include="RpfSourceRoot" Value="$(RpfSourceRoot)" />
     <AssemblyMetadata Include="SampleSourceRoot" Value="$(MSBuildProjectDirectory)" />

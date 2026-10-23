@@ -1,6 +1,6 @@
 # RPF rendering
 
-SkiaSharp 4 is the portable backend. RPF.Rendering.Skia supplies headless rendering. RPF.Wpf.Skia renders the independent visual tree, measures text and performs hit testing. RPF.Platform.Rust presents CPU frames using the Rust host.
+SkiaSharp 4 is the portable backend. RPF.Rendering.Skia supplies headless rendering. RPF.Wpf.Skia renders the independent visual tree, measures text and performs hit testing. RPF.Platform presents CPU frames using the Rust host.
 
 Portable rendering currently supports rectangles, solid brushes, text and nested layout offsets. Pixel and text tests use native Skia. Advanced geometry, effects, brushes, editing and WPF metric parity require more implementation.
 

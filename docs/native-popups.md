@@ -1,6 +1,6 @@
 # Portable native popup windows
 
-`RustWpfWindow` implements the portable `IPopupWindowHost` contract using independent owned windows. `Popup` and `ToolTip` can use this host for placement, presentation, dismissal and keyboard delivery. The owner remains responsible for the dispatcher and closes its registered popups during teardown.
+`PlatformWpfWindow` implements the portable `IPopupWindowHost` contract using independent owned windows. `Popup` and `ToolTip` can use this host for placement, presentation, dismissal and keyboard delivery. The owner remains responsible for the dispatcher and closes its registered popups during teardown.
 
 The native bridge supports owner-relative placement, monitor work-area constraints, logical-to-physical pixel conversion, nonactivating help windows and activating popup content. Repositioning retains the managed host identity. Registered popup keyboard recipients receive input only while eligible; ordinary owned windows do not become popup recipients.
 

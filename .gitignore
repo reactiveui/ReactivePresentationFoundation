@@ -443,3 +443,19 @@ FodyWeavers.xsd
 
 # WPF API source namespace, not a Win32 build output directory.
 !src/RPF.PresentationFramework/Microsoft/Win32/
+
+# Tool and shell configuration written into the working directory.
+/.bash_profile
+/.bashrc
+/.claude/
+.claude/.cc-writes
+/.gitconfig
+/.gitmodules
+/.idea
+/.mcp.json
+/.profile
+/.ripgreprc
+/.vscode
+/.zprofile
+/.zshrc
+TestResults/

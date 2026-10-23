@@ -1,10 +1,10 @@
 # Portable Viewport3D controls
 
-The portable `System.Windows.Controls.Viewport3D` is **Partial**. It provides real `ModelVisual3D` ownership, camera-projected managed picking, scoped declarative scene compilation and a managed software renderer (`RPF.Viewport.Rust`, see the [Viewport3D guide](native-viewport.md)). Mutable controls/visuals remain owned by their UI thread. Portable executables register the provider automatically; there is no native renderer to deploy.
+The portable `System.Windows.Controls.Viewport3D` is **Partial**. It provides real `ModelVisual3D` ownership, camera-projected managed picking, scoped declarative scene compilation and a managed software renderer (`RPF.Viewport`, see the [Viewport3D guide](native-viewport.md)). Mutable controls/visuals remain owned by their UI thread. Portable executables register the provider automatically; there is no native renderer to deploy.
 
 Final child integration passes 813 presentation tests on each of Linux .NET 8–11 and 226 SDK/compiler tests on each of .NET 10/11, with zero warnings, errors or skips. The SDK checks include three actual emitted-C# compile/execute scene cases. The [validation receipt](validation/viewport-declarations/validation.json) records these final ChildrenProperty/IAddChild results alongside the actual post-child Skia/adapter refresh and strict platform builds; earlier phases remain separately identified. The [actual declaration audit](validation/viewport-declarations/README.md) verifies the child property/interface but retains automation and inherited-interface gaps.
 
-The rasterizer is managed code, so `tests/RPF.Viewport.Rust.Tests` checks known depth and color pixels, clipping, lighting, textures, camera-only updates, handle epochs, budgets, thread rules and context destruction on every target framework without graphics hardware. The older [runtime receipt](validation/viewport-runtime/README.md) describes the previous native wgpu renderer. It is kept as history and does not describe the current renderer.
+The rasterizer is managed code, so `tests/RPF.Viewport.Tests` checks known depth and color pixels, clipping, lighting, textures, camera-only updates, handle epochs, budgets, thread rules and context destruction on every target framework without graphics hardware. The older [runtime receipt](validation/viewport-runtime/README.md) describes the previous native wgpu renderer. It is kept as history and does not describe the current renderer.
 
 | Work | Evidence and phase |
 | --- | --- |
@@ -90,16 +90,16 @@ The control owns one `Viewport3DVisual` bridge. `VisualTreeHelper.GetParent(root
 
 ## Select and own the optional renderer
 
-The optional managed provider is `RPF.Viewport.Rust.RustViewportProvider`. Constructing it, or reading its initial diagnostics, does not start a native device or native client thread. Rendering requests start its provider-owned actor lazily; the UI thread prepares the scene and obtains available immutable frames without waiting for GPU completion.
+The optional managed provider is `RPF.Viewport.SoftwareViewportProvider`. Constructing it, or reading its initial diagnostics, does not start a native device or native client thread. Rendering requests start its provider-owned actor lazily; the UI thread prepares the scene and obtains available immutable frames without waiting for GPU completion.
 
 The current `SkiaVisualRenderer` first reads its explicit `ViewportFrameProvider` property, then falls back to `ViewportServices.Provider`. Register an application-owned provider before rendering starts. A custom host can set the renderer property explicitly to override that fallback; automatic provider creation and SDK wiring remain pending. The following example keeps provider ownership scoped to the host's render/event loop:
 
 ```csharp
 using RPF.Presentation;
-using RPF.Viewport.Rust;
+using RPF.Viewport;
 using RPF.Wpf.Skia;
 
-using var provider = new RustViewportProvider();
+using var provider = new SoftwareViewportProvider();
 var renderer = new SkiaVisualRenderer();
 ViewportServices.Provider = provider;
 renderer.ViewportFrameProvider = ViewportServices.Provider;

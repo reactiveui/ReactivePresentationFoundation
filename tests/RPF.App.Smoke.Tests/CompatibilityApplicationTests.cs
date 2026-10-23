@@ -79,7 +79,7 @@ public sealed class CompatibilityApplicationTests
     private static async Task VerifyPortableDistribution(string app, CancellationToken cancellationToken)
     {
         var directory = Path.GetDirectoryName(app) ?? throw new InvalidOperationException("The publish directory is required.");
-        if (!File.Exists(Path.Combine(directory, "RPF.Platform.Rust.dll")))
+        if (!File.Exists(Path.Combine(directory, "RPF.Platform.dll")))
         {
             return;
         }

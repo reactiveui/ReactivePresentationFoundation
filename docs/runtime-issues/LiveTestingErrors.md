@@ -596,9 +596,9 @@ NETSDK1057 preview-SDK notices were informational. The warning audit found no co
 
 ## Errors
 
-### PSH1003 in RPF.Platform.Rust
+### PSH1003 in RPF.Platform
 
-`src/RPF.Platform.Rust/RustWpfWindow.cs(351,78)`
+`src/RPF.Platform/PlatformWpfWindow.cs(351,78)`
 
 ```text
 'bounds' is passed by 'in' reference but 'Rect' is not a readonly struct, so member accesses copy it
@@ -638,10 +638,10 @@ The fresh package version was `0.1.0-preview.0.339`. Both hosts produced these 1
 
 These six expected packages were not produced:
 
-- `RPF.Platform.Rust`
+- `RPF.Platform`
 - `RPF.Linux.DBus`
-- `RPF.Media.Rust`
-- `RPF.Viewport.Rust`
+- `RPF.Media`
+- `RPF.Viewport`
 - `RPF.Browser.Servo`
 - `RPF.Sdk`
 

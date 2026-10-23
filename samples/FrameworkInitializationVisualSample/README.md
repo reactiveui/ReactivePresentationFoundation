@@ -1,6 +1,6 @@
 # Framework initialization visual sample
 
-This .NET 10 sample constructs a genuine portable Window through RustWpfBootstrap and compiles actual XAML with the repository compiler. It checks ordinary C# initialization order, compiled elements, two fresh DataTemplate instances, Loaded state and real native-host close/unload. The [recorded Linux run](../../docs/validation/framework-initialization/README.md) passed and includes the actual five-row window capture. Windows/macOS execution remains unvalidated.
+This .NET 10 sample constructs a genuine portable Window through PlatformWpfBootstrap and compiles actual XAML with the repository compiler. It checks ordinary C# initialization order, compiled elements, two fresh DataTemplate instances, Loaded state and real native-host close/unload. The [recorded Linux run](../../docs/validation/framework-initialization/README.md) passed and includes the actual five-row window capture. Windows/macOS execution remains unvalidated.
 
 Install the repository-selected .NET SDK, a .NET 10 runtime and Rust stable. Linux native compilation also needs the X11/Wayland development libraries described in the [repository setup](../../README.md). From the repository root, build the host native assets and then the source-project sample:
 
@@ -10,7 +10,7 @@ dotnet restore samples/FrameworkInitializationVisualSample/FrameworkInitializati
 dotnet build samples/FrameworkInitializationVisualSample/FrameworkInitializationVisualSample.csproj -c Release --no-restore -p:RpfSourceRoot=/absolute/path/to/rpf -p:TargetFrameworks=net10.0
 ```
 
-Replace /absolute/path/to/rpf with this repository’s absolute path. The compiler project is built through the real project reference and generates XAML C# under obj; do not check in generated files. For this source-project build, copy artifacts/native/linux-x64/librpf_window.so beside RPF.Platform.Rust.dll in samples/FrameworkInitializationVisualSample/bin/Release/net10.0/. The actual native resolver looks beside its owning assembly, then permits normal package runtime-asset resolution. RPFNativeAssetsRoot controls native packaging inputs; setting it alone does not copy a source-project native library into the executable directory. Keep the restored SkiaSharp/HarfBuzz runtime assets with the output bundle. Record deployed managed/native hashes for reproduction.
+Replace /absolute/path/to/rpf with this repository’s absolute path. The compiler project is built through the real project reference and generates XAML C# under obj; do not check in generated files. For this source-project build, copy artifacts/native/linux-x64/librpf_window.so beside RPF.Platform.dll in samples/FrameworkInitializationVisualSample/bin/Release/net10.0/. The actual native resolver looks beside its owning assembly, then permits normal package runtime-asset resolution. RPFNativeAssetsRoot controls native packaging inputs; setting it alone does not copy a source-project native library into the executable directory. Keep the restored SkiaSharp/HarfBuzz runtime assets with the output bundle. Record deployed managed/native hashes for reproduction.
 
 Start from an available desktop display, supplying a fresh output directory:
 

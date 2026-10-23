@@ -12,9 +12,9 @@ using System.Windows.Media.Media3D;
 using System.Windows.Threading;
 using DesktopControlLab;
 using RPF.Presentation;
-using RPF.Media.Rust;
+using RPF.Media;
 using RPF.Sdk.Internal;
-using RPF.Viewport.Rust;
+using RPF.Viewport;
 
 /// <summary>Runs genuinely owned scene and public callback cleanup fixtures in a fresh process.</summary>
 internal static class Program
@@ -54,15 +54,15 @@ internal static class Program
         var hosts = new AllocatingHosts();
         Exception? observed = null;
         object? result = null;
-        RustMediaProvider? media = null;
-        RustViewportProvider? viewport = null;
+        FFmpegMediaProvider? media = null;
+        SoftwareViewportProvider? viewport = null;
         var dispatcher = Dispatcher.CurrentDispatcher;
         try
         {
             await WpfBootstrap.RunAsync(static () => new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown }, application =>
             {
-                media = RPF.Media.MediaServices.Provider as RustMediaProvider;
-                viewport = ViewportServices.Provider as RustViewportProvider;
+                media = RPF.Media.MediaServices.Provider as FFmpegMediaProvider;
+                viewport = ViewportServices.Provider as SoftwareViewportProvider;
                 PresentationRuntime.HostFactory = hosts;
                 var owner = new Window();
                 application.MainWindow = owner;
@@ -165,15 +165,15 @@ internal static class Program
         var hosts = new AllocatingHosts();
         Exception? observed = null;
         object? result = null;
-        RustMediaProvider? media = null;
-        RustViewportProvider? viewport = null;
+        FFmpegMediaProvider? media = null;
+        SoftwareViewportProvider? viewport = null;
         var dispatcher = Dispatcher.CurrentDispatcher;
         try
         {
             await WpfBootstrap.RunAsync(static () => new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown }, application =>
             {
-                media = RPF.Media.MediaServices.Provider as RustMediaProvider;
-                viewport = ViewportServices.Provider as RustViewportProvider;
+                media = RPF.Media.MediaServices.Provider as FFmpegMediaProvider;
+                viewport = ViewportServices.Provider as SoftwareViewportProvider;
                 PresentationRuntime.HostFactory = hosts;
                 var owner = new Window();
                 application.MainWindow = owner;

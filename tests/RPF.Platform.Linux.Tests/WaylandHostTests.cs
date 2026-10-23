@@ -43,7 +43,7 @@ public class WaylandHostTests
     private static (bool IsOpen, long Frames) RunHost()
     {
         using var backend = new WaylandNativeWindowBackend();
-        RustWpfBootstrap.Initialize(backend);
+        PlatformWpfBootstrap.Initialize(backend);
         var window = new Window
         {
             Title = "RPF managed Wayland host",
@@ -53,7 +53,7 @@ public class WaylandHostTests
         };
 
         var factory = PresentationRuntime.HostFactory ?? throw new InvalidOperationException("Bootstrap did not install a host factory.");
-        using var host = (RustWpfWindow)factory.Create(window);
+        using var host = (PlatformWpfWindow)factory.Create(window);
         host.Show();
         using ManualResetEventSlim pace = new(false);
         var start = Stopwatch.GetTimestamp();

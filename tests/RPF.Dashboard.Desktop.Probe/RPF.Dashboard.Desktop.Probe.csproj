@@ -9,7 +9,7 @@
   <ItemGroup>
     <Compile Include="../../samples/DesktopControlLab/MediaViewportLabWindow*.cs" Link="Lab/%(Filename)%(Extension)" />
     <Compile Include="../../src/RPF.Sdk/Sdk/WpfBootstrap.cs" Link="WpfBootstrap.cs" />
-    <Reference Include="RPF.Core;RPF.WindowsBase;PresentationCore;PresentationFramework;System.Xaml;RPF.Media.Rust;RPF.Viewport.Rust;RPF.Platform.Rust;RPF.Wpf.Skia;RPF.Baml;SkiaSharp">
+    <Reference Include="RPF.Core;RPF.WindowsBase;PresentationCore;PresentationFramework;System.Xaml;RPF.Media;RPF.Viewport;RPF.Platform;RPF.Wpf.Skia;RPF.Baml;SkiaSharp">
       <HintPath>$(RPFSDKRuntimeDirectory)/%(Identity).dll</HintPath><Private>true</Private>
     </Reference>
     <None Include="$(RPFSDKRuntimeDirectory)/*.dll;$(RPFSDKRuntimeDirectory)/*.so;$(RPFSDKRuntimeDirectory)/*.dylib" Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />

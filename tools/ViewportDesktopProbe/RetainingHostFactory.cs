@@ -8,7 +8,7 @@ namespace ViewportDesktopProbe;
 internal sealed class RetainingHostFactory(IPresentationHostFactory inner) : IPresentationHostFactory
 {
     /// <summary>Gets the actual native host, without decorating the window host itself.</summary>
-    internal RustWpfWindow? Host { get; private set; }
+    internal PlatformWpfWindow? Host { get; private set; }
 
     /// <summary>Creates the genuine bootstrap host and records its public diagnostics.</summary>
     /// <param name="window">The real framework window.</param>
@@ -16,7 +16,7 @@ internal sealed class RetainingHostFactory(IPresentationHostFactory inner) : IPr
     public IWindowHost Create(Window window)
     {
         var host = inner.Create(window);
-        Host = host as RustWpfWindow ?? throw new InvalidOperationException("Bootstrap did not create a RustWpfWindow.");
+        Host = host as PlatformWpfWindow ?? throw new InvalidOperationException("Bootstrap did not create a PlatformWpfWindow.");
         return host;
     }
 }

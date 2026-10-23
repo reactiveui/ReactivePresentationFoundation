@@ -13,13 +13,13 @@ public sealed partial class MediaViewportLabWindow
         var observations = new List<string>();
 #if RPF_RUST_MEDIA
         var media = global::RPF.Media.MediaServices.Provider;
-        observations.Add(media is global::RPF.Media.Rust.RustMediaProvider rustMedia
+        observations.Add(media is global::RPF.Media.FFmpegMediaProvider rustMedia
             ? $"Media native-client actors: {rustMedia.ActiveNativeClientThreads}; decoder/audio workers are outside this count."
             : $"Media provider: {media?.GetType().Name ?? "absent"}; no Rust diagnostics available.");
 #endif
 #if RPF_RUST_VIEWPORT
         var viewport = global::RPF.Presentation.ViewportServices.Provider;
-        if (viewport is global::RPF.Viewport.Rust.RustViewportProvider rustViewport)
+        if (viewport is global::RPF.Viewport.SoftwareViewportProvider rustViewport)
         {
             var statistics = rustViewport.Statistics;
             observations.Add($"Viewport actors: {rustViewport.ActiveNativeClientThreads}; last native device generation {statistics.DeviceGeneration}, " +

@@ -1,6 +1,6 @@
 # Native desktop viewport probe
 
-This standalone tool shows a real portable `Application`/`Window` containing a `Viewport3D`, renders through the managed window host and Skia tree, and checks independently retained image leases. It explicitly calls `RustWpfBootstrap.Initialize()` and assigns `ViewportServices.Provider = new RustViewportProvider()`.
+This standalone tool shows a real portable `Application`/`Window` containing a `Viewport3D`, renders through the managed window host and Skia tree, and checks independently retained image leases. It explicitly calls `PlatformWpfBootstrap.Initialize()` and assigns `ViewportServices.Provider = new SoftwareViewportProvider()`.
 
 The window host and the viewport renderer are managed code. The only native libraries involved are SkiaSharp and HarfBuzz, which come from their NuGet packages.
 

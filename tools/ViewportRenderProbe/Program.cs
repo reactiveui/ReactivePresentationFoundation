@@ -77,7 +77,7 @@ internal static class Program
     /// <summary>Checks known depth pixels, camera-only reuse and independent image lifetime through the real native provider.</summary>
     private static void Run()
     {
-        using var provider = new RustViewportProvider();
+        using var provider = new SoftwareViewportProvider();
         var visual = CreateScene();
         using var drawing = new DrawingRecorder();
         visual.RenderDrawing(drawing);
@@ -137,7 +137,7 @@ internal static class Program
     /// <param name="source">The source.</param>
     /// <param name="previous">The previous.</param>
     /// <returns>The operation result.</returns>
-    private static IViewportFrameLease Acquire(RustViewportProvider provider, ViewportSceneSource source, ulong previous)
+    private static IViewportFrameLease Acquire(SoftwareViewportProvider provider, ViewportSceneSource source, ulong previous)
     {
         IViewportFrameLease? result = null;
         WaitUntil(() =>

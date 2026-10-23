@@ -9,7 +9,7 @@
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
   </PropertyGroup>
   <ItemGroup>
-    <ProjectReference Include="$(RpfSourceRoot)/src/RPF.Platform.Rust/RPF.Platform.Rust.csproj" />
+    <ProjectReference Include="$(RpfSourceRoot)/src/RPF.Platform/RPF.Platform.csproj" />
     <ProjectReference Include="$(RpfSourceRoot)/src/RPF.Platform.Linux/RPF.Platform.Linux.csproj" />
   </ItemGroup>
   <Target Name="RequireProgressNativeSourceRoot" BeforeTargets="PrepareForBuild">

@@ -33,7 +33,7 @@ internal sealed class SampleScene
         _ = root.Children.Add(_reentry.Left);
         _ = root.Children.Add(_reentry.Right);
         Window.Content = new Border { Padding = new(18), Child = root };
-        Row("Real RustWpfWindow | loaded branch / descendant lifetime", 22);
+        Row("Real PlatformWpfWindow | loaded branch / descendant lifetime", 22);
         Row("Two genuine collection removals fail in DataContextChanged; observations precede cleanup.");
     }
 

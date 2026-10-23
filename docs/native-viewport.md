@@ -1,6 +1,6 @@
 # Desktop Viewport3D
 
-`RPF.Viewport.Rust` renders Viewport3D scenes with a managed software rasterizer. There is no native renderer, no Rust code and no GPU dependency in this path. The package keeps its name for compatibility.
+`RPF.Viewport` renders Viewport3D scenes with a managed software rasterizer. There is no native renderer, no Rust code and no GPU dependency in this path. The package keeps its name for compatibility.
 
 ## What it renders
 
@@ -23,7 +23,7 @@ Window presentation, not Viewport3D, uses the GPU. `RPF.Gpu` brings up Vulkan on
 
 ## Tests
 
-`tests/RPF.Viewport.Rust.Tests` checks known pixel and depth results, clipping, transforms, lighting, textures, handle epochs, budgets, thread rules and context destruction. They run on every target framework and need no graphics hardware.
+`tests/RPF.Viewport.Tests` checks known pixel and depth results, clipping, transforms, lighting, textures, handle epochs, budgets, thread rules and context destruction. They run on every target framework and need no graphics hardware.
 
 ## Licensing
 

@@ -104,7 +104,7 @@ The remaining new diagnostics are infrastructure or informational observations: 
 
 ## PSH1003 corrections and independent local verification
 
-`RustWpfWindow.CreatePopupConfiguration` passed mutable `Rect` by `in` reference. Commit `8079ce3d0fbf485db44fb14384c9b39fc6cca731` (2026-10-16 17:44:32 UTC) changed the private parameter and both calls to ordinary value passing. The latest external report tests descendant `89efbf36` and verifies compilation on Windows/Linux across all four target frameworks.
+`PlatformWpfWindow.CreatePopupConfiguration` passed mutable `Rect` by `in` reference. Commit `8079ce3d0fbf485db44fb14384c9b39fc6cca731` (2026-10-16 17:44:32 UTC) changed the private parameter and both calls to ordinary value passing. The latest external report tests descendant `89efbf36` and verifies compilation on Windows/Linux across all four target frameworks.
 
 The other location was the private `MediaControlsTests.CheckPublishedVideo` helper. Only its `Rect` parameter's `in` modifier was removed; its body and three existing ordinary-expression calls were unchanged. The frozen file SHA256 is `f3f6a4a08f291293452857d22b1d2c903d5af4e9b7657a7f64360f1dc9ef2a81`. This is a test-helper signature correction, with no executable product change. Its commit `fb448e36` is also an ancestor of the externally verified source.
 

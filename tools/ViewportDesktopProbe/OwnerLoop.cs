@@ -5,7 +5,7 @@ namespace ViewportDesktopProbe;
 
 /// <summary>Pumps the genuine owner dispatcher and native host under a bounded deadline.</summary>
 /// <param name="host">The unmodified native window host.</param>
-internal sealed class OwnerLoop(RustWpfWindow host)
+internal sealed class OwnerLoop(PlatformWpfWindow host)
 {
     /// <summary>Waits for an observable condition while servicing real dispatcher and desktop work.</summary>
     /// <param name="ready">The condition to observe.</param>
@@ -31,7 +31,7 @@ internal sealed class OwnerLoop(RustWpfWindow host)
     /// <param name="previous">The earlier frame sequence, or zero.</param>
     /// <param name="moved">Whether the shifted camera is requested.</param>
     /// <returns>An actual independently disposable native image lease.</returns>
-    internal IViewportFrameLease Acquire(RustViewportProvider provider, ViewportSceneSource source, ulong previous, bool moved)
+    internal IViewportFrameLease Acquire(SoftwareViewportProvider provider, ViewportSceneSource source, ulong previous, bool moved)
     {
         IViewportFrameLease? acquired = null;
         Until(() =>

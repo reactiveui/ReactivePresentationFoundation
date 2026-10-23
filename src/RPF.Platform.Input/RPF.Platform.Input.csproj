@@ -9,7 +9,7 @@
   <ItemGroup>
     <InternalsVisibleTo Include="RPF.Wayland" />
     <InternalsVisibleTo Include="RPF.Wayland.Tests" />
-    <InternalsVisibleTo Include="RPF.Platform.Rust" />
+    <InternalsVisibleTo Include="RPF.Platform" />
     <InternalsVisibleTo Include="RPF.Platform.Linux" />
     <InternalsVisibleTo Include="RPF.Platform.Windows.Tests" />
     <InternalsVisibleTo Include="RPF.Platform.Linux.Tests" />

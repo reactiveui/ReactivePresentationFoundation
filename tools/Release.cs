@@ -149,9 +149,9 @@ namespace RPF.Tools
                 "RPF.System.Printing",
                 "RPF.Input.Manipulations",
                 "RPF.Wpf.Compatibility", "RPF.Rendering", "RPF.Rendering.Skia", "RPF.Native", "RPF.Wpf.Skia",
-                "RPF.Platform.Input", "RPF.Platform.Rust", "RPF.Wayland", "RPF.Platform.Linux", "RPF.Linux.DBus",
+                "RPF.Platform.Input", "RPF.Platform", "RPF.Wayland", "RPF.Platform.Linux", "RPF.Linux.DBus",
                 "RPF.Accessibility", "RPF.Linux.AtSpi",
-                "RPF.Media.Rust", "RPF.Viewport.Rust", "RPF.Browser.Servo", "RPF.Sdk"
+                "RPF.Media", "RPF.Viewport", "RPF.Browser.Servo", "RPF.Sdk"
             ];
             var packages = Directory.GetFiles(directory, "*.nupkg");
             if (packages.Length != expected.Length)

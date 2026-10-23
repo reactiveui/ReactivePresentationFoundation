@@ -7186,82 +7186,82 @@
           "bytes": 120
         },
         {
-          "path": "/tmp/recovery-v2497-sources/src/RPF.Media.Rust/IRustMediaDiagnostics.cs",
+          "path": "/tmp/recovery-v2497-sources/src/RPF.Media/IFFmpegMediaDiagnostics.cs",
           "sha256": "3a4b56d33364767fd25935dde741538defddfbe2e109caa54f239c5f592a7f72",
           "bytes": 1423
         },
         {
-          "path": "/tmp/recovery-v2497-sources/src/RPF.Media.Rust/NativeCapabilities.cs",
+          "path": "/tmp/recovery-v2497-sources/src/RPF.Media/NativeCapabilities.cs",
           "sha256": "778f573d4ae719f2b3cebc2ca20c4d0520a40c7245abb0f1bfc1c108c67b492c",
           "bytes": 1664
         },
         {
-          "path": "/tmp/recovery-v2497-sources/src/RPF.Media.Rust/NativeCommand.cs",
+          "path": "/tmp/recovery-v2497-sources/src/RPF.Media/NativeCommand.cs",
           "sha256": "12ca3020907ba2e57e90c9a4ff26de64f5d420d0ab7f65d262948ef7d3bd8852",
           "bytes": 1757
         },
         {
-          "path": "/tmp/recovery-v2497-sources/src/RPF.Media.Rust/NativeCreate.cs",
+          "path": "/tmp/recovery-v2497-sources/src/RPF.Media/NativeCreate.cs",
           "sha256": "69a1cfc4dc11a4a78d09b5deb55fab11b28e6972f3d839062d4fd893fcc72964",
           "bytes": 1490
         },
         {
-          "path": "/tmp/recovery-v2497-sources/src/RPF.Media.Rust/NativeEvent.cs",
+          "path": "/tmp/recovery-v2497-sources/src/RPF.Media/NativeEvent.cs",
           "sha256": "d1dc5b1ae1ade083f6cbb41c0330c619ffb5de2a1bd9f160b52217778db8632d",
           "bytes": 2461
         },
         {
-          "path": "/tmp/recovery-v2497-sources/src/RPF.Media.Rust/NativeFrame.cs",
+          "path": "/tmp/recovery-v2497-sources/src/RPF.Media/NativeFrame.cs",
           "sha256": "5fdd7c73b849b526eb168e376b255a64209fc396a6ca3792a8a3985c91595ed6",
           "bytes": 2089
         },
         {
-          "path": "/tmp/recovery-v2497-sources/src/RPF.Media.Rust/NativeFrameLease.cs",
+          "path": "/tmp/recovery-v2497-sources/src/RPF.Media/NativeFrameLease.cs",
           "sha256": "2fbcbaa123298777b23b15daaa63fbfb89b4dcb535df84fdf280f496eb20e82b",
           "bytes": 6385
         },
         {
-          "path": "/tmp/recovery-v2497-sources/src/RPF.Media.Rust/NativeMethods.cs",
+          "path": "/tmp/recovery-v2497-sources/src/RPF.Media/NativeMethods.cs",
           "sha256": "58a59a08a8d239095b725adf60a09edd140b71bae0761ed44ac3e9426db1e455",
           "bytes": 8084
         },
         {
-          "path": "/tmp/recovery-v2497-sources/src/RPF.Media.Rust/NativeOpen.cs",
+          "path": "/tmp/recovery-v2497-sources/src/RPF.Media/NativeOpen.cs",
           "sha256": "6deaffdf3e45adb8ce59aab625a24891922e3d0d63256ec3e851111034725fab",
           "bytes": 1865
         },
         {
-          "path": "/tmp/recovery-v2497-sources/src/RPF.Media.Rust/NativeProtocol.cs",
+          "path": "/tmp/recovery-v2497-sources/src/RPF.Media/NativeProtocol.cs",
           "sha256": "227775c3fe2f4465f28f50fda2146b0c09467397350642127bb910df96d614c0",
           "bytes": 3908
         },
         {
-          "path": "/tmp/recovery-v2497-sources/src/RPF.Media.Rust/NativeState.cs",
+          "path": "/tmp/recovery-v2497-sources/src/RPF.Media/NativeState.cs",
           "sha256": "5df5b537fa8d2762802a923f4eef363f1ce199fd37a32e3e92758da81d8d711b",
           "bytes": 2536
         },
         {
-          "path": "/tmp/recovery-v2497-sources/src/RPF.Media.Rust/RPF.Media.Rust.csproj",
+          "path": "/tmp/recovery-v2497-sources/src/RPF.Media/RPF.Media.csproj",
           "sha256": "e0e31f850b8a77f99b920d09e6b2f2b5a8847b2cf70b46f46eb91f3e316bfbdd",
           "bytes": 3312
         },
         {
-          "path": "/tmp/recovery-v2497-sources/src/RPF.Media.Rust/RustMediaActor.cs",
+          "path": "/tmp/recovery-v2497-sources/src/RPF.Media/FFmpegMediaActor.cs",
           "sha256": "3cf70bfdc6358e6be083072f98e59e3faa93ed856fc31d3f133631f033d7d4ce",
           "bytes": 7808
         },
         {
-          "path": "/tmp/recovery-v2497-sources/src/RPF.Media.Rust/RustMediaProvider.cs",
+          "path": "/tmp/recovery-v2497-sources/src/RPF.Media/FFmpegMediaProvider.cs",
           "sha256": "4cda8abbe1a64519a4b455be00aa749e0b632a1a855b21a7f24eb7042dfebe0c",
           "bytes": 4066
         },
         {
-          "path": "/tmp/recovery-v2497-sources/src/RPF.Media.Rust/RustMediaSession.cs",
+          "path": "/tmp/recovery-v2497-sources/src/RPF.Media/FFmpegMediaSession.cs",
           "sha256": "dbe40016fecda63eb6e4229c45b0d61d80e4a6ccb6017ab7ab8139d676db346e",
           "bytes": 45901
         },
         {
-          "path": "/tmp/recovery-v2497-sources/src/RPF.Media.Rust/RustMediaStatistics.cs",
+          "path": "/tmp/recovery-v2497-sources/src/RPF.Media/FFmpegMediaStatistics.cs",
           "sha256": "9e67e48096d6d139400fe2465f57ea7f56fd547a3a30ec752c316936c5e002c1",
           "bytes": 1421
         },
@@ -7281,77 +7281,77 @@
           "bytes": 735
         },
         {
-          "path": "/tmp/recovery-v2497-sources/src/RPF.Platform.Rust/InputTargetTraversal.cs",
+          "path": "/tmp/recovery-v2497-sources/src/RPF.Platform/InputTargetTraversal.cs",
           "sha256": "b75f815682c7a7f91eb06e4d733970e80300c81475ef6627885969df08e37f11",
           "bytes": 1635
         },
         {
-          "path": "/tmp/recovery-v2497-sources/src/RPF.Platform.Rust/NativeInputEvent.cs",
+          "path": "/tmp/recovery-v2497-sources/src/RPF.Platform/NativeInputEvent.cs",
           "sha256": "54f5b3f0844877c7a81618dd1403a7cbb0c857ea153c3c7e806c1b04d8989755",
           "bytes": 1075
         },
         {
-          "path": "/tmp/recovery-v2497-sources/src/RPF.Platform.Rust/NativeMethods.cs",
+          "path": "/tmp/recovery-v2497-sources/src/RPF.Platform/NativeMethods.cs",
           "sha256": "e8bfb638f89ad8e644462ac6bba9c02485cc44ec0e2bd3bf543214086d5ff0f4",
           "bytes": 13161
         },
         {
-          "path": "/tmp/recovery-v2497-sources/src/RPF.Platform.Rust/NativePointerEvent.cs",
+          "path": "/tmp/recovery-v2497-sources/src/RPF.Platform/NativePointerEvent.cs",
           "sha256": "995231c276f391591a3920d63d6ec457be2fa9789602926cdb2bdc3ed4627581",
           "bytes": 757
         },
         {
-          "path": "/tmp/recovery-v2497-sources/src/RPF.Platform.Rust/NativePopupConfiguration.cs",
+          "path": "/tmp/recovery-v2497-sources/src/RPF.Platform/NativePopupConfiguration.cs",
           "sha256": "9a6c874ab620dd142e0ed2b5b40952e862e37df68d5aa74b2811cd52eee33935",
           "bytes": 1176
         },
         {
-          "path": "/tmp/recovery-v2497-sources/src/RPF.Platform.Rust/NativeWheelEvent.cs",
+          "path": "/tmp/recovery-v2497-sources/src/RPF.Platform/NativeWheelEvent.cs",
           "sha256": "3e79f67a24433661e276fcf1ed5e73a9c521ba14a6119ab095090b38178ff8fb",
           "bytes": 1070
         },
         {
-          "path": "/tmp/recovery-v2497-sources/src/RPF.Platform.Rust/NativeWindowEvent.cs",
+          "path": "/tmp/recovery-v2497-sources/src/RPF.Platform/NativeWindowEvent.cs",
           "sha256": "7b7655ff2d5942c9976c00b73fbdc71075fdac344a36e4a4ae0734eff7d97c03",
           "bytes": 1750
         },
         {
-          "path": "/tmp/recovery-v2497-sources/src/RPF.Platform.Rust/NativeWindowGeometry.cs",
+          "path": "/tmp/recovery-v2497-sources/src/RPF.Platform/NativeWindowGeometry.cs",
           "sha256": "677ed48b597c529cd33da44b65b268eb448331f043a28322af970f769e164295",
           "bytes": 1653
         },
         {
-          "path": "/tmp/recovery-v2497-sources/src/RPF.Platform.Rust/NativeWindowState.cs",
+          "path": "/tmp/recovery-v2497-sources/src/RPF.Platform/NativeWindowState.cs",
           "sha256": "2692e23cea1e1f84200871a9317ed92f49dcd327626fea401a54f602e17e5d78",
           "bytes": 969
         },
         {
-          "path": "/tmp/recovery-v2497-sources/src/RPF.Platform.Rust/RPF.Platform.Rust.csproj",
+          "path": "/tmp/recovery-v2497-sources/src/RPF.Platform/RPF.Platform.csproj",
           "sha256": "563b3c5da7826974bdf1a1dcf684e0e916e3c06239aa694ea390c550a3cd3286",
           "bytes": 1284
         },
         {
-          "path": "/tmp/recovery-v2497-sources/src/RPF.Platform.Rust/RustClipboardBackend.cs",
+          "path": "/tmp/recovery-v2497-sources/src/RPF.Platform/PlatformClipboardBackend.cs",
           "sha256": "65ddfd6269de2b8a7142fcb84167f04663012c9aadbeb849eea2412911cdf25c",
           "bytes": 4944
         },
         {
-          "path": "/tmp/recovery-v2497-sources/src/RPF.Platform.Rust/RustWpfBootstrap.cs",
+          "path": "/tmp/recovery-v2497-sources/src/RPF.Platform/PlatformWpfBootstrap.cs",
           "sha256": "99c8a10d22587d7bd166716c9f67c8c0c1ade52518636e8cca697a4f89263dca",
           "bytes": 1316
         },
         {
-          "path": "/tmp/recovery-v2497-sources/src/RPF.Platform.Rust/RustWpfWindow.cs",
+          "path": "/tmp/recovery-v2497-sources/src/RPF.Platform/PlatformWpfWindow.cs",
           "sha256": "3472baee4f7798d93644094ac320ab21052e3d76e7d6010d729fc0c0c14ffd70",
           "bytes": 25464
         },
         {
-          "path": "/tmp/recovery-v2497-sources/src/RPF.Platform.Rust/ViewportTargetRetirement.cs",
+          "path": "/tmp/recovery-v2497-sources/src/RPF.Platform/ViewportTargetRetirement.cs",
           "sha256": "0b263a1c1d116e618cdfb9115306321467df196431ceef0bc743204c0e502e47",
           "bytes": 1707
         },
         {
-          "path": "/tmp/recovery-v2497-sources/src/RPF.Platform.Rust/WindowInputDispatcher.cs",
+          "path": "/tmp/recovery-v2497-sources/src/RPF.Platform/WindowInputDispatcher.cs",
           "sha256": "37c6f9ba565493c54aa3e01c26433b6f55ed4a5d9bf3ff68c6decaee28032456",
           "bytes": 19222
         },
@@ -13676,207 +13676,207 @@
           "bytes": 6986
         },
         {
-          "path": "/tmp/recovery-v2497-sources/src/RPF.Viewport.Rust/INativeViewportApi.cs",
+          "path": "/tmp/recovery-v2497-sources/src/RPF.Viewport/INativeViewportApi.cs",
           "sha256": "1c1abfc1ef76a13e24e310a96efe2763682ee316fcd5a7d5b3c03750c43bbc71",
           "bytes": 5810
         },
         {
-          "path": "/tmp/recovery-v2497-sources/src/RPF.Viewport.Rust/NativeAbi.cs",
+          "path": "/tmp/recovery-v2497-sources/src/RPF.Viewport/NativeAbi.cs",
           "sha256": "78d11a8cd46735658e1381f8c2388bbd199a0919a2a813315d34c95109d6942d",
           "bytes": 5768
         },
         {
-          "path": "/tmp/recovery-v2497-sources/src/RPF.Viewport.Rust/NativeCamera.cs",
+          "path": "/tmp/recovery-v2497-sources/src/RPF.Viewport/NativeCamera.cs",
           "sha256": "7e459aa3b337dd4884f677d486472f3a122cf0173d0cc6cc3bac72e2f29af2fe",
           "bytes": 2288
         },
         {
-          "path": "/tmp/recovery-v2497-sources/src/RPF.Viewport.Rust/NativeCapabilities.cs",
+          "path": "/tmp/recovery-v2497-sources/src/RPF.Viewport/NativeCapabilities.cs",
           "sha256": "c9dcaefa5442e4730ff1d1124feefabbe5f27f6a2870cd2fcdaee1083ee1762d",
           "bytes": 6397
         },
         {
-          "path": "/tmp/recovery-v2497-sources/src/RPF.Viewport.Rust/NativeColor.cs",
+          "path": "/tmp/recovery-v2497-sources/src/RPF.Viewport/NativeColor.cs",
           "sha256": "d18a0f0d12cad2abd9d538f252ad261c5bf403006a129b1f0186a5ecf34ce673",
           "bytes": 1910
         },
         {
-          "path": "/tmp/recovery-v2497-sources/src/RPF.Viewport.Rust/NativeContext.cs",
+          "path": "/tmp/recovery-v2497-sources/src/RPF.Viewport/NativeContext.cs",
           "sha256": "c971f487927b7e22677554b82ecf4e919cc0d816c6e08d6a406abad537467714",
           "bytes": 6392
         },
         {
-          "path": "/tmp/recovery-v2497-sources/src/RPF.Viewport.Rust/NativeFrameAllocation.cs",
+          "path": "/tmp/recovery-v2497-sources/src/RPF.Viewport/NativeFrameAllocation.cs",
           "sha256": "62f5bb798cacd8459264f53a466b822a4972669022f63ecd471fbffbff3455c2",
           "bytes": 1132
         },
         {
-          "path": "/tmp/recovery-v2497-sources/src/RPF.Viewport.Rust/NativeFrameHandle.cs",
+          "path": "/tmp/recovery-v2497-sources/src/RPF.Viewport/NativeFrameHandle.cs",
           "sha256": "4e04d678f246d50ade3593c88ad346d8b6ed27f5f47dcf4ac8391bbd802b9a5c",
           "bytes": 1427
         },
         {
-          "path": "/tmp/recovery-v2497-sources/src/RPF.Viewport.Rust/NativeFrameRelease.cs",
+          "path": "/tmp/recovery-v2497-sources/src/RPF.Viewport/NativeFrameRelease.cs",
           "sha256": "d9491765430f9f84bafa68a3b48387a2826a9275f9aaccb97254bf8c474cf74f",
           "bytes": 547
         },
         {
-          "path": "/tmp/recovery-v2497-sources/src/RPF.Viewport.Rust/NativeHeader.cs",
+          "path": "/tmp/recovery-v2497-sources/src/RPF.Viewport/NativeHeader.cs",
           "sha256": "79c00f2b1dabac3d9c6c60773aaf9a19789f199c082b8cf9fe35b893d15f102b",
           "bytes": 1432
         },
         {
-          "path": "/tmp/recovery-v2497-sources/src/RPF.Viewport.Rust/NativeImage.cs",
+          "path": "/tmp/recovery-v2497-sources/src/RPF.Viewport/NativeImage.cs",
           "sha256": "45206fbb2ad9c92b1f4b4adde2ab1a5f44dd19f2c46ae47147ca5c4fa72e61a4",
           "bytes": 4186
         },
         {
-          "path": "/tmp/recovery-v2497-sources/src/RPF.Viewport.Rust/NativeInstance.cs",
+          "path": "/tmp/recovery-v2497-sources/src/RPF.Viewport/NativeInstance.cs",
           "sha256": "418d5a8cb0086f531026876dc22cc6a0dcec3212014453096b49afbab514822c",
           "bytes": 3088
         },
         {
-          "path": "/tmp/recovery-v2497-sources/src/RPF.Viewport.Rust/NativeLight.cs",
+          "path": "/tmp/recovery-v2497-sources/src/RPF.Viewport/NativeLight.cs",
           "sha256": "991dd48a30fad77e31268e944efd3eb4a2b4698ba2253cabd6309af253a5f6e9",
           "bytes": 4354
         },
         {
-          "path": "/tmp/recovery-v2497-sources/src/RPF.Viewport.Rust/NativeLights.cs",
+          "path": "/tmp/recovery-v2497-sources/src/RPF.Viewport/NativeLights.cs",
           "sha256": "b748dbf612d32348159b4a39aff1a29d094f9a01b2a55591ba43682679c5b021",
           "bytes": 2494
         },
         {
-          "path": "/tmp/recovery-v2497-sources/src/RPF.Viewport.Rust/NativeMaterial.cs",
+          "path": "/tmp/recovery-v2497-sources/src/RPF.Viewport/NativeMaterial.cs",
           "sha256": "133b1bde4e845961d34a481aaa9123d5ad67c24ab7150ed01e67dee97b8dc7db",
           "bytes": 2546
         },
         {
-          "path": "/tmp/recovery-v2497-sources/src/RPF.Viewport.Rust/NativeMaterialLayer.cs",
+          "path": "/tmp/recovery-v2497-sources/src/RPF.Viewport/NativeMaterialLayer.cs",
           "sha256": "d465cfd833014873975ae7586f4cb25d267c262868b1570fd4dd93dcdf22f261",
           "bytes": 3400
         },
         {
-          "path": "/tmp/recovery-v2497-sources/src/RPF.Viewport.Rust/NativeMatrix.cs",
+          "path": "/tmp/recovery-v2497-sources/src/RPF.Viewport/NativeMatrix.cs",
           "sha256": "8c50205453394a9095306b53714ebba03381f0ca7f52fe6726de7980e33a69c9",
           "bytes": 4842
         },
         {
-          "path": "/tmp/recovery-v2497-sources/src/RPF.Viewport.Rust/NativeMesh.cs",
+          "path": "/tmp/recovery-v2497-sources/src/RPF.Viewport/NativeMesh.cs",
           "sha256": "8b01c277febbbb85015873f54403aaf729c7e8e6ca17f0101c25cf60d1053598",
           "bytes": 3380
         },
         {
-          "path": "/tmp/recovery-v2497-sources/src/RPF.Viewport.Rust/NativeMethods.cs",
+          "path": "/tmp/recovery-v2497-sources/src/RPF.Viewport/NativeMethods.cs",
           "sha256": "1c7a05e8eacc0f07cdc9a7487f60a94dfddb3cbd6565b859ee12f91a117a3599",
           "bytes": 15334
         },
         {
-          "path": "/tmp/recovery-v2497-sources/src/RPF.Viewport.Rust/NativeRemoval.cs",
+          "path": "/tmp/recovery-v2497-sources/src/RPF.Viewport/NativeRemoval.cs",
           "sha256": "9805f6486fe7b49797de41a167092cc369d827c9c86d1f94b5f6bf0fa4891098",
           "bytes": 1432
         },
         {
-          "path": "/tmp/recovery-v2497-sources/src/RPF.Viewport.Rust/NativeResourceCache.cs",
+          "path": "/tmp/recovery-v2497-sources/src/RPF.Viewport/NativeResourceCache.cs",
           "sha256": "8c0d4d24c041ffd9d184648ec6e13996fb0999754e80177e44b2b28f0df919d2",
           "bytes": 6814
         },
         {
-          "path": "/tmp/recovery-v2497-sources/src/RPF.Viewport.Rust/NativeResourceKey.cs",
+          "path": "/tmp/recovery-v2497-sources/src/RPF.Viewport/NativeResourceKey.cs",
           "sha256": "738ee1c9c1633e3e73a924340d20d5a26f7a4dee834fb39f4120ddfc9fe9fbcc",
           "bytes": 560
         },
         {
-          "path": "/tmp/recovery-v2497-sources/src/RPF.Viewport.Rust/NativeResourceState.cs",
+          "path": "/tmp/recovery-v2497-sources/src/RPF.Viewport/NativeResourceState.cs",
           "sha256": "8a52e0f681644f6d0a49e3b6ba776d08beb1dacb28b77f3422874c1537b0160b",
           "bytes": 768
         },
         {
-          "path": "/tmp/recovery-v2497-sources/src/RPF.Viewport.Rust/NativeSceneDelta.cs",
+          "path": "/tmp/recovery-v2497-sources/src/RPF.Viewport/NativeSceneDelta.cs",
           "sha256": "6f261a12eaf361de785bcd07e671c482abd97936a8d815fe408b47cf5fe6524e",
           "bytes": 3434
         },
         {
-          "path": "/tmp/recovery-v2497-sources/src/RPF.Viewport.Rust/NativeVector.cs",
+          "path": "/tmp/recovery-v2497-sources/src/RPF.Viewport/NativeVector.cs",
           "sha256": "326364645f3ad184e70e15bbad873e827ecd002a618aa40c95ec7df7bfa64e6f",
           "bytes": 1608
         },
         {
-          "path": "/tmp/recovery-v2497-sources/src/RPF.Viewport.Rust/NativeViewport.cs",
+          "path": "/tmp/recovery-v2497-sources/src/RPF.Viewport/NativeViewport.cs",
           "sha256": "d8cde037ec9e899501870f52986f70cfa45ffcdbd12b4e13d4303916ced50c0e",
           "bytes": 3036
         },
         {
-          "path": "/tmp/recovery-v2497-sources/src/RPF.Viewport.Rust/NativeViewportApi.cs",
+          "path": "/tmp/recovery-v2497-sources/src/RPF.Viewport/NativeViewportApi.cs",
           "sha256": "f5039e954cae9ae0e8a92a5602e77b057ee879ea6c06155922167952369e9eed",
           "bytes": 2776
         },
         {
-          "path": "/tmp/recovery-v2497-sources/src/RPF.Viewport.Rust/NativeViewportFrameLease.cs",
+          "path": "/tmp/recovery-v2497-sources/src/RPF.Viewport/NativeViewportFrameLease.cs",
           "sha256": "dedef4ab49ea686f6b10841fe8f660340944181ff7f2b1aac62f92e4959da50b",
           "bytes": 4997
         },
         {
-          "path": "/tmp/recovery-v2497-sources/src/RPF.Viewport.Rust/NativeViewportScene.Deltas.cs",
+          "path": "/tmp/recovery-v2497-sources/src/RPF.Viewport/NativeViewportScene.Deltas.cs",
           "sha256": "7400c73307cf70697222c7200977c7848b26c11be810a1be889ea513482b74eb",
           "bytes": 4098
         },
         {
-          "path": "/tmp/recovery-v2497-sources/src/RPF.Viewport.Rust/NativeViewportScene.cs",
+          "path": "/tmp/recovery-v2497-sources/src/RPF.Viewport/NativeViewportScene.cs",
           "sha256": "fdab96560a6f4a6ca6521021a79b8ae0e07c766da3c18586c06bbe56419a2f61",
           "bytes": 8191
         },
         {
-          "path": "/tmp/recovery-v2497-sources/src/RPF.Viewport.Rust/RPF.Viewport.Rust.csproj",
+          "path": "/tmp/recovery-v2497-sources/src/RPF.Viewport/RPF.Viewport.csproj",
           "sha256": "64587d1fc9cc015b42cea927108a8021f82c8c9dd5bc1f91c6c7c49bd087067a",
           "bytes": 3331
         },
         {
-          "path": "/tmp/recovery-v2497-sources/src/RPF.Viewport.Rust/RustViewportActor.Native.cs",
+          "path": "/tmp/recovery-v2497-sources/src/RPF.Viewport/SoftwareViewportActor.Native.cs",
           "sha256": "594f26bf79cc35deda39a73c56c4bb05273b36ff819ff3f516287714e3d66942",
           "bytes": 7230
         },
         {
-          "path": "/tmp/recovery-v2497-sources/src/RPF.Viewport.Rust/RustViewportActor.Sessions.cs",
+          "path": "/tmp/recovery-v2497-sources/src/RPF.Viewport/SoftwareViewportActor.Sessions.cs",
           "sha256": "5c355cd6e0efe487b90d04ca24c80bdf339578094994a94e80454ced8275be21",
           "bytes": 4483
         },
         {
-          "path": "/tmp/recovery-v2497-sources/src/RPF.Viewport.Rust/RustViewportActor.cs",
+          "path": "/tmp/recovery-v2497-sources/src/RPF.Viewport/SoftwareViewportActor.cs",
           "sha256": "6904af2d0909025a9a26ad25671066af4ac973e242b4680eab5c8708b67821af",
           "bytes": 6936
         },
         {
-          "path": "/tmp/recovery-v2497-sources/src/RPF.Viewport.Rust/RustViewportProvider.cs",
+          "path": "/tmp/recovery-v2497-sources/src/RPF.Viewport/SoftwareViewportProvider.cs",
           "sha256": "acb58b9e7d793aa60271af74d38b1e84074f828a95fc691a0350ebfdf7038420",
           "bytes": 4081
         },
         {
-          "path": "/tmp/recovery-v2497-sources/src/RPF.Viewport.Rust/RustViewportSession.Lifetime.cs",
+          "path": "/tmp/recovery-v2497-sources/src/RPF.Viewport/SoftwareViewportSession.Lifetime.cs",
           "sha256": "8d94c2f207553226ba175ed71cb42a01214e0f60c96041ad8a90f4e3a08c763b",
           "bytes": 1817
         },
         {
-          "path": "/tmp/recovery-v2497-sources/src/RPF.Viewport.Rust/RustViewportSession.Notifications.cs",
+          "path": "/tmp/recovery-v2497-sources/src/RPF.Viewport/SoftwareViewportSession.Notifications.cs",
           "sha256": "2b05e51f7e2c2ddf5dc8980a8b6b2b8a8a9e687e5a23a9e1e9ae9586de10f21f",
           "bytes": 6357
         },
         {
-          "path": "/tmp/recovery-v2497-sources/src/RPF.Viewport.Rust/RustViewportSession.cs",
+          "path": "/tmp/recovery-v2497-sources/src/RPF.Viewport/SoftwareViewportSession.cs",
           "sha256": "b2d6e15ef55ffa37f110e627c1d67776988347a66a59164352dd8bf50fa00f41",
           "bytes": 8748
         },
         {
-          "path": "/tmp/recovery-v2497-sources/src/RPF.Viewport.Rust/RustViewportStatistics.cs",
+          "path": "/tmp/recovery-v2497-sources/src/RPF.Viewport/SoftwareViewportStatistics.cs",
           "sha256": "ca4c8b023ed4e2551fbe8df319726eb19e21011f320eef13325855c6077bfb2b",
           "bytes": 1254
         },
         {
-          "path": "/tmp/recovery-v2497-sources/src/RPF.Viewport.Rust/ViewportPackets.cs",
+          "path": "/tmp/recovery-v2497-sources/src/RPF.Viewport/ViewportPackets.cs",
           "sha256": "9ec28e6eb3e615137915fe1b09553ee9c7052007b95922e6c262962035da8f16",
           "bytes": 3681
         },
         {
-          "path": "/tmp/recovery-v2497-sources/src/RPF.Viewport.Rust/ViewportSnapshotValidation.cs",
+          "path": "/tmp/recovery-v2497-sources/src/RPF.Viewport/ViewportSnapshotValidation.cs",
           "sha256": "3f107c0c1c2bd9ec9ef285341f0159fe0852eee4bfe0b042a9d48b4e73394823",
           "bytes": 4615
         },

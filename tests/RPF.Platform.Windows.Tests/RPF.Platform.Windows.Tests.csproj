@@ -5,11 +5,11 @@
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
   <ItemGroup>
-    <ProjectReference Include="../../src/RPF.Platform.Rust/RPF.Platform.Rust.csproj" />
+    <ProjectReference Include="../../src/RPF.Platform/RPF.Platform.csproj" />
     <PackageReference Include="TUnit" />
     <PackageReference Include="Microsoft.Testing.Extensions.CodeCoverage" />
     <Using Include="RPF.Platform.Windows" />
-    <Using Include="RPF.Platform.Rust" />
+    <Using Include="RPF.Platform" />
     <Using Include="RPF.Platform.Input" />
     <Using Include="RPF.Presentation" />
     <Using Include="System.Text" />

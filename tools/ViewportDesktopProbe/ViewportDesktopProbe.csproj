@@ -5,12 +5,12 @@
     <RPFViewportSourceRoot Condition="'$(RPFViewportSourceRoot)' == ''">$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)../../'))</RPFViewportSourceRoot>
   </PropertyGroup>
   <ItemGroup>
-    <ProjectReference Include="$(RPFViewportSourceRoot)/src/RPF.Platform.Rust/RPF.Platform.Rust.csproj" />
+    <ProjectReference Include="$(RPFViewportSourceRoot)/src/RPF.Platform/RPF.Platform.csproj" />
     <ProjectReference Include="$(RPFViewportSourceRoot)/src/RPF.Platform.Linux/RPF.Platform.Linux.csproj" />
-    <ProjectReference Include="$(RPFViewportSourceRoot)/src/RPF.Viewport.Rust/RPF.Viewport.Rust.csproj" />
-    <Using Include="RPF.Platform.Rust" />
+    <ProjectReference Include="$(RPFViewportSourceRoot)/src/RPF.Viewport/RPF.Viewport.csproj" />
+    <Using Include="RPF.Platform" />
     <Using Include="RPF.Presentation" />
-    <Using Include="RPF.Viewport.Rust" />
+    <Using Include="RPF.Viewport" />
     <Using Include="RPF.Wpf.Skia" />
     <Using Include="SkiaSharp" />
     <Using Include="System.Windows" />

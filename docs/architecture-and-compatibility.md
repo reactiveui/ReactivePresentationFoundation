@@ -34,7 +34,7 @@ MinVer derives package versions from `v`-prefixed Git tags and commit height, wi
 | RPF.Baml / RPF.System.Xaml | Compiled resource loading and component connection contracts |
 | RPF.Reactive | Primitives observation and UI scheduling adapters for both backends |
 | RPF.Wpf.Skia | CPU rendering, text measurement and hit testing |
-| RPF.Platform.Rust | Managed lifecycle, dispatcher pumping and frame submission |
+| RPF.Platform | Managed lifecycle, dispatcher pumping and frame submission |
 | RPF.Linux.DBus | Optional managed Linux D-Bus transport, explicit connection ownership and protocol/service access through Tmds.DBus.Protocol |
 | Rust crates | Fixed-width native geometry and window/pixel ABI |
 

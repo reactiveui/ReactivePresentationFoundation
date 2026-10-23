@@ -7,7 +7,7 @@ using System.Security.Cryptography;
 using System.Text.Json;
 using System.Windows;
 using System.Windows.Threading;
-using RPF.Platform.Rust;
+using RPF.Platform;
 using RPF.Presentation;
 
 namespace FrameworkInitializationVisualSample;
@@ -92,7 +92,7 @@ internal static class Program
         Require(!scene.Window.IsInitialized, "The unattached Window unexpectedly initialized before its layout boundary.");
         VerifyCompiled(scene);
         scene.Window.Show();
-        var host = factory.Host ?? throw new InvalidOperationException("Show did not produce a real RustWpfWindow.");
+        var host = factory.Host ?? throw new InvalidOperationException("Show did not produce a real PlatformWpfWindow.");
         Require(ReferenceEquals(scene.Window.NativeHost, host) && host.IsOpen, "The real Window does not own the actual open native host.");
         Require(scene.Order.SequenceEqual(["leaf", "content", "border", "panel", "window"]), "Window layout did not complete normal C# initialization exactly once.");
         Require(scene.LoadedSawInitialized, "Real Loaded delivery did not see initialized normal construction.");
@@ -148,7 +148,7 @@ internal static class Program
     /// <summary>Services the actual dispatcher and host until a concrete observation or bounded deadline.</summary>
     /// <param name="host">The genuine native host.</param>
     /// <param name="ready">The concrete readiness condition.</param>
-    private static void PumpUntil(RustWpfWindow host, Func<bool> ready)
+    private static void PumpUntil(PlatformWpfWindow host, Func<bool> ready)
     {
         var deadline = Environment.TickCount64 + DeadlineMilliseconds;
         while (!ready())
@@ -234,13 +234,13 @@ internal static class Program
     private sealed class RetainingFactory(IPresentationHostFactory inner) : IPresentationHostFactory
     {
         /// <summary>Gets the actual original native host.</summary>
-        internal RustWpfWindow? Host { get; private set; }
+        internal PlatformWpfWindow? Host { get; private set; }
 
         /// <inheritdoc/>
         public IWindowHost Create(Window window)
         {
             var host = inner.Create(window);
-            Host = host as RustWpfWindow ?? throw new InvalidOperationException("Native bootstrap returned an unexpected host.");
+            Host = host as PlatformWpfWindow ?? throw new InvalidOperationException("Native bootstrap returned an unexpected host.");
             return host;
         }
     }
