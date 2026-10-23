@@ -4,7 +4,7 @@
 namespace System.Windows.Media;
 
 /// <summary>Paints with a dependency-property color and inherited animated opacity.</summary>
-public sealed class SolidColorBrush : Brush
+public sealed partial class SolidColorBrush : Brush
 {
     /// <summary>Identifies the color dependency property.</summary>
     public static readonly DependencyProperty ColorProperty = DependencyProperty.Register(

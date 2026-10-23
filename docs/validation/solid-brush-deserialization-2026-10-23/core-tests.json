@@ -1,0 +1,83 @@
+{
+  "total": 84,
+  "results": [
+    {
+      "name": "rpf-final-brush23-BitmapCacheBrushTests",
+      "total": 5,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "rpf-final-brush23-BrushFreezableTests",
+      "total": 6,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "rpf-final-brush23-BrushMaterialSharingTests",
+      "total": 5,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "rpf-final-brush23-BrushTransformParityTests",
+      "total": 4,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "rpf-final-brush23-ContentBrushTests",
+      "total": 4,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "rpf-final-brush23-GradientBrushTests",
+      "total": 14,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "rpf-final-brush23-RadialGradientBrushParityTests",
+      "total": 3,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "rpf-final-brush23-RuntimeXamlServicesTests",
+      "total": 9,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "rpf-final-brush23-SolidBrushDeserializationTests",
+      "total": 10,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "rpf-final-brush23-TextSimpleMarkerPropertiesTests",
+      "total": 14,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "rpf-final-brush23-TileBrushTests",
+      "total": 5,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "rpf-final-brush23-TiledBrushXamlTests",
+      "total": 1,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "rpf-final-brush23-VisualBrushTests",
+      "total": 4,
+      "failed": 0,
+      "skipped": 0
+    }
+  ]
+}

@@ -1,6 +1,8 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Diagnostics.CodeAnalysis;
+
 namespace System.Windows.Media;
 
 /// <summary>Defines thread-affine, animatable paint resources that become shareable after freezing.</summary>
@@ -88,10 +90,11 @@ public abstract class Brush : Animatable, IFormattable
     }
 
     /// <inheritdoc/>
-    string IFormattable.ToString(string? format, IFormatProvider? formatProvider)
+    [SuppressMessage("Style", "SST1318", Justification = "WPF names this explicit IFormattable implementation parameter provider.")]
+    string IFormattable.ToString(string? format, IFormatProvider? provider)
     {
         ReadPreamble();
-        return ConvertToString(format, formatProvider);
+        return ConvertToString(format, provider);
     }
 
     /// <summary>Formats paint data after the caller has verified read access.</summary>

@@ -36,7 +36,7 @@ public sealed class BrushConverter : TypeConverter
         }
 
         return value is string source
-            ? new SolidColorBrush(Color.Parse(source))
+            ? ParseBrush(source)
             : base.ConvertFrom(context, culture, value);
     }
 
@@ -54,5 +54,21 @@ public sealed class BrushConverter : TypeConverter
         }
 
         return base.ConvertTo(context, culture, value, destinationType!);
+    }
+
+    /// <summary>Parses invariant brush text while preserving the shared named-brush cache.</summary>
+    /// <param name="source">The nonnull brush text.</param>
+    /// <returns>A frozen named brush or an independent mutable numeric brush.</returns>
+    private static SolidColorBrush ParseBrush(string source)
+    {
+        var trimmed = source.Trim();
+        if (trimmed.Length == 0)
+        {
+            throw new FormatException("Empty string not allowed.");
+        }
+
+        return GeneratedNamedColor.TryParse(trimmed, out var named)
+            ? Brushes.GetFrozenNamed(named)
+            : new(ColorParser.Parse(trimmed, CultureInfo.InvariantCulture));
     }
 }

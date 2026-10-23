@@ -6,7 +6,7 @@ namespace System.Windows.Media;
 /// <summary>Provides shared immutable solid-color paint resources.</summary>
 public static partial class Brushes
 {
-    /// <summary>Caches one dispatcher-independent frozen brush for each named color value.</summary>
+    /// <summary>Caches one dispatcher-independent frozen brush for each shared sRGB color value.</summary>
     private static readonly Collections.Concurrent.ConcurrentDictionary<Color, SolidColorBrush> NamedBrushes = new();
 
     /// <summary>Gets the shared frozen transparent brush.</summary>
@@ -21,8 +21,8 @@ public static partial class Brushes
     /// <summary>Gets the shared frozen red brush.</summary>
     public static SolidColorBrush Red => GetFrozenNamed(Colors.Red);
 
-    /// <summary>Resolves a named brush safely even when different dispatchers initialize it concurrently.</summary>
-    /// <param name="color">The named color value.</param>
+    /// <summary>Resolves a named or packed brush safely even when different dispatchers initialize it concurrently.</summary>
+    /// <param name="color">The sRGB color value.</param>
     /// <returns>The dispatcher-independent frozen brush.</returns>
-    private static SolidColorBrush GetFrozenNamed(Color color) => NamedBrushes.GetOrAdd(color, RPF.Presentation.FrozenBrushes.Create);
+    internal static SolidColorBrush GetFrozenNamed(Color color) => NamedBrushes.GetOrAdd(color, RPF.Presentation.FrozenBrushes.Create);
 }
