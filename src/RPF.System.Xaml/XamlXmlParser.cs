@@ -96,9 +96,16 @@ internal sealed partial class XamlXmlParser
         _root.ResolvedType = ResolveObjectType(_root);
         foreach (var attribute in _root.Attributes)
         {
-            if (ShouldBufferMarkup(attribute, _root.Scope))
+            if (SkipObjectAttribute(attribute, _root.Scope))
             {
-                attribute.ExpandedValue = BufferMarkup(attribute, _root.Scope);
+                continue;
+            }
+
+            var member = ResolveAttributeMember(_root, _root.ResolvedType, attribute, true);
+            var text = GetAttributeText(attribute, member);
+            if (ShouldBufferMarkup(attribute))
+            {
+                attribute.ExpandedValue = BufferMarkup(attribute, _root.Scope, text);
             }
         }
 
@@ -122,6 +129,25 @@ internal sealed partial class XamlXmlParser
         {
             yield return node;
         }
+    }
+
+    /// <summary>Gets the normalized source text used for an object's attribute value.</summary>
+    /// <param name="attribute">The source attribute.</param>
+    /// <param name="member">The schema member resolved for the attribute.</param>
+    /// <returns>The normalized attribute text with its leading markup escape removed.</returns>
+    private static string GetAttributeText(XmlAttributeToken attribute, XamlMember member)
+    {
+        if (attribute.AttributeText is not null)
+        {
+            return attribute.AttributeText;
+        }
+
+        var convertCRLFtoLF = member.Name != "UnicodeString" || member.DeclaringType?.Name != "Glyphs";
+        var text = new XamlText(true);
+        text.Paste(attribute.Value, false, convertCRLFtoLF);
+        attribute.AttributeText = text.AttributeText;
+        attribute.LooksLikeMarkupExtension = text.LooksLikeAMarkupExtension;
+        return attribute.AttributeText;
     }
 
     /// <summary>Tests whether the declaring type is in an object's schema base chain.</summary>
@@ -267,7 +293,7 @@ internal sealed partial class XamlXmlParser
     {
         if (!isRoot)
         {
-            foreach (var error in PrepareChildAttributes(start))
+            foreach (var error in PrepareChildAttributes(start, type))
             {
                 yield return new XamlBufferNode(data: error);
             }
@@ -787,14 +813,14 @@ internal sealed partial class XamlXmlParser
                 continue;
             }
 
-            var member = ResolveMember(type, AttributeNamespace(attribute, start.Scope), attribute.Name, isRoot);
+            var member = ResolveAttributeMember(start, type, attribute, isRoot);
             if (!member.IsAttachable && !member.IsDirective)
             {
                 start.ForcesConstructor = true;
             }
 
             yield return Node(XamlNodeType.StartMember, member, attribute.Location);
-            foreach (var node in attribute.ExpandedValue ?? AttributeValue(attribute.Value, start.Scope, attribute.Location))
+            foreach (var node in ObjectAttributeValue(attribute, member))
             {
                 yield return node;
             }
@@ -813,6 +839,34 @@ internal sealed partial class XamlXmlParser
     /// <returns>True if the requested condition holds.</returns>
     private bool SkipObjectAttribute(XmlAttributeToken attribute, XmlScope scope) =>
         attribute.IsNamespace || IgnoreAttribute(attribute, scope) || IsTypeArguments(attribute);
+
+    /// <summary>Resolves and retains the schema member associated with a source attribute.</summary>
+    /// <param name="start">The object whose start tag contains the attribute.</param>
+    /// <param name="type">The resolved object type.</param>
+    /// <param name="attribute">The source attribute.</param>
+    /// <param name="isRoot">Whether the object is the document root.</param>
+    /// <returns>The resolved schema member.</returns>
+    private XamlMember ResolveAttributeMember(XmlToken start, XamlType type, XmlAttributeToken attribute, bool isRoot) =>
+        attribute.ResolvedMember ??= ResolveMember(type, AttributeNamespace(attribute, start.Scope), attribute.Name, isRoot);
+
+    /// <summary>Emits buffered markup or a normalized literal without interpreting its removed escape again.</summary>
+    /// <param name="attribute">The prepared source attribute.</param>
+    /// <param name="member">The resolved attribute member.</param>
+    /// <returns>The expanded markup nodes or one literal value node.</returns>
+    private IEnumerable<XamlBufferNode> ObjectAttributeValue(XmlAttributeToken attribute, XamlMember member)
+    {
+        if (attribute.ExpandedValue is { } nodes)
+        {
+            foreach (var node in nodes)
+            {
+                yield return node;
+            }
+        }
+        else
+        {
+            yield return Node(XamlNodeType.Value, GetAttributeText(attribute, member), attribute.Location);
+        }
+    }
 
     /// <summary>Tests whether an implicit collection can consume the next token.</summary>
     /// <param name="collection">Whether the current member accepts collection items.</param>
@@ -916,6 +970,15 @@ internal sealed partial class XamlXmlParser
 
         /// <summary>Gets or sets the root attribute's markup nodes validated during construction.</summary>
         internal IEnumerable<XamlBufferNode> ExpandedValue { get; set; }
+
+        /// <summary>Gets or sets the schema member resolved for this source attribute.</summary>
+        internal XamlMember ResolvedMember { get; set; }
+
+        /// <summary>Gets or sets the normalized attribute text used for object values.</summary>
+        internal string AttributeText { get; set; }
+
+        /// <summary>Gets or sets whether normalized source text begins with a markup extension.</summary>
+        internal bool LooksLikeMarkupExtension { get; set; }
 
         /// <summary>Gets or sets the buffered markup error that terminates the partial node sequence.</summary>
         internal XamlParseException BufferError { get; set; }

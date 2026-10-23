@@ -26,6 +26,11 @@ internal sealed partial class XamlXmlParser
     /// <summary>The grammar position expecting a named argument value.</summary>
     private const string MarkupNamedRule = "NamedArg ::= PROPERTYNAME '=' @(STRING | QUOTEDMARKUPEXTENSION | MarkupExtension)";
 
+    /// <summary>Tests whether a source attribute requires markup expansion.</summary>
+    /// <param name="attribute">The captured source attribute.</param>
+    /// <returns>True if the attribute contains a markup extension.</returns>
+    private static bool ShouldBufferMarkup(XmlAttributeToken attribute) => attribute.LooksLikeMarkupExtension;
+
     /// <summary>Splits arguments at unquoted commas outside nested markup extensions.</summary>
     /// <param name="body">The markup argument text.</param>
     /// <returns>The parsed or resolved result.</returns>
@@ -282,34 +287,35 @@ internal sealed partial class XamlXmlParser
         yield return Node(XamlNodeType.EndMember, null, location);
     }
 
-    /// <summary>Tests whether a root attribute requires constructor-time markup expansion.</summary>
-    /// <param name="attribute">The captured source attribute.</param>
-    /// <param name="scope">The lexical namespace scope.</param>
-    /// <returns>True if the attribute contains a markup extension.</returns>
-    private bool ShouldBufferMarkup(XmlAttributeToken attribute, XmlScope scope) =>
-        !attribute.IsNamespace && !IgnoreAttribute(attribute, scope) &&
-        attribute.Value.StartsWith('{') && !attribute.Value.StartsWith("{}", StringComparison.Ordinal);
-
     /// <summary>Buffers constructor-read-ahead markup without changing its schema identities.</summary>
     /// <param name="attribute">The captured source attribute.</param>
     /// <param name="scope">The lexical namespace and compatibility scope.</param>
+    /// <param name="text">The normalized attribute text.</param>
     /// <returns>The parsed or resolved result.</returns>
-    private List<XamlBufferNode> BufferMarkup(XmlAttributeToken attribute, XmlScope scope) =>
-        new(Markup(attribute.Value, scope, attribute.Location));
+    private List<XamlBufferNode> BufferMarkup(XmlAttributeToken attribute, XmlScope scope, string text) =>
+        new(Markup(text, scope, attribute.Location));
 
     /// <summary>Buffers a child's markup before exposing the child's opening node.</summary>
     /// <param name="start">The captured child opening token.</param>
+    /// <param name="type">The resolved child type.</param>
     /// <returns>Recoverable attribute grammar errors in source order.</returns>
-    private IEnumerable<XamlParseException> PrepareChildAttributes(XmlToken start)
+    private IEnumerable<XamlParseException> PrepareChildAttributes(XmlToken start, XamlType type)
     {
         foreach (var attribute in start.Attributes)
         {
-            if (!ShouldBufferMarkup(attribute, start.Scope))
+            if (SkipObjectAttribute(attribute, start.Scope))
             {
                 continue;
             }
 
-            var error = TryBufferChildMarkup(attribute, start.Scope);
+            var member = ResolveAttributeMember(start, type, attribute, false);
+            var text = GetAttributeText(attribute, member);
+            if (!ShouldBufferMarkup(attribute))
+            {
+                continue;
+            }
+
+            var error = TryBufferChildMarkup(attribute, start.Scope, text);
             if (error is not null)
             {
                 yield return error;
@@ -320,14 +326,15 @@ internal sealed partial class XamlXmlParser
     /// <summary>Retains an attribute error separately from the still-readable XML node sequence.</summary>
     /// <param name="attribute">The captured child attribute.</param>
     /// <param name="scope">The lexical namespace scope.</param>
+    /// <param name="text">The normalized attribute text.</param>
     /// <returns>The markup parse error, or null if the attribute is valid.</returns>
-    private XamlParseException TryBufferChildMarkup(XmlAttributeToken attribute, XmlScope scope)
+    private XamlParseException TryBufferChildMarkup(XmlAttributeToken attribute, XmlScope scope, string text)
     {
         var nodes = new List<XamlBufferNode>();
         attribute.ExpandedValue = nodes;
         try
         {
-            nodes.AddRange(Markup(attribute.Value, scope, attribute.Location));
+            nodes.AddRange(Markup(text, scope, attribute.Location));
             return null;
         }
         catch (XamlParseException error)
