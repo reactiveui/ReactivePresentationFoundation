@@ -1,32 +1,64 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+// Adapted in part from dotnet/wpf BindingBase.cs at commit 4726a1a94599e1c2aa090f5326e2ca930f016c7d.
+// Licensed to the .NET Foundation under one or more agreements.
+// The .NET Foundation licenses this file to you under the MIT license.
+using System.ComponentModel;
+
 namespace System.Windows.Data;
 
 /// <summary>Supplies common target-value policies and markup attachment for binding definitions.</summary>
+[Markup.MarkupExtensionReturnType(typeof(object))]
+[Localizability(LocalizationCategory.None, Modifiability = Modifiability.Unmodifiable, Readability = Readability.Unreadable)]
 public abstract class BindingBase : Markup.MarkupExtension
 {
+    /// <summary>Whether a fallback value has been explicitly assigned.</summary>
+    private bool _hasFallbackValue;
+
+    /// <summary>Whether a null replacement has been explicitly assigned.</summary>
+    private bool _hasTargetNullValue;
+
     /// <summary>Initializes a new instance of the <see cref="BindingBase"/> class.</summary>
     internal BindingBase()
     {
     }
 
+#nullable disable annotations
     /// <summary>Gets or sets the value used when a source or conversion is unavailable.</summary>
-    public object? FallbackValue { get; set; } = DependencyProperty.UnsetValue;
+    public object FallbackValue
+    {
+        get;
+        set
+        {
+            field = value;
+            _hasFallbackValue = true;
+        }
+    } = DependencyProperty.UnsetValue;
 
     /// <summary>Gets or sets the replacement for a null source result.</summary>
-    public object? TargetNullValue { get; set; } = DependencyProperty.UnsetValue;
+    public object TargetNullValue
+    {
+        get;
+        set
+        {
+            field = value;
+            _hasTargetNullValue = true;
+        }
+    } = DependencyProperty.UnsetValue;
 
     /// <summary>Gets or sets the composite format used for a string target.</summary>
-    public string? StringFormat { get; set; }
+    [DefaultValue(null)]
+    public string StringFormat { get; set; }
 
     /// <summary>Gets or sets the name of the binding group this binding explicitly joins.</summary>
+    [DefaultValue("")]
     public string BindingGroupName { get; set; } = string.Empty;
 
     /// <summary>Attaches this definition to an available dependency-property markup target.</summary>
     /// <param name="serviceProvider">The services supplied by the markup consumer.</param>
     /// <returns>The installed expression, or this definition when attachment must be deferred.</returns>
-    public sealed override object ProvideValue(IServiceProvider? serviceProvider)
+    public sealed override object ProvideValue(IServiceProvider serviceProvider)
     {
         return serviceProvider?.GetService(typeof(Markup.IProvideValueTarget)) is Markup.IProvideValueTarget target
             && target.TargetProperty is DependencyProperty property && target.TargetObject is DependencyObject owner
@@ -34,13 +66,16 @@ public abstract class BindingBase : Markup.MarkupExtension
             : this;
     }
 
-    /// <summary>Reports whether a non-default fallback participates in serialization.</summary>
-    /// <returns>Whether the effective fallback differs from the unavailable sentinel.</returns>
-    public bool ShouldSerializeFallbackValue() => !ReferenceEquals(FallbackValue, DependencyProperty.UnsetValue);
+#nullable restore annotations
+    /// <summary>Reports whether a fallback value has been explicitly assigned.</summary>
+    /// <returns>Whether the fallback has an explicit value, including null or the unavailable sentinel.</returns>
+    [EditorBrowsable(EditorBrowsableState.Never)]
+    public bool ShouldSerializeFallbackValue() => _hasFallbackValue;
 
-    /// <summary>Reports whether a null replacement participates in serialization.</summary>
-    /// <returns>Whether the effective replacement differs from the unavailable sentinel.</returns>
-    public bool ShouldSerializeTargetNullValue() => !ReferenceEquals(TargetNullValue, DependencyProperty.UnsetValue);
+    /// <summary>Reports whether a null replacement has been explicitly assigned.</summary>
+    /// <returns>Whether the replacement has an explicit value, including null or the unavailable sentinel.</returns>
+    [EditorBrowsable(EditorBrowsableState.Never)]
+    public bool ShouldSerializeTargetNullValue() => _hasTargetNullValue;
 
     /// <summary>Applies common target policies after source conversion.</summary>
     /// <param name="value">The resolved or converted source value.</param>

@@ -1,5 +1,11 @@
 # Current WPF API parity worklist
 
+The [BindingBase metadata section](compatibility-receipts/bindingbase81/README.md)
+restores declared attributes, oblivious public signatures and serialization presence
+for explicitly assigned null/UnsetValue policies. All 249 selected cases pass in
+17 groups; both strict builds are clean. Delay scheduling, definition sealing,
+cloning, PriorityBinding and broader WPF parity remain open.
+
 The [single condition transfer section](compatibility-receipts/single79/README.md)
 adds canonical fallback/null/DoNothing ordering, database-null recognition and
 cached revision-safe object transfers under both data-trigger owners. All 1,163
