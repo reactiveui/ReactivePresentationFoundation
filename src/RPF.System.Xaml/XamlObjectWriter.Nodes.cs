@@ -38,7 +38,7 @@ public partial class XamlObjectWriter
             _hasRoot = true;
         }
 
-        var frame = new ObjectFrame(xamlType) { NamespaceRestore = _pendingNamespaceRestore ?? new Dictionary<string, string>(_namespaces, StringComparer.Ordinal) };
+        var frame = new ObjectFrame(xamlType, _lineNumber, _linePosition) { NamespaceRestore = _pendingNamespaceRestore ?? new Dictionary<string, string>(_namespaces, StringComparer.Ordinal) };
         _pendingNamespaceRestore = null;
         _frames.Add(frame);
     }

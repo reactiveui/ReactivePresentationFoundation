@@ -11,7 +11,19 @@ public partial class XamlObjectWriter
 {
     /// <summary>Raises the callback after initialization begins.</summary>
     /// <param name="value">The initialized object.</param>
-    protected virtual void OnAfterBeginInit(object value) => _settings.AfterBeginInitHandler?.Invoke(this, new XamlObjectEventArgs(value));
+    protected virtual void OnAfterBeginInit(object value)
+    {
+        if (_settings.AfterBeginInitHandler is null)
+        {
+            return;
+        }
+
+        var frame = Current;
+        var args = frame is not null && ReferenceEquals(frame.Instance, value)
+            ? new XamlObjectEventArgs(value, _baseUri ?? _settings.SourceBamlUri, frame.StartLineNumber, frame.StartLinePosition)
+            : new XamlObjectEventArgs(value, _baseUri ?? _settings.SourceBamlUri, 0, 0);
+        _settings.AfterBeginInitHandler(this, args);
+    }
 
     /// <summary>Raises the callback before properties are assigned.</summary>
     /// <param name="value">The object receiving properties.</param>

@@ -44,7 +44,7 @@ public partial class XamlObjectWriter
         var value = parent.Member.Invoker.GetValue(parent.Instance) ??
             throw WriterError($"Collection property '{parent.Type}'.'{parent.Member.Name}' is null.");
 
-        _frames.Add(new(_schemaContext.GetXamlType(value.GetType()), true) { Instance = value, Created = true });
+        _frames.Add(new(_schemaContext.GetXamlType(value.GetType()), _lineNumber, _linePosition, true) { Instance = value, Created = true });
         _result = null;
     }
 
@@ -53,7 +53,7 @@ public partial class XamlObjectWriter
     /// <returns>Whether object construction must wait for its value.</returns>
     private static bool DelaysConstruction(XamlMember property) => property == XamlLanguage.Initialization ||
         property == XamlLanguage.Arguments || property == XamlLanguage.PositionalParameters ||
-        property == XamlLanguage.FactoryMethod || property == XamlLanguage.TypeArguments;
+        property == XamlLanguage.FactoryMethod || property == XamlLanguage.TypeArguments || property == XamlLanguage.Base;
 
     /// <summary>Checks duplicate members and starts construction when required.</summary>
     /// <param name="frame">The object receiving the member.</param>
