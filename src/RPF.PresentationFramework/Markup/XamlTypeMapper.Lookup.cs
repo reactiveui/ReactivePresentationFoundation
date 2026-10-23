@@ -113,15 +113,9 @@ public partial class XamlTypeMapper
             return;
         }
 
-        foreach (Assembly assembly in AppDomain.CurrentDomain.GetAssemblies())
+        foreach (NamespaceMapEntry mapping in GetImplicitNamespaceMappings(xmlNamespace))
         {
-            foreach (XmlnsDefinitionAttribute definition in assembly.GetCustomAttributes<XmlnsDefinitionAttribute>())
-            {
-                if (definition.XmlNamespace == xmlNamespace)
-                {
-                    AddInstruction(new(xmlNamespace, assembly.FullName, definition.ClrNamespace), entries);
-                }
-            }
+            AddInstruction(mapping, entries);
         }
     }
 

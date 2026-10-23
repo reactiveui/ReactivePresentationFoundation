@@ -20,8 +20,8 @@ provides actual parser resolution rather than aliasing a different XamlReader AP
 
 Scope: declaration matching is not complete runtime or binary compatibility.
 The legacy BAML serializer/member tables and BAML-driven namespace-cache population
-are not implemented here. XML namespace cache state is currently per mapper rather
-than the shared WPF XmlnsCache. Only known types present in RPF can resolve.
+are not implemented here. XML namespace cache state is shared across mapper instances rather
+than recomputed after each new mapper. Only known types present in RPF can resolve.
 The complete WPF XamlReader, restrictive reader and asynchronous dispatcher loader
 remain separate work. SDK/settings-only migration and prebuilt-library compatibility
 are not established by these scoped checks.
