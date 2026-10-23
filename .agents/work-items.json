@@ -250,7 +250,8 @@
         "src/RPF.PresentationFramework/Data/ListCollectionView.cs",
         "tests/RPF.Presentation.Tests/CollectionViewSourceAccessTests.cs",
         "docs/collection-synchronization-compatibility.md",
-        "docs/compatibility-receipts/view100/"
+        "docs/compatibility-receipts/view100/",
+        "src/RPF.PresentationFramework/Data/CollectionViewProjection.cs"
       ]
     }
   ]
