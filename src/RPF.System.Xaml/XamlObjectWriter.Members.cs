@@ -44,7 +44,7 @@ public partial class XamlObjectWriter
         var value = parent.Member.Invoker.GetValue(parent.Instance) ??
             throw WriterError($"Collection property '{parent.Type}'.'{parent.Member.Name}' is null.");
 
-        _frames.Add(new(_schemaContext.GetXamlType(value.GetType()), _lineNumber, _linePosition, true) { Instance = value, Created = true });
+        _frames.Add(new(_schemaContext.GetXamlType(value.GetType()), true) { Instance = value, Created = true });
         _result = null;
     }
 

@@ -1,0 +1,29 @@
+{
+  "total": 15,
+  "results": [
+    {
+      "name": "rpf-location24-MapperParsingTests",
+      "total": 1,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "rpf-location24-RuntimeXamlServicesTests",
+      "total": 9,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "rpf-location24-XamlObjectSourceInfoTests",
+      "total": 3,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "rpf-location24-XamlWriterContextLocationTests",
+      "total": 2,
+      "failed": 0,
+      "skipped": 0
+    }
+  ]
+}

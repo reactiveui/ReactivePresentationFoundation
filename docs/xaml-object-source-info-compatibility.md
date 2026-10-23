@@ -5,9 +5,12 @@ the private setters visible through reflection. Narrow analyzer suppressions ret
 those setters rather than changing the property metadata. A null constructor
 instance throws; ordinary public constructor calls retain default source values.
 
-The object writer saves each StartObject node's source line and column before
-construction is delayed by initialization members. AfterBeginInit receives those
-saved coordinates and the writer base URI, falling back to SourceBamlUri. Other
+The object writer retains the latest non-deferred StartObject node's line and
+column on the writer context. AfterBeginInit receives those coordinates and the
+writer base URI, falling back to SourceBamlUri. The location is not restored when
+a child closes: a parent constructed after a nested constructor argument receives
+the latest child's start location, as in WPF. Clear also retains this context-wide
+location. Derived hook calls use it regardless of the supplied instance. Other
 lifecycle callbacks retain WPF's default source payload. This behavior follows
 System.Xaml in dotnet/wpf commit
 `4726a1a94599e1c2aa090f5326e2ca930f016c7d`.

@@ -18,10 +18,7 @@ public partial class XamlObjectWriter
             return;
         }
 
-        var frame = Current;
-        var args = frame is not null && ReferenceEquals(frame.Instance, value)
-            ? new XamlObjectEventArgs(value, _baseUri ?? _settings.SourceBamlUri, frame.StartLineNumber, frame.StartLinePosition)
-            : new XamlObjectEventArgs(value, _baseUri ?? _settings.SourceBamlUri, 0, 0);
+        var args = new XamlObjectEventArgs(value, _baseUri ?? _settings.SourceBamlUri, _startObjectLineNumber, _startObjectLinePosition);
         _settings.AfterBeginInitHandler(this, args);
     }
 

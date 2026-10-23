@@ -35,12 +35,6 @@ public partial class XamlObjectWriter
         /// <summary>The declared object type.</summary>
         internal readonly XamlType Type;
 
-        /// <summary>The source line at which the object's start node appeared.</summary>
-        internal readonly int StartLineNumber;
-
-        /// <summary>The source position at which the object's start node appeared.</summary>
-        internal readonly int StartLinePosition;
-
         /// <summary>Whether this frame represents an existing collection.</summary>
         internal readonly bool Retrieved;
 
@@ -84,14 +78,10 @@ public partial class XamlObjectWriter
 
         /// <summary>Initializes a new instance of the <see cref="ObjectFrame"/> class.</summary>
         /// <param name="type">The declared object type.</param>
-        /// <param name="startLineNumber">The line of the object's start node.</param>
-        /// <param name="startLinePosition">The position of the object's start node.</param>
         /// <param name="retrieved">Whether the instance came from a collection member.</param>
-        internal ObjectFrame(XamlType type, int startLineNumber, int startLinePosition, bool retrieved = false)
+        internal ObjectFrame(XamlType type, bool retrieved = false)
         {
             Type = type;
-            StartLineNumber = startLineNumber;
-            StartLinePosition = startLinePosition;
             Retrieved = retrieved;
         }
     }
