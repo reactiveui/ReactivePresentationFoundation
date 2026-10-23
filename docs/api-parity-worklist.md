@@ -1,5 +1,12 @@
 # Current WPF API parity worklist
 
+The [condition binding compiler section](compatibility-receipts/conditionbinding80/README.md)
+adds Binding/MultiBinding property objects to MultiDataTrigger conditions and fixes
+lexical converter resource lookup before tree attachment. All 146 selected SDK
+cases pass across eleven groups, including four new generated consumers; both
+strict builds are clean. PriorityBinding, value object syntax and broader parity
+remain open.
+
 The [localization attribute section](compatibility-receipts/localization77/README.md)
 restores readable/modifiable defaults and exact invalid-enum validation while
 preserving public metadata. All 102 selected cases pass across 15 groups, with
