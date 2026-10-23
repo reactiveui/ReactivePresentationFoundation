@@ -28,6 +28,8 @@ The routed-event invoker registers delegate values with `AddHandler` on `UIEleme
 
 ## Known gaps
 
+The object writer now obtains `IProvideValueTarget.TargetProperty` directly from a schema member that implements that service. `WpfSchemaServicesTests` exercises a real markup extension on a registered dependency property whose identifier field deliberately has a nonconventional name. The extension receives the exact dependency-property identity and the CLR wrapper is bypassed.
+
 The implementation does not yet reproduce WPF's generated known-type and known-member lookup through the BAML tables. The repository has BAML record and known-type/property tables, but this schema path does not implement the reference `WpfXamlType` known-member fast path and full BAML-specific member behavior. Historical collection classification also lacks the `DocumentReferenceCollection` and `PageContentCollection` exceptions; it currently handles arrays, `IDictionary`, `XmlNamespaceMappingCollection`, and `IList` under its legacy-rule switch.
 
 Routed-event registration does not include `UIElement3D`. Other known differences include the absent generated BAML known-type integration and the remaining restrictive-schema, asynchronous, public-reader, and journal-related WPF paths. These gaps mean this note records implemented behavior and selected compatibility decisions, not complete compatibility. The focused schema member, routed-event, and collision tests passed locally on Linux, alongside a strict net10.0 presentation-test build with zero warnings and zero errors.

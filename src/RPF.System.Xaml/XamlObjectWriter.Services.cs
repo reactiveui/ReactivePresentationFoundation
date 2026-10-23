@@ -197,6 +197,11 @@ public partial class XamlObjectWriter
         /// <returns>The canonical property identifier, or the ordinary reflected member.</returns>
         private object ResolveTargetProperty()
         {
+            if (_member is IProvideValueTarget target)
+            {
+                return target.TargetProperty;
+            }
+
             var reflectedMember = _member?.UnderlyingMember;
             return _member is not null && (reflectedMember is PropertyInfo || (_member.IsAttachable && reflectedMember is MethodInfo))
                 ? ResolveDependencyProperty(reflectedMember)
