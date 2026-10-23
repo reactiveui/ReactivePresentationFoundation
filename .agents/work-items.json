@@ -1,8 +1,7 @@
 {
   "version": 1,
   "nextReady": [
-    "baml-complex-property-fixture",
-    "textblock-inline-formatting"
+    "baml-complex-property-fixture"
   ],
   "items": [
     {
@@ -309,7 +308,7 @@
     {
       "id": "collection-view-registration-events",
       "priority": 2,
-      "status": "ready",
+      "status": "in-progress",
       "title": "Implement canonical collection and cached-view registration events",
       "source": "Missing BindingOperations producer events require shared collection records and cached view lifecycle",
       "dependsOn": [
@@ -324,7 +323,15 @@
         "src/RPF.PresentationFramework/BindingExpression.cs",
         "src/RPF.PresentationFramework/MultiBindingExpression.cs",
         "src/RPF.PresentationFramework/PriorityBindingExpression.cs"
-      ]
+      ],
+      "lastCheckpoint": {
+        "commit": "2cb2b9530ade19a2f4c6e0720bad13548af713bf",
+        "summary": "Implemented concrete-view registration events and binding parent lookup",
+        "tests": "Linux x64 net10.0 strict framework/test builds zero warnings/errors; 25 focused and1631 aggregate direct TUnit cases pass with zero failures/skips. Focused included inaggregate. Composite producer lookup tested on attached FE expressions; nonvisual composite admission remains separate.",
+        "nextActions": "Implement canonical CollectionViewProxy event payloads for foreign ICollectionView and factory results, IListSource outer/backing cache aliases, focused tests and docs. Full cleanup/shutdown and WPF/AOT acceptance remain separate.",
+        "recordedUtc": "2026-10-23T23:51:10.9703565\u002B00:00",
+        "owner": "codex-events111-20261024"
+      }
     }
   ]
 }
