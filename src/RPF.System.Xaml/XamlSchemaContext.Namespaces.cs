@@ -132,6 +132,39 @@ public partial class XamlSchemaContext
         return false;
     }
 
+    /// <summary>Parses the CLR namespace URI grammar.</summary>
+    /// <param name="uri">The URI to parse.</param>
+    /// <param name="clrNamespace">The CLR namespace.</param>
+    /// <param name="assemblyName">The optional assembly identity.</param>
+    /// <returns>Whether the URI is a CLR namespace URI.</returns>
+    internal static bool TryParseClrNamespace(string uri, out string clrNamespace, out string assemblyName)
+    {
+        clrNamespace = null;
+        assemblyName = null;
+        const string start = "clr-namespace:";
+        if (!uri.StartsWith(start, StringComparison.Ordinal))
+        {
+            return false;
+        }
+
+        int separator = uri.IndexOf(';');
+        if (separator < 0)
+        {
+            clrNamespace = uri[start.Length..];
+            return true;
+        }
+
+        const string assembly = ";assembly=";
+        if (!uri.AsSpan(separator).StartsWith(assembly, StringComparison.Ordinal))
+        {
+            return false;
+        }
+
+        clrNamespace = uri[start.Length..separator];
+        assemblyName = uri[(separator + assembly.Length)..];
+        return true;
+    }
+
     /// <summary>Gets the namespace list for a CLR type.</summary>
     /// <param name="type">The CLR type.</param>
     /// <returns>The immutable namespace list.</returns>
@@ -208,39 +241,6 @@ public partial class XamlSchemaContext
         }
 
         return result is "x" or "xml" ? "p" : result;
-    }
-
-    /// <summary>Parses the CLR namespace URI grammar.</summary>
-    /// <param name="uri">The URI to parse.</param>
-    /// <param name="clrNamespace">The CLR namespace.</param>
-    /// <param name="assemblyName">The optional assembly identity.</param>
-    /// <returns>Whether the URI is a CLR namespace URI.</returns>
-    private static bool TryParseClrNamespace(string uri, out string clrNamespace, out string assemblyName)
-    {
-        clrNamespace = null;
-        assemblyName = null;
-        const string start = "clr-namespace:";
-        if (!uri.StartsWith(start, StringComparison.Ordinal))
-        {
-            return false;
-        }
-
-        int separator = uri.IndexOf(';');
-        if (separator < 0)
-        {
-            clrNamespace = uri[start.Length..];
-            return true;
-        }
-
-        const string assembly = ";assembly=";
-        if (!uri.AsSpan(separator).StartsWith(assembly, StringComparison.Ordinal))
-        {
-            return false;
-        }
-
-        clrNamespace = uri[start.Length..separator];
-        assemblyName = uri[(separator + assembly.Length)..];
-        return true;
     }
 
     /// <summary>Resolves a CLR type and closes any generic arguments.</summary>

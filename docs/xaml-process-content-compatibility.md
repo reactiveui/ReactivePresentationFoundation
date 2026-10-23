@@ -35,10 +35,13 @@ the ordinary XAML pipeline.
 The new scope dictionaries and local declaration sets are allocated only when
 needed. This section adds no public declarations or platform-specific code.
 It preserves the parser's existing whitespace handling. It does not establish
-complete markup compatibility: `MustUnderstand`, preserve directives, complete
+complete markup compatibility: preserve directives, complete
 alternate-content grammar validation, and broader XML reader behavior still
 require separate parity work. Full WPF API and prebuilt-library compatibility
 remain incomplete.
+
+`MustUnderstand` validation is described in
+[its compatibility note](xaml-must-understand-compatibility.md).
 
 The [local Linux test receipts](compatibility-receipts/xaml-processcontent28/tests.json)
 record actual XML-to-object transforms, node-stream checks, invalid declarations,

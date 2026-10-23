@@ -1,7 +1,7 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
-// ProcessContent rules adapted from dotnet/wpf commit 4726a1a94599e1c2aa090f5326e2ca930f016c7d.
+// Markup compatibility rules adapted from dotnet/wpf commit 4726a1a94599e1c2aa090f5326e2ca930f016c7d.
 // Licensed to the .NET Foundation under one or more agreements under the MIT license.
 using System.Runtime.InteropServices;
 using System.Text;
@@ -20,6 +20,12 @@ internal sealed partial class XamlXmlParser
 
     /// <summary>The XML namespace declaration URI.</summary>
     private const string XmlnsNamespace = "http://www.w3.org/2000/xmlns/";
+
+    /// <summary>The reserved namespace declaration prefix.</summary>
+    private const string XmlnsPrefix = "xmlns";
+
+    /// <summary>The XML Schema instance namespace URI.</summary>
+    private const string XmlSchemaInstanceNamespace = "http://www.w3.org/2001/XMLSchema-instance";
 
     /// <summary>The markup compatibility namespace URI.</summary>
     private const string CompatibilityNamespace = "http://schemas.openxmlformats.org/markup-compatibility/2006";
@@ -244,6 +250,11 @@ internal sealed partial class XamlXmlParser
     /// <returns>The prefix's namespace URI.</returns>
     private static string RequiredNamespace(XmlScope scope, string prefix, XmlLocation location) =>
         scope.GetNamespace(prefix) ?? throw CompatibilityError($"'{prefix}' prefix is not defined.", location);
+
+    /// <summary>Splits a compatibility prefix list using its literal-space grammar.</summary>
+    /// <param name="value">The compatibility attribute value.</param>
+    /// <returns>The space-delimited prefixes, including empty entries.</returns>
+    private static string[] SplitPrefixes(string value) => value.Trim().Split(' ');
 
     /// <summary>Emits an object whose start tag has already been scanned.</summary>
     /// <param name="start">The captured opening XML token.</param>
@@ -708,6 +719,7 @@ internal sealed partial class XamlXmlParser
         }
 
         ReadAttributes(token);
+        ReadMustUnderstand(token);
         ReadIgnorableNamespaces(token);
         ReadProcessContent(token);
         _scopes[token.Depth] = scope;
@@ -729,7 +741,7 @@ internal sealed partial class XamlXmlParser
             token.Attributes.Add(attribute);
             if (attribute.IsNamespace)
             {
-                token.Scope.SetNamespace(attribute.Prefix == "xmlns" ? attribute.Name : string.Empty, attribute.Value);
+                token.Scope.SetNamespace(attribute.Prefix == XmlnsPrefix ? attribute.Name : string.Empty, attribute.Value);
             }
             else if (attribute.Namespace == XmlNamespace && attribute.Name == "space")
             {
@@ -768,13 +780,48 @@ internal sealed partial class XamlXmlParser
             return;
         }
 
-        foreach (var prefix in ignorable.Value.Split((char[])null, StringSplitOptions.RemoveEmptyEntries))
+        foreach (var prefix in SplitPrefixes(ignorable.Value))
         {
+            if (prefix.Length == 0)
+            {
+                continue;
+            }
+
             var ns = RequiredNamespace(token.Scope, prefix, ignorable.Location);
             token.Scope.AddLocalIgnorable(ns);
             if (!NamespaceSupported(ns))
             {
                 token.Scope.AddIgnorable(ns);
+            }
+        }
+    }
+
+    /// <summary>Validates that every namespace named by MustUnderstand is recognized.</summary>
+    /// <param name="token">The captured XML token.</param>
+    private void ReadMustUnderstand(XmlToken token)
+    {
+        if (_settings.SkipXmlCompatibilityProcessing)
+        {
+            return;
+        }
+
+        var attribute = token.Attributes.Find(static item => item.Namespace == CompatibilityNamespace && item.Name == "MustUnderstand");
+        if (attribute is null)
+        {
+            return;
+        }
+
+        foreach (var prefix in SplitPrefixes(attribute.Value))
+        {
+            if (prefix.Length == 0)
+            {
+                continue;
+            }
+
+            var ns = RequiredNamespace(token.Scope, prefix, attribute.Location);
+            if (!NamespaceSupported(ns))
+            {
+                throw CompatibilityError($"MustUnderstand namespace '{ns}' is not supported.", attribute.Location);
             }
         }
     }
@@ -853,12 +900,14 @@ internal sealed partial class XamlXmlParser
     /// <returns>True if the requested condition holds.</returns>
     private bool NamespaceSupported(string ns)
     {
-        if (ns is XamlLanguage.Xaml2006Namespace or XmlNamespace)
+        if (ns is XmlNamespace or XmlnsNamespace or XmlSchemaInstanceNamespace or CompatibilityNamespace)
         {
             return true;
         }
 
-        return _schema.TryGetCompatibleXamlNamespace(ExpandLocalNamespace(ns), out _);
+        return (_settings.LocalAssembly is not null &&
+            XamlSchemaContext.TryParseClrNamespace(ns, out _, out string assemblyName) && string.IsNullOrEmpty(assemblyName)) ||
+            _schema.TryGetCompatibleXamlNamespace(ns, out _);
     }
 
     /// <summary>Consumes an ignored element without closing or replacing the input reader.</summary>
@@ -1128,7 +1177,7 @@ internal sealed partial class XamlXmlParser
         {
             if (attribute.IsNamespace)
             {
-                var prefix = attribute.Prefix == "xmlns" ? attribute.Name : string.Empty;
+                var prefix = attribute.Prefix == XmlnsPrefix ? attribute.Name : string.Empty;
                 var declaration = new NamespaceDeclaration(ExpandLocalNamespace(attribute.Value), prefix);
                 yield return Node(XamlNodeType.NamespaceDeclaration, declaration, attribute.Location);
             }
@@ -1252,7 +1301,8 @@ internal sealed partial class XamlXmlParser
         internal bool PreserveSpace { get; set; }
 
         /// <inheritdoc/>
-        public string GetNamespace(string prefix) => _namespaces.GetValueOrDefault(prefix)?.Namespace;
+        public string GetNamespace(string prefix) =>
+            prefix == XmlnsPrefix ? XmlnsNamespace : _namespaces.GetValueOrDefault(prefix)?.Namespace;
 
         /// <inheritdoc/>
         public IEnumerable<NamespaceDeclaration> GetNamespacePrefixes() => _namespaces.Values;
