@@ -216,7 +216,7 @@
     {
       "id": "collection-synchronization-api",
       "priority": 2,
-      "status": "ready",
+      "status": "complete",
       "title": "Implement canonical collection synchronization registration and explicit access",
       "source": "Next missing BindingOperations APIs; pinned source audit establishes per-thread registries and weak callback retention",
       "dependsOn": [
@@ -227,6 +227,30 @@
         "tests/RPF.Presentation.Tests/",
         "docs/collection-synchronization-compatibility.md",
         "docs/compatibility-receipts/sync98/"
+      ],
+      "completion": {
+        "commit": "16bb2f7134b4f2b08c3e8af30b371616c74d5708",
+        "summary": "Implemented canonical per-thread synchronization registration and explicit monitor/callback access with weak callback state.",
+        "tests": "Linux x64 net10: 17focused included in Presentation1549 passed zero skips; framework/testbuilds zero warnings/errors. Receipts docs/compatibility-receipts/sync98. Automaticviewaccess, notificationqueue/shadow, events, shutdown and NativeAOT remain pending.",
+        "completedUtc": "2026-10-23T23:01:56.4080458\u002B00:00",
+        "owner": "codex-sync98-20261023"
+      }
+    },
+    {
+      "id": "collection-view-source-access",
+      "priority": 2,
+      "status": "ready",
+      "title": "Synchronize collection view source enumeration and view-initiated writes",
+      "source": "Follow up functional collection synchronization APIs with complete read snapshots and write operation boundaries",
+      "dependsOn": [
+        "collection-synchronization-api"
+      ],
+      "scopes": [
+        "src/RPF.PresentationFramework/Data/CollectionView.cs",
+        "src/RPF.PresentationFramework/Data/ListCollectionView.cs",
+        "tests/RPF.Presentation.Tests/CollectionViewSourceAccessTests.cs",
+        "docs/collection-synchronization-compatibility.md",
+        "docs/compatibility-receipts/view100/"
       ]
     }
   ]
