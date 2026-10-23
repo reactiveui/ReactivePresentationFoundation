@@ -18,9 +18,18 @@ malformed Freeze value. That source behavior is retained rather than improved.
 Critical exceptions propagate unchanged.
 
 The method-shaped schema accessor and instantiable reader class retain WPF's
-public API through narrowly targeted analyzer suppressions. XML/string/stream
-overloads, restrictive-reader policy, asynchronous loading and BAML loading are
-still pending. This section does not establish full WPF compatibility.
+public API through narrowly targeted analyzer suppressions. The non-boolean
+synchronous XML/string/stream `Parse` and `Load` overloads are implemented.
+Stream and `XmlReader` inputs close after successful loading and remain open
+when parsing fails. A parser context supplies namespace mappings and a base URI;
+when its URI is missing, the XML reader URI is used, followed by the application
+base URI. The resolved URI is applied to dependency-object roots.
 
-Linux build and focused reader, loader and schema regression receipts are under
-`docs/compatibility-receipts/wpf-public-reader34/`.
+The bool/restrictive reader overloads, asynchronous loading, and BAML loading
+remain pending, so this section does not establish full WPF compatibility.
+
+Linux build and focused reader, loader and schema regression receipts for the
+node-reader surface are under
+`docs/compatibility-receipts/wpf-public-reader34/`. Receipts for synchronous
+XML-backed overloads are under
+`docs/compatibility-receipts/wpf-sync-reader36/`.

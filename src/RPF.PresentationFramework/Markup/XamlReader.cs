@@ -12,7 +12,7 @@ namespace System.Windows.Markup;
 
 /// <summary>Provides WPF-specific entry points for loading XAML node readers.</summary>
 [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "SST1432", Justification = "WPF exposes a public instantiable XamlReader class.")]
-public class XamlReader
+public partial class XamlReader
 {
     /// <summary>Gets the shared schema context used to load WPF XAML.</summary>
     /// <returns>The shared WPF XAML schema context.</returns>
@@ -30,12 +30,7 @@ public class XamlReader
         object root;
         try
         {
-            RuntimeHelpers.RunClassConstructor(typeof(Application).TypeHandle);
-            root = WpfXamlLoader.Load(reader, null);
-            if (root is Application application)
-            {
-                application.ApplicationMarkupBaseUri = Navigation.BaseUriHelper.BaseUri;
-            }
+            root = Load(reader, null);
         }
         catch (Exception exception)
         {
@@ -49,5 +44,42 @@ public class XamlReader
         }
 
         return root;
+    }
+
+    /// <summary>Loads XAML nodes with parser context information and applies WPF root URI behavior.</summary>
+    /// <param name="reader">The XAML node reader.</param>
+    /// <param name="parserContext">The parser context, or null for default node-reader behavior.</param>
+    /// <returns>The root object created from the reader.</returns>
+    private static object Load(System.Xaml.XamlReader reader, ParserContext parserContext)
+    {
+        RuntimeHelpers.RunClassConstructor(typeof(Application).TypeHandle);
+        bool skipJournaledProperties = parserContext?.SkipJournaledProperties ?? false;
+        Uri baseUri = parserContext?.BaseUri;
+        object root = WpfXamlLoader.Load(reader, skipJournaledProperties, baseUri);
+
+        if (root is DependencyObject dependencyObject && baseUri is not null && !string.IsNullOrEmpty(baseUri.ToString()))
+        {
+            dependencyObject.SetValue(Navigation.BaseUriHelper.BaseUriProperty, baseUri);
+        }
+
+        if (root is Application application)
+        {
+            application.ApplicationMarkupBaseUri = GetApplicationBaseUri(baseUri);
+        }
+
+        return root;
+    }
+
+    /// <summary>Gets the application markup URI for an optional parser-context URI.</summary>
+    /// <param name="baseUri">The parser-context URI, or null when no URI was supplied.</param>
+    /// <returns>The application markup URI.</returns>
+    private static Uri GetApplicationBaseUri(Uri baseUri)
+    {
+        if (baseUri is null)
+        {
+            return Navigation.BaseUriHelper.BaseUri;
+        }
+
+        return baseUri.IsAbsoluteUri ? baseUri : new(Navigation.BaseUriHelper.BaseUri, baseUri);
     }
 }

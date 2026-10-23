@@ -68,7 +68,7 @@ public sealed class PublicXamlReaderTests
     [Test]
     public async Task LoadRejectsNullReader()
     {
-        await Assert.That(static () => WpfXamlReader.Load(null!)).Throws<ArgumentNullException>();
+        await Assert.That(static () => WpfXamlReader.Load((System.Xaml.XamlReader)null!)).Throws<ArgumentNullException>();
     }
 
     /// <summary>Initializes the markup base URI of an application root from the default parser context.</summary>
