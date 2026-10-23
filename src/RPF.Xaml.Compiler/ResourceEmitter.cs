@@ -133,7 +133,7 @@ internal sealed class ResourceEmitter
             var keyExpression = key is not null ? Key(child, key.Value) : child.Name.LocalName switch
             {
                 "Style" => $"typeof({XamlTypes.ResolveType(child, Required(child, XamlEmitter.TargetTypeAttribute))})",
-                "DataTemplate" => $"typeof({XamlTypes.ResolveType(child, Required(child, "DataType"))})",
+                "DataTemplate" => $"typeof({XamlTypes.ResolveType(child, Required(child, XamlEmitter.DataTypeAttribute))})",
                 _ => throw _syntax.Error(child, "Resource requires x:Key."),
             };
             Append($"{variable}[{keyExpression}] = {value};");
@@ -220,7 +220,7 @@ internal sealed class ResourceEmitter
             }
 
             if (attribute.Name.Namespace == XamlSyntax.Language &&
-                (attribute.Name.LocalName == "Key" || (allowClass && attribute.Name.LocalName == "Class")))
+                (attribute.Name.LocalName is "Key" or XamlEmitter.DataTypeAttribute || (allowClass && attribute.Name.LocalName == "Class")))
             {
                 continue;
             }
@@ -383,7 +383,7 @@ internal sealed class ResourceEmitter
     {
         var variable = _emitter.NextVariable();
         Append($"var {variable} = new {XamlTypes.Resolve(element)} {{");
-        var typeAttribute = element.Name.LocalName == "DataTemplate" ? "DataType" : XamlEmitter.TargetTypeAttribute;
+        var typeAttribute = element.Name.LocalName == "DataTemplate" ? XamlEmitter.DataTypeAttribute : XamlEmitter.TargetTypeAttribute;
         ValidateAttributes(element, [typeAttribute]);
         if (element.Attribute(typeAttribute) is { } type)
         {

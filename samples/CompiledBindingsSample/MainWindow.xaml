@@ -1,0 +1,26 @@
+<Window x:Class="CompiledBindingsSample.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:CompiledBindingsSample"
+        x:DataType="local:Workspace"
+        Title="RPF Compiled Bindings" Width="640" Height="520">
+  <StackPanel Margin="20">
+    <TextBlock Text="Typed bindings with WPF defaults" FontSize="24" />
+    <TextBlock Text="This editor uses TextBox's default TwoWay/LostFocus policy." Margin="0,12,0,4" />
+    <TextBox Text="{x:Bind Name}" />
+    <TextBlock Text="This editor writes on every change." Margin="0,12,0,4" />
+    <TextBox Text="{x:Bind Name, UpdateSourceTrigger=PropertyChanged}" />
+    <TextBlock Text="{x:Bind DisplayName}" Margin="0,12,0,4" />
+    <TextBlock Text="{x:Bind Address.City, FallbackValue=No city, TargetNullValue=No city}" />
+    <TextBlock Text="{x:Bind SessionLabel, Mode=OneTime}" Margin="0,4,0,12" />
+    <Button Content="Replace the nested address" Click="OnReplaceAddress" Margin="0,0,0,8" />
+    <Button Content="Replace the entire DataContext" Click="OnReplaceWorkspace" Margin="0,0,0,12" />
+    <ItemsControl ItemsSource="{x:Bind People}">
+      <ItemsControl.ItemTemplate>
+        <DataTemplate x:DataType="local:Person">
+          <TextBlock Text="{x:Bind Name}" Margin="0,4,0,0" />
+        </DataTemplate>
+      </ItemsControl.ItemTemplate>
+    </ItemsControl>
+  </StackPanel>
+</Window>

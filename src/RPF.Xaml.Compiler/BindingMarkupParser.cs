@@ -64,6 +64,25 @@ internal sealed class BindingMarkupParser
         return ParseOptions(element, element, values, resourceLookup);
     }
 
+    /// <summary>Reads positional and named options into a duplicate-checked map.</summary>
+    /// <param name="attribute">The binding attribute.</param>
+    /// <param name="body">The extracted extension body.</param>
+    /// <returns>The option map.</returns>
+    internal Dictionary<string, string> ReadOptions(XObject attribute, string body)
+    {
+        var values = new Dictionary<string, string>(StringComparer.Ordinal);
+        foreach (var part in SplitOptions(attribute, body))
+        {
+            var (name, value) = ParseOption(attribute, part);
+            if (!values.TryAdd(name, value))
+            {
+                throw _syntax.Error(attribute, "Binding markup contains a duplicate option.");
+            }
+        }
+
+        return values;
+    }
+
     /// <summary>Builds a binding expression while preserving the legacy compact form for simple paths.</summary>
     /// <param name="path">The binding path.</param>
     /// <param name="properties">The optional binding properties.</param>
@@ -179,25 +198,6 @@ internal sealed class BindingMarkupParser
 
         var body = text[Prefix.Length..^1].Trim();
         return body.Length > 0 && body[0] == ',' ? body[1..].TrimStart() : body;
-    }
-
-    /// <summary>Reads positional and named options into a duplicate-checked map.</summary>
-    /// <param name="attribute">The binding attribute.</param>
-    /// <param name="body">The extracted extension body.</param>
-    /// <returns>The option map.</returns>
-    private Dictionary<string, string> ReadOptions(XObject attribute, string body)
-    {
-        var values = new Dictionary<string, string>(StringComparer.Ordinal);
-        foreach (var part in SplitOptions(attribute, body))
-        {
-            var (name, value) = ParseOption(attribute, part);
-            if (!values.TryAdd(name, value))
-            {
-                throw _syntax.Error(attribute, "Binding markup contains a duplicate option.");
-            }
-        }
-
-        return values;
     }
 
     /// <summary>Parses one positional path or name-value option.</summary>

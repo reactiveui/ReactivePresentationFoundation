@@ -2,6 +2,7 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 using System.Reflection;
+using System.Reflection.Emit;
 
 namespace RPF.Presentation.Tests;
 
@@ -15,6 +16,11 @@ public sealed class InkCanvasSelectionEditingEventArgsTests
 {
     private const BindingFlags Declared = BindingFlags.DeclaredOnly | BindingFlags.Instance |
         BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic;
+
+    private static readonly Dictionary<ushort, OpCode> IlOpcodes = typeof(OpCodes)
+        .GetFields(BindingFlags.Public | BindingFlags.Static)
+        .Select(static field => (OpCode)field.GetValue(null)!)
+        .ToDictionary(static opcode => unchecked((ushort)opcode.Value));
 
     private static readonly ConstructorInfo Constructor = typeof(InkCanvasSelectionEditingEventArgs).GetConstructor(
         BindingFlags.Instance | BindingFlags.NonPublic,
@@ -249,19 +255,37 @@ public sealed class InkCanvasSelectionEditingEventArgsTests
     {
         var body = method.GetMethodBody()!.GetILAsByteArray()!;
         var result = new List<string>();
-        for (var index = 0; index < body.Length; index++)
+        for (var index = 0; index < body.Length;)
         {
-            if (body[index] != opcode)
+            ushort value = body[index];
+            index++;
+            if (value == 0xFE)
             {
-                continue;
+                value = (ushort)(0xFE00 | body[index]);
+                index++;
             }
 
-            result.Add(method.Module.ResolveField(BitConverter.ToInt32(body, index + 1))!.Name);
-            index += sizeof(int);
+            var instruction = IlOpcodes[value];
+            if (instruction.Value == opcode)
+            {
+                result.Add(method.Module.ResolveField(BitConverter.ToInt32(body, index))!.Name);
+            }
+
+            index += OperandSize(instruction.OperandType, body, index);
         }
 
         return result;
     }
+
+    private static int OperandSize(OperandType type, byte[] body, int index) => type switch
+    {
+        OperandType.InlineNone => 0,
+        OperandType.ShortInlineBrTarget or OperandType.ShortInlineI or OperandType.ShortInlineVar => 1,
+        OperandType.InlineVar => sizeof(short),
+        OperandType.InlineI8 or OperandType.InlineR => sizeof(long),
+        OperandType.InlineSwitch => sizeof(int) * (1 + BitConverter.ToInt32(body, index)),
+        _ => sizeof(int),
+    };
 
     private static void Require(bool condition, string message)
     {

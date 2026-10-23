@@ -1,0 +1,27 @@
+// Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
+// Licensed under the MIT license. See LICENSE in the project root.
+using System.Windows;
+
+namespace CompiledBindingsSample;
+
+/// <summary>Demonstrates metadata defaults, root replacement and nested subscription replacement.</summary>
+public partial class MainWindow : Window
+{
+    /// <summary>Initializes a new instance of the <see cref="MainWindow"/> class.</summary>
+    public MainWindow()
+    {
+        InitializeComponent();
+        DataContext = new Workspace();
+    }
+
+    private void OnReplaceAddress(object sender, RoutedEventArgs args)
+    {
+        if (DataContext is Workspace workspace)
+        {
+            workspace.Address = new Address { City = "Cambridge" };
+        }
+    }
+
+    private void OnReplaceWorkspace(object sender, RoutedEventArgs args) =>
+        DataContext = new Workspace { Name = "Another workspace", Address = null };
+}

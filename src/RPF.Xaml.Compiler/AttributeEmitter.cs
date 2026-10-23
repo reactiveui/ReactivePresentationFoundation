@@ -289,6 +289,11 @@ internal sealed class AttributeEmitter
         ValidatePasswordAttribute(element, attribute);
         ValidateHeaderedItemsAttribute(attribute, type);
 
+        if (TryEmitCompiledBinding(attribute, variable, template))
+        {
+            return;
+        }
+
         if (attribute.Name.Namespace == XamlSyntax.Language)
         {
             EmitLanguage(attribute, type, variable, template);
@@ -523,6 +528,25 @@ internal sealed class AttributeEmitter
         attribute.Parent?.Name == XName.Get("UniformGrid", "http://schemas.microsoft.com/winfx/2006/xaml/presentation")
             ? $"global::System.Windows.Controls.Primitives.UniformGrid.{attribute.Name.LocalName}Property"
             : BindingTarget(attribute.Name.LocalName);
+
+    /// <summary>Installs a generated binding after ordinary initialization completes.</summary>
+    /// <param name="attribute">The source attribute.</param>
+    /// <param name="variable">The target local.</param>
+    /// <param name="template">Whether the target is in a template.</param>
+    /// <returns>Whether compiled markup was handled.</returns>
+    private bool TryEmitCompiledBinding(XAttribute attribute, string variable, bool template)
+    {
+        if (attribute.Name.Namespace == XamlSyntax.Language || !CompiledBindingEmitter.IsMarkup(attribute))
+        {
+            return false;
+        }
+
+        var lookup = ResourceLookup is { } dictionary ? $"{dictionary}[{{0}}]" : $"{variable}.FindResource({{0}})";
+        var statement = new CompiledBindingEmitter(_syntax).Emit(attribute, variable, template, lookup);
+        var output = !template && ResourceLookup is null ? _deferredStatements : _statements;
+        _ = output.AppendLine(statement);
+        return true;
+    }
 
     /// <summary>Dispatches attached layout, search and scrolling properties to their emitters.</summary>
     /// <param name="attribute">The source attached attribute.</param>
@@ -901,7 +925,7 @@ internal sealed class AttributeEmitter
     private void EmitLanguage(XAttribute attribute, string type, string variable, bool template)
     {
         var name = attribute.Name.LocalName;
-        if (name is "Class" or "Key")
+        if (name is "Class" or "Key" or "DataType")
         {
             return;
         }

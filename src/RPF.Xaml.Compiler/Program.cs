@@ -13,19 +13,19 @@ internal static class Program
     private static int Main(string[] args)
     {
         const int RequiredArguments = 2;
-        const int MaximumArguments = 4;
+        const int MaximumArguments = 5;
         var diagnostics = Console.Error;
         try
         {
             if (args.Length is < RequiredArguments or > MaximumArguments)
             {
-                diagnostics.WriteLine("Usage: RPF.Xaml.Compiler <project-directory> <output-directory> [assembly-name] [page-manifest]");
+                diagnostics.WriteLine("Usage: RPF.Xaml.Compiler <project-directory> <output-directory> [assembly-name] [page-manifest] [semantic-manifest]");
                 return 1;
             }
 
             var assemblyName = args.Length > RequiredArguments ? args[RequiredArguments] : null;
-            var manifest = args.Length == MaximumArguments ? args[MaximumArguments - 1] : null;
-            Compiler.Compile(args[0], args[1], assemblyName, manifest);
+            var manifest = args.Length >= 4 ? args[3] : null;
+            Compiler.Compile(args[0], args[1], assemblyName, manifest, args.Length == 5 ? args[4] : null);
             return 0;
         }
         catch (Exception exception) when (exception is IOException or XmlException or InvalidDataException or ArgumentException)

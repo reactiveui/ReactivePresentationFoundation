@@ -1,0 +1,81 @@
+# Compiled bindings
+
+RPF provides opt-in `{x:Bind ...}` bindings. Existing `{Binding ...}` markup keeps its WPF behavior and public API. Compiled bindings are an RPF extension and require the portable backend.
+
+```xml
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:MyApp"
+        x:Class="MyApp.MainWindow" x:DataType="local:Workspace">
+    <StackPanel>
+        <TextBox Text="{x:Bind Name}" />
+        <TextBlock Text="{x:Bind Address.City, FallbackValue=No city}" />
+    </StackPanel>
+</Window>
+```
+
+`x:DataType` declares the expected DataContext type. It must name an accessible reference type; it does not create an instance or assign DataContext. The compiler checks paths against application sources and referenced assemblies and emits direct C# accessors. Changing DataContext replaces the expression's source and subscriptions.
+
+## Paths and notifications
+
+Paths support accessible instance properties and fields, nested members, and constant integer or string indexers, such as `People[0].Name` and `PeopleByKey['active'].Name`. Missing or null intermediate objects and missing collection entries produce an unavailable value, allowing `FallbackValue` to apply. A null leaf value uses `TargetNullValue` when supplied.
+
+Observable models should implement `INotifyPropertyChanged`. Raise the affected property name, or an empty/null name to invalidate all properties. Indexer owners can notify with `Item[]` and observable collections can use `INotifyCollectionChanged`. Intermediate replacements rebuild the path's subscriptions. Ordinary fields can be read directly but cannot independently report edits.
+
+Each `DataTemplate` or `ControlTemplate` must declare its own `x:DataType`; it does not inherit the surrounding view's source type. Each instantiated target owns its own binding expression and subscriptions.
+
+## Direction and source updates
+
+The defaults follow WPF dependency-property metadata. `Mode=Default` resolves to TwoWay for properties with `BindsTwoWayByDefault`, and OneWay otherwise. `UpdateSourceTrigger=Default` resolves against the target metadata. For example, `TextBox.Text` writes back on LostFocus unless another trigger is selected.
+
+Supported modes are `Default`, `OneWay`, `TwoWay`, `OneTime`, and `OneWayToSource`. Supported triggers are `Default`, `PropertyChanged`, `LostFocus`, and `Explicit`. An explicit trigger requires calling the target's binding expression `UpdateSource()` method. A mode requiring source writes rejects a read-only path. `OneTime` does not subscribe to source property changes.
+
+`OneWayToSource` preserves the initial target value and writes it to the source. Subsequent source notifications do not overwrite it or trigger another source write. This follows WPF's direction flags and conditional path subscriptions in [BindingExpressionBase](https://github.com/dotnet/wpf/blob/main/src/Microsoft.DotNet.Wpf/src/PresentationFramework/System/Windows/Data/BindingExpressionBase.cs) and [PropertyPathWorker](https://github.com/dotnet/wpf/blob/main/src/Microsoft.DotNet.Wpf/src/PresentationFramework/MS/Internal/Data/PropertyPathWorker.cs).
+
+```xml
+<TextBox Text="{x:Bind Name, UpdateSourceTrigger=PropertyChanged}" />
+<TextBlock Text="{x:Bind SessionLabel, Mode=OneTime}" />
+```
+
+An explicit `Source={StaticResource MyModel}` overrides DataContext; `Source={x:Null}` selects an explicitly null source. The lexical `x:DataType` still declares the expected type. Converters use `Converter={StaticResource MyConverter}` with optional `ConverterParameter` and `ConverterCulture`. `FallbackValue`, `TargetNullValue`, and `StringFormat` share the framework binding value policies. Value options accept literals, StaticResource and x:Null where applicable.
+
+Targets must be dependency properties on `FrameworkElement` controls. Nonvisual targets such as brush properties are outside this initial extension's target contract. Unknown options and unsupported path syntax produce build errors instead of falling back to reflective binding. Function calls, arbitrary C# expressions and WinUI's complete x:Bind language are outside this path-binding grammar.
+
+## Native AOT
+
+The generated getters, setters and notification routes use typed C# delegates. The Core binding engine is designed for trimming and Native AOT; Roslyn is a build-time compiler dependency, not a generated application's binding dependency. Scalar conversion uses known managed types rather than reflective property discovery.
+
+This does not establish Native AOT support for every WPF-compatible application or the entire presentation stack. Existing runtime-XAML and backend restrictions still apply. Keep ordinary WPF bindings when their dynamic behavior is required; SDK-only migration does not require replacing them with this extension.
+
+See [the sample](../samples/CompiledBindingsSample/README.md) for editable and read-only paths, source replacement, templates and update triggers. Validation evidence is recorded with the tested implementation commits.
+
+## Validation on 23 October 2026
+
+The final implementation was checked with the pinned .NET 11 RC2 SDK and .NET 10/11 runtimes:
+
+| Check | Result |
+| --- | --- |
+| Parallel full solution Release build in fresh artifact output | Zero warnings/errors |
+| Core TUnit suite, managed .NET 10 and 11 | 51 passed per target |
+| Presentation TUnit suite, .NET 10 and 11 | 4,001 passed per target; one existing native-dialog opt-in skip |
+| WindowsBase TUnit suite, .NET 10 and 11 | 776 passed per target |
+| Skia TUnit suite, .NET 10 and 11 | 363 passed per target |
+| Agent work-queue TUnit cohort, .NET 10 and 11 | Five passed per target, including real subprocess and linked-worktree contention |
+| Remaining SDK/compiler TUnit suite, .NET 10 and 11 | 642 passed per target, including 13 compiled-binding cases |
+| Core TUnit suite published as Linux x64 Native AOT, .NET 10 and 11 | 51 passed per target |
+| Exact sample sources through the source SDK, Debug and Release .NET 10 and 11 | Zero warnings/errors |
+
+The presentation runs select all tests except `SymbolicLinksRespectDereferenceOption`, whose Linux validation is retained in the [framework migration record](optimization-net10-net11-2026-10-23.md). This Windows account lacks symlink creation privilege. No new analyzer exemption or assertion suppression was added. Lifetime tests use deterministic listener/disposal checks, as requested; they do not claim forced-GC evidence.
+
+Fresh local managed reports are under `artifacts/compiled-binding-reports/`; the full build log is `artifacts/compiled-binding-full-build.log`. Mtpunittest inspected these Cobertura reports: the Core controller has 90.52% line coverage, the presentation expression has 88.80%, and the compiler path generator has 97.59%. These are scoped managed coverage figures, not Native AOT machine-code coverage or proof of full WPF compatibility.
+
+To reproduce native publication on Linux, use the pinned SDK, a .NET 10 runtime and GCC:
+
+```sh
+dotnet publish tests/RPF.Core.Tests/RPF.Core.Tests.csproj -c Release -f net10.0 -r linux-x64 \
+  -p:PublishAot=true -p:CppCompilerAndLinker=gcc -p:PublishDocumentationFile=false \
+  -o artifacts/core-aot/net10.0
+./artifacts/core-aot/net10.0/RPF.Core.Tests
+```
+
+Repeat with `net11.0`. Isolated `UseArtifactsOutput`/`ArtifactsPath` values avoid sharing intermediate outputs with Windows builds. A validation-only `MinVerVersionOverride=0.1.0-preview.0` avoids slow Git version discovery through WSL; it does not alter binding behavior.

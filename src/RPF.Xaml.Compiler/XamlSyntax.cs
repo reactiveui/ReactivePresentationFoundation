@@ -18,7 +18,15 @@ internal sealed class XamlSyntax
 
     /// <summary>Initializes a new instance of the <see cref="XamlSyntax"/> class.</summary>
     /// <param name="file">The XAML source path.</param>
-    internal XamlSyntax(string file) => _file = file;
+    /// <param name="semantics">The optional compile-time symbol context.</param>
+    internal XamlSyntax(string file, CompiledBindingSemantics? semantics = null)
+    {
+        _file = file;
+        Semantics = semantics;
+    }
+
+    /// <summary>Gets the source and reference symbol context for compiled bindings.</summary>
+    internal CompiledBindingSemantics? Semantics { get; }
 
     /// <summary>Checks the compiler's supported identifier syntax.</summary>
     /// <param name="value">The identifier to validate.</param>
@@ -51,6 +59,12 @@ internal sealed class XamlSyntax
     /// <returns>The quoted escaped value without the XAML escape prefix.</returns>
     internal static string QuoteEscapedMarkupString(string value) =>
         Quote(value.StartsWith(EscapedMarkupPrefix, StringComparison.Ordinal) ? value[EscapedMarkupPrefix.Length..] : value);
+
+    /// <summary>Maps emitted binding statements back to their XAML source line.</summary>
+    /// <param name="node">The source node.</param>
+    /// <returns>The C# source directive.</returns>
+    internal string LineDirective(XObject node) =>
+        $"#line {Math.Max(1, ((IXmlLineInfo)node).LineNumber).ToString(CultureInfo.InvariantCulture)} {Quote(_file)}";
 
     /// <summary>Requires exactly one child element.</summary>
     /// <param name="element">The containing property or template element.</param>

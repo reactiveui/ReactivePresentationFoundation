@@ -8,6 +8,9 @@ namespace RPF.Xaml.Compiler;
 internal sealed partial class XamlEmitter
 {
     /// <summary>The optional template target attribute.</summary>
+    internal const string DataTypeAttribute = "DataType";
+
+    /// <summary>The optional template target attribute.</summary>
     internal const string TargetTypeAttribute = "TargetType";
 
     /// <summary>The offset from the lexical scope count to its first outer lookup.</summary>

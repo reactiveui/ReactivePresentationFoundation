@@ -21,7 +21,8 @@ internal static class Compiler
     /// <param name="outputDirectory">The destination for generated partial classes.</param>
     /// <param name="assemblyName">The assembly identity used by component resource URIs.</param>
     /// <param name="pageManifest">The optional authoritative physical-path and Link-path manifest.</param>
-    internal static void Compile(string projectDirectory, string outputDirectory, string? assemblyName = null, string? pageManifest = null)
+    /// <param name="semanticManifest">The optional authoritative C# source and reference input manifest.</param>
+    internal static void Compile(string projectDirectory, string outputDirectory, string? assemblyName = null, string? pageManifest = null, string? semanticManifest = null)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(projectDirectory);
         ArgumentException.ThrowIfNullOrWhiteSpace(outputDirectory);
@@ -29,6 +30,7 @@ internal static class Compiler
         assemblyName = GetAssemblyName(projectDirectory, assemblyName);
         var pages = CompilerInputs.Load(projectDirectory, pageManifest);
         var sources = CompilerInputs.CreateSourceMap(pages);
+        var semantics = CompiledBindingSemantics.Load(semanticManifest, assemblyName);
         _ = Directory.CreateDirectory(outputDirectory);
         foreach (var generatedFile in Directory.EnumerateFiles(outputDirectory, "*.g.cs"))
         {
@@ -41,7 +43,7 @@ internal static class Compiler
         var usesCustomLiteralConverter = false;
         foreach (var page in pages)
         {
-            var syntax = new XamlSyntax(page.File);
+            var syntax = new XamlSyntax(page.File, semantics);
             RebaseSources(page, projectDirectory, assemblyName, sources);
             var emitter = new XamlEmitter(
                 syntax,
