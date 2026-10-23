@@ -90,11 +90,7 @@ internal sealed class TriggerEmitter
             Append($"{variable}.{comparison};");
         }
 
-        var conditionCount = EmitChildren(trigger, dictionary, variable, target, names, data, multi);
-        if (multi && conditionCount == 0)
-        {
-            throw _syntax.Error(trigger, "Multi triggers require at least one condition.");
-        }
+        EmitChildren(trigger, dictionary, variable, target, names, data, multi);
 
         Append($"{owner}.Triggers.Add({variable});");
     }
@@ -140,11 +136,9 @@ internal sealed class TriggerEmitter
     /// <param name="names">The optional template name map.</param>
     /// <param name="data">Whether conditions use bindings.</param>
     /// <param name="multi">Whether this trigger permits conditions.</param>
-    /// <returns>The number of conditions.</returns>
-    private int EmitChildren(XamlElement trigger, string dictionary, string variable, string target, Dictionary<string, string>? names, bool data, bool multi)
+    private void EmitChildren(XamlElement trigger, string dictionary, string variable, string target, Dictionary<string, string>? names, bool data, bool multi)
     {
         var kind = trigger.Name.LocalName;
-        var conditionCount = 0;
         foreach (var child in trigger.Elements())
         {
             if (!multi && data && child.Name == DataTriggerBindingName)
@@ -154,7 +148,7 @@ internal sealed class TriggerEmitter
 
             if (multi && child.Name.LocalName == $"{kind}.Conditions")
             {
-                conditionCount += EmitConditions(child, dictionary, variable, target, names, data);
+                EmitConditions(child, dictionary, variable, target, names, data);
                 continue;
             }
 
@@ -171,8 +165,6 @@ internal sealed class TriggerEmitter
                 _resources.EmitSetter(child, dictionary, variable, target, names);
             }
         }
-
-        return conditionCount;
     }
 
     /// <summary>Compiles a condition property block.</summary>
@@ -182,11 +174,9 @@ internal sealed class TriggerEmitter
     /// <param name="target">The target type.</param>
     /// <param name="names">The optional template name map.</param>
     /// <param name="data">Whether conditions use bindings.</param>
-    /// <returns>The condition count.</returns>
-    private int EmitConditions(XamlElement element, string dictionary, string variable, string target, Dictionary<string, string>? names, bool data)
+    private void EmitConditions(XamlElement element, string dictionary, string variable, string target, Dictionary<string, string>? names, bool data)
     {
         _resources.ValidateAttributes(element, []);
-        var count = 0;
         foreach (var condition in element.Elements())
         {
             if (condition.Name.LocalName != "Condition" || condition.HasElements)
@@ -197,10 +187,7 @@ internal sealed class TriggerEmitter
             _resources.ValidateAttributes(condition, data ? [BindingAttribute, ValueAttribute, SourceNameAttribute] : [PropertyAttribute, ValueAttribute, SourceNameAttribute]);
             var comparison = ConditionComparison(condition, dictionary, target, names, data).Replace("; ", ", ", StringComparison.Ordinal);
             Append($"{variable}.Conditions.Add(new global::System.Windows.Condition {{ {comparison} }});");
-            count++;
         }
-
-        return count;
     }
 
     /// <summary>Compiles one condition and preserves its explicit source metadata.</summary>

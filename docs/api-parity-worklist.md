@@ -1,5 +1,11 @@
 # Current WPF API parity worklist
 
+The [empty conjunction compiler section](compatibility-receipts/empty76/README.md)
+accepts omitted and explicit empty multi-trigger conditions, matching WPF setter
+lookup. Four generated consumers verify unconditional setters and style lifetime.
+All 111 selected SDK cases pass across ten groups; both strict builds are clean.
+No runtime changes were required. Trigger actions and broader WPF parity remain open.
+
 The [DataTrigger section](compatibility-receipts/datatrigger71/README.md) adds the
 canonical BindingBase declaration, defaults, guards and XAML contracts, retained
 condition snapshots, composite binding execution and tolerant cached literal

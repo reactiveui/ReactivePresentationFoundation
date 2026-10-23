@@ -74,12 +74,34 @@ public sealed class TriggerCompilerTests
         await Assert.That(source).Contains(".Value = true;");
     }
 
+    /// <summary>Verifies empty conjunctions retain unconditional setters in emitted styles.</summary>
+    /// <param name="kind">The multi-trigger type.</param>
+    /// <param name="explicitConditions">Whether to declare an explicit empty conditions block.</param>
+    /// <returns>The asynchronous test.</returns>
+    [Test]
+    [Arguments("MultiTrigger", false)]
+    [Arguments("MultiTrigger", true)]
+    [Arguments("MultiDataTrigger", false)]
+    [Arguments("MultiDataTrigger", true)]
+    public async Task CompilesEmptyMultiTriggerConditions(string kind, bool explicitConditions)
+    {
+        var conditions = explicitConditions ? $"<{kind}.Conditions />" : string.Empty;
+        var source = await CompileAsync($$"""
+            <Style TargetType="Button"><Style.Triggers>
+              <{{kind}}>{{conditions}}<Setter Property="Opacity" Value="0.25" /></{{kind}}>
+            </Style.Triggers></Style>
+            """);
+        await Assert.That(source).Contains($"new global::System.Windows.{kind}()");
+        await Assert.That(source).Contains("global::System.Windows.Controls.Button.OpacityProperty");
+        await Assert.That(source).Contains(".Triggers.Add(");
+        await Assert.That(source).Contains(".Setters.Add(");
+    }
+
     /// <summary>Verifies unsupported declarations fail with source-located compiler diagnostics.</summary>
     /// <param name="resource">The unsupported declaration.</param>
     /// <returns>The asynchronous test.</returns>
     [Test]
     [Arguments("<Style TargetType=\"Button\"><Style.Triggers><EventTrigger /></Style.Triggers></Style>")]
-    [Arguments("<Style TargetType=\"Button\"><Style.Triggers><MultiTrigger /></Style.Triggers></Style>")]
     [Arguments("<Style TargetType=\"Button\"><Style.Triggers><MultiTrigger><MultiTrigger.Conditions><Setter /></MultiTrigger.Conditions></MultiTrigger></Style.Triggers></Style>")]
     [Arguments("<Style TargetType=\"Button\"><Style.Triggers><DataTrigger Binding=\"{Binding Ready}\" Value=\"{Unknown}\" /></Style.Triggers></Style>")]
     [Arguments("<Style TargetType=\"Button\"><Style.Triggers><Trigger Property=\"Bad-Name\" Value=\"True\" /></Style.Triggers></Style>")]

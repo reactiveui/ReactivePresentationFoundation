@@ -36,7 +36,8 @@ This section does not complete TriggerBase inheritance, dispatcher access or
 actions, PriorityBinding, data-template trigger execution, shared conversion cache
 ownership, single-Binding transfer-policy gaps, Condition.Binding object syntax,
 DataTrigger.Value markup/property syntax, BAML or prebuilt WPF binary support.
-The compiler's rejection of empty multi-condition collections remains a separate
-next task. Full WPF parity remains incomplete.
+The compiler's rejection of empty multi-condition collections at this section's
+snapshot is addressed by [section 76](../EmptyTriggerConditionsParityV76/README.md).
+Full WPF parity remains incomplete.
 
 See [local validation receipts](../../docs/compatibility-receipts/datatrigger71/README.md).
