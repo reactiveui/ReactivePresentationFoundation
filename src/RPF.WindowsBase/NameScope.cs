@@ -1,12 +1,20 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+// Adapted from dotnet/wpf NameScope.cs and RuntimeIdentifierPropertyAttribute.cs
+// at commit 4726a1a94599e1c2aa090f5326e2ca930f016c7d.
+// Licensed to the .NET Foundation under one or more agreements.
+// The .NET Foundation licenses this file to you under the MIT license.
 using System.Collections;
+using System.ComponentModel;
+using System.Globalization;
+using System.Runtime.CompilerServices;
 using System.Windows.Markup;
 
 namespace System.Windows;
 
 /// <summary>Stores unique XAML name mappings and exposes an attached namescope service.</summary>
+[TypeForwardedFrom("PresentationFramework, Version=3.5.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35")]
 public class NameScope : INameScopeDictionary
 {
     // Match WPF's oblivious public annotations; implementation bodies retain nullable analysis.
@@ -21,6 +29,9 @@ public class NameScope : INameScopeDictionary
 
     /// <summary>The validation error for an incomplete name mapping.</summary>
     private const string MissingPairMessage = "The name and object must both be supplied.";
+
+    /// <summary>The validation error for an empty registered name.</summary>
+    private const string EmptyNameMessage = "Name cannot be an empty string.";
 
     /// <summary>The lazily allocated name mappings.</summary>
     private Dictionary<string, object>? _names;
@@ -65,6 +76,7 @@ public class NameScope : INameScopeDictionary
     /// <summary>Gets the namescope attached directly to an object.</summary>
     /// <param name="dependencyObject">The namescope owner.</param>
     /// <returns>The attached namescope, or null when none is attached.</returns>
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
 #nullable disable annotations
     public static INameScope GetNameScope(DependencyObject dependencyObject)
 #nullable restore annotations
@@ -97,7 +109,16 @@ public class NameScope : INameScopeDictionary
     {
         ArgumentNullException.ThrowIfNull(name);
         ArgumentNullException.ThrowIfNull(scopedElement);
-        ValidateName(name);
+        if (name.Length == 0)
+        {
+            throw new ArgumentException(EmptyNameMessage);
+        }
+
+        if (!IsValidIdentifier(name))
+        {
+            throw new ArgumentException($"'{name}' name is not valid for identifier.");
+        }
+
         if (_names is null || !_names.TryGetValue(name, out var existing))
         {
             Names.Add(name, scopedElement);
@@ -111,7 +132,7 @@ public class NameScope : INameScopeDictionary
             return;
         }
 
-        throw new ArgumentException("The name is already registered to another object.", nameof(name));
+        throw new ArgumentException($"Cannot register duplicate Name '{name}' in this scope.");
     }
 
     /// <inheritdoc/>
@@ -120,12 +141,17 @@ public class NameScope : INameScopeDictionary
 #nullable restore annotations
     {
         ArgumentNullException.ThrowIfNull(name);
-        if (name.Length != 0 && Remove(name))
+        if (name.Length == 0)
+        {
+            throw new ArgumentException(EmptyNameMessage);
+        }
+
+        if (Remove(name))
         {
             return;
         }
 
-        throw new ArgumentException("The name is not registered in this scope.", nameof(name));
+        throw new ArgumentException($"'{name}' Name is not found.");
     }
 
     /// <inheritdoc/>
@@ -286,22 +312,63 @@ public class NameScope : INameScopeDictionary
         PruneListeners();
     }
 
-    /// <summary>Validates the documented XAML identifier grammar.</summary>
-    /// <param name="name">The non-null identifier.</param>
-    private static void ValidateName(string name)
+    /// <summary>Checks the XAML identifier grammar used by WPF name scopes.</summary>
+    /// <param name="name">The nonempty identifier.</param>
+    /// <returns>Whether every character belongs to the permitted Unicode categories.</returns>
+    private static bool IsValidIdentifier(string name)
     {
-        if (name.Length == 0 || (name[0] != '_' && !char.IsLetter(name[0])))
+        if (!IsIdentifierStart(name[0]))
         {
-            throw new ArgumentException("The name must be a valid XAML identifier.", nameof(name));
+            return false;
         }
 
         foreach (var character in name.AsSpan(1))
         {
-            if (character != '_' && !char.IsLetterOrDigit(character))
+            if (!IsIdentifierPart(character))
             {
-                throw new ArgumentException("The name must be a valid XAML identifier.", nameof(name));
+                return false;
             }
         }
+
+        return true;
+    }
+
+    /// <summary>Checks the allowed initial character categories.</summary>
+    /// <param name="character">The character to check.</param>
+    /// <returns>Whether the character is an underscore or a permitted Unicode letter category.</returns>
+    private static bool IsIdentifierStart(char character)
+    {
+        if (character == '_')
+        {
+            return true;
+        }
+
+        return char.GetUnicodeCategory(character) is UnicodeCategory.UppercaseLetter
+            or UnicodeCategory.LowercaseLetter
+            or UnicodeCategory.TitlecaseLetter
+            or UnicodeCategory.OtherLetter
+            or UnicodeCategory.LetterNumber;
+    }
+
+    /// <summary>Checks allowed subsequent character categories.</summary>
+    /// <param name="character">The character to check.</param>
+    /// <returns>Whether the character is an underscore or a permitted Unicode mark, letter, or digit.</returns>
+    private static bool IsIdentifierPart(char character)
+    {
+        if (character == '_')
+        {
+            return true;
+        }
+
+        return char.GetUnicodeCategory(character) is UnicodeCategory.UppercaseLetter
+            or UnicodeCategory.LowercaseLetter
+            or UnicodeCategory.TitlecaseLetter
+            or UnicodeCategory.OtherLetter
+            or UnicodeCategory.LetterNumber
+            or UnicodeCategory.NonSpacingMark
+            or UnicodeCategory.SpacingCombiningMark
+            or UnicodeCategory.ModifierLetter
+            or UnicodeCategory.DecimalDigitNumber;
     }
 
     /// <summary>Publishes a committed mapping change without allocating a listener snapshot.</summary>
