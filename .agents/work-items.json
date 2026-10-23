@@ -239,7 +239,7 @@
     {
       "id": "collection-view-source-access",
       "priority": 2,
-      "status": "ready",
+      "status": "complete",
       "title": "Synchronize collection view source enumeration and view-initiated writes",
       "source": "Follow up functional collection synchronization APIs with complete read snapshots and write operation boundaries",
       "dependsOn": [
@@ -252,6 +252,29 @@
         "docs/collection-synchronization-compatibility.md",
         "docs/compatibility-receipts/view100/",
         "src/RPF.PresentationFramework/Data/CollectionViewProjection.cs"
+      ],
+      "completion": {
+        "commit": "aaf806df1a9b2039bbdb93f9b5ca5b6e16dbc209",
+        "summary": "Integrated synchronized source snapshots and complete view write operations while preserving incremental notifications and callback failure boundaries.",
+        "tests": "Linux x64 net10: focused21 included in Presentation1570 passed zero skips; framework/testbuilds zero warnings/errors. Receipts docs/compatibility-receipts/view100. Queuedworkerchanges, shadows, cachedviewpolicy, events, shutdown and NativeAOT remain pending.",
+        "completedUtc": "2026-10-23T23:14:39.9962803\u002B00:00",
+        "owner": "codex-view100-20261024"
+      }
+    },
+    {
+      "id": "collection-view-notification-queue",
+      "priority": 2,
+      "status": "ready",
+      "title": "Deliver synchronized cached-view notifications with dispatcher queues and list shadows",
+      "source": "Follow up synchronized source access with canonical cached-view policy propagation and ordered worker notification replay",
+      "dependsOn": [
+        "collection-view-source-access"
+      ],
+      "scopes": [
+        "src/RPF.PresentationFramework/Data/",
+        "tests/RPF.Presentation.Tests/",
+        "docs/collection-synchronization-compatibility.md",
+        "docs/compatibility-receipts/viewqueue102/"
       ]
     }
   ]
