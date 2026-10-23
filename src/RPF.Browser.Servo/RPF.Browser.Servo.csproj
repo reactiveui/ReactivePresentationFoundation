@@ -5,8 +5,7 @@
     <IsPackable>true</IsPackable>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <PackageReadmeFile>README.md</PackageReadmeFile>
-    <Description>Portable browser provider and first-party Native AOT adapter for an externally deployed, separately licensed Servo engine. Engine binaries are not included.</Description>
-    <RPFServoAdapterAssetsRoot Condition="'$(RPFServoAdapterAssetsRoot)' == ''">$(MSBuildThisFileDirectory)../../artifacts/servo-native</RPFServoAdapterAssetsRoot>
+    <Description>Portable browser provider for an externally deployed, separately licensed Servo engine. Engine binaries are not included.</Description>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../RPF.Core/RPF.Core.csproj" />
@@ -24,17 +23,7 @@
     <Using Include="System.Threading" />
     <Using Include="System.Threading.Tasks" />
   </ItemGroup>
-  <Import Project="../../scripts/native-assets.props" />
   <ItemGroup>
     <None Update="README.md" Pack="true" PackagePath="/" />
-    <None Include="$(RPFServoAdapterAssetsRoot)/win-x64/rpf_servo.dll" Condition="Exists('$(RPFServoAdapterAssetsRoot)/win-x64/rpf_servo.dll')" Pack="true" PackagePath="runtimes/win-x64/native/" />
-    <None Include="$(RPFServoAdapterAssetsRoot)/win-arm64/rpf_servo.dll" Condition="Exists('$(RPFServoAdapterAssetsRoot)/win-arm64/rpf_servo.dll')" Pack="true" PackagePath="runtimes/win-arm64/native/" />
-    <None Include="$(RPFServoAdapterAssetsRoot)/linux-x64/librpf_servo.so" Condition="Exists('$(RPFServoAdapterAssetsRoot)/linux-x64/librpf_servo.so')" Pack="true" PackagePath="runtimes/linux-x64/native/" />
-    <None Include="$(RPFServoAdapterAssetsRoot)/linux-arm64/librpf_servo.so" Condition="Exists('$(RPFServoAdapterAssetsRoot)/linux-arm64/librpf_servo.so')" Pack="true" PackagePath="runtimes/linux-arm64/native/" />
-    <None Include="$(RPFServoAdapterAssetsRoot)/osx-x64/librpf_servo.dylib" Condition="Exists('$(RPFServoAdapterAssetsRoot)/osx-x64/librpf_servo.dylib')" Pack="true" PackagePath="runtimes/osx-x64/native/" />
-    <None Include="$(RPFServoAdapterAssetsRoot)/osx-arm64/librpf_servo.dylib" Condition="Exists('$(RPFServoAdapterAssetsRoot)/osx-arm64/librpf_servo.dylib')" Pack="true" PackagePath="runtimes/osx-arm64/native/" />
-  </ItemGroup>
-  <ItemGroup>
-    <None Include="../../artifacts/servo-native/$(RPFNativeRid)/$(RPFNativeLibraryPrefix)rpf_servo$(RPFNativeLibraryExtension)" Condition="Exists('../../artifacts/servo-native/$(RPFNativeRid)/$(RPFNativeLibraryPrefix)rpf_servo$(RPFNativeLibraryExtension)')" Link="$(RPFNativeLibraryPrefix)rpf_servo$(RPFNativeLibraryExtension)" CopyToOutputDirectory="PreserveNewest" Pack="false" />
   </ItemGroup>
 </Project>

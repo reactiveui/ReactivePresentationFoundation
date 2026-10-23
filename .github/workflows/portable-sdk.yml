@@ -16,46 +16,10 @@ on:
 permissions:
   contents: read
 env:
-  CARGO_BUILD_JOBS: '2'
   DOTNET_PROCESSOR_COUNT: '2'
   MinVerVersionOverride: ${{ inputs.releaseVersion || '' }}
-  RUSTFLAGS: '-D warnings'
 jobs:
-  servo:
-    timeout-minutes: 40
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - { os: windows-2025, rid: win-x64, target: x86_64-pc-windows-msvc }
-          - { os: windows-11-arm, rid: win-arm64, target: aarch64-pc-windows-msvc }
-          - { os: ubuntu-24.04, rid: linux-x64, target: x86_64-unknown-linux-gnu }
-          - { os: ubuntu-24.04-arm, rid: linux-arm64, target: aarch64-unknown-linux-gnu }
-          - { os: macos-15-intel, rid: osx-x64, target: x86_64-apple-darwin }
-          - { os: macos-15, rid: osx-arm64, target: aarch64-apple-darwin }
-    runs-on: ${{ matrix.os }}
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          ref: ${{ inputs.sourceSha || github.sha }}
-          fetch-depth: 0
-      - uses: actions/setup-dotnet@v6
-        with:
-          global-json-file: global.json
-          dotnet-version: 10.0.x
-      - uses: dtolnay/rust-toolchain@stable
-        with:
-          toolchain: stable-${{ matrix.target }}
-          targets: ${{ matrix.target }}
-      - name: Build first-party Servo adapter for the runner architecture
-        run: dotnet run tools/BuildServoAdapter.cs
-      - uses: actions/upload-artifact@v7
-        with:
-          name: servo-native-${{ matrix.rid }}
-          path: artifacts/servo-native/
-          if-no-files-found: error
   packages:
-    needs: servo
     runs-on: ubuntu-26.04
     timeout-minutes: 20
     steps:
@@ -67,12 +31,7 @@ jobs:
         with:
           global-json-file: global.json
           dotnet-version: 10.0.x
-      - uses: actions/download-artifact@v8
-        with:
-          pattern: servo-native-*
-          path: artifacts/servo-native
-          merge-multiple: true
-      - run: dotnet run tools/Build.cs -- pack --require-all-native
+      - run: dotnet run tools/Build.cs -- pack
       - run: dotnet run tools/InspectPackages.cs
       - uses: actions/upload-artifact@v7
         with:
@@ -110,10 +69,6 @@ jobs:
           dotnet-version: |
             8.0.x
             9.0.x
-      - uses: actions/download-artifact@v8
-        with:
-          name: servo-native-${{ matrix.rid }}
-          path: artifacts/servo-native
       - uses: actions/download-artifact@v8
         with:
           name: sdk-packages

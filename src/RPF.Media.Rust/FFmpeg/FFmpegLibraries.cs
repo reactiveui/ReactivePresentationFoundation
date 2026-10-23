@@ -117,13 +117,30 @@ internal static class FFmpegLibraries
     /// <returns>Whether the library loaded.</returns>
     private static bool TryLoad(Dictionary<string, nint> loaded, string logicalName, string library, int major)
     {
-        if (!NativeLibrary.TryLoad(FileName(library, major), out var handle))
+        var fileName = FileName(library, major);
+        if (!NativeLibrary.TryLoad(fileName, out var handle) && !TryLoadFromHomebrew(fileName, out handle))
         {
             return false;
         }
 
         loaded[logicalName] = handle;
         return true;
+    }
+
+    /// <summary>Loads a library from the Homebrew prefixes, which the macOS loader does not search by default.</summary>
+    /// <param name="fileName">The library file name.</param>
+    /// <param name="handle">Receives the handle.</param>
+    /// <returns>Whether the library loaded.</returns>
+    private static bool TryLoadFromHomebrew(string fileName, out nint handle)
+    {
+        handle = 0;
+        if (!OperatingSystem.IsMacOS())
+        {
+            return false;
+        }
+
+        return NativeLibrary.TryLoad(Path.Combine("/opt/homebrew/lib", fileName), out handle)
+            || NativeLibrary.TryLoad(Path.Combine("/usr/local/lib", fileName), out handle);
     }
 
     /// <summary>Builds the file name the current operating system uses for a versioned FFmpeg library.</summary>

@@ -1,8 +1,4 @@
 <Solution>
-  <Folder Name="/native/">
-    <Project Path="native/rpf-native/Rpf.Native.csproj" />
-    <Project Path="native/rpf-servo/Rpf.Servo.csproj" />
-  </Folder>
   <Folder Name="/tools/">
     <Project Path="tools/RPF.BuildTools/RPF.BuildTools.csproj" />
     <Project Path="tools/RPF.Signing/RPF.Signing.csproj" />
@@ -72,7 +68,6 @@
     <Project Path="tests/RPF.Browser.Servo.Tests/RPF.Browser.Servo.Tests.csproj" />
     <Project Path="tests/RPF.Core.Tests/RPF.Core.Tests.csproj" />
     <Project Path="tests/RPF.Dashboard.Tests/RPF.Dashboard.Tests.csproj" />
-    <Project Path="tests/RPF.Native.Tests/RPF.Native.Tests.csproj" />
     <Project Path="tests/RPF.Sdk.Tests/RPF.Sdk.Tests.csproj" />
     <Project Path="tests/RPF.Build.Tasks.Tests/RPF.Build.Tasks.Tests.csproj" />
     <Project Path="tests/RPF.Presentation.Tests/RPF.Presentation.Tests.csproj" />

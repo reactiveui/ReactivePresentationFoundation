@@ -24,9 +24,6 @@ namespace RPF.Tools
         /// <summary>The explicit project selection option.</summary>
         private const string ProjectOption = "--project";
 
-        /// <summary>The AllowPartialNative command or configuration value ("--allow-partial-native").</summary>
-        private const string AllowPartialNative = "--allow-partial-native";
-
         /// <summary>The DisableBuildServers command or configuration value ("--disable-build-servers").</summary>
         private const string DisableBuildServers = "--disable-build-servers";
 
@@ -95,12 +92,6 @@ namespace RPF.Tools
 
         /// <summary>The replacement WPF SDK name.</summary>
         private const string RpfSdk = "RPF.Sdk";
-
-        /// <summary>The x64 Windows runtime identifier.</summary>
-        private const string WindowsX64Rid = "win-x64";
-
-        /// <summary>The Windows ARM64 runtime identifier.</summary>
-        private const string WindowsArm64Rid = "win-arm64";
 
         /// <summary>The SolutionFile command or configuration value ("RPF.slnx").</summary>
         private const string SolutionFile = "RPF.slnx";
@@ -328,12 +319,6 @@ namespace RPF.Tools
                 }
             }
 
-            if (Array.IndexOf(options, "--require-all-native") < 0 || Array.IndexOf(options, AllowPartialNative) < 0)
-            {
-                return;
-            }
-
-            throw new ArgumentException("Choose only one native completeness option.");
         }
 
         /// <summary>Returns the options accepted by a repository command.</summary>
@@ -341,8 +326,8 @@ namespace RPF.Tools
         /// <returns>The accepted option names.</returns>
         private static string[] GetAllowedOptions(string command) => command switch
         {
-            "pack" => ["--require-all-native", AllowPartialNative],
-            "verify" => ["--skip-native", "--skip-pack", AllowPartialNative],
+            "pack" => [],
+            "verify" => ["--skip-pack"],
             "smoke" => [],
             _ => throw new ArgumentException($"Unknown command: {command}")
         };
@@ -353,37 +338,11 @@ namespace RPF.Tools
         private string Full(string path) => Path.Combine(_root, path.Replace('/', Path.DirectorySeparatorChar));
 
         /// <summary>Publishes the compiler and packs the first-party NuGet packages.</summary>
-        /// <param name = "requireAll">Whether every native runtime asset is required.</param>
         /// <returns>A task that completes when the operation finishes.</returns>
-        private async Task Pack(bool requireAll)
-        {
-            var nativeSnapshot = Full($"artifacts/native-package-inputs/{Guid.NewGuid():N}");
-            try
-            {
-                await PackSnapshot(requireAll, nativeSnapshot);
-            }
-            finally
-            {
-                DeleteNativeSnapshot(nativeSnapshot);
-            }
-        }
-
-        /// <summary>Packs from a validated native artifact snapshot.</summary>
-        /// <param name="requireAll">Whether every native RID must be available.</param>
-        /// <param name="nativeSnapshot">The isolated package input directory.</param>
-        /// <returns>The package operation.</returns>
-        private async Task PackSnapshot(bool requireAll, string nativeSnapshot)
+        private async Task Pack()
         {
             var packageVersion = (await Capture(DotNet, ["msbuild", "src/RPF.Core/RPF.Core.csproj", "-nologo", "-t:MinVer", "-getProperty:PackageVersion"])).Trim();
 
-            var servoSnapshot = Path.Combine(nativeSnapshot, "servo");
-            var adapterCount = await CollectServoAdapters(requireAll, servoSnapshot);
-            if (adapterCount == 0)
-            {
-                throw new InvalidOperationException("Build at least one current-source Servo adapter before packing.");
-            }
-
-            await Log($"Packing with {adapterCount}/6 first-party Servo adapters. External Servo engines are not bundled.");
             var feed = Full(PackageFeed);
             _ = Directory.CreateDirectory(feed);
             foreach (var package in Directory.EnumerateFiles(feed, "RPF.*.nupkg"))
@@ -404,23 +363,21 @@ namespace RPF.Tools
 
             await Run(DotNet, [PublishCommand, "src/RPF.Xaml.Compiler/RPF.Xaml.Compiler.csproj", "-c", ReleaseConfiguration, "-o", compiler, DisableBuildServers]);
             _ = Directory.CreateDirectory(Full(PackageFeed));
-            await PackProjects(packageVersion, nativeSnapshot, servoSnapshot, Run);
+            await PackProjects(packageVersion, Run);
 
             await ConfigureSamples();
         }
 
         /// <summary>Packs the ordered first-party projects using the supplied process runner.</summary>
         /// <param name="packageVersion">The version shared by all packages.</param>
-        /// <param name="nativeSnapshot">The validated native library snapshot.</param>
-        /// <param name="servoSnapshot">The validated Servo adapter snapshot.</param>
         /// <param name="run">The process runner, awaited before packing the next project.</param>
         /// <returns>The sequential package operation.</returns>
-        private async Task PackProjects(string packageVersion, string nativeSnapshot, string servoSnapshot, Func<string, IEnumerable<string>, Task> run)
+        private async Task PackProjects(string packageVersion, Func<string, IEnumerable<string>, Task> run)
         {
             foreach (var name in PackageProjectMap.PackageIds)
             {
                 await run(DotNet, ["pack", PackageProjectMap.GetProjectPath(name), "-c", ReleaseConfiguration, "-o", Full(PackageFeed), DisableBuildServers,
-                    $"-p:MinVerVersionOverride={packageVersion}", $"-p:RPFNativeAssetsRoot={nativeSnapshot}", $"-p:RPFServoAdapterAssetsRoot={servoSnapshot}"]);
+                    $"-p:MinVerVersionOverride={packageVersion}"]);
             }
         }
 
@@ -828,7 +785,7 @@ namespace RPF.Tools
             bool Has(string name) => Array.IndexOf(options, name) >= 0;
             var operation = command switch
             {
-                "pack" => Pack(!Has(AllowPartialNative)),
+                "pack" => Pack(),
                 "smoke" => WithPackages(() => SmokeFrameworks(false)),
                 "verify" => Verify(options),
                 _ => throw new ArgumentException($"Unknown command: {command}")
@@ -842,15 +799,10 @@ namespace RPF.Tools
         private async Task Verify(string[] options)
         {
             _ = Directory.CreateDirectory(Full(PackageFeed));
-            if (Array.IndexOf(options, "--skip-native") < 0)
-            {
-                await Run(DotNet, ["run", "tools/BuildServoAdapter.cs"]);
-            }
-
             await Run(DotNet, [BuildCommand, SolutionFile, "-c", ReleaseConfiguration, "-m:2", "-nr:false", DisableBuildServers]);
             if (Array.IndexOf(options, "--skip-pack") < 0)
             {
-                await Pack(Array.IndexOf(options, AllowPartialNative) < 0);
+                await Pack();
             }
 
             await WithPackages(VerifySamples);
@@ -997,60 +949,5 @@ namespace RPF.Tools
             }
         }
 
-        /// <summary>Collects complete current-source first-party adapter artifacts for packaging.</summary>
-        /// <param name="requireAll">Whether all six desktop adapters are required.</param>
-        /// <param name="snapshot">The isolated adapter package input directory.</param>
-        /// <returns>The number of validated adapter RIDs.</returns>
-        private async Task<int> CollectServoAdapters(bool requireAll, string snapshot)
-        {
-            var fingerprint = ServoAdapterProvenance.ComputeSourceFingerprint(_root);
-            var count = 0;
-            foreach (var rid in new[] { WindowsX64Rid, WindowsArm64Rid, "linux-x64", "linux-arm64", "osx-x64", "osx-arm64" })
-            {
-                var destination = Path.Combine(snapshot, rid);
-                try
-                {
-                    ServoAdapterProvenance.Snapshot(Full($"artifacts/servo-native/{rid}"), destination, rid, fingerprint);
-                    count++;
-                }
-                catch (Exception error) when (error is IOException or InvalidDataException or UnauthorizedAccessException)
-                {
-                    if (requireAll)
-                    {
-                        throw new InvalidDataException($"Full native packages require a valid current-source first-party Servo adapter for {rid}: {error.Message}", error);
-                    }
-
-                    DeleteNativeSnapshot(destination);
-                    await Log($"Skipping first-party Servo adapter RID {rid}: {error.Message}");
-                }
-            }
-
-            if (!string.Equals(fingerprint, ServoAdapterProvenance.ComputeSourceFingerprint(_root), StringComparison.Ordinal))
-            {
-                throw new InvalidDataException("Adapter source changed while collecting package inputs; rebuild before packaging.");
-            }
-
-            return count;
-        }
-
-        /// <summary>Removes a temporary native package snapshot after checking its boundary.</summary>
-        /// <param name="directory">The snapshot directory.</param>
-        private void DeleteNativeSnapshot(string directory)
-        {
-            var resolved = Path.GetFullPath(directory);
-            var boundary = Path.GetFullPath(Full("artifacts/native-package-inputs")) + Path.DirectorySeparatorChar;
-            var comparison = OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal;
-            if (!resolved.StartsWith(boundary, comparison))
-            {
-                throw new InvalidOperationException("Native snapshot cleanup escaped its temporary artifact directory.");
-            }
-
-            if (!Directory.Exists(resolved))
-            {
-                return;
-            }
-
-            Directory.Delete(resolved, recursive: true);
-        }
     }
 }

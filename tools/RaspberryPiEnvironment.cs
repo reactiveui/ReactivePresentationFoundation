@@ -325,10 +325,6 @@ namespace RPF.Tools
 
             _ = script.Append("""
         dotnet --version
-        dotnet run tools/BuildServoEngine.cs
-        dotnet run tools/BuildServoAdapter.cs
-        echo '=== artifact hashes and dynamic dependencies ==='
-        find artifacts/servo-engine/linux-arm64 artifacts/servo-native/linux-arm64 -type f -name '*.so' -exec sha256sum {} \; -exec ldd {} \;
         dpkg-query -W -f='${Package}=${Version}\n'
         """);
         }
