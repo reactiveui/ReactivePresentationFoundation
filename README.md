@@ -2,6 +2,8 @@
 
 The [.NET 10/11 optimization and validation record](docs/optimization-net10-net11-2026-10-23.md) covers the current target matrix, bounded text-rendering allocations, retained-rendering fixes and verified Native AOT core tests.
 
+Contributing agents use the [shared work queue](.agents/README.md) to claim tasks, avoid overlapping edits, and record tested commits with concrete next actions for the following session.
+
 The [client-side provider description](docs/client-side-provider-description.md) adds the complete managed struct and callback contract: four-target builds, 22 focused cases, exact public reference/runtime metadata and 100% executable line and branch coverage pass.
 
 The [resize and packaging event data](docs/guides/simple-event-carriers.md) add two payload classes and their delegates, with exact public reference/runtime metadata, typed caller checks and complete executable line coverage. Official PresentationCore behavior remains unverified because its module initializer requires DirectWriteForwarder on this Linux host.
