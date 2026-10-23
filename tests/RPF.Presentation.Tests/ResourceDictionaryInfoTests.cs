@@ -162,8 +162,32 @@ public sealed class ResourceDictionaryInfoTests
         await Assert.That(field.FieldType).IsEqualTo(propertyType);
         await Assert.That(field.Attributes).IsEqualTo(FieldAttributes.Private);
         var attributes = field.GetCustomAttributesData();
-        await Assert.That(attributes.Count).IsEqualTo(1);
-        await Assert.That(attributes[0].AttributeType).IsEqualTo(typeof(CompilerGeneratedAttribute));
+        await VerifyBackingFieldAttributes(attributes);
+    }
+
+    /// <summary>Checks compiler metadata while allowing the Debug build's private debugger marker.</summary>
+    /// <param name="attributes">The private backing field attributes.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    private static async Task VerifyBackingFieldAttributes(IList<CustomAttributeData> attributes)
+    {
+        const int maximumAttributeCount = 2;
+        var generatedCount = 0;
+        foreach (var attribute in attributes)
+        {
+            if (attribute.AttributeType == typeof(CompilerGeneratedAttribute))
+            {
+                generatedCount++;
+                continue;
+            }
+
+            await Assert.That(attribute.AttributeType).IsEqualTo(typeof(DebuggerBrowsableAttribute));
+            await Assert.That(attribute.ConstructorArguments.Count).IsEqualTo(1);
+            await Assert.That(attribute.ConstructorArguments[0].Value).IsEqualTo((int)DebuggerBrowsableState.Never);
+            await Assert.That(attribute.NamedArguments.Count).IsEqualTo(0);
+        }
+
+        await Assert.That(generatedCount).IsEqualTo(1);
+        await Assert.That(attributes.Count <= maximumAttributeCount).IsTrue();
     }
 
     /// <summary>Checks a required reference parameter and its oblivious nullability.</summary>

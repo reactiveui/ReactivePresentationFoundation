@@ -65,10 +65,10 @@ public sealed class ResourceDictionaryTests
         await Assert.That(() => root.ContainsKey("missing")).Throws<InvalidOperationException>();
     }
 
-    /// <summary>Source replacement replaces merged entries and clearing detaches the source.</summary>
+    /// <summary>Source replacement replaces merged entries and explicit clearing removes loaded resources.</summary>
     /// <returns>The asynchronous test result.</returns>
     [Test]
-    public async Task SourceReplacementLoadsMergedResourcesAndNullClears()
+    public async Task SourceReplacementLoadsMergedResourcesAndExplicitClearRemovesEntries()
     {
         const string ResourceKey = "source-entry";
         var source = new Uri("merged-source-resource-test.xaml", UriKind.Relative);
@@ -83,11 +83,13 @@ public sealed class ResourceDictionaryTests
         var merged = resources[ResourceKey];
         var sourceIdentity = resources.Source;
         var obsolete = resources.ContainsKey("obsolete");
-        resources.Source = null;
+        resources.Clear();
+        resources.MergedDictionaries.Clear();
         var removed = resources.ContainsKey(ResourceKey);
         await Assert.That(merged).IsEqualTo("merged");
         await Assert.That(sourceIdentity).IsEqualTo(source);
         await Assert.That(obsolete).IsFalse();
         await Assert.That(removed).IsFalse();
+        await Assert.That(resources.Source).IsSameReferenceAs(source);
     }
 }

@@ -25,6 +25,9 @@ public partial class ResourceDictionary : IDictionary, IDictionary<object, objec
     /// <summary>Stores merged scopes and their immutable lookup snapshots.</summary>
     private readonly ResourceDictionaryCollection _mergedDictionaries;
 
+    /// <summary>Stores whether local entries reject mutation.</summary>
+    private bool _isReadOnly;
+
     /// <summary>Initializes a new instance of the <see cref="ResourceDictionary"/> class.</summary>
     public ResourceDictionary() => _mergedDictionaries = new(_gate);
 
@@ -45,32 +48,24 @@ public partial class ResourceDictionary : IDictionary, IDictionary<object, objec
     }
 
     /// <summary>Gets or sets the registered compiled source.</summary>
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     public Uri? Source
     {
         get => field;
         set
         {
-            bool publish;
-            if (value is null)
+            ValidateSource(value);
+
+            lock (_gate)
             {
-                lock (_gate)
+                if (_isReadOnly)
                 {
-                    _values.Clear();
-                    publish = _gate.RecordMutation();
+                    field = value;
+                    ThrowIfReadOnly();
                 }
-
-                MergedDictionaries.Clear();
-                lock (_gate)
-                {
-                    field = null;
-                    publish |= _gate.RecordMutation();
-                }
-
-                PublishMutation(publish, this);
-                return;
             }
 
-            publish = LoadSource(value);
+            bool publish = LoadSource(value);
             lock (_gate)
             {
                 field = value;
@@ -126,7 +121,17 @@ public partial class ResourceDictionary : IDictionary, IDictionary<object, objec
     }
 
     /// <summary>Gets whether entries are read-only.</summary>
-    public bool IsReadOnly => false;
+    public bool IsReadOnly
+    {
+        get
+        {
+            lock (_gate)
+            {
+                return _isReadOnly;
+            }
+        }
+        internal set => SetReadOnly(value, [with(comparer: ReferenceEqualityComparer.Instance)]);
+    }
 
     /// <summary>Gets a resolved resource or sets a local entry.</summary>
     /// <param name="key">The resource key.</param>
@@ -138,9 +143,11 @@ public partial class ResourceDictionary : IDictionary, IDictionary<object, objec
         get => TryGetValue(key, out var value) ? value : throw new KeyNotFoundException($"Resource '{key}' was not found.");
         set
         {
+            PrepareResourceValue(value);
             bool publish;
             lock (_gate)
             {
+                ThrowIfReadOnly();
                 _values[key] = value;
                 publish = _gate.RecordMutation();
             }
@@ -166,9 +173,11 @@ public partial class ResourceDictionary : IDictionary, IDictionary<object, objec
     public void Add(object key, object value)
 #nullable restore annotations
     {
+        PrepareResourceValue(value);
         bool publish;
         lock (_gate)
         {
+            ThrowIfReadOnly();
             _values.Add(key, value);
             publish = _gate.RecordMutation();
         }
@@ -186,6 +195,7 @@ public partial class ResourceDictionary : IDictionary, IDictionary<object, objec
         bool publish;
         lock (_gate)
         {
+            ThrowIfReadOnly();
             _values.Clear();
             publish = _gate.RecordMutation();
         }
@@ -236,6 +246,7 @@ public partial class ResourceDictionary : IDictionary, IDictionary<object, objec
         var publish = false;
         lock (_gate)
         {
+            ThrowIfReadOnly();
             removed = ((ICollection<KeyValuePair<object, object>>)_values).Remove(item);
             if (removed)
             {
@@ -412,6 +423,7 @@ public partial class ResourceDictionary : IDictionary, IDictionary<object, objec
         {
             lock (_gate)
             {
+                ThrowIfReadOnly();
                 _values.Clear();
                 mutationStarted = true;
                 publish = _gate.RecordMutation();

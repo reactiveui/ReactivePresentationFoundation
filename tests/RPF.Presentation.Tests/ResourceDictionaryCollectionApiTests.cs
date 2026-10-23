@@ -173,7 +173,8 @@ public sealed class ResourceDictionaryCollectionApiTests
         owner.Source = source;
         var loadedValue = owner[ValueKey];
         var sameCollection = ReferenceEquals(collection, owner.MergedDictionaries);
-        owner.Source = null;
+        owner.Clear();
+        collection.Clear();
         await Assert.That(loadedValue).IsEqualTo("loaded");
         await Assert.That(sameCollection).IsTrue();
         await Assert.That(collection.Count).IsEqualTo(0);

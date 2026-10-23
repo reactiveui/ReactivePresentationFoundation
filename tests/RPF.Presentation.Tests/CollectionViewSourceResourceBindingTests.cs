@@ -250,7 +250,8 @@ public sealed class CollectionViewSourceResourceBindingTests
         context.Items = new ObservableCollection<string>([ReplacementText]);
         await Assert.That(first.Source).IsSameReferenceAs(context.Items);
         await Assert.That(second.Source).IsSameReferenceAs(context.Items);
-        owner.Resources.Source = null;
+        owner.Resources.Clear();
+        owner.Resources.MergedDictionaries.Clear();
         await Assert.That(first.Source).IsSameReferenceAs(context.Items);
         await Assert.That(second.Source).IsSameReferenceAs(context.Items);
         context.Items = new ObservableCollection<string>([DetachedText]);

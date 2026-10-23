@@ -245,14 +245,11 @@ public sealed partial class ResourceDictionaryInitializationTests
 
     /// <summary>Source raw and late identity commits each retain their phase decision across merged callbacks.</summary>
     /// <param name="closeDuringCallback">Whether the callback ends the phase instead of beginning one.</param>
-    /// <param name="clearSource">Whether Source clears storage instead of loading a registered factory.</param>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    [Arguments(false, false)]
-    [Arguments(true, false)]
-    [Arguments(false, true)]
-    [Arguments(true, true)]
-    public async Task SourceCommitDecisionsSurviveMergedPhaseChanges(bool closeDuringCallback, bool clearSource)
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task SourceCommitDecisionsSurviveMergedPhaseChanges(bool closeDuringCallback)
     {
         var dictionary = new ResourceDictionary { [ValueKey] = FirstValue };
         var loaded = new ResourceDictionary { [ValueKey] = LastValue };
@@ -283,10 +280,10 @@ public sealed partial class ResourceDictionaryInitializationTests
             dictionary.BeginInit();
         }
 
-        dictionary.Source = clearSource ? null : source;
+        dictionary.Source = source;
         var afterSource = notifications;
-        var sourceRetained = ReferenceEquals(dictionary.Source, clearSource ? null : source);
-        var valueRetained = clearSource ? !dictionary.Contains(ValueKey) : Equals(dictionary[ValueKey], LastValue);
+        var sourceRetained = ReferenceEquals(dictionary.Source, source);
+        var valueRetained = Equals(dictionary[ValueKey], LastValue);
         if (!closeDuringCallback)
         {
             dictionary.EndInit();

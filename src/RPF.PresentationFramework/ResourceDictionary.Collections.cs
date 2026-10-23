@@ -61,6 +61,7 @@ public partial class ResourceDictionary
         var publish = false;
         lock (_gate)
         {
+            ThrowIfReadOnly();
             removed = _values.Remove(key);
             if (removed)
             {
