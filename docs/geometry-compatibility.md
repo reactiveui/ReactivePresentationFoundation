@@ -10,6 +10,11 @@ The managed C# implementation supports dependency properties, graph cloning and 
 
 The portable Skia renderer accepts line, path, stream, group and Boolean geometries and transformed primitive contours. Fill rules, unfilled figures and unstroked segments are retained. Geometry bounds and calculations use adaptive line approximation for general paths; this is not a bit-for-bit reproduction of WPF's native curve processing. Flattening tolerance, extreme/nonfinite coordinates, stroke cap/join/dash details, exact serialization metadata and package consumption require explicit validation before making an application-level parity claim.
 
+Path appending and group conversion now retain curve segments and WPF's identity
+figure sharing. Transformed arcs use the source-derived native float calculation
+in C#. See [figure assembly](geometry-figure-assembly.md) for transform ordering,
+primitive packaging, validation, and the native zero-radius output limitation.
+
 ## Migration and binary libraries
 
 Follow [the consumer SDK guide](consumer/getting-started.md). Keep application XAML, C# namespaces and project references, and select the RPF SDK/package set and portable backend in every relevant project. The existing SDK recognizes WPF-shaped project settings; this work does not require an application-side geometry adapter.

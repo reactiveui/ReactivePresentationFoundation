@@ -1,0 +1,125 @@
+{
+  "total": 107,
+  "results": [
+    {
+      "name": "rpf-figure-assembly23-ArcBezierConversionTests",
+      "total": 3,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "rpf-figure-assembly23-ArcFigureBoundaryTests",
+      "total": 7,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "rpf-figure-assembly23-CompositeGeometryTests",
+      "total": 4,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "rpf-figure-assembly23-GeometryConverterTests",
+      "total": 13,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "rpf-figure-assembly23-GeometryFigureCollectionParityTests",
+      "total": 7,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "rpf-figure-assembly23-GeometryFigureStateTests",
+      "total": 5,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "rpf-figure-assembly23-GeometryGroupEmptyTests",
+      "total": 6,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "rpf-figure-assembly23-GeometryGroupNullabilityTests",
+      "total": 2,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "rpf-figure-assembly23-GeometryOperationsTests",
+      "total": 3,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "rpf-figure-assembly23-GeometryPathRenderingTests",
+      "total": 6,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "rpf-figure-assembly23-GeometryPrimitiveParityTests",
+      "total": 3,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "rpf-figure-assembly23-MutableGeometryValueTests",
+      "total": 2,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "rpf-figure-assembly23-PathConversionNullabilityTests",
+      "total": 2,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "rpf-figure-assembly23-PathCurvePresenceTests",
+      "total": 13,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "rpf-figure-assembly23-PathDeclaredNullabilityTests",
+      "total": 3,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "rpf-figure-assembly23-PathFigureApiTests",
+      "total": 4,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "rpf-figure-assembly23-PathFigureDataTests",
+      "total": 4,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "rpf-figure-assembly23-PathFigureFormattingParityTests",
+      "total": 3,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "rpf-figure-assembly23-PathGeometryEmptyOperationTests",
+      "total": 8,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "rpf-figure-assembly23-PathSegmentNullabilityTests",
+      "total": 9,
+      "failed": 0,
+      "skipped": 0
+    }
+  ]
+}

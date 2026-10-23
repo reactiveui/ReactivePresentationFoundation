@@ -162,6 +162,42 @@ public sealed class GeometryPathRenderingTests
         await Assert.That(bitmap.GetPixel(SampleInt70, SampleInt70)).IsEqualTo(SKColors.Lime);
     }
 
+    /// <summary>Converted ellipse and transformed arc groups render their retained cubic fill.</summary>
+    /// <param name="arcs">Whether to construct the circle from two native-converted arcs.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task ConvertedGroupCurvesRenderFill(bool arcs)
+    {
+        GeometryGroup group = new() { Transform = new TranslateTransform(SampleInt10, 0) };
+        if (arcs)
+        {
+            PathFigure figure = new(
+                new(SampleInt10, SampleInt50),
+                [
+                    new ArcSegment(new(SampleInt50, SampleInt50), new(SampleInt20, SampleInt20), 0, false, SweepDirection.Clockwise, true),
+                    new ArcSegment(new(SampleInt10, SampleInt50), new(SampleInt20, SampleInt20), 0, false, SweepDirection.Clockwise, true),
+                ],
+                true);
+            group.Children.Add(new PathGeometry([figure]));
+        }
+        else
+        {
+            group.Children.Add(new EllipseGeometry(new(SampleInt30, SampleInt50), SampleInt20, SampleInt20));
+        }
+
+        DrawingVisual visual = new();
+        using (var drawing = visual.RenderOpen())
+        {
+            drawing.DrawGeometry(Brushes.Blue, null, PathGeometry.CreateFromGeometry(group));
+        }
+
+        using var bitmap = Render(visual);
+        await Assert.That(bitmap.GetPixel(SampleInt40, SampleInt50)).IsEqualTo(SKColors.Blue);
+        await Assert.That(bitmap.GetPixel(SampleInt10, SampleInt10)).IsEqualTo(SKColors.White);
+    }
+
     /// <summary>Renders a retained visual to a deterministic opaque-white surface.</summary>
     /// <param name="visual">The retained visual.</param>
     /// <returns>The rendered pixels.</returns>

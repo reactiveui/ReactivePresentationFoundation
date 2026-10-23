@@ -84,6 +84,7 @@ public sealed class PathGeometry : Geometry
             EllipseGeometry ellipse => EllipsePathConversion.Create(ellipse),
             RectangleGeometry rectangle => RectanglePathConversion.Create(rectangle),
             StreamGeometry stream => CopyStream(stream),
+            GeometryGroup group => GeometryFigureCollection.CreateGroup(group),
             _ => GeometryAlgorithms.Flatten(geometry, StandardFlatteningTolerance, ToleranceType.Absolute),
         };
     }
@@ -147,15 +148,12 @@ public sealed class PathGeometry : Geometry
             return;
         }
 
-        WritePreamble();
-        var path = GeometryAlgorithms.Flatten(geometry, StandardFlatteningTolerance, ToleranceType.Absolute);
+        var figures = GeometryFigureCollection.Collect(geometry);
         Figures ??= new();
-        foreach (var figure in path.Figures)
+        foreach (var figure in figures)
         {
-            Figures.Add(figure.Clone());
+            Figures.Add(figure);
         }
-
-        WritePostscript();
     }
 
     /// <summary>Removes all figures from this path.</summary>
