@@ -275,7 +275,7 @@ public sealed class NamedTriggerSourceTests
         ((Setter)replacement.Triggers[0].Setters[0]).Value = ReplacementWidth;
         var source = new CountingSource();
         var template = CreateTemplate(first, PartName, FrameworkElement.HeightProperty, ActiveHeight);
-        template.Triggers.Insert(0, new DataTrigger { Binding = new(FlagPropertyName) { Source = source }, Value = true });
+        template.Triggers.Insert(0, new DataTrigger { Binding = new Binding(FlagPropertyName) { Source = source }, Value = true });
         var control = new Control { Template = template };
         source.Added = () =>
         {
@@ -301,8 +301,8 @@ public sealed class NamedTriggerSourceTests
         var second = new CountingSource();
         var child = new Border { Name = PartName, Height = ActiveHeight };
         var template = CreateTemplate(child, PartName, FrameworkElement.HeightProperty, ActiveHeight);
-        template.Triggers.Insert(0, new DataTrigger { Binding = new(FlagPropertyName) { Source = first }, Value = true });
-        template.Triggers.Insert(1, new DataTrigger { Binding = new(FlagPropertyName) { Source = second }, Value = true });
+        template.Triggers.Insert(0, new DataTrigger { Binding = new Binding(FlagPropertyName) { Source = first }, Value = true });
+        template.Triggers.Insert(1, new DataTrigger { Binding = new Binding(FlagPropertyName) { Source = second }, Value = true });
         template.Triggers[NamedTriggerIndex].Setters.Insert(0, new Setter(UIElement.OpacityProperty, CallbackOpacity));
         var expected = new InvalidOperationException("original initial setter failure");
         var control = new CallbackControl { Template = template };
@@ -330,8 +330,8 @@ public sealed class NamedTriggerSourceTests
         child.SetTemplateValue(FrameworkElement.WidthProperty, OrdinaryWidth);
         var template = CreateTemplate(child, PartName, FrameworkElement.HeightProperty, ActiveHeight);
         ((Setter)template.Triggers[0].Setters[0]).TargetName = PartName;
-        template.Triggers.Insert(0, new DataTrigger { Binding = new(FlagPropertyName) { Source = first }, Value = true });
-        template.Triggers.Insert(1, new DataTrigger { Binding = new(FlagPropertyName) { Source = second }, Value = true });
+        template.Triggers.Insert(0, new DataTrigger { Binding = new Binding(FlagPropertyName) { Source = first }, Value = true });
+        template.Triggers.Insert(1, new DataTrigger { Binding = new Binding(FlagPropertyName) { Source = second }, Value = true });
         var control = new Control { Template = template };
         _ = control.ApplyTemplate();
         var active = child.Width;
@@ -352,8 +352,8 @@ public sealed class NamedTriggerSourceTests
         var source = new CountingSource();
         var second = new CountingSource();
         var template = new ControlTemplate { Factory = static _ => new Border() };
-        template.Triggers.Add(new DataTrigger { Binding = new(FlagPropertyName) { Source = source }, Value = true });
-        template.Triggers.Add(new DataTrigger { Binding = new(FlagPropertyName) { Source = second }, Value = true });
+        template.Triggers.Add(new DataTrigger { Binding = new Binding(FlagPropertyName) { Source = source }, Value = true });
+        template.Triggers.Add(new DataTrigger { Binding = new Binding(FlagPropertyName) { Source = second }, Value = true });
         template.Triggers.Add(new Trigger { SourceName = "missing", Property = FrameworkElement.HeightProperty, Value = ActiveHeight });
         var control = new Control { Template = template };
         var failure = Capture(() => control.ApplyTemplate());

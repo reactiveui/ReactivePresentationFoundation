@@ -1,5 +1,13 @@
 # Current WPF API parity worklist
 
+The [DataTrigger section](compatibility-receipts/datatrigger71/README.md) adds the
+canonical BindingBase declaration, defaults, guards and XAML contracts, retained
+condition snapshots, composite binding execution and tolerant cached literal
+conversion. Binding/MultiBinding property elements compile and execute. All 1,067
+selected cases pass across 109 groups with four strict builds clean. TriggerBase,
+actions, remaining binding policies, shared conversion cache ownership and full
+WPF parity remain open.
+
 The [canonical condition section](compatibility-receipts/condition69/README.md)
 adds exact Condition/ConditionCollection contracts, immutable effective condition
 snapshots, named multi-trigger sources and composite binding observations.

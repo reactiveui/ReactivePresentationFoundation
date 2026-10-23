@@ -36,6 +36,9 @@ internal sealed class StyleTriggerEvaluator
     /// <summary>Stores binding condition observations.</summary>
     private readonly Dictionary<Data.BindingBase, ConditionBindingObserver> _bindings = [with(comparer: ReferenceEqualityComparer.Instance)];
 
+    /// <summary>Caches the last observed type and converted literal separately for each data condition.</summary>
+    private readonly Dictionary<object, BindingValueCache> _bindingValues = [with(comparer: ReferenceEqualityComparer.Instance)];
+
     /// <summary>Publishes callbacks only after every condition observation has been retained.</summary>
     private readonly bool _observing;
 
@@ -121,22 +124,58 @@ internal sealed class StyleTriggerEvaluator
         _ = observed.Add(property);
     }
 
-    /// <summary>Converts XAML data condition literals to the observed value type.</summary>
+    /// <summary>Uses invariant English conversion and retains the original literal on noncritical failure.</summary>
+    /// <param name="type">The observed binding type.</param>
+    /// <param name="literal">The declared string value.</param>
+    /// <returns>The converted value or original literal.</returns>
+    private static object? ConvertLiteral(Type type, string literal)
+    {
+        var converter = ComponentModel.TypeDescriptor.GetConverter(type);
+        if (!converter.CanConvertFrom(typeof(string)))
+        {
+            return literal;
+        }
+
+        try
+        {
+            return converter.ConvertFromString(null, Globalization.CultureInfo.GetCultureInfo("en-US"), literal);
+        }
+        catch (Exception exception) when (!Data.BindingExpression.IsCriticalException(exception))
+        {
+            return literal;
+        }
+    }
+
+    /// <summary>Converts data condition literals using the canonical observed-type cache.</summary>
+    /// <param name="condition">The identity of the compiled data condition.</param>
     /// <param name="value">The current binding value.</param>
     /// <param name="expected">The declared condition value.</param>
     /// <returns>Whether the condition matches.</returns>
-    private static bool MatchesValue(object? value, object? expected)
+    private bool MatchesValue(object condition, object? value, object? expected)
     {
         if (value is not null and not string && expected is string text)
         {
-            var converter = ComponentModel.TypeDescriptor.GetConverter(value.GetType());
-            if (converter.CanConvertFrom(typeof(string)))
-            {
-                expected = converter.ConvertFromInvariantString(text);
-            }
+            expected = ReadConvertedLiteral(condition, value.GetType(), text);
         }
 
         return Equals(value, expected);
+    }
+
+    /// <summary>Retains the last conversion per condition while accommodating live template definitions.</summary>
+    /// <param name="condition">The condition identity.</param>
+    /// <param name="type">The observed binding type.</param>
+    /// <param name="literal">The declared string value.</param>
+    /// <returns>The converted value or original literal.</returns>
+    private object? ReadConvertedLiteral(object condition, Type type, string literal)
+    {
+        if (_bindingValues.TryGetValue(condition, out var cached) && cached.Type == type && cached.Literal == literal)
+        {
+            return cached.Value;
+        }
+
+        var converted = ConvertLiteral(type, literal);
+        _bindingValues[condition] = new(type, literal, converted);
+        return converted;
     }
 
     /// <summary>Registers conditions only after retaining ownership of their refresh callback.</summary>
@@ -243,7 +282,7 @@ internal sealed class StyleTriggerEvaluator
     private bool Matches(TriggerBase trigger) => trigger switch
     {
         Trigger property => Equals(ReadTriggerValue(property), property.Value),
-        DataTrigger data => data.Binding is { } binding && MatchesValue(ReadBindingValue(binding), data.Value),
+        DataTrigger data => data.EffectiveBinding is { } binding && MatchesValue(data, ReadBindingValue(binding), data.EffectiveValue),
         MultiTrigger multi => MatchConditions(multi.EffectiveConditions, false),
         MultiDataTrigger multi => MatchConditions(multi.EffectiveConditions, true),
         _ => throw new InvalidOperationException("The trigger type is not supported."),
@@ -260,7 +299,7 @@ internal sealed class StyleTriggerEvaluator
             var value = useBindings
                 ? ReadBindingValue(condition.Binding ?? throw new InvalidOperationException(MissingConditionBindingMessage))
                 : ReadConditionValue(condition);
-            if (!(useBindings ? MatchesValue(value, condition.Value) : Equals(value, condition.Value)))
+            if (!(useBindings ? MatchesValue(condition, value, condition.Value) : Equals(value, condition.Value)))
             {
                 return false;
             }
@@ -288,7 +327,7 @@ internal sealed class StyleTriggerEvaluator
 
         if (trigger is DataTrigger dataTrigger)
         {
-            AddBinding(dataTrigger.Binding, changed);
+            AddBinding(dataTrigger.EffectiveBinding, changed);
             return;
         }
 
@@ -370,4 +409,10 @@ internal sealed class StyleTriggerEvaluator
         {
         }
     }
+
+    /// <summary>Retains a condition literal converted for its last non-string binding type.</summary>
+    /// <param name="Type">The observed binding type.</param>
+    /// <param name="Literal">The declared literal, including live template changes.</param>
+    /// <param name="Value">The converted literal or original string when conversion failed.</param>
+    private sealed record BindingValueCache(Type Type, string Literal, object? Value);
 }

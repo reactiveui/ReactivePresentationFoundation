@@ -137,6 +137,13 @@ public sealed partial class ProgressBarCompilerExecutionTests
         #nullable enable
         using System;
         namespace ProgressFeedbackFixture;
+        public sealed class BothConverter : global::System.Windows.Data.IMultiValueConverter
+        {
+            public object Convert(object[] values, Type targetType, object parameter, global::System.Globalization.CultureInfo culture)
+                => values.Length == 2 && values[0] is true && values[1] is true;
+            public object[] ConvertBack(object value, Type[] targetTypes, object parameter, global::System.Globalization.CultureInfo culture)
+                => throw new NotSupportedException();
+        }
         internal static class Program
         {
             public static int Main()

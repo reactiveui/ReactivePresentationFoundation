@@ -54,7 +54,7 @@ public sealed class FrameworkExtensibleOperationTests
     [Test]
     public async Task DerivedDataTriggerFollowsTheRealBindingCondition()
     {
-        var trigger = new CustomDataTrigger { Binding = new(nameof(TriggerContext.Active)), Value = true };
+        var trigger = new CustomDataTrigger { Binding = new Binding(nameof(TriggerContext.Active)), Value = true };
         trigger.Setters.Add(new Setter(FrameworkElement.WidthProperty, ActiveWidth));
         var style = new Style(typeof(FrameworkElement));
         style.Setters.Add(new Setter(FrameworkElement.WidthProperty, OrdinaryWidth));

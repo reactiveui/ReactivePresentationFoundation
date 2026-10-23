@@ -83,7 +83,7 @@ public sealed class TriggerTests
         var replacement = new TriggerSource();
         var style = new Style(typeof(FrameworkElement));
         style.Setters.Add(new Setter(FrameworkElement.WidthProperty, OrdinaryWidth));
-        var trigger = new DataTrigger { Binding = new("Child.Active"), Value = "True" };
+        var trigger = new DataTrigger { Binding = new Binding("Child.Active"), Value = "True" };
         trigger.Setters.Add(new Setter(FrameworkElement.WidthProperty, ActiveWidth));
         style.Triggers.Add(trigger);
         var element = new FrameworkElement { DataContext = source, Style = style };

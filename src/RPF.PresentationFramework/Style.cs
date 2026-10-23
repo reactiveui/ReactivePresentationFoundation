@@ -270,6 +270,20 @@ public partial class Style : Threading.DispatcherObject
         return true;
     }
 
+    /// <summary>Validates the captured single data condition before changing observation ownership.</summary>
+    /// <param name="trigger">The sealed data trigger.</param>
+    /// <returns>Whether its binding has been supplied.</returns>
+    private static bool ValidateDataTrigger(DataTrigger trigger)
+    {
+        if (trigger.EffectiveBinding is not { } binding)
+        {
+            return false;
+        }
+
+        ConditionBindingObserver.ValidateDefinition(binding);
+        return true;
+    }
+
     /// <summary>Rejects incomplete triggers before changing the selected style.</summary>
     /// <param name = "trigger">The trigger to validate.</param>
     /// <param name="allowNamedTargets">Whether actual template conditions and setters may address named elements.</param>
@@ -278,7 +292,7 @@ public partial class Style : Threading.DispatcherObject
         var valid = trigger switch
         {
             Trigger property => property.Property is not null,
-            DataTrigger data => data.Binding is not null,
+            DataTrigger data => ValidateDataTrigger(data),
             MultiTrigger multi => ValidateConditions(multi.EffectiveConditions, false),
             MultiDataTrigger multi => ValidateConditions(multi.EffectiveConditions, true),
             _ => false,

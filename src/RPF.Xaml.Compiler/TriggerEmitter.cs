@@ -19,6 +19,15 @@ internal sealed class TriggerEmitter
     /// <summary>The named property source attribute.</summary>
     private const string SourceNameAttribute = "SourceName";
 
+    /// <summary>The canonical DataTrigger binding property element.</summary>
+    private static readonly XamlName DataTriggerBindingName = XamlName.Get("DataTrigger.Binding", XamlTypes.PresentationNamespace);
+
+    /// <summary>The canonical Binding object element.</summary>
+    private static readonly XamlName BindingName = XamlName.Get("Binding", XamlTypes.PresentationNamespace);
+
+    /// <summary>The canonical MultiBinding object element.</summary>
+    private static readonly XamlName MultiBindingName = XamlName.Get("MultiBinding", XamlTypes.PresentationNamespace);
+
     /// <summary>The source diagnostics.</summary>
     private readonly XamlSyntax _syntax;
 
@@ -77,7 +86,7 @@ internal sealed class TriggerEmitter
         if (!multi)
         {
             var sourceTarget = ResolveSourceTarget(trigger, variable, target, names);
-            var comparison = Comparison(trigger, dictionary, sourceTarget, data).Replace("; ", $"; {variable}.", StringComparison.Ordinal);
+            var comparison = Comparison(trigger, dictionary, sourceTarget, data, names is not null).Replace("; ", $"; {variable}.", StringComparison.Ordinal);
             Append($"{variable}.{comparison};");
         }
 
@@ -138,6 +147,11 @@ internal sealed class TriggerEmitter
         var conditionCount = 0;
         foreach (var child in trigger.Elements())
         {
+            if (!multi && data && child.Name == DataTriggerBindingName)
+            {
+                continue;
+            }
+
             if (multi && child.Name.LocalName == $"{kind}.Conditions")
             {
                 conditionCount += EmitConditions(child, dictionary, variable, target, names, data);
@@ -218,13 +232,16 @@ internal sealed class TriggerEmitter
     /// <param name="dictionary">The resource lookup.</param>
     /// <param name="target">The default dependency property owner.</param>
     /// <param name="data">Whether this is a binding comparison.</param>
+    /// <param name="template">Whether binding rule objects belong to template content.</param>
     /// <returns>The assignment expressions.</returns>
-    private string Comparison(XamlElement element, string dictionary, string target, bool data)
+    private string Comparison(XamlElement element, string dictionary, string target, bool data, bool template = false)
     {
         var value = Required(element, ValueAttribute);
         if (data)
         {
-            var binding = new BindingMarkupParser(_syntax).Parse(Required(element, BindingAttribute), $"{dictionary}[{{0}}]");
+            var binding = element.Name.LocalName == "DataTrigger"
+                ? DataTriggerBinding(element, dictionary, template)
+                : new BindingMarkupParser(_syntax).Parse(Required(element, BindingAttribute), $"{dictionary}[{{0}}]");
             if (value.Value.StartsWith('{'))
             {
                 throw _syntax.Error(value, "Data trigger values require a scalar literal.");
@@ -253,6 +270,69 @@ internal sealed class TriggerEmitter
         }
 
         return $"Property = {owner}.{name}Property; Value = {literal}";
+    }
+
+    /// <summary>Compiles the single attribute or object assignment to DataTrigger.Binding.</summary>
+    /// <param name="trigger">The data trigger declaration.</param>
+    /// <param name="dictionary">The resource lookup dictionary.</param>
+    /// <param name="template">Whether binding rule objects belong to template content.</param>
+    /// <returns>The binding expression or emitted object variable.</returns>
+    private string DataTriggerBinding(XamlElement trigger, string dictionary, bool template)
+    {
+        var property = FindDataTriggerBindingProperty(trigger);
+        var lookup = $"{dictionary}[{{0}}]";
+        if (property is null)
+        {
+            return new BindingMarkupParser(_syntax).Parse(Required(trigger, BindingAttribute), lookup);
+        }
+
+        _syntax.RejectAttributes(property, "DataTrigger.Binding cannot contain attributes.");
+        foreach (var node in property.Nodes())
+        {
+            if (node is XamlText text && !string.IsNullOrWhiteSpace(text.Value))
+            {
+                throw _syntax.Error(text, "DataTrigger.Binding cannot contain text.");
+            }
+        }
+
+        var binding = _syntax.SingleChild(property, "DataTrigger.Binding requires exactly one Binding or MultiBinding object.");
+        if (binding.Name == BindingName)
+        {
+            return new BindingElementEmitter(_syntax, _emitter).EmitObject(binding, lookup, allowKey: false, template);
+        }
+
+        return binding.Name == MultiBindingName
+            ? new MultiBindingElementEmitter(_syntax, _emitter).EmitObject(binding, lookup, allowKey: false, template)
+            : throw _syntax.Error(binding, "DataTrigger.Binding requires a presentation Binding or MultiBinding object.");
+    }
+
+    /// <summary>Finds a single canonical property assignment and rejects duplicates.</summary>
+    /// <param name="trigger">The data trigger declaration.</param>
+    /// <returns>The property assignment, or null for attribute syntax.</returns>
+    private XamlElement? FindDataTriggerBindingProperty(XamlElement trigger)
+    {
+        XamlElement? property = null;
+        foreach (var child in trigger.Elements())
+        {
+            if (child.Name.LocalName != DataTriggerBindingName.LocalName)
+            {
+                continue;
+            }
+
+            if (child.Name != DataTriggerBindingName)
+            {
+                throw _syntax.Error(child, "DataTrigger.Binding requires the presentation namespace.");
+            }
+
+            if (property is not null || trigger.Attribute(BindingAttribute) is not null)
+            {
+                throw _syntax.Error(child, "DataTrigger.Binding can be assigned only once.");
+            }
+
+            property = child;
+        }
+
+        return property;
     }
 
     /// <summary>Requires an attribute with source diagnostics.</summary>
