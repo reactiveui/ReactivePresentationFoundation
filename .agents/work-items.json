@@ -264,7 +264,7 @@
     {
       "id": "collection-view-notification-queue",
       "priority": 2,
-      "status": "ready",
+      "status": "complete",
       "title": "Deliver synchronized cached-view notifications with dispatcher queues and list shadows",
       "source": "Follow up synchronized source access with canonical cached-view policy propagation and ordered worker notification replay",
       "dependsOn": [
@@ -275,6 +275,28 @@
         "tests/RPF.Presentation.Tests/",
         "docs/collection-synchronization-compatibility.md",
         "docs/compatibility-receipts/viewqueue102/"
+      ],
+      "completion": {
+        "commit": "29bec5420876dd7a96bc21be6cb9cdceff22809d",
+        "summary": "Implemented owner-registry notification queue and list shadow replay",
+        "tests": "Linux x64 net10.0 strict framework/test builds zero warnings/errors; direct TUnit 54 focused and 1603 aggregate cases pass with zero failures/skips. Focused cases included in aggregate. No full WPF parity, engine shutdown, BindingListCollectionView or Native AOT claim.",
+        "completedUtc": "2026-10-23T23:36:09.1947187\u002B00:00",
+        "owner": "codex-viewqueue102-20261024"
+      }
+    },
+    {
+      "id": "collection-view-legacy-changes",
+      "priority": 2,
+      "status": "ready",
+      "title": "Match retained protected CollectionView logging APIs",
+      "source": "Pinned WPF reference exposes ClearChangeLog, OnBeginChangeLogging and UpdatedOutsideDispatcher",
+      "dependsOn": [
+        "collection-view-notification-queue"
+      ],
+      "scopes": [
+        "src/RPF.PresentationFramework/Data/CollectionView.LegacyChanges.cs",
+        "tests/RPF.Presentation.Tests/CollectionViewLegacyChangesTests.cs",
+        "docs/compatibility-receipts/legacy110/"
       ]
     }
   ]
