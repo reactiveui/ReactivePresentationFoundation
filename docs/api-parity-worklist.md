@@ -1,5 +1,12 @@
 # Current WPF API parity worklist
 
+The [known template routing section](compatibility-receipts/template51/README.md)
+adds exact-type deferred content routing for the three implemented template
+types and the canonical FrameworkElement.Tag dependency property. Public parsing,
+fresh namescopes, aliases, static/dynamic resource precedence and related
+regressions pass: 816 cases in 87 groups, with clean strict builds. Owner-aware
+deferred parsing, template setter target resolution and full triggers remain open.
+
 The [framework template foundation](compatibility-receipts/template49/README.md)
 adds FrameworkTemplate, FrameworkElementFactory, deferred TemplateContent capture
 and replay, template resource scopes, runtime names and normal Panel logical
