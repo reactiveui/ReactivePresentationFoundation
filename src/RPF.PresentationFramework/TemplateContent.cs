@@ -16,6 +16,9 @@ public class TemplateContent
     /// <summary>The immutable completed node stream shared by independent readers.</summary>
     private readonly XamlNodeList _nodes;
 
+    /// <summary>The names and declared types in the template name scope.</summary>
+    private readonly Dictionary<string, XamlType> _namedTypes = new();
+
     /// <summary>The factory retaining the enclosing writer's ambient context.</summary>
     private readonly IXamlObjectWriterFactory _factory;
 
@@ -33,6 +36,49 @@ public class TemplateContent
         XamlServices.Transform(reader, _nodes.Writer);
     }
 
+    /// <summary>Gets or sets the definition owning this deferred content.</summary>
+    internal FrameworkTemplate OwnerTemplate { get; set; }
+
+    /// <summary>Builds the declared name map without constructing deferred objects.</summary>
+    internal void ParseXaml()
+    {
+        _namedTypes.Clear();
+        var frames = new Stack<NameFrame>();
+        using var reader = _nodes.GetReader();
+        while (reader.Read())
+        {
+            if (reader.NodeType == XamlNodeType.StartObject)
+            {
+                frames.Push(new(reader.Type, frames.Count > 0 && frames.Peek().ExcludesChildren));
+            }
+            else if (reader.NodeType == XamlNodeType.GetObject)
+            {
+                frames.Push(new(frames.Peek().Member?.Type, frames.Peek().ExcludesChildren));
+            }
+            else if (reader.NodeType == XamlNodeType.EndObject)
+            {
+                _ = frames.Pop();
+            }
+            else if (reader.NodeType == XamlNodeType.StartMember)
+            {
+                frames.Peek().Member = reader.Member;
+            }
+            else if (reader.NodeType == XamlNodeType.EndMember)
+            {
+                frames.Peek().Member = null;
+            }
+            else if (reader.NodeType == XamlNodeType.Value)
+            {
+                RecordName(frames.Peek(), reader.Value);
+            }
+        }
+    }
+
+    /// <summary>Gets the declared type registered for a template name.</summary>
+    /// <param name="name">The name to resolve.</param>
+    /// <returns>The declared XAML type.</returns>
+    internal XamlType GetTypeForName(string name) => _namedTypes[name];
+
 #nullable enable annotations
 
     /// <summary>Constructs an independent dependency-object tree from the retained nodes.</summary>
@@ -49,5 +95,48 @@ public class TemplateContent
         using var writer = _factory.GetXamlObjectWriter(settings);
         XamlServices.Transform(reader, writer);
         return (DependencyObject?)writer.Result;
+    }
+
+#nullable disable annotations
+
+    /// <summary>Records only named framework elements in the outer template scope.</summary>
+    /// <param name="frame">The current node frame.</param>
+    /// <param name="value">The member value.</param>
+    private void RecordName(NameFrame frame, object value)
+    {
+        if (frame.Excluded || frame.Type is null ||
+            (frame.Member != XamlLanguage.Name && frame.Member != frame.Type.GetAliasedProperty(XamlLanguage.Name)))
+        {
+            return;
+        }
+
+        var type = frame.Type.UnderlyingType;
+        if (!typeof(FrameworkElement).IsAssignableFrom(type) && !typeof(FrameworkContentElement).IsAssignableFrom(type))
+        {
+            return;
+        }
+
+        _namedTypes.Add((string)value, frame.Type);
+    }
+
+    /// <summary>Tracks a declared object and its lexical name-scope boundary.</summary>
+    /// <param name="type">The declared object type.</param>
+    /// <param name="excluded">Whether an ancestor owns a separate name scope.</param>
+    private sealed class NameFrame(XamlType type, bool excluded)
+    {
+        /// <summary>Gets the declared type.</summary>
+        internal XamlType Type { get; } = type;
+
+        /// <summary>Gets or sets the current member.</summary>
+        internal XamlMember Member { get; set; }
+
+        /// <summary>Gets whether names on this object are excluded.</summary>
+        internal bool Excluded { get; } = excluded;
+
+        /// <summary>Gets whether descendants belong to a separate scope.</summary>
+        internal bool ExcludesChildren => Excluded || Type?.IsNameScope == true ||
+            typeof(ResourceDictionary).IsAssignableFrom(Type?.UnderlyingType) ||
+            typeof(Style).IsAssignableFrom(Type?.UnderlyingType) ||
+            typeof(FrameworkTemplate).IsAssignableFrom(Type?.UnderlyingType);
     }
 }

@@ -118,7 +118,14 @@ public abstract class FrameworkTemplate : DispatcherObject, INameScope, IQueryAm
                 throw new XamlParseException(ContentSetTwiceMessage);
             }
 
-            _template = value ?? throw new NullReferenceException();
+            if (value is null)
+            {
+                throw new NullReferenceException();
+            }
+
+            value.OwnerTemplate = this;
+            value.ParseXaml();
+            _template = value;
             _hasContent = true;
             ContentVersion++;
         }
@@ -145,6 +152,9 @@ public abstract class FrameworkTemplate : DispatcherObject, INameScope, IQueryAm
             ContentVersion++;
         }
     }
+
+    /// <summary>Gets the effective target type used by template property conversion.</summary>
+    internal virtual Type TargetTypeInternal => null;
 
     /// <summary>Gets the revision used to reject construction made obsolete by definition changes.</summary>
     internal ulong ContentVersion { get; private protected set; }

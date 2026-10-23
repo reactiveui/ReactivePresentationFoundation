@@ -92,6 +92,9 @@ public class DataTemplate : FrameworkTemplate
     }
 
     /// <inheritdoc/>
+    internal override Type TargetTypeInternal => typeof(ContentPresenter);
+
+    /// <inheritdoc/>
 #nullable enable annotations
     internal override TriggerCollection? TriggersInternal => _triggers;
 #nullable disable annotations

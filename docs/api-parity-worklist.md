@@ -1,5 +1,11 @@
 # Current WPF API parity worklist
 
+The [template owner-resolution section](compatibility-receipts/template58/README.md)
+adds node-only declared-name parsing before definition publication and canonical
+owner/name-aware setter dependency-property conversion. All 828 selected cases
+pass across 88 groups with clean strict builds. Typed Trigger values, SourceName
+execution, full parsing/optimization, BAML and binary compatibility remain open.
+
 The [known template routing section](compatibility-receipts/template51/README.md)
 adds exact-type deferred content routing for the three implemented template
 types and the canonical FrameworkElement.Tag dependency property. Public parsing,

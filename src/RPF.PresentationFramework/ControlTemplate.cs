@@ -95,6 +95,9 @@ public class ControlTemplate : FrameworkTemplate
     internal bool HasTemplateContent => Factory is not null || VisualTree is not null || HasContent;
 
     /// <inheritdoc/>
+    internal override Type TargetTypeInternal => TargetType ?? typeof(Control);
+
+    /// <inheritdoc/>
 #nullable enable annotations
     internal override TriggerCollection? TriggersInternal => _triggers;
 #nullable disable annotations
