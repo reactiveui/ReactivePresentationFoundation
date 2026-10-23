@@ -64,6 +64,11 @@ public sealed class WpfNodeLoaderTests
     /// <summary>The markup with inherited and overridden XML whitespace modes.</summary>
     private const string XmlSpaceMarkup = $"<Grid xmlns=\"{PresentationNamespace}\" xml:space=\"{PreserveXmlSpace}\"><Grid xml:space=\"{DefaultXmlSpace}\" /></Grid>";
 
+    /// <summary>The markup using the dependency-property form of XML whitespace metadata.</summary>
+    private const string AttachedXmlSpaceMarkup =
+        $"<Grid xmlns=\"{PresentationNamespace}\" xmlns:m=\"clr-namespace:System.Windows.Markup;assembly=PresentationFramework\" " +
+        $"m:XmlAttributeProperties.XmlSpace=\"{PreserveXmlSpace}\" />";
+
     /// <summary>The markup for a frozen root brush.</summary>
     private const string FrozenBrushMarkup =
         $"<SolidColorBrush xmlns=\"{PresentationNamespace}\" " +
@@ -128,6 +133,19 @@ public sealed class WpfNodeLoaderTests
 
         await Assert.That(XmlAttributeProperties.GetXmlSpace(root)).IsEqualTo(PreserveXmlSpace);
         await Assert.That(XmlAttributeProperties.GetXmlSpace(child)).IsEqualTo(DefaultXmlSpace);
+    }
+
+    /// <summary>Recognizes the WPF dependency-property descriptor for attached XML whitespace.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task LoadRecognizesAttachedXmlSpaceMember()
+    {
+        Type contextType = typeof(Grid).Assembly.GetType("System.Windows.Baml2006.WpfSharedXamlSchemaContext", true)!;
+        var schema = (XamlSchemaContext)contextType.GetProperty("Instance", BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static)!.GetValue(null)!;
+        using var reader = new XamlXmlReader(new StringReader(AttachedXmlSpaceMarkup), schema);
+        var root = (Grid)InvokeUnwrapped(LoadMethod, null, reader, new Uri(BaseUriText))!;
+
+        await Assert.That(XmlAttributeProperties.GetXmlSpace(root)).IsEqualTo(PreserveXmlSpace);
     }
 
     /// <summary>Preserves WPF's failure when final namespace metadata is assigned to a frozen root.</summary>

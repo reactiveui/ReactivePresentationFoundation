@@ -4,6 +4,7 @@
 // Adapted from dotnet/wpf commit 4726a1a94599e1c2aa090f5326e2ca930f016c7d.
 // Licensed to the .NET Foundation under one or more agreements under the MIT license.
 #nullable disable annotations
+using System.Windows.Baml2006;
 using System.Xaml;
 
 namespace System.Windows.Markup;
@@ -19,6 +20,13 @@ internal sealed class WpfXamlLoaderState
 
     /// <summary>The source-defined presentation Freeze descriptor.</summary>
     private static readonly XamlDirective FreezeDirective = new(PresentationOptionsNamespace, "Freeze");
+
+    /// <summary>The dependency-property descriptor used for attached XML whitespace metadata.</summary>
+    private static readonly XamlMember AttachedXmlSpace = new WpfXamlMember(
+        XmlAttributeProperties.XmlSpaceProperty,
+        true,
+        WpfSharedXamlSchemaContext.Instance,
+        true);
 
     /// <summary>The current object and namespace frames.</summary>
     private readonly List<WpfXamlFrame> _frames = [new()];
@@ -104,7 +112,7 @@ internal sealed class WpfXamlLoaderState
     /// <summary>Determines whether a member represents xml:space.</summary>
     /// <param name="member">The member to inspect.</param>
     /// <returns>True when it is xml:space.</returns>
-    private static bool IsXmlSpaceMember(XamlMember member) => member == XamlLanguage.Space;
+    private static bool IsXmlSpaceMember(XamlMember member) => member == XamlLanguage.Space || member == AttachedXmlSpace;
 
     /// <summary>Applies initialization metadata to each object as it enters the graph.</summary>
     /// <param name="sender">The object writer raising the callback.</param>
