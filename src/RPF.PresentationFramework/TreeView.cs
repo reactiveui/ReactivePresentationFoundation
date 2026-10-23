@@ -204,6 +204,9 @@ public class TreeView : ItemsControl
     }
 
     /// <inheritdoc/>
+    protected override Automation.Peers.AutomationPeer? OnCreateAutomationPeer() => new Automation.Peers.TreeViewAutomationPeer(this);
+
+    /// <inheritdoc/>
     protected override DependencyObject GetContainerForItemOverride() => new TreeViewItem();
 
     /// <inheritdoc/>

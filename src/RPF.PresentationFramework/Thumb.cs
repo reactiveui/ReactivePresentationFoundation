@@ -80,6 +80,9 @@ public class Thumb : Control
     }
 
     /// <inheritdoc/>
+    protected override Automation.Peers.AutomationPeer? OnCreateAutomationPeer() => new Automation.Peers.ThumbAutomationPeer(this);
+
+    /// <inheritdoc/>
     protected override void OnRender(DrawingContext drawingContext)
     {
         base.OnRender(drawingContext);

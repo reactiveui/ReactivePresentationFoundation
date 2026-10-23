@@ -47,6 +47,10 @@ public class RepeatButton : ButtonBase
     /// <summary>Gets or sets the interval between repeated clicks, in milliseconds.</summary>
     public int Interval { get => (int)GetValue(IntervalProperty)!; set => SetValue(IntervalProperty, value); }
 
+    /// <summary>Creates the automation peer for this repeat button.</summary>
+    /// <returns>The peer.</returns>
+    protected override Automation.Peers.AutomationPeer? OnCreateAutomationPeer() => new Automation.Peers.RepeatButtonAutomationPeer(this);
+
     /// <summary>Starts or stops repeating as pressed state changes and applies timing changes.</summary>
     /// <param name="e">The property change.</param>
     protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs e)

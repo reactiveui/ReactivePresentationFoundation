@@ -24,6 +24,10 @@ public class RadioButton : Primitives.ToggleButton
     /// <summary>Selects the option without deselecting it on repeated activation.</summary>
     protected internal override void OnToggle() => SetCurrentValue(IsCheckedProperty, true);
 
+    /// <summary>Creates the automation peer for this radio button.</summary>
+    /// <returns>The peer.</returns>
+    protected override Automation.Peers.AutomationPeer? OnCreateAutomationPeer() => new Automation.Peers.RadioButtonAutomationPeer(this);
+
     /// <summary>Unchecks peers before notifying checked handlers.</summary>
     /// <param name="e">The checked event.</param>
     protected override void OnChecked(RoutedEventArgs e)

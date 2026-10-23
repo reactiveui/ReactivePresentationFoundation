@@ -61,6 +61,10 @@ public partial class ToggleButton : ButtonBase
         RaiseEvent(e);
     }
 
+    /// <summary>Creates the automation peer for this toggle button.</summary>
+    /// <returns>The peer.</returns>
+    protected override Automation.Peers.AutomationPeer? OnCreateAutomationPeer() => new Automation.Peers.ToggleButtonAutomationPeer(this);
+
     /// <summary>Raises the state-specific event after a checked-state change.</summary>
     /// <param name="e">The property change.</param>
     protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs e)

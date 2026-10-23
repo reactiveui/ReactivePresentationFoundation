@@ -178,6 +178,9 @@ public class ListBox : Primitives.Selector
     }
 
     /// <inheritdoc/>
+    protected override Automation.Peers.AutomationPeer? OnCreateAutomationPeer() => new Automation.Peers.ListBoxAutomationPeer(this);
+
+    /// <inheritdoc/>
     protected override DependencyObject GetContainerForItemOverride() => new ListBoxItem();
 
     /// <inheritdoc/>

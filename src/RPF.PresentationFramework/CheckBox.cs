@@ -21,6 +21,10 @@ public class CheckBox : Primitives.ToggleButton
         DefaultControlStyle.Register(typeof(CheckBox), Brushes.Black, Brushes.White);
     }
 
+    /// <summary>Creates the automation peer for this check box.</summary>
+    /// <returns>The peer.</returns>
+    protected override Automation.Peers.AutomationPeer? OnCreateAutomationPeer() => new Automation.Peers.CheckBoxAutomationPeer(this);
+
     /// <summary>Measures content and the indicator.</summary>
     /// <param name="availableSize">The available size.</param>
     /// <returns>The required size.</returns>

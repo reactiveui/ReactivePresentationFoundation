@@ -12,4 +12,8 @@ public class Label : ContentControl
         FocusableProperty.OverrideMetadata(typeof(Label), new FrameworkPropertyMetadata(false));
         DefaultControlStyle.Register(typeof(Label), Brushes.Black);
     }
+
+    /// <summary>Creates the automation peer for this label.</summary>
+    /// <returns>The peer.</returns>
+    protected override Automation.Peers.AutomationPeer? OnCreateAutomationPeer() => new Automation.Peers.LabelAutomationPeer(this);
 }

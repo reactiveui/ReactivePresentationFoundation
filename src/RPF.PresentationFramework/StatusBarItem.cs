@@ -13,5 +13,5 @@ public class StatusBarItem : ContentControl
 
     /// <summary>Creates the automation peer for the status bar item.</summary>
     /// <returns>The automation peer, or null when none is supplied.</returns>
-    protected override AutomationPeer? OnCreateAutomationPeer() => null;
+    protected override AutomationPeer? OnCreateAutomationPeer() => new StatusBarItemAutomationPeer(this);
 }

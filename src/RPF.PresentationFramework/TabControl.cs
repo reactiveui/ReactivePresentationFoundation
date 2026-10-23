@@ -206,6 +206,10 @@ public class TabControl : Primitives.Selector
     {
     }
 
+    /// <summary>Creates the automation peer for this tab control.</summary>
+    /// <returns>The peer.</returns>
+    protected override Automation.Peers.AutomationPeer? OnCreateAutomationPeer() => new Automation.Peers.TabControlAutomationPeer(this);
+
     /// <summary>Creates a tab container for a data item.</summary>
     /// <returns>The generated tab item.</returns>
     protected override DependencyObject GetContainerForItemOverride() => new TabItem();

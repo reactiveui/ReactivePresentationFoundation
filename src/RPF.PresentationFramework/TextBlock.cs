@@ -86,6 +86,10 @@ public class TextBlock : FrameworkElement
     /// <summary>Gets or sets the foreground.</summary>
     public Brush Foreground { get => (Brush?)GetValue(ForegroundProperty) ?? Brushes.Black; set => SetValue(ForegroundProperty, value); }
 
+    /// <summary>Creates the automation peer for this text block.</summary>
+    /// <returns>The peer.</returns>
+    protected override Automation.Peers.AutomationPeer? OnCreateAutomationPeer() => new Automation.Peers.TextBlockAutomationPeer(this);
+
     /// <summary>Measures the styled lines within the available width.</summary>
     /// <param name="availableSize">The available width and height.</param>
     /// <returns>The text extent.</returns>

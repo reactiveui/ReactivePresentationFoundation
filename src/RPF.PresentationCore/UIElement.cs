@@ -1,6 +1,8 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using RPF.Presentation.Automation;
+
 namespace System.Windows;
 
 /// <summary>Provides u i element behavior.</summary>
@@ -405,6 +407,7 @@ public partial class UIElement : Media.Visual, IInputElement
             }
 
             IsArrangeValid = IsMeasureValid && version == _arrangeVersion;
+            NotifyAutomationBoundsChanged();
         }
         finally
         {
@@ -760,7 +763,11 @@ public partial class UIElement : Media.Visual, IInputElement
     }
 
     /// <summary>Invalidates layout after child collection changes.</summary>
-    protected override void OnVisualChildrenChanged() => InvalidateMeasure();
+    protected override void OnVisualChildrenChanged()
+    {
+        InvalidateMeasure();
+        NotifyAutomationChanged(AutomationPeerInvalidation.Children);
+    }
 
     /// <summary>Invalidates parent-dependent layout after attachment changes.</summary>
     protected override void OnVisualParentChanged()

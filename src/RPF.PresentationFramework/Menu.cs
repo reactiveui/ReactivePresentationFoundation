@@ -8,4 +8,8 @@ public class Menu : Primitives.MenuBase
 {
     /// <summary>Initializes a new instance of the <see cref="Menu"/> class.</summary>
     public Menu() => ItemPresentation.Orientation = Orientation.Horizontal;
+
+    /// <summary>Creates the automation peer for this menu.</summary>
+    /// <returns>The peer.</returns>
+    protected override Automation.Peers.AutomationPeer? OnCreateAutomationPeer() => new Automation.Peers.MenuAutomationPeer(this);
 }

@@ -86,6 +86,10 @@ public class Slider : Primitives.RangeBase
         SetCurrentValue(ValueProperty, Minimum + ((Maximum - Minimum) * fraction));
     }
 
+    /// <summary>Creates the automation peer for this slider.</summary>
+    /// <returns>The peer.</returns>
+    protected override Automation.Peers.AutomationPeer? OnCreateAutomationPeer() => new Automation.Peers.SliderAutomationPeer(this);
+
     /// <summary>Measures the default track and thumb.</summary>
     /// <param name="availableSize">The available space.</param>
     /// <returns>The desired size.</returns>

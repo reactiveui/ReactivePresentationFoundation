@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for full license information.
 using System.Diagnostics.CodeAnalysis;
 using System.Windows.Automation.Provider;
+using RPF.Presentation.Automation;
 
 namespace System.Windows.Automation.Peers;
 
@@ -15,6 +16,15 @@ public abstract class AutomationPeer : Threading.DispatcherObject
 {
     /// <summary>Stores the peer that supplies the events for this peer.</summary>
     private AutomationPeer? _eventsSource;
+
+    /// <summary>Stores the parent recorded when this peer was last returned as a child.</summary>
+    private AutomationPeer? _parent;
+
+    /// <summary>Stores the cached child peers.</summary>
+    private List<AutomationPeer>? _children;
+
+    /// <summary>Stores the provider that presents this peer to pattern code.</summary>
+    private AutomationPeerProvider? _provider;
 
     /// <summary>Initializes a new instance of the <see cref="AutomationPeer"/> class.</summary>
     protected AutomationPeer()
@@ -73,7 +83,22 @@ public abstract class AutomationPeer : Threading.DispatcherObject
 
     /// <summary>Gets the child peers of this peer.</summary>
     /// <returns>The child peers.</returns>
-    public List<AutomationPeer> GetChildren() => GetChildrenCore();
+    public List<AutomationPeer> GetChildren()
+    {
+        if (_children is { } cached)
+        {
+            return cached;
+        }
+
+        var children = GetChildrenCore() ?? [];
+        for (var index = 0; index < children.Count; index++)
+        {
+            children[index]._parent = this;
+        }
+
+        _children = children;
+        return children;
+    }
 
     /// <summary>Gets the child peers of this peer.</summary>
     /// <returns>The child peers.</returns>
@@ -181,7 +206,11 @@ public abstract class AutomationPeer : Threading.DispatcherObject
 
     /// <summary>Gets the parent peer of this peer.</summary>
     /// <returns>The parent peer, or null.</returns>
-    public AutomationPeer? GetParent() => null;
+    public AutomationPeer? GetParent() => ResolveParent() ?? _parent;
+
+    /// <summary>Finds the parent from the live element tree instead of the cached child lists.</summary>
+    /// <returns>The parent peer, or null when the tree cannot say.</returns>
+    internal virtual AutomationPeer? ResolveParent() => null;
 
     /// <summary>Gets the control pattern implementation for the requested pattern.</summary>
     /// <param name="patternInterface">The pattern.</param>
@@ -196,7 +225,24 @@ public abstract class AutomationPeer : Threading.DispatcherObject
     /// <summary>Gets the peer at a point within this peer.</summary>
     /// <param name="point">The point.</param>
     /// <returns>The peer at the point, or null.</returns>
-    protected virtual AutomationPeer? GetPeerFromPointCore(Point point) => GetBoundingRectangleCore().Contains(point) ? this : null;
+    protected virtual AutomationPeer? GetPeerFromPointCore(Point point)
+    {
+        if (!GetBoundingRectangleCore().Contains(point))
+        {
+            return null;
+        }
+
+        var children = GetChildren();
+        for (var index = children.Count - 1; index >= 0; index--)
+        {
+            if (children[index].GetPeerFromPoint(point) is { } hit)
+            {
+                return hit;
+            }
+        }
+
+        return this;
+    }
 
     /// <summary>Gets the position of the element within its set.</summary>
     /// <returns>The one-based position.</returns>
@@ -223,9 +269,7 @@ public abstract class AutomationPeer : Threading.DispatcherObject
     protected abstract bool HasKeyboardFocusCore();
 
     /// <summary>Invalidates the peer so that it is recreated on the next request.</summary>
-    public void InvalidatePeer()
-    {
-    }
+    public void InvalidatePeer() => NotifyInvalidated(AutomationPeerInvalidation.Children);
 
     /// <summary>Gets a value that indicates whether the element is a content element.</summary>
     /// <returns>True when the element is a content element.</returns>
@@ -294,29 +338,34 @@ public abstract class AutomationPeer : Threading.DispatcherObject
     /// <summary>Gets a value that indicates whether any automation client is listening for an event.</summary>
     /// <param name="eventId">The event.</param>
     /// <returns>True when a listener exists.</returns>
-    public static bool ListenerExists(AutomationEvents eventId) => false;
+    public static bool ListenerExists(AutomationEvents eventId) => AutomationPeerObservers.HasObservers;
 
     /// <summary>Gets the peer for a provider.</summary>
     /// <param name="provider">The provider.</param>
     /// <returns>The peer, or null.</returns>
-    protected AutomationPeer? PeerFromProvider(IRawElementProviderSimple provider) => null;
+    protected AutomationPeer? PeerFromProvider(IRawElementProviderSimple provider) => (provider as AutomationPeerProvider)?.Peer;
 
     /// <summary>Gets the provider for a peer.</summary>
     /// <param name="peer">The peer.</param>
     /// <returns>The provider, or null.</returns>
-    protected IRawElementProviderSimple? ProviderFromPeer(AutomationPeer peer) => null;
+    protected IRawElementProviderSimple? ProviderFromPeer(AutomationPeer peer)
+    {
+        ArgumentNullException.ThrowIfNull(peer);
+        return peer._provider ??= new AutomationPeerProvider(peer);
+    }
 
     /// <summary>Raises the asynchronous content loaded event.</summary>
     /// <param name="args">The event data.</param>
     public void RaiseAsyncContentLoadedEvent(AsyncContentLoadedEventArgs args)
     {
+        ArgumentNullException.ThrowIfNull(args);
+        RaiseAutomationEvent(AutomationEvents.AsyncContentLoaded);
     }
 
     /// <summary>Raises an automation event.</summary>
     /// <param name="eventId">The event.</param>
     public void RaiseAutomationEvent(AutomationEvents eventId)
-    {
-    }
+        => AutomationPeerObservers.RaiseEvent(EventsSource ?? this, eventId);
 
     /// <summary>Raises a notification event.</summary>
     /// <param name="notificationKind">The notification kind.</param>
@@ -324,8 +373,7 @@ public abstract class AutomationPeer : Threading.DispatcherObject
     /// <param name="displayString">The text to announce.</param>
     /// <param name="activityId">The activity identifier.</param>
     public void RaiseNotificationEvent(AutomationNotificationKind notificationKind, AutomationNotificationProcessing notificationProcessing, string displayString, string activityId)
-    {
-    }
+        => AutomationPeerObservers.RaiseNotification(EventsSource ?? this, notificationKind, notificationProcessing, displayString, activityId);
 
     /// <summary>Raises a property changed event.</summary>
     /// <param name="property">The property.</param>
@@ -333,11 +381,23 @@ public abstract class AutomationPeer : Threading.DispatcherObject
     /// <param name="newValue">The new value.</param>
     public void RaisePropertyChangedEvent(AutomationProperty property, object oldValue, object newValue)
     {
+        ArgumentNullException.ThrowIfNull(property);
+        AutomationPeerObservers.RaisePropertyChanged(EventsSource ?? this, property, oldValue, newValue);
     }
 
     /// <summary>Clears the cached child peers.</summary>
-    public void ResetChildrenCache()
+    public void ResetChildrenCache() => InvalidatePeer();
+
+    /// <summary>Reports that part of the tree at or below this peer changed.</summary>
+    /// <param name="invalidation">How much of the tree changed.</param>
+    internal void NotifyInvalidated(AutomationPeerInvalidation invalidation)
     {
+        if (invalidation != AutomationPeerInvalidation.Data)
+        {
+            _children = null;
+        }
+
+        AutomationPeerObservers.Invalidate(EventsSource ?? this, invalidation);
     }
 
     /// <summary>Sets keyboard focus to the element.</summary>

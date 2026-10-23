@@ -97,6 +97,18 @@ public partial class ButtonBase : ContentControl
         IsPressed = false;
     }
 
+    /// <summary>Clicks the button on behalf of an automation client.</summary>
+    internal void PerformAutomationClick()
+    {
+        VerifyAccess();
+        if (!CanActivate())
+        {
+            return;
+        }
+
+        OnClick();
+    }
+
     /// <summary>Raises the bubbling click event.</summary>
     protected virtual void OnClick()
     {

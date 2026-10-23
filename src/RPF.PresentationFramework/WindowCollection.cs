@@ -1,6 +1,8 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using RPF.Presentation.Automation;
+
 namespace System.Windows;
 
 /// <summary>Provides a read-only collection of application or owned windows.</summary>
@@ -45,6 +47,7 @@ public sealed class WindowCollection : ICollection
 
         _items.Add(window);
         _snapshot = _items.ToArray();
+        AutomationPeerObservers.NotifyRootsChanged();
     }
 
     /// <summary>Removes a closed window.</summary>
@@ -57,6 +60,7 @@ public sealed class WindowCollection : ICollection
         }
 
         _snapshot = _items.ToArray();
+        AutomationPeerObservers.NotifyRootsChanged();
     }
 
     /// <summary>Returns an enumeration safe against close callbacks.</summary>

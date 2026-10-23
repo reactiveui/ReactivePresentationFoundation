@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <PackageId>RPF.Accessibility</PackageId>
+    <Description>Mirrors the RPF UI Automation peer tree into a compact table that platform accessibility backends read from any thread.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../RPF.PresentationFramework/RPF.PresentationFramework.csproj" />
+    <Using Include="System.Threading.Lock" Alias="StoreLock" Condition="'$(TargetFramework)' != 'net8.0'" />
+    <Using Include="System.Object" Alias="StoreLock" Condition="'$(TargetFramework)' == 'net8.0'" />
+    <InternalsVisibleTo Include="RPF.Linux.AtSpi" />
+    <InternalsVisibleTo Include="RPF.Linux.AtSpi.Tests" />
+    <InternalsVisibleTo Include="RPF.Accessibility.Tests" />
+    <InternalsVisibleTo Include="RPF.Accessibility.Benchmarks" />
+    <InternalsVisibleTo Include="RPF.Linux.AtSpi.Benchmarks" />
+  </ItemGroup>
+</Project>

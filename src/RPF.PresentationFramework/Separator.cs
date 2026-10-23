@@ -19,6 +19,10 @@ public class Separator : Control
         IsEnabledProperty.OverrideMetadata(typeof(Separator), new FrameworkPropertyMetadata(false));
     }
 
+    /// <summary>Creates the automation peer for this separator.</summary>
+    /// <returns>The peer.</returns>
+    protected override Automation.Peers.AutomationPeer? OnCreateAutomationPeer() => new Automation.Peers.SeparatorAutomationPeer(this);
+
     /// <summary>Measures template content or intrinsic thickness; stretch supplies horizontal length during arrange.</summary>
     /// <param name="availableSize">The available space.</param>
     /// <returns>The desired size.</returns>

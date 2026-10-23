@@ -183,6 +183,16 @@ public partial class MenuItem : HeaderedItemsControl
     /// <param name="value">The new interaction state.</param>
     internal void SetHighlight(bool value) => SetValue(IsHighlightedPropertyKey, value);
 
+    /// <summary>Activates the item as a click or a submenu open would, on behalf of an automation client.</summary>
+    internal void PerformAutomationActivate()
+    {
+        VerifyAccess();
+        Activate();
+    }
+
+    /// <inheritdoc/>
+    protected override Automation.Peers.AutomationPeer? OnCreateAutomationPeer() => new Automation.Peers.MenuItemAutomationPeer(this);
+
     /// <inheritdoc/>
     protected override DependencyObject GetContainerForItemOverride() => new MenuItem();
 

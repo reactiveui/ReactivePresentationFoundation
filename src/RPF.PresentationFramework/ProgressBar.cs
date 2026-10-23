@@ -38,6 +38,10 @@ public partial class ProgressBar : Primitives.RangeBase
     /// <summary>Gets or sets the progress axis.</summary>
     public Orientation Orientation { get => (Orientation?)GetValue(OrientationProperty) ?? Orientation.Horizontal; set => SetValue(OrientationProperty, value); }
 
+    /// <summary>Creates the automation peer for this progress bar.</summary>
+    /// <returns>The peer.</returns>
+    protected override Automation.Peers.AutomationPeer? OnCreateAutomationPeer() => new Automation.Peers.ProgressBarAutomationPeer(this);
+
     /// <summary>Measures the default progress track.</summary>
     /// <param name="availableSize">The available space.</param>
     /// <returns>The desired size.</returns>

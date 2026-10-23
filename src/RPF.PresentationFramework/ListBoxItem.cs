@@ -58,6 +58,9 @@ public partial class ListBoxItem : ContentControl
     }
 
     /// <inheritdoc/>
+    protected override Automation.Peers.AutomationPeer? OnCreateAutomationPeer() => new Automation.Peers.SelectorItemAutomationPeer(this);
+
+    /// <inheritdoc/>
     protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs e)
     {
         base.OnPropertyChanged(e);

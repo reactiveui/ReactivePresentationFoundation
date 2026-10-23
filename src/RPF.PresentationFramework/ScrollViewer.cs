@@ -252,6 +252,10 @@ public partial class ScrollViewer : ContentControl
         element.SetValue(CanContentScrollProperty, value);
     }
 
+    /// <summary>Creates the automation peer for this scroll viewer.</summary>
+    /// <returns>The peer.</returns>
+    protected override Automation.Peers.AutomationPeer? OnCreateAutomationPeer() => new Automation.Peers.ScrollViewerAutomationPeer(this);
+
     /// <summary>Updates the composed content presenter.</summary>
     /// <param name="e">The property change.</param>
     protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs e)

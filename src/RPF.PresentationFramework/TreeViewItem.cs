@@ -106,6 +106,9 @@ public class TreeViewItem : HeaderedItemsControl
     }
 
     /// <inheritdoc/>
+    protected override Automation.Peers.AutomationPeer? OnCreateAutomationPeer() => new Automation.Peers.TreeViewItemAutomationPeer(this);
+
+    /// <inheritdoc/>
     protected override DependencyObject GetContainerForItemOverride() => new TreeViewItem();
 
     /// <inheritdoc/>

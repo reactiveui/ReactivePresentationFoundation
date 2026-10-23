@@ -19,6 +19,10 @@ public class GroupBox : HeaderedContentControl
         DefaultControlStyle.Register(typeof(GroupBox), null, horizontalContentAlignment: HorizontalAlignment.Stretch, verticalContentAlignment: VerticalAlignment.Stretch);
     }
 
+    /// <summary>Creates the automation peer for this group box.</summary>
+    /// <returns>The peer.</returns>
+    protected override Automation.Peers.AutomationPeer? OnCreateAutomationPeer() => new Automation.Peers.GroupBoxAutomationPeer(this);
+
     /// <summary>Measures the header and content with border spacing.</summary>
     /// <param name="availableSize">The available space.</param>
     /// <returns>The required size.</returns>

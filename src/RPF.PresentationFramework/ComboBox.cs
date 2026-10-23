@@ -313,6 +313,9 @@ public partial class ComboBox : Primitives.Selector
     }
 
     /// <inheritdoc/>
+    protected override Automation.Peers.AutomationPeer? OnCreateAutomationPeer() => new Automation.Peers.ComboBoxAutomationPeer(this);
+
+    /// <inheritdoc/>
     protected override DependencyObject GetContainerForItemOverride() => new ComboBoxItem();
 
     /// <inheritdoc/>

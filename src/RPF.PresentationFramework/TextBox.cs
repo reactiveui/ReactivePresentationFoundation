@@ -152,6 +152,10 @@ public class TextBox : Primitives.TextBoxBase
         ReplaceSelection(string.Empty, false);
     }
 
+    /// <summary>Creates the automation peer for this text box.</summary>
+    /// <returns>The peer.</returns>
+    protected override Automation.Peers.AutomationPeer OnCreateAutomationPeer() => new Automation.Peers.TextBoxAutomationPeer(this);
+
     /// <summary>Measures the editable content.</summary>
     /// <param name="availableSize">The available size.</param>
     /// <returns>The content size.</returns>

@@ -24,6 +24,9 @@ public class Image : FrameworkElement
     public Stretch Stretch { get => (Stretch)GetValue(StretchProperty)!; set => SetValue(StretchProperty, value); }
 
     /// <inheritdoc/>
+    protected override Automation.Peers.AutomationPeer? OnCreateAutomationPeer() => new Automation.Peers.ImageAutomationPeer(this);
+
+    /// <inheritdoc/>
     protected override Size MeasureCore(Size availableSize) => GetImageSize(availableSize);
 
     /// <inheritdoc/>

@@ -13,6 +13,7 @@
     <ProjectReference Include="../RPF.System.Xaml/RPF.System.Xaml.csproj" />
     <ProjectReference Include="../RPF.Input.Manipulations/RPF.Input.Manipulations.csproj" />
     <ProjectReference Include="../RPF.UIAutomationTypes/RPF.UIAutomationTypes.csproj" />
+    <ProjectReference Include="../RPF.UIAutomationProvider/RPF.UIAutomationProvider.csproj" />
     <Compile Include="../RPF.PresentationFramework/Clipboard.cs" Link="Clipboard.cs" />
     <Compile Include="../RPF.PresentationFramework/DataFormats.cs" Link="DataFormats.cs" />
     <Compile Include="../RPF.PresentationFramework/DataObject.cs" Link="DataObject.cs" />

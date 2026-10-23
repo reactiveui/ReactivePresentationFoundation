@@ -101,6 +101,10 @@ public class ToolTip : ContentControl
         set => SetValue(CustomPopupPlacementCallbackProperty, value);
     }
 
+    /// <summary>Creates the automation peer for this tool tip.</summary>
+    /// <returns>The peer.</returns>
+    protected override Automation.Peers.AutomationPeer? OnCreateAutomationPeer() => new Automation.Peers.ToolTipAutomationPeer(this);
+
     /// <summary>Paints portable tooltip chrome behind default explanatory content.</summary>
     /// <param name="drawingContext">The presentation drawing context.</param>
     protected override void OnRender(DrawingContext drawingContext)

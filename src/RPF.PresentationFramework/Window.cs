@@ -159,6 +159,10 @@ public partial class Window : ContentControl
     /// <summary>Closes regardless of cancellation during owner or application shutdown.</summary>
     internal void CloseForShutdown() => CloseCore(true);
 
+    /// <summary>Creates the automation peer for this window.</summary>
+    /// <returns>The peer.</returns>
+    protected override Automation.Peers.AutomationPeer? OnCreateAutomationPeer() => new Automation.Peers.WindowAutomationPeer(this);
+
     /// <summary>Draws the window background behind its content.</summary>
     /// <param name="drawingContext">The drawing context.</param>
     protected override void OnRender(DrawingContext drawingContext) =>

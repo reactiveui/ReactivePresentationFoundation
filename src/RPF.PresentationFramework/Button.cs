@@ -11,4 +11,8 @@ public class Button : Primitives.ButtonBase
     {
         DefaultControlStyle.Register(typeof(Button), Brushes.Black, new SolidColorBrush(Color.Parse("#DDDDDD")), HorizontalAlignment.Center, VerticalAlignment.Center);
     }
+
+    /// <summary>Creates the automation peer for this button.</summary>
+    /// <returns>The peer.</returns>
+    protected override Automation.Peers.AutomationPeer? OnCreateAutomationPeer() => new Automation.Peers.ButtonAutomationPeer(this);
 }
