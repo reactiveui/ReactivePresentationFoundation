@@ -187,6 +187,7 @@ public sealed partial class ProgressBarCompilerExecutionTests
         process.StartInfo.ArgumentList.Add("-nologo");
         process.StartInfo.ArgumentList.Add("-target:exe");
         process.StartInfo.ArgumentList.Add("-nullable:enable");
+        process.StartInfo.ArgumentList.Add("-warnaserror:CS8321");
         process.StartInfo.ArgumentList.Add($"-out:{output}");
         foreach (var reference in PortableReferences())
         {

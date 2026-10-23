@@ -289,9 +289,39 @@ internal sealed class TriggerEmitter
     /// <returns>The binding expression or emitted object variable.</returns>
     private string ComparisonBinding(XamlElement trigger, string dictionary, bool template)
     {
+        if (_emitter.SceneLookup(trigger, "resourceKey") is not { } lookup)
+        {
+            return EmitComparisonBinding(trigger, $"{dictionary}[{{0}}]", template);
+        }
+
+        var function = _emitter.NextVariable();
+
+        // XML cannot supply a NUL, and quoted user values escape control characters.
+        // Track actual lookup emission without interpreting user text or generated C# tokens.
+        var marker = $"\0{function}\0";
+        var start = _emitter.Statements.Length;
+        var binding = EmitComparisonBinding(trigger, $"{marker}({{0}})", template);
+        var length = _emitter.Statements.Length - start;
+        var statements = _emitter.Statements.ToString(start, length);
+        if (binding.Contains(marker, StringComparison.Ordinal) || statements.Contains(marker, StringComparison.Ordinal))
+        {
+            _ = _emitter.Statements.Replace(marker, function, start, length);
+            binding = binding.Replace(marker, function, StringComparison.Ordinal);
+            Append($"object {function}(object resourceKey) => ({lookup})!;");
+        }
+
+        return binding;
+    }
+
+    /// <summary>Emits a validated binding using the supplied resource lookup expression.</summary>
+    /// <param name="trigger">The data comparison declaration.</param>
+    /// <param name="lookup">The lookup expression containing a quoted-key placeholder.</param>
+    /// <param name="template">Whether binding rule objects belong to template content.</param>
+    /// <returns>The binding expression or emitted object variable.</returns>
+    private string EmitComparisonBinding(XamlElement trigger, string lookup, bool template)
+    {
         var propertyName = XamlName.Get($"{trigger.Name.LocalName}.Binding", XamlTypes.PresentationNamespace);
         var property = FindBindingProperty(trigger, propertyName);
-        var lookup = BindingLookup(trigger, dictionary);
         if (property is null)
         {
             return new BindingMarkupParser(_syntax).Parse(Required(trigger, BindingAttribute), lookup);
@@ -345,22 +375,6 @@ internal sealed class TriggerEmitter
         }
 
         return property;
-    }
-
-    /// <summary>Captures lexical resources before generated framework ancestors are attached.</summary>
-    /// <param name="element">The binding's comparison declaration.</param>
-    /// <param name="dictionary">The fallback resource dictionary.</param>
-    /// <returns>A resource lookup containing a quoted-key placeholder.</returns>
-    private string BindingLookup(XamlElement element, string dictionary)
-    {
-        if (_emitter.SceneLookup(element, "resourceKey") is not { } lookup)
-        {
-            return $"{dictionary}[{{0}}]";
-        }
-
-        var function = _emitter.NextVariable();
-        Append($"object {function}(object resourceKey) => ({lookup})!;");
-        return $"{function}({{0}})";
     }
 
     /// <summary>Requires an attribute with source diagnostics.</summary>
