@@ -167,7 +167,7 @@
     {
       "id": "priority-binding-parity",
       "priority": 2,
-      "status": "ready",
+      "status": "complete",
       "title": "Implement canonical PriorityBinding selection, compiler support and definition sealing",
       "source": "User request for exact WPF parity; work already in flight when upstream coordination instructions arrived",
       "dependsOn": [
@@ -180,6 +180,30 @@
         "tests/RPF.Sdk.Tests/",
         "docs/priority-binding-compatibility.md",
         "docs/compatibility-receipts/priority84/"
+      ],
+      "completion": {
+        "commit": "141536233161ec5164f393cd7d9f9efac0c3846f",
+        "summary": "Implemented targeted and condition PriorityBinding selection, real child expressions, group ownership, validation, XAML support and canonical definition sealing.",
+        "tests": "Linux x64 net10: Presentation1479 and SDK250 passed with zero skips; Core, PresentationCore, PresentationFramework, compiler and test builds zero warnings/errors. Receipts docs/compatibility-receipts/priority84. Nonvisual Priority and complete WPF/native AOT remain unverified.",
+        "completedUtc": "2026-10-23T22:46:07.1261588\u002B00:00",
+        "owner": "codex-priority84-20261023"
+      }
+    },
+    {
+      "id": "binding-clear-all-parity",
+      "priority": 2,
+      "status": "ready",
+      "title": "Implement canonical whole-target binding retirement",
+      "source": "Next WPF BindingOperations API gap identified during PriorityBinding review",
+      "dependsOn": [
+        "priority-binding-parity"
+      ],
+      "scopes": [
+        "src/RPF.PresentationFramework/BindingOperations.cs",
+        "src/RPF.PresentationFramework/FrameworkElement.Binding.cs",
+        "tests/RPF.Presentation.Tests/BindingOperationsClearAllTests.cs",
+        "docs/binding-operations-clear-all-compatibility.md",
+        "docs/compatibility-receipts/clear95/"
       ]
     }
   ]
