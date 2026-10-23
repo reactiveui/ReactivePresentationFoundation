@@ -147,7 +147,7 @@ public sealed partial class MediaElementCompilerTests
     [Arguments(true)]
     public async Task BaseUriPrecedesSourceAssignment(bool template)
     {
-        var element = XElement.Parse($"<MediaElement xmlns=\"{PresentationNamespace}\" Source=\"../Assets/clip.mp4\" UnloadedBehavior=\"Play\" />");
+        var element = XamlDocument.Parse($"<MediaElement xmlns=\"{PresentationNamespace}\" Source=\"../Assets/clip.mp4\" UnloadedBehavior=\"Play\" />");
         var emitter = new XamlEmitter(new(PhysicalPage), LogicalPage);
         _ = emitter.Emit(element, null, template);
         var statements = emitter.Statements.ToString();
@@ -169,12 +169,11 @@ public sealed partial class MediaElementCompilerTests
     [Arguments("MediaFailed=\"bad-handler\"", "requires a method name")]
     public async Task InvalidMediaMarkupRetainsSourceDiagnostics(string attributes, string diagnostic)
     {
-        var element = XElement.Parse(
+        var element = XamlDocument.Parse(
             $"""
             <MediaElement xmlns="{PresentationNamespace}"
                           {attributes} />
-            """,
-            LoadOptions.SetLineInfo);
+            """);
         var emitter = new XamlEmitter(new("MediaValues.xaml"), LogicalPage);
         var error = await Assert.That(() => emitter.Emit(element, null, false)).Throws<InvalidDataException>();
         ArgumentNullException.ThrowIfNull(error);
@@ -189,7 +188,7 @@ public sealed partial class MediaElementCompilerTests
     [Arguments("MediaTimeline")]
     public async Task UnsupportedPresentationElementsRemainDiagnostics(string name)
     {
-        var element = XElement.Parse($"<{name} xmlns=\"{PresentationNamespace}\" />");
+        var element = XamlDocument.Parse($"<{name} xmlns=\"{PresentationNamespace}\" />");
         var emitter = new XamlEmitter(new("Unsupported.xaml"), LogicalPage);
         var error = await Assert.That(() => emitter.Emit(element, null, false)).Throws<InvalidDataException>();
         ArgumentNullException.ThrowIfNull(error);
@@ -201,7 +200,7 @@ public sealed partial class MediaElementCompilerTests
     [Test]
     public async Task CustomClrMediaElementDoesNotAcquireUriContext()
     {
-        var element = XElement.Parse("<local:MediaElement xmlns:local=\"clr-namespace:Custom\" />");
+        var element = XamlDocument.Parse("<local:MediaElement xmlns:local=\"clr-namespace:Custom\" />");
         var emitter = new XamlEmitter(new("Custom.xaml"), LogicalPage);
         _ = emitter.Emit(element, null, false);
         await Assert.That(emitter.Statements.ToString()).DoesNotContain("IUriContext");

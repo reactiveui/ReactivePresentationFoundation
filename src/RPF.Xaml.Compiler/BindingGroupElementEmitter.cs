@@ -11,10 +11,10 @@ internal sealed class BindingGroupElementEmitter
     private const string BindingGroupPropertyName = "BindingGroup";
 
     /// <summary>The canonical BindingGroup element name.</summary>
-    private static readonly XName BindingGroupName = XName.Get("BindingGroup", XamlTypes.PresentationNamespace);
+    private static readonly XamlName BindingGroupName = XamlName.Get("BindingGroup", XamlTypes.PresentationNamespace);
 
     /// <summary>The canonical validation-rule collection property name.</summary>
-    private static readonly XName ValidationRulesName = XName.Get("BindingGroup.ValidationRules", XamlTypes.PresentationNamespace);
+    private static readonly XamlName ValidationRulesName = XamlName.Get("BindingGroup.ValidationRules", XamlTypes.PresentationNamespace);
 
     /// <summary>The supported Boolean group options.</summary>
     private static readonly HashSet<string> BooleanOptions =
@@ -47,7 +47,7 @@ internal sealed class BindingGroupElementEmitter
     /// <param name="target">The owning element variable.</param>
     /// <param name="template">Whether the group belongs to template content.</param>
     /// <returns>Whether the property contained a canonical BindingGroup object.</returns>
-    internal bool EmitProperty(XElement property, string target, bool template)
+    internal bool EmitProperty(XamlElement property, string target, bool template)
     {
         var group = FindBindingGroupChild(property);
         if (group is null)
@@ -75,10 +75,10 @@ internal sealed class BindingGroupElementEmitter
     /// <param name="group">The BindingGroup object element.</param>
     /// <param name="template">Whether the rules belong to template content.</param>
     /// <returns>The generated BindingGroup variable.</returns>
-    private string EmitObject(XElement group, bool template)
+    private string EmitObject(XamlElement group, bool template)
     {
         _rules.ValidateWhitespace(group, "BindingGroup object elements cannot contain direct text.");
-        XElement? validationRules = null;
+        XamlElement? validationRules = null;
         foreach (var child in group.Elements())
         {
             if (child.Name != ValidationRulesName)
@@ -111,17 +111,12 @@ internal sealed class BindingGroupElementEmitter
     /// <summary>Reads the bounded scalar BindingGroup options without treating Name as x:Name.</summary>
     /// <param name="group">The BindingGroup declaration.</param>
     /// <returns>The generated object-initializer assignments.</returns>
-    private List<string> ReadInitializers(XElement group)
+    private List<string> ReadInitializers(XamlElement group)
     {
         var initializers = new List<string>();
         foreach (var attribute in group.Attributes())
         {
-            if (attribute.IsNamespaceDeclaration)
-            {
-                continue;
-            }
-
-            if (attribute.Name.Namespace != XNamespace.None)
+            if (attribute.Name.Namespace != XamlNamespace.None)
             {
                 throw _syntax.Error(attribute, "BindingGroup object attributes must be unqualified.");
             }
@@ -157,9 +152,9 @@ internal sealed class BindingGroupElementEmitter
     /// <summary>Finds the sole canonical BindingGroup child without claiming unrelated properties.</summary>
     /// <param name="property">The candidate property element.</param>
     /// <returns>The BindingGroup child, or null when this emitter does not apply.</returns>
-    private XElement? FindBindingGroupChild(XElement property)
+    private XamlElement? FindBindingGroupChild(XamlElement property)
     {
-        XElement? group = null;
+        XamlElement? group = null;
         foreach (var candidate in property.Elements())
         {
             if (candidate.Name != BindingGroupName)
@@ -181,7 +176,7 @@ internal sealed class BindingGroupElementEmitter
     /// <summary>Requires the recognized BindingGroup to be the only object value.</summary>
     /// <param name="property">The BindingGroup property element.</param>
     /// <param name="group">The recognized BindingGroup child.</param>
-    private void ValidateSoleChild(XElement property, XElement group)
+    private void ValidateSoleChild(XamlElement property, XamlElement group)
     {
         foreach (var candidate in property.Elements())
         {
@@ -194,12 +189,12 @@ internal sealed class BindingGroupElementEmitter
 
     /// <summary>Rejects repeated writes to one BindingGroup property.</summary>
     /// <param name="property">The BindingGroup property element.</param>
-    private void ValidateSingleAssignment(XElement property)
+    private void ValidateSingleAssignment(XamlElement property)
     {
         var parent = property.Parent ?? throw _syntax.Error(property, "A BindingGroup property element requires an owning element.");
         foreach (var attribute in parent.Attributes())
         {
-            if (!attribute.IsNamespaceDeclaration && attribute.Name.LocalName == BindingGroupPropertyName)
+            if (attribute.Name.LocalName == BindingGroupPropertyName)
             {
                 throw _syntax.Error(property, "BindingGroup cannot be assigned by both an attribute and a property element.");
             }
@@ -218,7 +213,7 @@ internal sealed class BindingGroupElementEmitter
     /// <summary>Checks a direct owner-qualified or canonical FrameworkElement property spelling.</summary>
     /// <param name="property">The BindingGroup property element.</param>
     /// <returns>Whether the declared property owner is supported.</returns>
-    private bool HasSupportedOwner(XElement property)
+    private bool HasSupportedOwner(XamlElement property)
     {
         var parent = property.Parent ?? throw _syntax.Error(property, "A BindingGroup property element requires an owning element.");
         var parts = property.Name.LocalName.Split('.');

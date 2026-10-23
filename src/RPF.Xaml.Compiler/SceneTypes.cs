@@ -206,7 +206,7 @@ internal static class SceneTypes
     /// <summary>Checks whether an element uses the actual presentation scene contracts.</summary>
     /// <param name="element">The source declaration.</param>
     /// <returns>Whether it is a supported scene node or viewport.</returns>
-    internal static bool IsScene(XElement element)
+    internal static bool IsScene(XamlElement element)
     {
         var name = element.Name.LocalName;
         if (name != ViewportType && !Contains(name))

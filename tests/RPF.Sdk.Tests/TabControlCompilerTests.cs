@@ -11,7 +11,7 @@ public sealed class TabControlCompilerTests
     [Test]
     public async Task TabsAcceptHeadersContentAndTemplates()
     {
-        var element = XElement.Parse("""
+        var element = XamlDocument.Parse("""
             <TabControl xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" TabStripPlacement="Left">
               <TabControl.ContentTemplate><DataTemplate><TextBlock Text="{Binding}" /></DataTemplate></TabControl.ContentTemplate>
               <TabItem IsSelected="True" ContentStringFormat="Value: {0}">

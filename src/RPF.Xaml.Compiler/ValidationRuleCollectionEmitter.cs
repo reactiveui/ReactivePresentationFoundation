@@ -34,16 +34,9 @@ internal sealed class ValidationRuleCollectionEmitter
     /// <param name="owner">The generated collection owner variable.</param>
     /// <param name="displayName">The source-facing collection name used by diagnostics.</param>
     /// <param name="template">Whether rule objects belong to template content.</param>
-    internal void Emit(XElement property, string owner, string displayName, bool template)
+    internal void Emit(XamlElement property, string owner, string displayName, bool template)
     {
-        foreach (var attribute in property.Attributes())
-        {
-            if (!attribute.IsNamespaceDeclaration)
-            {
-                throw _syntax.Error(attribute, $"{displayName} does not support attributes.");
-            }
-        }
-
+        _syntax.RejectAttributes(property, $"{displayName} does not support attributes.");
         ValidateWhitespace(property, $"{displayName} cannot contain text.");
         foreach (var rule in property.Elements())
         {
@@ -61,11 +54,11 @@ internal sealed class ValidationRuleCollectionEmitter
     /// <summary>Rejects significant text while retaining ordinary indentation.</summary>
     /// <param name="element">The containing element.</param>
     /// <param name="message">The source diagnostic.</param>
-    internal void ValidateWhitespace(XElement element, string message)
+    internal void ValidateWhitespace(XamlElement element, string message)
     {
         foreach (var node in element.Nodes())
         {
-            if (node is XText text && !string.IsNullOrWhiteSpace(text.Value))
+            if (node is XamlText text && !string.IsNullOrWhiteSpace(text.Value))
             {
                 throw _syntax.Error(text, message);
             }

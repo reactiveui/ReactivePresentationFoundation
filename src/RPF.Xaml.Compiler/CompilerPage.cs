@@ -7,4 +7,4 @@ namespace RPF.Xaml.Compiler;
 /// <param name="File">The absolute physical source path.</param>
 /// <param name="LogicalPath">The project-relative or linked resource path.</param>
 /// <param name="Root">The parsed XML root with original source locations.</param>
-internal sealed record CompilerPage(string File, string LogicalPath, XElement Root);
+internal sealed record CompilerPage(string File, string LogicalPath, XamlElement Root);

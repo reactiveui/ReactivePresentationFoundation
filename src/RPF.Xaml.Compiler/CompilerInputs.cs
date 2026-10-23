@@ -8,6 +8,9 @@ namespace RPF.Xaml.Compiler;
 /// <summary>Loads either legacy directory pages or authoritative MSBuild page manifest entries.</summary>
 internal static class CompilerInputs
 {
+    /// <summary>The page count from which reading pages in parallel is faster than reading them in order.</summary>
+    internal const int ParallelPageThreshold = 8;
+
     /// <summary>The path comparer appropriate for physical file identity on the current operating system.</summary>
     internal static readonly StringComparer PathComparer = OperatingSystem.IsWindows() ? StringComparer.OrdinalIgnoreCase : StringComparer.Ordinal;
 
@@ -17,8 +20,9 @@ internal static class CompilerInputs
     /// <summary>Loads every selected source page before generated files are replaced.</summary>
     /// <param name="projectDirectory">The absolute project directory.</param>
     /// <param name="manifest">The optional authoritative page manifest, relative to the project directory or absolute.</param>
+    /// <param name="assemblyName">The assembly identity used by component resource URIs.</param>
     /// <returns>The deterministic selected page set.</returns>
-    internal static List<CompilerPage> Load(string projectDirectory, string? manifest)
+    internal static List<CompilerPage> Load(string projectDirectory, string? manifest, string assemblyName)
     {
         if (!Directory.Exists(projectDirectory))
         {
@@ -27,30 +31,73 @@ internal static class CompilerInputs
 
         var inputs = manifest is null ? Enumerate(projectDirectory) : ReadManifest(projectDirectory, manifest);
         inputs.Sort(static (first, second) => StringComparer.Ordinal.Compare(first.LogicalPath, second.LogicalPath));
-        List<CompilerPage> pages = [with(capacity: inputs.Count)];
-        Dictionary<string, string> classes = [with(comparer: StringComparer.Ordinal)];
+        Dictionary<string, string> sources = [with(capacity: inputs.Count, comparer: PathComparer)];
         foreach (var input in inputs)
         {
-            var root = LoadRoot(input.File);
-            ValidateClassIdentity(root, input.File, classes);
-            pages.Add(new(input.File, input.LogicalPath, root));
+            sources.Add(input.File, input.LogicalPath);
+        }
+
+        var parsed = ParseAll(inputs, projectDirectory, assemblyName, sources);
+        List<CompilerPage> pages = [with(capacity: inputs.Count)];
+        Dictionary<string, string> classes = [with(comparer: StringComparer.Ordinal)];
+        for (var index = 0; index < inputs.Count; index++)
+        {
+            // Failures surface in page order, so a duplicate class on an earlier page still wins over a later parse error.
+            var root = parsed[index].Root ?? throw parsed[index].Failure!;
+            ValidateClassIdentity(root, inputs[index].File, classes);
+            pages.Add(new(inputs[index].File, inputs[index].LogicalPath, root));
         }
 
         return pages;
     }
 
-    /// <summary>Indexes selected physical sources by their emitted logical resource paths.</summary>
-    /// <param name="pages">The complete selected source set.</param>
-    /// <returns>The physical-to-logical path map.</returns>
-    internal static Dictionary<string, string> CreateSourceMap(List<CompilerPage> pages)
+    /// <summary>Reads every selected page, in parallel once there are enough pages to repay the scheduling cost.</summary>
+    /// <param name="inputs">The selected physical and logical page paths.</param>
+    /// <param name="projectDirectory">The project source directory.</param>
+    /// <param name="assemblyName">The assembly identity used by component resource URIs.</param>
+    /// <param name="sources">The selected physical-to-logical path map.</param>
+    /// <returns>Each page's root element or the failure raised while reading it, in input order.</returns>
+    private static (XamlElement? Root, Exception? Failure)[] ParseAll(
+        List<(string File, string LogicalPath)> inputs,
+        string projectDirectory,
+        string assemblyName,
+        Dictionary<string, string> sources)
     {
-        Dictionary<string, string> sources = [with(comparer: PathComparer)];
-        foreach (var page in pages)
+        var results = new (XamlElement? Root, Exception? Failure)[inputs.Count];
+        if (inputs.Count < ParallelPageThreshold)
         {
-            sources.Add(page.File, page.LogicalPath);
+            for (var index = 0; index < results.Length; index++)
+            {
+                results[index] = ParseOne(inputs[index].File, projectDirectory, assemblyName, sources);
+            }
+
+            return results;
         }
 
-        return sources;
+        _ = Parallel.For(0, results.Length, index => results[index] = ParseOne(inputs[index].File, projectDirectory, assemblyName, sources));
+        return results;
+    }
+
+    /// <summary>Reads one page and captures an expected input failure instead of throwing it.</summary>
+    /// <param name="file">The absolute source page path.</param>
+    /// <param name="projectDirectory">The project source directory.</param>
+    /// <param name="assemblyName">The assembly identity used by component resource URIs.</param>
+    /// <param name="sources">The selected physical-to-logical path map.</param>
+    /// <returns>The page root, or the failure that prevented reading it.</returns>
+    private static (XamlElement? Root, Exception? Failure) ParseOne(
+        string file,
+        string projectDirectory,
+        string assemblyName,
+        Dictionary<string, string> sources)
+    {
+        try
+        {
+            return (LoadRoot(file, new SourceRebaser(file, projectDirectory, assemblyName, sources).Rewrite), null);
+        }
+        catch (Exception failure) when (failure is IOException or InvalidDataException or UnauthorizedAccessException)
+        {
+            return (null, failure);
+        }
     }
 
     /// <summary>Loads the legacy recursive directory selection, excluding generated build directories.</summary>
@@ -220,7 +267,7 @@ internal static class CompilerInputs
     /// <param name="root">The parsed page root.</param>
     /// <param name="file">The physical source diagnostic path.</param>
     /// <param name="classes">The previously selected class identities.</param>
-    private static void ValidateClassIdentity(XElement root, string file, Dictionary<string, string> classes)
+    private static void ValidateClassIdentity(XamlElement root, string file, Dictionary<string, string> classes)
     {
         if (root.Attribute(XamlSyntax.Language + "Class") is not { } attribute)
         {
@@ -253,12 +300,13 @@ internal static class CompilerInputs
 
     /// <summary>Parses selected XML while preserving physical file and source line information.</summary>
     /// <param name="file">The absolute source page path.</param>
+    /// <param name="rewriter">Rewrites attribute values as the page is read.</param>
     /// <returns>The parsed document root.</returns>
-    private static XElement LoadRoot(string file)
+    private static XamlElement LoadRoot(string file, Func<XamlElement, XamlName, string, string> rewriter)
     {
         try
         {
-            return XDocument.Load(file, LoadOptions.SetLineInfo).Root ?? throw InputError(file, 1, "Document requires a root element.");
+            return XamlDocument.Load(file, rewriter);
         }
         catch (XmlException exception)
         {

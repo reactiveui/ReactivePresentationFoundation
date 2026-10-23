@@ -57,7 +57,7 @@ internal sealed partial class XamlEmitter
     ];
 
     /// <summary>The actual framework object variables providing ambient resources to scene descendants.</summary>
-    private readonly Dictionary<XElement, string> _sceneScopes = [];
+    private readonly Dictionary<XamlElement, string> _sceneScopes = [];
 
     /// <summary>The diagnostics for the source page.</summary>
     private readonly XamlSyntax _syntax;
@@ -141,20 +141,20 @@ internal sealed partial class XamlEmitter
     /// <summary>Resolves a source element type.</summary>
     /// <param name="element">The source element.</param>
     /// <returns>The qualified type.</returns>
-    internal static string Resolve(XElement element) => XamlTypes.Resolve(element);
+    internal static string Resolve(XamlElement element) => XamlTypes.Resolve(element);
 
     /// <summary>Resolves a source type reference.</summary>
     /// <param name="element">The namespace context.</param>
     /// <param name="value">The reference.</param>
     /// <returns>The qualified type.</returns>
-    internal static string ResolveType(XElement element, string value) => XamlTypes.ResolveType(element, value);
+    internal static string ResolveType(XamlElement element, string value) => XamlTypes.ResolveType(element, value);
 
     /// <summary>Emits an element and its children, returning its C# variable.</summary>
     /// <param name="element">The visual element to emit.</param>
     /// <param name="existing">An existing instance name, or null to create an instance.</param>
     /// <param name="template">True when traversing a template factory.</param>
     /// <returns>The generated or existing C# variable.</returns>
-    internal string Emit(XElement element, string? existing, bool template)
+    internal string Emit(XamlElement element, string? existing, bool template)
     {
         if (TryEmitGroupingObject(element, existing, out var groupingObject))
         {
@@ -200,7 +200,7 @@ internal sealed partial class XamlEmitter
 
         foreach (var attribute in element.Attributes())
         {
-            if (!attribute.IsNamespaceDeclaration && !new SceneEmitter(_syntax, this).EmitAttribute(element, attribute, variable, template))
+            if (!new SceneEmitter(_syntax, this).EmitAttribute(element, attribute, variable, template))
             {
                 _attributes.Emit(element, attribute, type, variable, template);
             }
@@ -216,10 +216,10 @@ internal sealed partial class XamlEmitter
     /// <param name="element">The scene declaration.</param>
     /// <param name="root">Whether to choose the outermost scope for page names.</param>
     /// <returns>The actual ancestor variable or null.</returns>
-    internal string? SceneScope(XElement element, bool root = false)
+    internal string? SceneScope(XamlElement element, bool root = false)
     {
         string? selected = null;
-        foreach (var ancestor in element.AncestorsAndSelf())
+        for (var ancestor = element; ancestor is not null; ancestor = ancestor.Parent)
         {
             if (!_sceneScopes.TryGetValue(ancestor, out var variable))
             {
@@ -240,10 +240,10 @@ internal sealed partial class XamlEmitter
     /// <param name="element">The scene declaration.</param>
     /// <param name="key">The quoted string resource key.</param>
     /// <returns>The actual resource lookup expression or null without a framework scope.</returns>
-    internal string? SceneLookup(XElement element, string key)
+    internal string? SceneLookup(XamlElement element, string key)
     {
         List<string> scopes = [];
-        foreach (var ancestor in element.AncestorsAndSelf())
+        for (var ancestor = element; ancestor is not null; ancestor = ancestor.Parent)
         {
             if (_sceneScopes.TryGetValue(ancestor, out var variable))
             {
@@ -279,7 +279,7 @@ internal sealed partial class XamlEmitter
     /// <param name="child">The property element.</param>
     /// <param name="variable">The owning C# variable.</param>
     /// <param name="template">Whether the property belongs to a template factory.</param>
-    internal void EmitProperty(XElement child, string variable, bool template)
+    internal void EmitProperty(XamlElement child, string variable, bool template)
     {
         const string UnsupportedProperty = "Unsupported property element.";
         ValidatePropertyAttributes(child);
@@ -337,27 +337,27 @@ internal sealed partial class XamlEmitter
     /// <param name="binding">The Binding resource declaration.</param>
     /// <param name="dictionary">The resource dictionary lookup expression.</param>
     /// <returns>The generated Binding variable.</returns>
-    internal string EmitBindingResource(XElement binding, string dictionary) =>
+    internal string EmitBindingResource(XamlElement binding, string dictionary) =>
         new BindingElementEmitter(_syntax, this).EmitObject(binding, $"{dictionary}[{{0}}]", allowKey: true, template: false);
 
     /// <summary>Emits a MultiBinding object used as a keyed resource.</summary>
     /// <param name="binding">The MultiBinding resource declaration.</param>
     /// <param name="dictionary">The resource dictionary lookup expression.</param>
     /// <returns>The generated MultiBinding variable.</returns>
-    internal string EmitMultiBindingResource(XElement binding, string dictionary) =>
+    internal string EmitMultiBindingResource(XamlElement binding, string dictionary) =>
         new MultiBindingElementEmitter(_syntax, this).EmitObject(binding, $"{dictionary}[{{0}}]", allowKey: true, template: false);
 
     /// <summary>Captures the nearest declared framework resources for a nonvisual grouping object.</summary>
     /// <param name="element">The grouping declaration.</param>
     /// <returns>The dictionary expression used by its resource values.</returns>
-    internal string SceneResourceDictionary(XElement element) => SceneScope(element) is { } scope ? $"{scope}.Resources" : "this.Resources";
+    internal string SceneResourceDictionary(XamlElement element) => SceneScope(element) is { } scope ? $"{scope}.Resources" : "this.Resources";
 
     /// <summary>Builds a category or phrase value with WPF's distinct text policy.</summary>
     /// <param name="item">The source item.</param>
     /// <param name="literal">The explicit property value, if any.</param>
     /// <param name="names">Whether this item is a category.</param>
     /// <returns>The generated construction expression.</returns>
-    private static string InputScopeItemValue(XElement item, string? literal, bool names)
+    private static string InputScopeItemValue(XamlElement item, string? literal, bool names)
     {
         if (names)
         {
@@ -392,9 +392,9 @@ internal sealed partial class XamlEmitter
     /// <summary>Builds a managed input hint without treating its category and phrase lists as visual children.</summary>
     /// <param name="element">The input scope object.</param>
     /// <returns>The generated scope variable.</returns>
-    private string EmitInputScopeObject(XElement element)
+    private string EmitInputScopeObject(XamlElement element)
     {
-        if (element.Name != XName.Get("InputScope", XamlTypes.PresentationNamespace))
+        if (element.Name != XamlName.Get("InputScope", XamlTypes.PresentationNamespace))
         {
             throw _syntax.Error(element, "Expected an InputScope object.");
         }
@@ -413,16 +413,11 @@ internal sealed partial class XamlEmitter
     /// <summary>Emits the two managed pattern hints.</summary>
     /// <param name="element">The input scope declaration.</param>
     /// <param name="scope">The generated scope variable.</param>
-    private void EmitInputScopeAttributes(XElement element, string scope)
+    private void EmitInputScopeAttributes(XamlElement element, string scope)
     {
         foreach (var attribute in element.Attributes())
         {
-            if (attribute.IsNamespaceDeclaration)
-            {
-                continue;
-            }
-
-            if (attribute.Name.Namespace != XNamespace.None || attribute.Name.LocalName is not ("RegularExpression" or "SrgsMarkup"))
+            if (attribute.Name.Namespace != XamlNamespace.None || attribute.Name.LocalName is not ("RegularExpression" or "SrgsMarkup"))
             {
                 throw _syntax.Error(attribute, "Unsupported InputScope attribute.");
             }
@@ -434,10 +429,10 @@ internal sealed partial class XamlEmitter
     /// <summary>Emits a category or phrase collection.</summary>
     /// <param name="collection">The collection declaration.</param>
     /// <param name="scope">The generated scope variable.</param>
-    private void EmitInputScopeCollection(XElement collection, string scope)
+    private void EmitInputScopeCollection(XamlElement collection, string scope)
     {
-        var names = collection.Name == XName.Get("InputScope.Names", XamlTypes.PresentationNamespace);
-        if (!names && collection.Name != XName.Get("InputScope.PhraseList", XamlTypes.PresentationNamespace))
+        var names = collection.Name == XamlName.Get("InputScope.Names", XamlTypes.PresentationNamespace);
+        if (!names && collection.Name != XamlName.Get("InputScope.PhraseList", XamlTypes.PresentationNamespace))
         {
             throw _syntax.Error(collection, "Unsupported InputScope collection.");
         }
@@ -453,18 +448,18 @@ internal sealed partial class XamlEmitter
     /// <param name="item">The list item.</param>
     /// <param name="scope">The owning scope variable.</param>
     /// <param name="names">Whether this list contains categories.</param>
-    private void EmitInputScopeItem(XElement item, string scope, bool names)
+    private void EmitInputScopeItem(XamlElement item, string scope, bool names)
     {
         var type = names ? "InputScopeName" : "InputScopePhrase";
         var property = names ? "NameValue" : "Name";
-        if (item.Name != XName.Get(type, XamlTypes.PresentationNamespace) || item.HasElements)
+        if (item.Name != XamlName.Get(type, XamlTypes.PresentationNamespace) || item.HasElements)
         {
             throw _syntax.Error(item, "Unsupported InputScope item.");
         }
 
         foreach (var attribute in item.Attributes())
         {
-            if (!attribute.IsNamespaceDeclaration && attribute.Name != property)
+            if (attribute.Name != property)
             {
                 throw _syntax.Error(attribute, "Unsupported InputScope item attribute.");
             }
@@ -481,7 +476,7 @@ internal sealed partial class XamlEmitter
     /// <param name="existing">The optional existing object expression.</param>
     /// <param name="result">The emitted grouping object variable.</param>
     /// <returns>Whether grouping-object emission handled the declaration.</returns>
-    private bool TryEmitGroupingObject(XElement element, string? existing, out string result)
+    private bool TryEmitGroupingObject(XamlElement element, string? existing, out string result)
     {
         if (existing is not null || !GroupingElementEmitter.IsObject(element))
         {
@@ -502,14 +497,14 @@ internal sealed partial class XamlEmitter
     /// <param name="variable">The owning variable.</param>
     /// <param name="template">Whether emission occurs within a template factory.</param>
     /// <returns>Whether a specialized emitter handled the property.</returns>
-    private bool EmitEarlyProperty(XElement child, string variable, bool template) =>
+    private bool EmitEarlyProperty(XamlElement child, string variable, bool template) =>
         new GroupingElementEmitter(_syntax, this).EmitProperty(child, variable) ||
         EmitSpecializedProperty(child, variable, template);
 
     /// <summary>Emits a resource dictionary property with initialization cleanup when it is populated.</summary>
     /// <param name="child">The resource property declaration.</param>
     /// <param name="variable">The owning variable.</param>
-    private void EmitResourcesProperty(XElement child, string variable)
+    private void EmitResourcesProperty(XamlElement child, string variable)
     {
         var resources = new ResourceEmitter(_syntax, this);
         var lookup = $"{variable}.Resources";
@@ -532,7 +527,7 @@ internal sealed partial class XamlEmitter
     /// <param name="variable">The owning variable.</param>
     /// <param name="property">The unqualified property name.</param>
     /// <param name="diagnostic">The diagnostic used for unsupported declarations.</param>
-    private void EmitTemplateProperty(XElement child, string variable, string property, string diagnostic)
+    private void EmitTemplateProperty(XamlElement child, string variable, string property, string diagnostic)
     {
         if (property != "Template")
         {
@@ -551,7 +546,7 @@ internal sealed partial class XamlEmitter
 
     /// <summary>Rejects property-element writes to the computed header state.</summary>
     /// <param name="child">The original source property element.</param>
-    private void ValidateHeaderedItemsProperty(XElement child)
+    private void ValidateHeaderedItemsProperty(XamlElement child)
     {
         if (child.Name.LocalName != "HeaderedItemsControl.HasHeader")
         {
@@ -563,7 +558,7 @@ internal sealed partial class XamlEmitter
 
     /// <summary>Rejects abstract scene construction before generating object initialization.</summary>
     /// <param name="element">The source object declaration.</param>
-    private void ValidateConstructible(XElement element)
+    private void ValidateConstructible(XamlElement element)
     {
         if (!SceneTypes.IsScene(element) || !SceneTypes.IsAbstract(element.Name.LocalName))
         {
@@ -577,7 +572,7 @@ internal sealed partial class XamlEmitter
     /// <param name="element">The object declaration.</param>
     /// <param name="variable">The constructed object variable.</param>
     /// <param name="type">The resolved runtime type.</param>
-    private void InitializeContext(XElement element, string variable, string type)
+    private void InitializeContext(XamlElement element, string variable, string type)
     {
         if ((!SceneTypes.IsScene(element) || element.Name.LocalName == SceneTypes.ViewportType) &&
             (type.StartsWith("global::System.Windows.Controls.", StringComparison.Ordinal) || element.Name.LocalName == "Window"))
@@ -597,17 +592,9 @@ internal sealed partial class XamlEmitter
 
     /// <summary>Preserves property-element attribute diagnostics before specialized scene or document emission.</summary>
     /// <param name="child">The source property node.</param>
-    private void ValidatePropertyAttributes(XElement child)
+    private void ValidatePropertyAttributes(XamlElement child)
     {
-        foreach (var attribute in child.Attributes())
-        {
-            if (attribute.IsNamespaceDeclaration)
-            {
-                continue;
-            }
-
-            throw _syntax.Error(attribute, "Property elements do not support attributes.");
-        }
+        _syntax.RejectAttributes(child, "Property elements do not support attributes.");
     }
 
     /// <summary>Emits owned grid definition collections.</summary>
@@ -616,7 +603,7 @@ internal sealed partial class XamlEmitter
     /// <param name="property">The collection name.</param>
     /// <param name="template">Whether this belongs to a template.</param>
     /// <returns>Whether definitions were emitted.</returns>
-    private bool EmitGridDefinitions(XElement child, string variable, string property, bool template)
+    private bool EmitGridDefinitions(XamlElement child, string variable, string property, bool template)
     {
         if (child.Name.LocalName is not ("Grid.RowDefinitions" or "Grid.ColumnDefinitions"))
         {
@@ -643,7 +630,7 @@ internal sealed partial class XamlEmitter
     /// <param name="variable">The collection's owning visual.</param>
     /// <param name="template">Whether the items belong to a template.</param>
     /// <returns>Whether an item collection was emitted.</returns>
-    private bool EmitItemCollection(XElement element, string variable, bool template)
+    private bool EmitItemCollection(XamlElement element, string variable, bool template)
     {
         var parts = element.Name.LocalName.Split('.');
         if (parts[1] != "Items" || !ItemTypes.Contains(parts[0]))
@@ -664,7 +651,7 @@ internal sealed partial class XamlEmitter
     /// <param name="element">The containing visual.</param>
     /// <param name="variable">The containing C# variable.</param>
     /// <param name="template">True inside a template factory.</param>
-    private void EmitChildren(XElement element, string variable, bool template)
+    private void EmitChildren(XamlElement element, string variable, bool template)
     {
         ValidateChildAssignments(element);
         ValidateContentAssignments(element);
@@ -707,7 +694,7 @@ internal sealed partial class XamlEmitter
     /// <param name="parentName">The parent element type.</param>
     /// <param name="child">The child element.</param>
     /// <returns>The target member.</returns>
-    private string GetChildMember(string parentName, XElement child)
+    private string GetChildMember(string parentName, XamlElement child)
     {
         if (PanelTypes.Contains(parentName))
         {
@@ -729,7 +716,7 @@ internal sealed partial class XamlEmitter
 
     /// <summary>Rejects non-whitespace text content.</summary>
     /// <param name="element">The visual being validated.</param>
-    private void ValidateText(XElement element)
+    private void ValidateText(XamlElement element)
     {
         if (XamlTypes.IsCustomClrElement(element) || IsCanonicalContentMarkupOwner(element) || DocumentEmitter.AllowsText(element.Name.LocalName) ||
             (SceneTypes.IsScene(element) && SceneTypes.AllowsText(element.Name.LocalName)))
@@ -739,7 +726,7 @@ internal sealed partial class XamlEmitter
 
         foreach (var node in element.Nodes())
         {
-            if (node is XText text && !string.IsNullOrWhiteSpace(text.Value))
+            if (node is XamlText text && !string.IsNullOrWhiteSpace(text.Value))
             {
                 throw _syntax.Error(element, "Text nodes require an explicit Text or Content attribute.");
             }

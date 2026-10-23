@@ -216,5 +216,5 @@ public sealed class RoutedCommandCompilerTests
     /// <summary>Parses a declaration while preserving diagnostic line information.</summary>
     /// <param name="source">The declaration text.</param>
     /// <returns>The source root.</returns>
-    private static XElement Parse(string source) => XElement.Parse(source, LoadOptions.SetLineInfo);
+    private static XamlElement Parse(string source) => XamlDocument.Parse(source);
 }

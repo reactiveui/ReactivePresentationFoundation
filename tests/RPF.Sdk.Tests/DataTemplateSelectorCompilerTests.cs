@@ -17,7 +17,7 @@ public sealed class DataTemplateSelectorCompilerTests
     [Test]
     public async Task SelectorResourceAttributesUsePortableDependencyProperties()
     {
-        var element = XElement.Parse($$"""
+        var element = XamlDocument.Parse($$"""
             <StackPanel xmlns="{{PresentationNamespace}}" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
               <StackPanel.Resources><DataTemplateSelector x:Key="Selector" /></StackPanel.Resources>
               <ListBox ItemTemplateSelector="{StaticResource Selector}" />
@@ -37,7 +37,7 @@ public sealed class DataTemplateSelectorCompilerTests
     [Test]
     public async Task SelectorPropertyElementsCreateAssignableResources()
     {
-        var element = XElement.Parse($$"""
+        var element = XamlDocument.Parse($$"""
             <StackPanel xmlns="{{PresentationNamespace}}" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
               <ListBox><ListBox.ItemTemplateSelector><DataTemplateSelector /></ListBox.ItemTemplateSelector></ListBox>
               <ContentControl><ContentControl.ContentTemplateSelector><DataTemplateSelector /></ContentControl.ContentTemplateSelector></ContentControl>
@@ -57,7 +57,7 @@ public sealed class DataTemplateSelectorCompilerTests
     [Test]
     public async Task HeaderedItemsTemplateCreatesItemsPresenter()
     {
-        var element = XElement.Parse($$"""
+        var element = XamlDocument.Parse($$"""
             <HeaderedItemsControl xmlns="{{PresentationNamespace}}" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
               <HeaderedItemsControl.Template>
                 <ControlTemplate TargetType="HeaderedItemsControl">

@@ -265,6 +265,9 @@ internal sealed class AttributeEmitter
         _bindings = new(syntax);
     }
 
+    /// <summary>Gets the XAML event attribute names the compiler wires to runtime events.</summary>
+    internal static IReadOnlyCollection<string> KnownEventNames => EventNames.Keys;
+
     /// <summary>Gets or sets the dictionary captured by a resource template factory.</summary>
     internal string? ResourceLookup { get; set; }
 
@@ -283,7 +286,7 @@ internal sealed class AttributeEmitter
     /// <param name="type">The qualified runtime type.</param>
     /// <param name="variable">The owning C# variable.</param>
     /// <param name="template">True inside a template factory.</param>
-    internal void Emit(XElement element, XAttribute attribute, string type, string variable, bool template)
+    internal void Emit(XamlElement element, XamlAttribute attribute, string type, string variable, bool template)
     {
         var name = attribute.Name.LocalName;
         ValidatePasswordAttribute(element, attribute);
@@ -295,7 +298,7 @@ internal sealed class AttributeEmitter
             return;
         }
 
-        if (attribute.Name.Namespace != XNamespace.None)
+        if (attribute.Name.Namespace != XamlNamespace.None)
         {
             EmitCustomAttachedProperty(this, attribute, variable, template);
             return;
@@ -356,7 +359,7 @@ internal sealed class AttributeEmitter
     /// <param name="attribute">The owner-qualified attached attribute.</param>
     /// <param name="variable">The target object.</param>
     /// <param name="template">Whether the target belongs to template content.</param>
-    private static void EmitCustomAttachedProperty(AttributeEmitter emitter, XAttribute attribute, string variable, bool template)
+    private static void EmitCustomAttachedProperty(AttributeEmitter emitter, XamlAttribute attribute, string variable, bool template)
     {
         if (!attribute.Name.NamespaceName.StartsWith("clr-namespace:", StringComparison.Ordinal))
         {
@@ -396,7 +399,7 @@ internal sealed class AttributeEmitter
     /// <param name="owner">The attached owner type.</param>
     /// <param name="property">The attached property name.</param>
     /// <returns>Whether the attribute was a supported markup extension.</returns>
-    private static bool TryEmitCustomAttachedMarkup(AttributeEmitter emitter, XAttribute attribute, string variable, bool template, string target, string owner, string property)
+    private static bool TryEmitCustomAttachedMarkup(AttributeEmitter emitter, XamlAttribute attribute, string variable, bool template, string target, string owner, string property)
     {
         if (StaticMemberMarkup.TryParse(attribute, emitter._syntax, out var staticMember))
         {
@@ -441,7 +444,7 @@ internal sealed class AttributeEmitter
     /// <param name="target">The attached dependency-property identity.</param>
     /// <param name="owner">The attached owner type.</param>
     /// <param name="property">The attached property name.</param>
-    private static void EmitCustomAttachedLiteral(AttributeEmitter emitter, XAttribute attribute, string variable, bool template, string target, string owner, string property)
+    private static void EmitCustomAttachedLiteral(AttributeEmitter emitter, XamlAttribute attribute, string variable, bool template, string target, string owner, string property)
     {
         emitter.UsesCustomLiteralConverter = true;
         var converter = $"global::RPF.Xaml.Generated.XamlLiteralConverter.Convert({variable}, static rpfTarget => {owner}.Get{property}(rpfTarget), " +
@@ -475,7 +478,7 @@ internal sealed class AttributeEmitter
     /// <param name="variable">The target object.</param>
     /// <param name="template">Whether the target belongs to template content.</param>
     /// <param name="target">The attached dependency-property identity.</param>
-    private static void EmitCustomAttachedStaticResource(AttributeEmitter emitter, XAttribute attribute, string variable, bool template, string target)
+    private static void EmitCustomAttachedStaticResource(AttributeEmitter emitter, XamlAttribute attribute, string variable, bool template, string target)
     {
         var key = XamlSyntax.Quote(emitter.ResourceKey(attribute));
         var lookup = emitter.ResourceLookup is { } dictionary ? $"{dictionary}[{key}]" : $"{variable}.FindResource({key})";
@@ -518,9 +521,9 @@ internal sealed class AttributeEmitter
     /// <summary>Resolves known UniformGrid properties directly to their dependency-property fields.</summary>
     /// <param name="attribute">The source binding attribute.</param>
     /// <returns>The dependency-property expression or CLR property name.</returns>
-    private static string BindingTarget(XAttribute attribute) =>
+    private static string BindingTarget(XamlAttribute attribute) =>
         attribute.Name.LocalName is "Rows" or "Columns" or "FirstColumn" &&
-        attribute.Parent?.Name == XName.Get("UniformGrid", "http://schemas.microsoft.com/winfx/2006/xaml/presentation")
+        attribute.Parent?.Name == XamlName.Get("UniformGrid", "http://schemas.microsoft.com/winfx/2006/xaml/presentation")
             ? $"global::System.Windows.Controls.Primitives.UniformGrid.{attribute.Name.LocalName}Property"
             : BindingTarget(attribute.Name.LocalName);
 
@@ -529,7 +532,7 @@ internal sealed class AttributeEmitter
     /// <param name="variable">The target visual variable.</param>
     /// <param name="template">Whether the target belongs to a template.</param>
     /// <returns>Whether an attached property was emitted.</returns>
-    private bool EmitAttachedProperty(XAttribute attribute, string variable, bool template) =>
+    private bool EmitAttachedProperty(XamlAttribute attribute, string variable, bool template) =>
         EmitInputScope(attribute, variable, template) ||
         EmitPanelLayout(attribute, variable, template) || EmitGridCell(attribute, variable) ||
         EmitKeyboardNavigation(attribute, variable, template) || EmitFocusManager(attribute, variable, template) ||
@@ -540,7 +543,7 @@ internal sealed class AttributeEmitter
     /// <param name="variable">The target dependency object.</param>
     /// <param name="template">Whether this value belongs to a template.</param>
     /// <returns>Whether the attribute specified an input scope.</returns>
-    private bool EmitInputScope(XAttribute attribute, string variable, bool template)
+    private bool EmitInputScope(XamlAttribute attribute, string variable, bool template)
     {
         if (attribute.Name.LocalName != "InputMethod.InputScope")
         {
@@ -557,7 +560,7 @@ internal sealed class AttributeEmitter
     /// <param name="variable">The target element.</param>
     /// <param name="template">Whether the target belongs to a template.</param>
     /// <returns>Whether this is a logical-focus property.</returns>
-    private bool EmitFocusManager(XAttribute attribute, string variable, bool template)
+    private bool EmitFocusManager(XamlAttribute attribute, string variable, bool template)
     {
         var name = attribute.Name.LocalName;
         if (!name.StartsWith(FocusManagerPrefix, StringComparison.Ordinal))
@@ -595,7 +598,7 @@ internal sealed class AttributeEmitter
     /// <param name="variable">The target element.</param>
     /// <param name="template">Whether the target belongs to a template.</param>
     /// <returns>Whether this is a keyboard-navigation property.</returns>
-    private bool EmitKeyboardNavigation(XAttribute attribute, string variable, bool template)
+    private bool EmitKeyboardNavigation(XamlAttribute attribute, string variable, bool template)
     {
         var name = attribute.Name.LocalName;
         if (!name.StartsWith(KeyboardNavigationPrefix, StringComparison.Ordinal))
@@ -626,7 +629,7 @@ internal sealed class AttributeEmitter
     /// <summary>Rejects binding and live resource markup for PasswordBox's CLR password property.</summary>
     /// <param name="element">The owning visual.</param>
     /// <param name="attribute">The original source attribute.</param>
-    private void ValidatePasswordAttribute(XElement element, XAttribute attribute)
+    private void ValidatePasswordAttribute(XamlElement element, XamlAttribute attribute)
     {
         if (attribute.Name.LocalName != "Password" || element.Name.LocalName != "PasswordBox")
         {
@@ -646,7 +649,7 @@ internal sealed class AttributeEmitter
     /// <summary>Rejects every assignment form for the derived read-only header state.</summary>
     /// <param name="attribute">The original source attribute.</param>
     /// <param name="type">The resolved runtime owner type.</param>
-    private void ValidateHeaderedItemsAttribute(XAttribute attribute, string type)
+    private void ValidateHeaderedItemsAttribute(XamlAttribute attribute, string type)
     {
         if (type != "global::System.Windows.Controls.HeaderedItemsControl" || attribute.Name.LocalName != "HasHeader")
         {
@@ -661,7 +664,7 @@ internal sealed class AttributeEmitter
     /// <param name="variable">The visual target.</param>
     /// <param name="template">Whether the target belongs to a template.</param>
     /// <returns>Whether this is a tooltip service setting.</returns>
-    private bool EmitToolTipSetting(XAttribute attribute, string variable, bool template)
+    private bool EmitToolTipSetting(XamlAttribute attribute, string variable, bool template)
     {
         var name = attribute.Name.LocalName;
         if (!name.StartsWith(ToolTipServicePrefix, StringComparison.Ordinal))
@@ -694,7 +697,7 @@ internal sealed class AttributeEmitter
     /// <param name="variable">The target variable.</param>
     /// <param name="template">Whether this is template content.</param>
     /// <returns>Whether markup was emitted.</returns>
-    private bool EmitMarkup(XAttribute attribute, string type, string variable, bool template)
+    private bool EmitMarkup(XamlAttribute attribute, string type, string variable, bool template)
     {
         if (StaticMemberMarkup.TryParse(attribute, _syntax, out var staticMember))
         {
@@ -729,7 +732,7 @@ internal sealed class AttributeEmitter
     /// <param name="variable">The target visual variable.</param>
     /// <param name="template">Whether the target belongs to a template.</param>
     /// <returns>Whether a panel layout attribute was emitted.</returns>
-    private bool EmitPanelLayout(XAttribute attribute, string variable, bool template)
+    private bool EmitPanelLayout(XamlAttribute attribute, string variable, bool template)
     {
         var name = attribute.Name.LocalName;
         if (!IsPanelLayout(name))
@@ -757,7 +760,7 @@ internal sealed class AttributeEmitter
     /// <param name="attribute">The source attribute.</param>
     /// <param name="variable">The target variable.</param>
     /// <returns>Whether the attribute is a cell coordinate.</returns>
-    private bool EmitGridCell(XAttribute attribute, string variable)
+    private bool EmitGridCell(XamlAttribute attribute, string variable)
     {
         var name = attribute.Name.LocalName;
         if (name is not ("Grid.Row" or "Grid.Column" or "Grid.RowSpan" or "Grid.ColumnSpan"))
@@ -775,7 +778,7 @@ internal sealed class AttributeEmitter
     /// <param name="attribute">The source attribute.</param>
     /// <param name="variable">The target variable.</param>
     /// <returns>Whether the attribute supplies text-search metadata.</returns>
-    private bool EmitSearchMetadata(XAttribute attribute, string variable)
+    private bool EmitSearchMetadata(XamlAttribute attribute, string variable)
     {
         var property = attribute.Name.LocalName switch
         {
@@ -797,7 +800,7 @@ internal sealed class AttributeEmitter
     /// <param name="variable">The target variable.</param>
     /// <param name="template">Whether the policy belongs to a template.</param>
     /// <returns>Whether the attribute supplies a scrolling policy.</returns>
-    private bool EmitScrollPolicy(XAttribute attribute, string variable, bool template)
+    private bool EmitScrollPolicy(XamlAttribute attribute, string variable, bool template)
     {
         var property = attribute.Name.LocalName switch
         {
@@ -823,7 +826,7 @@ internal sealed class AttributeEmitter
     /// <param name="attribute">The binding attribute.</param>
     /// <param name="variable">The target variable.</param>
     /// <param name="template">Whether the attribute belongs to a template.</param>
-    private void EmitTemplateBinding(XAttribute attribute, string variable, bool template) =>
+    private void EmitTemplateBinding(XamlAttribute attribute, string variable, bool template) =>
         EmitTemplateBinding(attribute, variable, template, BindingTarget(attribute.Name.LocalName));
 
     /// <summary>Emits a property binding to an explicit dependency-property target.</summary>
@@ -831,7 +834,7 @@ internal sealed class AttributeEmitter
     /// <param name="variable">The target variable.</param>
     /// <param name="template">Whether the attribute belongs to a template.</param>
     /// <param name="target">The dependency-property identity expression.</param>
-    private void EmitTemplateBinding(XAttribute attribute, string variable, bool template, string target)
+    private void EmitTemplateBinding(XamlAttribute attribute, string variable, bool template, string target)
     {
         const string TemplateBindingPrefix = "{TemplateBinding ";
         if (!template || !attribute.Value.EndsWith('}'))
@@ -857,7 +860,7 @@ internal sealed class AttributeEmitter
     /// <param name="variable">The target visual variable.</param>
     /// <param name="name">The source property name.</param>
     /// <param name="template">Whether the attribute belongs to a template.</param>
-    private void EmitScalar(XAttribute attribute, string type, string variable, string name, bool template)
+    private void EmitScalar(XamlAttribute attribute, string type, string variable, string name, bool template)
     {
         if (name == "IsKeyboardFocused")
         {
@@ -879,7 +882,7 @@ internal sealed class AttributeEmitter
     /// <param name="attribute">The literal attribute.</param>
     /// <param name="variable">The application-defined target.</param>
     /// <param name="name">The CLR property name.</param>
-    private void EmitCustomScalar(XAttribute attribute, string variable, string name)
+    private void EmitCustomScalar(XamlAttribute attribute, string variable, string name)
     {
         if (!XamlSyntax.IsIdentifier(name))
         {
@@ -898,7 +901,7 @@ internal sealed class AttributeEmitter
     /// <param name="type">The element's runtime type.</param>
     /// <param name="variable">The element's C# variable.</param>
     /// <param name="template">True inside a template factory.</param>
-    private void EmitLanguage(XAttribute attribute, string type, string variable, bool template)
+    private void EmitLanguage(XamlAttribute attribute, string type, string variable, bool template)
     {
         var name = attribute.Name.LocalName;
         if (name is "Class" or "Key")
@@ -919,7 +922,7 @@ internal sealed class AttributeEmitter
     /// <param name="type">The named runtime type.</param>
     /// <param name="variable">The constructed object.</param>
     /// <param name="template">Whether this name belongs to a template instance.</param>
-    private void EmitName(XAttribute attribute, string type, string variable, bool template)
+    private void EmitName(XamlAttribute attribute, string type, string variable, bool template)
     {
         if (attribute.Parent is { } element && element.Attribute(XamlSyntax.Language + "Name") is not null &&
             element.Attribute("Name") is not null)
@@ -957,7 +960,7 @@ internal sealed class AttributeEmitter
     /// <param name="attribute">The click handler attribute.</param>
     /// <param name="variable">The sender visual's variable.</param>
     /// <param name="eventName">The event member name.</param>
-    private void EmitEvent(XAttribute attribute, string variable, string eventName)
+    private void EmitEvent(XamlAttribute attribute, string variable, string eventName)
     {
         if (!XamlSyntax.IsIdentifier(attribute.Value))
         {
@@ -974,9 +977,9 @@ internal sealed class AttributeEmitter
     /// <param name="type">The owning type.</param>
     /// <param name="variable">The owning variable.</param>
     /// <param name="template">Whether the variable belongs to a template factory.</param>
-    private void EmitResource(XAttribute attribute, string type, string variable, bool template)
+    private void EmitResource(XamlAttribute attribute, string type, string variable, bool template)
     {
-        var browserSource = attribute.Name.LocalName == SourcePropertyName && attribute.Parent?.Name == XName.Get("WebBrowser", PresentationNamespace);
+        var browserSource = attribute.Name.LocalName == SourcePropertyName && attribute.Parent?.Name == XamlName.Get("WebBrowser", PresentationNamespace);
         var key = ResourceKey(attribute);
         if (attribute.Value.StartsWith(DynamicResourcePrefix, StringComparison.Ordinal))
         {
@@ -1000,7 +1003,7 @@ internal sealed class AttributeEmitter
     /// <summary>Validates and returns a resource markup key.</summary>
     /// <param name="attribute">The resource attribute.</param>
     /// <returns>The resource key.</returns>
-    private string ResourceKey(XAttribute attribute)
+    private string ResourceKey(XamlAttribute attribute)
     {
         var prefix = attribute.Value.StartsWith(DynamicResourcePrefix, StringComparison.Ordinal)
             ? DynamicResourcePrefix
@@ -1017,7 +1020,7 @@ internal sealed class AttributeEmitter
     /// <param name="attribute">The resource markup attribute.</param>
     /// <param name="prefix">The resource markup prefix.</param>
     /// <returns>The validated string resource key.</returns>
-    private string ResourceKey(XAttribute attribute, string prefix)
+    private string ResourceKey(XamlAttribute attribute, string prefix)
     {
         var key = attribute.Value[prefix.Length..^1].Trim();
         if (key.Length == 0 || key.Contains('{', StringComparison.Ordinal))
@@ -1034,7 +1037,7 @@ internal sealed class AttributeEmitter
     /// <param name="variable">The owning variable.</param>
     /// <param name="template">Whether the variable belongs to a template factory.</param>
     /// <param name="key">The resource key.</param>
-    private void EmitStaticResource(XAttribute attribute, string type, string variable, bool template, string key)
+    private void EmitStaticResource(XamlAttribute attribute, string type, string variable, bool template, string key)
     {
         var property = attribute.Name.LocalName;
         var valueType = ResourceValueType(attribute);
@@ -1065,12 +1068,11 @@ internal sealed class AttributeEmitter
     /// <summary>Maps resource assignments to their CLR types.</summary>
     /// <param name="attribute">The resource attribute.</param>
     /// <returns>The fully qualified cast type.</returns>
-    private string ResourceValueType(XAttribute attribute)
+    private string ResourceValueType(XamlAttribute attribute)
     {
         var name = attribute.Name.LocalName;
         var element = attribute.Parent?.Name;
-        if (name == SourcePropertyName && element?.NamespaceName == PresentationNamespace &&
-            element.LocalName is "MediaElement" or "WebBrowser")
+        if (name == SourcePropertyName && element is { NamespaceName: PresentationNamespace, LocalName: "MediaElement" or "WebBrowser" })
         {
             return "global::System.Uri";
         }
@@ -1085,7 +1087,7 @@ internal sealed class AttributeEmitter
     /// <param name="attribute">The binding attribute.</param>
     /// <param name="variable">The bound visual's variable.</param>
     /// <param name="template">Whether the binding belongs to a template.</param>
-    private void EmitBinding(XAttribute attribute, string variable, bool template) =>
+    private void EmitBinding(XamlAttribute attribute, string variable, bool template) =>
         EmitBinding(attribute, variable, template, BindingTarget(attribute));
 
     /// <summary>Emits a parsed binding expression for an explicit target identity.</summary>
@@ -1093,7 +1095,7 @@ internal sealed class AttributeEmitter
     /// <param name="variable">The bound visual's variable.</param>
     /// <param name="template">Whether the binding belongs to template content.</param>
     /// <param name="target">The dependency-property identity or CLR property name.</param>
-    private void EmitBinding(XAttribute attribute, string variable, bool template, string target)
+    private void EmitBinding(XamlAttribute attribute, string variable, bool template, string target)
     {
         var lookup = ResourceLookup is { } dictionary
             ? $"{dictionary}[{{0}}]"

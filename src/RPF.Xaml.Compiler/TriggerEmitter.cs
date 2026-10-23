@@ -45,7 +45,7 @@ internal sealed class TriggerEmitter
     /// <param name="owner">The owning style or template.</param>
     /// <param name="target">The target type.</param>
     /// <param name="names">The optional template name map.</param>
-    internal void Emit(XElement element, string dictionary, string owner, string target, Dictionary<string, string>? names)
+    internal void Emit(XamlElement element, string dictionary, string owner, string target, Dictionary<string, string>? names)
     {
         _resources.ValidateAttributes(element, []);
         foreach (var trigger in element.Elements())
@@ -60,7 +60,7 @@ internal sealed class TriggerEmitter
     /// <param name="owner">The collection owner.</param>
     /// <param name="target">The target type.</param>
     /// <param name="names">The optional template name map.</param>
-    private void EmitTrigger(XElement trigger, string dictionary, string owner, string target, Dictionary<string, string>? names)
+    private void EmitTrigger(XamlElement trigger, string dictionary, string owner, string target, Dictionary<string, string>? names)
     {
         var kind = trigger.Name.LocalName;
         if (kind is not ("Trigger" or "DataTrigger" or "MultiTrigger" or "MultiDataTrigger"))
@@ -96,7 +96,7 @@ internal sealed class TriggerEmitter
     /// <param name="target">The default property owner.</param>
     /// <param name="names">The optional template element name map.</param>
     /// <returns>The source element's declared type or the default owner.</returns>
-    private string ResolveSourceTarget(XElement trigger, string variable, string target, Dictionary<string, string>? names)
+    private string ResolveSourceTarget(XamlElement trigger, string variable, string target, Dictionary<string, string>? names)
     {
         var sourceName = trigger.Attribute(SourceNameAttribute);
         if (sourceName is null)
@@ -122,7 +122,7 @@ internal sealed class TriggerEmitter
     /// <param name="data">Whether conditions use bindings.</param>
     /// <param name="multi">Whether this trigger permits conditions.</param>
     /// <returns>The number of conditions.</returns>
-    private int EmitChildren(XElement trigger, string dictionary, string variable, string target, Dictionary<string, string>? names, bool data, bool multi)
+    private int EmitChildren(XamlElement trigger, string dictionary, string variable, string target, Dictionary<string, string>? names, bool data, bool multi)
     {
         var kind = trigger.Name.LocalName;
         var conditionCount = 0;
@@ -158,7 +158,7 @@ internal sealed class TriggerEmitter
     /// <param name="target">The target type.</param>
     /// <param name="data">Whether conditions use bindings.</param>
     /// <returns>The condition count.</returns>
-    private int EmitConditions(XElement element, string dictionary, string variable, string target, bool data)
+    private int EmitConditions(XamlElement element, string dictionary, string variable, string target, bool data)
     {
         _resources.ValidateAttributes(element, []);
         var count = 0;
@@ -184,7 +184,7 @@ internal sealed class TriggerEmitter
     /// <param name="target">The default dependency property owner.</param>
     /// <param name="data">Whether this is a binding comparison.</param>
     /// <returns>The assignment expressions.</returns>
-    private string Comparison(XElement element, string dictionary, string target, bool data)
+    private string Comparison(XamlElement element, string dictionary, string target, bool data)
     {
         var value = Required(element, ValueAttribute);
         if (data)
@@ -210,7 +210,7 @@ internal sealed class TriggerEmitter
         string literal;
         try
         {
-            literal = new AttributeValues(_syntax).Parse(new(name, value.Value));
+            literal = new AttributeValues(_syntax).Parse(new XamlAttribute { Name = name, Value = value.Value });
         }
         catch (InvalidDataException)
         {
@@ -224,7 +224,7 @@ internal sealed class TriggerEmitter
     /// <param name="element">The declaration.</param>
     /// <param name="name">The required attribute name.</param>
     /// <returns>The source attribute.</returns>
-    private XAttribute Required(XElement element, string name) => element.Attribute(name) ?? throw _syntax.Error(element, $"{element.Name.LocalName} requires {name}.");
+    private XamlAttribute Required(XamlElement element, string name) => element.Attribute(name) ?? throw _syntax.Error(element, $"{element.Name.LocalName} requires {name}.");
 
     /// <summary>Appends a generated statement.</summary>
     /// <param name="statement">The generated statement.</param>

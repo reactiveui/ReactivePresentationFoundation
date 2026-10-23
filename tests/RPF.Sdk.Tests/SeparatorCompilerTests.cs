@@ -11,7 +11,7 @@ public sealed class SeparatorCompilerTests
     [Test]
     public async Task SeparatorAcceptsAnExplicitTemplate()
     {
-        var element = XElement.Parse("""
+        var element = XamlDocument.Parse("""
             <Separator xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" Height="8">
               <Separator.Template><ControlTemplate><Border Height="2" Background="Gray" /></ControlTemplate></Separator.Template>
             </Separator>

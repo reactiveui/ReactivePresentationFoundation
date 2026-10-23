@@ -32,7 +32,7 @@ public sealed class TextBoxCharacterCasingCompilerTests
     [Arguments("0, 2", "Upper")]
     public async Task LiteralEmitsTypedAssignment(string casing, string expected)
     {
-        var element = XElement.Parse($"""
+        var element = XamlDocument.Parse($"""
             <TextBox xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" CharacterCasing="{casing}" Text="Mixed" />
             """);
         var emitter = new XamlEmitter(new(SourcePage));
@@ -56,7 +56,7 @@ public sealed class TextBoxCharacterCasingCompilerTests
     [Arguments("1, 2")]
     public async Task UndefinedLiteralProducesDiagnostic(string casing)
     {
-        var element = XElement.Parse($"""
+        var element = XamlDocument.Parse($"""
             <TextBox xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" CharacterCasing="{casing}" />
             """);
         var emitter = new XamlEmitter(new(SourcePage));
@@ -68,7 +68,7 @@ public sealed class TextBoxCharacterCasingCompilerTests
     [Test]
     public async Task ResourceBindingStyleAndTemplateAssignmentsUseTypedProperty()
     {
-        var element = XElement.Parse("""
+        var element = XamlDocument.Parse("""
             <UserControl xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
               <UserControl.Resources>
                 <Style x:Key="CasingStyle" TargetType="TextBox"><Setter Property="CharacterCasing" Value="upper" /></Style>

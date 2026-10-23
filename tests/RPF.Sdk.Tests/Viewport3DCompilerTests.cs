@@ -290,7 +290,7 @@ public sealed partial class Viewport3DCompilerTests
             position = markup.IndexOf('>');
         }
 
-        var element = XElement.Parse(markup.Insert(position, Declarations), LoadOptions.SetLineInfo);
+        var element = XamlDocument.Parse(markup.Insert(position, Declarations));
         var emitter = new XamlEmitter(new(ScenePage));
         var error = await Assert.That(() => emitter.Emit(element, null, false)).Throws<InvalidDataException>();
         ArgumentNullException.ThrowIfNull(error);
@@ -303,7 +303,7 @@ public sealed partial class Viewport3DCompilerTests
     [Test]
     public async Task NamedSceneTemplateObjectsReportUnsupportedNameScope()
     {
-        var element = XElement.Parse($"<ModelVisual3D xmlns=\"{PresentationNamespace}\" xmlns:x=\"http://schemas.microsoft.com/winfx/2006/xaml\" x:Name=\"Visual\" />");
+        var element = XamlDocument.Parse($"<ModelVisual3D xmlns=\"{PresentationNamespace}\" xmlns:x=\"http://schemas.microsoft.com/winfx/2006/xaml\" x:Name=\"Visual\" />");
         var emitter = new XamlEmitter(new(ScenePage));
         var error = await Assert.That(() => emitter.Emit(element, null, true)).Throws<InvalidDataException>();
         ArgumentNullException.ThrowIfNull(error);
@@ -316,7 +316,7 @@ public sealed partial class Viewport3DCompilerTests
     public async Task PresentationCoreClrNamespaceUsesTypedSceneEmitter()
     {
         const string Media3DNamespace = "clr-namespace:System.Windows.Media.Media3D;assembly=PresentationCore";
-        var element = XElement.Parse(
+        var element = XamlDocument.Parse(
             $$"""
             <media3d:MeshGeometry3D xmlns:media3d="{{Media3DNamespace}}"
                                         Positions="0,0,0 1,0,0 0,1,0"
@@ -337,7 +337,7 @@ public sealed partial class Viewport3DCompilerTests
     [Test]
     public async Task SameLocalNameInCustomClrNamespaceDoesNotUseSceneEmitter()
     {
-        var element = XElement.Parse("<custom:ModelVisual3D xmlns:custom=\"clr-namespace:CustomScene\" />");
+        var element = XamlDocument.Parse("<custom:ModelVisual3D xmlns:custom=\"clr-namespace:CustomScene\" />");
 
         await Assert.That(SceneTypes.IsScene(element)).IsFalse();
         await Assert.That(XamlTypes.IsCustomClrElement(element)).IsTrue();

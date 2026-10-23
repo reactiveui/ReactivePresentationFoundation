@@ -11,7 +11,7 @@ public sealed class ListBoxCompilerTests
     [Test]
     public async Task ListMarkupAcceptsSelectionAndExplicitContainers()
     {
-        var element = XElement.Parse("""
+        var element = XamlDocument.Parse("""
             <ListBox xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                      SelectionMode="Extended" SelectedIndex="{Binding ActiveIndex, Mode=TwoWay}">
               <ListBoxItem IsSelected="True" Selected="OnSelected" Unselected="OnUnselected"><TextBlock Text="First" /></ListBoxItem>

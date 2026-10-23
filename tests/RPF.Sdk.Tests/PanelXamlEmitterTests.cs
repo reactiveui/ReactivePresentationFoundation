@@ -11,7 +11,7 @@ public sealed class PanelXamlEmitterTests
     [Test]
     public async Task ClippingEmitsLiteralsBindingsAndTemplateValues()
     {
-        var root = XElement.Parse("""
+        var root = XamlDocument.Parse("""
             <Canvas xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" ClipToBounds="True">
               <Border ClipToBounds="{Binding IsClipped}" />
             </Canvas>
@@ -23,7 +23,7 @@ public sealed class PanelXamlEmitterTests
         await Assert.That(generated).Contains("SetBinding(\"ClipToBounds\",");
 
         var template = new XamlEmitter(new("ClippingTemplate.xaml"));
-        var templateRoot = XElement.Parse("""
+        var templateRoot = XamlDocument.Parse("""
             <Border xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" ClipToBounds="False" />
             """);
         _ = template.Emit(templateRoot, null, true);
@@ -35,7 +35,7 @@ public sealed class PanelXamlEmitterTests
     [Test]
     public async Task CanvasEmitsChildrenAndAttachedOffsets()
     {
-        var root = XElement.Parse("""
+        var root = XamlDocument.Parse("""
             <Canvas xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation">
               <Border Canvas.Left="-10" Canvas.Top="5.5" Canvas.Right="20" Canvas.Bottom="NaN" />
             </Canvas>
@@ -56,7 +56,7 @@ public sealed class PanelXamlEmitterTests
     [Test]
     public async Task DockPanelEmitsChildrenDockAndLastChildFill()
     {
-        var root = XElement.Parse("""
+        var root = XamlDocument.Parse("""
             <DockPanel xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" LastChildFill="False">
               <Border DockPanel.Dock="Right" />
             </DockPanel>
@@ -75,7 +75,7 @@ public sealed class PanelXamlEmitterTests
     [Test]
     public async Task CanvasBindingUsesAttachedDependencyProperty()
     {
-        var root = XElement.Parse("""
+        var root = XamlDocument.Parse("""
             <Canvas xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation">
               <Border Canvas.Left="{Binding Offset}" />
             </Canvas>
@@ -90,7 +90,7 @@ public sealed class PanelXamlEmitterTests
     [Test]
     public async Task CanvasBindingEmitsElementNameSource()
     {
-        var root = XElement.Parse("""
+        var root = XamlDocument.Parse("""
             <Canvas xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation">
               <Border Canvas.Left="{Binding Width, ElementName = DockLeft }" />
             </Canvas>
@@ -112,11 +112,9 @@ public sealed class PanelXamlEmitterTests
     [Arguments("{Binding Width, ElementName=DockLeft, Source=Other}")]
     public async Task CanvasBindingRejectsInvalidElementNameSource(string markup)
     {
-        var root = new XElement(
-            XName.Get("Canvas", "http://schemas.microsoft.com/winfx/2006/xaml/presentation"),
-            new XElement(
-                XName.Get("Border", "http://schemas.microsoft.com/winfx/2006/xaml/presentation"),
-                new XAttribute("Canvas.Left", markup)));
+        var escaped = System.Security.SecurityElement.Escape(markup);
+        var root = XamlDocument.Parse(
+            $"<Canvas xmlns=\"http://schemas.microsoft.com/winfx/2006/xaml/presentation\"><Border Canvas.Left=\"{escaped}\" /></Canvas>");
         var emitter = new XamlEmitter(new("InvalidCanvasElementName.xaml"));
         await Assert.That(() => emitter.Emit(root, null, false)).Throws<InvalidDataException>();
     }
@@ -126,7 +124,7 @@ public sealed class PanelXamlEmitterTests
     [Test]
     public async Task CanvasTemplateBindingUsesAttachedDependencyProperty()
     {
-        var root = XElement.Parse("""
+        var root = XamlDocument.Parse("""
             <Canvas xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation">
               <Border Canvas.Top="{Binding Offset}" />
             </Canvas>
@@ -141,7 +139,7 @@ public sealed class PanelXamlEmitterTests
     [Test]
     public async Task PanelTemplateLiteralsUseTemplateValues()
     {
-        var root = XElement.Parse("""
+        var root = XamlDocument.Parse("""
             <DockPanel xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" LastChildFill="True">
               <Border DockPanel.Dock="Bottom" Canvas.Top="3" />
             </DockPanel>

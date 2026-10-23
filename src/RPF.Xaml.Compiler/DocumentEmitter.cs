@@ -40,7 +40,7 @@ internal sealed class DocumentEmitter(XamlSyntax syntax, XamlEmitter emitter)
     /// <param name="variable">The owning variable.</param>
     /// <param name="template">Whether it belongs to a template.</param>
     /// <returns>Whether the owner is a document container.</returns>
-    internal bool EmitChildren(XElement element, string variable, bool template)
+    internal bool EmitChildren(XamlElement element, string variable, bool template)
     {
         if (element.Name.LocalName == "Run")
         {
@@ -66,7 +66,7 @@ internal sealed class DocumentEmitter(XamlSyntax syntax, XamlEmitter emitter)
     /// <param name="variable">The owning variable.</param>
     /// <param name="template">Whether it belongs to a template.</param>
     /// <returns>Whether the property is document content.</returns>
-    internal bool EmitProperty(XElement element, string variable, bool template)
+    internal bool EmitProperty(XamlElement element, string variable, bool template)
     {
         var parts = element.Name.LocalName.Split('.');
         if (!Members.TryGetValue(parts[0], out var member) || (member != parts[1] && member != $"{parts[1]}.Add"))
@@ -93,13 +93,13 @@ internal sealed class DocumentEmitter(XamlSyntax syntax, XamlEmitter emitter)
     /// <param name="variable">The owning variable.</param>
     /// <param name="member">The default child member.</param>
     /// <param name="template">Whether it belongs to a template.</param>
-    private void EmitNode(XNode node, string variable, string member, bool template)
+    private void EmitNode(XamlNode node, string variable, string member, bool template)
     {
-        if (node is XText text && member == "Inlines.Add")
+        if (node is XamlText text && member == "Inlines.Add")
         {
             EmitInlineText(text, variable);
         }
-        else if (node is XElement child)
+        else if (node is XamlElement child)
         {
             if (child.Name.LocalName.Contains('.', StringComparison.Ordinal))
             {
@@ -117,7 +117,7 @@ internal sealed class DocumentEmitter(XamlSyntax syntax, XamlEmitter emitter)
     /// <param name="variable">The owning variable.</param>
     /// <param name="member">The child member.</param>
     /// <param name="template">Whether it belongs to a template.</param>
-    private void Attach(XElement child, string variable, string member, bool template)
+    private void Attach(XamlElement child, string variable, string member, bool template)
     {
         var nested = emitter.Emit(child, null, template);
         _ = emitter.Statements.AppendLine(member.EndsWith(".Add", StringComparison.Ordinal)
@@ -128,7 +128,7 @@ internal sealed class DocumentEmitter(XamlSyntax syntax, XamlEmitter emitter)
     /// <summary>Compiles literal text inside an inline collection.</summary>
     /// <param name="text">The source text.</param>
     /// <param name="variable">The owning variable.</param>
-    private void EmitInlineText(XText text, string variable)
+    private void EmitInlineText(XamlText text, string variable)
     {
         if (text.Value.Length == 0 || (string.IsNullOrWhiteSpace(text.Value) && text.Value.Contains('\n')))
         {
@@ -141,7 +141,7 @@ internal sealed class DocumentEmitter(XamlSyntax syntax, XamlEmitter emitter)
     /// <summary>Compiles a run's direct text, rejecting duplicate content.</summary>
     /// <param name="element">The run element.</param>
     /// <param name="variable">The run variable.</param>
-    private void EmitRunText(XElement element, string variable)
+    private void EmitRunText(XamlElement element, string variable)
     {
         if (element.HasElements)
         {

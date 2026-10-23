@@ -11,7 +11,7 @@ public sealed class FocusManagerCompilerTests
     [Test]
     public async Task ScopeAndFocusVisualResourcesCompile()
     {
-        var root = XElement.Parse("""
+        var root = XamlDocument.Parse("""
             <UserControl xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                          xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
               <UserControl.Resources>
@@ -44,7 +44,7 @@ public sealed class FocusManagerCompilerTests
     [Test]
     public async Task FocusedElementBindingPreservesInputOwner()
     {
-        var root = XElement.Parse("""
+        var root = XamlDocument.Parse("""
             <UserControl xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation">
               <StackPanel>
                 <FocusManager.FocusedElement><Binding Path="RememberedTarget" /></FocusManager.FocusedElement>

@@ -9,7 +9,7 @@ internal sealed partial class XamlEmitter
     /// <summary>Recognizes an explicitly selected single-child slot without allocating an iterator delegate.</summary>
     /// <param name="element">The actual source content owner.</param>
     /// <returns>Whether its source selects a Child property.</returns>
-    private static bool HasExplicitChild(XElement element)
+    private static bool HasExplicitChild(XamlElement element)
     {
         foreach (var child in element.Elements())
         {
@@ -27,7 +27,7 @@ internal sealed partial class XamlEmitter
     /// <param name="parent">The actual source owner.</param>
     /// <param name="owner">The property's declaring local name.</param>
     /// <returns>Whether the source directly addresses its own supported slot.</returns>
-    private static bool IsDirectChildOwner(XElement property, XElement parent, string owner) =>
+    private static bool IsDirectChildOwner(XamlElement property, XamlElement parent, string owner) =>
         property.Name.Namespace == parent.Name.Namespace && owner == parent.Name.LocalName &&
         (XamlTypes.IsCustomClrElement(parent) || ChildTypes.Contains(owner));
 
@@ -36,7 +36,7 @@ internal sealed partial class XamlEmitter
     /// <param name="variable">Its actual owner.</param>
     /// <param name="template">Whether it belongs to a template.</param>
     /// <returns>Whether a specialized property was emitted.</returns>
-    private bool EmitSpecializedProperty(XElement child, string variable, bool template)
+    private bool EmitSpecializedProperty(XamlElement child, string variable, bool template)
     {
         if (new CommandElementEmitter(_syntax, this).EmitProperty(child, variable))
         {
@@ -69,7 +69,7 @@ internal sealed partial class XamlEmitter
     /// <param name="variable">The receiving object variable.</param>
     /// <param name="template">Whether the property belongs to template content.</param>
     /// <returns>Whether a binding property element was emitted.</returns>
-    private bool EmitBindingProperty(XElement child, string variable, bool template) =>
+    private bool EmitBindingProperty(XamlElement child, string variable, bool template) =>
         new MultiBindingElementEmitter(_syntax, this).EmitProperty(child, variable, template) ||
         new BindingElementEmitter(_syntax, this).EmitProperty(child, variable, template);
 
@@ -78,7 +78,7 @@ internal sealed partial class XamlEmitter
     /// <param name="variable">Its actual generated variable.</param>
     /// <param name="template">Whether the content belongs to a template.</param>
     /// <returns>Whether the application's content contract was selected.</returns>
-    private bool EmitMarkupChildren(XElement element, string variable, bool template)
+    private bool EmitMarkupChildren(XamlElement element, string variable, bool template)
     {
         if (!XamlTypes.IsCustomClrElement(element) && !IsCanonicalContentMarkupOwner(element))
         {
@@ -87,11 +87,11 @@ internal sealed partial class XamlEmitter
 
         foreach (var node in element.Nodes())
         {
-            if (node is XElement child)
+            if (node is XamlElement child)
             {
                 EmitCustomChild(child, variable, template);
             }
-            else if (node is XText text && (node is XCData || !string.IsNullOrWhiteSpace(text.Value)))
+            else if (node is XamlText text && (text.IsCData || !string.IsNullOrWhiteSpace(text.Value)))
             {
                 _ = Statements.AppendLine(CultureInfo.InvariantCulture, $"((global::System.Windows.Markup.IAddChild){variable}).AddText({XamlSyntax.Quote(text.Value)});");
             }
@@ -104,7 +104,7 @@ internal sealed partial class XamlEmitter
     /// <param name="child">The next source child.</param>
     /// <param name="variable">The owning application object.</param>
     /// <param name="template">Whether the child belongs to a template.</param>
-    private void EmitCustomChild(XElement child, string variable, bool template)
+    private void EmitCustomChild(XamlElement child, string variable, bool template)
     {
         if (child.Name.LocalName.EndsWith(".Resources", StringComparison.Ordinal))
         {
@@ -123,7 +123,7 @@ internal sealed partial class XamlEmitter
 
     /// <summary>Rejects repeated writes to a known or explicitly selected single visual slot.</summary>
     /// <param name="element">The actual content owner.</param>
-    private void ValidateChildAssignments(XElement element)
+    private void ValidateChildAssignments(XamlElement element)
     {
         if (!HasExplicitChild(element) && (XamlTypes.IsCustomClrElement(element) || !ChildTypes.Contains(element.Name.LocalName)))
         {
@@ -149,7 +149,7 @@ internal sealed partial class XamlEmitter
     /// <param name="variable">The actual generated owner.</param>
     /// <param name="template">Whether its child belongs to a template.</param>
     /// <returns>Whether a Child property was emitted.</returns>
-    private bool EmitChildProperty(XElement property, string variable, bool template)
+    private bool EmitChildProperty(XamlElement property, string variable, bool template)
     {
         var parts = property.Name.LocalName.Split('.');
         if (parts[1] != "Child")
@@ -164,7 +164,7 @@ internal sealed partial class XamlEmitter
 
         foreach (var node in property.Nodes())
         {
-            if (node is XText text && !string.IsNullOrWhiteSpace(text.Value))
+            if (node is XamlText text && !string.IsNullOrWhiteSpace(text.Value))
             {
                 throw _syntax.Error(text, "A Child property cannot contain text.");
             }
@@ -181,7 +181,7 @@ internal sealed partial class XamlEmitter
     /// <param name="variable">The actual generated variable.</param>
     /// <param name="owner">The source declaring type name.</param>
     /// <returns>The validated direct or canonical-typed property target.</returns>
-    private string ChildPropertyTarget(XElement property, string variable, string owner)
+    private string ChildPropertyTarget(XamlElement property, string variable, string owner)
     {
         var parent = property.Parent ?? throw _syntax.Error(property, "A Child property requires an owning element.");
         if (IsDirectChildOwner(property, parent, owner))

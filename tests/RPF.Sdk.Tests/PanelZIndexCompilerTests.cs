@@ -11,7 +11,7 @@ public sealed class PanelZIndexCompilerTests
     [Test]
     public async Task SignedIndicesEmitAttachedAccessors()
     {
-        var element = XElement.Parse("""
+        var element = XamlDocument.Parse("""
             <Grid xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation">
               <Border Panel.ZIndex="1"/><Border Panel.ZIndex="-2147483648"/>
             </Grid>
@@ -29,7 +29,7 @@ public sealed class PanelZIndexCompilerTests
     [Test]
     public async Task BindingAndResourcePreserveAttachedOwner()
     {
-        var element = XElement.Parse("""
+        var element = XamlDocument.Parse("""
             <Grid xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation">
               <Border Panel.ZIndex="{Binding Layer}"/>
               <Border Panel.ZIndex="{DynamicResource Layer}"/>
@@ -48,7 +48,7 @@ public sealed class PanelZIndexCompilerTests
     [Test]
     public async Task TemplateIndicesUseTemplateStorage()
     {
-        var element = XElement.Parse("""
+        var element = XamlDocument.Parse("""
             <Grid xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation">
               <Border Panel.ZIndex="-1"/>
               <Border Panel.ZIndex="{Binding Layer}"/>

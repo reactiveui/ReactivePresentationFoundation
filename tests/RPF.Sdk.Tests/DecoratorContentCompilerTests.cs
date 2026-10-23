@@ -108,7 +108,7 @@ public sealed class DecoratorContentCompilerTests
     /// <returns>The real emitted construction statements.</returns>
     private static string Emit(string markup)
     {
-        var document = XElement.Parse($"<Grid xmlns=\"{XamlTypes.PresentationNamespace}\" xmlns:local=\"clr-namespace:DecoratorContentFixture\">{markup}</Grid>", LoadOptions.SetLineInfo);
+        var document = XamlDocument.Parse($"<Grid xmlns=\"{XamlTypes.PresentationNamespace}\" xmlns:local=\"clr-namespace:DecoratorContentFixture\">{markup}</Grid>");
         using var children = document.Elements().GetEnumerator();
         if (!children.MoveNext())
         {

@@ -11,7 +11,7 @@ public sealed class UniformGridXamlTests
     [Test]
     public async Task UniformGridEmitsDimensionsBindingAndChildren()
     {
-        var element = XElement.Parse("""
+        var element = XamlDocument.Parse("""
             <UniformGrid xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                          Rows="2" Columns="3" FirstColumn="1">
               <Border />
@@ -35,7 +35,7 @@ public sealed class UniformGridXamlTests
     [Test]
     public async Task UniformGridRowsBindingResolvesDependencyProperty()
     {
-        var element = XElement.Parse("""
+        var element = XamlDocument.Parse("""
             <UniformGrid xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                          Rows="{Binding RowCount}" />
             """);

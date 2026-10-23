@@ -18,7 +18,7 @@ internal sealed class SceneEmitter(XamlSyntax syntax, XamlEmitter emitter)
     /// <param name="element">The scene declaration.</param>
     /// <param name="dictionary">The ambient resource dictionary.</param>
     /// <returns>The generated scene variable.</returns>
-    internal string EmitResource(XElement element, string dictionary)
+    internal string EmitResource(XamlElement element, string dictionary)
     {
         var previous = emitter.ResourceLookup;
         emitter.ResourceLookup = dictionary;
@@ -38,7 +38,7 @@ internal sealed class SceneEmitter(XamlSyntax syntax, XamlEmitter emitter)
     /// <param name="variable">The generated object variable.</param>
     /// <param name="template">Whether it belongs to a framework template.</param>
     /// <returns>Whether the scene emitter handled this attribute.</returns>
-    internal bool EmitAttribute(XElement element, XAttribute attribute, string variable, bool template)
+    internal bool EmitAttribute(XamlElement element, XamlAttribute attribute, string variable, bool template)
     {
         if (!SceneTypes.IsScene(element) || (element.Name.LocalName == SceneTypes.ViewportType && attribute.Name.LocalName != "Camera"))
         {
@@ -51,7 +51,7 @@ internal sealed class SceneEmitter(XamlSyntax syntax, XamlEmitter emitter)
             return true;
         }
 
-        if (attribute.Name.Namespace != XNamespace.None)
+        if (attribute.Name.Namespace != XamlNamespace.None)
         {
             throw syntax.Error(attribute, "Namespaced scene attributes are not supported.");
         }
@@ -71,7 +71,7 @@ internal sealed class SceneEmitter(XamlSyntax syntax, XamlEmitter emitter)
     /// <param name="variable">The owning variable.</param>
     /// <param name="template">Whether it belongs to a template.</param>
     /// <returns>Whether it is a scene property.</returns>
-    internal bool EmitProperty(XElement element, string variable, bool template)
+    internal bool EmitProperty(XamlElement element, string variable, bool template)
     {
         if (element.Parent is not { } parent || !SceneTypes.IsScene(parent))
         {
@@ -110,7 +110,7 @@ internal sealed class SceneEmitter(XamlSyntax syntax, XamlEmitter emitter)
     /// <param name="variable">The generated owner.</param>
     /// <param name="template">Whether it belongs to a template.</param>
     /// <returns>Whether the owner is a scene object.</returns>
-    internal bool EmitChildren(XElement element, string variable, bool template)
+    internal bool EmitChildren(XamlElement element, string variable, bool template)
     {
         if (!SceneTypes.IsScene(element))
         {
@@ -148,11 +148,11 @@ internal sealed class SceneEmitter(XamlSyntax syntax, XamlEmitter emitter)
     /// <summary>Checks direct XML text without allocating a filtered LINQ iterator.</summary>
     /// <param name="element">The source declaration.</param>
     /// <returns>Whether it contains non-whitespace direct text.</returns>
-    private static bool HasValueText(XElement element)
+    private static bool HasValueText(XamlElement element)
     {
         foreach (var node in element.Nodes())
         {
-            if (node is not XText text || string.IsNullOrWhiteSpace(text.Value))
+            if (node is not XamlText text || string.IsNullOrWhiteSpace(text.Value))
             {
                 continue;
             }
@@ -170,7 +170,7 @@ internal sealed class SceneEmitter(XamlSyntax syntax, XamlEmitter emitter)
     /// <param name="property">The collection member.</param>
     /// <param name="template">Whether it belongs to a template.</param>
     /// <returns>Whether it is a visual children property.</returns>
-    private bool EmitVisualChildren(XElement element, string owner, string variable, string property, bool template)
+    private bool EmitVisualChildren(XamlElement element, string owner, string variable, string property, bool template)
     {
         if (property != ChildrenMember || owner is not (SceneTypes.ViewportType or "ModelVisual3D"))
         {
@@ -191,7 +191,7 @@ internal sealed class SceneEmitter(XamlSyntax syntax, XamlEmitter emitter)
     /// <param name="attribute">The language attribute.</param>
     /// <param name="variable">The generated object.</param>
     /// <param name="template">Whether it is inside a template.</param>
-    private void EmitLanguage(XElement element, XAttribute attribute, string variable, bool template)
+    private void EmitLanguage(XamlElement element, XamlAttribute attribute, string variable, bool template)
     {
         if (attribute.Name.LocalName is "Key" or "Class")
         {
@@ -215,7 +215,7 @@ internal sealed class SceneEmitter(XamlSyntax syntax, XamlEmitter emitter)
     /// <param name="element">The named scene declaration.</param>
     /// <param name="attribute">The validated name.</param>
     /// <param name="variable">The constructed scene object.</param>
-    private void EmitNamedObject(XElement element, XAttribute attribute, string variable)
+    private void EmitNamedObject(XamlElement element, XamlAttribute attribute, string variable)
     {
         if (!emitter.GeneratesClassFields)
         {
@@ -234,7 +234,7 @@ internal sealed class SceneEmitter(XamlSyntax syntax, XamlEmitter emitter)
     /// <param name="attribute">The source property.</param>
     /// <param name="type">The actual property type.</param>
     /// <returns>The typed dictionary lookup.</returns>
-    private string Resource(XElement element, XAttribute attribute, string type)
+    private string Resource(XamlElement element, XamlAttribute attribute, string type)
     {
         if (!attribute.Value.StartsWith(StaticPrefix, StringComparison.Ordinal) || !attribute.Value.EndsWith('}'))
         {
@@ -271,7 +271,7 @@ internal sealed class SceneEmitter(XamlSyntax syntax, XamlEmitter emitter)
     /// <param name="property">The member name.</param>
     /// <param name="type">The declared CLR type.</param>
     /// <param name="template">Whether it belongs to a template.</param>
-    private void EmitPropertyValue(XElement element, string variable, string property, string type, bool template)
+    private void EmitPropertyValue(XamlElement element, string variable, string property, string type, bool template)
     {
         if (!element.HasElements)
         {
@@ -299,9 +299,9 @@ internal sealed class SceneEmitter(XamlSyntax syntax, XamlEmitter emitter)
     /// <param name="expected">The declared target type.</param>
     /// <param name="template">Whether it belongs to a template.</param>
     /// <returns>The generated typed value variable.</returns>
-    private string Value(XElement element, string expected, bool template)
+    private string Value(XamlElement element, string expected, bool template)
     {
-        if (expected == "Brush" && element.Name == XName.Get("SolidColorBrush", SceneTypes.PresentationNamespace))
+        if (expected == "Brush" && element.Name == XamlName.Get("SolidColorBrush", SceneTypes.PresentationNamespace))
         {
             return new ResourceEmitter(syntax, emitter).EmitValue(element, emitter.ResourceLookup ?? "this.Resources");
         }
@@ -320,7 +320,7 @@ internal sealed class SceneEmitter(XamlSyntax syntax, XamlEmitter emitter)
     /// <param name="member">The collection member.</param>
     /// <param name="expected">The required item type.</param>
     /// <param name="template">Whether it belongs to a template.</param>
-    private void EmitItems(XElement element, string variable, string member, string expected, bool template)
+    private void EmitItems(XamlElement element, string variable, string member, string expected, bool template)
     {
         foreach (var child in element.Elements())
         {
@@ -334,7 +334,7 @@ internal sealed class SceneEmitter(XamlSyntax syntax, XamlEmitter emitter)
     /// <param name="member">The collection member or an empty string for collection objects.</param>
     /// <param name="expected">The required item type.</param>
     /// <param name="template">Whether it belongs to a template.</param>
-    private void Attach(XElement element, string variable, string member, string expected, bool template)
+    private void Attach(XamlElement element, string variable, string member, string expected, bool template)
     {
         var nested = Value(element, expected, template);
         var target = member.Length == 0 ? variable : $"{variable}.{member}";
@@ -344,7 +344,7 @@ internal sealed class SceneEmitter(XamlSyntax syntax, XamlEmitter emitter)
     /// <summary>Selects actual typed default collections rather than the framework UIElement child list.</summary>
     /// <param name="element">The owning declaration.</param>
     /// <returns>The collection member and required item type.</returns>
-    private (string Member, string Item) ChildCollection(XElement element)
+    private (string Member, string Item) ChildCollection(XamlElement element)
     {
         var name = element.Name.LocalName;
         if (name is SceneTypes.ViewportType or "ModelVisual3D")
@@ -367,15 +367,10 @@ internal sealed class SceneEmitter(XamlSyntax syntax, XamlEmitter emitter)
 
     /// <summary>Rejects attributes and stray text on explicit scene property nodes.</summary>
     /// <param name="element">The property declaration.</param>
-    private void ValidateProperty(XElement element)
+    private void ValidateProperty(XamlElement element)
     {
-        foreach (var attribute in element.Attributes())
+        if (!element.Attributes().IsEmpty)
         {
-            if (attribute.IsNamespaceDeclaration)
-            {
-                continue;
-            }
-
             throw syntax.Error(element, "Scene property elements do not accept attributes.");
         }
 
@@ -389,7 +384,7 @@ internal sealed class SceneEmitter(XamlSyntax syntax, XamlEmitter emitter)
 
     /// <summary>Rejects ambiguous numeric text instead of ignoring object children or overwriting scalar attributes.</summary>
     /// <param name="element">The value or collection declaration.</param>
-    private void ValidateValueContent(XElement element)
+    private void ValidateValueContent(XamlElement element)
     {
         if (!SceneTypes.AllowsText(element.Name.LocalName) || !HasValueText(element))
         {
@@ -406,11 +401,11 @@ internal sealed class SceneEmitter(XamlSyntax syntax, XamlEmitter emitter)
 
     /// <summary>Rejects scalar attributes on a text-valued declaration while retaining language metadata.</summary>
     /// <param name="element">The value or collection declaration.</param>
-    private void ValidateTextAttributes(XElement element)
+    private void ValidateTextAttributes(XamlElement element)
     {
         foreach (var attribute in element.Attributes())
         {
-            if (attribute.IsNamespaceDeclaration || attribute.Name.Namespace == XamlSyntax.Language)
+            if (attribute.Name.Namespace == XamlSyntax.Language)
             {
                 continue;
             }

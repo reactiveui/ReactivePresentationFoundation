@@ -164,5 +164,5 @@ public sealed class BindingPropertyElementCompilerTests
     /// <summary>Parses source text while retaining line information for compiler diagnostics.</summary>
     /// <param name="source">The XAML source.</param>
     /// <returns>The root element.</returns>
-    private static XElement Parse(string source) => XElement.Parse(source, LoadOptions.SetLineInfo);
+    private static XamlElement Parse(string source) => XamlDocument.Parse(source);
 }

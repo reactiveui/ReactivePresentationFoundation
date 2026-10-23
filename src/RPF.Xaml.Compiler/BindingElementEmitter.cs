@@ -8,10 +8,10 @@ namespace RPF.Xaml.Compiler;
 internal sealed class BindingElementEmitter
 {
     /// <summary>The canonical Binding element name.</summary>
-    private static readonly XName BindingName = XName.Get("Binding", XamlTypes.PresentationNamespace);
+    private static readonly XamlName BindingName = XamlName.Get("Binding", XamlTypes.PresentationNamespace);
 
     /// <summary>The canonical validation-rule collection property name.</summary>
-    private static readonly XName ValidationRulesName = XName.Get("Binding.ValidationRules", XamlTypes.PresentationNamespace);
+    private static readonly XamlName ValidationRulesName = XamlName.Get("Binding.ValidationRules", XamlTypes.PresentationNamespace);
 
     /// <summary>The built-in attached properties whose declared owner must be retained.</summary>
     private static readonly HashSet<string> AttachedBindingTargets =
@@ -55,7 +55,7 @@ internal sealed class BindingElementEmitter
     /// <param name="target">The bound element variable.</param>
     /// <param name="template">Whether the binding belongs to template content.</param>
     /// <returns>Whether the property contained a Binding object element.</returns>
-    internal bool EmitProperty(XElement property, string target, bool template)
+    internal bool EmitProperty(XamlElement property, string target, bool template)
     {
         if (property.Name.LocalName.EndsWith(".Resources", StringComparison.Ordinal))
         {
@@ -94,7 +94,7 @@ internal sealed class BindingElementEmitter
     /// <param name="allowKey">Whether the Binding is a keyed dictionary resource.</param>
     /// <param name="template">Whether rule objects belong to template content.</param>
     /// <returns>The generated Binding variable.</returns>
-    internal string EmitObject(XElement binding, string resourceLookup, bool allowKey, bool template)
+    internal string EmitObject(XamlElement binding, string resourceLookup, bool allowKey, bool template)
     {
         if (binding.Name != BindingName)
         {
@@ -102,7 +102,7 @@ internal sealed class BindingElementEmitter
         }
 
         _rules.ValidateWhitespace(binding, "Binding object elements cannot contain direct text.");
-        XElement? validationRules = null;
+        XamlElement? validationRules = null;
         foreach (var child in binding.Elements())
         {
             if (child.Name != ValidationRulesName)
@@ -155,7 +155,7 @@ internal sealed class BindingElementEmitter
     /// <param name="ownerQualifiedName">The source name, including an attached owner when present.</param>
     /// <param name="propertyName">The instance property name or original attribute name.</param>
     /// <returns>The canonical target used only for duplicate-assignment validation.</returns>
-    private static string AssignmentTarget(XElement owner, string ownerQualifiedName, string propertyName)
+    private static string AssignmentTarget(XamlElement owner, string ownerQualifiedName, string propertyName)
     {
         if (propertyName == "ToolTip" && !XamlTypes.IsCustomClrElement(owner))
         {
@@ -171,9 +171,9 @@ internal sealed class BindingElementEmitter
     /// <summary>Finds the sole Binding child without claiming unrelated property elements.</summary>
     /// <param name="property">The candidate property element.</param>
     /// <returns>The Binding child, or null when this emitter does not apply.</returns>
-    private XElement? FindBindingChild(XElement property)
+    private XamlElement? FindBindingChild(XamlElement property)
     {
-        XElement? binding = null;
+        XamlElement? binding = null;
         foreach (var candidate in property.Elements())
         {
             if (candidate.Name != BindingName)
@@ -195,7 +195,7 @@ internal sealed class BindingElementEmitter
     /// <summary>Requires the recognized Binding to be the only object value.</summary>
     /// <param name="property">The binding property element.</param>
     /// <param name="binding">The recognized Binding child.</param>
-    private void ValidateSoleChild(XElement property, XElement binding)
+    private void ValidateSoleChild(XamlElement property, XamlElement binding)
     {
         foreach (var candidate in property.Elements())
         {
@@ -213,13 +213,13 @@ internal sealed class BindingElementEmitter
         "Security",
         "SES1005",
         Justification = "Canonical WPF contract: duplicate XAML dependency-property names are public schema identifiers, not authentication material.")]
-    private void ValidateSingleAssignment(XElement property, string name)
+    private void ValidateSingleAssignment(XamlElement property, string name)
     {
         var parent = property.Parent ?? throw _syntax.Error(property, "A binding property element requires an owning element.");
         var bindingTarget = AssignmentTarget(parent, property.Name.LocalName, name);
         foreach (var attribute in parent.Attributes())
         {
-            if (!attribute.IsNamespaceDeclaration && AssignmentTarget(parent, attribute.Name.LocalName, attribute.Name.LocalName) == bindingTarget)
+            if (AssignmentTarget(parent, attribute.Name.LocalName, attribute.Name.LocalName) == bindingTarget)
             {
                 throw _syntax.Error(property, $"Property '{name}' cannot be assigned by both an attribute and a property element.");
             }

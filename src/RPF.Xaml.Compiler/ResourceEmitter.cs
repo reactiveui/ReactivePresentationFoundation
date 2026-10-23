@@ -74,7 +74,7 @@ internal sealed class ResourceEmitter
     /// <summary>Finds actual population operations while leaving all validation to the ordinary emission path.</summary>
     /// <param name="element">The dictionary or resource property block.</param>
     /// <returns>Whether successful emission writes Source, an entry, or a merged dictionary addition.</returns>
-    internal static bool HasDictionaryPopulation(XElement element)
+    internal static bool HasDictionaryPopulation(XamlElement element)
     {
         if (element.Attribute(SourcePropertyName) is not null)
         {
@@ -103,7 +103,7 @@ internal sealed class ResourceEmitter
     /// <param name="element">The dictionary or resource property.</param>
     /// <param name="variable">The stable dictionary population target.</param>
     /// <param name="lookup">The original live resource lookup expression, if different from the target.</param>
-    internal void EmitDictionary(XElement element, string variable, string? lookup = null)
+    internal void EmitDictionary(XamlElement element, string variable, string? lookup = null)
     {
         lookup ??= variable;
         ValidateAttributes(element, [SourcePropertyName], allowClass: true);
@@ -144,7 +144,7 @@ internal sealed class ResourceEmitter
     /// <param name="element">The value declaration.</param>
     /// <param name="dictionary">The resource lookup expression.</param>
     /// <returns>The value expression.</returns>
-    internal string EmitValue(XElement element, string dictionary)
+    internal string EmitValue(XamlElement element, string dictionary)
     {
         ValidateNamespace(element);
         var pageNameScope = _emitter.PageNameScope;
@@ -188,7 +188,7 @@ internal sealed class ResourceEmitter
     /// <param name="variable">The variable input.</param>
     /// <param name="target">The target input.</param>
     /// <param name="names">The optional template element name map.</param>
-    internal void EmitSetter(XElement setter, string dictionary, string variable, string target, Dictionary<string, string>? names = null)
+    internal void EmitSetter(XamlElement setter, string dictionary, string variable, string target, Dictionary<string, string>? names = null)
     {
         ValidateNamespace(setter);
         if (setter.Name.LocalName != "Setter")
@@ -209,23 +209,18 @@ internal sealed class ResourceEmitter
     /// <param name="element">The declaration.</param>
     /// <param name="allowed">Supported scalar attribute names.</param>
     /// <param name="allowClass">Whether dictionary class names are accepted.</param>
-    internal void ValidateAttributes(XElement element, string[] allowed, bool allowClass = false)
+    internal void ValidateAttributes(XamlElement element, string[] allowed, bool allowClass = false)
     {
         ValidateNamespace(element);
         foreach (var attribute in element.Attributes())
         {
-            if (attribute.IsNamespaceDeclaration)
-            {
-                continue;
-            }
-
             if (attribute.Name.Namespace == XamlSyntax.Language &&
                 (attribute.Name.LocalName == "Key" || (allowClass && attribute.Name.LocalName == "Class")))
             {
                 continue;
             }
 
-            if (attribute.Name.Namespace != XNamespace.None || !allowed.Contains(attribute.Name.LocalName, StringComparer.Ordinal))
+            if (attribute.Name.Namespace != XamlNamespace.None || !allowed.Contains(attribute.Name.LocalName, StringComparer.Ordinal))
             {
                 throw _syntax.Error(attribute, $"Unsupported resource attribute '{attribute.Name}'.");
             }
@@ -241,7 +236,7 @@ internal sealed class ResourceEmitter
     /// <param name="element">The descendant declaration.</param>
     /// <param name="root">The outer template visual root.</param>
     /// <returns>Whether the declaration is outside the root's template name scope.</returns>
-    private static bool IsNestedTemplateScope(XElement element, XElement root)
+    private static bool IsNestedTemplateScope(XamlElement element, XamlElement root)
     {
         for (var current = element; current != root; current = current.Parent!)
         {
@@ -259,13 +254,14 @@ internal sealed class ResourceEmitter
     /// <param name="element">The element input.</param>
     /// <param name="value">The value input.</param>
     /// <returns>The computed result.</returns>
-    private static string Key(XElement element, string value) => value.StartsWith("{x:Type ", StringComparison.Ordinal) ? $"typeof({XamlTypes.ResolveType(element, value)})" : XamlSyntax.Quote(value);
+    private static string Key(XamlElement element, string value) =>
+        value.StartsWith("{x:Type ", StringComparison.Ordinal) ? $"typeof({XamlTypes.ResolveType(element, value)})" : XamlSyntax.Quote(value);
 
     /// <summary>Rejects style writes while permitting trigger reads of computed header state.</summary>
     /// <param name="setter">The source declaration.</param>
     /// <param name="owner">The resolved dependency-property owner.</param>
     /// <param name="name">The property name.</param>
-    private void ValidateHeaderedItemsSetter(XElement setter, string owner, string name)
+    private void ValidateHeaderedItemsSetter(XamlElement setter, string owner, string name)
     {
         if (owner != "global::System.Windows.Controls.HeaderedItemsControl" || name != "HasHeader")
         {
@@ -280,8 +276,8 @@ internal sealed class ResourceEmitter
     /// <param name="target">The default property owner.</param>
     /// <param name="names">The optional template element name map.</param>
     /// <returns>The owner, property name, and optional target name.</returns>
-    private (string Owner, string Name, XAttribute? TargetName) ResolveSetterProperty(
-        XElement setter,
+    private (string Owner, string Name, XamlAttribute? TargetName) ResolveSetterProperty(
+        XamlElement setter,
         string target,
         Dictionary<string, string>? names)
     {
@@ -311,7 +307,7 @@ internal sealed class ResourceEmitter
     /// <summary>Emits validated merged resource dictionaries.</summary>
     /// <param name="element">The merged dictionary property.</param>
     /// <param name="variable">The containing dictionary.</param>
-    private void EmitMergedDictionaries(XElement element, string variable)
+    private void EmitMergedDictionaries(XamlElement element, string variable)
     {
         foreach (var dictionary in element.Elements())
         {
@@ -329,7 +325,7 @@ internal sealed class ResourceEmitter
     /// <param name="element">The element input.</param>
     /// <param name="dictionary">The dictionary input.</param>
     /// <returns>The computed result.</returns>
-    private string EmitStyle(XElement element, string dictionary)
+    private string EmitStyle(XamlElement element, string dictionary)
     {
         ValidateAttributes(element, [XamlEmitter.TargetTypeAttribute, "BasedOn"]);
         var variable = _emitter.NextVariable();
@@ -368,7 +364,7 @@ internal sealed class ResourceEmitter
     /// <param name="owner">The dependency-property owner.</param>
     /// <param name="name">The property name.</param>
     /// <returns>The computed result.</returns>
-    private string SetterValue(XElement setter, string dictionary, string owner, string name)
+    private string SetterValue(XamlElement setter, string dictionary, string owner, string name)
     {
         if (setter.Attribute(ValueAttribute) is not { } literal)
         {
@@ -390,14 +386,14 @@ internal sealed class ResourceEmitter
         };
         return literal.Value.StartsWith(StaticPrefix, StringComparison.Ordinal)
             ? Reference(setter, literal.Value, dictionary)
-            : _values.Parse(new(literalName, literal.Value));
+            : _values.Parse(new XamlAttribute { Name = literalName, Value = literal.Value });
     }
 
     /// <summary>Emits a template factory.</summary>
     /// <param name="element">The element input.</param>
     /// <param name="dictionary">The captured resource dictionary.</param>
     /// <returns>The computed result.</returns>
-    private string EmitTemplate(XElement element, string dictionary)
+    private string EmitTemplate(XamlElement element, string dictionary)
     {
         var variable = _emitter.NextVariable();
         Append($"var {variable} = new {XamlTypes.Resolve(element)} {{");
@@ -441,9 +437,9 @@ internal sealed class ResourceEmitter
     /// <summary>Finds the visual root while validating template property blocks.</summary>
     /// <param name="element">The template declaration.</param>
     /// <returns>The template visual root.</returns>
-    private XElement TemplateRoot(XElement element)
+    private XamlElement TemplateRoot(XamlElement element)
     {
-        XElement? root = null;
+        XamlElement? root = null;
         foreach (var child in element.Elements())
         {
             if (child.Name.LocalName == "ControlTemplate.Triggers" && element.Name.LocalName == "ControlTemplate")
@@ -465,7 +461,7 @@ internal sealed class ResourceEmitter
     /// <summary>Resolves the dependency property owners of named template visuals.</summary>
     /// <param name="root">The template visual root.</param>
     /// <returns>The template name-to-type map.</returns>
-    private Dictionary<string, string> TemplateNames(XElement root)
+    private Dictionary<string, string> TemplateNames(XamlElement root)
     {
         var names = new Dictionary<string, string>(StringComparer.Ordinal);
         foreach (var element in root.DescendantsAndSelf())
@@ -475,7 +471,7 @@ internal sealed class ResourceEmitter
                 continue;
             }
 
-            var literalName = element.Name != XName.Get("BindingGroup", XamlTypes.PresentationNamespace)
+            var literalName = element.Name != XamlName.Get("BindingGroup", XamlTypes.PresentationNamespace)
                 ? element.Attribute("Name")
                 : null;
             var name = element.Attribute(XamlSyntax.Language + "Name") ?? literalName;
@@ -491,11 +487,9 @@ internal sealed class ResourceEmitter
     /// <summary>Emits an ordinary keyed resource object.</summary>
     /// <param name="element">The element input.</param>
     /// <returns>The computed result.</returns>
-    private string EmitObject(XElement element)
+    private string EmitObject(XamlElement element)
     {
-        var clone = new XElement(element);
-        clone.Attribute(XamlSyntax.Language + "Key")?.Remove();
-        return _emitter.Emit(clone, null, false);
+        return _emitter.Emit(element.Clone(XamlSyntax.Language + "Key"), null, false);
     }
 
     /// <summary>Compiles a dictionary lookup.</summary>
@@ -503,7 +497,7 @@ internal sealed class ResourceEmitter
     /// <param name="value">The value input.</param>
     /// <param name="dictionary">The dictionary input.</param>
     /// <returns>The computed result.</returns>
-    private string Reference(XElement element, string value, string dictionary)
+    private string Reference(XamlElement element, string value, string dictionary)
     {
         const string Prefix = StaticPrefix;
         if (!value.StartsWith(Prefix, StringComparison.Ordinal) || !value.EndsWith('}'))
@@ -518,12 +512,12 @@ internal sealed class ResourceEmitter
     /// <param name="element">The element input.</param>
     /// <param name="name">The name input.</param>
     /// <returns>The computed result.</returns>
-    private string Required(XElement element, string name) => element.Attribute(name)?.Value ?? throw _syntax.Error(element, $"{element.Name.LocalName} requires {name}.");
+    private string Required(XamlElement element, string name) => element.Attribute(name)?.Value ?? throw _syntax.Error(element, $"{element.Name.LocalName} requires {name}.");
 
     /// <summary>Compiles a brush including its opacity.</summary>
     /// <param name="element">The brush declaration.</param>
     /// <returns>The constructed brush expression.</returns>
-    private string EmitBrush(XElement element)
+    private string EmitBrush(XamlElement element)
     {
         ValidateAttributes(element, [ColorName, OpacityName]);
         if (element.HasElements)
@@ -538,7 +532,7 @@ internal sealed class ResourceEmitter
     /// <summary>Compiles a keyed Color value without changing it into a brush.</summary>
     /// <param name="element">The color declaration.</param>
     /// <returns>The parsed color expression.</returns>
-    private string EmitColor(XElement element)
+    private string EmitColor(XamlElement element)
     {
         ValidateAttributes(element, []);
         if (element.HasElements)
@@ -553,14 +547,14 @@ internal sealed class ResourceEmitter
     /// <param name="element">The brush declaration.</param>
     /// <param name="dictionary">The live resource lookup expression.</param>
     /// <returns>The constructed brush variable.</returns>
-    private string EmitLinearGradientBrush(XElement element, string dictionary)
+    private string EmitLinearGradientBrush(XamlElement element, string dictionary)
     {
         ValidateAttributes(element, ["StartPoint", "EndPoint", "MappingMode", "SpreadMethod", "ColorInterpolationMode", OpacityName]);
         var variable = _emitter.NextVariable();
         Append($"var {variable} = new global::System.Windows.Media.LinearGradientBrush();");
         foreach (var attribute in element.Attributes())
         {
-            if (attribute.IsNamespaceDeclaration || attribute.Name.Namespace == XamlSyntax.Language)
+            if (attribute.Name.Namespace == XamlSyntax.Language)
             {
                 continue;
             }
@@ -599,7 +593,7 @@ internal sealed class ResourceEmitter
     /// <summary>Compiles a keyed DoubleAnimation with deterministic WPF timing literals.</summary>
     /// <param name="element">The animation declaration.</param>
     /// <returns>The constructed animation variable.</returns>
-    private string EmitDoubleAnimation(XElement element)
+    private string EmitDoubleAnimation(XamlElement element)
     {
         ValidateAttributes(
             element,
@@ -613,7 +607,7 @@ internal sealed class ResourceEmitter
         Append($"var {variable} = new global::System.Windows.Media.Animation.DoubleAnimation();");
         foreach (var attribute in element.Attributes())
         {
-            if (attribute.IsNamespaceDeclaration || attribute.Name.Namespace == XamlSyntax.Language)
+            if (attribute.Name.Namespace == XamlSyntax.Language)
             {
                 continue;
             }
@@ -639,7 +633,7 @@ internal sealed class ResourceEmitter
     /// <param name="element">The stop declaration.</param>
     /// <param name="brush">The receiving brush variable.</param>
     /// <param name="dictionary">The captured resource lookup expression.</param>
-    private void EmitGradientStop(XElement element, string brush, string dictionary)
+    private void EmitGradientStop(XamlElement element, string brush, string dictionary)
     {
         if (element.Name.LocalName != "GradientStop")
         {
@@ -656,7 +650,7 @@ internal sealed class ResourceEmitter
         Append($"var {variable} = new global::System.Windows.Media.GradientStop();");
         foreach (var attribute in element.Attributes())
         {
-            if (attribute.IsNamespaceDeclaration || attribute.Name.Namespace == XamlSyntax.Language)
+            if (attribute.Name.Namespace == XamlSyntax.Language)
             {
                 continue;
             }
@@ -671,7 +665,7 @@ internal sealed class ResourceEmitter
     /// <param name="attribute">The source property.</param>
     /// <param name="variable">The stop variable.</param>
     /// <param name="dictionary">The captured resource lookup expression.</param>
-    private void EmitGradientStopValue(XAttribute attribute, string variable, string dictionary)
+    private void EmitGradientStopValue(XamlAttribute attribute, string variable, string dictionary)
     {
         var property = attribute.Name.LocalName;
         var propertyIdentity = $"global::System.Windows.Media.GradientStop.{property}Property";
@@ -703,7 +697,7 @@ internal sealed class ResourceEmitter
     /// <param name="attribute">The markup-bearing attribute.</param>
     /// <param name="prefix">The expected extension prefix.</param>
     /// <returns>The resource key.</returns>
-    private string MarkupKey(XAttribute attribute, string prefix)
+    private string MarkupKey(XamlAttribute attribute, string prefix)
     {
         if (!attribute.Value.EndsWith('}'))
         {
@@ -719,7 +713,7 @@ internal sealed class ResourceEmitter
     /// <summary>Compiles a finite two-component Point literal.</summary>
     /// <param name="attribute">The point attribute.</param>
     /// <returns>The Point construction expression.</returns>
-    private string Point(XAttribute attribute)
+    private string Point(XamlAttribute attribute)
     {
         var parts = attribute.Value.Split(',');
         if (parts.Length != 2)
@@ -735,7 +729,7 @@ internal sealed class ResourceEmitter
     /// <param name="type">The media enum type name.</param>
     /// <param name="values">The accepted public names.</param>
     /// <returns>The qualified enum expression.</returns>
-    private string EnumValue(XAttribute attribute, string type, string[] values) => values.Contains(attribute.Value, StringComparer.Ordinal)
+    private string EnumValue(XamlAttribute attribute, string type, string[] values) => values.Contains(attribute.Value, StringComparer.Ordinal)
         ? $"global::System.Windows.Media.{type}.{attribute.Value}"
         : throw _syntax.Error(attribute, $"Unsupported {type} value.");
 
@@ -744,14 +738,14 @@ internal sealed class ResourceEmitter
     /// <param name="type">The animation enum type name.</param>
     /// <param name="values">The accepted public names.</param>
     /// <returns>The qualified enum expression.</returns>
-    private string AnimationEnumValue(XAttribute attribute, string type, string[] values) => values.Contains(attribute.Value, StringComparer.Ordinal)
+    private string AnimationEnumValue(XamlAttribute attribute, string type, string[] values) => values.Contains(attribute.Value, StringComparer.Ordinal)
         ? $"global::System.Windows.Media.Animation.{type}.{attribute.Value}"
         : throw _syntax.Error(attribute, $"Unsupported {type} value.");
 
     /// <summary>Compiles a strict Boolean literal.</summary>
     /// <param name="attribute">The Boolean attribute.</param>
     /// <returns>The lower-case C# literal.</returns>
-    private string BooleanValue(XAttribute attribute)
+    private string BooleanValue(XamlAttribute attribute)
     {
         if (!bool.TryParse(attribute.Value.Trim(), out var value))
         {
@@ -764,7 +758,7 @@ internal sealed class ResourceEmitter
     /// <summary>Compiles an invariant nonnegative Duration literal.</summary>
     /// <param name="attribute">The duration attribute.</param>
     /// <returns>The Duration expression.</returns>
-    private string DurationValue(XAttribute attribute)
+    private string DurationValue(XamlAttribute attribute)
     {
         var text = attribute.Value.Trim();
         return text is "Automatic" or "Forever"
@@ -775,7 +769,7 @@ internal sealed class ResourceEmitter
     /// <summary>Compiles an invariant repeat count, duration, or Forever literal.</summary>
     /// <param name="attribute">The repeat attribute.</param>
     /// <returns>The RepeatBehavior expression.</returns>
-    private string RepeatBehaviorValue(XAttribute attribute)
+    private string RepeatBehaviorValue(XamlAttribute attribute)
     {
         var text = attribute.Value.Trim();
         if (text == "Forever")
@@ -800,7 +794,7 @@ internal sealed class ResourceEmitter
     /// <summary>Compiles a positive finite scalar.</summary>
     /// <param name="attribute">The scalar attribute.</param>
     /// <returns>The invariant C# literal.</returns>
-    private string PositiveDouble(XAttribute attribute)
+    private string PositiveDouble(XamlAttribute attribute)
     {
         if (!double.TryParse(attribute.Value.Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out var value) || !double.IsFinite(value) || value <= 0)
         {
@@ -814,7 +808,7 @@ internal sealed class ResourceEmitter
     /// <param name="attribute">The timespan attribute.</param>
     /// <param name="allowNegative">Whether negative values are accepted.</param>
     /// <returns>The invariant TimeSpan expression.</returns>
-    private string TimeSpanValue(XAttribute attribute, bool allowNegative)
+    private string TimeSpanValue(XamlAttribute attribute, bool allowNegative)
     {
         if (!TimeSpan.TryParse(attribute.Value.Trim(), CultureInfo.InvariantCulture, out var value) || (!allowNegative && value < TimeSpan.Zero))
         {
@@ -827,13 +821,13 @@ internal sealed class ResourceEmitter
     /// <summary>Compiles a finite double literal.</summary>
     /// <param name="attribute">The source location.</param>
     /// <returns>The invariant double expression.</returns>
-    private string FiniteDouble(XAttribute attribute) => FiniteDouble(attribute, attribute.Value);
+    private string FiniteDouble(XamlAttribute attribute) => FiniteDouble(attribute, attribute.Value);
 
     /// <summary>Compiles a finite double component.</summary>
     /// <param name="attribute">The source location.</param>
     /// <param name="text">The numeric text.</param>
     /// <returns>The invariant double expression.</returns>
-    private string FiniteDouble(XAttribute attribute, string text)
+    private string FiniteDouble(XamlAttribute attribute, string text)
     {
         if (!double.TryParse(text.Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out var value) || !double.IsFinite(value))
         {
@@ -846,7 +840,7 @@ internal sealed class ResourceEmitter
     /// <summary>Compiles a language namespace string resource.</summary>
     /// <param name="element">The string declaration.</param>
     /// <returns>The string expression.</returns>
-    private string EmitString(XElement element)
+    private string EmitString(XamlElement element)
     {
         ValidateAttributes(element, []);
         if (element.HasElements)
@@ -859,7 +853,7 @@ internal sealed class ResourceEmitter
 
     /// <summary>Requires resource declarations to use their supported XML namespaces.</summary>
     /// <param name="element">The declaration.</param>
-    private void ValidateNamespace(XElement element)
+    private void ValidateNamespace(XamlElement element)
     {
         var expected = element.Name.LocalName == "String" ? XamlSyntax.Language.NamespaceName : "http://schemas.microsoft.com/winfx/2006/xaml/presentation";
         if (element.Name.NamespaceName == expected ||

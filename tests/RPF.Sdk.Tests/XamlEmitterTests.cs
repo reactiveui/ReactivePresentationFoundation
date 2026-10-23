@@ -11,7 +11,7 @@ public sealed class XamlEmitterTests
     [Test]
     public async Task ContentPresenterContentPropertyCreatesItsVisual()
     {
-        var root = XElement.Parse("""
+        var root = XamlDocument.Parse("""
             <ContentPresenter xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation">
               <ContentPresenter.Content><TextBlock Text="Hosted title" /></ContentPresenter.Content>
             </ContentPresenter>
@@ -29,7 +29,7 @@ public sealed class XamlEmitterTests
     [Test]
     public async Task ContentPropertyPreservesTemplateContext()
     {
-        var root = XElement.Parse("""
+        var root = XamlDocument.Parse("""
             <ContentPresenter xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation">
               <ContentPresenter.Content><TextBlock Text="{TemplateBinding Content}" /></ContentPresenter.Content>
             </ContentPresenter>
@@ -44,7 +44,7 @@ public sealed class XamlEmitterTests
     [Test]
     public async Task ContentPropertyRejectsMultipleVisuals()
     {
-        var root = XElement.Parse("""
+        var root = XamlDocument.Parse("""
             <ContentPresenter xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation">
               <ContentPresenter.Content><TextBlock Text="First" /><TextBlock Text="Second" /></ContentPresenter.Content>
             </ContentPresenter>

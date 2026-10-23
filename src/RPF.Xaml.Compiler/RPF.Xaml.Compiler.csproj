@@ -7,11 +7,11 @@
   </PropertyGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="RPF.Sdk.Tests" />
+    <InternalsVisibleTo Include="RPF.Designer.Host" />
     <Using Include="System.Globalization" />
     <Using Include="System.Text" />
     <Using Include="System.Text.Json" />
     <Using Include="System.Xml" />
-    <Using Include="System.Xml.Linq" />
   </ItemGroup>
 </Project>
 
