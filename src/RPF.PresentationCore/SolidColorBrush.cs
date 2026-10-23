@@ -3,6 +3,8 @@
 // See the LICENSE file in the project root for full license information.
 namespace System.Windows.Media;
 
+#nullable disable annotations
+
 /// <summary>Paints with a dependency-property color and inherited animated opacity.</summary>
 public sealed partial class SolidColorBrush : Brush
 {
@@ -53,6 +55,7 @@ public sealed partial class SolidColorBrush : Brush
     public new SolidColorBrush CloneCurrentValue() => (SolidColorBrush)base.CloneCurrentValue();
 
     /// <inheritdoc/>
+#nullable enable annotations
     internal override string ConvertToString(string? format, IFormatProvider? provider)
     {
         var color = Color;
@@ -68,6 +71,8 @@ public sealed partial class SolidColorBrush : Brush
         var blue = ToLinear(color.B).ToString(format, provider);
         return $"sc# {alpha}{separator}{red}{separator}{green}{separator}{blue}";
     }
+
+#nullable disable annotations
 
     /// <inheritdoc/>
     internal override bool CanSerializeToString() =>

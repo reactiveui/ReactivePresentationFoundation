@@ -3,6 +3,8 @@
 // See the LICENSE file in the project root for full license information.
 namespace System.Windows.Media;
 
+#nullable disable annotations
+
 /// <summary>Paints an area with a radial gradient defined by an ellipse and a gradient origin.</summary>
 public sealed class RadialGradientBrush : GradientBrush
 {

@@ -3,6 +3,8 @@
 // See the LICENSE file in the project root for full license information.
 namespace System.Windows.Media;
 
+#nullable disable annotations
+
 /// <summary>Defines common color-stop, mapping, spread, and interpolation behavior for gradient brushes.</summary>
 [System.Windows.Markup.ContentProperty(nameof(GradientStops))]
 public abstract class GradientBrush : Brush
@@ -86,7 +88,9 @@ public abstract class GradientBrush : Brush
     public new GradientBrush CloneCurrentValue() => (GradientBrush)base.CloneCurrentValue();
 
     /// <inheritdoc/>
+#nullable enable annotations
     internal override string ConvertToString(string? format, IFormatProvider? provider) => GetType().FullName!;
+#nullable disable annotations
 
     /// <summary>Creates the shared frozen empty metadata collection.</summary>
     /// <returns>The frozen empty prototype.</returns>
@@ -100,15 +104,21 @@ public abstract class GradientBrush : Brush
     /// <summary>Validates interpolation enum values.</summary>
     /// <param name="value">The requested value.</param>
     /// <returns>Whether the value is defined.</returns>
+#nullable enable annotations
     private static bool IsValidColorInterpolationMode(object? value) => value is ColorInterpolationMode.ScRgbLinearInterpolation or ColorInterpolationMode.SRgbLinearInterpolation;
+#nullable disable annotations
 
     /// <summary>Validates mapping enum values.</summary>
     /// <param name="value">The requested value.</param>
     /// <returns>Whether the value is defined.</returns>
+#nullable enable annotations
     private static bool IsValidMappingMode(object? value) => value is BrushMappingMode.Absolute or BrushMappingMode.RelativeToBoundingBox;
+#nullable disable annotations
 
     /// <summary>Validates spread enum values.</summary>
     /// <param name="value">The requested value.</param>
     /// <returns>Whether the value is defined.</returns>
+#nullable enable annotations
     private static bool IsValidSpreadMethod(object? value) => value is GradientSpreadMethod.Pad or GradientSpreadMethod.Reflect or GradientSpreadMethod.Repeat;
+#nullable disable annotations
 }

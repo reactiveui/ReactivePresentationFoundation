@@ -3,6 +3,8 @@
 // See the LICENSE file in the project root for full license information.
 namespace System.Windows.Media;
 
+#nullable disable annotations
+
 /// <summary>Paints an area by interpolating colors along a linear axis.</summary>
 public sealed class LinearGradientBrush : GradientBrush
 {
