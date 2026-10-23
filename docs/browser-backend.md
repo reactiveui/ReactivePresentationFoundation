@@ -1,12 +1,12 @@
 # Browser backend investigation
 
-RPF now has a partial portable `WebBrowser` implementation with a C# frontend and independently written Rust adapter around the external Servo engine. Linux evidence includes rendering, input, navigation, primitive scripting, independent views, retained tabs and popup adoption. Native Windows builds continue to use Microsoft WPF. See the [current completion assessment](browser-compatibility.md) and [provider deployment guide](../src/RPF.Browser.Servo/README.md) for verified behavior, deployment requirements and remaining gaps.
+RPF now has a partial portable `WebBrowser` implementation with a C# frontend and independently written adapter around the external Servo engine. The adapter now uses Native AOT C#; the dated Linux evidence below was collected with the original Rust adapter. Linux evidence includes rendering, input, navigation, primitive scripting, independent views, retained tabs and popup adoption. Native Windows builds continue to use Microsoft WPF. See the [current completion assessment](browser-compatibility.md) and [provider deployment guide](../src/RPF.Browser.Servo/README.md) for verified behavior, deployment requirements and remaining gaps.
 
 ## Historical investigation — 13 October 2026
 
 The investigation and initial checkpoints below describe their recorded source revisions. Statements about pending implementation or tests are historical; use the current assessment above to determine today's support. They do not establish complete WPF compatibility or engine support on untested platforms.
 
-The approved direction is an independently authored RPF C# control and Rust platform adapter around Servo as a separately licensed third-party dependency. Embedding Servo is not an independent implementation of the browser engine. RPF must retain the engine's notices and inventory the actual bundled dependencies before packaging it.
+The approved direction is an independently authored RPF C# control and versioned platform adapter around Servo as a separately licensed third-party dependency. Embedding Servo is not an independent implementation of the browser engine. RPF must retain the engine's notices and inventory the actual bundled dependencies before packaging it.
 
 Windows COM document interfaces, ActiveX hosting and HWND interoperability may remain Windows-only, as approved on 13 October 2026. Native Windows builds retain Microsoft WPF behavior. Portable navigation, rendering, keyboard/mouse input, history and scripting remain compatibility goals; Windows-only dependencies must receive specific build diagnostics.
 
@@ -57,7 +57,7 @@ Before packaging, inspect the resulting native closure and size, include applica
 
 ## Experimental adapter verification
 
-The independently written Rust adapter is in `native/rpf-servo`; `abi.md` defines its versioned boundary. The C# session in `src/RPF.Browser.Servo` composes RPF's reactive property store for requested URI, raw native load status and owned RGBA frames. It requires an externally supplied engine library. Both managed projects remain outside the default solution and are not packable; existing SDK packages do not include this prototype.
+The independently written adapter is in `native/rpf-servo`; `abi.md` defines its versioned boundary. The C# Native AOT replacement preserves this boundary; its migration and current validation status are recorded in [the migration report](rust-native-aot-migration.md). The C# session in `src/RPF.Browser.Servo` composes RPF's reactive property store for requested URI, raw native load status and owned RGBA frames. It requires an externally supplied engine library. The managed provider, its tests and the native adapter project are included in the solution; deployment still requires the separately supplied Servo engine.
 
 On 13 October 2026, the adapter built with strict Clippy on Windows and Linux without warnings. Each host passed **52 TUnit cases across .NET 8–11**, covering ABI layout, argument validation, real native failure paths, frame ownership and notification recovery. Those unit cases do not load an engine. A regression first reproduced twelve delivery failures; the fix retains undispatched notifications when an observer throws and defers screenshot errors until the remaining batch is delivered. Fresh coverage reports no missed lines in `ServoNotificationQueue.cs` or `ServoFrame.cs`; other defensive and platform paths remain incompletely covered.
 

@@ -1,8 +1,10 @@
 # Experimental RPF Servo adapter ABI v1
 
-This is an independently written adapter for the published Servo v0.7.0 C API and the guarded RPF engine extensions. The portable WebBrowser provider packages the first-party adapter; the engine remains an externally deployed, separately licensed dependency.
+This is an independently written Native AOT C# adapter for the published Servo v0.7.0 C API and the guarded RPF engine extensions. The portable WebBrowser provider packages the first-party adapter; the upstream Rust engine remains an externally deployed, separately licensed dependency.
 
-C# owns validation, observable state through RPF.Core/ReactiveUI.Primitives, UI scheduling and managed pixel lifetimes. Rust owns engine handles, callbacks, thread affinity and the native frame mailbox. No upstream implementation is copied into the adapter.
+The managed provider owns validation, observable state through RPF.Core/ReactiveUI.Primitives, UI scheduling and managed pixel lifetimes. The Native AOT adapter owns engine handles, callbacks, thread affinity and the native frame mailbox. The native exports, packet layouts and ABI version remain unchanged. No upstream implementation is copied into the adapter.
+
+Build the adapter on the target operating system with `dotnet run tools/BuildServoAdapter.cs`; it stages the existing platform-specific `rpf_servo` filename and a source/binary provenance manifest. Native AOT libraries must remain loaded for process lifetime. The original Rust adapter is retained only as a differential test oracle under `tests/fixtures/servo-adapter-rust`. Historical genuine-engine gates below used the Rust adapter; they do not establish genuine-engine execution of its C# replacement.
 
 ## Exports
 

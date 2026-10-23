@@ -14,26 +14,11 @@ var rid = System.Runtime.InteropServices.RuntimeInformation.RuntimeIdentifier;
 
 var sourceFingerprint = RPF.BuildTools.ServoAdapterProvenance.ComputeSourceFingerprint(root);
 
-var rustTarget = rid switch
-{
-    "win-x64" => "x86_64-pc-windows-msvc",
-    "win-arm64" => "aarch64-pc-windows-msvc",
-    "linux-x64" => "x86_64-unknown-linux-gnu",
-    "linux-arm64" => "aarch64-unknown-linux-gnu",
-    "osx-x64" => "x86_64-apple-darwin",
-    "osx-arm64" => "aarch64-apple-darwin",
-    _ => throw new PlatformNotSupportedException($"Unsupported adapter host: {rid}")
-};
+var filename = RPF.BuildTools.ServoAdapterProvenance.LibraryName(rid);
 
-var filename = rid switch
-{
-    "win-x64" or "win-arm64" => "rpf_servo.dll",
-    "linux-x64" or "linux-arm64" => "librpf_servo.so",
-    "osx-x64" or "osx-arm64" => "librpf_servo.dylib",
-    _ => throw new PlatformNotSupportedException($"Unsupported adapter host: {rid}")
-};
+var publishDirectory = Path.Combine(root, "artifacts", "servo-aot", rid);
 
-var start = new System.Diagnostics.ProcessStartInfo("cargo")
+var start = new System.Diagnostics.ProcessStartInfo("dotnet")
 {
     WorkingDirectory = root,
     UseShellExecute = false
@@ -72,12 +57,16 @@ if (OperatingSystem.IsWindows())
     }
 }
 
-foreach (var argument in new[] { "build", "--locked", "--manifest-path", "native/rpf-servo/Cargo.toml", "--release", "--target", rustTarget })
+foreach (var argument in new[]
+{
+    "publish", "native/rpf-servo/Rpf.Servo.csproj", "-c", "Release", "-r", rid,
+    "-o", publishDirectory, "-p:TreatWarningsAsErrors=true", "-maxcpucount:2", "-property:BuildInParallel=false"
+})
 {
     start.ArgumentList.Add(argument);
 }
 
-using var process = System.Diagnostics.Process.Start(start) ?? throw new InvalidOperationException("Cargo did not start.");
+using var process = System.Diagnostics.Process.Start(start) ?? throw new InvalidOperationException("Native AOT publication did not start.");
 
 const int BuildTimeoutMinutes = 20;
 
@@ -99,15 +88,11 @@ if (process.ExitCode != 0)
     return process.ExitCode;
 }
 
-var targetRoot = Environment.GetEnvironmentVariable("CARGO_TARGET_DIR");
-
-var target = targetRoot is null ? Path.Combine(root, "native", "rpf-servo", "target") : Path.GetFullPath(targetRoot, root);
-
 var destination = Path.Combine(root, "artifacts", "servo-native", rid);
 
 _ = Directory.CreateDirectory(destination);
 
-File.Copy(Path.Combine(target, rustTarget, "release", filename), Path.Combine(destination, filename), true);
+File.Copy(Path.Combine(publishDirectory, filename), Path.Combine(destination, filename), true);
 
 RPF.BuildTools.ServoAdapterProvenance.WriteManifest(root, destination, rid, sourceFingerprint);
 

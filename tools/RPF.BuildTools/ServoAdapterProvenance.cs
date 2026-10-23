@@ -41,7 +41,7 @@ public static class ServoAdapterProvenance
         _ => throw new ArgumentException($"Unsupported adapter RID: {rid}", nameof(rid))
     };
 
-    /// <summary>Fingerprints bounded crate inputs while excluding generated output directories.</summary>
+    /// <summary>Fingerprints bounded adapter and Native AOT build inputs, excluding generated outputs.</summary>
     /// <param name="repository">The repository root.</param>
     /// <returns>The normalized source digest.</returns>
     public static string ComputeSourceFingerprint(string repository)
@@ -162,13 +162,13 @@ public static class ServoAdapterProvenance
         Validate(destination, rid, sourceFingerprint);
     }
 
-    /// <summary>Collects bounded crate inputs.</summary>
+    /// <summary>Collects bounded adapter and repository build inputs.</summary>
     /// <param name="root">The repository root.</param>
     /// <returns>The normalized relative paths.</returns>
     private static List<string> SourceFiles(string root)
     {
         var crate = Path.Combine(root, "native", "rpf-servo");
-        foreach (var required in new[] { "Cargo.toml", "Cargo.lock", "src/lib.rs" })
+        foreach (var required in new[] { "Rpf.Servo.csproj", "src/Adapter.cs" })
         {
             if (!File.Exists(Path.Combine(crate, required)))
             {
@@ -177,6 +177,16 @@ public static class ServoAdapterProvenance
         }
 
         var files = new List<string>();
+        foreach (var required in new[] { "Directory.Build.props", "Directory.Build.targets", "Directory.Packages.props", "global.json" })
+        {
+            if (!File.Exists(Path.Combine(root, required)))
+            {
+                throw new InvalidDataException($"Adapter build input is missing: {required}");
+            }
+
+            files.Add(required);
+        }
+
         var pending = new Stack<string>();
         pending.Push(crate);
         var entries = 0;

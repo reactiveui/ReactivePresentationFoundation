@@ -16,7 +16,7 @@ Managed adapter packages and a six-RID window package do not supply or validate 
 
 ## Browser
 
-Deploy the external engine and its dependencies separately. Set `RPF_SERVO_ENGINE_PATH` to its absolute shared-library path. The current verified engine is Linux x64; building the Rust adapter for a RID does not establish engine execution on that RID.
+Deploy the external engine and its dependencies separately. Set `RPF_SERVO_ENGINE_PATH` to its absolute shared-library path. The current verified engine is Linux x64; building the adapter for a RID does not establish engine execution on that RID. The Native AOT C# adapter migration has separate validation requirements; see [the migration report](../rust-native-aot-migration.md).
 
 The [browser compatibility assessment](../browser-compatibility.md), [provider package](../../src/RPF.Browser.Servo/README.md) and [backend guide](../browser-backend.md) cover navigation/history, tabs and visible views, `InvokeScript`, pointer/keyboard input, controls over browser content, software WebGL/WebAudio and native popup adoption. Portable alert/confirm/prompt callbacks permit owner-thread responses; no default graphical dialog is supplied. Portable `Document`, non-null `ObjectForScripting`, complete dialog and security/failure behavior remain incomplete. Native WPF retains its COM/ActiveX browser behavior.
 

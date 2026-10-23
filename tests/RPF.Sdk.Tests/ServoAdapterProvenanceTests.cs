@@ -12,8 +12,11 @@ public sealed class ServoAdapterProvenanceTests
     /// <summary>The native source directory.</summary>
     private const string NativeDirectory = "native";
 
-    /// <summary>The adapter crate directory.</summary>
+    /// <summary>The adapter project directory.</summary>
     private const string AdapterDirectory = "rpf-servo";
+
+    /// <summary>A deterministic source mutation.</summary>
+    private const string SourceChange = "// changed\n";
 
     /// <summary>The fixture repository.</summary>
     private readonly string _root = Path.Combine(Path.GetTempPath(), "RPF", Guid.NewGuid().ToString("N"));
@@ -46,12 +49,12 @@ public sealed class ServoAdapterProvenanceTests
         await Assert.That(() => RPF.BuildTools.ServoAdapterProvenance.Validate(directory, WindowsX64Rid, Fingerprint())).Throws<InvalidDataException>();
     }
 
-    /// <summary>Rejects a source tree missing a required crate input.</summary>
+    /// <summary>Rejects a source tree missing a required NativeAOT input.</summary>
     /// <param name="input">The removed input.</param>
     /// <returns>The assertion task.</returns>
     [Test]
-    [Arguments("Cargo.lock")]
-    [Arguments("src/lib.rs")]
+    [Arguments("Rpf.Servo.csproj")]
+    [Arguments("src/Adapter.cs")]
     public async Task ComputeSourceFingerprintMissingInputRejectsAdapter(string input)
     {
         _ = CreateFixture(WindowsX64Rid);
@@ -59,19 +62,35 @@ public sealed class ServoAdapterProvenanceTests
         await Assert.That(() => Fingerprint()).Throws<InvalidDataException>();
     }
 
-    /// <summary>Rejects source and lock-file changes after an adapter build.</summary>
+    /// <summary>Rejects source and project-file changes after an adapter build.</summary>
     /// <param name="input">The modified source input.</param>
     /// <returns>The assertion task.</returns>
     [Test]
-    [Arguments("src/lib.rs")]
-    [Arguments("Cargo.lock")]
-    [Arguments("Cargo.toml")]
+    [Arguments("src/Adapter.cs")]
+    [Arguments("Rpf.Servo.csproj")]
+    [Arguments("Adapter.Extensions.cs")]
     [Arguments("engine-extension.rs")]
     public async Task ValidateStaleSourceRejectsAdapter(string input)
     {
         var directory = CreateFixture(WindowsX64Rid);
         RPF.BuildTools.ServoAdapterProvenance.WriteManifest(_root, directory, WindowsX64Rid, Fingerprint());
-        await File.AppendAllTextAsync(Path.Combine(_root, NativeDirectory, AdapterDirectory, input), "// changed\n");
+        await File.AppendAllTextAsync(Path.Combine(_root, NativeDirectory, AdapterDirectory, input), SourceChange);
+        await Assert.That(() => RPF.BuildTools.ServoAdapterProvenance.Validate(directory, WindowsX64Rid, Fingerprint())).Throws<InvalidDataException>();
+    }
+
+    /// <summary>Rejects a root configuration change that changes Native AOT compilation.</summary>
+    /// <param name="input">The changed build configuration.</param>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    [Arguments("Directory.Build.props")]
+    [Arguments("Directory.Build.targets")]
+    [Arguments("Directory.Packages.props")]
+    [Arguments("global.json")]
+    public async Task ValidateStaleBuildConfigurationRejectsAdapter(string input)
+    {
+        var directory = CreateFixture(WindowsX64Rid);
+        RPF.BuildTools.ServoAdapterProvenance.WriteManifest(_root, directory, WindowsX64Rid, Fingerprint());
+        await File.AppendAllTextAsync(Path.Combine(_root, input), SourceChange);
         await Assert.That(() => RPF.BuildTools.ServoAdapterProvenance.Validate(directory, WindowsX64Rid, Fingerprint())).Throws<InvalidDataException>();
     }
 
@@ -82,7 +101,7 @@ public sealed class ServoAdapterProvenanceTests
     {
         var directory = CreateFixture(WindowsX64Rid);
         var fingerprint = Fingerprint();
-        await File.AppendAllTextAsync(Path.Combine(_root, NativeDirectory, AdapterDirectory, "src", "lib.rs"), "// changed\n");
+        await File.AppendAllTextAsync(Path.Combine(_root, NativeDirectory, AdapterDirectory, "src", "Adapter.cs"), SourceChange);
         await Assert.That(() => RPF.BuildTools.ServoAdapterProvenance.WriteManifest(_root, directory, WindowsX64Rid, fingerprint)).Throws<InvalidDataException>();
     }
 
@@ -222,16 +241,21 @@ public sealed class ServoAdapterProvenanceTests
         return header;
     }
 
-    /// <summary>Creates a minimal adapter crate and one binary-header fixture.</summary>
+    /// <summary>Creates a minimal adapter project and one binary-header fixture.</summary>
     /// <param name="rid">The fixture RID.</param>
     /// <returns>The artifact directory.</returns>
     private string CreateFixture(string rid)
     {
         var crate = Path.Combine(_root, NativeDirectory, AdapterDirectory);
         _ = Directory.CreateDirectory(Path.Combine(crate, "src"));
-        foreach (var name in new[] { "Cargo.toml", "Cargo.lock", "src/lib.rs", "engine-extension.rs" })
+        foreach (var name in new[] { "Rpf.Servo.csproj", "src/Adapter.cs", "Adapter.Extensions.cs", "engine-extension.rs" })
         {
             File.WriteAllText(Path.Combine(crate, name), "// fixture\n");
+        }
+
+        foreach (var name in new[] { "Directory.Build.props", "Directory.Build.targets", "Directory.Packages.props", "global.json" })
+        {
+            File.WriteAllText(Path.Combine(_root, name), "// fixture\n");
         }
 
         var directory = Path.Combine(_root, "assets");

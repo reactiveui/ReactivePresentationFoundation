@@ -5,7 +5,7 @@
     <IsPackable>true</IsPackable>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <PackageReadmeFile>README.md</PackageReadmeFile>
-    <Description>Portable browser provider and first-party Rust adapter for an externally deployed, separately licensed Servo engine. Engine binaries are not included.</Description>
+    <Description>Portable browser provider and first-party Native AOT adapter for an externally deployed, separately licensed Servo engine. Engine binaries are not included.</Description>
     <RPFServoAdapterAssetsRoot Condition="'$(RPFServoAdapterAssetsRoot)' == ''">$(MSBuildThisFileDirectory)../../artifacts/servo-native</RPFServoAdapterAssetsRoot>
   </PropertyGroup>
   <ItemGroup>
