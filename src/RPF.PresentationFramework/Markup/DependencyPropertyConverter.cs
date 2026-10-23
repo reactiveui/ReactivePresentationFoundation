@@ -1,15 +1,19 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+// Adapted from dotnet/wpf at commit 4726a1a94599e1c2aa090f5326e2ca930f016c7d.
+// Licensed to the .NET Foundation under one or more agreements.
+// The .NET Foundation licenses this file to you under the MIT license.
 using System.ComponentModel;
 using System.Globalization;
+using System.Xaml;
 
 namespace System.Windows.Markup;
 
 #nullable disable annotations
 
-/// <summary>Converts qualified XAML property names to registered dependency property identities.</summary>
-/// <remarks>Ambient template and BAML property resolution are not implemented.</remarks>
+/// <summary>Converts XAML property names to registered dependency property identities.</summary>
+/// <remarks>Style target types are resolved from ambient XAML context. Template and BAML resolution are not implemented.</remarks>
 public sealed class DependencyPropertyConverter : TypeConverter
 {
     /// <inheritdoc/>
@@ -26,38 +30,86 @@ public sealed class DependencyPropertyConverter : TypeConverter
     {
         ArgumentNullException.ThrowIfNull(context);
         ArgumentNullException.ThrowIfNull(source);
-        if (source is DependencyProperty dependencyProperty)
-        {
-            return dependencyProperty;
-        }
-
-        if (source is string value)
-        {
-            value = value.Trim();
-            var separator = value.LastIndexOf('.');
-            if (separator >= 0)
-            {
-                var resolver = context.GetService(typeof(IXamlTypeResolver)) as IXamlTypeResolver;
-                var owner = resolver!.Resolve(value[..separator]);
-                if (owner is not null)
-                {
-                    var property = DependencyProperty.FromName(value[(separator + 1)..], owner);
-                    if (property is not null)
-                    {
-                        return property;
-                    }
-
-                    throw GetConvertFromException(source);
-                }
-            }
-        }
-
-        throw new NotSupportedException("Cannot convert the value in attribute 'Property' to object of type 'System.Windows.DependencyProperty'.");
+        return ResolveProperty(context, null, source) ?? throw GetConvertFromException(source);
     }
 
     /// <inheritdoc/>
     public override object ConvertTo(ITypeDescriptorContext context, CultureInfo culture, object value, Type destinationType) =>
         throw GetConvertToException(value, destinationType);
+
+    /// <summary>Resolves a dependency property from a qualified name or the ambient style target type.</summary>
+    /// <param name="serviceProvider">The XAML services used for type and ambient lookup.</param>
+    /// <param name="targetName">An optional template target name, currently unsupported.</param>
+    /// <param name="source">The dependency property or property name.</param>
+    /// <returns>The registered dependency property, or null when the name is not registered.</returns>
+    internal static DependencyProperty ResolveProperty(IServiceProvider serviceProvider, string targetName, object source)
+    {
+        ArgumentNullException.ThrowIfNull(source);
+        if (source is DependencyProperty dependencyProperty)
+        {
+            return dependencyProperty;
+        }
+
+        if (source is not string value)
+        {
+            throw CannotResolveProperty();
+        }
+
+        value = value.Trim();
+        var separator = value.LastIndexOf('.');
+        var owner = ResolveOwner(serviceProvider, value, separator);
+        if (owner is null && targetName is not null)
+        {
+            throw new NotSupportedException("Setter target-name resolution requires unsupported template ambient data.");
+        }
+
+        owner ??= ResolveAmbientOwner(serviceProvider);
+        var propertyName = value[(separator < 0 ? value.LastIndexOf(':') + 1 : separator + 1)..];
+        return owner is null ? throw CannotResolveProperty() : DependencyProperty.FromName(propertyName, owner);
+    }
+
+    /// <summary>Resolves the explicit owner of a qualified property name.</summary>
+    /// <param name="serviceProvider">The XAML services.</param>
+    /// <param name="value">The trimmed property name.</param>
+    /// <param name="separator">The last owner separator, or minus one.</param>
+    /// <returns>The explicit owner type, when present.</returns>
+    private static Type ResolveOwner(IServiceProvider serviceProvider, string value, int separator)
+    {
+        if (separator < 0)
+        {
+            return null;
+        }
+
+        var resolver = serviceProvider.GetService(typeof(IXamlTypeResolver)) as IXamlTypeResolver;
+        return resolver!.Resolve(value[..separator]);
+    }
+
+    /// <summary>Finds the nearest ambient style target type.</summary>
+    /// <param name="serviceProvider">The XAML services.</param>
+    /// <returns>The ambient target type, when available.</returns>
+    private static Type ResolveAmbientOwner(IServiceProvider serviceProvider)
+    {
+        if (serviceProvider?.GetService(typeof(IXamlSchemaContextProvider)) is not IXamlSchemaContextProvider schemaProvider ||
+            serviceProvider.GetService(typeof(IAmbientProvider)) is not IAmbientProvider ambientProvider)
+        {
+            throw CannotResolveProperty();
+        }
+
+        var styleType = schemaProvider.SchemaContext.GetXamlType(typeof(Style));
+        var targetTypeMember = styleType.GetMember(nameof(Style.TargetType));
+        var ambient = ambientProvider.GetFirstAmbientValue([styleType], targetTypeMember);
+        if (ambient is not null && ambient.Value is not Type)
+        {
+            throw CannotResolveProperty();
+        }
+
+        return ambient?.Value as Type;
+    }
+
+    /// <summary>Creates the canonical property conversion failure.</summary>
+    /// <returns>The conversion exception.</returns>
+    private static NotSupportedException CannotResolveProperty() =>
+        new("Cannot convert the value in attribute 'Property' to object of type 'System.Windows.DependencyProperty'.");
 }
 
 #nullable restore annotations

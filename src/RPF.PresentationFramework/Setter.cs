@@ -1,11 +1,32 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+// Adapted from dotnet/wpf at commit 4726a1a94599e1c2aa090f5326e2ca930f016c7d.
+// Licensed to the .NET Foundation under one or more agreements.
+// The .NET Foundation licenses this file to you under the MIT license.
+using System.ComponentModel;
+using System.Globalization;
+using System.Windows.Markup;
+
 namespace System.Windows;
 
 /// <summary>Assigns a dependency property through a style.</summary>
-public class Setter : SetterBase
+[Markup.XamlSetMarkupExtension(nameof(ReceiveMarkupExtension))]
+[Markup.XamlSetTypeConverter(nameof(ReceiveTypeConverter))]
+public class Setter : SetterBase, ISupportInitialize
 {
+    /// <summary>Retains the raw property name until type and target metadata are available.</summary>
+    private object? _unresolvedProperty;
+
+    /// <summary>Retains the raw value until the dependency property's converter is known.</summary>
+    private object? _unresolvedValue;
+
+    /// <summary>Retains the XAML services used to resolve both deferred assignments.</summary>
+    private ITypeDescriptorContext? _serviceProvider;
+
+    /// <summary>Retains the culture used to convert the deferred value.</summary>
+    private CultureInfo? _cultureInfoForTypeConverter;
+
     /// <summary>Initializes a new instance of the <see cref = "Setter"/> class.</summary>
     public Setter()
     {
@@ -29,7 +50,10 @@ public class Setter : SetterBase
         : this(property, value) => TargetName = targetName;
 
     /// <summary>Gets or sets the dependency property.</summary>
+    [Markup.Ambient]
+    [DefaultValue(null)]
     [MaybeNull]
+    [Localizability(LocalizationCategory.None, Modifiability = Modifiability.Unmodifiable, Readability = Readability.Unreadable)]
     public DependencyProperty Property
     {
         get;
@@ -48,6 +72,10 @@ public class Setter : SetterBase
     } = null!;
 
     /// <summary>Gets or sets the assigned value.</summary>
+    [Markup.DependsOn(nameof(Property))]
+    [Markup.DependsOn(nameof(TargetName))]
+    [Localizability(LocalizationCategory.None, Readability = Readability.Unreadable)]
+    [TypeConverter(typeof(SetterTriggerConditionValueConverter))]
     public object? Value
     {
         get;
@@ -65,6 +93,8 @@ public class Setter : SetterBase
     } = DependencyProperty.UnsetValue;
 
     /// <summary>Gets or sets the name of the template element to update.</summary>
+    [DefaultValue(null)]
+    [Markup.Ambient]
     public string? TargetName
     {
         get;
@@ -75,6 +105,63 @@ public class Setter : SetterBase
             ResourceDictionary.AdvanceVersion();
         }
     }
+
+    /// <summary>Receives markup-extension assignments and leaves unsupported expressions to normal writer handling.</summary>
+    /// <param name="targetObject">The object receiving the assignment.</param>
+    /// <param name="eventArgs">The markup-extension assignment data.</param>
+    public static void ReceiveMarkupExtension(object targetObject, XamlSetMarkupExtensionEventArgs eventArgs)
+    {
+        ArgumentNullException.ThrowIfNull(targetObject);
+        ArgumentNullException.ThrowIfNull(eventArgs);
+        if (targetObject is not Setter setter || eventArgs.Member.Name != nameof(Value))
+        {
+            return;
+        }
+
+        if (eventArgs.MarkupExtension is not (DynamicResourceExtension or Data.BindingBase))
+        {
+            return;
+        }
+
+        setter.Value = eventArgs.MarkupExtension;
+        eventArgs.Handled = true;
+    }
+
+    /// <summary>Defers XAML property and value conversion until all dependent members are assigned.</summary>
+    /// <param name="targetObject">The object receiving the assignment.</param>
+    /// <param name="eventArgs">The converter assignment data.</param>
+    public static void ReceiveTypeConverter(object targetObject, XamlSetTypeConverterEventArgs eventArgs)
+    {
+        if (targetObject is not Setter setter)
+        {
+            throw new ArgumentNullException(nameof(targetObject));
+        }
+
+        ArgumentNullException.ThrowIfNull(eventArgs);
+
+        if (eventArgs.Member.Name == nameof(Property))
+        {
+            setter._unresolvedProperty = eventArgs.Value;
+            setter._serviceProvider = eventArgs.ServiceProvider;
+            setter._cultureInfoForTypeConverter = eventArgs.CultureInfo;
+            eventArgs.Handled = true;
+        }
+        else if (eventArgs.Member.Name == nameof(Value))
+        {
+            setter._unresolvedValue = eventArgs.Value;
+            setter._serviceProvider = eventArgs.ServiceProvider;
+            setter._cultureInfoForTypeConverter = eventArgs.CultureInfo;
+            eventArgs.Handled = true;
+        }
+    }
+
+    /// <summary>Marks the beginning of XAML initialization.</summary>
+    void ISupportInitialize.BeginInit()
+    {
+    }
+
+    /// <summary>Resolves deferred property and value strings after XAML initialization.</summary>
+    void ISupportInitialize.EndInit() => EndInitialization();
 
     /// <summary>Rejects an unsupported per-target expression even for object-typed properties.</summary>
     /// <param name="value">The captured setter value.</param>
@@ -110,5 +197,36 @@ public class Setter : SetterBase
         }
 
         freezable.Freeze();
+    }
+
+    /// <summary>Resolves deferred XAML assignments in dependency order.</summary>
+    private void EndInitialization()
+    {
+        if (_unresolvedProperty is not null)
+        {
+            try
+            {
+                Property = Markup.DependencyPropertyConverter.ResolveProperty(_serviceProvider, TargetName, _unresolvedProperty);
+            }
+            finally
+            {
+                _unresolvedProperty = null;
+            }
+        }
+
+        if (_unresolvedValue is not null)
+        {
+            try
+            {
+                Value = Markup.SetterTriggerConditionValueConverter.ResolveValue(_serviceProvider, Property, _cultureInfoForTypeConverter, _unresolvedValue);
+            }
+            finally
+            {
+                _unresolvedValue = null;
+            }
+        }
+
+        _serviceProvider = null;
+        _cultureInfoForTypeConverter = null;
     }
 }
