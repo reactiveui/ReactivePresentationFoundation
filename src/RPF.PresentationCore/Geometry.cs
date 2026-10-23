@@ -238,11 +238,11 @@ public abstract class Geometry : Animatable, IFormattable
     /// <returns>The path markup.</returns>
     public string ToString(IFormatProvider? provider) => GeometryAlgorithms.Format(GetSerializationPath(), null, provider);
 
-    /// <summary>Determines whether path text can retain every figure and stroke flag.</summary>
-    /// <returns>Whether a scalar path representation is lossless.</returns>
+    /// <summary>Determines whether this geometry permits scalar path serialization.</summary>
+    /// <returns>Whether the figure, stroke, and transform policies allow path text.</returns>
     internal bool CanSerializeToString()
     {
-        if (ShouldSerializeTransform() || this is not PathGeometry and not StreamGeometry)
+        if (this is not StreamGeometry || ShouldSerializeTransform())
         {
             return false;
         }
@@ -256,7 +256,7 @@ public abstract class Geometry : Animatable, IFormattable
 
             foreach (var segment in figure.Segments)
             {
-                if (!segment.IsStroked || segment.IsSmoothJoin)
+                if (!segment.IsStroked)
                 {
                     return false;
                 }

@@ -29,8 +29,18 @@ public sealed class GeometryConverter : TypeConverter
         value is string text ? Geometry.Parse(text) : base.ConvertFrom(context, culture, value);
 
     /// <inheritdoc/>
-    public override object? ConvertTo(ITypeDescriptorContext? context, CultureInfo? culture, object? value, Type destinationType) =>
-        value is Geometry geometry && destinationType == typeof(string) && geometry.CanSerializeToString()
-            ? geometry.ToString(culture)
-            : base.ConvertTo(context, culture, value, destinationType);
+    public override object? ConvertTo(ITypeDescriptorContext? context, CultureInfo? culture, object? value, Type destinationType)
+    {
+        if (value is Geometry geometry && destinationType == typeof(string))
+        {
+            if (context?.Instance is not null && !geometry.CanSerializeToString())
+            {
+                throw new NotSupportedException("Cannot convert to type.");
+            }
+
+            return geometry.ToString(culture);
+        }
+
+        return base.ConvertTo(context, culture, value, destinationType);
+    }
 }

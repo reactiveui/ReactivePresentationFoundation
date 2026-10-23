@@ -55,3 +55,18 @@ and top-level reference annotation audits found no missing or extra entries for
 the two stream types; the nullable caller compiled against both RPF and WPF
 reference assemblies. These scoped results and their limits are recorded in
 [validation receipts](validation/stream-geometry-2026-10-23/tests.json).
+
+Scalar converter eligibility follows the stream's filled/stroked and identity
+transform checks. Smooth joins do not prevent stream conversion; path markup
+cannot preserve the smooth-join flag, so successful conversion does not promise
+that metadata survives a text round trip. `PathGeometry` inherits WPF's contextual scalar rejection, even for a filled,
+fully stroked path. With no conversion context, or a context with no instance,
+`GeometryConverter.ConvertTo` permits path text without this eligibility check;
+a context with an instance makes ineligible values throw `NotSupportedException`.
+
+The scalar conversion follow-up passed 22 selected Linux cases and a strict build
+with zero warnings or errors. It covers smooth line/arc/coalesced cubic streams,
+contextual rejection for gaps, hollows, transformed streams and PathGeometry,
+and context-free conversion. See the [conversion receipts](validation/stream-serialization-2026-10-23/tests.json).
+Transform identity semantics for animated transforms and cancelling transform
+groups remain a separate compatibility gap.
