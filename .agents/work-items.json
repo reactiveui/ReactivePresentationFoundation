@@ -1,15 +1,40 @@
 {
   "version": 1,
-  "nextReady": ["compiled-bindings"],
+  "nextReady": [
+    "compiled-bindings-nonvisual",
+    "baml-complex-property-fixture"
+  ],
   "items": [
     {
       "id": "compiled-bindings",
       "priority": 1,
-      "status": "ready",
+      "status": "complete",
       "title": "Complete the RPF compiled binding extension with typed runtime and compiler coverage",
       "source": "Current user request; docs/desktop-compatibility-backlog.md priority 1 editing and binding",
       "dependsOn": [],
-      "scopes": ["src/RPF.Core/", "src/RPF.PresentationFramework/", "src/RPF.Xaml.Compiler/", "src/RPF.Sdk/Sdk/Sdk.targets", "tests/RPF.Core.Tests/CompiledBinding", "tests/RPF.Presentation.Tests/CompiledBinding", "tests/RPF.Presentation.Tests/InkCanvasSelectionEditingEventArgsTests.cs", "tests/RPF.Sdk.Tests/CompiledBinding", "tests/RPF.Sdk.Tests/RPF.Sdk.Tests.csproj", "samples/CompiledBindingsSample/", "docs/compiled-bindings.md", "README.md", "Directory.Packages.props", ".github/workflows/portable-sdk.yml"]
+      "scopes": [
+        "src/RPF.Core/",
+        "src/RPF.PresentationFramework/",
+        "src/RPF.Xaml.Compiler/",
+        "src/RPF.Sdk/Sdk/Sdk.targets",
+        "tests/RPF.Core.Tests/CompiledBinding",
+        "tests/RPF.Presentation.Tests/CompiledBinding",
+        "tests/RPF.Presentation.Tests/InkCanvasSelectionEditingEventArgsTests.cs",
+        "tests/RPF.Sdk.Tests/CompiledBinding",
+        "tests/RPF.Sdk.Tests/RPF.Sdk.Tests.csproj",
+        "samples/CompiledBindingsSample/",
+        "docs/compiled-bindings.md",
+        "README.md",
+        "Directory.Packages.props",
+        ".github/workflows/portable-sdk.yml"
+      ],
+      "completion": {
+        "commit": "de6df97b3498092bf7e36dfff01a8e96ea7fcec9",
+        "summary": "Typed control compiled-binding foundation implemented; WPF defaults and signatures preserved. Nonvisual target extension remains explicitly queued.",
+        "tests": "Release solution0warnings0errors; per net10/net11: Core51,Presentation4001\u002B1existingnative-dialogskip,WindowsBase776,Skia363,SDK642\u002BAgentWork5 passing. NativeAOTCore51eachLinuxx64. ExactsampleDebug/ReleasebothTFMs0warnings0errors. ManagedcoverageinspectedviaMTP; symlinkLinuxreceiptretained; nofullPF-AOTclaim.",
+        "completedUtc": "2026-10-23T21:06:06.8403169\u002B00:00",
+        "owner": "codex-compiled-bindings-20261023"
+      }
     },
     {
       "id": "compiled-bindings-nonvisual",
@@ -17,8 +42,17 @@
       "status": "ready",
       "title": "Extend typed compiled bindings to nonvisual dependency-property targets",
       "source": "docs/compiled-bindings.md explicit FrameworkElement target boundary; continue compiled-binding work before broader migration gaps",
-      "dependsOn": ["compiled-bindings"],
-      "scopes": ["src/RPF.PresentationFramework/", "src/RPF.Xaml.Compiler/", "tests/RPF.Presentation.Tests/CompiledBinding", "tests/RPF.Sdk.Tests/CompiledBinding", "docs/compiled-bindings.md", "samples/CompiledBindingsSample/"]
+      "dependsOn": [
+        "compiled-bindings"
+      ],
+      "scopes": [
+        "src/RPF.PresentationFramework/",
+        "src/RPF.Xaml.Compiler/",
+        "tests/RPF.Presentation.Tests/CompiledBinding",
+        "tests/RPF.Sdk.Tests/CompiledBinding",
+        "docs/compiled-bindings.md",
+        "samples/CompiledBindingsSample/"
+      ]
     },
     {
       "id": "baml-complex-property-fixture",
@@ -26,8 +60,15 @@
       "status": "ready",
       "title": "Extend complex-property BAML loading against the existing GeneratedPageNames fixture",
       "source": "docs/desktop-compatibility-backlog.md SDK-only migration check: PropertyComplexStart",
-      "dependsOn": ["compiled-bindings"],
-      "scopes": ["src/RPF.Baml/", "validation/GeneratedPageNames/", "tests/RPF.Sdk.Tests/Baml", "docs/generated-page-names.md"]
+      "dependsOn": [
+        "compiled-bindings"
+      ],
+      "scopes": [
+        "src/RPF.Baml/",
+        "validation/GeneratedPageNames/",
+        "tests/RPF.Sdk.Tests/Baml",
+        "docs/generated-page-names.md"
+      ]
     },
     {
       "id": "namescope-owning-scope",
@@ -35,8 +76,15 @@
       "status": "ready",
       "title": "Bound and verify runtime owning-scope traversal and template lookup boundaries",
       "source": "docs/desktop-compatibility-backlog.md priority 1 namescope work",
-      "dependsOn": ["compiled-bindings", "baml-complex-property-fixture"],
-      "scopes": ["src/RPF.PresentationFramework/", "tests/RPF.Sdk.Tests/NameScope", "docs/generated-page-names.md"]
+      "dependsOn": [
+        "compiled-bindings",
+        "baml-complex-property-fixture"
+      ],
+      "scopes": [
+        "src/RPF.PresentationFramework/",
+        "tests/RPF.Sdk.Tests/NameScope",
+        "docs/generated-page-names.md"
+      ]
     }
   ]
 }
