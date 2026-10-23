@@ -158,6 +158,10 @@ public partial class FrameworkContentElement
         return _logicalParentVersion;
     }
 
+    /// <summary>Reads the explicit style without entering the content-refresh override.</summary>
+    /// <returns>The explicit content style.</returns>
+    internal Style? ReadResourceLookupStyle() => base.GetValueCore(StyleProperty) as Style;
+
     /// <inheritdoc/>
     /// <param name="dp">The property identity.</param>
     /// <returns>The effective value on the current ownership route.</returns>

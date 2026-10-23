@@ -38,6 +38,9 @@ internal sealed class ResourceReferenceExpression(object resourceKey) : Expressi
     /// <summary>Counts all active resolutions so effective reads cannot recursively start another resolution.</summary>
     private int _refreshDepth;
 
+    /// <summary>Prevents callback reads from starting a source request with a partial scope selection.</summary>
+    private bool _capturingScopes;
+
     /// <summary>Gets the original key used to recreate the dynamic resource extension.</summary>
     internal object ResourceKey => resourceKey;
 
@@ -142,6 +145,14 @@ internal sealed class ResourceReferenceExpression(object resourceKey) : Expressi
     /// <returns>Whether the resolved resource may be cached.</returns>
     internal bool RefreshResource()
     {
+        // A scope hook can read the effective target while its implicit style
+        // is still being selected. That partial walk cannot become a newer
+        // source request. Value hooks remain free to initiate newer resolutions.
+        if (_capturingScopes)
+        {
+            return true;
+        }
+
         _refreshDepth++;
         try
         {
@@ -150,16 +161,32 @@ internal sealed class ResourceReferenceExpression(object resourceKey) : Expressi
                 return true;
             }
 
-            var scopes = CaptureScopes();
+            var capture = CaptureValueRequestState();
+            ResourceDictionary[] scopes;
+            _capturingScopes = true;
+            try
+            {
+                scopes = CaptureScopes();
+            }
+            finally
+            {
+                _capturingScopes = false;
+            }
+
+            if (!IsValueRequestCurrent(capture.ValueRequest))
+            {
+                return true;
+            }
+
             if (!_resourceInvalid && _canCache && Enumerable.SequenceEqual(scopes, _scopes, ReferenceEqualityComparer.Instance))
             {
                 return true;
             }
 
+            var request = BeginValueRequest(capture.EffectiveRevision);
             _scopes = scopes;
             _resourceInvalid = false;
             _canCache = false;
-            var request = BeginValueRequest();
             var value = FindResourceValue(out var canCache, out var found);
 
             if (IsValueRequestCurrent(request))
@@ -224,12 +251,13 @@ internal sealed class ResourceReferenceExpression(object resourceKey) : Expressi
         _ = expression.RefreshResource();
     }
 
-    /// <summary>Captures element and application scopes without invoking resource value hooks.</summary>
+    /// <summary>Captures framework, applicable style and application scopes for key-filtered invalidation.</summary>
     /// <returns>The ordered lookup scopes.</returns>
     private ResourceDictionary[] CaptureScopes()
     {
         List<ResourceDictionary> scopes = [];
-        for (DependencyObject? ancestor = FrameworkMentorResolver.Find(ExpressionTarget);
+        var owner = FrameworkMentorResolver.Find(ExpressionTarget);
+        for (DependencyObject? ancestor = owner;
              ancestor is not null;
              ancestor = FrameworkElement.GetResourceParent(ancestor))
         {
@@ -241,6 +269,8 @@ internal sealed class ResourceReferenceExpression(object resourceKey) : Expressi
             {
                 scopes.Add(content.Resources);
             }
+
+            FrameworkElement.GetResourceLookupStyle(owner!, ancestor, _property)?.CaptureResourceScopes(scopes);
         }
 
         if (Application.CurrentOrNull is { } application)
@@ -260,12 +290,12 @@ internal sealed class ResourceReferenceExpression(object resourceKey) : Expressi
         var mentor = FrameworkMentorResolver.Find(ExpressionTarget);
         if (mentor is FrameworkElement element)
         {
-            return element.TryFindResource(resourceKey, out canCache, out found);
+            return FrameworkElement.TryFindResource(element, resourceKey, out canCache, out found, _property);
         }
 
         if (mentor is FrameworkContentElement content)
         {
-            return FrameworkElement.TryFindResource(content, resourceKey, out canCache, out found);
+            return FrameworkElement.TryFindResource(content, resourceKey, out canCache, out found, _property);
         }
 
         canCache = true;

@@ -9,8 +9,10 @@ complete types, binary ownership, or APIs outside the inspected assemblies.
 
 Recent scoped runtime work includes [Setter XAML conversion](compatibility-receipts/setter41/README.md)
 and [NameScope dictionary contracts](compatibility-receipts/namescope42/README.md).
-Their local strict builds and focused regression receipts establish the stated
-contracts only. Style resource lookup, template infrastructure and broader
+The [Style resource lookup section](compatibility-receipts/style46/README.md) adds
+derived/BasedOn resource scopes and dynamic-expression authority fixes, with 513
+selected passing cases. These strict builds and focused receipts establish the stated
+contracts only. Template/theme/system resource lookup, FCE implicit styles and broader
 XAML/BAML and platform compatibility remain open.
 
 The [paragraph/source contracts and native DPI section](validation/text-paragraph-source-2026-10-22/README.md)

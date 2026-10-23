@@ -162,7 +162,7 @@ public partial class FrameworkElement : UIElement
     /// <summary>Gets or sets the explicit style.</summary>
     public Style? Style
     {
-        get => HasLocalValue(StyleProperty) ? GetValue(StyleProperty) as Style : TryFindResource(GetType()) as Style;
+        get => HasLocalValue(StyleProperty) ? GetValue(StyleProperty) as Style : ReadResourceLookupStyle();
         set => SetValue(StyleProperty, value);
     }
 
@@ -536,7 +536,7 @@ public partial class FrameworkElement : UIElement
         ArgumentNullException.ThrowIfNull(dp);
         VerifyAccess();
         EnsureResourceSubscription();
-        if (!_resourcesResolved || _resourceVersion != ResourceDictionary.GetVersion() || HasInvalidResourceExpression)
+        if (!_admittingResourceStyle && (!_resourcesResolved || _resourceVersion != ResourceDictionary.GetVersion() || HasInvalidResourceExpression))
         {
             RefreshResources(false);
         }
@@ -560,12 +560,15 @@ public partial class FrameworkElement : UIElement
         VerifyAccess();
         if (value is ResourceReferenceExpression)
         {
+            var previousAdmission = _admittingResourceStyle;
+            _admittingResourceStyle |= ReferenceEquals(dp, StyleProperty);
             try
             {
                 base.SetValueCore(dp, value);
             }
             finally
             {
+                _admittingResourceStyle = previousAdmission;
                 RemoveDetachedBinding(dp);
             }
 
@@ -1019,6 +1022,10 @@ public partial class FrameworkElement : UIElement
     /// <returns>The requested value or null.</returns>
     private object? TryFindResource(object resourceKey, out bool canCache) => TryFindResource(resourceKey, out canCache, out _);
 
+    /// <summary>Reads the explicit style without entering the resource-refresh override.</summary>
+    /// <returns>The explicit effective style.</returns>
+    private Style? ReadExplicitResourceStyle() => base.GetValueCore(StyleProperty) as Style;
+
     /// <summary>Updates style defaults and live resource values.</summary>
     /// <param name="refreshChildren">Whether a scope mutation requires descendant resolution.</param>
     private void RefreshResources(bool refreshChildren = true)
@@ -1036,7 +1043,7 @@ public partial class FrameworkElement : UIElement
         try
         {
             var canCache = true;
-            var style = HasLocalValue(StyleProperty) ? Style : TryFindResource(GetType(), out canCache) as Style;
+            var style = ReadResourceLookupStyle(out canCache);
             if (HasLocalValue(StyleProperty))
             {
                 style = base.GetValueCore(StyleProperty) as Style;

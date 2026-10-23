@@ -10,6 +10,9 @@ public class Expression
     /// <summary>Identifies the latest owner-thread value request without allocating request tokens.</summary>
     private ulong _valueRequestVersion;
 
+    /// <summary>Identifies higher-priority effective writes made during callback-capable scope capture.</summary>
+    private ulong _effectiveValueRevision;
+
     /// <summary>Tracks a newer higher-priority effective value without discarding this expression's base value.</summary>
     private bool _effectiveValueInvalidated;
 
@@ -94,6 +97,21 @@ public class Expression
         return _valueRequestVersion;
     }
 
+    /// <summary>Starts source work while retaining a higher-priority write made during scope capture.</summary>
+    /// <param name="capturedEffectiveRevision">The effective-write revision observed before callbacks.</param>
+    /// <returns>The new source request identity.</returns>
+    internal ulong BeginValueRequest(ulong capturedEffectiveRevision)
+    {
+        var preserveEffectiveWrite = _effectiveValueRevision != capturedEffectiveRevision;
+        var request = BeginValueRequest();
+        _effectiveValueInvalidated = preserveEffectiveWrite;
+        return request;
+    }
+
+    /// <summary>Observes request authority without superseding an active publication on cache hits.</summary>
+    /// <returns>The value request and effective-write revisions.</returns>
+    internal (ulong ValueRequest, ulong EffectiveRevision) CaptureValueRequestState() => (_valueRequestVersion, _effectiveValueRevision);
+
     /// <summary>Invalidates an older request when an accepted higher-priority target write occurs.</summary>
     internal void InvalidateValueRequest()
     {
@@ -101,7 +119,11 @@ public class Expression
     }
 
     /// <summary>Preserves the owned base value while superseding an older effective publication.</summary>
-    internal void InvalidateEffectiveValueRequest() => _effectiveValueInvalidated = true;
+    internal void InvalidateEffectiveValueRequest()
+    {
+        _effectiveValueInvalidated = true;
+        _effectiveValueRevision++;
+    }
 
     /// <summary>Checks both attachment lifetime and the latest value request.</summary>
     /// <param name="version">The captured request version.</param>
