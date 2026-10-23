@@ -99,10 +99,10 @@ public sealed class NameScopeTests
         await Assert.That(() => scope.TryGetValue(null!, out _)).Throws<ArgumentNullException>();
     }
 
-    /// <summary>Verifies collection removal compares the supplied value and leaves unmatched mappings intact.</summary>
+    /// <summary>Verifies collection removal compares the supplied value by reference and preserves unmatched mappings.</summary>
     /// <returns>The assertion task.</returns>
     [Test]
-    public async Task PairRemovalComparesValueAsync()
+    public async Task PairRemovalComparesValueByReferenceAsync()
     {
         var scope = new NameScope();
         var value = new object();
@@ -132,17 +132,15 @@ public sealed class NameScopeTests
         await Assert.That(scope.Count).IsEqualTo(0);
     }
 
-    /// <summary>Verifies collection validation does not depend on whether storage has been allocated.</summary>
+    /// <summary>Verifies copy validation depends on whether storage has been allocated.</summary>
     /// <returns>The assertion task.</returns>
     [Test]
-    public async Task EmptyAndPopulatedCopyValidateDestinationAsync()
+    public async Task CopyValidationFollowsStorageAllocationAsync()
     {
         var scope = new NameScope();
-        await Assert.That(() => scope.CopyTo(null!, 0)).Throws<ArgumentNullException>();
-        await Assert.That(() => scope.CopyTo([], -1)).Throws<ArgumentOutOfRangeException>();
-        await Assert.That(() => scope.CopyTo([], 1)).Throws<ArgumentException>();
+        scope.CopyTo(null!, -1);
         scope.RegisterName(FirstName, new());
-        await Assert.That(() => scope.CopyTo([], 0)).Throws<ArgumentException>();
+        await Assert.That(() => scope.CopyTo([], 0)).Throws<IndexOutOfRangeException>();
         await Assert.That(() => scope.Add(default(KeyValuePair<string, object>))).Throws<ArgumentException>();
         await Assert.That(() => scope.Contains(default)).Throws<ArgumentException>();
     }
@@ -177,25 +175,18 @@ public sealed class NameScopeTests
         await Assert.That(ReferenceEquals(scope.FindName("Worker"), value)).IsTrue();
     }
 
-    /// <summary>Verifies value equality callbacks cannot remove a later authoritative replacement.</summary>
+    /// <summary>Verifies pair removal uses object identity without invoking value equality callbacks.</summary>
     /// <returns>The assertion task.</returns>
     [Test]
-    public async Task ReentrantPairComparisonPreservesReplacementAsync()
+    public async Task PairRemovalDoesNotInvokeValueEqualityAsync()
     {
         var scope = new NameScope();
-        var replacement = new object();
-        var original = new ReentrantValue
-        {
-            OnEquals = () =>
-            {
-                scope.UnregisterName(FirstName);
-                scope.RegisterName(FirstName, replacement);
-            },
-        };
+        var original = new ReentrantValue();
         scope.RegisterName(FirstName, original);
-        var removed = scope.Remove(KeyValuePair.Create(FirstName, new object()));
+        var removed = scope.Remove(new KeyValuePair<string, object>(FirstName, new ReentrantValue()));
         await Assert.That(removed).IsFalse();
-        await Assert.That(ReferenceEquals(scope.FindName(FirstName), replacement)).IsTrue();
+        await Assert.That(original.EqualityCalls).IsEqualTo(0);
+        await Assert.That(ReferenceEquals(scope.FindName(FirstName), original)).IsTrue();
     }
 
     /// <summary>Verifies failing callbacks preserve mappings and notify the remaining owners.</summary>
@@ -241,16 +232,16 @@ public sealed class NameScopeTests
         Justification = "Exercises canonical interface dispatch, including consumers compiled against System.Xaml.")]
     private static INameScopeDictionary CreateScope() => new NameScope();
 
-    /// <summary>Exercises application reentry from collection value equality.</summary>
+    /// <summary>Exercises pair removal against values with custom equality behavior.</summary>
     private sealed class ReentrantValue
     {
-        /// <summary>Gets or sets the callback that changes the collection during comparison.</summary>
-        public Action? OnEquals { get; set; }
+        /// <summary>Gets the number of equality callbacks.</summary>
+        public int EqualityCalls { get; private set; }
 
         /// <inheritdoc/>
         public override bool Equals(object? obj)
         {
-            OnEquals?.Invoke();
+            EqualityCalls++;
             return true;
         }
 

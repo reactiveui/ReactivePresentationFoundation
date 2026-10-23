@@ -6,6 +6,7 @@
 // Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
 using System.Collections;
+using System.Collections.Specialized;
 using System.ComponentModel;
 using System.Globalization;
 using System.Runtime.CompilerServices;
@@ -28,19 +29,19 @@ public class NameScope : INameScopeDictionary
 #nullable restore annotations
 
     /// <summary>The validation error for an incomplete name mapping.</summary>
-    private const string MissingPairMessage = "The name and object must both be supplied.";
+    private const string NullKeyMessage = "Value cannot be null. Object reference: 'item.Key'.";
+
+    /// <summary>The validation error for an incomplete mapping value.</summary>
+    private const string NullValueMessage = "Value cannot be null. Object reference: 'item.Value'.";
 
     /// <summary>The validation error for an empty registered name.</summary>
     private const string EmptyNameMessage = "Name cannot be an empty string.";
 
     /// <summary>The lazily allocated name mappings.</summary>
-    private Dictionary<string, object>? _names;
+    private HybridDictionary? _names;
 
     /// <summary>The optional weak framework observers.</summary>
     private Listener? _listeners;
-
-    /// <summary>The committed mapping revision, guarding value-comparison reentry.</summary>
-    private ulong _version;
 
     /// <inheritdoc/>
     public int Count => _names?.Count ?? 0;
@@ -50,14 +51,13 @@ public class NameScope : INameScopeDictionary
 
 #nullable disable annotations
     /// <inheritdoc/>
-    public ICollection<string> Keys => Names.Keys;
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "SST2306", Justification = "WPF NameScope.Keys returns null before storage allocation and after Clear.")]
+    public ICollection<string> Keys => _names is null ? null : GetKeySnapshot();
 
     /// <inheritdoc/>
-    public ICollection<object> Values => Names.Values;
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "SST2306", Justification = "WPF NameScope.Values returns null before storage allocation and after Clear.")]
+    public ICollection<object> Values => _names is null ? null : GetValueSnapshot();
 #nullable restore annotations
-
-    /// <summary>Gets name storage, allocating it only when required.</summary>
-    private Dictionary<string, object> Names => _names ??= [with(comparer: StringComparer.Ordinal)];
 
     /// <inheritdoc/>
 #nullable disable annotations
@@ -70,7 +70,12 @@ public class NameScope : INameScopeDictionary
             return FindName(key)!;
         }
 
-        set => RegisterName(key, value);
+        set
+        {
+            ArgumentNullException.ThrowIfNull(key);
+            ArgumentNullException.ThrowIfNull(value);
+            RegisterName(key, value);
+        }
     }
 
     /// <summary>Gets the namescope attached directly to an object.</summary>
@@ -100,7 +105,7 @@ public class NameScope : INameScopeDictionary
 #nullable disable annotations
     public object FindName(string name)
 #nullable restore annotations
-        => string.IsNullOrEmpty(name) || _names is null ? null : _names.GetValueOrDefault(name);
+        => string.IsNullOrEmpty(name) || _names is null ? null : _names[name];
 
     /// <inheritdoc/>
 #nullable disable annotations
@@ -119,10 +124,10 @@ public class NameScope : INameScopeDictionary
             throw new ArgumentException($"'{name}' name is not valid for identifier.");
         }
 
-        if (_names is null || !_names.TryGetValue(name, out var existing))
+        if (_names is null || _names[name] is not { } existing)
         {
-            Names.Add(name, scopedElement);
-            _version++;
+            _names ??= new();
+            _names[name] = scopedElement;
             NotifyChanged();
             return;
         }
@@ -156,7 +161,11 @@ public class NameScope : INameScopeDictionary
 
     /// <inheritdoc/>
 #nullable disable annotations
-    public void Add(string key, object value) => RegisterName(key, value);
+    public void Add(string key, object value)
+    {
+        ArgumentNullException.ThrowIfNull(key);
+        RegisterName(key, value);
+    }
 #nullable restore annotations
 
     /// <inheritdoc/>
@@ -164,9 +173,14 @@ public class NameScope : INameScopeDictionary
     public void Add(KeyValuePair<string, object> item)
 #nullable restore annotations
     {
-        if (item.Key is null || item.Value is null)
+        if (item.Key is null)
         {
-            throw new ArgumentException(MissingPairMessage, nameof(item));
+            throw new ArgumentException(NullKeyMessage, nameof(item));
+        }
+
+        if (item.Value is null)
+        {
+            throw new ArgumentException(NullValueMessage, nameof(item));
         }
 
         RegisterName(item.Key, item.Value);
@@ -178,7 +192,7 @@ public class NameScope : INameScopeDictionary
 #nullable restore annotations
     {
         ArgumentNullException.ThrowIfNull(key);
-        return _names?.ContainsKey(key) == true;
+        return FindName(key) is not null;
     }
 
     /// <inheritdoc/>
@@ -187,8 +201,9 @@ public class NameScope : INameScopeDictionary
 #nullable restore annotations
     {
         ArgumentNullException.ThrowIfNull(key);
-        if (_names is not null && _names.TryGetValue(key, out value!))
+        if (_names?[key] is { } found)
         {
+            value = found;
             return true;
         }
 
@@ -201,12 +216,12 @@ public class NameScope : INameScopeDictionary
     public bool Contains(KeyValuePair<string, object> item)
 #nullable restore annotations
     {
-        if (item.Key is null || item.Value is null)
+        if (item.Key is null)
         {
-            throw new ArgumentException(MissingPairMessage, nameof(item));
+            throw new ArgumentException(NullKeyMessage, nameof(item));
         }
 
-        return _names is not null && ((ICollection<KeyValuePair<string, object>>)_names).Contains(item);
+        return ContainsKey(item.Key);
     }
 
     /// <inheritdoc/>
@@ -215,12 +230,12 @@ public class NameScope : INameScopeDictionary
 #nullable restore annotations
     {
         ArgumentNullException.ThrowIfNull(key);
-        if (_names?.Remove(key) != true)
+        if (!ContainsKey(key))
         {
             return false;
         }
 
-        _version++;
+        _names!.Remove(key);
         NotifyChanged();
         return true;
     }
@@ -230,18 +245,12 @@ public class NameScope : INameScopeDictionary
     public bool Remove(KeyValuePair<string, object> item)
 #nullable restore annotations
     {
-        if (item.Key is null || item.Value is null)
-        {
-            throw new ArgumentException(MissingPairMessage, nameof(item));
-        }
-
-        if (_names is null || !_names.TryGetValue(item.Key, out var value))
+        if (!Contains(item))
         {
             return false;
         }
 
-        var version = _version;
-        if (!EqualityComparer<object>.Default.Equals(value, item.Value) || version != _version)
+        if (!ReferenceEquals(item.Value, this[item.Key]))
         {
             return false;
         }
@@ -252,13 +261,18 @@ public class NameScope : INameScopeDictionary
     /// <inheritdoc/>
     public void Clear()
     {
-        if (_names is null || _names.Count == 0)
+        if (_names is null)
         {
             return;
         }
 
-        _names.Clear();
-        _version++;
+        if (_names.Count == 0)
+        {
+            _names = null;
+            return;
+        }
+
+        _names = null;
         NotifyChanged();
     }
 
@@ -267,24 +281,20 @@ public class NameScope : INameScopeDictionary
     public void CopyTo(KeyValuePair<string, object>[] array, int arrayIndex)
 #nullable restore annotations
     {
-        ArgumentNullException.ThrowIfNull(array);
-        ArgumentOutOfRangeException.ThrowIfNegative(arrayIndex);
-        if (arrayIndex > array.Length || array.Length - arrayIndex < Count)
-        {
-            throw new ArgumentException("The destination does not have enough space.", nameof(array));
-        }
-
         if (_names is null)
         {
             return;
         }
 
-        ((ICollection<KeyValuePair<string, object>>)_names).CopyTo(array, arrayIndex);
+        foreach (DictionaryEntry entry in _names)
+        {
+            array[arrayIndex] = new((string)entry.Key, entry.Value!);
+            arrayIndex++;
+        }
     }
 
     /// <inheritdoc/>
-    IEnumerator<KeyValuePair<string, object>> IEnumerable<KeyValuePair<string, object>>.GetEnumerator() =>
-        _names is null ? Enumerable.Empty<KeyValuePair<string, object>>().GetEnumerator() : ((IEnumerable<KeyValuePair<string, object>>)_names).GetEnumerator();
+    IEnumerator<KeyValuePair<string, object>> IEnumerable<KeyValuePair<string, object>>.GetEnumerator() => GetEnumerator();
 
     /// <inheritdoc/>
     IEnumerator IEnumerable.GetEnumerator() => ((IEnumerable<KeyValuePair<string, object>>)this).GetEnumerator();
@@ -371,6 +381,36 @@ public class NameScope : INameScopeDictionary
             or UnicodeCategory.DecimalDigitNumber;
     }
 
+    /// <summary>Creates a mapping enumerator over the current namescope storage.</summary>
+    /// <returns>The namescope mapping enumerator.</returns>
+    private NameScopeEnumerator GetEnumerator() => new(_names);
+
+    /// <summary>Copies keys into a snapshot in the underlying namescope enumeration order.</summary>
+    /// <returns>A mutable key snapshot.</returns>
+    private List<string> GetKeySnapshot()
+    {
+        var keys = new List<string>();
+        foreach (DictionaryEntry entry in _names!)
+        {
+            keys.Add((string)entry.Key);
+        }
+
+        return keys;
+    }
+
+    /// <summary>Copies values into a snapshot in the underlying namescope enumeration order.</summary>
+    /// <returns>A mutable value snapshot.</returns>
+    private List<object> GetValueSnapshot()
+    {
+        var values = new List<object>();
+        foreach (DictionaryEntry entry in _names!)
+        {
+            values.Add(entry.Value!);
+        }
+
+        return values;
+    }
+
     /// <summary>Publishes a committed mapping change without allocating a listener snapshot.</summary>
     private void NotifyChanged()
     {
@@ -415,6 +455,39 @@ public class NameScope : INameScopeDictionary
             {
                 previous.Next = current.Next;
             }
+        }
+    }
+
+    /// <summary>Adapts the non-generic namescope storage enumerator to key-value pairs.</summary>
+    private sealed class NameScopeEnumerator : IEnumerator<KeyValuePair<string, object>>
+    {
+        /// <summary>The underlying dictionary enumerator, or null for an unallocated scope.</summary>
+        private readonly IDictionaryEnumerator? _enumerator;
+
+        /// <summary>Initializes a new instance of the <see cref="NameScopeEnumerator"/> class.</summary>
+        /// <param name="names">The map to enumerate, if allocated.</param>
+        internal NameScopeEnumerator(HybridDictionary? names)
+        {
+            _enumerator = names?.GetEnumerator();
+        }
+
+        /// <inheritdoc/>
+        public KeyValuePair<string, object> Current => _enumerator is null
+            ? default
+            : new((string)_enumerator.Key, _enumerator.Value!);
+
+        /// <inheritdoc/>
+        object IEnumerator.Current => Current;
+
+        /// <inheritdoc/>
+        public bool MoveNext() => _enumerator?.MoveNext() ?? false;
+
+        /// <inheritdoc/>
+        public void Reset() => _enumerator?.Reset();
+
+        /// <inheritdoc/>
+        public void Dispose()
+        {
         }
     }
 
