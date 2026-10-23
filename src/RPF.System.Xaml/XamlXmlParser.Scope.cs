@@ -63,6 +63,9 @@ internal sealed partial class XamlXmlParser
         /// <summary>Gets or sets a value indicating whether XML whitespace is preserved.</summary>
         internal bool PreserveSpace { get; set; }
 
+        /// <summary>Gets or sets the local XML whitespace mode declared on this element.</summary>
+        internal bool? XmlSpaceOverride { get; set; }
+
         /// <summary>Gets or sets whether a local compatibility directive opened a nested MC scope.</summary>
         internal bool HasCompatibilityScope { get; set; }
 

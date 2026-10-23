@@ -27,8 +27,9 @@ missing choices on nonempty blocks are reported at the closing tag.
 `SkipXmlCompatibilityProcessing` exposes the compatibility markup as ordinary
 XAML nodes. This section does not establish complete WPF parity: namespace
 substitution is covered in [its own section](xaml-namespace-mapping-compatibility.md).
-Broader whitespace behavior, public WPF loader integration and BAML
-still require further work.
+[Whitespace through hidden wrappers](xaml-compatibility-whitespace.md) is also
+covered separately. Attribute text normalization, public WPF loader integration
+and BAML still require further work.
 
 Focused tests are in `XamlAlternateContentTests`; validation receipts are stored
 under `docs/compatibility-receipts/xaml-alternate30/`.

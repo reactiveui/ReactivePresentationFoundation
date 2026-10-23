@@ -3,7 +3,6 @@
 // See the LICENSE file in the project root for full license information.
 // Markup compatibility rules adapted from dotnet/wpf commit 4726a1a94599e1c2aa090f5326e2ca930f016c7d.
 // Licensed to the .NET Foundation under one or more agreements under the MIT license.
-using System.Text;
 using System.Xaml.Schema;
 using System.Xml;
 
@@ -85,6 +84,7 @@ internal sealed partial class XamlXmlParser
         _settings = settings;
         HasLineInfo = settings.ProvideLineInfo;
         Advance();
+        SkipWhitespace(false);
         _root = _token;
         if (_root.Kind != XmlNodeType.Element)
         {
@@ -202,34 +202,6 @@ internal sealed partial class XamlXmlParser
             ? scope.GetNamespace(string.Empty)
             : attribute.Namespace;
 
-    /// <summary>Collapses XML whitespace between words and trims its boundaries.</summary>
-    /// <param name="text">The source text being parsed.</param>
-    /// <returns>The parsed or resolved result.</returns>
-    private static string NormalizeWhitespace(string text)
-    {
-        var result = new StringBuilder(text.Length);
-        var pendingSpace = false;
-        foreach (var character in text)
-        {
-            if (character is ' ' or '\t' or '\r' or '\n')
-            {
-                pendingSpace = result.Length != 0;
-            }
-            else
-            {
-                if (pendingSpace)
-                {
-                    _ = result.Append(' ');
-                    pendingSpace = false;
-                }
-
-                _ = result.Append(character);
-            }
-        }
-
-        return result.ToString();
-    }
-
     /// <summary>Creates a parser grammar error without changing its public exception category.</summary>
     /// <param name="nodeName">The unexpected grammar node name.</param>
     /// <param name="rule">The active grammar rule.</param>
@@ -328,20 +300,40 @@ internal sealed partial class XamlXmlParser
     /// <returns>The parsed or resolved result.</returns>
     private IEnumerable<XamlBufferNode> ParseObjectBody(XamlType type, XmlToken start)
     {
+        var context = new TextContext(type, null, false) { ForcedToUseConstructor = start.ForcesConstructor };
         while (HasContent())
         {
-            SkipWhitespace(start.Scope.PreserveSpace);
+            if (PrepareWhitespace(context, start.Scope.PreserveSpace))
+            {
+                continue;
+            }
+
             if (!HasContent())
             {
                 yield break;
             }
 
-            var nodes = IsPropertyElement(_token) && !_token.Attributes.Exists(static attribute => attribute.IsNamespace)
-                ? ParseProperty(type, start.Depth == _root.Depth)
-                : ParseImplicitContent(type, start.Scope.PreserveSpace);
+            bool isProperty = _pendingText is null && IsPropertyElement(_token) && !_token.Attributes.Exists(static attribute => attribute.IsNamespace);
+            var nodes = isProperty
+                ? ParseProperty(type, start.Depth == _root.Depth, context)
+                : ParseImplicitContent(type, start.Scope.PreserveSpace, context);
             foreach (var node in nodes)
             {
                 yield return node;
+            }
+
+            if (isProperty)
+            {
+                context.Member = null;
+                context.InContainer = false;
+                context.PreviousChildType = null;
+                context.CurrentlyInContent = false;
+            }
+            else
+            {
+                context.Member = null;
+                context.InContainer = false;
+                context.PreviousChildType = null;
             }
         }
     }
@@ -349,11 +341,17 @@ internal sealed partial class XamlXmlParser
     /// <summary>Emits an explicit property element without treating it as an object.</summary>
     /// <param name="owner">The schema type that owns the member.</param>
     /// <param name="isRoot">Whether the object is the document root.</param>
+    /// <param name="ownerContext">The visible parent's active text context.</param>
     /// <returns>The parsed or resolved result.</returns>
-    private IEnumerable<XamlBufferNode> ParseProperty(XamlType owner, bool isRoot)
+    private IEnumerable<XamlBufferNode> ParseProperty(XamlType owner, bool isRoot, TextContext ownerContext)
     {
         var start = _token;
         var member = ResolveMember(owner, start.Namespace, start.Name, isRoot);
+        if (!member.IsAttachable)
+        {
+            ownerContext.ForcedToUseConstructor = true;
+        }
+
         yield return Node(XamlNodeType.StartMember, member, start.Location);
         ValidatePropertyAttributes(start);
         Advance();
@@ -363,8 +361,12 @@ internal sealed partial class XamlXmlParser
             yield break;
         }
 
-        SkipWhitespace(start.Scope.PreserveSpace);
-        foreach (var node in PropertyContent(start, member, owner, isRoot))
+        var context = new TextContext(owner, member, false)
+        {
+            ForcedToUseConstructor = ownerContext.ForcedToUseConstructor,
+        };
+        _ = PrepareWhitespace(context, start.Scope.PreserveSpace);
+        foreach (var node in PropertyContent(start, member, owner, isRoot, context))
         {
             yield return node;
         }
@@ -376,10 +378,11 @@ internal sealed partial class XamlXmlParser
 
     /// <summary>Emits one nested object or one contiguous text run.</summary>
     /// <param name="preserveSpace">Whether XML whitespace is preserved.</param>
+    /// <param name="context">The visible parent's current content context.</param>
     /// <returns>The parsed or resolved result.</returns>
-    private IEnumerable<XamlBufferNode> ParseContent(bool preserveSpace)
+    private IEnumerable<XamlBufferNode> ParseContent(bool preserveSpace, TextContext context)
     {
-        if (_token.Kind == XmlNodeType.Element)
+        if (_pendingText is null && _token.Kind == XmlNodeType.Element)
         {
             var start = _token;
             Advance();
@@ -387,24 +390,53 @@ internal sealed partial class XamlXmlParser
             {
                 yield return node;
             }
+
+            context.PreviousChildType = start.ResolvedType;
+            context.CurrentlyInContent = true;
         }
         else
         {
-            var location = _token.Location;
-            var text = new StringBuilder();
-            do
-            {
-                _ = text.Append(_token.Value);
-                Advance();
-            }
-            while (IsText(_token));
-
-            var value = preserveSpace ? text.ToString() : NormalizeWhitespace(text.ToString());
+            var text = ReadContentText(preserveSpace, context, out var location);
+            var value = TrimSurroundingText(text.Text, context, preserveSpace);
             if (value.Length != 0)
             {
                 yield return Node(XamlNodeType.Value, value, location);
             }
         }
+    }
+
+    /// <summary>Consumes pending text or accumulates the current contiguous source text.</summary>
+    /// <param name="preserveSpace">Whether XML whitespace is preserved.</param>
+    /// <param name="context">The visible parent's current content context.</param>
+    /// <param name="location">The source location of the text run.</param>
+    /// <returns>The accumulated text.</returns>
+    private XamlText ReadContentText(bool preserveSpace, TextContext context, out XmlLocation location)
+    {
+        if (_pendingText is not null)
+        {
+            var text = _pendingText;
+            location = _pendingTextLocation;
+            _pendingText = null;
+            _pendingTextLocation = default;
+            return text;
+        }
+
+        location = _token.Location;
+        var result = CreateContentText(preserveSpace);
+        do
+        {
+            var token = _token;
+            result.Paste(token.Value, !context.CurrentlyInContent);
+            if (token.Kind is XmlNodeType.Text or XmlNodeType.CDATA)
+            {
+                context.CurrentlyInContent = true;
+            }
+
+            Advance();
+        }
+        while (IsText(_token));
+
+        return result;
     }
 
     /// <summary>Emits the three nodes of a scalar preamble member.</summary>
@@ -603,24 +635,26 @@ internal sealed partial class XamlXmlParser
     /// <param name="member">The schema member to emit.</param>
     /// <param name="owner">The type owning the property element.</param>
     /// <param name="isRoot">Whether the property belongs to the document root.</param>
+    /// <param name="context">The visible parent's current content context.</param>
     /// <returns>The parsed or resolved result.</returns>
-    private IEnumerable<XamlBufferNode> PropertyContent(XmlToken start, XamlMember member, XamlType owner, bool isRoot)
+    private IEnumerable<XamlBufferNode> PropertyContent(XmlToken start, XamlMember member, XamlType owner, bool isRoot, TextContext context)
     {
         var collection = IsCollection(member.Type) && HasContent() && !IsExplicitCollectionValue(member, owner, isRoot);
+        context.InContainer = collection;
         if (collection)
         {
-            yield return Node(XamlNodeType.GetObject, null, _token.Location);
-            yield return Node(XamlNodeType.StartMember, XamlLanguage.Items, _token.Location);
+            yield return Node(XamlNodeType.GetObject, null, CurrentContentLocation);
+            yield return Node(XamlNodeType.StartMember, XamlLanguage.Items, CurrentContentLocation);
         }
 
         while (HasContent())
         {
-            foreach (var node in ParseContent(start.Scope.PreserveSpace))
+            foreach (var node in ParseContent(start.Scope.PreserveSpace, context))
             {
                 yield return node;
             }
 
-            SkipWhitespace(start.Scope.PreserveSpace);
+            SkipWhitespace(start.Scope.PreserveSpace, context);
         }
 
         if (!collection)
@@ -640,7 +674,7 @@ internal sealed partial class XamlXmlParser
     private bool IsExplicitCollectionValue(XamlMember member, XamlType owner, bool isRoot)
     {
         Type accessingType = isRoot && _settings.AllowProtectedMembersOnRoot ? owner.UnderlyingType : null;
-        if (!member.IsWriteVisibleTo(_settings.LocalAssembly, accessingType) || _token.Kind != XmlNodeType.Element)
+        if (_pendingText is not null || !member.IsWriteVisibleTo(_settings.LocalAssembly, accessingType) || _token.Kind != XmlNodeType.Element)
         {
             return false;
         }
@@ -653,29 +687,32 @@ internal sealed partial class XamlXmlParser
     /// <summary>Emits one implicit member and its scalar, object or collection content.</summary>
     /// <param name="type">The schema type being read.</param>
     /// <param name="preserveSpace">Whether XML whitespace is preserved.</param>
+    /// <param name="context">The visible parent's current content context.</param>
     /// <returns>The parsed or resolved result.</returns>
-    private IEnumerable<XamlBufferNode> ParseImplicitContent(XamlType type, bool preserveSpace)
+    private IEnumerable<XamlBufferNode> ParseImplicitContent(XamlType type, bool preserveSpace, TextContext context)
     {
         var member = IsCollection(type)
             ? XamlLanguage.Items
             : type.ContentProperty ?? XamlLanguage.Initialization;
         var collection = member == XamlLanguage.Items || IsCollection(member.Type);
         var getObject = collection && member != XamlLanguage.Items;
-        yield return Node(XamlNodeType.StartMember, member, _token.Location);
+        yield return Node(XamlNodeType.StartMember, member, CurrentContentLocation);
         if (getObject)
         {
-            yield return Node(XamlNodeType.GetObject, null, _token.Location);
-            yield return Node(XamlNodeType.StartMember, XamlLanguage.Items, _token.Location);
+            yield return Node(XamlNodeType.GetObject, null, CurrentContentLocation);
+            yield return Node(XamlNodeType.StartMember, XamlLanguage.Items, CurrentContentLocation);
         }
 
         do
         {
-            foreach (var node in ParseContent(preserveSpace))
+            context.Member = member;
+            context.InContainer = collection;
+            foreach (var node in ParseContent(preserveSpace, context))
             {
                 yield return node;
             }
 
-            SkipWhitespace(preserveSpace);
+            SkipWhitespace(preserveSpace, context);
         }
         while (CanContinueCollection(collection));
 
@@ -690,16 +727,19 @@ internal sealed partial class XamlXmlParser
 
     /// <summary>Tests whether the current token can begin content.</summary>
     /// <returns>True if the requested condition holds.</returns>
-    private bool HasContent() => _token.Kind is not XmlNodeType.EndElement and not XmlNodeType.None;
+    private bool HasContent() => _pendingText is not null || _token.Kind is not XmlNodeType.EndElement and not XmlNodeType.None;
 
-    /// <summary>Consumes formatting whitespace outside preserved text.</summary>
+    /// <summary>Classifies whitespace following visible content before reading another value.</summary>
     /// <param name="preserveSpace">Whether XML whitespace is preserved.</param>
-    private void SkipWhitespace(bool preserveSpace)
+    /// <param name="context">The visible parent's current content context.</param>
+    private void SkipWhitespace(bool preserveSpace, TextContext context)
     {
-        while (!preserveSpace && IsWhitespace(_token))
+        if (!IsWhitespace(_token))
         {
-            Advance();
+            return;
         }
+
+        _ = PrepareWhitespace(context, preserveSpace);
     }
 
     /// <summary>Emits the settings preamble before the source attributes.</summary>
@@ -748,6 +788,11 @@ internal sealed partial class XamlXmlParser
             }
 
             var member = ResolveMember(type, AttributeNamespace(attribute, start.Scope), attribute.Name, isRoot);
+            if (!member.IsAttachable && !member.IsDirective)
+            {
+                start.ForcesConstructor = true;
+            }
+
             yield return Node(XamlNodeType.StartMember, member, attribute.Location);
             foreach (var node in attribute.ExpandedValue ?? AttributeValue(attribute.Value, start.Scope, attribute.Location))
             {
@@ -772,7 +817,8 @@ internal sealed partial class XamlXmlParser
     /// <summary>Tests whether an implicit collection can consume the next token.</summary>
     /// <param name="collection">Whether the current member accepts collection items.</param>
     /// <returns>True if the next token belongs to this implicit collection.</returns>
-    private bool CanContinueCollection(bool collection) => collection && HasContent() && !IsPropertyElement(_token);
+    private bool CanContinueCollection(bool collection) =>
+        collection && HasContent() && (_pendingText is not null || !IsPropertyElement(_token));
 
     /// <summary>Emits source namespace declarations before their object.</summary>
     /// <param name="start">The captured opening XML token.</param>
@@ -827,6 +873,9 @@ internal sealed partial class XamlXmlParser
 
         /// <summary>Gets or sets the schema type cached during bounded construction read-ahead.</summary>
         internal XamlType ResolvedType { get; set; }
+
+        /// <summary>Gets or sets whether a source member forces constructor-based initialization.</summary>
+        internal bool ForcesConstructor { get; set; }
 
         /// <summary>Gets the attributes in source order.</summary>
         internal List<XmlAttributeToken> Attributes { get; } = [];

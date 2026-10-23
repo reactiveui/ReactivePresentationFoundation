@@ -191,6 +191,11 @@ internal sealed partial class XamlXmlParser
                 return false;
             }
 
+            if (next.Scope.XmlSpaceOverride is bool preserveSpace)
+            {
+                next.Scope.PreserveSpace = preserveSpace;
+            }
+
             _token = next;
             return true;
         }
@@ -218,11 +223,6 @@ internal sealed partial class XamlXmlParser
     private bool SkipPhysicalToken(XmlNodeType kind)
     {
         if (kind == XmlNodeType.EndElement && !_settings.SkipXmlCompatibilityProcessing && SkipCompatibilityEnd())
-        {
-            return true;
-        }
-
-        if (kind == XmlNodeType.Whitespace && _scopes.GetValueOrDefault(_xml.Depth - 1)?.PreserveSpace != true)
         {
             return true;
         }
@@ -284,7 +284,7 @@ internal sealed partial class XamlXmlParser
             }
             else if (attribute.Namespace == XmlNamespace && attribute.Name == "space")
             {
-                token.Scope.PreserveSpace = attribute.Value == "preserve";
+                token.Scope.XmlSpaceOverride = attribute.Value == "preserve";
             }
         }
         while (_xml.MoveToNextAttribute());
