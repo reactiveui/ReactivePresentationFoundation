@@ -1,0 +1,176 @@
+{
+  "scope": "Declared accessible top-level reference annotations; excludes raw attributes, recursive/inherited annotations and runtime behavior",
+  "types": [
+    {
+      "name": "System.Windows.Media.MatrixTransform",
+      "candidate": [
+        "field:MatrixProperty:NotAnnotated",
+        "return:Clone:NotAnnotated",
+        "return:CloneCurrentValue:NotAnnotated",
+        "return:CreateInstanceCore:NotAnnotated"
+      ],
+      "reference": [
+        "field:MatrixProperty:None",
+        "return:Clone:None",
+        "return:CloneCurrentValue:None",
+        "return:CreateInstanceCore:None"
+      ],
+      "missing": [
+        "field:MatrixProperty:None",
+        "return:Clone:None",
+        "return:CloneCurrentValue:None",
+        "return:CreateInstanceCore:None"
+      ],
+      "extra": [
+        "field:MatrixProperty:NotAnnotated",
+        "return:Clone:NotAnnotated",
+        "return:CloneCurrentValue:NotAnnotated",
+        "return:CreateInstanceCore:NotAnnotated"
+      ]
+    },
+    {
+      "name": "System.Windows.Media.TranslateTransform",
+      "candidate": [
+        "field:XProperty:NotAnnotated",
+        "field:YProperty:NotAnnotated",
+        "return:Clone:NotAnnotated",
+        "return:CloneCurrentValue:NotAnnotated",
+        "return:CreateInstanceCore:NotAnnotated"
+      ],
+      "reference": [
+        "field:XProperty:None",
+        "field:YProperty:None",
+        "return:Clone:None",
+        "return:CloneCurrentValue:None",
+        "return:CreateInstanceCore:None"
+      ],
+      "missing": [
+        "field:XProperty:None",
+        "field:YProperty:None",
+        "return:Clone:None",
+        "return:CloneCurrentValue:None",
+        "return:CreateInstanceCore:None"
+      ],
+      "extra": [
+        "field:XProperty:NotAnnotated",
+        "field:YProperty:NotAnnotated",
+        "return:Clone:NotAnnotated",
+        "return:CloneCurrentValue:NotAnnotated",
+        "return:CreateInstanceCore:NotAnnotated"
+      ]
+    },
+    {
+      "name": "System.Windows.Media.ScaleTransform",
+      "candidate": [
+        "field:CenterXProperty:NotAnnotated",
+        "field:CenterYProperty:NotAnnotated",
+        "field:ScaleXProperty:NotAnnotated",
+        "field:ScaleYProperty:NotAnnotated",
+        "return:Clone:NotAnnotated",
+        "return:CloneCurrentValue:NotAnnotated",
+        "return:CreateInstanceCore:NotAnnotated"
+      ],
+      "reference": [
+        "field:CenterXProperty:None",
+        "field:CenterYProperty:None",
+        "field:ScaleXProperty:None",
+        "field:ScaleYProperty:None",
+        "return:Clone:None",
+        "return:CloneCurrentValue:None",
+        "return:CreateInstanceCore:None"
+      ],
+      "missing": [
+        "field:CenterXProperty:None",
+        "field:CenterYProperty:None",
+        "field:ScaleXProperty:None",
+        "field:ScaleYProperty:None",
+        "return:Clone:None",
+        "return:CloneCurrentValue:None",
+        "return:CreateInstanceCore:None"
+      ],
+      "extra": [
+        "field:CenterXProperty:NotAnnotated",
+        "field:CenterYProperty:NotAnnotated",
+        "field:ScaleXProperty:NotAnnotated",
+        "field:ScaleYProperty:NotAnnotated",
+        "return:Clone:NotAnnotated",
+        "return:CloneCurrentValue:NotAnnotated",
+        "return:CreateInstanceCore:NotAnnotated"
+      ]
+    },
+    {
+      "name": "System.Windows.Media.RotateTransform",
+      "candidate": [
+        "field:AngleProperty:NotAnnotated",
+        "field:CenterXProperty:NotAnnotated",
+        "field:CenterYProperty:NotAnnotated",
+        "return:Clone:NotAnnotated",
+        "return:CloneCurrentValue:NotAnnotated",
+        "return:CreateInstanceCore:NotAnnotated"
+      ],
+      "reference": [
+        "field:AngleProperty:None",
+        "field:CenterXProperty:None",
+        "field:CenterYProperty:None",
+        "return:Clone:None",
+        "return:CloneCurrentValue:None",
+        "return:CreateInstanceCore:None"
+      ],
+      "missing": [
+        "field:AngleProperty:None",
+        "field:CenterXProperty:None",
+        "field:CenterYProperty:None",
+        "return:Clone:None",
+        "return:CloneCurrentValue:None",
+        "return:CreateInstanceCore:None"
+      ],
+      "extra": [
+        "field:AngleProperty:NotAnnotated",
+        "field:CenterXProperty:NotAnnotated",
+        "field:CenterYProperty:NotAnnotated",
+        "return:Clone:NotAnnotated",
+        "return:CloneCurrentValue:NotAnnotated",
+        "return:CreateInstanceCore:NotAnnotated"
+      ]
+    },
+    {
+      "name": "System.Windows.Media.SkewTransform",
+      "candidate": [
+        "field:AngleXProperty:NotAnnotated",
+        "field:AngleYProperty:NotAnnotated",
+        "field:CenterXProperty:NotAnnotated",
+        "field:CenterYProperty:NotAnnotated",
+        "return:Clone:NotAnnotated",
+        "return:CloneCurrentValue:NotAnnotated",
+        "return:CreateInstanceCore:NotAnnotated"
+      ],
+      "reference": [
+        "field:AngleXProperty:None",
+        "field:AngleYProperty:None",
+        "field:CenterXProperty:None",
+        "field:CenterYProperty:None",
+        "return:Clone:None",
+        "return:CloneCurrentValue:None",
+        "return:CreateInstanceCore:None"
+      ],
+      "missing": [
+        "field:AngleXProperty:None",
+        "field:AngleYProperty:None",
+        "field:CenterXProperty:None",
+        "field:CenterYProperty:None",
+        "return:Clone:None",
+        "return:CloneCurrentValue:None",
+        "return:CreateInstanceCore:None"
+      ],
+      "extra": [
+        "field:AngleXProperty:NotAnnotated",
+        "field:AngleYProperty:NotAnnotated",
+        "field:CenterXProperty:NotAnnotated",
+        "field:CenterYProperty:NotAnnotated",
+        "return:Clone:NotAnnotated",
+        "return:CloneCurrentValue:NotAnnotated",
+        "return:CreateInstanceCore:NotAnnotated"
+      ]
+    }
+  ]
+}

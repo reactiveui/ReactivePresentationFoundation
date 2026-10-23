@@ -1,6 +1,8 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+#nullable disable annotations
+
 namespace System.Windows.Media;
 
 /// <summary>Transforms points by an arbitrary affine matrix.</summary>
@@ -52,9 +54,13 @@ public sealed class MatrixTransform : Transform
     /// <inheritdoc/>
     internal override bool CanSerializeToString() => CanFreeze;
 
+#nullable enable annotations
+
     /// <inheritdoc/>
     internal override string ConvertToString(string? format, IFormatProvider? provider) =>
         CanSerializeToString() ? ((IFormattable)Matrix).ToString(format, provider) : base.ConvertToString(format, provider);
+
+#nullable disable annotations
 
     /// <summary>Creates a new empty instance of this transformation.</summary>
     /// <returns>The new instance.</returns>
