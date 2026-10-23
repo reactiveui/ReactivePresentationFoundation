@@ -67,6 +67,9 @@ public sealed class RotateTransform : Transform
         }
     }
 
+    /// <inheritdoc/>
+    internal override bool IsIdentity => Angle == 0 && CanFreeze;
+
     /// <summary>Creates a mutable deep copy of this transformation with base values.</summary>
     /// <returns>The independent copy.</returns>
     public new RotateTransform Clone() => (RotateTransform)base.Clone();

@@ -81,7 +81,7 @@ public abstract class Geometry : Animatable, IFormattable
     /// <summary>Determines whether a transform must be serialized.</summary>
     /// <returns>Whether the transform is nonidentity.</returns>
     [EditorBrowsable(EditorBrowsableState.Never)]
-    public bool ShouldSerializeTransform() => Transform is { } transform && !transform.Value.IsIdentity;
+    public bool ShouldSerializeTransform() => Transform is { } transform && !transform.IsIdentity;
 
     /// <summary>Computes the filled area.</summary>
     /// <returns>The area in square device-independent units.</returns>

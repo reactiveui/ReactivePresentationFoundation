@@ -84,6 +84,10 @@ public sealed class ScaleTransform : Transform
         }
     }
 
+    /// <inheritdoc/>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Correctness", "SST1473", Justification = "WPF requires exact unit scale identity to preserve nonidentity transforms in serialization.")]
+    internal override bool IsIdentity => ScaleX == 1 && ScaleY == 1 && CanFreeze;
+
     /// <summary>Creates a mutable deep copy of this transformation with base values.</summary>
     /// <returns>The independent copy.</returns>
     public new ScaleTransform Clone() => (ScaleTransform)base.Clone();

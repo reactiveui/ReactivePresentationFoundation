@@ -37,6 +37,9 @@ public sealed class TransformGroup : Transform
         }
     }
 
+    /// <inheritdoc/>
+    internal override bool IsIdentity => ChildrenAreIdentity(Children);
+
     /// <summary>Creates a mutable deep copy of this transformation with base values.</summary>
     /// <returns>The independent copy.</returns>
     public new TransformGroup Clone() => (TransformGroup)base.Clone();
@@ -48,4 +51,25 @@ public sealed class TransformGroup : Transform
     /// <summary>Creates a new empty instance of this transformation.</summary>
     /// <returns>The new instance.</returns>
     protected override Freezable CreateInstanceCore() => new TransformGroup();
+
+    /// <summary>Checks each child's canonical identity without multiplying matrices.</summary>
+    /// <param name="children">The possibly absent child collection.</param>
+    /// <returns>Whether every child is identity.</returns>
+    private static bool ChildrenAreIdentity(TransformCollection? children)
+    {
+        if (children is null)
+        {
+            return true;
+        }
+
+        foreach (var child in children)
+        {
+            if (!child.IsIdentity)
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
 }

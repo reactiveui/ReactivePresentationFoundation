@@ -43,6 +43,9 @@ public sealed class TranslateTransform : Transform
     /// <summary>Gets the matrix that represents this translation.</summary>
     public override Matrix Value => new(1, 0, 0, 1, X, Y);
 
+    /// <inheritdoc/>
+    internal override bool IsIdentity => X == 0 && Y == 0 && CanFreeze;
+
     /// <summary>Creates a mutable deep copy of this transformation with base values.</summary>
     /// <returns>The independent copy.</returns>
     public new TranslateTransform Clone() => (TranslateTransform)base.Clone();

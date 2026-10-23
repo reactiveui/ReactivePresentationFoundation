@@ -39,6 +39,10 @@ public abstract class Transform : GeneralTransform
         }
     }
 
+    /// <summary>Gets whether this transform is certainly identity, including animation and child-transform state.</summary>
+    /// <remarks>A current identity matrix alone cannot prove that a transform may be omitted from serialization.</remarks>
+    internal abstract bool IsIdentity { get; }
+
     /// <summary>Parses a matrix description into a transformation.</summary>
     /// <param name="source">The matrix description.</param>
     /// <returns>The parsed transformation.</returns>

@@ -38,6 +38,9 @@ public sealed class MatrixTransform : Transform
     /// <summary>Gets the matrix that represents this transformation.</summary>
     public override Matrix Value => Matrix;
 
+    /// <inheritdoc/>
+    internal override bool IsIdentity => Matrix.IsIdentity && CanFreeze;
+
     /// <summary>Creates a mutable deep copy of this transformation with base values.</summary>
     /// <returns>The independent copy.</returns>
     public new MatrixTransform Clone() => (MatrixTransform)base.Clone();

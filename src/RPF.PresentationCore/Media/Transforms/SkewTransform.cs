@@ -86,6 +86,9 @@ public sealed class SkewTransform : Transform
         }
     }
 
+    /// <inheritdoc/>
+    internal override bool IsIdentity => AngleX == 0 && AngleY == 0 && CanFreeze;
+
     /// <summary>Creates a mutable deep copy of this transformation with base values.</summary>
     /// <returns>The independent copy.</returns>
     public new SkewTransform Clone() => (SkewTransform)base.Clone();

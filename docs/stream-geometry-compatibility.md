@@ -68,5 +68,5 @@ The scalar conversion follow-up passed 22 selected Linux cases and a strict buil
 with zero warnings or errors. It covers smooth line/arc/coalesced cubic streams,
 contextual rejection for gaps, hollows, transformed streams and PathGeometry,
 and context-free conversion. See the [conversion receipts](validation/stream-serialization-2026-10-23/tests.json).
-Transform identity semantics for animated transforms and cancelling transform
-groups remain a separate compatibility gap.
+See [transform identity compatibility](transform-identity-compatibility.md) for
+the subsequent animated-transform and cancelling-group identity work and its limits.
