@@ -166,14 +166,18 @@ public sealed class PathFigure : Animatable, IFormattable
         var separator = NumberFormatInfo.GetInstance(provider).NumberDecimalSeparator == "," ? ";" : ",";
         var text = new StringBuilder("M");
         AppendPoint(text, StartPoint, format, provider, separator);
-        foreach (var segment in Segments)
+        PathSegmentCollection? segments = Segments;
+        if (segments is not null)
         {
-            AppendSegment(text, segment, format, provider, separator);
+            foreach (var segment in segments)
+            {
+                AppendSegment(text, segment, format, provider, separator);
+            }
         }
 
         if (IsClosed)
         {
-            _ = text.Append('Z');
+            _ = text.Append('z');
         }
 
         return text.ToString();
@@ -205,17 +209,17 @@ public sealed class PathFigure : Animatable, IFormattable
             return;
         }
 
-        (char Command, IEnumerable<Point> Points) data = segment switch
+        (char Command, IEnumerable<Point>? Points, bool EmitEmpty) data = segment switch
         {
-            LineSegment line => ('L', [line.Point]),
-            BezierSegment curve => ('C', [curve.Point1, curve.Point2, curve.Point3]),
-            QuadraticBezierSegment curve => ('Q', [curve.Point1, curve.Point2]),
-            PolyLineSegment poly => ('L', poly.Points),
-            PolyBezierSegment poly => ('C', poly.Points),
-            PolyQuadraticBezierSegment poly => ('Q', poly.Points),
-            _ => ('\0', []),
+            LineSegment line => ('L', [line.Point], false),
+            BezierSegment curve => ('C', [curve.Point1, curve.Point2, curve.Point3], false),
+            QuadraticBezierSegment curve => ('Q', [curve.Point1, curve.Point2], false),
+            PolyLineSegment poly => ('L', poly.Points, false),
+            PolyBezierSegment poly => ('C', poly.Points, true),
+            PolyQuadraticBezierSegment poly => ('Q', poly.Points, true),
+            _ => ('\0', null, false),
         };
-        if (data.Command == '\0' || (data.Points.TryGetNonEnumeratedCount(out var count) && count == 0))
+        if (data.Command == '\0' || data.Points is null || (!data.EmitEmpty && data.Points.TryGetNonEnumeratedCount(out var count) && count == 0))
         {
             return;
         }

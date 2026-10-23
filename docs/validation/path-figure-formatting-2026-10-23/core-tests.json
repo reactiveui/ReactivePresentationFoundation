@@ -1,0 +1,71 @@
+{
+  "total": 57,
+  "results": [
+    {
+      "name": "rpf-geometry-contract23-CompositeGeometryTests",
+      "total": 4,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "rpf-geometry-contract23-GeometryConverterTests",
+      "total": 13,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "rpf-geometry-contract23-GeometryGroupEmptyTests",
+      "total": 6,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "rpf-geometry-contract23-GeometryOperationsTests",
+      "total": 3,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "rpf-geometry-contract23-GeometryPrimitiveParityTests",
+      "total": 3,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "rpf-geometry-contract23-MutableGeometryValueTests",
+      "total": 2,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "rpf-geometry-contract23-PathConversionNullabilityTests",
+      "total": 2,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "rpf-geometry-contract23-PathCurvePresenceTests",
+      "total": 13,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "rpf-geometry-contract23-PathFigureApiTests",
+      "total": 4,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "rpf-geometry-contract23-PathFigureDataTests",
+      "total": 4,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "rpf-geometry-contract23-PathFigureFormattingParityTests",
+      "total": 3,
+      "failed": 0,
+      "skipped": 0
+    }
+  ]
+}
