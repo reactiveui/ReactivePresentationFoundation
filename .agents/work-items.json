@@ -318,7 +318,12 @@
       "scopes": [
         "src/RPF.PresentationFramework/Data/",
         "tests/RPF.Presentation.Tests/",
-        "docs/compatibility-receipts/events111/"
+        "docs/compatibility-receipts/events111/",
+        "src/RPF.PresentationFramework/BindingOperations.cs",
+        "src/RPF.PresentationFramework/BindingExpressionBase.cs",
+        "src/RPF.PresentationFramework/BindingExpression.cs",
+        "src/RPF.PresentationFramework/MultiBindingExpression.cs",
+        "src/RPF.PresentationFramework/PriorityBindingExpression.cs"
       ]
     }
   ]
