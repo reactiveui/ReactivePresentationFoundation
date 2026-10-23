@@ -1,5 +1,18 @@
 # Current WPF API parity worklist
 
+The [23 October observed-producer inventory](compatibility-receipts/inventory45/README.md)
+records a newer metadata-only scan of six frozen Debug/net10.0 outputs against
+22 genuine Windows Desktop 10.0.13 reference assemblies. It finds 1,401 present
+reference type names and 4,450 missing strict declaration rows on those types.
+It does not replace the older accepted production cohort or certify behavior,
+complete types, binary ownership, or APIs outside the inspected assemblies.
+
+Recent scoped runtime work includes [Setter XAML conversion](compatibility-receipts/setter41/README.md)
+and [NameScope dictionary contracts](compatibility-receipts/namescope42/README.md).
+Their local strict builds and focused regression receipts establish the stated
+contracts only. Style resource lookup, template infrastructure and broader
+XAML/BAML and platform compatibility remain open.
+
 The [paragraph/source contracts and native DPI section](validation/text-paragraph-source-2026-10-22/README.md)
 adds TextParagraphProperties, TextMarkerProperties and TextSource, including virtual
 paragraph defaults and a Rust-backed system-scale bootstrap for text construction.
@@ -36,7 +49,7 @@ Size.Empty to an effective zero size while retaining the local base value. All 9
 selected Linux geometry/drawing cases pass, and scoped ArcSegment declarations
 have no missing/extra rows. Transformed arcs and complete geometry parity remain open.
 
-The latest published inventory snapshot is [v2534, 18 October 2026](api-parity-worklist-2026-10-18-v2534.json), with a [bounded usage guide](api-parity-worklist-2026-10-18-v2534.md). It contains 2,428 reference types, 880 present and 1,548 absent within six accepted frozen core/facade candidates, 1,557 acyclic dependency edges and no certified complete types. Absence from these candidates is not platform-wide absence; other module outputs were not scanned. CharacterMetrics is outside this accepted typography cohort.
+The accepted historical production snapshot is [v2534, 18 October 2026](api-parity-worklist-2026-10-18-v2534.json), with a [bounded usage guide](api-parity-worklist-2026-10-18-v2534.md). It contains 2,428 reference types, 880 present and 1,548 absent within six accepted frozen core/facade candidates, 1,557 acyclic dependency edges and no certified complete types. Absence from these candidates is not platform-wide absence; other module outputs were not scanned. CharacterMetrics is outside this accepted typography cohort.
 
 The [current baseline](api-parity-baseline.md) records 9,604 SDK-signature and 9,363 strict declared-row matches among 37,100 reference rows. The [dossier](validation/api-parity-inventory-v2534/README.md) records frozen source/artifact provenance and limitations, including logical owner aliases and unverified physical owner/forwarder identity. WebBrowser and BrowserInteropHelper remain user-owned excluded work.
 
