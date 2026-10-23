@@ -159,18 +159,6 @@ public partial class FrameworkElement : UIElement
     /// <summary>Gets or sets the vertical alignment.</summary>
     public VerticalAlignment VerticalAlignment { get => (VerticalAlignment)GetValue(VerticalAlignmentProperty)!; set => SetValue(VerticalAlignmentProperty, value); }
 
-    /// <summary>Gets resources in this element's lookup scope.</summary>
-    [Markup.Ambient]
-    public ResourceDictionary Resources
-    {
-        get
-        {
-            field ??= new ResourceDictionary();
-            field.AddOwner(this);
-            return field;
-        }
-    }
-
     /// <summary>Gets or sets the explicit style.</summary>
     public Style? Style
     {
