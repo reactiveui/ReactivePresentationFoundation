@@ -318,7 +318,6 @@ namespace RPF.Tools
                     throw new ArgumentException($"Unknown option: {options[index]}");
                 }
             }
-
         }
 
         /// <summary>Returns the options accepted by a repository command.</summary>
@@ -326,9 +325,8 @@ namespace RPF.Tools
         /// <returns>The accepted option names.</returns>
         private static string[] GetAllowedOptions(string command) => command switch
         {
-            "pack" => [],
+            "pack" or "smoke" => [],
             "verify" => ["--skip-pack"],
-            "smoke" => [],
             _ => throw new ArgumentException($"Unknown command: {command}")
         };
 
@@ -782,7 +780,6 @@ namespace RPF.Tools
         /// <returns>A task that completes when the operation finishes.</returns>
         private async Task Dispatch(string command, string[] options)
         {
-            bool Has(string name) => Array.IndexOf(options, name) >= 0;
             var operation = command switch
             {
                 "pack" => Pack(),
@@ -948,6 +945,5 @@ namespace RPF.Tools
                     $"-p:RestoreAdditionalProjectSources={Full(PackageFeed)}"]);
             }
         }
-
     }
 }
