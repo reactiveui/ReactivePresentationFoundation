@@ -192,7 +192,7 @@
     {
       "id": "binding-clear-all-parity",
       "priority": 2,
-      "status": "ready",
+      "status": "complete",
       "title": "Implement canonical whole-target binding retirement",
       "source": "Next WPF BindingOperations API gap identified during PriorityBinding review",
       "dependsOn": [
@@ -204,6 +204,29 @@
         "tests/RPF.Presentation.Tests/BindingOperationsClearAllTests.cs",
         "docs/binding-operations-clear-all-compatibility.md",
         "docs/compatibility-receipts/clear95/"
+      ],
+      "completion": {
+        "commit": "ed9aac5c02a11720de4c7facd7ba884a057b181d",
+        "summary": "Implemented canonical ClearAllBindings with complete local property snapshot and callback-safe ClearValue batch.",
+        "tests": "Linux x64 net10: Presentation1492 passed including13clear-all cases; zero skips. Framework and test builds zero warnings/errors. Receipts docs/compatibility-receipts/clear95. Full WPF and other platforms remain outside scope.",
+        "completedUtc": "2026-10-23T22:51:05.7341101\u002B00:00",
+        "owner": "codex-clear95-20261023"
+      }
+    },
+    {
+      "id": "collection-synchronization-api",
+      "priority": 2,
+      "status": "ready",
+      "title": "Implement canonical collection synchronization registration and explicit access",
+      "source": "Next missing BindingOperations APIs; pinned source audit establishes per-thread registries and weak callback retention",
+      "dependsOn": [
+        "binding-clear-all-parity"
+      ],
+      "scopes": [
+        "src/RPF.PresentationFramework/",
+        "tests/RPF.Presentation.Tests/",
+        "docs/collection-synchronization-compatibility.md",
+        "docs/compatibility-receipts/sync98/"
       ]
     }
   ]
