@@ -1,5 +1,11 @@
 # Current WPF API parity worklist
 
+The [used lexical lookup section](compatibility-receipts/lexical83/README.md)
+avoids unused generated helper functions while preserving lexical resource lookup.
+All 166 selected SDK cases pass across twelve groups, including 24 generated
+consumers compiled with CS8321 treated as an error. Both strict builds are clean.
+The wider binding/trigger API and behavioral gaps listed below remain open.
+
 The [BindingBase metadata section](compatibility-receipts/bindingbase81/README.md)
 restores declared attributes, oblivious public signatures and serialization presence
 for explicitly assigned null/UnsetValue policies. All 249 selected cases pass in
