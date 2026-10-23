@@ -27,21 +27,25 @@ does not cause supported elements to be hidden.
 Qualified names require one colon, a defined prefix, and a valid XML name or the
 wildcard. Duplicate names, duplicate wildcards, and mixed names and wildcards
 are rejected. An empty declaration is allowed. Invalid declarations throw
-`XmlException` with their physical attribute location, following the reference
-compatibility reader's exception family. `SkipXmlCompatibilityProcessing` skips
+`XmlException`, following the reference compatibility reader's exception family.
+Name errors identify the declaration attribute. Scope validation runs after all
+attributes and reports the final attribute's physical location.
+`SkipXmlCompatibilityProcessing` skips
 these rules and exposes compatibility attributes and unknown wrapper objects to
 the ordinary XAML pipeline.
 
 The new scope dictionaries and local declaration sets are allocated only when
 needed. This section adds no public declarations or platform-specific code.
 It preserves the parser's existing whitespace handling. It does not establish
-complete markup compatibility: preserve directives, complete
-alternate-content grammar validation, and broader XML reader behavior still
+complete markup compatibility: complete alternate-content grammar validation
+and broader XML reader behavior still
 require separate parity work. Full WPF API and prebuilt-library compatibility
 remain incomplete.
 
 `MustUnderstand` validation is described in
 [its compatibility note](xaml-must-understand-compatibility.md).
+Preserve-directive validation and compatibility attribute ordering are described
+in [the preserve compatibility note](xaml-preserve-directives-compatibility.md).
 
 The [local Linux test receipts](compatibility-receipts/xaml-processcontent28/tests.json)
 record actual XML-to-object transforms, node-stream checks, invalid declarations,

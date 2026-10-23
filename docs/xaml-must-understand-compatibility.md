@@ -26,10 +26,13 @@ CLR URI parser through an internal helper; no public declarations change.
 `SkipXmlCompatibilityProcessing` bypasses compatibility validation and leaves
 the attribute visible as an ordinary directive.
 
-This section does not establish complete markup compatibility. Preserve
-directives, complete alternate-content grammar, namespace substitution, and
+This section does not establish complete markup compatibility. Complete
+alternate-content grammar, namespace substitution, and
 other XML-reader details still require separate work. Full WPF API and binary
 compatibility remain incomplete.
+
+Preserve-directive validation and compatibility attribute ordering are described
+in [the preserve compatibility note](xaml-preserve-directives-compatibility.md).
 
 The [Linux validation receipts](compatibility-receipts/xaml-mustunderstand28/tests.json)
 include the new support checks, restricted and overridden schemas, local
