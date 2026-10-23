@@ -237,6 +237,24 @@ internal sealed class ResourceEmitter
     /// <returns>Whether the name has dedicated construction semantics.</returns>
     private static bool IsBuiltInResource(string name) => BuiltInResources.Contains(name);
 
+    /// <summary>Checks whether a declaration belongs to a nested template or resource scope.</summary>
+    /// <param name="element">The descendant declaration.</param>
+    /// <param name="root">The outer template visual root.</param>
+    /// <returns>Whether the declaration is outside the root's template name scope.</returns>
+    private static bool IsNestedTemplateScope(XElement element, XElement root)
+    {
+        for (var current = element; current != root; current = current.Parent!)
+        {
+            if (current.Name.LocalName is "ControlTemplate" or "DataTemplate" ||
+                current.Name.LocalName.EndsWith(".Resources", StringComparison.Ordinal))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     /// <summary>Compiles a dictionary key.</summary>
     /// <param name="element">The element input.</param>
     /// <param name="value">The value input.</param>
@@ -452,6 +470,11 @@ internal sealed class ResourceEmitter
         var names = new Dictionary<string, string>(StringComparer.Ordinal);
         foreach (var element in root.DescendantsAndSelf())
         {
+            if (IsNestedTemplateScope(element, root))
+            {
+                continue;
+            }
+
             var literalName = element.Name != XName.Get("BindingGroup", XamlTypes.PresentationNamespace)
                 ? element.Attribute("Name")
                 : null;

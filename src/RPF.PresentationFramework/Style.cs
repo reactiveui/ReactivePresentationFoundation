@@ -267,7 +267,7 @@ public partial class Style : Threading.DispatcherObject
 
     /// <summary>Rejects incomplete triggers before changing the selected style.</summary>
     /// <param name = "trigger">The trigger to validate.</param>
-    /// <param name="allowNamedTargets">Whether actual template setters may address named elements.</param>
+    /// <param name="allowNamedTargets">Whether actual template conditions and setters may address named elements.</param>
     private static void ValidateTrigger(TriggerBase trigger, bool allowNamedTargets)
     {
         var valid = trigger switch
@@ -281,6 +281,11 @@ public partial class Style : Threading.DispatcherObject
         if (!valid)
         {
             throw new InvalidOperationException("A trigger requires complete conditions of a supported type.");
+        }
+
+        if (!allowNamedTargets && trigger is Trigger { SourceName: not null })
+        {
+            throw new InvalidOperationException("Named trigger sources require a control template.");
         }
 
         foreach (var definition in trigger.Setters)

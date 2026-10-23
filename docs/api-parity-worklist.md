@@ -1,5 +1,13 @@
 # Current WPF API parity worklist
 
+The [Trigger conversion and named-source section](compatibility-receipts/trigger63/README.md)
+adds canonical Trigger initialization/conversion metadata and working SourceName
+conditions in runtime and compiled control templates. Exact-root authority fences
+cover construction-time replacement; compiler names exclude nested scopes.
+All 900 selected cases pass in 95 groups, including generated consumer execution,
+with four strict builds clean. TriggerBase inheritance/actions, data-template
+trigger execution, complete multi-trigger source contracts and broader parity remain open.
+
 The [template owner-resolution section](compatibility-receipts/template58/README.md)
 adds node-only declared-name parsing before definition publication and canonical
 owner/name-aware setter dependency-property conversion. All 828 selected cases

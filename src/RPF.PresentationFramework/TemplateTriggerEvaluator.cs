@@ -9,6 +9,9 @@ internal sealed class TemplateTriggerEvaluator
     /// <summary>Stores the templated control.</summary>
     private readonly Control _control;
 
+    /// <summary>Checks ownership of the exact template root and request revision.</summary>
+    private readonly Func<bool>? _isCurrent;
+
     /// <summary>Stores the composed condition evaluator.</summary>
     private readonly StyleTriggerEvaluator _conditions;
 
@@ -30,9 +33,11 @@ internal sealed class TemplateTriggerEvaluator
     /// <summary>Initializes a new instance of the <see cref="TemplateTriggerEvaluator"/> class.</summary>
     /// <param name="control">The templated control.</param>
     /// <param name="template">The selected template.</param>
-    internal TemplateTriggerEvaluator(Control control, ControlTemplate template)
+    /// <param name="isCurrent">The optional exact template instance ownership check.</param>
+    internal TemplateTriggerEvaluator(Control control, ControlTemplate template, Func<bool>? isCurrent = null)
     {
         _control = control;
+        _isCurrent = isCurrent;
         var style = new Style(control.GetType());
         foreach (var trigger in template.Triggers)
         {
@@ -40,7 +45,7 @@ internal sealed class TemplateTriggerEvaluator
         }
 
         style.ValidateTemplateTriggers();
-        _conditions = new(control, style, Refresh);
+        _conditions = new(control, style, Refresh, ResolveSource);
         try
         {
             Refresh();
@@ -65,7 +70,7 @@ internal sealed class TemplateTriggerEvaluator
     /// <summary>Updates template setters when any condition changes.</summary>
     private void Refresh()
     {
-        if (_detached)
+        if (!EnsureCurrent())
         {
             return;
         }
@@ -89,7 +94,7 @@ internal sealed class TemplateTriggerEvaluator
 
                 _pending = false;
                 ApplyValues();
-                if (_detached || !_pending)
+                if (!EnsureCurrent() || !_pending)
                 {
                     break;
                 }
@@ -106,7 +111,7 @@ internal sealed class TemplateTriggerEvaluator
     {
         _values.Clear();
         _conditions.CollectSetters(CollectSetter);
-        if (_detached)
+        if (!EnsureCurrent())
         {
             return;
         }
@@ -116,7 +121,7 @@ internal sealed class TemplateTriggerEvaluator
             if (!_values.ContainsKey(applied))
             {
                 RemoveValue(applied.Element, applied.Property);
-                if (_detached)
+                if (!EnsureCurrent())
                 {
                     return;
                 }
@@ -128,18 +133,49 @@ internal sealed class TemplateTriggerEvaluator
         {
             _ = _applied.Add(value.Key);
             value.Key.Element.ApplyOwnedTemplateTriggerValue(value.Key.Property, value.Value, this, !ReferenceEquals(value.Key.Element, _control));
-            if (_detached)
+            if (!EnsureCurrent())
             {
                 return;
             }
         }
     }
 
+    /// <summary>Retires observations and owned values as soon as the captured root becomes stale.</summary>
+    /// <returns>Whether this evaluator can still collect or publish setters.</returns>
+    private bool EnsureCurrent()
+    {
+        if (_detached)
+        {
+            return false;
+        }
+
+        if (_isCurrent?.Invoke() != false)
+        {
+            return true;
+        }
+
+        Detach();
+        return false;
+    }
+
+    /// <summary>Resolves only actual dependency objects in this template's name scope.</summary>
+    /// <param name="name">The declared source name, including an explicitly empty name.</param>
+    /// <returns>The named dependency object.</returns>
+    private DependencyObject ResolveSource(string name)
+    {
+        if (name.Length != 0 && _control.FindTemplateName(name) is DependencyObject source)
+        {
+            return source;
+        }
+
+        throw new InvalidOperationException($"Template source '{name}' was not found.");
+    }
+
     /// <summary>Resolves a named target and records the final setter value.</summary>
     /// <param name="setter">The active setter.</param>
     private void CollectSetter(Setter setter)
     {
-        if (_detached)
+        if (!EnsureCurrent())
         {
             return;
         }

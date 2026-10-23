@@ -16,6 +16,9 @@ internal sealed class TriggerEmitter
     /// <summary>The property attribute name.</summary>
     private const string PropertyAttribute = "Property";
 
+    /// <summary>The named property source attribute.</summary>
+    private const string SourceNameAttribute = "SourceName";
+
     /// <summary>The source diagnostics.</summary>
     private readonly XamlSyntax _syntax;
 
@@ -67,13 +70,14 @@ internal sealed class TriggerEmitter
 
         var multi = kind.StartsWith("Multi", StringComparison.Ordinal);
         var data = kind.Contains("Data", StringComparison.Ordinal);
-        var allowed = data ? new[] { BindingAttribute, ValueAttribute } : [PropertyAttribute, ValueAttribute];
+        var allowed = data ? new[] { BindingAttribute, ValueAttribute } : [PropertyAttribute, ValueAttribute, SourceNameAttribute];
         _resources.ValidateAttributes(trigger, multi ? [] : allowed);
         var variable = _emitter.NextVariable();
         Append($"var {variable} = new global::System.Windows.{kind}();");
         if (!multi)
         {
-            var comparison = Comparison(trigger, dictionary, target, data).Replace("; ", $"; {variable}.", StringComparison.Ordinal);
+            var sourceTarget = ResolveSourceTarget(trigger, variable, target, names);
+            var comparison = Comparison(trigger, dictionary, sourceTarget, data).Replace("; ", $"; {variable}.", StringComparison.Ordinal);
             Append($"{variable}.{comparison};");
         }
 
@@ -84,6 +88,29 @@ internal sealed class TriggerEmitter
         }
 
         Append($"{owner}.Triggers.Add({variable});");
+    }
+
+    /// <summary>Resolves and emits an optional named template property source.</summary>
+    /// <param name="trigger">The single trigger declaration.</param>
+    /// <param name="variable">The trigger variable.</param>
+    /// <param name="target">The default property owner.</param>
+    /// <param name="names">The optional template element name map.</param>
+    /// <returns>The source element's declared type or the default owner.</returns>
+    private string ResolveSourceTarget(XElement trigger, string variable, string target, Dictionary<string, string>? names)
+    {
+        var sourceName = trigger.Attribute(SourceNameAttribute);
+        if (sourceName is null)
+        {
+            return target;
+        }
+
+        if (names is null || !names.TryGetValue(sourceName.Value, out var namedType))
+        {
+            throw _syntax.Error(sourceName, "Trigger SourceName requires a named template element.");
+        }
+
+        Append($"{variable}.SourceName = {XamlSyntax.Quote(sourceName.Value)};");
+        return namedType;
     }
 
     /// <summary>Compiles trigger conditions and setters.</summary>

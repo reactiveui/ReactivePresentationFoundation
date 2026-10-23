@@ -21,6 +21,12 @@ internal sealed class StyleTriggerEvaluator
     /// <summary>Stores the current owner's refresh callback.</summary>
     private readonly Action _changed;
 
+    /// <summary>Resolves names only within the selected template instance.</summary>
+    private readonly Func<string, DependencyObject>? _resolveSource;
+
+    /// <summary>Retains the same source object for observation and matching.</summary>
+    private readonly Dictionary<Trigger, DependencyObject> _sources = [with(comparer: ReferenceEqualityComparer.Instance)];
+
     /// <summary>Stores triggers in inherited precedence order.</summary>
     private readonly List<TriggerBase> _triggers = [];
 
@@ -30,6 +36,9 @@ internal sealed class StyleTriggerEvaluator
     /// <summary>Stores binding condition observations.</summary>
     private readonly Dictionary<Data.Binding, Data.BindingValueObserver> _bindings = [];
 
+    /// <summary>Publishes callbacks only after every condition observation has been retained.</summary>
+    private readonly bool _observing;
+
     /// <summary>Rejects notifications captured before observation retirement.</summary>
     private bool _detached;
 
@@ -37,13 +46,16 @@ internal sealed class StyleTriggerEvaluator
     /// <param name="element">The styled element.</param>
     /// <param name="style">The selected style.</param>
     /// <param name="changed">The refresh callback.</param>
-    internal StyleTriggerEvaluator(FrameworkElement element, Style style, Action changed)
+    /// <param name="resolveSource">The optional template source name resolver.</param>
+    internal StyleTriggerEvaluator(FrameworkElement element, Style style, Action changed, Func<string, DependencyObject>? resolveSource = null)
     {
         _element = element;
         _changed = changed;
+        _resolveSource = resolveSource;
         try
         {
             ObserveTriggers(style);
+            _observing = true;
         }
         catch (Exception exception)
         {
@@ -98,6 +110,17 @@ internal sealed class StyleTriggerEvaluator
         }
     }
 
+    /// <summary>Records one observation per source identity and dependency property.</summary>
+    /// <param name="properties">The distinct observed properties by source.</param>
+    /// <param name="source">The actual dependency object.</param>
+    /// <param name="property">The observed dependency property.</param>
+    private static void AddProperty(Dictionary<DependencyObject, HashSet<DependencyProperty>> properties, DependencyObject source, DependencyProperty property)
+    {
+        ref var observed = ref Runtime.InteropServices.CollectionsMarshal.GetValueRefOrAddDefault(properties, source, out _);
+        observed ??= [];
+        _ = observed.Add(property);
+    }
+
     /// <summary>Converts XAML data condition literals to the observed value type.</summary>
     /// <param name="value">The current binding value.</param>
     /// <param name="expected">The declared condition value.</param>
@@ -121,15 +144,18 @@ internal sealed class StyleTriggerEvaluator
     private void ObserveTriggers(Style style)
     {
         CollectTriggers(style);
-        var properties = new HashSet<DependencyProperty>();
+        var properties = new Dictionary<DependencyObject, HashSet<DependencyProperty>>(ReferenceEqualityComparer.Instance);
         foreach (var trigger in _triggers)
         {
             ObserveTrigger(trigger, properties, NotifyChanged);
         }
 
-        foreach (var property in properties)
+        foreach (var source in properties)
         {
-            _subscriptions.Add(_element.ObserveChanges(property).Subscribe(new ChangeObserver(NotifyChanged)));
+            foreach (var property in source.Value)
+            {
+                _subscriptions.Add(source.Key.ObserveChanges(property).Subscribe(new ChangeObserver(NotifyChanged)));
+            }
         }
     }
 
@@ -170,7 +196,7 @@ internal sealed class StyleTriggerEvaluator
     /// <summary>Ignores late callbacks from an observation whose owner has already retired it.</summary>
     private void NotifyChanged()
     {
-        if (_detached)
+        if (_detached || !_observing)
         {
             return;
         }
@@ -213,7 +239,7 @@ internal sealed class StyleTriggerEvaluator
     /// <returns>Whether all conditions match.</returns>
     private bool Matches(TriggerBase trigger) => trigger switch
     {
-        Trigger property => Equals(_element.ReadEffectiveValue(property.Property ?? throw new InvalidOperationException(MissingTriggerPropertyMessage)), property.Value),
+        Trigger property => Equals(ReadTriggerValue(property), property.Value),
         DataTrigger data => data.Binding is { } binding && MatchesValue(ReadBindingValue(binding), data.Value),
         MultiTrigger multi => MatchConditions(multi.Conditions, false),
         MultiDataTrigger multi => MatchConditions(multi.Conditions, true),
@@ -255,11 +281,11 @@ internal sealed class StyleTriggerEvaluator
     /// <param name="trigger">The trigger definition.</param>
     /// <param name="properties">The observed dependency properties.</param>
     /// <param name="changed">The refresh callback.</param>
-    private void ObserveTrigger(TriggerBase trigger, HashSet<DependencyProperty> properties, Action changed)
+    private void ObserveTrigger(TriggerBase trigger, Dictionary<DependencyObject, HashSet<DependencyProperty>> properties, Action changed)
     {
         if (trigger is Trigger propertyTrigger)
         {
-            _ = properties.Add(propertyTrigger.Property ?? throw new InvalidOperationException(MissingTriggerPropertyMessage));
+            AddProperty(properties, ResolveSource(propertyTrigger), propertyTrigger.Property ?? throw new InvalidOperationException(MissingTriggerPropertyMessage));
             return;
         }
 
@@ -283,9 +309,36 @@ internal sealed class StyleTriggerEvaluator
             }
             else
             {
-                _ = properties.Add(condition.Property ?? throw new InvalidOperationException(MissingConditionPropertyMessage));
+                AddProperty(properties, _element, condition.Property ?? throw new InvalidOperationException(MissingConditionPropertyMessage));
             }
         }
+    }
+
+    /// <summary>Reads the resolved source without reentering container style selection.</summary>
+    /// <param name="trigger">The property trigger.</param>
+    /// <returns>The source's effective property value.</returns>
+    private object? ReadTriggerValue(Trigger trigger)
+    {
+        var source = _sources[trigger];
+        var property = trigger.Property ?? throw new InvalidOperationException(MissingTriggerPropertyMessage);
+        return ReferenceEquals(source, _element) ? _element.ReadEffectiveValue(property) : source.GetValue(property);
+    }
+
+    /// <summary>Resolves a named source once for the lifetime of its condition observation.</summary>
+    /// <param name="trigger">The property trigger.</param>
+    /// <returns>The container or actual named source.</returns>
+    private DependencyObject ResolveSource(Trigger trigger)
+    {
+        if (_sources.TryGetValue(trigger, out var source))
+        {
+            return source;
+        }
+
+        source = trigger.SourceName is { } name
+            ? _resolveSource?.Invoke(name) ?? throw new InvalidOperationException($"Template source '{name}' was not found.")
+            : _element;
+        _sources.Add(trigger, source);
+        return source;
     }
 
     /// <summary>Requests reevaluation through the reactive property stream.</summary>

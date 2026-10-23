@@ -365,7 +365,7 @@ public partial class Control : FrameworkElement
             return;
         }
 
-        var triggers = new TemplateTriggerEvaluator(this, template);
+        var triggers = new TemplateTriggerEvaluator(this, template, () => IsCurrentTemplateRoot(root, version));
         if (!IsCurrentTemplateRoot(root, version))
         {
             triggers.Detach();
