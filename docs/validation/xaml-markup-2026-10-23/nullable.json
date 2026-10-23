@@ -1,0 +1,122 @@
+{
+  "scope": "Declared accessible top-level reference annotations; excludes raw attributes, recursive/inherited annotations and runtime behavior",
+  "types": [
+    {
+      "name": "System.Windows.Markup.XamlTypeMapper",
+      "candidate": [
+        "parameter:.ctor:assemblyNames:None",
+        "parameter:.ctor:assemblyNames:None",
+        "parameter:.ctor:namespaceMaps:None",
+        "parameter:AddMappingProcessingInstruction:assemblyName:None",
+        "parameter:AddMappingProcessingInstruction:clrNamespace:None",
+        "parameter:AddMappingProcessingInstruction:xmlNamespace:None",
+        "parameter:AllowInternalType:type:None",
+        "parameter:GetType:localName:None",
+        "parameter:GetType:xmlNamespace:None",
+        "parameter:SetAssemblyPath:assemblyName:None",
+        "parameter:SetAssemblyPath:assemblyPath:None",
+        "property:DefaultMapper:None",
+        "return:GetType:None",
+        "return:get_DefaultMapper:None"
+      ],
+      "reference": [
+        "parameter:.ctor:assemblyNames:None",
+        "parameter:.ctor:assemblyNames:None",
+        "parameter:.ctor:namespaceMaps:None",
+        "parameter:AddMappingProcessingInstruction:assemblyName:None",
+        "parameter:AddMappingProcessingInstruction:clrNamespace:None",
+        "parameter:AddMappingProcessingInstruction:xmlNamespace:None",
+        "parameter:AllowInternalType:type:None",
+        "parameter:GetType:localName:None",
+        "parameter:GetType:xmlNamespace:None",
+        "parameter:SetAssemblyPath:assemblyName:None",
+        "parameter:SetAssemblyPath:assemblyPath:None",
+        "property:DefaultMapper:None",
+        "return:GetType:None",
+        "return:get_DefaultMapper:None"
+      ],
+      "missing": [],
+      "extra": []
+    },
+    {
+      "name": "System.Windows.Markup.ParserContext",
+      "candidate": [
+        "parameter:.ctor:xmlParserContext:None",
+        "parameter:ToXmlParserContext:parserContext:None",
+        "parameter:op_Implicit:parserContext:None",
+        "parameter:set_BaseUri:value:None",
+        "parameter:set_XamlTypeMapper:value:None",
+        "parameter:set_XmlLang:value:None",
+        "parameter:set_XmlSpace:value:None",
+        "property:BaseUri:None",
+        "property:XamlTypeMapper:None",
+        "property:XmlLang:None",
+        "property:XmlSpace:None",
+        "property:XmlnsDictionary:None",
+        "return:ToXmlParserContext:None",
+        "return:get_BaseUri:None",
+        "return:get_XamlTypeMapper:None",
+        "return:get_XmlLang:None",
+        "return:get_XmlSpace:None",
+        "return:get_XmlnsDictionary:None",
+        "return:op_Implicit:None"
+      ],
+      "reference": [
+        "parameter:.ctor:xmlParserContext:None",
+        "parameter:ToXmlParserContext:parserContext:None",
+        "parameter:op_Implicit:parserContext:None",
+        "parameter:set_BaseUri:value:None",
+        "parameter:set_XamlTypeMapper:value:None",
+        "parameter:set_XmlLang:value:None",
+        "parameter:set_XmlSpace:value:None",
+        "property:BaseUri:None",
+        "property:XamlTypeMapper:None",
+        "property:XmlLang:None",
+        "property:XmlSpace:None",
+        "property:XmlnsDictionary:None",
+        "return:ToXmlParserContext:None",
+        "return:get_BaseUri:None",
+        "return:get_XamlTypeMapper:None",
+        "return:get_XmlLang:None",
+        "return:get_XmlSpace:None",
+        "return:get_XmlnsDictionary:None",
+        "return:op_Implicit:None"
+      ],
+      "missing": [],
+      "extra": []
+    },
+    {
+      "name": "System.Windows.Markup.NamespaceMapEntry",
+      "candidate": [
+        "parameter:.ctor:assemblyName:None",
+        "parameter:.ctor:clrNamespace:None",
+        "parameter:.ctor:xmlNamespace:None",
+        "parameter:set_AssemblyName:value:None",
+        "parameter:set_ClrNamespace:value:None",
+        "parameter:set_XmlNamespace:value:None",
+        "property:AssemblyName:None",
+        "property:ClrNamespace:None",
+        "property:XmlNamespace:None",
+        "return:get_AssemblyName:None",
+        "return:get_ClrNamespace:None",
+        "return:get_XmlNamespace:None"
+      ],
+      "reference": [
+        "parameter:.ctor:assemblyName:None",
+        "parameter:.ctor:clrNamespace:None",
+        "parameter:.ctor:xmlNamespace:None",
+        "parameter:set_AssemblyName:value:None",
+        "parameter:set_ClrNamespace:value:None",
+        "parameter:set_XmlNamespace:value:None",
+        "property:AssemblyName:None",
+        "property:ClrNamespace:None",
+        "property:XmlNamespace:None",
+        "return:get_AssemblyName:None",
+        "return:get_ClrNamespace:None",
+        "return:get_XmlNamespace:None"
+      ],
+      "missing": [],
+      "extra": []
+    }
+  ]
+}
