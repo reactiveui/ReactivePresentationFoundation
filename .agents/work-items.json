@@ -140,7 +140,11 @@
         "tests/RPF.Media.Tests/DrawingVisual",
         "docs/compatibility-receipts/drawingvisual211/",
         "src/RPF.PresentationCore/Visual.cs",
-        "tests/RPF.Presentation.Tests/DrawingVisualInkTests.cs"
+        "tests/RPF.Presentation.Tests/DrawingVisualInkTests.cs",
+        "src/RPF.PresentationCore/ITextDecorationMetricsProvider.cs",
+        "src/RPF.PresentationCore/TextDecorationMetrics.cs",
+        "tests/RPF.Media.Tests/TextDecorationMetricsTests.cs",
+        "docs/compatibility-receipts/decorations215/"
       ],
       "lastCheckpoint": {
         "commit": "fa01f60ab15ade1a5baf3966544be9f01bfebf6c",
