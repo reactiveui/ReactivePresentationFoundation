@@ -80,6 +80,19 @@ internal static class VisualInkBounds
     /// <returns>The outer-space rectangle.</returns>
     private static Rect ApplyOuterBounds(Visual visual, Rect bounds)
     {
+        if (visual is ContainerVisual container)
+        {
+            if (container.Clip is { } geometry)
+            {
+                bounds.Intersect(geometry.Bounds);
+            }
+
+            if (container.Transform is { } transform && !bounds.IsEmpty)
+            {
+                bounds = transform.TransformBounds(bounds);
+            }
+        }
+
         if (visual is UIElement { ClipToBounds: true } element)
         {
             bounds.Intersect(new(0, 0, element.RenderSize.Width, element.RenderSize.Height));

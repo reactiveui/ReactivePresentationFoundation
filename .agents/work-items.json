@@ -135,7 +135,8 @@
         "src/RPF.PresentationCore/Media/Effects/ImplicitInputBrush.cs",
         "tests/RPF.Media.Tests/EffectFoundationTests.cs",
         "src/RPF.PresentationCore/VisualTreeHelper.cs",
-        "src/RPF.PresentationCore/VisualInkBounds.cs"
+        "src/RPF.PresentationCore/VisualInkBounds.cs",
+        "schema/document-api.cs.template"
       ]
     },
     {

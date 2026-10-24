@@ -174,7 +174,19 @@ public static class VisualTreeHelper
         for (var index = visual.DeclaredVisualChildrenCount - 1; index >= 0; index--)
         {
             var child = visual.DeclaredVisualChild(index);
-            if (!HitTestPoint(child, new(point.X - child.Bounds.X, point.Y - child.Bounds.Y), filter, callback))
+            if (child is null)
+            {
+                continue;
+            }
+
+            var childPoint = new Point(point.X - child.Bounds.X, point.Y - child.Bounds.Y);
+            if (child is ContainerVisual { Transform: { } transform } &&
+                (transform.Inverse is not { } inverse || !inverse.TryTransform(childPoint, out childPoint)))
+            {
+                continue;
+            }
+
+            if (!HitTestPoint(child, childPoint, filter, callback))
             {
                 return false;
             }
@@ -255,6 +267,11 @@ public static class VisualTreeHelper
     /// <returns>Whether the node and its descendants should be skipped.</returns>
     private static bool IsPointClipped(Visual visual, Point point)
     {
+        if (visual is ContainerVisual { Clip: { } clip } && !clip.FillContains(point))
+        {
+            return true;
+        }
+
         if (visual is UIElement { Visibility: not Visibility.Visible })
         {
             return true;
