@@ -144,7 +144,8 @@
         "src/RPF.PresentationCore/ITextDecorationMetricsProvider.cs",
         "src/RPF.PresentationCore/TextDecorationMetrics.cs",
         "tests/RPF.Media.Tests/TextDecorationMetricsTests.cs",
-        "docs/compatibility-receipts/decorations215/"
+        "docs/compatibility-receipts/decorations215/",
+        "src/RPF.WindowsBase/DependencyObject.ValueSource.cs"
       ],
       "lastCheckpoint": {
         "commit": "1111cd5d7b28920eaddfdca705039f65df5d5ad5",
