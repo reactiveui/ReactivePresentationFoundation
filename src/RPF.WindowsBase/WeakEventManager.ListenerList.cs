@@ -201,6 +201,26 @@ public abstract partial class WeakEventManager
         /// <returns>The requested registration.</returns>
         internal ListenerEntry GetEntry(int index) => _entries[index];
 
+        /// <summary>Adds an existing weak registration to a combined delivery snapshot.</summary>
+        /// <param name="entry">The original registration, including its weak-reference identities.</param>
+        internal void AddEntry(ListenerEntry entry)
+        {
+            VerifyWritable();
+            var target = entry.Target;
+            if (target is null)
+            {
+                return;
+            }
+
+            _entries.Add(entry);
+            if (!entry.HasHandler)
+            {
+                return;
+            }
+
+            RetainHandler(target, entry.Handler);
+        }
+
         /// <summary>Copies live listener and delegate entries to another list.</summary>
         /// <param name="newList">The destination list.</param>
         protected void CopyTo(ListenerList newList)
