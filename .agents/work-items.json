@@ -154,11 +154,11 @@
         "tests/RPF.Presentation.Tests/TextEffectResolverAnnotationTests.cs"
       ],
       "lastCheckpoint": {
-        "commit": "64a93e134c25de7259069c737aab92579f78ef07",
-        "summary": "RichTextBox glyph effects now use document symbol CP and line-local scopes; shared snapshots, CRLF partition preservation, history ownership and reentry guards implemented. Published through GitHub app as 23d3e67b4cbbea5477967d0d5fa1a0f4c5ce054c.",
-        "tests": "Linux net10 strict PF/Skia and affected test builds 0 diagnostics; 2585 selected cases passed (1971\u002B380\u002B19\u002B66\u002B149), 55 new cases; JIT and linux-x64 Native AOT RichEffectProbe PASS including undo/CRLF. AOT has 4 IL2104 plus 1 IL3053 warning; exact logs/filters/hashes rich239 receipt.",
-        "nextActions": "Next fix audited nullable annotation gap in TextEffectResolver/TextEffectTarget against WPF10.0.13 reference: annotations-only context, reflection test and unchanged consumer. Then audit programmatic effect undo-unit admission, CRLF across Runs/additional Unicode newlines, explicit LineHeight/LineStackingStrategy and RichTextBox baseline snapshots. Full TextFormatter/bidi/pagination, Windows runtime oracle, overall WPF/AOT parity remain incomplete.",
-        "recordedUtc": "2026-10-24T07:00:56.6828480\u002B00:00",
+        "commit": "2ff07fe7ee3813340d0865d256eff9f6e4c0f9ed",
+        "summary": "Matched WPF legacy nullable metadata for public TextEffectResolver and TextEffectTarget reference slots; no runtime behavior changes. Published through GitHub app as 2fff4c4e316ad39ab8e57e846ef0768617ba4d36.",
+        "tests": "Linux net10 strict PF and PF-test builds 0 diagnostics; 382 document cases pass including 2 new metadata cases (both fail before correction). Unchanged nullable consumer: WPF reference0 diagnostics, earlierRPF3CS8604, correctedRPF0 diagnostics; raw metadata and projects/logs resolver247 receipt. Prior rich239 cohort2585 and NativeAOT probe evidence separate.",
+        "nextActions": "Next add audited missing LineHeight/LineStackingStrategy APIs to Block/TextBlock/FlowDocument and integrate explicit TextBlock line stacking with source-based baseline/advance formulas, tests and NativeAOT probe. Fresh oracle249 in progress. Collection248 audit found existing TextEffectCollection/Enumerator already nullable-oblivious, no edit indicated. Then programmatic effect undo admission, crossRunCRLF/Unicode newlines, RichTextBox baseline/lineheight; full TextFormatter/bidi/pagination and Windows oracle remain. Overall parity incomplete.",
+        "recordedUtc": "2026-10-24T07:09:36.0425809\u002B00:00",
         "owner": "codex-text200-20261024"
       }
     },
