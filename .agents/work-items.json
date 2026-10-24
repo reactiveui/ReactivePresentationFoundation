@@ -147,11 +147,11 @@
         "docs/compatibility-receipts/decorations215/"
       ],
       "lastCheckpoint": {
-        "commit": "fa01f60ab15ade1a5baf3966544be9f01bfebf6c",
-        "summary": "Canonical TextBlock.Background API and host fill plus effective inline background rectangles, baseline-aware wrapping, inherited span overrides, same-style coalescing and render callback authority guards.",
-        "tests": "Final Linux Debug net10 strict Core/PF/Skia and Media/Presentation/Skia test builds zero warnings/errors. Distinct selected cohorts PF1971\u002Bisolated19\u002Bdocument/drawing/background206=2196; Media43; Skia122; all2361 pass0fail/skip. Background14newcases; DrawingVisual11newcases. FocusedmetadataBackgroundfield/property/accessorsexact. DrawingVisual production geometry JIT/NativeAOT ELF probe passes; WindowsBase IL2104 warning remains; backgroundAOTnotclaimed. Receipts inline200/background212.md and drawingvisual211/README.md. Published app0fdbc15cb5a52edcc87b00dc94394ce506b0909d.",
-        "nextActions": "Next implement canonical TextBlock.TextDecorations API and inline decoration painting using pinned source; then TextEffects and Inline.BaselineAlignment. Full TextFormatter contextual shaping/bidi/Unicode/trailing-whitespace background parity, IList implicit wrapping, TextBlock/UIElement protected APIs, generic undo capture timing/fallback, dash/cap stroking and glyph/resource geometry precision remain open. Preserve SDK/settings-only migration and verify each next C# section locally before separate Skip CI commit and GitHub app publication.",
-        "recordedUtc": "2026-10-24T05:06:29.5400857\u002B00:00",
+        "commit": "15ecfdfd4cc697c79ba16fad2f7d21222b1afdbf",
+        "summary": "Typed native decoration metrics implemented",
+        "tests": "net10.0 strict Core/Skia/Media builds zero diagnostics; Media65 and Skia132 selected tests passed",
+        "nextActions": "Publish validated InlineCollection additions and TextBlock decorations; continue BaselineAlignment, TextEffects and TextFormatter parity",
+        "recordedUtc": "2026-10-24T05:38:34.3615476\u002B00:00",
         "owner": "codex-text200-20261024"
       }
     },
