@@ -1,6 +1,8 @@
 {
   "version": 1,
-  "nextReady": [],
+  "nextReady": [
+    "textblock-inline-formatting"
+  ],
   "items": [
     {
       "id": "agent-work-test-build-isolation",
@@ -837,6 +839,69 @@
         "tests": "Strict net10.0 loader/test builds: zero warnings/errors; all 25 BAML tests pass, zero skipped; shadow-wrapper regression fails with previous loader and passes with correction; four unchanged genuine WPF binary host probes return marker 31 on Linux. No universal parity or wrapper-free fixture claim.",
         "completedUtc": "2026-10-24T03:39:36.8962248\u002B00:00",
         "owner": "codex-baml193-20261024"
+      }
+    },
+    {
+      "id": "repository-cleanup-validation",
+      "priority": 1,
+      "status": "complete",
+      "title": "Reclaim generated disk usage and consolidate repeatable Windows/Linux validation",
+      "source": "User request 2026-10-24",
+      "dependsOn": [],
+      "scopes": [
+        "CleanUp.cs",
+        "validation/",
+        "docs/repository-cleanup.md",
+        "tests/RPF.BuildTools.Tests/CleanUpTests.cs",
+        "tests/RPF.Linux.AtSpi.Tests/",
+        "tests/RPF.Clipboard.Tests/",
+        "src/RPF.Platform.Input/README.md",
+        "src/RPF.Accessibility/README.md",
+        "src/RPF.Gpu/README.md",
+        "src/RPF.Linux.AtSpi/README.md",
+        "src/RPF.Platform.Linux/README.md",
+        "src/RPF.Wayland/README.md",
+        "tools/RPF.BuildTools/PackageProjectMap.cs",
+        "tools/InspectPackages.cs",
+        "tools/BuildTestModules.cs",
+        "src/RPF.Sdk/Sdk/WpfBootstrap.cs",
+        "scripts/DashboardRichTextProbe.cs",
+        "tools/Release.cs",
+        "tests/RPF.Sdk.Tests/ReleaseTests.cs",
+        "src/RPF.PresentationFramework/TextBlock",
+        "src/RPF.PresentationFramework/Documents/",
+        "src/RPF.Wpf.Skia/",
+        "tests/RPF.Wpf.Skia.Tests/",
+        "tests/RPF.Presentation.Tests/TextBlock",
+        "tests/RPF.Presentation.Tests/KeyboardNavigation",
+        "tests/RPF.Presentation.Tests/CollectionViewCrossThreadChangesTests.cs",
+        "tests/RPF.Presentation.Tests/DispatcherTestExecutor.cs",
+        "src/RPF.Browser.Servo/",
+        "tests/RPF.Browser.Servo.Tests/",
+        "tests/RPF.Browser.Servo.Engine.Tests/",
+        "docs/consumer/browser-media-and-3d.md",
+        "src/RPF.Wayland/Protocol/XdgSurface.cs",
+        "tests/RPF.Wayland.Tests/XdgSurfaceLifecycleTests.cs",
+        "src/RPF.Wayland/Protocol/WlDataSource.cs",
+        "tests/RPF.Wayland.Tests/DataSourceLifecycleTests.cs",
+        "tests/RPF.App.Smoke.Tests/AssemblyInfo.cs",
+        "docs/browser-backend.md",
+        "docs/rust-native-aot-migration.md"
+      ],
+      "lastCheckpoint": {
+        "commit": "34bdff2e27749e2cf120cc608d68b0045b121e18",
+        "summary": "Git-aware cleanup and lossless historical validation archive implemented",
+        "tests": "Archive5016 entries hash verified; Windows safety net10 11pass, previous net11 10pass; Fedora safety bothTFMs20pass2Windows-onlyskip; strict cleanup/restore builds clean. Exact tracked deletion manifest match5016; none outside validation. Root cleanup removed53344files58640337760bytes with2lockedoutputs reported; nested cleanup23842files27205832647bytes.",
+        "nextActions": "Finish Fedora mirrored localhost routing and full codec provisioning; rerun browser/Wayland/clipboard/full Linux matrix; final Windows fresh build and packaged smoke; update compact current receipts; final disk audit and explicit remaining limitations.",
+        "recordedUtc": "2026-10-24T12:33:21.7159176\u002B00:00",
+        "owner": "codex-cleanup-20261024"
+      },
+      "completion": {
+        "commit": "23ad7321b0192e230e41a2105ecfd04d2e195017",
+        "summary": "Clean repository, compact lossless validation history, repair managed browser and platform test lifetimes; Fedora KDE setup validated",
+        "tests": "Windows canonical verify --skip-pack 15993pass0fail30expectedskips16023total43modules9m39.870s; four portable/native .NET10/11 app routes5each. Fedora canonical15985pass0fail22expectedskips16007total41modules9m41.875s; bothportable app routes5each plus final serialized matrix5each. RealServo268,browserunits68,Wayland94,Decoder26,NativeMedia4,Viewport92,Clipboard2,CoreNativeAOT102,BrowserNativeAOT2 allpass. LatestSafetyWindows24pass;Linux22pass2Windows-onlyskip. Strictbuilds0warnings/errors. Finalcleanup23429files41523368036bytes0unremoved; nextpreview0. Logicalaudit16.65GiB vs194.7GiBinitial. Archive5016membershashverified; deletionmanifestexact5016onlyValidation,0outside. GitHubsignedsourcecommitVALID expectedtreeverified. Exactcommands/limitations in validation/current receipts.",
+        "completedUtc": "2026-10-24T15:26:44.6507852\u002B00:00",
+        "owner": "codex-cleanup-20261024"
       }
     }
   ]
