@@ -58,6 +58,19 @@ internal static class WpfKnownTypes
     internal static bool TryGetRuntimeFactory(Type type, out Func<object> factory) =>
         _runtimeFactories.TryGetValue(type, out factory);
 
+    /// <summary>Supplies a canonical writable CLR member when its reflection metadata is unavailable.</summary>
+    /// <param name="declaringType">The exact framework schema type.</param>
+    /// <param name="name">The requested regular member name.</param>
+    /// <returns>The known member, or null when this cohort does not describe it.</returns>
+    internal static XamlMember GetRuntimeClrMember(XamlType declaringType, string name) =>
+        declaringType.UnderlyingType == typeof(Section) && name == nameof(Section.HasTrailingParagraphBreakOnPaste)
+            ? new WpfRuntimeFactoryBooleanMember(
+                declaringType,
+                name,
+                static instance => ((Section)instance).HasTrailingParagraphBreakOnPaste,
+                static (instance, value) => ((Section)instance).HasTrailingParagraphBreakOnPaste = value)
+            : null;
+
     /// <summary>Supplies a canonical collection member when its CLR reflection metadata is unavailable.</summary>
     /// <param name="declaringType">The exact framework schema type.</param>
     /// <param name="name">The requested regular member name.</param>

@@ -196,7 +196,7 @@ internal class WpfXamlType : XamlType
         }
 
         XamlMember reflected = base.LookupMember(name, skipReadOnlyCheck);
-        return reflected ?? CacheMember(_members, name, WpfKnownTypes.GetRuntimeContentMember(this, name));
+        return reflected ?? CacheMember(_members, name, WpfKnownTypes.GetRuntimeContentMember(this, name) ?? WpfKnownTypes.GetRuntimeClrMember(this, name));
     }
 
     /// <summary>Builds a WPF member wrapper for a registered dependency property.</summary>

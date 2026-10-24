@@ -20,6 +20,20 @@ public class Section : Block
     public Section(Block block)
         : this() => Blocks.Add(block);
 
+    /// <summary>Gets or sets whether the last paragraph break in serialized clipboard content is included when pasted.</summary>
+    /// <remarks>
+    /// This property applies only to the wrapping root <see cref="Section"/> used for clipboard serialization.
+    /// Setting it on regular <see cref="Section"/> elements in documents has no effect.
+    /// This is a CLR property because data binding, animation, and styling do not apply to it.
+    /// </remarks>
+    [ComponentModel.DesignerSerializationVisibility(ComponentModel.DesignerSerializationVisibility.Hidden)]
+    [ComponentModel.DefaultValue(true)]
+    public bool HasTrailingParagraphBreakOnPaste
+    {
+        get => !field;
+        set => field = !value;
+    }
+
     /// <summary>Gets the grouped blocks.</summary>
     [ComponentModel.DesignerSerializationVisibility(ComponentModel.DesignerSerializationVisibility.Content)]
     public BlockCollection Blocks => _blocks ??= new(this);
