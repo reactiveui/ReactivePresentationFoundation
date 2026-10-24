@@ -158,11 +158,11 @@
         "src/RPF.PresentationFramework/Markup/Baml2006/WpfRuntimeFactory"
       ],
       "lastCheckpoint": {
-        "commit": "bf263a62d676a41fe128a23919f75074c3c7878b",
-        "summary": "Add exact Section.HasTrailingParagraphBreakOnPaste CLRbool defaulttrue Hidden/DefaultValue metadata and narrow nativecanonicaltypedgettersetterconverter; publishedapp e5160bb2f8b703fa4be9303745384237ed2a2a58.",
-        "tests": "Strict net10 finalsource/Skia/tests0warnings/errors;2769selectedTUnitpass0fail/skip incl15new publicproperty/schema/parser/TextRangeXAMLHTMLfragmentcases. FinalPF edba51ac29cc2d78543be1aef8b4fceb7ad793fa131eaa065898d2284cd021be exactsnapshot JIT4/4\u002Blinux-x64NativeAOT4/4 withHiddenmetadata,coercion/errorcontracts; baseline4failboth.4IL2104\u002B1IL3053 retained. Receiptdecorations215/section265.",
-        "nextActions": "Next correct Paragraph.Inlines/FlowDocument.Blocks DesignerSerializationVisibility.Content and typedcontentmember nativeContentmetadata; exact per-owner Span/Bold/Italic/Underline known getter casts. Then remaining documentconstructors/nullability,List/ListItem,richlineheight,newlines/effectundo and fullWPFsurface; overallWPF/nativeparity remainsincomplete.",
-        "recordedUtc": "2026-10-24T08:34:35.3085790\u002B00:00",
+        "commit": "c6b287b8b022a121acd72d4724164e02f02f0db4",
+        "summary": "Match Paragraph/FlowDocument Content serialization attrs and preserve typednative Contentmetadata; tighten known Span-derived ownercasts; publishedapp8a77c199b514875e7db7900b88a4154dc7798b6b.",
+        "tests": "Strictnet10PF/Skia/tests0diagnostics;2788selectedTUnitpass0fail/skip including19newmetadata and55adjacentcases. PF52df88bbfae0f96b744dc401063ed76dc0c037847985dbab7bdffdfedd2eda08 unchangedthroughunitbuild; freshJIT8/8reflected\u002Blinux-x64NativeAOT8/8knownmode; baseline2JIT/all8nativeVisiblefailures.4IL2104\u002B1IL3053 retained.Receiptdecorations215/content269 explicitlydistinguishesinheriteddeclarationmodes andRPFretainedcollectionidentity.",
+        "nextActions": "Next correct Span/Bold/Italic/Underline nullchild constructors and Section nullblock argumentname; verify actual.NET10WPFreference nullablemetadata beforechangingpublicannotations. Missingpointerconstructors,List/ListItem,richlineheight,cross-runnewlines/effectundo andremainingWPFAPIpersist; nofullparityclaim. Parent-onlyAgentWork--no-build avoidsobservedconcurrentBuildToolswritecollision.",
+        "recordedUtc": "2026-10-24T08:45:29.7875891\u002B00:00",
         "owner": "codex-text200-20261024"
       }
     },
