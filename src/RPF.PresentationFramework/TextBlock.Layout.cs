@@ -1,0 +1,260 @@
+// Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
+// Chris Pulman and contributors licenses this file to you under the MIT license.
+// See the LICENSE file in the project root for full license information.
+using System.Text;
+
+namespace System.Windows.Controls;
+
+/// <summary>Formats effective inline ranges into measured and drawable lines.</summary>
+public partial class TextBlock
+{
+    /// <summary>Stores the current measured lines, including embedded visual positions.</summary>
+    private List<InlineLayoutLine> _inlineLines = [];
+
+    /// <summary>Invalidates snapshots after committed content or appearance changes.</summary>
+    private ulong _inlineLayoutRevision;
+
+    /// <summary>Fences a layout invocation after a callback starts a newer invocation.</summary>
+    private ulong _inlineLayoutGeneration;
+
+    /// <summary>Bounds recursive layout callbacks independently of snapshot retries.</summary>
+    private int _inlineLayoutDepth;
+
+    /// <summary>Captures inline content without using its plain text projection for formatting.</summary>
+    /// <param name="width">The available line width.</param>
+    /// <returns>The complete formatted extent.</returns>
+    private Size LayoutInlineContent(double width)
+    {
+        _inlineLayoutDepth++;
+        if (_inlineLayoutDepth > InlineProjectionPassLimit)
+        {
+            _inlineLayoutDepth--;
+            throw new InvalidOperationException("The inline content continuously reentered text layout.");
+        }
+
+        try
+        {
+            for (var pass = 0; pass < InlineProjectionPassLimit; pass++)
+            {
+                if (TryLayoutInlineContent(width, out var size))
+                {
+                    return size;
+                }
+            }
+
+            throw new InvalidOperationException("The inline content continuously changed during text layout.");
+        }
+        finally
+        {
+            _inlineLayoutDepth--;
+        }
+    }
+
+    /// <summary>Publishes one layout attempt only while its source and measured children remain current.</summary>
+    /// <param name="width">The available width.</param>
+    /// <param name="size">The resulting extent, when current.</param>
+    /// <returns>Whether the snapshot was published.</returns>
+    private bool TryLayoutInlineContent(double width, out Size size)
+    {
+        var generation = ++_inlineLayoutGeneration;
+        var revision = _inlineLayoutRevision;
+        SynchronizeInlineVisuals(materialize: true);
+        CaptureInlineLayout(out var text, out var ranges, out var defaultStyle);
+        if (!MeasureInlineChildren(width, ranges, revision, generation))
+        {
+            size = default;
+            return false;
+        }
+
+        var lines = FormatInlineLines(text, width, ranges, defaultStyle);
+        var measuredWidth = 0.0;
+        var measuredHeight = 0.0;
+        foreach (var line in lines)
+        {
+            line.Y = measuredHeight;
+            measuredWidth = Math.Max(measuredWidth, line.Width);
+            measuredHeight += line.Height;
+        }
+
+        size = new(measuredWidth, measuredHeight);
+        if (revision != _inlineLayoutRevision || generation != _inlineLayoutGeneration || !ranges.TrueForAll(IsInlineChildCurrent))
+        {
+            return false;
+        }
+
+        _inlineLines = lines;
+        return true;
+    }
+
+    /// <summary>Captures a complete text and appearance snapshot before measuring any children.</summary>
+    /// <param name="text">The combined text.</param>
+    /// <param name="ranges">The corresponding appearance ranges.</param>
+    /// <param name="defaultStyle">The host appearance for blank lines.</param>
+    private void CaptureInlineLayout(out string text, out List<InlineLayoutRange> ranges, out InlineLayoutStyle defaultStyle)
+    {
+        var content = new StringBuilder();
+        ranges = [];
+        defaultStyle = new(FontFamily, FontStyle, FontWeight, FontStretch, FontSize, Foreground);
+        if (_inlines is null)
+        {
+            AppendLayoutRange(Text, defaultStyle, null, content, ranges);
+        }
+        else
+        {
+            AppendLayoutInlines(_inlines, content, ranges);
+        }
+
+        text = content.ToString();
+    }
+
+    /// <summary>Measures each captured child and stops immediately when a callback supersedes this attempt.</summary>
+    /// <param name="width">The available width.</param>
+    /// <param name="ranges">The captured appearance ranges.</param>
+    /// <param name="revision">The captured source revision.</param>
+    /// <param name="generation">The captured layout invocation.</param>
+    /// <returns>Whether measurement completed against the same source.</returns>
+    private bool MeasureInlineChildren(double width, List<InlineLayoutRange> ranges, ulong revision, ulong generation)
+    {
+        foreach (var range in ranges)
+        {
+            if (revision != _inlineLayoutRevision || generation != _inlineLayoutGeneration)
+            {
+                return false;
+            }
+
+            range.Child?.Measure(new(double.IsFinite(width) ? Math.Max(0, width) : double.PositiveInfinity, double.PositiveInfinity));
+        }
+
+        return revision == _inlineLayoutRevision && generation == _inlineLayoutGeneration;
+    }
+
+    /// <summary>Splits explicit paragraphs before wrapping their styled ranges.</summary>
+    /// <param name="text">The combined text.</param>
+    /// <param name="width">The available line width.</param>
+    /// <param name="ranges">The captured appearance ranges.</param>
+    /// <param name="defaultStyle">The appearance of blank lines.</param>
+    /// <returns>The unpublished formatted lines.</returns>
+    private List<InlineLayoutLine> FormatInlineLines(string text, double width, List<InlineLayoutRange> ranges, InlineLayoutStyle defaultStyle)
+    {
+        List<InlineLayoutLine> lines = [];
+        var paragraphStart = 0;
+        var elements = Globalization.StringInfo.GetTextElementEnumerator(text);
+        while (elements.MoveNext())
+        {
+            var element = elements.GetTextElement();
+            if (element is "\n" or "\r" or "\r\n")
+            {
+                LayoutInlineParagraph(text, paragraphStart, elements.ElementIndex, width, ranges, defaultStyle, lines);
+                paragraphStart = elements.ElementIndex + element.Length;
+            }
+        }
+
+        LayoutInlineParagraph(text, paragraphStart, text.Length, width, ranges, defaultStyle, lines);
+        return lines;
+    }
+
+    /// <summary>Wraps a paragraph at word boundaries, with grapheme fallback for Wrap.</summary>
+    /// <param name="text">The combined inline content.</param>
+    /// <param name="start">The paragraph start.</param>
+    /// <param name="end">The paragraph end.</param>
+    /// <param name="width">The available width.</param>
+    /// <param name="ranges">The styled ranges.</param>
+    /// <param name="defaultStyle">The appearance of empty lines.</param>
+    /// <param name="lines">The unpublished formatted lines.</param>
+    private void LayoutInlineParagraph(string text, int start, int end, double width, List<InlineLayoutRange> ranges, InlineLayoutStyle defaultStyle, List<InlineLayoutLine> lines)
+    {
+        if (TextWrapping == TextWrapping.NoWrap || !double.IsFinite(width) || start == end)
+        {
+            AddInlineLine(text, start, end, ranges, defaultStyle, lines);
+            return;
+        }
+
+        var paragraph = new InlineParagraphLayout(text, width, ranges, defaultStyle, lines) { LineStart = start, LastBreak = start };
+        var elements = Globalization.StringInfo.GetTextElementEnumerator(text[start..end]);
+        while (elements.MoveNext())
+        {
+            var element = elements.GetTextElement();
+            var elementStart = start + elements.ElementIndex;
+            var embedded = element == "\uFFFC" && ranges.Exists(range => range.Start == elementStart && range.Container is not null);
+            ConsiderInlineWrap(paragraph, elementStart, elementStart + element.Length, char.IsWhiteSpace(element, 0), embedded);
+        }
+
+        if (paragraph.LineStart >= end)
+        {
+            return;
+        }
+
+        AddInlineLine(text, paragraph.LineStart, end, ranges, defaultStyle, lines);
+    }
+
+    /// <summary>Considers one whole grapheme or embedded object for a permitted line break.</summary>
+    /// <param name="paragraph">The paragraph being wrapped.</param>
+    /// <param name="start">The candidate text element start.</param>
+    /// <param name="end">The candidate text element end.</param>
+    /// <param name="whitespace">Whether the element is whitespace.</param>
+    /// <param name="embedded">Whether the element is an embedded visual.</param>
+    private void ConsiderInlineWrap(InlineParagraphLayout paragraph, int start, int end, bool whitespace, bool embedded)
+    {
+        if (embedded && start > paragraph.LineStart)
+        {
+            paragraph.LastBreak = start;
+        }
+
+        if (!whitespace && start > paragraph.LineStart && MeasureInlineWidth(paragraph.Text, paragraph.LineStart, end, paragraph.Ranges) > paragraph.Width)
+        {
+            BreakInlineOverflow(paragraph, start, end);
+        }
+
+        if (!whitespace && !embedded)
+        {
+            return;
+        }
+
+        FinishInlineCandidate(paragraph, end);
+    }
+
+    /// <summary>Breaks before an overflowing text element at the last permitted boundary.</summary>
+    /// <param name="paragraph">The paragraph being wrapped.</param>
+    /// <param name="start">The overflowing element start.</param>
+    /// <param name="end">The overflowing element end.</param>
+    private void BreakInlineOverflow(InlineParagraphLayout paragraph, int start, int end)
+    {
+        var split = TextWrapping == TextWrapping.Wrap ? start : paragraph.LineStart;
+        if (paragraph.LastBreak > paragraph.LineStart)
+        {
+            split = paragraph.LastBreak;
+        }
+
+        if (split <= paragraph.LineStart)
+        {
+            return;
+        }
+
+        AddInlineLine(paragraph.Text, paragraph.LineStart, TrimInlineEnd(paragraph.Text, paragraph.LineStart, split), paragraph.Ranges, paragraph.DefaultStyle, paragraph.Lines);
+        paragraph.LineStart = split;
+        paragraph.LastBreak = split;
+        if (paragraph.LineStart >= start || TextWrapping != TextWrapping.Wrap || MeasureInlineWidth(paragraph.Text, paragraph.LineStart, end, paragraph.Ranges) <= paragraph.Width)
+        {
+            return;
+        }
+
+        AddInlineLine(paragraph.Text, paragraph.LineStart, start, paragraph.Ranges, paragraph.DefaultStyle, paragraph.Lines);
+        paragraph.LineStart = start;
+        paragraph.LastBreak = start;
+    }
+
+    /// <summary>Records a word boundary and permits an overflowing whole word to end there.</summary>
+    /// <param name="paragraph">The paragraph being wrapped.</param>
+    /// <param name="end">The element end.</param>
+    private void FinishInlineCandidate(InlineParagraphLayout paragraph, int end)
+    {
+        paragraph.LastBreak = end;
+        if (TextWrapping != TextWrapping.WrapWithOverflow || MeasureInlineWidth(paragraph.Text, paragraph.LineStart, end, paragraph.Ranges) <= paragraph.Width)
+        {
+            return;
+        }
+
+        AddInlineLine(paragraph.Text, paragraph.LineStart, TrimInlineEnd(paragraph.Text, paragraph.LineStart, end), paragraph.Ranges, paragraph.DefaultStyle, paragraph.Lines);
+        paragraph.LineStart = end;
+    }
+}

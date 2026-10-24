@@ -90,20 +90,14 @@ public partial class TextBlock
     internal void OnInlineContentChanged(bool textChanged)
     {
         VerifyAccess();
-        InvalidateMeasure();
-        InvalidateVisual();
-        if (!textChanged)
-        {
-            return;
-        }
+        _inlineLayoutRevision++;
+        Runtime.ExceptionServices.ExceptionDispatchInfo? failure = null;
+        InvokeInlineNotification(() => SynchronizeInlineVisuals(), ref failure);
+        InvokeInlineNotification(InvalidateMeasure, ref failure);
+        InvokeInlineNotification(InvalidateVisual, ref failure);
+        InvokeInlineNotification(() => RequestInlineTextProjection(textChanged), ref failure);
 
-        _inlineProjectionPending = true;
-        if (_inlineSynchronizationDepth != 0 || _projectingInlineText)
-        {
-            return;
-        }
-
-        ProjectInlineText();
+        failure?.Throw();
     }
 
     /// <summary>Flattens current logical text without exposing formatting tags.</summary>
@@ -129,6 +123,24 @@ public partial class TextBlock
                 _ => string.Empty,
             });
         }
+    }
+
+    /// <summary>Publishes committed text changes after visual and layout notifications have finished.</summary>
+    /// <param name="textChanged">Whether the plain text projection changed.</param>
+    private void RequestInlineTextProjection(bool textChanged)
+    {
+        if (!textChanged)
+        {
+            return;
+        }
+
+        _inlineProjectionPending = true;
+        if (_inlineSynchronizationDepth != 0 || _projectingInlineText)
+        {
+            return;
+        }
+
+        ProjectInlineText();
     }
 
     /// <summary>Coerces null and applies explicit same-text assignments to complex content.</summary>

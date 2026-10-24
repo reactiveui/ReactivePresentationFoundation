@@ -50,9 +50,6 @@ public partial class TextBlock : FrameworkElement
         new FrameworkPropertyMetadata(TextWrapping.NoWrap, FrameworkPropertyMetadataOptions.AffectsMeasure | FrameworkPropertyMetadataOptions.AffectsRender),
         static value => value is TextWrapping.WrapWithOverflow or TextWrapping.NoWrap or TextWrapping.Wrap);
 
-    /// <summary>Stores the laid out lines.</summary>
-    private readonly List<string> _lines = [];
-
     /// <summary>Gets or sets line wrapping.</summary>
     public TextWrapping TextWrapping { get => (TextWrapping)GetValue(TextWrappingProperty)!; set => SetValue(TextWrappingProperty, value); }
 
@@ -95,37 +92,62 @@ public partial class TextBlock : FrameworkElement
     /// <returns>The peer.</returns>
     protected override Automation.Peers.AutomationPeer? OnCreateAutomationPeer() => new Automation.Peers.TextBlockAutomationPeer(this);
 
-    /// <summary>Measures the styled lines within the available width.</summary>
+    /// <summary>Measures the effective inline formatting and embedded visuals.</summary>
     /// <param name="availableSize">The available width and height.</param>
-    /// <returns>The text extent.</returns>
-    protected override Size MeasureCore(Size availableSize)
+    /// <returns>The inline content extent.</returns>
+    protected override Size MeasureCore(Size availableSize) => MeasureInlineContent(availableSize.Width);
+
+    /// <summary>Positions embedded visuals at their formatted line positions.</summary>
+    /// <param name="finalSize">The allocated content size.</param>
+    /// <returns>The content allocation retained by the text block.</returns>
+    protected override Size ArrangeOverride(Size finalSize)
     {
-        LayoutLines(availableSize.Width);
-        var typeface = new Typeface(FontFamily, FontStyle, FontWeight, FontStretch);
-        var width = 0.0;
-        var height = 0.0;
-        foreach (var line in _lines)
+        _ = LayoutInlineContent(finalSize.Width);
+        var lines = _inlineLines;
+        var revision = _inlineLayoutRevision;
+        var generation = _inlineLayoutGeneration;
+        foreach (var line in lines)
         {
-            var size = TextServices.MeasureFormatted(line.Length == 0 ? " " : line, FontSize, typeface);
-            width = Math.Max(width, line.Length == 0 ? 0 : size.Width);
-            height += size.Height;
+            foreach (var fragment in line.Fragments)
+            {
+                if (revision != _inlineLayoutRevision || generation != _inlineLayoutGeneration)
+                {
+                    return finalSize;
+                }
+
+                if (fragment.Container is { } container && fragment.Child is { } child && ReferenceEquals(container.Child, child) && GetInlineUIContainerVisual(container) is { } island)
+                {
+                    island.Offset = new(fragment.X, line.Y + line.Baseline - fragment.Baseline);
+                    child.Arrange(new(0, 0, fragment.Size.Width, fragment.Size.Height));
+                }
+            }
         }
 
-        return new(width, height);
+        return finalSize;
     }
 
-    /// <summary>Draws each line with its requested font face.</summary>
+    /// <summary>Draws each text range with its effective font and brush.</summary>
     /// <param name="drawingContext">The drawing target.</param>
     protected override void OnRender(DrawingContext drawingContext)
     {
-        LayoutLines(RenderSize.Width);
-        var typeface = new Typeface(FontFamily, FontStyle, FontWeight, FontStretch);
-        var y = 0.0;
-        foreach (var line in _lines)
+        _ = LayoutInlineContent(RenderSize.Width);
+        var lines = _inlineLines;
+        var revision = _inlineLayoutRevision;
+        var generation = _inlineLayoutGeneration;
+        foreach (var line in lines)
         {
-            var text = new FormattedText(line, Globalization.CultureInfo.CurrentCulture, FlowDirection.LeftToRight, typeface, FontSize, Foreground);
-            drawingContext.DrawText(text, new(0, y));
-            y += TextServices.MeasureFormatted(line.Length == 0 ? " " : line, FontSize, typeface).Height;
+            foreach (var fragment in line.Fragments)
+            {
+                if (revision != _inlineLayoutRevision || generation != _inlineLayoutGeneration)
+                {
+                    return;
+                }
+
+                if (fragment.Text is { } text)
+                {
+                    drawingContext.DrawText(text, new(fragment.X, line.Y + line.Baseline - fragment.Baseline));
+                }
+            }
         }
     }
 
@@ -133,95 +155,12 @@ public partial class TextBlock : FrameworkElement
     /// <param name="e">The property change.</param>
     protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs e)
     {
+        if (!ReferenceEquals(e.Property, BaselineOffsetProperty))
+        {
+            _inlineLayoutRevision++;
+        }
+
         base.OnPropertyChanged(e);
         InvalidateVisual();
     }
-
-    /// <summary>Splits explicit lines and wraps at word or grapheme boundaries.</summary>
-    /// <param name="width">The available line width.</param>
-    private void LayoutLines(double width)
-    {
-        _lines.Clear();
-        var typeface = new Typeface(FontFamily, FontStyle, FontWeight, FontStretch);
-        foreach (var paragraph in Text.Replace("\r\n", "\n", StringComparison.Ordinal).Replace('\r', '\n').Split('\n'))
-        {
-            if (TextWrapping == TextWrapping.NoWrap || !double.IsFinite(width) || paragraph.Length == 0)
-            {
-                _lines.Add(paragraph);
-                continue;
-            }
-
-            WrapParagraph(paragraph, width, typeface);
-        }
-    }
-
-    /// <summary>Wraps one paragraph at word or grapheme boundaries.</summary>
-    /// <param name="paragraph">The explicit line.</param>
-    /// <param name="width">The available line width.</param>
-    /// <param name="typeface">The requested font face.</param>
-    private void WrapParagraph(string paragraph, double width, Typeface typeface)
-    {
-        var start = 0;
-        var end = 0;
-        var lastBreak = 0;
-        var elements = Globalization.StringInfo.GetTextElementEnumerator(paragraph);
-        while (elements.MoveNext())
-        {
-            var next = elements.ElementIndex + elements.GetTextElement().Length;
-            var whitespace = char.IsWhiteSpace(paragraph[next - 1]);
-            if (!whitespace && end > start && IsOverflowing(paragraph[start..next], width, typeface))
-            {
-                var split = GetWrapSplit(start, end, lastBreak);
-                if (split > start)
-                {
-                    _lines.Add(paragraph[start..split].TrimEnd());
-                    start = split;
-                    lastBreak = 0;
-                }
-            }
-
-            end = next;
-            if (!whitespace)
-            {
-                continue;
-            }
-
-            lastBreak = next;
-            if (TextWrapping == TextWrapping.WrapWithOverflow && IsOverflowing(paragraph[start..next], width, typeface))
-            {
-                _lines.Add(paragraph[start..next]);
-                start = next;
-            }
-        }
-
-        if (start >= paragraph.Length)
-        {
-            return;
-        }
-
-        _lines.Add(paragraph[start..]);
-    }
-
-    /// <summary>Finds a permitted boundary before the overflowing text element.</summary>
-    /// <param name="start">The current line start.</param>
-    /// <param name="end">The preceding text element end.</param>
-    /// <param name="lastBreak">The last word boundary.</param>
-    /// <returns>The split offset, or zero when overflow is allowed.</returns>
-    private int GetWrapSplit(int start, int end, int lastBreak)
-    {
-        if (lastBreak > start)
-        {
-            return lastBreak;
-        }
-
-        return TextWrapping == TextWrapping.Wrap ? end : 0;
-    }
-
-    /// <summary>Determines whether styled text exceeds the line width.</summary>
-    /// <param name="text">The line candidate.</param>
-    /// <param name="width">The available line width.</param>
-    /// <param name="typeface">The requested font face.</param>
-    /// <returns>True when the measured text is wider than the line.</returns>
-    private bool IsOverflowing(string text, double width, Typeface typeface) =>
-        TextServices.MeasureFormatted(text, FontSize, typeface).Width > width;
 }

@@ -4,7 +4,7 @@
 namespace RPF.Wpf.Skia;
 
 /// <summary>Provides skia text measurer behavior.</summary>
-public sealed class SkiaTextMeasurer : ITextShaper, ITextInkMeasurer
+public sealed class SkiaTextMeasurer : ITextShaper, ITextInkMeasurer, RPF.Media.ITextBaselineProvider
 {
     /// <inheritdoc/>
     /// <param name = "text">The text value.</param>
@@ -67,6 +67,16 @@ public sealed class SkiaTextMeasurer : ITextShaper, ITextInkMeasurer
         ValidateFontSize(fontSize);
         using var layout = SkiaTextLayout.Create(text, fontSize, typeface);
         return layout.GetClusters(text);
+    }
+
+    /// <inheritdoc/>
+    double RPF.Media.ITextBaselineProvider.MeasureBaseline(string text, double fontSize, Typeface typeface)
+    {
+        ArgumentNullException.ThrowIfNull(text);
+        ArgumentNullException.ThrowIfNull(typeface);
+        ValidateFontSize(fontSize);
+        using var layout = SkiaTextLayout.Create(text, fontSize, typeface);
+        return layout.Ascent;
     }
 
     /// <summary>Validates a font size representable by Skia.</summary>

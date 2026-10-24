@@ -1,0 +1,164 @@
+// Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
+// Chris Pulman and contributors licenses this file to you under the MIT license.
+// See the LICENSE file in the project root for full license information.
+using System.Text;
+using System.Windows.Documents;
+
+namespace System.Windows.Controls;
+
+/// <summary>Captures and measures effective ranges independently of the wrapping state.</summary>
+public partial class TextBlock
+{
+    /// <summary>Checks the captured child identity and the validity of its measured size.</summary>
+    /// <param name="range">The captured inline range.</param>
+    /// <returns>Whether the captured child still represents this container.</returns>
+    private static bool IsInlineChildCurrent(InlineLayoutRange range) => range.Child is null ||
+        (range.Child.IsMeasureValid && ReferenceEquals(range.Container?.Child, range.Child));
+
+    /// <summary>Captures effective run styles and actual embedded elements in logical order.</summary>
+    /// <param name="inlines">The inline collection.</param>
+    /// <param name="text">The combined UTF-16 content.</param>
+    /// <param name="ranges">The corresponding styled ranges.</param>
+    private static void AppendLayoutInlines(InlineCollection inlines, StringBuilder text, List<InlineLayoutRange> ranges)
+    {
+        var snapshot = new Inline[inlines.Count];
+        inlines.CopyTo(snapshot, 0);
+        foreach (var inline in snapshot)
+        {
+            if (inline is Span span)
+            {
+                AppendLayoutInlines(span.Inlines, text, ranges);
+                continue;
+            }
+
+            var style = new InlineLayoutStyle(inline.FontFamily, inline.FontStyle, inline.FontWeight, inline.FontStretch, inline.FontSize, inline.Foreground);
+            if (inline is Run run)
+            {
+                AppendLayoutRange(run.Text, style, null, text, ranges);
+                continue;
+            }
+
+            if (inline is LineBreak)
+            {
+                AppendLayoutRange("\n", style, null, text, ranges);
+                continue;
+            }
+
+            if (inline is not InlineUIContainer { Child: not null } container)
+            {
+                continue;
+            }
+
+            AppendLayoutRange("\uFFFC", style, container, text, ranges);
+        }
+    }
+
+    /// <summary>Coalesces equal adjacent appearance so ordinary run boundaries preserve shaping.</summary>
+    /// <param name="value">The text content.</param>
+    /// <param name="style">The effective appearance.</param>
+    /// <param name="container">The embedded child container, if any.</param>
+    /// <param name="text">The combined UTF-16 content.</param>
+    /// <param name="ranges">The corresponding styled ranges.</param>
+    private static void AppendLayoutRange(string value, InlineLayoutStyle style, InlineUIContainer? container, StringBuilder text, List<InlineLayoutRange> ranges)
+    {
+        if (value.Length == 0)
+        {
+            return;
+        }
+
+        var start = text.Length;
+        _ = text.Append(value);
+        if (container is null && ranges.Count > 0 && ranges[^1] is { Container: null } previous && previous.Style == style)
+        {
+            previous.End = text.Length;
+            return;
+        }
+
+        ranges.Add(new(start, text.Length, style, container, container?.Child));
+    }
+
+    /// <summary>Removes consumed whitespace from an automatic line break's visible extent.</summary>
+    /// <param name="text">The combined content.</param>
+    /// <param name="start">The line start.</param>
+    /// <param name="end">The consumed line end.</param>
+    /// <returns>The visible line end.</returns>
+    private static int TrimInlineEnd(string text, int start, int end)
+    {
+        while (end > start && char.IsWhiteSpace(text[end - 1]))
+        {
+            end--;
+        }
+
+        return end;
+    }
+
+    /// <summary>Measures whole appearance ranges rather than summing character estimates.</summary>
+    /// <param name="text">The combined content.</param>
+    /// <param name="start">The candidate start.</param>
+    /// <param name="end">The candidate end.</param>
+    /// <param name="ranges">The effective appearance ranges.</param>
+    /// <returns>The candidate advance width.</returns>
+    private static double MeasureInlineWidth(string text, int start, int end, List<InlineLayoutRange> ranges)
+    {
+        var width = 0.0;
+        foreach (var range in ranges)
+        {
+            var rangeStart = Math.Max(start, range.Start);
+            var rangeEnd = Math.Min(end, range.End);
+            if (rangeEnd > rangeStart)
+            {
+                width += range.Child?.DesiredSize.Width ?? TextServices.MeasureFormatted(text[rangeStart..rangeEnd], range.Style.Size, range.Style.Typeface).Width;
+            }
+        }
+
+        return width;
+    }
+
+    /// <summary>Creates retained draw fragments and a shared baseline for a measured line.</summary>
+    /// <param name="text">The combined content.</param>
+    /// <param name="start">The line start.</param>
+    /// <param name="end">The line end.</param>
+    /// <param name="ranges">The effective appearance ranges.</param>
+    /// <param name="defaultStyle">The appearance of an empty line.</param>
+    /// <param name="lines">The unpublished formatted lines.</param>
+    private static void AddInlineLine(string text, int start, int end, List<InlineLayoutRange> ranges, InlineLayoutStyle defaultStyle, List<InlineLayoutLine> lines)
+    {
+        var line = new InlineLayoutLine();
+        var descent = 0.0;
+        foreach (var range in ranges)
+        {
+            var rangeStart = Math.Max(start, range.Start);
+            var rangeEnd = Math.Min(end, range.End);
+            if (rangeEnd <= rangeStart)
+            {
+                continue;
+            }
+
+            var formatted = range.Container is null
+                ? new FormattedText(text[rangeStart..rangeEnd], Globalization.CultureInfo.CurrentCulture, FlowDirection.LeftToRight, range.Style.Typeface, range.Style.Size, range.Style.Foreground)
+                : null;
+            var size = range.Child?.DesiredSize ?? TextServices.MeasureFormatted(formatted!.Text, range.Style.Size, range.Style.Typeface);
+            var baseline = formatted?.Baseline ?? GetBaselineOffset(range.Child!);
+            if (double.IsNaN(baseline))
+            {
+                baseline = size.Height;
+            }
+
+            line.Fragments.Add(new(formatted, range.Container, range.Child, size, baseline, line.Width));
+            line.Width += size.Width;
+            line.Baseline = Math.Max(line.Baseline, baseline);
+            descent = Math.Max(descent, size.Height - baseline);
+        }
+
+        if (line.Fragments.Count == 0)
+        {
+            var emptyText = new FormattedText(" ", Globalization.CultureInfo.CurrentCulture, FlowDirection.LeftToRight, defaultStyle.Typeface, defaultStyle.Size, defaultStyle.Foreground);
+            var size = TextServices.MeasureFormatted(" ", defaultStyle.Size, defaultStyle.Typeface);
+            line.Baseline = emptyText.Baseline;
+            descent = size.Height - line.Baseline;
+        }
+
+        line.Height = line.Baseline + descent;
+        lines.Add(line);
+    }
+}

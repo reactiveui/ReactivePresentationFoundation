@@ -51,4 +51,19 @@ public static class TextServices
 
         return clusters;
     }
+
+    /// <summary>Reads baseline metrics without requiring older measurement backends to expose them.</summary>
+    /// <param name="text">The text to measure.</param>
+    /// <param name="fontSize">The requested font size.</param>
+    /// <param name="typeface">The requested font face.</param>
+    /// <returns>The backend baseline, or the measured bottom edge for a legacy backend.</returns>
+    internal static double MeasureBaseline(string text, double fontSize, Typeface typeface)
+    {
+        var baseline = Measurer is ITextBaselineProvider metrics
+            ? metrics.MeasureBaseline(text, fontSize, typeface)
+            : MeasureFormatted(text, fontSize, typeface).Height;
+        return double.IsFinite(baseline) && baseline >= 0
+            ? baseline
+            : throw new InvalidOperationException("The text backend returned an invalid baseline.");
+    }
 }

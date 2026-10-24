@@ -46,30 +46,32 @@ public partial class FrameworkElement
         InitializeSubtreePreservingFailure(initialization.Element, ref failure);
     }
 
-    /// <summary>Validates logical ownership and reserves lazy state before any retained pointer changes.</summary>
-    /// <param name="child">The proposed single visual child.</param>
-    internal void PrepareLogicalChildAttachment(UIElement child)
+    /// <summary>Prepares a visual child's logical ownership for a framework content owner.</summary>
+    /// <param name="owner">The actual framework or content owner.</param>
+    /// <param name="child">The proposed child.</param>
+    internal static void PrepareLogicalChildAttachment(DependencyObject owner, UIElement child)
     {
-        VerifyAccess();
+        owner.VerifyAccess();
         child.VerifyAccess();
         if (child is not FrameworkElement element)
         {
             return;
         }
 
-        if (element._logicalOwnership?.Parent is { } parent && !ReferenceEquals(parent, this))
+        if (element._logicalOwnership?.Parent is { } parent && !ReferenceEquals(parent, owner))
         {
             throw new InvalidOperationException("The logical child already has a parent.");
         }
 
-        Visual.ValidateParentContextAttachment(this, child);
+        Visual.ValidateParentContextAttachment(owner, child);
         element._logicalOwnership ??= new();
     }
 
-    /// <summary>Commits an already validated logical attachment without callbacks or allocation.</summary>
-    /// <param name="child">The child whose visual pointer is already committed.</param>
-    /// <returns>The raw and context authority of the committed transition, or null for nonframework visuals.</returns>
-    internal LogicalChildChange? CommitPreparedLogicalChildAttachment(UIElement child)
+    /// <summary>Commits a prepared content owner's logical pointer without application callbacks.</summary>
+    /// <param name="owner">The actual framework or content owner.</param>
+    /// <param name="child">The prepared child.</param>
+    /// <returns>The deferred logical notification.</returns>
+    internal static LogicalChildChange? CommitPreparedLogicalChildAttachment(DependencyObject owner, UIElement child)
     {
         if (child is not FrameworkElement element)
         {
@@ -77,23 +79,24 @@ public partial class FrameworkElement
         }
 
         var state = element._logicalOwnership!;
-        if (ReferenceEquals(state.Parent, this))
+        if (ReferenceEquals(state.Parent, owner))
         {
             return null;
         }
 
-        state.Parent = this;
+        state.Parent = owner;
         state.Version = unchecked(state.Version + 1);
         state.OwnershipVersion = unchecked(state.OwnershipVersion + 1);
-        return (element, this, state.OwnershipVersion, state.Version, element.ParentChangeVersion);
+        return (element, owner, state.OwnershipVersion, state.Version, element.ParentChangeVersion);
     }
 
-    /// <summary>Removes only this owner's actual logical pointer without invoking application code.</summary>
-    /// <param name="child">The child whose visual removal is already committed.</param>
-    /// <returns>The committed transition, or null when another logical owner is authoritative.</returns>
-    internal LogicalChildChange? CommitLogicalChildDetachment(UIElement child)
+    /// <summary>Removes only the content owner's authoritative logical pointer without callbacks.</summary>
+    /// <param name="owner">The actual framework or content owner.</param>
+    /// <param name="child">The removed child.</param>
+    /// <returns>The deferred logical notification.</returns>
+    internal static LogicalChildChange? CommitLogicalChildDetachment(DependencyObject owner, UIElement child)
     {
-        if (child is not FrameworkElement { _logicalOwnership: { } state } element || !ReferenceEquals(state.Parent, this))
+        if (child is not FrameworkElement { _logicalOwnership: { } state } element || !ReferenceEquals(state.Parent, owner))
         {
             return null;
         }
@@ -103,6 +106,23 @@ public partial class FrameworkElement
         state.OwnershipVersion = unchecked(state.OwnershipVersion + 1);
         return (element, null, state.OwnershipVersion, state.Version, element.ParentChangeVersion);
     }
+
+    /// <summary>Validates logical ownership and reserves lazy state before any retained pointer changes.</summary>
+    /// <param name="child">The proposed single visual child.</param>
+    internal void PrepareLogicalChildAttachment(UIElement child)
+        => PrepareLogicalChildAttachment(this, child);
+
+    /// <summary>Commits an already validated logical attachment without callbacks or allocation.</summary>
+    /// <param name="child">The child whose visual pointer is already committed.</param>
+    /// <returns>The raw and context authority of the committed transition, or null for nonframework visuals.</returns>
+    internal LogicalChildChange? CommitPreparedLogicalChildAttachment(UIElement child)
+        => CommitPreparedLogicalChildAttachment(this, child);
+
+    /// <summary>Removes only this owner's actual logical pointer without invoking application code.</summary>
+    /// <param name="child">The child whose visual removal is already committed.</param>
+    /// <returns>The committed transition, or null when another logical owner is authoritative.</returns>
+    internal LogicalChildChange? CommitLogicalChildDetachment(UIElement child)
+        => CommitLogicalChildDetachment(this, child);
 
     /// <summary>Checks raw logical identity and physical revision without treating context-only refreshes as reparenting.</summary>
     /// <param name="change">The original committed transition.</param>

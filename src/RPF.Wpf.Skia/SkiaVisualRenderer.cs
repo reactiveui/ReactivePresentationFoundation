@@ -410,9 +410,18 @@ public sealed partial class SkiaVisualRenderer
     /// <summary>Creates the existing opacity layer paint for one visual.</summary>
     /// <param name="visual">The visual whose opacity applies to its commands and descendants.</param>
     /// <returns>The opacity paint, or null when no opacity layer is needed.</returns>
-    private static SKPaint? CreateVisualOpacity(Visual visual) => visual is UIElement element && element.Opacity < 1
-        ? new SKPaint { Color = SKColors.White.WithAlpha((byte)Math.Round(Math.Clamp(element.Opacity, 0, 1) * byte.MaxValue)) }
-        : null;
+    private static SKPaint? CreateVisualOpacity(Visual visual)
+    {
+        var opacity = visual switch
+        {
+            UIElement element => element.Opacity,
+            ContainerVisual container => container.Opacity,
+            _ => 1,
+        };
+        return opacity < 1
+            ? new SKPaint { Color = SKColors.White.WithAlpha((byte)Math.Round(Math.Clamp(opacity, 0, 1) * byte.MaxValue)) }
+            : null;
+    }
 
     /// <summary>Draws retained plain text using the direct or shaped path.</summary>
     /// <param name="canvas">The target canvas.</param>
@@ -573,6 +582,7 @@ public sealed partial class SkiaVisualRenderer
         try
         {
             canvas.Translate((float)visual.Bounds.X, (float)visual.Bounds.Y);
+            ApplyContainerVisualState(visual, canvas);
             if (visual is UIElement { ClipToBounds: true } clipped)
             {
                 canvas.ClipRect(new(0, 0, (float)clipped.RenderSize.Width, (float)clipped.RenderSize.Height));
@@ -584,12 +594,17 @@ public sealed partial class SkiaVisualRenderer
             }
 
             using var opacity = CreateVisualOpacity(visual);
-            if (opacity is not null)
+            var mask = (visual as ContainerVisual)?.OpacityMask;
+            if (opacity is not null || mask is not null)
             {
                 _ = canvas.SaveLayer(opacity);
             }
 
             RenderVisualContent(visual, canvas);
+            if (mask is not null)
+            {
+                ApplyOpacityMask(canvas, mask, VisualTreeHelper.GetDescendantBounds(visual));
+            }
         }
         finally
         {

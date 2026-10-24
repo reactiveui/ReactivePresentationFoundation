@@ -250,13 +250,13 @@ public partial class FrameworkElement : IParentContext, IVisualParentContext
 
     /// <summary>Finds the nearest framework value source along the actual context route.</summary>
     /// <returns>The nearest framework ancestor.</returns>
-    private FrameworkElement? GetInheritanceParent()
+    private DependencyObject? GetInheritanceParent()
     {
         for (var ancestor = Visual.GetParentContext(this); ancestor is not null; ancestor = Visual.GetParentContext(ancestor))
         {
-            if (ancestor is FrameworkElement parent)
+            if (ancestor is FrameworkElement or FrameworkContentElement)
             {
-                return parent;
+                return ancestor;
             }
         }
 
@@ -303,7 +303,12 @@ public partial class FrameworkElement : IParentContext, IVisualParentContext
         var logicalVersion = _logicalOwnership?.Version ?? 0;
         var visualVersion = ParentChangeVersion;
         var properties = GetInheritedPropertySnapshot();
-        var parentProperties = GetInheritanceParent()?.GetInheritedPropertySnapshot() ?? [];
+        var parentProperties = GetInheritanceParent() switch
+        {
+            FrameworkElement element => element.GetInheritedPropertySnapshot(),
+            FrameworkContentElement content => content.GetInheritedPropertySnapshot(),
+            _ => [],
+        };
         Runtime.ExceptionServices.ExceptionDispatchInfo? failure = null;
         RefreshContextProperty(DataContextProperty, logicalVersion, visualVersion, ref failure);
         RefreshContextProperty(Controls.Control.ForegroundProperty, logicalVersion, visualVersion, ref failure);

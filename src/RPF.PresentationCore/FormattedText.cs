@@ -78,6 +78,9 @@ public class FormattedText
     /// <summary>Gets the measured height.</summary>
     public double Height => TextServices.MeasureFormatted(Text, FontSize, Typeface).Height;
 
+    /// <summary>Gets the distance from the line's top to its baseline.</summary>
+    public double Baseline => TextServices.MeasureBaseline(Text, FontSize, Typeface);
+
     /// <summary>Validates a display scale.</summary>
     /// <param name="pixelsPerDip">The display scale.</param>
     private static void ValidatePixelsPerDip(double pixelsPerDip)

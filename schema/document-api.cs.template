@@ -30,19 +30,6 @@ public partial class Hyperlink
     public event Navigation.RequestNavigateEventHandler? RequestNavigate;
 }
 
-public partial class InlineUIContainer
-{
-    /// <summary>Initializes a new instance of the <see cref="InlineUIContainer"/> class at an insertion position.</summary>
-    /// <param name="childUIElement">The embedded visual.</param>
-    /// <param name="insertionPosition">The insertion position.</param>
-    public InlineUIContainer(UIElement childUIElement, TextPointer insertionPosition)
-        : this(childUIElement)
-    {
-        ArgumentNullException.ThrowIfNull(insertionPosition);
-        insertionPosition.Document.InsertInline(insertionPosition, this);
-    }
-}
-
 public partial class Paragraph
 {
     /// <summary>Identifies paragraph text decoration lines.</summary>

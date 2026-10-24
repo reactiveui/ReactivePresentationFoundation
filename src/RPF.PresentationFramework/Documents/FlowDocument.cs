@@ -135,17 +135,15 @@ public partial class FlowDocument : TextElement
     /// <param name = "inline">The inline value.</param>
     /// <param name = "text">The text value.</param>
     /// <param name="effectiveFormatting">Whether inherited values become explicit formatting.</param>
+    /// <param name="cloneEmbedded">The optional embedded-object snapshot strategy.</param>
     /// <returns>The operation result.</returns>
-    internal static Inline CloneInline(Inline inline, string? text = null, bool effectiveFormatting = true)
+    internal static Inline CloneInline(Inline inline, string? text = null, bool effectiveFormatting = true, Func<InlineUIContainer, InlineUIContainer>? cloneEmbedded = null)
     {
         Inline clone = inline switch
         {
             Run run => new Run(text ?? run.Text),
             LineBreak => new LineBreak(),
-            InlineUIContainer container => new InlineUIContainer
-            {
-                Child = container.Child
-            },
+            InlineUIContainer container => cloneEmbedded is null ? CloneEmbeddedInline(container) : cloneEmbedded(container),
             Hyperlink link => new Hyperlink
             {
                 NavigateUri = link.NavigateUri,
@@ -175,7 +173,7 @@ public partial class FlowDocument : TextElement
         {
             foreach (var child in span.Inlines)
             {
-                spanClone.Inlines.Add(CloneInline(child, effectiveFormatting: effectiveFormatting));
+                spanClone.Inlines.Add(CloneInline(child, effectiveFormatting: effectiveFormatting, cloneEmbedded: cloneEmbedded));
             }
         }
 
@@ -192,6 +190,7 @@ public partial class FlowDocument : TextElement
             return;
         }
 
+        FreezeRemovedEmbeddedSnapshots();
         _changePending = false;
         Revision++;
         Changed?.Invoke(this, EventArgs.Empty);
@@ -306,15 +305,20 @@ public partial class FlowDocument : TextElement
     internal void RestoreFrom(FlowDocument snapshot)
     {
         ArgumentNullException.ThrowIfNull(snapshot);
-        var copy = snapshot.Clone();
         BeginChange();
         try
         {
-            copy.CopyLocalFormattingTo(this);
-            Blocks.Clear();
-            foreach (var block in copy.Blocks)
+            var blocks = new List<Block>();
+            foreach (var block in snapshot.Blocks)
             {
-                Blocks.Add(CloneBlock(block));
+                blocks.Add(CloneBlock(block, container => snapshot.RestoreEmbeddedInline(container, this)));
+            }
+
+            snapshot.CopyLocalFormattingTo(this);
+            Blocks.Clear();
+            foreach (var block in blocks)
+            {
+                Blocks.Add(block);
             }
         }
         finally
@@ -384,7 +388,7 @@ public partial class FlowDocument : TextElement
         ValidateRange(start, length);
         var segments = GetSegments();
         var fragments = new List<DocumentFragment>();
-        AddFragments(segments, 0, start, fragments);
+        AddFragments(segments, 0, start, fragments, retainEmbedded: true);
         var sourceSegment = FindCaretSegment(segments, start);
         var source = sourceSegment?.Element ?? this;
         var inserted = new Run(text);
@@ -398,7 +402,7 @@ public partial class FlowDocument : TextElement
         }
 
         fragments.Add(new(inserted, text, false, sourceSegment?.Paragraph.TextAlignment ?? TextAlignment.Left));
-        AddFragments(segments, start + length, PlainText.Length, fragments);
+        AddFragments(segments, start + length, PlainText.Length, fragments, retainEmbedded: true);
         BeginChange();
         try
         {
@@ -419,7 +423,7 @@ public partial class FlowDocument : TextElement
         CopyLocalFormattingTo(clone);
         foreach (var block in Blocks)
         {
-            clone.Blocks.Add(CloneBlock(block));
+            clone.Blocks.Add(CloneBlock(block, container => CaptureEmbeddedInline(container, clone)));
         }
 
         return clone;
@@ -454,9 +458,9 @@ public partial class FlowDocument : TextElement
         fragment.ValidateRange(0, insertedLength);
         var fragments = new List<DocumentFragment>();
         var destinationSegments = GetSegments();
-        AddFragments(destinationSegments, 0, start, fragments);
-        AddFragments(fragment.GetSegments(), 0, insertedLength, fragments);
-        AddFragments(destinationSegments, start + length, PlainText.Length, fragments);
+        AddFragments(destinationSegments, 0, start, fragments, retainEmbedded: true);
+        AddFragments(fragment.GetSegments(), 0, insertedLength, fragments, retainEmbedded: true);
+        AddFragments(destinationSegments, start + length, PlainText.Length, fragments, retainEmbedded: true);
         BeginChange();
         try
         {
@@ -505,8 +509,9 @@ public partial class FlowDocument : TextElement
 
     /// <summary>Provides CloneBlock.</summary>
     /// <param name = "block">The block value.</param>
+    /// <param name="cloneEmbedded">The optional embedded-object snapshot strategy.</param>
     /// <returns>The operation result.</returns>
-    private static Block CloneBlock(Block block)
+    private static Block CloneBlock(Block block, Func<InlineUIContainer, InlineUIContainer>? cloneEmbedded = null)
     {
         Block clone;
         if (block is Paragraph paragraph)
@@ -514,7 +519,7 @@ public partial class FlowDocument : TextElement
             var copy = new Paragraph();
             foreach (var inline in paragraph.Inlines)
             {
-                copy.Inlines.Add(CloneInline(inline, effectiveFormatting: false));
+                copy.Inlines.Add(CloneInline(inline, effectiveFormatting: false, cloneEmbedded: cloneEmbedded));
             }
 
             clone = copy;
@@ -524,7 +529,7 @@ public partial class FlowDocument : TextElement
             var copy = new Section();
             foreach (var child in section.Blocks)
             {
-                copy.Blocks.Add(CloneBlock(child));
+                copy.Blocks.Add(CloneBlock(child, cloneEmbedded));
             }
 
             clone = copy;
@@ -653,7 +658,8 @@ public partial class FlowDocument : TextElement
     /// <param name = "start">The start value.</param>
     /// <param name = "end">The end value.</param>
     /// <param name = "fragments">The fragments value.</param>
-    private static void AddFragments(List<DocumentSegment> segments, int start, int end, List<DocumentFragment> fragments)
+    /// <param name="retainEmbedded">Whether edits retain existing embedded-object identity.</param>
+    private static void AddFragments(List<DocumentSegment> segments, int start, int end, List<DocumentFragment> fragments, bool retainEmbedded = false)
     {
         foreach (var segment in segments)
         {
@@ -662,8 +668,7 @@ public partial class FlowDocument : TextElement
             if (from < to)
             {
                 var text = segment.Text.Substring(from - segment.Start, to - from);
-                TextElement snapshot = segment.Element is Inline inline ? CloneInline(inline, text) : new Paragraph();
-                segment.Element.CopyFormattingTo(snapshot);
+                var snapshot = SnapshotFragmentElement(segment.Element, text, retainEmbedded);
                 Hyperlink? link = null;
                 for (var ancestor = segment.Element.Parent as TextElement; ancestor is not null; ancestor = ancestor.Parent as TextElement)
                 {
@@ -674,9 +679,26 @@ public partial class FlowDocument : TextElement
                     }
                 }
 
-                fragments.Add(new(snapshot, text, segment.IsParagraphBreak, segment.Paragraph.TextAlignment, link));
+                fragments.Add(new(snapshot, text, segment.IsParagraphBreak, segment.Paragraph.TextAlignment, link, CaptureRetainedEmbeddedFormatting(snapshot, retainEmbedded)));
             }
         }
+    }
+
+    /// <summary>Retains live embedded ownership during edits or copies independent fragment content.</summary>
+    /// <param name="element">The selected text element.</param>
+    /// <param name="text">The selected text.</param>
+    /// <param name="retainEmbedded">Whether existing embedded identity must remain live.</param>
+    /// <returns>The retained or independently copied fragment element.</returns>
+    private static TextElement SnapshotFragmentElement(TextElement element, string text, bool retainEmbedded)
+    {
+        if (retainEmbedded && element is InlineUIContainer)
+        {
+            return element;
+        }
+
+        TextElement snapshot = element is Inline inline ? CloneInline(inline, text) : new Paragraph();
+        element.CopyFormattingTo(snapshot);
+        return snapshot;
     }
 
     /// <summary>Builds current text and retains it only outside mutation callbacks.</summary>
@@ -723,7 +745,9 @@ public partial class FlowDocument : TextElement
 
             if (fragment.Element is InlineUIContainer container)
             {
-                paragraph.Inlines.Add(WrapFragmentLink(fragment, CloneInline(container)));
+                fragment.EmbeddedFormatting?.CopyFormattingTo(container);
+                DetachEmbeddedInline(container);
+                paragraph.Inlines.Add(WrapFragmentLink(fragment, container));
                 continue;
             }
 
@@ -843,5 +867,6 @@ public partial class FlowDocument : TextElement
     /// <param name = "IsParagraphBreak">The IsParagraphBreak value.</param>
     /// <param name = "Alignment">The Alignment value.</param>
     /// <param name = "Link">The Link.</param>
-    private sealed record DocumentFragment(TextElement Element, string Text, bool IsParagraphBreak, TextAlignment Alignment, Hyperlink? Link = null);
+    /// <param name="EmbeddedFormatting">The effective formatting retained when moving a live inline.</param>
+    private sealed record DocumentFragment(TextElement Element, string Text, bool IsParagraphBreak, TextAlignment Alignment, Hyperlink? Link = null, InlineUIContainer? EmbeddedFormatting = null);
 }
