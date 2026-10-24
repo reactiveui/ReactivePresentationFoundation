@@ -151,14 +151,18 @@
         "src/RPF.PresentationFramework/RichTextBox",
         "src/RPF.PresentationFramework/TextEffectRenderSupport.cs",
         "tests/RPF.Presentation.Tests/RichTextBoxTextEffect",
-        "tests/RPF.Presentation.Tests/TextEffectResolverAnnotationTests.cs"
+        "tests/RPF.Presentation.Tests/TextEffectResolverAnnotationTests.cs",
+        "src/RPF.PresentationFramework/Markup/Baml2006/WpfKnownTypes.cs",
+        "src/RPF.PresentationFramework/Markup/Baml2006/WpfXamlType.cs",
+        "src/RPF.PresentationFramework/Markup/Baml2006/WpfXamlMember.cs",
+        "src/RPF.PresentationFramework/Markup/Baml2006/WpfRuntimeFactory"
       ],
       "lastCheckpoint": {
-        "commit": "2ff07fe7ee3813340d0865d256eff9f6e4c0f9ed",
-        "summary": "Matched WPF legacy nullable metadata for public TextEffectResolver and TextEffectTarget reference slots; no runtime behavior changes. Published through GitHub app as 2fff4c4e316ad39ab8e57e846ef0768617ba4d36.",
-        "tests": "Linux net10 strict PF and PF-test builds 0 diagnostics; 382 document cases pass including 2 new metadata cases (both fail before correction). Unchanged nullable consumer: WPF reference0 diagnostics, earlierRPF3CS8604, correctedRPF0 diagnostics; raw metadata and projects/logs resolver247 receipt. Prior rich239 cohort2585 and NativeAOT probe evidence separate.",
-        "nextActions": "Next add audited missing LineHeight/LineStackingStrategy APIs to Block/TextBlock/FlowDocument and integrate explicit TextBlock line stacking with source-based baseline/advance formulas, tests and NativeAOT probe. Fresh oracle249 in progress. Collection248 audit found existing TextEffectCollection/Enumerator already nullable-oblivious, no edit indicated. Then programmatic effect undo admission, crossRunCRLF/Unicode newlines, RichTextBox baseline/lineheight; full TextFormatter/bidi/pagination and Windows oracle remain. Overall parity incomplete.",
-        "recordedUtc": "2026-10-24T07:09:36.0425809\u002B00:00",
+        "commit": "2a8945f080d8be5096dfd11d31de44ee7ab50973",
+        "summary": "Added exact WPF LineHeight/LineStackingStrategy APIs and explicit TextBlock stacking preserving natural baselines; JIT XAML conversion works. Scoped32declarationrows match WPF10.0.13.",
+        "tests": "Linux net10 strict PF/affectedtests0diagnostics;2671selectedcasesPASS(1971\u002B382\u002B19\u002B75\u002B66\u002B158),84new. JIT directAPI\u002BpublicXAML probePASS; NativeAOT directAPIprobePASS with4IL2104\u002B1IL3053 warnings. NativepublicXAML --xaml knownFAIL134 MissingMethodTextBlockctor, retainedreceipt line249. FullAOTmigrationnotclaimed.",
+        "nextActions": "Next fix observed NativeAOT publicXamlReader construction via exact-Type WpfKnownTypes factory and composed WpfXamlType invoker (read-onlyaudit253); then fix onlyobservedcanonicalLengthConverter activation gap. Expand PFMarkup source scopes before edits; tests nativeparse beforedirectconstruction withoutprobespecificreflectionroots. BAML andcompiledCSharpXAMLareseparatepaths. Then RichTextBox/FlowDocument lineheight integration, paragraphformatting/history, programmatic effectundo admission/crossRunUnicodebreaks, fullTextFormatter/bidi/pagination/Windowsoracle. Overallparityincomplete.",
+        "recordedUtc": "2026-10-24T07:25:59.3639678\u002B00:00",
         "owner": "codex-text200-20261024"
       }
     },
