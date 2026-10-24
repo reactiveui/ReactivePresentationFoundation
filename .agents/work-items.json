@@ -158,11 +158,11 @@
         "src/RPF.PresentationFramework/Markup/Baml2006/WpfRuntimeFactory"
       ],
       "lastCheckpoint": {
-        "commit": "0d52a318328e40ee6af7f8b18a3cac16ffeb9482",
-        "summary": "Add six exact WPF insertion constructors Span/Bold/Italic/Underline/Run/LineBreak; symbol-aware shared insertion preserves anchors/formats and distinguishes Span edges; publishedappafe4b66e9527265e070f6f11920b41e534cbad97.",
-        "tests": "Strictnet10PF/Skia/tests0warnings/errors;2858distinctTUnitpass0fail/skip incl53new, focused122alsoallpass. PF158e94c29c98c48d84b5ce42813eb52df0de65d93f5262e0c3f79b16e6d84563 unchangedthroughunitbuild. FreshdirectJIT49/49\u002Blinux-x64NativeAOT49/49; identicalnullableconsumerWPF\u002BRPF0diagnostics/baseline14errors.4IL2104\u002B1IL3053 retained forbroadergraph. TMPDIRmovedhomeafter/tmpquota; noSDK/projectmigrationchanges. Receiptdecorations215/insertion277.",
-        "nextActions": "Next Hyperlink(Inline,TextPointer) constructor plus childconstructorUnknownmetadata; sourceverifiedonlyfourWPFHyperlinkctors, NOsingleTextPointerctor (audit280sparsefileassumptioncorrectedbygitshow). EnforceillegalnestedHyperlink beforeinsertion. RangeSpan constructors requireatomicstructuralsplice/move andedge-awareancestorlifting; audit281details available. Existingowned-childreparenting/defaultstyling,List/ListItem,richlineheight,newlines/effectundo remain; fullWPF/nativeparity incomplete.",
-        "recordedUtc": "2026-10-24T09:27:42.9005435\u002B00:00",
+        "commit": "f601691d4d1f8239ba03998c962a8d9631508d21",
+        "summary": "Match existing Hyperlink insertion overload nullability/order, nested-link validation and trimmed XAML factory/content; published through GitHub app as d48c8c255aef9b9403d44823a35acff9f8e7cb56.",
+        "tests": "Strict net10 PF/presentation tests/Skia/Skia tests/media tests builds zero warnings/errors. 2899 distinct selected TUnit cases pass0fail/skip incl41new. Separate JIT/linux-x64NativeAOT parse-only3graphs4getters and direct11/11 pass; baseline native parser abort134 unknownHyperlink/direct7of11 fail. Nullable WPF/corrected0diag versus baseline5errors. Final PF b33f61d4a2f346bab433918c39272691951bb061c8937879308f11022a648383. Native each4IL2104\u002B1IL3053 retained; no suppressions. Receipt hyperlink282.",
+        "nextActions": "Implement atomic same-document inline splice/reparent foundation before Span/Bold/Italic/Underline/Hyperlink range constructors; preserve identity/live anchors, final topology before callbacks and first notification failure. Then WPF ordered range validation/normalization incl equal endpoints and nonmergeable ancestors. Continue RichTextBox/FlowDocument explicit line-height, owned-child reparenting and remaining API/native/schema gaps; full WPF parity incomplete.",
+        "recordedUtc": "2026-10-24T09:54:17.8276495\u002B00:00",
         "owner": "codex-text200-20261024"
       }
     },
