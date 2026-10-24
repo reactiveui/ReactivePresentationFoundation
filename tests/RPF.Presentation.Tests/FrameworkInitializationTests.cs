@@ -171,6 +171,7 @@ public sealed class FrameworkInitializationTests
         var root = new FrameworkElement();
         var child = new Button();
         var input = AssignInterfaceName(child, NamedElement);
+        NameScope.SetNameScope(root, new NameScope());
         root.RegisterName(input.Name, child);
         await Assert.That(ReferenceEquals(root.FindName(NamedElement), child)).IsTrue();
         await Assert.That(child.Name).IsEqualTo(NamedElement);

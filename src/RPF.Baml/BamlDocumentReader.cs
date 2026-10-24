@@ -43,6 +43,9 @@ internal sealed partial class BamlDocumentReader
     /// <summary>Provides _rootSeen behavior.</summary>
     private bool _rootSeen;
 
+    /// <summary>Retains the explicit scope selected for component hydration.</summary>
+    private INameScope? _rootNameScope;
+
     /// <summary>Initializes a new instance of the <see cref="BamlDocumentReader"/> class.</summary>
     /// <param name="component">The existing root.</param>
     /// <param name="reader">The bounded binary reader.</param>
@@ -262,6 +265,11 @@ internal sealed partial class BamlDocumentReader
 
         var type = _rootSeen ? ResolveType(typeId) : _component.GetType();
         var value = !_rootSeen ? _component : CreateElement(type);
+        if (!_rootSeen)
+        {
+            _rootNameScope = InitializeNameScope();
+        }
+
         _rootSeen = true;
         _frames.Push(new ElementFrame(value, type));
         return true;
@@ -317,12 +325,36 @@ internal sealed partial class BamlDocumentReader
     /// <param name="name">The name value.</param>
     private void RegisterName(string name)
     {
-        if (CurrentElement().Value is FrameworkElementFactory || _component is not FrameworkElement scope)
+        if (CurrentElement().Value is FrameworkElementFactory)
         {
             return;
         }
 
-        scope.RegisterName(name, CurrentElement().Value);
+        _rootNameScope?.RegisterName(name, CurrentElement().Value);
+    }
+
+    /// <summary>Preserves the root's own scope or attaches one before reading name records.</summary>
+    /// <returns>The scope used by the component's realized elements.</returns>
+    private INameScope? InitializeNameScope()
+    {
+        if (_component is INameScope intrinsicScope)
+        {
+            return intrinsicScope;
+        }
+
+        if (_component is not DependencyObject owner)
+        {
+            return null;
+        }
+
+        if (NameScope.GetNameScope(owner) is { } attachedScope)
+        {
+            return attachedScope;
+        }
+
+        var scope = new NameScope();
+        NameScope.SetNameScope(owner, scope);
+        return scope;
     }
 
     /// <summary>Provides Connect behavior.</summary>

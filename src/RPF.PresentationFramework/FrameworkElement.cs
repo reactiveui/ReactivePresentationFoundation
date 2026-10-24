@@ -74,9 +74,6 @@ public partial class FrameworkElement : UIElement
     /// <summary>Reuses the style inheritance validation path.</summary>
     private readonly HashSet<Style> _styleTraversal = [with(comparer: ReferenceEqualityComparer.Instance)];
 
-    /// <summary>Stores explicit names in this element's scope.</summary>
-    private readonly Dictionary<string, object> _names = [with(comparer: StringComparer.Ordinal)];
-
     /// <summary>Prevents recursive resource refresh.</summary>
     private bool _refreshingResources;
 
@@ -211,65 +208,30 @@ public partial class FrameworkElement : UIElement
     /// <summary>Gets or sets the actual control origin used by template ownership services.</summary>
     internal Control? RawTemplatedParent { get; set; }
 
-    /// <summary>Registers a name in this element's scope.</summary>
+    /// <summary>Registers a name in the namescope that owns this element.</summary>
     /// <param name="name">The name.</param>
     /// <param name="scopedElement">The named object.</param>
 #nullable disable annotations
     public void RegisterName(string name, object scopedElement)
 #nullable restore annotations
     {
-        ArgumentException.ThrowIfNullOrWhiteSpace(name);
-        ArgumentNullException.ThrowIfNull(scopedElement);
-        VerifyAccess();
-        if (FindAttachedNameScope() is { } scope)
+        var scope = FindScope(this) ?? throw new InvalidOperationException("No name scope is available for this element.");
+        scope.RegisterName(name, scopedElement);
+        if (scope is NameScope)
         {
-            scope.RegisterName(name, scopedElement);
-            if (scope is not NameScope)
-            {
-                NotifyNamesChanged();
-            }
-
             return;
         }
 
-        _names.Add(name, scopedElement);
         NotifyNamesChanged();
     }
 
-    /// <summary>Finds a registered name or a named descendant.</summary>
+    /// <summary>Finds a registered name in the namescope that owns this element.</summary>
     /// <param name="name">The name.</param>
     /// <returns>The named object or null.</returns>
 #nullable disable annotations
     public object FindName(string name)
 #nullable restore annotations
-    {
-        ArgumentException.ThrowIfNullOrWhiteSpace(name);
-        VerifyAccess();
-        if (FindAttachedNameScope() is { } scope)
-        {
-            return scope.FindName(name);
-        }
-
-        if (_names.TryGetValue(name, out var named))
-        {
-            return named;
-        }
-
-        if (string.Equals(Name, name, StringComparison.Ordinal))
-        {
-            return this;
-        }
-
-        foreach (var child in VisualChildren)
-        {
-            if (child is FrameworkElement element && NameScope.GetNameScope(element) is null && element.FindName(name) is { } found)
-            {
-                return found;
-            }
-        }
-
-        return null;
-    }
+        => FindScope(this)?.FindName(name)!;
 
     /// <summary>Looks up a resource in this element, its ancestors, and the application.</summary>
     /// <param name="resourceKey">The resource key.</param>

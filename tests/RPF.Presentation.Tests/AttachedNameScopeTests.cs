@@ -137,6 +137,7 @@ public sealed class AttachedNameScopeTests
         _ = outer.Children.Add(inner);
         _ = inner.Children.Add(target);
         _ = inner.Children.Add(new Border { Name = SourceName, Width = UpdatedWidth });
+        NameScope.SetNameScope(outer, new NameScope());
         outer.RegisterName(SourceName, new Border { Width = InitialWidth });
         NameScope.SetNameScope(inner, new NameScope());
         using var binding = target.SetBinding(
@@ -147,10 +148,10 @@ public sealed class AttachedNameScopeTests
         await Assert.That(double.IsNaN((double)target.GetValue(Canvas.LeftProperty)!)).IsTrue();
     }
 
-    /// <summary>Verifies legacy name lookup cannot enter a child's explicit namescope.</summary>
+    /// <summary>Verifies an outer name lookup cannot enter a child's explicit namescope.</summary>
     /// <returns>The assertion task.</returns>
     [Test]
-    public async Task LegacyOuterLookupDoesNotEnterExplicitChildScopeAsync()
+    public async Task OuterLookupDoesNotEnterExplicitChildScopeAsync()
     {
         var outer = new StackPanel();
         var inner = new StackPanel();

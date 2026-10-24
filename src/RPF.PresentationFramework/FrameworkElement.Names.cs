@@ -37,22 +37,11 @@ public partial class FrameworkElement
     public void UnregisterName(string name)
 #nullable restore annotations
     {
-        ArgumentException.ThrowIfNullOrWhiteSpace(name);
-        VerifyAccess();
-        if (FindAttachedNameScope() is { } scope)
+        var scope = FindScope(this) ?? throw new InvalidOperationException("No name scope is available for this element.");
+        scope.UnregisterName(name);
+        if (scope is NameScope)
         {
-            scope.UnregisterName(name);
-            if (scope is not NameScope)
-            {
-                NotifyNamesChanged();
-            }
-
             return;
-        }
-
-        if (!_names.Remove(name))
-        {
-            throw new ArgumentException("The name is not registered in this scope.", nameof(name));
         }
 
         NotifyNamesChanged();
@@ -67,11 +56,6 @@ public partial class FrameworkElement
         if (NameScope.GetNameScope(this) is { } scope)
         {
             return scope.FindName(name);
-        }
-
-        if (_names.TryGetValue(name, out var registered))
-        {
-            return registered;
         }
 
         if (string.Equals(Name, name, StringComparison.Ordinal))
@@ -129,19 +113,53 @@ public partial class FrameworkElement
         return true;
     }
 
-    /// <summary>Finds the closest explicitly attached namescope in the current parent context.</summary>
-    /// <returns>The nearest explicitly attached namescope, or null.</returns>
-    private Markup.INameScope? FindAttachedNameScope()
+    /// <summary>Reads logical ownership without crossing a visual-only template boundary.</summary>
+    /// <param name="current">The current lookup object.</param>
+    /// <returns>The logical parent or nearest framework inheritance mentor, or null.</returns>
+    private static DependencyObject? GetNameScopeParent(DependencyObject current)
     {
-        for (DependencyObject? current = this; current is not null; current = Visual.GetParentContext(current))
+        if (LogicalTreeHelper.GetParent(current) is { } parent)
         {
-            if (NameScope.GetNameScope(current) is { } scope)
+            return parent;
+        }
+
+        var mentor = current.InheritanceContext;
+        var cycle = new NameScopeCycleGuard(mentor);
+        while (mentor is not null)
+        {
+            if (mentor is FrameworkElement or FrameworkContentElement)
             {
-                return scope;
+                return mentor;
             }
+
+            mentor = mentor.InheritanceContext;
+            cycle.Advance(mentor);
         }
 
         return null;
+    }
+
+    /// <summary>Counts the initial route before any attached-scope value callbacks can change it.</summary>
+    /// <param name="owner">The starting lookup object.</param>
+    /// <returns>The representable number of objects on the initial route.</returns>
+    private static int CountNameScopeAncestors(DependencyObject owner)
+    {
+        var count = 0;
+        var cycle = new NameScopeCycleGuard(owner);
+        DependencyObject? current = owner;
+        while (current is not null)
+        {
+            if (count == int.MaxValue)
+            {
+                throw new InvalidOperationException("The name-scope ancestry exceeds the representable traversal budget.");
+            }
+
+            count++;
+            current = GetNameScopeParent(current);
+            cycle.Advance(current);
+        }
+
+        return count;
     }
 
     /// <summary>Retargets the optional weak namescope observer after attachment changes.</summary>
@@ -170,6 +188,56 @@ public partial class FrameworkElement
             {
                 element.NamesChanged?.Invoke(element, EventArgs.Empty);
             }
+        }
+    }
+
+    /// <summary>Detects a stable ownership cycle without allocating per-lookup ancestry storage.</summary>
+    private struct NameScopeCycleGuard
+    {
+        /// <summary>The growth factor for the bounded ownership-cycle comparison segment.</summary>
+        private const int NameScopeCycleGrowthFactor = 2;
+
+        /// <summary>The beginning of the current exponentially growing comparison segment.</summary>
+        private DependencyObject? _checkpoint;
+
+        /// <summary>The current comparison segment length.</summary>
+        private int _length;
+
+        /// <summary>The maximum length of the current comparison segment.</summary>
+        private int _power;
+
+        /// <summary>Initializes a new instance of the <see cref="NameScopeCycleGuard"/> struct.</summary>
+        /// <param name="start">The first observed ownership object.</param>
+        internal NameScopeCycleGuard(DependencyObject? start)
+        {
+            _checkpoint = start;
+            _length = 0;
+            _power = 1;
+        }
+
+        /// <summary>Checks one transition without rereading an ownership getter.</summary>
+        /// <param name="current">The next observed ownership object.</param>
+        internal void Advance(DependencyObject? current)
+        {
+            if (current is null)
+            {
+                return;
+            }
+
+            if (ReferenceEquals(current, _checkpoint))
+            {
+                throw new InvalidOperationException("The name-scope ancestry contains a cycle.");
+            }
+
+            _length++;
+            if (_length != _power)
+            {
+                return;
+            }
+
+            _checkpoint = current;
+            _length = 0;
+            _power = _power <= int.MaxValue / NameScopeCycleGrowthFactor ? _power * NameScopeCycleGrowthFactor : int.MaxValue;
         }
     }
 

@@ -94,23 +94,26 @@ public sealed class FrameworkElementNameTests
         await Assert.That(target.Text).IsEqualTo(ReplacementName);
     }
 
-    /// <summary>Changing a name preserves an explicit alias and refreshes fallback lookup bindings.</summary>
+    /// <summary>Changing a name preserves explicit aliases and leaves name-based registrations unchanged.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    public async Task NameChangesPreserveRegisteredAliasesAndRefreshFallbackBindings()
+    public async Task NameChangesPreserveRegisteredAliasesAndExplicitBindingSource()
     {
         var root = new StackPanel();
+        NameScope.SetNameScope(root, new NameScope());
         var element = new TextBlock { Name = DirectName, Text = StyledName };
         var target = new TextBlock();
         _ = root.Children.Add(element);
         _ = root.Children.Add(target);
         root.RegisterName(RegisteredAlias, element);
+        root.RegisterName(DirectName, element);
         _ = target.SetBinding(TextBlock.TextProperty, new Binding(nameof(TextBlock.Text)) { ElementName = DirectName });
         await Assert.That(target.Text).IsEqualTo(StyledName);
         element.Name = ReplacementName;
         await Assert.That(root.FindName(RegisteredAlias)).IsEqualTo(element);
-        await Assert.That(root.FindName(ReplacementName)).IsEqualTo(element);
-        await Assert.That(root.FindName(DirectName)).IsNull();
+        await Assert.That(root.FindName(ReplacementName)).IsNull();
+        await Assert.That(root.FindName(DirectName)).IsEqualTo(element);
+        await Assert.That(target.Text).IsEqualTo(StyledName);
         element.Name = DirectName;
         await Assert.That(target.Text).IsEqualTo(StyledName);
         root.UnregisterName(RegisteredAlias);

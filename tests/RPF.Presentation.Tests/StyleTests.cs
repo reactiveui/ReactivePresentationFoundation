@@ -122,19 +122,23 @@ public sealed class StyleTests
         await Assert.That(static () => new FrameworkElement { Style = new(typeof(Button)) }).Throws<InvalidOperationException>();
     }
 
-    /// <summary>Resource lookup and names resolve in the visual subtree.</summary>
+    /// <summary>Resources resolve through ancestry and names resolve through explicit registrations.</summary>
     /// <returns>The asynchronous test result.</returns>
     [Test]
-    public async Task ResourceAndNameLookupSearchDescendantsAndAncestors()
+    public async Task ResourcesSearchAncestorsAndNamesUseExplicitScope()
     {
         var parent = new StackPanel();
         var child = new FrameworkElement { Name = "child" };
         _ = parent.Children.Add(child);
         parent.Resources["message"] = "hello";
         var resource = child.FindResource("message");
+        var unregistered = parent.FindName(nameof(child));
+        NameScope.SetNameScope(parent, new NameScope());
+        parent.RegisterName(nameof(child), child);
         var found = parent.FindName(nameof(child));
         var missing = child.TryFindResource("missing");
         await Assert.That(resource).IsEqualTo("hello");
+        await Assert.That(unregistered).IsNull();
         await Assert.That(found).IsSameReferenceAs(child);
         await Assert.That(missing).IsNull();
     }

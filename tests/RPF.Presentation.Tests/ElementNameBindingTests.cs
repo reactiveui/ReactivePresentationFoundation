@@ -32,6 +32,7 @@ public sealed class ElementNameBindingTests
         var source = new Border { Width = InitialWidth };
         var target = new Border { DataContext = new Border { Width = ReplacementWidth } };
         var root = new StackPanel();
+        NameScope.SetNameScope(root, new NameScope());
         root.RegisterName(SourceName, source);
         _ = root.Children.Add(source);
         _ = root.Children.Add(target);
@@ -51,6 +52,7 @@ public sealed class ElementNameBindingTests
     public async Task BindingResolvesNameRegisteredAfterTargetAttachment()
     {
         var root = new StackPanel();
+        NameScope.SetNameScope(root, new NameScope());
         var target = new Border();
         _ = root.Children.Add(target);
         using var expression = target.SetBinding(Canvas.LeftProperty, new Binding(nameof(Border.Width)) { ElementName = SourceName });
@@ -74,7 +76,9 @@ public sealed class ElementNameBindingTests
         var outerSource = new Border { Width = InitialWidth };
         var innerSource = new Border { Width = UpdatedWidth };
         var firstRoot = new StackPanel();
+        NameScope.SetNameScope(firstRoot, new NameScope());
         var innerScope = new StackPanel();
+        NameScope.SetNameScope(innerScope, new NameScope());
         var target = new Border();
         firstRoot.RegisterName(SourceName, outerSource);
         innerScope.RegisterName(SourceName, innerSource);
@@ -85,6 +89,7 @@ public sealed class ElementNameBindingTests
 
         var otherSource = new Border { Width = ReplacementWidth };
         var otherRoot = new StackPanel();
+        NameScope.SetNameScope(otherRoot, new NameScope());
         otherRoot.RegisterName(SourceName, otherSource);
         var removedFromOldScope = innerScope.Children.Remove(target);
         _ = otherRoot.Children.Add(target);
@@ -110,6 +115,7 @@ public sealed class ElementNameBindingTests
         var source = new Border { Width = InitialWidth };
         var target = new Border();
         var root = new StackPanel();
+        NameScope.SetNameScope(root, new NameScope());
         root.RegisterName(SourceName, source);
         _ = root.Children.Add(source);
         _ = root.Children.Add(target);
@@ -135,6 +141,7 @@ public sealed class ElementNameBindingTests
     {
         var source = new Border { Width = InitialWidth };
         var root = new StackPanel();
+        NameScope.SetNameScope(root, new NameScope());
         var target = new Border();
         root.RegisterName(SourceName, source);
         _ = root.Children.Add(source);
@@ -144,6 +151,7 @@ public sealed class ElementNameBindingTests
 
         var replacementSource = new Border { Width = ReplacementWidth };
         var replacementRoot = new StackPanel();
+        NameScope.SetNameScope(replacementRoot, new NameScope());
         replacementRoot.RegisterName(SourceName, replacementSource);
         var removedFromOldScope = root.Children.Remove(target);
         _ = replacementRoot.Children.Add(target);
@@ -187,6 +195,7 @@ public sealed class ElementNameBindingTests
         var source = new Border { Width = InitialWidth };
         var target = new Border();
         var root = new StackPanel();
+        NameScope.SetNameScope(root, new NameScope());
         root.RegisterName(SourceName, source);
         _ = root.Children.Add(source);
         _ = root.Children.Add(target);
@@ -216,6 +225,7 @@ public sealed class ElementNameBindingTests
     public async Task UnregisterNameRejectsNullAndUnknownNames()
     {
         var root = new StackPanel();
+        NameScope.SetNameScope(root, new NameScope());
 
         await Assert.That(() => root.UnregisterName(MissingName)).Throws<ArgumentException>();
         await Assert.That(() => root.UnregisterName(null!)).Throws<ArgumentNullException>();
@@ -236,6 +246,7 @@ public sealed class ElementNameBindingTests
         var firstControl = new Control { Template = firstTemplate };
         var secondControl = new Control { Template = secondTemplate };
         var outerRoot = new StackPanel();
+        NameScope.SetNameScope(firstControl, new NameScope());
         firstControl.RegisterName(SourceName, outsideSource);
         _ = outerRoot.Children.Add(firstControl);
         _ = outerRoot.Children.Add(secondControl);

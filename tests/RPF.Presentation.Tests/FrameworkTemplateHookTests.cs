@@ -55,6 +55,8 @@ public sealed class FrameworkTemplateHookTests
         var part = new TextBlock { Name = PartName };
         var root = new Border { Child = part };
         var namedObject = new DependencyObject();
+        NameScope.SetNameScope(root, new NameScope());
+        root.RegisterName(PartName, part);
         root.RegisterName(ResourceName, namedObject);
         root.RegisterName(UntypedName, new());
         var template = new ControlTemplate { Factory = _ => root };
@@ -62,6 +64,7 @@ public sealed class FrameworkTemplateHookTests
         trigger.Setters.Add(new Setter(UIElement.OpacityProperty, appliedOpacity));
         template.Triggers.Add(trigger);
         var control = new TemplateProbe { Template = template };
+        NameScope.SetNameScope(control, new NameScope());
         control.RegisterName(PartName, new DependencyObject());
         var state = new HookObservation();
         control.Callback = owner => state.Coherent = ReferenceEquals(root.VisualParent, owner) &&
@@ -185,6 +188,7 @@ public sealed class FrameworkTemplateHookTests
     public async Task PlainElementLookupDoesNotReturnOrdinaryRegisteredNames()
     {
         var element = new PlainProbe();
+        NameScope.SetNameScope(element, new NameScope());
         element.RegisterName(PartName, new DependencyObject());
         var named = element.Lookup(PartName);
         var empty = element.Lookup(string.Empty);
