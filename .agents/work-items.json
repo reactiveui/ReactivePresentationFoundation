@@ -596,11 +596,11 @@
         "src/RPF.WindowsBase/WeakEventManager.CleanupHelper.cs"
       ],
       "lastCheckpoint": {
-        "commit": "bd2a59c31603d2e7226432d9208fbd37f39cb0e5",
-        "summary": "Matched weak table deferred removal, Hashtable overwrite invalidation and PropertyChanged active clone installation switch paths.",
-        "tests": "Linux Debug net10 WB/PF/tests strict builds zero warnings/errors;14newcases and1892core\u002B19isolatedstyle=1911distinct pass. JIT/nativeAOT memory false/true dispatcher idle cleanup probes pass; AOT publish zero warnings. Scope evidence only, no full WPF parity claim.",
-        "nextActions": "Next implement managed CleanupHelper polling, finalizer GC gating, starvation promotion and adaptive backoff with owner-marshaled timers; then Windows-guarded invariant debugger registry predicate and Linux fatal probes. Commit/publish each section through app.",
-        "recordedUtc": "2026-10-24T02:37:31.1403436\u002B00:00",
+        "commit": "91f1a8985e81b02f98d5f8c0cefbdd5d093ffd1c",
+        "summary": "Implemented GC-gated polling, adaptive cleanup backoff, priority promotion and owner-marshaled scheduling with stale-batch rejection.",
+        "tests": "Linux Debug net10 WB/PF/tests strict builds zero warnings/errors;11newcases and1903core\u002B19isolatedstyle=1922distinct pass. All4 scheduling/memory combinations pass JIT/nativeAOT actual timer cleanup probes; native publish zero warnings. Scoped evidence only.",
+        "nextActions": "Finish Windows-guarded debugger registry predicate unit tests and Linux Debug/Release fatal process receipts, then complete this runtime-switch task. Next ready queue BAML complex-property fixture, then TextBlock inline rendering. Full WPF parity remains incomplete.",
+        "recordedUtc": "2026-10-24T02:45:47.7966542\u002B00:00",
         "owner": "codex-weakswitch169-20261024"
       }
     },
