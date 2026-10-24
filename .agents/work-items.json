@@ -402,6 +402,21 @@
         "tests/RPF.Presentation.Tests/CollectionViewConfigurationVersionTests.cs",
         "docs/compatibility-receipts/version127/"
       ]
+    },
+    {
+      "id": "collection-view-public-surface",
+      "priority": 2,
+      "status": "ready",
+      "title": "Remove non-WPF protected view hooks and restore Culture conversion metadata",
+      "source": "CollectionView API diff identified ViewItems/PublishProjection extra protected hooks and missing Culture TypeConverterAttribute",
+      "dependsOn": [
+        "collection-view-status-contract"
+      ],
+      "scopes": [
+        "src/RPF.PresentationFramework/Data/CollectionView.cs",
+        "tests/RPF.Presentation.Tests/CollectionViewPublicSurfaceTests.cs",
+        "docs/compatibility-receipts/surface129/"
+      ]
     }
   ]
 }
