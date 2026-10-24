@@ -138,11 +138,11 @@
         "docs/compatibility-receipts/inline200/"
       ],
       "lastCheckpoint": {
-        "commit": "432f4abcf369d35be4996ccee61917b490a3e652",
-        "summary": "Implement retained ContainerVisual/VisualCollection and abstract Effect API foundations",
-        "tests": "Core and media-test strict net10.0 builds zero warnings/errors;18 new TUnit media cases passed0failed0skipped after restoring stale transitive Clipper assets. Independent metadata audit: ContainerVisual, VisualCollection and Enumerator exact declared base/interface/public-protected signatures and virtual/final flags vs Microsoft10.0.13 refs. Effect public contract matches; private setter/type-initialization follow pinned implementation source rather than reference facade omissions. Rendering tests pending; no full parity claim.",
-        "nextActions": "Finish and validate staged-in-worktree TextBlock effective font ranges, baseline APIs, InlineUIContainer logical/island ownership and Skia container rendering. Run PF/Skia regression and native AOT probe. Task remains partial: backgrounds/decorations/effects/BaselineAlignment, full TextFormatter/bidi/Unicode breaking, implicit IList UI wrapping and broader control/API gaps remain.",
-        "recordedUtc": "2026-10-24T04:27:52.3749577\u002B00:00",
+        "commit": "8e28ab84a638070c6eebf7133784f3303111b497",
+        "summary": "Effective inline font and foreground layout, embedded UI logical ownership and lazy visual islands, canonical baseline and collection APIs, Skia container rendering, ownership-safe editor history.",
+        "tests": "Linux Debug net10 strict Core/PF/Skia and affected test builds zero warnings/errors. Presentation1971\u002Bisolated19\u002Badditional document179=2169 distinct pass; Skia117 pass; new Media18 pass; zero failures/skips. Same C# production probe passes JIT and Linux x64 Native AOT ELF; publish retains three IL2104 assembly trim warnings. Receipt docs/compatibility-receipts/inline200/README.md. Published through GitHub app e8ad5f25697be28f15b5bac907e14b212feff42c.",
+        "nextActions": "Implement range backgrounds, decorations, text effects and BaselineAlignment; audit full TextFormatter contextual shaping/bidi/Unicode breaks, IList implicit UI wrapping, TextBlock interfaces/overrides. Correct DrawingVisual ContainerVisual base hierarchy as next foundation. Verify intermediate island cleanup and generic undo pre-deletion capture/fallback timing against WPF; arbitrary custom control/AOT serialization remains partial.",
+        "recordedUtc": "2026-10-24T04:49:44.0961522\u002B00:00",
         "owner": "codex-text200-20261024"
       }
     },
