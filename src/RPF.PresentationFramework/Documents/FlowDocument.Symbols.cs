@@ -53,11 +53,11 @@ public partial class FlowDocument
         }
     }
 
-    /// <summary>Truncates a split run while journaling both surviving character ranges.</summary>
+    /// <summary>Journals both surviving character ranges before attaching a split run.</summary>
     /// <param name="run">The original run.</param>
     /// <param name="after">The trailing run that will be attached by the caller.</param>
     /// <param name="offset">The split boundary.</param>
-    internal void SplitRunText(Run run, Run after, int offset)
+    internal void PrepareRunSplit(Run run, Run after, int offset)
     {
         var snapshot = GetSymbolSnapshot();
         foreach (var reference in _textPointers)
@@ -67,7 +67,13 @@ public partial class FlowDocument
                 pointer.PrepareRunSplit(snapshot, run, after, offset);
             }
         }
+    }
 
+    /// <summary>Truncates a run whose surviving character ranges have already been journaled.</summary>
+    /// <param name="run">The original run.</param>
+    /// <param name="offset">The split boundary.</param>
+    internal void TruncateSplitRun(Run run, int offset)
+    {
         var previous = _splittingRun;
         _splittingRun = run;
         try

@@ -7,6 +7,62 @@ namespace System.Windows.Documents;
 public partial class TextElementCollection<T>
     where T : TextElement
 {
+    /// <summary>Attaches the surviving trailing text before publishing the original run's truncation.</summary>
+    /// <param name="index">The position immediately after the original run.</param>
+    /// <param name="shell">The detached trailing run.</param>
+    /// <param name="original">The original run.</param>
+    /// <param name="offset">The split character boundary.</param>
+    internal void InsertSplitRun(int index, T shell, Run original, int offset)
+    {
+        Validate(shell);
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(index);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(index, Count);
+        ArgumentOutOfRangeException.ThrowIfNegative(offset);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(offset, original.Text.Length);
+        if (shell is not Run after || !ReferenceEquals(this[index - 1], original) ||
+            !ReferenceEquals(original.Parent, _owner))
+        {
+            throw new InvalidOperationException("A run split requires its original sibling.");
+        }
+
+        var document = original.RootDocument ?? throw new InvalidOperationException("The run has no document.");
+        document.PrepareRunSplit(original, after, offset);
+        Runtime.ExceptionServices.ExceptionDispatchInfo? failure = null;
+        document.BeginMutation();
+        try
+        {
+            Items.Insert(index, shell);
+            after.SetParentWithoutNotification(_owner);
+            try
+            {
+                document.TruncateSplitRun(original, offset);
+            }
+            catch (Exception exception)
+            {
+                failure = Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(exception);
+            }
+
+            PublishEditingParentChange(after, ref failure);
+        }
+        catch (Exception exception)
+        {
+            failure ??= Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(exception);
+        }
+        finally
+        {
+            try
+            {
+                FinishChange(document);
+            }
+            catch (Exception exception)
+            {
+                failure ??= Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(exception);
+            }
+        }
+
+        failure?.Throw();
+    }
+
     /// <summary>Attaches a split sibling and transfers the trailing children before publishing ownership.</summary>
     /// <param name="index">The position immediately after the original sibling.</param>
     /// <param name="shell">The detached, empty split sibling.</param>

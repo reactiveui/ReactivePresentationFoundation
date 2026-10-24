@@ -232,8 +232,7 @@ public partial class TextPointer
 
         index++;
         var after = (Run)FlowDocument.CloneInline(run, run.Text[offset..], false);
-        Document.SplitRunText(run, after, offset);
-        collection.Insert(index, after);
+        collection.InsertSplitRun(index, after, run, offset);
         return new(owner, collection, index);
     }
 
