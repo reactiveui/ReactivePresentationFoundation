@@ -476,7 +476,7 @@
     {
       "id": "collection-view-source-weak-event-surface",
       "priority": 2,
-      "status": "ready",
+      "status": "complete",
       "title": "Match CollectionViewSource weak-event interface and converter metadata",
       "source": "Reference audit130: missing IWeakEventListener, protected virtual ReceiveWeakEvent returning false, Culture converter attribute and removal of extra Culture DefaultValue attribute",
       "dependsOn": [
@@ -486,7 +486,14 @@
         "src/RPF.PresentationFramework/Data/CollectionViewSource.cs",
         "tests/RPF.Presentation.Tests/CollectionViewSourceWeakEventSurfaceTests.cs",
         "docs/compatibility-receipts/weak133/"
-      ]
+      ],
+      "completion": {
+        "commit": "d4799b7b0d9eceb48e59843c807c32afc9d20801",
+        "summary": "Matched weak-event interface, virtual hook and Culture metadata",
+        "tests": "Linux x64 net10.0 strict framework/test builds zero warnings/errors;6 new focused cases pass.1746 unique regression cases pass as1727 core plus19 isolated implicit-style;zero failures/skips. Existing fixture interference documented. No new suppressions. CollectionViewType next; full WPF API/runtime parity remains incomplete.",
+        "completedUtc": "2026-10-24T00:52:56.5984911\u002B00:00",
+        "owner": "codex-weak133-20261024"
+      }
     }
   ]
 }
