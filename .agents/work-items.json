@@ -1,8 +1,7 @@
 {
   "version": 1,
   "nextReady": [
-    "textblock-inline-formatting",
-    "namescope-owning-scope"
+    "textblock-inline-formatting"
   ],
   "items": [
     {
@@ -127,7 +126,7 @@
     {
       "id": "namescope-owning-scope",
       "priority": 5,
-      "status": "ready",
+      "status": "complete",
       "title": "Bound and verify runtime owning-scope traversal and template lookup boundaries",
       "source": "docs/desktop-compatibility-backlog.md priority 1 namescope work",
       "dependsOn": [
@@ -141,7 +140,14 @@
         "tests/RPF.Presentation.Tests/",
         "src/RPF.Baml/BamlDocumentReader.cs",
         "tests/RPF.Baml.Tests/NameScopeHydrationTests.cs"
-      ]
+      ],
+      "completion": {
+        "commit": "8d628f3fb24a2ef51efa3c97c6c13f21c8e8eb55",
+        "summary": "Match logical owning-scope name services and initialize explicit BAML root scopes",
+        "tests": "Linux net10.0 strict PF/BAML/SDK/PF-tests/BAML-tests builds, --no-restore -p:BuildProjectReferences=false, zero warnings/errors. TUnit: 1948 presentation core \u002B19 isolated implicit-style \u002B57 selected SDK (NameScopeOwningScopeTests|GeneratedPageNameScopeTests|ContentControlMarkupExecutionTests) \u002B29 all BAML=2053 distinct passed, zero failures/skips. Four of8 new scope cases failed against old runtime. Four unchanged genuine WPF binary probes marker31, actor hash stable, private RPF context, no observer errors. Exact commands/results in /tmp/names195-*.txt; contract and totals documented in generated-page-names.md. No new suppressions/public signatures. Broader ElementName fallback/logical ancestor semantics, arbitrary BAML and universal WPF/native AOT parity remain separate work.",
+        "completedUtc": "2026-10-24T03:53:01.5640198\u002B00:00",
+        "owner": "codex-names195-20261024"
+      }
     },
     {
       "id": "merge-main-xmlreader-compiled-bindings",
