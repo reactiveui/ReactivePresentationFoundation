@@ -390,7 +390,7 @@
     {
       "id": "collection-view-configuration-versions",
       "priority": 2,
-      "status": "ready",
+      "status": "complete",
       "title": "Retain per-owner view configuration versions",
       "source": "Pinned WPF CVS only applies cached configuration when owner version differs from ViewRecord.Version",
       "dependsOn": [
@@ -402,7 +402,14 @@
         "tests/RPF.Presentation.Tests/CollectionViewConfigurationVersionTests.cs",
         "docs/compatibility-receipts/version127/",
         "tests/RPF.Presentation.Tests/CollectionViewCurrencyInitializationTests.cs"
-      ]
+      ],
+      "completion": {
+        "commit": "f11c141e5e98241c895c27ad5f229874fa4d11a2",
+        "summary": "Matched cached owner configuration versions and canonical forwarded View reads",
+        "tests": "Linux x64 net10.0 strict framework/test builds zero warnings/errors;45 focused cases pass, including12 new version and2 surface cases.1698 regression cases pass as1679 core plus19 isolated implicit-style cases;zero failures/skips. Previously documented combined-process fixture interference retained. Full WPF parity, providers/live APIs, type selection and weak-event surface remain.",
+        "completedUtc": "2026-10-24T00:41:20.1096431\u002B00:00",
+        "owner": "codex-version127-20261024"
+      }
     },
     {
       "id": "collection-view-public-surface",
