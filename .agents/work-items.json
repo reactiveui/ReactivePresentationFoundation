@@ -158,11 +158,11 @@
         "src/RPF.PresentationFramework/Markup/Baml2006/WpfRuntimeFactory"
       ],
       "lastCheckpoint": {
-        "commit": "8280d8f855c871ce633c26fd4d3c5bef9e8674fe",
-        "summary": "Correct WPF document content metadata and canonical trimmed collection getters; published GitHub app commit94fc52b729dc42373b653aea8a4343cc50ba5e66.",
-        "tests": "Strict net10 PF/Skia/test builds zero diagnostics;2719 selected TUnit cases pass,0fail/skip including20new; fresh C# graph probe corrected JIT6/6 and linux-x64NativeAOT6/6, exact baseline JIT3fail and native6fail.4IL2104\u002B1IL3053 retained; initial nativepublish failure and retry preserved.Receipt decorations215/content257.",
-        "nextActions": "Next verify Span/Section content attributes against pinnedWPF, add canonical native factories/getters and fresh tests/probe; remaining List/ListItem APIs, rich-document line height, cross-run newline and programmatic effect undo admission remain incomplete. Overall WPF/native parity not established.",
-        "recordedUtc": "2026-10-24T08:06:38.5666517\u002B00:00",
+        "commit": "1ad548710c14c5e2dd41886da150da2218505eeb",
+        "summary": "Match WPF Span/Section content attributes and serialization metadata; typed canonical factories/getters for Span/Bold/Italic/Underline/Section; apppublishedc0e7af694301e83ba8f1f97f77831072a28d52ac.",
+        "tests": "Strict net10 PF/Skia/testbuilds0warnings/errors;2754selectedTUnitpass0fail/skip incl35new; standaloneC# correctedJIT8/8\u002Blinux-x64NativeAOT8/8; verifiedbaselineJIT6fail2pass/native8fail.4IL2104\u002B1IL3053 retained. InitialILCPDBerror\u002Bsuccessfulretry recorded decorations215/span261.",
+        "nextActions": "Add missing Section.HasTrailingParagraphBreakOnPaste bool API defaulttrue, Hidden/DefaultValue attrs and schema/codec/nativeproof; then continue missing List/ListItem APIs, rich-document line-height, cross-run CRLF/effect undo admission and remaining WPF surface. Overall fullWPF/nativeparity incomplete.",
+        "recordedUtc": "2026-10-24T08:14:52.7841747\u002B00:00",
         "owner": "codex-text200-20261024"
       }
     },
