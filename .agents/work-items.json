@@ -158,11 +158,11 @@
         "src/RPF.PresentationFramework/Markup/Baml2006/WpfRuntimeFactory"
       ],
       "lastCheckpoint": {
-        "commit": "1ad548710c14c5e2dd41886da150da2218505eeb",
-        "summary": "Match WPF Span/Section content attributes and serialization metadata; typed canonical factories/getters for Span/Bold/Italic/Underline/Section; apppublishedc0e7af694301e83ba8f1f97f77831072a28d52ac.",
-        "tests": "Strict net10 PF/Skia/testbuilds0warnings/errors;2754selectedTUnitpass0fail/skip incl35new; standaloneC# correctedJIT8/8\u002Blinux-x64NativeAOT8/8; verifiedbaselineJIT6fail2pass/native8fail.4IL2104\u002B1IL3053 retained. InitialILCPDBerror\u002Bsuccessfulretry recorded decorations215/span261.",
-        "nextActions": "Add missing Section.HasTrailingParagraphBreakOnPaste bool API defaulttrue, Hidden/DefaultValue attrs and schema/codec/nativeproof; then continue missing List/ListItem APIs, rich-document line-height, cross-run CRLF/effect undo admission and remaining WPF surface. Overall fullWPF/nativeparity incomplete.",
-        "recordedUtc": "2026-10-24T08:14:52.7841747\u002B00:00",
+        "commit": "bf263a62d676a41fe128a23919f75074c3c7878b",
+        "summary": "Add exact Section.HasTrailingParagraphBreakOnPaste CLRbool defaulttrue Hidden/DefaultValue metadata and narrow nativecanonicaltypedgettersetterconverter; publishedapp e5160bb2f8b703fa4be9303745384237ed2a2a58.",
+        "tests": "Strict net10 finalsource/Skia/tests0warnings/errors;2769selectedTUnitpass0fail/skip incl15new publicproperty/schema/parser/TextRangeXAMLHTMLfragmentcases. FinalPF edba51ac29cc2d78543be1aef8b4fceb7ad793fa131eaa065898d2284cd021be exactsnapshot JIT4/4\u002Blinux-x64NativeAOT4/4 withHiddenmetadata,coercion/errorcontracts; baseline4failboth.4IL2104\u002B1IL3053 retained. Receiptdecorations215/section265.",
+        "nextActions": "Next correct Paragraph.Inlines/FlowDocument.Blocks DesignerSerializationVisibility.Content and typedcontentmember nativeContentmetadata; exact per-owner Span/Bold/Italic/Underline known getter casts. Then remaining documentconstructors/nullability,List/ListItem,richlineheight,newlines/effectundo and fullWPFsurface; overallWPF/nativeparity remainsincomplete.",
+        "recordedUtc": "2026-10-24T08:34:35.3085790\u002B00:00",
         "owner": "codex-text200-20261024"
       }
     },
