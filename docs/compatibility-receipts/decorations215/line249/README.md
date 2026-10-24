@@ -23,4 +23,6 @@ Reproduction: restore the standalone project from `probe-project.xml.txt` at `/t
 
 Fresh read-only audit253 identified the next constructor seam: an exact-type factory in WpfKnownTypes and composed WpfXamlType invoker; canonical member converter creation may need a second observed fix. Compiled C# XAML and BAML have separate creation paths, so this does not establish their parity. RichTextBox/FlowDocument rendering integration, paragraph-formatting admission/history, full TextFormatter/PTS, bidi/pagination, exceptional font/ideal-unit behavior and Windows runtime validation remain follow-ups. Overall WPF parity is incomplete.
 
+The subsequent [native254 section](../native254/README.md) fixes the observed runtime-XAML constructor and canonical LineHeight conversion cohort. Its fresh native probe parses before any direct framework construction. This receipt retains the historical failure unchanged.
+
 Required ReactiveMemory, reactive multi-agent and TUnit MCP endpoints were unavailable; fresh delegated agents, local C# audit tools and direct executable TUnit runs provide the scoped fallback.

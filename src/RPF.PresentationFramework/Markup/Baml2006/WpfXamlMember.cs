@@ -8,6 +8,7 @@
 #nullable disable annotations
 
 using System.Reflection;
+using System.Windows.Documents;
 using System.Xaml;
 using System.Xaml.Schema;
 
@@ -147,6 +148,26 @@ internal class WpfXamlMember : XamlMember, System.Windows.Markup.IProvideValueTa
         return RoutedEvent is not null ? DeclaringType.SchemaContext.GetXamlType(RoutedEvent.HandlerType) : base.LookupType();
     }
 
+    /// <summary>Supplies the canonical line-height converter without reflective converter construction.</summary>
+    /// <returns>The canonical line-height converter or the ordinary member converter.</returns>
+    protected override XamlValueConverter<TypeConverter> LookupTypeConverter()
+    {
+        var converter = base.LookupTypeConverter();
+        if (!HasCanonicalLineHeightDeclaration())
+        {
+            return converter;
+        }
+
+        if (converter?.ConverterType == typeof(LengthConverter))
+        {
+            return new WpfRuntimeFactoryConverter(converter.ConverterType, converter.TargetType, converter.Name, static () => new LengthConverter());
+        }
+
+        return converter?.ConverterType == typeof(DoubleConverter)
+            ? new WpfRuntimeFactoryConverter(typeof(LengthConverter), null, null, static () => new LengthConverter())
+            : converter;
+    }
+
     /// <summary>Looks up the CLR member and falls back to the matching base type member.</summary>
     /// <returns>The reflected member, if one can be found.</returns>
     protected override MemberInfo LookupUnderlyingMember()
@@ -237,4 +258,17 @@ internal class WpfXamlMember : XamlMember, System.Windows.Markup.IProvideValueTa
     /// <returns>The member to use for content access.</returns>
     private WpfXamlMember CreateContentPropertyMember(PropertyInfo property)
         => new(DependencyProperty, property, DeclaringType.SchemaContext, _useV3RulesValue);
+
+    /// <summary>Checks exact canonical member identity before restoring metadata removed by trimming.</summary>
+    /// <returns>Whether this is a framework line-height declaration rather than a custom hidden member.</returns>
+    private bool HasCanonicalLineHeightDeclaration()
+    {
+        if (Name != nameof(Block.LineHeight) || DependencyProperty != Block.LineHeightProperty)
+        {
+            return false;
+        }
+
+        Type declaringType = UnderlyingMember?.DeclaringType ?? DeclaringType.UnderlyingType;
+        return declaringType == typeof(Block) || declaringType == typeof(TextBlock) || declaringType == typeof(FlowDocument);
+    }
 }

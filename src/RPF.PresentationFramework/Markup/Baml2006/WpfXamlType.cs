@@ -44,6 +44,13 @@ internal class WpfXamlType : XamlType
         return isAttachable ? base.LookupAttachableMember(name) : base.LookupMember(name, true);
     }
 
+    /// <summary>Creates an invoker using a direct constructor for supported framework types.</summary>
+    /// <returns>The runtime factory invoker or the ordinary CLR invoker.</returns>
+    protected override XamlTypeInvoker LookupInvoker() =>
+        WpfKnownTypes.TryGetRuntimeFactory(UnderlyingType, out var factory)
+            ? new WpfRuntimeFactoryInvoker(this, factory)
+            : base.LookupInvoker();
+
     /// <summary>Gets the content property with WPF's content-member behavior.</summary>
     /// <returns>The content member, if one is declared.</returns>
     protected override XamlMember LookupContentProperty()
