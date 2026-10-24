@@ -134,7 +134,8 @@
         "tests/RPF.Media.Tests/EffectFoundationTests.cs",
         "src/RPF.PresentationCore/VisualTreeHelper.cs",
         "src/RPF.PresentationCore/VisualInkBounds.cs",
-        "schema/document-api.cs.template"
+        "schema/document-api.cs.template",
+        "docs/compatibility-receipts/inline200/"
       ],
       "lastCheckpoint": {
         "commit": "432f4abcf369d35be4996ccee61917b490a3e652",
