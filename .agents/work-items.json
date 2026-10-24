@@ -578,7 +578,7 @@
     {
       "id": "weak-event-runtime-switches",
       "priority": 3,
-      "status": "in-progress",
+      "status": "complete",
       "title": "Complete WeakEventTable optional cleanup, memory and shutdown compatibility switches",
       "source": "Foundation142 verified default paths; EnableCleanupSchedulingImprovements, EnableWeakEventMemoryImprovements, DoNotInvokeInWeakEventTableShutdownListener and debugger registry override remain unimplemented. PropertyChangedEventManager164 also uses the canonical legacy snapshot purge regardless of the memory switch; implement/validate its alternative COW installation path with the shared switch work.",
       "dependsOn": [
@@ -601,6 +601,13 @@
         "tests": "Linux Debug net10 WB/PF/tests strict builds zero warnings/errors;11newcases and1903core\u002B19isolatedstyle=1922distinct pass. All4 scheduling/memory combinations pass JIT/nativeAOT actual timer cleanup probes; native publish zero warnings. Scoped evidence only.",
         "nextActions": "Finish Windows-guarded debugger registry predicate unit tests and Linux Debug/Release fatal process receipts, then complete this runtime-switch task. Next ready queue BAML complex-property fixture, then TextBlock inline rendering. Full WPF parity remains incomplete.",
         "recordedUtc": "2026-10-24T02:45:47.7966542\u002B00:00",
+        "owner": "codex-weakswitch169-20261024"
+      },
+      "completion": {
+        "commit": "b05800c8d6d15a8a055b83f992ee90c0064f9c59",
+        "summary": "Completed optional weak-event scheduling, memory and shutdown switch paths plus Windows-guarded invariant debugger override across incremental published sections.",
+        "tests": "Linux Debug net10 WB/PF/tests and ReleaseWB strict builds zero warnings/errors. Latest1905core\u002B19isolatedstyle=1924distinct pass;20switchcases include16registry predicate rows. JIT/nativeAOT all4 scheduling/memory combinations pass with no native publish warnings. Four Debug/Release fatal children exit134 expectedpaths. Windows debugger launching not runnable here; full WPF parity remains incomplete.",
+        "completedUtc": "2026-10-24T02:47:42.2497888\u002B00:00",
         "owner": "codex-weakswitch169-20261024"
       }
     },
