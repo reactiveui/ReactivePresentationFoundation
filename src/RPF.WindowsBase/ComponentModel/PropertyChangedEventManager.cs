@@ -16,6 +16,9 @@ public class PropertyChangedEventManager : WeakEventManager
     /// <summary>The reserved dictionary key for the combined delivery cache.</summary>
     private const string AllListenersKey = "<All Listeners>";
 
+    /// <summary>The property keys whose removal must wait until direct enumeration has ended.</summary>
+    private readonly List<string> _toRemove = [];
+
     /// <summary>The combined snapshot awaiting publication after successful delivery.</summary>
     private ListenerList _proposedAllListenersList;
 
@@ -113,7 +116,9 @@ public class PropertyChangedEventManager : WeakEventManager
         if (!purgeAll)
         {
             var dictionary = (HybridDictionary)data;
-            foundDirt = PurgeDictionary(source, dictionary, out var isEmpty);
+            foundDirt = CompatibilitySwitches.EnableWeakEventMemoryImprovements
+                ? PurgeDictionaryDirect(source, dictionary, out var isEmpty)
+                : PurgeDictionary(source, dictionary, out isEmpty);
             if (isEmpty)
             {
                 purgeAll = true;
@@ -231,6 +236,53 @@ public class PropertyChangedEventManager : WeakEventManager
         return list.IsEmpty;
     }
 
+    /// <summary>Publishes cloned property buckets after direct enumeration has finished.</summary>
+    /// <param name="dictionary">The source's property dictionary.</param>
+    /// <param name="toInstall">The changed clones, or null when no clone changed.</param>
+    private static void InstallPropertyClones(HybridDictionary dictionary, HybridDictionary toInstall)
+    {
+        if (toInstall is null)
+        {
+            return;
+        }
+
+        var enumerator = toInstall.GetEnumerator();
+        while (enumerator.MoveNext())
+        {
+            dictionary[(string)enumerator.Key] = (ListenerList)enumerator.Value;
+        }
+    }
+
+    /// <summary>Purges one directly enumerated property bucket without publishing a clone during iteration.</summary>
+    /// <param name="source">The live source, or null when it has been collected.</param>
+    /// <param name="enumerator">The enumerator positioned at the property bucket.</param>
+    /// <param name="toInstall">The lazily allocated collection of changed clones.</param>
+    /// <param name="foundDirt">Whether any dead registrations have been removed.</param>
+    /// <returns>Whether this property bucket should be removed.</returns>
+    private static bool PurgePropertyDirect(
+        object source,
+        IDictionaryEnumerator enumerator,
+        ref HybridDictionary toInstall,
+        ref bool foundDirt)
+    {
+        if (source is null)
+        {
+            return true;
+        }
+
+        var list = (ListenerList)enumerator.Value;
+        var inUse = ListenerList.PrepareForWriting(ref list);
+        var isChanged = list.Purge();
+        foundDirt |= isChanged;
+        if (inUse && isChanged)
+        {
+            toInstall ??= new HybridDictionary();
+            toInstall[(string)enumerator.Key] = list;
+        }
+
+        return list.IsEmpty;
+    }
+
     /// <summary>Adds either a weak listener or a handler to a writable property bucket.</summary>
     /// <param name="list">The writable list.</param>
     /// <param name="listener">The legacy listener, when no handler is supplied.</param>
@@ -284,6 +336,57 @@ public class PropertyChangedEventManager : WeakEventManager
         }
 
         dictionary.Remove(propertyName);
+    }
+
+    /// <summary>Purges directly and defers both empty-key removal and changed-clone publication.</summary>
+    /// <param name="source">The live source, or null when it has been collected.</param>
+    /// <param name="dictionary">The source's property dictionary.</param>
+    /// <param name="isEmpty">Whether only the reserved cache entry remains.</param>
+    /// <returns>Whether any dead listener entries were purged.</returns>
+    private bool PurgeDictionaryDirect(object source, HybridDictionary dictionary, out bool isEmpty)
+    {
+        System.Diagnostics.Debug.Assert(_toRemove.Count == 0, "The deferred removal list should be empty.");
+        HybridDictionary toInstall = null;
+        var ignoredKeys = 0;
+        var foundDirt = false;
+        var enumerator = dictionary.GetEnumerator();
+        while (enumerator.MoveNext())
+        {
+            var key = (string)enumerator.Key;
+            if (key == AllListenersKey)
+            {
+                ignoredKeys++;
+                continue;
+            }
+
+            if (PurgePropertyDirect(source, enumerator, ref toInstall, ref foundDirt))
+            {
+                _toRemove.Add(key);
+            }
+        }
+
+        RemoveDeferredProperties(dictionary);
+        InstallPropertyClones(dictionary, toInstall);
+        isEmpty = dictionary.Count == ignoredKeys;
+        return foundDirt;
+    }
+
+    /// <summary>Drains empty property keys before clones are installed and releases retained storage.</summary>
+    /// <param name="dictionary">The source's property dictionary.</param>
+    private void RemoveDeferredProperties(HybridDictionary dictionary)
+    {
+        if (_toRemove.Count == 0)
+        {
+            return;
+        }
+
+        foreach (var key in _toRemove)
+        {
+            dictionary.Remove(key);
+        }
+
+        _toRemove.Clear();
+        _toRemove.TrimExcess();
     }
 
     /// <summary>Installs the source dictionary before subscribing and adding the registration.</summary>

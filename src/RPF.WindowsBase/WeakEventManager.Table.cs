@@ -27,8 +27,17 @@ public abstract partial class WeakEventManager
         /// <summary>The manager-specific data indexed by weak source identity.</summary>
         private readonly Dictionary<SourceKey, object> _data = [];
 
+        /// <summary>The source keys whose removal must wait until direct enumeration has ended.</summary>
+        private readonly List<SourceKey> _toRemove = [];
+
         /// <summary>The dispatcher captured at table creation.</summary>
         private readonly Dispatcher _dispatcher = Dispatcher.CurrentDispatcher;
+
+        /// <summary>The mutation version, including value replacements that invalidate WPF's table enumerator.</summary>
+        private int _dataVersion;
+
+        /// <summary>Whether removals are deferred while the table is being enumerated directly.</summary>
+        private bool _inPurge;
 
         /// <summary>Initializes a new instance of the <see cref="EventTable"/> class.</summary>
         private EventTable()
@@ -94,6 +103,7 @@ public abstract partial class WeakEventManager
         internal void SetData(WeakEventManager manager, object source, object data)
         {
             _data[new(manager, source)] = data;
+            _dataVersion = unchecked(_dataVersion + 1);
             GC.KeepAlive(source);
         }
 
@@ -102,7 +112,16 @@ public abstract partial class WeakEventManager
         /// <param name="source">The raw source key.</param>
         internal void RemoveData(WeakEventManager manager, object source)
         {
-            _ = _data.Remove(new(manager, source));
+            var key = new SourceKey(manager, source, _inPurge);
+            if (_inPurge)
+            {
+                _toRemove.Add(key);
+            }
+            else
+            {
+                RemoveDataEntry(key);
+            }
+
             GC.KeepAlive(source);
         }
 
@@ -113,6 +132,18 @@ public abstract partial class WeakEventManager
             var table = new EventTable();
             _ = new ShutdownRegistration(table, table._dispatcher);
             return table;
+        }
+
+        /// <summary>Removes an existing entry and invalidates any direct table enumerator.</summary>
+        /// <param name="key">The weak source key to remove.</param>
+        private void RemoveDataEntry(SourceKey key)
+        {
+            if (!_data.Remove(key))
+            {
+                return;
+            }
+
+            _dataVersion = unchecked(_dataVersion + 1);
         }
     }
 
@@ -159,16 +190,21 @@ public abstract partial class WeakEventManager
         /// <summary>The source reference, which never extends the source's lifetime.</summary>
         private readonly WeakReference _source;
 
+        /// <summary>The source retained only by a deferred removal lookup until its queue is drained.</summary>
+        private readonly object _retainedSource;
+
         /// <summary>The identity hash captured while the source was alive.</summary>
         private readonly int _hashCode;
 
         /// <summary>Initializes a new instance of the <see cref="SourceKey"/> class.</summary>
         /// <param name="manager">The manager owning the data.</param>
         /// <param name="source">The raw source identity.</param>
-        internal SourceKey(WeakEventManager manager, object source)
+        /// <param name="retainSource">Whether a deferred removal lookup must retain its source.</param>
+        internal SourceKey(WeakEventManager manager, object source, bool retainSource = false)
         {
             Manager = manager;
             _source = new(source);
+            _retainedSource = retainSource ? source : null;
             _hashCode = unchecked(manager.GetHashCode() + RuntimeHelpers.GetHashCode(source));
         }
 
@@ -176,7 +212,7 @@ public abstract partial class WeakEventManager
         internal WeakEventManager Manager { get; }
 
         /// <summary>Gets the live source, or null after collection.</summary>
-        internal object Source => _source.Target;
+        internal object Source => _retainedSource ?? _source.Target;
 
         /// <summary>Compares the manager and live source identity.</summary>
         /// <param name="other">The key to compare.</param>

@@ -69,39 +69,117 @@ public abstract partial class WeakEventManager
             _ = Purge(false);
         }
 
-        /// <summary>Purges a stable source-key snapshot while allowing manager callbacks to edit the registry.</summary>
+        /// <summary>Purges source data using the selected snapshot or direct enumeration policy.</summary>
         /// <param name="purgeAll">Whether every registration is being detached.</param>
         /// <returns>Whether a manager reported stale entries.</returns>
         private bool Purge(bool purgeAll)
         {
             using (AcquireLock(true))
             {
-                var foundDirt = false;
-                var keys = new List<SourceKey>(_data.Keys);
-                for (var index = keys.Count - 1; index >= 0; index--)
-                {
-                    var key = keys[index];
-                    if (!_data.TryGetValue(key, out var data) || data is null)
-                    {
-                        continue;
-                    }
-
-                    var source = key.Source;
-                    foundDirt |= key.Manager.Purge(source, data, purgeAll);
-                    if (!purgeAll && source is null)
-                    {
-                        _ = _data.Remove(key);
-                    }
-                }
+                var foundDirt = CompatibilitySwitches.EnableWeakEventMemoryImprovements
+                    ? PurgeDirect(purgeAll)
+                    : PurgeSnapshot(purgeAll);
 
                 if (purgeAll)
                 {
                     _managers.Clear();
+                    if (_data.Count > 0)
+                    {
+                        _dataVersion = unchecked(_dataVersion + 1);
+                    }
+
                     _data.Clear();
+                }
+                else
+                {
+                    RemoveDeferredData();
                 }
 
                 return foundDirt;
             }
+        }
+
+        /// <summary>Purges a reverse key snapshot while callbacks can immediately edit source entries.</summary>
+        /// <param name="purgeAll">Whether every registration is being detached.</param>
+        /// <returns>Whether a manager reported stale entries.</returns>
+        private bool PurgeSnapshot(bool purgeAll)
+        {
+            var foundDirt = false;
+            var keys = new List<SourceKey>(_data.Keys);
+            for (var index = keys.Count - 1; index >= 0; index--)
+            {
+                var key = keys[index];
+                if (!_data.TryGetValue(key, out var data) || data is null)
+                {
+                    continue;
+                }
+
+                var source = key.Source;
+                foundDirt |= key.Manager.Purge(source, data, purgeAll);
+                if (!purgeAll && source is null)
+                {
+                    RemoveDataEntry(key);
+                }
+            }
+
+            return foundDirt;
+        }
+
+        /// <summary>Purges directly, retaining the canonical deferred-removal and callback-failure behavior.</summary>
+        /// <param name="purgeAll">Whether every registration is being detached.</param>
+        /// <returns>Whether a manager reported stale entries.</returns>
+        private bool PurgeDirect(bool purgeAll)
+        {
+            System.Diagnostics.Debug.Assert(_toRemove.Count == 0, "The deferred removal list should be empty.");
+            _inPurge = true;
+            var foundDirt = false;
+            var version = _dataVersion;
+            var enumerator = _data.GetEnumerator();
+            while (MoveNextData(ref enumerator, version))
+            {
+                var entry = enumerator.Current;
+                var key = entry.Key;
+                var source = key.Source;
+                foundDirt |= key.Manager.Purge(source, entry.Value, purgeAll);
+                if (!purgeAll && source is null)
+                {
+                    _toRemove.Add(key);
+                }
+            }
+
+            _inPurge = false;
+            return foundDirt;
+        }
+
+        /// <summary>Checks the Hashtable-compatible mutation version before advancing the direct enumerator.</summary>
+        /// <param name="enumerator">The dictionary enumerator to advance.</param>
+        /// <param name="version">The mutation version captured when enumeration began.</param>
+        /// <returns>Whether another entry is available.</returns>
+        private bool MoveNextData(ref Dictionary<SourceKey, object>.Enumerator enumerator, int version)
+        {
+            if (version != _dataVersion)
+            {
+                throw new InvalidOperationException("Collection was modified; enumeration operation may not execute.");
+            }
+
+            return enumerator.MoveNext();
+        }
+
+        /// <summary>Drains deferred keys and releases their list's retained storage after a partial purge.</summary>
+        private void RemoveDeferredData()
+        {
+            if (_toRemove.Count == 0)
+            {
+                return;
+            }
+
+            foreach (var key in _toRemove)
+            {
+                RemoveDataEntry(key);
+            }
+
+            _toRemove.Clear();
+            _toRemove.TrimExcess();
         }
 
         /// <summary>Attempts shutdown on the owning dispatcher with the canonical bounded wait.</summary>
