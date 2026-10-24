@@ -1,0 +1,69 @@
+/tmp/rpf-baml185-closure.cs(13,5): warning IL2026: Using member 'System.Text.Json.Nodes.JsonArray.Add<T>(T)' which has 'RequiresUnreferencedCodeAttribute' can break functionality when trimming application code. Creating JsonValue instances with non-primitive types is not compatible with trimming. It can result in non-primitive types being serialized, which may have their members trimmed.
+/tmp/rpf-baml185-closure.cs(13,5): warning IL3050: Using member 'System.Text.Json.Nodes.JsonArray.Add<T>(T)' which has 'RequiresDynamicCodeAttribute' can break functionality when AOT compiling. Creating JsonValue instances with non-primitive types requires generating code at runtime.
+[
+  {
+    "name": "GeneratedPageNames.Adapter.dll",
+    "before": "5766426fb1fa98718d17124ce352b2ea116ddb1eb1b0fef184253542a7fc7fe0",
+    "after": "5766426fb1fa98718d17124ce352b2ea116ddb1eb1b0fef184253542a7fc7fe0"
+  },
+  {
+    "name": "PresentationCore.dll",
+    "before": "4bcf3c5e7357da8e4ac8596ca9960fb939769bb100272deeafe64c0d838f92e8",
+    "after": "4bcf3c5e7357da8e4ac8596ca9960fb939769bb100272deeafe64c0d838f92e8"
+  },
+  {
+    "name": "PresentationFramework.dll",
+    "before": "f0c3333f46cf1e1bd7b6e576ddd65a27f0f2e63339e2d37e564108add92e12ba",
+    "after": "f0c3333f46cf1e1bd7b6e576ddd65a27f0f2e63339e2d37e564108add92e12ba"
+  },
+  {
+    "name": "RPF.Baml.dll",
+    "before": "92bd8ba3cfd14b061b4774e8f0d243eb87f2b0cbfe33eba04869766224538d86",
+    "after": "001daef1b86f1962074e7626c10324f2e10c36962e136fa422fc08230de20495"
+  },
+  {
+    "name": "RPF.Core.dll",
+    "before": "9375bc91bf0ddac7fe2564336c9949e14f928fe4841429c0a670433a1f65e423",
+    "after": "9375bc91bf0ddac7fe2564336c9949e14f928fe4841429c0a670433a1f65e423"
+  },
+  {
+    "name": "RPF.WindowsBase.dll",
+    "before": "0940c58494e60e0e9d9eab43467ffdc23fe58cf8261abe556968085a9e1e7fcc",
+    "after": "0940c58494e60e0e9d9eab43467ffdc23fe58cf8261abe556968085a9e1e7fcc"
+  },
+  {
+    "name": "RPF.Wpf.Compatibility.dll",
+    "before": "729ddbe28224981fd5f75d2b762600745353705627132d326f4267b410ea4289",
+    "after": "729ddbe28224981fd5f75d2b762600745353705627132d326f4267b410ea4289"
+  },
+  {
+    "name": "System.Windows.Extensions.dll",
+    "before": "54163aef0b78412550c50ffe0826e53b6f39dd3cc718d1eb9d16b73c27fd75f9",
+    "after": "54163aef0b78412550c50ffe0826e53b6f39dd3cc718d1eb9d16b73c27fd75f9"
+  },
+  {
+    "name": "System.Windows.Input.Manipulations.dll",
+    "before": "1a6d621aa017e7498ad9dc27e917a3dfdfec869b567e6c940a64bb7eed5c9875",
+    "after": "1a6d621aa017e7498ad9dc27e917a3dfdfec869b567e6c940a64bb7eed5c9875"
+  },
+  {
+    "name": "System.Xaml.dll",
+    "before": "dd671d537d1c25fbf0294833c9b0c7f8d9e58721210806af0d5f5e03bfe5c49c",
+    "after": "dd671d537d1c25fbf0294833c9b0c7f8d9e58721210806af0d5f5e03bfe5c49c"
+  },
+  {
+    "name": "UIAutomationProvider.dll",
+    "before": "54d91549b13718584e8e9418eb9df8077ef062e1c460059be952f1c3b7196079",
+    "after": "54d91549b13718584e8e9418eb9df8077ef062e1c460059be952f1c3b7196079"
+  },
+  {
+    "name": "UIAutomationTypes.dll",
+    "before": "69931bff1124a3f773afb5c49cf5f4811910e6ea87578c08314720a504de6ba9",
+    "after": "69931bff1124a3f773afb5c49cf5f4811910e6ea87578c08314720a504de6ba9"
+  },
+  {
+    "name": "WindowsBase.dll",
+    "before": "78a2afd39a05ae109d54dcae86dd5d49171bfd8f9b69c9ff5e5bd99d3c0bcad4",
+    "after": "78a2afd39a05ae109d54dcae86dd5d49171bfd8f9b69c9ff5e5bd99d3c0bcad4"
+  }
+]

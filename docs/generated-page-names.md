@@ -42,7 +42,9 @@ This feature repairs generated page registration. The broader runtime namescope 
 
 The [validation record](validation/generated-page-names/README.md) covers named logical content before layout and original-key lookup after temporary Name changes in the shared sample and dashboard. The dashboard also uses a forward ElementName binding to that content. Native Windows/macOS behavior and WPF pixel equivalence remain separate platform gates. GitHub Actions credits are exhausted; current checks run locally.
 
-The same fixture compiles to genuine Microsoft WPF Page/BAML. Loading that particular BAML on RPF currently stops at an unsupported `PropertyComplexStart` record, before its lookup checks run. Source-SDK execution and BAML execution are separate compatibility paths; this compiler change does not repair the portable BAML loader.
+The fixture also compiles to genuine Microsoft WPF Page/BAML. The extended portable loader handles its object-valued properties, Binding expressions, ControlTemplate visual definitions, type references and optimized TemplateBinding records. The unchanged generated binary passes the four public field/name/alias/forward-binding probes through the real compatibility host on Linux. Template visuals remain deferred until application; their names and connection records do not enter the outer page scope. Source-SDK execution and prebuilt BAML execution remain separate compatibility paths.
+
+The historical frozen actor was unavailable on this machine. This check uses a newly compiled, unchanged-source Microsoft WPF Debug fixture, frozen and hashed before loader edits; it does not claim the historical binary's identity. See the [BAML receipt](../validation/GeneratedPageNames/receipts/baml185/README.md) for inputs, before/after observations and remaining scope. Arbitrary BAML records, Windows/macOS execution and complete WPF parity remain separate work.
 
 ## Allocation measurements
 

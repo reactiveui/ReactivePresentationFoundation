@@ -5,7 +5,7 @@
 namespace RPF.Baml;
 
 /// <summary>Reads bounded Microsoft BAML component records.</summary>
-internal sealed class BamlDocumentReader
+internal sealed partial class BamlDocumentReader
 {
     /// <summary>Provides SignatureByteLength behavior.</summary>
     private const int SignatureByteLength = 12;
@@ -31,8 +31,8 @@ internal sealed class BamlDocumentReader
     /// <summary>Stores protocol string table values.</summary>
     private readonly Dictionary<short, string> _strings = [];
 
-    /// <summary>Provides _objects behavior.</summary>
-    private readonly Stack<object> _objects = [];
+    /// <summary>Retains open element and complex-property scopes.</summary>
+    private readonly Stack<object> _frames = [];
 
     /// <summary>Provides _component behavior.</summary>
     private readonly object _component;
@@ -112,43 +112,6 @@ internal sealed class BamlDocumentReader
             ?? typeof(object).Assembly.GetType(name);
     }
 
-    /// <summary>Provides Add behavior.</summary>
-    /// <param name="parent">The parent value.</param>
-    /// <param name="child">The child value.</param>
-    private static void Add(object parent, object child)
-    {
-        if (parent is Panel panel && child is UIElement visual)
-        {
-            _ = panel.Children.Add(visual);
-        }
-        else if (parent is ContentControl content)
-        {
-            content.Content = child;
-        }
-        else if (parent is Border border && child is UIElement element)
-        {
-            border.Child = element;
-        }
-        else
-        {
-            throw new NotSupportedException($"BAML content for {parent.GetType().FullName} is not supported.");
-        }
-    }
-
-    /// <summary>Provides Set behavior.</summary>
-    /// <param name="target">The target value.</param>
-    /// <param name="name">The name value.</param>
-    /// <param name="value">The property text.</param>
-    private static void Set(object target, string name, string value)
-    {
-        var property = target.GetType().GetProperty(name)
-            ?? throw new NotSupportedException($"BAML property {target.GetType().FullName}.{name} is not available.");
-        var converted = property.PropertyType == typeof(string) || property.PropertyType == typeof(object)
-            ? value
-            : TypeDescriptor.GetConverter(property.PropertyType).ConvertFromInvariantString(value);
-        property.SetValue(target, converted);
-    }
-
     /// <summary>Provides ReadHeader behavior.</summary>
     private void ReadHeader()
     {
@@ -199,7 +162,9 @@ internal sealed class BamlDocumentReader
             BamlRecordType.ElementStart => StartElement(),
             BamlRecordType.ElementEnd => EndElement(),
             BamlRecordType.ConnectionId => Connect(),
-            BamlRecordType.ContentProperty => Skip(sizeof(short)),
+            BamlRecordType.ContentProperty => ReadContentProperty(),
+            BamlRecordType.PropertyComplexStart => StartProperty(),
+            BamlRecordType.PropertyComplexEnd => EndProperty(),
             _ => false
         };
     }
@@ -216,6 +181,10 @@ internal sealed class BamlDocumentReader
                 return ReadPropertyValue(record, end);
             case BamlRecordType.PropertyStringReference:
                 return ReadStringReference();
+            case BamlRecordType.PropertyTypeReference:
+                return ReadTypeReference();
+            case BamlRecordType.PropertyWithExtension:
+                return ReadExtension();
             case BamlRecordType.Text or BamlRecordType.TextWithConverter:
                 return ReadText(record, end);
             case BamlRecordType.DefAttribute:
@@ -227,7 +196,7 @@ internal sealed class BamlDocumentReader
                     throw new NotSupportedException($"BAML definition attribute {nameId} is not supported.");
                 }
 
-                Set(_objects.Peek(), "Name", name);
+                SetText(CurrentElement(), "Name", name);
                 RegisterName(name);
                 return true;
             }
@@ -256,7 +225,7 @@ internal sealed class BamlDocumentReader
             case BamlRecordType.AttributeInfo:
             {
                 var attributeId = _reader.ReadInt16();
-                _ = _reader.ReadInt16();
+                _attributeOwners.Add(attributeId, _reader.ReadInt16());
                 _ = _reader.ReadByte();
                 _attributes.Add(attributeId, ReadString(end));
                 return true;
@@ -286,14 +255,15 @@ internal sealed class BamlDocumentReader
     {
         var typeId = _reader.ReadInt16();
         _ = _reader.ReadByte();
-        var instance = _rootSeen ? Create(typeId) : _component;
-        if (_objects.TryPeek(out var parent))
+        if (_rootSeen && _frames.Count == 0)
         {
-            Add(parent, instance);
+            throw new InvalidDataException("BAML document contains more than one root element.");
         }
 
+        var type = _rootSeen ? ResolveType(typeId) : _component.GetType();
+        var value = !_rootSeen ? _component : CreateElement(type);
         _rootSeen = true;
-        _objects.Push(instance);
+        _frames.Push(new ElementFrame(value, type));
         return true;
     }
 
@@ -306,7 +276,7 @@ internal sealed class BamlDocumentReader
         var attributeId = _reader.ReadInt16();
         var name = Attribute(attributeId);
         var value = ReadString(end);
-        Set(_objects.Peek(), name, value);
+        SetText(CurrentElement(), name, value);
         if (name == "Name")
         {
             RegisterName(value);
@@ -327,7 +297,7 @@ internal sealed class BamlDocumentReader
     {
         var name = Attribute(_reader.ReadInt16());
         var id = _reader.ReadInt16();
-        Set(_objects.Peek(), name, _strings.GetValueOrDefault(id) ?? throw new InvalidDataException($"Undefined BAML string identifier {id}."));
+        SetText(CurrentElement(), name, _strings.GetValueOrDefault(id) ?? throw new InvalidDataException($"Undefined BAML string identifier {id}."));
         return true;
     }
 
@@ -338,8 +308,8 @@ internal sealed class BamlDocumentReader
     private bool ReadText(BamlRecordType record, long end)
     {
         var text = ReadString(end);
-        var target = _objects.Peek();
-        Set(target, target is TextBlock ? "Text" : "Content", text);
+        var target = CurrentElement();
+        SetText(target, typeof(TextBlock).IsAssignableFrom(target.RuntimeType) ? "Text" : "Content", text);
         return record != BamlRecordType.TextWithConverter || Skip(sizeof(short));
     }
 
@@ -347,12 +317,12 @@ internal sealed class BamlDocumentReader
     /// <param name="name">The name value.</param>
     private void RegisterName(string name)
     {
-        if (_component is not FrameworkElement scope)
+        if (CurrentElement().Value is FrameworkElementFactory || _component is not FrameworkElement scope)
         {
             return;
         }
 
-        scope.RegisterName(name, _objects.Peek());
+        scope.RegisterName(name, CurrentElement().Value);
     }
 
     /// <summary>Provides Connect behavior.</summary>
@@ -360,12 +330,17 @@ internal sealed class BamlDocumentReader
     private bool Connect()
     {
         var connectionId = _reader.ReadInt32();
+        if (CurrentElement().Value is FrameworkElementFactory)
+        {
+            throw new NotSupportedException("BAML template connection identifiers require deferred style connector support.");
+        }
+
         if (_component is not IComponentConnector connector)
         {
             return true;
         }
 
-        connector.Connect(connectionId, _objects.Peek());
+        connector.Connect(connectionId, CurrentElement().Value);
         return true;
     }
 
@@ -373,7 +348,14 @@ internal sealed class BamlDocumentReader
     /// <returns>Whether the record was handled.</returns>
     private bool EndElement()
     {
-        _ = _objects.Pop();
+        var element = CurrentElement();
+        _ = _frames.Pop();
+        if (!_frames.TryPeek(out var parent))
+        {
+            return true;
+        }
+
+        Attach(parent, element.Value);
         return true;
     }
 
@@ -393,7 +375,7 @@ internal sealed class BamlDocumentReader
     /// <summary>Provides ValidateEnd behavior.</summary>
     private void ValidateEnd()
     {
-        if (_objects.Count == 0 && _rootSeen)
+        if (_frames.Count == 0 && _rootSeen)
         {
             return;
         }
@@ -435,16 +417,14 @@ internal sealed class BamlDocumentReader
         return new UTF8Encoding(false, true).GetString(_reader.ReadBytes(length));
     }
 
-    /// <summary>Provides Create behavior.</summary>
+    /// <summary>Resolves protocol type identifiers to available runtime types.</summary>
     /// <param name="id">The id value.</param>
     /// <returns>The operation result.</returns>
-    private object Create(short id)
+    private Type ResolveType(short id)
     {
         var name = id < 0 && -id < BamlKnownTypes.GetCount() ? BamlKnownTypes.GetName(-id) : _types.GetValueOrDefault(id);
-        var type = _component.GetType().Assembly.GetType(name ?? string.Empty) ?? FindRuntimeType(name)
+        return _component.GetType().Assembly.GetType(name ?? string.Empty) ?? FindRuntimeType(name)
             ?? throw new NotSupportedException($"BAML type {id} ({name}) is not available in the portable runtime.");
-
-        return Activator.CreateInstance(type) ?? throw new InvalidDataException($"Cannot create BAML type {name}.");
     }
 
     /// <summary>Provides Attribute behavior.</summary>
