@@ -1,7 +1,6 @@
 {
   "version": 1,
   "nextReady": [
-    "property-changed-event-manager",
     "baml-complex-property-fixture",
     "weak-event-runtime-switches",
     "textblock-inline-formatting"
@@ -582,7 +581,7 @@
       "priority": 3,
       "status": "ready",
       "title": "Complete WeakEventTable optional cleanup, memory and shutdown compatibility switches",
-      "source": "Foundation142 verified default paths; EnableCleanupSchedulingImprovements, EnableWeakEventMemoryImprovements, DoNotInvokeInWeakEventTableShutdownListener and debugger registry override remain unimplemented",
+      "source": "Foundation142 verified default paths; EnableCleanupSchedulingImprovements, EnableWeakEventMemoryImprovements, DoNotInvokeInWeakEventTableShutdownListener and debugger registry override remain unimplemented. PropertyChangedEventManager164 also uses the canonical legacy snapshot purge regardless of the memory switch; implement/validate its alternative COW installation path with the shared switch work.",
       "dependsOn": [
         "weak-event-manager-foundation"
       ],
@@ -591,7 +590,11 @@
         "src/RPF.WindowsBase/WeakEventManager.Table.cs",
         "src/RPF.WindowsBase/WeakEventManager.ListenerList.cs",
         "tests/RPF.Presentation.Tests/WeakEventManagerSwitchTests.cs",
-        "docs/compatibility-receipts/weakswitch/"
+        "docs/compatibility-receipts/weakswitch/",
+        "src/RPF.WindowsBase/ComponentModel/PropertyChangedEventManager.cs",
+        "tests/RPF.Presentation.Tests/PropertyChangedEventManagerSwitchTests.cs",
+        "src/RPF.WindowsBase/WeakEventManager.Switches.cs",
+        "src/RPF.WindowsBase/WeakEventManager.CleanupHelper.cs"
       ]
     },
     {
@@ -667,7 +670,7 @@
     {
       "id": "property-changed-event-manager",
       "priority": 2,
-      "status": "ready",
+      "status": "complete",
       "title": "Implement exact property-routed PropertyChangedEventManager and aggregate listener caches",
       "source": "Pinned audit160: case-insensitive HybridDictionary per weak source, empty-name wildcard, specific-before-wildcard delivery, null/empty all-property aggregate cache named \u003CAll Listeners\u003E, COW/reentrant proposal invalidation, last-explicit-removal cached-bucket detachment quirk. Base needs internal full weak-entry merge helper retaining delegates in destination CWT. No extra public API. Preserve canonical asymmetric guards and callback exception ordering. Optional memory-switch allocation branch tracked separately.",
       "dependsOn": [
@@ -680,7 +683,14 @@
         "tests/RPF.Presentation.Tests/PropertyChangedEventManagerTests.cs",
         "tests/RPF.Presentation.Tests/PropertyChangedEventManagerReentryTests.cs",
         "docs/compatibility-receipts/property160/"
-      ]
+      ],
+      "completion": {
+        "commit": "3dc6195a27d14bb66727c9bb569c23c0a401bcab",
+        "summary": "Added exact PropertyChangedEventManager property routing, aggregate cache and original-entry dependent delegate retention.",
+        "tests": "Linux Debug net10.0 WB/PF/tests strict builds zero warnings/errors;27newtests and1871core\u002B19isolatedstyle=1890distinct pass. Ten declared API metadata lines match. JIT/linux-x64 Native AOT property routing/cached-removal smoke pass with no publish warnings. Uses pinned default legacy purge for all memory-switch values; alternate branch explicitly assigned to weak-event-runtime-switches. Full WPF parity not established.",
+        "completedUtc": "2026-10-24T02:15:20.9915111\u002B00:00",
+        "owner": "codex-property164-20261024"
+      }
     }
   ]
 }
