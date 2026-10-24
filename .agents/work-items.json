@@ -150,14 +150,15 @@
         "tests/RPF.Media.Tests/TextEffectNullabilityTests.cs",
         "src/RPF.PresentationFramework/RichTextBox",
         "src/RPF.PresentationFramework/TextEffectRenderSupport.cs",
-        "tests/RPF.Presentation.Tests/RichTextBoxTextEffect"
+        "tests/RPF.Presentation.Tests/RichTextBoxTextEffect",
+        "tests/RPF.Presentation.Tests/TextEffectResolverAnnotationTests.cs"
       ],
       "lastCheckpoint": {
-        "commit": "dd9fc8b6162faf69871879a39586ed239310cc7d",
-        "summary": "TextEffect legacy nullable annotations now match WPF and unchanged warning-strict consumer",
-        "tests": "WPF10.0.13 reference metadata has no NRT attrs on auditedslots; new TUnit checks fields/properties/ctor/Clone/factory Unknown. Same consumer actualWPF0diag, oldRPF3CS8603, correctedRPF0diag. Strict net10 Core/PF/Skia and tests0diag. Final disjoint PF1971\u002B331\u002B19 Media66 Skia143=2530 pass0failed/skipped; JIT/native effectprobe PASS with3IL2104 warnings. Evidence effects233/annotations238/.",
-        "nextActions": "Next RichTextBox text-effect rendering: expand owned source/test scopes before editing; add FlowDocument absolute symbol CP to chunks before shaping, leaf-only effect collections, glyph-only ordered transforms/clips and last foreground. Reuse/refactor snapshot and stack helpers with TextBlock; verify TextBlock regressions, RichTextBox pixel/layout/undo/live/reentry and native probe. Then explicit LineHeight/LineStackingStrategy, editor baseline snapshots; full TextFormatter/bidi/fallback and Windows oracle remain. Overall WPF/AOT parity incomplete.",
-        "recordedUtc": "2026-10-24T06:37:11.2917350\u002B00:00",
+        "commit": "64a93e134c25de7259069c737aab92579f78ef07",
+        "summary": "RichTextBox glyph effects now use document symbol CP and line-local scopes; shared snapshots, CRLF partition preservation, history ownership and reentry guards implemented. Published through GitHub app as 23d3e67b4cbbea5477967d0d5fa1a0f4c5ce054c.",
+        "tests": "Linux net10 strict PF/Skia and affected test builds 0 diagnostics; 2585 selected cases passed (1971\u002B380\u002B19\u002B66\u002B149), 55 new cases; JIT and linux-x64 Native AOT RichEffectProbe PASS including undo/CRLF. AOT has 4 IL2104 plus 1 IL3053 warning; exact logs/filters/hashes rich239 receipt.",
+        "nextActions": "Next fix audited nullable annotation gap in TextEffectResolver/TextEffectTarget against WPF10.0.13 reference: annotations-only context, reflection test and unchanged consumer. Then audit programmatic effect undo-unit admission, CRLF across Runs/additional Unicode newlines, explicit LineHeight/LineStackingStrategy and RichTextBox baseline snapshots. Full TextFormatter/bidi/pagination, Windows runtime oracle, overall WPF/AOT parity remain incomplete.",
+        "recordedUtc": "2026-10-24T07:00:56.6828480\u002B00:00",
         "owner": "codex-text200-20261024"
       }
     },
