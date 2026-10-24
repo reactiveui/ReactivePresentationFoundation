@@ -1,7 +1,7 @@
 {
   "version": 1,
   "nextReady": [
-    "errors-changed-event-manager",
+    "property-changed-event-manager",
     "baml-complex-property-fixture",
     "weak-event-runtime-switches",
     "textblock-inline-formatting"
@@ -645,7 +645,7 @@
     {
       "id": "errors-changed-event-manager",
       "priority": 2,
-      "status": "ready",
+      "status": "complete",
       "title": "Add exact ErrorsChangedEventManager handler API and behavior",
       "source": "Pinned WPF source audit: manager absent, handler-only API with source-first null validation differs from collection/currency managers",
       "dependsOn": [
@@ -655,7 +655,14 @@
         "src/RPF.WindowsBase/ComponentModel/ErrorsChangedEventManager.cs",
         "tests/RPF.Presentation.Tests/ErrorsChangedEventManagerTests.cs",
         "docs/compatibility-receipts/errors161/"
-      ]
+      ],
+      "completion": {
+        "commit": "3ab9531bc3e630f6a330a6c78399e53d3bcd076e",
+        "summary": "Added exact ErrorsChangedEventManager handler-only API with source-first null validation and typed weak delivery.",
+        "tests": "Linux Debug net10.0 WB/PF/tests strict builds zero warnings/errors;9newtests and1844core\u002B19isolatedstyle=1863distinct cases pass. Seven declared API metadata lines match. JIT/linux-x64 Native AOT error event probe passes with no publish warnings. PropertyChanged manager, optional base switches, full WPF parity remain separate.",
+        "completedUtc": "2026-10-24T02:03:02.4690710\u002B00:00",
+        "owner": "codex-errors161-20261024"
+      }
     },
     {
       "id": "property-changed-event-manager",
