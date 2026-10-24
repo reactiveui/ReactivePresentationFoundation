@@ -158,11 +158,11 @@
         "src/RPF.PresentationFramework/Markup/Baml2006/WpfRuntimeFactory"
       ],
       "lastCheckpoint": {
-        "commit": "e0d018e99d62c1e489200c21d2bd9940f8b03fe9",
-        "summary": "Fixed NativeAOT publicXAML exact constructor cohort(TextBlock/FlowDocument/Paragraph/Run) andcanonicalLineHeightconverteractivation viainternalcomposition. No publicAPI/SDKsettings changes or reflectionroots. PublishedGitHubapp.",
-        "tests": "Linux net10 strictPF/Skia/testbuilds0diagnostics;2699selectedcasesPASS(1971\u002B382\u002B19\u002B103\u002B66\u002B158),28new. SAME freshprobeSource beforeframeworknew: frozenbeforeNativeFAIL134 TextBlockctor; constructorstageFAILDoubleConverter; finalJIT\u002BNativeAOT4markersPASS incl4ctors/Auto/18pt/enum/validation.4IL2104\u002B1IL3053 warningsrecorded native254receipt; hashes/project/filterlogsretained.",
-        "nextActions": "Next freshNative nestedprobe256 inprogress: Run.Text/content, Paragraph/FlowDocument/TextBlock childcontent withoutdirectmemberroots; audittypedknowncontent/memberinvokerseams onlyafterobservedfailures. Expandownedsourcepaths beforeimplementation ifneeded. BAML/compiledCSharpXAMLseparate, broadNativecustomcontentnotclaimed. Then RichTextBox/FlowDocument explicitlineheight\u002Bparagraphformat/history, programmaticeffectundo/crossRunUnicodebreaks,fullTextFormatter/bidi/pagination/Windowsoracle. OverallWPFparityincomplete.",
-        "recordedUtc": "2026-10-24T07:51:08.9595484\u002B00:00",
+        "commit": "8280d8f855c871ce633c26fd4d3c5bef9e8674fe",
+        "summary": "Correct WPF document content metadata and canonical trimmed collection getters; published GitHub app commit94fc52b729dc42373b653aea8a4343cc50ba5e66.",
+        "tests": "Strict net10 PF/Skia/test builds zero diagnostics;2719 selected TUnit cases pass,0fail/skip including20new; fresh C# graph probe corrected JIT6/6 and linux-x64NativeAOT6/6, exact baseline JIT3fail and native6fail.4IL2104\u002B1IL3053 retained; initial nativepublish failure and retry preserved.Receipt decorations215/content257.",
+        "nextActions": "Next verify Span/Section content attributes against pinnedWPF, add canonical native factories/getters and fresh tests/probe; remaining List/ListItem APIs, rich-document line height, cross-run newline and programmatic effect undo admission remain incomplete. Overall WPF/native parity not established.",
+        "recordedUtc": "2026-10-24T08:06:38.5666517\u002B00:00",
         "owner": "codex-text200-20261024"
       }
     },
