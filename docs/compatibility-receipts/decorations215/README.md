@@ -14,7 +14,7 @@ Decoration layout quantizes font-recommended metrics to 1/300 DIP with midpoint-
 
 ## Decorations
 
-The decoration property uses a frozen shared empty default with a per-owner mutable instance, and render-affecting metadata invalidates drawing when values change. `TextBlock` captures effective decoration values and cloned pens for each inline scope, resolves their positions against each fragment baseline, and draws decoration strokes after glyph drawing. Baseline and overline use their specified layout paths; unsupported/zero-width slices do not emit strokes. The subsequent [baseline alignment section](baseline-alignment.md) adds automatic-line placement for text and embedded controls. `TextEffects`, explicit line-height support, full `TextFormatter`, bidirectional layout, and fallback-font metrics remain open parity work.
+The decoration property uses a frozen shared empty default with a per-owner mutable instance, and render-affecting metadata invalidates drawing when values change. `TextBlock` captures effective decoration values and cloned pens for each inline scope, resolves their positions against each fragment baseline, and draws decoration strokes after glyph drawing. Baseline and overline use their specified layout paths; unsupported/zero-width slices do not emit strokes. The subsequent [baseline alignment section](baseline-alignment.md) adds automatic-line placement for text and embedded controls, and the [text-effect section](effects233/README.md) adds TextBlock glyph effects with symbol-aware positions. RichTextBox text effects, explicit line-height support, full `TextFormatter`, bidirectional layout, and fallback-font metrics remain open parity work.
 
 ## Validation evidence
 

@@ -31,6 +31,9 @@ public partial class TextBlock
         /// <summary>Gets the captured embedded child.</summary>
         internal UIElement? Child { get; } = child;
 
+        /// <summary>Gets the ordered effects shared by every glyph in this range.</summary>
+        internal InlineTextEffect[] Effects { get; init; } = [];
+
         /// <summary>Gets decoration scopes independently of the coalesced glyph appearance.</summary>
         internal List<InlineDecorationSlice> Decorations { get; } = [];
     }
@@ -146,6 +149,9 @@ public partial class TextBlock
     {
         /// <summary>Gets the effective alignment captured with the shaped range.</summary>
         internal BaselineAlignment Alignment { get; init; }
+
+        /// <summary>Gets the captured effects enclosing this fragment's glyph drawing.</summary>
+        internal InlineTextEffect[] Effects { get; init; } = [];
 
         /// <summary>Gets the displacement from the line baseline, including ideal-unit baseline rounding.</summary>
         internal double BaselineDisplacement { get; init; }

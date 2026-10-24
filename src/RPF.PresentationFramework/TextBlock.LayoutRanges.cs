@@ -9,6 +9,9 @@ namespace System.Windows.Controls;
 /// <summary>Captures and measures effective ranges independently of the wrapping state.</summary>
 public partial class TextBlock
 {
+    /// <summary>Counts the start and end symbols of a text-container element.</summary>
+    private const int InlineElementEdgeCount = 2;
+
     /// <summary>Checks the captured child identity and the validity of its measured size.</summary>
     /// <param name="range">The captured inline range.</param>
     /// <returns>Whether the captured child still represents this container.</returns>
@@ -20,19 +23,21 @@ public partial class TextBlock
     /// <param name="text">The combined UTF-16 content.</param>
     /// <param name="ranges">The corresponding styled ranges.</param>
     /// <param name="inheritedDecorations">Decorations contributed by enclosing scopes.</param>
+    /// <param name="effectCapture">The absolute symbol position and captured effect resources.</param>
     /// <param name="inheritedAlignment">The nearest enclosing explicit alignment, if any.</param>
     private static void AppendLayoutInlines(
         InlineCollection inlines,
         StringBuilder text,
         List<InlineLayoutRange> ranges,
         InlineDecoration[] inheritedDecorations,
+        InlineTextEffectCapture effectCapture,
         BaselineAlignment? inheritedAlignment = null)
     {
         var snapshot = new Inline[inlines.Count];
         inlines.CopyTo(snapshot, 0);
         foreach (var inline in snapshot)
         {
-            AppendLayoutInline(inline, text, ranges, inheritedDecorations, inheritedAlignment);
+            AppendLayoutInline(inline, text, ranges, inheritedDecorations, effectCapture, inheritedAlignment);
         }
     }
 
@@ -41,14 +46,23 @@ public partial class TextBlock
     /// <param name="text">The combined UTF-16 content.</param>
     /// <param name="ranges">The corresponding styled ranges.</param>
     /// <param name="inheritedDecorations">Decorations contributed by enclosing scopes.</param>
+    /// <param name="effectCapture">The absolute symbol position and captured effect resources.</param>
     /// <param name="inheritedAlignment">The nearest enclosing explicit alignment, if any.</param>
-    private static void AppendLayoutInline(Inline inline, StringBuilder text, List<InlineLayoutRange> ranges, InlineDecoration[] inheritedDecorations, BaselineAlignment? inheritedAlignment)
+    private static void AppendLayoutInline(
+        Inline inline,
+        StringBuilder text,
+        List<InlineLayoutRange> ranges,
+        InlineDecoration[] inheritedDecorations,
+        InlineTextEffectCapture effectCapture,
+        BaselineAlignment? inheritedAlignment)
     {
         var decorations = CaptureInlineDecorations(inline.TextDecorations, inline.Foreground, inheritedDecorations);
         var alignmentScope = inline.HasNonDefaultValueSource(Inline.BaselineAlignmentProperty) ? inline.BaselineAlignment : inheritedAlignment;
         if (inline is Span span)
         {
-            AppendLayoutInlines(span.Inlines, text, ranges, decorations, alignmentScope);
+            effectCapture.Position++;
+            AppendLayoutInlines(span.Inlines, text, ranges, decorations, effectCapture, alignmentScope);
+            effectCapture.Position++;
             return;
         }
 
@@ -63,22 +77,28 @@ public partial class TextBlock
             alignmentScope ?? inline.BaselineAlignment);
         if (inline is Run run)
         {
-            AppendLayoutRange(run.Text, style, null, text, ranges, decorations);
+            effectCapture.Position++;
+            var runText = run.Text;
+            AppendLayoutRange(runText, style, null, text, ranges, decorations, effectCapture.Capture(run.TextEffects));
+            effectCapture.Position += runText.Length + 1;
             return;
         }
 
         if (inline is LineBreak)
         {
             AppendLayoutRange("\n", style, null, text, ranges, decorations);
+            effectCapture.Position += InlineElementEdgeCount;
             return;
         }
 
-        if (inline is not InlineUIContainer { Child: not null } container)
+        effectCapture.Position++;
+        if (inline is InlineUIContainer { Child: not null } container)
         {
-            return;
+            AppendLayoutRange("\uFFFC", style, container, text, ranges, decorations);
+            effectCapture.Position++;
         }
 
-        AppendLayoutRange("\uFFFC", style, container, text, ranges, decorations);
+        effectCapture.Position++;
     }
 
     /// <summary>Coalesces equal adjacent appearance so ordinary run boundaries preserve shaping.</summary>
@@ -88,7 +108,15 @@ public partial class TextBlock
     /// <param name="text">The combined UTF-16 content.</param>
     /// <param name="ranges">The corresponding styled ranges.</param>
     /// <param name="decorations">The ordered effective decoration scopes.</param>
-    private static void AppendLayoutRange(string value, InlineLayoutStyle style, InlineUIContainer? container, StringBuilder text, List<InlineLayoutRange> ranges, InlineDecoration[] decorations)
+    /// <param name="effectRange">The absolute symbol start and the leaf's own effects.</param>
+    private static void AppendLayoutRange(
+        string value,
+        InlineLayoutStyle style,
+        InlineUIContainer? container,
+        StringBuilder text,
+        List<InlineLayoutRange> ranges,
+        InlineDecoration[] decorations,
+        InlineTextEffectRange? effectRange = null)
     {
         if (value.Length == 0)
         {
@@ -97,18 +125,7 @@ public partial class TextBlock
 
         var start = text.Length;
         _ = text.Append(value);
-        if (container is null && ranges.Count > 0 && ranges[^1] is { Container: null } previous && previous.Style == style)
-        {
-            previous.End = text.Length;
-            AppendLayoutDecorationSlice(previous, start, text.Length, decorations);
-
-            return;
-        }
-
-        var range = new InlineLayoutRange(start, text.Length, style, container, container?.Child);
-        AppendLayoutDecorationSlice(range, start, text.Length, decorations);
-
-        ranges.Add(range);
+        AppendInlineEffectRanges(start, text.Length, style, container, ranges, decorations, effectRange);
     }
 
     /// <summary>Extends adjacent identical decoration scopes or appends a new slice.</summary>
@@ -189,8 +206,9 @@ public partial class TextBlock
                 continue;
             }
 
+            var foreground = ResolveInlineEffectForeground(range.Style.Foreground, range.Effects);
             var formatted = range.Container is null
-                ? new FormattedText(text[rangeStart..rangeEnd], Globalization.CultureInfo.CurrentCulture, FlowDirection.LeftToRight, range.Style.Typeface, range.Style.Size, range.Style.Foreground)
+                ? new FormattedText(text[rangeStart..rangeEnd], Globalization.CultureInfo.CurrentCulture, FlowDirection.LeftToRight, range.Style.Typeface, range.Style.Size, foreground)
                 : null;
             var size = range.Child?.DesiredSize ?? TextServices.MeasureFormatted(formatted!.Text, range.Style.Size, range.Style.Typeface);
             var baseline = formatted?.Baseline ?? GetBaselineOffset(range.Child!);
@@ -200,7 +218,12 @@ public partial class TextBlock
             }
 
             var decorations = LayoutInlineDecorations(range, rangeStart, rangeEnd, formatted, size.Width, baseline);
-            line.Fragments.Add(new(formatted, range.Container, range.Child, size, baseline, line.Width, range.Style.Background) { Decorations = decorations, Alignment = range.Style.Alignment });
+            line.Fragments.Add(new(formatted, range.Container, range.Child, size, baseline, line.Width, range.Style.Background)
+            {
+                Decorations = decorations,
+                Alignment = range.Style.Alignment,
+                Effects = range.Effects,
+            });
             line.Width += size.Width;
             line.Baseline = Math.Max(line.Baseline, baseline);
             descent = Math.Max(descent, size.Height - baseline);

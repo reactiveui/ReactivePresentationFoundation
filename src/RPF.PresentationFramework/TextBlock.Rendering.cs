@@ -104,7 +104,6 @@ public partial class TextBlock
             }
         }
 
-        drawingContext.DrawText(text, origin);
-        return revision == _inlineLayoutRevision && generation == _inlineLayoutGeneration;
+        return DrawInlineEffectText(drawingContext, text, fragment.Effects, origin, revision, generation);
     }
 }
