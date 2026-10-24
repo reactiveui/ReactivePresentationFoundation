@@ -158,11 +158,11 @@
         "src/RPF.PresentationFramework/Markup/Baml2006/WpfRuntimeFactory"
       ],
       "lastCheckpoint": {
-        "commit": "780829d1389f842811d8411d5d9cf7c5c47ab38a",
-        "summary": "Run split anchors migrate against connected topology before original Text callbacks; first callback failure preserved",
-        "tests": "Native WindowsWPF/RPF byte-identical24line6-case traces; identicalfinalTUnitDLL baseline6fail exit2 vs corrected6pass exit0. Strictnet10/net11build0warnings/errors;2687distinctperTFM5374executions0fail/skip. ScopedLinuxnet10NativeAOTsame6tracesexit0,4IL2104\u002B1IL3053retainednosuppression; three-sourceoverlaynotwholecurrentLinuxrebuild. Compactrun-anchor287receiptsretaincode/finalcounts/traces andverified42-memberdiagnosticarchive. GitHubAPI commit780829d1389f842811d8411d5d9cf7c5c47ab38a signatureVALIDtreeverified.",
-        "nextActions": "Next implement exact Span/Bold/Italic/Underline/Hyperlink(TextPointer start,TextPointer end) validation order, normalization, common-ancestor lifting and atomic range wrapping using native WPF differential tests. General owned-child reparenting, RichTextBox/FlowDocument line-height and remaining WPF/native/API/schema gaps remain incomplete.",
-        "recordedUtc": "2026-10-24T16:04:58.2121556\u002B00:00",
+        "commit": "cb937649793c1260d34fee64ecc60074163d462a",
+        "summary": "Added WPF-shaped inline range constructors with native boundary guards, runtime shells, local values and physical nested Run text callbacks; broad parity remains partial",
+        "tests": "Strict Debug net10/net11 zero warnings/errors;2943 Presentation plus41 Skia each=5968 scoped executions0fail/skip.256 range each; native Windows boundary150/transient9/failure8/local6/constructor9 behavior lines match. Seven scoped Linux net10 NativeAOT programs exit0 with302 native-equivalent trace lines;66 individual trimming warnings outside changed code retained. Rooted binding fixture only;unrooted countertrace retained. Verified326-member109MB diagnostic/input archive10.56MB. Receipt range-constructors288 README and current identities. GitHub signed source cb937649793c1260d34fee64ecc60074163d462a VALID tree verified.",
+        "nextActions": "MANDATORY NEXT: implement native inherited-font detach/reinsert publication (16 native callbacks vs4 RPF), distinct physical container ownership from logical Parent; retained pointers stay host document while logical Parent null. Use native font failure2/failure4 evidence at TEMP/rpf-font-detach-architecture; stop at first callback failure, preserve partial topology. Verify clone local-property callback order too. Then Span.ShouldSerializeInlines, BlockCollection.FirstBlock/LastBlock, exact TextElementCollection API/composition and owned-child reparenting, detached text containers, Hyperlink wider DP/command API, line-height and full native AOT/WPF acceptance remain. Trim constructor metadata differences and unrooted reflective binding remain unresolved.",
+        "recordedUtc": "2026-10-24T17:39:15.1647565\u002B00:00",
         "owner": "codex-parity-20261024"
       }
     },
