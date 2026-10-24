@@ -14,5 +14,11 @@ public class Italic : Span
     /// <param name = "childInline">The child inline, or null for empty italic content.</param>
     public Italic(Inline childInline)
         : base(childInline) => FontStyle = FontStyles.Italic;
+
+    /// <summary>Initializes a new instance of the <see cref="Italic"/> class at a document position.</summary>
+    /// <param name="childInline">The child inline, or null for empty content.</param>
+    /// <param name="insertionPosition">The insertion position, or null for detached content.</param>
+    public Italic(Inline childInline, TextPointer insertionPosition)
+        : this() => InitializeContent(childInline, insertionPosition);
     #nullable restore annotations
 }

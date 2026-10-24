@@ -6,6 +6,33 @@ namespace System.Windows.Documents;
 /// <summary>Inserts a line break.</summary>
 public class LineBreak : Inline
 {
+    /// <summary>Initializes a new instance of the <see cref="LineBreak"/> class.</summary>
+    public LineBreak()
+    {
+    }
+
+    #nullable disable annotations
+    /// <summary>Initializes a new instance of the <see cref="LineBreak"/> class at a document position.</summary>
+    /// <param name="insertionPosition">The insertion position, or null for detached content.</param>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("StyleSharp", "SST2403", Justification = "The WPF constructor inserts the line break at the requested document position.")]
+    public LineBreak(TextPointer insertionPosition)
+    #nullable restore annotations
+    {
+        var document = insertionPosition?.Document;
+        document?.BeginChange();
+        try
+        {
+            if (insertionPosition is not null)
+            {
+                insertionPosition.Document.InsertInline(insertionPosition, this);
+            }
+        }
+        finally
+        {
+            document?.EndChange();
+        }
+    }
+
     /// <summary>Gets the logical child elements.</summary>
     internal override IEnumerable<TextElement> Children => [];
 }

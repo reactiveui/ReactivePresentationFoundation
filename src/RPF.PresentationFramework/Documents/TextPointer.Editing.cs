@@ -185,13 +185,14 @@ public partial class TextPointer
     }
 
     /// <summary>Finds or creates an inline scope and divides a containing run.</summary>
+    /// <param name="keepEmptyFormatting">Whether run splitting retains empty formatting halves.</param>
     /// <returns>The insertion collection and index.</returns>
-    private EditingBoundary GetEditingBoundary()
+    private EditingBoundary GetEditingBoundary(bool keepEmptyFormatting = true)
     {
         var owner = Parent as TextElement ?? Document;
         if (owner is Run run)
         {
-            return SplitEditingRun(run);
+            return SplitEditingRun(run, keepEmptyFormatting);
         }
 
         if (owner is Inline inline && owner is not Span)
@@ -213,13 +214,26 @@ public partial class TextPointer
 
     /// <summary>Divides a run into independently owned, identically formatted halves.</summary>
     /// <param name="run">The run to divide.</param>
+    /// <param name="keepEmptyFormatting">Whether to retain empty formatting halves.</param>
     /// <returns>The boundary between the halves.</returns>
-    private EditingBoundary SplitEditingRun(Run run)
+    private EditingBoundary SplitEditingRun(Run run, bool keepEmptyFormatting)
     {
         var owner = run.Parent as TextElement ?? throw new InvalidOperationException("The run has no owner.");
         var collection = GetEditingInlines(owner);
-        var index = collection.IndexOf(run) + 1;
+        var index = collection.IndexOf(run);
         var offset = Math.Clamp(SymbolOffset - run.ContentStart.SymbolOffset, 0, run.Text.Length);
+        if (!keepEmptyFormatting && run.Text.Length == 0)
+        {
+            collection.RemoveAt(index);
+            return new(owner, collection, index);
+        }
+
+        if (!keepEmptyFormatting && (offset == 0 || offset == run.Text.Length))
+        {
+            return new(owner, collection, offset == 0 ? index : index + 1);
+        }
+
+        index++;
         var after = (Run)FlowDocument.CloneInline(run, run.Text[offset..], false);
         Document.SplitRunText(run, after, offset);
         collection.Insert(index, after);

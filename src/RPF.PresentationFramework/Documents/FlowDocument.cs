@@ -253,53 +253,13 @@ public partial class FlowDocument : TextElement
     internal void InsertInline(TextPointer position, Inline inline)
     {
         VerifyAccess();
-        if (inline.Parent is not null)
+        ArgumentNullException.ThrowIfNull(position);
+        if (!ReferenceEquals(position.Document, this))
         {
-            throw new InvalidOperationException("A document element already has an owner.");
+            throw new ArgumentException("The insertion position belongs to another document.", nameof(position));
         }
 
-        var segment = FindCaretSegment(GetSegments(), position.Utf16Offset);
-        BeginChange();
-        try
-        {
-            if (segment is null)
-            {
-                var paragraph = new Paragraph();
-                Blocks.Add(paragraph);
-                paragraph.Inlines.Add(inline);
-                return;
-            }
-
-            if (segment.Element is not Inline existing)
-            {
-                segment.Paragraph.Inlines.Add(inline);
-                return;
-            }
-
-            var collection = existing.Parent switch
-            {
-                Paragraph paragraph => paragraph.Inlines,
-                Span span => span.Inlines,
-                _ => throw new InvalidOperationException("The inline has no owner.")
-            };
-            var index = collection.IndexOf(existing);
-            var offset = Math.Clamp(position.Utf16Offset - segment.Start, 0, segment.Text.Length);
-            if (existing is Run run && offset > 0 && offset < run.Text.Length)
-            {
-                var after = CloneInline(run, run.Text[offset..], false);
-                run.Text = run.Text[..offset];
-                collection.Insert(index + 1, inline);
-                collection.Insert(index + SplitRunOffset, after);
-            }
-            else
-            {
-                collection.Insert(offset == 0 ? index : index + 1, inline);
-            }
-        }
-        finally
-        {
-            EndChange();
-        }
+        position.InsertInline(inline);
     }
 
     /// <summary>Restores an editor snapshot while retaining this document's identity.</summary>

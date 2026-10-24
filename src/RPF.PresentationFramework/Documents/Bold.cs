@@ -14,5 +14,11 @@ public class Bold : Span
     /// <param name = "childInline">The child inline, or null for empty bold content.</param>
     public Bold(Inline childInline)
         : base(childInline) => FontWeight = FontWeights.Bold;
+
+    /// <summary>Initializes a new instance of the <see cref="Bold"/> class at a document position.</summary>
+    /// <param name="childInline">The child inline, or null for empty content.</param>
+    /// <param name="insertionPosition">The insertion position, or null for detached content.</param>
+    public Bold(Inline childInline, TextPointer insertionPosition)
+        : this() => InitializeContent(childInline, insertionPosition);
     #nullable restore annotations
 }

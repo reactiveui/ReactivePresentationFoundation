@@ -19,16 +19,17 @@ public class Span : Inline
     /// <summary>Initializes a new instance of the <see cref = "Span"/> class.</summary>
     /// <param name = "childInline">The child inline, or null for an empty span.</param>
     public Span(Inline childInline)
-        : this()
-    #nullable restore annotations
+        : this(childInline, null)
     {
-        if (childInline is null)
-        {
-            return;
-        }
-
-        Inlines.Add(childInline);
     }
+
+    /// <summary>Initializes a new instance of the <see cref="Span"/> class at a document position.</summary>
+    /// <param name="childInline">The child inline, or null for an empty span.</param>
+    /// <param name="insertionPosition">The insertion position, or null for detached content.</param>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("StyleSharp", "SST2403", Justification = "The WPF constructor inserts at the requested document position before adding child content.")]
+    public Span(Inline childInline, TextPointer insertionPosition)
+    #nullable restore annotations
+        => InitializeContent(childInline, insertionPosition);
 
     #nullable disable annotations
     /// <summary>Gets the child inlines.</summary>
@@ -38,4 +39,29 @@ public class Span : Inline
 
     /// <summary>Gets the logical child elements.</summary>
     internal override IEnumerable<TextElement> Children => Inlines;
+
+    /// <summary>Inserts initialized inline formatting before assigning optional child content.</summary>
+    /// <param name="childInline">The optional child.</param>
+    /// <param name="insertionPosition">The optional insertion position.</param>
+    internal void InitializeContent(Inline? childInline, TextPointer? insertionPosition)
+    {
+        var document = insertionPosition?.Document;
+        document?.BeginChange();
+        try
+        {
+            if (insertionPosition is not null)
+            {
+                insertionPosition.Document.InsertInline(insertionPosition, this);
+            }
+
+            if (childInline is not null)
+            {
+                Inlines.Add(childInline);
+            }
+        }
+        finally
+        {
+            document?.EndChange();
+        }
+    }
 }

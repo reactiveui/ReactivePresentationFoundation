@@ -14,5 +14,11 @@ public class Underline : Span
     /// <param name = "childInline">The child inline, or null for empty underlined content.</param>
     public Underline(Inline childInline)
         : base(childInline) => TextDecorations = System.Windows.TextDecorations.Underline;
+
+    /// <summary>Initializes a new instance of the <see cref="Underline"/> class at a document position.</summary>
+    /// <param name="childInline">The child inline, or null for empty content.</param>
+    /// <param name="insertionPosition">The insertion position, or null for detached content.</param>
+    public Underline(Inline childInline, TextPointer insertionPosition)
+        : this() => InitializeContent(childInline, insertionPosition);
     #nullable restore annotations
 }

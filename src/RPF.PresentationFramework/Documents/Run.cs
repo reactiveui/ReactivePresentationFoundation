@@ -22,9 +22,40 @@ public partial class Run : Inline
     {
     }
 
-    /// <summary>Initializes a new instance of the <see cref = "Run"/> class.</summary>
-    /// <param name = "text">The text value.</param>
-    public Run(string text) => Text = text;
+    #nullable disable annotations
+    /// <summary>Initializes a new instance of the <see cref="Run"/> class.</summary>
+    /// <param name="text">The text value, or null for an empty run.</param>
+    public Run(string text)
+        : this(text, null)
+    {
+    }
+
+    /// <summary>Initializes a new instance of the <see cref="Run"/> class at a document position.</summary>
+    /// <param name="text">The text value, or null for an empty run.</param>
+    /// <param name="insertionPosition">The insertion position, or null for detached content.</param>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("StyleSharp", "SST2403", Justification = "The WPF constructor inserts at the requested document position before assigning text content.")]
+    public Run(string text, TextPointer insertionPosition)
+    #nullable restore annotations
+    {
+        var document = insertionPosition?.Document;
+        document?.BeginChange();
+        try
+        {
+            if (insertionPosition is not null)
+            {
+                insertionPosition.Document.InsertInline(insertionPosition, this);
+            }
+
+            if (text is not null)
+            {
+                Text = text;
+            }
+        }
+        finally
+        {
+            document?.EndChange();
+        }
+    }
 
     /// <summary>Gets or sets the run text.</summary>
 #nullable disable annotations
