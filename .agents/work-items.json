@@ -1,6 +1,7 @@
 {
   "version": 1,
   "nextReady": [
+    "collection-view-source-provider-integration",
     "baml-complex-property-fixture",
     "textblock-inline-formatting"
   ],
@@ -504,7 +505,7 @@
     {
       "id": "collection-view-source-static-initialization",
       "priority": 2,
-      "status": "ready",
+      "status": "complete",
       "title": "Match CollectionViewSource BeforeFieldInit metadata without changing DP keys",
       "source": "API comparison135 found matching73 member entries but explicit static ctor differs from canonical BeforeFieldInit; replace ctor aliases with ordered field helper initialization, no public API changes",
       "dependsOn": [
@@ -515,7 +516,14 @@
         "src/RPF.PresentationFramework/Data/CollectionViewSource.LiveShaping.cs",
         "tests/RPF.Presentation.Tests/CollectionViewSourceStaticInitializationTests.cs",
         "docs/compatibility-receipts/static140/"
-      ]
+      ],
+      "completion": {
+        "commit": "a5a6be9e6331d0f113aa8aa158c92fdcc977a980",
+        "summary": "Matched BeforeFieldInit while retaining readonly DP public fields and private mutation keys",
+        "tests": "Linux x64 net10.0 strict framework/test builds zero warnings/errors;3 new focused cases pass;1777 regression cases pass as1758core\u002B19isolatedstyle zero failures/skips.73 selected API entries plus typeflags match pinned reference. Rooted customview NativeAOT freshprocess exits0; IL2104 warnings remain documented. No new suppressions. Provider runtime integration next; full WPF/AOT parity incomplete.",
+        "completedUtc": "2026-10-24T01:12:17.7559484\u002B00:00",
+        "owner": "codex-static140-20261024"
+      }
     },
     {
       "id": "collection-view-source-provider-integration",
