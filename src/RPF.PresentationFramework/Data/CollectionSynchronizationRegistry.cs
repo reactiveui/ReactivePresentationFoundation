@@ -2,6 +2,7 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 using System.ComponentModel;
+using System.Diagnostics.CodeAnalysis;
 using System.Reflection;
 using System.Runtime.CompilerServices;
 using System.Threading;
@@ -23,6 +24,14 @@ internal sealed class CollectionSynchronizationRegistry
 
     /// <summary>Protects owner registrations read by source notifications on other threads.</summary>
     private readonly Lock _gate = new();
+
+    /// <summary>Creates a view when the source supports one.</summary>
+    /// <param name="source">The source selected for view creation.</param>
+    /// <param name="view">The created view, when available.</param>
+    /// <returns>Whether a view was created.</returns>
+    internal delegate bool TryCreateViewCallback(
+        object source,
+        [NotNullWhen(true)] out ICollectionView? view);
 
     /// <summary>Gets the registry associated with the calling thread.</summary>
     internal static CollectionSynchronizationRegistry Current => _current ??= new();
@@ -60,37 +69,47 @@ internal sealed class CollectionSynchronizationRegistry
     /// <param name="owner">The default-view marker or weakly owned collection-view source.</param>
     /// <param name="getSourceItem">The optional binding source-item lookup.</param>
     /// <param name="createView">Creates the view outside the registry gate.</param>
-    /// <returns>The existing or newly cached view.</returns>
-    internal ICollectionView GetView(object collection, object owner, Func<object, object?>? getSourceItem, Func<object, ICollectionView> createView)
+    /// <param name="view">The existing or newly cached view, when available.</param>
+    /// <returns>Whether a view was found or created.</returns>
+    internal bool TryGetView(object collection, object owner, Func<object, object?>? getSourceItem, TryCreateViewCallback createView, out ICollectionView? view)
     {
         if (collection is CollectionView directView)
         {
-            return directView;
+            view = directView;
+            return true;
         }
 
         var record = EnsureCollectionRecord(collection, getSourceItem);
         if (GetCachedView(record, owner) is { } existing)
         {
-            return existing;
+            view = existing;
+            return true;
         }
 
         var list = (collection as IListSource)?.GetList();
         var listRecord = list is null ? null : EnsureCollectionRecord(list, getSourceItem);
         if (listRecord is not null && GetCachedView(listRecord, owner) is { } listView)
         {
-            return CacheView(record, owner, listView);
+            view = CacheView(record, owner, listView);
+            return true;
         }
 
         var viewSource = GetViewSource(collection, list);
-        var created = createView(viewSource);
-        var view = created as CollectionView ?? new CollectionViewProxy(created);
-        var cached = CacheCreatedView(record, listRecord, owner, view, out var wasCreated);
-        if (wasCreated)
+        if (!createView(viewSource, out var created))
         {
-            BindingOperations.OnCollectionViewRegistering(view);
+            view = null;
+            return false;
         }
 
-        return cached;
+        var concreteView = created as CollectionView ?? new CollectionViewProxy(created);
+        view = CacheCreatedView(record, listRecord, owner, concreteView, out var wasCreated);
+        if (!wasCreated)
+        {
+            return true;
+        }
+
+        BindingOperations.OnCollectionViewRegistering(concreteView);
+        return true;
     }
 
     /// <summary>Runs an access under the synchronization registered on the calling thread.</summary>

@@ -9,13 +9,13 @@ namespace RPF.Presentation.Tests;
 [NotInParallel]
 public sealed class CollectionRegistrationRecoveryTests
 {
-    /// <summary>Reading View retries discovery without repeating already completed registration notifications.</summary>
+    /// <summary>Ending initialization retries discovery without repeating completed registration notifications.</summary>
     /// <param name="collectionFailure">Whether the collection notification fails before view creation.</param>
     /// <returns>The assertion task.</returns>
     [Test]
     [Arguments(true)]
     [Arguments(false)]
-    public async Task ViewGetterRecoversAfterRegistrationFailure(bool collectionFailure)
+    public async Task EndInitializationRecoversAfterRegistrationFailure(bool collectionFailure)
     {
         var items = new ArrayList { "item" };
         var configured = new CollectionViewSource();
@@ -68,6 +68,8 @@ public sealed class CollectionRegistrationRecoveryTests
             BindingOperations.CollectionViewRegistering -= OnView;
         }
 
+        await Assert.That(configured.View).IsNull();
+        ((ISupportInitialize)configured).EndInit();
         var recovered = configured.View;
         await Assert.That(configured.Source).IsSameReferenceAs(items);
         await Assert.That((object)recovered.SourceCollection).IsSameReferenceAs(items);

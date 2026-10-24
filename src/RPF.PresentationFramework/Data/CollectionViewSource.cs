@@ -49,6 +49,9 @@ public class CollectionViewSource : DependencyObject, ISupportInitialize
     /// <summary>Stores the nested configuration deferral depth.</summary>
     private int _deferLevel;
 
+    /// <summary>Records the non-nested initialization scope independently of refresh deferrals.</summary>
+    private bool _isInitializing;
+
     /// <summary>Stores whether configuration must be applied.</summary>
     private bool _needsApply;
 
@@ -108,19 +111,8 @@ public class CollectionViewSource : DependencyObject, ISupportInitialize
     }
 
     /// <summary>Gets the independently configured view.</summary>
-    public ICollectionView View
-    {
-        get
-        {
-            var source = Source;
-            if (!ReferenceEquals(source, _viewSource))
-            {
-                _ = UpdateSourceView(source);
-            }
-
-            return GetOriginalView((ICollectionView)GetValue(ViewProperty));
-        }
-    }
+    [ReadOnly(true)]
+    public ICollectionView View => GetOriginalView((ICollectionView)GetValue(ViewProperty));
 
     /// <summary>Gets or sets the culture forwarded to the configured view.</summary>
     [DefaultValue(null)]
@@ -156,18 +148,8 @@ public class CollectionViewSource : DependencyObject, ISupportInitialize
     /// <returns>The shared default view.</returns>
     public static ICollectionView GetDefaultView(object source)
     {
-        ArgumentNullException.ThrowIfNull(source);
-        if (source is CollectionView existing)
-        {
-            return GetOriginalView(existing);
-        }
-
-        if (source is not IEnumerable and not ICollectionViewFactory and not IListSource)
-        {
-            throw new ArgumentException("The source must implement IEnumerable or ICollectionView.", nameof(source));
-        }
-
-        return GetOriginalView(CollectionSynchronizationRegistry.Current.GetView(source, DefaultViewOwner, null, CreateDefaultView));
+        _ = TryGetDefaultView(source, out var view);
+        return GetOriginalView(view);
     }
 
     /// <summary>Determines whether <paramref name="view"/> was created as a shared default view.</summary>
@@ -180,7 +162,6 @@ public class CollectionViewSource : DependencyObject, ISupportInitialize
     /// <returns>A nested defer token.</returns>
     public IDisposable DeferRefresh()
     {
-        VerifyAccess();
         _deferLevel++;
         return new DeferToken(this);
     }
@@ -227,42 +208,60 @@ public class CollectionViewSource : DependencyObject, ISupportInitialize
 
     void ISupportInitialize.BeginInit()
     {
-        VerifyAccess();
-        _deferLevel++;
+        _isInitializing = true;
     }
 
     void ISupportInitialize.EndInit()
     {
-        VerifyAccess();
-        EndDefer();
+        _isInitializing = false;
+        EnsureView();
+    }
+
+    /// <summary>Locates a default view only for canonically admitted source identities.</summary>
+    /// <param name="source">The requested source identity.</param>
+    /// <param name="view">The cached or created view, when available.</param>
+    /// <returns>Whether the source has a default view.</returns>
+    private static bool TryGetDefaultView(object source, out ICollectionView view)
+    {
+        if (source is not IEnumerable and not IListSource)
+        {
+            view = null;
+            return false;
+        }
+
+        return CollectionSynchronizationRegistry.Current.TryGetView(source, DefaultViewOwner, null, TryCreateDefaultView, out view);
     }
 
     /// <summary>Creates a view suitable for a source object.</summary>
     /// <param name="source">The source object.</param>
-    /// <returns>A new collection view.</returns>
-    private static ICollectionView CreateView(object source)
+    /// <param name="view">The created view, when available.</param>
+    /// <returns>Whether the source supplied a view.</returns>
+    private static bool TryCreateView(object source, out ICollectionView view)
     {
-        if (source is ICollectionView existing)
+        view = source switch
         {
-            return existing;
-        }
-
-        if (source is ICollectionViewFactory factory)
-        {
-            return factory.CreateView() ?? throw new InvalidOperationException("The collection-view factory returned null.");
-        }
-
-        return source is IList list ? new ListCollectionView(list) : new CollectionView((IEnumerable)source);
+            ICollectionView existing => existing,
+            ICollectionViewFactory factory => factory.CreateView(),
+            IList list => new ListCollectionView(list),
+            IEnumerable enumerable => new CollectionView(enumerable),
+            _ => null,
+        };
+        return view is not null;
     }
 
     /// <summary>Creates and marks a shared default view before registration notification.</summary>
     /// <param name="source">The source identity.</param>
-    /// <returns>The newly created default view.</returns>
-    private static ICollectionView CreateDefaultView(object source)
+    /// <param name="view">The created default view, when available.</param>
+    /// <returns>Whether a default view was created.</returns>
+    private static bool TryCreateDefaultView(object source, out ICollectionView view)
     {
-        var view = CreateView(source);
+        if (!TryCreateView(source, out view))
+        {
+            return false;
+        }
+
         _ = DefaultViewMarkers.GetValue(view, static _ => new object());
-        return view;
+        return true;
     }
 
     /// <summary>Unwraps internal adapters at the public collection-view boundary.</summary>
@@ -284,43 +283,62 @@ public class CollectionViewSource : DependencyObject, ISupportInitialize
     private void ChangeSource(object oldSource, object newSource)
     {
         VerifyAccess();
-        if (!UpdateSourceView(newSource))
+        _sourceChangeRevision++;
+        OnSourceChanged(oldSource, newSource);
+        EnsureView();
+    }
+
+    /// <summary>Installs the current source's view after initialization and refresh deferrals end.</summary>
+    private void EnsureView()
+    {
+        if (_isInitializing || _deferLevel != 0)
         {
             return;
         }
 
-        OnSourceChanged(oldSource, newSource);
-    }
-
-    /// <summary>Installs a cached view only while this source change retains publication authority.</summary>
-    /// <param name="source">The source whose view is requested.</param>
-    /// <returns>Whether this request remained current through configuration callbacks.</returns>
-    private bool UpdateSourceView(object source)
-    {
-        var revision = ++_sourceChangeRevision;
-        var newView = source is null ? null : GetSourceView(source);
-        if (revision != _sourceChangeRevision)
+        var source = Source;
+        if (ReferenceEquals(source, _viewSource) && !_needsApply)
         {
-            return false;
+            return;
         }
 
-        _viewSource = source;
+        var revision = ++_sourceChangeRevision;
+        _ = TryGetSourceView(source, out var newView);
+        if (revision != _sourceChangeRevision)
+        {
+            return;
+        }
+
+        ApplyPropertiesToView(newView);
+        if (revision != _sourceChangeRevision)
+        {
+            return;
+        }
+
+        _viewSource = newView is null ? null : source;
         SetValue(ViewPropertyKey, newView);
-        _needsApply = true;
-        ApplyOrDefer();
-        return revision == _sourceChangeRevision;
+        _needsApply = false;
     }
 
     /// <summary>Locates this source's cached view after resolving its binding parent.</summary>
     /// <param name="source">The source identity.</param>
-    /// <returns>The cached view or a directly supplied view.</returns>
-    private ICollectionView GetSourceView(object source) => source is CollectionView existing
-        ? existing
-        : CollectionSynchronizationRegistry.Current.GetView(
+    /// <param name="view">The cached view, when available.</param>
+    /// <returns>Whether the source supplied a view.</returns>
+    private bool TryGetSourceView(object source, out ICollectionView view)
+    {
+        if (source is null)
+        {
+            view = null;
+            return false;
+        }
+
+        return CollectionSynchronizationRegistry.Current.TryGetView(
             source,
             this,
             value => BindingOperations.GetBindingExpressionBase(this, SourceProperty)?.GetSourceItem(value),
-            CreateView);
+            TryCreateView,
+            out view);
+    }
 
     /// <summary>Applies configuration immediately or records a deferred update.</summary>
     private void ApplyOrDefer()
@@ -332,28 +350,53 @@ public class CollectionViewSource : DependencyObject, ISupportInitialize
             return;
         }
 
-        ApplyPropertiesToView();
+        var revision = _sourceChangeRevision;
+        ApplyPropertiesToView((ICollectionView)GetValue(ViewProperty));
+        if (revision != _sourceChangeRevision)
+        {
+            return;
+        }
+
+        _needsApply = false;
     }
 
-    /// <summary>Copies this source's configuration into the current view.</summary>
-    private void ApplyPropertiesToView()
+    /// <summary>Copies this source's configuration into the candidate view before publication.</summary>
+    /// <param name="view">The candidate view.</param>
+    private void ApplyPropertiesToView(ICollectionView view)
     {
-        var view = View;
         if (view is null)
         {
-            _needsApply = false;
             return;
         }
 
         using (view.DeferRefresh())
         {
-            view.Culture = _culture ?? CultureInfo.CurrentCulture;
-            view.Filter = _filter is null ? null : PassesEventFilter;
+            if (_culture is not null)
+            {
+                view.Culture = _culture;
+            }
+
             ApplySortDescriptions(view);
+            ApplyFilter(view);
             ApplyGroupDescriptions(view);
         }
+    }
 
-        _needsApply = false;
+    /// <summary>Copies the configured filter only into a supporting view.</summary>
+    /// <param name="view">The candidate view.</param>
+    private void ApplyFilter(ICollectionView view)
+    {
+        if (!view.CanFilter)
+        {
+            if (_filter is not null)
+            {
+                throw new InvalidOperationException($"'{view}' view does not support filtering.");
+            }
+
+            return;
+        }
+
+        view.Filter = _filter is null ? null : PassesEventFilter;
     }
 
     /// <summary>Copies configured sorting into a supporting view.</summary>
@@ -362,7 +405,7 @@ public class CollectionViewSource : DependencyObject, ISupportInitialize
     {
         if (_sortDescriptions.Count != 0 && !view.CanSort)
         {
-            throw new InvalidOperationException("The configured view does not support sorting.");
+            throw new InvalidOperationException($"'{view}' view does not support sorting.");
         }
 
         if (!view.CanSort)
@@ -383,7 +426,7 @@ public class CollectionViewSource : DependencyObject, ISupportInitialize
     {
         if (_groupDescriptions.Count != 0 && !view.CanGroup)
         {
-            throw new InvalidOperationException("The configured view does not support grouping.");
+            throw new InvalidOperationException($"'{view}' view does not support grouping.");
         }
 
         if (!view.CanGroup)
@@ -433,12 +476,12 @@ public class CollectionViewSource : DependencyObject, ISupportInitialize
         }
 
         _deferLevel--;
-        if (_deferLevel != 0 || !_needsApply)
+        if (_deferLevel != 0)
         {
             return;
         }
 
-        ApplyPropertiesToView();
+        EnsureView();
     }
 
     /// <summary>Ends one source-level configuration deferral when disposed.</summary>

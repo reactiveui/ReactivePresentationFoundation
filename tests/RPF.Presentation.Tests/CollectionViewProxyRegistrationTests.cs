@@ -254,20 +254,22 @@ public sealed class CollectionViewProxyRegistrationTests
         using var events = new RegistrationProbe(outer, items);
         ICollectionView? fromOuter = null;
         ICollectionView? fromList = null;
+        ICollectionView? beforeReentry = null;
         events.OnView = _ =>
         {
             outer.Failure = new InvalidOperationException("cached aliases must not call GetList");
-            fromOuter = configured ? source.View : CollectionViewSource.GetDefaultView(outer);
-            if (configured)
+            if (!configured)
             {
-                source.Source = items;
-                fromList = source.View;
-                source.Source = outer;
-            }
-            else
-            {
+                fromOuter = CollectionViewSource.GetDefaultView(outer);
                 fromList = CollectionViewSource.GetDefaultView(items);
+                return;
             }
+
+            beforeReentry = source.View;
+            source.Source = items;
+            fromList = source.View;
+            source.Source = outer;
+            fromOuter = source.View;
         };
         if (configured)
         {
@@ -275,6 +277,7 @@ public sealed class CollectionViewProxyRegistrationTests
         }
 
         var result = configured ? source.View : CollectionViewSource.GetDefaultView(outer);
+        await Assert.That((object?)beforeReentry).IsNull();
         await Assert.That((object)result).IsSameReferenceAs(fromOuter);
         await Assert.That((object)result).IsSameReferenceAs(fromList);
         await Assert.That(outer.Calls).IsEqualTo(1);

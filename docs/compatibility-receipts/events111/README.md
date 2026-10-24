@@ -1,5 +1,7 @@
 # Collection and view registration lifecycle
 
+Subsequent sections implement [foreign-view proxies and backing-list aliases](proxy115/README.md) and [source discovery, initialization and deferral](lifecycle119/README.md). The latter corrects this increment's earlier getter-recovery assumption: an initially null configured View is retried through an explicit discovery trigger, not by reading View. Current validation includes 1,663 passing Presentation cases; historical counts below remain scoped receipts rather than additive totals.
+
 Canonical authority is WPF source commit `4726a1a94599e1c2aa090f5326e2ca930f016c7d`, particularly `MS/Internal/Data/ViewManager.cs`, `System/Windows/Data/BindingOperations.cs` and `System/Windows/Data/CollectionViewSource.cs`. Public event shapes are checked against Windows Desktop reference assembly 10.0.13.
 
 Collection registration belongs to a per-thread collection record. Insertion precedes the binding-parent callback and `CollectionRegistering` event. Synchronization registration ensures the record; ordinary access only looks it up. A view is cached before `CollectionViewRegistering` runs. Both events have null senders. Reentrant handlers observe inserted state, and handler exceptions propagate without deleting that state. Repeated acquisitions do not repeat creation notifications.
