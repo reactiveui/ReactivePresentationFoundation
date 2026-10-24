@@ -10,8 +10,10 @@ fi
 if [[ -f ${RPF_TEST_ENV:-$HOME/rpf-env.sh} ]]; then
   source "${RPF_TEST_ENV:-$HOME/rpf-env.sh}"
 fi
-if [[ -z ${DBUS_SESSION_BUS_ADDRESS:-} ]]; then
-  exec dbus-run-session -- bash "$0" "$@"
+# Never inherit a desktop/user-manager bus: it may be stale after WSL startup,
+# and sharing it would defeat isolation even when it happens to be reachable.
+if [[ ${RPF_TEST_PRIVATE_DBUS:-0} != 1 ]]; then
+  exec dbus-run-session -- env RPF_TEST_PRIVATE_DBUS=1 bash "$0" "$@"
 fi
 umask 077
 log_root=${RPF_TEST_LOG_ROOT:-$HOME/rpf-session-logs}
@@ -39,7 +41,9 @@ case "$compositor" in
 esac
 compositor_pid=$!
 # WSLg owns /tmp/.X11-unix. Use Linux abstract sockets for the private X server.
-Xvfb -displayfd 3 -screen 0 1280x720x24 -nolisten unix -nolisten tcp \
+# Keep the test server stable between short-lived clients. Its default reset on
+# last-client disconnect can race the following XCB/Vulkan connection.
+Xvfb -displayfd 3 -screen 0 1280x720x24 -nolisten unix -nolisten tcp -noreset \
   3>"$session/x-display" >"$session/xvfb.log" 2>&1 &
 xvfb_pid=$!
 cleanup() {
@@ -65,6 +69,7 @@ if [[ $ready != true ]]; then
 fi
 wayland-info >"$session/wayland-info.txt" 2>&1
 xdpyinfo >"$session/xdpyinfo.txt"
+dbus-update-activation-environment DISPLAY WAYLAND_DISPLAY XDG_RUNTIME_DIR
 dbus-send --session --print-reply --dest=org.freedesktop.DBus \
   / org.freedesktop.DBus.ListNames >"$session/dbus.txt"
 echo "RPF Linux session: $compositor; logs: $session"

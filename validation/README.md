@@ -1,5 +1,7 @@
 # Validation sources and history
 
+For a repeatable Fedora 45 KDE test machine, start with the [Windows WSL2 setup guide](../docs/fedora-wsl2-setup.md). It covers fresh installation and checksum-verified reference-image replication across Windows hosts.
+
 The [catalog](COHORTS.md) maps all 550 original cohorts to retained guides and archived records. Executable sources, projects, scripts, source extracts, licenses, compressed actors and binary fixtures remain loose.
 
 Current disk and source-protection results are recorded in [cleanup](current/cleanup.md). Current retest evidence is recorded in [Windows](current/windows.md), [Linux](current/linux.md) and [Fedora KDE WSL2 setup](current/wsl2.md). These receipts distinguish completed tests, failures, skips and remaining work from historical results.

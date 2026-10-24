@@ -81,7 +81,8 @@ ConditionPathExists=/sys/class/net/loopback0
 Type=oneshot
 RemainAfterExit=yes
 ExecStart=/usr/local/sbin/rpf-wsl-localhost-route add
-ExecStop=/usr/local/sbin/rpf-wsl-localhost-route remove
+# WSL distributions can share networking. Stopping one distro must not remove
+# the local route used by another; VM shutdown clears it naturally.
 
 [Install]
 WantedBy=multi-user.target
