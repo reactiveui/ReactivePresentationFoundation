@@ -22,6 +22,21 @@ public partial class TextBlock
     /// <summary>Bounds recursive layout callbacks independently of snapshot retries.</summary>
     private int _inlineLayoutDepth;
 
+    /// <summary>Resolves line stacking without changing the natural formatter metrics.</summary>
+    /// <param name="naturalHeight">The line's total ascent and descent.</param>
+    /// <param name="lineHeight">The captured configured line height.</param>
+    /// <param name="strategy">The captured line stacking strategy.</param>
+    /// <returns>The advance to the following line's origin.</returns>
+    private static double CalculateInlineLineAdvance(double naturalHeight, double lineHeight, LineStackingStrategy strategy)
+    {
+        if (double.IsNaN(lineHeight))
+        {
+            return naturalHeight;
+        }
+
+        return strategy == LineStackingStrategy.BlockLineHeight ? lineHeight : Math.Max(naturalHeight, lineHeight);
+    }
+
     /// <summary>Captures inline content without using its plain text projection for formatting.</summary>
     /// <param name="width">The available line width.</param>
     /// <returns>The complete formatted extent.</returns>
@@ -60,6 +75,8 @@ public partial class TextBlock
     {
         var generation = ++_inlineLayoutGeneration;
         var revision = _inlineLayoutRevision;
+        var lineHeight = LineHeight;
+        var lineStackingStrategy = LineStackingStrategy;
         SynchronizeInlineVisuals(materialize: true);
         CaptureInlineLayout(out var text, out var ranges, out var defaultStyle);
         if (!MeasureInlineChildren(width, ranges, revision, generation))
@@ -75,11 +92,15 @@ public partial class TextBlock
         {
             line.Y = measuredHeight;
             measuredWidth = Math.Max(measuredWidth, line.Width);
-            measuredHeight += line.Height;
+            measuredHeight += CalculateInlineLineAdvance(line.Height, lineHeight, lineStackingStrategy);
         }
 
         size = new(measuredWidth, measuredHeight);
-        if (revision != _inlineLayoutRevision || generation != _inlineLayoutGeneration || !ranges.TrueForAll(IsInlineChildCurrent))
+        var currentLineHeight = LineHeight;
+        var currentLineStackingStrategy = LineStackingStrategy;
+        var lineHeightChanged = lineHeight.CompareTo(currentLineHeight) != 0;
+        if (lineHeightChanged || lineStackingStrategy != currentLineStackingStrategy ||
+            revision != _inlineLayoutRevision || generation != _inlineLayoutGeneration || !ranges.TrueForAll(IsInlineChildCurrent))
         {
             return false;
         }

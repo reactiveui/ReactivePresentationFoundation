@@ -4,7 +4,7 @@
 namespace System.Windows.Documents;
 
 /// <summary>Provides paragraph-level flow content.</summary>
-public abstract class Block : TextElement
+public abstract partial class Block : TextElement
 {
     /// <summary>Identifies paragraph alignment.</summary>
     public static readonly DependencyProperty TextAlignmentProperty = DependencyProperty.Register(nameof(TextAlignment), typeof(TextAlignment), typeof(Block), new(TextAlignment.Left));
