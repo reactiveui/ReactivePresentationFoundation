@@ -95,7 +95,8 @@
         "src/RPF.Baml/",
         "validation/GeneratedPageNames/",
         "tests/RPF.Sdk.Tests/Baml",
-        "docs/generated-page-names.md"
+        "docs/generated-page-names.md",
+        "tests/RPF.Baml.Tests/"
       ]
     },
     {
