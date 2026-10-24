@@ -20,7 +20,7 @@ public partial class CollectionViewSource : DependencyObject, ISupportInitialize
         typeof(object),
         typeof(CollectionViewSource),
         new FrameworkPropertyMetadata(null, static (owner, args) => ((CollectionViewSource)owner).ChangeSource(args.OldValue, args.NewValue)),
-        static source => source is null || (source is IEnumerable or IListSource && source is not ICollectionView));
+        static source => (source is null or IEnumerable or IListSource or DataSourceProvider) && source is not ICollectionView);
 
     /// <summary>Identifies the requested collection-view type.</summary>
     public static readonly DependencyProperty CollectionViewTypeProperty = DependencyProperty.Register(
@@ -56,6 +56,9 @@ public partial class CollectionViewSource : DependencyObject, ISupportInitialize
 
     /// <summary>Stores the configured filter handlers.</summary>
     private FilterEventHandler _filter;
+
+    /// <summary>Stores the provider whose data-change notifications update this source.</summary>
+    private DataSourceProvider _dataProvider;
 
     /// <summary>Stores the nested configuration deferral depth.</summary>
     private int _deferLevel;
@@ -366,6 +369,11 @@ public partial class CollectionViewSource : DependencyObject, ISupportInitialize
         if (view is not null && !_isViewInitialized)
         {
             var source = Source;
+            if (source is DataSourceProvider dataProvider)
+            {
+                source = dataProvider.Data;
+            }
+
             var collectionViewType = CollectionViewType;
             if (source is not null && _synchronizationRegistry.TryGetViewRecord(source, this, collectionViewType, null, TryCreateView, out var record))
             {
@@ -413,6 +421,19 @@ public partial class CollectionViewSource : DependencyObject, ISupportInitialize
         var source = Source;
         var collectionViewType = CollectionViewType;
         var revision = ++_sourceChangeRevision;
+        var dataProvider = source as DataSourceProvider;
+        ChangeDataProvider(dataProvider);
+
+        if (revision != _sourceChangeRevision)
+        {
+            return;
+        }
+
+        if (dataProvider is not null)
+        {
+            source = dataProvider.Data;
+        }
+
         _ = TryGetSourceViewRecord(source, collectionViewType, out var record);
         if (revision != _sourceChangeRevision)
         {
@@ -436,6 +457,30 @@ public partial class CollectionViewSource : DependencyObject, ISupportInitialize
         }
 
         SetValue(_viewPropertyKey, newView);
+    }
+
+    /// <summary>Switches weak provider subscriptions before starting an initial query.</summary>
+    /// <param name="dataProvider">The provider selected by the current source.</param>
+    private void ChangeDataProvider(DataSourceProvider dataProvider)
+    {
+        if (ReferenceEquals(dataProvider, _dataProvider))
+        {
+            return;
+        }
+
+        if (_dataProvider is not null)
+        {
+            DataChangedEventManager.RemoveHandler(_dataProvider, OnDataChanged);
+        }
+
+        _dataProvider = dataProvider;
+        if (_dataProvider is null)
+        {
+            return;
+        }
+
+        DataChangedEventManager.AddHandler(_dataProvider, OnDataChanged);
+        _dataProvider.InitialLoad();
     }
 
     /// <summary>Locates this source's cached view after resolving its binding parent.</summary>
@@ -562,6 +607,16 @@ public partial class CollectionViewSource : DependencyObject, ISupportInitialize
         var args = new FilterEventArgs(item);
         _filter?.Invoke(this, args);
         return args.Accepted;
+    }
+
+    /// <summary>Updates the configured view after the current provider publishes data.</summary>
+    /// <param name="sender">The provider that published data.</param>
+    /// <param name="e">The notification arguments.</param>
+    private void OnDataChanged(object sender, EventArgs e)
+    {
+        _ = sender;
+        _ = e;
+        EnsureView();
     }
 
     /// <summary>Applies a changed sort-description configuration.</summary>

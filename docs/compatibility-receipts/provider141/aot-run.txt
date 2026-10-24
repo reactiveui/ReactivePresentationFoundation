@@ -1,0 +1,1 @@
+Provider initial query, publication, view replacement and detachment passed.
