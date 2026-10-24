@@ -126,7 +126,16 @@
         "src/RPF.PresentationFramework/FrameworkElement.ContentChildren.cs",
         "src/RPF.PresentationCore/FormattedText.cs",
         "src/RPF.PresentationCore/TextServices.cs",
-        "src/RPF.PresentationCore/ITextBaselineProvider.cs"
+        "src/RPF.PresentationCore/ITextBaselineProvider.cs",
+        "src/RPF.PresentationCore/ContainerVisual",
+        "src/RPF.PresentationCore/VisualCollection",
+        "tests/RPF.Media.Tests/ContainerVisual",
+        "tests/RPF.Media.Tests/VisualCollection",
+        "src/RPF.PresentationCore/Media/Effects/Effect.cs",
+        "src/RPF.PresentationCore/Media/Effects/ImplicitInputBrush.cs",
+        "tests/RPF.Media.Tests/EffectFoundationTests.cs",
+        "src/RPF.PresentationCore/VisualTreeHelper.cs",
+        "src/RPF.PresentationCore/VisualInkBounds.cs"
       ]
     },
     {
