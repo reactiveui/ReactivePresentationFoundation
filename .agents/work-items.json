@@ -147,11 +147,11 @@
         "docs/compatibility-receipts/decorations215/"
       ],
       "lastCheckpoint": {
-        "commit": "ac56057031e91efa3884f2d1899beea5e91f64d4",
-        "summary": "TextBlock scoped decoration rendering and mutable Inline defaults implemented",
-        "tests": "net10.0 strict source/test builds zero diagnostics; PF2226 Media65 Skia138=2429 selected cases passed zero failed/skipped; deterministic JIT and linux-x64 Native AOT probe PASS with three IL2104 assembly warnings",
-        "nextActions": "Implement exact Inline.BaselineAlignment API and layout; TextEffects and full TextFormatter/bidi/fallback metrics remain; matched-font Windows oracle still required",
-        "recordedUtc": "2026-10-24T05:39:50.4130151\u002B00:00",
+        "commit": "1111cd5d7b28920eaddfdca705039f65df5d5ad5",
+        "summary": "Exact Inline BaselineAlignment property contract added; rendering remains pending",
+        "tests": "Strict net10 PresentationFramework and test builds zero warnings/errors; 14 BaselineAlignment property cases pass zero failures/skips. Prior decoration cohort2429 passed; JIT/native deterministic probe passed with3IL2104 warnings.",
+        "nextActions": "Implement TextStore-derived eight-way baseline placement and line ascent/descent, preserving shaping scopes and embedded children; test pixel positions/reentrant invalidation. Then TextEffects and full TextFormatter/bidi/fallback metrics. Full WPF parity remains incomplete.",
+        "recordedUtc": "2026-10-24T05:42:18.9110196\u002B00:00",
         "owner": "codex-text200-20261024"
       }
     },
