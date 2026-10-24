@@ -30,17 +30,67 @@ public class InlineCollection : TextElementCollection<Inline>
 
     /// <summary>Appends a text run.</summary>
     /// <param name = "text">The text.</param>
-    public void Add(string text) => Add(new Run(text));
+#nullable disable annotations
+    public void Add(string text)
+#nullable restore annotations
+        => AddText(text, false);
 
     /// <summary>Appends an implicit inline container and assigns its embedded element.</summary>
     /// <param name="uiElement">The embedded element.</param>
 #nullable disable annotations
     public void Add(UIElement uiElement)
 #nullable restore annotations
+        => AddUIElement(uiElement, false);
+
+    /// <inheritdoc/>
+#nullable disable annotations
+    internal override int OnAdd(object value)
+#nullable restore annotations
+        => value switch
+    {
+        string text => AddText(text, true),
+        UIElement uiElement => AddUIElement(uiElement, true),
+        _ => base.OnAdd(value),
+    };
+
+    /// <summary>Inserts an implicit run before assigning its text.</summary>
+    /// <param name="text">The appended text.</param>
+    /// <param name="returnIndex">Whether the caller needs the inserted index.</param>
+    /// <returns>The inserted index, or minus one when it was not requested.</returns>
+    private int AddText(string text, bool returnIndex)
+    {
+        ArgumentNullException.ThrowIfNull(text);
+        var run = new Run();
+        var index = AddImplicitInline(run, returnIndex);
+        run.Text = text;
+        return index;
+    }
+
+    /// <summary>Inserts an implicit container before assigning its embedded element.</summary>
+    /// <param name="uiElement">The appended child.</param>
+    /// <param name="returnIndex">Whether the caller needs the inserted index.</param>
+    /// <returns>The inserted index, or minus one when it was not requested.</returns>
+    private int AddUIElement(UIElement uiElement, bool returnIndex)
     {
         ArgumentNullException.ThrowIfNull(uiElement);
         var container = new InlineUIContainer();
-        Add(container);
+        var index = AddImplicitInline(container, returnIndex);
         container.Child = uiElement;
+        return index;
+    }
+
+    /// <summary>Adds the empty wrapper using the caller's requested index behavior.</summary>
+    /// <param name="inline">The new wrapper.</param>
+    /// <param name="returnIndex">Whether to calculate its inserted index.</param>
+    /// <returns>The inserted index, or minus one when it was not requested.</returns>
+    private int AddImplicitInline(Inline inline, bool returnIndex)
+    {
+        if (returnIndex)
+        {
+            return base.OnAdd(inline);
+        }
+
+        Add(inline);
+        return -1;
     }
 }

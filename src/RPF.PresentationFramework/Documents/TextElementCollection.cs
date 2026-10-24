@@ -5,7 +5,7 @@ namespace System.Windows.Documents;
 
 /// <summary>Maintains exclusive ownership of document elements.</summary>
 /// <typeparam name = "T">The element type.</typeparam>
-public class TextElementCollection<T> : Collection<T>
+public class TextElementCollection<T> : Collection<T>, IList
     where T : TextElement
 {
     /// <summary>Stores owner.</summary>
@@ -41,6 +41,28 @@ public class TextElementCollection<T> : Collection<T>
     /// <param name = "previousSibling">The existing child.</param>
     /// <param name = "newItem">The new child.</param>
     public void InsertAfter(T previousSibling, T newItem) => Insert(Find(previousSibling) + 1, newItem);
+
+    /// <summary>Dispatches nongeneric additions through the collection's content rules.</summary>
+    /// <param name="value">The proposed content.</param>
+    /// <returns>The inserted element's index.</returns>
+    int IList.Add(object? value) => OnAdd(value);
+
+    /// <summary>Adds a document element supplied through the nongeneric collection interface.</summary>
+    /// <param name="value">The proposed document element.</param>
+    /// <returns>The inserted element's index.</returns>
+#nullable disable annotations
+    internal virtual int OnAdd(object value)
+#nullable restore annotations
+    {
+        ArgumentNullException.ThrowIfNull(value);
+        if (value is not T item)
+        {
+            throw new ArgumentException($"A {typeof(T).Name} element is required.", nameof(value));
+        }
+
+        Add(item);
+        return IndexOf(item);
+    }
 
     /// <inheritdoc/>
     /// <param name = "index">The index value.</param>
