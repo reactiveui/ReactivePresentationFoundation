@@ -9,7 +9,7 @@ public class Italic : Span
     /// <summary>Initializes a new instance of the <see cref = "Italic"/> class.</summary>
     public Italic() => FontStyle = FontStyles.Italic;
 
-    #nullable disable annotations
+#nullable disable annotations
     /// <summary>Initializes a new instance of the <see cref = "Italic"/> class.</summary>
     /// <param name = "childInline">The child inline, or null for empty italic content.</param>
     public Italic(Inline childInline)
@@ -20,5 +20,13 @@ public class Italic : Span
     /// <param name="insertionPosition">The insertion position, or null for detached content.</param>
     public Italic(Inline childInline, TextPointer insertionPosition)
         : this() => InitializeContent(childInline, insertionPosition);
-    #nullable restore annotations
+#nullable restore annotations
+
+#nullable disable annotations
+    /// <summary>Initializes a new instance of the <see cref="Italic"/> class around existing inline content.</summary>
+    /// <param name="start">The first position of the range.</param>
+    /// <param name="end">The last position of the range.</param>
+    public Italic(TextPointer start, TextPointer end)
+        : this() => InitializeRange(start, end);
+#nullable restore annotations
 }

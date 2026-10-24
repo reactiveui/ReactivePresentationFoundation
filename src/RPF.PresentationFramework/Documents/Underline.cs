@@ -9,7 +9,7 @@ public class Underline : Span
     /// <summary>Initializes a new instance of the <see cref = "Underline"/> class.</summary>
     public Underline() => TextDecorations = System.Windows.TextDecorations.Underline;
 
-    #nullable disable annotations
+#nullable disable annotations
     /// <summary>Initializes a new instance of the <see cref = "Underline"/> class.</summary>
     /// <param name = "childInline">The child inline, or null for empty underlined content.</param>
     public Underline(Inline childInline)
@@ -20,5 +20,13 @@ public class Underline : Span
     /// <param name="insertionPosition">The insertion position, or null for detached content.</param>
     public Underline(Inline childInline, TextPointer insertionPosition)
         : this() => InitializeContent(childInline, insertionPosition);
-    #nullable restore annotations
+#nullable restore annotations
+
+#nullable disable annotations
+    /// <summary>Initializes a new instance of the <see cref="Underline"/> class around existing inline content.</summary>
+    /// <param name="start">The first position of the range.</param>
+    /// <param name="end">The last position of the range.</param>
+    public Underline(TextPointer start, TextPointer end)
+        : this() => InitializeRange(start, end);
+#nullable restore annotations
 }

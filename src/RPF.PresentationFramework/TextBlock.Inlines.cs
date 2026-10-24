@@ -109,20 +109,34 @@ public partial class TextBlock
         inlines.CopyTo(children, 0);
         foreach (var inline in children)
         {
-            if (inline is Span span)
-            {
-                AppendInlineText(span.Inlines, text);
-                continue;
-            }
-
-            _ = text.Append(inline switch
-            {
-                Run run => run.Text,
-                LineBreak => Environment.NewLine,
-                InlineUIContainer { Child: not null } => " ",
-                _ => string.Empty,
-            });
+            AppendInlineText(inline, text);
         }
+    }
+
+    /// <summary>Appends one inline's physical text, including a pending nested split shell.</summary>
+    /// <param name="inline">The physical inline.</param>
+    /// <param name="text">The projection buffer.</param>
+    private static void AppendInlineText(Inline inline, StringBuilder text)
+    {
+        if (inline is Span span)
+        {
+            AppendInlineText(span.Inlines, text);
+            return;
+        }
+
+        _ = text.Append(inline switch
+        {
+            Run run => run.PhysicalText,
+            LineBreak => Environment.NewLine,
+            InlineUIContainer { Child: not null } => " ",
+            _ => string.Empty,
+        });
+        if (inline is not Run { EditingSplitChild: { } child })
+        {
+            return;
+        }
+
+        AppendInlineText(child, text);
     }
 
     /// <summary>Publishes committed text changes after visual and layout notifications have finished.</summary>

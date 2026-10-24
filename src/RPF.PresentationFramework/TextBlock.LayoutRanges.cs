@@ -81,9 +81,15 @@ public partial class TextBlock
         if (inline is Run run)
         {
             effectCapture.Position++;
-            var runText = run.Text;
+            var runText = run.PhysicalText;
             AppendLayoutRange(runText, style, null, text, ranges, decorations, effectCapture.Capture(run.TextEffects));
-            effectCapture.Position += runText.Length + 1;
+            effectCapture.Position += runText.Length;
+            if (run.EditingSplitChild is { } child)
+            {
+                AppendLayoutInline(child, text, ranges, decorations, effectCapture, alignmentScope);
+            }
+
+            effectCapture.Position++;
             return;
         }
 

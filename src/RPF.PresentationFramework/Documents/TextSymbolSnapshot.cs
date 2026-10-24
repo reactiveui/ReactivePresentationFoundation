@@ -11,6 +11,9 @@ internal sealed class TextSymbolSnapshot
     /// <summary>The synthesized editor newline width.</summary>
     private const int NewlineLength = 2;
 
+    /// <summary>Caches editing metadata without retaining collectible runtime types.</summary>
+    private static readonly Runtime.CompilerServices.ConditionalWeakTable<Type, TextElementEditingBehaviorAttribute> EditingBehaviors = new();
+
     /// <summary>The immutable symbol sequence.</summary>
     private readonly List<Symbol> _symbols = [];
 
@@ -70,6 +73,19 @@ internal sealed class TextSymbolSnapshot
     /// <param name="previousText">Its previous text.</param>
     /// <returns>The pre-change topology.</returns>
     internal static TextSymbolSnapshot CreateBeforeRunEdit(FlowDocument document, Run run, string previousText) => new(document, run, previousText);
+
+    /// <summary>Identifies inline boundaries that can require an adjacent implicit run.</summary>
+    /// <param name="element">The adjacent element.</param>
+    /// <returns>Whether its outer boundary can contain an insertion position.</returns>
+    internal static bool IsNonmergeableInline(DependencyObject? element) => element is LineBreak or InlineUIContainer ||
+        (element is Span span && IsNonmergeableTextElement(span));
+
+    /// <summary>Resolves inherited editing metadata, including a derived class's explicit override.</summary>
+    /// <param name="element">The text element.</param>
+    /// <returns>Whether its declared editing behavior prohibits splitting.</returns>
+    internal static bool IsNonmergeableTextElement(TextElement element) => !EditingBehaviors.GetValue(
+        element.GetType(),
+        static type => Attribute.GetCustomAttribute(type, typeof(TextElementEditingBehaviorAttribute), true) as TextElementEditingBehaviorAttribute ?? new() { IsMergeable = true }).IsMergeable;
 
     /// <summary>Gets all boundaries of a captured element.</summary>
     /// <param name="element">The element.</param>
@@ -143,7 +159,7 @@ internal sealed class TextSymbolSnapshot
 
         var run = GetTextOwner(offset, direction)!;
         var edges = _elements[run];
-        return direction == LogicalDirection.Forward ? edges.ContentEnd - offset : offset - edges.ContentStart;
+        return direction == LogicalDirection.Forward ? _texts[run].Length - (offset - edges.ContentStart) : offset - edges.ContentStart;
     }
 
     /// <summary>Reads adjoining text in natural order.</summary>
@@ -275,8 +291,8 @@ internal sealed class TextSymbolSnapshot
 
         var previous = GetAdjacentElement(offset, LogicalDirection.Backward);
         var next = GetAdjacentElement(offset, LogicalDirection.Forward);
-        var afterObject = backward == TextPointerContext.ElementEnd && previous is LineBreak or InlineUIContainer;
-        var beforeObject = forward == TextPointerContext.ElementStart && next is LineBreak or InlineUIContainer;
+        var afterObject = backward == TextPointerContext.ElementEnd && IsNonmergeableInline(previous);
+        var beforeObject = forward == TextPointerContext.ElementStart && IsNonmergeableInline(next);
         return afterObject ? beforeObject || forward == TextPointerContext.ElementEnd : beforeObject && backward == TextPointerContext.ElementStart;
     }
 
@@ -287,7 +303,7 @@ internal sealed class TextSymbolSnapshot
     private int SkipFormatting(int offset, LogicalDirection direction)
     {
         var increment = direction == LogicalDirection.Forward ? 1 : -1;
-        while (GetAdjacentElement(offset, direction) is Run or Span and not Hyperlink)
+        while (GetAdjacentElement(offset, direction) is Run or Span && !IsNonmergeableInline(GetAdjacentElement(offset, direction)))
         {
             offset += increment;
         }
@@ -339,12 +355,17 @@ internal sealed class TextSymbolSnapshot
     {
         if (element is Run run)
         {
-            var text = ReferenceEquals(run, _changingRun) ? _previousText! : run.Text;
+            var text = ReferenceEquals(run, _changingRun) ? _previousText! : run.PhysicalText;
             _texts.Add(run, text);
             _caretStops.Add(run, StringInfo.ParseCombiningCharacters(text));
             foreach (var character in text)
             {
                 AppendSymbol(new(TextPointerContext.Text, run, null, character), run, 1);
+            }
+
+            if (run.EditingSplitChild is { } splitChild)
+            {
+                AppendElement(splitChild, run);
             }
 
             return;

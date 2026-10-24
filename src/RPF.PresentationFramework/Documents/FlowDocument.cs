@@ -536,7 +536,7 @@ public partial class FlowDocument : TextElement
     /// <param name = "paragraph">The paragraph value.</param>
     /// <param name = "segments">The segments value.</param>
     /// <param name = "offset">The offset value.</param>
-    private static void AppendInlines(InlineCollection inlines, Paragraph paragraph, List<DocumentSegment> segments, ref int offset)
+    private static void AppendInlines(IEnumerable<Inline> inlines, Paragraph paragraph, List<DocumentSegment> segments, ref int offset)
     {
         foreach (var inline in inlines)
         {
@@ -548,13 +548,17 @@ public partial class FlowDocument : TextElement
 
             var text = inline switch
             {
-                Run run => run.Text,
+                Run run => run.PhysicalText,
                 LineBreak => "\r\n",
                 InlineUIContainer => "\uFFFC",
                 _ => string.Empty
             };
             segments.Add(new(inline, paragraph, offset, text, false));
             offset += text.Length;
+            if (inline is Run { EditingSplitChild: { } child })
+            {
+                AppendInlines([child], paragraph, segments, ref offset);
+            }
         }
     }
 

@@ -226,6 +226,12 @@ public sealed partial class TextBlockAtomicInlineEditingTests
     /// <param name="text">The original run content.</param>
     private sealed class CallbackRun(string text) : Run(text)
     {
+        /// <summary>Initializes a new instance of the <see cref="CallbackRun"/> class for native editing splits.</summary>
+        public CallbackRun()
+            : this(string.Empty)
+        {
+        }
+
         /// <summary>Gets or sets the callback armed by a test after construction.</summary>
         internal Action? ParentChanged { get; set; }
 

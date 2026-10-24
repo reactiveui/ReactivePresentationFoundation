@@ -14,7 +14,11 @@ public partial class TextElementCollection<T>
     /// <param name="offset">The split character boundary.</param>
     internal void InsertSplitRun(int index, T shell, Run original, int offset)
     {
-        Validate(shell);
+        if (!ReferenceEquals(original.EditingSplitChild, shell))
+        {
+            Validate(shell);
+        }
+
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(index);
         ArgumentOutOfRangeException.ThrowIfGreaterThan(index, Count);
         ArgumentOutOfRangeException.ThrowIfNegative(offset);
@@ -26,12 +30,17 @@ public partial class TextElementCollection<T>
         }
 
         var document = original.RootDocument ?? throw new InvalidOperationException("The run has no document.");
-        document.PrepareRunSplit(original, after, offset);
+        if (!ReferenceEquals(original.EditingSplitChild, after))
+        {
+            document.PrepareRunSplit(original, after, offset);
+        }
+
         Runtime.ExceptionServices.ExceptionDispatchInfo? failure = null;
         document.BeginMutation();
         try
         {
             Items.Insert(index, shell);
+            original.EndEditingSplit();
             after.SetParentWithoutNotification(_owner);
             try
             {

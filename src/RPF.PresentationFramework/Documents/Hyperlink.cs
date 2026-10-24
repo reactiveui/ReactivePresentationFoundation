@@ -4,6 +4,7 @@
 namespace System.Windows.Documents;
 
 /// <summary>Groups inline content with a navigation destination.</summary>
+[TextElementEditingBehavior(IsMergeable = false, IsTypographicOnly = false)]
 public partial class Hyperlink : Span
 {
     /// <summary>Identifies the navigation destination.</summary>
@@ -23,7 +24,7 @@ public partial class Hyperlink : Span
     {
     }
 
-    #nullable disable annotations
+#nullable disable annotations
     /// <summary>Initializes a new instance of the <see cref = "Hyperlink"/> class.</summary>
     /// <param name = "childInline">The child inline, or null for an empty hyperlink.</param>
     public Hyperlink(Inline childInline)
@@ -38,7 +39,14 @@ public partial class Hyperlink : Span
         : base(childInline, insertionPosition)
     {
     }
-    #nullable restore annotations
+#nullable restore annotations
+
+#nullable disable annotations
+    /// <summary>Initializes a new instance of the <see cref="Hyperlink"/> class around existing inline content.</summary>
+    /// <param name="start">The first position of the range.</param>
+    /// <param name="end">The last position of the range.</param>
+    public Hyperlink(TextPointer start, TextPointer end) => InitializeRange(start, end);
+#nullable restore annotations
 
     /// <summary>Gets or sets the destination.</summary>
     public Uri? NavigateUri { get => (Uri?)GetValue(NavigateUriProperty); set => SetValue(NavigateUriProperty, value); }

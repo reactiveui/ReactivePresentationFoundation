@@ -5,6 +5,7 @@ namespace System.Windows.Documents;
 
 /// <summary>Stores a run of text sharing formatting.</summary>
 [Markup.ContentProperty(nameof(Text))]
+[System.Diagnostics.CodeAnalysis.DynamicallyAccessedMembers(System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.PublicParameterlessConstructor)]
 public partial class Run : Inline
 {
     /// <summary>Identifies the text.</summary>
@@ -22,7 +23,7 @@ public partial class Run : Inline
     {
     }
 
-    #nullable disable annotations
+#nullable disable annotations
     /// <summary>Initializes a new instance of the <see cref="Run"/> class.</summary>
     /// <param name="text">The text value, or null for an empty run.</param>
     public Run(string text)
@@ -35,7 +36,7 @@ public partial class Run : Inline
     /// <param name="insertionPosition">The insertion position, or null for detached content.</param>
     [System.Diagnostics.CodeAnalysis.SuppressMessage("StyleSharp", "SST2403", Justification = "The WPF constructor inserts at the requested document position before assigning text content.")]
     public Run(string text, TextPointer insertionPosition)
-    #nullable restore annotations
+#nullable restore annotations
     {
         var document = insertionPosition?.Document;
         document?.BeginChange();
@@ -67,7 +68,7 @@ public partial class Run : Inline
     }
 
     /// <summary>Gets the logical child elements.</summary>
-    internal override IEnumerable<TextElement> Children => [];
+    internal override IEnumerable<TextElement> Children => EditingSplitChild is { } child ? [child] : [];
 
     /// <summary>Records the actual text interval before property publication.</summary>
     /// <param name="args">The pending property change.</param>
@@ -75,6 +76,12 @@ public partial class Run : Inline
     {
         if (args.Property != TextProperty)
         {
+            return;
+        }
+
+        if (_initializingEditingText)
+        {
+            _initializingEditingText = false;
             return;
         }
 

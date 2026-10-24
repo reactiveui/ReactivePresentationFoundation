@@ -123,14 +123,13 @@ public partial class TextPointer
     {
         var owner = span.Parent as TextElement ?? throw new InvalidOperationException("The span has no owner.");
         var collection = GetEditingInlines(owner);
-        Span second = span switch
+        var second = (Span)Activator.CreateInstance(span.GetType())!;
+        span.CopyLocalEditingValuesTo(second);
+        if (span is Hyperlink originalLink && second is Hyperlink clonedLink)
         {
-            Bold => new Bold(),
-            Italic => new Italic(),
-            Underline => new Underline(),
-            _ => new Span(),
-        };
-        span.CopyLocalFormattingTo(second);
+            clonedLink.TargetName = originalLink.TargetName;
+        }
+
         var splitIndex = collection.IndexOf(span) + 1;
         collection.InsertSplitShell(splitIndex, second, span.Inlines, index, second.Inlines);
         return new(owner, collection, splitIndex);
@@ -231,8 +230,23 @@ public partial class TextPointer
         }
 
         index++;
-        var after = (Run)FlowDocument.CloneInline(run, run.Text[offset..], false);
-        collection.InsertSplitRun(index, after, run, offset);
+        var after = (Run)Activator.CreateInstance(run.GetType())!;
+        run.CopyLocalEditingValuesTo(after);
+        var text = run.Text[offset..];
+        var document = run.RootDocument ?? throw new InvalidOperationException("The run has no document.");
+        document.PrepareRunSplit(run, after, offset);
+        document.BeginMutation();
+        try
+        {
+            run.BeginEditingSplit(after, offset);
+            after.InitializeEditingText(text);
+            collection.InsertSplitRun(index, after, run, offset);
+        }
+        finally
+        {
+            document.EndMutation();
+        }
+
         return new(owner, collection, index);
     }
 

@@ -100,7 +100,7 @@ public sealed partial class TextBlockInlineInsertionTests
         var source = new Run(PrefixText);
         var paragraph = new Paragraph(source);
         var document = new FlowDocument(paragraph);
-        var span = new Span(null, source.ElementStart);
+        var span = new Span((Inline)null!, source.ElementStart);
         var run = new Run(null, source.ElementEnd);
         await Assert.That(span.Parent).IsSameReferenceAs(paragraph);
         await Assert.That(span.Inlines.Count).IsEqualTo(0);
