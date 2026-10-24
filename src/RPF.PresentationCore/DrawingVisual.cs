@@ -4,7 +4,7 @@
 namespace System.Windows.Media;
 
 /// <summary>Provides drawing visual behavior.</summary>
-public partial class DrawingVisual : Visual
+public partial class DrawingVisual : ContainerVisual
 {
     /// <summary>The successfully published retained source subscriptions.</summary>
     private List<Action> _detach = [];
@@ -24,8 +24,8 @@ public partial class DrawingVisual : Visual
     public DrawingGroup Drawing => VisualTreeHelper.GetDrawing(this);
 #nullable restore annotations
 
-    /// <summary>Gets the bounds of the retained drawing content in local coordinates.</summary>
-    public Rect ContentBounds
+    /// <summary>Gets the retained local ink without re-entering the inherited bounds getter.</summary>
+    internal Rect RetainedContentBounds
     {
         get
         {

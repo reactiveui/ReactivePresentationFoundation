@@ -39,6 +39,16 @@ public partial class Visual : DependencyObject
         ArgumentNullException.ThrowIfNull(context);
     }
 
+    /// <summary>Dispatches point testing through the protected virtual contract.</summary>
+    /// <param name="parameters">The local point parameters.</param>
+    /// <returns>The derived visual's hit result.</returns>
+    internal HitTestResult? HitTestContent(PointHitTestParameters parameters) => HitTestCore(parameters);
+
+    /// <summary>Dispatches geometry testing through the protected virtual contract.</summary>
+    /// <param name="parameters">The local geometry parameters.</param>
+    /// <returns>The derived visual's geometry result.</returns>
+    internal GeometryHitTestResult? HitTestContent(GeometryHitTestParameters parameters) => HitTestCore(parameters);
+
     /// <summary>Marks local retained rendering dirty without dirtying ancestor content.</summary>
     internal virtual void OnRenderInvalidated()
     {
@@ -58,6 +68,31 @@ public partial class Visual : DependencyObject
 #nullable restore annotations
     {
         OnVisualParentChanged();
+    }
+
+    /// <summary>Tests a local point against this visual's content bounds.</summary>
+    /// <param name="hitTestParameters">The local point parameters.</param>
+    /// <returns>The local hit, or null when the point misses the content.</returns>
+#nullable disable annotations
+    protected virtual HitTestResult HitTestCore(PointHitTestParameters hitTestParameters)
+#nullable restore annotations
+    {
+        ArgumentNullException.ThrowIfNull(hitTestParameters);
+        return VisualTreeHelper.GetContentBounds(this).Contains(hitTestParameters.HitPoint)
+            ? new PointHitTestResult(this, hitTestParameters.HitPoint)
+            : null;
+    }
+
+    /// <summary>Tests a local geometry against this visual's content bounds.</summary>
+    /// <param name="hitTestParameters">The local geometry parameters.</param>
+    /// <returns>The intersection, or null when the geometry misses the content.</returns>
+#nullable disable annotations
+    protected virtual GeometryHitTestResult HitTestCore(GeometryHitTestParameters hitTestParameters)
+#nullable restore annotations
+    {
+        ArgumentNullException.ThrowIfNull(hitTestParameters);
+        var detail = new RectangleGeometry(VisualTreeHelper.GetContentBounds(this)).FillContainsWithDetail(hitTestParameters.HitGeometry);
+        return detail == IntersectionDetail.Empty ? null : new GeometryHitTestResult(this, detail);
     }
 
     /// <summary>Performs the attach visual operation.</summary>

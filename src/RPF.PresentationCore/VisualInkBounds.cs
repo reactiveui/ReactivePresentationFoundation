@@ -52,9 +52,12 @@ internal static class VisualInkBounds
             using RPF.Presentation.DrawingRecorder context = new() { IncludeHiddenContent = true };
             visual.RenderDrawing(context);
             context.Close();
-            var bounds = visual is Media3D.Viewport3DVisual viewport
-                ? viewport.ContentBounds
-                : DrawingVisual.MeasureCommandBounds(context.Commands);
+            var bounds = visual switch
+            {
+                DrawingVisual drawing => drawing.RetainedContentBounds,
+                Media3D.Viewport3DVisual viewport => viewport.ContentBounds,
+                _ => DrawingVisual.MeasureCommandBounds(context.Commands),
+            };
             if (children)
             {
                 foreach (var child in visual.DrawingChildren)

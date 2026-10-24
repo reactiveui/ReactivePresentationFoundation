@@ -502,21 +502,11 @@ public sealed class DrawingVisualInkTests
     /// <summary>Hosts one retained child while publishing no own ink.</summary>
     private sealed class DrawingVisualHost : DrawingVisual
     {
-        /// <summary>The single child.</summary>
-        private readonly DrawingVisual _child;
-
         /// <summary>Initializes a new instance of the <see cref="DrawingVisualHost"/> class.</summary>
         /// <param name="child">The empty retained child.</param>
         internal DrawingVisualHost(DrawingVisual child)
         {
-            _child = child;
-            AddVisualChild(child);
+            _ = Children.Add(child);
         }
-
-        /// <inheritdoc/>
-        protected override int VisualChildrenCount => 1;
-
-        /// <inheritdoc/>
-        protected override Visual GetVisualChild(int index) => index == 0 ? _child : throw new ArgumentOutOfRangeException(nameof(index));
     }
 }

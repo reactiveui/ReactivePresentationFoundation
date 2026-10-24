@@ -136,9 +136,15 @@ public static class VisualTreeHelper
         ArgumentNullException.ThrowIfNull(reference);
         ArgumentNullException.ThrowIfNull(resultCallback);
         ArgumentNullException.ThrowIfNull(hitTestParameters);
+        if (hitTestParameters is GeometryHitTestParameters geometry)
+        {
+            _ = HitTestGeometry(reference, geometry.HitGeometry, filterCallback, resultCallback);
+            return;
+        }
+
         if (hitTestParameters is not PointHitTestParameters point)
         {
-            throw new NotSupportedException("Only point hit-test parameters are supported for two-dimensional visuals.");
+            throw new NotSupportedException("Only point and geometry hit-test parameters are supported for two-dimensional visuals.");
         }
 
         _ = HitTestPoint(reference, point.HitPoint, filterCallback, resultCallback);
@@ -231,10 +237,104 @@ public static class VisualTreeHelper
     {
         return visual switch
         {
-            DrawingVisual drawing => !drawing.HitTestDrawing(point) || callback(new PointHitTestResult(visual, point)) != HitTestResultBehavior.Stop,
             Viewport3DVisual viewport => HitTestViewport(viewport, point, filter, callback),
-            _ => !new Rect(0, 0, visual.Bounds.Width, visual.Bounds.Height).Contains(point) || callback(new PointHitTestResult(visual, point)) != HitTestResultBehavior.Stop,
+            UIElement => !new Rect(0, 0, visual.Bounds.Width, visual.Bounds.Height).Contains(point) || callback(new PointHitTestResult(visual, point)) != HitTestResultBehavior.Stop,
+            _ => visual.HitTestContent(new PointHitTestParameters(point)) is not { } hit || callback(hit) != HitTestResultBehavior.Stop,
         };
+    }
+
+    /// <summary>Traverses a geometry query in each visual's local coordinate system.</summary>
+    /// <param name="visual">The current visual.</param>
+    /// <param name="geometry">The local query region.</param>
+    /// <param name="filter">The optional subtree filter.</param>
+    /// <param name="callback">The result consumer.</param>
+    /// <returns>Whether traversal should continue.</returns>
+    private static bool HitTestGeometry(Visual visual, Geometry geometry, HitTestFilterCallback? filter, HitTestResultCallback callback)
+    {
+        visual.VerifyAccess();
+        if (visual is UIElement { Visibility: not Visibility.Visible })
+        {
+            return true;
+        }
+
+        if (geometry.IsEmpty() || IsGeometryClipped(visual, geometry))
+        {
+            return true;
+        }
+
+        var behavior = filter?.Invoke(visual) ?? HitTestFilterBehavior.Continue;
+        return behavior switch
+        {
+            HitTestFilterBehavior.Stop => false,
+            HitTestFilterBehavior.ContinueSkipSelfAndChildren => true,
+            HitTestFilterBehavior.Continue => HitTestGeometryChildren(visual, geometry, filter, callback) && HitTestGeometrySelf(visual, geometry, callback),
+            HitTestFilterBehavior.ContinueSkipSelf => HitTestGeometryChildren(visual, geometry, filter, callback),
+            HitTestFilterBehavior.ContinueSkipChildren => HitTestGeometrySelf(visual, geometry, callback),
+            _ => throw new ArgumentOutOfRangeException(nameof(filter)),
+        };
+    }
+
+    /// <summary>Prunes a query excluded by the visual's retained clips without changing its classification region.</summary>
+    /// <param name="visual">The visual supplying local clips.</param>
+    /// <param name="geometry">The local query geometry.</param>
+    /// <returns>Whether clipping excludes the entire query.</returns>
+    private static bool IsGeometryClipped(Visual visual, Geometry geometry)
+    {
+        if (visual is ContainerVisual { Clip: { } clip } && clip.FillContainsWithDetail(geometry) == IntersectionDetail.Empty)
+        {
+            return true;
+        }
+
+        return visual is UIElement { ClipToBounds: true } element &&
+            new RectangleGeometry(new(0, 0, element.RenderSize.Width, element.RenderSize.Height)).FillContainsWithDetail(geometry) == IntersectionDetail.Empty;
+    }
+
+    /// <summary>Delivers one local geometry result through the protected virtual dispatch.</summary>
+    /// <param name="visual">The current visual.</param>
+    /// <param name="geometry">The local query region.</param>
+    /// <param name="callback">The result consumer.</param>
+    /// <returns>Whether traversal should continue.</returns>
+    private static bool HitTestGeometrySelf(Visual visual, Geometry geometry, HitTestResultCallback callback) =>
+        visual.HitTestContent(new GeometryHitTestParameters(geometry)) is not { } hit || callback(hit) != HitTestResultBehavior.Stop;
+
+    /// <summary>Maps a query geometry into children in foremost-first order.</summary>
+    /// <param name="visual">The parent visual.</param>
+    /// <param name="geometry">The parent-local query.</param>
+    /// <param name="filter">The optional subtree filter.</param>
+    /// <param name="callback">The result consumer.</param>
+    /// <returns>Whether traversal should continue.</returns>
+    private static bool HitTestGeometryChildren(Visual visual, Geometry geometry, HitTestFilterCallback? filter, HitTestResultCallback callback)
+    {
+        for (var index = visual.DeclaredVisualChildrenCount - 1; index >= 0; index--)
+        {
+            var child = visual.DeclaredVisualChild(index);
+            if (child is null)
+            {
+                continue;
+            }
+
+            var matrix = Matrix.Identity;
+            matrix.Translate(-child.Bounds.X, -child.Bounds.Y);
+            if (child is ContainerVisual { Transform: { } transform })
+            {
+                var inverse = transform.Value;
+                if (!inverse.HasInverse)
+                {
+                    continue;
+                }
+
+                inverse.Invert();
+                matrix *= inverse;
+            }
+
+            var local = new GeometryGroup { Transform = new MatrixTransform(matrix), Children = new() { geometry } };
+            if (!HitTestGeometry(child, local, filter, callback))
+            {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     /// <summary>Reports synchronous camera-projected managed mesh intersections.</summary>

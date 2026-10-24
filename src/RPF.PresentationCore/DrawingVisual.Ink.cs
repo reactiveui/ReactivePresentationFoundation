@@ -224,7 +224,7 @@ public partial class DrawingVisual
         var thickness = Math.Max(0, rectangle.Pen?.Thickness ?? 0);
         var bounds = thickness > 0 ? Rect.Inflate(rectangle.Rect, thickness * Half, thickness * Half) : rectangle.Rect;
         return TryClipRegion(
-            new(bounds, SnapshotClips(clips), rectangle.Rect, rectangle.RadiusX, rectangle.RadiusY, rectangle.Brush is not null, thickness, false),
+            new(bounds, SnapshotClips(clips), rectangle.Rect, rectangle.RadiusX, rectangle.RadiusY, rectangle.Brush is not null, thickness, false, Pen: rectangle.Pen),
             out region);
     }
 
