@@ -1,7 +1,7 @@
 {
   "version": 1,
   "nextReady": [
-    "standard-collection-currency-event-managers",
+    "errors-changed-event-manager",
     "baml-complex-property-fixture",
     "weak-event-runtime-switches",
     "textblock-inline-formatting"
@@ -621,7 +621,7 @@
     {
       "id": "standard-collection-currency-event-managers",
       "priority": 2,
-      "status": "ready",
+      "status": "complete",
       "title": "Add exact collection-changed and current-item weak event managers",
       "source": "Pinned audit155 verified CollectionChangedEventManager, CurrentChangedEventManager and CurrentChangingEventManager absent; simple typed-list weak managers with canonical asymmetric null guards",
       "dependsOn": [
@@ -633,6 +633,46 @@
         "src/RPF.WindowsBase/ComponentModel/CurrentChangingEventManager.cs",
         "tests/RPF.Presentation.Tests/StandardWeakEventManagerTests.cs",
         "docs/compatibility-receipts/standard157/"
+      ],
+      "completion": {
+        "commit": "df087fb53fcc06ce002732c687cc45fffd853c19",
+        "summary": "Added exact CollectionChangedEventManager, CurrentChangedEventManager and CurrentChangingEventManager APIs with typed weak event delivery.",
+        "tests": "Linux Debug net10.0 WB/PF/tests strict builds zero warnings/errors;18newcases and1835core\u002B19isolatedstyle=1854distinct pass.27selected declared API metadata lines match. JIT/linux-x64 Native AOT collection/currency cancellation smoke pass; PF IL2104trimwarning remains. Optional weak-table switches and full WPF/AOT parity not established.",
+        "completedUtc": "2026-10-24T01:57:48.3550311\u002B00:00",
+        "owner": "codex-standard157-20261024"
+      }
+    },
+    {
+      "id": "errors-changed-event-manager",
+      "priority": 2,
+      "status": "ready",
+      "title": "Add exact ErrorsChangedEventManager handler API and behavior",
+      "source": "Pinned WPF source audit: manager absent, handler-only API with source-first null validation differs from collection/currency managers",
+      "dependsOn": [
+        "standard-collection-currency-event-managers"
+      ],
+      "scopes": [
+        "src/RPF.WindowsBase/ComponentModel/ErrorsChangedEventManager.cs",
+        "tests/RPF.Presentation.Tests/ErrorsChangedEventManagerTests.cs",
+        "docs/compatibility-receipts/errors161/"
+      ]
+    },
+    {
+      "id": "property-changed-event-manager",
+      "priority": 2,
+      "status": "ready",
+      "title": "Implement exact property-routed PropertyChangedEventManager and aggregate listener caches",
+      "source": "Pinned audit160: case-insensitive HybridDictionary per weak source, empty-name wildcard, specific-before-wildcard delivery, null/empty all-property aggregate cache named \u003CAll Listeners\u003E, COW/reentrant proposal invalidation, last-explicit-removal cached-bucket detachment quirk. Base needs internal full weak-entry merge helper retaining delegates in destination CWT. No extra public API. Preserve canonical asymmetric guards and callback exception ordering. Optional memory-switch allocation branch tracked separately.",
+      "dependsOn": [
+        "errors-changed-event-manager"
+      ],
+      "scopes": [
+        "src/RPF.WindowsBase/ComponentModel/PropertyChangedEventManager.cs",
+        "src/RPF.WindowsBase/WeakEventManager.ListenerList.cs",
+        "src/RPF.WindowsBase/WeakEventManager.Listeners.cs",
+        "tests/RPF.Presentation.Tests/PropertyChangedEventManagerTests.cs",
+        "tests/RPF.Presentation.Tests/PropertyChangedEventManagerReentryTests.cs",
+        "docs/compatibility-receipts/property160/"
       ]
     }
   ]
