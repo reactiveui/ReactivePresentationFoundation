@@ -414,7 +414,7 @@
     {
       "id": "collection-view-public-surface",
       "priority": 2,
-      "status": "ready",
+      "status": "complete",
       "title": "Remove non-WPF protected view hooks and restore Culture conversion metadata",
       "source": "CollectionView API diff identified ViewItems/PublishProjection extra protected hooks and missing Culture TypeConverterAttribute",
       "dependsOn": [
@@ -424,6 +424,60 @@
         "src/RPF.PresentationFramework/Data/CollectionView.cs",
         "tests/RPF.Presentation.Tests/CollectionViewPublicSurfaceTests.cs",
         "docs/compatibility-receipts/surface129/"
+      ],
+      "completion": {
+        "commit": "e72e73a6dada4ff2c06d0e32514ac6d2f0f8fd29",
+        "summary": "Restricted non-WPF projection hooks and restored Culture converter metadata",
+        "tests": "Linux x64 net10.0 strict framework/test builds zero warnings/errors;two new metadata and actual conversion cases pass in45focused.1698 regression cases pass as1679core plus19isolated implicit-style;zero failures/skips. Existing fixture interference documented. Exact relevant metadata checked; full behavioral and WPF parity remain incomplete.",
+        "completedUtc": "2026-10-24T00:41:53.9040985\u002B00:00",
+        "owner": "codex-surface129-20261024"
+      }
+    },
+    {
+      "id": "collection-view-source-live-shaping",
+      "priority": 2,
+      "status": "ready",
+      "title": "Implement CollectionViewSource live-shaping API and forwarding",
+      "source": "Reference audit130: missing three request flags, capability/actual read-only states, property lists and twelve DPs; proxy interface support exists",
+      "dependsOn": [
+        "collection-view-configuration-versions"
+      ],
+      "scopes": [
+        "src/RPF.PresentationFramework/Data/CollectionViewSource.cs",
+        "src/RPF.PresentationFramework/Data/CollectionViewSource.LiveShaping.cs",
+        "tests/RPF.Presentation.Tests/CollectionViewSourceLiveShapingTests.cs",
+        "docs/compatibility-receipts/live131/"
+      ]
+    },
+    {
+      "id": "collection-view-source-type-selection",
+      "priority": 2,
+      "status": "ready",
+      "title": "Match initialization-only CollectionViewType selection",
+      "source": "Reference audit130: missing CollectionViewType DP/property and virtual OnCollectionViewTypeChanged; cached type validation and construction must match pinned WPF",
+      "dependsOn": [
+        "collection-view-source-live-shaping"
+      ],
+      "scopes": [
+        "src/RPF.PresentationFramework/Data/CollectionViewSource.cs",
+        "src/RPF.PresentationFramework/Data/CollectionSynchronizationRegistry.cs",
+        "tests/RPF.Presentation.Tests/CollectionViewSourceTypeSelectionTests.cs",
+        "docs/compatibility-receipts/viewtype132/"
+      ]
+    },
+    {
+      "id": "collection-view-source-weak-event-surface",
+      "priority": 2,
+      "status": "ready",
+      "title": "Match CollectionViewSource weak-event interface and converter metadata",
+      "source": "Reference audit130: missing IWeakEventListener, protected virtual ReceiveWeakEvent returning false, and Culture converter metadata",
+      "dependsOn": [
+        "collection-view-source-type-selection"
+      ],
+      "scopes": [
+        "src/RPF.PresentationFramework/Data/CollectionViewSource.cs",
+        "tests/RPF.Presentation.Tests/CollectionViewSourceWeakEventSurfaceTests.cs",
+        "docs/compatibility-receipts/weak133/"
       ]
     }
   ]
