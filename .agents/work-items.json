@@ -905,7 +905,7 @@
     {
       "id": "portable-fedora-wsl-setup",
       "priority": 1,
-      "status": "ready",
+      "status": "complete",
       "title": "Reproduce the Fedora45KDE WSL2 development testing environment on Windows hosts",
       "source": "User request2026-10-24",
       "dependsOn": [],
@@ -916,8 +916,16 @@
         "validation/VerifyWsl2.sh",
         "validation/wsl2/",
         "validation/README.md",
-        "docs/fedora-wsl2-setup.md"
-      ]
+        "docs/fedora-wsl2-setup.md",
+        "validation/RunLinuxSession.sh"
+      ],
+      "completion": {
+        "commit": "70ece99f0572ea2fa432cfaa0725a3c2ab6075bb",
+        "summary": "Published reproducible Fedora45 KDE WSL2 installer with clean reference export and trusted checksum-verified import",
+        "tests": "TUnit net10/net11 16 passed 0 failed 0 skipped; fresh reference and public clone each26 native environment checks passed, identical2251 RPM inventory;20 consecutive private X11/Vulkan connections passed;stale ambient D-Bus isolation passed;PowerShell/Bash syntax passed. Receipt validation/wsl2/validation.json. External Servo and physical hardware remain separate.",
+        "completedUtc": "2026-10-24T16:44:09.5932553\u002B00:00",
+        "owner": "codex-wsl-setup-20261024"
+      }
     }
   ]
 }
