@@ -1,8 +1,6 @@
 {
   "version": 1,
-  "nextReady": [
-    "textblock-inline-formatting"
-  ],
+  "nextReady": [],
   "items": [
     {
       "id": "agent-work-test-build-isolation",
@@ -160,12 +158,12 @@
         "src/RPF.PresentationFramework/Markup/Baml2006/WpfRuntimeFactory"
       ],
       "lastCheckpoint": {
-        "commit": "b8b397ac0d228c3a1dae91d4a4afacdf3bed6138",
-        "summary": "Atomic span/paragraph split shell\u002Btail reparent commits connected topology before callbacks; preserve live anchors and first exception across later callbacks/EndChange. Published GitHub app25262efa580225c9c575559b6ccc5046785cfefc.",
-        "tests": "Strict net10 PF/presentation tests/Skia/Skia tests/media tests builds0warnings/errors. 2905distinct TUnit pass0fail/skip incl6new; identical testDLL baseline0of6exit2 vs corrected6of6. C# standalone unchanged probe baselineJIT0of4exit1 vs correctedJIT/native4of4exit0; finalPFf58ea58c217b232eb986d02cb10350710f6eb9a0244ce89cf0b3e581207264fb. Native4IL2104\u002B1IL3053 retained; no suppressions. Receipt atomic286. Atomicity per split, no whole-edit rollback claim.",
-        "nextActions": "Audit/fix callback-visible Run split anchor migration before range constructors, then implement exact Span/Bold/Italic/Underline/Hyperlink(TextPointer start,TextPointer end) ordered validation, normalization, common-ancestor lifting and atomic range wrapping. General owned-child reparenting, RichTextBox/FlowDocument line-height and remaining WPF/native/API/schema gaps still incomplete.",
-        "recordedUtc": "2026-10-24T10:13:39.4314013\u002B00:00",
-        "owner": "codex-text200-20261024"
+        "commit": "780829d1389f842811d8411d5d9cf7c5c47ab38a",
+        "summary": "Run split anchors migrate against connected topology before original Text callbacks; first callback failure preserved",
+        "tests": "Native WindowsWPF/RPF byte-identical24line6-case traces; identicalfinalTUnitDLL baseline6fail exit2 vs corrected6pass exit0. Strictnet10/net11build0warnings/errors;2687distinctperTFM5374executions0fail/skip. ScopedLinuxnet10NativeAOTsame6tracesexit0,4IL2104\u002B1IL3053retainednosuppression; three-sourceoverlaynotwholecurrentLinuxrebuild. Compactrun-anchor287receiptsretaincode/finalcounts/traces andverified42-memberdiagnosticarchive. GitHubAPI commit780829d1389f842811d8411d5d9cf7c5c47ab38a signatureVALIDtreeverified.",
+        "nextActions": "Next implement exact Span/Bold/Italic/Underline/Hyperlink(TextPointer start,TextPointer end) validation order, normalization, common-ancestor lifting and atomic range wrapping using native WPF differential tests. General owned-child reparenting, RichTextBox/FlowDocument line-height and remaining WPF/native/API/schema gaps remain incomplete.",
+        "recordedUtc": "2026-10-24T16:04:58.2121556\u002B00:00",
+        "owner": "codex-parity-20261024"
       }
     },
     {
@@ -903,6 +901,23 @@
         "completedUtc": "2026-10-24T15:26:44.6507852\u002B00:00",
         "owner": "codex-cleanup-20261024"
       }
+    },
+    {
+      "id": "portable-fedora-wsl-setup",
+      "priority": 1,
+      "status": "ready",
+      "title": "Reproduce the Fedora45KDE WSL2 development testing environment on Windows hosts",
+      "source": "User request2026-10-24",
+      "dependsOn": [],
+      "scopes": [
+        "validation/SetupWsl2.ps1",
+        "validation/SetupWsl2.sh",
+        "validation/ConfigureWsl2.sh",
+        "validation/VerifyWsl2.sh",
+        "validation/wsl2/",
+        "validation/README.md",
+        "docs/fedora-wsl2-setup.md"
+      ]
     }
   ]
 }
