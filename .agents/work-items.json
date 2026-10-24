@@ -1,8 +1,6 @@
 {
   "version": 1,
-  "nextReady": [
-    "textblock-inline-formatting"
-  ],
+  "nextReady": [],
   "items": [
     {
       "id": "agent-work-test-build-isolation",
@@ -108,7 +106,7 @@
     {
       "id": "textblock-inline-formatting",
       "priority": 4,
-      "status": "ready",
+      "status": "in-progress",
       "title": "Render TextBlock inline formatting ranges and inline UI content with WPF-compatible layout",
       "source": "Nonvisual compiled-binding consumer exposed absent TextBlock.Inlines; collection and live text support retain the existing uniform-style renderer",
       "dependsOn": [
@@ -137,7 +135,15 @@
         "src/RPF.PresentationCore/VisualTreeHelper.cs",
         "src/RPF.PresentationCore/VisualInkBounds.cs",
         "schema/document-api.cs.template"
-      ]
+      ],
+      "lastCheckpoint": {
+        "commit": "432f4abcf369d35be4996ccee61917b490a3e652",
+        "summary": "Implement retained ContainerVisual/VisualCollection and abstract Effect API foundations",
+        "tests": "Core and media-test strict net10.0 builds zero warnings/errors;18 new TUnit media cases passed0failed0skipped after restoring stale transitive Clipper assets. Independent metadata audit: ContainerVisual, VisualCollection and Enumerator exact declared base/interface/public-protected signatures and virtual/final flags vs Microsoft10.0.13 refs. Effect public contract matches; private setter/type-initialization follow pinned implementation source rather than reference facade omissions. Rendering tests pending; no full parity claim.",
+        "nextActions": "Finish and validate staged-in-worktree TextBlock effective font ranges, baseline APIs, InlineUIContainer logical/island ownership and Skia container rendering. Run PF/Skia regression and native AOT probe. Task remains partial: backgrounds/decorations/effects/BaselineAlignment, full TextFormatter/bidi/Unicode breaking, implicit IList UI wrapping and broader control/API gaps remain.",
+        "recordedUtc": "2026-10-24T04:27:52.3749577\u002B00:00",
+        "owner": "codex-text200-20261024"
+      }
     },
     {
       "id": "namescope-owning-scope",
