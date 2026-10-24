@@ -52,7 +52,9 @@ public sealed partial class ExpressionPublicationAuthorityTests
         owner.CoerceValue(Element.ValueProperty);
         Check(Equals(owner.GetValue(Element.ValueProperty), Candidate), "An explicit fresh refresh must reveal the late accepted raw expression.");
         Check(template || Equals(owner.ReadLocalValue(Element.ValueProperty), Candidate), "A local expression must retain its raw candidate independently of the rejected effective phase.");
-        BindingOperations.ClearBinding(owner, Element.ValueProperty);
+
+        // The explicit RPF helper retires template expressions as well as local bindings.
+        owner.ClearBinding(Element.ValueProperty);
         Check(Equals(owner.GetValue(Element.ValueProperty), LowerStyle), "The hidden lower style must remain available after expression removal.");
         GC.KeepAlive(source);
         return Task.CompletedTask;

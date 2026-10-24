@@ -73,8 +73,22 @@ public static partial class BindingOperations
     /// <param name="dp">The target property.</param>
     public static void ClearBinding(DependencyObject target, DependencyProperty dp)
     {
+        ArgumentNullException.ThrowIfNull(target);
+        ArgumentNullException.ThrowIfNull(dp);
         if (GetTarget(target) is FrameworkElement element)
         {
+            var expression = element.GetBindingExpressionBase(dp);
+            if (expression is { IsTemplate: true })
+            {
+                if (!expression.IsTemplateBinding && ReferenceEquals(target.ReadLocalValue(dp), DependencyProperty.UnsetValue))
+                {
+                    target.ClearValue(dp);
+                }
+
+                return;
+            }
+
+            // This path also cancels an unpublished reservation and preserves reentrant retirement winners.
             element.ClearBinding(dp);
         }
         else if (target.GetLocalExpression(dp) is BindingExpressionBase)
@@ -91,7 +105,11 @@ public static partial class BindingOperations
     {
         ArgumentNullException.ThrowIfNull(target);
         ArgumentNullException.ThrowIfNull(dp);
-        return GetTarget(target) is FrameworkElement element ? element.GetBindingExpressionBase(dp) : target.GetLocalExpression(dp) as BindingExpressionBase;
+        var expression = GetTarget(target) is FrameworkElement element ? element.GetBindingExpressionBase(dp) : target.GetLocalExpression(dp) as BindingExpressionBase;
+        return expression is { IsTemplateBinding: false } &&
+            (!expression.IsTemplate || ReferenceEquals(target.ReadLocalValue(dp), DependencyProperty.UnsetValue))
+            ? expression
+            : null;
     }
 
     /// <summary>Gets the definition retained by an installed expression.</summary>
