@@ -22,11 +22,17 @@ public partial class CollectionView : DispatcherObject, ICollectionView, INotify
     /// <summary>Limits refresh passes used to settle callback-driven projection invalidations.</summary>
     private const int MaximumReentrantRefreshPasses = 32;
 
+    /// <summary>Shared arguments for the non-cancelable current-changing notification.</summary>
+    private static readonly CurrentChangingEventArgs NonCancelableCurrentChangingEventArgs = new(false);
+
     /// <summary>Stores the enumerable projected by this view.</summary>
     private readonly IEnumerable _sourceCollection;
 
     /// <summary>Controls source processing for adapters that forward another view.</summary>
     private readonly bool _shouldProcessCollectionChanged;
+
+    /// <summary>Stores whether the source supports collection change notifications.</summary>
+    private readonly bool _isDynamic;
 
     /// <summary>Stores the current filtered projection.</summary>
     private List<object> _items = [];
@@ -69,6 +75,7 @@ public partial class CollectionView : DispatcherObject, ICollectionView, INotify
     {
         ArgumentNullException.ThrowIfNull(collection);
         _sourceCollection = collection;
+        _isDynamic = collection is INotifyCollectionChanged;
         _synchronizationRegistry = CollectionSynchronizationRegistry.Current;
         _allowsCrossThreadChanges = _synchronizationRegistry.GetSynchronizationInfo(collection).IsSynchronized;
         _shouldProcessCollectionChanged = shouldProcessCollectionChanged;
@@ -200,6 +207,9 @@ public partial class CollectionView : DispatcherObject, ICollectionView, INotify
     /// <summary>Gets whether the view contains no items.</summary>
     public virtual bool IsEmpty => _items.Count == 0;
 
+    /// <summary>Gets whether this view has any event subscribers.</summary>
+    public virtual bool IsInUse => CollectionChanged is not null || PropertyChanged is not null || CurrentChanged is not null || CurrentChanging is not null;
+
     /// <summary>Gets the current item.</summary>
     public virtual object CurrentItem => _currentItem;
 
@@ -213,7 +223,22 @@ public partial class CollectionView : DispatcherObject, ICollectionView, INotify
     public virtual bool IsCurrentBeforeFirst => IsEmpty || _currentPosition < 0;
 
     /// <summary>Gets whether the view requires a refresh.</summary>
-    public bool NeedsRefresh => _needsRefresh;
+    public virtual bool NeedsRefresh => _needsRefresh;
+
+    /// <summary>Gets whether the current item agrees with the current position.</summary>
+    protected bool IsCurrentInSync
+    {
+        get
+        {
+            VerifyRefreshNotDeferred();
+            return CurrentPosition >= 0 && CurrentPosition < Count
+                ? ReferenceEquals(GetItemAt(CurrentPosition), CurrentItem)
+                : CurrentItem is null;
+        }
+    }
+
+    /// <summary>Gets whether the source supports collection change notifications.</summary>
+    protected bool IsDynamic => _isDynamic;
 
     /// <summary>Gets whether a refresh is currently deferred.</summary>
     protected bool IsRefreshDeferred => _deferLevel != 0 || _isPublishingProjection;
@@ -350,7 +375,11 @@ public partial class CollectionView : DispatcherObject, ICollectionView, INotify
     }
 
     /// <summary>Raises a non-cancelable current-changing event.</summary>
-    protected virtual void OnCurrentChanging() => OnCurrentChanging(new(false));
+    protected void OnCurrentChanging()
+    {
+        _currentPosition = -1;
+        OnCurrentChanging(NonCancelableCurrentChangingEventArgs);
+    }
 
     /// <summary>Raises a current-changing event.</summary>
     /// <param name="args">The event data.</param>
@@ -476,8 +505,8 @@ public partial class CollectionView : DispatcherObject, ICollectionView, INotify
     /// <param name="newCount">The count used to interpret sentinel positions.</param>
     protected void SetCurrent(object newItem, int newPosition, int newCount)
     {
-        _currentItem = newPosition >= 0 && newPosition < newCount ? newItem : null;
-        _currentPosition = newPosition;
+        _currentItem = newItem;
+        _currentPosition = newItem is null && newCount == 0 ? -1 : newPosition;
     }
 
     /// <summary>Publishes one projection while nested refresh requests are queued.</summary>
