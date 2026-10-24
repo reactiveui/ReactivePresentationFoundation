@@ -1,7 +1,7 @@
 {
   "version": 1,
   "nextReady": [
-    "baml-complex-property-fixture",
+    "binding-path-parameter-observation",
     "textblock-inline-formatting"
   ],
   "items": [
@@ -710,7 +710,7 @@
     {
       "id": "template-binding-operation-queries",
       "priority": 2,
-      "status": "ready",
+      "status": "complete",
       "title": "Hide compiled template expressions from public BindingOperations binding queries",
       "source": "BAML genuine template test: SetTemplateBinding marks template expressions correctly, but BindingOperations.GetBindingExpressionBase leaks them unlike WPF; audit query and clear operations against canonical local-value lookup.",
       "dependsOn": [
@@ -719,7 +719,32 @@
       "scopes": [
         "src/RPF.PresentationFramework/BindingOperations.cs",
         "tests/RPF.Presentation.Tests/TemplateBindingOperationsTests.cs",
-        "docs/compatibility-receipts/templatequery188/"
+        "docs/compatibility-receipts/templatequery188/",
+        "tests/RPF.Presentation.Tests/ExpressionPublicationAuthorityTests.cs"
+      ],
+      "completion": {
+        "commit": "21358b328e32e22ac275db58b21a959bd73a7c24",
+        "summary": "Matched public template-binding queries and masked-template visibility while preserving local/pending/nonvisual retirement and reentrant callback winners; added canonical null guards.",
+        "tests": "Linux Debug net10 PF/tests strict builds0warnings/errors;14newcases andfocused89pass. Final1919core\u002B19isolatedstyle=1938distinct pass0fail/skip. Old publication assertions preserved using explicit RPF template-retirement cleanup. No new suppressions/publicshapechanges. General PropertyPath parameter observation queued separately.",
+        "completedUtc": "2026-10-24T03:11:15.0716358\u002B00:00",
+        "owner": "codex-template188-20261024"
+      }
+    },
+    {
+      "id": "binding-path-parameter-observation",
+      "priority": 3,
+      "status": "ready",
+      "title": "Observe parameterized PropertyPath accessors by exact dependency-property or CLR descriptor identity",
+      "source": "BAML185 TemplateBinding audit: BindingValueObserver parses Path.Path but ignores PathParameters; new PropertyPath(dependencyProperty) yields unresolved (0). Compiled BAML fixture currently follows validated sourceProperty.Name lowering used by source compiler; attached/parameterized accessor runtime support remains incomplete.",
+      "dependsOn": [
+        "template-binding-operation-queries"
+      ],
+      "scopes": [
+        "src/RPF.PresentationFramework/BindingValueObserver",
+        "src/RPF.PresentationFramework/BindingPathStep.cs",
+        "src/RPF.PresentationFramework/PropertyPath.cs",
+        "tests/RPF.Presentation.Tests/BindingPathParameter",
+        "docs/compatibility-receipts/path-observation/"
       ]
     }
   ]
