@@ -68,7 +68,7 @@ public sealed partial class BindingExpression
         if (_prioritySourceRetired)
         {
             _prioritySourceRetired = false;
-            _source = new(TargetElement, ParentBinding, SourceChanged, true);
+            _source = new(TargetElement, ParentBinding, SourceChanged, true, WritesSource);
         }
 
         Refresh();

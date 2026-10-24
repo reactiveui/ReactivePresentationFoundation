@@ -8,20 +8,33 @@ internal sealed partial class BindingValueObserver
 {
     /// <summary>Attaches real source tokens only while this path observation remains current.</summary>
     /// <param name="source">The actual path owner.</param>
-    /// <param name="name">The observed property name.</param>
+    /// <param name="accessor">The exact observed property accessor.</param>
     /// <param name="index">The path slot.</param>
     /// <param name="revision">The captured source authority.</param>
-    private void ObserveNonvisualSource(object source, string name, int index, ulong? revision)
+    private void ObserveNonvisualSource(object source, object accessor, int index, SourceRevision? revision)
     {
-        if (source is INotifyPropertyChanged notifications)
+        var name = GetAccessorName(accessor)!;
+        if (!IsCurrentRelativeSource(revision))
         {
-            var listener = new NonvisualSourceSubscription(this, source, name, index, false);
-            _notificationSubscriptions[index] = listener;
-            listener.RegisterNotification(notifications);
+            return;
+        }
+
+        var property = accessor as DependencyProperty;
+        if (property is null)
+        {
+            ObserveNotification(source, accessor, name, index);
         }
 
         if (!IsCurrentRelativeSource(revision) || source is not DependencyObject dependencyObject ||
-            dependencyObject is Freezable { IsFrozen: true } || FindDependencyProperty(source.GetType(), name) is not { } property)
+            dependencyObject is Freezable { IsFrozen: true })
+        {
+            return;
+        }
+
+        property ??= accessor is Reflection.PropertyInfo && !TryGetParameterIndex(_segments[index].Name, out _)
+            ? FindDependencyProperty(source.GetType(), name)
+            : null;
+        if (property is null)
         {
             return;
         }
@@ -29,6 +42,27 @@ internal sealed partial class BindingValueObserver
         var dependency = new NonvisualSourceSubscription(this, source, name, index, true);
         _dependencySubscriptions[index] = dependency;
         dependency.RegisterDependency(dependencyObject, property);
+    }
+
+    /// <summary>Chooses the CLR notification protocol without changing the supplied accessor identity.</summary>
+    /// <param name="source">The property owner.</param>
+    /// <param name="accessor">The exact property accessor.</param>
+    /// <param name="name">The property notification name.</param>
+    /// <param name="index">The path step index.</param>
+    private void ObserveNotification(object source, object accessor, string name, int index)
+    {
+        if (source is INotifyPropertyChanged notifications)
+        {
+            var listener = new NonvisualSourceSubscription(this, source, name, index, false);
+            _notificationSubscriptions[index] = listener;
+            listener.RegisterNotification(notifications);
+        }
+        else if (accessor is PropertyDescriptor descriptor)
+        {
+            var listener = new NonvisualSourceSubscription(this, source, name, index, false);
+            _notificationSubscriptions[index] = listener;
+            listener.RegisterDescriptor(descriptor);
+        }
     }
 
     /// <summary>Owns one producer token with weak observer and dispatcher edges.</summary>
@@ -111,6 +145,15 @@ internal sealed partial class BindingValueObserver
             subscription.Register();
         }
 
+        /// <summary>Registers the exact descriptor's value-change protocol.</summary>
+        /// <param name="descriptor">The supplied descriptor identity.</param>
+        internal void RegisterDescriptor(PropertyDescriptor descriptor)
+        {
+            var subscription = new DescriptorSubscription(_producer, descriptor, DescriptorChanged);
+            _subscription = subscription;
+            subscription.Register();
+        }
+
         /// <summary>Retires a token returned after a synchronous source callback already detached this relay.</summary>
         /// <param name="source">The dependency owner.</param>
         /// <param name="property">The observed dependency property.</param>
@@ -125,6 +168,11 @@ internal sealed partial class BindingValueObserver
 
             _subscription = subscription;
         }
+
+        /// <summary>Delivers a descriptor change through the guarded weak relay.</summary>
+        /// <param name="sender">The descriptor's source.</param>
+        /// <param name="args">The change arguments.</param>
+        private void DescriptorChanged(object? sender, EventArgs args) => RequestChange();
 
         /// <summary>Filters immutable name data without inspecting owner-thread path arrays.</summary>
         /// <param name="sender">The application event sender.</param>

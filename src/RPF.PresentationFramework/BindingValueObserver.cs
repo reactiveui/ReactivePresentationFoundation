@@ -25,7 +25,13 @@ internal sealed partial class BindingValueObserver : IDisposable
     private readonly object?[] _owners;
 
     /// <summary>Retains member identities while their path owners remain unchanged.</summary>
-    private readonly Reflection.PropertyInfo?[] _pathProperties;
+    private readonly object?[] _pathProperties;
+
+    /// <summary>Caches accessor value types while their owners remain resolved.</summary>
+    private readonly Type?[] _pathTypes;
+
+    /// <summary>Retains accessor-cache owner types without retaining retired source items.</summary>
+    private readonly Type?[] _pathOwnerTypes;
 
     /// <summary>Stores the properties value.</summary>
     private readonly Dictionary<(Type Type, string Name), Reflection.PropertyInfo> _properties = [];
@@ -42,6 +48,9 @@ internal sealed partial class BindingValueObserver : IDisposable
     /// <summary>Identifies a nonvisual source resolved through a Freezable inheritance-context chain.</summary>
     private readonly bool _usesNonvisualContext;
 
+    /// <summary>Retains the effective source-write policy resolved from target metadata.</summary>
+    private readonly bool _writesSource;
+
     /// <summary>Retains the framework mentor whose DataContext is currently observed.</summary>
     private DependencyObject? _nonvisualMentor;
 
@@ -49,7 +58,10 @@ internal sealed partial class BindingValueObserver : IDisposable
     private object? _owner;
 
     /// <summary>Stores the leaf value.</summary>
-    private Reflection.PropertyInfo? _leaf;
+    private object? _leaf;
+
+    /// <summary>Retains the declared type captured when the current leaf was resolved.</summary>
+    private Type _valueType = typeof(object);
 
     /// <summary>Stores the disposed value.</summary>
     private bool _disposed;
@@ -62,9 +74,11 @@ internal sealed partial class BindingValueObserver : IDisposable
     /// <param name="binding">The binding definition.</param>
     /// <param name="changed">The change callback.</param>
     /// <param name="deferInitialization">Whether the owner will initialize after retaining the observer.</param>
-    internal BindingValueObserver(FrameworkElement target, Binding binding, Action changed, bool deferInitialization = false)
+    /// <param name="writesSource">Whether the effective binding mode writes source values.</param>
+    internal BindingValueObserver(FrameworkElement target, Binding binding, Action changed, bool deferInitialization = false, bool writesSource = false)
         : this(target, binding, changed, binding.Path.Path)
     {
+        _writesSource = writesSource;
         if (deferInitialization)
         {
             return;
@@ -113,7 +127,10 @@ internal sealed partial class BindingValueObserver : IDisposable
         _changed = changed;
         _segments = BindingPathStep.Parse(path);
         _owners = new object?[_segments.Length];
-        _pathProperties = new Reflection.PropertyInfo?[_segments.Length];
+        _pathProperties = new object?[_segments.Length];
+        _pathTypes = new Type?[_segments.Length];
+        _pathOwnerTypes = new Type?[_segments.Length];
+        _pathDefinition = binding.Path;
         _notificationSubscriptions = new IDisposable?[_segments.Length];
         _dependencySubscriptions = new IDisposable?[_segments.Length];
         _currencySubscriptions = new CurrencySubscription?[_segments.Length];
@@ -126,13 +143,13 @@ internal sealed partial class BindingValueObserver : IDisposable
     internal object? Root { get; private set; }
 
     /// <summary>Gets the resolved property type.</summary>
-    internal Type ValueType => _leaf?.PropertyType ?? typeof(object);
+    internal Type ValueType => _valueType;
 
     /// <summary>Gets the object that owns the currently resolved leaf property.</summary>
     internal object? SourceItem => _owner;
 
     /// <summary>Gets the currently resolved leaf property name.</summary>
-    internal string? SourcePropertyName => _leaf?.Name;
+    internal string? SourcePropertyName => GetAccessorName(_leaf);
 
     /// <summary>Gets the typed owner only for existing visual-context source routes.</summary>
     private FrameworkElement ContextTarget => (FrameworkElement)_target;
@@ -185,6 +202,7 @@ internal sealed partial class BindingValueObserver : IDisposable
             return;
         }
 
+        _pathRevision = unchecked(_pathRevision + 1);
         var relativeRevision = CaptureRelativeSourceRevision();
         var current = NormalizeSource(ResolveSource(), relativeRevision);
         if (!IsCurrentRelativeSource(relativeRevision))
@@ -195,6 +213,7 @@ internal sealed partial class BindingValueObserver : IDisposable
         Root = current;
         _owner = null;
         _leaf = null;
+        _valueType = typeof(object);
         if (current is null)
         {
             ClearSubscriptions(relativeRevision: relativeRevision);
@@ -234,7 +253,7 @@ internal sealed partial class BindingValueObserver : IDisposable
             return;
         }
 
-        _leaf.SetValue(_owner, value);
+        SetAccessorValue(_leaf, _owner, value);
     }
 
     /// <summary>Attempts one owned release while retaining the first exception.</summary>
@@ -275,6 +294,7 @@ internal sealed partial class BindingValueObserver : IDisposable
 
         _owner = null;
         _leaf = null;
+        _valueType = typeof(object);
         Value = null;
         Root = null;
         ClearNameSubscriptions();
@@ -290,7 +310,7 @@ internal sealed partial class BindingValueObserver : IDisposable
     /// <param name="current">The root source.</param>
     /// <param name="relativeRevision">The optional captured relative-context authority.</param>
     /// <returns>The resolved leaf value or the unavailable sentinel.</returns>
-    private object? ResolvePath(object? current, ulong? relativeRevision)
+    private object? ResolvePath(object? current, SourceRevision? relativeRevision)
     {
         for (var index = 0; index < _segments.Length; index++)
         {
@@ -305,6 +325,7 @@ internal sealed partial class BindingValueObserver : IDisposable
             {
                 _owner = null;
                 _leaf = null;
+                _valueType = typeof(object);
                 continue;
             }
 
@@ -313,8 +334,7 @@ internal sealed partial class BindingValueObserver : IDisposable
                 return ClearMissingRelativePath(index, relativeRevision);
             }
 
-            var name = step.Name;
-            if (!TryResolveSegment(current, name, index, relativeRevision, out var property))
+            if (!TryResolveSegment(current, step.Name, index, relativeRevision, out var property))
             {
                 return DependencyProperty.UnsetValue;
             }
@@ -322,7 +342,8 @@ internal sealed partial class BindingValueObserver : IDisposable
             ArgumentNullException.ThrowIfNull(property);
             _owner = current;
             _leaf = property;
-            current = property.GetValue(current);
+            _valueType = _pathTypes[index] ?? typeof(object);
+            current = GetAccessorValue(property, current);
             if (!IsCurrentRelativeSource(relativeRevision))
             {
                 return DependencyProperty.UnsetValue;
@@ -339,7 +360,7 @@ internal sealed partial class BindingValueObserver : IDisposable
     /// <param name="relativeRevision">The optional captured relative-context authority.</param>
     /// <param name="property">The resolved property when available.</param>
     /// <returns>Whether the property is available and the source request remains current.</returns>
-    private bool TryResolveSegment(object current, string name, int index, ulong? relativeRevision, out Reflection.PropertyInfo? property)
+    private bool TryResolveSegment(object current, string name, int index, SourceRevision? relativeRevision, out object? property)
     {
         property = _pathProperties[index];
         if (ReferenceEquals(_owners[index], current))
@@ -347,39 +368,49 @@ internal sealed partial class BindingValueObserver : IDisposable
             return property is not null;
         }
 
-        ClearSubscriptions(index, relativeRevision, preserveCurrency: true);
+        var previousType = _pathOwnerTypes[index];
+        var previousPropertyType = _pathTypes[index];
+        ClearSubscriptions(index, relativeRevision, preserveCurrency: true, preserveMetadata: true);
         if (!IsCurrentRelativeSource(relativeRevision))
         {
             return false;
         }
 
-        var key = (current.GetType(), name);
-        ref var resolved = ref Runtime.InteropServices.CollectionsMarshal.GetValueRefOrAddDefault(_properties, key, out _);
-        resolved ??= key.Item1.GetProperty(name);
+        var reuseAccessor = previousType == current.GetType() && property is not PropertyDescriptor;
+        var resolved = reuseAccessor ? property : ResolveParameterAccessor(index) ?? ResolveNamedProperty(current.GetType(), name);
         if (resolved is null)
         {
             _ = ClearMissingRelativePath(index, relativeRevision);
             return false;
         }
 
+        var propertyType = reuseAccessor ? previousPropertyType : GetAccessorType(resolved);
+        if (!IsCurrentRelativeSource(relativeRevision))
+        {
+            return false;
+        }
+
         property = resolved;
         _pathProperties[index] = property;
+        _pathTypes[index] = propertyType;
+        _pathOwnerTypes[index] = current.GetType();
         _owners[index] = current;
-        Observe(current, name, index, relativeRevision);
-        return IsCurrentRelativeSource(relativeRevision);
+        Observe(current, property, index, relativeRevision);
+        return IsCurrentRelativeSource(relativeRevision) && CheckWritableLeaf(property, current, index, relativeRevision);
     }
 
     /// <summary>Retires an unavailable path only while this refresh still owns its slots.</summary>
     /// <param name="index">The first unavailable segment.</param>
     /// <param name="relativeRevision">The optional captured relative-context authority.</param>
     /// <returns>The unavailable-source sentinel.</returns>
-    private object ClearMissingRelativePath(int index, ulong? relativeRevision)
+    private object ClearMissingRelativePath(int index, SourceRevision? relativeRevision)
     {
         ClearSubscriptions(index, relativeRevision, preserveCurrency: true);
         if (IsCurrentRelativeSource(relativeRevision))
         {
             _owner = null;
             _leaf = null;
+            _valueType = typeof(object);
         }
 
         return DependencyProperty.UnsetValue;
@@ -389,10 +420,11 @@ internal sealed partial class BindingValueObserver : IDisposable
     /// <param name="start">The first segment to detach.</param>
     /// <param name="relativeRevision">The optional source request whose obsolete cleanup must stop.</param>
     /// <param name="preserveCurrency">Whether the first slot still observes the view supplying a missing or replaced item.</param>
-    private void ClearSubscriptions(int start = 0, ulong? relativeRevision = null, bool preserveCurrency = false)
+    /// <param name="preserveMetadata">Whether owner replacement retains accessor metadata until each new item is resolved.</param>
+    private void ClearSubscriptions(int start = 0, SourceRevision? relativeRevision = null, bool preserveCurrency = false, bool preserveMetadata = false)
     {
         Runtime.ExceptionServices.ExceptionDispatchInfo? failure = null;
-        ClearSubscriptions(start, ref failure, relativeRevision, preserveCurrency);
+        ClearSubscriptions(start, ref failure, relativeRevision, preserveCurrency, preserveMetadata);
         failure?.Throw();
     }
 
@@ -401,7 +433,13 @@ internal sealed partial class BindingValueObserver : IDisposable
     /// <param name="failure">The original or first cleanup failure.</param>
     /// <param name="relativeRevision">The optional current source request.</param>
     /// <param name="preserveCurrency">Whether to retain the first currency subscription.</param>
-    private void ClearSubscriptions(int start, ref Runtime.ExceptionServices.ExceptionDispatchInfo? failure, ulong? relativeRevision = null, bool preserveCurrency = false)
+    /// <param name="preserveMetadata">Whether to retain accessor metadata during owner replacement.</param>
+    private void ClearSubscriptions(
+        int start,
+        ref Runtime.ExceptionServices.ExceptionDispatchInfo? failure,
+        SourceRevision? relativeRevision = null,
+        bool preserveCurrency = false,
+        bool preserveMetadata = false)
     {
         for (var index = start; index < _segments.Length; index++)
         {
@@ -421,7 +459,13 @@ internal sealed partial class BindingValueObserver : IDisposable
             _notificationSubscriptions[index] = null;
             _dependencySubscriptions[index] = null;
             _owners[index] = null;
-            _pathProperties[index] = null;
+            if (!preserveMetadata)
+            {
+                _pathProperties[index] = null;
+                _pathTypes[index] = null;
+                _pathOwnerTypes[index] = null;
+            }
+
             ReleaseSubscription(notification, ref failure);
             ReleaseSubscription(dependency, ref failure);
             ReleaseSubscription(currency, ref failure);
@@ -430,50 +474,17 @@ internal sealed partial class BindingValueObserver : IDisposable
 
     /// <summary>Processes binding property synchronization.</summary>
     /// <param name="source">The source value.</param>
-    /// <param name="name">The name value.</param>
+    /// <param name="accessor">The exact accessor identity.</param>
     /// <param name="index">The path segment index.</param>
     /// <param name="relativeRevision">The optional captured relative-context authority.</param>
-    private void Observe(object source, string name, int index, ulong? relativeRevision)
+    private void Observe(object source, object accessor, int index, SourceRevision? relativeRevision)
     {
-        if (_target is not FrameworkElement)
-        {
-            if (_observeNonvisualSource)
-            {
-                ObserveNonvisualSource(source, name, index, relativeRevision);
-            }
-
-            return;
-        }
-
-        if (source is INotifyPropertyChanged notifications)
-        {
-            PropertyChangedEventHandler handler = (_, args) =>
-            {
-                if (!string.IsNullOrEmpty(args.PropertyName) && args.PropertyName != name)
-                {
-                    return;
-                }
-
-                RequestChange();
-            };
-            var subscription = new NotificationSubscription(notifications, handler);
-            _notificationSubscriptions[index] = subscription;
-            subscription.Register();
-        }
-
-        if (!IsCurrentRelativeSource(relativeRevision) || source is not DependencyObject dependencyObject || FindDependencyProperty(source.GetType(), name) is not { } property)
+        if (_target is not FrameworkElement && !_observeNonvisualSource)
         {
             return;
         }
 
-        var dependency = dependencyObject.ObserveChanges(property).Subscribe(new ChangeObserver(RequestChange));
-        if (!IsCurrentRelativeSource(relativeRevision))
-        {
-            dependency.Dispose();
-            return;
-        }
-
-        _dependencySubscriptions[index] = dependency;
+        ObserveNonvisualSource(source, accessor, index, relativeRevision);
     }
 
     /// <summary>Processes binding property synchronization.</summary>
@@ -513,9 +524,9 @@ internal sealed partial class BindingValueObserver : IDisposable
             return;
         }
 
-        var relativeRevision = CaptureRelativeSourceRevision();
+        var relativeRevision = _relativeContext?.Revision;
         Refresh();
-        if (!IsCurrentRelativeSource(relativeRevision))
+        if (_disposed || _relativeContext?.Revision != relativeRevision)
         {
             return;
         }
@@ -580,21 +591,5 @@ internal sealed partial class BindingValueObserver : IDisposable
 
             failure?.Throw();
         }
-    }
-
-    /// <summary>Processes binding property synchronization.</summary>
-    /// <param name="changed">The changed value.</param>
-    private sealed class ChangeObserver(Action changed) : IObserver<RPF.Core.ReactivePropertyChange<object?>>
-    {
-        /// <summary>Processes binding property synchronization.</summary>
-        /// <param name="value">The property change.</param>
-        public void OnNext(RPF.Core.ReactivePropertyChange<object?> value) => changed();
-
-        /// <summary>Processes binding property synchronization.</summary>
-        /// <param name="error">The error value.</param>
-        public void OnError(Exception error) { }
-
-        /// <summary>Processes binding property synchronization.</summary>
-        public void OnCompleted() { }
     }
 }

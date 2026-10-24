@@ -155,7 +155,7 @@ public sealed partial class BindingExpression : BindingExpressionBase
         var defaultMode = metadata?.BindsTwoWayByDefault == true ? BindingMode.TwoWay : BindingMode.OneWay;
         _mode = binding.Mode == BindingMode.Default ? defaultMode : binding.Mode;
         _trigger = binding.UpdateSourceTrigger == UpdateSourceTrigger.Default ? metadata?.DefaultUpdateSourceTrigger ?? UpdateSourceTrigger.PropertyChanged : binding.UpdateSourceTrigger;
-        _source = new(target, binding, SourceChanged, priorityOwner is not null);
+        _source = new(target, binding, SourceChanged, priorityOwner is not null, WritesSource);
     }
 
     /// <summary>Gets the binding definition for this single-source expression.</summary>

@@ -24,10 +24,11 @@ internal sealed partial class BindingValueObserver
     /// <summary>Finds the collection view selected by one drill-in step.</summary>
     /// <param name="source">The preceding path value.</param>
     /// <param name="step">The current path step.</param>
+    /// <param name="index">The path step index.</param>
     /// <returns>The selected view, if the step drills into currency.</returns>
-    private static ICollectionView? GetCurrentItemView(object? source, BindingPathStep step)
+    private ICollectionView? GetCurrentItemView(object? source, BindingPathStep step, int index)
     {
-        if (!ShouldDrillIntoCurrentItem(source, step))
+        if (!ShouldDrillIntoCurrentItem(source, step, index))
         {
             return null;
         }
@@ -43,22 +44,26 @@ internal sealed partial class BindingValueObserver
     /// <summary>Determines whether a path step selects collection-view currency.</summary>
     /// <param name="source">The preceding path value.</param>
     /// <param name="step">The current path step.</param>
+    /// <param name="index">The path step index.</param>
     /// <returns>Whether current-item traversal is required.</returns>
-    private static bool ShouldDrillIntoCurrentItem(object? source, BindingPathStep step)
+    private bool ShouldDrillIntoCurrentItem(object? source, BindingPathStep step, int index)
     {
         if (source is null || step.DrillIn == PathDrillIn.Never)
         {
             return false;
         }
 
-        return step.DrillIn == PathDrillIn.Always || source.GetType().GetProperty(step.Name) is null;
+        var accessor = _pathOwnerTypes[index] == source.GetType() && _pathProperties[index] is not PropertyDescriptor
+            ? _pathProperties[index]
+            : ResolveParameterAccessor(index);
+        return step.DrillIn == PathDrillIn.Always || (accessor is null && source.GetType().GetProperty(step.Name) is null);
     }
 
     /// <summary>Unwraps a CollectionViewSource unless the binding requests its object directly.</summary>
     /// <param name="source">The resolved source object.</param>
     /// <param name="revision">The current relative-source authority.</param>
     /// <returns>The source object or its configured view.</returns>
-    private object? NormalizeSource(object? source, ulong? revision)
+    private object? NormalizeSource(object? source, SourceRevision? revision)
     {
         var viewSource = _binding.BindsDirectlyToSource ? null : source as CollectionViewSource;
         if (ReferenceEquals(_viewSource, viewSource))
@@ -73,7 +78,7 @@ internal sealed partial class BindingValueObserver
     /// <param name="viewSource">The new collection-view source.</param>
     /// <param name="revision">The current relative-source authority.</param>
     /// <returns>Whether the replacement remains current.</returns>
-    private bool ReplaceViewSource(CollectionViewSource? viewSource, ulong? revision)
+    private bool ReplaceViewSource(CollectionViewSource? viewSource, SourceRevision? revision)
     {
         var previous = _viewSourceSubscription;
         _viewSourceSubscription = null;
@@ -95,7 +100,7 @@ internal sealed partial class BindingValueObserver
         "Style",
         "RCS1208",
         Justification = "Canonical WPF contract: staged weak-subscription retirement preserves registration ordering and stale-source cleanup.")]
-    private bool SubscribeToViewSource(CollectionViewSource? viewSource, ulong? revision)
+    private bool SubscribeToViewSource(CollectionViewSource? viewSource, SourceRevision? revision)
     {
         if (viewSource is null || !(_target is FrameworkElement || _observeNonvisualSource))
         {
@@ -140,9 +145,9 @@ internal sealed partial class BindingValueObserver
     /// <param name="index">The step index.</param>
     /// <param name="revision">The current relative-source authority.</param>
     /// <returns>The member owner or directly selected current item.</returns>
-    private object? ResolveCurrentItem(object? source, BindingPathStep step, int index, ulong? revision)
+    private object? ResolveCurrentItem(object? source, BindingPathStep step, int index, SourceRevision? revision)
     {
-        var view = GetCurrentItemView(source, step);
+        var view = GetCurrentItemView(source, step, index);
 
         var previous = _currencySubscriptions[index];
         if (!ReferenceEquals(previous?.View, view) && !ReplaceCurrencySubscription(view, index, revision))
@@ -158,9 +163,9 @@ internal sealed partial class BindingValueObserver
     /// <param name="index">The path step index.</param>
     /// <param name="revision">The current relative-source authority.</param>
     /// <returns>Whether replacement completed while the request remained current.</returns>
-    private bool ReplaceCurrencySubscription(ICollectionView? view, int index, ulong? revision)
+    private bool ReplaceCurrencySubscription(ICollectionView? view, int index, SourceRevision? revision)
     {
-        ClearSubscriptions(index, revision);
+        ClearSubscriptions(index, revision, preserveMetadata: true);
         if (!IsCurrentRelativeSource(revision))
         {
             return false;

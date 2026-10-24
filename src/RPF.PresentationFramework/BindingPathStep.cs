@@ -11,9 +11,9 @@ internal readonly record struct BindingPathStep(string Name, PathDrillIn DrillIn
     /// <summary>Parses dot and slash separators without discarding their distinct meanings.</summary>
     /// <param name="path">The property path.</param>
     /// <returns>The ordered property and direct steps.</returns>
-    internal static BindingPathStep[] Parse(string path)
+    internal static BindingPathStep[] Parse(string? path)
     {
-        var normalized = path.Trim();
+        var normalized = path?.Trim() ?? string.Empty;
         if (normalized is "" or ".")
         {
             return [new(string.Empty, PathDrillIn.Never)];
@@ -27,9 +27,12 @@ internal readonly record struct BindingPathStep(string Name, PathDrillIn DrillIn
         var steps = new List<BindingPathStep>();
         var (start, drillIn) = GetInitialStep(normalized);
 
+        var parentheses = 0;
         for (var index = start; index < normalized.Length; index++)
         {
-            if (!IsSeparator(normalized[index]))
+            parentheses = GetParenthesisBalance(normalized[index], parentheses);
+
+            if (parentheses != 0 || !IsSeparator(normalized[index]))
             {
                 continue;
             }
@@ -48,6 +51,17 @@ internal readonly record struct BindingPathStep(string Name, PathDrillIn DrillIn
         steps.Add(new(normalized[start..].Trim(), drillIn));
         return [.. steps];
     }
+
+    /// <summary>Tracks nested property references so their internal separators remain part of the name.</summary>
+    /// <param name="character">The current path character.</param>
+    /// <param name="balance">The preceding parenthesis balance.</param>
+    /// <returns>The balance after the current character.</returns>
+    private static int GetParenthesisBalance(char character, int balance) => character switch
+    {
+        '(' => balance + 1,
+        ')' => balance - 1,
+        _ => balance,
+    };
 
     /// <summary>Finds the first member offset and its implicit or explicit drill policy.</summary>
     /// <param name="path">The non-empty property path.</param>

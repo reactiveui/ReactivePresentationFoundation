@@ -46,14 +46,21 @@ internal sealed partial class BindingValueObserver
 
     /// <summary>Captures relative invalidation authority without adding ordinary observer fields.</summary>
     /// <returns>The tree-dependent revision, or null for other source modes.</returns>
-    private ulong? CaptureRelativeSourceRevision() => _target is FrameworkElement && _binding.RelativeSource?.Mode is RelativeSourceMode.FindAncestor or RelativeSourceMode.PreviousData
-        ? (_relativeContext ??= new(this)).Revision
-        : null;
+    private SourceRevision? CaptureRelativeSourceRevision()
+    {
+        if (_target is FrameworkElement && _binding.RelativeSource?.Mode is RelativeSourceMode.FindAncestor or RelativeSourceMode.PreviousData)
+        {
+            _relativeContext ??= new(this);
+        }
 
-    /// <summary>Checks disposal and tree-dependent source authority.</summary>
-    /// <param name="revision">The optional captured relative revision.</param>
+        return new(_relativeContext?.Revision, _pathRevision);
+    }
+
+    /// <summary>Checks disposal, path refresh and tree-dependent source authority.</summary>
+    /// <param name="revision">The optional captured source revision.</param>
     /// <returns>Whether this operation may still publish or retire owned slots.</returns>
-    private bool IsCurrentRelativeSource(ulong? revision) => !_disposed && (revision is null || _relativeContext?.Revision == revision);
+    private bool IsCurrentRelativeSource(SourceRevision? revision) => !_disposed &&
+        (revision is null || (revision.Value.Relative == _relativeContext?.Revision && revision.Value.Path == _pathRevision));
 
     /// <summary>Dispatches each relative mode to its actual source producer.</summary>
     /// <returns>The source object, or null when unavailable.</returns>
