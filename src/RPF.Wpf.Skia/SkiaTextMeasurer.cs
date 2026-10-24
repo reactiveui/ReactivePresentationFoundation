@@ -4,7 +4,7 @@
 namespace RPF.Wpf.Skia;
 
 /// <summary>Provides skia text measurer behavior.</summary>
-public sealed class SkiaTextMeasurer : ITextShaper, ITextInkMeasurer, RPF.Media.ITextBaselineProvider
+public sealed class SkiaTextMeasurer : ITextShaper, ITextInkMeasurer, RPF.Media.ITextBaselineProvider, RPF.Media.ITextDecorationMetricsProvider
 {
     /// <inheritdoc/>
     /// <param name = "text">The text value.</param>
@@ -78,6 +78,40 @@ public sealed class SkiaTextMeasurer : ITextShaper, ITextInkMeasurer, RPF.Media.
         using var layout = SkiaTextLayout.Create(text, fontSize, typeface);
         return layout.Ascent;
     }
+
+    /// <inheritdoc/>
+    /// <remarks>
+    /// Native positions are used unchanged as nominal pen offsets, matching the DirectWrite/WPF numeric path.
+    /// Skia's header describes stroke edges, but its DirectWrite, FreeType and CoreText implementations do not
+    /// consistently apply half-thickness adjustments. Matched-font WPF positional parity on Linux and macOS
+    /// has not been established; no universal half-thickness correction is inferred from that terminology.
+    /// </remarks>
+    public RPF.Media.TextDecorationMetrics MeasureDecorationMetrics(double fontSize, Typeface typeface)
+    {
+        ArgumentNullException.ThrowIfNull(typeface);
+        ValidateFontSize(fontSize);
+        using var font = new SKFont(SkiaFontProvider.Resolve(typeface), (float)fontSize);
+        return ReadDecorationMetrics(font.Metrics);
+    }
+
+    /// <summary>Preserves the resolved font's native nominal offsets for portable decoration pen placement.</summary>
+    /// <param name="metrics">The metrics of the resolved native font.</param>
+    /// <returns>The available native decoration metrics.</returns>
+    internal static RPF.Media.TextDecorationMetrics ReadDecorationMetrics(SKFontMetrics metrics)
+    {
+        var underlinePosition = RequireDecorationMetric(metrics.UnderlinePosition, nameof(metrics.UnderlinePosition));
+        var underlineThickness = RequireDecorationMetric(metrics.UnderlineThickness, nameof(metrics.UnderlineThickness));
+        var strikePosition = RequireDecorationMetric(metrics.StrikeoutPosition, nameof(metrics.StrikeoutPosition));
+        var strikeThickness = RequireDecorationMetric(metrics.StrikeoutThickness, nameof(metrics.StrikeoutThickness));
+        return new(underlinePosition, underlineThickness, strikePosition, strikeThickness);
+    }
+
+    /// <summary>Rejects a metric that the resolved font does not supply.</summary>
+    /// <param name="value">The optional native value.</param>
+    /// <param name="name">The native metric name.</param>
+    /// <returns>The supplied metric.</returns>
+    private static float RequireDecorationMetric(float? value, string name) => value
+        ?? throw new InvalidOperationException($"The resolved Skia font does not supply the {name} decoration metric.");
 
     /// <summary>Validates a font size representable by Skia.</summary>
     /// <param name="fontSize">The requested font size.</param>

@@ -66,4 +66,31 @@ public static class TextServices
             ? baseline
             : throw new InvalidOperationException("The text backend returned an invalid baseline.");
     }
+
+    /// <summary>Reads actual font decoration metrics from the registered backend.</summary>
+    /// <param name="fontSize">The requested font size in device-independent units.</param>
+    /// <param name="typeface">The requested font face.</param>
+    /// <returns>Finite font positions and nonnegative stroke thicknesses.</returns>
+    internal static TextDecorationMetrics MeasureDecorationMetrics(double fontSize, Typeface typeface)
+    {
+        ArgumentNullException.ThrowIfNull(typeface);
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(fontSize);
+        if (!double.IsFinite(fontSize))
+        {
+            throw new ArgumentOutOfRangeException(nameof(fontSize));
+        }
+
+        if (Measurer is not ITextDecorationMetricsProvider provider)
+        {
+            throw new InvalidOperationException("Register a text measurer implementing ITextDecorationMetricsProvider before rendering text decorations.");
+        }
+
+        var metrics = provider.MeasureDecorationMetrics(fontSize, typeface);
+        return double.IsFinite(metrics.UnderlinePosition)
+            && double.IsFinite(metrics.StrikethroughPosition)
+            && double.IsFinite(metrics.UnderlineThickness) && metrics.UnderlineThickness >= 0
+            && double.IsFinite(metrics.StrikethroughThickness) && metrics.StrikethroughThickness >= 0
+            ? metrics
+            : throw new InvalidOperationException("The text backend returned invalid decoration metrics; positions must be finite and thicknesses finite and nonnegative.");
+    }
 }
