@@ -1,6 +1,7 @@
 {
   "version": 1,
   "nextReady": [
+    "standard-collection-currency-event-managers",
     "baml-complex-property-fixture",
     "weak-event-runtime-switches",
     "textblock-inline-formatting"
@@ -596,7 +597,7 @@
     {
       "id": "weak-event-generic-manager",
       "priority": 2,
-      "status": "ready",
+      "status": "complete",
       "title": "Implement exact WeakEventManager\u003CTEventSource,TEventArgs\u003E API and event-name registry",
       "source": "Pinned audit151: generic manager absent; needs per-thread source-type/event-name registry excluding TEventArgs, exact reflection/delegate/null behavior",
       "dependsOn": [
@@ -608,6 +609,30 @@
         "src/RPF.WindowsBase/WeakEventManager.Table.cs",
         "tests/RPF.Presentation.Tests/WeakEventManagerGenericTests.cs",
         "docs/compatibility-receipts/generic153/"
+      ],
+      "completion": {
+        "commit": "1d39992d063b6b92083b64e9de4b539bd678018c",
+        "summary": "Added exact generic WeakEventManager API and per-thread source-type/event-name manager registry, excluding argument type as WPF requires.",
+        "tests": "Linux Debug net10.0 WB/PF/tests strict builds zero warnings/errors;15new tests pass,1817core\u002B19isolatedstyle=1836distinct regression cases pass. Seven selected API metadata lines match. Event-metadata-rooted JIT/linux-x64 Native AOT probes pass, WB IL2104 trim warning remains. Optional base runtime switches and full/unrooted WPF/AOT compatibility remain unproven.",
+        "completedUtc": "2026-10-24T01:49:21.6540257\u002B00:00",
+        "owner": "codex-generic153-20261024"
+      }
+    },
+    {
+      "id": "standard-collection-currency-event-managers",
+      "priority": 2,
+      "status": "ready",
+      "title": "Add exact collection-changed and current-item weak event managers",
+      "source": "Pinned audit155 verified CollectionChangedEventManager, CurrentChangedEventManager and CurrentChangingEventManager absent; simple typed-list weak managers with canonical asymmetric null guards",
+      "dependsOn": [
+        "weak-event-generic-manager"
+      ],
+      "scopes": [
+        "src/RPF.WindowsBase/Collections/Specialized/CollectionChangedEventManager.cs",
+        "src/RPF.WindowsBase/ComponentModel/CurrentChangedEventManager.cs",
+        "src/RPF.WindowsBase/ComponentModel/CurrentChangingEventManager.cs",
+        "tests/RPF.Presentation.Tests/StandardWeakEventManagerTests.cs",
+        "docs/compatibility-receipts/standard157/"
       ]
     }
   ]
