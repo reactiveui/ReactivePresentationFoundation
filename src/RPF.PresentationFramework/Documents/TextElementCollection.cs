@@ -228,5 +228,7 @@ public class TextElementCollection<T> : Collection<T>, IList
                 throw new InvalidOperationException("Document ownership cannot contain a cycle.");
             }
         }
+
+        HyperlinkSchema.ValidateChild(_owner, item);
     }
 }

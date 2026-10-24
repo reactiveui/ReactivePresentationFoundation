@@ -23,12 +23,22 @@ public partial class Hyperlink : Span
     {
     }
 
+    #nullable disable annotations
     /// <summary>Initializes a new instance of the <see cref = "Hyperlink"/> class.</summary>
-    /// <param name = "childInline">The childInline value.</param>
+    /// <param name = "childInline">The child inline, or null for an empty hyperlink.</param>
     public Hyperlink(Inline childInline)
         : base(childInline)
     {
     }
+
+    /// <summary>Initializes a new instance of the <see cref="Hyperlink"/> class at a document position.</summary>
+    /// <param name="childInline">The child inline, or null for an empty hyperlink.</param>
+    /// <param name="insertionPosition">The insertion position, or null for detached content.</param>
+    public Hyperlink(Inline childInline, TextPointer insertionPosition)
+        : base(childInline, insertionPosition)
+    {
+    }
+    #nullable restore annotations
 
     /// <summary>Gets or sets the destination.</summary>
     public Uri? NavigateUri { get => (Uri?)GetValue(NavigateUriProperty); set => SetValue(NavigateUriProperty, value); }

@@ -16,16 +16,6 @@ public abstract partial class Inline
 
 public partial class Hyperlink
 {
-    /// <summary>Initializes a new instance of the <see cref="Hyperlink"/> class at an insertion position.</summary>
-    /// <param name="childInline">The linked content.</param>
-    /// <param name="insertionPosition">The insertion position.</param>
-    public Hyperlink(Inline childInline, TextPointer insertionPosition)
-        : this(childInline)
-    {
-        ArgumentNullException.ThrowIfNull(insertionPosition);
-        insertionPosition.Document.InsertInline(insertionPosition, this);
-    }
-
     /// <summary>Occurs when navigation is requested.</summary>
     public event Navigation.RequestNavigateEventHandler? RequestNavigate;
 }

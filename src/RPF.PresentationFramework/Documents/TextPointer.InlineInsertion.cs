@@ -18,6 +18,7 @@ public partial class TextPointer
             throw new InvalidOperationException("A document element already has an owner.");
         }
 
+        HyperlinkSchema.ValidateChild(Parent, inline);
         Document.BeginChange();
         try
         {

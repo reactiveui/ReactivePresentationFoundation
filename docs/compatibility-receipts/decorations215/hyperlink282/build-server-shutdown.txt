@@ -1,0 +1,6 @@
+Shutting down MSBuild server...
+Shutting down VB/C# compiler server...
+VB/C# compiler server shut down successfully.
+MSBuild server shut down successfully.
+
+EXIT_STATUS=0
