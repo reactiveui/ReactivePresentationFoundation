@@ -1,7 +1,6 @@
 {
   "version": 1,
   "nextReady": [
-    "collection-view-source-type-selection",
     "baml-complex-property-fixture",
     "textblock-inline-formatting"
   ],
@@ -460,7 +459,7 @@
     {
       "id": "collection-view-source-type-selection",
       "priority": 2,
-      "status": "ready",
+      "status": "complete",
       "title": "Match initialization-only CollectionViewType selection",
       "source": "Reference audit130: missing CollectionViewType DP/property and virtual OnCollectionViewTypeChanged; cached type validation and construction must match pinned WPF",
       "dependsOn": [
@@ -471,7 +470,14 @@
         "src/RPF.PresentationFramework/Data/CollectionSynchronizationRegistry.cs",
         "tests/RPF.Presentation.Tests/CollectionViewSourceTypeSelectionTests.cs",
         "docs/compatibility-receipts/viewtype132/"
-      ]
+      ],
+      "completion": {
+        "commit": "b12f1d85b049b50f1d2ec7a9150a44edb7d74c30",
+        "summary": "Implemented initialization-only exact type selection, construction and cached validation",
+        "tests": "Linux x64 net10.0 strict framework/test builds zero warnings/errors.28 focused and1774 regression cases pass as1755core\u002B19isolatedstyle,zero failures/skips. Rootedcustomctor NativeAOT linux smoke exits0; IL2104 publish warnings recorded, notfullAOTclaim.73 selected member entries match pinned reference; BeforeFieldInit/provider runtime gaps separate. No new suppressions.",
+        "completedUtc": "2026-10-24T01:07:17.8415473\u002B00:00",
+        "owner": "codex-type135-20261024"
+      }
     },
     {
       "id": "collection-view-source-weak-event-surface",
@@ -494,6 +500,39 @@
         "completedUtc": "2026-10-24T00:52:56.5984911\u002B00:00",
         "owner": "codex-weak133-20261024"
       }
+    },
+    {
+      "id": "collection-view-source-static-initialization",
+      "priority": 2,
+      "status": "ready",
+      "title": "Match CollectionViewSource BeforeFieldInit metadata without changing DP keys",
+      "source": "API comparison135 found matching73 member entries but explicit static ctor differs from canonical BeforeFieldInit; replace ctor aliases with ordered field helper initialization, no public API changes",
+      "dependsOn": [
+        "collection-view-source-type-selection"
+      ],
+      "scopes": [
+        "src/RPF.PresentationFramework/Data/CollectionViewSource.cs",
+        "src/RPF.PresentationFramework/Data/CollectionViewSource.LiveShaping.cs",
+        "tests/RPF.Presentation.Tests/CollectionViewSourceStaticInitializationTests.cs",
+        "docs/compatibility-receipts/static140/"
+      ]
+    },
+    {
+      "id": "collection-view-source-provider-integration",
+      "priority": 2,
+      "status": "ready",
+      "title": "Integrate DataSourceProvider sources and weak DataChanged handling",
+      "source": "Audit139: WindowsBase DataSourceProvider exists, but CVS Source validation/EnsureView/lazyView lack provider.Data unwrapping and DataChangedEventManager; concrete ObjectDataProvider/XmlDataProvider separate",
+      "dependsOn": [
+        "collection-view-source-static-initialization"
+      ],
+      "scopes": [
+        "src/RPF.PresentationFramework/Data/CollectionViewSource.cs",
+        "src/RPF.PresentationFramework/Data/DataChangedEventManager.cs",
+        "tests/RPF.Presentation.Tests/CollectionViewSourceProviderTests.cs",
+        "tests/RPF.Presentation.Tests/DataChangedEventManagerTests.cs",
+        "docs/compatibility-receipts/provider141/"
+      ]
     }
   ]
 }
