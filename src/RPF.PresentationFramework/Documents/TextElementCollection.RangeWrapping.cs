@@ -35,7 +35,7 @@ public partial class TextElementCollection<T>
             }
 
             Items.Insert(index, shell);
-            wrapper.SetParentWithoutNotification(_owner);
+            wrapper.SetContainerParentWithoutNotification(_owner);
             foreach (var child in children)
             {
                 wrapper.Inlines.Items.Add(child);
@@ -44,7 +44,11 @@ public partial class TextElementCollection<T>
             wrapper.PublishParentChange();
             foreach (var child in children)
             {
-                child.SetParentWithoutNotification(wrapper);
+                child.CaptureEditingInheritance();
+                child.SetParentWithoutNotification(null);
+                child.PublishEditingInheritance();
+                child.SetContainerParentWithoutNotification(wrapper);
+                child.PublishEditingInheritance();
                 child.PublishParentChange();
             }
         }
@@ -90,10 +94,10 @@ public partial class TextElementCollection<T>
             {
                 Items.Insert(index, (T)(TextElement)child);
                 index++;
-                child.SetParentWithoutNotification(_owner);
+                child.SetContainerParentWithoutNotification(_owner);
             }
 
-            shell.SetParentWithoutNotification(null);
+            shell.SetContainerParentWithoutNotification(null);
             PublishEditingParentChange(shell, ref failure);
             foreach (var child in children)
             {

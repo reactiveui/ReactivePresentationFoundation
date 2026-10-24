@@ -39,9 +39,15 @@ public partial class TextElementCollection<T>
         document.BeginMutation();
         try
         {
+            original.CaptureEditingInheritance();
+            original.SetParentWithoutNotification(null);
+            original.PublishEditingInheritance();
             Items.Insert(index, shell);
             original.EndEditingSplit();
-            after.SetParentWithoutNotification(_owner);
+            after.SetContainerParentWithoutNotification(_owner);
+            after.PublishEditingInheritance();
+            original.SetParentWithoutNotification(_owner);
+            original.PublishEditingInheritance();
             try
             {
                 document.TruncateSplitRun(original, offset);
@@ -98,10 +104,10 @@ public partial class TextElementCollection<T>
                 target.Items.Add(child);
             }
 
-            shell.SetParentWithoutNotification(_owner);
+            shell.SetContainerParentWithoutNotification(_owner);
             foreach (var child in children)
             {
-                child.SetParentWithoutNotification(shell);
+                child.SetContainerParentWithoutNotification(shell);
             }
 
             PublishEditingParentChange(shell, ref failure);

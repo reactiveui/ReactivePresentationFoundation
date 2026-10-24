@@ -1,0 +1,1 @@
+offset=1/text=YZ/physical=XYZ

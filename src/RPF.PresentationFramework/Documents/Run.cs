@@ -85,6 +85,12 @@ public partial class Run : Inline
             return;
         }
 
+        if (_initialEditingPhysicalText is { } physicalText)
+        {
+            PrepareInitialPhysicalContentChange(args, physicalText);
+            return;
+        }
+
         var before = args.OldValue as string ?? string.Empty;
         var after = args.NewValue as string ?? string.Empty;
         var edit = _textEdit ?? new TextEdit(0, before.Length, after.Length);
@@ -97,7 +103,8 @@ public partial class Run : Inline
     /// <param name="inserted">The inserted text.</param>
     internal void ReplaceTextRange(int offset, int removed, string inserted)
     {
-        var replacement = Text.Remove(offset, removed).Insert(offset, inserted);
+        var physicalText = _initialEditingPhysicalText ?? Text;
+        var replacement = physicalText.Remove(offset, removed).Insert(offset, inserted);
         _textEdit = new(offset, removed, inserted.Length);
         try
         {

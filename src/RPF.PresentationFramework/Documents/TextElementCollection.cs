@@ -77,7 +77,7 @@ public partial class TextElementCollection<T> : Collection<T>, IList
         try
         {
             base.InsertItem(index, item);
-            item.SetParentWithoutNotification(_owner);
+            item.SetContainerParentWithoutNotification(_owner);
             item.PublishParentChange();
         }
         finally
@@ -104,8 +104,8 @@ public partial class TextElementCollection<T> : Collection<T>, IList
         try
         {
             base.SetItem(index, item);
-            previous.SetParentWithoutNotification(null);
-            item.SetParentWithoutNotification(_owner);
+            previous.SetContainerParentWithoutNotification(null);
+            item.SetContainerParentWithoutNotification(_owner);
             try
             {
                 previous.PublishParentChange();
@@ -132,7 +132,7 @@ public partial class TextElementCollection<T> : Collection<T>, IList
         try
         {
             base.RemoveItem(index);
-            item.SetParentWithoutNotification(null);
+            item.SetContainerParentWithoutNotification(null);
             item.PublishParentChange();
         }
         finally
@@ -154,7 +154,7 @@ public partial class TextElementCollection<T> : Collection<T>, IList
             base.ClearItems();
             foreach (var item in children)
             {
-                item.SetParentWithoutNotification(null);
+                item.SetContainerParentWithoutNotification(null);
             }
 
             System.Runtime.ExceptionServices.ExceptionDispatchInfo? failure = null;

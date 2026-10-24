@@ -149,7 +149,10 @@ public abstract partial class TextElement : FrameworkContentElement
     internal abstract IEnumerable<TextElement> Children { get; }
 
     /// <summary>Gets the owning document.</summary>
-    internal virtual FlowDocument? RootDocument => (Parent as TextElement)?.RootDocument;
+    internal virtual FlowDocument? RootDocument => (PhysicalParent as TextElement)?.RootDocument;
+
+    /// <summary>Gets the physical text-container owner independently of logical inheritance.</summary>
+    internal DependencyObject? PhysicalParent { get; private set; }
 
     /// <summary>Gets the ancestor whose independent decoration range also affects rendered text.</summary>
     internal TextElement? DecorationParent => Parent as TextElement;
@@ -186,6 +189,14 @@ public abstract partial class TextElement : FrameworkContentElement
                 return;
             }
         }
+    }
+
+    /// <summary>Commits physical and logical ownership for a collection mutation.</summary>
+    /// <param name="parent">The containing owner.</param>
+    internal void SetContainerParentWithoutNotification(DependencyObject? parent)
+    {
+        PhysicalParent = parent;
+        SetParentWithoutNotification(parent);
     }
 
     /// <summary>Provides GetDocument.</summary>
@@ -230,6 +241,47 @@ public abstract partial class TextElement : FrameworkContentElement
         failure?.Throw();
     }
 
+    /// <summary>Captures inherited formatting before an editing ownership change.</summary>
+    internal void CaptureEditingInheritance()
+    {
+        foreach (var property in FormattingProperties)
+        {
+            if (property.GetMetadata(GetType()) is FrameworkPropertyMetadata { Inherits: true })
+            {
+                InitializeInheritedObservationStorage(property);
+            }
+        }
+    }
+
+    /// <summary>Publishes an editing ownership phase and stops at the first failed observer.</summary>
+    internal void PublishEditingInheritance()
+    {
+        _inheritanceRefreshDepth++;
+        var previousDepth = _derivedPropertyChangeDepth;
+        _derivedPropertyChangeDepth = _propertyChangeDepth + 1;
+        try
+        {
+            RefreshOwnPresentation();
+            foreach (var property in FormattingProperties)
+            {
+                if (property.GetMetadata(GetType()) is FrameworkPropertyMetadata { Inherits: true })
+                {
+                    RefreshInheritedEffectiveValue(property);
+                }
+            }
+        }
+        finally
+        {
+            _inheritanceRefreshDepth--;
+            _derivedPropertyChangeDepth = previousDepth;
+        }
+
+        foreach (var child in Children)
+        {
+            child.PublishEditingInheritance();
+        }
+    }
+
     /// <summary>Publishes one inherited property throughout the current subtree.</summary>
     /// <param name="property">The inherited property identity.</param>
     internal override void RefreshInheritedProperty(DependencyProperty property)
@@ -269,7 +321,7 @@ public abstract partial class TextElement : FrameworkContentElement
 
     /// <inheritdoc/>
     /// <returns>The actual document parent or existing formatting owner fallback.</returns>
-    internal override DependencyObject? GetContentContextParent() => Parent ?? RootDocument?.FormattingOwner;
+    internal override DependencyObject? GetContentContextParent() => Parent ?? (PhysicalParent is null ? RootDocument?.FormattingOwner : null);
 
     /// <inheritdoc/>
     /// <param name="property">The inherited nonformatting identity.</param>
@@ -383,7 +435,7 @@ public abstract partial class TextElement : FrameworkContentElement
         ArgumentNullException.ThrowIfNull(dp);
         VerifyAccess();
         RefreshContentStyle();
-        if (!IsFormattingProperty(dp) || HasValueAboveInheritance(dp))
+        if (!IsFormattingProperty(dp) || HasValueAboveInheritance(dp) || HasEffectiveValueStorage(dp))
         {
             return base.GetValueCore(dp);
         }
@@ -401,7 +453,7 @@ public abstract partial class TextElement : FrameworkContentElement
     /// <returns>The current inherited formatting or metadata default.</returns>
     protected override object? ResolveFallbackValue(DependencyProperty dependencyProperty)
     {
-        var formattingParent = Parent ?? RootDocument?.FormattingOwner;
+        var formattingParent = Parent ?? (PhysicalParent is null ? RootDocument?.FormattingOwner : null);
         return dependencyProperty.GetMetadata(GetType()) is FrameworkPropertyMetadata { Inherits: true } && formattingParent is DependencyObject parent
             ? parent.GetValue(dependencyProperty)
             : base.ResolveFallbackValue(dependencyProperty);
