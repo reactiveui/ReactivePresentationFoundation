@@ -164,11 +164,11 @@
         "schema/dependency-property-changed-event-args.cs.template"
       ],
       "lastCheckpoint": {
-        "commit": "3e902e7fa7315babc562da428a6a397f2d2c21c6",
-        "summary": "Repair instruction-boundary decoding in Calendar metadata validation",
-        "tests": "Strict Debug and Release Presentation test builds on net10/net11 clean; Calendar7 each in4 Windows configurations; fresh full Presentation5702 passed plus1 native-dialog skip each Release target; Fedora Calendar7 each target with snapshot MinVer warning retained. No product changes.",
-        "nextActions": "Publish tested deferred-current290 storage foundation and compact proof; then independently authoritative Run physical storage and true live deferred eventargs/publication using schema template and change storage; fix physical-lift failure4, detached pointers, missing GetValueSource and remaining exact WPF API/AOT parity.",
-        "recordedUtc": "2026-10-24T20:16:54.7696661\u002B00:00",
+        "commit": "f993453fd586a90429723eb864912f98af0375b5",
+        "summary": "Add genuine internal accepted deferred effective references while retaining exact source authority; native Run integration remains partial",
+        "tests": "Strict full Windows Release solution0warnings/errors and39packages; final43module reconciliation16595passed0failed30prerequisite skips after Calendar decoder repair; fullPresentation5702pass1native-dialogskip eachTFM; four app routes5each pass. Deferred30focused eachWindowsTFM; Fedora fullWB806each net10/net11 plus Calendar7each. LinuxNativeAOT and managed12lines identical exits0; existing registration IL2067 retained. Finite1457visible signature/metadata-flag records equal, excludes custom attributes/property/event/parameter metadata. Release newpartial72/73lines\u002B2/2state, not fullpatch100. Receipt deferred-current290114members hashverified SHA3971c9aa778e471e74a4d9833d97e560027914ccbeb523749226311e28bbb8fa.",
+        "nextActions": "MANDATORY NEXT: authoritative independent physical Run character storage and internal-reader migration BEFORE or atomically with native deferred mutation/publication. Implement retained live deferred eventargs references separately from cacheable current requests using schema/dependency-property-changed-event-args.cs.template and DependencyPropertyChangeStorage.cs; ordinary args remain snapshots. Preserve actual source/phase authority, native equal a-to-a callbacks and exception state; use committed native args/coercion probes. Then fix physical-lift failure4, equal-current anchor reset, detached containers/pointers and missing public DependencyPropertyHelper.GetValueSource with complete source flags. Span serialization, BlockCollection endpoints, collection API shape, wider Hyperlink and full WPF/NativeAOT acceptance remain incomplete. Do not claim completion from these scoped cohorts.",
+        "recordedUtc": "2026-10-24T20:21:26.0672873\u002B00:00",
         "owner": "codex-parity-20261024"
       }
     },
