@@ -9,7 +9,7 @@ using System.Windows.Media;
 namespace RPF.Baml.Tests;
 
 /// <summary>Exercises complex property records from an actual Microsoft WPF Page compilation.</summary>
-public sealed class BamlComplexPropertyTests
+public sealed partial class BamlComplexPropertyTests
 {
     /// <summary>The frozen stream's SHA-256, independently checked when extracting the fixture.</summary>
     private const string FixtureHash = "f6648e824c778d67c5e3daa4d2f9c1dd270cc9cb0bc1a3559efb25f96a509bc7";

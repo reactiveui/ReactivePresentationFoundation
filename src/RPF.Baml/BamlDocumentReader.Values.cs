@@ -91,7 +91,6 @@ internal sealed partial class BamlDocumentReader
 
         var sourceOwner = AttributeOwner(valueId);
         var sourceProperty = DependencyPropertyFor(sourceOwner, Attribute(valueId));
-        _ = Property(sourceOwner, sourceProperty.Name);
         Assign(CurrentElement(), name, new CompiledTemplateBinding(sourceProperty));
         return true;
     }
@@ -117,8 +116,8 @@ internal sealed partial class BamlDocumentReader
     }
 
     /// <summary>Defers compiled TemplateBinding attachment until its actual template instance exists.</summary>
-    /// <remarks>Uses the source compiler's CLR-property path lowering after validating the source dependency property.
-    /// General attached-property and parameterized dependency-property paths require separate runtime support.</remarks>
+    /// <remarks>Builds the source path from the dependency property itself to preserve its exact owner identity,
+    /// including attached and parameterized dependency properties.</remarks>
     /// <param name="sourceProperty">The templated parent's source property.</param>
     private sealed class CompiledTemplateBinding(DependencyProperty sourceProperty) : MarkupExtension
     {
@@ -137,7 +136,7 @@ internal sealed partial class BamlDocumentReader
                 property,
                 new()
                 {
-                    Path = new(sourceProperty.Name),
+                    Path = new(sourceProperty),
                     RelativeSource = RelativeSource.TemplatedParent,
                     Mode = BindingMode.OneWay,
                 },

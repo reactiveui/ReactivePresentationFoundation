@@ -46,6 +46,8 @@ The fixture also compiles to genuine Microsoft WPF Page/BAML. The extended porta
 
 The historical frozen actor was unavailable on this machine. This check uses a newly compiled, unchanged-source Microsoft WPF Debug fixture, frozen and hashed before loader edits; it does not claim the historical binary's identity. See the [BAML receipt](../validation/GeneratedPageNames/receipts/baml185/README.md) for inputs, before/after observations and remaining scope. Arbitrary BAML records, Windows/macOS execution and complete WPF parity remain separate work.
 
+Compiled TemplateBinding now retains the exact source dependency property through a parameterized PropertyPath. A shadowing CLR property cannot redirect its reads or notifications, and the loader no longer requires a CLR wrapper for that source property. See the [identity regression receipt](../validation/GeneratedPageNames/receipts/baml-identity/README.md) for the scoped tests and unchanged-binary Linux check. Dependency-property discovery still requires the public static property field; arbitrary BAML and general attached-property discovery remain separate work.
+
 ## Allocation measurements
 
 A passive 32-child page fixture uses identical C#/XAML source with the old and new compilers. Pages without names have unchanged construction allocation. Adding registration costs 136 B for one name, 384 B for four and 2,000 B for 32 in the measured cases. Warm lookup of an existing visual name falls from 80 B to 0 B per call. Hidden-content lookup and original-key lookup after renaming become supported, and the page plus named children are collected after release.
