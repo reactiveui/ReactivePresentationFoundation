@@ -147,7 +147,10 @@
         "docs/compatibility-receipts/decorations215/",
         "src/RPF.WindowsBase/DependencyObject.ValueSource.cs",
         "src/RPF.PresentationCore/Media/TextEffect.cs",
-        "tests/RPF.Media.Tests/TextEffectNullabilityTests.cs"
+        "tests/RPF.Media.Tests/TextEffectNullabilityTests.cs",
+        "src/RPF.PresentationFramework/RichTextBox",
+        "src/RPF.PresentationFramework/TextEffectRenderSupport.cs",
+        "tests/RPF.Presentation.Tests/RichTextBoxTextEffect"
       ],
       "lastCheckpoint": {
         "commit": "dd9fc8b6162faf69871879a39586ed239310cc7d",
