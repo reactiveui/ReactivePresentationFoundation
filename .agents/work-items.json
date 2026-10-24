@@ -145,14 +145,16 @@
         "src/RPF.PresentationCore/TextDecorationMetrics.cs",
         "tests/RPF.Media.Tests/TextDecorationMetricsTests.cs",
         "docs/compatibility-receipts/decorations215/",
-        "src/RPF.WindowsBase/DependencyObject.ValueSource.cs"
+        "src/RPF.WindowsBase/DependencyObject.ValueSource.cs",
+        "src/RPF.PresentationCore/Media/TextEffect.cs",
+        "tests/RPF.Media.Tests/TextEffectNullabilityTests.cs"
       ],
       "lastCheckpoint": {
-        "commit": "dfe878fee38cfa2be726e5a659e4315ef55eba2a",
-        "summary": "All eight automatic-line baseline alignments render with source-aware scope resets and first zero-baseline publication",
-        "tests": "Strict Debug net10 WB/Core/PF/Skia and affected test builds zero warnings/errors.47 new cases pass; final disjoint PF1971\u002B297\u002B19 Media65 Skia138=2490 pass zero failed/skipped. Exact commands/classes and stdout docs/compatibility-receipts/decorations215/baseline228/. JIT/linux-x64 Native AOT probe PASS;3IL2104 assembly warnings retained.",
-        "nextActions": "Next implement TextBlock TextEffects: audit232 finds per-run collection (not ancestor concatenation), collection-order transform then clip pushes around glyphs only, last nonnull foreground wins; split shaping at half-open effect boundaries. Verify ComplexLine CP/symbol offsets, inlineUI/background/decor exclusion against pinned WPF4726a1. Then explicit LineHeight/LineStackingStrategy, editor baseline snapshot preservation, TextFormatter/bidi/fallback metrics and Windows oracle. Keep task partial; full WPF/AOT parity remains incomplete.",
-        "recordedUtc": "2026-10-24T06:02:28.4799605\u002B00:00",
+        "commit": "db00612c674e9910c02b1ef4419315c0c923f642",
+        "summary": "Symbol-aware TextBlock TextEffects rendering implemented",
+        "tests": "Strict net10 PF/Skia and affected test builds zero warnings/errors;34 new unit and5 new pixel cases pass; final disjoint PF1971\u002B331\u002B19 Media65 Skia143=2529 pass zero failed/skipped. Exact filters/stdout docs/compatibility-receipts/decorations215/effects233/. JIT/linux-x64 native probe PASS with3IL2104 warnings. Five effect types and TextBlock.TextEffects decoded declarations match WPF10.0.13; decoder excludes nullable attributes.",
+        "nextActions": "Next audit/correct TextEffect legacy nullable annotations against reference metadata. Then RichTextBox effect rendering with FlowDocument symbols; explicit LineHeight/LineStackingStrategy and editor baseline snapshots. Full TextFormatter/bidi/fallback and surrogate-split/overflow Windows oracle remain; keep overall task partial.",
+        "recordedUtc": "2026-10-24T06:21:38.7590063\u002B00:00",
         "owner": "codex-text200-20261024"
       }
     },
