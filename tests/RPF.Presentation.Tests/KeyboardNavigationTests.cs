@@ -7,6 +7,7 @@ namespace RPF.Presentation.Tests;
 
 /// <summary>Verifies portable WPF-compatible keyboard navigation.</summary>
 [NotInParallel]
+[TUnit.Core.Executors.TestExecutor<DispatcherTestExecutor>]
 public sealed class KeyboardNavigationTests
 {
     /// <summary>The negative index selected first.</summary>
@@ -50,6 +51,22 @@ public sealed class KeyboardNavigationTests
 
     /// <summary>An undefined navigation direction.</summary>
     private const FocusNavigationDirection InvalidDirection = (FocusNavigationDirection)99;
+
+    /// <summary>Keeps keyboard state on its owner thread across asynchronous assertions.</summary>
+    /// <returns>A task representing the asynchronous assertions.</returns>
+    [Test]
+    public async Task AsynchronousContinuationsRetainKeyboardOwnerThread()
+    {
+        var ownerThread = Environment.CurrentManagedThreadId;
+        var button = new Button();
+        _ = button.Focus();
+        await Task.Yield();
+        var resumedThread = Environment.CurrentManagedThreadId;
+        var focused = Keyboard.FocusedElement;
+
+        await Assert.That(resumedThread).IsEqualTo(ownerThread);
+        await Assert.That(focused).IsSameReferenceAs(button);
+    }
 
     /// <summary>Control aliases and framework defaults retain the native dependency-property identities.</summary>
     /// <returns>A task representing the asynchronous assertions.</returns>

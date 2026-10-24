@@ -1,8 +1,0 @@
-{
-  "scope": "44 named portable canonical public-call cases in case-list.txt",
-  "nativeOrPlatformErrorRows": 0,
-  "processTimeouts": 0,
-  "readBoundsReached": 0,
-  "claim": "No native/platform block was observed in this bounded corpus. Native WPF object graphs were not exercised.",
-  "rawEvidence": "cases/*.json, cases/*.stderr, process-exits.tsv"
-}

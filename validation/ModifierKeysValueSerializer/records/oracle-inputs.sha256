@@ -1,6 +1,0 @@
-1bbb63072d40ee2c40792b20866742fed08283ef5484b1e344c4f24c3caac713  artifacts/reference-extension-oracle/WindowsBase.dll
-dba0b135a53a2c7381bc36ad4d714ff4ecd88713127cdb2040b9d455ec921c48  artifacts/reference-extension-oracle/System.Xaml.dll
-f1d0d54f72c01996d00c3b2705af5a43640e011b109b058430995c44c58a732c  /workspace/toolchains/nuget/microsoft.windowsdesktop.app.ref/10.0.13/ref/net10.0/WindowsBase.dll
-84ed34ca62f1121c29d608f5907648a06150f24037b054db562f6b9ec013990f  /workspace/toolchains/nuget/microsoft.windowsdesktop.app.ref/10.0.13/ref/net10.0/System.Xaml.dll
-8be6f902351eedb7dbd827ad5c174c6462175550eaa18efa045bb7d1afdfbbbe  validation/ModifierKeysValueSerializer/Genuine/bin/Release/net10.0/ModifierKeysValueSerializer.Genuine.dll
-158eb0b36448d126e83701938e1da4378af6846ba89424cfd829871fdc396e5d  validation/ModifierKeysValueSerializer/Genuine/bin/Release/net10.0/ModifierKeysValueSerializer.Genuine.pdb

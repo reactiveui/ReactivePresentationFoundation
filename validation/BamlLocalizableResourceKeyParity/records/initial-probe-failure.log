@@ -1,2 +1,0 @@
-Initial genuine probe failed with KeyNotFoundException in Caller.Observe: the caller assumed "C, A" and "C,A" were equal dictionary keys. This assumption was removed; the final caller retains TryGetValue's actual result. No observation rows were dropped or hashes normalized.
-Second initial genuine probe reached serialization but failed System.Text.Json anonymous constructor binding because uid and Uid differed only by casing. The final caller uses inputUid/inputClass/inputProperty. All original cases retained.

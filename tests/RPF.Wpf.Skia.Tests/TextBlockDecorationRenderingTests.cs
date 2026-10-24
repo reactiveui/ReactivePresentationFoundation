@@ -100,6 +100,8 @@ public sealed class TextBlockDecorationRenderingTests
         using var bitmap = Render(target);
         var text = Format(Source);
         var metrics = ReadMetrics();
+        await Assert.That(run.FontFamily.Source).IsEqualTo(FontName);
+        await Assert.That(run.FontSize).IsEqualTo(FontSize);
         var top = text.Baseline + metrics.UnderlinePosition - (metrics.UnderlineThickness / CenterDivisor);
         await AssertPixelBox(bitmap, SKColors.Red, new(0, top, text.Width, metrics.UnderlineThickness));
         await AssertPixelBox(bitmap, SKColors.Blue, new(0, top + BandSpacing, text.Width, metrics.UnderlineThickness));
@@ -129,6 +131,26 @@ public sealed class TextBlockDecorationRenderingTests
         await Assert.That(FindPixels(after, SKColors.Blue).Count).IsEqualTo(0);
         await AssertPixelBox(after, SKColors.Red, new(0, center + ChangedOffset - (Thickness / CenterDivisor), text.Width, Thickness));
         await Assert.That(pen.Thickness).IsEqualTo(Thickness);
+    }
+
+    /// <summary>Rejects neighboring strokes whose antialiased fringes differ by only one channel byte.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task NearWhiteFringesRetainTheirForegroundIdentity()
+    {
+        const byte FringeChannel = byte.MaxValue - 1;
+        SKColor redFringe = new(byte.MaxValue, FringeChannel, FringeChannel);
+        SKColor blueFringe = new(FringeChannel, FringeChannel, byte.MaxValue);
+        SKColor greenFringe = new(FringeChannel, byte.MaxValue, FringeChannel);
+        await Assert.That(GetColorCoverage(redFringe, SKColors.Red)).IsGreaterThan(0);
+        await Assert.That(GetColorCoverage(blueFringe, SKColors.Blue)).IsGreaterThan(0);
+        await Assert.That(GetColorCoverage(greenFringe, SKColors.Green)).IsGreaterThan(0);
+        await Assert.That(GetColorCoverage(blueFringe, SKColors.Red)).IsEqualTo(0);
+        await Assert.That(GetColorCoverage(greenFringe, SKColors.Red)).IsEqualTo(0);
+        await Assert.That(GetColorCoverage(redFringe, SKColors.Blue)).IsEqualTo(0);
+        await Assert.That(GetColorCoverage(greenFringe, SKColors.Blue)).IsEqualTo(0);
+        await Assert.That(GetColorCoverage(redFringe, SKColors.Green)).IsEqualTo(0);
+        await Assert.That(GetColorCoverage(blueFringe, SKColors.Green)).IsEqualTo(0);
     }
 
     /// <summary>Creates an independent formatted descriptor for expected advances and baseline.</summary>
@@ -220,7 +242,7 @@ public sealed class TextBlockDecorationRenderingTests
     private static double GetColorCoverage(SKColor pixel, SKColor color)
     {
         var darkest = Math.Min(color.Red, Math.Min(color.Green, color.Blue));
-        if (darkest == byte.MaxValue || pixel.Alpha != byte.MaxValue)
+        if (darkest == byte.MaxValue || pixel.Alpha != byte.MaxValue || !MatchesInvariantChannels(pixel, color))
         {
             return 0;
         }
@@ -242,11 +264,22 @@ public sealed class TextBlockDecorationRenderingTests
             : 0;
     }
 
-    /// <summary>Allows only the byte rounding inherent in a composited channel.</summary>
+    /// <summary>Requires equal foreground channels to remain equal after white compositing.</summary>
+    /// <param name="pixel">The composited pixel.</param>
+    /// <param name="color">The expected foreground.</param>
+    /// <returns>Whether all equal-channel invariants hold.</returns>
+    private static bool MatchesInvariantChannels(SKColor pixel, SKColor color) =>
+        (color.Red != color.Green || pixel.Red == pixel.Green)
+        && (color.Red != color.Blue || pixel.Red == pixel.Blue)
+        && (color.Green != color.Blue || pixel.Green == pixel.Blue);
+
+    /// <summary>Preserves invariant white channels and allows byte rounding only in varying channels.</summary>
     /// <param name="actual">The measured channel.</param>
     /// <param name="foreground">The stroke's channel.</param>
     /// <param name="coverage">The recovered coverage.</param>
     /// <returns>Whether the channel matches the same foreground blend.</returns>
     private static bool MatchesColorChannel(byte actual, byte foreground, double coverage) =>
-        Math.Abs(actual - (byte.MaxValue - ((byte.MaxValue - foreground) * coverage))) <= 1;
+        foreground == byte.MaxValue
+            ? actual == byte.MaxValue
+            : Math.Abs(actual - (byte.MaxValue - ((byte.MaxValue - foreground) * coverage))) <= 1;
 }

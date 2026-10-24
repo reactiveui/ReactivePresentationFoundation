@@ -1,5 +1,0 @@
-{
-  "canonical": {"assembly":"PresentationFramework", "version":"10.0.13", "scope":"Public/protected declarations, constructor-aware attribute metadata and effective nullability"},
-  "genuineRuntime": {"path":"artifacts/resource-reference-exception/oracle/PresentationFramework.dll", "version":"10.0.12", "scope":"Public typed canonical-reference caller; no dependency substitution; no private reflection"},
-  "sourceGuidance": {"tag":"v10.0.0", "license":"MIT", "sourceUrl":"https://raw.githubusercontent.com/dotnet/wpf/v10.0.0/src/Microsoft.DotNet.Wpf/src/PresentationFramework/System/Windows/NullableBoolConverter.cs", "licenseUrl":"https://raw.githubusercontent.com/dotnet/wpf/v10.0.0/LICENSE.TXT", "scope":"Public MIT C# implementation guidance; does not replace genuine runtime observations"}
-}

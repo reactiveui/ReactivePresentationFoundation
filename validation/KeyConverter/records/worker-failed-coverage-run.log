@@ -1,6 +1,0 @@
-Unhandled exception. System.InvalidOperationException: coverage-gate: Lines: 67/67; branches: 163/181; minimum: 98%; FAIL
-/workspace/ReactivePresentationFoundation/validation/KeyConverter/records/worker/product-coverage-receipt.json
-
-   at Program.<<Main>$>g__Require|0_8(Boolean value, String message) in /workspace/ReactivePresentationFoundation/validation/KeyConverter/Verify/Program.cs:line 97
-   at Program.<>c__DisplayClass0_0.<<Main>$>g__Run|3(String name, String[] arguments, String stdoutFile) in /workspace/ReactivePresentationFoundation/validation/KeyConverter/Verify/Program.cs:line 91
-   at Program.<Main>$(String[] args) in /workspace/ReactivePresentationFoundation/validation/KeyConverter/Verify/Program.cs:line 69

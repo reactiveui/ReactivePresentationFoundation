@@ -1,1 +1,0 @@
-PASS exact public/protected metadata including ctor-aware attributes, NRT, flags, parameters, interfaces.

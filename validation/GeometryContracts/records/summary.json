@@ -1,8 +1,0 @@
-{
-  "scope": "Public managed geometry calls compiled against official references; portable managed Linux paths only",
-  "officialRecords": 422,
-  "candidateRecords": 422,
-  "exactOrderedMatches": 422,
-  "differences": 0,
-  "formattingOutputsAndTraceByteIdentical": true
-}

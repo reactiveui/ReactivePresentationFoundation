@@ -1,1 +1,0 @@
-{"passed":true,"scope":"Complete selected public/protected declarations, constructor-aware attributes, effective recursive nullability, modifiers, names, flags and defaults. Only the physical RPF.WindowsBase owner identity is normalized to canonical WindowsBase; physical identities remain in the evidence."}

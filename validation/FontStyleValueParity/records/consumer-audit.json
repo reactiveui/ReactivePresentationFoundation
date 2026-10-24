@@ -1,6 +1,0 @@
-{
-  "nativeRustMatches": 0,
-  "pInvokeInteropMatches": 0,
-  "managedConsumers": "Retained managed-consumers.txt. Typeface stores FontStyle as a managed property. Skia maps Normal versus non-Normal via equality; source compiler and document codecs refer to the named FontStyles properties. No byte or raw integer bridge was identified, so swapping internal Italic/Oblique codes preserves symbolic use while correcting hashes and layout.",
-  "additionalProductEdits": false
-}

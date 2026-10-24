@@ -1,3 +1,0 @@
-Unhandled exception. System.IO.InvalidDataException: Candidate changed after sealing: WindowsBase.dll
-   at ClosureGuard.Seal(String candidate) in /tmp/text-tab-caller-v2345/CallerHost/ClosureGuard.cs:line 50
-   at Program.<Main>$(String[] args) in /tmp/text-tab-caller-v2345/CallerHost/Program.cs:line 16

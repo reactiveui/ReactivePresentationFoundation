@@ -1,5 +1,0 @@
-42a2ea8057eb03957bdc53fb12f9824a2570c55dbcf6111f37fb7dc4bbfab448  validation/ApiBaselineV134/capture/references/System.Windows.Controls.Ribbon.dll
-42a2ea8057eb03957bdc53fb12f9824a2570c55dbcf6111f37fb7dc4bbfab448  /workspace/toolchains/nuget/microsoft.windowsdesktop.app.ref/10.0.13/ref/net10.0/System.Windows.Controls.Ribbon.dll
-66c74f2de89c9a92b4534ab9fb4e600537b9fcd819a88b921f70d795e64ba20f  /workspace/toolchains/nuget/microsoft.windowsdesktop.app.ref/10.0.13/ref/net10.0/System.Windows.Controls.Ribbon.xml
-892f63a39fbc2894bb92458b8541d96e0f53813991684b11d51263bfc60088fa  artifacts/resource-reference-exception/oracle/System.Windows.Controls.Ribbon.dll
-68bce56d2402969d82ac77fbd2b2a54f55fda86ea060366e6ddb832353dab80a  artifacts/reference-extension-oracle/microsoft.windowsdesktop.app.runtime.win-x64.10.0.12.nupkg

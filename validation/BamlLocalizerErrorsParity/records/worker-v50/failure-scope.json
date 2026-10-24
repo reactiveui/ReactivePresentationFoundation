@@ -1,1 +1,0 @@
-{"status":"Preserved failed precollection attempt; not acceptance","failure":"Recursive runner MVID reader encountered native DLL with no managed metadata. Fixed nullable MVID for native DLLs while preserving raw hash pins.","acceptance":"../worker-v50b/verification.json","productSourceChanged":false}

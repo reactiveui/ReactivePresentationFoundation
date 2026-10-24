@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for full license information.
 using System.Windows.Automation.Peers;
 using RPF.Accessibility.Mirror;
+using TUnit.Core.Enums;
 using Tmds.DBus.Protocol;
 
 namespace RPF.Linux.AtSpi.Tests;
@@ -38,6 +39,7 @@ public sealed class BridgeTests
     /// <summary>A screen reader walks the tree, reads properties and text, and acts on a control.</summary>
     /// <returns>The assertion task.</returns>
     [Test]
+    [RunOn(OS.Linux)]
     public async Task ClientCanWalkReadAndActOnTheTree()
     {
         using var daemon = await PrivateDaemon.StartAsync();
@@ -77,6 +79,7 @@ public sealed class BridgeTests
     /// <summary>Routing and answering a request allocates nothing on the thread that serves it.</summary>
     /// <returns>The assertion task.</returns>
     [Test]
+    [RunOn(OS.Linux)]
     public async Task AnsweringARequestAllocatesNothingOnTheServingThread()
     {
         using var daemon = await PrivateDaemon.StartAsync();
@@ -133,6 +136,7 @@ public sealed class BridgeTests
     /// <summary>A request for a node that is gone gets the unknown object error instead of another node.</summary>
     /// <returns>The assertion task.</returns>
     [Test]
+    [RunOn(OS.Linux)]
     public async Task UnknownPathGetsAnError()
     {
         using var daemon = await PrivateDaemon.StartAsync();

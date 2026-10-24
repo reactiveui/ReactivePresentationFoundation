@@ -10,10 +10,10 @@ internal static partial class NativeMethods
     /// <param name="handle">The session handle.</param>
     /// <param name="focused">The Boolean focus word.</param>
     /// <returns>The native status.</returns>
-    [LibraryImport("rpf_servo", EntryPoint = "rpf_servo_set_focus")]
-    [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
-    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
-    internal static partial int SetFocus(ulong handle, uint focused);
+    internal static int SetFocus(ulong handle, uint focused)
+    {
+        return Engine.Adapter.SetFocus(handle, focused);
+    }
 
     /// <summary>Calls rpf_servo_pointer.</summary>
     /// <param name="handle">The session handle.</param>
@@ -22,10 +22,10 @@ internal static partial class NativeMethods
     /// <param name="x">The viewport horizontal position.</param>
     /// <param name="y">The viewport vertical position.</param>
     /// <returns>The native status.</returns>
-    [LibraryImport("rpf_servo", EntryPoint = "rpf_servo_pointer")]
-    [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
-    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
-    internal static partial int Pointer(ulong handle, uint action, int button, double x, double y);
+    internal static int Pointer(ulong handle, uint action, int button, double x, double y)
+    {
+        return Engine.Adapter.Pointer(handle, action, button, x, y);
+    }
 
     /// <summary>Calls rpf_servo_wheel.</summary>
     /// <param name="handle">The session handle.</param>
@@ -35,19 +35,19 @@ internal static partial class NativeMethods
     /// <param name="deltaY">The vertical movement.</param>
     /// <param name="mode">The movement unit.</param>
     /// <returns>The native status.</returns>
-    [LibraryImport("rpf_servo", EntryPoint = "rpf_servo_wheel")]
-    [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
-    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
-    internal static partial int Wheel(ulong handle, double x, double y, double deltaX, double deltaY, uint mode);
+    internal static int Wheel(ulong handle, double x, double y, double deltaX, double deltaY, uint mode)
+    {
+        return Engine.Adapter.Wheel(handle, x, y, deltaX, deltaY, mode);
+    }
 
     /// <summary>Calls rpf_servo_keyboard.</summary>
     /// <param name="handle">The session handle.</param>
     /// <param name="packet">The borrowed keyboard packet.</param>
     /// <returns>The native status.</returns>
-    [LibraryImport("rpf_servo", EntryPoint = "rpf_servo_keyboard")]
-    [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
-    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
-    internal static unsafe partial int Keyboard(ulong handle, NativeKeyboardInput* packet);
+    internal static unsafe int Keyboard(ulong handle, NativeKeyboardInput* packet)
+    {
+        return Engine.Adapter.Keyboard(handle, packet);
+    }
 
     /// <summary>Calls rpf_servo_composition.</summary>
     /// <param name="handle">The session handle.</param>
@@ -55,8 +55,8 @@ internal static partial class NativeMethods
     /// <param name="text">The borrowed UTF-8 text buffer.</param>
     /// <param name="length">The text byte count.</param>
     /// <returns>The native status.</returns>
-    [LibraryImport("rpf_servo", EntryPoint = "rpf_servo_composition")]
-    [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
-    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
-    internal static unsafe partial int Composition(ulong handle, uint state, byte* text, nuint length);
+    internal static unsafe int Composition(ulong handle, uint state, byte* text, nuint length)
+    {
+        return Engine.Adapter.Composition(handle, state, text, length);
+    }
 }

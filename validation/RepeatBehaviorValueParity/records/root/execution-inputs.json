@@ -1,8 +1,0 @@
-{
-  "actor": "/workspace/ReactivePresentationFoundation/artifacts/duration-repeat-composed-v9/actor",
-  "loadedProduct": "/workspace/ReactivePresentationFoundation/validation/RepeatBehaviorValueParity/FocusedTests/bin/Release/net10.0/PresentationCore.dll",
-  "productMvid": "050800ad-6e78-4ec7-bc36-75f7c89428e0",
-  "callerMvid": "46c225ca-678a-487a-82d7-ed62ac9a2d1b",
-  "callerHash": "315c3b5f4deb7a7e1687341ebc89a49110144d8af431f6a0c045c081014fd94d",
-  "runtimeOracleClaim": false
-}

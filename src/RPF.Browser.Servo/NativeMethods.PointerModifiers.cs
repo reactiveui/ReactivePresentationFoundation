@@ -14,10 +14,10 @@ internal static partial class NativeMethods
     /// <param name="y">The y packet value.</param>
     /// <param name="modifiers">The modifiers packet value.</param>
     /// <returns>The native status.</returns>
-    [LibraryImport("rpf_servo", EntryPoint = "rpf_servo_pointer_with_modifiers")]
-    [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
-    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
-    internal static partial int PointerWithModifiers(ulong handle, uint action, int button, double x, double y, uint modifiers);
+    internal static int PointerWithModifiers(ulong handle, uint action, int button, double x, double y, uint modifiers)
+    {
+        return Engine.Adapter.PointerWithModifiers(handle, action, button, x, y, modifiers);
+    }
 
     /// <summary>Calls rpf_servo_wheel_with_modifiers.</summary>
     /// <param name="handle">The handle packet value.</param>
@@ -28,8 +28,8 @@ internal static partial class NativeMethods
     /// <param name="mode">The mode packet value.</param>
     /// <param name="modifiers">The modifiers packet value.</param>
     /// <returns>The native status.</returns>
-    [LibraryImport("rpf_servo", EntryPoint = "rpf_servo_wheel_with_modifiers")]
-    [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
-    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
-    internal static partial int WheelWithModifiers(ulong handle, double x, double y, double deltaX, double deltaY, uint mode, uint modifiers);
+    internal static int WheelWithModifiers(ulong handle, double x, double y, double deltaX, double deltaY, uint mode, uint modifiers)
+    {
+        return Engine.Adapter.WheelWithModifiers(handle, x, y, deltaX, deltaY, mode, modifiers);
+    }
 }

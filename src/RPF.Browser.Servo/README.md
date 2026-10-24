@@ -1,6 +1,6 @@
 # RPF.Browser.Servo
 
-Portable WebBrowser provider for an externally deployed Servo engine. The repository contains no native code; the engine and its `rpf_servo` adapter library are built and deployed outside it. RPF.Sdk selects this provider for portable WPF executable projects by default. Set `RPFEnableWebBrowser` to `false` to omit the reference and automatic registration.
+Portable WebBrowser provider for an externally deployed Servo engine. The repository contains a managed C# bridge; the compatible Servo engine and its dependencies are built and deployed separately. RPF.Sdk selects this provider for portable WPF executable projects by default. Set `RPFEnableWebBrowser` to `false` to omit the reference and automatic registration.
 
 Factory registration does not load native libraries. Creating a WebBrowser backend resolves the engine from `RPF_SERVO_ENGINE_PATH` (an absolute file path), then `runtimes/<current-rid>/native/<engine-library>` under the application directory, then beside the application. The engine filename is `libservo_capi.so` on Linux, `servo_capi.dll` on Windows, or `libservo_capi.dylib` on macOS. Missing engines produce a deployment diagnostic.
 
@@ -24,6 +24,12 @@ Portable alert/confirm/prompt callbacks are verified in Linux genuine-engine gat
 
 Handlers execute synchronously on the owning thread during normal pumping and `InvokeScript`. They must not reenter, navigate, pump, evaluate scripts, dispose the same browser, close its owner or an ancestor, or request application/dispatcher shutdown. Handler failures cancel the current dialog before propagation. Presenter time is excluded from synchronous script deadlines. A null handler acknowledges alerts and cancels confirms/prompts; it does not present a default graphical dialog. Each native view has a bounded queue of sixteen requests and a 1 MiB packet/answer limit. Navigation or disposal retires old responders. The low-level session also exposes `DialogHandlingStates` through RPF's ReactiveUI.Primitives-backed property store.
 
-This capability requires the new optional dialog engine exports and an updated first-party adapter. It does not implement file pickers, permission prompts, authentication UI, a portable COM scripting object or complete browser dialog conformance.
+This capability requires the optional dialog engine exports consumed by the managed bridge. It does not implement file pickers, permission prompts, authentication UI, a portable COM scripting object or complete browser dialog conformance.
 
 This is an incomplete browser integration. Validate navigation, rendering, input, scripting, and security requirements against your actual deployment. It does not provide Internet Explorer COM compatibility or a general guarantee of WPF WebBrowser parity.
+
+The dedicated [Native AOT smoke test](../../tests/RPF.Browser.Servo.Engine.Tests/AotSmoke/README.md) has been published and executed against the real Linux x64 engine on .NET 10 and .NET 11. It verifies rendered pixels, Unicode and embedded-NUL script callbacks, and frame ownership after deterministic view and runtime destruction. This is scoped evidence for the managed bridge; network navigation and broader browser conformance require their integration gates.
+
+The provider calls the external Servo engine directly through its managed C# bridge. Deploy the compatible engine library and pass its absolute path; a separate `rpf_servo` adapter library is not required. The bridge keeps validated engine modules resident, owns each view and its buffers on the creating thread, and isolates unmanaged callback failures in the owner-thread mailbox.
+
+Dispose every `ServoBrowserSession` on its creating thread, then call `ServoBrowserSession.ShutdownCurrentThreadRuntime()` on that same thread before it exits. Runtime shutdown rejects live views and prevents restarting that engine runtime. The provider does not run native resource destruction from a managed finalizer or promise cleanup of abandoned owner threads. The application browser runtime lifetime and engine test teardown perform this deterministic shutdown.

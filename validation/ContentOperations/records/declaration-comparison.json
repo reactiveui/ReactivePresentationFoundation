@@ -1,7 +1,0 @@
-{
-  "passed": true,
-  "reference": "reference-metadata.json",
-  "module": "module-metadata.json",
-  "actualProduct": "product-metadata.json",
-  "scope": "ContentOperations public declaration flags, class attributes, constructors, methods, parameter names/types/flags/default-presence, return types and effective read/write NullabilityInfoContext states. Both bytewise serialized metadata comparisons produced empty diffs."
-}

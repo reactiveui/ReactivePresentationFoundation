@@ -27,6 +27,9 @@ internal sealed class XdgSurface : WaylandObject
     /// <summary>The configure event opcode.</summary>
     private const int ConfigureEvent = 0;
 
+    /// <summary>Whether the destructor has been sent, so queued events cannot issue more requests.</summary>
+    private bool _destroyed;
+
     /// <summary>Initializes a new instance of the <see cref="XdgSurface"/> class.</summary>
     /// <param name="connection">The owning connection.</param>
     internal XdgSurface(WaylandConnection connection)
@@ -92,6 +95,13 @@ internal sealed class XdgSurface : WaylandObject
     /// <summary>Destroys the xdg surface.</summary>
     internal void Destroy()
     {
+        if (_destroyed)
+        {
+            return;
+        }
+
+        _destroyed = true;
+        Configured = null;
         var writer = Request(DestroyRequest);
         writer.End();
     }
@@ -99,7 +109,7 @@ internal sealed class XdgSurface : WaylandObject
     /// <inheritdoc />
     internal override void Dispatch(int opcode, ref WireReader body)
     {
-        if (opcode != ConfigureEvent)
+        if (_destroyed || opcode != ConfigureEvent)
         {
             return;
         }

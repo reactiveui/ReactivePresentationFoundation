@@ -1,8 +1,0 @@
-{
-  "passed": true,
-  "selected": 52,
-  "blocked": 52,
-  "expected": "validation/BooleanToVisibilityConverter/records/genuine-matching-runtime-nonenum.json",
-  "actual": "validation/BooleanToVisibilityConverter/records/actual-public-probe.json",
-  "scope": "Only successful public observations from the fully matching official runtime; blocked native observations excluded explicitly"
-}

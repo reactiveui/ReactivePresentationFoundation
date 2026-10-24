@@ -1,1 +1,0 @@
-{"status":"preliminary-identity-limited","reason":"First worker receipts independently bound PresentationCore but only shell-checked original canonical caller SHA; copied canonical caller and dependent modules were not independently bound by original/copy byte comparison plus runtime path/MVID assertions. Preserve the original receipts; superseded for acceptance by worker-v11."}

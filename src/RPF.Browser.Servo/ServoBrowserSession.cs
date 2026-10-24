@@ -92,7 +92,7 @@ public sealed partial class ServoBrowserSession : IDisposable
 
         ValidateDimension(width, nameof(width));
         ValidateDimension(height, nameof(height));
-        if (NativeMethods.AbiVersion() != AbiVersion || NativeMethods.EventSize() != EventPacketSize || Marshal.SizeOf<NativeEvent>() != EventPacketSize)
+        if (NativeMethods.AbiVersion != AbiVersion || NativeMethods.EventSize() != EventPacketSize || Marshal.SizeOf<NativeEvent>() != EventPacketSize)
         {
             throw new NotSupportedException("The Servo adapter ABI must be version 1 with 32-byte event packets.");
         }

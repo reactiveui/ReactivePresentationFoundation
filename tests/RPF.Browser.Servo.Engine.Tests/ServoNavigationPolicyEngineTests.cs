@@ -122,15 +122,26 @@ public sealed class ServoNavigationPolicyEngineTests
         var port = ((System.Net.IPEndPoint)listener.LocalEndpoint).Port;
         var uri = new Uri($"http://127.0.0.1:{port}/native-headers");
         var navigation = ServoEngineThread.InvokeAsync(() => LoadHeaderPage(uri));
+        string request;
         try
         {
-            var request = await CaptureRequest(listener, cancellationToken);
-            return (await navigation, request, uri);
+            request = await CaptureRequest(listener, cancellationToken);
         }
-        finally
+        catch (Exception requestFailure)
         {
-            _ = await navigation;
+            try
+            {
+                _ = await navigation;
+            }
+            catch (Exception navigationFailure)
+            {
+                throw new AggregateException("The HTTP fixture and native navigation both failed.", requestFailure, navigationFailure);
+            }
+
+            throw;
         }
+
+        return (await navigation, request, uri);
     }
 
     /// <summary>Loads the fixture through the engine request-header API.</summary>
@@ -148,7 +159,15 @@ public sealed class ServoNavigationPolicyEngineTests
         };
         backend.Navigate(new(uri, "_self", null, "X-Rpf-Native: first\r\nX-Rpf-Native: second\r\n"));
         PumpUntil(backend, () => completions != 0);
-        return (completedUri, backend.InvokeScript(ScriptFunction, []), completions);
+        try
+        {
+            return (completedUri, backend.InvokeScript(ScriptFunction, []), completions);
+        }
+        catch (InvalidOperationException exception)
+        {
+            var document = backend.InvokeScript("eval", ["document.title+' '+document.body.innerText"]);
+            throw new InvalidOperationException($"The completed engine document at {completedUri} did not expose its fixture script: {document}", exception);
+        }
     }
 
     /// <summary>Creates an independently owned frontend browser backend.</summary>

@@ -69,7 +69,8 @@ internal static class InspectPackages
             "RPF.Input.Manipulations",
             "RPF.WindowsBase.Facade", "RPF.System.Xaml", "RPF.Baml", "RPF.Wpf.Compatibility",
             "RPF.Rendering", "RPF.Rendering.Skia", "RPF.Native",
-            "RPF.Wpf.Skia", "RPF.Platform.Input", "RPF.Platform", "RPF.Wayland", "RPF.Platform.Linux", "RPF.Linux.DBus", "RPF.Accessibility", "RPF.Linux.AtSpi", "RPF.Media", "RPF.Viewport", "RPF.Browser.Servo", SdkPackageId,
+            "RPF.Wpf.Skia", "RPF.Platform.Input", "RPF.Gpu", "RPF.Platform", "RPF.Wayland", "RPF.Platform.Linux", "RPF.Linux.DBus",
+            "RPF.Accessibility", "RPF.Linux.AtSpi", "RPF.Media", "RPF.Viewport", "RPF.Browser.Servo", SdkPackageId,
         ];
 
         /// <summary>Validates package identities, metadata, framework assets, and payloads.</summary>

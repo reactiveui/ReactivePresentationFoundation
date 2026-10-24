@@ -38,6 +38,7 @@ public static class PackageProjectMap
         "RPF.Native",
         "RPF.Wpf.Skia",
         "RPF.Platform.Input",
+        "RPF.Gpu",
         "RPF.Platform",
         "RPF.Wayland",
         "RPF.Platform.Linux",

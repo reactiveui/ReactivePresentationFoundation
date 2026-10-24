@@ -1,6 +1,6 @@
 # Browser backend investigation
 
-RPF now has a partial portable `WebBrowser` implementation with a C# frontend and independently written adapter around the external Servo engine. The adapter now uses Native AOT C#; the dated Linux evidence below was collected with the original Rust adapter. Linux evidence includes rendering, input, navigation, primitive scripting, independent views, retained tabs and popup adoption. Native Windows builds continue to use Microsoft WPF. See the [current completion assessment](browser-compatibility.md) and [provider deployment guide](../src/RPF.Browser.Servo/README.md) for verified behavior, deployment requirements and remaining gaps.
+RPF has a partial portable `WebBrowser` implementation with a C# frontend and an independently written C# bridge around the external Servo engine. The current bridge lives in `src/RPF.Browser.Servo`; it calls the compatible engine C API directly and requires no separate `rpf_servo` adapter library or native cleanup shim. Genuine-engine execution and strict Native AOT probes passed on Linux x64 for .NET 10 and 11; see the [current validation receipt](../validation/current/linux.md). The investigation below records earlier Rust-adapter revisions. Native Windows builds continue to use Microsoft WPF. See the [current completion assessment](browser-compatibility.md) and [provider deployment guide](../src/RPF.Browser.Servo/README.md) for behavior, deployment requirements and remaining gaps.
 
 ## Historical investigation — 13 October 2026
 

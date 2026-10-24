@@ -1,6 +1,0 @@
-{
-  "Pass": false,
-  "Failures": [
-    "public-protected contract differs"
-  ]
-}

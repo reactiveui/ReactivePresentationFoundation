@@ -37,18 +37,19 @@ public sealed partial class ServoBrowserSession
                 {
                     fixed (byte* bodyPointer = body.Span)
                     {
-                        ThrowIfFailed(NativeMethods.LoadTargetNavigation(
-                            _handle,
-                            uriPointer,
-                            (nuint)uri.Length,
-                            targetPointer,
-                            (nuint)target.Length,
-                            headersPointer,
-                            (nuint)headers.Length,
-                            bodyPointer,
-                            (nuint)body.Length,
-                            request.PostData is null ? 0U : 1U,
-                            requestId));
+                        ThrowIfFailed(NativeMethods.LoadTargetNavigation(_handle, new TargetNavigationInput
+                        {
+                            Url = uriPointer,
+                            UrlLength = (nuint)uri.Length,
+                            Target = targetPointer,
+                            TargetLength = (nuint)target.Length,
+                            Headers = headersPointer,
+                            HeadersLength = (nuint)headers.Length,
+                            Body = bodyPointer,
+                            BodyLength = (nuint)body.Length,
+                            BodyPresent = request.PostData is null ? 0U : 1U,
+                            RequestId = requestId,
+                        }));
                     }
                 }
             }

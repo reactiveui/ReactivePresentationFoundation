@@ -1,8 +1,0 @@
-{
-  "passed": true,
-  "selected": 144,
-  "blocked": 0,
-  "expected": "validation/BooleanToVisibilityConverter/records/genuine-pf-substituted-dependencies.json",
-  "actual": "validation/BooleanToVisibilityConverter/records/actual-public-probe.json",
-  "scope": "Unchanged independently authored public probe observations; dependency substitution retained in source records"
-}

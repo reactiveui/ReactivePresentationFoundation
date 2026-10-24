@@ -1,9 +1,0 @@
-{
-  "originalSha256": "5cc28f872f2088d1afff7a50352bbd0d27f1de6cbcbc8c178bdb3d40bd260111",
-  "newSha256": "d799962ab3c99cb3c323ea65ddce3b9d6c3d6a8629d5c34e8c6d953bb8ab3852",
-  "onlyErrorHelperChanged": true,
-  "portableTypesUnchanged": true,
-  "oldError": "    static object Error(Exception e) =\u003E new { type = e.GetType().FullName, param = (e as ArgumentException)?.ParamName, e.Message, line = (e as XamlException)?.LineNumber, position = (e as XamlException)?.LinePosition, raw = e.ToString() };",
-  "newError": "    static object Error(Exception e) =\u003E new { type = e.GetType().FullName, param = (e as ArgumentException)?.ParamName, e.Message, line = (e as XamlException)?.LineNumber, position = (e as XamlException)?.LinePosition, raw = e.ToString(), HResult = e.HResult, inner = e.InnerException is null ? null : Error(e.InnerException) };",
-  "scope": "Only OWN Error helper gains HResult and recursive typed inner; all operations and line counts unchanged."
-}

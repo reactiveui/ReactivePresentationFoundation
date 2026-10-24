@@ -30,7 +30,7 @@ public sealed class ReleaseTests
         "RPF.UIAutomationClient", "RPF.UIAutomationProvider", "RPF.ReachFramework", "RPF.System.Printing",
         "RPF.Input.Manipulations",
         "RPF.Wpf.Compatibility", "RPF.Rendering", "RPF.Rendering.Skia", "RPF.Native", "RPF.Wpf.Skia", "RPF.Platform.Input", "RPF.Platform", "RPF.Wayland", "RPF.Platform.Linux", "RPF.Linux.DBus",
-        "RPF.Accessibility", "RPF.Linux.AtSpi",
+        "RPF.Gpu", "RPF.Accessibility", "RPF.Linux.AtSpi",
         "RPF.Media", "RPF.Viewport", "RPF.Browser.Servo", "RPF.Sdk"
     ];
 
@@ -118,19 +118,20 @@ public sealed class ReleaseTests
     /// <param name="expected">The expected refusal text.</param>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    [Arguments("missing", "exactly thirty-eight")]
-    [Arguments("missing-canonical", "exactly thirty-eight")]
-    [Arguments("missing-RPF.UIAutomationClient", "exactly thirty-eight")]
-    [Arguments("missing-RPF.UIAutomationProvider", "exactly thirty-eight")]
-    [Arguments("missing-RPF.ReachFramework", "exactly thirty-eight")]
-    [Arguments("missing-RPF.System.Printing", "exactly thirty-eight")]
-    [Arguments("missing-RPF.PresentationFramework.Aero", "exactly thirty-eight")]
-    [Arguments("missing-RPF.PresentationFramework.Aero2", "exactly thirty-eight")]
-    [Arguments("missing-RPF.PresentationFramework.AeroLite", "exactly thirty-eight")]
-    [Arguments("missing-RPF.PresentationFramework.Classic", "exactly thirty-eight")]
-    [Arguments("missing-RPF.PresentationFramework.Luna", "exactly thirty-eight")]
-    [Arguments("missing-RPF.PresentationFramework.Royale", "exactly thirty-eight")]
-    [Arguments("extra", "exactly thirty-eight")]
+    [Arguments("missing", "exactly 39")]
+    [Arguments("missing-canonical", "exactly 39")]
+    [Arguments("missing-RPF.Gpu", "exactly 39")]
+    [Arguments("missing-RPF.UIAutomationClient", "exactly 39")]
+    [Arguments("missing-RPF.UIAutomationProvider", "exactly 39")]
+    [Arguments("missing-RPF.ReachFramework", "exactly 39")]
+    [Arguments("missing-RPF.System.Printing", "exactly 39")]
+    [Arguments("missing-RPF.PresentationFramework.Aero", "exactly 39")]
+    [Arguments("missing-RPF.PresentationFramework.Aero2", "exactly 39")]
+    [Arguments("missing-RPF.PresentationFramework.AeroLite", "exactly 39")]
+    [Arguments("missing-RPF.PresentationFramework.Classic", "exactly 39")]
+    [Arguments("missing-RPF.PresentationFramework.Luna", "exactly 39")]
+    [Arguments("missing-RPF.PresentationFramework.Royale", "exactly 39")]
+    [Arguments("extra", "exactly 39")]
     [Arguments("unknown", "identity or version")]
     [Arguments(VersionCommand, "identity or version")]
     [Arguments("duplicate", "identity or version")]

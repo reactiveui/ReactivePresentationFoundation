@@ -21,6 +21,9 @@ internal sealed class WlDataSource : WaylandObject
     /// <summary>The cancelled event opcode.</summary>
     private const int CancelledEvent = 2;
 
+    /// <summary>Whether replacement or cancellation has already retired this source.</summary>
+    private bool _destroyed;
+
     /// <summary>Initializes a new instance of the <see cref="WlDataSource"/> class.</summary>
     /// <param name="connection">The owning connection.</param>
     internal WlDataSource(WaylandConnection connection)
@@ -46,6 +49,12 @@ internal sealed class WlDataSource : WaylandObject
     /// <summary>Destroys the source.</summary>
     internal void Destroy()
     {
+        if (_destroyed)
+        {
+            return;
+        }
+
+        _destroyed = true;
         var writer = Request(DestroyRequest);
         writer.End();
     }

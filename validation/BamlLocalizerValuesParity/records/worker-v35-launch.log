@@ -1,1 +1,0 @@
-PASS: Independently frozen actual product validation; metadata, 595 unblocked raw-hash oracle rows and 5 retained CRT failures, focused coverage/plain, pinned originals/runtime paths+MVIDs, all collector restores, whole-file coverage gate.

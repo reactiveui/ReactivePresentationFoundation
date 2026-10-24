@@ -10,6 +10,7 @@ using System.Windows.Threading;
 namespace RPF.Presentation.Tests;
 
 /// <summary>Checks physical source notifications, owner-thread queues and synchronized shadow replay.</summary>
+[TUnit.Core.Executors.TestExecutor<DispatcherTestExecutor>]
 public sealed class CollectionViewCrossThreadChangesTests
 {
     /// <summary>Names the InitialItem fixture value.</summary>

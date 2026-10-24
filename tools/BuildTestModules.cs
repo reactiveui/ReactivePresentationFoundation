@@ -68,7 +68,7 @@ internal static class BuildTestModules
         foreach (var node in System.Xml.Linq.XDocument.Load(solutionFile).Descendants("Project"))
         {
             var path = (string?)node.Attribute(nameof(Path));
-            if (path?.StartsWith("tests/", StringComparison.Ordinal) == true && path.EndsWith(".Tests.csproj", StringComparison.Ordinal))
+            if (path?.EndsWith(".Tests.csproj", StringComparison.Ordinal) == true)
             {
                 projects.Add(path);
             }

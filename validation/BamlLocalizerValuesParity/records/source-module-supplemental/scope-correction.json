@@ -1,7 +1,0 @@
-{
-  "validationKind": "Source-linked supplemental validation only; not actual product acceptance",
-  "historicalVerificationSha256": "c0c2609c46caf7676d82a03da41a8f3f6bdf5310ded0836fb13d030432f44d4e",
-  "historicalLaunchLogSha256": "962f5756d82cabbcb6441dd7f04df3515486bbc2437353a16c72b5206712c6a1",
-  "correction": "The original verifier inherited an actual-product wording string. The manifest actor path is explicitly SourceModule/bin and this run validates source-linked supplementation only. Original observations, report, verification and logs are retained untouched. The verifier now labels future runs from their actor path.",
-  "actualProductAcceptance": false
-}

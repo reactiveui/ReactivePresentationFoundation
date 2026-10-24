@@ -1,3 +1,0 @@
-System.IO.InvalidDataException: Duplicate audit rows.
-   at Gate.AuditCompare(String expectedFile, String actualFile) in /workspace/ReactivePresentationFoundation/validation/FrameworkEnumCompleteAuditV228/Program.cs:line 76
-   at Gate.Run(String[] args) in /workspace/ReactivePresentationFoundation/validation/FrameworkEnumCompleteAuditV228/Program.cs:line 43

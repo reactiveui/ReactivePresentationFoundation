@@ -1,9 +1,0 @@
-{
-  "passed": true,
-  "manifestPath": "/workspace/ReactivePresentationFoundation/validation/FontWeightValueParity/records/prelaunch-manifest.json",
-  "manifestSha256": "2537e4e00a8760fb6a5d65b4b7d52373bfce7e4926869c4d6919a104b530dd40",
-  "filesVerified": 131,
-  "processExitCode": 0,
-  "allDllPdbAndCanonicalCallerRestored": true,
-  "runtimeReceipt": "/workspace/ReactivePresentationFoundation/validation/FontWeightValueParity/records/runtime-check.json"
-}

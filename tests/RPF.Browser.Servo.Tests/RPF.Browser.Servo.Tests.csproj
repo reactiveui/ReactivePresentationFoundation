@@ -22,8 +22,4 @@
     <Using Include="TUnit.Assertions" />
     <Using Include="TUnit.Assertions.Extensions" />
   </ItemGroup>
-  <Import Project="../../scripts/native-assets.props" />
-  <ItemGroup>
-    <None Include="../../artifacts/servo-native/$(RPFNativeRid)/$(RPFNativeLibraryPrefix)rpf_servo$(RPFNativeLibraryExtension)" Condition="Exists('../../artifacts/servo-native/$(RPFNativeRid)/$(RPFNativeLibraryPrefix)rpf_servo$(RPFNativeLibraryExtension)')" Link="$(RPFNativeLibraryPrefix)rpf_servo$(RPFNativeLibraryExtension)" CopyToOutputDirectory="PreserveNewest" />
-  </ItemGroup>
 </Project>

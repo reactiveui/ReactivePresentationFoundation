@@ -35,8 +35,7 @@ public sealed class NativeClipboardTests
             var error = reader.StandardError.ReadToEndAsync(timeout.Token);
             try
             {
-                await reader.WaitForExitAsync(timeout.Token);
-                await Assert.That(reader.ExitCode).IsEqualTo(0).Because(await error);
+                await AssertSuccessfulExit(reader, error, timeout.Token);
                 var actual = await output;
                 await Assert.That(actual).Contains("STANDARD_IMAGE_OK");
                 foreach (var entry in ClipboardPayload.Create(transferId))
@@ -47,8 +46,7 @@ public sealed class NativeClipboardTests
                 await Assert.That(writer.HasExited).IsFalse().Because("The selection owner must outlive the independent reader.");
                 await writer.StandardInput.WriteLineAsync("RELEASE".AsMemory(), timeout.Token);
                 await writer.StandardInput.FlushAsync(timeout.Token);
-                await writer.WaitForExitAsync(timeout.Token);
-                await Assert.That(writer.ExitCode).IsEqualTo(0).Because(await writerError);
+                await AssertSuccessfulExit(writer, writerError, timeout.Token);
             }
             finally
             {
@@ -59,6 +57,24 @@ public sealed class NativeClipboardTests
         {
             await Stop(writer);
         }
+    }
+
+    /// <summary>Requires a successful normal child exit, retaining native diagnostics.</summary>
+    /// <param name="process">The independently running clipboard process.</param>
+    /// <param name="diagnostics">The asynchronously drained error output.</param>
+    /// <param name="cancellationToken">The bounded handshake cancellation.</param>
+    /// <returns>A task representing the exit assertions.</returns>
+    private static async Task AssertSuccessfulExit(Process process, Task<string> diagnostics, CancellationToken cancellationToken)
+    {
+#if NET11_0_OR_GREATER
+        var status = await process.WaitForExitStatusAsync(cancellationToken);
+        var error = await diagnostics;
+        await Assert.That(status.Signal).IsNull().Because(error);
+        await Assert.That(status.ExitCode).IsEqualTo(0).Because(error);
+#else
+        await process.WaitForExitAsync(cancellationToken);
+        await Assert.That(process.ExitCode).IsEqualTo(0).Because(await diagnostics);
+#endif
     }
 
     /// <summary>Starts one process without shell interpretation.</summary>

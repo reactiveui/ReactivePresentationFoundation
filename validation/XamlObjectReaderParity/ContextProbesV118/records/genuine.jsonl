@@ -1,6 +1,0 @@
-{"name":"direct","events":["GetXamlType:Poco","GetXamlType:Poco"]}
-{"name":"all","events":["GetXamlType:Poco","GetXamlType:Poco","GetXamlType:Poco"]}
-{"name":"get","events":["GetXamlType:Poco","GetXamlType:Poco","GetXamlType:Poco"]}
-{"name":"get-after-all","events":["GetXamlType:Poco","GetXamlType:Poco","GetXamlType:Poco"]}
-{"name":"invoker","events":["GetXamlType:Poco","GetXamlType:Poco","GetXamlType:Poco"]}
-{"name":"flags","events":["GetXamlType:Poco","GetXamlType:Poco","GetXamlType:Poco","GetXamlType:System.String","GetXamlType:System.Int32"]}

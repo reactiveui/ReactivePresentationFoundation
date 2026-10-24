@@ -1,6 +1,8 @@
 # Rust to Native AOT C# assessment
 
-Assessment date: 23 October 2026. Scope: the first-party sources under `native/`, excluding generated Cargo output and historical validation snapshots.
+Historical assessment date: 23 October 2026. Scope: the first-party sources then under `native/`, excluding generated Cargo output and historical validation snapshots.
+
+The source layout and build recipes below describe that earlier revision. Current packages use managed provider implementations; the retired `native/` projects are not current build inputs. The Servo bridge now lives directly in `src/RPF.Browser.Servo` and needs neither a separate adapter library nor the former C cleanup shim. Its genuine-engine and Native AOT probes passed on Fedora Linux x64 for .NET 10 and 11; the external Servo engine remains a native dependency. Follow the [current provider guide](../src/RPF.Browser.Servo/README.md) and [current validation receipt](../validation/current/linux.md). The remaining assessment preserves historical observations and hashes rather than current build instructions.
 
 The WPF API remains a compatibility boundary: this migration changes no WPF declarations or managed geometry signatures. Future engine/backend replacements must preserve the core WPF surface and observable behavior; additive APIs do not justify removing or changing existing contracts.
 

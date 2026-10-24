@@ -1,6 +1,0 @@
-{
-  "passed": true,
-  "scope": "Removing exactly the two new signature annotation directives reproduces prior immutable Release UIElement source hash; method body and all other declarations unchanged.",
-  "expectedPriorSourceSha256": "1E6825A36C35F1D5FA250CB5F16864C87C4FC009FEC2B67C8A718D5933448969",
-  "sourceWithoutTwoDirectivesSha256": "1E6825A36C35F1D5FA250CB5F16864C87C4FC009FEC2B67C8A718D5933448969"
-}

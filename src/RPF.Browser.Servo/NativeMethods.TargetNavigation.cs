@@ -6,32 +6,9 @@ namespace RPF.Browser.Servo;
 /// <content>Declares owned native browsing-context navigation.</content>
 internal static partial class NativeMethods
 {
-    /// <summary>Submits a correlated request to one browsing context in this view.</summary>
-    /// <param name="handle">The native session handle.</param>
-    /// <param name="uri">The destination UTF-8 bytes.</param>
-    /// <param name="uriLength">The destination byte count.</param>
-    /// <param name="target">The target UTF-8 bytes.</param>
-    /// <param name="targetLength">The target byte count.</param>
-    /// <param name="headers">The additional header bytes.</param>
-    /// <param name="headersLength">The header byte count.</param>
-    /// <param name="body">The optional request body.</param>
-    /// <param name="bodyLength">The body byte count.</param>
-    /// <param name="bodyPresent">One for POST, including an empty body; zero for GET.</param>
-    /// <param name="requestId">The nonzero host request identifier.</param>
-    /// <returns>The native submission status.</returns>
-    [LibraryImport("rpf_servo", EntryPoint = "rpf_servo_load_target_navigation")]
-    [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
-    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
-    internal static unsafe partial int LoadTargetNavigation(
-        ulong handle,
-        byte* uri,
-        nuint uriLength,
-        byte* target,
-        nuint targetLength,
-        byte* headers,
-        nuint headersLength,
-        byte* body,
-        nuint bodyLength,
-        uint bodyPresent,
-        ulong requestId);
+    /// <summary>Submits a correlated request to one browsing context.</summary>
+    /// <param name="handle">The session handle.</param>
+    /// <param name="request">The borrowed request buffers, valid during this call.</param>
+    /// <returns>The bridge submission status.</returns>
+    internal static int LoadTargetNavigation(ulong handle, TargetNavigationInput request) => Engine.Adapter.LoadTargetNavigation(handle, request);
 }

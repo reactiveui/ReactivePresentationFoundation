@@ -1,6 +1,0 @@
-{
-  "/home/agent/.nuget/packages/microsoft.windowsdesktop.app.ref/10.0.13/ref/net10.0/WindowsBase.dll": "f1d0d54f72c01996d00c3b2705af5a43640e011b109b058430995c44c58a732c",
-  "/workspace/ReactivePresentationFoundation/validation/DispatcherSynchronizationContextParity/Genuine/bin/Debug/net10.0-windows/Genuine.dll": "fc8b8e4305653b09f803b334e48380a7e74ffcf1d8068601cf4cb2c60b927d70",
-  "/workspace/ReactivePresentationFoundation/validation/DispatcherSynchronizationContextParity/Shared/CanonicalCaller.cs": "46016f17f8e2b3ebe6facf3c10059b39c41aacbf9e6762ebdc7d4b6591773732",
-  "/workspace/toolchains/nuget/microsoft.windowsdesktop.app.ref/10.0.13/ref/net10.0/WindowsBase.dll": "f1d0d54f72c01996d00c3b2705af5a43640e011b109b058430995c44c58a732c"
-}

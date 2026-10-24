@@ -8,6 +8,7 @@
     <DisableRuntimeMarshalling>true</DisableRuntimeMarshalling>
   </PropertyGroup>
   <ItemGroup>
+    <Compile Remove="AotSmoke/**/*.cs" />
     <ProjectReference Include="../../src/RPF.Browser.Servo/RPF.Browser.Servo.csproj" />
     <ProjectReference Include="../../src/RPF.Wpf.Skia/RPF.Wpf.Skia.csproj" />
     <PackageReference Include="TUnit" />
@@ -22,9 +23,5 @@
     <Using Include="TUnit.Core" />
     <Using Include="TUnit.Assertions" />
     <Using Include="TUnit.Assertions.Extensions" />
-  </ItemGroup>
-  <Import Project="../../scripts/native-assets.props" />
-  <ItemGroup>
-    <None Include="../../artifacts/servo-native/$(RPFNativeRid)/$(RPFNativeLibraryPrefix)rpf_servo$(RPFNativeLibraryExtension)" Condition="Exists('../../artifacts/servo-native/$(RPFNativeRid)/$(RPFNativeLibraryPrefix)rpf_servo$(RPFNativeLibraryExtension)')" Link="$(RPFNativeLibraryPrefix)rpf_servo$(RPFNativeLibraryExtension)" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

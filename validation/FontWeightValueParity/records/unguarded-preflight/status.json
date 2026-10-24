@@ -1,1 +1,0 @@
-{"status":"Unguarded preflight only; not acceptance evidence. The initial actor run passed but did not bind copied runner DLL/PDB to original actor and canonical caller before collection or verify runtime Location/MVID and exact restoration afterward. Guarded acceptance evidence is recorded separately."}

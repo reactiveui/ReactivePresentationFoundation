@@ -10,10 +10,10 @@ internal static partial class NativeMethods
     /// <param name = "handle">The session.</param>
     /// <param name = "enabled">The Boolean policy.</param>
     /// <returns>The adapter status.</returns>
-    [LibraryImport("rpf_servo", EntryPoint = "rpf_servo_dialog_enable")]
-    [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
-    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
-    internal static partial int DialogEnable(ulong handle, uint enabled);
+    internal static int DialogEnable(ulong handle, uint enabled)
+    {
+        return Engine.Adapter.DialogEnable(handle, enabled);
+    }
 
     /// <summary>Copies a pending owned dialog packet.</summary>
     /// <param name = "handle">The session.</param>
@@ -22,10 +22,15 @@ internal static partial class NativeMethods
     /// <param name = "capacity">The buffer capacity.</param>
     /// <param name = "required">The packet length.</param>
     /// <returns>The adapter status.</returns>
-    [LibraryImport("rpf_servo", EntryPoint = "rpf_servo_dialog_next")]
-    [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
-    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
-    internal static unsafe partial int DialogNext(ulong handle, out ulong request, byte* buffer, nuint capacity, out nuint required);
+    internal static unsafe int DialogNext(ulong handle, out ulong request, byte* buffer, nuint capacity, out nuint required)
+    {
+        ulong output1 = default;
+        nuint output4 = default;
+        var result = Engine.Adapter.DialogNext(handle, &output1, buffer, capacity, &output4);
+        request = output1;
+        required = output4;
+        return result;
+    }
 
     /// <summary>Consumes a dialog responder exactly once.</summary>
     /// <param name = "handle">The session.</param>
@@ -34,8 +39,8 @@ internal static partial class NativeMethods
     /// <param name = "text">The UTF-8 prompt answer.</param>
     /// <param name = "length">The answer length.</param>
     /// <returns>The adapter status.</returns>
-    [LibraryImport("rpf_servo", EntryPoint = "rpf_servo_dialog_respond")]
-    [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
-    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
-    internal static unsafe partial int DialogRespond(ulong handle, ulong request, uint accepted, byte* text, nuint length);
+    internal static unsafe int DialogRespond(ulong handle, ulong request, uint accepted, byte* text, nuint length)
+    {
+        return Engine.Adapter.DialogRespond(handle, request, accepted, text, length);
+    }
 }

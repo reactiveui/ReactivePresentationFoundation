@@ -3,6 +3,8 @@
     <TargetFramework />
     <TargetFrameworks>$(RPFRuntimeTargetFrameworks)</TargetFrameworks>
     <IsPackable>true</IsPackable>
+    <IsAotCompatible>true</IsAotCompatible>
+    <IsTrimmable>true</IsTrimmable>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <Description>Portable browser provider for an externally deployed, separately licensed Servo engine. Engine binaries are not included.</Description>

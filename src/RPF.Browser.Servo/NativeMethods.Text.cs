@@ -11,10 +11,10 @@ internal static partial class NativeMethods
     /// <param name="packet">The borrowed keyboard packet.</param>
     /// <param name="stroke">The nonzero correlation identifier.</param>
     /// <returns>The native status.</returns>
-    [LibraryImport("rpf_servo", EntryPoint = "rpf_servo_external_keyboard")]
-    [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
-    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
-    internal static unsafe partial int ExternalKeyboard(ulong handle, NativeKeyboardInput* packet, ulong stroke);
+    internal static unsafe int ExternalKeyboard(ulong handle, NativeKeyboardInput* packet, ulong stroke)
+    {
+        return Engine.Adapter.ExternalKeyboard(handle, packet, stroke);
+    }
 
     /// <summary>Forwards committed text independently of composition.</summary>
     /// <param name="handle">The session handle.</param>
@@ -22,16 +22,16 @@ internal static partial class NativeMethods
     /// <param name="text">The borrowed UTF-8 bytes.</param>
     /// <param name="length">The byte count.</param>
     /// <returns>The native status.</returns>
-    [LibraryImport("rpf_servo", EntryPoint = "rpf_servo_commit_text")]
-    [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
-    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
-    internal static unsafe partial int CommitText(ulong handle, ulong stroke, byte* text, nuint length);
+    internal static unsafe int CommitText(ulong handle, ulong stroke, byte* text, nuint length)
+    {
+        return Engine.Adapter.CommitText(handle, stroke, text, length);
+    }
 
     /// <summary>Clears outstanding text correlation.</summary>
     /// <param name="handle">The session handle.</param>
     /// <returns>The native status.</returns>
-    [LibraryImport("rpf_servo", EntryPoint = "rpf_servo_clear_text")]
-    [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
-    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
-    internal static partial int ClearText(ulong handle);
+    internal static int ClearText(ulong handle)
+    {
+        return Engine.Adapter.ClearText(handle);
+    }
 }

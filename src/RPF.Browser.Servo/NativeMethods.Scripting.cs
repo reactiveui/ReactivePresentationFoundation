@@ -12,10 +12,10 @@ internal static partial class NativeMethods
     /// <param name="script">The script bytes.</param>
     /// <param name="length">The byte length.</param>
     /// <returns>The native status.</returns>
-    [LibraryImport("rpf_servo", EntryPoint = "rpf_servo_evaluate")]
-    [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
-    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
-    internal static unsafe partial int Evaluate(ulong handle, ulong request, byte* script, nuint length);
+    internal static unsafe int Evaluate(ulong handle, ulong request, byte* script, nuint length)
+    {
+        return Engine.Adapter.Evaluate(handle, request, script, length);
+    }
 
     /// <summary>Calls rpf_servo_next_script.</summary>
     /// <param name="handle">The session.</param>
@@ -23,10 +23,13 @@ internal static partial class NativeMethods
     /// <param name="size">The packet size.</param>
     /// <param name="packet">The queued packet.</param>
     /// <returns>The native status.</returns>
-    [LibraryImport("rpf_servo", EntryPoint = "rpf_servo_next_script")]
-    [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
-    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
-    internal static partial int NextScript(ulong handle, uint version, uint size, out NativeScriptResult packet);
+    internal static unsafe int NextScript(ulong handle, uint version, uint size, out NativeScriptResult packet)
+    {
+        NativeScriptResult output3 = default;
+        var result = Engine.Adapter.NextScript(handle, version, size, (Engine.Adapter.ScriptResult*)&output3);
+        packet = output3;
+        return result;
+    }
 
     /// <summary>Calls rpf_servo_copy_script.</summary>
     /// <param name="handle">The session.</param>
@@ -35,17 +38,20 @@ internal static partial class NativeMethods
     /// <param name="capacity">The output capacity.</param>
     /// <param name="written">The copied byte count.</param>
     /// <returns>The native status.</returns>
-    [LibraryImport("rpf_servo", EntryPoint = "rpf_servo_copy_script")]
-    [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
-    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
-    internal static unsafe partial int CopyScript(ulong handle, ulong request, byte* destination, nuint capacity, out nuint written);
+    internal static unsafe int CopyScript(ulong handle, ulong request, byte* destination, nuint capacity, out nuint written)
+    {
+        nuint output4 = default;
+        var result = Engine.Adapter.CopyScript(handle, request, destination, capacity, &output4);
+        written = output4;
+        return result;
+    }
 
     /// <summary>Calls rpf_servo_abandon_script.</summary>
     /// <param name="handle">The session.</param>
     /// <param name="request">The request identifier.</param>
     /// <returns>The native status.</returns>
-    [LibraryImport("rpf_servo", EntryPoint = "rpf_servo_abandon_script")]
-    [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
-    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
-    internal static partial int AbandonScript(ulong handle, ulong request);
+    internal static int AbandonScript(ulong handle, ulong request)
+    {
+        return Engine.Adapter.AbandonScript(handle, request);
+    }
 }

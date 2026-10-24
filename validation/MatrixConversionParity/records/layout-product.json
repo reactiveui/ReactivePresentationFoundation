@@ -1,8 +1,0 @@
-{
-  "actor": "/workspace/ReactivePresentationFoundation/validation/MatrixConversionParity/bin/layout-product/RPF.WindowsBase.dll",
-  "actorMvid": "509177bf-cc9e-418e-aa7f-a8148391de57",
-  "caller": "/workspace/ReactivePresentationFoundation/validation/MatrixConversionParity/bin/layout-product/MatrixConversionParity.Genuine.dll",
-  "callerMvid": "230d6368-5768-47f9-aeb1-257ab2e83b72",
-  "runtime": ".NET 10.0.12",
-  "size": 56
-}

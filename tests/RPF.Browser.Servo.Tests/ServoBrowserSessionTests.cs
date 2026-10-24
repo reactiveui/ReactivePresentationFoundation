@@ -38,7 +38,7 @@ public sealed class ServoBrowserSessionTests
     [Test]
     public async Task NativeAbiReportsVersionAndEventSize()
     {
-        await Assert.That(NativeMethods.AbiVersion()).IsEqualTo(AbiVersion);
+        await Assert.That(NativeMethods.AbiVersion).IsEqualTo(AbiVersion);
         await Assert.That(NativeMethods.EventSize()).IsEqualTo(EventPacketSize);
         int nativeEventSize;
         unsafe

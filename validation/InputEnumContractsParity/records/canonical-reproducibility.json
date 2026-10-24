@@ -1,6 +1,0 @@
-{
-  "result": "PASS",
-  "meaning": "Canonical extraction by the final hash-pinned helper exactly reproduces retained canonical JSON; not actual product acceptance.",
-  "retainedSha256": "aad6085db2fb30159039faadd02c760fc70fcdd260e4398ae84bdc103f67339a",
-  "freshExtractionSha256": "aad6085db2fb30159039faadd02c760fc70fcdd260e4398ae84bdc103f67339a"
-}

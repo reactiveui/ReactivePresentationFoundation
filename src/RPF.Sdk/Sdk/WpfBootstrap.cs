@@ -12,7 +12,6 @@ using RPF.Browser.Servo;
 #endif
 #if RPF_RUST_MEDIA
 using RPF.Media;
-using RPF.Media;
 #endif
 #if RPF_RUST_VIEWPORT
 using RPF.Viewport;

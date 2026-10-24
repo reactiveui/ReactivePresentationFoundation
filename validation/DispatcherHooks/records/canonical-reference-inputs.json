@@ -1,7 +1,0 @@
-{
-  "/workspace/ReactivePresentationFoundation/artifacts/reference-extension-oracle/WindowsBase.dll": "1bbb63072d40ee2c40792b20866742fed08283ef5484b1e344c4f24c3caac713",
-  "/workspace/toolchains/nuget/microsoft.netcore.app.ref/10.0.13/ref/net10.0/System.Runtime.dll": "f14458d03c0e944ba39ce0718ef7e5eceda598b48902a38f6fa2966748ae36a8",
-  "/workspace/toolchains/nuget/microsoft.windowsdesktop.app.ref/10.0.13/ref/net10.0/WindowsBase.dll": "f1d0d54f72c01996d00c3b2705af5a43640e011b109b058430995c44c58a732c",
-  "/workspace/toolchains/nuget/microsoft.windowsdesktop.app.ref/10.0.13/ref/net10.0/WindowsBase.xml": "e98ca1d52adcb8305684cd17a9f7d1b0e9631c5c63ff34b2cedf4d5f08d2a3fb",
-  "/workspace/ReactivePresentationFoundation/validation/DispatcherHooks/Genuine/obj/Release/net10.0-windows/resolved-references.txt": "d19c23b1b644fcbfc35dcd04bd639f7961db771ff351d9f626f878b892e5be3b"
-}

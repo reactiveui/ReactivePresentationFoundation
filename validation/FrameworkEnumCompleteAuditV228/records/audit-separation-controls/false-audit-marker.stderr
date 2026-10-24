@@ -1,3 +1,0 @@
-System.IO.InvalidDataException: Audit rows/missing partition must match immutable inventory.
-   at Gate.AuditCompare(String expectedFile, String actualFile) in /workspace/ReactivePresentationFoundation/validation/FrameworkEnumCompleteAuditV228/Program.cs:line 79
-   at Gate.Run(String[] args) in /workspace/ReactivePresentationFoundation/validation/FrameworkEnumCompleteAuditV228/Program.cs:line 43
