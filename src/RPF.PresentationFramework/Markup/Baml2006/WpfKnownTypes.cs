@@ -89,7 +89,7 @@ internal static class WpfKnownTypes
 
         if (IsSpanContentMember(declaringType.UnderlyingType, name))
         {
-            return new WpfRuntimeFactoryContentMember(declaringType, name, typeof(InlineCollection), static instance => ((Span)instance).Inlines);
+            return new WpfRuntimeFactoryContentMember(declaringType, name, typeof(InlineCollection), GetSpanContentGetter(declaringType.UnderlyingType));
         }
 
         if (declaringType.UnderlyingType == typeof(Section) && name == nameof(Section.Blocks))
@@ -109,4 +109,24 @@ internal static class WpfKnownTypes
     private static bool IsSpanContentMember(Type type, string name) =>
         name == nameof(Span.Inlines) &&
         (type == typeof(Span) || type == typeof(Bold) || type == typeof(Italic) || type == typeof(Underline));
+
+    /// <summary>Selects the generated known member's exact owner cast.</summary>
+    /// <param name="type">The canonical span owner type.</param>
+    /// <returns>The directly callable getter for that owner.</returns>
+    private static Func<object, object> GetSpanContentGetter(Type type)
+    {
+        if (type == typeof(Bold))
+        {
+            return static instance => ((Bold)instance).Inlines;
+        }
+
+        if (type == typeof(Italic))
+        {
+            return static instance => ((Italic)instance).Inlines;
+        }
+
+        return type == typeof(Underline)
+            ? static instance => ((Underline)instance).Inlines
+            : static instance => ((Span)instance).Inlines;
+    }
 }

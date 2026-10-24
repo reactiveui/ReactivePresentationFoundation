@@ -21,6 +21,7 @@ public partial class Paragraph : Block
         : this() => Inlines.Add(inline);
 
     /// <summary>Gets the paragraph's inline content.</summary>
+    [ComponentModel.DesignerSerializationVisibility(ComponentModel.DesignerSerializationVisibility.Content)]
     public InlineCollection Inlines => _inlines ??= new(this);
 
     /// <summary>Gets the logical child elements.</summary>

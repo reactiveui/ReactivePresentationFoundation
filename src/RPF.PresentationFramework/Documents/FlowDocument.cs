@@ -56,6 +56,7 @@ public partial class FlowDocument : TextElement
 #nullable restore annotations
 
     /// <summary>Gets the document blocks.</summary>
+    [ComponentModel.DesignerSerializationVisibility(ComponentModel.DesignerSerializationVisibility.Content)]
     public BlockCollection Blocks => _blocks ??= new(this);
 
     /// <summary>Gets the current content revision.</summary>

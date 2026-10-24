@@ -1,6 +1,7 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Reflection;
 using System.Xaml;
 using System.Xaml.Schema;
 
@@ -53,9 +54,46 @@ internal sealed class WpfRuntimeFactoryContentMember : XamlMember
     /// <returns>The known collection type.</returns>
     protected override XamlType LookupType() => DeclaringType.SchemaContext.GetXamlType(_valueType);
 
+    /// <summary>Supplies canonical serialization metadata without reflected CLR attributes.</summary>
+    /// <returns>The content serialization attribute provider.</returns>
+    protected override ICustomAttributeProvider LookupCustomAttributeProvider() => ContentMemberAttributes.Instance;
+
     /// <summary>Combines the known member with its directly callable getter.</summary>
     /// <returns>The collection getter invoker.</returns>
     protected override XamlMemberInvoker LookupInvoker() => new ContentMemberInvoker(this, _getter);
+
+    /// <summary>Preserves canonical attributes when CLR property metadata was trimmed.</summary>
+    private sealed class ContentMemberAttributes : ICustomAttributeProvider
+    {
+        /// <summary>Gets the shared immutable attribute provider.</summary>
+        internal static ContentMemberAttributes Instance { get; } = new();
+
+        /// <summary>Gets the canonical attributes.</summary>
+        /// <param name="inherit">Whether inherited attributes are requested.</param>
+        /// <returns>The content serialization attribute.</returns>
+        public object[] GetCustomAttributes(bool inherit) =>
+            [new DesignerSerializationVisibilityAttribute(DesignerSerializationVisibility.Content)];
+
+        /// <summary>Gets matching canonical attributes.</summary>
+        /// <param name="attributeType">The requested attribute type.</param>
+        /// <param name="inherit">Whether inherited attributes are requested.</param>
+        /// <returns>The matching canonical attributes.</returns>
+        public object[] GetCustomAttributes(Type attributeType, bool inherit)
+        {
+            ArgumentNullException.ThrowIfNull(attributeType);
+            return attributeType.IsAssignableFrom(typeof(DesignerSerializationVisibilityAttribute)) ? GetCustomAttributes(inherit) : [];
+        }
+
+        /// <summary>Checks whether a canonical attribute is present.</summary>
+        /// <param name="attributeType">The requested attribute type.</param>
+        /// <param name="inherit">Whether inherited attributes are requested.</param>
+        /// <returns>Whether a matching canonical attribute is present.</returns>
+        public bool IsDefined(Type attributeType, bool inherit)
+        {
+            ArgumentNullException.ThrowIfNull(attributeType);
+            return attributeType.IsAssignableFrom(typeof(DesignerSerializationVisibilityAttribute));
+        }
+    }
 
     /// <summary>Invokes a known getter without discovering or invoking a CLR accessor through reflection.</summary>
     private sealed class ContentMemberInvoker : XamlMemberInvoker
