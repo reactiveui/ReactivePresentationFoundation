@@ -157,18 +157,18 @@
         "src/RPF.PresentationFramework/Markup/Baml2006/WpfXamlMember.cs",
         "src/RPF.PresentationFramework/Markup/Baml2006/WpfRuntimeFactory",
         "src/RPF.WindowsBase/DependencyObject",
-        "tests/RPF.WindowsBase.Tests/DeferredCurrent",
+        "tests/RPF.WindowsBase.Tests/",
         "src/RPF.Core/ReactivePropertyStore.cs",
         "tests/RPF.Presentation.Tests/CalendarDateChangedEventArgsTests.cs",
         "src/RPF.WindowsBase/DependencyPropertyChangeStorage.cs",
         "schema/dependency-property-changed-event-args.cs.template"
       ],
       "lastCheckpoint": {
-        "commit": "f993453fd586a90429723eb864912f98af0375b5",
-        "summary": "Add genuine internal accepted deferred effective references while retaining exact source authority; native Run integration remains partial",
-        "tests": "Strict full Windows Release solution0warnings/errors and39packages; final43module reconciliation16595passed0failed30prerequisite skips after Calendar decoder repair; fullPresentation5702pass1native-dialogskip eachTFM; four app routes5each pass. Deferred30focused eachWindowsTFM; Fedora fullWB806each net10/net11 plus Calendar7each. LinuxNativeAOT and managed12lines identical exits0; existing registration IL2067 retained. Finite1457visible signature/metadata-flag records equal, excludes custom attributes/property/event/parameter metadata. Release newpartial72/73lines\u002B2/2state, not fullpatch100. Receipt deferred-current290114members hashverified SHA3971c9aa778e471e74a4d9833d97e560027914ccbeb523749226311e28bbb8fa.",
-        "nextActions": "MANDATORY NEXT: authoritative independent physical Run character storage and internal-reader migration BEFORE or atomically with native deferred mutation/publication. Implement retained live deferred eventargs references separately from cacheable current requests using schema/dependency-property-changed-event-args.cs.template and DependencyPropertyChangeStorage.cs; ordinary args remain snapshots. Preserve actual source/phase authority, native equal a-to-a callbacks and exception state; use committed native args/coercion probes. Then fix physical-lift failure4, equal-current anchor reset, detached containers/pointers and missing public DependencyPropertyHelper.GetValueSource with complete source flags. Span serialization, BlockCollection endpoints, collection API shape, wider Hyperlink and full WPF/NativeAOT acceptance remain incomplete. Do not claim completion from these scoped cohorts.",
-        "recordedUtc": "2026-10-24T20:21:26.0672873\u002B00:00",
+        "commit": "183c00182fe535b197579018d77992b004a49c48",
+        "summary": "Native deferred publication, local source projection and clone/freeze ownership corrected; Run physical integration still partial",
+        "tests": "Strict WindowsDebug WB842 andCore51 eachTFM; FedoraRelease WB842 eachTFM; scoped managed/NativeAOT23line identical eachTFM with existing IL2067 retained; visibleAPI1457equal; read-only review found no new issue. Hash-verified receipts in deferred-publication291.",
+        "nextActions": "Finish ordinary Run/deferred physical integration and exact native callback/coercion/binding matrices; run broad freshWindows/Fedora/PF/AOT gates. Then fix captured-metadata virtual dispatch, generic outercoercion admission and freeze-in-coercer completion, binding failed-assignment lifetime, public source API, failure4 topology, detached containers and full WPF/API/AOT acceptance.",
+        "recordedUtc": "2026-10-24T21:28:27.3149321\u002B00:00",
         "owner": "codex-parity-20261024"
       }
     },
