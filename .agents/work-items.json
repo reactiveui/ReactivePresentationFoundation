@@ -148,11 +148,11 @@
         "src/RPF.WindowsBase/DependencyObject.ValueSource.cs"
       ],
       "lastCheckpoint": {
-        "commit": "1111cd5d7b28920eaddfdca705039f65df5d5ad5",
-        "summary": "Exact Inline BaselineAlignment property contract added; rendering remains pending",
-        "tests": "Strict net10 PresentationFramework and test builds zero warnings/errors; 14 BaselineAlignment property cases pass zero failures/skips. Prior decoration cohort2429 passed; JIT/native deterministic probe passed with3IL2104 warnings.",
-        "nextActions": "Implement TextStore-derived eight-way baseline placement and line ascent/descent, preserving shaping scopes and embedded children; test pixel positions/reentrant invalidation. Then TextEffects and full TextFormatter/bidi/fallback metrics. Full WPF parity remains incomplete.",
-        "recordedUtc": "2026-10-24T05:42:18.9110196\u002B00:00",
+        "commit": "dfe878fee38cfa2be726e5a659e4315ef55eba2a",
+        "summary": "All eight automatic-line baseline alignments render with source-aware scope resets and first zero-baseline publication",
+        "tests": "Strict Debug net10 WB/Core/PF/Skia and affected test builds zero warnings/errors.47 new cases pass; final disjoint PF1971\u002B297\u002B19 Media65 Skia138=2490 pass zero failed/skipped. Exact commands/classes and stdout docs/compatibility-receipts/decorations215/baseline228/. JIT/linux-x64 Native AOT probe PASS;3IL2104 assembly warnings retained.",
+        "nextActions": "Next implement TextBlock TextEffects: audit232 finds per-run collection (not ancestor concatenation), collection-order transform then clip pushes around glyphs only, last nonnull foreground wins; split shaping at half-open effect boundaries. Verify ComplexLine CP/symbol offsets, inlineUI/background/decor exclusion against pinned WPF4726a1. Then explicit LineHeight/LineStackingStrategy, editor baseline snapshot preservation, TextFormatter/bidi/fallback metrics and Windows oracle. Keep task partial; full WPF/AOT parity remains incomplete.",
+        "recordedUtc": "2026-10-24T06:02:28.4799605\u002B00:00",
         "owner": "codex-text200-20261024"
       }
     },
