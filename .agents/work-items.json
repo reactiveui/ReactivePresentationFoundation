@@ -137,7 +137,8 @@
       "scopes": [
         "src/RPF.PresentationFramework/",
         "tests/RPF.Sdk.Tests/NameScope",
-        "docs/generated-page-names.md"
+        "docs/generated-page-names.md",
+        "tests/RPF.Presentation.Tests/"
       ]
     },
     {
