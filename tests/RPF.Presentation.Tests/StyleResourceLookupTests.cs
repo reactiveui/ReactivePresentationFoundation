@@ -240,7 +240,7 @@ public sealed class StyleResourceLookupTests
     public async Task ScopeCapturePreservesNewerCurrentOrLocalReplacement(bool keepExpression)
     {
         var (element, style, dictionary) = CreateImplicitLookupOwner();
-        dictionary.CallbackReady = () => element.ReadLocalValue(FrameworkElement.WidthProperty) is Expression;
+        dictionary.CallbackReady = () => element.GetLocalExpression(FrameworkElement.WidthProperty) is Expression;
         dictionary.Callback = () =>
         {
             dictionary.Cache = true;
@@ -254,7 +254,8 @@ public sealed class StyleResourceLookupTests
         };
         element.SetResourceReference(FrameworkElement.WidthProperty, WidthKey);
         await Assert.That(element.Width).IsEqualTo(ChangedResourceValue);
-        await Assert.That(element.ReadLocalValue(FrameworkElement.WidthProperty) is Expression).IsEqualTo(keepExpression);
+        await Assert.That(element.GetLocalExpression(FrameworkElement.WidthProperty) is Expression).IsEqualTo(keepExpression);
+        await Assert.That(element.ReadLocalValue(FrameworkElement.WidthProperty)).IsEqualTo(ChangedResourceValue);
         style.Resources.MergedDictionaries.Add(new ResourceDictionary { [WidthKey] = DerivedResourceValue });
         await Assert.That(element.Width).IsEqualTo(keepExpression ? DerivedResourceValue : ChangedResourceValue);
     }

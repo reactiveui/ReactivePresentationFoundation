@@ -24,7 +24,7 @@ public sealed partial class NonvisualOneWayBindingTests
         source.Number = ChangedValue;
         var changed = target.GetValue(ValueProperty);
         target.SetCurrentValue(ValueProperty, NewOwnerValue);
-        var preserved = ReferenceEquals(target.ReadLocalValue(ValueProperty), expression);
+        var preserved = ReferenceEquals(target.GetLocalExpression(ValueProperty), expression);
         source.Number = LaterValue;
         var replacedCurrent = target.GetValue(ValueProperty);
         BindingOperations.ClearBinding(target, ValueProperty);

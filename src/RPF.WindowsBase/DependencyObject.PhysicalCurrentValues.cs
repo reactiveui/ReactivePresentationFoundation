@@ -17,47 +17,39 @@ public partial class DependencyObject
         DeferredCurrentValueSnapshot previous,
         object? physicalBase,
         Func<object?> projection,
-        CoerceValueCallback trustedBaseCoerce)
+        CoerceValueCallback trustedBaseCoerce) =>
+        PublishPhysicalCurrentValueCore(property, previous, physicalBase, projection, trustedBaseCoerce, default);
+
+    /// <summary>Accepts and publishes a physical mutation while preserving explicitly captured observer history.</summary>
+    /// <param name="property">The writable property.</param>
+    /// <param name="previous">The old native reference.</param>
+    /// <param name="physicalBase">The already mutated physical value.</param>
+    /// <param name="projection">The live physical projection.</param>
+    /// <param name="trustedBaseCoerce">The known metadata callback whose physical input is already accepted.</param>
+    /// <param name="observerPrevious">The independently captured typed value before the physical mutation.</param>
+    internal void PublishPhysicalCurrentValueWithHistory(
+        DependencyProperty property,
+        DeferredCurrentValueSnapshot previous,
+        object? physicalBase,
+        Func<object?> projection,
+        CoerceValueCallback trustedBaseCoerce,
+        object? observerPrevious)
+        => PublishPhysicalCurrentValueCore(property, previous, physicalBase, projection, trustedBaseCoerce, new(true, observerPrevious));
+
+    /// <summary>Captures a known physical prior value without resolving or caching a deferred property.</summary>
+    /// <param name="property">The physical property's identity.</param>
+    /// <param name="previous">The exact accepted old native reference or ordinary effective cache.</param>
+    /// <param name="physicalPrevious">The known physical aggregate before the change.</param>
+    /// <returns>The actual ordinary prior value, or the demanded unresolved physical aggregate.</returns>
+    internal object? CapturePhysicalObserverPrevious(DependencyProperty property, DeferredCurrentValueSnapshot previous, Func<object?> physicalPrevious)
     {
-        ArgumentNullException.ThrowIfNull(property);
-        ArgumentNullException.ThrowIfNull(projection);
-        property.EnsureWritable();
-        VerifyMutationAccess();
-        if (ReferenceEquals(property.GetMetadata(GetType()).CoerceValueCallback, trustedBaseCoerce))
+        VerifyAccess();
+        if (_properties?.HasObservers(property.Storage) != true)
         {
-            PublishAcceptedDeferredMutation(property, previous, projection);
-            return;
+            return null;
         }
 
-        using var phase = BeginValuePublication(property);
-        var publication = new ValuePublication(Phase: phase);
-        var value = physicalBase;
-        if (!TryPreparePhysicalValue(property, ref value, ref previous, publication))
-        {
-            return;
-        }
-
-        var unchanged = Equals(value, physicalBase);
-        var observerPrevious = _properties?.GetValue(property.Storage);
-        var request = AcceptDeferredCurrentValueRequest(property, projection);
-        if (request?.Deferred is not { } deferred)
-        {
-            return;
-        }
-
-        if (unchanged)
-        {
-            var coercionReference = new DeferredCoercionReference(projection);
-            deferred.Reference = new(coercionReference.Read, coercionReference.Accept);
-            PublishInstalledPhysicalMutation(property, previous, request, deferred.Reference, observerPrevious);
-            return;
-        }
-
-        request.Coerced = new(deferred.Reference!, value);
-        request.Deferred = null;
-        request.Value = physicalBase;
-        GetPropertyStore().MaterializeValue(property.Storage, value);
-        PublishInstalledPhysicalMutation(property, previous, request, value, observerPrevious);
+        return previous.Value is DeferredPropertyValue ? physicalPrevious() : previous.Value;
     }
 
     /// <summary>Inspects actual accepted current entry ownership without evaluating its base.</summary>
@@ -76,6 +68,70 @@ public partial class DependencyObject
     {
         VerifyAccess();
         return ReadCurrentValueModifier(property) is not null;
+    }
+
+    /// <summary>Shares physical acceptance while distinguishing omitted from explicitly null observer history.</summary>
+    /// <param name="property">The writable property.</param>
+    /// <param name="previous">The old native reference.</param>
+    /// <param name="physicalBase">The already mutated physical value.</param>
+    /// <param name="projection">The live physical projection.</param>
+    /// <param name="trustedBaseCoerce">The known metadata callback whose physical input is already accepted.</param>
+    /// <param name="observerPrevious">The optional typed value captured before the physical mutation.</param>
+    private void PublishPhysicalCurrentValueCore(
+        DependencyProperty property,
+        DeferredCurrentValueSnapshot previous,
+        object? physicalBase,
+        Func<object?> projection,
+        CoerceValueCallback trustedBaseCoerce,
+        ObserverPreviousSnapshot observerPrevious)
+    {
+        ArgumentNullException.ThrowIfNull(property);
+        ArgumentNullException.ThrowIfNull(projection);
+        property.EnsureWritable();
+        VerifyMutationAccess();
+        if (ReferenceEquals(property.GetMetadata(GetType()).CoerceValueCallback, trustedBaseCoerce))
+        {
+            if (observerPrevious.HasValue)
+            {
+                PublishAcceptedDeferredMutationWithHistory(property, previous, projection, observerPrevious.Value);
+            }
+            else
+            {
+                PublishAcceptedDeferredMutation(property, previous, projection);
+            }
+
+            return;
+        }
+
+        using var phase = BeginValuePublication(property);
+        var publication = new ValuePublication(Phase: phase);
+        var value = physicalBase;
+        if (!TryPreparePhysicalValue(property, ref value, ref previous, publication))
+        {
+            return;
+        }
+
+        var unchanged = Equals(value, physicalBase);
+        var request = AcceptDeferredCurrentValueRequest(property, projection);
+        if (request?.Deferred is not { } deferred)
+        {
+            return;
+        }
+
+        if (unchanged)
+        {
+            var coercionReference = new DeferredCoercionReference(projection);
+            deferred.Reference = new(coercionReference.Read, coercionReference.Accept);
+            PublishInstalledPhysicalMutation(property, previous, request, deferred.Reference, ResolveObserverPrevious(property, observerPrevious));
+            return;
+        }
+
+        var typedPrevious = ResolveObserverPrevious(property, observerPrevious);
+        request.Coerced = new(deferred.Reference!, value);
+        request.Deferred = null;
+        request.Value = physicalBase;
+        GetPropertyStore().MaterializeValue(property.Storage, value);
+        PublishInstalledPhysicalMutation(property, previous, request, value, typedPrevious);
     }
 
     /// <summary>Composes an actual distinct ordinary current coercion result with its preserved source.</summary>

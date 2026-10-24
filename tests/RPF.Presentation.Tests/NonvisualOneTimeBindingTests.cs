@@ -39,6 +39,7 @@ public sealed partial class NonvisualOneTimeBindingTests
         var updated = target.GetValue(PlainProperty);
         target.SetCurrentValue(PlainProperty, PlainValue);
         var currentRaw = target.ReadLocalValue(PlainProperty);
+        var currentExpression = target.GetLocalExpression(PlainProperty);
         var current = target.GetValue(PlainProperty);
         var definitionIdentity = BindingOperations.GetBindingBase(target, PlainProperty);
         BindingOperations.ClearBinding(target, PlainProperty);
@@ -51,7 +52,8 @@ public sealed partial class NonvisualOneTimeBindingTests
         await Assert.That(found).IsEqualTo(1);
         await Assert.That(ignored).IsEqualTo(SourceValue);
         await Assert.That(updated).IsEqualTo(ReplacementValue);
-        await Assert.That(currentRaw).IsSameReferenceAs(expression);
+        await Assert.That(currentRaw).IsEqualTo(PlainValue);
+        await Assert.That(currentExpression).IsSameReferenceAs(expression);
         await Assert.That(current).IsEqualTo(PlainValue);
         await Assert.That(definitionIdentity).IsSameReferenceAs(definition);
         await Assert.That(cleared).IsEqualTo(0);
@@ -59,6 +61,28 @@ public sealed partial class NonvisualOneTimeBindingTests
         await Assert.That(detached).IsTypeOf<InvalidOperationException>();
         await Assert.That(source.Adds).IsEqualTo(0);
         await Assert.That(source.Removes).IsEqualTo(0);
+    }
+
+    /// <summary>Clears an owned nonvisual expression even when current projection hides it from public local enumeration.</summary>
+    /// <param name="content">Whether the receiving object is a content element.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task ClearAllBindingsRetiresExpressionUnderCurrentProjection(bool content)
+    {
+        DependencyObject target = content ? new FrameworkContentElement() : new DependencyObject();
+        var expression = BindingOperations.SetBinding(target, PlainProperty, Define(new()));
+        target.SetCurrentValue(PlainProperty, PlainValue);
+        await Assert.That(target.ReadLocalValue(PlainProperty)).IsEqualTo(PlainValue);
+        await Assert.That(target.GetLocalExpression(PlainProperty)).IsSameReferenceAs(expression);
+
+        BindingOperations.ClearAllBindings(target);
+
+        await Assert.That(target.GetLocalExpression(PlainProperty)).IsNull();
+        await Assert.That(target.ReadLocalValue(PlainProperty)).IsSameReferenceAs(DependencyProperty.UnsetValue);
+        await Assert.That(target.GetValue(PlainProperty)).IsEqualTo(0);
+        await Assert.That(Capture(expression.UpdateTarget)).IsTypeOf<InvalidOperationException>();
     }
 
     /// <summary>Pending DoNothing still supplies an uncoerced value to explicit force refresh.</summary>

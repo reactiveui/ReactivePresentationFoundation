@@ -5,7 +5,7 @@ namespace RPF.Core;
 
 /// <summary>Stores local property values and synchronous change hooks on its creating thread.</summary>
 /// <remarks>This composition primitive does not implement WPF dependency-property precedence, inheritance, binding, or metadata.</remarks>
-public sealed class ReactivePropertyStore
+public sealed partial class ReactivePropertyStore
 {
     /// <summary>Stores the owner thread.</summary>
     private readonly Thread _ownerThread = Thread.CurrentThread;
@@ -169,6 +169,19 @@ public sealed class ReactivePropertyStore
     {
         committed = false;
         var previous = GetValue(property);
+        SetValue(property, value, previous, ref committed);
+    }
+
+    /// <summary>Commits storage while retaining a genuinely projected prior value for typed observer delivery.</summary>
+    /// <typeparam name="T">The property's value type.</typeparam>
+    /// <param name="property">The property identity.</param>
+    /// <param name="value">The accepted new value.</param>
+    /// <param name="previous">The prior typed projection, without installing it into effective storage.</param>
+    /// <param name="committed">Whether the actual storage write occurred.</param>
+    internal void SetValue<T>(ReactiveProperty<T> property, T value, T previous, ref bool committed)
+    {
+        committed = false;
+        VerifyAccess();
         property.Validate(value);
 
         // Validation may have reentered this store. Preserve public notification history while certifying the actual replaced value.
@@ -277,7 +290,14 @@ public sealed class ReactivePropertyStore
     /// <param name = "current">The current value.</param>
     private void Notify<T>(ReactiveProperty<T> property, T previous, T current)
     {
+        var transaction = _notificationTransactions?.GetValueOrDefault(property) as NotificationTransaction<T>;
+        transaction?.Record(previous, current);
         if (EqualityComparer<T>.Default.Equals(previous, current))
+        {
+            return;
+        }
+
+        if (transaction is not null)
         {
             return;
         }

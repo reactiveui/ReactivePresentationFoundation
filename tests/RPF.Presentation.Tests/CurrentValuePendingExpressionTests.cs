@@ -130,7 +130,7 @@ public sealed class CurrentValuePendingExpressionTests
     /// <returns>The raw, effective and expression observations.</returns>
     private static State Snapshot(Element target, BindingExpressionBase expression) => new(
         target.GetValue(Element.ValueProperty),
-        target.ReadLocalValue(Element.ValueProperty),
+        target.HasLocalValue(Element.ValueProperty) ? target.CaptureRawSourceValues()[0] : DependencyProperty.UnsetValue,
         ReferenceEquals(expression, BindingOperations.GetBindingExpression(target, Element.ValueProperty)));
 
     /// <summary>Stores public observations without retaining callback state.</summary>

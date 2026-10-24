@@ -14,6 +14,79 @@ public sealed class FlowDocumentSnapshotTests
     /// <summary>The replacement run text.</summary>
     private const string ReplacementText = "replacement";
 
+    /// <summary>An unread deferred Run publishes the true typed prior value after a pointer edit.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task UnreadRunPointerInsertionPublishesActualTypedPreviousValue()
+    {
+        const string original = "abc";
+        const string inserted = "X";
+        var run = new Run(original);
+        var document = new FlowDocument(new Paragraph(run));
+        var changes = new List<ReactivePropertyChange<object?>>();
+        using var observation = run.ObserveChanges(Run.TextProperty).Subscribe(new Observer<ReactivePropertyChange<object?>>(changes.Add));
+        run.ContentEnd.InsertTextInRun(inserted);
+        await Assert.That(changes.Count).IsEqualTo(1);
+        await Assert.That(changes[0].OldValue).IsEqualTo(original);
+        await Assert.That(changes[0].NewValue).IsEqualTo(original + inserted);
+        await Assert.That(Read(document)).IsEqualTo($"{original}{inserted}\r\n");
+    }
+
+    /// <summary>Typed pointer edits retain either the real cached value or the unread aggregate of an interrupted split.</summary>
+    /// <param name="cached">Whether the effective aggregate was cached before child editing.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task RetainedSplitPointerInsertionPreservesActualTypedPreviousValue(bool cached)
+    {
+        const string original = "abcd";
+        const double paragraphFont = 40;
+        const int selectionEnd = 3;
+        var run = new TextBlockFontEarlyFailureEditTests.FontRun { Text = original };
+        var document = new FlowDocument(new Paragraph(run) { FontSize = paragraphFont });
+        if (cached)
+        {
+            _ = run.Text;
+        }
+
+        TextBlockFontEarlyFailureEditTests.FontRun? child = null;
+        TextBlockFontEarlyFailureEditTests.FontRun.Record.Value = (owner, args) =>
+        {
+            if (ReferenceEquals(owner, run) || args.Property != TextElement.FontSizeProperty)
+            {
+                return;
+            }
+
+            child = owner;
+            throw new InvalidOperationException("initial font");
+        };
+        try
+        {
+            await Assert.That(() => new Bold(run.ContentStart.GetPositionAtOffset(1)!, run.ContentStart.GetPositionAtOffset(selectionEnd)!))
+                .Throws<InvalidOperationException>();
+        }
+        finally
+        {
+            TextBlockFontEarlyFailureEditTests.FontRun.Record.Value = null;
+        }
+
+        ArgumentNullException.ThrowIfNull(child);
+        var childChanges = new List<ReactivePropertyChange<object?>>();
+        using var childObservation = child.ObserveChanges(Run.TextProperty).Subscribe(new Observer<ReactivePropertyChange<object?>>(childChanges.Add));
+        child.ContentStart.InsertTextInRun("!");
+        var changes = new List<ReactivePropertyChange<object?>>();
+        using var observation = run.ObserveChanges(Run.TextProperty).Subscribe(new Observer<ReactivePropertyChange<object?>>(changes.Add));
+        run.ContentStart.InsertTextInRun("?");
+        await Assert.That(childChanges.Count).IsEqualTo(1);
+        await Assert.That(childChanges[0].OldValue).IsEqualTo(string.Empty);
+        await Assert.That(childChanges[0].NewValue).IsEqualTo("!bcd");
+        await Assert.That(changes.Count).IsEqualTo(1);
+        await Assert.That(changes[0].OldValue).IsEqualTo(cached ? original : "a!bcd");
+        await Assert.That(changes[0].NewValue).IsEqualTo("?a!bcd");
+        await Assert.That(Read(document)).IsEqualTo("?a!bcd\r\n");
+    }
+
     /// <summary>Unchanged full-range reads reuse the document's text storage.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]

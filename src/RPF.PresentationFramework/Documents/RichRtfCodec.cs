@@ -372,9 +372,7 @@ internal static partial class RichRtfCodec
     {
         if (inline is Run run)
         {
-            var count = Math.Min(remaining, run.Text.Length);
-            Escape(output, run.Text[..count]);
-            remaining -= count;
+            WriteRunContent(output, run, fonts, colors, ref remaining);
             return;
         }
 
@@ -416,6 +414,25 @@ internal static partial class RichRtfCodec
         }
 
         throw new NotSupportedException("This inline cannot be represented by RTF.");
+    }
+
+    /// <summary>Writes a physical prefix followed by any retained nested shell.</summary>
+    /// <param name="output">The RTF output buffer.</param>
+    /// <param name="run">The physical shell.</param>
+    /// <param name="fonts">The unique font family table.</param>
+    /// <param name="colors">The unique color table.</param>
+    /// <param name="remaining">The remaining selected fragment units.</param>
+    private static void WriteRunContent(StringBuilder output, Run run, List<string> fonts, List<Color> colors, ref int remaining)
+    {
+        var count = Math.Min(remaining, run.PhysicalText.Length);
+        Escape(output, run.PhysicalText[..count]);
+        remaining -= count;
+        if (run.EditingSplitChild is not { } child)
+        {
+            return;
+        }
+
+        WriteInline(output, child, fonts, colors, ref remaining);
     }
 
     /// <summary>Writes a complete line break within the selection limit.</summary>

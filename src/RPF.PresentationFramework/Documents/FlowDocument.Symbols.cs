@@ -15,9 +15,6 @@ public partial class FlowDocument
     /// <summary>Retains stable document topology.</summary>
     private TextSymbolSnapshot? _symbolSnapshot;
 
-    /// <summary>Identifies the run whose replacement is already journaled as a split.</summary>
-    private Run? _splittingRun;
-
     /// <summary>Registers a live pointer without extending its lifetime.</summary>
     /// <param name="pointer">The position.</param>
     internal void RegisterPointer(TextPointer pointer)
@@ -38,17 +35,27 @@ public partial class FlowDocument
     /// <param name="inserted">The inserted count.</param>
     internal void PrepareRunEdit(Run run, string before, int offset, int removed, int inserted)
     {
-        if (ReferenceEquals(run, _splittingRun))
-        {
-            return;
-        }
-
         var snapshot = TextSymbolSnapshot.CreateBeforeRunEdit(this, run, before);
         foreach (var reference in _textPointers)
         {
             if (reference.TryGetTarget(out var pointer))
             {
                 pointer.PrepareRunEdit(snapshot, run, offset, removed, inserted);
+            }
+        }
+    }
+
+    /// <summary>Collapses positions in an extracted nested shell at the surviving prefix boundary.</summary>
+    /// <param name="run">The surviving physical prefix owner.</param>
+    /// <param name="child">The physical subtree being extracted.</param>
+    internal void PrepareRunChildRemoval(Run run, Run child)
+    {
+        var snapshot = GetSymbolSnapshot();
+        foreach (var reference in _textPointers)
+        {
+            if (reference.TryGetTarget(out var pointer))
+            {
+                pointer.PrepareRunChildRemoval(snapshot, run, child);
             }
         }
     }
@@ -66,23 +73,6 @@ public partial class FlowDocument
             {
                 pointer.PrepareRunSplit(snapshot, run, after, offset);
             }
-        }
-    }
-
-    /// <summary>Truncates a run whose surviving character ranges have already been journaled.</summary>
-    /// <param name="run">The original run.</param>
-    /// <param name="offset">The split boundary.</param>
-    internal void TruncateSplitRun(Run run, int offset)
-    {
-        var previous = _splittingRun;
-        _splittingRun = run;
-        try
-        {
-            run.Text = run.Text[..offset];
-        }
-        finally
-        {
-            _splittingRun = previous;
         }
     }
 

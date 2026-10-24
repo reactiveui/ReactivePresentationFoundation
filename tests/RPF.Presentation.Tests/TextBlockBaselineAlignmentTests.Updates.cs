@@ -78,7 +78,7 @@ public sealed partial class TextBlockBaselineAlignmentTests
         await Assert.That(target.DesiredSize.Height).IsEqualTo(LargeFontSize);
     }
 
-    /// <summary>Preserves a same-default local or current value as an explicit reset of an ancestor's alignment.</summary>
+    /// <summary>A same-default local value resets ancestor alignment while an equal current request remains a no-op.</summary>
     /// <param name="useCurrentValue">Whether to set a current value rather than a local value.</param>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
@@ -96,11 +96,16 @@ public sealed partial class TextBlockBaselineAlignmentTests
         if (useCurrentValue)
         {
             child.SetCurrentValue(Inline.BaselineAlignmentProperty, BaselineAlignment.Baseline);
+            await Assert.That(target.IsMeasureValid).IsTrue();
+            await Assert.That(child.ReadLocalValue(Inline.BaselineAlignmentProperty)).IsSameReferenceAs(DependencyProperty.UnsetValue);
+            await Assert.That(Draw(target)[1].Origin.Y).IsEqualTo(0.0);
+            child.ClearValue(Inline.BaselineAlignmentProperty);
+            await Assert.That(target.IsMeasureValid).IsTrue();
+            await Assert.That(Draw(target)[1].Origin.Y).IsEqualTo(0.0);
+            return;
         }
-        else
-        {
-            child.BaselineAlignment = BaselineAlignment.Baseline;
-        }
+
+        child.BaselineAlignment = BaselineAlignment.Baseline;
 
         await Assert.That(target.IsMeasureValid).IsFalse();
         Layout(target);

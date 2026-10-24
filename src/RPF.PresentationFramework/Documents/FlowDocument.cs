@@ -143,7 +143,7 @@ public partial class FlowDocument : TextElement
     {
         Inline clone = inline switch
         {
-            Run run => new Run(text ?? run.Text),
+            Run run => new Run(text ?? run.PhysicalText),
             LineBreak => new LineBreak(),
             InlineUIContainer container => cloneEmbedded is null ? CloneEmbeddedInline(container) : cloneEmbedded(container),
             Hyperlink link => new Hyperlink
@@ -170,6 +170,8 @@ public partial class FlowDocument : TextElement
         {
             originalLink.CopyNavigationTo(clonedLink);
         }
+
+        ClonePhysicalChildren(inline, clone, text, effectiveFormatting, cloneEmbedded);
 
         if (inline is Span span && clone is Span spanClone)
         {
@@ -398,6 +400,13 @@ public partial class FlowDocument : TextElement
     internal FlowDocument ExtractRange(int start, int length)
     {
         ValidateRange(start, length);
+        if (start == 0 && length == PlainText.Length && HasRetainedPhysicalContent(this))
+        {
+            var retained = Clone();
+            retained.FragmentLength = length;
+            return retained;
+        }
+
         var fragments = new List<DocumentFragment>();
         AddFragments(GetSegments(), start, start + length, fragments);
         var document = new FlowDocument();
@@ -418,6 +427,12 @@ public partial class FlowDocument : TextElement
         ValidateRange(start, length);
         var insertedLength = fragment.FragmentLength ?? fragment.PlainText.Length;
         fragment.ValidateRange(0, insertedLength);
+        if (start == 0 && length == PlainText.Length)
+        {
+            ReplaceCompleteDocument(fragment);
+            return insertedLength;
+        }
+
         var fragments = new List<DocumentFragment>();
         var destinationSegments = GetSegments();
         AddFragments(destinationSegments, 0, start, fragments, retainEmbedded: true);
@@ -461,6 +476,43 @@ public partial class FlowDocument : TextElement
         for (TextElement? item = child; item is not null; item = item.Parent as TextElement)
         {
             if (ReferenceEquals(item, ancestor))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>Copies retained physical shells without materializing their effective Text caches.</summary>
+    /// <param name="inline">The original shell.</param>
+    /// <param name="clone">The independent shell.</param>
+    /// <param name="text">An explicit text-only selection, if any.</param>
+    /// <param name="effectiveFormatting">Whether inherited formatting becomes explicit.</param>
+    /// <param name="cloneEmbedded">The embedded-object snapshot strategy.</param>
+    private static void ClonePhysicalChildren(Inline inline, Inline clone, string? text, bool effectiveFormatting, Func<InlineUIContainer, InlineUIContainer>? cloneEmbedded)
+    {
+        if (text is not null || inline is not Run { EditingSplitChild: { } physicalChild } || clone is not Run physicalClone)
+        {
+            return;
+        }
+
+        physicalClone.AttachClonedPhysicalChild((Run)CloneInline(physicalChild, effectiveFormatting: effectiveFormatting, cloneEmbedded: cloneEmbedded));
+    }
+
+    /// <summary>Identifies physical nested shells that a complete-fragment copy must retain.</summary>
+    /// <param name="element">The physical subtree.</param>
+    /// <returns>Whether this subtree contains an interrupted Run split.</returns>
+    private static bool HasRetainedPhysicalContent(TextElement element)
+    {
+        if (element is Run { EditingSplitChild: not null })
+        {
+            return true;
+        }
+
+        foreach (var child in element.Children)
+        {
+            if (HasRetainedPhysicalContent(child))
             {
                 return true;
             }
@@ -569,7 +621,7 @@ public partial class FlowDocument : TextElement
     /// <returns>The operation result.</returns>
     private static Run SplitRun(Run run, int start, int length)
     {
-        if (start == 0 && length == run.Text.Length)
+        if (start == 0 && length == run.PhysicalText.Length)
         {
             return run;
         }
@@ -581,9 +633,9 @@ public partial class FlowDocument : TextElement
             _ => throw new InvalidOperationException("The run has no inline owner.")
         };
         var index = collection.IndexOf(run);
-        var selected = (Run)CloneInline(run, run.Text.Substring(start, length), false);
-        var before = run.Text[..start];
-        var after = run.Text[(start + length)..];
+        var selected = (Run)CloneInline(run, run.PhysicalText.Substring(start, length), false);
+        var before = run.PhysicalText[..start];
+        var after = run.PhysicalText[(start + length)..];
         var beforeRun = CloneInline(run, before, false);
         var afterRun = CloneInline(run, after, false);
         collection.RemoveAt(index);
@@ -665,6 +717,27 @@ public partial class FlowDocument : TextElement
         TextElement snapshot = element is Inline inline ? CloneInline(inline, text) : new Paragraph();
         element.CopyFormattingTo(snapshot);
         return snapshot;
+    }
+
+    /// <summary>Replaces a complete document with an independent physical fragment.</summary>
+    /// <param name="fragment">The parsed fragment whose empty and terminal paragraph structure is authoritative.</param>
+    private void ReplaceCompleteDocument(FlowDocument fragment)
+    {
+        BeginChange();
+        try
+        {
+            Blocks.Clear();
+            foreach (var block in fragment.Blocks)
+            {
+                var clone = CloneBlock(block);
+                block.CopyFormattingTo(clone);
+                Blocks.Add(clone);
+            }
+        }
+        finally
+        {
+            EndChange();
+        }
     }
 
     /// <summary>Builds current text and retains it only outside mutation callbacks.</summary>

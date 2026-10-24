@@ -222,8 +222,9 @@ public sealed class CurrentValueExpressionAcceptanceTests
         await Assert.That(errors.Count).IsEqualTo(1);
         await Assert.That(ReferenceEquals(errors[0], failure)).IsTrue();
         await Assert.That(ReferenceEquals(target.GetValue(PayloadElement.ValueProperty), current)).IsTrue();
-        var raw = target.ReadLocalValue(PayloadElement.ValueProperty);
-        await Assert.That(ReferenceEquals(raw, template ? DependencyProperty.UnsetValue : original)).IsTrue();
+        await Assert.That(target.HasLocalValue(PayloadElement.ValueProperty)).IsEqualTo(!template);
+        await Assert.That(target.CaptureRawSourceValues().Exists(value => ReferenceEquals(value, original))).IsTrue();
+        await Assert.That(target.ReadLocalValue(PayloadElement.ValueProperty)).IsSameReferenceAs(current);
     }
 
     /// <summary>Attaches an actual local or template-layer binding.</summary>
@@ -244,14 +245,8 @@ public sealed class CurrentValueExpressionAcceptanceTests
     /// <returns>The asynchronous assertion.</returns>
     private static async Task AssertRaw(Element target, bool template, int expected)
     {
-        var raw = target.ReadLocalValue(Element.ValueProperty);
-        if (template)
-        {
-            await Assert.That(ReferenceEquals(raw, DependencyProperty.UnsetValue)).IsTrue();
-            return;
-        }
-
-        await Assert.That(raw).IsEqualTo(expected);
+        await Assert.That(target.HasLocalValue(Element.ValueProperty)).IsEqualTo(!template);
+        await Assert.That(target.CaptureRawSourceValues().Contains(expected)).IsTrue();
     }
 
     /// <summary>Provides a real target with one-shot validation and coercion application callbacks.</summary>

@@ -29,6 +29,9 @@ internal readonly record struct DependencyPropertyChangeStorage
     /// <summary>Gets the changed property.</summary>
     internal DependencyProperty Property => _property;
 
+    /// <summary>Gets the original old identity without projecting an unresolved deferred reference.</summary>
+    internal object? OldValueIdentity => _oldValue;
+
     /// <summary>Gets the previous effective value.</summary>
     internal object? OldValue => _oldValue is DependencyObject.DeferredPropertyValue reference ? reference.Read() : _oldValue;
 

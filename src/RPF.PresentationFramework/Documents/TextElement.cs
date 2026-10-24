@@ -209,6 +209,17 @@ public abstract partial class TextElement : FrameworkContentElement
     {
     }
 
+    /// <summary>Captures an internal content command before entering a property publication.</summary>
+    /// <param name="args">The pending property change.</param>
+    /// <returns>The optional content command lifetime.</returns>
+    internal virtual object? CaptureContentChange(DependencyPropertyChangedEventArgs args) => null;
+
+    /// <summary>Releases an internal content command after its publication scope finishes or fails.</summary>
+    /// <param name="state">The captured command lifetime.</param>
+    internal virtual void ReleaseContentChange(object? state)
+    {
+    }
+
     /// <summary>Refreshes default style values after the owning editor's state changes.</summary>
     internal void RefreshDocumentPresentation()
     {
@@ -464,28 +475,37 @@ public abstract partial class TextElement : FrameworkContentElement
     /// <returns>The document owning the element before publication.</returns>
     protected override object? BeginPropertyChange(DependencyPropertyChangedEventArgs args)
     {
+        var content = CaptureContentChange(args);
         _propertyChangeDepth++;
-        PrepareContentChange(args);
-
-        var document = RootDocument;
-        document?.BeginMutation();
-        return document;
+        try
+        {
+            PrepareContentChange(args);
+            var document = RootDocument;
+            document?.BeginMutation();
+            return content is null ? document : new ContentChangeState(document, content);
+        }
+        catch
+        {
+            _propertyChangeDepth--;
+            ReleaseContentChange(content);
+            throw;
+        }
     }
 
     /// <inheritdoc/>
     /// <param name="state">The document owning the element before publication.</param>
     protected override void EndPropertyChange(object? state)
     {
+        var content = state as ContentChangeState;
         try
         {
-            if (state is FlowDocument document)
-            {
-                document.EndMutation();
-            }
+            var document = content?.Document ?? state as FlowDocument;
+            document?.EndMutation();
         }
         finally
         {
             _propertyChangeDepth--;
+            ReleaseContentChange(content?.Content);
         }
     }
 
@@ -612,4 +632,9 @@ public abstract partial class TextElement : FrameworkContentElement
 
         failure?.Throw();
     }
+
+    /// <summary>Composes a document mutation with an optional internal content command.</summary>
+    /// <param name="Document">The original physical document.</param>
+    /// <param name="Content">The internal content command lifetime.</param>
+    private sealed record ContentChangeState(FlowDocument? Document, object Content);
 }

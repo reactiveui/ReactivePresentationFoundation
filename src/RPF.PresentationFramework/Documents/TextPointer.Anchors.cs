@@ -12,6 +12,23 @@ public partial class TextPointer
     /// <summary>The pending run-relative boundary.</summary>
     private int _editedOffset;
 
+    /// <summary>Retains the surviving prefix boundary when a nested physical shell is extracted.</summary>
+    /// <param name="snapshot">The topology before extraction.</param>
+    /// <param name="run">The surviving physical prefix.</param>
+    /// <param name="child">The extracted physical subtree.</param>
+    internal void PrepareRunChildRemoval(TextSymbolSnapshot snapshot, Run run, Run child)
+    {
+        SynchronizeTo(snapshot);
+        var edges = snapshot.GetElementOffsets(child);
+        if (_symbolOffset < edges.ElementStart || _symbolOffset > edges.ElementEnd)
+        {
+            return;
+        }
+
+        _editedRun = run;
+        _editedOffset = run.PhysicalText.Length;
+    }
+
     /// <summary>Retains the original character boundary when a run is divided.</summary>
     /// <param name="snapshot">The pre-split topology.</param>
     /// <param name="run">The original run.</param>

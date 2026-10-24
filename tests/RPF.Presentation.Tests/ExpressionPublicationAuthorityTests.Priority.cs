@@ -24,7 +24,7 @@ public sealed partial class ExpressionPublicationAuthorityTests
     [Arguments(false, true)]
     [Arguments(true, false)]
     [Arguments(true, true)]
-    public Task HiddenLowerSourcePreservesMainExpression(bool template, bool clear)
+    public async Task HiddenLowerSourcePreservesMainExpression(bool template, bool clear)
     {
         var (owner, source, expression) = Prepare(template);
         if (clear)
@@ -48,11 +48,10 @@ public sealed partial class ExpressionPublicationAuthorityTests
             return candidate;
         };
         expression.UpdateTarget();
-        Check(Equals(owner.GetValue(Element.ValueProperty), Candidate), "A hidden lower mutation cannot cancel the still-owned higher transfer.");
-        Check(callbacks.Count == 1, "The actual coercer must complete once without automatic retry.");
-        Check(ReferenceEquals(expression, BindingOperations.GetBindingExpression(owner, Element.ValueProperty)), "The original expression must remain installed.");
+        await Check(Equals(owner.GetValue(Element.ValueProperty), Candidate), "A hidden lower mutation cannot cancel the still-owned higher transfer.");
+        await Check(callbacks.Count == 1, "The actual coercer must complete once without automatic retry.");
+        await Check(ReferenceEquals(expression, BindingOperations.GetBindingExpression(owner, Element.ValueProperty)), "The original expression must remain installed.");
         GC.KeepAlive(source);
-        return Task.CompletedTask;
     }
 
     /// <summary>Post-write Core equality preserves hidden work without reviving distinct or higher source attempts.</summary>
@@ -64,7 +63,7 @@ public sealed partial class ExpressionPublicationAuthorityTests
     [Arguments(HigherAcceptance)]
     [Arguments(LocalAcceptance)]
     [Arguments("current")]
-    public Task PostwriteEqualityPreservesStickyPriorityAuthority(string operation)
+    public async Task PostwriteEqualityPreservesStickyPriorityAuthority(string operation)
     {
         var owner = new IdentityElement();
         var original = new IdentityPayload("original");
@@ -89,14 +88,13 @@ public sealed partial class ExpressionPublicationAuthorityTests
         source.Value = incoming;
         expression.UpdateTarget();
         var expected = operation == "hidden" ? incoming : nested;
-        Check(coercers.Count == 1 && comparisons.Count == 1, "Both the main coercer and actual Core comparison must execute exactly once.");
-        Check(ReferenceEquals(owner.GetValue(IdentityElement.ValueProperty), expected), "Only a hidden identity-preserving source can leave the higher main phase valid.");
-        CheckPostwriteRaw(owner, expression, operation, incoming, nested);
+        await Check(coercers.Count == 1 && comparisons.Count == 1, "Both the main coercer and actual Core comparison must execute exactly once.");
+        await Check(ReferenceEquals(owner.GetValue(IdentityElement.ValueProperty), expected), "Only a hidden identity-preserving source can leave the higher main phase valid.");
+        await CheckPostwriteRaw(owner, expression, operation, incoming, nested);
         owner.CoerceValue(IdentityElement.ValueProperty);
-        Check(
+        await Check(
             ReferenceEquals(owner.GetValue(IdentityElement.ValueProperty), operation == DistinctAcceptance ? incoming : expected),
             "Explicit refresh must reveal late raw values while preserving current or higher source winners.");
-        return Task.CompletedTask;
     }
 
     /// <summary>Checks raw ownership independently of effective ownership.</summary>
@@ -105,7 +103,8 @@ public sealed partial class ExpressionPublicationAuthorityTests
     /// <param name="operation">The accepted source operation.</param>
     /// <param name="incoming">The expression raw candidate.</param>
     /// <param name="nested">The accepted nested identity.</param>
-    private static void CheckPostwriteRaw(IdentityElement owner, BindingExpressionBase expression, string operation, IdentityPayload incoming, IdentityPayload nested)
+    /// <returns>The asynchronous assertions.</returns>
+    private static async Task CheckPostwriteRaw(IdentityElement owner, BindingExpressionBase expression, string operation, IdentityPayload incoming, IdentityPayload nested)
     {
         var expected = operation switch
         {
@@ -113,8 +112,11 @@ public sealed partial class ExpressionPublicationAuthorityTests
             LocalAcceptance => nested,
             _ => incoming,
         };
-        Check(ReferenceEquals(owner.ReadLocalValue(IdentityElement.ValueProperty), expected), "Late raw admission must preserve local replacement and template layering.");
-        Check(
+        var rawPreserved = operation == HigherAcceptance
+            ? !owner.HasLocalValue(IdentityElement.ValueProperty)
+            : owner.CaptureRawSourceValues().Exists(value => ReferenceEquals(value, expected));
+        await Check(rawPreserved, "Late raw admission must preserve local replacement and template layering.");
+        await Check(
             ReferenceEquals(expression, BindingOperations.GetBindingExpression(owner, IdentityElement.ValueProperty)) != (operation == LocalAcceptance),
             "Only actual local ownership replacement may retire the expression.");
     }

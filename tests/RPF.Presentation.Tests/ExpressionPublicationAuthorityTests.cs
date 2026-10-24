@@ -37,7 +37,7 @@ public sealed partial class ExpressionPublicationAuthorityTests
     [Test]
     [Arguments(false)]
     [Arguments(true)]
-    public Task DistinctNestedEffectiveValuePreservesLateRawAdmission(bool template)
+    public async Task DistinctNestedEffectiveValuePreservesLateRawAdmission(bool template)
     {
         var (owner, source, expression) = Prepare(template);
         owner.Coercing = _ =>
@@ -47,23 +47,22 @@ public sealed partial class ExpressionPublicationAuthorityTests
             return Stale;
         };
         expression.UpdateTarget();
-        Check(Equals(owner.GetValue(Element.ValueProperty), Intermediate), "The obsolete candidate must not replace the distinct nested effective acceptance.");
-        Check(ReferenceEquals(expression, BindingOperations.GetBindingExpression(owner, Element.ValueProperty)), "A lower source cannot detach the still-owned expression.");
+        await Check(Equals(owner.GetValue(Element.ValueProperty), Intermediate), "The obsolete candidate must not replace the distinct nested effective acceptance.");
+        await Check(ReferenceEquals(expression, BindingOperations.GetBindingExpression(owner, Element.ValueProperty)), "A lower source cannot detach the still-owned expression.");
         owner.CoerceValue(Element.ValueProperty);
-        Check(Equals(owner.GetValue(Element.ValueProperty), Candidate), "An explicit fresh refresh must reveal the late accepted raw expression.");
-        Check(template || Equals(owner.ReadLocalValue(Element.ValueProperty), Candidate), "A local expression must retain its raw candidate independently of the rejected effective phase.");
+        await Check(Equals(owner.GetValue(Element.ValueProperty), Candidate), "An explicit fresh refresh must reveal the late accepted raw expression.");
+        await Check(template || Equals(owner.ReadLocalValue(Element.ValueProperty), Candidate), "A local expression must retain its raw candidate independently of the rejected effective phase.");
 
         // The explicit RPF helper retires template expressions as well as local bindings.
         owner.ClearBinding(Element.ValueProperty);
-        Check(Equals(owner.GetValue(Element.ValueProperty), LowerStyle), "The hidden lower style must remain available after expression removal.");
+        await Check(Equals(owner.GetValue(Element.ValueProperty), LowerStyle), "The hidden lower style must remain available after expression removal.");
         GC.KeepAlive(source);
-        return Task.CompletedTask;
     }
 
     /// <summary>A callback-bearing getter precedes expression raw admission, and notification history uses actual cache.</summary>
     /// <returns>The completed assertions.</returns>
     [Test]
-    public Task GetterAdmissionReportsActualPreviousValue()
+    public async Task GetterAdmissionReportsActualPreviousValue()
     {
         var (owner, source, expression) = Prepare(false);
         owner.Getting = () =>
@@ -72,14 +71,13 @@ public sealed partial class ExpressionPublicationAuthorityTests
             owner.SetLowerStyle(LowerStyle);
         };
         expression.UpdateTarget();
-        Check(
+        await Check(
             owner.Transitions.SequenceEqual([(Current, Intermediate), (Intermediate, Candidate)]),
             "The later expression transition must use actual intermediate storage rather than a stale getter return.");
-        Check(
+        await Check(
             Equals(owner.ReadLocalValue(Element.ValueProperty), Candidate) && Equals(owner.GetValue(Element.ValueProperty), Candidate),
             "Later owned raw expression admission must remain permitted after the getter.");
         GC.KeepAlive(source);
-        return Task.CompletedTask;
     }
 
     /// <summary>A newer current modifier or local owner retains its own authority during late expression preparation.</summary>
@@ -88,7 +86,7 @@ public sealed partial class ExpressionPublicationAuthorityTests
     [Test]
     [Arguments(false)]
     [Arguments(true)]
-    public Task NewerSourceDuringCoercionWins(bool replaceExpression)
+    public async Task NewerSourceDuringCoercionWins(bool replaceExpression)
     {
         var (owner, source, expression) = Prepare(false);
         owner.Coercing = _ =>
@@ -105,13 +103,14 @@ public sealed partial class ExpressionPublicationAuthorityTests
             return Stale;
         };
         expression.UpdateTarget();
-        Check(Equals(owner.GetValue(Element.ValueProperty), replaceExpression ? Replacement : NewerCurrent), "The nested accepted source must survive the obsolete expression candidate.");
-        Check(
-            Equals(owner.ReadLocalValue(Element.ValueProperty), replaceExpression ? Replacement : Candidate),
+        await Check(Equals(owner.GetValue(Element.ValueProperty), replaceExpression ? Replacement : NewerCurrent), "The nested accepted source must survive the obsolete expression candidate.");
+        await Check(
+            owner.CaptureRawSourceValues().Contains(replaceExpression ? Replacement : Candidate),
             "A still-owned late raw base must coexist with a newer modifier, while a replaced expression cannot commit.");
-        Check(ReferenceEquals(expression, BindingOperations.GetBindingExpression(owner, Element.ValueProperty)) != replaceExpression, "Expression identity must agree with actual source ownership.");
+        await Check(
+            ReferenceEquals(expression, BindingOperations.GetBindingExpression(owner, Element.ValueProperty)) != replaceExpression,
+            "Expression identity must agree with actual source ownership.");
         GC.KeepAlive(source);
-        return Task.CompletedTask;
     }
 
     /// <summary>Fallback raw admission is a normal-exit policy and cannot run after a preparation exception.</summary>
@@ -120,7 +119,7 @@ public sealed partial class ExpressionPublicationAuthorityTests
     [Test]
     [Arguments(false)]
     [Arguments(true)]
-    public Task ThrowingPreparationPreservesPreviousRawAndCurrent(bool getter)
+    public async Task ThrowingPreparationPreservesPreviousRawAndCurrent(bool getter)
     {
         var (owner, source, expression) = Prepare(false);
         var expected = new InvalidOperationException("Original expression preparation failure.");
@@ -151,14 +150,13 @@ public sealed partial class ExpressionPublicationAuthorityTests
             errors.Add(exception);
         }
 
-        Check(errors.Count == 1 && ReferenceEquals(errors[0], expected), "The original callback error must propagate exactly once.");
-        Check(
-            Equals(owner.ReadLocalValue(Element.ValueProperty), 1) && Equals(owner.GetValue(Element.ValueProperty), Current),
+        await Check(errors.Count == 1 && ReferenceEquals(errors[0], expected), "The original callback error must propagate exactly once.");
+        await Check(
+            owner.CaptureRawSourceValues().Contains(1) && Equals(owner.GetValue(Element.ValueProperty), Current),
             "A throwing preparation cannot accept the pending raw expression or retire its previous modifier.");
         owner.CoerceValue(Element.ValueProperty);
-        Check(Equals(owner.GetValue(Element.ValueProperty), Current), "An explicit refresh after failure must still observe the prior accepted source and current modifier.");
+        await Check(Equals(owner.GetValue(Element.ValueProperty), Current), "An explicit refresh after failure must still observe the prior accepted source and current modifier.");
         GC.KeepAlive(source);
-        return Task.CompletedTask;
     }
 
     /// <summary>Creates a real installed expression, accepted modifier and later pending raw source.</summary>
@@ -179,15 +177,9 @@ public sealed partial class ExpressionPublicationAuthorityTests
     /// <summary>Checks observable binding state.</summary>
     /// <param name="condition">Whether the contract holds.</param>
     /// <param name="message">The failure description.</param>
-    private static void Check(bool condition, string message)
-    {
-        if (condition)
-        {
-            return;
-        }
-
-        throw new InvalidOperationException(message);
-    }
+    /// <returns>The asynchronous assertion.</returns>
+    private static async Task Check(bool condition, string message) =>
+        await Assert.That(condition).IsTrue().Because(message);
 
     /// <summary>Provides real binding, style, getter and coercion callbacks.</summary>
     private sealed class Element : FrameworkElement

@@ -37,6 +37,9 @@ namespace System.Windows
             get => _change.OldValue;
         }
 
+        /// <summary>Gets the internal old identity without invoking its deferred projection.</summary>
+        internal object? OldValueIdentity => _change.OldValueIdentity;
+
         /// <summary>Gets the current effective value.</summary>
 #nullable disable annotations
         public object NewValue

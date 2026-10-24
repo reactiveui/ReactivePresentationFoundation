@@ -36,16 +36,16 @@ public partial class DependencyObject
     /// <param name="property">The property identity.</param>
     /// <param name="previous">The captured previous reference.</param>
     /// <param name="currentProjection">The live physical projection.</param>
-    internal void PublishAcceptedDeferredMutation(DependencyProperty property, DeferredCurrentValueSnapshot previous, Func<object?> currentProjection)
-    {
-        var request = AcceptDeferredCurrentValueRequest(property, currentProjection);
-        if (request?.Deferred is not { } deferred)
-        {
-            return;
-        }
+    /// <param name="observerPrevious">The typed value captured before the physical mutation.</param>
+    internal void PublishAcceptedDeferredMutationWithHistory(DependencyProperty property, DeferredCurrentValueSnapshot previous, Func<object?> currentProjection, object? observerPrevious)
+        => PublishAcceptedDeferredMutationCore(property, previous, currentProjection, new(true, observerPrevious));
 
-        PublishInstalledPhysicalMutation(property, previous, request, deferred.Reference, _properties?.GetValue(property.Storage));
-    }
+    /// <summary>Preserves the legacy publication path by sampling Core's typed value after acceptance.</summary>
+    /// <param name="property">The property identity.</param>
+    /// <param name="previous">The captured previous reference.</param>
+    /// <param name="currentProjection">The live physical projection.</param>
+    internal void PublishAcceptedDeferredMutation(DependencyProperty property, DeferredCurrentValueSnapshot previous, Func<object?> currentProjection)
+        => PublishAcceptedDeferredMutationCore(property, previous, currentProjection, default);
 
     /// <summary>Defers a hidden raw refresh while its unchanged higher current provider is evaluating.</summary>
     /// <param name="preservesHigher">The callback-free selected-source certificate.</param>
@@ -65,6 +65,36 @@ public partial class DependencyObject
         }
 
         throw new ArgumentException(InvalidValueMessage, nameof(value));
+    }
+
+    /// <summary>Publishes an accepted physical mutation with explicit optional observer history.</summary>
+    /// <param name="property">The property identity.</param>
+    /// <param name="previous">The captured previous reference.</param>
+    /// <param name="currentProjection">The live physical projection.</param>
+    /// <param name="observerPrevious">The typed value captured before the physical mutation.</param>
+    private void PublishAcceptedDeferredMutationCore(DependencyProperty property, DeferredCurrentValueSnapshot previous, Func<object?> currentProjection, ObserverPreviousSnapshot observerPrevious)
+    {
+        var request = AcceptDeferredCurrentValueRequest(property, currentProjection);
+        if (request?.Deferred is not { } deferred)
+        {
+            return;
+        }
+
+        PublishInstalledPhysicalMutation(property, previous, request, deferred.Reference, ResolveObserverPrevious(property, observerPrevious));
+    }
+
+    /// <summary>Resolves legacy history only when a typed observer will consume it.</summary>
+    /// <param name="property">The property identity.</param>
+    /// <param name="previous">The supplied or omitted history snapshot.</param>
+    /// <returns>The exact typed previous value.</returns>
+    private object? ResolveObserverPrevious(DependencyProperty property, ObserverPreviousSnapshot previous)
+    {
+        if (previous.HasValue)
+        {
+            return previous.Value;
+        }
+
+        return _properties?.HasObservers(property.Storage) == true ? _properties.GetValue(property.Storage) : null;
     }
 
     /// <summary>Installs a deferred request and returns only its exact accepted identity.</summary>
@@ -146,6 +176,7 @@ public partial class DependencyObject
         object? observerPrevious)
     {
         using var phase = BeginValuePublication(property);
+        phase.PublishedReference = eventValue as DeferredPropertyValue;
         var publication = new ValuePublication(CurrentValue: request, Phase: phase);
         var change = new DependencyPropertyChangedEventArgs(property, previous.Value!, eventValue!);
         var scope = PreparePropertyPublication(change);
@@ -425,6 +456,11 @@ public partial class DependencyObject
     /// <summary>Retains an ordinary identity or live reference across physical callbacks.</summary>
     /// <param name="Value">The original identity.</param>
     internal readonly record struct DeferredCurrentValueSnapshot(object? Value);
+
+    /// <summary>Separates omitted history from an explicitly supplied null value.</summary>
+    /// <param name="HasValue">Whether the caller supplied a value.</param>
+    /// <param name="Value">The supplied value, including null.</param>
+    private readonly record struct ObserverPreviousSnapshot(bool HasValue, object? Value);
 
     /// <summary>Projects a retained change independently of effective caching.</summary>
     /// <param name="projection">The live owner projection.</param>

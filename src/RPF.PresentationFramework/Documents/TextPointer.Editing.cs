@@ -17,8 +17,8 @@ public partial class TextPointer
             return 0;
         }
 
-        var offset = Math.Clamp(SymbolOffset - run.ContentStart.SymbolOffset, 0, run.Text.Length);
-        var deleted = count > 0 ? Math.Min(count, run.Text.Length - offset) : Math.Max(count, -offset);
+        var offset = Math.Clamp(SymbolOffset - run.ContentStart.SymbolOffset, 0, run.PhysicalText.Length);
+        var deleted = count > 0 ? Math.Min(count, run.PhysicalText.Length - offset) : Math.Max(count, -offset);
         if (deleted != 0)
         {
             run.ReplaceTextRange(deleted > 0 ? offset : offset + deleted, Math.Abs(deleted), string.Empty);
@@ -38,7 +38,7 @@ public partial class TextPointer
         {
             if (Parent is Run run)
             {
-                var offset = Math.Clamp(SymbolOffset - run.ContentStart.SymbolOffset, 0, run.Text.Length);
+                var offset = Math.Clamp(SymbolOffset - run.ContentStart.SymbolOffset, 0, run.PhysicalText.Length);
                 run.ReplaceTextRange(offset, 0, textData);
                 return;
             }
@@ -217,14 +217,14 @@ public partial class TextPointer
         var owner = run.Parent as TextElement ?? throw new InvalidOperationException("The run has no owner.");
         var collection = GetEditingInlines(owner);
         var index = collection.IndexOf(run);
-        var offset = Math.Clamp(SymbolOffset - run.ContentStart.SymbolOffset, 0, run.Text.Length);
-        if (!keepEmptyFormatting && run.Text.Length == 0)
+        var offset = Math.Clamp(SymbolOffset - run.ContentStart.SymbolOffset, 0, run.PhysicalText.Length);
+        if (!keepEmptyFormatting && run.PhysicalText.Length == 0)
         {
             collection.RemoveAt(index);
             return new(owner, collection, index);
         }
 
-        if (!keepEmptyFormatting && (offset == 0 || offset == run.Text.Length))
+        if (!keepEmptyFormatting && (offset == 0 || offset == run.PhysicalText.Length))
         {
             return new(owner, collection, offset == 0 ? index : index + 1);
         }
@@ -232,14 +232,13 @@ public partial class TextPointer
         index++;
         var after = (Run)Activator.CreateInstance(run.GetType())!;
         run.CopyLocalEditingValuesTo(after);
-        var text = run.Text[offset..];
         var document = run.RootDocument ?? throw new InvalidOperationException("The run has no document.");
         document.PrepareRunSplit(run, after, offset);
         document.BeginMutation();
         try
         {
             run.BeginEditingSplit(after, offset);
-            after.InitializeEditingText(text);
+            after.InitializeEditingText();
             collection.InsertSplitRun(index, after, run, offset);
         }
         finally

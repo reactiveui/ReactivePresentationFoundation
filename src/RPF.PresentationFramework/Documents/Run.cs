@@ -13,10 +13,13 @@ public partial class Run : Inline
         nameof(Text),
         typeof(string),
         typeof(Run),
-        new(string.Empty, null, static (_, value) => value ?? string.Empty));
+        new(string.Empty, static (owner, args) => ((Run)owner).AcceptPhysicalTextChange(args), static (_, value) => value ?? string.Empty));
 
-    /// <summary>Identifies an exact text edit made through a pointer.</summary>
-    private TextEdit? _textEdit;
+    /// <summary>Retains the exact physical command associated with each property publication scope.</summary>
+    private PhysicalTextChange? _physicalTextChange;
+
+    /// <summary>Owns the physical continuation while nested property assignments publish independently.</summary>
+    private TextEdit? _physicalMutation;
 
     /// <summary>Initializes a new instance of the <see cref = "Run"/> class.</summary>
     public Run()
@@ -49,7 +52,7 @@ public partial class Run : Inline
 
             if (text is not null)
             {
-                Text = text;
+                ReplaceTextRange(0, 0, text);
             }
         }
         finally
@@ -70,50 +73,175 @@ public partial class Run : Inline
     /// <summary>Gets the logical child elements.</summary>
     internal override IEnumerable<TextElement> Children => EditingSplitChild is { } child ? [child] : [];
 
-    /// <summary>Records the actual text interval before property publication.</summary>
-    /// <param name="args">The pending property change.</param>
-    internal override void PrepareContentChange(DependencyPropertyChangedEventArgs args)
-    {
-        if (args.Property != TextProperty)
-        {
-            return;
-        }
-
-        if (_initializingEditingText)
-        {
-            _initializingEditingText = false;
-            return;
-        }
-
-        if (_initialEditingPhysicalText is { } physicalText)
-        {
-            PrepareInitialPhysicalContentChange(args, physicalText);
-            return;
-        }
-
-        var before = args.OldValue as string ?? string.Empty;
-        var after = args.NewValue as string ?? string.Empty;
-        var edit = _textEdit ?? new TextEdit(0, before.Length, after.Length);
-        RootDocument?.PrepareRunEdit(this, before, edit.Offset, edit.Removed, edit.Inserted);
-    }
-
     /// <summary>Changes an exact text interval while retaining live pointer gravity.</summary>
     /// <param name="offset">The first changed character.</param>
     /// <param name="removed">The removed count.</param>
     /// <param name="inserted">The inserted text.</param>
     internal void ReplaceTextRange(int offset, int removed, string inserted)
     {
-        var physicalText = _initialEditingPhysicalText ?? Text;
+        if (removed == 0 && inserted.Length == 0)
+        {
+            return;
+        }
+
+        var physicalText = PhysicalText;
         var replacement = physicalText.Remove(offset, removed).Insert(offset, inserted);
-        _textEdit = new(offset, removed, inserted.Length);
+        var previous = CaptureDeferredCurrentValue(TextProperty);
+        var observerPrevious = CapturePhysicalObserverPrevious(TextProperty, previous, GetPhysicalTextContent);
+        var mutation = _physicalMutation;
+        var document = RootDocument;
+        _physicalMutation = new(offset, removed, inserted.Length);
+        document?.BeginMutation();
         try
         {
-            SetValue(TextProperty, replacement);
+            var edit = _physicalMutation.Value;
+            document?.PrepareRunEdit(this, physicalText, edit.Offset, edit.Removed, edit.Inserted);
+            _physicalText = replacement;
+            NotifyChanged();
+            PublishPhysicalCurrentValueWithHistory(TextProperty, previous, replacement, GetPhysicalTextContent, TextProperty.GetMetadata(typeof(Run)).CoerceValueCallback!, observerPrevious);
         }
         finally
         {
-            _textEdit = null;
+            _physicalMutation = mutation;
+            document?.EndMutation();
         }
+    }
+
+    /// <inheritdoc/>
+    internal override object? CaptureContentChange(DependencyPropertyChangedEventArgs args)
+    {
+        if (args.Property != TextProperty)
+        {
+            return null;
+        }
+
+        var document = RootDocument;
+        var transaction = BeginPropertyNotificationTransaction(TextProperty);
+        document?.BeginChange();
+        var change = new PhysicalTextChange(_physicalTextChange, args.NewValue as string ?? string.Empty, document, transaction);
+        _physicalTextChange = change;
+        return change;
+    }
+
+    /// <inheritdoc/>
+    internal override void ReleaseContentChange(object? state)
+    {
+        if (state is not PhysicalTextChange change)
+        {
+            return;
+        }
+
+        _physicalTextChange = change.Previous;
+        Runtime.ExceptionServices.ExceptionDispatchInfo? failure = null;
+        try
+        {
+            change.Notifications.Dispose();
+        }
+        catch (Exception exception)
+        {
+            failure = Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(exception);
+        }
+
+        try
+        {
+            change.Document?.EndChange();
+        }
+        catch (Exception exception)
+        {
+            failure ??= Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(exception);
+        }
+
+        failure?.Throw();
+    }
+
+    /// <summary>Changes physical ownership after the effective value commits and before derived metadata callbacks.</summary>
+    /// <param name="args">The committed text publication.</param>
+    private void AcceptPhysicalTextChange(DependencyPropertyChangedEventArgs args)
+    {
+        if (_physicalMutation is not null || _physicalTextChange is not { } change)
+        {
+            return;
+        }
+
+        _physicalMutation = new(0, _physicalText.Length, change.Text.Length);
+        try
+        {
+            ApplyWholePhysicalText(change.Text);
+        }
+        finally
+        {
+            _physicalMutation = null;
+        }
+    }
+
+    /// <summary>Applies the physical continuation belonging to the actual accepted source or modifier.</summary>
+    /// <param name="text">The accepted physical replacement.</param>
+    private void ApplyWholePhysicalText(string text)
+    {
+        var current = HasCoercedValueModifier(TextProperty);
+        var liveCurrent = HasCurrentValueModifier(TextProperty);
+        var expression = HasLocalExpression(TextProperty) && !current;
+        var retained = EditingSplitChild is not null;
+        var publish = !expression && ((!current && HasLocalValue(TextProperty)) || retained);
+        RemovePhysicalChild();
+        if (publish)
+        {
+            PublishWholePhysicalText(text);
+            return;
+        }
+
+        RootDocument?.PrepareRunEdit(this, _physicalText, 0, _physicalText.Length, text.Length);
+        _physicalText = text;
+        NotifyChanged();
+        if (!liveCurrent)
+        {
+            return;
+        }
+
+        InstallDeferredCurrentValueRequest(TextProperty, GetPhysicalTextContent);
+        NotifyChanged();
+    }
+
+    /// <summary>Publishes the actual removal and insertion belonging to an ordinary local replacement.</summary>
+    /// <param name="text">The accepted replacement.</param>
+    private void PublishWholePhysicalText(string text)
+    {
+        if (_physicalText.Length != 0)
+        {
+            ReplacePhysicalTextWithPublication(string.Empty);
+        }
+
+        if (text.Length == 0)
+        {
+            return;
+        }
+
+        ReplacePhysicalTextWithPublication(text);
+    }
+
+    /// <summary>Extracts a retained physical child before changing its surviving prefix.</summary>
+    private void RemovePhysicalChild()
+    {
+        if (EditingSplitChild is not { } child)
+        {
+            return;
+        }
+
+        RootDocument?.PrepareRunChildRemoval(this, child);
+        EditingSplitChild = null;
+        child.SetContainerParentWithoutNotification(null);
+        child.PublishParentChange();
+    }
+
+    /// <summary>Publishes one completed physical removal or insertion as a fresh accepted current request.</summary>
+    /// <param name="text">The characters owned after this physical step.</param>
+    private void ReplacePhysicalTextWithPublication(string text)
+    {
+        var previous = CaptureDeferredCurrentValue(TextProperty);
+        var observerPrevious = CapturePhysicalObserverPrevious(TextProperty, previous, GetPhysicalTextContent);
+        RootDocument?.PrepareRunEdit(this, _physicalText, 0, _physicalText.Length, text.Length);
+        _physicalText = text;
+        PublishPhysicalCurrentValueWithHistory(TextProperty, previous, text, GetPhysicalTextContent, TextProperty.GetMetadata(typeof(Run)).CoerceValueCallback!, observerPrevious);
     }
 
     /// <summary>Describes an exact character interval change.</summary>
@@ -121,4 +249,11 @@ public partial class Run : Inline
     /// <param name="Removed">The removed count.</param>
     /// <param name="Inserted">The inserted count.</param>
     private readonly record struct TextEdit(int Offset, int Removed, int Inserted);
+
+    /// <summary>Composes physical text commands with the existing property publication lifetime.</summary>
+    /// <param name="Previous">The surrounding text publication.</param>
+    /// <param name="Text">The accepted replacement before observers can reenter.</param>
+    /// <param name="Document">The original document whose change batch owns the operation.</param>
+    /// <param name="Notifications">The composed typed notification lifetime.</param>
+    private sealed record PhysicalTextChange(PhysicalTextChange? Previous, string Text, FlowDocument? Document, IDisposable Notifications);
 }

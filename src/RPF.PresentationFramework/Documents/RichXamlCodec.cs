@@ -611,7 +611,11 @@ internal static class RichXamlCodec
 
         if (element is Run run)
         {
-            node.Add(new XText(run.Text));
+            node.Add(new XText(run.PhysicalText));
+            if (run.EditingSplitChild is { } child)
+            {
+                node.Add(WriteElement(child, imageWriter));
+            }
         }
         else if (element is InlineUIContainer container)
         {

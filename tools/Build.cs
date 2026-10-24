@@ -277,8 +277,12 @@ namespace RPF.Tools
             using var process = Process.Start(info) ?? throw new InvalidOperationException($"Could not start {executable}.");
             var stdout = capture ? process.StandardOutput.ReadToEndAsync() : Task.FromResult(string.Empty);
             var stderr = capture ? process.StandardError.ReadToEndAsync() : Task.FromResult(string.Empty);
+
+            // The full suite serializes compiler-backed modules and can exceed an individual build's budget.
             const int ProcessTimeoutMinutes = 15;
-            using var timeout = new CancellationTokenSource(TimeSpan.FromMinutes(ProcessTimeoutMinutes));
+            const int TestTimeoutMinutes = 30;
+            var processTimeoutMinutes = executable == DotNet && info.ArgumentList.Count > 0 && info.ArgumentList[0] == "test" ? TestTimeoutMinutes : ProcessTimeoutMinutes;
+            using var timeout = new CancellationTokenSource(TimeSpan.FromMinutes(processTimeoutMinutes));
             int exitCode;
             try
             {
@@ -292,7 +296,7 @@ namespace RPF.Tools
 #else
                 await process.WaitForExitAsync();
 #endif
-                throw new TimeoutException($"{executable} exceeded the 15 minute deadline.");
+                throw new TimeoutException($"{executable} exceeded the {processTimeoutMinutes} minute deadline.");
             }
 
             var result = await stdout;

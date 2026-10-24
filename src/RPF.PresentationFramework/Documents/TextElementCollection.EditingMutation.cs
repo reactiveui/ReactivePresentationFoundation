@@ -22,7 +22,7 @@ public partial class TextElementCollection<T>
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(index);
         ArgumentOutOfRangeException.ThrowIfGreaterThan(index, Count);
         ArgumentOutOfRangeException.ThrowIfNegative(offset);
-        ArgumentOutOfRangeException.ThrowIfGreaterThan(offset, original.Text.Length);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(offset, original.PhysicalText.Length);
         if (shell is not Run after || !ReferenceEquals(this[index - 1], original) ||
             !ReferenceEquals(original.Parent, _owner))
         {
@@ -50,7 +50,7 @@ public partial class TextElementCollection<T>
             original.PublishEditingInheritance();
             try
             {
-                document.TruncateSplitRun(original, offset);
+                original.InitializeEditingText();
             }
             catch (Exception exception)
             {

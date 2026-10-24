@@ -141,7 +141,8 @@ public sealed partial class InvalidatePropertyIntegrationTests
         var observed2 = Equals(brush.GetAnimationBaseValue(Brush.OpacityProperty), CurrentOpacity);
         brush.BeginAnimation(Brush.OpacityProperty, null);
         brush.InvalidateProperty(Brush.OpacityProperty);
-        var observed3 = Equals(brush.GetValue(Brush.OpacityProperty), CurrentOpacity) && Equals(brush.ReadLocalValue(Brush.OpacityProperty), RawOpacity);
+        var observed3 = Equals(brush.GetValue(Brush.OpacityProperty), CurrentOpacity) &&
+            Equals(brush.ReadLocalValue(Brush.OpacityProperty), CurrentOpacity) && brush.CaptureRawSourceValues().Contains(RawOpacity);
 
         await Assert.That(observed1).IsTrue().Because("Explicit refresh must use the existing animation overlay.");
         await Assert.That(observed2).IsTrue().Because("The accepted current base must remain below animation.");

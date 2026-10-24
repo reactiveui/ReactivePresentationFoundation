@@ -48,7 +48,7 @@ public sealed class DependencyObjectCoreFamilyTests
 
         foreach (var value in raw)
         {
-            await Assert.That(value).IsEqualTo(Local);
+            await Assert.That(value).IsEqualTo(Current);
         }
 
         await Assert.That(element.GetValue(ValueProperty)).IsEqualTo(0);

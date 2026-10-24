@@ -157,10 +157,17 @@ public partial class DependencyObject
 
         // Storage uses a sealed identity key and no value callback; capture actual Core identity immediately before acceptance.
         var store = GetPropertyStore();
+        var observerPrevious = ReadTypedPublicationPrevious(change, store);
+
+        if (!CanPublishValue(change.Property, publication))
+        {
+            return;
+        }
+
         var actualPrevious = store.GetValue(change.Property.Storage);
         try
         {
-            store.SetValue(change.Property.Storage, change.NewValue, ref committed);
+            store.SetValue(change.Property.Storage, change.NewValue, observerPrevious, ref committed);
         }
         finally
         {
@@ -176,6 +183,41 @@ public partial class DependencyObject
                     phase?.PreservesHigherExpression == true && ReferenceEquals(actualPrevious, change.NewValue));
             }
         }
+    }
+
+    /// <summary>Projects demanded prior history without evaluating a superseded pending publication.</summary>
+    /// <param name="change">The genuine stored change identities.</param>
+    /// <param name="store">The existing typed storage.</param>
+    /// <returns>The published typed history or an independently projected accepted reference.</returns>
+    private object? ReadTypedPublicationPrevious(DependencyPropertyChangedEventArgs change, ReactivePropertyStore store)
+    {
+        if (!store.HasObservers(change.Property.Storage) || change.OldValueIdentity is not DeferredPropertyValue reference ||
+            IsPendingDeferredPublication(change.Property, reference))
+        {
+            return store.GetValue(change.Property.Storage);
+        }
+
+        var value = reference.Read();
+        ValidateDeferredValueType(change.Property, value);
+        ValidateChildAccess(value);
+        return value;
+    }
+
+    /// <summary>Preserves typed history when a nested write supersedes an undelivered deferred publication.</summary>
+    /// <param name="property">The exact changed property.</param>
+    /// <param name="reference">The old publication's retained reference.</param>
+    /// <returns>Whether a live publication still owns this reference.</returns>
+    private bool IsPendingDeferredPublication(DependencyProperty property, DeferredPropertyValue reference)
+    {
+        for (var phase = _activePublicationPhase; phase is not null; phase = phase.Previous)
+        {
+            if (phase.IsOwnedBy(this, property) && ReferenceEquals(phase.PublishedReference, reference))
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /// <summary>Initializes reactive storage with the current effective value.</summary>
@@ -382,6 +424,9 @@ public partial class DependencyObject
         /// <summary>Gets the enclosing attempt, released at completion.</summary>
         internal ValuePublicationPhase? Previous { get; private set; }
 
+        /// <summary>Gets or sets the actual deferred payload while its publication lifetime remains open.</summary>
+        internal DeferredPropertyValue? PublishedReference { get; set; }
+
         /// <summary>Gets or sets whether a later accepted mutation permanently obsoleted this attempt.</summary>
         internal bool Invalidated { get; set; }
 
@@ -408,6 +453,7 @@ public partial class DependencyObject
             Owner = null;
             Property = null;
             Previous = null;
+            PublishedReference = null;
         }
 
         /// <summary>Copies only callback-free source certificate scalars into the transient producer.</summary>

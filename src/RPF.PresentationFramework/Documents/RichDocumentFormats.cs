@@ -48,7 +48,7 @@ internal static class RichDocumentFormats
         var bytes = ReadBounded(stream);
         if (format == DataFormats.Text || format == DataFormats.UnicodeText)
         {
-            range.Text = DecodeText(bytes);
+            range.ReplaceFragment(ReadPlainText(DecodeText(bytes)));
         }
         else
         {
@@ -153,6 +153,39 @@ internal static class RichDocumentFormats
         fragment.FragmentLength = 1;
         range.ReplaceFragment(fragment);
         return true;
+    }
+
+    /// <summary>Parses native plain-text stream lines without normalizing literal carriage returns.</summary>
+    /// <param name="text">The decoded stream text.</param>
+    /// <returns>The physical paragraph fragment.</returns>
+    private static FlowDocument ReadPlainText(string text)
+    {
+        var document = new FlowDocument();
+        if (text.Length == 0)
+        {
+            return document;
+        }
+
+        var lines = text.Split('\n');
+        var count = lines.Length - (text.EndsWith('\n') ? 1 : 0);
+        for (var index = 0; index < count; index++)
+        {
+            var line = lines[index];
+            if (index < lines.Length - 1 && line.EndsWith('\r'))
+            {
+                line = line[..^1];
+            }
+
+            var paragraph = new Paragraph();
+            if (line.Length != 0)
+            {
+                paragraph.Inlines.Add(new Run(line));
+            }
+
+            document.Blocks.Add(paragraph);
+        }
+
+        return document;
     }
 
     /// <summary>Decodes text with byte-order-mark detection.</summary>

@@ -91,7 +91,13 @@ internal static partial class RichHtmlCodec
             last.ReplaceWith(wrapper);
         }
 
-        var result = Utf8.GetBytes(WriteElement(xaml).ToString(SaveOptions.DisableFormatting));
+        var html = WriteElement(xaml);
+        if (xaml.Name.LocalName == nameof(Section))
+        {
+            html.Name = "body";
+        }
+
+        var result = Utf8.GetBytes(html.ToString(SaveOptions.DisableFormatting));
         if (result.Length > RichXamlCodec.MaximumBytes)
         {
             throw new FormatException("The HTML fragment exceeds the size limit.");

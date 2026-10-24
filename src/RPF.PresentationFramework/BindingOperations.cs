@@ -55,7 +55,7 @@ public static partial class BindingOperations
         while (values.MoveNext())
         {
             var entry = values.Current;
-            if (entry.Value is BindingExpressionBase { IsDetached: false } && !properties.Contains(entry.Property))
+            if (target.GetLocalExpression(entry.Property) is BindingExpressionBase { IsDetached: false } && !properties.Contains(entry.Property))
             {
                 properties.Add(entry.Property);
             }
@@ -80,7 +80,7 @@ public static partial class BindingOperations
             var expression = element.GetBindingExpressionBase(dp);
             if (expression is { IsTemplate: true })
             {
-                if (!expression.IsTemplateBinding && ReferenceEquals(target.ReadLocalValue(dp), DependencyProperty.UnsetValue))
+                if (!expression.IsTemplateBinding && !target.HasLocalValue(dp))
                 {
                     target.ClearValue(dp);
                 }
@@ -107,7 +107,7 @@ public static partial class BindingOperations
         ArgumentNullException.ThrowIfNull(dp);
         var expression = GetTarget(target) is FrameworkElement element ? element.GetBindingExpressionBase(dp) : target.GetLocalExpression(dp) as BindingExpressionBase;
         return expression is { IsTemplateBinding: false } &&
-            (!expression.IsTemplate || ReferenceEquals(target.ReadLocalValue(dp), DependencyProperty.UnsetValue))
+            (!expression.IsTemplate || !target.HasLocalValue(dp))
             ? expression
             : null;
     }
