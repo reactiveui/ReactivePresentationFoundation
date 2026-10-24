@@ -40,7 +40,7 @@ public abstract partial class WeakEventManager
                 return;
             }
 
-            if (!_dispatcher.HasShutdownFinished && TryInvokeShutdown())
+            if (!CompatibilitySwitches.DoNotInvokeInWeakEventTableShutdownListener && !_dispatcher.HasShutdownFinished && TryInvokeShutdown())
             {
                 return;
             }

@@ -1,0 +1,1 @@
+All three weak-event switches passed uncached caching checks.
