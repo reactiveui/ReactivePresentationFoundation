@@ -158,11 +158,11 @@
         "src/RPF.PresentationFramework/Markup/Baml2006/WpfRuntimeFactory"
       ],
       "lastCheckpoint": {
-        "commit": "2a8945f080d8be5096dfd11d31de44ee7ab50973",
-        "summary": "Added exact WPF LineHeight/LineStackingStrategy APIs and explicit TextBlock stacking preserving natural baselines; JIT XAML conversion works. Scoped32declarationrows match WPF10.0.13.",
-        "tests": "Linux net10 strict PF/affectedtests0diagnostics;2671selectedcasesPASS(1971\u002B382\u002B19\u002B75\u002B66\u002B158),84new. JIT directAPI\u002BpublicXAML probePASS; NativeAOT directAPIprobePASS with4IL2104\u002B1IL3053 warnings. NativepublicXAML --xaml knownFAIL134 MissingMethodTextBlockctor, retainedreceipt line249. FullAOTmigrationnotclaimed.",
-        "nextActions": "Next fix observed NativeAOT publicXamlReader construction via exact-Type WpfKnownTypes factory and composed WpfXamlType invoker (read-onlyaudit253); then fix onlyobservedcanonicalLengthConverter activation gap. Expand PFMarkup source scopes before edits; tests nativeparse beforedirectconstruction withoutprobespecificreflectionroots. BAML andcompiledCSharpXAMLareseparatepaths. Then RichTextBox/FlowDocument lineheight integration, paragraphformatting/history, programmatic effectundo admission/crossRunUnicodebreaks, fullTextFormatter/bidi/pagination/Windowsoracle. Overallparityincomplete.",
-        "recordedUtc": "2026-10-24T07:25:59.3639678\u002B00:00",
+        "commit": "e0d018e99d62c1e489200c21d2bd9940f8b03fe9",
+        "summary": "Fixed NativeAOT publicXAML exact constructor cohort(TextBlock/FlowDocument/Paragraph/Run) andcanonicalLineHeightconverteractivation viainternalcomposition. No publicAPI/SDKsettings changes or reflectionroots. PublishedGitHubapp.",
+        "tests": "Linux net10 strictPF/Skia/testbuilds0diagnostics;2699selectedcasesPASS(1971\u002B382\u002B19\u002B103\u002B66\u002B158),28new. SAME freshprobeSource beforeframeworknew: frozenbeforeNativeFAIL134 TextBlockctor; constructorstageFAILDoubleConverter; finalJIT\u002BNativeAOT4markersPASS incl4ctors/Auto/18pt/enum/validation.4IL2104\u002B1IL3053 warningsrecorded native254receipt; hashes/project/filterlogsretained.",
+        "nextActions": "Next freshNative nestedprobe256 inprogress: Run.Text/content, Paragraph/FlowDocument/TextBlock childcontent withoutdirectmemberroots; audittypedknowncontent/memberinvokerseams onlyafterobservedfailures. Expandownedsourcepaths beforeimplementation ifneeded. BAML/compiledCSharpXAMLseparate, broadNativecustomcontentnotclaimed. Then RichTextBox/FlowDocument explicitlineheight\u002Bparagraphformat/history, programmaticeffectundo/crossRunUnicodebreaks,fullTextFormatter/bidi/pagination/Windowsoracle. OverallWPFparityincomplete.",
+        "recordedUtc": "2026-10-24T07:51:08.9595484\u002B00:00",
         "owner": "codex-text200-20261024"
       }
     },
