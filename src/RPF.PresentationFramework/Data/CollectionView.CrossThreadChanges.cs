@@ -99,7 +99,7 @@ public partial class CollectionView
     protected void OnCollectionChanged(object sender, NotifyCollectionChangedEventArgs args)
     {
         _ = sender;
-        if (_detached)
+        if (_detached || !_shouldProcessCollectionChanged)
         {
             return;
         }

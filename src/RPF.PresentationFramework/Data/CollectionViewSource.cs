@@ -20,7 +20,7 @@ public class CollectionViewSource : DependencyObject, ISupportInitialize
         typeof(object),
         typeof(CollectionViewSource),
         new(null, static (owner, args) => ((CollectionViewSource)owner).ChangeSource(args.OldValue, args.NewValue)),
-        static source => source is null or IEnumerable or ICollectionView or ICollectionViewFactory);
+        static source => source is null || (source is IEnumerable or IListSource && source is not ICollectionView));
 
     /// <summary>Identifies the read-only configured view.</summary>
     public static readonly DependencyProperty ViewProperty;
@@ -118,7 +118,7 @@ public class CollectionViewSource : DependencyObject, ISupportInitialize
                 _ = UpdateSourceView(source);
             }
 
-            return (ICollectionView)GetValue(ViewProperty);
+            return GetOriginalView((ICollectionView)GetValue(ViewProperty));
         }
     }
 
@@ -157,25 +157,24 @@ public class CollectionViewSource : DependencyObject, ISupportInitialize
     public static ICollectionView GetDefaultView(object source)
     {
         ArgumentNullException.ThrowIfNull(source);
-        if (source is ICollectionView existing)
+        if (source is CollectionView existing)
         {
-            return existing;
+            return GetOriginalView(existing);
         }
 
-        var enumerable = source as IEnumerable;
-        if (enumerable is null && source is not ICollectionViewFactory)
+        if (source is not IEnumerable and not ICollectionViewFactory and not IListSource)
         {
             throw new ArgumentException("The source must implement IEnumerable or ICollectionView.", nameof(source));
         }
 
-        return CollectionSynchronizationRegistry.Current.GetView(source, DefaultViewOwner, null, () => CreateDefaultView(source, enumerable));
+        return GetOriginalView(CollectionSynchronizationRegistry.Current.GetView(source, DefaultViewOwner, null, CreateDefaultView));
     }
 
     /// <summary>Determines whether <paramref name="view"/> was created as a shared default view.</summary>
     /// <param name="view">The view to inspect.</param>
     /// <returns>Whether the view is registered as a default view.</returns>
     public static bool IsDefaultView(ICollectionView view)
-        => view is not null && DefaultViewMarkers.TryGetValue(view, out _);
+        => view is not null && DefaultViewMarkers.TryGetValue(GetOriginalView(view), out _);
 
     /// <summary>Defers applying configuration until the returned token is disposed.</summary>
     /// <returns>A nested defer token.</returns>
@@ -240,26 +239,42 @@ public class CollectionViewSource : DependencyObject, ISupportInitialize
 
     /// <summary>Creates a view suitable for a source object.</summary>
     /// <param name="source">The source object.</param>
-    /// <param name="enumerable">The enumerable source, when available.</param>
     /// <returns>A new collection view.</returns>
-    private static ICollectionView CreateView(object source, IEnumerable enumerable)
+    private static ICollectionView CreateView(object source)
     {
+        if (source is ICollectionView existing)
+        {
+            return existing;
+        }
+
         if (source is ICollectionViewFactory factory)
         {
             return factory.CreateView() ?? throw new InvalidOperationException("The collection-view factory returned null.");
         }
 
-        return source is IList list ? new ListCollectionView(list) : new CollectionView(enumerable);
+        return source is IList list ? new ListCollectionView(list) : new CollectionView((IEnumerable)source);
     }
 
     /// <summary>Creates and marks a shared default view before registration notification.</summary>
     /// <param name="source">The source identity.</param>
-    /// <param name="enumerable">The enumerable source, when available.</param>
     /// <returns>The newly created default view.</returns>
-    private static ICollectionView CreateDefaultView(object source, IEnumerable enumerable)
+    private static ICollectionView CreateDefaultView(object source)
     {
-        var view = CreateView(source, enumerable);
+        var view = CreateView(source);
         _ = DefaultViewMarkers.GetValue(view, static _ => new object());
+        return view;
+    }
+
+    /// <summary>Unwraps internal adapters at the public collection-view boundary.</summary>
+    /// <param name="view">The internally cached view.</param>
+    /// <returns>The original application view.</returns>
+    private static ICollectionView GetOriginalView(ICollectionView view)
+    {
+        while (view is CollectionViewProxy proxy)
+        {
+            view = proxy.ProxiedView;
+        }
+
         return view;
     }
 
@@ -299,13 +314,13 @@ public class CollectionViewSource : DependencyObject, ISupportInitialize
     /// <summary>Locates this source's cached view after resolving its binding parent.</summary>
     /// <param name="source">The source identity.</param>
     /// <returns>The cached view or a directly supplied view.</returns>
-    private ICollectionView GetSourceView(object source) => source is ICollectionView existing
+    private ICollectionView GetSourceView(object source) => source is CollectionView existing
         ? existing
         : CollectionSynchronizationRegistry.Current.GetView(
             source,
             this,
             value => BindingOperations.GetBindingExpressionBase(this, SourceProperty)?.GetSourceItem(value),
-            () => CreateView(source, source as IEnumerable));
+            CreateView);
 
     /// <summary>Applies configuration immediately or records a deferred update.</summary>
     private void ApplyOrDefer()

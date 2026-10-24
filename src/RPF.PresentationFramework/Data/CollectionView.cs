@@ -25,6 +25,9 @@ public partial class CollectionView : DispatcherObject, ICollectionView, INotify
     /// <summary>Stores the enumerable projected by this view.</summary>
     private readonly IEnumerable _sourceCollection;
 
+    /// <summary>Controls source processing for adapters that forward another view.</summary>
+    private readonly bool _shouldProcessCollectionChanged;
+
     /// <summary>Stores the current filtered projection.</summary>
     private List<object> _items = [];
 
@@ -55,17 +58,34 @@ public partial class CollectionView : DispatcherObject, ICollectionView, INotify
     /// <summary>Initializes a new instance of the <see cref="CollectionView"/> class.</summary>
     /// <param name="collection">The underlying collection.</param>
     public CollectionView(IEnumerable collection)
+        : this(collection, true)
+    {
+    }
+
+    /// <summary>Initializes a new instance of the <see cref="CollectionView"/> class with optional source processing.</summary>
+    /// <param name="collection">The underlying collection.</param>
+    /// <param name="shouldProcessCollectionChanged">Whether this view projects and processes the source.</param>
+    internal CollectionView(IEnumerable collection, bool shouldProcessCollectionChanged)
     {
         ArgumentNullException.ThrowIfNull(collection);
         _sourceCollection = collection;
         _synchronizationRegistry = CollectionSynchronizationRegistry.Current;
         _allowsCrossThreadChanges = _synchronizationRegistry.GetSynchronizationInfo(collection).IsSynchronized;
-        if (TryBuildProjection(out var initialItems))
+        _shouldProcessCollectionChanged = shouldProcessCollectionChanged;
+        if (shouldProcessCollectionChanged)
         {
-            _items = initialItems;
+            if (TryBuildProjection(out var initialItems))
+            {
+                _items = initialItems;
+            }
+
+            SetInitialCurrency();
+        }
+        else
+        {
+            InitializeProxyCurrency();
         }
 
-        SetInitialCurrency();
         if (collection is not INotifyCollectionChanged notifications)
         {
             return;
@@ -75,12 +95,14 @@ public partial class CollectionView : DispatcherObject, ICollectionView, INotify
     }
 
     /// <summary>Occurs after the current item changes.</summary>
-    public event EventHandler CurrentChanged;
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "CA1070", Justification = "The canonical WPF contract requires a virtual CurrentChanged event.")]
+    public virtual event EventHandler CurrentChanged;
 
     /// <summary>Occurs before the current item changes.</summary>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "CA1070", Justification = "The canonical WPF contract requires a virtual CurrentChanging event.")]
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Style", "RCS1159", Justification = "The canonical WPF contract requires CurrentChangingEventHandler.")]
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Style", "SST2304", Justification = "The canonical WPF contract requires CurrentChangingEventHandler.")]
-    public event CurrentChangingEventHandler CurrentChanging;
+    public virtual event CurrentChangingEventHandler CurrentChanging;
 
     /// <summary>Occurs when the projected collection changes.</summary>
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "CA1070", Justification = "The canonical WPF contract exposes this event to derived views.")]
@@ -538,6 +560,25 @@ public partial class CollectionView : DispatcherObject, ICollectionView, INotify
         result = candidate;
         return IsSourceSnapshotCurrent(generation);
     }
+
+    /// <summary>Reads initial source currency without projecting a composed view.</summary>
+    private void InitializeProxyCurrency() => AccessSourceCollection(
+        () =>
+        {
+            var enumerator = _sourceCollection.GetEnumerator();
+            try
+            {
+                if (enumerator.MoveNext())
+                {
+                    SetCurrent(enumerator.Current, 0, 1);
+                }
+            }
+            finally
+            {
+                (enumerator as IDisposable)?.Dispose();
+            }
+        },
+        false);
 
     /// <summary>Places initial currency on the first item or before an empty view.</summary>
     private void SetInitialCurrency()

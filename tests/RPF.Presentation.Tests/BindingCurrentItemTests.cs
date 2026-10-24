@@ -297,16 +297,17 @@ public sealed class BindingCurrentItemTests
     {
         var first = new CurrencyView([new TextBlock { Text = FirstText }]);
         var second = new CurrencyView([new TextBlock { Text = SecondText }]);
-        var source = new CollectionViewSource { Source = first };
+        var source = new CollectionViewSource { Source = new CurrencyViewFactory(first) };
+        var proxySubscribers = first.CurrencySubscribers;
         var target = new TextBlock();
         using var expression = target.SetBinding(TextBlock.TextProperty, new Binding("/Text") { Source = source });
         var initial = target.Text;
-        source.Source = second;
+        source.Source = new CurrencyViewFactory(second);
         var replacement = target.Text;
         await Assert.That(initial).IsEqualTo(FirstText);
         await Assert.That(replacement).IsEqualTo(SecondText);
-        await Assert.That(first.CurrencySubscribers).IsEqualTo(0);
-        await Assert.That(second.CurrencySubscribers).IsEqualTo(1);
+        await Assert.That(first.CurrencySubscribers).IsEqualTo(proxySubscribers);
+        await Assert.That(second.CurrencySubscribers).IsEqualTo(proxySubscribers + 1);
     }
 
     /// <summary>A retained collection-view source removes its inert view observer after the abandoned binding graph is collected and the view next changes.</summary>
@@ -393,6 +394,17 @@ public sealed class BindingCurrentItemTests
                 PropertyChanged?.Invoke(this, new(nameof(Projects)));
             }
         }
+    }
+
+    /// <summary>Supplies a foreign view through a canonically accepted enumerable factory source.</summary>
+    /// <param name="view">The factory's view.</param>
+    private sealed class CurrencyViewFactory(CurrencyView view) : IEnumerable, ICollectionViewFactory
+    {
+        /// <inheritdoc/>
+        public ICollectionView CreateView() => view;
+
+        /// <inheritdoc/>
+        public IEnumerator GetEnumerator() => view.GetEnumerator();
     }
 
     /// <summary>Composes a real view with observable currency event ownership.</summary>

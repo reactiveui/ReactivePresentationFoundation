@@ -71,8 +71,8 @@ public sealed class CollectionRegistrationLifecycleTests
         await Assert.That(events.CollectionSender).IsNull();
         await Assert.That(events.ViewSender).IsNull();
         await Assert.That(events.Views.Count).IsEqualTo(1);
-        await Assert.That(events.Views[0].CollectionView).IsSameReferenceAs(view);
-        await Assert.That(repeated).IsSameReferenceAs(view);
+        await Assert.That((object)events.Views[0].CollectionView).IsSameReferenceAs(view);
+        await Assert.That((object)repeated).IsSameReferenceAs(view);
     }
 
     /// <summary>Independent sources get distinct cached views and recover their previous view after returning.</summary>
@@ -90,9 +90,9 @@ public sealed class CollectionRegistrationLifecycleTests
         await Assert.That(events.Collections.Count).IsEqualTo(1);
         await Assert.That(events.Views.Count).IsEqualTo(ExpectedPairCount);
         await Assert.That(ReferenceEquals(original, second.View)).IsFalse();
-        await Assert.That(first.View).IsSameReferenceAs(original);
-        await Assert.That(events.Views[0].CollectionView).IsSameReferenceAs(first.View);
-        await Assert.That(events.Views[1].CollectionView).IsSameReferenceAs(second.View);
+        await Assert.That((object)first.View).IsSameReferenceAs(original);
+        await Assert.That((object)events.Views[0].CollectionView).IsSameReferenceAs(first.View);
+        await Assert.That((object)events.Views[1].CollectionView).IsSameReferenceAs(second.View);
     }
 
     /// <summary>The view callback observes the created view before source configuration is applied.</summary>
@@ -178,7 +178,7 @@ public sealed class CollectionRegistrationLifecycleTests
         ICollectionView? nested = null;
         events.OnCollection = _ => nested = CollectionViewSource.GetDefaultView(items);
         var outer = CollectionViewSource.GetDefaultView(items);
-        await Assert.That(outer).IsSameReferenceAs(nested);
+        await Assert.That((object)outer).IsSameReferenceAs(nested);
         await Assert.That(events.Collections.Count).IsEqualTo(1);
         await Assert.That(events.Views.Count).IsEqualTo(1);
     }
@@ -198,7 +198,7 @@ public sealed class CollectionRegistrationLifecycleTests
         await Assert.That(actual).IsSameReferenceAs(expected);
         await Assert.That(events.Collections.Count).IsEqualTo(1);
         await Assert.That(events.Views.Count).IsEqualTo(1);
-        await Assert.That(events.Views[0].CollectionView).IsSameReferenceAs(view);
+        await Assert.That((object)events.Views[0].CollectionView).IsSameReferenceAs(view);
     }
 
     /// <summary>The view is cached before its callback, and recursive discovery returns that exact instance.</summary>
@@ -211,8 +211,8 @@ public sealed class CollectionRegistrationLifecycleTests
         ICollectionView? nested = null;
         events.OnView = _ => nested = CollectionViewSource.GetDefaultView(items);
         var outer = CollectionViewSource.GetDefaultView(items);
-        await Assert.That(outer).IsSameReferenceAs(nested);
-        await Assert.That(events.Views[0].CollectionView).IsSameReferenceAs(outer);
+        await Assert.That((object)outer).IsSameReferenceAs(nested);
+        await Assert.That((object)events.Views[0].CollectionView).IsSameReferenceAs(outer);
         await Assert.That(events.Views.Count).IsEqualTo(1);
     }
 
@@ -231,7 +231,7 @@ public sealed class CollectionRegistrationLifecycleTests
         await Assert.That(actual).IsSameReferenceAs(expected);
         await Assert.That(events.Collections.Count).IsEqualTo(1);
         await Assert.That(events.Views.Count).IsEqualTo(1);
-        await Assert.That(events.Views[0].CollectionView).IsSameReferenceAs(view);
+        await Assert.That((object)events.Views[0].CollectionView).IsSameReferenceAs(view);
     }
 
     /// <summary>Single-source bindings report the leaf property owner rather than the target or root.</summary>
@@ -311,7 +311,7 @@ public sealed class CollectionRegistrationLifecycleTests
         var source = new CollectionViewSource { Source = owner.Items };
         await Assert.That(events.Collections.Count).IsEqualTo(1);
         await Assert.That(events.Collections[0].Parent).IsNull();
-        await Assert.That(events.Views[0].CollectionView).IsSameReferenceAs(source.View);
+        await Assert.That((object)events.Views[0].CollectionView).IsSameReferenceAs(source.View);
     }
 
     /// <summary>A nested source replacement during registration remains the source's published view.</summary>
@@ -345,13 +345,13 @@ public sealed class CollectionRegistrationLifecycleTests
 
         source.Source = initial;
         await Assert.That(source.Source).IsSameReferenceAs(replacement);
-        await Assert.That(source.View).IsSameReferenceAs(nested);
+        await Assert.That((object)source.View).IsSameReferenceAs(nested);
         await Assert.That((object)source.View.SourceCollection).IsSameReferenceAs(replacement);
         await Assert.That(replacementEvents.Collections.Count).IsEqualTo(1);
         await Assert.That(replacementEvents.Views.Count).IsEqualTo(1);
     }
 
-    /// <summary>An existing concrete view bypasses collection and view registration discovery.</summary>
+    /// <summary>Public discovery returns concrete views while configured sources reject them before registration.</summary>
     /// <param name="configured">Whether discovery occurs through an independent source.</param>
     /// <returns>The assertion task.</returns>
     [Test]
@@ -362,8 +362,20 @@ public sealed class CollectionRegistrationLifecycleTests
         var items = new ArrayList { FirstItem };
         using var events = new RegistrationProbe(items);
         var existing = new ListCollectionView(items);
-        var actual = configured ? new CollectionViewSource { Source = existing }.View : CollectionViewSource.GetDefaultView(existing);
-        await Assert.That(actual).IsSameReferenceAs(existing);
+        if (configured)
+        {
+            var previous = new ArrayList { "previous" };
+            var source = new CollectionViewSource { Source = previous };
+            var original = source.View;
+            await Assert.That(() => source.Source = existing).Throws<ArgumentException>();
+            await Assert.That(source.Source).IsSameReferenceAs(previous);
+            await Assert.That((object)source.View).IsSameReferenceAs(original);
+        }
+        else
+        {
+            await Assert.That((object)CollectionViewSource.GetDefaultView(existing)).IsSameReferenceAs(existing);
+        }
+
         await Assert.That(events.Collections.Count).IsEqualTo(0);
         await Assert.That(events.Views.Count).IsEqualTo(0);
     }
