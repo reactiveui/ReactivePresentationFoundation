@@ -47,6 +47,9 @@ public abstract partial class WeakEventManager
         /// <summary>Gets the table belonging to this thread, creating it when necessary.</summary>
         internal static EventTable Current => _current ??= Create();
 
+        /// <summary>Gets or sets a value indicating whether automatic cleanup is enabled.</summary>
+        internal bool IsCleanupEnabled { get; set; } = true;
+
         /// <summary>Releases the table's synchronization resources after its lifetime has ended.</summary>
         public void Dispose() => _lock.Dispose();
 
@@ -130,6 +133,7 @@ public abstract partial class WeakEventManager
         private static EventTable Create()
         {
             var table = new EventTable();
+            table._cleanupHelper = CleanupHelper.Create(table._dispatcher, table.DoCleanup);
             _ = new ShutdownRegistration(table, table._dispatcher);
             return table;
         }

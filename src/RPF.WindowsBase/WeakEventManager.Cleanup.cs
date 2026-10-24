@@ -19,9 +19,28 @@ public abstract partial class WeakEventManager
         /// <summary>The number of cleanup requests since the preceding scheduled pass.</summary>
         private int _cleanupRequests;
 
+        /// <summary>The GC-aware scheduler constructed even when its compatibility switch is disabled.</summary>
+        private CleanupHelper _cleanupHelper;
+
+        /// <summary>Runs an immediate cleanup pass using the selected scheduling policy.</summary>
+        /// <returns>Whether a manager reported stale entries.</returns>
+        [System.Diagnostics.CodeAnalysis.SuppressMessage(
+            "Design",
+            "SST2324",
+            Justification = "Pinned WPF exposes this internal static cleanup entry point; RPF nests its event table privately without adding public API.")]
+        internal static bool Cleanup() => CompatibilitySwitches.EnableCleanupSchedulingImprovements
+            ? Current._cleanupHelper.DoCleanup(true)
+            : Current.Purge(false);
+
         /// <summary>Schedules the first request in a batch at the owner's context-idle priority.</summary>
         internal void ScheduleCleanup()
         {
+            if (CompatibilitySwitches.EnableCleanupSchedulingImprovements)
+            {
+                _cleanupHelper.ScheduleCleanup();
+                return;
+            }
+
             if (Interlocked.Increment(ref _cleanupRequests) != 1)
             {
                 return;
@@ -66,8 +85,18 @@ public abstract partial class WeakEventManager
         private void CleanupOperation()
         {
             _ = Interlocked.Exchange(ref _cleanupRequests, 0);
+            if (!IsCleanupEnabled)
+            {
+                return;
+            }
+
             _ = Purge(false);
         }
+
+        /// <summary>Runs the helper's cleanup callback unless automatic cleanup was disabled.</summary>
+        /// <param name="forceCleanup">Whether to bypass the automatic cleanup setting.</param>
+        /// <returns>Whether a manager reported stale entries.</returns>
+        private bool DoCleanup(bool forceCleanup) => (IsCleanupEnabled || forceCleanup) && Purge(false);
 
         /// <summary>Purges source data using the selected snapshot or direct enumeration policy.</summary>
         /// <param name="purgeAll">Whether every registration is being detached.</param>

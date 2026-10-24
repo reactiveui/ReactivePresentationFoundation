@@ -16,6 +16,30 @@ public sealed class WeakEventManagerSwitchTests
     /// <summary>The switch that skips a foreign shutdown callback's dispatcher invocation.</summary>
     private const string ShutdownSwitch = "DoNotInvokeInWeakEventTableShutdownListener";
 
+    /// <summary>The canonical base polling interval.</summary>
+    private const int BasePollingMilliseconds = 400;
+
+    /// <summary>An interval long enough for queued activation observations.</summary>
+    private const int DeferredPollingMilliseconds = 60_000;
+
+    /// <summary>The final canonical backoff interval after overshoot.</summary>
+    private const int OvershootMilliseconds = 5200;
+
+    /// <summary>The distinct current promoted timer interval.</summary>
+    private const int PromotedPollingMilliseconds = 1200;
+
+    /// <summary>The promoted interval after one base increment.</summary>
+    private const int PromotedBackoffMilliseconds = 1600;
+
+    /// <summary>The number of clean passes required to exceed the nominal maximum.</summary>
+    private const int BackoffPassesToOvershoot = 12;
+
+    /// <summary>The number of coalesced first-batch requests.</summary>
+    private const int FirstBatchRequestCount = 3;
+
+    /// <summary>The number of passes across forced cleanup and the following batch.</summary>
+    private const int TwoCleanupPasses = 2;
+
     /// <summary>The names of the independently cached compatibility switches.</summary>
     private static readonly string[] SwitchNames = ["EnableCleanupSchedulingImprovements", "EnableWeakEventMemoryImprovements", ShutdownSwitch];
 
@@ -89,6 +113,434 @@ public sealed class WeakEventManagerSwitchTests
         await Assert.That(result.OwnerTableRetained).IsEqualTo(doNotInvoke);
         await Assert.That(result.OwnerTableCleared).IsEqualTo(!doNotInvoke);
         await Assert.That(result.FinalOwnerTableCleared).IsTrue();
+    }
+
+    /// <summary>Checks the first request starts one timer pair and subsequent requests coalesce.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task CleanupRequestsCoalesceIntoTheFirstTimerPair()
+    {
+        var result = await OnCleanupOwner(dispatcher =>
+        {
+            var calls = 0;
+            var helper = new CleanupProbe(dispatcher, _ =>
+            {
+                calls++;
+                return false;
+            });
+            helper.Schedule();
+            var first = helper.Timer;
+            helper.Schedule();
+            helper.Schedule();
+            var pending = helper.Requests;
+            var running = helper.Timer.IsEnabled && helper.StarvationTimer.IsEnabled;
+            var waiting = helper.WaitingForGc;
+            var sameTimer = ReferenceEquals(first, helper.Timer);
+            _ = helper.Cleanup();
+            return (pending, running, waiting, sameTimer, calls, helper.Requests, PollingEnabled: helper.Timer.IsEnabled, StarvationEnabled: helper.StarvationTimer.IsEnabled);
+        });
+        await Assert.That(result.pending).IsEqualTo(FirstBatchRequestCount);
+        await Assert.That(result.running).IsTrue();
+        await Assert.That(result.waiting).IsTrue();
+        await Assert.That(result.sameTimer).IsTrue();
+        await Assert.That(result.calls).IsEqualTo(1);
+        await Assert.That(result.Requests).IsEqualTo(0);
+        await Assert.That(result.PollingEnabled).IsFalse();
+        await Assert.That(result.StarvationEnabled).IsFalse();
+    }
+
+    /// <summary>Runs a real foreign request through activation and timer callbacks on the owner dispatcher.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task ForeignCleanupRequestRunsItsTimersAndCallbackOnTheOwner()
+    {
+        var result = await OnCleanupOwner(dispatcher =>
+        {
+            var callbackThread = 0;
+            var calls = 0;
+            var helper = new CleanupProbe(
+                dispatcher,
+                _ =>
+                {
+                    callbackThread = Environment.CurrentManagedThreadId;
+                    calls++;
+                    return false;
+                },
+                0,
+                0);
+            var ownerThread = Environment.CurrentManagedThreadId;
+            var foreignThread = RunForeign(helper.Schedule);
+            var deferred = !helper.Timer.IsEnabled;
+            PumpCleanupDispatcher(dispatcher);
+            return (ownerThread, foreignThread, callbackThread, calls, deferred, helper.Requests);
+        });
+        await Assert.That(result.foreignThread == result.ownerThread).IsFalse();
+        await Assert.That(result.deferred).IsTrue();
+        await Assert.That(result.callbackThread).IsEqualTo(result.ownerThread);
+        await Assert.That(result.calls).IsEqualTo(1);
+        await Assert.That(result.Requests).IsEqualTo(0);
+    }
+
+    /// <summary>Requires an actual detector finalization before an ordinary tick can clean up.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task CleanupTickWaitsForARealGarbageCollection()
+    {
+        var result = await OnCleanupOwner(dispatcher =>
+        {
+            var calls = 0;
+            var helper = new CleanupProbe(dispatcher, _ =>
+            {
+                calls++;
+                return true;
+            });
+            helper.Schedule();
+            helper.Tick();
+            var beforeCollection = calls;
+            CollectCleanupDetector();
+            var waiting = helper.WaitingForGc;
+            helper.Tick();
+            return (beforeCollection, waiting, calls, helper.Requests);
+        });
+        await Assert.That(result.beforeCollection).IsEqualTo(0);
+        await Assert.That(result.waiting).IsFalse();
+        await Assert.That(result.calls).IsEqualTo(1);
+        await Assert.That(result.Requests).IsEqualTo(0);
+    }
+
+    /// <summary>Preserves the canonical 400ms backoff, including its final overshoot beyond 5000ms.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task CleanupBackoffOvershootsOnceAndDirtRestoresTheBaseInterval()
+    {
+        var result = await OnCleanupOwner(dispatcher =>
+        {
+            var dirt = false;
+            var helper = new CleanupProbe(dispatcher, _ => dirt);
+            for (var index = 0; index < BackoffPassesToOvershoot; index++)
+            {
+                helper.Schedule();
+                _ = helper.Cleanup();
+            }
+
+            var overshoot = helper.DefaultTimer.Interval;
+            helper.Schedule();
+            _ = helper.Cleanup();
+            var capped = helper.DefaultTimer.Interval;
+            dirt = true;
+            helper.Schedule();
+            var foundDirt = helper.Cleanup();
+            return (overshoot, capped, foundDirt, helper.DefaultTimer.Interval);
+        });
+        await Assert.That(result.overshoot).IsEqualTo(TimeSpan.FromMilliseconds(OvershootMilliseconds));
+        await Assert.That(result.capped).IsEqualTo(TimeSpan.FromMilliseconds(OvershootMilliseconds));
+        await Assert.That(result.foundDirt).IsTrue();
+        await Assert.That(result.Interval).IsEqualTo(TimeSpan.FromMilliseconds(BasePollingMilliseconds));
+    }
+
+    /// <summary>Promotes through every numeric priority and stops starvation on the tick after Render.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task StarvationPromotesThroughAllPrioritiesAndReleasesTheGcGate()
+    {
+        var result = await OnCleanupOwner(dispatcher =>
+        {
+            var calls = 0;
+            var helper = new CleanupProbe(dispatcher, _ =>
+            {
+                calls++;
+                return false;
+            });
+            helper.Schedule();
+            var priorities = new int[5];
+            priorities[0] = (int)helper.Priority;
+            for (var index = 1; index < priorities.Length; index++)
+            {
+                var previous = helper.Timer;
+                helper.Starve();
+                priorities[index] = previous.IsEnabled ? -1 : (int)helper.Priority;
+            }
+
+            var runningAtRender = helper.StarvationTimer.IsEnabled;
+            helper.Starve();
+            var stoppedAfterRender = !helper.StarvationTimer.IsEnabled;
+            var gateReleased = !helper.WaitingForGc;
+            helper.Tick();
+            return (priorities, runningAtRender, stoppedAfterRender, gateReleased, calls);
+        });
+        for (var index = 0; index < result.priorities.Length; index++)
+        {
+            await Assert.That(result.priorities[index]).IsEqualTo((int)DispatcherPriority.ContextIdle + index);
+        }
+
+        await Assert.That(result.runningAtRender).IsTrue();
+        await Assert.That(result.stoppedAfterRender).IsTrue();
+        await Assert.That(result.gateReleased).IsTrue();
+        await Assert.That(result.calls).IsEqualTo(1);
+    }
+
+    /// <summary>Copies the current promoted timer's interval back to the default timer after a clean pass.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task PromotedTimerIntervalControlsBackoffAndNextBatchResetsPriority()
+    {
+        var result = await OnCleanupOwner(static dispatcher =>
+        {
+            var helper = new CleanupProbe(dispatcher, static _ => false);
+            helper.Schedule();
+            helper.Starve();
+            helper.Timer.Interval = TimeSpan.FromMilliseconds(PromotedPollingMilliseconds);
+            _ = helper.Cleanup();
+            var copiedInterval = helper.DefaultTimer.Interval;
+            helper.Schedule();
+            var nextPriority = helper.Priority;
+            var defaultRestored = ReferenceEquals(helper.Timer, helper.DefaultTimer);
+            _ = helper.Cleanup();
+            return (copiedInterval, nextPriority, defaultRestored);
+        });
+        await Assert.That(result.copiedInterval).IsEqualTo(TimeSpan.FromMilliseconds(PromotedBackoffMilliseconds));
+        await Assert.That(result.nextPriority).IsEqualTo(DispatcherPriority.ContextIdle);
+        await Assert.That(result.defaultRestored).IsTrue();
+    }
+
+    /// <summary>Rejects a queued activation from a batch superseded by forced cleanup and a new request.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task StaleForeignActivationCannotRestartANewerPromotedBatch()
+    {
+        var result = await OnCleanupOwner(dispatcher =>
+        {
+            var forced = new List<bool>();
+            var helper = new CleanupProbe(
+                dispatcher,
+                force =>
+                {
+                    forced.Add(force);
+                    return false;
+                },
+                DeferredPollingMilliseconds,
+                DeferredPollingMilliseconds);
+            _ = RunForeign(helper.Schedule);
+            _ = helper.Cleanup(true);
+            helper.Schedule();
+            helper.Starve();
+            var promoted = helper.Timer;
+            PumpCleanupDispatcher(dispatcher);
+            var preserved = ReferenceEquals(promoted, helper.Timer);
+            var priority = helper.Priority;
+            var waiting = helper.WaitingForGc;
+            var requests = helper.Requests;
+            helper.Tick();
+            return (preserved, priority, waiting, requests, forced);
+        });
+        await Assert.That(result.preserved).IsTrue();
+        await Assert.That(result.priority).IsEqualTo(DispatcherPriority.Background);
+        await Assert.That(result.waiting).IsFalse();
+        await Assert.That(result.requests).IsEqualTo(1);
+        await Assert.That(result.forced.Count).IsEqualTo(TwoCleanupPasses);
+        await Assert.That(result.forced[0]).IsTrue();
+        await Assert.That(result.forced[1]).IsFalse();
+    }
+
+    /// <summary>Allows cleanup callbacks to schedule the next batch after the request counter has reset.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task CleanupCallbackCanReenterSchedulingWithoutLosingTheNewBatch()
+    {
+        var result = await OnCleanupOwner(dispatcher =>
+        {
+            CleanupProbe? helper = null;
+            var calls = 0;
+            helper = new(dispatcher, _ =>
+            {
+                calls++;
+                if (calls != 1)
+                {
+                    return false;
+                }
+
+                helper!.Schedule();
+                return false;
+            });
+            helper.Schedule();
+            _ = helper.Cleanup(true);
+            var requests = helper.Requests;
+            var running = helper.Timer.IsEnabled && helper.StarvationTimer.IsEnabled;
+            helper.Starve();
+            helper.Tick();
+            return (requests, running, calls, helper.Requests);
+        });
+        await Assert.That(result.requests).IsEqualTo(1);
+        await Assert.That(result.running).IsTrue();
+        await Assert.That(result.calls).IsEqualTo(TwoCleanupPasses);
+        await Assert.That(result.Requests).IsEqualTo(0);
+    }
+
+    /// <summary>Does not activate timer work queued just before its dispatcher shuts down.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task DispatcherShutdownCancelsPendingCleanupActivation()
+    {
+        var result = await OnCleanupOwner(dispatcher =>
+        {
+            var calls = 0;
+            var helper = new CleanupProbe(dispatcher, _ =>
+            {
+                calls++;
+                return false;
+            });
+            _ = RunForeign(helper.Schedule);
+            dispatcher.InvokeShutdown();
+            _ = RunForeign(helper.Schedule);
+            return (calls, PollingEnabled: helper.Timer.IsEnabled, StarvationEnabled: helper.StarvationTimer.IsEnabled, dispatcher.HasShutdownFinished);
+        });
+        await Assert.That(result.calls).IsEqualTo(0);
+        await Assert.That(result.PollingEnabled).IsFalse();
+        await Assert.That(result.StarvationEnabled).IsFalse();
+        await Assert.That(result.HasShutdownFinished).IsTrue();
+    }
+
+    /// <summary>Disables scheduled passes while retaining forced cleanup and later reenabled scheduling.</summary>
+    /// <param name="improved">Whether to select GC-aware cleanup scheduling.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task DisabledAutomaticCleanupStillAllowsForcedCleanup(bool improved)
+    {
+        using var state = new SwitchState();
+        SetSwitch("EnableCleanupSchedulingImprovements", improved);
+        var result = await OnCleanupOwner(dispatcher =>
+        {
+            var manager = new CleanupManager();
+            var source = new Source();
+            var listener = new Listener();
+            var table = typeof(WeakEventManager).GetField("_table", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(manager)!;
+            var enabled = table.GetType().GetProperty("IsCleanupEnabled", BindingFlags.Instance | BindingFlags.NonPublic)!;
+            var helper = table.GetType().GetField("_cleanupHelper", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(table)!;
+            enabled.SetValue(table, false);
+            manager.Add(source, listener);
+            RunTableCleanup(dispatcher, helper, improved);
+            var disabledCalls = manager.Calls;
+            var foundDirt = (bool)table.GetType().GetMethod("Cleanup", BindingFlags.Static | BindingFlags.NonPublic)!.Invoke(null, null)!;
+            var forcedCalls = manager.Calls;
+            enabled.SetValue(table, true);
+            manager.RequestCleanup();
+            RunTableCleanup(dispatcher, helper, improved);
+            GC.KeepAlive(source);
+            GC.KeepAlive(listener);
+            return (disabledCalls, foundDirt, forcedCalls, manager.Calls);
+        });
+        await Assert.That(result.disabledCalls).IsEqualTo(0);
+        await Assert.That(result.foundDirt).IsTrue();
+        await Assert.That(result.forcedCalls).IsEqualTo(1);
+        await Assert.That(result.Calls).IsEqualTo(TwoCleanupPasses);
+    }
+
+    /// <summary>Runs the selected automatic callback without depending on a wall-clock timer delay.</summary>
+    /// <param name="dispatcher">The owning dispatcher.</param>
+    /// <param name="helper">The table's real helper.</param>
+    /// <param name="improved">Whether the helper owns automatic cleanup.</param>
+    private static void RunTableCleanup(Dispatcher dispatcher, object helper, bool improved)
+    {
+        if (improved)
+        {
+            _ = helper.GetType().GetMethod("OnStarvationTick", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(helper, [null, EventArgs.Empty]);
+            _ = helper.GetType().GetMethod("OnCleanupTick", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(helper, [null, EventArgs.Empty]);
+        }
+        else
+        {
+            PumpCleanupDispatcher(dispatcher);
+        }
+    }
+
+    /// <summary>Runs a cleanup scenario on a fresh physical owner and always shuts its dispatcher down.</summary>
+    /// <typeparam name="T">The scenario observations.</typeparam>
+    /// <param name="observe">The synchronous owner-thread scenario.</param>
+    /// <returns>The captured observations.</returns>
+    private static async Task<T> OnCleanupOwner<T>(Func<Dispatcher, T> observe)
+    {
+        var finished = new TaskCompletionSource<T>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var owner = new Thread(() =>
+        {
+            var dispatcher = Dispatcher.CurrentDispatcher;
+            try
+            {
+                T result;
+                try
+                {
+                    result = observe(dispatcher);
+                }
+                finally
+                {
+                    dispatcher.InvokeShutdown();
+                }
+
+                finished.SetResult(result);
+            }
+            catch (Exception error)
+            {
+                finished.SetException(error);
+            }
+        }) { IsBackground = true };
+        owner.Start();
+        try
+        {
+            return await finished.Task.WaitAsync(TimeSpan.FromSeconds(TimeoutSeconds));
+        }
+        finally
+        {
+            Join(owner);
+        }
+    }
+
+    /// <summary>Executes a scheduling request on an actual foreign thread.</summary>
+    /// <param name="action">The foreign operation.</param>
+    /// <returns>The foreign physical thread identifier.</returns>
+    private static int RunForeign(Action action)
+    {
+        Exception? failure = null;
+        var threadId = 0;
+        var foreign = new Thread(() =>
+        {
+            try
+            {
+                threadId = Environment.CurrentManagedThreadId;
+                action();
+            }
+            catch (Exception error)
+            {
+                failure = error;
+            }
+        }) { IsBackground = true };
+        foreign.Start();
+        Join(foreign);
+        if (failure is not null)
+        {
+            System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(failure).Throw();
+        }
+
+        return threadId;
+    }
+
+    /// <summary>Drains queued activations and due timers before a lowest-priority frame exit.</summary>
+    /// <param name="dispatcher">The dispatcher owned by the calling test thread.</param>
+    private static void PumpCleanupDispatcher(Dispatcher dispatcher)
+    {
+        var frame = new DispatcherFrame();
+        _ = dispatcher.BeginInvoke(() => frame.Continue = false, DispatcherPriority.SystemIdle);
+        Dispatcher.PushFrame(frame);
+    }
+
+    /// <summary>Finalizes the real cleanup detector while retaining the live helper as a positive control.</summary>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage(
+        "Performance",
+        "PSH1021",
+        Justification = "The cleanup gate regression requires collection and detector finalization while its helper remains alive.")]
+    private static void CollectCleanupDetector()
+    {
+        GC.Collect();
+        GC.WaitForPendingFinalizers();
     }
 
     /// <summary>Gets the nonpublic compatibility helper without exposing additional production API.</summary>
@@ -220,6 +672,107 @@ public sealed class WeakEventManagerSwitchTests
         }
 
         throw new TimeoutException("The switch shutdown test thread did not finish.");
+    }
+
+    /// <summary>Reflects the private scheduler without adding production test API.</summary>
+    private sealed class CleanupProbe
+    {
+        /// <summary>The real private helper instance.</summary>
+        private readonly object _helper;
+
+        /// <summary>Initializes a new instance of the <see cref="CleanupProbe"/> class.</summary>
+        /// <param name="dispatcher">The timer owner.</param>
+        /// <param name="callback">The cleanup result and observation callback.</param>
+        /// <param name="pollingInterval">The polling interval in milliseconds.</param>
+        /// <param name="promotionInterval">The promotion interval in milliseconds.</param>
+        public CleanupProbe(Dispatcher dispatcher, Func<bool, bool> callback, int? pollingInterval = null, int? promotionInterval = null)
+        {
+            var type = typeof(WeakEventManager).GetNestedType("CleanupHelper", BindingFlags.NonPublic)!;
+            object polling = pollingInterval.HasValue ? pollingInterval.Value : Type.Missing;
+            object promotion = promotionInterval.HasValue ? promotionInterval.Value : Type.Missing;
+            _helper = type.GetMethod("Create", BindingFlags.Static | BindingFlags.NonPublic)!.Invoke(null, [dispatcher, callback, polling, promotion, Type.Missing])!;
+        }
+
+        /// <summary>Gets the current polling timer.</summary>
+        public DispatcherTimer Timer => Field<DispatcherTimer>("_cleanupTimer");
+
+        /// <summary>Gets the original reusable timer.</summary>
+        public DispatcherTimer DefaultTimer => Field<DispatcherTimer>("_defaultCleanupTimer");
+
+        /// <summary>Gets the starvation timer.</summary>
+        public DispatcherTimer StarvationTimer => Field<DispatcherTimer>("_starvationTimer");
+
+        /// <summary>Gets the count of requests in the current batch.</summary>
+        public int Requests => Field<int>("_cleanupRequests");
+
+        /// <summary>Gets the current priority.</summary>
+        public DispatcherPriority Priority => Field<DispatcherPriority>("_cleanupTimerPriority");
+
+        /// <summary>Gets whether the collection gate is closed.</summary>
+        public bool WaitingForGc => Field<bool>("_waitingForGC");
+
+        /// <summary>Schedules through the real helper entry point.</summary>
+        public void Schedule() => _ = Invoke("ScheduleCleanup", null);
+
+        /// <summary>Runs one real cleanup pass.</summary>
+        /// <param name="force">Whether to bypass the table's automatic-cleanup setting.</param>
+        /// <returns>The callback's result.</returns>
+        public bool Cleanup(bool force = false) => (bool)Invoke("DoCleanup", [force])!;
+
+        /// <summary>Delivers a polling callback without sleeping.</summary>
+        public void Tick() => _ = Invoke("OnCleanupTick", [Timer, EventArgs.Empty]);
+
+        /// <summary>Delivers a starvation callback without sleeping.</summary>
+        public void Starve() => _ = Invoke("OnStarvationTick", [StarvationTimer, EventArgs.Empty]);
+
+        /// <summary>Reads a real helper field.</summary>
+        /// <typeparam name="T">The field type.</typeparam>
+        /// <param name="name">The private field name.</param>
+        /// <returns>The stored value.</returns>
+        private T Field<T>(string name) => (T)_helper.GetType().GetField(name, BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(_helper)!;
+
+        /// <summary>Invokes a real helper method.</summary>
+        /// <param name="name">The private method name.</param>
+        /// <param name="arguments">The method arguments.</param>
+        /// <returns>The reflected result.</returns>
+        private object? Invoke(string name, object?[]? arguments) => _helper.GetType().GetMethod(name, BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(_helper, arguments);
+    }
+
+    /// <summary>Counts real table purge callbacks while keeping the table entry alive for repeated passes.</summary>
+    private sealed class CleanupManager : WeakEventManager
+    {
+        /// <summary>Gets the number of partial purge callbacks.</summary>
+        public int Calls { get; private set; }
+
+        /// <summary>Registers a real table entry.</summary>
+        /// <param name="source">The event source.</param>
+        /// <param name="listener">The held listener.</param>
+        public void Add(Source source, IWeakEventListener listener) => ProtectedAddListener(source, listener);
+
+        /// <summary>Schedules the next automatic cleanup batch.</summary>
+        public void RequestCleanup() => ScheduleCleanup();
+
+        /// <inheritdoc/>
+        protected override void StartListening(object source)
+        {
+        }
+
+        /// <inheritdoc/>
+        protected override void StopListening(object source)
+        {
+        }
+
+        /// <inheritdoc/>
+        protected override bool Purge(object source, object data, bool purgeAll)
+        {
+            if (purgeAll)
+            {
+                return true;
+            }
+
+            Calls++;
+            return true;
+        }
     }
 
     /// <summary>Restores global switch values and cache snapshots after each serialized scenario.</summary>
