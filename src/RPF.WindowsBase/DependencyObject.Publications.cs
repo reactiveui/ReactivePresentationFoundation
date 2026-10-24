@@ -182,7 +182,7 @@ public partial class DependencyObject
         ValuePublicationPhase? phase = null)
     {
         VerifyMutationAccess();
-        if (HasStoredValue(property))
+        if (HasInitializedCurrentStorage(property))
         {
             return;
         }

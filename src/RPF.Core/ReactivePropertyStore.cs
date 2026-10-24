@@ -174,6 +174,20 @@ public sealed class ReactivePropertyStore
         Notify(property, previous, value);
     }
 
+    /// <summary>Caches an already accepted deferred value without publishing a new change.</summary>
+    /// <typeparam name="T">The property's value type.</typeparam>
+    /// <param name="property">The property identity.</param>
+    /// <param name="value">The materialized value.</param>
+    /// <remarks>The owner is responsible for deferred request authority. This write invokes the trusted acceptance hook, but no equality or observer callbacks.</remarks>
+    internal void MaterializeValue<T>(ReactiveProperty<T> property, T value)
+    {
+        _ = GetValue(property);
+        property.Validate(value);
+        var previous = GetValue(property);
+        (_values ??= [])[property] = value;
+        _acceptedStorage?.Invoke(property, previous, value);
+    }
+
     /// <summary>Releases all observers when the owning dependency object becomes immutable.</summary>
     /// <remarks>Does not complete observers or invoke caller-owned disposal callbacks.</remarks>
     internal void ReleaseSubscriptions()

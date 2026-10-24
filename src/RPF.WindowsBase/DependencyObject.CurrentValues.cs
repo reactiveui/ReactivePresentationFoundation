@@ -61,6 +61,7 @@ public partial class DependencyObject
         request.Retired = true;
         request.HasCurrentValue = false;
         request.Value = null;
+        request.Deferred = null;
     }
 
     /// <summary>Removes pending reservations before immutable publication, retaining only accepted modifiers.</summary>
@@ -321,7 +322,7 @@ public partial class DependencyObject
     /// <param name="baseValue">The preserved raw base.</param>
     /// <returns>The current base before animation and coercion.</returns>
     private object? ApplyCurrentValue(DependencyProperty property, object? baseValue) =>
-        ReadCurrentValueModifier(property) is { } modifier ? modifier.Value : baseValue;
+        ReadCurrentValueModifier(property) is { } modifier ? ReadCurrentValueBase(property, modifier) : baseValue;
 
     /// <summary>Prepares an expression replacement without retiring an accepted modifier before its raw write.</summary>
     /// <param name="property">The target identity.</param>
@@ -340,7 +341,7 @@ public partial class DependencyObject
         var origin = template ? CurrentValueOrigin.Template : CurrentValueOrigin.Local;
         return _localValues is CurrentValueStorage storage && CapturesCurrentValue(storage, modifier, source) && ReplacesCurrentValueOrigin(modifier, origin)
             ? baseValue
-            : modifier.Value;
+            : ReadCurrentValueBase(property, modifier);
     }
 
     /// <summary>Tracks an actual modifier origin even when its effective result equals its default.</summary>
@@ -472,6 +473,9 @@ public partial class DependencyObject
 
         /// <summary>Gets or sets the requested value, cleared on retirement.</summary>
         internal object? Value { get; set; } = value;
+
+        /// <summary>Gets or sets the composed deferred value without changing the raw source.</summary>
+        internal DeferredCurrentValue? Deferred { get; set; }
 
         /// <summary>Gets or sets the earlier modifier until this request activates or completes.</summary>
         internal CurrentValueRequest? Previous { get; set; } = previous;

@@ -11,6 +11,12 @@ public partial class DependencyObject
     /// <returns>Whether a nondefault source or effective modifier supplies the value.</returns>
     internal bool HasNonDefaultValueSource(DependencyProperty property)
     {
+        VerifyAccess();
+        if (ReadCurrentValueModifier(property) is not null)
+        {
+            return true;
+        }
+
         var value = GetValue(property);
         return HasValueAboveInheritance(property) || HasLocalExpression(property) || TryGetDefaultStyleValue(property, out _) ||
             HasLayerValue(_inheritedValues, property) || HasCurrentAssignmentModifier(property, value);

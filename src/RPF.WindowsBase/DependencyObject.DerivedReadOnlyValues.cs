@@ -24,7 +24,7 @@ public partial class DependencyObject
         VerifyMutationAccess();
         var source = CaptureCurrentValueSource();
         InitializeStorage(property);
-        var previous = ReadPublicationPreviousValue(property, GetValue(property));
+        var previous = ReadPublicationPreviousValue(property, ReadCurrentAssignmentPreviousValue(property));
         if (IsSealed)
         {
             return;

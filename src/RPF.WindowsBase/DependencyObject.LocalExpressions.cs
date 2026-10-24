@@ -147,7 +147,7 @@ public partial class DependencyObject
         InvalidateExpressionValueRequest(dependencyProperty, ExpressionValuePriority.Local);
         InvalidateInheritedValueRequest(dependencyProperty);
         InitializeStorage(dependencyProperty);
-        var previous = ReadPublicationPreviousValue(dependencyProperty, GetValue(dependencyProperty));
+        var previous = ReadPublicationPreviousValue(dependencyProperty, ReadCurrentAssignmentPreviousValue(dependencyProperty));
         if (IsSealed)
         {
             return;
@@ -231,7 +231,7 @@ public partial class DependencyObject
             return false;
         }
 
-        _ = ReadPublicationPreviousValue(property, GetValue(property));
+        _ = ReadPublicationPreviousValue(property, ReadCurrentAssignmentPreviousValue(property));
         if (!phase.IsCurrent(this, property))
         {
             return false;

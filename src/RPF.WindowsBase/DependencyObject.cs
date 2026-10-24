@@ -106,7 +106,7 @@ public partial class DependencyObject : DispatcherObject
     {
         ArgumentNullException.ThrowIfNull(dp);
         VerifyAccess();
-        return TryGetLayerValue(_localValues, dp, out var value) ? value : DependencyProperty.UnsetValue;
+        return TryGetLayerValue(_localValues, dp, out var value) ? ProjectDeferredLocalValue(dp, value) : DependencyProperty.UnsetValue;
     }
 
     /// <summary>Captures the locally assigned property identifiers and values without evaluating effective values.</summary>
@@ -121,12 +121,20 @@ public partial class DependencyObject : DispatcherObject
 
         var entries = new LocalValueEntry[localValues.Count];
         var count = 0;
-        foreach (var pair in localValues)
+        if (NeedsDeferredLocalSnapshot(localValues))
         {
-            if (!ReferenceEquals(pair.Value, DependencyProperty.UnsetValue))
+            var locals = new KeyValuePair<DependencyProperty, object?>[localValues.Count];
+            ((ICollection<KeyValuePair<DependencyProperty, object?>>)localValues).CopyTo(locals, 0);
+            foreach (var pair in locals)
             {
-                entries[count] = new(pair.Key, pair.Value);
-                count++;
+                AppendLocalValueEntry(entries, pair, ref count);
+            }
+        }
+        else
+        {
+            foreach (var pair in localValues)
+            {
+                AppendLocalValueEntry(entries, pair, ref count);
             }
         }
 
@@ -227,7 +235,7 @@ public partial class DependencyObject : DispatcherObject
     {
         ArgumentNullException.ThrowIfNull(property);
         InitializeStorage(property);
-        return new MutationGuardedObservable<object?>(this, GetPropertyStore().ObserveValue(property.Storage));
+        return new MutationGuardedObservable<object?>(this, GetPropertyStore().ObserveValue(property.Storage), property);
     }
 
     /// <summary>Assigns a value in the Template layer.</summary>
@@ -267,7 +275,7 @@ public partial class DependencyObject : DispatcherObject
         var reevaluated = false;
         while (expression.IsValueRequestCurrent(request))
         {
-            var previous = ReadPublicationPreviousValue(property, GetValue(property));
+            var previous = ReadPublicationPreviousValue(property, ReadCurrentAssignmentPreviousValue(property));
             if (IsSealed || !expression.IsValueRequestCurrent(request))
             {
                 return;
@@ -611,6 +619,11 @@ public partial class DependencyObject : DispatcherObject
             ReadLocalExpression(dp)?.RefreshValueBeforeRead();
         }
 
+        if (ReadCurrentValueModifier(dp) is { Deferred.Factory: not null } deferred)
+        {
+            return MaterializeDeferredCurrentValue(dp, deferred);
+        }
+
         if (HasStoredValue(dp))
         {
             return _properties!.GetValue(dp.Storage);
@@ -671,7 +684,7 @@ public partial class DependencyObject : DispatcherObject
                 return;
             }
 
-            var previous = ReadPublicationPreviousValue(dp, GetValue(dp));
+            var previous = ReadPublicationPreviousValue(dp, ReadCurrentAssignmentPreviousValue(dp));
             if (!IsCurrentValueRequest(dp, request))
             {
                 return;
@@ -1053,7 +1066,7 @@ public partial class DependencyObject : DispatcherObject
             return;
         }
 
-        var previous = ReadPublicationPreviousValue(property, GetValue(property));
+        var previous = ReadPublicationPreviousValue(property, ReadCurrentAssignmentPreviousValue(property));
         if (!CanCommitLayerValue(property, guardParentContext, context))
         {
             return;
@@ -1066,6 +1079,11 @@ public partial class DependencyObject : DispatcherObject
         RebaseCurrentValueSource(property, priority, source);
         var preservesHigher = PreservesSelectedHigherSource(property, priority, selectedOrigin, selectedModifier);
         InvalidateOlderValuePublications(property, priority: priority, preservesHigherExpression: preservesHigher);
+        if (DefersHiddenDeferredRefresh(preservesHigher, selectedModifier))
+        {
+            return;
+        }
+
         using var phase = BeginValuePublication(property);
         phase.AcceptRawSource(priority, preservesHigher);
         var resolved = ResolveValue(property);
@@ -1173,6 +1191,11 @@ public partial class DependencyObject : DispatcherObject
         if (!guardParentContext)
         {
             InvalidateInheritedValueRequest(property);
+        }
+
+        if (DefersHiddenDeferredRefresh(preservesHigher, selectedModifier))
+        {
+            return;
         }
 
         using var phase = BeginValuePublication(property);
@@ -1536,7 +1559,8 @@ public partial class DependencyObject : DispatcherObject
     /// <typeparam name="T">The observed value type.</typeparam>
     /// <param name="owner">The dependency object whose mutable subscription state is guarded.</param>
     /// <param name="source">The underlying owner-thread observable.</param>
-    private sealed class MutationGuardedObservable<T>(DependencyObject owner, IObservable<T> source) : IObservable<T>
+    /// <param name="property">The optional replayed identity to materialize at subscription time.</param>
+    private sealed class MutationGuardedObservable<T>(DependencyObject owner, IObservable<T> source, DependencyProperty? property = null) : IObservable<T>
     {
         /// <summary>Attaches an observer only while the owner remains mutable and accessible.</summary>
         /// <param name="observer">The observer to attach.</param>
@@ -1544,6 +1568,11 @@ public partial class DependencyObject : DispatcherObject
         public IDisposable Subscribe(IObserver<T> observer)
         {
             owner.VerifyMutationAccess();
+            if (property is not null)
+            {
+                _ = owner.GetValue(property);
+            }
+
             return source.Subscribe(observer);
         }
     }
