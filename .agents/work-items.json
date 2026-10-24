@@ -1,7 +1,6 @@
 {
   "version": 1,
   "nextReady": [
-    "binding-path-parameter-observation",
     "textblock-inline-formatting",
     "namescope-owning-scope"
   ],
@@ -741,7 +740,7 @@
     {
       "id": "binding-path-parameter-observation",
       "priority": 3,
-      "status": "ready",
+      "status": "complete",
       "title": "Observe parameterized PropertyPath accessors by exact dependency-property or CLR descriptor identity",
       "source": "BAML185 TemplateBinding audit: BindingValueObserver parses Path.Path but ignores PathParameters; new PropertyPath(dependencyProperty) yields unresolved (0). Compiled BAML fixture currently follows validated sourceProperty.Name lowering used by source compiler; attached/parameterized accessor runtime support remains incomplete.",
       "dependsOn": [
@@ -755,6 +754,30 @@
         "docs/compatibility-receipts/path-observation/",
         "src/RPF.PresentationFramework/BindingExpression.cs",
         "src/RPF.PresentationFramework/BindingExpression.PriorityBinding.cs"
+      ],
+      "completion": {
+        "commit": "0cbdb148a1432207d4a43cd39bd128d028d5d14c",
+        "summary": "Implemented identity-preserving DP/PI/PD path observation, cached accessor metadata, reflective readonly admission, currency grammar, weak descriptor notifications and callback-authority guards.",
+        "tests": "Linux Debug net10 PF/tests strict builds0warnings/errors;29newcases allpass;1948core\u002B19isolatedstyle=1967distinct pass0fail/skip. JIT/linux-x64NativeAOT C# probe passes all3accessor reads/liveupdates/retirement; AOTpublication retains4assembly IL2104trimwarnings. General indexers/named attached-owner resolution/Path text mutation and fullWPF/AOTparity remain incomplete.",
+        "completedUtc": "2026-10-24T03:32:53.5381710\u002B00:00",
+        "owner": "codex-path190-20261024"
+      }
+    },
+    {
+      "id": "baml-templatebinding-property-identity",
+      "priority": 2,
+      "status": "ready",
+      "title": "Retain exact dependency-property identity in compiled BAML TemplateBinding expressions",
+      "source": "Parameterized path observation is implemented; replace BAML185 sourceProperty.Name lowering with new PropertyPath(sourceProperty), remove unnecessary source CLR-wrapper requirement and verify a template parent with shadowed CLR Content uses the original DP and live updates.",
+      "dependsOn": [
+        "binding-path-parameter-observation"
+      ],
+      "scopes": [
+        "src/RPF.Baml/BamlDocumentReader.Values.cs",
+        "tests/RPF.Baml.Tests/BamlComplexPropertyTests.cs",
+        "tests/RPF.Baml.Tests/BamlComplexPropertyTests.Identity.cs",
+        "docs/generated-page-names.md",
+        "validation/GeneratedPageNames/receipts/baml-identity/"
       ]
     }
   ]
