@@ -4,6 +4,7 @@
 namespace System.Windows.Documents;
 
 /// <summary>Resolves text effects into contiguous ranges and their immediate target elements.</summary>
+#nullable disable annotations
 public static class TextEffectResolver
 {
     /// <summary>Creates an independent effect for each contiguous text block in a range.</summary>
@@ -12,6 +13,7 @@ public static class TextEffectResolver
     /// <param name="effect">The effect to clone for each text block.</param>
     /// <returns>The disabled targets in document order.</returns>
     public static TextEffectTarget[] Resolve(TextPointer startPosition, TextPointer endPosition, TextEffect effect)
+#nullable enable annotations
     {
         ArgumentNullException.ThrowIfNull(effect);
         ArgumentNullException.ThrowIfNull(startPosition);

@@ -4,6 +4,7 @@
 namespace System.Windows.Documents;
 
 /// <summary>Associates a resolved text effect with the element receiving it.</summary>
+#nullable disable annotations
 public class TextEffectTarget
 {
     /// <summary>Initializes a new instance of the <see cref="TextEffectTarget"/> class.</summary>
@@ -28,6 +29,7 @@ public class TextEffectTarget
 
     /// <summary>Adds this effect instance to the current collection unless already present.</summary>
     public void Enable()
+#nullable enable annotations
     {
         var effects = (TextEffectCollection?)Element.GetValue(TextElement.TextEffectsProperty);
         if (effects is null)
@@ -46,6 +48,7 @@ public class TextEffectTarget
 
         effects.Add(TextEffect);
     }
+#nullable disable annotations
 
     /// <summary>Removes the first occurrence of this effect instance from the current collection.</summary>
     public void Disable()
