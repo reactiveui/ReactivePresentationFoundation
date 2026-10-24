@@ -325,11 +325,11 @@
         "src/RPF.PresentationFramework/PriorityBindingExpression.cs"
       ],
       "lastCheckpoint": {
-        "commit": "2cb2b9530ade19a2f4c6e0720bad13548af713bf",
-        "summary": "Implemented concrete-view registration events and binding parent lookup",
-        "tests": "Linux x64 net10.0 strict framework/test builds zero warnings/errors; 25 focused and1631 aggregate direct TUnit cases pass with zero failures/skips. Focused included inaggregate. Composite producer lookup tested on attached FE expressions; nonvisual composite admission remains separate.",
-        "nextActions": "Implement canonical CollectionViewProxy event payloads for foreign ICollectionView and factory results, IListSource outer/backing cache aliases, focused tests and docs. Full cleanup/shutdown and WPF/AOT acceptance remain separate.",
-        "recordedUtc": "2026-10-23T23:51:10.9703565\u002B00:00",
+        "commit": "d7ad91b8edbd6265547e8302cc5e917f6533722d",
+        "summary": "Implemented foreign view proxies and IListSource cache aliases",
+        "tests": "Linux x64 net10.0 strict framework/test builds zero warnings/errors. Direct TUnit 40 focused and1646 aggregate pass zero failures/skips; focused included. Corrected SourceProperty rejection of existing ICollectionView; existing normalization test now uses enumerable factory. Public virtual currency event metadata matches WPF with two declaration-scoped CA1070 suppressions.",
+        "nextActions": "Finish default-view null/unsupported admission, null factory results, Source virtual callback order, initialization/defer creation timing and candidate configuration before publication. Preserve proxy/alias lifecycle; full IndexedEnumerable cache, cleanup/shutdown, nonvisual composites and WPF/AOT acceptance separate.",
+        "recordedUtc": "2026-10-24T00:08:12.3776903\u002B00:00",
         "owner": "codex-events111-20261024"
       }
     }
