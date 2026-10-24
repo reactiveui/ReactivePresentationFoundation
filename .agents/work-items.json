@@ -766,7 +766,7 @@
     {
       "id": "baml-templatebinding-property-identity",
       "priority": 2,
-      "status": "ready",
+      "status": "complete",
       "title": "Retain exact dependency-property identity in compiled BAML TemplateBinding expressions",
       "source": "Parameterized path observation is implemented; replace BAML185 sourceProperty.Name lowering with new PropertyPath(sourceProperty), remove unnecessary source CLR-wrapper requirement and verify a template parent with shadowed CLR Content uses the original DP and live updates.",
       "dependsOn": [
@@ -778,7 +778,14 @@
         "tests/RPF.Baml.Tests/BamlComplexPropertyTests.Identity.cs",
         "docs/generated-page-names.md",
         "validation/GeneratedPageNames/receipts/baml-identity/"
-      ]
+      ],
+      "completion": {
+        "commit": "e4fbfb9118ba8571999bf912dbfe6eaa4879eff9",
+        "summary": "Preserve compiled TemplateBinding source dependency-property identity",
+        "tests": "Strict net10.0 loader/test builds: zero warnings/errors; all 25 BAML tests pass, zero skipped; shadow-wrapper regression fails with previous loader and passes with correction; four unchanged genuine WPF binary host probes return marker 31 on Linux. No universal parity or wrapper-free fixture claim.",
+        "completedUtc": "2026-10-24T03:39:36.8962248\u002B00:00",
+        "owner": "codex-baml193-20261024"
+      }
     }
   ]
 }
