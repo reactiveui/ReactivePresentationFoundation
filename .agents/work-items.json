@@ -158,11 +158,11 @@
         "src/RPF.PresentationFramework/Markup/Baml2006/WpfRuntimeFactory"
       ],
       "lastCheckpoint": {
-        "commit": "f601691d4d1f8239ba03998c962a8d9631508d21",
-        "summary": "Match existing Hyperlink insertion overload nullability/order, nested-link validation and trimmed XAML factory/content; published through GitHub app as d48c8c255aef9b9403d44823a35acff9f8e7cb56.",
-        "tests": "Strict net10 PF/presentation tests/Skia/Skia tests/media tests builds zero warnings/errors. 2899 distinct selected TUnit cases pass0fail/skip incl41new. Separate JIT/linux-x64NativeAOT parse-only3graphs4getters and direct11/11 pass; baseline native parser abort134 unknownHyperlink/direct7of11 fail. Nullable WPF/corrected0diag versus baseline5errors. Final PF b33f61d4a2f346bab433918c39272691951bb061c8937879308f11022a648383. Native each4IL2104\u002B1IL3053 retained; no suppressions. Receipt hyperlink282.",
-        "nextActions": "Implement atomic same-document inline splice/reparent foundation before Span/Bold/Italic/Underline/Hyperlink range constructors; preserve identity/live anchors, final topology before callbacks and first notification failure. Then WPF ordered range validation/normalization incl equal endpoints and nonmergeable ancestors. Continue RichTextBox/FlowDocument explicit line-height, owned-child reparenting and remaining API/native/schema gaps; full WPF parity incomplete.",
-        "recordedUtc": "2026-10-24T09:54:17.8276495\u002B00:00",
+        "commit": "b8b397ac0d228c3a1dae91d4a4afacdf3bed6138",
+        "summary": "Atomic span/paragraph split shell\u002Btail reparent commits connected topology before callbacks; preserve live anchors and first exception across later callbacks/EndChange. Published GitHub app25262efa580225c9c575559b6ccc5046785cfefc.",
+        "tests": "Strict net10 PF/presentation tests/Skia/Skia tests/media tests builds0warnings/errors. 2905distinct TUnit pass0fail/skip incl6new; identical testDLL baseline0of6exit2 vs corrected6of6. C# standalone unchanged probe baselineJIT0of4exit1 vs correctedJIT/native4of4exit0; finalPFf58ea58c217b232eb986d02cb10350710f6eb9a0244ce89cf0b3e581207264fb. Native4IL2104\u002B1IL3053 retained; no suppressions. Receipt atomic286. Atomicity per split, no whole-edit rollback claim.",
+        "nextActions": "Audit/fix callback-visible Run split anchor migration before range constructors, then implement exact Span/Bold/Italic/Underline/Hyperlink(TextPointer start,TextPointer end) ordered validation, normalization, common-ancestor lifting and atomic range wrapping. General owned-child reparenting, RichTextBox/FlowDocument line-height and remaining WPF/native/API/schema gaps still incomplete.",
+        "recordedUtc": "2026-10-24T10:13:39.4314013\u002B00:00",
         "owner": "codex-text200-20261024"
       }
     },
