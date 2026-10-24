@@ -19,8 +19,16 @@ public partial class CollectionViewSource : DependencyObject, ISupportInitialize
         nameof(Source),
         typeof(object),
         typeof(CollectionViewSource),
-        new(null, static (owner, args) => ((CollectionViewSource)owner).ChangeSource(args.OldValue, args.NewValue)),
+        new FrameworkPropertyMetadata(null, static (owner, args) => ((CollectionViewSource)owner).ChangeSource(args.OldValue, args.NewValue)),
         static source => source is null || (source is IEnumerable or IListSource && source is not ICollectionView));
+
+    /// <summary>Identifies the requested collection-view type.</summary>
+    public static readonly DependencyProperty CollectionViewTypeProperty = DependencyProperty.Register(
+        nameof(CollectionViewType),
+        typeof(Type),
+        typeof(CollectionViewSource),
+        new FrameworkPropertyMetadata((Type)null, static (owner, args) => ((CollectionViewSource)owner).ChangeCollectionViewType((Type)args.OldValue, (Type)args.NewValue)),
+        static value => value is null || typeof(ICollectionView).IsAssignableFrom((Type)value));
 
     /// <summary>Identifies the read-only configured view.</summary>
     public static readonly DependencyProperty ViewProperty;
@@ -77,7 +85,7 @@ public partial class CollectionViewSource : DependencyObject, ISupportInitialize
             nameof(View),
             typeof(ICollectionView),
             typeof(CollectionViewSource),
-            new((object)null));
+            new FrameworkPropertyMetadata((object)null));
         ViewProperty = ViewPropertyKey.DependencyProperty;
         CanChangeLiveSortingProperty = CanChangeLiveSortingPropertyKey.DependencyProperty;
         IsLiveSortingProperty = IsLiveSortingPropertyKey.DependencyProperty;
@@ -117,6 +125,13 @@ public partial class CollectionViewSource : DependencyObject, ISupportInitialize
     {
         get => GetValue(SourceProperty);
         set => SetValue(SourceProperty, value);
+    }
+
+    /// <summary>Gets or sets the view type, which can change only during initialization.</summary>
+    public Type CollectionViewType
+    {
+        get => (Type)GetValue(CollectionViewTypeProperty);
+        set => SetValue(CollectionViewTypeProperty, value);
     }
 
     /// <summary>Gets the independently configured view.</summary>
@@ -210,6 +225,13 @@ public partial class CollectionViewSource : DependencyObject, ISupportInitialize
     {
     }
 
+    /// <summary>Called after the requested collection-view type changes during initialization.</summary>
+    /// <param name="oldCollectionViewType">The previous requested type.</param>
+    /// <param name="newCollectionViewType">The new requested type.</param>
+    protected virtual void OnCollectionViewTypeChanged(Type oldCollectionViewType, Type newCollectionViewType)
+    {
+    }
+
     void ISupportInitialize.BeginInit()
     {
         _isInitializing = true;
@@ -248,7 +270,7 @@ public partial class CollectionViewSource : DependencyObject, ISupportInitialize
             return false;
         }
 
-        var found = CollectionSynchronizationRegistry.Current.TryGetViewRecord(source, DefaultViewOwner, null, TryCreateDefaultView, out var record);
+        var found = CollectionSynchronizationRegistry.Current.TryGetViewRecord(source, DefaultViewOwner, null, null, TryCreateDefaultView, out var record);
         view = record?.View;
         return found;
     }
@@ -306,7 +328,8 @@ public partial class CollectionViewSource : DependencyObject, ISupportInitialize
         if (view is not null && !_isViewInitialized)
         {
             var source = Source;
-            if (source is not null && _synchronizationRegistry.TryGetViewRecord(source, this, null, TryCreateView, out var record))
+            var collectionViewType = CollectionViewType;
+            if (source is not null && _synchronizationRegistry.TryGetViewRecord(source, this, collectionViewType, null, TryCreateView, out var record))
             {
                 record.InitializeView();
                 _isViewInitialized = true;
@@ -327,6 +350,20 @@ public partial class CollectionViewSource : DependencyObject, ISupportInitialize
         EnsureView();
     }
 
+    /// <summary>Notifies subclasses after a view-type change permitted during initialization.</summary>
+    /// <param name="oldCollectionViewType">The previous requested type.</param>
+    /// <param name="newCollectionViewType">The new requested type.</param>
+    private void ChangeCollectionViewType(Type oldCollectionViewType, Type newCollectionViewType)
+    {
+        if (!_isInitializing)
+        {
+            throw new InvalidOperationException("CollectionViewType property can only be set during initialization.");
+        }
+
+        OnCollectionViewTypeChanged(oldCollectionViewType, newCollectionViewType);
+        EnsureView();
+    }
+
     /// <summary>Installs the current source's view after initialization and refresh deferrals end.</summary>
     private void EnsureView()
     {
@@ -336,8 +373,9 @@ public partial class CollectionViewSource : DependencyObject, ISupportInitialize
         }
 
         var source = Source;
+        var collectionViewType = CollectionViewType;
         var revision = ++_sourceChangeRevision;
-        _ = TryGetSourceViewRecord(source, out var record);
+        _ = TryGetSourceViewRecord(source, collectionViewType, out var record);
         if (revision != _sourceChangeRevision)
         {
             return;
@@ -364,9 +402,10 @@ public partial class CollectionViewSource : DependencyObject, ISupportInitialize
 
     /// <summary>Locates this source's cached view after resolving its binding parent.</summary>
     /// <param name="source">The source identity.</param>
+    /// <param name="collectionViewType">The type captured before resolving the source.</param>
     /// <param name="record">The cached view record, when available.</param>
     /// <returns>Whether the source supplied a view.</returns>
-    private bool TryGetSourceViewRecord(object source, out CollectionViewRecord record)
+    private bool TryGetSourceViewRecord(object source, Type collectionViewType, out CollectionViewRecord record)
     {
         if (source is null)
         {
@@ -377,6 +416,7 @@ public partial class CollectionViewSource : DependencyObject, ISupportInitialize
         return _synchronizationRegistry.TryGetViewRecord(
             source,
             this,
+            collectionViewType,
             value => BindingOperations.GetBindingExpressionBase(this, SourceProperty)?.GetSourceItem(value),
             TryCreateView,
             out record);

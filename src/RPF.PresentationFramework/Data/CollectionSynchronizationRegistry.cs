@@ -67,35 +67,42 @@ internal sealed class CollectionSynchronizationRegistry
     /// <summary>Gets or creates a view after registering its source collection.</summary>
     /// <param name="collection">The source identity.</param>
     /// <param name="owner">The default-view marker or weakly owned collection-view source.</param>
+    /// <param name="collectionViewType">The requested exact view type, or null for the default.</param>
     /// <param name="getSourceItem">The optional binding source-item lookup.</param>
-    /// <param name="createView">Creates the view outside the registry gate.</param>
+    /// <param name="createView">Creates the default view outside the registry gate.</param>
     /// <param name="viewRecord">The existing or newly cached view record, when available.</param>
     /// <returns>Whether a view was found or created.</returns>
-    internal bool TryGetViewRecord(object collection, object owner, Func<object, object?>? getSourceItem, TryCreateViewCallback createView, [NotNullWhen(true)] out CollectionViewRecord? viewRecord)
+    internal bool TryGetViewRecord(
+        object collection,
+        object owner,
+        Type? collectionViewType,
+        Func<object, object?>? getSourceItem,
+        TryCreateViewCallback createView,
+        [NotNullWhen(true)] out CollectionViewRecord? viewRecord)
     {
         if (collection is CollectionView directView)
         {
+            ValidateViewType(directView, collectionViewType);
             viewRecord = new(directView);
             return true;
         }
 
         var record = EnsureCollectionRecord(collection, getSourceItem);
-        if (GetCachedView(record, owner) is { } existing)
+        if (GetCachedView(record, owner, collectionViewType) is { } existing)
         {
             viewRecord = existing;
             return true;
         }
 
         var list = (collection as IListSource)?.GetList();
-        var listRecord = list is null ? null : EnsureCollectionRecord(list, getSourceItem);
-        if (listRecord is not null && GetCachedView(listRecord, owner) is { } listView)
+        var listView = GetListView(list, owner, collectionViewType, getSourceItem, out var listRecord);
+        if (listView is not null)
         {
             viewRecord = CacheView(record, owner, listView);
             return true;
         }
 
-        var viewSource = GetViewSource(collection, list);
-        if (!createView(viewSource, out var created))
+        if (!TryCreateRequestedView(collection, list, collectionViewType, createView, out var created))
         {
             viewRecord = null;
             return false;
@@ -140,6 +147,55 @@ internal sealed class CollectionSynchronizationRegistry
     private static object GetViewSource(object collection, IList? list) =>
         collection is ICollectionView or ICollectionViewFactory ? collection : list ?? collection;
 
+    /// <summary>Constructs the requested exact type after resolving an optional backing list.</summary>
+    /// <param name="collection">The outer source identity.</param>
+    /// <param name="list">The optional backing list.</param>
+    /// <param name="collectionViewType">The requested type, or null for default selection.</param>
+    /// <param name="createView">Creates the default view when no custom type is required.</param>
+    /// <param name="view">The created view, when available.</param>
+    /// <returns>Whether the source supplied a view.</returns>
+    private static bool TryCreateRequestedView(object collection, IList? list, Type? collectionViewType, TryCreateViewCallback createView, [NotNullWhen(true)] out ICollectionView? view)
+    {
+        if (collectionViewType is null || collection is ICollectionView)
+        {
+            return createView(GetViewSource(collection, list), out view);
+        }
+
+        if (!typeof(ICollectionView).IsAssignableFrom(collectionViewType))
+        {
+            throw new ArgumentException($"'{collectionViewType.Name}' type is not a CollectionView type.");
+        }
+
+        try
+        {
+            view = Activator.CreateInstance(collectionViewType, BindingFlags.CreateInstance, null, [list ?? collection], null) as ICollectionView;
+            return view is not null;
+        }
+        catch (MissingMethodException exception)
+        {
+            throw new ArgumentException($"'{collectionViewType.Name}' does not have a constructor that accepts collection type '{collection.GetType()}'.", exception);
+        }
+    }
+
+    /// <summary>Rejects a cached view whose original exact type differs from the requested type.</summary>
+    /// <param name="view">The cached concrete view or internal proxy.</param>
+    /// <param name="collectionViewType">The requested type, or null to accept any cached view.</param>
+    private static void ValidateViewType(ICollectionView view, Type? collectionViewType)
+    {
+        if (collectionViewType is null)
+        {
+            return;
+        }
+
+        var cachedType = view is CollectionViewProxy proxy ? proxy.ProxiedView.GetType() : view.GetType();
+        if (cachedType == collectionViewType)
+        {
+            return;
+        }
+
+        throw new ArgumentException($"Cannot get CollectionView of type '{collectionViewType}' for CollectionViewSource that already uses type '{cachedType}'.");
+    }
+
     /// <summary>Stores an owner alias while the registry gate is held.</summary>
     /// <param name="record">The source record.</param>
     /// <param name="owner">The weak view owner.</param>
@@ -164,13 +220,47 @@ internal sealed class CollectionSynchronizationRegistry
     /// <summary>Reads an owner-scoped view without invoking application code.</summary>
     /// <param name="record">The collection's record.</param>
     /// <param name="owner">The view owner.</param>
+    /// <param name="collectionViewType">The exact type required of a cached view.</param>
     /// <returns>The cached view record, or null.</returns>
-    private CollectionViewRecord? GetCachedView(CollectionRecord record, object owner)
+    private CollectionViewRecord? GetCachedView(CollectionRecord record, object owner, Type? collectionViewType)
     {
+        CollectionViewRecord? view;
         lock (_gate)
         {
-            return record.Views.TryGetValue(owner, out var view) ? view : null;
+            _ = record.Views.TryGetValue(owner, out view);
         }
+
+        if (view is not null)
+        {
+            ValidateViewType(view.View, collectionViewType);
+        }
+
+        return view;
+    }
+
+    /// <summary>Locates and validates a backing-list view before publishing its outer-source alias.</summary>
+    /// <param name="list">The optional backing list.</param>
+    /// <param name="owner">The view owner.</param>
+    /// <param name="collectionViewType">The exact type required of a cached view.</param>
+    /// <param name="getSourceItem">The optional binding source-item lookup.</param>
+    /// <param name="listRecord">The backing-list registration, when registration is required.</param>
+    /// <returns>The previously cached backing-list view, or null.</returns>
+    private CollectionViewRecord? GetListView(IList? list, object owner, Type? collectionViewType, Func<object, object?>? getSourceItem, out CollectionRecord? listRecord)
+    {
+        listRecord = null;
+        if (list is null)
+        {
+            return null;
+        }
+
+        if (list is CollectionView directView)
+        {
+            ValidateViewType(directView, collectionViewType);
+            return new(directView);
+        }
+
+        listRecord = EnsureCollectionRecord(list, getSourceItem);
+        return GetCachedView(listRecord, owner, collectionViewType);
     }
 
     /// <summary>Aliases a source to a previously cached concrete view.</summary>
