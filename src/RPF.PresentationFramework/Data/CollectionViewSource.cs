@@ -12,7 +12,7 @@ namespace System.Windows.Data;
 
 /// <summary>Configures an independent collection view and locates dispatcher-scoped default views.</summary>
 #nullable disable annotations
-public partial class CollectionViewSource : DependencyObject, ISupportInitialize
+public partial class CollectionViewSource : DependencyObject, ISupportInitialize, IWeakEventListener
 {
     /// <summary>Identifies the source collection.</summary>
     public static readonly DependencyProperty SourceProperty = DependencyProperty.Register(
@@ -124,7 +124,7 @@ public partial class CollectionViewSource : DependencyObject, ISupportInitialize
     public ICollectionView View => GetOriginalView(GetView());
 
     /// <summary>Gets or sets the culture forwarded to the configured view.</summary>
-    [DefaultValue(null)]
+    [TypeConverter(typeof(CultureInfoIetfLanguageTagConverter))]
     public CultureInfo Culture
     {
         get => _culture;
@@ -220,6 +220,21 @@ public partial class CollectionViewSource : DependencyObject, ISupportInitialize
         _isInitializing = false;
         EnsureView();
     }
+
+    /// <summary>Forwards a weak-event notification to the protected compatibility hook.</summary>
+    /// <param name="managerType">The weak-event manager type.</param>
+    /// <param name="sender">The event sender.</param>
+    /// <param name="e">The event arguments.</param>
+    /// <returns>Whether the notification was handled.</returns>
+    bool IWeakEventListener.ReceiveWeakEvent(Type managerType, object sender, EventArgs e)
+        => ReceiveWeakEvent(managerType, sender, e);
+
+    /// <summary>Handles events from a centralized weak-event table.</summary>
+    /// <param name="managerType">The weak-event manager type.</param>
+    /// <param name="sender">The event sender.</param>
+    /// <param name="e">The event arguments.</param>
+    /// <returns>Whether the notification was handled.</returns>
+    protected virtual bool ReceiveWeakEvent(Type managerType, object sender, EventArgs e) => false;
 
     /// <summary>Locates a default view only for canonically admitted source identities.</summary>
     /// <param name="source">The requested source identity.</param>
