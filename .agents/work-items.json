@@ -120,7 +120,13 @@
         "src/RPF.Wpf.Skia/",
         "tests/RPF.Presentation.Tests/TextBlock",
         "tests/RPF.Wpf.Skia.Tests/",
-        "docs/compiled-bindings.md"
+        "docs/compiled-bindings.md",
+        "src/RPF.PresentationFramework/FrameworkElement.ChildTransactions.cs",
+        "src/RPF.PresentationFramework/FrameworkElement.LogicalTree.cs",
+        "src/RPF.PresentationFramework/FrameworkElement.ContentChildren.cs",
+        "src/RPF.PresentationCore/FormattedText.cs",
+        "src/RPF.PresentationCore/TextServices.cs",
+        "src/RPF.PresentationCore/ITextBaselineProvider.cs"
       ]
     },
     {
