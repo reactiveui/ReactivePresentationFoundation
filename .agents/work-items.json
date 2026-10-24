@@ -158,11 +158,11 @@
         "src/RPF.PresentationFramework/Markup/Baml2006/WpfRuntimeFactory"
       ],
       "lastCheckpoint": {
-        "commit": "c6b287b8b022a121acd72d4724164e02f02f0db4",
-        "summary": "Match Paragraph/FlowDocument Content serialization attrs and preserve typednative Contentmetadata; tighten known Span-derived ownercasts; publishedapp8a77c199b514875e7db7900b88a4154dc7798b6b.",
-        "tests": "Strictnet10PF/Skia/tests0diagnostics;2788selectedTUnitpass0fail/skip including19newmetadata and55adjacentcases. PF52df88bbfae0f96b744dc401063ed76dc0c037847985dbab7bdffdfedd2eda08 unchangedthroughunitbuild; freshJIT8/8reflected\u002Blinux-x64NativeAOT8/8knownmode; baseline2JIT/all8nativeVisiblefailures.4IL2104\u002B1IL3053 retained.Receiptdecorations215/content269 explicitlydistinguishesinheriteddeclarationmodes andRPFretainedcollectionidentity.",
-        "nextActions": "Next correct Span/Bold/Italic/Underline nullchild constructors and Section nullblock argumentname; verify actual.NET10WPFreference nullablemetadata beforechangingpublicannotations. Missingpointerconstructors,List/ListItem,richlineheight,cross-runnewlines/effectundo andremainingWPFAPIpersist; nofullparityclaim. Parent-onlyAgentWork--no-build avoidsobservedconcurrentBuildToolswritecollision.",
-        "recordedUtc": "2026-10-24T08:45:29.7875891\u002B00:00",
+        "commit": "4a54ea8bb37271a9729553ac1f7a7a7beae16690",
+        "summary": "Match Span/Bold/Italic/Underline null-child constructors and Section nullblock parametername; verifiedWPF-oblivious publicconstructor/getterannotations. Apppublishedc049a0e566ce5096c39e5fc8929a8184ac8af818.",
+        "tests": "Strictnet10PF/Skia/tests0warnings/errors;2805selectedTUnitpass0fail/skip incl17new. ActualPF.NET10.0.13PEReaderauditWPFUnknownmatches5ctorparams\u002B2collectiongetters. Unchangednullableconsumer WPF0errors,oldRPF10CS8604/CS8625,newRPF0. DirectJIT/linux-x64NativeAOT5owners15checksallpass;baseline5nullfails.3IL2104 directgraph retained. PFfaf1bd9c5e22785b5dc97387176509830243a32dfdee27bb7f0528f5d54a12cd unchangedthroughunitbuild. Receiptdecorations215/constructor273.",
+        "nextActions": "Next add missing TextPointer insertion constructors Span/Bold/Italic/Underline/Run/LineBreak using symbol-aware insertion boundaries; existing FlowDocument.InsertInline usesUtf16offset andmustnotbeadvertisedexact. Span range-wrappingconstructors,existingownedchildreparenting/defaultstyling,List/ListItem,richlineheight,newline/effectundo andremainingWPFsurface persist; fullparityincomplete. Parent-onlyAgentWork--no-build avoidsBuildToolswriterrace.",
+        "recordedUtc": "2026-10-24T09:02:56.9654977\u002B00:00",
         "owner": "codex-text200-20261024"
       }
     },
