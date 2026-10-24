@@ -706,6 +706,21 @@
         "completedUtc": "2026-10-24T02:15:20.9915111\u002B00:00",
         "owner": "codex-property164-20261024"
       }
+    },
+    {
+      "id": "template-binding-operation-queries",
+      "priority": 2,
+      "status": "ready",
+      "title": "Hide compiled template expressions from public BindingOperations binding queries",
+      "source": "BAML genuine template test: SetTemplateBinding marks template expressions correctly, but BindingOperations.GetBindingExpressionBase leaks them unlike WPF; audit query and clear operations against canonical local-value lookup.",
+      "dependsOn": [
+        "compiled-bindings-nonvisual"
+      ],
+      "scopes": [
+        "src/RPF.PresentationFramework/BindingOperations.cs",
+        "tests/RPF.Presentation.Tests/TemplateBindingOperationsTests.cs",
+        "docs/compatibility-receipts/templatequery188/"
+      ]
     }
   ]
 }
