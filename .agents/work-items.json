@@ -157,7 +157,8 @@
         "src/RPF.PresentationFramework/Markup/Baml2006/WpfXamlMember.cs",
         "src/RPF.PresentationFramework/Markup/Baml2006/WpfRuntimeFactory",
         "src/RPF.WindowsBase/DependencyObject",
-        "tests/RPF.WindowsBase.Tests/DeferredCurrent"
+        "tests/RPF.WindowsBase.Tests/DeferredCurrent",
+        "src/RPF.Core/ReactivePropertyStore.cs"
       ],
       "lastCheckpoint": {
         "commit": "65161d7d927941c8019aee2b3745a02308ae70cb",
