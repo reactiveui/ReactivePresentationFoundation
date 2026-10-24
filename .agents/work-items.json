@@ -138,7 +138,9 @@
         "src/RPF.PresentationFramework/",
         "tests/RPF.Sdk.Tests/NameScope",
         "docs/generated-page-names.md",
-        "tests/RPF.Presentation.Tests/"
+        "tests/RPF.Presentation.Tests/",
+        "src/RPF.Baml/BamlDocumentReader.cs",
+        "tests/RPF.Baml.Tests/NameScopeHydrationTests.cs"
       ]
     },
     {
