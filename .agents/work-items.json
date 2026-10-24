@@ -366,7 +366,7 @@
     {
       "id": "collection-view-currency-records",
       "priority": 2,
-      "status": "ready",
+      "status": "complete",
       "title": "Implement cached ViewRecord lazy currency initialization",
       "source": "WPF nonnull View getter initializes current-source cached record while retaining captured published view; distinct from null discovery",
       "dependsOn": [
@@ -378,7 +378,14 @@
         "src/RPF.PresentationFramework/Data/CollectionViewRecord.cs",
         "tests/RPF.Presentation.Tests/CollectionViewCurrencyInitializationTests.cs",
         "docs/compatibility-receipts/currency123/"
-      ]
+      ],
+      "completion": {
+        "commit": "51ab89c9e7b6163fdf75f0f5030c9c9041a13295",
+        "summary": "Implemented cached owner currency initialization and captured View semantics",
+        "tests": "Linux net10.0 strict framework/test builds zero warnings/errors. Fourteen new currency and seven status cases passed;1684 regression cases passed as1665 core plus19 isolated implicit-style cases. Combined-process fixture interference documented. Record configuration versions, provider/live APIs, cleanup/shutdown and full parity separate.",
+        "completedUtc": "2026-10-24T00:34:40.9925317\u002B00:00",
+        "owner": "codex-currency123-20261024"
+      }
     }
   ]
 }
