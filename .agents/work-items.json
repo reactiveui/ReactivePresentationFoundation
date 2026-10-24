@@ -147,11 +147,11 @@
         "docs/compatibility-receipts/decorations215/"
       ],
       "lastCheckpoint": {
-        "commit": "15ecfdfd4cc697c79ba16fad2f7d21222b1afdbf",
-        "summary": "Typed native decoration metrics implemented",
-        "tests": "net10.0 strict Core/Skia/Media builds zero diagnostics; Media65 and Skia132 selected tests passed",
-        "nextActions": "Publish validated InlineCollection additions and TextBlock decorations; continue BaselineAlignment, TextEffects and TextFormatter parity",
-        "recordedUtc": "2026-10-24T05:38:34.3615476\u002B00:00",
+        "commit": "c23c69df0dd8f4d51a8ddbb31959205dabc13b65",
+        "summary": "Implicit InlineCollection IList additions implemented",
+        "tests": "net10.0 strict PresentationFramework/test builds zero diagnostics; nine focused implicit collection cases passed",
+        "nextActions": "Publish validated TextBlock decorations; continue BaselineAlignment, TextEffects and full TextFormatter compatibility",
+        "recordedUtc": "2026-10-24T05:39:08.5674600\u002B00:00",
         "owner": "codex-text200-20261024"
       }
     },
