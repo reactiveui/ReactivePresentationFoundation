@@ -40,6 +40,9 @@ public class CollectionViewSource : DependencyObject, ISupportInitialize
     /// <summary>Stores the declarative grouping configuration.</summary>
     private readonly ObservableCollection<GroupDescription> _groupDescriptions = [];
 
+    /// <summary>Retains the collection registry captured on this source's owning thread.</summary>
+    private readonly CollectionSynchronizationRegistry _synchronizationRegistry = CollectionSynchronizationRegistry.Current;
+
     /// <summary>Stores the configured comparison culture.</summary>
     private CultureInfo _culture;
 
@@ -51,6 +54,9 @@ public class CollectionViewSource : DependencyObject, ISupportInitialize
 
     /// <summary>Records the non-nested initialization scope independently of refresh deferrals.</summary>
     private bool _isInitializing;
+
+    /// <summary>Records whether the installed view's owner record has initialized currency.</summary>
+    private bool _isViewInitialized;
 
     /// <summary>Stores whether configuration must be applied.</summary>
     private bool _needsApply;
@@ -112,7 +118,7 @@ public class CollectionViewSource : DependencyObject, ISupportInitialize
 
     /// <summary>Gets the independently configured view.</summary>
     [ReadOnly(true)]
-    public ICollectionView View => GetOriginalView((ICollectionView)GetValue(ViewProperty));
+    public ICollectionView View => GetOriginalView(GetView());
 
     /// <summary>Gets or sets the culture forwarded to the configured view.</summary>
     [DefaultValue(null)]
@@ -229,7 +235,9 @@ public class CollectionViewSource : DependencyObject, ISupportInitialize
             return false;
         }
 
-        return CollectionSynchronizationRegistry.Current.TryGetView(source, DefaultViewOwner, null, TryCreateDefaultView, out view);
+        var found = CollectionSynchronizationRegistry.Current.TryGetViewRecord(source, DefaultViewOwner, null, TryCreateDefaultView, out var record);
+        view = record?.View;
+        return found;
     }
 
     /// <summary>Creates a view suitable for a source object.</summary>
@@ -277,6 +285,24 @@ public class CollectionViewSource : DependencyObject, ISupportInitialize
         return view;
     }
 
+    /// <summary>Initializes the current source record while returning the captured installed view.</summary>
+    /// <returns>The view installed when this access began.</returns>
+    private ICollectionView GetView()
+    {
+        var view = (ICollectionView)GetValue(ViewProperty);
+        if (view is not null && !_isViewInitialized)
+        {
+            var source = Source;
+            if (source is not null && _synchronizationRegistry.TryGetViewRecord(source, this, null, TryCreateView, out var record))
+            {
+                record.InitializeView();
+                _isViewInitialized = true;
+            }
+        }
+
+        return view;
+    }
+
     /// <summary>Replaces the configured source while retaining owner-scoped cached views.</summary>
     /// <param name="oldSource">The previous source.</param>
     /// <param name="newSource">The new source.</param>
@@ -303,10 +329,16 @@ public class CollectionViewSource : DependencyObject, ISupportInitialize
         }
 
         var revision = ++_sourceChangeRevision;
-        _ = TryGetSourceView(source, out var newView);
+        _ = TryGetSourceViewRecord(source, out var record);
         if (revision != _sourceChangeRevision)
         {
             return;
+        }
+
+        var newView = record?.View;
+        if (record is not null)
+        {
+            _isViewInitialized = record.IsInitialized;
         }
 
         ApplyPropertiesToView(newView);
@@ -322,22 +354,22 @@ public class CollectionViewSource : DependencyObject, ISupportInitialize
 
     /// <summary>Locates this source's cached view after resolving its binding parent.</summary>
     /// <param name="source">The source identity.</param>
-    /// <param name="view">The cached view, when available.</param>
+    /// <param name="record">The cached view record, when available.</param>
     /// <returns>Whether the source supplied a view.</returns>
-    private bool TryGetSourceView(object source, out ICollectionView view)
+    private bool TryGetSourceViewRecord(object source, out CollectionViewRecord record)
     {
         if (source is null)
         {
-            view = null;
+            record = null;
             return false;
         }
 
-        return CollectionSynchronizationRegistry.Current.TryGetView(
+        return _synchronizationRegistry.TryGetViewRecord(
             source,
             this,
             value => BindingOperations.GetBindingExpressionBase(this, SourceProperty)?.GetSourceItem(value),
             TryCreateView,
-            out view);
+            out record);
     }
 
     /// <summary>Applies configuration immediately or records a deferred update.</summary>

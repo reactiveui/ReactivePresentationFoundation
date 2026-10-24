@@ -69,20 +69,20 @@ internal sealed class CollectionSynchronizationRegistry
     /// <param name="owner">The default-view marker or weakly owned collection-view source.</param>
     /// <param name="getSourceItem">The optional binding source-item lookup.</param>
     /// <param name="createView">Creates the view outside the registry gate.</param>
-    /// <param name="view">The existing or newly cached view, when available.</param>
+    /// <param name="viewRecord">The existing or newly cached view record, when available.</param>
     /// <returns>Whether a view was found or created.</returns>
-    internal bool TryGetView(object collection, object owner, Func<object, object?>? getSourceItem, TryCreateViewCallback createView, out ICollectionView? view)
+    internal bool TryGetViewRecord(object collection, object owner, Func<object, object?>? getSourceItem, TryCreateViewCallback createView, [NotNullWhen(true)] out CollectionViewRecord? viewRecord)
     {
         if (collection is CollectionView directView)
         {
-            view = directView;
+            viewRecord = new(directView);
             return true;
         }
 
         var record = EnsureCollectionRecord(collection, getSourceItem);
         if (GetCachedView(record, owner) is { } existing)
         {
-            view = existing;
+            viewRecord = existing;
             return true;
         }
 
@@ -90,19 +90,19 @@ internal sealed class CollectionSynchronizationRegistry
         var listRecord = list is null ? null : EnsureCollectionRecord(list, getSourceItem);
         if (listRecord is not null && GetCachedView(listRecord, owner) is { } listView)
         {
-            view = CacheView(record, owner, listView);
+            viewRecord = CacheView(record, owner, listView);
             return true;
         }
 
         var viewSource = GetViewSource(collection, list);
         if (!createView(viewSource, out var created))
         {
-            view = null;
+            viewRecord = null;
             return false;
         }
 
         var concreteView = created as CollectionView ?? new CollectionViewProxy(created);
-        view = CacheCreatedView(record, listRecord, owner, concreteView, out var wasCreated);
+        viewRecord = CacheCreatedView(record, listRecord, owner, new(concreteView), out var wasCreated);
         if (!wasCreated)
         {
             return true;
@@ -143,29 +143,29 @@ internal sealed class CollectionSynchronizationRegistry
     /// <summary>Stores an owner alias while the registry gate is held.</summary>
     /// <param name="record">The source record.</param>
     /// <param name="owner">The weak view owner.</param>
-    /// <param name="view">The concrete cached view.</param>
-    /// <returns>The existing or newly inserted view.</returns>
-    private static ICollectionView CacheViewUnderGate(CollectionRecord record, object owner, ICollectionView view)
+    /// <param name="viewRecord">The cached view record.</param>
+    /// <returns>The existing or newly inserted view record.</returns>
+    private static CollectionViewRecord CacheViewUnderGate(CollectionRecord record, object owner, CollectionViewRecord viewRecord)
     {
         if (record.Views.TryGetValue(owner, out var existing))
         {
             return existing;
         }
 
-        record.Views.Add(owner, view);
-        if (view is CollectionView cached)
+        record.Views.Add(owner, viewRecord);
+        if (viewRecord.View is CollectionView cached)
         {
             record.CachedViews.Add(new(cached));
         }
 
-        return view;
+        return viewRecord;
     }
 
     /// <summary>Reads an owner-scoped view without invoking application code.</summary>
     /// <param name="record">The collection's record.</param>
     /// <param name="owner">The view owner.</param>
-    /// <returns>The cached view, or null.</returns>
-    private ICollectionView? GetCachedView(CollectionRecord record, object owner)
+    /// <returns>The cached view record, or null.</returns>
+    private CollectionViewRecord? GetCachedView(CollectionRecord record, object owner)
     {
         lock (_gate)
         {
@@ -176,13 +176,13 @@ internal sealed class CollectionSynchronizationRegistry
     /// <summary>Aliases a source to a previously cached concrete view.</summary>
     /// <param name="record">The source record.</param>
     /// <param name="owner">The view owner.</param>
-    /// <param name="view">The view to cache.</param>
-    /// <returns>The source's cached view.</returns>
-    private ICollectionView CacheView(CollectionRecord record, object owner, ICollectionView view)
+    /// <param name="viewRecord">The view record to cache.</param>
+    /// <returns>The source's cached view record.</returns>
+    private CollectionViewRecord CacheView(CollectionRecord record, object owner, CollectionViewRecord viewRecord)
     {
         lock (_gate)
         {
-            return CacheViewUnderGate(record, owner, view);
+            return CacheViewUnderGate(record, owner, viewRecord);
         }
     }
 
@@ -190,10 +190,10 @@ internal sealed class CollectionSynchronizationRegistry
     /// <param name="record">The outer source record.</param>
     /// <param name="listRecord">The optional backing-list record.</param>
     /// <param name="owner">The view owner.</param>
-    /// <param name="view">The newly created view.</param>
+    /// <param name="viewRecord">The newly created view record.</param>
     /// <param name="wasCreated">Whether this call published a new view.</param>
-    /// <returns>The cached view, including a reentrant creation winner.</returns>
-    private ICollectionView CacheCreatedView(CollectionRecord record, CollectionRecord? listRecord, object owner, CollectionView view, out bool wasCreated)
+    /// <returns>The cached view record, including a reentrant creation winner.</returns>
+    private CollectionViewRecord CacheCreatedView(CollectionRecord record, CollectionRecord? listRecord, object owner, CollectionViewRecord viewRecord, out bool wasCreated)
     {
         lock (_gate)
         {
@@ -203,8 +203,8 @@ internal sealed class CollectionSynchronizationRegistry
                 return existing;
             }
 
-            var cached = listRecord is null ? view : CacheViewUnderGate(listRecord, owner, view);
-            wasCreated = ReferenceEquals(cached, view);
+            var cached = listRecord is null ? viewRecord : CacheViewUnderGate(listRecord, owner, viewRecord);
+            wasCreated = ReferenceEquals(cached, viewRecord);
             return CacheViewUnderGate(record, owner, cached);
         }
     }
@@ -383,7 +383,7 @@ internal sealed class CollectionSynchronizationRegistry
         internal SynchronizationInfo SynchronizationInfo { get; set; }
 
         /// <summary>Gets views retained only while their default or CollectionViewSource owner lives.</summary>
-        internal ConditionalWeakTable<object, ICollectionView> Views { get; } = new();
+        internal ConditionalWeakTable<object, CollectionViewRecord> Views { get; } = new();
 
         /// <summary>Gets weak references used to update live cached views after policy changes.</summary>
         internal List<WeakReference<CollectionView>> CachedViews { get; } = [];
