@@ -21,8 +21,8 @@ public abstract partial class WeakEventManager
         /// <summary>The recursive lock shared by all managers registered on this thread.</summary>
         private readonly ReaderWriterLockSlim _lock = new(LockRecursionPolicy.SupportsRecursion);
 
-        /// <summary>The registered event managers, indexed by manager type.</summary>
-        private readonly Dictionary<Type, WeakEventManager> _managers = [];
+        /// <summary>The registered event managers, indexed by manager type or named source event.</summary>
+        private readonly Dictionary<object, WeakEventManager> _managers = [];
 
         /// <summary>The manager-specific data indexed by weak source identity.</summary>
         private readonly Dictionary<SourceKey, object> _data = [];
@@ -55,10 +55,26 @@ public abstract partial class WeakEventManager
             return manager;
         }
 
+        /// <summary>Finds the manager registered for a named source event.</summary>
+        /// <param name="eventSourceType">The declared event source type.</param>
+        /// <param name="eventName">The public event name.</param>
+        /// <returns>The manager, or null.</returns>
+        internal WeakEventManager GetManager(Type eventSourceType, string eventName)
+        {
+            _ = _managers.TryGetValue(new EventNameKey(eventSourceType, eventName), out var manager);
+            return manager;
+        }
+
         /// <summary>Stores the manager registered for a type.</summary>
         /// <param name="managerType">The manager type.</param>
         /// <param name="manager">The manager instance.</param>
         internal void SetManager(Type managerType, WeakEventManager manager) => _managers[managerType] = manager;
+
+        /// <summary>Stores the manager registered for a named source event.</summary>
+        /// <param name="eventSourceType">The declared event source type.</param>
+        /// <param name="eventName">The public event name.</param>
+        /// <param name="manager">The manager instance.</param>
+        internal void SetManager(Type eventSourceType, string eventName, WeakEventManager manager) => _managers[new EventNameKey(eventSourceType, eventName)] = manager;
 
         /// <summary>Finds data without retaining the lookup source after the call.</summary>
         /// <param name="manager">The manager owning the entry.</param>
@@ -98,6 +114,43 @@ public abstract partial class WeakEventManager
             _ = new ShutdownRegistration(table, table._dispatcher);
             return table;
         }
+    }
+
+    /// <summary>Identifies an event by its declared source type and case-sensitive name.</summary>
+    private sealed class EventNameKey : IEquatable<EventNameKey>
+    {
+        /// <summary>The source type supplied to the generic manager.</summary>
+        private readonly Type _eventSourceType;
+
+        /// <summary>The name supplied to the generic manager.</summary>
+        private readonly string _eventName;
+
+        /// <summary>The eagerly computed hash, preserving null-name failure before event reflection.</summary>
+        private readonly int _hashCode;
+
+        /// <summary>Initializes a new instance of the <see cref="EventNameKey"/> class.</summary>
+        /// <param name="eventSourceType">The declared source type.</param>
+        /// <param name="eventName">The public event name.</param>
+        internal EventNameKey(Type eventSourceType, string eventName)
+        {
+            _eventSourceType = eventSourceType;
+            _eventName = eventName;
+            _hashCode = unchecked(eventSourceType.GetHashCode() + eventName.GetHashCode());
+        }
+
+        /// <summary>Compares the declared source type and ordinal event name.</summary>
+        /// <param name="other">The key to compare.</param>
+        /// <returns>Whether both keys identify the same named source event.</returns>
+        public bool Equals(EventNameKey other) => other is not null && _eventSourceType == other._eventSourceType && string.Equals(_eventName, other._eventName, StringComparison.Ordinal);
+
+        /// <summary>Compares an object with this named source event key.</summary>
+        /// <param name="obj">The object to compare.</param>
+        /// <returns>Whether the object identifies the same named source event.</returns>
+        public override bool Equals(object obj) => obj is EventNameKey key && Equals(key);
+
+        /// <summary>Returns the eagerly computed source-type and event-name hash.</summary>
+        /// <returns>The cached hash code.</returns>
+        public override int GetHashCode() => _hashCode;
     }
 
     /// <summary>Keys source data by manager and weak reference identity, even after a source dies.</summary>

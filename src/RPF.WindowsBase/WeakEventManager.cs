@@ -1,6 +1,7 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Reflection;
 using System.Windows.Threading;
 
 namespace System.Windows;
@@ -10,6 +11,9 @@ namespace System.Windows;
 /// <summary>Provides weak listener storage and event delivery for event-specific managers.</summary>
 public abstract partial class WeakEventManager : DispatcherObject
 {
+    /// <summary>The base delivery method used to adapt reflected event delegate types.</summary>
+    internal static readonly MethodInfo DeliverEventMethodInfo = typeof(WeakEventManager).GetMethod(nameof(DeliverEvent), BindingFlags.Instance | BindingFlags.NonPublic);
+
     /// <summary>Represents the target or source of a static event.</summary>
     private static readonly object StaticSource = new();
 
@@ -33,6 +37,18 @@ public abstract partial class WeakEventManager : DispatcherObject
         get => _table.GetData(this, source);
         set => _table.SetData(this, source, value);
     }
+
+    /// <summary>Gets the manager registered for a named source event on the current thread.</summary>
+    /// <param name="eventSourceType">The declared event source type.</param>
+    /// <param name="eventName">The case-sensitive public event name.</param>
+    /// <returns>The registered manager, or null.</returns>
+    internal static WeakEventManager GetCurrentNamedManager(Type eventSourceType, string eventName) => EventTable.Current.GetManager(eventSourceType, eventName);
+
+    /// <summary>Registers a manager for a named source event on the current thread.</summary>
+    /// <param name="eventSourceType">The declared event source type.</param>
+    /// <param name="eventName">The case-sensitive public event name.</param>
+    /// <param name="manager">The manager to register.</param>
+    internal static void SetCurrentNamedManager(Type eventSourceType, string eventName, WeakEventManager manager) => EventTable.Current.SetManager(eventSourceType, eventName, manager);
 
     /// <summary>Gets the manager registered for a type on the current thread.</summary>
     /// <param name="managerType">The event manager type.</param>
