@@ -596,11 +596,11 @@
         "src/RPF.WindowsBase/WeakEventManager.CleanupHelper.cs"
       ],
       "lastCheckpoint": {
-        "commit": "2bef54b5d7ef61eba132cf03662148e9b117a6f6",
-        "summary": "Implemented cached weak-event switch reads and DoNotInvokeInWeakEventTableShutdownListener foreign-thread behavior.",
-        "tests": "Linux Debug net10.0 WB/PF/tests strict builds zero warnings/errors;7newcases and1878core\u002B19isolatedstyle=1897distinct pass. Four fresh JIT child modes verify all3 flags/default/firstread/disabledcache policy. Physical shutdown tests verify owner-versus-foreign stop thread and owner table clearing. No new suppressions.",
-        "nextActions": "Next: implement EnableWeakEventMemoryImprovements table deferred removal and PropertyChanged changed-clone installation; then managed CleanupHelper polling/GC detection/backoff with owner-marshaled timers; finally Windows-guarded invariant debugger registry predicate and Linux fatal probes. Keep section commits and app publication; full WPF parity remains incomplete.",
-        "recordedUtc": "2026-10-24T02:23:34.5103018\u002B00:00",
+        "commit": "bd2a59c31603d2e7226432d9208fbd37f39cb0e5",
+        "summary": "Matched weak table deferred removal, Hashtable overwrite invalidation and PropertyChanged active clone installation switch paths.",
+        "tests": "Linux Debug net10 WB/PF/tests strict builds zero warnings/errors;14newcases and1892core\u002B19isolatedstyle=1911distinct pass. JIT/nativeAOT memory false/true dispatcher idle cleanup probes pass; AOT publish zero warnings. Scope evidence only, no full WPF parity claim.",
+        "nextActions": "Next implement managed CleanupHelper polling, finalizer GC gating, starvation promotion and adaptive backoff with owner-marshaled timers; then Windows-guarded invariant debugger registry predicate and Linux fatal probes. Commit/publish each section through app.",
+        "recordedUtc": "2026-10-24T02:37:31.1403436\u002B00:00",
         "owner": "codex-weakswitch169-20261024"
       }
     },
