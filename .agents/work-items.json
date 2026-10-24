@@ -1,7 +1,8 @@
 {
   "version": 1,
   "nextReady": [
-    "baml-complex-property-fixture"
+    "baml-complex-property-fixture",
+    "textblock-inline-formatting"
   ],
   "items": [
     {
@@ -308,7 +309,7 @@
     {
       "id": "collection-view-registration-events",
       "priority": 2,
-      "status": "in-progress",
+      "status": "complete",
       "title": "Implement canonical collection and cached-view registration events",
       "source": "Missing BindingOperations producer events require shared collection records and cached view lifecycle",
       "dependsOn": [
@@ -331,7 +332,46 @@
         "nextActions": "Finish default-view null/unsupported admission, null factory results, Source virtual callback order, initialization/defer creation timing and candidate configuration before publication. Preserve proxy/alias lifecycle; full IndexedEnumerable cache, cleanup/shutdown, nonvisual composites and WPF/AOT acceptance separate.",
         "recordedUtc": "2026-10-24T00:08:12.3776903\u002B00:00",
         "owner": "codex-events111-20261024"
+      },
+      "completion": {
+        "commit": "dfbef9985f99be719bfed9310ebfae1b90588a0a",
+        "summary": "Implemented registration events, concrete proxies, backing aliases and discovery lifecycle",
+        "tests": "Linux x64 net10.0 strict framework/test builds zero warnings/errors; direct TUnit57 focused and1663 aggregate passed zero failures/skips, focused included. Includes canonical Source admission, null/default factories, override/init/defer/config timing, exact View ReadOnly metadata. Null configured getter does not rediscover; explicit EndInit recovery tested. Lazy nonnull ViewRecord currency, index cache, engine cleanup/shutdown, provider/live APIs, nonvisual composites, full WPF/AOT acceptance remain separate followups.",
+        "completedUtc": "2026-10-24T00:23:39.6329753\u002B00:00",
+        "owner": "codex-events111-20261024"
       }
+    },
+    {
+      "id": "collection-view-status-contract",
+      "priority": 2,
+      "status": "ready",
+      "title": "Match CollectionView status members and currency notification modifiers",
+      "source": "Pinned reference audit found IsInUse, IsDynamic, IsCurrentInSync missing and NeedsRefresh/OnCurrentChanging modifiers mismatched",
+      "dependsOn": [
+        "collection-view-registration-events"
+      ],
+      "scopes": [
+        "src/RPF.PresentationFramework/Data/CollectionView.cs",
+        "tests/RPF.Presentation.Tests/CollectionViewStatusContractTests.cs",
+        "docs/compatibility-receipts/status122/"
+      ]
+    },
+    {
+      "id": "collection-view-currency-records",
+      "priority": 2,
+      "status": "ready",
+      "title": "Implement cached ViewRecord lazy currency initialization",
+      "source": "WPF nonnull View getter initializes current-source cached record while retaining captured published view; distinct from null discovery",
+      "dependsOn": [
+        "collection-view-registration-events"
+      ],
+      "scopes": [
+        "src/RPF.PresentationFramework/Data/CollectionViewSource.cs",
+        "src/RPF.PresentationFramework/Data/CollectionSynchronizationRegistry.cs",
+        "src/RPF.PresentationFramework/Data/CollectionViewRecord.cs",
+        "tests/RPF.Presentation.Tests/CollectionViewCurrencyInitializationTests.cs",
+        "docs/compatibility-receipts/currency123/"
+      ]
     }
   ]
 }
