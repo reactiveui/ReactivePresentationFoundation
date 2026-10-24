@@ -40,6 +40,30 @@ public sealed class WeakEventManagerSwitchTests
     /// <summary>The number of passes across forced cleanup and the following batch.</summary>
     private const int TwoCleanupPasses = 2;
 
+    /// <summary>The canonical managed debugger command used by predicate cases.</summary>
+    private const string DialogOverrideDebuggerCommand = "managed-debugger";
+
+    /// <summary>The enabled JIT debugger launch setting.</summary>
+    private const int DialogOverrideLaunchSetting = 2;
+
+    /// <summary>A combined launch setting that includes the debugger launch bit.</summary>
+    private const int DialogOverrideCombinedLaunchSetting = 3;
+
+    /// <summary>A larger launch setting that includes the debugger launch bit.</summary>
+    private const int DialogOverrideLargerLaunchSetting = 6;
+
+    /// <summary>A signed launch setting whose bit pattern includes the debugger launch bit.</summary>
+    private const int DialogOverrideNegativeLaunchSetting = -1;
+
+    /// <summary>A launch setting without the debugger launch bit.</summary>
+    private const int DialogOverrideDisabledLaunchSetting = 0;
+
+    /// <summary>A different launch setting without the debugger launch bit.</summary>
+    private const int DialogOverrideOtherLaunchSetting = 1;
+
+    /// <summary>A further launch setting without the debugger launch bit.</summary>
+    private const int DialogOverrideUnrelatedLaunchSetting = 4;
+
     /// <summary>The names of the independently cached compatibility switches.</summary>
     private static readonly string[] SwitchNames = ["EnableCleanupSchedulingImprovements", "EnableWeakEventMemoryImprovements", ShutdownSwitch];
 
@@ -435,6 +459,55 @@ public sealed class WeakEventManagerSwitchTests
         await Assert.That(result.foundDirt).IsTrue();
         await Assert.That(result.forcedCalls).IsEqualTo(1);
         await Assert.That(result.Calls).IsEqualTo(TwoCleanupPasses);
+    }
+
+    /// <summary>Checks the registry predicate accepts only boxed integers with the launch bit and a debugger command.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task DialogOverridePredicateMatchesCanonicalRegistryValues()
+    {
+        var listType = typeof(WeakEventManager).GetNestedType("ListenerList", BindingFlags.NonPublic)!;
+        var predicate = listType.GetMethod("MatchesDialogOverride", BindingFlags.Static | BindingFlags.NonPublic)!;
+        (object? Setting, object? Debugger, bool Expected)[] cases =
+        [
+            (null, DialogOverrideDebuggerCommand, false),
+            ("2", DialogOverrideDebuggerCommand, false),
+            ((long)DialogOverrideLaunchSetting, DialogOverrideDebuggerCommand, false),
+            ((short)DialogOverrideLaunchSetting, DialogOverrideDebuggerCommand, false),
+            (true, DialogOverrideDebuggerCommand, false),
+            (DialogOverrideDisabledLaunchSetting, DialogOverrideDebuggerCommand, false),
+            (DialogOverrideOtherLaunchSetting, DialogOverrideDebuggerCommand, false),
+            (DialogOverrideUnrelatedLaunchSetting, DialogOverrideDebuggerCommand, false),
+            (DialogOverrideLaunchSetting, DialogOverrideDebuggerCommand, true),
+            (DialogOverrideCombinedLaunchSetting, DialogOverrideDebuggerCommand, true),
+            (DialogOverrideLargerLaunchSetting, DialogOverrideDebuggerCommand, true),
+            (DialogOverrideNegativeLaunchSetting, DialogOverrideDebuggerCommand, true),
+            (DialogOverrideLaunchSetting, string.Empty, false),
+            (DialogOverrideLaunchSetting, null, false),
+            (DialogOverrideLaunchSetting, typeof(string), false),
+            (DialogOverrideLaunchSetting, " ", true),
+        ];
+
+        foreach (var testCase in cases)
+        {
+            var actual = (bool)predicate.Invoke(null, [testCase.Setting, testCase.Debugger])!;
+            await Assert.That(actual).IsEqualTo(testCase.Expected);
+        }
+    }
+
+    /// <summary>Checks the registry-backed override is disabled off Windows.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task DialogOverrideIsDisabledOffWindows()
+    {
+        if (OperatingSystem.IsWindows())
+        {
+            return;
+        }
+
+        var listType = typeof(WeakEventManager).GetNestedType("ListenerList", BindingFlags.NonPublic)!;
+        var getter = listType.GetMethod("IsDialogOverrideEnabled", BindingFlags.Static | BindingFlags.NonPublic)!;
+        await Assert.That((bool)getter.Invoke(null, null)!).IsFalse();
     }
 
     /// <summary>Runs the selected automatic callback without depending on a wall-clock timer delay.</summary>

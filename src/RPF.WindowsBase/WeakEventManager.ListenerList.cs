@@ -4,6 +4,7 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.Runtime.CompilerServices;
+using Microsoft.Win32;
 
 namespace System.Windows;
 
@@ -17,6 +18,9 @@ public abstract partial class WeakEventManager
     {
         /// <summary>The invariant failure used when mutating an active delivery list.</summary>
         private const string InUseMessage = "Cannot modify a ListenerList that is in use";
+
+        /// <summary>The registry flag that enables managed debugger launch.</summary>
+        private const int DebuggerLaunchMask = 2;
 
         /// <summary>The ordered weak registrations, including duplicate entries.</summary>
         private readonly List<ListenerEntry> _entries;
@@ -260,9 +264,49 @@ public abstract partial class WeakEventManager
             Justification = "Pinned WPF invariant behavior terminates with Environment.FailFast after Debug.Fail; throwing would change event delivery and mutation semantics.")]
         private static void FailInvariant(string message, string detail)
         {
+            if (IsDialogOverrideEnabled())
+            {
+                // Automated systems cannot handle the assert dialog, so break into the configured debugger.
+                Debugger.Break();
+            }
+
             Debug.Fail($"Invariant failure: {message}", detail);
             Environment.FailFast("Unrecoverable system error.");
         }
+
+        /// <summary>Reads the canonical JIT debugger override on Windows.</summary>
+        /// <returns>Whether the configured debugger replaces the failure dialog.</returns>
+        private static bool IsDialogOverrideEnabled()
+        {
+            if (!OperatingSystem.IsWindows())
+            {
+                return false;
+            }
+
+            using var key = Registry.LocalMachine.OpenSubKey("Software\\Microsoft\\.NETFramework");
+            if (key is null)
+            {
+                return false;
+            }
+
+            var setting = key.GetValue("DbgJITDebugLaunchSetting");
+            if (setting is not int launchSetting || (launchSetting & DebuggerLaunchMask) == 0)
+            {
+                return false;
+            }
+
+            return MatchesDialogOverride(setting, key.GetValue("DbgManagedDebugger"));
+        }
+
+        /// <summary>Checks registry values using the canonical WPF JIT debugger override rules.</summary>
+        /// <param name="setting">The JIT debug launch setting value.</param>
+        /// <param name="debugger">The configured managed debugger command.</param>
+        /// <returns>Whether the dialog override is enabled.</returns>
+        private static bool MatchesDialogOverride(object setting, object debugger) =>
+            setting is int launchSetting &&
+            (launchSetting & DebuggerLaunchMask) != 0 &&
+            debugger is string debuggerCommand &&
+            debuggerCommand.Length > 0;
 
         /// <summary>Fails the invariant when directly mutating a list used by delivery.</summary>
         private void VerifyWritable()
