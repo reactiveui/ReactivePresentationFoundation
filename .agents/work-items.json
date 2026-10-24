@@ -532,7 +532,7 @@
       "title": "Integrate DataSourceProvider sources and weak DataChanged handling",
       "source": "Audit139: WindowsBase DataSourceProvider exists, but CVS Source validation/EnsureView/lazyView lack provider.Data unwrapping and DataChangedEventManager; concrete ObjectDataProvider/XmlDataProvider separate",
       "dependsOn": [
-        "collection-view-source-static-initialization"
+        "weak-event-manager-foundation"
       ],
       "scopes": [
         "src/RPF.PresentationFramework/Data/CollectionViewSource.cs",
@@ -540,6 +540,26 @@
         "tests/RPF.Presentation.Tests/CollectionViewSourceProviderTests.cs",
         "tests/RPF.Presentation.Tests/DataChangedEventManagerTests.cs",
         "docs/compatibility-receipts/provider141/"
+      ]
+    },
+    {
+      "id": "weak-event-manager-foundation",
+      "priority": 2,
+      "status": "ready",
+      "title": "Implement exact WeakEventManager and nested listener-list foundations",
+      "source": "Provider integration141 found WindowsBase WeakEventManager absent; DataChangedEventManager must inherit exact base rather than use substitute shape",
+      "dependsOn": [
+        "collection-view-source-static-initialization"
+      ],
+      "scopes": [
+        "src/RPF.WindowsBase/WeakEventManager.cs",
+        "src/RPF.WindowsBase/WeakEventManager.ListenerList.cs",
+        "src/RPF.WindowsBase/WeakEventManager.Listeners.cs",
+        "src/RPF.WindowsBase/WeakEventManager.Table.cs",
+        "src/RPF.WindowsBase/WeakEventManager.Cleanup.cs",
+        "tests/RPF.Presentation.Tests/WeakEventManagerTests.cs",
+        "tests/RPF.Presentation.Tests/WeakEventManagerListenerListTests.cs",
+        "docs/compatibility-receipts/weakbase142/"
       ]
     }
   ]
