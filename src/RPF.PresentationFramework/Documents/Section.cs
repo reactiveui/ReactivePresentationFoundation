@@ -15,10 +15,16 @@ public class Section : Block
     {
     }
 
+    #nullable disable annotations
     /// <summary>Initializes a new instance of the <see cref = "Section"/> class.</summary>
     /// <param name = "block">The block value.</param>
     public Section(Block block)
-        : this() => Blocks.Add(block);
+        : this()
+    #nullable restore annotations
+    {
+        ArgumentNullException.ThrowIfNull(block);
+        Blocks.Add(block);
+    }
 
     /// <summary>Gets or sets whether the last paragraph break in serialized clipboard content is included when pasted.</summary>
     /// <remarks>
@@ -34,9 +40,11 @@ public class Section : Block
         set => field = !value;
     }
 
+    #nullable disable annotations
     /// <summary>Gets the grouped blocks.</summary>
     [ComponentModel.DesignerSerializationVisibility(ComponentModel.DesignerSerializationVisibility.Content)]
     public BlockCollection Blocks => _blocks ??= new(this);
+    #nullable restore annotations
 
     /// <summary>Gets the logical child elements.</summary>
     internal override IEnumerable<TextElement> Children => Blocks;

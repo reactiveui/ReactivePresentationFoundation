@@ -15,14 +15,26 @@ public class Span : Inline
     {
     }
 
+    #nullable disable annotations
     /// <summary>Initializes a new instance of the <see cref = "Span"/> class.</summary>
-    /// <param name = "childInline">The childInline value.</param>
+    /// <param name = "childInline">The child inline, or null for an empty span.</param>
     public Span(Inline childInline)
-        : this() => Inlines.Add(childInline);
+        : this()
+    #nullable restore annotations
+    {
+        if (childInline is null)
+        {
+            return;
+        }
 
+        Inlines.Add(childInline);
+    }
+
+    #nullable disable annotations
     /// <summary>Gets the child inlines.</summary>
     [ComponentModel.DesignerSerializationVisibility(ComponentModel.DesignerSerializationVisibility.Content)]
     public InlineCollection Inlines => _inlines ??= new(this);
+    #nullable restore annotations
 
     /// <summary>Gets the logical child elements.</summary>
     internal override IEnumerable<TextElement> Children => Inlines;

@@ -9,8 +9,10 @@ public class Underline : Span
     /// <summary>Initializes a new instance of the <see cref = "Underline"/> class.</summary>
     public Underline() => TextDecorations = System.Windows.TextDecorations.Underline;
 
+    #nullable disable annotations
     /// <summary>Initializes a new instance of the <see cref = "Underline"/> class.</summary>
-    /// <param name = "childInline">The childInline value.</param>
+    /// <param name = "childInline">The child inline, or null for empty underlined content.</param>
     public Underline(Inline childInline)
-        : this() => Inlines.Add(childInline);
+        : base(childInline) => TextDecorations = System.Windows.TextDecorations.Underline;
+    #nullable restore annotations
 }

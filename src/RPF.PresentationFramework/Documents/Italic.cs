@@ -9,8 +9,10 @@ public class Italic : Span
     /// <summary>Initializes a new instance of the <see cref = "Italic"/> class.</summary>
     public Italic() => FontStyle = FontStyles.Italic;
 
+    #nullable disable annotations
     /// <summary>Initializes a new instance of the <see cref = "Italic"/> class.</summary>
-    /// <param name = "childInline">The childInline value.</param>
+    /// <param name = "childInline">The child inline, or null for empty italic content.</param>
     public Italic(Inline childInline)
-        : this() => Inlines.Add(childInline);
+        : base(childInline) => FontStyle = FontStyles.Italic;
+    #nullable restore annotations
 }

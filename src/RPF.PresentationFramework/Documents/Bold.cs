@@ -9,8 +9,10 @@ public class Bold : Span
     /// <summary>Initializes a new instance of the <see cref = "Bold"/> class.</summary>
     public Bold() => FontWeight = FontWeights.Bold;
 
+    #nullable disable annotations
     /// <summary>Initializes a new instance of the <see cref = "Bold"/> class.</summary>
-    /// <param name = "childInline">The childInline value.</param>
+    /// <param name = "childInline">The child inline, or null for empty bold content.</param>
     public Bold(Inline childInline)
-        : this() => Inlines.Add(childInline);
+        : base(childInline) => FontWeight = FontWeights.Bold;
+    #nullable restore annotations
 }
