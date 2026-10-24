@@ -12,7 +12,7 @@ namespace System.Windows.Data;
 
 /// <summary>Configures an independent collection view and locates dispatcher-scoped default views.</summary>
 #nullable disable annotations
-public class CollectionViewSource : DependencyObject, ISupportInitialize
+public partial class CollectionViewSource : DependencyObject, ISupportInitialize
 {
     /// <summary>Identifies the source collection.</summary>
     public static readonly DependencyProperty SourceProperty = DependencyProperty.Register(
@@ -79,6 +79,12 @@ public class CollectionViewSource : DependencyObject, ISupportInitialize
             typeof(CollectionViewSource),
             new((object)null));
         ViewProperty = ViewPropertyKey.DependencyProperty;
+        CanChangeLiveSortingProperty = CanChangeLiveSortingPropertyKey.DependencyProperty;
+        IsLiveSortingProperty = IsLiveSortingPropertyKey.DependencyProperty;
+        CanChangeLiveFilteringProperty = CanChangeLiveFilteringPropertyKey.DependencyProperty;
+        IsLiveFilteringProperty = IsLiveFilteringPropertyKey.DependencyProperty;
+        CanChangeLiveGroupingProperty = CanChangeLiveGroupingPropertyKey.DependencyProperty;
+        IsLiveGroupingProperty = IsLiveGroupingPropertyKey.DependencyProperty;
     }
 
     /// <summary>Initializes a new instance of the <see cref="CollectionViewSource"/> class.</summary>
@@ -392,6 +398,7 @@ public class CollectionViewSource : DependencyObject, ISupportInitialize
             ApplySortDescriptions(view);
             ApplyFilter(view);
             ApplyGroupDescriptions(view);
+            ApplyLiveShaping(view as ICollectionViewLiveShaping);
         }
     }
 
