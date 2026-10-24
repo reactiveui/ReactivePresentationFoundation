@@ -139,7 +139,8 @@
         "src/RPF.PresentationCore/DrawingVisual",
         "tests/RPF.Media.Tests/DrawingVisual",
         "docs/compatibility-receipts/drawingvisual211/",
-        "src/RPF.PresentationCore/Visual.cs"
+        "src/RPF.PresentationCore/Visual.cs",
+        "tests/RPF.Presentation.Tests/DrawingVisualInkTests.cs"
       ],
       "lastCheckpoint": {
         "commit": "8e28ab84a638070c6eebf7133784f3303111b497",
