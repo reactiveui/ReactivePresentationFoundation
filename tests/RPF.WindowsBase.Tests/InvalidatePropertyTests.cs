@@ -77,7 +77,7 @@ public sealed partial class InvalidatePropertyTests
         var observation1 = Equals(owner.GetValue(Owner.ValueProperty), Constraint);
         owner.Ceiling = Raw;
         owner.InvalidateProperty(Owner.ValueProperty);
-        var observation2 = Equals(owner.GetValue(Owner.ValueProperty), Current) && Equals(owner.ReadLocalValue(Owner.ValueProperty), Raw);
+        var observation2 = Equals(owner.GetValue(Owner.ValueProperty), Current) && Equals(owner.ReadLocalValue(Owner.ValueProperty), Current) && owner.CaptureRawSourceValues().Contains(Raw);
 
         await Assert.That(observation1).IsTrue().Because("Coercion must constrain the accepted current modifier.");
         await Assert.That(observation2).IsTrue().Because("A refresh must neither retire current nor replace its raw source.");

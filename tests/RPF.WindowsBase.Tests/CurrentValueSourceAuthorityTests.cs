@@ -42,6 +42,7 @@ public sealed class CurrentValueSourceAuthorityTests
         owner.Assign(layer, Original);
         var first = owner.GetValue(Owner.ValueProperty);
         var localBefore = owner.ReadLocalValue(Owner.ValueProperty);
+        var preservesRawSource = owner.CaptureRawSourceValues().Contains(Original);
         owner.Assign(InheritedLayer, Inherited);
         var later = owner.GetValue(Owner.ValueProperty);
         owner.Clear(layer);
@@ -51,13 +52,8 @@ public sealed class CurrentValueSourceAuthorityTests
         await Assert.That(later).IsEqualTo(layer == InheritedLayer ? Inherited : Current);
         await Assert.That(afterClear).IsEqualTo(layer == InheritedLayer ? 0 : Inherited);
         await Assert.That(ReferenceEquals(localAfter, DependencyProperty.UnsetValue)).IsTrue();
-        if (layer == "local")
-        {
-            await Assert.That(localBefore).IsEqualTo(Original);
-            return;
-        }
-
-        await Assert.That(ReferenceEquals(localBefore, DependencyProperty.UnsetValue)).IsTrue();
+        await Assert.That(localBefore).IsEqualTo(Current);
+        await Assert.That(preservesRawSource).IsTrue();
     }
 
     /// <summary>An older inherited commit cannot guess an unresolved default-style source to be absent.</summary>
@@ -70,11 +66,11 @@ public sealed class CurrentValueSourceAuthorityTests
         owner.Assign(InheritedLayer, Original);
         owner.Assign(InheritedLayer, Inherited);
         var masked = owner.GetValue(Owner.ValueProperty);
-        var rawUnset = ReferenceEquals(owner.ReadLocalValue(Owner.ValueProperty), DependencyProperty.UnsetValue);
+        var projectedLocal = owner.ReadLocalValue(Owner.ValueProperty);
         owner.Assign("style", ExplicitStyle);
         var higher = owner.GetValue(Owner.ValueProperty);
         await Assert.That(masked).IsEqualTo(Current);
-        await Assert.That(rawUnset).IsTrue();
+        await Assert.That(projectedLocal).IsEqualTo(Current);
         await Assert.That(higher).IsEqualTo(ExplicitStyle);
     }
 

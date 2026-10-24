@@ -34,7 +34,7 @@ public sealed class DependencyObjectCoreHookTests
         var cleared = target.GetValue(Owner.ValueProperty);
         await Assert.That(assigned).IsEqualTo(Local);
         await Assert.That(effective).IsEqualTo(Current);
-        await Assert.That(raw).IsEqualTo(Local);
+        await Assert.That(raw).IsEqualTo(Current);
         await Assert.That(cleared).IsEqualTo(0);
         await Assert.That(owner.Writes).IsEqualTo(1);
         await Assert.That(owner.CurrentWrites).IsEqualTo(1);

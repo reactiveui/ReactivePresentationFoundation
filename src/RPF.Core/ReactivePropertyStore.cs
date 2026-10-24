@@ -42,6 +42,11 @@ public sealed class ReactivePropertyStore
 
         /// <summary>Clears observer references without invoking user callbacks.</summary>
         void Detach();
+
+        /// <summary>Checks exact subscribed property identity.</summary>
+        /// <param name="candidate">The candidate identity.</param>
+        /// <returns>Whether this subscription matches.</returns>
+        bool Matches(object candidate);
     }
 
     /// <summary>Gets whether the caller is on the creating thread.</summary>
@@ -188,6 +193,34 @@ public sealed class ReactivePropertyStore
         _acceptedStorage?.Invoke(property, previous, value);
     }
 
+    /// <summary>Checks exact subscription identity without reading any value.</summary>
+    /// <typeparam name="T">The property type.</typeparam>
+    /// <param name="property">The property identity.</param>
+    /// <returns>Whether a matching subscriber exists.</returns>
+    internal bool HasObservers<T>(ReactiveProperty<T> property)
+    {
+        foreach (var subscriber in Volatile.Read(ref _subscribers))
+        {
+            if (subscriber.Matches(property))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>Publishes an already materialized typed transition.</summary>
+    /// <typeparam name="T">The property type.</typeparam>
+    /// <param name="property">The property identity.</param>
+    /// <param name="previous">The previous typed value.</param>
+    /// <param name="current">The current typed value.</param>
+    internal void PublishMaterializedChange<T>(ReactiveProperty<T> property, T previous, T current)
+    {
+        VerifyAccess();
+        Notify(property, previous, current);
+    }
+
     /// <summary>Releases all observers when the owning dependency object becomes immutable.</summary>
     /// <remarks>Does not complete observers or invoke caller-owned disposal callbacks.</remarks>
     internal void ReleaseSubscriptions()
@@ -277,6 +310,17 @@ public sealed class ReactivePropertyStore
             {
                 _property = null;
                 _observer = null;
+            }
+        }
+
+        /// <summary>Checks identity synchronized with disposal.</summary>
+        /// <param name="candidate">The candidate identity.</param>
+        /// <returns>Whether the attached subscription matches.</returns>
+        public bool Matches(object candidate)
+        {
+            lock (_gate)
+            {
+                return _observer is not null && ReferenceEquals(_property, candidate);
             }
         }
 

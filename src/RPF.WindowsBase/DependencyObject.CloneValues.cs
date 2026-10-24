@@ -14,6 +14,7 @@ public partial class DependencyObject
         VerifyAccess();
         var identities = new HashSet<DependencyProperty>();
         AddLayerIdentities(identities, _localValues);
+        AddCurrentCloneIdentities(identities);
         if (useCurrentValue)
         {
             if (_storedProperties is { } stored)
@@ -44,5 +45,23 @@ public partial class DependencyObject
         var value = GetValue(property);
         var assigned = HasValueAboveInheritance(property) || _inheritedValues?.ContainsKey(property) == true;
         return assigned || HasCurrentAssignmentModifier(property, value) ? value : DependencyProperty.UnsetValue;
+    }
+
+    /// <summary>Includes genuine current projection keys without adding raw local slots.</summary>
+    /// <param name="identities">The clone key snapshot.</param>
+    private void AddCurrentCloneIdentities(HashSet<DependencyProperty> identities)
+    {
+        if (_localValues is not CurrentValueStorage storage)
+        {
+            return;
+        }
+
+        foreach (var property in storage.CurrentValues.Keys)
+        {
+            if (ReadCurrentValueModifier(property) is { Coerced: null })
+            {
+                _ = identities.Add(property);
+            }
+        }
     }
 }

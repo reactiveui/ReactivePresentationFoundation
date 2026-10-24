@@ -52,7 +52,8 @@ public sealed class CurrentValueAcceptanceBoundaryTests
         };
         owner.CoerceValue(Owner.ValueProperty);
         var effective = owner.GetValue(Owner.ValueProperty);
-        var raw = owner.ReadLocalValue(Owner.ValueProperty);
+        var projectedLocal = owner.ReadLocalValue(Owner.ValueProperty);
+        var preservesRawSource = owner.CaptureRawSourceValues().Contains(Original);
         owner.CoerceValue(Owner.ValueProperty);
         var fresh = owner.GetValue(Owner.ValueProperty);
         owner.Clear(layer);
@@ -61,13 +62,8 @@ public sealed class CurrentValueAcceptanceBoundaryTests
         await Assert.That(effective).IsEqualTo(Current);
         await Assert.That(fresh).IsEqualTo(Current);
         await Assert.That(owner.GetValue(Owner.ValueProperty)).IsEqualTo(0);
-        if (layer == "local")
-        {
-            await Assert.That(raw).IsEqualTo(Original);
-            return;
-        }
-
-        await Assert.That(ReferenceEquals(raw, DependencyProperty.UnsetValue)).IsTrue();
+        await Assert.That(projectedLocal).IsEqualTo(Current);
+        await Assert.That(preservesRawSource).IsTrue();
     }
 
     /// <summary>Failure after raw acceptance retains the new source and retires the modifier it replaced.</summary>

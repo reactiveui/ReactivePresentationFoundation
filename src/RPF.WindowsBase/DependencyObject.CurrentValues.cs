@@ -62,6 +62,7 @@ public partial class DependencyObject
         request.HasCurrentValue = false;
         request.Value = null;
         request.Deferred = null;
+        request.Coerced = null;
     }
 
     /// <summary>Removes pending reservations before immutable publication, retaining only accepted modifiers.</summary>
@@ -105,6 +106,14 @@ public partial class DependencyObject
 
         RetireCurrentValue(request);
     }
+
+    /// <summary>Recognizes a genuine unchanged metadata-default assignment without manufacturing a current modifier.</summary>
+    /// <param name="request">The still-pending request.</param>
+    /// <param name="value">The requested value.</param>
+    /// <param name="previous">The actual prior effective value.</param>
+    /// <returns>Whether an unmodified default remains unchanged.</returns>
+    private static bool IsUnmodifiedDefaultCurrent(CurrentValueRequest request, object? value, object? previous) =>
+        request.Origin == CurrentValueOrigin.Fallback && request.Previous is null && previous is not DeferredPropertyValue && Equals(value, previous);
 
     /// <summary>Tests exact captured storage identity and monotonic reservation authority.</summary>
     /// <param name="storage">The currently promoted raw storage.</param>
@@ -476,6 +485,9 @@ public partial class DependencyObject
 
         /// <summary>Gets or sets the composed deferred value without changing the raw source.</summary>
         internal DeferredCurrentValue? Deferred { get; set; }
+
+        /// <summary>Gets or sets the accepted coercion modifier with its independent physical base reference.</summary>
+        internal CoercedCurrentValue? Coerced { get; set; }
 
         /// <summary>Gets or sets the earlier modifier until this request activates or completes.</summary>
         internal CurrentValueRequest? Previous { get; set; } = previous;

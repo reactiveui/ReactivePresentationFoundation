@@ -106,7 +106,8 @@ public partial class DependencyObject : DispatcherObject
     {
         ArgumentNullException.ThrowIfNull(dp);
         VerifyAccess();
-        return TryGetLayerValue(_localValues, dp, out var value) ? ProjectDeferredLocalValue(dp, value) : DependencyProperty.UnsetValue;
+        var raw = TryGetLayerValue(_localValues, dp, out var value) ? value : DependencyProperty.UnsetValue;
+        return ProjectDeferredLocalValue(dp, raw);
     }
 
     /// <summary>Captures the locally assigned property identifiers and values without evaluating effective values.</summary>
@@ -114,6 +115,11 @@ public partial class DependencyObject : DispatcherObject
     public LocalValueEnumerator GetLocalValueEnumerator()
     {
         VerifyAccess();
+        if (_localValues is CurrentValueStorage current && HasProjectedCurrentLocals(current))
+        {
+            return CaptureCurrentLocalValues(current);
+        }
+
         if (_localValues is not { Count: > 0 } localValues)
         {
             return new([]);
@@ -394,7 +400,7 @@ public partial class DependencyObject : DispatcherObject
 
     /// <summary>Snapshots values retained by any layer, including hidden assignments.</summary>
     /// <returns>The descendants whose immutability must be checked.</returns>
-    internal List<object?> CaptureRetainedValues()
+    internal List<object?> CaptureRawSourceValues()
     {
         VerifyAccess();
         var values = new List<object?>();
@@ -596,7 +602,8 @@ public partial class DependencyObject : DispatcherObject
     {
         ArgumentNullException.ThrowIfNull(dp);
         VerifyAccess();
-        return (TryGetLayerValue(_localValues, dp, out var value) && !ReferenceEquals(value, DependencyProperty.UnsetValue)) || HasLocalExpression(dp);
+        return ReadCurrentValueModifier(dp) is { Coerced: null } ||
+            (TryGetLayerValue(_localValues, dp, out var value) && !ReferenceEquals(value, DependencyProperty.UnsetValue)) || HasLocalExpression(dp);
     }
 
     /// <summary>Reads an effective value through the optional RPF extension hook.</summary>
@@ -617,6 +624,11 @@ public partial class DependencyObject : DispatcherObject
         if (this is not Freezable { IsGraphOperationActive: true })
         {
             ReadLocalExpression(dp)?.RefreshValueBeforeRead();
+        }
+
+        if (TryReadDeferredPreviousValue(dp, out var previous))
+        {
+            return previous;
         }
 
         if (ReadCurrentValueModifier(dp) is { Deferred.Factory: not null } deferred)
@@ -686,6 +698,11 @@ public partial class DependencyObject : DispatcherObject
 
             var previous = ReadPublicationPreviousValue(dp, ReadCurrentAssignmentPreviousValue(dp));
             if (!IsCurrentValueRequest(dp, request))
+            {
+                return;
+            }
+
+            if (IsUnmodifiedDefaultCurrent(request, value, previous) || !IsCurrentValueRequest(dp, request))
             {
                 return;
             }

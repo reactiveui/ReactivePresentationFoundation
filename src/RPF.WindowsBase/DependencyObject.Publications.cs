@@ -83,7 +83,8 @@ public partial class DependencyObject
     /// <summary>Resolves a refresh only after its transient authority exists.</summary>
     /// <param name="property">The target identity.</param>
     /// <param name="phase">The optional exact animation authority, owned by its caller.</param>
-    private void RefreshEffectiveValue(DependencyProperty property, ValuePublicationPhase? phase = null)
+    /// <param name="previous">An unresolved reference captured before source removal.</param>
+    private void RefreshEffectiveValue(DependencyProperty property, ValuePublicationPhase? phase = null, DeferredPropertyValue? previous = null)
     {
         using var ownedPhase = BeginOwnedValuePublication(property, phase);
         if ((phase ?? ownedPhase)?.IsCurrent(this, property) == false)
@@ -92,6 +93,12 @@ public partial class DependencyObject
         }
 
         var value = ResolveValue(property);
+        if (previous is not null)
+        {
+            UpdateEffectiveValue(property, value, previous, new(Phase: phase ?? ownedPhase));
+            return;
+        }
+
         UpdateEffectiveValue(property, value, phase: phase ?? ownedPhase);
     }
 
@@ -99,8 +106,15 @@ public partial class DependencyObject
     /// <param name="property">The target identity.</param>
     /// <param name="reported">The getter result when no effective storage exists.</param>
     /// <returns>The actual stored value, or the uncached getter result.</returns>
-    private object? ReadPublicationPreviousValue(DependencyProperty property, object? reported) =>
-        HasStoredValue(property) ? _properties!.GetValue(property.Storage) : reported;
+    private object? ReadPublicationPreviousValue(DependencyProperty property, object? reported)
+    {
+        if (reported is DeferredPropertyValue)
+        {
+            return reported;
+        }
+
+        return HasStoredValue(property) ? _properties!.GetValue(property.Storage) : reported;
+    }
 
     /// <summary>Preserves a still-owned late raw admission when only its effective attempt became obsolete.</summary>
     /// <param name="property">The target identity.</param>
@@ -274,13 +288,18 @@ public partial class DependencyObject
     {
         using var ownedPhase = publication.Phase is null ? BeginValuePublication(property) : null;
         var authority = publication with { Phase = publication.Phase ?? ownedPhase };
-        if (!TryPrepareEffectiveValue(property, ref value, previous, authority, template, out var equal))
+        if (!TryPrepareWithDeferredPrevious(property, ref value, ref previous, authority, template, out var equal))
         {
             if (authority.Expression is not null && CanPublishValue(property, authority) && ReferenceEquals(value, DependencyProperty.UnsetValue))
             {
                 CommitExpressionBase(property, expressionBase, authority.Expression, template, authority.Source, authority.Phase);
             }
 
+            return;
+        }
+
+        if (!AcceptPreparedCurrentCoercion(property, value, authority))
+        {
             return;
         }
 
@@ -331,7 +350,7 @@ public partial class DependencyObject
             return false;
         }
 
-        equal = Equals(previous, value);
+        equal = previous is not DeferredPropertyValue && Equals(previous, value);
         return CanPublishValue(property, publication);
     }
 

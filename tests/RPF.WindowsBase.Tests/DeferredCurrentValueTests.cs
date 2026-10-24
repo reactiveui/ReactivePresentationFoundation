@@ -110,8 +110,9 @@ public sealed class DeferredCurrentValueTests
         });
         await Assert.That(owner.HasNonDefaultValueSource(Owner.TextProperty)).IsTrue();
         await Assert.That(calls).IsEqualTo(0);
-        await Assert.That(ReferenceEquals(owner.ReadLocalValue(Owner.TextProperty), DependencyProperty.UnsetValue)).IsTrue();
-        await Assert.That(owner.GetLocalValueEnumerator().Count).IsEqualTo(0);
+        await Assert.That(owner.HasLocalValue(Owner.TextProperty)).IsFalse();
+        await Assert.That(owner.ReadLocalValue(Owner.TextProperty)).IsEqualTo(Current);
+        await Assert.That(owner.GetLocalValueEnumerator().Count).IsEqualTo(1);
         await Assert.That(owner.GetValue(Owner.TextProperty)).IsEqualTo(Current);
     }
 
@@ -482,7 +483,7 @@ public sealed class DeferredCurrentValueTests
         var expression = new LocalExpression(owner);
         owner.AttachLocalExpression(Owner.TextProperty, expression);
         owner.InstallDeferredCurrentValueRequest(Owner.TextProperty, static () => Current);
-        await Assert.That(ReferenceEquals(owner.ReadLocalValue(Owner.TextProperty), expression)).IsTrue();
+        await Assert.That(owner.ReadLocalValue(Owner.TextProperty)).IsEqualTo(Current);
         await Assert.That(ReferenceEquals(owner.GetLocalExpression(Owner.TextProperty), expression)).IsTrue();
         await Assert.That(expression.IsDetached).IsFalse();
         await Assert.That(owner.GetValue(Owner.TextProperty)).IsEqualTo(Current);

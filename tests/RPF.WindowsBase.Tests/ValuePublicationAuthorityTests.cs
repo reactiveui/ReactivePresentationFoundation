@@ -169,7 +169,10 @@ public sealed partial class ValuePublicationAuthorityTests
             errors.Count == 1 && ReferenceEquals(errors[0], expected) && Equals(owner.GetValue(Owner.ValueProperty), 1),
             "An obsolete outer attempt must not overwrite accepted current authority after its preparation fails.");
         owner.CoerceValue(Owner.ValueProperty);
-        Check(Equals(owner.ReadLocalValue(Owner.ValueProperty), 1) && Equals(owner.GetValue(Owner.ValueProperty), ReplacementValue), "Current authority preserves the independent raw local source.");
+        Check(
+            Equals(owner.ReadLocalValue(Owner.ValueProperty), ReplacementValue) &&
+            Equals(owner.GetValue(Owner.ValueProperty), ReplacementValue) && owner.CaptureRawSourceValues().Contains(1),
+            "Current authority projects its accepted value while preserving the independent raw local source.");
         return Task.CompletedTask;
     }
 

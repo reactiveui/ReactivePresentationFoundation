@@ -16,10 +16,10 @@ public sealed class CurrentValueLifetimeTests
     /// <summary>Bounds a foreign-thread immutable observation.</summary>
     private const int WorkerTimeoutSeconds = 10;
 
-    /// <summary>Both raw and modifier children remain part of the freeze graph even when coercion masks them.</summary>
+    /// <summary>Only the actual effective child participates in freezing when coercion masks the source and requested current child.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    public async Task FreezeIncludesHiddenRawAndCurrentModifierChildren()
+    public async Task FreezeIncludesOnlySelectedCoercedChild()
     {
         var raw = new Node();
         var modifier = new Node();
@@ -31,7 +31,7 @@ public sealed class CurrentValueLifetimeTests
         owner.Freeze();
         var states = (owner.IsFrozen, raw.IsFrozen, modifier.IsFrozen, effective.IsFrozen);
         var values = (ReferenceEquals(owner.ReadLocalValue(Node.ChildProperty), raw), ReferenceEquals(owner.GetValue(Node.ChildProperty), effective));
-        await Assert.That(states).IsEqualTo((true, true, true, true));
+        await Assert.That(states).IsEqualTo((true, false, false, true));
         await Assert.That(values).IsEqualTo((true, true));
     }
 
@@ -50,7 +50,7 @@ public sealed class CurrentValueLifetimeTests
             ReferenceEquals(clone.ReadLocalValue(Node.ValueProperty), DependencyProperty.UnsetValue),
             current.ReadLocalValue(Node.ValueProperty),
             frozenCurrent.ReadLocalValue(Node.ValueProperty));
-        await Assert.That(states).IsEqualTo((true, true, (object)0, (object)0));
+        await Assert.That(states).IsEqualTo((true, true, DependencyProperty.UnsetValue, DependencyProperty.UnsetValue));
     }
 
     /// <summary>Clearing the modifier and raw source releases both children while keeping the owner alive.</summary>
@@ -110,8 +110,8 @@ public sealed class CurrentValueLifetimeTests
         }
 
         var states = (owner.IsFrozen, raw.IsFrozen, accepted.IsFrozen, requested.IsFrozen);
-        var values = (ReferenceEquals(owner.ReadLocalValue(Node.ChildProperty), raw), ReferenceEquals(foreignValue, expected));
-        await Assert.That(states).IsEqualTo((true, true, hasAcceptedModifier, false));
+        var values = (ReferenceEquals(owner.ReadLocalValue(Node.ChildProperty), expected), ReferenceEquals(foreignValue, expected));
+        await Assert.That(states).IsEqualTo((true, !hasAcceptedModifier, hasAcceptedModifier, false));
         await Assert.That(values).IsEqualTo((true, true));
         await Assert.That(foreignFailure).IsNull();
     }
@@ -128,8 +128,8 @@ public sealed class CurrentValueLifetimeTests
         owner.Coercing = owner.Freeze;
         owner.SetCurrentValue(Node.ChildProperty, modifier);
         var states = (owner.IsFrozen, raw.IsFrozen, modifier.IsFrozen);
-        var values = (ReferenceEquals(owner.ReadLocalValue(Node.ChildProperty), raw), ReferenceEquals(owner.GetValue(Node.ChildProperty), raw));
-        await Assert.That(states).IsEqualTo((true, true, true));
+        var values = (ReferenceEquals(owner.ReadLocalValue(Node.ChildProperty), modifier), ReferenceEquals(owner.GetValue(Node.ChildProperty), raw));
+        await Assert.That(states).IsEqualTo((true, true, false));
         await Assert.That(values).IsEqualTo((true, true));
     }
 

@@ -352,11 +352,16 @@ public partial class DependencyObject
     /// <param name="property">The receiving identity.</param>
     /// <param name="phase">The exact cleanup authority.</param>
     /// <param name="failure">The original or first cleanup error.</param>
-    private void TryRefreshLocalExpression(DependencyProperty property, ValuePublicationPhase phase, ref Runtime.ExceptionServices.ExceptionDispatchInfo? failure)
+    /// <param name="previous">The old unresolved reference before source removal.</param>
+    private void TryRefreshLocalExpression(
+        DependencyProperty property,
+        ValuePublicationPhase phase,
+        ref Runtime.ExceptionServices.ExceptionDispatchInfo? failure,
+        DeferredPropertyValue? previous = null)
     {
         try
         {
-            RefreshEffectiveValue(property, phase);
+            RefreshEffectiveValue(property, phase, previous);
         }
         catch (Exception error)
         {
@@ -384,6 +389,7 @@ public partial class DependencyObject
     private void ClearLocalValue(DependencyProperty dependencyProperty)
     {
         VerifyMutationAccess();
+        var previous = ReadCurrentValueModifier(dependencyProperty)?.Deferred is { Factory: not null } deferred ? deferred.Reference : null;
         var source = CaptureCurrentValueSource();
         var retired = ReadLocalExpression(dependencyProperty);
         using var localPhase = retired is null ? null : BeginValuePublication(dependencyProperty);
@@ -399,13 +405,13 @@ public partial class DependencyObject
         InvalidateInheritedValueRequest(dependencyProperty);
         if (retired is null)
         {
-            RefreshEffectiveValue(dependencyProperty);
+            RefreshEffectiveValue(dependencyProperty, previous: previous);
             return;
         }
 
         Runtime.ExceptionServices.ExceptionDispatchInfo? failure = null;
         TryReleaseLocalExpression(retired, ref failure);
-        TryRefreshLocalExpression(dependencyProperty, localPhase!, ref failure);
+        TryRefreshLocalExpression(dependencyProperty, localPhase!, ref failure, previous);
         failure?.Throw();
     }
 }

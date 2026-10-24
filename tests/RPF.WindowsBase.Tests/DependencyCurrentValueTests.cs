@@ -39,8 +39,9 @@ public sealed class DependencyCurrentValueTests
         fallback.SetCurrentValue(Owner.ValueProperty, Current);
         var localState = (local.GetValue(Owner.ValueProperty), local.ReadLocalValue(Owner.ValueProperty));
         var fallbackState = (fallback.GetValue(Owner.ValueProperty), fallback.HasLocalValue(Owner.ValueProperty), fallback.GetLocalValueEnumerator().Count, fallback.Serialize());
-        await Assert.That(localState).IsEqualTo(((object)Current, (object)Original));
-        await Assert.That(fallbackState).IsEqualTo(((object)Current, false, 0, false));
+        await Assert.That(localState).IsEqualTo(((object)Current, (object)Current));
+        await Assert.That(local.CaptureRawSourceValues().Contains(Original)).IsTrue();
+        await Assert.That(fallbackState).IsEqualTo(((object)Current, false, 1, true));
     }
 
     /// <summary>A rejected nested current request cannot restore an outer request superseded by an accepted local write.</summary>
@@ -107,7 +108,7 @@ public sealed class DependencyCurrentValueTests
 
         await Assert.That(rejected).IsTypeOf<ArgumentException>();
         await Assert.That(owner.GetValue(Owner.ValueProperty)).IsEqualTo(Current);
-        await Assert.That(owner.ReadLocalValue(Owner.ValueProperty)).IsEqualTo(Original);
+        await Assert.That(owner.ReadLocalValue(Owner.ValueProperty)).IsEqualTo(Current);
     }
 
     /// <summary>Getter reentry supersedes a pending modifier before the older caller can activate it.</summary>
@@ -208,7 +209,7 @@ public sealed class DependencyCurrentValueTests
         queued!();
         await Assert.That(failure).IsTypeOf<ArgumentException>();
         await Assert.That(owner.GetValue(Owner.ValueProperty)).IsEqualTo(Current);
-        await Assert.That(owner.ReadLocalValue(Owner.ValueProperty)).IsEqualTo(Winner);
+        await Assert.That(owner.ReadLocalValue(Owner.ValueProperty)).IsEqualTo(Current);
     }
 
     /// <summary>Captures the first synchronous operation failure.</summary>

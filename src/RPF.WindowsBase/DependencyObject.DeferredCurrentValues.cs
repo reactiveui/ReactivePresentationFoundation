@@ -14,31 +14,37 @@ public partial class DependencyObject
     /// physical mutation, metadata validation/modifiers and eventual publication. Reads only resolve the already accepted reference:
     /// effective reads cache, and local reads project without caching. Resolution never repeats metadata callbacks.
     /// </remarks>
-    internal void InstallDeferredCurrentValueRequest(DependencyProperty property, Func<object?> factory)
+    internal void InstallDeferredCurrentValueRequest(DependencyProperty property, Func<object?> factory) =>
+        _ = AcceptDeferredCurrentValueRequest(property, factory);
+
+    /// <summary>Captures an accepted reference without evaluating its projection.</summary>
+    /// <param name="property">The property identity.</param>
+    /// <returns>The previous reference.</returns>
+    internal DeferredCurrentValueSnapshot CaptureDeferredCurrentValue(DependencyProperty property)
     {
         ArgumentNullException.ThrowIfNull(property);
-        ArgumentNullException.ThrowIfNull(factory);
-        property.EnsureWritable();
-        VerifyMutationAccess();
-        var request = BeginCurrentValue(property, null);
-        try
+        VerifyAccess();
+        if (ReadCurrentValueModifier(property)?.Deferred is { Factory: not null } deferred)
         {
-            if (!ResolveCurrentValueOrigin(property, request))
-            {
-                return;
-            }
+            return new(deferred.Reference!);
+        }
 
-            request.Deferred = new(factory);
-            InvalidateExpressionValueRequest(property, ExpressionValuePriority.Local, false);
-            InvalidateInheritedValueRequest(property);
-            ActivateCurrentValue(request);
-            _ = (_storedProperties ??= []).Add(property);
-            InvalidateOlderValuePublications(property);
-        }
-        finally
+        return new(HasStoredValue(property) ? _properties!.GetValue(property.Storage) : property.GetMetadata(GetType()).DefaultValue);
+    }
+
+    /// <summary>Publishes an accepted physical mutation with fresh current authority.</summary>
+    /// <param name="property">The property identity.</param>
+    /// <param name="previous">The captured previous reference.</param>
+    /// <param name="currentProjection">The live physical projection.</param>
+    internal void PublishAcceptedDeferredMutation(DependencyProperty property, DeferredCurrentValueSnapshot previous, Func<object?> currentProjection)
+    {
+        var request = AcceptDeferredCurrentValueRequest(property, currentProjection);
+        if (request?.Deferred is not { } deferred)
         {
-            CompleteCurrentValue(property, request);
+            return;
         }
+
+        PublishInstalledPhysicalMutation(property, previous, request, deferred.Reference, _properties?.GetValue(property.Storage));
     }
 
     /// <summary>Defers a hidden raw refresh while its unchanged higher current provider is evaluating.</summary>
@@ -61,6 +67,180 @@ public partial class DependencyObject
         throw new ArgumentException(InvalidValueMessage, nameof(value));
     }
 
+    /// <summary>Installs a deferred request and returns only its exact accepted identity.</summary>
+    /// <param name="property">The property identity.</param>
+    /// <param name="factory">The accepted projection.</param>
+    /// <returns>The exact accepted request, or null after source replacement.</returns>
+    private CurrentValueRequest? AcceptDeferredCurrentValueRequest(DependencyProperty property, Func<object?> factory)
+    {
+        ArgumentNullException.ThrowIfNull(property);
+        ArgumentNullException.ThrowIfNull(factory);
+        property.EnsureWritable();
+        VerifyMutationAccess();
+        var request = BeginCurrentValue(property, null);
+        try
+        {
+            if (!ResolveCurrentValueOrigin(property, request))
+            {
+                return null;
+            }
+
+            request.Deferred = new(factory);
+            InvalidateExpressionValueRequest(property, ExpressionValuePriority.Local, false);
+            InvalidateInheritedValueRequest(property);
+            ActivateCurrentValue(request);
+            _ = (_storedProperties ??= []).Add(property);
+            InvalidateOlderValuePublications(property);
+            return request;
+        }
+        finally
+        {
+            CompleteCurrentValue(property, request);
+        }
+    }
+
+    /// <summary>Checks accepted authority at each callback boundary.</summary>
+    /// <param name="change">The retained event references.</param>
+    /// <param name="request">The exact accepted request.</param>
+    /// <param name="observerPrevious">The original typed value.</param>
+    /// <param name="scope">The prepared scope.</param>
+    /// <param name="publication">The lexical publication authority.</param>
+    private void NotifyAcceptedDeferredMutation(
+        DependencyPropertyChangedEventArgs change,
+        CurrentValueRequest request,
+        object? observerPrevious,
+        object? scope,
+        in ValuePublication publication)
+    {
+        var property = change.Property;
+        if (CanPublishValue(property, publication) && scope is not null)
+        {
+            EnterPropertyCommit(change, scope);
+        }
+
+        PublishDeferredObservers(property, request, observerPrevious, publication);
+        if (CanPublishValue(property, publication))
+        {
+            property.GetMetadata(GetType()).PropertyChangedCallback?.Invoke(this, change);
+        }
+
+        if (!CanPublishValue(property, publication))
+        {
+            return;
+        }
+
+        OnPropertyChanged(change);
+    }
+
+    /// <summary>Publishes a newly accepted physical entry under fresh lexical authority.</summary>
+    /// <param name="property">The property.</param>
+    /// <param name="previous">The old native reference.</param>
+    /// <param name="request">The exact accepted entry.</param>
+    /// <param name="eventValue">The new deferred reference or ordinary coerced result.</param>
+    /// <param name="observerPrevious">The typed value before acceptance.</param>
+    private void PublishInstalledPhysicalMutation(
+        DependencyProperty property,
+        DeferredCurrentValueSnapshot previous,
+        CurrentValueRequest request,
+        object? eventValue,
+        object? observerPrevious)
+    {
+        using var phase = BeginValuePublication(property);
+        var publication = new ValuePublication(CurrentValue: request, Phase: phase);
+        var change = new DependencyPropertyChangedEventArgs(property, previous.Value!, eventValue!);
+        var scope = PreparePropertyPublication(change);
+        object? state = null;
+        var began = false;
+        Runtime.ExceptionServices.ExceptionDispatchInfo? failure = null;
+        try
+        {
+            try
+            {
+                if (!CanPublishValue(property, publication))
+                {
+                    return;
+                }
+
+                state = BeginPropertyChange(change);
+                began = true;
+                NotifyAcceptedDeferredMutation(change, request, observerPrevious, scope, publication);
+            }
+            catch (Exception exception)
+            {
+                failure = Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(exception);
+            }
+
+            if (began)
+            {
+                CompleteDeferredPublication(change, state, publication, ref failure);
+            }
+        }
+        finally
+        {
+            ReleasePublicationScope(change, scope, true, ref failure);
+        }
+
+        failure?.Throw();
+    }
+
+    /// <summary>Delivers typed values only to actual matching observers.</summary>
+    /// <param name="property">The property identity.</param>
+    /// <param name="request">The accepted request.</param>
+    /// <param name="previous">The typed value before publication callbacks.</param>
+    /// <param name="publication">The lexical authority.</param>
+    private void PublishDeferredObservers(DependencyProperty property, CurrentValueRequest request, object? previous, in ValuePublication publication)
+    {
+        if (!CanPublishValue(property, publication) || _properties?.HasObservers(property.Storage) != true)
+        {
+            return;
+        }
+
+        var current = request.Deferred?.Factory is not null
+            ? MaterializeDeferredCurrentValue(property, request)
+            : _properties.GetValue(property.Storage);
+        if (!CanPublishValue(property, publication))
+        {
+            return;
+        }
+
+        _properties.PublishMaterializedChange(property.Storage, previous, current);
+    }
+
+    /// <summary>Balances the entered scope while preserving the first exception.</summary>
+    /// <param name="change">The change.</param>
+    /// <param name="state">The entered state.</param>
+    /// <param name="publication">The accepted authority.</param>
+    /// <param name="failure">The first exception.</param>
+    private void CompleteDeferredPublication(
+        DependencyPropertyChangedEventArgs change,
+        object? state,
+        in ValuePublication publication,
+        ref Runtime.ExceptionServices.ExceptionDispatchInfo? failure)
+    {
+        try
+        {
+            if (CanPublishValue(change.Property, publication))
+            {
+                OnEffectiveValueCommitted(change);
+            }
+        }
+        catch (Exception exception)
+        {
+            failure ??= Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(exception);
+        }
+        finally
+        {
+            try
+            {
+                EndPropertyChange(change, state);
+            }
+            catch (Exception exception)
+            {
+                failure ??= Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(exception);
+            }
+        }
+    }
+
     /// <summary>Checks whether enumeration can invoke an unresolved plain-local projection.</summary>
     /// <param name="locals">The original local dictionary.</param>
     /// <returns>Whether a separate dictionary snapshot is necessary before invoking providers.</returns>
@@ -73,7 +253,8 @@ public partial class DependencyObject
 
         foreach (var pair in locals)
         {
-            if (pair.Value is not Expression && ReadCurrentValueModifier(pair.Key)?.Deferred?.Factory is not null)
+            if (pair.Value is not Expression && ReadCurrentValueModifier(pair.Key) is { } modifier &&
+                (modifier.Deferred?.Factory is not null || modifier.Coerced is not null))
             {
                 return true;
             }
@@ -103,9 +284,27 @@ public partial class DependencyObject
     /// <returns>The ordinary local value or deferred current projection.</returns>
     private object? ProjectDeferredLocalValue(DependencyProperty property, object? raw)
     {
-        if (raw is Expression || ReadCurrentValueModifier(property) is not { Deferred: { } deferred } request)
+        if (ReadCurrentValueModifier(property) is not { } request)
         {
             return raw;
+        }
+
+        if (request.Coerced is { } coerced)
+        {
+            if (raw is Expression || ReferenceEquals(raw, DependencyProperty.UnsetValue) || coerced.BaseReference is null)
+            {
+                return raw;
+            }
+
+            var projected = coerced.BaseReference.Read();
+            ValidateDeferredValueType(property, projected);
+            ValidateChildAccess(projected);
+            return OwnsDeferredCurrentValue(property, request) ? projected : ReadLocalValue(property);
+        }
+
+        if (request.Deferred is not { } deferred)
+        {
+            return request.Value;
         }
 
         if (deferred.Factory is null)
@@ -146,7 +345,9 @@ public partial class DependencyObject
         }
 
         request.Value = value;
+        deferred.Reference?.AcceptEffectiveRead(value);
         deferred.Factory = null;
+        deferred.Reference = null;
         GetPropertyStore().MaterializeValue(property.Storage, value);
         return OwnsDeferredCurrentValue(property, request) ? value : GetValue(property);
     }
@@ -194,9 +395,12 @@ public partial class DependencyObject
     /// <returns>The stored previous value, or an ordinary effective read.</returns>
     private object? ReadCurrentAssignmentPreviousValue(DependencyProperty property)
     {
-        return ReadCurrentValueModifier(property)?.Deferred is { IsResolving: true }
-            ? ReadPreviousTypedEffectiveValue(property)
-            : GetValue(property);
+        if (ReadCurrentValueModifier(property)?.Deferred is not { Factory: not null } deferred)
+        {
+            return GetValue(property);
+        }
+
+        return deferred.IsResolving ? ReadPreviousTypedEffectiveValue(property) : deferred.Reference;
     }
 
     /// <summary>Reads the actual cache or the ordinary fallback before any cache exists.</summary>
@@ -210,17 +414,30 @@ public partial class DependencyObject
     /// <returns>Whether ordinary initialization has no remaining work.</returns>
     private bool HasInitializedCurrentStorage(DependencyProperty property)
     {
-        if (ReadCurrentValueModifier(property) is { Deferred.Factory: not null } deferred)
+        if (ReadCurrentValueModifier(property) is { Deferred.Factory: not null })
         {
-            if (deferred.Deferred.IsResolving)
-            {
-                return true;
-            }
-
-            _ = MaterializeDeferredCurrentValue(property, deferred);
+            return true;
         }
 
         return HasStoredValue(property);
+    }
+
+    /// <summary>Retains an ordinary identity or live reference across physical callbacks.</summary>
+    /// <param name="Value">The original identity.</param>
+    internal readonly record struct DeferredCurrentValueSnapshot(object? Value);
+
+    /// <summary>Projects a retained change independently of effective caching.</summary>
+    /// <param name="projection">The live owner projection.</param>
+    /// <param name="effectiveRead">The actual effective-read acceptance of an owning coercion reference.</param>
+    internal sealed class DeferredPropertyValue(Func<object?> projection, Action<object?>? effectiveRead = null)
+    {
+        /// <summary>Certifies an actual effective cache read to an owning coercion reference.</summary>
+        /// <param name="value">The accepted ordinary value.</param>
+        internal void AcceptEffectiveRead(object? value) => effectiveRead?.Invoke(value);
+
+        /// <summary>Reads without changing effective storage.</summary>
+        /// <returns>The current ordinary value.</returns>
+        internal object? Read() => projection();
     }
 
     /// <summary>Composes unresolved and cached state with an existing current-value request.</summary>
@@ -229,6 +446,9 @@ public partial class DependencyObject
     {
         /// <summary>Gets or sets the unresolved provider; null denotes an effective cache acceptance.</summary>
         internal Func<object?>? Factory { get; set; } = factory;
+
+        /// <summary>Gets or sets the live event reference independent of cache lifetime.</summary>
+        internal DeferredPropertyValue? Reference { get; set; } = new(factory);
 
         /// <summary>Gets or sets whether this provider currently owns an evaluation stack frame.</summary>
         internal bool IsResolving { get; set; }
