@@ -143,11 +143,11 @@
         "tests/RPF.Presentation.Tests/DrawingVisualInkTests.cs"
       ],
       "lastCheckpoint": {
-        "commit": "8e28ab84a638070c6eebf7133784f3303111b497",
-        "summary": "Effective inline font and foreground layout, embedded UI logical ownership and lazy visual islands, canonical baseline and collection APIs, Skia container rendering, ownership-safe editor history.",
-        "tests": "Linux Debug net10 strict Core/PF/Skia and affected test builds zero warnings/errors. Presentation1971\u002Bisolated19\u002Badditional document179=2169 distinct pass; Skia117 pass; new Media18 pass; zero failures/skips. Same C# production probe passes JIT and Linux x64 Native AOT ELF; publish retains three IL2104 assembly trim warnings. Receipt docs/compatibility-receipts/inline200/README.md. Published through GitHub app e8ad5f25697be28f15b5bac907e14b212feff42c.",
-        "nextActions": "Implement range backgrounds, decorations, text effects and BaselineAlignment; audit full TextFormatter contextual shaping/bidi/Unicode breaks, IList implicit UI wrapping, TextBlock interfaces/overrides. Correct DrawingVisual ContainerVisual base hierarchy as next foundation. Verify intermediate island cleanup and generic undo pre-deletion capture/fallback timing against WPF; arbitrary custom control/AOT serialization remains partial.",
-        "recordedUtc": "2026-10-24T04:49:44.0961522\u002B00:00",
+        "commit": "679a9dd361bf9c6120969fd3cfd141087af2d72e",
+        "summary": "DrawingVisual now inherits canonical ContainerVisual state and children; protected point/geometry hit-test slots dispatch retained ink and transformed child queries; cached bounds remain nonrecursive.",
+        "tests": "Linux net10 strict source and affected test builds zero warnings/errors; Media43, DrawingVisualInk16, selectedSkia119 pass0fail/skip. Actualmetadata: all6WPF DrawingVisual declarations match base/interfaces/type/assembly plus existingRenderDrawingextension. JIT/Linuxx64NativeAOT geometry probe pass; WindowsBase IL2104 remains. Published app837e4c9ea2fc2cf6b295acff5715241e48385db6; docs/compatibility-receipts/drawingvisual211/README.md.",
+        "nextActions": "Finish and publish pending canonical TextBlock.Background and inline glyph backgrounds after final cohort results; implement decorations, TextEffects and BaselineAlignment next. Full TextFormatter contextual shaping/bidi/Unicode breaks, IList implicit wrapping, TextBlock/UIElement protected contracts, generic undo timing/fallback, stroke dash/cap and glyph/resource geometry precision remain partial.",
+        "recordedUtc": "2026-10-24T05:05:15.2487890\u002B00:00",
         "owner": "codex-text200-20261024"
       }
     },
