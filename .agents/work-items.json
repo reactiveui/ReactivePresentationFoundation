@@ -400,7 +400,8 @@
         "src/RPF.PresentationFramework/Data/CollectionViewSource.cs",
         "src/RPF.PresentationFramework/Data/CollectionViewRecord.cs",
         "tests/RPF.Presentation.Tests/CollectionViewConfigurationVersionTests.cs",
-        "docs/compatibility-receipts/version127/"
+        "docs/compatibility-receipts/version127/",
+        "tests/RPF.Presentation.Tests/CollectionViewCurrencyInitializationTests.cs"
       ]
     },
     {
