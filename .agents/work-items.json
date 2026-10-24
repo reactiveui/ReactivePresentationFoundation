@@ -138,7 +138,8 @@
         "docs/compatibility-receipts/inline200/",
         "src/RPF.PresentationCore/DrawingVisual",
         "tests/RPF.Media.Tests/DrawingVisual",
-        "docs/compatibility-receipts/drawingvisual211/"
+        "docs/compatibility-receipts/drawingvisual211/",
+        "src/RPF.PresentationCore/Visual.cs"
       ],
       "lastCheckpoint": {
         "commit": "8e28ab84a638070c6eebf7133784f3303111b497",
