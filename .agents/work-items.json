@@ -158,14 +158,17 @@
         "src/RPF.PresentationFramework/Markup/Baml2006/WpfRuntimeFactory",
         "src/RPF.WindowsBase/DependencyObject",
         "tests/RPF.WindowsBase.Tests/DeferredCurrent",
-        "src/RPF.Core/ReactivePropertyStore.cs"
+        "src/RPF.Core/ReactivePropertyStore.cs",
+        "tests/RPF.Presentation.Tests/CalendarDateChangedEventArgsTests.cs",
+        "src/RPF.WindowsBase/DependencyPropertyChangeStorage.cs",
+        "schema/dependency-property-changed-event-args.cs.template"
       ],
       "lastCheckpoint": {
-        "commit": "65161d7d927941c8019aee2b3745a02308ae70cb",
-        "summary": "Separated physical document ownership from logical font inheritance and repaired retained-buffer editing after early callback failure; full parity remains partial",
-        "tests": "Strict Debug net10/net11 builds0warnings/errors;2993 scoped cases each=5986executions0fail/skip. Native16font/text plusfailure1/2 match;10 complete LinuxNativeAOT traces325lines match,11th9scenario child/physical/host values match while8parentdeferredcache differences remainexplicit. SamefinalTUnitDLL buffer baseline5fail1pass vs final6pass. Fresh9caseCoberturaMTPquery;150-memberarchive verified. SignedGitHubsource65161d7d927941c8019aee2b3745a02308ae70cb VALID treechecked.",
-        "nextActions": "MANDATORY NEXT: genuine internal deferred CURRENT value foundation in WindowsBase current/coercion publication machinery. EffectiveGetValue caches;ReadLocalValue/enumeration evaluate noncaching;nativeLocal/IsCoerced/IsCurrent flags preserved. Keep Core typed contract;no expression substitution/read flags/fabricated OldValue/newpublicAPI. Then authoritative physical Run storage and internal-reader migration plus deferred split publication; fix physical lift failure4 and equal-current anchor counterbeforeSpanserialization. Native design evidence TEMP/rpf-deferred-read-architect; receiptfont-detach289. Detached containers, general collections/APIshape, Hyperlink widerAPI and fullWPF/AOT acceptance remain incomplete.",
-        "recordedUtc": "2026-10-24T18:59:39.6688432\u002B00:00",
+        "commit": "3e902e7fa7315babc562da428a6a397f2d2c21c6",
+        "summary": "Repair instruction-boundary decoding in Calendar metadata validation",
+        "tests": "Strict Debug and Release Presentation test builds on net10/net11 clean; Calendar7 each in4 Windows configurations; fresh full Presentation5702 passed plus1 native-dialog skip each Release target; Fedora Calendar7 each target with snapshot MinVer warning retained. No product changes.",
+        "nextActions": "Publish tested deferred-current290 storage foundation and compact proof; then independently authoritative Run physical storage and true live deferred eventargs/publication using schema template and change storage; fix physical-lift failure4, detached pointers, missing GetValueSource and remaining exact WPF API/AOT parity.",
+        "recordedUtc": "2026-10-24T20:16:54.7696661\u002B00:00",
         "owner": "codex-parity-20261024"
       }
     },
