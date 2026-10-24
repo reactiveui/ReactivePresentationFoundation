@@ -165,15 +165,13 @@ public abstract partial class TextElement : FrameworkContentElement
     /// <summary>Copies mutable supported formatting values for editor history and clipboard fragments.</summary>
     /// <param name="value">The formatting value.</param>
     /// <returns>The independent formatting value.</returns>
-    internal static object? CloneFormattingValue(object? value)
-    {
-        if (value is SolidColorBrush brush)
+    internal static object? CloneFormattingValue(object? value) => value switch
         {
-            return brush.CloneCurrentValue();
-        }
-
-        return value is TextDecorationCollection decorations ? decorations.CloneCurrentValue() : value;
-    }
+            SolidColorBrush brush => brush.CloneCurrentValue(),
+            TextDecorationCollection decorations => decorations.CloneCurrentValue(),
+            TextEffectCollection effects => effects.CloneCurrentValue(),
+            _ => value,
+        };
 
     /// <summary>Finds the actual text block owner without retaining detached elements.</summary>
     /// <param name="element">The changed element or inline collection owner.</param>
@@ -362,6 +360,17 @@ public abstract partial class TextElement : FrameworkContentElement
             {
                 target.ClearValue(property);
             }
+        }
+
+        // TextEffects is render-only and does not inherit, so keep its local ownership
+        // alongside snapshots without treating it as an effective formatting value.
+        if (HasLocalValue(TextEffectsProperty))
+        {
+            target.SetValue(TextEffectsProperty, CloneFormattingValue(GetValue(TextEffectsProperty)));
+        }
+        else
+        {
+            target.ClearValue(TextEffectsProperty);
         }
     }
 

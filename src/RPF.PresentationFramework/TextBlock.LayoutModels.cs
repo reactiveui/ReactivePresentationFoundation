@@ -3,6 +3,8 @@
 // See the LICENSE file in the project root for full license information.
 using System.Windows.Documents;
 
+using InlineTextEffect = System.Windows.Controls.TextEffectRenderSupport.TextEffectSnapshot;
+
 namespace System.Windows.Controls;
 
 /// <summary>Stores captured ranges, mutable wrapping state and measured drawing fragments.</summary>

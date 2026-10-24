@@ -3,6 +3,8 @@
 // See the LICENSE file in the project root for full license information.
 using System.Text;
 
+using InlineTextEffectCapture = System.Windows.Controls.TextEffectRenderSupport.TextEffectCapture;
+
 namespace System.Windows.Controls;
 
 /// <summary>Formats effective inline ranges into measured and drawable lines.</summary>

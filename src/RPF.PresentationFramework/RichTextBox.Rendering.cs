@@ -35,6 +35,9 @@ public partial class RichTextBox
     /// <summary>Stores the horizontal scrolling offset.</summary>
     private double _horizontalOffset;
 
+    /// <summary>Identifies the most recent rendering invocation.</summary>
+    private ulong _richRenderInvocation;
+
     /// <summary>Gets the horizontal scrolling offset.</summary>
     public double HorizontalOffset => _horizontalOffset;
 
@@ -182,15 +185,52 @@ public partial class RichTextBox
     protected override void OnRender(DrawingContext drawingContext)
     {
         ArgumentNullException.ThrowIfNull(drawingContext);
+        var invocation = ++_richRenderInvocation;
         drawingContext.DrawRectangle(Background ?? Brushes.White, new(RichBorderBrush, 1), new(0, 0, Bounds.Width, Bounds.Height));
+        if (invocation != _richRenderInvocation)
+        {
+            return;
+        }
+
         var layout = ResolveScrollLayout(new(Bounds.Width, Bounds.Height));
-        drawingContext.PushClip(_richViewport);
         ClampVerticalOffset(layout);
-        DrawGlyphBackgrounds(drawingContext, layout.Glyphs);
-        DrawTextChunks(drawingContext, layout.Chunks);
-        DrawEmbeddedVisuals(drawingContext, layout.Glyphs);
-        DrawCaret(drawingContext, layout);
-        drawingContext.Pop();
+        var layoutInvocation = _richLayoutInvocation;
+        var viewport = _richViewport;
+        var horizontalOffset = BitConverter.DoubleToInt64Bits(_horizontalOffset);
+        var verticalOffset = BitConverter.DoubleToInt64Bits(_verticalOffset);
+        bool IsCurrent() => invocation == _richRenderInvocation && layoutInvocation == _richLayoutInvocation && viewport == _richViewport
+            && horizontalOffset == BitConverter.DoubleToInt64Bits(_horizontalOffset) && verticalOffset == BitConverter.DoubleToInt64Bits(_verticalOffset)
+            && IsRichSourceCurrent(layout.Document, layout.Generation, layout.Measurer);
+        var pushes = 0;
+        try
+        {
+            TextEffectRenderSupport.PushResource(drawingContext, null, new RectangleGeometry(_richViewport), ref pushes);
+            if (!IsCurrent())
+            {
+                return;
+            }
+
+            if (!DrawGlyphBackgrounds(drawingContext, layout.Glyphs, IsCurrent) || !DrawTextChunks(drawingContext, layout.Chunks, IsCurrent)
+                || !DrawEmbeddedVisuals(drawingContext, layout.Glyphs, IsCurrent))
+            {
+                return;
+            }
+
+            DrawCaret(drawingContext, layout);
+        }
+        finally
+        {
+            for (var index = 0; index < pushes; index++)
+            {
+                drawingContext.Pop();
+            }
+        }
+
+        if (!IsCurrent())
+        {
+            return;
+        }
+
         DrawScrollBars(drawingContext, layout);
     }
 
@@ -198,11 +238,13 @@ public partial class RichTextBox
     /// <param name = "drawingContext">The drawing context.</param>
     /// <param name = "glyph">The text cluster.</param>
     /// <param name = "rectangle">The cluster bounds.</param>
-    private static void DrawDecorations(DrawingContext drawingContext, RichGlyph glyph, Rect rectangle)
+    /// <param name="isCurrent">The source authority check.</param>
+    /// <returns>Whether the captured source remains current.</returns>
+    private static bool DrawDecorations(DrawingContext drawingContext, RichGlyph glyph, Rect rectangle, Func<bool> isCurrent)
     {
         if (glyph.Text.Length == 0)
         {
-            return;
+            return isCurrent();
         }
 
         var locations = 0;
@@ -229,8 +271,14 @@ public partial class RichTextBox
                     _ => rectangle.Y + rectangle.Height - 1,
                 };
                 drawingContext.DrawRectangle(glyph.Element.Foreground, null, new(rectangle.X, lineY, rectangle.Width, 1));
+                if (!isCurrent())
+                {
+                    return false;
+                }
             }
         }
+
+        return isCurrent();
     }
 
     /// <summary>Finds the nearest insertion edge on a visual line.</summary>
@@ -349,7 +397,9 @@ public partial class RichTextBox
     /// <summary>Draws embedded visuals under the active text clip.</summary>
     /// <param name = "drawingContext">The drawing context.</param>
     /// <param name = "glyphs">The document clusters.</param>
-    private void DrawEmbeddedVisuals(DrawingContext drawingContext, List<RichGlyph> glyphs)
+    /// <param name="isCurrent">The source authority check.</param>
+    /// <returns>Whether the captured source remains current.</returns>
+    private bool DrawEmbeddedVisuals(DrawingContext drawingContext, List<RichGlyph> glyphs, Func<bool> isCurrent)
     {
         foreach (var glyph in glyphs)
         {
@@ -360,18 +410,36 @@ public partial class RichTextBox
 
             var rectangle = GlyphRect(glyph);
             child.Arrange(rectangle);
+            if (!isCurrent())
+            {
+                return false;
+            }
+
             drawingContext.DrawVisual(child);
+            if (!isCurrent())
+            {
+                return false;
+            }
+
             if (IsSelected(glyph))
             {
                 drawingContext.DrawRectangle(RichSelectionBrush, null, rectangle);
+                if (!isCurrent())
+                {
+                    return false;
+                }
             }
         }
+
+        return isCurrent();
     }
 
-    /// <summary>Draws text backgrounds, selection, and decorations.</summary>
-    /// <param name = "drawingContext">The drawing context.</param>
-    /// <param name = "glyphs">The document clusters.</param>
-    private void DrawGlyphBackgrounds(DrawingContext drawingContext, List<RichGlyph> glyphs)
+    /// <summary>Draws text backgrounds, selection, and decorations outside glyph effects.</summary>
+    /// <param name="drawingContext">The recording target.</param>
+    /// <param name="glyphs">The document clusters.</param>
+    /// <param name="isCurrent">The source authority check.</param>
+    /// <returns>Whether the captured source remains current.</returns>
+    private bool DrawGlyphBackgrounds(DrawingContext drawingContext, List<RichGlyph> glyphs, Func<bool> isCurrent)
     {
         foreach (var glyph in glyphs)
         {
@@ -379,27 +447,76 @@ public partial class RichTextBox
             if (glyph.Element.RenderingBackground is { } background)
             {
                 drawingContext.DrawRectangle(background, null, rectangle);
+                if (!isCurrent())
+                {
+                    return false;
+                }
             }
 
             if (IsSelected(glyph))
             {
                 drawingContext.DrawRectangle(RichSelectionBrush, null, rectangle);
+                if (!isCurrent())
+                {
+                    return false;
+                }
             }
 
-            DrawDecorations(drawingContext, glyph, rectangle);
+            if (!DrawDecorations(drawingContext, glyph, rectangle, isCurrent))
+            {
+                return false;
+            }
         }
+
+        return isCurrent();
     }
 
-    /// <summary>Draws complete words with their shaped font face.</summary>
-    /// <param name = "drawingContext">The drawing context.</param>
-    /// <param name = "chunks">The shaped words.</param>
-    private void DrawTextChunks(DrawingContext drawingContext, List<RichChunk> chunks)
+    /// <summary>Draws uniformly effected shaped partitions in their containing line's coordinates.</summary>
+    /// <param name="drawingContext">The recording target.</param>
+    /// <param name="chunks">The shaped partitions.</param>
+    /// <param name="isCurrent">The source authority check.</param>
+    /// <returns>Whether the captured source remains current.</returns>
+    private bool DrawTextChunks(DrawingContext drawingContext, List<RichChunk> chunks, Func<bool> isCurrent)
     {
         foreach (var chunk in chunks)
         {
-            var formatted = new FormattedText(chunk.Text, Globalization.CultureInfo.CurrentCulture, FlowDirection.LeftToRight, chunk.Face, chunk.Element.FontSize, chunk.Element.Foreground);
-            drawingContext.DrawText(formatted, new(chunk.X + ContentInset - _horizontalOffset, chunk.Y + ContentInset - _verticalOffset));
+            var formatted = new FormattedText(chunk.Text, Globalization.CultureInfo.CurrentCulture, FlowDirection.LeftToRight, chunk.Face, chunk.FontSize, chunk.Foreground);
+            if (!isCurrent())
+            {
+                return false;
+            }
+
+            if (chunk.Effects.Length == 0)
+            {
+                drawingContext.DrawText(formatted, new(chunk.X + ContentInset - _horizontalOffset, chunk.Y + ContentInset - _verticalOffset));
+                if (!isCurrent())
+                {
+                    return false;
+                }
+
+                continue;
+            }
+
+            var pushes = 0;
+            try
+            {
+                var lineOrigin = new TranslateTransform(chunk.LineOriginX + ContentInset - _horizontalOffset, chunk.Y + ContentInset - _verticalOffset);
+                TextEffectRenderSupport.PushResource(drawingContext, lineOrigin, null, ref pushes);
+                if (!isCurrent() || !TextEffectRenderSupport.DrawText(drawingContext, formatted, chunk.Effects, new(chunk.X - chunk.LineOriginX, 0), isCurrent))
+                {
+                    return false;
+                }
+            }
+            finally
+            {
+                for (var index = 0; index < pushes; index++)
+                {
+                    drawingContext.Pop();
+                }
+            }
         }
+
+        return isCurrent();
     }
 
     /// <summary>Converts a shaped cluster into control-relative bounds.</summary>

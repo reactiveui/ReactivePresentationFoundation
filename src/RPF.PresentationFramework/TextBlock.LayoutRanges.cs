@@ -4,6 +4,9 @@
 using System.Text;
 using System.Windows.Documents;
 
+using InlineTextEffectCapture = System.Windows.Controls.TextEffectRenderSupport.TextEffectCapture;
+using InlineTextEffectRange = System.Windows.Controls.TextEffectRenderSupport.TextEffectRange;
+
 namespace System.Windows.Controls;
 
 /// <summary>Captures and measures effective ranges independently of the wrapping state.</summary>

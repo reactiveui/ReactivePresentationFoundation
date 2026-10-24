@@ -1,6 +1,8 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using TextEffectSnapshot = System.Windows.Controls.TextEffectRenderSupport.TextEffectSnapshot;
+
 namespace System.Windows.Controls;
 
 /// <summary>Provides RichTextBox.</summary>
@@ -21,50 +23,72 @@ public partial class RichTextBox
     /// <summary>Stores the measured state of hosted inline visuals.</summary>
     private List<RichInlineMeasureState>? _cachedInlineMeasureStates;
 
+    /// <summary>Identifies the newest document layout invocation.</summary>
+    private ulong _richLayoutInvocation;
+
     /// <summary>Provides BuildLayout.</summary>
     /// <param name = "width">The width value.</param>
     /// <returns>The operation result.</returns>
     private RichLayout BuildLayout(double width)
     {
-        var document = Document;
-        var measurer = TextServices.Measurer;
-        RichLayoutKey key = new(
-            document.LayoutGeneration,
-            BitConverter.DoubleToInt64Bits(width),
-            document.FontFamily,
-            BitConverter.DoubleToInt64Bits(document.FontSize),
-            document.FontWeight,
-            document.FontStyle,
-            document.FontStretch);
-        if (_cachedLayout is { } cached && CanReuseLayout(document, measurer, key))
+        for (var pass = 0; pass < ScrollResolutionPasses; pass++)
         {
-            return cached;
-        }
+            var document = Document;
+            var measurer = TextServices.Measurer;
+            RichLayoutKey key = new(
+                document.LayoutGeneration,
+                BitConverter.DoubleToInt64Bits(width),
+                document.FontFamily,
+                BitConverter.DoubleToInt64Bits(document.FontSize),
+                document.FontWeight,
+                document.FontStyle,
+                document.FontStretch);
+            if (_cachedLayout is { } cached && CanReuseLayout(document, measurer, key))
+            {
+                return cached;
+            }
 
-        // Capture the inputs before callbacks can mutate the document or measurement service.
-        var layout = new RichLayoutBuilder(document, width).Build();
-        if (document.HasActiveMutation || key.Generation != document.LayoutGeneration)
-        {
+            var invocation = ++_richLayoutInvocation;
+            bool IsCurrent() => invocation == _richLayoutInvocation && IsRichSourceCurrent(document, key.Generation, measurer);
+            var layout = new RichLayoutBuilder(document, width, measurer, IsCurrent).Build();
+            if (layout is null || !IsCurrent())
+            {
+                continue;
+            }
+
+            if (document.HasActiveMutation)
+            {
+                return layout;
+            }
+
+            List<RichInlineMeasureState>? inlineStates = null;
+            foreach (var glyph in layout.Glyphs)
+            {
+                if (glyph.Element is Documents.InlineUIContainer { Child: { } child })
+                {
+                    inlineStates ??= [];
+                    inlineStates.Add(new(child, BitConverter.DoubleToInt64Bits(child.DesiredSize.Width), BitConverter.DoubleToInt64Bits(child.DesiredSize.Height)));
+                }
+            }
+
+            _cachedLayoutDocument = document;
+            _cachedLayoutMeasurer = measurer;
+            _cachedLayoutKey = key;
+            _cachedInlineMeasureStates = inlineStates;
+            _cachedLayout = layout;
             return layout;
         }
 
-        List<RichInlineMeasureState>? inlineStates = null;
-        foreach (var glyph in layout.Glyphs)
-        {
-            if (glyph.Element is Documents.InlineUIContainer { Child: { } child })
-            {
-                inlineStates ??= [];
-                inlineStates.Add(new(child, BitConverter.DoubleToInt64Bits(child.DesiredSize.Width), BitConverter.DoubleToInt64Bits(child.DesiredSize.Height)));
-            }
-        }
-
-        _cachedLayoutDocument = document;
-        _cachedLayoutMeasurer = measurer;
-        _cachedLayoutKey = key;
-        _cachedInlineMeasureStates = inlineStates;
-        _cachedLayout = layout;
-        return layout;
+        throw new InvalidOperationException("The document continuously changed during text layout.");
     }
+
+    /// <summary>Rejects snapshots superseded by document replacement, mutation or a new measuring service.</summary>
+    /// <param name="document">The captured document.</param>
+    /// <param name="generation">Its captured layout generation.</param>
+    /// <param name="measurer">The captured measuring service.</param>
+    /// <returns>Whether callbacks may still publish this snapshot.</returns>
+    private bool IsRichSourceCurrent(Documents.FlowDocument document, long generation, ITextMeasurer? measurer) =>
+        ReferenceEquals(Document, document) && document.LayoutGeneration == generation && ReferenceEquals(TextServices.Measurer, measurer);
 
     /// <summary>Checks whether retained geometry matches stable document and measurement inputs.</summary>
     /// <param name="document">The document being queried.</param>
@@ -78,6 +102,7 @@ public partial class RichTextBox
     /// <summary>Discards geometry when a measure pass must observe mutable inputs.</summary>
     private void InvalidateRichLayout()
     {
+        _richLayoutInvocation++;
         _cachedLayout = null;
         _cachedLayoutDocument = null;
         _cachedLayoutMeasurer = null;
@@ -130,11 +155,23 @@ public partial class RichTextBox
         /// <summary>Stores width.</summary>
         private readonly double _width;
 
+        /// <summary>Checks authority after callbacks.</summary>
+        private readonly Func<bool> _isCurrent;
+
+        /// <summary>Stores the measuring service captured for this layout.</summary>
+        private readonly ITextMeasurer? _measurer;
+
+        /// <summary>Stores the initial document generation.</summary>
+        private readonly long _generation;
+
         /// <summary>Stores glyphs.</summary>
         private readonly List<RichGlyph> _glyphs = [];
 
         /// <summary>Stores chunks.</summary>
         private readonly List<RichChunk> _chunks = [];
+
+        /// <summary>Captures resources once per effect identity.</summary>
+        private TextEffectRenderSupport.TextEffectCapture? _effectCapture;
 
         /// <summary>Stores x.</summary>
         private double _x;
@@ -163,16 +200,21 @@ public partial class RichTextBox
         /// <summary>Initializes a new instance of the <see cref = "RichLayoutBuilder"/> class.</summary>
         /// <param name = "document">The document value.</param>
         /// <param name = "width">The width value.</param>
-        internal RichLayoutBuilder(Documents.FlowDocument document, double width)
+        /// <param name="measurer">The captured measuring service.</param>
+        /// <param name="isCurrent">The publication authority check.</param>
+        internal RichLayoutBuilder(Documents.FlowDocument document, double width, ITextMeasurer? measurer, Func<bool> isCurrent)
         {
             _document = document;
+            _generation = document.LayoutGeneration;
+            _measurer = measurer;
+            _isCurrent = isCurrent;
             _width = width;
             _lineHeight = document.FontSize * RichLineHeightRatio;
         }
 
         /// <summary>Provides Build.</summary>
         /// <returns>The operation result.</returns>
-        internal RichLayout Build()
+        internal RichLayout? Build()
         {
             var segments = _document.GetSegments();
             for (var index = 0; index < segments.Count; index++)
@@ -180,10 +222,14 @@ public partial class RichTextBox
                 var segment = segments[index];
                 _alignment = segment.Paragraph.TextAlignment;
                 AppendSegment(segment, index == segments.Count - 1 && segment.IsParagraphBreak);
+                if (!_isCurrent())
+                {
+                    return null;
+                }
             }
 
             AlignLine(false);
-            return new(_glyphs, _chunks, new(_x + GetLineShift(), _y), _lineHeight, Math.Max(_maximum, _x));
+            return new(_glyphs, _chunks, new(_x + GetLineShift(), _y), _lineHeight, Math.Max(_maximum, _x), _document, _generation, _measurer);
         }
 
         /// <summary>Finds the first text element after a word.</summary>
@@ -212,6 +258,28 @@ public partial class RichTextBox
         /// <param name="text">The text element.</param>
         /// <returns>Whether the element ends the line.</returns>
         private static bool IsBreak(string text) => text is "\r\n" or "\r" or "\n";
+
+        /// <summary>Adds a partition edge only when it divides visible leaf content.</summary>
+        /// <param name="edges">The local UTF-16 partition edges.</param>
+        /// <param name="edge">The absolute effect edge mapped into the leaf.</param>
+        /// <param name="text">The leaf's UTF-16 text.</param>
+        private static void AddEffectEdge(List<int> edges, long edge, string text)
+        {
+            if (edge <= 0 || edge >= text.Length)
+            {
+                return;
+            }
+
+            var offset = (int)edge;
+            if (text[offset - 1] == '\r' && text[offset] == '\n')
+            {
+                // A structural CRLF remains one break even when its invisible characters
+                // have different effects. Resolve the following visible text at its own CP.
+                offset++;
+            }
+
+            edges.Add(offset);
+        }
 
         /// <summary>Provides AlignLine.</summary>
         /// <param name = "justify">The justify value.</param>
@@ -242,7 +310,8 @@ public partial class RichTextBox
                 _chunks[index] = chunk with
                 {
                     X = chunk.X + shift + extra,
-                    Height = _lineHeight
+                    Height = _lineHeight,
+                    LineOriginX = shift,
                 };
                 if (string.IsNullOrWhiteSpace(chunk.Text))
                 {
@@ -256,7 +325,9 @@ public partial class RichTextBox
         /// <param name = "start">The start value.</param>
         /// <param name = "element">The element value.</param>
         /// <param name = "face">The face value.</param>
-        private void AppendLongToken(string text, int start, Documents.TextElement element, Typeface face)
+        /// <param name="symbolStart">The token's absolute symbol start.</param>
+        /// <param name="effects">The active effects covering the token.</param>
+        private void AppendLongToken(string text, int start, Documents.TextElement element, Typeface face, int symbolStart, TextEffectSnapshot[] effects)
         {
             var boundaries = Globalization.StringInfo.ParseCombiningCharacters(text);
             var first = 0;
@@ -264,16 +335,32 @@ public partial class RichTextBox
             {
                 var end = index < boundaries.Length ? boundaries[index] : text.Length;
                 var fragment = text[boundaries[first]..end];
-                if (index > first + 1 && TextServices.MeasureFormatted(fragment, element.FontSize, face).Width > _width)
+                var exceedsWidth = index > first + 1 && TextServices.MeasureFormatted(fragment, element.FontSize, face).Width > _width;
+                if (!_isCurrent())
+                {
+                    return;
+                }
+
+                if (exceedsWidth)
                 {
                     var split = boundaries[index - 1];
-                    AppendToken(text[boundaries[first]..split], start + boundaries[first], element, face, false);
+                    AppendToken(text[boundaries[first]..split], start + boundaries[first], element, face, false, symbolStart + boundaries[first], effects);
+                    if (!_isCurrent())
+                    {
+                        return;
+                    }
+
                     FinishLine(true);
                     first = index - 1;
                 }
             }
 
-            AppendToken(text[boundaries[first]..], start + boundaries[first], element, face, false);
+            if (!_isCurrent())
+            {
+                return;
+            }
+
+            AppendToken(text[boundaries[first]..], start + boundaries[first], element, face, false, symbolStart + boundaries[first], effects);
         }
 
         /// <summary>Provides AppendSegment.</summary>
@@ -281,21 +368,76 @@ public partial class RichTextBox
         /// <param name="terminalParagraph">Whether this is the document's terminal paragraph break.</param>
         private void AppendSegment(Documents.FlowDocument.DocumentSegment segment, bool terminalParagraph)
         {
-            var boundaries = Globalization.StringInfo.ParseCombiningCharacters(segment.Text);
+            var symbolStart = _document.GetSymbolSnapshot().GetElementOffsets(segment.Element).ContentStart;
+            var collection = segment.Element is Documents.Run ? segment.Element.TextEffects : null;
+            if (collection is null || collection.Count == 0)
+            {
+                AppendSegmentRange(segment, terminalParagraph, 0, segment.Text.Length, symbolStart, []);
+                return;
+            }
+
+            var capture = _effectCapture ??= new();
+            capture.Position = symbolStart;
+            var range = capture.Capture(collection);
+            if (!_isCurrent())
+            {
+                return;
+            }
+
+            AppendEffectPartitions(segment, terminalParagraph, symbolStart, range);
+        }
+
+        /// <summary>Partitions the leaf at absolute effect boundaries before lexical shaping.</summary>
+        /// <param name="segment">The document segment.</param>
+        /// <param name="terminalParagraph">Whether this is the final paragraph break.</param>
+        /// <param name="symbolStart">The absolute first content symbol.</param>
+        /// <param name="range">The captured leaf effects.</param>
+        private void AppendEffectPartitions(Documents.FlowDocument.DocumentSegment segment, bool terminalParagraph, int symbolStart, TextEffectRenderSupport.TextEffectRange range)
+        {
+            List<int> edges = [0, segment.Text.Length];
+            foreach (var effect in range.Effects)
+            {
+                if (effect.End > effect.Start)
+                {
+                    AddEffectEdge(edges, (long)effect.Start - symbolStart, segment.Text);
+                    AddEffectEdge(edges, (long)effect.End - symbolStart, segment.Text);
+                }
+            }
+
+            edges.Sort();
+            for (var index = 1; index < edges.Count && _isCurrent(); index++)
+            {
+                var start = edges[index - 1];
+                var end = edges[index];
+                if (end > start)
+                {
+                    var active = TextEffectRenderSupport.GetActive(range, start);
+                    AppendSegmentRange(segment, terminalParagraph, start, end - start, symbolStart + start, active);
+                }
+            }
+        }
+
+        /// <summary>Measures and shapes a leaf partition with a uniform active effect set.</summary>
+        /// <param name="segment">The visible document segment.</param>
+        /// <param name="terminalParagraph">Whether this is the terminal paragraph break.</param>
+        /// <param name="leafOffset">The partition offset within the leaf.</param>
+        /// <param name="length">The partition length.</param>
+        /// <param name="symbolStart">The partition's absolute symbol start.</param>
+        /// <param name="effects">The ordered active effects.</param>
+        private void AppendSegmentRange(Documents.FlowDocument.DocumentSegment segment, bool terminalParagraph, int leafOffset, int length, int symbolStart, TextEffectSnapshot[] effects)
+        {
+            var text = segment.Text.Substring(leafOffset, length);
+            var boundaries = Globalization.StringInfo.ParseCombiningCharacters(text);
             var face = new Typeface(segment.Element.FontFamily, segment.Element.FontStyle, segment.Element.FontWeight, segment.Element.FontStretch);
             var index = 0;
             while (index < boundaries.Length)
             {
                 var start = boundaries[index];
-                var next = index + 1 < boundaries.Length ? boundaries[index + 1] : segment.Text.Length;
-                var first = segment.Text[start..next];
+                var next = index + 1 < boundaries.Length ? boundaries[index + 1] : text.Length;
+                var first = text[start..next];
                 if (IsBreak(first))
                 {
-                    _glyphs.Add(new(segment.Start + start, first.Length, string.Empty, _x, _y, 1, _lineHeight, segment.Element, face, _lineOrdinal, false));
-                    if (!terminalParagraph)
-                    {
-                        FinishLine(false);
-                    }
+                    AppendBreak(segment.Start + leafOffset + start, first.Length, segment.Element, face, terminalParagraph);
 
                     index++;
                     continue;
@@ -303,16 +445,37 @@ public partial class RichTextBox
 
                 if (!string.IsNullOrWhiteSpace(first))
                 {
-                    index = FindWordEnd(segment.Text, boundaries, index);
-                    next = index < boundaries.Length ? boundaries[index] : segment.Text.Length;
+                    index = FindWordEnd(text, boundaries, index);
+                    next = index < boundaries.Length ? boundaries[index] : text.Length;
                 }
                 else
                 {
                     index++;
                 }
 
-                AppendToken(segment.Text[start..next], segment.Start + start, segment.Element, face, true);
+                AppendToken(text[start..next], segment.Start + leafOffset + start, segment.Element, face, true, symbolStart + start, effects);
+                if (!_isCurrent())
+                {
+                    return;
+                }
             }
+        }
+
+        /// <summary>Appends the editor projection of a paragraph or explicit line break.</summary>
+        /// <param name="start">The editor UTF-16 offset.</param>
+        /// <param name="length">The projected break length.</param>
+        /// <param name="element">The owning leaf or paragraph.</param>
+        /// <param name="face">The captured font face.</param>
+        /// <param name="terminalParagraph">Whether this is the final paragraph break.</param>
+        private void AppendBreak(int start, int length, Documents.TextElement element, Typeface face, bool terminalParagraph)
+        {
+            _glyphs.Add(new(start, length, string.Empty, _x, _y, 1, _lineHeight, element, face, _lineOrdinal, false));
+            if (terminalParagraph)
+            {
+                return;
+            }
+
+            FinishLine(false);
         }
 
         /// <summary>Provides AppendToken.</summary>
@@ -321,9 +484,16 @@ public partial class RichTextBox
         /// <param name = "element">The element value.</param>
         /// <param name = "face">The face value.</param>
         /// <param name = "canSplit">The canSplit value.</param>
-        private void AppendToken(string text, int start, Documents.TextElement element, Typeface face, bool canSplit)
+        /// <param name="symbolStart">The token's absolute symbol start.</param>
+        /// <param name="effects">The active effects covering the token.</param>
+        private void AppendToken(string text, int start, Documents.TextElement element, Typeface face, bool canSplit, int symbolStart, TextEffectSnapshot[] effects)
         {
             var size = MeasureGlyph(text, element, face, _width);
+            if (!_isCurrent())
+            {
+                return;
+            }
+
             if (_x > 0 && _x + size.Width > _width && !string.IsNullOrWhiteSpace(text))
             {
                 FinishLine(true);
@@ -331,7 +501,7 @@ public partial class RichTextBox
 
             if (canSplit && size.Width > _width && text.Length > 1)
             {
-                AppendLongToken(text, start, element, face);
+                AppendLongToken(text, start, element, face, symbolStart, effects);
                 return;
             }
 
@@ -342,27 +512,46 @@ public partial class RichTextBox
             }
             else
             {
-                foreach (var cluster in TextServices.ShapeFormatted(text, element.FontSize, face))
-                {
-                    var glyph = new RichGlyph(
-                        start + cluster.Start,
-                        cluster.Length,
-                        text.Substring(cluster.Start, cluster.Length),
-                        _x + cluster.X,
-                        _y,
-                        cluster.Width,
-                        _lineHeight,
-                        element,
-                        face,
-                        _lineOrdinal,
-                        cluster.IsRightToLeft);
-                    _glyphs.Add(glyph);
-                }
-
-                _chunks.Add(new(text, _x, _y, size.Width, _lineHeight, element, face));
+                AppendTextGlyphs(text, start, element, face, symbolStart, effects, size);
             }
 
             _x += size.Width;
+        }
+
+        /// <summary>Captures shaped cluster geometry and one uniformly effected drawing chunk.</summary>
+        /// <param name="text">The text partition.</param>
+        /// <param name="start">Its editor UTF-16 offset.</param>
+        /// <param name="element">The owning text leaf.</param>
+        /// <param name="face">The captured font face.</param>
+        /// <param name="symbolStart">Its absolute symbol offset.</param>
+        /// <param name="effects">The active ordered effects.</param>
+        /// <param name="size">The measured partition size.</param>
+        private void AppendTextGlyphs(string text, int start, Documents.TextElement element, Typeface face, int symbolStart, TextEffectSnapshot[] effects, Size size)
+        {
+            var clusters = TextServices.ShapeFormatted(text, element.FontSize, face);
+            if (!_isCurrent())
+            {
+                return;
+            }
+
+            foreach (var cluster in clusters)
+            {
+                var glyph = new RichGlyph(
+                    start + cluster.Start,
+                    cluster.Length,
+                    text.Substring(cluster.Start, cluster.Length),
+                    _x + cluster.X,
+                    _y,
+                    cluster.Width,
+                    _lineHeight,
+                    element,
+                    face,
+                    _lineOrdinal,
+                    cluster.IsRightToLeft);
+                _glyphs.Add(glyph);
+            }
+
+            _chunks.Add(new(text, _x, _y, size.Width, _lineHeight, element, face, symbolStart, effects, element.FontSize, TextEffectRenderSupport.ResolveForeground(element.Foreground, effects)));
         }
 
         /// <summary>Provides FinishLine.</summary>
@@ -483,7 +672,26 @@ public partial class RichTextBox
     /// <param name = "Height">The Height value.</param>
     /// <param name = "Element">The Element value.</param>
     /// <param name = "Face">The Face value.</param>
-    private sealed record RichChunk(string Text, double X, double Y, double Width, double Height, Documents.TextElement Element, Typeface Face);
+    /// <param name="SymbolStart">The absolute document symbol start.</param>
+    /// <param name="Effects">The ordered active glyph effects.</param>
+    /// <param name="FontSize">The captured font size.</param>
+    /// <param name="Foreground">The resolved glyph foreground.</param>
+    private sealed record RichChunk(
+        string Text,
+        double X,
+        double Y,
+        double Width,
+        double Height,
+        Documents.TextElement Element,
+        Typeface Face,
+        int SymbolStart,
+        TextEffectSnapshot[] Effects,
+        double FontSize,
+        Brush Foreground)
+    {
+        /// <summary>Gets the horizontal origin of the containing line visual.</summary>
+        internal double LineOriginX { get; init; }
+    }
 
     /// <summary>Provides RichLayout.</summary>
     /// <param name = "Glyphs">The Glyphs value.</param>
@@ -491,5 +699,16 @@ public partial class RichTextBox
     /// <param name = "End">The End value.</param>
     /// <param name = "EndHeight">The EndHeight value.</param>
     /// <param name = "Width">The Width value.</param>
-    private sealed record RichLayout(List<RichGlyph> Glyphs, List<RichChunk> Chunks, Point End, double EndHeight, double Width);
+    /// <param name="Document">The captured source document.</param>
+    /// <param name="Generation">The captured source generation.</param>
+    /// <param name="Measurer">The captured measurement service.</param>
+    private sealed record RichLayout(
+        List<RichGlyph> Glyphs,
+        List<RichChunk> Chunks,
+        Point End,
+        double EndHeight,
+        double Width,
+        Documents.FlowDocument Document,
+        long Generation,
+        ITextMeasurer? Measurer);
 }
