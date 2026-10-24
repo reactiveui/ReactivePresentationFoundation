@@ -1,8 +1,8 @@
 {
   "version": 1,
   "nextReady": [
-    "collection-view-source-provider-integration",
     "baml-complex-property-fixture",
+    "weak-event-runtime-switches",
     "textblock-inline-formatting"
   ],
   "items": [
@@ -528,7 +528,7 @@
     {
       "id": "collection-view-source-provider-integration",
       "priority": 2,
-      "status": "ready",
+      "status": "complete",
       "title": "Integrate DataSourceProvider sources and weak DataChanged handling",
       "source": "Audit139: WindowsBase DataSourceProvider exists, but CVS Source validation/EnsureView/lazyView lack provider.Data unwrapping and DataChangedEventManager; concrete ObjectDataProvider/XmlDataProvider separate",
       "dependsOn": [
@@ -540,7 +540,14 @@
         "tests/RPF.Presentation.Tests/CollectionViewSourceProviderTests.cs",
         "tests/RPF.Presentation.Tests/DataChangedEventManagerTests.cs",
         "docs/compatibility-receipts/provider141/"
-      ]
+      ],
+      "completion": {
+        "commit": "f7d7853f4d956e9a1abe6c680da768ad276b112d",
+        "summary": "Integrated DataSourceProvider and exact DataChangedEventManager API with weak subscription switching, Data unwrapping and lazy currency initialization.",
+        "tests": "Linux Debug net10.0 strict PF/tests builds zero warnings/errors; all18 new cases and1802 core\u002B19isolated style cases pass (1821distinct). Nine selected declared API metadata lines match after ignoring private implementation property. JIT and linux-x64 native AOT provider smoke pass; IL2104 WB/PF warnings remain, no general trimming/AOT/full WPF claim. ObjectDataProvider/XmlDataProvider and optional weak-table switches remain separate.",
+        "completedUtc": "2026-10-24T01:40:32.7486185\u002B00:00",
+        "owner": "codex-provider149-20261024"
+      }
     },
     {
       "id": "weak-event-manager-foundation",
@@ -584,6 +591,23 @@
         "src/RPF.WindowsBase/WeakEventManager.ListenerList.cs",
         "tests/RPF.Presentation.Tests/WeakEventManagerSwitchTests.cs",
         "docs/compatibility-receipts/weakswitch/"
+      ]
+    },
+    {
+      "id": "weak-event-generic-manager",
+      "priority": 2,
+      "status": "ready",
+      "title": "Implement exact WeakEventManager\u003CTEventSource,TEventArgs\u003E API and event-name registry",
+      "source": "Pinned audit151: generic manager absent; needs per-thread source-type/event-name registry excluding TEventArgs, exact reflection/delegate/null behavior",
+      "dependsOn": [
+        "weak-event-manager-foundation"
+      ],
+      "scopes": [
+        "src/RPF.WindowsBase/WeakEventManager.Generic.cs",
+        "src/RPF.WindowsBase/WeakEventManager.cs",
+        "src/RPF.WindowsBase/WeakEventManager.Table.cs",
+        "tests/RPF.Presentation.Tests/WeakEventManagerGenericTests.cs",
+        "docs/compatibility-receipts/generic153/"
       ]
     }
   ]
