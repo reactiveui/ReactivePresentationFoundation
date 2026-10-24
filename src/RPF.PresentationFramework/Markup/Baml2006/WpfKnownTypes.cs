@@ -4,6 +4,7 @@
 // Adapted from dotnet/wpf commit 4726a1a94599e1c2aa090f5326e2ca930f016c7d.
 using System.Windows.Controls;
 using System.Windows.Documents;
+using System.Xaml;
 
 #nullable disable annotations
 
@@ -18,6 +19,10 @@ internal static class WpfKnownTypes
         [typeof(FrameworkTemplate)] = nameof(FrameworkTemplate.Template),
         [typeof(ControlTemplate)] = nameof(FrameworkTemplate.Template),
         [typeof(DataTemplate)] = nameof(FrameworkTemplate.Template),
+        [typeof(Run)] = nameof(Run.Text),
+        [typeof(TextBlock)] = nameof(TextBlock.Inlines),
+        [typeof(Paragraph)] = nameof(Paragraph.Inlines),
+        [typeof(FlowDocument)] = nameof(FlowDocument.Blocks),
     };
 
     /// <summary>The directly callable default constructors for the supported runtime XAML cohort.</summary>
@@ -42,4 +47,25 @@ internal static class WpfKnownTypes
     /// <returns>Whether the exact type has a runtime factory.</returns>
     internal static bool TryGetRuntimeFactory(Type type, out Func<object> factory) =>
         _runtimeFactories.TryGetValue(type, out factory);
+
+    /// <summary>Supplies a canonical collection member when its CLR reflection metadata is unavailable.</summary>
+    /// <param name="declaringType">The exact framework schema type.</param>
+    /// <param name="name">The requested regular member name.</param>
+    /// <returns>The known member, or null when this cohort does not describe it.</returns>
+    internal static XamlMember GetRuntimeContentMember(XamlType declaringType, string name)
+    {
+        if (declaringType.UnderlyingType == typeof(TextBlock) && name == nameof(TextBlock.Inlines))
+        {
+            return new WpfRuntimeFactoryContentMember(declaringType, name, typeof(InlineCollection), static instance => ((TextBlock)instance).Inlines);
+        }
+
+        if (declaringType.UnderlyingType == typeof(Paragraph) && name == nameof(Paragraph.Inlines))
+        {
+            return new WpfRuntimeFactoryContentMember(declaringType, name, typeof(InlineCollection), static instance => ((Paragraph)instance).Inlines);
+        }
+
+        return declaringType.UnderlyingType == typeof(FlowDocument) && name == nameof(FlowDocument.Blocks)
+            ? new WpfRuntimeFactoryContentMember(declaringType, name, typeof(BlockCollection), static instance => ((FlowDocument)instance).Blocks)
+            : null;
+    }
 }

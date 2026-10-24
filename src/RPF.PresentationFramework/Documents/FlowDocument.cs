@@ -4,6 +4,7 @@
 namespace System.Windows.Documents;
 
 /// <summary>Owns editable flow content and publishes document revisions.</summary>
+[Markup.ContentProperty(nameof(Blocks))]
 public partial class FlowDocument : TextElement
 {
     /// <summary>Identifies effects applied to the document text.</summary>

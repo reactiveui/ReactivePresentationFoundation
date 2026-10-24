@@ -4,6 +4,7 @@
 namespace System.Windows.Documents;
 
 /// <summary>Stores a run of text sharing formatting.</summary>
+[Markup.ContentProperty(nameof(Text))]
 public partial class Run : Inline
 {
     /// <summary>Identifies the text.</summary>

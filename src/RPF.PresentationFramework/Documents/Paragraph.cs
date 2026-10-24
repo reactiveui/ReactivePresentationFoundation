@@ -4,6 +4,7 @@
 namespace System.Windows.Documents;
 
 /// <summary>Contains a paragraph of inline content.</summary>
+[Markup.ContentProperty(nameof(Inlines))]
 public partial class Paragraph : Block
 {
     /// <summary>Stores the lazily initialized inline children.</summary>

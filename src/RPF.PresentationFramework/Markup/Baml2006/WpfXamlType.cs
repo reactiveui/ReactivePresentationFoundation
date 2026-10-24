@@ -190,7 +190,13 @@ internal class WpfXamlType : XamlType
             }
         }
 
-        return isAttachable ? base.LookupAttachableMember(name) : base.LookupMember(name, skipReadOnlyCheck);
+        if (isAttachable)
+        {
+            return base.LookupAttachableMember(name);
+        }
+
+        XamlMember reflected = base.LookupMember(name, skipReadOnlyCheck);
+        return reflected ?? CacheMember(_members, name, WpfKnownTypes.GetRuntimeContentMember(this, name));
     }
 
     /// <summary>Builds a WPF member wrapper for a registered dependency property.</summary>
