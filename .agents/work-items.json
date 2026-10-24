@@ -155,14 +155,16 @@
         "src/RPF.PresentationFramework/Markup/Baml2006/WpfKnownTypes.cs",
         "src/RPF.PresentationFramework/Markup/Baml2006/WpfXamlType.cs",
         "src/RPF.PresentationFramework/Markup/Baml2006/WpfXamlMember.cs",
-        "src/RPF.PresentationFramework/Markup/Baml2006/WpfRuntimeFactory"
+        "src/RPF.PresentationFramework/Markup/Baml2006/WpfRuntimeFactory",
+        "src/RPF.WindowsBase/DependencyObject",
+        "tests/RPF.WindowsBase.Tests/DeferredCurrent"
       ],
       "lastCheckpoint": {
-        "commit": "cb937649793c1260d34fee64ecc60074163d462a",
-        "summary": "Added WPF-shaped inline range constructors with native boundary guards, runtime shells, local values and physical nested Run text callbacks; broad parity remains partial",
-        "tests": "Strict Debug net10/net11 zero warnings/errors;2943 Presentation plus41 Skia each=5968 scoped executions0fail/skip.256 range each; native Windows boundary150/transient9/failure8/local6/constructor9 behavior lines match. Seven scoped Linux net10 NativeAOT programs exit0 with302 native-equivalent trace lines;66 individual trimming warnings outside changed code retained. Rooted binding fixture only;unrooted countertrace retained. Verified326-member109MB diagnostic/input archive10.56MB. Receipt range-constructors288 README and current identities. GitHub signed source cb937649793c1260d34fee64ecc60074163d462a VALID tree verified.",
-        "nextActions": "MANDATORY NEXT: implement native inherited-font detach/reinsert publication (16 native callbacks vs4 RPF), distinct physical container ownership from logical Parent; retained pointers stay host document while logical Parent null. Use native font failure2/failure4 evidence at TEMP/rpf-font-detach-architecture; stop at first callback failure, preserve partial topology. Verify clone local-property callback order too. Then Span.ShouldSerializeInlines, BlockCollection.FirstBlock/LastBlock, exact TextElementCollection API/composition and owned-child reparenting, detached text containers, Hyperlink wider DP/command API, line-height and full native AOT/WPF acceptance remain. Trim constructor metadata differences and unrooted reflective binding remain unresolved.",
-        "recordedUtc": "2026-10-24T17:39:15.1647565\u002B00:00",
+        "commit": "65161d7d927941c8019aee2b3745a02308ae70cb",
+        "summary": "Separated physical document ownership from logical font inheritance and repaired retained-buffer editing after early callback failure; full parity remains partial",
+        "tests": "Strict Debug net10/net11 builds0warnings/errors;2993 scoped cases each=5986executions0fail/skip. Native16font/text plusfailure1/2 match;10 complete LinuxNativeAOT traces325lines match,11th9scenario child/physical/host values match while8parentdeferredcache differences remainexplicit. SamefinalTUnitDLL buffer baseline5fail1pass vs final6pass. Fresh9caseCoberturaMTPquery;150-memberarchive verified. SignedGitHubsource65161d7d927941c8019aee2b3745a02308ae70cb VALID treechecked.",
+        "nextActions": "MANDATORY NEXT: genuine internal deferred CURRENT value foundation in WindowsBase current/coercion publication machinery. EffectiveGetValue caches;ReadLocalValue/enumeration evaluate noncaching;nativeLocal/IsCoerced/IsCurrent flags preserved. Keep Core typed contract;no expression substitution/read flags/fabricated OldValue/newpublicAPI. Then authoritative physical Run storage and internal-reader migration plus deferred split publication; fix physical lift failure4 and equal-current anchor counterbeforeSpanserialization. Native design evidence TEMP/rpf-deferred-read-architect; receiptfont-detach289. Detached containers, general collections/APIshape, Hyperlink widerAPI and fullWPF/AOT acceptance remain incomplete.",
+        "recordedUtc": "2026-10-24T18:59:39.6688432\u002B00:00",
         "owner": "codex-parity-20261024"
       }
     },
