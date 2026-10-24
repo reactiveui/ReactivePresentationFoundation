@@ -2,7 +2,8 @@
   "version": 1,
   "nextReady": [
     "binding-path-parameter-observation",
-    "textblock-inline-formatting"
+    "textblock-inline-formatting",
+    "namescope-owning-scope"
   ],
   "items": [
     {
@@ -85,7 +86,7 @@
     {
       "id": "baml-complex-property-fixture",
       "priority": 3,
-      "status": "ready",
+      "status": "complete",
       "title": "Extend complex-property BAML loading against the existing GeneratedPageNames fixture",
       "source": "docs/desktop-compatibility-backlog.md SDK-only migration check: PropertyComplexStart",
       "dependsOn": [
@@ -97,7 +98,14 @@
         "tests/RPF.Sdk.Tests/Baml",
         "docs/generated-page-names.md",
         "tests/RPF.Baml.Tests/"
-      ]
+      ],
+      "completion": {
+        "commit": "de128201cd2c2ba35066c139bc8b41c8737f7809",
+        "summary": "Loaded genuine complex property values, Binding expressions, deferred template definitions and optimized fixture type/template records; preserved names/connections and explicit unsupported deferred style diagnostics.",
+        "tests": "Linux Debug net10 loader/tests/referencefixture/adapter/host strict builds0warnings/errors. All24BAMLcases pass14new; four unchanged genuineWPFbinary probes marker31 via realprivatecompatibilityhost after all4baselinePropertyComplexStart845 failures. Frozennewactor/resourcehashes verified unchanged and embeddedresource equals testbytes. Historicalactor unavailable; newlycompiled unchanged-source10.0.13 fixture used. Latest1938Presentation\u002B24BAML=1962distinct scopedcases pass. General BAML/TemplateBinding publicAPI/parameterized paths and nativeWindowsmacOS/fullWPFparity remain incomplete.",
+        "completedUtc": "2026-10-24T03:14:05.1491857\u002B00:00",
+        "owner": "codex-baml185-20261024"
+      }
     },
     {
       "id": "textblock-inline-formatting",
