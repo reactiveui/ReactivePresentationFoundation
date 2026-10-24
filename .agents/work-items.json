@@ -752,7 +752,9 @@
         "src/RPF.PresentationFramework/BindingPathStep.cs",
         "src/RPF.PresentationFramework/PropertyPath.cs",
         "tests/RPF.Presentation.Tests/BindingPathParameter",
-        "docs/compatibility-receipts/path-observation/"
+        "docs/compatibility-receipts/path-observation/",
+        "src/RPF.PresentationFramework/BindingExpression.cs",
+        "src/RPF.PresentationFramework/BindingExpression.PriorityBinding.cs"
       ]
     }
   ]
