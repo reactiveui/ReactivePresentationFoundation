@@ -545,7 +545,7 @@
     {
       "id": "weak-event-manager-foundation",
       "priority": 2,
-      "status": "ready",
+      "status": "complete",
       "title": "Implement exact WeakEventManager and nested listener-list foundations",
       "source": "Provider integration141 found WindowsBase WeakEventManager absent; DataChangedEventManager must inherit exact base rather than use substitute shape",
       "dependsOn": [
@@ -560,6 +560,30 @@
         "tests/RPF.Presentation.Tests/WeakEventManagerTests.cs",
         "tests/RPF.Presentation.Tests/WeakEventManagerListenerListTests.cs",
         "docs/compatibility-receipts/weakbase142/"
+      ],
+      "completion": {
+        "commit": "522310867d8f3f66f0b7bcd31cb8aae5682cb5b7",
+        "summary": "Added WeakEventManager and nested listener-list API with default weak lifetime, copy-on-write, exception ordering and shutdown paths.",
+        "tests": "Linux Debug net10.0 WB/PF/tests strict builds zero warnings/errors; 26 new tests; 1784 core plus 19 isolated style regression cases pass. 55 normalized selected metadata lines match. Two isolated fatal invariant probes exit134; typed JIT and native linux-x64 AOT probes pass. Optional AppContext cleanup/memory/shutdown switch branches and registry debugger overrides remain explicitly separate runtime work; derived/top-level generic managers and full WPF parity not established.",
+        "completedUtc": "2026-10-24T01:33:31.0791670\u002B00:00",
+        "owner": "codex-weakbase142-20261024"
+      }
+    },
+    {
+      "id": "weak-event-runtime-switches",
+      "priority": 3,
+      "status": "ready",
+      "title": "Complete WeakEventTable optional cleanup, memory and shutdown compatibility switches",
+      "source": "Foundation142 verified default paths; EnableCleanupSchedulingImprovements, EnableWeakEventMemoryImprovements, DoNotInvokeInWeakEventTableShutdownListener and debugger registry override remain unimplemented",
+      "dependsOn": [
+        "weak-event-manager-foundation"
+      ],
+      "scopes": [
+        "src/RPF.WindowsBase/WeakEventManager.Cleanup.cs",
+        "src/RPF.WindowsBase/WeakEventManager.Table.cs",
+        "src/RPF.WindowsBase/WeakEventManager.ListenerList.cs",
+        "tests/RPF.Presentation.Tests/WeakEventManagerSwitchTests.cs",
+        "docs/compatibility-receipts/weakswitch/"
       ]
     }
   ]
