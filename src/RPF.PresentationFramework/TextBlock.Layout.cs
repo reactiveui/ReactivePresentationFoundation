@@ -94,7 +94,7 @@ public partial class TextBlock
     {
         var content = new StringBuilder();
         ranges = [];
-        defaultStyle = new(FontFamily, FontStyle, FontWeight, FontStretch, FontSize, Foreground);
+        defaultStyle = new(FontFamily, FontStyle, FontWeight, FontStretch, FontSize, Foreground, null);
         if (_inlines is null)
         {
             AppendLayoutRange(Text, defaultStyle, null, content, ranges);

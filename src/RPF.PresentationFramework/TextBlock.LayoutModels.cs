@@ -88,7 +88,8 @@ public partial class TextBlock
     /// <param name="Stretch">The effective font stretch.</param>
     /// <param name="Size">The effective font size.</param>
     /// <param name="Foreground">The effective brush.</param>
-    private sealed record InlineLayoutStyle(FontFamily Family, FontStyle Style, FontWeight Weight, FontStretch Stretch, double Size, Brush Foreground)
+    /// <param name="Background">The nearest character background, independent of the host fill.</param>
+    private sealed record InlineLayoutStyle(FontFamily Family, FontStyle Style, FontWeight Weight, FontStretch Stretch, double Size, Brush Foreground, Brush? Background)
     {
         /// <summary>Gets the complete requested typeface.</summary>
         internal Typeface Typeface { get; } = new(Family, Style, Weight, Stretch);
@@ -101,5 +102,6 @@ public partial class TextBlock
     /// <param name="Size">The measured fragment size.</param>
     /// <param name="Baseline">The baseline relative to the fragment top.</param>
     /// <param name="X">The advance relative to the line start.</param>
-    private sealed record InlineLayoutFragment(FormattedText? Text, InlineUIContainer? Container, UIElement? Child, Size Size, double Baseline, double X);
+    /// <param name="Background">The captured character background.</param>
+    private sealed record InlineLayoutFragment(FormattedText? Text, InlineUIContainer? Container, UIElement? Child, Size Size, double Baseline, double X, Brush? Background);
 }

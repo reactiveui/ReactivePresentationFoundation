@@ -37,6 +37,11 @@ public partial class TextBlock : FrameworkElement
     /// <summary>Identifies the foreground brush.</summary>
     public static readonly DependencyProperty ForegroundProperty = Control.ForegroundProperty.AddOwner(typeof(TextBlock));
 
+    /// <summary>Identifies the brush filling the text block's content area.</summary>
+    public static readonly DependencyProperty BackgroundProperty = Documents.TextElement.BackgroundProperty.AddOwner(
+        typeof(TextBlock),
+        new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender));
+
     /// <summary>Identifies effects applied to the text.</summary>
     public static readonly DependencyProperty TextEffectsProperty = Documents.TextElement.TextEffectsProperty.AddOwner(
         typeof(TextBlock),
@@ -88,6 +93,11 @@ public partial class TextBlock : FrameworkElement
     /// <summary>Gets or sets the foreground.</summary>
     public Brush Foreground { get => (Brush?)GetValue(ForegroundProperty) ?? Brushes.Black; set => SetValue(ForegroundProperty, value); }
 
+    /// <summary>Gets or sets the brush filling the text block's content area.</summary>
+#nullable disable annotations
+    public Brush Background { get => (Brush)GetValue(BackgroundProperty); set => SetValue(BackgroundProperty, value); }
+#nullable restore annotations
+
     /// <summary>Creates the automation peer for this text block.</summary>
     /// <returns>The peer.</returns>
     protected override Automation.Peers.AutomationPeer? OnCreateAutomationPeer() => new Automation.Peers.TextBlockAutomationPeer(this);
@@ -134,19 +144,16 @@ public partial class TextBlock : FrameworkElement
         var lines = _inlineLines;
         var revision = _inlineLayoutRevision;
         var generation = _inlineLayoutGeneration;
+        if (Background is { } background)
+        {
+            drawingContext.DrawRectangle(background, null, new(0, 0, RenderSize.Width, RenderSize.Height));
+        }
+
         foreach (var line in lines)
         {
-            foreach (var fragment in line.Fragments)
+            if (!DrawInlineLine(drawingContext, line, revision, generation))
             {
-                if (revision != _inlineLayoutRevision || generation != _inlineLayoutGeneration)
-                {
-                    return;
-                }
-
-                if (fragment.Text is { } text)
-                {
-                    drawingContext.DrawText(text, new(fragment.X, line.Y + line.Baseline - fragment.Baseline));
-                }
+                return;
             }
         }
     }

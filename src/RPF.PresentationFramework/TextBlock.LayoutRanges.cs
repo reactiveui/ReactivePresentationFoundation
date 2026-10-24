@@ -31,7 +31,7 @@ public partial class TextBlock
                 continue;
             }
 
-            var style = new InlineLayoutStyle(inline.FontFamily, inline.FontStyle, inline.FontWeight, inline.FontStretch, inline.FontSize, inline.Foreground);
+            var style = new InlineLayoutStyle(inline.FontFamily, inline.FontStyle, inline.FontWeight, inline.FontStretch, inline.FontSize, inline.Foreground, inline.RenderingBackground);
             if (inline is Run run)
             {
                 AppendLayoutRange(run.Text, style, null, text, ranges);
@@ -144,7 +144,7 @@ public partial class TextBlock
                 baseline = size.Height;
             }
 
-            line.Fragments.Add(new(formatted, range.Container, range.Child, size, baseline, line.Width));
+            line.Fragments.Add(new(formatted, range.Container, range.Child, size, baseline, line.Width, range.Style.Background));
             line.Width += size.Width;
             line.Baseline = Math.Max(line.Baseline, baseline);
             descent = Math.Max(descent, size.Height - baseline);
