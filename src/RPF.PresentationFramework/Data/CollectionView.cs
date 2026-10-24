@@ -141,6 +141,7 @@ public partial class CollectionView : DispatcherObject, ICollectionView, INotify
     public static object NewItemPlaceholder { get; } = new();
 
     /// <summary>Gets or sets the culture used for comparisons.</summary>
+    [TypeConverter(typeof(CultureInfoIetfLanguageTagConverter))]
     public virtual CultureInfo Culture
     {
         get => field;
@@ -244,7 +245,7 @@ public partial class CollectionView : DispatcherObject, ICollectionView, INotify
     protected bool IsRefreshDeferred => _deferLevel != 0 || _isPublishingProjection;
 
     /// <summary>Gets the current immutable projection for derived view implementations.</summary>
-    protected IReadOnlyList<object> ViewItems => _items;
+    private protected IReadOnlyList<object> ViewItems => _items;
 
     /// <summary>Determines whether the projected view contains <paramref name="item"/>.</summary>
     /// <param name="item">The item to locate.</param>
@@ -429,11 +430,26 @@ public partial class CollectionView : DispatcherObject, ICollectionView, INotify
         PublishProjection(newItems, preferred, new(NotifyCollectionChangedAction.Reset));
     }
 
+    /// <summary>Updates the current item and position without raising events.</summary>
+    /// <param name="newItem">The new current item.</param>
+    /// <param name="newPosition">The new current position.</param>
+    protected void SetCurrent(object newItem, int newPosition) => SetCurrent(newItem, newPosition, Count);
+
+    /// <summary>Updates the current item and position without raising events.</summary>
+    /// <param name="newItem">The new current item.</param>
+    /// <param name="newPosition">The new current position.</param>
+    /// <param name="newCount">The count used to interpret sentinel positions.</param>
+    protected void SetCurrent(object newItem, int newPosition, int newCount)
+    {
+        _currentItem = newItem;
+        _currentPosition = newItem is null && newCount == 0 ? -1 : newPosition;
+    }
+
     /// <summary>Publishes a rebuilt projection and updates currency atomically.</summary>
     /// <param name="newItems">The new ordered items.</param>
     /// <param name="preferredCurrentPosition">The surviving occurrence, or -1.</param>
     /// <param name="change">The projected collection change, or null when unchanged.</param>
-    protected void PublishProjection(IReadOnlyList<object> newItems, int preferredCurrentPosition, NotifyCollectionChangedEventArgs change)
+    private protected void PublishProjection(IReadOnlyList<object> newItems, int preferredCurrentPosition, NotifyCollectionChangedEventArgs change)
     {
         ArgumentNullException.ThrowIfNull(newItems);
         if (_isPublishingProjection)
@@ -492,21 +508,6 @@ public partial class CollectionView : DispatcherObject, ICollectionView, INotify
         }
 
         failure?.Throw();
-    }
-
-    /// <summary>Updates the current item and position without raising events.</summary>
-    /// <param name="newItem">The new current item.</param>
-    /// <param name="newPosition">The new current position.</param>
-    protected void SetCurrent(object newItem, int newPosition) => SetCurrent(newItem, newPosition, Count);
-
-    /// <summary>Updates the current item and position without raising events.</summary>
-    /// <param name="newItem">The new current item.</param>
-    /// <param name="newPosition">The new current position.</param>
-    /// <param name="newCount">The count used to interpret sentinel positions.</param>
-    protected void SetCurrent(object newItem, int newPosition, int newCount)
-    {
-        _currentItem = newItem;
-        _currentPosition = newItem is null && newCount == 0 ? -1 : newPosition;
     }
 
     /// <summary>Publishes one projection while nested refresh requests are queued.</summary>
