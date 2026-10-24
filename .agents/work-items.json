@@ -344,7 +344,7 @@
     {
       "id": "collection-view-status-contract",
       "priority": 2,
-      "status": "ready",
+      "status": "complete",
       "title": "Match CollectionView status members and currency notification modifiers",
       "source": "Pinned reference audit found IsInUse, IsDynamic, IsCurrentInSync missing and NeedsRefresh/OnCurrentChanging modifiers mismatched",
       "dependsOn": [
@@ -354,7 +354,14 @@
         "src/RPF.PresentationFramework/Data/CollectionView.cs",
         "tests/RPF.Presentation.Tests/CollectionViewStatusContractTests.cs",
         "docs/compatibility-receipts/status122/"
-      ]
+      ],
+      "completion": {
+        "commit": "0d82d60601abacbe40424825ea0046914faec00c",
+        "summary": "Matched status APIs and noncancelable currency hooks",
+        "tests": "Linux net10.0 strict framework/test builds zero warnings/errors. 21 focused TUnit cases passed, including seven status cases. Shared regression1684 passed as1665 core plus19 isolated implicit-style cases; combined process had five retained throwing DecoratorRecovery fixture interference failures, documented. Exact relevant API modifiers checked; full class/API parity remains incomplete.",
+        "completedUtc": "2026-10-24T00:34:02.3455637\u002B00:00",
+        "owner": "codex-status122-20261024"
+      }
     },
     {
       "id": "collection-view-currency-records",
