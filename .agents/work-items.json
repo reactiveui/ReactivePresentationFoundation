@@ -147,11 +147,11 @@
         "docs/compatibility-receipts/decorations215/"
       ],
       "lastCheckpoint": {
-        "commit": "c23c69df0dd8f4d51a8ddbb31959205dabc13b65",
-        "summary": "Implicit InlineCollection IList additions implemented",
-        "tests": "net10.0 strict PresentationFramework/test builds zero diagnostics; nine focused implicit collection cases passed",
-        "nextActions": "Publish validated TextBlock decorations; continue BaselineAlignment, TextEffects and full TextFormatter compatibility",
-        "recordedUtc": "2026-10-24T05:39:08.5674600\u002B00:00",
+        "commit": "ac56057031e91efa3884f2d1899beea5e91f64d4",
+        "summary": "TextBlock scoped decoration rendering and mutable Inline defaults implemented",
+        "tests": "net10.0 strict source/test builds zero diagnostics; PF2226 Media65 Skia138=2429 selected cases passed zero failed/skipped; deterministic JIT and linux-x64 Native AOT probe PASS with three IL2104 assembly warnings",
+        "nextActions": "Implement exact Inline.BaselineAlignment API and layout; TextEffects and full TextFormatter/bidi/fallback metrics remain; matched-font Windows oracle still required",
+        "recordedUtc": "2026-10-24T05:39:50.4130151\u002B00:00",
         "owner": "codex-text200-20261024"
       }
     },
