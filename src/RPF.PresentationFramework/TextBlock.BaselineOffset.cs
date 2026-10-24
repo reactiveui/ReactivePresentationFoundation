@@ -87,7 +87,7 @@ public partial class TextBlock
     private void UpdateMeasuredBaselineOffset()
     {
         var baseline = _inlineLines.Count == 0 ? 0 : _inlineLines[^1].Y + _inlineLines[^1].Baseline;
-        if (AreBaselineOffsetsClose(_measuredBaselineOffset, baseline))
+        if (AreBaselineOffsetsClose(_measuredBaselineOffset, baseline) && HasEffectiveValueStorage(BaselineOffsetProperty))
         {
             return;
         }

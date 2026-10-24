@@ -62,7 +62,7 @@ public partial class TextBlock
     /// <returns>Whether drawing may continue with the captured layout.</returns>
     private bool DrawInlineFragment(DrawingContext drawingContext, InlineLayoutLine line, InlineLayoutFragment fragment, ulong revision, ulong generation)
     {
-        var origin = new Point(fragment.X, line.Y + line.Baseline - fragment.Baseline);
+        var origin = new Point(fragment.X, line.Y + line.Baseline + fragment.BaselineDisplacement - fragment.Baseline);
         if (!DrawInlineText(drawingContext, fragment, origin, revision, generation))
         {
             return false;

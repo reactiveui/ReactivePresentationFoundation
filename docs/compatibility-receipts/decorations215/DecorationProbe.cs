@@ -52,7 +52,40 @@ internal static class Program
             Require(rejected.Inlines.Count == 1 && ((InlineUIContainer)rejected.Inlines[0]).Child is null, "canonical partial wrapper insertion");
         }
 
+        CheckBaselineAlignment();
         Console.WriteLine("inline-list-decoration-metrics: PASS");
+    }
+
+    private static void CheckBaselineAlignment()
+    {
+        // Integral ideal-unit metrics make these TextStore-derived positions exact.
+        var child = new Run("B");
+        var scope = new Span(child) { BaselineAlignment = BaselineAlignment.Superscript };
+        var block = new TextBlock { FontSize = 12 };
+        block.Inlines.Add(new Run("A") { FontSize = 24 });
+        block.Inlines.Add(scope);
+        CheckAlignedGlyphs(block, 27.2, 3.2, 0);
+        child.SetCurrentValue(Inline.BaselineAlignmentProperty, BaselineAlignment.Baseline);
+        Require(!block.IsMeasureValid, "equal-default current alignment invalidation");
+        CheckAlignedGlyphs(block, 24, 0, 9.6);
+        child.ClearValue(Inline.BaselineAlignmentProperty);
+        Require(!block.IsMeasureValid, "cleared alignment source invalidation");
+        CheckAlignedGlyphs(block, 27.2, 3.2, 0);
+        var top = new TextBlock(new Run("T") { BaselineAlignment = BaselineAlignment.Top }) { FontSize = 12 };
+        top.Measure(new(100, 100));
+        Require(top.BaselineOffset == 0 && top.DesiredSize.Height == 12, "first measured zero baseline publication");
+    }
+
+    private static void CheckAlignedGlyphs(TextBlock block, double height, double anchorY, double childY)
+    {
+        block.Measure(new(100, 100));
+        block.Arrange(new(0, 0, block.DesiredSize.Width, block.DesiredSize.Height));
+        Require(Math.Abs(block.DesiredSize.Height - height) < 0.000001, "aligned line height");
+        var recorder = new RPF.Presentation.DrawingRecorder();
+        block.RenderDrawing(recorder);
+        Require(recorder.Commands.Count == 2, "aligned glyph scopes");
+        Require(recorder.Commands[0] is FormattedTextDrawCommand anchor && Math.Abs(anchor.Origin.Y - anchorY) < 0.000001, "reference glyph origin");
+        Require(recorder.Commands[1] is FormattedTextDrawCommand child && Math.Abs(child.Origin.Y - childY) < 0.000001, "aligned glyph origin");
     }
 
     private static void Require(bool condition, string operation)

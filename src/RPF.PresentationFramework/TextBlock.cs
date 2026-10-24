@@ -138,7 +138,7 @@ public partial class TextBlock : FrameworkElement
 
                 if (fragment.Container is { } container && fragment.Child is { } child && ReferenceEquals(container.Child, child) && GetInlineUIContainerVisual(container) is { } island)
                 {
-                    island.Offset = new(fragment.X, line.Y + line.Baseline - fragment.Baseline);
+                    island.Offset = new(fragment.X, line.Y + line.Baseline + fragment.BaselineDisplacement - fragment.Baseline);
                     child.Arrange(new(0, 0, fragment.Size.Width, fragment.Size.Height));
                 }
             }

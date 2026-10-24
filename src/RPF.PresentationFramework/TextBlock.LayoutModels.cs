@@ -119,7 +119,16 @@ public partial class TextBlock
     /// <param name="Size">The effective font size.</param>
     /// <param name="Foreground">The effective brush.</param>
     /// <param name="Background">The nearest character background, independent of the host fill.</param>
-    private sealed record InlineLayoutStyle(FontFamily Family, FontStyle Style, FontWeight Weight, FontStretch Stretch, double Size, Brush Foreground, Brush? Background)
+    /// <param name="Alignment">The effective alignment after resolving enclosing inline scopes.</param>
+    private sealed record InlineLayoutStyle(
+        FontFamily Family,
+        FontStyle Style,
+        FontWeight Weight,
+        FontStretch Stretch,
+        double Size,
+        Brush Foreground,
+        Brush? Background,
+        BaselineAlignment Alignment = BaselineAlignment.Baseline)
     {
         /// <summary>Gets the complete requested typeface.</summary>
         internal Typeface Typeface { get; } = new(Family, Style, Weight, Stretch);
@@ -135,6 +144,12 @@ public partial class TextBlock
     /// <param name="Background">The captured character background.</param>
     private sealed record InlineLayoutFragment(FormattedText? Text, InlineUIContainer? Container, UIElement? Child, Size Size, double Baseline, double X, Brush? Background)
     {
+        /// <summary>Gets the effective alignment captured with the shaped range.</summary>
+        internal BaselineAlignment Alignment { get; init; }
+
+        /// <summary>Gets the displacement from the line baseline, including ideal-unit baseline rounding.</summary>
+        internal double BaselineDisplacement { get; init; }
+
         /// <summary>Gets the ordered decoration strokes mapped to this fragment's advances.</summary>
         internal List<InlineLayoutDecoration> Decorations { get; init; } = [];
     }

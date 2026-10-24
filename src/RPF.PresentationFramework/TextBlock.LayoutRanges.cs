@@ -20,13 +20,19 @@ public partial class TextBlock
     /// <param name="text">The combined UTF-16 content.</param>
     /// <param name="ranges">The corresponding styled ranges.</param>
     /// <param name="inheritedDecorations">Decorations contributed by enclosing scopes.</param>
-    private static void AppendLayoutInlines(InlineCollection inlines, StringBuilder text, List<InlineLayoutRange> ranges, InlineDecoration[] inheritedDecorations)
+    /// <param name="inheritedAlignment">The nearest enclosing explicit alignment, if any.</param>
+    private static void AppendLayoutInlines(
+        InlineCollection inlines,
+        StringBuilder text,
+        List<InlineLayoutRange> ranges,
+        InlineDecoration[] inheritedDecorations,
+        BaselineAlignment? inheritedAlignment = null)
     {
         var snapshot = new Inline[inlines.Count];
         inlines.CopyTo(snapshot, 0);
         foreach (var inline in snapshot)
         {
-            AppendLayoutInline(inline, text, ranges, inheritedDecorations);
+            AppendLayoutInline(inline, text, ranges, inheritedDecorations, inheritedAlignment);
         }
     }
 
@@ -35,16 +41,26 @@ public partial class TextBlock
     /// <param name="text">The combined UTF-16 content.</param>
     /// <param name="ranges">The corresponding styled ranges.</param>
     /// <param name="inheritedDecorations">Decorations contributed by enclosing scopes.</param>
-    private static void AppendLayoutInline(Inline inline, StringBuilder text, List<InlineLayoutRange> ranges, InlineDecoration[] inheritedDecorations)
+    /// <param name="inheritedAlignment">The nearest enclosing explicit alignment, if any.</param>
+    private static void AppendLayoutInline(Inline inline, StringBuilder text, List<InlineLayoutRange> ranges, InlineDecoration[] inheritedDecorations, BaselineAlignment? inheritedAlignment)
     {
         var decorations = CaptureInlineDecorations(inline.TextDecorations, inline.Foreground, inheritedDecorations);
+        var alignmentScope = inline.HasNonDefaultValueSource(Inline.BaselineAlignmentProperty) ? inline.BaselineAlignment : inheritedAlignment;
         if (inline is Span span)
         {
-            AppendLayoutInlines(span.Inlines, text, ranges, decorations);
+            AppendLayoutInlines(span.Inlines, text, ranges, decorations, alignmentScope);
             return;
         }
 
-        var style = new InlineLayoutStyle(inline.FontFamily, inline.FontStyle, inline.FontWeight, inline.FontStretch, inline.FontSize, inline.Foreground, inline.RenderingBackground);
+        var style = new InlineLayoutStyle(
+            inline.FontFamily,
+            inline.FontStyle,
+            inline.FontWeight,
+            inline.FontStretch,
+            inline.FontSize,
+            inline.Foreground,
+            inline.RenderingBackground,
+            alignmentScope ?? inline.BaselineAlignment);
         if (inline is Run run)
         {
             AppendLayoutRange(run.Text, style, null, text, ranges, decorations);
@@ -184,7 +200,7 @@ public partial class TextBlock
             }
 
             var decorations = LayoutInlineDecorations(range, rangeStart, rangeEnd, formatted, size.Width, baseline);
-            line.Fragments.Add(new(formatted, range.Container, range.Child, size, baseline, line.Width, range.Style.Background) { Decorations = decorations });
+            line.Fragments.Add(new(formatted, range.Container, range.Child, size, baseline, line.Width, range.Style.Background) { Decorations = decorations, Alignment = range.Style.Alignment });
             line.Width += size.Width;
             line.Baseline = Math.Max(line.Baseline, baseline);
             descent = Math.Max(descent, size.Height - baseline);
@@ -199,6 +215,7 @@ public partial class TextBlock
         }
 
         line.Height = line.Baseline + descent;
+        AdjustInlineBaselineAlignment(line);
         lines.Add(line);
     }
 }

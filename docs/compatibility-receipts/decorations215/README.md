@@ -14,13 +14,13 @@ Decoration layout quantizes font-recommended metrics to 1/300 DIP with midpoint-
 
 ## Decorations
 
-The decoration property uses a frozen shared empty default with a per-owner mutable instance, and render-affecting metadata invalidates drawing when values change. `TextBlock` captures effective decoration values and cloned pens for each inline scope, resolves their positions against each fragment baseline, and draws decoration strokes after glyph drawing. Baseline and overline use their specified layout paths; unsupported/zero-width slices do not emit strokes. This receipt covers the implemented inline decoration path only. Baseline alignment, `TextEffects`, `TextFormatter`, bidirectional layout, and fallback-font metrics remain open parity work.
+The decoration property uses a frozen shared empty default with a per-owner mutable instance, and render-affecting metadata invalidates drawing when values change. `TextBlock` captures effective decoration values and cloned pens for each inline scope, resolves their positions against each fragment baseline, and draws decoration strokes after glyph drawing. Baseline and overline use their specified layout paths; unsupported/zero-width slices do not emit strokes. The subsequent [baseline alignment section](baseline-alignment.md) adds automatic-line placement for text and embedded controls. `TextEffects`, explicit line-height support, full `TextFormatter`, bidirectional layout, and fallback-font metrics remain open parity work.
 
 ## Validation evidence
 
 - Strict `net10.0` source and test builds completed with zero warnings and zero errors.
 - Selected test totals: PresentationFramework 2226, Media 65, and Skia 138: **2429 passed**, zero failures/skips. All six new Skia raster cases passed; their assertions measure antialias coverage, stroke bounds and area.
 - JIT and Native AOT execution of `DecorationProbe.cs` passed (`inline-list-decoration-metrics: PASS`). The Native AOT publish emitted three `IL2104` assembly warnings; this is not a warning-free AOT result.
-- Native probe assembly SHA-256: `e5de67b0530a6a3ca9fa4e2b5f1b51ceb025a8ee3d364634d451d401c1eb17b8`.
+- The original decoration-only native probe executable SHA-256 was `e5de67b0530a6a3ca9fa4e2b5f1b51ceb025a8ee3d364634d451d401c1eb17b8`; the subsequent baseline section records the current expanded probe and its hashes.
 
 The evidence establishes the listed builds, test cohorts, and probe behavior. It does not establish full WPF parity or matched-font positional parity across Skia backends.
