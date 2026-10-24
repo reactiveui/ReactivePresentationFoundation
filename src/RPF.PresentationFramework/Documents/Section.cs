@@ -4,6 +4,7 @@
 namespace System.Windows.Documents;
 
 /// <summary>Groups document blocks.</summary>
+[Markup.ContentProperty(nameof(Blocks))]
 public class Section : Block
 {
     /// <summary>Stores the lazily initialized block children.</summary>
@@ -20,6 +21,7 @@ public class Section : Block
         : this() => Blocks.Add(block);
 
     /// <summary>Gets the grouped blocks.</summary>
+    [ComponentModel.DesignerSerializationVisibility(ComponentModel.DesignerSerializationVisibility.Content)]
     public BlockCollection Blocks => _blocks ??= new(this);
 
     /// <summary>Gets the logical child elements.</summary>

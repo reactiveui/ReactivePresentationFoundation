@@ -4,6 +4,7 @@
 namespace System.Windows.Documents;
 
 /// <summary>Groups formatted inline content.</summary>
+[Markup.ContentProperty(nameof(Inlines))]
 public class Span : Inline
 {
     /// <summary>Stores the lazily initialized inline children.</summary>
@@ -20,6 +21,7 @@ public class Span : Inline
         : this() => Inlines.Add(childInline);
 
     /// <summary>Gets the child inlines.</summary>
+    [ComponentModel.DesignerSerializationVisibility(ComponentModel.DesignerSerializationVisibility.Content)]
     public InlineCollection Inlines => _inlines ??= new(this);
 
     /// <summary>Gets the logical child elements.</summary>

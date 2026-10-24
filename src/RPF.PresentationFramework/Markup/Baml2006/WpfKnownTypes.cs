@@ -23,6 +23,11 @@ internal static class WpfKnownTypes
         [typeof(TextBlock)] = nameof(TextBlock.Inlines),
         [typeof(Paragraph)] = nameof(Paragraph.Inlines),
         [typeof(FlowDocument)] = nameof(FlowDocument.Blocks),
+        [typeof(Span)] = nameof(Span.Inlines),
+        [typeof(Bold)] = nameof(Span.Inlines),
+        [typeof(Italic)] = nameof(Span.Inlines),
+        [typeof(Underline)] = nameof(Span.Inlines),
+        [typeof(Section)] = nameof(Section.Blocks),
     };
 
     /// <summary>The directly callable default constructors for the supported runtime XAML cohort.</summary>
@@ -32,6 +37,11 @@ internal static class WpfKnownTypes
         [typeof(FlowDocument)] = static () => new FlowDocument(),
         [typeof(Paragraph)] = static () => new Paragraph(),
         [typeof(Run)] = static () => new Run(),
+        [typeof(Span)] = static () => new Span(),
+        [typeof(Bold)] = static () => new Bold(),
+        [typeof(Italic)] = static () => new Italic(),
+        [typeof(Underline)] = static () => new Underline(),
+        [typeof(Section)] = static () => new Section(),
     };
 
     /// <summary>Looks up content metadata without applying known metadata to custom derived types.</summary>
@@ -64,8 +74,26 @@ internal static class WpfKnownTypes
             return new WpfRuntimeFactoryContentMember(declaringType, name, typeof(InlineCollection), static instance => ((Paragraph)instance).Inlines);
         }
 
+        if (IsSpanContentMember(declaringType.UnderlyingType, name))
+        {
+            return new WpfRuntimeFactoryContentMember(declaringType, name, typeof(InlineCollection), static instance => ((Span)instance).Inlines);
+        }
+
+        if (declaringType.UnderlyingType == typeof(Section) && name == nameof(Section.Blocks))
+        {
+            return new WpfRuntimeFactoryContentMember(declaringType, name, typeof(BlockCollection), static instance => ((Section)instance).Blocks);
+        }
+
         return declaringType.UnderlyingType == typeof(FlowDocument) && name == nameof(FlowDocument.Blocks)
             ? new WpfRuntimeFactoryContentMember(declaringType, name, typeof(BlockCollection), static instance => ((FlowDocument)instance).Blocks)
             : null;
     }
+
+    /// <summary>Identifies the exact known owners of the span content getter.</summary>
+    /// <param name="type">The requested framework schema type.</param>
+    /// <param name="name">The requested regular member name.</param>
+    /// <returns>Whether the request describes a canonical span collection member.</returns>
+    private static bool IsSpanContentMember(Type type, string name) =>
+        name == nameof(Span.Inlines) &&
+        (type == typeof(Span) || type == typeof(Bold) || type == typeof(Italic) || type == typeof(Underline));
 }
