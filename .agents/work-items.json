@@ -2,7 +2,6 @@
   "version": 1,
   "nextReady": [
     "baml-complex-property-fixture",
-    "weak-event-runtime-switches",
     "textblock-inline-formatting"
   ],
   "items": [
@@ -579,7 +578,7 @@
     {
       "id": "weak-event-runtime-switches",
       "priority": 3,
-      "status": "ready",
+      "status": "in-progress",
       "title": "Complete WeakEventTable optional cleanup, memory and shutdown compatibility switches",
       "source": "Foundation142 verified default paths; EnableCleanupSchedulingImprovements, EnableWeakEventMemoryImprovements, DoNotInvokeInWeakEventTableShutdownListener and debugger registry override remain unimplemented. PropertyChangedEventManager164 also uses the canonical legacy snapshot purge regardless of the memory switch; implement/validate its alternative COW installation path with the shared switch work.",
       "dependsOn": [
@@ -595,7 +594,15 @@
         "tests/RPF.Presentation.Tests/PropertyChangedEventManagerSwitchTests.cs",
         "src/RPF.WindowsBase/WeakEventManager.Switches.cs",
         "src/RPF.WindowsBase/WeakEventManager.CleanupHelper.cs"
-      ]
+      ],
+      "lastCheckpoint": {
+        "commit": "2bef54b5d7ef61eba132cf03662148e9b117a6f6",
+        "summary": "Implemented cached weak-event switch reads and DoNotInvokeInWeakEventTableShutdownListener foreign-thread behavior.",
+        "tests": "Linux Debug net10.0 WB/PF/tests strict builds zero warnings/errors;7newcases and1878core\u002B19isolatedstyle=1897distinct pass. Four fresh JIT child modes verify all3 flags/default/firstread/disabledcache policy. Physical shutdown tests verify owner-versus-foreign stop thread and owner table clearing. No new suppressions.",
+        "nextActions": "Next: implement EnableWeakEventMemoryImprovements table deferred removal and PropertyChanged changed-clone installation; then managed CleanupHelper polling/GC detection/backoff with owner-marshaled timers; finally Windows-guarded invariant debugger registry predicate and Linux fatal probes. Keep section commits and app publication; full WPF parity remains incomplete.",
+        "recordedUtc": "2026-10-24T02:23:34.5103018\u002B00:00",
+        "owner": "codex-weakswitch169-20261024"
+      }
     },
     {
       "id": "weak-event-generic-manager",
