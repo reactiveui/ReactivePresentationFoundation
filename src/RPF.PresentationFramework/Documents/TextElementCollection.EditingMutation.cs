@@ -1,0 +1,192 @@
+// Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
+// Chris Pulman and contributors licenses this file to you under the MIT license.
+// See the LICENSE file in the project root for full license information.
+namespace System.Windows.Documents;
+
+/// <summary>Commits a split shell and its existing inline children as one ownership change.</summary>
+public partial class TextElementCollection<T>
+    where T : TextElement
+{
+    /// <summary>Attaches a split sibling and transfers the trailing children before publishing ownership.</summary>
+    /// <param name="index">The position immediately after the original sibling.</param>
+    /// <param name="shell">The detached, empty split sibling.</param>
+    /// <param name="source">The original sibling's inline collection.</param>
+    /// <param name="sourceIndex">The first inline to transfer.</param>
+    /// <param name="target">The split sibling's empty inline collection.</param>
+    internal void InsertSplitShell(int index, T shell, InlineCollection source, int sourceIndex, InlineCollection target)
+    {
+        var children = ValidateEditingSplit(index, shell, source, sourceIndex, target);
+        var document = (_owner as TextElement)?.RootDocument;
+        Runtime.ExceptionServices.ExceptionDispatchInfo? failure = null;
+        document?.BeginMutation();
+        try
+        {
+            // These backing-list changes deliberately bypass the ordinary collection callbacks.
+            Items.Insert(index, shell);
+            for (var childIndex = source.Count - 1; childIndex >= sourceIndex; childIndex--)
+            {
+                source.Items.RemoveAt(childIndex);
+            }
+
+            foreach (var child in children)
+            {
+                target.Items.Add(child);
+            }
+
+            shell.SetParentWithoutNotification(_owner);
+            foreach (var child in children)
+            {
+                child.SetParentWithoutNotification(shell);
+            }
+
+            PublishEditingParentChange(shell, ref failure);
+            foreach (var child in children)
+            {
+                PublishEditingParentChange(child, ref failure);
+            }
+        }
+        catch (Exception exception)
+        {
+            failure ??= Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(exception);
+        }
+        finally
+        {
+            try
+            {
+                FinishChange(document);
+            }
+            catch (Exception exception)
+            {
+                failure ??= Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(exception);
+            }
+        }
+
+        failure?.Throw();
+    }
+
+    /// <summary>Gets the actual collection belonging to a supported split owner.</summary>
+    /// <param name="owner">The collection owner.</param>
+    /// <returns>The owner's actual block or inline collection.</returns>
+    private static object? GetEditingCollection(DependencyObject owner) => owner switch
+    {
+        FlowDocument document => document.Blocks,
+        Section section => section.Blocks,
+        Paragraph paragraph => paragraph.Inlines,
+        Span span => span.Inlines,
+        TextBlock block => block.Inlines,
+        _ => null,
+    };
+
+    /// <summary>Attempts every ownership callback while preserving the earliest failure.</summary>
+    /// <param name="element">The element whose final parent has been committed.</param>
+    /// <param name="failure">The first publication failure, if any.</param>
+    private static void PublishEditingParentChange(TextElement element, ref Runtime.ExceptionServices.ExceptionDispatchInfo? failure)
+    {
+        try
+        {
+            element.PublishParentChange();
+        }
+        catch (Exception exception)
+        {
+            failure ??= Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(exception);
+        }
+    }
+
+    /// <summary>Checks the complete proposed split before changing any backing list or logical owner.</summary>
+    /// <param name="index">The shell insertion index.</param>
+    /// <param name="shell">The detached split sibling.</param>
+    /// <param name="source">The original inline collection.</param>
+    /// <param name="sourceIndex">The first inline to transfer.</param>
+    /// <param name="target">The empty destination inline collection.</param>
+    /// <returns>The existing children whose ownership will change.</returns>
+    private Inline[] ValidateEditingSplit(int index, T shell, InlineCollection source, int sourceIndex, InlineCollection target)
+    {
+        ArgumentNullException.ThrowIfNull(source);
+        ArgumentNullException.ThrowIfNull(target);
+        Validate(shell);
+        source._owner.VerifyAccess();
+        target._owner.VerifyAccess();
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(index);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(index, Count);
+        ArgumentOutOfRangeException.ThrowIfNegative(sourceIndex);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(sourceIndex, source.Count);
+        var original = ValidateEditingSplitOwners(index, shell, source, target);
+
+        var document = (_owner as TextElement)?.RootDocument;
+        if (!ReferenceEquals(original.RootDocument, document) || shell.RootDocument is not null)
+        {
+            throw new InvalidOperationException("Split content must remain in its original document.");
+        }
+
+        var children = new Inline[source.Count - sourceIndex];
+        for (var childIndex = 0; childIndex < source.Count; childIndex++)
+        {
+            var child = source[childIndex];
+            child.VerifyAccess();
+            if (!ReferenceEquals(child.Parent, original))
+            {
+                throw new InvalidOperationException("The source inline collection has inconsistent ownership.");
+            }
+
+            HyperlinkSchema.ValidateChild(original, child);
+            if (childIndex < sourceIndex)
+            {
+                continue;
+            }
+
+            ValidateEditingReparent(shell, child);
+            children[childIndex - sourceIndex] = child;
+        }
+
+        return children;
+    }
+
+    /// <summary>Verifies that all collections belong to the exact siblings being split.</summary>
+    /// <param name="index">The split shell's insertion index.</param>
+    /// <param name="shell">The new sibling.</param>
+    /// <param name="source">The existing sibling's inline collection.</param>
+    /// <param name="target">The shell's empty inline collection.</param>
+    /// <returns>The original sibling.</returns>
+    private TextElement ValidateEditingSplitOwners(int index, T shell, InlineCollection source, InlineCollection target)
+    {
+        if (!ReferenceEquals(GetEditingCollection(_owner), this) ||
+            !ReferenceEquals(this[index - 1], source._owner) ||
+            source._owner is not TextElement original ||
+            !ReferenceEquals(original.Parent, _owner) ||
+            !ReferenceEquals(GetEditingCollection(original), source))
+        {
+            throw new InvalidOperationException("A split requires the original sibling's inline collection.");
+        }
+
+        if (!ReferenceEquals(target._owner, shell) ||
+            !ReferenceEquals(GetEditingCollection(shell), target) ||
+            ReferenceEquals(source, target) || target.Count != 0)
+        {
+            throw new InvalidOperationException("A split requires a detached, empty split sibling.");
+        }
+
+        return original;
+    }
+
+    /// <summary>Checks each child's cycles and schema against both its final parent and final ancestors.</summary>
+    /// <param name="shell">The proposed new parent.</param>
+    /// <param name="child">The child being transferred.</param>
+    private void ValidateEditingReparent(T shell, Inline child)
+    {
+        if (ReferenceEquals(shell, child))
+        {
+            throw new InvalidOperationException("Document ownership cannot contain a cycle.");
+        }
+
+        for (DependencyObject? ancestor = _owner; ancestor is not null; ancestor = LogicalTreeHelper.GetParent(ancestor))
+        {
+            if (ReferenceEquals(ancestor, child))
+            {
+                throw new InvalidOperationException("Document ownership cannot contain a cycle.");
+            }
+        }
+
+        HyperlinkSchema.ValidateChild(shell, child);
+        HyperlinkSchema.ValidateChild(_owner, child);
+    }
+}

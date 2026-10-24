@@ -77,6 +77,7 @@ public partial class TextPointer
     {
         Document.VerifyAccess();
         VerifySplittableAncestors();
+        Runtime.ExceptionServices.ExceptionDispatchInfo? failure = null;
         Document.BeginChange();
         try
         {
@@ -96,9 +97,21 @@ public partial class TextPointer
             var second = SplitEditingParagraph(paragraph, boundary.Index);
             return second.ContentStart.GetInsertionPosition(LogicalDirection.Forward);
         }
+        catch (Exception exception)
+        {
+            failure = Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(exception);
+            throw;
+        }
         finally
         {
-            Document.EndChange();
+            try
+            {
+                Document.EndChange();
+            }
+            catch (Exception) when (failure is not null)
+            {
+                failure.Throw();
+            }
         }
     }
 
@@ -118,9 +131,8 @@ public partial class TextPointer
             _ => new Span(),
         };
         span.CopyLocalFormattingTo(second);
-        MoveEditingInlines(span.Inlines, index, second.Inlines);
         var splitIndex = collection.IndexOf(span) + 1;
-        collection.Insert(splitIndex, second);
+        collection.InsertSplitShell(splitIndex, second, span.Inlines, index, second.Inlines);
         return new(owner, collection, splitIndex);
     }
 
@@ -143,23 +155,8 @@ public partial class TextPointer
             second.TextAlignment = paragraph.TextAlignment;
         }
 
-        MoveEditingInlines(paragraph.Inlines, index, second.Inlines);
-        blocks.Insert(blocks.IndexOf(paragraph) + 1, second);
+        blocks.InsertSplitShell(blocks.IndexOf(paragraph) + 1, second, paragraph.Inlines, index, second.Inlines);
         return second;
-    }
-
-    /// <summary>Moves children without sharing ownership or rebuilding their descendants.</summary>
-    /// <param name="source">The original collection.</param>
-    /// <param name="index">The first child to move.</param>
-    /// <param name="target">The destination collection.</param>
-    private static void MoveEditingInlines(InlineCollection source, int index, InlineCollection target)
-    {
-        while (index < source.Count)
-        {
-            var inline = source[index];
-            source.RemoveAt(index);
-            target.Add(inline);
-        }
     }
 
     /// <summary>Gets the inline children of a supported owner.</summary>

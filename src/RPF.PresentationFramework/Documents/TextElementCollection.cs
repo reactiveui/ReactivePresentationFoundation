@@ -5,7 +5,7 @@ namespace System.Windows.Documents;
 
 /// <summary>Maintains exclusive ownership of document elements.</summary>
 /// <typeparam name = "T">The element type.</typeparam>
-public class TextElementCollection<T> : Collection<T>, IList
+public partial class TextElementCollection<T> : Collection<T>, IList
     where T : TextElement
 {
     /// <summary>Stores owner.</summary>
