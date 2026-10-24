@@ -2,6 +2,7 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 using System.Reflection;
+using System.Reflection.Emit;
 using System.Runtime.CompilerServices;
 
 namespace RPF.Presentation.Tests;
@@ -41,6 +42,12 @@ public sealed class CalendarDateChangedEventArgsTests
         null,
         [typeof(DateTime?), typeof(DateTime?)],
         null)!;
+
+    private static readonly Dictionary<ushort, OpCode> OpCodesByValue = typeof(OpCodes)
+        .GetFields(BindingFlags.Public | BindingFlags.Static)
+        .Where(static field => field.FieldType == typeof(OpCode))
+        .Select(static field => (OpCode)field.GetValue(null)!)
+        .ToDictionary(static opcode => unchecked((ushort)opcode.Value));
 
     /// <summary>Every null and value combination round-trips without validation or transformation.</summary>
     /// <param name="removedDate">The prior date.</param>
@@ -101,8 +108,9 @@ public sealed class CalendarDateChangedEventArgsTests
     }
 
     /// <summary>The runtime owner, visibility, constructor and auto-property metadata match WPF 10.0.13.</summary>
+    /// <returns>The asynchronous assertions.</returns>
     [Test]
-    public void MetadataMatchesPinnedRuntimeShape()
+    public async Task MetadataMatchesPinnedRuntimeShape()
     {
         var type = typeof(CalendarDateChangedEventArgs);
         Require(
@@ -135,8 +143,8 @@ public sealed class CalendarDateChangedEventArgsTests
             "The constructor must remain IL implemented.");
         VerifyParameters(Constructor, [typeof(DateTime?), typeof(DateTime?)], ["removedDate", "addedDate"]);
 
-        VerifyAutoProperty(type, nameof(CalendarDateChangedEventArgs.AddedDate), "<AddedDate>k__BackingField");
-        VerifyAutoProperty(type, nameof(CalendarDateChangedEventArgs.RemovedDate), "<RemovedDate>k__BackingField");
+        await VerifyAutoProperty(type, nameof(CalendarDateChangedEventArgs.AddedDate), "<AddedDate>k__BackingField");
+        await VerifyAutoProperty(type, nameof(CalendarDateChangedEventArgs.RemovedDate), "<RemovedDate>k__BackingField");
 
         Require(type.GetProperties(Declared).Length == 2, "Only the two canonical properties may be declared.");
         Require(type.GetFields(Declared).Length == 2, "Only the two canonical backing fields may be declared.");
@@ -149,39 +157,70 @@ public sealed class CalendarDateChangedEventArgsTests
     }
 
     /// <summary>The constructor IL writes RemovedDate before AddedDate exactly as the pinned runtime does.</summary>
+    /// <returns>The assertion task.</returns>
     [Test]
-    public void ConstructorIlPreservesCanonicalAssignmentOrder()
+    public async Task ConstructorIlPreservesCanonicalAssignmentOrder()
     {
         var bytes = Constructor.GetMethodBody()!.GetILAsByteArray()!;
+        var calls = ReadCalls(bytes, Constructor.Module);
+
+        // ldc.i4's operand intentionally contains 0x28 (call). It must be skipped as operand data.
+        var withCallByteInsideOperand = new byte[bytes.Length + 6];
+        withCallByteInsideOperand[0] = unchecked((byte)OpCodes.Ldc_I4.Value);
+        withCallByteInsideOperand[1] = 0x28;
+        withCallByteInsideOperand[5] = unchecked((byte)OpCodes.Pop.Value);
+        Array.Copy(bytes, 0, withCallByteInsideOperand, 6, bytes.Length);
+        var callsWithEmbeddedCallByte = ReadCalls(withCallByteInsideOperand, Constructor.Module);
+
+        await Assert.That(calls.Count).IsEqualTo(3);
+        await Assert.That(callsWithEmbeddedCallByte).IsEquivalentTo(calls);
+        await Assert.That(calls[0].DeclaringType).IsEqualTo(typeof(RoutedEventArgs));
+        await Assert.That(calls[0].Name).IsEqualTo(".ctor");
+        await Assert.That(calls[1].DeclaringType).IsEqualTo(typeof(CalendarDateChangedEventArgs));
+        await Assert.That(calls[1].Name).IsEqualTo("set_RemovedDate");
+        await Assert.That(calls[2].DeclaringType).IsEqualTo(typeof(CalendarDateChangedEventArgs));
+        await Assert.That(calls[2].Name).IsEqualTo("set_AddedDate");
+    }
+
+    private static List<MethodBase> ReadCalls(byte[] bytes, Module module)
+    {
         var calls = new List<MethodBase>();
-        for (var index = 0; index < bytes.Length; index++)
+        for (var index = 0; index < bytes.Length;)
         {
-            if (bytes[index] != 0x28)
+            ushort value = bytes[index];
+            index++;
+            if (value == 0xFE)
             {
-                continue;
+                value = (ushort)(0xFE00 | bytes[index]);
+                index++;
             }
 
-            var token = BitConverter.ToInt32(bytes, index + 1);
-            calls.Add(Constructor.Module.ResolveMethod(token)!);
-            index += sizeof(int);
+            var opcode = OpCodesByValue[value];
+            if (opcode == OpCodes.Call)
+            {
+                calls.Add(module.ResolveMethod(BitConverter.ToInt32(bytes, index))!);
+            }
+
+            index += OperandSize(opcode.OperandType, bytes, index);
         }
 
-        Require(calls.Count == 3, "The constructor must contain exactly the base call and two property writes.");
-        Require(
-            calls[0].DeclaringType == typeof(RoutedEventArgs) && calls[0].Name == ".ctor",
-            "The base constructor must run first.");
-        Require(
-            calls[1].DeclaringType == typeof(CalendarDateChangedEventArgs) && calls[1].Name == "set_RemovedDate",
-            "RemovedDate must be written first.");
-        Require(
-            calls[2].DeclaringType == typeof(CalendarDateChangedEventArgs) && calls[2].Name == "set_AddedDate",
-            "AddedDate must be written second.");
+        return calls;
     }
+
+    private static int OperandSize(OperandType operandType, byte[] bytes, int index) => operandType switch
+    {
+        OperandType.InlineNone => 0,
+        OperandType.ShortInlineBrTarget or OperandType.ShortInlineI or OperandType.ShortInlineVar => 1,
+        OperandType.InlineVar => sizeof(short),
+        OperandType.InlineI8 or OperandType.InlineR => sizeof(long),
+        OperandType.InlineSwitch => sizeof(int) * (1 + BitConverter.ToInt32(bytes, index)),
+        _ => sizeof(int),
+    };
 
     private static CalendarDateChangedEventArgs Create(DateTime? removedDate, DateTime? addedDate) =>
         (CalendarDateChangedEventArgs)Constructor.Invoke([removedDate, addedDate]);
 
-    private static void VerifyAutoProperty(Type type, string propertyName, string fieldName)
+    private static async Task VerifyAutoProperty(Type type, string propertyName, string fieldName)
     {
         var property = type.GetProperty(propertyName, Declared)!;
         Require(
@@ -206,9 +245,18 @@ public sealed class CalendarDateChangedEventArgsTests
             field.FieldType == typeof(DateTime?) && field.Attributes == FieldAttributes.Private,
             $"{propertyName} backing field metadata must match.");
         var attributes = field.GetCustomAttributesData();
-        Require(
-            attributes.Count == 1 && attributes[0].AttributeType == typeof(CompilerGeneratedAttribute),
-            $"{propertyName} backing field must carry only CompilerGeneratedAttribute.");
+        await Assert.That(attributes.Count(static attribute => attribute.AttributeType == typeof(CompilerGeneratedAttribute))).IsEqualTo(1);
+#if DEBUG
+        // Debug compilation also hides the synthesized private field from debugger expansion.
+        await Assert.That(attributes.Count).IsEqualTo(2);
+        var debuggerAttribute = attributes.Single(static attribute => attribute.AttributeType == typeof(System.Diagnostics.DebuggerBrowsableAttribute));
+        await Assert.That(debuggerAttribute.ConstructorArguments.Count).IsEqualTo(1);
+        await Assert.That(debuggerAttribute.NamedArguments.Count).IsEqualTo(0);
+        await Assert.That(Convert.ToInt32(debuggerAttribute.ConstructorArguments[0].Value, System.Globalization.CultureInfo.InvariantCulture))
+            .IsEqualTo((int)System.Diagnostics.DebuggerBrowsableState.Never);
+#else
+        await Assert.That(attributes.Count).IsEqualTo(1);
+#endif
     }
 
     private static void VerifyAccessor(
