@@ -143,11 +143,11 @@
         "tests/RPF.Presentation.Tests/DrawingVisualInkTests.cs"
       ],
       "lastCheckpoint": {
-        "commit": "679a9dd361bf9c6120969fd3cfd141087af2d72e",
-        "summary": "DrawingVisual now inherits canonical ContainerVisual state and children; protected point/geometry hit-test slots dispatch retained ink and transformed child queries; cached bounds remain nonrecursive.",
-        "tests": "Linux net10 strict source and affected test builds zero warnings/errors; Media43, DrawingVisualInk16, selectedSkia119 pass0fail/skip. Actualmetadata: all6WPF DrawingVisual declarations match base/interfaces/type/assembly plus existingRenderDrawingextension. JIT/Linuxx64NativeAOT geometry probe pass; WindowsBase IL2104 remains. Published app837e4c9ea2fc2cf6b295acff5715241e48385db6; docs/compatibility-receipts/drawingvisual211/README.md.",
-        "nextActions": "Finish and publish pending canonical TextBlock.Background and inline glyph backgrounds after final cohort results; implement decorations, TextEffects and BaselineAlignment next. Full TextFormatter contextual shaping/bidi/Unicode breaks, IList implicit wrapping, TextBlock/UIElement protected contracts, generic undo timing/fallback, stroke dash/cap and glyph/resource geometry precision remain partial.",
-        "recordedUtc": "2026-10-24T05:05:15.2487890\u002B00:00",
+        "commit": "fa01f60ab15ade1a5baf3966544be9f01bfebf6c",
+        "summary": "Canonical TextBlock.Background API and host fill plus effective inline background rectangles, baseline-aware wrapping, inherited span overrides, same-style coalescing and render callback authority guards.",
+        "tests": "Final Linux Debug net10 strict Core/PF/Skia and Media/Presentation/Skia test builds zero warnings/errors. Distinct selected cohorts PF1971\u002Bisolated19\u002Bdocument/drawing/background206=2196; Media43; Skia122; all2361 pass0fail/skip. Background14newcases; DrawingVisual11newcases. FocusedmetadataBackgroundfield/property/accessorsexact. DrawingVisual production geometry JIT/NativeAOT ELF probe passes; WindowsBase IL2104 warning remains; backgroundAOTnotclaimed. Receipts inline200/background212.md and drawingvisual211/README.md. Published app0fdbc15cb5a52edcc87b00dc94394ce506b0909d.",
+        "nextActions": "Next implement canonical TextBlock.TextDecorations API and inline decoration painting using pinned source; then TextEffects and Inline.BaselineAlignment. Full TextFormatter contextual shaping/bidi/Unicode/trailing-whitespace background parity, IList implicit wrapping, TextBlock/UIElement protected APIs, generic undo capture timing/fallback, dash/cap stroking and glyph/resource geometry precision remain open. Preserve SDK/settings-only migration and verify each next C# section locally before separate Skip CI commit and GitHub app publication.",
+        "recordedUtc": "2026-10-24T05:06:29.5400857\u002B00:00",
         "owner": "codex-text200-20261024"
       }
     },
