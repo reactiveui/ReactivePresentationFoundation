@@ -19,38 +19,50 @@ public partial class TextBlock
     /// <param name="inlines">The inline collection.</param>
     /// <param name="text">The combined UTF-16 content.</param>
     /// <param name="ranges">The corresponding styled ranges.</param>
-    private static void AppendLayoutInlines(InlineCollection inlines, StringBuilder text, List<InlineLayoutRange> ranges)
+    /// <param name="inheritedDecorations">Decorations contributed by enclosing scopes.</param>
+    private static void AppendLayoutInlines(InlineCollection inlines, StringBuilder text, List<InlineLayoutRange> ranges, InlineDecoration[] inheritedDecorations)
     {
         var snapshot = new Inline[inlines.Count];
         inlines.CopyTo(snapshot, 0);
         foreach (var inline in snapshot)
         {
-            if (inline is Span span)
-            {
-                AppendLayoutInlines(span.Inlines, text, ranges);
-                continue;
-            }
-
-            var style = new InlineLayoutStyle(inline.FontFamily, inline.FontStyle, inline.FontWeight, inline.FontStretch, inline.FontSize, inline.Foreground, inline.RenderingBackground);
-            if (inline is Run run)
-            {
-                AppendLayoutRange(run.Text, style, null, text, ranges);
-                continue;
-            }
-
-            if (inline is LineBreak)
-            {
-                AppendLayoutRange("\n", style, null, text, ranges);
-                continue;
-            }
-
-            if (inline is not InlineUIContainer { Child: not null } container)
-            {
-                continue;
-            }
-
-            AppendLayoutRange("\uFFFC", style, container, text, ranges);
+            AppendLayoutInline(inline, text, ranges, inheritedDecorations);
         }
+    }
+
+    /// <summary>Captures one inline's effective appearance and appends its content.</summary>
+    /// <param name="inline">The current inline element.</param>
+    /// <param name="text">The combined UTF-16 content.</param>
+    /// <param name="ranges">The corresponding styled ranges.</param>
+    /// <param name="inheritedDecorations">Decorations contributed by enclosing scopes.</param>
+    private static void AppendLayoutInline(Inline inline, StringBuilder text, List<InlineLayoutRange> ranges, InlineDecoration[] inheritedDecorations)
+    {
+        var decorations = CaptureInlineDecorations(inline.TextDecorations, inline.Foreground, inheritedDecorations);
+        if (inline is Span span)
+        {
+            AppendLayoutInlines(span.Inlines, text, ranges, decorations);
+            return;
+        }
+
+        var style = new InlineLayoutStyle(inline.FontFamily, inline.FontStyle, inline.FontWeight, inline.FontStretch, inline.FontSize, inline.Foreground, inline.RenderingBackground);
+        if (inline is Run run)
+        {
+            AppendLayoutRange(run.Text, style, null, text, ranges, decorations);
+            return;
+        }
+
+        if (inline is LineBreak)
+        {
+            AppendLayoutRange("\n", style, null, text, ranges, decorations);
+            return;
+        }
+
+        if (inline is not InlineUIContainer { Child: not null } container)
+        {
+            return;
+        }
+
+        AppendLayoutRange("\uFFFC", style, container, text, ranges, decorations);
     }
 
     /// <summary>Coalesces equal adjacent appearance so ordinary run boundaries preserve shaping.</summary>
@@ -59,7 +71,8 @@ public partial class TextBlock
     /// <param name="container">The embedded child container, if any.</param>
     /// <param name="text">The combined UTF-16 content.</param>
     /// <param name="ranges">The corresponding styled ranges.</param>
-    private static void AppendLayoutRange(string value, InlineLayoutStyle style, InlineUIContainer? container, StringBuilder text, List<InlineLayoutRange> ranges)
+    /// <param name="decorations">The ordered effective decoration scopes.</param>
+    private static void AppendLayoutRange(string value, InlineLayoutStyle style, InlineUIContainer? container, StringBuilder text, List<InlineLayoutRange> ranges, InlineDecoration[] decorations)
     {
         if (value.Length == 0)
         {
@@ -71,10 +84,36 @@ public partial class TextBlock
         if (container is null && ranges.Count > 0 && ranges[^1] is { Container: null } previous && previous.Style == style)
         {
             previous.End = text.Length;
+            AppendLayoutDecorationSlice(previous, start, text.Length, decorations);
+
             return;
         }
 
-        ranges.Add(new(start, text.Length, style, container, container?.Child));
+        var range = new InlineLayoutRange(start, text.Length, style, container, container?.Child);
+        AppendLayoutDecorationSlice(range, start, text.Length, decorations);
+
+        ranges.Add(range);
+    }
+
+    /// <summary>Extends adjacent identical decoration scopes or appends a new slice.</summary>
+    /// <param name="range">The coalesced glyph range.</param>
+    /// <param name="start">The appended content start.</param>
+    /// <param name="end">The appended content end.</param>
+    /// <param name="decorations">The captured decoration scopes.</param>
+    private static void AppendLayoutDecorationSlice(InlineLayoutRange range, int start, int end, InlineDecoration[] decorations)
+    {
+        if (decorations.Length == 0)
+        {
+            return;
+        }
+
+        if (range.Decorations.Count > 0 && range.Decorations[^1] is { } slice && slice.End == start && ReferenceEquals(slice.Decorations, decorations))
+        {
+            range.Decorations[^1] = slice with { End = end };
+            return;
+        }
+
+        range.Decorations.Add(new(start, end, decorations));
     }
 
     /// <summary>Removes consumed whitespace from an automatic line break's visible extent.</summary>
@@ -144,7 +183,8 @@ public partial class TextBlock
                 baseline = size.Height;
             }
 
-            line.Fragments.Add(new(formatted, range.Container, range.Child, size, baseline, line.Width, range.Style.Background));
+            var decorations = LayoutInlineDecorations(range, rangeStart, rangeEnd, formatted, size.Width, baseline);
+            line.Fragments.Add(new(formatted, range.Container, range.Child, size, baseline, line.Width, range.Style.Background) { Decorations = decorations });
             line.Width += size.Width;
             line.Baseline = Math.Max(line.Baseline, baseline);
             descent = Math.Max(descent, size.Height - baseline);

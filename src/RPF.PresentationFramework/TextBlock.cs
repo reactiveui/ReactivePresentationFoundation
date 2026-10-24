@@ -42,6 +42,11 @@ public partial class TextBlock : FrameworkElement
         typeof(TextBlock),
         new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender));
 
+    /// <summary>Identifies decorations added to the text of this element.</summary>
+    public static readonly DependencyProperty TextDecorationsProperty = Documents.Inline.TextDecorationsProperty.AddOwner(
+        typeof(TextBlock),
+        CreateTextDecorationsMetadata());
+
     /// <summary>Identifies effects applied to the text.</summary>
     public static readonly DependencyProperty TextEffectsProperty = Documents.TextElement.TextEffectsProperty.AddOwner(
         typeof(TextBlock),
@@ -96,6 +101,12 @@ public partial class TextBlock : FrameworkElement
     /// <summary>Gets or sets the brush filling the text block's content area.</summary>
 #nullable disable annotations
     public Brush Background { get => (Brush)GetValue(BackgroundProperty); set => SetValue(BackgroundProperty, value); }
+#nullable restore annotations
+
+    /// <summary>Gets or sets decorations added to the text of this element.</summary>
+#nullable disable annotations
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "SST2305", Justification = "WPF requires a replaceable TextDecorations collection.")]
+    public TextDecorationCollection TextDecorations { get => (TextDecorationCollection)GetValue(TextDecorationsProperty); set => SetValue(TextDecorationsProperty, value); }
 #nullable restore annotations
 
     /// <summary>Creates the automation peer for this text block.</summary>

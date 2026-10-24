@@ -76,7 +76,7 @@ public abstract partial class TextElement : FrameworkContentElement
         nameof(TextDecorations),
         typeof(TextDecorationCollection),
         typeof(Inline),
-        new FrameworkPropertyMetadata(new TextDecorationCollection()));
+        CreateInlineDecorationsMetadata());
 
     /// <summary>Defines the default font size.</summary>
     private const double DefaultFontSize = 12;

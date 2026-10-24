@@ -30,6 +30,36 @@ public partial class TextBlock
 
         /// <summary>Gets the captured embedded child.</summary>
         internal UIElement? Child { get; } = child;
+
+        /// <summary>Gets decoration scopes independently of the coalesced glyph appearance.</summary>
+        internal List<InlineDecorationSlice> Decorations { get; } = [];
+    }
+
+    /// <summary>Groups a visible fragment with its lazily shaped decoration advances.</summary>
+    /// <param name="start">The first visible UTF-16 offset.</param>
+    /// <param name="end">The exclusive visible end.</param>
+    /// <param name="text">The formatted glyph text, if any.</param>
+    /// <param name="style">The captured effective font.</param>
+    /// <param name="width">The measured fragment width.</param>
+    private sealed class InlineDecorationLayoutContext(int start, int end, FormattedText? text, InlineLayoutStyle style, double width)
+    {
+        /// <summary>Gets the visible start.</summary>
+        internal int Start { get; } = start;
+
+        /// <summary>Gets the visible end.</summary>
+        internal int End { get; } = end;
+
+        /// <summary>Gets the formatted glyph text.</summary>
+        internal FormattedText? Text { get; } = text;
+
+        /// <summary>Gets the captured font style.</summary>
+        internal InlineLayoutStyle Style { get; } = style;
+
+        /// <summary>Gets the measured width.</summary>
+        internal double Width { get; } = width;
+
+        /// <summary>Gets or sets the lazily shaped complete run.</summary>
+        internal IReadOnlyList<TextCluster>? Clusters { get; set; }
     }
 
     /// <summary>Holds one paragraph's immutable input and evolving word boundaries.</summary>
@@ -103,5 +133,32 @@ public partial class TextBlock
     /// <param name="Baseline">The baseline relative to the fragment top.</param>
     /// <param name="X">The advance relative to the line start.</param>
     /// <param name="Background">The captured character background.</param>
-    private sealed record InlineLayoutFragment(FormattedText? Text, InlineUIContainer? Container, UIElement? Child, Size Size, double Baseline, double X, Brush? Background);
+    private sealed record InlineLayoutFragment(FormattedText? Text, InlineUIContainer? Container, UIElement? Child, Size Size, double Baseline, double X, Brush? Background)
+    {
+        /// <summary>Gets the ordered decoration strokes mapped to this fragment's advances.</summary>
+        internal List<InlineLayoutDecoration> Decorations { get; init; } = [];
+    }
+
+    /// <summary>Captures a decoration's values and the brush belonging to its defining scope.</summary>
+    /// <param name="Location">The requested location.</param>
+    /// <param name="Pen">The independent explicit pen, if supplied.</param>
+    /// <param name="Offset">The requested offset.</param>
+    /// <param name="OffsetUnit">The offset unit.</param>
+    /// <param name="ThicknessUnit">The thickness unit.</param>
+    /// <param name="Foreground">The defining scope's foreground.</param>
+    private sealed record InlineDecoration(TextDecorationLocation Location, Pen? Pen, double Offset, TextDecorationUnit OffsetUnit, TextDecorationUnit ThicknessUnit, Brush Foreground);
+
+    /// <summary>Preserves the logical extent of one ordered decoration collection.</summary>
+    /// <param name="Start">The first UTF-16 offset.</param>
+    /// <param name="End">The exclusive UTF-16 end.</param>
+    /// <param name="Decorations">The outer-to-inner decorations.</param>
+    private sealed record InlineDecorationSlice(int Start, int End, InlineDecoration[] Decorations);
+
+    /// <summary>Stores one fully resolved decoration without changing glyph shaping ranges.</summary>
+    /// <param name="X">The fragment-relative horizontal start.</param>
+    /// <param name="Width">The horizontal extent.</param>
+    /// <param name="Y">The fragment-top-relative stroke center.</param>
+    /// <param name="Thickness">The resolved stroke thickness.</param>
+    /// <param name="Decoration">The captured drawing resources.</param>
+    private sealed record InlineLayoutDecoration(double X, double Width, double Y, double Thickness, InlineDecoration Decoration);
 }

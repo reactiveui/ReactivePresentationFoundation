@@ -95,13 +95,14 @@ public partial class TextBlock
         var content = new StringBuilder();
         ranges = [];
         defaultStyle = new(FontFamily, FontStyle, FontWeight, FontStretch, FontSize, Foreground, null);
+        var decorations = CaptureInlineDecorations(TextDecorations, Foreground, []);
         if (_inlines is null)
         {
-            AppendLayoutRange(Text, defaultStyle, null, content, ranges);
+            AppendLayoutRange(Text, defaultStyle, null, content, ranges, decorations);
         }
         else
         {
-            AppendLayoutInlines(_inlines, content, ranges);
+            AppendLayoutInlines(_inlines, content, ranges, decorations);
         }
 
         text = content.ToString();
