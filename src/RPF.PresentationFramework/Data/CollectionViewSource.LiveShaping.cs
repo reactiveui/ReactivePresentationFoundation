@@ -12,7 +12,7 @@ namespace System.Windows.Data;
 public partial class CollectionViewSource
 {
     /// <summary>Identifies the read-only live-sorting capability.</summary>
-    public static readonly DependencyProperty CanChangeLiveSortingProperty;
+    public static readonly DependencyProperty CanChangeLiveSortingProperty = RegisterCanChangeLiveSortingProperty();
 
     /// <summary>Identifies the requested live-sorting state.</summary>
     public static readonly DependencyProperty IsLiveSortingRequestedProperty = DependencyProperty.Register(
@@ -22,10 +22,10 @@ public partial class CollectionViewSource
         new FrameworkPropertyMetadata(false, OnLiveShapingRequestedChanged));
 
     /// <summary>Identifies the read-only actual live-sorting state.</summary>
-    public static readonly DependencyProperty IsLiveSortingProperty;
+    public static readonly DependencyProperty IsLiveSortingProperty = RegisterIsLiveSortingProperty();
 
     /// <summary>Identifies the read-only live-filtering capability.</summary>
-    public static readonly DependencyProperty CanChangeLiveFilteringProperty;
+    public static readonly DependencyProperty CanChangeLiveFilteringProperty = RegisterCanChangeLiveFilteringProperty();
 
     /// <summary>Identifies the requested live-filtering state.</summary>
     public static readonly DependencyProperty IsLiveFilteringRequestedProperty = DependencyProperty.Register(
@@ -35,10 +35,10 @@ public partial class CollectionViewSource
         new FrameworkPropertyMetadata(false, OnLiveShapingRequestedChanged));
 
     /// <summary>Identifies the read-only actual live-filtering state.</summary>
-    public static readonly DependencyProperty IsLiveFilteringProperty;
+    public static readonly DependencyProperty IsLiveFilteringProperty = RegisterIsLiveFilteringProperty();
 
     /// <summary>Identifies the read-only live-grouping capability.</summary>
-    public static readonly DependencyProperty CanChangeLiveGroupingProperty;
+    public static readonly DependencyProperty CanChangeLiveGroupingProperty = RegisterCanChangeLiveGroupingProperty();
 
     /// <summary>Identifies the requested live-grouping state.</summary>
     public static readonly DependencyProperty IsLiveGroupingRequestedProperty = DependencyProperty.Register(
@@ -48,49 +48,25 @@ public partial class CollectionViewSource
         new FrameworkPropertyMetadata(false, OnLiveShapingRequestedChanged));
 
     /// <summary>Identifies the read-only actual live-grouping state.</summary>
-    public static readonly DependencyProperty IsLiveGroupingProperty;
+    public static readonly DependencyProperty IsLiveGroupingProperty = RegisterIsLiveGroupingProperty();
 
     /// <summary>Stores the key for the read-only live-sorting capability.</summary>
-    private static readonly DependencyPropertyKey CanChangeLiveSortingPropertyKey = DependencyProperty.RegisterReadOnly(
-        nameof(CanChangeLiveSorting),
-        typeof(bool),
-        typeof(CollectionViewSource),
-        new FrameworkPropertyMetadata(false));
+    private static DependencyPropertyKey _canChangeLiveSortingPropertyKey;
 
     /// <summary>Stores the key for the read-only actual live-sorting state.</summary>
-    private static readonly DependencyPropertyKey IsLiveSortingPropertyKey = DependencyProperty.RegisterReadOnly(
-        nameof(IsLiveSorting),
-        typeof(bool?),
-        typeof(CollectionViewSource),
-        new FrameworkPropertyMetadata((bool?)null));
+    private static DependencyPropertyKey _isLiveSortingPropertyKey;
 
     /// <summary>Stores the key for the read-only live-filtering capability.</summary>
-    private static readonly DependencyPropertyKey CanChangeLiveFilteringPropertyKey = DependencyProperty.RegisterReadOnly(
-        nameof(CanChangeLiveFiltering),
-        typeof(bool),
-        typeof(CollectionViewSource),
-        new FrameworkPropertyMetadata(false));
+    private static DependencyPropertyKey _canChangeLiveFilteringPropertyKey;
 
     /// <summary>Stores the key for the read-only actual live-filtering state.</summary>
-    private static readonly DependencyPropertyKey IsLiveFilteringPropertyKey = DependencyProperty.RegisterReadOnly(
-        nameof(IsLiveFiltering),
-        typeof(bool?),
-        typeof(CollectionViewSource),
-        new FrameworkPropertyMetadata((bool?)null));
+    private static DependencyPropertyKey _isLiveFilteringPropertyKey;
 
     /// <summary>Stores the key for the read-only live-grouping capability.</summary>
-    private static readonly DependencyPropertyKey CanChangeLiveGroupingPropertyKey = DependencyProperty.RegisterReadOnly(
-        nameof(CanChangeLiveGrouping),
-        typeof(bool),
-        typeof(CollectionViewSource),
-        new FrameworkPropertyMetadata(false));
+    private static DependencyPropertyKey _canChangeLiveGroupingPropertyKey;
 
     /// <summary>Stores the key for the read-only actual live-grouping state.</summary>
-    private static readonly DependencyPropertyKey IsLiveGroupingPropertyKey = DependencyProperty.RegisterReadOnly(
-        nameof(IsLiveGrouping),
-        typeof(bool?),
-        typeof(CollectionViewSource),
-        new FrameworkPropertyMetadata((bool?)null));
+    private static DependencyPropertyKey _isLiveGroupingPropertyKey;
 
     /// <summary>Retains the lazily created live-sorting property names.</summary>
     private ObservableCollection<string> _liveSortingProperties;
@@ -106,7 +82,7 @@ public partial class CollectionViewSource
     public bool CanChangeLiveSorting
     {
         get => (bool)GetValue(CanChangeLiveSortingProperty);
-        private set => SetValue(CanChangeLiveSortingPropertyKey, value);
+        private set => SetValue(_canChangeLiveSortingPropertyKey, value);
     }
 
     /// <summary>Gets or sets a value indicating whether live sorting is requested for supporting views.</summary>
@@ -121,7 +97,7 @@ public partial class CollectionViewSource
     public bool? IsLiveSorting
     {
         get => (bool?)GetValue(IsLiveSortingProperty);
-        private set => SetValue(IsLiveSortingPropertyKey, value);
+        private set => SetValue(_isLiveSortingPropertyKey, value);
     }
 
     /// <summary>Gets the property names that trigger live-sorting recalculation.</summary>
@@ -132,7 +108,7 @@ public partial class CollectionViewSource
     public bool CanChangeLiveFiltering
     {
         get => (bool)GetValue(CanChangeLiveFilteringProperty);
-        private set => SetValue(CanChangeLiveFilteringPropertyKey, value);
+        private set => SetValue(_canChangeLiveFilteringPropertyKey, value);
     }
 
     /// <summary>Gets or sets a value indicating whether live filtering is requested for supporting views.</summary>
@@ -147,7 +123,7 @@ public partial class CollectionViewSource
     public bool? IsLiveFiltering
     {
         get => (bool?)GetValue(IsLiveFilteringProperty);
-        private set => SetValue(IsLiveFilteringPropertyKey, value);
+        private set => SetValue(_isLiveFilteringPropertyKey, value);
     }
 
     /// <summary>Gets the property names that trigger live-filtering recalculation.</summary>
@@ -158,7 +134,7 @@ public partial class CollectionViewSource
     public bool CanChangeLiveGrouping
     {
         get => (bool)GetValue(CanChangeLiveGroupingProperty);
-        private set => SetValue(CanChangeLiveGroupingPropertyKey, value);
+        private set => SetValue(_canChangeLiveGroupingPropertyKey, value);
     }
 
     /// <summary>Gets or sets a value indicating whether live grouping is requested for supporting views.</summary>
@@ -173,7 +149,7 @@ public partial class CollectionViewSource
     public bool? IsLiveGrouping
     {
         get => (bool?)GetValue(IsLiveGroupingProperty);
-        private set => SetValue(IsLiveGroupingPropertyKey, value);
+        private set => SetValue(_isLiveGroupingPropertyKey, value);
     }
 
     /// <summary>Gets the property names that trigger live-grouping recalculation.</summary>

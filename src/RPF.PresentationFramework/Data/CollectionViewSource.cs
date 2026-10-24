@@ -31,7 +31,7 @@ public partial class CollectionViewSource : DependencyObject, ISupportInitialize
         static value => value is null || typeof(ICollectionView).IsAssignableFrom((Type)value));
 
     /// <summary>Identifies the read-only configured view.</summary>
-    public static readonly DependencyProperty ViewProperty;
+    public static readonly DependencyProperty ViewProperty = RegisterViewProperty();
 
     /// <summary>Identifies default views in each calling thread's collection registry.</summary>
     private static readonly object DefaultViewOwner = new();
@@ -40,7 +40,7 @@ public partial class CollectionViewSource : DependencyObject, ISupportInitialize
     private static readonly ConditionalWeakTable<ICollectionView, object> DefaultViewMarkers = new();
 
     /// <summary>Stores the key for the read-only view dependency property.</summary>
-    private static readonly DependencyPropertyKey ViewPropertyKey;
+    private static DependencyPropertyKey _viewPropertyKey;
 
     /// <summary>Stores the declarative sort configuration.</summary>
     private readonly SortDescriptionCollection _sortDescriptions = [];
@@ -77,23 +77,6 @@ public partial class CollectionViewSource : DependencyObject, ISupportInitialize
 
     /// <summary>Records permanent ambiguity after a second context offer.</summary>
     private bool _hasMultipleInheritanceContexts;
-
-    /// <summary>Initializes static dependency-property state.</summary>
-    static CollectionViewSource()
-    {
-        ViewPropertyKey = DependencyProperty.RegisterReadOnly(
-            nameof(View),
-            typeof(ICollectionView),
-            typeof(CollectionViewSource),
-            new FrameworkPropertyMetadata((object)null));
-        ViewProperty = ViewPropertyKey.DependencyProperty;
-        CanChangeLiveSortingProperty = CanChangeLiveSortingPropertyKey.DependencyProperty;
-        IsLiveSortingProperty = IsLiveSortingPropertyKey.DependencyProperty;
-        CanChangeLiveFilteringProperty = CanChangeLiveFilteringPropertyKey.DependencyProperty;
-        IsLiveFilteringProperty = IsLiveFilteringPropertyKey.DependencyProperty;
-        CanChangeLiveGroupingProperty = CanChangeLiveGroupingPropertyKey.DependencyProperty;
-        IsLiveGroupingProperty = IsLiveGroupingPropertyKey.DependencyProperty;
-    }
 
     /// <summary>Initializes a new instance of the <see cref="CollectionViewSource"/> class.</summary>
     public CollectionViewSource()
@@ -258,6 +241,61 @@ public partial class CollectionViewSource : DependencyObject, ISupportInitialize
     /// <returns>Whether the notification was handled.</returns>
     protected virtual bool ReceiveWeakEvent(Type managerType, object sender, EventArgs e) => false;
 
+    /// <summary>Registers a read-only dependency property and retains its mutation key.</summary>
+    /// <param name="name">The registered property name.</param>
+    /// <param name="propertyType">The registered property value type.</param>
+    /// <param name="defaultValue">The registered default value.</param>
+    /// <param name="key">Receives the key used to set the read-only property.</param>
+    /// <returns>The registered dependency property.</returns>
+    private static DependencyProperty RegisterReadOnlyProperty(
+        string name,
+        Type propertyType,
+        object defaultValue,
+        out DependencyPropertyKey key)
+    {
+        key = DependencyProperty.RegisterReadOnly(
+            name,
+            propertyType,
+            typeof(CollectionViewSource),
+            new FrameworkPropertyMetadata(defaultValue));
+        return key.DependencyProperty;
+    }
+
+    /// <summary>Registers the read-only View property and retains its key.</summary>
+    /// <returns>The registered dependency property.</returns>
+    private static DependencyProperty RegisterViewProperty() =>
+        RegisterReadOnlyProperty(nameof(View), typeof(ICollectionView), null, out _viewPropertyKey);
+
+    /// <summary>Registers the read-only CanChangeLiveSorting property and retains its key.</summary>
+    /// <returns>The registered dependency property.</returns>
+    private static DependencyProperty RegisterCanChangeLiveSortingProperty() =>
+        RegisterReadOnlyProperty(nameof(CanChangeLiveSorting), typeof(bool), false, out _canChangeLiveSortingPropertyKey);
+
+    /// <summary>Registers the read-only IsLiveSorting property and retains its key.</summary>
+    /// <returns>The registered dependency property.</returns>
+    private static DependencyProperty RegisterIsLiveSortingProperty() =>
+        RegisterReadOnlyProperty(nameof(IsLiveSorting), typeof(bool?), (bool?)null, out _isLiveSortingPropertyKey);
+
+    /// <summary>Registers the read-only CanChangeLiveFiltering property and retains its key.</summary>
+    /// <returns>The registered dependency property.</returns>
+    private static DependencyProperty RegisterCanChangeLiveFilteringProperty() =>
+        RegisterReadOnlyProperty(nameof(CanChangeLiveFiltering), typeof(bool), false, out _canChangeLiveFilteringPropertyKey);
+
+    /// <summary>Registers the read-only IsLiveFiltering property and retains its key.</summary>
+    /// <returns>The registered dependency property.</returns>
+    private static DependencyProperty RegisterIsLiveFilteringProperty() =>
+        RegisterReadOnlyProperty(nameof(IsLiveFiltering), typeof(bool?), (bool?)null, out _isLiveFilteringPropertyKey);
+
+    /// <summary>Registers the read-only CanChangeLiveGrouping property and retains its key.</summary>
+    /// <returns>The registered dependency property.</returns>
+    private static DependencyProperty RegisterCanChangeLiveGroupingProperty() =>
+        RegisterReadOnlyProperty(nameof(CanChangeLiveGrouping), typeof(bool), false, out _canChangeLiveGroupingPropertyKey);
+
+    /// <summary>Registers the read-only IsLiveGrouping property and retains its key.</summary>
+    /// <returns>The registered dependency property.</returns>
+    private static DependencyProperty RegisterIsLiveGroupingProperty() =>
+        RegisterReadOnlyProperty(nameof(IsLiveGrouping), typeof(bool?), (bool?)null, out _isLiveGroupingPropertyKey);
+
     /// <summary>Locates a default view only for canonically admitted source identities.</summary>
     /// <param name="source">The requested source identity.</param>
     /// <param name="view">The cached or created view, when available.</param>
@@ -397,7 +435,7 @@ public partial class CollectionViewSource : DependencyObject, ISupportInitialize
             return;
         }
 
-        SetValue(ViewPropertyKey, newView);
+        SetValue(_viewPropertyKey, newView);
     }
 
     /// <summary>Locates this source's cached view after resolving its binding parent.</summary>
