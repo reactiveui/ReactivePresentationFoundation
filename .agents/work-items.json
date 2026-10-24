@@ -386,6 +386,22 @@
         "completedUtc": "2026-10-24T00:34:40.9925317\u002B00:00",
         "owner": "codex-currency123-20261024"
       }
+    },
+    {
+      "id": "collection-view-configuration-versions",
+      "priority": 2,
+      "status": "ready",
+      "title": "Retain per-owner view configuration versions",
+      "source": "Pinned WPF CVS only applies cached configuration when owner version differs from ViewRecord.Version",
+      "dependsOn": [
+        "collection-view-currency-records"
+      ],
+      "scopes": [
+        "src/RPF.PresentationFramework/Data/CollectionViewSource.cs",
+        "src/RPF.PresentationFramework/Data/CollectionViewRecord.cs",
+        "tests/RPF.Presentation.Tests/CollectionViewConfigurationVersionTests.cs",
+        "docs/compatibility-receipts/version127/"
+      ]
     }
   ]
 }
