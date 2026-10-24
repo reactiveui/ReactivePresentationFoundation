@@ -58,14 +58,11 @@ public class CollectionViewSource : DependencyObject, ISupportInitialize
     /// <summary>Records whether the installed view's owner record has initialized currency.</summary>
     private bool _isViewInitialized;
 
-    /// <summary>Stores whether configuration must be applied.</summary>
-    private bool _needsApply;
+    /// <summary>Identifies the latest change to this owner's forwarded configuration.</summary>
+    private int _version;
 
     /// <summary>Detects source changes made by registration event handlers.</summary>
     private ulong _sourceChangeRevision;
-
-    /// <summary>Identifies the source whose view was last installed successfully.</summary>
-    private object _viewSource;
 
     /// <summary>Stores the single accepted definition context until contexts become ambiguous.</summary>
     private DependencyObject _inheritanceContext;
@@ -99,13 +96,13 @@ public class CollectionViewSource : DependencyObject, ISupportInitialize
         add
         {
             _filter += value;
-            ApplyOrDefer();
+            OnForwardedPropertyChanged();
         }
 
         remove
         {
             _filter -= value;
-            ApplyOrDefer();
+            OnForwardedPropertyChanged();
         }
     }
 
@@ -127,13 +124,8 @@ public class CollectionViewSource : DependencyObject, ISupportInitialize
         get => _culture;
         set
         {
-            if (Equals(_culture, value))
-            {
-                return;
-            }
-
             _culture = value;
-            ApplyOrDefer();
+            OnForwardedPropertyChanged();
         }
     }
 
@@ -323,11 +315,6 @@ public class CollectionViewSource : DependencyObject, ISupportInitialize
         }
 
         var source = Source;
-        if (ReferenceEquals(source, _viewSource) && !_needsApply)
-        {
-            return;
-        }
-
         var revision = ++_sourceChangeRevision;
         _ = TryGetSourceViewRecord(source, out var record);
         if (revision != _sourceChangeRevision)
@@ -339,17 +326,19 @@ public class CollectionViewSource : DependencyObject, ISupportInitialize
         if (record is not null)
         {
             _isViewInitialized = record.IsInitialized;
+            if (_version != record.Version)
+            {
+                ApplyPropertiesToView(newView);
+                record.Version = _version;
+            }
         }
 
-        ApplyPropertiesToView(newView);
         if (revision != _sourceChangeRevision)
         {
             return;
         }
 
-        _viewSource = newView is null ? null : source;
         SetValue(ViewPropertyKey, newView);
-        _needsApply = false;
     }
 
     /// <summary>Locates this source's cached view after resolving its binding parent.</summary>
@@ -372,31 +361,23 @@ public class CollectionViewSource : DependencyObject, ISupportInitialize
             out record);
     }
 
-    /// <summary>Applies configuration immediately or records a deferred update.</summary>
-    private void ApplyOrDefer()
+    /// <summary>Advances the owner configuration version and forwards changes to its installed view.</summary>
+    private void OnForwardedPropertyChanged()
     {
         VerifyAccess();
-        _needsApply = true;
-        if (_deferLevel != 0)
+        unchecked
         {
-            return;
+            _version++;
         }
 
-        var revision = _sourceChangeRevision;
-        ApplyPropertiesToView((ICollectionView)GetValue(ViewProperty));
-        if (revision != _sourceChangeRevision)
-        {
-            return;
-        }
-
-        _needsApply = false;
+        ApplyPropertiesToView(View);
     }
 
     /// <summary>Copies this source's configuration into the candidate view before publication.</summary>
     /// <param name="view">The candidate view.</param>
     private void ApplyPropertiesToView(ICollectionView view)
     {
-        if (view is null)
+        if (view is null || _deferLevel != 0)
         {
             return;
         }
@@ -490,7 +471,7 @@ public class CollectionViewSource : DependencyObject, ISupportInitialize
     {
         _ = sender;
         _ = args;
-        ApplyOrDefer();
+        OnForwardedPropertyChanged();
     }
 
     /// <summary>Applies changed group-description configuration.</summary>

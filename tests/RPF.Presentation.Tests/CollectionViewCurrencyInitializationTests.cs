@@ -221,7 +221,7 @@ public sealed class CollectionViewCurrencyInitializationTests
         var oldView = new CountingView(new ArrayList { FirstItem, LastItem });
         var newView = new CountingView(new ArrayList { FirstItem, LastItem }) { Culture = CultureInfo.GetCultureInfo("fr-FR") };
         var newFactory = new ViewFactory(newView);
-        var source = new CollectionViewSource { Source = new ViewFactory(oldView), Culture = CultureInfo.InvariantCulture };
+        var source = new CollectionViewSource { Culture = CultureInfo.InvariantCulture, Source = new ViewFactory(oldView) };
         using (DeferSource(source, initialization))
         {
             source.Source = newFactory;

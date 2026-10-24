@@ -5,12 +5,18 @@ using System.ComponentModel;
 
 namespace System.Windows.Data;
 
-/// <summary>Retains an owner's cached view and its lazy currency initialization state.</summary>
+/// <summary>Retains an owner's cached view, configuration version and currency initialization state.</summary>
 /// <param name="view">The cached collection view.</param>
 internal sealed class CollectionViewRecord(ICollectionView view)
 {
+    /// <summary>Identifies a view that has not received its owner's configuration.</summary>
+    private const int UnconfiguredVersion = -1;
+
     /// <summary>Gets the cached collection view.</summary>
     internal ICollectionView View { get; } = view;
+
+    /// <summary>Gets or sets the last successfully applied owner configuration version.</summary>
+    internal int Version { get; set; } = UnconfiguredVersion;
 
     /// <summary>Gets whether currency initialization completed successfully.</summary>
     internal bool IsInitialized { get; private set; }
