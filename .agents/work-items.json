@@ -438,7 +438,7 @@
       "priority": 2,
       "status": "ready",
       "title": "Implement CollectionViewSource live-shaping API and forwarding",
-      "source": "Reference audit130: missing three request flags, capability/actual read-only states, property lists and twelve DPs; proxy interface support exists",
+      "source": "Reference audit130: missing three request flags, capability/actual read-only states, property lists and nine DPs; proxy interface support exists",
       "dependsOn": [
         "collection-view-configuration-versions"
       ],
