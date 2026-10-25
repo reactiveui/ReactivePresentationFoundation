@@ -4,21 +4,20 @@
 
 ## Get started
 
-Use the .NET SDK selected by [global.json](../../global.json): **11.0.100-rc.2.26504.105**, rolling forward to compatible installed patches with prereleases enabled. The packaged XAML compiler runs on .NET 10, so install a .NET 10 runtime alongside the build SDK. The window, input, rendering, media and Viewport3D layers are managed code, so building and running them needs no Rust. Rust stable is needed only to build the Servo browser adapter. Linux windows use Wayland; media playback needs the FFmpeg shared libraries and an audio server such as PulseAudio or PipeWire.
+Use the .NET SDK selected by [global.json](../../global.json): **11.0.100-rc.2.26504.105**, rolling forward to compatible installed patches with prereleases enabled. The packaged XAML compiler runs on .NET 10, so install a .NET 10 runtime alongside the build SDK. The window, input, rendering, media and Viewport3D layers are managed code, so building and running them needs no Rust. The Servo provider is also managed; its separately deployed Servo engine remains native. Linux windows use Wayland; media playback needs the FFmpeg shared libraries and an audio server such as PulseAudio or PipeWire.
 
-From this repository, build the Servo adapter and a local package set:
+From this repository, build a local package set:
 
 ```text
-dotnet run tools/BuildServoAdapter.cs
-dotnet run tools/Build.cs -- pack --allow-partial-native
+dotnet run tools/Build.cs -- pack
 dotnet run --project samples/WpfSdkSwitch -c Release
 ```
 
-Partial packages are for local development on the available architectures and require at least one current-source Servo adapter. Complete distribution packages require all six Servo adapters. The separately licensed Servo engine remains an external deployment choice. Packing writes packages to `artifacts/packages`, generates `samples/global.json` with the actual SDK package version, and generates the sample package-version props. [samples/NuGet.Config](../../samples/NuGet.Config) resolves that feed and nuget.org using an isolated verification cache.
+First-party packages contain managed implementations; they require no first-party Rust adapter build or six-RID native payload collection. The separately licensed Servo engine and its dependencies remain external deployment inputs. Packing writes packages to `artifacts/packages`, generates `samples/global.json` with the actual SDK package version, and generates the sample package-version props. [samples/NuGet.Config](../../samples/NuGet.Config) resolves that feed and nuget.org using an isolated verification cache.
 
 ### Fedora development host
 
-Install the pinned SDK, the .NET 10 and 11 runtimes for the sample verification matrix, and (only for the Servo adapter) Rust stable. On Fedora 45, install the compositor, font, media and GPU prerequisites with:
+Install the pinned SDK, the .NET 10 and 11 runtimes for the sample verification matrix, with no Rust toolchain required for the managed package build. On Fedora 45, install the compositor, font, media and GPU prerequisites with:
 
 ```sh
 sudo dnf install -y weston libxkbcommon fontconfig freetype \
@@ -26,8 +25,6 @@ sudo dnf install -y weston libxkbcommon fontconfig freetype \
   google-noto-color-emoji-fonts mesa-vulkan-drivers vulkan-loader \
   ffmpeg-free pulseaudio-libs
 ```
-
-The Servo adapter build additionally needs `gcc gcc-c++ make cmake pkgconf-pkg-config openssl-devel`.
 
 The Linux open/save dialogs additionally require the GTK 3 runtime (`sudo dnf install gtk3`). See [file dialogs](../file-dialogs.md) for supported behavior and native validation.
 
@@ -93,5 +90,3 @@ With SDK resolution configured, replace `Microsoft.NET.Sdk` with `RPF.Sdk`. Pres
 For a reusable library, change its SDK too, retain `UseWPF=true`, and use `OutputType=Library` or omit `OutputType`. [CompatibilityControls](../../samples/CompatibilityControls) demonstrates a separately compiled UserControl and theme dictionary referenced by [CompatibilityApp](../../samples/CompatibilityApp). The SDK adds the portable presentation and reactive packages to libraries; applications additionally receive rendering, window hosting and binary compatibility packages. A control library does not need its own native window assets.
 
 Inventory Windows-specific packages, interop and unsupported controls before portable deployment. An SDK swap cannot translate arbitrary Windows dependencies. Prefer rebuilding available library source through RPF. For precompiled WPF assemblies, the portable launcher uses an isolated assembly load context and presentation identity replacements. The [foundation candidate](../foundation-ownership.md) places real foundation types in canonical WindowsBase, preserves old RPF.WindowsBase routes through an unsigned shim, and makes Facade dependency-only; strict four-TFM builds and the fresh eight-package compile/reference/deps/publish graph pass. All 16 package runtimes, the unchanged 80-check legacy caller and all 16 SDK evaluations pass; actual main net10.0 WindowsBase build, 759/759 tests, bounded source/output context binding and mechanical source-only archive checks pass. Fresh independent archive review V2901 and scoped managed acceptance pass. The complete 22-package native release, Windows execution and full WPF parity remain pending. The BAML loader handles supported existing compiled resources and component connections. Earlier unchanged dependency-property control and genuine BAML fixtures retain their dated scope; arbitrary third-party assemblies and the complete BAML protocol are not covered. See [binary compatibility and assembly identity details](../architecture-and-compatibility.md#reusable-control-libraries-and-replacements).
-
-

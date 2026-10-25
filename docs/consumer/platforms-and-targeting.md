@@ -29,7 +29,7 @@ The generated portable process entry point returns the code requested through `A
 | Linux x64 / Arm64 | `linux-x64` / `linux-arm64` | Portable |
 | macOS Intel / Apple Silicon | `osx-x64` / `osx-arm64` | Portable |
 
-These are the six packaged native asset targets. Runtime tests on hosted runners validate those runner architectures; asset packaging alone does not establish execution on every architecture. Publish for one RID per distribution and test that distribution on its target OS. Native compilation for another RID also requires its toolchain; passing a RID is not a universal cross-compiler.
+These are the six desktop deployment targets. First-party runtime packages are managed; external engines and OS libraries still need compatible native dependencies. Runtime tests on hosted runners validate those runner architectures; asset packaging alone does not establish execution on every architecture. Publish for one RID per distribution and test that distribution on its target OS. Native compilation for another RID also requires its toolchain; passing a RID is not a universal cross-compiler.
 
 Visual Studio on Windows retains the Microsoft WPF designer for Windows-targeted projects. Visual Studio 2026 was checked with the window and reusable UserControl fixtures. Open `samples/RPF.Samples.slnx` after packaging. Linux/macOS developers can build and run with VS Code, Rider or another editor. Build once to generate XAML members for subsequent code completion. The repository supplies [Rider and VS Code portable preview plugins](designers-and-mobile.md). Their rendering covers the portable subset; preview updates are separate from application hot reload, which is not established here.
 

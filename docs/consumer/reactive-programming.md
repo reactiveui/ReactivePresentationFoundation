@@ -2,6 +2,8 @@
 
 [Consumer documentation](../../README.md) · [Guide index](README.md)
 
+Test counts and .NET 8–11 matrices below belong to the linked historical receipts. Current runtime targets are .NET 10 and 11; those receipts do not establish current-source suite totals or complete platform acceptance.
+
 ## Reactive properties, events and scheduling
 
 `RPF.Core` supplies `ReactiveProperty<T>` and `ReactivePropertyStore` as a composition primitive. Properties have a name, default value and optional validator. The store provides `GetValue`, `SetValue`, `ClearValue`, `HasLocalValue`, `ObserveValue` and `ObserveChanges`:

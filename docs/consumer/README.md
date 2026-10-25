@@ -1,5 +1,7 @@
 # RPF consumer guides
 
+See the [current-state overview](../current-state.md) and [full documentation index](../README.md). Start with [getting started](getting-started.md), [platforms](platforms-and-targeting.md) and [SDK options](sdk-and-packages.md) for the current managed .NET 10/11 source contract. The scoped receipts below describe their linked historical snapshots, including older .NET 8/9 and native Rust implementations; their test counts and package counts are not current release totals.
+
 The [FamilyTypefaceCollection guide](../family-typeface-collection.md) explains mutable face storage, equality-based lookup, copying and live enumeration. Its [validation record](../validation/family-typeface-collection-2026-10-18/README.md) retains passing portable and actual-main results, bounded source/output binding, and the shared archive status (`PASS, independent review V2955`). This scope supplies no public construction or FontFamily owner path.
 
 The [FontFamilyMap guide](../font-family-map.md) explains standalone Unicode ranges, language/target storage and scale validation. Its [validation record](../validation/font-family-map-2026-10-18/README.md) retains passing portable and actual-main results, bounded source/output binding, and the shared archive status (`PASS, independent review V2955`). Composite-font ownership and native font integration remain outside scope.
@@ -57,7 +59,7 @@ The [Application SessionEnding guide](../application-session-ending.md) and [acc
 | Guide | Contents |
 | --- | --- |
 | [Get started and migrate](getting-started.md) | Prerequisites, local/artifact package feeds, exact SDK versions, SDK-only app/control-library migration and binary limits |
-| [Platforms and targeting](platforms-and-targeting.md) | Native Windows/Portable rules, target OS, six desktop RIDs, .NET 8–11 and safe multi-TFM examples |
+| [Platforms and targeting](platforms-and-targeting.md) | Native Windows/Portable rules, target OS, six desktop RIDs, .NET 10/11 and safe multi-TFM examples |
 | [Linux popup scaling and local geometry](../wayland-popup-scaling.md) | Wayland local geometry, poll-scale epochs, nested popup lifetime, and bounded Linux validation |
 | [Build and publish](build-and-publish.md) | Running, per-RID publishing, framework-dependent/self-contained output and symbols |
 | [SDK and packages](sdk-and-packages.md) | Public SDK options, automatic dependency graph, central versions and vendor replacements |
@@ -171,7 +173,7 @@ Linux integrations can use the optional [D-Bus transport](../linux-dbus.md). The
 
 Use the supplied [brand assets](../../assets/branding/README.md) for headers and icons; retain their margins and choose the light/dark or monochrome variant for its surface.
 
-The latest [03:13 UTC hourly report](../validation/hourly-regression-2026-10-17-0313/report.md) records 2,884 passing tests and two successful headless samples after rebuilding eight consumers against the hash-guarded enum/CSV/Extensions composition. Its 1,021 pinned files remained unchanged; the failed Media.Rust build selection was never executed and is retained honestly. The [01:44 UTC report](../validation/hourly-regression-2026-10-17-0144/report.md), [23:56 UTC report](../validation/hourly-regression-2026-10-16-2356/report.md) and earlier hourly receipts remain preserved. The [external build report guide](../runtime-build-reports.md) separately records Windows/Linux solution, packaging and dashboard verification at its reported source, including the latest Windows checkout-path correction; external Servo engine failures remain open.
+The historical [03:13 UTC hourly report](../validation/hourly-regression-2026-10-17-0313/report.md) records 2,884 passing tests and two successful headless samples after rebuilding eight consumers against the hash-guarded enum/CSV/Extensions composition. Its 1,021 pinned files remained unchanged; the failed Media.Rust build selection was never executed and is retained honestly. The [01:44 UTC report](../validation/hourly-regression-2026-10-17-0144/report.md), [23:56 UTC report](../validation/hourly-regression-2026-10-16-2356/report.md) and earlier hourly receipts remain preserved. The [external build report guide](../runtime-build-reports.md) separately records Windows/Linux solution, packaging and dashboard verification at its reported source, including its Windows checkout-path correction. Those external-engine failures are historical; see the [24 October Fedora retest](../../validation/current/linux.md) for the later passing scoped Servo execution.
 
 [Data grid lengths](../data-grid-length.md) covers the value type, converter and bounded [17 October actual-assembly validation](../validation/data-grid-length-2026-10-17/README.md); it does not establish DataGrid control implementation.
 

@@ -16,7 +16,7 @@ Only the browser needs a separately deployed native engine. Media decoding depen
 
 ## Browser
 
-Deploy the external engine and its dependencies separately. Set `RPF_SERVO_ENGINE_PATH` to its absolute shared-library path. The provider composes a managed C# bridge directly with the external engine; a separate `rpf_servo` adapter shared library is not required. The current engine is Linux x64; compiling the managed provider for another RID does not establish engine execution on that RID. Dispose sessions and call `ServoBrowserSession.ShutdownCurrentThreadRuntime()` on their owner thread before it exits. Historical adapter migration evidence is recorded in [the migration report](../rust-native-aot-migration.md).
+Deploy the external engine and its dependencies separately. Set `RPF_SERVO_ENGINE_PATH` to its absolute shared-library path. The provider composes a managed C# bridge directly with the external engine; a separate `rpf_servo` adapter shared library is not required. The recorded genuine-engine execution is Linux x64; compiling the managed provider for another RID does not establish engine execution on that RID. Dispose sessions and call `ServoBrowserSession.ShutdownCurrentThreadRuntime()` on their owner thread before it exits. Historical adapter migration evidence is recorded in [the migration report](../rust-native-aot-migration.md).
 
 The [browser compatibility assessment](../browser-compatibility.md), [provider package](../../src/RPF.Browser.Servo/README.md) and [backend guide](../browser-backend.md) cover navigation/history, tabs and visible views, `InvokeScript`, pointer/keyboard input, controls over browser content, software WebGL/WebAudio and native popup adoption. Portable alert/confirm/prompt callbacks permit owner-thread responses; no default graphical dialog is supplied. Portable `Document`, non-null `ObjectForScripting`, complete dialog and security/failure behavior remain incomplete. Native WPF retains its COM/ActiveX browser behavior.
 
@@ -47,7 +47,7 @@ The [SDK native asset target](../../src/RPF.Sdk/Sdk/DesktopNativeAssets.targets)
 </ItemGroup>
 ```
 
-These absolute paths and the dependency filename are examples; supply real platform-specific inputs. The root has direct RID subdirectories, and files from `RPFOptionalNativeDependency` items are copied beside the application. Media and Viewport3D need no entries here.
+These absolute paths and the dependency filename are examples; supply real platform-specific inputs. The root has direct RID subdirectories. The current target does not populate an engine file list automatically: explicitly include the engine itself and all needed shared libraries through `RPFOptionalNativeDependency`, or deploy them separately. Files from those items are copied beside the application. Media and Viewport3D need no entries here.
 
 The SDK copies enabled engine files/dependencies to build/publish output and copies configuration-specific notices/provenance under `licenses/optional-native`. It requires an explicit supported desktop RID, a nonempty notices tree and existing input files (`RPF0100`–`RPF0103`). These checks do not verify arbitrary supplied engine ABI/platform behavior. Deploy and validate all actual transitive dependencies on the target machine.
 
