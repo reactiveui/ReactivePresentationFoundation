@@ -9,6 +9,57 @@ public partial class DependencyObject
     /// <summary>Gets whether this thread has any effective-value attempt to invalidate.</summary>
     internal static bool HasActiveValuePublication => _activePublicationPhase is not null;
 
+    /// <summary>Reads an accepted animation output without invoking a timeline.</summary>
+    /// <param name="property">The animated property.</param>
+    /// <param name="value">The accepted uncoerced output.</param>
+    /// <returns>Whether a live animation owns a cached output.</returns>
+    internal virtual bool TryReadAnimationOutput(DependencyProperty property, out object? value)
+    {
+        value = null;
+        return false;
+    }
+
+    /// <summary>Promotes an evaluated animation output at acceptance.</summary>
+    /// <param name="property">The animated property.</param>
+    /// <param name="identity">The exact evaluated animation storage.</param>
+    /// <param name="value">The evaluated output.</param>
+    /// <param name="producesValue">Whether active animation contributes the output.</param>
+    internal virtual void AcceptAnimationOutput(DependencyProperty property, object identity, object? value, bool producesValue)
+    {
+    }
+
+    /// <summary>Stages an animation output under its exact lexical authority.</summary>
+    /// <param name="property">The animated property.</param>
+    /// <param name="identity">The exact evaluated animation storage.</param>
+    /// <param name="value">The evaluated output.</param>
+    /// <param name="producesValue">Whether active animation contributes the output.</param>
+    internal void StageAnimationOutput(DependencyProperty property, object identity, object? value, bool producesValue)
+    {
+        for (var phase = _activePublicationPhase; phase is not null; phase = phase.Previous)
+        {
+            if (phase.IsOwnedBy(this, property))
+            {
+                phase.AnimationIdentity = identity;
+                phase.AnimationOutput = value;
+                phase.AnimationProducesValue = producesValue;
+                return;
+            }
+        }
+    }
+
+    /// <summary>Reads the accepted constrained base without its animation output.</summary>
+    /// <param name="property">The animated property.</param>
+    /// <returns>The accepted current or constrained base.</returns>
+    internal object? ReadAnimationBaseValue(DependencyProperty property)
+    {
+        if (ReadCurrentValueModifier(property) is { } modifier)
+        {
+            return modifier.Coerced is { } coerced ? coerced.Value : ReadCurrentValueBase(property, modifier);
+        }
+
+        return GetBaseValue(property);
+    }
+
     /// <summary>Begins one opaque animation attempt without an additional token allocation.</summary>
     /// <param name="property">The animated identity.</param>
     /// <returns>The exact lexical phase.</returns>
@@ -83,6 +134,7 @@ public partial class DependencyObject
         }
 
         InvalidateInheritedValueRequest(property);
+        phase.ConsumesAnimationCurrent = true;
         RefreshEffectiveValue(property, phase);
     }
 

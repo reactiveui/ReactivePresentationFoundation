@@ -82,7 +82,8 @@ public partial class DependencyObject
             return;
         }
 
-        candidate.HasCurrent = candidate.OwnsCurrentInput && !candidate.InvalidatesCurrent && !candidate.Coerced && !Equals(candidate.RawBase, value);
+        candidate.HasCurrent = candidate.OwnsCurrentInput && !candidate.CompletesPendingDefault && !candidate.InvalidatesCurrent && !candidate.Coerced &&
+            !Equals(candidate.UsesAnimationOutput ? candidate.UnmodifiedEffective : candidate.RawBase, value);
         phase.IsPreparingCandidate = false;
     }
 
@@ -165,6 +166,7 @@ public partial class DependencyObject
             Origin = ReadCurrentValueOrigin(property),
             InvalidatesCurrent = invalidate,
             Source = CaptureCurrentValueSource(),
+            HasCurrentInput = validate,
         };
         phase.Candidate = candidate;
         phase.IsPreparingCandidate = false;
@@ -185,6 +187,8 @@ public partial class DependencyObject
                 value = PrepareRecoercionInput(property, candidate);
             }
 
+            PrepareCachedAnimationInput(property, candidate, recoerce);
+
             var previous = ReadCandidatePrevious(property, phase, candidate);
             UpdateEffectiveValue(property, value, previous, new(Phase: phase));
         }
@@ -194,6 +198,28 @@ public partial class DependencyObject
             phase.IsPreparingCandidate = false;
             ReleaseLocalExpression(candidate.RetiredExpression);
         }
+    }
+
+    /// <summary>Selects the accepted animation slot for current assignment and recoercion.</summary>
+    /// <param name="property">The animated property.</param>
+    /// <param name="candidate">The admitted mutation.</param>
+    /// <param name="recoerce">Whether an accepted current input may participate.</param>
+    private void PrepareCachedAnimationInput(DependencyProperty property, EffectiveValueCandidate candidate, bool recoerce)
+    {
+        if (!candidate.IsCurrent || candidate.InvalidatesCurrent || !TryReadAnimationOutput(property, out var animated))
+        {
+            return;
+        }
+
+        candidate.UsesAnimationOutput = true;
+        candidate.UnmodifiedEffective = animated;
+        if (!recoerce)
+        {
+            return;
+        }
+
+        candidate.HasCurrentInput = ReadCurrentValueModifier(property) is { Coerced: null } selected &&
+            (selected.Entry?.HasCurrent ?? true);
     }
 
     /// <summary>Resolves recoercion input inside the admitted lifetime.</summary>
@@ -258,9 +284,11 @@ public partial class DependencyObject
     /// <param name="phase">The exact lexical publication.</param>
     private void AcceptEffectiveEntry(DependencyProperty property, object? value, ValuePublicationPhase? phase)
     {
+        AcceptPreparedAnimation(property, phase);
+
         if (phase?.Candidate is not { } candidate)
         {
-            UpdateAcceptedEntryCache(property, value);
+            AcceptIndependentEffectiveCache(property, value, phase);
             return;
         }
 
@@ -299,6 +327,34 @@ public partial class DependencyObject
         InvalidateOlderValuePublications(property, phase);
     }
 
+    /// <summary>Accepts independent animated metadata composition without changing expression preparation authority.</summary>
+    /// <param name="property">The accepted property.</param>
+    /// <param name="value">The accepted effective value.</param>
+    /// <param name="phase">The exact accepting publication.</param>
+    private void AcceptIndependentEffectiveCache(DependencyProperty property, object? value, ValuePublicationPhase? phase)
+    {
+        var origin = ReadCurrentValueOrigin(property);
+        if (phase is not { AnimationIdentity: not null, HasAnimationCoercion: true } || IsSealed ||
+            !TryReadKnownRawBase(property, origin, out var raw, out var expression))
+        {
+            UpdateAcceptedEntryCache(property, value);
+            return;
+        }
+
+        var storage = CreateAcceptanceStorage(false);
+        var old = storage.CurrentValues.GetValueOrDefault(property);
+        var entry = new EffectiveValueEntry(storage.NextSequence(), origin, expression, raw, null, false, value);
+        storage.AcceptedEntries[property] = entry;
+        storage.CurrentValues[property] = new(entry.Sequence, raw, null, origin)
+        {
+            HasCurrentValue = true,
+            Entry = entry,
+            Coerced = new(null, value),
+        };
+        RetireEffectiveEntry(old);
+        _localValues = storage;
+    }
+
     /// <summary>Publishes fully built snapshots while mutable acceptance retains its existing direct-store path.</summary>
     /// <param name="storage">The prepared raw and modifier storage.</param>
     /// <param name="frozen">The optional replacement immutable effective snapshot.</param>
@@ -314,6 +370,80 @@ public partial class DependencyObject
         Volatile.Write(ref _frozenValues, frozen);
         Volatile.Write(ref _localValues, storage);
         Volatile.Write(ref _storedProperties, stored);
+    }
+
+    /// <summary>Consumes a clock-replaced override while preserving its raw source.</summary>
+    /// <param name="property">The animated property.</param>
+    private void ConsumeAnimationCurrent(DependencyProperty property)
+    {
+        if (_localValues is not CurrentValueStorage storage || ReadCurrentValueModifier(property) is not { } modifier)
+        {
+            return;
+        }
+
+        if (modifier.Entry is { } entry)
+        {
+            storage.AcceptedEntries[property] = entry with { Current = null, HasCurrent = false };
+        }
+
+        _ = storage.CurrentValues.Remove(property);
+        RetireEffectiveEntry(modifier);
+    }
+
+    /// <summary>Promotes a staged output and consumes only an accepted clock refresh's current input.</summary>
+    /// <param name="property">The animated property.</param>
+    /// <param name="phase">The accepting lexical authority.</param>
+    private void AcceptPreparedAnimation(DependencyProperty property, ValuePublicationPhase? phase)
+    {
+        if (phase?.AnimationIdentity is { } animationIdentity)
+        {
+            AcceptAnimationOutput(property, animationIdentity, phase.AnimationOutput, phase.AnimationProducesValue);
+        }
+
+        if (phase?.ConsumesAnimationCurrent != true)
+        {
+            return;
+        }
+
+        ConsumeAnimationCurrent(property);
+    }
+
+    /// <summary>Uses a cached animation slot for current operations, evaluating other extensions normally.</summary>
+    /// <param name="property">The property.</param>
+    /// <param name="input">The ordinary extension input.</param>
+    /// <param name="phase">The exact publication.</param>
+    /// <returns>The input selected above animation and below metadata coercion.</returns>
+    private object? PrepareAnimationInput(DependencyProperty property, object? input, ValuePublicationPhase? phase)
+    {
+        if (phase?.Candidate is not { UsesAnimationOutput: true } candidate)
+        {
+            return EvaluateEffectiveValue(property, input);
+        }
+
+        return candidate.OwnsCurrentInput && !candidate.InvalidatesCurrent ? candidate.CurrentInput : candidate.UnmodifiedEffective;
+    }
+
+    /// <summary>Tracks metadata coercion above a clock refresh without granting setter admission privileges.</summary>
+    /// <param name="property">The animated property.</param>
+    /// <param name="raw">The resolved raw source.</param>
+    /// <param name="phase">The clock refresh authority.</param>
+    private void PrepareAnimationRefreshCandidate(DependencyProperty property, object? raw, ValuePublicationPhase? phase)
+    {
+        if (phase is not { ConsumesAnimationCurrent: true, Candidate: null })
+        {
+            return;
+        }
+
+        phase.Candidate = new(true, raw)
+        {
+            RawBase = raw,
+            CompletesPendingDefault = true,
+            IsAnimationRefresh = true,
+            HadLocalSource = _localValues?.ContainsKey(property) == true,
+            LocalSource = _localValues?.GetValueOrDefault(property),
+            Origin = ReadCurrentValueOrigin(property),
+            Source = CaptureCurrentValueSource(),
+        };
     }
 
     /// <summary>Updates a retained raw composition's actual cache after an independently owned effective publication.</summary>
@@ -385,6 +515,7 @@ public partial class DependencyObject
         using var phase = BeginValuePublication(property, LocalExpressionPublication);
         var candidate = new EffectiveValueCandidate(true, raw)
         {
+            CompletesPendingDefault = true,
             RawBase = raw,
             HadLocalSource = true,
             LocalSource = expression,
@@ -692,6 +823,11 @@ public partial class DependencyObject
     /// <returns>The actual selected animation input.</returns>
     private object? PrepareEffectiveInput(DependencyProperty property, object? value, in ValuePublication publication, bool template)
     {
+        if (publication.Phase?.ConsumesAnimationCurrent == true)
+        {
+            return value;
+        }
+
         if (publication.Phase?.Candidate is not null)
         {
             return publication.Phase.Candidate.CurrentInput;
@@ -711,7 +847,7 @@ public partial class DependencyObject
         object? value;
         try
         {
-            if (phase?.Candidate is not null)
+            if (phase?.Candidate is { IsAnimationRefresh: false })
             {
                 phase.IsPreparingCandidate = true;
             }
@@ -735,6 +871,10 @@ public partial class DependencyObject
                 value = previous;
             }
         }
+        else if (phase?.AnimationIdentity is not null)
+        {
+            phase.HasAnimationCoercion = !Equals(input, value);
+        }
 
         return value;
     }
@@ -751,7 +891,22 @@ public partial class DependencyObject
         internal bool InvalidatesCurrent { get; set; }
 
         /// <summary>Gets whether a genuine accepted current input participates in this preparation.</summary>
-        internal bool OwnsCurrentInput => IsCurrent || PreservesNewerCurrent;
+        internal bool OwnsCurrentInput => (UsesAnimationOutput ? HasCurrentInput : IsCurrent) || PreservesNewerCurrent;
+
+        /// <summary>Gets or sets whether this is initial raw binding completion.</summary>
+        internal bool CompletesPendingDefault { get; set; }
+
+        /// <summary>Gets or sets whether a clock refresh owns metadata composition without setter admission.</summary>
+        internal bool IsAnimationRefresh { get; set; }
+
+        /// <summary>Gets or sets whether an actual current assignment participates above animation.</summary>
+        internal bool HasCurrentInput { get; set; }
+
+        /// <summary>Gets or sets whether an accepted animation slot supplies the unmodified input.</summary>
+        internal bool UsesAnimationOutput { get; set; }
+
+        /// <summary>Gets or sets the accepted animation output before current and coercion.</summary>
+        internal object? UnmodifiedEffective { get; set; }
 
         /// <summary>Gets or sets the actual selected current input independently of raw proposal ownership.</summary>
         internal object? CurrentInput { get; set; } = proposal;

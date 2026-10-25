@@ -8,8 +8,14 @@ namespace RPF.Presentation.Tests;
 /// <summary>Provides real protected hooks, logical snapshots and callback observations.</summary>
 public sealed partial class ContentControlLogicalOwnershipTests
 {
-    /// <summary>The bounded independent layout extent.</summary>
-    private static readonly Size Available = new(80, 60);
+    /// <summary>The independent layout width.</summary>
+    private const double LayoutWidth = 80;
+
+    /// <summary>The independent layout height.</summary>
+    private const double LayoutHeight = 60;
+
+    /// <summary>Gets the bounded independent layout extent.</summary>
+    private static Size Available => new(LayoutWidth, LayoutHeight);
 
     /// <summary>Creates ordinary controls with the same independent hook observations.</summary>
     /// <param name="userControl">Whether to exercise the inherited UserControl hook.</param>

@@ -847,7 +847,9 @@ public partial class DependencyObject : DispatcherObject
         VerifyMutationAccess();
         InvalidateExpressionValueRequest(property, ExpressionValuePriority.Local, false);
         InvalidateInheritedValueRequest(property);
-        RefreshEffectiveValue(property);
+        using var phase = BeginValuePublication(property);
+        phase.ConsumesAnimationCurrent = TryReadAnimationOutput(property, out _);
+        RefreshEffectiveValue(property, phase);
     }
 
     /// <summary>Validates writes separately from potentially free-threaded reads.</summary>

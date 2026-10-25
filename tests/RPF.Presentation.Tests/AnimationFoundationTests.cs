@@ -194,7 +194,7 @@ public sealed class AnimationFoundationTests
         });
     }
 
-    /// <summary>Coercion constrains animated output without changing its base value.</summary>
+    /// <summary>Animation base queries retain metadata coercion until the clock is removed.</summary>
     [Test]
     public void CoercionRunsAfterAnimationAndRestoresBase()
     {
@@ -205,7 +205,7 @@ public sealed class AnimationFoundationTests
             owner.BeginAnimation(Owner.LimitedProperty, new DoubleAnimation(0, AnimationEndpoint, Seconds(1)));
             Advance(time, dispatcher, ThreeQuarterIterationMilliseconds);
             Equal((double)owner.GetValue(Owner.LimitedProperty)!, CoercionLimit, "Coercion must cap the animated value.");
-            Equal((double)owner.GetAnimationBaseValue(Owner.LimitedProperty)!, UpdatedBaseValue, "The base must bypass animation and coercion.");
+            Equal((double)owner.GetAnimationBaseValue(Owner.LimitedProperty)!, CoercionLimit, "The animation base must retain metadata coercion.");
             owner.BeginAnimation(Owner.LimitedProperty, null);
             Equal((double)owner.GetValue(Owner.LimitedProperty)!, UpdatedBaseValue, "Removal must restore the base through coercion.");
         });

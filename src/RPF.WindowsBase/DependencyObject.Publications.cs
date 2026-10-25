@@ -376,8 +376,9 @@ public partial class DependencyObject
             return false;
         }
 
+        PrepareAnimationRefreshCandidate(property, value, publication.Phase);
         var modified = PrepareEffectiveInput(property, value, publication, template);
-        value = EvaluateEffectiveValue(property, modified);
+        value = PrepareAnimationInput(property, modified, publication.Phase);
         if (!CanPublishValue(property, publication))
         {
             return false;
@@ -441,6 +442,21 @@ public partial class DependencyObject
         /// <summary>Gets or sets whether generic coercion preparation may complete after nested acceptance.</summary>
         internal bool IsPreparingCandidate { get; set; }
 
+        /// <summary>Gets or sets the animation storage awaiting acceptance.</summary>
+        internal object? AnimationIdentity { get; set; }
+
+        /// <summary>Gets or sets the evaluated animation output awaiting acceptance.</summary>
+        internal object? AnimationOutput { get; set; }
+
+        /// <summary>Gets or sets whether the evaluated animation actively contributes a value.</summary>
+        internal bool AnimationProducesValue { get; set; }
+
+        /// <summary>Gets or sets whether metadata constrained a noncandidate animated publication.</summary>
+        internal bool HasAnimationCoercion { get; set; }
+
+        /// <summary>Gets or sets whether this clock refresh consumes current ownership.</summary>
+        internal bool ConsumesAnimationCurrent { get; set; }
+
         /// <summary>Gets or sets whether an actual cache initialization, rather than a raw mutation, is accepting.</summary>
         internal bool IsStorageInitialization { get; set; }
 
@@ -468,6 +484,8 @@ public partial class DependencyObject
             Property = null;
             Previous = null;
             PublishedReference = null;
+            AnimationIdentity = null;
+            AnimationOutput = null;
         }
 
         /// <summary>Copies only callback-free source certificate scalars into the transient producer.</summary>

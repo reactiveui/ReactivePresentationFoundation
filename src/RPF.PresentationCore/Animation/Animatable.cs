@@ -140,7 +140,32 @@ public abstract class Animatable : Freezable, IAnimatable
     {
         ArgumentNullException.ThrowIfNull(dp);
         ReadPreamble();
-        return GetBaseValue(dp);
+        return ReadAnimationBaseValue(dp);
+    }
+
+    /// <inheritdoc/>
+    internal override bool TryReadAnimationOutput(DependencyProperty property, out object? value)
+    {
+        if (_animations.TryGetValue(property, out var storage) && storage.HasOutput)
+        {
+            value = storage.Output;
+            return true;
+        }
+
+        value = null;
+        return false;
+    }
+
+    /// <inheritdoc/>
+    internal override void AcceptAnimationOutput(DependencyProperty property, object identity, object? value, bool producesValue)
+    {
+        if (!_animations.TryGetValue(property, out var storage) || !ReferenceEquals(storage, identity))
+        {
+            return;
+        }
+
+        storage.Output = value;
+        storage.HasOutput = producesValue;
     }
 
     /// <inheritdoc/>
@@ -183,6 +208,8 @@ public abstract class Animatable : Freezable, IAnimatable
                 throw new InvalidOperationException("The animation produced an invalid property value.");
             }
         }
+
+        StageAnimationOutput(dependencyProperty, storage, value, producesValue);
 
         return producesValue ? value : baseValue;
     }
@@ -535,6 +562,12 @@ public abstract class Animatable : Freezable, IAnimatable
     /// <param name="origin">The seek origin or preserved animation origin.</param>
     private sealed class AnimationStorage(object? origin)
     {
+        /// <summary>Gets or sets whether an effective publication accepted an output.</summary>
+        internal bool HasOutput { get; set; }
+
+        /// <summary>Gets or sets the accepted output before current and metadata coercion.</summary>
+        internal object? Output { get; set; }
+
         /// <summary>Gets the preserved origin captured at handoff.</summary>
         internal object? Origin { get; } = origin;
 

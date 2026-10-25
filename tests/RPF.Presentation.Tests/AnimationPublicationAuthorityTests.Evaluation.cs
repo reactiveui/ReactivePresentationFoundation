@@ -21,7 +21,7 @@ public sealed partial class AnimationPublicationAuthorityTests
         var other = new Owner();
         owner.ApplyAnimationClock(Owner.ValueProperty, Clock(OldValue));
         SetValueHook(() => ApplyNestedComposition(owner, other, mode));
-        owner.CoerceValue(Owner.ValueProperty);
+        owner.InvalidateProperty(Owner.ValueProperty);
         Check(Equal(owner.Value, mode == "accepted" ? NewValue : OldValue), "Only an accepted matching producer must stop the outer enumeration.");
     });
 
@@ -48,7 +48,7 @@ public sealed partial class AnimationPublicationAuthorityTests
                 throw new ProbeFailure();
             });
         });
-        owner.CoerceValue(Owner.ValueProperty);
+        owner.InvalidateProperty(Owner.ValueProperty);
         Check(Equal(owner.Value, remove ? BaseValue : NewValue), "An obsolete chain must stop before the next detached custom callback.");
     });
 
@@ -74,7 +74,7 @@ public sealed partial class AnimationPublicationAuthorityTests
 
             return reject;
         }));
-        owner.CoerceValue(ValidatedOwner.ValueProperty);
+        owner.InvalidateProperty(ValidatedOwner.ValueProperty);
         Check(Equal(owner.Value, reject ? OldValue : NewValue), "An obsolete false validation result must not throw over an accepted inner producer.");
     });
 
@@ -89,7 +89,7 @@ public sealed partial class AnimationPublicationAuthorityTests
             owner.ApplyAnimationClock(Owner.ValueProperty, Clock(NewValue));
             throw new ProbeFailure();
         });
-        Expect<ProbeFailure>(() => owner.CoerceValue(Owner.ValueProperty));
+        Expect<ProbeFailure>(() => owner.InvalidateProperty(Owner.ValueProperty));
         Check(Equal(owner.Value, NewValue), "An original callback failure must preserve the accepted inner producer.");
     });
 

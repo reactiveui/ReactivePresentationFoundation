@@ -136,20 +136,20 @@ public sealed partial class AnimationPublicationAuthorityTests
         owner.CoerceValue(Owner.ValueProperty);
         var acceptedProgress = clock.CurrentProgress is { } progress && Equal(progress, HalfProgress);
         Check(!Equal(owner.Value, OuterSentinel) && notifications == 0 && acceptedProgress, "Accepted timing must precede the absent time notification.");
-        owner.CoerceValue(Owner.ValueProperty);
-        Check(Equal(owner.Value, HalfValue), "Explicit refresh must read the already accepted timing state.");
+        owner.InvalidateProperty(Owner.ValueProperty);
+        Check(Equal(owner.Value, HalfValue), "Invalidation must evaluate the already accepted timing state.");
     });
 
-    /// <summary>Animation overlays do not retire accepted current modifiers.</summary>
+    /// <summary>Animation attachment consumes a preexisting current modifier.</summary>
     [Test]
-    public void RemovingAnimationRevealsAcceptedCurrentValue() => Run(static () =>
+    public void RemovingAnimationRestoresBaseAfterConsumingCurrentValue() => Run(static () =>
     {
         var owner = new Owner();
         owner.SetCurrentValue(Owner.ValueProperty, InnerValue);
         owner.ApplyAnimationClock(Owner.ValueProperty, Clock(NewValue));
         Check(Equal(owner.Value, NewValue), "Animation must remain above current.");
         owner.BeginAnimation(Owner.ValueProperty, null);
-        Check(Equal(owner.Value, InnerValue), "Removing animation must preserve accepted current.");
+        Check(Equal(owner.Value, BaseValue), "Removing animation must restore the raw base after consuming current.");
     });
 
     /// <summary>A callback that freezes a previously unanimated owner must prevent late attachment.</summary>
