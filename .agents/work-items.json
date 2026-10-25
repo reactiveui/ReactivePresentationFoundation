@@ -170,14 +170,19 @@
         "src/RPF.WindowsBase/Expression.cs",
         "src/RPF.PresentationFramework/BindingExpression.cs",
         "src/RPF.PresentationCore/Animation/Animatable",
-        "tests/RPF.Media.Tests/Animation"
+        "tests/RPF.Media.Tests/Animation",
+        "src/RPF.PresentationCore/Animation/Clock",
+        "src/RPF.PresentationCore/Animation/AnimationScheduler.cs",
+        "src/RPF.PresentationCore/Animation/Timeline.cs",
+        "tests/RPF.Media.Tests/MediaClockBindingTests.cs",
+        "tests/RPF.Media.Tests/MediaControlsTests.cs"
       ],
       "lastCheckpoint": {
-        "commit": "19d8f44ae05df422fdd7156cd7fabbdac56e8031",
-        "summary": "Implemented native-calibrated accepted animation output caching, current/coercion composition and expression-transfer constrained bases with retained raw identity.",
-        "tests": "Strict Release solution builds Windows/Fedora zero warnings/errors. Relevant Windows tests13678pass0fail2Linux-onlyskip; Fedora13680pass0fail0skip, bothTFMs. Focused20each includes binding getter defaults. Public360value/base/local rows equalnative on Windowsmanaged10/11 andFedora managed/AOT10/11. Type/method/field metadataWB1457 PC9257 PF5389 unchanged perTFM. Native33/final86 archived members SHA256 readbackverified; peerreview no concrete defect; scopedstyle passed with workspace loading warnings. NativeAOT retains four IL2104 assembly warnings; fullcoverage and callbacktrace limits documented.",
-        "nextActions": "Next fix native initial animation callback timing/counts and custom AnimationClock time override dispatch; obtain exact native stage controls before changing clock startup. Preserve accepted cache semantics and public API. Expand NativeAOT trim diagnostics rather than suppress IL2104. Continue type-based DP equality, FE pending binding ownership, plain DO child notifications/foreign visual ArgumentException, captured-metadata dispatch292/equality, exact DependencyPropertyHelper293, broad API295, pointer/serialization/rendering and full NativeAOT parity. WSL now boots Fedora45 with VirtioProxy fallback; strict solution and private KDE/X11/DBus runtime gates passed. Overall objective remains incomplete.",
-        "recordedUtc": "2026-10-25T17:52:22.1983420\u002B00:00",
+        "commit": "60151d7067f52656b3e1e2a625bfb1f6ab954783",
+        "summary": "Implemented native-calibrated queued clock startup and controller publication, request-ordered removal completion coalescing, and actual replacement snapshot origins; preserved the public/protected surface and corrected timing fixtures without weakening their assertions.",
+        "tests": "Implementation 60151d7067f52656b3e1e2a625bfb1f6ab954783 is GitHub-signed and verified. Strict Windows/Fedora Release solution builds: zero warnings/errors on both TFMs. Windows full driver: 17,151 passed, zero failed, 30 expected skips, 17,181 total, 43 modules (15m24.771s). Fedora: 17,143 passed, zero failed, 22 expected skips, 17,165 total, 41 modules. All portable/native app routes passed five checks each. Core cohorts: Windows 13,776 passed plus two Linux-only skips; Fedora 13,778 passed without skips. Per-target focused controller/media/Skia counts: 64/112/408 passed. All 34 C# sources and the oracle program match byte-for-byte across OSes. All 360 public value/base/local/callback observations match native in six managed/AOT configurations; 9,257 PresentationCore visible metadata records remain unchanged. Each OS has 39 validated package identities and four matching current assembly members. All 54 native and 142 final archive members passed SHA-256 readback. Fresh MTP Clock line coverage is 376/396; Animatable is 172/190; added executable line coverage is 123/124. Scoped styles passed. Four IL2104 assembly warnings remain. Earlier instrumented Windows probe exit cancellations are retained without an isolated cause; three controlled repeats and all final routes passed unchanged deadlines. Evidence: docs/compatibility-receipts/decorations215/clock297/.",
+        "nextActions": "Add native-backed pending replacement removal coverage for uncovered SnapshotOwner cleanup; capture a live shutdown stack if instrumented Windows probe exit cancellations recur under the controlled driver; finish DependencyProperty equality/value-source and descriptor contracts, pending FrameworkElement expression ownership, plain DependencyObject child notifications, foreign visual exception behavior, captured-metadata dispatch/equality, broader exact native API audits, pointer/serialization/rendering and remaining Native AOT reflection/trimming diagnostics. Keep this work item partial; current metadata and oracle cohorts do not certify full WPF or Native AOT support.",
+        "recordedUtc": "2026-10-25T21:29:29.0977191\u002B00:00",
         "owner": "codex-animation296-f05e66cea8bb45ea86bb0e491f688cf8"
       }
     },
