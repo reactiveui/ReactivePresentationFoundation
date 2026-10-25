@@ -33,6 +33,9 @@ public class Expression
     /// <summary>Gets whether an unresolved local result selects metadata default instead of lower layers.</summary>
     internal virtual bool UnsetUsesDefault => false;
 
+    /// <summary>Gets whether a newly attached expression selects an uncoerced fresh fallback until its first transfer completes.</summary>
+    internal virtual bool UsesInitialPendingDefault => false;
+
     /// <summary>Gets whether the expression has retired its owned subscriptions.</summary>
     internal bool IsDetached { get; private set; }
 

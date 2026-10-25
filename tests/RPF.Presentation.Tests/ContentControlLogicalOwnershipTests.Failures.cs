@@ -6,6 +6,21 @@ namespace RPF.Presentation.Tests;
 /// <summary>Separates committed content, actual logical ownership and independent error cleanup.</summary>
 public sealed partial class ContentControlLogicalOwnershipTests
 {
+    /// <summary>Foreign visual content transfers logical ownership before any visual template work.</summary>
+    /// <returns>The captured asynchronous assertions.</returns>
+    [Test]
+    public async Task ForeignFrameworkElementAdoptionDoesNotThrowBeforeLayout()
+    {
+        var foreignOwner = new ContentControl();
+        var child = new FrameworkElement();
+        foreignOwner.Content = child;
+        var owner = new ObservedContent();
+        var error = Capture(() => owner.Content = child);
+        await Assert.That(error).IsNull();
+        await Assert.That(ReferenceEquals(child.Parent, owner) && ReferenceEquals(owner.Content, child)).IsTrue();
+        await Assert.That(ReferenceEquals(foreignOwner.Content, child) && IsSingle(owner.Read(), child)).IsTrue();
+    }
+
     /// <summary>An early storage observer failure cannot skip current logical, physical or initialization completion.</summary>
     /// <returns>The captured asynchronous assertions.</returns>
     [Test]
@@ -38,10 +53,10 @@ public sealed partial class ContentControlLogicalOwnershipTests
         await Assert.That(originalSite).IsTrue();
     }
 
-    /// <summary>A failed old-child removal does not skip the independent new-child adoption and callback.</summary>
+    /// <summary>A failed old-child removal stops the supplied base transition before new-child adoption.</summary>
     /// <returns>The captured asynchronous assertions.</returns>
     [Test]
-    public async Task LogicalDetachFailureDoesNotSkipIndependentNewChildPublication()
+    public async Task LogicalDetachFailureStopsNewChildAdoption()
     {
         var owner = new ObservedContent();
         var previous = new ContentNode();
@@ -62,18 +77,36 @@ public sealed partial class ContentControlLogicalOwnershipTests
         };
         next.ParentChanged = () => ThrowFailure(secondary);
         var actual = Capture(() => owner.Content = next);
-        var current = previous.Parent is null && ReferenceEquals(next.Parent, owner) && IsSingle(owner.Read(), next);
+        var current = previous.Parent is null && next.Parent is null && IsSingle(owner.Read(), next);
         var newPublished = next.ParentChanges;
         await Assert.That(actual).IsSameReferenceAs(first);
         await Assert.That(coherent.Value).IsEqualTo(1);
         await Assert.That(current).IsTrue();
-        await Assert.That(newPublished).IsEqualTo(1);
+        await Assert.That(newPublished).IsEqualTo(0);
     }
 
-    /// <summary>Foreign logical ownership is compared by identity and rejection does not retire the actual old member.</summary>
+    /// <summary>A public inherited context callback preserves the native partial detach result.</summary>
     /// <returns>The captured asynchronous assertions.</returns>
     [Test]
-    public async Task ForeignLogicalOwnerCannotLoseItsChild()
+    public async Task DataContextDetachFailureLeavesNewContentUnparented()
+    {
+        var owner = new ObservedContent { DataContext = new(), ContentTemplate = new() };
+        var previous = new FrameworkElement();
+        var next = new FrameworkElement();
+        owner.Content = previous;
+        var expected = new InvalidOperationException("detach context callback");
+        previous.DataContextChanged += (_, _) => ThrowFailure(expected);
+        var actual = Capture(() => owner.Content = next);
+        await Assert.That(actual).IsSameReferenceAs(expected);
+        await Assert.That(previous.Parent is null && next.Parent is null).IsTrue();
+        await Assert.That(ReferenceEquals(owner.Content, next) && IsSingle(owner.Read(), next)).IsTrue();
+        await Assert.That(owner.ReadLocalValue(ContentControl.ContentProperty)).IsSameReferenceAs(next);
+    }
+
+    /// <summary>Content adoption transfers a foreign logical parent while the former owner's content remains.</summary>
+    /// <returns>The captured asynchronous assertions.</returns>
+    [Test]
+    public async Task ForeignLogicalOwnerTransfersItsChildWithoutChangingItsContent()
     {
         var foreignOwner = new ContentControl();
         var foreign = new ContentNode();
@@ -82,26 +115,26 @@ public sealed partial class ContentControlLogicalOwnershipTests
         var previous = new ContentNode();
         owner.Content = previous;
         var actual = Capture(() => owner.Content = foreign);
-        var notStolen = ReferenceEquals(foreign.Parent, foreignOwner) && ReferenceEquals(previous.Parent, owner);
-        var actualMember = IsSingle(owner.Read(), previous);
+        var transferred = ReferenceEquals(foreign.Parent, owner) && previous.Parent is null && ReferenceEquals(foreignOwner.Content, foreign);
+        var actualMember = IsSingle(owner.Read(), foreign);
         owner.Content = null;
-        var repaired = previous.Parent is null && ReferenceEquals(foreign.Parent, foreignOwner) && owner.Read().Length == 0;
-        await Assert.That(actual is InvalidOperationException).IsTrue();
-        await Assert.That(notStolen && actualMember).IsTrue();
+        var repaired = previous.Parent is null && foreign.Parent is null && owner.Read().Length == 0;
+        await Assert.That(actual).IsNull();
+        await Assert.That(transferred && actualMember).IsTrue();
         await Assert.That(repaired).IsTrue();
     }
 
-    /// <summary>A cyclic post-commit candidate cannot detach the actual member or parent the owner to itself.</summary>
+    /// <summary>A cyclic candidate retires the old child before rejecting self attachment.</summary>
     /// <returns>The captured asynchronous assertions.</returns>
     [Test]
-    public async Task SelfCycleRejectionPreservesActualOwnershipAndAllowsClear()
+    public async Task SelfCycleRejectionRetiresPreviousChildAndAllowsClear()
     {
         var owner = new ObservedContent();
         var previous = new ContentNode();
         owner.Content = previous;
         var actual = Capture(() => owner.Content = owner);
-        var unchanged = owner.Parent is null && owner.VisualParent is null && ReferenceEquals(previous.Parent, owner);
-        var actualMember = IsSingle(owner.Read(), previous);
+        var unchanged = owner.Parent is null && owner.VisualParent is null && previous.Parent is null;
+        var actualMember = IsSingle(owner.Read(), owner);
         owner.Content = null;
         var repaired = previous.Parent is null && owner.Read().Length == 0;
         await Assert.That(actual is InvalidOperationException).IsTrue();

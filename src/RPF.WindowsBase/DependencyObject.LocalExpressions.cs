@@ -31,7 +31,7 @@ public partial class DependencyObject
         var source = CaptureCurrentValueSource();
         try
         {
-            if (!TryPrepareLocalExpression(property, expression, phase))
+            if (!TryPrepareLocalExpression(property, expression, phase, out var previousEffective))
             {
                 ReleaseLocalExpression(expression);
                 return;
@@ -41,11 +41,13 @@ public partial class DependencyObject
             (_localValues ??= [])[property] = expression;
             RetireCurrentValueSource(property, ExpressionValuePriority.Local, source);
             RebaseCurrentValueSource(property, ExpressionValuePriority.Local, source);
+            InstallInitialPendingExpression(property, expression);
             InvalidateOlderValuePublications(property, phase);
             ReleaseLocalExpression(previous);
             if (phase.IsCurrent(this, property) && IsLocalExpression(property, expression))
             {
                 expression.InitializeLocalSource();
+                CompleteInitialPendingExpression(property, expression, previousEffective);
             }
         }
         catch (Exception error)
@@ -143,40 +145,7 @@ public partial class DependencyObject
     /// <param name="value">The accepted value.</param>
     internal void SetValidatedLocalValue(DependencyProperty dependencyProperty, object? value)
     {
-        var source = CaptureCurrentValueSource();
-        InvalidateExpressionValueRequest(dependencyProperty, ExpressionValuePriority.Local);
-        InvalidateInheritedValueRequest(dependencyProperty);
-        InitializeStorage(dependencyProperty);
-        var previous = ReadPublicationPreviousValue(dependencyProperty, ReadCurrentAssignmentPreviousValue(dependencyProperty));
-        if (IsSealed)
-        {
-            return;
-        }
-
-        var retired = ReadLocalExpression(dependencyProperty);
-        using var localPhase = retired is null ? null : BeginValuePublication(dependencyProperty);
-        (_localValues ??= [])[dependencyProperty] = value;
-        RetireCurrentValueSource(dependencyProperty, ExpressionValuePriority.Local, source);
-        RebaseCurrentValueSource(dependencyProperty, ExpressionValuePriority.Local, source);
-        InvalidateOlderValuePublications(dependencyProperty, localPhase);
-        if (retired is null)
-        {
-            UpdateEffectiveValue(dependencyProperty, value, previous);
-            return;
-        }
-
-        Runtime.ExceptionServices.ExceptionDispatchInfo? failure = null;
-        TryReleaseLocalExpression(retired, ref failure);
-        try
-        {
-            UpdateEffectiveValue(dependencyProperty, value, previous, new(Phase: localPhase));
-        }
-        catch (Exception error)
-        {
-            failure ??= Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(error);
-        }
-
-        failure?.Throw();
+        SetAdmittedValue(dependencyProperty, value, false);
     }
 
     /// <summary>Claims retirement before any resource release can reenter.</summary>
@@ -210,9 +179,11 @@ public partial class DependencyObject
     /// <param name="property">The receiving identity.</param>
     /// <param name="expression">The inert candidate.</param>
     /// <param name="phase">The exact admission phase.</param>
+    /// <param name="previous">The actual effective history captured before pending source installation.</param>
     /// <returns>Whether every application callout preserved this attempt.</returns>
-    private bool TryPrepareLocalExpression(DependencyProperty property, Expression expression, ValuePublicationPhase phase)
+    private bool TryPrepareLocalExpression(DependencyProperty property, Expression expression, ValuePublicationPhase phase, out object? previous)
     {
+        previous = null;
         VerifyMutationAccess();
         if (!phase.IsCurrent(this, property))
         {
@@ -225,13 +196,26 @@ public partial class DependencyObject
             return false;
         }
 
+        if (expression.UsesInitialPendingDefault)
+        {
+            previous = ReadPublicationPreviousValue(property, ReadCurrentAssignmentPreviousValue(property));
+            var fallback = ResolveFallbackValue(property);
+            if (IsSealed || !phase.IsCurrent(this, property))
+            {
+                return false;
+            }
+
+            expression.PrepareLocalBase(fallback);
+            return true;
+        }
+
         InitializeStorage(property, phase: phase);
         if (!phase.IsCurrent(this, property))
         {
             return false;
         }
 
-        _ = ReadPublicationPreviousValue(property, ReadCurrentAssignmentPreviousValue(property));
+        previous = ReadPublicationPreviousValue(property, ReadCurrentAssignmentPreviousValue(property));
         if (!phase.IsCurrent(this, property))
         {
             return false;
@@ -267,7 +251,7 @@ public partial class DependencyObject
     /// <param name="expression">The slot value.</param>
     /// <returns>Whether its library-owned identity matches this slot.</returns>
     private bool IsLocalExpressionValue(DependencyProperty property, Expression expression) =>
-        expression.UsesRawLocalStorage && !expression.IsDetached && ReferenceEquals(expression.ExpressionTarget, this) &&
+        expression.UsesRawLocalStorage && (!expression.IsDetached || TryReadAcceptedExpressionBase(property, expression, out _)) && ReferenceEquals(expression.ExpressionTarget, this) &&
         expression.OwnsLocalProperty(property);
 
     /// <summary>Projects the local uncoerced winner while raw APIs keep the expression identity.</summary>
@@ -286,14 +270,7 @@ public partial class DependencyObject
             return true;
         }
 
-        value = expression.LocalBaseValue;
-        if (expression.UnsetUsesDefault && ReferenceEquals(value, DependencyProperty.UnsetValue))
-        {
-            value = property.GetMetadata(GetType()).ResolveDefault(this, property);
-            return true;
-        }
-
-        return !ReferenceEquals(value, DependencyProperty.UnsetValue);
+        return TryReadCapturedExpressionBase(property, expression, out value);
     }
 
     /// <summary>Accepts only a markup value which is already the exact installed owner.</summary>

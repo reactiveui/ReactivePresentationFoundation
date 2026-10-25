@@ -76,8 +76,8 @@ public partial class ContentControl : Control, Markup.IAddChild
     /// <summary>Gets whether this control owns content rather than copying another owner's presentation.</summary>
     internal virtual bool OwnsLogicalContent => true;
 
-    /// <summary>Gets actual retained membership for exact built-in context capture without an enumerator.</summary>
-    internal object? RetainedLogicalContent => _contentState?.ActualAdopted;
+    /// <summary>Gets current content for exact built-in logical context capture without an enumerator.</summary>
+    internal object? RetainedLogicalContent => OwnsLogicalContent ? Content : null;
 
     /// <summary>Gets the current presentation authority without allocating unused content state.</summary>
     internal ulong ContentPresentationVersion => _contentState?.PresentationVersion ?? 0;
@@ -365,6 +365,11 @@ public partial class ContentControl : Control, Markup.IAddChild
     private void AttachDirectContent()
     {
         if (Template is not null || ContentTemplate is not null || ContentTemplateSelector is not null || Content is not UIElement visual)
+        {
+            return;
+        }
+
+        if (visual.VisualParent is not null)
         {
             return;
         }

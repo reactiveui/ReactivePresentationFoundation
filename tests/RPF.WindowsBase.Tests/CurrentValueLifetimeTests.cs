@@ -69,13 +69,13 @@ public sealed class CurrentValueLifetimeTests
         await Assert.That(released).IsTrue();
     }
 
-    /// <summary>Validation may publish an immutable snapshot while its unaccepted reservation is still pending.</summary>
-    /// <param name="hasAcceptedModifier">Whether a previous accepted modifier must survive publication.</param>
+    /// <summary>Validation freezes the previous graph while its admitted setter later publishes the requested child.</summary>
+    /// <param name="hasAcceptedModifier">Whether a previous accepted modifier selects the child frozen during validation.</param>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
     [Arguments(false)]
     [Arguments(true)]
-    public async Task ValidationFreezeKeepsPublishedSnapshotAndPreviousAcceptedModifier(bool hasAcceptedModifier)
+    public async Task ValidationFreezeCompletesAdmittedSetterAndUpdatesPublishedSnapshot(bool hasAcceptedModifier)
     {
         var raw = new Node();
         var accepted = new Node();
@@ -89,7 +89,6 @@ public sealed class CurrentValueLifetimeTests
 
         requested.Validating = owner.Freeze;
         owner.SetCurrentValue(Node.ChildProperty, requested);
-        var expected = hasAcceptedModifier ? accepted : raw;
         object? foreignValue = null;
         Exception? foreignFailure = null;
         var thread = new Thread(() =>
@@ -110,16 +109,16 @@ public sealed class CurrentValueLifetimeTests
         }
 
         var states = (owner.IsFrozen, raw.IsFrozen, accepted.IsFrozen, requested.IsFrozen);
-        var values = (ReferenceEquals(owner.ReadLocalValue(Node.ChildProperty), expected), ReferenceEquals(foreignValue, expected));
+        var values = (ReferenceEquals(owner.ReadLocalValue(Node.ChildProperty), requested), ReferenceEquals(foreignValue, requested));
         await Assert.That(states).IsEqualTo((true, !hasAcceptedModifier, hasAcceptedModifier, false));
         await Assert.That(values).IsEqualTo((true, true));
         await Assert.That(foreignFailure).IsNull();
     }
 
-    /// <summary>Coercion may freeze the old effective snapshot while retaining the accepted current graph.</summary>
+    /// <summary>Coercion freezes the old effective child while its admitted setter publishes the mutable requested child.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    public async Task CoercionFreezeRetainsRawSourceAndAcceptedModifierGraph()
+    public async Task CoercionFreezeCompletesWithMutableRequestedChild()
     {
         var raw = new Node();
         var modifier = new Node();
@@ -128,7 +127,7 @@ public sealed class CurrentValueLifetimeTests
         owner.Coercing = owner.Freeze;
         owner.SetCurrentValue(Node.ChildProperty, modifier);
         var states = (owner.IsFrozen, raw.IsFrozen, modifier.IsFrozen);
-        var values = (ReferenceEquals(owner.ReadLocalValue(Node.ChildProperty), modifier), ReferenceEquals(owner.GetValue(Node.ChildProperty), raw));
+        var values = (ReferenceEquals(owner.ReadLocalValue(Node.ChildProperty), modifier), ReferenceEquals(owner.GetValue(Node.ChildProperty), modifier));
         await Assert.That(states).IsEqualTo((true, true, false));
         await Assert.That(values).IsEqualTo((true, true));
     }

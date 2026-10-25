@@ -9,13 +9,13 @@ namespace RPF.WindowsBase.Tests;
 /// <summary>Checks acceptance certificates, sealing and sticky authority across completion.</summary>
 public sealed partial class ValuePublicationAuthorityTests
 {
-    /// <summary>Equal or away-and-back writes still accept real sources and obsolete older candidates.</summary>
+    /// <summary>Equal or away-and-back writes inside a coercer do not cancel the admitted outer result.</summary>
     /// <param name="changeAwayFirst">Whether a distinct intermediate value is accepted.</param>
     /// <returns>The completed assertions.</returns>
     [Test]
     [Arguments(false)]
     [Arguments(true)]
-    public Task AcceptedEqualSourcePermanentlySupersedesOlderCandidate(bool changeAwayFirst)
+    public async Task AcceptedEqualSourceDoesNotCancelAdmittedOuterCoercion(bool changeAwayFirst)
     {
         var owner = new Owner();
         owner.SetValue(Owner.ValueProperty, 1);
@@ -30,14 +30,14 @@ public sealed partial class ValuePublicationAuthorityTests
             return StaleValue;
         };
         owner.CoerceValue(Owner.ValueProperty);
-        Check(Equals(owner.ReadLocalValue(Owner.ValueProperty), 1) && Equals(owner.GetValue(Owner.ValueProperty), 1), "Returning to an earlier numeric value cannot restore an obsolete attempt.");
-        return Task.CompletedTask;
+        await Assert.That(owner.ReadLocalValue(Owner.ValueProperty)).IsEqualTo(1);
+        await Assert.That(owner.GetValue(Owner.ValueProperty)).IsEqualTo(StaleValue);
     }
 
-    /// <summary>A Core write remains accepted even when its observer throws before WB metadata delivery.</summary>
+    /// <summary>A caught nested observer failure leaves the outer coercer admitted and each actual write remains accepted.</summary>
     /// <returns>The completed assertions.</returns>
     [Test]
-    public Task CaughtCommittedObserverFailureStillSupersedesOuterRefresh()
+    public async Task CaughtCommittedObserverFailureDoesNotCancelOuterCoercion()
     {
         var owner = new Owner();
         owner.SetValue(Owner.ValueProperty, 1);
@@ -49,21 +49,21 @@ public sealed partial class ValuePublicationAuthorityTests
             errors.Add(Capture(() => owner.SetValue(Owner.ValueProperty, NestedValue)) ?? throw new InvalidOperationException("The actual observer did not fail."));
             return StaleValue;
         };
-        owner.CoerceValue(Owner.ValueProperty);
-        Check(errors.Count == 1 && ReferenceEquals(errors[0], expected), "The caught failure must be the original post-write observer exception.");
-        Check(
-            Equals(owner.ReadLocalValue(Owner.ValueProperty), NestedValue) && Equals(owner.GetValue(Owner.ValueProperty), NestedValue),
-            "A callback delivery failure must not revoke an actual accepted Core write.");
-        return Task.CompletedTask;
+        var outerFailure = Capture(() => owner.CoerceValue(Owner.ValueProperty));
+        await Assert.That(errors.Count).IsEqualTo(1);
+        await Assert.That(ReferenceEquals(errors[0], expected)).IsTrue();
+        await Assert.That(ReferenceEquals(outerFailure, expected)).IsTrue();
+        await Assert.That(owner.ReadLocalValue(Owner.ValueProperty)).IsEqualTo(1);
+        await Assert.That(owner.GetValue(Owner.ValueProperty)).IsEqualTo(StaleValue);
     }
 
-    /// <summary>A completed freeze wins over an older mutable coercion continuation.</summary>
-    /// <param name="initialize">Whether storage initialization is still in progress.</param>
+    /// <summary>An admitted coercion updates the frozen snapshot while observation initialization retains its captured snapshot.</summary>
+    /// <param name="initialize">Whether observation initializes storage instead of admitting an explicit coercion.</param>
     /// <returns>The completed assertions.</returns>
     [Test]
     [Arguments(false)]
     [Arguments(true)]
-    public Task CompletedFreezePreventsMutableContinuation(bool initialize)
+    public async Task FreezeDistinguishesAdmittedCoercionFromObservation(bool initialize)
     {
         var owner = new FreezingOwner();
         if (!initialize)
@@ -81,10 +81,9 @@ public sealed partial class ValuePublicationAuthorityTests
             owner.CoerceValue(FreezingOwner.ValueProperty);
         }
 
-        Check(
-            owner.IsFrozen && owner.IsSealed && Equals(owner.GetValue(FreezingOwner.ValueProperty), initialize ? 0 : 1),
-            "Completed immutable publication must preserve its captured effective value.");
-        return Task.CompletedTask;
+        await Assert.That(owner.IsFrozen).IsTrue();
+        await Assert.That(owner.IsSealed).IsTrue();
+        await Assert.That(owner.GetValue(FreezingOwner.ValueProperty)).IsEqualTo(initialize ? 0 : StaleValue);
     }
 
     /// <summary>Provides a genuine freeze publication from an actual coercion callback.</summary>
@@ -103,9 +102,9 @@ public sealed partial class ValuePublicationAuthorityTests
         /// <inheritdoc/>
         protected override Freezable CreateInstanceCore() => new FreezingOwner();
 
-        /// <summary>Freezes once and returns a candidate that must never overwrite the immutable snapshot.</summary>
+        /// <summary>Freezes once and returns a distinct candidate to distinguish admission from observation.</summary>
         /// <param name="value">The incoming candidate.</param>
-        /// <returns>An unmistakable obsolete value after the callback, or the original input.</returns>
+        /// <returns>The distinct result after freezing, or the original input without a callback.</returns>
         private object? Coerce(object? value)
         {
             var callback = Callback;

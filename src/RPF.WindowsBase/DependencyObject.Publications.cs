@@ -54,7 +54,8 @@ public partial class DependencyObject
         while (older is not null)
         {
             if (ReferenceEquals(older.Owner, this) && ReferenceEquals(older.Property, property) &&
-                !(preservesHigherExpression && older.ProtectsHigherExpression(priority)))
+                !(preservesHigherExpression && older.ProtectsHigherExpression(priority)) &&
+                !PreservesAdmittedCandidate(older, phase, priority))
             {
                 older.Invalidated = true;
             }
@@ -165,6 +166,7 @@ public partial class DependencyObject
         }
 
         var actualPrevious = store.GetValue(change.Property.Storage);
+        AcceptEffectiveEntry(change.Property, change.NewValue, publication.Phase);
         try
         {
             store.SetValue(change.Property.Storage, change.NewValue, observerPrevious, ref committed);
@@ -269,8 +271,9 @@ public partial class DependencyObject
             return;
         }
 
-        _ = (_storedProperties ??= []).Add(property);
+        MarkStoredProperty(property);
         var committed = false;
+        effectivePhase!.IsStorageInitialization = true;
         try
         {
             GetPropertyStore().SetValue(property.Storage, ReferenceEquals(coerced, DependencyProperty.UnsetValue) ? value : coerced, ref committed);
@@ -281,6 +284,8 @@ public partial class DependencyObject
             {
                 InvalidateOlderValuePublications(property, effectivePhase);
             }
+
+            effectivePhase.IsStorageInitialization = false;
         }
     }
 
@@ -345,7 +350,7 @@ public partial class DependencyObject
             return;
         }
 
-        _ = (_storedProperties ??= []).Add(property);
+        MarkStoredProperty(property);
         if (equal)
         {
             PublishEqualEffectiveValue(new(property, previous, value), authority, expressionBase, template);
@@ -371,16 +376,14 @@ public partial class DependencyObject
             return false;
         }
 
-        var modified = publication.Expression is null
-            ? ApplyCurrentValue(property, value)
-            : PreviewExpressionCurrentValue(property, value, template, publication.Source);
+        var modified = PrepareEffectiveInput(property, value, publication, template);
         value = EvaluateEffectiveValue(property, modified);
         if (!CanPublishValue(property, publication))
         {
             return false;
         }
 
-        value = CoerceEffectiveValue(property, value);
+        value = PrepareEffectiveCoercion(property, value, previous, publication.Phase);
         if (!CanPublishValue(property, publication))
         {
             return false;
@@ -393,6 +396,8 @@ public partial class DependencyObject
         }
 
         equal = previous is not DeferredPropertyValue && Equals(previous, value);
+        CompleteEffectivePreparation(value, publication.Phase);
+
         return CanPublishValue(property, publication);
     }
 
@@ -429,6 +434,15 @@ public partial class DependencyObject
 
         /// <summary>Gets or sets whether a later accepted mutation permanently obsoleted this attempt.</summary>
         internal bool Invalidated { get; set; }
+
+        /// <summary>Gets or sets the separately admitted generic mutation.</summary>
+        internal EffectiveValueCandidate? Candidate { get; set; }
+
+        /// <summary>Gets or sets whether generic coercion preparation may complete after nested acceptance.</summary>
+        internal bool IsPreparingCandidate { get; set; }
+
+        /// <summary>Gets or sets whether an actual cache initialization, rather than a raw mutation, is accepting.</summary>
+        internal bool IsStorageInitialization { get; set; }
 
         /// <summary>Gets whether this main attempt owns an expression source.</summary>
         internal byte ExpressionKind { get; }

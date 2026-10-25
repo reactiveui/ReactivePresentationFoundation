@@ -33,9 +33,6 @@ public sealed partial class NonvisualOneWayBindingTests
     /// <summary>The provisional uncoerced raw value.</summary>
     private const int ProvisionalValue = 5;
 
-    /// <summary>The once-coerced provisional result.</summary>
-    private const int PendingValue = 6;
-
     /// <summary>The once-coerced changed source result.</summary>
     private const int AcceptedProjection = 20;
 

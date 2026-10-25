@@ -64,10 +64,10 @@ public sealed partial class InvalidatePropertyTests
         await Assert.That(observation3).IsTrue().Because("A null default must retain its absent local origin.");
     }
 
-    /// <summary>Current modifiers remain accepted below coercion because refresh replaces no raw source.</summary>
+    /// <summary>Invalidation retires a current modifier and resolves the preserved raw assignment.</summary>
     /// <returns>The completed assertions.</returns>
     [Test]
-    public async Task CurrentModifierSurvivesRepeatedRefresh()
+    public async Task InvalidationRetiresCurrentBeforeResolvingRawSource()
     {
         var owner = new Owner();
         owner.SetValue(Owner.ValueProperty, Raw);
@@ -77,13 +77,14 @@ public sealed partial class InvalidatePropertyTests
         var observation1 = Equals(owner.GetValue(Owner.ValueProperty), Constraint);
         owner.Ceiling = Raw;
         owner.InvalidateProperty(Owner.ValueProperty);
-        var observation2 = Equals(owner.GetValue(Owner.ValueProperty), Current) && Equals(owner.ReadLocalValue(Owner.ValueProperty), Current) && owner.CaptureRawSourceValues().Contains(Raw);
+        var observation2 = Equals(owner.GetValue(Owner.ValueProperty), Raw) && Equals(owner.ReadLocalValue(Owner.ValueProperty), Raw) && owner.CaptureRawSourceValues().Contains(Raw);
 
-        await Assert.That(observation1).IsTrue().Because("Coercion must constrain the accepted current modifier.");
-        await Assert.That(observation2).IsTrue().Because("A refresh must neither retire current nor replace its raw source.");
+        await Assert.That(observation1).IsTrue().Because("Invalidation must coerce the original raw source.");
+        await Assert.That(observation2).IsTrue().Because("Later identity invalidation reveals the original raw source.");
+        await Assert.That(owner.HasCurrentValueModifier(Owner.ValueProperty)).IsFalse();
     }
 
-    /// <summary>Only actual same-property accepted work obsoletes an enclosing ordinary refresh.</summary>
+    /// <summary>An admitted invalidation completes after successful metadata coercion reentry.</summary>
     /// <param name="path">The nested request path.</param>
     /// <returns>The completed assertions.</returns>
     [Test]
@@ -105,15 +106,15 @@ public sealed partial class InvalidatePropertyTests
             return Outer;
         };
         owner.InvalidateProperty(Owner.ValueProperty);
-        var expected = path switch { "set" => Nested, "current" => Current, "invalidate" or "coerce" => Raw, _ => Outer };
-        var observation1 = Equals(owner.GetValue(Owner.ValueProperty), expected);
+        var observation1 = Equals(owner.GetValue(Owner.ValueProperty), Outer);
 
         if (path == "rejected")
         {
             await Assert.That(nestedRejected).IsTrue().Because("The nested invalid source must actually reject.");
         }
 
-        await Assert.That(observation1).IsTrue().Because("The ordinary refresh must retain the existing accepted-source authority policy.");
+        await Assert.That(observation1).IsTrue().Because("The admitted outer coercer result replaces nested preparation writes.");
+        await Assert.That(owner.ReadLocalValue(Owner.ValueProperty)).IsEqualTo(Raw);
     }
 
     /// <summary>A callback exception escapes unchanged without an implicit refresh retry.</summary>

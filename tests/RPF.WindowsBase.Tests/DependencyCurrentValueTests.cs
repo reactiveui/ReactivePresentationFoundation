@@ -44,10 +44,10 @@ public sealed class DependencyCurrentValueTests
         await Assert.That(fallbackState).IsEqualTo(((object)Current, false, 1, true));
     }
 
-    /// <summary>A rejected nested current request cannot restore an outer request superseded by an accepted local write.</summary>
+    /// <summary>A caught nested validation rejection does not cancel the successfully validated outer setter.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    public async Task RejectedNestedValidationPreservesAcceptedNestedWinner()
+    public async Task RejectedNestedValidationDoesNotCancelAdmittedOuterSetter()
     {
         var owner = new Owner();
         owner.SetValue(Owner.ValueProperty, Original);
@@ -77,7 +77,8 @@ public sealed class DependencyCurrentValueTests
 
         var values = (owner.GetValue(Owner.ValueProperty), owner.ReadLocalValue(Owner.ValueProperty));
         await Assert.That(rejected).IsTypeOf<ArgumentException>();
-        await Assert.That(values).IsEqualTo(((object)Winner, (object)Winner));
+        await Assert.That(values).IsEqualTo(((object)Current, (object)Current));
+        await Assert.That(owner.CaptureRawSourceValues().Contains(Winner)).IsTrue();
     }
 
     /// <summary>A rejected nested request with no accepted replacement leaves the valid outer request active.</summary>
@@ -124,10 +125,10 @@ public sealed class DependencyCurrentValueTests
         await Assert.That(values).IsEqualTo(((object)Winner, (object)Winner));
     }
 
-    /// <summary>Coercion reentry cannot let an older modifier overwrite a newer raw assignment.</summary>
+    /// <summary>A setter admitted before coercion completes after its coercer accepts a nested assignment.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    public async Task CoercionReentryRejectsOlderCurrentValue()
+    public async Task CoercionReentryCompletesAdmittedOuterCurrentValue()
     {
         var owner = new Owner();
         owner.SetValue(Owner.ValueProperty, Original);
@@ -142,7 +143,8 @@ public sealed class DependencyCurrentValueTests
         };
         owner.SetCurrentValue(Owner.ValueProperty, Current);
         var values = (owner.GetValue(Owner.ValueProperty), owner.ReadLocalValue(Owner.ValueProperty));
-        await Assert.That(values).IsEqualTo(((object)Winner, (object)Winner));
+        await Assert.That(values).IsEqualTo(((object)Current, (object)Current));
+        await Assert.That(owner.CaptureRawSourceValues().Contains(Original)).IsTrue();
     }
 
     /// <summary>Hidden lower-layer writes during unresolved default-style lookup preserve the pending current modifier.</summary>

@@ -3,14 +3,16 @@
 // See the LICENSE file in the project root for full license information.
 namespace RPF.Presentation.Tests;
 
-/// <summary>Preserves the accepted raw winner when coercion obsoletes an older same-identity effective attempt.</summary>
+/// <summary>Checks native same-identity coercion completion independently of logical adoption callbacks.</summary>
 public sealed partial class ContentControlLogicalOwnershipTests
 {
-    /// <summary>A nested coercer assignment retains its raw, effective and logical winner after the older callback returns.</summary>
+    /// <summary>The admitted setter restores its original identity without replaying an equal metadata change.</summary>
     /// <returns>The captured asynchronous assertions.</returns>
     [Test]
-    public async Task SamePreparedIdentityCannotOverwriteNestedRawWinner()
+    public async Task SamePreparedIdentityCompletesWithoutReplayingLogicalAdoption()
     {
+        const int completedWrites = 3;
+        const int finalWriteIndex = 2;
         var owner = new CoerceNestedContent();
         var original = new ContentNode();
         var nested = new ContentNode();
@@ -19,13 +21,13 @@ public sealed partial class ContentControlLogicalOwnershipTests
         owner.Content = original;
         owner.DuringCoerce = () => owner.Content = nested;
         owner.Content = original;
-        var current = ReferenceEquals(owner.ReadLocalValue(ContentControl.ContentProperty), nested) && ReferenceEquals(owner.Content, nested) &&
-            ReferenceEquals(nested.Parent, owner) && IsSingle(owner.Read(), nested);
+        var current = ReferenceEquals(owner.ReadLocalValue(ContentControl.ContentProperty), original) && ReferenceEquals(owner.Content, original) &&
+            ReferenceEquals(nested.Parent, owner) && IsSingle(owner.Read(), original);
         var retired = original.Parent is null;
         var hookCount = owner.Log.Changes.Count;
         var firstPayload = owner.Log.Changes[0].Old is null && ReferenceEquals(owner.Log.Changes[0].New, original);
         var nestedPayload = ReferenceEquals(owner.Log.Changes[1].Old, original) && ReferenceEquals(owner.Log.Changes[1].New, nested);
-        var writeOrder = written.Count == NestedWritePair && ReferenceEquals(written[0], original) && ReferenceEquals(written[1], nested);
+        var writeOrder = written.Count == completedWrites && ReferenceEquals(written[0], original) && ReferenceEquals(written[1], nested) && ReferenceEquals(written[finalWriteIndex], original);
         var originalChanges = original.ParentChanges;
         var nestedChanges = nested.ParentChanges;
         await Assert.That(current && retired).IsTrue();

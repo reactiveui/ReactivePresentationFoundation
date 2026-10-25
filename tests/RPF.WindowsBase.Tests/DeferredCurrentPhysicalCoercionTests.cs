@@ -64,7 +64,8 @@ public sealed class DeferredCurrentPhysicalCoercionTests
         await Assert.That(owner.ReadLocalValue(Owner.TextProperty)).IsEqualTo(transform ? Replacement : Physical);
         owner.SetValue(Owner.TextProperty, Replacement);
         await Assert.That(owner.HasCurrentValueModifier(Owner.TextProperty)).IsFalse();
-        await Assert.That(owner.HasCoercedValueModifier(Owner.TextProperty)).IsFalse();
+        await Assert.That(owner.HasCoercedValueModifier(Owner.TextProperty)).IsEqualTo(transform);
+        await Assert.That(owner.GetValue(Owner.TextProperty)).IsEqualTo(transform ? $"C{Replacement}" : Replacement);
         await Assert.That(owner.ReadLocalValue(Owner.TextProperty)).IsEqualTo(Replacement);
     }
 

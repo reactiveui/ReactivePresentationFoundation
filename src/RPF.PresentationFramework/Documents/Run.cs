@@ -178,7 +178,7 @@ public partial class Run : Inline
     /// <param name="text">The accepted physical replacement.</param>
     private void ApplyWholePhysicalText(string text)
     {
-        var current = HasCoercedValueModifier(TextProperty);
+        var current = HasPhysicalValueModifier(TextProperty);
         var liveCurrent = HasCurrentValueModifier(TextProperty);
         var expression = HasLocalExpression(TextProperty) && !current;
         var retained = EditingSplitChild is not null;

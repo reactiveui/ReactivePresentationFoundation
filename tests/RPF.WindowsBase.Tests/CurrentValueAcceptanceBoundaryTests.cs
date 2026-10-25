@@ -66,7 +66,7 @@ public sealed class CurrentValueAcceptanceBoundaryTests
         await Assert.That(preservesRawSource).IsTrue();
     }
 
-    /// <summary>Failure after raw acceptance retains the new source and retires the modifier it replaced.</summary>
+    /// <summary>Failed local coercion preserves its accepted entry; independently accepted nonlocal sources retain their raw assignment.</summary>
     /// <param name="layer">The actual source being assigned.</param>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
@@ -77,7 +77,7 @@ public sealed class CurrentValueAcceptanceBoundaryTests
     [Arguments("template-trigger")]
     [Arguments("style")]
     [Arguments("inherited")]
-    public async Task AcceptedRawAssignmentRetiresCurrentBeforeLaterCoercionFailure(string layer)
+    public async Task FailedSourceCoercionPreservesAcceptedOwnership(string layer)
     {
         var owner = new Owner();
         owner.Assign(layer, Original);
@@ -98,13 +98,15 @@ public sealed class CurrentValueAcceptanceBoundaryTests
         owner.CoerceValue(Owner.ValueProperty);
         await Assert.That(errors.Count).IsEqualTo(1);
         await Assert.That(ReferenceEquals(errors[0], failure)).IsTrue();
-        await Assert.That(owner.GetValue(Owner.ValueProperty)).IsEqualTo(Candidate);
         if (layer == "local")
         {
-            await Assert.That(raw).IsEqualTo(Candidate);
+            await Assert.That(owner.GetValue(Owner.ValueProperty)).IsEqualTo(Current);
+            await Assert.That(raw).IsEqualTo(Current);
+            await Assert.That(owner.CaptureRawSourceValues().Contains(Original)).IsTrue();
             return;
         }
 
+        await Assert.That(owner.GetValue(Owner.ValueProperty)).IsEqualTo(Candidate);
         await Assert.That(ReferenceEquals(raw, DependencyProperty.UnsetValue)).IsTrue();
     }
 

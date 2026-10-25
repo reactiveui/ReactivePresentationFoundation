@@ -57,7 +57,7 @@ public sealed partial class ContentControlLogicalOwnershipTests
             owner.Log.OmitBase = false;
         };
         owner.Content = content;
-        var unchanged = ReferenceEquals(owner.Content, content) && content.Parent is null && owner.Read().Length == 0;
+        var unchanged = ReferenceEquals(owner.Content, content) && content.Parent is null && IsSingle(owner.Read(), content);
         var hookCalls = owner.Log.Changes.Count;
         var parentChanges = content.ParentChanges;
         await Assert.That(unchanged).IsTrue();
@@ -131,7 +131,7 @@ public sealed partial class ContentControlLogicalOwnershipTests
         };
         var actual = Capture(() => tab.Content = next);
         var published = ReferenceEquals(tabs.SelectedContent, next);
-        var logical = previous.Parent is null && ReferenceEquals(next.Parent, tab);
+        var logical = previous.Parent is null && next.Parent is null;
         tabs.Measure(Available);
         var materialized = ReferenceEquals(factory.Value, next);
         await Assert.That(actual).IsSameReferenceAs(first);
@@ -162,7 +162,7 @@ public sealed partial class ContentControlLogicalOwnershipTests
         };
         tab.Content = obsolete;
         var published = ReferenceEquals(tab.Content, winner) && ReferenceEquals(tabs.SelectedContent, winner);
-        var logical = previous.Parent is null && obsolete.Parent is null && ReferenceEquals(winner.Parent, tab);
+        var logical = previous.Parent is null && ReferenceEquals(obsolete.Parent, tab) && ReferenceEquals(winner.Parent, tab);
         var winnerRefreshes = selector.WinnerCalls;
         await Assert.That(published && logical && reentered.Value == 1).IsTrue();
         await Assert.That(winnerRefreshes).IsEqualTo(1);

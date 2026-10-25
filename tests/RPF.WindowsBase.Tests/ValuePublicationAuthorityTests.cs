@@ -9,7 +9,7 @@ namespace RPF.WindowsBase.Tests;
 [NotInParallel]
 public sealed partial class ValuePublicationAuthorityTests
 {
-    /// <summary>A later accepted same-property mutation prevents an older refresh from publishing.</summary>
+    /// <summary>Coercion reentry completes its admitted outer operation while other source callbacks retain their authority guards.</summary>
     /// <param name="stage">The callback boundary that accepts the nested assignment.</param>
     /// <returns>The completed assertions.</returns>
     [Test]
@@ -17,7 +17,7 @@ public sealed partial class ValuePublicationAuthorityTests
     [Arguments("evaluate")]
     [Arguments("resolve")]
     [Arguments("begin")]
-    public Task NestedAcceptedWriteSupersedesRefresh(string stage)
+    public async Task NestedAcceptanceDistinguishesCoercionFromSourceCallbacks(string stage)
     {
         var owner = new Owner();
         if (stage != "resolve")
@@ -31,16 +31,15 @@ public sealed partial class ValuePublicationAuthorityTests
 
         owner.SetCallback(stage, () => owner.SetValue(Owner.ValueProperty, NestedValue));
         owner.CoerceValue(Owner.ValueProperty);
-        Check(
-            Equals(owner.ReadLocalValue(Owner.ValueProperty), NestedValue) && Equals(owner.GetValue(Owner.ValueProperty), NestedValue),
-            "A stale effective continuation cannot replace the nested accepted value.");
-        return Task.CompletedTask;
+        var expected = stage == "coerce" ? 1 : NestedValue;
+        await Assert.That(owner.ReadLocalValue(Owner.ValueProperty)).IsEqualTo(expected);
+        await Assert.That(owner.GetValue(Owner.ValueProperty)).IsEqualTo(expected);
     }
 
-    /// <summary>Initialization must preserve a nested accepted value before the later outer raw assignment.</summary>
+    /// <summary>Metadata notifications retain the old entry captured before the outer coercer reenters.</summary>
     /// <returns>The completed assertions.</returns>
     [Test]
-    public Task InitializationUsesActualPreviousValue()
+    public async Task InitializationRetainsNativePreCoercionMetadataHistory()
     {
         var owner = new Owner();
         owner.Coercing = value =>
@@ -49,9 +48,9 @@ public sealed partial class ValuePublicationAuthorityTests
             return value;
         };
         owner.SetValue(Owner.ValueProperty, 1);
-        Check(owner.Transitions.SequenceEqual([(0, NestedValue), (NestedValue, 1)]), "Initialization must report the actual nested 0→2 then later accepted 2→1 raw assignment.");
-        Check(Equals(owner.ReadLocalValue(Owner.ValueProperty), 1) && Equals(owner.GetValue(Owner.ValueProperty), 1), "A legitimate later raw assignment must still commit.");
-        return Task.CompletedTask;
+        await Assert.That(owner.Transitions.SequenceEqual([(0, NestedValue), (0, 1)])).IsTrue();
+        await Assert.That(owner.ReadLocalValue(Owner.ValueProperty)).IsEqualTo(1);
+        await Assert.That(owner.GetValue(Owner.ValueProperty)).IsEqualTo(1);
     }
 
     /// <summary>A stale owner getter must not fabricate the old value in a later accepted raw transition.</summary>
@@ -69,16 +68,17 @@ public sealed partial class ValuePublicationAuthorityTests
         return Task.CompletedTask;
     }
 
-    /// <summary>A rejected request cannot obsolete an attempt or resurrect an attempt already superseded.</summary>
+    /// <summary>A nested rejection does not cancel an enclosing successful coercer.</summary>
     /// <param name="acceptedFirst">Whether the nested callback first accepts a real assignment.</param>
     /// <returns>The completed assertions.</returns>
     [Test]
     [Arguments(false)]
     [Arguments(true)]
-    public Task RejectionDoesNotRestoreOrReplaceAuthority(bool acceptedFirst)
+    public async Task RejectionDoesNotCancelSuccessfulOuterCoercion(bool acceptedFirst)
     {
         var owner = new Owner();
         owner.SetValue(Owner.ValueProperty, 1);
+        Exception? rejection = null;
         owner.Coercing = _ =>
         {
             if (acceptedFirst)
@@ -86,12 +86,13 @@ public sealed partial class ValuePublicationAuthorityTests
                 owner.SetValue(Owner.ValueProperty, NestedValue);
             }
 
-            Check(Capture(() => owner.SetValue(Owner.ValueProperty, -1)) is ArgumentException, "The negative nested request must actually be rejected.");
+            rejection = Capture(() => owner.SetValue(Owner.ValueProperty, -1));
             return StaleValue;
         };
         owner.CoerceValue(Owner.ValueProperty);
-        Check(Equals(owner.GetValue(Owner.ValueProperty), acceptedFirst ? NestedValue : StaleValue), "Only an accepted mutation can invalidate an older effective attempt.");
-        return Task.CompletedTask;
+        await Assert.That(rejection).IsTypeOf<ArgumentException>();
+        await Assert.That(owner.GetValue(Owner.ValueProperty)).IsEqualTo(StaleValue);
+        await Assert.That(owner.ReadLocalValue(Owner.ValueProperty)).IsEqualTo(1);
     }
 
     /// <summary>Nested work for another owner or property does not obsolete the enclosing attempt.</summary>
@@ -127,7 +128,7 @@ public sealed partial class ValuePublicationAuthorityTests
     [Arguments("template-trigger")]
     [Arguments("style")]
     [Arguments("inherited")]
-    public Task AcceptedRawSourceSurvivesFailedEffectivePreparation(string layer)
+    public async Task AcceptedRawSourceSurvivesFailedEffectivePreparation(string layer)
     {
         var owner = new Owner();
         owner.Assign(layer, 1);
@@ -141,18 +142,17 @@ public sealed partial class ValuePublicationAuthorityTests
             return StaleValue;
         };
         owner.CoerceValue(Owner.ValueProperty);
-        Check(
-            errors.Count == 1 && ReferenceEquals(errors[0], expected) && Equals(owner.GetValue(Owner.ValueProperty), NestedValue),
-            "The first error and last accepted effective value must survive the obsolete outer attempt.");
+        await Assert.That(errors.Count).IsEqualTo(1);
+        await Assert.That(ReferenceEquals(errors[0], expected)).IsTrue();
+        await Assert.That(owner.GetValue(Owner.ValueProperty)).IsEqualTo(layer == "local" ? StaleValue : NestedValue);
         owner.CoerceValue(Owner.ValueProperty);
-        Check(Equals(owner.GetValue(Owner.ValueProperty), ReplacementValue), "A later explicit refresh must reveal the accepted raw source.");
-        return Task.CompletedTask;
+        await Assert.That(owner.GetValue(Owner.ValueProperty)).IsEqualTo(layer == "local" ? 1 : ReplacementValue);
     }
 
-    /// <summary>Accepting a current modifier invalidates older attempts before its own preparation can fail.</summary>
+    /// <summary>A throwing nested current proposal never replaces its accepted predecessor.</summary>
     /// <returns>The completed assertions.</returns>
     [Test]
-    public Task AcceptedCurrentSourceSurvivesFailedEffectivePreparation()
+    public async Task FailedCurrentPreparationLeavesOuterCoercionAdmitted()
     {
         var owner = new Owner();
         owner.SetValue(Owner.ValueProperty, 1);
@@ -165,15 +165,13 @@ public sealed partial class ValuePublicationAuthorityTests
             return StaleValue;
         };
         owner.CoerceValue(Owner.ValueProperty);
-        Check(
-            errors.Count == 1 && ReferenceEquals(errors[0], expected) && Equals(owner.GetValue(Owner.ValueProperty), 1),
-            "An obsolete outer attempt must not overwrite accepted current authority after its preparation fails.");
+        await Assert.That(errors.Count).IsEqualTo(1);
+        await Assert.That(ReferenceEquals(errors[0], expected)).IsTrue();
+        await Assert.That(owner.GetValue(Owner.ValueProperty)).IsEqualTo(StaleValue);
         owner.CoerceValue(Owner.ValueProperty);
-        Check(
-            Equals(owner.ReadLocalValue(Owner.ValueProperty), ReplacementValue) &&
-            Equals(owner.GetValue(Owner.ValueProperty), ReplacementValue) && owner.CaptureRawSourceValues().Contains(1),
-            "Current authority projects its accepted value while preserving the independent raw local source.");
-        return Task.CompletedTask;
+        await Assert.That(owner.ReadLocalValue(Owner.ValueProperty)).IsEqualTo(1);
+        await Assert.That(owner.GetValue(Owner.ValueProperty)).IsEqualTo(1);
+        await Assert.That(owner.CaptureRawSourceValues().Contains(1)).IsTrue();
     }
 
     /// <summary>An ordinary payload comparison can reenter without allowing the stale payload to publish.</summary>

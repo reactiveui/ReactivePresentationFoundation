@@ -359,6 +359,16 @@ public partial class DependencyObject
             return ReadCurrentValueModifier(property) is { } current ? current.Value : ResolveValue(property);
         }
 
+        if (request.Coerced?.BaseReference is { } reference)
+        {
+            return reference.Read();
+        }
+
+        if (request.Entry is { } entry)
+        {
+            return entry.HasCurrent ? entry.Current : entry.RawBase;
+        }
+
         return request.Value;
     }
 

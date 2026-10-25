@@ -3,10 +3,10 @@
 // See the LICENSE file in the project root for full license information.
 namespace System.Windows.Controls;
 
-/// <summary>Reconciles certified content writes independently of presentation and public callback failures.</summary>
+/// <summary>Publishes content hooks and keeps logical enumeration aligned with effective content.</summary>
 public partial class ContentControl
 {
-    /// <summary>Gets the actual adopted content rather than generated or copied presentation.</summary>
+    /// <summary>Gets current content independently of whether an application invoked the default adoption hook.</summary>
 #nullable disable annotations
     protected internal override IEnumerator LogicalChildren
 #nullable restore annotations
@@ -14,7 +14,7 @@ public partial class ContentControl
         get
         {
             VerifyAccess();
-            return _contentState?.ActualAdopted is { } content ? new ContentEnumerator(content) : null;
+            return OwnsLogicalContent && Content is { } content ? new ContentEnumerator(content) : null;
         }
     }
 
@@ -37,7 +37,7 @@ public partial class ContentControl
         var state = _contentState ??= new();
         var frame = ContentPublication.Rent();
         frame.Previous = state.Active;
-        frame.OldContent = previous;
+        frame.OldContent = args.OldValue;
         frame.NewContent = args.NewValue;
         state.NextRequest = unchecked(state.NextRequest + 1);
         frame.Request = state.NextRequest;
@@ -52,13 +52,12 @@ public partial class ContentControl
     {
         var frame = (ContentPublication)token;
         var state = _contentState!;
-        frame.OldContent = ReadStoredEffectiveValue(ContentProperty, frame.OldContent);
         frame.PreviousRequest = state.CurrentRequest;
         frame.CommitEntered = true;
         state.CurrentRequest = frame.Request;
     }
 
-    /// <summary>Runs certified logical and visual continuations after public scope completion, then always clears the frame.</summary>
+    /// <summary>Invokes content and visual continuations after public scope completion, then clears the frame.</summary>
     /// <param name="args">The attempted effective property transition.</param>
     /// <param name="token">The exact internally prepared scope.</param>
     /// <param name="committed">Whether this invocation actually wrote effective storage.</param>
@@ -68,7 +67,7 @@ public partial class ContentControl
         var state = _contentState!;
         try
         {
-            if (committed && !ReferenceEquals(frame.OldContent, frame.NewContent))
+            if (committed && !ReferenceEquals(args.OldValue, args.NewValue))
             {
                 PublishCommittedContent(state, frame);
             }
@@ -84,28 +83,20 @@ public partial class ContentControl
         }
     }
 
-    /// <summary>Adopts the committed content only for the active, current, once-only base invocation.</summary>
-    /// <param name="oldContent">The effective content immediately before the certified raw write.</param>
+    /// <summary>Removes the supplied old child and adopts the supplied new child.</summary>
+    /// <param name="oldContent">The old content supplied by the caller.</param>
     /// <param name="newContent">The new effective content.</param>
 #nullable disable annotations
     protected virtual void OnContentChanged(object oldContent, object newContent)
 #nullable restore annotations
     {
         VerifyAccess();
-        var state = _contentState;
-        if (state?.Active is not { HookActive: true, BaseClaimed: false } frame || state.CurrentRequest != frame.Request ||
-            !ReferenceEquals(frame.OldContent, oldContent) || !ReferenceEquals(frame.NewContent, newContent))
-        {
-            return;
-        }
-
-        frame.BaseClaimed = true;
         if (!OwnsLogicalContent)
         {
             return;
         }
 
-        ReconcileLogicalContent(state, frame);
+        ReconcileLogicalContent(oldContent, newContent);
     }
 
     /// <summary>Responds after the content template selector changes.</summary>
@@ -178,69 +169,23 @@ public partial class ContentControl
         failure?.Throw();
     }
 
-    /// <summary>Validates before retiring actual membership, and never overwrites a newer nested winner.</summary>
-    /// <param name="state">The authoritative content membership.</param>
-    /// <param name="frame">The current base-hook invocation.</param>
-    private void ReconcileLogicalContent(ContentState state, ContentPublication frame)
+    /// <summary>Executes each supplied base-hook transition, including delayed and reentrant calls.</summary>
+    /// <param name="oldContent">The old content supplied by the caller.</param>
+    /// <param name="newContent">The new content supplied by the caller.</param>
+    private void ReconcileLogicalContent(object? oldContent, object? newContent)
     {
-        var next = ReferenceEquals(frame.NewContent, DisconnectedItem) ? null : frame.NewContent;
-        if (ReferenceEquals(state.ActualAdopted, next))
+        RemoveLogicalChild(oldContent);
+        if (newContent is null || ReferenceEquals(newContent, DisconnectedItem))
         {
             return;
         }
 
-        ValidateLogicalContent(next);
-
-        var previous = state.ActualAdopted;
-        state.ActualAdopted = null;
-        Runtime.ExceptionServices.ExceptionDispatchInfo? failure = null;
-        try
+        if (ReadContentParent(newContent) is FrameworkElement previousOwner && !ReferenceEquals(previousOwner, this))
         {
-            RemoveLogicalChild(previous);
-        }
-        catch (Exception exception)
-        {
-            failure = Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(exception);
+            previousOwner.RemoveLogicalChild(newContent);
         }
 
-        if (state.CurrentRequest == frame.Request)
-        {
-            state.ActualAdopted = next;
-            try
-            {
-                AddLogicalChild(next);
-            }
-            catch (Exception exception)
-            {
-                failure ??= Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(exception);
-            }
-
-            if (state.CurrentRequest == frame.Request && next is FrameworkElement or FrameworkContentElement &&
-                !ReferenceEquals(ReadContentParent(next), this))
-            {
-                state.ActualAdopted = null;
-            }
-        }
-
-        failure?.Throw();
-    }
-
-    /// <summary>Rejects foreign logical ownership and cycles before retiring any actual membership.</summary>
-    /// <param name="content">The proposed actual logical member, or null.</param>
-    private void ValidateLogicalContent(object? content)
-    {
-        if (content is null)
-        {
-            return;
-        }
-
-        (content as DependencyObject)?.VerifyAccess();
-        if (ReadContentParent(content) is { } parent && !ReferenceEquals(parent, this))
-        {
-            throw new InvalidOperationException("The logical content already has a parent.");
-        }
-
-        Visual.ValidateParentContextAttachment(this, content);
+        AddLogicalChild(newContent);
     }
 
     /// <summary>Retains state only for controls that have actually used content or templates.</summary>
@@ -254,9 +199,6 @@ public partial class ContentControl
 
         /// <summary>Gets or sets authority, restored only for an unsuperseded failed prewrite attempt.</summary>
         internal ulong CurrentRequest { get; set; }
-
-        /// <summary>Gets or sets actual membership independently of effective and generated content.</summary>
-        internal object? ActualAdopted { get; set; }
 
         /// <summary>Gets or sets the current synchronous publication frame.</summary>
         internal ContentPublication? Active { get; set; }
@@ -285,7 +227,7 @@ public partial class ContentControl
         /// <summary>Gets or sets this attempt's unique reservation.</summary>
         internal ulong Request { get; set; }
 
-        /// <summary>Gets or sets prior content, refreshed from raw effective storage at commit entry.</summary>
+        /// <summary>Gets or sets the metadata callback old content captured during preparation.</summary>
         internal object? OldContent { get; set; }
 
         /// <summary>Gets or sets the actual new effective content.</summary>
@@ -293,9 +235,6 @@ public partial class ContentControl
 
         /// <summary>Gets or sets whether the real virtual callback is currently running.</summary>
         internal bool HookActive { get; set; }
-
-        /// <summary>Gets or sets whether its default base path has already been claimed.</summary>
-        internal bool BaseClaimed { get; set; }
 
         /// <summary>Gets or sets whether the attempt entered the actual raw-write boundary.</summary>
         internal bool CommitEntered { get; set; }
@@ -327,7 +266,6 @@ public partial class ContentControl
             OldContent = null;
             NewContent = null;
             HookActive = false;
-            BaseClaimed = false;
             CommitEntered = false;
             ProjectionActive = false;
             if (_poolCount >= PoolCapacity)
@@ -341,8 +279,8 @@ public partial class ContentControl
         }
     }
 
-    /// <summary>Enumerates one captured actual logical identity without retaining its owner.</summary>
-    /// <param name="content">The adopted content.</param>
+    /// <summary>Enumerates one captured content identity without retaining its owner.</summary>
+    /// <param name="content">The effective content.</param>
     private sealed class ContentEnumerator(object content) : IEnumerator
     {
         /// <summary>Stores the single-item enumeration position.</summary>

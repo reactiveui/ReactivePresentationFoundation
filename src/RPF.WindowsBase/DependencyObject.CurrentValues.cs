@@ -63,6 +63,7 @@ public partial class DependencyObject
         request.Value = null;
         request.Deferred = null;
         request.Coerced = null;
+        request.Entry = null;
     }
 
     /// <summary>Removes pending reservations before immutable publication, retaining only accepted modifiers.</summary>
@@ -107,21 +108,26 @@ public partial class DependencyObject
         RetireCurrentValue(request);
     }
 
-    /// <summary>Recognizes a genuine unchanged metadata-default assignment without manufacturing a current modifier.</summary>
-    /// <param name="request">The still-pending request.</param>
-    /// <param name="value">The requested value.</param>
-    /// <param name="previous">The actual prior effective value.</param>
-    /// <returns>Whether an unmodified default remains unchanged.</returns>
-    private static bool IsUnmodifiedDefaultCurrent(CurrentValueRequest request, object? value, object? previous) =>
-        request.Origin == CurrentValueOrigin.Fallback && request.Previous is null && previous is not DeferredPropertyValue && Equals(value, previous);
-
     /// <summary>Tests exact captured storage identity and monotonic reservation authority.</summary>
     /// <param name="storage">The currently promoted raw storage.</param>
     /// <param name="request">The candidate modifier.</param>
     /// <param name="stamp">The source authority captured before callbacks.</param>
     /// <returns>Whether the source can replace this captured request.</returns>
     private static bool CapturesCurrentValue(CurrentValueStorage storage, CurrentValueRequest request, in CurrentValueSourceStamp stamp) =>
-        stamp.CanReplace && ReferenceEquals(stamp.Storage, storage) && request.Sequence <= stamp.Sequence;
+        stamp.CanReplace && SharesCurrentValueAuthority(stamp.Storage, storage) && request.Sequence <= stamp.Sequence;
+
+    /// <summary>Checks one promoted-store authority across immutable frozen snapshot copies.</summary>
+    /// <param name="captured">The exact storage captured before callbacks.</param>
+    /// <param name="current">The currently selected snapshot.</param>
+    /// <returns>Whether the same monotonic accepted-store authority owns both maps.</returns>
+    private static bool SharesCurrentValueAuthority(CurrentValueStorage? captured, CurrentValueStorage current) =>
+        captured is not null && ReferenceEquals(captured.Authority, current.Authority);
+
+    /// <summary>Distinguishes genuine current or physical input ownership from an ordinary coercion cache.</summary>
+    /// <param name="request">The selected accepted envelope.</param>
+    /// <returns>Whether it supplies an independent current input instead of freshly resolved raw source.</returns>
+    private static bool UsesCurrentBaseInput(CurrentValueRequest request) =>
+        request.Coerced is null || request.Coerced.BaseReference is not null;
 
     /// <summary>Checks actual source precedence without guessing unresolved default-style lookups.</summary>
     /// <param name="request">The candidate modifier.</param>
@@ -144,6 +150,21 @@ public partial class DependencyObject
         {
             request.Origin = CurrentValueOrigin.Inherited;
         }
+    }
+
+    /// <summary>Reads an accepted modifier from one exact immutable or owner-thread storage snapshot.</summary>
+    /// <param name="property">The property.</param>
+    /// <param name="storage">The captured storage.</param>
+    /// <returns>The actual accepted modifier selected by that snapshot.</returns>
+    private static CurrentValueRequest? ReadSnapshotCurrentValueModifier(DependencyProperty property, CurrentValueStorage storage)
+    {
+        var request = storage.CurrentValues.GetValueOrDefault(property);
+        while (request is not null && (!request.HasCurrentValue || request.Retired))
+        {
+            request = request.Previous;
+        }
+
+        return request;
     }
 
     /// <summary>Reserves a unique candidate before validation or source callbacks can replace it.</summary>
@@ -265,12 +286,14 @@ public partial class DependencyObject
     /// <param name="stamp">The exact requests present before this source's callbacks.</param>
     private void RetireCurrentValueSource(DependencyProperty property, ExpressionValuePriority priority, in CurrentValueSourceStamp stamp)
     {
-        if (IsSealed || _localValues is not CurrentValueStorage storage || !storage.CurrentValues.TryGetValue(property, out var request))
+        if (IsSealed || _localValues is not CurrentValueStorage storage)
         {
             return;
         }
 
         var origin = priority == ExpressionValuePriority.Inherited ? CurrentValueOrigin.Inherited : (CurrentValueOrigin)priority;
+        RetireAcceptedEntrySource(property, storage, origin, stamp);
+        var request = storage.CurrentValues.GetValueOrDefault(property);
         while (request is not null)
         {
             if (CapturesCurrentValue(storage, request, stamp))
@@ -310,28 +333,15 @@ public partial class DependencyObject
     /// <summary>Finds the accepted modifier below any unaccepted nested reservations.</summary>
     /// <param name="property">The target identity.</param>
     /// <returns>The actual modifier, or null.</returns>
-    private CurrentValueRequest? ReadCurrentValueModifier(DependencyProperty property)
-    {
-        if (_localValues is not CurrentValueStorage storage)
-        {
-            return null;
-        }
-
-        var request = storage.CurrentValues.GetValueOrDefault(property);
-        while (request is not null && (!request.HasCurrentValue || request.Retired))
-        {
-            request = request.Previous;
-        }
-
-        return request;
-    }
+    private CurrentValueRequest? ReadCurrentValueModifier(DependencyProperty property) =>
+        _localValues is CurrentValueStorage storage ? ReadSnapshotCurrentValueModifier(property, storage) : null;
 
     /// <summary>Applies the nonanimated current modifier without changing any raw base layer.</summary>
     /// <param name="property">The target identity.</param>
     /// <param name="baseValue">The preserved raw base.</param>
     /// <returns>The current base before animation and coercion.</returns>
     private object? ApplyCurrentValue(DependencyProperty property, object? baseValue) =>
-        ReadCurrentValueModifier(property) is { } modifier ? ReadCurrentValueBase(property, modifier) : baseValue;
+        ReadCurrentValueModifier(property) is { } modifier && UsesCurrentBaseInput(modifier) ? ReadCurrentValueBase(property, modifier) : baseValue;
 
     /// <summary>Prepares an expression replacement without retiring an accepted modifier before its raw write.</summary>
     /// <param name="property">The target identity.</param>
@@ -342,7 +352,7 @@ public partial class DependencyObject
     private object? PreviewExpressionCurrentValue(DependencyProperty property, object? baseValue, bool template, in CurrentValueSourceStamp source)
     {
         var modifier = ReadCurrentValueModifier(property);
-        if (modifier is null)
+        if (modifier is null || !UsesCurrentBaseInput(modifier))
         {
             return baseValue;
         }
@@ -373,15 +383,16 @@ public partial class DependencyObject
     /// <param name="stamp">The requests that existed when this source started.</param>
     private void RebaseCurrentValueSource(DependencyProperty property, ExpressionValuePriority priority, in CurrentValueSourceStamp stamp)
     {
-        if (IsSealed || _localValues is not CurrentValueStorage storage || !storage.CurrentValues.TryGetValue(property, out var request))
+        if (IsSealed || _localValues is not CurrentValueStorage storage)
         {
             return;
         }
 
         var origin = ReadCurrentValueOrigin(property);
+        var request = storage.CurrentValues.GetValueOrDefault(property);
         while (request is not null)
         {
-            var newer = !stamp.CanReplace || !ReferenceEquals(stamp.Storage, storage) || request.Sequence > stamp.Sequence;
+            var newer = !stamp.CanReplace || !SharesCurrentValueAuthority(stamp.Storage, storage) || request.Sequence > stamp.Sequence;
             if (!request.Retired && newer)
             {
                 RebaseCurrentValue(request, origin, priority);
@@ -389,6 +400,8 @@ public partial class DependencyObject
 
             request = request.Previous;
         }
+
+        RebaseAcceptedEntrySource(property, storage, origin, priority, stamp);
     }
 
     /// <summary>Normalizes reservations only when a pending call was interrupted by immutable publication.</summary>
@@ -451,8 +464,32 @@ public partial class DependencyObject
         {
         }
 
+        /// <summary>Initializes a new instance of the <see cref="CurrentValueStorage"/> class as a detached published-snapshot copy.</summary>
+        /// <param name="source">The immutable published snapshot.</param>
+        internal CurrentValueStorage(CurrentValueStorage source)
+            : base(source)
+        {
+            Authority = source.Authority;
+            _sequence = source._sequence;
+            foreach (var pair in source.CurrentValues)
+            {
+                CurrentValues.Add(pair.Key, pair.Value);
+            }
+
+            foreach (var pair in source.AcceptedEntries)
+            {
+                AcceptedEntries.Add(pair.Key, pair.Value);
+            }
+        }
+
         /// <summary>Gets concrete modifier reservations independently of raw local entries.</summary>
         internal Dictionary<DependencyProperty, CurrentValueRequest?> CurrentValues { get; } = [];
+
+        /// <summary>Gets accepted raw compositions independently of optional modifier envelopes.</summary>
+        internal Dictionary<DependencyProperty, EffectiveValueEntry> AcceptedEntries { get; } = [];
+
+        /// <summary>Gets one logical promoted-store authority shared by immutable snapshot copies.</summary>
+        internal object Authority { get; } = new();
 
         /// <summary>Gets the last sequence without changing reservation authority.</summary>
         internal ulong CurrentSequence => _sequence;
@@ -482,6 +519,9 @@ public partial class DependencyObject
 
         /// <summary>Gets or sets the requested value, cleared on retirement.</summary>
         internal object? Value { get; set; } = value;
+
+        /// <summary>Gets or sets the accepted ordinary composition, independently of lexical preparation.</summary>
+        internal EffectiveValueEntry? Entry { get; set; }
 
         /// <summary>Gets or sets the composed deferred value without changing the raw source.</summary>
         internal DeferredCurrentValue? Deferred { get; set; }

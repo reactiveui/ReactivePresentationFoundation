@@ -180,6 +180,9 @@ public sealed partial class BindingExpression : BindingExpressionBase
     internal override bool UsesRawLocalStorage => Target is not FrameworkElement;
 
     /// <inheritdoc/>
+    internal override bool UsesInitialPendingDefault => UsesRawLocalStorage && _mode != BindingMode.OneWayToSource;
+
+    /// <inheritdoc/>
     internal override bool IsDirtyCore => _isDirty;
 
     /// <inheritdoc/>

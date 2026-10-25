@@ -218,7 +218,7 @@ public sealed partial class NonvisualOneWayBindingTests
         await Assert.That(next.Removes).IsEqualTo(1);
     }
 
-    /// <summary>A pending DoNothing keeps its uncoerced provisional input and still receives the next real notification.</summary>
+    /// <summary>A new DoNothing binding coerces its default and still receives the next real notification.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
     public async Task PendingDoNothingCoercesProvisionalInputThenAcceptsNotification()
@@ -239,8 +239,8 @@ public sealed partial class NonvisualOneWayBindingTests
         var raw = target.ReadLocalValue(ProjectionTarget.NumberProperty);
         BindingOperations.ClearBinding(target, ProjectionTarget.NumberProperty);
         await Assert.That(inputCount).IsEqualTo(1);
-        await Assert.That(input).IsEqualTo(ProvisionalValue);
-        await Assert.That(pending).IsEqualTo(PendingValue);
+        await Assert.That(input).IsEqualTo(0);
+        await Assert.That(pending).IsEqualTo(1);
         await Assert.That(accepted).IsEqualTo(AcceptedProjection);
         await Assert.That(raw).IsSameReferenceAs(expression);
         await Assert.That(source.Removes).IsEqualTo(1);

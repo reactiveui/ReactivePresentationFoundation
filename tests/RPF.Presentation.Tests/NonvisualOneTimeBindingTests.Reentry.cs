@@ -91,7 +91,7 @@ public sealed partial class NonvisualOneTimeBindingTests
         await Assert.That(previousSource.Reads).IsEqualTo(1);
     }
 
-    /// <summary>A changing fallback prepares a raw winner without replacing the pending cached effective value.</summary>
+    /// <summary>The RPF fallback extension prepares a fresh uncoerced base for a new expression.</summary>
     /// <returns>The assertion task.</returns>
     [Test]
     public async Task DynamicFallbackCapturesPreparedRawWithoutDoubleCoercion()
@@ -115,7 +115,7 @@ public sealed partial class NonvisualOneTimeBindingTests
         var raw = target.ReadLocalValue(ProjectionTarget.Property);
         BindingOperations.ClearBinding(target, ProjectionTarget.Property);
         await Assert.That(initial).IsEqualTo(PreviousEffectiveValue);
-        await Assert.That(pending).IsEqualTo(PreviousEffectiveValue);
+        await Assert.That(pending).IsEqualTo(NextFallbackValue);
         await Assert.That(preparedReads).IsEqualTo(1);
         await Assert.That(value).IsEqualTo(NextFallbackEffectiveValue);
         await Assert.That(calls).IsEqualTo(1);

@@ -28,9 +28,6 @@ public sealed partial class NonvisualOneTimeBindingTests
     /// <summary>The independently specified prior effective result.</summary>
     private const int PreviousEffectiveValue = 6;
 
-    /// <summary>The independently specified prior current result.</summary>
-    private const int PreviousCurrentEffectiveValue = 4;
-
     /// <summary>The independently specified changing coercion offset.</summary>
     private const int ChangedOffset = 2;
 

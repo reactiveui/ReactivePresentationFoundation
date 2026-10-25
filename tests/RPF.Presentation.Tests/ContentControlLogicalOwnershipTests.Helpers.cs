@@ -144,6 +144,11 @@ public sealed partial class ContentControlLogicalOwnershipTests
         /// <returns>The actual logical members.</returns>
         internal object[] Read() => ReadMembers(LogicalChildren);
 
+        /// <summary>Invokes the actual base hook independently of property publication.</summary>
+        /// <param name="oldContent">The supplied old logical child.</param>
+        /// <param name="newContent">The supplied new logical child.</param>
+        internal void InvokeBase(object? oldContent, object? newContent) => base.OnContentChanged(oldContent!, newContent!);
+
         /// <inheritdoc/>
         protected override void OnContentChanged(object oldContent, object newContent) =>
             Log.Invoke(oldContent, newContent, () => base.OnContentChanged(oldContent, newContent));

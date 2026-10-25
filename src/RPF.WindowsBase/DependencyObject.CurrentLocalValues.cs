@@ -6,6 +6,96 @@ namespace System.Windows;
 /// <summary>Projects current modifiers without inventing raw local assignments or replacing expressions.</summary>
 public partial class DependencyObject
 {
+    /// <summary>Projects one immutable raw and modifier snapshot without consulting a concurrently published successor.</summary>
+    /// <param name="property">The property.</param>
+    /// <param name="locals">The captured immutable raw snapshot.</param>
+    /// <returns>The selected local projection.</returns>
+    private static object? ReadFrozenLocalValue(DependencyProperty property, Dictionary<DependencyProperty, object?>? locals)
+    {
+        var raw = TryGetLayerValue(locals, property, out var value) ? value : DependencyProperty.UnsetValue;
+        if (locals is not CurrentValueStorage storage || ReadSnapshotCurrentValueModifier(property, storage) is not { } request)
+        {
+            return raw;
+        }
+
+        if (request.Coerced is { } coerced)
+        {
+            return ProjectFrozenCoercedLocal(property, raw, coerced);
+        }
+
+        if (request.Deferred?.Factory is not { } factory)
+        {
+            return request.Value;
+        }
+
+        var projected = factory();
+        ValidateDeferredValueType(property, projected);
+        ValidateChildAccess(projected);
+        return projected;
+    }
+
+    /// <summary>Projects a captured physical coercion base without retiring or caching either snapshot.</summary>
+    /// <param name="property">The property.</param>
+    /// <param name="raw">The exact captured raw local slot.</param>
+    /// <param name="coerced">The captured physical base owner.</param>
+    /// <returns>The local raw identity or live accepted physical projection.</returns>
+    private static object? ProjectFrozenCoercedLocal(DependencyProperty property, object? raw, CoercedCurrentValue coerced)
+    {
+        if (raw is Expression || ReferenceEquals(raw, DependencyProperty.UnsetValue) || coerced.BaseReference is null)
+        {
+            return raw;
+        }
+
+        var projected = coerced.BaseReference.Read();
+        ValidateDeferredValueType(property, projected);
+        ValidateChildAccess(projected);
+        return projected;
+    }
+
+    /// <summary>Enumerates one immutable snapshot even when admitted completion publishes another snapshot during projection.</summary>
+    /// <param name="locals">The exact captured immutable raw snapshot.</param>
+    /// <returns>The independent local projection enumeration.</returns>
+    private static LocalValueEnumerator CaptureFrozenLocalValues(Dictionary<DependencyProperty, object?>? locals)
+    {
+        if (locals is null)
+        {
+            return new([]);
+        }
+
+        var identities = new HashSet<DependencyProperty>(locals.Keys);
+        AddFrozenCurrentIdentities(identities, locals as CurrentValueStorage);
+        var entries = new List<LocalValueEntry>(identities.Count);
+        foreach (var property in identities)
+        {
+            var value = ReadFrozenLocalValue(property, locals);
+            if (!ReferenceEquals(value, DependencyProperty.UnsetValue))
+            {
+                entries.Add(new(property, value));
+            }
+        }
+
+        return new([.. entries]);
+    }
+
+    /// <summary>Includes only genuine current inputs owned by the captured immutable snapshot.</summary>
+    /// <param name="identities">The snapshot enumeration identities.</param>
+    /// <param name="storage">The captured current storage.</param>
+    private static void AddFrozenCurrentIdentities(HashSet<DependencyProperty> identities, CurrentValueStorage? storage)
+    {
+        if (storage is null)
+        {
+            return;
+        }
+
+        foreach (var property in storage.CurrentValues.Keys)
+        {
+            if (ReadSnapshotCurrentValueModifier(property, storage) is { Coerced: null })
+            {
+                _ = identities.Add(property);
+            }
+        }
+    }
+
     /// <summary>Finds accepted current entries that affect public local projection.</summary>
     /// <param name="storage">The actual promoted local storage.</param>
     /// <returns>Whether current projection owns any entry.</returns>

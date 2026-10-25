@@ -100,8 +100,8 @@ public sealed partial class NonvisualOneTimeBindingTests
         var refreshed = target.GetValue(ProjectionTarget.Property);
         expression.Dispose();
         var accepted = target.ReadLocalValue(ProjectionTarget.Property);
-        await Assert.That(forced).IsEqualTo(SourceValue);
-        await Assert.That(input).IsEqualTo(PreviousValue);
+        await Assert.That(forced).IsEqualTo(ChangedOffset);
+        await Assert.That(input).IsEqualTo(0);
         await Assert.That(calls).IsEqualTo(1);
         await Assert.That(refreshed).IsEqualTo(RefreshedEffectiveValue);
         await Assert.That(accepted).IsEqualTo(ReplacementValue);
@@ -137,7 +137,7 @@ public sealed partial class NonvisualOneTimeBindingTests
         await Assert.That(notifications).IsEqualTo(1);
         await Assert.That(unforced).IsTrue();
         await Assert.That(forced).IsEqualTo(1);
-        await Assert.That(input).IsSameReferenceAs(rawChild);
+        await Assert.That(input).IsNull();
         await Assert.That(effective).IsSameReferenceAs(effectiveChild);
         await Assert.That(local).IsSameReferenceAs(expression);
     }

@@ -106,6 +106,11 @@ public partial class DependencyObject : DispatcherObject
     {
         ArgumentNullException.ThrowIfNull(dp);
         VerifyAccess();
+        if (IsSealed)
+        {
+            return ReadFrozenLocalValue(dp, Volatile.Read(ref _localValues));
+        }
+
         var raw = TryGetLayerValue(_localValues, dp, out var value) ? value : DependencyProperty.UnsetValue;
         return ProjectDeferredLocalValue(dp, raw);
     }
@@ -115,6 +120,11 @@ public partial class DependencyObject : DispatcherObject
     public LocalValueEnumerator GetLocalValueEnumerator()
     {
         VerifyAccess();
+        if (IsSealed)
+        {
+            return CaptureFrozenLocalValues(Volatile.Read(ref _localValues));
+        }
+
         if (_localValues is CurrentValueStorage current && HasProjectedCurrentLocals(current))
         {
             return CaptureCurrentLocalValues(current);
@@ -212,9 +222,7 @@ public partial class DependencyObject : DispatcherObject
     {
         ArgumentNullException.ThrowIfNull(dp);
         VerifyMutationAccess();
-        InvalidateExpressionValueRequest(dp, ExpressionValuePriority.Local, false);
-        InvalidateInheritedValueRequest(dp);
-        RefreshEffectiveValue(dp);
+        SetAdmittedValue(dp, null, true, true);
     }
 
     /// <summary>Re-evaluates the effective value for the specified dependency property.</summary>
@@ -222,7 +230,11 @@ public partial class DependencyObject : DispatcherObject
 #nullable disable annotations
     public void InvalidateProperty(DependencyProperty dp)
 #nullable restore annotations
-        => CoerceValue(dp);
+    {
+        ArgumentNullException.ThrowIfNull(dp);
+        VerifyMutationAccess();
+        SetAdmittedValue(dp, null, true, true, invalidate: true);
+    }
 
     /// <summary>Performs the observe changes operation.</summary>
     /// <param name="property">The property identity.</param>
@@ -616,7 +628,7 @@ public partial class DependencyObject : DispatcherObject
     {
         ArgumentNullException.ThrowIfNull(dp);
         VerifyAccess();
-        if (_frozenValues is { } frozen)
+        if (Volatile.Read(ref _frozenValues) is { } frozen)
         {
             return frozen.TryGetValue(dp, out var captured) ? captured : GetFrozenDefault(dp);
         }
@@ -629,6 +641,11 @@ public partial class DependencyObject : DispatcherObject
         if (TryReadDeferredPreviousValue(dp, out var previous))
         {
             return previous;
+        }
+
+        if (TryReadInitialPendingExpression(dp, out var pending))
+        {
+            return pending;
         }
 
         if (ReadCurrentValueModifier(dp) is { Deferred.Factory: not null } deferred)
@@ -673,49 +690,7 @@ public partial class DependencyObject : DispatcherObject
             throw new ArgumentException(InvalidValueMessage, nameof(value));
         }
 
-        var request = BeginCurrentValue(dp, value);
-        try
-        {
-            ValidateChildAccess(value);
-            if (!IsCurrentValueRequest(dp, request))
-            {
-                return;
-            }
-
-            ValidateRequestedValue(dp, value);
-            if (!IsCurrentValueRequest(dp, request) || !ResolveCurrentValueOrigin(dp, request))
-            {
-                return;
-            }
-
-            InvalidateExpressionValueRequest(dp, ExpressionValuePriority.Local, false);
-            InvalidateInheritedValueRequest(dp);
-            InitializeStorage(dp, currentValue: request);
-            if (!IsCurrentValueRequest(dp, request))
-            {
-                return;
-            }
-
-            var previous = ReadPublicationPreviousValue(dp, ReadCurrentAssignmentPreviousValue(dp));
-            if (!IsCurrentValueRequest(dp, request))
-            {
-                return;
-            }
-
-            if (IsUnmodifiedDefaultCurrent(request, value, previous) || !IsCurrentValueRequest(dp, request))
-            {
-                return;
-            }
-
-            using var phase = BeginValuePublication(dp);
-            ActivateCurrentValue(request);
-            InvalidateOlderValuePublications(dp, phase);
-            UpdateEffectiveValue(dp, value, previous, new(CurrentValue: request, Phase: phase));
-        }
-        finally
-        {
-            CompleteCurrentValue(dp, request);
-        }
+        SetAdmittedValue(dp, value, true, validate: true);
     }
 
     /// <summary>Clears an ordinary local value through the optional RPF extension hook.</summary>
@@ -974,7 +949,7 @@ public partial class DependencyObject : DispatcherObject
         (publication.Expression is not { UsesRawLocalStorage: true } local || IsLocalExpression(property, local)) &&
         (publication.CurrentValue is null || IsCurrentValueRequest(property, publication.CurrentValue)) &&
         (!publication.GuardParentContext || publication.Context == ReadInheritedValueContext(property)) &&
-        !IsSealed && publication.Phase?.IsCurrent(this, property) != false;
+        CanContinuePublication(property, publication.Phase);
 
     /// <summary>Checks a pending expression request before initializing or assigning any property layer.</summary>
     /// <param name="property">The target property.</param>

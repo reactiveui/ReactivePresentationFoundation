@@ -6,13 +6,31 @@ namespace RPF.Presentation.Tests;
 /// <summary>Tests current hook authority separately from already committed effective values.</summary>
 public sealed partial class ContentControlLogicalOwnershipTests
 {
-    /// <summary>A nested write before base retires the actual adopted object, not the stale callback's old argument.</summary>
+    /// <summary>A direct base call modifies its supplied children independently of the content value.</summary>
+    /// <returns>The captured asynchronous assertions.</returns>
+    [Test]
+    public async Task ManualBaseCallsApplyTheirArgumentsWithoutReplacingContent()
+    {
+        var owner = new ObservedContent();
+        var previous = new ContentNode();
+        var current = new ContentNode();
+        owner.Content = previous;
+        owner.Content = current;
+        owner.InvokeBase(null, previous);
+        var adopted = ReferenceEquals(previous.Parent, owner) && ReferenceEquals(current.Parent, owner);
+        owner.InvokeBase(current, null);
+        var removed = current.Parent is null && ReferenceEquals(previous.Parent, owner);
+        await Assert.That(adopted && removed).IsTrue();
+        await Assert.That(ReferenceEquals(owner.Content, current) && IsSingle(owner.Read(), current)).IsTrue();
+    }
+
+    /// <summary>Each base invocation applies its supplied arguments even after a nested write.</summary>
     /// <param name="userControl">Whether the virtual dispatch is inherited through UserControl.</param>
     /// <returns>The captured asynchronous assertions.</returns>
     [Test]
     [Arguments(false)]
     [Arguments(true)]
-    public async Task BeforeBaseReentryReconcilesTheActualAdoptedIdentity(bool userControl)
+    public async Task BeforeBaseReentryAppliesBothSuppliedTransitions(bool userControl)
     {
         var (owner, log, read) = CreateOwner(userControl);
         var previous = new ContentNode();
@@ -22,7 +40,7 @@ public sealed partial class ContentControlLogicalOwnershipTests
         log.BeforeBase = () => owner.Content = winner;
         owner.Content = obsolete;
         var current = ReferenceEquals(owner.Content, winner) && ReferenceEquals(winner.Parent, owner) && IsSingle(read(), winner);
-        var retired = previous.Parent is null && obsolete.Parent is null;
+        var retired = previous.Parent is null && ReferenceEquals(obsolete.Parent, owner);
         var previousChanges = previous.ParentChanges;
         var winnerChanges = winner.ParentChanges;
         await Assert.That(current && retired).IsTrue();
@@ -54,10 +72,10 @@ public sealed partial class ContentControlLogicalOwnershipTests
         await Assert.That(nextChanges).IsEqualTo(1);
     }
 
-    /// <summary>Omitting base leaves the actual prior logical member until a later authorized reconciliation.</summary>
+    /// <summary>Omitting base retains the old parent link while public enumeration follows current content.</summary>
     /// <returns>The captured asynchronous assertions.</returns>
     [Test]
-    public async Task OmittedBaseLeavesActualAdoptionAndLaterChangeRetiresIt()
+    public async Task OmittedBaseRetainsPriorParentWhileEnumerationUsesCurrentContent()
     {
         var owner = new ObservedContent();
         var previous = new ContentNode();
@@ -67,10 +85,10 @@ public sealed partial class ContentControlLogicalOwnershipTests
         owner.Log.OmitBase = true;
         owner.Content = skipped;
         var omitted = ReferenceEquals(owner.Content, skipped) && ReferenceEquals(previous.Parent, owner) && skipped.Parent is null;
-        var actualMember = IsSingle(owner.Read(), previous);
+        var actualMember = IsSingle(owner.Read(), skipped);
         owner.Log.OmitBase = false;
         owner.Content = winner;
-        var repaired = previous.Parent is null && skipped.Parent is null && ReferenceEquals(winner.Parent, owner) && IsSingle(owner.Read(), winner);
+        var repaired = ReferenceEquals(previous.Parent, owner) && skipped.Parent is null && ReferenceEquals(winner.Parent, owner) && IsSingle(owner.Read(), winner);
         await Assert.That(omitted && actualMember).IsTrue();
         await Assert.That(repaired).IsTrue();
     }
@@ -94,23 +112,23 @@ public sealed partial class ContentControlLogicalOwnershipTests
         await Assert.That(nextChanges).IsEqualTo(1);
     }
 
-    /// <summary>A saved base invocation after its originating callback returns has no active adoption authority.</summary>
+    /// <summary>A saved base invocation adopts its supplied child without replacing current content.</summary>
     /// <returns>The captured asynchronous assertions.</returns>
     [Test]
-    public async Task SavedLateBaseCannotAdoptOrReplaceTheCurrentLogicalChild()
+    public async Task SavedLateBaseAdoptsItsChildWhileEnumerationRetainsCurrentContent()
     {
         var owner = new ObservedContent();
         owner.Log.DelayBase = true;
         var skipped = new ContentNode();
         owner.Content = skipped;
         var delayed = owner.Log.DelayedBase;
-        var initiallyUnowned = skipped.Parent is null && owner.Read().Length == 0;
+        var initiallyUnowned = skipped.Parent is null && IsSingle(owner.Read(), skipped);
         owner.Log.DelayBase = false;
         var winner = new ContentNode();
         owner.Content = winner;
         delayed?.Invoke();
         var current = ReferenceEquals(owner.Content, winner) && ReferenceEquals(winner.Parent, owner) && IsSingle(owner.Read(), winner);
-        var unchanged = skipped.Parent is null && winner.ParentChanges == 1;
+        var unchanged = ReferenceEquals(skipped.Parent, owner) && winner.ParentChanges == 1;
         await Assert.That(delayed is not null && initiallyUnowned).IsTrue();
         await Assert.That(current && unchanged).IsTrue();
     }

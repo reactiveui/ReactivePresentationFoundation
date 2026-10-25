@@ -127,10 +127,10 @@ public sealed partial class InvalidatePropertyIntegrationTests
         await Assert.That(observed3).IsTrue().Because("Inherited refresh must not fabricate a local context.");
     }
 
-    /// <summary>Animation stays above current and removing it reveals the same accepted current base.</summary>
+    /// <summary>Animation remains active while invalidation retires the current modifier and restores the original raw base.</summary>
     /// <returns>A task representing the asynchronous test.</returns>
     [Test]
-    public async Task ExistingAnimationOverlayAndCurrentBaseSurviveRefresh()
+    public async Task InvalidationPreservesAnimationAndRetiresCurrentBase()
     {
         var brush = new SolidColorBrush(Colors.Red);
         brush.SetValue(Brush.OpacityProperty, RawOpacity);
@@ -138,14 +138,14 @@ public sealed partial class InvalidatePropertyIntegrationTests
         brush.BeginAnimation(Brush.OpacityProperty, new DoubleAnimation(AnimatedOpacity, AnimatedOpacity, TimeSpan.FromMinutes(1)));
         brush.InvalidateProperty(Brush.OpacityProperty);
         var observed1 = Equals(brush.GetValue(Brush.OpacityProperty), AnimatedOpacity);
-        var observed2 = Equals(brush.GetAnimationBaseValue(Brush.OpacityProperty), CurrentOpacity);
+        var observed2 = Equals(brush.GetAnimationBaseValue(Brush.OpacityProperty), RawOpacity);
         brush.BeginAnimation(Brush.OpacityProperty, null);
         brush.InvalidateProperty(Brush.OpacityProperty);
-        var observed3 = Equals(brush.GetValue(Brush.OpacityProperty), CurrentOpacity) &&
-            Equals(brush.ReadLocalValue(Brush.OpacityProperty), CurrentOpacity) && brush.CaptureRawSourceValues().Contains(RawOpacity);
+        var observed3 = Equals(brush.GetValue(Brush.OpacityProperty), RawOpacity) &&
+            Equals(brush.ReadLocalValue(Brush.OpacityProperty), RawOpacity) && brush.CaptureRawSourceValues().Contains(RawOpacity);
 
         await Assert.That(observed1).IsTrue().Because("Explicit refresh must use the existing animation overlay.");
-        await Assert.That(observed2).IsTrue().Because("The accepted current base must remain below animation.");
-        await Assert.That(observed3).IsTrue().Because("Removing animation must reveal current without replacing the raw local source.");
+        await Assert.That(observed2).IsTrue().Because("Invalidation must resolve the preserved raw animation base.");
+        await Assert.That(observed3).IsTrue().Because("Removing animation must reveal the original raw local source.");
     }
 }

@@ -1,12 +1,12 @@
 # Next current-value engine increment
 
-This is a read-only design grounded in native matrix294 and the current implementation. No engine correction or complete parity is claimed here. Keep captured-metadata dispatch292 and the public value-source API293 as separate follow-ups.
+This increment implements private accepted entries and separate lexical preparation, grounded in native matrix294 and the independent reentry controls. Integration is still in progress; this document is not a complete parity claim. Keep captured-metadata dispatch292 and the public value-source API293 as explicit follow-ups.
 
 ## Accepted entries and preparation
 
 Introduce private composition in `DependencyObject.EffectiveEntries.cs`: an accepted effective entry with raw source identity/priority, optional genuine current modifier, optional coercion modifier and effective cache; a lexical mutation candidate owns admission and preparation independently of the accepted entry. Preserve `_localValues` as actual raw assignments. Avoid further conflating accepted state with `CurrentValueStorage` request reservations.
 
-Admit writability/thread/mutability once before callback-bearing preparation. Capture the existing accepted entry without initializing and coercing a metadata default merely to prepare a write. Validate the proposal, resolve its base, evaluate animation, coerce once, validate the result, then compare. Build replacement composition before retiring any accepted owner. Commit entry/raw-expression source/Core storage at a callback-free acceptance boundary, then publish. Failure or UnsetValue before acceptance must leave the old accepted entry intact, subject to actual nested accepted mutations; never restore an old dictionary wholesale or revive a retired request.
+Admit writability/thread/mutability once before callback-bearing preparation. Capture the accepted raw source and previous effective value after successful validation and before coercion. Build replacement composition before retiring any accepted owner. Commit entry/raw-expression source/Core storage at a callback-free acceptance boundary, then publish. A thrown coercer leaves the actually accepted nested state intact. A coercer returning UnsetValue instead accepts the captured pre-coercer effective value with the admitted raw source; it is not equivalent to throwing. Never restore an old dictionary wholesale or revive a retired request.
 
 Remove the pre-coercion `IsUnmodifiedDefaultCurrent` exit. Equal-default and equal-local requests still execute metadata coercion once; only the resulting accepted composition decides whether a modifier is necessary.
 
@@ -22,16 +22,15 @@ Remove the pre-coercion `IsUnmodifiedDefaultCurrent` exit. Equal-default and equ
 
 Separate generic candidate preparation from accepted notification delivery in `Publications.cs`. A nested mutation during the outer generic coercer must not permanently cancel that outer admitted candidate: native permits it to accept afterward. A nested accepted write during postacceptance notification must still stop stale delivery. Use distinct real lifetimes; do not clear sticky invalidation or reuse retired request identities.
 
-Freeze inside a coercer freezes the then-selected graph, while the already admitted operation can complete with its returned mutable child. Only that live admitted candidate receives completion authority; later mutations remain sealed. Update frozen effective snapshots as part of acceptance, rather than changing only Core storage.
+Freeze inside a validator or coercer freezes the then-selected graph, while the already admitted operation can complete with its returned mutable child. Only that live admitted candidate receives completion authority; later mutations remain sealed. Frozen completion prepares copy-on-write raw, modifier, accepted-entry and effective maps before publishing their replacement. Frozen local projection uses one captured storage snapshot.
 
-## Confirmed hazards
+## Remaining integration boundaries
 
-- `InitializeStorage` currently coerces a separate default before the candidate.
-- `ActivateCurrentValue` retires previous ownership before candidate coercion succeeds.
-- `ReadCurrentValueBase` returns a proposal even after distinct coercion consumed current ownership.
-- Request identity, accepted ownership and mutability are mixed by `IsCurrentValueRequest`.
-- Frozen normalization can retire a candidate still preparing.
-- Publication invalidation currently conflates coercer preparation with notification delivery.
+- A newly installed incoming binding exposes its uncoerced default during the source getter, then coerces it once if no transfer occurs. It must not retain the replaced local/current input. An established expression receiving a later DoNothing retains its accepted source instead.
+- The first pending-binding integration passed null to explicit recoercion of an integer default; this is an unresolved product failure until the corrected source and fresh tests are executed.
+- FrameworkElement bindings still use a separate ownership protocol. Raw DependencyObject binding coverage does not prove their pending lifecycle.
+- Active animation requires comparison with the unmodified animated value, while a distinct current proposal overrides animation. Comparing only the raw source or applying the animation to the new current proposal is insufficient; six native observations are retained in regression-native/native-animation-current-final.txt.
+- Native foreign visual content assignment succeeds until visual materialization, which throws ArgumentException. The shared RPF visual validator still requires correction of that exception contract.
 
 Application equality, deferred projections, coercion, child validation and source resolution are callback boundaries. Recheck the applicable lexical/source authority after each; perform actual entry replacement and retirement without application callbacks.
 

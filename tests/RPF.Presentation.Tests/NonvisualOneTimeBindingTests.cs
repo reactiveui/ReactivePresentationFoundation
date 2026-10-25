@@ -85,16 +85,16 @@ public sealed partial class NonvisualOneTimeBindingTests
         await Assert.That(Capture(expression.UpdateTarget)).IsTypeOf<InvalidOperationException>();
     }
 
-    /// <summary>Pending DoNothing still supplies an uncoerced value to explicit force refresh.</summary>
+    /// <summary>A newly installed DoNothing expression exposes the default before coercing it once.</summary>
     /// <param name="invalidate">Whether to force through InvalidateProperty.</param>
-    /// <param name="priorCurrent">Whether the provisional winner is an earlier raw current assignment.</param>
+    /// <param name="priorCurrent">Whether the replaced local value has an earlier current assignment.</param>
     /// <returns>The assertion task.</returns>
     [Test]
     [Arguments(false, false)]
     [Arguments(true, false)]
     [Arguments(false, true)]
     [Arguments(true, true)]
-    public async Task PendingDoNothingRetainsRawWinnerAndInvokesCoercion(bool invalidate, bool priorCurrent)
+    public async Task PendingDoNothingUsesDefaultAndInvokesCoercion(bool invalidate, bool priorCurrent)
     {
         var target = new ProjectionTarget();
         target.SetValue(ProjectionTarget.Property, PreviousValue);
@@ -103,14 +103,16 @@ public sealed partial class NonvisualOneTimeBindingTests
             target.SetCurrentValue(ProjectionTarget.Property, PreviousCurrentValue);
         }
 
-        var effective = priorCurrent ? PreviousCurrentEffectiveValue : PreviousEffectiveValue;
         var observedPending = false;
         var source = new ValueSource
         {
-            Reading = () => observedPending = Equals(target.GetValue(ProjectionTarget.Property), effective) &&
+            Reading = () => observedPending = Equals(target.GetValue(ProjectionTarget.Property), 0) &&
                 target.ReadLocalValue(ProjectionTarget.Property) is BindingExpression,
         };
+        var initialCalls = target.CoerceCalls;
         var expression = BindingOperations.SetBinding(target, ProjectionTarget.Property, Define(source, new CallbackConverter(static _ => Binding.DoNothing)));
+        var installedValue = target.GetValue(ProjectionTarget.Property);
+        var installationCalls = target.CoerceCalls - initialCalls;
         var before = target.CoerceCalls;
         if (invalidate)
         {
@@ -127,9 +129,11 @@ public sealed partial class NonvisualOneTimeBindingTests
         var retained = target.ReadLocalValue(ProjectionTarget.Property);
         BindingOperations.ClearBinding(target, ProjectionTarget.Property);
         await Assert.That(observedPending).IsTrue();
+        await Assert.That(installedValue).IsEqualTo(1);
+        await Assert.That(installationCalls).IsEqualTo(1);
         await Assert.That(calls).IsEqualTo(1);
-        await Assert.That(input).IsEqualTo(priorCurrent ? PreviousCurrentValue : PreviousValue);
-        await Assert.That(value).IsEqualTo(effective);
+        await Assert.That(input).IsEqualTo(0);
+        await Assert.That(value).IsEqualTo(1);
         await Assert.That(retained).IsSameReferenceAs(expression);
     }
 
@@ -157,9 +161,9 @@ public sealed partial class NonvisualOneTimeBindingTests
         var value = target.GetValue(ProjectionTarget.Property);
         BindingOperations.ClearBinding(target, ProjectionTarget.Property);
         var lower = target.GetValue(ProjectionTarget.Property);
-        await Assert.That(afterLower).IsEqualTo(PreviousEffectiveValue);
+        await Assert.That(afterLower).IsEqualTo(1);
         await Assert.That(afterCurrent).IsEqualTo(NewCurrentEffectiveValue);
-        await Assert.That(value).IsEqualTo(NewCurrentEffectiveValue);
+        await Assert.That(value).IsEqualTo(1);
         await Assert.That(installed).IsSameReferenceAs(expression);
         await Assert.That(lower).IsEqualTo(LowerEffectiveValue);
     }

@@ -70,6 +70,16 @@ public partial class DependencyObject
         return ReadCurrentValueModifier(property) is not null;
     }
 
+    /// <summary>Checks whether the accepted owner retains an actual physical or deferred base reference.</summary>
+    /// <param name="property">The property.</param>
+    /// <returns>Whether physical ownership participates in the selected composition.</returns>
+    internal bool HasPhysicalValueModifier(DependencyProperty property)
+    {
+        VerifyAccess();
+        var modifier = ReadCurrentValueModifier(property);
+        return modifier?.Deferred is not null || modifier?.Coerced?.BaseReference is not null;
+    }
+
     /// <summary>Shares physical acceptance while distinguishing omitted from explicitly null observer history.</summary>
     /// <param name="property">The writable property.</param>
     /// <param name="previous">The old native reference.</param>
