@@ -1,6 +1,8 @@
 {
   "version": 1,
-  "nextReady": [],
+  "nextReady": [
+    "textblock-inline-formatting"
+  ],
   "items": [
     {
       "id": "agent-work-test-build-isolation",
@@ -940,6 +942,31 @@
         "tests": "TUnit net10/net11 16 passed 0 failed 0 skipped; fresh reference and public clone each26 native environment checks passed, identical2251 RPM inventory;20 consecutive private X11/Vulkan connections passed;stale ambient D-Bus isolation passed;PowerShell/Bash syntax passed. Receipt validation/wsl2/validation.json. External Servo and physical hardware remain separate.",
         "completedUtc": "2026-10-24T16:44:09.5932553\u002B00:00",
         "owner": "codex-wsl-setup-20261024"
+      }
+    },
+    {
+      "id": "documentation-current-state",
+      "priority": 1,
+      "status": "complete",
+      "title": "Refresh README and consumer documentation against current source",
+      "source": "User request 2026-10-25",
+      "dependsOn": [],
+      "scopes": [
+        "README.md",
+        "docs/consumer/",
+        "docs/current-state.md",
+        "docs/README.md"
+      ],
+      "acceptanceCriteria": [
+        "README provides current onboarding and explicit compatibility boundaries",
+        "Related consumer guides match current source and link reproducible validation"
+      ],
+      "completion": {
+        "commit": "b35beb094b82804ea88ade8d6c6d9ef35dcc3edb",
+        "summary": "Refreshed README and consumer guides against current managed RPF source; preserved historical contract navigation and explicit compatibility limits.",
+        "tests": "Documentation-only: independent source review found no remaining material inaccuracies; 1174 relative file paths resolved with zero missing; git diff --cached --check passed before implementation commit. No implementation tests or external link checks run.",
+        "completedUtc": "2026-10-25T21:55:38.7697793\u002B00:00",
+        "owner": "codex-docs-20261025"
       }
     }
   ]
