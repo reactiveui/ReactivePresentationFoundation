@@ -106,7 +106,7 @@ public abstract class Animatable : Freezable, IAnimatable
 
                 WritePreamble();
                 DetachStorage(dp, token);
-                _animations.Add(dp, new(snapshot) { IsHeld = true });
+                _animations.Add(dp, new(snapshot, true) { IsHeld = true });
                 AcceptAnimationPublication(dp, token);
                 RefreshAnimationPublication(dp, token);
                 if (IsAnimationPublicationCurrent(dp, token))
@@ -176,8 +176,9 @@ public abstract class Animatable : Freezable, IAnimatable
             return base.EvaluateEffectiveValue(dependencyProperty, baseValue);
         }
 
-        var value = storage.Origin;
-        var producesValue = storage.IsHeld;
+        storage.RetireStartedSnapshot();
+        var value = storage.HasOrigin ? storage.Origin : baseValue;
+        var producesValue = storage.HasSnapshotValue;
         foreach (var binding in storage.Clocks)
         {
             if (binding.Clock.CurrentState == ClockState.Stopped)
@@ -222,7 +223,8 @@ public abstract class Animatable : Freezable, IAnimatable
     {
         if (_animations.TryGetValue(dependencyProperty, out var storage))
         {
-            if (storage.IsHeld)
+            storage.RetireStartedSnapshot();
+            if (storage.HasSnapshotValue)
             {
                 return true;
             }
@@ -273,6 +275,11 @@ public abstract class Animatable : Freezable, IAnimatable
 
             binding.Detach();
             var storage = _animations[property];
+            if (ReferenceEquals(storage.SnapshotOwner, binding))
+            {
+                storage.SnapshotOwner = null;
+            }
+
             _ = storage.Clocks.Remove(binding);
             AcceptAnimationPublication(property, token);
             if (storage.Clocks.Count == 0 && !storage.IsHeld)
@@ -303,7 +310,8 @@ public abstract class Animatable : Freezable, IAnimatable
         }
 
         var snapshot = ReadAnimationOrigin(property, token);
-        if (!IsAnimationPublicationCurrent(property, token) || !ValidateClockValue(property, clock, snapshot, token))
+        var hasSnapshot = _animations.TryGetValue(property, out var previousStorage) && previousStorage.HasOutput;
+        if (!IsAnimationPublicationCurrent(property, token) || !ValidateClockValue(property, clock, snapshot, hasSnapshot, token))
         {
             return;
         }
@@ -316,13 +324,31 @@ public abstract class Animatable : Freezable, IAnimatable
 
         if (clock is not null)
         {
-            ref var storage = ref CollectionsMarshal.GetValueRefOrAddDefault(_animations, property, out _);
-            storage ??= new(snapshot);
-            storage.Clocks.Add(new(this, property, clock));
+            AttachClock(property, clock, handoffBehavior, snapshot, hasSnapshot);
             AcceptAnimationPublication(property, token);
         }
 
         FinishAnimationPublication(property, token, snapshot);
+    }
+
+    /// <summary>Attaches one clock and gives a stopped replacement ownership of an actual snapshot.</summary>
+    /// <param name="property">The animated identity.</param>
+    /// <param name="clock">The validated clock.</param>
+    /// <param name="handoffBehavior">The handoff policy.</param>
+    /// <param name="snapshot">The previously effective animation value.</param>
+    /// <param name="hasSnapshot">Whether an accepted animation supplied a snapshot.</param>
+    private void AttachClock(DependencyProperty property, AnimationClock clock, HandoffBehavior handoffBehavior, object? snapshot, bool hasSnapshot)
+    {
+        ref var storage = ref CollectionsMarshal.GetValueRefOrAddDefault(_animations, property, out _);
+        storage ??= new(snapshot, hasSnapshot);
+        var binding = new ClockBinding(this, property, clock);
+        storage.Clocks.Add(binding);
+        if (handoffBehavior != HandoffBehavior.SnapshotAndReplace || !hasSnapshot || clock.CurrentState != ClockState.Stopped)
+        {
+            return;
+        }
+
+        storage.SnapshotOwner = binding;
     }
 
     /// <summary>Refreshes accepted state and emits only the existing unchanged-value notification.</summary>
@@ -422,9 +448,10 @@ public abstract class Animatable : Freezable, IAnimatable
     /// <param name="property">The animated dependency property.</param>
     /// <param name="clock">The optional clock.</param>
     /// <param name="snapshot">The origin captured at handoff.</param>
+    /// <param name="hasSnapshot">Whether a prior animation supplied the captured origin.</param>
     /// <param name="token">The exact animation attempt.</param>
     /// <returns>Whether the validated attempt remains eligible.</returns>
-    private bool ValidateClockValue(DependencyProperty property, AnimationClock? clock, object? snapshot, object token)
+    private bool ValidateClockValue(DependencyProperty property, AnimationClock? clock, object? snapshot, bool hasSnapshot, object token)
     {
         if (clock is null || clock.CurrentState == ClockState.Stopped)
         {
@@ -437,7 +464,7 @@ public abstract class Animatable : Freezable, IAnimatable
             return false;
         }
 
-        var candidate = clock.GetCurrentValue(snapshot!, baseValue!);
+        var candidate = clock.GetCurrentValue((hasSnapshot ? snapshot : baseValue)!, baseValue!);
         if (!IsAnimationPublicationCurrent(property, token))
         {
             return false;
@@ -479,6 +506,7 @@ public abstract class Animatable : Freezable, IAnimatable
             _property = property;
             Clock = clock;
             clock.CurrentTimeInvalidated += OnInvalidated;
+            clock.CurrentStateInvalidated += OnStateInvalidated;
             clock.RemoveRequested += OnRemoved;
         }
 
@@ -494,6 +522,7 @@ public abstract class Animatable : Freezable, IAnimatable
                 return;
             }
 
+            owner._animations[_property].RetireStartedSnapshot();
             owner.AcceptAnimationClockMutation(_property);
         }
 
@@ -507,6 +536,7 @@ public abstract class Animatable : Freezable, IAnimatable
 
             _detached = true;
             Clock.CurrentTimeInvalidated -= OnInvalidated;
+            Clock.CurrentStateInvalidated -= OnStateInvalidated;
             Clock.RemoveRequested -= OnRemoved;
         }
 
@@ -542,6 +572,19 @@ public abstract class Animatable : Freezable, IAnimatable
             }
         }
 
+        /// <summary>Releases an initial snapshot after its exact head first becomes active or filling.</summary>
+        /// <param name="sender">The timing source.</param>
+        /// <param name="args">The event arguments.</param>
+        private void OnStateInvalidated(object? sender, EventArgs args)
+        {
+            if (_detached || !_owner.TryGetTarget(out var owner) || !owner.ContainsBinding(_property, this))
+            {
+                return;
+            }
+
+            owner._animations[_property].RetireStartedSnapshot();
+        }
+
         /// <summary>Detaches this clock from its target after a controller removal request.</summary>
         /// <param name="sender">The event sender.</param>
         /// <param name="args">The event arguments.</param>
@@ -560,7 +603,8 @@ public abstract class Animatable : Freezable, IAnimatable
 
     /// <summary>Preserves an animation origin and ordered clock attachments.</summary>
     /// <param name="origin">The seek origin or preserved animation origin.</param>
-    private sealed class AnimationStorage(object? origin)
+    /// <param name="hasOrigin">Whether an actual prior animation supplied the origin, including null.</param>
+    private sealed class AnimationStorage(object? origin, bool hasOrigin)
     {
         /// <summary>Gets or sets whether an effective publication accepted an output.</summary>
         internal bool HasOutput { get; set; }
@@ -571,10 +615,30 @@ public abstract class Animatable : Freezable, IAnimatable
         /// <summary>Gets the preserved origin captured at handoff.</summary>
         internal object? Origin { get; } = origin;
 
+        /// <summary>Gets whether the origin is an actual captured animation snapshot.</summary>
+        internal bool HasOrigin { get; } = hasOrigin;
+
+        /// <summary>Gets or sets the exact cold head retaining the captured snapshot until activation.</summary>
+        internal ClockBinding? SnapshotOwner { get; set; }
+
         /// <summary>Gets or sets whether an animation snapshot is held without clocks.</summary>
         internal bool IsHeld { get; set; }
 
+        /// <summary>Gets whether a held or pending snapshot currently supplies an animation value.</summary>
+        internal bool HasSnapshotValue => IsHeld || SnapshotOwner is not null;
+
         /// <summary>Gets the ordered clock attachments.</summary>
         internal List<ClockBinding> Clocks { get; } = [];
+
+        /// <summary>Retires the initial hold permanently after observing accepted nonstopped timing.</summary>
+        internal void RetireStartedSnapshot()
+        {
+            if (SnapshotOwner is not { Clock.CurrentState: not ClockState.Stopped })
+            {
+                return;
+            }
+
+            SnapshotOwner = null;
+        }
     }
 }

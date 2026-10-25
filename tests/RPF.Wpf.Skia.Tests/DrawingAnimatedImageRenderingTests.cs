@@ -34,6 +34,7 @@ public sealed class DrawingAnimatedImageRenderingTests
     [Arguments(true)]
     public async Task DestinationClockMovesPixelsAndStopRestores(bool vector)
     {
+        using var timing = new ClockTestTiming();
         Rect baseRectangle = new(BaseOrigin, BaseOrigin, Size, Size);
         Rect animatedRectangle = new(AnimatedOrigin, AnimatedOrigin, Size, Size);
         var clock = new RectAnimation { From = animatedRectangle, To = animatedRectangle }.CreateClock();
@@ -56,6 +57,7 @@ public sealed class DrawingAnimatedImageRenderingTests
         await Assert.That(bitmap.GetPixel(BaseInterior, BaseInterior)).IsEqualTo(SKColors.White);
         await Assert.That(bitmap.GetPixel(AnimatedInterior, AnimatedInterior)).IsEqualTo(SKColors.Red);
         clock.Controller.Stop();
+        timing.Frame();
         canvas.Clear(SKColors.White);
         renderer.Render(visual, canvas);
         await Assert.That(bitmap.GetPixel(BaseInterior, BaseInterior)).IsEqualTo(SKColors.Red);

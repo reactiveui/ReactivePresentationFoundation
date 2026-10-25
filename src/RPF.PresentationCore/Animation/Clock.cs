@@ -91,8 +91,26 @@ public class Clock : DispatcherObject
     /// <summary>Tracks whether elapsed time is held.</summary>
     private bool _paused;
 
-    /// <summary>Tracks a resume request until the dispatcher timing tick publishes it.</summary>
-    private bool _resumePending;
+    /// <summary>Tracks initial activation until the first dispatcher timing tick.</summary>
+    private bool _startupPending;
+
+    /// <summary>Tracks an explicit restart independently of aligned seeks.</summary>
+    private bool _beginPending;
+
+    /// <summary>Tracks a stop request until the next dispatcher timing tick.</summary>
+    private bool _stopPending;
+
+    /// <summary>Tracks removal notification independently of a pending stop.</summary>
+    private bool _removePending;
+
+    /// <summary>Preserves completion queued by restarting a clock pending removal.</summary>
+    private bool _removeCompletionPending;
+
+    /// <summary>Stores a requested pause state until timing publishes it.</summary>
+    private bool? _pendingPause;
+
+    /// <summary>Stores a requested interactive rate until timing publishes it.</summary>
+    private double? _pendingInteractiveSpeed;
 
     /// <summary>Tracks completion of the current run.</summary>
     private bool _completed;
@@ -344,6 +362,10 @@ public class Clock : DispatcherObject
         }
     }
 
+    /// <summary>Gets whether an interactive request requires a timing tick.</summary>
+    private bool HasPendingTiming => _startupPending || _beginPending || _stopPending || _removePending ||
+        _pendingSeek.HasValue || _pendingPause.HasValue || _pendingInteractiveSpeed.HasValue;
+
     /// <summary>Allocates a leaf clock before timing begins.</summary>
     /// <param name="timeline">The source timeline.</param>
     /// <returns>The new unscheduled leaf clock.</returns>
@@ -427,49 +449,40 @@ public class Clock : DispatcherObject
         }
     }
 
-    /// <summary>Resets root timing and publishes the beginning of a new run.</summary>
+    /// <summary>Queues the beginning of a new run for the next timing tick.</summary>
     internal void Begin()
     {
         VerifyAccess();
-        _running = true;
-        _paused = false;
-        _resumePending = false;
-        _completed = false;
-        _position = 0;
+        _removeCompletionPending |= _removePending;
+        _beginPending = true;
+        _startupPending = false;
+        _stopPending = false;
         _pendingSeek = null;
-        DiscontinuousTimeMovement();
-        DiscontinueChildren();
-        Evaluate();
+        AnimationScheduler.Get(Dispatcher).Register(this);
     }
 
     /// <summary>Holds timing at the current root position.</summary>
     internal void Pause()
     {
         VerifyAccess();
-        Advance();
-        _paused = true;
-        _resumePending = false;
-        Evaluate();
+        _pendingPause = true;
+        AnimationScheduler.Get(Dispatcher).Register(this);
     }
 
-    /// <summary>Stops timing and delivers all detach requests even after callback failure.</summary>
+    /// <summary>Queues stopping and detachment for the next timing tick.</summary>
     internal void Remove()
     {
         VerifyAccess();
-        ExceptionDispatchInfo? failure = null;
-        try
-        {
-            Stop();
-        }
-        catch (Exception exception)
-        {
-            failure = ExceptionDispatchInfo.Capture(exception);
-        }
+        _removePending = true;
+        Stop();
+    }
 
+    /// <summary>Delivers committed removal to this clock and its descendants.</summary>
+    /// <param name="failure">The first callback failure.</param>
+    internal void PublishRemoval(ref ExceptionDispatchInfo? failure)
+    {
         RemoveChildren(ref failure);
-
         InvokeHandlers(_removeHandlers, ref failure);
-        failure?.Throw();
     }
 
     /// <summary>Resolves genuine media metadata without changing the immutable timeline's explicit duration.</summary>
@@ -494,16 +507,8 @@ public class Clock : DispatcherObject
     internal void Resume()
     {
         VerifyAccess();
-        if (!_paused)
-        {
-            return;
-        }
-
-        _resumePending = true;
-        _lastTimestamp = Dispatcher.TimeProvider.GetTimestamp();
-        var begin = _timeline.BeginTime;
-        var local = Math.Clamp((_position - (begin?.Ticks ?? 0)) * _timeline.SpeedRatio, -double.MaxValue, double.MaxValue);
-        UpdateScheduling(local, begin.HasValue);
+        _pendingPause = false;
+        AnimationScheduler.Get(Dispatcher).Register(this);
     }
 
     /// <summary>Validates and queues or publishes a root-time movement.</summary>
@@ -529,16 +534,21 @@ public class Clock : DispatcherObject
             throw new ArgumentOutOfRangeException(nameof(offset));
         }
 
-        _running = true;
-        _completed = false;
-        _pendingSeek = (_timeline.BeginTime?.Ticks ?? 0) + (local / _timeline.SpeedRatio);
+        var position = (_timeline.BeginTime?.Ticks ?? 0) + (local / _timeline.SpeedRatio);
         if (immediate)
         {
-            ApplyPendingSeek();
+            _startupPending = false;
+            _stopPending = false;
+            _running = true;
+            _completed = false;
+            _position = position;
+            DiscontinuousTimeMovement();
+            DiscontinueChildren();
             Evaluate();
         }
         else
         {
+            _pendingSeek = position;
             AnimationScheduler.Get(Dispatcher).Register(this);
         }
     }
@@ -548,7 +558,7 @@ public class Clock : DispatcherObject
     internal void SetInteractiveSpeed(double value)
     {
         VerifyAccess();
-        if (!double.IsFinite(value) || value <= 0)
+        if (!double.IsFinite(value) || value < 0)
         {
             throw new ArgumentOutOfRangeException(nameof(value));
         }
@@ -558,9 +568,8 @@ public class Clock : DispatcherObject
             throw new ArgumentOutOfRangeException(nameof(value), "The combined timeline and interactive speed must be finite.");
         }
 
-        Advance();
-        _interactiveSpeed = value;
-        Evaluate();
+        _pendingInteractiveSpeed = value;
+        AnimationScheduler.Get(Dispatcher).Register(this);
     }
 
     /// <summary>Moves to the finite active interval endpoint.</summary>
@@ -572,10 +581,8 @@ public class Clock : DispatcherObject
             throw new InvalidOperationException("An unbounded clock has no fill interval.");
         }
 
-        _running = true;
         _pendingSeek = (_timeline.BeginTime?.Ticks ?? 0) + (_activeTicks / _timeline.SpeedRatio);
-        ApplyPendingSeek();
-        Evaluate();
+        AnimationScheduler.Get(Dispatcher).Register(this);
     }
 
     /// <summary>Validates leaf scheduling and initializes optional controls.</summary>
@@ -587,17 +594,24 @@ public class Clock : DispatcherObject
         ValidateTree();
 
         _controller = controllable ? new ClockController(this) : null;
-        Begin();
+        _startupPending = _timeline.BeginTime.HasValue;
+        if (!_startupPending)
+        {
+            return;
+        }
+
+        AnimationScheduler.Get(Dispatcher).Register(this);
     }
 
     /// <summary>Stops producing values and releases scheduled work.</summary>
     internal void Stop()
     {
         VerifyAccess();
-        _running = false;
-        _resumePending = false;
+        _stopPending = true;
+        _startupPending = false;
+        _beginPending = false;
         _pendingSeek = null;
-        Evaluate();
+        AnimationScheduler.Get(Dispatcher).Register(this);
     }
 
     /// <summary>Advances monotonic time and publishes timing changes.</summary>
@@ -606,15 +620,20 @@ public class Clock : DispatcherObject
         VerifyAccess();
         var now = Dispatcher.TimeProvider.GetTimestamp();
         var rate = Timeline.GetDesiredFrameRate(_timeline);
-        if (!_pendingSeek.HasValue && !_resumePending && rate.HasValue && _lastFrameTimestamp.HasValue &&
+        if (!HasPendingTiming && rate.HasValue && _lastFrameTimestamp.HasValue &&
             Dispatcher.TimeProvider.GetElapsedTime(_lastFrameTimestamp.Value, now).TotalSeconds < 1D / rate.Value)
         {
             return;
         }
 
         _lastFrameTimestamp = now;
+        var previousState = _state;
+        var remove = _removePending;
+        var completeRemoval = _removeCompletionPending || (remove && _stopPending && previousState == ClockState.Active);
+        _removePending = false;
+        _removeCompletionPending = false;
         Advance();
-        Evaluate();
+        PublishTick(previousState, remove, completeRemoval);
     }
 
     /// <summary>Resets the monotonic timing anchor after an explicit seek or restart.</summary>
@@ -670,26 +689,97 @@ public class Clock : DispatcherObject
     /// <returns>The saturated finite time.</returns>
     private static TimeSpan ToTimeSpan(double ticks) => TimeSpan.FromTicks((long)Math.Clamp(ticks, 0, (double)long.MaxValue - TimeSpanSaturationMargin));
 
+    /// <summary>Publishes a committed tick and delivers removal even after callback failure.</summary>
+    /// <param name="previousState">The state before the tick.</param>
+    /// <param name="remove">Whether removal was requested before the tick.</param>
+    /// <param name="completeRemoval">Whether the ordered requests queued removal completion.</param>
+    private void PublishTick(ClockState previousState, bool remove, bool completeRemoval)
+    {
+        ExceptionDispatchInfo? failure = null;
+        var completed = false;
+        try
+        {
+            if (_running || previousState != ClockState.Stopped)
+            {
+                Evaluate(out completed);
+            }
+            else
+            {
+                AnimationScheduler.Get(Dispatcher).Unregister(this);
+            }
+        }
+        catch (Exception exception)
+        {
+            failure = ExceptionDispatchInfo.Capture(exception);
+        }
+
+        if (remove)
+        {
+            if (completeRemoval && !completed)
+            {
+                InvokeHandlers(_completedHandlers, ref failure);
+            }
+
+            PublishRemoval(ref failure);
+        }
+
+        failure?.Throw();
+    }
+
     /// <summary>Advances root time or applies a pending seek.</summary>
     private void Advance()
     {
         var now = Dispatcher.TimeProvider.GetTimestamp();
-        if (_resumePending)
+        var restart = _startupPending || _beginPending;
+        _startupPending = false;
+        _beginPending = false;
+        if (restart)
         {
+            _running = true;
             _paused = false;
-            _resumePending = false;
+            _completed = false;
+            _position = 0;
+            DiscontinuousTimeMovement();
+            DiscontinueChildren();
         }
 
         if (_pendingSeek.HasValue)
         {
+            _running = true;
+            _completed = false;
             ApplyPendingSeek();
         }
-        else if (_running && !_paused)
+        else if (!restart && _running && !_paused)
         {
             _position = Math.Min(double.MaxValue, _position + (Dispatcher.TimeProvider.GetElapsedTime(_lastTimestamp, now).Ticks * _interactiveSpeed));
         }
 
+        ApplyPendingControls();
         _lastTimestamp = now;
+    }
+
+    /// <summary>Commits requested pause, interactive speed, and stop state.</summary>
+    private void ApplyPendingControls()
+    {
+        if (_pendingPause is { } paused)
+        {
+            _paused = paused;
+            _pendingPause = null;
+        }
+
+        if (_pendingInteractiveSpeed is { } speed)
+        {
+            _interactiveSpeed = speed;
+            _pendingInteractiveSpeed = null;
+        }
+
+        if (!_stopPending)
+        {
+            return;
+        }
+
+        _running = false;
+        _stopPending = false;
     }
 
     /// <summary>Applies the requested root position and refreshes its anchor.</summary>
@@ -737,7 +827,21 @@ public class Clock : DispatcherObject
             _currentTime = ResolveRampTime(forwardTicks);
         }
 
-        _globalSpeed = (_paused || _state == ClockState.Filling) ? 0 : _timeline.SpeedRatio * _interactiveSpeed * speedFactor * (reverse ? -1 : 1);
+        _globalSpeed = ResolveGlobalSpeed(speedFactor, reverse);
+    }
+
+    /// <summary>Resolves the reported speed independently of a zero interactive rate.</summary>
+    /// <param name="speedFactor">The instantaneous acceleration multiplier.</param>
+    /// <param name="reverse">Whether the current phase runs backwards.</param>
+    /// <returns>The speed published with the calculated iteration.</returns>
+    private double ResolveGlobalSpeed(double speedFactor, bool reverse)
+    {
+        if (_paused || _state == ClockState.Filling)
+        {
+            return 0;
+        }
+
+        return _interactiveSpeed == 0 ? _globalSpeed ?? _timeline.SpeedRatio : _timeline.SpeedRatio * _interactiveSpeed * speedFactor * (reverse ? -1 : 1);
     }
 
     /// <summary>Preserves unmodified tick precision when no ramps are requested.</summary>
@@ -771,8 +875,13 @@ public class Clock : DispatcherObject
     }
 
     /// <summary>Publishes the current state, time, speed, and completion transitions.</summary>
-    private void Evaluate()
+    private void Evaluate() => Evaluate(out _);
+
+    /// <summary>Publishes timing transitions and records natural completion before its callbacks.</summary>
+    /// <param name="completed">Whether this evaluation delivers natural completion.</param>
+    private void Evaluate(out bool completed)
     {
+        completed = false;
         var previousState = _state;
         var previousSpeed = _globalSpeed;
         var begin = _timeline.BeginTime;
@@ -791,7 +900,6 @@ public class Clock : DispatcherObject
         {
             CalculateIteration(Math.Min(local, _activeTicks), ended);
             AcceptTimingMutation();
-            ReadCurrentTime();
         }
 
         var complete = ended && !_completed;
@@ -806,6 +914,7 @@ public class Clock : DispatcherObject
         InvokeHandlers(_timeHandlers, ref failure);
         if (complete)
         {
+            completed = true;
             InvokeHandlers(_completedHandlers, ref failure);
         }
 
@@ -827,19 +936,6 @@ public class Clock : DispatcherObject
                 binding.AcceptTimingMutation(this);
             }
         }
-    }
-
-    /// <summary>Accepts a custom current-time result before subsequent callbacks.</summary>
-    private void ReadCurrentTime()
-    {
-        var currentTime = GetCurrentTimeCore();
-        if (_currentTime == currentTime)
-        {
-            return;
-        }
-
-        _currentTime = currentTime;
-        AcceptTimingMutation();
     }
 
     /// <summary>Delivers a stable subscription snapshot and preserves the first failure.</summary>
@@ -958,7 +1054,7 @@ public class Clock : DispatcherObject
             return;
         }
 
-        var needsTick = _pendingSeek.HasValue || (_running && (!_paused || _resumePending) && hasBegin && local < _activeTicks);
+        var needsTick = HasPendingTiming || (_running && !_paused && hasBegin && local < _activeTicks);
         var scheduler = AnimationScheduler.Get(Dispatcher);
         if (needsTick)
         {

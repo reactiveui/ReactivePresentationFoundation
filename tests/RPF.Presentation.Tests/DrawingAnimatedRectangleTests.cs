@@ -97,6 +97,7 @@ public sealed class DrawingAnimatedRectangleTests
         geometry.Rect = new(MutatedOrigin, MutatedOrigin, Radius, Radius);
         await Assert.That(second.Rect).IsEqualTo(AnimatedRectangle);
         clock.Controller.Stop();
+        GradientAnimationClockTests.PumpAnimationTick();
         await Assert.That(second.Rect).IsEqualTo(BaseRectangle);
         await Assert.That(visual.ContentBounds).IsEqualTo(BaseRectangle);
         await Assert.That(VisualTreeHelper.HitTest(visual, new(AnimatedOrigin + Radius, AnimatedOrigin + Radius))).IsNull();
@@ -122,6 +123,7 @@ public sealed class DrawingAnimatedRectangleTests
         await Assert.That(geometry.RadiusY).IsEqualTo(-Radius);
         await Assert.That(VisualTreeHelper.HitTest(visual, new(BaseOrigin, BaseOrigin))).IsNull();
         radius.Controller.Stop();
+        GradientAnimationClockTests.PumpAnimationTick();
         await Assert.That(geometry.RadiusX).IsEqualTo(0);
         await Assert.That(geometry.RadiusY).IsEqualTo(0);
         await Assert.That(VisualTreeHelper.HitTest(visual, new(BaseOrigin + 1, BaseOrigin + 1))?.VisualHit).IsSameReferenceAs(visual);

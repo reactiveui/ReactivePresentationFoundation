@@ -74,6 +74,7 @@ public sealed class DrawingStateScopeRenderingTests
     [Test]
     public async Task AnimatedOpacityStopsToBaseAndRetiresAfterReplacement()
     {
+        using var timing = new ClockTestTiming();
         var clock = new DoubleAnimation { From = HalfOpacity, To = HalfOpacity }.CreateClock();
         clock.Controller!.Begin();
         clock.Controller.SeekAlignedToLastTick(TimeSpan.Zero, TimeSeekOrigin.BeginTime);
@@ -91,6 +92,7 @@ public sealed class DrawingStateScopeRenderingTests
         renderer.Render(visual, canvas);
         var animated = bitmap.GetPixel(FirstOnly, FirstOnly);
         clock.Controller.Stop();
+        timing.Frame();
         canvas.Clear(SKColors.White);
         renderer.Render(visual, canvas);
         var stopped = bitmap.GetPixel(FirstOnly, FirstOnly);

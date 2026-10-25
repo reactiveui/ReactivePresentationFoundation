@@ -63,10 +63,15 @@ public sealed partial class AnimationPublicationAuthorityTests
     /// <returns>The description.</returns>
     private static ConstantAnimation Animation(double value) => new() { Output = value, Duration = TimeSpan.FromSeconds(1) };
 
-    /// <summary>Creates a real scheduled constant clock.</summary>
+    /// <summary>Creates a constant clock activated through the public synchronous controller entry point.</summary>
     /// <param name="value">The constant output.</param>
     /// <returns>The clock.</returns>
-    private static AnimationClock Clock(double value) => Animation(value).CreateClock();
+    private static AnimationClock Clock(double value)
+    {
+        var clock = Animation(value).CreateClock();
+        clock.Controller!.SeekAlignedToLastTick(TimeSpan.Zero, TimeSeekOrigin.BeginTime);
+        return clock;
+    }
 
     /// <summary>Compares deterministic animation values without exact floating-point equality.</summary>
     /// <param name="actual">The observed value.</param>

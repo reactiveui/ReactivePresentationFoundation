@@ -275,7 +275,7 @@ public abstract class Timeline : Animatable
     /// <returns>The independently scheduled clock.</returns>
     public Clock CreateClock() => CreateClock(true);
 
-    /// <summary>Creates and begins an independent clock.</summary>
+    /// <summary>Creates an independent clock whose timing begins at the next dispatcher tick.</summary>
     /// <param name="hasControllableRoot">Whether interactive controls are exposed.</param>
     /// <returns>The independently scheduled clock.</returns>
     public Clock CreateClock(bool hasControllableRoot)

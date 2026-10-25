@@ -54,6 +54,7 @@ public sealed class TimelineRemainingContractsTests
     [Test]
     public async Task AcceleratedSeekAndSnapshot()
     {
+        using var timing = new ClockTestTiming();
         DoubleAnimation timeline = new(0, DurationSeconds, TimeSpan.FromSeconds(DurationSeconds))
         {
             AccelerationRatio = RampRatio,
@@ -63,6 +64,7 @@ public sealed class TimelineRemainingContractsTests
         try
         {
             clock.Controller!.Pause();
+            timing.Frame();
             timeline.AccelerationRatio = 0;
             clock.Controller.SeekAlignedToLastTick(TimeSpan.FromSeconds(SampleSeconds), TimeSeekOrigin.BeginTime);
             await Assert.That(clock.CurrentProgress).IsEqualTo(AcceleratedProgress);
@@ -75,6 +77,7 @@ public sealed class TimelineRemainingContractsTests
         finally
         {
             clock.Controller!.Remove();
+            timing.Frame();
         }
 
         await Assert.That(clock.CurrentState).IsEqualTo(ClockState.Stopped);
@@ -85,6 +88,7 @@ public sealed class TimelineRemainingContractsTests
     [Test]
     public async Task RampSpeedAndReverse()
     {
+        using var timing = new ClockTestTiming();
         DoubleAnimation timeline = new(0, 1, TimeSpan.FromSeconds(DurationSeconds))
         {
             AccelerationRatio = RampRatio,
@@ -94,7 +98,7 @@ public sealed class TimelineRemainingContractsTests
         var clock = timeline.CreateClock();
         try
         {
-            await Assert.That(clock.CurrentGlobalSpeed).IsEqualTo(0D);
+            await Assert.That(clock.CurrentGlobalSpeed).IsNull();
             clock.Controller!.SeekAlignedToLastTick(TimeSpan.FromSeconds(SampleSeconds), TimeSeekOrigin.BeginTime);
             await Assert.That(clock.CurrentGlobalSpeed).IsEqualTo(1D);
             await Assert.That(clock.CurrentProgress).IsEqualTo(AcceleratedProgress);
@@ -105,6 +109,7 @@ public sealed class TimelineRemainingContractsTests
         finally
         {
             clock.Controller!.Remove();
+            timing.Frame();
         }
     }
 
@@ -113,6 +118,7 @@ public sealed class TimelineRemainingContractsTests
     [Test]
     public async Task FrozenCopiesRetainHandlers()
     {
+        using var timing = new ClockTestTiming();
         DoubleAnimation timeline = new(0, 1, TimeSpan.FromSeconds(DurationSeconds));
         var completions = 0;
         timeline.Completed += (_, _) => completions++;
@@ -122,11 +128,13 @@ public sealed class TimelineRemainingContractsTests
         {
             clock.Controller!.Pause();
             clock.Controller.SkipToFill();
+            timing.Frame();
             await Assert.That(completions).IsEqualTo(1);
         }
         finally
         {
             clock.Controller!.Remove();
+            timing.Frame();
         }
 
         var cloneClock = timeline.Clone().CreateClock();
@@ -134,11 +142,13 @@ public sealed class TimelineRemainingContractsTests
         {
             cloneClock.Controller!.Pause();
             cloneClock.Controller.SkipToFill();
+            timing.Frame();
             await Assert.That(completions).IsEqualTo(1);
         }
         finally
         {
             cloneClock.Controller!.Remove();
+            timing.Frame();
         }
     }
 }

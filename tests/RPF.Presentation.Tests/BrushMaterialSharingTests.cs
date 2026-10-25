@@ -116,6 +116,7 @@ public sealed class BrushMaterialSharingTests
             Require(BrushFreezableTests.ExactStoredDoubleEqual(baseCopy.Opacity, BaseOpacity) && !baseCopy.HasAnimatedProperties, "Base cloning must drop the clock and copy base opacity.");
             Require(Math.Abs(currentCopy.Opacity - HalfOpacity) < AnimationTolerance && !currentCopy.HasAnimatedProperties, "Current cloning must snapshot effective paint without timing.");
             clock.Controller.Remove();
+            GradientAnimationClockTests.PumpAnimationTick();
             Require(BrushFreezableTests.ExactStoredDoubleEqual(brush.Opacity, BaseOpacity) && !brush.HasAnimatedProperties, "Removing a clock must restore base paint.");
             brush.Freeze();
             Require(brush.IsFrozen, "Removing timing must permit normal graph freezing.");
@@ -125,6 +126,7 @@ public sealed class BrushMaterialSharingTests
             if (clock.CurrentState != System.Windows.Media.Animation.ClockState.Stopped)
             {
                 clock.Controller!.Remove();
+                GradientAnimationClockTests.PumpAnimationTick();
             }
         }
     }
@@ -152,6 +154,7 @@ public sealed class BrushMaterialSharingTests
         finally
         {
             clock.Controller!.Remove();
+            GradientAnimationClockTests.PumpAnimationTick();
         }
 
         Require(brush.Color == Colors.Red, "Removing Color timing must restore the base paint value.");

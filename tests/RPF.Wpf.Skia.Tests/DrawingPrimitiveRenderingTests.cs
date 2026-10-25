@@ -52,6 +52,7 @@ public sealed class DrawingPrimitiveRenderingTests
     [Test]
     public async Task AnimatedRadiusChangesExistingRecording()
     {
+        using var timing = new ClockTestTiming();
         var radius = new DoubleAnimation { From = Radius, To = Radius }.CreateClock();
         radius.Controller!.Begin();
         radius.Controller.SeekAlignedToLastTick(TimeSpan.Zero, TimeSeekOrigin.BeginTime);
@@ -68,6 +69,7 @@ public sealed class DrawingPrimitiveRenderingTests
         renderer.Render(visual, canvas);
         await Assert.That(bitmap.GetPixel(OutsideBase, Center)).IsEqualTo(SKColors.Red);
         radius.Controller.Stop();
+        timing.Frame();
         canvas.Clear(SKColors.White);
         renderer.Render(visual, canvas);
         await Assert.That(bitmap.GetPixel(OutsideBase, Center)).IsEqualTo(SKColors.White);

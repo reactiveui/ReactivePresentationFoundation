@@ -71,6 +71,7 @@ public sealed class DrawingAnimatedImageTests
         var invalidations = 0;
         visual.Invalidated += (_, _) => invalidations++;
         clock.Controller.Stop();
+        GradientAnimationClockTests.PumpAnimationTick();
         await Assert.That(first.Rect).IsEqualTo(Rect.Empty);
         await Assert.That(second.Rect).IsEqualTo(BaseRectangle);
         await Assert.That(visual.ContentBounds).IsEqualTo(BaseRectangle);
@@ -109,6 +110,7 @@ public sealed class DrawingAnimatedImageTests
         visual.RenderOpen().Close();
         invalidations = 0;
         clock.Controller.Stop();
+        GradientAnimationClockTests.PumpAnimationTick();
         var retired = invalidations;
         player.Close();
         await Assert.That(observed).IsEqualTo(1);
