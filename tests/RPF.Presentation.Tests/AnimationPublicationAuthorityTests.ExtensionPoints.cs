@@ -31,20 +31,36 @@ public sealed partial class AnimationPublicationAuthorityTests
         Check(Equal(owner.Value, InnerValue), "The outer request must not replace a producer accepted by its virtual type getter.");
     });
 
-    /// <summary>Timing callbacks can replace or remove the owner before the original clock publishes an event.</summary>
+    /// <summary>Public timing notifications can replace or remove their own attachment.</summary>
     /// <param name="remove">Whether to remove the chain.</param>
+    /// <returns>The asynchronous assertions after owner-thread cleanup.</returns>
     [Test]
     [Arguments(false)]
     [Arguments(true)]
-    public void NestedTimeGetterProducerRetainsAuthority(bool remove) => Run(() =>
+    public async Task NestedTimeNotificationProducerRetainsAuthority(bool remove)
     {
-        var owner = new Owner();
-        var clock = new TimeAnimation { Duration = TimeSpan.FromSeconds(1) }.CreateClock();
-        owner.ApplyAnimationClock(Owner.ValueProperty, clock);
-        SetTimeHook(() => owner.ApplyAnimationClock(Owner.ValueProperty, remove ? null : Clock(NewValue)));
-        clock.Controller!.SeekAlignedToLastTick(TimeSpan.FromMilliseconds(HalfIterationMilliseconds), TimeSeekOrigin.BeginTime);
-        Check(Equal(owner.Value, remove ? BaseValue : NewValue), "A later event from the detached timing source must not replace the accepted nested chain.");
-    });
+        var retainedAfterReplacement = false;
+        var retainedAfterDetachedSeek = false;
+        Run(() =>
+        {
+            var owner = new Owner();
+            var clock = new TimeAnimation { Duration = TimeSpan.FromSeconds(1) }.CreateClock();
+            owner.ApplyAnimationClock(Owner.ValueProperty, clock);
+            EventHandler? replace = null;
+            replace = (_, _) =>
+            {
+                clock.CurrentTimeInvalidated -= replace;
+                owner.ApplyAnimationClock(Owner.ValueProperty, remove ? null : Clock(NewValue));
+            };
+            clock.CurrentTimeInvalidated += replace;
+            clock.Controller!.SeekAlignedToLastTick(TimeSpan.FromMilliseconds(HalfIterationMilliseconds), TimeSeekOrigin.BeginTime);
+            retainedAfterReplacement = Equal(owner.Value, remove ? BaseValue : NewValue);
+            clock.Controller!.SeekAlignedToLastTick(TimeSpan.Zero, TimeSeekOrigin.BeginTime);
+            retainedAfterDetachedSeek = Equal(owner.Value, remove ? BaseValue : NewValue);
+        });
+        await Assert.That(retainedAfterReplacement).IsTrue();
+        await Assert.That(retainedAfterDetachedSeek).IsTrue();
+    }
 
     /// <summary>Cloning keeps existing base/current snapshot behavior without copying live bindings.</summary>
     [Test]

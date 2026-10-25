@@ -130,7 +130,7 @@ public class ClockGroup : Clock
         {
             try
             {
-                child.Remove();
+                child.PublishRemoval(ref failure);
             }
             catch (Exception exception)
             {

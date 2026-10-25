@@ -136,6 +136,7 @@ public sealed partial class InvalidatePropertyIntegrationTests
         brush.SetValue(Brush.OpacityProperty, RawOpacity);
         brush.SetCurrentValue(Brush.OpacityProperty, CurrentOpacity);
         brush.BeginAnimation(Brush.OpacityProperty, new DoubleAnimation(AnimatedOpacity, AnimatedOpacity, TimeSpan.FromMinutes(1)));
+        GradientAnimationClockTests.PumpAnimationTick();
         brush.InvalidateProperty(Brush.OpacityProperty);
         var observed1 = Equals(brush.GetValue(Brush.OpacityProperty), AnimatedOpacity);
         var observed2 = Equals(brush.GetAnimationBaseValue(Brush.OpacityProperty), RawOpacity);

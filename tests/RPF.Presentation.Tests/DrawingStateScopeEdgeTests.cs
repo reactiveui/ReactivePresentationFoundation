@@ -63,6 +63,7 @@ public sealed class DrawingStateScopeEdgeTests
         var scope = (DrawingGroup)group.Children[0];
         var active = scope.Opacity;
         clock.Controller.Stop();
+        GradientAnimationClockTests.PumpAnimationTick();
         var stopped = scope.Opacity;
         await Assert.That(active).IsEqualTo(AnimatedOpacity);
         await Assert.That(stopped).IsEqualTo(BaseOpacity);

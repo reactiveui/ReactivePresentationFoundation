@@ -81,6 +81,7 @@ public sealed class RetainedBrushRenderingTests
     [Test]
     public async Task RetainedPaintConsumesActualOpacityClockValues()
     {
+        using var timing = new ClockTestTiming();
         var brush = new SolidColorBrush(Colors.Blue);
         var visual = CreateDrawing(brush);
         var animation = new System.Windows.Media.Animation.DoubleAnimation(0, 1, new Duration(TimeSpan.FromSeconds(1)));
@@ -98,7 +99,7 @@ public sealed class RetainedBrushRenderingTests
         }
         finally
         {
-            clock.Controller!.Remove();
+            timing.Remove(clock);
         }
 
         var restoredOpacity = brush.Opacity;

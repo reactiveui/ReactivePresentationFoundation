@@ -25,6 +25,7 @@ public sealed class ClockTreeTests
     [Test]
     public async Task MediaMetadataAndDiscontinuities()
     {
+        using var timing = new ClockTestTiming();
         ParallelTimeline branch = new();
         branch.Children.Add(new MediaTimeline());
         ParallelTimeline timeline = new();
@@ -40,8 +41,9 @@ public sealed class ClockTreeTests
             await Assert.That(root.NaturalDuration).IsEqualTo(new(TimeSpan.FromSeconds(ChildSeconds)));
             await Assert.That(group.NaturalDuration).IsEqualTo(root.NaturalDuration);
             var revision = typeof(MediaClock).GetProperty("DiscontinuityVersion", BindingFlags.Instance | BindingFlags.NonPublic)!;
-            var before = (ulong)revision.GetValue(media)!;
             root.Controller!.Pause();
+            timing.Frame();
+            var before = (ulong)revision.GetValue(media)!;
             root.Controller.SeekAlignedToLastTick(TimeSpan.FromSeconds(1), TimeSeekOrigin.BeginTime);
             await Assert.That(media.CurrentProgress).IsEqualTo(Half);
             await Assert.That((ulong)revision.GetValue(media)!).IsEqualTo(before + 1);
@@ -49,6 +51,7 @@ public sealed class ClockTreeTests
         finally
         {
             root.Controller!.Remove();
+            timing.Frame();
         }
     }
 
@@ -71,6 +74,7 @@ public sealed class ClockTreeTests
     [Test]
     public async Task DelayedChildrenAndSnapshot()
     {
+        using var timing = new ClockTestTiming();
         DoubleAnimation child = new(0, 1, TimeSpan.FromSeconds(ChildSeconds)) { BeginTime = TimeSpan.FromSeconds(1) };
         ParallelTimeline timeline = new();
         timeline.Children.Add(child);
@@ -83,17 +87,20 @@ public sealed class ClockTreeTests
             await Assert.That(leaf.HasControllableRoot).IsTrue();
             await Assert.That(clock.NaturalDuration).IsEqualTo(new(TimeSpan.FromSeconds(ChildSeconds + 1)));
             clock.Controller!.Pause();
+            timing.Frame();
             clock.Controller.SeekAlignedToLastTick(TimeSpan.FromSeconds(ChildSeconds), TimeSeekOrigin.BeginTime);
             await Assert.That(leaf.CurrentProgress).IsEqualTo(Half);
             await Assert.That(leaf.IsPaused).IsTrue();
             child.To = Seconds;
             await Assert.That((double)leaf.GetCurrentValue(0D, 0D)).IsEqualTo(Half);
             clock.Controller.Stop();
+            timing.Frame();
             await Assert.That(leaf.CurrentState).IsEqualTo(ClockState.Stopped);
         }
         finally
         {
             clock.Controller!.Remove();
+            timing.Frame();
         }
     }
 
@@ -102,6 +109,7 @@ public sealed class ClockTreeTests
     [Test]
     public async Task NestedReverseAndEarlyFill()
     {
+        using var timing = new ClockTestTiming();
         ParallelTimeline nested = new() { Duration = TimeSpan.FromSeconds(Seconds) };
         nested.Children.Add(new DoubleAnimation(0, 1, TimeSpan.FromSeconds(Seconds)));
         ParallelTimeline timeline = new() { Duration = TimeSpan.FromSeconds(Seconds), AutoReverse = true };
@@ -119,6 +127,7 @@ public sealed class ClockTreeTests
         finally
         {
             root.Controller!.Remove();
+            timing.Frame();
         }
 
         ParallelTimeline clipped = new() { Duration = TimeSpan.FromSeconds(1) };
@@ -127,12 +136,14 @@ public sealed class ClockTreeTests
         try
         {
             clippedRoot.Controller!.SkipToFill();
+            timing.Frame();
             await Assert.That(clippedRoot.Children[0].CurrentState).IsEqualTo(ClockState.Filling);
             await Assert.That(clippedRoot.Children[0].CurrentProgress).IsEqualTo(Quarter);
         }
         finally
         {
             clippedRoot.Controller!.Remove();
+            timing.Frame();
         }
     }
 
@@ -141,6 +152,7 @@ public sealed class ClockTreeTests
     [Test]
     public async Task DescendantRemovalAndFailureIsolation()
     {
+        using var timing = new ClockTestTiming();
         ParallelTimeline timeline = new() { Duration = TimeSpan.FromSeconds(Seconds) };
         timeline.Children.Add(new DoubleAnimation(0, 1, TimeSpan.FromSeconds(Seconds)));
         timeline.Children.Add(new DoubleAnimation(0, 1, TimeSpan.FromSeconds(Seconds)));
@@ -158,6 +170,7 @@ public sealed class ClockTreeTests
         {
             root.Children[0].CurrentTimeInvalidated -= failure;
             root.Controller!.Remove();
+            timing.Frame();
         }
 
         await Assert.That(removals).IsEqualTo(1);

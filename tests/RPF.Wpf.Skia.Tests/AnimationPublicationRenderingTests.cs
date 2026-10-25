@@ -43,6 +43,7 @@ public sealed class AnimationPublicationRenderingTests
     {
         var brush = new SolidColorBrush(Colors.Red);
         var clock = Animation(OldOpacity).CreateClock();
+        clock.Controller!.SeekAlignedToLastTick(TimeSpan.Zero, TimeSeekOrigin.BeginTime);
         brush.ApplyAnimationClock(Brush.OpacityProperty, clock);
         var visual = new DrawingVisual();
         using (var drawing = visual.RenderOpen())
@@ -60,6 +61,7 @@ public sealed class AnimationPublicationRenderingTests
         {
             try
             {
+                clock.Controller.SeekAlignedToLastTick(TimeSpan.Zero, TimeSeekOrigin.BeginTime);
                 brush.CoerceValue(Brush.OpacityProperty);
             }
             catch (InvalidOperationException exception)
@@ -104,7 +106,9 @@ public sealed class AnimationPublicationRenderingTests
     {
         try
         {
-            brush.ApplyAnimationClock(Brush.OpacityProperty, Animation(NewOpacity).CreateClock(), reject ? InvalidHandoff : HandoffBehavior.Compose);
+            var clock = Animation(NewOpacity).CreateClock();
+            clock.Controller!.SeekAlignedToLastTick(TimeSpan.Zero, TimeSeekOrigin.BeginTime);
+            brush.ApplyAnimationClock(Brush.OpacityProperty, clock, reject ? InvalidHandoff : HandoffBehavior.Compose);
             return false;
         }
         catch (ArgumentOutOfRangeException) when (reject)

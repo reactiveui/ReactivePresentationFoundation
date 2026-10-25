@@ -31,6 +31,7 @@ public sealed class DrawingAnimatedRectangleRenderingTests
     [Test]
     public async Task RectangleClockMovesExistingRecording()
     {
+        using var timing = new ClockTestTiming();
         var target = new Rect(AnimatedOrigin, AnimatedOrigin, Size, Size);
         var clock = new RectAnimation { From = target, To = target }.CreateClock();
         clock.Controller!.Begin();
@@ -49,6 +50,7 @@ public sealed class DrawingAnimatedRectangleRenderingTests
         await Assert.That(bitmap.GetPixel(AnimatedOrigin + HalfSize, AnimatedOrigin + HalfSize)).IsEqualTo(SKColors.Red);
         await Assert.That(bitmap.GetPixel(BaseOrigin + HalfSize, BaseOrigin + HalfSize)).IsEqualTo(SKColors.White);
         clock.Controller.Stop();
+        timing.Frame();
         canvas.Clear(SKColors.White);
         renderer.Render(visual, canvas);
         await Assert.That(bitmap.GetPixel(AnimatedOrigin + HalfSize, AnimatedOrigin + HalfSize)).IsEqualTo(SKColors.White);
@@ -102,6 +104,7 @@ public sealed class DrawingAnimatedRectangleRenderingTests
     [Arguments(-HalfSize)]
     public async Task RadiusClockChangesCornerPixels(double radiusValue)
     {
+        using var timing = new ClockTestTiming();
         var radius = new DoubleAnimation { From = radiusValue, To = radiusValue }.CreateClock();
         radius.Controller!.Begin();
         radius.Controller.SeekAlignedToLastTick(TimeSpan.Zero, TimeSeekOrigin.BeginTime);
@@ -119,6 +122,7 @@ public sealed class DrawingAnimatedRectangleRenderingTests
         await Assert.That(bitmap.GetPixel(BaseOrigin, BaseOrigin)).IsEqualTo(SKColors.White);
         await Assert.That(bitmap.GetPixel(BaseOrigin + HalfSize, BaseOrigin + HalfSize)).IsEqualTo(SKColors.Red);
         radius.Controller.Stop();
+        timing.Frame();
         canvas.Clear(SKColors.White);
         renderer.Render(visual, canvas);
         await Assert.That(bitmap.GetPixel(BaseOrigin, BaseOrigin)).IsEqualTo(SKColors.Red);

@@ -56,6 +56,7 @@ public sealed class MediaClockBindingTests
         var timeline = new MediaTimeline(ClockSource) { SpeedRatio = TimelineRate };
         var clock = timeline.CreateClock();
         clock.Controller!.SpeedRatio = InteractiveRate;
+        Advance(time, dispatcher, TimeSpan.FromMilliseconds(TickMilliseconds));
         var player = new MediaPlayer { SpeedRatio = IndependentRate, Clock = clock };
         AwaitOpened(provider, dispatcher);
         var session = provider.Last!;
@@ -71,6 +72,7 @@ public sealed class MediaClockBindingTests
 
         Check(session.Commands.Count == before, "Ordinary ticks must not submit repeated native seeks, transport or rate commands.");
         clock.Controller.Remove();
+        Advance(time, dispatcher, TimeSpan.FromMilliseconds(TickMilliseconds));
         AwaitClosed(session);
         Check(player.Clock is null && player.Source is null, "Removal must retire this actual binding/source.");
         Check(SameRate(player.SpeedRatio, IndependentRate), "Independent configured rate must survive association retirement.");
@@ -86,9 +88,12 @@ public sealed class MediaClockBindingTests
         var player = new MediaPlayer { ScrubbingEnabled = true, Clock = clock };
         AwaitOpened(provider, dispatcher);
         var session = provider.Last!;
+        Advance(time, dispatcher, TimeSpan.FromMilliseconds(TickMilliseconds));
         clock.Controller!.Pause();
+        Advance(time, dispatcher, TimeSpan.FromMilliseconds(TickMilliseconds));
         Check(session.Last(MediaCommandKind.Transport).Transport == MediaTransport.Pause, "Clock pause must request real provider pause.");
         clock.Controller.SpeedRatio = InteractiveRate;
+        Advance(time, dispatcher, TimeSpan.FromMilliseconds(TickMilliseconds));
         Check(SameRate(session.Last(MediaCommandKind.Rate).SpeedRatio, InteractiveRate), "Clock interactive speed must request the actual forward rate.");
         var target = TimeSpan.FromSeconds(1);
         clock.Controller.SeekAlignedToLastTick(target, TimeSeekOrigin.BeginTime);
@@ -102,11 +107,13 @@ public sealed class MediaClockBindingTests
         Advance(time, dispatcher, TimeSpan.FromMilliseconds(TickMilliseconds));
         Check(session.Last(MediaCommandKind.Transport).Transport == MediaTransport.Play, "Clock resume must request actual playback.");
         clock.Controller.Begin();
+        Advance(time, dispatcher, TimeSpan.FromMilliseconds(TickMilliseconds));
         var rewind = session.Last(MediaCommandKind.Seek);
         Check(rewind.Position == TimeSpan.Zero && player.Position == target, "Clock Begin must request a real rewind without pretending acknowledgement.");
         session.PublishAcknowledgement(rewind);
         PumpUntil(dispatcher, () => player.Position == TimeSpan.Zero);
         clock.Controller.Stop();
+        Advance(time, dispatcher, TimeSpan.FromMilliseconds(TickMilliseconds));
         Check(
             clock.CurrentState == ClockState.Stopped && clock.CurrentTime is null &&
                 session.Last(MediaCommandKind.Transport).Transport == MediaTransport.Stop && !session.Disposed,
@@ -170,6 +177,7 @@ public sealed class MediaClockBindingTests
         var player = new MediaPlayer { Clock = clock };
         AwaitOpened(provider, dispatcher);
         var first = provider.Last!;
+        Advance(time, dispatcher, TimeSpan.FromMilliseconds(TickMilliseconds));
         Advance(time, dispatcher, TimeSpan.FromSeconds(StreamSeconds));
         Check(clock.CurrentState == ClockState.Filling && clock.CurrentTime == TimeSpan.FromSeconds(StreamSeconds), "Natural metadata must produce the actual finite clock fill boundary.");
         Check(first.Last(MediaCommandKind.Transport).Transport == MediaTransport.Pause, "Filling must request actual provider pause.");
@@ -184,11 +192,13 @@ public sealed class MediaClockBindingTests
         player.Clock = repeat;
         AwaitOpened(provider, dispatcher, SecondSourceCount);
         var second = provider.Last!;
+        Advance(time, dispatcher, TimeSpan.FromMilliseconds(TickMilliseconds));
         var before = second.Commands.Count;
         Advance(time, dispatcher, TimeSpan.FromSeconds(1));
         Check(repeat.CurrentIteration == RepeatIterations, "Genuine repeat timing must begin its second iteration.");
         Check(second.Commands.Count == before + 1 && second.Last(MediaCommandKind.Seek).Position == TimeSpan.Zero, "Repeat boundary must request exactly one genuine zero-position traversal seek.");
         repeat.Controller!.Remove();
+        Advance(time, dispatcher, TimeSpan.FromMilliseconds(TickMilliseconds));
         AwaitClosed(second);
     });
 
@@ -247,6 +257,7 @@ public sealed class MediaClockBindingTests
         player.Clock = clock;
         AwaitOpened(provider, dispatcher);
         var session = provider.Last!;
+        Advance(time, dispatcher, TimeSpan.FromMilliseconds(TickMilliseconds));
         var observed = Capture(() => Advance(time, dispatcher, TimeSpan.FromSeconds(StreamSeconds)));
         Check(ReferenceEquals(observed, first), "First clock notification error must survive later source failure notification.");
         Check(reported is NotSupportedException, "Unsupported pause must be an actual terminal media capability failure.");
@@ -257,7 +268,7 @@ public sealed class MediaClockBindingTests
     /// <summary>Failure callback clock replacement opens only the new genuine URI and retires stale old callbacks without reopening the failed source.</summary>
     /// <returns>Completion of actual replacement/source ownership assertions.</returns>
     [Test]
-    public Task FailureReentryKeepsReplacementClockAndExcludesStaleSourceRequests() => Run(static (_, dispatcher) =>
+    public Task FailureReentryKeepsReplacementClockAndExcludesStaleSourceRequests() => Run(static (time, dispatcher) =>
     {
         var provider = InstallProvider(canPause: false);
         var oldClock = CreateClock();
@@ -267,7 +278,9 @@ public sealed class MediaClockBindingTests
         AwaitOpened(provider, dispatcher);
         var oldSession = provider.Last!;
         player.MediaFailed += (_, _) => player.Clock = replacement;
+        Advance(time, dispatcher, TimeSpan.FromMilliseconds(TickMilliseconds));
         oldClock.Controller!.Pause();
+        Advance(time, dispatcher, TimeSpan.FromMilliseconds(TickMilliseconds));
         AwaitOpened(provider, dispatcher, SecondSourceCount);
         AwaitClosed(oldSession);
         Check(ReferenceEquals(player.Clock, replacement) && player.Source == replacementSource, "Reentrant failure replacement must retain actual new clock/source authority.");
@@ -413,7 +426,7 @@ public sealed class MediaClockBindingTests
     /// <summary>A real unseekable source fails explicitly instead of publishing speculative clock target position.</summary>
     /// <returns>Completion of actual capability/release/position assertions.</returns>
     [Test]
-    public Task UnsupportedClockSeekFailsWithoutInventingAcknowledgement() => Run(static (_, dispatcher) =>
+    public Task UnsupportedClockSeekFailsWithoutInventingAcknowledgement() => Run(static (time, dispatcher) =>
     {
         var provider = InstallProvider(canSeek: false);
         var clock = CreateClock();
@@ -423,6 +436,7 @@ public sealed class MediaClockBindingTests
         player.Clock = clock;
         AwaitOpened(provider, dispatcher);
         var session = provider.Last!;
+        Advance(time, dispatcher, TimeSpan.FromMilliseconds(TickMilliseconds));
         var before = session.Commands.Count;
         clock.Controller!.SeekAlignedToLastTick(TimeSpan.FromSeconds(1), TimeSeekOrigin.BeginTime);
         Check(reported is NotSupportedException, "Known unsupported clock seek must publish the actual capability failure.");
@@ -434,7 +448,7 @@ public sealed class MediaClockBindingTests
     /// <summary>A source-less real clock still owns mutable timing authority until removal; genuinely closed frozen settings then support foreign reads.</summary>
     /// <returns>Completion of actual source-less/freeze/lifetime assertions.</returns>
     [Test]
-    public Task SourceLessClockOwnsMutableAuthorityAndRemovalRestoresFrozenForeignReads() => Run(static (_, _) =>
+    public Task SourceLessClockOwnsMutableAuthorityAndRemovalRestoresFrozenForeignReads() => Run(static (time, dispatcher) =>
     {
         var provider = InstallProvider();
         var clock = new MediaTimeline().CreateClock();
@@ -446,6 +460,7 @@ public sealed class MediaClockBindingTests
             !player.CanFreeze && Capture(() => _ = player.Clone()) is NotSupportedException,
             "Mutable clock authority alone must veto freeze/shallow clone even without a native controller.");
         clock.Controller!.Remove();
+        Advance(time, dispatcher, TimeSpan.FromMilliseconds(TickMilliseconds));
         Check(player.CanFreeze && player.Clock is null, "Source-less binding removal must restore genuinely closed freezeability.");
         player.Freeze();
         var read = false;
@@ -678,6 +693,7 @@ public sealed class MediaClockBindingTests
             session.Last(MediaCommandKind.Transport).Transport == MediaTransport.Stop,
             "The genuine provider must receive Stop before the finite begin time.");
         var before = session.Commands.Count;
+        Advance(time, dispatcher, TimeSpan.FromMilliseconds(TickMilliseconds));
         var overshoot = advancePastActivation ? TimeSpan.FromMilliseconds(TickMilliseconds) : TimeSpan.Zero;
         Advance(time, dispatcher, delay + overshoot);
         Check(

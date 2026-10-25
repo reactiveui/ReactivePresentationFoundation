@@ -412,6 +412,7 @@ public sealed class DrawingVisualInkTests
     {
         var player = new MediaPlayer();
         var clock = new ConstantRectAnimation().CreateClock();
+        clock.Controller!.SeekAlignedToLastTick(TimeSpan.Zero, TimeSeekOrigin.BeginTime);
         var visual = new DrawingVisual();
         using (var drawing = visual.RenderOpen())
         {
@@ -420,6 +421,7 @@ public sealed class DrawingVisualInkTests
 
         var animatedBounds = visual.ContentBounds;
         clock.Controller!.Stop();
+        GradientAnimationClockTests.PumpAnimationTick();
 
         await Assert.That(animatedBounds).IsEqualTo(ReplacementRectangle);
         await Assert.That(visual.ContentBounds).IsEqualTo(InitialRectangle);

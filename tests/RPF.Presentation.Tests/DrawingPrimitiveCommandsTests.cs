@@ -95,6 +95,7 @@ public sealed class DrawingPrimitiveCommandsTests
         visual.Invalidated += (_, _) => invalidations++;
         await Assert.That(line.StartPoint).IsEqualTo(AnimatedPoint);
         clock.Controller.Stop();
+        GradientAnimationClockTests.PumpAnimationTick();
         await Assert.That(line.StartPoint).IsEqualTo(Origin);
         await Assert.That(invalidations).IsGreaterThan(0);
     }
@@ -112,6 +113,7 @@ public sealed class DrawingPrimitiveCommandsTests
         var ellipse = (EllipseGeometry)((GeometryDrawCommand)context.Commands[0]).Geometry;
         await Assert.That(ellipse.RadiusX).IsEqualTo(AnimatedRadius);
         radius.Controller.Stop();
+        GradientAnimationClockTests.PumpAnimationTick();
         await Assert.That(ellipse.RadiusX).IsEqualTo(BaseRadius);
         await Assert.That(() => context.DrawEllipse(Brushes.Red, null, Origin, radius, BaseRadius, null, BaseRadius, null)).Throws<ArgumentException>();
         await Assert.That(context.Commands.Count).IsEqualTo(1);

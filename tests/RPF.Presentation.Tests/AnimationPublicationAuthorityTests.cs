@@ -11,23 +11,38 @@ public sealed partial class AnimationPublicationAuthorityTests
 {
     /// <summary>Cold initialization must borrow its caller's phase rather than obsolete itself.</summary>
     /// <param name="begin">Whether to enter through BeginAnimation.</param>
+    /// <returns>The asynchronous assertions after owner-thread cleanup.</returns>
     [Test]
     [Arguments(false)]
     [Arguments(true)]
-    public void FirstAnimationOwnsItsColdInitialization(bool begin) => Run(() =>
+    public async Task FirstAnimationOwnsItsColdInitialization(bool begin)
     {
-        var owner = new Owner();
+        var coldAccepted = false;
+        var activeAccepted = false;
+        Run(() =>
+        {
+            var owner = new Owner();
+            if (begin)
+            {
+                owner.BeginAnimation(Owner.ValueProperty, Animation(NewValue));
+                coldAccepted = Equal(owner.Value, BaseValue) && owner.HasAnimatedProperties;
+                return;
+            }
+
+            var clock = Animation(NewValue).CreateClock();
+            owner.ApplyAnimationClock(Owner.ValueProperty, clock);
+            coldAccepted = Equal(owner.Value, BaseValue) && owner.HasAnimatedProperties;
+            clock.Controller!.SeekAlignedToLastTick(TimeSpan.Zero, TimeSeekOrigin.BeginTime);
+            activeAccepted = Equal(owner.Value, NewValue) && owner.HasAnimatedProperties;
+        });
+        await Assert.That(coldAccepted).IsTrue();
         if (begin)
         {
-            owner.BeginAnimation(Owner.ValueProperty, Animation(NewValue));
-        }
-        else
-        {
-            owner.ApplyAnimationClock(Owner.ValueProperty, Clock(NewValue));
+            return;
         }
 
-        Check(Equal(owner.Value, NewValue) && owner.HasAnimatedProperties, "A normal first animation must survive its own initialization.");
-    });
+        await Assert.That(activeAccepted).IsTrue();
+    }
 
     /// <summary>A cold held snapshot also retains its own initialization authority.</summary>
     [Test]
@@ -110,35 +125,72 @@ public sealed partial class AnimationPublicationAuthorityTests
         Check(Equal(owner.Value, remove ? BaseValue : NewValue), "A later explicit refresh must consume the accepted source.");
     });
 
-    /// <summary>Accepted timing must invalidate outer work before a virtual time callback throws.</summary>
+    /// <summary>Accepted timing remains authoritative when a public time notification throws.</summary>
+    /// <returns>The asynchronous assertions after owner-thread cleanup.</returns>
     [Test]
-    public void ClockAcceptancePrecedesThrowingTimeCallback() => Run(static () =>
+    public async Task ClockAcceptancePrecedesThrowingTimeNotification()
     {
-        var owner = new Owner();
-        var clock = new TimeAnimation { Duration = TimeSpan.FromSeconds(1) }.CreateClock();
-        owner.ApplyAnimationClock(Owner.ValueProperty, clock);
         var notifications = 0;
-        clock.CurrentTimeInvalidated += (_, _) => notifications++;
-        owner.CoerceHook = _ =>
+        double? progress = null;
+        var publishedSentinel = false;
+        var refreshedAcceptedValue = false;
+        Exception? notificationFailure = null;
+        Run(() =>
         {
-            SetTimeFailure(true);
-            try
+            var owner = new Owner();
+            var clock = new TimeAnimation { Duration = TimeSpan.FromSeconds(1) }.CreateClock();
+            owner.ApplyAnimationClock(Owner.ValueProperty, clock);
+            EventHandler failure = (_, _) =>
             {
-                Expect<ProbeFailure>(() => clock.Controller!.SeekAlignedToLastTick(TimeSpan.FromMilliseconds(HalfIterationMilliseconds), TimeSeekOrigin.BeginTime));
-            }
-            finally
+                notifications++;
+                throw new ProbeFailure();
+            };
+            clock.CurrentTimeInvalidated += failure;
+            owner.CoerceHook = _ =>
             {
-                SetTimeFailure(false);
-            }
+                try
+                {
+                    clock.Controller!.SeekAlignedToLastTick(TimeSpan.FromMilliseconds(HalfIterationMilliseconds), TimeSeekOrigin.BeginTime);
+                }
+                catch (Exception exception)
+                {
+                    notificationFailure = exception;
+                }
 
-            return OuterSentinel;
-        };
-        owner.CoerceValue(Owner.ValueProperty);
-        var acceptedProgress = clock.CurrentProgress is { } progress && Equal(progress, HalfProgress);
-        Check(!Equal(owner.Value, OuterSentinel) && notifications == 0 && acceptedProgress, "Accepted timing must precede the absent time notification.");
-        owner.InvalidateProperty(Owner.ValueProperty);
-        Check(Equal(owner.Value, HalfValue), "Invalidation must evaluate the already accepted timing state.");
-    });
+                return OuterSentinel;
+            };
+            owner.CoerceValue(Owner.ValueProperty);
+            clock.CurrentTimeInvalidated -= failure;
+            progress = clock.CurrentProgress;
+            publishedSentinel = Equal(owner.Value, OuterSentinel);
+            owner.InvalidateProperty(Owner.ValueProperty);
+            refreshedAcceptedValue = Equal(owner.Value, HalfValue);
+        });
+        await Assert.That(notificationFailure).IsTypeOf<ProbeFailure>();
+        await Assert.That(notifications).IsEqualTo(1);
+        await Assert.That(progress).IsEqualTo(HalfProgress);
+        await Assert.That(publishedSentinel).IsFalse();
+        await Assert.That(refreshedAcceptedValue).IsTrue();
+    }
+
+    /// <summary>Public seeking does not invoke the optional protected clock time extension.</summary>
+    /// <returns>The asynchronous assertions after owner-thread cleanup.</returns>
+    [Test]
+    public async Task PublicSeekingDoesNotInvokeProtectedTimeGetter()
+    {
+        var calls = 0;
+        double? progress = null;
+        Run(() =>
+        {
+            var clock = new TimeAnimation { Duration = TimeSpan.FromSeconds(1) }.CreateClock();
+            SetTimeHook(() => calls++);
+            SetTimeFailure(true);
+            clock.Controller!.SeekAlignedToLastTick(TimeSpan.FromMilliseconds(HalfIterationMilliseconds), TimeSeekOrigin.BeginTime);
+            progress = clock.CurrentProgress;
+        });
+        await Assert.That(calls).IsEqualTo(0);
+        await Assert.That(progress).IsEqualTo(HalfProgress);
+    }
 
     /// <summary>Animation attachment consumes a preexisting current modifier.</summary>
     [Test]

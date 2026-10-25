@@ -25,7 +25,7 @@ public sealed class ClockController : DispatcherObject
         }
     }
 
-    /// <summary>Gets or sets a positive finite multiplier for timeline speed.</summary>
+    /// <summary>Gets or sets a nonnegative finite multiplier for timeline speed.</summary>
     public double SpeedRatio
     {
         get => _clock.InteractiveSpeed;

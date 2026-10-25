@@ -32,7 +32,7 @@ public sealed class AnimationFoundationTests
     private const double HalfwayValue = 50D;
 
     /// <summary>Defines the midpoint from the default origin to the explicit endpoint.</summary>
-    private const double ReplacementHalfwayValue = 55D;
+    private const double UpdatedBaseHalfwayValue = 60D;
 
     /// <summary>Defines the expected three-quarter output.</summary>
     private const double ThreeQuarterValue = 75D;
@@ -91,6 +91,9 @@ public sealed class AnimationFoundationTests
     /// <summary>Defines the short tick used to prune weak scheduler entries in milliseconds.</summary>
     private const int SchedulerTickMilliseconds = 20;
 
+    /// <summary>Defines the real dispatcher frame that commits queued clock requests.</summary>
+    private const int TimingFrameMilliseconds = 17;
+
     /// <summary>Defines the elapsed step after doubling interactive speed in milliseconds.</summary>
     private const int SpeedStepMilliseconds = 100;
 
@@ -134,9 +137,11 @@ public sealed class AnimationFoundationTests
         try
         {
             var child = (AnimationClock)root.Children[0];
-            Advance(time, dispatcher, QuarterIterationMilliseconds);
-            Equal((double)child.GetCurrentValue(0D, 0D), QuarterValue, "The child must follow its parent time.");
+            Advance(time, dispatcher, TimingFrameMilliseconds);
+            Advance(time, dispatcher, QuarterIterationMilliseconds - TimingFrameMilliseconds);
             root.Controller!.Pause();
+            Advance(time, dispatcher, TimingFrameMilliseconds);
+            Equal((double)child.GetCurrentValue(0D, 0D), QuarterValue, "The child must follow its parent time.");
             Advance(time, dispatcher, QuarterIterationMilliseconds);
             Equal((double)child.GetCurrentValue(0D, 0D), QuarterValue, "Pausing the root must hold the child.");
             root.Controller.SeekAlignedToLastTick(TimeSpan.FromMilliseconds(ThreeQuarterIterationMilliseconds), TimeSeekOrigin.BeginTime);
@@ -157,6 +162,7 @@ public sealed class AnimationFoundationTests
         var clock = animation.CreateClock();
         try
         {
+            Advance(time, dispatcher, TimingFrameMilliseconds);
             Advance(time, dispatcher, SchedulerTickMilliseconds);
             var firstTime = clock.CurrentTime;
             Advance(time, dispatcher, SchedulerTickMilliseconds);
@@ -172,7 +178,7 @@ public sealed class AnimationFoundationTests
         }
     });
 
-    /// <summary>Assignments change the base while replacement clocks preserve their captured origin.</summary>
+    /// <summary>A first To-only animation follows its raw base until a replacement captures a snapshot.</summary>
     [Test]
     public void BaseAssignmentsRemainIndependentFromAnimationAndRemoval()
     {
@@ -182,13 +188,16 @@ public sealed class AnimationFoundationTests
             var clock = new DoubleAnimation(AnimationEndpoint, Seconds(1)).CreateClock();
             owner.ApplyAnimationClock(Owner.ValueProperty, clock);
             owner.Value = UpdatedBaseValue;
+            Advance(time, dispatcher, TimingFrameMilliseconds);
             Advance(time, dispatcher, HalfIterationMilliseconds);
-            Equal(owner.Value, ReplacementHalfwayValue, "The to-only animation must retain its captured origin of 10.");
+            Equal(owner.Value, UpdatedBaseHalfwayValue, "The first To-only animation must follow the updated raw base of 20.");
             Equal((double)owner.GetAnimationBaseValue(Owner.ValueProperty)!, UpdatedBaseValue, "Animation must not overwrite the base.");
             clock.Controller!.Stop();
+            Advance(time, dispatcher, TimingFrameMilliseconds);
             Equal(owner.Value, UpdatedBaseValue, "Stopped clocks restore the current base assignment.");
             Check(owner.HasAnimatedProperties, "Stopping must preserve the clock attachment.");
             clock.Controller.Remove();
+            Advance(time, dispatcher, TimingFrameMilliseconds);
             Check(!owner.HasAnimatedProperties, "Removing must detach animation state.");
             Equal(owner.Value, UpdatedBaseValue, "Removal must preserve the current base.");
         });
@@ -203,6 +212,7 @@ public sealed class AnimationFoundationTests
             var owner = new Owner();
             owner.SetValue(Owner.LimitedProperty, UpdatedBaseValue);
             owner.BeginAnimation(Owner.LimitedProperty, new DoubleAnimation(0, AnimationEndpoint, Seconds(1)));
+            Advance(time, dispatcher, TimingFrameMilliseconds);
             Advance(time, dispatcher, ThreeQuarterIterationMilliseconds);
             Equal((double)owner.GetValue(Owner.LimitedProperty)!, CoercionLimit, "Coercion must cap the animated value.");
             Equal((double)owner.GetAnimationBaseValue(Owner.LimitedProperty)!, CoercionLimit, "The animation base must retain metadata coercion.");
@@ -220,14 +230,17 @@ public sealed class AnimationFoundationTests
             var animation = new DoubleAnimation(0, AnimationEndpoint, Seconds(1)) { BeginTime = TimeSpan.FromMilliseconds(BeginDelayMilliseconds) };
             var clock = animation.CreateClock();
             Check(clock.CurrentState == ClockState.Stopped, "The clock must wait for its delay.");
-            Advance(time, dispatcher, DelayedFirstTickMilliseconds);
-            Equal(clock.CurrentProgress!.Value, InitialDelayedProgress, "The begin delay must be excluded from local time.");
+            Advance(time, dispatcher, TimingFrameMilliseconds);
+            Advance(time, dispatcher, DelayedFirstTickMilliseconds - TimingFrameMilliseconds);
             clock.Controller!.Pause();
+            Advance(time, dispatcher, TimingFrameMilliseconds);
+            Equal(clock.CurrentProgress!.Value, InitialDelayedProgress, "The begin delay must be excluded from local time.");
             Advance(time, dispatcher, HalfIterationMilliseconds);
             Equal(clock.CurrentProgress!.Value, InitialDelayedProgress, "Paused clocks must retain their timing.");
             Equal(clock.CurrentGlobalSpeed!.Value, 0, "Paused clocks have zero effective speed.");
             clock.Controller.SpeedRatio = InteractiveSpeedMultiplier;
             clock.Controller.Resume();
+            Advance(time, dispatcher, TimingFrameMilliseconds);
             Advance(time, dispatcher, SpeedStepMilliseconds);
             Equal(clock.CurrentProgress!.Value, ResumedProgress, "Interactive speed must scale elapsed time.");
             clock.Controller.SeekAlignedToLastTick(TimeSpan.FromMilliseconds(AlignedSeekMilliseconds), TimeSeekOrigin.BeginTime);
@@ -250,6 +263,7 @@ public sealed class AnimationFoundationTests
             var clock = animation.CreateClock();
             var completed = 0;
             clock.Completed += (_, _) => completed++;
+            Advance(time, dispatcher, TimingFrameMilliseconds);
             Advance(time, dispatcher, OneAndHalfIterationsMilliseconds);
             Equal(clock.CurrentProgress!.Value, HalfProgress, "The second half of an iteration must run backward.");
             Equal(clock.CurrentGlobalSpeed!.Value, -1, "Reverse timing must report negative speed.");
@@ -273,6 +287,7 @@ public sealed class AnimationFoundationTests
             var animation = new DoubleAnimation(0, AnimationEndpoint, Seconds(1), FillBehavior.Stop) { RepeatBehavior = new(TimeSpan.FromMilliseconds(OneAndHalfIterationsMilliseconds)) };
             var clock = animation.CreateClock();
             owner.ApplyAnimationClock(Owner.ValueProperty, clock);
+            Advance(time, dispatcher, TimingFrameMilliseconds);
             Advance(time, dispatcher, SecondIterationQuarterMilliseconds);
             Equal(owner.Value, QuarterValue, "The second iteration must start at zero.");
             Advance(time, dispatcher, QuarterIterationMilliseconds);
@@ -291,14 +306,21 @@ public sealed class AnimationFoundationTests
             var owner = new Owner();
             var first = new DoubleAnimation(0, AnimationEndpoint, Seconds(1)).CreateClock();
             owner.ApplyAnimationClock(Owner.ValueProperty, first);
-            Advance(time, dispatcher, HalfIterationMilliseconds);
+            Advance(time, dispatcher, TimingFrameMilliseconds);
+            Advance(time, dispatcher, HalfIterationMilliseconds - TimingFrameMilliseconds);
             var second = new DoubleAnimation { By = CompositionDisplacement, Duration = Seconds(1) }.CreateClock();
             owner.ApplyAnimationClock(Owner.ValueProperty, second, HandoffBehavior.Compose);
-            Advance(time, dispatcher, QuarterIterationMilliseconds);
+            Advance(time, dispatcher, TimingFrameMilliseconds);
+            Advance(time, dispatcher, QuarterIterationMilliseconds - TimingFrameMilliseconds);
+            first.Controller!.Pause();
+            second.Controller!.Pause();
+            Advance(time, dispatcher, TimingFrameMilliseconds);
             Equal(owner.Value, ComposedThreeQuarterValue, "By-only composition must add its displacement to the prior output.");
             second.Controller!.Remove();
+            Advance(time, dispatcher, TimingFrameMilliseconds);
             Equal(owner.Value, ThreeQuarterValue, "Removing a composed clock must preserve the earlier clock.");
             first.Controller!.Remove();
+            Advance(time, dispatcher, TimingFrameMilliseconds);
             Equal(owner.Value, DefaultValue, "Removing the final clock must restore the base.");
         });
     }
@@ -312,14 +334,19 @@ public sealed class AnimationFoundationTests
             var owner = new Owner();
             var oldClock = new DoubleAnimation(0, AnimationEndpoint, Seconds(1)).CreateClock();
             owner.ApplyAnimationClock(Owner.ValueProperty, oldClock);
+            Advance(time, dispatcher, TimingFrameMilliseconds);
             Advance(time, dispatcher, HalfIterationMilliseconds);
             var replacement = new DoubleAnimation(AnimationEndpoint, Seconds(1)).CreateClock();
             owner.ApplyAnimationClock(Owner.ValueProperty, replacement);
             oldClock.Controller!.SeekAlignedToLastTick(TimeSpan.Zero, TimeSeekOrigin.BeginTime);
             Equal(owner.Value, HalfwayValue, "The old clock must no longer affect the replacement snapshot.");
-            Advance(time, dispatcher, HalfIterationMilliseconds);
+            Advance(time, dispatcher, TimingFrameMilliseconds);
+            Advance(time, dispatcher, HalfIterationMilliseconds - TimingFrameMilliseconds);
+            replacement.Controller!.Pause();
+            Advance(time, dispatcher, TimingFrameMilliseconds);
             Equal(owner.Value, ThreeQuarterValue, "The replacement must interpolate from the captured value of 50.");
             oldClock.Controller.Remove();
+            Advance(time, dispatcher, TimingFrameMilliseconds);
             Equal(owner.Value, ThreeQuarterValue, "Old removal callbacks must be detached.");
             replacement.Controller!.Remove();
         });
@@ -333,6 +360,7 @@ public sealed class AnimationFoundationTests
         {
             var owner = new Owner { Value = UpdatedBaseValue };
             owner.BeginAnimation(Owner.ValueProperty, new DoubleAnimation(0, AnimationEndpoint, Seconds(1)));
+            Advance(time, dispatcher, TimingFrameMilliseconds);
             Advance(time, dispatcher, HalfIterationMilliseconds);
             Check(!owner.CanFreeze, "An attached animation must veto freezing.");
             var baseClone = (Owner)owner.Clone();
@@ -342,6 +370,7 @@ public sealed class AnimationFoundationTests
             Check(!baseClone.HasAnimatedProperties && !currentClone.HasAnimatedProperties, "Clones must detach all animation state.");
             var defaultOwner = new Owner();
             defaultOwner.BeginAnimation(Owner.ValueProperty, new DoubleAnimation(DefaultValue, DefaultValue, Seconds(1)));
+            Advance(time, dispatcher, TimingFrameMilliseconds);
             Check(!defaultOwner.CanFreeze, "An animation equal to metadata's default must still veto freezing.");
             var defaultBaseClone = (Owner)defaultOwner.Clone();
             var defaultCurrentClone = (Owner)defaultOwner.CloneCurrentValue();
@@ -370,6 +399,7 @@ public sealed class AnimationFoundationTests
         {
             var owner = new Owner();
             owner.BeginAnimation(Owner.ValueProperty, new DoubleAnimation(0, AnimationEndpoint, Seconds(1)));
+            Advance(time, dispatcher, TimingFrameMilliseconds);
             Advance(time, dispatcher, HalfIterationMilliseconds);
             owner.BeginAnimation(Owner.ValueProperty, new DoubleAnimation { BeginTime = null });
             owner.Value = HeldUpdatedBaseValue;
@@ -402,6 +432,7 @@ public sealed class AnimationFoundationTests
             }
 
             Check(TimerCount(dispatcher) == 1, "Clocks must share one dispatcher timer.");
+            Advance(time, dispatcher, TimingFrameMilliseconds);
             Advance(time, dispatcher, HalfIterationMilliseconds);
             Equal(clocks[SchedulerClockCount - 1].CurrentProgress!.Value, HalfProgress, "The shared timer must update every clock.");
             foreach (var clock in clocks)
@@ -409,6 +440,7 @@ public sealed class AnimationFoundationTests
                 clock.Controller!.Remove();
             }
 
+            Advance(time, dispatcher, TimingFrameMilliseconds);
             Check(TimerCount(dispatcher) == 0, "Removing the final running clock must unregister the timer.");
             Advance(time, dispatcher, IterationMilliseconds);
             Check(clocks[0].CurrentState == ClockState.Stopped, "Canceled work must not restart clocks.");
@@ -464,6 +496,7 @@ public sealed class AnimationFoundationTests
             var description = new DoubleAnimation(0, AnimationEndpoint, Seconds(1));
             var clock = description.CreateClock();
             description.To = UpdatedAnimationEndpoint;
+            Advance(time, dispatcher, TimingFrameMilliseconds);
             Advance(time, dispatcher, HalfIterationMilliseconds);
             Equal((double)clock.GetCurrentValue(0D, 0D), HalfwayValue, "Clock timing must use an immutable description snapshot.");
             Check(clock.Timeline.IsFrozen, "A clock's timeline must be frozen.");
@@ -496,6 +529,7 @@ public sealed class AnimationFoundationTests
             var secondOwner = new Owner();
             var first = new DoubleAnimation(0, AnimationEndpoint, Seconds(1)).CreateClock();
             var second = new DoubleAnimation(0, AnimationEndpoint, Seconds(1)).CreateClock();
+            Advance(time, dispatcher, TimingFrameMilliseconds);
             first.CurrentTimeInvalidated += Fail;
             firstOwner.ApplyAnimationClock(Owner.ValueProperty, first);
             secondOwner.ApplyAnimationClock(Owner.ValueProperty, second);
@@ -539,6 +573,7 @@ public sealed class AnimationFoundationTests
                 completed++;
             };
             var clock = description.CreateClock();
+            Advance(time, dispatcher, TimingFrameMilliseconds);
             Advance(time, dispatcher, IterationMilliseconds);
             Check(completed == 1 && ReferenceEquals(completedSender, clock), "Timeline events must be delivered from the created clock.");
             clock.Controller!.Remove();
@@ -569,6 +604,7 @@ public sealed class AnimationFoundationTests
             var animation = new DoubleAnimation(0, AnimationEndpoint, Seconds(1)) { IsCumulative = true, RepeatBehavior = new(FullRepeatCount) };
             var clock = animation.CreateClock();
             owner.ApplyAnimationClock(Owner.ValueProperty, clock);
+            Advance(time, dispatcher, TimingFrameMilliseconds);
             Advance(time, dispatcher, SecondIterationQuarterMilliseconds);
             Equal(owner.Value, CumulativeQuarterValue, "The second iteration must add its prior full displacement.");
             clock.Controller!.Remove();

@@ -69,7 +69,7 @@ public sealed class GradientAnimationClockTests
         var clock = Animation().CreateClock();
         try
         {
-            clock.Controller!.Pause();
+            PauseAndPublish(clock);
             brush.ApplyAnimationClock(Brush.OpacityProperty, clock);
 
             Seek(clock, 1);
@@ -118,7 +118,7 @@ public sealed class GradientAnimationClockTests
         }
         finally
         {
-            clock.Controller!.Remove();
+            RemoveAndPublish(clock);
         }
 
         await Assert.That(brush.Opacity).IsEqualTo(BaseOpacity);
@@ -137,27 +137,27 @@ public sealed class GradientAnimationClockTests
         AnimationClock? replacement = null;
         try
         {
-            primary.Controller!.Pause();
+            PauseAndPublish(primary);
             brush.ApplyAnimationClock(Brush.OpacityProperty, primary);
             Seek(primary, 1);
 
             additive = new DoubleAnimation(AdditiveOpacity, AdditiveOpacity, TimeSpan.FromSeconds(DurationSeconds)) { IsAdditive = true }.CreateClock();
-            additive.Controller!.Pause();
+            PauseAndPublish(additive);
             brush.ApplyAnimationClock(Brush.OpacityProperty, additive, HandoffBehavior.Compose);
             Seek(additive, 1);
             var composed = brush.Opacity;
-            additive.Controller.Remove();
+            RemoveAndPublish(additive);
             additive = null;
             var revealed = brush.Opacity;
 
             replacement = new DoubleAnimation(ReplacementOpacity, ReplacementOpacity, TimeSpan.FromSeconds(DurationSeconds)).CreateClock();
-            replacement.Controller!.Pause();
+            PauseAndPublish(replacement);
             brush.ApplyAnimationClock(Brush.OpacityProperty, replacement, HandoffBehavior.SnapshotAndReplace);
             Seek(replacement, 1);
             var replaced = brush.Opacity;
             Seek(primary, ReverseQuarterSeekSeconds);
             var detachedPrimaryDidNotPublish = brush.Opacity;
-            replacement.Controller.Remove();
+            RemoveAndPublish(replacement);
             replacement = null;
 
             await Assert.That(Math.Abs(composed - ComposedOpacity)).IsLessThan(Tolerance);
@@ -171,8 +171,25 @@ public sealed class GradientAnimationClockTests
         {
             additive?.Controller?.Remove();
             replacement?.Controller?.Remove();
-            primary.Controller!.Remove();
+            RemoveAndPublish(primary);
         }
+    }
+
+    /// <summary>Lets the dispatcher publish one tick-latched controller transition.</summary>
+    internal static void PumpAnimationTick()
+    {
+        var frame = new DispatcherFrame();
+        var timer = new DispatcherTimer(DispatcherPriority.Background)
+        {
+            Interval = TimeSpan.FromMilliseconds(AnimationTickMilliseconds),
+        };
+        timer.Tick += (_, _) =>
+        {
+            timer.Stop();
+            frame.Continue = false;
+        };
+        timer.Start();
+        Dispatcher.PushFrame(frame);
     }
 
     /// <summary>Checks WPF's deferred effective-speed publication at the resume boundary.</summary>
@@ -188,6 +205,7 @@ public sealed class GradientAnimationClockTests
         var publishedIsPaused = clock.IsPaused;
         var resumedSpeedAfterTick = clock.CurrentGlobalSpeed;
         clock.Controller.Pause();
+        PumpAnimationTick();
         await Assert.That(pausedSpeed).IsEqualTo(0);
         await Assert.That(immediateIsPaused).IsTrue();
         await Assert.That(resumedSpeedBeforeTick).IsEqualTo(0);
@@ -195,21 +213,20 @@ public sealed class GradientAnimationClockTests
         await Assert.That(Math.Abs(resumedSpeedAfterTick ?? 0)).IsGreaterThan(0);
     }
 
-    /// <summary>Lets the dispatcher publish one tick-latched controller transition.</summary>
-    private static void PumpAnimationTick()
+    /// <summary>Publishes a requested pause before observing paused clock state.</summary>
+    /// <param name="clock">The clock to pause.</param>
+    private static void PauseAndPublish(AnimationClock clock)
     {
-        var frame = new DispatcherFrame();
-        var timer = new DispatcherTimer(DispatcherPriority.Background)
-        {
-            Interval = TimeSpan.FromMilliseconds(AnimationTickMilliseconds),
-        };
-        timer.Tick += (_, _) =>
-        {
-            timer.Stop();
-            frame.Continue = false;
-        };
-        timer.Start();
-        Dispatcher.PushFrame(frame);
+        clock.Controller!.Pause();
+        PumpAnimationTick();
+    }
+
+    /// <summary>Publishes removal before observing restored values or freeze eligibility.</summary>
+    /// <param name="clock">The clock to remove.</param>
+    private static void RemoveAndPublish(AnimationClock clock)
+    {
+        clock.Controller!.Remove();
+        PumpAnimationTick();
     }
 
     /// <summary>Creates the exact animation used by the shared sample.</summary>

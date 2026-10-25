@@ -295,6 +295,7 @@ public sealed class LinearGradientRenderingTests
     [NotInParallel]
     public async Task SharedGradientOpacityClockRepaintsControlAndRetainedVisual()
     {
+        using var timing = new ClockTestTiming();
         const double baseOpacity = 0.8;
         const double destinationOpacity = 0.2;
         const int durationSeconds = 4;
@@ -343,7 +344,7 @@ public sealed class LinearGradientRenderingTests
         }
         finally
         {
-            clock.Controller!.Remove();
+            timing.Remove(clock);
         }
 
         using var restoredControl = Render(border);

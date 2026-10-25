@@ -247,6 +247,7 @@ public sealed class MediaControlsTests
         var player = new MediaPlayer { Clock = clock };
         var bound = ReferenceEquals(player.Clock, clock) && player.Source == source;
         clock.Controller.Remove();
+        PumpUntil(clock.Dispatcher, () => player.Clock is null);
         await Assert.That(time).IsEqualTo((TimeSpan?)TimeSpan.FromMilliseconds(SeekMilliseconds));
         await Assert.That(snapshotSource).IsEqualTo(source);
         await Assert.That(bound).IsTrue();
