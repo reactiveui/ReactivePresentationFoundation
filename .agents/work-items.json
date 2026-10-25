@@ -164,15 +164,19 @@
         "src/RPF.PresentationFramework/BindingOperations.cs",
         "src/RPF.Core/ReactivePropertyStore",
         "tests/RPF.Core.Tests/ReactivePropertyStoreNotificationTransactionTests.cs",
-        "tools/Build.cs"
+        "tools/Build.cs",
+        "src/RPF.PresentationFramework/ContentControl.LogicalContent.cs",
+        "src/RPF.PresentationFramework/ContentControl.cs",
+        "src/RPF.WindowsBase/Expression.cs",
+        "src/RPF.PresentationFramework/BindingExpression.cs"
       ],
       "lastCheckpoint": {
-        "commit": "e0b99e3e964e7c251555ffa7bf6699cf62fd5182",
-        "summary": "Integrated independently owned physical Run characters, typed observer composition, deferred prior-history guard and raw binding expression lookup.",
-        "tests": "Canonical Release Windows43 modules16863 passed0 failed30 skipped; Fedora41 modules16855 passed0 failed22 skipped. All4 Windows and2 Fedora smoke routes5 passed each, first portable included in full suite. Strict solution builds0 warnings/errors. Native WPF22-line oracle equals Windows managed, Fedora managed and Linux NativeAOT on net10/net11; exact producer/consumer hashes verified. Visible WB1457/PF5389 API records unchanged, bounded audit only. NativeAOT IL2026/2059/2067/2070/2122 retained. Exact raw inputs, failed intermediate runs and bounded MTP coverage archived with complete readback verification in physical-run291 receipts.",
-        "nextActions": "Next implement composed current/coercion294 accepted-entry and lexical admission engine against native64 matrix; preserve genuine raw/current/coercion identities, failed coercion state, nested preparation completion and freeze-inside-coercer authority. Then correct captured-metadata virtual dispatch292 and argument equality, add exact DependencyPropertyHelper API293, and continue detached pointer/failure4/partial-fragment serialization and remaining WPF API/rendering/AOT parity. These scoped gates do not complete the overall objective.",
-        "recordedUtc": "2026-10-24T23:41:43.4040249\u002B00:00",
-        "owner": "codex-parity-20261024"
+        "commit": "81d96aeb97b51a094388a6a98df0c3b74174500d",
+        "summary": "Implemented native-calibrated accepted entries and lexical admission with preserved raw/coercion identity, frozen snapshot completion, pending binding defaults and imperative ContentControl hooks.",
+        "tests": "Source81d96aeb native controls and red baseline retained. Windows canonical43modules17043total17013pass0fail30skip; Fedora private KDE/X11/DBus41modules17027total17005pass0fail22skip. BothTFM strict builds0warnings/errors; fresh Core/WB/PF6packagedDLLs and15publishedDLLs perplatform hashverified; Windows fresh4app routes5each andLinux2routes5each. Publicphysical22/pending4 equalnative onWindowsmanaged10/11 andLinuxmanaged/AOT10/11; visiblemetadataWB3076/PF11620 no before/after deltas. Archives55native/269final members hashverified. Test-only Size helper cleanup remains uncommitted; Windows43each passes and scoped analyzers pass, Linuxpostcleanup recheck blocked by hostHCS0x800705aa/80370110 after fullsuccessfulgate.",
+        "nextActions": "First restore non-elevated WSL cold-start capability or obtain renewed host recovery approval after OS elevation cancellation; rerun and commit the test-only Size helper cleanup on Linux. No services changed; temporary memory override cleared, comment-only .wslconfig remains because deletion review was blocked. Then fix active-animation/current precedence against six native rows and native DP type equality; migrate FE pending binding ownership; correct plain DO child notifications and foreign visual ArgumentException; finish captured-metadata dispatch292/equality and exact DependencyPropertyHelper293; continue broader API295, pointers/serialization, rendering and full Native AOT parity. Overall goal remains incomplete.",
+        "recordedUtc": "2026-10-25T14:10:04.6812017\u002B00:00",
+        "owner": "codex-parity-1792932486032"
       }
     },
     {
