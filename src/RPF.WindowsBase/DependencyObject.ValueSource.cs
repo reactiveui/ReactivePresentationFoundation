@@ -6,7 +6,7 @@ namespace System.Windows;
 /// <summary>Exposes source identity to framework consumers without comparing only effective values.</summary>
 public partial class DependencyObject
 {
-    /// <summary>Reads modifiers only when an accepted entry certifies a local base source.</summary>
+    /// <summary>Reads modifiers only when an accepted entry or completed expression publication certifies a local base source.</summary>
     /// <param name="property">The property identity.</param>
     /// <param name="modifiers">The accepted expression, animation, coercion, and current flags.</param>
     /// <returns>Whether accepted local ownership is available, independently of unresolved raw layers.</returns>
@@ -16,8 +16,14 @@ public partial class DependencyObject
         out (bool IsExpression, bool IsAnimated, bool IsCoerced, bool IsCurrent) modifiers)
     {
         VerifyAccess();
-        if (Volatile.Read(ref _localValues) is not CurrentValueStorage storage ||
-            !storage.AcceptedEntries.TryGetValue(property, out var entry) || entry.Origin != CurrentValueOrigin.Local)
+        if (Volatile.Read(ref _localValues) is not CurrentValueStorage storage)
+        {
+            modifiers = default;
+            return false;
+        }
+
+        var hasEntry = storage.AcceptedEntries.TryGetValue(property, out var entry);
+        if (hasEntry ? entry!.Origin != CurrentValueOrigin.Local : !storage.HasAcceptedLocalExpression(property))
         {
             modifiers = default;
             return false;
@@ -25,7 +31,7 @@ public partial class DependencyObject
 
         var current = ReadSnapshotCurrentValueModifier(property, storage);
         modifiers = (
-            entry.RawExpression is not null,
+            !hasEntry || entry!.RawExpression is not null,
             TryReadAnimationOutput(property, out _),
             current is not null || storage.HasMetadataCoercion(property),
             current is { Coerced: null });

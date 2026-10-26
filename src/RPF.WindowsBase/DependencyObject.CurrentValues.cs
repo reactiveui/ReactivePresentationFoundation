@@ -455,6 +455,9 @@ public partial class DependencyObject
         /// <summary>Stores accepted metadata constraints independently of current-value envelopes.</summary>
         private HashSet<DependencyProperty>? _metadataCoercions;
 
+        /// <summary>Stores only actual local-expression publication certificates, independently of runtime source authority.</summary>
+        private HashSet<DependencyProperty>? _acceptedLocalExpressions;
+
         /// <summary>Initializes a new instance of the <see cref="CurrentValueStorage"/> class.</summary>
         internal CurrentValueStorage()
         {
@@ -475,6 +478,7 @@ public partial class DependencyObject
             Authority = source.Authority;
             _sequence = source._sequence;
             _metadataCoercions = source._metadataCoercions is { Count: > 0 } coercions ? new(coercions) : null;
+            _acceptedLocalExpressions = source._acceptedLocalExpressions is { Count: > 0 } expressions ? new(expressions) : null;
             foreach (var pair in source.CurrentValues)
             {
                 CurrentValues.Add(pair.Key, pair.Value);
@@ -502,6 +506,26 @@ public partial class DependencyObject
         /// <param name="property">The property identity.</param>
         /// <returns>Whether metadata constrained the accepted effective value.</returns>
         internal bool HasMetadataCoercion(DependencyProperty property) => _metadataCoercions?.Contains(property) == true;
+
+        /// <summary>Reads a completed local-expression publication certificate without evaluating its source.</summary>
+        /// <param name="property">The property identity.</param>
+        /// <returns>Whether the most recent effective storage acceptance was a local-expression publication.</returns>
+        internal bool HasAcceptedLocalExpression(DependencyProperty property) => _acceptedLocalExpressions?.Contains(property) == true;
+
+        /// <summary>Replaces a passive certificate at the actual effective-storage boundary.</summary>
+        /// <param name="property">The accepted property.</param>
+        /// <param name="expression">Whether a local expression owns this actual publication.</param>
+        internal void SetAcceptedLocalExpression(DependencyProperty property, bool expression)
+        {
+            if (expression)
+            {
+                _ = (_acceptedLocalExpressions ??= []).Add(property);
+            }
+            else
+            {
+                _ = _acceptedLocalExpressions?.Remove(property);
+            }
+        }
 
         /// <summary>Updates an exclusively owned accepted-state index.</summary>
         /// <param name="property">The property identity.</param>

@@ -49,7 +49,6 @@ public sealed class AcceptedLocalValueSourceTests
         var owner = new Owner();
         var source = new BindingSource(owner);
         _ = BindingOperations.SetBinding(owner, Owner.ValueProperty, new Binding(nameof(BindingSource.Value)) { Source = source });
-        owner.SetCurrentValue(Owner.ValueProperty, CurrentInput);
         var calls = source.Calls;
         var accepted = owner.TryReadAcceptedLocalValueSource(Owner.ValueProperty, out var flags);
 
@@ -58,10 +57,74 @@ public sealed class AcceptedLocalValueSourceTests
         await Assert.That(accepted).IsTrue();
         await Assert.That(flags.IsExpression).IsTrue();
         await Assert.That(source.Calls).IsEqualTo(calls);
-        owner.SetValue(Owner.ValueProperty, CurrentInput);
+        owner.SetValue(Owner.ValueProperty, LocalInput);
         var replaced = owner.TryReadAcceptedLocalValueSource(Owner.ValueProperty, out var replacement);
         await Assert.That(replaced).IsTrue();
         await Assert.That(replacement.IsExpression).IsFalse();
+    }
+
+    /// <summary>Equal transfers certify expression ownership while clearing retires it.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task EqualBindingTransferAndClearReplaceCertificate()
+    {
+        var owner = new Owner();
+        var expression = BindingOperations.SetBinding(owner, Owner.ValueProperty, new Binding(nameof(BindingSource.Value)) { Source = new BindingSource(owner) });
+        expression.UpdateTarget();
+        var accepted = owner.TryReadAcceptedLocalValueSource(Owner.ValueProperty, out var flags);
+        BindingOperations.ClearBinding(owner, Owner.ValueProperty);
+        var cleared = owner.TryReadAcceptedLocalValueSource(Owner.ValueProperty, out _);
+
+        await Assert.That(accepted).IsTrue();
+        await Assert.That(flags.IsExpression).IsTrue();
+        await Assert.That(cleared).IsFalse();
+    }
+
+    /// <summary>Rejected literal preparation leaves the completed binding's accepted certificate intact.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task RejectedLiteralPreservesCompletedBindingCertificate()
+    {
+        var owner = new Owner();
+        _ = BindingOperations.SetBinding(owner, Owner.ValueProperty, new Binding(nameof(BindingSource.Value)) { Source = new BindingSource(owner) });
+        owner.Reject = true;
+        await Assert.That(() => owner.SetValue(Owner.ValueProperty, RejectedInput)).Throws<InvalidOperationException>();
+        var accepted = owner.TryReadAcceptedLocalValueSource(Owner.ValueProperty, out var flags);
+
+        await Assert.That(owner.ExpressionDuringRejection).IsTrue();
+        await Assert.That(accepted).IsTrue();
+        await Assert.That(flags.IsExpression).IsTrue();
+    }
+
+    /// <summary>Actual nested and throwing observer writes retain the last effective acceptance.</summary>
+    /// <param name="throwChanged">Whether the accepted notification throws.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task ObserverReplacementRetiresBindingCertificate(bool throwChanged)
+    {
+        var owner = new Owner();
+        _ = BindingOperations.SetBinding(owner, Owner.ValueProperty, new Binding(nameof(BindingSource.Value)) { Source = new BindingSource(owner) });
+        owner.ChangedAction = throwChanged
+            ? static () => throw new InvalidOperationException("changed")
+            : () =>
+            {
+                owner.ChangedAction = null;
+                owner.SetValue(Owner.ValueProperty, RejectedInput);
+            };
+        if (throwChanged)
+        {
+            await Assert.That(() => owner.SetValue(Owner.ValueProperty, CurrentInput)).Throws<InvalidOperationException>();
+        }
+        else
+        {
+            owner.SetValue(Owner.ValueProperty, CurrentInput);
+        }
+
+        var accepted = owner.TryReadAcceptedLocalValueSource(Owner.ValueProperty, out var flags);
+        await Assert.That(accepted).IsTrue();
+        await Assert.That(flags.IsExpression).IsFalse();
     }
 
     /// <summary>Accepted current and metadata modifiers remain independent of hidden raw styles.</summary>
@@ -155,7 +218,11 @@ public sealed class AcceptedLocalValueSourceTests
     private sealed class Owner : DependencyObject
     {
         /// <summary>The tested dependency property.</summary>
-        internal static readonly DependencyProperty ValueProperty = DependencyProperty.Register("AcceptedLocalSource", typeof(int), typeof(Owner), new(0, null, Coerce));
+        internal static readonly DependencyProperty ValueProperty = DependencyProperty.Register(
+            "AcceptedLocalSource",
+            typeof(int),
+            typeof(Owner),
+            new(0, static (owner, _) => ((Owner)owner).ChangedAction?.Invoke(), Coerce));
 
         /// <summary>Gets or sets whether coercion transforms the proposal.</summary>
         internal bool Transform { get; set; }
@@ -165,6 +232,12 @@ public sealed class AcceptedLocalValueSourceTests
 
         /// <summary>Gets the accepted current flag observed by rejected preparation.</summary>
         internal bool CurrentDuringRejection { get; private set; }
+
+        /// <summary>Gets the expression flag observed during rejected preparation.</summary>
+        internal bool ExpressionDuringRejection { get; private set; }
+
+        /// <summary>Gets or sets the application notification.</summary>
+        internal Action? ChangedAction { get; set; }
 
         /// <summary>Gets the actual coercer count.</summary>
         internal int CoerceCalls { get; private set; }
@@ -194,6 +267,7 @@ public sealed class AcceptedLocalValueSourceTests
             {
                 _ = target.TryReadAcceptedLocalValueSource(ValueProperty, out var flags);
                 target.CurrentDuringRejection = flags.IsCurrent;
+                target.ExpressionDuringRejection = flags.IsExpression;
                 throw new InvalidOperationException("coercer");
             }
 

@@ -32,7 +32,7 @@ public partial class DependencyObject
                 phase.Property is { } property && ReferenceEquals(property.Storage, storage))
             {
                 phase.AcceptsMetadataCoercion = false;
-                RecordAcceptedMetadataCoercion(property, phase.HasMetadataCoercion);
+                RecordAcceptedPropertyState(property, phase.HasMetadataCoercion, phase.ExpressionKind == LocalExpressionPublication);
                 break;
             }
         }
@@ -40,18 +40,21 @@ public partial class DependencyObject
         OnPropertyStorageAccepted(storage, previous, current);
     }
 
-    /// <summary>Retains accepted constraints without manufacturing raw local assignments.</summary>
+    /// <summary>Retains accepted constraints and source certificates without manufacturing raw local assignments.</summary>
     /// <param name="property">The property identity.</param>
     /// <param name="coerced">Whether the actual accepted preparation constrained its input.</param>
-    private void RecordAcceptedMetadataCoercion(DependencyProperty property, bool coerced)
+    /// <param name="localExpression">Whether this actual write belongs to a local expression publication.</param>
+    private void RecordAcceptedPropertyState(DependencyProperty property, bool coerced, bool localExpression)
     {
-        if (!coerced && (_localValues is not CurrentValueStorage existing || !existing.HasMetadataCoercion(property)))
+        if (!coerced && !localExpression && (_localValues is not CurrentValueStorage existing ||
+            (!existing.HasMetadataCoercion(property) && !existing.HasAcceptedLocalExpression(property))))
         {
             return;
         }
 
         var storage = CreateAcceptanceStorage(IsSealed);
         storage.SetMetadataCoercion(property, coerced);
+        storage.SetAcceptedLocalExpression(property, localExpression);
         Volatile.Write(ref _localValues, storage);
     }
 }

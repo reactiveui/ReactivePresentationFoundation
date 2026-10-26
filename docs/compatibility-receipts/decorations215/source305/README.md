@@ -1,5 +1,8 @@
 # Accepted local source inspection
 
+Follow-up: [source306](../source306/README.md) adds passive certificates for direct
+completed local-expression publications. The scope below records source305 itself.
+
 This C# increment adds an internal, callback-free `TryReadAcceptedLocalValueSource`
 path for properties that already retain a local `EffectiveValueEntry`. It reads
 expression identity from that accepted entry, current/coercion flags from the
