@@ -27,6 +27,9 @@ public sealed class ChildrenBrowsableAttributeTests
         await Assert.That(attribute.GetHashCode()).IsEqualTo(true.GetHashCode());
         await Assert.That(attribute.Equals(new AttachedPropertyBrowsableForChildrenAttribute())).IsFalse();
         await Assert.That(typeof(AttachedPropertyBrowsableForChildrenAttribute).Assembly.GetName().Name).IsEqualTo("PresentationFramework");
+        var property = typeof(AttachedPropertyBrowsableForChildrenAttribute).GetProperty(nameof(AttachedPropertyBrowsableForChildrenAttribute.IncludeDescendants))!;
+        await Assert.That(property.GetMethod!.IsDefined(typeof(System.Runtime.CompilerServices.CompilerGeneratedAttribute), false)).IsFalse();
+        await Assert.That(property.SetMethod!.IsDefined(typeof(System.Runtime.CompilerServices.CompilerGeneratedAttribute), false)).IsFalse();
     }
 
     /// <summary>Immediate and recursive policies follow framework ownership and detach immediately.</summary>

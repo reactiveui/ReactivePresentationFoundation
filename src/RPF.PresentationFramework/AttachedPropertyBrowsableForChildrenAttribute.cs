@@ -11,8 +11,19 @@ namespace System.Windows;
 [AttributeUsage(AttributeTargets.Method, AllowMultiple = false)]
 public sealed class AttachedPropertyBrowsableForChildrenAttribute : AttachedPropertyBrowsableAttribute
 {
+    /// <summary>Stores the native mutable descendant selection.</summary>
+    private bool _includeDescendants;
+
     /// <summary>Gets or sets a value indicating whether all framework ancestors are considered.</summary>
-    public bool IncludeDescendants { get; set; }
+    [System.Diagnostics.CodeAnalysis.SuppressMessage(
+        "Design",
+        "SST1420",
+        Justification = "Exact WPF reflection parity requires explicit accessors without CompilerGeneratedAttribute.")]
+    public bool IncludeDescendants
+    {
+        get => _includeDescendants;
+        set => _includeDescendants = value;
+    }
 
     /// <inheritdoc/>
     public override bool Equals(object obj) => obj is AttachedPropertyBrowsableForChildrenAttribute other && IncludeDescendants == other.IncludeDescendants;
