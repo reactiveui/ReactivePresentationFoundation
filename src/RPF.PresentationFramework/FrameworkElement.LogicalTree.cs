@@ -274,6 +274,11 @@ public partial class FrameworkElement : IParentContext, IVisualParentContext
     /// <param name="parent">The committed logical parent.</param>
     private void PublishLogicalParentChange(ulong version, DependencyObject? parent)
     {
+        if (parent is not null)
+        {
+            ClearVisualInheritanceContext();
+        }
+
         Runtime.ExceptionServices.ExceptionDispatchInfo? failure = null;
         try
         {

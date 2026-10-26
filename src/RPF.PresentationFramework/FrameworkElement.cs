@@ -753,6 +753,11 @@ public partial class FrameworkElement : UIElement
     protected override void OnVisualParentChanged()
     {
         VerifyAccess();
+        if (VisualParent is not null)
+        {
+            ClearVisualInheritanceContext();
+        }
+
         if (TryClaimJointParentNotification(out var current))
         {
             if (current)

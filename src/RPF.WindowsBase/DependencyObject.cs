@@ -48,6 +48,9 @@ public partial class DependencyObject : DispatcherObject
     /// <summary>Tracks effective child ownership.</summary>
     private Dictionary<DependencyProperty, Freezable>? _freezableChildren;
 
+    /// <summary>Tracks non-Freezable values offered inheritance context before property notifications.</summary>
+    private Dictionary<DependencyProperty, DependencyObject>? _ordinaryInheritanceChildren;
+
     /// <summary>Gets whether this instance has published an immutable, read-only state.</summary>
     public bool IsSealed => IsSealedCore;
 

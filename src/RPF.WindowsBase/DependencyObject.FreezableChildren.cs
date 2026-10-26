@@ -4,7 +4,7 @@
 
 namespace System.Windows;
 
-/// <summary>Maintains effective Freezable child ownership across reentrant context callbacks.</summary>
+/// <summary>Maintains effective dependency-object child context across reentrant callbacks.</summary>
 public partial class DependencyObject
 {
     /// <summary>Reconciles child links with the final value after reentrant callbacks.</summary>
@@ -27,8 +27,8 @@ public partial class DependencyObject
     private void SynchronizeFreezableChild(DependencyProperty property, object? value)
     {
         RetireAssignedFactoryDefault(property, value);
-        var current = value as Freezable;
-        var previous = _freezableChildren?.GetValueOrDefault(property);
+        var current = value as DependencyObject;
+        var previous = (DependencyObject?)_freezableChildren?.GetValueOrDefault(property) ?? _ordinaryInheritanceChildren?.GetValueOrDefault(property);
         if (ReferenceEquals(previous, current))
         {
             return;
@@ -37,12 +37,13 @@ public partial class DependencyObject
         var transfer = new object();
         _freezableChildTransfers ??= [];
         _freezableChildTransfers[property] = transfer;
-        StoreFreezableChild(property, current);
+        StoreFreezableChild(property, current as Freezable);
+        StoreOrdinaryInheritanceChild(property, current);
 
         try
         {
             _ = RemoveSelfAsInheritanceContext(previous, property);
-            if (ReferenceEquals(_freezableChildTransfers.GetValueOrDefault(property), transfer) && current?.IsFrozen == false)
+            if (ReferenceEquals(_freezableChildTransfers.GetValueOrDefault(property), transfer) && current is not null and not Freezable { IsFrozen: true })
             {
                 _ = ProvideSelfAsInheritanceContext(current, property);
             }
@@ -70,5 +71,20 @@ public partial class DependencyObject
             _freezableChildren ??= [];
             _freezableChildren[property] = current;
         }
+    }
+
+    /// <summary>Retains the effective non-Freezable child so replacement can withdraw an earlier context offer.</summary>
+    /// <param name="property">The owning identity.</param>
+    /// <param name="current">The actual accepted child.</param>
+    private void StoreOrdinaryInheritanceChild(DependencyProperty property, DependencyObject? current)
+    {
+        if (current is null or Freezable)
+        {
+            _ = _ordinaryInheritanceChildren?.Remove(property);
+            return;
+        }
+
+        _ordinaryInheritanceChildren ??= [];
+        _ordinaryInheritanceChildren[property] = current;
     }
 }

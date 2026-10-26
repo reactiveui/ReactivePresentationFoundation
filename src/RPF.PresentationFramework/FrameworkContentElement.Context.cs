@@ -54,6 +54,9 @@ public partial class FrameworkContentElement
     /// <inheritdoc/>
     internal override DependencyObject? ValueSourceInheritanceParent => GetContentContextParent();
 
+    /// <inheritdoc/>
+    internal override bool ShouldProvideInheritanceContext(DependencyObject target, DependencyProperty? property) => target is not FrameworkElement and not FrameworkContentElement;
+
     /// <summary>Finds the actual logical source, including existing document fallback contexts.</summary>
     /// <returns>The effective framework context owner.</returns>
     internal virtual DependencyObject? GetContentContextParent() => Parent;

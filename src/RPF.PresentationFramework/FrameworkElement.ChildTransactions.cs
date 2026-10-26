@@ -144,6 +144,11 @@ public partial class FrameworkElement
         {
             try
             {
+                if (change.Parent is not null)
+                {
+                    ClearVisualInheritanceContext();
+                }
+
                 RefreshContextInheritance();
             }
             catch (Exception exception)
