@@ -151,16 +151,13 @@ public sealed class DependencyPropertyDescriptor : PropertyDescriptor
         ArgumentNullException.ThrowIfNull(dependencyProperty);
         ArgumentNullException.ThrowIfNull(targetType);
         ValidateTarget(targetType);
-        var reflectionType = TypeDescriptor.GetReflectionType(targetType);
-        var direct = DependencyProperty.FromName(dependencyProperty.Name, targetType) == dependencyProperty &&
-            reflectionType.GetProperty(dependencyProperty.Name, dependencyProperty.PropertyType) is not null;
-        if (direct)
+        if (IsDirectProperty(dependencyProperty, targetType))
         {
             return GetDirect(dependencyProperty, targetType, false);
         }
 
         return GetAttachedAccessor(dependencyProperty, false) is null &&
-            TypeDescriptor.GetReflectionType(dependencyProperty.OwnerType).GetProperty(dependencyProperty.Name, dependencyProperty.PropertyType) is null
+            !HasPublicOwnerProperty(dependencyProperty)
             ? null
             : GetAttached(dependencyProperty, targetType);
     }
@@ -373,7 +370,7 @@ public sealed class DependencyPropertyDescriptor : PropertyDescriptor
     /// <returns>Whether its matching public CLR wrapper is direct on this type.</returns>
     internal static bool IsDirectProperty(DependencyProperty property, Type objectType) =>
         DependencyProperty.FromName(property.Name, objectType) == property &&
-        TypeDescriptor.GetReflectionType(objectType).GetProperty(property.Name, property.PropertyType) is not null;
+        objectType.GetProperty(property.Name, property.PropertyType) is not null;
 
     /// <summary>Reads the attached getter selected by the component-model signature rules.</summary>
     /// <param name="property">The registration.</param>
@@ -384,7 +381,7 @@ public sealed class DependencyPropertyDescriptor : PropertyDescriptor
     /// <param name="property">The registration.</param>
     /// <returns>Whether its owner exposes a matching CLR property.</returns>
     internal static bool HasPublicOwnerProperty(DependencyProperty property) =>
-        TypeDescriptor.GetReflectionType(property.OwnerType).GetProperty(property.Name, property.PropertyType) is not null;
+        property.OwnerType.GetProperty(property.Name, property.PropertyType) is not null;
 
     /// <summary>Creates the identity cache and subscribes to type-description refreshes.</summary>
     /// <returns>The shared descriptor identity cache.</returns>
@@ -428,7 +425,9 @@ public sealed class DependencyPropertyDescriptor : PropertyDescriptor
         }
 
         // Application metadata providers must not run while the shared cache gate is held.
-        var descriptor = new DependencyPropertyDescriptor(TypeDescriptor.GetProperties(targetType)[property.Name], property.Name, targetType, property, false);
+        var componentProperty = TypeDescriptor.GetProperties(targetType)[property.Name] ??
+            MS.Internal.ComponentModel.DependencyObjectProvider.GetAttachedDescriptor(property, targetType);
+        var descriptor = new DependencyPropertyDescriptor(componentProperty, property.Name, targetType, property, false);
         lock (Cache)
         {
             return ignorePropertyType
@@ -466,11 +465,13 @@ public sealed class DependencyPropertyDescriptor : PropertyDescriptor
     {
         const int SetterParameterCount = 2;
         var type = TypeDescriptor.GetReflectionType(property.OwnerType);
+        var targetType = TypeDescriptor.GetReflectionType(typeof(DependencyObject));
+        var valueType = setter ? TypeDescriptor.GetReflectionType(property.PropertyType) : null;
         foreach (var method in type.GetMethods(BindingFlags.Public | BindingFlags.Static | BindingFlags.DeclaredOnly))
         {
             var parameters = method.GetParameters();
             if (method.Name == $"{(setter ? "Set" : "Get")}{property.Name}" && parameters.Length == (setter ? SetterParameterCount : 1) &&
-                typeof(DependencyObject).IsAssignableFrom(parameters[0].ParameterType) && (!setter || parameters[1].ParameterType == property.PropertyType))
+                targetType.IsAssignableFrom(parameters[0].ParameterType) && (!setter || valueType!.IsAssignableFrom(parameters[1].ParameterType)))
             {
                 return method;
             }
