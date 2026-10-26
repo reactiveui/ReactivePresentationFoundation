@@ -514,10 +514,12 @@ public partial class DependencyObject : DispatcherObject
 
     /// <summary>Publishes values before the frozen flag becomes visible.</summary>
     /// <param name="values">An exclusively owned immutable snapshot.</param>
-    internal void PublishFrozenValues(Dictionary<DependencyProperty, object?> values)
+    /// <param name="defaultSources">Defaults certified at their actual snapshot producer.</param>
+    internal void PublishFrozenValues(Dictionary<DependencyProperty, object?> values, HashSet<DependencyProperty> defaultSources)
     {
         PrepareFrozenCurrentValues();
         _properties?.ReleaseSubscriptions();
+        _frozenDefaultSources = defaultSources;
         _frozenValues = values;
     }
 

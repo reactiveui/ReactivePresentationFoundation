@@ -10,6 +10,9 @@ public partial class DependencyObject
     [ThreadStatic]
     private static ValuePublicationPhase? _activeSourceResolution;
 
+    /// <summary>Stores only defaults certified by immutable snapshot producers, never by value equality.</summary>
+    private HashSet<DependencyProperty>? _frozenDefaultSources;
+
     /// <summary>Describes whether an ancestor has a real property contribution, rather than only metadata defaults.</summary>
     internal enum InheritanceContribution
     {
@@ -37,6 +40,11 @@ public partial class DependencyObject
         if (TryReadAcceptedValueSource(property, out var source, out modifiers))
         {
             return source;
+        }
+
+        if (_frozenDefaultSources?.Contains(property) == true)
+        {
+            return BaseValueSourceInternal.Default;
         }
 
         if (HasUnclassifiedStoredValue(property))
@@ -84,6 +92,19 @@ public partial class DependencyObject
 
         value = GetValue(property);
         return ReadInheritanceContribution(property) != InheritanceContribution.Absent;
+    }
+
+    /// <summary>Captures the actual default producer during the existing callback-capable freeze read.</summary>
+    /// <param name="property">The observed identity.</param>
+    /// <param name="metadataDefault">Whether the actual resolution certified a metadata or factory default.</param>
+    /// <returns>The value obtained by the one existing getter evaluation.</returns>
+    internal object? ReadValueForFrozenCapture(DependencyProperty property, out bool metadataDefault)
+    {
+        var phase = new ValuePublicationPhase(this, property, null, 0);
+        using var resolution = new SourceResolutionScope(phase);
+        var value = GetValue(property);
+        metadataDefault = phase.ResolvedSource is { Source: BaseValueSourceInternal.Default, IsExpression: false };
+        return value;
     }
 
     /// <summary>Reads modifiers only when an accepted entry or completed expression publication certifies a local base source.</summary>

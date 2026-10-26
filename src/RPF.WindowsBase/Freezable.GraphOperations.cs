@@ -237,6 +237,9 @@ public abstract partial class Freezable
         /// <summary>Gets the current effective values, including observed defaults.</summary>
         internal Dictionary<DependencyProperty, object?> Effective { get; } = [];
 
+        /// <summary>Gets immutable defaults certified at capture rather than guessed from stored values.</summary>
+        internal HashSet<DependencyProperty> DefaultSources { get; } = [];
+
         /// <summary>Gets effective assignments whose origins must survive current-value cloning.</summary>
         internal Dictionary<DependencyProperty, object?> CurrentAssignments { get; } = [];
 
@@ -256,19 +259,32 @@ public abstract partial class Freezable
         internal void Capture()
         {
             Node.CopyLocalValuesTo(Local);
-            CopyLayer(DependencyProperty.CaptureApplicableDefaults(Node.GetType()), Effective);
+            var metadataDefaults = DependencyProperty.CaptureApplicableDefaults(Node.GetType());
+            CopyLayer(metadataDefaults, Effective);
+            DefaultSources.UnionWith(metadataDefaults.Keys);
             foreach (var pair in Node._factoryDefaults)
             {
                 Defaults.Add(pair.Key, pair.Value.Value);
                 Effective[pair.Key] = pair.Value.Value;
+                _ = DefaultSources.Add(pair.Key);
             }
 
             foreach (var property in Node._readValues.Keys)
             {
-                Effective[property] = Node.GetValue(property);
+                Effective[property] = Node.ReadValueForFrozenCapture(property, out var metadataDefault);
+                if (metadataDefault)
+                {
+                    _ = DefaultSources.Add(property);
+                }
+                else
+                {
+                    _ = DefaultSources.Remove(property);
+                }
             }
 
-            CopyLayer(Node.CaptureEffectiveValues(), Effective);
+            var stored = Node.CaptureEffectiveValues();
+            CopyLayer(stored, Effective);
+            DefaultSources.ExceptWith(stored.Keys);
             Node.CopyCurrentAssignmentsTo(CurrentAssignments);
             AddValues(Node.CaptureRetainedValues());
             AddValues(Effective.Values);
@@ -429,7 +445,7 @@ public abstract partial class Freezable
         {
             var node = snapshot.Node;
             var publication = new FreezePublication();
-            node.PublishFrozenValues(snapshot.Effective);
+            node.PublishFrozenValues(snapshot.Effective, snapshot.DefaultSources);
             node.ReleaseFreezableChildren();
             node._fieldChildren.Clear();
             node._owners.Clear();
