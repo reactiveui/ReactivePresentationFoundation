@@ -1,5 +1,12 @@
 # Children browsability: native evidence and pending implementation
 
+The user subsequently authorized the required member-local SST1482 override on
+2026-10-26. The attribute has been restored in the working tree for children320
+validation. Its expanded native controls found a VisualBrush inheritance-mentor
+runtime gap; a retained TUnit regression currently fails while the other six
+focused cases pass. The attribute has not yet been shipped. The original
+pre-approval snapshot and evidence below remain historical records.
+
 Status: **not implemented in the shipped assemblies**. `PendingAttribute.cs` and
 `PendingTests.cs` preserve the reviewable C# work outside production and test
 compilation. No RPF passing result is claimed for this cohort.

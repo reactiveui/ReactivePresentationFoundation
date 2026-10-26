@@ -120,6 +120,7 @@
         "docs/compiled-bindings.md",
         "src/RPF.PresentationFramework/FrameworkElement.ChildTransactions.cs",
         "src/RPF.PresentationFramework/FrameworkElement.LogicalTree.cs",
+        "src/RPF.PresentationFramework/FrameworkElement.InheritanceContext.cs",
         "src/RPF.PresentationFramework/AttachedPropertyBrowsableForChildrenAttribute.cs",
         "src/RPF.PresentationFramework/FrameworkElement.ContentChildren.cs",
         "src/RPF.PresentationCore/FormattedText.cs",
@@ -216,11 +217,11 @@
       ],
       "lastCheckpoint": {
         "commit": "4431ed664464bd728d5b0ad6cc6a4e09cdc4ea95",
-        "summary": "Implement native sparse per-instance component caches with ephemeron ownership, sealed availability and clone isolation.",
-        "tests": "Release each net10/net11 WindowsBase1078pass0fail0skip; Presentation5886pass1existing-symlink-privilege-fail1expected-native-dialog-skip; Media112pass0fail0skip. Six builds0warnings/errors. Seven newTUnitcases; native13rows exactbothruntimes SHA2561DFA95E50CE7056D15ECC70CCBFEEC9BB436FDD0196F402131EDC067702349B7. Sameprobe old318binary7differences. MTPnewcachefile no missedcoverage. Structural CWT lifetime review, no forcedGC/timing/allocationbenchmark claim. Receipt descriptor319/README.md.",
-        "nextActions": "USER HAS AUTHORIZED targeted SST1482 override for exact WPF mutable IncludeDescendants hash. Children315 is no longer awaitingapproval: next restore PendingAttribute.cs/PendingTests.cs from children315 receipt into owned production/tests, add narrowly documented GetHashCode suppression, finish mentor/3D/UIcallback/exactAPI native/TUnit controls, fulltests/MTP thencommit. Per-instance cache now implemented. Continue special-method caching/provider refresh/lazy metadata demand, editor/children and callback exception/reentry/lifetime/allocation/trimming. Descriptor311-319 remains partial component parity. Refresh stale API inventories; ActualWidthProperty, IsMouseOver and public DependencyPropertyHelper absent; finish readonly identities/provenance before helper. Capturedmetadata/changeflags, detachedRuncontainer and broad API/Linux/AOT remain. Source307 inherited-current fix/regression intact. Preserve symlink test; environment decision pending.",
-        "recordedUtc": "2026-10-26T16:23:42.7984407\u002B00:00",
-        "owner": "codex-children315-20261026"
+        "summary": "Component cache is pushed; authorized children attribute restored but retained native mentor regression prevents acceptance.",
+        "tests": "Tested319commit: each net10/net11 WB1078pass; Presentation5886pass1existingprivilegefail1dialogskip; Media112pass; sixcleanbuilds; native13rowmatch and MTPcachefile no missedcoverage. Current uncommitted children320preview net10 strictbuild0warnings/errors; focused6pass1confirmedVisualBrushMentorMatchesNativefail TUnitexit2. Native29rows identical10/11 SHA15C40AEDD1143452827F06D72466BBD8964F89E5F919783662BD6F0BD522BB17; RPFnet10 differs only mentorfalse/false vsnativetrue/true. Not a shipped/passing attribute claim.",
+        "nextActions": "FIRST finish children320: user explicitly authorized targeted SST1482 override, already applied to uncommitted attribute.GetHashCode. Current 6declaredmembers/API and ordinary/3D parent controls match. Fix actual FE VisualBrush/BitmapCacheBrush inheritance context graph at pre-notification DO child synchronization, with accepted/removed contexts, initialization, native sharing/cycle/actual-parent semantics; do NOT fake mentor in attribute or late Changed callbacks. New FE.InheritanceContext.cs scope reserved; coreDependencyObject/FElogical/childtransactions alreadyowned. Retain failingtest, validate real mentor lifecycle and fullmodules/MTP, commit/checkpoint/push. Then refresh broad exactAPI inventories and prioritize confirmed UIElementCollection discrepancies: nativebaseObject, publicctorcount1, RemoveUIElementreturnsVoid; RPFbaseCollectionUIElement, publicctorcount0, inheritedRemovereturnsBoolean. Native/RPF3row evidence C:/Temp/rpf-api321-*; scope UIElementCollection notyetclaimed. Later specialcache/lazymetadata/editorchildren/callbacklifetime/trim, physicalActualWidth/IsMouseOver/helper, capturedmetadata/changeflags, detachedRun and broad Linux/AOT remain. Source307fix intact; symlink environment choice pending.",
+        "recordedUtc": "2026-10-26T16:44:20.9076295\u002B00:00",
+        "owner": "codex-children320-20261026"
       }
     },
     {
