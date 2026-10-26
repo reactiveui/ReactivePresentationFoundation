@@ -78,6 +78,77 @@ public sealed class DependencyObjectEqualityTests
         await Assert.That(storedSecond).IsTrue();
     }
 
+    /// <summary>A reference current value survives recoercion independently of application equality.</summary>
+    /// <param name="declaredObject">Whether the property is declared as object.</param>
+    /// <returns>The asynchronous assertions after synchronous observations.</returns>
+    [Test]
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task ReferenceCurrentValueSurvivesRecoercion(bool declaredObject)
+    {
+        var fallback = new EqualBox();
+        var current = new EqualBox();
+        var property = DependencyProperty.Register(
+            $"ReferenceCurrent{Guid.NewGuid():N}",
+            declaredObject ? typeof(object) : typeof(EqualBox),
+            typeof(Owner),
+            new(fallback));
+        var owner = new Owner();
+        owner.SetCurrentValue(property, current);
+        var initiallyCurrent = ReferenceEquals(owner.GetValue(property), current);
+        owner.CoerceValue(property);
+        var retainedCurrent = ReferenceEquals(owner.GetValue(property), current);
+        var comparisons = fallback.Calls + current.Calls;
+        var localIsCurrent = ReferenceEquals(owner.ReadLocalValue(property), current);
+
+        await Assert.That(comparisons).IsEqualTo(0);
+        await Assert.That(initiallyCurrent).IsTrue();
+        await Assert.That(retainedCurrent).IsTrue();
+        await Assert.That(localIsCurrent).IsTrue();
+    }
+
+    /// <summary>Current values retain either the typed base box or the distinct object-declared input.</summary>
+    /// <param name="declaredObject">Whether the property is declared as object.</param>
+    /// <param name="text">Whether the value is a string rather than an integer.</param>
+    /// <param name="coerce">Whether metadata observes the selected current input.</param>
+    /// <returns>The asynchronous assertions after synchronous observations.</returns>
+    [Test]
+    [Arguments(false, false, false)]
+    [Arguments(false, true, false)]
+    [Arguments(true, false, false)]
+    [Arguments(true, true, false)]
+    [Arguments(false, false, true)]
+    [Arguments(false, true, true)]
+    [Arguments(true, false, true)]
+    [Arguments(true, true, true)]
+    public async Task ScalarCurrentUsesDeclaredEquality(bool declaredObject, bool text, bool coerce)
+    {
+        object fallback = text ? new string('x', TextLength) : (object)Scalar;
+        object input = text ? new string('x', TextLength) : (object)Scalar;
+        var scalarType = text ? typeof(string) : typeof(int);
+        CoerceValueCallback? coercer = coerce ? static (owner, value) => ((Owner)owner).CaptureCoercion(value) : null;
+        var property = DependencyProperty.Register(
+            $"ScalarCurrent{Guid.NewGuid():N}",
+            declaredObject ? typeof(object) : scalarType,
+            typeof(Owner),
+            new(fallback, null, coercer));
+        var owner = new Owner();
+        owner.SetCurrentValue(property, input);
+        var initial = owner.GetValue(property);
+        var coercionInput = owner.CoercionInput;
+        owner.CoerceValue(property);
+        var retained = owner.GetValue(property);
+        var local = owner.ReadLocalValue(property);
+        var expected = declaredObject ? input : fallback;
+        var expectedLocal = declaredObject ? input : DependencyProperty.UnsetValue;
+        var expectedCoercion = coerce ? expected : null;
+
+        await Assert.That(ReferenceEquals(initial, expected)).IsTrue();
+        await Assert.That(ReferenceEquals(retained, expected)).IsTrue();
+        await Assert.That(ReferenceEquals(local, expectedLocal)).IsTrue();
+        await Assert.That(ReferenceEquals(coercionInput, expectedCoercion)).IsTrue();
+    }
+
     /// <summary>Reference coercion retains a distinct result without invoking application equality.</summary>
     /// <param name="declaredObject">Whether the property is declared as object.</param>
     /// <returns>The asynchronous assertions after synchronous observations.</returns>
@@ -180,7 +251,20 @@ public sealed class DependencyObjectEqualityTests
     }
 
     /// <summary>Supplies an independent property owner.</summary>
-    private sealed class Owner : DependencyObject;
+    private sealed class Owner : DependencyObject
+    {
+        /// <summary>Gets the actual metadata coercion input.</summary>
+        internal object? CoercionInput { get; private set; }
+
+        /// <summary>Records an identity metadata coercion.</summary>
+        /// <param name="value">The selected input.</param>
+        /// <returns>The unmodified selected input.</returns>
+        internal object? CaptureCoercion(object? value)
+        {
+            CoercionInput = value;
+            return value;
+        }
+    }
 
     /// <summary>Supplies an independently selected coercion proposal.</summary>
     /// <param name="chosen">The result returned by actual metadata coercion.</param>

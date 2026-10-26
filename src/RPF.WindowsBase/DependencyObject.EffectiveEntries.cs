@@ -73,18 +73,33 @@ public partial class DependencyObject
     }
 
     /// <summary>Ends preparation before callback-bearing publication begins.</summary>
-    /// <param name="value">The prepared effective value.</param>
     /// <param name="phase">The live publication authority.</param>
-    private static void CompleteEffectivePreparation(object? value, ValuePublicationPhase? phase)
+    private static void CompleteEffectivePreparation(ValuePublicationPhase? phase)
     {
         if (phase?.Candidate is not { } candidate)
         {
             return;
         }
 
-        candidate.HasCurrent = candidate.OwnsCurrentInput && !candidate.CompletesPendingDefault && !candidate.InvalidatesCurrent && !candidate.Coerced &&
-            !Equals(candidate.UsesAnimationOutput ? candidate.UnmodifiedEffective : candidate.RawBase, value);
+        candidate.HasCurrent &= !candidate.Coerced;
         phase.IsPreparingCandidate = false;
+    }
+
+    /// <summary>Selects the native current layer before metadata observes its input.</summary>
+    /// <param name="property">The declared property identity.</param>
+    /// <param name="input">The current proposal above its unmodified base.</param>
+    /// <param name="phase">The live publication authority.</param>
+    /// <returns>The distinct current input or the retained base box.</returns>
+    private static object? PrepareCurrentCoercion(DependencyProperty property, object? input, ValuePublicationPhase? phase)
+    {
+        if (phase?.Candidate is not { } candidate || !candidate.OwnsCurrentInput || candidate.CompletesPendingDefault || candidate.InvalidatesCurrent)
+        {
+            return input;
+        }
+
+        var currentBase = candidate.UsesAnimationOutput ? candidate.UnmodifiedEffective : candidate.RawBase;
+        candidate.HasCurrent = !ReferenceEquals(input, currentBase) && !property.Storage.Comparer.Equals(input, currentBase);
+        return candidate.HasCurrent ? input : currentBase;
     }
 
     /// <summary>Retains an unresolved candidate only until its actual source can adjudicate an inherited acceptance.</summary>
@@ -853,6 +868,7 @@ public partial class DependencyObject
                 phase.IsPreparingCandidate = true;
             }
 
+            input = PrepareCurrentCoercion(property, input, phase);
             value = CoerceEffectiveValue(property, input, out coerced);
         }
         finally

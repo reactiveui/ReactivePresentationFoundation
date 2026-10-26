@@ -397,7 +397,7 @@ public partial class DependencyObject
         }
 
         equal = previous is not DeferredPropertyValue && property.Storage.Comparer.Equals(previous, value);
-        CompleteEffectivePreparation(value, publication.Phase);
+        CompleteEffectivePreparation(publication.Phase);
 
         return CanPublishValue(property, publication);
     }
