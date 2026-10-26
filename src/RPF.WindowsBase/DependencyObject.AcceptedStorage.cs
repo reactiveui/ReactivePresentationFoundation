@@ -60,6 +60,7 @@ public partial class DependencyObject
         var storage = CreateAcceptanceStorage(IsSealed);
         storage.SetMetadataCoercion(property, coerced);
         storage.SetAcceptedSource(property, source);
+        RetainStyleBase(property, phase, storage);
         if (ShouldOwnInheritedStorage(property, phase, storage))
         {
             storage.IsSelfInheritanceParent = true;

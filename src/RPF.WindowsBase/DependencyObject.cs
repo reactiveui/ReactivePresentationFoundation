@@ -1117,7 +1117,7 @@ public partial class DependencyObject : DispatcherObject
         ExpressionValuePriority priority,
         bool guardParentContext = false,
         InheritedValueContext context = default,
-        BaseValueSourceInternal styleSource = BaseValueSourceInternal.Style)
+        StyleValueProducer styleSource = default)
     {
         if (!ValidateLayerValue(property, value, guardParentContext, context, out var source))
         {
@@ -1130,7 +1130,7 @@ public partial class DependencyObject : DispatcherObject
             InvalidateInheritedValueRequest(property);
         }
 
-        InitializeStorage(property, guardParentContext: guardParentContext, context: context);
+        InitializeLayerStorage(property, priority, styleSource, guardParentContext, context);
         if (!CanCommitLayerValue(property, guardParentContext, context))
         {
             return;
@@ -1144,7 +1144,7 @@ public partial class DependencyObject : DispatcherObject
 
         var selectedOrigin = ReadCurrentValueOrigin(property);
         var selectedModifier = ReadCurrentValueModifier(property);
-        StoreLayerValue(ref layer, property, value, priority, styleSource);
+        StoreLayerValue(ref layer, property, value, priority, styleSource.RetainsBase ? styleSource.Source : BaseValueSourceInternal.Style);
         RetireCurrentValueSource(property, priority, source);
         RebaseCurrentValueSource(property, priority, source);
         var preservesHigher = PreservesSelectedHigherSource(property, priority, selectedOrigin, selectedModifier);
