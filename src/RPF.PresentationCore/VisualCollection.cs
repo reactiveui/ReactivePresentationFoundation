@@ -213,9 +213,13 @@ public sealed partial class VisualCollection : ICollection
     public void Clear()
     {
         _owner.VerifyAccess();
-        var changes = CommitRangeDetachment(0, _items.Count);
         IncrementVersion();
-        NotifyChanges(changes);
+        for (var index = 0; index < _items.Count; index++)
+        {
+            DisconnectSlot(index);
+        }
+
+        _items.Clear();
     }
 
     /// <summary>Removes a contiguous range of slots.</summary>
@@ -232,9 +236,14 @@ public sealed partial class VisualCollection : ICollection
             return;
         }
 
-        var changes = CommitRangeDetachment(index, count);
         IncrementVersion();
-        NotifyChanges(changes);
+        var end = index + count;
+        for (var slot = index; slot < end; slot++)
+        {
+            DisconnectSlot(slot);
+        }
+
+        _items.RemoveRange(index, count);
     }
 
     /// <summary>Copies the slots to a one-dimensional array.</summary>
@@ -338,26 +347,6 @@ public sealed partial class VisualCollection : ICollection
         return _owner.CommitChildDetachment(child);
     }
 
-    /// <summary>Delivers all committed changes while preserving the first original exception.</summary>
-    /// <param name="changes">The committed notifications.</param>
-    private static void NotifyChanges(List<VisualParentChange> changes)
-    {
-        Runtime.ExceptionServices.ExceptionDispatchInfo? failure = null;
-        foreach (var change in changes)
-        {
-            try
-            {
-                change.Invoke();
-            }
-            catch (Exception exception)
-            {
-                failure ??= Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(exception);
-            }
-        }
-
-        failure?.Throw();
-    }
-
     /// <summary>Fills a previously empty slot before notifying the visual parent hook.</summary>
     /// <param name="index">The existing slot to fill.</param>
     /// <param name="child">The proposed unparented visual.</param>
@@ -420,34 +409,18 @@ public sealed partial class VisualCollection : ICollection
         return retainedIndex;
     }
 
-    /// <summary>Removes every selected slot and child before any callback can reenter.</summary>
-    /// <param name="index">The first selected slot.</param>
-    /// <param name="count">The selected slot count.</param>
-    /// <returns>The notifications in original collection order.</returns>
-    private List<VisualParentChange> CommitRangeDetachment(int index, int count)
+    /// <summary>Clears one native slot before its callback while retaining the un-compacted collection.</summary>
+    /// <param name="index">The slot to disconnect.</param>
+    private void DisconnectSlot(int index)
     {
-        var changes = new List<VisualParentChange>(count);
-        for (var slot = index; slot < index + count; slot++)
+        if (_items[index] is not { } child)
         {
-            _items[slot]?.VerifyAccess();
+            return;
         }
 
-        for (var slot = index; slot < index + count; slot++)
-        {
-            if (_items[slot] is { } child)
-            {
-                var change = _owner.CommitChildDetachment(child);
-                if (change is { } notification)
-                {
-                    changes.Add(notification);
-                }
-
-                IncrementVersion();
-            }
-        }
-
-        _items.RemoveRange(index, count);
-        return changes;
+        child.VerifyAccess();
+        _items[index] = null;
+        _owner.CommitChildDetachment(child)?.Invoke();
     }
 
     /// <summary>Advances the wrapping revision.</summary>
