@@ -228,7 +228,7 @@ public sealed class CurrentValueExpressionAcceptanceTests
         await Assert.That(ReferenceEquals(target.GetValue(PayloadElement.ValueProperty), incoming)).IsTrue();
         await Assert.That(target.HasLocalValue(PayloadElement.ValueProperty)).IsEqualTo(!template);
         await Assert.That(target.CaptureRawSourceValues().Exists(value => ReferenceEquals(value, incoming))).IsTrue();
-        await Assert.That(target.ReadLocalValue(PayloadElement.ValueProperty)).IsSameReferenceAs(template ? DependencyProperty.UnsetValue : incoming);
+        await Assert.That(target.ReadLocalValue(PayloadElement.ValueProperty)).IsSameReferenceAs(template ? DependencyProperty.UnsetValue : expression);
         await Assert.That(BindingOperations.GetBindingExpression(target, PayloadElement.ValueProperty)).IsSameReferenceAs(expression);
     }
 

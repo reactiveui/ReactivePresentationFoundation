@@ -152,4 +152,48 @@ public partial class DependencyObject
 
         return new(entries);
     }
+
+    /// <summary>Snapshots external binding identities and current-only properties before any deferred provider executes.</summary>
+    /// <param name="expressions">The callback-free expression snapshot.</param>
+    /// <returns>The independent projected local enumeration.</returns>
+    private LocalValueEnumerator CaptureProjectedLocalValues(Dictionary<DependencyProperty, Expression> expressions)
+    {
+        Dictionary<DependencyProperty, object?> locals = _localValues is { } raw ? new(raw) : [];
+        foreach (var pair in expressions)
+        {
+            locals[pair.Key] = pair.Value;
+        }
+
+        if (_localValues is CurrentValueStorage storage)
+        {
+            foreach (var property in storage.CurrentValues.Keys)
+            {
+                if (!locals.ContainsKey(property) && ReadCurrentValueModifier(property) is { Coerced: null })
+                {
+                    locals[property] = DependencyProperty.UnsetValue;
+                }
+            }
+        }
+
+        var entries = new LocalValueEntry[locals.Count];
+        var count = 0;
+        foreach (var pair in locals)
+        {
+            var value = ProjectDeferredLocalValue(pair.Key, pair.Value);
+            if (ReferenceEquals(value, DependencyProperty.UnsetValue))
+            {
+                continue;
+            }
+
+            entries[count] = new(pair.Key, value);
+            count++;
+        }
+
+        if (count != entries.Length)
+        {
+            Array.Resize(ref entries, count);
+        }
+
+        return new(entries);
+    }
 }

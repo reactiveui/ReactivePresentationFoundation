@@ -51,7 +51,8 @@ public sealed partial class ExpressionPublicationAuthorityTests
         await Check(ReferenceEquals(expression, BindingOperations.GetBindingExpression(owner, Element.ValueProperty)), "A lower source cannot detach the still-owned expression.");
         owner.CoerceValue(Element.ValueProperty);
         await Check(Equals(owner.GetValue(Element.ValueProperty), Candidate), "An explicit fresh refresh must reveal the late accepted raw expression.");
-        await Check(template || Equals(owner.ReadLocalValue(Element.ValueProperty), Candidate), "A local expression must retain its raw candidate independently of the rejected effective phase.");
+        await Check(template || ReferenceEquals(owner.ReadLocalValue(Element.ValueProperty), expression), "Local inspection must retain the still-owned expression identity.");
+        await Check(owner.CaptureRawSourceValues().Exists(static value => Equals(value, Candidate)), "The expression must retain its raw candidate independently of the rejected effective phase.");
 
         // The explicit RPF helper retires template expressions as well as local bindings.
         owner.ClearBinding(Element.ValueProperty);
@@ -75,8 +76,9 @@ public sealed partial class ExpressionPublicationAuthorityTests
             owner.Transitions.SequenceEqual([(Current, Intermediate), (Intermediate, Candidate)]),
             "The later expression transition must use actual intermediate storage rather than a stale getter return.");
         await Check(
-            Equals(owner.ReadLocalValue(Element.ValueProperty), Candidate) && Equals(owner.GetValue(Element.ValueProperty), Candidate),
-            "Later owned raw expression admission must remain permitted after the getter.");
+            ReferenceEquals(owner.ReadLocalValue(Element.ValueProperty), expression) && Equals(owner.GetValue(Element.ValueProperty), Candidate),
+            "Later owned expression admission must preserve local identity and effective value after the getter.");
+        await Check(owner.CaptureRawSourceValues().Exists(static value => Equals(value, Candidate)), "The accepted raw source must remain available independently of expression projection.");
         GC.KeepAlive(source);
     }
 

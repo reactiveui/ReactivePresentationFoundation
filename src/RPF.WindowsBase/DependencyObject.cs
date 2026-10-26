@@ -112,7 +112,7 @@ public partial class DependencyObject : DispatcherObject
         }
 
         var raw = TryGetLayerValue(_localValues, dp, out var value) ? value : DependencyProperty.UnsetValue;
-        return ProjectDeferredLocalValue(dp, raw);
+        return ProjectDeferredLocalValue(dp, ReadProjectedLocalExpression(dp) ?? raw);
     }
 
     /// <summary>Captures the locally assigned property identifiers and values without evaluating effective values.</summary>
@@ -123,6 +123,11 @@ public partial class DependencyObject : DispatcherObject
         if (IsSealed)
         {
             return CaptureFrozenLocalValues(Volatile.Read(ref _localValues));
+        }
+
+        if (CaptureProjectedLocalExpressions() is { Count: > 0 } expressions)
+        {
+            return CaptureProjectedLocalValues(expressions);
         }
 
         if (_localValues is CurrentValueStorage current && HasProjectedCurrentLocals(current))
@@ -330,6 +335,31 @@ public partial class DependencyObject : DispatcherObject
             ? new MutationGuardedObservable<ReactivePropertyChange<object?>>(this, GetPropertyStore().ObserveChanges(property.Storage))
             : null;
     }
+
+    /// <summary>Reads the stored local or current value for internal cache identity checks.</summary>
+    /// <param name="property">The property identity.</param>
+    /// <returns>The storage value before projecting a separately installed binding expression.</returns>
+    internal object? ReadLocalStorageValue(DependencyProperty property)
+    {
+        ArgumentNullException.ThrowIfNull(property);
+        VerifyAccess();
+        if (IsSealed)
+        {
+            return ReadFrozenLocalValue(property, Volatile.Read(ref _localValues));
+        }
+
+        var raw = TryGetLayerValue(_localValues, property, out var value) ? value : DependencyProperty.UnsetValue;
+        return ProjectDeferredLocalValue(property, raw);
+    }
+
+    /// <summary>Reads an owned expression identity without evaluating its producer.</summary>
+    /// <param name="property">The inspected local property.</param>
+    /// <returns>The expression represented by the local slot.</returns>
+    internal virtual Expression? ReadProjectedLocalExpression(DependencyProperty property) => ReadLocalExpression(property);
+
+    /// <summary>Captures expression identities maintained outside the raw local dictionary.</summary>
+    /// <returns>A callback-free snapshot, or null when raw local slots already contain every expression.</returns>
+    internal virtual Dictionary<DependencyProperty, Expression>? CaptureProjectedLocalExpressions() => null;
 
     /// <summary>Reports an expression that owns a local origin even when it has no current value.</summary>
     /// <param name="property">The dependency property identity.</param>

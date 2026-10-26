@@ -26,6 +26,27 @@ public partial class FrameworkElement
         return properties;
     }
 
+    /// <inheritdoc/>
+    internal override Expression? ReadProjectedLocalExpression(DependencyProperty property) =>
+        base.ReadProjectedLocalExpression(property) ??
+        (_bindings.GetValueOrDefault(property) is { IsTemplate: false } binding ? binding : null);
+
+    /// <inheritdoc/>
+    internal override Dictionary<DependencyProperty, Expression>? CaptureProjectedLocalExpressions()
+    {
+        Dictionary<DependencyProperty, Expression>? expressions = null;
+        foreach (var pair in _bindings)
+        {
+            if (pair.Key is DependencyProperty property && pair.Value is { IsTemplate: false } binding &&
+                base.ReadProjectedLocalExpression(property) is null)
+            {
+                (expressions ??= [])[property] = binding;
+            }
+        }
+
+        return expressions;
+    }
+
     /// <summary>Reports current local expressions independently of whether their latest request produced a value.</summary>
     /// <param name="property">The dependency property identity.</param>
     /// <returns>Whether a local binding or local dynamic resource owns the property.</returns>

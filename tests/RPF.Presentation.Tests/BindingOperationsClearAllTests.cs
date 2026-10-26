@@ -93,9 +93,9 @@ public sealed class BindingOperationsClearAllTests
         var target = new FrameworkElement();
         var property = CreateProperty();
         var definition = unpublished ? new Binding { Source = Binding.DoNothing } : new Binding("Missing") { Source = new() };
-        _ = BindingOperations.SetBinding(target, property, definition);
+        var expression = BindingOperations.SetBinding(target, property, definition);
         await Assert.That(BindingOperations.GetBinding(target, property)).IsSameReferenceAs(definition);
-        await Assert.That(target.ReadLocalValue(property)).IsSameReferenceAs(unpublished ? DependencyProperty.UnsetValue : null);
+        await Assert.That(target.ReadLocalValue(property)).IsSameReferenceAs(expression);
 
         BindingOperations.ClearAllBindings(target);
 

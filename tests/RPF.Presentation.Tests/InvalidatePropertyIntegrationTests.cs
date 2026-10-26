@@ -59,11 +59,13 @@ public sealed partial class InvalidatePropertyIntegrationTests
         var observed1 = ReferenceEquals(target.GetBindingExpression(Element.ValueProperty), expression);
         target.InvalidateProperty(Element.ValueProperty);
         var observed2 = Equals(target.GetValue(Element.ValueProperty), Nested);
-        var observed3 = template || Equals(target.ReadLocalValue(Element.ValueProperty), Nested);
+        var observed3 = template || ReferenceEquals(target.ReadLocalValue(Element.ValueProperty), expression);
+        var observed4 = target.CaptureRawSourceValues().Exists(static value => Equals(value, Nested));
 
         await Assert.That(observed1).IsTrue().Because("A nested effective refresh must preserve the pending expression's raw ownership.");
         await Assert.That(observed2).IsTrue().Because("A later explicit refresh must expose the still-owned accepted expression base.");
-        await Assert.That(observed3).IsTrue().Because("The owned local expression must retain its actual raw source.");
+        await Assert.That(observed3).IsTrue().Because("The owned local expression must retain its inspection identity.");
+        await Assert.That(observed4).IsTrue().Because("The actual raw source must remain accepted independently of local projection.");
     }
 
     /// <summary>Dynamic resource subscriptions continue producing values after explicit property refresh.</summary>

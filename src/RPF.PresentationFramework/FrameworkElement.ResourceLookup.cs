@@ -195,7 +195,7 @@ public partial class FrameworkElement
         {
             for (DependencyObject? current = owner; current is not null; current = GetResourceParent(current))
             {
-                var local = current.ReadLocalValue(StyleProperty);
+                var local = current.ReadLocalStorageValue(StyleProperty);
                 var template = GetResourceLookupTemplate(owner, current, StyleProperty);
                 _scopes.Add((new(current), GetParentVersion(current), local is null ? null : new(local), template is null ? null : new(template)));
             }
@@ -262,7 +262,7 @@ public partial class FrameworkElement
             }
 
             object? local = null;
-            if ((entry.LocalStyle is not null && !entry.LocalStyle.TryGetTarget(out local)) || !ReferenceEquals(local, owner.ReadLocalValue(StyleProperty)))
+            if ((entry.LocalStyle is not null && !entry.LocalStyle.TryGetTarget(out local)) || !ReferenceEquals(local, owner.ReadLocalStorageValue(StyleProperty)))
             {
                 return false;
             }

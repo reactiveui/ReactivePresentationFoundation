@@ -52,7 +52,7 @@ public partial class TextBlock
     public bool ShouldSerializeBaselineOffset()
     {
         var value = ReadLocalValue(BaselineOffsetProperty);
-        return !ReferenceEquals(value, DependencyProperty.UnsetValue) && value is double baseline && !double.IsNaN(baseline);
+        return !ReferenceEquals(value, DependencyProperty.UnsetValue) && !double.IsNaN((double)value);
     }
 
     /// <summary>Measures again when baseline publication callbacks replace the source content.</summary>
