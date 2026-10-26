@@ -231,11 +231,11 @@
         "tests/RPF.Linux.AtSpi.Tests/MirrorTests.cs"
       ],
       "lastCheckpoint": {
-        "commit": "d3b9d769ebf12538d1b1dae4b0d0e035fbc79b78",
-        "summary": "Collection326: exact nongeneric UIElementCollection declarations and VisualCollection composition, native staged ownership/initialization/removal, active tree-change reentry and typed consumer migrations.",
-        "tests": "Release net10/net11: WindowsBase1094 pass each, Media119 each, Presentation5950 pass each plus existing symlink privilege failure1/native dialog skip1; Platform120 each; Skia408/363 pass; Linux.AtSpi42 each with net10 Linux skips4 and net11 missing dbus-daemon failures4 on Windows. 17 new TUnit cases; 87 same-source native/RPF rows identical both TFMs; MTP inspected coverage. Portable net10 solution0 warnings/errors. Full portable dual solution620 analyzer errors, visual sample41 existing analyzer errors; first-error probe builds clean. Receipt collection326/README.md.",
-        "nextActions": "Implement generated-panel IsItemsHost/IsDataBound ownership and native collection write rejection with generator bypass/GetItemsOwner/CreateUIElementCollection; complete native node-first tree propagation, split routes/FCE roots/joint removal flag lifecycle; fix layout/EndInit initialization and same-parent/native visual refresh controls; retain symlink/D-Bus failures and sample/solution analyzer debt without suppression; continue wider API/mentor/template/Linux/macOS/AOT cohorts.",
-        "recordedUtc": "2026-10-26T19:32:45.9442414\u002B00:00",
+        "commit": "3ef77bcd4a5995dc598117a2823e996a1710280f",
+        "summary": "Walk328 preflight: captured native node-first inherited-property ordering, immediate failure termination, and independent initialization controls; pinned differences against hashed collection326 baseline assemblies. Product fixes remain incomplete.",
+        "tests": "Native WPF net10/net11 same11 rows; collection326 baseline RPF net10/net11 same11 rows, six callback-order/failure-state mismatches and unparented-layout initialization mismatch. Both scratch Release builds0warnings0errors. Baseline project uses captured binaries, not current pending Panel327 source. Prior d3b9d769e core TUnit evidence remains valid only for that implementation. Receipt walk328-preflight/README.md.",
+        "nextActions": "Resolve pending user decision on narrowly documented SST1496 suppression for native abstract Panel; Panel327 source/factory8tests and native receipt remain uncommitted/untested, preserve them. Finish Panel327 fresh build/native8row comparison/TUnit and commit checkpoint push. Implement node-first context walker/first failure using walk328-preflight controls, preserving current-value/reentry/split/FCE boundaries. Implement generated-panel real owner and public mutation rejection with dedicated generator methods and group/tab/popup integration. Retain existing symlink/D-Bus/analyzer limits; continue full WPF API/Linux/macOS/AOT goal.",
+        "recordedUtc": "2026-10-26T19:45:06.9604084\u002B00:00",
         "owner": "codex-collection326d-20261026"
       }
     },
