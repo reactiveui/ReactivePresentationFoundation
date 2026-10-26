@@ -228,15 +228,16 @@
         "tests/RPF.Media.Tests/PendingUnloadShutdownTests.cs",
         "tests/RPF.Platform.Tests/PointerLifecycleTests.cs",
         "tests/RPF.Platform.Tests/BrowserActivationInputTests.cs",
-        "tests/RPF.Linux.AtSpi.Tests/MirrorTests.cs"
+        "tests/RPF.Linux.AtSpi.Tests/MirrorTests.cs",
+        "scripts/DashboardRichTextProbe.cs"
       ],
       "lastCheckpoint": {
-        "commit": "3ef77bcd4a5995dc598117a2823e996a1710280f",
-        "summary": "Walk328 preflight: captured native node-first inherited-property ordering, immediate failure termination, and independent initialization controls; pinned differences against hashed collection326 baseline assemblies. Product fixes remain incomplete.",
-        "tests": "Native WPF net10/net11 same11 rows; collection326 baseline RPF net10/net11 same11 rows, six callback-order/failure-state mismatches and unparented-layout initialization mismatch. Both scratch Release builds0warnings0errors. Baseline project uses captured binaries, not current pending Panel327 source. Prior d3b9d769e core TUnit evidence remains valid only for that implementation. Receipt walk328-preflight/README.md.",
-        "nextActions": "Resolve pending user decision on narrowly documented SST1496 suppression for native abstract Panel; Panel327 source/factory8tests and native receipt remain uncommitted/untested, preserve them. Finish Panel327 fresh build/native8row comparison/TUnit and commit checkpoint push. Implement node-first context walker/first failure using walk328-preflight controls, preserving current-value/reentry/split/FCE boundaries. Implement generated-panel real owner and public mutation rejection with dedicated generator methods and group/tab/popup integration. Retain existing symlink/D-Bus/analyzer limits; continue full WPF API/Linux/macOS/AOT goal.",
-        "recordedUtc": "2026-10-26T19:45:06.9604084\u002B00:00",
-        "owner": "codex-collection326d-20261026"
+        "commit": "529b5090a6e993c1fc59fbbbc3235ecf5f63b677",
+        "summary": "Published native mentor/inherited-alias and document history repair with exact mutable attribute API evidence; corrected clipboard-dependent dashboard fixture while retaining and strengthening real clipboard checks. Overall WPF/AOT parity remains partial.",
+        "tests": "Implementation 529b5090a6e993c1fc59fbbbc3235ecf5f63b677. Strict whole both TFMs: Windows 2m39.03/Fedora4m44.95 zero warnings/errors. Full TUnit Windows17831pass0fail30expectedskips; Fedora17823pass0fail22expectedskips. Core source unchanged after helper-only correction; corrected smoke Windows20/Fedora10 allpass, package39IDs\u002B8currentDLLs byte-match eachOS. Native behavior64rows/OS bothTFMs and attribute metadata14rows/target/OS exact; compact297pass. Fedora originalcanonicalpassed; Windows originalcanonical failed finalnativefixture, then correctedallsmokes\u002Bpackages passed (not fullunitrepeat). StrictNativeAOT failed20expandedtrimdiagnostics, secondnativeprobe unexecuted. Receipt docs/compatibility-receipts/decorations215/mentor330/.",
+        "nextActions": "Continue composed metadata callback order and ordinary Register/RegisterReadOnly default-metadata isolation using TEMP/metadata328-native and metadata328-registration matching native10/11 controls. Then repair native typed Expression converter attribute and internal ComponentModel inherited DAM/RUC contracts; implement native-preserving generated/static constructor factories, owner initialization, custom converter metadata and routed-handler adapters for strict AOT (20 diagnostics in mentor330/aot-diagnostics.md). Preserve explicit struct ctor invocation/exception timing and native public API annotations; no zero-init or broad suppression. Retain broader FCE resources/lifetime, input composition/API, templates/platform/AOT gaps. Preserve concurrent main queue actions: Resolve pending user decision on narrowly documented SST1496 suppression for native abstract Panel; Panel327 source/factory8tests and native receipt remain uncommitted/untested, preserve them. Finish Panel327 fresh build/native8row comparison/TUnit and commit checkpoint push. Implement node-first context walker/first failure using walk328-preflight controls, preserving current-value/reentry/split/FCE boundaries. Implement generated-panel real owner and public mutation rejection with dedicated generator methods and group/tab/popup integration. Retain existing symlink/D-Bus/analyzer limits; continue full WPF API/Linux/macOS/AOT goal.",
+        "recordedUtc": "2026-10-26T21:02:51.5256501\u002B00:00",
+        "owner": "codex-animation296-f05e66cea8bb45ea86bb0e491f688cf8"
       }
     },
     {
