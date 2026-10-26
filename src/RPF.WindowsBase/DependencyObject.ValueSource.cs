@@ -6,6 +6,32 @@ namespace System.Windows;
 /// <summary>Exposes source identity to framework consumers without comparing only effective values.</summary>
 public partial class DependencyObject
 {
+    /// <summary>Reads modifiers only when an accepted entry certifies a local base source.</summary>
+    /// <param name="property">The property identity.</param>
+    /// <param name="modifiers">The accepted expression, animation, coercion, and current flags.</param>
+    /// <returns>Whether accepted local ownership is available, independently of unresolved raw layers.</returns>
+    /// <remarks>This does not resolve absent entries or classify lower sources. Inspection never evaluates the local expression.</remarks>
+    internal bool TryReadAcceptedLocalValueSource(
+        DependencyProperty property,
+        out (bool IsExpression, bool IsAnimated, bool IsCoerced, bool IsCurrent) modifiers)
+    {
+        VerifyAccess();
+        if (Volatile.Read(ref _localValues) is not CurrentValueStorage storage ||
+            !storage.AcceptedEntries.TryGetValue(property, out var entry) || entry.Origin != CurrentValueOrigin.Local)
+        {
+            modifiers = default;
+            return false;
+        }
+
+        var current = ReadSnapshotCurrentValueModifier(property, storage);
+        modifiers = (
+            entry.RawExpression is not null,
+            TryReadAnimationOutput(property, out _),
+            current is not null || storage.HasMetadataCoercion(property),
+            current is { Coerced: null });
+        return true;
+    }
+
     /// <summary>Reads the stored style layer's source without evaluating a value or refreshing framework resources.</summary>
     /// <param name="property">The property identity.</param>
     /// <returns>The producer identity, or unknown when the style layer is absent.</returns>

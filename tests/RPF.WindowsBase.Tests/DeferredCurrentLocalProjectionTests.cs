@@ -40,6 +40,16 @@ public sealed class DeferredCurrentLocalProjectionTests
         }
 
         owner.SetCurrentValue(Owner.TextProperty, Current);
+        var hasLocalSource = owner.TryReadAcceptedLocalValueSource(Owner.TextProperty, out var sourceFlags);
+        await Assert.That(hasLocalSource).IsEqualTo(expression is not null);
+        if (hasLocalSource)
+        {
+            await Assert.That(sourceFlags.IsExpression).IsTrue();
+            await Assert.That(sourceFlags.IsAnimated).IsFalse();
+            await Assert.That(sourceFlags.IsCoerced).IsTrue();
+            await Assert.That(sourceFlags.IsCurrent).IsEqualTo(!transform);
+        }
+
         await Assert.That(owner.GetValue(Owner.TextProperty)).IsEqualTo(transform ? Coerced : Current);
         await Assert.That(owner.HasCurrentValueModifier(Owner.TextProperty)).IsEqualTo(!transform);
         await Assert.That(owner.HasCoercedValueModifier(Owner.TextProperty)).IsTrue();
