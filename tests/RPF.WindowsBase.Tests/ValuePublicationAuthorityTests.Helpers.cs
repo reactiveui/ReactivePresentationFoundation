@@ -18,7 +18,7 @@ public sealed partial class ValuePublicationAuthorityTests
     private const int StaleValue = 99;
 
     /// <summary>Identifies an ordinary payload whose comparison can execute application code.</summary>
-    private static readonly DependencyProperty PayloadProperty = DependencyProperty.Register("AuthorityPayload", typeof(Payload), typeof(ValuePublicationAuthorityTests));
+    private static readonly DependencyProperty PayloadProperty = DependencyProperty.Register("AuthorityPayload", typeof(PayloadValue), typeof(ValuePublicationAuthorityTests));
 
     /// <summary>Checks externally observed state without inspecting publication implementation fields.</summary>
     /// <param name="condition">Whether the requirement holds.</param>
@@ -49,7 +49,24 @@ public sealed partial class ValuePublicationAuthorityTests
         }
     }
 
-    /// <summary>Exercises real source layers, owner getters and effective callbacks.</summary>
+    /// <summary>Invokes application equality through a genuinely value-typed property.</summary>
+    /// <param name="state">The retained application comparison state.</param>
+    private readonly struct PayloadValue(Payload? state) : IEquatable<PayloadValue>
+    {
+        /// <summary>The shared application comparison state.</summary>
+        private readonly Payload? _state = state;
+
+        /// <inheritdoc/>
+        public override bool Equals(object? obj) => obj is PayloadValue other && Equals(other);
+
+        /// <inheritdoc/>
+        public bool Equals(PayloadValue other) => _state is null ? other._state is null : _state.Equals(other._state);
+
+        /// <inheritdoc/>
+        public override int GetHashCode() => _state?.GetHashCode() ?? 0;
+    }
+
+    /// <summary>Supplies the actual property publication hooks.</summary>
     private sealed class Owner : DependencyObject
     {
         /// <summary>Identifies the independently validated and coerced test value.</summary>

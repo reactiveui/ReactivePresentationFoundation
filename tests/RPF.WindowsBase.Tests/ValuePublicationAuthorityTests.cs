@@ -180,11 +180,12 @@ public sealed partial class ValuePublicationAuthorityTests
     public Task PayloadEqualityNestedWriteSupersedesAttempt()
     {
         var owner = new DependencyObject();
-        var previous = new Payload();
-        var requested = new Payload();
-        var winner = new Payload();
+        var previousState = new Payload();
+        object previous = new PayloadValue(previousState);
+        object requested = new PayloadValue(new());
+        object winner = new PayloadValue(new());
         owner.SetValue(PayloadProperty, previous);
-        previous.Comparing = () => owner.SetValue(PayloadProperty, winner);
+        previousState.Comparing = () => owner.SetValue(PayloadProperty, winner);
         owner.SetValue(PayloadProperty, requested);
         Check(
             ReferenceEquals(owner.GetValue(PayloadProperty), winner) && ReferenceEquals(owner.ReadLocalValue(PayloadProperty), winner),

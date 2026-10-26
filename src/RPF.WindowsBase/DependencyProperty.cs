@@ -421,7 +421,13 @@ public sealed partial class DependencyProperty
             property.OverrideMetadataCore(ownerType, typeMetadata ?? new PropertyMetadata());
         }
 
-        property.Storage = new(name, metadata.DefaultValue);
+        property.Storage = new(
+            name,
+            metadata.DefaultValue,
+            null,
+            propertyType.IsValueType || propertyType == typeof(string)
+                ? EqualityComparer<object?>.Default
+                : ReferenceEqualityComparer.Instance);
         lock (RegistrationGate)
         {
             PropertiesByName[(ownerType, name)] = property;

@@ -95,6 +95,83 @@ public sealed class AnimationReplacement297Tests
         await Assert.That(midpoint).IsEqualTo(FirstMidpoint + offset);
     }
 
+    /// <summary>Removing a pending replacement publishes removal on the next actual frame.</summary>
+    /// <param name="distinct">Whether metadata adds one to every input.</param>
+    /// <returns>The asynchronous assertions after synchronous observations.</returns>
+    [Test]
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task PendingReplacementRemovalRestoresBase(bool distinct)
+    {
+        var offset = distinct ? 1D : 0D;
+        double pending;
+        double removed;
+        double afterOldSeek;
+        bool animated;
+        using (var timing = new ClockTestTiming())
+        {
+            var target = new ReplacementOwner(offset);
+            target.SetValue(ReplacementOwner.ValueProperty, Raw);
+            var old = new DoubleAnimation(0, Endpoint, TimeSpan.FromSeconds(1)).CreateClock();
+            target.ApplyAnimationClock(ReplacementOwner.ValueProperty, old);
+            old.Controller!.SeekAlignedToLastTick(TimeSpan.FromMilliseconds(MidpointMilliseconds), TimeSeekOrigin.BeginTime);
+            var replacement = ApplyReplacement(target);
+            replacement.Controller!.Remove();
+            pending = Read(target);
+            timing.Frame();
+            removed = Read(target);
+            animated = target.HasAnimatedProperties;
+            old.Controller.SeekAlignedToLastTick(TimeSpan.Zero, TimeSeekOrigin.BeginTime);
+            afterOldSeek = Read(target);
+            old.Controller.Remove();
+            timing.Frame();
+        }
+
+        await Assert.That(pending).IsEqualTo(OldMidpoint + offset + offset);
+        await Assert.That(removed).IsEqualTo(Raw + offset);
+        await Assert.That(animated).IsFalse();
+        await Assert.That(afterOldSeek).IsEqualTo(Raw + offset);
+    }
+
+    /// <summary>An obsolete pending clock cannot detach the replacement that owns the property.</summary>
+    /// <param name="distinct">Whether metadata adds one to every input.</param>
+    /// <returns>The asynchronous assertions after synchronous observations.</returns>
+    [Test]
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task ObsoleteReplacementRemovalPreservesLatest(bool distinct)
+    {
+        var offset = distinct ? 1D : 0D;
+        double beforeRemoval;
+        double afterObsoleteRemoval;
+        double removed;
+        bool stillAnimated;
+        using (var timing = new ClockTestTiming())
+        {
+            var target = new ReplacementOwner(offset);
+            target.SetValue(ReplacementOwner.ValueProperty, Raw);
+            var old = new DoubleAnimation(0, Endpoint, TimeSpan.FromSeconds(1)).CreateClock();
+            target.ApplyAnimationClock(ReplacementOwner.ValueProperty, old);
+            old.Controller!.SeekAlignedToLastTick(TimeSpan.FromMilliseconds(MidpointMilliseconds), TimeSeekOrigin.BeginTime);
+            var obsolete = ApplyReplacement(target);
+            var latest = ApplyReplacement(target);
+            beforeRemoval = Read(target);
+            obsolete.Controller!.Remove();
+            timing.Frame();
+            afterObsoleteRemoval = Read(target);
+            stillAnimated = target.HasAnimatedProperties;
+            latest.Controller!.Remove();
+            timing.Frame();
+            removed = Read(target);
+            old.Controller.Remove();
+            timing.Frame();
+        }
+
+        await Assert.That(afterObsoleteRemoval).IsEqualTo(beforeRemoval);
+        await Assert.That(stillAnimated).IsTrue();
+        await Assert.That(removed).IsEqualTo(Raw + offset);
+    }
+
     /// <summary>Attaches an actual cold To-only clock.</summary>
     /// <param name="target">The property owner.</param>
     /// <returns>The actual replacement clock.</returns>

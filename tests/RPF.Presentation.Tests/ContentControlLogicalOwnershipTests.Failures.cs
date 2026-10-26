@@ -175,7 +175,7 @@ public sealed partial class ContentControlLogicalOwnershipTests
         var current = ReferenceEquals(owner.Content, next) && IsSingle(owner.Read(), next);
         var exact = owner.Log.Changes.Count == before + 1 && ReferenceEquals(owner.Log.Changes[before].Old, previous) &&
             ReferenceEquals(owner.Log.Changes[before].New, next);
-        await Assert.That(previous.EqualityCalls).IsGreaterThan(comparisons);
+        await Assert.That(previous.EqualityCalls).IsEqualTo(comparisons);
         await Assert.That(current && exact).IsTrue();
         owner.Content = null;
         await Assert.That(owner.Read().Length).IsEqualTo(0);

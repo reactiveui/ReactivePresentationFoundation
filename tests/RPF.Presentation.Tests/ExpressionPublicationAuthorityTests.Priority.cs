@@ -66,9 +66,10 @@ public sealed partial class ExpressionPublicationAuthorityTests
     public async Task PostwriteEqualityPreservesStickyPriorityAuthority(string operation)
     {
         var owner = new IdentityElement();
-        var original = new IdentityPayload("original");
-        var incoming = new IdentityPayload("incoming");
-        var nested = new IdentityPayload(operation == DistinctAcceptance ? "original" : operation);
+        var originalState = new IdentityPayload("original");
+        object original = new IdentityValue(originalState);
+        object incoming = new IdentityValue(new("incoming"));
+        object nested = new IdentityValue(new(operation == DistinctAcceptance ? "original" : operation));
         var source = new IdentitySource(original);
         var binding = new Binding(nameof(IdentitySource.Value)) { Source = source, Mode = BindingMode.OneWay };
         var expression = operation == HigherAcceptance ? owner.SetTemplateBinding(IdentityElement.ValueProperty, binding) : BindingOperations.SetBinding(owner, IdentityElement.ValueProperty, binding);
@@ -77,12 +78,13 @@ public sealed partial class ExpressionPublicationAuthorityTests
         owner.Coercing = candidate =>
         {
             coercers.Add(candidate);
-            original.Comparing = () =>
+            originalState.Comparing = () =>
             {
                 comparisons.Add(original);
                 AcceptPostwriteSource(owner, operation, nested);
             };
-            owner.SetLower(new("lower"));
+            object lower = new IdentityValue(new("lower"));
+            owner.SetLower(lower);
             return candidate;
         };
         source.Value = incoming;
@@ -104,7 +106,7 @@ public sealed partial class ExpressionPublicationAuthorityTests
     /// <param name="incoming">The expression raw candidate.</param>
     /// <param name="nested">The accepted nested identity.</param>
     /// <returns>The asynchronous assertions.</returns>
-    private static async Task CheckPostwriteRaw(IdentityElement owner, BindingExpressionBase expression, string operation, IdentityPayload incoming, IdentityPayload nested)
+    private static async Task CheckPostwriteRaw(IdentityElement owner, BindingExpressionBase expression, string operation, object incoming, object nested)
     {
         var expected = operation switch
         {
@@ -125,7 +127,7 @@ public sealed partial class ExpressionPublicationAuthorityTests
     /// <param name="owner">The target.</param>
     /// <param name="operation">The accepted source kind.</param>
     /// <param name="nested">The independently observed nested identity.</param>
-    private static void AcceptPostwriteSource(IdentityElement owner, string operation, IdentityPayload nested)
+    private static void AcceptPostwriteSource(IdentityElement owner, string operation, object nested)
     {
         if (operation == LocalAcceptance)
         {
@@ -146,8 +148,26 @@ public sealed partial class ExpressionPublicationAuthorityTests
                 owner.Coercing = _ => nested;
             }
 
-            owner.SetHiddenTrigger(new("trigger"));
+            object trigger = new IdentityValue(new("trigger"));
+            owner.SetHiddenTrigger(trigger);
         }
+    }
+
+    /// <summary>Declares native value equality while retaining the mutable callback state.</summary>
+    /// <param name="state">The application payload state.</param>
+    private readonly struct IdentityValue(IdentityPayload? state) : IEquatable<IdentityValue>
+    {
+        /// <summary>Gets the retained application state.</summary>
+        internal IdentityPayload? State { get; } = state;
+
+        /// <inheritdoc/>
+        public override bool Equals(object? obj) => obj is IdentityValue other && Equals(other);
+
+        /// <inheritdoc/>
+        public bool Equals(IdentityValue other) => State is null ? other.State is null : State.Equals(other.State);
+
+        /// <inheritdoc/>
+        public override int GetHashCode() => State?.GetHashCode() ?? 0;
     }
 
     /// <summary>Provides real raw layers and metadata coercion.</summary>
@@ -156,24 +176,24 @@ public sealed partial class ExpressionPublicationAuthorityTests
         /// <summary>Identifies the actual bound payload.</summary>
         internal static readonly DependencyProperty ValueProperty = DependencyProperty.Register(
             "PostwriteIdentityValue",
-            typeof(IdentityPayload),
+            typeof(IdentityValue),
             typeof(IdentityElement),
-            new(null, null, static (owner, value) => ((IdentityElement)owner).Coerce(value)));
+            new(default(IdentityValue), null, static (owner, value) => ((IdentityElement)owner).Coerce(value)));
 
         /// <summary>Gets or sets one-shot metadata coercion.</summary>
         internal Func<object?, object?>? Coercing { get; set; }
 
         /// <summary>Accepts a hidden style value.</summary>
         /// <param name="value">The style value.</param>
-        internal void SetLower(IdentityPayload value) => SetStyleValue(ValueProperty, value);
+        internal void SetLower(object value) => SetStyleValue(ValueProperty, value);
 
         /// <summary>Accepts a hidden trigger value.</summary>
         /// <param name="value">The trigger value.</param>
-        internal void SetHiddenTrigger(IdentityPayload value) => SetStyleTriggerValue(ValueProperty, value);
+        internal void SetHiddenTrigger(object value) => SetStyleTriggerValue(ValueProperty, value);
 
         /// <summary>Accepts a higher template trigger value.</summary>
         /// <param name="value">The higher value.</param>
-        internal void SetHigher(IdentityPayload value) => SetParentTemplateTriggerValue(ValueProperty, value);
+        internal void SetHigher(object value) => SetParentTemplateTriggerValue(ValueProperty, value);
 
         /// <summary>Consumes one callback before nested work.</summary>
         /// <param name="value">The candidate.</param>
@@ -188,13 +208,13 @@ public sealed partial class ExpressionPublicationAuthorityTests
 
     /// <summary>Provides explicit source transfer without event retries.</summary>
     /// <param name="value">The initial source.</param>
-    private sealed class IdentitySource(IdentityPayload value)
+    private sealed class IdentitySource(object value)
     {
         /// <summary>Gets or sets the actual source payload.</summary>
-        public IdentityPayload Value { get; set; } = value;
+        public object Value { get; set; } = value;
     }
 
-    /// <summary>Runs actual equality, including Core comparisons of the same reference.</summary>
+    /// <summary>Retains mutable application state for declared value equality.</summary>
     /// <param name="group">The equality group independent of identity.</param>
     private sealed class IdentityPayload(string group)
     {

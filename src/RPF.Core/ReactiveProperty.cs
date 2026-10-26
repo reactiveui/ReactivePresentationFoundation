@@ -23,11 +23,22 @@ public sealed class ReactiveProperty<T>
     /// <param name = "defaultValue">The value returned when no local value is present.</param>
     /// <param name = "validate">A predicate applied to the default and each assigned value.</param>
     public ReactiveProperty(string name, T defaultValue, Func<T, bool>? validate)
+        : this(name, defaultValue, validate, EqualityComparer<T>.Default)
+    {
+    }
+
+    /// <summary>Initializes a new instance of the <see cref="ReactiveProperty{T}"/> class.</summary>
+    /// <param name="name">The diagnostic property name.</param>
+    /// <param name="defaultValue">The value returned without a local assignment.</param>
+    /// <param name="validate">The optional admission predicate.</param>
+    /// <param name="comparer">The host framework's value comparison.</param>
+    internal ReactiveProperty(string name, T defaultValue, Func<T, bool>? validate, IEqualityComparer<T> comparer)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(name);
         Name = name;
         DefaultValue = defaultValue;
         _validate = validate;
+        Comparer = comparer;
         Validate(defaultValue);
     }
 
@@ -36,6 +47,9 @@ public sealed class ReactiveProperty<T>
 
     /// <summary>Gets the value used when there is no local assignment.</summary>
     public T DefaultValue { get; }
+
+    /// <summary>Gets the value comparison selected by the owning framework.</summary>
+    internal IEqualityComparer<T> Comparer { get; }
 
     /// <summary>Performs the validate operation.</summary>
     /// <param name = "value">The value.</param>

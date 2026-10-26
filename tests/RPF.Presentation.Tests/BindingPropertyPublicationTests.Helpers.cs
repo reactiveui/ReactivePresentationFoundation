@@ -32,7 +32,7 @@ public sealed partial class BindingPropertyPublicationTests
     /// <param name="action">The selected newer operation.</param>
     /// <param name="expression">The original expression.</param>
     /// <param name="literal">The newer literal payload.</param>
-    private static void ApplyWinner(FrameworkElement target, DependencyProperty property, Binding replacement, bool template, string action, BindingExpressionBase expression, Payload literal)
+    private static void ApplyWinner(FrameworkElement target, DependencyProperty property, Binding replacement, bool template, string action, BindingExpressionBase expression, object literal)
     {
         if (action == ReplaceAction)
         {
@@ -97,9 +97,26 @@ public sealed partial class BindingPropertyPublicationTests
         return handlers[UIElement.LostFocusEvent] is System.Collections.ICollection registrations ? registrations.Count : 0;
     }
 
+    /// <summary>Declares native value equality while retaining the mutable callback state.</summary>
+    /// <param name="state">The application payload state.</param>
+    private readonly struct PayloadValue(Payload? state) : IEquatable<PayloadValue>
+    {
+        /// <summary>Gets the retained application state.</summary>
+        internal Payload? State { get; } = state;
+
+        /// <inheritdoc/>
+        public override bool Equals(object? obj) => obj is PayloadValue other && Equals(other);
+
+        /// <inheritdoc/>
+        public bool Equals(PayloadValue other) => State is null ? other.State is null : State.Equals(other.State);
+
+        /// <inheritdoc/>
+        public override int GetHashCode() => State?.GetHashCode() ?? 0;
+    }
+
     /// <summary>Exposes a real source event with a directly observed subscription count.</summary>
     /// <param name="initial">The initial payload.</param>
-    private sealed class Source(Payload initial) : INotifyPropertyChanged
+    private sealed class Source(object initial) : INotifyPropertyChanged
     {
         /// <summary>The currently owned notification handlers.</summary>
         private PropertyChangedEventHandler? _handlers;
@@ -115,7 +132,7 @@ public sealed partial class BindingPropertyPublicationTests
         public int Subscribers => _handlers?.GetInvocationList().Length ?? 0;
 
         /// <summary>Gets or sets the actual bound value.</summary>
-        public Payload Value
+        public object Value
         {
             get;
             set
@@ -181,12 +198,12 @@ public sealed partial class BindingPropertyPublicationTests
         /// <summary>Registers a property whose validator, coercer and equality are real callbacks.</summary>
         /// <param name="initial">The default and initial payload.</param>
         /// <returns>The registered identity.</returns>
-        public DependencyProperty CreateProperty(Payload initial)
+        public DependencyProperty CreateProperty(object initial)
         {
-            initial.Compared = () => Invoke("equals");
+            ((PayloadValue)initial).State!.Compared = () => Invoke("equals");
             Property = DependencyProperty.Register(
                 $"Owned{Guid.NewGuid():N}",
-                typeof(object),
+                typeof(PayloadValue),
                 typeof(PublicationTarget),
                 new(initial, (_, _) => Invoke("metadata"), (_, value) =>
                 {
@@ -207,11 +224,11 @@ public sealed partial class BindingPropertyPublicationTests
 
         /// <summary>Assigns a real lower-priority style value.</summary>
         /// <param name="value">The style payload.</param>
-        public void SetStyle(Payload value) => SetStyleValue(Property, value);
+        public void SetStyle(object value) => SetStyleValue(Property, value);
 
         /// <summary>Assigns a real higher-priority parent template trigger value.</summary>
         /// <param name="value">The trigger payload.</param>
-        public void SetParentTrigger(Payload value) => SetParentTemplateTriggerValue(Property, value);
+        public void SetParentTrigger(object value) => SetParentTemplateTriggerValue(Property, value);
 
         /// <summary>Removes the real higher-priority parent template trigger value.</summary>
         public void ClearParentTrigger() => ClearParentTemplateTriggerValue(Property);

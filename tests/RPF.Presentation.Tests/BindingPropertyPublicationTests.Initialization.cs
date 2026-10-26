@@ -16,10 +16,10 @@ public sealed partial class BindingPropertyPublicationTests
     [Arguments("refresh")]
     public async Task FreshTwoWayInitializationRetainsExactlyOwnedResources(string action)
     {
-        var initial = new Payload("default");
-        var sourceValue = new Payload("source");
-        var literal = new Payload(LiteralAction);
-        var winner = new Payload("winner");
+        object initial = new PayloadValue(new("default"));
+        object sourceValue = new PayloadValue(new("source"));
+        object literal = new PayloadValue(new(LiteralAction));
+        object winner = new PayloadValue(new("winner"));
         var target = new PublicationTarget(CoercePhase);
         var property = target.CreateProperty(initial);
         var source = new Source(sourceValue);
@@ -48,7 +48,7 @@ public sealed partial class BindingPropertyPublicationTests
         await Assert.That(source.Subscribers).IsEqualTo(disposed || action == ReplaceAction ? 0 : 1);
         if (action == LiteralAction)
         {
-            var later = new Payload("later literal");
+            object later = new PayloadValue(new("later literal"));
             target.SetValue(property, later);
             await Assert.That(source.Value).IsSameReferenceAs(later);
         }
@@ -68,8 +68,8 @@ public sealed partial class BindingPropertyPublicationTests
     [Arguments(true)]
     public async Task DeclinedCoercionRetainsLatestExpressionBase(bool template)
     {
-        var initial = new Payload(InitialLabel);
-        var incoming = new Payload(IncomingLabel);
+        object initial = new PayloadValue(new(InitialLabel));
+        object incoming = new PayloadValue(new(IncomingLabel));
         var target = new PublicationTarget(CoercePhase);
         var property = target.CreateProperty(initial);
         var source = new Source(initial);
@@ -93,8 +93,8 @@ public sealed partial class BindingPropertyPublicationTests
     [Arguments(true)]
     public async Task ReplacedPublicationStillBalancesScopeAndPreservesFirstError(bool template)
     {
-        var initial = new Payload(InitialLabel);
-        var winner = new Payload("winner");
+        object initial = new PayloadValue(new(InitialLabel));
+        object winner = new PayloadValue(new("winner"));
         var target = new PublicationTarget("metadata");
         var property = target.CreateProperty(initial);
         var source = new Source(initial);
@@ -110,7 +110,8 @@ public sealed partial class BindingPropertyPublicationTests
             throw primary;
         };
         target.Armed = true;
-        var observed = Capture(() => source.Value = new(IncomingLabel));
+        object incoming = new PayloadValue(new(IncomingLabel));
+        var observed = Capture(() => source.Value = incoming);
         await Assert.That(observed).IsSameReferenceAs(primary);
         await Assert.That(target.GetValue(property)).IsSameReferenceAs(winner);
         await Assert.That(target.Begins).IsEqualTo(target.Ends);

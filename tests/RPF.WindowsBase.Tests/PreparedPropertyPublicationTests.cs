@@ -95,13 +95,13 @@ public sealed partial class PreparedPropertyPublicationTests
     public Task EqualDistinctStorageWriteHasNoPublicBeginOrEnd()
     {
         var owner = new PublicationOwner();
-        var first = new EqualValue();
-        var next = new EqualValue();
-        owner.SetValue(PublicationOwner.ValueProperty, first);
+        object first = default(EqualValue);
+        object next = default(EqualValue);
+        owner.SetValue(PublicationOwner.EqualProperty, first);
         owner.Reset();
-        owner.SetValue(PublicationOwner.ValueProperty, next);
+        owner.SetValue(PublicationOwner.EqualProperty, next);
         var state = owner.Snapshot();
-        Check(ReferenceEquals(owner.GetValue(PublicationOwner.ValueProperty), next), "Equal notification semantics must not retain the old raw object identity.");
+        Check(ReferenceEquals(owner.GetValue(PublicationOwner.EqualProperty), next), "Equal notification semantics must not retain the old raw object identity.");
         Check(
             state.PrepareCount == 1 && state.Depth == 0 && state.BeginCount == 0 && state.EndCount == 0 && state.EffectiveCount == 0,
             "The equal branch must not introduce public Begin, End or effective-value notifications.");

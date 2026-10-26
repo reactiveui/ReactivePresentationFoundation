@@ -292,7 +292,7 @@ public sealed partial class ReactivePropertyStore
     {
         var transaction = _notificationTransactions?.GetValueOrDefault(property) as NotificationTransaction<T>;
         transaction?.Record(previous, current);
-        if (EqualityComparer<T>.Default.Equals(previous, current))
+        if (property.Comparer.Equals(previous, current))
         {
             return;
         }

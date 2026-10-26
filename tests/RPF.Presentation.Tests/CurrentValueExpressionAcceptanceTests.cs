@@ -198,16 +198,17 @@ public sealed class CurrentValueExpressionAcceptanceTests
     [Arguments(true)]
     public async Task PayloadEqualityFailurePreservesAcceptedModifier(bool template)
     {
-        var original = new Payload();
-        var current = new Payload();
+        object original = new PayloadValue(new());
+        var currentState = new Payload();
+        object current = new PayloadValue(currentState);
         var source = new PayloadSource { Value = original };
         var target = new PayloadElement();
         var binding = new Binding(nameof(PayloadSource.Value)) { Source = source, Mode = BindingMode.OneWay };
         var expression = template ? target.SetTemplateBinding(PayloadElement.ValueProperty, binding) : BindingOperations.SetBinding(target, PayloadElement.ValueProperty, binding);
         target.SetCurrentValue(PayloadElement.ValueProperty, current);
-        source.Value = new();
+        source.Value = new PayloadValue(new());
         var failure = new InvalidOperationException("Original payload equality failure.");
-        current.Comparing = () => throw failure;
+        currentState.Comparing = () => throw failure;
         var errors = new List<Exception>();
         try
         {
@@ -247,6 +248,23 @@ public sealed class CurrentValueExpressionAcceptanceTests
     {
         await Assert.That(target.HasLocalValue(Element.ValueProperty)).IsEqualTo(!template);
         await Assert.That(target.CaptureRawSourceValues().Contains(expected)).IsTrue();
+    }
+
+    /// <summary>Declares native value equality while retaining the mutable callback state.</summary>
+    /// <param name="state">The application payload state.</param>
+    private readonly struct PayloadValue(Payload? state) : IEquatable<PayloadValue>
+    {
+        /// <summary>Gets the retained application state.</summary>
+        private Payload? State { get; } = state;
+
+        /// <inheritdoc/>
+        public override bool Equals(object? obj) => obj is PayloadValue other && Equals(other);
+
+        /// <inheritdoc/>
+        public bool Equals(PayloadValue other) => State is null ? other.State is null : State.Equals(other.State);
+
+        /// <inheritdoc/>
+        public override int GetHashCode() => State?.GetHashCode() ?? 0;
     }
 
     /// <summary>Provides a real target with one-shot validation and coercion application callbacks.</summary>
@@ -306,14 +324,14 @@ public sealed class CurrentValueExpressionAcceptanceTests
         public int Value { get; set; } = Original;
     }
 
-    /// <summary>Provides a reference-valued target for actual payload equality callbacks.</summary>
+    /// <summary>Provides a declared value-type target for actual payload equality callbacks.</summary>
     private sealed class PayloadElement : FrameworkElement
     {
-        /// <summary>Identifies the transferred reference.</summary>
-        public static readonly DependencyProperty ValueProperty = DependencyProperty.Register("Value", typeof(object), typeof(PayloadElement));
+        /// <summary>Identifies the transferred boxed value.</summary>
+        public static readonly DependencyProperty ValueProperty = DependencyProperty.Register("Value", typeof(PayloadValue), typeof(PayloadElement));
     }
 
-    /// <summary>Provides the real reference-valued producer.</summary>
+    /// <summary>Provides the real producer while retaining each boxed value.</summary>
     private sealed class PayloadSource
     {
         /// <summary>Gets or sets the producer reference.</summary>

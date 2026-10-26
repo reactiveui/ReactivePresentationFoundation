@@ -48,11 +48,27 @@ public sealed partial class PreparedPropertyPublicationTests
         throw new InvalidOperationException(message);
     }
 
-    /// <summary>Implements only the actual prepared/publication extension points under test.</summary>
+    /// <summary>Provides distinct boxes that compare equal for a declared value-type property.</summary>
+    private readonly struct EqualValue : IEquatable<EqualValue>
+    {
+        /// <inheritdoc/>
+        public override bool Equals(object? obj) => obj is EqualValue;
+
+        /// <inheritdoc/>
+        public bool Equals(EqualValue other) => true;
+
+        /// <inheritdoc/>
+        public override int GetHashCode() => 0;
+    }
+
+    /// <summary>Supplies actual publication hooks and independent cleanup observations.</summary>
     private sealed class PublicationOwner : DependencyObject
     {
         /// <summary>The actual property used for value, expression, inheritance and child publication.</summary>
         internal static readonly DependencyProperty ValueProperty = DependencyProperty.Register("PreparedPublicationValue", typeof(object), typeof(PublicationOwner), new(0));
+
+        /// <summary>The independently declared value-equality property.</summary>
+        internal static readonly DependencyProperty EqualProperty = DependencyProperty.Register("PreparedEqualValue", typeof(EqualValue), typeof(PublicationOwner));
 
         /// <summary>The live internal cleanup tokens in preparation order.</summary>
         private readonly List<object> _tokens = [];
@@ -185,16 +201,6 @@ public sealed partial class PreparedPropertyPublicationTests
             _effectiveCount++;
             base.OnEffectiveValueCommitted(args);
         }
-    }
-
-    /// <summary>Provides distinct reference identities that are equal to the property system.</summary>
-    private sealed class EqualValue
-    {
-        /// <inheritdoc/>
-        public override bool Equals(object? obj) => obj is EqualValue;
-
-        /// <inheritdoc/>
-        public override int GetHashCode() => 0;
     }
 
     /// <summary>Mutates an actual retained Freezable child through dependency-property storage.</summary>

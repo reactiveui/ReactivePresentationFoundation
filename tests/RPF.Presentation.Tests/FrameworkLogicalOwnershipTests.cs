@@ -769,13 +769,15 @@ public sealed class FrameworkLogicalOwnershipTests
     public async Task InheritedEqualityReentryKeepsTheNestedSameOwnerValue()
     {
         var owner = new LogicalOwner();
-        var previous = new ReentrantEquality();
+        var previousState = new ReentrantEquality();
+        object previous = new ReentrantValue(previousState);
         owner.SetValue(CallbackChild.EqualityProperty, previous);
         var child = new CallbackChild();
         owner.AddLogical(child);
-        var winner = new object();
-        child.CoerceAction = () => previous.Action = () => owner.SetValue(CallbackChild.EqualityProperty, winner);
-        owner.SetValue(CallbackChild.EqualityProperty, new());
+        object winner = new ReentrantValue(new());
+        child.CoerceAction = () => previousState.Action = () => owner.SetValue(CallbackChild.EqualityProperty, winner);
+        object incoming = new ReentrantValue(new());
+        owner.SetValue(CallbackChild.EqualityProperty, incoming);
         var coherent = ReferenceEquals(child.Parent, owner) && ReferenceEquals(owner.GetValue(CallbackChild.EqualityProperty), winner) &&
             ReferenceEquals(child.GetValue(CallbackChild.EqualityProperty), winner);
         owner.RemoveLogical(child);
@@ -877,7 +879,24 @@ public sealed class FrameworkLogicalOwnershipTests
         }
     }
 
-    /// <summary>Implements the public documentation's derived logical membership contract.</summary>
+    /// <summary>Invokes inherited-property comparisons through declared value equality.</summary>
+    /// <param name="state">The retained application callback state.</param>
+    private readonly struct ReentrantValue(ReentrantEquality? state) : IEquatable<ReentrantValue>
+    {
+        /// <summary>The retained one-shot callback state.</summary>
+        private readonly ReentrantEquality? _state = state;
+
+        /// <inheritdoc/>
+        public override bool Equals(object? obj) => obj is ReentrantValue other && Equals(other);
+
+        /// <inheritdoc/>
+        public bool Equals(ReentrantValue other) => _state is null ? other._state is null : _state.Equals(other._state);
+
+        /// <inheritdoc/>
+        public override int GetHashCode() => _state?.GetHashCode() ?? 0;
+    }
+
+    /// <summary>Exposes actual protected logical-child operations.</summary>
     private class LogicalOwner : FrameworkElement
     {
         /// <summary>Identifies the genuinely inheritable callback-reentry probe value.</summary>
@@ -1009,12 +1028,12 @@ public sealed class FrameworkLogicalOwnershipTests
             typeof(CallbackChild),
             new FrameworkPropertyMetadata(0, FrameworkPropertyMetadataOptions.Inherits) { CoerceValueCallback = Coerce });
 
-        /// <summary>Identifies an inheritable object exercising user equality after coercion.</summary>
+        /// <summary>Identifies an inheritable value type exercising user equality after coercion.</summary>
         internal static readonly DependencyProperty EqualityProperty = DependencyProperty.RegisterAttached(
             "LogicalEquality",
-            typeof(object),
+            typeof(ReentrantValue),
             typeof(CallbackChild),
-            new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.Inherits) { CoerceValueCallback = Coerce });
+            new FrameworkPropertyMetadata(default(ReentrantValue), FrameworkPropertyMetadataOptions.Inherits) { CoerceValueCallback = Coerce });
 
         /// <summary>Identifies an inheritable value with a real public validator.</summary>
         internal static readonly DependencyProperty ValidatedProperty = DependencyProperty.RegisterAttached(

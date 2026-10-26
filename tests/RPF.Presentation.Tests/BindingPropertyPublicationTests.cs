@@ -52,9 +52,9 @@ public sealed partial class BindingPropertyPublicationTests
     [Arguments(true)]
     public async Task LowerOrUnrelatedWriteDoesNotCancelLocalTransfer(bool unrelated)
     {
-        var initial = new Payload(InitialLabel);
-        var incoming = new Payload(IncomingLabel);
-        var lower = new Payload("lower");
+        object initial = new PayloadValue(new(InitialLabel));
+        object incoming = new PayloadValue(new(IncomingLabel));
+        object lower = new PayloadValue(new("lower"));
         var target = new PublicationTarget(CoercePhase);
         var property = target.CreateProperty(initial);
         var source = new Source(initial);
@@ -86,9 +86,9 @@ public sealed partial class BindingPropertyPublicationTests
     [Arguments(true)]
     public async Task TemplateHigherLayerPreservesNewestHiddenBase(bool clearDuringCallback)
     {
-        var initial = new Payload(InitialLabel);
-        var incoming = new Payload(IncomingLabel);
-        var higher = new Payload("higher");
+        object initial = new PayloadValue(new(InitialLabel));
+        object incoming = new PayloadValue(new(IncomingLabel));
+        object higher = new PayloadValue(new("higher"));
         var target = new PublicationTarget(CoercePhase);
         var property = target.CreateProperty(initial);
         var source = new Source(initial);
@@ -126,8 +126,8 @@ public sealed partial class BindingPropertyPublicationTests
     [Arguments(true)]
     public async Task ReplacingCoercerFailureKeepsOriginalExceptionAndWinner(bool template)
     {
-        var initial = new Payload(InitialLabel);
-        var winner = new Payload("winner");
+        object initial = new PayloadValue(new(InitialLabel));
+        object winner = new PayloadValue(new("winner"));
         var target = new PublicationTarget(CoercePhase);
         var property = target.CreateProperty(initial);
         var source = new Source(initial);
@@ -141,7 +141,8 @@ public sealed partial class BindingPropertyPublicationTests
             throw expected;
         };
         target.Armed = true;
-        var actual = Capture(() => source.Value = new(IncomingLabel));
+        object incoming = new PayloadValue(new(IncomingLabel));
+        var actual = Capture(() => source.Value = incoming);
         await Assert.That(actual).IsSameReferenceAs(expected);
         await Assert.That(target.GetValue(property)).IsSameReferenceAs(winner);
         await Assert.That(target.GetBindingExpression(property)?.ParentBinding).IsSameReferenceAs(replacement);
@@ -157,10 +158,10 @@ public sealed partial class BindingPropertyPublicationTests
     /// <returns>The assertion task.</returns>
     private static async Task RunCallbackContract(bool template, string phase, string action)
     {
-        var initial = new Payload(InitialLabel);
-        var incoming = new Payload(IncomingLabel);
-        var literal = new Payload(LiteralAction);
-        var winner = new Payload("winner");
+        object initial = new PayloadValue(new(InitialLabel));
+        object incoming = new PayloadValue(new(IncomingLabel));
+        object literal = new PayloadValue(new(LiteralAction));
+        object winner = new PayloadValue(new("winner"));
         var target = new PublicationTarget(phase);
         var property = target.CreateProperty(initial);
         var source = new Source(initial);
@@ -186,7 +187,7 @@ public sealed partial class BindingPropertyPublicationTests
             await Assert.That(target.GetValue(property)).IsSameReferenceAs(incoming);
         }
 
-        var later = new Payload("later");
+        object later = new PayloadValue(new("later"));
         if (action == ReplaceAction)
         {
             replacementSource.Value = later;
