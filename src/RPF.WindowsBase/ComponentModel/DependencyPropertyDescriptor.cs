@@ -360,6 +360,32 @@ public sealed class DependencyPropertyDescriptor : PropertyDescriptor
     internal static DependencyPropertyDescriptor CreateOperationalDescriptor(PropertyDescriptor property, DependencyProperty dependencyProperty, Type objectType) =>
         new(property, property.Name, objectType, dependencyProperty, false, true);
 
+    /// <summary>Creates native operations for an attached identity without recursing through component property enumeration.</summary>
+    /// <param name="dependencyProperty">The actual registration.</param>
+    /// <param name="objectType">The target metadata type.</param>
+    /// <returns>The uncached native attached adapter.</returns>
+    internal static DependencyPropertyDescriptor CreateAttachedOperationalDescriptor(DependencyProperty dependencyProperty, Type objectType) =>
+        new(null, $"{dependencyProperty.OwnerType.Name}.{dependencyProperty.Name}", objectType, dependencyProperty, true, true);
+
+    /// <summary>Reads the native direct-property classification without creating a component descriptor.</summary>
+    /// <param name="property">The registration.</param>
+    /// <param name="objectType">The target type.</param>
+    /// <returns>Whether its matching public CLR wrapper is direct on this type.</returns>
+    internal static bool IsDirectProperty(DependencyProperty property, Type objectType) =>
+        DependencyProperty.FromName(property.Name, objectType) == property &&
+        TypeDescriptor.GetReflectionType(objectType).GetProperty(property.Name, property.PropertyType) is not null;
+
+    /// <summary>Reads the attached getter selected by the component-model signature rules.</summary>
+    /// <param name="property">The registration.</param>
+    /// <returns>The public getter, or null.</returns>
+    internal static MethodInfo FindAttachedGetter(DependencyProperty property) => GetAttachedAccessor(property, false);
+
+    /// <summary>Checks whether a foreign direct registration remains publicly exposable as an attached view.</summary>
+    /// <param name="property">The registration.</param>
+    /// <returns>Whether its owner exposes a matching CLR property.</returns>
+    internal static bool HasPublicOwnerProperty(DependencyProperty property) =>
+        TypeDescriptor.GetReflectionType(property.OwnerType).GetProperty(property.Name, property.PropertyType) is not null;
+
     /// <summary>Creates the identity cache and subscribes to type-description refreshes.</summary>
     /// <returns>The shared descriptor identity cache.</returns>
     private static Dictionary<object, DependencyPropertyDescriptor> CreateCache()

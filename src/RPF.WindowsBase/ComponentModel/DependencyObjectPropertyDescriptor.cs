@@ -28,6 +28,16 @@ internal sealed class DependencyObjectPropertyDescriptor : PropertyDescriptor
         _operations = DependencyPropertyDescriptor.CreateOperationalDescriptor(property, dependencyProperty, objectType);
     }
 
+    /// <summary>Initializes a new instance of the <see cref="DependencyObjectPropertyDescriptor"/> class.</summary>
+    /// <param name="dependencyProperty">The attached registration.</param>
+    /// <param name="objectType">The actual target type.</param>
+    internal DependencyObjectPropertyDescriptor(DependencyProperty dependencyProperty, Type objectType)
+        : base($"{dependencyProperty.OwnerType.Name}.{dependencyProperty.Name}", null)
+    {
+        _componentType = objectType;
+        _operations = DependencyPropertyDescriptor.CreateAttachedOperationalDescriptor(dependencyProperty, objectType);
+    }
+
     /// <inheritdoc/>
     public override Type ComponentType => _componentType;
 

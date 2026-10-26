@@ -9,7 +9,7 @@ using System.Windows;
 namespace MS.Internal.ComponentModel;
 
 /// <summary>Supplies marked dependency-property descriptors through the ordinary component-model provider chain.</summary>
-internal sealed class DependencyObjectProvider : TypeDescriptionProvider
+internal sealed partial class DependencyObjectProvider : TypeDescriptionProvider
 {
     /// <summary>Serializes only cache lookup/publication, never application provider callbacks.</summary>
     private static readonly Lock CacheGate = new();
@@ -25,7 +25,11 @@ internal sealed class DependencyObjectProvider : TypeDescriptionProvider
 
     /// <inheritdoc/>
     public override ICustomTypeDescriptor GetTypeDescriptor(Type objectType, object instance) =>
-        new Description(base.GetTypeDescriptor(objectType, instance), objectType);
+        new Description(base.GetTypeDescriptor(objectType, instance), objectType, instance);
+
+    /// <inheritdoc/>
+    public override ICustomTypeDescriptor GetExtendedTypeDescriptor(object instance) =>
+        new APCustomTypeDescriptor(base.GetExtendedTypeDescriptor(instance), instance);
 
     /// <summary>Invalidates framework wrapper identities after component metadata refresh.</summary>
     internal static void ClearCache()
@@ -33,13 +37,16 @@ internal sealed class DependencyObjectProvider : TypeDescriptionProvider
         lock (CacheGate)
         {
             Cache.Clear();
+            AttachedCache.Clear();
+            AttachmentPolicies.Clear();
         }
     }
 
     /// <summary>Composes parent properties with framework identities before applying attribute filters.</summary>
     /// <param name="parent">The preceding provider descriptor.</param>
     /// <param name="objectType">The requested runtime type.</param>
-    private sealed class Description(ICustomTypeDescriptor parent, Type objectType) : CustomTypeDescriptor(parent)
+    /// <param name="instance">The instance for value-state filters, or null for type-only queries.</param>
+    private sealed class Description(ICustomTypeDescriptor parent, Type objectType, object instance) : CustomTypeDescriptor(parent)
     {
         /// <inheritdoc/>
         public override PropertyDescriptorCollection GetProperties() => GetProperties(null);
@@ -47,11 +54,22 @@ internal sealed class DependencyObjectProvider : TypeDescriptionProvider
         /// <inheritdoc/>
         public override PropertyDescriptorCollection GetProperties(Attribute[] attributes)
         {
+            var filter = ReadPropertyFilter(attributes);
+            if (filter is PropertyFilterOptions.None or PropertyFilterOptions.Invalid ||
+                (filter == PropertyFilterOptions.SetValues && instance is null))
+            {
+                return PropertyDescriptorCollection.Empty;
+            }
+
+            var includeAll = (filter & PropertyFilterOptions.Valid) != 0 ||
+                (filter & (PropertyFilterOptions.SetValues | PropertyFilterOptions.UnsetValues)) == (PropertyFilterOptions.SetValues | PropertyFilterOptions.UnsetValues);
+            var filterValue = filter == PropertyFilterOptions.SetValues ? instance : null;
             List<PropertyDescriptor> properties = [];
             foreach (PropertyDescriptor property in base.GetProperties())
             {
                 var descriptor = Wrap(property, objectType);
-                if (attributes is null || descriptor.Attributes.Matches(attributes))
+                if (includeAll || (descriptor.ShouldSerializeValue(filterValue!) ^
+                    ((filter & (PropertyFilterOptions.SetValues | PropertyFilterOptions.UnsetValues)) == PropertyFilterOptions.UnsetValues)))
                 {
                     properties.Add(descriptor);
                 }

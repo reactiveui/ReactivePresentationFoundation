@@ -19,6 +19,9 @@ public sealed partial class DependencyProperty
     /// <summary>Serializes the registration inventory and exact owner-name index.</summary>
     private static readonly Lock RegistrationGate = new();
 
+    /// <summary>Caches the immutable registration inventory until another successful registration.</summary>
+    private static DependencyProperty[]? _registeredSnapshot;
+
     /// <summary>Reserves never-reused property identities.</summary>
     private static int _nextGlobalIndex;
 
@@ -354,6 +357,16 @@ public sealed partial class DependencyProperty
         return defaults;
     }
 
+    /// <summary>Reads the complete immutable registration inventory without executing metadata callbacks.</summary>
+    /// <returns>The shared snapshot; framework consumers must not mutate it.</returns>
+    internal static DependencyProperty[] CaptureRegisteredProperties()
+    {
+        lock (RegistrationGate)
+        {
+            return _registeredSnapshot ??= RegisteredProperties.ToArray();
+        }
+    }
+
     /// <summary>Rejects assignments that do not carry the read-only property's key.</summary>
     internal void EnsureWritable()
     {
@@ -437,6 +450,7 @@ public sealed partial class DependencyProperty
         {
             PropertiesByName[(ownerType, name)] = property;
             RegisteredProperties.Add(property);
+            _registeredSnapshot = null;
         }
 
         return property;

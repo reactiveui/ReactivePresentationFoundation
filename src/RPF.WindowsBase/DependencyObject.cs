@@ -281,6 +281,13 @@ public partial class DependencyObject : DispatcherObject
         return _templateValues?.ContainsKey(property) == true;
     }
 
+    /// <summary>Reads local/current ownership for component discovery without projecting a value or invoking serialization overrides.</summary>
+    /// <param name="property">The registered identity.</param>
+    /// <returns>Whether an explicit local or accepted current assignment is present.</returns>
+    internal bool ContainsDescriptorValue(DependencyProperty property) =>
+        ReadCurrentValueModifier(property) is { Coerced: null } ||
+        (TryGetLayerValue(_localValues, property, out var value) && !ReferenceEquals(value, DependencyProperty.UnsetValue)) || HasLocalExpression(property);
+
     /// <summary>Publishes an expression's pending base only while its owner request remains authoritative.</summary>
     /// <param name="property">The target property.</param>
     /// <param name="value">The pending expression base value.</param>
