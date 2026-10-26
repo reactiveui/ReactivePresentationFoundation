@@ -484,14 +484,15 @@ public sealed class DependencyPropertyDescriptor : PropertyDescriptor
     private AttributeCollection CreateAttributes()
     {
         List<Attribute> attributes = [];
-        var readOnly = DependencyProperty.ReadOnly || (IsAttached && GetAttachedAccessor(DependencyProperty, true) is null);
+        HashSet<object> identities = [];
+        var readOnly = false;
         foreach (Attribute attribute in _property?.Attributes ?? new AttributeCollection(GetAttachedAttributes()))
         {
             if (attribute is ReadOnlyAttribute readOnlyAttribute)
             {
-                readOnly |= readOnlyAttribute.IsReadOnly;
+                readOnly = readOnlyAttribute.IsReadOnly;
             }
-            else if (attribute is not DefaultValueAttribute)
+            else if (attribute is not DefaultValueAttribute && identities.Add(attribute.TypeId))
             {
                 attributes.Add(attribute);
             }
@@ -502,13 +503,19 @@ public sealed class DependencyPropertyDescriptor : PropertyDescriptor
             attributes.Add(new DefaultValueAttribute(Metadata.DefaultValue));
         }
 
-        if (readOnly)
+        if (RequiresReadOnlyAttribute(readOnly))
         {
             attributes.Add(ReadOnlyAttribute.Yes);
         }
 
         return new(attributes.ToArray());
     }
+
+    /// <summary>Applies authoritative dependency-property and attached-setter constraints after attribute precedence.</summary>
+    /// <param name="declared">The last declared read-only attribute.</param>
+    /// <returns>Whether the final descriptor is read-only.</returns>
+    private bool RequiresReadOnlyAttribute(bool declared) =>
+        declared || DependencyProperty.ReadOnly || (IsAttached && GetAttachedAccessor(DependencyProperty, true) is null);
 
     /// <summary>Reads attached getter attributes and the registered property type attributes.</summary>
     /// <returns>The requested descriptor information.</returns>
@@ -523,6 +530,28 @@ public sealed class DependencyPropertyDescriptor : PropertyDescriptor
         List<Attribute> attributes = [];
         attributes.AddRange(method.GetCustomAttributes<Attribute>(true));
         attributes.AddRange(TypeDescriptor.GetReflectionType(PropertyType).GetCustomAttributes<Attribute>(true));
+
+        // Only the original getter/type attributes supply providers; imported providers are not recursive.
+        var originalCount = attributes.Count;
+        for (var index = 0; index < originalCount; index++)
+        {
+            if (attributes[index] is AttributeProviderAttribute provider && Type.GetType(provider.TypeName!) is { } providerType)
+            {
+                MemberInfo member = providerType;
+                if (!string.IsNullOrEmpty(provider.PropertyName))
+                {
+                    var members = providerType.GetMember(provider.PropertyName);
+                    if (members.Length == 0)
+                    {
+                        continue;
+                    }
+
+                    member = members[0];
+                }
+
+                attributes.AddRange(member.GetCustomAttributes<Attribute>(true));
+            }
+        }
 
         return attributes.ToArray();
     }
