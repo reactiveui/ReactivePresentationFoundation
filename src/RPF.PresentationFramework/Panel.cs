@@ -27,14 +27,16 @@ public class Panel : FrameworkElement, Markup.IAddChild
     /// <summary>Whether child membership or an attached index changed.</summary>
     private bool _drawingOrderDirty = true;
 
+    /// <summary>Retains child slots only after collection use.</summary>
+    private UIElementCollection? _children;
+
     /// <summary>Gets the children.</summary>
-    [field: global::System.Diagnostics.CodeAnalysis.MaybeNull]
     public UIElementCollection Children
     {
         get
         {
             VerifyAccess();
-            return field ??= new(this);
+            return _children ??= new(this);
         }
     }
 
@@ -65,6 +67,9 @@ public class Panel : FrameworkElement, Markup.IAddChild
             return Children.GetEnumerator();
         }
     }
+
+    /// <inheritdoc/>
+    protected override int VisualChildrenCount => _children?.Count ?? 0;
 
     /// <summary>Gets the drawing index of an element.</summary>
     /// <param name="element">The element whose index is read.</param>
@@ -117,6 +122,14 @@ public class Panel : FrameworkElement, Markup.IAddChild
                 throw new ArgumentException($"'{text}' text cannot be added because text is not valid in this element.");
             }
         }
+    }
+
+    /// <inheritdoc/>
+    protected override Visual GetVisualChild(int index)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(index);
+        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(index, _children?.Count ?? 0);
+        return _children![index];
     }
 
     /// <summary>Discards drawing order after child membership changes.</summary>
