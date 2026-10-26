@@ -376,6 +376,32 @@ public partial class DependencyObject
         return HasUnclassifiedStoredValue(property) ? BaseValueSourceInternal.Unknown : BaseValueSourceInternal.Default;
     }
 
+    /// <summary>Certifies an accepted deferred modifier's actual selected base without reading its projection.</summary>
+    /// <param name="property">The target identity.</param>
+    /// <param name="origin">The raw producer selected by the guarded request admission.</param>
+    /// <returns>The selected scalar certificate, or unavailable for an uncertified fallback.</returns>
+    private ValueSourceIdentity? ReadDeferredValueSource(DependencyProperty property, CurrentValueOrigin origin)
+    {
+        var source = origin switch
+        {
+            CurrentValueOrigin.Local => new ValueSourceIdentity(BaseValueSourceInternal.Local, HasLocalExpression(property)),
+            CurrentValueOrigin.ParentTemplateTrigger => new(BaseValueSourceInternal.ParentTemplateTrigger, false),
+            CurrentValueOrigin.Template => new(BaseValueSourceInternal.ParentTemplate, _templateValues is TemplateValueStorage template && template.Expressions.Contains(property)),
+            CurrentValueOrigin.StyleTrigger => new(BaseValueSourceInternal.StyleTrigger, false),
+            CurrentValueOrigin.TemplateTrigger => new(BaseValueSourceInternal.TemplateTrigger, false),
+            CurrentValueOrigin.Style => new(ReadStoredStyleValueSource(property), false),
+            CurrentValueOrigin.DefaultStyle => new(BaseValueSourceInternal.ThemeStyle, false),
+            CurrentValueOrigin.Inherited => new(BaseValueSourceInternal.Inherited, false),
+            _ => new(ReadValueSource(property, out _), false),
+        };
+
+        // A stale certificate from a removed higher raw layer cannot identify a fallback.
+        return source.Source == BaseValueSourceInternal.Unknown ||
+            (origin == CurrentValueOrigin.Fallback && source.Source is not (BaseValueSourceInternal.Default or BaseValueSourceInternal.Inherited))
+            ? null
+            : source;
+    }
+
     /// <summary>Checks actual storage without entering a frozen object's owner-thread Core store.</summary>
     /// <param name="property">The property identity.</param>
     /// <returns>Whether an effective value exists without a usable producer certificate.</returns>

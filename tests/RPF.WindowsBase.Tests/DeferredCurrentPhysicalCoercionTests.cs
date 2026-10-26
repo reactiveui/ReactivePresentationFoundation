@@ -52,6 +52,9 @@ public sealed class DeferredCurrentPhysicalCoercionTests
         },
             TrustedBase);
         var change = owner.LastChange;
+        var source = owner.ReadValueSource(Owner.TextProperty, out var flags);
+        await Assert.That(source).IsEqualTo(BaseValueSourceInternal.Local);
+        await Assert.That(flags).IsEqualTo((false, false, true, !transform));
         await Assert.That(coerces).IsEqualTo(1);
         await Assert.That(calls).IsEqualTo(0);
         await Assert.That(owner.HasCurrentValueModifier(Owner.TextProperty)).IsEqualTo(!transform);

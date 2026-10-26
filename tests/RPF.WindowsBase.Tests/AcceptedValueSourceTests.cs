@@ -59,6 +59,18 @@ public sealed class AcceptedValueSourceTests
         await Assert.That(inspectedSource).IsEqualTo(currentSource);
         await Assert.That(inspectedFlags).IsEqualTo(currentFlags);
         await Assert.That(owner.CoerceCalls).IsEqualTo(calls);
+        var evaluations = 0;
+        owner.InstallDeferredCurrentValueRequest(Owner.ValueProperty, () =>
+        {
+            evaluations++;
+            return Current;
+        });
+        var deferredAccepted = owner.TryReadAcceptedValueSource(Owner.ValueProperty, out var deferredSource, out var deferredFlags);
+        await Assert.That(deferredAccepted).IsTrue();
+        await Assert.That(deferredSource).IsEqualTo(currentSource);
+        await Assert.That(deferredFlags).IsEqualTo(currentFlags);
+        await Assert.That(evaluations).IsEqualTo(0);
+        await Assert.That(owner.CoerceCalls).IsEqualTo(calls);
     }
 
     /// <summary>A failed new raw winner cannot replace the source certificate of the accepted effective value.</summary>
@@ -254,6 +266,10 @@ public sealed class AcceptedValueSourceTests
         await Assert.That(accepted).IsFalse();
         await Assert.That(source).IsEqualTo(BaseValueSourceInternal.Unknown);
         await Assert.That(flags).IsEqualTo(default((bool, bool, bool, bool)));
+        await Assert.That(owner.FallbackCalls).IsEqualTo(calls);
+        owner.InstallDeferredCurrentValueRequest(UncertifiedOwner.ValueProperty, static () => Current);
+        await Assert.That(owner.TryReadAcceptedValueSource(UncertifiedOwner.ValueProperty, out var deferredSource, out _)).IsFalse();
+        await Assert.That(deferredSource).IsEqualTo(BaseValueSourceInternal.Unknown);
         await Assert.That(owner.FallbackCalls).IsEqualTo(calls);
     }
 

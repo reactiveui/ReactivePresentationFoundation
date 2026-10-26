@@ -115,10 +115,12 @@ public partial class DependencyObject
                 return null;
             }
 
+            var source = ReadDeferredValueSource(property, request.Origin);
             request.Deferred = new(factory);
             InvalidateExpressionValueRequest(property, ExpressionValuePriority.Local, false);
             InvalidateInheritedValueRequest(property);
             ActivateCurrentValue(request);
+            CreateAcceptanceStorage(false).SetAcceptedSource(property, source);
             _ = (_storedProperties ??= []).Add(property);
             InvalidateOlderValuePublications(property);
             return request;
