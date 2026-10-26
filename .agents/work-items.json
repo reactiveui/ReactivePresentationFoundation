@@ -223,7 +223,8 @@
         "src/RPF.PresentationFramework/ItemContainerCoordinator.cs",
         "src/RPF.PresentationFramework/RetainedTabPresentation.cs",
         "samples/FrameworkParentChangeFirstErrorProbe/Program.cs",
-        "samples/FrameworkParentChangeVisualSample/SampleScene.cs"
+        "samples/FrameworkParentChangeVisualSample/SampleScene.cs",
+        "src/RPF.PresentationFramework/WrapPanel.cs"
       ],
       "lastCheckpoint": {
         "commit": "e2ea0b145537880af22202a630e04e768eb762b4",
