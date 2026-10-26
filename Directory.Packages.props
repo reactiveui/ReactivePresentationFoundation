@@ -13,7 +13,7 @@
     <PackageVersion Include="Roslynator.Analyzers" Version="5.0.1" />
     <PackageVersion Include="ReactiveUI.Primitives" Version="9.0.0" />
     <PackageVersion Include="AngleSharp" Version="1.8.5" />
-    <PackageVersion Include="TUnit" Version="1.76.0" />
+    <PackageVersion Include="TUnit" Version="1.76.28" />
     <PackageVersion Include="SafeSign.Signing" Version="1.1.0" />
     <PackageVersion Include="SafeSign.Providers" Version="1.1.0" />
     <PackageVersion Include="System.Security.Cryptography.Pkcs" Version="10.0.13" />
