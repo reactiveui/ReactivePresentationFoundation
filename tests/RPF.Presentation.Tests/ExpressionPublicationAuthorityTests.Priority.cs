@@ -9,6 +9,9 @@ public sealed partial class ExpressionPublicationAuthorityTests
     /// <summary>The distinct-identity effective acceptance case.</summary>
     private const string DistinctAcceptance = "distinct";
 
+    /// <summary>The equal declared-value coercion proposal case.</summary>
+    private const string EqualCoercionAcceptance = "equal-coercion";
+
     /// <summary>The higher template-trigger acceptance case.</summary>
     private const string HigherAcceptance = "higher";
 
@@ -60,6 +63,7 @@ public sealed partial class ExpressionPublicationAuthorityTests
     [Test]
     [Arguments("hidden")]
     [Arguments(DistinctAcceptance)]
+    [Arguments(EqualCoercionAcceptance)]
     [Arguments(HigherAcceptance)]
     [Arguments(LocalAcceptance)]
     [Arguments("current")]
@@ -69,7 +73,7 @@ public sealed partial class ExpressionPublicationAuthorityTests
         var originalState = new IdentityPayload("original");
         object original = new IdentityValue(originalState);
         object incoming = new IdentityValue(new("incoming"));
-        object nested = new IdentityValue(new(operation == DistinctAcceptance ? "original" : operation));
+        object nested = new IdentityValue(new(operation == EqualCoercionAcceptance ? "original" : operation));
         var source = new IdentitySource(original);
         var binding = new Binding(nameof(IdentitySource.Value)) { Source = source, Mode = BindingMode.OneWay };
         var expression = operation == HigherAcceptance ? owner.SetTemplateBinding(IdentityElement.ValueProperty, binding) : BindingOperations.SetBinding(owner, IdentityElement.ValueProperty, binding);
@@ -89,7 +93,7 @@ public sealed partial class ExpressionPublicationAuthorityTests
         };
         source.Value = incoming;
         expression.UpdateTarget();
-        var expected = operation == "hidden" ? incoming : nested;
+        var expected = operation is "hidden" or EqualCoercionAcceptance ? incoming : nested;
         await Check(coercers.Count == 1 && comparisons.Count == 1, "Both the main coercer and actual Core comparison must execute exactly once.");
         await Check(ReferenceEquals(owner.GetValue(IdentityElement.ValueProperty), expected), "Only a hidden identity-preserving source can leave the higher main phase valid.");
         await CheckPostwriteRaw(owner, expression, operation, incoming, nested);
@@ -143,7 +147,7 @@ public sealed partial class ExpressionPublicationAuthorityTests
         }
         else
         {
-            if (operation == DistinctAcceptance)
+            if (operation is DistinctAcceptance or EqualCoercionAcceptance)
             {
                 owner.Coercing = _ => nested;
             }

@@ -189,7 +189,7 @@ public partial class DependencyObject
         ValidateDeferredValueType(property, value);
         ValidateRequestedValue(property, value);
         value = EvaluateEffectiveValue(property, value);
-        value = CoerceEffectiveValue(property, value);
+        value = CoerceEffectiveValue(property, value, out _);
         if (frame is not null)
         {
             previous = new(frame.Value);

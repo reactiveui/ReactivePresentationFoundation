@@ -1525,11 +1525,20 @@ public partial class DependencyObject : DispatcherObject
     /// <summary>Applies the owner's effective-value constraint.</summary>
     /// <param name="property">The property identity.</param>
     /// <param name="value">The requested value.</param>
+    /// <param name="coerced">Whether metadata supplied a distinct effective value.</param>
     /// <returns>The constrained value.</returns>
-    private object? CoerceEffectiveValue(DependencyProperty property, object? value)
+    private object? CoerceEffectiveValue(DependencyProperty property, object? value, out bool coerced)
     {
         var coerce = property.GetMetadata(GetType()).CoerceValueCallback;
-        return coerce is null ? value : coerce(this, value);
+        if (coerce is null)
+        {
+            coerced = false;
+            return value;
+        }
+
+        var result = coerce(this, value);
+        coerced = !ReferenceEquals(value, result) && !property.Storage.Comparer.Equals(result, value);
+        return coerced ? result : value;
     }
 
     /// <summary>Groups publication authorities without per-object state or transfer allocations.</summary>

@@ -845,6 +845,7 @@ public partial class DependencyObject
     private object? PrepareEffectiveCoercion(DependencyProperty property, object? input, object? previous, ValuePublicationPhase? phase)
     {
         object? value;
+        bool coerced;
         try
         {
             if (phase?.Candidate is { IsAnimationRefresh: false })
@@ -852,7 +853,7 @@ public partial class DependencyObject
                 phase.IsPreparingCandidate = true;
             }
 
-            value = CoerceEffectiveValue(property, input);
+            value = CoerceEffectiveValue(property, input, out coerced);
         }
         finally
         {
@@ -865,7 +866,7 @@ public partial class DependencyObject
         if (phase?.Candidate is { } candidate)
         {
             candidate.AllowsFrozenCompletion = IsSealed;
-            candidate.Coerced = !Equals(input, value);
+            candidate.Coerced = coerced;
             if (ReferenceEquals(value, DependencyProperty.UnsetValue))
             {
                 value = previous;
@@ -873,7 +874,7 @@ public partial class DependencyObject
         }
         else if (phase?.AnimationIdentity is not null)
         {
-            phase.HasAnimationCoercion = !Equals(input, value);
+            phase.HasAnimationCoercion = coerced;
         }
 
         return value;

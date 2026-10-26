@@ -78,8 +78,117 @@ public sealed class DependencyObjectEqualityTests
         await Assert.That(storedSecond).IsTrue();
     }
 
+    /// <summary>Reference coercion retains a distinct result without invoking application equality.</summary>
+    /// <param name="declaredObject">Whether the property is declared as object.</param>
+    /// <returns>The asynchronous assertions after synchronous observations.</returns>
+    [Test]
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task ReferenceCoercionDoesNotInvokeValueEquality(bool declaredObject)
+    {
+        var raw = new EqualBox();
+        var chosen = new EqualBox();
+        var property = DependencyProperty.Register(
+            $"ReferenceCoercion{Guid.NewGuid():N}",
+            declaredObject ? typeof(object) : typeof(EqualBox),
+            typeof(CoercingOwner),
+            new(null, null, static (owner, _) => ((CoercingOwner)owner).Chosen));
+        var owner = new CoercingOwner(chosen);
+        owner.SetValue(property, raw);
+        var effective = owner.GetValue(property);
+        var local = owner.ReadLocalValue(property);
+        var comparisons = raw.Calls;
+
+        await Assert.That(ReferenceEquals(effective, chosen)).IsTrue();
+        await Assert.That(ReferenceEquals(local, raw)).IsTrue();
+        await Assert.That(comparisons).IsEqualTo(0);
+    }
+
+    /// <summary>Equal coercion proposals preserve the input box only for declared value equality.</summary>
+    /// <param name="declaredObject">Whether the property is declared as object.</param>
+    /// <param name="text">Whether the value is a string rather than an integer.</param>
+    /// <returns>The asynchronous assertions after synchronous observations.</returns>
+    [Test]
+    [Arguments(false, false)]
+    [Arguments(false, true)]
+    [Arguments(true, false)]
+    [Arguments(true, true)]
+    public async Task EqualCoercionRetainsDeclaredInput(bool declaredObject, bool text)
+    {
+        object raw = text ? new string('x', TextLength) : (object)Scalar;
+        object chosen = text ? new string('x', TextLength) : (object)Scalar;
+        var scalarType = text ? typeof(string) : typeof(int);
+        var property = DependencyProperty.Register(
+            $"ScalarCoercion{Guid.NewGuid():N}",
+            declaredObject ? typeof(object) : scalarType,
+            typeof(CoercingOwner),
+            new(text || declaredObject ? null : 0, null, static (owner, _) => ((CoercingOwner)owner).Chosen));
+        var owner = new CoercingOwner(chosen);
+        owner.SetValue(property, raw);
+        var effective = owner.GetValue(property);
+        var local = owner.ReadLocalValue(property);
+
+        await Assert.That(ReferenceEquals(effective, declaredObject ? chosen : raw)).IsTrue();
+        await Assert.That(ReferenceEquals(local, raw)).IsTrue();
+    }
+
+    /// <summary>Metadata coercion compares the proposed value against its input in native operand order.</summary>
+    /// <returns>The asynchronous assertions after synchronous observations.</returns>
+    [Test]
+    public async Task CoercionComparesProposalBeforeInput()
+    {
+        var comparisons = new List<string>();
+        object raw = new OrderedValue("input", comparisons);
+        object proposed = new OrderedValue("proposal", comparisons);
+        var property = DependencyProperty.Register(
+            $"OrderedCoercion{Guid.NewGuid():N}",
+            typeof(OrderedValue),
+            typeof(CoercingOwner),
+            new(default(OrderedValue), null, static (owner, _) => ((CoercingOwner)owner).Chosen));
+        var owner = new CoercingOwner(proposed);
+        owner.SetValue(property, raw);
+        var value = owner.GetValue(property);
+
+        await Assert.That(comparisons.Count).IsEqualTo(1);
+        await Assert.That(comparisons[0]).IsEqualTo("proposal>input");
+        await Assert.That(ReferenceEquals(value, raw)).IsTrue();
+    }
+
+    /// <summary>Records the receiver and argument of actual value equality.</summary>
+    /// <param name="name">The boxed value's identity label.</param>
+    /// <param name="comparisons">The shared comparison observations.</param>
+    private readonly struct OrderedValue(string name, List<string> comparisons) : IEquatable<OrderedValue>
+    {
+        /// <summary>Gets the retained identity label.</summary>
+        private string? Name { get; } = name;
+
+        /// <summary>Gets the shared comparison observations.</summary>
+        private List<string>? Comparisons { get; } = comparisons;
+
+        /// <inheritdoc/>
+        public bool Equals(OrderedValue other)
+        {
+            Comparisons?.Add($"{Name}>{other.Name}");
+            return Name is not null && other.Name is not null;
+        }
+
+        /// <inheritdoc/>
+        public override bool Equals(object? obj) => obj is OrderedValue other && Equals(other);
+
+        /// <inheritdoc/>
+        public override int GetHashCode() => 0;
+    }
+
     /// <summary>Supplies an independent property owner.</summary>
     private sealed class Owner : DependencyObject;
+
+    /// <summary>Supplies an independently selected coercion proposal.</summary>
+    /// <param name="chosen">The result returned by actual metadata coercion.</param>
+    private sealed class CoercingOwner(object chosen) : DependencyObject
+    {
+        /// <summary>Gets the independently selected coercion proposal.</summary>
+        internal object Chosen { get; } = chosen;
+    }
 
     /// <summary>Records actual typed property-change delivery.</summary>
     /// <param name="next">The observation callback.</param>

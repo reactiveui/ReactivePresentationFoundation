@@ -265,7 +265,7 @@ public partial class DependencyObject
             return;
         }
 
-        var coerced = CoerceEffectiveValue(property, modified);
+        var coerced = CoerceEffectiveValue(property, modified, out _);
         if (!CanPublishValue(property, publication))
         {
             return;
