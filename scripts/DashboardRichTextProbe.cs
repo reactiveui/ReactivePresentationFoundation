@@ -66,6 +66,7 @@ internal static class DashboardRichTextProbe
         }
 
         editor.SelectAll();
+        System.Windows.Clipboard.Clear();
         Click(window.Ribbon, "Copy");
         editor.Document = new System.Windows.Documents.FlowDocument();
         Click(window.Ribbon, "Paste");
@@ -84,8 +85,8 @@ internal static class DashboardRichTextProbe
         Click(window.Ribbon, "Italic");
         Click(window.Ribbon, "Underline");
         values.Add($"rich-caret-format={Equals(editor.Selection.GetPropertyValue(System.Windows.Documents.TextElement.FontWeightProperty), System.Windows.FontWeights.Bold) && Equals(editor.Selection.GetPropertyValue(System.Windows.Documents.TextElement.FontStyleProperty), System.Windows.FontStyles.Italic)}");
-        System.Windows.Clipboard.SetText("Future input");
-        editor.Paste();
+        // Prepare stream content through editing; the dedicated copy/paste checks own the clipboard.
+        editor.Selection.Text = "Future input";
         editor.SelectAll();
         values.Add($"rich-future-input={new System.Windows.Documents.TextRange(editor.Document.ContentStart, editor.Document.ContentEnd).Text.Contains("Future input", StringComparison.Ordinal)}");
 
@@ -102,6 +103,7 @@ internal static class DashboardRichTextProbe
         }
 
         editor.SelectAll();
+        System.Windows.Clipboard.Clear();
         Click(window.Ribbon, "Copy");
         editor.Document = new System.Windows.Documents.FlowDocument();
         Click(window.Ribbon, "Paste");

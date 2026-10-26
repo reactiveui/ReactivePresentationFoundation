@@ -215,6 +215,9 @@ public partial class FrameworkContentElement : ContentElement, IParentContext
     /// <summary>Reuses one lazy reference for existing style tracking and inherited request revisions.</summary>
     private sealed class ContentContextState
     {
+        /// <summary>Gets or sets inherited-value listeners only for content sources with framework mentees.</summary>
+        internal EventHandler<DependencyPropertyChangedEventArgs>? MentorValueChanged { get; set; }
+
         /// <summary>Gets or sets properties supplied by the explicit style.</summary>
         internal HashSet<DependencyProperty>? StyledProperties { get; set; }
 

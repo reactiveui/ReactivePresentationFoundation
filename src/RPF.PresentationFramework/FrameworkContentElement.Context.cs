@@ -37,6 +37,21 @@ public partial class FrameworkContentElement
         }
     }
 
+    /// <summary>Occurs after an inherited value is committed for detached framework mentees.</summary>
+    internal event EventHandler<DependencyPropertyChangedEventArgs>? InheritedMentorValueChanged
+    {
+        add => (_contentContext ??= new()).MentorValueChanged += value;
+        remove
+        {
+            if (_contentContext is not { } state)
+            {
+                return;
+            }
+
+            state.MentorValueChanged -= value;
+        }
+    }
+
     /// <summary>Gets or sets the effective inherited data context.</summary>
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     [Localizability(LocalizationCategory.NeverLocalize)]
@@ -74,38 +89,27 @@ public partial class FrameworkContentElement
             return;
         }
 
+        SynchronizeInheritedParentRoute();
+        if (!CanRefreshInheritedProperty(property))
+        {
+            return;
+        }
+
+        using var propagation = BeginInheritedPropagationScope();
         var version = _logicalParentVersion;
         var parent = GetContentContextParent();
-        var context = BeginInheritedValueUpdate(property);
         Runtime.ExceptionServices.ExceptionDispatchInfo? failure = null;
         try
         {
-            if (parent is null)
-            {
-                ClearInheritedValue(property, context);
-            }
-            else
-            {
-                var contributes = parent.TryReadInheritedValue(property, out var value);
-                if (IsInheritedValueSourceCurrent(property, context) && ReferenceEquals(GetContentContextParent(), parent))
-                {
-                    if (contributes)
-                    {
-                        SetInheritedValue(property, value, context);
-                    }
-                    else
-                    {
-                        ClearInheritedValue(property, context);
-                    }
-                }
-            }
+            RefreshContentInheritedValue(property);
         }
         catch (Exception exception)
         {
+            propagation.StopUnacceptedValues();
             failure = Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(exception);
         }
 
-        if (_logicalParentVersion == version && ReferenceEquals(GetContentContextParent(), parent))
+        if (propagation.CanPropagate(property) && _logicalParentVersion == version && ReferenceEquals(GetContentContextParent(), parent))
         {
             try
             {
@@ -118,6 +122,34 @@ public partial class FrameworkContentElement
         }
 
         failure?.Throw();
+    }
+
+    /// <summary>Admits actual ancestry below explicit and theme sources through the inherited request fence.</summary>
+    /// <param name="property">The inherited identity.</param>
+    internal void RefreshContentInheritedValue(DependencyProperty property)
+    {
+        var context = BeginInheritedValueUpdate(property);
+        var parent = GetContentContextParent();
+        if (parent is null)
+        {
+            ClearInheritedValue(property, context);
+            return;
+        }
+
+        var contributes = parent.TryReadInheritedValue(property, out var value);
+        if (!IsInheritedValueSourceCurrent(property, context) || !ReferenceEquals(parent, GetContentContextParent()))
+        {
+            return;
+        }
+
+        if (contributes)
+        {
+            SetInheritedValue(property, value, context);
+        }
+        else
+        {
+            ClearInheritedValue(property, context);
+        }
     }
 
     /// <summary>Refreshes existing recursive document membership without inventing base membership.</summary>
@@ -134,6 +166,7 @@ public partial class FrameworkContentElement
     /// <summary>Refreshes immutable identity sets across a single current parent transition.</summary>
     internal void RefreshContentContext()
     {
+        using var inheritedRoute = BeginInheritedParentContextRefresh();
         VerifyAccess();
         var version = _logicalParentVersion;
         var parent = GetContentContextParent();
@@ -203,7 +236,7 @@ public partial class FrameworkContentElement
     protected override object? ResolveFallbackValue(DependencyProperty dependencyProperty)
     {
         if (dependencyProperty.GetMetadata(GetType()) is FrameworkPropertyMetadata { Inherits: true } &&
-            GetContentContextParent() is { } parent && parent.TryReadInheritedValue(dependencyProperty, out var value))
+            TryReadFrameworkInheritedFallback(dependencyProperty, out var value))
         {
             StageResolvedValueSource(dependencyProperty, BaseValueSourceInternal.Inherited);
             return value;
@@ -216,25 +249,22 @@ public partial class FrameworkContentElement
     protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs e)
     {
         base.OnPropertyChanged(e);
-        if (e.IsValueChange || e.Property.GetMetadata(GetType()) is not FrameworkPropertyMetadata { Inherits: true })
+        if (e.Property.GetMetadata(GetType()) is not FrameworkPropertyMetadata { Inherits: true })
         {
             return;
         }
 
-        RefreshContentContextChildren(e.Property);
-    }
-
-    /// <inheritdoc/>
-    /// <param name="args">The actual committed old and new effective values.</param>
-    protected override void OnEffectiveValueCommitted(DependencyPropertyChangedEventArgs args)
-    {
-        base.OnEffectiveValueCommitted(args);
-        if (!ReferenceEquals(args.Property, DataContextProperty))
+        if (ReferenceEquals(e.Property, DataContextProperty) && e.IsValueChange)
         {
-            return;
+            _contentContext?.DataContextChanged?.Invoke(this, e);
         }
 
-        _contentContext?.DataContextChanged?.Invoke(this, args);
+        if (!e.IsValueChange && !HasInheritedPropagationScope())
+        {
+            RefreshContentContextChildren(e.Property);
+        }
+
+        _contentContext?.MentorValueChanged?.Invoke(this, e);
     }
 
     /// <summary>Reads the stored style without entering content resource refresh.</summary>

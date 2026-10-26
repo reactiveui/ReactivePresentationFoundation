@@ -814,7 +814,7 @@ public sealed class FrameworkLogicalOwnershipTests
         await Assert.That(detachedSize).IsEqualTo((double)DefaultTextSizeNumber);
     }
 
-    /// <summary>Preserves the owning text callback error while completing independently failing descendants.</summary>
+    /// <summary>Stops descendant coercion after an owning coercer fails while native inherited aliases remain current.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
     public async Task LogicalTextSubtreeKeepsTheFirstFormattingFailure()
@@ -831,10 +831,21 @@ public sealed class FrameworkLogicalOwnershipTests
         var second = new InvalidOperationException("The later descendant coercer failed.");
         span.Failure = first;
         run.Failure = second;
+        var childCoercionCount = run.CoercionCount;
+        var changes = new List<ReactivePropertyChange<object?>>();
+        using var subscription = run.ObserveChanges(FailureSpan.FailureProperty).Subscribe(new Observer<ReactivePropertyChange<object?>>(changes.Add));
         var error = CaptureFailure(() => owner.SetValue(FailureSpan.FailureProperty, UpdatedInheritedValue));
-        var completed = span.Failure is null && run.Failure is null && ReferenceEquals(span.Parent, owner) && ReferenceEquals(run.Parent, span);
+        await Assert.That(error).IsSameReferenceAs(first);
+        await Assert.That(span.Failure).IsNull();
+        await Assert.That(run.Failure).IsSameReferenceAs(second);
+        await Assert.That(run.CoercionCount).IsEqualTo(childCoercionCount);
+        await Assert.That(changes.Count).IsEqualTo(0);
+        await Assert.That(span.GetValue(FailureSpan.FailureProperty)).IsEqualTo(UpdatedInheritedValue);
+        await Assert.That(run.GetValue(FailureSpan.FailureProperty)).IsEqualTo(UpdatedInheritedValue);
+        await Assert.That(span.Parent).IsSameReferenceAs(owner);
+        await Assert.That(run.Parent).IsSameReferenceAs(span);
+        run.Failure = null;
         owner.RemoveLogical(span);
-        await Assert.That(ReferenceEquals(error, first) && completed).IsTrue();
     }
 
     /// <summary>Preserves a real binding transfer triggered while an older inherited value is being coerced.</summary>
@@ -1126,6 +1137,7 @@ public sealed class FrameworkLogicalOwnershipTests
             }
             else if (target is FailureRun run)
             {
+                run.CoercionCount++;
                 failure = run.Failure;
                 run.Failure = null;
             }
@@ -1144,6 +1156,9 @@ public sealed class FrameworkLogicalOwnershipTests
     {
         /// <summary>Gets or sets the one later descendant error.</summary>
         internal Exception? Failure { get; set; }
+
+        /// <summary>Gets or sets the number of actual descendant coercion invocations.</summary>
+        internal int CoercionCount { get; set; }
     }
 
     /// <summary>Invokes supported user code from the late equality comparison.</summary>

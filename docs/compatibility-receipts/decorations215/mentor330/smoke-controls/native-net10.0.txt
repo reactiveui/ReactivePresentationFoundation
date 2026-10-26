@@ -1,0 +1,9 @@
+before:paste-unfocused;focus=False;caret=Bold/Italic
+text:Future input
+run:Future input/Normal/Normal
+before:paste-focused;focus=True;caret=Bold/Italic
+text:Future input
+run:Future input/Normal/Normal
+before:selection-text;focus=True;caret=Bold/Italic
+text:Future input
+run:Future input/Normal/Normal

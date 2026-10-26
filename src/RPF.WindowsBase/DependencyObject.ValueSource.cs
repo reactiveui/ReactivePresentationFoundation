@@ -37,6 +37,12 @@ public partial class DependencyObject
         DependencyProperty property,
         out (bool IsExpression, bool IsAnimated, bool IsCoerced, bool IsCurrent) modifiers)
     {
+        if (TryReadInheritedParentSource(property, out var inheritedSource))
+        {
+            modifiers = default;
+            return inheritedSource;
+        }
+
         if (TryReadAcceptedValueSource(property, out var source, out modifiers))
         {
             return source;
@@ -335,9 +341,14 @@ public partial class DependencyObject
         {
             StageResolvedValueSource(property, BaseValueSourceInternal.ThemeStyle);
         }
+        else if (TryResolveIndirectInheritedValue(property, out value))
+        {
+            return CaptureResolvedBase(value, phase);
+        }
         else if (TryGetLayerValue(_inheritedValues, property, out value))
         {
-            StageResolvedValueSource(property, BaseValueSourceInternal.Inherited);
+            value = ResolveImportedInheritedValue(property, value);
+            StageResolvedValueSource(property, ReadInheritedLayerSource(property));
         }
         else
         {
@@ -359,7 +370,8 @@ public partial class DependencyObject
             return ResolveFallbackValue(property);
         }
 
-        StageResolvedValueSource(property, BaseValueSourceInternal.Inherited);
+        value = ResolveImportedInheritedValue(property, value);
+        StageResolvedValueSource(property, ReadInheritedLayerSource(property));
         return value;
     }
 

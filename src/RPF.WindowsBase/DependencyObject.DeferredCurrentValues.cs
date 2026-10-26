@@ -24,6 +24,11 @@ public partial class DependencyObject
     {
         ArgumentNullException.ThrowIfNull(property);
         VerifyAccess();
+        if (ReadImportedDeferredReference(property) is { } imported)
+        {
+            return new(imported);
+        }
+
         if (ReadCurrentValueModifier(property)?.Deferred is { Factory: not null } deferred)
         {
             return new(deferred.Reference!);
@@ -438,6 +443,11 @@ public partial class DependencyObject
     /// <returns>The stored previous value, or an ordinary effective read.</returns>
     private object? ReadCurrentAssignmentPreviousValue(DependencyProperty property)
     {
+        if (ReadImportedDeferredReference(property) is { } imported)
+        {
+            return imported;
+        }
+
         if (ReadCurrentValueModifier(property)?.Deferred is not { Factory: not null } deferred)
         {
             return GetValue(property);

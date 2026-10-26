@@ -75,14 +75,24 @@ public sealed class FrameworkElementDataContextChangedTests
         await Assert.That(IsChange(changes[3], hidden, null)).IsTrue();
     }
 
-    /// <summary>A throwing subscriber cannot prevent descendants and implicit bindings from seeing the committed value.</summary>
+    /// <summary>An interrupted owner notification preserves native inherited aliases without invalidating descendant bindings.</summary>
+    /// <param name="priorContext">Whether a successful inherited context established the native alias first.</param>
     /// <returns>The assertion task.</returns>
     [Test]
-    public async Task ThrowingHandlerStillRefreshesDescendantsAndBindings()
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task ThrowingHandlerPreservesInheritedAliasAndPriorBinding(bool priorContext)
     {
         var child = new TextBlock();
         _ = child.SetBinding(TextBlock.TextProperty, new Binding(nameof(ContextModel.Text)));
         var owner = new ContentControl { Content = child };
+        if (priorContext)
+        {
+            owner.DataContext = new ContextModel("old");
+        }
+
+        var childChanges = new List<DependencyPropertyChangedEventArgs>();
+        child.DataContextChanged += (_, args) => childChanges.Add(args);
         var next = new ContextModel("updated");
         var expected = new InvalidOperationException("context subscriber");
         owner.DataContextChanged += (_, _) => throw expected;
@@ -99,8 +109,10 @@ public sealed class FrameworkElementDataContextChangedTests
         var inherited = ReferenceEquals(child.DataContext, next);
         var text = child.Text;
         await Assert.That(actual).IsSameReferenceAs(expected);
-        await Assert.That(inherited).IsTrue();
-        await Assert.That(text).IsEqualTo(next.Text);
+        await Assert.That(ReferenceEquals(owner.DataContext, next)).IsTrue();
+        await Assert.That(inherited).IsEqualTo(priorContext);
+        await Assert.That(childChanges.Count).IsEqualTo(0);
+        await Assert.That(text).IsEqualTo(priorContext ? "old" : string.Empty);
     }
 
     /// <summary>Reentrant writes retain each event's original payload and the latest effective descendant context.</summary>
@@ -134,12 +146,15 @@ public sealed class FrameworkElementDataContextChangedTests
         await Assert.That(text).IsEqualTo(next.Text);
     }
 
-    /// <summary>A derived property callback failure still exposes the actual committed context.</summary>
+    /// <summary>Derived failures preserve native public event ordering around the base property callback.</summary>
+    /// <param name="afterBase">Whether the derived callback throws after invoking the base callback.</param>
     /// <returns>The assertion task.</returns>
     [Test]
-    public async Task PropertyCallbackFailureStillPublishesCommittedTypedEvent()
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task PropertyCallbackFailurePreservesBaseNotificationOrder(bool afterBase)
     {
-        var element = new FailingElement();
+        var element = new FailingElement(afterBase);
         var next = new object();
         var changes = new List<DependencyPropertyChangedEventArgs>();
         element.DataContextChanged += (_, args) => changes.Add(args);
@@ -154,7 +169,13 @@ public sealed class FrameworkElementDataContextChangedTests
         }
 
         await Assert.That(actual).IsSameReferenceAs(element.Failure);
-        await Assert.That(changes.Count).IsEqualTo(1);
+        await Assert.That(ReferenceEquals(element.DataContext, next)).IsTrue();
+        await Assert.That(changes.Count).IsEqualTo(afterBase ? 1 : 0);
+        if (!afterBase)
+        {
+            return;
+        }
+
         await Assert.That(IsChange(changes[0], null, next)).IsTrue();
     }
 
@@ -201,7 +222,8 @@ public sealed class FrameworkElementDataContextChangedTests
     }
 
     /// <summary>Fails before the ordinary framework property notification phase.</summary>
-    private sealed class FailingElement : FrameworkElement
+    /// <param name="afterBase">Whether to throw after the ordinary base callback completes.</param>
+    private sealed class FailingElement(bool afterBase) : FrameworkElement
     {
         /// <summary>Gets the original callback exception.</summary>
         internal InvalidOperationException Failure { get; } = new("property callback");
@@ -209,12 +231,18 @@ public sealed class FrameworkElementDataContextChangedTests
         /// <inheritdoc/>
         protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs e)
         {
-            if (ReferenceEquals(e.Property, DataContextProperty))
+            if (!afterBase && ReferenceEquals(e.Property, DataContextProperty))
             {
                 throw Failure;
             }
 
             base.OnPropertyChanged(e);
+            if (!afterBase || !ReferenceEquals(e.Property, DataContextProperty))
+            {
+                return;
+            }
+
+            throw Failure;
         }
     }
 

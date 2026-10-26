@@ -348,8 +348,10 @@ public partial class RichTextBox : Primitives.TextBoxBase
                 _document.RefreshDocumentPresentation();
             }
             else if (_document is not null && ReferenceEquals(_document.GetContentContextParent(), this) &&
+                CanPropagateCurrentInheritedValue(args.Property) &&
                 args.Property.GetMetadata(typeof(Documents.FlowDocument)) is FrameworkPropertyMetadata { Inherits: true })
             {
+                using var inheritedRefresh = BeginInheritedChildRefresh(_document, args.Property);
                 _document.RefreshInheritedProperty(args.Property);
             }
         }

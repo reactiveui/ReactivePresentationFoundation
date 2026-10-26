@@ -36,6 +36,7 @@ public partial class DependencyObject
             {
                 phase.AcceptsMetadataCoercion = false;
                 RecordAcceptedPropertyState(property, phase);
+                AcceptInheritedPublicationState(property, phase);
                 phase.InheritedSourceChanged = phase.ResolvedSource is { } source && source.Source != phase.PreviousBaseSource && property.GetMetadata(GetType()).IsInherited;
                 break;
             }
@@ -61,8 +62,9 @@ public partial class DependencyObject
         storage.SetMetadataCoercion(property, coerced);
         storage.SetAcceptedSource(property, source);
         RetainStyleBase(property, phase, storage);
-        if (ShouldOwnInheritedStorage(property, phase, storage))
+        if (!storage.IsSelfInheritanceParent && ShouldOwnInheritedStorage(property, phase, storage))
         {
+            ImportInheritedParentSnapshot(property);
             storage.IsSelfInheritanceParent = true;
         }
 

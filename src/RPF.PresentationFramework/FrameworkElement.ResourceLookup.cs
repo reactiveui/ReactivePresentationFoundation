@@ -95,9 +95,12 @@ public partial class FrameworkElement
     /// <param name="owner">The current resource owner.</param>
     /// <returns>The next resource context.</returns>
     internal static DependencyObject? GetResourceParent(DependencyObject owner) =>
-        owner is FrameworkContentElement content
-            ? content.GetContentContextParent()
-            : Media.Visual.GetParentContext(owner);
+        owner switch
+        {
+            FrameworkContentElement content => content.GetContentContextParent(),
+            FrameworkElement element => GetFrameworkParent(element),
+            _ => Media.Visual.GetParentContext(owner),
+        };
 
     /// <summary>Resolves the application scope after preserving preceding scope cache permissions.</summary>
     /// <param name="resourceKey">The requested key.</param>

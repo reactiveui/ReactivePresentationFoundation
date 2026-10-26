@@ -722,10 +722,16 @@ public partial class FrameworkElement : UIElement
         if (e.Property.GetMetadata(GetType()) is FrameworkPropertyMetadata { Inherits: true })
         {
             TrackInheritedProperty(e.Property);
-            if (!ReferenceEquals(e.Property, DataContextProperty) || !e.IsValueChange)
+            if (ReferenceEquals(e.Property, DataContextProperty) && e.IsValueChange)
+            {
+                NotifyDataContextChanged(e);
+            }
+            else
             {
                 RefreshContextChildren(e.Property);
             }
+
+            _logicalOwnership?.MentorValueChanged?.Invoke(this, e);
         }
 
         if (!ReferenceEquals(e.Property, StyleProperty))
@@ -734,19 +740,6 @@ public partial class FrameworkElement : UIElement
         }
 
         RefreshResources();
-    }
-
-    /// <summary>Publishes actual data context changes even when an earlier property callback failed.</summary>
-    /// <param name="args">The committed old and new effective values.</param>
-    protected override void OnEffectiveValueCommitted(DependencyPropertyChangedEventArgs args)
-    {
-        base.OnEffectiveValueCommitted(args);
-        if (!ReferenceEquals(args.Property, DataContextProperty))
-        {
-            return;
-        }
-
-        NotifyDataContextChanged(args);
     }
 
     /// <summary>Performs the on visual parent changed operation.</summary>
@@ -865,6 +858,7 @@ public partial class FrameworkElement : UIElement
         }
 
         _contextTreeChange?.RecordInheritedRefresh(this);
+        SynchronizeInheritedParentRoute();
         var context = BeginInheritedValueUpdate(property);
         if (GetInheritanceParent() is { } parent)
         {
@@ -987,18 +981,8 @@ public partial class FrameworkElement : UIElement
     /// <param name="args">The committed old and new effective values.</param>
     private void NotifyDataContextChanged(DependencyPropertyChangedEventArgs args)
     {
-        Runtime.ExceptionServices.ExceptionDispatchInfo? failure = null;
-        try
-        {
-            _dataContextChanged?.Invoke(this, args);
-        }
-        catch (Exception exception)
-        {
-            failure = Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(exception);
-        }
-
-        RefreshDataContextDependents(ref failure);
-        failure?.Throw();
+        _dataContextChanged?.Invoke(this, args);
+        RefreshDataContextDependents();
     }
 
     /// <summary>Refreshes source-dependent state even when an equal value only changes its origin.</summary>
@@ -1133,6 +1117,7 @@ public partial class FrameworkElement : UIElement
             if (refreshChildren)
             {
                 RefreshContextResources();
+                _logicalOwnership?.MentorResourcesChanged?.Invoke(this, EventArgs.Empty);
             }
 
             EnsureResourceStyleSelectionCurrent(style, styleIsLocal);

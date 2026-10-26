@@ -1,0 +1,26 @@
+[
+  {
+    "probe": "mentor-public",
+    "target": "net10.0",
+    "exactMatch": true,
+    "rows": 12
+  },
+  {
+    "probe": "mentor-public",
+    "target": "net11.0",
+    "exactMatch": true,
+    "rows": 12
+  },
+  {
+    "probe": "mentor-failure",
+    "target": "net10.0",
+    "exactMatch": true,
+    "rows": 2
+  },
+  {
+    "probe": "mentor-failure",
+    "target": "net11.0",
+    "exactMatch": true,
+    "rows": 2
+  }
+]

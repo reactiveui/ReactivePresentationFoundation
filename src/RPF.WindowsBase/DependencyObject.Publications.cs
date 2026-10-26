@@ -39,6 +39,33 @@ public partial class DependencyObject
     private ValuePublicationPhase? BeginOwnedValuePublication(DependencyProperty property, ValuePublicationPhase? phase) =>
         phase is null ? BeginValuePublication(property) : null;
 
+    /// <summary>Separates failed native notification from an already accepted typed storage observer failure.</summary>
+    /// <param name="change">The accepted effective identities.</param>
+    /// <param name="publication">The exact accepting authority.</param>
+    /// <param name="changed">Whether the accepted effective value changed.</param>
+    private void NotifyCommittedEffectiveValue(DependencyPropertyChangedEventArgs change, in ValuePublication publication, bool changed)
+    {
+        try
+        {
+            if (!changed)
+            {
+                NotifyUnchangedSource(change, publication);
+                return;
+            }
+
+            change.Property.GetMetadata(GetType()).PropertyChangedCallback?.Invoke(this, change);
+            if (CanPublishValue(change.Property, publication))
+            {
+                OnPropertyChanged(change);
+            }
+        }
+        catch
+        {
+            publication.Phase?.InheritedPropagation?.RecordNativeFailure();
+            throw;
+        }
+    }
+
     /// <summary>Obsoletes only older matching attempts after an actual accepted mutation.</summary>
     /// <param name="property">The changed identity.</param>
     /// <param name="phase">The accepted effective attempt, or null for a raw source mutation.</param>
@@ -81,6 +108,29 @@ public partial class DependencyObject
             ReferenceEquals(modifier, ReadCurrentValueModifier(property));
     }
 
+    /// <summary>Retains a genuinely accepted higher source when an inherited raw layer changes underneath it.</summary>
+    /// <param name="property">The inherited identity.</param>
+    /// <param name="priority">The raw layer actually changed.</param>
+    /// <param name="preservesHigher">Whether the known higher raw source and accepted modifier remain unchanged.</param>
+    /// <param name="modifier">The exact selected modifier.</param>
+    /// <returns>Whether effective evaluation is needed after the raw admission.</returns>
+    private bool ShouldRefreshLayerValue(DependencyProperty property, ExpressionValuePriority priority, bool preservesHigher, CurrentValueRequest? modifier)
+    {
+        if (DefersHiddenDeferredRefresh(preservesHigher, modifier))
+        {
+            return false;
+        }
+
+        if (priority != ExpressionValuePriority.Inherited || !preservesHigher || !HasInheritedPropagationScope())
+        {
+            return true;
+        }
+
+        // A known higher raw origin excludes fallback lookup and any application provider from this certificate query.
+        var selected = ReadDeferredValueSource(property, ReadCurrentValueOrigin(property));
+        return selected is null || selected.Value.Source != ReadStoredBaseValueSource(property);
+    }
+
     /// <summary>Resolves a refresh only after its transient authority exists.</summary>
     /// <param name="property">The target identity.</param>
     /// <param name="phase">The optional exact animation authority, owned by its caller.</param>
@@ -114,7 +164,30 @@ public partial class DependencyObject
             return reported;
         }
 
+        if (UsesIndirectInheritedStorage(property) || TryReadPromotedInheritedSnapshot(property, out _))
+        {
+            return reported;
+        }
+
         return HasStoredValue(property) ? _properties!.GetValue(property.Storage) : reported;
+    }
+
+    /// <summary>Reads initialized effective history or a live native indirect alias once.</summary>
+    /// <param name="property">The actual publishing identity.</param>
+    /// <returns>The current effective identity before this publication.</returns>
+    private object? ReadCurrentPublicationPreviousValue(DependencyProperty property)
+    {
+        if (ReadImportedDeferredReference(property) is { } imported)
+        {
+            return imported;
+        }
+
+        if (UsesIndirectInheritedStorage(property) || TryReadPromotedInheritedSnapshot(property, out _))
+        {
+            return GetValue(property);
+        }
+
+        return HasStoredValue(property) ? _properties!.GetValue(property.Storage) : GetValue(property);
     }
 
     /// <summary>Preserves a still-owned late raw admission when only its effective attempt became obsolete.</summary>
@@ -168,8 +241,10 @@ public partial class DependencyObject
         }
 
         var actualPrevious = store.GetValue(change.Property.Storage);
+        CaptureInheritedPublicationPrevious(change, publication.Phase);
         var acceptedValue = SelectAcceptedStorageValue(change.Property, change.NewValue, publication.Phase);
         AcceptEffectiveEntry(change.Property, acceptedValue, publication.Phase);
+        var acceptedPublication = publication;
         var changed = false;
         if (publication.Phase is { } acceptingPhase)
         {
@@ -187,6 +262,13 @@ public partial class DependencyObject
                 if (changed)
                 {
                     preparation.RecordChange();
+                }
+
+                // Native context callbacks (including Initialized) observe the accepted owner value.
+                // Equality can reenter, so an obsolete publication must not offer its former child.
+                if (CanPublishValue(change.Property, acceptedPublication))
+                {
+                    SynchronizeFreezableChild(change.Property, acceptedValue);
                 }
 
                 return ReferenceEquals(previous, observerPrevious) ? equal : null;
@@ -354,7 +436,12 @@ public partial class DependencyObject
             return;
         }
 
-        var previous = HasStoredValue(property) ? _properties!.GetValue(property.Storage) : GetValue(property);
+        var previous = ReadCurrentPublicationPreviousValue(property);
+        if (guardParentContext)
+        {
+            previous = ReadInheritedRefreshPreviousValue(property, previous);
+        }
+
         if (!CanPublishValue(property, publication))
         {
             return;
@@ -523,6 +610,27 @@ public partial class DependencyObject
         /// <summary>Gets or sets whether actual acceptance changed an inheritable base source independently of its value.</summary>
         internal bool InheritedSourceChanged { get; set; }
 
+        /// <summary>Gets or sets the actual accepted contribution before this Core write.</summary>
+        internal InheritanceContribution PreviousInheritanceContribution { get; set; }
+
+        /// <summary>Gets or sets the genuine prior effective identity of an inherited publication.</summary>
+        internal object? InheritedPreviousValue { get; set; }
+
+        /// <summary>Gets or sets the accepted new inherited identity for historical descendant delivery.</summary>
+        internal object? InheritedNextValue { get; set; }
+
+        /// <summary>Gets or sets whether this exact phase accepted an inherited effective write.</summary>
+        internal bool HasAcceptedInheritedChange { get; set; }
+
+        /// <summary>Gets or sets independent accepted history for an explicit inherited refresh.</summary>
+        internal InheritedPropagationCertificate? InheritedPropagation { get; set; }
+
+        /// <summary>Gets or sets the exact inherited request revisions captured before actual acceptance.</summary>
+        internal InheritedValueContext InheritedContext { get; set; }
+
+        /// <summary>Gets or sets the actual framework route captured before actual acceptance.</summary>
+        internal DependencyObject? InheritedStructuralParent { get; set; }
+
         /// <summary>Gets whether this main attempt owns an expression source.</summary>
         internal byte ExpressionKind { get; }
 
@@ -549,6 +657,9 @@ public partial class DependencyObject
             PublishedReference = null;
             AnimationIdentity = null;
             AnimationOutput = null;
+            InheritedPropagation = null;
+            InheritedStructuralParent = null;
+            InheritedNextValue = null;
         }
 
         /// <summary>Copies only callback-free source certificate scalars into the transient producer.</summary>

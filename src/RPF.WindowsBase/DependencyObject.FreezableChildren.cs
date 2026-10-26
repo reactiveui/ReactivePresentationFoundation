@@ -22,8 +22,8 @@ public partial class DependencyObject
     }
 
     /// <summary>Establishes ownership before observers can mutate an already committed child.</summary>
-    /// <param name="property">The pending identity.</param>
-    /// <param name="value">The value about to become effective.</param>
+    /// <param name="property">The committed identity.</param>
+    /// <param name="value">The value that has become effective.</param>
     private void SynchronizeFreezableChild(DependencyProperty property, object? value)
     {
         RetireAssignedFactoryDefault(property, value);

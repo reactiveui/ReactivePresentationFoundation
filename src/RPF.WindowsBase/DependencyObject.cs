@@ -692,17 +692,9 @@ public partial class DependencyObject : DispatcherObject
             return pending;
         }
 
-        if (ReadCurrentValueModifier(dp) is { Deferred.Factory: not null } deferred)
-        {
-            return MaterializeDeferredCurrentValue(dp, deferred);
-        }
-
-        if (HasStoredValue(dp))
-        {
-            return _properties!.GetValue(dp.Storage);
-        }
-
-        return TryGetDefaultStyleValue(dp, out var value) ? value : ResolveFallbackValue(dp);
+        return ReadCurrentValueModifier(dp) is { Deferred.Factory: not null } deferred
+            ? MaterializeDeferredCurrentValue(dp, deferred)
+            : ReadStoredOrInheritedParentValue(dp);
     }
 
     /// <summary>Assigns an ordinary local value through the optional RPF extension hook.</summary>
@@ -1140,6 +1132,11 @@ public partial class DependencyObject : DispatcherObject
         }
 
         var previous = ReadPublicationPreviousValue(property, ReadCurrentAssignmentPreviousValue(property));
+        if (guardParentContext)
+        {
+            previous = ReadInheritedRefreshPreviousValue(property, previous);
+        }
+
         if (!CanCommitLayerValue(property, guardParentContext, context))
         {
             return;
@@ -1148,11 +1145,12 @@ public partial class DependencyObject : DispatcherObject
         var selectedOrigin = ReadCurrentValueOrigin(property);
         var selectedModifier = ReadCurrentValueModifier(property);
         StoreLayerValue(ref layer, property, value, priority, styleSource.RetainsBase ? styleSource.Source : BaseValueSourceInternal.Style);
+        RecordInheritedLayerSource(property, priority);
         RetireCurrentValueSource(property, priority, source);
         RebaseCurrentValueSource(property, priority, source);
         var preservesHigher = PreservesSelectedHigherSource(property, priority, selectedOrigin, selectedModifier);
         InvalidateOlderValuePublications(property, priority: priority, preservesHigherExpression: preservesHigher);
-        if (DefersHiddenDeferredRefresh(preservesHigher, selectedModifier))
+        if (!ShouldRefreshLayerValue(property, priority, preservesHigher, selectedModifier))
         {
             return;
         }
@@ -1254,6 +1252,7 @@ public partial class DependencyObject : DispatcherObject
         var selectedModifier = ReadCurrentValueModifier(property);
         if (!RemoveStoredLayerValue(layer, property))
         {
+            RefreshMissingInheritedLayer(property, guardParentContext, context);
             return;
         }
 
@@ -1266,7 +1265,7 @@ public partial class DependencyObject : DispatcherObject
             InvalidateInheritedValueRequest(property);
         }
 
-        if (DefersHiddenDeferredRefresh(preservesHigher, selectedModifier))
+        if (!ShouldRefreshLayerValue(property, priority, preservesHigher, selectedModifier))
         {
             return;
         }
@@ -1387,12 +1386,6 @@ public partial class DependencyObject : DispatcherObject
             return;
         }
 
-        SynchronizeFreezableChild(change.Property, change.NewValue);
-        if (!CanPublishValue(change.Property, publication))
-        {
-            return;
-        }
-
         if (publication.Expression is not null)
         {
             CommitExpressionBase(change.Property, expressionBase, publication.Expression, template, publication.Source, publication.Phase);
@@ -1403,20 +1396,8 @@ public partial class DependencyObject : DispatcherObject
             EnterPropertyCommit(change, publicationScope);
         }
 
-        if (!CommitEffectiveStorage(change, publication, preparation, ref committed))
-        {
-            NotifyUnchangedSource(change, publication);
-            return;
-        }
-
-        change.Property.GetMetadata(GetType()).PropertyChangedCallback?.Invoke(this, change);
-
-        if (!CanPublishValue(change.Property, publication))
-        {
-            return;
-        }
-
-        OnPropertyChanged(change);
+        var changed = CommitEffectiveStorage(change, publication, preparation, ref committed);
+        NotifyCommittedEffectiveValue(change, publication, changed);
     }
 
     /// <summary>Completes child ownership and scope cleanup while preserving the first failure.</summary>

@@ -275,7 +275,7 @@ public partial class FrameworkElement : IParentContext, IVisualParentContext
             }
         }
 
-        return null;
+        return GetFrameworkParent(this);
     }
 
     /// <summary>Publishes only the still-current committed logical transition.</summary>
@@ -346,6 +346,7 @@ public partial class FrameworkElement : IParentContext, IVisualParentContext
     /// <summary>Refreshes one admitted tree-change route without replacing its active walker context.</summary>
     private void RefreshContextInheritanceCore()
     {
+        using var inheritedRoute = BeginInheritedParentContextRefresh();
         var logicalVersion = _logicalOwnership?.Version ?? 0;
         var visualVersion = ParentChangeVersion;
         var properties = GetInheritedPropertySnapshot();
@@ -570,6 +571,7 @@ public partial class FrameworkElement : IParentContext, IVisualParentContext
             {
                 try
                 {
+                    using var inheritedRefresh = BeginInheritedChildRefresh(entry.Element, property);
                     if (entry.Element is FrameworkElement element)
                     {
                         element.RefreshInheritedProperty(property);
@@ -721,6 +723,12 @@ public partial class FrameworkElement : IParentContext, IVisualParentContext
     /// <summary>Holds no derived membership and allocates only for actual parenting or context caching.</summary>
     private sealed class LogicalOwnershipState
     {
+        /// <summary>Gets or sets inherited-value listeners only for framework sources with mentees.</summary>
+        internal EventHandler<DependencyPropertyChangedEventArgs>? MentorValueChanged { get; set; }
+
+        /// <summary>Gets or sets resource ancestry listeners only for framework sources with mentees.</summary>
+        internal EventHandler? MentorResourcesChanged { get; set; }
+
         /// <summary>Gets or sets the actual logical parent.</summary>
         internal DependencyObject? Parent { get; set; }
 

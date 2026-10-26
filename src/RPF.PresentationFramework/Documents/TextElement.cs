@@ -223,6 +223,8 @@ public abstract partial class TextElement : FrameworkContentElement
     /// <summary>Refreshes default style values after the owning editor's state changes.</summary>
     internal void RefreshDocumentPresentation()
     {
+        using var inheritedRoute = BeginInheritedParentContextRefresh();
+        using var propagation = BeginInheritedPropagationScope();
         _inheritanceRefreshDepth++;
         var previousDepth = _derivedPropertyChangeDepth;
         _derivedPropertyChangeDepth = _propertyChangeDepth + 1;
@@ -232,14 +234,15 @@ public abstract partial class TextElement : FrameworkContentElement
             RefreshOwnPresentation();
             foreach (var property in FormattingProperties)
             {
-                if (HasEffectiveValueStorage(property) && property.GetMetadata(GetType()) is FrameworkPropertyMetadata { Inherits: true })
+                if (CanRefreshInheritedProperty(property) && property.GetMetadata(GetType()) is FrameworkPropertyMetadata { Inherits: true })
                 {
-                    RefreshInheritedEffectiveValue(property);
+                    RefreshContentInheritedValue(property);
                 }
             }
         }
         catch (Exception exception)
         {
+            propagation.StopUnacceptedValues();
             failure = Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(exception);
         }
         finally
@@ -267,6 +270,8 @@ public abstract partial class TextElement : FrameworkContentElement
     /// <summary>Publishes an editing ownership phase and stops at the first failed observer.</summary>
     internal void PublishEditingInheritance()
     {
+        using var inheritedRoute = BeginInheritedParentContextRefresh();
+        using var propagation = BeginInheritedPropagationScope();
         _inheritanceRefreshDepth++;
         var previousDepth = _derivedPropertyChangeDepth;
         _derivedPropertyChangeDepth = _propertyChangeDepth + 1;
@@ -277,7 +282,7 @@ public abstract partial class TextElement : FrameworkContentElement
             {
                 if (property.GetMetadata(GetType()) is FrameworkPropertyMetadata { Inherits: true })
                 {
-                    RefreshInheritedEffectiveValue(property);
+                    RefreshContentInheritedValue(property);
                 }
             }
         }
@@ -289,6 +294,7 @@ public abstract partial class TextElement : FrameworkContentElement
 
         foreach (var child in Children)
         {
+            using var inheritedRefresh = BeginInheritedChildRefresh(child, null);
             child.PublishEditingInheritance();
         }
     }
@@ -297,6 +303,13 @@ public abstract partial class TextElement : FrameworkContentElement
     /// <param name="property">The inherited property identity.</param>
     internal override void RefreshInheritedProperty(DependencyProperty property)
     {
+        if (!CanRefreshInheritedProperty(property))
+        {
+            return;
+        }
+
+        using var propagation = BeginInheritedPropagationScope();
+        SynchronizeInheritedParentRoute();
         _inheritanceRefreshDepth++;
         var previousDepth = _derivedPropertyChangeDepth;
         _derivedPropertyChangeDepth = _propertyChangeDepth + 1;
@@ -307,13 +320,14 @@ public abstract partial class TextElement : FrameworkContentElement
             {
                 base.RefreshInheritedProperty(property);
             }
-            else if (HasEffectiveValueStorage(property))
+            else
             {
-                RefreshInheritedEffectiveValue(property);
+                RefreshContentInheritedValue(property);
             }
         }
         catch (Exception exception)
         {
+            propagation.StopUnacceptedValues();
             failure = Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(exception);
         }
         finally
@@ -322,7 +336,7 @@ public abstract partial class TextElement : FrameworkContentElement
             _derivedPropertyChangeDepth = previousDepth;
         }
 
-        if (IsFormattingProperty(property))
+        if (IsFormattingProperty(property) && propagation.CanPropagate(property))
         {
             RefreshChildrenPreservingFailure(property, ref failure);
         }
@@ -446,7 +460,7 @@ public abstract partial class TextElement : FrameworkContentElement
         ArgumentNullException.ThrowIfNull(dp);
         VerifyAccess();
         RefreshContentStyle();
-        if (!IsFormattingProperty(dp) || HasValueAboveInheritance(dp) || HasEffectiveValueStorage(dp))
+        if (!IsFormattingProperty(dp) || HasValueAboveInheritance(dp) || HasEffectiveValueStorage(dp) || HasPromotedInheritedValue(dp))
         {
             return base.GetValueCore(dp);
         }
@@ -457,22 +471,6 @@ public abstract partial class TextElement : FrameworkContentElement
     /// <summary>Refreshes this element's context-dependent default style values.</summary>
     protected virtual void RefreshOwnPresentation()
     {
-    }
-
-    /// <inheritdoc/>
-    /// <param name="dependencyProperty">The property identity.</param>
-    /// <returns>The current inherited formatting or metadata default.</returns>
-    protected override object? ResolveFallbackValue(DependencyProperty dependencyProperty)
-    {
-        var formattingParent = Parent ?? (PhysicalParent is null ? RootDocument?.FormattingOwner : null);
-        if (dependencyProperty.GetMetadata(GetType()) is FrameworkPropertyMetadata { Inherits: true } &&
-            formattingParent is DependencyObject parent && parent.TryReadInheritedValue(dependencyProperty, out var value))
-        {
-            StageResolvedValueSource(dependencyProperty, BaseValueSourceInternal.Inherited);
-            return value;
-        }
-
-        return base.ResolveFallbackValue(dependencyProperty);
     }
 
     /// <inheritdoc/>
@@ -521,7 +519,8 @@ public abstract partial class TextElement : FrameworkContentElement
     {
         try
         {
-            if (_inheritanceRefreshDepth == 0 && args.Property.GetMetadata(GetType()) is FrameworkPropertyMetadata { Inherits: true })
+            if ((_inheritanceRefreshDepth == 0 || _propertyChangeDepth != _derivedPropertyChangeDepth) &&
+                CanPropagateCurrentInheritedValue(args.Property) && args.Property.GetMetadata(GetType()) is FrameworkPropertyMetadata { Inherits: true })
             {
                 RefreshChildren(args.Property);
             }
@@ -566,7 +565,7 @@ public abstract partial class TextElement : FrameworkContentElement
     protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs e)
     {
         base.OnPropertyChanged(e);
-        if (_propertyChangeDepth == _derivedPropertyChangeDepth)
+        if (!e.IsValueChange || _propertyChangeDepth == _derivedPropertyChangeDepth)
         {
             return;
         }
@@ -622,10 +621,12 @@ public abstract partial class TextElement : FrameworkContentElement
             {
                 if (property is null)
                 {
+                    using var inheritedRefresh = BeginInheritedChildRefresh(child, null);
                     child.RefreshDocumentPresentation();
                 }
                 else
                 {
+                    using var inheritedRefresh = BeginInheritedChildRefresh(child, property);
                     child.RefreshInheritedProperty(property);
                 }
             }
