@@ -40,7 +40,7 @@ assert p['user'] == {'name': 'rpf', 'uid': 1000, 'gid': 1000, 'home': '/home/rpf
 assert p['dotnet']['root'] == '/opt/rpf/dotnet'
 assert p['environment'] == {'processorCount': 2, 'nativeFileDialogs': True, 'compositor': 'kwin'}
 assert re.fullmatch(r'[a-z0-9-]+', p['id'])
-assert p['dotnet']['sdk']['version'] == '11.0.100-rc.2.26504.105'
+assert p['dotnet']['sdk']['version'] == '11.0.100-rc.3.26522.148'
 assert {(r['framework'], r['version']) for r in p['dotnet']['runtimes']} == {
     ('Microsoft.NETCore.App', '10.0.13'), ('Microsoft.AspNetCore.App', '10.0.13')}
 for item in [*p['dotnet']['runtimes'], p['dotnet']['sdk']]:
