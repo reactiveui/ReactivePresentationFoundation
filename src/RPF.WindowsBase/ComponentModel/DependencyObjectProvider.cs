@@ -28,8 +28,11 @@ internal sealed partial class DependencyObjectProvider : TypeDescriptionProvider
         new Description(base.GetTypeDescriptor(objectType, instance), objectType, instance);
 
     /// <inheritdoc/>
-    public override ICustomTypeDescriptor GetExtendedTypeDescriptor(object instance) =>
-        new APCustomTypeDescriptor(base.GetExtendedTypeDescriptor(instance), instance);
+    public override ICustomTypeDescriptor GetExtendedTypeDescriptor(object instance)
+    {
+        var descriptor = base.GetExtendedTypeDescriptor(instance);
+        return instance is null or Type ? descriptor : new APCustomTypeDescriptor(descriptor, instance);
+    }
 
     /// <summary>Invalidates framework wrapper identities after component metadata refresh.</summary>
     internal static void ClearCache()

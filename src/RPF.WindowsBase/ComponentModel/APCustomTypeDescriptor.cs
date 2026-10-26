@@ -68,7 +68,13 @@ internal sealed class APCustomTypeDescriptor : ICustomTypeDescriptor
     public string GetComponentName() => _parent.GetComponentName();
 
     /// <inheritdoc/>
-    public TypeConverter GetConverter() => _parent.GetConverter();
+    public TypeConverter GetConverter()
+    {
+        var converter = _parent.GetConverter();
+
+        // Native WPF deliberately dereferences a null parent result, preserving NullReferenceException.
+        return converter!.GetType().IsPublic ? converter : null;
+    }
 
     /// <inheritdoc/>
     public EventDescriptor GetDefaultEvent() => _parent.GetDefaultEvent();
