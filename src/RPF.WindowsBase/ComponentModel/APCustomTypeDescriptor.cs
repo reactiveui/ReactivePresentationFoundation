@@ -42,20 +42,13 @@ internal sealed class APCustomTypeDescriptor : ICustomTypeDescriptor
         var objectType = _instance.GetType();
         foreach (var property in DependencyProperty.CaptureRegisteredProperties())
         {
-            if (DependencyPropertyDescriptor.IsDirectProperty(property, objectType))
+            if (filter == PropertyFilterOptions.SetValues && !_instance.ContainsDescriptorValue(property))
             {
                 continue;
             }
 
-            var getter = DependencyPropertyDescriptor.FindAttachedGetter(property);
-            if (getter is null && !DependencyPropertyDescriptor.HasPublicOwnerProperty(property))
-            {
-                continue;
-            }
-
-            var include = getter is not null
-                ? IncludeAttached(property, filter)
-                : (filter & PropertyFilterOptions.SetValues) != 0 && _instance.ContainsDescriptorValue(property);
+            var kind = DependencyObjectProvider.GetKind(property, objectType);
+            var include = IncludeProperty(property, kind, filter);
             if (include)
             {
                 properties.Add(DependencyObjectProvider.GetAttachedDescriptor(property, objectType));
@@ -94,6 +87,23 @@ internal sealed class APCustomTypeDescriptor : ICustomTypeDescriptor
 
     /// <inheritdoc/>
     public object GetPropertyOwner(PropertyDescriptor pd) => _parent.GetPropertyOwner(pd);
+
+    /// <summary>Applies native attached categories or the local-only exposure of non-attached public registrations.</summary>
+    /// <param name="property">The registration.</param>
+    /// <param name="kind">Its stable lazy classification.</param>
+    /// <param name="filter">The requested categories.</param>
+    /// <returns>Whether this registration belongs in the extended view.</returns>
+    private bool IncludeProperty(DependencyProperty property, DependencyObjectProvider.PropertyKind kind, PropertyFilterOptions filter)
+    {
+        if (filter == PropertyFilterOptions.SetValues)
+        {
+            return !kind.IsDirect && !kind.IsInternal;
+        }
+
+        return kind.IsAttached
+            ? IncludeAttached(property, filter)
+            : (filter & PropertyFilterOptions.SetValues) != 0 && _instance.ContainsDescriptorValue(property) && !kind.IsDirect && !kind.IsInternal;
+    }
 
     /// <summary>Combines validity and set-state categories as native unions without reading property values.</summary>
     /// <param name="property">The attached registration.</param>

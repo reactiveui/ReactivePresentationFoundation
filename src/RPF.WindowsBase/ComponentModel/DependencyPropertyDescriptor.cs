@@ -151,15 +151,13 @@ public sealed class DependencyPropertyDescriptor : PropertyDescriptor
         ArgumentNullException.ThrowIfNull(dependencyProperty);
         ArgumentNullException.ThrowIfNull(targetType);
         ValidateTarget(targetType);
-        if (IsDirectProperty(dependencyProperty, targetType))
+        var kind = MS.Internal.ComponentModel.DependencyObjectProvider.GetKind(dependencyProperty, targetType);
+        if (kind.IsDirect)
         {
             return GetDirect(dependencyProperty, targetType, false);
         }
 
-        return GetAttachedAccessor(dependencyProperty, false) is null &&
-            !HasPublicOwnerProperty(dependencyProperty)
-            ? null
-            : GetAttached(dependencyProperty, targetType);
+        return kind.IsInternal ? null : GetAttached(dependencyProperty, targetType);
     }
 
     /// <summary>Finds a descriptor by its registered owner and name.</summary>
@@ -387,8 +385,21 @@ public sealed class DependencyPropertyDescriptor : PropertyDescriptor
     /// <returns>The shared descriptor identity cache.</returns>
     private static Dictionary<object, DependencyPropertyDescriptor> CreateCache()
     {
-        TypeDescriptor.Refreshed += static _ => ClearCache();
+        TypeDescriptor.Refreshed += OnTypeDescriptorRefreshed;
         return [with(comparer: ReferenceEqualityComparer.Instance)];
+    }
+
+    /// <summary>Separates actual type metadata refreshes from ordinary DP metadata changes.</summary>
+    /// <param name="args">The component metadata refresh.</param>
+    private static void OnTypeDescriptorRefreshed(RefreshEventArgs args)
+    {
+        ClearCache();
+        if (args.TypeChanged is not { } type || !typeof(DependencyObject).IsAssignableFrom(type))
+        {
+            return;
+        }
+
+        MS.Internal.ComponentModel.DependencyObjectProvider.ClearKinds();
     }
 
     /// <summary>Validates that the requested component supports dependency properties.</summary>
