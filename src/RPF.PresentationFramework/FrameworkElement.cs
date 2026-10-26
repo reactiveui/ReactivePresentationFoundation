@@ -74,6 +74,9 @@ public partial class FrameworkElement : UIElement
     /// <summary>Reuses the style inheritance validation path.</summary>
     private readonly HashSet<Style> _styleTraversal = [with(comparer: ReferenceEqualityComparer.Instance)];
 
+    /// <summary>Retains theme setters not displaced by an application style, including equal-valued replacements.</summary>
+    private HashSet<DependencyProperty>? _themeStyleProperties;
+
     /// <summary>Prevents recursive resource refresh.</summary>
     private bool _refreshingResources;
 
@@ -1125,14 +1128,10 @@ public partial class FrameworkElement : UIElement
             }
 
             var styleIsLocal = HasLocalValue(StyleProperty);
-            _styleSetterValues.Clear();
-            _styleTriggerValues.Clear();
-            _styleTraversal.Clear();
-            Controls.DefaultControlStyle.CollectValues(GetType(), _styleTraversal, _styleSetterValues);
-            style?.CollectValues(GetType(), _styleTraversal, _styleSetterValues);
+            CollectStyleSetterValues(style);
             ObserveStyle(style, ref failure);
             _triggerEvaluator?.CollectValues(_styleTriggerValues);
-            SetStyleValue(StyleProperty, style);
+            PublishSelectedStyle(style, styleIsLocal);
             ApplyStyleValues(_styleSetterValues, _styledProperties, false);
             ApplyStyleValues(_styleTriggerValues, _triggeredProperties, true);
             var completed = RefreshResourceReferences(ref canCache);
@@ -1231,6 +1230,37 @@ public partial class FrameworkElement : UIElement
         _observedStyle = style;
     }
 
+    /// <summary>Collects the selected setters while retaining the theme identities displaced by application definitions.</summary>
+    /// <param name="style">The selected application style.</param>
+    private void CollectStyleSetterValues(Style? style)
+    {
+        _styleSetterValues.Clear();
+        _themeStyleProperties?.Clear();
+        _styleTriggerValues.Clear();
+        _styleTraversal.Clear();
+        Controls.DefaultControlStyle.CollectValues(GetType(), _styleTraversal, _styleSetterValues);
+        if (_styleSetterValues.Count > 0)
+        {
+            (_themeStyleProperties ??= []).UnionWith(_styleSetterValues.Keys);
+        }
+
+        style?.CollectValues(GetType(), _styleTraversal, _styleSetterValues, _themeStyleProperties);
+    }
+
+    /// <summary>Publishes actual implicit styles without manufacturing an assignment for a miss or null entry.</summary>
+    /// <param name="style">The selected style.</param>
+    /// <param name="styleIsLocal">Whether an explicit local assignment owns the public style.</param>
+    private void PublishSelectedStyle(Style? style, bool styleIsLocal)
+    {
+        if (!styleIsLocal && style is null)
+        {
+            ClearStyleValue(StyleProperty);
+            return;
+        }
+
+        SetStyleValue(StyleProperty, style, styleIsLocal ? BaseValueSourceInternal.Style : BaseValueSourceInternal.ImplicitReference);
+    }
+
     /// <summary>Updates one style precedence layer and restores inactive values.</summary>
     /// <param name="values">The selected values.</param>
     /// <param name="applied">The previous property identities.</param>
@@ -1263,7 +1293,7 @@ public partial class FrameworkElement : UIElement
             }
             else
             {
-                SetStyleValue(item.Key, item.Value);
+                SetStyleValue(item.Key, item.Value, _themeStyleProperties?.Contains(item.Key) == true ? BaseValueSourceInternal.ThemeStyle : BaseValueSourceInternal.Style);
             }
 
             _ = applied.Add(item.Key);

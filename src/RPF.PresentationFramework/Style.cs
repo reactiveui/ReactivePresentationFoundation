@@ -161,7 +161,8 @@ public partial class Style : Threading.DispatcherObject
     /// <param name = "elementType">The element type.</param>
     /// <param name = "visited">The current inheritance path.</param>
     /// <param name = "values">The effective setter values.</param>
-    internal void CollectValues(Type elementType, HashSet<Style> visited, Dictionary<DependencyProperty, object?> values)
+    /// <param name="themeProperties">Theme setters displaced by this application style.</param>
+    internal void CollectValues(Type elementType, HashSet<Style> visited, Dictionary<DependencyProperty, object?> values, HashSet<DependencyProperty>? themeProperties = null)
     {
         VerifyAccess();
         Seal();
@@ -171,10 +172,11 @@ public partial class Style : Threading.DispatcherObject
         }
 
         ValidateTarget(elementType);
-        BasedOn?.CollectValues(elementType, visited, values);
+        BasedOn?.CollectValues(elementType, visited, values, themeProperties);
         foreach (var setter in Setters)
         {
             AddSetterValue(setter, values);
+            _ = themeProperties?.Remove(((Setter)setter).Property!);
         }
 
         foreach (var trigger in Triggers)

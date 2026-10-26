@@ -195,16 +195,16 @@ public sealed partial class FrameworkContentElementImplicitStyleTests
         await Assert.That(result.restored).IsTrue();
     }
 
-    /// <summary>A missing key reveals metadata while a found null suppresses that default.</summary>
+    /// <summary>Missing and null implicit resources retain the native metadata style default.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    public async Task MissingResourceUsesMetadataButFoundNullSuppressesIt()
+    public async Task MissingResourceAndFoundNullRetainMetadataStyle()
     {
         var content = new MetadataContent();
         await Assert.That(ReferenceEquals(content.Style, MetadataContent.DefaultStyle)).IsTrue();
         content.Resources[typeof(MetadataContent)] = null!;
-        await Assert.That(content.Style).IsNull();
-        await Assert.That(content.GetValue(FrameworkContentElement.StyleProperty)).IsNull();
+        await Assert.That(ReferenceEquals(content.Style, MetadataContent.DefaultStyle)).IsTrue();
+        await Assert.That(ReferenceEquals(content.GetValue(FrameworkContentElement.StyleProperty), MetadataContent.DefaultStyle)).IsTrue();
         content.Resources.Remove(typeof(MetadataContent));
         await Assert.That(ReferenceEquals(content.Style, MetadataContent.DefaultStyle)).IsTrue();
     }
@@ -369,7 +369,7 @@ public sealed partial class FrameworkContentElementImplicitStyleTests
     /// <summary>Provides a nonnull Style metadata default for missing versus found-null tests.</summary>
     private sealed class MetadataContent : FrameworkContentElement
     {
-        /// <summary>The style returned only when implicit lookup misses.</summary>
+        /// <summary>The metadata style retained when implicit lookup misses or returns null.</summary>
         internal static readonly Style DefaultStyle = new(typeof(MetadataContent));
 
         /// <summary>Installs the derived metadata before instances are created.</summary>

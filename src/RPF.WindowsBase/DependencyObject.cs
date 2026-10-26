@@ -1093,13 +1093,15 @@ public partial class DependencyObject : DispatcherObject
     /// <param name="priority">The assigned layer's priority.</param>
     /// <param name="guardParentContext">Whether this is a parent-dependent assignment.</param>
     /// <param name="context">The reserved ancestor request.</param>
+    /// <param name="styleSource">The certified producer when writing the style layer.</param>
     private void SetLayerValue(
         ref Dictionary<DependencyProperty, object?>? layer,
         DependencyProperty property,
         object? value,
         ExpressionValuePriority priority,
         bool guardParentContext = false,
-        InheritedValueContext context = default)
+        InheritedValueContext context = default,
+        BaseValueSourceInternal styleSource = BaseValueSourceInternal.Style)
     {
         if (!ValidateLayerValue(property, value, guardParentContext, context, out var source))
         {
@@ -1126,7 +1128,7 @@ public partial class DependencyObject : DispatcherObject
 
         var selectedOrigin = ReadCurrentValueOrigin(property);
         var selectedModifier = ReadCurrentValueModifier(property);
-        (layer ??= [])[property] = value;
+        StoreLayerValue(ref layer, property, value, priority, styleSource);
         RetireCurrentValueSource(property, priority, source);
         RebaseCurrentValueSource(property, priority, source);
         var preservesHigher = PreservesSelectedHigherSource(property, priority, selectedOrigin, selectedModifier);
@@ -1231,7 +1233,7 @@ public partial class DependencyObject : DispatcherObject
 
         var selectedOrigin = ReadCurrentValueOrigin(property);
         var selectedModifier = ReadCurrentValueModifier(property);
-        if (layer?.Remove(property) != true)
+        if (!RemoveStoredLayerValue(layer, property))
         {
             return;
         }

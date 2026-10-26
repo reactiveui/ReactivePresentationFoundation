@@ -207,13 +207,13 @@ public partial class FrameworkContentElement
     /// <param name="found">Whether the exact type key was found.</param>
     private void PublishImplicitContentStyle(object? selected, bool found)
     {
-        if (!found)
+        if (!found || selected is null)
         {
             ClearStyleValue(StyleProperty);
         }
-        else if (!ReferenceEquals(ReadExplicitContentStyle(), selected))
+        else if (!ReferenceEquals(ReadExplicitContentStyle(), selected) || ReadStoredStyleValueSource(StyleProperty) != BaseValueSourceInternal.ImplicitReference)
         {
-            SetStyleValue(StyleProperty, selected);
+            SetStyleValue(StyleProperty, selected, BaseValueSourceInternal.ImplicitReference);
         }
     }
 }

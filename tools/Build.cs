@@ -813,7 +813,7 @@ namespace RPF.Tools
         /// <returns>A task that completes when the operation finishes.</returns>
         private async Task VerifySamples()
         {
-            await Run(DotNet, ["run", ProjectOption, "samples/ReactiveFrame", "-c", ReleaseConfiguration, "--", Full("artifacts/reactive-frame.png")]);
+            await Run(DotNet, ["run", ProjectOption, "samples/ReactiveFrame", "-c", ReleaseConfiguration, DisableBuildServers, "--", Full("artifacts/reactive-frame.png")]);
             await Run(DotNet, [BuildCommand, "samples/WpfSdkSwitch/WpfSdkSwitch.csproj", "-c", ReleaseConfiguration, DisableBuildServers]);
             await VerifyBinaryContracts();
             await VerifyGuideLibrary();
