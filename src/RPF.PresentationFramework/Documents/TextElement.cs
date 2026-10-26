@@ -465,9 +465,9 @@ public abstract partial class TextElement : FrameworkContentElement
     protected override object? ResolveFallbackValue(DependencyProperty dependencyProperty)
     {
         var formattingParent = Parent ?? (PhysicalParent is null ? RootDocument?.FormattingOwner : null);
-        if (dependencyProperty.GetMetadata(GetType()) is FrameworkPropertyMetadata { Inherits: true } && formattingParent is DependencyObject parent)
+        if (dependencyProperty.GetMetadata(GetType()) is FrameworkPropertyMetadata { Inherits: true } &&
+            formattingParent is DependencyObject parent && parent.TryReadInheritedValue(dependencyProperty, out var value))
         {
-            var value = parent.GetValue(dependencyProperty);
             StageResolvedValueSource(dependencyProperty, BaseValueSourceInternal.Inherited);
             return value;
         }

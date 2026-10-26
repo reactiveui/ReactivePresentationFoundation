@@ -51,6 +51,9 @@ public partial class FrameworkContentElement
     /// <inheritdoc/>
     internal override bool HasFrameworkInheritanceParent => GetContentContextParent() is not null;
 
+    /// <inheritdoc/>
+    internal override DependencyObject? ValueSourceInheritanceParent => GetContentContextParent();
+
     /// <summary>Finds the actual logical source, including existing document fallback contexts.</summary>
     /// <returns>The effective framework context owner.</returns>
     internal virtual DependencyObject? GetContentContextParent() => Parent;
@@ -80,10 +83,17 @@ public partial class FrameworkContentElement
             }
             else
             {
-                var value = parent.GetValue(property);
+                var contributes = parent.TryReadInheritedValue(property, out var value);
                 if (IsInheritedValueSourceCurrent(property, context) && ReferenceEquals(GetContentContextParent(), parent))
                 {
-                    SetInheritedValue(property, value, context);
+                    if (contributes)
+                    {
+                        SetInheritedValue(property, value, context);
+                    }
+                    else
+                    {
+                        ClearInheritedValue(property, context);
+                    }
                 }
             }
         }
@@ -189,14 +199,26 @@ public partial class FrameworkContentElement
     /// <returns>The actual ancestor value or metadata default.</returns>
     protected override object? ResolveFallbackValue(DependencyProperty dependencyProperty)
     {
-        if (dependencyProperty.GetMetadata(GetType()) is FrameworkPropertyMetadata { Inherits: true } && GetContentContextParent() is { } parent)
+        if (dependencyProperty.GetMetadata(GetType()) is FrameworkPropertyMetadata { Inherits: true } &&
+            GetContentContextParent() is { } parent && parent.TryReadInheritedValue(dependencyProperty, out var value))
         {
-            var value = parent.GetValue(dependencyProperty);
             StageResolvedValueSource(dependencyProperty, BaseValueSourceInternal.Inherited);
             return value;
         }
 
         return base.ResolveFallbackValue(dependencyProperty);
+    }
+
+    /// <inheritdoc/>
+    protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs e)
+    {
+        base.OnPropertyChanged(e);
+        if (e.IsValueChange || e.Property.GetMetadata(GetType()) is not FrameworkPropertyMetadata { Inherits: true })
+        {
+            return;
+        }
+
+        RefreshContentContextChildren(e.Property);
     }
 
     /// <inheritdoc/>

@@ -714,12 +714,15 @@ public partial class FrameworkElement : UIElement
             UpdateAttachedNameScopeSubscription();
         }
 
-        InvalidatePropertyLayout(e.Property);
+        if (e.IsValueChange)
+        {
+            InvalidatePropertyLayout(e.Property);
+        }
 
         if (e.Property.GetMetadata(GetType()) is FrameworkPropertyMetadata { Inherits: true })
         {
             TrackInheritedProperty(e.Property);
-            if (!ReferenceEquals(e.Property, DataContextProperty))
+            if (!ReferenceEquals(e.Property, DataContextProperty) || !e.IsValueChange)
             {
                 RefreshContextChildren(e.Property);
             }
@@ -858,10 +861,17 @@ public partial class FrameworkElement : UIElement
         var context = BeginInheritedValueUpdate(property);
         if (GetInheritanceParent() is { } parent)
         {
-            var value = parent.GetValue(property);
+            var contributes = parent.TryReadInheritedValue(property, out var value);
             if (IsInheritedValueSourceCurrent(property, context) && ReferenceEquals(GetInheritanceParent(), parent))
             {
-                SetInheritedValue(property, value, context);
+                if (contributes)
+                {
+                    SetInheritedValue(property, value, context);
+                }
+                else
+                {
+                    ClearInheritedValue(property, context);
+                }
             }
         }
         else

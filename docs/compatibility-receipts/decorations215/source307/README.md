@@ -111,6 +111,12 @@ coverage. Exact build/test logs and raw reports remain under
 
 ## Remaining acceptance
 
+Source308 supplies a fresh native correction to the earlier Freezable mentor
+assumption: a direct Freezable property retains its own metadata default, while
+bindings can use the mentor's context. Its fixture replaces that RPF-specific
+expectation and preserves the frozen source-copy control using the native
+Default source. See `../source308/README.md` for retained native observations.
+
 No public `DependencyPropertyHelper` methods are added yet. Uninitialized source
 inspection, actual ancestor-default contribution versus inherited raw caches,
 physical and descriptor-backed values, additional inherited modifier/callback

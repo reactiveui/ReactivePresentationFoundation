@@ -10,6 +10,82 @@ public partial class DependencyObject
     [ThreadStatic]
     private static ValuePublicationPhase? _activeSourceResolution;
 
+    /// <summary>Describes whether an ancestor has a real property contribution, rather than only metadata defaults.</summary>
+    internal enum InheritanceContribution
+    {
+        /// <summary>No effective contribution exists for this identity.</summary>
+        Absent,
+
+        /// <summary>An actual base or modified default contributes.</summary>
+        Present,
+
+        /// <summary>An extension stored a value without certifying its producer.</summary>
+        Unknown,
+    }
+
+    /// <summary>Gets the trusted framework route used only when this owner has no accepted property entry.</summary>
+    internal virtual DependencyObject? ValueSourceInheritanceParent => null;
+
+    /// <summary>Reads accepted or structural uncached source identity without evaluating a value provider.</summary>
+    /// <param name="property">The property identity.</param>
+    /// <param name="modifiers">Only this owner's accepted modifiers, never the ancestor's modifiers.</param>
+    /// <returns>The certified source, a structural default/inherited source, or unknown for an uncertified stored value.</returns>
+    internal BaseValueSourceInternal ReadValueSource(
+        DependencyProperty property,
+        out (bool IsExpression, bool IsAnimated, bool IsCoerced, bool IsCurrent) modifiers)
+    {
+        if (TryReadAcceptedValueSource(property, out var source, out modifiers))
+        {
+            return source;
+        }
+
+        if (HasUnclassifiedStoredValue(property))
+        {
+            return BaseValueSourceInternal.Unknown;
+        }
+
+        return property.GetMetadata(GetType()).IsInherited && ValueSourceInheritanceParent is { } parent
+            ? parent.ReadInheritanceContribution(property) switch
+            {
+                InheritanceContribution.Present => BaseValueSourceInternal.Inherited,
+                InheritanceContribution.Absent => BaseValueSourceInternal.Default,
+                _ => BaseValueSourceInternal.Unknown,
+            }
+            : BaseValueSourceInternal.Default;
+    }
+
+    /// <summary>Distinguishes actual ancestor contributions from initialized metadata defaults and uncertified providers.</summary>
+    /// <param name="property">The inherited identity.</param>
+    /// <returns>The structural contribution state, independent of equality with any default.</returns>
+    internal InheritanceContribution ReadInheritanceContribution(DependencyProperty property)
+    {
+        var source = ReadValueSource(property, out var modifiers);
+        if (source == BaseValueSourceInternal.Unknown)
+        {
+            return InheritanceContribution.Unknown;
+        }
+
+        return source != BaseValueSourceInternal.Default || modifiers.IsExpression || modifiers.IsAnimated || modifiers.IsCoerced || modifiers.IsCurrent
+            ? InheritanceContribution.Present
+            : InheritanceContribution.Absent;
+    }
+
+    /// <summary>Evaluates an actual ancestor contribution during normal resolution, never an absent metadata default.</summary>
+    /// <param name="property">The inherited identity.</param>
+    /// <param name="value">The ancestor value from the one normal getter evaluation.</param>
+    /// <returns>Whether a contribution remains after that callback-capable read.</returns>
+    internal bool TryReadInheritedValue(DependencyProperty property, out object? value)
+    {
+        value = null;
+        if (ReadInheritanceContribution(property) == InheritanceContribution.Absent)
+        {
+            return false;
+        }
+
+        value = GetValue(property);
+        return ReadInheritanceContribution(property) != InheritanceContribution.Absent;
+    }
+
     /// <summary>Reads modifiers only when an accepted entry or completed expression publication certifies a local base source.</summary>
     /// <param name="property">The property identity.</param>
     /// <param name="modifiers">The accepted expression, animation, coercion, and current flags.</param>
@@ -264,6 +340,44 @@ public partial class DependencyObject
 
         StageResolvedValueSource(property, BaseValueSourceInternal.Inherited);
         return value;
+    }
+
+    /// <summary>Reads only the source accepted by Core, excluding a newer raw pending expression admission.</summary>
+    /// <param name="property">The property identity.</param>
+    /// <returns>The previous accepted base source or structural default.</returns>
+    private BaseValueSourceInternal ReadStoredBaseValueSource(DependencyProperty property)
+    {
+        if (_localValues is CurrentValueStorage storage && storage.TryReadAcceptedSource(property, out var source))
+        {
+            return source.Source;
+        }
+
+        return HasUnclassifiedStoredValue(property) ? BaseValueSourceInternal.Unknown : BaseValueSourceInternal.Default;
+    }
+
+    /// <summary>Checks actual storage without entering a frozen object's owner-thread Core store.</summary>
+    /// <param name="property">The property identity.</param>
+    /// <returns>Whether an effective value exists without a usable producer certificate.</returns>
+    private bool HasUnclassifiedStoredValue(DependencyProperty property) =>
+        Volatile.Read(ref _frozenValues) is { } frozen ? frozen.ContainsKey(property) : HasStoredValue(property);
+
+    /// <summary>Propagates an accepted equal-value source transition without invoking value-change metadata callbacks.</summary>
+    /// <param name="change">The accepted property and preserved value identities.</param>
+    /// <param name="publication">The exact accepting authority.</param>
+    private void NotifyUnchangedSource(DependencyPropertyChangedEventArgs change, in ValuePublication publication)
+    {
+        if (!CanPublishValue(change.Property, publication))
+        {
+            return;
+        }
+
+        SynchronizeFreezableChild(change.Property, publication);
+        if (publication.Phase?.InheritedSourceChanged != true || !CanPublishValue(change.Property, publication))
+        {
+            return;
+        }
+
+        OnPropertyChanged(change.AsSourceChange());
     }
 
     /// <summary>Reads the layers above a pending template expression without invoking application code.</summary>

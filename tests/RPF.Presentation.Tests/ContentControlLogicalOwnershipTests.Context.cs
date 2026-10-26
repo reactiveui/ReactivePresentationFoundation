@@ -72,7 +72,7 @@ public sealed partial class ContentControlLogicalOwnershipTests
         await Assert.That(current && context && membership && entered.Value == 1).IsTrue();
     }
 
-    /// <summary>The real editor formatting-owner route refreshes cached context through local clear and document replacement.</summary>
+    /// <summary>The editor preserves receiver defaults, then refreshes explicit context through clear and document replacement.</summary>
     /// <returns>The captured asynchronous assertions.</returns>
     [Test]
     public async Task EditorOwnerContextRefreshesMaterializedDocumentRunsAndReleasesTheOldDocument()
@@ -89,10 +89,11 @@ public sealed partial class ContentControlLogicalOwnershipTests
         var local = new object();
         var hidden = new object();
         var editor = new ConstructorContextEditor(document);
-        var attachedBeforeRead = ReferenceEquals(observed.Values[^1], ConstructorContextEditor.InitialContext);
+        var attachedBeforeRead = observed.Values[^1] is null;
+        var editorDefaultRetained = ReferenceEquals(editor.DataContext, ConstructorContextEditor.InitialContext);
         editor.DataContext = next;
         var updatedBeforeRead = ReferenceEquals(observed.Values[^1], next);
-        var typedUpdate = IsContextChange(payloads[^1], ConstructorContextEditor.InitialContext, next);
+        var typedUpdate = IsContextChange(payloads[^1], null, next);
         run.DataContext = local;
         editor.DataContext = hidden;
         var localRetained = ReferenceEquals(run.DataContext, local);
@@ -109,6 +110,7 @@ public sealed partial class ContentControlLogicalOwnershipTests
         var noInventedParent = document.Parent is null && nextDocument.Parent is null;
         var final = run.DataContext is null && ReferenceEquals(nextRun.DataContext, hidden);
         await Assert.That(attachedBeforeRead && updatedBeforeRead).IsTrue();
+        await Assert.That(editorDefaultRetained).IsTrue();
         await Assert.That(typedUpdate).IsTrue();
         await Assert.That(localRetained && clearedBeforeRead).IsTrue();
         await Assert.That(oldRemovedBeforeRead && newAttachedBeforeRead).IsTrue();

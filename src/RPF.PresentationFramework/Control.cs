@@ -214,6 +214,11 @@ public partial class Control : FrameworkElement
     protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs e)
     {
         base.OnPropertyChanged(e);
+        if (!e.IsValueChange)
+        {
+            return;
+        }
+
         if (e.Property == PaddingProperty)
         {
             // WPF invalidates the parent through metadata because its default template forwards Padding.

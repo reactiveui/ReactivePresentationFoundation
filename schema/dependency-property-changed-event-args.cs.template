@@ -21,6 +21,11 @@ namespace System.Windows
             _change = new DependencyPropertyChangeStorage(property, oldValue, newValue);
         }
 
+        private DependencyPropertyChangedEventArgs(DependencyPropertyChangeStorage change)
+        {
+            _change = change;
+        }
+
         /// <summary>Gets the changed dependency property.</summary>
 #nullable disable annotations
         public DependencyProperty Property
@@ -39,6 +44,12 @@ namespace System.Windows
 
         /// <summary>Gets the internal old identity without invoking its deferred projection.</summary>
         internal object? OldValueIdentity => _change.OldValueIdentity;
+
+        /// <summary>Gets whether this notification reports a logical value change.</summary>
+        internal bool IsValueChange => _change.IsValueChange;
+
+        /// <summary>Preserves identities while marking an equal-value source transition.</summary>
+        internal DependencyPropertyChangedEventArgs AsSourceChange() => new(_change.AsSourceChange());
 
         /// <summary>Gets the current effective value.</summary>
 #nullable disable annotations

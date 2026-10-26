@@ -36,6 +36,7 @@ public partial class DependencyObject
             {
                 phase.AcceptsMetadataCoercion = false;
                 RecordAcceptedPropertyState(property, phase);
+                phase.InheritedSourceChanged = phase.ResolvedSource is { } source && source.Source != phase.PreviousBaseSource && property.GetMetadata(GetType()).IsInherited;
                 break;
             }
         }

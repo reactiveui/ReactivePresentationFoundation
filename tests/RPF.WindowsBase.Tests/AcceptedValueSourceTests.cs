@@ -185,10 +185,10 @@ public sealed class AcceptedValueSourceTests
         await Assert.That(flags.IsExpression).IsFalse();
     }
 
-    /// <summary>Mentor fallback and frozen detached copies preserve scalar accepted source identity.</summary>
+    /// <summary>A binding mentor does not manufacture an inherited property entry, including in a frozen copy.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    public async Task FreezableMentorSourceSurvivesFrozenSnapshotCopy()
+    public async Task FreezableMentorDoesNotManufactureInheritedPropertyEntry()
     {
         var parent = new DependencyObject();
         parent.SetValue(MentorValue.InheritedProperty, Input);
@@ -204,7 +204,8 @@ public sealed class AcceptedValueSourceTests
         });
 
         await Assert.That(accepted).IsTrue();
-        await Assert.That(source).IsEqualTo(BaseValueSourceInternal.Inherited);
+        await Assert.That(source).IsEqualTo(BaseValueSourceInternal.Default);
+        await Assert.That(child.GetValue(MentorValue.InheritedProperty)).IsEqualTo(0);
         await Assert.That(frozen.available).IsTrue();
         await Assert.That(frozen.frozenSource).IsEqualTo(source);
         await Assert.That(frozen.IsExpression).IsFalse();

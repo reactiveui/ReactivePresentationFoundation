@@ -31,6 +31,9 @@ public partial class FrameworkElement : IParentContext, IVisualParentContext
     /// <inheritdoc/>
     internal override bool HasFrameworkInheritanceParent => GetInheritanceParent() is not null;
 
+    /// <inheritdoc/>
+    internal override DependencyObject? ValueSourceInheritanceParent => GetInheritanceParent();
+
     /// <summary>Gets the logical children supplied by a derived content model.</summary>
     protected internal virtual IEnumerator? LogicalChildren
     {

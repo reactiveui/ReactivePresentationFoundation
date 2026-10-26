@@ -173,12 +173,17 @@ public partial class TextBlock : FrameworkElement
     /// <param name="e">The property change.</param>
     protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs e)
     {
-        if (!ReferenceEquals(e.Property, BaselineOffsetProperty))
+        if (e.IsValueChange && !ReferenceEquals(e.Property, BaselineOffsetProperty))
         {
             _inlineLayoutRevision++;
         }
 
         base.OnPropertyChanged(e);
+        if (!e.IsValueChange)
+        {
+            return;
+        }
+
         InvalidateVisual();
     }
 }

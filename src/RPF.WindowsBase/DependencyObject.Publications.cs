@@ -446,6 +446,7 @@ public partial class DependencyObject
             Property = property;
             Previous = previous;
             ExpressionKind = expressionKind;
+            PreviousBaseSource = owner.ReadStoredBaseValueSource(property);
         }
 
         /// <summary>Gets the live target, released at completion.</summary>
@@ -495,6 +496,12 @@ public partial class DependencyObject
 
         /// <summary>Gets or sets the passive identity selected during this exact attempt's source resolution.</summary>
         internal ValueSourceIdentity? ResolvedSource { get; set; }
+
+        /// <summary>Gets the actual base source before this phase's raw admissions or callbacks.</summary>
+        internal BaseValueSourceInternal PreviousBaseSource { get; }
+
+        /// <summary>Gets or sets whether actual acceptance changed an inheritable base source independently of its value.</summary>
+        internal bool InheritedSourceChanged { get; set; }
 
         /// <summary>Gets whether this main attempt owns an expression source.</summary>
         internal byte ExpressionKind { get; }

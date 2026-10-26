@@ -3,14 +3,11 @@
 // See the LICENSE file in the project root for full license information.
 namespace System.Windows;
 
-/// <summary>Resolves and refreshes values inherited through an ownership context.</summary>
+/// <summary>Tracks publication authority through binding-mentor ownership changes.</summary>
 public abstract partial class Freezable
 {
     /// <summary>Tracks inherited identities without retaining a mentor or subscription to it.</summary>
     private readonly Dictionary<DependencyProperty, (ulong RequestVersion, ulong SourceVersion)> _contextRequests = [];
-
-    /// <summary>Guards cyclic mentor chains while resolving inherited fallback values.</summary>
-    private readonly HashSet<DependencyProperty> _resolvingContextValues = [];
 
     /// <summary>Invalidates requests captured before an ancestry transition.</summary>
     private ulong _contextVersion;
@@ -53,58 +50,9 @@ public abstract partial class Freezable
         _contextRequests[property] = revision;
     }
 
-    /// <inheritdoc/>
-    protected override object? ResolveFallbackValue(DependencyProperty dependencyProperty)
-    {
-        if (!IsFrozen && dependencyProperty.GetMetadata(GetType()).IsInherited)
-        {
-            _ = _contextRequests.TryAdd(dependencyProperty, default);
-            if (_resolvingContextValues.Add(dependencyProperty))
-            {
-                try
-                {
-                    if (InheritanceContext is { } context)
-                    {
-                        var value = context.GetValue(dependencyProperty);
-                        StageResolvedValueSource(dependencyProperty, BaseValueSourceInternal.Inherited);
-                        return value;
-                    }
-                }
-                finally
-                {
-                    _ = _resolvingContextValues.Remove(dependencyProperty);
-                }
-            }
-        }
-
-        return base.ResolveFallbackValue(dependencyProperty);
-    }
-
-    /// <summary>Refreshes observed inherited values through the existing versioned value layers.</summary>
+    /// <summary>Invalidates captured requests without turning a binding mentor into a property inheritance parent.</summary>
     /// <param name="sender">The object whose mentor chain changed.</param>
     /// <param name="args">The change arguments.</param>
-    private void RefreshContextInheritedValues(object? sender, EventArgs args)
-    {
+    private void RefreshContextInheritedValues(object? sender, EventArgs args) =>
         _contextVersion = unchecked(_contextVersion + 1);
-
-        // Value callbacks can observe additional properties, so traversal requires a stable snapshot.
-        var properties = new DependencyProperty[_contextRequests.Count];
-        _contextRequests.Keys.CopyTo(properties, 0);
-        foreach (var property in properties)
-        {
-            var request = BeginInheritedValueUpdate(property);
-            if (InheritanceContext is { } parent)
-            {
-                var value = parent.GetValue(property);
-                if (ReferenceEquals(InheritanceContext, parent))
-                {
-                    SetInheritedValue(property, value, request);
-                }
-            }
-            else
-            {
-                ClearInheritedValue(property, request);
-            }
-        }
-    }
 }

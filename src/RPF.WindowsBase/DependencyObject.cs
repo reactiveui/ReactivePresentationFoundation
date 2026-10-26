@@ -1392,11 +1392,7 @@ public partial class DependencyObject : DispatcherObject
 
         if (!CommitEffectiveStorage(change, publication, preparation, ref committed))
         {
-            if (CanPublishValue(change.Property, publication))
-            {
-                SynchronizeFreezableChild(change.Property, publication);
-            }
-
+            NotifyUnchangedSource(change, publication);
             return;
         }
 
