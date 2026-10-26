@@ -18,7 +18,7 @@
         "commit": "74a73f93ecebb9ddbe9c181513616aa4e15e0e5f",
         "summary": "Isolated CLI source caches and build outputs across concurrent framework test hosts while preserving real claim contention.",
         "tests": "Release net10/net11 AgentWork five passing each in concurrent hosts, including six contenders; final parallel full solution zero warnings/errors; stdout retained for failed child builds.",
-        "completedUtc": "2026-10-23T22:43:50.9733575\u002B01:00",
+        "completedUtc": "2026-10-23T21:43:50.9733575\u002B00:00",
         "owner": "codex-agent-work-isolation-20261023"
       }
     },
@@ -49,7 +49,7 @@
         "commit": "de6df97b3498092bf7e36dfff01a8e96ea7fcec9",
         "summary": "Typed control compiled-binding foundation implemented; WPF defaults and signatures preserved. Nonvisual target extension remains explicitly queued.",
         "tests": "Release solution0warnings0errors; per net10/net11: Core51,Presentation4001\u002B1existingnative-dialogskip,WindowsBase776,Skia363,SDK642\u002BAgentWork5 passing. NativeAOTCore51eachLinuxx64. ExactsampleDebug/ReleasebothTFMs0warnings0errors. ManagedcoverageinspectedviaMTP; symlinkLinuxreceiptretained; nofullPF-AOTclaim.",
-        "completedUtc": "2026-10-23T22:06:06.8403169\u002B01:00",
+        "completedUtc": "2026-10-23T21:06:06.8403169\u002B00:00",
         "owner": "codex-compiled-bindings-20261023"
       }
     },
@@ -75,7 +75,7 @@
         "commit": "44effdcf10ea5a5f6b53b894301caf784d77f50b",
         "summary": "Completed typed nonvisual dependency-property bindings, inherited mentor and Freezable lifetimes, resource/template generation, live TextBlock.Inlines and WPF serialization decisions. Per-inline formatting renderer remains separately queued.",
         "tests": "Final parallel Release solution zero warnings/errors. Per net10/net11: Presentation4038 passed plus one existing native-dialog skip; SDK643 plus AgentWork5, WindowsBase776, Skia363, Core51 passed. Focused runtime59/compiler14. Sample exact-source Debug/Release both targets0warnings/errors. MTP Release expression91.08% lines; serialization lines covered. Prior Linux symlink and unchanged Core AOT51 each retained. No forced GC or new suppressions.",
-        "completedUtc": "2026-10-23T22:44:15.7975722\u002B01:00",
+        "completedUtc": "2026-10-23T21:44:15.7975722\u002B00:00",
         "owner": "codex-compiled-bindings-nonvisual-20261023"
       }
     },
@@ -191,12 +191,12 @@
         "src/RPF.WindowsBase/Freezable.InheritanceContext.cs"
       ],
       "lastCheckpoint": {
-        "commit": "ff16b2842b024b0d06a6441fb2fb270852c09a84",
-        "summary": "Retained accepted independent metadata coercion and native UnsetValue effective retention with callback-free inspection, actual Core acceptance ordering and sparse frozen-copy storage.",
-        "tests": "Strict Release whole-solution builds both OS/TFMs: zero warnings/errors. Focused TUnit15/15 after initial5 failures and later3 UnsetValue failures. Core modules Windows13838pass\u002B2Linux-onlyskips; Fedora13840pass0skip. Canonical dotnet run --disable-build-servers --file tools/Build.cs -- verify --skip-pack: Windows17315pass30expectedskips; Fedora17307pass22expectedskips; 4Windows/2Fedora dashboard routes5each. Both final feeds39IDs/CRC\u002B8framework DLL member byte matches. Native17 observations perTFM match bothOS; MTP raw35/35 added executable lines and100% acceptance/persistence/inspection method branches. Seven changed C# source bytes/normalized Git blobs verified; two archives reopened/member SHA-256 verified. Exact scripts/logs in docs/compatibility-receipts/decorations215/source304.",
-        "nextActions": "Complete the callback-free accepted value-source/modifier snapshot for exact DependencyPropertyHelper.GetValueSource using source303 raw style producer tags and source304 accepted metadata-coercion state; extend native controls for accepted cached/initial-pending bindings, virtual-theme/fallback, hidden raw admission, exception, nested-write, freeze/clone and animation transitions. Do not infer flags by evaluating GetValue, coercers or equality. Native changed SetCurrentValue has both IsCurrent and IsCoerced; retain separate metadata coercion semantics. Preserve true template instance/definition membership and dynamic value kinds during factory and parsed template construction before SetValue loses provenance; standalone LoadContent and applied templates need separate native controls. TemplatedParent alone is insufficient; native dynamic template resources can have IsTemplatedValueDynamic true while IsExpression is false. Then add both exact public helper methods with canonical signatures, null-argument ordering and access behavior. Audit FrameworkContentElement initialization APIs while integrating template construction. Extend owned scopes before new helper/Control/factory/writer files, preserving tools/Build.cs and all 73 existing scopes. Retain remaining fallback/physical equality and metadata/OnPropertyChanged ordering controls, fresh physical continuations, allocation measurement/optimization without weaker timing/history, native UnsetValue display, descriptor/captured metadata, pending expression/plain child ownership, foreign visual contracts, broader API/pointer/serialization/rendering and Native AOT trimming audits. Keep item and overall goal partial.",
-        "recordedUtc": "2026-10-26T08:05:11.2910993\u002B00:00",
-        "owner": "codex-animation296-f05e66cea8bb45ea86bb0e491f688cf8"
+        "commit": "272f47d306274248be8e24d32f3977498bd9ad49",
+        "summary": "Added callback-free retained accepted-local expression and modifier inspection with explicit unavailable results for uncertified entries.",
+        "tests": "Windows Release net10.0/net11.0 builds zero warnings/errors; full WindowsBase TUnit977/977 each with zero failures/skips; six focused new tests passed; MTP file coverage inspected and raw new-method line/branch rates1. Receipt docs/compatibility-receipts/decorations215/source305/README.md. No new Linux/native WPF/AOT claim.",
+        "nextActions": "Extend source305 accepted-local inspection to ordinary completed binding transfers without evaluating raw expressions. Preserve detached/pending expression ownership, hidden raw admission, failed and nested publication, freeze/clone and animation transitions. Source305 intentionally returns unavailable outside retained accepted local entries. Complete the callback-free accepted value-source/modifier snapshot for exact DependencyPropertyHelper.GetValueSource using source303 raw style producer tags and source304 accepted metadata-coercion state; extend native controls for accepted cached/initial-pending bindings, virtual-theme/fallback, hidden raw admission, exception, nested-write, freeze/clone and animation transitions. Do not infer flags by evaluating GetValue, coercers or equality. Native changed SetCurrentValue has both IsCurrent and IsCoerced; retain separate metadata coercion semantics. Preserve true template instance/definition membership and dynamic value kinds during factory and parsed template construction before SetValue loses provenance; standalone LoadContent and applied templates need separate native controls. TemplatedParent alone is insufficient; native dynamic template resources can have IsTemplatedValueDynamic true while IsExpression is false. Then add both exact public helper methods with canonical signatures, null-argument ordering and access behavior. Audit FrameworkContentElement initialization APIs while integrating template construction. Extend owned scopes before new helper/Control/factory/writer files, preserving tools/Build.cs and all 73 existing scopes. Retain remaining fallback/physical equality and metadata/OnPropertyChanged ordering controls, fresh physical continuations, allocation measurement/optimization without weaker timing/history, native UnsetValue display, descriptor/captured metadata, pending expression/plain child ownership, foreign visual contracts, broader API/pointer/serialization/rendering and Native AOT trimming audits. Keep item and overall goal partial.",
+        "recordedUtc": "2026-10-26T10:51:38.5171999\u002B00:00",
+        "owner": "codex-source305-20261026"
       }
     },
     {
@@ -246,14 +246,14 @@
         "summary": "Integrated binding contracts and verified merge receipt support; corrected first-parent ownership verification.",
         "tests": "Release solution0warnings/errors; per net10/net11 PF4324\u002Bexistingdialogskip, SDK767\u002Bsemantic-input isolated1, WB776,Skia363,Core51 passed; sampleReleaseboth0/0. Original process deadline unchanged.",
         "nextActions": "Merge origin/mainb2bc423c and run affected lexical helper/compiler cohorts; record completion and push main.",
-        "recordedUtc": "2026-10-23T23:23:00.9873044\u002B01:00",
+        "recordedUtc": "2026-10-23T22:23:00.9873044\u002B00:00",
         "owner": "codex-merge-main-20261023"
       },
       "completion": {
         "commit": "99f3f2546e1e6ff4c88299341acb0cdf2ef563c2",
         "summary": "Resolved both compiler branches and integrated upstream through b2bc423c. Preserved XmlReader optimization and compiled bindings; fixed factory template/inline integration and merge receipt verification.",
         "tests": "Parallel Release solution: zero warnings/errors. Per net10/net11: Presentation4324 passed plus existing dialog skip; WindowsBase776, Skia363, Core51. SDK768 cases covered with one setup timeout recovered unchanged in isolation; final compiler530 passed including that case. Sample Release both targets zero warnings/errors. MTP inspected coverage; previous Linux symlink and native AOT scope retained.",
-        "completedUtc": "2026-10-23T23:27:39.6418355\u002B01:00",
+        "completedUtc": "2026-10-23T22:27:39.6418355\u002B00:00",
         "owner": "codex-merge-main-20261023"
       }
     },
