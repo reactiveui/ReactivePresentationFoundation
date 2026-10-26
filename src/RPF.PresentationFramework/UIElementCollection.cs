@@ -45,6 +45,40 @@ public class UIElementCollection : Collection<UIElement>, IList
         return index;
     }
 
+    /// <summary>Removes up to the requested number of children from the specified position.</summary>
+    /// <param name="index">The first child position.</param>
+    /// <param name="count">The maximum number of children to remove.</param>
+    public virtual void RemoveRange(int index, int count)
+    {
+        _owner.VerifyAccess();
+        if (count <= 0 || index >= Count)
+        {
+            return;
+        }
+
+        ArgumentOutOfRangeException.ThrowIfNegative(index);
+        count = Math.Min(count, Count - index);
+        var removed = new UIElement[count];
+        for (var offset = 0; offset < count; offset++)
+        {
+            var child = Items[index + offset];
+            removed[offset] = child;
+            Items[index + offset] = null!;
+            if (child is not null)
+            {
+                _owner.CommitChildDetachment(child)?.Invoke();
+            }
+        }
+
+        ((List<UIElement>)Items).RemoveRange(index, count);
+        foreach (var child in removed)
+        {
+            Runtime.ExceptionServices.ExceptionDispatchInfo? failure = null;
+            FrameworkElement.PublishChildParentChanges(_owner.CommitLogicalChildDetachment(child), null, ref failure);
+            failure?.Throw();
+        }
+    }
+
     /// <summary>Routes an untyped insertion through the same integer-returning transaction.</summary>
     /// <param name="value">The child to insert.</param>
     /// <returns>The committed insertion index before child notifications.</returns>
@@ -75,8 +109,9 @@ public class UIElementCollection : Collection<UIElement>, IList
         _owner.PrepareChildAttachment(item);
         _owner.PrepareLogicalChildAttachment(item);
         EnsureChildCapacity();
+        var visualIndex = GetRetainedVisualIndex(index);
         base.InsertItem(index, item);
-        var visual = _owner.CommitPreparedChildAttachment(item, index);
+        var visual = _owner.CommitPreparedChildAttachment(item, visualIndex);
         var logical = _owner.CommitPreparedLogicalChildAttachment(item);
         NotifyCommitted(null, null, logical, visual, item);
     }
@@ -181,5 +216,27 @@ public class UIElementCollection : Collection<UIElement>, IList
         }
 
         items.Capacity = Math.Max(checked(items.Count + 1), (int)(items.Capacity * GrowthFactor));
+    }
+
+    /// <summary>Maps slots left empty by a native range callback failure to retained visual positions.</summary>
+    /// <param name="index">The collection slot position.</param>
+    /// <returns>The corresponding retained visual insertion position.</returns>
+    private int GetRetainedVisualIndex(int index)
+    {
+        if (Count == _owner.VisualChildren.Count)
+        {
+            return index;
+        }
+
+        var retained = 0;
+        for (var offset = 0; offset < index; offset++)
+        {
+            if (Items[offset] is not null)
+            {
+                retained++;
+            }
+        }
+
+        return retained;
     }
 }
