@@ -885,36 +885,6 @@ public partial class FrameworkElement : UIElement
         }
     }
 
-    /// <summary>Restores a previous style when new trigger evaluation fails.</summary>
-    /// <param name="value">The new local style.</param>
-    /// <param name="validated">Whether the dependency-property validator already accepted the value.</param>
-    private void SetLocalStyle(object? value, bool validated = false)
-    {
-        var previous = base.GetValueCore(StyleProperty);
-        var wasLocal = HasLocalValue(StyleProperty);
-        var request = ++_styleRequest;
-        var previousApplication = _styleApplication;
-        var application = new StyleApplication();
-        _styleApplication = application;
-        Runtime.ExceptionServices.ExceptionDispatchInfo? failure = null;
-        try
-        {
-            PublishLocalStyle(value, validated);
-            RefreshResources();
-        }
-        catch (Exception exception)
-        {
-            failure = application.RetirementFailure ?? Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(exception);
-            RestoreFailedStyle(previous, wasLocal, request, ref failure);
-        }
-        finally
-        {
-            _styleApplication = previousApplication;
-        }
-
-        (failure ?? application.RetirementFailure)?.Throw();
-    }
-
     /// <summary>Publishes the local style before resource reads may retire the prior observations.</summary>
     /// <param name="value">The requested local style.</param>
     /// <param name="validated">Whether registered validation already completed.</param>
@@ -1147,6 +1117,11 @@ public partial class FrameworkElement : UIElement
             ObserveStyle(style, ref failure);
             _triggerEvaluator?.CollectValues(_styleTriggerValues);
             PublishSelectedStyle(style, styleIsLocal);
+            if (_styleApplication is { } application)
+            {
+                application.ResourceVersion = version;
+            }
+
             ApplyStyleValues(_styleSetterValues, _styledProperties, false);
             ApplyStyleValues(_styleTriggerValues, _triggeredProperties, true);
             var completed = RefreshResourceReferences(ref canCache);
@@ -1282,6 +1257,11 @@ public partial class FrameworkElement : UIElement
     /// <param name="triggers">Whether the layer contains trigger values.</param>
     private void ApplyStyleValues(Dictionary<DependencyProperty, object?> values, HashSet<DependencyProperty> applied, bool triggers)
     {
+        if (!triggers)
+        {
+            ClearStaleRejectedStyleSetters(values);
+        }
+
         foreach (var property in applied)
         {
             if (values.ContainsKey(property))
@@ -1299,7 +1279,7 @@ public partial class FrameworkElement : UIElement
             }
         }
 
-        applied.Clear();
+        applied.IntersectWith(values.Keys);
         foreach (var item in values)
         {
             if (triggers)
@@ -1308,7 +1288,8 @@ public partial class FrameworkElement : UIElement
             }
             else
             {
-                SetStyleValue(item.Key, item.Value, _themeStyleProperties?.Contains(item.Key) == true ? BaseValueSourceInternal.ThemeStyle : BaseValueSourceInternal.Style);
+                _ = applied.Add(item.Key);
+                ApplyNativeStyleSetter(item.Key, item.Value);
             }
 
             _ = applied.Add(item.Key);

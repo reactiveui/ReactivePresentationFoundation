@@ -452,6 +452,9 @@ public partial class DependencyObject
         /// <summary>Stores a monotonic reservation sequence independently of active modifier restoration.</summary>
         private ulong _sequence;
 
+        /// <summary>Stores accepted raw bases for constrained values and native style operations.</summary>
+        private Dictionary<DependencyProperty, AcceptedStyleBase?>? _styleBases;
+
         /// <summary>Stores accepted metadata constraints independently of current-value envelopes.</summary>
         private HashSet<DependencyProperty>? _metadataCoercions;
 
@@ -479,6 +482,7 @@ public partial class DependencyObject
             _sequence = source._sequence;
             _metadataCoercions = source._metadataCoercions is { Count: > 0 } coercions ? new(coercions) : null;
             _acceptedSources = source._acceptedSources is { Count: > 0 } sources ? new(sources) : null;
+            _styleBases = source._styleBases is { } bases ? new(bases) : null;
             IsSelfInheritanceParent = source.IsSelfInheritanceParent;
             foreach (var pair in source.CurrentValues)
             {
@@ -490,6 +494,9 @@ public partial class DependencyObject
                 AcceptedEntries.Add(pair.Key, pair.Value);
             }
         }
+
+        /// <summary>Gets accepted native style bases without allocating ordinary property state.</summary>
+        internal Dictionary<DependencyProperty, AcceptedStyleBase?>? StyleBases => _styleBases;
 
         /// <summary>Gets concrete modifier reservations independently of raw local entries.</summary>
         internal Dictionary<DependencyProperty, CurrentValueRequest?> CurrentValues { get; } = [];
@@ -550,6 +557,10 @@ public partial class DependencyObject
                 _ = _metadataCoercions?.Remove(property);
             }
         }
+
+        /// <summary>Creates the sparse raw-base index only when an actual constrained or styled base needs it.</summary>
+        /// <returns>The exclusively owned raw-base index.</returns>
+        internal Dictionary<DependencyProperty, AcceptedStyleBase?> EnsureStyleBases() => _styleBases ??= [];
 
         /// <summary>Reserves a sequence that is never restored or reused after failure.</summary>
         /// <returns>The next sequence.</returns>

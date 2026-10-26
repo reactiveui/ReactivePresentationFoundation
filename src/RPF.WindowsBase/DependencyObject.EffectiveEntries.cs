@@ -629,6 +629,11 @@ public partial class DependencyObject
     private object? ResolveCapturedCandidateBase(DependencyProperty property, EffectiveValueCandidate candidate, ValuePublicationPhase phase)
     {
         using var resolution = new SourceResolutionScope(phase);
+        if (TryReadAcceptedStyleBase(property, candidate, phase, out var accepted))
+        {
+            return accepted;
+        }
+
         if (!candidate.HadLocalSource || ReferenceEquals(candidate.LocalSource, DependencyProperty.UnsetValue))
         {
             return ResolveCapturedBaseBelowLocal(property, candidate, phase);

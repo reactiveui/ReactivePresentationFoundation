@@ -205,7 +205,7 @@ public partial class DependencyObject
     /// <param name="value">The accepted style candidate.</param>
     /// <param name="source">The actual theme, implicit, or application style producer.</param>
     internal void SetStyleValue(DependencyProperty property, object? value, BaseValueSourceInternal source) =>
-        SetLayerValue(ref _styleValues, property, value, ExpressionValuePriority.Style, styleSource: source);
+        SetLayerValue(ref _styleValues, property, value, ExpressionValuePriority.Style, styleSource: new(source, true));
 
     /// <summary>Checks whether an assignment or modifier supplies a value independently of metadata defaults.</summary>
     /// <param name="property">The property whose effective source is inspected.</param>
@@ -298,7 +298,7 @@ public partial class DependencyObject
         if (TryGetLocalBaseValue(property, out var value, out var expression))
         {
             StageResolvedValueSource(property, BaseValueSourceInternal.Local, expression);
-            return value;
+            return CaptureResolvedBase(value, phase);
         }
 
         return ResolveValueBelowLocal(property, phase);
@@ -341,10 +341,10 @@ public partial class DependencyObject
         }
         else
         {
-            return ResolveFallbackValue(property);
+            return CaptureResolvedBase(ResolveFallbackValue(property), phase);
         }
 
-        return value;
+        return CaptureResolvedBase(value, phase);
     }
 
     /// <summary>Certifies the inherited reconciliation path without repeating its fallback provider.</summary>

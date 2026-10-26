@@ -299,24 +299,38 @@ public partial class DependencyObject
             return;
         }
 
+        AcceptInitialStorage(
+            property,
+            ReferenceEquals(coerced, DependencyProperty.UnsetValue) ? value : coerced,
+            hasCoercion && !ReferenceEquals(coerced, DependencyProperty.UnsetValue),
+            effectivePhase!);
+    }
+
+    /// <summary>Initializes one entry at the actual Core acceptance boundary.</summary>
+    /// <param name="property">The affected identity.</param>
+    /// <param name="value">The prepared effective value.</param>
+    /// <param name="coerced">Whether metadata constrained the accepted value.</param>
+    /// <param name="phase">The exact initializing publication.</param>
+    private void AcceptInitialStorage(DependencyProperty property, object? value, bool coerced, ValuePublicationPhase phase)
+    {
         MarkStoredProperty(property);
         var committed = false;
-        effectivePhase!.IsStorageInitialization = true;
-        effectivePhase.HasMetadataCoercion = hasCoercion && !ReferenceEquals(coerced, DependencyProperty.UnsetValue);
-        effectivePhase.AcceptsMetadataCoercion = true;
+        phase.IsStorageInitialization = true;
+        phase.HasMetadataCoercion = coerced;
+        phase.AcceptsMetadataCoercion = true;
         try
         {
-            GetPropertyStore().SetValue(property.Storage, ReferenceEquals(coerced, DependencyProperty.UnsetValue) ? value : coerced, ref committed);
+            GetPropertyStore().SetValue(property.Storage, value, ref committed);
         }
         finally
         {
             if (committed)
             {
-                InvalidateOlderValuePublications(property, effectivePhase);
+                InvalidateOlderValuePublications(property, phase);
             }
 
-            effectivePhase.IsStorageInitialization = false;
-            effectivePhase.AcceptsMetadataCoercion = false;
+            phase.IsStorageInitialization = false;
+            phase.AcceptsMetadataCoercion = false;
         }
     }
 
@@ -496,6 +510,12 @@ public partial class DependencyObject
 
         /// <summary>Gets or sets the passive identity selected during this exact attempt's source resolution.</summary>
         internal ValueSourceIdentity? ResolvedSource { get; set; }
+
+        /// <summary>Gets or sets the raw value selected in this exact lexical resolution.</summary>
+        internal object? ResolvedBase { get; set; }
+
+        /// <summary>Gets or sets whether this attempt captured a raw base.</summary>
+        internal bool HasResolvedBase { get; set; }
 
         /// <summary>Gets the actual base source before this phase's raw admissions or callbacks.</summary>
         internal BaseValueSourceInternal PreviousBaseSource { get; }
