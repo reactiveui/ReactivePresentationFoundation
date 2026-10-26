@@ -6,6 +6,7 @@ using InheritedValueContext = (ulong ParentVersion, ulong RequestVersion, ulong 
 namespace System.Windows;
 
 /// <summary>Stores dependency-property values on its creating thread through RPF.Core.</summary>
+[System.ComponentModel.TypeDescriptionProvider(typeof(MS.Internal.ComponentModel.DependencyObjectProvider))]
 public partial class DependencyObject : DispatcherObject
 {
     /// <summary>The invalid property value message.</summary>

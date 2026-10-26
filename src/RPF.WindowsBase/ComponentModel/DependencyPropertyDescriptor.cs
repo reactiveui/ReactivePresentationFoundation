@@ -23,6 +23,9 @@ public sealed class DependencyPropertyDescriptor : PropertyDescriptor
     /// <summary>Stores the composed CLR descriptor for attributes and provider overrides.</summary>
     private readonly PropertyDescriptor _property;
 
+    /// <summary>Distinguishes the framework's native storage adapter from an externally supplied descriptor.</summary>
+    private readonly bool _nativeOperations;
+
     /// <summary>Provides change notification tracking.</summary>
     private readonly Dictionary<DependencyObject, ChangeTracker> _trackers = [];
 
@@ -35,10 +38,12 @@ public sealed class DependencyPropertyDescriptor : PropertyDescriptor
     /// <param name="componentType">The componentType value.</param>
     /// <param name="dependencyProperty">The dependencyProperty value.</param>
     /// <param name="isAttached">The isAttached value.</param>
-    private DependencyPropertyDescriptor(PropertyDescriptor property, string name, Type componentType, DependencyProperty dependencyProperty, bool isAttached)
+    /// <param name="nativeOperations">Whether operations must use dependency storage beneath the CLR descriptor.</param>
+    private DependencyPropertyDescriptor(PropertyDescriptor property, string name, Type componentType, DependencyProperty dependencyProperty, bool isAttached, bool nativeOperations = false)
         : base(name, null)
     {
         _property = property;
+        _nativeOperations = nativeOperations;
         ComponentType = componentType;
         DependencyProperty = dependencyProperty;
         IsAttached = isAttached;
@@ -72,22 +77,22 @@ public sealed class DependencyPropertyDescriptor : PropertyDescriptor
     public override AttributeCollection Attributes => HasCustomDescriptor ? _property.Attributes : _attributes ??= CreateAttributes();
 
     /// <inheritdoc/>
-    public override string Category => (Attributes[typeof(CategoryAttribute)] as CategoryAttribute)?.Category ?? CategoryAttribute.Default.Category;
+    public override string Category => HasCustomDescriptor ? _property.Category : (Attributes[typeof(CategoryAttribute)] as CategoryAttribute)?.Category ?? CategoryAttribute.Default.Category;
 
     /// <inheritdoc/>
-    public override string Description => (Attributes[typeof(DescriptionAttribute)] as DescriptionAttribute)?.Description ?? string.Empty;
+    public override string Description => HasCustomDescriptor ? _property.Description : (Attributes[typeof(DescriptionAttribute)] as DescriptionAttribute)?.Description ?? string.Empty;
 
     /// <inheritdoc/>
-    public override bool DesignTimeOnly => Attributes[typeof(DesignOnlyAttribute)] is DesignOnlyAttribute { IsDesignOnly: true };
+    public override bool DesignTimeOnly => HasCustomDescriptor ? _property.DesignTimeOnly : Attributes[typeof(DesignOnlyAttribute)] is DesignOnlyAttribute { IsDesignOnly: true };
 
     /// <inheritdoc/>
-    public override string DisplayName => Attributes[typeof(DisplayNameAttribute)] is DisplayNameAttribute display && !display.IsDefaultAttribute() ? display.DisplayName : Name;
+    public override string DisplayName => HasCustomDescriptor ? _property.DisplayName : ReadAttributeDisplayName();
 
     /// <inheritdoc/>
-    public override bool IsBrowsable => Attributes[typeof(BrowsableAttribute)] is not BrowsableAttribute { Browsable: false };
+    public override bool IsBrowsable => HasCustomDescriptor ? _property.IsBrowsable : Attributes[typeof(BrowsableAttribute)] is not BrowsableAttribute { Browsable: false };
 
     /// <inheritdoc/>
-    public override bool IsLocalizable => Attributes[typeof(LocalizableAttribute)] is LocalizableAttribute { IsLocalizable: true };
+    public override bool IsLocalizable => HasCustomDescriptor ? _property.IsLocalizable : Attributes[typeof(LocalizableAttribute)] is LocalizableAttribute { IsLocalizable: true };
 
     /// <inheritdoc/>
     public override TypeConverter Converter
@@ -106,9 +111,8 @@ public sealed class DependencyPropertyDescriptor : PropertyDescriptor
         set => DependencyProperty.DesignerCoerceValueCallback = value;
     }
 
-    /// <summary>Gets whether an application type-description provider supplies the operational descriptor.</summary>
-    private bool HasCustomDescriptor => _property is not null and not DependencyPropertyDescriptor &&
-        _property.GetType().Assembly != typeof(PropertyDescriptor).Assembly;
+    /// <summary>Gets whether the composed descriptor supplies operations and component metadata.</summary>
+    private bool HasCustomDescriptor => _property is not null && !_nativeOperations;
 
     /// <summary>Finds the dependency-property descriptor represented by a component descriptor.</summary>
     /// <param name="property">The component descriptor.</param>
@@ -124,15 +128,12 @@ public sealed class DependencyPropertyDescriptor : PropertyDescriptor
             }
         }
 
-        var dependencyProperty = property is DependencyPropertyDescriptor descriptor
-            ? descriptor.DependencyProperty
-            : DependencyProperty.FromName(property.Name, property.ComponentType);
-        if (dependencyProperty is null || dependencyProperty.PropertyType != property.PropertyType)
+        if (property.Attributes[typeof(MS.Internal.ComponentModel.DependencyPropertyAttribute)] is not MS.Internal.ComponentModel.DependencyPropertyAttribute marker)
         {
             return null;
         }
 
-        var result = new DependencyPropertyDescriptor(property, property.Name, property.ComponentType, dependencyProperty, property is DependencyPropertyDescriptor { IsAttached: true });
+        var result = new DependencyPropertyDescriptor(property, property.Name, property.ComponentType, marker.DependencyProperty, marker.IsAttached);
         lock (Cache)
         {
             Cache[property] = result;
@@ -347,7 +348,17 @@ public sealed class DependencyPropertyDescriptor : PropertyDescriptor
             Cache.Clear();
             AttachedCache.Clear();
         }
+
+        MS.Internal.ComponentModel.DependencyObjectProvider.ClearCache();
     }
+
+    /// <summary>Composes an uncached native storage adapter beneath the framework component descriptor.</summary>
+    /// <param name="property">The original CLR descriptor.</param>
+    /// <param name="dependencyProperty">The actual registration for the requested type.</param>
+    /// <param name="objectType">The type whose metadata is selected.</param>
+    /// <returns>The operational adapter, without reentering TypeDescriptor property enumeration.</returns>
+    internal static DependencyPropertyDescriptor CreateOperationalDescriptor(PropertyDescriptor property, DependencyProperty dependencyProperty, Type objectType) =>
+        new(property, property.Name, objectType, dependencyProperty, false, true);
 
     /// <summary>Creates the identity cache and subscribes to type-description refreshes.</summary>
     /// <returns>The shared descriptor identity cache.</returns>
@@ -479,6 +490,11 @@ public sealed class DependencyPropertyDescriptor : PropertyDescriptor
         return method;
     }
 
+    /// <summary>Resolves framework display attributes without bypassing application descriptor overrides.</summary>
+    /// <returns>The declared display name or property name.</returns>
+    private string ReadAttributeDisplayName() =>
+        Attributes[typeof(DisplayNameAttribute)] is DisplayNameAttribute display && !display.IsDefaultAttribute() ? display.DisplayName : Name;
+
     /// <summary>Merges CLR attributes with authoritative dependency-property defaults and mutability.</summary>
     /// <returns>The requested descriptor information.</returns>
     private AttributeCollection CreateAttributes()
@@ -507,6 +523,8 @@ public sealed class DependencyPropertyDescriptor : PropertyDescriptor
         {
             attributes.Add(ReadOnlyAttribute.Yes);
         }
+
+        attributes.Add(new MS.Internal.ComponentModel.DependencyPropertyAttribute(DependencyProperty, IsAttached));
 
         return new(attributes.ToArray());
     }
