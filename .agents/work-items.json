@@ -185,7 +185,10 @@
         "src/RPF.PresentationFramework/FrameworkElement.ResourceLookup.cs",
         "src/RPF.PresentationFramework/FrameworkElement.cs",
         "src/RPF.PresentationFramework/Style.cs",
-        "src/RPF.PresentationFramework/FrameworkContentElement.Style.cs"
+        "src/RPF.PresentationFramework/FrameworkContentElement.Style.cs",
+        "src/RPF.PresentationFramework/DependencyPropertyHelper.cs",
+        "src/RPF.PresentationFramework/FrameworkContentElement.Context.cs",
+        "src/RPF.WindowsBase/Freezable.InheritanceContext.cs"
       ],
       "lastCheckpoint": {
         "commit": "ff16b2842b024b0d06a6441fb2fb270852c09a84",
