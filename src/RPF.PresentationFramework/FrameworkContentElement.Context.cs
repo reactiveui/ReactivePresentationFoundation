@@ -48,6 +48,9 @@ public partial class FrameworkContentElement
         set => SetValue(DataContextProperty, value);
     }
 
+    /// <inheritdoc/>
+    internal override bool HasFrameworkInheritanceParent => GetContentContextParent() is not null;
+
     /// <summary>Finds the actual logical source, including existing document fallback contexts.</summary>
     /// <returns>The effective framework context owner.</returns>
     internal virtual DependencyObject? GetContentContextParent() => Parent;
@@ -184,10 +187,17 @@ public partial class FrameworkContentElement
     /// <inheritdoc/>
     /// <param name="dependencyProperty">The inherited property identity.</param>
     /// <returns>The actual ancestor value or metadata default.</returns>
-    protected override object? ResolveFallbackValue(DependencyProperty dependencyProperty) =>
-        dependencyProperty.GetMetadata(GetType()) is FrameworkPropertyMetadata { Inherits: true } && GetContentContextParent() is { } parent
-            ? parent.GetValue(dependencyProperty)
-            : base.ResolveFallbackValue(dependencyProperty);
+    protected override object? ResolveFallbackValue(DependencyProperty dependencyProperty)
+    {
+        if (dependencyProperty.GetMetadata(GetType()) is FrameworkPropertyMetadata { Inherits: true } && GetContentContextParent() is { } parent)
+        {
+            var value = parent.GetValue(dependencyProperty);
+            StageResolvedValueSource(dependencyProperty, BaseValueSourceInternal.Inherited);
+            return value;
+        }
+
+        return base.ResolveFallbackValue(dependencyProperty);
+    }
 
     /// <inheritdoc/>
     /// <param name="args">The actual committed old and new effective values.</param>

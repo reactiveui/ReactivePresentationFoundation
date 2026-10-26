@@ -6,6 +6,9 @@ namespace System.Windows;
 /// <summary>Provides the owner boundary between effective storage acceptance and reactive delivery.</summary>
 public partial class DependencyObject
 {
+    /// <summary>Gets whether this framework owner currently delegates inherited values to an actual parent.</summary>
+    internal virtual bool HasFrameworkInheritanceParent => false;
+
     /// <summary>Receives an actual write to this owner's effective store before post-storage Core equality or reactive delivery.</summary>
     /// <param name="storage">The exact Core property key; compare by reference with the dependency property's Storage.</param>
     /// <param name="previous">The actual stored value immediately before acceptance, or the Core default when storage was absent.</param>
@@ -32,7 +35,7 @@ public partial class DependencyObject
                 phase.Property is { } property && ReferenceEquals(property.Storage, storage))
             {
                 phase.AcceptsMetadataCoercion = false;
-                RecordAcceptedPropertyState(property, phase.HasMetadataCoercion, phase.ExpressionKind == LocalExpressionPublication);
+                RecordAcceptedPropertyState(property, phase);
                 break;
             }
         }
@@ -42,19 +45,64 @@ public partial class DependencyObject
 
     /// <summary>Retains accepted constraints and source certificates without manufacturing raw local assignments.</summary>
     /// <param name="property">The property identity.</param>
-    /// <param name="coerced">Whether the actual accepted preparation constrained its input.</param>
-    /// <param name="localExpression">Whether this actual write belongs to a local expression publication.</param>
-    private void RecordAcceptedPropertyState(DependencyProperty property, bool coerced, bool localExpression)
+    /// <param name="phase">The actual accepting preparation and selected source.</param>
+    private void RecordAcceptedPropertyState(DependencyProperty property, ValuePublicationPhase phase)
     {
-        if (!coerced && !localExpression && (_localValues is not CurrentValueStorage existing ||
-            (!existing.HasMetadataCoercion(property) && !existing.HasAcceptedLocalExpression(property))))
+        var coerced = phase.HasMetadataCoercion;
+        var source = phase.ResolvedSource;
+        if (!coerced && source is null && (_localValues is not CurrentValueStorage existing ||
+            (!existing.HasMetadataCoercion(property) && !existing.TryReadAcceptedSource(property, out _))))
         {
             return;
         }
 
         var storage = CreateAcceptanceStorage(IsSealed);
         storage.SetMetadataCoercion(property, coerced);
-        storage.SetAcceptedLocalExpression(property, localExpression);
+        storage.SetAcceptedSource(property, source);
+        if (ShouldOwnInheritedStorage(property, phase, storage))
+        {
+            storage.IsSelfInheritanceParent = true;
+        }
+
         Volatile.Write(ref _localValues, storage);
+    }
+
+    /// <summary>Matches native sticky inherited-storage promotion using only actual accepted source and modifier state.</summary>
+    /// <param name="property">The accepted property.</param>
+    /// <param name="phase">The accepting source certificate.</param>
+    /// <param name="storage">The exclusively owned accepted storage.</param>
+    /// <returns>Whether this acceptance establishes self-owned inherited storage.</returns>
+    private bool ShouldOwnInheritedStorage(DependencyProperty property, ValuePublicationPhase phase, CurrentValueStorage storage)
+    {
+        if (!property.GetMetadata(GetType()).IsInherited || phase.ResolvedSource is not { } source)
+        {
+            return false;
+        }
+
+        var modified = phase.HasMetadataCoercion || ReadSnapshotCurrentValueModifier(property, storage) is not null || TryReadAnimationOutput(property, out _);
+        return source.Source == BaseValueSourceInternal.Inherited
+            ? phase.AcceptedRawPriority == ExpressionValuePriority.Inherited && modified
+            : source.Source != BaseValueSourceInternal.Default || modified;
+    }
+
+    /// <summary>Preserves native inherited reads independently of a prepared current-value notification.</summary>
+    /// <param name="property">The accepting property.</param>
+    /// <param name="value">The prepared notification value.</param>
+    /// <param name="phase">The exact accepting attempt.</param>
+    /// <returns>The actual value stored by this owner, which can remain its inherited base.</returns>
+    private object? SelectAcceptedStorageValue(DependencyProperty property, object? value, ValuePublicationPhase? phase)
+    {
+        if (phase?.Candidate is not { IsCurrent: true } candidate ||
+            phase.ResolvedSource is not { Source: BaseValueSourceInternal.Inherited } ||
+            !property.GetMetadata(GetType()).IsInherited || !HasFrameworkInheritanceParent ||
+            (_localValues is CurrentValueStorage storage && storage.IsSelfInheritanceParent))
+        {
+            return value;
+        }
+
+        candidate.HasCurrent = false;
+        candidate.Coerced = false;
+        phase.HasMetadataCoercion = false;
+        return candidate.RawBase;
     }
 }

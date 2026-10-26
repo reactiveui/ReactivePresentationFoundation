@@ -65,7 +65,9 @@ public abstract partial class Freezable
                 {
                     if (InheritanceContext is { } context)
                     {
-                        return context.GetValue(dependencyProperty);
+                        var value = context.GetValue(dependencyProperty);
+                        StageResolvedValueSource(dependencyProperty, BaseValueSourceInternal.Inherited);
+                        return value;
                     }
                 }
                 finally

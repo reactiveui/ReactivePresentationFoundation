@@ -1,5 +1,8 @@
 # Completed local-expression publication certificates
 
+Follow-up: [source307](../source307/README.md) captures actual selected producer
+identities through ordinary resolution and adds native inherited-current controls.
+
 This C# increment extends source305's internal inspection path to ordinary
 completed local binding transfers. A sparse property-identity set records that
 the most recent actual Core storage acceptance belonged to a local-expression

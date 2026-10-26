@@ -455,8 +455,8 @@ public partial class DependencyObject
         /// <summary>Stores accepted metadata constraints independently of current-value envelopes.</summary>
         private HashSet<DependencyProperty>? _metadataCoercions;
 
-        /// <summary>Stores only actual local-expression publication certificates, independently of runtime source authority.</summary>
-        private HashSet<DependencyProperty>? _acceptedLocalExpressions;
+        /// <summary>Stores selected producer identities independently of runtime source authority.</summary>
+        private Dictionary<DependencyProperty, ValueSourceIdentity>? _acceptedSources;
 
         /// <summary>Initializes a new instance of the <see cref="CurrentValueStorage"/> class.</summary>
         internal CurrentValueStorage()
@@ -478,7 +478,8 @@ public partial class DependencyObject
             Authority = source.Authority;
             _sequence = source._sequence;
             _metadataCoercions = source._metadataCoercions is { Count: > 0 } coercions ? new(coercions) : null;
-            _acceptedLocalExpressions = source._acceptedLocalExpressions is { Count: > 0 } expressions ? new(expressions) : null;
+            _acceptedSources = source._acceptedSources is { Count: > 0 } sources ? new(sources) : null;
+            IsSelfInheritanceParent = source.IsSelfInheritanceParent;
             foreach (var pair in source.CurrentValues)
             {
                 CurrentValues.Add(pair.Key, pair.Value);
@@ -499,6 +500,9 @@ public partial class DependencyObject
         /// <summary>Gets one logical promoted-store authority shared by immutable snapshot copies.</summary>
         internal object Authority { get; } = new();
 
+        /// <summary>Gets or sets whether an accepted noninherited entry permanently promoted inherited storage ownership.</summary>
+        internal bool IsSelfInheritanceParent { get; set; }
+
         /// <summary>Gets the last sequence without changing reservation authority.</summary>
         internal ulong CurrentSequence => _sequence;
 
@@ -507,23 +511,28 @@ public partial class DependencyObject
         /// <returns>Whether metadata constrained the accepted effective value.</returns>
         internal bool HasMetadataCoercion(DependencyProperty property) => _metadataCoercions?.Contains(property) == true;
 
-        /// <summary>Reads a completed local-expression publication certificate without evaluating its source.</summary>
+        /// <summary>Reads an accepted producer certificate without evaluating its source.</summary>
         /// <param name="property">The property identity.</param>
-        /// <returns>Whether the most recent effective storage acceptance was a local-expression publication.</returns>
-        internal bool HasAcceptedLocalExpression(DependencyProperty property) => _acceptedLocalExpressions?.Contains(property) == true;
+        /// <param name="source">The stored producer identity.</param>
+        /// <returns>Whether the most recent effective storage acceptance certified its source.</returns>
+        internal bool TryReadAcceptedSource(DependencyProperty property, out ValueSourceIdentity source)
+        {
+            source = default;
+            return _acceptedSources?.TryGetValue(property, out source) == true;
+        }
 
         /// <summary>Replaces a passive certificate at the actual effective-storage boundary.</summary>
         /// <param name="property">The accepted property.</param>
-        /// <param name="expression">Whether a local expression owns this actual publication.</param>
-        internal void SetAcceptedLocalExpression(DependencyProperty property, bool expression)
+        /// <param name="source">The certified source, or no certificate for an unresolved source.</param>
+        internal void SetAcceptedSource(DependencyProperty property, ValueSourceIdentity? source)
         {
-            if (expression)
+            if (source is { } identity)
             {
-                _ = (_acceptedLocalExpressions ??= []).Add(property);
+                (_acceptedSources ??= [])[property] = identity;
             }
             else
             {
-                _ = _acceptedLocalExpressions?.Remove(property);
+                _ = _acceptedSources?.Remove(property);
             }
         }
 

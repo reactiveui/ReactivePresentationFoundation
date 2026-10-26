@@ -259,7 +259,16 @@ public partial class DependencyObject
     /// <param name="value">The selected scalar base.</param>
     /// <returns>Whether a local source is present.</returns>
     private bool TryGetLocalBaseValue(DependencyProperty property, out object? value)
+        => TryGetLocalBaseValue(property, out value, out _);
+
+    /// <summary>Resolves one actual local slot while preserving its expression identity across application callbacks.</summary>
+    /// <param name="property">The requested identity.</param>
+    /// <param name="value">The selected scalar base.</param>
+    /// <param name="isExpression">Whether the selected value belongs to the captured local expression.</param>
+    /// <returns>Whether that captured local source supplies a base value.</returns>
+    private bool TryGetLocalBaseValue(DependencyProperty property, out object? value, out bool isExpression)
     {
+        isExpression = false;
         if (!TryGetLayerValue(_localValues, property, out value))
         {
             return false;
@@ -270,6 +279,7 @@ public partial class DependencyObject
             return true;
         }
 
+        isExpression = true;
         return TryReadCapturedExpressionBase(property, expression, out value);
     }
 

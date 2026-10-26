@@ -194,7 +194,7 @@ public partial class DependencyObject
 
             InvalidateExpressionValueRequest(property, ExpressionValuePriority.Local, !current);
             InvalidateInheritedValueRequest(property);
-            candidate.RawBase = current && candidate.BaseReference is null ? ResolveCapturedCandidateBase(property, candidate) : value;
+            candidate.RawBase = ResolveAdmittedCandidateBase(property, value, candidate, phase);
             AdjudicateInheritedCandidateSource(candidate, phase);
 
             if (recoerce)
@@ -606,21 +606,47 @@ public partial class DependencyObject
 
     /// <summary>Reads the captured raw slot while preserving expression identity and detached state.</summary>
     /// <param name="property">The target property.</param>
+    /// <param name="value">The admitted proposal.</param>
     /// <param name="candidate">The captured raw owner.</param>
-    /// <returns>The captured raw base before animation or coercion.</returns>
-    private object? ResolveCapturedCandidateBase(DependencyProperty property, EffectiveValueCandidate candidate)
+    /// <param name="phase">The exact accepting attempt.</param>
+    /// <returns>The selected raw base without reevaluating source identity.</returns>
+    private object? ResolveAdmittedCandidateBase(DependencyProperty property, object? value, EffectiveValueCandidate candidate, ValuePublicationPhase phase)
     {
+        if (!candidate.IsCurrent)
+        {
+            phase.ResolvedSource = new(BaseValueSourceInternal.Local, false);
+            return value;
+        }
+
+        return candidate.BaseReference is null ? ResolveCapturedCandidateBase(property, candidate, phase) : value;
+    }
+
+    /// <summary>Reads the captured raw slot while preserving expression identity and detached state.</summary>
+    /// <param name="property">The target property.</param>
+    /// <param name="candidate">The captured raw owner.</param>
+    /// <param name="phase">The exact accepting attempt.</param>
+    /// <returns>The captured raw base before animation or coercion.</returns>
+    private object? ResolveCapturedCandidateBase(DependencyProperty property, EffectiveValueCandidate candidate, ValuePublicationPhase phase)
+    {
+        using var resolution = new SourceResolutionScope(phase);
         if (!candidate.HadLocalSource || ReferenceEquals(candidate.LocalSource, DependencyProperty.UnsetValue))
         {
-            return ResolveCapturedBaseBelowLocal(property, candidate);
+            return ResolveCapturedBaseBelowLocal(property, candidate, phase);
         }
 
         candidate.Origin = CurrentValueOrigin.Local;
         if (candidate.LocalSource is Expression expression)
         {
-            return TryReadCapturedExpressionBase(property, expression, out var value) ? value : ResolveValueBelowLocal(property);
+            if (!TryReadCapturedExpressionBase(property, expression, out var value))
+            {
+                return ResolveValueBelowLocal(property, phase);
+            }
+
+            StageResolvedValueSource(property, BaseValueSourceInternal.Local, true);
+            return value;
         }
 
+        StageResolvedValueSource(property, BaseValueSourceInternal.Local);
         return candidate.LocalSource;
     }
 
@@ -740,24 +766,27 @@ public partial class DependencyObject
     /// <summary>Classifies the real lower raw winner while resolving default style only once.</summary>
     /// <param name="property">The target property.</param>
     /// <param name="candidate">The captured source owner.</param>
+    /// <param name="phase">The exact accepting attempt.</param>
     /// <returns>The selected lower raw value.</returns>
-    private object? ResolveCapturedBaseBelowLocal(DependencyProperty property, EffectiveValueCandidate candidate)
+    private object? ResolveCapturedBaseBelowLocal(DependencyProperty property, EffectiveValueCandidate candidate, ValuePublicationPhase phase)
     {
         candidate.Origin = ReadCapturedOriginBelowLocal(property);
         if (candidate.Origin != CurrentValueOrigin.Unknown)
         {
-            return ResolveValueBelowLocal(property);
+            return ResolveValueBelowLocal(property, phase);
         }
 
         if (TryGetDefaultStyleValue(property, out var value))
         {
             candidate.Origin = CurrentValueOrigin.DefaultStyle;
+            StageResolvedValueSource(property, BaseValueSourceInternal.ThemeStyle);
             return value;
         }
 
         if (TryGetLayerValue(_inheritedValues, property, out value))
         {
             candidate.Origin = CurrentValueOrigin.Inherited;
+            StageResolvedValueSource(property, BaseValueSourceInternal.Inherited);
             return value;
         }
 

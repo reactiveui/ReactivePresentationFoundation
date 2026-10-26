@@ -93,7 +93,7 @@ public partial class DependencyObject
             return;
         }
 
-        var value = ResolveValue(property);
+        var value = ResolveValue(property, phase ?? ownedPhase);
         if (previous is not null)
         {
             UpdateEffectiveValue(property, value, previous, new(Phase: phase ?? ownedPhase));
@@ -168,7 +168,8 @@ public partial class DependencyObject
         }
 
         var actualPrevious = store.GetValue(change.Property.Storage);
-        AcceptEffectiveEntry(change.Property, change.NewValue, publication.Phase);
+        var acceptedValue = SelectAcceptedStorageValue(change.Property, change.NewValue, publication.Phase);
+        AcceptEffectiveEntry(change.Property, acceptedValue, publication.Phase);
         var changed = false;
         if (publication.Phase is { } acceptingPhase)
         {
@@ -177,7 +178,7 @@ public partial class DependencyObject
 
         try
         {
-            store.SetValue(change.Property.Storage, change.NewValue, observerPrevious, ref committed, () =>
+            store.SetValue(change.Property.Storage, acceptedValue, observerPrevious, ref committed, () =>
             {
                 var previous = change.OldValueIdentity;
                 var equal = preparation.IntrinsicEqual ?? (ReferenceEquals(previous, change.NewValue) ||
@@ -280,7 +281,7 @@ public partial class DependencyObject
             return;
         }
 
-        var value = ResolveValue(property);
+        var value = ResolveValue(property, effectivePhase);
         if (!CanPublishValue(property, publication))
         {
             return;
@@ -491,6 +492,9 @@ public partial class DependencyObject
 
         /// <summary>Gets or sets whether the next Core acceptance belongs to this prepared effective write.</summary>
         internal bool AcceptsMetadataCoercion { get; set; }
+
+        /// <summary>Gets or sets the passive identity selected during this exact attempt's source resolution.</summary>
+        internal ValueSourceIdentity? ResolvedSource { get; set; }
 
         /// <summary>Gets whether this main attempt owns an expression source.</summary>
         internal byte ExpressionKind { get; }

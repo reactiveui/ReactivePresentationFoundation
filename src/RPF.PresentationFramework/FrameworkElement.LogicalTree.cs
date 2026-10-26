@@ -28,6 +28,9 @@ public partial class FrameworkElement : IParentContext, IVisualParentContext
     /// <summary>Gets raw logical ownership authority without allocating context state.</summary>
     internal ulong LogicalOwnershipVersion => _logicalOwnership?.OwnershipVersion ?? 0;
 
+    /// <inheritdoc/>
+    internal override bool HasFrameworkInheritanceParent => GetInheritanceParent() is not null;
+
     /// <summary>Gets the logical children supplied by a derived content model.</summary>
     protected internal virtual IEnumerator? LogicalChildren
     {

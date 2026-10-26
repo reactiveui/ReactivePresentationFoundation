@@ -304,8 +304,9 @@ public partial class DependencyObject : DispatcherObject
                 return;
             }
 
-            var candidate = ResolveExpressionCandidate(property, value, template, expression);
+            var candidate = ResolveExpressionCandidate(property, value, template, expression, out var selectedSource);
             using var phase = BeginValuePublication(property, template ? TemplateExpressionPublication : LocalExpressionPublication);
+            phase.ResolvedSource = selectedSource;
             var publication = new ValuePublication(expression, request, Source: source, Phase: phase);
             UpdateEffectiveValue(property, candidate, previous, publication, value, template);
             if (!FinishExpressionPublication(property, value, expression, template, publication))
@@ -583,7 +584,7 @@ public partial class DependencyObject : DispatcherObject
         VerifyMutationAccess();
         using var phase = BeginValuePublication(property);
         var context = BeginInheritedValueUpdate(property);
-        var value = ResolveValue(property);
+        var value = ResolveValue(property, phase);
         var publication = new ValuePublication(GuardParentContext: true, Context: context, Phase: phase);
         if (!CanPublishValue(property, publication))
         {
@@ -813,7 +814,12 @@ public partial class DependencyObject : DispatcherObject
     /// <summary>Resolves inherited values or the owner's metadata default.</summary>
     /// <param name="dependencyProperty">The property identity.</param>
     /// <returns>The fallback value below default styles.</returns>
-    protected virtual object? ResolveFallbackValue(DependencyProperty dependencyProperty) => dependencyProperty.GetMetadata(GetType()).ResolveDefault(this, dependencyProperty);
+    protected virtual object? ResolveFallbackValue(DependencyProperty dependencyProperty)
+    {
+        var value = dependencyProperty.GetMetadata(GetType()).ResolveDefault(this, dependencyProperty);
+        StageResolvedValueSource(dependencyProperty, BaseValueSourceInternal.Default);
+        return value;
+    }
 
     /// <summary>Performs the on property changed operation.</summary>
     /// <param name = "e">The args value.</param>
@@ -1140,7 +1146,7 @@ public partial class DependencyObject : DispatcherObject
 
         using var phase = BeginValuePublication(property);
         phase.AcceptRawSource(priority, preservesHigher);
-        var resolved = ResolveValue(property);
+        var resolved = ResolveValue(property, phase);
         if (!guardParentContext || context == ReadInheritedValueContext(property))
         {
             UpdateEffectiveValue(property, resolved, previous, new(GuardParentContext: guardParentContext, Context: context, Phase: phase));
@@ -1200,7 +1206,7 @@ public partial class DependencyObject : DispatcherObject
             return;
         }
 
-        var value = TryGetLayerValue(_inheritedValues, property, out var inherited) ? inherited : ResolveFallbackValue(property);
+        var value = ResolveUnmaskedInheritedSource(property, phase);
         if (!CanPublishValue(property, publication))
         {
             return;
@@ -1254,7 +1260,7 @@ public partial class DependencyObject : DispatcherObject
 
         using var phase = BeginValuePublication(property);
         phase.AcceptRawSource(priority, preservesHigher);
-        var value = ResolveValue(property);
+        var value = ResolveValue(property, phase);
         var publication = new ValuePublication(GuardParentContext: guardParentContext, Context: context, Phase: phase);
         if (!CanPublishValue(property, publication))
         {
@@ -1262,30 +1268,6 @@ public partial class DependencyObject : DispatcherObject
         }
 
         UpdateEffectiveValue(property, value, guardParentContext: guardParentContext, context: context, phase: phase);
-    }
-
-    /// <summary>Resolves the highest priority property assignment.</summary>
-    /// <param name="property">The property identity.</param>
-    /// <returns>The effective value.</returns>
-    private object? ResolveValue(DependencyProperty property)
-    {
-        return TryGetLocalBaseValue(property, out var value) ? value : ResolveValueBelowLocal(property);
-    }
-
-    /// <summary>Resolves the fallback while an unresolved local expression retains its slot.</summary>
-    /// <param name="property">The requested property.</param>
-    /// <returns>The highest available lower precedence value.</returns>
-    private object? ResolveValueBelowLocal(DependencyProperty property)
-    {
-        return TryGetLayerValue(_parentTemplateTriggerValues, property, out var value) ||
-            TryGetLayerValue(_templateValues, property, out value) ||
-            TryGetLayerValue(_styleTriggerValues, property, out value) ||
-            TryGetLayerValue(_templateTriggerValues, property, out value) ||
-            TryGetLayerValue(_styleValues, property, out value) ||
-            TryGetDefaultStyleValue(property, out value) ||
-            TryGetLayerValue(_inheritedValues, property, out value)
-            ? value
-            : ResolveFallbackValue(property);
     }
 
     /// <summary>Balances an entered scope even when a callback supersedes its pending commit.</summary>
@@ -1470,36 +1452,6 @@ public partial class DependencyObject : DispatcherObject
         }
     }
 
-    /// <summary>Reads the layers above a pending template expression without invoking application code.</summary>
-    /// <param name="property">The target identity.</param>
-    /// <param name="value">The higher-priority value.</param>
-    /// <returns>Whether a higher-priority layer currently contributes.</returns>
-    private bool TryGetTemplateHigherValue(DependencyProperty property, out object? value) =>
-        TryGetLocalBaseValue(property, out value) || TryGetLayerValue(_parentTemplateTriggerValues, property, out value);
-
-    /// <summary>Resolves the current higher-priority mask over a pending template value.</summary>
-    /// <param name="property">The target identity.</param>
-    /// <param name="value">The pending expression value.</param>
-    /// <param name="template">Whether the expression occupies the template layer.</param>
-    /// <param name="expression">The source defining unresolved result semantics.</param>
-    /// <returns>The candidate effective base value.</returns>
-    private object? ResolveExpressionCandidate(DependencyProperty property, object? value, bool template, Expression expression)
-    {
-        if (template && TryGetTemplateHigherValue(property, out var higher))
-        {
-            return higher;
-        }
-
-        if (ReferenceEquals(value, DependencyProperty.UnsetValue))
-        {
-            return expression.UnsetUsesDefault
-                ? property.GetMetadata(GetType()).ResolveDefault(this, property)
-                : ResolveValueBelowLocal(property);
-        }
-
-        return value;
-    }
-
     /// <summary>Commits a still-authoritative raw expression value immediately before its effective write.</summary>
     /// <param name="property">The target identity.</param>
     /// <param name="value">The validated expression value.</param>
@@ -1525,7 +1477,7 @@ public partial class DependencyObject : DispatcherObject
         var selectedModifier = ReadCurrentValueModifier(property);
         if (template)
         {
-            (_templateValues ??= [])[property] = value;
+            StoreTemplateExpressionValue(property, value);
         }
         else if (expression.UsesRawLocalStorage)
         {
