@@ -212,11 +212,11 @@ public sealed class FrameworkElementLifecycleTests
         {
             window.Show();
             log.Clear();
-            _ = left.Children.Remove(branch);
+            left.Children.Remove(branch);
             _ = right.Children.Add(branch);
             beforePump = branch.IsLoaded && leaf.IsLoaded && log.Count == 0;
             window.Dispatcher.Pump();
-            _ = right.Children.Remove(branch);
+            right.Children.Remove(branch);
             window.Dispatcher.Pump();
             detachedState = branch.IsLoaded || leaf.IsLoaded;
             window.Close();
@@ -279,7 +279,7 @@ public sealed class FrameworkElementLifecycleTests
         WithHosts(() =>
         {
             window.Show();
-            _ = root.Children.Remove(child);
+            root.Children.Remove(child);
             _ = root.Children.Add(child);
             window.Dispatcher.Pump();
             beforeCloseUnloads = unloads;
@@ -335,7 +335,7 @@ public sealed class FrameworkElementLifecycleTests
             _ = root.Children.Add(child);
             if (detach)
             {
-                _ = root.Children.Remove(child);
+                root.Children.Remove(child);
             }
 
             window.Close();

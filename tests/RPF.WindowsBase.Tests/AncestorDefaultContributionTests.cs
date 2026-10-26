@@ -161,7 +161,7 @@ public sealed class AncestorDefaultContributionTests
         var initial = leaf.GetValue(Root.ValueProperty);
         parent.SetValue(Root.ValueProperty, RootDefault);
         var inherited = leaf.GetValue(Root.ValueProperty);
-        _ = parent.Children.Remove(middle);
+        parent.Children.Remove(middle);
         var replacement = new Root();
         _ = replacement.Children.Add(middle);
         var reparented = leaf.GetValue(Root.ValueProperty);

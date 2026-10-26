@@ -238,7 +238,7 @@ public partial class Grid
         }
 
         var result = 0D;
-        foreach (var child in children)
+        foreach (UIElement child in children)
         {
             result = Math.Max(result, horizontal ? child.DesiredSize.Width : child.DesiredSize.Height);
         }

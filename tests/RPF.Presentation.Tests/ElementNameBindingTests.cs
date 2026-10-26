@@ -91,7 +91,8 @@ public sealed class ElementNameBindingTests
         var otherRoot = new StackPanel();
         NameScope.SetNameScope(otherRoot, new NameScope());
         otherRoot.RegisterName(SourceName, otherSource);
-        var removedFromOldScope = innerScope.Children.Remove(target);
+        innerScope.Children.Remove(target);
+        var removedFromOldScope = !innerScope.Children.Contains(target);
         _ = otherRoot.Children.Add(target);
         var reparentedValue = (double)target.GetValue(Canvas.LeftProperty)!;
         innerSource.Width = InitialWidth;
@@ -153,7 +154,8 @@ public sealed class ElementNameBindingTests
         var replacementRoot = new StackPanel();
         NameScope.SetNameScope(replacementRoot, new NameScope());
         replacementRoot.RegisterName(SourceName, replacementSource);
-        var removedFromOldScope = root.Children.Remove(target);
+        root.Children.Remove(target);
+        var removedFromOldScope = !root.Children.Contains(target);
         _ = replacementRoot.Children.Add(target);
         source.Width = UpdatedWidth;
         replacementSource.Width = InitialWidth;

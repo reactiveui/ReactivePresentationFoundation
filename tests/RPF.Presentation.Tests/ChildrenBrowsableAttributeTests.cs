@@ -46,7 +46,7 @@ public sealed class ChildrenBrowsableAttributeTests
         await Assert.That(Visible(owner)).IsEqualTo((false, false));
         await Assert.That(Visible(intermediate)).IsEqualTo((true, true));
         await Assert.That(Visible(child)).IsEqualTo((false, true));
-        _ = intermediate.Children.Remove(child);
+        intermediate.Children.Remove(child);
         await Assert.That(Visible(child)).IsEqualTo((false, false));
         var text = new TextBlock();
         var run = new Run("content");
@@ -192,7 +192,7 @@ public sealed class ChildrenBrowsableAttributeTests
         if (compound)
         {
             _ = parent.Children.Add(child);
-            _ = parent.Children.Remove(child);
+            parent.Children.Remove(child);
         }
         else
         {

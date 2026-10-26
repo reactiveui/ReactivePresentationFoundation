@@ -98,7 +98,7 @@ public sealed class InteractionFocusLifetimeTests
             return;
         }
 
-        _ = owner.Children.Remove(ancestor);
+        owner.Children.Remove(ancestor);
     }
 
     /// <summary>Stores all dispatcher-owned observations before asynchronous assertions.</summary>

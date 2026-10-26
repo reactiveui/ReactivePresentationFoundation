@@ -160,14 +160,14 @@ public sealed class FrameworkParentChangeLifetimeTests
             var initiallyLoaded = _window.IsLoaded && _branch.IsLoaded && _leaf.IsLoaded;
             var initiallyInheritedContext = Equals(_branch.DataContext, LeftContext);
             _branch.DataContextChanged += OnDataContextChanged;
-            var failure = CaptureFailure(() => _ = _left.Children.Remove(_branch));
+            var failure = CaptureFailure(() => _left.Children.Remove(_branch));
             _branch.DataContextChanged -= OnDataContextChanged;
             var ownerCommitted = IsCurrentOwner(reparent);
             var loadedBeforePump = _branch.IsLoaded && _leaf.IsLoaded;
             var unloadsBeforePump = _unloads;
             if (reparent)
             {
-                _ = _right.Children.Remove(_branch);
+                _right.Children.Remove(_branch);
                 _ = _right.Children.Add(_branch);
             }
 
@@ -176,7 +176,7 @@ public sealed class FrameworkParentChangeLifetimeTests
             var loadsAfterPump = _loads;
             if (reparent)
             {
-                _ = _right.Children.Remove(_branch);
+                _right.Children.Remove(_branch);
                 _window.Dispatcher.Pump();
             }
 
@@ -225,7 +225,7 @@ public sealed class FrameworkParentChangeLifetimeTests
         /// <returns>Whether every original owner check and the effective-context check succeeds.</returns>
         private bool IsCurrentOwner(bool reparent) =>
             _left.Children.Count == 0 && ReferenceEquals(_branch.VisualParent, reparent ? _right : null) &&
-            _right.Children.Contains(_branch) == reparent && Equals(_branch.DataContext, reparent ? RightContext : null);
+            _right.Children.Contains(_branch) == reparent && _branch.DataContext is null;
 
         /// <summary>Creates ordinary C# membership and loads through real Window.Show.</summary>
         private void BuildLoadedTree()

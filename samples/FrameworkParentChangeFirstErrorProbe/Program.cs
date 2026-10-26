@@ -202,7 +202,7 @@ internal static class Program
             PresentationRuntime.HostFactory = _factory;
             try
             {
-                _parent.DataContext = new object();
+                _parent.DataContext = new();
                 _ = _branch.Children.Add(_leaf);
                 _ = _parent.Children.Add(_branch);
                 _window.Content = _parent;
@@ -211,7 +211,7 @@ internal static class Program
                 _branch.DataContextChanged += OnContextChanged;
                 _branch.Unloaded += OnBranchUnloaded;
                 _leaf.Unloaded += OnLeafUnloaded;
-                var failure = CaptureFailure(() => _ = _parent.Children.Remove(_branch));
+                var failure = CaptureFailure(() => _parent.Children.Remove(_branch));
                 return new(
                     initiallyLoaded,
                     _committedDetachAtContext,

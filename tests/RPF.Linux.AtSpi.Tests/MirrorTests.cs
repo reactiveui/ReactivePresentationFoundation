@@ -139,7 +139,7 @@ public sealed class MirrorTests
             var afterAdd = fixture.Store.At(window).Children.Length;
             var extra = fixture.Store.At(window).Children[^1];
             var staleId = fixture.Store.IdOf(extra);
-            _ = fixture.Panel.Children.Remove(added);
+            fixture.Panel.Children.Remove(added);
             fixture.Mirror.ProcessPending();
             return (Before: before, AfterAdd: afterAdd, AfterRemove: fixture.Store.At(window).Children.Length, StaleResolves: fixture.Store.TryResolve(staleId, out _));
         });

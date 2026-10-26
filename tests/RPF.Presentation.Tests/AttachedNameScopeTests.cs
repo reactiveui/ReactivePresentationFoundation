@@ -203,7 +203,7 @@ public sealed class AttachedNameScopeTests
             Canvas.LeftProperty,
             new Binding(nameof(Border.Width)) { ElementName = SourceName });
         var initial = (double)target.GetValue(Canvas.LeftProperty)!;
-        _ = first.Children.Remove(target);
+        first.Children.Remove(target);
         _ = second.Children.Add(target);
         var moved = (double)target.GetValue(Canvas.LeftProperty)!;
         firstScope.Clear();

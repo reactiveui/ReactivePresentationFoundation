@@ -48,7 +48,7 @@ public sealed class FrameworkParentChangeOwnerThreadTests
             window.Show();
             var initiallyLoaded = child.IsLoaded;
             child.DeferParentNotification = true;
-            _ = panel.Children.Remove(child);
+            panel.Children.Remove(child);
             var detachedAndLoaded = panel.Children.Count == 0 && child.VisualParent is null && child.IsLoaded;
             var foreignCallbacksBefore = counters.DataContextChanges;
             var rejected = RejectOnForeignThread(child);

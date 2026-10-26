@@ -100,9 +100,11 @@ public sealed class PanelZOrderTests
         _ = panel.DrawingChildren;
         panel.Children.Insert(1, inserted);
         var insertedOrder = panel.DrawingChildren;
-        panel.Children[1] = replacement;
+        await Assert.That(() => panel.Children[1] = replacement).ThrowsExactly<ArgumentException>();
+        panel.Children.RemoveAt(1);
+        panel.Children.Insert(1, replacement);
         var replacementOrder = panel.DrawingChildren;
-        _ = panel.Children.Remove(first);
+        panel.Children.Remove(first);
         var removedOrder = panel.DrawingChildren;
         panel.Children.Clear();
 

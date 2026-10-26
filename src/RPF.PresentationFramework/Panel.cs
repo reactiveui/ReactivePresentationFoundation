@@ -36,7 +36,7 @@ public class Panel : FrameworkElement, Markup.IAddChild
         get
         {
             VerifyAccess();
-            return _children ??= new(this);
+            return _children ??= new(this, this);
         }
     }
 

@@ -8,13 +8,13 @@ namespace RPF.Presentation.Tests;
 /// <summary>Checks raw logical authority of fallback initialization for a preowned visual-less child.</summary>
 public sealed partial class DecoratorRecoveryTests
 {
-    /// <summary>A logical-only removal retires outer fallback work without changing the physical slot.</summary>
+    /// <summary>Raw descendant attachment initializes independently of the preowned child's remaining logical parent.</summary>
     /// <param name="removeLogical">Whether the physical callback removes logical ownership before adding a descendant.</param>
     /// <returns>The asynchronous assertions over observations made before layout or value reads.</returns>
     [Test]
     [Arguments(false)]
     [Arguments(true)]
-    public async Task PreownedFallbackInitializesOnlyWhileItsRawLogicalAuthorityRemainsCurrent(bool removeLogical)
+    public async Task RawDescendantInitializesWithOrWithoutPreownedLogicalAuthority(bool removeLogical)
     {
         var owner = new AuthorityDecorator();
         var child = new LateDescendantChild();
@@ -39,7 +39,7 @@ public sealed partial class DecoratorRecoveryTests
             ReferenceEquals(descendant.VisualParent, child);
         var logicalOwner = removeLogical ? child.Parent is null : ReferenceEquals(child.Parent, owner);
         await Assert.That(prepared && freshDescendant && physical.Value == 1 && physicalOwner && logicalOwner).IsTrue();
-        await Assert.That(initializedBeforeAnyLayoutOrValueRead == !removeLogical).IsTrue();
+        await Assert.That(initializedBeforeAnyLayoutOrValueRead).IsTrue();
     }
 
     /// <summary>Stores authoritative logical membership separately from the later visual content slot.</summary>

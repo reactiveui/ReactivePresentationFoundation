@@ -154,7 +154,7 @@ public sealed class PointerLifecycleTests
             callbacks++;
             if (detach)
             {
-                _ = root.Children.Remove(thumb);
+                root.Children.Remove(thumb);
             }
             else
             {
@@ -190,7 +190,7 @@ public sealed class PointerLifecycleTests
             clicks++;
             if (detach)
             {
-                _ = root.Children.Remove(button);
+                root.Children.Remove(button);
             }
             else
             {

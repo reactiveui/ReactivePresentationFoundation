@@ -790,6 +790,7 @@ public partial class FrameworkElement : UIElement
 
         failure?.Throw();
         NameScopeParentChanged?.Invoke(this, EventArgs.Empty);
+        CompleteInitialization();
     }
 
     /// <summary>Performs the add child visual operation.</summary>
@@ -863,6 +864,7 @@ public partial class FrameworkElement : UIElement
             return;
         }
 
+        _contextTreeChange?.RecordInheritedRefresh(this);
         var context = BeginInheritedValueUpdate(property);
         if (GetInheritanceParent() is { } parent)
         {

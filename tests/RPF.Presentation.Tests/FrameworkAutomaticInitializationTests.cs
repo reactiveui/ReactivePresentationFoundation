@@ -27,10 +27,10 @@ public sealed class FrameworkAutomaticInitializationTests
     /// <summary>The actual measurement callback label.</summary>
     private const string MeasureLabel = "measure";
 
-    /// <summary>Observes committed collection and visual ownership in real attachment and initialization callbacks.</summary>
+    /// <summary>Observes logical initialization before visual collection attachment, as in native WPF.</summary>
     /// <returns>The owner-captured assertions.</returns>
     [Test]
-    public async Task InsertCallbacksSeeCommittedMembership()
+    public async Task InsertCallbacksObserveLogicalThenVisualPhases()
     {
         var result = await OnOwnerAsync(static () =>
         {
@@ -39,19 +39,19 @@ public sealed class FrameworkAutomaticInitializationTests
             var attached = false;
             var initialized = false;
             child.ParentChanged = current => attached = panel.Children.Contains(current) && ReferenceEquals(current.VisualParent, panel);
-            child.Initialized += (_, _) => initialized = panel.Children.Contains(child) && ReferenceEquals(child.VisualParent, panel) && child.IsInitialized;
+            child.Initialized += (_, _) => initialized = panel.Children.Count == 0 && ReferenceEquals(child.Parent, panel) && child.VisualParent is null && child.IsInitialized;
             _ = panel.Children.Add(child);
             return (Attached: attached, Initialized: initialized, ParentInitialized: panel.IsInitialized, Calls: child.ParentChangeCalls);
         });
         await Assert.That(result.Attached && result.Initialized).IsTrue();
-        await Assert.That(result.ParentInitialized).IsFalse();
+        await Assert.That(result.ParentInitialized).IsTrue();
         await Assert.That(result.Calls).IsEqualTo(1);
     }
 
-    /// <summary>Attempts replacement phases after a detached-child callback failure and retains the first error.</summary>
+    /// <summary>Retains the occupied visual slot after replacement clears the previous logical owner.</summary>
     /// <returns>The owner-captured assertions.</returns>
     [Test]
-    public async Task ReplacementCommitsBothOwnersAndPreservesFirstFailure()
+    public async Task ReplacementRejectsOccupiedSlotBeforeEitherCallback()
     {
         var result = await OnOwnerAsync(static () =>
         {
@@ -59,32 +59,33 @@ public sealed class FrameworkAutomaticInitializationTests
             var previous = new ParentProbe();
             _ = panel.Children.Add(previous);
             var next = new ParentProbe();
-            var first = new InvalidOperationException("detached first");
-            var second = new InvalidOperationException("initialized second");
-            var detachedSawCommit = false;
-            var initializedSawCommit = false;
-            previous.ParentChanged = current =>
+            var detachedCalls = 0;
+            var initializedCalls = 0;
+            previous.ParentChanged = _ =>
             {
-                detachedSawCommit = current.VisualParent is null && !panel.Children.Contains(current) &&
-                    ReferenceEquals(panel.Children[0], next) && ReferenceEquals(next.VisualParent, panel);
-                throw first;
+                detachedCalls++;
+                throw new InvalidOperationException("detached first");
             };
             next.Initialized += (_, _) =>
             {
-                initializedSawCommit = next.IsInitialized && ReferenceEquals(panel.Children[0], next) && ReferenceEquals(next.VisualParent, panel);
-                throw second;
+                initializedCalls++;
+                throw new InvalidOperationException("initialized second");
             };
             var actual = CaptureFailure(() => panel.Children[0] = next);
-            return (First: ReferenceEquals(actual, first), Detached: detachedSawCommit, Initialized: initializedSawCommit,
-                Coherent: panel.Children.Count == 1 && panel.VisualChildren.Count == 1 && ReferenceEquals(panel.VisualChildren[0], next));
+            return (Occupied: actual is ArgumentException, DetachedCalls: detachedCalls, InitializedCalls: initializedCalls,
+                Phases: panel.Children.Count == 1 && ReferenceEquals(panel.Children[0], previous) &&
+                ReferenceEquals(previous.VisualParent, panel) && previous.Parent is null && next.Parent is null &&
+                next.VisualParent is null && !next.IsInitialized);
         });
-        await Assert.That(result.First && result.Detached && result.Initialized && result.Coherent).IsTrue();
+        await Assert.That(result.Occupied && result.Phases).IsTrue();
+        await Assert.That(result.DetachedCalls).IsEqualTo(0);
+        await Assert.That(result.InitializedCalls).IsEqualTo(0);
     }
 
-    /// <summary>Publishes removal before a throwing detached-child callback.</summary>
+    /// <summary>Stops removal at a throwing visual callback before compacting the slot or clearing logical ownership.</summary>
     /// <returns>The owner-captured assertions.</returns>
     [Test]
-    public async Task RemovalFailureLeavesBothMembershipsRemoved()
+    public async Task RemovalFailureRetainsSlotAndLogicalOwnership()
     {
         var result = await OnOwnerAsync(static () =>
         {
@@ -95,19 +96,21 @@ public sealed class FrameworkAutomaticInitializationTests
             var observed = false;
             child.ParentChanged = current =>
             {
-                observed = current.VisualParent is null && !panel.Children.Contains(current) && panel.VisualChildren.Count == 0;
+                observed = current.VisualParent is null && !panel.Children.Contains(current) && panel.Children.Count == 1 &&
+                    VisualTreeHelper.GetChildrenCount(panel) == 1 && ReferenceEquals(current.Parent, panel);
                 throw expected;
             };
             var actual = CaptureFailure(() => panel.Children.RemoveAt(0));
-            return (Original: ReferenceEquals(actual, expected), Observed: observed, Empty: panel.Children.Count == 0 && panel.VisualChildren.Count == 0);
+            return (Original: ReferenceEquals(actual, expected), Observed: observed, Partial: panel.Children.Count == 1 && VisualTreeHelper.GetChildrenCount(panel) == 1 && panel.Children[0] is null &&
+                child.VisualParent is null && ReferenceEquals(child.Parent, panel));
         });
-        await Assert.That(result.Original && result.Observed && result.Empty).IsTrue();
+        await Assert.That(result.Original && result.Observed && result.Partial).IsTrue();
     }
 
-    /// <summary>Fences a stale clear transition when an earlier callback reattaches a sibling to the same owner.</summary>
+    /// <summary>Preserves the unfinished clear phases and rejects reattaching a still-owned sibling.</summary>
     /// <returns>The owner-captured assertions.</returns>
     [Test]
-    public async Task ClearSnapshotAllowsReentryWithoutDuplicateParentNotification()
+    public async Task ClearFailureRetainsUnvisitedSiblingAndRejectsReentry()
     {
         var result = await OnOwnerAsync(static () =>
         {
@@ -117,25 +120,29 @@ public sealed class FrameworkAutomaticInitializationTests
             _ = panel.Children.Add(first);
             _ = panel.Children.Add(second);
             var expected = new InvalidOperationException("clear first");
-            var allRemovedBeforeCallback = false;
+            var partialBeforeCallback = false;
+            Exception? nestedFailure = null;
             first.ParentChanged = unusedCollectionNotification =>
             {
-                allRemovedBeforeCallback = panel.Children.Count == 0 && panel.VisualChildren.Count == 0 && first.VisualParent is null && second.VisualParent is null;
-                _ = panel.Children.Add(second);
+                partialBeforeCallback = panel.Children.Count == PairCount && VisualTreeHelper.GetChildrenCount(panel) == PairCount &&
+                    first.VisualParent is null && ReferenceEquals(second.VisualParent, panel) && ReferenceEquals(second.Parent, panel);
+                nestedFailure = CaptureFailure(() => panel.Children.Add(second));
                 throw expected;
             };
             var actual = CaptureFailure(panel.Children.Clear);
-            return (Original: ReferenceEquals(actual, expected), Removed: allRemovedBeforeCallback, Calls: second.ParentChangeCalls,
-                Coherent: panel.Children.Count == 1 && panel.VisualChildren.Count == 1 && ReferenceEquals(panel.Children[0], second) && ReferenceEquals(second.VisualParent, panel));
+            return (Original: ReferenceEquals(actual, expected), Partial: partialBeforeCallback, NestedRejected: nestedFailure is ArgumentException, Calls: second.ParentChangeCalls,
+                Retained: panel.Children.Count == PairCount && VisualTreeHelper.GetChildrenCount(panel) == PairCount && panel.Children[0] is null &&
+                ReferenceEquals(panel.Children[1], second) && ReferenceEquals(second.VisualParent, panel) &&
+                ReferenceEquals(first.Parent, panel) && ReferenceEquals(second.Parent, panel));
         });
-        await Assert.That(result.Original && result.Removed && result.Coherent).IsTrue();
-        await Assert.That(result.Calls).IsEqualTo(PairCount);
+        await Assert.That(result.Original && result.Partial && result.NestedRejected && result.Retained).IsTrue();
+        await Assert.That(result.Calls).IsEqualTo(1);
     }
 
-    /// <summary>Allows Initialized to remove and reparent itself without duplicate completion.</summary>
+    /// <summary>Retains Initialized reparenting while the outer visual attachment rejects the newly owned child.</summary>
     /// <returns>The owner-captured assertions.</returns>
     [Test]
-    public async Task InitializedReparentingRetainsOnlyTheNewOwner()
+    public async Task InitializedReparentingRetainsNewOwnerAndRejectsOuterAttachment()
     {
         var result = await OnOwnerAsync(static () =>
         {
@@ -146,21 +153,21 @@ public sealed class FrameworkAutomaticInitializationTests
             child.Initialized += (_, _) =>
             {
                 calls++;
-                _ = first.Children.Remove(child);
+                first.Children.Remove(child);
                 _ = second.Children.Add(child);
             };
-            _ = first.Children.Add(child);
-            return (Calls: calls, Initialized: child.IsInitialized, Coherent: first.Children.Count == 0 && first.VisualChildren.Count == 0 &&
+            var actual = CaptureFailure(() => first.Children.Add(child));
+            return (Rejected: actual is ArgumentException, Calls: calls, Initialized: child.IsInitialized, Coherent: first.Children.Count == 0 && first.VisualChildren.Count == 0 &&
                 second.Children.Count == 1 && second.VisualChildren.Count == 1 && ReferenceEquals(child.VisualParent, second));
         });
         await Assert.That(result.Calls).IsEqualTo(1);
-        await Assert.That(result.Initialized && result.Coherent).IsTrue();
+        await Assert.That(result.Rejected && result.Initialized && result.Coherent).IsTrue();
     }
 
-    /// <summary>Rejects invalid insertion and replacement before changing collection or retained ownership.</summary>
+    /// <summary>Records each validation phase, including logical changes before visual index validation.</summary>
     /// <returns>The owner-captured assertions.</returns>
     [Test]
-    public async Task InvalidAttachmentLeavesCommittedCollectionsUnchanged()
+    public async Task InvalidAttachmentPreservesNativePartialOwnership()
     {
         var result = await OnOwnerAsync(static () =>
         {
@@ -173,10 +180,13 @@ public sealed class FrameworkAutomaticInitializationTests
             var insert = CaptureFailure(() => first.Children.Add(secondChild));
             var replace = CaptureFailure(() => first.Children[0] = secondChild);
             var cycle = CaptureFailure(() => first.Children.Add(first));
-            var invalidIndex = CaptureFailure(() => first.Children.Insert(PairCount, new FrameworkElement()));
-            return (Rejected: insert is InvalidOperationException && replace is InvalidOperationException && cycle is InvalidOperationException &&
+            var fresh = new FrameworkElement();
+            var invalidIndex = CaptureFailure(() => first.Children.Insert(PairCount, fresh));
+            return (Rejected: insert is InvalidOperationException && replace is ArgumentException && cycle is InvalidOperationException &&
                 invalidIndex is ArgumentOutOfRangeException, Coherent: first.Children.Count == 1 && second.Children.Count == 1 &&
-                ReferenceEquals(first.Children[0], firstChild) && ReferenceEquals(firstChild.VisualParent, first) && ReferenceEquals(secondChild.VisualParent, second));
+                ReferenceEquals(first.Children[0], firstChild) && firstChild.Parent is null && ReferenceEquals(firstChild.VisualParent, first) &&
+                ReferenceEquals(secondChild.VisualParent, second) && ReferenceEquals(secondChild.Parent, second) && first.Parent is null &&
+                ReferenceEquals(fresh.Parent, first) && fresh.IsInitialized && fresh.VisualParent is null);
         });
         await Assert.That(result.Rejected && result.Coherent).IsTrue();
     }
@@ -223,11 +233,13 @@ public sealed class FrameworkAutomaticInitializationTests
             var root = new RetainedRoot(order);
             var first = new FrameworkElement();
             var second = new FrameworkElement();
-            root.AttachRaw(first);
-            root.AttachRaw(second);
             first.Initialized += (_, _) => order.Add(FirstLabel);
             second.Initialized += (_, _) => order.Add(SecondLabel);
+            root.AttachRaw(first);
+            root.AttachRaw(second);
             root.Initialized += (_, _) => order.Add(first.IsInitialized && second.IsInitialized ? "root" : "root early");
+            root.BeginInit();
+            root.EndInit();
             root.Measure(new(LayoutExtent, LayoutExtent));
             root.Arrange(new(0, 0, LayoutExtent, LayoutExtent));
             root.Measure(new(LayoutExtent, LayoutExtent));
@@ -246,6 +258,8 @@ public sealed class FrameworkAutomaticInitializationTests
             var element = new FrameworkElement { Visibility = Visibility.Collapsed };
             var calls = 0;
             element.Initialized += (_, _) => calls++;
+            element.BeginInit();
+            element.EndInit();
             element.Measure(new(LayoutExtent, LayoutExtent));
             element.Arrange(new(0, 0, LayoutExtent, LayoutExtent));
             return (Initialized: element.IsInitialized, Calls: calls, Empty: element.DesiredSize.Equals(default(Size)));
@@ -265,9 +279,8 @@ public sealed class FrameworkAutomaticInitializationTests
             var root = new RetainedRoot(order);
             var first = new FrameworkElement();
             var second = new FrameworkElement();
-            root.AttachRaw(first);
-            root.AttachRaw(second);
             var expected = new InvalidOperationException("first child initialized");
+            var secondExpected = new InvalidOperationException("second child initialized");
             first.Initialized += (_, _) =>
             {
                 order.Add(FirstLabel);
@@ -276,13 +289,17 @@ public sealed class FrameworkAutomaticInitializationTests
             second.Initialized += (_, _) =>
             {
                 order.Add(SecondLabel);
-                throw new InvalidOperationException("second child initialized");
+                throw secondExpected;
             };
             root.Initialized += (_, _) => order.Add("root");
-            var actual = CaptureFailure(() => root.Measure(new(LayoutExtent, LayoutExtent)));
+            var actual = CaptureFailure(() => root.AttachRaw(first));
+            var secondActual = CaptureFailure(() => root.AttachRaw(second));
+            root.BeginInit();
+            root.EndInit();
             var committed = first.IsInitialized && second.IsInitialized && root.IsInitialized;
             root.Measure(new(LayoutExtent, LayoutExtent));
-            return (Original: ReferenceEquals(actual, expected), Committed: committed, Order: order.ToArray());
+            root.Measure(new(LayoutExtent, LayoutExtent));
+            return (Original: ReferenceEquals(actual, expected) && ReferenceEquals(secondActual, secondExpected), Committed: committed, Order: order.ToArray());
         });
         await Assert.That(result.Original && result.Committed).IsTrue();
         await Assert.That(result.Order).IsEquivalentTo([FirstLabel, SecondLabel, "root", MeasureLabel], TUnit.Assertions.Enums.CollectionOrdering.Matching);
@@ -358,10 +375,10 @@ public sealed class FrameworkAutomaticInitializationTests
         await Assert.That(result.Observed && result.Coherent && result.Initialized).IsTrue();
     }
 
-    /// <summary>Completes initialization after a real inherited parent callback failure without replacing that first error.</summary>
+    /// <summary>Stops at logical initialization failure before the later visual parent callback can run.</summary>
     /// <returns>The owner-captured assertions.</returns>
     [Test]
-    public async Task ParentNotificationErrorPrecedesInitializationError()
+    public async Task InitializationErrorPreventsLaterParentNotification()
     {
         var result = await OnOwnerAsync(static () =>
         {
@@ -369,18 +386,21 @@ public sealed class FrameworkAutomaticInitializationTests
             var child = new ParentProbe();
             var expected = new InvalidOperationException("parent change first");
             child.ParentChanged = _ => throw expected;
-            child.Initialized += static (_, _) => throw new InvalidOperationException("initialized later");
+            var initializationFailure = new InvalidOperationException("initialized first");
+            child.Initialized += (_, _) => throw initializationFailure;
             var actual = CaptureFailure(() => panel.Children.Add(child));
-            return (Original: ReferenceEquals(actual, expected), Initialized: child.IsInitialized,
-                Coherent: panel.Children.Count == 1 && panel.VisualChildren.Count == 1 && ReferenceEquals(child.VisualParent, panel));
+            return (Original: ReferenceEquals(actual, initializationFailure), Initialized: child.IsInitialized,
+                Coherent: panel.Children.Count == 0 && panel.VisualChildren.Count == 0 && child.VisualParent is null &&
+                ReferenceEquals(child.Parent, panel), ParentCalls: child.ParentChangeCalls);
         });
         await Assert.That(result.Original && result.Initialized && result.Coherent).IsTrue();
+        await Assert.That(result.ParentCalls).IsEqualTo(0);
     }
 
-    /// <summary>Fences automatic completion after an earlier attachment callback actually removes that child.</summary>
+    /// <summary>Completes logical initialization before removal and initializes a later visual-only descendant once.</summary>
     /// <returns>The owner-captured assertions.</returns>
     [Test]
-    public async Task ParentCallbackRemovalDoesNotInitializeAnAbandonedAttachment()
+    public async Task ParentCallbackRemovalRetainsEarlierInitializationAndInitializesLaterVisual()
     {
         var result = await OnOwnerAsync(static () =>
         {
@@ -388,7 +408,7 @@ public sealed class FrameworkAutomaticInitializationTests
             var lateDescendant = new FrameworkElement();
             var initialized = 0;
             var initializedAfterRemoval = 0;
-            var initializedDuringRemoval = false;
+            var initializedBeforeVisualAttachment = false;
             var child = new ParentProbe
             {
                 ParentChanged = current =>
@@ -398,22 +418,21 @@ public sealed class FrameworkAutomaticInitializationTests
                         return;
                     }
 
-                    _ = panel.Children.Remove(current);
+                    panel.Children.Remove(current);
                     initializedAfterRemoval = initialized;
 
-                    // The current logical detachment completes independently. Only the
-                    // abandoned attachment could initialize this later raw descendant.
+                    // A later raw visual attachment has its own initialization boundary.
                     current.AttachRaw(lateDescendant);
                 },
             };
             child.Initialized += (_, _) =>
             {
                 initialized++;
-                initializedDuringRemoval = child.Parent is null && child.VisualParent is null && panel.Children.Count == 0;
+                initializedBeforeVisualAttachment = ReferenceEquals(child.Parent, panel) && child.VisualParent is null && panel.Children.Count == 0;
             };
             _ = panel.Children.Add(child);
-            return (NoStaleInitialization: initializedDuringRemoval && initializedAfterRemoval == 1 && initialized == initializedAfterRemoval &&
-                !lateDescendant.IsInitialized && ReferenceEquals(lateDescendant.VisualParent, child),
+            return (NoStaleInitialization: initializedBeforeVisualAttachment && initializedAfterRemoval == 1 && initialized == initializedAfterRemoval &&
+                lateDescendant.IsInitialized && ReferenceEquals(lateDescendant.VisualParent, child),
                 Empty: panel.Children.Count == 0 && panel.VisualChildren.Count == 0 && child.Parent is null && child.VisualParent is null);
         });
         await Assert.That(result.NoStaleInitialization && result.Empty).IsTrue();
@@ -448,7 +467,7 @@ public sealed class FrameworkAutomaticInitializationTests
             return (Order: order.ToArray(), Deferred: deferred, Unloaded: !window.IsLoaded && !child.IsLoaded, factory.Host.Disposals);
         });
         await Assert.That(result.Order).IsEquivalentTo(
-            ["child initialized", "window initialized", "window loaded", "child loaded"],
+            ["window initialized", "child initialized", "window loaded", "child loaded"],
             TUnit.Assertions.Enums.CollectionOrdering.Matching);
         await Assert.That(result.Deferred && result.Unloaded).IsTrue();
         await Assert.That(result.Disposals).IsEqualTo(1);

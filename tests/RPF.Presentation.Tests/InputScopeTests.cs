@@ -168,7 +168,7 @@ public sealed class InputScopeTests
         await Assert.That(child.InputScope).IsSameReferenceAs(first);
         left.InputScope = second;
         await Assert.That(child.InputScope).IsSameReferenceAs(second);
-        _ = left.Children.Remove(child);
+        left.Children.Remove(child);
         await Assert.That(child.InputScope).IsNull();
         _ = right.Children.Add(child);
         await Assert.That(child.InputScope).IsSameReferenceAs(second);

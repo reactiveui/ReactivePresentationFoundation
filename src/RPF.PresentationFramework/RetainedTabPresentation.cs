@@ -46,7 +46,7 @@ internal sealed class RetainedTabPresentation
         entry.Presenter.ContentTemplate = null;
         entry.ContextBinding.Dispose();
         entry.Presenter.DataContext = null;
-        _ = Host.Children.Remove(entry.Presenter);
+        Host.Children.Remove(entry.Presenter);
     }
 
     /// <summary>Releases all retained presentations.</summary>

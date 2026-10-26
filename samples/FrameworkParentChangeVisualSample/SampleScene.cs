@@ -183,7 +183,7 @@ internal sealed class SampleScene
             _phase = "throwing detach/reentry";
             try
             {
-                _ = Left.Children.Remove(_branch);
+                Left.Children.Remove(_branch);
             }
             catch (Exception exception)
             {
@@ -197,7 +197,7 @@ internal sealed class SampleScene
             _phase = "latest-parent remove/add then first pump";
             if (_reparent)
             {
-                _ = Right.Children.Remove(_branch);
+                Right.Children.Remove(_branch);
                 _ = Right.Children.Add(_branch);
             }
 
@@ -206,7 +206,7 @@ internal sealed class SampleScene
             _phase = "final ordinary detach/pump";
             if (_reparent)
             {
-                _ = Right.Children.Remove(_branch);
+                Right.Children.Remove(_branch);
                 window.Dispatcher.Pump();
             }
 

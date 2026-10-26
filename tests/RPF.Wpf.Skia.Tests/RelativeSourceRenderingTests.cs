@@ -70,7 +70,7 @@ public sealed class RelativeSourceRenderingTests
         });
         using var before = Render(first);
         var beforeBounds = target.RenderSize;
-        _ = first.Children.Remove(target);
+        first.Children.Remove(target);
         var second = new Controls.Canvas { Width = LargeExtent, Height = SurfaceExtent, HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top };
         _ = second.Children.Add(target);
         using var after = Render(second);

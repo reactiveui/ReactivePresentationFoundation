@@ -67,7 +67,7 @@ public sealed class ToolBarOverflowPanelTests
         panel.WrapWidth = WrapWidth;
         panel.Measure(new(AvailableSize, AvailableSize));
         panel.Arrange(new(0, 0, panel.DesiredSize.Width, panel.DesiredSize.Height));
-        foreach (var child in panel.Children)
+        foreach (UIElement child in panel.Children)
         {
             await Assert.That(child.RenderSize).IsEqualTo(new(ItemWidth, ItemHeight));
         }

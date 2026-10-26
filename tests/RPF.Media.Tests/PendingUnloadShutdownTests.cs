@@ -189,7 +189,7 @@ public sealed class PendingUnloadShutdownTests
                 canceledBeforeWindowShutdown = media.IsLoaded && counts.Media == 0;
             };
             ShowAndOpen(window, provider, 1);
-            _ = panel.Children.Remove(media);
+            panel.Children.Remove(media);
             var deferred = media.IsLoaded && counts.Media == 0;
             var failure = CaptureFailure(window.Dispatcher.InvokeShutdown);
             return (deferred, canceledBeforeWindowShutdown, Clean: failure is null, counts.Media,

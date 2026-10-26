@@ -515,7 +515,7 @@ public sealed class RepeatButtonTests
 
         if (cancellation == "detached")
         {
-            _ = parent.Children.Remove(button);
+            parent.Children.Remove(button);
             return;
         }
 

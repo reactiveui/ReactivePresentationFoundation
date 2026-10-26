@@ -116,7 +116,7 @@ public sealed class BrowserActivationInputTests
         button.Click += (_, _) =>
         {
             clicks++;
-            _ = root.Children.Remove(button);
+            root.Children.Remove(button);
         };
         var dispatcher = new WindowInputDispatcher(root);
         dispatcher.PointerPressed(new(PointerPosition, PointerPosition));

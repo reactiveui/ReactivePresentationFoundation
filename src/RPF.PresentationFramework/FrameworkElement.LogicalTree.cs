@@ -1,6 +1,7 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+// Portions adapted from .NET WPF, licensed to the .NET Foundation under the MIT license.
 namespace System.Windows;
 
 /// <summary>Provides logical ownership independently of retained visual membership.</summary>
@@ -11,6 +12,10 @@ public partial class FrameworkElement : IParentContext, IVisualParentContext
 
     /// <summary>Reserves the first larger complete child route without changing inline admission.</summary>
     private const int ContextChildOverflowCapacity = 8;
+
+    /// <summary>Retains only the top synchronous tree-change walk for this dispatcher thread.</summary>
+    [ThreadStatic]
+    private static ContextTreeChangeFrame? _contextTreeChange;
 
     /// <summary>Stores logical ownership and reusable context state only when needed.</summary>
     private LogicalOwnershipState? _logicalOwnership;
@@ -104,12 +109,14 @@ public partial class FrameworkElement : IParentContext, IVisualParentContext
     /// <param name="child">The logical content, including nonvisual objects.</param>
     protected internal void AddLogicalChild(object? child)
     {
-        VerifyAccess();
         if (child is null)
         {
             return;
         }
 
+        VerifyAccess();
+        CompleteInitialization();
+        (_logicalOwnership ??= new()).HasLogicalChildren = true;
         (child as DependencyObject)?.VerifyAccess();
         var previous = GetLogicalParent(child);
         if (previous is not null)
@@ -144,32 +151,34 @@ public partial class FrameworkElement : IParentContext, IVisualParentContext
     /// <param name="child">The logical content removed from the content model.</param>
     protected internal void RemoveLogicalChild(object? child)
     {
-        VerifyAccess();
         if (child is null)
         {
             return;
         }
 
+        VerifyAccess();
         (child as DependencyObject)?.VerifyAccess();
-        if (!ReferenceEquals(GetLogicalParent(child), this))
+        if (ReferenceEquals(GetLogicalParent(child), this))
+        {
+            if (child is FrameworkElement element)
+            {
+                var change = CommitLogicalChildDetachment(element)!.Value;
+                element.PublishLogicalParentChange(change.ContextVersion, null);
+            }
+            else if (child is FrameworkContentElement content)
+            {
+                content.SetParentWithoutNotification(null);
+                content.PublishParentChange();
+            }
+        }
+
+        var hasChildren = LogicalChildren?.MoveNext() == true;
+        if (_logicalOwnership is not { } state)
         {
             return;
         }
 
-        if (child is FrameworkElement element)
-        {
-            var change = CommitLogicalChildDetachment(element)!.Value;
-            element.PublishLogicalParentChange(change.ContextVersion, null);
-            return;
-        }
-
-        if (child is not FrameworkContentElement content)
-        {
-            return;
-        }
-
-        content.SetParentWithoutNotification(null);
-        content.PublishParentChange();
+        state.HasLogicalChildren = hasChildren;
     }
 
     /// <summary>Reads framework logical parent storage without inventing parents for data objects.</summary>
@@ -310,6 +319,32 @@ public partial class FrameworkElement : IParentContext, IVisualParentContext
 
     /// <summary>Refreshes inherited values and resources without continuing a stale ownership route.</summary>
     private void RefreshContextInheritance()
+    {
+        if (_logicalOwnership?.HasLogicalChildren != true && VisualChildrenCount == 0)
+        {
+            RefreshContextInheritanceCore();
+            return;
+        }
+
+        var previous = _contextTreeChange;
+        if (previous?.WasVisited(this) == true)
+        {
+            return;
+        }
+
+        _contextTreeChange = new(this);
+        try
+        {
+            RefreshContextInheritanceCore();
+        }
+        finally
+        {
+            _contextTreeChange = previous;
+        }
+    }
+
+    /// <summary>Refreshes one admitted tree-change route without replacing its active walker context.</summary>
+    private void RefreshContextInheritanceCore()
     {
         var logicalVersion = _logicalOwnership?.Version ?? 0;
         var visualVersion = ParentChangeVersion;
@@ -621,11 +656,76 @@ public partial class FrameworkElement : IParentContext, IVisualParentContext
         internal (DependencyObject Element, ulong LogicalVersion, ulong VisualVersion) First { readonly get; set; }
     }
 
+    /// <summary>Tracks the native top walk and split-parent admissions without suppressing ordinary value writes.</summary>
+    private sealed class ContextTreeChangeFrame
+    {
+        /// <summary>The actual admitted tree-change root.</summary>
+        private readonly DependencyObject _root;
+
+        /// <summary>The node admissions already recorded across inherited-property phases.</summary>
+        private HashSet<DependencyObject>? _recorded;
+
+        /// <summary>The admitted nodes with distinct logical and visual parents.</summary>
+        private HashSet<DependencyObject>? _splitNodes;
+
+        /// <summary>Initializes a new instance of the <see cref="ContextTreeChangeFrame"/> class.</summary>
+        /// <param name="root">The actual walk root.</param>
+        internal ContextTreeChangeFrame(DependencyObject root) => _root = root;
+
+        /// <summary>Checks current framework ancestry using native visual priority and split-node membership.</summary>
+        /// <param name="node">The proposed nested walk root.</param>
+        /// <returns>Whether the top walk already covers this root.</returns>
+        internal bool WasVisited(DependencyObject node)
+        {
+            DependencyObject? ancestor = node;
+            while (ancestor is not null && !ReferenceEquals(ancestor, _root))
+            {
+                var logical = GetLogicalParent(ancestor);
+                if (ancestor is FrameworkElement element && element.VisualParent is { } visual)
+                {
+                    if (logical is not null && !ReferenceEquals(visual, logical))
+                    {
+                        return _splitNodes?.Contains(ancestor) == true;
+                    }
+
+                    ancestor = visual;
+                }
+                else
+                {
+                    ancestor = logical;
+                }
+            }
+
+            return ancestor is not null;
+        }
+
+        /// <summary>Records a first node admission independently of repeated inherited-property refreshes.</summary>
+        /// <param name="node">The current inherited-refresh node.</param>
+        internal void RecordInheritedRefresh(DependencyObject node)
+        {
+            if (ReferenceEquals(node, _root) || !(_recorded ??= [with(comparer: ReferenceEqualityComparer.Instance)]).Add(node))
+            {
+                return;
+            }
+
+            if (node is not FrameworkElement element || element.VisualParent is not { } visual ||
+                element.Parent is not { } logical || ReferenceEquals(visual, logical))
+            {
+                return;
+            }
+
+            _ = (_splitNodes ??= [with(comparer: ReferenceEqualityComparer.Instance)]).Add(node);
+        }
+    }
+
     /// <summary>Holds no derived membership and allocates only for actual parenting or context caching.</summary>
     private sealed class LogicalOwnershipState
     {
         /// <summary>Gets or sets the actual logical parent.</summary>
         internal DependencyObject? Parent { get; set; }
+
+        /// <summary>Gets or sets the native logical-child flag, retained on unsuccessful publication.</summary>
+        internal bool HasLogicalChildren { get; set; }
 
         /// <summary>Gets or sets the ownership revision used to fence callbacks.</summary>
         internal ulong Version { get; set; }

@@ -6,7 +6,7 @@ using System.Windows.Markup;
 
 namespace RPF.Presentation.Tests;
 
-/// <summary>Checks actual panel storage and both parent routes during joint transactions.</summary>
+/// <summary>Checks native panel storage and the ordered logical and visual parent phases.</summary>
 [NotInParallel]
 public sealed class PanelLogicalOwnershipTests
 {
@@ -23,10 +23,10 @@ public sealed class PanelLogicalOwnershipTests
     private const int SingleChildCount = 1;
 
     /// <summary>The number of context and physical callbacks from the full mutation sequence.</summary>
-    private const int MutationCallbackCount = 6;
+    private const int MutationCallbackCount = 4;
 
     /// <summary>The number of children initialized by the full mutation sequence.</summary>
-    private const int MutationInitializedCount = 3;
+    private const int MutationInitializedCount = 2;
 
     /// <summary>The number of physical callbacks from replacement completion.</summary>
     private const int ReplacementCallbackCount = 2;
@@ -57,10 +57,10 @@ public sealed class PanelLogicalOwnershipTests
         await Assert.That(textError is ArgumentException { ParamName: null }).IsTrue();
     }
 
-    /// <summary>Insertion, replacement, removal and clear publish only complete joint ownership.</summary>
+    /// <summary>Insertion initializes before visual membership; occupied replacement clears only logical ownership.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    public async Task EveryMutationCommitsAllPointersBeforeCallbacks()
+    public async Task EveryMutationPublishesNativeParentPhases()
     {
         var panel = new Grid { DataContext = new() };
         var first = new CallbackChild();
@@ -75,17 +75,17 @@ public sealed class PanelLogicalOwnershipTests
             child.DataContextChanged += (_, _) =>
             {
                 context++;
-                coherent &= IsCoherent(panel, child);
+                coherent &= child.VisualParent is null && (ReferenceEquals(child.Parent, panel) || child.Parent is null);
             };
             child.ParentAction = () =>
             {
                 physical++;
-                coherent &= IsCoherent(panel, child);
+                coherent &= ReferenceEquals(child.VisualParent, panel) ? Owns(panel, child) : !ContainsReference(panel.Children, child);
             };
             child.Initialized += (_, _) =>
             {
                 initialized++;
-                coherent &= Owns(panel, child);
+                coherent &= ReferenceEquals(child.Parent, panel) && child.VisualParent is null && !ContainsReference(panel.Children, child);
             };
         }
 
@@ -94,9 +94,10 @@ public sealed class PanelLogicalOwnershipTests
         first.ParentAction = () =>
         {
             physical++;
-            coherent &= Detached(first) && Owns(panel, third) && panel.Children.Count == ReplacementCallbackCount;
+            coherent &= Detached(first) && Detached(third) && panel.Children.Count == SingleChildCount;
         };
-        panel.Children[SingleChildCount] = third;
+        var replacementError = Capture(() => panel.Children[SingleChildCount] = third);
+        coherent &= replacementError is ArgumentException && first.Parent is null && ReferenceEquals(first.VisualParent, panel) && Detached(third);
         panel.Children.RemoveAt(FirstChildIndex);
         panel.Children.Clear();
         await Assert.That(coherent && Detached(first) && Detached(second) && Detached(third)).IsTrue();
@@ -122,21 +123,22 @@ public sealed class PanelLogicalOwnershipTests
             }
 
             moved = true;
-            _ = first.Children.Remove(child);
+            first.Children.Remove(child);
             _ = second.Children.Add(child);
         };
         var initialized = EmptyCount;
         child.Initialized += (_, _) => initialized++;
-        _ = first.Children.Add(child);
+        var error = Capture(() => first.Children.Add(child));
+        await Assert.That(error is ArgumentException).IsTrue();
         await Assert.That(first.Children.Count == EmptyCount && first.VisualChildren.Count == EmptyCount &&
             Owns(second, child)).IsTrue();
         await Assert.That(initialized).IsEqualTo(SingleChildCount);
     }
 
-    /// <summary>A replacement callback can remove the proposed child and grow storage without stale attachment.</summary>
+    /// <summary>Occupied replacement does not invoke context callbacks while visual inheritance remains available.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    public async Task ReplacementRemovalAndGrowthKeepTheCallbackWinner()
+    public async Task RejectedReplacementDoesNotEnterRemovalAndGrowthCallback()
     {
         var panel = new Grid { DataContext = new() };
         var previous = new CallbackChild();
@@ -145,6 +147,7 @@ public sealed class PanelLogicalOwnershipTests
         _ = panel.Children.Add(previous);
         var initialized = EmptyCount;
         var initializedDuringRemoval = false;
+        var removalCallbackEntered = false;
         var initializedAfterRemoval = EmptyCount;
         var lateDescendant = new FrameworkElement();
         proposed.Initialized += (_, _) =>
@@ -154,30 +157,30 @@ public sealed class PanelLogicalOwnershipTests
         };
         previous.DataContextChanged += (_, _) =>
         {
+            removalCallbackEntered = true;
             panel.Children[FirstChildIndex] = winner;
             initializedAfterRemoval = initialized;
 
-            // Logical detachment is its own initialization boundary. A descendant added
-            // afterward must not be completed by the abandoned outer attachment.
+            // Retain the reentrant growth scenario to detect an unexpected context callback.
             proposed.AttachRaw(lateDescendant);
             for (var index = EmptyCount; index < ReplacementGrowthCount; index++)
             {
                 _ = panel.Children.Add(new Border());
             }
         };
-        panel.Children[FirstChildIndex] = proposed;
-        await Assert.That(panel.Children.Count == ReplacementGrowthCount + SingleChildCount && Owns(panel, winner) &&
-            Detached(previous) && Detached(proposed)).IsTrue();
-        await Assert.That(initializedDuringRemoval &&
-            !lateDescendant.IsInitialized && ReferenceEquals(lateDescendant.VisualParent, proposed)).IsTrue();
-        await Assert.That(initializedAfterRemoval).IsEqualTo(SingleChildCount);
+        var error = Capture(() => panel.Children[FirstChildIndex] = proposed);
+        await Assert.That(error is ArgumentException && panel.Children.Count == SingleChildCount &&
+            previous.Parent is null && ReferenceEquals(previous.VisualParent, panel) && Detached(proposed) && Detached(winner)).IsTrue();
+        await Assert.That(!removalCallbackEntered && !initializedDuringRemoval &&
+            !lateDescendant.IsInitialized && lateDescendant.VisualParent is null).IsTrue();
+        await Assert.That(initializedAfterRemoval).IsEqualTo(EmptyCount);
         await Assert.That(initialized).IsEqualTo(initializedAfterRemoval);
     }
 
-    /// <summary>Clear detaches every snapshot child before callbacks and retains reentrant additions.</summary>
+    /// <summary>Clear detaches visual children first and removes logical parents sequentially, retaining callback additions.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    public async Task ClearSnapshotDoesNotDetachNewCallbackChildren()
+    public async Task ClearLogicalCallbacksRetainNewChildrenAndPendingLogicalParents()
     {
         var panel = new Grid { DataContext = new() };
         var first = new CallbackChild();
@@ -188,7 +191,7 @@ public sealed class PanelLogicalOwnershipTests
         var coherent = false;
         first.DataContextChanged += (_, _) =>
         {
-            coherent = panel.Children.Count == EmptyCount && panel.VisualChildren.Count == EmptyCount && Detached(first) && Detached(second);
+            coherent = panel.Children.Count == EmptyCount && panel.VisualChildren.Count == EmptyCount && Detached(first) && ReferenceEquals(second.Parent, panel) && second.VisualParent is null;
             _ = panel.Children.Add(added);
         };
         panel.Children.Clear();
@@ -196,10 +199,10 @@ public sealed class PanelLogicalOwnershipTests
             Detached(first) && Detached(second)).IsTrue();
     }
 
-    /// <summary>Pending clear notifications cannot clear a snapshot child's newer actual owner.</summary>
+    /// <summary>A pending logical child cannot be adopted by a different panel during an earlier clear callback.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    public async Task ClearCallbackReparentsPendingSnapshotChild()
+    public async Task ClearCallbackRejectsReparentingPendingLogicalChild()
     {
         var panel = new Grid { DataContext = new() };
         var destination = new Grid { DataContext = new() };
@@ -210,21 +213,23 @@ public sealed class PanelLogicalOwnershipTests
         var moved = false;
         first.DataContextChanged += (_, _) =>
         {
-            moved = Detached(second);
+            moved = ReferenceEquals(second.Parent, panel) && second.VisualParent is null;
             _ = destination.Children.Add(second);
         };
         var physical = EmptyCount;
         second.ParentAction = () => physical++;
-        panel.Children.Clear();
+        var error = Capture(panel.Children.Clear);
+        await Assert.That(error is InvalidOperationException).IsTrue();
         await Assert.That(moved && panel.Children.Count == EmptyCount && panel.VisualChildren.Count == EmptyCount &&
-            Detached(first) && Owns(destination, second)).IsTrue();
+            Detached(first) && ReferenceEquals(second.Parent, panel) && second.VisualParent is null &&
+            destination.Children.Count == EmptyCount).IsTrue();
         await Assert.That(physical).IsEqualTo(SingleChildCount);
     }
 
-    /// <summary>The first exact failure survives while replacement notifications and initialization continue.</summary>
+    /// <summary>An occupied replacement rejects before inherited context and visual callbacks can fail.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    public async Task FirstFailureDoesNotAbandonReplacementPhases()
+    public async Task OccupiedReplacementRejectsBeforeLogicalAndPhysicalFailures()
     {
         var panel = new Grid { DataContext = new() };
         var previous = new CallbackChild();
@@ -243,15 +248,15 @@ public sealed class PanelLogicalOwnershipTests
         next.ParentAction = () => physical++;
         next.Initialized += (_, _) => initialized++;
         var error = Capture(() => panel.Children[FirstChildIndex] = next);
-        await Assert.That(ReferenceEquals(error, first) && Detached(previous) && Owns(panel, next)).IsTrue();
-        await Assert.That(physical).IsEqualTo(ReplacementCallbackCount);
-        await Assert.That(initialized).IsEqualTo(SingleChildCount);
+        await Assert.That(error is ArgumentException && previous.Parent is null && ReferenceEquals(previous.VisualParent, panel) && Detached(next)).IsTrue();
+        await Assert.That(physical).IsEqualTo(EmptyCount);
+        await Assert.That(initialized).IsEqualTo(EmptyCount);
     }
 
-    /// <summary>A clear failure cannot abandon later snapshot notifications.</summary>
+    /// <summary>A logical clear failure abandons later logical removals after all visual removals complete.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    public async Task ClearFailurePreservesExactErrorAndProgressesOtherChildren()
+    public async Task ClearFailurePreservesExactErrorAndPendingLogicalParents()
     {
         var panel = new Grid { DataContext = new() };
         var first = new CallbackChild();
@@ -264,7 +269,7 @@ public sealed class PanelLogicalOwnershipTests
         first.ParentAction = () => physical++;
         second.ParentAction = () => physical++;
         var error = Capture(panel.Children.Clear);
-        await Assert.That(ReferenceEquals(error, failure) && Detached(first) && Detached(second) &&
+        await Assert.That(ReferenceEquals(error, failure) && Detached(first) && ReferenceEquals(second.Parent, panel) && second.VisualParent is null &&
             panel.Children.Count == EmptyCount).IsTrue();
         await Assert.That(physical).IsEqualTo(ReplacementCallbackCount);
     }
@@ -288,7 +293,7 @@ public sealed class PanelLogicalOwnershipTests
             }
 
             moved = true;
-            _ = first.Children.Remove(child);
+            first.Children.Remove(child);
             _ = second.Children.Add(child);
         };
         _ = first.Children.Add(child);
@@ -316,7 +321,7 @@ public sealed class PanelLogicalOwnershipTests
     /// <summary>Logical preownership must match the actual target panel before any collection mutation.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    public async Task ForeignLogicalParentRejectsWithoutChangingCurrentChildren()
+    public async Task ForeignLogicalParentAddRejectsAndReplacementClearsPreviousLogicalParent()
     {
         var logical = new LogicalOwner();
         var child = new CallbackChild();
@@ -326,8 +331,9 @@ public sealed class PanelLogicalOwnershipTests
         _ = target.Children.Add(previous);
         var addError = Capture(() => target.Children.Add(child));
         var replaceError = Capture(() => target.Children[FirstChildIndex] = child);
-        await Assert.That(addError is InvalidOperationException && replaceError is InvalidOperationException &&
-            Owns(target, previous) && target.Children.Count == SingleChildCount && ReferenceEquals(child.Parent, logical) && child.VisualParent is null).IsTrue();
+        await Assert.That(addError is InvalidOperationException && replaceError is ArgumentException &&
+            previous.Parent is null && ReferenceEquals(previous.VisualParent, target) && ContainsReference(target.Children, previous) &&
+            target.Children.Count == SingleChildCount && ReferenceEquals(child.Parent, logical) && child.VisualParent is null).IsTrue();
     }
 
     /// <summary>Checks retained collections by reference and both parent pointers.</summary>
@@ -342,14 +348,6 @@ public sealed class PanelLogicalOwnershipTests
     /// <param name="child">The child whose parent routes are inspected.</param>
     /// <returns>Whether both actual parents are absent.</returns>
     private static bool Detached(FrameworkElement child) => child.Parent is null && child.VisualParent is null;
-
-    /// <summary>Accepts only completely attached or completely detached states.</summary>
-    /// <param name="panel">The owner whose collection is inspected.</param>
-    /// <param name="child">The changed child.</param>
-    /// <returns>Whether pointers and actual collections agree.</returns>
-    private static bool IsCoherent(Panel panel, FrameworkElement child) => Detached(child)
-        ? !ContainsReference(panel.Children, child) && !ContainsReference(panel.VisualChildren, child)
-        : Owns(panel, child);
 
     /// <summary>Finds an identity without calling application equality or using LINQ.</summary>
     /// <param name="children">The actual retained children.</param>

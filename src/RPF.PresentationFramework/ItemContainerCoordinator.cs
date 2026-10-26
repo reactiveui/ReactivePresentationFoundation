@@ -492,7 +492,7 @@ internal sealed class ItemContainerCoordinator
         }
         else
         {
-            _ = _host.Children.Remove(container);
+            _host.Children.Remove(container);
         }
     }
 

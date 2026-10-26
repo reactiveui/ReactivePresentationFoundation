@@ -46,7 +46,7 @@ public sealed class TabPanelTests
         var panel = CreateRow();
         panel.Measure(new(AvailableSize, AvailableSize));
         panel.Arrange(new(0, 0, AvailableSize, HeaderHeight));
-        foreach (var header in panel.Children)
+        foreach (UIElement header in panel.Children)
         {
             await Assert.That(header.RenderSize).IsEqualTo(new(HeaderWidth, HeaderHeight));
         }

@@ -3,7 +3,7 @@
 // See the LICENSE file in the project root for full license information.
 namespace RPF.Presentation.Tests;
 
-/// <summary>Checks first-use fallback after an initialized custom owner's real retained tree changes.</summary>
+/// <summary>Checks immediate child initialization and the existing raw-helper layout invalidation contract.</summary>
 [NotInParallel]
 public sealed class FrameworkInitializationDirtyLayoutTests
 {
@@ -13,13 +13,13 @@ public sealed class FrameworkInitializationDirtyLayoutTests
     /// <summary>The bounded owner-thread deadline.</summary>
     private const int TimeoutSeconds = 30;
 
-    /// <summary>Completes a newly added child when dirty custom-owner layout never measures that child.</summary>
+    /// <summary>Initializes a newly attached child before custom-owner layout, which never measures that child.</summary>
     /// <param name="visibility">The actual ordinary or collapsed layout branch.</param>
     /// <returns>The independent owner-captured assertions.</returns>
     [Test]
     [Arguments(Visibility.Collapsed)]
     [Arguments(Visibility.Visible)]
-    public async Task DirtyInitializedCustomOwnerCompletesNewUninitializedChild(Visibility visibility)
+    public async Task RawAttachmentInitializesChildBeforeDirtyCustomOwnerLayout(Visibility visibility)
     {
         var completion = new TaskCompletionSource<Observation>(TaskCreationOptions.RunContinuationsAsynchronously);
         var thread = new Thread(() =>
@@ -35,7 +35,7 @@ public sealed class FrameworkInitializationDirtyLayoutTests
         }) { IsBackground = true };
         thread.Start();
         var result = await completion.Task.WaitAsync(TimeSpan.FromSeconds(TimeoutSeconds));
-        await Assert.That(result.InitiallyValid && result.DirtyAfterAttachment && result.ChildDeferredBeforeLayout).IsTrue();
+        await Assert.That(result.InitiallyValid && result.DirtyAfterAttachment && result.ChildInitializedBeforeLayout).IsTrue();
         await Assert.That(result.ChildInitialized && result.CallbackSawOwner && result.ValidAfterLayout).IsTrue();
         await Assert.That(result.ParentCallbacks).IsEqualTo(1);
         await Assert.That(result.ChildCallbacks).IsEqualTo(1);
@@ -63,11 +63,11 @@ public sealed class FrameworkInitializationDirtyLayoutTests
         };
         owner.Attach(child);
         var dirty = !owner.IsMeasureValid;
-        var deferred = !child.IsInitialized;
+        var initializedBeforeLayout = child.IsInitialized;
         owner.Measure(new(Extent, Extent));
         owner.Measure(new(Extent, Extent));
         owner.Arrange(new(0, 0, Extent, Extent));
-        return new(initiallyValid, dirty, deferred, child.IsInitialized, sawOwner, owner.IsMeasureValid, parentCallbacks, childCallbacks);
+        return new(initiallyValid, dirty, initializedBeforeLayout, child.IsInitialized, sawOwner, owner.IsMeasureValid, parentCallbacks, childCallbacks);
     }
 
     /// <summary>A genuine custom element that deliberately leaves child measurement to its own independent contract.</summary>
@@ -84,7 +84,7 @@ public sealed class FrameworkInitializationDirtyLayoutTests
     /// <summary>Stores only immutable owner-thread observations.</summary>
     /// <param name="InitiallyValid">Whether the initialized owner began with valid cached measurement.</param>
     /// <param name="DirtyAfterAttachment">Whether actual attachment invalidated measurement.</param>
-    /// <param name="ChildDeferredBeforeLayout">Whether low-level attachment retained its documented deferred boundary.</param>
+    /// <param name="ChildInitializedBeforeLayout">Whether the child completed during actual raw attachment.</param>
     /// <param name="ChildInitialized">Whether the new child completed at real dirty layout.</param>
     /// <param name="CallbackSawOwner">Whether the callback observed genuine committed ownership.</param>
     /// <param name="ValidAfterLayout">Whether actual measurement finished normally.</param>
@@ -93,7 +93,7 @@ public sealed class FrameworkInitializationDirtyLayoutTests
     private sealed record Observation(
         bool InitiallyValid,
         bool DirtyAfterAttachment,
-        bool ChildDeferredBeforeLayout,
+        bool ChildInitializedBeforeLayout,
         bool ChildInitialized,
         bool CallbackSawOwner,
         bool ValidAfterLayout,

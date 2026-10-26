@@ -1,242 +1,302 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
-using LogicalChildChange = (System.Windows.FrameworkElement Element, System.Windows.DependencyObject? Parent, ulong OwnershipVersion, ulong ContextVersion, ulong VisualVersion);
+// Portions adapted from .NET WPF, licensed to the .NET Foundation under the MIT license.
+using System.Collections;
+using System.Windows.Media;
 
 namespace System.Windows.Controls;
 
-/// <summary>Provides dispatcher-owned panel children with coherent collection, visual and logical membership.</summary>
-public class UIElementCollection : Collection<UIElement>, IList
-{
-    /// <summary>The native visual slot allocation ratio.</summary>
-    private const float GrowthFactor = 1.5F;
+#nullable disable annotations
 
-    /// <summary>Stores the actual panel owning collection membership and both parent routes.</summary>
-    private readonly Panel _owner;
+/// <summary>Maintains visual child slots and their optional logical parent.</summary>
+public class UIElementCollection : IList
+{
+    /// <summary>Retains the actual native slot and enumeration authority.</summary>
+    private readonly VisualCollection _visualChildren;
+
+    /// <summary>Retains physical ownership and layout invalidation.</summary>
+    private readonly UIElement _visualParent;
+
+    /// <summary>Retains the optional independent logical owner.</summary>
+    private readonly FrameworkElement _logicalParent;
 
     /// <summary>Initializes a new instance of the <see cref="UIElementCollection"/> class.</summary>
-    /// <param name="owner">The retained panel owner.</param>
-    internal UIElementCollection(Panel owner) => _owner = owner;
-
-    /// <summary>Gets or sets the allocated number of child slots.</summary>
-    public virtual int Capacity
+    /// <param name="visualParent">The parent of the visual children.</param>
+    /// <param name="logicalParent">The optional parent of the logical children.</param>
+    public UIElementCollection(UIElement visualParent, FrameworkElement logicalParent)
     {
-        get
+        if (visualParent is null)
         {
-            _owner.VerifyAccess();
-            return ((List<UIElement>)Items).Capacity;
+            throw new ArgumentNullException($"'visualParent' must be provided when instantiating '{GetType()}'.");
         }
 
+        _visualChildren = new(visualParent);
+        _visualParent = visualParent;
+        _logicalParent = logicalParent;
+    }
+
+    /// <summary>Gets the number of visual slots.</summary>
+    public virtual int Count => _visualChildren.Count;
+
+    /// <summary>Gets whether collection access is synchronized.</summary>
+    public virtual bool IsSynchronized => _visualChildren.IsSynchronized;
+
+    /// <summary>Gets the underlying visual collection synchronization identity.</summary>
+    public virtual object SyncRoot => _visualChildren.SyncRoot;
+
+    /// <summary>Gets or sets the allocated number of slots.</summary>
+    public virtual int Capacity
+    {
+        get => _visualChildren.Capacity;
         set
         {
-            _owner.VerifyAccess();
-            ((List<UIElement>)Items).Capacity = value;
+            VerifyWriteAccess();
+            _visualChildren.Capacity = value;
         }
     }
 
-    /// <summary>Adds an element through the retained owner transaction.</summary>
-    /// <param name="element">The unparented child to insert.</param>
-    /// <returns>The insertion index captured before child notifications can change the collection.</returns>
-    public new virtual int Add(UIElement element)
+    /// <summary>Gets or sets an element at a visual slot.</summary>
+    /// <param name="index">The slot index.</param>
+    /// <returns>The element, or null for an empty visual slot.</returns>
+    public virtual UIElement this[int index]
     {
-        _owner.VerifyAccess();
-        var index = Count;
-        InsertItem(index, element);
+        get => (_visualChildren[index] as UIElement)!;
+        set
+        {
+            VerifyWriteAccess();
+            ValidateElement(value);
+            if (ReferenceEquals(_visualChildren[index], value))
+            {
+                return;
+            }
+
+            if (_visualChildren[index] is UIElement previous)
+            {
+                ClearLogicalParent(previous);
+            }
+
+            _visualChildren[index] = value;
+            SetLogicalParent(value);
+            _visualParent.InvalidateMeasure();
+        }
+    }
+
+    bool IList.IsReadOnly => false;
+
+    bool IList.IsFixedSize => false;
+
+    object IList.this[int index]
+    {
+        get => this[index];
+        set => this[index] = Cast(value);
+    }
+
+    /// <summary>Adds an element after assigning its logical parent.</summary>
+    /// <param name="element">The element to add.</param>
+    /// <returns>The visual insertion index.</returns>
+    public virtual int Add(UIElement element)
+    {
+        VerifyWriteAccess();
+        ValidateElement(element);
+        SetLogicalParent(element);
+        var index = _visualChildren.Add(element);
+        _visualParent.InvalidateMeasure();
         return index;
     }
 
-    /// <summary>Removes up to the requested number of children from the specified position.</summary>
-    /// <param name="index">The first child position.</param>
-    /// <param name="count">The maximum number of children to remove.</param>
+    /// <summary>Determines whether the element belongs to this visual collection.</summary>
+    /// <param name="element">The element to locate.</param>
+    /// <returns>Whether the visual collection contains the element.</returns>
+    public virtual bool Contains(UIElement element) => _visualChildren.Contains(element);
+
+    /// <summary>Finds the element's visual slot.</summary>
+    /// <param name="element">The element to locate.</param>
+    /// <returns>The visual slot, or minus one.</returns>
+    public virtual int IndexOf(UIElement element) => _visualChildren.IndexOf(element);
+
+    /// <summary>Copies all visual slots to an array.</summary>
+    /// <param name="array">The destination array.</param>
+    /// <param name="index">The destination starting index.</param>
+    public virtual void CopyTo(Array array, int index) => _visualChildren.CopyTo(array, index);
+
+    /// <summary>Copies all visual slots to a typed array.</summary>
+    /// <param name="array">The destination array.</param>
+    /// <param name="index">The destination starting index.</param>
+    public virtual void CopyTo(UIElement[] array, int index) => _visualChildren.CopyTo((Array)array, index);
+
+    /// <summary>Inserts an element after assigning its logical parent.</summary>
+    /// <param name="index">The insertion position.</param>
+    /// <param name="element">The element to insert.</param>
+    public virtual void Insert(int index, UIElement element)
+    {
+        VerifyWriteAccess();
+        ValidateElement(element);
+        SetLogicalParent(element);
+        _visualChildren.Insert(index, element);
+        _visualParent.InvalidateMeasure();
+    }
+
+    /// <summary>Removes an element's visual and then logical parent.</summary>
+    /// <param name="element">The element to remove.</param>
+    public virtual void Remove(UIElement element)
+    {
+        VerifyWriteAccess();
+        _visualChildren.Remove(element);
+        ClearLogicalParent(element);
+        _visualParent.InvalidateMeasure();
+    }
+
+    /// <summary>Removes the visual slot and then the former element's logical parent.</summary>
+    /// <param name="index">The slot to remove.</param>
+    public virtual void RemoveAt(int index)
+    {
+        VerifyWriteAccess();
+        var element = _visualChildren[index] as UIElement;
+        _visualChildren.RemoveAt(index);
+        if (element is not null)
+        {
+            ClearLogicalParent(element);
+        }
+
+        _visualParent.InvalidateMeasure();
+    }
+
+    /// <summary>Clears visual ownership before clearing logical ownership.</summary>
+    public virtual void Clear()
+    {
+        VerifyWriteAccess();
+        var count = _visualChildren.Count;
+        if (count <= 0)
+        {
+            return;
+        }
+
+        var removed = new Visual[count];
+        for (var index = 0; index < count; index++)
+        {
+            removed[index] = _visualChildren[index];
+        }
+
+        _visualChildren.Clear();
+        ClearLogicalParents(removed);
+        _visualParent.InvalidateMeasure();
+    }
+
+    /// <summary>Removes up to the requested number of visual slots before clearing logical parents.</summary>
+    /// <param name="index">The first slot to remove.</param>
+    /// <param name="count">The maximum number of slots to remove.</param>
     public virtual void RemoveRange(int index, int count)
     {
-        _owner.VerifyAccess();
-        if (count <= 0 || index >= Count)
+        VerifyWriteAccess();
+        var available = _visualChildren.Count - index;
+        if (count > available)
+        {
+            count = available;
+        }
+
+        if (count <= 0)
         {
             return;
         }
 
-        ArgumentOutOfRangeException.ThrowIfNegative(index);
-        count = Math.Min(count, Count - index);
-        var removed = new UIElement[count];
+        var removed = new Visual[count];
         for (var offset = 0; offset < count; offset++)
         {
-            var child = Items[index + offset];
-            removed[offset] = child;
-            Items[index + offset] = null!;
-            if (child is not null)
+            removed[offset] = _visualChildren[index + offset];
+        }
+
+        _visualChildren.RemoveRange(index, count);
+        ClearLogicalParents(removed);
+        _visualParent.InvalidateMeasure();
+    }
+
+    /// <summary>Creates the boxed native visual collection enumerator.</summary>
+    /// <returns>The visual collection enumerator.</returns>
+    public virtual IEnumerator GetEnumerator() => _visualChildren.GetEnumerator();
+
+    /// <summary>Creates a stack-only typed view of the actual visual enumerator.</summary>
+    /// <returns>The allocation-free layout cursor.</returns>
+    internal LayoutEnumerator GetLayoutEnumerator() => new(_visualChildren.GetEnumerator());
+
+    /// <summary>Assigns the optional logical parent.</summary>
+    /// <param name="element">The element to parent.</param>
+    protected void SetLogicalParent(UIElement element) => _logicalParent?.AddLogicalChild(element);
+
+    /// <summary>Removes the optional logical parent.</summary>
+    /// <param name="element">The element to unparent.</param>
+    protected void ClearLogicalParent(UIElement element) => _logicalParent?.RemoveLogicalChild(element);
+
+    int IList.Add(object value) => Add(Cast(value));
+
+    bool IList.Contains(object value) => Contains((value as UIElement)!);
+
+    int IList.IndexOf(object value) => IndexOf((value as UIElement)!);
+
+    void IList.Insert(int index, object value) => Insert(index, Cast(value));
+
+    void IList.Remove(object value) => Remove((value as UIElement)!);
+
+    /// <summary>Validates the untyped argument before invoking the native typed entry point.</summary>
+    /// <param name="value">The untyped child.</param>
+    /// <returns>The actual UI element.</returns>
+    private static UIElement Cast(object value)
+    {
+        if (value is null)
+        {
+            throw new ArgumentException("Cannot add null to a collection of type 'UIElementCollection'.");
+        }
+
+        return value as UIElement ?? throw new ArgumentException(
+            $"Cannot add instance of type '{value.GetType().Name}' to a collection of type 'UIElementCollection'. Only items of type 'UIElement' are allowed.");
+    }
+
+    /// <summary>Preserves the native formatted null-child parameter identity.</summary>
+    /// <param name="element">The proposed child.</param>
+    private void ValidateElement(UIElement element)
+    {
+        if (element is not null)
+        {
+            return;
+        }
+
+        throw new ArgumentNullException($"Children of '{GetType()}' cannot be null. Object derived from UIElement expected.");
+    }
+
+    /// <summary>Withdraws logical parents only after successful visual removal.</summary>
+    /// <param name="removed">The original selected visual slots.</param>
+    private void ClearLogicalParents(Visual[] removed)
+    {
+        foreach (var visual in removed)
+        {
+            if (visual is UIElement element)
             {
-                _owner.CommitChildDetachment(child)?.Invoke();
+                ClearLogicalParent(element);
             }
         }
-
-        ((List<UIElement>)Items).RemoveRange(index, count);
-        foreach (var child in removed)
-        {
-            Runtime.ExceptionServices.ExceptionDispatchInfo? failure = null;
-            FrameworkElement.PublishChildParentChanges(_owner.CommitLogicalChildDetachment(child), null, ref failure);
-            failure?.Throw();
-        }
     }
 
-    /// <summary>Routes an untyped insertion through the same integer-returning transaction.</summary>
-    /// <param name="value">The child to insert.</param>
-    /// <returns>The committed insertion index before child notifications.</returns>
-    int IList.Add(object? value)
+    /// <summary>Preserves the native Panel-backed write's owner-state access before argument validation.</summary>
+    private void VerifyWriteAccess() => (_visualParent as Panel)?.VerifyAccess();
+
+    /// <summary>Wraps visual enumeration for allocation-free typed layout traversal.</summary>
+    internal ref struct LayoutEnumerator
     {
-        _owner.VerifyAccess();
-        if (value is not null and not UIElement)
-        {
-            throw new ArgumentException("The value must be a UIElement.", nameof(value));
-        }
+        /// <summary>The actual native visual enumeration state.</summary>
+        private VisualCollection.Enumerator _enumerator;
 
-        return Add((UIElement)value!);
-    }
+        /// <summary>Initializes a new instance of the <see cref="LayoutEnumerator"/> struct.</summary>
+        /// <param name="enumerator">The underlying visual cursor.</param>
+        internal LayoutEnumerator(VisualCollection.Enumerator enumerator) => _enumerator = enumerator;
 
-    /// <summary>Gets a typed enumerator for allocation-free layout traversal.</summary>
-    /// <returns>The list enumerator used by this collection.</returns>
-    internal List<UIElement>.Enumerator GetLayoutEnumerator() => ((List<UIElement>)Items).GetEnumerator();
+        /// <summary>Gets the current UI element slot.</summary>
+        internal readonly UIElement Current => (_enumerator.Current as UIElement)!;
 
-    /// <summary>Commits both memberships before notifying an inserted child.</summary>
-    /// <param name="index">The insertion position.</param>
-    /// <param name="item">The unparented child.</param>
-    protected override void InsertItem(int index, UIElement item)
-    {
-        _owner.VerifyAccess();
-        ArgumentNullException.ThrowIfNull(item);
-        ArgumentOutOfRangeException.ThrowIfNegative(index);
-        ArgumentOutOfRangeException.ThrowIfGreaterThan(index, Count);
-        _owner.PrepareChildAttachment(item);
-        _owner.PrepareLogicalChildAttachment(item);
-        EnsureChildCapacity();
-        var visualIndex = GetRetainedVisualIndex(index);
-        base.InsertItem(index, item);
-        var visual = _owner.CommitPreparedChildAttachment(item, visualIndex);
-        var logical = _owner.CommitPreparedLogicalChildAttachment(item);
-        NotifyCommitted(null, null, logical, visual, item);
-    }
+        /// <summary>Advances the actual visual cursor.</summary>
+        /// <returns>Whether another slot exists.</returns>
+        internal bool MoveNext() => _enumerator.MoveNext();
 
-    /// <summary>Removes both memberships before detached-child callbacks.</summary>
-    /// <param name="index">The removal position.</param>
-    protected override void RemoveItem(int index)
-    {
-        _owner.VerifyAccess();
-        var previous = this[index];
-        base.RemoveItem(index);
-        var visual = _owner.CommitChildDetachment(previous);
-        var logical = _owner.CommitLogicalChildDetachment(previous);
-        NotifyCommitted(logical, visual, null, null, null);
-    }
-
-    /// <summary>Publishes replacement ownership before either changed child's callbacks.</summary>
-    /// <param name="index">The replacement position.</param>
-    /// <param name="item">The unparented replacement.</param>
-    protected override void SetItem(int index, UIElement item)
-    {
-        _owner.VerifyAccess();
-        ArgumentNullException.ThrowIfNull(item);
-        var previous = this[index];
-        if (ReferenceEquals(previous, item))
-        {
-            return;
-        }
-
-        _owner.PrepareChildAttachment(item);
-        _owner.PrepareLogicalChildAttachment(item);
-        base.SetItem(index, item);
-        var oldVisual = _owner.CommitChildDetachment(previous);
-        var oldLogical = _owner.CommitLogicalChildDetachment(previous);
-        var newVisual = _owner.CommitPreparedChildAttachment(item, index);
-        var newLogical = _owner.CommitPreparedLogicalChildAttachment(item);
-        NotifyCommitted(oldLogical, oldVisual, newLogical, newVisual, item);
-    }
-
-    /// <summary>Clears every retained membership before any notification can reenter.</summary>
-    protected override void ClearItems()
-    {
-        _owner.VerifyAccess();
-        var snapshot = new UIElement[Count];
-        CopyTo(snapshot, 0);
-        var notifications = new (LogicalChildChange? Logical, VisualParentChange? Visual)[snapshot.Length];
-        base.ClearItems();
-        for (var index = 0; index < snapshot.Length; index++)
-        {
-            var child = snapshot[index];
-            var visual = _owner.CommitChildDetachment(child);
-            notifications[index] = (_owner.CommitLogicalChildDetachment(child), visual);
-        }
-
-        Runtime.ExceptionServices.ExceptionDispatchInfo? failure = null;
-        foreach (var notification in notifications)
-        {
-            FrameworkElement.PublishChildParentChanges(notification.Logical, notification.Visual, ref failure);
-        }
-
-        failure?.Throw();
-    }
-
-    /// <summary>Publishes independent committed phases and preserves their first exact failure.</summary>
-    /// <param name="oldLogical">The removed logical transition.</param>
-    /// <param name="oldVisual">The removed visual transition.</param>
-    /// <param name="newLogical">The attached logical transition.</param>
-    /// <param name="newVisual">The attached visual transition.</param>
-    /// <param name="inserted">The originally inserted child.</param>
-    private void NotifyCommitted(LogicalChildChange? oldLogical, VisualParentChange? oldVisual, LogicalChildChange? newLogical, VisualParentChange? newVisual, UIElement? inserted)
-    {
-        var logicalVersion = (inserted as FrameworkElement)?.LogicalOwnershipVersion ?? 0;
-        Runtime.ExceptionServices.ExceptionDispatchInfo? failure = null;
-        FrameworkElement.PublishChildParentChanges(oldLogical, oldVisual, ref failure);
-        FrameworkElement.PublishChildParentChanges(newLogical, newVisual, ref failure);
-        if (newLogical.HasValue || inserted is null || newVisual is not { IsCurrent: true } ||
-            !IsLogicalOwnershipCurrent(inserted, logicalVersion))
-        {
-            failure?.Throw();
-            return;
-        }
-
-        FrameworkElement.InitializeSubtreePreservingFailure(inserted, ref failure);
-        failure?.Throw();
-    }
-
-    /// <summary>Checks that callback publication retained the inserted child's logical ownership.</summary>
-    /// <param name="child">The inserted child.</param>
-    /// <param name="version">The ownership version before publication.</param>
-    /// <returns>Whether the original logical ownership remains current.</returns>
-    private bool IsLogicalOwnershipCurrent(UIElement child, ulong version) =>
-        child is not FrameworkElement element ||
-        (element.LogicalOwnershipVersion == version && ReferenceEquals(element.Parent, _owner));
-
-    /// <summary>Uses the native visual slot growth ratio rather than List's larger default allocation.</summary>
-    private void EnsureChildCapacity()
-    {
-        var items = (List<UIElement>)Items;
-        if (items.Count < items.Capacity)
-        {
-            return;
-        }
-
-        items.Capacity = Math.Max(checked(items.Count + 1), (int)(items.Capacity * GrowthFactor));
-    }
-
-    /// <summary>Maps slots left empty by a native range callback failure to retained visual positions.</summary>
-    /// <param name="index">The collection slot position.</param>
-    /// <returns>The corresponding retained visual insertion position.</returns>
-    private int GetRetainedVisualIndex(int index)
-    {
-        if (Count == _owner.VisualChildren.Count)
-        {
-            return index;
-        }
-
-        var retained = 0;
-        for (var offset = 0; offset < index; offset++)
-        {
-            if (Items[offset] is not null)
-            {
-                retained++;
-            }
-        }
-
-        return retained;
+        /// <summary>Releases the layout cursor's references after traversal.</summary>
+        internal void Dispose() => _enumerator = default;
     }
 }

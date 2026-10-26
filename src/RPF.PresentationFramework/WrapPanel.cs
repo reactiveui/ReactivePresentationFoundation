@@ -153,7 +153,7 @@ public class WrapPanel : Panel
     /// <param name="availablePrimary">The maximum line extent.</param>
     /// <param name="itemSize">The uniform dimensions, or NaN for desired dimensions.</param>
     /// <returns>The extent and child count for the line.</returns>
-    private static ArrangeLineState FindLine(ref List<UIElement>.Enumerator probe, bool horizontal, double availablePrimary, ItemSize itemSize)
+    private static ArrangeLineState FindLine(ref UIElementCollection.LayoutEnumerator probe, bool horizontal, double availablePrimary, ItemSize itemSize)
     {
         var line = default(ArrangeLineState);
         do
@@ -184,7 +184,7 @@ public class WrapPanel : Panel
     /// <param name="horizontal">Whether lines advance horizontally.</param>
     /// <param name="crossOffset">The line's offset on the cross axis.</param>
     /// <param name="itemSize">The uniform dimensions, or NaN for desired dimensions.</param>
-    private static void ArrangeLine(ref List<UIElement>.Enumerator enumerator, UIElement first, ArrangeLineState line, bool horizontal, double crossOffset, ItemSize itemSize)
+    private static void ArrangeLine(ref UIElementCollection.LayoutEnumerator enumerator, UIElement first, ArrangeLineState line, bool horizontal, double crossOffset, ItemSize itemSize)
     {
         var primaryOffset = 0D;
         var current = first;

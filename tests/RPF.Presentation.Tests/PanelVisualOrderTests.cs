@@ -48,7 +48,7 @@ public sealed class PanelVisualOrderTests
         }
     }
 
-    /// <summary>Verifies replacement occupies its previous position without reconnecting adjacent visuals.</summary>
+    /// <summary>Native occupied-slot replacement rejects, while explicit remove/insert preserves adjacent visuals.</summary>
     /// <returns>The asynchronous test result.</returns>
     [Test]
     public async Task ReplacementPreservesVisualOrderAndSiblingLifecycle()
@@ -62,7 +62,10 @@ public sealed class PanelVisualOrderTests
         _ = panel.Children.Add(previous);
         _ = panel.Children.Add(last);
 
-        panel.Children[SecondIndex] = replacement;
+        await Assert.That(() => panel.Children[SecondIndex] = replacement).ThrowsExactly<ArgumentException>();
+        await Assert.That(previous.VisualParent).IsSameReferenceAs(panel);
+        panel.Children.RemoveAt(SecondIndex);
+        panel.Children.Insert(SecondIndex, replacement);
         await Assert.That(panel.Children[SecondIndex]).IsSameReferenceAs(replacement);
         panel.Children[SecondIndex] = replacement;
 
@@ -88,8 +91,8 @@ public sealed class PanelVisualOrderTests
         _ = panel.Children.Add(previous);
         _ = owner.Children.Add(foreign);
 
-        await Assert.That(() => panel.Children[SecondIndex] = foreign).Throws<InvalidOperationException>();
-        await Assert.That(() => panel.Children[SecondIndex] = panel).Throws<InvalidOperationException>();
+        await Assert.That(() => panel.Children[SecondIndex] = foreign).ThrowsExactly<ArgumentException>();
+        await Assert.That(() => panel.Children[SecondIndex] = panel).ThrowsExactly<ArgumentException>();
 
         await AssertPanelOrder(panel, [first, previous]);
         await AssertPanelOrder(owner, [foreign]);

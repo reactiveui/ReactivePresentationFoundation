@@ -199,14 +199,15 @@ public sealed partial class VisualCollection : ICollection
             index = IndexOf(null!);
         }
 
-        _items.RemoveAt(index);
         if (child is null)
         {
+            _items.RemoveAt(index);
             return;
         }
 
         IncrementVersion();
-        _owner.CommitChildDetachment(child)?.Invoke();
+        DisconnectSlot(index);
+        _items.RemoveAt(index);
     }
 
     /// <summary>Removes all slots while retaining allocated capacity.</summary>

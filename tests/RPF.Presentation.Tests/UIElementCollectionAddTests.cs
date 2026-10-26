@@ -2,7 +2,6 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 using System.Collections;
-using System.Collections.ObjectModel;
 using System.Reflection;
 
 namespace RPF.Presentation.Tests;
@@ -14,10 +13,10 @@ public sealed class UIElementCollectionAddTests
     /// <summary>The finite foreign operation completion deadline.</summary>
     private const int TimeoutSeconds = 10;
 
-    /// <summary>Checks the declared callable shape and preserves additive generic collection entry points.</summary>
+    /// <summary>Checks the declared callable shape and preserves native untyped collection entry points.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    public async Task DeclaredAddReturnsIndicesAndPreservesGenericEntryPoints()
+    public async Task DeclaredAddReturnsIndicesAndPreservesUntypedEntryPoints()
     {
         var panel = new StackPanel();
         var first = new Border();
@@ -28,9 +27,9 @@ public sealed class UIElementCollectionAddTests
         var third = new Border();
         var thirdIndex = panel.Children.Add(third);
         var generic = new Border();
-        ((ICollection<UIElement>)panel.Children).Add(generic);
+        _ = ((IList)panel.Children).Add(generic);
         var inherited = new Border();
-        ((Collection<UIElement>)panel.Children).Add(inherited);
+        ((IList)panel.Children).Insert(panel.Children.Count, inherited);
         var coherent = panel.Children.Count == 4 && panel.VisualChildren.Count == 4 && first.VisualParent is null &&
             ReferenceEquals(panel.Children[0], second) && ReferenceEquals(panel.Children[1], third) &&
             ReferenceEquals(panel.Children[2], generic) && ReferenceEquals(panel.Children[3], inherited) &&
@@ -59,26 +58,26 @@ public sealed class UIElementCollectionAddTests
         var nestedIndex = -1;
         child.Initialized += (_, _) =>
         {
-            coherentDuringCallback = panel.Children.Count == 1 && panel.VisualChildren.Count == 1 && ReferenceEquals(child.VisualParent, panel);
+            coherentDuringCallback = panel.Children.Count == 0 && panel.VisualChildren.Count == 0 && ReferenceEquals(child.Parent, panel) && child.VisualParent is null;
             nestedIndex = panel.Children.Add(sibling);
         };
         var index = Add(panel.Children, child, untyped);
-        var coherent = panel.Children.Count == 2 && panel.VisualChildren.Count == 2 && ReferenceEquals(panel.Children[0], child) &&
-            ReferenceEquals(panel.Children[1], sibling) && ReferenceEquals(child.VisualParent, panel) && ReferenceEquals(sibling.VisualParent, panel);
+        var coherent = panel.Children.Count == 2 && panel.VisualChildren.Count == 2 && ReferenceEquals(panel.Children[0], sibling) &&
+            ReferenceEquals(panel.Children[1], child) && ReferenceEquals(child.VisualParent, panel) && ReferenceEquals(sibling.VisualParent, panel);
         panel.Children.Clear();
-        await Assert.That(index).IsEqualTo(0);
-        await Assert.That(nestedIndex).IsEqualTo(1);
+        await Assert.That(index).IsEqualTo(1);
+        await Assert.That(nestedIndex).IsEqualTo(0);
         await Assert.That(coherentDuringCallback).IsTrue();
         await Assert.That(coherent).IsTrue();
     }
 
-    /// <summary>Keeps the latest real owner when initialization removes and reparents the inserted child.</summary>
+    /// <summary>Native pre-visual initialization rejects RemoveAt before an attempted reparent can execute.</summary>
     /// <param name="untyped">Whether insertion enters through nongeneric IList.</param>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
     [Arguments(false)]
     [Arguments(true)]
-    public async Task ReentrantReparentingDoesNotRestoreTheFirstOwner(bool untyped)
+    public async Task InitializedRemoveAtRejectsBeforeVisualInsertion(bool untyped)
     {
         var first = new StackPanel();
         var second = new StackPanel();
@@ -88,34 +87,33 @@ public sealed class UIElementCollectionAddTests
             first.Children.RemoveAt(0);
             _ = second.Children.Add(child);
         };
-        var index = Add(first.Children, child, untyped);
-        var coherent = first.Children.Count == 0 && first.VisualChildren.Count == 0 && second.Children.Count == 1 &&
-            second.VisualChildren.Count == 1 && ReferenceEquals(child.VisualParent, second) && ReferenceEquals(second.Children[0], child);
-        second.Children.Clear();
-        await Assert.That(index).IsEqualTo(0);
+        var error = CaptureFailure(() => Add(first.Children, child, untyped));
+        var coherent = first.Children.Count == 0 && first.VisualChildren.Count == 0 && second.Children.Count == 0 &&
+            second.VisualChildren.Count == 0 && child.VisualParent is null && ReferenceEquals(child.Parent, first) && child.IsInitialized;
+        await Assert.That(error is ArgumentOutOfRangeException { ParamName: "index" }).IsTrue();
         await Assert.That(coherent).IsTrue();
     }
 
-    /// <summary>Preserves the original notification failure after membership commits and allows subsequent insertion.</summary>
+    /// <summary>Native initialization failure retains logical ownership without a visual slot and allows subsequent insertion.</summary>
     /// <param name="untyped">Whether insertion enters through nongeneric IList.</param>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
     [Arguments(false)]
     [Arguments(true)]
-    public async Task ThrowingInitializationRetainsBothMembershipsAndOriginalError(bool untyped)
+    public async Task ThrowingInitializationRetainsLogicalMembershipAndOriginalError(bool untyped)
     {
         var panel = new StackPanel();
         var child = new Border();
         var original = new InvalidOperationException("The real child initialization failed.");
         child.Initialized += (_, _) => throw original;
         var error = CaptureFailure(() => Add(panel.Children, child, untyped));
-        var coherent = panel.Children.Count == 1 && panel.VisualChildren.Count == 1 && ReferenceEquals(panel.Children[0], child) &&
-            ReferenceEquals(child.VisualParent, panel) && child.IsInitialized;
+        var coherent = panel.Children.Count == 0 && panel.VisualChildren.Count == 0 && ReferenceEquals(child.Parent, panel) &&
+            child.VisualParent is null && child.IsInitialized;
         var nextIndex = Add(panel.Children, new Border(), untyped);
         panel.Children.Clear();
         await Assert.That(ReferenceEquals(error, original)).IsTrue();
         await Assert.That(coherent).IsTrue();
-        await Assert.That(nextIndex).IsEqualTo(1);
+        await Assert.That(nextIndex).IsEqualTo(0);
     }
 
     /// <summary>Rejects invalid additions before either retained structure changes.</summary>
@@ -137,7 +135,7 @@ public sealed class UIElementCollectionAddTests
         var coherent = target.Children.Count == 0 && target.VisualChildren.Count == 0 && owner.Children.Count == 1 &&
             owner.VisualChildren.Count == 1 && ReferenceEquals(owned.VisualParent, owner);
         owner.Children.Clear();
-        await Assert.That(nullError is ArgumentNullException).IsTrue();
+        await Assert.That(nullError?.GetType()).IsEqualTo(untyped ? typeof(ArgumentException) : typeof(ArgumentNullException));
         await Assert.That(ownedError is InvalidOperationException).IsTrue();
         await Assert.That(cycleError is InvalidOperationException).IsTrue();
         await Assert.That(wrongTypeError is ArgumentException).IsTrue();
@@ -175,7 +173,7 @@ public sealed class UIElementCollectionAddTests
         var coherent = collection.Count == 0 && panel.VisualChildren.Count == 0 && ownerChild.VisualParent is null && callbacks == 0;
         await Assert.That(foreignError is InvalidOperationException).IsTrue();
         await Assert.That(childError is InvalidOperationException).IsTrue();
-        await Assert.That(wrongTypeForeignError is InvalidOperationException).IsTrue();
+        await Assert.That(wrongTypeForeignError?.GetType()).IsEqualTo(typeof(ArgumentException));
         await Assert.That(coherent).IsTrue();
     }
 

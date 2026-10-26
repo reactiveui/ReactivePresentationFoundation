@@ -738,13 +738,15 @@ public sealed class ProgressBarIndeterminateTests
         _ = ReadIndicator(progress);
         var calls = 0;
         progress.Invalidated += (_, _) => calls++;
-        var removedFromVisible = visibleParent.Children.Remove(intermediate);
+        visibleParent.Children.Remove(intermediate);
+        var removedFromVisible = !visibleParent.Children.Contains(intermediate);
         _ = hiddenParent.Children.Add(intermediate);
         scope.Advance(0);
         calls = 0;
         scope.Advance(TickMilliseconds);
         var hiddenCalls = calls;
-        var removedFromHidden = hiddenParent.Children.Remove(intermediate);
+        hiddenParent.Children.Remove(intermediate);
+        var removedFromHidden = !hiddenParent.Children.Contains(intermediate);
         _ = visibleParent.Children.Add(intermediate);
         scope.Advance(0);
         calls = 0;

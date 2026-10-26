@@ -224,7 +224,7 @@ public sealed class TriggerTests
         var element = new FrameworkElement { Height = ActiveHeight };
         _ = first.Children.Add(element);
         var initial = element.Width;
-        _ = first.Children.Remove(element);
+        first.Children.Remove(element);
         _ = second.Children.Add(element);
         element.Height = 0;
         var final = element.Width;

@@ -84,7 +84,7 @@ public sealed class ThumbTests
         {
             "Disabled" => () => thumb.IsEnabled = false,
             "Hidden" => () => thumb.Visibility = Visibility.Hidden,
-            _ => () => _ = root.Children.Remove(thumb),
+            _ => () => root.Children.Remove(thumb),
         };
         transition();
 
