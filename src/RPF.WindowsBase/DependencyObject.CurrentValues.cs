@@ -452,6 +452,9 @@ public partial class DependencyObject
         /// <summary>Stores a monotonic reservation sequence independently of active modifier restoration.</summary>
         private ulong _sequence;
 
+        /// <summary>Stores accepted metadata constraints independently of current-value envelopes.</summary>
+        private HashSet<DependencyProperty>? _metadataCoercions;
+
         /// <summary>Initializes a new instance of the <see cref="CurrentValueStorage"/> class.</summary>
         internal CurrentValueStorage()
         {
@@ -471,6 +474,7 @@ public partial class DependencyObject
         {
             Authority = source.Authority;
             _sequence = source._sequence;
+            _metadataCoercions = source._metadataCoercions is { Count: > 0 } coercions ? new(coercions) : null;
             foreach (var pair in source.CurrentValues)
             {
                 CurrentValues.Add(pair.Key, pair.Value);
@@ -493,6 +497,26 @@ public partial class DependencyObject
 
         /// <summary>Gets the last sequence without changing reservation authority.</summary>
         internal ulong CurrentSequence => _sequence;
+
+        /// <summary>Reads an accepted constraint without evaluating its value.</summary>
+        /// <param name="property">The property identity.</param>
+        /// <returns>Whether metadata constrained the accepted effective value.</returns>
+        internal bool HasMetadataCoercion(DependencyProperty property) => _metadataCoercions?.Contains(property) == true;
+
+        /// <summary>Updates an exclusively owned accepted-state index.</summary>
+        /// <param name="property">The property identity.</param>
+        /// <param name="coerced">Whether metadata constrained the accepted effective value.</param>
+        internal void SetMetadataCoercion(DependencyProperty property, bool coerced)
+        {
+            if (coerced)
+            {
+                _ = (_metadataCoercions ??= []).Add(property);
+            }
+            else
+            {
+                _ = _metadataCoercions?.Remove(property);
+            }
+        }
 
         /// <summary>Reserves a sequence that is never restored or reused after failure.</summary>
         /// <returns>The next sequence.</returns>

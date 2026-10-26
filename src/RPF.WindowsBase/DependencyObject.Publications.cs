@@ -170,6 +170,11 @@ public partial class DependencyObject
         var actualPrevious = store.GetValue(change.Property.Storage);
         AcceptEffectiveEntry(change.Property, change.NewValue, publication.Phase);
         var changed = false;
+        if (publication.Phase is { } acceptingPhase)
+        {
+            acceptingPhase.AcceptsMetadataCoercion = true;
+        }
+
         try
         {
             store.SetValue(change.Property.Storage, change.NewValue, observerPrevious, ref committed, () =>
@@ -188,6 +193,11 @@ public partial class DependencyObject
         }
         finally
         {
+            if (publication.Phase is { } acceptedPhase)
+            {
+                acceptedPhase.AcceptsMetadataCoercion = false;
+            }
+
             if (committed)
             {
                 var phase = publication.Phase;
@@ -282,7 +292,7 @@ public partial class DependencyObject
             return;
         }
 
-        var coerced = CoerceEffectiveValue(property, modified, out _);
+        var coerced = CoerceEffectiveValue(property, modified, out var hasCoercion);
         if (!CanPublishValue(property, publication))
         {
             return;
@@ -291,6 +301,8 @@ public partial class DependencyObject
         MarkStoredProperty(property);
         var committed = false;
         effectivePhase!.IsStorageInitialization = true;
+        effectivePhase.HasMetadataCoercion = hasCoercion && !ReferenceEquals(coerced, DependencyProperty.UnsetValue);
+        effectivePhase.AcceptsMetadataCoercion = true;
         try
         {
             GetPropertyStore().SetValue(property.Storage, ReferenceEquals(coerced, DependencyProperty.UnsetValue) ? value : coerced, ref committed);
@@ -303,6 +315,7 @@ public partial class DependencyObject
             }
 
             effectivePhase.IsStorageInitialization = false;
+            effectivePhase.AcceptsMetadataCoercion = false;
         }
     }
 
@@ -472,6 +485,12 @@ public partial class DependencyObject
 
         /// <summary>Gets or sets whether an actual cache initialization, rather than a raw mutation, is accepting.</summary>
         internal bool IsStorageInitialization { get; set; }
+
+        /// <summary>Gets or sets the prepared metadata constraint awaiting actual effective acceptance.</summary>
+        internal bool HasMetadataCoercion { get; set; }
+
+        /// <summary>Gets or sets whether the next Core acceptance belongs to this prepared effective write.</summary>
+        internal bool AcceptsMetadataCoercion { get; set; }
 
         /// <summary>Gets whether this main attempt owns an expression source.</summary>
         internal byte ExpressionKind { get; }

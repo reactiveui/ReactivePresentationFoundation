@@ -67,7 +67,8 @@ public partial class DependencyObject
     internal bool HasCoercedValueModifier(DependencyProperty property)
     {
         VerifyAccess();
-        return ReadCurrentValueModifier(property) is not null;
+        return ReadCurrentValueModifier(property) is not null ||
+            (Volatile.Read(ref _localValues) is CurrentValueStorage storage && storage.HasMetadataCoercion(property));
     }
 
     /// <summary>Checks whether the accepted owner retains an actual physical or deferred base reference.</summary>

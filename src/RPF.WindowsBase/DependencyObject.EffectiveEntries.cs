@@ -495,6 +495,7 @@ public partial class DependencyObject
         var storage = CreateAcceptanceStorage(false);
         var raw = expression.LocalBaseValue;
         storage.AcceptedEntries[property] = new(storage.NextSequence(), CurrentValueOrigin.Local, expression, raw, null, false, raw, true);
+        storage.SetMetadataCoercion(property, false);
         _localValues = storage;
     }
 
@@ -879,21 +880,22 @@ public partial class DependencyObject
             }
         }
 
+        if (phase is not null)
+        {
+            phase.HasMetadataCoercion = coerced;
+        }
+
         if (phase?.Candidate is { } candidate)
         {
             candidate.AllowsFrozenCompletion = IsSealed;
             candidate.Coerced = coerced;
-            if (ReferenceEquals(value, DependencyProperty.UnsetValue))
-            {
-                value = previous;
-            }
         }
         else if (phase?.AnimationIdentity is not null)
         {
             phase.HasAnimationCoercion = coerced;
         }
 
-        return value;
+        return ReferenceEquals(value, DependencyProperty.UnsetValue) ? previous : value;
     }
 
     /// <summary>Owns only one admitted call's preparation, never a slot in accepted storage.</summary>

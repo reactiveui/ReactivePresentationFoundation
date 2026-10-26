@@ -1083,7 +1083,7 @@ public partial class DependencyObject : DispatcherObject
     private ReactivePropertyStore GetPropertyStore()
     {
         VerifyPropertyStoreAccess();
-        return _properties ??= new(OnPropertyStorageAccepted);
+        return _properties ??= new(AcceptPropertyStorage);
     }
 
     /// <summary>Validates and assigns one precedence layer.</summary>
