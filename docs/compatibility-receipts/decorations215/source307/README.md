@@ -97,6 +97,8 @@ Ten source observations and two notification observations are byte-identical
 between the target runtimes. Retained outputs are `native-net10-output.txt` and
 `native-net11-output.txt`; SHA-256:
 `8CDC6F98C0388582E27AFDE62EFAFF3D85A730E1F4B3B999CD47C3DE89AC2E34`.
+This digest describes the raw Windows CRLF observations; Git normalizes tracked
+text to LF.
 Source inspection invokes zero native coercers in every observation.
 
 MTP MCP inspected the changed source/acceptance/storage files. Final net10 raw
