@@ -84,6 +84,9 @@ public sealed partial class DependencyProperty
     /// <summary>Gets the storage.</summary>
     internal ReactiveProperty<object?> Storage { get; private set; } = null!;
 
+    /// <summary>Gets or sets the optional design-time coercion applied after ordinary metadata coercion.</summary>
+    internal CoerceValueCallback? DesignerCoerceValueCallback { get; set; }
+
     /// <summary>Performs the register operation.</summary>
     /// <param name = "name">The name value.</param>
     /// <param name = "propertyType">The propertyType value.</param>
@@ -307,6 +310,8 @@ public sealed partial class DependencyProperty
         {
             PropertiesByName[(ownerType, Name)] = this;
         }
+
+        System.ComponentModel.DependencyPropertyDescriptor.ClearCache();
 
         return this;
     }
@@ -563,5 +568,7 @@ public sealed partial class DependencyProperty
             _metadata.Add(forType, typeMetadata);
             _resolvedMetadata.Clear();
         }
+
+        System.ComponentModel.DependencyPropertyDescriptor.ClearCache();
     }
 }

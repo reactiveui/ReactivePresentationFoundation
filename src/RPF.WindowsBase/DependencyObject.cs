@@ -1516,15 +1516,26 @@ public partial class DependencyObject : DispatcherObject
     private object? CoerceEffectiveValue(DependencyProperty property, object? value, out bool coerced)
     {
         var coerce = property.GetMetadata(GetType()).CoerceValueCallback;
-        if (coerce is null)
+        coerced = false;
+        if (coerce is not null)
         {
-            coerced = false;
+            var result = coerce(this, value);
+            coerced = !ReferenceEquals(value, result) && !property.Storage.Comparer.Equals(result, value);
+            if (coerced)
+            {
+                value = result;
+            }
+        }
+
+        if (property.DesignerCoerceValueCallback is not { } designer || ReferenceEquals(value, DependencyProperty.UnsetValue))
+        {
             return value;
         }
 
-        var result = coerce(this, value);
-        coerced = !ReferenceEquals(value, result) && !property.Storage.Comparer.Equals(result, value);
-        return coerced ? result : value;
+        var designed = designer(this, value);
+        var designerCoerced = !ReferenceEquals(value, designed) && !property.Storage.Comparer.Equals(designed, value);
+        coerced |= designerCoerced;
+        return designerCoerced ? designed : value;
     }
 
     /// <summary>Groups publication authorities without per-object state or transfer allocations.</summary>

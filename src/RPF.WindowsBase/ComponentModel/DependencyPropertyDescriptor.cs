@@ -1,0 +1,566 @@
+// Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
+// Chris Pulman and contributors licenses this file to you under the MIT license.
+// See the LICENSE file in the project root for full license information.
+using System.Reflection;
+using System.Windows;
+
+#nullable disable annotations
+
+namespace System.ComponentModel;
+
+/// <summary>Combines dependency-property metadata with a component property descriptor.</summary>
+public sealed class DependencyPropertyDescriptor : PropertyDescriptor
+{
+    /// <summary>Retains direct and component descriptor identities until metadata refresh.</summary>
+    private static readonly Dictionary<object, DependencyPropertyDescriptor> Cache = CreateCache();
+
+    /// <summary>Retains the separate native cache for lookups that ignore the CLR property type.</summary>
+    private static readonly Dictionary<DependencyProperty, DependencyPropertyDescriptor> IgnorePropertyTypeCache = [];
+
+    /// <summary>Retains attached descriptors for each property and target type.</summary>
+    private static readonly Dictionary<(DependencyProperty Property, Type Target), DependencyPropertyDescriptor> AttachedCache = [];
+
+    /// <summary>Stores the composed CLR descriptor for attributes and provider overrides.</summary>
+    private readonly PropertyDescriptor _property;
+
+    /// <summary>Provides change notification tracking.</summary>
+    private readonly Dictionary<DependencyObject, ChangeTracker> _trackers = [];
+
+    /// <summary>Caches the merged CLR and dependency-property attributes.</summary>
+    private AttributeCollection _attributes;
+
+    /// <summary>Initializes a new instance of the <see cref="DependencyPropertyDescriptor"/> class.</summary>
+    /// <param name="property">The property value.</param>
+    /// <param name="name">The name value.</param>
+    /// <param name="componentType">The componentType value.</param>
+    /// <param name="dependencyProperty">The dependencyProperty value.</param>
+    /// <param name="isAttached">The isAttached value.</param>
+    private DependencyPropertyDescriptor(PropertyDescriptor property, string name, Type componentType, DependencyProperty dependencyProperty, bool isAttached)
+        : base(name, null)
+    {
+        _property = property;
+        ComponentType = componentType;
+        DependencyProperty = dependencyProperty;
+        IsAttached = isAttached;
+        Metadata = dependencyProperty.GetMetadata(componentType);
+    }
+
+    /// <summary>Gets the dependency-property identity.</summary>
+    public DependencyProperty DependencyProperty { get; }
+
+    /// <summary>Gets whether this descriptor attaches the property to its component.</summary>
+    public bool IsAttached { get; }
+
+    /// <summary>Gets metadata selected for the component type.</summary>
+    public PropertyMetadata Metadata { get; }
+
+    /// <inheritdoc/>
+    public override Type ComponentType { get; }
+
+    /// <inheritdoc/>
+    public override Type PropertyType => DependencyProperty.PropertyType;
+
+    /// <inheritdoc/>
+    public override bool IsReadOnly => HasCustomDescriptor
+        ? _property.IsReadOnly
+        : DependencyProperty.ReadOnly || Attributes[typeof(ReadOnlyAttribute)] is ReadOnlyAttribute { IsReadOnly: true };
+
+    /// <inheritdoc/>
+    public override bool SupportsChangeEvents => !HasCustomDescriptor || _property.SupportsChangeEvents;
+
+    /// <inheritdoc/>
+    public override AttributeCollection Attributes => HasCustomDescriptor ? _property.Attributes : _attributes ??= CreateAttributes();
+
+    /// <inheritdoc/>
+    public override string Category => (Attributes[typeof(CategoryAttribute)] as CategoryAttribute)?.Category ?? CategoryAttribute.Default.Category;
+
+    /// <inheritdoc/>
+    public override string Description => (Attributes[typeof(DescriptionAttribute)] as DescriptionAttribute)?.Description ?? string.Empty;
+
+    /// <inheritdoc/>
+    public override bool DesignTimeOnly => Attributes[typeof(DesignOnlyAttribute)] is DesignOnlyAttribute { IsDesignOnly: true };
+
+    /// <inheritdoc/>
+    public override string DisplayName => Attributes[typeof(DisplayNameAttribute)] is DisplayNameAttribute display && !display.IsDefaultAttribute() ? display.DisplayName : Name;
+
+    /// <inheritdoc/>
+    public override bool IsBrowsable => Attributes[typeof(BrowsableAttribute)] is not BrowsableAttribute { Browsable: false };
+
+    /// <inheritdoc/>
+    public override bool IsLocalizable => Attributes[typeof(LocalizableAttribute)] is LocalizableAttribute { IsLocalizable: true };
+
+    /// <inheritdoc/>
+    public override TypeConverter Converter
+    {
+        get
+        {
+            var converter = _property?.Converter ?? base.Converter;
+            return converter.GetType().IsPublic ? converter : null;
+        }
+    }
+
+    /// <summary>Gets or sets the shared designer coercion callback for this property.</summary>
+    public CoerceValueCallback DesignerCoerceValueCallback
+    {
+        get => DependencyProperty.DesignerCoerceValueCallback;
+        set => DependencyProperty.DesignerCoerceValueCallback = value;
+    }
+
+    /// <summary>Gets whether an application type-description provider supplies the operational descriptor.</summary>
+    private bool HasCustomDescriptor => _property is not null and not DependencyPropertyDescriptor &&
+        _property.GetType().Assembly != typeof(PropertyDescriptor).Assembly;
+
+    /// <summary>Finds the dependency-property descriptor represented by a component descriptor.</summary>
+    /// <param name="property">The component descriptor.</param>
+    /// <returns>The dependency descriptor, or null for an ordinary CLR property.</returns>
+    public static DependencyPropertyDescriptor FromProperty(PropertyDescriptor property)
+    {
+        ArgumentNullException.ThrowIfNull(property);
+        lock (Cache)
+        {
+            if (Cache.TryGetValue(property, out var cached))
+            {
+                return cached;
+            }
+        }
+
+        var dependencyProperty = property is DependencyPropertyDescriptor descriptor
+            ? descriptor.DependencyProperty
+            : DependencyProperty.FromName(property.Name, property.ComponentType);
+        if (dependencyProperty is null || dependencyProperty.PropertyType != property.PropertyType)
+        {
+            return null;
+        }
+
+        var result = new DependencyPropertyDescriptor(property, property.Name, property.ComponentType, dependencyProperty, property is DependencyPropertyDescriptor { IsAttached: true });
+        lock (Cache)
+        {
+            Cache[property] = result;
+        }
+
+        return result;
+    }
+
+    /// <summary>Finds a direct or attached descriptor for a dependency property.</summary>
+    /// <param name="dependencyProperty">The registered property.</param>
+    /// <param name="targetType">The component type.</param>
+    /// <returns>The descriptor, or null when the property has no public accessor.</returns>
+    public static DependencyPropertyDescriptor FromProperty(DependencyProperty dependencyProperty, Type targetType)
+    {
+        ArgumentNullException.ThrowIfNull(dependencyProperty);
+        ArgumentNullException.ThrowIfNull(targetType);
+        ValidateTarget(targetType);
+        var reflectionType = TypeDescriptor.GetReflectionType(targetType);
+        var direct = DependencyProperty.FromName(dependencyProperty.Name, targetType) == dependencyProperty &&
+            reflectionType.GetProperty(dependencyProperty.Name, dependencyProperty.PropertyType) is not null;
+        if (direct)
+        {
+            return GetDirect(dependencyProperty, targetType, false);
+        }
+
+        return GetAttachedAccessor(dependencyProperty, false) is null &&
+            TypeDescriptor.GetReflectionType(dependencyProperty.OwnerType).GetProperty(dependencyProperty.Name, dependencyProperty.PropertyType) is null
+            ? null
+            : GetAttached(dependencyProperty, targetType);
+    }
+
+    /// <summary>Finds a descriptor by its registered owner and name.</summary>
+    /// <param name="name">The exact property name.</param>
+    /// <param name="ownerType">The registered owner type.</param>
+    /// <param name="targetType">The component type.</param>
+    /// <returns>The descriptor, or null when the property is unavailable.</returns>
+    public static DependencyPropertyDescriptor FromName(string name, Type ownerType, Type targetType) => FromName(name, ownerType, targetType, false);
+
+    /// <summary>Finds a descriptor, optionally accepting a CLR accessor with a different property type.</summary>
+    /// <param name="name">The exact property name.</param>
+    /// <param name="ownerType">The registered owner type.</param>
+    /// <param name="targetType">The component type.</param>
+    /// <param name="ignorePropertyType">Whether to ignore the CLR accessor's property type.</param>
+    /// <returns>The descriptor, or null when the property is unavailable.</returns>
+    public static DependencyPropertyDescriptor FromName(string name, Type ownerType, Type targetType, bool ignorePropertyType)
+    {
+        ArgumentNullException.ThrowIfNull(name);
+        ArgumentNullException.ThrowIfNull(ownerType);
+        ArgumentNullException.ThrowIfNull(targetType);
+        var property = DependencyProperty.FromName(name, ownerType);
+        if (property is null)
+        {
+            return null;
+        }
+
+        if (ignorePropertyType)
+        {
+            try
+            {
+                if (ownerType.GetProperty(property.Name) is not null)
+                {
+                    ValidateTarget(targetType);
+                    return GetDirect(property, targetType, true);
+                }
+
+                if (ownerType.GetMethod($"Get{property.Name}") is null && ownerType.GetMethod($"Set{property.Name}") is null)
+                {
+                    return null;
+                }
+
+                ValidateTarget(targetType);
+                return GetAttached(property, targetType);
+            }
+            catch (AmbiguousMatchException)
+            {
+                return FromProperty(property, targetType);
+            }
+        }
+
+        return FromProperty(property, targetType);
+    }
+
+    /// <inheritdoc/>
+    public override bool Equals(object obj) => obj is DependencyPropertyDescriptor descriptor && descriptor.DependencyProperty == DependencyProperty && descriptor.ComponentType == ComponentType;
+
+    /// <inheritdoc/>
+    public override int GetHashCode() => DependencyProperty.GetHashCode() ^ ComponentType.GetHashCode();
+
+    /// <inheritdoc/>
+    public override string ToString() => Name;
+
+    /// <inheritdoc/>
+    public override object GetValue(object component) => HasCustomDescriptor ? _property.GetValue(component) : GetObject(component).GetValue(DependencyProperty);
+
+    /// <inheritdoc/>
+    public override void SetValue(object component, object value)
+    {
+        if (HasCustomDescriptor)
+        {
+            _property.SetValue(component, value);
+            return;
+        }
+
+        GetObject(component).SetValue(DependencyProperty, value);
+    }
+
+    /// <inheritdoc/>
+    public override bool CanResetValue(object component) => HasCustomDescriptor ? _property.CanResetValue(component) : ShouldSerializeValue(component);
+
+    /// <inheritdoc/>
+    public override void ResetValue(object component)
+    {
+        if (HasCustomDescriptor)
+        {
+            _property.ResetValue(component);
+            return;
+        }
+
+        var reset = GetSpecialMethod("Reset");
+        var instance = GetObject(component);
+        if (reset is null)
+        {
+            instance.ClearValue(DependencyProperty);
+        }
+        else
+        {
+            _ = reset.Invoke(IsAttached ? null : instance, IsAttached ? [instance] : null);
+        }
+    }
+
+    /// <inheritdoc/>
+    public override bool ShouldSerializeValue(object component)
+    {
+        if (HasCustomDescriptor)
+        {
+            return _property.ShouldSerializeValue(component);
+        }
+
+        var instance = GetObject(component);
+        if (!instance.ShouldSerializeProperty(DependencyProperty))
+        {
+            return false;
+        }
+
+        var method = GetSpecialMethod("ShouldSerialize");
+        return method?.ReturnType != typeof(bool) || (bool)method.Invoke(IsAttached ? null : instance, IsAttached ? [instance] : null)!;
+    }
+
+    /// <inheritdoc/>
+    public override void AddValueChanged(object component, EventHandler handler)
+    {
+        if (HasCustomDescriptor)
+        {
+            _property.AddValueChanged(component, handler);
+            return;
+        }
+
+        var instance = GetObject(component);
+        var tracker = _trackers.GetValueOrDefault(instance);
+        if (tracker is null)
+        {
+            tracker = new(instance, DependencyProperty);
+            _trackers.Add(instance, tracker);
+        }
+
+        tracker.Changed += handler;
+    }
+
+    /// <inheritdoc/>
+    public override void RemoveValueChanged(object component, EventHandler handler)
+    {
+        if (HasCustomDescriptor)
+        {
+            _property.RemoveValueChanged(component, handler);
+            return;
+        }
+
+        if (_trackers.Count == 0)
+        {
+            return;
+        }
+
+        var instance = GetObject(component);
+        var tracker = _trackers.GetValueOrDefault(instance);
+        if (tracker is null)
+        {
+            return;
+        }
+
+        tracker.Changed -= handler;
+        if (tracker.HasHandlers)
+        {
+            return;
+        }
+
+        tracker.Dispose();
+        _ = _trackers.Remove(instance);
+    }
+
+    /// <inheritdoc/>
+    public override PropertyDescriptorCollection GetChildProperties(object instance, Attribute[] filter) =>
+        _property is null ? base.GetChildProperties(instance, filter) : _property.GetChildProperties(instance, filter);
+
+    /// <inheritdoc/>
+    public override object GetEditor(Type editorBaseType) => _property is null ? base.GetEditor(editorBaseType) : _property.GetEditor(editorBaseType);
+
+    /// <summary>Invalidates descriptors after a metadata or type-description change.</summary>
+    internal static void ClearCache()
+    {
+        lock (Cache)
+        {
+            Cache.Clear();
+            AttachedCache.Clear();
+        }
+    }
+
+    /// <summary>Creates the identity cache and subscribes to type-description refreshes.</summary>
+    /// <returns>The shared descriptor identity cache.</returns>
+    private static Dictionary<object, DependencyPropertyDescriptor> CreateCache()
+    {
+        TypeDescriptor.Refreshed += static _ => ClearCache();
+        return [with(comparer: ReferenceEqualityComparer.Instance)];
+    }
+
+    /// <summary>Validates that the requested component supports dependency properties.</summary>
+    /// <param name="targetType">The targetType value.</param>
+    private static void ValidateTarget(Type targetType)
+    {
+        if (typeof(DependencyObject).IsAssignableFrom(targetType))
+        {
+            return;
+        }
+
+        throw new ArgumentException("The target type must derive from DependencyObject.");
+    }
+
+    /// <summary>Resolves component associations to the dependency object.</summary>
+    /// <param name="component">The component value.</param>
+    /// <returns>The requested descriptor information.</returns>
+    private static DependencyObject GetObject(object component) => (DependencyObject)TypeDescriptor.GetAssociation(typeof(DependencyObject), component);
+
+    /// <summary>Retrieves the direct descriptor through the native property-identity cache.</summary>
+    /// <param name="property">The property value.</param>
+    /// <param name="targetType">The targetType value.</param>
+    /// <param name="ignorePropertyType">The ignorePropertyType value.</param>
+    /// <returns>The requested descriptor information.</returns>
+    private static DependencyPropertyDescriptor GetDirect(DependencyProperty property, Type targetType, bool ignorePropertyType)
+    {
+        lock (Cache)
+        {
+            var cached = ignorePropertyType ? IgnorePropertyTypeCache.GetValueOrDefault(property) : Cache.GetValueOrDefault(property);
+            if (cached is not null)
+            {
+                return cached;
+            }
+        }
+
+        // Application metadata providers must not run while the shared cache gate is held.
+        var descriptor = new DependencyPropertyDescriptor(TypeDescriptor.GetProperties(targetType)[property.Name], property.Name, targetType, property, false);
+        lock (Cache)
+        {
+            return ignorePropertyType
+                ? IgnorePropertyTypeCache.GetValueOrDefault(property) ?? (IgnorePropertyTypeCache[property] = descriptor)
+                : Cache.GetValueOrDefault(property) ?? (Cache[property] = descriptor);
+        }
+    }
+
+    /// <summary>Retrieves an attached descriptor for a specific target type.</summary>
+    /// <param name="property">The property value.</param>
+    /// <param name="targetType">The targetType value.</param>
+    /// <returns>The requested descriptor information.</returns>
+    private static DependencyPropertyDescriptor GetAttached(DependencyProperty property, Type targetType)
+    {
+        lock (Cache)
+        {
+            if (AttachedCache.TryGetValue((property, targetType), out var cached))
+            {
+                return cached;
+            }
+        }
+
+        var descriptor = new DependencyPropertyDescriptor(null, $"{property.OwnerType.Name}.{property.Name}", targetType, property, true);
+        lock (Cache)
+        {
+            return AttachedCache.GetValueOrDefault((property, targetType)) ?? (AttachedCache[(property, targetType)] = descriptor);
+        }
+    }
+
+    /// <summary>Finds a public static dependency-property accessor with its required signature.</summary>
+    /// <param name="property">The property value.</param>
+    /// <param name="setter">The setter value.</param>
+    /// <returns>The requested descriptor information.</returns>
+    private static MethodInfo GetAttachedAccessor(DependencyProperty property, bool setter)
+    {
+        const int SetterParameterCount = 2;
+        var type = TypeDescriptor.GetReflectionType(property.OwnerType);
+        foreach (var method in type.GetMethods(BindingFlags.Public | BindingFlags.Static | BindingFlags.DeclaredOnly))
+        {
+            var parameters = method.GetParameters();
+            if (method.Name == $"{(setter ? "Set" : "Get")}{property.Name}" && parameters.Length == (setter ? SetterParameterCount : 1) &&
+                typeof(DependencyObject).IsAssignableFrom(parameters[0].ParameterType) && (!setter || parameters[1].ParameterType == property.PropertyType))
+            {
+                return method;
+            }
+        }
+
+        return null;
+    }
+
+    /// <summary>Finds an attached serialization or reset method.</summary>
+    /// <param name="type">The reflection owner.</param>
+    /// <param name="flags">The lookup flags.</param>
+    /// <param name="name">The method name.</param>
+    /// <returns>The matching method, or null.</returns>
+    private static MethodInfo FindAttachedSpecialMethod(Type type, BindingFlags flags, string name)
+    {
+        foreach (var method in type.GetMethods(flags))
+        {
+            if (method.Name == name && method.GetParameters() is [var parameter] && typeof(DependencyObject).IsAssignableFrom(parameter.ParameterType))
+            {
+                return method;
+            }
+        }
+
+        return null;
+    }
+
+    /// <summary>Finds a public reset or serialization convention method.</summary>
+    /// <param name="prefix">The prefix value.</param>
+    /// <returns>The requested descriptor information.</returns>
+    private MethodInfo GetSpecialMethod(string prefix)
+    {
+        var type = TypeDescriptor.GetReflectionType(IsAttached ? DependencyProperty.OwnerType : _property?.ComponentType ?? ComponentType);
+        var flags = BindingFlags.Public | BindingFlags.NonPublic | (IsAttached ? BindingFlags.Static : BindingFlags.Instance);
+        var method = IsAttached
+            ? FindAttachedSpecialMethod(type, flags, $"{prefix}{DependencyProperty.Name}")
+            : type.GetMethod($"{prefix}{DependencyProperty.Name}", flags, null, Type.EmptyTypes, null);
+
+        if (method?.IsPublic == false)
+        {
+            throw new InvalidOperationException($"The special method '{method.Name}' must be public.");
+        }
+
+        return method;
+    }
+
+    /// <summary>Merges CLR attributes with authoritative dependency-property defaults and mutability.</summary>
+    /// <returns>The requested descriptor information.</returns>
+    private AttributeCollection CreateAttributes()
+    {
+        List<Attribute> attributes = [];
+        var readOnly = DependencyProperty.ReadOnly || (IsAttached && GetAttachedAccessor(DependencyProperty, true) is null);
+        foreach (Attribute attribute in _property?.Attributes ?? new AttributeCollection(GetAttachedAttributes()))
+        {
+            if (attribute is ReadOnlyAttribute readOnlyAttribute)
+            {
+                readOnly |= readOnlyAttribute.IsReadOnly;
+            }
+            else if (attribute is not DefaultValueAttribute)
+            {
+                attributes.Add(attribute);
+            }
+        }
+
+        if (!ReferenceEquals(Metadata.DefaultValue, DependencyProperty.UnsetValue))
+        {
+            attributes.Add(new DefaultValueAttribute(Metadata.DefaultValue));
+        }
+
+        if (readOnly)
+        {
+            attributes.Add(ReadOnlyAttribute.Yes);
+        }
+
+        return new(attributes.ToArray());
+    }
+
+    /// <summary>Reads attached getter attributes and the registered property type attributes.</summary>
+    /// <returns>The requested descriptor information.</returns>
+    private Attribute[] GetAttachedAttributes()
+    {
+        var method = GetAttachedAccessor(DependencyProperty, false);
+        if (method is null)
+        {
+            return [];
+        }
+
+        List<Attribute> attributes = [];
+        attributes.AddRange(method.GetCustomAttributes<Attribute>(true));
+        attributes.AddRange(TypeDescriptor.GetReflectionType(PropertyType).GetCustomAttributes<Attribute>(true));
+
+        return attributes.ToArray();
+    }
+
+    /// <summary>Provides change notification tracking.</summary>
+    private sealed class ChangeTracker : IObserver<ReactivePropertyChange<object>>, IDisposable
+    {
+        /// <summary>Stores the component that sends the descriptor notifications.</summary>
+        private readonly DependencyObject _instance;
+
+        /// <summary>Retains the dependency-property observation until the last handler is removed.</summary>
+        private readonly IDisposable _subscription;
+
+        /// <summary>Initializes a new instance of the <see cref="ChangeTracker"/> class.</summary>
+        /// <param name="instance">The instance value.</param>
+        /// <param name="property">The property value.</param>
+        internal ChangeTracker(DependencyObject instance, DependencyProperty property)
+        {
+            _instance = instance;
+            _subscription = instance.ObserveChanges(property).Subscribe(this);
+        }
+
+        /// <summary>Provides dependency-property descriptor state and behavior.</summary>
+        internal event EventHandler Changed;
+
+        /// <summary>Gets whether change handlers remain subscribed.</summary>
+        internal bool HasHandlers => Changed is not null;
+
+        /// <inheritdoc/>
+        public void OnNext(ReactivePropertyChange<object> value) => Changed?.Invoke(_instance, EventArgs.Empty);
+
+        /// <inheritdoc/>
+        public void OnError(Exception error) { }
+
+        /// <inheritdoc/>
+        public void OnCompleted() { }
+
+        /// <inheritdoc/>
+        public void Dispose() => _subscription.Dispose();
+    }
+}
