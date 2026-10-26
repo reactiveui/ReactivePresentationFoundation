@@ -8,12 +8,31 @@ namespace System.Windows.Controls;
 /// <summary>Provides dispatcher-owned panel children with coherent collection, visual and logical membership.</summary>
 public class UIElementCollection : Collection<UIElement>, IList
 {
+    /// <summary>The native visual slot allocation ratio.</summary>
+    private const float GrowthFactor = 1.5F;
+
     /// <summary>Stores the actual panel owning collection membership and both parent routes.</summary>
     private readonly Panel _owner;
 
     /// <summary>Initializes a new instance of the <see cref="UIElementCollection"/> class.</summary>
     /// <param name="owner">The retained panel owner.</param>
     internal UIElementCollection(Panel owner) => _owner = owner;
+
+    /// <summary>Gets or sets the allocated number of child slots.</summary>
+    public virtual int Capacity
+    {
+        get
+        {
+            _owner.VerifyAccess();
+            return ((List<UIElement>)Items).Capacity;
+        }
+
+        set
+        {
+            _owner.VerifyAccess();
+            ((List<UIElement>)Items).Capacity = value;
+        }
+    }
 
     /// <summary>Adds an element through the retained owner transaction.</summary>
     /// <param name="element">The unparented child to insert.</param>
@@ -55,6 +74,7 @@ public class UIElementCollection : Collection<UIElement>, IList
         ArgumentOutOfRangeException.ThrowIfGreaterThan(index, Count);
         _owner.PrepareChildAttachment(item);
         _owner.PrepareLogicalChildAttachment(item);
+        EnsureChildCapacity();
         base.InsertItem(index, item);
         var visual = _owner.CommitPreparedChildAttachment(item, index);
         var logical = _owner.CommitPreparedLogicalChildAttachment(item);
@@ -150,4 +170,16 @@ public class UIElementCollection : Collection<UIElement>, IList
     private bool IsLogicalOwnershipCurrent(UIElement child, ulong version) =>
         child is not FrameworkElement element ||
         (element.LogicalOwnershipVersion == version && ReferenceEquals(element.Parent, _owner));
+
+    /// <summary>Uses the native visual slot growth ratio rather than List's larger default allocation.</summary>
+    private void EnsureChildCapacity()
+    {
+        var items = (List<UIElement>)Items;
+        if (items.Count < items.Capacity)
+        {
+            return;
+        }
+
+        items.Capacity = Math.Max(checked(items.Count + 1), (int)(items.Capacity * GrowthFactor));
+    }
 }
