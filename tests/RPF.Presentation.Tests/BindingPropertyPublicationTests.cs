@@ -151,6 +151,12 @@ public sealed partial class BindingPropertyPublicationTests
         await Assert.That(target.Begins).IsEqualTo(target.Ends);
     }
 
+    /// <summary>Identifies disposal after custom value equality has accepted storage.</summary>
+    /// <param name="phase">The application callback boundary.</param>
+    /// <param name="action">The newer owner operation.</param>
+    /// <returns>Whether disposal leaves an already accepted value in place.</returns>
+    private static bool DisposesAfterAcceptance(string phase, string action) => phase is "equals" or "begin" && action == "dispose";
+
     /// <summary>Executes the actual callback ownership contract.</summary>
     /// <param name="template">Whether the expression occupies the template layer.</param>
     /// <param name="phase">The application callback boundary.</param>
@@ -172,7 +178,9 @@ public sealed partial class BindingPropertyPublicationTests
         target.Reenter = () => ApplyWinner(target, property, replacement, template, action, expression, literal);
         target.Armed = true;
         var failure = Capture(() => source.Value = incoming);
-        var expected = action switch { ReplaceAction => winner, LiteralAction => literal, _ => initial };
+        var disposedAfterStorage = DisposesAfterAcceptance(phase, action);
+        var retained = disposedAfterStorage ? incoming : initial;
+        var expected = action switch { ReplaceAction => winner, LiteralAction => literal, _ => retained };
         await Assert.That(failure).IsNull();
         await Assert.That(target.GetValue(property)).IsSameReferenceAs(expected);
         await Assert.That(target.ReadBase()).IsSameReferenceAs(expected);
@@ -197,7 +205,7 @@ public sealed partial class BindingPropertyPublicationTests
             source.Value = later;
         }
 
-        await Assert.That(target.GetValue(property)).IsSameReferenceAs(action == "dispose" ? initial : later);
+        await Assert.That(target.GetValue(property)).IsSameReferenceAs(action == "dispose" ? retained : later);
         target.ClearBinding(property);
         await Assert.That(source.Subscribers + replacementSource.Subscribers).IsEqualTo(0);
         await Assert.That(CountPropertyObservers(target)).IsEqualTo(0);

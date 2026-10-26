@@ -18,6 +18,9 @@ public sealed partial class ExpressionPublicationAuthorityTests
     /// <summary>The replacing local source case.</summary>
     private const string LocalAcceptance = "local";
 
+    /// <summary>The coercion proposal equal only to the replaced value, not accepted storage.</summary>
+    private const string PriorEqualCoercionAcceptance = "prior-equal-coercion";
+
     /// <summary>Hidden lower writes and removals preserve a valid local or template transfer.</summary>
     /// <param name="template">Whether the expression occupies the template layer.</param>
     /// <param name="clear">Whether the callback removes an existing style.</param>
@@ -64,6 +67,7 @@ public sealed partial class ExpressionPublicationAuthorityTests
     [Arguments("hidden")]
     [Arguments(DistinctAcceptance)]
     [Arguments(EqualCoercionAcceptance)]
+    [Arguments(PriorEqualCoercionAcceptance)]
     [Arguments(HigherAcceptance)]
     [Arguments(LocalAcceptance)]
     [Arguments("current")]
@@ -73,7 +77,12 @@ public sealed partial class ExpressionPublicationAuthorityTests
         var originalState = new IdentityPayload("original");
         object original = new IdentityValue(originalState);
         object incoming = new IdentityValue(new("incoming"));
-        object nested = new IdentityValue(new(operation == EqualCoercionAcceptance ? "original" : operation));
+        object nested = new IdentityValue(new(operation switch
+        {
+            EqualCoercionAcceptance => "incoming",
+            PriorEqualCoercionAcceptance => "original",
+            _ => operation,
+        }));
         var source = new IdentitySource(original);
         var binding = new Binding(nameof(IdentitySource.Value)) { Source = source, Mode = BindingMode.OneWay };
         var expression = operation == HigherAcceptance ? owner.SetTemplateBinding(IdentityElement.ValueProperty, binding) : BindingOperations.SetBinding(owner, IdentityElement.ValueProperty, binding);
@@ -99,7 +108,7 @@ public sealed partial class ExpressionPublicationAuthorityTests
         await CheckPostwriteRaw(owner, expression, operation, incoming, nested);
         owner.CoerceValue(IdentityElement.ValueProperty);
         await Check(
-            ReferenceEquals(owner.GetValue(IdentityElement.ValueProperty), operation == DistinctAcceptance ? incoming : expected),
+            ReferenceEquals(owner.GetValue(IdentityElement.ValueProperty), operation is DistinctAcceptance or PriorEqualCoercionAcceptance ? incoming : expected),
             "Explicit refresh must reveal late raw values while preserving current or higher source winners.");
     }
 
@@ -147,7 +156,7 @@ public sealed partial class ExpressionPublicationAuthorityTests
         }
         else
         {
-            if (operation is DistinctAcceptance or EqualCoercionAcceptance)
+            if (operation is DistinctAcceptance or EqualCoercionAcceptance or PriorEqualCoercionAcceptance)
             {
                 owner.Coercing = _ => nested;
             }

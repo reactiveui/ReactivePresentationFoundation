@@ -16,19 +16,17 @@ public partial class DependencyObject
     /// <param name="previous">The old reference or getter snapshot.</param>
     /// <param name="publication">The exact authority.</param>
     /// <param name="template">Whether an expression occupies the template layer.</param>
-    /// <param name="equal">Whether the prepared values compare equal.</param>
     /// <returns>Whether the prepared candidate remains accepted.</returns>
     private bool TryPrepareWithDeferredPrevious(
         DependencyProperty property,
         ref object? value,
         ref object? previous,
         in ValuePublication publication,
-        bool template,
-        out bool equal)
+        bool template)
     {
         if (previous is not DeferredPropertyValue reference)
         {
-            return TryPrepareEffectiveValue(property, ref value, previous, publication, template, out equal);
+            return TryPrepareEffectiveValue(property, ref value, previous, publication, template);
         }
 
         using var frame = new DeferredPreviousRead(this, property, publication.Phase!, reference);
@@ -36,7 +34,7 @@ public partial class DependencyObject
         bool prepared;
         try
         {
-            prepared = TryPrepareEffectiveValue(property, ref value, previous, publication, template, out equal);
+            prepared = TryPrepareEffectiveValue(property, ref value, previous, publication, template);
         }
         catch (Exception exception)
         {
@@ -61,7 +59,6 @@ public partial class DependencyObject
             return false;
         }
 
-        equal = previous is not DeferredPropertyValue && property.Storage.Comparer.Equals(previous, value);
         return CanPublishValue(property, publication);
     }
 

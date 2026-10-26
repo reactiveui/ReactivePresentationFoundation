@@ -178,7 +178,8 @@ public sealed partial class ReactivePropertyStore
     /// <param name="value">The accepted new value.</param>
     /// <param name="previous">The prior typed projection, without installing it into effective storage.</param>
     /// <param name="committed">Whether the actual storage write occurred.</param>
-    internal void SetValue<T>(ReactiveProperty<T> property, T value, T previous, ref bool committed)
+    /// <param name="compare">Optional owner comparison after storage; null results require a separate typed comparison.</param>
+    internal void SetValue<T>(ReactiveProperty<T> property, T value, T previous, ref bool committed, Func<bool?>? compare = null)
     {
         committed = false;
         VerifyAccess();
@@ -189,7 +190,7 @@ public sealed partial class ReactivePropertyStore
         (_values ??= [])[property] = value;
         committed = true;
         _acceptedStorage?.Invoke(property, acceptedPrevious, value);
-        Notify(property, previous, value);
+        Notify(property, previous, value, compare);
     }
 
     /// <summary>Caches an already accepted deferred value without publishing a new change.</summary>
@@ -288,11 +289,12 @@ public sealed partial class ReactivePropertyStore
     /// <param name = "property">The property value.</param>
     /// <param name = "previous">The previous value.</param>
     /// <param name = "current">The current value.</param>
-    private void Notify<T>(ReactiveProperty<T> property, T previous, T current)
+    /// <param name="compare">An optional comparison for the accepted owner pair.</param>
+    private void Notify<T>(ReactiveProperty<T> property, T previous, T current, Func<bool?>? compare = null)
     {
         var transaction = _notificationTransactions?.GetValueOrDefault(property) as NotificationTransaction<T>;
         transaction?.Record(previous, current);
-        if (property.Comparer.Equals(previous, current))
+        if (compare?.Invoke() ?? property.Comparer.Equals(previous, current))
         {
             return;
         }

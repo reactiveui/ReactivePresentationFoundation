@@ -148,12 +148,14 @@ public partial class DependencyObject
     /// <summary>Records effective acceptance even when post-write comparison or observer delivery throws.</summary>
     /// <param name="change">The prepared effective change.</param>
     /// <param name="publication">The exact owning attempt.</param>
+    /// <param name="preparation">The callback-free decision and change-recording action.</param>
     /// <param name="committed">Whether Core accepted the effective write.</param>
-    private void CommitEffectiveStorage(DependencyPropertyChangedEventArgs change, in ValuePublication publication, ref bool committed)
+    /// <returns>Whether the accepted owner pair changed.</returns>
+    private bool CommitEffectiveStorage(DependencyPropertyChangedEventArgs change, in ValuePublication publication, ChangePreparation preparation, ref bool committed)
     {
         if (!CanPublishValue(change.Property, publication))
         {
-            return;
+            return false;
         }
 
         // Storage uses a sealed identity key and no value callback; capture actual Core identity immediately before acceptance.
@@ -162,14 +164,27 @@ public partial class DependencyObject
 
         if (!CanPublishValue(change.Property, publication))
         {
-            return;
+            return false;
         }
 
         var actualPrevious = store.GetValue(change.Property.Storage);
         AcceptEffectiveEntry(change.Property, change.NewValue, publication.Phase);
+        var changed = false;
         try
         {
-            store.SetValue(change.Property.Storage, change.NewValue, observerPrevious, ref committed);
+            store.SetValue(change.Property.Storage, change.NewValue, observerPrevious, ref committed, () =>
+            {
+                var previous = change.OldValueIdentity;
+                var equal = preparation.IntrinsicEqual ?? (ReferenceEquals(previous, change.NewValue) ||
+                    (previous is not DeferredPropertyValue && change.Property.Storage.Comparer.Equals(previous, change.NewValue)));
+                changed = !equal;
+                if (changed)
+                {
+                    preparation.RecordChange();
+                }
+
+                return ReferenceEquals(previous, observerPrevious) ? equal : null;
+            });
         }
         finally
         {
@@ -185,6 +200,8 @@ public partial class DependencyObject
                     phase?.PreservesHigherExpression == true && ReferenceEquals(actualPrevious, change.NewValue));
             }
         }
+
+        return changed;
     }
 
     /// <summary>Projects demanded prior history without evaluating a superseded pending publication.</summary>
@@ -335,7 +352,7 @@ public partial class DependencyObject
     {
         using var ownedPhase = publication.Phase is null ? BeginValuePublication(property) : null;
         var authority = publication with { Phase = publication.Phase ?? ownedPhase };
-        if (!TryPrepareWithDeferredPrevious(property, ref value, ref previous, authority, template, out var equal))
+        if (!TryPrepareWithDeferredPrevious(property, ref value, ref previous, authority, template))
         {
             if (authority.Expression is not null && CanPublishValue(property, authority) && ReferenceEquals(value, DependencyProperty.UnsetValue))
             {
@@ -351,12 +368,6 @@ public partial class DependencyObject
         }
 
         MarkStoredProperty(property);
-        if (equal)
-        {
-            PublishEqualEffectiveValue(new(property, previous, value), authority, expressionBase, template);
-            return;
-        }
-
         PublishEffectiveValue(new(property, previous, value), authority, expressionBase, template);
     }
 
@@ -366,11 +377,9 @@ public partial class DependencyObject
     /// <param name="previous">The prior effective value.</param>
     /// <param name="publication">The captured expression and inherited authorities.</param>
     /// <param name="template">Whether a pending expression base occupies the template layer.</param>
-    /// <param name="equal">Whether the prepared value equals the prior value.</param>
     /// <returns>Whether this request may commit the prepared effective value.</returns>
-    private bool TryPrepareEffectiveValue(DependencyProperty property, ref object? value, object? previous, in ValuePublication publication, bool template, out bool equal)
+    private bool TryPrepareEffectiveValue(DependencyProperty property, ref object? value, object? previous, in ValuePublication publication, bool template)
     {
-        equal = false;
         if (!CanPublishValue(property, publication))
         {
             return false;
@@ -396,11 +405,15 @@ public partial class DependencyObject
             return false;
         }
 
-        equal = previous is not DeferredPropertyValue && property.Storage.Comparer.Equals(previous, value);
         CompleteEffectivePreparation(publication.Phase);
 
         return CanPublishValue(property, publication);
     }
+
+    /// <summary>Composes callback-free planning with the post-storage owner decision.</summary>
+    /// <param name="IntrinsicEqual">The intrinsic comparison, absent when application equality must run after storage.</param>
+    /// <param name="RecordChange">The action recording a real change before typed delivery can throw.</param>
+    private readonly record struct ChangePreparation(bool? IntrinsicEqual, Action RecordChange);
 
     /// <summary>Holds one stack lifetime; completion clears every target and chain reference.</summary>
     private sealed class ValuePublicationPhase : IDisposable

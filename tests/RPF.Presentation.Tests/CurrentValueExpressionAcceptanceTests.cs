@@ -190,13 +190,13 @@ public sealed class CurrentValueExpressionAcceptanceTests
         await AssertRaw(target, template, Candidate);
     }
 
-    /// <summary>Payload equality failure leaves the old modifier and raw expression base owned by the target.</summary>
+    /// <summary>Post-storage payload equality failure retains the accepted expression value and retires the current modifier.</summary>
     /// <param name="template">Whether the actual expression occupies the template layer.</param>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
     [Arguments(false)]
     [Arguments(true)]
-    public async Task PayloadEqualityFailurePreservesAcceptedModifier(bool template)
+    public async Task PayloadEqualityFailureRetainsAcceptedExpressionValue(bool template)
     {
         object original = new PayloadValue(new());
         var currentState = new Payload();
@@ -206,7 +206,8 @@ public sealed class CurrentValueExpressionAcceptanceTests
         var binding = new Binding(nameof(PayloadSource.Value)) { Source = source, Mode = BindingMode.OneWay };
         var expression = template ? target.SetTemplateBinding(PayloadElement.ValueProperty, binding) : BindingOperations.SetBinding(target, PayloadElement.ValueProperty, binding);
         target.SetCurrentValue(PayloadElement.ValueProperty, current);
-        source.Value = new PayloadValue(new());
+        object incoming = new PayloadValue(new());
+        source.Value = incoming;
         var failure = new InvalidOperationException("Original payload equality failure.");
         currentState.Comparing = () => throw failure;
         var errors = new List<Exception>();
@@ -219,13 +220,16 @@ public sealed class CurrentValueExpressionAcceptanceTests
             errors.Add(exception);
         }
 
+        var accepted = target.GetValue(PayloadElement.ValueProperty);
         target.CoerceValue(PayloadElement.ValueProperty);
         await Assert.That(errors.Count).IsEqualTo(1);
         await Assert.That(ReferenceEquals(errors[0], failure)).IsTrue();
-        await Assert.That(ReferenceEquals(target.GetValue(PayloadElement.ValueProperty), current)).IsTrue();
+        await Assert.That(ReferenceEquals(accepted, incoming)).IsTrue();
+        await Assert.That(ReferenceEquals(target.GetValue(PayloadElement.ValueProperty), incoming)).IsTrue();
         await Assert.That(target.HasLocalValue(PayloadElement.ValueProperty)).IsEqualTo(!template);
-        await Assert.That(target.CaptureRawSourceValues().Exists(value => ReferenceEquals(value, original))).IsTrue();
-        await Assert.That(target.ReadLocalValue(PayloadElement.ValueProperty)).IsSameReferenceAs(current);
+        await Assert.That(target.CaptureRawSourceValues().Exists(value => ReferenceEquals(value, incoming))).IsTrue();
+        await Assert.That(target.ReadLocalValue(PayloadElement.ValueProperty)).IsSameReferenceAs(template ? DependencyProperty.UnsetValue : incoming);
+        await Assert.That(BindingOperations.GetBindingExpression(target, PayloadElement.ValueProperty)).IsSameReferenceAs(expression);
     }
 
     /// <summary>Attaches an actual local or template-layer binding.</summary>
