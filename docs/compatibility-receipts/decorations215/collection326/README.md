@@ -29,11 +29,13 @@ Isolated SDK11.0.100-rc.3.26522.148; Release module builds, net10.0/net11.0. Cor
 | WindowsBase | 1094 passed | 1094 passed |
 | Media | 119 passed | 119 passed |
 | Presentation | 5950 passed, 1 failed, 1 skipped | 5950 passed, 1 failed, 1 skipped |
-| Platform | 120 passed | 120 passed |
-| Wpf.Skia | 408 passed | 363 passed |
-| Linux.AtSpi | 42 passed, 4 skipped | 42 passed, 4 failed |
+| Platform | 120 passed | superseded: stale execution, see correction below |
+| Wpf.Skia | 408 passed | superseded: stale execution, see correction below |
+| Linux.AtSpi | 42 passed, 4 skipped | superseded: stale execution, see correction below |
 
-Presentation retains the existing SymbolicLinksRespectDereferenceOption failure caused by Windows symlink privilege and the expected native-dialog skip. Linux.AtSpi's four D-Bus tests require Linux/dbus-daemon; net10 skips them on Windows, whereas net11 attempts them and reports missing dbus-daemon. No tests were removed or suppressed. MTP inspected collection and logical-tree coverage: 13 and 19 missed lines respectively, with partial branches; this is not a full-coverage claim.
+Presentation retains the existing SymbolicLinksRespectDereferenceOption failure caused by Windows symlink privilege and the expected native-dialog skip. Linux.AtSpi's four D-Bus tests require Linux/dbus-daemon. The historical net11 output attempted them from stale binaries; the corrected owner329 builds skip them on both targets on Windows. No tests were removed or suppressed. MTP inspected collection and logical-tree coverage: 13 and 19 missed lines respectively, with partial branches; this is not a full-coverage claim.
+
+Validation correction, 2026-10-27: owner329 found that the cross-module portable command replaced the nearest tests/Directory.Build.props with a root-only import. It built net10 only, then executed stale net11 test binaries. The historical net11 Platform120, Skia363 and Linux.AtSpi42/fail4 outputs above are not fresh collection326 evidence. In particular, the old net11 D-Bus failures cannot establish a current test-runner defect. Preserve those logs as historical diagnostics, but use owner329's fresh matrix with CustomAfterMicrosoftCommonProps, which preserves the actual nearest project settings. The native comparison outputs remain recorded independently. The earlier root-only "dual-framework solution" override also did not preserve the complete target matrix; its failed build is not a dual-framework acceptance gate.
 
 The portable net10 solution build passes with zero warnings/errors using singleton net10 runtime/Windows/platform framework properties. The portable dual-framework solution attempt reports 620 analyzer errors including unrelated OperationsDashboard sample sources; the default solution also requires the absent macOS workload. These broader builds do not establish full solution/net11/macOS acceptance. Logs and TRX/Cobertura reports remain under `C:/Temp/rpf-collection326-*` with core `*-final-*` names.
 

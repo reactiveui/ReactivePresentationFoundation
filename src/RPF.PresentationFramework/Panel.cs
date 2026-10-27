@@ -24,7 +24,7 @@ public abstract partial class Panel : FrameworkElement, Markup.IAddChild
         new FrameworkPropertyMetadata(0, FrameworkPropertyMetadataOptions.None) { PropertyChangedCallback = ZIndexChanged });
 
     /// <summary>Shares the stateless cursor used before any logical child exists.</summary>
-    private static readonly IEnumerator EmptyLogicalChildren = new EmptyLogicalEnumerator();
+    internal static readonly IEnumerator EmptyLogicalChildren = new EmptyLogicalEnumerator();
 
     /// <summary>The cached children in drawing order, or null for source order.</summary>
     private Visual[]? _drawingChildren;
@@ -74,7 +74,9 @@ public abstract partial class Panel : FrameworkElement, Markup.IAddChild
         {
             VerifyAccess();
             VerifyItemsHostOwner();
-            return _children ??= CreateUIElementCollection(this);
+            return IsItemsHost && _generatedItemsOwner is not null
+                ? GetGeneratedItemsChildren()
+                : _children ??= CreateUIElementCollection(this);
         }
     }
 

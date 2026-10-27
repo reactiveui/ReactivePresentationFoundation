@@ -77,11 +77,11 @@ public class TabControl : Primitives.Selector
     /// <summary>Stores optional occurrence-specific content presentation.</summary>
     private readonly RetainedTabPresentation _retained = new();
 
-    /// <summary>Stores container lifecycle state.</summary>
-    private readonly ItemContainerCoordinator _containers;
-
     /// <summary>Maps generated and explicit containers to their represented items.</summary>
     private readonly Dictionary<TabItem, object?> _tabs = [with(comparer: ReferenceEqualityComparer.Instance)];
+
+    /// <summary>Stores container lifecycle state.</summary>
+    private ItemContainerCoordinator? _containers;
 
     /// <summary>Stores whether collection changes require container realization.</summary>
     private bool _itemsDirty = true;
@@ -117,7 +117,6 @@ public class TabControl : Primitives.Selector
         RemoveChildVisual(VisualChildren[0]);
         AddChildVisual(_headers);
         AddChildVisual(_content);
-        _containers = new(_headers, GetContainerForItemOverride, IsItemItsOwnContainerOverride, PrepareContainerForItemOverride, ClearContainerForItemOverride);
     }
 
     /// <summary>Gets or sets the default template used for selected content.</summary>
@@ -154,7 +153,7 @@ public class TabControl : Primitives.Selector
     internal override bool RestoresDefaultItemPresentation => false;
 
     /// <inheritdoc/>
-    internal override int RelativeSourceIndexFromContainer(UIElement container) => _containers.IndexFromContainer(container);
+    internal override int RelativeSourceIndexFromContainer(UIElement container) => _containers?.IndexFromContainer(container) ?? -1;
 
     /// <inheritdoc/>
     internal override bool IsRelativeSourceHost(DependencyObject host) => ReferenceEquals(host, _headers);
@@ -719,7 +718,7 @@ public class TabControl : Primitives.Selector
         _presentationDirty = false;
         try
         {
-            _containers.Update(SnapshotItems(), refresh);
+            GetContainers().Update(SnapshotItems(), refresh);
         }
         catch
         {
@@ -858,7 +857,7 @@ public class TabControl : Primitives.Selector
         ExceptionDispatchInfo? failure = null;
         try
         {
-            _containers.RemoveMissing(snapshot, change);
+            _containers?.RemoveMissing(snapshot, change);
         }
         catch (Exception exception)
         {
@@ -1005,7 +1004,7 @@ public class TabControl : Primitives.Selector
     /// <returns>The source index, or minus one.</returns>
     private int GetTabIndex(TabItem tab, object? item)
     {
-        var index = _containers.IndexFromContainer(tab);
+        var index = _containers?.IndexFromContainer(tab) ?? -1;
         if (index >= 0 && index < Items.Count && ReferenceEquals(Items[index], item))
         {
             return index;
@@ -1029,7 +1028,7 @@ public class TabControl : Primitives.Selector
         }
 
         // Source positions are updated before the visual host is reordered by layout.
-        return _containers.ContainerFromIndex(SelectedIndex) is TabItem realized &&
+        return _containers?.ContainerFromIndex(SelectedIndex) is TabItem realized &&
             _tabs.TryGetValue(realized, out var represented) && ReferenceEquals(represented, SelectedItem)
             ? realized
             : null;
@@ -1068,9 +1067,14 @@ public class TabControl : Primitives.Selector
     /// <returns>Whether the tab is enabled and visible.</returns>
     private bool IsEligibleTab(int index)
     {
-        var tab = Items[index] as TabItem ?? _containers.ContainerFromIndex(index) as TabItem;
+        var tab = Items[index] as TabItem ?? _containers?.ContainerFromIndex(index) as TabItem;
         return tab is null || (tab.IsEnabled && tab.Visibility == Visibility.Visible);
     }
+
+    /// <summary>Connects actual header generation only after construction has completed.</summary>
+    /// <returns>The retained header coordinator.</returns>
+    private ItemContainerCoordinator GetContainers() => _containers ??=
+        new(this, _headers, GetContainerForItemOverride, IsItemItsOwnContainerOverride, PrepareContainerForItemOverride, ClearContainerForItemOverride);
 
     /// <summary>Copies source items before invoking overridable lifecycle callbacks.</summary>
     /// <returns>The source snapshot.</returns>

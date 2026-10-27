@@ -33,9 +33,8 @@ public sealed class ItemContainerFailureTests
         items.Measure(new(AvailableSize, AvailableSize));
         var host = items.VisualChildren[0];
 
-        _ = items.Items.Add(container);
-
-        await Assert.That(() => items.Measure(new(AvailableSize, AvailableSize))).Throws<InvalidOperationException>();
+        await Assert.That(() => items.Items.Add(container)).Throws<InvalidOperationException>();
+        items.Measure(new(AvailableSize, AvailableSize));
         await Assert.That(container.VisualParent).IsSameReferenceAs(host);
         await Assert.That(host.VisualChildren.Count).IsEqualTo(SingleVisualCount);
         await Assert.That(host.VisualChildren[0]).IsSameReferenceAs(container);
@@ -55,19 +54,21 @@ public sealed class ItemContainerFailureTests
         var incomingContainer = new Border();
         _ = externalHost.Children.Add(incomingContainer);
 
-        _ = items.Items.Add(incomingContainer);
-
-        await Assert.That(() => items.Measure(new(AvailableSize, AvailableSize))).Throws<InvalidOperationException>();
+        await Assert.That(() => items.Items.Add(incomingContainer)).Throws<InvalidOperationException>();
+        items.Measure(new(AvailableSize, AvailableSize));
         await Assert.That(committedContainer.VisualParent).IsSameReferenceAs(host);
         await Assert.That(host.VisualChildren.Count).IsEqualTo(SingleVisualCount);
         await Assert.That(host.VisualChildren[0]).IsSameReferenceAs(committedContainer);
         await Assert.That(incomingContainer.VisualParent).IsSameReferenceAs(externalHost);
 
-        _ = items.Items.Remove(incomingContainer);
+        externalHost.Children.Remove(incomingContainer);
+        _ = items.Items.Add(incomingContainer);
         items.Measure(new(AvailableSize, AvailableSize));
 
-        await Assert.That(host.VisualChildren.Count).IsEqualTo(SingleVisualCount);
+        await Assert.That(host.VisualChildren.Count).IsEqualTo(DistinctVisualCount);
         await Assert.That(host.VisualChildren[0]).IsSameReferenceAs(committedContainer);
+        await Assert.That(host.VisualChildren[1]).IsSameReferenceAs(incomingContainer);
+        await Assert.That(incomingContainer.Parent).IsSameReferenceAs(items);
     }
 
     /// <summary>Verifies a throwing item factory preserves the old visual and a later update succeeds.</summary>

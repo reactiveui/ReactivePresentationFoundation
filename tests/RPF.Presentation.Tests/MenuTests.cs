@@ -424,8 +424,9 @@ public sealed class MenuTests
     public async Task LogicalSelfOwnershipIsRejectedBeforePresentation()
     {
         var item = new MenuItem { Header = "Cycle" };
-        _ = item.Items.Add(item);
-        await Assert.That(() => item.Measure(new(HeaderWidth, HeaderHeight))).Throws<InvalidOperationException>();
+        await Assert.That(() => item.Items.Add(item)).Throws<InvalidOperationException>();
+        item.Measure(new(HeaderWidth, HeaderHeight));
+        await Assert.That(item.Items.Count).IsEqualTo(0);
         await Assert.That(item.IsSubmenuOpen).IsFalse();
     }
 

@@ -379,7 +379,9 @@ public sealed class TabControlTests
         var second = new TabControl();
         _ = first.Items.Add(tab);
         await Assert.That(() => second.Items.Add(tab)).Throws<InvalidOperationException>();
-        await Assert.That(() => Layout(second)).Throws<InvalidOperationException>();
+        Layout(second);
+        await Assert.That(second.Items.Count).IsEqualTo(0);
+        await Assert.That(tab.Parent).IsSameReferenceAs(first);
         Layout(first);
         await Assert.That(first.SelectedContent).IsSameReferenceAs(content);
         await Assert.That(tab.IsSelected).IsTrue();

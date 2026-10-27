@@ -10,7 +10,11 @@ namespace System.Windows.Controls;
 public partial class ItemsControl : Control
 {
     /// <summary>Identifies the source collection.</summary>
-    public static readonly DependencyProperty ItemsSourceProperty = DependencyProperty.Register(nameof(ItemsSource), typeof(IEnumerable), typeof(ItemsControl));
+    public static readonly DependencyProperty ItemsSourceProperty = DependencyProperty.Register(
+        nameof(ItemsSource),
+        typeof(IEnumerable),
+        typeof(ItemsControl),
+        new FrameworkPropertyMetadata(null, OnItemsSourceChanged));
 
     /// <summary>Identifies the item template.</summary>
     public static readonly DependencyProperty ItemTemplateProperty = DependencyProperty.Register(nameof(ItemTemplate), typeof(DataTemplate), typeof(ItemsControl));
@@ -59,7 +63,21 @@ public partial class ItemsControl : Control
     public ItemCollection Items { get; }
 
     /// <summary>Gets or sets the collection to display.</summary>
-    public IEnumerable? ItemsSource { get => (IEnumerable?)GetValue(ItemsSourceProperty); set => SetValue(ItemsSourceProperty, value); }
+    public IEnumerable? ItemsSource
+    {
+        get => Items.IsReadOnly ? Items.SourceCollection : null;
+        set
+        {
+            if (value is null)
+            {
+                ClearValue(ItemsSourceProperty);
+            }
+            else
+            {
+                SetValue(ItemsSourceProperty, value);
+            }
+        }
+    }
 
     /// <summary>Gets or sets the template used for each item.</summary>
     public DataTemplate? ItemTemplate { get => (DataTemplate?)GetValue(ItemTemplateProperty); set => SetValue(ItemTemplateProperty, value); }
@@ -84,6 +102,20 @@ public partial class ItemsControl : Control
 
     /// <summary>Gets whether a retiring items presenter returns the generated host to this control.</summary>
     internal virtual bool RestoresDefaultItemPresentation => true;
+
+#nullable disable annotations
+
+    /// <summary>Gets direct local items independently of generated visual containers.</summary>
+    protected internal override IEnumerator LogicalChildren
+    {
+        get
+        {
+            VerifyAccess();
+            return Items.LogicalItems;
+        }
+    }
+
+#nullable restore annotations
 
     /// <summary>Moves this control's generated host into an active template presenter.</summary>
     /// <param name="presenter">The active items presenter.</param>
@@ -187,7 +219,7 @@ public partial class ItemsControl : Control
         }
 
         _itemsDirty = false;
-        _containers ??= new(_itemsHost, GetContainerForItemOverride, IsItemItsOwnContainerOverride, PrepareContainerForItemOverride, ClearContainerForItemOverride);
+        _containers ??= new(this, _itemsHost, GetContainerForItemOverride, IsItemItsOwnContainerOverride, PrepareContainerForItemOverride, ClearContainerForItemOverride);
         try
         {
             var revision = _itemPresentationRevision;
@@ -265,11 +297,6 @@ public partial class ItemsControl : Control
     protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs e)
     {
         base.OnPropertyChanged(e);
-        if (e.Property == ItemsSourceProperty)
-        {
-            Items.SetItemsSource(ItemsSource);
-        }
-
         if (e.Property == GroupStyleSelectorProperty)
         {
             InvalidateGroupPresentation();
@@ -341,6 +368,27 @@ public partial class ItemsControl : Control
     /// <param name="e">The collection change.</param>
     protected virtual void OnItemsChanged(NotifyCollectionChangedEventArgs e)
     {
+    }
+
+#nullable disable annotations
+
+    /// <summary>Receives a source transition after the item view accepted the new source.</summary>
+    /// <param name="oldValue">The previous source.</param>
+    /// <param name="newValue">The accepted source.</param>
+    protected virtual void OnItemsSourceChanged(IEnumerable oldValue, IEnumerable newValue)
+    {
+    }
+
+#nullable restore annotations
+
+    /// <summary>Applies native item-view source semantics before ordinary property-change publication.</summary>
+    /// <param name="target">The owning items control.</param>
+    /// <param name="args">The accepted source transition.</param>
+    private static void OnItemsSourceChanged(DependencyObject target, DependencyPropertyChangedEventArgs args)
+    {
+        var owner = (ItemsControl)target;
+        owner.Items.SetItemsSource((IEnumerable?)args.NewValue);
+        owner.OnItemsSourceChanged((IEnumerable)args.OldValue!, (IEnumerable)args.NewValue!);
     }
 
     /// <summary>Reports whether a property controls generated item presentation.</summary>

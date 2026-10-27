@@ -22,6 +22,12 @@ public abstract partial class Panel
     private const string MissingItemsHostOwnerMessage =
         "A panel with IsItemsHost=\"true\" is not nested in an ItemsControl. Panel must be nested in ItemsControl to get and show items.";
 
+    /// <summary>Retains the actual composed generator's owning control independently of visual placement.</summary>
+    private ItemsControl? _generatedItemsOwner;
+
+    /// <summary>Retains generator connection independently of collection factory success.</summary>
+    private bool _generatorConnected;
+
     /// <summary>Gets or sets whether the panel is designated to present generated items.</summary>
     [Bindable(false)]
     [Category("Behavior")]
@@ -31,11 +37,49 @@ public abstract partial class Panel
         set => SetValue(IsItemsHostProperty, value);
     }
 
+    /// <summary>Gets the owning control registered by an actual container coordinator.</summary>
+    internal ItemsControl? GeneratedItemsOwner => _generatedItemsOwner;
+
+    /// <summary>Gets whether public writes are restricted by an actual connected generator.</summary>
+    internal bool IsDataBound => IsItemsHost && _generatorConnected;
+
+    /// <summary>Registers the actual composed generator owner without inferring arbitrary visual ancestry.</summary>
+    /// <param name="owner">The owning control, or null when the generator retires.</param>
+    internal void RegisterGeneratedItemsHost(ItemsControl? owner)
+    {
+        VerifyAccess();
+        if (ReferenceEquals(_generatedItemsOwner, owner))
+        {
+            return;
+        }
+
+        if (owner is null)
+        {
+            IsItemsHost = false;
+            _generatedItemsOwner = null;
+            return;
+        }
+
+        _generatedItemsOwner = owner;
+        IsItemsHost = true;
+    }
+
     /// <summary>Receives effective changes to items-host designation.</summary>
     /// <param name="oldIsItemsHost">The previous designation.</param>
     /// <param name="newIsItemsHost">The accepted designation.</param>
     protected virtual void OnIsItemsHostChanged(bool oldIsItemsHost, bool newIsItemsHost)
     {
+        if (_generatedItemsOwner is null)
+        {
+            return;
+        }
+
+        if (!newIsItemsHost)
+        {
+            _generatorConnected = false;
+        }
+
+        _children?.ClearInternal();
     }
 
     /// <summary>Forwards the accepted property transition to the ordinary virtual hook.</summary>
@@ -47,11 +91,30 @@ public abstract partial class Panel
     /// <summary>Rejects standalone designation before creating or returning the authoritative collection.</summary>
     private void VerifyItemsHostOwner()
     {
-        if (!IsItemsHost || TemplatedParent is ItemsControl)
+        if (!IsItemsHost || ItemsControl.GetItemsOwner(this) is not null)
         {
             return;
         }
 
         throw new InvalidOperationException(MissingItemsHostOwnerMessage);
+    }
+
+    /// <summary>Connects a composed generator before invoking its virtual collection factory.</summary>
+    /// <returns>The actual generated collection, including a retained null after factory failure.</returns>
+    private UIElementCollection? GetGeneratedItemsChildren()
+    {
+        if (_generatorConnected)
+        {
+            return _children;
+        }
+
+        _generatorConnected = true;
+        if (_children is null || _children.LogicalParent is not null)
+        {
+            _children?.ClearInternal();
+            _children = CreateUIElementCollection(null);
+        }
+
+        return _children;
     }
 }

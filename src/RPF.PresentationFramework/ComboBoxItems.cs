@@ -27,7 +27,7 @@ internal sealed class ComboBoxItems
     internal ComboBoxItems(ComboBox owner, Func<DependencyObject> create, Func<object, bool> isOwn, Action<DependencyObject, object> prepare, Action<DependencyObject, object> clear)
     {
         _owner = owner;
-        _containers = new(Host, create, isOwn, prepare, clear);
+        _containers = new(owner, Host, create, isOwn, prepare, clear);
     }
 
     /// <summary>Gets the detached host used by the owned popup window.</summary>

@@ -229,13 +229,13 @@ public sealed class ItemContainerOccurrenceTests
     {
         var item = new object();
         var items = CreateItemsControl();
-        _ = items.Items.Add(item);
-        _ = items.Items.Add(item);
+        ObservableCollection<object> source = [item, item];
+        items.ItemsSource = source;
         Layout(items);
         var first = ContainerAt(items, 0);
         var second = ContainerAt(items, 1);
 
-        items.Items.Insert(0, item);
+        source.Insert(0, item);
         items.ItemsSource = new object[] { item, item, item };
         Layout(items);
 

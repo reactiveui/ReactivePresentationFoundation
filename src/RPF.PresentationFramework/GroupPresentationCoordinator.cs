@@ -50,7 +50,7 @@ internal sealed class GroupPresentationCoordinator
             {
                 try
                 {
-                    _ = host.Children.Add(container);
+                    _ = host.Children.AddInternal(container);
                 }
                 catch (Exception exception)
                 {
@@ -103,13 +103,13 @@ internal sealed class GroupPresentationCoordinator
             return;
         }
 
-        _owner.ItemPresentation.Children.Clear();
+        _owner.ItemPresentation.Children.ClearInternal();
         _groups = next;
         _grouped = true;
         foreach (var root in roots)
         {
             CommitGroup(root);
-            _ = _owner.ItemPresentation.Children.Add(root.Container);
+            _ = _owner.ItemPresentation.Children.AddInternal(root.Container);
         }
     }
 
@@ -117,16 +117,16 @@ internal sealed class GroupPresentationCoordinator
     /// <param name="node">The staged group.</param>
     private static void CommitGroup(GroupNode node)
     {
-        node.Container.ItemsHost.Children.Clear();
+        node.Container.ItemsHost.Children.ClearInternal();
         foreach (var subgroup in node.Children)
         {
             CommitGroup(subgroup);
-            _ = node.Container.ItemsHost.Children.Add(subgroup.Container);
+            _ = node.Container.ItemsHost.Children.AddInternal(subgroup.Container);
         }
 
         foreach (var leaf in node.Leaves)
         {
-            _ = node.Container.ItemsHost.Children.Add(leaf);
+            _ = node.Container.ItemsHost.Children.AddInternal(leaf);
         }
     }
 
@@ -137,7 +137,7 @@ internal sealed class GroupPresentationCoordinator
     {
         try
         {
-            host.Children.Clear();
+            host.Children.ClearInternal();
         }
         catch (Exception exception)
         {

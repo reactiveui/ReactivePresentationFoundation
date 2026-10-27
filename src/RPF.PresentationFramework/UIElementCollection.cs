@@ -324,7 +324,16 @@ public class UIElementCollection : IList
     }
 
     /// <summary>Preserves the native Panel-backed write's owner-state access before argument validation.</summary>
-    private void VerifyWriteAccess() => (_visualParent as Panel)?.VerifyAccess();
+    private void VerifyWriteAccess()
+    {
+        if (_visualParent is not Panel panel || !panel.IsDataBound)
+        {
+            return;
+        }
+
+        throw new InvalidOperationException(
+            "Cannot explicitly modify Children collection of Panel used as ItemsPanel for ItemsControl. ItemsControl generates child elements for Panel.");
+    }
 
     /// <summary>Wraps visual enumeration for allocation-free typed layout traversal.</summary>
     internal ref struct LayoutEnumerator

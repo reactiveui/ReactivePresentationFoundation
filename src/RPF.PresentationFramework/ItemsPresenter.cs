@@ -12,6 +12,9 @@ public class ItemsPresenter : FrameworkElement
     /// <summary>Stores a group container lending its nested item host.</summary>
     private GroupItem? _groupOwner;
 
+    /// <summary>Gets the actual control whose item or group template owns this presenter.</summary>
+    internal ItemsControl? ItemsOwner => _owner ?? _groupOwner?.Owner;
+
     /// <summary>Connects this presenter to its actual template owner.</summary>
     /// <param name="owner">The templated items control.</param>
     internal void SetTemplateOwner(ItemsControl owner)

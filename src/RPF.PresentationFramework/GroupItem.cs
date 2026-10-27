@@ -35,7 +35,20 @@ public class GroupItem : ContentControl
     internal StackPanel ItemsHost => _items;
 
     /// <summary>Gets or sets the items control that owns the generated group.</summary>
-    internal ItemsControl? Owner { get; set; }
+    internal ItemsControl? Owner
+    {
+        get;
+        set
+        {
+            if (ReferenceEquals(field, value))
+            {
+                return;
+            }
+
+            field = value;
+            _items.RegisterGeneratedItemsHost(value);
+        }
+    }
 
     /// <inheritdoc/>
     internal override void RefreshContentVisual(ulong version)

@@ -174,8 +174,9 @@ public sealed class ComboBoxItemTests
         var original = new ComboBox();
         _ = original.Items.Add(item);
         var foreign = new ContainerProbe();
-        _ = foreign.Items.Add(item);
-        await Assert.That(() => foreign.Prepare(item)).Throws<InvalidOperationException>();
+        await Assert.That(() => foreign.Items.Add(item)).Throws<InvalidOperationException>();
+        foreign.Prepare(item);
+        await Assert.That(item.Parent).IsSameReferenceAs(original);
         item.IsSelected = false;
         await Assert.That(original.SelectedIndex).IsEqualTo(-1);
         await Assert.That(foreign.SelectedIndex).IsEqualTo(-1);

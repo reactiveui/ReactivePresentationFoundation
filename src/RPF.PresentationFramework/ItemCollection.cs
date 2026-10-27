@@ -120,6 +120,9 @@ public sealed class ItemCollection : ObservableCollection<object?>, ICollectionV
     /// <inheritdoc/>
     public bool IsCurrentBeforeFirst => ActiveCollectionView.IsCurrentBeforeFirst;
 
+    /// <summary>Gets direct local item membership without projecting an external source into the logical tree.</summary>
+    internal IEnumerator LogicalItems => _source is null && Items.Count > 0 ? Items.GetEnumerator() : Panel.EmptyLogicalChildren;
+
     /// <summary>Gets the view currently projected by this collection.</summary>
     internal ICollectionView? CollectionView => _view;
 
@@ -159,8 +162,9 @@ public sealed class ItemCollection : ObservableCollection<object?>, ICollectionV
     /// <returns>The added item's index.</returns>
     public new int Add(object? value)
     {
+        var index = Items.Count;
         base.Add(value);
-        return Items.Count - 1;
+        return index;
     }
 
     /// <summary>Gets a projected generic enumerator for source-compatible foreach usage.</summary>
@@ -214,6 +218,11 @@ public sealed class ItemCollection : ObservableCollection<object?>, ICollectionV
             throw new ArgumentException("An item collection cannot use itself as its source.", nameof(source));
         }
 
+        if (source is not null && _source is null && Items.Count > 0)
+        {
+            throw new InvalidOperationException("Items collection must be empty before using ItemsSource.");
+        }
+
         CloseExistingTransactions();
         _sourceSubscription?.Detach();
         _sourceSubscription = null;
@@ -239,7 +248,25 @@ public sealed class ItemCollection : ObservableCollection<object?>, ICollectionV
     protected override void InsertItem(int index, object? item)
     {
         VerifyMutable();
-        base.InsertItem(index, item);
+        CheckReentrancy();
+        ValidateLogicalItem(item);
+        Items.Insert(index, item);
+        try
+        {
+            AddLogicalItem(item);
+        }
+        catch
+        {
+            if (index < Items.Count && ReferenceEquals(Items[index], item))
+            {
+                Items.RemoveAt(index);
+            }
+
+            RemoveLogicalItem(item);
+            throw;
+        }
+
+        PublishLocalItemChange(new(NotifyCollectionChangedAction.Add, item, index), true);
     }
 
     /// <summary>Replaces an item while the collection is in local item mode.</summary>
@@ -248,7 +275,22 @@ public sealed class ItemCollection : ObservableCollection<object?>, ICollectionV
     protected override void SetItem(int index, object? item)
     {
         VerifyMutable();
-        base.SetItem(index, item);
+        CheckReentrancy();
+        var previous = Items[index];
+        ValidateLogicalItem(item);
+        Items[index] = item;
+        try
+        {
+            AddLogicalItem(item);
+        }
+        catch
+        {
+            Items[index] = previous;
+            throw;
+        }
+
+        RemoveLogicalItem(previous);
+        PublishLocalItemChange(new(NotifyCollectionChangedAction.Replace, item, previous, index), false);
     }
 
     /// <summary>Removes an item while the collection is in local item mode.</summary>
@@ -256,14 +298,36 @@ public sealed class ItemCollection : ObservableCollection<object?>, ICollectionV
     protected override void RemoveItem(int index)
     {
         VerifyMutable();
-        base.RemoveItem(index);
+        CheckReentrancy();
+        var previous = Items[index];
+        Items.RemoveAt(index);
+        try
+        {
+            RemoveLogicalItem(previous);
+        }
+        finally
+        {
+            PublishLocalItemChange(new(NotifyCollectionChangedAction.Remove, previous, index), true);
+        }
     }
 
     /// <summary>Clears items while the collection is in local item mode.</summary>
     protected override void ClearItems()
     {
         VerifyMutable();
-        base.ClearItems();
+        CheckReentrancy();
+        try
+        {
+            for (var index = Items.Count - 1; index >= 0; index--)
+            {
+                RemoveLogicalItem(Items[index]);
+            }
+        }
+        finally
+        {
+            Items.Clear();
+            PublishLocalItemChange(new(NotifyCollectionChangedAction.Reset), true);
+        }
     }
 
     /// <summary>Moves an item while the collection is in local item mode.</summary>
@@ -330,6 +394,24 @@ public sealed class ItemCollection : ObservableCollection<object?>, ICollectionV
 
     /// <inheritdoc/>
     bool IEditableCollectionViewAddNewItem.CanAddNewItem => AddNewItemView?.CanAddNewItem == true;
+
+    /// <summary>Rejects a model child already present in any logical tree, including this collection.</summary>
+    /// <param name="item">The proposed local item.</param>
+    private static void ValidateLogicalItem(object? item)
+    {
+        var parent = item switch
+        {
+            FrameworkElement element => element.Parent,
+            FrameworkContentElement content => content.Parent,
+            _ => null,
+        };
+        if (parent is null)
+        {
+            return;
+        }
+
+        throw new InvalidOperationException("Element already has a logical parent. It must be detached from the old parent before it is attached to a new one.");
+    }
 
     /// <summary>Checks whether source notifications contain usable occurrence positions.</summary>
     /// <param name="change">The source notification.</param>
@@ -626,6 +708,53 @@ public sealed class ItemCollection : ObservableCollection<object?>, ICollectionV
         }
 
         throw new InvalidOperationException("Direct item changes are not allowed while ItemsSource is assigned.");
+    }
+
+    /// <summary>Exposes committed local membership while initialization can query or mutate the collection.</summary>
+    /// <param name="item">The committed item.</param>
+    private void AddLogicalItem(object? item)
+    {
+        if (item is not DependencyObject)
+        {
+            return;
+        }
+
+        var previous = _publishingLocalChange;
+        _publishingLocalChange = true;
+        try
+        {
+            _owner.AddLogicalChild(item);
+        }
+        finally
+        {
+            _publishingLocalChange = previous;
+        }
+    }
+
+    /// <summary>Withdraws local model ownership only for dependency objects, as native item views do.</summary>
+    /// <param name="item">The removed local item.</param>
+    private void RemoveLogicalItem(object? item)
+    {
+        if (item is not DependencyObject)
+        {
+            return;
+        }
+
+        _owner.RemoveLogicalChild(item);
+    }
+
+    /// <summary>Publishes collection notifications only after local logical ownership is established.</summary>
+    /// <param name="change">The accepted local mutation.</param>
+    /// <param name="countChanged">Whether the item count changed.</param>
+    private void PublishLocalItemChange(NotifyCollectionChangedEventArgs change, bool countChanged)
+    {
+        if (countChanged)
+        {
+            OnPropertyChanged(new(nameof(Count)));
+        }
+
+        OnPropertyChanged(new("Item[]"));
+        OnCollectionChanged(change);
     }
 
     /// <summary>Gets the active editable view or throws the canonical unsupported-operation error.</summary>

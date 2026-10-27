@@ -129,6 +129,11 @@ public partial class FrameworkElement : IParentContext, IVisualParentContext
             throw new InvalidOperationException("The logical child already has a parent.");
         }
 
+        if (ReferenceEquals(this, child))
+        {
+            throw new InvalidOperationException("Element cannot be its own parent.");
+        }
+
         Visual.ValidateParentContextAttachment(this, child);
         if (child is FrameworkElement element)
         {

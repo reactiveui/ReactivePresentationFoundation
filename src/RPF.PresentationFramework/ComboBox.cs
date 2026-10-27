@@ -324,6 +324,12 @@ public partial class ComboBox : Primitives.Selector
     /// <inheritdoc/>
     protected override void PrepareContainerForItemOverride(DependencyObject element, object item)
     {
+        if (ReferenceEquals(element, item))
+        {
+            base.PrepareContainerForItemOverride(element, item);
+            return;
+        }
+
         if (element is not ComboBoxItem container || container.Owner is not null ||
             (container.ComboBoxOwner is not null && !ReferenceEquals(container.ComboBoxOwner, this)))
         {
@@ -332,11 +338,6 @@ public partial class ComboBox : Primitives.Selector
 
         base.PrepareContainerForItemOverride(element, item);
         container.ComboBoxOwner = this;
-        if (ReferenceEquals(element, item))
-        {
-            return;
-        }
-
         container.Padding = new(ItemPadding);
         container.FontSize = FontSize;
         container.Foreground = Foreground;

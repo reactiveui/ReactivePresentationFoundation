@@ -37,14 +37,22 @@ internal sealed class ItemContainerCoordinator
     private ulong _version;
 
     /// <summary>Initializes a new instance of the <see cref="ItemContainerCoordinator"/> class.</summary>
+    /// <param name="owner">The actual generator owner.</param>
     /// <param name="host">The visual host.</param>
     /// <param name="create">The container factory.</param>
     /// <param name="isOwn">The ownership predicate.</param>
     /// <param name="prepare">The preparation callback.</param>
     /// <param name="clear">The clearing callback.</param>
-    internal ItemContainerCoordinator(StackPanel host, Func<DependencyObject> create, Func<object, bool> isOwn, Action<DependencyObject, object> prepare, Action<DependencyObject, object> clear)
+    internal ItemContainerCoordinator(
+        ItemsControl owner,
+        StackPanel host,
+        Func<DependencyObject> create,
+        Func<object, bool> isOwn,
+        Action<DependencyObject, object> prepare,
+        Action<DependencyObject, object> clear)
     {
         _host = host;
+        host.RegisterGeneratedItemsHost(owner);
         _create = create;
         _isOwn = isOwn;
         _prepare = prepare;
@@ -56,6 +64,12 @@ internal sealed class ItemContainerCoordinator
     /// <param name="refresh">Whether retained containers require preparation.</param>
     internal void Update(object?[] items, bool refresh)
     {
+        if (!_host.IsItemsHost)
+        {
+            return;
+        }
+
+        _ = _host.Children;
         var retained = new HashSet<Entry>(ReferenceEqualityComparer.Instance);
         var visuals = new HashSet<UIElement>(ReferenceEqualityComparer.Instance);
         var next = StageEntries(items, retained, visuals);
@@ -488,11 +502,11 @@ internal sealed class ItemContainerCoordinator
     {
         if (index < _host.Children.Count && ReferenceEquals(_host.Children[index], container))
         {
-            _host.Children.RemoveAt(index);
+            _host.Children.RemoveAtInternal(index);
         }
         else
         {
-            _host.Children.Remove(container);
+            _host.Children.RemoveInternal(container);
         }
     }
 
@@ -603,7 +617,7 @@ internal sealed class ItemContainerCoordinator
         {
             if (!visuals.Contains(_host.Children[index]))
             {
-                _host.Children.RemoveAt(index);
+                _host.Children.RemoveAtInternal(index);
             }
         }
 
@@ -619,10 +633,10 @@ internal sealed class ItemContainerCoordinator
             var previousIndex = _host.Children.IndexOf(container);
             if (previousIndex >= 0)
             {
-                _host.Children.RemoveAt(previousIndex);
+                _host.Children.RemoveAtInternal(previousIndex);
             }
 
-            _host.Children.Insert(index, container);
+            _host.Children.InsertInternal(index, container);
         }
 
         _entries = next;
