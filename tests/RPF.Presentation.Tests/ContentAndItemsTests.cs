@@ -291,7 +291,7 @@ public sealed class ContentAndItemsTests
         var items = new ItemsControl { ItemsSource = source };
         await Assert.That(items.Items.Count).IsEqualTo(PairCount);
         await Assert.That(items.Items[0]).IsEqualTo("red");
-        await Assert.That(items.Items.IsReadOnly).IsTrue();
+        await Assert.That(((System.Collections.IList)items.Items).IsReadOnly).IsTrue();
         await Assert.That(() => items.Items.Add("blocked")).Throws<InvalidOperationException>();
         await Assert.That(() => items.Items.Clear()).Throws<InvalidOperationException>();
         await Assert.That(() => items.Items.RemoveAt(0)).Throws<InvalidOperationException>();
@@ -306,7 +306,7 @@ public sealed class ContentAndItemsTests
         source.Add("detached");
         await Assert.That(items.Items.Count).IsEqualTo(1);
         items.ItemsSource = null;
-        await Assert.That(items.Items.IsReadOnly).IsFalse();
+        await Assert.That(((System.Collections.IList)items.Items).IsReadOnly).IsFalse();
         await Assert.That(items.Items.Count).IsEqualTo(0);
         _ = items.Items.Add(LocalText);
         items.Items[0] = "updated";

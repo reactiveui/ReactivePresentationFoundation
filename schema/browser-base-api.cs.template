@@ -136,7 +136,7 @@ namespace System.Windows.Threading
         public void VerifyAccess()
         {
             if (CheckAccess()) return;
-            throw new global::System.InvalidOperationException("The calling thread cannot access this object because another thread owns it.");
+            throw new global::System.InvalidOperationException("The calling thread cannot access this object because a different thread owns it.");
         }
         /// <summary>Releases dispatcher ownership after immutable values have been installed.</summary>
         internal void DetachFromDispatcher() => global::System.Threading.Volatile.Write(ref _dispatcher, null);

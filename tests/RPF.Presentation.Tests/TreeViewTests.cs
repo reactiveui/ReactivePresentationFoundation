@@ -72,7 +72,7 @@ public class TreeViewTests
         await Assert.That(sibling.IsSelected).IsTrue();
         await Assert.That(tree.SelectedItem).IsEqualTo(sibling);
         leaf.IsSelected = true;
-        _ = tree.Items.Remove(branch);
+        tree.Items.Remove(branch);
         await Assert.That(tree.SelectedItem).IsNull();
     }
 

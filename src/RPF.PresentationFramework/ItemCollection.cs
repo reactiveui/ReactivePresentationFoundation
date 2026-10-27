@@ -9,7 +9,7 @@ using System.Windows.Data;
 namespace System.Windows.Controls;
 
 /// <summary>Exposes local items or a read-only view of the assigned item source.</summary>
-public sealed class ItemCollection : ObservableCollection<object?>, ICollectionView, IEditableCollectionViewAddNewItem
+public sealed partial class ItemCollection : ObservableCollection<object?>, ICollectionView, IList, IEditableCollectionViewAddNewItem
 {
     /// <summary>Stores the collection owner.</summary>
     private readonly ItemsControl _owner;
@@ -25,6 +25,9 @@ public sealed class ItemCollection : ObservableCollection<object?>, ICollectionV
 
     /// <summary>Stores the assigned source collection.</summary>
     private IEnumerable? _source;
+
+    /// <summary>Retains applied source mode independently of whether the source itself is null.</summary>
+    private bool _isUsingItemsSource;
 
     /// <summary>Stores the active collection view projected from the assigned source.</summary>
     private ICollectionView? _view;
@@ -54,77 +57,89 @@ public sealed class ItemCollection : ObservableCollection<object?>, ICollectionV
     /// <inheritdoc/>
     public event EventHandler? CurrentChanged
     {
-        add => ActiveCollectionView.CurrentChanged += value;
-        remove => ActiveCollectionView.CurrentChanged -= value;
+        add => _currentChanged += value;
+        remove => _currentChanged -= value;
     }
 
     /// <inheritdoc/>
     public event CurrentChangingEventHandler? CurrentChanging
     {
-        add => ActiveCollectionView.CurrentChanging += value;
-        remove => ActiveCollectionView.CurrentChanging -= value;
+        add => _currentChanging += value;
+        remove => _currentChanging -= value;
     }
 
-    /// <summary>Gets whether items are supplied by an external source.</summary>
-    public bool IsReadOnly => _source is not null;
-
     /// <summary>Gets the number of projected items, including a local new-item placeholder.</summary>
-    public new int Count => _source is null && _localEditableView is not null && !_publishingLocalChange
-        ? _localEditableView.Count
-        : base.Count;
+    public new int Count => GetProjectedCount();
+
+#nullable disable annotations
 
     /// <summary>Gets the assigned source without replacing its public identity with the active view.</summary>
-    public IEnumerable SourceCollection => _source ?? this;
+    public IEnumerable SourceCollection => _isUsingItemsSource ? ItemsSource : this;
 
     /// <inheritdoc/>
     public CultureInfo Culture
     {
-        get => ActiveCollectionView.Culture;
-        set => ActiveCollectionView.Culture = value;
+        get => _culture;
+        set
+        {
+            ArgumentNullException.ThrowIfNull(value);
+            if (Equals(_culture, value))
+            {
+                return;
+            }
+
+            _culture = value;
+            OnPropertyChanged(new(nameof(Culture)));
+        }
     }
 
     /// <inheritdoc/>
     public Predicate<object> Filter
     {
-        get => ActiveCollectionView.Filter;
-        set => ActiveCollectionView.Filter = value;
+        get => ActiveCollectionView is { } view ? view.Filter : _filter;
+        set => SetFilter(value);
     }
 
     /// <inheritdoc/>
-    public bool CanFilter => ActiveCollectionView.CanFilter;
+    public bool CanFilter => ActiveCollectionView?.CanFilter ?? true;
 
     /// <inheritdoc/>
-    public SortDescriptionCollection SortDescriptions => ActiveCollectionView.SortDescriptions;
+    public SortDescriptionCollection SortDescriptions => GetSortDescriptions();
 
     /// <inheritdoc/>
-    public bool CanSort => ActiveCollectionView.CanSort;
+    public bool CanSort => ActiveCollectionView?.CanSort ?? true;
 
     /// <inheritdoc/>
-    public bool CanGroup => ActiveCollectionView.CanGroup;
+    public bool CanGroup => _isUsingItemsSource && _view?.CanGroup == true;
 
     /// <inheritdoc/>
-    public ObservableCollection<GroupDescription> GroupDescriptions => ActiveCollectionView.GroupDescriptions;
+    public ObservableCollection<GroupDescription> GroupDescriptions => GetGroupDescriptions();
 
     /// <inheritdoc/>
-    public ReadOnlyObservableCollection<object> Groups => ActiveCollectionView.Groups;
+    public ReadOnlyObservableCollection<object> Groups => _view?.Groups;
 
     /// <inheritdoc/>
-    public bool IsEmpty => _source is null && _publishingLocalChange ? base.Count == 0 : ActiveCollectionView.IsEmpty;
+    public bool IsEmpty => !_isUsingItemsSource && _publishingLocalChange ? base.Count == 0 : ContentView?.IsEmpty ?? true;
 
     /// <inheritdoc/>
-    public object CurrentItem => ActiveCollectionView.CurrentItem;
+    public object CurrentItem => ContentView?.CurrentItem;
 
     /// <inheritdoc/>
-    public int CurrentPosition => ActiveCollectionView.CurrentPosition;
+    public int CurrentPosition => ContentView?.CurrentPosition ?? -1;
 
     /// <inheritdoc/>
-    public bool IsCurrentAfterLast => ActiveCollectionView.IsCurrentAfterLast;
+    public bool IsCurrentAfterLast => ContentView?.IsCurrentAfterLast ?? false;
 
     /// <inheritdoc/>
-    public bool IsCurrentBeforeFirst => ActiveCollectionView.IsCurrentBeforeFirst;
+    public bool IsCurrentBeforeFirst => ContentView?.IsCurrentBeforeFirst ?? false;
+
+#nullable restore annotations
 
     /// <summary>Gets direct local item membership without projecting an external source into the logical tree.</summary>
-    internal IEnumerator LogicalItems => _source is null && Items.Count > 0 ? Items.GetEnumerator() : Panel.EmptyLogicalChildren;
+    internal IEnumerator LogicalItems => !_isUsingItemsSource && Items.Count > 0 ? Items.GetEnumerator() : Panel.EmptyLogicalChildren;
+
+    /// <summary>Gets whether an external source mode has been applied, including a null binding result.</summary>
+    internal bool IsUsingItemsSource => _isUsingItemsSource;
 
     /// <summary>Gets the view currently projected by this collection.</summary>
     internal ICollectionView? CollectionView => _view;
@@ -133,17 +148,13 @@ public sealed class ItemCollection : ObservableCollection<object?>, ICollectionV
     internal IEnumerable? ItemsSource => _source;
 
     /// <summary>Gets the collection view that owns projection and currency state.</summary>
-    private ICollectionView ActiveCollectionView => _source is null
-        ? EnsureLocalView()
-        : _view ?? throw new InvalidOperationException("The item source view is unavailable.");
+    private ICollectionView? ActiveCollectionView => _view ?? (_isUsingItemsSource ? null : EnsureLocalView());
 
     /// <summary>Gets the editable view for the current local or source-backed mode.</summary>
     private IEditableCollectionView? EditableView => ActiveCollectionView as IEditableCollectionView;
 
     /// <summary>Gets an already-created editable view without creating local view state.</summary>
-    private IEditableCollectionView? ExistingEditableView => _source is null
-        ? _localEditableView
-        : _view as IEditableCollectionView;
+    private IEditableCollectionView? ExistingEditableView => _view as IEditableCollectionView;
 
     /// <summary>Gets the add-new-item extension for the current view.</summary>
     private IEditableCollectionViewAddNewItem? AddNewItemView => EditableView as IEditableCollectionViewAddNewItem;
@@ -153,9 +164,7 @@ public sealed class ItemCollection : ObservableCollection<object?>, ICollectionV
     /// <returns>The item at the index.</returns>
     public new object? this[int index]
     {
-        get => _source is null && _localEditableView is not null && !_publishingLocalChange
-            ? _localEditableView.GetItemAt(index)
-            : base[index];
+        get => GetProjectedItem(index);
         set
         {
             VerifyMutable();
@@ -178,36 +187,46 @@ public sealed class ItemCollection : ObservableCollection<object?>, ICollectionV
     public new IEnumerator<object?> GetEnumerator() => EnumerateProjectedItems().GetEnumerator();
 
     /// <inheritdoc/>
-    public new bool Contains(object item) => ActiveCollectionView.Contains(item);
+    public new bool Contains(object item) => ContentView?.Contains(item) ?? false;
 
     /// <inheritdoc/>
-    public IDisposable DeferRefresh() => ActiveCollectionView.DeferRefresh();
+    public IDisposable DeferRefresh() => BeginViewDefer();
 
     /// <inheritdoc/>
-    public bool MoveCurrentTo(object item) => ActiveCollectionView.MoveCurrentTo(item);
+    public bool MoveCurrentTo(object item) => ContentView?.MoveCurrentTo(item) ?? false;
 
     /// <inheritdoc/>
-    public bool MoveCurrentToFirst() => ActiveCollectionView.MoveCurrentToFirst();
+    public bool MoveCurrentToFirst() => ContentView?.MoveCurrentToFirst() ?? false;
 
     /// <inheritdoc/>
-    public bool MoveCurrentToLast() => ActiveCollectionView.MoveCurrentToLast();
+    public bool MoveCurrentToLast() => ContentView?.MoveCurrentToLast() ?? false;
 
     /// <inheritdoc/>
-    public bool MoveCurrentToNext() => ActiveCollectionView.MoveCurrentToNext();
+    public bool MoveCurrentToNext() => ContentView?.MoveCurrentToNext() ?? false;
 
     /// <inheritdoc/>
-    public bool MoveCurrentToPosition(int position) => ActiveCollectionView.MoveCurrentToPosition(position);
+    public bool MoveCurrentToPosition(int position) => ContentView?.MoveCurrentToPosition(position) ?? false;
 
     /// <inheritdoc/>
-    public bool MoveCurrentToPrevious() => ActiveCollectionView.MoveCurrentToPrevious();
+    public bool MoveCurrentToPrevious() => ContentView?.MoveCurrentToPrevious() ?? false;
 
     /// <inheritdoc/>
-    public void Refresh() => ActiveCollectionView.Refresh();
+    public void Refresh()
+    {
+        if (ContentView is { } view)
+        {
+            view.Refresh();
+        }
+        else
+        {
+            PublishEmptyViewReset();
+        }
+    }
 
     /// <inheritdoc/>
     IEnumerator IEnumerable.GetEnumerator() => _creatingLocalView || _publishingLocalChange
         ? Items.GetEnumerator()
-        : ActiveCollectionView.GetEnumerator();
+        : ContentView?.GetEnumerator() ?? Panel.EmptyLogicalChildren;
 
     /// <summary>Constructs a callback-free owned collection for immediate storage by its owner.</summary>
     /// <param name="owner">The owning items control.</param>
@@ -215,7 +234,7 @@ public sealed class ItemCollection : ObservableCollection<object?>, ICollectionV
     internal static ItemCollection Create(ItemsControl owner) => new(owner);
 
     /// <summary>Sets the external source and publishes its current contents.</summary>
-    /// <param name="source">The source, or null to restore local item mode.</param>
+    /// <param name="source">The source, including a null binding result.</param>
     internal void SetItemsSource(IEnumerable? source)
     {
         _owner.VerifyAccess();
@@ -224,28 +243,45 @@ public sealed class ItemCollection : ObservableCollection<object?>, ICollectionV
             throw new ArgumentException("An item collection cannot use itself as its source.", nameof(source));
         }
 
-        if (source is not null && _source is null && Items.Count > 0)
+        if (!_isUsingItemsSource && Items.Count > 0)
         {
             throw new InvalidOperationException("Items collection must be empty before using ItemsSource.");
         }
 
-        CloseExistingTransactions();
-        _sourceSubscription?.Detach();
-        _sourceSubscription = null;
         _source = source;
-        _view = source switch
+        _isUsingItemsSource = true;
+        var nextView = source switch
         {
             null => null,
             ICollectionView explicitView => explicitView,
             _ => CollectionViewSource.GetDefaultView(source),
         };
 
-        if (_view is INotifyCollectionChanged current)
+        _sourceSubscription?.Detach();
+        _sourceSubscription = null;
+        DetachViewState();
+        _view = nextView;
+
+        ActivateSourceView();
+    }
+
+    /// <summary>Restores direct item mode after a real unbound null source transition.</summary>
+    internal void ClearItemsSource()
+    {
+        _owner.VerifyAccess();
+        if (!_isUsingItemsSource)
         {
-            _sourceSubscription = new(this, current);
+            return;
         }
 
-        RefreshSource();
+        _source = null;
+        _isUsingItemsSource = false;
+        _sourceSubscription?.Detach();
+        _sourceSubscription = null;
+        DetachViewState();
+        Items.Clear();
+        _view = null;
+        ActivateLocalView();
     }
 
     /// <summary>Inserts an item while the collection is in local item mode.</summary>
@@ -350,10 +386,10 @@ public sealed class ItemCollection : ObservableCollection<object?>, ICollectionV
     protected override void OnCollectionChanged(NotifyCollectionChangedEventArgs e)
     {
         var scope = _owner.BeginRelativeSourceNotification();
-        _publishingLocalChange = _source is null;
+        _publishingLocalChange = !_isUsingItemsSource;
         try
         {
-            if (_source is null)
+            if (!_isUsingItemsSource)
             {
                 _localSourceChanged?.Invoke(this, e);
             }
@@ -502,7 +538,7 @@ public sealed class ItemCollection : ObservableCollection<object?>, ICollectionV
     /// <param name="operation">The operation name.</param>
     /// <returns>The error.</returns>
     private static InvalidOperationException EditableOperationNotSupported(string operation)
-        => new($"{operation} is not allowed for this view.");
+        => new($"'{operation}' is not allowed for this view.");
 
     /// <inheritdoc/>
     object IEditableCollectionView.AddNew() => RequireEditableView(nameof(IEditableCollectionView.AddNew)).AddNew();
@@ -545,7 +581,14 @@ public sealed class ItemCollection : ObservableCollection<object?>, ICollectionV
         try
         {
             _localEditableView = new(new LocalItemSource(this));
+            _ = _localEditableView.MoveCurrentToPosition(-1);
+            if (!_isUsingItemsSource)
+            {
+                _view = _localEditableView;
+            }
+
             ((INotifyCollectionChanged)_localEditableView).CollectionChanged += HandleLocalViewChanged;
+            AttachLocalViewState();
             return _localEditableView;
         }
         finally
@@ -559,12 +602,14 @@ public sealed class ItemCollection : ObservableCollection<object?>, ICollectionV
     /// <param name="change">The accepted projected change.</param>
     private void HandleLocalViewChanged(object? sender, NotifyCollectionChangedEventArgs change)
     {
-        if (_source is not null || _publishingLocalChange)
+        if (_isUsingItemsSource || _publishingLocalChange)
         {
             return;
         }
 
         var scope = _owner.BeginRelativeSourceNotification();
+        _deferredSourceReset = false;
+        _viewPublicationVersion++;
         try
         {
             base.OnCollectionChanged(change);
@@ -579,7 +624,7 @@ public sealed class ItemCollection : ObservableCollection<object?>, ICollectionV
     /// <returns>The projected items.</returns>
     private IEnumerable<object?> EnumerateProjectedItems()
     {
-        if (_source is null && (_localEditableView is null || _publishingLocalChange))
+        if (!_isUsingItemsSource && (_localEditableView is null || _publishingLocalChange))
         {
             for (var index = 0; index < Items.Count; index++)
             {
@@ -589,7 +634,12 @@ public sealed class ItemCollection : ObservableCollection<object?>, ICollectionV
             yield break;
         }
 
-        foreach (var item in ActiveCollectionView)
+        if (ContentView is not { } view)
+        {
+            yield break;
+        }
+
+        foreach (var item in view)
         {
             yield return item;
         }
@@ -627,6 +677,13 @@ public sealed class ItemCollection : ObservableCollection<object?>, ICollectionV
     private void RefreshSource(NotifyCollectionChangedEventArgs? change = null)
     {
         _owner.VerifyAccess();
+        if (_viewDeferLevel > 0)
+        {
+            _deferredSourceReset = true;
+            return;
+        }
+
+        _deferredSourceReset = false;
         if (_refreshingSource)
         {
             _sourceRefreshPending = true;
@@ -669,6 +726,7 @@ public sealed class ItemCollection : ObservableCollection<object?>, ICollectionV
     /// <param name="failure">The first observer error, preserving its original stack.</param>
     private void PublishSourceView(NotifyCollectionChangedEventArgs notification, ref ExceptionDispatchInfo? failure)
     {
+        _viewPublicationVersion++;
         _sourceResetRequired = true;
         TryNotifySourceProperty(nameof(Count), ref failure);
         TryNotifySourceProperty("Item[]", ref failure);
@@ -680,7 +738,14 @@ public sealed class ItemCollection : ObservableCollection<object?>, ICollectionV
         _sourceResetRequired = false;
         try
         {
-            OnCollectionChanged(notification);
+            if (!_isUsingItemsSource && _localEditableView is not null)
+            {
+                HandleLocalViewChanged(_localEditableView, notification);
+            }
+            else
+            {
+                OnCollectionChanged(notification);
+            }
         }
         catch (Exception exception)
         {
@@ -734,13 +799,18 @@ public sealed class ItemCollection : ObservableCollection<object?>, ICollectionV
     /// <summary>Rejects direct mutations while an item source is active.</summary>
     private void VerifyMutable()
     {
-        _owner.VerifyAccess();
-        if (!IsReadOnly)
+        if (_viewDeferLevel > 0)
         {
+            throw new InvalidOperationException(DeferredViewMessage);
+        }
+
+        if (!_isUsingItemsSource)
+        {
+            _owner.VerifyAccess();
             return;
         }
 
-        throw new InvalidOperationException("Direct item changes are not allowed while ItemsSource is assigned.");
+        throw new InvalidOperationException("Operation is not valid while ItemsSource is in use. Access and modify elements with ItemsControl.ItemsSource instead.");
     }
 
     /// <summary>Exposes committed local membership while initialization can query or mutate the collection.</summary>

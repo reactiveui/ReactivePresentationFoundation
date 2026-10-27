@@ -305,7 +305,7 @@ public sealed class ItemLogicalOwnershipTests
         protected override void OnItemsSourceChanged(IEnumerable oldValue, IEnumerable newValue)
         {
             SourceChanges++;
-            Coherent &= ReferenceEquals(ItemsSource, newValue) && Items.IsReadOnly == (newValue is not null);
+            Coherent &= ReferenceEquals(ItemsSource, newValue) && ((IList)Items).IsReadOnly == (newValue is not null);
             base.OnItemsSourceChanged(oldValue, newValue);
         }
     }

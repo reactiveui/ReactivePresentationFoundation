@@ -41,7 +41,7 @@ public sealed partial class DesktopControlRenderingTests
             var separatorWidth = separator.RenderSize.Width;
             var popupWidth = withSeparator.Width;
             branch.IsSubmenuOpen = false;
-            _ = branch.Items.Remove(separator);
+            branch.Items.Remove(separator);
             branch.IsSubmenuOpen = true;
             var withoutSeparator = host.Windows[^1];
             CaptureMenuSizing(withoutSeparator, "default-without-separator");

@@ -97,7 +97,7 @@ public sealed class ItemContainerFailureTests
         await Assert.That(host.VisualChildren.Count).IsEqualTo(SingleVisualCount);
         await Assert.That(host.VisualChildren[0]).IsSameReferenceAs(committedContainer);
 
-        _ = items.Items.Remove(ThrowingItemValue);
+        items.Items.Remove(ThrowingItemValue);
         items.Measure(new(AvailableSize, AvailableSize));
 
         await Assert.That(host.VisualChildren.Count).IsEqualTo(SingleVisualCount);

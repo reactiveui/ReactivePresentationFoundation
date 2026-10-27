@@ -203,7 +203,14 @@ public partial class CollectionView : DispatcherObject, ICollectionView, INotify
     public virtual IComparer Comparer => null;
 
     /// <summary>Gets the number of projected items.</summary>
-    public virtual int Count => _items.Count;
+    public virtual int Count
+    {
+        get
+        {
+            VerifyRefreshNotDeferred();
+            return _items.Count;
+        }
+    }
 
     /// <summary>Gets whether the view contains no items.</summary>
     public virtual bool IsEmpty => _items.Count == 0;
@@ -655,7 +662,7 @@ public partial class CollectionView : DispatcherObject, ICollectionView, INotify
             return;
         }
 
-        throw new InvalidOperationException("Cannot change or refresh the view while a DeferRefresh transaction is active.");
+        throw new InvalidOperationException("Cannot change or check the contents or Current position of CollectionView while Refresh is being deferred.");
     }
 
     /// <summary>Ends one nested refresh deferral and performs the pending refresh.</summary>

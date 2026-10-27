@@ -122,7 +122,7 @@ public sealed class ItemContainerLifecycleTests
     {
         var items = new ItemsControlProbe();
         _ = items.Items.Add(ItemText);
-        _ = items.Items.Remove(ItemText);
+        items.Items.Remove(ItemText);
 
         await Assert.That(items.ItemChangeActions).IsEquivalentTo(
             [System.Collections.Specialized.NotifyCollectionChangedAction.Add, System.Collections.Specialized.NotifyCollectionChangedAction.Remove],
@@ -163,7 +163,7 @@ public sealed class ItemContainerLifecycleTests
         items.Measure(new(AvailableSize, AvailableSize));
         var presenter = (ContentPresenter)items.LastPreparedContainer!;
 
-        _ = items.Items.Remove(ItemText);
+        items.Items.Remove(ItemText);
 
         await Assert.That(presenter.DataContext?.ToString()).IsEqualTo(DisconnectedItemMarker);
         await Assert.That(presenter.DataContext).IsSameReferenceAs(presenter.Content);
@@ -184,7 +184,7 @@ public sealed class ItemContainerLifecycleTests
         var canvas = new Canvas();
         _ = items.Items.Add(canvas);
         items.Measure(new(AvailableSize, AvailableSize));
-        _ = items.Items.Remove(canvas);
+        items.Items.Remove(canvas);
         var parentAfterRemoval = canvas.VisualParent;
         var clearCountAtNotification = items.ClearCountAtLastItemChange;
         var replacement = new Canvas();

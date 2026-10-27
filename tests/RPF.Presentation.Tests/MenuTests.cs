@@ -280,7 +280,7 @@ public sealed class MenuTests
             first.IsSubmenuOpen = true;
             second.IsSubmenuOpen = true;
             var exclusive = !first.IsSubmenuOpen && second.IsSubmenuOpen && owner.OwnedWindows.Count == 1;
-            _ = menu.Items.Remove(second);
+            menu.Items.Remove(second);
             var removed = !second.IsSubmenuOpen && !second.IsHighlighted && owner.OwnedWindows.Count == 0;
             owner.Close();
             return (exclusive, removed);
@@ -691,7 +691,7 @@ public sealed class MenuTests
             Exception? observed = null;
             try
             {
-                _ = menu.Items.Remove(first);
+                menu.Items.Remove(first);
             }
             catch (Exception exception)
             {
@@ -704,7 +704,7 @@ public sealed class MenuTests
             var attached = ReferenceEquals(replacement.VisualParent, host);
             var preserved = ReferenceEquals(observed, failAfterReentry ? failure : null);
             var closed = !first.IsSubmenuOpen && owner.OwnedWindows.Count == 0;
-            _ = menu.Items.Remove(replacement);
+            menu.Items.Remove(replacement);
             menu.Measure(new(SurfaceWidth, SurfaceWidth));
             var nextOwner = new Menu();
             _ = nextOwner.Items.Add(replacement);
@@ -827,11 +827,11 @@ public sealed class MenuTests
             var owner = new Window { Content = menu };
             owner.Show();
             first.IsSubmenuOpen = true;
-            first.SubmenuClosed += (_, _) => _ = menu.Items.Remove(second);
+            first.SubmenuClosed += (_, _) => menu.Items.Remove(second);
             Exception? observed = null;
             try
             {
-                _ = menu.Items.Remove(first);
+                menu.Items.Remove(first);
             }
             catch (Exception exception)
             {
@@ -867,7 +867,7 @@ public sealed class MenuTests
             }
 
             reentered = true;
-            _ = menu.Items.Remove(second);
+            menu.Items.Remove(second);
             _ = menu.Items.Add(replacement);
             menu.Measure(new(SurfaceWidth, SurfaceWidth));
             if (!failAfterReentry)

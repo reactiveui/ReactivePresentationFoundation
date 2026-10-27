@@ -170,10 +170,11 @@ public sealed class CollectionViewTests
                 source.Add(new(ThirdName, "A", 0));
             }
 
-            await Assert.That(view.Count).IsEqualTo(Two);
+            await Assert.That(() => view.Count).Throws<InvalidOperationException>();
             await Assert.That(resetCount).IsEqualTo(0);
         }
 
+        await Assert.That(view.Count).IsEqualTo(Two);
         var names = new List<string>();
         foreach (Row row in view)
         {

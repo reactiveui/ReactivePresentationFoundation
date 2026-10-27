@@ -300,7 +300,7 @@ public sealed class ListBoxTests
         var initiallySelected = list.SelectedItem;
         second.IsSelected = true;
         var selectedAfterDirectChange = list.SelectedItem;
-        _ = list.Items.Remove(first);
+        list.Items.Remove(first);
         await Assert.That(initiallySelected).IsSameReferenceAs(first);
         await Assert.That(selectedAfterDirectChange).IsSameReferenceAs(second);
         await Assert.That(first.IsSelected).IsFalse();
@@ -441,7 +441,7 @@ public sealed class ListBoxTests
         Selector.SetIsSelected(item, true);
         var beforeLayout = list.SelectedIndex;
         Layout(list);
-        _ = list.Items.Remove(item);
+        list.Items.Remove(item);
         item.IsSelected = true;
         await Assert.That(beforeLayout).IsEqualTo(0);
         await Assert.That(Selector.GetIsSelected(item)).IsTrue();

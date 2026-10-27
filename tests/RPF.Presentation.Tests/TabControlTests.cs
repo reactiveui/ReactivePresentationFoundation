@@ -512,7 +512,7 @@ public sealed class TabControlTests
         Exception? observed = null;
         try
         {
-            _ = tabs.Items.Remove(removed);
+            tabs.Items.Remove(removed);
         }
         catch (InvalidOperationException exception)
         {

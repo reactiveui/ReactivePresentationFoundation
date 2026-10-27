@@ -417,7 +417,15 @@ public partial class ItemsControl : Control
     private static void OnItemsSourceChanged(DependencyObject target, DependencyPropertyChangedEventArgs args)
     {
         var owner = (ItemsControl)target;
-        owner.Items.SetItemsSource((IEnumerable?)args.NewValue);
+        if (args.NewValue is not null || Data.BindingOperations.IsDataBound(owner, ItemsSourceProperty))
+        {
+            owner.Items.SetItemsSource((IEnumerable?)args.NewValue);
+        }
+        else
+        {
+            owner.Items.ClearItemsSource();
+        }
+
         owner.OnItemsSourceChanged((IEnumerable)args.OldValue!, (IEnumerable)args.NewValue!);
     }
 
