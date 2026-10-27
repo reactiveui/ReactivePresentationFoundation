@@ -56,6 +56,9 @@ public class UIElementCollection : IList
         }
     }
 
+    /// <summary>Gets the collection's independent logical owner.</summary>
+    internal FrameworkElement LogicalParent => _logicalParent;
+
     /// <summary>Gets or sets an element at a visual slot.</summary>
     /// <param name="index">The slot index.</param>
     /// <returns>The element, or null for an empty visual slot.</returns>
@@ -98,11 +101,7 @@ public class UIElementCollection : IList
     public virtual int Add(UIElement element)
     {
         VerifyWriteAccess();
-        ValidateElement(element);
-        SetLogicalParent(element);
-        var index = _visualChildren.Add(element);
-        _visualParent.InvalidateMeasure();
-        return index;
+        return AddInternal(element);
     }
 
     /// <summary>Determines whether the element belongs to this visual collection.</summary>
@@ -131,10 +130,7 @@ public class UIElementCollection : IList
     public virtual void Insert(int index, UIElement element)
     {
         VerifyWriteAccess();
-        ValidateElement(element);
-        SetLogicalParent(element);
-        _visualChildren.Insert(index, element);
-        _visualParent.InvalidateMeasure();
+        InsertInternal(index, element);
     }
 
     /// <summary>Removes an element's visual and then logical parent.</summary>
@@ -142,9 +138,7 @@ public class UIElementCollection : IList
     public virtual void Remove(UIElement element)
     {
         VerifyWriteAccess();
-        _visualChildren.Remove(element);
-        ClearLogicalParent(element);
-        _visualParent.InvalidateMeasure();
+        RemoveInternal(element);
     }
 
     /// <summary>Removes the visual slot and then the former element's logical parent.</summary>
@@ -152,6 +146,69 @@ public class UIElementCollection : IList
     public virtual void RemoveAt(int index)
     {
         VerifyWriteAccess();
+        RemoveAtInternal(index);
+    }
+
+    /// <summary>Clears visual ownership before clearing logical ownership.</summary>
+    public virtual void Clear()
+    {
+        VerifyWriteAccess();
+        ClearInternal();
+    }
+
+    /// <summary>Removes up to the requested number of visual slots before clearing logical parents.</summary>
+    /// <param name="index">The first slot to remove.</param>
+    /// <param name="count">The maximum number of slots to remove.</param>
+    public virtual void RemoveRange(int index, int count)
+    {
+        VerifyWriteAccess();
+        RemoveRangeInternal(index, count);
+    }
+
+    /// <summary>Creates the boxed native visual collection enumerator.</summary>
+    /// <returns>The visual collection enumerator.</returns>
+    public virtual IEnumerator GetEnumerator() => _visualChildren.GetEnumerator();
+
+    /// <summary>Creates a stack-only typed view of the actual visual enumerator.</summary>
+    /// <returns>The allocation-free layout cursor.</returns>
+    internal LayoutEnumerator GetLayoutEnumerator() => new(_visualChildren.GetEnumerator());
+
+    /// <summary>Adds an internally generated child without granting public mutation rights to callbacks.</summary>
+    /// <param name="element">The child.</param>
+    /// <returns>The actual visual insertion index.</returns>
+    internal int AddInternal(UIElement element)
+    {
+        ValidateElement(element);
+        SetLogicalParent(element);
+        var index = _visualChildren.Add(element);
+        _visualParent.InvalidateMeasure();
+        return index;
+    }
+
+    /// <summary>Inserts an internally generated child through the ordinary ownership phases.</summary>
+    /// <param name="index">The insertion position.</param>
+    /// <param name="element">The child.</param>
+    internal void InsertInternal(int index, UIElement element)
+    {
+        ValidateElement(element);
+        SetLogicalParent(element);
+        _visualChildren.Insert(index, element);
+        _visualParent.InvalidateMeasure();
+    }
+
+    /// <summary>Removes an internally generated child's visual and logical ownership.</summary>
+    /// <param name="element">The child.</param>
+    internal void RemoveInternal(UIElement element)
+    {
+        _visualChildren.Remove(element);
+        ClearLogicalParent(element);
+        _visualParent.InvalidateMeasure();
+    }
+
+    /// <summary>Removes an internally generated slot before withdrawing its logical ownership.</summary>
+    /// <param name="index">The slot.</param>
+    internal void RemoveAtInternal(int index)
+    {
         var element = _visualChildren[index] as UIElement;
         _visualChildren.RemoveAt(index);
         if (element is not null)
@@ -162,10 +219,9 @@ public class UIElementCollection : IList
         _visualParent.InvalidateMeasure();
     }
 
-    /// <summary>Clears visual ownership before clearing logical ownership.</summary>
-    public virtual void Clear()
+    /// <summary>Clears internally generated visuals before their logical parents.</summary>
+    internal void ClearInternal()
     {
-        VerifyWriteAccess();
         var count = _visualChildren.Count;
         if (count <= 0)
         {
@@ -183,12 +239,11 @@ public class UIElementCollection : IList
         _visualParent.InvalidateMeasure();
     }
 
-    /// <summary>Removes up to the requested number of visual slots before clearing logical parents.</summary>
-    /// <param name="index">The first slot to remove.</param>
-    /// <param name="count">The maximum number of slots to remove.</param>
-    public virtual void RemoveRange(int index, int count)
+    /// <summary>Removes internally generated slots through the ordinary bounded range phases.</summary>
+    /// <param name="index">The first slot.</param>
+    /// <param name="count">The maximum slot count.</param>
+    internal void RemoveRangeInternal(int index, int count)
     {
-        VerifyWriteAccess();
         var available = _visualChildren.Count - index;
         if (count > available)
         {
@@ -210,14 +265,6 @@ public class UIElementCollection : IList
         ClearLogicalParents(removed);
         _visualParent.InvalidateMeasure();
     }
-
-    /// <summary>Creates the boxed native visual collection enumerator.</summary>
-    /// <returns>The visual collection enumerator.</returns>
-    public virtual IEnumerator GetEnumerator() => _visualChildren.GetEnumerator();
-
-    /// <summary>Creates a stack-only typed view of the actual visual enumerator.</summary>
-    /// <returns>The allocation-free layout cursor.</returns>
-    internal LayoutEnumerator GetLayoutEnumerator() => new(_visualChildren.GetEnumerator());
 
     /// <summary>Assigns the optional logical parent.</summary>
     /// <param name="element">The element to parent.</param>

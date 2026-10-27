@@ -4,9 +4,10 @@
 namespace System.Windows.Controls;
 
 /// <summary>Provides panel behavior.</summary>
+[Localizability(LocalizationCategory.Ignore)]
 [Markup.ContentProperty(nameof(Children))]
 [System.Diagnostics.CodeAnalysis.SuppressMessage("Style", "SST1496", Justification = "WPF declares Panel abstract without abstract members; adding an abstract member would change its API.")]
-public abstract class Panel : FrameworkElement, Markup.IAddChild
+public abstract partial class Panel : FrameworkElement, Markup.IAddChild
 {
     /// <summary>Identifies the background dependency property.</summary>
     public static readonly DependencyProperty BackgroundProperty = DependencyProperty.Register(
@@ -72,6 +73,7 @@ public abstract class Panel : FrameworkElement, Markup.IAddChild
         get
         {
             VerifyAccess();
+            VerifyItemsHostOwner();
             return _children ??= CreateUIElementCollection(this);
         }
     }
@@ -84,7 +86,7 @@ public abstract class Panel : FrameworkElement, Markup.IAddChild
         get
         {
             VerifyAccess();
-            return _children is { Count: > 0 } ? _children.GetEnumerator() : EmptyLogicalChildren;
+            return !IsItemsHost && _children is { Count: > 0 } ? _children.GetEnumerator() : EmptyLogicalChildren;
         }
     }
 
@@ -124,6 +126,11 @@ public abstract class Panel : FrameworkElement, Markup.IAddChild
     {
         VerifyAccess();
         ArgumentNullException.ThrowIfNull(value);
+        if (IsItemsHost)
+        {
+            throw new InvalidOperationException(ExplicitItemsHostChildrenMessage);
+        }
+
         if (value is not UIElement child)
         {
             throw new ArgumentException(
