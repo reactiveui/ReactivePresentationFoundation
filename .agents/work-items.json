@@ -248,6 +248,8 @@
         "src/RPF.PresentationFramework/ItemsControl.RelativeSource.cs",
         "src/RPF.PresentationFramework/ItemCollection.View.cs",
         "src/RPF.PresentationFramework/Data/CollectionView.cs",
+        "src/RPF.PresentationFramework/Data/CollectionView.CrossThreadChanges.cs",
+        "src/RPF.PresentationFramework/Data/CollectionViewLiveSort",
         "src/RPF.PresentationFramework/Data/ListCollectionView.cs",
         "src/RPF.PresentationFramework/Data/CollectionViewGrouping.cs",
         "src/RPF.PresentationFramework/Data/CollectionViewGrouping.Live.cs",
