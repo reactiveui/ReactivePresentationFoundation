@@ -244,11 +244,11 @@
         "src/RPF.PresentationFramework/ItemsControl.Grouping.cs"
       ],
       "lastCheckpoint": {
-        "commit": "fa91e4ffe2c8a6d11d4c8a9c48550677d1d5c21b",
-        "summary": "HasItems331: native item-presence API and logical gating; composed raw local view refresh channel",
-        "tests": "Actual net10/net11 Release builds zero warnings/errors; TUnit Presentation6057pass plus known symlink privilege fail1/dialogskip1 per target including8new cases; Skia408 and SDK855 pass each. Same-source native/RPF19rows identical both targets; MTP ItemsControl177/183lines98/108branches, ItemCollection234/294lines127/191branches, localadapter6/18lines. Native callback throw/recovery matched; reentry/local filtered insertion remain explicit diagnostics.",
-        "nextActions": "Restore metadata330 saved patch from C:/Temp/rpf-metadata330-pending; use native ItemsSource forwarding to stored applied source and verify whether SST2306 resolves without suppression; native visibility enum0 is Hidden. Finish six metadata TUnit/native31row comparison; ShouldSerializeItems native5rows prepared C:/Temp/rpf-serialize332-native. Continue reentrant presence, local direct insertion/filter semantics, native view base/notifications/null-binding mode; generator reenable/retirement/public APIs; visual-state callbacks; node-first/layout/platform/AOT.",
-        "recordedUtc": "2026-10-27T09:49:01.8677477\u002B00:00",
+        "commit": "8daa263ff0d4d1c08afc8157e112ae583a105920",
+        "summary": "Metadata332: native Items/ItemsSource property metadata and localized category; SST2306 resolved by native source delegation without suppression",
+        "tests": "Actual net10/net11 Release Presentation builds zero warnings/errors;6063pass per target incl6newTUnit, known symlink privilege fail1/dialogskip1 retained. Native/RPF31rows identical on both targets SHA E7B5FDEC7299EB1A1E5019F454B2447F045DBA65C4B30218882D3E8E7354F137 including13satellite cultures. MTP category14/25lines31/65branches. Original enum0 correctly Hidden; no new suppressions or tests removed.",
+        "nextActions": "Implement ShouldSerializeItems native public bool nonvirtual zeroargs EditorBrowsableNever; native5rows prepared C:/Temp/rpf-serialize332-native. SST2306 decision no longer needed; metadata WIP restored/completed. Continue local direct insertion/filter and reentrant presence; ItemCollection base/interface/event/null-binding parity; ItemsControl lazy accessor/remaining metadata; generated-host lazy reenable/group retirement/public generator APIs; visual-state/native walker/layout/platform/AOT.",
+        "recordedUtc": "2026-10-27T09:54:16.1899086\u002B00:00",
         "owner": "codex-hasitems331-20261027"
       }
     },
