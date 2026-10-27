@@ -606,6 +606,13 @@ public sealed partial class ItemCollection : ObservableCollection<object?>, ICol
             return;
         }
 
+        PublishLocalViewChange(change);
+    }
+
+    /// <summary>Publishes an accepted local owner notification without feeding it back into raw source storage.</summary>
+    /// <param name="change">The projected or explicitly requested owner notification.</param>
+    private void PublishLocalViewChange(NotifyCollectionChangedEventArgs change)
+    {
         var scope = _owner.BeginRelativeSourceNotification();
         _deferredSourceReset = false;
         _viewPublicationVersion++;
@@ -739,7 +746,7 @@ public sealed partial class ItemCollection : ObservableCollection<object?>, ICol
         {
             if (!_isUsingItemsSource && _localEditableView is not null)
             {
-                HandleLocalViewChanged(_localEditableView, notification);
+                PublishLocalViewChange(notification);
             }
             else
             {
