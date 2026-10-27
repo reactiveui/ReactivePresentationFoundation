@@ -258,11 +258,11 @@
         "schema/browser-base-api.cs.template"
       ],
       "lastCheckpoint": {
-        "commit": "872be998c05c6fc7225894e114e0f853899cddc1",
-        "summary": "Added native-validated grouped transaction TUnit matrix; production live shaping remains uncommitted.",
-        "tests": "Native WPF Release TUnit 48/48 each net10/net11. RPF draft strict Release build succeeded and matrix 37/48 each; prior live controls 19/19 each. MTP coverage inspected RPF transaction report.",
-        "nextActions": "Implement grouped add commit/cancel special-item and currency callbacks without flushing unrelated dirty items; grouped sorting, large-tree behavior, reentrancy and full suites remain before production commit.",
-        "recordedUtc": "2026-10-27T22:49:02.3370176\u002B00:00",
+        "commit": "1b261a255e007beb84ae04e7fa5471a58dcd2ce7",
+        "summary": "Recorded passing draft grouped transaction states; live shaping remains uncommitted.",
+        "tests": "Strict Release build passed net10/net11; RPF draft TUnit 48/48 transaction, 15/15 live shaping, 4/4 grouped callback cases on each. Native controls pass corresponding cohorts; MTP inspected RPF coverage. Earlier native callback snapshot matched after group type normalization.",
+        "nextActions": "Complete grouped sorting, non-notifying and cross-thread cancellation, transaction callback and reentrancy coverage, live-sort large-tree parity and lifecycle; run full suites before production commit.",
+        "recordedUtc": "2026-10-27T22:56:41.2774432\u002B00:00",
         "owner": "codex-live346-20261027"
       }
     },
