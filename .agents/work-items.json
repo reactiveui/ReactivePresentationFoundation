@@ -252,6 +252,7 @@
         "src/RPF.PresentationFramework/Data/CollectionViewGrouping.cs",
         "src/RPF.PresentationFramework/Data/ListCollectionView.ItemProperties.cs",
         "src/RPF.PresentationFramework/Data/ListCollectionView.LiveShaping.cs",
+        "src/RPF.PresentationFramework/Data/ListCollectionView.LiveProjection.cs",
         "schema/browser-base-api.cs.template"
       ],
       "lastCheckpoint": {
