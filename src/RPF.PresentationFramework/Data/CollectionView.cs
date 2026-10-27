@@ -411,8 +411,8 @@ public partial class CollectionView : DispatcherObject, ICollectionView, INotify
     }
 
     /// <summary>Raises a property-changed event.</summary>
-    /// <param name="args">The property change.</param>
-    protected virtual void OnPropertyChanged(PropertyChangedEventArgs args) => PropertyChanged?.Invoke(this, args);
+    /// <param name="e">The property change.</param>
+    protected virtual void OnPropertyChanged(PropertyChangedEventArgs e) => PropertyChanged?.Invoke(this, e);
 
     /// <summary>Refreshes immediately or marks the view dirty during a defer cycle.</summary>
     protected void RefreshOrDefer()
@@ -447,11 +447,11 @@ public partial class CollectionView : DispatcherObject, ICollectionView, INotify
     /// <summary>Updates the current item and position without raising events.</summary>
     /// <param name="newItem">The new current item.</param>
     /// <param name="newPosition">The new current position.</param>
-    /// <param name="newCount">The count used to interpret sentinel positions.</param>
-    protected void SetCurrent(object newItem, int newPosition, int newCount)
+    /// <param name="count">The count used to interpret sentinel positions.</param>
+    protected void SetCurrent(object newItem, int newPosition, int count)
     {
         _currentItem = newItem;
-        _currentPosition = newItem is null && newCount == 0 ? -1 : newPosition;
+        _currentPosition = newItem is null && count == 0 ? -1 : newPosition;
     }
 
     /// <summary>Publishes a rebuilt projection and updates currency atomically.</summary>

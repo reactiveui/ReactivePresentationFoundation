@@ -44,6 +44,10 @@ public sealed class ItemCollectionApiContractTests
         await Assert.That(enumerator.ReturnType).IsEqualTo(typeof(IEnumerator));
         await Assert.That(type.GetProperty(nameof(CollectionView.Culture))!.DeclaringType).IsEqualTo(typeof(CollectionView));
         await Assert.That(type.GetMethod(nameof(CollectionView.Refresh))!.DeclaringType).IsEqualTo(typeof(CollectionView));
+        var propertyChanged = type.GetMethod("OnPropertyChanged", BindingFlags.Instance | BindingFlags.NonPublic)!;
+        await Assert.That(propertyChanged.GetParameters()[0].Name).IsEqualTo("e");
+        var setCurrent = type.GetMethod("SetCurrent", BindingFlags.Instance | BindingFlags.NonPublic, [typeof(object), typeof(int), typeof(int)])!;
+        await Assert.That(setCurrent.GetParameters()[^1].Name).IsEqualTo("count");
     }
 
     /// <summary>Native public mutation members occupy the implicit interface slots and retain their native parameter names.</summary>
