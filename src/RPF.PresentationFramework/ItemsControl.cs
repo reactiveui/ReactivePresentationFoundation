@@ -142,6 +142,11 @@ public partial class ItemsControl : Control
 
 #nullable restore annotations
 
+    /// <summary>Reports whether the item collection has content to serialize.</summary>
+    /// <returns>Whether the control currently has items.</returns>
+    [EditorBrowsable(EditorBrowsableState.Never)]
+    public bool ShouldSerializeItems() => HasItems;
+
     /// <summary>Moves this control's generated host into an active template presenter.</summary>
     /// <param name="presenter">The active items presenter.</param>
     internal void TransferItemPresentation(ItemsPresenter presenter)

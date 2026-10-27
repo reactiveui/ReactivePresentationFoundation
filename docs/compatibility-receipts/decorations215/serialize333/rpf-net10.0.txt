@@ -1,0 +1,5 @@
+method;System.Boolean;virtual=False;parameters=0;editor=Never
+empty;False;False
+local;True;True
+source;True;True
+clear;False;False
