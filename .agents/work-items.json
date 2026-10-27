@@ -252,12 +252,12 @@
         "schema/browser-base-api.cs.template"
       ],
       "lastCheckpoint": {
-        "commit": "023af620db4656ca28673985e7a3fd327dec58f9",
-        "summary": "Refresh339: explicit local owner Reset bypasses only forwarded-view suppression; no raw-source feedback; nested callback exception and recovery preserved.",
-        "tests": "Final Release PF/Skia zero warnings/errors; each net10/net11 PF6101pass plus retained symlink privilege failure1/dialogskip1, Skia408pass. Two new TUnit cases pass. Native/RPF clean7rows and failure20rows match both TFMs, LF hashes E9BFB40679832E63C07FFA41552E765E521C718ECE915B3620DE151424E9700C and9160F62556D3FFAC66717D12B361E3F06D4D4AE0CA04D9C8F5120C5140A44CF5. Prior338/335/336/337 probes rerun both still match. MTP helper8/8lines100branches. Separate diagnostic48native/35RPF rows retained; not passing acceptance. SDK prior335 only.",
-        "nextActions": "Next340 audit/reconcile actual ItemCollection CollectionView base/interfaces/public/protected declarations with native reflection before implementing complete cached local view semantics; do not mask cache behavior with synthetic events. Native InnerItemCollectionView keeps raw/view lists and IsModified until refresh; current ListCollectionView adapter differs, diagnostic refresh339/diagnostic. Also empty/uninitialized Clear, currency/property/deferred/exception combinations, named sentinels, template/generator/host/walker/layout/platform/nativeAOT. Both339review agents closed and MCPae78e885/88a2ef1a finalized; full parity incomplete.",
-        "recordedUtc": "2026-10-27T12:18:18.9922946\u002B00:00",
-        "owner": "codex-currency335-20261027"
+        "commit": "24ee7caf9a2a0d3ffb4d3dcf2d48e83e51ede801",
+        "summary": "API340: retained diagnostic native/RPF ItemCollection structural API baseline and concrete canonical base/interface migration scope.",
+        "tests": "Shared C# snapshot fixture replayed outside repo using retained linked projects; native/RPF projects each zero warnings/errors and four successful executions. Native net10/11 same LF SHA45CA7C9719BBE78C9166A356915899FA7BD6C8D7DFFB1D1C15730C0A7194A737; RPF net10/11 same SHA EFA844C19DDED4621FEB2208C0BCC816EE2707CE9E4249F988F96E3636D5226F. Native andRPF deliberately differ. No runtime test rerun for audit;339 PF6101pass\u002Bknown host failure1/skip1,Skia408 each remains latest. Fixture limitations and coupling list in api340 README; no suppressions.",
+        "nextActions": "Next341 perform actual ItemCollection CollectionView base migration using composed raw storage, native protected enumeration/RefreshOverride and projected overrides, public ArrayCopyTo, implicit public IList slots, Localizability, ICollectionViewLiveShaping/IItemProperties/IWeakEventListener; match reflection baseline and extend final annotation audit. Claim now owns Storage/LiveShaping/ItemsControl.RelativeSource plus prior scopes. Migrate7test files event/generic/Move calls without removing positional/localownership regressions. Preserve339/338/source334fixtures; completecachedlocalview, emptyClear, currency/property/deferred/exception/platform/AOT remain. API340agents both closed; MCPc76ef43c/c8263d10 finalized. No production migration edits yet; fullgoal incomplete.",
+        "recordedUtc": "2026-10-27T12:32:34.7199867\u002B00:00",
+        "owner": "codex-api340-20261027"
       }
     },
     {
