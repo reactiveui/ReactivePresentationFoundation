@@ -178,14 +178,14 @@ public sealed class CollectionViewSourceLiveShapingTests
         await Assert.That(state.Assignments).IsEqualTo(1);
     }
 
-    /// <summary>An ordinary view resets published capability and actual state while preserving requested configuration.</summary>
+    /// <summary>A list view publishes live capability and applies the requested state after replacing a custom view.</summary>
     /// <param name="mode">The live-shaping mode.</param>
     /// <returns>The assertion task.</returns>
     [Test]
     [Arguments(LiveMode.Sorting)]
     [Arguments(LiveMode.Filtering)]
     [Arguments(LiveMode.Grouping)]
-    public async Task OrdinaryViewsResetPublishedLiveState(LiveMode mode)
+    public async Task ListViewsPublishRequestedLiveState(LiveMode mode)
     {
         var source = new CollectionViewSource();
         var factory = new LiveFactory();
@@ -195,8 +195,8 @@ public sealed class CollectionViewSourceLiveShapingTests
         source.Source = factory;
         await Assert.That(ReadActual(source, mode)).IsTrue();
         source.Source = new ArrayList { FirstProperty };
-        await Assert.That(ReadCapability(source, mode)).IsFalse();
-        await Assert.That(ReadActual(source, mode)).IsNull();
+        await Assert.That(ReadCapability(source, mode)).IsTrue();
+        await Assert.That(ReadActual(source, mode)).IsTrue();
         await Assert.That(ReadRequested(source, mode)).IsTrue();
         await Assert.That(SourceProperties(source, mode).Count).IsEqualTo(1);
     }

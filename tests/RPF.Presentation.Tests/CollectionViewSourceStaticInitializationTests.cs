@@ -65,7 +65,7 @@ public sealed class CollectionViewSourceStaticInitializationTests
         await Assert.That(() => source.SetValue(capability, true)).Throws<InvalidOperationException>();
         source.SetValue(CollectionViewSource.IsLiveSortingRequestedProperty, true);
         await Assert.That(source.IsLiveSortingRequested).IsTrue();
-        await Assert.That(source.IsLiveSorting).IsNull();
+        await Assert.That(source.IsLiveSorting).IsTrue();
 
         var replacement = new ArrayList { "replacement" };
         source.Source = replacement;

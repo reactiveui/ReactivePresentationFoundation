@@ -253,6 +253,9 @@ public partial class CollectionView : DispatcherObject, ICollectionView, INotify
     /// <summary>Gets whether a refresh is currently deferred.</summary>
     protected bool IsRefreshDeferred => _deferLevel != 0 || _isPublishingProjection;
 
+    /// <summary>Gets whether a publication callback is active without an explicit refresh deferral.</summary>
+    private protected bool IsPublishingWithoutRefreshDeferral => _isPublishingProjection && _deferLevel == 0;
+
     /// <summary>Gets the current immutable projection for derived view implementations.</summary>
     private protected IReadOnlyList<object> ViewItems => _items;
 
@@ -355,13 +358,27 @@ public partial class CollectionView : DispatcherObject, ICollectionView, INotify
 
         _detached = true;
         ClearPendingChanges();
-        if (_sourceCollection is not INotifyCollectionChanged notifications)
+        try
         {
-            return;
+            if (_sourceCollection is INotifyCollectionChanged notifications)
+            {
+                notifications.CollectionChanged -= OnCollectionChanged;
+            }
         }
-
-        notifications.CollectionChanged -= OnCollectionChanged;
+        finally
+        {
+            OnSourceDetached();
+        }
     }
+
+    /// <summary>Retires additional composed source subscriptions after detachment.</summary>
+    internal virtual void OnSourceDetached()
+    {
+    }
+
+    /// <summary>Installs a prepared internal projection without publishing collection or currency events.</summary>
+    /// <param name="items">The new projected membership.</param>
+    internal void SetProjectionSilently(IReadOnlyList<object> items) => _items = [.. items];
 
     /// <summary>Updates composed view state before projection notifications are raised.</summary>
     internal virtual void PrepareProjectionNotifications()
@@ -459,7 +476,15 @@ public partial class CollectionView : DispatcherObject, ICollectionView, INotify
     /// <param name="preferredCurrentPosition">The surviving occurrence, or -1.</param>
     /// <param name="change">The projected collection change, or null when unchanged.</param>
     /// <param name="refreshCurrency">Whether this is a refresh that always publishes a currency cycle.</param>
-    private protected void PublishProjection(IReadOnlyList<object> newItems, int preferredCurrentPosition, NotifyCollectionChangedEventArgs change, bool refreshCurrency = false)
+    /// <param name="installDerivedState">Installs derived projection state once publication is accepted.</param>
+    /// <param name="preserveCurrency">Whether a pending transaction retains its current item and position.</param>
+    private protected void PublishProjection(
+        IReadOnlyList<object> newItems,
+        int preferredCurrentPosition,
+        NotifyCollectionChangedEventArgs change,
+        bool refreshCurrency = false,
+        Action installDerivedState = null,
+        bool preserveCurrency = false)
     {
         ArgumentNullException.ThrowIfNull(newItems);
         if (_isPublishingProjection)
@@ -476,7 +501,7 @@ public partial class CollectionView : DispatcherObject, ICollectionView, INotify
             _isPublishingProjection = true;
             try
             {
-                PublishProjectionCore(newItems, preferredCurrentPosition, change, refreshCurrency);
+                PublishAcceptedProjection(newItems, preferredCurrentPosition, change, refreshCurrency, installDerivedState, preserveCurrency);
             }
             catch (Exception exception)
             {
@@ -489,24 +514,7 @@ public partial class CollectionView : DispatcherObject, ICollectionView, INotify
 
             if (ownsRefreshDrain)
             {
-                for (var pass = 0; _needsRefresh && pass < MaximumReentrantRefreshPasses; pass++)
-                {
-                    _needsRefresh = false;
-                    try
-                    {
-                        RefreshOverride();
-                    }
-                    catch (Exception exception)
-                    {
-                        failure ??= ExceptionDispatchInfo.Capture(exception);
-                    }
-                }
-
-                if (_needsRefresh && failure is null)
-                {
-                    failure = ExceptionDispatchInfo.Capture(
-                        new InvalidOperationException("Collection view refresh callbacks contain an unstable feedback cycle."));
-                }
+                DrainProjectionRefreshes(ref failure);
             }
         }
         finally
@@ -520,12 +528,58 @@ public partial class CollectionView : DispatcherObject, ICollectionView, INotify
         failure?.Throw();
     }
 
+    /// <summary>Drains deferred refreshes and preserves the first publication failure.</summary>
+    /// <param name="failure">The first failure captured by the publication.</param>
+    private void DrainProjectionRefreshes(ref ExceptionDispatchInfo failure)
+    {
+        for (var pass = 0; _needsRefresh && pass < MaximumReentrantRefreshPasses; pass++)
+        {
+            _needsRefresh = false;
+            try
+            {
+                RefreshOverride();
+            }
+            catch (Exception exception)
+            {
+                failure ??= ExceptionDispatchInfo.Capture(exception);
+            }
+        }
+
+        if (!_needsRefresh || failure is not null)
+        {
+            return;
+        }
+
+        failure = ExceptionDispatchInfo.Capture(
+            new InvalidOperationException("Collection view refresh callbacks contain an unstable feedback cycle."));
+    }
+
+    /// <summary>Installs derived state and publishes an accepted projection.</summary>
+    /// <param name="newItems">The new ordered items.</param>
+    /// <param name="preferredCurrentPosition">The surviving occurrence, or -1.</param>
+    /// <param name="change">The projected collection change, or null.</param>
+    /// <param name="refreshCurrency">Whether refresh requires currency events.</param>
+    /// <param name="installDerivedState">Installs the derived projection, when present.</param>
+    /// <param name="preserveCurrency">Whether a pending transaction retains its currency.</param>
+    private void PublishAcceptedProjection(
+        IReadOnlyList<object> newItems,
+        int preferredCurrentPosition,
+        NotifyCollectionChangedEventArgs change,
+        bool refreshCurrency,
+        Action installDerivedState,
+        bool preserveCurrency)
+    {
+        installDerivedState?.Invoke();
+        PublishProjectionCore(newItems, preferredCurrentPosition, change, refreshCurrency, preserveCurrency);
+    }
+
     /// <summary>Publishes one projection while nested refresh requests are queued.</summary>
     /// <param name="newItems">The new ordered items.</param>
     /// <param name="preferredCurrentPosition">The surviving occurrence, or -1.</param>
     /// <param name="change">The projected collection change, or null when unchanged.</param>
     /// <param name="refreshCurrency">Whether refresh requires currency events even for an unchanged item.</param>
-    private void PublishProjectionCore(IReadOnlyList<object> newItems, int preferredCurrentPosition, NotifyCollectionChangedEventArgs change, bool refreshCurrency)
+    /// <param name="preserveCurrency">Whether a pending transaction retains its currency.</param>
+    private void PublishProjectionCore(IReadOnlyList<object> newItems, int preferredCurrentPosition, NotifyCollectionChangedEventArgs change, bool refreshCurrency, bool preserveCurrency)
     {
         var oldCount = Count;
         var oldEmpty = IsEmpty;
@@ -535,7 +589,7 @@ public partial class CollectionView : DispatcherObject, ICollectionView, INotify
         var oldAfter = IsCurrentAfterLast;
         var newPosition = CollectionViewProjectionChange.ResolveCurrencyPosition(newItems.Count, preferredCurrentPosition, oldPosition);
         var newItem = newPosition >= 0 && newPosition < newItems.Count ? newItems[newPosition] : null;
-        var currentChanged = oldPosition != newPosition || !ReferenceEquals(oldItem, newItem);
+        var currentChanged = !preserveCurrency && (oldPosition != newPosition || !ReferenceEquals(oldItem, newItem));
         var publishCurrency = currentChanged || refreshCurrency;
         if (publishCurrency)
         {
@@ -543,7 +597,11 @@ public partial class CollectionView : DispatcherObject, ICollectionView, INotify
         }
 
         _items = [.. newItems];
-        SetCurrent(newItem, newPosition, _items.Count);
+        if (!preserveCurrency)
+        {
+            SetCurrent(newItem, newPosition, _items.Count);
+        }
+
         _needsRefresh = false;
         if (refreshCurrency)
         {
@@ -552,15 +610,7 @@ public partial class CollectionView : DispatcherObject, ICollectionView, INotify
 
         PrepareProjectionNotifications();
 
-        if (oldCount != Count)
-        {
-            OnPropertyChanged(new(nameof(Count)));
-        }
-
-        if (oldEmpty != IsEmpty)
-        {
-            OnPropertyChanged(new(nameof(IsEmpty)));
-        }
+        PublishProjectionSizeProperties(oldCount, oldEmpty);
 
         if (change is not null)
         {
@@ -568,6 +618,24 @@ public partial class CollectionView : DispatcherObject, ICollectionView, INotify
         }
 
         PublishProjectionCurrency(oldItem, oldBefore, oldAfter, currentChanged, publishCurrency);
+    }
+
+    /// <summary>Publishes size properties that changed with the projection.</summary>
+    /// <param name="oldCount">The previous item count.</param>
+    /// <param name="oldEmpty">The previous empty state.</param>
+    private void PublishProjectionSizeProperties(int oldCount, bool oldEmpty)
+    {
+        if (oldCount != Count)
+        {
+            OnPropertyChanged(new(nameof(Count)));
+        }
+
+        if (oldEmpty == IsEmpty)
+        {
+            return;
+        }
+
+        OnPropertyChanged(new(nameof(IsEmpty)));
     }
 
     /// <summary>Completes currency events before publishing changed currency properties.</summary>

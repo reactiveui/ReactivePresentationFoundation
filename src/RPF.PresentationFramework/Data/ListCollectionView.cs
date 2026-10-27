@@ -54,6 +54,12 @@ public partial class ListCollectionView : CollectionView, IComparer, IEditableCo
     /// <summary>Marks the synchronous source insertion initiated by AddNew or AddNewItem.</summary>
     private bool _awaitingNewItem;
 
+    /// <summary>Identifies synchronized ungrouped additions that retain pending-item currency.</summary>
+    private bool _publishingSynchronizedPendingAddition;
+
+    /// <summary>Tracks the exact source removal initiated by synchronized pending-item cancellation.</summary>
+    private SynchronizedNewCancellation _synchronizedNewCancellation;
+
     /// <summary>Stores the item in the active edit transaction.</summary>
     private object _currentEditItem;
 
@@ -76,6 +82,22 @@ public partial class ListCollectionView : CollectionView, IComparer, IEditableCo
 
     /// <inheritdoc/>
     public override bool CanSort => true;
+
+    /// <inheritdoc/>
+    public override bool CanFilter => true;
+
+    /// <inheritdoc/>
+    public override int Count
+    {
+        get
+        {
+            var count = base.Count;
+            return _grouping?.IsLiveReadActive == true ? InternalCount : count;
+        }
+    }
+
+    /// <inheritdoc/>
+    public override bool IsEmpty => _grouping?.IsLiveReadActive == true ? InternalCount == 0 : base.IsEmpty;
 
     /// <inheritdoc/>
     public override bool CanGroup => true;
@@ -204,7 +226,7 @@ public partial class ListCollectionView : CollectionView, IComparer, IEditableCo
     protected IList InternalList => _viewItems;
 
     /// <summary>Gets the projected item count.</summary>
-    protected int InternalCount => _viewEntries.Count;
+    protected int InternalCount => _grouping?.IsLiveReadActive == true ? _grouping.LiveItemCount + LiveDecorationCount : _viewEntries.Count;
 
     /// <summary>Gets whether a projected array is required.</summary>
     protected bool UsesLocalArray => Filter is not null || Comparer is not null;
@@ -280,9 +302,18 @@ public partial class ListCollectionView : CollectionView, IComparer, IEditableCo
         }
 
         var item = _currentAddItem;
+        var identity = _newItemIdentity;
+        var oldPosition = CurrentPosition;
+        var wasCurrent = IsCurrentOccurrence(identity);
         SetAddItem(false, null);
         (item as IEditableObject)?.EndEdit();
         (item as ISupportInitialize)?.EndInit();
+        if (Groups is not null && Filter is null)
+        {
+            CommitGroupedNew(item, identity, oldPosition, wasCurrent);
+            return;
+        }
+
         RebuildProjectionWithDelta();
     }
 
@@ -294,7 +325,11 @@ public partial class ListCollectionView : CollectionView, IComparer, IEditableCo
             throw new InvalidOperationException("CancelNew is not allowed during an EditItem transaction.");
         }
 
-        VerifyEditableOperationAllowed(nameof(CancelNew), allowActiveTransaction: true);
+        if (!_publishingSynchronizedPendingAddition || !IsPublishingWithoutRefreshDeferral)
+        {
+            VerifyEditableOperationAllowed(nameof(CancelNew), allowActiveTransaction: true);
+        }
+
         if (!IsAddingNew)
         {
             return;
@@ -302,9 +337,23 @@ public partial class ListCollectionView : CollectionView, IComparer, IEditableCo
 
         var item = _currentAddItem;
         var identity = _newItemIdentity;
+        var oldPosition = CurrentPosition;
+        var wasCurrent = IsCurrentOccurrence(identity);
+        if (CanCancelSynchronizedNew())
+        {
+            CancelSynchronizedNew(item, identity, oldPosition, ReferenceEquals(CurrentItem, item));
+            return;
+        }
+
         SetAddItem(false, null);
         (item as IEditableObject)?.CancelEdit();
         (item as ISupportInitialize)?.EndInit();
+        if (CanCancelGroupedNew())
+        {
+            CancelGroupedNew(item, identity, oldPosition, wasCurrent);
+            return;
+        }
+
         RemoveSourceOccurrence(identity);
     }
 
@@ -383,6 +432,12 @@ public partial class ListCollectionView : CollectionView, IComparer, IEditableCo
         var item = _currentEditItem;
         SetEditItem(null);
         (item as IEditableObject)?.EndEdit();
+        if (Groups is not null && Filter is null)
+        {
+            CommitGroupedEdit(item);
+            return;
+        }
+
         RebuildProjectionWithDelta();
     }
 
@@ -428,7 +483,7 @@ public partial class ListCollectionView : CollectionView, IComparer, IEditableCo
     /// <inheritdoc/>
     internal override void PrepareProjectionNotifications()
     {
-        if (!_grouping.Publish())
+        if (!PublishGrouping())
         {
             return;
         }
@@ -488,54 +543,13 @@ public partial class ListCollectionView : CollectionView, IComparer, IEditableCo
         return -1;
     }
 
-    /// <summary>Gets a projected item.</summary>
+    /// <summary>Gets a projected item, including transient grouped states.</summary>
     /// <param name="index">The index.</param>
     /// <returns>The item.</returns>
-    protected object InternalItemAt(int index) => _viewEntries[index].Item;
+    protected object InternalItemAt(int index) => _grouping?.IsLiveReadActive == true ? LiveGroupItemAt(index) : _viewEntries[index].Item;
 
     /// <inheritdoc/>
     protected override IEnumerator GetEnumerator() => InternalGetEnumerator();
-
-    /// <inheritdoc/>
-    protected override void ProcessCollectionChanged(NotifyCollectionChangedEventArgs args)
-    {
-        ArgumentNullException.ThrowIfNull(args);
-        if (!TryPrepareSourceChange(args))
-        {
-            return;
-        }
-
-        var version = _projection.Version;
-        if (_awaitingNewItem && args.Action == NotifyCollectionChangedAction.Add)
-        {
-            _newItemIdentity = ResolveAddedIdentity(args);
-            _awaitingNewItem = false;
-        }
-
-        ReconcileAddTransactionAfterSourceChange(args);
-        if (!IsSourceVersionCurrent(version))
-        {
-            return;
-        }
-
-        if (IsRefreshDeferred)
-        {
-            RefreshOrDefer();
-            return;
-        }
-
-        var oldEntries = _viewEntries;
-        var newEntries = CreateProjection(args.Action != NotifyCollectionChangedAction.Reset);
-        if (!IsSourceVersionCurrent(version))
-        {
-            return;
-        }
-
-        NotifyCollectionChangedEventArgs change = args.Action == NotifyCollectionChangedAction.Reset
-            ? new(NotifyCollectionChangedAction.Reset)
-            : CollectionViewProjectionChange.Describe(oldEntries, newEntries);
-        PublishEntries(oldEntries, newEntries, change);
-    }
 
     /// <inheritdoc/>
     protected override void RefreshOverride()
@@ -548,6 +562,12 @@ public partial class ListCollectionView : CollectionView, IComparer, IEditableCo
 
         _projection.Reset(source);
         RebuildProjection(new(NotifyCollectionChangedAction.Reset), true);
+        if (_liveModes == LiveModes.None)
+        {
+            return;
+        }
+
+        SyncLiveObservers();
     }
 
     /// <inheritdoc/>
@@ -923,36 +943,6 @@ public partial class ListCollectionView : CollectionView, IComparer, IEditableCo
         }
     }
 
-    /// <summary>Publishes changes to the active add transaction.</summary>
-    /// <param name="active">Whether the transaction is active.</param>
-    /// <param name="item">The active item.</param>
-    private void SetAddItem(bool active, object item)
-    {
-        _isAddingNew = active;
-        _currentAddItem = item;
-        OnPropertyChanged(new(nameof(CurrentAddItem)));
-        OnPropertyChanged(new(nameof(IsAddingNew)));
-        OnPropertyChanged(new(nameof(CanRemove)));
-    }
-
-    /// <summary>Publishes changes to the active edit transaction.</summary>
-    /// <param name="item">The active item, or null to end the transaction.</param>
-    private void SetEditItem(object item)
-    {
-        if (ItemsEqual(item, _currentEditItem))
-        {
-            return;
-        }
-
-        _currentEditItem = item;
-        OnPropertyChanged(new(nameof(CurrentEditItem)));
-        OnPropertyChanged(new(nameof(IsEditingItem)));
-        OnPropertyChanged(new(nameof(CanCancelEdit)));
-        OnPropertyChanged(new(nameof(CanAddNew)));
-        OnPropertyChanged(new(nameof(CanAddNewItem)));
-        OnPropertyChanged(new(nameof(CanRemove)));
-    }
-
     /// <summary>Finds the constructor WPF uses for parameterless AddNew.</summary>
     /// <returns>The public parameterless constructor, or null.</returns>
     private ConstructorInfo ResolveItemConstructor()
@@ -1098,8 +1088,15 @@ public partial class ListCollectionView : CollectionView, IComparer, IEditableCo
                     return;
                 }
 
+                var removedItem = _sourceList[sourceIndex];
+                var version = _projection.Version;
                 _sourceList.RemoveAt(sourceIndex);
                 if (_sourceList is INotifyCollectionChanged)
+                {
+                    return;
+                }
+
+                if (TryPublishSilentGroupedCancellation(identity, removedItem, sourceIndex, version))
                 {
                     return;
                 }
@@ -1269,17 +1266,27 @@ public partial class ListCollectionView : CollectionView, IComparer, IEditableCo
     /// <param name="newEntries">The new occurrences.</param>
     /// <param name="change">The projected collection change.</param>
     /// <param name="refreshCurrency">Whether refresh requires an unconditional currency cycle.</param>
+    /// <param name="preserveCurrency">Whether pending-item currency remains unchanged for this source addition.</param>
     private void PublishEntries(
         List<CollectionViewProjection.Entry> oldEntries,
         List<CollectionViewProjection.Entry> newEntries,
         NotifyCollectionChangedEventArgs change,
-        bool refreshCurrency = false)
+        bool refreshCurrency = false,
+        bool preserveCurrency = false)
     {
         var preferred = FindCurrentOccurrence(oldEntries, newEntries);
         var newItems = CollectionViewProjectionChange.CreateItemList(newEntries);
-        _viewEntries = newEntries;
-        _viewItems = newItems;
-        PublishProjection(newItems, preferred, change, refreshCurrency);
+        PublishProjection(
+            newItems,
+            preferred,
+            change,
+            refreshCurrency,
+            () =>
+            {
+                _viewEntries = newEntries;
+                _viewItems = newItems;
+            },
+            preserveCurrency);
     }
 
     /// <summary>Finds the new position of the current occurrence.</summary>

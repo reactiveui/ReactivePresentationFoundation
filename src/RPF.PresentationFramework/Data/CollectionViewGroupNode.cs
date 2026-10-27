@@ -54,6 +54,31 @@ internal sealed class CollectionViewGroupNode(object name) : CollectionViewGroup
         }
     }
 
+    /// <summary>Sets the descendant leaf count independently of item mutations.</summary>
+    /// <param name="itemCount">The descendant leaf count to publish.</param>
+    /// <remarks>Every call raises the count notification, even when the value is unchanged.</remarks>
+    internal void SetItemCount(int itemCount) => ProtectedItemCount = itemCount;
+
+    /// <summary>Inserts a leaf occurrence or child group at the specified position.</summary>
+    /// <param name="index">The insertion position.</param>
+    /// <param name="item">The leaf or child group to insert.</param>
+    /// <remarks>The caller is responsible for updating the descendant leaf count.</remarks>
+    internal void InsertItem(int index, object item) => ProtectedItems.Insert(index, item);
+
+    /// <summary>Removes a leaf occurrence or child group at the specified position.</summary>
+    /// <param name="index">The position of the occurrence to remove.</param>
+    /// <remarks>The caller is responsible for updating the descendant leaf count.</remarks>
+    internal void RemoveItemAt(int index) => ProtectedItems.RemoveAt(index);
+
+    /// <summary>Moves a leaf occurrence or child group between positions.</summary>
+    /// <param name="oldIndex">The position of the occurrence to move.</param>
+    /// <param name="newIndex">The destination position.</param>
+    internal void MoveItem(int oldIndex, int newIndex) => ProtectedItems.Move(oldIndex, newIndex);
+
+    /// <summary>Clears all items and raises a reset notification.</summary>
+    /// <remarks>The caller is responsible for updating the descendant leaf count.</remarks>
+    internal void ClearItems() => ProtectedItems.Clear();
+
     /// <summary>Applies the prepared group contents while retaining collection identity.</summary>
     /// <param name="isBottomLevel">Whether the items are leaves.</param>
     /// <param name="itemCount">The descendant leaf count.</param>

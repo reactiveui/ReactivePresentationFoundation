@@ -115,6 +115,12 @@ public partial class CollectionView
             return;
         }
 
+        if (CheckAccess() && IsExpectedSynchronousSourceChange(args))
+        {
+            ProcessCollectionChanged(args);
+            return;
+        }
+
         PostChange(args);
     }
 
@@ -160,6 +166,11 @@ public partial class CollectionView
             FinishChangeProcessing(batch);
         }
     }
+
+    /// <summary>Identifies an expected owner-thread notification from a scoped source transaction.</summary>
+    /// <param name="args">The source notification.</param>
+    /// <returns>Whether this exact notification must complete the active source transaction inline.</returns>
+    private protected virtual bool IsExpectedSynchronousSourceChange(NotifyCollectionChangedEventArgs args) => false;
 
     /// <summary>Revokes snapshots captured before a synchronization-policy change.</summary>
     private void InvalidateSourceSnapshots()

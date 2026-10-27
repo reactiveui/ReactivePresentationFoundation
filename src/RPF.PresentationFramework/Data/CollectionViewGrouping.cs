@@ -11,7 +11,7 @@ namespace System.Windows.Data;
 
 /// <summary>Composes group construction, descriptor observation and observable hierarchy updates.</summary>
 #nullable disable annotations
-internal sealed class CollectionViewGrouping
+internal sealed partial class CollectionViewGrouping
 {
     /// <summary>Stores the owning view's refresh callback.</summary>
     private readonly Action _invalidate;
@@ -31,6 +31,21 @@ internal sealed class CollectionViewGrouping
     /// <summary>Stores the prepared hierarchy until flat projection state has been installed.</summary>
     private Node _pendingRoot;
 
+    /// <summary>Stores accepted filtered and sorted occurrences before grouping expands them.</summary>
+    private List<CollectionViewProjection.Entry> _backbone = [];
+
+    /// <summary>Stores the backbone corresponding to the prepared hierarchy.</summary>
+    private List<CollectionViewProjection.Entry> _pendingBackbone;
+
+    /// <summary>Tracks changes to the published hierarchy or its configuration.</summary>
+    private long _generation;
+
+    /// <summary>Stores the per-parent description selector.</summary>
+    private GroupDescriptionSelectorCallback _selector;
+
+    /// <summary>Stores the number of special root items before named groups.</summary>
+    private int _leadingSpecialCount;
+
     /// <summary>Initializes a new instance of the <see cref="CollectionViewGrouping"/> class.</summary>
     /// <param name="invalidate">Requests a refresh of the owning view.</param>
     internal CollectionViewGrouping(Action invalidate)
@@ -48,7 +63,21 @@ internal sealed class CollectionViewGrouping
     internal ReadOnlyObservableCollection<object> Groups => _root?.Description is null ? null : _readOnlyGroups;
 
     /// <summary>Gets or sets the per-parent description selector.</summary>
-    internal GroupDescriptionSelectorCallback Selector { get; set; }
+    internal GroupDescriptionSelectorCallback Selector
+    {
+        get => _selector;
+        set
+        {
+            _selector = value;
+            _generation++;
+        }
+    }
+
+    /// <summary>Gets the hierarchy and configuration generation.</summary>
+    internal long Generation => _generation;
+
+    /// <summary>Gets the filtered and sorted occurrences underlying the published groups.</summary>
+    internal IReadOnlyList<CollectionViewProjection.Entry> Backbone => _backbone;
 
     /// <summary>Builds a hierarchy and returns its flat leaf appearances.</summary>
     /// <param name="entries">The filtered and sorted source occurrences.</param>
@@ -57,6 +86,7 @@ internal sealed class CollectionViewGrouping
     /// <returns>The flattened leaf appearances.</returns>
     internal List<CollectionViewProjection.Entry> Build(List<CollectionViewProjection.Entry> entries, CultureInfo culture, bool preserveGroupOrder)
     {
+        var backbone = new List<CollectionViewProjection.Entry>(entries);
         HashSet<GroupDescription> descriptions = [with(comparer: ReferenceEqualityComparer.Instance), .. Descriptions];
         var root = CreateNode(null, 0, true, descriptions);
         foreach (var entry in entries)
@@ -80,27 +110,46 @@ internal sealed class CollectionViewGrouping
         Flatten(root, flattened);
         ObserveDescriptions(descriptions);
         _pendingRoot = root;
+        _pendingBackbone = backbone;
         return flattened;
     }
 
     /// <summary>Publishes the prepared hierarchy after the view's flat projection is current.</summary>
+    /// <param name="leading">Special root items before named groups.</param>
+    /// <param name="trailing">Special root items after named groups.</param>
     /// <returns>Whether grouping became active or inactive.</returns>
-    internal bool Publish()
+    internal bool Publish(IReadOnlyList<object> leading, IReadOnlyList<object> trailing)
     {
         var wasGrouping = _root?.Description is not null;
         var next = _pendingRoot;
+        var backbone = _pendingBackbone;
         _pendingRoot = null;
+        _pendingBackbone = null;
         if (next is null)
         {
             return false;
         }
 
+        _generation++;
+        _backbone = backbone;
         ReconcileNodes(_root, next);
         _root = next;
-        var roots = new List<object>(next.Children.Count);
+        var isGrouping = next.Description is not null;
+        _leadingSpecialCount = isGrouping ? leading.Count : 0;
+        var roots = new List<object>(next.Children.Count + (isGrouping ? leading.Count + trailing.Count : 0));
+        if (isGrouping)
+        {
+            roots.AddRange(leading);
+        }
+
         foreach (var child in next.Children)
         {
             roots.Add(child.Group);
+        }
+
+        if (isGrouping)
+        {
+            roots.AddRange(trailing);
         }
 
         CollectionViewGroupNode.Synchronize(_groups, roots);
@@ -192,7 +241,7 @@ internal sealed class CollectionViewGrouping
     {
         if (node.Description is null)
         {
-            return node.Entries.Count == 0 ? int.MaxValue : positions[node.Entries[0].Identity];
+            return node.Entries.Count == 0 ? int.MaxValue : positions.GetValueOrDefault(node.Entries[0].Identity, int.MaxValue);
         }
 
         if (node.Description.GroupNames.Count != 0)
@@ -387,10 +436,11 @@ internal sealed class CollectionViewGrouping
     /// <param name="level">The description level.</param>
     /// <param name="isRoot">Whether the node is the hidden root.</param>
     /// <param name="descriptions">The descriptions used by this hierarchy.</param>
+    /// <param name="isExplicit">Whether this node comes from the parent's explicit group names.</param>
     /// <returns>The initialized node.</returns>
-    private Node CreateNode(object name, int level, bool isRoot, HashSet<GroupDescription> descriptions)
+    private Node CreateNode(object name, int level, bool isRoot, HashSet<GroupDescription> descriptions, bool isExplicit = false)
     {
-        var node = new Node(new(name));
+        var node = new Node(new(name)) { IsExplicit = isExplicit };
         node.Description = Selector?.Invoke(isRoot ? null : node.Group, level)
             ?? (level < Descriptions.Count ? Descriptions[level] : null);
         if (node.Description is null)
@@ -401,7 +451,7 @@ internal sealed class CollectionViewGrouping
         _ = descriptions.Add(node.Description);
         foreach (var explicitName in node.Description.GroupNames)
         {
-            node.Children.Add(CreateNode(explicitName, level + 1, false, descriptions));
+            node.Children.Add(CreateNode(explicitName, level + 1, false, descriptions, true));
         }
 
         return node;
@@ -497,6 +547,7 @@ internal sealed class CollectionViewGrouping
     {
         _ = sender;
         _ = args;
+        _generation++;
         _invalidate();
     }
 
@@ -539,6 +590,7 @@ internal sealed class CollectionViewGrouping
             _ = args;
             if (_owner.TryGetTarget(out var owner))
             {
+                owner._generation++;
                 owner._invalidate();
                 return;
             }
@@ -556,6 +608,9 @@ internal sealed class CollectionViewGrouping
 
         /// <summary>Gets or sets the description that divides this group.</summary>
         internal GroupDescription Description { get; set; }
+
+        /// <summary>Gets or sets whether the parent declared this group explicitly.</summary>
+        internal bool IsExplicit { get; set; }
 
         /// <summary>Gets the ordered child groups.</summary>
         internal List<Node> Children { get; } = [];
