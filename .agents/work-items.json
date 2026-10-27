@@ -255,12 +255,12 @@
         "schema/browser-base-api.cs.template"
       ],
       "lastCheckpoint": {
-        "commit": "cd011c3bbf6860ba2f17e5fb7207289f784677ce",
-        "summary": "Implemented native ListCollectionView IItemProperties and actual owner metadata forwarding.",
-        "tests": "Release bothTFMs0warnings0errors; each PF6122pass/6124total with retained symlinkprivilegefail1/dialogskip1. Eight new TUnit cases. MTP metadatafile26/26lines no missedcoverage branchrate1. Native59 selected behavior rows exact in order bothTFMs SHA2563011D275C70825CA95CF8A9CB9153778E25A1103C028D33675A0F401838B4D58. Native custom/list/runtime descriptors, filteredempty/deferred guards, source mutation and identity verified; no new suppressions.",
-        "nextActions": "Implement real ListCollectionView live sorting/filtering/grouping and native setting/event timing; final annotation metadata audit; cached-local-view notification/currency differences and unshaped non-notifying view behavior; full WPF/nativeAOT goal remains incomplete.",
-        "recordedUtc": "2026-10-27T19:18:18.4885127\u002B00:00",
-        "owner": "codex-itemprops345-20261027"
+        "commit": "42a8a331e862f1e3db48a5b51309d1e2cf64e571",
+        "summary": "Captured native live sorting filtering grouping and disabled-mode isolation controls before real implementation.",
+        "tests": "Independent isolated native C# Release build0warnings0errors; WindowsDesktop net10/net11 124 behavior rows match in order SHA256B7C8578AD259799D2B9E250F1050A33657855C1A78132F7CC98E64C67254EDB8. Native traces include dispatcher delay, events, duplicates, list/nullable semantics and disabled-mode isolation. No RPF implementation or TUnit execution yet; eight draft tests remain uncommitted.",
+        "nextActions": "Implement real ListCollectionView live shaping with per-mode dirty occurrence state; use native346 and WPF source to preserve disabled-mode isolation, filtered-out watches, duplicate occurrence ordering, dispatcher/event/currency semantics, nested paths, weak lifetime, reentrancy and edit transactions. Compile and run draft TUnit/MTP tests and native/RPF probes on bothTFMs; continue complete WPF/nativeAOT parity.",
+        "recordedUtc": "2026-10-27T21:51:35.9590272\u002B00:00",
+        "owner": "codex-live346-20261027"
       }
     },
     {
