@@ -69,7 +69,12 @@ public partial class ItemsControl : Control
         AddChildVisual(_itemsHost);
     }
 
+#nullable disable annotations
+
     /// <summary>Gets the displayed item collection, including items from the assigned source.</summary>
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Content)]
+    [Bindable(true)]
+    [CustomCategory("Content")]
     public ItemCollection Items { get; }
 
     /// <summary>Gets whether the current item collection contains any items.</summary>
@@ -78,9 +83,12 @@ public partial class ItemsControl : Control
     public bool HasItems => (bool)GetValue(HasItemsProperty)!;
 
     /// <summary>Gets or sets the collection to display.</summary>
-    public IEnumerable? ItemsSource
+    [Bindable(true)]
+    [CustomCategory("Content")]
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+    public IEnumerable ItemsSource
     {
-        get => Items.IsReadOnly ? Items.SourceCollection : null;
+        get => Items.ItemsSource;
         set
         {
             if (value is null)
@@ -93,6 +101,8 @@ public partial class ItemsControl : Control
             }
         }
     }
+
+#nullable restore annotations
 
     /// <summary>Gets or sets the template used for each item.</summary>
     public DataTemplate? ItemTemplate { get => (DataTemplate?)GetValue(ItemTemplateProperty); set => SetValue(ItemTemplateProperty, value); }

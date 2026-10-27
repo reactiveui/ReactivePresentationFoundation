@@ -1,19 +1,27 @@
-# ItemsControl item-property metadata (metadata330)
+# ItemsControl item-property metadata (metadata330, completed in metadata332)
 
-Native WPF net10/net11 reflection confirms that Items is getter-only ItemCollection, with Bindable(true), DesignerSerializationVisibility(Content), and internal System.Windows.CustomCategoryAttribute("Content"). ItemsSource has public get/set IEnumerable, Bindable(true), DesignerSerializationVisibility(Hidden), and the same custom category. Both reference contracts have oblivious nullable metadata.
+Native WPF reflection confirms that Items is getter-only ItemCollection, with Bindable(true), DesignerSerializationVisibility(Content), and internal System.Windows.CustomCategoryAttribute("Content"). ItemsSource has public get/set IEnumerable, Bindable(true), DesignerSerializationVisibility(Hidden), and the same custom category. Both reference contracts have oblivious nullable metadata. RPF now carries these property declarations.
 
-The custom category type is internal sealed, derives from CategoryAttribute, has an internal string constructor named name, and overrides protected virtual GetLocalizedString. Native localization returns the content category only for the exact Content selector and the navigation category otherwise. The probe includes all 13 satellite cultures present in both native runtime installations. Its complete 31-row outputs match across net10/net11; SHA256 of the recorded UTF-8 output is E7B5FDEC7299EB1A1E5019F454B2447F045DBA65C4B30218882D3E8E7354F137 before Git line-ending normalization.
+The internal sealed custom category type derives from CategoryAttribute and retains an internal string constructor named name and a protected localization override. Its C# implementation follows UI-culture parents and supplies the content/navigation labels captured from all 13 native satellite cultures. The native selector chooses content only for the exact Content key and navigation otherwise.
 
-NativeProbe.csproj was built Release with SDK11.0.100-rc.3.26522.148, zero warnings/errors; native net10 ran with the installed dotnet10 runtime and native net11 with the isolated RC3 runtime. No desktop window was shown. Native.csproj is the reproducible project copy; Rpf.csproj records checkout-specific reference paths for the later comparison. Use separate output/intermediate paths.
+The original audit mislabeled constructor enum value0 as Visible. Typed native reflection confirms Hidden; the source and TUnit cases were corrected before production acceptance. The original captured native primitive rows were correct.
 
-## Pending implementation
+## Same-source comparison
 
-A C# property metadata patch, internal category implementation with culture-parent fallback, and six TUnit cases are prepared in the working tree. They are not yet accepted or committed as production changes. The build rejects the native ItemsSource null-returning oblivious signature with SST2306. Returning an empty collection would break captured native behavior; a property-scoped documented suppression was requested under repository AGENTS.md and is pending. No suppression has been added. The last accepted implementation is owner329 (0aeecd362c03f655271bf01a8b7f1af04fee7b66), whose seven-module matrix is recorded separately.
+The same checked-in Program.cs was compiled against Windows WPF and RPF for net10/net11. All four 31-row outputs match; original UTF-8 SHA256 before Git normalization is E7B5FDEC7299EB1A1E5019F454B2447F045DBA65C4B30218882D3E8E7354F137. Rows cover property CLR accessors, nullable states, designer/bindable/category attributes, custom category type/constructor/override and all 13 installed satellite labels. This is a scoped property metadata comparison, not a complete ItemsControl API audit.
 
-After the decision, finish the actual dual-target build, same-source RPF comparison and TUnit/MTP validation before committing the metadata implementation. This receipt currently provides native evidence only and does not claim RPF metadata parity.
+Native and RPF probes build Release with SDK11.0.100-rc.3.26522.148, zero warnings/errors. Native net10 uses the installed dotnet10 runtime and native net11 uses the isolated RC3 runtime. No desktop window was shown. Rpf.csproj records checkout-specific references; use separate output/intermediate paths when replaying.
 
-## Lifecycle audit follow-up
+## Analyzer resolution
 
-The independent read-only audit confirms that composed-host false/true transitions clear children without dirtying ItemsControl. Clean controls then skip refresh; native host328 requires lazy Children-triggered regeneration, including retained collection identity. A next patch must handle recursion/factory exceptions and preserve native disable-during-preparation continuation. Group retirement discards registered GroupItem owners in current source, but its exact native contract still requires a dedicated probe.
+SST2306 initially rejected the literal null branch in the oblivious ItemsSource wrapper. A suppression was requested but never added. The implementation now follows native delegation: ItemsControl.ItemsSource returns ItemCollection.ItemsSource, which exposes the stored applied source directly. This preserves null and rejected-source behavior, avoids reconstructing the applied source through SourceCollection/IsReadOnly, and compiles with all analyzers enabled. The pending suppression decision is no longer required.
 
-Interpretation correction: the original native row records constructor argument 0 for ItemsSource serialization visibility. Typed native reflection confirms that 0 is Hidden; the initial audit mislabeled it Visible. The pending implementation and tests now use Hidden. The captured primitive native output itself was correct.
+## Verification
+
+Fresh actual net10/net11 Presentation Release builds have zero warnings/errors, preserving nearest project props via CustomAfterMicrosoftCommonProps=C:/Temp/rpf-owner329-portable-after.props. TUnit DLLs run with --coverage --coverage-output-format cobertura --report-trx and dedicated C:/Temp/rpf-metadata332-* results.
+
+Each target:6063 passed, retained Windows symlink privilege failure1 and expected native-dialog skip1. All six new metadata/culture cases pass; existing source rejection and retry cases remain intact. MTP inspected CustomCategoryAttribute coverage:14/25 lines and31/65 branches; the complete satellite labels are additionally exercised by the passing same-source comparison. No full-coverage claim is made. The previous HasItems increment's Skia408/SDK855 consumer gates passed both targets; this metadata-only increment reran Presentation and the native/RPF probes.
+
+## Remaining work
+
+The hasitems331 receipt retains native/RPF reentrant presence and local direct-insert/filter gaps. Full ItemCollection base/API/interface/notification ordering, binding-null source mode, ItemsControl lazy collection/accessor internals and remaining property metadata still need work. Generated-host reenable/retirement/public generator APIs, Control visual-state support, node-first tree walks, unattached initialization, other platform and native AOT cohorts remain incomplete. This increment does not establish full WPF parity.

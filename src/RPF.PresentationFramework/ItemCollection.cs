@@ -129,6 +129,9 @@ public sealed class ItemCollection : ObservableCollection<object?>, ICollectionV
     /// <summary>Gets the view currently projected by this collection.</summary>
     internal ICollectionView? CollectionView => _view;
 
+    /// <summary>Gets the applied external source independently of the public collection-view source identity.</summary>
+    internal IEnumerable? ItemsSource => _source;
+
     /// <summary>Gets the collection view that owns projection and currency state.</summary>
     private ICollectionView ActiveCollectionView => _source is null
         ? EnsureLocalView()
