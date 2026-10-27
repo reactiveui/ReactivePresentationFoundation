@@ -258,11 +258,11 @@
         "schema/browser-base-api.cs.template"
       ],
       "lastCheckpoint": {
-        "commit": "42a8a331e862f1e3db48a5b51309d1e2cf64e571",
-        "summary": "Captured native live sorting filtering grouping and disabled-mode isolation controls before real implementation.",
-        "tests": "Independent isolated native C# Release build0warnings0errors; WindowsDesktop net10/net11 124 behavior rows match in order SHA256B7C8578AD259799D2B9E250F1050A33657855C1A78132F7CC98E64C67254EDB8. Native traces include dispatcher delay, events, duplicates, list/nullable semantics and disabled-mode isolation. No RPF implementation or TUnit execution yet; eight draft tests remain uncommitted.",
-        "nextActions": "Implement real ListCollectionView live shaping with per-mode dirty occurrence state; use native346 and WPF source to preserve disabled-mode isolation, filtered-out watches, duplicate occurrence ordering, dispatcher/event/currency semantics, nested paths, weak lifetime, reentrancy and edit transactions. Compile and run draft TUnit/MTP tests and native/RPF probes on bothTFMs; continue complete WPF/nativeAOT parity.",
-        "recordedUtc": "2026-10-27T21:51:35.9590272\u002B00:00",
+        "commit": "f7b7a3b51e182143a82dc110adbec92578fb9fbe",
+        "summary": "Captured native live-group intermediate callback states and began occurrence-specific engine WIP.",
+        "tests": "Isolated native C# Release build0warnings0errors; four scenarios snapshots and passive event traces exactly match net10/net11. Snapshot SHA2562F4181302E64C646C6159AF483D339F5C225BA56B85284D93210D9E3D75DA06B; passive SHA2562F7803DC6CF1D61470F756AA99BCCAE1CA335071E9A70A24DCC5833C8F3E9A9A. Passive event order equals snapshot trace. Live engine partials and eight TUnit cases remain uncommitted, not validated; WIP build2 failed analyzer diagnostics.",
+        "nextActions": "Complete and validate observer lifecycle, sort/filter incremental mode isolation, and occurrence-aware grouping plan with native transient callback/event/currency semantics; eliminate WIP build diagnostics without unrelated suppressions. Run TUnit/MTP and native comparisons bothTFMs before any implementation commit; continue full WPF parity.",
+        "recordedUtc": "2026-10-27T21:59:40.3052691\u002B00:00",
         "owner": "codex-live346-20261027"
       }
     },
