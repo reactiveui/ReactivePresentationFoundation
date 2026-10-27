@@ -11,7 +11,7 @@ public sealed partial class DependencyProperty
 #nullable disable annotations
     public static readonly object UnsetValue
 #nullable restore annotations
-        = new();
+        = new UnsetValueSentinel();
 
     /// <summary>Retains successful registrations for immutable metadata-default snapshots.</summary>
     private static readonly List<DependencyProperty> RegisteredProperties = [];
@@ -584,5 +584,12 @@ public sealed partial class DependencyProperty
         }
 
         System.ComponentModel.DependencyPropertyDescriptor.ClearCache();
+    }
+
+    /// <summary>Retains missing-value identity with the native diagnostic name.</summary>
+    private sealed class UnsetValueSentinel
+    {
+        /// <inheritdoc/>
+        public override string ToString() => "{DependencyProperty.UnsetValue}";
     }
 }
