@@ -253,11 +253,11 @@
         "schema/browser-base-api.cs.template"
       ],
       "lastCheckpoint": {
-        "commit": "fd195999e17b19efc87382fb78c5e1723656ed42",
-        "summary": "Migrated ItemCollection to canonical CollectionView contract with composed storage, native slots/names and capable-view delegation.",
-        "tests": "Release PF/Skia net10/net11 build0warnings0errors. Each PF6114pass of6116 with retained symlinkprivilegefail1/native-dialogskip1; Skia408pass. Thirteen new TUnit cases; MTP CopyTo12/14lines80percentbranches and live-shaping missed coverage reviewed. Native CopyTo9rows exact; twelve currency335/presence336/unset337/reentrant338/refresh339clean\u002Bfailure replays exact. Structural declared signatures/base/interfaces native; inherited parameter gaps and LCV capabilities explicitly partial.",
-        "nextActions": "Correct inherited CollectionView OnPropertyChanged/SetCurrent parameter names and replay API; compare annotation metadata; implement real ListCollectionView live sorting/filtering/grouping and item properties; resolve cached-local-view/property/currency notification differences; continue full WPF/nativeAOT parity.",
-        "recordedUtc": "2026-10-27T19:00:29.2579503\u002B00:00",
+        "commit": "cadccac56f5549027b4c0d2f532c27f0bae97026",
+        "summary": "Matched inherited CollectionView parameter contracts and merged upstream TUnit1.76.28 without rewriting history.",
+        "tests": "Release PF/Skia bothTFMs0warnings0errors; each PF6114pass/6116 total with retained symlinkprivilegefail1/dialogskip1,Skia408pass. Native API structural fixture no missing/changed declared/inherited signatures; permitted extra IsRefreshDeferred only. Snapshot SHA256BD0D09D00CAFC8CE40301449DCE7394C81B2CD546E716298044DDD3423FF70E3 both. MTP final file coverage inspected; method lookup did not resolve.",
+        "nextActions": "Implement ListCollectionView IItemProperties from native345 C# control; real live sorting/filtering/grouping; final annotation metadata audit; cached-local-view and notification differences; broader WPF/nativeAOT parity remains incomplete.",
+        "recordedUtc": "2026-10-27T19:04:44.2858022\u002B00:00",
         "owner": "codex-api341-resume-20261027"
       }
     },
