@@ -260,11 +260,11 @@
         "schema/browser-base-api.cs.template"
       ],
       "lastCheckpoint": {
-        "commit": "24162c4d8eb32b39fe6a553c6d2d7c6fccf9e31f",
-        "summary": "Recorded native synchronized cancellation callback traces.",
-        "tests": "Native WPF .NET 10 and .NET 11 trace bodies agree and independently replayed; native TUnit direct/queued cases pass 2/2 each. RPF draft strict build passes; those two reentry tests currently fail on each runtime.",
-        "nextActions": "Finish scoped reentrant cancellation, filtered grouped transaction transitions, persistent large-list sorting, regression suites and remaining WPF parity.",
-        "recordedUtc": "2026-10-27T23:26:36.4640073\u002B00:00",
+        "commit": "b9c6d72785bf7de91b9dacc7fdcc30680e192065",
+        "summary": "Recorded native pending-item indices and ungrouped reentrant sorting.",
+        "tests": "Native WPF .NET 10 and 11 traces agree; grouped offset tests pass native 2/2 each. Earlier strict draft build succeeded and full presentation suites each had 6212 passes, one symlink privilege failure, one skip; new offset and ungrouped fixes require validation.",
+        "nextActions": "Finish ungrouped reentrant sorting and pending offset tests, filtered grouped transactions and persistent large-list ordering; review, test and commit production increments before remaining API work.",
+        "recordedUtc": "2026-10-27T23:37:29.6239953\u002B00:00",
         "owner": "codex-live346-20261027"
       }
     },
