@@ -242,12 +242,12 @@
         "scripts/DashboardRichTextProbe.cs"
       ],
       "lastCheckpoint": {
-        "commit": "9ffe3f5d736b492217a3a0db2c14c89f264df4ff",
-        "summary": "Host328 native IsItemsHost API/standalone designation and metadata, preserved cachedmanual semantics, dedicated internal collection mutation cores; native owned50row failure/lifecycle controls pinned. Actual generator integration remains incomplete.",
-        "tests": "Fresh Release PF buildbothTFMs0warnings/errors. FullTUnit6029pass each, existingWindows symlinkprivilegefailure1/dialogskip1 each;7newhosttests pass. Same-source12rowsnative/RPFmatchbothTFMs SHA256D511C4C6A20972C3EC946EA89C9EB56AF7971BE5978B233DEF2BE2D17366739E. MTPPanel.ItemsHost0missed,UIcc14missed. Nativeowned50rowsagree10/11. Receipt host328/README.md.",
-        "nextActions": "Implement exact GetItemsOwner provenance and actual owner/generator connection; switch existing generator writes to internal cores only when correct ownership/lifecycle integrated. Preserve native precached clear/nullLogical collection, connected factoryfailure noimmediateretry, off/on retainedcollection and continuationafterpreparedisable. Cover group/tab/popup/template. Freshwalk328 stillsixordering/failuremismatches plusunparentedlayoutinit; fixnodefirstwalker/firsterror andinitialization withnativecontrols. Metadata callback/defaultisolation andstrictNativeAOTdiagnostics330 remain; retainenvironmentfailures andfullgoal.",
-        "recordedUtc": "2026-10-27T08:01:36.9747761\u002B00:00",
-        "owner": "codex-host328b-20261027"
+        "commit": "0aeecd362c03f655271bf01a8b7f1af04fee7b66",
+        "summary": "Owner329: native item ownership/source transitions and composed host guard",
+        "tests": "Fresh Release builds zero warnings/errors on actual net10/net11 targets via CustomAfterMicrosoftCommonProps; each TFM Presentation6049 pass/known symlink privilege fail1/dialogskip1; WindowsBase1094 Media119 Platform120 Skia408 Sdk855 pass; Linux.AtSpi42pass/4Windows skips. Twenty new TUnit cases per TFM; native/RPF24rows identical both targets. MTP missed coverage owner1line/1partial, panel4lines/2partial, ItemCollection63lines/26partials. Receipt owner329 records hashes and stale-output correction.",
+        "nextActions": "Implement full direct-template/presenter generator lifecycle, streaming add-before-prepare, reenable regeneration and group retirement; native ItemCollection base/interface/event ordering and binding-null source mode; remaining ItemsControl attributes/nullability; node-first inheritance/exception walks and unattached initialization; wider API/platform/nativeAOT parity.",
+        "recordedUtc": "2026-10-27T09:14:24.7255944\u002B00:00",
+        "owner": "codex-owner329b-20261027"
       }
     },
     {
