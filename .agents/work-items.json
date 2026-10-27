@@ -260,11 +260,11 @@
         "schema/browser-base-api.cs.template"
       ],
       "lastCheckpoint": {
-        "commit": "b9c6d72785bf7de91b9dacc7fdcc30680e192065",
-        "summary": "Recorded native pending-item indices and ungrouped reentrant sorting.",
-        "tests": "Native WPF .NET 10 and 11 traces agree; grouped offset tests pass native 2/2 each. Earlier strict draft build succeeded and full presentation suites each had 6212 passes, one symlink privilege failure, one skip; new offset and ungrouped fixes require validation.",
-        "nextActions": "Finish ungrouped reentrant sorting and pending offset tests, filtered grouped transactions and persistent large-list ordering; review, test and commit production increments before remaining API work.",
-        "recordedUtc": "2026-10-27T23:37:29.6239953\u002B00:00",
+        "commit": "677ddf82038ba9a4fec41f7497994392879d41d4",
+        "summary": "Added incremental live shaping and scoped synchronized cancellation with native-backed regression tests; partial WPF parity.",
+        "tests": "Strict Release build tests/RPF.Presentation.Tests for net10/net11: zero warnings/errors. Native and RPF focused grouped/ungrouped sort, offset, source and transaction TUnit cohorts pass on both; full presentation suite each 6222 passed, 1 Windows symlink privilege failure and 1 native-dialog skip. MTP inspected focused coverage.",
+        "nextActions": "Implement filtered grouped transactions and queued group debt using 30 native-backed tests; complete persistent large-list sort topology and native dense restoration; verify cancellation duplicate/multi-queued cases and remaining WPF API cohorts.",
+        "recordedUtc": "2026-10-27T23:43:16.1679058\u002B00:00",
         "owner": "codex-live346-20261027"
       }
     },
