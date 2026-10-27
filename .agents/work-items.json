@@ -258,11 +258,11 @@
         "schema/browser-base-api.cs.template"
       ],
       "lastCheckpoint": {
-        "commit": "f7b7a3b51e182143a82dc110adbec92578fb9fbe",
-        "summary": "Captured native live-group intermediate callback states and began occurrence-specific engine WIP.",
-        "tests": "Isolated native C# Release build0warnings0errors; four scenarios snapshots and passive event traces exactly match net10/net11. Snapshot SHA2562F4181302E64C646C6159AF483D339F5C225BA56B85284D93210D9E3D75DA06B; passive SHA2562F7803DC6CF1D61470F756AA99BCCAE1CA335071E9A70A24DCC5833C8F3E9A9A. Passive event order equals snapshot trace. Live engine partials and eight TUnit cases remain uncommitted, not validated; WIP build2 failed analyzer diagnostics.",
-        "nextActions": "Complete and validate observer lifecycle, sort/filter incremental mode isolation, and occurrence-aware grouping plan with native transient callback/event/currency semantics; eliminate WIP build diagnostics without unrelated suppressions. Run TUnit/MTP and native comparisons bothTFMs before any implementation commit; continue full WPF parity.",
-        "recordedUtc": "2026-10-27T21:59:40.3052691\u002B00:00",
+        "commit": "5289d260debcad885fb64a08cfde27ac361391f4",
+        "summary": "Validated eight live-shaping regression tests directly against native WPF and corrected silent live-filter-path rebuild expectation.",
+        "tests": "Native TUnit1.76.28 Release net10/net11 8pass0fail0skip each, zero-warning build. MTP reports no coverage data since native WPF and test assemblies were excluded; no coverage claim. FullRPF live engine/8 draft tests remain uncommitted, unvalidated; initial build2 and build3 reported analyzer diagnostics. Native346/347 controls and current commits retained.",
+        "nextActions": "Finish mode-isolated incremental sort/filter and grouping membership plan/publication; preserve native silent local-array rebuild on live configuration change, callback states/order, dirty generation, dispatcher, nested paths and lifetime. Resolve WIP analyzers without unrelated suppression; compile and run native/RPF TUnit/MTP bothTFMs before implementation commit; full WPF goal remains incomplete.",
+        "recordedUtc": "2026-10-27T22:02:54.5383169\u002B00:00",
         "owner": "codex-live346-20261027"
       }
     },
