@@ -252,11 +252,11 @@
         "schema/browser-base-api.cs.template"
       ],
       "lastCheckpoint": {
-        "commit": "02910197e8c92e32e05b6c65f7ee54b0d2c0fc67",
-        "summary": "Captured native ItemCollection support and CopyTo contracts; canonical migration remains uncommitted pending analyzer naming decision.",
-        "tests": "Isolated C# native probes built with zero warnings/errors and replayed on WindowsDesktop net10/net11: support21 rows SHA2560427AA02A8B9FC643C376A2367B88DFE42F3E9EF9901E8C68527E58F5199FC55; CopyTo9 rows SHA256A41A269BDD079A6F0C599934E6E2B834AB315186512C3EC364F8BEC96A89D32C. Current migration build5 fails only CA1725/SST1318 naming diagnostics on both targets; no migration TUnit tests have run and no suppressions added.",
-        "nextActions": "Resolve pending narrow CA1725/SST1318 suppression choice preserving native parameter names; compile and run TUnit/MTP on both targets; replay structural and behavioral probes; implement real ListCollectionView live shaping and item metadata; reconcile cached local-view behavior; continue full API parity.",
-        "recordedUtc": "2026-10-27T13:23:19.8927393\u002B00:00",
+        "commit": "ee09a1a1350741896543b6cdb40be66151f03ef5",
+        "summary": "Added supplementary ItemCollection API annotation inventory; preserved pending canonical migration.",
+        "tests": "Isolated Release C# native and existing-RPF fixtures build0warnings0errors; native429lines match net10/net11 SHA256FBED93126743F792738FDE8CCEBE34CA7E37C1B324C0330F5C5A93A04E238B55; pre-migration RPF347lines match both SHA2562D351099B8A9703F1158ACDD263079A0C275656649245BC440DDF088457A65E6. Independent static review caught attribute visibility omission fixed before final replay. No migrated production tests run; build5 remains naming-analyzer blocked.",
+        "nextActions": "Resolve pending narrow CA1725/SST1318 choice retaining native names; compile migration and run TUnit/MTP both targets; replay API340/API342 and native behavioral controls; implement real underlying live shaping/item metadata; continue full WPF parity.",
+        "recordedUtc": "2026-10-27T13:27:06.1074265\u002B00:00",
         "owner": "codex-api340-20261027"
       }
     },
