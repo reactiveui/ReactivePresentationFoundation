@@ -104,7 +104,7 @@ public sealed class HierarchicalVirtualizationAndScrollInfoTests
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Performance", "PSH1415", Justification = "Calling every accessor through the public interface verifies interface compilation and dispatch.")]
     public async Task FixtureCallerReadsAndWritesEveryInterfaceMember()
     {
-        var panel = new Panel();
+        var panel = new StackPanel();
         var header = new HierarchicalVirtualizationHeaderDesiredSizes(new Size(2, 3), new Size(41, 53));
         IHierarchicalVirtualizationAndScrollInfo host = new HostFixture(panel, header);
         var constraints = new HierarchicalVirtualizationConstraints(

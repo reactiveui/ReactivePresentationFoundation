@@ -24,7 +24,7 @@ public sealed class BorderTests
         border.SetValue(Border.BorderThicknessProperty, new Thickness(Edge));
         border.SetValue(Border.PaddingProperty, new Thickness(Edge));
         border.SetValue(Border.CornerRadiusProperty, new CornerRadius(Edge));
-        var panel = new Panel();
+        var panel = new StackPanel();
         panel.SetValue(Panel.BackgroundProperty, red);
         await Assert.That(border.Background).IsSameReferenceAs(red);
         await Assert.That(border.BorderBrush).IsSameReferenceAs(white);

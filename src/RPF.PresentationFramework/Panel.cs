@@ -5,7 +5,8 @@ namespace System.Windows.Controls;
 
 /// <summary>Provides panel behavior.</summary>
 [Markup.ContentProperty(nameof(Children))]
-public class Panel : FrameworkElement, Markup.IAddChild
+[System.Diagnostics.CodeAnalysis.SuppressMessage("Style", "SST1496", Justification = "WPF declares Panel abstract without abstract members; adding an abstract member would change its API.")]
+public abstract class Panel : FrameworkElement, Markup.IAddChild
 {
     /// <summary>Identifies the background dependency property.</summary>
     public static readonly DependencyProperty BackgroundProperty = DependencyProperty.Register(
@@ -21,6 +22,9 @@ public class Panel : FrameworkElement, Markup.IAddChild
         typeof(Panel),
         new FrameworkPropertyMetadata(0, FrameworkPropertyMetadataOptions.None) { PropertyChangedCallback = ZIndexChanged });
 
+    /// <summary>Shares the stateless cursor used before any logical child exists.</summary>
+    private static readonly IEnumerator EmptyLogicalChildren = new EmptyLogicalEnumerator();
+
     /// <summary>The cached children in drawing order, or null for source order.</summary>
     private Visual[]? _drawingChildren;
 
@@ -30,15 +34,17 @@ public class Panel : FrameworkElement, Markup.IAddChild
     /// <summary>Retains child slots only after collection use.</summary>
     private UIElementCollection? _children;
 
-    /// <summary>Gets the children.</summary>
-    public UIElementCollection Children
+    /// <summary>Initializes a new instance of the <see cref="Panel"/> class.</summary>
+    protected Panel()
     {
-        get
-        {
-            VerifyAccess();
-            return _children ??= new(this, this);
-        }
     }
+
+#nullable disable annotations
+
+    /// <summary>Gets the children.</summary>
+    public UIElementCollection Children => InternalChildren;
+
+#nullable restore annotations
 
     /// <summary>Gets or sets the background.</summary>
     public Brush? Background { get => (Brush?)GetValue(BackgroundProperty); set => SetValue(BackgroundProperty, value); }
@@ -58,13 +64,27 @@ public class Panel : FrameworkElement, Markup.IAddChild
         }
     }
 
+#nullable disable annotations
+
+    /// <summary>Gets the cached collection supplied by the panel's collection factory.</summary>
+    protected internal UIElementCollection InternalChildren
+    {
+        get
+        {
+            VerifyAccess();
+            return _children ??= CreateUIElementCollection(this);
+        }
+    }
+
+#nullable restore annotations
+
     /// <summary>Gets the actual manually owned logical children.</summary>
     protected internal override IEnumerator LogicalChildren
     {
         get
         {
             VerifyAccess();
-            return Children.GetEnumerator();
+            return _children is { Count: > 0 } ? _children.GetEnumerator() : EmptyLogicalChildren;
         }
     }
 
@@ -88,6 +108,15 @@ public class Panel : FrameworkElement, Markup.IAddChild
         ArgumentNullException.ThrowIfNull(element);
         element.SetValue(ZIndexProperty, value);
     }
+
+#nullable disable annotations
+
+    /// <summary>Creates a collection with this visual owner and the supplied logical owner.</summary>
+    /// <param name="logicalParent">The optional logical parent of collection members.</param>
+    /// <returns>The new child collection.</returns>
+    protected virtual UIElementCollection CreateUIElementCollection(FrameworkElement logicalParent) => new(this, logicalParent);
+
+#nullable restore annotations
 
     /// <summary>Adds a UIElement supplied by the markup reader.</summary>
     /// <param name="value">The child object.</param>
@@ -222,4 +251,19 @@ public class Panel : FrameworkElement, Markup.IAddChild
     /// <param name="ZIndex">The attached drawing index.</param>
     /// <param name="SourceIndex">The original visual position.</param>
     private readonly record struct DrawingOrderEntry(Visual Child, int ZIndex, int SourceIndex);
+
+    /// <summary>Enumerates no children without allocating a collection or mutable cursor.</summary>
+    private sealed class EmptyLogicalEnumerator : IEnumerator
+    {
+        /// <inheritdoc/>
+        public object Current => throw new InvalidOperationException();
+
+        /// <inheritdoc/>
+        public bool MoveNext() => false;
+
+        /// <inheritdoc/>
+        public void Reset()
+        {
+        }
+    }
 }
