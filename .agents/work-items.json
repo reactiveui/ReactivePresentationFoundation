@@ -248,12 +248,12 @@
         "schema/browser-base-api.cs.template"
       ],
       "lastCheckpoint": {
-        "commit": "d8018c29298c081d968a684d09458dbcaf40af01",
-        "summary": "Serialize333: native ShouldSerializeItems API following accepted item presence",
-        "tests": "Actual net10/net11 Presentation Release zero warnings/errors;6064TUnit pass plus known symlink privilege failure1/native-dialog skip1 each. Native/RPF5rows exact both targets SHA F0B6DE64D35F0E4927F19F3ED2D317374CB94E9728E5227C3F9478FA47518A35. MTP method1/1line100percent branch. No new suppression; prior metadata31rows and HasItems19rows recorded in receipts.",
-        "nextActions": "Next implement binding-to-null source mode with a separate mode flag; native controls C:/Temp/rpf-source330-native show nonnull source then binding-null remains readonly/null/empty and clearing unchanged binding does not leave mode; strengthen native probe for SourceCollection and transition rejection first. Continue local insertion/filter and reentrant presence; native ItemCollection CollectionView base/interfaces/events; ItemsControl remaining API/metadata/lazy getter; full generator lifecycle/public APIs; Control visual-state/native node-first walk/layout/platform/AOT. SST2306 question resolved without suppression; no pending metadata WIP.",
-        "recordedUtc": "2026-10-27T09:58:31.772515+00:00",
-        "owner": "codex-hasitems331-20261027"
+        "commit": "5d80e0b4994aec522729e15bd34fe7534c85a340",
+        "summary": "Native applied ItemsSource mode, stable owner shaping and deferred replacement state; void Remove and IList mutability; no new suppressions.",
+        "tests": "Final Release Presentation net10/net11 zero warnings/errors; each6079pass plus retained symlink privilege failure1/native dialog skip1, all15newcases pass. Four same-source native/RPF programs56physical lines match after newline normalization; mirror shaping5rows match, currency3rows remain diagnostic. MTP root273/322lines142/231branches. Prior-direction-fix consumer matrix WB1094 Media119 Platform120 Skia408 SDK855 and Linux42pass4skip each; final PF and probes rerun after fix. Receipt source334.",
+        "nextActions": "Fix native currency refresh/attachment event ordering with controls; reconcile ItemCollection CollectionView base/interfaces and local insertion/filter/reentrant HasItems; remaining deferred guards, template/generator/host/walker/layout/platform/nativeAOT cohorts remain incomplete.",
+        "recordedUtc": "2026-10-27T11:24:36.8571130\u002B00:00",
+        "owner": "codex-source334c-20261027"
       }
     },
     {
