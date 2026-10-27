@@ -38,6 +38,9 @@ public sealed class ItemCollection : ObservableCollection<object?>, ICollectionV
     /// <summary>Uses the committed local source snapshot while source callbacks are still ahead of the view callback.</summary>
     private bool _publishingLocalChange;
 
+    /// <summary>Publishes raw local mutations independently of projected public notifications.</summary>
+    private NotifyCollectionChangedEventHandler? _localSourceChanged;
+
     /// <summary>Stores the weak source event subscription.</summary>
     private SourceSubscription? _sourceSubscription;
 
@@ -106,7 +109,7 @@ public sealed class ItemCollection : ObservableCollection<object?>, ICollectionV
     public ReadOnlyObservableCollection<object> Groups => ActiveCollectionView.Groups;
 
     /// <inheritdoc/>
-    public bool IsEmpty => ActiveCollectionView.IsEmpty;
+    public bool IsEmpty => _source is null && _publishingLocalChange ? base.Count == 0 : ActiveCollectionView.IsEmpty;
 
     /// <inheritdoc/>
     public object CurrentItem => ActiveCollectionView.CurrentItem;
@@ -347,6 +350,11 @@ public sealed class ItemCollection : ObservableCollection<object?>, ICollectionV
         _publishingLocalChange = _source is null;
         try
         {
+            if (_source is null)
+            {
+                _localSourceChanged?.Invoke(this, e);
+            }
+
             base.OnCollectionChanged(e);
         }
         finally
@@ -533,12 +541,34 @@ public sealed class ItemCollection : ObservableCollection<object?>, ICollectionV
         _creatingLocalView = true;
         try
         {
-            _localEditableView = new(this);
+            _localEditableView = new(new LocalItemSource(this));
+            ((INotifyCollectionChanged)_localEditableView).CollectionChanged += HandleLocalViewChanged;
             return _localEditableView;
         }
         finally
         {
             _creatingLocalView = false;
+        }
+    }
+
+    /// <summary>Publishes explicit local-view refreshes without duplicating raw item mutation notifications.</summary>
+    /// <param name="sender">The retained local view.</param>
+    /// <param name="change">The accepted projected change.</param>
+    private void HandleLocalViewChanged(object? sender, NotifyCollectionChangedEventArgs change)
+    {
+        if (_source is not null || _publishingLocalChange)
+        {
+            return;
+        }
+
+        var scope = _owner.BeginRelativeSourceNotification();
+        try
+        {
+            base.OnCollectionChanged(change);
+        }
+        finally
+        {
+            scope.Restore();
         }
     }
 
@@ -762,6 +792,63 @@ public sealed class ItemCollection : ObservableCollection<object?>, ICollectionV
     /// <returns>The active editable view.</returns>
     private IEditableCollectionView RequireEditableView(string operation)
         => EditableView ?? throw EditableOperationNotSupported(operation);
+
+    /// <summary>Exposes raw local storage without feeding the view its own filtered enumeration or notifications.</summary>
+    /// <param name="owner">The collection that owns local storage.</param>
+    private sealed class LocalItemSource(ItemCollection owner) : IList, INotifyCollectionChanged
+    {
+        /// <inheritdoc/>
+        public event NotifyCollectionChangedEventHandler? CollectionChanged
+        {
+            add => owner._localSourceChanged += value;
+            remove => owner._localSourceChanged -= value;
+        }
+
+        /// <inheritdoc/>
+        public int Count => owner.Items.Count;
+
+        /// <inheritdoc/>
+        public bool IsReadOnly => false;
+
+        /// <inheritdoc/>
+        public bool IsFixedSize => false;
+
+        /// <inheritdoc/>
+        public bool IsSynchronized => false;
+
+        /// <inheritdoc/>
+        public object SyncRoot => ((ICollection)owner.Items).SyncRoot;
+
+        /// <inheritdoc/>
+        public object? this[int index] { get => owner.Items[index]; set => owner[index] = value; }
+
+        /// <inheritdoc/>
+        public int Add(object? value) => owner.Add(value);
+
+        /// <inheritdoc/>
+        public void Clear() => owner.Clear();
+
+        /// <inheritdoc/>
+        public bool Contains(object? value) => owner.Items.Contains(value);
+
+        /// <inheritdoc/>
+        public int IndexOf(object? value) => owner.Items.IndexOf(value);
+
+        /// <inheritdoc/>
+        public void Insert(int index, object? value) => owner.Insert(index, value);
+
+        /// <inheritdoc/>
+        public void Remove(object? value) => owner.Remove(value);
+
+        /// <inheritdoc/>
+        public void RemoveAt(int index) => owner.RemoveAt(index);
+
+        /// <inheritdoc/>
+        public void CopyTo(Array array, int index) => ((ICollection)owner.Items).CopyTo(array, index);
+
+        /// <inheritdoc/>
+        public IEnumerator GetEnumerator() => owner.Items.GetEnumerator();
+    }
 
     /// <summary>Relays source changes without letting a long-lived source retain its owner.</summary>
     private sealed class SourceSubscription

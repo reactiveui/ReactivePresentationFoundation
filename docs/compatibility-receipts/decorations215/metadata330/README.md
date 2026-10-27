@@ -1,6 +1,6 @@
 # ItemsControl item-property metadata (metadata330)
 
-Native WPF net10/net11 reflection confirms that Items is getter-only ItemCollection, with Bindable(true), DesignerSerializationVisibility(Content), and internal System.Windows.CustomCategoryAttribute("Content"). ItemsSource has public get/set IEnumerable, Bindable(true), DesignerSerializationVisibility(Visible), and the same custom category. Both reference contracts have oblivious nullable metadata.
+Native WPF net10/net11 reflection confirms that Items is getter-only ItemCollection, with Bindable(true), DesignerSerializationVisibility(Content), and internal System.Windows.CustomCategoryAttribute("Content"). ItemsSource has public get/set IEnumerable, Bindable(true), DesignerSerializationVisibility(Hidden), and the same custom category. Both reference contracts have oblivious nullable metadata.
 
 The custom category type is internal sealed, derives from CategoryAttribute, has an internal string constructor named name, and overrides protected virtual GetLocalizedString. Native localization returns the content category only for the exact Content selector and the navigation category otherwise. The probe includes all 13 satellite cultures present in both native runtime installations. Its complete 31-row outputs match across net10/net11; SHA256 of the recorded UTF-8 output is E7B5FDEC7299EB1A1E5019F454B2447F045DBA65C4B30218882D3E8E7354F137 before Git line-ending normalization.
 
@@ -15,3 +15,5 @@ After the decision, finish the actual dual-target build, same-source RPF compari
 ## Lifecycle audit follow-up
 
 The independent read-only audit confirms that composed-host false/true transitions clear children without dirtying ItemsControl. Clean controls then skip refresh; native host328 requires lazy Children-triggered regeneration, including retained collection identity. A next patch must handle recursion/factory exceptions and preserve native disable-during-preparation continuation. Group retirement discards registered GroupItem owners in current source, but its exact native contract still requires a dedicated probe.
+
+Interpretation correction: the original native row records constructor argument 0 for ItemsSource serialization visibility. Typed native reflection confirms that 0 is Hidden; the initial audit mislabeled it Visible. The pending implementation and tests now use Hidden. The captured primitive native output itself was correct.

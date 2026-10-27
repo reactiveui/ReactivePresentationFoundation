@@ -23,7 +23,11 @@ public partial class ItemsControl
     private ulong _itemPresentationRevision;
 
     /// <summary>Initializes static members of the <see cref="ItemsControl"/> class.</summary>
-    static ItemsControl() => IsGroupingProperty = IsGroupingPropertyKey.DependencyProperty;
+    static ItemsControl()
+    {
+        HasItemsProperty = HasItemsPropertyKey.DependencyProperty;
+        IsGroupingProperty = IsGroupingPropertyKey.DependencyProperty;
+    }
 
     /// <summary>Gets the group styles, indexed by nesting level and repeating the final style at deeper levels.</summary>
     public ObservableCollection<GroupStyle> GroupStyle { get; } = [];

@@ -9,6 +9,9 @@ namespace System.Windows.Controls;
 /// <summary>Displays items in a vertical stack using optional data templates.</summary>
 public partial class ItemsControl : Control
 {
+    /// <summary>Identifies whether the control has items.</summary>
+    public static readonly DependencyProperty HasItemsProperty;
+
     /// <summary>Identifies the source collection.</summary>
     public static readonly DependencyProperty ItemsSourceProperty = DependencyProperty.Register(
         nameof(ItemsSource),
@@ -33,6 +36,13 @@ public partial class ItemsControl : Control
 
     /// <summary>Identifies whether item text searches distinguish case.</summary>
     public static readonly DependencyProperty IsTextSearchCaseSensitiveProperty = DependencyProperty.Register(nameof(IsTextSearchCaseSensitive), typeof(bool), typeof(ItemsControl), new(false));
+
+    /// <summary>Authorizes the computed item-presence state.</summary>
+    private static readonly DependencyPropertyKey HasItemsPropertyKey = DependencyProperty.RegisterReadOnly(
+        nameof(HasItems),
+        typeof(bool),
+        typeof(ItemsControl),
+        new FrameworkPropertyMetadata(false));
 
     /// <summary>Stores the item visual host.</summary>
     private readonly StackPanel _itemsHost = new();
@@ -61,6 +71,11 @@ public partial class ItemsControl : Control
 
     /// <summary>Gets the displayed item collection, including items from the assigned source.</summary>
     public ItemCollection Items { get; }
+
+    /// <summary>Gets whether the current item collection contains any items.</summary>
+    [Bindable(false)]
+    [Browsable(false)]
+    public bool HasItems => (bool)GetValue(HasItemsProperty)!;
 
     /// <summary>Gets or sets the collection to display.</summary>
     public IEnumerable? ItemsSource
@@ -111,7 +126,7 @@ public partial class ItemsControl : Control
         get
         {
             VerifyAccess();
-            return Items.LogicalItems;
+            return HasItems ? Items.LogicalItems : Panel.EmptyLogicalChildren;
         }
     }
 
@@ -436,6 +451,7 @@ public partial class ItemsControl : Control
     /// <param name="e">The collection change.</param>
     private void HandleCollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
     {
+        SetValue(HasItemsPropertyKey, !Items.IsEmpty);
         UpdateGroupingState();
         InvalidateItems();
         ExceptionDispatchInfo? failure = null;
