@@ -219,6 +219,7 @@
         "src/RPF.PresentationFramework/Panel.ItemsHost.cs",
         "src/RPF.PresentationFramework/ItemsControl.cs",
         "src/RPF.PresentationFramework/ItemsControl.ItemsHost.cs",
+        "src/RPF.PresentationFramework/ItemCollection.cs",
         "src/RPF.PresentationFramework/GroupPresentationCoordinator.cs",
         "src/RPF.PresentationFramework/GroupItem.cs",
         "src/RPF.PresentationFramework/TabControl.cs",
