@@ -260,11 +260,11 @@
         "schema/browser-base-api.cs.template"
       ],
       "lastCheckpoint": {
-        "commit": "c7f216b840276a76f21cb95a84ede97438538e6e",
-        "summary": "Recorded native sparse and dense live-sort threshold traces.",
-        "tests": "Native WPF .NET 10.0.13 and .NET 11 RC2 agree on 16 cases apart from runtime header; independently replayed on .NET 10 and .NET 11 RC3. Draft strict Release build passed net10/net11; 17 focused sort and 45 view-source tests pass each; two cancellation reentrancy tests fail.",
-        "nextActions": "Implement persistent large-list order, filtered transactions and synchronized reentrant cancellation, validate dirty-mode and source callbacks, run full suites, then continue remaining WPF parity.",
-        "recordedUtc": "2026-10-27T23:23:50.0626220\u002B00:00",
+        "commit": "24162c4d8eb32b39fe6a553c6d2d7c6fccf9e31f",
+        "summary": "Recorded native synchronized cancellation callback traces.",
+        "tests": "Native WPF .NET 10 and .NET 11 trace bodies agree and independently replayed; native TUnit direct/queued cases pass 2/2 each. RPF draft strict build passes; those two reentry tests currently fail on each runtime.",
+        "nextActions": "Finish scoped reentrant cancellation, filtered grouped transaction transitions, persistent large-list sorting, regression suites and remaining WPF parity.",
+        "recordedUtc": "2026-10-27T23:26:36.4640073\u002B00:00",
         "owner": "codex-live346-20261027"
       }
     },
