@@ -252,11 +252,11 @@
         "schema/browser-base-api.cs.template"
       ],
       "lastCheckpoint": {
-        "commit": "24ee7caf9a2a0d3ffb4d3dcf2d48e83e51ede801",
-        "summary": "API340: retained diagnostic native/RPF ItemCollection structural API baseline and concrete canonical base/interface migration scope.",
-        "tests": "Shared C# snapshot fixture replayed outside repo using retained linked projects; native/RPF projects each zero warnings/errors and four successful executions. Native net10/11 same LF SHA45CA7C9719BBE78C9166A356915899FA7BD6C8D7DFFB1D1C15730C0A7194A737; RPF net10/11 same SHA EFA844C19DDED4621FEB2208C0BCC816EE2707CE9E4249F988F96E3636D5226F. Native andRPF deliberately differ. No runtime test rerun for audit;339 PF6101pass\u002Bknown host failure1/skip1,Skia408 each remains latest. Fixture limitations and coupling list in api340 README; no suppressions.",
-        "nextActions": "Next341 perform actual ItemCollection CollectionView base migration using composed raw storage, native protected enumeration/RefreshOverride and projected overrides, public ArrayCopyTo, implicit public IList slots, Localizability, ICollectionViewLiveShaping/IItemProperties/IWeakEventListener; match reflection baseline and extend final annotation audit. Claim now owns Storage/LiveShaping/ItemsControl.RelativeSource plus prior scopes. Migrate7test files event/generic/Move calls without removing positional/localownership regressions. Preserve339/338/source334fixtures; completecachedlocalview, emptyClear, currency/property/deferred/exception/platform/AOT remain. API340agents both closed; MCPc76ef43c/c8263d10 finalized. No production migration edits yet; fullgoal incomplete.",
-        "recordedUtc": "2026-10-27T12:32:34.7199867\u002B00:00",
+        "commit": "02910197e8c92e32e05b6c65f7ee54b0d2c0fc67",
+        "summary": "Captured native ItemCollection support and CopyTo contracts; canonical migration remains uncommitted pending analyzer naming decision.",
+        "tests": "Isolated C# native probes built with zero warnings/errors and replayed on WindowsDesktop net10/net11: support21 rows SHA2560427AA02A8B9FC643C376A2367B88DFE42F3E9EF9901E8C68527E58F5199FC55; CopyTo9 rows SHA256A41A269BDD079A6F0C599934E6E2B834AB315186512C3EC364F8BEC96A89D32C. Current migration build5 fails only CA1725/SST1318 naming diagnostics on both targets; no migration TUnit tests have run and no suppressions added.",
+        "nextActions": "Resolve pending narrow CA1725/SST1318 suppression choice preserving native parameter names; compile and run TUnit/MTP on both targets; replay structural and behavioral probes; implement real ListCollectionView live shaping and item metadata; reconcile cached local-view behavior; continue full API parity.",
+        "recordedUtc": "2026-10-27T13:23:19.8927393\u002B00:00",
         "owner": "codex-api340-20261027"
       }
     },
