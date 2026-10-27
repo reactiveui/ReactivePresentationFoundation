@@ -258,11 +258,11 @@
         "schema/browser-base-api.cs.template"
       ],
       "lastCheckpoint": {
-        "commit": "410cca108945962d4dec1295a7d742074f5753ab",
-        "summary": "Recorded native large live-sort traces; production live shaping remains uncommitted.",
-        "tests": "Native C# probe net10 and net11 outputs match after runtime banner and were independently replayed; captured 100/350 equal-key and dense dirty cases. Before current WIP edits strict Release built and native TUnit 10/10 each, RPF live 8/10 each; current edits need rebuilding.",
-        "nextActions": "Complete grouping application and native callback states; implement native tree topology and initial equal-key ordering for large live sorting, sparse/dense batches; validate reentrancy and full suites before production commit.",
-        "recordedUtc": "2026-10-27T22:21:52.0410084\u002B00:00",
+        "commit": "2bf1284b0b8015ebb2b159c532afad8b5a977cdf",
+        "summary": "Validated native multi-membership group order and expanded native TUnit controls; implementation remains uncommitted.",
+        "tests": "Native WPF TUnit Release 11/11 on both net10 and net11. New multi-membership regression passed independently on both; RPF current draft requires rebuilding after refactoring. Earlier RPF live suite 8/10 each; group and equal-key placement failed.",
+        "nextActions": "Finish staged grouping integration including multiple new sibling order, callback states, retained sorting and invalidation recovery; match native large-sort tree and initial equal-key order; rebuild and validate scoped and full suites.",
+        "recordedUtc": "2026-10-27T22:24:58.3798357\u002B00:00",
         "owner": "codex-live346-20261027"
       }
     },
