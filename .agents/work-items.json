@@ -258,11 +258,11 @@
         "schema/browser-base-api.cs.template"
       ],
       "lastCheckpoint": {
-        "commit": "000db8e9b16d4199a245d255388428cd90187413",
-        "summary": "Recorded native list view live capability states.",
-        "tests": "Native WPF net10.0-windows and net11.0-windows probes agree; strict draft build passed and 17 grouped sorting TUnit cases pass on each runtime. Full net10 draft suite: 6206 passed, four obsolete live-view expectations and one symlink privilege failure, one skip; expectations updated pending rebuild.",
-        "nextActions": "Validate updated suite, cross-thread cancellation, filtered grouped transactions, large-tree sorting, mixed-mode reentrancy and remaining WPF APIs; commit production only after review and appropriate tests.",
-        "recordedUtc": "2026-10-27T23:18:46.5370749\u002B00:00",
+        "commit": "e4078fdd4149a7dc3e00e10a803fd08a4f9464dc",
+        "summary": "Recorded native filtered grouped transaction matrix.",
+        "tests": "Native WPF net10.0-windows and net11.0-windows each 240 scenarios, identical SHA-256 0F7610193EE55D40B8AA851964165EDC397B54CF25879116D3E116211E24D2B7 and independently replayed. Draft strict build and 17 sorting plus 45 CollectionViewSource cases pass on each runtime; two synchronized cancellation reentrancy cases fail.",
+        "nextActions": "Correct synchronized reentrant cancellation, implement filtered transaction occurrence and queued-group behavior, large-tree sorting, mixed-mode reentrancy and remaining WPF API parity; complete full suites and review before production commit.",
+        "recordedUtc": "2026-10-27T23:22:56.1748829\u002B00:00",
         "owner": "codex-live346-20261027"
       }
     },
