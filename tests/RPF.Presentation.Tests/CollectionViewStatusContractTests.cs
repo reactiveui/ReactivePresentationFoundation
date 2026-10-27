@@ -65,6 +65,8 @@ public sealed class CollectionViewStatusContractTests
     {
         StatusProbe view = new(new object[] { new object() });
 
+        await Assert.That(view.NeedsRefresh).IsTrue();
+        view.Refresh();
         await Assert.That(view.NeedsRefresh).IsFalse();
         view.HasProbeRefresh = true;
         await Assert.That(view.NeedsRefresh).IsTrue();

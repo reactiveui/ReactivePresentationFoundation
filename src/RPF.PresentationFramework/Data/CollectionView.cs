@@ -52,6 +52,9 @@ public partial class CollectionView : DispatcherObject, ICollectionView, INotify
     /// <summary>Stores whether a deferred refresh is pending.</summary>
     private bool _needsRefresh;
 
+    /// <summary>Retains the native initial refresh request independently of ordinary source delta publication.</summary>
+    private bool _initialRefreshPending = true;
+
     /// <summary>Serializes refreshes requested from projection publication callbacks.</summary>
     private bool _isPublishingProjection;
 
@@ -231,7 +234,7 @@ public partial class CollectionView : DispatcherObject, ICollectionView, INotify
     public virtual bool IsCurrentBeforeFirst => IsEmpty || _currentPosition < 0;
 
     /// <summary>Gets whether the view requires a refresh.</summary>
-    public virtual bool NeedsRefresh => _needsRefresh;
+    public virtual bool NeedsRefresh => _initialRefreshPending || _needsRefresh;
 
     /// <summary>Gets whether the current item agrees with the current position.</summary>
     protected bool IsCurrentInSync
@@ -434,7 +437,7 @@ public partial class CollectionView : DispatcherObject, ICollectionView, INotify
         }
 
         var preferred = CollectionViewProjectionChange.FindEquivalentOccurrence(oldItems, newItems, CurrentPosition);
-        PublishProjection(newItems, preferred, new(NotifyCollectionChangedAction.Reset));
+        PublishProjection(newItems, preferred, new(NotifyCollectionChangedAction.Reset), true);
     }
 
     /// <summary>Updates the current item and position without raising events.</summary>
@@ -456,7 +459,8 @@ public partial class CollectionView : DispatcherObject, ICollectionView, INotify
     /// <param name="newItems">The new ordered items.</param>
     /// <param name="preferredCurrentPosition">The surviving occurrence, or -1.</param>
     /// <param name="change">The projected collection change, or null when unchanged.</param>
-    private protected void PublishProjection(IReadOnlyList<object> newItems, int preferredCurrentPosition, NotifyCollectionChangedEventArgs change)
+    /// <param name="refreshCurrency">Whether this is a refresh that always publishes a currency cycle.</param>
+    private protected void PublishProjection(IReadOnlyList<object> newItems, int preferredCurrentPosition, NotifyCollectionChangedEventArgs change, bool refreshCurrency = false)
     {
         ArgumentNullException.ThrowIfNull(newItems);
         if (_isPublishingProjection)
@@ -473,7 +477,7 @@ public partial class CollectionView : DispatcherObject, ICollectionView, INotify
             _isPublishingProjection = true;
             try
             {
-                PublishProjectionCore(newItems, preferredCurrentPosition, change);
+                PublishProjectionCore(newItems, preferredCurrentPosition, change, refreshCurrency);
             }
             catch (Exception exception)
             {
@@ -521,7 +525,8 @@ public partial class CollectionView : DispatcherObject, ICollectionView, INotify
     /// <param name="newItems">The new ordered items.</param>
     /// <param name="preferredCurrentPosition">The surviving occurrence, or -1.</param>
     /// <param name="change">The projected collection change, or null when unchanged.</param>
-    private void PublishProjectionCore(IReadOnlyList<object> newItems, int preferredCurrentPosition, NotifyCollectionChangedEventArgs change)
+    /// <param name="refreshCurrency">Whether refresh requires currency events even for an unchanged item.</param>
+    private void PublishProjectionCore(IReadOnlyList<object> newItems, int preferredCurrentPosition, NotifyCollectionChangedEventArgs change, bool refreshCurrency)
     {
         var oldCount = Count;
         var oldEmpty = IsEmpty;
@@ -532,7 +537,8 @@ public partial class CollectionView : DispatcherObject, ICollectionView, INotify
         var newPosition = CollectionViewProjectionChange.ResolveCurrencyPosition(newItems.Count, preferredCurrentPosition, oldPosition);
         var newItem = newPosition >= 0 && newPosition < newItems.Count ? newItems[newPosition] : null;
         var currentChanged = oldPosition != newPosition || !ReferenceEquals(oldItem, newItem);
-        if (currentChanged)
+        var publishCurrency = currentChanged || refreshCurrency;
+        if (publishCurrency)
         {
             OnCurrentChanging();
         }
@@ -540,6 +546,11 @@ public partial class CollectionView : DispatcherObject, ICollectionView, INotify
         _items = [.. newItems];
         SetCurrent(newItem, newPosition, _items.Count);
         _needsRefresh = false;
+        if (refreshCurrency)
+        {
+            _initialRefreshPending = false;
+        }
+
         PrepareProjectionNotifications();
 
         if (oldCount != Count)
@@ -557,13 +568,29 @@ public partial class CollectionView : DispatcherObject, ICollectionView, INotify
             OnCollectionChanged(change);
         }
 
+        PublishProjectionCurrency(oldItem, oldBefore, oldAfter, currentChanged, publishCurrency);
+    }
+
+    /// <summary>Completes currency events before publishing changed currency properties.</summary>
+    /// <param name="oldItem">The previous current item.</param>
+    /// <param name="oldBefore">The previous before-first state.</param>
+    /// <param name="oldAfter">The previous after-last state.</param>
+    /// <param name="currentChanged">Whether the actual currency changed.</param>
+    /// <param name="publishCurrency">Whether the publication requires a currency cycle.</param>
+    private void PublishProjectionCurrency(object oldItem, bool oldBefore, bool oldAfter, bool currentChanged, bool publishCurrency)
+    {
+        if (!publishCurrency)
+        {
+            return;
+        }
+
+        OnCurrentChanged();
         if (!currentChanged)
         {
             return;
         }
 
         PublishCurrencyProperties(oldItem, oldBefore, oldAfter);
-        OnCurrentChanged();
     }
 
     /// <summary>Builds the current filtered projection.</summary>
@@ -674,7 +701,7 @@ public partial class CollectionView : DispatcherObject, ICollectionView, INotify
         }
 
         _deferLevel--;
-        if (_deferLevel != 0 || !_needsRefresh)
+        if (_deferLevel != 0 || !NeedsRefresh)
         {
             return;
         }

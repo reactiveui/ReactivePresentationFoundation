@@ -547,7 +547,7 @@ public partial class ListCollectionView : CollectionView, IComparer, IEditableCo
         }
 
         _projection.Reset(source);
-        RebuildProjection(new(NotifyCollectionChangedAction.Reset));
+        RebuildProjection(new(NotifyCollectionChangedAction.Reset), true);
     }
 
     /// <inheritdoc/>
@@ -783,7 +783,8 @@ public partial class ListCollectionView : CollectionView, IComparer, IEditableCo
 
     /// <summary>Rebuilds and publishes the occurrence projection.</summary>
     /// <param name="change">The proposed collection change.</param>
-    private void RebuildProjection(NotifyCollectionChangedEventArgs change)
+    /// <param name="refreshCurrency">Whether this rebuild is an explicit refresh currency cycle.</param>
+    private void RebuildProjection(NotifyCollectionChangedEventArgs change, bool refreshCurrency = false)
     {
         var version = _projection.Version;
         var oldEntries = _viewEntries;
@@ -793,7 +794,7 @@ public partial class ListCollectionView : CollectionView, IComparer, IEditableCo
             return;
         }
 
-        PublishEntries(oldEntries, newEntries, change);
+        PublishEntries(oldEntries, newEntries, change, refreshCurrency);
     }
 
     /// <summary>Rebuilds the projection and publishes its narrowest collection delta.</summary>
@@ -1267,16 +1268,18 @@ public partial class ListCollectionView : CollectionView, IComparer, IEditableCo
     /// <param name="oldEntries">The previous occurrences.</param>
     /// <param name="newEntries">The new occurrences.</param>
     /// <param name="change">The projected collection change.</param>
+    /// <param name="refreshCurrency">Whether refresh requires an unconditional currency cycle.</param>
     private void PublishEntries(
         List<CollectionViewProjection.Entry> oldEntries,
         List<CollectionViewProjection.Entry> newEntries,
-        NotifyCollectionChangedEventArgs change)
+        NotifyCollectionChangedEventArgs change,
+        bool refreshCurrency = false)
     {
         var preferred = FindCurrentOccurrence(oldEntries, newEntries);
         var newItems = CollectionViewProjectionChange.CreateItemList(newEntries);
         _viewEntries = newEntries;
         _viewItems = newItems;
-        PublishProjection(newItems, preferred, change);
+        PublishProjection(newItems, preferred, change, refreshCurrency);
     }
 
     /// <summary>Finds the new position of the current occurrence.</summary>

@@ -213,7 +213,7 @@ public sealed partial class ItemCollection : ObservableCollection<object?>, ICol
     /// <inheritdoc/>
     public void Refresh()
     {
-        if (ContentView is { } view)
+        if (ContentView is { } view && (view is not CollectionView collectionView || collectionView.NeedsRefresh))
         {
             view.Refresh();
         }
@@ -582,6 +582,7 @@ public sealed partial class ItemCollection : ObservableCollection<object?>, ICol
         {
             _localEditableView = new(new LocalItemSource(this));
             _ = _localEditableView.MoveCurrentToPosition(-1);
+            _localEditableView.Refresh();
             if (!_isUsingItemsSource)
             {
                 _view = _localEditableView;
