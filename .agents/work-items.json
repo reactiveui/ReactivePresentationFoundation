@@ -244,11 +244,11 @@
         "src/RPF.PresentationFramework/ItemsControl.Grouping.cs"
       ],
       "lastCheckpoint": {
-        "commit": "8daa263ff0d4d1c08afc8157e112ae583a105920",
-        "summary": "Metadata332: native Items/ItemsSource property metadata and localized category; SST2306 resolved by native source delegation without suppression",
-        "tests": "Actual net10/net11 Release Presentation builds zero warnings/errors;6063pass per target incl6newTUnit, known symlink privilege fail1/dialogskip1 retained. Native/RPF31rows identical on both targets SHA E7B5FDEC7299EB1A1E5019F454B2447F045DBA65C4B30218882D3E8E7354F137 including13satellite cultures. MTP category14/25lines31/65branches. Original enum0 correctly Hidden; no new suppressions or tests removed.",
-        "nextActions": "Implement ShouldSerializeItems native public bool nonvirtual zeroargs EditorBrowsableNever; native5rows prepared C:/Temp/rpf-serialize332-native. SST2306 decision no longer needed; metadata WIP restored/completed. Continue local direct insertion/filter and reentrant presence; ItemCollection base/interface/event/null-binding parity; ItemsControl lazy accessor/remaining metadata; generated-host lazy reenable/group retirement/public generator APIs; visual-state/native walker/layout/platform/AOT.",
-        "recordedUtc": "2026-10-27T09:54:16.1899086\u002B00:00",
+        "commit": "d8018c29298c081d968a684d09458dbcaf40af01",
+        "summary": "Serialize333: native ShouldSerializeItems API following accepted item presence",
+        "tests": "Actual net10/net11 Presentation Release zero warnings/errors;6064TUnit pass plus known symlink privilege failure1/native-dialog skip1 each. Native/RPF5rows exact both targets SHA F0B6DE64D35F0E4927F19F3ED2D317374CB94E9728E5227C3F9478FA47518A35. MTP method1/1line100percent branch. No new suppression; prior metadata31rows and HasItems19rows recorded in receipts.",
+        "nextActions": "Next implement binding-to-null source mode with a separate mode flag; native controls C:/Temp/rpf-source330-native show nonnull source then binding-null remains readonly/null/empty and clearing unchanged binding does not leave mode; strengthen native probe for SourceCollection and transition rejection first. Continue local insertion/filter and reentrant presence; native ItemCollection CollectionView base/interfaces/events; ItemsControl remaining API/metadata/lazy getter; full generator lifecycle/public APIs; Control visual-state/native node-first walk/layout/platform/AOT. SST2306 question resolved without suppression; no pending metadata WIP.",
+        "recordedUtc": "2026-10-27T09:58:31.7725150\u002B00:00",
         "owner": "codex-hasitems331-20261027"
       }
     },
