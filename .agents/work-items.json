@@ -249,11 +249,11 @@
         "schema/browser-base-api.cs.template"
       ],
       "lastCheckpoint": {
-        "commit": "0c4f3e2b38e95efb0dcd680f5f6e83b6160253ba",
-        "summary": "Presence336: native postoperation HasItems key writes for Add/Insert/Clear/Remove/RemoveAt with explicit public Clear.",
-        "tests": "Final Release PF/Skia zero warnings/errors; each net10/net11 Presentation6089pass plus retained symlink privilege failure1/dialogskip1, Skia408pass. Five new TUnit cases pass. Native/RPF9rows match LF SHAF13BA5D29A6BCD688C21B770AE2BB43AF37A895BF1514F873853760B649928B1. All currency335/source334 programs rebuilt/rerun both targets still match. MTP finalfiles new mutation boundaries/helper covered; broader file misses retained. SDK855 each preceding335 inputs only. Receipt presence336.",
-        "nextActions": "Next repair confirmed UnsetValue diagnostic string mismatch with native C# sentinel control; preserve identity/API. Then ItemCollection public-event reentrancy and actual CollectionView base/interfaces, empty/uninitialized Clear notification, local insertion/filter, full currency property/deferred guards, template/generator/host/walker/layout/platform/nativeAOT remain incomplete. Native publicevent controls C:/Temp/rpf-presence336-native/PublicEventProgram.cs.txt capture current separate reentrancy failure. Review336 Luna closed; MCP14130229 finalized.",
-        "recordedUtc": "2026-10-27T11:51:16.8758851\u002B00:00",
+        "commit": "5a042c2456ee9fecd44aed32caab34cb18e3a88b",
+        "summary": "Unset337: native missing-value diagnostic through private immutable sentinel; public field and singleton identity preserved.",
+        "tests": "Fresh Release WindowsBase/Presentation zero warnings/errors; each net10/net11 WB1096pass, PF6089pass plus known symlink privilege failure1/dialogskip1. Two new TUnit cases pass; four native/RPF4row outputs match LF SHA0521E8E55FB5FB4A62842EC07A090D5CF44BC27B9ACC7297A1D256017643CC7D. MTP sentinel ToString1/1line. No suppressions; prior Skia408/SDK855 only per preceding receipts. Receipt unset337.",
+        "nextActions": "Next remove native-incompatible public-event reentrancy rejection after source review and same-source control; native publicevent Add/Insert nestedClear and Clear nestedAdd permitted while current OC.CheckReentrancy rejects. Preserve postoperation presence and failure semantics. Actual CollectionView base/interfaces, other named sentinels, empty/uninitialized Clear, local insertion/filter, full currency/deferred guards, template/generator/host/walker/layout/platform/nativeAOT still incomplete.",
+        "recordedUtc": "2026-10-27T11:56:16.4554252\u002B00:00",
         "owner": "codex-currency335-20261027"
       }
     },
