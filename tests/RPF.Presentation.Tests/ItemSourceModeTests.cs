@@ -84,7 +84,7 @@ public sealed class ItemSourceModeTests
         await Assert.That(BindingOperations.IsDataBound(owner, ItemsControl.ItemsSourceProperty)).IsTrue();
         await Assert.That(((IList)owner.Items).IsReadOnly || ((IList)owner.Items).IsFixedSize).IsFalse();
         await Assert.That(owner.SourceChanges).IsEqualTo(0);
-        await Assert.That(((ICollectionView)owner.Items).SourceCollection).IsSameReferenceAs(owner.Items);
+        await Assert.That((object)((ICollectionView)owner.Items).SourceCollection).IsSameReferenceAs((object)owner.Items);
         await Assert.That(child.Parent).IsSameReferenceAs(populated ? owner : null);
         _ = owner.Items.Add(OriginalItem);
         await Assert.That(owner.Items.Count).IsEqualTo(populated ? TwoItems : 1);
@@ -199,6 +199,7 @@ public sealed class ItemSourceModeTests
     {
         var (owner, _) = CreateBoundNull();
         var list = (IList)owner.Items;
+        await Assert.That(list.IsReadOnly).IsTrue();
         await Assert.That(typeof(ItemCollection).GetProperty(nameof(IList.IsReadOnly))).IsNull();
         var remove = typeof(ItemCollection).GetMethod(nameof(ItemCollection.Remove), BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly)!;
         await Assert.That(remove.ReturnType).IsEqualTo(typeof(void));

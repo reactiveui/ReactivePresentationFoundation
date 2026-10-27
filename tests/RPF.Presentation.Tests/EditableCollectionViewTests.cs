@@ -280,7 +280,7 @@ public sealed class EditableCollectionViewTests
         view.CancelEdit();
     }
 
-    /// <summary>Local ItemCollection projections expose placeholders and source switches cancel old transactions.</summary>
+    /// <summary>Local items reject editing while real source views expose placeholders and cancel old source transactions.</summary>
     /// <returns>A task representing the asynchronous test.</returns>
     [Test]
     public async Task ItemCollectionLocalProjectionAndSourceSwitchMatchWpf()
@@ -288,6 +288,11 @@ public sealed class EditableCollectionViewTests
         var local = new ListBox();
         _ = local.Items.Add(new EditableRow("local row", 1));
         var localEditable = (IEditableCollectionView)local.Items;
+        await Assert.That(localEditable.CanAddNew || localEditable.CanRemove).IsFalse();
+        await Assert.That(() => localEditable.NewItemPlaceholderPosition = NewItemPlaceholderPosition.AtBeginning).Throws<InvalidOperationException>();
+        await Assert.That(() => localEditable.AddNew()).Throws<InvalidOperationException>();
+        local.Items.Clear();
+        local.ItemsSource = new ObservableCollection<EditableRow> { new("local row", 1) };
         localEditable.NewItemPlaceholderPosition = NewItemPlaceholderPosition.AtBeginning;
 
         await Assert.That(local.Items.Count).IsEqualTo(Two);

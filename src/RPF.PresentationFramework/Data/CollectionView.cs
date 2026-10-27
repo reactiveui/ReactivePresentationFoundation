@@ -151,16 +151,15 @@ public partial class CollectionView : DispatcherObject, ICollectionView, INotify
         set
         {
             ArgumentNullException.ThrowIfNull(value);
-            if (Equals(field, value))
+            if (ReferenceEquals(field, value))
             {
                 return;
             }
 
             field = value;
             OnPropertyChanged(new(nameof(Culture)));
-            RefreshOrDefer();
         }
-    } = CultureInfo.CurrentCulture;
+    }
 
     /// <summary>Gets the underlying source collection.</summary>
     public virtual IEnumerable SourceCollection => _sourceCollection;

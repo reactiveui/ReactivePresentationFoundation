@@ -101,7 +101,7 @@ public partial class ItemsControl
             Array.Copy(_registrations, next, _registrations.Length);
             next[^1] = registration;
             _registrations = next;
-            _owner.Items.CollectionChanged += registration.ItemsChanged;
+            ((INotifyCollectionChanged)_owner.Items).CollectionChanged += registration.ItemsChanged;
             return registration;
         }
 
@@ -130,7 +130,7 @@ public partial class ItemsControl
             }
 
             registration.Active = false;
-            _owner.Items.CollectionChanged -= registration.ItemsChanged;
+            ((INotifyCollectionChanged)_owner.Items).CollectionChanged -= registration.ItemsChanged;
             var found = Array.IndexOf(_registrations, registration);
             if (found < 0)
             {

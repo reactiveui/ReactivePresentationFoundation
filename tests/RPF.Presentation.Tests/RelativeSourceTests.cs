@@ -467,12 +467,12 @@ public sealed class RelativeSourceTests
     private static int CountParentObservers(FrameworkElement owner) =>
         ((Delegate?)typeof(FrameworkElement).GetField("NameScopeParentChanged", BindingFlags.NonPublic | BindingFlags.Instance)!.GetValue(owner))?.GetInvocationList().Length ?? 0;
 
-    /// <summary>Counts real occurrence registrations in the collection's public scheduling delegate.</summary>
+    /// <summary>Counts real occurrence registrations in the collection view's scheduling delegate.</summary>
     /// <param name="owner">The observed item owner.</param>
     /// <returns>The retained event-handler count.</returns>
     private static int CountItemObservers(ItemsControl owner)
     {
-        var handlers = (Delegate?)typeof(ObservableCollection<object?>).GetField("CollectionChanged", BindingFlags.NonPublic | BindingFlags.Instance)!.GetValue(owner.Items);
+        var handlers = (Delegate?)typeof(CollectionView).GetField("CollectionChanged", BindingFlags.NonPublic | BindingFlags.Instance)!.GetValue(owner.Items);
         var registrationType = typeof(ItemsControl).GetNestedType("RelativeSourceRegistration", BindingFlags.NonPublic);
         var count = 0;
         foreach (var handler in handlers?.GetInvocationList() ?? [])

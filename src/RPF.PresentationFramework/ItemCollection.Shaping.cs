@@ -139,6 +139,7 @@ public sealed partial class ItemCollection
             }
 
             ApplyGrouping(view);
+            ApplyLiveShaping(view);
         }
         finally
         {

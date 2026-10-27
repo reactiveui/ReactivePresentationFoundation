@@ -45,7 +45,7 @@ public sealed class ItemLogicalOwnershipTests
             coherentInitialization = !published && owner.Items.Count == SingleItemCount &&
                 ReferenceEquals(owner.Items[FirstIndex], child) && ReferenceEquals(child.Parent, owner);
         };
-        owner.Items.CollectionChanged += (_, args) =>
+        ((INotifyCollectionChanged)owner.Items).CollectionChanged += (_, args) =>
         {
             published = true;
             coherentPublication = initialized && args.Action == NotifyCollectionChangedAction.Add &&
@@ -67,7 +67,7 @@ public sealed class ItemLogicalOwnershipTests
         var child = new Border();
         var notifications = 0;
         child.Initialized += static (_, _) => throw new InvalidOperationException(InitializationFailure);
-        owner.Items.CollectionChanged += (_, _) => notifications++;
+        ((INotifyCollectionChanged)owner.Items).CollectionChanged += (_, _) => notifications++;
 
         var error = await Assert.That(() => owner.Items.Add(child)).Throws<InvalidOperationException>();
 
@@ -91,8 +91,8 @@ public sealed class ItemLogicalOwnershipTests
         _ = owner.Items.Add(child);
         var other = new ItemsControl();
         var notifications = 0;
-        owner.Items.CollectionChanged += (_, _) => notifications++;
-        other.Items.CollectionChanged += (_, _) => notifications++;
+        ((INotifyCollectionChanged)owner.Items).CollectionChanged += (_, _) => notifications++;
+        ((INotifyCollectionChanged)other.Items).CollectionChanged += (_, _) => notifications++;
 
         await Assert.That(() => owner.Items.Add(child)).Throws<InvalidOperationException>();
         await Assert.That(() => other.Items.Add(child)).Throws<InvalidOperationException>();

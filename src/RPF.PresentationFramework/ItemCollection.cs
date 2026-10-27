@@ -2,14 +2,14 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
-using System.Globalization;
 using System.Runtime.ExceptionServices;
 using System.Windows.Data;
 
 namespace System.Windows.Controls;
 
 /// <summary>Exposes local items or a read-only view of the assigned item source.</summary>
-public sealed partial class ItemCollection : ObservableCollection<object?>, ICollectionView, IList, IEditableCollectionViewAddNewItem
+[Localizability(LocalizationCategory.Ignore)]
+public sealed partial class ItemCollection : CollectionView, IList, IEditableCollectionViewAddNewItem, ICollectionViewLiveShaping, IItemProperties, IWeakEventListener
 {
     /// <summary>Stores the collection owner.</summary>
     private readonly ItemsControl _owner;
@@ -50,88 +50,58 @@ public sealed partial class ItemCollection : ObservableCollection<object?>, ICol
     /// <summary>Initializes a new instance of the <see cref="ItemCollection"/> class.</summary>
     /// <param name="owner">The owning items control.</param>
     internal ItemCollection(ItemsControl owner)
+        : base(Array.Empty<object>(), false)
     {
         _owner = owner;
     }
 
-    /// <inheritdoc/>
-    public event EventHandler? CurrentChanged
-    {
-        add => _currentChanged += value;
-        remove => _currentChanged -= value;
-    }
-
-    /// <inheritdoc/>
-    public event CurrentChangingEventHandler? CurrentChanging
-    {
-        add => _currentChanging += value;
-        remove => _currentChanging -= value;
-    }
-
     /// <summary>Gets the number of projected items, including a local new-item placeholder.</summary>
-    public new int Count => GetProjectedCount();
+    public override int Count => GetProjectedCount();
 
 #nullable disable annotations
 
     /// <summary>Gets the assigned source without replacing its public identity with the active view.</summary>
-    public IEnumerable SourceCollection => _isUsingItemsSource ? ItemsSource : this;
+    public override IEnumerable SourceCollection => _isUsingItemsSource ? ItemsSource : this;
 
     /// <inheritdoc/>
-    public CultureInfo Culture
-    {
-        get => _culture;
-        set
-        {
-            ArgumentNullException.ThrowIfNull(value);
-            if (Equals(_culture, value))
-            {
-                return;
-            }
-
-            _culture = value;
-            OnPropertyChanged(new(nameof(Culture)));
-        }
-    }
-
-    /// <inheritdoc/>
-    public Predicate<object> Filter
+    public override Predicate<object> Filter
     {
         get => ActiveCollectionView is { } view ? view.Filter : _filter;
         set => SetFilter(value);
     }
 
     /// <inheritdoc/>
-    public bool CanFilter => ActiveCollectionView?.CanFilter ?? true;
+    public override bool CanFilter => ActiveCollectionView?.CanFilter ?? true;
 
     /// <inheritdoc/>
-    public SortDescriptionCollection SortDescriptions => GetSortDescriptions();
+    public override SortDescriptionCollection SortDescriptions => GetSortDescriptions();
 
     /// <inheritdoc/>
-    public bool CanSort => ActiveCollectionView?.CanSort ?? true;
+    public override bool CanSort => ActiveCollectionView?.CanSort ?? true;
 
     /// <inheritdoc/>
-    public bool CanGroup => _isUsingItemsSource && _view?.CanGroup == true;
+    public override bool CanGroup => _isUsingItemsSource && _view?.CanGroup == true;
 
     /// <inheritdoc/>
-    public ObservableCollection<GroupDescription> GroupDescriptions => GetGroupDescriptions();
+    public override ObservableCollection<GroupDescription> GroupDescriptions => GetGroupDescriptions();
 
     /// <inheritdoc/>
-    public ReadOnlyObservableCollection<object> Groups => _view?.Groups;
+    public override ReadOnlyObservableCollection<object> Groups => _view?.Groups;
 
     /// <inheritdoc/>
-    public bool IsEmpty => !_isUsingItemsSource && _publishingLocalChange ? base.Count == 0 : ContentView?.IsEmpty ?? true;
+    public override bool IsEmpty => !_isUsingItemsSource && _publishingLocalChange ? Items.Count == 0 : ContentView?.IsEmpty ?? true;
 
     /// <inheritdoc/>
-    public object CurrentItem => ContentView?.CurrentItem;
+    public override object CurrentItem => ContentView?.CurrentItem;
 
     /// <inheritdoc/>
-    public int CurrentPosition => ContentView?.CurrentPosition ?? -1;
+    public override int CurrentPosition => ContentView?.CurrentPosition ?? -1;
 
     /// <inheritdoc/>
-    public bool IsCurrentAfterLast => ContentView?.IsCurrentAfterLast ?? false;
+    public override bool IsCurrentAfterLast => ContentView?.IsCurrentAfterLast ?? false;
 
     /// <inheritdoc/>
-    public bool IsCurrentBeforeFirst => ContentView?.IsCurrentBeforeFirst ?? false;
+    public override bool IsCurrentBeforeFirst => ContentView?.IsCurrentBeforeFirst ?? false;
 
 #nullable restore annotations
 
@@ -148,86 +118,73 @@ public sealed partial class ItemCollection : ObservableCollection<object?>, ICol
     internal IEnumerable? ItemsSource => _source;
 
     /// <summary>Gets the collection view that owns projection and currency state.</summary>
-    private ICollectionView? ActiveCollectionView => _view ?? (_isUsingItemsSource ? null : EnsureLocalView());
+    private ICollectionView? ActiveCollectionView => _view ?? (_isUsingItemsSource || _localStorage is null ? null : EnsureLocalView());
 
     /// <summary>Gets the editable view for the current local or source-backed mode.</summary>
-    private IEditableCollectionView? EditableView => ActiveCollectionView as IEditableCollectionView;
+    private IEditableCollectionView? EditableView => _isUsingItemsSource ? ActiveCollectionView as IEditableCollectionView : null;
 
     /// <summary>Gets an already-created editable view without creating local view state.</summary>
-    private IEditableCollectionView? ExistingEditableView => _view as IEditableCollectionView;
+    private IEditableCollectionView? ExistingEditableView => _isUsingItemsSource ? _view as IEditableCollectionView : null;
 
     /// <summary>Gets the add-new-item extension for the current view.</summary>
     private IEditableCollectionViewAddNewItem? AddNewItemView => EditableView as IEditableCollectionViewAddNewItem;
 
+#nullable disable annotations
+
     /// <summary>Gets or sets an item by its projected index.</summary>
     /// <param name="index">The projected index.</param>
     /// <returns>The item at the index.</returns>
-    public new object? this[int index]
+    public object this[int index]
     {
         get => GetProjectedItem(index);
         set
         {
-            VerifyMutable();
-            base[index] = value;
+            BeginLocalMutation();
+            SetItem(index, value);
         }
     }
 
     /// <summary>Adds a local item and returns its index.</summary>
-    /// <param name="value">The item to add.</param>
+    /// <param name="newItem">The item to add.</param>
     /// <returns>The added item's index.</returns>
-    public new int Add(object? value)
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Naming", "CA1725", Justification = "Preserve native WPF parameter names and interface slots.")]
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Naming", "SST1318", Justification = "WPF ItemCollection.Add names this parameter newItem rather than the IList parameter name.")]
+    public int Add(object newItem)
     {
+        BeginLocalMutation();
         var index = Items.Count;
-        base.Add(value);
+        InsertItem(index, newItem);
         _owner.SetHasItemsAfterMutation(true);
         return index;
     }
 
-    /// <summary>Gets a projected generic enumerator for source-compatible foreach usage.</summary>
-    /// <returns>The projected enumerator.</returns>
-    public new IEnumerator<object?> GetEnumerator() => EnumerateProjectedItems().GetEnumerator();
+    /// <inheritdoc/>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Naming", "CA1725", Justification = "Preserve native WPF parameter names and interface slots.")]
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Naming", "SST1318", Justification = "Preserve WPF ItemCollection.Contains parameter name containItem for source compatibility.")]
+    public override bool Contains(object containItem) => ContentView?.Contains(containItem) ?? false;
+
+#nullable restore annotations
 
     /// <inheritdoc/>
-    public new bool Contains(object item) => ContentView?.Contains(item) ?? false;
+    public override IDisposable DeferRefresh() => BeginViewDefer();
 
     /// <inheritdoc/>
-    public IDisposable DeferRefresh() => BeginViewDefer();
+    public override bool MoveCurrentTo(object item) => ContentView?.MoveCurrentTo(item) ?? false;
 
     /// <inheritdoc/>
-    public bool MoveCurrentTo(object item) => ContentView?.MoveCurrentTo(item) ?? false;
+    public override bool MoveCurrentToFirst() => ContentView?.MoveCurrentToFirst() ?? false;
 
     /// <inheritdoc/>
-    public bool MoveCurrentToFirst() => ContentView?.MoveCurrentToFirst() ?? false;
+    public override bool MoveCurrentToLast() => ContentView?.MoveCurrentToLast() ?? false;
 
     /// <inheritdoc/>
-    public bool MoveCurrentToLast() => ContentView?.MoveCurrentToLast() ?? false;
+    public override bool MoveCurrentToNext() => ContentView?.MoveCurrentToNext() ?? false;
 
     /// <inheritdoc/>
-    public bool MoveCurrentToNext() => ContentView?.MoveCurrentToNext() ?? false;
+    public override bool MoveCurrentToPosition(int position) => ContentView?.MoveCurrentToPosition(position) ?? false;
 
     /// <inheritdoc/>
-    public bool MoveCurrentToPosition(int position) => ContentView?.MoveCurrentToPosition(position) ?? false;
-
-    /// <inheritdoc/>
-    public bool MoveCurrentToPrevious() => ContentView?.MoveCurrentToPrevious() ?? false;
-
-    /// <inheritdoc/>
-    public void Refresh()
-    {
-        if (ContentView is { } view && (view is not CollectionView collectionView || collectionView.NeedsRefresh))
-        {
-            view.Refresh();
-        }
-        else
-        {
-            PublishEmptyViewReset();
-        }
-    }
-
-    /// <inheritdoc/>
-    IEnumerator IEnumerable.GetEnumerator() => _creatingLocalView || _publishingLocalChange
-        ? Items.GetEnumerator()
-        : ContentView?.GetEnumerator() ?? Panel.EmptyLogicalChildren;
+    public override bool MoveCurrentToPrevious() => ContentView?.MoveCurrentToPrevious() ?? false;
 
     /// <summary>Constructs a callback-free owned collection for immediate storage by its owner.</summary>
     /// <param name="owner">The owning items control.</param>
@@ -285,121 +242,23 @@ public sealed partial class ItemCollection : ObservableCollection<object?>, ICol
         ActivateLocalView();
     }
 
-    /// <summary>Inserts an item while the collection is in local item mode.</summary>
-    /// <param name="index">The insertion index.</param>
-    /// <param name="item">The item.</param>
-    protected override void InsertItem(int index, object? item)
+    /// <inheritdoc/>
+    protected override void RefreshOverride()
     {
-        VerifyMutable();
-        ValidateLogicalItem(item);
-        Items.Insert(index, item);
-        try
+        if (ContentView is { } view && (view is not CollectionView collectionView || collectionView.NeedsRefresh))
         {
-            AddLogicalItem(item);
+            view.Refresh();
         }
-        catch
+        else
         {
-            if (index < Items.Count && ReferenceEquals(Items[index], item))
-            {
-                Items.RemoveAt(index);
-            }
-
-            RemoveLogicalItem(item);
-            throw;
-        }
-
-        PublishLocalItemChange(new(NotifyCollectionChangedAction.Add, item, index), true);
-    }
-
-    /// <summary>Replaces an item while the collection is in local item mode.</summary>
-    /// <param name="index">The item index.</param>
-    /// <param name="item">The replacement.</param>
-    protected override void SetItem(int index, object? item)
-    {
-        VerifyMutable();
-        var previous = Items[index];
-        ValidateLogicalItem(item);
-        Items[index] = item;
-        try
-        {
-            AddLogicalItem(item);
-        }
-        catch
-        {
-            Items[index] = previous;
-            throw;
-        }
-
-        RemoveLogicalItem(previous);
-        PublishLocalItemChange(new(NotifyCollectionChangedAction.Replace, item, previous, index), false);
-    }
-
-    /// <summary>Removes an item while the collection is in local item mode.</summary>
-    /// <param name="index">The item index.</param>
-    protected override void RemoveItem(int index)
-    {
-        VerifyMutable();
-        var previous = Items[index];
-        Items.RemoveAt(index);
-        try
-        {
-            RemoveLogicalItem(previous);
-        }
-        finally
-        {
-            PublishLocalItemChange(new(NotifyCollectionChangedAction.Remove, previous, index), true);
+            PublishEmptyViewReset();
         }
     }
 
-    /// <summary>Clears items while the collection is in local item mode.</summary>
-    protected override void ClearItems()
-    {
-        VerifyMutable();
-        try
-        {
-            for (var index = Items.Count - 1; index >= 0; index--)
-            {
-                RemoveLogicalItem(Items[index]);
-            }
-        }
-        finally
-        {
-            Items.Clear();
-            PublishLocalItemChange(new(NotifyCollectionChangedAction.Reset), true);
-        }
-    }
-
-    /// <summary>Moves an item while the collection is in local item mode.</summary>
-    /// <param name="oldIndex">The current index.</param>
-    /// <param name="newIndex">The destination index.</param>
-    protected override void MoveItem(int oldIndex, int newIndex)
-    {
-        VerifyMutable();
-        base.MoveItem(oldIndex, newIndex);
-    }
-
-    /// <summary>Captures relative subscriptions before owner and public collection callbacks.</summary>
-    /// <param name="e">The committed collection change.</param>
-    protected override void OnCollectionChanged(NotifyCollectionChangedEventArgs e)
-    {
-        var scope = _owner.BeginRelativeSourceNotification();
-        var previousPublication = _publishingLocalChange;
-        _publishingLocalChange = !_isUsingItemsSource;
-        try
-        {
-            if (!_isUsingItemsSource)
-            {
-                _localSourceChanged?.Invoke(this, e);
-            }
-
-            base.OnCollectionChanged(e);
-        }
-        finally
-        {
-            _publishingLocalChange = previousPublication;
-            scope.Restore();
-        }
-    }
+    /// <inheritdoc/>
+    protected override IEnumerator GetEnumerator() => _creatingLocalView || _publishingLocalChange
+        ? Items.GetEnumerator()
+        : ContentView?.GetEnumerator() ?? Panel.EmptyLogicalChildren;
 
     /// <inheritdoc/>
     NewItemPlaceholderPosition IEditableCollectionView.NewItemPlaceholderPosition
@@ -566,6 +425,29 @@ public sealed partial class ItemCollection : ObservableCollection<object?>, ICol
     object IEditableCollectionViewAddNewItem.AddNewItem(object newItem)
         => (AddNewItemView ?? throw EditableOperationNotSupported(nameof(IEditableCollectionViewAddNewItem.AddNewItem))).AddNewItem(newItem);
 
+    /// <summary>Captures relative subscriptions before owner and public collection callbacks.</summary>
+    /// <param name="e">The committed collection change.</param>
+    private void PublishRawCollectionChanged(NotifyCollectionChangedEventArgs e)
+    {
+        var scope = _owner.BeginRelativeSourceNotification();
+        var previousPublication = _publishingLocalChange;
+        _publishingLocalChange = !_isUsingItemsSource;
+        try
+        {
+            if (!_isUsingItemsSource)
+            {
+                _localSourceChanged?.Invoke(this, e);
+            }
+
+            OnCollectionChanged(e);
+        }
+        finally
+        {
+            _publishingLocalChange = previousPublication;
+            scope.Restore();
+        }
+    }
+
     /// <summary>Creates the local collection view on first use.</summary>
     /// <returns>The local collection view.</returns>
     private ListCollectionView EnsureLocalView()
@@ -618,36 +500,11 @@ public sealed partial class ItemCollection : ObservableCollection<object?>, ICol
         _viewPublicationVersion++;
         try
         {
-            base.OnCollectionChanged(change);
+            OnCollectionChanged(change);
         }
         finally
         {
             scope.Restore();
-        }
-    }
-
-    /// <summary>Enumerates projected items while avoiding recursive local-view construction.</summary>
-    /// <returns>The projected items.</returns>
-    private IEnumerable<object?> EnumerateProjectedItems()
-    {
-        if (!_isUsingItemsSource && (_localEditableView is null || _publishingLocalChange))
-        {
-            for (var index = 0; index < Items.Count; index++)
-            {
-                yield return Items[index];
-            }
-
-            yield break;
-        }
-
-        if (ContentView is not { } view)
-        {
-            yield break;
-        }
-
-        foreach (var item in view)
-        {
-            yield return item;
         }
     }
 
@@ -750,7 +607,7 @@ public sealed partial class ItemCollection : ObservableCollection<object?>, ICol
             }
             else
             {
-                OnCollectionChanged(notification);
+                PublishRawCollectionChanged(notification);
             }
         }
         catch (Exception exception)
@@ -794,10 +651,7 @@ public sealed partial class ItemCollection : ObservableCollection<object?>, ICol
             ? change
             : new(NotifyCollectionChangedAction.Reset);
         Items.Clear();
-        foreach (var item in snapshot)
-        {
-            Items.Add(item);
-        }
+        Items.AddRange(snapshot);
 
         return notification;
     }
@@ -863,7 +717,7 @@ public sealed partial class ItemCollection : ObservableCollection<object?>, ICol
         }
 
         OnPropertyChanged(new("Item[]"));
-        OnCollectionChanged(change);
+        PublishRawCollectionChanged(change);
     }
 
     /// <summary>Gets the active editable view or throws the canonical unsupported-operation error.</summary>

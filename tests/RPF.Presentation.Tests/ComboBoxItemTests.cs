@@ -81,20 +81,18 @@ public sealed class ComboBoxItemTests
     public async Task DuplicateSelectionSurvivesInsertMoveAndUnrelatedRemoval()
     {
         var duplicate = new object();
-        var combo = new ComboBox();
-        _ = combo.Items.Add(duplicate);
-        _ = combo.Items.Add(MiddleText);
-        _ = combo.Items.Add(duplicate);
+        var source = new ObservableCollection<object> { duplicate, MiddleText, duplicate };
+        var combo = new ComboBox { ItemsSource = source };
         combo.SelectedIndex = ThirdIndex;
-        combo.Items.Insert(0, "prefix");
+        source.Insert(0, "prefix");
         var afterInsert = combo.SelectedIndex;
-        combo.Items.Move(FourthIndex, SecondIndex);
+        source.Move(FourthIndex, SecondIndex);
         var afterMove = combo.SelectedIndex;
-        combo.Items.RemoveAt(ThirdIndex);
+        source.RemoveAt(ThirdIndex);
         var afterRemove = combo.SelectedIndex;
-        combo.Items[0] = "replacement";
+        source[0] = "replacement";
         var afterReplace = combo.SelectedIndex;
-        combo.Items.RemoveAt(SecondIndex);
+        source.RemoveAt(SecondIndex);
         await Assert.That(afterInsert).IsEqualTo(FourthIndex);
         await Assert.That(afterMove).IsEqualTo(SecondIndex);
         await Assert.That(afterRemove).IsEqualTo(SecondIndex);
@@ -194,7 +192,7 @@ public sealed class ComboBoxItemTests
         var coherent = true;
         item.Unselected += (_, _) => coherent &= combo.SelectedIndex == -1 && combo.SelectedItem is null;
         combo.SelectionChanged += (_, _) => coherent &= !item.IsSelected && combo.SelectedIndex == -1;
-        combo.Items.CollectionChanged += (_, _) => coherent &= !item.IsSelected && combo.SelectedIndex == -1;
+        ((System.Collections.Specialized.INotifyCollectionChanged)combo.Items).CollectionChanged += (_, _) => coherent &= !item.IsSelected && combo.SelectedIndex == -1;
         combo.Items.RemoveAt(0);
         await Assert.That(coherent).IsTrue();
         await Assert.That(item.IsSelected).IsFalse();

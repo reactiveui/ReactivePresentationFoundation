@@ -296,7 +296,9 @@ public sealed class ContentAndItemsTests
         await Assert.That(() => items.Items.Clear()).Throws<InvalidOperationException>();
         await Assert.That(() => items.Items.RemoveAt(0)).Throws<InvalidOperationException>();
         await Assert.That(() => items.Items[0] = "blocked").Throws<InvalidOperationException>();
-        await Assert.That(() => items.Items.Move(0, 1)).Throws<InvalidOperationException>();
+        source.Move(0, 1);
+        await Assert.That(items.Items[0]).IsEqualTo("green");
+        await Assert.That(items.Items[1]).IsEqualTo("red");
         source.Add("blue");
         const int updatedCount = 3;
         await Assert.That(items.Items.Count).IsEqualTo(updatedCount);
@@ -311,8 +313,7 @@ public sealed class ContentAndItemsTests
         _ = items.Items.Add(LocalText);
         items.Items[0] = "updated";
         _ = items.Items.Add("another");
-        items.Items.Move(0, 1);
-        items.Items.RemoveAt(0);
+        items.Items.RemoveAt(1);
         await Assert.That(items.Items[0]).IsEqualTo("updated");
         items.Items.Clear();
         await Assert.That(items.Items.Count).IsEqualTo(0);

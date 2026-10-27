@@ -284,7 +284,7 @@ internal sealed class CollectionViewGrouping
             return description.CustomSort.Compare(left, right);
         }
 
-        var comparer = new Comparer(culture);
+        var comparer = new Comparer(culture ?? CultureInfo.CurrentCulture);
         foreach (var sort in description.SortDescriptions)
         {
             var comparison = comparer.Compare(ReadValue(left, sort.PropertyName), ReadValue(right, sort.PropertyName));

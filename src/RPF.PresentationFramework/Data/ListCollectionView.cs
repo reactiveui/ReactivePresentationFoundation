@@ -239,7 +239,7 @@ public partial class ListCollectionView : CollectionView, IComparer, IEditableCo
         var constructor = ResolveItemConstructor();
         if (!CanAddNew || constructor is null)
         {
-            throw new InvalidOperationException("AddNew is not allowed for this view.");
+            throw new InvalidOperationException("'AddNew' is not allowed for this view.");
         }
 
         return AddNewItemCore(constructor.Invoke(null));
@@ -720,8 +720,8 @@ public partial class ListCollectionView : CollectionView, IComparer, IEditableCo
         }
 
         return left is string leftText && right is string rightText
-            ? Culture.CompareInfo.Compare(leftText, rightText, CompareOptions.None)
-            : new Comparer(Culture).Compare(left, right);
+            ? (Culture ?? CultureInfo.CurrentCulture).CompareInfo.Compare(leftText, rightText, CompareOptions.None)
+            : new Comparer(Culture ?? CultureInfo.CurrentCulture).Compare(left, right);
     }
 
     /// <summary>Creates the filtered and stably sorted occurrence projection.</summary>

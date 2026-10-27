@@ -59,7 +59,7 @@ public sealed class RelativeSourceNotificationTests
         var log = new List<string>();
         var first = new RecordingConverter(log, First);
         var firstBinding = Bind(target, FrameworkElement.WidthProperty, first);
-        owner.Items.CollectionChanged += (_, _) => log.Add(External);
+        ((System.Collections.Specialized.INotifyCollectionChanged)owner.Items).CollectionChanged += (_, _) => log.Add(External);
         var expected = new InvalidOperationException("second relative failure");
         var second = new RecordingConverter(log, Second);
         var secondBinding = Bind(target, FrameworkElement.HeightProperty, second);
@@ -82,7 +82,7 @@ public sealed class RelativeSourceNotificationTests
         var log = new List<string>();
         var first = new RecordingConverter(log, First);
         var firstBinding = Bind(target, FrameworkElement.WidthProperty, first);
-        owner.Items.CollectionChanged += (_, _) => log.Add(External);
+        ((System.Collections.Specialized.INotifyCollectionChanged)owner.Items).CollectionChanged += (_, _) => log.Add(External);
         var secondBinding = Bind(target, FrameworkElement.HeightProperty, new RecordingConverter(log, Second));
         log.Clear();
         var expected = new InvalidOperationException("first relative failure");
@@ -128,7 +128,7 @@ public sealed class RelativeSourceNotificationTests
         var owner = new ItemsControl();
         var log = new List<string>();
         IDisposable? late = null;
-        owner.Items.CollectionChanged += (_, _) => late ??= Register(owner, (_, _) => log.Add("late"));
+        ((System.Collections.Specialized.INotifyCollectionChanged)owner.Items).CollectionChanged += (_, _) => late ??= Register(owner, (_, _) => log.Add("late"));
         using var first = Register(owner, (_, _) =>
         {
             log.Add(First);
@@ -164,7 +164,7 @@ public sealed class RelativeSourceNotificationTests
         EventHandler receiver = (_, _) => calls++;
         IDisposable? current = null;
         var replace = true;
-        owner.Items.CollectionChanged += (_, _) =>
+        ((System.Collections.Specialized.INotifyCollectionChanged)owner.Items).CollectionChanged += (_, _) =>
         {
             if (!replace)
             {
@@ -222,7 +222,7 @@ public sealed class RelativeSourceNotificationTests
         var owner = new ItemsControl();
         var log = new List<string>();
         var nested = false;
-        owner.Items.CollectionChanged += (_, _) =>
+        ((System.Collections.Specialized.INotifyCollectionChanged)owner.Items).CollectionChanged += (_, _) =>
         {
             if (nested)
             {
@@ -247,7 +247,7 @@ public sealed class RelativeSourceNotificationTests
         var expected = new InvalidOperationException(External);
         var fail = true;
         var calls = 0;
-        owner.Items.CollectionChanged += (_, _) =>
+        ((System.Collections.Specialized.INotifyCollectionChanged)owner.Items).CollectionChanged += (_, _) =>
         {
             if (!fail)
             {
@@ -326,12 +326,12 @@ public sealed class RelativeSourceNotificationTests
         RelativeSource = RelativeSource.PreviousData, Converter = converter,
     });
 
-    /// <summary>Counts the actual public scheduling registrations, excluding ordinary owner observers.</summary>
+    /// <summary>Counts the actual collection-view scheduling registrations, excluding ordinary owner observers.</summary>
     /// <param name="owner">The occurrence owner.</param>
     /// <returns>The number of registered relative consumers.</returns>
     private static int CountRegistrations(ItemsControl owner)
     {
-        var handlers = (Delegate?)typeof(ObservableCollection<object?>).GetField("CollectionChanged", BindingFlags.NonPublic | BindingFlags.Instance)!.GetValue(owner.Items);
+        var handlers = (Delegate?)typeof(CollectionView).GetField("CollectionChanged", BindingFlags.NonPublic | BindingFlags.Instance)!.GetValue(owner.Items);
         var count = 0;
         foreach (var handler in handlers?.GetInvocationList() ?? [])
         {

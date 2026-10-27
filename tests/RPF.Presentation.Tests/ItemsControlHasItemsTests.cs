@@ -56,7 +56,7 @@ public sealed class ItemsControlHasItemsTests
     {
         var owner = new PresenceProbe();
         var coherent = true;
-        owner.Items.CollectionChanged += (_, _) => coherent &= owner.HasItems == !owner.Items.IsEmpty;
+        ((INotifyCollectionChanged)owner.Items).CollectionChanged += (_, _) => coherent &= owner.HasItems == !owner.Items.IsEmpty;
         _ = owner.Items.Add(SourceItem);
         await Assert.That(owner.HasItems).IsTrue();
         owner.Items.RemoveAt(0);

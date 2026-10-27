@@ -2,7 +2,6 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
-using System.Globalization;
 using System.Runtime.ExceptionServices;
 
 namespace System.Windows.Controls;
@@ -16,15 +15,6 @@ public sealed partial class ItemCollection
     /// <summary>The native uninitialized or null-source item access error.</summary>
     private const string MissingViewMessage = "Operation is not valid while ItemCollection has no inner collection. " +
         "ItemCollection is uninitialized or binding on ItemsControl.ItemSource supplied null for collection.";
-
-    /// <summary>Retains the collection's own comparison culture independently of inner views.</summary>
-    private CultureInfo? _culture;
-
-    /// <summary>Retains currency observers across source transitions and absent views.</summary>
-    private EventHandler? _currentChanged;
-
-    /// <summary>Retains currency-changing observers across source transitions and absent views.</summary>
-    private CurrentChangingEventHandler? _currentChanging;
 
     /// <summary>Counts nested owner deferrals, including deferrals begun without an active view.</summary>
     private int _viewDeferLevel;
@@ -61,28 +51,32 @@ public sealed partial class ItemCollection
     /// <inheritdoc/>
     bool IList.IsFixedSize => _isUsingItemsSource;
 
-    /// <inheritdoc/>
-    int ICollection.Count => Count;
-
-    /// <inheritdoc/>
-    object? IList.this[int index] { get => this[index]; set => this[index] = value; }
-
 #nullable disable annotations
 
     /// <summary>Clears direct items and then clears the owner's local presence value.</summary>
-    public new void Clear()
+    public void Clear()
     {
         VerifyMutable();
-        base.Clear();
+        if (_localStorage is not null)
+        {
+            ClearItems();
+        }
+
         _owner.SetHasItemsAfterMutation(false);
     }
 
     /// <summary>Removes a direct item after validating applied source mode.</summary>
     /// <param name="removeItem">The item to remove.</param>
-    public new void Remove(object removeItem)
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Naming", "CA1725", Justification = "Preserve native WPF parameter names and interface slots.")]
+    public void Remove(object removeItem)
     {
-        VerifyMutable();
-        _ = base.Remove(removeItem);
+        BeginLocalMutation();
+        var index = Items.IndexOf(removeItem);
+        if (index >= 0)
+        {
+            RemoveItem(index);
+        }
+
         if (!IsEmpty)
         {
             return;
@@ -93,10 +87,11 @@ public sealed partial class ItemCollection
 
     /// <summary>Removes a direct item by position after validating applied source mode.</summary>
     /// <param name="removeIndex">The item's position.</param>
-    public new void RemoveAt(int removeIndex)
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Naming", "CA1725", Justification = "Preserve native WPF parameter names and interface slots.")]
+    public void RemoveAt(int removeIndex)
     {
-        VerifyMutable();
-        base.RemoveAt(removeIndex);
+        BeginLocalMutation();
+        RemoveItem(removeIndex);
         if (!IsEmpty)
         {
             return;
@@ -108,26 +103,16 @@ public sealed partial class ItemCollection
     /// <summary>Inserts a direct item after validating applied source mode.</summary>
     /// <param name="insertIndex">The new item's position.</param>
     /// <param name="insertItem">The item to insert.</param>
-    public new void Insert(int insertIndex, object insertItem)
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Naming", "CA1725", Justification = "Preserve native WPF parameter names and interface slots.")]
+    public void Insert(int insertIndex, object insertItem)
     {
-        VerifyMutable();
-        base.Insert(insertIndex, insertItem);
+        BeginLocalMutation();
+        InsertItem(insertIndex, insertItem);
         _owner.SetHasItemsAfterMutation(true);
     }
 
-#nullable restore annotations
-
     /// <inheritdoc/>
-    int IList.Add(object? value) => Add(value);
-
-    /// <inheritdoc/>
-    void IList.Clear() => Clear();
-
-    /// <inheritdoc/>
-    bool IList.Contains(object? value) => Contains(value!);
-
-    /// <inheritdoc/>
-    int IList.IndexOf(object? value)
+    public override int IndexOf(object item)
     {
         var view = ContentView;
         if (view is null)
@@ -135,17 +120,26 @@ public sealed partial class ItemCollection
             return -1;
         }
 
-        return view is Data.CollectionView collectionView ? collectionView.IndexOf(value!) : IndexOf(value);
+        if (view is Data.CollectionView collectionView)
+        {
+            return collectionView.IndexOf(item);
+        }
+
+        var index = 0;
+        foreach (var candidate in view)
+        {
+            if (Equals(candidate, item))
+            {
+                return index;
+            }
+
+            index++;
+        }
+
+        return -1;
     }
 
-    /// <inheritdoc/>
-    void IList.Insert(int index, object? value) => Insert(index, value!);
-
-    /// <inheritdoc/>
-    void IList.Remove(object? value) => Remove(value!);
-
-    /// <inheritdoc/>
-    void IList.RemoveAt(int index) => RemoveAt(index);
+#nullable restore annotations
 
     /// <summary>Reads current projected cardinality while preserving committed local callback membership.</summary>
     /// <returns>The current projected count.</returns>
@@ -154,7 +148,7 @@ public sealed partial class ItemCollection
         VerifyViewNotDeferred(StoredCollectionView);
         if (_publishingLocalChange)
         {
-            return base.Count;
+            return Items.Count;
         }
 
         if (_view is Data.CollectionView view)
@@ -162,7 +156,7 @@ public sealed partial class ItemCollection
             return view.Count;
         }
 
-        return _isUsingItemsSource && _view is null ? 0 : base.Count;
+        return _isUsingItemsSource && _view is null ? 0 : Items.Count;
     }
 
     /// <summary>Reads a projected slot without reviving a local view for an applied null source.</summary>
@@ -178,16 +172,12 @@ public sealed partial class ItemCollection
 
         if (_publishingLocalChange)
         {
-            return base[index];
+            return Items[index];
         }
 
-        var view = ContentView;
-        if (_isUsingItemsSource && view is null)
-        {
-            throw new InvalidOperationException(MissingViewMessage);
-        }
+        var view = ContentView ?? throw new InvalidOperationException(MissingViewMessage);
 
-        return view is Data.CollectionView collectionView ? collectionView.GetItemAt(index) : base[index];
+        return view is Data.CollectionView collectionView ? collectionView.GetItemAt(index) : Items[index];
     }
 
     /// <summary>Rejects content access only when an actual view is deferred.</summary>
@@ -367,6 +357,12 @@ public sealed partial class ItemCollection
             _view = new(view);
             view.CurrentChanged += CurrentChanged;
             view.CurrentChanging += CurrentChanging;
+            if (view is INotifyPropertyChanged properties)
+            {
+                properties.PropertyChanged += ViewPropertyChanged;
+            }
+
+            SubscribeLive(view, true);
             if (view.SortDescriptions is INotifyCollectionChanged sorting)
             {
                 sorting.CollectionChanged += SortChanged;
@@ -390,6 +386,12 @@ public sealed partial class ItemCollection
 
             view.CurrentChanged -= CurrentChanged;
             view.CurrentChanging -= CurrentChanging;
+            if (view is INotifyPropertyChanged properties)
+            {
+                properties.PropertyChanged -= ViewPropertyChanged;
+            }
+
+            SubscribeLive(view, false);
             if (view.SortDescriptions is INotifyCollectionChanged sorting)
             {
                 sorting.CollectionChanged -= SortChanged;
@@ -403,6 +405,45 @@ public sealed partial class ItemCollection
             groups.CollectionChanged -= GroupChanged;
         }
 
+        /// <summary>Attaches or withdraws the three actual live-property-list publishers.</summary>
+        /// <param name="view">The current publisher.</param>
+        /// <param name="subscribe">Whether to attach the handlers.</param>
+        private void SubscribeLive(ICollectionView view, bool subscribe)
+        {
+            if (view is not ICollectionViewLiveShaping live)
+            {
+                return;
+            }
+
+            if (subscribe)
+            {
+                live.LiveSortingProperties.CollectionChanged += LiveSortChanged;
+                live.LiveFilteringProperties.CollectionChanged += LiveFilterChanged;
+                live.LiveGroupingProperties.CollectionChanged += LiveGroupChanged;
+            }
+            else
+            {
+                live.LiveSortingProperties.CollectionChanged -= LiveSortChanged;
+                live.LiveFilteringProperties.CollectionChanged -= LiveFilterChanged;
+                live.LiveGroupingProperties.CollectionChanged -= LiveGroupChanged;
+            }
+        }
+
+        /// <summary>Forwards actual view property changes through the canonical owner event.</summary>
+        /// <param name="sender">The actual publisher.</param>
+        /// <param name="args">The changed property.</param>
+        private void ViewPropertyChanged(object? sender, PropertyChangedEventArgs args)
+        {
+            if (_owner.TryGetTarget(out var owner))
+            {
+                owner.OnPropertyChanged(args);
+            }
+            else
+            {
+                Detach();
+            }
+        }
+
         /// <summary>Publishes a current-item transition through the stable item owner.</summary>
         /// <param name="sender">The view publisher.</param>
         /// <param name="args">The transition arguments.</param>
@@ -410,7 +451,7 @@ public sealed partial class ItemCollection
         {
             if (_owner.TryGetTarget(out var owner))
             {
-                owner._currentChanged?.Invoke(owner, args);
+                owner.OnCurrentChanged();
             }
             else
             {
@@ -425,7 +466,7 @@ public sealed partial class ItemCollection
         {
             if (_owner.TryGetTarget(out var owner))
             {
-                owner._currentChanging?.Invoke(owner, args);
+                owner.OnCurrentChanging(args);
             }
             else
             {
@@ -456,6 +497,35 @@ public sealed partial class ItemCollection
             if (_owner.TryGetTarget(out var owner) && _view.TryGetTarget(out var view))
             {
                 owner.CopyViewGroupDescriptions(view);
+            }
+            else
+            {
+                Detach();
+            }
+        }
+
+        /// <summary>Mirrors an actual live-sorting property-list change.</summary>
+        /// <param name="sender">The list publisher.</param>
+        /// <param name="args">The list change.</param>
+        private void LiveSortChanged(object? sender, NotifyCollectionChangedEventArgs args) => LiveChanged(LiveKind.Sorting);
+
+        /// <summary>Mirrors an actual live-filtering property-list change.</summary>
+        /// <param name="sender">The list publisher.</param>
+        /// <param name="args">The list change.</param>
+        private void LiveFilterChanged(object? sender, NotifyCollectionChangedEventArgs args) => LiveChanged(LiveKind.Filtering);
+
+        /// <summary>Mirrors an actual live-grouping property-list change.</summary>
+        /// <param name="sender">The list publisher.</param>
+        /// <param name="args">The list change.</param>
+        private void LiveGroupChanged(object? sender, NotifyCollectionChangedEventArgs args) => LiveChanged(LiveKind.Grouping);
+
+        /// <summary>Adopts the changed property-list direction for the actual view.</summary>
+        /// <param name="kind">The changed live channel.</param>
+        private void LiveChanged(LiveKind kind)
+        {
+            if (_owner.TryGetTarget(out var owner) && _view.TryGetTarget(out var view))
+            {
+                owner.CopyViewLiveProperties(view, kind);
             }
             else
             {

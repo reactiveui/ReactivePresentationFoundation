@@ -108,9 +108,8 @@ public sealed class ItemContainerOccurrenceTests
 
         items.Items.Insert(0, item);
         items.Items.RemoveAt(ThirdIndex);
+        items.Items.RemoveAt(0);
         items.Items.Insert(1, other);
-        items.Items.Move(ThirdIndex, 0);
-        items.Items.RemoveAt(1);
         var removedParent = second.VisualParent;
         Layout(items);
 
@@ -395,7 +394,7 @@ public sealed class ItemContainerOccurrenceTests
 
         await Assert.That(observed).IsSameReferenceAs(expected);
         await Assert.That(source).IsEmpty();
-        await Assert.That(list.Items).IsEmpty();
+        await Assert.That(list.Items.Count).IsEqualTo(0);
         await Assert.That(list.SelectedItems.Count).IsEqualTo(0);
         await Assert.That(list.SelectedIndex).IsEqualTo(-1);
         await Assert.That(list.SelectedItem).IsNull();

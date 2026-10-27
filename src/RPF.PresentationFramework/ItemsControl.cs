@@ -64,7 +64,7 @@ public partial class ItemsControl : Control
     {
         Items = ItemCollection.Create(this);
         _collectionChanged = HandleCollectionChanged;
-        Items.CollectionChanged += _collectionChanged;
+        ((INotifyCollectionChanged)Items).CollectionChanged += _collectionChanged;
         GroupStyle.CollectionChanged += GroupStylesChanged;
         AddChildVisual(_itemsHost);
     }
