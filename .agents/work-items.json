@@ -258,11 +258,11 @@
         "schema/browser-base-api.cs.template"
       ],
       "lastCheckpoint": {
-        "commit": "1b261a255e007beb84ae04e7fa5471a58dcd2ce7",
-        "summary": "Recorded passing draft grouped transaction states; live shaping remains uncommitted.",
-        "tests": "Strict Release build passed net10/net11; RPF draft TUnit 48/48 transaction, 15/15 live shaping, 4/4 grouped callback cases on each. Native controls pass corresponding cohorts; MTP inspected RPF coverage. Earlier native callback snapshot matched after group type normalization.",
-        "nextActions": "Complete grouped sorting, non-notifying and cross-thread cancellation, transaction callback and reentrancy coverage, live-sort large-tree parity and lifecycle; run full suites before production commit.",
-        "recordedUtc": "2026-10-27T22:56:41.2774432\u002B00:00",
+        "commit": "152109fb9caa86a230b551948360f70110fc7179",
+        "summary": "Recorded native grouped live-sorting traces for eight scenarios.",
+        "tests": "Native WPF probes independently replayed on net10.0-windows and net11.0-windows; normalized trace SHA-256 6965F04007E8C9D7111BCABBDD579DEAB238E19F314F509A2A4E5E3F32E339EE.",
+        "nextActions": "Finish and validate grouped live sorting, source cancellation, transaction callback parity, and remaining WPF API cohorts.",
+        "recordedUtc": "2026-10-27T23:00:58.0249054\u002B00:00",
         "owner": "codex-live346-20261027"
       }
     },
