@@ -258,11 +258,11 @@
         "schema/browser-base-api.cs.template"
       ],
       "lastCheckpoint": {
-        "commit": "d9ec7c3903969f369e2e15662273dbc09b774630",
-        "summary": "Recorded native reentrant grouped live sorting and transaction behavior.",
-        "tests": "Three native WPF scenarios on net10.0-windows and net11.0-windows produced identical traces, independently replayed; native TUnit grouped-sort cases passed 9 of 9 on each runtime.",
-        "nextActions": "Finish grouped sorting and reentrant callback parity; test synchronized and silent cancellation, transaction callbacks, large sort trees, and all remaining WPF API cohorts.",
-        "recordedUtc": "2026-10-27T23:04:40.7834309\u002B00:00",
+        "commit": "f576015e0e1abb0bc839527f8ac041bbbff4eae5",
+        "summary": "Recorded native reentrant live-shaping mode traces.",
+        "tests": "Native WPF net10.0-windows and net11.0-windows traces match and independently replayed. Draft strict Release build passed; three transaction reentrancy, nine sort and four source TUnit cases passed each runtime, but mixed-mode cases remain in progress.",
+        "nextActions": "Implement and validate dirty-batch reentrancy for mixed modes and multiple memberships; complete sorted filtered transactions, source reentrancy, large-tree sorting and remaining WPF API parity.",
+        "recordedUtc": "2026-10-27T23:12:43.0380535\u002B00:00",
         "owner": "codex-live346-20261027"
       }
     },
