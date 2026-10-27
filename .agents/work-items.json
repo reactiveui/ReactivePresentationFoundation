@@ -249,11 +249,11 @@
         "schema/browser-base-api.cs.template"
       ],
       "lastCheckpoint": {
-        "commit": "5a042c2456ee9fecd44aed32caab34cb18e3a88b",
-        "summary": "Unset337: native missing-value diagnostic through private immutable sentinel; public field and singleton identity preserved.",
-        "tests": "Fresh Release WindowsBase/Presentation zero warnings/errors; each net10/net11 WB1096pass, PF6089pass plus known symlink privilege failure1/dialogskip1. Two new TUnit cases pass; four native/RPF4row outputs match LF SHA0521E8E55FB5FB4A62842EC07A090D5CF44BC27B9ACC7297A1D256017643CC7D. MTP sentinel ToString1/1line. No suppressions; prior Skia408/SDK855 only per preceding receipts. Receipt unset337.",
-        "nextActions": "Next remove native-incompatible public-event reentrancy rejection after source review and same-source control; native publicevent Add/Insert nestedClear and Clear nestedAdd permitted while current OC.CheckReentrancy rejects. Preserve postoperation presence and failure semantics. Actual CollectionView base/interfaces, other named sentinels, empty/uninitialized Clear, local insertion/filter, full currency/deferred guards, template/generator/host/walker/layout/platform/nativeAOT still incomplete.",
-        "recordedUtc": "2026-10-27T11:56:16.4554252\u002B00:00",
+        "commit": "5019278f31b6585e3bef99cbda98c5374a30256a",
+        "summary": "Reentrant338: native public callback mutations with multiple observers; restore outer publication flag after nested dispatch.",
+        "tests": "Final Release PF/Skia zero warnings/errors; each net10/net11 PF6099pass plus known host symlink privilege failure1/dialogskip1, Skia408pass. Ten new TUnit cases pass. Native/RPF50line10case outputs match LF SHA6A63FDC0F34DC280646EE11E5FC49D30493D84186EEAE4184ABA263AFE041031. Currency335/presence336/unset337 programs rebuilt/rerun both targets still match. MTP OnCollectionChanged11/11lines100percentbranches. SDK evidence prior335 only. Receipt reentrant338 includes separate pending native7line vsRPF5line refresh diagnostic.",
+        "nextActions": "Next339 fix clean owner Refresh inside public callback: native C:/Temp/rpf-refresh339-native Program.cs emits Reset to both observers after nestedClear; RPF suppresses via HandleLocalViewChanged guard. Separate explicit owner reset publication from forwarded inner-view event suppression; preserve no raw-source feedback, native event ordering and scoped flags. Then empty/uninitialized Clear, actual CollectionView base/interfaces, local insertion/filter, named sentinels, full currency/deferred/exception combinations and template/generator/host/walker/layout/platform/nativeAOT. Review338 Sol closed and MCP481bff93 finalized. Full parity incomplete.",
+        "recordedUtc": "2026-10-27T12:07:12.7227183\u002B00:00",
         "owner": "codex-currency335-20261027"
       }
     },
