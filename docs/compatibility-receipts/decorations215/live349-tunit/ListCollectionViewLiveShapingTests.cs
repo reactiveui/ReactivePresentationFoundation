@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for full license information.
 using System.Collections;
 using System.Collections.Specialized;
+using System.Globalization;
 
 namespace RPF.Presentation.Tests;
 
@@ -148,6 +149,28 @@ public sealed class ListCollectionViewLiveShapingTests
 
         await Assert.That(immediate).IsEqualTo("1:a;2:b;3:c");
         await Assert.That(pumped).IsEqualTo("4:a;2:b;3:c");
+    }
+
+    /// <summary>New groups from one multi-membership item follow the returned name order.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task LiveGroupingPreservesNewMembershipOrder()
+    {
+        var row = new MultiRow();
+        var view = new ListCollectionView(new ObservableCollection<MultiRow> { row });
+        view.GroupDescriptions.Add(new MultiGroup());
+        var live = (ICollectionViewLiveShaping)view;
+        live.LiveGroupingProperties.Add(nameof(MultiRow.Names));
+        live.IsLiveGrouping = true;
+        row.SetNames("A", "B");
+        Pump();
+        var groups = new List<string>();
+        foreach (CollectionViewGroup group in view.Groups)
+        {
+            groups.Add((string)group.Name);
+        }
+
+        await Assert.That(string.Join(',', groups)).IsEqualTo("A,B");
     }
 
     /// <summary>Both occurrences of a shared object participate in live sorting.</summary>
@@ -315,6 +338,31 @@ public sealed class ListCollectionViewLiveShapingTests
         {
             return error;
         }
+    }
+
+    /// <summary>A row that can belong to multiple groups.</summary>
+    private sealed class MultiRow : INotifyPropertyChanged
+    {
+        /// <inheritdoc />
+        public event PropertyChangedEventHandler? PropertyChanged;
+
+        /// <summary>Gets the current group names.</summary>
+        public string[] Names { get; private set; } = ["old"];
+
+        /// <summary>Replaces the group names and notifies live shaping.</summary>
+        /// <param name="names">The new names.</param>
+        public void SetNames(params string[] names)
+        {
+            Names = names;
+            PropertyChanged?.Invoke(this, new(nameof(Names)));
+        }
+    }
+
+    /// <summary>Groups an item once for each name it supplies.</summary>
+    private sealed class MultiGroup : GroupDescription
+    {
+        /// <inheritdoc />
+        public override object GroupNameFromItem(object item, int level, CultureInfo culture) => ((MultiRow)item).Names;
     }
 
     /// <summary>A row with independent sorting and filtering properties.</summary>
