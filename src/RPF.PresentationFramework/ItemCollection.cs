@@ -179,6 +179,7 @@ public sealed partial class ItemCollection : ObservableCollection<object?>, ICol
     {
         var index = Items.Count;
         base.Add(value);
+        _owner.SetHasItemsAfterMutation(true);
         return index;
     }
 

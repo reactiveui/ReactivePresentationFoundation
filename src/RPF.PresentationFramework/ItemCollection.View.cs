@@ -69,12 +69,26 @@ public sealed partial class ItemCollection
 
 #nullable disable annotations
 
+    /// <summary>Clears direct items and then clears the owner's local presence value.</summary>
+    public new void Clear()
+    {
+        VerifyMutable();
+        base.Clear();
+        _owner.SetHasItemsAfterMutation(false);
+    }
+
     /// <summary>Removes a direct item after validating applied source mode.</summary>
     /// <param name="removeItem">The item to remove.</param>
     public new void Remove(object removeItem)
     {
         VerifyMutable();
         _ = base.Remove(removeItem);
+        if (!IsEmpty)
+        {
+            return;
+        }
+
+        _owner.SetHasItemsAfterMutation(false);
     }
 
     /// <summary>Removes a direct item by position after validating applied source mode.</summary>
@@ -83,6 +97,12 @@ public sealed partial class ItemCollection
     {
         VerifyMutable();
         base.RemoveAt(removeIndex);
+        if (!IsEmpty)
+        {
+            return;
+        }
+
+        _owner.SetHasItemsAfterMutation(false);
     }
 
     /// <summary>Inserts a direct item after validating applied source mode.</summary>
@@ -92,6 +112,7 @@ public sealed partial class ItemCollection
     {
         VerifyMutable();
         base.Insert(insertIndex, insertItem);
+        _owner.SetHasItemsAfterMutation(true);
     }
 
 #nullable restore annotations

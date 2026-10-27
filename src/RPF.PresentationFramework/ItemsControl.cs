@@ -218,6 +218,19 @@ public partial class ItemsControl : Control
     internal override void ReleaseSpecializedTemplateChild(FrameworkElement element) =>
         (element as ItemsPresenter)?.ClearTemplateOwner(this);
 
+    /// <summary>Applies the native presence-key write after a direct item operation completes.</summary>
+    /// <param name="hasItems">Whether insertion sets presence or removal clears its local value.</param>
+    internal void SetHasItemsAfterMutation(bool hasItems)
+    {
+        if (hasItems)
+        {
+            SetValue(HasItemsPropertyKey, true);
+            return;
+        }
+
+        ClearValue(HasItemsPropertyKey);
+    }
+
     /// <summary>Finds the preceding data occurrence for a committed container.</summary>
     /// <param name="container">The container representing the current occurrence.</param>
     /// <param name="item">The preceding item when present, including null.</param>
