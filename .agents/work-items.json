@@ -224,6 +224,7 @@
         "src/RPF.PresentationFramework/GroupItem.cs",
         "src/RPF.PresentationFramework/TabControl.cs",
         "src/RPF.PresentationFramework/ComboBoxItems.cs",
+        "src/RPF.PresentationFramework/ComboBox.cs",
         "src/RPF.PresentationFramework/ItemsPresenter.cs",
         "src/RPF.PresentationFramework/Grid.Layout.cs",
         "src/RPF.PresentationFramework/MenuNavigation.cs",
