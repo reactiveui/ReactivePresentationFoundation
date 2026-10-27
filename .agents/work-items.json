@@ -258,11 +258,11 @@
         "schema/browser-base-api.cs.template"
       ],
       "lastCheckpoint": {
-        "commit": "f576015e0e1abb0bc839527f8ac041bbbff4eae5",
-        "summary": "Recorded native reentrant live-shaping mode traces.",
-        "tests": "Native WPF net10.0-windows and net11.0-windows traces match and independently replayed. Draft strict Release build passed; three transaction reentrancy, nine sort and four source TUnit cases passed each runtime, but mixed-mode cases remain in progress.",
-        "nextActions": "Implement and validate dirty-batch reentrancy for mixed modes and multiple memberships; complete sorted filtered transactions, source reentrancy, large-tree sorting and remaining WPF API parity.",
-        "recordedUtc": "2026-10-27T23:12:43.0380535\u002B00:00",
+        "commit": "000db8e9b16d4199a245d255388428cd90187413",
+        "summary": "Recorded native list view live capability states.",
+        "tests": "Native WPF net10.0-windows and net11.0-windows probes agree; strict draft build passed and 17 grouped sorting TUnit cases pass on each runtime. Full net10 draft suite: 6206 passed, four obsolete live-view expectations and one symlink privilege failure, one skip; expectations updated pending rebuild.",
+        "nextActions": "Validate updated suite, cross-thread cancellation, filtered grouped transactions, large-tree sorting, mixed-mode reentrancy and remaining WPF APIs; commit production only after review and appropriate tests.",
+        "recordedUtc": "2026-10-27T23:18:46.5370749\u002B00:00",
         "owner": "codex-live346-20261027"
       }
     },
