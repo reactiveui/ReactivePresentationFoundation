@@ -291,7 +291,6 @@ public sealed partial class ItemCollection : ObservableCollection<object?>, ICol
     protected override void InsertItem(int index, object? item)
     {
         VerifyMutable();
-        CheckReentrancy();
         ValidateLogicalItem(item);
         Items.Insert(index, item);
         try
@@ -318,7 +317,6 @@ public sealed partial class ItemCollection : ObservableCollection<object?>, ICol
     protected override void SetItem(int index, object? item)
     {
         VerifyMutable();
-        CheckReentrancy();
         var previous = Items[index];
         ValidateLogicalItem(item);
         Items[index] = item;
@@ -341,7 +339,6 @@ public sealed partial class ItemCollection : ObservableCollection<object?>, ICol
     protected override void RemoveItem(int index)
     {
         VerifyMutable();
-        CheckReentrancy();
         var previous = Items[index];
         Items.RemoveAt(index);
         try
@@ -358,7 +355,6 @@ public sealed partial class ItemCollection : ObservableCollection<object?>, ICol
     protected override void ClearItems()
     {
         VerifyMutable();
-        CheckReentrancy();
         try
         {
             for (var index = Items.Count - 1; index >= 0; index--)
@@ -387,6 +383,7 @@ public sealed partial class ItemCollection : ObservableCollection<object?>, ICol
     protected override void OnCollectionChanged(NotifyCollectionChangedEventArgs e)
     {
         var scope = _owner.BeginRelativeSourceNotification();
+        var previousPublication = _publishingLocalChange;
         _publishingLocalChange = !_isUsingItemsSource;
         try
         {
@@ -399,7 +396,7 @@ public sealed partial class ItemCollection : ObservableCollection<object?>, ICol
         }
         finally
         {
-            _publishingLocalChange = false;
+            _publishingLocalChange = previousPublication;
             scope.Restore();
         }
     }
