@@ -258,11 +258,11 @@
         "schema/browser-base-api.cs.template"
       ],
       "lastCheckpoint": {
-        "commit": "2647e9701e0ff9fdba4a10051feeca1b6443ba8f",
-        "summary": "Recorded native equal-key sort crossings and ten native TUnit controls; live engine remains uncommitted.",
-        "tests": "Native WPF TUnit Release 10/10 on net10 and net11; 24 cross-key traces match both and independent replay. WIP strict Release build succeeded both TFMs; CollectionViewTests 12/12 and ListCollectionViewTests 15/15 each; live TUnit 8/10 each, grouped restoration and equal-key crossing fail.",
-        "nextActions": "Implement native dirty-aware sort positioning, including multiple dirty occurrences and large trees; complete occurrence-aware grouping and native callback ordering; validate reentrancy, transactions, lifetime and full suites before production commit.",
-        "recordedUtc": "2026-10-27T22:18:56.5627131\u002B00:00",
+        "commit": "410cca108945962d4dec1295a7d742074f5753ab",
+        "summary": "Recorded native large live-sort traces; production live shaping remains uncommitted.",
+        "tests": "Native C# probe net10 and net11 outputs match after runtime banner and were independently replayed; captured 100/350 equal-key and dense dirty cases. Before current WIP edits strict Release built and native TUnit 10/10 each, RPF live 8/10 each; current edits need rebuilding.",
+        "nextActions": "Complete grouping application and native callback states; implement native tree topology and initial equal-key ordering for large live sorting, sparse/dense batches; validate reentrancy and full suites before production commit.",
+        "recordedUtc": "2026-10-27T22:21:52.0410084\u002B00:00",
         "owner": "codex-live346-20261027"
       }
     },
