@@ -159,18 +159,64 @@ public sealed class ListCollectionViewLiveShapingTests
         var row = new MultiRow();
         var view = new ListCollectionView(new ObservableCollection<MultiRow> { row });
         view.GroupDescriptions.Add(new MultiGroup());
-        var live = (ICollectionViewLiveShaping)view;
+        var live = view;
         live.LiveGroupingProperties.Add(nameof(MultiRow.Names));
         live.IsLiveGrouping = true;
         row.SetNames("A", "B");
         Pump();
         var groups = new List<string>();
-        foreach (CollectionViewGroup group in view.Groups)
+        foreach (var item in view.Groups)
         {
+            var group = (CollectionViewGroup)item;
             groups.Add((string)group.Name);
         }
 
         await Assert.That(string.Join(',', groups)).IsEqualTo("A,B");
+    }
+
+    /// <summary>Group changes publish the native sequence of hierarchy and view notifications.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task LiveGroupingPublishesNativeNotificationOrder()
+    {
+        var first = new Row("a", 1);
+        var view = new ListCollectionView(new ObservableCollection<Row> { first, new("b", SecondValue), new("c", ThirdValue) });
+        view.GroupDescriptions.Add(new PropertyGroupDescription(nameof(Row.Value)));
+        ((ICollectionViewLiveShaping)view).IsLiveGrouping = true;
+        var events = new List<string>();
+        foreach (var item in view.Groups)
+        {
+            ObserveGroup((CollectionViewGroup)item, events);
+        }
+
+        ((INotifyCollectionChanged)view.Groups).CollectionChanged += (_, e) =>
+        {
+            events.Add($"Groups:{e.Action}");
+            if (e.NewItems is null)
+            {
+                return;
+            }
+
+            foreach (var item in e.NewItems)
+            {
+                ObserveGroup((CollectionViewGroup)item!, events);
+            }
+        };
+        ((INotifyCollectionChanged)view).CollectionChanged += (_, e) => events.Add($"View:{e.Action}");
+        ((INotifyPropertyChanged)view).PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName != nameof(view.Count))
+            {
+                return;
+            }
+
+            events.Add("View:Count");
+        };
+        first.Value = UpdatedValue;
+        Pump();
+
+        await Assert.That(string.Join(',', events)).IsEqualTo(
+            "Groups:Add,Group4:Count,Group4:Add,View:Add,View:Count,Group1:Count,Group1:Count,Group1:Reset,Groups:Remove,View:Remove,View:Count");
     }
 
     /// <summary>Both occurrences of a shared object participate in live sorting.</summary>
@@ -271,6 +317,151 @@ public sealed class ListCollectionViewLiveShapingTests
         second.Visible = false;
         Pump();
         await Assert.That(Ids(view)).IsEqualTo("a,c");
+    }
+
+    /// <summary>Live filtering preserves retained memberships when live grouping is disabled.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task LiveFilteringRetainsDisabledGroupMembership()
+    {
+        var first = new Dual("a", 1);
+        var second = new Dual("b", SecondValue);
+        var evaluations = new List<string>();
+        var view = new ListCollectionView(new ObservableCollection<Dual> { first, second })
+        {
+            Filter = item =>
+            {
+                var row = (Dual)item;
+                evaluations.Add(row.Id);
+                return row.Visible;
+            },
+        };
+        view.GroupDescriptions.Add(new PropertyGroupDescription(nameof(Dual.Key)));
+        view.LiveFilteringProperties.Add(nameof(Dual.Visible));
+        view.IsLiveFiltering = true;
+        var originalGroup = view.Groups[0];
+        evaluations.Clear();
+        first.Key = ThirdValue;
+        first.Visible = true;
+        var immediate = DualGroups(view);
+        Pump();
+
+        await Assert.That(immediate).IsEqualTo("1:a;2:b");
+        await Assert.That(DualGroups(view)).IsEqualTo("1:a;2:b");
+        await Assert.That(view.Groups[0]).IsSameReferenceAs(originalGroup);
+        await Assert.That(string.Join(',', evaluations)).IsEqualTo("a");
+        await Assert.That(view.IsLiveGrouping).IsFalse();
+    }
+
+    /// <summary>Duplicate references enter or leave groups through deferred live filtering.</summary>
+    /// <param name="initiallyVisible">Whether the duplicate references initially pass the filter.</param>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task LiveFilteringChangesDuplicateGroupMembership(bool initiallyVisible)
+    {
+        var shared = new Dual("a", 1) { Visible = initiallyVisible };
+        var evaluations = new List<string>();
+        var view = new ListCollectionView(new ObservableCollection<Dual>
+        {
+            shared, new("b", SecondValue), shared,
+        })
+        {
+            Filter = item =>
+            {
+                var row = (Dual)item;
+                evaluations.Add(row.Id);
+                return row.Visible;
+            },
+        };
+        view.GroupDescriptions.Add(new PropertyGroupDescription(nameof(Dual.Key)));
+        view.LiveFilteringProperties.Add(nameof(Dual.Visible));
+        view.IsLiveFiltering = true;
+        var events = new List<string>();
+        ObserveGroupedFilterEvents(view, events);
+        evaluations.Clear();
+        shared.Key = ThirdValue;
+        shared.Visible = !initiallyVisible;
+        var immediate = DualGroups(view);
+        var immediateEvents = events.Count;
+        Pump();
+
+        await Assert.That(immediate).IsEqualTo(initiallyVisible ? "1:a,a;2:b" : "2:b");
+        await Assert.That(immediateEvents).IsEqualTo(0);
+        await Assert.That(DualGroups(view)).IsEqualTo(initiallyVisible ? "2:b" : "3:a,a;2:b");
+        await Assert.That(string.Join(',', evaluations)).IsEqualTo("a,a");
+        await Assert.That(string.Join(',', events)).IsEqualTo(initiallyVisible
+            ? "Group1:Count,Group1:Remove,View:Remove:0>-1,View:Count,Group1:Count,Group1:Count,Group1:Reset,Groups:Remove,View:Remove:0>-1,View:Count"
+            : "Groups:Add,Group3:Count,Group3:Add,View:Add:-1>0,View:Count,Group3:Count,Group3:Add,View:Add:-1>1,View:Count");
+    }
+
+    /// <summary>Records group and view changes for the filtering scenario.</summary>
+    /// <param name="view">The view being observed.</param>
+    /// <param name="events">The notification log.</param>
+    private static void ObserveGroupedFilterEvents(ListCollectionView view, List<string> events)
+    {
+        foreach (var item in view.Groups)
+        {
+            ObserveGroup((CollectionViewGroup)item, events);
+        }
+
+        ((INotifyCollectionChanged)view.Groups).CollectionChanged += (_, e) =>
+        {
+            events.Add($"Groups:{e.Action}");
+            if (e.NewItems is null)
+            {
+                return;
+            }
+
+            foreach (var item in e.NewItems)
+            {
+                ObserveGroup((CollectionViewGroup)item!, events);
+            }
+        };
+        ((INotifyCollectionChanged)view).CollectionChanged += (_, e) =>
+            events.Add($"View:{e.Action}:{e.OldStartingIndex}>{e.NewStartingIndex}");
+        ((INotifyPropertyChanged)view).PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName != nameof(view.Count))
+            {
+                return;
+            }
+
+            events.Add("View:Count");
+        };
+    }
+
+    /// <summary>Formats groups containing independent filter and grouping properties.</summary>
+    /// <param name="view">The grouped view.</param>
+    /// <returns>The group names and identifiers.</returns>
+    private static string DualGroups(ListCollectionView view)
+    {
+        var groups = new List<string>();
+        foreach (var entry in view.Groups)
+        {
+            var group = (CollectionViewGroup)entry;
+            groups.Add($"{group.Name}:{Ids(group.Items)}");
+        }
+
+        return string.Join(';', groups);
+    }
+
+    /// <summary>Records count and item notifications for one group.</summary>
+    /// <param name="group">The group to observe.</param>
+    /// <param name="events">The notification log.</param>
+    private static void ObserveGroup(CollectionViewGroup group, List<string> events)
+    {
+        ((INotifyPropertyChanged)group).PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName != nameof(group.ItemCount))
+            {
+                return;
+            }
+
+            events.Add($"Group{group.Name}:Count");
+        };
+        ((INotifyCollectionChanged)group.Items).CollectionChanged += (_, e) => events.Add($"Group{group.Name}:{e.Action}");
     }
 
     /// <summary>Formats row names in view order.</summary>
