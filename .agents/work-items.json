@@ -258,11 +258,11 @@
         "schema/browser-base-api.cs.template"
       ],
       "lastCheckpoint": {
-        "commit": "152109fb9caa86a230b551948360f70110fc7179",
-        "summary": "Recorded native grouped live-sorting traces for eight scenarios.",
-        "tests": "Native WPF probes independently replayed on net10.0-windows and net11.0-windows; normalized trace SHA-256 6965F04007E8C9D7111BCABBDD579DEAB238E19F314F509A2A4E5E3F32E339EE.",
-        "nextActions": "Finish and validate grouped live sorting, source cancellation, transaction callback parity, and remaining WPF API cohorts.",
-        "recordedUtc": "2026-10-27T23:00:58.0249054\u002B00:00",
+        "commit": "d9ec7c3903969f369e2e15662273dbc09b774630",
+        "summary": "Recorded native reentrant grouped live sorting and transaction behavior.",
+        "tests": "Three native WPF scenarios on net10.0-windows and net11.0-windows produced identical traces, independently replayed; native TUnit grouped-sort cases passed 9 of 9 on each runtime.",
+        "nextActions": "Finish grouped sorting and reentrant callback parity; test synchronized and silent cancellation, transaction callbacks, large sort trees, and all remaining WPF API cohorts.",
+        "recordedUtc": "2026-10-27T23:04:40.7834309\u002B00:00",
         "owner": "codex-live346-20261027"
       }
     },
