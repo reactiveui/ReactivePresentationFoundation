@@ -16,7 +16,7 @@ namespace System.Windows.Data;
 /// Registered cross-thread changes update an owner-thread shadow before projection and publication.
 /// </remarks>
 #nullable disable annotations
-public partial class ListCollectionView : CollectionView, IComparer, IEditableCollectionViewAddNewItem
+public partial class ListCollectionView : CollectionView, IComparer, IEditableCollectionViewAddNewItem, IItemProperties
 {
     /// <summary>Identifies the synthetic placeholder occurrence independently of source items.</summary>
     private const long PlaceholderIdentity = long.MinValue;
