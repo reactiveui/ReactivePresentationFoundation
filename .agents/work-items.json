@@ -249,11 +249,11 @@
         "schema/browser-base-api.cs.template"
       ],
       "lastCheckpoint": {
-        "commit": "5019278f31b6585e3bef99cbda98c5374a30256a",
-        "summary": "Reentrant338: native public callback mutations with multiple observers; restore outer publication flag after nested dispatch.",
-        "tests": "Final Release PF/Skia zero warnings/errors; each net10/net11 PF6099pass plus known host symlink privilege failure1/dialogskip1, Skia408pass. Ten new TUnit cases pass. Native/RPF50line10case outputs match LF SHA6A63FDC0F34DC280646EE11E5FC49D30493D84186EEAE4184ABA263AFE041031. Currency335/presence336/unset337 programs rebuilt/rerun both targets still match. MTP OnCollectionChanged11/11lines100percentbranches. SDK evidence prior335 only. Receipt reentrant338 includes separate pending native7line vsRPF5line refresh diagnostic.",
-        "nextActions": "Next339 fix clean owner Refresh inside public callback: native C:/Temp/rpf-refresh339-native Program.cs emits Reset to both observers after nestedClear; RPF suppresses via HandleLocalViewChanged guard. Separate explicit owner reset publication from forwarded inner-view event suppression; preserve no raw-source feedback, native event ordering and scoped flags. Then empty/uninitialized Clear, actual CollectionView base/interfaces, local insertion/filter, named sentinels, full currency/deferred/exception combinations and template/generator/host/walker/layout/platform/nativeAOT. Review338 Sol closed and MCP481bff93 finalized. Full parity incomplete.",
-        "recordedUtc": "2026-10-27T12:07:12.7227183\u002B00:00",
+        "commit": "023af620db4656ca28673985e7a3fd327dec58f9",
+        "summary": "Refresh339: explicit local owner Reset bypasses only forwarded-view suppression; no raw-source feedback; nested callback exception and recovery preserved.",
+        "tests": "Final Release PF/Skia zero warnings/errors; each net10/net11 PF6101pass plus retained symlink privilege failure1/dialogskip1, Skia408pass. Two new TUnit cases pass. Native/RPF clean7rows and failure20rows match both TFMs, LF hashes E9BFB40679832E63C07FFA41552E765E521C718ECE915B3620DE151424E9700C and9160F62556D3FFAC66717D12B361E3F06D4D4AE0CA04D9C8F5120C5140A44CF5. Prior338/335/336/337 probes rerun both still match. MTP helper8/8lines100branches. Separate diagnostic48native/35RPF rows retained; not passing acceptance. SDK prior335 only.",
+        "nextActions": "Next340 audit/reconcile actual ItemCollection CollectionView base/interfaces/public/protected declarations with native reflection before implementing complete cached local view semantics; do not mask cache behavior with synthetic events. Native InnerItemCollectionView keeps raw/view lists and IsModified until refresh; current ListCollectionView adapter differs, diagnostic refresh339/diagnostic. Also empty/uninitialized Clear, currency/property/deferred/exception combinations, named sentinels, template/generator/host/walker/layout/platform/nativeAOT. Both339review agents closed and MCPae78e885/88a2ef1a finalized; full parity incomplete.",
+        "recordedUtc": "2026-10-27T12:18:18.9922946\u002B00:00",
         "owner": "codex-currency335-20261027"
       }
     },
