@@ -249,12 +249,12 @@
         "schema/browser-base-api.cs.template"
       ],
       "lastCheckpoint": {
-        "commit": "5d80e0b4994aec522729e15bd34fe7534c85a340",
-        "summary": "Native applied ItemsSource mode, stable owner shaping and deferred replacement state; void Remove and IList mutability; no new suppressions.",
-        "tests": "Final Release Presentation net10/net11 zero warnings/errors; each6079pass plus retained symlink privilege failure1/native dialog skip1, all15newcases pass. Four same-source native/RPF programs56physical lines match after newline normalization; mirror shaping5rows match, currency3rows remain diagnostic. MTP root273/322lines142/231branches. Prior-direction-fix consumer matrix WB1094 Media119 Platform120 Skia408 SDK855 and Linux42pass4skip each; final PF and probes rerun after fix. Receipt source334.",
-        "nextActions": "Fix native currency refresh/attachment event ordering with controls; reconcile ItemCollection CollectionView base/interfaces and local insertion/filter/reentrant HasItems; remaining deferred guards, template/generator/host/walker/layout/platform/nativeAOT cohorts remain incomplete.",
-        "recordedUtc": "2026-10-27T11:24:36.8571130\u002B00:00",
-        "owner": "codex-source334c-20261027"
+        "commit": "fe0a853aa70af37186dc768079d5cded8530422d",
+        "summary": "Currency335: native initial dirty refresh state and explicit currency cycles; clean owner-only Reset; local initialization silent.",
+        "tests": "Final Release Presentation/Skia/SDK builds zero warnings/errors; each net10/net11 Presentation6084pass plus known symlink privilege failure1/dialogskip1, Skia408 SDK855pass. Five new currency cases pass; prior override test retained after native initial-state migration. Four native/RPF30line traces match LF SHA36EBE5FE98BF8A5888A58C51B817E00B9F8CC3845947C168FE6BEF4CF8FCC097; all source334 probes rerun, mirror8rows now match. MTP finalfile11missedlines5partialbranches, no changed refresh lines missed; method lookup partial-file limitation documented. Receipt currency335.",
+        "nextActions": "Next implement native ItemCollection postoperation HasItems key writes for Add/Insert/Clear/Remove/RemoveAt; C:/Temp/rpf-presence336-native hook controls confirm Add/Insert true count0, Clear false count1 with localUnset. Public-event OC reentrancy remains distinct mismatch. Reconcile actual CollectionView base/interfaces, local insertion/filter, all currency property ordering/deferred guards, template/generator/host/walker/layout/platform/nativeAOT; full parity incomplete.",
+        "recordedUtc": "2026-10-27T11:44:29.0261098\u002B00:00",
+        "owner": "codex-currency335-20261027"
       }
     },
     {
