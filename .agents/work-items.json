@@ -399,7 +399,6 @@
       "scopes": [
         "src/RPF.PresentationFramework/Data/CollectionView.cs",
         "src/RPF.PresentationFramework/Data/ListCollectionView.cs",
-        "src/RPF.PresentationFramework/Data/ListCollectionView.cs",
         "tests/RPF.Presentation.Tests/CollectionViewSourceAccessTests.cs",
         "docs/collection-synchronization-compatibility.md",
         "docs/compatibility-receipts/view100/",
@@ -504,7 +503,6 @@
       ],
       "scopes": [
         "src/RPF.PresentationFramework/Data/CollectionView.cs",
-        "src/RPF.PresentationFramework/Data/ListCollectionView.cs",
         "tests/RPF.Presentation.Tests/CollectionViewStatusContractTests.cs",
         "docs/compatibility-receipts/status122/"
       ],
@@ -575,7 +573,6 @@
       ],
       "scopes": [
         "src/RPF.PresentationFramework/Data/CollectionView.cs",
-        "src/RPF.PresentationFramework/Data/ListCollectionView.cs",
         "tests/RPF.Presentation.Tests/CollectionViewPublicSurfaceTests.cs",
         "docs/compatibility-receipts/surface129/"
       ],
