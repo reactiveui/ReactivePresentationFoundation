@@ -258,11 +258,11 @@
         "schema/browser-base-api.cs.template"
       ],
       "lastCheckpoint": {
-        "commit": "5289d260debcad885fb64a08cfde27ac361391f4",
-        "summary": "Validated eight live-shaping regression tests directly against native WPF and corrected silent live-filter-path rebuild expectation.",
-        "tests": "Native TUnit1.76.28 Release net10/net11 8pass0fail0skip each, zero-warning build. MTP reports no coverage data since native WPF and test assemblies were excluded; no coverage claim. FullRPF live engine/8 draft tests remain uncommitted, unvalidated; initial build2 and build3 reported analyzer diagnostics. Native346/347 controls and current commits retained.",
-        "nextActions": "Finish mode-isolated incremental sort/filter and grouping membership plan/publication; preserve native silent local-array rebuild on live configuration change, callback states/order, dirty generation, dispatcher, nested paths and lifetime. Resolve WIP analyzers without unrelated suppression; compile and run native/RPF TUnit/MTP bothTFMs before implementation commit; full WPF goal remains incomplete.",
-        "recordedUtc": "2026-10-27T22:02:54.5383169\u002B00:00",
+        "commit": "79708ec09d2eae40b5f769038810a646c5050843",
+        "summary": "Recorded native same-value live-shaping notification traces; production live shaping remains uncommitted.",
+        "tests": "Native C# probe: 27 matching traces on Windows Desktop net10 and net11, independently replayed. WIP strict Release build passed both TFMs; focused TUnit 8/9 each, grouped restoration intentionally unimplemented.",
+        "nextActions": "Complete occurrence-aware grouped restoration and callback ordering; validate same-value and duplicate sorting, reentrancy, transactions, and native comparisons; run full suites before production commit.",
+        "recordedUtc": "2026-10-27T22:13:10.8168399\u002B00:00",
         "owner": "codex-live346-20261027"
       }
     },
