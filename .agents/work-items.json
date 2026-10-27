@@ -249,6 +249,7 @@
         "src/RPF.PresentationFramework/ItemCollection.View.cs",
         "src/RPF.PresentationFramework/Data/CollectionView.cs",
         "src/RPF.PresentationFramework/Data/ListCollectionView.cs",
+        "src/RPF.PresentationFramework/Data/CollectionViewGrouping.cs",
         "schema/browser-base-api.cs.template"
       ],
       "lastCheckpoint": {
@@ -402,6 +403,7 @@
       "scopes": [
         "src/RPF.PresentationFramework/Data/CollectionView.cs",
         "src/RPF.PresentationFramework/Data/ListCollectionView.cs",
+        "src/RPF.PresentationFramework/Data/CollectionViewGrouping.cs",
         "tests/RPF.Presentation.Tests/CollectionViewSourceAccessTests.cs",
         "docs/collection-synchronization-compatibility.md",
         "docs/compatibility-receipts/view100/",
