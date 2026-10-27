@@ -254,12 +254,12 @@
         "schema/browser-base-api.cs.template"
       ],
       "lastCheckpoint": {
-        "commit": "cadccac56f5549027b4c0d2f532c27f0bae97026",
-        "summary": "Matched inherited CollectionView parameter contracts and merged upstream TUnit1.76.28 without rewriting history.",
-        "tests": "Release PF/Skia bothTFMs0warnings0errors; each PF6114pass/6116 total with retained symlinkprivilegefail1/dialogskip1,Skia408pass. Native API structural fixture no missing/changed declared/inherited signatures; permitted extra IsRefreshDeferred only. Snapshot SHA256BD0D09D00CAFC8CE40301449DCE7394C81B2CD546E716298044DDD3423FF70E3 both. MTP final file coverage inspected; method lookup did not resolve.",
-        "nextActions": "Implement ListCollectionView IItemProperties from native345 C# control; real live sorting/filtering/grouping; final annotation metadata audit; cached-local-view and notification differences; broader WPF/nativeAOT parity remains incomplete.",
-        "recordedUtc": "2026-10-27T19:04:44.2858022\u002B00:00",
-        "owner": "codex-api341-resume-20261027"
+        "commit": "cd011c3bbf6860ba2f17e5fb7207289f784677ce",
+        "summary": "Implemented native ListCollectionView IItemProperties and actual owner metadata forwarding.",
+        "tests": "Release bothTFMs0warnings0errors; each PF6122pass/6124total with retained symlinkprivilegefail1/dialogskip1. Eight new TUnit cases. MTP metadatafile26/26lines no missedcoverage branchrate1. Native59 selected behavior rows exact in order bothTFMs SHA2563011D275C70825CA95CF8A9CB9153778E25A1103C028D33675A0F401838B4D58. Native custom/list/runtime descriptors, filteredempty/deferred guards, source mutation and identity verified; no new suppressions.",
+        "nextActions": "Implement real ListCollectionView live sorting/filtering/grouping and native setting/event timing; final annotation metadata audit; cached-local-view notification/currency differences and unshaped non-notifying view behavior; full WPF/nativeAOT goal remains incomplete.",
+        "recordedUtc": "2026-10-27T19:18:18.4885127\u002B00:00",
+        "owner": "codex-itemprops345-20261027"
       }
     },
     {
