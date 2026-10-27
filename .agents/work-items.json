@@ -258,11 +258,11 @@
         "schema/browser-base-api.cs.template"
       ],
       "lastCheckpoint": {
-        "commit": "2bf1284b0b8015ebb2b159c532afad8b5a977cdf",
-        "summary": "Validated native multi-membership group order and expanded native TUnit controls; implementation remains uncommitted.",
-        "tests": "Native WPF TUnit Release 11/11 on both net10 and net11. New multi-membership regression passed independently on both; RPF current draft requires rebuilding after refactoring. Earlier RPF live suite 8/10 each; group and equal-key placement failed.",
-        "nextActions": "Finish staged grouping integration including multiple new sibling order, callback states, retained sorting and invalidation recovery; match native large-sort tree and initial equal-key order; rebuild and validate scoped and full suites.",
-        "recordedUtc": "2026-10-27T22:24:58.3798357\u002B00:00",
+        "commit": "6d028e6e2f4988380adc0f6fd465793d87d7901b",
+        "summary": "Recorded native live-grouping transaction traces; production live shaping remains uncommitted.",
+        "tests": "Native C# transaction probe: 48 cases, 216 identical net10/net11 rows independently replayed. Prior RPF draft strict Release build and 12/12 live TUnit each; four regroup callback state traces match native after internal group-type normalization. Current filter/callback test edits require analyzer cleanup and rebuild.",
+        "nextActions": "Complete grouped sorting/filtering and transaction behavior, large-tree sort and initial equal-key order; resolve test diagnostics, validate native and RPF reentrancy/transactions, and run full suites before production commit.",
+        "recordedUtc": "2026-10-27T22:39:43.6052957\u002B00:00",
         "owner": "codex-live346-20261027"
       }
     },
