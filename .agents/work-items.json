@@ -258,11 +258,11 @@
         "schema/browser-base-api.cs.template"
       ],
       "lastCheckpoint": {
-        "commit": "e4078fdd4149a7dc3e00e10a803fd08a4f9464dc",
-        "summary": "Recorded native filtered grouped transaction matrix.",
-        "tests": "Native WPF net10.0-windows and net11.0-windows each 240 scenarios, identical SHA-256 0F7610193EE55D40B8AA851964165EDC397B54CF25879116D3E116211E24D2B7 and independently replayed. Draft strict build and 17 sorting plus 45 CollectionViewSource cases pass on each runtime; two synchronized cancellation reentrancy cases fail.",
-        "nextActions": "Correct synchronized reentrant cancellation, implement filtered transaction occurrence and queued-group behavior, large-tree sorting, mixed-mode reentrancy and remaining WPF API parity; complete full suites and review before production commit.",
-        "recordedUtc": "2026-10-27T23:22:56.1748829\u002B00:00",
+        "commit": "c7f216b840276a76f21cb95a84ede97438538e6e",
+        "summary": "Recorded native sparse and dense live-sort threshold traces.",
+        "tests": "Native WPF .NET 10.0.13 and .NET 11 RC2 agree on 16 cases apart from runtime header; independently replayed on .NET 10 and .NET 11 RC3. Draft strict Release build passed net10/net11; 17 focused sort and 45 view-source tests pass each; two cancellation reentrancy tests fail.",
+        "nextActions": "Implement persistent large-list order, filtered transactions and synchronized reentrant cancellation, validate dirty-mode and source callbacks, run full suites, then continue remaining WPF parity.",
+        "recordedUtc": "2026-10-27T23:23:50.0626220\u002B00:00",
         "owner": "codex-live346-20261027"
       }
     },
