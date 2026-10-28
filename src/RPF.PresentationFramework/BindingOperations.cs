@@ -251,6 +251,11 @@ public static partial class BindingOperations
         var mode = GetNonvisualMode(owner, dp, single);
         ValidateNonvisualSource(owner, single, mode);
         var path = single.Path?.Path ?? string.Empty;
+        if (mode == BindingMode.TwoWay && path.Length == 0)
+        {
+            throw new InvalidOperationException("A TwoWay binding requires a nonempty source path.");
+        }
+
         var expression = single.Source is { } source
             ? new BindingExpression(owner, dp, single, source, path, mode)
             : new BindingExpression(owner, dp, single, path, mode);
@@ -265,7 +270,7 @@ public static partial class BindingOperations
     /// <returns>The effective source-transfer direction.</returns>
     private static BindingMode GetNonvisualMode(DependencyObject owner, DependencyProperty dp, Binding single)
     {
-        var defaultMode = owner is FrameworkContentElement && dp.GetMetadata(owner.GetType()) is FrameworkPropertyMetadata { BindsTwoWayByDefault: true }
+        var defaultMode = owner is FrameworkContentElement or Freezable && dp.GetMetadata(owner.GetType()) is FrameworkPropertyMetadata { BindsTwoWayByDefault: true }
             ? BindingMode.TwoWay
             : BindingMode.OneWay;
         return single.Mode == BindingMode.Default ? defaultMode : single.Mode;
@@ -277,11 +282,13 @@ public static partial class BindingOperations
     /// <param name="mode">The resolved mode.</param>
     private static void ValidateNonvisualSource(DependencyObject owner, Binding binding, BindingMode mode)
     {
-        if (mode is BindingMode.OneTime or BindingMode.OneWay && (binding.Source is not null || owner is Freezable or CollectionViewSource or FrameworkContentElement))
+        var supportedMode = mode is BindingMode.OneTime or BindingMode.OneWay || (owner is FrameworkContentElement or Freezable && mode == BindingMode.TwoWay);
+        if (supportedMode && (binding.Source is not null || owner is Freezable or CollectionViewSource or FrameworkContentElement))
         {
             return;
         }
 
-        throw new NotSupportedException("Nonvisual binding targets currently support OneTime or OneWay mode and require either an explicit Source or a supported inheritance context.");
+        throw new NotSupportedException(
+            "Nonvisual binding targets require an explicit Source or supported inheritance context and admit OneTime or OneWay mode, with TwoWay also supported on framework content and Freezables.");
     }
 }

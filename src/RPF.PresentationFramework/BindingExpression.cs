@@ -73,6 +73,9 @@ public sealed partial class BindingExpression : BindingExpressionBase
     /// <summary>Stores whether the target contains a proposed value not yet accepted by the source.</summary>
     private bool _isDirty;
 
+    /// <summary>Marks the native attachment rejection for a source-writing nonframework focus trigger.</summary>
+    private bool _invalidNonvisualFocusTrigger;
+
     /// <summary>Stores the provisional or accepted uncoerced generic local winner.</summary>
     private object? _localBaseValue;
 
@@ -116,10 +119,10 @@ public sealed partial class BindingExpression : BindingExpressionBase
         : base(target, property, binding)
     {
         _mode = mode;
-        _trigger = UpdateSourceTrigger.Explicit;
+        _trigger = ResolveNonvisualTrigger(target, property, binding);
         _nonvisualSource = source;
         _nonvisualPath = path;
-        _source = new(target, binding, SourceChanged, source, path, mode == BindingMode.OneWay);
+        _source = new(target, binding, SourceChanged, source, path, IsDynamicBinding, WritesSource);
     }
 
     /// <summary>Initializes a new instance of the <see cref="BindingExpression"/> class.</summary>
@@ -132,10 +135,10 @@ public sealed partial class BindingExpression : BindingExpressionBase
         : base(target, property, binding)
     {
         _mode = mode;
-        _trigger = UpdateSourceTrigger.Explicit;
+        _trigger = ResolveNonvisualTrigger(target, property, binding);
         _nonvisualPath = path;
         _usesNonvisualContext = true;
-        _source = new(target, binding, SourceChanged, path, mode == BindingMode.OneWay, property);
+        _source = new(target, binding, SourceChanged, path, IsDynamicBinding, property, WritesSource);
     }
 
     /// <summary>Initializes a new instance of the <see cref="BindingExpression"/> class.</summary>
@@ -183,6 +186,10 @@ public sealed partial class BindingExpression : BindingExpressionBase
     internal override bool UsesInitialPendingDefault => UsesRawLocalStorage && _mode != BindingMode.OneWayToSource;
 
     /// <inheritdoc/>
+    internal override bool RetainsFailedLocalAttachment =>
+        Target is FrameworkContentElement or Freezable && WritesSource && (_source.HasReadOnlySourceFailure || _invalidNonvisualFocusTrigger);
+
+    /// <inheritdoc/>
     internal override bool IsDirtyCore => _isDirty;
 
     /// <inheritdoc/>
@@ -210,7 +217,7 @@ public sealed partial class BindingExpression : BindingExpressionBase
     private bool IsDynamicBinding => _mode is BindingMode.OneWay or BindingMode.TwoWay;
 
     /// <summary>Gets whether raw local ownership uses guarded live-source transfers.</summary>
-    private bool ObservesRawSource => UsesRawLocalStorage && _mode == BindingMode.OneWay;
+    private bool ObservesRawSource => UsesRawLocalStorage && IsDynamicBinding;
 
     /// <summary>Refreshes the binding after a context change.</summary>
     public void Refresh()
@@ -228,7 +235,7 @@ public sealed partial class BindingExpression : BindingExpressionBase
 
         if (ObservesRawSource)
         {
-            TransferTargetValue(true);
+            RefreshRawSource();
             return;
         }
 
@@ -406,6 +413,23 @@ public sealed partial class BindingExpression : BindingExpressionBase
         ReleaseBindingResources();
     }
 
+    /// <summary>Resolves source-update timing for content while retaining existing generic target policy.</summary>
+    /// <param name="target">The receiving nonvisual owner.</param>
+    /// <param name="property">The receiving property.</param>
+    /// <param name="binding">The retained definition.</param>
+    /// <returns>The admitted source-update trigger.</returns>
+    private static UpdateSourceTrigger ResolveNonvisualTrigger(DependencyObject target, DependencyProperty property, Binding binding)
+    {
+        if (target is not (FrameworkContentElement or Freezable))
+        {
+            return UpdateSourceTrigger.Explicit;
+        }
+
+        return binding.UpdateSourceTrigger == UpdateSourceTrigger.Default
+            ? (property.GetMetadata(target.GetType()) as FrameworkPropertyMetadata)?.DefaultUpdateSourceTrigger ?? UpdateSourceTrigger.PropertyChanged
+            : binding.UpdateSourceTrigger;
+    }
+
     /// <summary>Checks whether a non-sentinel converter result still needs WPF's default conversion.</summary>
     /// <param name="value">The converter result.</param>
     /// <param name="targetType">The required assignment type.</param>
@@ -551,10 +575,7 @@ public sealed partial class BindingExpression : BindingExpressionBase
         ReleaseNotifyDataErrors(ref failure);
         try
         {
-            if (Target is FrameworkElement element)
-            {
-                element.LostFocus -= TargetLostFocus;
-            }
+            SetTargetLostFocusSubscription(false);
         }
         catch (Exception exception)
         {
@@ -569,7 +590,8 @@ public sealed partial class BindingExpression : BindingExpressionBase
     /// <returns>Whether the expression still owns its target resources.</returns>
     private bool InitializeTargetObservers(ulong request)
     {
-        if (UsesRawLocalStorage || _priorityOwner is not null)
+        ValidateNonvisualFocusTrigger();
+        if ((UsesRawLocalStorage && !WritesSource) || _priorityOwner is not null)
         {
             _initialized = true;
             return IsValueRequestCurrent(request);
@@ -586,14 +608,66 @@ public sealed partial class BindingExpression : BindingExpressionBase
         }
 
         _initialized = true;
-        TargetElement.LostFocus += TargetLostFocus;
+        SetTargetLostFocusSubscription(true);
         if (!IsDetached)
         {
             return true;
         }
 
-        TargetElement.LostFocus -= TargetLostFocus;
+        SetTargetLostFocusSubscription(false);
         return false;
+    }
+
+    /// <summary>Starts raw target observations before evaluating an application source.</summary>
+    private void RefreshRawSource()
+    {
+        var request = BeginValueRequest();
+        if (!_initialized && !InitializeTargetObservers(request))
+        {
+            return;
+        }
+
+        TransferTargetValue(true, request);
+    }
+
+    /// <summary>Rejects a source-writing focus trigger after its nonframework identity has attached.</summary>
+    private void ValidateNonvisualFocusTrigger()
+    {
+        if (Target is not Freezable || !WritesSource || _trigger != UpdateSourceTrigger.LostFocus)
+        {
+            return;
+        }
+
+        _invalidNonvisualFocusTrigger = true;
+        throw new InvalidOperationException($"'{Target.GetType()}' type must derive from FrameworkElement or FrameworkContentElement.");
+    }
+
+    /// <summary>Updates the logical focus handler for visual or nonvisual framework targets.</summary>
+    /// <param name="subscribe">Whether to acquire the handler instead of retiring it.</param>
+    private void SetTargetLostFocusSubscription(bool subscribe)
+    {
+        if (Target is FrameworkElement element)
+        {
+            if (subscribe)
+            {
+                element.LostFocus += TargetLostFocus;
+            }
+            else
+            {
+                element.LostFocus -= TargetLostFocus;
+            }
+        }
+        else if (Target is FrameworkContentElement content)
+        {
+            if (subscribe)
+            {
+                content.LostFocus += TargetLostFocus;
+            }
+            else
+            {
+                content.LostFocus -= TargetLostFocus;
+            }
+        }
     }
 
     /// <summary>Retires a temporary target subscription when initialization already replaced its owner.</summary>

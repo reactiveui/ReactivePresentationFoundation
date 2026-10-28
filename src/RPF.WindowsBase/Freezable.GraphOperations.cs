@@ -286,6 +286,18 @@ public abstract partial class Freezable
             CopyLayer(stored, Effective);
             DefaultSources.ExceptWith(stored.Keys);
             Node.CopyCurrentAssignmentsTo(CurrentAssignments);
+
+            // A current-value modifier hides the raw value from child traversal, but
+            // it does not detach an expression that still owns the local property.
+            foreach (var pair in Local)
+            {
+                if (pair.Value is Expression && Node.HasLocalExpression(pair.Key))
+                {
+                    HasExpression = true;
+                    break;
+                }
+            }
+
             AddValues(Node.CaptureRetainedValues());
             AddValues(Effective.Values);
             foreach (var child in Node._fieldChildren.Keys)

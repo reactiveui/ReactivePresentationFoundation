@@ -214,6 +214,7 @@ public sealed partial class CompiledBindingRuntimeTests
             },
             null,
             static (root, observer) => observer.Observe(root, nameof(Model.Text)));
+        definition.Mode = BindingMode.OneWay;
         using var expression = BindingOperations.SetBinding(target, Run.TextProperty, definition);
         var worker = new Thread(() => source.Text = ChangedText);
         worker.Start();

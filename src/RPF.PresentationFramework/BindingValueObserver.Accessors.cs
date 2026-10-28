@@ -17,6 +17,9 @@ internal sealed partial class BindingValueObserver
     /// <summary>Identifies the current path refresh, including synchronous application reentry.</summary>
     private ulong _pathRevision;
 
+    /// <summary>Gets whether writable-path validation rejected the current source accessor.</summary>
+    internal bool HasReadOnlySourceFailure { get; private set; }
+
     /// <summary>Reads the declared value type of the exact resolved accessor.</summary>
     /// <param name="accessor">The resolved accessor.</param>
     /// <returns>The accessor's value type or the direct-path object type.</returns>
@@ -77,26 +80,6 @@ internal sealed partial class BindingValueObserver
         descriptor.SetValue(owner, value);
     }
 
-    /// <summary>Rejects source writes through read-only accessors before invoking their getters.</summary>
-    /// <param name="accessor">The exact leaf accessor.</param>
-    /// <param name="owner">The leaf owner used in diagnostics.</param>
-    private static void CheckWritable(object accessor, object owner)
-    {
-        var readOnly = accessor switch
-        {
-            DependencyProperty property => property.ReadOnly,
-            PropertyDescriptor property => property.IsReadOnly,
-            Reflection.PropertyInfo property => IsReadOnly(property),
-            _ => false,
-        };
-        if (!readOnly)
-        {
-            return;
-        }
-
-        throw new InvalidOperationException($"A TwoWay or OneWayToSource binding cannot write to the read-only property '{GetAccessorName(accessor)}' on type '{owner.GetType()}'.");
-    }
-
     /// <summary>Matches WPF's public-setter check while allowing custom property bags.</summary>
     /// <param name="property">The supplied property information.</param>
     /// <returns>Whether the property disallows source writes.</returns>
@@ -129,6 +112,27 @@ internal sealed partial class BindingValueObserver
             int.TryParse(name.AsSpan(1, name.Length - ParenthesisLength), NumberStyles.Integer, CultureInfo.InvariantCulture, out parameter);
     }
 
+    /// <summary>Rejects source writes through read-only accessors before invoking their getters.</summary>
+    /// <param name="accessor">The exact leaf accessor.</param>
+    /// <param name="owner">The leaf owner used in diagnostics.</param>
+    private void CheckWritable(object accessor, object owner)
+    {
+        var readOnly = accessor switch
+        {
+            DependencyProperty property => property.ReadOnly,
+            PropertyDescriptor property => property.IsReadOnly,
+            Reflection.PropertyInfo property => IsReadOnly(property),
+            _ => false,
+        };
+        HasReadOnlySourceFailure = readOnly;
+        if (!readOnly)
+        {
+            return;
+        }
+
+        throw new InvalidOperationException($"A TwoWay or OneWayToSource binding cannot write to the read-only property '{GetAccessorName(accessor)}' on type '{owner.GetType()}'.");
+    }
+
     /// <summary>Validates the final write accessor while preserving reentrant source authority.</summary>
     /// <param name="accessor">The exact resolved accessor.</param>
     /// <param name="owner">The property owner.</param>
@@ -145,6 +149,15 @@ internal sealed partial class BindingValueObserver
         CheckWritable(accessor, owner);
         return IsCurrentRelativeSource(revision);
     }
+
+    /// <summary>Rechecks a previously rejected accessor before its cached owner can expose a value.</summary>
+    /// <param name="accessor">The cached accessor, when available.</param>
+    /// <param name="owner">The cached source owner.</param>
+    /// <param name="index">The path slot.</param>
+    /// <param name="revision">The current source authority.</param>
+    /// <returns>Whether the accessor may be read.</returns>
+    private bool AcceptCachedAccessor(object? accessor, object owner, int index, SourceRevision? revision) =>
+        accessor is not null && (!HasReadOnlySourceFailure || CheckWritableLeaf(accessor, owner, index, revision));
 
     /// <summary>Gets the supplied accessor when a changed owner requires new resolution.</summary>
     /// <param name="index">The path step index.</param>

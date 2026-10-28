@@ -36,6 +36,12 @@ public class Expression
     /// <summary>Gets whether a newly attached expression selects an uncoerced fresh fallback until its first transfer completes.</summary>
     internal virtual bool UsesInitialPendingDefault => false;
 
+    /// <summary>Gets whether a rejected source accessor keeps its newly attached expression identity.</summary>
+    internal virtual bool RetainsFailedLocalAttachment => false;
+
+    /// <summary>Gets whether a current target proposal leaves this expression visible to raw local APIs.</summary>
+    internal virtual bool PreservesLocalIdentityUnderCurrentValue => false;
+
     /// <summary>Gets whether the expression has retired its owned subscriptions.</summary>
     internal bool IsDetached { get; private set; }
 

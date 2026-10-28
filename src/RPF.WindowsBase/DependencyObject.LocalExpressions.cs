@@ -61,17 +61,7 @@ public partial class DependencyObject
         }
         catch (Exception error)
         {
-            var original = Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(error);
-            Runtime.ExceptionServices.ExceptionDispatchInfo? failure = original;
-            using var cleanup = BeginValuePublication(property);
-            var removed = CollapseLocalExpression(property, expression, source, cleanup);
-            TryReleaseLocalExpression(expression, ref failure);
-            if (removed && cleanup.IsCurrent(this, property))
-            {
-                TryRefreshLocalExpression(property, cleanup, ref failure);
-            }
-
-            original.Throw();
+            HandleFailedLocalAttachment(property, expression, source, error);
         }
     }
 
@@ -182,6 +172,31 @@ public partial class DependencyObject
         {
             failure ??= Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(error);
         }
+    }
+
+    /// <summary>Retains a rejected writable path or retires an ordinary failed attachment.</summary>
+    /// <param name="property">The receiving identity.</param>
+    /// <param name="expression">The candidate whose initialization failed.</param>
+    /// <param name="source">The captured modifier authority.</param>
+    /// <param name="error">The original initialization failure.</param>
+    private void HandleFailedLocalAttachment(DependencyProperty property, Expression expression, in CurrentValueSourceStamp source, Exception error)
+    {
+        var original = Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(error);
+        if (expression.RetainsFailedLocalAttachment && IsLocalExpression(property, expression))
+        {
+            original.Throw();
+        }
+
+        Runtime.ExceptionServices.ExceptionDispatchInfo? failure = original;
+        using var cleanup = BeginValuePublication(property);
+        var removed = CollapseLocalExpression(property, expression, source, cleanup);
+        TryReleaseLocalExpression(expression, ref failure);
+        if (removed && cleanup.IsCurrent(this, property))
+        {
+            TryRefreshLocalExpression(property, cleanup, ref failure);
+        }
+
+        original.Throw();
     }
 
     /// <summary>Prepares the provisional raw winner under the original admission authority.</summary>
@@ -376,8 +391,34 @@ public partial class DependencyObject
             return;
         }
 
+        if (TrySetCurrentLocalExpression(dependencyProperty, value))
+        {
+            return;
+        }
+
         ValidateLocalValueRequest(dependencyProperty, value);
         SetValidatedLocalValue(dependencyProperty, value);
+    }
+
+    /// <summary>Routes an ordinary target proposal through the current layer while its raw source-writing expression remains attached.</summary>
+    /// <param name="property">The writable local identity.</param>
+    /// <param name="value">The proposed scalar value.</param>
+    /// <returns>Whether an installed source-writing expression accepted the current-value route.</returns>
+    private bool TrySetCurrentLocalExpression(DependencyProperty property, object? value)
+    {
+        if (value is Expression)
+        {
+            return false;
+        }
+
+        VerifyMutationAccess();
+        if (ReadLocalExpression(property) is not { PreservesLocalIdentityUnderCurrentValue: true })
+        {
+            return false;
+        }
+
+        SetCurrentValue(property, value);
+        return true;
     }
 
     /// <summary>Clears an authorized local assignment.</summary>

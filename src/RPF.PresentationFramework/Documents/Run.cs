@@ -13,7 +13,11 @@ public partial class Run : Inline
         nameof(Text),
         typeof(string),
         typeof(Run),
-        new(string.Empty, static (owner, args) => ((Run)owner).AcceptPhysicalTextChange(args), static (_, value) => value ?? string.Empty));
+        new FrameworkPropertyMetadata(
+            string.Empty,
+            FrameworkPropertyMetadataOptions.BindsTwoWayByDefault,
+            static (owner, args) => ((Run)owner).AcceptPhysicalTextChange(args),
+            static (_, value) => value ?? string.Empty));
 
     /// <summary>Retains the exact physical command associated with each property publication scope.</summary>
     private PhysicalTextChange? _physicalTextChange;

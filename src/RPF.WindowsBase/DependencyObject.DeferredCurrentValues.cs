@@ -321,12 +321,17 @@ public partial class DependencyObject
     /// <param name="raw">The original local assignment or expression.</param>
     /// <returns>The ordinary local value or deferred current projection.</returns>
     private object? ProjectDeferredLocalValue(DependencyProperty property, object? raw)
-    {
-        if (ReadCurrentValueModifier(property) is not { } request)
-        {
-            return raw;
-        }
+        => raw is Expression { PreservesLocalIdentityUnderCurrentValue: true } || ReadCurrentValueModifier(property) is not { } request
+            ? raw
+            : ProjectCurrentLocalValue(property, raw, request);
 
+    /// <summary>Projects a captured current modifier after the raw expression identity policy has been applied.</summary>
+    /// <param name="property">The local property.</param>
+    /// <param name="raw">The original local assignment or expression.</param>
+    /// <param name="request">The captured current modifier.</param>
+    /// <returns>The ordinary local value or deferred current projection.</returns>
+    private object? ProjectCurrentLocalValue(DependencyProperty property, object? raw, CurrentValueRequest request)
+    {
         if (request.Coerced is { } coerced)
         {
             if (raw is Expression || ReferenceEquals(raw, DependencyProperty.UnsetValue) || coerced.BaseReference is null)

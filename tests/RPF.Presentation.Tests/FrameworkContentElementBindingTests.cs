@@ -15,13 +15,6 @@ public sealed class FrameworkContentElementBindingTests
     /// <summary>The observed notification result.</summary>
     private const string ChangedValue = "changed";
 
-    /// <summary>Reserves a target whose default direction must not silently become one way.</summary>
-    private static readonly DependencyProperty TwoWayProperty = DependencyProperty.RegisterAttached(
-        "ContentBindingTwoWay",
-        typeof(object),
-        typeof(FrameworkContentElementBindingTests),
-        new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.BindsTwoWayByDefault));
-
     /// <summary>The native wrappers retain their declared types, parameter names and nonvirtual shape.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
@@ -191,17 +184,11 @@ public sealed class FrameworkContentElementBindingTests
     [Arguments("priority")]
     [Arguments("element")]
     [Arguments("relative")]
-    [Arguments("two-way")]
     [Arguments("to-source")]
-    [Arguments("default-two-way")]
     public async Task UnsupportedRoutesPreserveInstalledBinding(string shape)
     {
         var run = new Run { DataContext = new Source() };
-        var property = shape switch
-        {
-            "default-two-way" => TwoWayProperty,
-            _ => FrameworkContentElement.TagProperty,
-        };
+        var property = FrameworkContentElement.TagProperty;
         var original = run.SetBinding(property, new Binding(nameof(Source.Name)) { Source = new Source(), Mode = BindingMode.OneWay });
         BindingBase requested = shape switch
         {
@@ -209,7 +196,6 @@ public sealed class FrameworkContentElementBindingTests
             "priority" => new PriorityBinding(),
             "element" => new Binding(nameof(Source.Name)) { ElementName = "source" },
             "relative" => new Binding(nameof(Source.Name)) { RelativeSource = RelativeSource.Self },
-            "two-way" => new Binding(nameof(Source.Name)) { Mode = BindingMode.TwoWay },
             "to-source" => new Binding(nameof(Source.Name)) { Mode = BindingMode.OneWayToSource },
             _ => new Binding(nameof(Source.Name)),
         };

@@ -18,6 +18,7 @@ public sealed partial class CompiledBindingRuntimeTests
         var target = new Run();
         var definition = CompiledBinding.Create<Model, string?>(static root => new(root.Text), null, null);
         definition.Source = source;
+        definition.Mode = BindingMode.OneWay;
         using var expression = BindingOperations.SetBinding(target, Run.TextProperty, definition);
         source.Text = ChangedText;
         var retained = target.Text;
@@ -26,6 +27,69 @@ public sealed partial class CompiledBindingRuntimeTests
         await Assert.That(retained).IsEqualTo(InitialText);
         await Assert.That(refreshed).IsEqualTo(ChangedText);
         await Assert.That(source.ListenerCount).IsEqualTo(0);
+    }
+
+    /// <summary>Checks the native Run text default requires a writable compiled source before replacing an existing expression.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task RunDefaultModeRejectsReadOnlyTypedRouteBeforeReplacement()
+    {
+        var source = new Model { Text = InitialText };
+        var target = new Run { DataContext = source };
+        using var original = BindingOperations.SetBinding(target, Run.TextProperty, CreateDefinition());
+        var reads = 0;
+        var readOnly = CompiledBinding.Create<Model, string?>(
+            root =>
+            {
+                reads++;
+                return new(root.Text);
+            },
+            null,
+            null);
+        Exception? failure = null;
+        try
+        {
+            _ = BindingOperations.SetBinding(target, Run.TextProperty, readOnly);
+        }
+        catch (InvalidOperationException exception)
+        {
+            failure = exception;
+        }
+
+        var raw = target.ReadLocalValue(Run.TextProperty);
+        var retained = BindingOperations.GetBindingExpressionBase(target, Run.TextProperty);
+        source.Text = ChangedText;
+        var forwarded = target.Text;
+        var listeners = source.ListenerCount;
+        var twoWayDefault = ((FrameworkPropertyMetadata)Run.TextProperty.GetMetadata(typeof(Run))).BindsTwoWayByDefault;
+        await Assert.That(twoWayDefault).IsTrue();
+        await Assert.That(readOnly.Mode).IsEqualTo(BindingMode.Default);
+        await Assert.That(failure).IsNotNull();
+        await Assert.That(raw).IsSameReferenceAs(original);
+        await Assert.That(retained).IsSameReferenceAs(original);
+        await Assert.That(reads).IsEqualTo(0);
+        await Assert.That(forwarded).IsEqualTo(ChangedText);
+        await Assert.That(listeners).IsEqualTo(1);
+    }
+
+    /// <summary>Checks a writable compiled route follows the native Run default mode and immediate source-update timing.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task RunDefaultModeWritesTypedSourceOnCurrentAssignment()
+    {
+        var source = new Model { Text = InitialText };
+        var target = new Run { DataContext = source };
+        var definition = CreateDefinition();
+        using var expression = BindingOperations.SetBinding(target, Run.TextProperty, definition);
+        target.SetCurrentValue(Run.TextProperty, ChangedText);
+        var written = source.Text;
+        var raw = target.ReadLocalValue(Run.TextProperty);
+        var dirty = expression.IsDirty;
+        await Assert.That(definition.Mode).IsEqualTo(BindingMode.Default);
+        await Assert.That(definition.UpdateSourceTrigger).IsEqualTo(UpdateSourceTrigger.Default);
+        await Assert.That(written).IsEqualTo(ChangedText);
+        await Assert.That(raw).IsSameReferenceAs(expression);
+        await Assert.That(dirty).IsFalse();
     }
 
     /// <summary>Checks one-time content bindings refresh on a new root without observing the old root.</summary>

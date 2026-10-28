@@ -100,11 +100,13 @@ internal sealed partial class BindingValueObserver : IDisposable
     /// <param name="source">The source captured before application callbacks.</param>
     /// <param name="path">The path captured before application callbacks.</param>
     /// <param name="observeSource">Whether the admitted mode requires live source notifications.</param>
-    internal BindingValueObserver(DependencyObject target, Binding binding, Action changed, object source, string path, bool observeSource)
+    /// <param name="writesSource">Whether the admitted mode writes through the source accessor.</param>
+    internal BindingValueObserver(DependencyObject target, Binding binding, Action changed, object source, string path, bool observeSource, bool writesSource = false)
         : this(target, binding, changed, path)
     {
         _nonvisualSource = source;
         _observeNonvisualSource = observeSource;
+        _writesSource = writesSource;
     }
 
     /// <summary>Initializes a new instance of the <see cref="BindingValueObserver"/> class.</summary>
@@ -114,10 +116,12 @@ internal sealed partial class BindingValueObserver : IDisposable
     /// <param name="path">The immutable path snapshot.</param>
     /// <param name="observeSource">Whether the admitted mode requires live source notifications.</param>
     /// <param name="targetProperty">The target identity when parent DataContext resolution is required.</param>
-    internal BindingValueObserver(DependencyObject target, Binding binding, Action changed, string path, bool observeSource, DependencyProperty? targetProperty = null)
+    /// <param name="writesSource">Whether the admitted mode writes through the source accessor.</param>
+    internal BindingValueObserver(DependencyObject target, Binding binding, Action changed, string path, bool observeSource, DependencyProperty? targetProperty = null, bool writesSource = false)
         : this(target, binding, changed, path)
     {
         _observeNonvisualSource = observeSource;
+        _writesSource = writesSource;
         _usesNonvisualContext = true;
         _usesContentParentContext = target is FrameworkContentElement && ReferenceEquals(targetProperty, FrameworkContentElement.DataContextProperty);
         target.InheritanceContextChanged += ContextChanged;
@@ -388,7 +392,7 @@ internal sealed partial class BindingValueObserver : IDisposable
         property = _pathProperties[index];
         if (ReferenceEquals(_owners[index], current))
         {
-            return property is not null;
+            return AcceptCachedAccessor(property, current, index, relativeRevision);
         }
 
         var previousType = _pathOwnerTypes[index];

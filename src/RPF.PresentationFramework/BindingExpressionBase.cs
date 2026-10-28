@@ -87,6 +87,9 @@ public abstract class BindingExpressionBase : Expression, IWeakEventListener, ID
     /// <summary>Gets whether a target assignment keeps this source-writing expression installed.</summary>
     internal virtual bool PreservesTargetAssignment => false;
 
+    /// <inheritdoc/>
+    internal override bool PreservesLocalIdentityUnderCurrentValue => PreservesTargetAssignment;
+
     /// <summary>Gets whether this expression currently publishes errors on its target.</summary>
     internal virtual bool PublishesValidationErrors => true;
 
