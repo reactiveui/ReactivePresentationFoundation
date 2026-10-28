@@ -278,11 +278,11 @@
         "schema/browser-base-api.cs.template"
       ],
       "lastCheckpoint": {
-        "commit": "2fc143f771d8d2d8226d9c8d8b05affd03d05878",
-        "summary": "Implement dispatcher layout queues, detached subtree lifecycle and queue failure recovery; initialize platform client layout.",
-        "tests": "Strict Release builds Presentation, Media, WindowsBase, Skia and Platform net10/net11 zero warnings/errors. Full TUnit per framework: Presentation 7708 pass, one native-dialog skip and one Windows symlink privilege failure; Media 119, WindowsBase 1115, Skia 408, Platform 120 pass. Native-backed isolated queue tests 47/47 each; native shared attachment/failure suite 19/19 each. MTP focused queue coverage has 17 missed lines/10 partial branches; platform RefreshClientGeometry 100% lines/branches. Full solution remains missing macOS workload.",
-        "nextActions": "Implement RTL text, indentation and mirrored transforms with exact coercion/invalidation; document border/margin layout, pagination, floating layout and dictionary hyphenation. Probe queue throttling, visual bridge/island recovery and RenderSize exception rollback; finish Panel/Border metadata and RichTextBox scheduling; audit full WPF API and AOT parity.",
-        "recordedUtc": "2026-10-28T06:56:11.6263343\u002B00:00",
+        "commit": "518d130075030502f46aae6865c5c399680d5909",
+        "summary": "Publish RenderSize after successful arrange callbacks and preserve prior size on failure.",
+        "tests": "Strict Release Presentation build net10/net11 zero warnings/errors; final 51 focused TUnit pass each including 3 identical native WPF tests each. Full Presentation before final test-only addition 7710 pass, one native-dialog skip and one Windows symlink privilege failure each; Skia 408 and Platform 120 pass each. MTP focused FrameworkElement.LayoutOverrides coverage reports four missed lines and four partial branches.",
+        "nextActions": "Implement RTL text, indentation and mirrored transforms with exact coercion/invalidation; document border/margin layout, pagination, floating layout and dictionary hyphenation. Probe queue throttling, visual bridge/island recovery and arrange-failure bounds; finish Panel/Border metadata and RichTextBox scheduling; audit full WPF API and AOT parity.",
+        "recordedUtc": "2026-10-28T07:06:41.2623612\u002B00:00",
         "owner": "codex-live346-20261027"
       }
     },
