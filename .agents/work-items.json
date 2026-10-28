@@ -278,11 +278,11 @@
         "schema/browser-base-api.cs.template"
       ],
       "lastCheckpoint": {
-        "commit": "a5f0632a9ad6763d7d4131b2d429bbd27350c0f2",
-        "summary": "Return native-style fresh Paragraph and Span inline views over shared content.",
-        "tests": "Strict Release Presentation and Skia builds zero warnings/errors; identical native/RPF document view fixture 11/11 per net10/net11; full Presentation 7817 pass, one symlink privilege failure and one native-dialog skip each; Skia 408/408 each. MTP eleven-case fixture reports 31 missed lines and one partial branch in InlineCollection.cs.",
-        "nextActions": "Implement fresh FlowDocument.Blocks and Section.Blocks views, audit missing document List and Table types and optimize repeated internal collection getter allocations; add TextBlock ContentStart/ContentEnd. Fix owned inline transfers and exception ordering, including IAddChild transfer fixture; audit IList invalid arguments, shared SyncRoot, range reentrancy and sibling view enumeration. Probe simple-content failure and reentrant transitions. Implement RTL text and mirroring, document border/margin layout, pagination, floating layout and dictionary hyphenation. Probe queue throttling, visual bridge/island recovery and arrange-failure bounds; finish Panel/Border metadata and RichTextBox scheduling; audit WPF API and AOT parity.",
-        "recordedUtc": "2026-10-28T09:04:25.1850046\u002B00:00",
+        "commit": "90b9dff51b523dcd327e592aca8dadb730627da9",
+        "summary": "Return live FlowDocument and Section block views and add BlockCollection FirstBlock and LastBlock.",
+        "tests": "Strict Release Presentation and Skia builds zero warnings/errors; identical native/RPF block-view fixture 5/5 per net10/net11; full Presentation 7822 pass, one symlink privilege failure and one native-dialog skip each; Skia 408/408 each. MTP reports no missed BlockCollection lines in the five-case cohort. Native temp WPF builds have MinVer warnings outside a Git working tree.",
+        "nextActions": "Fix TextRange.Text structural replacement: FlowDocument.ReplaceText currently clears and rebuilds the whole document, detaching nested Section and Paragraph identities; native regression preserved at C:/Temp/rpf-block-views/RangeIdentityRegression.cs.saved. Audit analogous ReplaceDocument behavior. Fix owned inline transfers and callback exception ordering including IAddChild transfer; add TextBlock ContentStart/ContentEnd. Audit missing document List and Table types, IList invalid arguments, shared SyncRoot, range reentrancy and sibling view enumeration; optimize repeated internal collection getter allocations. Implement RTL text and mirroring, document border/margin layout, pagination, floating layout and dictionary hyphenation. Probe queue throttling, visual bridge/island recovery and arrange-failure bounds; finish Panel/Border metadata and RichTextBox scheduling; audit WPF API and AOT parity.",
+        "recordedUtc": "2026-10-28T09:14:30.3513157\u002B00:00",
         "owner": "codex-live346-20261027"
       }
     },
