@@ -176,6 +176,12 @@ public partial class RichTextBox
         /// <summary>Stores x.</summary>
         private double _x;
 
+        /// <summary>Stores the active paragraph identity.</summary>
+        private Documents.Paragraph? _paragraph;
+
+        /// <summary>Stores the first-line indentation or zero for continuation lines.</summary>
+        private double _lineStart;
+
         /// <summary>Stores y.</summary>
         private double _y;
 
@@ -220,6 +226,13 @@ public partial class RichTextBox
             for (var index = 0; index < segments.Count; index++)
             {
                 var segment = segments[index];
+                if (!ReferenceEquals(_paragraph, segment.Paragraph))
+                {
+                    _paragraph = segment.Paragraph;
+                    _lineStart = _paragraph.TextIndent;
+                    _x = _lineStart;
+                }
+
                 _alignment = segment.Paragraph.TextAlignment;
                 AppendSegment(segment, index == segments.Count - 1 && segment.IsParagraphBreak);
                 if (!_isCurrent())
@@ -335,7 +348,7 @@ public partial class RichTextBox
             {
                 var end = index < boundaries.Length ? boundaries[index] : text.Length;
                 var fragment = text[boundaries[first]..end];
-                var exceedsWidth = index > first + 1 && TextServices.MeasureFormatted(fragment, element.FontSize, face).Width > _width;
+                var exceedsWidth = index > first + 1 && TextServices.MeasureFormatted(fragment, element.FontSize, face).Width > _width - _lineStart;
                 if (!_isCurrent())
                 {
                     return;
@@ -494,12 +507,12 @@ public partial class RichTextBox
                 return;
             }
 
-            if (_x > 0 && _x + size.Width > _width && !string.IsNullOrWhiteSpace(text))
+            if (_glyphs.Count > _glyphLineStart && _x + size.Width > _width && !string.IsNullOrWhiteSpace(text))
             {
                 FinishLine(true);
             }
 
-            if (canSplit && size.Width > _width && text.Length > 1)
+            if (canSplit && size.Width > _width - _lineStart && text.Length > 1)
             {
                 AppendLongToken(text, start, element, face, symbolStart, effects);
                 return;
@@ -567,6 +580,7 @@ public partial class RichTextBox
             _maximum = Math.Max(_maximum, _x);
             _y += _lineHeight;
             _x = 0;
+            _lineStart = 0;
             _lineHeight = _document.FontSize * RichLineHeightRatio;
             _glyphLineStart = _glyphs.Count;
             _chunkLineStart = _chunks.Count;
@@ -602,8 +616,8 @@ public partial class RichTextBox
         {
             return !double.IsFinite(_width) ? 0 : _alignment switch
             {
-                TextAlignment.Center => (_width - _x) * HalfLine,
-                TextAlignment.Right => _width - _x,
+                TextAlignment.Center => Math.Max(0, _width - _x) * HalfLine,
+                TextAlignment.Right => Math.Max(0, _width - _x),
                 _ => 0,
             };
         }
@@ -634,7 +648,7 @@ public partial class RichTextBox
                     break;
                 }
 
-                _x = Math.Max(0, _x - glyph.Width);
+                _x = Math.Max(_lineStart, _x - glyph.Width);
             }
         }
     }
