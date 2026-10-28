@@ -26,6 +26,8 @@ public partial class ListCollectionView
     protected override void ProcessCollectionChanged(NotifyCollectionChangedEventArgs args)
     {
         ArgumentNullException.ThrowIfNull(args);
+        var retiredReset = args.Action == NotifyCollectionChangedAction.Reset ? _pendingSourceAppearance : null;
+        var retainResetAppearance = Groups is not null && !_pendingSourceAppearanceRemoved;
         var pendingMutation = CapturePendingSourceMutation(args);
         var cancellation = _liveGroupCancellation;
         var isGroupedCancellation = IsExpectedGroupedCancellation(cancellation, args);
@@ -59,19 +61,7 @@ public partial class ListCollectionView
             _awaitingNewItem = false;
         }
 
-        ReconcilePendingSourceTransaction(args, pendingMutation);
-        if (!IsSourceVersionCurrent(version))
-        {
-            return;
-        }
-
-        if (IsRefreshDeferred)
-        {
-            RefreshOrDefer();
-            return;
-        }
-
-        PublishSourceChange(args, version, pendingMutation);
+        CompleteAcceptedPendingSourceChange(args, version, pendingMutation, retiredReset, retainResetAppearance);
     }
 
     /// <inheritdoc/>
@@ -135,7 +125,7 @@ public partial class ListCollectionView
     private void ReconcilePendingSourceTransaction(NotifyCollectionChangedEventArgs args, PendingSourceMutation? mutation)
     {
         var preserve = mutation?.IsPendingReplacement == true ||
-            (args.Action == NotifyCollectionChangedAction.Add && _pendingSourceAppearance is not null);
+            (args.Action != NotifyCollectionChangedAction.Reset && _pendingSourceAppearance is not null);
         ReconcileAddTransactionAfterSourceChange(args, preserve);
     }
 

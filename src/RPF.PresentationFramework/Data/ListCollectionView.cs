@@ -297,6 +297,11 @@ public partial class ListCollectionView : CollectionView, IComparer, IEditableCo
             return;
         }
 
+        if (TryCompleteRetiredPendingNew(cancel: false))
+        {
+            return;
+        }
+
         var item = _currentAddItem;
         var identity = _newItemIdentity;
         var oldPosition = CurrentPosition;
@@ -327,6 +332,11 @@ public partial class ListCollectionView : CollectionView, IComparer, IEditableCo
         }
 
         if (!IsAddingNew)
+        {
+            return;
+        }
+
+        if (TryCompleteRetiredPendingNew(cancel: true))
         {
             return;
         }

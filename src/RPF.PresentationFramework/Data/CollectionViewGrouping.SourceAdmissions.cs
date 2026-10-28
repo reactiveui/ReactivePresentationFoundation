@@ -22,6 +22,46 @@ internal sealed partial class CollectionViewGrouping
         }
     }
 
+    /// <summary>Removes the native transaction root coordinate even after its special item has retired.</summary>
+    /// <param name="rootIndex">The native special-item coordinate in the public root collection.</param>
+    /// <param name="current">Checks the owning view's source and configuration generations.</param>
+    /// <param name="stage">Synchronizes actual flat appearances before the observable root removal.</param>
+    /// <returns>Whether publication remained authoritative through the root notification.</returns>
+    internal bool RemoveRetiredPendingRootItem(int rootIndex, Func<bool> current, Action stage = null)
+    {
+        var root = _root;
+        var generation = _generation;
+        bool Current() => ReferenceEquals(root, _root) && generation == _generation && current()
+            && ReferenceEquals(root, _root) && generation == _generation;
+        if (root is null || !Current() || rootIndex < 0 || rootIndex >= _groups.Count)
+        {
+            return false;
+        }
+
+        generation = ++_generation;
+
+        // CollectionViewGroupRoot.RemoveSpecialItem changes counts using the pending
+        // payload, then removes the indexed slot without clearing a displaced group
+        // or its native name-map entry.  The slot can already be an ordinary group.
+        root.ItemCount--;
+        root.Group.SetItemCount(root.ItemCount);
+        if (!Current())
+        {
+            return false;
+        }
+
+        RemoveRetiredPendingRootSlot(root, rootIndex);
+
+        stage?.Invoke();
+        if (!Current())
+        {
+            return false;
+        }
+
+        _groups.RemoveAt(rootIndex);
+        return Current();
+    }
+
     /// <summary>Resolves abandoned membership removals by first equal item in each original reached leaf.</summary>
     /// <param name="previous">The dirty occurrence's original membership plan.</param>
     /// <param name="stillCurrent">Checks owner source and live generations.</param>
@@ -616,6 +656,37 @@ internal sealed partial class CollectionViewGrouping
         {
             _groups.Add(item);
         }
+    }
+
+    /// <summary>Detaches the actual root slot without clearing a displaced group's retained state.</summary>
+    /// <param name="root">The authoritative hidden root.</param>
+    /// <param name="rootIndex">The native special-item coordinate.</param>
+    private void RemoveRetiredPendingRootSlot(Node root, int rootIndex)
+    {
+        if (_streamRootOwned)
+        {
+            var slot = _streamRootSlots[rootIndex];
+            _streamRootSlots.RemoveAt(rootIndex);
+            if (slot is Node child)
+            {
+                _ = root.Children.Remove(child);
+            }
+            else
+            {
+                _ = root.Entries.Remove((CollectionViewProjection.Entry)slot);
+            }
+        }
+        else if (rootIndex >= _leadingSpecialCount && rootIndex < _leadingSpecialCount + root.Children.Count)
+        {
+            root.Children.RemoveAt(rootIndex - _leadingSpecialCount);
+        }
+
+        if (rootIndex >= _leadingSpecialCount)
+        {
+            return;
+        }
+
+        _leadingSpecialCount--;
     }
 }
 #nullable restore annotations

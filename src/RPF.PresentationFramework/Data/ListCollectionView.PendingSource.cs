@@ -8,11 +8,17 @@ namespace System.Windows.Data;
 /// <summary>Retains pending transaction appearances independently of source replacement.</summary>
 public partial class ListCollectionView
 {
+    /// <summary>The trailing placeholder and pending slots outside ordinary local-list entries.</summary>
+    private const int PendingTrailingSpecialCount = 2;
+
     /// <summary>The pending appearance retained after its source identity is replaced.</summary>
     private CollectionViewProjection.Entry? _pendingSourceAppearance;
 
     /// <summary>Records removal of the special appearance while its transaction remains active.</summary>
     private bool _pendingSourceAppearanceRemoved;
+
+    /// <summary>The source slot retained by native AddNew after its item has been replaced.</summary>
+    private int _pendingRetiredSourceIndex = -1;
 
     /// <summary>Gets whether the active add transaction still has a special appearance.</summary>
     private bool PendingSourceAppearanceEnabled => IsAddingNew && !_pendingSourceAppearanceRemoved;
@@ -23,6 +29,15 @@ public partial class ListCollectionView
 
     /// <summary>Gets whether native shaping retains a private list outside the source.</summary>
     private bool UsesPendingLocalList => Comparer is not null || Filter is not null;
+
+    /// <summary>Gets the native ungrouped count, which can exclude an enumerated retired decoration.</summary>
+    private int PendingNativeCount => Groups is not null || UsesPendingLocalList
+        ? _viewEntries.Count
+        : PendingNativeSourceCount;
+
+    /// <summary>Gets the native source-backed count including its optional placeholder.</summary>
+    private int PendingNativeSourceCount => _projection.SourceEntries.Count
+        + (NewItemPlaceholderPosition == NewItemPlaceholderPosition.None ? 0 : 1);
 
     /// <summary>Guards native matching-search equality against application reentrancy.</summary>
     /// <param name="state">The guarded local-list publication.</param>
@@ -40,6 +55,7 @@ public partial class ListCollectionView
     {
         _pendingSourceAppearance = null;
         _pendingSourceAppearanceRemoved = false;
+        _pendingRetiredSourceIndex = -1;
     }
 
     /// <summary>Captures the targeted source identity before accepting its notification.</summary>
@@ -47,9 +63,29 @@ public partial class ListCollectionView
     /// <returns>The immutable transaction context, or null for another operation.</returns>
     private PendingSourceMutation? CapturePendingSourceMutation(NotifyCollectionChangedEventArgs args)
     {
+        TrackRetiredPendingSourceIndex(args);
+        return CaptureRetiredPendingRemoval(args) ?? CapturePendingAdmissionOrPosition(args);
+    }
+
+    /// <summary>Captures an ordinary admission or an existing positioned transaction occurrence.</summary>
+    /// <param name="args">The source notification.</param>
+    /// <returns>The original transaction context.</returns>
+    private PendingSourceMutation? CapturePendingAdmissionOrPosition(NotifyCollectionChangedEventArgs args)
+    {
         return CapturesPendingSourceAdditions && args.Action == NotifyCollectionChangedAction.Add && args.NewItems?.Count == 1
             ? new(new(0, args.NewItems[0]), false, false)
             : CapturePendingPositionedMutation(args);
+    }
+
+    /// <summary>Captures a removed source occurrence while preserving a separate retired add transaction.</summary>
+    /// <param name="args">The source removal notification.</param>
+    /// <returns>The original source occurrence, or null for another notification.</returns>
+    private PendingSourceMutation? CaptureRetiredPendingRemoval(NotifyCollectionChangedEventArgs args)
+    {
+        return _pendingSourceAppearance is null || args.Action != NotifyCollectionChangedAction.Remove
+            || args.OldItems?.Count != 1 || args.OldStartingIndex < 0 || args.OldStartingIndex >= _projection.SourceEntries.Count
+            ? null
+            : new(_projection.SourceEntries[args.OldStartingIndex], false, false, args.OldStartingIndex);
     }
 
     /// <summary>Captures an existing source occurrence before its positioned mutation.</summary>
@@ -65,7 +101,7 @@ public partial class ListCollectionView
         }
 
         var entry = _projection.SourceEntries[args.OldStartingIndex];
-        return new(entry, entry.Identity == _newItemIdentity, args.Action == NotifyCollectionChangedAction.Replace);
+        return new(entry, entry.Identity == _newItemIdentity, args.Action == NotifyCollectionChangedAction.Replace, args.OldStartingIndex);
     }
 
     /// <summary>Publishes pending source mutations without rebuilding unrelated grouping history.</summary>
@@ -86,6 +122,7 @@ public partial class ListCollectionView
         }
 
         _pendingSourceAppearance ??= mutation.Previous;
+        _pendingRetiredSourceIndex = mutation.SourceIndex;
         return PublishCapturedPendingSourceMutation(args, version, mutation);
     }
 
@@ -96,6 +133,16 @@ public partial class ListCollectionView
     /// <returns>Whether incremental grouped publication handled the change.</returns>
     private bool TryPublishPendingOrdinaryMutation(NotifyCollectionChangedEventArgs args, long version, PendingSourceMutation mutation)
     {
+        if (args.Action == NotifyCollectionChangedAction.Remove)
+        {
+            return TryPublishRetiredPendingRemoval(args, version, mutation);
+        }
+
+        if (_pendingSourceAppearance is not null && TryPublishRetiredPendingContinuation(args, version))
+        {
+            return true;
+        }
+
         if (Groups is null)
         {
             return TryPublishPendingRetainedLocalAddition(args, version);
@@ -104,6 +151,133 @@ public partial class ListCollectionView
         return args.Action == NotifyCollectionChangedAction.Add && (Filter is null || Comparer is not null)
             ? TryPublishPendingUnfilteredGroupAddition(args, version)
             : Comparer is null && TryPublishPendingGroupedOrdinaryMutation(args, version, mutation);
+    }
+
+    /// <summary>Routes source-backed currency and missing-local-slot admissions after pending replacement.</summary>
+    /// <param name="args">The accepted source notification.</param>
+    /// <param name="version">The owning source generation.</param>
+    /// <returns>Whether the retired continuation was handled.</returns>
+    private bool TryPublishRetiredPendingContinuation(NotifyCollectionChangedEventArgs args, long version)
+    {
+        return Groups is null && !UsesPendingLocalList
+            ? PublishRetiredPlainContinuation(args, version)
+            : TryPublishRetiredMissingLocalAdmission(args, version);
+    }
+
+    /// <summary>Publishes a source-backed move or replacement using native numeric currency.</summary>
+    /// <param name="args">The next source notification.</param>
+    /// <param name="version">The owning source generation.</param>
+    /// <returns>Whether the notification was a retained move or replacement.</returns>
+    private bool PublishRetiredPlainContinuation(NotifyCollectionChangedEventArgs args, long version)
+    {
+        if (args.Action is not (NotifyCollectionChangedAction.Move or NotifyCollectionChangedAction.Replace))
+        {
+            return false;
+        }
+
+        var offset = NewItemPlaceholderPosition == NewItemPlaceholderPosition.AtBeginning ? PendingTrailingSpecialCount : 0;
+        var oldIndex = args.OldStartingIndex + offset;
+        var newIndex = args.NewStartingIndex + offset;
+        var oldPosition = CurrentPosition;
+        var oldItem = CurrentItem;
+        var next = new List<CollectionViewProjection.Entry>(_projection.SourceEntries);
+        AddTransactionEntries(next);
+        InstallPendingEntries(next);
+        if (args.Action == NotifyCollectionChangedAction.Replace)
+        {
+            OnCollectionChanged(new(NotifyCollectionChangedAction.Replace, args.NewItems![0], args.OldItems![0], oldIndex));
+            RepairPendingDeletedCurrency(oldIndex, version);
+            return true;
+        }
+
+        var position = FindSortedMoveCurrencyPosition(oldIndex, newIndex);
+        var item = oldPosition == oldIndex ? PendingNativeCurrencyItem(newIndex) : oldItem;
+        SetCurrent(item, position, PendingNativeCount);
+        OnCollectionChanged(new(NotifyCollectionChangedAction.Move, args.NewItems![0], newIndex, oldIndex));
+        return true;
+    }
+
+    /// <summary>Admits a replacement or moved payload whose earlier pending replacement never entered the local list.</summary>
+    /// <param name="args">The accepted notification.</param>
+    /// <param name="version">The owning source generation.</param>
+    /// <returns>Whether missing-local-slot admission was handled.</returns>
+    private bool TryPublishRetiredMissingLocalAdmission(NotifyCollectionChangedEventArgs args, long version)
+    {
+        if (!UsesPendingLocalList || args.Action is not (NotifyCollectionChangedAction.Move or NotifyCollectionChangedAction.Replace))
+        {
+            return false;
+        }
+
+        var state = new SortedSourceMoveState(this, version);
+        try
+        {
+            var included = PassesFilter(args.NewItems![0]);
+            if (!state.IsCurrent())
+            {
+                return true;
+            }
+
+            if (FindSortedSourceOccurrence(state, args.OldItems![0]) >= 0)
+            {
+                return false;
+            }
+
+            if (!included)
+            {
+                return true;
+            }
+
+            PublishRetiredPendingAdmission(args, state);
+            return true;
+        }
+        catch (OperationCanceledException exception) when (ReferenceEquals(exception, state.Interruption))
+        {
+            return true;
+        }
+        catch (InvalidOperationException exception) when (ReferenceEquals(exception.InnerException, state.Interruption))
+        {
+            return true;
+        }
+    }
+
+    /// <summary>Installs one newly accepted payload before its native collection notification.</summary>
+    /// <param name="args">The admitted source payload.</param>
+    /// <param name="state">The guarded retained publication.</param>
+    private void PublishRetiredPendingAdmission(NotifyCollectionChangedEventArgs args, SortedSourceMoveState state)
+    {
+        var entry = _projection.SourceEntries[args.NewStartingIndex];
+        var boundary = Comparer is null
+            ? FindPendingFilteredBoundary(state, entry.Item, args.NewStartingIndex)
+            : FindSortedSourceBoundary(state, entry.Item);
+        if (state.Tree is { } tree)
+        {
+            _liveSortHandles.Add(entry.Identity, tree.Insert(boundary, entry));
+        }
+
+        if (Groups is not null)
+        {
+            var currency = new SourceGroupReplacementCurrency(this);
+            var backbone = new List<CollectionViewProjection.Entry>(state.Accepted);
+            backbone.Insert(boundary, entry);
+            if (!AdmitPendingSourceGroup(state, entry, backbone))
+            {
+                return;
+            }
+
+            CompleteGroupedReplacementCurrency(state, currency);
+            return;
+        }
+
+        var index = boundary + LiveSortOffset;
+        var next = new List<CollectionViewProjection.Entry>(_viewEntries);
+        next.Insert(index, entry);
+        InstallPendingEntries(next);
+        if (index <= CurrentPosition)
+        {
+            SetCurrent(CurrentItem, CurrentPosition + 1, PendingNativeCount);
+        }
+
+        OnCollectionChanged(new(NotifyCollectionChangedAction.Add, entry.Item, index));
     }
 
     /// <summary>Admits only the new source item after an earlier pending replacement failed.</summary>
@@ -187,18 +361,13 @@ public partial class ListCollectionView
     /// <returns>Whether the pending operation was handled.</returns>
     private bool PublishCapturedPendingSourceMutation(NotifyCollectionChangedEventArgs args, long version, PendingSourceMutation mutation)
     {
-        if (Comparer is not null && args.Action == NotifyCollectionChangedAction.Move)
+        if (args.Action == NotifyCollectionChangedAction.Replace)
         {
-            return true;
+            return PublishInitialPendingReplacement(args, version, mutation);
         }
 
-        if (args.Action == NotifyCollectionChangedAction.Replace && UsesPendingLocalList
-            && (Groups is null || NewItemPlaceholderPosition != NewItemPlaceholderPosition.AtBeginning))
+        if (Comparer is not null && args.Action == NotifyCollectionChangedAction.Move)
         {
-            // Native sorted replacement reaches an absent local slot. Its source has
-            // already changed, but neither the retained view nor add transaction has.
-            var absent = new List<CollectionViewProjection.Entry>();
-            _ = absent[0];
             return true;
         }
 
@@ -221,6 +390,386 @@ public partial class ListCollectionView
         {
             return true;
         }
+    }
+
+    /// <summary>Applies filtering before native pending replacement's special local-slot rules.</summary>
+    /// <param name="args">The source replacement.</param>
+    /// <param name="version">The owning source generation.</param>
+    /// <param name="mutation">The retired pending occurrence.</param>
+    /// <returns>Whether publication completed or was abandoned.</returns>
+    private bool PublishInitialPendingReplacement(NotifyCollectionChangedEventArgs args, long version, PendingSourceMutation mutation)
+    {
+        var included = PassesFilter(args.NewItems![0]);
+        if (!IsSourceVersionCurrent(version))
+        {
+            return true;
+        }
+
+        if (!included)
+        {
+            return PublishExcludedPendingReplacement(args, version, mutation);
+        }
+
+        if (!UsesPendingLocalList)
+        {
+            PublishUnshapedPendingReplacement(args, version, mutation);
+            return true;
+        }
+
+        if (Groups is null || NewItemPlaceholderPosition != NewItemPlaceholderPosition.AtBeginning)
+        {
+            var absent = new List<CollectionViewProjection.Entry>();
+            _ = absent[0];
+        }
+
+        PublishPendingGroupedSpecialMutation(args, new(this, version), mutation);
+        return true;
+    }
+
+    /// <summary>Publishes a source-backed replacement with optional grouping and no private local list.</summary>
+    /// <param name="args">The accepted replacement.</param>
+    /// <param name="version">The owning source generation.</param>
+    /// <param name="mutation">The retired pending source occurrence.</param>
+    private void PublishUnshapedPendingReplacement(NotifyCollectionChangedEventArgs args, long version, PendingSourceMutation mutation)
+    {
+        if (Groups is null)
+        {
+            PublishPlainPendingReplacement(args, version);
+            return;
+        }
+
+        PublishPendingGroupedSpecialMutation(args, new(this, version), mutation);
+    }
+
+    /// <summary>Removes a pending appearance when its replacement fails filtering.</summary>
+    /// <param name="args">The accepted replacement.</param>
+    /// <param name="version">The owning source generation.</param>
+    /// <param name="mutation">The pending occurrence captured before replacement.</param>
+    /// <returns>Whether publication completed.</returns>
+    private bool PublishExcludedPendingReplacement(NotifyCollectionChangedEventArgs args, long version, PendingSourceMutation mutation)
+    {
+        if (Groups is not null)
+        {
+            PublishPendingGroupedSpecialMutation(args, new(this, version), mutation);
+            return true;
+        }
+
+        if (NewItemPlaceholderPosition == NewItemPlaceholderPosition.AtBeginning)
+        {
+            var absent = new List<CollectionViewProjection.Entry>();
+            _ = absent[0];
+        }
+
+        var index = FindLiveOccurrence(mutation.Previous.Identity);
+        OnCollectionChanged(new(NotifyCollectionChangedAction.Remove, mutation.Previous.Item, index));
+        RepairPendingDeletedCurrency(index, version);
+        return true;
+    }
+
+    /// <summary>Publishes native source replacement while the pending item remains an enumeration decoration.</summary>
+    /// <param name="args">The accepted replacement.</param>
+    /// <param name="version">The owning source generation.</param>
+    private void PublishPlainPendingReplacement(NotifyCollectionChangedEventArgs args, long version)
+    {
+        var next = new List<CollectionViewProjection.Entry>(_projection.SourceEntries);
+        AddTransactionEntries(next);
+        InstallPendingEntries(next);
+        if (NewItemPlaceholderPosition == NewItemPlaceholderPosition.AtBeginning)
+        {
+            var absent = new List<CollectionViewProjection.Entry>();
+            _ = absent[0];
+        }
+
+        OnCollectionChanged(new(NotifyCollectionChangedAction.Replace, args.NewItems![0], args.OldItems![0], args.OldStartingIndex));
+        RepairPendingDeletedCurrency(args.OldStartingIndex, version);
+    }
+
+    /// <summary>Installs a retained pending projection without rebuilding source admission history.</summary>
+    /// <param name="entries">The decorated accepted occurrences.</param>
+    private void InstallPendingEntries(List<CollectionViewProjection.Entry> entries)
+    {
+        _viewEntries = entries;
+        _viewItems = CollectionViewProjectionChange.CreateItemList(entries);
+        SetProjectionSilently(_viewItems);
+    }
+
+    /// <summary>Repairs deleted-current currency using native internal indexing rather than enumeration identity.</summary>
+    /// <param name="index">The removed or replaced numeric rank.</param>
+    /// <param name="version">The owning source generation.</param>
+    private void RepairPendingDeletedCurrency(int index, long version)
+    {
+        if (!IsSourceVersionCurrent(version) || CurrentPosition != index)
+        {
+            return;
+        }
+
+        var position = Math.Min(index, PendingNativeCount - 1);
+        OnCurrentChanging();
+        if (!IsSourceVersionCurrent(version))
+        {
+            return;
+        }
+
+        SetCurrent(position < 0 ? null : PendingNativeCurrencyItem(position), position, PendingNativeCount);
+        OnCurrentChanged();
+    }
+
+    /// <summary>Resolves native current-item indexing after the pending source identity has disappeared.</summary>
+    /// <param name="position">The numeric internal rank.</param>
+    /// <returns>The native current payload.</returns>
+    private object? PendingNativeCurrencyItem(int position)
+    {
+        if (Groups is not null || UsesPendingLocalList || !IsAddingNew)
+        {
+            return _viewEntries[position].Item;
+        }
+
+        if (NewItemPlaceholderPosition == NewItemPlaceholderPosition.None)
+        {
+            return _projection.SourceEntries[position].Item;
+        }
+
+        if (NewItemPlaceholderPosition == NewItemPlaceholderPosition.AtEnd)
+        {
+            if (position == PendingNativeCount - 1)
+            {
+                return NewItemPlaceholder;
+            }
+
+            if (position == PendingNativeCount - PendingTrailingSpecialCount)
+            {
+                return CurrentAddItem;
+            }
+
+            var sourceIndex = position >= _pendingRetiredSourceIndex ? position + 1 : position;
+            return _projection.SourceEntries[sourceIndex].Item;
+        }
+
+        return _viewEntries[position].Item;
+    }
+
+    /// <summary>Maintains native AddNew's source slot after its original occurrence has been retired.</summary>
+    /// <param name="args">The next source notification.</param>
+    private void TrackRetiredPendingSourceIndex(NotifyCollectionChangedEventArgs args)
+    {
+        if (_pendingRetiredSourceIndex < 0)
+        {
+            return;
+        }
+
+        if (args.Action == NotifyCollectionChangedAction.Add && args.NewStartingIndex <= _pendingRetiredSourceIndex)
+        {
+            _pendingRetiredSourceIndex++;
+        }
+        else if (args.Action == NotifyCollectionChangedAction.Remove && args.OldStartingIndex < _pendingRetiredSourceIndex)
+        {
+            _pendingRetiredSourceIndex--;
+        }
+        else if (args.Action == NotifyCollectionChangedAction.Move)
+        {
+            TrackRetiredPendingSourceMove(args);
+        }
+    }
+
+    /// <summary>Relocates the retained native AddNew source slot across a source move.</summary>
+    /// <param name="args">The accepted source move coordinates.</param>
+    private void TrackRetiredPendingSourceMove(NotifyCollectionChangedEventArgs args)
+    {
+        if (args.OldStartingIndex == _pendingRetiredSourceIndex)
+        {
+            _pendingRetiredSourceIndex = args.NewStartingIndex;
+        }
+        else if (args.OldStartingIndex < _pendingRetiredSourceIndex && _pendingRetiredSourceIndex <= args.NewStartingIndex)
+        {
+            _pendingRetiredSourceIndex--;
+        }
+        else if (args.NewStartingIndex <= _pendingRetiredSourceIndex && _pendingRetiredSourceIndex < args.OldStartingIndex)
+        {
+            _pendingRetiredSourceIndex++;
+        }
+    }
+
+    /// <summary>Completes an add transaction whose native source slot now contains a replacement payload.</summary>
+    /// <param name="cancel">Whether completion removes the retained source slot.</param>
+    /// <returns>Whether the retired transaction was handled.</returns>
+    private bool TryCompleteRetiredPendingNew(bool cancel)
+    {
+        if (!IsAddingNew || _pendingSourceAppearance is null || FindSourceOccurrence(_newItemIdentity) != int.MaxValue)
+        {
+            return false;
+        }
+
+        var item = CurrentAddItem;
+        var appearance = _pendingSourceAppearance;
+        var hadAppearance = !_pendingSourceAppearanceRemoved;
+        var sourceIndex = _pendingRetiredSourceIndex;
+        EndRetiredPendingItem(item, sourceIndex, cancel);
+        FinishRetiredPendingAppearance(item, appearance, hadAppearance, cancel);
+        if (cancel)
+        {
+            return true;
+        }
+
+        throw new InvalidOperationException("The pending item no longer occupies its source slot.");
+    }
+
+    /// <summary>Ends native item initialization after optional cancellation of its retained source slot.</summary>
+    /// <param name="item">The original pending payload.</param>
+    /// <param name="sourceIndex">The retained native source slot.</param>
+    /// <param name="cancel">Whether cancellation removes that slot.</param>
+    private void EndRetiredPendingItem(object? item, int sourceIndex, bool cancel)
+    {
+        if (cancel && sourceIndex >= 0 && sourceIndex < _sourceList.Count)
+        {
+            _sourceList.RemoveAt(sourceIndex);
+        }
+
+        SetAddItem(false, null);
+        if (cancel)
+        {
+            (item as IEditableObject)?.CancelEdit();
+        }
+        else
+        {
+            (item as IEditableObject)?.EndEdit();
+        }
+
+        (item as ISupportInitialize)?.EndInit();
+    }
+
+    /// <summary>Finishes the retired transaction's final special appearance independently of source removal.</summary>
+    /// <param name="item">The old pending payload.</param>
+    /// <param name="appearance">Its original occurrence identity.</param>
+    /// <param name="hadAppearance">Whether the pending special remained visible.</param>
+    /// <param name="cancel">Whether cancellation requires collection and currency notifications.</param>
+    private void FinishRetiredPendingAppearance(object? item, CollectionViewProjection.Entry appearance, bool hadAppearance, bool cancel)
+    {
+        var version = _projection.Version;
+        if (Groups is not null && (!cancel || hadAppearance))
+        {
+            FinishRetiredPendingGroupAppearance(item, version, cancel);
+            return;
+        }
+
+        var oldIndex = FindLiveOccurrence(appearance.Identity);
+        if (oldIndex < 0)
+        {
+            return;
+        }
+
+        var next = new List<CollectionViewProjection.Entry>(_viewEntries);
+        next.RemoveAt(oldIndex);
+        InstallPendingEntries(next);
+        if (!cancel)
+        {
+            return;
+        }
+
+        OnCollectionChanged(new(NotifyCollectionChangedAction.Remove, item, oldIndex));
+        RepairPendingDeletedCurrency(oldIndex, version);
+    }
+
+    /// <summary>Removes the native root slot used to end a retired grouped add transaction.</summary>
+    /// <param name="item">The original pending notification payload.</param>
+    /// <param name="version">The owning source generation.</param>
+    /// <param name="cancel">Whether cancellation repairs deleted-current currency.</param>
+    private void FinishRetiredPendingGroupAppearance(object? item, long version, bool cancel)
+    {
+        var leading = NewItemPlaceholderPosition == NewItemPlaceholderPosition.AtBeginning;
+        var trailing = NewItemPlaceholderPosition == NewItemPlaceholderPosition.AtEnd ? 1 : 0;
+        var rootIndex = leading ? 1 : _grouping.Groups.Count - 1 - trailing;
+        var index = leading ? 1 : _viewEntries.Count - 1 - trailing;
+        var previousPosition = CurrentPosition;
+        if (!_grouping.RemoveRetiredPendingRootItem(rootIndex, () => IsSourceVersionCurrent(version), InstallRetiredPendingGroupEntries))
+        {
+            return;
+        }
+
+        if (index < previousPosition)
+        {
+            SetCurrent(CurrentItem, previousPosition - 1, _viewEntries.Count);
+        }
+
+        OnCollectionChanged(new(NotifyCollectionChangedAction.Remove, item, index));
+        if (!cancel)
+        {
+            return;
+        }
+
+        RepairPendingDeletedCurrency(index, version);
+    }
+
+    /// <summary>Installs actual retained groups and the placeholder after the add transaction has ended.</summary>
+    private void InstallRetiredPendingGroupEntries()
+    {
+        var entries = _grouping.GetLiveEntries();
+        AddTransactionEntries(entries);
+        InstallPendingEntries(entries);
+    }
+
+    /// <summary>Removes a source payload against retained native admission history.</summary>
+    /// <param name="args">The accepted source removal.</param>
+    /// <param name="version">The owning source generation.</param>
+    /// <param name="mutation">The original source occurrence.</param>
+    /// <returns>Whether the retained removal was processed.</returns>
+    private bool TryPublishRetiredPendingRemoval(NotifyCollectionChangedEventArgs args, long version, PendingSourceMutation mutation)
+    {
+        var state = new SortedSourceMoveState(this, version);
+        try
+        {
+            var oldIndex = FindSortedSourceOccurrence(state, mutation.Previous.Item);
+            if (oldIndex < 0)
+            {
+                return true;
+            }
+
+            if (Groups is null)
+            {
+                PublishRetiredPendingFlatRemoval(args, state, oldIndex);
+                return true;
+            }
+
+            var currency = new SourceGroupReplacementCurrency(this);
+            var backbone = new List<CollectionViewProjection.Entry>(state.Accepted);
+            backbone.RemoveAt(oldIndex);
+            AcceptLiveSortMembership(backbone);
+            _grouping.AcceptSourceBackbone(backbone);
+            if (!RemoveReplacedSourceGroups(state, state.Accepted[oldIndex], backbone))
+            {
+                return true;
+            }
+
+            CompleteGroupedReplacementCurrency(state, currency);
+            return true;
+        }
+        catch (OperationCanceledException exception) when (ReferenceEquals(exception, state.Interruption))
+        {
+            return true;
+        }
+        catch (InvalidOperationException exception) when (ReferenceEquals(exception.InnerException, state.Interruption))
+        {
+            return true;
+        }
+    }
+
+    /// <summary>Publishes an ungrouped removal before repairing deleted-current currency.</summary>
+    /// <param name="args">The original source payload.</param>
+    /// <param name="state">The guarded retained publication.</param>
+    /// <param name="oldIndex">The accepted ordinary rank.</param>
+    private void PublishRetiredPendingFlatRemoval(NotifyCollectionChangedEventArgs args, SortedSourceMoveState state, int oldIndex)
+    {
+        var index = oldIndex + LiveSortOffset;
+        var next = new List<CollectionViewProjection.Entry>(_viewEntries);
+        next.RemoveAt(index);
+        AcceptLiveSortMembership(next);
+        InstallPendingEntries(next);
+        if (index < CurrentPosition)
+        {
+            SetCurrent(CurrentItem, CurrentPosition - 1, PendingNativeCount);
+        }
+
+        OnCollectionChanged(new(NotifyCollectionChangedAction.Remove, args.OldItems![0], index));
+        RepairPendingDeletedCurrency(index, state.Version);
     }
 
     /// <summary>Moves or replaces an ordinary grouped item while a separate add remains pending.</summary>
@@ -727,7 +1276,8 @@ public partial class ListCollectionView
     /// <param name="Previous">The original source occurrence.</param>
     /// <param name="IsPending">Whether it is the pending transaction occurrence.</param>
     /// <param name="IsReplacement">Whether the mutation replaces rather than moves.</param>
-    private sealed record PendingSourceMutation(CollectionViewProjection.Entry Previous, bool IsPending, bool IsReplacement)
+    /// <param name="SourceIndex">The previous positioned source rank.</param>
+    private sealed record PendingSourceMutation(CollectionViewProjection.Entry Previous, bool IsPending, bool IsReplacement, int SourceIndex = -1)
     {
         /// <summary>Gets whether native retains an add transaction whose source occurrence is replaced.</summary>
         internal bool IsPendingReplacement => IsPending && IsReplacement;

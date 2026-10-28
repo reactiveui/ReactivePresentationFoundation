@@ -153,7 +153,7 @@ public partial class CollectionView : DispatcherObject, ICollectionView, INotify
     }
 
     /// <summary>Gets the sentinel used by editable views to represent a new-item insertion position.</summary>
-    public static object NewItemPlaceholder { get; } = new();
+    public static object NewItemPlaceholder { get; } = new PlaceholderToken();
 
     /// <summary>Gets or sets the culture used for comparisons.</summary>
     [TypeConverter(typeof(CultureInfoIetfLanguageTagConverter))]
@@ -948,6 +948,13 @@ public partial class CollectionView : DispatcherObject, ICollectionView, INotify
             var owner = Interlocked.Exchange(ref _owner, null);
             owner?.EndDefer();
         }
+    }
+
+    /// <summary>Represents the shared new-item placeholder in view diagnostics.</summary>
+    private sealed class PlaceholderToken
+    {
+        /// <inheritdoc/>
+        public override string ToString() => "{NewItemPlaceholder}";
     }
 }
 #nullable restore annotations

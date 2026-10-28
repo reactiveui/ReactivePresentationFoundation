@@ -254,4 +254,78 @@ public partial class ListCollectionView
         _streamPublishedEmpty = empty;
         OnPropertyChanged(new(nameof(IsEmpty)));
     }
+
+    /// <summary>Reconciles pending transactions before publishing an accepted source change.</summary>
+    /// <param name="args">The source notification.</param>
+    /// <param name="version">The accepted source generation.</param>
+    /// <param name="pendingMutation">The captured positioned mutation.</param>
+    /// <param name="retiredReset">The pending appearance retired by a reset, when present.</param>
+    /// <param name="retainResetAppearance">Whether the old native grouped slot remains during reset preparation.</param>
+    private void CompleteAcceptedPendingSourceChange(
+        NotifyCollectionChangedEventArgs args,
+        long version,
+        PendingSourceMutation? pendingMutation,
+        CollectionViewProjection.Entry? retiredReset,
+        bool retainResetAppearance)
+    {
+        ReconcilePendingSourceTransaction(args, pendingMutation);
+        if (!IsSourceVersionCurrent(version))
+        {
+            return;
+        }
+
+        if (IsRefreshDeferred)
+        {
+            RefreshOrDefer();
+            return;
+        }
+
+        if (retiredReset is not null && !IsAddingNew)
+        {
+            PublishRetiredPendingReset(retiredReset, version, retainResetAppearance);
+            return;
+        }
+
+        PublishSourceChange(args, version, pendingMutation);
+    }
+
+    /// <summary>Publishes native reset currency after retiring the pending decoration and before replacing the local list.</summary>
+    /// <param name="appearance">The retired transaction decoration.</param>
+    /// <param name="version">The accepted reset source generation.</param>
+    /// <param name="retainAppearance">Whether the old grouped slot remains visible during CurrentChanging.</param>
+    private void PublishRetiredPendingReset(CollectionViewProjection.Entry appearance, long version, bool retainAppearance)
+    {
+        var retained = new List<CollectionViewProjection.Entry>(_viewEntries);
+        if (!retainAppearance)
+        {
+            _ = retained.RemoveAll(entry => entry.Identity == appearance.Identity);
+        }
+
+        var shaped = Groups is not null || UsesPendingLocalList;
+        var next = CreateProjection();
+        if (!IsSourceVersionCurrent(version))
+        {
+            return;
+        }
+
+        // Native source-backed enumeration already sees Reset's new source, while
+        // a private shaped list retains its old ordinary items until refresh loads.
+        InstallPendingEntries(shaped ? retained : next);
+        var currency = new SourceGroupReplacementCurrency(this);
+        OnCurrentChanging();
+        if (!IsSourceVersionCurrent(version))
+        {
+            return;
+        }
+
+        InstallPendingEntries(next);
+        PrepareProjectionNotifications();
+        var position = FindRefreshCurrencyOccurrence(currency.Item, currency.Before, currency.After);
+        SetCurrent(position >= 0 && position < _viewEntries.Count ? _viewEntries[position].Item : null, position, _viewEntries.Count);
+        OnCollectionChanged(new(NotifyCollectionChangedAction.Reset));
+        OnCurrentChanged();
+        PublishStreamingSizeChanges();
+        var state = new SortedSourceMoveState(this, version);
+        PublishGroupedReplacementCurrencyChanges(state, currency, new(this));
+    }
 }
