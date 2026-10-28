@@ -93,6 +93,27 @@ public partial class Run
         InitializeEditingText();
     }
 
+    /// <summary>Attaches a copied empty sibling while initialization keeps effective and physical text independent.</summary>
+    /// <param name="inlines">The original run's containing collection.</param>
+    /// <param name="index">The position immediately after the original run.</param>
+    internal void InsertEmptyEditingSibling(InlineCollection inlines, int index)
+    {
+        var mutation = _physicalMutation;
+        var initializing = _isInitializingEditingShell;
+        _physicalText = string.Empty;
+        _physicalMutation = new(0, 0, 0);
+        _isInitializingEditingShell = true;
+        try
+        {
+            inlines.Insert(index, this);
+        }
+        finally
+        {
+            _physicalMutation = mutation;
+            _isInitializingEditingShell = initializing;
+        }
+    }
+
     /// <summary>Initializes the nested shell before accepting its physical text as an effective value.</summary>
     private void CompleteEditingInitialization()
     {

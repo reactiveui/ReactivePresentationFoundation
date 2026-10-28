@@ -395,12 +395,18 @@ public sealed partial class DependencyProperty
     /// <param name="metadata">The fully merged and applied metadata.</param>
     internal void ValidateMetadataDefault(PropertyMetadata metadata)
     {
-        if (ReferenceEquals(metadata.DefaultValue, UnsetValue) || !IsValidValue(metadata.DefaultValue))
+        if (ReferenceEquals(metadata.DefaultValue, UnsetValue) || !IsValidType(metadata.DefaultValue))
         {
             throw new ArgumentException("The default value does not match the property type or fails property validation.", nameof(metadata));
         }
 
         ValidateShareableDefault(metadata.DefaultValue);
+        if (ValidateValueCallback?.Invoke(metadata.DefaultValue) != false)
+        {
+            return;
+        }
+
+        throw new ArgumentException("The default value fails property validation.", nameof(metadata));
     }
 
     /// <summary>Prepares registration authority before application and publishes only validated metadata.</summary>
@@ -507,8 +513,27 @@ public sealed partial class DependencyProperty
         }
         else if (value is DispatcherObject dispatcherObject && dispatcherObject.Dispatcher is not null)
         {
-            throw new ArgumentException("A shared metadata default cannot retain a mutable dispatcher object.", nameof(value));
+            if (dispatcherObject is not ISealable { CanSeal: true } sealable)
+            {
+                throw new ArgumentException("A shared metadata default cannot retain a mutable dispatcher object.", nameof(value));
+            }
+
+            SealSharedDefault(dispatcherObject, sealable);
         }
+    }
+
+    /// <summary>Checks the dispatcher state after the definition publishes immutable state.</summary>
+    /// <param name="value">The shared dispatcher-associated value.</param>
+    /// <param name="sealable">The same value's immutable-publication contract.</param>
+    private static void SealSharedDefault(DispatcherObject value, ISealable sealable)
+    {
+        sealable.Seal();
+        if (value.Dispatcher is null)
+        {
+            return;
+        }
+
+        throw new ArgumentException("A shared metadata default cannot retain a mutable dispatcher object.", nameof(value));
     }
 
     /// <summary>Checks metadata applicability after releasing the registration snapshot lock.</summary>

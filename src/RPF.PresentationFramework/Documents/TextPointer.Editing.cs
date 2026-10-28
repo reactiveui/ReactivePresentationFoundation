@@ -174,7 +174,7 @@ public partial class TextPointer
     /// <summary>Finds or creates an inline scope and divides a containing run.</summary>
     /// <param name="keepEmptyFormatting">Whether run splitting retains empty formatting halves.</param>
     /// <returns>The insertion collection and index.</returns>
-    private EditingBoundary GetEditingBoundary(bool keepEmptyFormatting = true)
+    private EditingBoundary GetOrdinaryEditingBoundary(bool keepEmptyFormatting)
     {
         var owner = GetEditingOwner();
         if (owner is Run run)
