@@ -18,7 +18,7 @@
         "commit": "74a73f93ecebb9ddbe9c181513616aa4e15e0e5f",
         "summary": "Isolated CLI source caches and build outputs across concurrent framework test hosts while preserving real claim contention.",
         "tests": "Release net10/net11 AgentWork five passing each in concurrent hosts, including six contenders; final parallel full solution zero warnings/errors; stdout retained for failed child builds.",
-        "completedUtc": "2026-10-23T22:43:50.9733575+01:00",
+        "completedUtc": "2026-10-23T22:43:50.9733575\u002B01:00",
         "owner": "codex-agent-work-isolation-20261023"
       }
     },
@@ -48,8 +48,8 @@
       "completion": {
         "commit": "de6df97b3498092bf7e36dfff01a8e96ea7fcec9",
         "summary": "Typed control compiled-binding foundation implemented; WPF defaults and signatures preserved. Nonvisual target extension remains explicitly queued.",
-        "tests": "Release solution0warnings0errors; per net10/net11: Core51,Presentation4001+1existingnative-dialogskip,WindowsBase776,Skia363,SDK642+AgentWork5 passing. NativeAOTCore51eachLinuxx64. ExactsampleDebug/ReleasebothTFMs0warnings0errors. ManagedcoverageinspectedviaMTP; symlinkLinuxreceiptretained; nofullPF-AOTclaim.",
-        "completedUtc": "2026-10-23T22:06:06.8403169+01:00",
+        "tests": "Release solution0warnings0errors; per net10/net11: Core51,Presentation4001\u002B1existingnative-dialogskip,WindowsBase776,Skia363,SDK642\u002BAgentWork5 passing. NativeAOTCore51eachLinuxx64. ExactsampleDebug/ReleasebothTFMs0warnings0errors. ManagedcoverageinspectedviaMTP; symlinkLinuxreceiptretained; nofullPF-AOTclaim.",
+        "completedUtc": "2026-10-23T22:06:06.8403169\u002B01:00",
         "owner": "codex-compiled-bindings-20261023"
       }
     },
@@ -75,7 +75,7 @@
         "commit": "44effdcf10ea5a5f6b53b894301caf784d77f50b",
         "summary": "Completed typed nonvisual dependency-property bindings, inherited mentor and Freezable lifetimes, resource/template generation, live TextBlock.Inlines and WPF serialization decisions. Per-inline formatting renderer remains separately queued.",
         "tests": "Final parallel Release solution zero warnings/errors. Per net10/net11: Presentation4038 passed plus one existing native-dialog skip; SDK643 plus AgentWork5, WindowsBase776, Skia363, Core51 passed. Focused runtime59/compiler14. Sample exact-source Debug/Release both targets0warnings/errors. MTP Release expression91.08% lines; serialization lines covered. Prior Linux symlink and unchanged Core AOT51 each retained. No forced GC or new suppressions.",
-        "completedUtc": "2026-10-23T22:44:15.7975722+01:00",
+        "completedUtc": "2026-10-23T22:44:15.7975722\u002B01:00",
         "owner": "codex-compiled-bindings-nonvisual-20261023"
       }
     },
@@ -98,8 +98,8 @@
       "completion": {
         "commit": "de128201cd2c2ba35066c139bc8b41c8737f7809",
         "summary": "Loaded genuine complex property values, Binding expressions, deferred template definitions and optimized fixture type/template records; preserved names/connections and explicit unsupported deferred style diagnostics.",
-        "tests": "Linux Debug net10 loader/tests/referencefixture/adapter/host strict builds0warnings/errors. All24BAMLcases pass14new; four unchanged genuineWPFbinary probes marker31 via realprivatecompatibilityhost after all4baselinePropertyComplexStart845 failures. Frozennewactor/resourcehashes verified unchanged and embeddedresource equals testbytes. Historicalactor unavailable; newlycompiled unchanged-source10.0.13 fixture used. Latest1938Presentation+24BAML=1962distinct scopedcases pass. General BAML/TemplateBinding publicAPI/parameterized paths and nativeWindowsmacOS/fullWPFparity remain incomplete.",
-        "completedUtc": "2026-10-24T04:14:05.1491857+01:00",
+        "tests": "Linux Debug net10 loader/tests/referencefixture/adapter/host strict builds0warnings/errors. All24BAMLcases pass14new; four unchanged genuineWPFbinary probes marker31 via realprivatecompatibilityhost after all4baselinePropertyComplexStart845 failures. Frozennewactor/resourcehashes verified unchanged and embeddedresource equals testbytes. Historicalactor unavailable; newlycompiled unchanged-source10.0.13 fixture used. Latest1938Presentation\u002B24BAML=1962distinct scopedcases pass. General BAML/TemplateBinding publicAPI/parameterized paths and nativeWindowsmacOS/fullWPFparity remain incomplete.",
+        "completedUtc": "2026-10-24T04:14:05.1491857\u002B01:00",
         "owner": "codex-baml185-20261024"
       }
     },
@@ -283,12 +283,12 @@
         "schema/browser-base-api.cs.template"
       ],
       "lastCheckpoint": {
-        "commit": "590a8d0bbac0174f1a41a4b850ad51db1a3a2e90",
-        "summary": "Align explicit binding source update dirty state, clean LostFocus, and recursive source setter for tested cohort.",
-        "tests": "Strict Release Presentation build 0 warnings/errors. Native and RPF BindingExpression.UpdateSource cohort 14/14 each net10/net11. Full Presentation 9312 passed, 1 Windows symlink privilege failure and 1 Linux native-dialog skip per TFM. Six exploratory phase traces identify remaining differences and are explicitly pending.",
-        "nextActions": "Implement missing FrameworkElement and FrameworkContentElement Language APIs and ensure ClearAllProperties preserves the native Language DP (native regression C:/Temp/rpf-clear-properties-language-full-native.cs.txt; native API probe C:/Users/chris/AppData/Local/Temp/rpf-language-83c91d24c23c459283ddf820417aa6e7). Extend ClearAllProperties to native adjacent Span merging, unnecessary-span optimization, complex inline selections and callback exceptions; compare nested typography and structural formatting. Fix collapsed plain TextRange.ApplyPropertyValue typing behavior (native is no-op; RichTextBox.Selection differs), oracle C:/Users/chris/AppData/Local/Temp/rpf-typing-oracle-2d3cc795a7ab49118df3773a0fa51c64. Extend detached TextElement text-container and pointer lifecycle beyond implemented Run/Span/Paragraph boundary, edit and transfer cohorts: support TextBlock host, detached structural editing, formatting, serialization and more cross-container callback cases. Native probe C:/Temp/rpf-detached-pointer-probe-e699f63cccdc4085a8a9b1733beaba67; intact never-attached Contains test C:/Temp/rpf-contains-tests-20261028/TextRangeContainsParityTests.cs. Extend Contains format normalization for untested document structures and disjoint table ranges. Extend block endpoint normalization beyond verified paragraph/Section cohort including complex empty structures and native text pointer insertion legality; preserve final paragraph termination. Expand inline caret navigation beyond tested cohort and probe Unicode caret behavior under hosted layout and other Unicode table versions; expand paragraph boundary and partial object normalization beyond verified cohort. Extend structural replacement for nested Span empty deletion and unwrapping, boundary and cross-paragraph selections, trailing Span or custom split shells, typing overrides and ReplaceDocument; empty paragraph-boundary carets remain unsupported. Fix owned inline transfers and callback exception ordering including IAddChild transfer; add TextBlock ContentStart/ContentEnd. Audit missing document List and Table types, IList invalid arguments, shared SyncRoot, range reentrancy and sibling view enumeration; optimize repeated internal collection getter allocations. Implement RTL text and mirroring, document border/margin layout, pagination, floating layout and dictionary hyphenation. Probe queue throttling, visual bridge/island recovery and arrange-failure bounds; finish Panel/Border metadata and RichTextBox scheduling; audit WPF API and AOT parity. Collapsed plain TextRange character typed values now no-op as native; expand native formatting property converter coverage and fix exact block alignment change notifications, empty-document paragraph/run creation with all live ranges moving to caret while raw pointers retain gravity (native C:/Temp/rpf-collapsed-format-probe), and native RichTextBox.TextSelection immediate formatting behavior. Language code and full strict regression remain uncommitted at C:/Temp/rpf-language-pending-20261028; FrameworkElement.Language emits extra NullableAttribute(0) due class-wide compiler context, native emits none; audit all partial public/protected nullable metadata and do not weaken assertion. FrameworkElement metadata baseline C:/Temp/rpf-fe-metadata-inventory-20261028: WPF 222 declared visible members vs RPF 162; 84 missing, 24 extra; 52 raw nullable metadata row differences, effective differences not yet counted. TextBlock.ContentStart/ContentEnd require generalized text container and pointer lifecycle; native has implicit Run and gravity semantics unlike FlowDocument-only RPF. ShouldSerializeStyle supports local style, null, expressions and current values; add WPF generator-assigned style exclusion when ItemContainerStyle generator support exists. FrameworkElement Language plus genuine-public nullable audit patch and intact strict test are saved at C:/Temp/rpf-fe-audit-pending-20261028; strict build succeeds but Language reflected custom attribute still differs (16/17 each TFM); public audit moved raw nullable differences 52 to 82 due context 1, so do not claim full parity or weaken test. OverridesDefaultStyle native oracle C:/Temp/rpf-override-style-native-20261028: theme selection caching and reentrancy require more than an unconditional skip; implement DefaultStyleKey/theme invalidation and compare native before claiming behavior. Hyperlink.TargetName DP and XAML local/null/string semantics implemented; expand Hyperlink routed navigation beyond tested parent/host and dispatch cohort; audit FlowDocument undo/restore preserving TargetName style/binding expressions rather than materializing snapshots. Implement FrameworkElement.OnStyleChanged with native effective style notification, setter-before-hook ordering, reentrant transitions and no rollback on hook exceptions; native oracle C:/Temp/rpf-fe-probe-20261028. FrameworkElement.Triggers requires EventTrigger, TriggerAction, BeginStoryboard and Storyboard plus initialization/attachment/action lifecycle; native oracle C:/Temp/rpf-trigger-audit. Routed navigation and hosted focus pass native cohorts; expand RichTextBox logical document ownership beyond tested native cohorts including initialization and lifecycle exceptions. Probe native constructor and callback ownership/rollback beyond tested cohort; handle candidate snapshot Clone reentry before attachment version increment. Content route non-input parent bridge remains broader than tested input parent cohort. Native nested TextChanged replacement process-failfast is intentionally not claimed as parity; RPF robustness tests stay separate. RichTextBox.LogicalChildren effective nullability now matches WPF but raw Nullable(0) property and NullableContext(0) getter attributes remain extra due containing NullableContext(1); native type itself lacks nullable attributes while native class Localizability/ContentProperty attributes are now present. Isolated C# probe C:/Users/chris/AppData/Local/Temp/rpf-metadata-1811ea7b456e48a3b416d232f4014204; audit all RichTextBox public/protected declarations and class context without synthetic bias. FrameworkContentElement Initialized API/lifecycle is implemented for tested cohorts; extend native constructor and callback parity. Native stranded-document undo/redo history preservation verified C:/Temp/rpf-stranded-history-review-20261028. Native nested TextChanged replacement can failfast and is deliberately not claimed as parity. RichTextBox implicit and explicit FlowDocument XAML content tested; invalid Paragraph content now produces native InvalidCastException through the canonical typed Document member; expand XAML known-member and AOT parity. Expand FrameworkContentElement initialization beyond tested native cohorts, including style/resource and inherited binding timing, loaded-tree and parser lifecycle. Native FCE initialization API/state/parent-child ordering implemented; test editing split/wrap attachment initialization and collection validation/reentry ordering. Native FCE RemoveLogicalChild updates internal HasLogicalChildren based on LogicalChildren enumerator; currently only observable enumeration effects reproduced, so implement flag where needed for generic FCE descendant propagation/routing. FrameworkElement-child retry and failed/successful detach are native-backed for FE and FCE parents; extend joint visual/logical publication and reentrant replacement cases. Prior native lifecycle probes C:/Temp/rpf-fce-init-native-20261028 and FE parent retry C:/Temp/rpf-fe-retry-probe-20261028. Concurrent Skia isolation follow-up: Reassess the pre-merge TextRange constructor and Select endpoint normalization, Unicode combining/surrogate/ZWJ boundaries, LineBreak/InlineUIContainer selection and embedded UI projection against current upstream. Historical local fixture C:/Temp/rpf-inline-boundary-pending/TextRangeInlineBoundaryTests.cs is currently absent; 21 of 28 cases failed on older local source, not necessarily on the merged revision. Empty formatting inline collapsed TextRange positions now match native 8-case cohort; continue selection boundary and embedded object audits. Native split Run OnInitialized executes while nested under original Run with empty text, before suffix transfer; callback throws or reentry alter retained state, so redesign split transaction rather than merely moving initialization. Intact regression C:/Temp/RPF-TextPointerSplitInitializationTests.cs; native probe C:/Temp/rpf-init-probe/Program.cs. Split Span shell timing also differs; probe native reentry and callback exceptions. FrameworkContentElement.ShouldSerializeStyle now matches tested native local, null, current, implicit and expression cases including metadata and thread access; extend generator-assigned style exclusions when generator support exists. Span split native probe C:/Temp/rpf-span-init-audit/Program.cs confirms initialized nested shell, live callback edits and preserved partial tree on exceptions. Run split initialization, recursive split, callback mutation and failure, raw pointer and range-owned endpoints now match native tested matrices; forward nested shell ContentEnd insertion now matches the tested native cohort; extend deeper Run ancestry and defensive attachment cases. Interior nested insertion native failfast is not emulated. FCE OnStyleChanged and published-style cache now match native tested setter visibility, implicit/local/current style, pre-base reentry and partial failure; native unsealed Style metadata defaults now seal before validation for tested registration routes, and general DependencyObject metadata callback ordering differs. FCE binding wrappers, single OneWay/OneTime source and inherited DataContext, and foreign-thread getter implemented for tested cohort. Implement MultiBinding/PriorityBinding, ElementName/RelativeSource, OneWayToSource, generic dependency-object TwoWay and implicit DataContext-target nested initial target-binding replacement and broader Binding(null) constructor parity; native C:/Temp/rpf-fce-binding-probe-20261028. Native FCE BringIntoView routes bubbling request including foreign-thread invocation unlike current ContentElement.RaiseEvent verification: C:/Temp/rpf-fce-bring-probe-20261028. Block.SiblingBlocks missing; retained detached live view supports mutation and follows reparenting, requiring detached text-container groundwork: C:/Temp/rpf-block-sibling-probe-20261028. TextSymbolSnapshot empty-inline/object insertion normalization and lazy range endpoint remapping match tested matrices; expand unicode, object and collapsed caret boundaries. Span split initialization and callback reentry now implemented for tested native cohorts; native oracle C:/Temp/rpf-span-init-audit/Program.cs. Native metadata ISealable behavior implemented for Style; broaden shared default validation to other eligible definitions and revisit metadata OnApply ordering. Native nested ContentEnd forward works in tested Paragraph/Span cases; backward end and interior invoke native failfast and are not emulated. Span split native 8-case test C:/Temp/rpf-span-init-native-tests/SpanInitializationTests.cs remains next implementation. Span split nested initialization, callback mutation/throw and run-edge identity now match native tested cohorts; extend inherited-property changes, sibling insertion/reparenting and additional failure paths. Span source split tests preserve RPF-specific atomic notification semantics; offset-zero original Run identity expectation corrected from exact native replay C:/Temp/rpf-atomic-native-probe. Expand nested callback and failure coverage, and continue remaining binding source/mode and detached text-container parity. FCE implicit DataContext binding now captures its native parent mentor for tested OneWay/OneTime loaded, detached and reentry cases; initial converter replacing target binding remains intact pending native15th regression at C:/Temp/rpf-fce-datacontext-native-tests-20261028. Broaden deferred retries and GC/lifetime stress. Detached container phase is committed; native/RPF 18-case Run/Span/Paragraph transfer, removal/reinsertion and boundary matrix passes each TFM. TextBlock host and broader editing remain pending. Detached root implementation composes container identity without a synthetic FlowDocument; old pointers remain in old containers and are synchronized before reentrant removals. Native TextBlock hosting oracle C:/Temp/rpf-textblock-pointer-oracle/Program.cs remains unsupported. Expand detached editing/formatting/serialization, resource inheritance and deeper transfer cases. TwoWay native15 fixture C:/Temp/rpf-fce-twoway-native-tests-20261028/FrameworkContentElementTwoWayBindingTests.cs and implementation draft C:/Temp/rpf-fce-twoway-implementation-20261028.patch are ready for next work. Native FCE and Freezable TwoWay tested with modes, triggers, source failures, reentry, current identity and freeze; extend generic DO and OneWayToSource. Compiled nonvisual source-writing bindings now retain direct assignments and pending raw identity for tested TwoWay/OneWayToSource cohorts; extend converter, reentry and other source routes. Native Freezable.GetAsFrozen after OneWay current throws InvalidCastException; intact repro C:/Temp/rpf-freezable-getasfrozen-followup-20261028. TextBlock host and safe detached snapshot caching design/native matrix at C:/Temp/rpf-textblock-host-native-tests; cache must invalidate before child initialization callbacks. TextBlock ContentStart/ContentEnd and hosted container identity implemented for native23-case boundary, transfer, replacement and callback cohort; hosted editing remains next. Optimize detached snapshot caching only after mutation-before-callback invalidation audit, native C:/Temp/rpf-detached-cache-oracle. TextBlock host editing remains incomplete: InsertTextInRun inside simple generated Run can leave TextBlock.Text stale; empty host insertion currently throws; native C:/Temp/rpf-textblock-edit-oracle. Implement inline insertion/line break/range editing and reject paragraph break as native, without fake FlowDocument. Optimize detached/host snapshots only with invalidation before physical change and callback, oracle C:/Temp/rpf-detached-cache-oracle. Hosted TextBlock InsertTextInRun/DeleteTextInRun and equal Text publication now match 65 native cases per TFM; structural insertion, formatting and broader cases remain. Native hosted InsertParagraphBreak rejects without mutation; 14-case fixture C:/Temp/rpf-host-paragraph-native-tests. Native InsertLineBreak 120-case topology/gravity matrix C:/Temp/rpf-host-structural-native. Implement style setter Binding and DynamicResource expressions with native regressions preserved at C:/Temp/rpf-host-style-expression-followup; style-bound TextBlock equal publication must distinguish bindings from style resources. Expand equal physical edits for PriorityBinding, MultiBinding, compiled expressions, binding groups, coercion authority and converter reentry; local simple binding trigger and source-setter cases are covered. Full WPF API parity remains incomplete. Hosted TextBlock InsertParagraphBreak rejection now matches native owner and foreign-thread schema errors including derived host names; tested graph and pointer state remains unchanged. Implement hosted InsertLineBreak using native matrix C:/Temp/rpf-host-structural-native. Detached Run and Span interior paragraph breaks can succeed and detached Paragraph positions can split, while sampled native Run/Span edges fail-fast; thread-affinity and sampled outcomes C:/Temp/rpf-paragraph-affinity-probe. Do not emulate native fail-fast or claim untested detached parity. Hosted TextBlock InsertLineBreak now matches native 120 topology/gravity cases and 17 callback cases on both target frameworks, including split partial failure, reentry and sibling movement. Broaden nested trailing-shell initialization callbacks, custom Run derived types, formatting and InlineUIContainer combinations; native callback oracle C:/Temp/rpf-line-callback-tunit. Continue hosted range editing, detached structural editing and all unimplemented WPF API work; do not claim full parity. Hosted nested trailing-run initialization reentry now matches 3 native cases per TFM including exact exception, partial graph and pointer states. Continue broader nested split initialization, callbacks and formatting. Next same-Run hosted TextRange.Text replacement native 240-case oracle C:/Temp/rpf-host-range-native-20261028 and five callback-phase cases C:/Temp/rpf-range-callback-agent; implementation/tests prepared in C:/Temp, with multi-run/empty-host replacement still pending. Hosted TextRange.Text same-Run replacement now matches 248 native replacement/callback cases plus 10 Changed cases per TFM; two RPF-only detached/moved ownership checks deliberately do not claim native fail-fast parity. Continue empty-host, empty Span, multiple Run, cross-Span and object/line-break replacement using broad native 972-case oracle C:/Temp/rpf-host-range-native-20261028; probe bindings, more Changed observers and untested reentrancy. Preserve delete/insert phase ordering and live range endpoint identity. Empty TextBlock/empty Span hosted TextRange.Text insertion now matches 144 native cases per TFM, including callback order and endpoints. Continue cross-inline deletion and merging: native fixture C:/Temp/rpf-cross-inline-audit-20261028 has 2 confirmed RPF failures per TFM for deletion inside/through first adjacent Run; nonempty controls pass. Independent BindingExpression.UpdateSource dirty state candidate and reentrant source transfer tests remain uncommitted, forward conversion dirty timing needs deeper native parity review. Explicit BindingExpression.UpdateSource dirty flag, clean LostFocus and recursive source setter now match native 14-case cohort. Follow up source-transfer phase parity: native converter sees IsDirty=true during first retransfer while RPF sees false; explicit UpdateSource during forward conversion leaves native clean but RPF dirty; nested target edits expose different callback target values. Native/RPF traces C:/Temp/rpf-dirty-reentry-probe/results.txt and rpf-results.txt; full fix may require unowned BindingExpression.Transfers.cs coordination and native-backed phase tests. Adjacent Run deletion native topology varies with formatting and Span ownership; fixture C:/Temp/rpf-cross-inline-audit-20261028 and expanded native callbacks remain next.",
-        "recordedUtc": "2026-10-28T20:03:08.6886170\u002B00:00",
-        "owner": "codex-live346-20261027"
+        "commit": "502595a96b04ac5c18b28d172d4322e72c2f9209",
+        "summary": "Reconciled overlapping hosted-range and binding work, retaining the broader implementation and independent callback tests.",
+        "tests": "Combined TUnit Debug net10.0 and net11.0 169/169 each: 11 hosted callback cases, 144 empty-scope cases and 14 binding source cases; MTP Cobertura inspected. Previous independent native 11/11 and existing hosted range 260/260 each TFM. Full WPF parity remains incomplete.",
+        "nextActions": "Implement missing FrameworkElement and FrameworkContentElement Language APIs and ensure ClearAllProperties preserves the native Language DP (native regression C:/Temp/rpf-clear-properties-language-full-native.cs.txt; native API probe C:/Users/chris/AppData/Local/Temp/rpf-language-83c91d24c23c459283ddf820417aa6e7). Extend ClearAllProperties to native adjacent Span merging, unnecessary-span optimization, complex inline selections and callback exceptions; compare nested typography and structural formatting. Fix collapsed plain TextRange.ApplyPropertyValue typing behavior (native is no-op; RichTextBox.Selection differs), oracle C:/Users/chris/AppData/Local/Temp/rpf-typing-oracle-2d3cc795a7ab49118df3773a0fa51c64. Extend detached TextElement text-container and pointer lifecycle beyond implemented Run/Span/Paragraph boundary, edit and transfer cohorts: support TextBlock host, detached structural editing, formatting, serialization and more cross-container callback cases. Native probe C:/Temp/rpf-detached-pointer-probe-e699f63cccdc4085a8a9b1733beaba67; intact never-attached Contains test C:/Temp/rpf-contains-tests-20261028/TextRangeContainsParityTests.cs. Extend Contains format normalization for untested document structures and disjoint table ranges. Extend block endpoint normalization beyond verified paragraph/Section cohort including complex empty structures and native text pointer insertion legality; preserve final paragraph termination. Expand inline caret navigation beyond tested cohort and probe Unicode caret behavior under hosted layout and other Unicode table versions; expand paragraph boundary and partial object normalization beyond verified cohort. Extend structural replacement for nested Span empty deletion and unwrapping, boundary and cross-paragraph selections, trailing Span or custom split shells, typing overrides and ReplaceDocument; empty paragraph-boundary carets remain unsupported. Fix owned inline transfers and callback exception ordering including IAddChild transfer; add TextBlock ContentStart/ContentEnd. Audit missing document List and Table types, IList invalid arguments, shared SyncRoot, range reentrancy and sibling view enumeration; optimize repeated internal collection getter allocations. Implement RTL text and mirroring, document border/margin layout, pagination, floating layout and dictionary hyphenation. Probe queue throttling, visual bridge/island recovery and arrange-failure bounds; finish Panel/Border metadata and RichTextBox scheduling; audit WPF API and AOT parity. Collapsed plain TextRange character typed values now no-op as native; expand native formatting property converter coverage and fix exact block alignment change notifications, empty-document paragraph/run creation with all live ranges moving to caret while raw pointers retain gravity (native C:/Temp/rpf-collapsed-format-probe), and native RichTextBox.TextSelection immediate formatting behavior. Language code and full strict regression remain uncommitted at C:/Temp/rpf-language-pending-20261028; FrameworkElement.Language emits extra NullableAttribute(0) due class-wide compiler context, native emits none; audit all partial public/protected nullable metadata and do not weaken assertion. FrameworkElement metadata baseline C:/Temp/rpf-fe-metadata-inventory-20261028: WPF 222 declared visible members vs RPF 162; 84 missing, 24 extra; 52 raw nullable metadata row differences, effective differences not yet counted. TextBlock.ContentStart/ContentEnd require generalized text container and pointer lifecycle; native has implicit Run and gravity semantics unlike FlowDocument-only RPF. ShouldSerializeStyle supports local style, null, expressions and current values; add WPF generator-assigned style exclusion when ItemContainerStyle generator support exists. FrameworkElement Language plus genuine-public nullable audit patch and intact strict test are saved at C:/Temp/rpf-fe-audit-pending-20261028; strict build succeeds but Language reflected custom attribute still differs (16/17 each TFM); public audit moved raw nullable differences 52 to 82 due context 1, so do not claim full parity or weaken test. OverridesDefaultStyle native oracle C:/Temp/rpf-override-style-native-20261028: theme selection caching and reentrancy require more than an unconditional skip; implement DefaultStyleKey/theme invalidation and compare native before claiming behavior. Hyperlink.TargetName DP and XAML local/null/string semantics implemented; expand Hyperlink routed navigation beyond tested parent/host and dispatch cohort; audit FlowDocument undo/restore preserving TargetName style/binding expressions rather than materializing snapshots. Implement FrameworkElement.OnStyleChanged with native effective style notification, setter-before-hook ordering, reentrant transitions and no rollback on hook exceptions; native oracle C:/Temp/rpf-fe-probe-20261028. FrameworkElement.Triggers requires EventTrigger, TriggerAction, BeginStoryboard and Storyboard plus initialization/attachment/action lifecycle; native oracle C:/Temp/rpf-trigger-audit. Routed navigation and hosted focus pass native cohorts; expand RichTextBox logical document ownership beyond tested native cohorts including initialization and lifecycle exceptions. Probe native constructor and callback ownership/rollback beyond tested cohort; handle candidate snapshot Clone reentry before attachment version increment. Content route non-input parent bridge remains broader than tested input parent cohort. Native nested TextChanged replacement process-failfast is intentionally not claimed as parity; RPF robustness tests stay separate. RichTextBox.LogicalChildren effective nullability now matches WPF but raw Nullable(0) property and NullableContext(0) getter attributes remain extra due containing NullableContext(1); native type itself lacks nullable attributes while native class Localizability/ContentProperty attributes are now present. Isolated C# probe C:/Users/chris/AppData/Local/Temp/rpf-metadata-1811ea7b456e48a3b416d232f4014204; audit all RichTextBox public/protected declarations and class context without synthetic bias. FrameworkContentElement Initialized API/lifecycle is implemented for tested cohorts; extend native constructor and callback parity. Native stranded-document undo/redo history preservation verified C:/Temp/rpf-stranded-history-review-20261028. Native nested TextChanged replacement can failfast and is deliberately not claimed as parity. RichTextBox implicit and explicit FlowDocument XAML content tested; invalid Paragraph content now produces native InvalidCastException through the canonical typed Document member; expand XAML known-member and AOT parity. Expand FrameworkContentElement initialization beyond tested native cohorts, including style/resource and inherited binding timing, loaded-tree and parser lifecycle. Native FCE initialization API/state/parent-child ordering implemented; test editing split/wrap attachment initialization and collection validation/reentry ordering. Native FCE RemoveLogicalChild updates internal HasLogicalChildren based on LogicalChildren enumerator; currently only observable enumeration effects reproduced, so implement flag where needed for generic FCE descendant propagation/routing. FrameworkElement-child retry and failed/successful detach are native-backed for FE and FCE parents; extend joint visual/logical publication and reentrant replacement cases. Prior native lifecycle probes C:/Temp/rpf-fce-init-native-20261028 and FE parent retry C:/Temp/rpf-fe-retry-probe-20261028. Concurrent Skia isolation follow-up: Reassess the pre-merge TextRange constructor and Select endpoint normalization, Unicode combining/surrogate/ZWJ boundaries, LineBreak/InlineUIContainer selection and embedded UI projection against current upstream. Historical local fixture C:/Temp/rpf-inline-boundary-pending/TextRangeInlineBoundaryTests.cs is currently absent; 21 of 28 cases failed on older local source, not necessarily on the merged revision. Empty formatting inline collapsed TextRange positions now match native 8-case cohort; continue selection boundary and embedded object audits. Native split Run OnInitialized executes while nested under original Run with empty text, before suffix transfer; callback throws or reentry alter retained state, so redesign split transaction rather than merely moving initialization. Intact regression C:/Temp/RPF-TextPointerSplitInitializationTests.cs; native probe C:/Temp/rpf-init-probe/Program.cs. Split Span shell timing also differs; probe native reentry and callback exceptions. FrameworkContentElement.ShouldSerializeStyle now matches tested native local, null, current, implicit and expression cases including metadata and thread access; extend generator-assigned style exclusions when generator support exists. Span split native probe C:/Temp/rpf-span-init-audit/Program.cs confirms initialized nested shell, live callback edits and preserved partial tree on exceptions. Run split initialization, recursive split, callback mutation and failure, raw pointer and range-owned endpoints now match native tested matrices; forward nested shell ContentEnd insertion now matches the tested native cohort; extend deeper Run ancestry and defensive attachment cases. Interior nested insertion native failfast is not emulated. FCE OnStyleChanged and published-style cache now match native tested setter visibility, implicit/local/current style, pre-base reentry and partial failure; native unsealed Style metadata defaults now seal before validation for tested registration routes, and general DependencyObject metadata callback ordering differs. FCE binding wrappers, single OneWay/OneTime source and inherited DataContext, and foreign-thread getter implemented for tested cohort. Implement MultiBinding/PriorityBinding, ElementName/RelativeSource, OneWayToSource, generic dependency-object TwoWay and implicit DataContext-target nested initial target-binding replacement and broader Binding(null) constructor parity; native C:/Temp/rpf-fce-binding-probe-20261028. Native FCE BringIntoView routes bubbling request including foreign-thread invocation unlike current ContentElement.RaiseEvent verification: C:/Temp/rpf-fce-bring-probe-20261028. Block.SiblingBlocks missing; retained detached live view supports mutation and follows reparenting, requiring detached text-container groundwork: C:/Temp/rpf-block-sibling-probe-20261028. TextSymbolSnapshot empty-inline/object insertion normalization and lazy range endpoint remapping match tested matrices; expand unicode, object and collapsed caret boundaries. Span split initialization and callback reentry now implemented for tested native cohorts; native oracle C:/Temp/rpf-span-init-audit/Program.cs. Native metadata ISealable behavior implemented for Style; broaden shared default validation to other eligible definitions and revisit metadata OnApply ordering. Native nested ContentEnd forward works in tested Paragraph/Span cases; backward end and interior invoke native failfast and are not emulated. Span split native 8-case test C:/Temp/rpf-span-init-native-tests/SpanInitializationTests.cs remains next implementation. Span split nested initialization, callback mutation/throw and run-edge identity now match native tested cohorts; extend inherited-property changes, sibling insertion/reparenting and additional failure paths. Span source split tests preserve RPF-specific atomic notification semantics; offset-zero original Run identity expectation corrected from exact native replay C:/Temp/rpf-atomic-native-probe. Expand nested callback and failure coverage, and continue remaining binding source/mode and detached text-container parity. FCE implicit DataContext binding now captures its native parent mentor for tested OneWay/OneTime loaded, detached and reentry cases; initial converter replacing target binding remains intact pending native15th regression at C:/Temp/rpf-fce-datacontext-native-tests-20261028. Broaden deferred retries and GC/lifetime stress. Detached container phase is committed; native/RPF 18-case Run/Span/Paragraph transfer, removal/reinsertion and boundary matrix passes each TFM. TextBlock host and broader editing remain pending. Detached root implementation composes container identity without a synthetic FlowDocument; old pointers remain in old containers and are synchronized before reentrant removals. Native TextBlock hosting oracle C:/Temp/rpf-textblock-pointer-oracle/Program.cs remains unsupported. Expand detached editing/formatting/serialization, resource inheritance and deeper transfer cases. TwoWay native15 fixture C:/Temp/rpf-fce-twoway-native-tests-20261028/FrameworkContentElementTwoWayBindingTests.cs and implementation draft C:/Temp/rpf-fce-twoway-implementation-20261028.patch are ready for next work. Native FCE and Freezable TwoWay tested with modes, triggers, source failures, reentry, current identity and freeze; extend generic DO and OneWayToSource. Compiled nonvisual source-writing bindings now retain direct assignments and pending raw identity for tested TwoWay/OneWayToSource cohorts; extend converter, reentry and other source routes. Native Freezable.GetAsFrozen after OneWay current throws InvalidCastException; intact repro C:/Temp/rpf-freezable-getasfrozen-followup-20261028. TextBlock host and safe detached snapshot caching design/native matrix at C:/Temp/rpf-textblock-host-native-tests; cache must invalidate before child initialization callbacks. TextBlock ContentStart/ContentEnd and hosted container identity implemented for native23-case boundary, transfer, replacement and callback cohort; hosted editing remains next. Optimize detached snapshot caching only after mutation-before-callback invalidation audit, native C:/Temp/rpf-detached-cache-oracle. TextBlock host editing remains incomplete: InsertTextInRun inside simple generated Run can leave TextBlock.Text stale; empty host insertion currently throws; native C:/Temp/rpf-textblock-edit-oracle. Implement inline insertion/line break/range editing and reject paragraph break as native, without fake FlowDocument. Optimize detached/host snapshots only with invalidation before physical change and callback, oracle C:/Temp/rpf-detached-cache-oracle. Hosted TextBlock InsertTextInRun/DeleteTextInRun and equal Text publication now match 65 native cases per TFM; structural insertion, formatting and broader cases remain. Native hosted InsertParagraphBreak rejects without mutation; 14-case fixture C:/Temp/rpf-host-paragraph-native-tests. Native InsertLineBreak 120-case topology/gravity matrix C:/Temp/rpf-host-structural-native. Implement style setter Binding and DynamicResource expressions with native regressions preserved at C:/Temp/rpf-host-style-expression-followup; style-bound TextBlock equal publication must distinguish bindings from style resources. Expand equal physical edits for PriorityBinding, MultiBinding, compiled expressions, binding groups, coercion authority and converter reentry; local simple binding trigger and source-setter cases are covered. Full WPF API parity remains incomplete. Hosted TextBlock InsertParagraphBreak rejection now matches native owner and foreign-thread schema errors including derived host names; tested graph and pointer state remains unchanged. Implement hosted InsertLineBreak using native matrix C:/Temp/rpf-host-structural-native. Detached Run and Span interior paragraph breaks can succeed and detached Paragraph positions can split, while sampled native Run/Span edges fail-fast; thread-affinity and sampled outcomes C:/Temp/rpf-paragraph-affinity-probe. Do not emulate native fail-fast or claim untested detached parity. Hosted TextBlock InsertLineBreak now matches native 120 topology/gravity cases and 17 callback cases on both target frameworks, including split partial failure, reentry and sibling movement. Broaden nested trailing-shell initialization callbacks, custom Run derived types, formatting and InlineUIContainer combinations; native callback oracle C:/Temp/rpf-line-callback-tunit. Continue hosted range editing, detached structural editing and all unimplemented WPF API work; do not claim full parity. Hosted nested trailing-run initialization reentry now matches 3 native cases per TFM including exact exception, partial graph and pointer states. Continue broader nested split initialization, callbacks and formatting. Next same-Run hosted TextRange.Text replacement native 240-case oracle C:/Temp/rpf-host-range-native-20261028 and five callback-phase cases C:/Temp/rpf-range-callback-agent; implementation/tests prepared in C:/Temp, with multi-run/empty-host replacement still pending. Hosted TextRange.Text same-Run replacement now matches 248 native replacement/callback cases plus 10 Changed cases per TFM; two RPF-only detached/moved ownership checks deliberately do not claim native fail-fast parity. Continue empty-host, empty Span, multiple Run, cross-Span and object/line-break replacement using broad native 972-case oracle C:/Temp/rpf-host-range-native-20261028; probe bindings, more Changed observers and untested reentrancy. Preserve delete/insert phase ordering and live range endpoint identity. Empty TextBlock/empty Span hosted TextRange.Text insertion now matches 144 native cases per TFM, including callback order and endpoints. Continue cross-inline deletion and merging: native fixture C:/Temp/rpf-cross-inline-audit-20261028 has 2 confirmed RPF failures per TFM for deletion inside/through first adjacent Run; nonempty controls pass. Independent BindingExpression.UpdateSource dirty state candidate and reentrant source transfer tests remain uncommitted, forward conversion dirty timing needs deeper native parity review. Explicit BindingExpression.UpdateSource dirty flag, clean LostFocus and recursive source setter now match native 14-case cohort. Follow up source-transfer phase parity: native converter sees IsDirty=true during first retransfer while RPF sees false; explicit UpdateSource during forward conversion leaves native clean but RPF dirty; nested target edits expose different callback target values. Native/RPF traces C:/Temp/rpf-dirty-reentry-probe/results.txt and rpf-results.txt; full fix may require unowned BindingExpression.Transfers.cs coordination and native-backed phase tests. Adjacent Run deletion native topology varies with formatting and Span ownership; fixture C:/Temp/rpf-cross-inline-audit-20261028 and expanded native callbacks remain next. Independent native-backed empty-host callback tests also pass against the merged implementation. Continue cross-inline replacement and binding transfer phase work described above. FrameworkContentElement BringIntoView draft remains uncommitted; resolve foreign-thread ContentParent access and coordinate scope and concurrent clone before implementation.",
+        "recordedUtc": "2026-10-28T20:11:52.2818154\u002B00:00",
+        "owner": "codex-inline-20261028"
       }
     },
     {
@@ -312,8 +312,8 @@
       "completion": {
         "commit": "8d628f3fb24a2ef51efa3c97c6c13f21c8e8eb55",
         "summary": "Match logical owning-scope name services and initialize explicit BAML root scopes",
-        "tests": "Linux net10.0 strict PF/BAML/SDK/PF-tests/BAML-tests builds, --no-restore -p:BuildProjectReferences=false, zero warnings/errors. TUnit: 1948 presentation core +19 isolated implicit-style +57 selected SDK (NameScopeOwningScopeTests|GeneratedPageNameScopeTests|ContentControlMarkupExecutionTests) +29 all BAML=2053 distinct passed, zero failures/skips. Four of8 new scope cases failed against old runtime. Four unchanged genuine WPF binary probes marker31, actor hash stable, private RPF context, no observer errors. Exact commands/results in /tmp/names195-*.txt; contract and totals documented in generated-page-names.md. No new suppressions/public signatures. Broader ElementName fallback/logical ancestor semantics, arbitrary BAML and universal WPF/native AOT parity remain separate work.",
-        "completedUtc": "2026-10-24T04:53:01.5640198+01:00",
+        "tests": "Linux net10.0 strict PF/BAML/SDK/PF-tests/BAML-tests builds, --no-restore -p:BuildProjectReferences=false, zero warnings/errors. TUnit: 1948 presentation core \u002B19 isolated implicit-style \u002B57 selected SDK (NameScopeOwningScopeTests|GeneratedPageNameScopeTests|ContentControlMarkupExecutionTests) \u002B29 all BAML=2053 distinct passed, zero failures/skips. Four of8 new scope cases failed against old runtime. Four unchanged genuine WPF binary probes marker31, actor hash stable, private RPF context, no observer errors. Exact commands/results in /tmp/names195-*.txt; contract and totals documented in generated-page-names.md. No new suppressions/public signatures. Broader ElementName fallback/logical ancestor semantics, arbitrary BAML and universal WPF/native AOT parity remain separate work.",
+        "completedUtc": "2026-10-24T04:53:01.5640198\u002B01:00",
         "owner": "codex-names195-20261024"
       }
     },
@@ -336,16 +336,16 @@
       "lastCheckpoint": {
         "commit": "dd528e38c51c4df0a880e999efa1b1a894e0b74a",
         "summary": "Integrated binding contracts and verified merge receipt support; corrected first-parent ownership verification.",
-        "tests": "Release solution0warnings/errors; per net10/net11 PF4324+existingdialogskip, SDK767+semantic-input isolated1, WB776,Skia363,Core51 passed; sampleReleaseboth0/0. Original process deadline unchanged.",
+        "tests": "Release solution0warnings/errors; per net10/net11 PF4324\u002Bexistingdialogskip, SDK767\u002Bsemantic-input isolated1, WB776,Skia363,Core51 passed; sampleReleaseboth0/0. Original process deadline unchanged.",
         "nextActions": "Merge origin/mainb2bc423c and run affected lexical helper/compiler cohorts; record completion and push main.",
-        "recordedUtc": "2026-10-23T23:23:00.9873044+01:00",
+        "recordedUtc": "2026-10-23T23:23:00.9873044\u002B01:00",
         "owner": "codex-merge-main-20261023"
       },
       "completion": {
         "commit": "99f3f2546e1e6ff4c88299341acb0cdf2ef563c2",
         "summary": "Resolved both compiler branches and integrated upstream through b2bc423c. Preserved XmlReader optimization and compiled bindings; fixed factory template/inline integration and merge receipt verification.",
         "tests": "Parallel Release solution: zero warnings/errors. Per net10/net11: Presentation4324 passed plus existing dialog skip; WindowsBase776, Skia363, Core51. SDK768 cases covered with one setup timeout recovered unchanged in isolation; final compiler530 passed including that case. Sample Release both targets zero warnings/errors. MTP inspected coverage; previous Linux symlink and native AOT scope retained.",
-        "completedUtc": "2026-10-23T23:27:39.6418355+01:00",
+        "completedUtc": "2026-10-23T23:27:39.6418355\u002B01:00",
         "owner": "codex-merge-main-20261023"
       }
     },
@@ -370,7 +370,7 @@
         "commit": "141536233161ec5164f393cd7d9f9efac0c3846f",
         "summary": "Implemented targeted and condition PriorityBinding selection, real child expressions, group ownership, validation, XAML support and canonical definition sealing.",
         "tests": "Linux x64 net10: Presentation1479 and SDK250 passed with zero skips; Core, PresentationCore, PresentationFramework, compiler and test builds zero warnings/errors. Receipts docs/compatibility-receipts/priority84. Nonvisual Priority and complete WPF/native AOT remain unverified.",
-        "completedUtc": "2026-10-23T23:46:07.1261588+01:00",
+        "completedUtc": "2026-10-23T23:46:07.1261588\u002B01:00",
         "owner": "codex-priority84-20261023"
       }
     },
@@ -394,7 +394,7 @@
         "commit": "ed9aac5c02a11720de4c7facd7ba884a057b181d",
         "summary": "Implemented canonical ClearAllBindings with complete local property snapshot and callback-safe ClearValue batch.",
         "tests": "Linux x64 net10: Presentation1492 passed including13clear-all cases; zero skips. Framework and test builds zero warnings/errors. Receipts docs/compatibility-receipts/clear95. Full WPF and other platforms remain outside scope.",
-        "completedUtc": "2026-10-23T23:51:05.7341101+01:00",
+        "completedUtc": "2026-10-23T23:51:05.7341101\u002B01:00",
         "owner": "codex-clear95-20261023"
       }
     },
@@ -417,7 +417,7 @@
         "commit": "16bb2f7134b4f2b08c3e8af30b371616c74d5708",
         "summary": "Implemented canonical per-thread synchronization registration and explicit monitor/callback access with weak callback state.",
         "tests": "Linux x64 net10: 17focused included in Presentation1549 passed zero skips; framework/testbuilds zero warnings/errors. Receipts docs/compatibility-receipts/sync98. Automaticviewaccess, notificationqueue/shadow, events, shutdown and NativeAOT remain pending.",
-        "completedUtc": "2026-10-24T00:01:56.4080458+01:00",
+        "completedUtc": "2026-10-24T00:01:56.4080458\u002B01:00",
         "owner": "codex-sync98-20261023"
       }
     },
@@ -442,7 +442,7 @@
         "commit": "aaf806df1a9b2039bbdb93f9b5ca5b6e16dbc209",
         "summary": "Integrated synchronized source snapshots and complete view write operations while preserving incremental notifications and callback failure boundaries.",
         "tests": "Linux x64 net10: focused21 included in Presentation1570 passed zero skips; framework/testbuilds zero warnings/errors. Receipts docs/compatibility-receipts/view100. Queuedworkerchanges, shadows, cachedviewpolicy, events, shutdown and NativeAOT remain pending.",
-        "completedUtc": "2026-10-24T00:14:39.9962803+01:00",
+        "completedUtc": "2026-10-24T00:14:39.9962803\u002B01:00",
         "owner": "codex-view100-20261024"
       }
     },
@@ -465,7 +465,7 @@
         "commit": "29bec5420876dd7a96bc21be6cb9cdceff22809d",
         "summary": "Implemented owner-registry notification queue and list shadow replay",
         "tests": "Linux x64 net10.0 strict framework/test builds zero warnings/errors; direct TUnit 54 focused and 1603 aggregate cases pass with zero failures/skips. Focused cases included in aggregate. No full WPF parity, engine shutdown, BindingListCollectionView or Native AOT claim.",
-        "completedUtc": "2026-10-24T00:36:09.1947187+01:00",
+        "completedUtc": "2026-10-24T00:36:09.1947187\u002B01:00",
         "owner": "codex-viewqueue102-20261024"
       }
     },
@@ -487,7 +487,7 @@
         "commit": "ca96906a9e767bcfaabe96539d0ac51a5be4e1a6",
         "summary": "Matched retained protected collection view logging members",
         "tests": "Linux x64 net10.0 strict framework and test builds zero warnings/errors; 1606 direct TUnit aggregate cases passed with zero failures/skips, including three new metadata and behavior cases. Exact pinned API obsolete metadata checked; two scoped SST2310 compatibility suppressions. No full WPF or AOT claim.",
-        "completedUtc": "2026-10-24T00:39:47.4434797+01:00",
+        "completedUtc": "2026-10-24T00:39:47.4434797\u002B01:00",
         "owner": "codex-legacy110-20261024"
       }
     },
@@ -515,14 +515,14 @@
         "summary": "Implemented foreign view proxies and IListSource cache aliases",
         "tests": "Linux x64 net10.0 strict framework/test builds zero warnings/errors. Direct TUnit 40 focused and1646 aggregate pass zero failures/skips; focused included. Corrected SourceProperty rejection of existing ICollectionView; existing normalization test now uses enumerable factory. Public virtual currency event metadata matches WPF with two declaration-scoped CA1070 suppressions.",
         "nextActions": "Finish default-view null/unsupported admission, null factory results, Source virtual callback order, initialization/defer creation timing and candidate configuration before publication. Preserve proxy/alias lifecycle; full IndexedEnumerable cache, cleanup/shutdown, nonvisual composites and WPF/AOT acceptance separate.",
-        "recordedUtc": "2026-10-24T01:08:12.3776903+01:00",
+        "recordedUtc": "2026-10-24T01:08:12.3776903\u002B01:00",
         "owner": "codex-events111-20261024"
       },
       "completion": {
         "commit": "dfbef9985f99be719bfed9310ebfae1b90588a0a",
         "summary": "Implemented registration events, concrete proxies, backing aliases and discovery lifecycle",
         "tests": "Linux x64 net10.0 strict framework/test builds zero warnings/errors; direct TUnit57 focused and1663 aggregate passed zero failures/skips, focused included. Includes canonical Source admission, null/default factories, override/init/defer/config timing, exact View ReadOnly metadata. Null configured getter does not rediscover; explicit EndInit recovery tested. Lazy nonnull ViewRecord currency, index cache, engine cleanup/shutdown, provider/live APIs, nonvisual composites, full WPF/AOT acceptance remain separate followups.",
-        "completedUtc": "2026-10-24T01:23:39.6329753+01:00",
+        "completedUtc": "2026-10-24T01:23:39.6329753\u002B01:00",
         "owner": "codex-events111-20261024"
       }
     },
@@ -544,7 +544,7 @@
         "commit": "0d82d60601abacbe40424825ea0046914faec00c",
         "summary": "Matched status APIs and noncancelable currency hooks",
         "tests": "Linux net10.0 strict framework/test builds zero warnings/errors. 21 focused TUnit cases passed, including seven status cases. Shared regression1684 passed as1665 core plus19 isolated implicit-style cases; combined process had five retained throwing DecoratorRecovery fixture interference failures, documented. Exact relevant API modifiers checked; full class/API parity remains incomplete.",
-        "completedUtc": "2026-10-24T01:34:02.3455637+01:00",
+        "completedUtc": "2026-10-24T01:34:02.3455637\u002B01:00",
         "owner": "codex-status122-20261024"
       }
     },
@@ -568,7 +568,7 @@
         "commit": "51ab89c9e7b6163fdf75f0f5030c9c9041a13295",
         "summary": "Implemented cached owner currency initialization and captured View semantics",
         "tests": "Linux net10.0 strict framework/test builds zero warnings/errors. Fourteen new currency and seven status cases passed;1684 regression cases passed as1665 core plus19 isolated implicit-style cases. Combined-process fixture interference documented. Record configuration versions, provider/live APIs, cleanup/shutdown and full parity separate.",
-        "completedUtc": "2026-10-24T01:34:40.9925317+01:00",
+        "completedUtc": "2026-10-24T01:34:40.9925317\u002B01:00",
         "owner": "codex-currency123-20261024"
       }
     },
@@ -592,7 +592,7 @@
         "commit": "f11c141e5e98241c895c27ad5f229874fa4d11a2",
         "summary": "Matched cached owner configuration versions and canonical forwarded View reads",
         "tests": "Linux x64 net10.0 strict framework/test builds zero warnings/errors;45 focused cases pass, including12 new version and2 surface cases.1698 regression cases pass as1679 core plus19 isolated implicit-style cases;zero failures/skips. Previously documented combined-process fixture interference retained. Full WPF parity, providers/live APIs, type selection and weak-event surface remain.",
-        "completedUtc": "2026-10-24T01:41:20.1096431+01:00",
+        "completedUtc": "2026-10-24T01:41:20.1096431\u002B01:00",
         "owner": "codex-version127-20261024"
       }
     },
@@ -614,7 +614,7 @@
         "commit": "e72e73a6dada4ff2c06d0e32514ac6d2f0f8fd29",
         "summary": "Restricted non-WPF projection hooks and restored Culture converter metadata",
         "tests": "Linux x64 net10.0 strict framework/test builds zero warnings/errors;two new metadata and actual conversion cases pass in45focused.1698 regression cases pass as1679core plus19isolated implicit-style;zero failures/skips. Existing fixture interference documented. Exact relevant metadata checked; full behavioral and WPF parity remain incomplete.",
-        "completedUtc": "2026-10-24T01:41:53.9040985+01:00",
+        "completedUtc": "2026-10-24T01:41:53.9040985\u002B01:00",
         "owner": "codex-surface129-20261024"
       }
     },
@@ -637,7 +637,7 @@
         "commit": "8fcf1ec15845493b8d293e82dd0d1fbd762dac35",
         "summary": "Implemented exact live-shaping request, capability, actual state and property-list API",
         "tests": "Linux x64 net10.0 strict framework/test builds zero warnings/errors.42 new TUnit cases pass;1740 unique regression cases pass as1721 core plus19 isolated implicit-style;zero failures/skips. Existing fixture interference documented. Exact9 DP inventory verified; no new suppressions; full WPF/runtime parity incomplete.",
-        "completedUtc": "2026-10-24T01:49:02.1568793+01:00",
+        "completedUtc": "2026-10-24T01:49:02.1568793\u002B01:00",
         "owner": "codex-live131-20261024"
       }
     },
@@ -659,8 +659,8 @@
       "completion": {
         "commit": "b12f1d85b049b50f1d2ec7a9150a44edb7d74c30",
         "summary": "Implemented initialization-only exact type selection, construction and cached validation",
-        "tests": "Linux x64 net10.0 strict framework/test builds zero warnings/errors.28 focused and1774 regression cases pass as1755core+19isolatedstyle,zero failures/skips. Rootedcustomctor NativeAOT linux smoke exits0; IL2104 publish warnings recorded, notfullAOTclaim.73 selected member entries match pinned reference; BeforeFieldInit/provider runtime gaps separate. No new suppressions.",
-        "completedUtc": "2026-10-24T02:07:17.8415473+01:00",
+        "tests": "Linux x64 net10.0 strict framework/test builds zero warnings/errors.28 focused and1774 regression cases pass as1755core\u002B19isolatedstyle,zero failures/skips. Rootedcustomctor NativeAOT linux smoke exits0; IL2104 publish warnings recorded, notfullAOTclaim.73 selected member entries match pinned reference; BeforeFieldInit/provider runtime gaps separate. No new suppressions.",
+        "completedUtc": "2026-10-24T02:07:17.8415473\u002B01:00",
         "owner": "codex-type135-20261024"
       }
     },
@@ -682,7 +682,7 @@
         "commit": "d4799b7b0d9eceb48e59843c807c32afc9d20801",
         "summary": "Matched weak-event interface, virtual hook and Culture metadata",
         "tests": "Linux x64 net10.0 strict framework/test builds zero warnings/errors;6 new focused cases pass.1746 unique regression cases pass as1727 core plus19 isolated implicit-style;zero failures/skips. Existing fixture interference documented. No new suppressions. CollectionViewType next; full WPF API/runtime parity remains incomplete.",
-        "completedUtc": "2026-10-24T01:52:56.5984911+01:00",
+        "completedUtc": "2026-10-24T01:52:56.5984911\u002B01:00",
         "owner": "codex-weak133-20261024"
       }
     },
@@ -704,8 +704,8 @@
       "completion": {
         "commit": "a5a6be9e6331d0f113aa8aa158c92fdcc977a980",
         "summary": "Matched BeforeFieldInit while retaining readonly DP public fields and private mutation keys",
-        "tests": "Linux x64 net10.0 strict framework/test builds zero warnings/errors;3 new focused cases pass;1777 regression cases pass as1758core+19isolatedstyle zero failures/skips.73 selected API entries plus typeflags match pinned reference. Rooted customview NativeAOT freshprocess exits0; IL2104 warnings remain documented. No new suppressions. Provider runtime integration next; full WPF/AOT parity incomplete.",
-        "completedUtc": "2026-10-24T02:12:17.7559484+01:00",
+        "tests": "Linux x64 net10.0 strict framework/test builds zero warnings/errors;3 new focused cases pass;1777 regression cases pass as1758core\u002B19isolatedstyle zero failures/skips.73 selected API entries plus typeflags match pinned reference. Rooted customview NativeAOT freshprocess exits0; IL2104 warnings remain documented. No new suppressions. Provider runtime integration next; full WPF/AOT parity incomplete.",
+        "completedUtc": "2026-10-24T02:12:17.7559484\u002B01:00",
         "owner": "codex-static140-20261024"
       }
     },
@@ -728,8 +728,8 @@
       "completion": {
         "commit": "f7d7853f4d956e9a1abe6c680da768ad276b112d",
         "summary": "Integrated DataSourceProvider and exact DataChangedEventManager API with weak subscription switching, Data unwrapping and lazy currency initialization.",
-        "tests": "Linux Debug net10.0 strict PF/tests builds zero warnings/errors; all18 new cases and1802 core+19isolated style cases pass (1821distinct). Nine selected declared API metadata lines match after ignoring private implementation property. JIT and linux-x64 native AOT provider smoke pass; IL2104 WB/PF warnings remain, no general trimming/AOT/full WPF claim. ObjectDataProvider/XmlDataProvider and optional weak-table switches remain separate.",
-        "completedUtc": "2026-10-24T02:40:32.7486185+01:00",
+        "tests": "Linux Debug net10.0 strict PF/tests builds zero warnings/errors; all18 new cases and1802 core\u002B19isolated style cases pass (1821distinct). Nine selected declared API metadata lines match after ignoring private implementation property. JIT and linux-x64 native AOT provider smoke pass; IL2104 WB/PF warnings remain, no general trimming/AOT/full WPF claim. ObjectDataProvider/XmlDataProvider and optional weak-table switches remain separate.",
+        "completedUtc": "2026-10-24T02:40:32.7486185\u002B01:00",
         "owner": "codex-provider149-20261024"
       }
     },
@@ -756,7 +756,7 @@
         "commit": "522310867d8f3f66f0b7bcd31cb8aae5682cb5b7",
         "summary": "Added WeakEventManager and nested listener-list API with default weak lifetime, copy-on-write, exception ordering and shutdown paths.",
         "tests": "Linux Debug net10.0 WB/PF/tests strict builds zero warnings/errors; 26 new tests; 1784 core plus 19 isolated style regression cases pass. 55 normalized selected metadata lines match. Two isolated fatal invariant probes exit134; typed JIT and native linux-x64 AOT probes pass. Optional AppContext cleanup/memory/shutdown switch branches and registry debugger overrides remain explicitly separate runtime work; derived/top-level generic managers and full WPF parity not established.",
-        "completedUtc": "2026-10-24T02:33:31.079167+01:00",
+        "completedUtc": "2026-10-24T02:33:31.079167\u002B01:00",
         "owner": "codex-weakbase142-20261024"
       }
     },
@@ -783,16 +783,16 @@
       "lastCheckpoint": {
         "commit": "91f1a8985e81b02f98d5f8c0cefbdd5d093ffd1c",
         "summary": "Implemented GC-gated polling, adaptive cleanup backoff, priority promotion and owner-marshaled scheduling with stale-batch rejection.",
-        "tests": "Linux Debug net10 WB/PF/tests strict builds zero warnings/errors;11newcases and1903core+19isolatedstyle=1922distinct pass. All4 scheduling/memory combinations pass JIT/nativeAOT actual timer cleanup probes; native publish zero warnings. Scoped evidence only.",
+        "tests": "Linux Debug net10 WB/PF/tests strict builds zero warnings/errors;11newcases and1903core\u002B19isolatedstyle=1922distinct pass. All4 scheduling/memory combinations pass JIT/nativeAOT actual timer cleanup probes; native publish zero warnings. Scoped evidence only.",
         "nextActions": "Finish Windows-guarded debugger registry predicate unit tests and Linux Debug/Release fatal process receipts, then complete this runtime-switch task. Next ready queue BAML complex-property fixture, then TextBlock inline rendering. Full WPF parity remains incomplete.",
-        "recordedUtc": "2026-10-24T03:45:47.7966542+01:00",
+        "recordedUtc": "2026-10-24T03:45:47.7966542\u002B01:00",
         "owner": "codex-weakswitch169-20261024"
       },
       "completion": {
         "commit": "b05800c8d6d15a8a055b83f992ee90c0064f9c59",
         "summary": "Completed optional weak-event scheduling, memory and shutdown switch paths plus Windows-guarded invariant debugger override across incremental published sections.",
-        "tests": "Linux Debug net10 WB/PF/tests and ReleaseWB strict builds zero warnings/errors. Latest1905core+19isolatedstyle=1924distinct pass;20switchcases include16registry predicate rows. JIT/nativeAOT all4 scheduling/memory combinations pass with no native publish warnings. Four Debug/Release fatal children exit134 expectedpaths. Windows debugger launching not runnable here; full WPF parity remains incomplete.",
-        "completedUtc": "2026-10-24T03:47:42.2497888+01:00",
+        "tests": "Linux Debug net10 WB/PF/tests and ReleaseWB strict builds zero warnings/errors. Latest1905core\u002B19isolatedstyle=1924distinct pass;20switchcases include16registry predicate rows. JIT/nativeAOT all4 scheduling/memory combinations pass with no native publish warnings. Four Debug/Release fatal children exit134 expectedpaths. Windows debugger launching not runnable here; full WPF parity remains incomplete.",
+        "completedUtc": "2026-10-24T03:47:42.2497888\u002B01:00",
         "owner": "codex-weakswitch169-20261024"
       }
     },
@@ -800,7 +800,7 @@
       "id": "weak-event-generic-manager",
       "priority": 2,
       "status": "complete",
-      "title": "Implement exact WeakEventManager<TEventSource,TEventArgs> API and event-name registry",
+      "title": "Implement exact WeakEventManager\u003CTEventSource,TEventArgs\u003E API and event-name registry",
       "source": "Pinned audit151: generic manager absent; needs per-thread source-type/event-name registry excluding TEventArgs, exact reflection/delegate/null behavior",
       "dependsOn": [
         "weak-event-manager-foundation"
@@ -815,8 +815,8 @@
       "completion": {
         "commit": "1d39992d063b6b92083b64e9de4b539bd678018c",
         "summary": "Added exact generic WeakEventManager API and per-thread source-type/event-name manager registry, excluding argument type as WPF requires.",
-        "tests": "Linux Debug net10.0 WB/PF/tests strict builds zero warnings/errors;15new tests pass,1817core+19isolatedstyle=1836distinct regression cases pass. Seven selected API metadata lines match. Event-metadata-rooted JIT/linux-x64 Native AOT probes pass, WB IL2104 trim warning remains. Optional base runtime switches and full/unrooted WPF/AOT compatibility remain unproven.",
-        "completedUtc": "2026-10-24T02:49:21.6540257+01:00",
+        "tests": "Linux Debug net10.0 WB/PF/tests strict builds zero warnings/errors;15new tests pass,1817core\u002B19isolatedstyle=1836distinct regression cases pass. Seven selected API metadata lines match. Event-metadata-rooted JIT/linux-x64 Native AOT probes pass, WB IL2104 trim warning remains. Optional base runtime switches and full/unrooted WPF/AOT compatibility remain unproven.",
+        "completedUtc": "2026-10-24T02:49:21.6540257\u002B01:00",
         "owner": "codex-generic153-20261024"
       }
     },
@@ -839,8 +839,8 @@
       "completion": {
         "commit": "df087fb53fcc06ce002732c687cc45fffd853c19",
         "summary": "Added exact CollectionChangedEventManager, CurrentChangedEventManager and CurrentChangingEventManager APIs with typed weak event delivery.",
-        "tests": "Linux Debug net10.0 WB/PF/tests strict builds zero warnings/errors;18newcases and1835core+19isolatedstyle=1854distinct pass.27selected declared API metadata lines match. JIT/linux-x64 Native AOT collection/currency cancellation smoke pass; PF IL2104trimwarning remains. Optional weak-table switches and full WPF/AOT parity not established.",
-        "completedUtc": "2026-10-24T02:57:48.3550311+01:00",
+        "tests": "Linux Debug net10.0 WB/PF/tests strict builds zero warnings/errors;18newcases and1835core\u002B19isolatedstyle=1854distinct pass.27selected declared API metadata lines match. JIT/linux-x64 Native AOT collection/currency cancellation smoke pass; PF IL2104trimwarning remains. Optional weak-table switches and full WPF/AOT parity not established.",
+        "completedUtc": "2026-10-24T02:57:48.3550311\u002B01:00",
         "owner": "codex-standard157-20261024"
       }
     },
@@ -861,8 +861,8 @@
       "completion": {
         "commit": "3ab9531bc3e630f6a330a6c78399e53d3bcd076e",
         "summary": "Added exact ErrorsChangedEventManager handler-only API with source-first null validation and typed weak delivery.",
-        "tests": "Linux Debug net10.0 WB/PF/tests strict builds zero warnings/errors;9newtests and1844core+19isolatedstyle=1863distinct cases pass. Seven declared API metadata lines match. JIT/linux-x64 Native AOT error event probe passes with no publish warnings. PropertyChanged manager, optional base switches, full WPF parity remain separate.",
-        "completedUtc": "2026-10-24T03:03:02.469071+01:00",
+        "tests": "Linux Debug net10.0 WB/PF/tests strict builds zero warnings/errors;9newtests and1844core\u002B19isolatedstyle=1863distinct cases pass. Seven declared API metadata lines match. JIT/linux-x64 Native AOT error event probe passes with no publish warnings. PropertyChanged manager, optional base switches, full WPF parity remain separate.",
+        "completedUtc": "2026-10-24T03:03:02.469071\u002B01:00",
         "owner": "codex-errors161-20261024"
       }
     },
@@ -871,7 +871,7 @@
       "priority": 2,
       "status": "complete",
       "title": "Implement exact property-routed PropertyChangedEventManager and aggregate listener caches",
-      "source": "Pinned audit160: case-insensitive HybridDictionary per weak source, empty-name wildcard, specific-before-wildcard delivery, null/empty all-property aggregate cache named <All Listeners>, COW/reentrant proposal invalidation, last-explicit-removal cached-bucket detachment quirk. Base needs internal full weak-entry merge helper retaining delegates in destination CWT. No extra public API. Preserve canonical asymmetric guards and callback exception ordering. Optional memory-switch allocation branch tracked separately.",
+      "source": "Pinned audit160: case-insensitive HybridDictionary per weak source, empty-name wildcard, specific-before-wildcard delivery, null/empty all-property aggregate cache named \u003CAll Listeners\u003E, COW/reentrant proposal invalidation, last-explicit-removal cached-bucket detachment quirk. Base needs internal full weak-entry merge helper retaining delegates in destination CWT. No extra public API. Preserve canonical asymmetric guards and callback exception ordering. Optional memory-switch allocation branch tracked separately.",
       "dependsOn": [
         "errors-changed-event-manager"
       ],
@@ -886,8 +886,8 @@
       "completion": {
         "commit": "3dc6195a27d14bb66727c9bb569c23c0a401bcab",
         "summary": "Added exact PropertyChangedEventManager property routing, aggregate cache and original-entry dependent delegate retention.",
-        "tests": "Linux Debug net10.0 WB/PF/tests strict builds zero warnings/errors;27newtests and1871core+19isolatedstyle=1890distinct pass. Ten declared API metadata lines match. JIT/linux-x64 Native AOT property routing/cached-removal smoke pass with no publish warnings. Uses pinned default legacy purge for all memory-switch values; alternate branch explicitly assigned to weak-event-runtime-switches. Full WPF parity not established.",
-        "completedUtc": "2026-10-24T03:15:20.9915111+01:00",
+        "tests": "Linux Debug net10.0 WB/PF/tests strict builds zero warnings/errors;27newtests and1871core\u002B19isolatedstyle=1890distinct pass. Ten declared API metadata lines match. JIT/linux-x64 Native AOT property routing/cached-removal smoke pass with no publish warnings. Uses pinned default legacy purge for all memory-switch values; alternate branch explicitly assigned to weak-event-runtime-switches. Full WPF parity not established.",
+        "completedUtc": "2026-10-24T03:15:20.9915111\u002B01:00",
         "owner": "codex-property164-20261024"
       }
     },
@@ -909,8 +909,8 @@
       "completion": {
         "commit": "21358b328e32e22ac275db58b21a959bd73a7c24",
         "summary": "Matched public template-binding queries and masked-template visibility while preserving local/pending/nonvisual retirement and reentrant callback winners; added canonical null guards.",
-        "tests": "Linux Debug net10 PF/tests strict builds0warnings/errors;14newcases andfocused89pass. Final1919core+19isolatedstyle=1938distinct pass0fail/skip. Old publication assertions preserved using explicit RPF template-retirement cleanup. No new suppressions/publicshapechanges. General PropertyPath parameter observation queued separately.",
-        "completedUtc": "2026-10-24T04:11:15.0716358+01:00",
+        "tests": "Linux Debug net10 PF/tests strict builds0warnings/errors;14newcases andfocused89pass. Final1919core\u002B19isolatedstyle=1938distinct pass0fail/skip. Old publication assertions preserved using explicit RPF template-retirement cleanup. No new suppressions/publicshapechanges. General PropertyPath parameter observation queued separately.",
+        "completedUtc": "2026-10-24T04:11:15.0716358\u002B01:00",
         "owner": "codex-template188-20261024"
       }
     },
@@ -935,8 +935,8 @@
       "completion": {
         "commit": "0cbdb148a1432207d4a43cd39bd128d028d5d14c",
         "summary": "Implemented identity-preserving DP/PI/PD path observation, cached accessor metadata, reflective readonly admission, currency grammar, weak descriptor notifications and callback-authority guards.",
-        "tests": "Linux Debug net10 PF/tests strict builds0warnings/errors;29newcases allpass;1948core+19isolatedstyle=1967distinct pass0fail/skip. JIT/linux-x64NativeAOT C# probe passes all3accessor reads/liveupdates/retirement; AOTpublication retains4assembly IL2104trimwarnings. General indexers/named attached-owner resolution/Path text mutation and fullWPF/AOTparity remain incomplete.",
-        "completedUtc": "2026-10-24T04:32:53.538171+01:00",
+        "tests": "Linux Debug net10 PF/tests strict builds0warnings/errors;29newcases allpass;1948core\u002B19isolatedstyle=1967distinct pass0fail/skip. JIT/linux-x64NativeAOT C# probe passes all3accessor reads/liveupdates/retirement; AOTpublication retains4assembly IL2104trimwarnings. General indexers/named attached-owner resolution/Path text mutation and fullWPF/AOTparity remain incomplete.",
+        "completedUtc": "2026-10-24T04:32:53.538171\u002B01:00",
         "owner": "codex-path190-20261024"
       }
     },
@@ -960,7 +960,7 @@
         "commit": "e4fbfb9118ba8571999bf912dbfe6eaa4879eff9",
         "summary": "Preserve compiled TemplateBinding source dependency-property identity",
         "tests": "Strict net10.0 loader/test builds: zero warnings/errors; all 25 BAML tests pass, zero skipped; shadow-wrapper regression fails with previous loader and passes with correction; four unchanged genuine WPF binary host probes return marker 31 on Linux. No universal parity or wrapper-free fixture claim.",
-        "completedUtc": "2026-10-24T04:39:36.8962248+01:00",
+        "completedUtc": "2026-10-24T04:39:36.8962248\u002B01:00",
         "owner": "codex-baml193-20261024"
       }
     },
@@ -1016,14 +1016,14 @@
         "summary": "Git-aware cleanup and lossless historical validation archive implemented",
         "tests": "Archive5016 entries hash verified; Windows safety net10 11pass, previous net11 10pass; Fedora safety bothTFMs20pass2Windows-onlyskip; strict cleanup/restore builds clean. Exact tracked deletion manifest match5016; none outside validation. Root cleanup removed53344files58640337760bytes with2lockedoutputs reported; nested cleanup23842files27205832647bytes.",
         "nextActions": "Finish Fedora mirrored localhost routing and full codec provisioning; rerun browser/Wayland/clipboard/full Linux matrix; final Windows fresh build and packaged smoke; update compact current receipts; final disk audit and explicit remaining limitations.",
-        "recordedUtc": "2026-10-24T13:33:21.7159176+01:00",
+        "recordedUtc": "2026-10-24T13:33:21.7159176\u002B01:00",
         "owner": "codex-cleanup-20261024"
       },
       "completion": {
         "commit": "23ad7321b0192e230e41a2105ecfd04d2e195017",
         "summary": "Clean repository, compact lossless validation history, repair managed browser and platform test lifetimes; Fedora KDE setup validated",
         "tests": "Windows canonical verify --skip-pack 15993pass0fail30expectedskips16023total43modules9m39.870s; four portable/native .NET10/11 app routes5each. Fedora canonical15985pass0fail22expectedskips16007total41modules9m41.875s; bothportable app routes5each plus final serialized matrix5each. RealServo268,browserunits68,Wayland94,Decoder26,NativeMedia4,Viewport92,Clipboard2,CoreNativeAOT102,BrowserNativeAOT2 allpass. LatestSafetyWindows24pass;Linux22pass2Windows-onlyskip. Strictbuilds0warnings/errors. Finalcleanup23429files41523368036bytes0unremoved; nextpreview0. Logicalaudit16.65GiB vs194.7GiBinitial. Archive5016membershashverified; deletionmanifestexact5016onlyValidation,0outside. GitHubsignedsourcecommitVALID expectedtreeverified. Exactcommands/limitations in validation/current receipts.",
-        "completedUtc": "2026-10-24T16:26:44.6507852+01:00",
+        "completedUtc": "2026-10-24T16:26:44.6507852\u002B01:00",
         "owner": "codex-cleanup-20261024"
       }
     },
@@ -1048,7 +1048,7 @@
         "commit": "70ece99f0572ea2fa432cfaa0725a3c2ab6075bb",
         "summary": "Published reproducible Fedora45 KDE WSL2 installer with clean reference export and trusted checksum-verified import",
         "tests": "TUnit net10/net11 16 passed 0 failed 0 skipped; fresh reference and public clone each26 native environment checks passed, identical2251 RPM inventory;20 consecutive private X11/Vulkan connections passed;stale ambient D-Bus isolation passed;PowerShell/Bash syntax passed. Receipt validation/wsl2/validation.json. External Servo and physical hardware remain separate.",
-        "completedUtc": "2026-10-24T17:44:09.5932553+01:00",
+        "completedUtc": "2026-10-24T17:44:09.5932553\u002B01:00",
         "owner": "codex-wsl-setup-20261024"
       }
     },
@@ -1073,7 +1073,7 @@
         "commit": "b35beb094b82804ea88ade8d6c6d9ef35dcc3edb",
         "summary": "Refreshed README and consumer guides against current managed RPF source; preserved historical contract navigation and explicit compatibility limits.",
         "tests": "Documentation-only: independent source review found no remaining material inaccuracies; 1174 relative file paths resolved with zero missing; git diff --cached --check passed before implementation commit. No implementation tests or external link checks run.",
-        "completedUtc": "2026-10-25T21:55:38.7697793+00:00",
+        "completedUtc": "2026-10-25T21:55:38.7697793\u002B00:00",
         "owner": "codex-docs-20261025"
       }
     }
