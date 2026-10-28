@@ -84,28 +84,12 @@ public sealed class TextBlockSpanSectionContentSchemaTests
         await Assert.That(collection.GetType()).IsEqualTo(collectionType);
         await Assert.That(secondCollection.GetType()).IsEqualTo(collectionType);
         await Assert.That(ReferenceEquals(collection, secondCollection)).IsFalse();
-        if (first is Span)
-        {
-            await Assert.That(content.Invoker.GetValue(first)).IsNotSameReferenceAs(collection);
-            await Assert.That(type.GetMember(memberName).Invoker.GetValue(first)).IsNotSameReferenceAs(collection);
-        }
-        else
-        {
-            await Assert.That(content.Invoker.GetValue(first)).IsSameReferenceAs(collection);
-            await Assert.That(type.GetMember(memberName).Invoker.GetValue(first)).IsSameReferenceAs(collection);
-        }
-
+        await Assert.That(content.Invoker.GetValue(first)).IsNotSameReferenceAs(collection);
+        await Assert.That(type.GetMember(memberName).Invoker.GetValue(first)).IsNotSameReferenceAs(collection);
         await Assert.That(schema.GetXamlType(ownerType)).IsSameReferenceAs(type);
         await Assert.That(type.ContentProperty).IsSameReferenceAs(content);
         object actualCollection = first is Span span ? span.Inlines : ((Section)first).Blocks;
-        if (first is Span)
-        {
-            await Assert.That(collection).IsNotSameReferenceAs(actualCollection);
-        }
-        else
-        {
-            await Assert.That(collection).IsSameReferenceAs(actualCollection);
-        }
+        await Assert.That(collection).IsNotSameReferenceAs(actualCollection);
     }
 
     /// <summary>Keeps cached schema shared while each parse creates a separate mutable graph.</summary>

@@ -43,11 +43,11 @@ public class Section : Block
     #nullable disable annotations
     /// <summary>Gets the grouped blocks.</summary>
     [ComponentModel.DesignerSerializationVisibility(ComponentModel.DesignerSerializationVisibility.Content)]
-    public BlockCollection Blocks => _blocks ??= new(this);
+    public BlockCollection Blocks => (_blocks ??= new(this)).CreateView(this);
     #nullable restore annotations
 
     /// <summary>Gets the logical child elements.</summary>
-    internal override IEnumerable<TextElement> Children => Blocks;
+    internal override IEnumerable<TextElement> Children => _blocks ??= new(this);
 
     /// <summary>Determines whether the designer should serialize this section's block collection.</summary>
     /// <param name="manager">The designer serialization manager, which may be null.</param>

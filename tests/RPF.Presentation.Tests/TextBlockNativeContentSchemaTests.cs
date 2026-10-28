@@ -105,16 +105,8 @@ public sealed class TextBlockNativeContentSchemaTests
         await Assert.That(content.IsWritePublic).IsFalse();
         await Assert.That(content.IsWriteOnly).IsFalse();
         await Assert.That(collection.GetType()).IsEqualTo(collectionType);
-        if (owner == typeof(Paragraph))
-        {
-            await Assert.That(content.Invoker.GetValue(target)).IsNotSameReferenceAs(collection);
-            await Assert.That(type.GetMember(contentName).Invoker.GetValue(target)).IsNotSameReferenceAs(collection);
-        }
-        else
-        {
-            await Assert.That(content.Invoker.GetValue(target)).IsSameReferenceAs(collection);
-            await Assert.That(type.GetMember(contentName).Invoker.GetValue(target)).IsSameReferenceAs(collection);
-        }
+        await Assert.That(content.Invoker.GetValue(target)).IsNotSameReferenceAs(collection);
+        await Assert.That(type.GetMember(contentName).Invoker.GetValue(target)).IsNotSameReferenceAs(collection);
     }
 
     /// <summary>Materializes plain text through fresh schema views while retaining the same run and owner.</summary>

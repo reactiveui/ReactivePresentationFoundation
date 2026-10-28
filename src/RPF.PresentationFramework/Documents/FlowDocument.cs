@@ -57,7 +57,7 @@ public partial class FlowDocument : TextElement
 
     /// <summary>Gets the document blocks.</summary>
     [ComponentModel.DesignerSerializationVisibility(ComponentModel.DesignerSerializationVisibility.Content)]
-    public BlockCollection Blocks => _blocks ??= new(this);
+    public BlockCollection Blocks => (_blocks ??= new(this)).CreateView(this);
 
     /// <summary>Gets the current content revision.</summary>
     public long Revision { get; private set; }
@@ -100,7 +100,7 @@ public partial class FlowDocument : TextElement
     internal override FlowDocument RootDocument => this;
 
     /// <summary>Gets the logical child elements.</summary>
-    internal override IEnumerable<TextElement> Children => Blocks;
+    internal override IEnumerable<TextElement> Children => _blocks ??= new(this);
 
     /// <summary>Gets PlainText.</summary>
     internal string PlainText => !HasActiveMutation && _plainText is { } cached ? cached : BuildPlainText();
