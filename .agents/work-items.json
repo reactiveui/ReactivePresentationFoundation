@@ -267,11 +267,11 @@
         "schema/browser-base-api.cs.template"
       ],
       "lastCheckpoint": {
-        "commit": "3daf4cc0dca2e6185688ac5e81397b7c27027173",
-        "summary": "Verify IsAddingNew callback source reset against native WPF full traces.",
-        "tests": "Strict Release build net10/net11 zero warnings/errors; focused pending TUnit 402/402 per framework including native IsAddingNew reset 18/18 each. Earlier full combined suite 7229 passed, one native-dialog skip and one Windows symbolic-link privilege failure per framework. MTP focused coverage inspected, partial branches remain.",
-        "nextActions": "Implement CanAddNew append callback cohort in C:/Temp/rpf-pending-canadd-follow484 and compare other transaction-property and retired-reset reentry. Fix Padding IsArrangeValid timing and native render child measurement, extend refresh shaping/configuration callbacks and remaining WPF API parity. Do not infer complete WPF or AOT parity.",
-        "recordedUtc": "2026-10-28T04:26:09.5361973\u002B00:00",
+        "commit": "23305760eb890335d69ac35278417ec9f9104c09",
+        "summary": "Retain both additions when CanAddNew callbacks append during pending completion.",
+        "tests": "Strict Release build net10/net11 zero warnings/errors; TUnit pending 420/420 each including native append traces 18/18 each. Full suite 7265 passed, one native-dialog skip and one Windows symbolic-link privilege failure per framework. MTP focused coverage inspected with partial branches remaining.",
+        "nextActions": "Compare further transaction-property and retired-reset callback reentry. Address WPF layout invalidation state and parent propagation using native probe C:/Temp/rpf-layout-invalidation472, native TextBlock render child measurement, refresh shaping/configuration callbacks and remaining WPF API parity. Do not infer complete WPF or AOT parity.",
+        "recordedUtc": "2026-10-28T04:29:39.6810072\u002B00:00",
         "owner": "codex-live346-20261027"
       }
     },
