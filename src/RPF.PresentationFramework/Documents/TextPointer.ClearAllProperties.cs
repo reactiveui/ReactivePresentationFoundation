@@ -33,6 +33,56 @@ public partial class TextPointer
         _resetMergeOffset = GetResetMergeOffset(first, second, firstEdges, secondEdges);
     }
 
+    /// <summary>Maps a nested hosted shell's characters into its enclosing run.</summary>
+    /// <param name="snapshot">The nested topology before shell removal.</param>
+    /// <param name="first">The enclosing surviving owner.</param>
+    /// <param name="second">The nested owner being removed.</param>
+    internal void PrepareHostedRunMerge(TextSymbolSnapshot snapshot, Run first, Run second)
+    {
+        SynchronizeTo(snapshot);
+        var outer = snapshot.GetElementOffsets(first);
+        var inner = snapshot.GetElementOffsets(second);
+        if (_symbolOffset < outer.ElementStart || _symbolOffset > outer.ElementEnd)
+        {
+            return;
+        }
+
+        _resetMergeRun = first;
+        _resetMergeOffset = _symbolOffset <= inner.ElementStart
+            ? _symbolOffset - outer.ElementStart
+            : first.PhysicalText.Length + 1 + Math.Clamp(_symbolOffset - inner.ContentStart, 0, second.PhysicalText.Length);
+        if (_symbolOffset != outer.ElementEnd)
+        {
+            return;
+        }
+
+        _resetMergeOffset += LogicalDirection == LogicalDirection.Forward ? 1 : 0;
+    }
+
+    /// <summary>Retains physical character positions when a hosted shell is extracted or restored.</summary>
+    /// <param name="snapshot">The current source topology.</param>
+    /// <param name="source">The previous character owner.</param>
+    /// <param name="target">The independent surviving character owner.</param>
+    /// <param name="extracting">Whether the target has no element tags.</param>
+    internal void PrepareHostedRunTransfer(TextSymbolSnapshot snapshot, Run source, Run target, bool extracting)
+    {
+        SynchronizeTo(snapshot);
+        var edges = snapshot.GetElementOffsets(source);
+        if (_symbolOffset < edges.ElementStart || _symbolOffset > edges.ElementEnd)
+        {
+            return;
+        }
+
+        _resetMergeRun = target;
+        _resetMergeOffset = Math.Clamp(_symbolOffset - edges.ContentStart, 0, source.PhysicalText.Length);
+        if (extracting || (_symbolOffset == edges.ElementStart && LogicalDirection == LogicalDirection.Backward))
+        {
+            return;
+        }
+
+        _resetMergeOffset++;
+    }
+
     /// <summary>Splits mergeable formatting without splitting semantic or directional scopes.</summary>
     /// <returns>The equivalent boundary outside the split formatting elements.</returns>
     internal TextPointer SplitResetFormattingBoundary()

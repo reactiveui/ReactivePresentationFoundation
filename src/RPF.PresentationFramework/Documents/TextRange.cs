@@ -498,7 +498,18 @@ public partial class TextRange
             return;
         }
 
-        (_start, _end) = NormalizeEndpoints(_start, _end);
+        var hostedReplacement = _textBlockEditDepth != 0 && container.TextBlock is not null;
+        var normalized = hostedReplacement ? NormalizeTextBlockReplacementEndpoints() : NormalizeEndpoints(_start, _end);
+        if (hostedReplacement &&
+            ReferenceEquals(normalized.Start, normalized.End) && normalized.Start.CompareTo(_start) == 0)
+        {
+            _end = _start;
+        }
+        else
+        {
+            (_start, _end) = normalized;
+        }
+
         _normalizedGeneration = container.Generation;
     }
 

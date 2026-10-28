@@ -182,6 +182,37 @@ internal sealed class TextContainer
         }
     }
 
+    /// <summary>Retains the characters enclosed by a hosted run before its inner shell is removed.</summary>
+    /// <param name="first">The expanded surviving shell.</param>
+    /// <param name="second">The nested shell whose characters survive.</param>
+    internal void PrepareHostedRunMerge(Run first, Run second)
+    {
+        var snapshot = GetSnapshot();
+        foreach (var reference in _pointers)
+        {
+            if (reference.TryGetTarget(out var pointer))
+            {
+                pointer.PrepareHostedRunMerge(snapshot, first, second);
+            }
+        }
+    }
+
+    /// <summary>Retains existing hosted anchors while physical text changes owners.</summary>
+    /// <param name="source">The previous character owner.</param>
+    /// <param name="target">The independent surviving character owner.</param>
+    /// <param name="extracting">Whether the target has no element tags.</param>
+    internal void PrepareHostedRunTransfer(Run source, Run target, bool extracting)
+    {
+        var snapshot = GetSnapshot();
+        foreach (var reference in _pointers)
+        {
+            if (reference.TryGetTarget(out var pointer))
+            {
+                pointer.PrepareHostedRunTransfer(snapshot, source, target, extracting);
+            }
+        }
+    }
+
     /// <summary>Invalidates detached range state after a content mutation.</summary>
     internal void Invalidate() => _generation++;
 

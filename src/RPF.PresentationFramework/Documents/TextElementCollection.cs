@@ -142,7 +142,7 @@ public partial class TextElementCollection<TextElementType> : IList<TextElementT
     public IEnumerator<TextElementType> GetEnumerator()
     {
         EnsureContent();
-        return _items.GetEnumerator();
+        return HasExtractedEditingShell() ? EnumeratePhysicalElements() : _items.GetEnumerator();
     }
 
     /// <summary>Finds the index of an element.</summary>
@@ -193,7 +193,11 @@ public partial class TextElementCollection<TextElementType> : IList<TextElementT
         RemoveItem(index);
     }
 
-    IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
+    IEnumerator IEnumerable.GetEnumerator()
+    {
+        EnsureContent();
+        return HasExtractedEditingShell() ? EnumeratePhysicalContent() : _items.GetEnumerator();
+    }
 
     void ICollection.CopyTo(Array array, int index)
     {
@@ -512,7 +516,7 @@ public partial class TextElementCollection<TextElementType> : IList<TextElementT
     /// <param name="item">The proposed new element.</param>
     private static void EnsureUnownedInsertion(TextElementType item)
     {
-        if (item.Parent is null)
+        if (item.Parent is null && item.PhysicalParent is null)
         {
             return;
         }
@@ -572,7 +576,7 @@ public partial class TextElementCollection<TextElementType> : IList<TextElementT
         ArgumentNullException.ThrowIfNull(item);
         _owner.VerifyAccess();
         item.VerifyAccess();
-        if (item.Parent is not null)
+        if (item.Parent is not null || item.PhysicalParent is not null)
         {
             throw new InvalidOperationException("A document element already has an owner.");
         }

@@ -78,7 +78,7 @@ public partial class TextBlock
             alignmentScope ?? inline.BaselineAlignment);
         if (inline is Run run)
         {
-            effectCapture.Position++;
+            AdvanceInlineRunEdge(run, effectCapture);
             var runText = run.PhysicalText;
             AppendLayoutRange(runText, style, null, text, ranges, decorations, effectCapture.Capture(run.TextEffects));
             effectCapture.Position += runText.Length;
@@ -87,7 +87,7 @@ public partial class TextBlock
                 AppendLayoutInline(child, text, ranges, decorations, effectCapture, alignmentScope);
             }
 
-            effectCapture.Position++;
+            AdvanceInlineRunEdge(run, effectCapture);
             return;
         }
 
@@ -103,6 +103,19 @@ public partial class TextBlock
         {
             AppendLayoutRange("\uFFFC", style, container, text, ranges, decorations);
             effectCapture.Position++;
+        }
+
+        effectCapture.Position++;
+    }
+
+    /// <summary>Counts an actual run tag while leaving bare physical text untagged.</summary>
+    /// <param name="run">The captured physical character owner.</param>
+    /// <param name="effectCapture">The absolute symbol position.</param>
+    private static void AdvanceInlineRunEdge(Run run, InlineTextEffectCapture effectCapture)
+    {
+        if (run.IsHostedEditingShellExtracted)
+        {
+            return;
         }
 
         effectCapture.Position++;

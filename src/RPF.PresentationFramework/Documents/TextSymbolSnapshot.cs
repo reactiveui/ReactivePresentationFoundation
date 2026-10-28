@@ -722,6 +722,19 @@ internal sealed class TextSymbolSnapshot
     /// <param name="parent">The containing scope.</param>
     private void AppendElement(TextElement element, DependencyObject? parent)
     {
+        if (element is Run { IsHostedEditingShellExtracted: true } extracted)
+        {
+            var extractedStart = SymbolCount;
+            AppendContent(extracted);
+            for (var offset = extractedStart; offset <= SymbolCount; offset++)
+            {
+                _parents[offset] = parent;
+            }
+
+            _elements.Add(extracted, new(extractedStart, extractedStart, SymbolCount, SymbolCount));
+            return;
+        }
+
         var start = SymbolCount;
         AppendSymbol(new(TextPointerContext.ElementStart, element, null, default), element, 0);
         var contentStart = SymbolCount;

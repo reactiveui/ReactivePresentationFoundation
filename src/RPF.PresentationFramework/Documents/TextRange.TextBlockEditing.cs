@@ -24,6 +24,22 @@ public partial class TextRange
         throw new ArgumentException("TextPointer is not in the TextTree associated with this object.");
     }
 
+    /// <summary>Finds the immediate physical run following a run directly owned by a text block.</summary>
+    /// <param name="run">The selected original owner.</param>
+    /// <returns>The adjacent plain run, or null for a structural or custom-element boundary.</returns>
+    private static Run? GetTextBlockFollowingRun(Run run)
+    {
+        if (run.GetType() != typeof(Run) || run.EditingSplitChild is not null || run.Parent is not TextBlock block)
+        {
+            return null;
+        }
+
+        var inlines = block.Inlines;
+        var index = inlines.IndexOf(run) + 1;
+        return index > 0 && index < inlines.Count && inlines[index] is Run next &&
+            next.GetType() == typeof(Run) && next.EditingSplitChild is null ? next : null;
+    }
+
     /// <summary>Replaces a selection contained in one hosted physical run.</summary>
     /// <param name="text">The unmodified replacement text.</param>
     /// <returns>Whether the hosted selection was handled.</returns>
@@ -131,6 +147,11 @@ public partial class TextRange
     /// <param name="text">The unmodified replacement text.</param>
     private void ReplaceTextBlockRunCore(TextContainer container, Run run, int offset, int removed, string text)
     {
+        var deletionStart = _start;
+        var adjacent = text.Length == 0 && removed != 0 && offset + removed == run.PhysicalText.Length
+            ? GetTextBlockFollowingRun(run)
+            : null;
+
         // Native hosted replacements publish removal before insertion. The old
         // range endpoints remain independent live positions through both phases.
         if (removed != 0)
@@ -139,6 +160,11 @@ public partial class TextRange
         }
 
         VerifyTextBlockRunOwner(container, run);
+
+        if (adjacent is not null && TryFinishTextBlockAdjacentDeletion(container, run, adjacent, offset, deletionStart))
+        {
+            return;
+        }
 
         // Keep the owned range collapsed throughout insertion notifications.
         // Previously returned forward endpoints still follow the inserted text.
@@ -156,5 +182,59 @@ public partial class TextRange
             ? _start
             : TextPointer.CreateSymbol(container, _start.SymbolOffset + text.Length);
         _normalizedGeneration = container.Generation;
+    }
+
+    /// <summary>Finishes deletion at a verified adjacent hosted run boundary.</summary>
+    /// <param name="container">The original inline container.</param>
+    /// <param name="run">The selected original run.</param>
+    /// <param name="adjacent">The following run captured before deletion callbacks.</param>
+    /// <param name="offset">The surviving prefix length.</param>
+    /// <param name="deletionStart">The original live selection start.</param>
+    /// <returns>Whether the physical boundary remained eligible.</returns>
+    private bool TryFinishTextBlockAdjacentDeletion(TextContainer container, Run run, Run adjacent, int offset, TextPointer deletionStart)
+    {
+        if (run.PhysicalText.Length != offset || !ReferenceEquals(GetTextBlockFollowingRun(run), adjacent))
+        {
+            return false;
+        }
+
+        var inlines = ((TextBlock)run.Parent!).Inlines;
+        if (offset == 0)
+        {
+            _ = inlines.Remove(run);
+            VerifyTextBlockRunOwner(container, adjacent);
+            _start = TextPointer.CreateSymbol(container, adjacent.ContentStart.SymbolOffset, LogicalDirection.Backward);
+            _end = _start;
+            _normalizedGeneration = container.Generation;
+            return true;
+        }
+
+        _start = deletionStart;
+        _end = _start;
+        _normalizedGeneration = container.Generation;
+        if (!HaveEqualResetFormatting(run, adjacent))
+        {
+            return true;
+        }
+
+        inlines.MergeTextBlockRuns(inlines.IndexOf(run));
+        VerifyTextBlockRunOwner(container, run);
+        _end = _start;
+        _normalizedGeneration = container.Generation;
+        return true;
+    }
+
+    /// <summary>Normalizes a hosted caret beyond temporarily untagged replacement text.</summary>
+    /// <returns>The legal collapsed caret or the ordinary normalized endpoints.</returns>
+    private (TextPointer Start, TextPointer End) NormalizeTextBlockReplacementEndpoints()
+    {
+        if (_start.Parent is TextBlock && _start.CompareTo(_end) == 0 &&
+            _start.GetPointerContext(LogicalDirection.Backward) == TextPointerContext.Text)
+        {
+            var caret = _start.GetInsertionPosition(LogicalDirection.Forward);
+            return (caret, caret);
+        }
+
+        return NormalizeEndpoints(_start, _end);
     }
 }
