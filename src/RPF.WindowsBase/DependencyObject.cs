@@ -721,9 +721,9 @@ public partial class DependencyObject : DispatcherObject
         ArgumentNullException.ThrowIfNull(dp);
         dp.EnsureWritable();
         VerifyMutationAccess();
-        if (value is not null && !dp.PropertyType.IsInstanceOfType(value))
+        if (!dp.IsValidType(value))
         {
-            throw new ArgumentException(InvalidValueMessage, nameof(value));
+            throw new ArgumentException(InvalidValueMessage);
         }
 
         SetAdmittedValue(dp, value, true, validate: true);

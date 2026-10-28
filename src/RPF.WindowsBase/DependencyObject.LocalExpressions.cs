@@ -130,12 +130,12 @@ public partial class DependencyObject
     /// <param name="value">The requested value.</param>
     internal void ValidateLocalValueRequest(DependencyProperty dependencyProperty, object? value)
     {
-        if (value is not null && !dependencyProperty.PropertyType.IsInstanceOfType(value))
+        VerifyMutationAccess();
+        if (!dependencyProperty.IsValidType(value))
         {
-            throw new ArgumentException(InvalidValueMessage, nameof(value));
+            throw new ArgumentException(InvalidValueMessage);
         }
 
-        VerifyMutationAccess();
         ValidateChildAccess(value);
         ValidateRequestedValue(dependencyProperty, value);
     }
