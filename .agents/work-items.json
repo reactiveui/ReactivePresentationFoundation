@@ -34,12 +34,12 @@
     },
     "checkpoints": {
       "github-central-task-locking": {
-        "commit": "89b83cd2c59cfc8ec85c2ea4e63b983cd2dbb7c4",
-        "summary": "Fixed reflection-disabled file CLI JSON proposal serialization and documented exact-byte signed publication.",
-        "tests": "TUnit AgentWorkTests: Windows net10 and net11 30/30 each; Fedora WSL net10 and net11 30/30 each; zero failures or skips. Windows builds zero warnings/errors; actual file-based CLI reflection-disabled standalone regression passed. Mtpunittestmcp Cobertura inspected. No GitHub Actions used.",
-        "nextActions": "Coordinate stop, upgrade and legacy claim reconciliation across all active clones before relying on the protocol. Validate adoption by real agents; preserve clock-skew, late-publication and non-fencing limitations. Continue WPF parity under GitHub-published claims; D-Bus dependency update is separately claimed.",
-        "recordedUtc": "2026-10-28T21:33:51.6034275\u002B00:00",
-        "owner": "codex-github-locking-20261028"
+        "commit": "eddead5348c41df5d0772b042244363b1e9201d6",
+        "summary": "Partitioned the oversized parity queue into independent ready tasks and documented narrow scopes.",
+        "tests": "Actual AgentWorkManifest.Validate accepted the candidate, with semantic comparison preserving all historical records and active claims. Isolated real-CLI TUnit fixture: Windows net10 1/1 and Fedora WSL net10 1/1, zero failures or skips; two independent clones confirmed disjoint claims, stale CAS rejected and overlapping scopes refused. Queue-only commits signed and verified. dotnet CLI list shows four ready disjoint tasks. No GitHub Actions used.",
+        "nextActions": "Coordinate stop, upgrade and legacy claim reconciliation across all active clones before relying on the protocol. Validate adoption by real agents; preserve clock-skew, late-publication and non-fencing limitations. Continue WPF parity under GitHub-published claims; D-Bus dependency update is separately claimed. Continue rollout and reconcile legacy clients across clones; monitor clock-skew and cooperative-lease limits. Add more disjoint ready parity tasks as backlog is characterized, keeping each claim narrow and preserving historical checkpoints. Review blocked BringIntoView only after coordinating the overlapping ContentElement clone.",
+        "recordedUtc": "2026-10-28T22:50:58.3717619\u002B00:00",
+        "owner": "codex-parallel-20261028"
       },
       "textblock-inline-formatting": {
         "commit": "1f6edcab70739a61f400af266a899a705c0e2354",
@@ -183,6 +183,13 @@
         "command": "renew",
         "baseCommit": "eddead5348c41df5d0772b042244363b1e9201d6",
         "validUntilUtc": "2026-10-28T23:10:31.7289290\u002B00:00"
+      },
+      "69ff082453c740eaa999204d1ad25119": {
+        "id": "github-central-task-locking",
+        "owner": "codex-parallel-20261028",
+        "command": "checkpoint",
+        "baseCommit": "0e1ea323020ba6b278a5dd2c6fe7cdeb5411d918",
+        "validUntilUtc": "2026-10-28T23:19:17.2723980\u002B00:00"
       }
     }
   },
@@ -244,12 +251,12 @@
         ]
       },
       "lastCheckpoint": {
-        "commit": "89b83cd2c59cfc8ec85c2ea4e63b983cd2dbb7c4",
-        "summary": "Fixed reflection-disabled file CLI JSON proposal serialization and documented exact-byte signed publication.",
-        "tests": "TUnit AgentWorkTests: Windows net10 and net11 30/30 each; Fedora WSL net10 and net11 30/30 each; zero failures or skips. Windows builds zero warnings/errors; actual file-based CLI reflection-disabled standalone regression passed. Mtpunittestmcp Cobertura inspected. No GitHub Actions used.",
-        "nextActions": "Coordinate stop, upgrade and legacy claim reconciliation across all active clones before relying on the protocol. Validate adoption by real agents; preserve clock-skew, late-publication and non-fencing limitations. Continue WPF parity under GitHub-published claims; D-Bus dependency update is separately claimed.",
-        "recordedUtc": "2026-10-28T21:33:51.6034275\u002B00:00",
-        "owner": "codex-github-locking-20261028"
+        "commit": "eddead5348c41df5d0772b042244363b1e9201d6",
+        "summary": "Partitioned the oversized parity queue into independent ready tasks and documented narrow scopes.",
+        "tests": "Actual AgentWorkManifest.Validate accepted the candidate, with semantic comparison preserving all historical records and active claims. Isolated real-CLI TUnit fixture: Windows net10 1/1 and Fedora WSL net10 1/1, zero failures or skips; two independent clones confirmed disjoint claims, stale CAS rejected and overlapping scopes refused. Queue-only commits signed and verified. dotnet CLI list shows four ready disjoint tasks. No GitHub Actions used.",
+        "nextActions": "Coordinate stop, upgrade and legacy claim reconciliation across all active clones before relying on the protocol. Validate adoption by real agents; preserve clock-skew, late-publication and non-fencing limitations. Continue WPF parity under GitHub-published claims; D-Bus dependency update is separately claimed. Continue rollout and reconcile legacy clients across clones; monitor clock-skew and cooperative-lease limits. Add more disjoint ready parity tasks as backlog is characterized, keeping each claim narrow and preserving historical checkpoints. Review blocked BringIntoView only after coordinating the overlapping ContentElement clone.",
+        "recordedUtc": "2026-10-28T22:50:58.3717619\u002B00:00",
+        "owner": "codex-parallel-20261028"
       }
     },
     {
