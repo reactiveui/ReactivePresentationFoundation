@@ -4,10 +4,184 @@
   "coordination": {
     "version": 1,
     "claims": {
-      "textblock-inline-formatting": {"owner":"codex-live346-20261027","expiresUtc":"2026-10-28T21:41:31.4075392+00:00","scopes":["src/RPF.PresentationFramework/LogicalTreeHelper.cs","src/RPF.PresentationFramework/FrameworkContentElement.","src/RPF.PresentationCore/RoutedEventRouteEntry.cs","src/RPF.PresentationCore/ContentElement.Routing.cs","src/RPF.PresentationFramework/FrameworkElement.","src/RPF.PresentationFramework/TextBlock","src/RPF.PresentationFramework/Documents/","src/RPF.Wpf.Skia/","tests/RPF.Wpf.Skia.Tests/","docs/compiled-bindings.md","src/RPF.PresentationFramework/FrameworkElement.ChildTransactions.cs","src/RPF.PresentationFramework/FrameworkElement.LogicalTree.cs","src/RPF.PresentationFramework/FrameworkElement.InheritanceContext.cs","src/RPF.PresentationFramework/AttachedPropertyBrowsableForChildrenAttribute.cs","src/RPF.PresentationFramework/FrameworkElement.ContentChildren.cs","src/RPF.PresentationCore/FormattedText.cs","src/RPF.PresentationCore/TextServices.cs","src/RPF.PresentationCore/ITextBaselineProvider.cs","src/RPF.PresentationCore/ContainerVisual","src/RPF.PresentationCore/VisualCollection","tests/RPF.Media.Tests/ContainerVisual","tests/RPF.Media.Tests/VisualCollection","src/RPF.PresentationCore/Media/Effects/Effect.cs","src/RPF.PresentationCore/Media/Effects/ImplicitInputBrush.cs","tests/RPF.Media.Tests/EffectFoundationTests.cs","src/RPF.PresentationCore/VisualTreeHelper.cs","src/RPF.PresentationCore/VisualInkBounds.cs","schema/document-api.cs.template","docs/compatibility-receipts/inline200/","src/RPF.PresentationCore/DrawingVisual","tests/RPF.Media.Tests/DrawingVisual","docs/compatibility-receipts/drawingvisual211/","src/RPF.PresentationCore/Visual.cs","src/RPF.PresentationCore/Visual.TreeTransactions.cs","src/RPF.PresentationCore/UIElement.cs","src/RPF.PresentationCore/UIElement.Layout","tests/RPF.Presentation.Tests/DrawingVisualInkTests.cs","src/RPF.PresentationCore/ITextDecorationMetricsProvider.cs","src/RPF.PresentationCore/TextDecorationMetrics.cs","tests/RPF.Media.Tests/TextDecorationMetricsTests.cs","docs/compatibility-receipts/decorations215/","src/RPF.WindowsBase/DependencyObject.ValueSource.cs","src/RPF.PresentationCore/Media/TextEffect.cs","tests/RPF.Media.Tests/TextEffectNullabilityTests.cs","src/RPF.PresentationFramework/RichTextBox","src/RPF.PresentationFramework/TextEffectRenderSupport.cs","tests/RPF.Presentation.Tests/RichTextBoxTextEffect","tests/RPF.Presentation.Tests/TextEffectResolverAnnotationTests.cs","src/RPF.PresentationFramework/Markup/Baml2006/WpfKnownTypes.cs","src/RPF.PresentationFramework/Markup/Baml2006/WpfXamlType.cs","src/RPF.PresentationFramework/Markup/Baml2006/WpfXamlMember.cs","src/RPF.PresentationFramework/Markup/Baml2006/WpfRuntimeFactory","src/RPF.WindowsBase/DependencyObject","tests/RPF.WindowsBase.Tests/","tests/RPF.Presentation.Tests/CalendarDateChangedEventArgsTests.cs","src/RPF.WindowsBase/DependencyPropertyChangeStorage.cs","schema/dependency-property-changed-event-args.cs.template","tests/RPF.Presentation.Tests/","src/RPF.PresentationFramework/BindingOperations.cs","src/RPF.Core/ReactivePropertyStore","src/RPF.Core/ReactiveProperty.cs","src/RPF.WindowsBase/DependencyProperty.cs","validation/wsl2/","validation/ConfigureWsl2.sh","docs/fedora-wsl2-setup.md","tests/RPF.Core.Tests/ReactivePropertyStoreNotificationTransactionTests.cs","tools/Build.cs","src/RPF.PresentationFramework/ContentControl.LogicalContent.cs","src/RPF.PresentationFramework/ContentControl.cs","src/RPF.WindowsBase/Expression.cs","src/RPF.PresentationFramework/BindingExpression.cs","src/RPF.PresentationCore/Animation/Animatable","tests/RPF.Media.Tests/Animation","src/RPF.PresentationCore/Animation/Clock","src/RPF.PresentationCore/Animation/AnimationScheduler.cs","src/RPF.PresentationCore/Animation/Timeline.cs","tests/RPF.Media.Tests/MediaClockBindingTests.cs","tests/RPF.Media.Tests/MediaControlsTests.cs","src/RPF.PresentationFramework/FrameworkElement.Binding.cs","src/RPF.PresentationFramework/FrameworkElement.ResourceLookup.cs","src/RPF.PresentationFramework/FrameworkElement.cs","src/RPF.PresentationFramework/FrameworkElement.FlowDirection.cs","src/RPF.PresentationFramework/FrameworkElement.LayoutOverrides.cs","src/RPF.PresentationFramework/Style.cs","src/RPF.PresentationFramework/FrameworkContentElement.Style.cs","src/RPF.PresentationFramework/DependencyPropertyHelper.cs","src/RPF.PresentationFramework/FrameworkContentElement.Context.cs","src/RPF.WindowsBase/Freezable.InheritanceContext.cs","src/RPF.WindowsBase/Freezable.GraphOperations.cs","src/RPF.WindowsBase/ComponentModel/DependencyPropertyDescriptor","src/RPF.WindowsBase/ComponentModel/DependencyObject","src/RPF.WindowsBase/ComponentModel/DependencyPropertyAttribute.cs","src/RPF.WindowsBase/ComponentModel/APCustomTypeDescriptor.cs","src/RPF.PresentationFramework/FrameworkTemplate.cs","src/RPF.PresentationFramework/FrameworkElementFactory.Instantiation.cs","src/RPF.PresentationFramework/FrameworkElementFactory.Values.cs","src/RPF.PresentationFramework/TemplateContent.cs","src/RPF.PresentationFramework/TemplateContent.Provenance.cs","src/RPF.PresentationFramework/TemplateInstance.cs","src/RPF.PresentationFramework/TemplateInstance.Values.cs","src/RPF.PresentationFramework/Control.cs","src/RPF.PresentationFramework/Window.cs","src/RPF.PresentationFramework/BrowserFrontend.cs","src/RPF.PresentationFramework/Thumb.cs","src/RPF.PresentationFramework/Border.cs","src/RPF.PresentationFramework/ControlTemplate.cs","src/RPF.PresentationFramework/DataTemplate.cs","src/RPF.PresentationFramework/ContentPresenter.cs","src/RPF.PresentationFramework/FrameworkContentElement.cs","src/RPF.PresentationFramework/BindingBase.cs","src/RPF.PresentationFramework/ResourceReferenceExpression.cs","src/RPF.PresentationFramework/TemplateBindingExtension.cs","src/RPF.PresentationFramework/TemplateBindingExpression.cs","src/RPF.PresentationFramework/TemplateBindingExtensionConverter.cs","src/RPF.PresentationFramework/TemplateBindingExpressionConverter.cs","src/RPF.PresentationFramework/UIElementCollection.cs","src/RPF.PresentationFramework/Panel.cs","src/RPF.PresentationFramework/Panel.ItemsHost.cs","src/RPF.PresentationFramework/ItemsControl.cs","src/RPF.PresentationFramework/ItemsControl.ItemsHost.cs","src/RPF.PresentationFramework/ItemCollection.cs","src/RPF.PresentationFramework/GroupPresentationCoordinator.cs","src/RPF.PresentationFramework/GroupItem.cs","src/RPF.PresentationFramework/TabControl.cs","src/RPF.PresentationFramework/ComboBoxItems.cs","src/RPF.PresentationFramework/ComboBox.cs","src/RPF.PresentationFramework/ItemsPresenter.cs","src/RPF.PresentationFramework/Grid.Layout.cs","src/RPF.PresentationFramework/MenuNavigation.cs","src/RPF.PresentationFramework/TreeView.cs","src/RPF.PresentationFramework/TreeViewItem.cs","src/RPF.PresentationFramework/ItemContainerCoordinator.cs","src/RPF.PresentationFramework/RetainedTabPresentation.cs","samples/FrameworkParentChangeFirstErrorProbe/Program.cs","samples/FrameworkParentChangeVisualSample/SampleScene.cs","src/RPF.PresentationFramework/WrapPanel.cs","tests/RPF.Media.Tests/PendingUnloadShutdownTests.cs","src/RPF.Platform/PlatformWpfWindow.cs","tests/RPF.Platform.Tests/RichEditorWindowInputTests.cs","tests/RPF.Platform.Tests/PointerLifecycleTests.cs","tests/RPF.Platform.Tests/BrowserActivationInputTests.cs","tests/RPF.Linux.AtSpi.Tests/MirrorTests.cs","scripts/DashboardRichTextProbe.cs","src/RPF.PresentationFramework/CustomCategoryAttribute.cs","src/RPF.PresentationFramework/ItemsControl.Grouping.cs","src/RPF.PresentationFramework/ItemCollection.Shaping.cs","src/RPF.PresentationFramework/ItemCollection.Storage.cs","src/RPF.PresentationFramework/ItemCollection.LiveShaping.cs","src/RPF.PresentationFramework/ItemsControl.RelativeSource.cs","src/RPF.PresentationFramework/ItemCollection.View.cs","src/RPF.PresentationFramework/Data/CollectionView.cs","src/RPF.PresentationFramework/Data/CollectionView.CrossThreadChanges.cs","src/RPF.PresentationFramework/Data/CollectionViewLiveSort","src/RPF.PresentationFramework/Data/ListCollectionView.cs","src/RPF.PresentationFramework/Data/ListCollectionView.GroupedTransactions.cs","src/RPF.PresentationFramework/Data/CollectionViewGrouping.cs","src/RPF.PresentationFramework/Data/CollectionViewGrouping.Live.cs","src/RPF.PresentationFramework/Data/CollectionViewGrouping.SourceAdmissions.cs","src/RPF.PresentationFramework/Data/CollectionViewGrouping.Refresh.cs","src/RPF.PresentationFramework/Data/ListCollectionView.Refresh.cs","src/RPF.PresentationFramework/Data/ListCollectionView.PendingSource.cs","src/RPF.PresentationFramework/Data/ListCollectionView.PendingCompletion.cs","src/RPF.PresentationFramework/Data/CollectionViewGroupNode.cs","src/RPF.PresentationFramework/Data/ListCollectionView.ItemProperties.cs","src/RPF.PresentationFramework/Data/ListCollectionView.LiveShaping.cs","src/RPF.PresentationFramework/Data/ListCollectionView.LiveProjection.cs","src/RPF.PresentationFramework/Data/ListCollectionView.LiveSort","schema/browser-base-api.cs.template"],"tokenHash":"6726D974E0C9759B328739234BA5F841757DB4A22904EFBDF21D11DEB1385C8C"},
+      "textblock-inline-formatting": {
+        "owner": "codex-live346-20261027",
+        "expiresUtc": "2026-10-28T21:41:31.4075392\u002B00:00",
+        "scopes": [
+          "src/RPF.PresentationFramework/LogicalTreeHelper.cs",
+          "src/RPF.PresentationFramework/FrameworkContentElement.",
+          "src/RPF.PresentationCore/RoutedEventRouteEntry.cs",
+          "src/RPF.PresentationCore/ContentElement.Routing.cs",
+          "src/RPF.PresentationFramework/FrameworkElement.",
+          "src/RPF.PresentationFramework/TextBlock",
+          "src/RPF.PresentationFramework/Documents/",
+          "src/RPF.Wpf.Skia/",
+          "tests/RPF.Wpf.Skia.Tests/",
+          "docs/compiled-bindings.md",
+          "src/RPF.PresentationFramework/FrameworkElement.ChildTransactions.cs",
+          "src/RPF.PresentationFramework/FrameworkElement.LogicalTree.cs",
+          "src/RPF.PresentationFramework/FrameworkElement.InheritanceContext.cs",
+          "src/RPF.PresentationFramework/AttachedPropertyBrowsableForChildrenAttribute.cs",
+          "src/RPF.PresentationFramework/FrameworkElement.ContentChildren.cs",
+          "src/RPF.PresentationCore/FormattedText.cs",
+          "src/RPF.PresentationCore/TextServices.cs",
+          "src/RPF.PresentationCore/ITextBaselineProvider.cs",
+          "src/RPF.PresentationCore/ContainerVisual",
+          "src/RPF.PresentationCore/VisualCollection",
+          "tests/RPF.Media.Tests/ContainerVisual",
+          "tests/RPF.Media.Tests/VisualCollection",
+          "src/RPF.PresentationCore/Media/Effects/Effect.cs",
+          "src/RPF.PresentationCore/Media/Effects/ImplicitInputBrush.cs",
+          "tests/RPF.Media.Tests/EffectFoundationTests.cs",
+          "src/RPF.PresentationCore/VisualTreeHelper.cs",
+          "src/RPF.PresentationCore/VisualInkBounds.cs",
+          "schema/document-api.cs.template",
+          "docs/compatibility-receipts/inline200/",
+          "src/RPF.PresentationCore/DrawingVisual",
+          "tests/RPF.Media.Tests/DrawingVisual",
+          "docs/compatibility-receipts/drawingvisual211/",
+          "src/RPF.PresentationCore/Visual.cs",
+          "src/RPF.PresentationCore/Visual.TreeTransactions.cs",
+          "src/RPF.PresentationCore/UIElement.cs",
+          "src/RPF.PresentationCore/UIElement.Layout",
+          "tests/RPF.Presentation.Tests/DrawingVisualInkTests.cs",
+          "src/RPF.PresentationCore/ITextDecorationMetricsProvider.cs",
+          "src/RPF.PresentationCore/TextDecorationMetrics.cs",
+          "tests/RPF.Media.Tests/TextDecorationMetricsTests.cs",
+          "docs/compatibility-receipts/decorations215/",
+          "src/RPF.WindowsBase/DependencyObject.ValueSource.cs",
+          "src/RPF.PresentationCore/Media/TextEffect.cs",
+          "tests/RPF.Media.Tests/TextEffectNullabilityTests.cs",
+          "src/RPF.PresentationFramework/RichTextBox",
+          "src/RPF.PresentationFramework/TextEffectRenderSupport.cs",
+          "tests/RPF.Presentation.Tests/RichTextBoxTextEffect",
+          "tests/RPF.Presentation.Tests/TextEffectResolverAnnotationTests.cs",
+          "src/RPF.PresentationFramework/Markup/Baml2006/WpfKnownTypes.cs",
+          "src/RPF.PresentationFramework/Markup/Baml2006/WpfXamlType.cs",
+          "src/RPF.PresentationFramework/Markup/Baml2006/WpfXamlMember.cs",
+          "src/RPF.PresentationFramework/Markup/Baml2006/WpfRuntimeFactory",
+          "src/RPF.WindowsBase/DependencyObject",
+          "tests/RPF.WindowsBase.Tests/",
+          "tests/RPF.Presentation.Tests/CalendarDateChangedEventArgsTests.cs",
+          "src/RPF.WindowsBase/DependencyPropertyChangeStorage.cs",
+          "schema/dependency-property-changed-event-args.cs.template",
+          "tests/RPF.Presentation.Tests/",
+          "src/RPF.PresentationFramework/BindingOperations.cs",
+          "src/RPF.Core/ReactivePropertyStore",
+          "src/RPF.Core/ReactiveProperty.cs",
+          "src/RPF.WindowsBase/DependencyProperty.cs",
+          "validation/wsl2/",
+          "validation/ConfigureWsl2.sh",
+          "docs/fedora-wsl2-setup.md",
+          "tests/RPF.Core.Tests/ReactivePropertyStoreNotificationTransactionTests.cs",
+          "tools/Build.cs",
+          "src/RPF.PresentationFramework/ContentControl.LogicalContent.cs",
+          "src/RPF.PresentationFramework/ContentControl.cs",
+          "src/RPF.WindowsBase/Expression.cs",
+          "src/RPF.PresentationFramework/BindingExpression.cs",
+          "src/RPF.PresentationCore/Animation/Animatable",
+          "tests/RPF.Media.Tests/Animation",
+          "src/RPF.PresentationCore/Animation/Clock",
+          "src/RPF.PresentationCore/Animation/AnimationScheduler.cs",
+          "src/RPF.PresentationCore/Animation/Timeline.cs",
+          "tests/RPF.Media.Tests/MediaClockBindingTests.cs",
+          "tests/RPF.Media.Tests/MediaControlsTests.cs",
+          "src/RPF.PresentationFramework/FrameworkElement.Binding.cs",
+          "src/RPF.PresentationFramework/FrameworkElement.ResourceLookup.cs",
+          "src/RPF.PresentationFramework/FrameworkElement.cs",
+          "src/RPF.PresentationFramework/FrameworkElement.FlowDirection.cs",
+          "src/RPF.PresentationFramework/FrameworkElement.LayoutOverrides.cs",
+          "src/RPF.PresentationFramework/Style.cs",
+          "src/RPF.PresentationFramework/FrameworkContentElement.Style.cs",
+          "src/RPF.PresentationFramework/DependencyPropertyHelper.cs",
+          "src/RPF.PresentationFramework/FrameworkContentElement.Context.cs",
+          "src/RPF.WindowsBase/Freezable.InheritanceContext.cs",
+          "src/RPF.WindowsBase/Freezable.GraphOperations.cs",
+          "src/RPF.WindowsBase/ComponentModel/DependencyPropertyDescriptor",
+          "src/RPF.WindowsBase/ComponentModel/DependencyObject",
+          "src/RPF.WindowsBase/ComponentModel/DependencyPropertyAttribute.cs",
+          "src/RPF.WindowsBase/ComponentModel/APCustomTypeDescriptor.cs",
+          "src/RPF.PresentationFramework/FrameworkTemplate.cs",
+          "src/RPF.PresentationFramework/FrameworkElementFactory.Instantiation.cs",
+          "src/RPF.PresentationFramework/FrameworkElementFactory.Values.cs",
+          "src/RPF.PresentationFramework/TemplateContent.cs",
+          "src/RPF.PresentationFramework/TemplateContent.Provenance.cs",
+          "src/RPF.PresentationFramework/TemplateInstance.cs",
+          "src/RPF.PresentationFramework/TemplateInstance.Values.cs",
+          "src/RPF.PresentationFramework/Control.cs",
+          "src/RPF.PresentationFramework/Window.cs",
+          "src/RPF.PresentationFramework/BrowserFrontend.cs",
+          "src/RPF.PresentationFramework/Thumb.cs",
+          "src/RPF.PresentationFramework/Border.cs",
+          "src/RPF.PresentationFramework/ControlTemplate.cs",
+          "src/RPF.PresentationFramework/DataTemplate.cs",
+          "src/RPF.PresentationFramework/ContentPresenter.cs",
+          "src/RPF.PresentationFramework/FrameworkContentElement.cs",
+          "src/RPF.PresentationFramework/BindingBase.cs",
+          "src/RPF.PresentationFramework/ResourceReferenceExpression.cs",
+          "src/RPF.PresentationFramework/TemplateBindingExtension.cs",
+          "src/RPF.PresentationFramework/TemplateBindingExpression.cs",
+          "src/RPF.PresentationFramework/TemplateBindingExtensionConverter.cs",
+          "src/RPF.PresentationFramework/TemplateBindingExpressionConverter.cs",
+          "src/RPF.PresentationFramework/UIElementCollection.cs",
+          "src/RPF.PresentationFramework/Panel.cs",
+          "src/RPF.PresentationFramework/Panel.ItemsHost.cs",
+          "src/RPF.PresentationFramework/ItemsControl.cs",
+          "src/RPF.PresentationFramework/ItemsControl.ItemsHost.cs",
+          "src/RPF.PresentationFramework/ItemCollection.cs",
+          "src/RPF.PresentationFramework/GroupPresentationCoordinator.cs",
+          "src/RPF.PresentationFramework/GroupItem.cs",
+          "src/RPF.PresentationFramework/TabControl.cs",
+          "src/RPF.PresentationFramework/ComboBoxItems.cs",
+          "src/RPF.PresentationFramework/ComboBox.cs",
+          "src/RPF.PresentationFramework/ItemsPresenter.cs",
+          "src/RPF.PresentationFramework/Grid.Layout.cs",
+          "src/RPF.PresentationFramework/MenuNavigation.cs",
+          "src/RPF.PresentationFramework/TreeView.cs",
+          "src/RPF.PresentationFramework/TreeViewItem.cs",
+          "src/RPF.PresentationFramework/ItemContainerCoordinator.cs",
+          "src/RPF.PresentationFramework/RetainedTabPresentation.cs",
+          "samples/FrameworkParentChangeFirstErrorProbe/Program.cs",
+          "samples/FrameworkParentChangeVisualSample/SampleScene.cs",
+          "src/RPF.PresentationFramework/WrapPanel.cs",
+          "tests/RPF.Media.Tests/PendingUnloadShutdownTests.cs",
+          "src/RPF.Platform/PlatformWpfWindow.cs",
+          "tests/RPF.Platform.Tests/RichEditorWindowInputTests.cs",
+          "tests/RPF.Platform.Tests/PointerLifecycleTests.cs",
+          "tests/RPF.Platform.Tests/BrowserActivationInputTests.cs",
+          "tests/RPF.Linux.AtSpi.Tests/MirrorTests.cs",
+          "scripts/DashboardRichTextProbe.cs",
+          "src/RPF.PresentationFramework/CustomCategoryAttribute.cs",
+          "src/RPF.PresentationFramework/ItemsControl.Grouping.cs",
+          "src/RPF.PresentationFramework/ItemCollection.Shaping.cs",
+          "src/RPF.PresentationFramework/ItemCollection.Storage.cs",
+          "src/RPF.PresentationFramework/ItemCollection.LiveShaping.cs",
+          "src/RPF.PresentationFramework/ItemsControl.RelativeSource.cs",
+          "src/RPF.PresentationFramework/ItemCollection.View.cs",
+          "src/RPF.PresentationFramework/Data/CollectionView.cs",
+          "src/RPF.PresentationFramework/Data/CollectionView.CrossThreadChanges.cs",
+          "src/RPF.PresentationFramework/Data/CollectionViewLiveSort",
+          "src/RPF.PresentationFramework/Data/ListCollectionView.cs",
+          "src/RPF.PresentationFramework/Data/ListCollectionView.GroupedTransactions.cs",
+          "src/RPF.PresentationFramework/Data/CollectionViewGrouping.cs",
+          "src/RPF.PresentationFramework/Data/CollectionViewGrouping.Live.cs",
+          "src/RPF.PresentationFramework/Data/CollectionViewGrouping.SourceAdmissions.cs",
+          "src/RPF.PresentationFramework/Data/CollectionViewGrouping.Refresh.cs",
+          "src/RPF.PresentationFramework/Data/ListCollectionView.Refresh.cs",
+          "src/RPF.PresentationFramework/Data/ListCollectionView.PendingSource.cs",
+          "src/RPF.PresentationFramework/Data/ListCollectionView.PendingCompletion.cs",
+          "src/RPF.PresentationFramework/Data/CollectionViewGroupNode.cs",
+          "src/RPF.PresentationFramework/Data/ListCollectionView.ItemProperties.cs",
+          "src/RPF.PresentationFramework/Data/ListCollectionView.LiveShaping.cs",
+          "src/RPF.PresentationFramework/Data/ListCollectionView.LiveProjection.cs",
+          "src/RPF.PresentationFramework/Data/ListCollectionView.LiveSort",
+          "schema/browser-base-api.cs.template"
+        ],
+        "tokenHash": "6726D974E0C9759B328739234BA5F841757DB4A22904EFBDF21D11DEB1385C8C"
+      },
       "github-central-task-locking": {
         "owner": "codex-github-locking-20261028",
-        "expiresUtc": "2026-10-28T21:47:33.5320733+00:00",
+        "expiresUtc": "2026-10-28T21:47:33.5320733\u002B00:00",
         "scopes": [
           "tools/AgentWork.cs",
           "tools/RPF.BuildTools/AgentWork",
@@ -20,7 +194,25 @@
       }
     },
     "completed": {},
-    "checkpoints": {}
+    "checkpoints": {
+      "github-central-task-locking": {
+        "commit": "b92b4e1d156cd02066ee785b73da4cd2c18260ea",
+        "summary": "Implemented explicit GitHub queue transition preparation, publication verification, cross-clone lease coordination and legacy history reconciliation.",
+        "tests": "TUnit AgentWorkTests: Windows net10 and net11 29/29 each, zero failed or skipped; Fedora WSL net10 and net11 29/29 each, zero failed or skipped. Windows builds zero warnings/errors. Mtpunittestmcp Cobertura inspected. Local tests only.",
+        "nextActions": "Repair and verify file-based CLI checkpoint serialization, then coordinate stop, upgrade and legacy claim reconciliation across all active clones. Validate operational adoption and signed manual publication; preserve clock-skew, late-publication and non-fencing limitations. Continue WPF parity and the separate BringIntoView draft under its published claim.",
+        "recordedUtc": "2026-10-28T21:18:11.9640605\u002B00:00",
+        "owner": "codex-github-locking-20261028"
+      }
+    },
+    "operations": {
+      "c43005721cb94c92be2c0903edd125f9": {
+        "id": "github-central-task-locking",
+        "owner": "codex-github-locking-20261028",
+        "command": "checkpoint",
+        "baseCommit": "db9b0ea4979098408bfc5bca4ce58442b8afe459",
+        "validUntilUtc": "2026-10-28T21:47:33.5320733\u002B00:00"
+      }
+    }
   },
   "items": [
     {
@@ -45,7 +237,7 @@
       ],
       "claim": {
         "owner": "codex-github-locking-20261028",
-        "expiresUtc": "2026-10-28T21:47:33.5320733+00:00",
+        "expiresUtc": "2026-10-28T21:47:33.5320733\u002B00:00",
         "scopes": [
           "tools/AgentWork.cs",
           "tools/RPF.BuildTools/AgentWork",
@@ -54,6 +246,14 @@
           ".agents/README.md",
           "AGENTS.md"
         ]
+      },
+      "lastCheckpoint": {
+        "commit": "b92b4e1d156cd02066ee785b73da4cd2c18260ea",
+        "summary": "Implemented explicit GitHub queue transition preparation, publication verification, cross-clone lease coordination and legacy history reconciliation.",
+        "tests": "TUnit AgentWorkTests: Windows net10 and net11 29/29 each, zero failed or skipped; Fedora WSL net10 and net11 29/29 each, zero failed or skipped. Windows builds zero warnings/errors. Mtpunittestmcp Cobertura inspected. Local tests only.",
+        "nextActions": "Repair and verify file-based CLI checkpoint serialization, then coordinate stop, upgrade and legacy claim reconciliation across all active clones. Validate operational adoption and signed manual publication; preserve clock-skew, late-publication and non-fencing limitations. Continue WPF parity and the separate BringIntoView draft under its published claim.",
+        "recordedUtc": "2026-10-28T21:18:11.9640605\u002B00:00",
+        "owner": "codex-github-locking-20261028"
       }
     },
     {
@@ -74,7 +274,8 @@
         "tests": "Release net10/net11 AgentWork five passing each in concurrent hosts, including six contenders; final parallel full solution zero warnings/errors; stdout retained for failed child builds.",
         "completedUtc": "2026-10-23T22:43:50.9733575\u002B01:00",
         "owner": "codex-agent-work-isolation-20261023"
-      }
+      },
+      "claim": null
     },
     {
       "id": "compiled-bindings",
@@ -105,7 +306,8 @@
         "tests": "Release solution0warnings0errors; per net10/net11: Core51,Presentation4001\u002B1existingnative-dialogskip,WindowsBase776,Skia363,SDK642\u002BAgentWork5 passing. NativeAOTCore51eachLinuxx64. ExactsampleDebug/ReleasebothTFMs0warnings0errors. ManagedcoverageinspectedviaMTP; symlinkLinuxreceiptretained; nofullPF-AOTclaim.",
         "completedUtc": "2026-10-23T22:06:06.8403169\u002B01:00",
         "owner": "codex-compiled-bindings-20261023"
-      }
+      },
+      "claim": null
     },
     {
       "id": "compiled-bindings-nonvisual",
@@ -131,7 +333,8 @@
         "tests": "Final parallel Release solution zero warnings/errors. Per net10/net11: Presentation4038 passed plus one existing native-dialog skip; SDK643 plus AgentWork5, WindowsBase776, Skia363, Core51 passed. Focused runtime59/compiler14. Sample exact-source Debug/Release both targets0warnings/errors. MTP Release expression91.08% lines; serialization lines covered. Prior Linux symlink and unchanged Core AOT51 each retained. No forced GC or new suppressions.",
         "completedUtc": "2026-10-23T22:44:15.7975722\u002B01:00",
         "owner": "codex-compiled-bindings-nonvisual-20261023"
-      }
+      },
+      "claim": null
     },
     {
       "id": "baml-complex-property-fixture",
@@ -155,7 +358,8 @@
         "tests": "Linux Debug net10 loader/tests/referencefixture/adapter/host strict builds0warnings/errors. All24BAMLcases pass14new; four unchanged genuineWPFbinary probes marker31 via realprivatecompatibilityhost after all4baselinePropertyComplexStart845 failures. Frozennewactor/resourcehashes verified unchanged and embeddedresource equals testbytes. Historicalactor unavailable; newlycompiled unchanged-source10.0.13 fixture used. Latest1938Presentation\u002B24BAML=1962distinct scopedcases pass. General BAML/TemplateBinding publicAPI/parameterized paths and nativeWindowsmacOS/fullWPFparity remain incomplete.",
         "completedUtc": "2026-10-24T04:14:05.1491857\u002B01:00",
         "owner": "codex-baml185-20261024"
-      }
+      },
+      "claim": null
     },
     {
       "id": "textblock-inline-formatting",
@@ -336,7 +540,180 @@
         "src/RPF.PresentationFramework/Data/ListCollectionView.LiveSort",
         "schema/browser-base-api.cs.template"
       ],
-      "claim": {"owner":"codex-live346-20261027","expiresUtc":"2026-10-28T21:41:31.4075392+00:00","scopes":["src/RPF.PresentationFramework/LogicalTreeHelper.cs","src/RPF.PresentationFramework/FrameworkContentElement.","src/RPF.PresentationCore/RoutedEventRouteEntry.cs","src/RPF.PresentationCore/ContentElement.Routing.cs","src/RPF.PresentationFramework/FrameworkElement.","src/RPF.PresentationFramework/TextBlock","src/RPF.PresentationFramework/Documents/","src/RPF.Wpf.Skia/","tests/RPF.Wpf.Skia.Tests/","docs/compiled-bindings.md","src/RPF.PresentationFramework/FrameworkElement.ChildTransactions.cs","src/RPF.PresentationFramework/FrameworkElement.LogicalTree.cs","src/RPF.PresentationFramework/FrameworkElement.InheritanceContext.cs","src/RPF.PresentationFramework/AttachedPropertyBrowsableForChildrenAttribute.cs","src/RPF.PresentationFramework/FrameworkElement.ContentChildren.cs","src/RPF.PresentationCore/FormattedText.cs","src/RPF.PresentationCore/TextServices.cs","src/RPF.PresentationCore/ITextBaselineProvider.cs","src/RPF.PresentationCore/ContainerVisual","src/RPF.PresentationCore/VisualCollection","tests/RPF.Media.Tests/ContainerVisual","tests/RPF.Media.Tests/VisualCollection","src/RPF.PresentationCore/Media/Effects/Effect.cs","src/RPF.PresentationCore/Media/Effects/ImplicitInputBrush.cs","tests/RPF.Media.Tests/EffectFoundationTests.cs","src/RPF.PresentationCore/VisualTreeHelper.cs","src/RPF.PresentationCore/VisualInkBounds.cs","schema/document-api.cs.template","docs/compatibility-receipts/inline200/","src/RPF.PresentationCore/DrawingVisual","tests/RPF.Media.Tests/DrawingVisual","docs/compatibility-receipts/drawingvisual211/","src/RPF.PresentationCore/Visual.cs","src/RPF.PresentationCore/Visual.TreeTransactions.cs","src/RPF.PresentationCore/UIElement.cs","src/RPF.PresentationCore/UIElement.Layout","tests/RPF.Presentation.Tests/DrawingVisualInkTests.cs","src/RPF.PresentationCore/ITextDecorationMetricsProvider.cs","src/RPF.PresentationCore/TextDecorationMetrics.cs","tests/RPF.Media.Tests/TextDecorationMetricsTests.cs","docs/compatibility-receipts/decorations215/","src/RPF.WindowsBase/DependencyObject.ValueSource.cs","src/RPF.PresentationCore/Media/TextEffect.cs","tests/RPF.Media.Tests/TextEffectNullabilityTests.cs","src/RPF.PresentationFramework/RichTextBox","src/RPF.PresentationFramework/TextEffectRenderSupport.cs","tests/RPF.Presentation.Tests/RichTextBoxTextEffect","tests/RPF.Presentation.Tests/TextEffectResolverAnnotationTests.cs","src/RPF.PresentationFramework/Markup/Baml2006/WpfKnownTypes.cs","src/RPF.PresentationFramework/Markup/Baml2006/WpfXamlType.cs","src/RPF.PresentationFramework/Markup/Baml2006/WpfXamlMember.cs","src/RPF.PresentationFramework/Markup/Baml2006/WpfRuntimeFactory","src/RPF.WindowsBase/DependencyObject","tests/RPF.WindowsBase.Tests/","tests/RPF.Presentation.Tests/CalendarDateChangedEventArgsTests.cs","src/RPF.WindowsBase/DependencyPropertyChangeStorage.cs","schema/dependency-property-changed-event-args.cs.template","tests/RPF.Presentation.Tests/","src/RPF.PresentationFramework/BindingOperations.cs","src/RPF.Core/ReactivePropertyStore","src/RPF.Core/ReactiveProperty.cs","src/RPF.WindowsBase/DependencyProperty.cs","validation/wsl2/","validation/ConfigureWsl2.sh","docs/fedora-wsl2-setup.md","tests/RPF.Core.Tests/ReactivePropertyStoreNotificationTransactionTests.cs","tools/Build.cs","src/RPF.PresentationFramework/ContentControl.LogicalContent.cs","src/RPF.PresentationFramework/ContentControl.cs","src/RPF.WindowsBase/Expression.cs","src/RPF.PresentationFramework/BindingExpression.cs","src/RPF.PresentationCore/Animation/Animatable","tests/RPF.Media.Tests/Animation","src/RPF.PresentationCore/Animation/Clock","src/RPF.PresentationCore/Animation/AnimationScheduler.cs","src/RPF.PresentationCore/Animation/Timeline.cs","tests/RPF.Media.Tests/MediaClockBindingTests.cs","tests/RPF.Media.Tests/MediaControlsTests.cs","src/RPF.PresentationFramework/FrameworkElement.Binding.cs","src/RPF.PresentationFramework/FrameworkElement.ResourceLookup.cs","src/RPF.PresentationFramework/FrameworkElement.cs","src/RPF.PresentationFramework/FrameworkElement.FlowDirection.cs","src/RPF.PresentationFramework/FrameworkElement.LayoutOverrides.cs","src/RPF.PresentationFramework/Style.cs","src/RPF.PresentationFramework/FrameworkContentElement.Style.cs","src/RPF.PresentationFramework/DependencyPropertyHelper.cs","src/RPF.PresentationFramework/FrameworkContentElement.Context.cs","src/RPF.WindowsBase/Freezable.InheritanceContext.cs","src/RPF.WindowsBase/Freezable.GraphOperations.cs","src/RPF.WindowsBase/ComponentModel/DependencyPropertyDescriptor","src/RPF.WindowsBase/ComponentModel/DependencyObject","src/RPF.WindowsBase/ComponentModel/DependencyPropertyAttribute.cs","src/RPF.WindowsBase/ComponentModel/APCustomTypeDescriptor.cs","src/RPF.PresentationFramework/FrameworkTemplate.cs","src/RPF.PresentationFramework/FrameworkElementFactory.Instantiation.cs","src/RPF.PresentationFramework/FrameworkElementFactory.Values.cs","src/RPF.PresentationFramework/TemplateContent.cs","src/RPF.PresentationFramework/TemplateContent.Provenance.cs","src/RPF.PresentationFramework/TemplateInstance.cs","src/RPF.PresentationFramework/TemplateInstance.Values.cs","src/RPF.PresentationFramework/Control.cs","src/RPF.PresentationFramework/Window.cs","src/RPF.PresentationFramework/BrowserFrontend.cs","src/RPF.PresentationFramework/Thumb.cs","src/RPF.PresentationFramework/Border.cs","src/RPF.PresentationFramework/ControlTemplate.cs","src/RPF.PresentationFramework/DataTemplate.cs","src/RPF.PresentationFramework/ContentPresenter.cs","src/RPF.PresentationFramework/FrameworkContentElement.cs","src/RPF.PresentationFramework/BindingBase.cs","src/RPF.PresentationFramework/ResourceReferenceExpression.cs","src/RPF.PresentationFramework/TemplateBindingExtension.cs","src/RPF.PresentationFramework/TemplateBindingExpression.cs","src/RPF.PresentationFramework/TemplateBindingExtensionConverter.cs","src/RPF.PresentationFramework/TemplateBindingExpressionConverter.cs","src/RPF.PresentationFramework/UIElementCollection.cs","src/RPF.PresentationFramework/Panel.cs","src/RPF.PresentationFramework/Panel.ItemsHost.cs","src/RPF.PresentationFramework/ItemsControl.cs","src/RPF.PresentationFramework/ItemsControl.ItemsHost.cs","src/RPF.PresentationFramework/ItemCollection.cs","src/RPF.PresentationFramework/GroupPresentationCoordinator.cs","src/RPF.PresentationFramework/GroupItem.cs","src/RPF.PresentationFramework/TabControl.cs","src/RPF.PresentationFramework/ComboBoxItems.cs","src/RPF.PresentationFramework/ComboBox.cs","src/RPF.PresentationFramework/ItemsPresenter.cs","src/RPF.PresentationFramework/Grid.Layout.cs","src/RPF.PresentationFramework/MenuNavigation.cs","src/RPF.PresentationFramework/TreeView.cs","src/RPF.PresentationFramework/TreeViewItem.cs","src/RPF.PresentationFramework/ItemContainerCoordinator.cs","src/RPF.PresentationFramework/RetainedTabPresentation.cs","samples/FrameworkParentChangeFirstErrorProbe/Program.cs","samples/FrameworkParentChangeVisualSample/SampleScene.cs","src/RPF.PresentationFramework/WrapPanel.cs","tests/RPF.Media.Tests/PendingUnloadShutdownTests.cs","src/RPF.Platform/PlatformWpfWindow.cs","tests/RPF.Platform.Tests/RichEditorWindowInputTests.cs","tests/RPF.Platform.Tests/PointerLifecycleTests.cs","tests/RPF.Platform.Tests/BrowserActivationInputTests.cs","tests/RPF.Linux.AtSpi.Tests/MirrorTests.cs","scripts/DashboardRichTextProbe.cs","src/RPF.PresentationFramework/CustomCategoryAttribute.cs","src/RPF.PresentationFramework/ItemsControl.Grouping.cs","src/RPF.PresentationFramework/ItemCollection.Shaping.cs","src/RPF.PresentationFramework/ItemCollection.Storage.cs","src/RPF.PresentationFramework/ItemCollection.LiveShaping.cs","src/RPF.PresentationFramework/ItemsControl.RelativeSource.cs","src/RPF.PresentationFramework/ItemCollection.View.cs","src/RPF.PresentationFramework/Data/CollectionView.cs","src/RPF.PresentationFramework/Data/CollectionView.CrossThreadChanges.cs","src/RPF.PresentationFramework/Data/CollectionViewLiveSort","src/RPF.PresentationFramework/Data/ListCollectionView.cs","src/RPF.PresentationFramework/Data/ListCollectionView.GroupedTransactions.cs","src/RPF.PresentationFramework/Data/CollectionViewGrouping.cs","src/RPF.PresentationFramework/Data/CollectionViewGrouping.Live.cs","src/RPF.PresentationFramework/Data/CollectionViewGrouping.SourceAdmissions.cs","src/RPF.PresentationFramework/Data/CollectionViewGrouping.Refresh.cs","src/RPF.PresentationFramework/Data/ListCollectionView.Refresh.cs","src/RPF.PresentationFramework/Data/ListCollectionView.PendingSource.cs","src/RPF.PresentationFramework/Data/ListCollectionView.PendingCompletion.cs","src/RPF.PresentationFramework/Data/CollectionViewGroupNode.cs","src/RPF.PresentationFramework/Data/ListCollectionView.ItemProperties.cs","src/RPF.PresentationFramework/Data/ListCollectionView.LiveShaping.cs","src/RPF.PresentationFramework/Data/ListCollectionView.LiveProjection.cs","src/RPF.PresentationFramework/Data/ListCollectionView.LiveSort","schema/browser-base-api.cs.template"]},
+      "claim": {
+        "owner": "codex-live346-20261027",
+        "expiresUtc": "2026-10-28T21:41:31.4075392\u002B00:00",
+        "scopes": [
+          "src/RPF.PresentationFramework/LogicalTreeHelper.cs",
+          "src/RPF.PresentationFramework/FrameworkContentElement.",
+          "src/RPF.PresentationCore/RoutedEventRouteEntry.cs",
+          "src/RPF.PresentationCore/ContentElement.Routing.cs",
+          "src/RPF.PresentationFramework/FrameworkElement.",
+          "src/RPF.PresentationFramework/TextBlock",
+          "src/RPF.PresentationFramework/Documents/",
+          "src/RPF.Wpf.Skia/",
+          "tests/RPF.Wpf.Skia.Tests/",
+          "docs/compiled-bindings.md",
+          "src/RPF.PresentationFramework/FrameworkElement.ChildTransactions.cs",
+          "src/RPF.PresentationFramework/FrameworkElement.LogicalTree.cs",
+          "src/RPF.PresentationFramework/FrameworkElement.InheritanceContext.cs",
+          "src/RPF.PresentationFramework/AttachedPropertyBrowsableForChildrenAttribute.cs",
+          "src/RPF.PresentationFramework/FrameworkElement.ContentChildren.cs",
+          "src/RPF.PresentationCore/FormattedText.cs",
+          "src/RPF.PresentationCore/TextServices.cs",
+          "src/RPF.PresentationCore/ITextBaselineProvider.cs",
+          "src/RPF.PresentationCore/ContainerVisual",
+          "src/RPF.PresentationCore/VisualCollection",
+          "tests/RPF.Media.Tests/ContainerVisual",
+          "tests/RPF.Media.Tests/VisualCollection",
+          "src/RPF.PresentationCore/Media/Effects/Effect.cs",
+          "src/RPF.PresentationCore/Media/Effects/ImplicitInputBrush.cs",
+          "tests/RPF.Media.Tests/EffectFoundationTests.cs",
+          "src/RPF.PresentationCore/VisualTreeHelper.cs",
+          "src/RPF.PresentationCore/VisualInkBounds.cs",
+          "schema/document-api.cs.template",
+          "docs/compatibility-receipts/inline200/",
+          "src/RPF.PresentationCore/DrawingVisual",
+          "tests/RPF.Media.Tests/DrawingVisual",
+          "docs/compatibility-receipts/drawingvisual211/",
+          "src/RPF.PresentationCore/Visual.cs",
+          "src/RPF.PresentationCore/Visual.TreeTransactions.cs",
+          "src/RPF.PresentationCore/UIElement.cs",
+          "src/RPF.PresentationCore/UIElement.Layout",
+          "tests/RPF.Presentation.Tests/DrawingVisualInkTests.cs",
+          "src/RPF.PresentationCore/ITextDecorationMetricsProvider.cs",
+          "src/RPF.PresentationCore/TextDecorationMetrics.cs",
+          "tests/RPF.Media.Tests/TextDecorationMetricsTests.cs",
+          "docs/compatibility-receipts/decorations215/",
+          "src/RPF.WindowsBase/DependencyObject.ValueSource.cs",
+          "src/RPF.PresentationCore/Media/TextEffect.cs",
+          "tests/RPF.Media.Tests/TextEffectNullabilityTests.cs",
+          "src/RPF.PresentationFramework/RichTextBox",
+          "src/RPF.PresentationFramework/TextEffectRenderSupport.cs",
+          "tests/RPF.Presentation.Tests/RichTextBoxTextEffect",
+          "tests/RPF.Presentation.Tests/TextEffectResolverAnnotationTests.cs",
+          "src/RPF.PresentationFramework/Markup/Baml2006/WpfKnownTypes.cs",
+          "src/RPF.PresentationFramework/Markup/Baml2006/WpfXamlType.cs",
+          "src/RPF.PresentationFramework/Markup/Baml2006/WpfXamlMember.cs",
+          "src/RPF.PresentationFramework/Markup/Baml2006/WpfRuntimeFactory",
+          "src/RPF.WindowsBase/DependencyObject",
+          "tests/RPF.WindowsBase.Tests/",
+          "tests/RPF.Presentation.Tests/CalendarDateChangedEventArgsTests.cs",
+          "src/RPF.WindowsBase/DependencyPropertyChangeStorage.cs",
+          "schema/dependency-property-changed-event-args.cs.template",
+          "tests/RPF.Presentation.Tests/",
+          "src/RPF.PresentationFramework/BindingOperations.cs",
+          "src/RPF.Core/ReactivePropertyStore",
+          "src/RPF.Core/ReactiveProperty.cs",
+          "src/RPF.WindowsBase/DependencyProperty.cs",
+          "validation/wsl2/",
+          "validation/ConfigureWsl2.sh",
+          "docs/fedora-wsl2-setup.md",
+          "tests/RPF.Core.Tests/ReactivePropertyStoreNotificationTransactionTests.cs",
+          "tools/Build.cs",
+          "src/RPF.PresentationFramework/ContentControl.LogicalContent.cs",
+          "src/RPF.PresentationFramework/ContentControl.cs",
+          "src/RPF.WindowsBase/Expression.cs",
+          "src/RPF.PresentationFramework/BindingExpression.cs",
+          "src/RPF.PresentationCore/Animation/Animatable",
+          "tests/RPF.Media.Tests/Animation",
+          "src/RPF.PresentationCore/Animation/Clock",
+          "src/RPF.PresentationCore/Animation/AnimationScheduler.cs",
+          "src/RPF.PresentationCore/Animation/Timeline.cs",
+          "tests/RPF.Media.Tests/MediaClockBindingTests.cs",
+          "tests/RPF.Media.Tests/MediaControlsTests.cs",
+          "src/RPF.PresentationFramework/FrameworkElement.Binding.cs",
+          "src/RPF.PresentationFramework/FrameworkElement.ResourceLookup.cs",
+          "src/RPF.PresentationFramework/FrameworkElement.cs",
+          "src/RPF.PresentationFramework/FrameworkElement.FlowDirection.cs",
+          "src/RPF.PresentationFramework/FrameworkElement.LayoutOverrides.cs",
+          "src/RPF.PresentationFramework/Style.cs",
+          "src/RPF.PresentationFramework/FrameworkContentElement.Style.cs",
+          "src/RPF.PresentationFramework/DependencyPropertyHelper.cs",
+          "src/RPF.PresentationFramework/FrameworkContentElement.Context.cs",
+          "src/RPF.WindowsBase/Freezable.InheritanceContext.cs",
+          "src/RPF.WindowsBase/Freezable.GraphOperations.cs",
+          "src/RPF.WindowsBase/ComponentModel/DependencyPropertyDescriptor",
+          "src/RPF.WindowsBase/ComponentModel/DependencyObject",
+          "src/RPF.WindowsBase/ComponentModel/DependencyPropertyAttribute.cs",
+          "src/RPF.WindowsBase/ComponentModel/APCustomTypeDescriptor.cs",
+          "src/RPF.PresentationFramework/FrameworkTemplate.cs",
+          "src/RPF.PresentationFramework/FrameworkElementFactory.Instantiation.cs",
+          "src/RPF.PresentationFramework/FrameworkElementFactory.Values.cs",
+          "src/RPF.PresentationFramework/TemplateContent.cs",
+          "src/RPF.PresentationFramework/TemplateContent.Provenance.cs",
+          "src/RPF.PresentationFramework/TemplateInstance.cs",
+          "src/RPF.PresentationFramework/TemplateInstance.Values.cs",
+          "src/RPF.PresentationFramework/Control.cs",
+          "src/RPF.PresentationFramework/Window.cs",
+          "src/RPF.PresentationFramework/BrowserFrontend.cs",
+          "src/RPF.PresentationFramework/Thumb.cs",
+          "src/RPF.PresentationFramework/Border.cs",
+          "src/RPF.PresentationFramework/ControlTemplate.cs",
+          "src/RPF.PresentationFramework/DataTemplate.cs",
+          "src/RPF.PresentationFramework/ContentPresenter.cs",
+          "src/RPF.PresentationFramework/FrameworkContentElement.cs",
+          "src/RPF.PresentationFramework/BindingBase.cs",
+          "src/RPF.PresentationFramework/ResourceReferenceExpression.cs",
+          "src/RPF.PresentationFramework/TemplateBindingExtension.cs",
+          "src/RPF.PresentationFramework/TemplateBindingExpression.cs",
+          "src/RPF.PresentationFramework/TemplateBindingExtensionConverter.cs",
+          "src/RPF.PresentationFramework/TemplateBindingExpressionConverter.cs",
+          "src/RPF.PresentationFramework/UIElementCollection.cs",
+          "src/RPF.PresentationFramework/Panel.cs",
+          "src/RPF.PresentationFramework/Panel.ItemsHost.cs",
+          "src/RPF.PresentationFramework/ItemsControl.cs",
+          "src/RPF.PresentationFramework/ItemsControl.ItemsHost.cs",
+          "src/RPF.PresentationFramework/ItemCollection.cs",
+          "src/RPF.PresentationFramework/GroupPresentationCoordinator.cs",
+          "src/RPF.PresentationFramework/GroupItem.cs",
+          "src/RPF.PresentationFramework/TabControl.cs",
+          "src/RPF.PresentationFramework/ComboBoxItems.cs",
+          "src/RPF.PresentationFramework/ComboBox.cs",
+          "src/RPF.PresentationFramework/ItemsPresenter.cs",
+          "src/RPF.PresentationFramework/Grid.Layout.cs",
+          "src/RPF.PresentationFramework/MenuNavigation.cs",
+          "src/RPF.PresentationFramework/TreeView.cs",
+          "src/RPF.PresentationFramework/TreeViewItem.cs",
+          "src/RPF.PresentationFramework/ItemContainerCoordinator.cs",
+          "src/RPF.PresentationFramework/RetainedTabPresentation.cs",
+          "samples/FrameworkParentChangeFirstErrorProbe/Program.cs",
+          "samples/FrameworkParentChangeVisualSample/SampleScene.cs",
+          "src/RPF.PresentationFramework/WrapPanel.cs",
+          "tests/RPF.Media.Tests/PendingUnloadShutdownTests.cs",
+          "src/RPF.Platform/PlatformWpfWindow.cs",
+          "tests/RPF.Platform.Tests/RichEditorWindowInputTests.cs",
+          "tests/RPF.Platform.Tests/PointerLifecycleTests.cs",
+          "tests/RPF.Platform.Tests/BrowserActivationInputTests.cs",
+          "tests/RPF.Linux.AtSpi.Tests/MirrorTests.cs",
+          "scripts/DashboardRichTextProbe.cs",
+          "src/RPF.PresentationFramework/CustomCategoryAttribute.cs",
+          "src/RPF.PresentationFramework/ItemsControl.Grouping.cs",
+          "src/RPF.PresentationFramework/ItemCollection.Shaping.cs",
+          "src/RPF.PresentationFramework/ItemCollection.Storage.cs",
+          "src/RPF.PresentationFramework/ItemCollection.LiveShaping.cs",
+          "src/RPF.PresentationFramework/ItemsControl.RelativeSource.cs",
+          "src/RPF.PresentationFramework/ItemCollection.View.cs",
+          "src/RPF.PresentationFramework/Data/CollectionView.cs",
+          "src/RPF.PresentationFramework/Data/CollectionView.CrossThreadChanges.cs",
+          "src/RPF.PresentationFramework/Data/CollectionViewLiveSort",
+          "src/RPF.PresentationFramework/Data/ListCollectionView.cs",
+          "src/RPF.PresentationFramework/Data/ListCollectionView.GroupedTransactions.cs",
+          "src/RPF.PresentationFramework/Data/CollectionViewGrouping.cs",
+          "src/RPF.PresentationFramework/Data/CollectionViewGrouping.Live.cs",
+          "src/RPF.PresentationFramework/Data/CollectionViewGrouping.SourceAdmissions.cs",
+          "src/RPF.PresentationFramework/Data/CollectionViewGrouping.Refresh.cs",
+          "src/RPF.PresentationFramework/Data/ListCollectionView.Refresh.cs",
+          "src/RPF.PresentationFramework/Data/ListCollectionView.PendingSource.cs",
+          "src/RPF.PresentationFramework/Data/ListCollectionView.PendingCompletion.cs",
+          "src/RPF.PresentationFramework/Data/CollectionViewGroupNode.cs",
+          "src/RPF.PresentationFramework/Data/ListCollectionView.ItemProperties.cs",
+          "src/RPF.PresentationFramework/Data/ListCollectionView.LiveShaping.cs",
+          "src/RPF.PresentationFramework/Data/ListCollectionView.LiveProjection.cs",
+          "src/RPF.PresentationFramework/Data/ListCollectionView.LiveSort",
+          "schema/browser-base-api.cs.template"
+        ]
+      },
       "lastCheckpoint": {
         "commit": "5c70f90bc968fc04be05a864a82496c363dea6b6",
         "summary": "Implement bounded whole-first Run deletion within a plain hosted two-Run Span.",
@@ -370,7 +747,8 @@
         "tests": "Linux net10.0 strict PF/BAML/SDK/PF-tests/BAML-tests builds, --no-restore -p:BuildProjectReferences=false, zero warnings/errors. TUnit: 1948 presentation core \u002B19 isolated implicit-style \u002B57 selected SDK (NameScopeOwningScopeTests|GeneratedPageNameScopeTests|ContentControlMarkupExecutionTests) \u002B29 all BAML=2053 distinct passed, zero failures/skips. Four of8 new scope cases failed against old runtime. Four unchanged genuine WPF binary probes marker31, actor hash stable, private RPF context, no observer errors. Exact commands/results in /tmp/names195-*.txt; contract and totals documented in generated-page-names.md. No new suppressions/public signatures. Broader ElementName fallback/logical ancestor semantics, arbitrary BAML and universal WPF/native AOT parity remain separate work.",
         "completedUtc": "2026-10-24T04:53:01.5640198\u002B01:00",
         "owner": "codex-names195-20261024"
-      }
+      },
+      "claim": null
     },
     {
       "id": "merge-main-xmlreader-compiled-bindings",
@@ -402,7 +780,8 @@
         "tests": "Parallel Release solution: zero warnings/errors. Per net10/net11: Presentation4324 passed plus existing dialog skip; WindowsBase776, Skia363, Core51. SDK768 cases covered with one setup timeout recovered unchanged in isolation; final compiler530 passed including that case. Sample Release both targets zero warnings/errors. MTP inspected coverage; previous Linux symlink and native AOT scope retained.",
         "completedUtc": "2026-10-23T23:27:39.6418355\u002B01:00",
         "owner": "codex-merge-main-20261023"
-      }
+      },
+      "claim": null
     },
     {
       "id": "priority-binding-parity",
@@ -427,7 +806,8 @@
         "tests": "Linux x64 net10: Presentation1479 and SDK250 passed with zero skips; Core, PresentationCore, PresentationFramework, compiler and test builds zero warnings/errors. Receipts docs/compatibility-receipts/priority84. Nonvisual Priority and complete WPF/native AOT remain unverified.",
         "completedUtc": "2026-10-23T23:46:07.1261588\u002B01:00",
         "owner": "codex-priority84-20261023"
-      }
+      },
+      "claim": null
     },
     {
       "id": "binding-clear-all-parity",
@@ -451,7 +831,8 @@
         "tests": "Linux x64 net10: Presentation1492 passed including13clear-all cases; zero skips. Framework and test builds zero warnings/errors. Receipts docs/compatibility-receipts/clear95. Full WPF and other platforms remain outside scope.",
         "completedUtc": "2026-10-23T23:51:05.7341101\u002B01:00",
         "owner": "codex-clear95-20261023"
-      }
+      },
+      "claim": null
     },
     {
       "id": "collection-synchronization-api",
@@ -474,7 +855,8 @@
         "tests": "Linux x64 net10: 17focused included in Presentation1549 passed zero skips; framework/testbuilds zero warnings/errors. Receipts docs/compatibility-receipts/sync98. Automaticviewaccess, notificationqueue/shadow, events, shutdown and NativeAOT remain pending.",
         "completedUtc": "2026-10-24T00:01:56.4080458\u002B01:00",
         "owner": "codex-sync98-20261023"
-      }
+      },
+      "claim": null
     },
     {
       "id": "collection-view-source-access",
@@ -499,7 +881,8 @@
         "tests": "Linux x64 net10: focused21 included in Presentation1570 passed zero skips; framework/testbuilds zero warnings/errors. Receipts docs/compatibility-receipts/view100. Queuedworkerchanges, shadows, cachedviewpolicy, events, shutdown and NativeAOT remain pending.",
         "completedUtc": "2026-10-24T00:14:39.9962803\u002B01:00",
         "owner": "codex-view100-20261024"
-      }
+      },
+      "claim": null
     },
     {
       "id": "collection-view-notification-queue",
@@ -522,7 +905,8 @@
         "tests": "Linux x64 net10.0 strict framework/test builds zero warnings/errors; direct TUnit 54 focused and 1603 aggregate cases pass with zero failures/skips. Focused cases included in aggregate. No full WPF parity, engine shutdown, BindingListCollectionView or Native AOT claim.",
         "completedUtc": "2026-10-24T00:36:09.1947187\u002B01:00",
         "owner": "codex-viewqueue102-20261024"
-      }
+      },
+      "claim": null
     },
     {
       "id": "collection-view-legacy-changes",
@@ -544,7 +928,8 @@
         "tests": "Linux x64 net10.0 strict framework and test builds zero warnings/errors; 1606 direct TUnit aggregate cases passed with zero failures/skips, including three new metadata and behavior cases. Exact pinned API obsolete metadata checked; two scoped SST2310 compatibility suppressions. No full WPF or AOT claim.",
         "completedUtc": "2026-10-24T00:39:47.4434797\u002B01:00",
         "owner": "codex-legacy110-20261024"
-      }
+      },
+      "claim": null
     },
     {
       "id": "collection-view-registration-events",
@@ -579,7 +964,8 @@
         "tests": "Linux x64 net10.0 strict framework/test builds zero warnings/errors; direct TUnit57 focused and1663 aggregate passed zero failures/skips, focused included. Includes canonical Source admission, null/default factories, override/init/defer/config timing, exact View ReadOnly metadata. Null configured getter does not rediscover; explicit EndInit recovery tested. Lazy nonnull ViewRecord currency, index cache, engine cleanup/shutdown, provider/live APIs, nonvisual composites, full WPF/AOT acceptance remain separate followups.",
         "completedUtc": "2026-10-24T01:23:39.6329753\u002B01:00",
         "owner": "codex-events111-20261024"
-      }
+      },
+      "claim": null
     },
     {
       "id": "collection-view-status-contract",
@@ -601,7 +987,8 @@
         "tests": "Linux net10.0 strict framework/test builds zero warnings/errors. 21 focused TUnit cases passed, including seven status cases. Shared regression1684 passed as1665 core plus19 isolated implicit-style cases; combined process had five retained throwing DecoratorRecovery fixture interference failures, documented. Exact relevant API modifiers checked; full class/API parity remains incomplete.",
         "completedUtc": "2026-10-24T01:34:02.3455637\u002B01:00",
         "owner": "codex-status122-20261024"
-      }
+      },
+      "claim": null
     },
     {
       "id": "collection-view-currency-records",
@@ -625,7 +1012,8 @@
         "tests": "Linux net10.0 strict framework/test builds zero warnings/errors. Fourteen new currency and seven status cases passed;1684 regression cases passed as1665 core plus19 isolated implicit-style cases. Combined-process fixture interference documented. Record configuration versions, provider/live APIs, cleanup/shutdown and full parity separate.",
         "completedUtc": "2026-10-24T01:34:40.9925317\u002B01:00",
         "owner": "codex-currency123-20261024"
-      }
+      },
+      "claim": null
     },
     {
       "id": "collection-view-configuration-versions",
@@ -649,7 +1037,8 @@
         "tests": "Linux x64 net10.0 strict framework/test builds zero warnings/errors;45 focused cases pass, including12 new version and2 surface cases.1698 regression cases pass as1679 core plus19 isolated implicit-style cases;zero failures/skips. Previously documented combined-process fixture interference retained. Full WPF parity, providers/live APIs, type selection and weak-event surface remain.",
         "completedUtc": "2026-10-24T01:41:20.1096431\u002B01:00",
         "owner": "codex-version127-20261024"
-      }
+      },
+      "claim": null
     },
     {
       "id": "collection-view-public-surface",
@@ -671,7 +1060,8 @@
         "tests": "Linux x64 net10.0 strict framework/test builds zero warnings/errors;two new metadata and actual conversion cases pass in45focused.1698 regression cases pass as1679core plus19isolated implicit-style;zero failures/skips. Existing fixture interference documented. Exact relevant metadata checked; full behavioral and WPF parity remain incomplete.",
         "completedUtc": "2026-10-24T01:41:53.9040985\u002B01:00",
         "owner": "codex-surface129-20261024"
-      }
+      },
+      "claim": null
     },
     {
       "id": "collection-view-source-live-shaping",
@@ -694,7 +1084,8 @@
         "tests": "Linux x64 net10.0 strict framework/test builds zero warnings/errors.42 new TUnit cases pass;1740 unique regression cases pass as1721 core plus19 isolated implicit-style;zero failures/skips. Existing fixture interference documented. Exact9 DP inventory verified; no new suppressions; full WPF/runtime parity incomplete.",
         "completedUtc": "2026-10-24T01:49:02.1568793\u002B01:00",
         "owner": "codex-live131-20261024"
-      }
+      },
+      "claim": null
     },
     {
       "id": "collection-view-source-type-selection",
@@ -717,7 +1108,8 @@
         "tests": "Linux x64 net10.0 strict framework/test builds zero warnings/errors.28 focused and1774 regression cases pass as1755core\u002B19isolatedstyle,zero failures/skips. Rootedcustomctor NativeAOT linux smoke exits0; IL2104 publish warnings recorded, notfullAOTclaim.73 selected member entries match pinned reference; BeforeFieldInit/provider runtime gaps separate. No new suppressions.",
         "completedUtc": "2026-10-24T02:07:17.8415473\u002B01:00",
         "owner": "codex-type135-20261024"
-      }
+      },
+      "claim": null
     },
     {
       "id": "collection-view-source-weak-event-surface",
@@ -739,7 +1131,8 @@
         "tests": "Linux x64 net10.0 strict framework/test builds zero warnings/errors;6 new focused cases pass.1746 unique regression cases pass as1727 core plus19 isolated implicit-style;zero failures/skips. Existing fixture interference documented. No new suppressions. CollectionViewType next; full WPF API/runtime parity remains incomplete.",
         "completedUtc": "2026-10-24T01:52:56.5984911\u002B01:00",
         "owner": "codex-weak133-20261024"
-      }
+      },
+      "claim": null
     },
     {
       "id": "collection-view-source-static-initialization",
@@ -762,7 +1155,8 @@
         "tests": "Linux x64 net10.0 strict framework/test builds zero warnings/errors;3 new focused cases pass;1777 regression cases pass as1758core\u002B19isolatedstyle zero failures/skips.73 selected API entries plus typeflags match pinned reference. Rooted customview NativeAOT freshprocess exits0; IL2104 warnings remain documented. No new suppressions. Provider runtime integration next; full WPF/AOT parity incomplete.",
         "completedUtc": "2026-10-24T02:12:17.7559484\u002B01:00",
         "owner": "codex-static140-20261024"
-      }
+      },
+      "claim": null
     },
     {
       "id": "collection-view-source-provider-integration",
@@ -786,7 +1180,8 @@
         "tests": "Linux Debug net10.0 strict PF/tests builds zero warnings/errors; all18 new cases and1802 core\u002B19isolated style cases pass (1821distinct). Nine selected declared API metadata lines match after ignoring private implementation property. JIT and linux-x64 native AOT provider smoke pass; IL2104 WB/PF warnings remain, no general trimming/AOT/full WPF claim. ObjectDataProvider/XmlDataProvider and optional weak-table switches remain separate.",
         "completedUtc": "2026-10-24T02:40:32.7486185\u002B01:00",
         "owner": "codex-provider149-20261024"
-      }
+      },
+      "claim": null
     },
     {
       "id": "weak-event-manager-foundation",
@@ -813,7 +1208,8 @@
         "tests": "Linux Debug net10.0 WB/PF/tests strict builds zero warnings/errors; 26 new tests; 1784 core plus 19 isolated style regression cases pass. 55 normalized selected metadata lines match. Two isolated fatal invariant probes exit134; typed JIT and native linux-x64 AOT probes pass. Optional AppContext cleanup/memory/shutdown switch branches and registry debugger overrides remain explicitly separate runtime work; derived/top-level generic managers and full WPF parity not established.",
         "completedUtc": "2026-10-24T02:33:31.079167\u002B01:00",
         "owner": "codex-weakbase142-20261024"
-      }
+      },
+      "claim": null
     },
     {
       "id": "weak-event-runtime-switches",
@@ -849,7 +1245,8 @@
         "tests": "Linux Debug net10 WB/PF/tests and ReleaseWB strict builds zero warnings/errors. Latest1905core\u002B19isolatedstyle=1924distinct pass;20switchcases include16registry predicate rows. JIT/nativeAOT all4 scheduling/memory combinations pass with no native publish warnings. Four Debug/Release fatal children exit134 expectedpaths. Windows debugger launching not runnable here; full WPF parity remains incomplete.",
         "completedUtc": "2026-10-24T03:47:42.2497888\u002B01:00",
         "owner": "codex-weakswitch169-20261024"
-      }
+      },
+      "claim": null
     },
     {
       "id": "weak-event-generic-manager",
@@ -873,7 +1270,8 @@
         "tests": "Linux Debug net10.0 WB/PF/tests strict builds zero warnings/errors;15new tests pass,1817core\u002B19isolatedstyle=1836distinct regression cases pass. Seven selected API metadata lines match. Event-metadata-rooted JIT/linux-x64 Native AOT probes pass, WB IL2104 trim warning remains. Optional base runtime switches and full/unrooted WPF/AOT compatibility remain unproven.",
         "completedUtc": "2026-10-24T02:49:21.6540257\u002B01:00",
         "owner": "codex-generic153-20261024"
-      }
+      },
+      "claim": null
     },
     {
       "id": "standard-collection-currency-event-managers",
@@ -897,7 +1295,8 @@
         "tests": "Linux Debug net10.0 WB/PF/tests strict builds zero warnings/errors;18newcases and1835core\u002B19isolatedstyle=1854distinct pass.27selected declared API metadata lines match. JIT/linux-x64 Native AOT collection/currency cancellation smoke pass; PF IL2104trimwarning remains. Optional weak-table switches and full WPF/AOT parity not established.",
         "completedUtc": "2026-10-24T02:57:48.3550311\u002B01:00",
         "owner": "codex-standard157-20261024"
-      }
+      },
+      "claim": null
     },
     {
       "id": "errors-changed-event-manager",
@@ -919,7 +1318,8 @@
         "tests": "Linux Debug net10.0 WB/PF/tests strict builds zero warnings/errors;9newtests and1844core\u002B19isolatedstyle=1863distinct cases pass. Seven declared API metadata lines match. JIT/linux-x64 Native AOT error event probe passes with no publish warnings. PropertyChanged manager, optional base switches, full WPF parity remain separate.",
         "completedUtc": "2026-10-24T03:03:02.469071\u002B01:00",
         "owner": "codex-errors161-20261024"
-      }
+      },
+      "claim": null
     },
     {
       "id": "property-changed-event-manager",
@@ -944,7 +1344,8 @@
         "tests": "Linux Debug net10.0 WB/PF/tests strict builds zero warnings/errors;27newtests and1871core\u002B19isolatedstyle=1890distinct pass. Ten declared API metadata lines match. JIT/linux-x64 Native AOT property routing/cached-removal smoke pass with no publish warnings. Uses pinned default legacy purge for all memory-switch values; alternate branch explicitly assigned to weak-event-runtime-switches. Full WPF parity not established.",
         "completedUtc": "2026-10-24T03:15:20.9915111\u002B01:00",
         "owner": "codex-property164-20261024"
-      }
+      },
+      "claim": null
     },
     {
       "id": "template-binding-operation-queries",
@@ -967,7 +1368,8 @@
         "tests": "Linux Debug net10 PF/tests strict builds0warnings/errors;14newcases andfocused89pass. Final1919core\u002B19isolatedstyle=1938distinct pass0fail/skip. Old publication assertions preserved using explicit RPF template-retirement cleanup. No new suppressions/publicshapechanges. General PropertyPath parameter observation queued separately.",
         "completedUtc": "2026-10-24T04:11:15.0716358\u002B01:00",
         "owner": "codex-template188-20261024"
-      }
+      },
+      "claim": null
     },
     {
       "id": "binding-path-parameter-observation",
@@ -993,7 +1395,8 @@
         "tests": "Linux Debug net10 PF/tests strict builds0warnings/errors;29newcases allpass;1948core\u002B19isolatedstyle=1967distinct pass0fail/skip. JIT/linux-x64NativeAOT C# probe passes all3accessor reads/liveupdates/retirement; AOTpublication retains4assembly IL2104trimwarnings. General indexers/named attached-owner resolution/Path text mutation and fullWPF/AOTparity remain incomplete.",
         "completedUtc": "2026-10-24T04:32:53.538171\u002B01:00",
         "owner": "codex-path190-20261024"
-      }
+      },
+      "claim": null
     },
     {
       "id": "baml-templatebinding-property-identity",
@@ -1017,7 +1420,8 @@
         "tests": "Strict net10.0 loader/test builds: zero warnings/errors; all 25 BAML tests pass, zero skipped; shadow-wrapper regression fails with previous loader and passes with correction; four unchanged genuine WPF binary host probes return marker 31 on Linux. No universal parity or wrapper-free fixture claim.",
         "completedUtc": "2026-10-24T04:39:36.8962248\u002B01:00",
         "owner": "codex-baml193-20261024"
-      }
+      },
+      "claim": null
     },
     {
       "id": "repository-cleanup-validation",
@@ -1080,7 +1484,8 @@
         "tests": "Windows canonical verify --skip-pack 15993pass0fail30expectedskips16023total43modules9m39.870s; four portable/native .NET10/11 app routes5each. Fedora canonical15985pass0fail22expectedskips16007total41modules9m41.875s; bothportable app routes5each plus final serialized matrix5each. RealServo268,browserunits68,Wayland94,Decoder26,NativeMedia4,Viewport92,Clipboard2,CoreNativeAOT102,BrowserNativeAOT2 allpass. LatestSafetyWindows24pass;Linux22pass2Windows-onlyskip. Strictbuilds0warnings/errors. Finalcleanup23429files41523368036bytes0unremoved; nextpreview0. Logicalaudit16.65GiB vs194.7GiBinitial. Archive5016membershashverified; deletionmanifestexact5016onlyValidation,0outside. GitHubsignedsourcecommitVALID expectedtreeverified. Exactcommands/limitations in validation/current receipts.",
         "completedUtc": "2026-10-24T16:26:44.6507852\u002B01:00",
         "owner": "codex-cleanup-20261024"
-      }
+      },
+      "claim": null
     },
     {
       "id": "portable-fedora-wsl-setup",
@@ -1105,7 +1510,8 @@
         "tests": "TUnit net10/net11 16 passed 0 failed 0 skipped; fresh reference and public clone each26 native environment checks passed, identical2251 RPM inventory;20 consecutive private X11/Vulkan connections passed;stale ambient D-Bus isolation passed;PowerShell/Bash syntax passed. Receipt validation/wsl2/validation.json. External Servo and physical hardware remain separate.",
         "completedUtc": "2026-10-24T17:44:09.5932553\u002B01:00",
         "owner": "codex-wsl-setup-20261024"
-      }
+      },
+      "claim": null
     },
     {
       "id": "documentation-current-state",
@@ -1130,7 +1536,8 @@
         "tests": "Documentation-only: independent source review found no remaining material inaccuracies; 1174 relative file paths resolved with zero missing; git diff --cached --check passed before implementation commit. No implementation tests or external link checks run.",
         "completedUtc": "2026-10-25T21:55:38.7697793\u002B00:00",
         "owner": "codex-docs-20261025"
-      }
+      },
+      "claim": null
     }
   ]
 }
