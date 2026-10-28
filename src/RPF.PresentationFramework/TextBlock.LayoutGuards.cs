@@ -96,12 +96,12 @@ public partial class TextBlock
         throw new InvalidOperationException("Document tree or properties were modified during measure or arrange.");
     }
 
-    /// <summary>Measures one embedded object while preserving native parent reentrancy rules.</summary>
+    /// <summary>Measures embedded objects during layout and reuses their accepted size during drawing.</summary>
     /// <param name="child">The captured embedded object, if present.</param>
     /// <param name="constraint">Its original content constraint.</param>
     private void MeasureInlineChild(UIElement? child, Size constraint)
     {
-        if (child is null)
+        if (child is null || _inlineFormattingPhase == InlineFormattingPhase.Render)
         {
             return;
         }
@@ -115,6 +115,16 @@ public partial class TextBlock
         {
             _inlineChildLayoutDepth--;
         }
+    }
+
+    /// <summary>Accepts retained child geometry during drawing while layout requires a valid measurement.</summary>
+    /// <param name="range">The captured inline appearance.</param>
+    /// <returns>Whether the child still belongs to the captured container and its phase permits reuse.</returns>
+    private bool IsInlineChildAccepted(InlineLayoutRange range)
+    {
+        return _inlineFormattingPhase == InlineFormattingPhase.Render
+            ? range.Child is null || ReferenceEquals(range.Container?.Child, range.Child)
+            : IsInlineChildCurrent(range);
     }
 
     /// <summary>Arranges one embedded object while preserving native parent reentrancy rules.</summary>

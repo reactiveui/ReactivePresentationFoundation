@@ -102,7 +102,7 @@ public partial class TextBlock
         var currentLineStackingStrategy = LineStackingStrategy;
         var lineHeightChanged = lineHeight.CompareTo(currentLineHeight) != 0;
         if (lineHeightChanged || lineStackingStrategy != currentLineStackingStrategy ||
-            revision != _inlineLayoutRevision || generation != _inlineLayoutGeneration || !ranges.TrueForAll(IsInlineChildCurrent))
+            revision != _inlineLayoutRevision || generation != _inlineLayoutGeneration || !ranges.TrueForAll(IsInlineChildAccepted))
         {
             return false;
         }
