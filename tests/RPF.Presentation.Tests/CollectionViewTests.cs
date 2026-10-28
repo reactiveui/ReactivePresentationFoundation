@@ -125,7 +125,7 @@ public sealed class CollectionViewTests
         await Assert.That(view.Count).IsEqualTo(Two);
     }
 
-    /// <summary>Cancelable navigation and before/after sentinels follow the WPF currency model.</summary>
+    /// <summary>Cancellation returns retained in-view currency; sentinel navigation returns false, as in WPF.</summary>
     /// <returns>The assertion task.</returns>
     [Test]
     public async Task CurrencyNavigationCanBeCanceledAndUsesSentinelPositions()
@@ -134,12 +134,16 @@ public sealed class CollectionViewTests
         var cancel = true;
         view.CurrentChanging += (_, args) => args.Cancel = cancel;
 
-        var rejected = view.MoveCurrentToNext();
+        var remainedInView = view.MoveCurrentToNext();
+        var retainedItem = view.CurrentItem;
+        var retainedPosition = view.CurrentPosition;
         cancel = false;
         var movedAfterLast = view.MoveCurrentToPosition(view.Count);
         var movedBeforeFirst = view.MoveCurrentToPosition(-1);
 
-        await Assert.That(rejected).IsFalse();
+        await Assert.That(remainedInView).IsTrue();
+        await Assert.That(retainedItem).IsEqualTo(FirstName);
+        await Assert.That(retainedPosition).IsEqualTo(0);
         await Assert.That(movedAfterLast).IsFalse();
         await Assert.That(movedBeforeFirst).IsFalse();
         await Assert.That(view.CurrentPosition).IsEqualTo(-1);

@@ -42,22 +42,74 @@ internal sealed partial class CollectionViewLiveSortTree<T>
     /// <remarks>The owner selects the density mode and guards callback lifetime and reentrancy.</remarks>
     internal void RestoreByInsertionSort(Comparison<T> comparison, Action<Occurrence, int, int> raiseMove)
     {
+        _ = TryRestoreByInsertionSort(comparison, static () => true, raiseMove);
+    }
+
+    /// <summary>Restores native dense positions until the owner's generation becomes stale.</summary>
+    /// <param name="comparison">The current value comparison.</param>
+    /// <param name="isCurrent">Whether the source and configuration generations still match the owner.</param>
+    /// <param name="raiseMove">The moved occurrence and its old and new ranks, after tree reinsertion.</param>
+    /// <returns>Whether the complete insertion pass finished with current generations.</returns>
+    /// <remarks>
+    /// Checks lifetime before and after each comparison and move callback, before advancing any
+    /// retained finger. A stale pass returns false with completed native moves retained; it does
+    /// not roll back dirty flags or topology. The owner must rebuild or schedule remaining work.
+    /// Source mutations require the owner to invalidate its generation. This is a synchronous
+    /// reentrancy guard, not synchronization for concurrent mutation. Application exceptions
+    /// from the comparer, lifetime predicate and move callback retain their original identity.
+    /// </remarks>
+    internal bool TryRestoreByInsertionSort(Comparison<T> comparison, Func<bool> isCurrent, Action<Occurrence, int, int> raiseMove)
+    {
         ArgumentNullException.ThrowIfNull(comparison);
+        ArgumentNullException.ThrowIfNull(isCurrent);
         ArgumentNullException.ThrowIfNull(raiseMove);
-        Comparison<Occurrence> compare = (left, right) => comparison(left.Value, right.Value);
-        for (var finger = FingerAt(0); !ReferenceEquals(finger.Block, _sentinel); finger++)
+        var interruption = new OperationCanceledException("The live sort restoration became stale.");
+        Comparison<Occurrence> compare = (left, right) =>
         {
-            var occurrence = finger.Item;
-            occurrence.IsSortDirty = false;
-            var destination = LocateItem(finger, compare);
-            var oldIndex = finger.Index;
-            var newIndex = destination.Index;
-            if (oldIndex != newIndex)
+            VerifyCurrentRestoration(isCurrent, interruption);
+            var result = comparison(left.Value, right.Value);
+            VerifyCurrentRestoration(isCurrent, interruption);
+            return result;
+        };
+
+        try
+        {
+            VerifyCurrentRestoration(isCurrent, interruption);
+            for (var finger = FingerAt(0); !ReferenceEquals(finger.Block, _sentinel); finger++)
             {
-                Reinsert(ref finger, destination);
-                raiseMove(occurrence, oldIndex, newIndex);
+                VerifyCurrentRestoration(isCurrent, interruption);
+                var occurrence = finger.Item;
+                occurrence.IsSortDirty = false;
+                var destination = LocateItem(finger, compare);
+                var oldIndex = finger.Index;
+                var newIndex = destination.Index;
+                if (oldIndex != newIndex)
+                {
+                    Reinsert(ref finger, destination);
+                    raiseMove(occurrence, oldIndex, newIndex);
+                    VerifyCurrentRestoration(isCurrent, interruption);
+                }
             }
+
+            return true;
         }
+        catch (OperationCanceledException exception) when (ReferenceEquals(exception, interruption))
+        {
+            return false;
+        }
+    }
+
+    /// <summary>Abandons retained fingers after an owner generation changes.</summary>
+    /// <param name="isCurrent">The owner's generation validation.</param>
+    /// <param name="interruption">The private invocation signal, distinct from application exceptions.</param>
+    private static void VerifyCurrentRestoration(Func<bool> isCurrent, OperationCanceledException interruption)
+    {
+        if (isCurrent())
+        {
+            return;
+        }
+
+        throw interruption;
     }
 
     /// <summary>Swaps two occurrence slots while updating occurrence block ownership.</summary>

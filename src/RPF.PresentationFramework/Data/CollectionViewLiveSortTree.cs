@@ -93,6 +93,23 @@ internal sealed partial class CollectionViewLiveSortTree<T>
             : -1;
     }
 
+    /// <summary>Finds the native insertion boundary for a new accepted occurrence.</summary>
+    /// <param name="value">The value to insert.</param>
+    /// <param name="comparison">The current value comparison.</param>
+    /// <returns>The insertion rank before adding the occurrence.</returns>
+    /// <remarks>
+    /// The existing sequence must be sorted. This uses native block endpoint and equality rules,
+    /// including the retained topology after sorting, rather than a flattened binary search.
+    /// The search does not attach a handle or consume an occurrence identity. The owner guards
+    /// its comparer against source or configuration changes; application exceptions propagate.
+    /// </remarks>
+    internal int FindInsertionIndex(T value, Comparison<T> comparison)
+    {
+        ArgumentNullException.ThrowIfNull(comparison);
+        var probe = new Occurrence(this, 0, value);
+        return _sentinel.Find(probe, (left, right) => comparison(left.Value, right.Value)).Index;
+    }
+
     /// <summary>Finds a dirty occurrence's native insertion boundary, ignoring other dirty occurrences.</summary>
     /// <param name="occurrence">An attached occurrence.</param>
     /// <param name="comparison">The current value comparison.</param>

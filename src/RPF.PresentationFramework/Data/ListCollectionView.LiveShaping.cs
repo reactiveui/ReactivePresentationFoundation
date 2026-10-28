@@ -108,7 +108,12 @@ public partial class ListCollectionView : ICollectionViewLiveShaping
     public ObservableCollection<string> LiveGroupingProperties => GetLiveProperties(ref _liveGroupingProperties);
 
     /// <inheritdoc/>
-    internal override void OnSourceDetached() => ClearLiveObservers();
+    internal override void OnSourceDetached()
+    {
+        _liveSortTree = null;
+        _liveSortHandles.Clear();
+        ClearLiveObservers();
+    }
 
     /// <summary>Merges the modes requested for each valid explicit path.</summary>
     /// <param name="paths">The merged path dictionary.</param>
@@ -817,6 +822,8 @@ public partial class ListCollectionView : ICollectionViewLiveShaping
             {
                 if (current._liveModes != LiveModes.None)
                 {
+                    current._liveVersion++;
+                    current._liveConfigurationVersion++;
                     current.RebuildLiveConfiguration();
                 }
 

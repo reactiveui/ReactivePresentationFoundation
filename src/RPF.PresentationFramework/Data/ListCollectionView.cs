@@ -10,7 +10,7 @@ using System.Reflection;
 
 namespace System.Windows.Data;
 
-/// <summary>Provides filtering, stable sorting, grouping and currency over an <see cref="IList"/>.</summary>
+/// <summary>Provides filtering, sorting, grouping and currency over an <see cref="IList"/>.</summary>
 /// <remarks>
 /// Live source access uses the owning thread's synchronization registry; projected items need no source lock.
 /// Registered cross-thread changes update an owner-thread shadow before projection and publication.
@@ -241,10 +241,6 @@ public partial class ListCollectionView : CollectionView, IComparer, IEditableCo
     public override int IndexOf(object item) => InternalIndexOf(item);
 
     /// <inheritdoc/>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("Style", "SST1181", Justification = "The canonical WPF contract declares this override on ListCollectionView.")]
-    public override bool MoveCurrentToPosition(int position) => base.MoveCurrentToPosition(position);
-
-    /// <inheritdoc/>
     public override bool PassesFilter(object item) => ActiveFilter?.Invoke(item) != false;
 
     /// <summary>Begins an add transaction using the source item type's public parameterless constructor.</summary>
@@ -438,7 +434,7 @@ public partial class ListCollectionView : CollectionView, IComparer, IEditableCo
             return;
         }
 
-        RebuildProjectionWithDelta();
+        RebuildProjectionWithDelta(item);
     }
 
     /// <summary>Cancels the active edit transaction.</summary>
@@ -744,16 +740,20 @@ public partial class ListCollectionView : CollectionView, IComparer, IEditableCo
             : new Comparer(Culture ?? CultureInfo.CurrentCulture).Compare(left, right);
     }
 
-    /// <summary>Creates the filtered and stably sorted occurrence projection.</summary>
+    /// <summary>Creates the filtered and sorted occurrence projection.</summary>
     /// <param name="preserveGroupOrder">Whether surviving groups retain their established order.</param>
+    /// <param name="preserveLiveSort">Whether native live sort blocks survive this incremental change.</param>
+    /// <param name="editedItem">The committed edit whose occurrences must be repositioned.</param>
     /// <returns>The projected occurrences.</returns>
-    private List<CollectionViewProjection.Entry> CreateProjection(bool preserveGroupOrder = false)
+    private List<CollectionViewProjection.Entry> CreateProjection(bool preserveGroupOrder = false, bool preserveLiveSort = false, object editedItem = null)
     {
         for (var pass = 0; pass < MaximumSourceProjectionPasses; pass++)
         {
             var version = _projection.Version;
-            var entries = CreateProjectionCore(preserveGroupOrder);
-            if (IsSourceVersionCurrent(version) || IsSourceDetached)
+            var liveVersion = _liveVersion;
+            var configurationVersion = _liveConfigurationVersion;
+            var entries = CreateProjectionCore(preserveGroupOrder, preserveLiveSort, editedItem);
+            if (!IsSourceVersionCurrent(version) || (liveVersion == _liveVersion && configurationVersion == _liveConfigurationVersion))
             {
                 return entries;
             }
@@ -764,9 +764,14 @@ public partial class ListCollectionView : CollectionView, IComparer, IEditableCo
 
     /// <summary>Builds one proposal from a detached occurrence snapshot across application callbacks.</summary>
     /// <param name="preserveGroupOrder">Whether surviving groups retain their previous order.</param>
+    /// <param name="preserveLiveSort">Whether the native accepted blocks survive this proposal.</param>
+    /// <param name="editedItem">The item explicitly committed by the current edit transaction.</param>
     /// <returns>The proposed ordered source occurrences.</returns>
-    private List<CollectionViewProjection.Entry> CreateProjectionCore(bool preserveGroupOrder)
+    private List<CollectionViewProjection.Entry> CreateProjectionCore(bool preserveGroupOrder, bool preserveLiveSort, object editedItem)
     {
+        var version = _projection.Version;
+        var liveVersion = _liveVersion;
+        var configurationVersion = _liveConfigurationVersion;
         var projected = new List<CollectionViewProjection.Entry>();
         foreach (var entry in new List<CollectionViewProjection.Entry>(_projection.SourceEntries))
         {
@@ -781,19 +786,22 @@ public partial class ListCollectionView : CollectionView, IComparer, IEditableCo
             }
         }
 
-        if (Comparer is not null)
+        if (!IsProjectionProposalCurrent(version, liveVersion, configurationVersion))
         {
-            var sourcePositions = new Dictionary<long, int>(projected.Count);
-            for (var index = 0; index < projected.Count; index++)
-            {
-                sourcePositions.Add(projected[index].Identity, index);
-            }
+            return projected;
+        }
 
-            projected.Sort((left, right) =>
-            {
-                var comparison = Compare(left.Item, right.Item);
-                return comparison != 0 ? comparison : sourcePositions[left.Identity].CompareTo(sourcePositions[right.Identity]);
-            });
+        projected = CreateSortedProjection(projected, preserveLiveSort, editedItem);
+
+        if (!IsProjectionProposalCurrent(version, liveVersion, configurationVersion))
+        {
+            return projected;
+        }
+
+        if (!UsesLiveSortTree)
+        {
+            _liveSortTree = null;
+            _liveSortHandles.Clear();
         }
 
         projected = _grouping.Build(projected, Culture, preserveGroupOrder);
@@ -818,11 +826,12 @@ public partial class ListCollectionView : CollectionView, IComparer, IEditableCo
     }
 
     /// <summary>Rebuilds the projection and publishes its narrowest collection delta.</summary>
-    private void RebuildProjectionWithDelta()
+    /// <param name="editedItem">The item explicitly committed by the current edit transaction.</param>
+    private void RebuildProjectionWithDelta(object editedItem = null)
     {
         var version = _projection.Version;
         var oldEntries = _viewEntries;
-        var newEntries = CreateProjection();
+        var newEntries = CreateProjection(preserveLiveSort: true, editedItem: editedItem);
         if (!IsSourceVersionCurrent(version))
         {
             return;
@@ -1283,6 +1292,11 @@ public partial class ListCollectionView : CollectionView, IComparer, IEditableCo
             refreshCurrency,
             () =>
             {
+                if (Groups is null)
+                {
+                    AcceptLiveSortMembership(newEntries);
+                }
+
                 _viewEntries = newEntries;
                 _viewItems = newItems;
             },

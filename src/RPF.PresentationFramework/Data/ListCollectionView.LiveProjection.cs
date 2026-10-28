@@ -13,12 +13,6 @@ public partial class ListCollectionView
     /// <summary>The dirty occurrence ratio that selects dense restoration.</summary>
     private const double DenseLiveSortThreshold = 0.8;
 
-    /// <summary>The WPF local-search range size that switches to a linear scan.</summary>
-    private const int LiveSortLinearSearchThreshold = 3;
-
-    /// <summary>The divisor used to bisect a local-search range.</summary>
-    private const int LiveSortSearchMidpointDivisor = 2;
-
     /// <summary>Tracks an expected synchronous grouped pending-item removal.</summary>
     private LiveGroupCancellation? _liveGroupCancellation;
 
@@ -103,8 +97,14 @@ public partial class ListCollectionView
     /// <param name="version">The source generation after applying the notification.</param>
     private void PublishSourceChange(NotifyCollectionChangedEventArgs args, long version)
     {
+        if (TryPublishSortedSourceMove(args, version))
+        {
+            return;
+        }
+
         var oldEntries = _viewEntries;
-        var newEntries = CreateProjection(args.Action != NotifyCollectionChangedAction.Reset);
+        var incremental = args.Action != NotifyCollectionChangedAction.Reset;
+        var newEntries = CreateProjection(incremental, incremental);
         if (!IsSourceVersionCurrent(version))
         {
             return;
@@ -570,7 +570,7 @@ public partial class ListCollectionView
         var liveVersion = _liveVersion;
         foreach (var entry in new List<CollectionViewProjection.Entry>(_projection.SourceEntries))
         {
-            if (!ReferenceEquals(entry.Item, item) || entry.Identity == _newItemIdentity)
+            if (!ReferenceEquals(entry.Item, item) || (IsAddingNew && entry.Identity == _newItemIdentity))
             {
                 continue;
             }
@@ -684,6 +684,12 @@ public partial class ListCollectionView
         IReadOnlyList<CollectionViewProjection.Entry>? ordering = null)
     {
         var state = new LiveGroupPublication();
+        if (version != _projection.Version || liveVersion != _liveVersion)
+        {
+            return false;
+        }
+
+        AcceptLiveSortMembership(backbone);
         return _grouping.ApplyLiveGrouping(
             plan,
             backbone,
@@ -853,7 +859,18 @@ public partial class ListCollectionView
         var liveVersion = _liveVersion;
         var previousRestoration = _liveSortRestoration;
         var dense = (double)pending.Count / (sortableCount + 1) >= DenseLiveSortThreshold;
-        _liveSortRestoration = new(entries, pending, liveVersion, !dense);
+        var tree = _liveSortTree;
+        if (tree is null)
+        {
+            return true;
+        }
+
+        foreach (var handle in _liveSortHandles.Values)
+        {
+            handle.IsSortDirty = pending.Contains(handle.Value.Identity);
+        }
+
+        _liveSortRestoration = new(entries, pending, liveVersion, !dense, tree);
         try
         {
             return dense
@@ -871,7 +888,8 @@ public partial class ListCollectionView
     /// <param name="liveVersion">The live generation before restoration.</param>
     /// <returns>Whether the sort proposal remains current.</returns>
     private bool IsLiveSortCurrent(long version, long liveVersion) =>
-        version == _projection.Version && (_liveSortRestoration?.LiveVersion ?? liveVersion) == _liveVersion;
+        version == _projection.Version && (_liveSortRestoration?.LiveVersion ?? liveVersion) == _liveVersion
+        && (_liveSortRestoration is null || ReferenceEquals(_liveSortRestoration.Tree, _liveSortTree));
 
     /// <summary>Counts occurrences whose order is controlled by the live comparer.</summary>
     /// <param name="entries">The accepted occurrence order being restored.</param>
@@ -921,37 +939,17 @@ public partial class ListCollectionView
     /// <returns>Whether callbacks preserved the batch generation.</returns>
     private bool RestoreDenseLiveSort(List<CollectionViewProjection.Entry> entries, long version, long liveVersion)
     {
-        for (var index = 0; index < entries.Count; index++)
-        {
-            if (!IsLiveSortable(entries[index]))
+        var tree = _liveSortTree!;
+        var current = true;
+        return tree.TryRestoreByInsertionSort(
+            (left, right) => Compare(left.Item, right.Item),
+            () => current && IsLiveSortCurrent(version, liveVersion),
+            (occurrence, oldIndex, newIndex) =>
             {
-                continue;
-            }
-
-            _ = _liveSortRestoration?.Pending.Remove(entries[index].Identity);
-            var target = FindDenseLiveSortPosition(entries, index);
-            if (!IsLiveSortCurrent(version, liveVersion) || !MoveLiveSortOccurrence(entries, index, target, version, liveVersion))
-            {
-                return false;
-            }
-        }
-
-        return true;
-    }
-
-    /// <summary>Finds the insertion-sort position of one occurrence.</summary>
-    /// <param name="entries">The accepted occurrence order being restored.</param>
-    /// <param name="index">The occurrence to restore.</param>
-    /// <returns>The final index after removal.</returns>
-    private int FindDenseLiveSortPosition(List<CollectionViewProjection.Entry> entries, int index)
-    {
-        var target = index;
-        while (target > 0 && IsLiveSortable(entries[target - 1]) && Compare(entries[index].Item, entries[target - 1].Item) < 0)
-        {
-            target--;
-        }
-
-        return target;
+                _ = _liveSortRestoration?.Pending.Remove(occurrence.Value.Identity);
+                var offset = LiveSortOffset;
+                current = MoveLiveSortOccurrence(entries, oldIndex + offset, newIndex + offset, version, liveVersion);
+            });
     }
 
     /// <summary>Restores sparse dirty occurrences while skipping pending keys.</summary>
@@ -963,22 +961,59 @@ public partial class ListCollectionView
     /// <returns>Whether callbacks preserved the batch generation.</returns>
     private bool RestoreSparseLiveSort(List<CollectionViewProjection.Entry> entries, List<long> identities, HashSet<long> pending, long version, long liveVersion)
     {
+        var tree = _liveSortTree!;
         foreach (var identity in identities)
         {
             _ = pending.Remove(identity);
-            var index = entries.FindIndex(entry => entry.Identity == identity);
-            if (index < 0)
+            if (!_liveSortHandles.TryGetValue(identity, out var occurrence))
             {
                 continue;
             }
 
-            var target = FindLiveSortPosition(entries, index, pending);
+            occurrence.IsSortDirty = false;
+            int index;
+            int target;
+            var interruption = new OperationCanceledException();
+            try
+            {
+                tree.FindPosition(
+                    occurrence,
+                    (left, right) =>
+                    {
+                        if (!IsLiveSortCurrent(version, liveVersion))
+                        {
+                            throw interruption;
+                        }
+
+                        var comparison = Compare(left.Item, right.Item);
+                        return IsLiveSortCurrent(version, liveVersion) ? comparison : throw interruption;
+                    },
+                    out index,
+                    out target);
+            }
+            catch (OperationCanceledException exception) when (ReferenceEquals(exception, interruption))
+            {
+                return false;
+            }
+
+            if (target == index)
+            {
+                continue;
+            }
+
             if (target > index)
             {
                 target--;
             }
 
-            if (!IsLiveSortCurrent(version, liveVersion) || !MoveLiveSortOccurrence(entries, index, target, version, liveVersion))
+            if (!IsLiveSortCurrent(version, liveVersion))
+            {
+                return false;
+            }
+
+            tree.Move(index, target);
+            var offset = LiveSortOffset;
+            if (!MoveLiveSortOccurrence(entries, index + offset, target + offset, version, liveVersion))
             {
                 return false;
             }
@@ -1070,7 +1105,7 @@ public partial class ListCollectionView
 
         try
         {
-            PublishEntries(oldEntries, next, new(NotifyCollectionChangedAction.Move, entry.Item, newIndex, oldIndex));
+            PublishSortedMoveEntries(oldEntries, next, new(NotifyCollectionChangedAction.Move, entry.Item, newIndex, oldIndex), version);
             ThrowIfLiveSortCollectionChanged(restoration);
         }
         finally
@@ -1120,101 +1155,10 @@ public partial class ListCollectionView
         OnCollectionChanged(new(NotifyCollectionChangedAction.Move, entry.Item, step.NewFlatIndex + offset, step.OldFlatIndex + offset));
     }
 
-    /// <summary>Finds a sparse insertion boundary using only clean occurrence keys.</summary>
-    /// <param name="entries">The accepted occurrence order being restored.</param>
-    /// <param name="index">The occurrence being restored.</param>
-    /// <param name="pending">Occurrences whose final position is still unknown.</param>
-    /// <returns>The insertion boundary before removing the moving occurrence.</returns>
-    private int FindLiveSortPosition(List<CollectionViewProjection.Entry> entries, int index, HashSet<long> pending)
-    {
-        var (first, last, left, right) = FindLiveSortNeighbors(entries, index, pending);
-        var item = entries[index].Item;
-        if (left >= 0 && Compare(item, entries[left].Item) < 0)
-        {
-            return Compare(item, entries[first].Item) >= 0 ? SearchLiveSortRange(entries, item, first + 1, left, pending) : first;
-        }
-
-        if (right < entries.Count && Compare(item, entries[right].Item) > 0)
-        {
-            return Compare(item, entries[last].Item) <= 0 ? SearchLiveSortRange(entries, item, right + 1, last, pending) : last + 1;
-        }
-
-        return index;
-    }
-
-    /// <summary>Finds clean occurrence boundaries around the moving item.</summary>
-    /// <param name="entries">The current occurrence snapshot.</param>
-    /// <param name="index">The moving occurrence index.</param>
-    /// <param name="pending">The dirty occurrences to skip.</param>
-    /// <returns>The outer and adjacent clean boundaries.</returns>
-    private (int First, int Last, int Left, int Right) FindLiveSortNeighbors(List<CollectionViewProjection.Entry> entries, int index, HashSet<long> pending)
-    {
-        var first = -1;
-        var last = -1;
-        var left = -1;
-        var right = entries.Count;
-        for (var k = 0; k < entries.Count; k++)
-        {
-            if (k == index || !IsLiveSortable(entries[k]) || pending.Contains(entries[k].Identity))
-            {
-                continue;
-            }
-
-            first = first < 0 ? k : first;
-            last = k;
-            if (k < index)
-            {
-                left = k;
-            }
-            else if (right == entries.Count)
-            {
-                right = k;
-            }
-        }
-
-        return (first, last, left, right);
-    }
-
-    /// <summary>Searches a clean-key range with WPF's local equal-key boundary rules.</summary>
-    /// <param name="entries">The immutable proposal snapshot.</param>
-    /// <param name="item">The restored item.</param>
-    /// <param name="left">The inclusive lower bound.</param>
-    /// <param name="right">The exclusive upper bound.</param>
-    /// <param name="pending">The dirty occurrences to skip.</param>
-    /// <returns>The insertion boundary.</returns>
-    private int SearchLiveSortRange(List<CollectionViewProjection.Entry> entries, object? item, int left, int right, HashSet<long> pending)
-    {
-        while (right - left > LiveSortLinearSearchThreshold)
-        {
-            var mid = (left + right) / LiveSortSearchMidpointDivisor;
-            var clean = mid;
-            while (clean >= left && pending.Contains(entries[clean].Identity))
-            {
-                clean--;
-            }
-
-            if (clean < left || Compare(entries[clean].Item, item) <= 0)
-            {
-                left = mid + 1;
-            }
-            else
-            {
-                right = clean;
-            }
-        }
-
-        while (left < right && (pending.Contains(entries[left].Identity) || Compare(item, entries[left].Item) > 0))
-        {
-            left++;
-        }
-
-        return left;
-    }
-
     /// <summary>Identifies regular entries whose order is controlled by the comparer.</summary>
     /// <param name="entry">The projected occurrence.</param>
     /// <returns>Whether the entry participates in sorting.</returns>
-    private bool IsLiveSortable(CollectionViewProjection.Entry entry) => entry.Identity != PlaceholderIdentity && entry.Identity != _newItemIdentity;
+    private bool IsLiveSortable(CollectionViewProjection.Entry entry) => entry.Identity != PlaceholderIdentity && (!IsAddingNew || entry.Identity != _newItemIdentity);
 
     /// <summary>Adds or removes dirty occurrences according to the active filter without re-sorting existing items.</summary>
     /// <param name="item">The source item whose filtering path changed.</param>
@@ -1224,7 +1168,7 @@ public partial class ListCollectionView
         var liveVersion = _liveVersion;
         foreach (var entry in new List<CollectionViewProjection.Entry>(_projection.SourceEntries))
         {
-            if (!ReferenceEquals(entry.Item, item) || entry.Identity == _newItemIdentity)
+            if (!ReferenceEquals(entry.Item, item) || (IsAddingNew && entry.Identity == _newItemIdentity))
             {
                 continue;
             }
@@ -1297,12 +1241,17 @@ public partial class ListCollectionView
     /// <returns>The insertion index.</returns>
     private int FindLiveInsertionIndex(List<CollectionViewProjection.Entry> entries, CollectionViewProjection.Entry entry, HashSet<long>? settled = null)
     {
+        if (settled is null && FindLiveTreeInsertionIndex(entries, entry) is { } nativeIndex)
+        {
+            return nativeIndex;
+        }
+
         var index = 0;
         var sourcePosition = FindSourceOccurrence(entry.Identity);
         while (index < entries.Count)
         {
             var other = entries[index];
-            if (other.Identity == PlaceholderIdentity || other.Identity == _newItemIdentity)
+            if (!IsLiveSortable(other))
             {
                 if (index == 0 && NewItemPlaceholderPosition == NewItemPlaceholderPosition.AtBeginning)
                 {
@@ -1346,8 +1295,17 @@ public partial class ListCollectionView
     /// <param name="pending">The occurrences not yet restored.</param>
     /// <param name="liveVersion">The last accepted live generation.</param>
     /// <param name="enumeratingDirty">Whether sparse restoration enumerates the dirty occurrence list.</param>
-    private sealed class LiveSortRestoration(List<CollectionViewProjection.Entry> entries, HashSet<long> pending, long liveVersion, bool enumeratingDirty)
+    /// <param name="tree">The native tree owned by this restoration.</param>
+    private sealed class LiveSortRestoration(
+        List<CollectionViewProjection.Entry> entries,
+        HashSet<long> pending,
+        long liveVersion,
+        bool enumeratingDirty,
+        CollectionViewLiveSortTree<CollectionViewProjection.Entry> tree)
     {
+        /// <summary>Gets the exact native tree owned by this restoration.</summary>
+        internal CollectionViewLiveSortTree<CollectionViewProjection.Entry> Tree { get; } = tree;
+
         /// <summary>Gets the accepted occurrences, including repeated source references.</summary>
         internal List<CollectionViewProjection.Entry> Entries { get; } = entries;
 
