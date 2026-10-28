@@ -4,7 +4,8 @@
     "github-central-task-locking",
     "binding-source-transfer-dirty-phases",
     "freezable-frozen-current-binding",
-    "framework-language-api-metadata"
+    "framework-language-api-metadata",
+    "textblock-inline-parent-publication"
   ],
   "coordination": {
     "version": 1,
@@ -1324,6 +1325,23 @@
       "acceptanceCriteria": [
         "Reconcile the existing local draft and concurrent ContentElement work with its owner before unblocking this task.",
         "Match WPF event bubbling, foreign-thread behavior and failure state, with native-backed TUnit tests on Windows and Linux."
+      ],
+      "claim": null
+    },
+    {
+      "id": "textblock-inline-parent-publication",
+      "priority": 1,
+      "status": "ready",
+      "title": "Match WPF inline insertion parent publication",
+      "source": "Native TextBlock empty-run reentry characterization 2026-10-28",
+      "dependsOn": [],
+      "scopes": [
+        "src/RPF.PresentationFramework/Documents/TextElementCollection.cs",
+        "tests/RPF.Presentation.Tests/TextBlockInlineParentPublicationParity"
+      ],
+      "acceptanceCriteria": [
+        "Characterize and match native WPF physical insertion and logical-parent publication order for plain TextBlock Run and Span additions, including callbacks, failure state and reentry.",
+        "Verify focused and affected TUnit suites on local Windows and Linux, preserve existing semantics and record evidence and remaining limits."
       ],
       "claim": null
     }
