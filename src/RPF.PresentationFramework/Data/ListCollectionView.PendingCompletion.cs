@@ -315,9 +315,8 @@ public partial class ListCollectionView
 
     /// <summary>Publishes a new source item admitted during an outer pending completion callback.</summary>
     /// <param name="args">The callback's source addition.</param>
-    /// <param name="version">The owning source generation.</param>
     /// <param name="special">Whether a nested AddNew transaction created the source item.</param>
-    private void PublishPendingCompletionAddition(NotifyCollectionChangedEventArgs args, long version, bool special)
+    private void PublishPendingCompletionAddition(NotifyCollectionChangedEventArgs args, bool special)
     {
         var appearance = special ? _projection.SourceEntries[args.NewStartingIndex] : null;
         OnPropertyChanged(new(nameof(CanAddNew)));
@@ -328,7 +327,10 @@ public partial class ListCollectionView
         }
 
         ValidatePendingCompletionAddition(args);
-        var state = new SortedSourceMoveState(this, version);
+
+        // Native validates the original coordinate after constructor callbacks, then
+        // continues against the local list those callbacks have already changed.
+        var state = new SortedSourceMoveState(this, _projection.Version);
         var entry = _projection.SourceEntries[args.NewStartingIndex];
         if (!PassesFilter(entry.Item) || !state.IsCurrent())
         {

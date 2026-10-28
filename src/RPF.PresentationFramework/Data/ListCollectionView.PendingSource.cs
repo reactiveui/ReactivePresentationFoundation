@@ -118,7 +118,7 @@ public partial class ListCollectionView
     {
         if (_pendingCompletion?.Ending == true && mutation is not null && args.Action == NotifyCollectionChangedAction.Add)
         {
-            PublishPendingCompletionAddition(args, version, mutation.IsSpecialAddition);
+            PublishPendingCompletionAddition(args, mutation.IsSpecialAddition);
             return true;
         }
 
