@@ -7,6 +7,11 @@ namespace System.Windows.Documents;
 [TextElementEditingBehavior(IsMergeable = false, IsTypographicOnly = false)]
 public partial class Hyperlink : Span
 {
+    /// <summary>Identifies the bubbling navigation request event.</summary>
+#nullable disable annotations
+    public static readonly RoutedEvent RequestNavigateEvent = EventManager.RegisterRoutedEvent(nameof(RequestNavigate), RoutingStrategy.Bubble, typeof(RequestNavigateEventHandler), typeof(Hyperlink));
+#nullable restore annotations
+
     /// <summary>Identifies the navigation destination.</summary>
     public static readonly DependencyProperty NavigateUriProperty = DependencyProperty.Register(nameof(NavigateUri), typeof(Uri), typeof(Hyperlink));
 
@@ -51,6 +56,17 @@ public partial class Hyperlink : Span
     public Hyperlink(TextPointer start, TextPointer end) => InitializeRange(start, end);
 #nullable restore annotations
 
+    /// <summary>Occurs when navigation is requested.</summary>
+#nullable disable annotations
+    [SuppressMessage("Design", "RCS1159", Justification = "RequestNavigateEventHandler is the canonical WPF event type.")]
+    [SuppressMessage("Design", "SST2304", Justification = "RequestNavigateEventHandler is the canonical WPF event type.")]
+    public event RequestNavigateEventHandler RequestNavigate
+    {
+        add => AddHandler(RequestNavigateEvent, value);
+        remove => RemoveHandler(RequestNavigateEvent, value);
+    }
+#nullable restore annotations
+
     /// <summary>Gets or sets the destination.</summary>
     public Uri? NavigateUri { get => (Uri?)GetValue(NavigateUriProperty); set => SetValue(NavigateUriProperty, value); }
 
@@ -70,7 +86,7 @@ public partial class Hyperlink : Span
             return;
         }
 
-        RequestNavigate?.Invoke(this, new(uri, TargetName));
+        RaiseEvent(new RequestNavigateEventArgs(uri, TargetName));
     }
 
     /// <summary>Copies navigation metadata and subscriptions to an editor snapshot.</summary>
@@ -83,7 +99,7 @@ public partial class Hyperlink : Span
             target.TargetName = TargetName;
         }
 
-        target.RequestNavigate = RequestNavigate;
+        CopyInstanceHandlersTo(RequestNavigateEvent, target);
     }
 
     /// <inheritdoc/>

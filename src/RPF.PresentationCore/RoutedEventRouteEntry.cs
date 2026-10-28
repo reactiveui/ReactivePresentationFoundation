@@ -97,7 +97,7 @@ internal readonly record struct RoutedEventRouteEntry
         }
 
         return current is ContentElement content
-            ? ContentOperations.GetParent(content)
+            ? ContentOperations.GetParent(content) ?? content.GetRoutedEventParent()
             : ((UIElement)current).VisualParent as UIElement;
     }
 
@@ -113,7 +113,7 @@ internal readonly record struct RoutedEventRouteEntry
     private static DependencyObject? GetLogicalFocusParent(DependencyObject current)
     {
         DependencyObject? parent = current is ContentElement content
-            ? ContentOperations.GetParent(content) ?? Media.Visual.GetParentContext(current)
+            ? ContentOperations.GetParent(content) ?? Media.Visual.GetParentContext(current) ?? content.GetRoutedEventParent()
             : Media.Visual.GetParentContext(current);
         var visited = new HashSet<DependencyObject>(ReferenceEqualityComparer.Instance);
         while (parent is not null && parent is not ContentElement and not UIElement)

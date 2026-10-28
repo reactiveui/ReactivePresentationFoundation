@@ -36,6 +36,9 @@ public partial class FlowDocument : TextElement
     /// <summary>Counts property mutations whose observers may read intermediate content.</summary>
     private int _activeMutations;
 
+    /// <summary>Stores the editor supplying inherited formatting.</summary>
+    private DependencyObject? _formattingOwner;
+
     /// <summary>Initializes a new instance of the <see cref = "FlowDocument"/> class.</summary>
     public FlowDocument()
     {
@@ -74,22 +77,23 @@ public partial class FlowDocument : TextElement
     /// <summary>Gets whether property mutation callbacks may still change the document.</summary>
     internal bool HasActiveMutation => _activeMutations != 0;
 
+    /// <summary>Gets or sets the editor reserving this document independently of logical ownership.</summary>
+    internal RichTextBox? EditorOwner { get; set; }
+
     /// <summary>Gets or sets the editor supplying inherited formatting.</summary>
     internal DependencyObject? FormattingOwner
     {
-        get;
+        get => _formattingOwner;
         set
         {
             VerifyAccess();
-            if (ReferenceEquals(field, value))
+            if (ReferenceEquals(_formattingOwner, value))
             {
                 return;
             }
 
-            field = value;
-            var refreshContext = Parent is null;
-            var version = refreshContext ? AdvanceContentContextVersion() : LogicalParentVersion;
-            RefreshFormattingOwnerContext(refreshContext, version);
+            SetFormattingOwnerWithoutNotification(value);
+            PublishFormattingOwnerChange();
         }
     }
 
@@ -182,6 +186,27 @@ public partial class FlowDocument : TextElement
 
         return clone;
     }
+
+    /// <summary>Commits the formatting source before editor ownership callbacks run.</summary>
+    /// <param name="owner">The new formatting source.</param>
+    internal void SetFormattingOwnerWithoutNotification(DependencyObject? owner)
+    {
+        VerifyAccess();
+        _formattingOwner = owner;
+    }
+
+    /// <summary>Publishes the previously committed formatting source.</summary>
+    internal void PublishFormattingOwnerChange()
+    {
+        var refreshContext = Parent is null;
+        var version = refreshContext ? AdvanceContentContextVersion() : LogicalParentVersion;
+        RefreshFormattingOwnerContext(refreshContext, version);
+    }
+
+    /// <summary>Gets the editor route target without making it a logical parent.</summary>
+    /// <returns>The explicit logical parent, or the editor hosting an otherwise unparented document.</returns>
+    internal override DependencyObject? GetRoutedEventParent() =>
+        Parent is not null ? base.GetRoutedEventParent() : FormattingOwner as RichTextBox;
 
     /// <summary>Provides NotifyDocumentChanged.</summary>
     internal void NotifyDocumentChanged()

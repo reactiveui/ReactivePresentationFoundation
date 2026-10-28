@@ -3,8 +3,6 @@ namespace System.Windows.Documents
 
 public partial class Hyperlink
 {
-    /// <summary>Occurs when navigation is requested.</summary>
-    public event Navigation.RequestNavigateEventHandler? RequestNavigate;
 }
 
 }
