@@ -273,11 +273,11 @@
         "schema/browser-base-api.cs.template"
       ],
       "lastCheckpoint": {
-        "commit": "643aa4f0f722b2318fd60c8b6f58f59ea0a23421",
-        "summary": "Match dependency-property wrong-type validation and thread access ordering.",
-        "tests": "Strict Release WindowsBase and Presentation builds net10/net11 zero warnings/errors with uncommitted Block alignment also present. WindowsBase 1115/1115 each on final runs; initial concurrent net10 run had one ancestor contribution failure that passed in isolation and full repeat. Native wrong-type fixture 16/16 each. Integrated full Presentation 7512 passed, one native-dialog skip and one Windows symbolic-link privilege failure each. MTP coverage inspected; unexercised branches remain.",
-        "nextActions": "Complete Block text-alignment API and metadata. Continue attached-child layout queue, RenderSize timing, Panel/Border subproperty metadata and broader RichTextBox scheduling; audit remaining WPF API parity. Do not infer complete WPF or AOT parity.",
-        "recordedUtc": "2026-10-28T05:48:53.7820483\u002B00:00",
+        "commit": "30400b1441fd61573597afb1ba092ba713bd9282",
+        "summary": "Add WPF Block text-alignment attached accessors, inheritance and validation.",
+        "tests": "Strict Release Presentation net10/net11 zero warnings/errors; alignment/TextBlock TUnit 884/884 each and native alignment fixture 19/19 each. Integrated full Presentation 7512 passed, one native-dialog skip and one Windows symbolic-link privilege failure each. MTP reports no missed coverage for Block.AttachedAlignment.cs.",
+        "nextActions": "Finish attached-child layout queue, RenderSize timing, Panel/Border subproperty metadata and broader RichTextBox scheduling; audit remaining WPF API parity. Do not infer complete WPF or AOT parity.",
+        "recordedUtc": "2026-10-28T05:49:44.4175903\u002B00:00",
         "owner": "codex-live346-20261027"
       }
     },
