@@ -40,6 +40,87 @@ public partial class TextRange
             next.GetType() == typeof(Run) && next.EditingSplitChild is null ? next : null;
     }
 
+    /// <summary>Finds the retained run in the bounded plain hosted span deletion case.</summary>
+    /// <param name="run">The first run whose complete text is selected.</param>
+    /// <returns>The second plain run, or null for an uncharacterized topology.</returns>
+    private static Run? GetTextBlockSpanFollowingRun(Run run)
+    {
+        if (!IsPlainTextBlockRun(run) || GetPlainTextBlockRunSpan(run) is not { } span)
+        {
+            return null;
+        }
+
+        var inlines = span.Inlines;
+        return inlines.Count == 2 && ReferenceEquals(inlines[0], run) && inlines[1] is Run next &&
+            IsPlainTextBlockRun(next) && ReferenceEquals(next.Parent, span) && ReferenceEquals(next.PhysicalParent, span)
+            ? next
+            : null;
+    }
+
+    /// <summary>Checks a physical run without transient editing shells or local formatting.</summary>
+    /// <param name="run">The run to inspect.</param>
+    /// <returns>Whether the run belongs to the plain hosted cohort.</returns>
+    private static bool IsPlainTextBlockRun(Run run)
+        => run.GetType() == typeof(Run) && run.EditingSplitChild is null && !run.IsHostedEditingShellExtracted &&
+            HasPlainTextBlockInlineValues(run);
+
+    /// <summary>Finds a plain span that is the inline host's only physical root.</summary>
+    /// <param name="run">The first physical child.</param>
+    /// <returns>The plain root span, or null for a different owner.</returns>
+    private static Span? GetPlainTextBlockRunSpan(Run run)
+    {
+        if (run.Parent is not Span span || span.GetType() != typeof(Span) ||
+            !ReferenceEquals(run.PhysicalParent, span) || span.Parent is not TextBlock block ||
+            !ReferenceEquals(span.PhysicalParent, block) || !HasPlainTextBlockInlineValues(span))
+        {
+            return null;
+        }
+
+        var inlines = block.Inlines;
+        return inlines.Count == 1 && ReferenceEquals(inlines[0], span)
+            ? span
+            : null;
+    }
+
+    /// <summary>Captures a root sibling only for empty replacement through the run's end.</summary>
+    /// <param name="run">The selected run.</param>
+    /// <param name="offset">The first selected character.</param>
+    /// <param name="removed">The selected character count.</param>
+    /// <param name="text">The replacement text.</param>
+    /// <returns>The next root run, when its boundary may be removed.</returns>
+    private static Run? GetTextBlockDeletionFollowingRun(Run run, int offset, int removed, string text)
+        => text.Length == 0 && removed != 0 && offset + removed == run.PhysicalText.Length
+            ? GetTextBlockFollowingRun(run)
+            : null;
+
+    /// <summary>Captures a span sibling only for empty replacement of the whole selected run.</summary>
+    /// <param name="run">The selected run.</param>
+    /// <param name="offset">The first selected character.</param>
+    /// <param name="removed">The selected character count.</param>
+    /// <param name="text">The replacement text.</param>
+    /// <returns>The next span child, when its preceding shell may be removed.</returns>
+    private static Run? GetTextBlockSpanDeletionFollowingRun(Run run, int offset, int removed, string text)
+        => text.Length == 0 && removed != 0 && offset == 0 && removed == run.PhysicalText.Length
+            ? GetTextBlockSpanFollowingRun(run)
+            : null;
+
+    /// <summary>Restricts the characterized hosted span cohort to unformatted local content.</summary>
+    /// <param name="inline">The inline to inspect.</param>
+    /// <returns>Whether only the run's text has a local value.</returns>
+    private static bool HasPlainTextBlockInlineValues(Inline inline)
+    {
+        var values = inline.GetLocalValueEnumerator();
+        while (values.MoveNext())
+        {
+            if (values.Current.Property != Run.TextProperty)
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
     /// <summary>Replaces a selection contained in one hosted physical run.</summary>
     /// <param name="text">The unmodified replacement text.</param>
     /// <returns>Whether the hosted selection was handled.</returns>
@@ -148,9 +229,8 @@ public partial class TextRange
     private void ReplaceTextBlockRunCore(TextContainer container, Run run, int offset, int removed, string text)
     {
         var deletionStart = _start;
-        var adjacent = text.Length == 0 && removed != 0 && offset + removed == run.PhysicalText.Length
-            ? GetTextBlockFollowingRun(run)
-            : null;
+        var adjacent = GetTextBlockDeletionFollowingRun(run, offset, removed, text);
+        var spanAdjacent = GetTextBlockSpanDeletionFollowingRun(run, offset, removed, text);
 
         // Native hosted replacements publish removal before insertion. The old
         // range endpoints remain independent live positions through both phases.
@@ -160,6 +240,11 @@ public partial class TextRange
         }
 
         VerifyTextBlockRunOwner(container, run);
+
+        if (TryFinishTextBlockSpanDeletion(container, run, spanAdjacent))
+        {
+            return;
+        }
 
         if (adjacent is not null && TryFinishTextBlockAdjacentDeletion(container, run, adjacent, offset, deletionStart))
         {
@@ -182,6 +267,30 @@ public partial class TextRange
             ? _start
             : TextPointer.CreateSymbol(container, _start.SymbolOffset + text.Length);
         _normalizedGeneration = container.Generation;
+    }
+
+    /// <summary>Removes a verified empty first run while retaining its plain span and sibling.</summary>
+    /// <param name="container">The original inline container.</param>
+    /// <param name="run">The selected original run.</param>
+    /// <param name="adjacent">The following span child captured before deletion callbacks.</param>
+    /// <returns>Whether the physical boundary remained eligible.</returns>
+    private bool TryFinishTextBlockSpanDeletion(TextContainer container, Run run, Run? adjacent)
+    {
+        if (adjacent is null || run.PhysicalText.Length != 0 ||
+            !ReferenceEquals(GetTextBlockSpanFollowingRun(run), adjacent))
+        {
+            return false;
+        }
+
+        // Removing the empty shell synchronizes saved anchors before its
+        // host callback. Live range normalization then enters the retained
+        // run even when that callback throws and the edit stops here.
+        _ = ((Span)run.Parent!).Inlines.Remove(run);
+        VerifyTextBlockRunOwner(container, adjacent);
+        _start = TextPointer.CreateSymbol(container, adjacent.ContentStart.SymbolOffset, LogicalDirection.Backward);
+        _end = _start;
+        _normalizedGeneration = container.Generation;
+        return true;
     }
 
     /// <summary>Finishes deletion at a verified adjacent hosted run boundary.</summary>
