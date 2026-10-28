@@ -8,7 +8,7 @@
     "claims": {
       "textblock-inline-formatting": {
         "owner": "codex-inline-20261028-next",
-        "expiresUtc": "2026-10-28T22:16:51.4512911\u002B00:00",
+        "expiresUtc": "2026-10-28T22:25:12.5988547\u002B00:00",
         "scopes": [
           "src/RPF.PresentationFramework/LogicalTreeHelper.cs",
           "src/RPF.PresentationFramework/FrameworkContentElement.",
@@ -264,6 +264,13 @@
         "command": "release",
         "baseCommit": "329bd39c25b9d5f7d5bd43422ddc4ef645e14016",
         "validUntilUtc": "2026-10-28T22:06:15.4973328\u002B00:00"
+      },
+      "4f6e11a83ead45c38099a305bfb099a3": {
+        "id": "textblock-inline-formatting",
+        "owner": "codex-inline-20261028-next",
+        "command": "renew",
+        "baseCommit": "7685219c090f23029c6b27b5ae8aae7324c2ac44",
+        "validUntilUtc": "2026-10-28T22:16:51.4512911\u002B00:00"
       }
     }
   },
@@ -608,7 +615,7 @@
       ],
       "claim": {
         "owner": "codex-inline-20261028-next",
-        "expiresUtc": "2026-10-28T22:16:51.4512911\u002B00:00",
+        "expiresUtc": "2026-10-28T22:25:12.5988547\u002B00:00",
         "scopes": [
           "src/RPF.PresentationFramework/LogicalTreeHelper.cs",
           "src/RPF.PresentationFramework/FrameworkContentElement.",
