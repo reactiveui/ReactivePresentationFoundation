@@ -4,8 +4,7 @@
     "github-central-task-locking",
     "binding-source-transfer-dirty-phases",
     "freezable-frozen-current-binding",
-    "framework-language-api-metadata",
-    "textblock-inline-parent-publication"
+    "framework-language-api-metadata"
   ],
   "coordination": {
     "version": 1,
@@ -24,6 +23,16 @@
           "tests/RPF.Presentation.Tests/TextBlockInlineFormatting"
         ],
         "tokenHash": "D3F5D404EAADE77E673FF2DD63C75E25B16873D0DCEAD4AA751579C0D7F7408B"
+      },
+      "textblock-inline-parent-publication": {
+        "owner": "codex-inline-parent-20261028b",
+        "expiresUtc": "2026-10-28T23:53:45.6827952\u002B00:00",
+        "scopes": [
+          "src/RPF.PresentationFramework/Documents/TextElementCollection.cs",
+          "tests/RPF.Presentation.Tests/TextBlockInlineParentPublicationParity",
+          "src/RPF.PresentationFramework/Documents/TextElement.cs"
+        ],
+        "tokenHash": "53DA57CF622A4375ABDD92781D01416AB696A4C4D5CA5D2C284C3F52B2576861"
       }
     },
     "completed": {
@@ -242,6 +251,13 @@
         "command": "release",
         "baseCommit": "64ffb39e73ae9c967c009a98392bc91c2fde727a",
         "validUntilUtc": "2026-10-28T23:50:58.4227669\u002B00:00"
+      },
+      "889cb958cd84474a815b1277cb6e5615": {
+        "id": "textblock-inline-parent-publication",
+        "owner": "codex-inline-parent-20261028b",
+        "command": "claim",
+        "baseCommit": "2c2724f46428735dc2e9c56941571bb7d17c7f58",
+        "validUntilUtc": "2026-10-28T23:53:45.6827952\u002B00:00"
       }
     }
   },
@@ -1345,7 +1361,7 @@
     {
       "id": "textblock-inline-parent-publication",
       "priority": 1,
-      "status": "ready",
+      "status": "in-progress",
       "title": "Match WPF inline insertion parent publication",
       "source": "Native TextBlock empty-run reentry characterization 2026-10-28",
       "dependsOn": [],
@@ -1358,7 +1374,15 @@
         "Characterize and match native WPF physical insertion and logical-parent publication order for plain TextBlock Run and Span additions, including callbacks, failure state and reentry.",
         "Verify focused and affected TUnit suites on local Windows and Linux, preserve existing semantics and record evidence and remaining limits."
       ],
-      "claim": null
+      "claim": {
+        "owner": "codex-inline-parent-20261028b",
+        "expiresUtc": "2026-10-28T23:53:45.6827952\u002B00:00",
+        "scopes": [
+          "src/RPF.PresentationFramework/Documents/TextElementCollection.cs",
+          "tests/RPF.Presentation.Tests/TextBlockInlineParentPublicationParity",
+          "src/RPF.PresentationFramework/Documents/TextElement.cs"
+        ]
+      }
     }
   ]
 }
