@@ -218,6 +218,32 @@ internal sealed partial class CollectionViewGrouping
         return Current();
     }
 
+    /// <summary>Reinserts one pending special occurrence after its flat appearance has been restored.</summary>
+    /// <param name="rootIndex">The public root insertion boundary.</param>
+    /// <param name="item">The unchanged pending item.</param>
+    /// <param name="leading">Whether the item precedes the named groups.</param>
+    /// <param name="stillCurrent">Checks source and configuration authority.</param>
+    /// <returns>Whether insertion remained authoritative through observable callbacks.</returns>
+    internal bool InsertLiveSpecialRootItem(int rootIndex, object item, bool leading, Func<bool> stillCurrent)
+    {
+        var root = _root;
+        var generation = _generation;
+        bool Current() => ReferenceEquals(root, _root) && generation == _generation && stillCurrent();
+        if (root?.Description is null || !Current() || rootIndex < 0 || rootIndex > _groups.Count)
+        {
+            return false;
+        }
+
+        generation = ++_generation;
+        if (leading)
+        {
+            _leadingSpecialCount++;
+        }
+
+        _groups.Insert(rootIndex, item);
+        return Current();
+    }
+
     /// <summary>Publishes a prepared occurrence change with guarded observable stages.</summary>
     /// <param name="plan">The prepared memberships.</param>
     /// <param name="backbone">The accepted unexpanded order, including the dirty occurrence.</param>
@@ -389,8 +415,8 @@ internal sealed partial class CollectionViewGrouping
             return children.Count;
         }
 
-        return plan.SourceComparison is { } comparison
-            ? FindSourceSeedInsertion(children, plan.Entry, comparison, proposed)
+        return plan.SourceComparison is not null
+            ? FindSourceGroupInsertion(parent, children, plan, proposed)
             : FindLiveSeedInsertion(children, positions, plan.Entry.Identity, proposed);
     }
 
@@ -565,6 +591,7 @@ internal sealed partial class CollectionViewGrouping
     {
         if (plan.SourceComparison is { } comparison)
         {
+            plan.SourceComparisonReset?.Invoke();
             return FindSourceLeafInsertion(leaf, plan.Entry, comparison);
         }
 
@@ -1028,6 +1055,15 @@ internal sealed partial class CollectionViewGrouping
     {
         /// <summary>Gets the native sorted source insertion comparison, independently of accepted tree rank.</summary>
         internal Comparison<CollectionViewProjection.Entry> SourceComparison { get; init; }
+
+        /// <summary>Gets the native comparison cursor reset for each independent insertion search.</summary>
+        internal Action SourceComparisonReset { get; init; }
+
+        /// <summary>Gets phantom leading named-group slots reserved by active transaction flags.</summary>
+        internal int SourceRootLowSkip { get; init; }
+
+        /// <summary>Gets phantom trailing named-group slots reserved by active transaction flags.</summary>
+        internal int SourceRootHighSkip { get; init; }
     }
 
     /// <summary>Describes one appearance addition or removal.</summary>

@@ -28,7 +28,7 @@ public partial class ListCollectionView
                 return 0;
             }
 
-            return 1 + (IsAddingNew ? 1 : 0);
+            return 1 + (PendingSourceAppearanceEnabled ? 1 : 0);
         }
     }
 

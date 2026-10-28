@@ -253,10 +253,18 @@ internal sealed partial class CollectionViewGrouping
     /// <param name="entry">The new source occurrence.</param>
     /// <param name="comparison">The guarded native sorted comparison.</param>
     /// <param name="proposed">The groups prepared for this insertion.</param>
+    /// <param name="low">The native lower search boundary, including phantom transaction slots.</param>
+    /// <param name="high">The native upper search boundary.</param>
     /// <returns>The detached child insertion boundary.</returns>
-    private static int FindSourceSeedInsertion(List<Node> children, CollectionViewProjection.Entry entry, Comparison<CollectionViewProjection.Entry> comparison, HashSet<Node> proposed)
+    private static int FindSourceSeedInsertion(
+        List<Node> children,
+        CollectionViewProjection.Entry entry,
+        Comparison<CollectionViewProjection.Entry> comparison,
+        HashSet<Node> proposed,
+        int low,
+        int high)
     {
-        for (var index = 0; index < children.Count; index++)
+        for (var index = low; index < high; index++)
         {
             var child = children[index];
             var seed = proposed.Contains(child) ? entry : FindSourceSeedEntry(child);
@@ -266,7 +274,22 @@ internal sealed partial class CollectionViewGrouping
             }
         }
 
-        return children.Count;
+        return Math.Max(low, high);
+    }
+
+    /// <summary>Resets native source comparison and applies flag-based root search bounds independently of actual appearances.</summary>
+    /// <param name="parent">The reached parent group.</param>
+    /// <param name="children">The proposed named children.</param>
+    /// <param name="plan">The admission's native source comparison and root bounds.</param>
+    /// <param name="proposed">Groups created earlier in this admission.</param>
+    /// <returns>The native named-child insertion coordinate.</returns>
+    private static int FindSourceGroupInsertion(Node parent, List<Node> children, LiveGroupingPlan plan, HashSet<Node> proposed)
+    {
+        plan.SourceComparisonReset?.Invoke();
+        var root = ReferenceEquals(parent, plan.RootToken);
+        var low = parent.Description.GroupNames.Count + (root ? plan.SourceRootLowSkip : 0);
+        var high = children.Count - (root ? plan.SourceRootHighSkip : 0);
+        return FindSourceSeedInsertion(children, plan.Entry, plan.SourceComparison, proposed, low, high);
     }
 
     /// <summary>Resolves a native seed while skipping empty or explicitly seeded subtrees.</summary>

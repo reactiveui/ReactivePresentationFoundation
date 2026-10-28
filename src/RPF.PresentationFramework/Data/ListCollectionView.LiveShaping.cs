@@ -681,6 +681,7 @@ public partial class ListCollectionView : ICollectionViewLiveShaping
     /// <param name="item">The active item.</param>
     private void SetAddItem(bool active, object? item)
     {
+        ResetPendingSourceAppearance();
         _isAddingNew = active;
         _currentAddItem = item;
         OnPropertyChanged(new(nameof(CurrentAddItem)));

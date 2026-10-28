@@ -74,7 +74,7 @@ public partial class ListCollectionView
     /// <returns>Whether this move was handled, including abandoned stale proposals.</returns>
     private bool TryPublishSortedSourceMove(NotifyCollectionChangedEventArgs args, long version)
     {
-        if (args.Action != NotifyCollectionChangedAction.Move || Comparer is null || args.NewItems?.Count != 1 || IsAddingNew)
+        if (args.Action != NotifyCollectionChangedAction.Move || Comparer is null || args.NewItems?.Count != 1)
         {
             return false;
         }

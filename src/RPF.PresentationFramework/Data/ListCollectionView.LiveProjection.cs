@@ -20,12 +20,13 @@ public partial class ListCollectionView
     private LiveSortRestoration? _liveSortRestoration;
 
     /// <summary>Gets the number of placeholder and pending-new-item decorations.</summary>
-    private int LiveDecorationCount => (NewItemPlaceholderPosition == NewItemPlaceholderPosition.None ? 0 : 1) + (IsAddingNew ? 1 : 0);
+    private int LiveDecorationCount => (NewItemPlaceholderPosition == NewItemPlaceholderPosition.None ? 0 : 1) + (PendingSourceAppearanceEnabled ? 1 : 0);
 
     /// <inheritdoc/>
     protected override void ProcessCollectionChanged(NotifyCollectionChangedEventArgs args)
     {
         ArgumentNullException.ThrowIfNull(args);
+        var pendingMutation = CapturePendingSourceMutation(args);
         var cancellation = _liveGroupCancellation;
         var isGroupedCancellation = IsExpectedGroupedCancellation(cancellation, args);
         var synchronizedCancellation = _synchronizedNewCancellation;
@@ -58,7 +59,7 @@ public partial class ListCollectionView
             _awaitingNewItem = false;
         }
 
-        ReconcileAddTransactionAfterSourceChange(args);
+        ReconcilePendingSourceTransaction(args, pendingMutation);
         if (!IsSourceVersionCurrent(version))
         {
             return;
@@ -70,7 +71,7 @@ public partial class ListCollectionView
             return;
         }
 
-        PublishSourceChange(args, version);
+        PublishSourceChange(args, version, pendingMutation);
     }
 
     /// <inheritdoc/>
@@ -95,9 +96,11 @@ public partial class ListCollectionView
     /// <summary>Publishes a prepared source change while preserving synchronized pending-item currency.</summary>
     /// <param name="args">The accepted source notification.</param>
     /// <param name="version">The source generation after applying the notification.</param>
-    private void PublishSourceChange(NotifyCollectionChangedEventArgs args, long version)
+    /// <param name="pendingMutation">The positioned source occurrence captured before transaction reconciliation.</param>
+    private void PublishSourceChange(NotifyCollectionChangedEventArgs args, long version, PendingSourceMutation? pendingMutation)
     {
-        if (TryPublishSortedSourceReplace(args, version) || TryPublishSortedSourceAdd(args, version) || TryPublishSortedSourceMove(args, version))
+        if (TryPublishPendingSourceMutation(args, version, pendingMutation) || TryPublishStreamingSourceChange(args)
+            || TryPublishSortedSourceReplace(args, version) || TryPublishSortedSourceAdd(args, version) || TryPublishSortedSourceMove(args, version))
         {
             return;
         }
@@ -124,6 +127,16 @@ public partial class ListCollectionView
         {
             _publishingSynchronizedPendingAddition = previousPendingAddition;
         }
+    }
+
+    /// <summary>Reconciles transaction state using the source identity captured before replacement.</summary>
+    /// <param name="args">The accepted source notification.</param>
+    /// <param name="mutation">The previously captured pending source identity.</param>
+    private void ReconcilePendingSourceTransaction(NotifyCollectionChangedEventArgs args, PendingSourceMutation? mutation)
+    {
+        var preserve = mutation?.IsPendingReplacement == true ||
+            (args.Action == NotifyCollectionChangedAction.Add && _pendingSourceAppearance is not null);
+        ReconcileAddTransactionAfterSourceChange(args, preserve);
     }
 
     /// <summary>Identifies unshaped additions that retain the current pending item.</summary>
@@ -157,12 +170,12 @@ public partial class ListCollectionView
             }
 
             index--;
-            if (IsAddingNew && index == 0)
+            if (PendingSourceAppearanceEnabled && index == 0)
             {
                 return CurrentAddItem;
             }
 
-            index -= IsAddingNew ? 1 : 0;
+            index -= PendingSourceAppearanceEnabled ? 1 : 0;
         }
 
         var count = _grouping.LiveItemCount;
@@ -176,12 +189,12 @@ public partial class ListCollectionView
     {
         if (NewItemPlaceholderPosition != NewItemPlaceholderPosition.AtBeginning)
         {
-            if (IsAddingNew && index == 0)
+            if (PendingSourceAppearanceEnabled && index == 0)
             {
                 return CurrentAddItem;
             }
 
-            index -= IsAddingNew ? 1 : 0;
+            index -= PendingSourceAppearanceEnabled ? 1 : 0;
 
             if (NewItemPlaceholderPosition == NewItemPlaceholderPosition.AtEnd && index == 0)
             {
@@ -715,7 +728,7 @@ public partial class ListCollectionView
         {
             var entries = _grouping.GetLiveEntries();
             state.OldCount = _viewEntries.Count;
-            state.Index = step.FlatIndex + (NewItemPlaceholderPosition == NewItemPlaceholderPosition.AtBeginning ? 1 + (IsAddingNew ? 1 : 0) : 0);
+            state.Index = step.FlatIndex + (NewItemPlaceholderPosition == NewItemPlaceholderPosition.AtBeginning ? 1 + (PendingSourceAppearanceEnabled ? 1 : 0) : 0);
             if (step.Change.IsAddition)
             {
                 entries.Insert(step.FlatIndex, entry);
@@ -807,14 +820,14 @@ public partial class ListCollectionView
         if (NewItemPlaceholderPosition == NewItemPlaceholderPosition.AtBeginning)
         {
             leading.Add(NewItemPlaceholder);
-            if (IsAddingNew)
+            if (PendingSourceAppearanceEnabled)
             {
                 leading.Add(CurrentAddItem);
             }
         }
         else
         {
-            if (IsAddingNew)
+            if (PendingSourceAppearanceEnabled)
             {
                 trailing.Add(CurrentAddItem);
             }
@@ -1176,7 +1189,7 @@ public partial class ListCollectionView
             return;
         }
 
-        var offset = NewItemPlaceholderPosition == NewItemPlaceholderPosition.AtBeginning ? 1 + (IsAddingNew ? 1 : 0) : 0;
+        var offset = NewItemPlaceholderPosition == NewItemPlaceholderPosition.AtBeginning ? 1 + (PendingSourceAppearanceEnabled ? 1 : 0) : 0;
         OnCollectionChanged(new(NotifyCollectionChangedAction.Move, entry.Item, step.NewFlatIndex + offset, step.OldFlatIndex + offset));
     }
 

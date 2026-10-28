@@ -63,7 +63,18 @@ internal sealed partial class CollectionViewGrouping
 
     /// <summary>Gets the group hierarchy, or null when grouping is inactive.</summary>
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Usage", "SST2306", Justification = "The canonical WPF contract returns null when grouping is inactive.")]
-    internal ReadOnlyObservableCollection<object> Groups => _root?.Description is null ? null : _readOnlyGroups;
+    internal ReadOnlyObservableCollection<object> Groups
+    {
+        get
+        {
+            if (HasStreamingHierarchy)
+            {
+                return StreamingGroups;
+            }
+
+            return _root?.Description is null ? null : _readOnlyGroups;
+        }
+    }
 
     /// <summary>Gets or sets the per-parent description selector.</summary>
     internal GroupDescriptionSelectorCallback Selector
@@ -94,6 +105,7 @@ internal sealed partial class CollectionViewGrouping
         bool preserveGroupOrder,
         IReadOnlySet<long> unpublished = null)
     {
+        RetireStreamingHierarchy();
         var backbone = new List<CollectionViewProjection.Entry>(entries);
         HashSet<GroupDescription> descriptions = [with(comparer: ReferenceEqualityComparer.Instance), .. Descriptions];
         var root = CreateNode(null, 0, true, descriptions);
@@ -656,6 +668,12 @@ internal sealed partial class CollectionViewGrouping
 
         /// <summary>Gets or sets the number of descendant leaf appearances.</summary>
         internal int ItemCount { get; set; }
+
+        /// <summary>Gets or sets the native parent retained by detached refresh loading targets.</summary>
+        internal Node Parent { get; set; }
+
+        /// <summary>Gets native weak name-map targets, including a target detached by nested refresh.</summary>
+        internal List<WeakReference<Node>> StreamingTargets { get; } = [];
     }
 }
 #nullable restore annotations

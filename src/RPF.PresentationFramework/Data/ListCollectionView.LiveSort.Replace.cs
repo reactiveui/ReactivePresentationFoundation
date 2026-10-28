@@ -59,8 +59,7 @@ public partial class ListCollectionView
     /// <returns>Whether the native sorted replacement path handled this notification.</returns>
     private bool TryPublishSortedSourceReplace(NotifyCollectionChangedEventArgs args, long version)
     {
-        if (args.Action != NotifyCollectionChangedAction.Replace || Comparer is null || args.NewItems?.Count != 1 || args.OldItems?.Count != 1
-            || IsAddingNew)
+        if (args.Action != NotifyCollectionChangedAction.Replace || Comparer is null || args.NewItems?.Count != 1 || args.OldItems?.Count != 1)
         {
             return false;
         }

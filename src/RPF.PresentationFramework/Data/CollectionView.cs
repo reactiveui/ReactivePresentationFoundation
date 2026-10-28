@@ -46,6 +46,12 @@ public partial class CollectionView : DispatcherObject, ICollectionView, INotify
     /// <summary>Stores the current position.</summary>
     private int _currentPosition = -1;
 
+    /// <summary>Retains native before-first state while a noncancelable change invalidates numeric currency.</summary>
+    private bool _isCurrentBeforeFirst = true;
+
+    /// <summary>Retains native after-last state independently of transient hierarchy counts.</summary>
+    private bool _isCurrentAfterLast = true;
+
     /// <summary>Stores the nested refresh deferral depth.</summary>
     private int _deferLevel;
 
@@ -233,10 +239,10 @@ public partial class CollectionView : DispatcherObject, ICollectionView, INotify
     public virtual int CurrentPosition => _currentPosition;
 
     /// <summary>Gets whether currency is beyond the end of the view.</summary>
-    public virtual bool IsCurrentAfterLast => IsEmpty || _currentPosition >= Count;
+    public virtual bool IsCurrentAfterLast => _isCurrentAfterLast;
 
     /// <summary>Gets whether currency is before the beginning of the view.</summary>
-    public virtual bool IsCurrentBeforeFirst => IsEmpty || _currentPosition < 0;
+    public virtual bool IsCurrentBeforeFirst => _isCurrentBeforeFirst;
 
     /// <summary>Gets whether the view requires a refresh.</summary>
     public virtual bool NeedsRefresh => _initialRefreshPending || _needsRefresh;
@@ -507,6 +513,26 @@ public partial class CollectionView : DispatcherObject, ICollectionView, INotify
     {
         _currentItem = newItem;
         _currentPosition = newItem is null && count == 0 ? -1 : newPosition;
+        _isCurrentBeforeFirst = count == 0 || _currentPosition < 0;
+        _isCurrentAfterLast = count == 0 || _currentPosition >= count;
+    }
+
+    /// <summary>Runs a native synchronous refresh frame without deferring its source or nested refresh callbacks.</summary>
+    /// <param name="refresh">The scoped refresh frame.</param>
+    private protected void RunSynchronousRefresh(Action refresh)
+    {
+        var publishing = _isPublishingProjection;
+        _isPublishingProjection = false;
+        try
+        {
+            refresh();
+            _needsRefresh = false;
+            _initialRefreshPending = false;
+        }
+        finally
+        {
+            _isPublishingProjection = publishing;
+        }
     }
 
     /// <summary>Publishes a rebuilt projection and updates currency atomically.</summary>

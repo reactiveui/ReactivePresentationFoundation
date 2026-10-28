@@ -92,12 +92,12 @@ public partial class ListCollectionView : CollectionView, IComparer, IEditableCo
         get
         {
             var count = base.Count;
-            return _grouping?.IsLiveReadActive == true ? InternalCount : count;
+            return ResolveListCount(count);
         }
     }
 
     /// <inheritdoc/>
-    public override bool IsEmpty => _grouping?.IsLiveReadActive == true ? InternalCount == 0 : base.IsEmpty;
+    public override bool IsEmpty => ResolveListIsEmpty(base.IsEmpty);
 
     /// <inheritdoc/>
     public override bool CanGroup => true;
@@ -551,6 +551,11 @@ public partial class ListCollectionView : CollectionView, IComparer, IEditableCo
     protected override void RefreshOverride()
     {
         VerifyNoTransaction(nameof(Refresh));
+        if (TryRefreshStreamingGroups())
+        {
+            return;
+        }
+
         if (!TryReadSourceSnapshot(out var source))
         {
             return;
@@ -846,7 +851,7 @@ public partial class ListCollectionView : CollectionView, IComparer, IEditableCo
     private void AddTransactionEntries(List<CollectionViewProjection.Entry> projected)
     {
         CollectionViewProjection.Entry newEntry = null;
-        if (IsAddingNew)
+        if (PendingSourceAppearanceEnabled)
         {
             foreach (var entry in _projection.SourceEntries)
             {
@@ -856,6 +861,8 @@ public partial class ListCollectionView : CollectionView, IComparer, IEditableCo
                     break;
                 }
             }
+
+            newEntry ??= _pendingSourceAppearance;
         }
 
         if (NewItemPlaceholderPosition == NewItemPlaceholderPosition.AtBeginning)
@@ -1154,9 +1161,10 @@ public partial class ListCollectionView : CollectionView, IComparer, IEditableCo
 
     /// <summary>Ends or relocates an add transaction after an external source change.</summary>
     /// <param name="args">The source change.</param>
-    private void ReconcileAddTransactionAfterSourceChange(NotifyCollectionChangedEventArgs args)
+    /// <param name="preservePendingReplacement">Whether native retains the replaced pending transaction.</param>
+    private void ReconcileAddTransactionAfterSourceChange(NotifyCollectionChangedEventArgs args, bool preservePendingReplacement = false)
     {
-        if (!IsAddingNew || _awaitingNewItem)
+        if (!IsAddingNew || _awaitingNewItem || preservePendingReplacement)
         {
             return;
         }
