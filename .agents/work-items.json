@@ -278,11 +278,11 @@
         "schema/browser-base-api.cs.template"
       ],
       "lastCheckpoint": {
-        "commit": "cc58e46fd32cf934a6b8c8d7b5e867e64f684dbb",
-        "summary": "Match native sibling-relative insertion argument and ownership failures.",
-        "tests": "Strict Release Presentation build net10/net11 zero warnings/errors; focused inline/serialization TUnit 145 pass each; full Presentation 7720 pass, one native-dialog skip and one Windows symlink privilege failure each. Identical sibling fixture 5/5 native WPF each; native argument probe agrees both runtimes. MTP reports 13 missed lines and 7 partial branches in overall TextElementCollection.cs.",
-        "nextActions": "Audit remaining sibling view invalid arguments and enumeration, including detached insertion. Implement RTL text and mirroring, document border/margin layout, pagination, floating layout and dictionary hyphenation. Probe queue throttling, visual bridge/island recovery and arrange-failure bounds; finish Panel/Border metadata and RichTextBox scheduling; audit WPF API and AOT parity.",
-        "recordedUtc": "2026-10-28T07:36:04.2199827\u002B00:00",
+        "commit": "cc8752754bbd1a81a8fdb62b6b44cf6e4a6df741",
+        "summary": "Add WPF nongeneric TextElementCollection.AddRange and partial-commit validation.",
+        "tests": "Strict Release Presentation build net10/net11 zero warnings/errors; focused range and inline TUnit 88 pass each; full Presentation 7724 pass, one native-dialog skip and one Windows symlink privilege failure each. Identical native AddRange fixture 4/4 each. MTP reports 34 missed lines and 7 partial branches in overall TextElementCollection.cs.",
+        "nextActions": "Audit range ownership/reentrancy and sibling view invalid arguments, enumeration and detached insertion. Implement RTL text and mirroring, document border/margin layout, pagination, floating layout and dictionary hyphenation. Probe queue throttling, visual bridge/island recovery and arrange-failure bounds; finish Panel/Border metadata and RichTextBox scheduling; audit WPF API and AOT parity.",
+        "recordedUtc": "2026-10-28T07:41:03.4096870\u002B00:00",
         "owner": "codex-live346-20261027"
       }
     },
