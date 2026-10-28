@@ -117,6 +117,12 @@ public partial class TextPointer
     /// <returns>Whether the anchor survives.</returns>
     private bool TryMapAnchor(TextSymbolSnapshot snapshot, out int mapped)
     {
+        if (TryMapResetMergeAnchor(snapshot, out mapped))
+        {
+            _editedRun = null;
+            return true;
+        }
+
         var editedRun = _editedRun;
         _editedRun = null;
         if (editedRun is not null && snapshot.TryGetElementOffsets(editedRun, out var edited))
