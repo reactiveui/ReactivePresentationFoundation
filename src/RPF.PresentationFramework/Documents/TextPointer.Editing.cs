@@ -125,8 +125,7 @@ public partial class TextPointer
         var collection = GetEditingInlines(owner);
         var second = (Span)Activator.CreateInstance(span.GetType())!;
         span.CopyLocalEditingValuesTo(second);
-        var splitIndex = collection.IndexOf(span) + 1;
-        collection.InsertSplitShell(splitIndex, second, span.Inlines, index, second.Inlines);
+        var splitIndex = collection.InsertSplitSpan(span, second, index);
         return new(owner, collection, splitIndex);
     }
 
@@ -158,6 +157,61 @@ public partial class TextPointer
         Span span => span.Inlines,
         _ => throw new InvalidOperationException("The element cannot contain inline content."),
     };
+
+    /// <summary>Resolves a run-edge edit without replacing the original run.</summary>
+    /// <param name="run">The original run.</param>
+    /// <param name="owner">The containing inline owner.</param>
+    /// <param name="collection">The containing inline collection.</param>
+    /// <param name="index">The original run's index.</param>
+    /// <param name="offset">The selected text boundary.</param>
+    /// <param name="keepEmptyFormatting">Whether to create an empty sibling.</param>
+    /// <returns>The resolved boundary, or null for an interior split.</returns>
+    private static EditingBoundary? TrySplitEditingRunEdge(Run run, TextElement owner, InlineCollection collection, int index, int offset, bool keepEmptyFormatting)
+    {
+        if (keepEmptyFormatting && run.EditingSplitChild is not null)
+        {
+            // A reentrant split must transfer the pending physical child, even
+            // when its boundary coincides with the current prefix edge.
+            return null;
+        }
+
+        if (!keepEmptyFormatting && run.PhysicalText.Length == 0)
+        {
+            collection.RemoveAt(index);
+            return new(owner, collection, index);
+        }
+
+        if (offset != 0 && offset != run.PhysicalText.Length)
+        {
+            return null;
+        }
+
+        return keepEmptyFormatting
+            ? SplitEditingRunEdge(run, owner, collection, index, offset)
+            : new(owner, collection, offset == 0 ? index : index + 1);
+    }
+
+    /// <summary>Creates an empty copied sibling at a run edge without replacing the original run.</summary>
+    /// <param name="run">The original run.</param>
+    /// <param name="owner">The containing inline owner.</param>
+    /// <param name="collection">The containing inline collection.</param>
+    /// <param name="index">The original run's index.</param>
+    /// <param name="offset">The selected text boundary.</param>
+    /// <returns>The boundary between the original and empty copy.</returns>
+    private static EditingBoundary SplitEditingRunEdge(Run run, TextElement owner, InlineCollection collection, int index, int offset)
+    {
+        var trailing = offset != 0 || run.PhysicalText.Length == 0;
+        var empty = (Run)Activator.CreateInstance(run.GetType())!;
+        run.CopyLocalEditingValuesTo(empty);
+        empty.InsertEmptyEditingSibling(collection, index + (trailing ? 1 : 0));
+        var emptyIndex = collection.IndexOf(empty);
+        if (emptyIndex < 0 || collection.IndexOf(run) < 0 || !ReferenceEquals(empty.Parent, owner) || !ReferenceEquals(run.Parent, owner))
+        {
+            throw new ArgumentException("The insertion position is not in the original inline scope.");
+        }
+
+        return new(owner, collection, emptyIndex + (trailing ? 0 : 1));
+    }
 
     /// <summary>Rejects ancestors whose identity cannot be divided.</summary>
     private void VerifySplittableAncestors()
@@ -219,15 +273,9 @@ public partial class TextPointer
         var collection = GetEditingInlines(owner);
         var index = collection.IndexOf(run);
         var offset = Math.Clamp(SymbolOffset - run.ContentStart.SymbolOffset, 0, run.PhysicalText.Length);
-        if (!keepEmptyFormatting && run.PhysicalText.Length == 0)
+        if (TrySplitEditingRunEdge(run, owner, collection, index, offset, keepEmptyFormatting) is { } edge)
         {
-            collection.RemoveAt(index);
-            return new(owner, collection, index);
-        }
-
-        if (!keepEmptyFormatting && (offset == 0 || offset == run.PhysicalText.Length))
-        {
-            return new(owner, collection, offset == 0 ? index : index + 1);
+            return edge;
         }
 
         index++;

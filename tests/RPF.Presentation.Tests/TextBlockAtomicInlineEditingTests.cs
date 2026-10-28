@@ -28,8 +28,20 @@ public sealed partial class TextBlockAtomicInlineEditingTests
         await AssertObservations(observations, fixture.Tails.Length);
         await Assert.That(fixture.Observe().CompleteMove).IsTrue();
         await Assert.That(result.Paragraph).IsSameReferenceAs(fixture.Document.Blocks[1]);
-        await Assert.That(fixture.First.Text).IsEqualTo("abcd"[..offset]);
-        await Assert.That(fixture.Paragraph.Inlines[0]).IsSameReferenceAs(fixture.First);
+
+        // At the leading edge WPF retains the original run in the trailing
+        // paragraph and creates an empty copied run in the prefix.
+        await Assert.That(fixture.First.Text).IsEqualTo(offset == 0 ? "abcd" : "abcd"[..offset]);
+        if (offset == 0)
+        {
+            await Assert.That(((Paragraph)fixture.Document.Blocks[1]).Inlines[0]).IsSameReferenceAs(fixture.First);
+            await Assert.That(((Run)fixture.Paragraph.Inlines[0]).Text).IsEqualTo(string.Empty);
+        }
+        else
+        {
+            await Assert.That(fixture.Paragraph.Inlines[0]).IsSameReferenceAs(fixture.First);
+        }
+
         await Assert.That(fixture.Anchors[0].Paragraph).IsSameReferenceAs(result.Paragraph);
         await Assert.That(fixture.Anchors[1].Paragraph).IsSameReferenceAs(result.Paragraph);
     }

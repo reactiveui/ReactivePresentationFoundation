@@ -129,6 +129,77 @@ public partial class TextElementCollection<TextElementType>
         failure?.Throw();
     }
 
+    /// <summary>Initializes a split span while it still belongs to its original span.</summary>
+    /// <param name="original">The existing span to divide.</param>
+    /// <param name="after">The new trailing span.</param>
+    /// <param name="sourceIndex">The first child to move to the trailing span.</param>
+    /// <returns>The trailing span's final sibling index.</returns>
+    internal int InsertSplitSpan(Span original, Span after, int sourceIndex)
+    {
+        if (after is not TextElementType shell)
+        {
+            throw new InvalidOperationException("A span split requires an inline collection.");
+        }
+
+        var source = original.Inlines;
+        var target = after.Inlines;
+        var initialIndex = IndexOf((TextElementType)(TextElement)original) + 1;
+        var children = ValidateEditingSplit(initialIndex, shell, source, sourceIndex, target);
+        var document = original.RootDocument ?? throw new InvalidOperationException("The span has no document.");
+        var result = initialIndex;
+        Runtime.ExceptionServices.ExceptionDispatchInfo? failure = null;
+        document.BeginMutation();
+        try
+        {
+            PrepareNestedSplitSpan(original, after, source, sourceIndex, target, children);
+            result = LiftSplitSpan(original, after, shell, source, children);
+        }
+        catch (Exception exception)
+        {
+            failure = Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(exception);
+        }
+        finally
+        {
+            try
+            {
+                FinishChange(document);
+            }
+            catch (Exception exception)
+            {
+                failure ??= Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(exception);
+            }
+        }
+
+        failure?.Throw();
+        return result;
+    }
+
+    /// <summary>Nests the trailing shell and its children before initialization.</summary>
+    /// <param name="original">The original span.</param>
+    /// <param name="after">The new shell.</param>
+    /// <param name="source">The original child collection.</param>
+    /// <param name="sourceIndex">The first child to move.</param>
+    /// <param name="target">The shell child collection.</param>
+    /// <param name="children">The captured trailing children.</param>
+    private static void PrepareNestedSplitSpan(Span original, Span after, InlineCollection source, int sourceIndex, InlineCollection target, Inline[] children)
+    {
+        for (var index = source.Count - 1; index >= sourceIndex; index--)
+        {
+            source.Items.RemoveAt(index);
+        }
+
+        source.Items.Add(after);
+        after.SetContainerParentWithoutNotification(original);
+        foreach (var child in children)
+        {
+            target.Items.Add(child);
+            child.SetContainerParentWithoutNotification(after);
+        }
+
+        // A throwing initialization retains this intermediate physical tree.
+        after.PublishParentChange();
+    }
+
     /// <summary>Finishes a removed original's physical split before rejecting the disconnected insertion position.</summary>
     /// <param name="original">The original prefix owner.</param>
     /// <param name="after">The trailing shell.</param>
@@ -171,6 +242,39 @@ public partial class TextElementCollection<TextElementType>
         {
             failure ??= Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(exception);
         }
+    }
+
+    /// <summary>Lifts the initialized shell while respecting callback mutations.</summary>
+    /// <param name="original">The original span.</param>
+    /// <param name="after">The initialized shell.</param>
+    /// <param name="shell">The shell in this collection's element type.</param>
+    /// <param name="source">The original child collection.</param>
+    /// <param name="children">The original trailing children.</param>
+    /// <returns>The shell's new sibling index.</returns>
+    private int LiftSplitSpan(Span original, Span after, TextElementType shell, InlineCollection source, Inline[] children)
+    {
+        if (!ReferenceEquals(after.Parent, original) || !ReferenceEquals(original.Parent, _owner) ||
+            source.IndexOf(after) < 0 || IndexOf((TextElementType)(TextElement)original) < 0)
+        {
+            throw new ArgumentException("'startPosition' and 'endPosition' TextPointers are not in the same document.");
+        }
+
+        _ = source.Items.Remove(after);
+        var index = IndexOf((TextElementType)(TextElement)original) + 1;
+        Items.Insert(index, shell);
+        after.SetContainerParentWithoutNotification(_owner);
+        Runtime.ExceptionServices.ExceptionDispatchInfo? failure = null;
+        PublishEditingParentChange(after, ref failure);
+        foreach (var child in children)
+        {
+            if (ReferenceEquals(child.Parent, after))
+            {
+                PublishEditingParentChange(child, ref failure);
+            }
+        }
+
+        failure?.Throw();
+        return index;
     }
 
     /// <summary>Checks physical collection identity independently of an owner's public collection views.</summary>
