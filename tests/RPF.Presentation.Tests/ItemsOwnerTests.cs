@@ -92,19 +92,27 @@ public sealed class ItemsOwnerTests
     {
         var panel = new StackPanel { IsItemsHost = designated };
         var other = new DependencyObject();
-        var observed = await Task.Run(() =>
+        var ownerThread = Environment.CurrentManagedThreadId;
+        var workerThread = 0;
+        var fastPaths = false;
+        var rejected = false;
+        var thread = new Thread(() =>
         {
-            var noOwner = ItemsControl.GetItemsOwner(null!) is null && ItemsControl.GetItemsOwner(other) is null;
+            workerThread = Environment.CurrentManagedThreadId;
+            fastPaths = ItemsControl.GetItemsOwner(null!) is null && ItemsControl.GetItemsOwner(other) is null;
             try
             {
                 _ = ItemsControl.GetItemsOwner(panel);
-                return (FastPaths: noOwner, Rejected: false);
             }
             catch (InvalidOperationException)
             {
-                return (FastPaths: noOwner, Rejected: true);
+                rejected = true;
             }
         });
-        await Assert.That(observed.FastPaths && observed.Rejected).IsTrue();
+        thread.Start();
+        thread.Join();
+        await Assert.That(workerThread).IsNotEqualTo(ownerThread);
+        await Assert.That(fastPaths).IsTrue();
+        await Assert.That(rejected).IsTrue();
     }
 }
