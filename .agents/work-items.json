@@ -261,11 +261,11 @@
         "schema/browser-base-api.cs.template"
       ],
       "lastCheckpoint": {
-        "commit": "3ea65d3cab0c771156c0a4d6d25ec3db9e0f586e",
-        "summary": "Implemented native-backed filtered grouped transactions, two-phase regrouping and grouping-debt cleanup.",
-        "tests": "Strict Release build passes net10/net11; native and RPF TUnit 30 filtered, 15 debt, 3 grouping batch cases pass each; 2 RPF lifetime and prior live-shaping cohorts pass each. Full net10 and net11 retry 6272 passed, 1 symlink privilege failure, 1 native-dialog skip; initial net11 had a non-reproducing ItemsOwner failure (10 isolated passes and full retry passed). MTP inspected coverage.",
-        "nextActions": "Integrate and validate persistent large-list sorting, verify filtered duplicates/currency/reentrancy and multi-queued synchronization, investigate intermittent ItemsOwner failure, continue remaining WPF API parity.",
-        "recordedUtc": "2026-10-28T00:01:22.6781935\u002B00:00",
+        "commit": "34511056bebd654dcc2d2a9e6f45d4690dd16d1e",
+        "summary": "Made foreign-thread ownership regression deterministic.",
+        "tests": "Strict Release test project builds with zero warnings/errors on net10/net11; ItemsOwnerTests 7/7 each. Prior intermittent full-suite failure likely ThreadPool owner-thread reuse; original combined assertion did not prove the cause.",
+        "nextActions": "Validate and commit standalone sort tree, integrate it into live view including callbacks, verify filtered edge cases and continue remaining WPF API parity.",
+        "recordedUtc": "2026-10-28T00:03:53.5183466\u002B00:00",
         "owner": "codex-live346-20261027"
       }
     },
