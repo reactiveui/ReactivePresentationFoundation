@@ -20,7 +20,6 @@ public static class LogicalTreeHelper
         var name = logicalTreeNode switch
         {
             IFrameworkInputElement input => input.Name,
-            FrameworkContentElement content => content.Name,
             _ => null,
         };
         if (name == elementName)

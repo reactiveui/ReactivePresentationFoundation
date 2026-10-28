@@ -65,7 +65,7 @@ public partial class FrameworkContentElement : ContentElement, IParentContext
                 return;
             }
 
-            OnParentChanged();
+            PublishParentChange();
         }
     }
 
@@ -128,7 +128,19 @@ public partial class FrameworkContentElement : ContentElement, IParentContext
     }
 
     /// <summary>Publishes an ownership change after every collection relationship is committed.</summary>
-    internal void PublishParentChange() => OnParentChanged();
+    internal void PublishParentChange()
+    {
+        var version = LogicalParentVersion;
+        var parent = Parent;
+        OnParentChanged();
+
+        if (LogicalParentVersion != version || !ReferenceEquals(Parent, parent))
+        {
+            return;
+        }
+
+        CompleteInitialization();
+    }
 
     /// <inheritdoc/>
     /// <param name="dp">The property identity.</param>

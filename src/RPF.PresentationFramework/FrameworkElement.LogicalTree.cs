@@ -263,6 +263,7 @@ public partial class FrameworkElement : IParentContext, IVisualParentContext
         var previous = GetLogicalParent(child);
         if (ReferenceEquals(previous, this))
         {
+            (child as FrameworkContentElement)?.CompleteInitialization();
             return false;
         }
 

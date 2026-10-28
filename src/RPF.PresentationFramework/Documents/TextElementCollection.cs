@@ -330,6 +330,7 @@ public partial class TextElementCollection<TextElementType> : IList<TextElementT
     /// <param name="item">The generated child.</param>
     internal void AddSimpleItem(TextElementType item)
     {
+        (_owner as FrameworkContentElement)?.CompleteInitialization();
         _items.Add(item);
         item.SetContainerParentWithoutNotification(_owner);
         item.PublishParentChange();
@@ -355,6 +356,11 @@ public partial class TextElementCollection<TextElementType> : IList<TextElementT
         Validate(item);
         ArgumentOutOfRangeException.ThrowIfNegative(index);
         ArgumentOutOfRangeException.ThrowIfGreaterThan(index, Count);
+        (_owner as FrameworkContentElement)?.CompleteInitialization();
+
+        // Initialization callbacks can change both ownership and the collection.
+        Validate(item);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(index, Count);
         var document = (_owner as TextElement)?.RootDocument;
         document?.BeginMutation();
         try
@@ -375,6 +381,13 @@ public partial class TextElementCollection<TextElementType> : IList<TextElementT
     protected virtual void SetItem(int index, TextElementType item)
     {
         _owner.VerifyAccess();
+        if (ReferenceEquals(this[index], item))
+        {
+            return;
+        }
+
+        Validate(item);
+        (_owner as FrameworkContentElement)?.CompleteInitialization();
         if (ReferenceEquals(this[index], item))
         {
             return;
