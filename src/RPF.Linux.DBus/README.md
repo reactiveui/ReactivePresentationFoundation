@@ -1,6 +1,6 @@
 # RPF Linux D-Bus
 
-Optional, managed Linux D-Bus transport for RPF applications. Uses **Tmds.DBus.Protocol 0.95.1 (MIT)** for authentication, framing, encoding, matching and service export; RPF does not implement a wire protocol.
+Optional, managed Linux D-Bus transport for RPF applications. Uses **Tmds.DBus.Protocol 0.95.2 (MIT)** for authentication, framing, encoding, matching and service export; RPF does not implement a wire protocol.
 
 ```csharp
 using RPF.Linux.DBus;
