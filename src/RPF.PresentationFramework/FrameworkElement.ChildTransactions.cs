@@ -14,9 +14,11 @@ public partial class FrameworkElement
     /// <param name="failure">The first original failure.</param>
     internal static void PublishChildParentChanges(LogicalChildChange? logical, VisualParentChange? visual, ref Runtime.ExceptionServices.ExceptionDispatchInfo? failure)
     {
+        Runtime.ExceptionServices.ExceptionDispatchInfo? logicalFailure = null;
         if (logical is { } change)
         {
-            change.Element.PublishJointLogicalParentChange(change, ref failure);
+            change.Element.PublishJointLogicalParentChange(change, ref logicalFailure);
+            failure ??= logicalFailure;
         }
 
         if (visual is { } notification)
@@ -38,7 +40,7 @@ public partial class FrameworkElement
             }
         }
 
-        if (logical is not { } initialization || !initialization.Element.IsJointOwnershipCurrent(initialization))
+        if ((logicalFailure is not null && visual is null) || logical is not { } initialization || !initialization.Element.IsJointOwnershipCurrent(initialization))
         {
             return;
         }

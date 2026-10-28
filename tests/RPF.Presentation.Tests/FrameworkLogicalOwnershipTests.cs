@@ -268,7 +268,7 @@ public sealed class FrameworkLogicalOwnershipTests
         await Assert.That(coherent).IsTrue();
     }
 
-    /// <summary>Preserves the first original callback error while completing initialization on committed ownership.</summary>
+    /// <summary>Preserves committed ownership and leaves initialization pending when context publication fails.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
     public async Task ThrowingContextCallbackPreservesTheOriginalErrorAndCommittedParent()
@@ -280,11 +280,14 @@ public sealed class FrameworkLogicalOwnershipTests
         var initialized = false;
         child.Initialized += (_, _) => initialized = true;
         var error = CaptureFailure(() => owner.AddLogical(child));
-        var coherent = ReferenceEquals(child.Parent, owner) && owner.ReadLogicalChildren().Length == 1 && initialized &&
-            child.IsInitialized && Equals(child.GetValue(FrameworkElement.DataContextProperty), ContextValue);
-        _ = CaptureFailure(() => owner.RemoveLogical(child));
+        var coherent = ReferenceEquals(child.Parent, owner) && owner.ReadLogicalChildren().Length == 1 && !initialized &&
+            !child.IsInitialized && Equals(child.GetValue(FrameworkElement.DataContextProperty), ContextValue);
+        var removalError = CaptureFailure(() => owner.RemoveLogical(child));
+        var detached = child.Parent is null && owner.ReadLogicalChildren().Length == 0 && !child.IsInitialized;
         await Assert.That(ReferenceEquals(error, original)).IsTrue();
         await Assert.That(coherent).IsTrue();
+        await Assert.That(ReferenceEquals(removalError, original)).IsTrue();
+        await Assert.That(detached).IsTrue();
     }
 
     /// <summary>Continues independent child propagation after one child handler fails.</summary>

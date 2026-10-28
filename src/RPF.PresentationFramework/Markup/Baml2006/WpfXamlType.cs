@@ -190,13 +190,19 @@ internal class WpfXamlType : XamlType
             }
         }
 
-        if (isAttachable)
-        {
-            return base.LookupAttachableMember(name);
-        }
+        return isAttachable ? base.LookupAttachableMember(name) : FindClrMember(name, skipReadOnlyCheck);
+    }
 
+    /// <summary>Resolves a CLR property while retaining canonical known-member invocation.</summary>
+    /// <param name="name">The regular CLR member name.</param>
+    /// <param name="skipReadOnlyCheck">Whether a read-only member may be returned.</param>
+    /// <returns>The reflected or known framework member, when available.</returns>
+    private XamlMember FindClrMember(string name, bool skipReadOnlyCheck)
+    {
         XamlMember reflected = base.LookupMember(name, skipReadOnlyCheck);
-        return reflected ?? CacheMember(_members, name, WpfKnownTypes.GetRuntimeContentMember(this, name) ?? WpfKnownTypes.GetRuntimeClrMember(this, name));
+        return reflected?.UnderlyingMember is PropertyInfo property && property.DeclaringType == typeof(RichTextBox) && name == nameof(RichTextBox.Document)
+            ? CacheMember(_members, name, new WpfRichTextBoxDocumentMember(property, SchemaContext))
+            : reflected ?? CacheMember(_members, name, WpfKnownTypes.GetRuntimeContentMember(this, name) ?? WpfKnownTypes.GetRuntimeClrMember(this, name));
     }
 
     /// <summary>Builds a WPF member wrapper for a registered dependency property.</summary>

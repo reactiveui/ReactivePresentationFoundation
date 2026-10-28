@@ -193,6 +193,14 @@ public partial class TextRange
         {
             // The first argument controls caret gravity. A collapsed range
             // always shares one pointer, even when normalization moves it.
+            // An empty formatting element has its own legal insertion point,
+            // which WPF retains even though directional pointer navigation
+            // skips across its formatting edges.
+            if (IsEmptyInlinePosition(start))
+            {
+                return (start, start);
+            }
+
             start = NormalizeBoundary(start, start.LogicalDirection);
             return (start, start);
         }
@@ -218,6 +226,13 @@ public partial class TextRange
         // Native text segments gravitate outward while nonempty.
         return (start.GetPositionAtOffset(0, LogicalDirection.Backward)!, end.GetPositionAtOffset(0, LogicalDirection.Forward)!);
     }
+
+    /// <summary>Checks the insertion position inside an empty formatting inline.</summary>
+    /// <param name="position">The supplied position.</param>
+    /// <returns>Whether the position is the empty inline's content position.</returns>
+    private static bool IsEmptyInlinePosition(TextPointer position) =>
+        position.Parent is Run or Span && position.IsAtInsertionPosition &&
+        position.Parent is TextElement inline && inline.ContentStart.CompareTo(inline.ContentEnd) == 0;
 
     /// <summary>Normalizes block tags before seeking a paragraph-local insertion boundary.</summary>
     /// <param name="position">The supplied boundary and its gravity.</param>

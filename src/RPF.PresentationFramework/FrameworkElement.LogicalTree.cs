@@ -49,6 +49,20 @@ public partial class FrameworkElement : IParentContext, IVisualParentContext
         }
     }
 
+    /// <summary>Completes a previously committed logical child's pending initialization.</summary>
+    /// <param name="child">The already attached logical child.</param>
+    internal static void CompleteLogicalChildInitialization(object child)
+    {
+        if (child is FrameworkElement element)
+        {
+            element.CompleteInitialization();
+        }
+        else if (child is FrameworkContentElement content)
+        {
+            content.CompleteInitialization();
+        }
+    }
+
     /// <summary>Captures an immutable property identity set only after a new identity is tracked.</summary>
     /// <returns>The reusable immutable property snapshot.</returns>
     internal DependencyProperty[] GetInheritedPropertySnapshot()
@@ -263,7 +277,7 @@ public partial class FrameworkElement : IParentContext, IVisualParentContext
         var previous = GetLogicalParent(child);
         if (ReferenceEquals(previous, this))
         {
-            (child as FrameworkContentElement)?.CompleteInitialization();
+            CompleteLogicalChildInitialization(child);
             return false;
         }
 
@@ -319,15 +333,8 @@ public partial class FrameworkElement : IParentContext, IVisualParentContext
             ClearVisualInheritanceContext();
         }
 
+        RefreshContextInheritance();
         Runtime.ExceptionServices.ExceptionDispatchInfo? failure = null;
-        try
-        {
-            RefreshContextInheritance();
-        }
-        catch (Exception exception)
-        {
-            failure = Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(exception);
-        }
 
         if (_logicalOwnership is { } state && state.Version == version && ReferenceEquals(state.Parent, parent))
         {

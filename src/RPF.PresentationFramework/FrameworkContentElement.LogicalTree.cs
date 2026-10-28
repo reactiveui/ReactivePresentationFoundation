@@ -30,11 +30,7 @@ public partial class FrameworkContentElement
         var previous = GetLogicalChildParent(child);
         if (ReferenceEquals(previous, this))
         {
-            if (child is FrameworkContentElement content)
-            {
-                content.CompleteInitialization();
-            }
-
+            FrameworkElement.CompleteLogicalChildInitialization(child);
             return;
         }
 
