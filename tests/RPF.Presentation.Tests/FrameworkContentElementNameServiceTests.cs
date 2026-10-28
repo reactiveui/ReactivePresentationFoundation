@@ -112,10 +112,10 @@ public sealed partial class FrameworkContentElementNameServiceTests
         await Assert.That(ReferenceEquals(oldScopeUnchanged, secondValue)).IsTrue();
     }
 
-    /// <summary>Formatting context alone does not add a name-scope ancestry edge under the portable policy.</summary>
+    /// <summary>The editor supplies the logical name-scope ancestry until a nearer document scope is set.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    public async Task FormattingOwnerIsNotAnImplicitNameScopeParent()
+    public async Task EditorLogicalParentSuppliesNameScope()
     {
         var target = new Paragraph();
         var document = new FlowDocument(target);
@@ -124,12 +124,12 @@ public sealed partial class FrameworkContentElementNameServiceTests
         var expected = new object();
         editorScope.RegisterName(ValueName, expected);
         NameScope.SetNameScope(editor, editorScope);
-        var missed = target.FindName(ValueName);
+        var inherited = target.FindName(ValueName);
         var documentScope = new NameScope();
         documentScope.RegisterName(ValueName, expected);
         NameScope.SetNameScope(document, documentScope);
         var explicitResult = target.FindName(ValueName);
-        await Assert.That(missed).IsNull();
+        await Assert.That(inherited).IsSameReferenceAs(expected);
         await Assert.That(ReferenceEquals(explicitResult, expected)).IsTrue();
     }
 

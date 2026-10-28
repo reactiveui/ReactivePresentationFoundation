@@ -107,14 +107,14 @@ public sealed partial class ContentControlLogicalOwnershipTests
         editor.Document = nextDocument;
         var oldRemovedBeforeRead = observed.Values[^1] is null;
         var newAttachedBeforeRead = ReferenceEquals(nextObserved.Values[^1], hidden);
-        var noInventedParent = document.Parent is null && nextDocument.Parent is null;
+        var logicalParent = document.Parent is null && ReferenceEquals(nextDocument.Parent, editor);
         var final = run.DataContext is null && ReferenceEquals(nextRun.DataContext, hidden);
         await Assert.That(attachedBeforeRead && updatedBeforeRead).IsTrue();
         await Assert.That(editorDefaultRetained).IsTrue();
         await Assert.That(typedUpdate).IsTrue();
         await Assert.That(localRetained && clearedBeforeRead).IsTrue();
         await Assert.That(oldRemovedBeforeRead && newAttachedBeforeRead).IsTrue();
-        await Assert.That(noInventedParent && final).IsTrue();
+        await Assert.That(logicalParent && final).IsTrue();
     }
 
     /// <summary>Exposes constructor-time context without a setter or Document getter establishing the route later.</summary>

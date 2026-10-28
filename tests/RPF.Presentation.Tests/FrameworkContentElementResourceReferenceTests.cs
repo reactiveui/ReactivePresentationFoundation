@@ -51,10 +51,10 @@ public sealed class FrameworkContentElementResourceReferenceTests
         await Assert.That(ReferenceEquals(run.Parent, secondParagraph)).IsTrue();
     }
 
-    /// <summary>Tracks the nonlogical formatting owner used by an editor without changing the public document tree.</summary>
+    /// <summary>Tracks editor resources through the public logical document tree.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    public async Task SetResourceReferenceTracksFlowDocumentFormattingOwner()
+    public async Task SetResourceReferenceTracksFlowDocumentLogicalOwner()
     {
         var first = new SolidColorBrush(Color.FromRgb(0x2B, 0x6C, 0xB0));
         var replacement = new SolidColorBrush(Color.FromRgb(0xD6, 0x9E, 0x2E));
@@ -82,8 +82,8 @@ public sealed class FrameworkContentElementResourceReferenceTests
         await Assert.That(ReferenceEquals(replacedValue, replacement)).IsTrue();
         await Assert.That(ReferenceEquals(movedLookup, second)).IsTrue();
         await Assert.That(ReferenceEquals(movedValue, second)).IsTrue();
-        await Assert.That(document.Parent).IsNull();
-        await Assert.That(LogicalTreeHelper.GetParent(document)).IsNull();
+        await Assert.That(document.Parent).IsSameReferenceAs(editor);
+        await Assert.That(LogicalTreeHelper.GetParent(document)).IsSameReferenceAs(editor);
     }
 
     /// <summary>Rejects invalid arguments without replacing the existing local value.</summary>

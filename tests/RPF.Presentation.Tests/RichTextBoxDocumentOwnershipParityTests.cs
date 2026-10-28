@@ -147,7 +147,7 @@ public sealed class RichTextBoxDocumentOwnershipParityTests
         await Assert.That(CaptureFailure(() => _ = new RichTextBox(next))?.GetType()).IsEqualTo(typeof(ArgumentException));
     }
 
-    /// <summary>Detachment observers may supersede an outer replacement without stale publication.</summary>
+    /// <summary>Detachment reentry retains the native nested parent while the outer replacement resumes.</summary>
     /// <returns>The assertions.</returns>
     [Test]
     [TUnit.Core.Category("RpfRobustness")]
@@ -178,8 +178,13 @@ public sealed class RichTextBoxDocumentOwnershipParityTests
         }
 
         await Assert.That(callbacks).IsEqualTo(1);
-        await Assert.That(editor.Document).IsSameReferenceAs(final);
-        await Assert.That(new RichTextBox(next).Document).IsSameReferenceAs(next);
+        await Assert.That(editor.Document).IsSameReferenceAs(next);
+        await Assert.That(next.Parent).IsSameReferenceAs(editor);
+        await Assert.That(final.Parent).IsSameReferenceAs(editor);
+        var children = ReadLogicalChildren(editor);
+        await Assert.That(children.Length).IsEqualTo(1);
+        await Assert.That(children[0]).IsSameReferenceAs(next);
+        await Assert.That(CaptureFailure(() => _ = new RichTextBox(next))?.GetType()).IsEqualTo(typeof(ArgumentException));
     }
 
     /// <summary>An inherited callback failure leaves subscriptions and exclusive ownership committed.</summary>
@@ -255,11 +260,10 @@ public sealed class RichTextBoxDocumentOwnershipParityTests
         await Assert.That(changes).IsEqualTo(NestedReplacementNotifications);
     }
 
-    /// <summary>Externally parented documents are rejected before changing the editor.</summary>
+    /// <summary>External logical parent failures retain the native partially committed document field.</summary>
     /// <returns>The assertions.</returns>
     [Test]
-    [TUnit.Core.Category("RpfRobustness")]
-    public async Task ExternallyParentedDocumentRejectsWithoutMutation()
+    public async Task ExternallyParentedDocumentFailureRetainsCommittedDocument()
     {
         var document = new FlowDocument();
         var parent = new ContentControl { Content = document };
@@ -270,8 +274,26 @@ public sealed class RichTextBoxDocumentOwnershipParityTests
         var constructorParent = new ContentControl { Content = constructorDocument };
         await Assert.That(CaptureFailure(() => _ = new RichTextBox(constructorDocument))?.GetType()).IsEqualTo(typeof(InvalidOperationException));
         await Assert.That(constructorDocument.Parent).IsSameReferenceAs(constructorParent);
-        await Assert.That(editor.Document).IsSameReferenceAs(old);
+        await Assert.That(editor.Document).IsSameReferenceAs(document);
+        await Assert.That(old.Parent).IsNull();
+        var children = ReadLogicalChildren(editor);
+        await Assert.That(children.Length).IsEqualTo(1);
+        await Assert.That(children[0]).IsSameReferenceAs(document);
         await Assert.That(document.Parent).IsSameReferenceAs(parent);
+    }
+
+    /// <summary>Copies the public logical document membership.</summary>
+    /// <param name="editor">The editor to inspect.</param>
+    /// <returns>The current logical children.</returns>
+    private static object[] ReadLogicalChildren(RichTextBox editor)
+    {
+        var children = new List<object>();
+        foreach (var child in LogicalTreeHelper.GetChildren(editor))
+        {
+            children.Add(child);
+        }
+
+        return children.ToArray();
     }
 
     /// <summary>Captures an exception so assertions remain exclusively TUnit assertions.</summary>
