@@ -113,6 +113,7 @@
         "compiled-bindings-nonvisual"
       ],
       "scopes": [
+        "src/RPF.PresentationFramework/FrameworkElement.",
         "src/RPF.PresentationFramework/TextBlock",
         "src/RPF.PresentationFramework/Documents/",
         "src/RPF.Wpf.Skia/",
