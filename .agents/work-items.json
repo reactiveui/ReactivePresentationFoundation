@@ -278,11 +278,11 @@
         "schema/browser-base-api.cs.template"
       ],
       "lastCheckpoint": {
-        "commit": "484d2047ba7be4fc556000979759583b8a00dde5",
-        "summary": "Implement live SiblingInlines views and preserve serialization ownership.",
-        "tests": "Strict Release Presentation build net10/net11 zero warnings/errors; focused inline/serialization TUnit 143 pass each; full Presentation 7718 pass, one native-dialog skip and one Windows symlink privilege failure each. Identical native WPF sibling fixture 3/3 each plus native serialization probe 1/1 each. MTP focused sibling adapter reports 14 missed lines and 3 partial branches. Initial constructor-overload and serialization regressions were fixed and rerun.",
-        "nextActions": "Audit remaining sibling view edge cases such as reentrant enumeration and invalid arguments. Implement RTL text and mirroring, document border/margin layout, pagination, floating layout and dictionary hyphenation. Probe queue throttling, visual bridge/island recovery and arrange-failure bounds; finish Panel/Border metadata and RichTextBox scheduling; audit WPF API and AOT parity.",
-        "recordedUtc": "2026-10-28T07:30:25.5580535\u002B00:00",
+        "commit": "cc58e46fd32cf934a6b8c8d7b5e867e64f684dbb",
+        "summary": "Match native sibling-relative insertion argument and ownership failures.",
+        "tests": "Strict Release Presentation build net10/net11 zero warnings/errors; focused inline/serialization TUnit 145 pass each; full Presentation 7720 pass, one native-dialog skip and one Windows symlink privilege failure each. Identical sibling fixture 5/5 native WPF each; native argument probe agrees both runtimes. MTP reports 13 missed lines and 7 partial branches in overall TextElementCollection.cs.",
+        "nextActions": "Audit remaining sibling view invalid arguments and enumeration, including detached insertion. Implement RTL text and mirroring, document border/margin layout, pagination, floating layout and dictionary hyphenation. Probe queue throttling, visual bridge/island recovery and arrange-failure bounds; finish Panel/Border metadata and RichTextBox scheduling; audit WPF API and AOT parity.",
+        "recordedUtc": "2026-10-28T07:36:04.2199827\u002B00:00",
         "owner": "codex-live346-20261027"
       }
     },
