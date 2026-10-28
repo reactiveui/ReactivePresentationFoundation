@@ -198,6 +198,7 @@ public partial class ListCollectionView
 
         _liveSortTree = tree;
         _liveSortHandles = handles;
+        _liveSortHasReplacements &= !initializing;
         return SnapshotLiveSortTree(tree);
     }
 

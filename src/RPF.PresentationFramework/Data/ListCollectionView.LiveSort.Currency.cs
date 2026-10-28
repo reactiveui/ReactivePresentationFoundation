@@ -76,6 +76,46 @@ public partial class ListCollectionView
         OnPropertyChanged(new(nameof(CurrentItem)));
     }
 
+    /// <summary>Captures currency before the noncancelable refresh event invalidates its numeric position.</summary>
+    /// <returns>The delayed native currency search.</returns>
+    private Func<int> CreateRefreshCurrencyResolver()
+    {
+        var item = CurrentItem;
+        var before = IsCurrentBeforeFirst;
+        var after = IsCurrentAfterLast;
+        return () => FindRefreshCurrencyOccurrence(item, before, after);
+    }
+
+    /// <summary>Restores Refresh currency to the first equal current item in the newly built local list.</summary>
+    /// <param name="item">The current item before refresh.</param>
+    /// <param name="before">Whether currency was before the old list.</param>
+    /// <param name="after">Whether currency was after the old list.</param>
+    /// <returns>The first matching item rank, the retained sentinel, or the first ordinary item.</returns>
+    private int FindRefreshCurrencyOccurrence(object? item, bool before, bool after)
+    {
+        if (before)
+        {
+            return -1;
+        }
+
+        if (after)
+        {
+            return _viewEntries.Count;
+        }
+
+        for (var index = 0; index < _viewEntries.Count; index++)
+        {
+            var equal = ItemsEqual(_viewEntries[index].Item, item);
+            if (equal)
+            {
+                return index;
+            }
+        }
+
+        var first = NewItemPlaceholderPosition == NewItemPlaceholderPosition.AtBeginning ? 1 : 0;
+        return first < _viewEntries.Count && !ReferenceEquals(_viewEntries[first].Item, NewItemPlaceholder) ? first : -1;
+    }
+
     /// <summary>Retains a stale current item while applying the native numeric move adjustment.</summary>
     /// <param name="oldEntries">The accepted decorated order before the move.</param>
     /// <param name="newEntries">The accepted decorated order after the move.</param>
@@ -89,21 +129,26 @@ public partial class ListCollectionView
     {
         var oldPosition = CurrentPosition;
         var oldItem = CurrentItem;
-        if (oldPosition < 0 || oldPosition >= oldEntries.Count || ReferenceEquals(oldEntries[oldPosition].Item, oldItem))
-        {
-            PublishEntries(oldEntries, newEntries, change);
-            return;
-        }
-
         var newPosition = FindSortedMoveCurrencyPosition(change.OldStartingIndex, change.NewStartingIndex);
-        SetCurrent(oldItem, newPosition, newEntries.Count);
+        var newItem = oldPosition == change.OldStartingIndex ? newEntries[newPosition].Item : oldItem;
+        SetCurrent(newItem, newPosition, newEntries.Count);
         PublishEntries(oldEntries, newEntries, change, preserveCurrency: true);
-        if (version != _projection.Version || !ReferenceEquals(CurrentItem, oldItem) || CurrentPosition != newPosition || oldPosition == newPosition)
+        if (version != _projection.Version || !ReferenceEquals(CurrentItem, newItem) || CurrentPosition != newPosition)
         {
             return;
         }
 
-        OnPropertyChanged(new(nameof(CurrentPosition)));
+        if (oldPosition != newPosition)
+        {
+            OnPropertyChanged(new(nameof(CurrentPosition)));
+        }
+
+        if (version != _projection.Version || ReferenceEquals(oldItem, CurrentItem))
+        {
+            return;
+        }
+
+        OnPropertyChanged(new(nameof(CurrentItem)));
     }
 
     /// <summary>Adjusts the numeric current position without resolving a possibly stale item.</summary>

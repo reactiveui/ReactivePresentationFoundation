@@ -97,7 +97,7 @@ public partial class ListCollectionView
     /// <param name="version">The source generation after applying the notification.</param>
     private void PublishSourceChange(NotifyCollectionChangedEventArgs args, long version)
     {
-        if (TryPublishSortedSourceMove(args, version))
+        if (TryPublishSortedSourceReplace(args, version) || TryPublishSortedSourceMove(args, version))
         {
             return;
         }
@@ -928,6 +928,7 @@ public partial class ListCollectionView
                 continue;
             }
 
+            var first = identities.Count;
             foreach (var entry in entries)
             {
                 if (IsLiveSortable(entry) && ReferenceEquals(entry.Item, change.Item) && pending.Add(entry.Identity))
@@ -935,6 +936,8 @@ public partial class ListCollectionView
                     identities.Add(entry.Identity);
                 }
             }
+
+            SortLiveDuplicateRegistrations(identities, first);
         }
     }
 

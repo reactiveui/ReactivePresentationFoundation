@@ -1284,7 +1284,14 @@ public partial class ListCollectionView : CollectionView, IComparer, IEditableCo
         bool refreshCurrency = false,
         bool preserveCurrency = false)
     {
-        var preferred = FindCurrentOccurrence(oldEntries, newEntries);
+        preserveCurrency |= IsResolvingRefreshCurrency && CurrentPosition < 0 && CurrentItem is not null;
+        var version = _projection.Version;
+        var preferred = refreshCurrency ? -1 : FindCurrentOccurrence(oldEntries, newEntries);
+        if (!IsSourceVersionCurrent(version))
+        {
+            return;
+        }
+
         var newItems = CollectionViewProjectionChange.CreateItemList(newEntries);
         PublishProjection(
             newItems,
@@ -1301,7 +1308,8 @@ public partial class ListCollectionView : CollectionView, IComparer, IEditableCo
                 _viewEntries = newEntries;
                 _viewItems = newItems;
             },
-            preserveCurrency);
+            preserveCurrency,
+            refreshCurrency ? CreateRefreshCurrencyResolver() : null);
     }
 
     /// <summary>Finds the new position of the current occurrence.</summary>

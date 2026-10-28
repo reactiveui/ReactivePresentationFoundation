@@ -1,0 +1,224 @@
+// Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
+// Chris Pulman and contributors licenses this file to you under the MIT license.
+// See the LICENSE file in the project root for full license information.
+using System.Collections.Specialized;
+
+namespace System.Windows.Data;
+
+/// <summary>Retains native slots and notification currency during sorted source replacement.</summary>
+public partial class ListCollectionView
+{
+    /// <summary>The smallest number of equal references with a registration ordering distinction.</summary>
+    private const int MinimumDuplicateRegistrationCount = 2;
+
+    /// <summary>Records whether slot replacement changed native observation registration order.</summary>
+    private bool _liveSortHasReplacements;
+
+    /// <summary>Restores duplicate notification registration order after native slot replacement.</summary>
+    /// <param name="identities">The dirty occurrence identities.</param>
+    /// <param name="first">The first occurrence of the current dirty reference.</param>
+    private void SortLiveDuplicateRegistrations(List<long> identities, int first)
+    {
+        if (!_liveSortHasReplacements || identities.Count - first < MinimumDuplicateRegistrationCount)
+        {
+            return;
+        }
+
+        identities.Sort(first, identities.Count - first, Comparer<long>.Create((left, right) => _liveSortHandles[left].Identity.CompareTo(_liveSortHandles[right].Identity)));
+    }
+
+    /// <summary>Processes a replacement against the retained local list before generic projection reconciliation.</summary>
+    /// <param name="args">The accepted source notification.</param>
+    /// <param name="version">Its source generation.</param>
+    /// <returns>Whether the native sorted replacement path handled this notification.</returns>
+    private bool TryPublishSortedSourceReplace(NotifyCollectionChangedEventArgs args, long version)
+    {
+        if (args.Action != NotifyCollectionChangedAction.Replace || Comparer is null || args.NewItems?.Count != 1 || args.OldItems?.Count != 1
+            || IsAddingNew || Groups is not null)
+        {
+            return false;
+        }
+
+        var state = new SortedSourceMoveState(this, version);
+        try
+        {
+            PublishSortedSourceReplace(args, state);
+            return true;
+        }
+        catch (OperationCanceledException exception) when (ReferenceEquals(exception, state.Interruption))
+        {
+            return true;
+        }
+        catch (InvalidOperationException exception) when (ReferenceEquals(exception.InnerException, state.Interruption))
+        {
+            return true;
+        }
+    }
+
+    /// <summary>Completes filtering, equality and comparison callbacks before altering accepted slots.</summary>
+    /// <param name="args">The accepted source replacement.</param>
+    /// <param name="state">Its guarded original local list.</param>
+    private void PublishSortedSourceReplace(NotifyCollectionChangedEventArgs args, SortedSourceMoveState state)
+    {
+        var item = args.NewItems![0];
+        var included = PassesFilter(item);
+        if (!state.IsCurrent())
+        {
+            return;
+        }
+
+        var boundary = included ? FindSortedSourceBoundary(state, item) : -1;
+        var oldIndex = FindSortedSourceOccurrence(state, args.OldItems![0]);
+        if (oldIndex < 0)
+        {
+            if (included)
+            {
+                PublishSortedSourceMoveAddition(args, state, boundary);
+            }
+
+            return;
+        }
+
+        if (!included)
+        {
+            PublishSortedSourceMoveRemoval(state, oldIndex);
+            return;
+        }
+
+        var target = boundary > oldIndex ? boundary - 1 : boundary;
+        var same = ItemsEqual(args.OldItems![0], item);
+        if (!state.IsCurrent())
+        {
+            return;
+        }
+
+        var entry = _projection.SourceEntries[args.NewStartingIndex];
+        var next = new List<CollectionViewProjection.Entry>(state.Entries);
+        next.RemoveAt(oldIndex + LiveSortOffset);
+        next.Insert(target + LiveSortOffset, entry);
+        ReplaceSortedSourceSlot(state, entry, oldIndex, target, same);
+        PublishSortedReplacement(state, next, args, oldIndex + LiveSortOffset, target + LiveSortOffset, same);
+    }
+
+    /// <summary>Moves once and overwrites only the slots that native replacement reconstructs.</summary>
+    /// <param name="state">The comparison-complete original list.</param>
+    /// <param name="entry">The new source occurrence identity.</param>
+    /// <param name="oldIndex">The old accepted rank.</param>
+    /// <param name="target">The accepted destination rank.</param>
+    /// <param name="same">Whether native equality treats this as a simple move.</param>
+    private void ReplaceSortedSourceSlot(SortedSourceMoveState state, CollectionViewProjection.Entry entry, int oldIndex, int target, bool same)
+    {
+        if (state.Tree is not { } tree)
+        {
+            return;
+        }
+
+        _ = _liveSortHandles.Remove(state.Accepted[oldIndex].Identity);
+        if (oldIndex != target)
+        {
+            tree.Move(oldIndex, target);
+        }
+
+        if (oldIndex != target && same)
+        {
+            tree.RebindAt(target, entry);
+            _liveSortHandles.Add(entry.Identity, tree[target]);
+            return;
+        }
+
+        _liveSortHandles.Add(entry.Identity, tree.ReplaceAt(target, entry));
+        _liveSortHasReplacements = true;
+    }
+
+    /// <summary>Publishes replacement events against the already-final local list.</summary>
+    /// <param name="state">The accepted replacement generation.</param>
+    /// <param name="next">The final decorated local list.</param>
+    /// <param name="args">The source payloads.</param>
+    /// <param name="oldIndex">The old decorated rank.</param>
+    /// <param name="target">The final decorated rank.</param>
+    /// <param name="same">Whether this is a native simple move.</param>
+    private void PublishSortedReplacement(
+        SortedSourceMoveState state,
+        List<CollectionViewProjection.Entry> next,
+        NotifyCollectionChangedEventArgs args,
+        int oldIndex,
+        int target,
+        bool same)
+    {
+        if (oldIndex == target)
+        {
+            PublishSortedSlotReplacement(state, next, args, target);
+            return;
+        }
+
+        var previousItem = CurrentItem;
+        var previousPosition = CurrentPosition;
+        var position = FindSortedMoveCurrencyPosition(oldIndex, target);
+        SetCurrent(previousPosition == oldIndex ? next[target].Item : previousItem, position, next.Count);
+        NotifyCollectionChangedEventArgs change = same
+            ? new(NotifyCollectionChangedAction.Move, args.OldItems![0], target, oldIndex)
+            : new(NotifyCollectionChangedAction.Remove, args.OldItems![0], oldIndex);
+        PublishEntries(state.Entries, next, change, preserveCurrency: true);
+        if (!state.IsPublicationCurrent())
+        {
+            return;
+        }
+
+        if (!same)
+        {
+            OnCollectionChanged(new(NotifyCollectionChangedAction.Add, args.NewItems![0], target));
+        }
+
+        PublishSortedReplacementCurrency(state, previousItem, previousPosition);
+    }
+
+    /// <summary>Raises Replace with old currency, then moves currency off the replaced element.</summary>
+    /// <param name="state">The guarded source generation.</param>
+    /// <param name="next">The final decorated list.</param>
+    /// <param name="args">The source payloads.</param>
+    /// <param name="index">The replaced decorated rank.</param>
+    private void PublishSortedSlotReplacement(SortedSourceMoveState state, List<CollectionViewProjection.Entry> next, NotifyCollectionChangedEventArgs args, int index)
+    {
+        var previousItem = CurrentItem;
+        var previousPosition = CurrentPosition;
+        PublishEntries(state.Entries, next, new(NotifyCollectionChangedAction.Replace, args.NewItems![0], args.OldItems![0], index), preserveCurrency: true);
+        if (!state.IsPublicationCurrent() || CurrentPosition != index)
+        {
+            return;
+        }
+
+        OnCurrentChanging();
+        if (!state.IsPublicationCurrent())
+        {
+            return;
+        }
+
+        SetCurrent(GetItemAt(index), index, next.Count);
+        OnCurrentChanged();
+        PublishSortedReplacementCurrency(state, previousItem, previousPosition);
+    }
+
+    /// <summary>Completes scalar currency notifications after native collection and currency events.</summary>
+    /// <param name="state">The accepted source generation.</param>
+    /// <param name="item">The previous current item.</param>
+    /// <param name="position">The previous current position.</param>
+    private void PublishSortedReplacementCurrency(SortedSourceMoveState state, object? item, int position)
+    {
+        if (!state.IsPublicationCurrent())
+        {
+            return;
+        }
+
+        if (position != CurrentPosition)
+        {
+            OnPropertyChanged(new(nameof(CurrentPosition)));
+        }
+
+        if (!state.IsPublicationCurrent() || ReferenceEquals(item, CurrentItem))
+        {
+            return;
+        }
+
+        OnPropertyChanged(new(nameof(CurrentItem)));
+    }
+}

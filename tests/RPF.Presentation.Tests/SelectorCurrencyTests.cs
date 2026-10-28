@@ -224,7 +224,7 @@ public sealed class SelectorCurrencyTests
         await Assert.That(view.CurrentItem).IsSameReferenceAs(first);
     }
 
-    /// <summary>Currency positions distinguish equal duplicate occurrences in both directions.</summary>
+    /// <summary>Selector attachment adopts WPF's first equal occurrence after the view refreshes.</summary>
     /// <returns>The assertion task.</returns>
     [Test]
     public async Task DuplicateItemsSynchronizeByOccurrencePosition()
@@ -232,12 +232,14 @@ public sealed class SelectorCurrencyTests
         var duplicate = new object();
         var view = CreateView(duplicate, duplicate);
         _ = view.MoveCurrentToPosition(1);
+        var positionBeforeAttachment = view.CurrentPosition;
         var selector = new ComboBox { IsSynchronizedWithCurrentItem = true, ItemsSource = view };
         var adoptedPosition = selector.SelectedIndex;
 
         selector.SelectedIndex = 0;
 
-        await Assert.That(adoptedPosition).IsEqualTo(1);
+        await Assert.That(positionBeforeAttachment).IsEqualTo(1);
+        await Assert.That(adoptedPosition).IsEqualTo(0);
         await Assert.That(selector.SelectedItem).IsSameReferenceAs(duplicate);
         await Assert.That(view.CurrentPosition).IsEqualTo(0);
     }

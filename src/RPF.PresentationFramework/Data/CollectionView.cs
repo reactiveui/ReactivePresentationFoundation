@@ -58,6 +58,9 @@ public partial class CollectionView : DispatcherObject, ICollectionView, INotify
     /// <summary>Serializes refreshes requested from projection publication callbacks.</summary>
     private bool _isPublishingProjection;
 
+    /// <summary>Allows native source publication while refresh searches for its old current item.</summary>
+    private bool _isResolvingRefreshCurrency;
+
     /// <summary>Ensures one publication owns the bounded re-entrant refresh drain.</summary>
     private bool _isDrainingProjectionRefreshes;
 
@@ -258,6 +261,9 @@ public partial class CollectionView : DispatcherObject, ICollectionView, INotify
 
     /// <summary>Gets whether a publication callback is active without an explicit refresh deferral.</summary>
     private protected bool IsPublishingWithoutRefreshDeferral => _isPublishingProjection && _deferLevel == 0;
+
+    /// <summary>Gets whether native refresh currency lookup is executing application equality.</summary>
+    private protected bool IsResolvingRefreshCurrency => _isResolvingRefreshCurrency;
 
     /// <summary>Gets the current immutable projection for derived view implementations.</summary>
     private protected IReadOnlyList<object> ViewItems => _items;
@@ -510,13 +516,15 @@ public partial class CollectionView : DispatcherObject, ICollectionView, INotify
     /// <param name="refreshCurrency">Whether this is a refresh that always publishes a currency cycle.</param>
     /// <param name="installDerivedState">Installs derived projection state once publication is accepted.</param>
     /// <param name="preserveCurrency">Whether a pending transaction retains its current item and position.</param>
+    /// <param name="resolveRefreshCurrency">Resolves refresh currency after installing the rebuilt list.</param>
     private protected void PublishProjection(
         IReadOnlyList<object> newItems,
         int preferredCurrentPosition,
         NotifyCollectionChangedEventArgs change,
         bool refreshCurrency = false,
         Action installDerivedState = null,
-        bool preserveCurrency = false)
+        bool preserveCurrency = false,
+        Func<int> resolveRefreshCurrency = null)
     {
         ArgumentNullException.ThrowIfNull(newItems);
         if (_isPublishingProjection)
@@ -533,7 +541,7 @@ public partial class CollectionView : DispatcherObject, ICollectionView, INotify
             _isPublishingProjection = true;
             try
             {
-                PublishAcceptedProjection(newItems, preferredCurrentPosition, change, refreshCurrency, installDerivedState, preserveCurrency);
+                PublishAcceptedProjection(newItems, preferredCurrentPosition, change, refreshCurrency, installDerivedState, preserveCurrency, resolveRefreshCurrency);
             }
             catch (Exception exception)
             {
@@ -593,16 +601,18 @@ public partial class CollectionView : DispatcherObject, ICollectionView, INotify
     /// <param name="refreshCurrency">Whether refresh requires currency events.</param>
     /// <param name="installDerivedState">Installs the derived projection, when present.</param>
     /// <param name="preserveCurrency">Whether a pending transaction retains its currency.</param>
+    /// <param name="resolveRefreshCurrency">Resolves refresh currency after installing the rebuilt list.</param>
     private void PublishAcceptedProjection(
         IReadOnlyList<object> newItems,
         int preferredCurrentPosition,
         NotifyCollectionChangedEventArgs change,
         bool refreshCurrency,
         Action installDerivedState,
-        bool preserveCurrency)
+        bool preserveCurrency,
+        Func<int> resolveRefreshCurrency)
     {
         installDerivedState?.Invoke();
-        PublishProjectionCore(newItems, preferredCurrentPosition, change, refreshCurrency, preserveCurrency);
+        PublishProjectionCore(newItems, preferredCurrentPosition, change, refreshCurrency, preserveCurrency, resolveRefreshCurrency);
     }
 
     /// <summary>Publishes one projection while nested refresh requests are queued.</summary>
@@ -611,7 +621,14 @@ public partial class CollectionView : DispatcherObject, ICollectionView, INotify
     /// <param name="change">The projected collection change, or null when unchanged.</param>
     /// <param name="refreshCurrency">Whether refresh requires currency events even for an unchanged item.</param>
     /// <param name="preserveCurrency">Whether a pending transaction retains its currency.</param>
-    private void PublishProjectionCore(IReadOnlyList<object> newItems, int preferredCurrentPosition, NotifyCollectionChangedEventArgs change, bool refreshCurrency, bool preserveCurrency)
+    /// <param name="resolveRefreshCurrency">Resolves refresh currency after installing the rebuilt list.</param>
+    private void PublishProjectionCore(
+        IReadOnlyList<object> newItems,
+        int preferredCurrentPosition,
+        NotifyCollectionChangedEventArgs change,
+        bool refreshCurrency,
+        bool preserveCurrency,
+        Func<int> resolveRefreshCurrency)
     {
         var oldCount = Count;
         var oldEmpty = IsEmpty;
@@ -619,22 +636,21 @@ public partial class CollectionView : DispatcherObject, ICollectionView, INotify
         var oldPosition = CurrentPosition;
         var oldBefore = IsCurrentBeforeFirst;
         var oldAfter = IsCurrentAfterLast;
-        var newPosition = CollectionViewProjectionChange.ResolveCurrencyPosition(newItems.Count, preferredCurrentPosition, oldPosition);
-        var newItem = newPosition >= 0 && newPosition < newItems.Count ? newItems[newPosition] : null;
+        _needsRefresh = false;
+        var refresh = PrepareRefreshCurrency(newItems, preferredCurrentPosition, refreshCurrency, resolveRefreshCurrency);
+        preferredCurrentPosition = refresh.PreferredPosition;
+        var acceptedItems = refresh.IsResolved ? _items : newItems;
+        var newPosition = CollectionViewProjectionChange.ResolveCurrencyPosition(acceptedItems.Count, preferredCurrentPosition, oldPosition);
+        var newItem = newPosition >= 0 && newPosition < acceptedItems.Count ? acceptedItems[newPosition] : null;
         var currentChanged = !preserveCurrency && (oldPosition != newPosition || !ReferenceEquals(oldItem, newItem));
         var publishCurrency = currentChanged || refreshCurrency;
-        if (publishCurrency)
-        {
-            OnCurrentChanging();
-        }
-
-        _items = [.. newItems];
+        PublishProjectionChanging(publishCurrency, refresh.IsResolved);
+        _items = [.. acceptedItems];
         if (!preserveCurrency)
         {
             SetCurrent(newItem, newPosition, _items.Count);
         }
 
-        _needsRefresh = false;
         if (refreshCurrency)
         {
             _initialRefreshPending = false;
@@ -650,6 +666,61 @@ public partial class CollectionView : DispatcherObject, ICollectionView, INotify
         }
 
         PublishProjectionCurrency(oldItem, oldBefore, oldAfter, currentChanged, publishCurrency);
+    }
+
+    /// <summary>Raises a currency event unless native refresh preparation already raised it.</summary>
+    /// <param name="publishCurrency">Whether currency needs a publication cycle.</param>
+    /// <param name="refreshResolved">Whether refresh already invalidated currency.</param>
+    private void PublishProjectionChanging(bool publishCurrency, bool refreshResolved)
+    {
+        if (!publishCurrency || refreshResolved)
+        {
+            return;
+        }
+
+        OnCurrentChanging();
+    }
+
+    /// <summary>Installs native refresh failure state before application equality callbacks run.</summary>
+    /// <param name="newItems">The rebuilt local list.</param>
+    /// <param name="preferredPosition">The position supplied by an ordinary publication.</param>
+    /// <param name="refreshCurrency">Whether this is an explicit refresh.</param>
+    /// <param name="resolveCurrency">The optional delayed native currency search.</param>
+    /// <returns>The resolved position and whether the refresh event has already been raised.</returns>
+    private (int PreferredPosition, bool IsResolved) PrepareRefreshCurrency(
+        IReadOnlyList<object> newItems,
+        int preferredPosition,
+        bool refreshCurrency,
+        Func<int> resolveCurrency)
+    {
+        if (!refreshCurrency || resolveCurrency is null)
+        {
+            return (preferredPosition, false);
+        }
+
+        OnCurrentChanging();
+        _items = [.. newItems];
+        return (ResolveRefreshCurrencyCallback(resolveCurrency), true);
+    }
+
+    /// <summary>Publishes nested source changes immediately during native refresh equality search.</summary>
+    /// <param name="resolveCurrency">The native current-item search.</param>
+    /// <returns>The rank found in the authoritative local list.</returns>
+    private int ResolveRefreshCurrencyCallback(Func<int> resolveCurrency)
+    {
+        var publishing = _isPublishingProjection;
+        var resolving = _isResolvingRefreshCurrency;
+        _isPublishingProjection = false;
+        _isResolvingRefreshCurrency = true;
+        try
+        {
+            return resolveCurrency();
+        }
+        finally
+        {
+            _isResolvingRefreshCurrency = resolving;
+            _isPublishingProjection = publishing;
+        }
     }
 
     /// <summary>Publishes size properties that changed with the projection.</summary>

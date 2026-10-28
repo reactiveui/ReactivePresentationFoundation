@@ -72,6 +72,27 @@ internal sealed partial class CollectionViewLiveSortTree<T>
         return occurrence;
     }
 
+    /// <summary>Replaces one native slot without redistributing its block.</summary>
+    /// <param name="index">The occupied rank.</param>
+    /// <param name="value">The replacement occurrence value.</param>
+    /// <returns>The fresh attached occurrence handle.</returns>
+    internal Occurrence ReplaceAt(int index, T value)
+    {
+        VerifyIndex(index);
+        var position = _sentinel.FindIndex(index, true);
+        var previous = position.Block.ItemAt(position.Offset);
+        _nextIdentity = checked(_nextIdentity + 1);
+        var occurrence = new Occurrence(this, _nextIdentity, value) { Block = position.Block };
+        position.Block.Data[position.Offset] = occurrence;
+        previous.Block = null;
+        return occurrence;
+    }
+
+    /// <summary>Changes the owner's identity while retaining a moved native occurrence and its observation history.</summary>
+    /// <param name="index">The occupied rank.</param>
+    /// <param name="value">The owner's replacement identity for the same item.</param>
+    internal void RebindAt(int index, T value) => this[index].Value = value;
+
     /// <summary>Moves an occurrence using a destination rank after removal, as WPF does.</summary>
     /// <param name="oldIndex">The current rank.</param>
     /// <param name="newIndex">The final rank in the resulting sequence.</param>
@@ -342,8 +363,8 @@ internal sealed partial class CollectionViewLiveSortTree<T>
         /// <summary>Gets the identity, unique within the creating tree.</summary>
         internal long Identity { get; }
 
-        /// <summary>Gets the value carried by this occurrence.</summary>
-        internal T Value { get; }
+        /// <summary>Gets or sets the owner value carried by this occurrence.</summary>
+        internal T Value { get; set; }
 
         /// <summary>Gets or sets whether native position searches must ignore this occurrence.</summary>
         internal bool IsSortDirty { get; set; }
