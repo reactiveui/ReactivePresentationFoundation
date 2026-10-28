@@ -200,7 +200,7 @@
         "summary": "Implemented explicit GitHub queue transition preparation, publication verification, cross-clone lease coordination and legacy history reconciliation.",
         "tests": "TUnit AgentWorkTests: Windows net10 and net11 29/29 each, zero failed or skipped; Fedora WSL net10 and net11 29/29 each, zero failed or skipped. Windows builds zero warnings/errors. Mtpunittestmcp Cobertura inspected. Local tests only.",
         "nextActions": "Repair and verify file-based CLI checkpoint serialization, then coordinate stop, upgrade and legacy claim reconciliation across all active clones. Validate operational adoption and signed manual publication; preserve clock-skew, late-publication and non-fencing limitations. Continue WPF parity and the separate BringIntoView draft under its published claim.",
-        "recordedUtc": "2026-10-28T21:18:11.9640605\u002B00:00",
+        "recordedUtc": "2026-10-28T21:19:42.7206154\u002B00:00",
         "owner": "codex-github-locking-20261028"
       }
     },
@@ -210,6 +210,13 @@
         "owner": "codex-github-locking-20261028",
         "command": "checkpoint",
         "baseCommit": "db9b0ea4979098408bfc5bca4ce58442b8afe459",
+        "validUntilUtc": "2026-10-28T21:47:33.5320733\u002B00:00"
+      },
+      "6e65f37be95a43a392892cd8d9bcd1e7": {
+        "id": "github-central-task-locking",
+        "owner": "codex-github-locking-20261028",
+        "command": "checkpoint",
+        "baseCommit": "0e5c22e784e441785e3f48f7c5ef60e92f9a303c",
         "validUntilUtc": "2026-10-28T21:47:33.5320733\u002B00:00"
       }
     }
@@ -252,7 +259,7 @@
         "summary": "Implemented explicit GitHub queue transition preparation, publication verification, cross-clone lease coordination and legacy history reconciliation.",
         "tests": "TUnit AgentWorkTests: Windows net10 and net11 29/29 each, zero failed or skipped; Fedora WSL net10 and net11 29/29 each, zero failed or skipped. Windows builds zero warnings/errors. Mtpunittestmcp Cobertura inspected. Local tests only.",
         "nextActions": "Repair and verify file-based CLI checkpoint serialization, then coordinate stop, upgrade and legacy claim reconciliation across all active clones. Validate operational adoption and signed manual publication; preserve clock-skew, late-publication and non-fencing limitations. Continue WPF parity and the separate BringIntoView draft under its published claim.",
-        "recordedUtc": "2026-10-28T21:18:11.9640605\u002B00:00",
+        "recordedUtc": "2026-10-28T21:19:42.7206154\u002B00:00",
         "owner": "codex-github-locking-20261028"
       }
     },
