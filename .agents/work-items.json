@@ -4,12 +4,27 @@
     "github-central-task-locking",
     "binding-source-transfer-dirty-phases",
     "freezable-frozen-current-binding",
-    "framework-language-api-metadata",
-    "textblock-inline-formatting"
+    "framework-language-api-metadata"
   ],
   "coordination": {
     "version": 1,
-    "claims": {},
+    "claims": {
+      "textblock-inline-formatting": {
+        "owner": "codex-textblock-narrow-20261028",
+        "expiresUtc": "2026-10-28T23:21:46.6248524\u002B00:00",
+        "scopes": [
+          "src/RPF.PresentationFramework/Documents/TextRange",
+          "src/RPF.PresentationFramework/Documents/Run.cs",
+          "src/RPF.Core/ReactivePropertyStore.NotificationTransactions.cs",
+          "src/RPF.WindowsBase/DependencyObject.NotificationTransactions.cs",
+          "tests/RPF.Core.Tests/ReactivePropertyStoreNotificationTransactionTests.cs",
+          "tests/RPF.Presentation.Tests/TextBlockWholeRunReplacementParityTests.cs",
+          "tests/RPF.Presentation.Tests/TextBlockHostRangeReplacementParityTests.cs",
+          "tests/RPF.Presentation.Tests/TextBlockInlineFormatting"
+        ],
+        "tokenHash": "D3F5D404EAADE77E673FF2DD63C75E25B16873D0DCEAD4AA751579C0D7F7408B"
+      }
+    },
     "completed": {
       "tmds-dbus-protocol-0952": {
         "commit": "65131a4ae0feb73361fc5025eb767349b2424bf1",
@@ -184,6 +199,13 @@
         "command": "release",
         "baseCommit": "3ce0755cb7eb2388bfe15734290f076c21ef8e34",
         "validUntilUtc": "2026-10-28T23:19:17.2723980\u002B00:00"
+      },
+      "5e95ca88dd68434494a1ef477e5383b9": {
+        "id": "textblock-inline-formatting",
+        "owner": "codex-textblock-narrow-20261028",
+        "command": "claim",
+        "baseCommit": "f1616e5a26291fceafe5cd08d848219c0ed313a8",
+        "validUntilUtc": "2026-10-28T23:21:46.6248524\u002B00:00"
       }
     }
   },
@@ -350,7 +372,7 @@
     {
       "id": "textblock-inline-formatting",
       "priority": 4,
-      "status": "ready",
+      "status": "in-progress",
       "title": "Render TextBlock inline formatting ranges and inline UI content with WPF-compatible layout",
       "source": "Nonvisual compiled-binding consumer exposed absent TextBlock.Inlines; collection and live text support retain the existing uniform-style renderer",
       "dependsOn": [
@@ -366,7 +388,20 @@
         "tests/RPF.Presentation.Tests/TextBlockHostRangeReplacementParityTests.cs",
         "tests/RPF.Presentation.Tests/TextBlockInlineFormatting"
       ],
-      "claim": null,
+      "claim": {
+        "owner": "codex-textblock-narrow-20261028",
+        "expiresUtc": "2026-10-28T23:21:46.6248524\u002B00:00",
+        "scopes": [
+          "src/RPF.PresentationFramework/Documents/TextRange",
+          "src/RPF.PresentationFramework/Documents/Run.cs",
+          "src/RPF.Core/ReactivePropertyStore.NotificationTransactions.cs",
+          "src/RPF.WindowsBase/DependencyObject.NotificationTransactions.cs",
+          "tests/RPF.Core.Tests/ReactivePropertyStoreNotificationTransactionTests.cs",
+          "tests/RPF.Presentation.Tests/TextBlockWholeRunReplacementParityTests.cs",
+          "tests/RPF.Presentation.Tests/TextBlockHostRangeReplacementParityTests.cs",
+          "tests/RPF.Presentation.Tests/TextBlockInlineFormatting"
+        ]
+      },
       "lastCheckpoint": {
         "commit": "1f6edcab70739a61f400af266a899a705c0e2354",
         "summary": "Matched whole-host replacement for two plain nonempty direct Runs, with live endpoint and nested notification recovery parity.",
