@@ -7,7 +7,14 @@ namespace System.Windows.Documents;
 public abstract partial class Block : TextElement
 {
     /// <summary>Identifies paragraph alignment.</summary>
-    public static readonly DependencyProperty TextAlignmentProperty = DependencyProperty.Register(nameof(TextAlignment), typeof(TextAlignment), typeof(Block), new(TextAlignment.Left));
+    public static readonly DependencyProperty TextAlignmentProperty = DependencyProperty.RegisterAttached(
+        nameof(TextAlignment),
+        typeof(TextAlignment),
+        typeof(Block),
+        new FrameworkPropertyMetadata(
+            TextAlignment.Left,
+            FrameworkPropertyMetadataOptions.AffectsMeasure | FrameworkPropertyMetadataOptions.AffectsRender | FrameworkPropertyMetadataOptions.Inherits),
+        static value => value is TextAlignment.Left or TextAlignment.Right or TextAlignment.Center or TextAlignment.Justify);
 
     /// <summary>Gets or sets paragraph alignment.</summary>
     public TextAlignment TextAlignment { get => (TextAlignment)GetValue(TextAlignmentProperty)!; set => SetValue(TextAlignmentProperty, value); }
