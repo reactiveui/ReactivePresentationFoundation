@@ -266,11 +266,11 @@
         "schema/browser-base-api.cs.template"
       ],
       "lastCheckpoint": {
-        "commit": "96f7b554bc024b696c71db9f2510aae6c511fd57",
-        "summary": "Added gated native grouped refresh streaming and pending AddNew source mutation history.",
-        "tests": "Release Presentation build net10/net11 zero warnings/errors; pending66, refresh/grouping36 and prior314 TUnit cases per runtime pass. Full per runtime 6868 passed, one native-dialog skip and one Windows symlink-privilege failure. Native refresh stage7 and pending cases verified both runtimes; MTP coverage inspected.",
-        "nextActions": "Expand grouped refresh streaming beyond one unshaped descriptor, including non-Add source changes and configuration mutation during callbacks; cover pending retired-item subsequent Move/Replace/Remove/Reset and callback debt; address grouped configuration-changing callback old-frame behavior, TextBlock inline rendering and remaining WPF API parity. Do not infer complete WPF or AOT parity.",
-        "recordedUtc": "2026-10-28T03:05:27.6056993\u002B00:00",
+        "commit": "49225f119c78c80639b951166c02d681d73e7c2d",
+        "summary": "Match grouped refresh source mutations and capture replacement before reentrant callbacks.",
+        "tests": "Isolated strict Release build net10.0/net11.0: zero warnings and errors; focused TUnit 233/233 each. Native WPF mutation 16/16 and replacement capture 9/9 each framework. Earlier isolated full suite before final capture refinement: 6884 passed, one skipped, one symbolic-link privilege failure per framework. MTP Cobertura inspected; partial branches remain.",
+        "nextActions": "Finish pending replacement lifecycle and callback ordering with the 192-case native matrix; cover nested Refresh stale parent coordinates and additional refresh shaping/configuration callbacks; implement TextBlock inline formatting and remaining WPF API parity. Do not infer complete WPF or AOT parity.",
+        "recordedUtc": "2026-10-28T03:26:47.4632086\u002B00:00",
         "owner": "codex-live346-20261027"
       }
     },
