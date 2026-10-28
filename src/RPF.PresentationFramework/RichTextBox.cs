@@ -4,6 +4,8 @@
 namespace System.Windows.Controls;
 
 /// <summary>Edits a flow document with formatted selections and Unicode-safe navigation.</summary>
+[Localizability(LocalizationCategory.Inherit)]
+[Markup.ContentProperty(nameof(Document))]
 public partial class RichTextBox : Primitives.TextBoxBase
 {
     /// <summary>Identifies whether return inserts a new paragraph.</summary>
