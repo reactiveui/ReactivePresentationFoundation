@@ -274,11 +274,11 @@
         "schema/browser-base-api.cs.template"
       ],
       "lastCheckpoint": {
-        "commit": "372364d4694b1ace70a64e6d8849c701eee1ae8a",
-        "summary": "Add native Paragraph pagination and TextIndent properties and Block.ClearFloaters API.",
-        "tests": "Strict Release Presentation build net10/net11 zero warnings/errors; 34 focused TUnit tests pass each framework; native property probes agree across both frameworks. MTP reports no missed lines in three added source files. Previous full Presentation 7512 pass, one native-dialog skip and one Windows symlink privilege failure each.",
-        "nextActions": "Implement pagination, indentation and floating layout plus dictionary-backed hyphenation. Finish attached-child layout queue and subtree suspension, RenderSize timing, Panel/Border metadata and broader RichTextBox scheduling; audit remaining WPF API parity. Do not infer complete WPF or AOT parity.",
-        "recordedUtc": "2026-10-28T06:09:27.2286862\u002B00:00",
+        "commit": "612bd03d0aff5a5ad00bdf2abf9eda604bc3931b",
+        "summary": "Add native Block.Margin property and per-component validation.",
+        "tests": "Strict Release Presentation build net10/net11 zero warnings/errors; BlockMarginPropertyTests 34/34 each; MTP no missed coverage in Block.Margin.cs. In the combined run 5 indentation tests failed because their test text measurer was not registered; fixing fixture before validating indentation. Native margin probes match on both frameworks.",
+        "nextActions": "Complete and validate first-line paragraph indentation including RTL; implement document margin styles/layout, pagination, floating layout and dictionary hyphenation. Finish attached-child layout queue and subtree suspension, RenderSize timing, Panel/Border metadata and broader RichTextBox scheduling; audit WPF API. Do not infer complete WPF or AOT parity.",
+        "recordedUtc": "2026-10-28T06:17:21.3734790\u002B00:00",
         "owner": "codex-live346-20261027"
       }
     },
