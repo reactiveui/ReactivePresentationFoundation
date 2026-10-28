@@ -58,6 +58,33 @@ public partial class TextRange
     /// <summary>Gets whether the current change only updates formatting.</summary>
     internal bool IsFormattingChange { get; private set; }
 
+    /// <summary>Determines whether a position is within the range, including equivalent formatting boundaries.</summary>
+    /// <param name="textPointer">The position to test.</param>
+    /// <returns>Whether the position belongs to the range.</returns>
+    public bool Contains(TextPointer textPointer)
+    {
+        ArgumentNullException.ThrowIfNull(textPointer);
+        if (!ReferenceEquals(Start.Document, textPointer.Document))
+        {
+            throw new ArgumentException("The position belongs to a different document.", nameof(textPointer));
+        }
+
+        var offset = textPointer.SymbolOffset;
+        var start = Start.SymbolOffset;
+        var end = End.SymbolOffset;
+        var snapshot = Start.Document.GetSymbolSnapshot();
+        if (offset < start)
+        {
+            offset = snapshot.GetFormatNormalizedOffset(offset, LogicalDirection.Forward);
+        }
+        else if (offset > end)
+        {
+            offset = snapshot.GetFormatNormalizedOffset(offset, LogicalDirection.Backward);
+        }
+
+        return offset >= start && offset <= end;
+    }
+
     /// <summary>Changes the range boundaries.</summary>
     /// <param name = "position1">The first boundary.</param>
     /// <param name = "position2">The second boundary.</param>

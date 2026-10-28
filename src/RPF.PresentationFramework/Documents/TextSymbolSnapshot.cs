@@ -277,6 +277,25 @@ internal sealed class TextSymbolSnapshot
         return found ?? FindInsertion(offset, direction == LogicalDirection.Forward ? LogicalDirection.Backward : LogicalDirection.Forward) ?? offset;
     }
 
+    /// <summary>Normalizes structural and formatting boundaries without changing Unicode unit positions.</summary>
+    /// <param name="offset">The original boundary.</param>
+    /// <param name="direction">The preferred side.</param>
+    /// <returns>The equivalent format boundary, or the original boundary if no valid position exists.</returns>
+    internal int GetFormatNormalizedOffset(int offset, LogicalDirection direction)
+    {
+        var original = offset;
+        var opposite = direction == LogicalDirection.Forward ? LogicalDirection.Backward : LogicalDirection.Forward;
+        offset = EnterFormatStructure(offset, direction);
+        offset = EnterFormatStructure(offset, opposite);
+        offset = LeaveNonmergeableFormatEdge(offset, direction);
+        offset = SkipFormatting(offset, direction);
+        offset = RestoreFormatPosition(offset, opposite);
+        offset = FindFormatPosition(offset, direction);
+        offset = FindFormatPosition(offset, opposite);
+
+        return IsFormatNormalizedPosition(offset) ? offset : original;
+    }
+
     /// <summary>Finds a strictly next caret position while ignoring formatting-only equivalents.</summary>
     /// <param name="offset">The original boundary.</param>
     /// <param name="direction">The direction.</param>
@@ -322,6 +341,96 @@ internal sealed class TextSymbolSnapshot
         (previous == '\r' && current == '\n') ||
         (char.GetUnicodeCategory(previous) is not (UnicodeCategory.Control or UnicodeCategory.Format or UnicodeCategory.OtherNotAssigned) &&
          char.GetUnicodeCategory(current) is UnicodeCategory.NonSpacingMark or UnicodeCategory.SpacingCombiningMark or UnicodeCategory.EnclosingMark);
+
+    /// <summary>Tests formatting legality independently of caret unit boundaries.</summary>
+    /// <param name="offset">The boundary.</param>
+    /// <returns>Whether the boundary is format normalized.</returns>
+    private bool IsFormatNormalizedPosition(int offset) =>
+        FindNonmergeableFormatEdge(offset, LogicalDirection.Backward) is null &&
+        FindNonmergeableFormatEdge(offset, LogicalDirection.Forward) is null &&
+        (_parents[offset] is Run || (_parents[offset] is not Section && IsInsertionPosition(offset)));
+
+    /// <summary>Enters adjacent structural scopes until a format position is reached.</summary>
+    /// <param name="offset">The original boundary.</param>
+    /// <param name="direction">The direction of entry.</param>
+    /// <returns>The innermost boundary.</returns>
+    private int EnterFormatStructure(int offset, LogicalDirection direction)
+    {
+        var enter = direction == LogicalDirection.Forward ? TextPointerContext.ElementStart : TextPointerContext.ElementEnd;
+        var increment = direction == LogicalDirection.Forward ? 1 : -1;
+        while (!IsFormatNormalizedPosition(offset) && GetPointerContext(offset, direction) == enter && GetAdjacentElement(offset, direction) is not Inline)
+        {
+            offset += increment;
+        }
+
+        return offset;
+    }
+
+    /// <summary>Moves a nonmergeable inline's inner boundary outside its scope.</summary>
+    /// <param name="offset">The original boundary.</param>
+    /// <param name="direction">The preferred direction.</param>
+    /// <returns>The outer boundary.</returns>
+    private int LeaveNonmergeableFormatEdge(int offset, LogicalDirection direction)
+    {
+        var start = FindNonmergeableFormatEdge(offset, LogicalDirection.Backward);
+        var end = FindNonmergeableFormatEdge(offset, LogicalDirection.Forward);
+        if (start is { } before)
+        {
+            return direction == LogicalDirection.Forward ? end ?? before : before;
+        }
+
+        return end ?? offset;
+    }
+
+    /// <summary>Looks through mergeable inner edges for a surrounding nonmergeable inline edge.</summary>
+    /// <param name="offset">The original boundary.</param>
+    /// <param name="direction">The outward direction.</param>
+    /// <returns>The outer boundary when a nonmergeable edge is present.</returns>
+    private int? FindNonmergeableFormatEdge(int offset, LogicalDirection direction)
+    {
+        var context = direction == LogicalDirection.Forward ? TextPointerContext.ElementEnd : TextPointerContext.ElementStart;
+        var increment = direction == LogicalDirection.Forward ? 1 : -1;
+        while (GetPointerContext(offset, direction) == context && _parents[offset] is Inline inline)
+        {
+            if (IsNonmergeableInline(inline))
+            {
+                return offset + increment;
+            }
+
+            offset += increment;
+        }
+
+        return null;
+    }
+
+    /// <summary>Returns across formatting tags until a valid position is found.</summary>
+    /// <param name="offset">The original boundary.</param>
+    /// <param name="direction">The return direction.</param>
+    /// <returns>The restored boundary.</returns>
+    private int RestoreFormatPosition(int offset, LogicalDirection direction)
+    {
+        var increment = direction == LogicalDirection.Forward ? 1 : -1;
+        while (!IsFormatNormalizedPosition(offset) && GetAdjacentElement(offset, direction) is Run or Span && !IsNonmergeableInline(GetAdjacentElement(offset, direction)))
+        {
+            offset += increment;
+        }
+
+        return offset;
+    }
+
+    /// <summary>Searches context boundaries for a valid format position.</summary>
+    /// <param name="offset">The first candidate.</param>
+    /// <param name="direction">The search direction.</param>
+    /// <returns>The final search boundary.</returns>
+    private int FindFormatPosition(int offset, LogicalDirection direction)
+    {
+        while (!IsFormatNormalizedPosition(offset) && GetNextContextOffset(offset, direction) is { } next)
+        {
+            offset = next;
+        }
+
+        return offset;
+    }
 
     /// <summary>Finds a caret and normalizes an object's interior across enclosing formatting.</summary>
     /// <param name="offset">The original boundary.</param>
