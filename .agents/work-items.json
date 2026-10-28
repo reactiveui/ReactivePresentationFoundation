@@ -269,11 +269,11 @@
         "schema/browser-base-api.cs.template"
       ],
       "lastCheckpoint": {
-        "commit": "5b2ff2569e71d70346efe4f1023f25c69850aef5",
-        "summary": "Reuse accepted inline child measurement during TextBlock rendering.",
-        "tests": "Integrated strict Release net10/net11 zero warnings/errors with uncommitted pending-removal work also present; TextBlock 846/846 and pending 438/438 per framework. Native render fixture 4/4 each. Full integrated suite 7287 passed, one native-dialog skip and one Windows symbolic-link privilege failure per framework. MTP coverage inspected; partial branches remain.",
-        "nextActions": "Finish pending capability callback removal cohort; implement WPF independent layout validity and parent propagation from C:/Temp/rpf-layout-invalidation472, test broader TextBlock render and callback behavior, refresh shaping/configuration and remaining WPF API parity. Do not infer complete WPF or AOT parity.",
-        "recordedUtc": "2026-10-28T04:40:36.0159222\u002B00:00",
+        "commit": "62f46cc3e0d22fe942430de0d5d9fd3de0920ec2",
+        "summary": "Preserve pending view and currency when capability callback removes an earlier source item.",
+        "tests": "Strict Release net10/net11 zero warnings/errors; TUnit pending 438/438 and TextBlock 846/846 each. Native WPF removal fixture 18/18 each. Full suite 7287 passed, one native-dialog skip and one Windows symbolic-link privilege failure per framework. MTP coverage inspected; partial branches remain.",
+        "nextActions": "Implement WPF independent layout validity and parent propagation from C:/Temp/rpf-layout-invalidation472, broaden TextBlock render and transaction callback behavior and grouped refresh shaping/configuration coverage, then remaining WPF API parity. Do not infer complete WPF or AOT parity.",
+        "recordedUtc": "2026-10-28T04:41:20.7634490\u002B00:00",
         "owner": "codex-live346-20261027"
       }
     },
