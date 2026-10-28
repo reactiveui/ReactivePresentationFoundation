@@ -176,7 +176,7 @@ public partial class TextPointer
     /// <returns>The insertion collection and index.</returns>
     private EditingBoundary GetEditingBoundary(bool keepEmptyFormatting = true)
     {
-        var owner = Parent as TextElement ?? Document;
+        var owner = GetEditingOwner();
         if (owner is Run run)
         {
             return SplitEditingRun(run, keepEmptyFormatting);
@@ -197,6 +197,16 @@ public partial class TextPointer
 
         var collection = GetEditingInlines(owner);
         return new(owner, collection, FindEditingIndex(collection));
+    }
+
+    /// <summary>Resolves a nested pending shell's opening boundary to the original formatting scope.</summary>
+    /// <returns>The actual scope to divide at this position.</returns>
+    private TextElement GetEditingOwner()
+    {
+        var owner = Parent as TextElement ?? Document;
+        return owner is Run { Parent: Run original } child && SymbolOffset == child.ContentStart.SymbolOffset
+            ? original
+            : owner;
     }
 
     /// <summary>Divides a run into independently owned, identically formatted halves.</summary>
@@ -230,7 +240,8 @@ public partial class TextPointer
         {
             run.BeginEditingSplit(after, offset);
             after.InitializeEditingText();
-            collection.InsertSplitRun(index, after, run, offset);
+            index = collection.IndexOf(run) + 1;
+            collection.InsertSplitRun(index, after, run);
         }
         finally
         {

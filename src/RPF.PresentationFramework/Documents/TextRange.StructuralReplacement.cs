@@ -194,7 +194,6 @@ public partial class TextRange
 
             var lines = text.Split("\r\n");
             run.ReplaceTextRange(offset, removed, lines[0]);
-            var selectionStart = TextPointer.CreateSymbol(document, run.ContentStart.SymbolOffset + offset, LogicalDirection.Backward);
             var insertion = TextPointer.CreateSymbol(document, run.ContentStart.SymbolOffset + offset + lines[0].Length);
             for (var index = 1; index < lines.Length; index++)
             {
@@ -206,8 +205,8 @@ public partial class TextRange
                 insertion = TextPointer.CreateSymbol(document, next.SymbolOffset + lines[index].Length);
             }
 
-            _start = selectionStart;
-            _end = text.Length == 0 ? selectionStart : insertion;
+            _start = TextPointer.CreateSymbol(document, run.ContentStart.SymbolOffset + offset, LogicalDirection.Backward);
+            _end = text.Length == 0 ? _start : insertion;
         }
         finally
         {

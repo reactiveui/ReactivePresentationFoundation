@@ -76,6 +76,21 @@ public partial class FlowDocument
         }
     }
 
+    /// <summary>Normalizes prefix-start anchors created or collapsed by split initialization callbacks.</summary>
+    /// <param name="run">The original prefix about to be lifted.</param>
+    /// <param name="after">The retained trailing shell.</param>
+    internal void PrepareRunSplitEdges(Run run, Run after)
+    {
+        var snapshot = GetSymbolSnapshot();
+        foreach (var reference in _textPointers)
+        {
+            if (reference.TryGetTarget(out var pointer))
+            {
+                pointer.PrepareRunSplitEdges(snapshot, run, after);
+            }
+        }
+    }
+
     /// <summary>Gets the current immutable text topology.</summary>
     /// <returns>The symbol snapshot.</returns>
     internal TextSymbolSnapshot GetSymbolSnapshot()

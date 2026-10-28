@@ -11,30 +11,23 @@ public partial class TextElementCollection<TextElementType>
     /// <param name="index">The position immediately after the original run.</param>
     /// <param name="shell">The detached trailing run.</param>
     /// <param name="original">The original run.</param>
-    /// <param name="offset">The split character boundary.</param>
-    internal void InsertSplitRun(int index, TextElementType shell, Run original, int offset)
+    internal void InsertSplitRun(int index, TextElementType shell, Run original)
     {
-        if (!ReferenceEquals(original.EditingSplitChild, shell))
+        if (shell is not Run after || !ReferenceEquals(original.EditingSplitChild, after))
         {
-            Validate(shell);
+            throw new ArgumentException("The split text positions are not in the same document.");
         }
 
+        VerifyEditingSplitOwner(original, after);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(index);
         ArgumentOutOfRangeException.ThrowIfGreaterThan(index, Count);
-        ArgumentOutOfRangeException.ThrowIfNegative(offset);
-        ArgumentOutOfRangeException.ThrowIfGreaterThan(offset, original.PhysicalText.Length);
-        if (shell is not Run after || !ReferenceEquals(this[index - 1], original) ||
+        if (!ReferenceEquals(this[index - 1], original) ||
             !ReferenceEquals(original.Parent, _owner))
         {
             throw new InvalidOperationException("A run split requires its original sibling.");
         }
 
         var document = original.RootDocument ?? throw new InvalidOperationException("The run has no document.");
-        if (!ReferenceEquals(original.EditingSplitChild, after))
-        {
-            document.PrepareRunSplit(original, after, offset);
-        }
-
         Runtime.ExceptionServices.ExceptionDispatchInfo? failure = null;
         document.BeginMutation();
         try
@@ -42,6 +35,7 @@ public partial class TextElementCollection<TextElementType>
             original.CaptureEditingInheritance();
             original.SetParentWithoutNotification(null);
             original.PublishEditingInheritance();
+            document.PrepareRunSplitEdges(original, after);
             Items.Insert(index, shell);
             original.EndEditingSplit();
             after.SetContainerParentWithoutNotification(_owner);
@@ -50,7 +44,7 @@ public partial class TextElementCollection<TextElementType>
             original.PublishEditingInheritance();
             try
             {
-                original.InitializeEditingText();
+                original.InitializeSurvivingEditingText();
             }
             catch (Exception exception)
             {
@@ -133,6 +127,22 @@ public partial class TextElementCollection<TextElementType>
         }
 
         failure?.Throw();
+    }
+
+    /// <summary>Finishes a removed original's physical split before rejecting the disconnected insertion position.</summary>
+    /// <param name="original">The original prefix owner.</param>
+    /// <param name="after">The trailing shell.</param>
+    private static void VerifyEditingSplitOwner(Run original, Run after)
+    {
+        if (original.Parent is not null)
+        {
+            return;
+        }
+
+        original.EndEditingSplit();
+        after.SetContainerParentWithoutNotification(null);
+        original.InitializeSurvivingEditingText();
+        throw new ArgumentException("The split text position is not in the original document.");
     }
 
     /// <summary>Gets the actual collection belonging to a supported split owner.</summary>

@@ -37,7 +37,20 @@ public partial class FrameworkContentElement : ContentElement, IParentContext
     private ulong _logicalParentVersion;
 
     /// <summary>Gets or sets the explicit or implicit content style.</summary>
-    public Style? Style { get => GetValue(StyleProperty) as Style; set => SetValue(StyleProperty, value); }
+    public Style? Style
+    {
+        get
+        {
+            if (Dispatcher.CheckAccess())
+            {
+                RefreshContentStyle();
+            }
+
+            return _publishedContentStyle;
+        }
+
+        set => SetValue(StyleProperty, value);
+    }
 
     /// <summary>Gets or sets an arbitrary object associated with this content.</summary>
     public object? Tag { get => GetValue(TagProperty); set => SetValue(TagProperty, value); }

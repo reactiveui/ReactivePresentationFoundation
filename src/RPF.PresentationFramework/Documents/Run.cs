@@ -98,7 +98,10 @@ public partial class Run : Inline
             document?.PrepareRunEdit(this, physicalText, edit.Offset, edit.Removed, edit.Inserted);
             _physicalText = replacement;
             NotifyChanged();
-            PublishPhysicalCurrentValueWithHistory(TextProperty, previous, replacement, GetPhysicalTextContent, TextProperty.GetMetadata(typeof(Run)).CoerceValueCallback!, observerPrevious);
+            if (!_isInitializingEditingShell)
+            {
+                PublishPhysicalCurrentValueWithHistory(TextProperty, previous, replacement, GetPhysicalTextContent, TextProperty.GetMetadata(typeof(Run)).CoerceValueCallback!, observerPrevious);
+            }
         }
         finally
         {

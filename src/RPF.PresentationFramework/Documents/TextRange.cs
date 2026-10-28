@@ -21,6 +21,9 @@ public partial class TextRange
     /// <summary>Stores end.</summary>
     private TextPointer _end;
 
+    /// <summary>The document generation whose live endpoints have been normalized.</summary>
+    private long _normalizedGeneration;
+
     /// <summary>Initializes a new instance of the <see cref = "TextRange"/> class.</summary>
     /// <param name = "position1">The position1 value.</param>
     /// <param name = "position2">The position2 value.</param>
@@ -40,16 +43,31 @@ public partial class TextRange
         position1.EnsureSameDocument(position2);
         _isEditorSelection = isEditorSelection;
         (_start, _end) = NormalizeEndpoints(position1, position2);
+        _normalizedGeneration = position1.Document.LayoutGeneration;
     }
 
     /// <summary>Occurs after the selected boundaries or content change.</summary>
     public event EventHandler? Changed;
 
     /// <summary>Gets the first boundary.</summary>
-    public TextPointer Start => _start;
+    public TextPointer Start
+    {
+        get
+        {
+            NormalizeLiveEndpoints();
+            return _start;
+        }
+    }
 
     /// <summary>Gets the last boundary.</summary>
-    public TextPointer End => _end;
+    public TextPointer End
+    {
+        get
+        {
+            NormalizeLiveEndpoints();
+            return _end;
+        }
+    }
 
     /// <summary>Gets whether the range is empty.</summary>
     public bool IsEmpty => Start.CompareTo(End) == 0;
@@ -108,6 +126,7 @@ public partial class TextRange
         Start.EnsureSameDocument(position1);
         Start.EnsureSameDocument(position2);
         (_start, _end) = NormalizeEndpoints(position1, position2);
+        _normalizedGeneration = position1.Document.LayoutGeneration;
         Changed?.Invoke(this, EventArgs.Empty);
     }
 
@@ -445,6 +464,19 @@ public partial class TextRange
         return result is null
             ? plainText.Substring(textStart, textEnd - textStart)
             : result.Append(plainText, pendingStart, textEnd - pendingStart).ToString();
+    }
+
+    /// <summary>Replaces owned endpoints after document edits while keeping previously returned pointers independent.</summary>
+    private void NormalizeLiveEndpoints()
+    {
+        var document = _start.Document;
+        if (_normalizedGeneration == document.LayoutGeneration)
+        {
+            return;
+        }
+
+        (_start, _end) = NormalizeEndpoints(_start, _end);
+        _normalizedGeneration = document.LayoutGeneration;
     }
 
     /// <summary>Applies paragraph formatting or an editor typing override at a caret.</summary>

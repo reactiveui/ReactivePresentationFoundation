@@ -9,6 +9,9 @@ public partial class Run
     /// <summary>Owns this shell's characters independently of its effective Text property cache.</summary>
     private string _physicalText = string.Empty;
 
+    /// <summary>Retains the empty effective value while initialization edits the physical shell.</summary>
+    private bool _isInitializingEditingShell;
+
     /// <summary>Gets the physical child retained until the split is lifted into a sibling.</summary>
     internal Run? EditingSplitChild { get; private set; }
 
@@ -29,9 +32,15 @@ public partial class Run
     /// <param name="offset">The retained prefix length.</param>
     internal void BeginEditingSplit(Run child, int offset)
     {
+        var retained = EditingSplitChild;
         EditingSplitChild = child;
         EditingSplitOffset = offset;
         child._physicalText = _physicalText[offset..];
+        if (retained is not null)
+        {
+            child.AttachClonedPhysicalChild(retained);
+        }
+
         _physicalText = _physicalText[..offset];
         if (!HasCoercedValueModifier(TextProperty) && !HasLocalExpression(TextProperty))
         {
@@ -46,8 +55,8 @@ public partial class Run
     /// <summary>Removes the physical child immediately before it becomes a sibling.</summary>
     internal void EndEditingSplit() => EditingSplitChild = null;
 
-    /// <summary>Retains an independently cloned physical child without replaying an editing mutation.</summary>
-    /// <param name="child">The cloned trailing shell.</param>
+    /// <summary>Attaches an existing physical child without replaying an editing mutation.</summary>
+    /// <param name="child">The retained or cloned trailing shell.</param>
     internal void AttachClonedPhysicalChild(Run child)
     {
         EditingSplitChild = child;
@@ -62,6 +71,7 @@ public partial class Run
         _physicalMutation = new(0, 0, _physicalText.Length);
         try
         {
+            CompleteEditingInitialization();
             var previous = CaptureDeferredCurrentValue(TextProperty);
             var observerPrevious = CapturePhysicalObserverPrevious(TextProperty, previous, GetPhysicalTextContent);
             PublishPhysicalCurrentValueWithHistory(TextProperty, previous, _physicalText, GetPhysicalTextContent, TextProperty.GetMetadata(typeof(Run)).CoerceValueCallback!, observerPrevious);
@@ -69,6 +79,32 @@ public partial class Run
         finally
         {
             _physicalMutation = mutation;
+        }
+    }
+
+    /// <summary>Publishes the surviving characters while retaining native empty-prefix deferred cache behavior.</summary>
+    internal void InitializeSurvivingEditingText()
+    {
+        if (_physicalText.Length == 0)
+        {
+            return;
+        }
+
+        InitializeEditingText();
+    }
+
+    /// <summary>Initializes the nested shell before accepting its physical text as an effective value.</summary>
+    private void CompleteEditingInitialization()
+    {
+        var previous = _isInitializingEditingShell;
+        _isInitializingEditingShell = true;
+        try
+        {
+            CompleteInitialization();
+        }
+        finally
+        {
+            _isInitializingEditingShell = previous;
         }
     }
 }

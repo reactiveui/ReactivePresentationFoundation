@@ -249,6 +249,18 @@ public partial class FrameworkContentElement
     protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs e)
     {
         base.OnPropertyChanged(e);
+        if (ReferenceEquals(e.Property, StyleProperty) && e.IsValueChange)
+        {
+            PublishContentStyleChange((Style?)e.OldValue, (Style?)e.NewValue);
+        }
+
+        PublishContentInheritedChange(e);
+    }
+
+    /// <summary>Propagates an inherited content value change.</summary>
+    /// <param name="e">The committed property change.</param>
+    private void PublishContentInheritedChange(DependencyPropertyChangedEventArgs e)
+    {
         if (e.Property.GetMetadata(GetType()) is not FrameworkPropertyMetadata { Inherits: true })
         {
             return;

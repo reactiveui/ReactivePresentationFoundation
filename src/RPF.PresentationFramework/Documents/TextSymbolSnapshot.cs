@@ -267,10 +267,9 @@ internal sealed class TextSymbolSnapshot
         }
 
         var start = SkipFormatting(offset, direction);
-        if (start != offset && IsInsertionPosition(offset) && !IsInsertionPosition(start) &&
-            GetAdjacentElement(start, direction) is LineBreak or InlineUIContainer)
+        if (FindSkippedInsertion(offset, start, direction) is { } adjacent)
         {
-            return offset;
+            return adjacent;
         }
 
         var found = FindNormalizedInsertion(offset, start, direction);
@@ -440,9 +439,13 @@ internal sealed class TextSymbolSnapshot
     private int? FindNormalizedInsertion(int offset, int start, LogicalDirection direction)
     {
         var found = FindInsertion(start, direction);
-        return found is { } candidate && _parents[offset] is LineBreak or InlineUIContainer
-            ? FindInsertion(SkipFormatting(candidate, direction), direction) ?? candidate
-            : found;
+        if (found is not { } candidate || _parents[offset] is not (LineBreak or InlineUIContainer))
+        {
+            return found;
+        }
+
+        var skipped = SkipFormatting(candidate, direction);
+        return FindSkippedInsertion(candidate, skipped, direction) ?? FindInsertion(skipped, direction) ?? candidate;
     }
 
     /// <summary>Normalizes a previous caret candidate across object-adjacent formatting.</summary>
@@ -509,7 +512,8 @@ internal sealed class TextSymbolSnapshot
         var next = GetAdjacentElement(nextOffset, LogicalDirection.Forward);
         var afterObject = GetPointerContext(previousOffset, LogicalDirection.Backward) == TextPointerContext.ElementEnd && IsNonmergeableInline(previous);
         var beforeObject = GetPointerContext(nextOffset, LogicalDirection.Forward) == TextPointerContext.ElementStart && IsNonmergeableInline(next);
-        return afterObject ? beforeObject || forward == TextPointerContext.ElementEnd : beforeObject && backward == TextPointerContext.ElementStart;
+        return afterObject ? beforeObject || forward == TextPointerContext.ElementEnd : beforeObject &&
+            (backward == TextPointerContext.ElementStart || GetAdjacentElement(offset, LogicalDirection.Backward) is Span);
     }
 
     /// <summary>Looks through mergeable span edges without crossing a run boundary.</summary>
@@ -540,6 +544,50 @@ internal sealed class TextSymbolSnapshot
         }
 
         return offset;
+    }
+
+    /// <summary>Retains a legal caret skipped over formatting edges.</summary>
+    /// <param name="offset">The original boundary.</param>
+    /// <param name="start">The boundary after skipping formatting.</param>
+    /// <param name="direction">The search direction.</param>
+    /// <returns>A legal boundary within skipped formatting, or null.</returns>
+    private int? FindSkippedInsertion(int offset, int start, LogicalDirection direction)
+    {
+        if (start == offset)
+        {
+            return null;
+        }
+
+        var opposite = direction == LogicalDirection.Forward ? LogicalDirection.Backward : LogicalDirection.Forward;
+        if (!IsInsertionPosition(start))
+        {
+            // Empty formatting may contain the last legal caret before a
+            // block edge or a nonmergeable inline.
+            return FindInsertionBetween(start, offset, opposite);
+        }
+
+        return !IsInsertionPosition(offset) && GetAdjacentElement(offset, opposite) is LineBreak or InlineUIContainer
+            ? FindInsertionBetween(offset, start, direction)
+            : null;
+    }
+
+    /// <summary>Finds an insertion point within a traversed formatting interval.</summary>
+    /// <param name="start">The first boundary to inspect.</param>
+    /// <param name="end">The last boundary to inspect.</param>
+    /// <param name="direction">The direction from start to end.</param>
+    /// <returns>The first legal boundary, or null.</returns>
+    private int? FindInsertionBetween(int start, int end, LogicalDirection direction)
+    {
+        var step = direction == LogicalDirection.Forward ? 1 : -1;
+        for (var offset = start; direction == LogicalDirection.Forward ? offset <= end : offset >= end; offset += step)
+        {
+            if (IsInsertionPosition(offset))
+            {
+                return offset;
+            }
+        }
+
+        return null;
     }
 
     /// <summary>Searches for a legal caret boundary.</summary>

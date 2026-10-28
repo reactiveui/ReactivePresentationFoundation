@@ -52,7 +52,16 @@ public sealed partial class TextBlockRangeConstructorTests
         }
 
         await AssertTransientObservations(observations, failureText);
-        await Assert.That(retained[0].GetTextInRun(LogicalDirection.Forward)).IsEqualTo(failureText == "bcd" ? "bcd" : "bc");
+
+        // Native .NET 10 and 11 move the successful backward start outside the wrapped run.
+        // An aborted split retains its original nested text scope instead.
+        var retainedText = failureText switch
+        {
+            "bcd" => "bcd",
+            "d" => "bc",
+            _ => string.Empty,
+        };
+        await Assert.That(retained[0].GetTextInRun(LogicalDirection.Forward)).IsEqualTo(retainedText);
         if (failed.Count != 0)
         {
             var child = failed[0];

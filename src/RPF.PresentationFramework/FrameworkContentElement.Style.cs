@@ -18,25 +18,54 @@ public partial class FrameworkContentElement
     /// <summary>Prevents setter publications from recursively starting another refresh.</summary>
     private bool _refreshingContentStyle;
 
-    /// <summary>Stores the style whose immutable setters were last applied successfully.</summary>
+    /// <summary>Stores the style whose setter invalidation was most recently accepted.</summary>
     private Style? _appliedContentStyle;
 
-    /// <summary>Tracks whether the setter layer completely matches the last selected style.</summary>
+    /// <summary>Tracks whether the published style has begun its setter invalidation.</summary>
     private bool _hasAppliedContentStyle;
+
+    /// <summary>Retains the style accepted by the framework callback independently of dependency storage.</summary>
+    private Style? _publishedContentStyle;
+
+    /// <summary>Prevents reads during a style notification from applying a pending dependency value.</summary>
+    private int _contentStylePublicationDepth;
+
+    /// <summary>Initializes a new instance of the <see cref="FrameworkContentElement"/> class.</summary>
+    public FrameworkContentElement()
+    {
+        if (StyleProperty.GetMetadata(GetType()).DefaultValue is not Style style)
+        {
+            return;
+        }
+
+        _admittingContentStyle = true;
+        try
+        {
+            PublishContentStyleChange(null, style);
+        }
+        finally
+        {
+            _admittingContentStyle = false;
+        }
+    }
 
     /// <summary>Reads local or implicit style scopes without publishing dependency property values.</summary>
     /// <returns>The applicable content style.</returns>
-    internal Style? ReadResourceLookupStyle() => SelectContentStyle(out _, out _) as Style;
+    internal Style? ReadResourceLookupStyle() => ReadResourceLookupStyle(out _);
 
     /// <summary>Reads a resource style and preserves nested dictionary cache permissions.</summary>
     /// <param name="canCache">Whether the complete selection route permits caching.</param>
     /// <returns>The current explicit or implicit style.</returns>
-    internal Style? ReadResourceLookupStyle(out bool canCache) => SelectContentStyle(out _, out canCache) as Style;
+    internal Style? ReadResourceLookupStyle(out bool canCache)
+    {
+        var selected = SelectContentStyle(out _, out canCache) as Style;
+        return HasLocalValue(StyleProperty) ? _publishedContentStyle : selected;
+    }
 
     /// <summary>Publishes the selected implicit style and its setters using existing value layers.</summary>
     internal void RefreshContentStyle()
     {
-        if (_refreshingContentStyle || _selectingContentStyle || _admittingContentStyle)
+        if (_refreshingContentStyle || _selectingContentStyle || _admittingContentStyle || _contentStylePublicationDepth != 0)
         {
             return;
         }
@@ -55,6 +84,56 @@ public partial class FrameworkContentElement
         {
             _refreshingContentStyle = false;
         }
+    }
+
+    /// <inheritdoc/>
+    internal override object? PreparePropertyPublication(DependencyPropertyChangedEventArgs args)
+    {
+        if (!ReferenceEquals(args.Property, StyleProperty))
+        {
+            return base.PreparePropertyPublication(args);
+        }
+
+        _contentStylePublicationDepth++;
+        return this;
+    }
+
+    /// <inheritdoc/>
+    internal override void ReleasePropertyPublication(DependencyPropertyChangedEventArgs args, object token, bool committed)
+    {
+        if (!ReferenceEquals(args.Property, StyleProperty))
+        {
+            base.ReleasePropertyPublication(args, token, committed);
+            return;
+        }
+
+        _contentStylePublicationDepth--;
+    }
+
+    /// <summary>Responds after an effective style and its setters change.</summary>
+    /// <param name="oldStyle">The previous effective style.</param>
+    /// <param name="newStyle">The newly effective style.</param>
+#nullable disable annotations
+    protected internal virtual void OnStyleChanged(Style oldStyle, Style newStyle)
+    {
+    }
+#nullable restore annotations
+
+    /// <summary>Applies the selected setter layer inside the style property notification.</summary>
+    /// <param name="oldStyle">The previous committed style.</param>
+    /// <param name="newStyle">The committed style for this notification.</param>
+    private void PublishContentStyleChange(Style? oldStyle, Style? newStyle)
+    {
+        _publishedContentStyle = newStyle;
+        if (!_hasAppliedContentStyle || !ReferenceEquals(_appliedContentStyle, newStyle))
+        {
+            var values = CollectContentStyleValues(newStyle);
+            _appliedContentStyle = newStyle;
+            _hasAppliedContentStyle = true;
+            _ = ApplyStyleValues(values, () => ReferenceEquals(_publishedContentStyle, newStyle));
+        }
+
+        OnStyleChanged(oldStyle!, newStyle!);
     }
 
     /// <summary>Selects a local value or the exact runtime type resource, preserving missing metadata.</summary>
@@ -136,18 +215,24 @@ public partial class FrameworkContentElement
                 }
             }
 
-            if (_hasAppliedContentStyle && ReferenceEquals(_appliedContentStyle, selected))
+            var published = _publishedContentStyle;
+            if (_hasAppliedContentStyle && ReferenceEquals(_appliedContentStyle, published))
             {
                 return;
             }
 
             _hasAppliedContentStyle = false;
-            if (!ApplyStyleValues(values, IsCurrent))
+            if (!ReferenceEquals(selected, published))
+            {
+                values = CollectContentStyleValues(published);
+            }
+
+            if (!ApplyStyleValues(values, () => ReferenceEquals(_publishedContentStyle, published) && IsCurrent()))
             {
                 continue;
             }
 
-            _appliedContentStyle = selected as Style;
+            _appliedContentStyle = published;
             _hasAppliedContentStyle = true;
             return;
         }

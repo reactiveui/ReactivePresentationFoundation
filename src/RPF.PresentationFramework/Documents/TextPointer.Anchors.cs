@@ -12,6 +12,22 @@ public partial class TextPointer
     /// <summary>The pending run-relative boundary.</summary>
     private int _editedOffset;
 
+    /// <summary>Retains the exact element edge when an outer split boundary escapes its text.</summary>
+    private EditingAnchorEdge _editedRunEdge;
+
+    /// <summary>Distinguishes character anchors from outer element edges.</summary>
+    private enum EditingAnchorEdge
+    {
+        /// <summary>A character-relative content position.</summary>
+        Content,
+
+        /// <summary>The opening edge of the prefix shell.</summary>
+        ElementStart,
+
+        /// <summary>The closing edge of the trailing shell.</summary>
+        ElementEnd,
+    }
+
     /// <summary>Retains the surviving prefix boundary when a nested physical shell is extracted.</summary>
     /// <param name="snapshot">The topology before extraction.</param>
     /// <param name="run">The surviving physical prefix.</param>
@@ -27,6 +43,7 @@ public partial class TextPointer
 
         _editedRun = run;
         _editedOffset = run.PhysicalText.Length;
+        _editedRunEdge = EditingAnchorEdge.Content;
     }
 
     /// <summary>Retains the original character boundary when a run is divided.</summary>
@@ -38,7 +55,12 @@ public partial class TextPointer
     {
         SynchronizeTo(snapshot);
         var edges = snapshot.GetElementOffsets(run);
-        if (_symbolOffset < edges.ContentStart || _symbolOffset > edges.ContentEnd)
+        if (PrepareRunSplitEndEdge(edges, after))
+        {
+            return;
+        }
+
+        if (_symbolOffset < edges.ContentStart || _symbolOffset > edges.ContentStart + run.PhysicalText.Length)
         {
             return;
         }
@@ -47,6 +69,24 @@ public partial class TextPointer
         var followsTrailing = relative > offset || (relative == offset && LogicalDirection == LogicalDirection.Forward);
         _editedRun = followsTrailing ? after : run;
         _editedOffset = followsTrailing ? relative - offset : relative;
+        _editedRunEdge = EditingAnchorEdge.Content;
+    }
+
+    /// <summary>Retains native outer boundaries for positions collapsed at the surviving prefix start.</summary>
+    /// <param name="snapshot">The topology after initialization callbacks.</param>
+    /// <param name="run">The surviving prefix.</param>
+    /// <param name="after">The trailing shell.</param>
+    internal void PrepareRunSplitEdges(TextSymbolSnapshot snapshot, Run run, Run after)
+    {
+        SynchronizeTo(snapshot);
+        if (_symbolOffset != snapshot.GetElementOffsets(run).ContentStart ||
+            (LogicalDirection == LogicalDirection.Forward && run.PhysicalText.Length != 0))
+        {
+            return;
+        }
+
+        _editedRun = LogicalDirection == LogicalDirection.Backward ? run : after;
+        _editedRunEdge = EditingAnchorEdge.ElementStart;
     }
 
     /// <summary>Retains a precise edit before the source text is published.</summary>
@@ -59,13 +99,14 @@ public partial class TextPointer
     {
         SynchronizeTo(snapshot);
         var edges = snapshot.GetElementOffsets(run);
-        if (_symbolOffset < edges.ContentStart || _symbolOffset > edges.ContentEnd)
+        if (_symbolOffset < edges.ContentStart || _symbolOffset > edges.ContentStart + run.PhysicalText.Length)
         {
             return;
         }
 
         _editedRun = run;
         _editedOffset = MapReplacement(_symbolOffset - edges.ContentStart, offset, offset + removed, offset + inserted, LogicalDirection);
+        _editedRunEdge = EditingAnchorEdge.Content;
     }
 
     /// <summary>Maps a boundary through a contiguous replacement.</summary>
@@ -127,7 +168,7 @@ public partial class TextPointer
         _editedRun = null;
         if (editedRun is not null && snapshot.TryGetElementOffsets(editedRun, out var edited))
         {
-            mapped = edited.ContentStart + Math.Min(_editedOffset, edited.ContentEnd - edited.ContentStart);
+            mapped = MapEditingAnchorEdge(editedRun, edited);
             return true;
         }
 
@@ -191,5 +232,40 @@ public partial class TextPointer
         }
 
         return MapReplacement(_symbolOffset, prefix, _snapshot.SymbolCount - suffix, snapshot.SymbolCount - suffix, LogicalDirection);
+    }
+
+    /// <summary>Retains the trailing outer edge independently of nested physical children.</summary>
+    /// <param name="edges">The source's complete symbol extent.</param>
+    /// <param name="after">The new trailing shell.</param>
+    /// <returns>Whether this position follows an outer element edge.</returns>
+    private bool PrepareRunSplitEndEdge(TextSymbolSnapshot.ElementOffsets edges, Run after)
+    {
+        if (_symbolOffset != edges.ContentEnd || LogicalDirection != LogicalDirection.Forward)
+        {
+            return false;
+        }
+
+        _editedRun = after;
+        _editedRunEdge = EditingAnchorEdge.ElementEnd;
+        return true;
+    }
+
+    /// <summary>Resolves the accepted character or outer-edge anchor against the current shell.</summary>
+    /// <param name="run">The surviving shell whose outer edge can still be pending.</param>
+    /// <param name="edited">The surviving shell's current edges.</param>
+    /// <returns>The current anchored symbol position.</returns>
+    private int MapEditingAnchorEdge(Run run, TextSymbolSnapshot.ElementOffsets edited)
+    {
+        if (_editedRunEdge != EditingAnchorEdge.Content && run.Parent is Run)
+        {
+            _editedRun = run;
+        }
+
+        return _editedRunEdge switch
+        {
+            EditingAnchorEdge.ElementStart => edited.ElementStart,
+            EditingAnchorEdge.ElementEnd => edited.ElementEnd,
+            _ => edited.ContentStart + Math.Min(_editedOffset, edited.ContentEnd - edited.ContentStart),
+        };
     }
 }
