@@ -52,12 +52,13 @@ public partial class TextRange
     private static bool IsInteriorRunRange(Run run, int offset, int removed) => offset > 0 && offset + removed < run.PhysicalText.Length;
 
     /// <summary>Replaces a bounded text selection using the existing symbol editing operations.</summary>
-    /// <param name="text">The normalized, nonempty replacement text.</param>
+    /// <param name="text">The normalized replacement text.</param>
+    /// <param name="unchanged">Whether the replacement leaves the document unchanged.</param>
     /// <returns>Whether the selection has a supported structural replacement.</returns>
-    private bool TryReplaceTextStructurally(string text)
+    private bool TryReplaceTextStructurally(string text, out bool unchanged)
     {
-        // Empty deletions and explicit typing formatting require additional inline normalization.
-        if (!SupportsStructuralSelection(text))
+        unchanged = false;
+        if (!SupportsStructuralSelection())
         {
             return false;
         }
@@ -65,6 +66,12 @@ public partial class TextRange
         var paragraph = Start.Paragraph!;
         var wholeParagraph = Start.CompareTo(paragraph.ContentStart) == 0
             && End.CompareTo(paragraph.ContentEnd) == 0;
+        if (PreserveUnchangedSelection(text, paragraph, wholeParagraph))
+        {
+            unchanged = true;
+            return true;
+        }
+
         Run run;
         int offset;
         int removed;
@@ -74,7 +81,7 @@ public partial class TextRange
             offset = 0;
             removed = run.PhysicalText.Length;
         }
-        else if (Start.Parent is Run selected && ReferenceEquals(selected, End.Parent))
+        else if (GetInteriorSelectedRun(text) is Run selected)
         {
             run = selected;
             offset = Start.SymbolOffset - run.ContentStart.SymbolOffset;
@@ -99,10 +106,61 @@ public partial class TextRange
         return true;
     }
 
-    /// <summary>Checks the shared prerequisites for the bounded replacement.</summary>
+    /// <summary>Preserves supported selections whose empty assignment makes no document change.</summary>
     /// <param name="text">The normalized replacement.</param>
+    /// <param name="paragraph">The selected paragraph.</param>
+    /// <param name="wholeParagraph">Whether the whole paragraph is selected.</param>
+    /// <returns>Whether the selection has been preserved.</returns>
+    private bool PreserveUnchangedSelection(string text, Paragraph paragraph, bool wholeParagraph) =>
+        PreserveEmptyInsertion(text) || (wholeParagraph && text.Length == 0 && PreserveEmptyRuns(paragraph));
+
+    /// <summary>Retains an already empty paragraph's direct runs.</summary>
+    /// <param name="paragraph">The selected paragraph.</param>
+    /// <returns>Whether all its inlines are empty runs.</returns>
+    private bool PreserveEmptyRuns(Paragraph paragraph)
+    {
+        var inlines = paragraph.Inlines;
+        if (inlines.FirstInline is not Run first)
+        {
+            return false;
+        }
+
+        foreach (var inline in inlines)
+        {
+            if (inline is not Run run || run.PhysicalText.Length != 0)
+            {
+                return false;
+            }
+        }
+
+        _start = TextPointer.CreateSymbol(Start.Document, first.ContentStart.SymbolOffset, LogicalDirection.Backward);
+        _end = _start;
+        return true;
+    }
+
+    /// <summary>Finds the single run eligible for nonempty bounded replacement.</summary>
+    /// <param name="text">The normalized replacement.</param>
+    /// <returns>The common endpoint owner, or null for unsupported deletion normalization.</returns>
+    private Run? GetInteriorSelectedRun(string text) => text.Length != 0
+        && Start.Parent is Run selected && ReferenceEquals(selected, End.Parent) ? selected : null;
+
+    /// <summary>Retains the gravity and inline owners of an empty run insertion point.</summary>
+    /// <param name="text">The normalized replacement.</param>
+    /// <returns>Whether the assignment needs no document mutation.</returns>
+    private bool PreserveEmptyInsertion(string text)
+    {
+        if (text.Length != 0 || !IsEmpty || Start.Parent is not Run)
+        {
+            return false;
+        }
+
+        _end = _start;
+        return true;
+    }
+
+    /// <summary>Checks the shared prerequisites for the bounded replacement.</summary>
     /// <returns>Whether both positions belong to one paragraph without typing overrides.</returns>
-    private bool SupportsStructuralSelection(string text) => text.Length != 0 && _typingFormatting.Count == 0
+    private bool SupportsStructuralSelection() => _typingFormatting.Count == 0
         && Start.Paragraph is { } paragraph && ReferenceEquals(paragraph, End.Paragraph);
 
     /// <summary>Publishes the supported replacement through existing structural mutations.</summary>
@@ -143,7 +201,7 @@ public partial class TextRange
             }
 
             _start = selectionStart;
-            _end = insertion;
+            _end = text.Length == 0 ? selectionStart : insertion;
         }
         finally
         {

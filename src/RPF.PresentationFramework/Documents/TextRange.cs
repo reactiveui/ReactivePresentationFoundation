@@ -49,16 +49,7 @@ public partial class TextRange
         set
         {
             ArgumentNullException.ThrowIfNull(value);
-            var normalized = value.Replace("\r\n", "\n", StringComparison.Ordinal).Replace('\r', '\n').Replace("\n", "\r\n", StringComparison.Ordinal);
-            var start = Start.Utf16Offset;
-            if (!TryReplaceTextStructurally(normalized))
-            {
-                Start.Document.ReplaceText(start, End.Utf16Offset - start, normalized, _typingFormatting);
-                _start = TextPointer.FromTextOffset(Start.Document, start);
-                _end = TextPointer.FromTextOffset(Start.Document, start + normalized.Length);
-            }
-
-            Changed?.Invoke(this, EventArgs.Empty);
+            ReplaceRangeText(value);
         }
     }
 
@@ -221,4 +212,26 @@ public partial class TextRange
         => segment.Start + segment.Text.Length > Start.Utf16Offset
             && segment.Start < End.Utf16Offset
             && (!segment.IsParagraphBreak || property == Block.TextAlignmentProperty);
+
+    /// <summary>Normalizes and publishes replacement text for this range.</summary>
+    /// <param name="value">The replacement text.</param>
+    private void ReplaceRangeText(string value)
+    {
+        var normalized = value.Replace("\r\n", "\n", StringComparison.Ordinal).Replace('\r', '\n').Replace("\n", "\r\n", StringComparison.Ordinal);
+        var start = Start.Utf16Offset;
+        var structuralReplacement = TryReplaceTextStructurally(normalized, out var unchanged);
+        if (!structuralReplacement)
+        {
+            Start.Document.ReplaceText(start, End.Utf16Offset - start, normalized, _typingFormatting);
+            _start = TextPointer.FromTextOffset(Start.Document, start);
+            _end = TextPointer.FromTextOffset(Start.Document, start + normalized.Length);
+        }
+
+        if (structuralReplacement && unchanged)
+        {
+            return;
+        }
+
+        Changed?.Invoke(this, EventArgs.Empty);
+    }
 }
