@@ -206,8 +206,8 @@ public sealed class RichTextBoxTests
         var selected = box.Selection.Text;
         Insert(box, "x");
         var replaced = Text(box);
-        await Assert.That(selected).IsEqualTo("😀");
-        await Assert.That(replaced).IsEqualTo("axb\r\n");
+        await Assert.That(selected).IsEqualTo(string.Empty);
+        await Assert.That(replaced).IsEqualTo("a😀xb\r\n");
     }
 
     /// <summary>Verifies read-only text input, deletion, clipboard edits and undo are prevented.</summary>

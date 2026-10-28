@@ -26,8 +26,7 @@ public partial class TextRange
         ArgumentNullException.ThrowIfNull(position1);
         ArgumentNullException.ThrowIfNull(position2);
         position1.EnsureSameDocument(position2);
-        _start = position1.CompareTo(position2) <= 0 ? position1 : position2;
-        _end = position1.CompareTo(position2) <= 0 ? position2 : position1;
+        (_start, _end) = NormalizeEndpoints(position1, position2);
     }
 
     /// <summary>Occurs after the selected boundaries or content change.</summary>
@@ -68,8 +67,7 @@ public partial class TextRange
         ArgumentNullException.ThrowIfNull(position2);
         Start.EnsureSameDocument(position1);
         Start.EnsureSameDocument(position2);
-        _start = position1.CompareTo(position2) <= 0 ? position1 : position2;
-        _end = position1.CompareTo(position2) <= 0 ? position2 : position1;
+        (_start, _end) = NormalizeEndpoints(position1, position2);
         Changed?.Invoke(this, EventArgs.Empty);
     }
 
@@ -136,6 +134,50 @@ public partial class TextRange
         }
 
         return ReadSelectedProperty(formattingProperty);
+    }
+
+    /// <summary>Normalizes text units when both boundaries belong to the same run.</summary>
+    /// <param name="position1">The first supplied boundary.</param>
+    /// <param name="position2">The second supplied boundary.</param>
+    /// <returns>The ordered selection boundaries.</returns>
+    private static (TextPointer Start, TextPointer End) NormalizeEndpoints(TextPointer position1, TextPointer position2)
+    {
+        var comparison = position1.CompareTo(position2);
+        var start = comparison <= 0 ? position1 : position2;
+        var end = comparison <= 0 ? position2 : position1;
+        if (start.Parent is not Run run || !ReferenceEquals(run, end.Parent))
+        {
+            return (start, end);
+        }
+
+        if (comparison == 0)
+        {
+            // The first argument controls caret gravity, including when two
+            // pointers at the same symbol have different logical directions.
+            if (!start.IsAtInsertionPosition)
+            {
+                start = start.GetInsertionPosition(start.LogicalDirection);
+            }
+
+            return (start, start);
+        }
+
+        start = start.GetInsertionPosition(LogicalDirection.Forward);
+        end = end.GetInsertionPosition(LogicalDirection.Backward);
+        if (start.CompareTo(end) >= 0)
+        {
+            // A selection wholly within one text unit collapses toward the
+            // original ordered start's gravity, as native TextRange does.
+            if (start.LogicalDirection == LogicalDirection.Backward)
+            {
+                start = end.GetPositionAtOffset(0, LogicalDirection.Backward)!;
+            }
+
+            return (start, start);
+        }
+
+        // Native text segments gravitate outward while nonempty.
+        return (start.GetPositionAtOffset(0, LogicalDirection.Backward)!, end.GetPositionAtOffset(0, LogicalDirection.Forward)!);
     }
 
     /// <summary>Compares formatting collections by their decoration locations.</summary>
