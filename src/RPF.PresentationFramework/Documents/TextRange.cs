@@ -136,7 +136,7 @@ public partial class TextRange
         return ReadSelectedProperty(formattingProperty);
     }
 
-    /// <summary>Normalizes text units and inline edges within a single paragraph.</summary>
+    /// <summary>Normalizes text units and block edges to ordered insertion boundaries.</summary>
     /// <param name="position1">The first supplied boundary.</param>
     /// <param name="position2">The second supplied boundary.</param>
     /// <returns>The ordered selection boundaries.</returns>
@@ -145,55 +145,24 @@ public partial class TextRange
         var comparison = position1.CompareTo(position2);
         var start = comparison <= 0 ? position1 : position2;
         var end = comparison <= 0 ? position2 : position1;
-        var paragraph = start.Paragraph;
-        if (paragraph is null || !ReferenceEquals(paragraph, end.Paragraph))
-        {
-            return (start, end);
-        }
-
         if (comparison == 0)
         {
-            // The first argument controls caret gravity, including when two
-            // pointers at the same symbol have different logical directions.
-            start = NormalizeCaret(start, paragraph);
+            // The first argument controls caret gravity. A collapsed range
+            // always shares one pointer, even when normalization moves it.
+            start = NormalizeBoundary(start, start.LogicalDirection);
             return (start, start);
         }
 
-        return NormalizeNonemptyEndpoints(start, end, paragraph);
-    }
-
-    /// <summary>Normalizes an empty selection without crossing its paragraph.</summary>
-    /// <param name="position">The supplied caret and its gravity.</param>
-    /// <param name="paragraph">The containing paragraph.</param>
-    /// <returns>The normalized caret.</returns>
-    private static TextPointer NormalizeCaret(TextPointer position, Paragraph paragraph)
-    {
-        // A legal insertion boundary may still have a formatting-equivalent
-        // position in the direction of gravity across adjoining Run/Span tags.
-        var caret = position.GetInsertionPosition(position.LogicalDirection);
-        return caret.CompareTo(position) != 0 && ReferenceEquals(paragraph, caret.Paragraph) ? caret : position;
-    }
-
-    /// <summary>Normalizes an ordered selection and applies native segment gravity.</summary>
-    /// <param name="start">The ordered starting boundary.</param>
-    /// <param name="end">The ordered ending boundary.</param>
-    /// <param name="paragraph">The shared containing paragraph.</param>
-    /// <returns>The normalized selection boundaries.</returns>
-    private static (TextPointer Start, TextPointer End) NormalizeNonemptyEndpoints(TextPointer start, TextPointer end, Paragraph paragraph)
-    {
-        var normalizedStart = start.GetInsertionPosition(LogicalDirection.Forward);
-        var normalizedEnd = end.GetInsertionPosition(LogicalDirection.Backward);
-        if (!ReferenceEquals(paragraph, normalizedStart.Paragraph) || !ReferenceEquals(paragraph, normalizedEnd.Paragraph))
+        start = NormalizeBoundary(start, LogicalDirection.Forward);
+        if (!IsAfterLastParagraph(end))
         {
-            return (start, end);
+            end = NormalizeBoundary(end, LogicalDirection.Backward);
         }
 
-        start = normalizedStart;
-        end = normalizedEnd;
         if (start.CompareTo(end) >= 0)
         {
-            // A selection wholly within one text unit or inline edge collapses toward the
-            // original ordered start's gravity, as native TextRange does.
+            // Inward normalization can cross for a selection consisting only
+            // of formatting or block edges. Retain the ordered start's gravity.
             if (start.LogicalDirection == LogicalDirection.Backward)
             {
                 start = end.GetPositionAtOffset(0, LogicalDirection.Backward)!;
@@ -205,6 +174,49 @@ public partial class TextRange
         // Native text segments gravitate outward while nonempty.
         return (start.GetPositionAtOffset(0, LogicalDirection.Backward)!, end.GetPositionAtOffset(0, LogicalDirection.Forward)!);
     }
+
+    /// <summary>Normalizes block tags before seeking a paragraph-local insertion boundary.</summary>
+    /// <param name="position">The supplied boundary and its gravity.</param>
+    /// <param name="direction">The preferred normalization direction.</param>
+    /// <returns>The normalized boundary.</returns>
+    private static TextPointer NormalizeBoundary(TextPointer position, LogicalDirection direction)
+    {
+        var snapshot = position.Document.GetSymbolSnapshot();
+        var offset = NormalizeBlockBoundary(snapshot, position.SymbolOffset, direction);
+        var boundary = offset == position.SymbolOffset
+            ? position
+            : TextPointer.CreateSymbol(position.Document, offset, position.LogicalDirection);
+        if (boundary.Paragraph is not { } paragraph)
+        {
+            // Empty grouping blocks have no normalized insertion position.
+            // Native still creates a shared range pointer at the same offset.
+            // only a genuinely empty document retains the caller's pointer.
+            return snapshot.SymbolCount == 0
+                ? boundary
+                : boundary.GetPositionAtOffset(0, boundary.LogicalDirection)!;
+        }
+
+        // General pointer navigation can search beyond closing block tags.
+        // A range endpoint may normalize inline units only in this paragraph.
+        var normalized = boundary.GetInsertionPosition(direction);
+        if (ReferenceEquals(paragraph, normalized.Paragraph))
+        {
+            return normalized.CompareTo(boundary) == 0 ? boundary : normalized;
+        }
+
+        // ContentEnd can expose closing inline tags in the preferred direction.
+        // Fall back inside the same paragraph instead of entering the next one.
+        normalized = boundary.GetInsertionPosition(direction == LogicalDirection.Forward ? LogicalDirection.Backward : LogicalDirection.Forward);
+        return ReferenceEquals(paragraph, normalized.Paragraph) && normalized.CompareTo(boundary) != 0 ? normalized : boundary;
+    }
+
+    /// <summary>Checks the special document-end position that includes the final terminator.</summary>
+    /// <param name="position">The endpoint to inspect.</param>
+    /// <returns>Whether the endpoint is immediately after the last block.</returns>
+    private static bool IsAfterLastParagraph(TextPointer position)
+        => position.GetPointerContext(LogicalDirection.Forward) == TextPointerContext.None
+            && position.GetPointerContext(LogicalDirection.Backward) == TextPointerContext.ElementEnd
+            && position.GetAdjacentElement(LogicalDirection.Backward) is not Inline;
 
     /// <summary>Compares formatting collections by their decoration locations.</summary>
     /// <param name="first">The first formatting value.</param>
