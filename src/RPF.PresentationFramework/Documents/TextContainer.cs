@@ -56,6 +56,9 @@ internal sealed class TextContainer
     /// <summary>Gets the actual document host, when present.</summary>
     internal FlowDocument? Document => _document;
 
+    /// <summary>Gets the inline host, when present, without checking dispatcher access.</summary>
+    internal TextBlock? TextBlock => _textBlock;
+
     /// <summary>Gets a generation for range endpoint normalization.</summary>
     internal long Generation => _document?.LayoutGeneration ?? _generation;
 

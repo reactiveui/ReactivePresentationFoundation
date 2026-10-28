@@ -90,6 +90,11 @@ public partial class TextPointer
     /// <returns>An insertion position at the beginning of the second paragraph.</returns>
     public TextPointer InsertParagraphBreak()
     {
+        if (Container.TextBlock is { } host)
+        {
+            throw new InvalidOperationException($"Cannot insert elements of type 'Paragraph' into this '{host.GetType()}'.");
+        }
+
         Document.VerifyAccess();
         VerifySplittableAncestors();
         Runtime.ExceptionServices.ExceptionDispatchInfo? failure = null;
