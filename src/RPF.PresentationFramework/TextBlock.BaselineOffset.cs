@@ -56,16 +56,17 @@ public partial class TextBlock
     }
 
     /// <summary>Measures again when baseline publication callbacks replace the source content.</summary>
-    /// <param name="width">The available line width.</param>
+    /// <param name="availableSize">The original full parent constraint.</param>
     /// <returns>The current measured text extent.</returns>
-    private Size MeasureInlineContent(double width)
+    private Size MeasureInlineContent(Size availableSize)
     {
+        _inlineMeasureConstraint = availableSize;
         _inlineMeasurementDepth++;
         try
         {
             for (var pass = 0; pass < InlineProjectionPassLimit; pass++)
             {
-                var size = LayoutInlineContent(width);
+                var size = MeasureInlineLines(availableSize.Width);
                 var revision = _inlineLayoutRevision;
                 var generation = _inlineLayoutGeneration;
                 UpdateMeasuredBaselineOffset();

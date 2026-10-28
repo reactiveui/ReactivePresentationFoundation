@@ -77,15 +77,17 @@ public partial class TextBlock
         var revision = _inlineLayoutRevision;
         var lineHeight = LineHeight;
         var lineStackingStrategy = LineStackingStrategy;
+        var padding = Padding;
+        var contentWidth = GetInlineContentWidth(width, padding);
         SynchronizeInlineVisuals(materialize: true);
         CaptureInlineLayout(out var text, out var ranges, out var defaultStyle);
-        if (!MeasureInlineChildren(width, ranges, revision, generation))
+        if (!MeasureInlineChildren(GetInlineChildConstraint(padding), ranges, revision, generation))
         {
             size = default;
             return false;
         }
 
-        var lines = FormatInlineLines(text, width, ranges, defaultStyle);
+        var lines = FormatInlineLines(text, contentWidth, ranges, defaultStyle);
         var measuredWidth = 0.0;
         var measuredHeight = 0.0;
         foreach (var line in lines)
@@ -95,7 +97,7 @@ public partial class TextBlock
             measuredHeight += CalculateInlineLineAdvance(line.Height, lineHeight, lineStackingStrategy);
         }
 
-        size = new(measuredWidth, measuredHeight);
+        size = AddInlinePadding(measuredWidth, measuredHeight, padding);
         var currentLineHeight = LineHeight;
         var currentLineStackingStrategy = LineStackingStrategy;
         var lineHeightChanged = lineHeight.CompareTo(currentLineHeight) != 0;
@@ -106,6 +108,7 @@ public partial class TextBlock
         }
 
         _inlineLines = lines;
+        _inlineContentPadding = padding;
         return true;
     }
 
@@ -133,12 +136,12 @@ public partial class TextBlock
     }
 
     /// <summary>Measures each captured child and stops immediately when a callback supersedes this attempt.</summary>
-    /// <param name="width">The available width.</param>
+    /// <param name="availableSize">The original full content constraint.</param>
     /// <param name="ranges">The captured appearance ranges.</param>
     /// <param name="revision">The captured source revision.</param>
     /// <param name="generation">The captured layout invocation.</param>
     /// <returns>Whether measurement completed against the same source.</returns>
-    private bool MeasureInlineChildren(double width, List<InlineLayoutRange> ranges, ulong revision, ulong generation)
+    private bool MeasureInlineChildren(Size availableSize, List<InlineLayoutRange> ranges, ulong revision, ulong generation)
     {
         foreach (var range in ranges)
         {
@@ -147,7 +150,7 @@ public partial class TextBlock
                 return false;
             }
 
-            range.Child?.Measure(new(double.IsFinite(width) ? Math.Max(0, width) : double.PositiveInfinity, double.PositiveInfinity));
+            MeasureInlineChild(range.Child, availableSize);
         }
 
         return revision == _inlineLayoutRevision && generation == _inlineLayoutGeneration;

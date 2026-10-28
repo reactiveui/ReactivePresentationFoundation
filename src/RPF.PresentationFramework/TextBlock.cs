@@ -116,56 +116,36 @@ public partial class TextBlock : FrameworkElement
     /// <summary>Measures the effective inline formatting and embedded visuals.</summary>
     /// <param name="availableSize">The available width and height.</param>
     /// <returns>The inline content extent.</returns>
-    protected override Size MeasureCore(Size availableSize) => MeasureInlineContent(availableSize.Width);
+    protected override Size MeasureCore(Size availableSize) => MeasureInlineContent(availableSize);
 
     /// <summary>Positions embedded visuals at their formatted line positions.</summary>
     /// <param name="finalSize">The allocated content size.</param>
     /// <returns>The content allocation retained by the text block.</returns>
     protected override Size ArrangeOverride(Size finalSize)
     {
-        _ = LayoutInlineContent(finalSize.Width);
-        var lines = _inlineLines;
-        var revision = _inlineLayoutRevision;
-        var generation = _inlineLayoutGeneration;
-        foreach (var line in lines)
+        var previous = BeginInlineFormatting(InlineFormattingPhase.Arrange);
+        try
         {
-            foreach (var fragment in line.Fragments)
-            {
-                if (revision != _inlineLayoutRevision || generation != _inlineLayoutGeneration)
-                {
-                    return finalSize;
-                }
-
-                if (fragment.Container is { } container && fragment.Child is { } child && ReferenceEquals(container.Child, child) && GetInlineUIContainerVisual(container) is { } island)
-                {
-                    island.Offset = new(fragment.X, line.Y + line.Baseline + fragment.BaselineDisplacement - fragment.Baseline);
-                    child.Arrange(new(0, 0, fragment.Size.Width, fragment.Size.Height));
-                }
-            }
+            return ArrangeInlineContent(finalSize);
         }
-
-        return finalSize;
+        finally
+        {
+            _inlineFormattingPhase = previous;
+        }
     }
 
     /// <summary>Draws each text range with its effective font and brush.</summary>
     /// <param name="drawingContext">The drawing target.</param>
     protected override void OnRender(DrawingContext drawingContext)
     {
-        _ = LayoutInlineContent(RenderSize.Width);
-        var lines = _inlineLines;
-        var revision = _inlineLayoutRevision;
-        var generation = _inlineLayoutGeneration;
-        if (Background is { } background)
+        var previous = BeginInlineFormatting(InlineFormattingPhase.Render);
+        try
         {
-            drawingContext.DrawRectangle(background, null, new(0, 0, RenderSize.Width, RenderSize.Height));
+            RenderInlineContent(drawingContext);
         }
-
-        foreach (var line in lines)
+        finally
         {
-            if (!DrawInlineLine(drawingContext, line, revision, generation))
-            {
-                return;
-            }
+            _inlineFormattingPhase = previous;
         }
     }
 
@@ -179,6 +159,7 @@ public partial class TextBlock : FrameworkElement
         }
 
         base.OnPropertyChanged(e);
+        VerifyInlinePaddingChange(e);
         if (!e.IsValueChange)
         {
             return;
