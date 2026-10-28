@@ -26,7 +26,7 @@ public sealed class TextBlockDocumentConstructorTests
         await Assert.That(owner.GetType()).IsEqualTo(ownerType);
         await Assert.That(owner.Parent).IsNull();
         await Assert.That(owner.Inlines.Count).IsEqualTo(0);
-        await Assert.That(owner.Inlines).IsSameReferenceAs(owner.Inlines);
+        await Assert.That(owner.Inlines).IsNotSameReferenceAs(owner.Inlines);
         await Assert.That(owner.FontWeight).IsEqualTo(ownerType == typeof(Bold) ? FontWeights.Bold : FontWeights.Normal);
         await Assert.That(owner.FontStyle).IsEqualTo(ownerType == typeof(Italic) ? FontStyles.Italic : FontStyles.Normal);
         if (ownerType == typeof(Underline))

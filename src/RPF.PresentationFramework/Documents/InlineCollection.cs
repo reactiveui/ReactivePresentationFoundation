@@ -33,6 +33,14 @@ public partial class InlineCollection : TextElementCollection<Inline>
         _textBlockOwner = owner;
     }
 
+    /// <summary>Initializes a new instance of the <see cref="InlineCollection"/> class sharing a document element's physical content.</summary>
+    /// <param name="owner">The logical document owner.</param>
+    /// <param name="items">The owner's live physical content.</param>
+    private InlineCollection(TextElement owner, IList<Inline> items)
+        : base(owner, items)
+    {
+    }
+
     /// <summary>Gets the first inline, or null when the collection is empty.</summary>
 #nullable disable annotations
     public Inline FirstInline => Count == 0 ? null : this[0];
@@ -59,6 +67,11 @@ public partial class InlineCollection : TextElementCollection<Inline>
     /// <param name="owner">The logical text block owner.</param>
     /// <returns>A live collection view.</returns>
     internal InlineCollection CreateView(TextBlock owner) => new(owner, Items);
+
+    /// <summary>Creates a distinct collection view over the same physical document content.</summary>
+    /// <param name="owner">The logical document owner.</param>
+    /// <returns>A live collection view.</returns>
+    internal InlineCollection CreateView(TextElement owner) => new(owner, Items);
 
     /// <inheritdoc/>
 #nullable disable annotations

@@ -22,8 +22,8 @@ public partial class Paragraph : Block
 
     /// <summary>Gets the paragraph's inline content.</summary>
     [ComponentModel.DesignerSerializationVisibility(ComponentModel.DesignerSerializationVisibility.Content)]
-    public InlineCollection Inlines => _inlines ??= new(this);
+    public InlineCollection Inlines => (_inlines ??= new(this)).CreateView(this);
 
     /// <summary>Gets the logical child elements.</summary>
-    internal override IEnumerable<TextElement> Children => Inlines;
+    internal override IEnumerable<TextElement> Children => _inlines ??= new(this);
 }

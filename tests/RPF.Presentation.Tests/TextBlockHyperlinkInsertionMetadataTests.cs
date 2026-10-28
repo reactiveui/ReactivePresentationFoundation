@@ -81,10 +81,12 @@ public sealed class TextBlockHyperlinkInsertionMetadataTests
         await Assert.That(content.IsReadOnly).IsTrue();
         await Assert.That(content.IsReadPublic).IsTrue();
         await Assert.That(content.IsWritePublic).IsFalse();
-        await Assert.That(content.Invoker.GetValue(first)).IsSameReferenceAs(first.Inlines);
-        await Assert.That(type.GetMember(nameof(Span.Inlines)).Invoker.GetValue(first)).IsSameReferenceAs(first.Inlines);
+        var view = (InlineCollection)content.Invoker.GetValue(first);
+        await Assert.That(view).IsNotSameReferenceAs(first.Inlines);
+        await Assert.That(type.GetMember(nameof(Span.Inlines)).Invoker.GetValue(first)).IsNotSameReferenceAs(first.Inlines);
         var child = new Run(ContentText);
         first.Inlines.Add(child);
+        await Assert.That(view.FirstInline).IsSameReferenceAs(child);
         await Assert.That(child.Parent).IsSameReferenceAs(first);
         await Assert.That(second.Inlines.Count).IsEqualTo(0);
     }

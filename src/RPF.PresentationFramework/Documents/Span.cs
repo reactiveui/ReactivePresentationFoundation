@@ -42,11 +42,11 @@ public class Span : Inline
 #nullable disable annotations
     /// <summary>Gets the child inlines.</summary>
     [ComponentModel.DesignerSerializationVisibility(ComponentModel.DesignerSerializationVisibility.Content)]
-    public InlineCollection Inlines => _inlines ??= new(this);
+    public InlineCollection Inlines => (_inlines ??= new(this)).CreateView(this);
 #nullable restore annotations
 
     /// <summary>Gets the logical child elements.</summary>
-    internal override IEnumerable<TextElement> Children => Inlines;
+    internal override IEnumerable<TextElement> Children => _inlines ??= new(this);
 
     /// <summary>Determines whether the designer should serialize this span's inline collection.</summary>
     /// <param name="manager">The designer serialization manager, which may be null.</param>
