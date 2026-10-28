@@ -75,8 +75,17 @@ public sealed class TextBlockContentSerializationTests
         await Assert.That(content.IsReadOnly).IsTrue();
         await Assert.That(content.IsReadPublic).IsTrue();
         await Assert.That(content.IsWritePublic).IsFalse();
-        await Assert.That(content.Invoker.GetValue(target)).IsSameReferenceAs(collection);
-        await Assert.That(regular.Invoker.GetValue(target)).IsSameReferenceAs(collection);
+        if (ownerType == typeof(TextBlock))
+        {
+            await Assert.That(content.Invoker.GetValue(target)).IsNotSameReferenceAs(collection);
+            await Assert.That(regular.Invoker.GetValue(target)).IsNotSameReferenceAs(collection);
+        }
+        else
+        {
+            await Assert.That(content.Invoker.GetValue(target)).IsSameReferenceAs(collection);
+            await Assert.That(regular.Invoker.GetValue(target)).IsSameReferenceAs(collection);
+        }
+
         await Assert.That(type.ContentProperty.SerializationVisibility).IsEqualTo(DesignerSerializationVisibility.Content);
     }
 

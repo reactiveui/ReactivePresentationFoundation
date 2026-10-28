@@ -71,9 +71,9 @@ public sealed class TextBlockNativeContentSchemaTests
         await Assert.That(content.IsAttachable).IsFalse();
         await Assert.That(type.ContentProperty).IsSameReferenceAs(content);
         await Assert.That(schema.GetXamlType(typeof(TextBlock))).IsSameReferenceAs(type);
-        await Assert.That(firstCollection).IsSameReferenceAs(first.Inlines);
-        await Assert.That(content.Invoker.GetValue(first)).IsSameReferenceAs(firstCollection);
-        await Assert.That(secondCollection).IsSameReferenceAs(second.Inlines);
+        await Assert.That(firstCollection).IsNotSameReferenceAs(first.Inlines);
+        await Assert.That(content.Invoker.GetValue(first)).IsNotSameReferenceAs(firstCollection);
+        await Assert.That(secondCollection).IsNotSameReferenceAs(second.Inlines);
         await Assert.That(ReferenceEquals(firstCollection, secondCollection)).IsFalse();
     }
 
@@ -109,10 +109,10 @@ public sealed class TextBlockNativeContentSchemaTests
         await Assert.That(type.GetMember(contentName).Invoker.GetValue(target)).IsSameReferenceAs(collection);
     }
 
-    /// <summary>Materializes plain text once through the public schema getter and keeps its live owner.</summary>
+    /// <summary>Materializes plain text through fresh schema views while retaining the same run and owner.</summary>
     /// <returns>The assertions.</returns>
     [Test]
-    public async Task ContentGetterMaterializesPlainTextWithoutReplacingItsCollectionOrRun()
+    public async Task ContentGetterMaterializesPlainTextWithoutReplacingItsRun()
     {
         TextBlock target = new() { Text = InitialText };
         XamlMember content = WpfXamlReader.GetWpfSchemaContext().GetXamlType(typeof(TextBlock)).ContentProperty;
@@ -127,7 +127,9 @@ public sealed class TextBlockNativeContentSchemaTests
         var run = (Run)collection[0];
         await Assert.That(run.Text).IsEqualTo(InitialText);
         await Assert.That(run.Parent).IsSameReferenceAs(target);
-        await Assert.That(content.Invoker.GetValue(target)).IsSameReferenceAs(collection);
+        var nextView = (InlineCollection)content.Invoker.GetValue(target);
+        await Assert.That(nextView).IsNotSameReferenceAs(collection);
+        await Assert.That(nextView[0]).IsSameReferenceAs(run);
         await Assert.That(collection[0]).IsSameReferenceAs(run);
         await Assert.That(target.Text).IsEqualTo(InitialText);
     }

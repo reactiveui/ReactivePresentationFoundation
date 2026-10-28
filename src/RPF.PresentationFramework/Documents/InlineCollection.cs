@@ -24,6 +24,15 @@ public partial class InlineCollection : TextElementCollection<Inline>
         _textBlockOwner = owner;
     }
 
+    /// <summary>Initializes a new instance of the <see cref="InlineCollection"/> class sharing a text display's physical content.</summary>
+    /// <param name="owner">The logical text block owner.</param>
+    /// <param name="items">The owner's live physical content.</param>
+    private InlineCollection(TextBlock owner, IList<Inline> items)
+        : base(owner, items)
+    {
+        _textBlockOwner = owner;
+    }
+
     /// <summary>Gets the first inline, or null when the collection is empty.</summary>
 #nullable disable annotations
     public Inline FirstInline => Count == 0 ? null : this[0];
@@ -45,6 +54,11 @@ public partial class InlineCollection : TextElementCollection<Inline>
     public void Add(UIElement uiElement)
 #nullable restore annotations
         => AddUIElement(uiElement, false);
+
+    /// <summary>Creates a distinct collection view over the same physical content.</summary>
+    /// <param name="owner">The logical text block owner.</param>
+    /// <returns>A live collection view.</returns>
+    internal InlineCollection CreateView(TextBlock owner) => new(owner, Items);
 
     /// <inheritdoc/>
 #nullable disable annotations

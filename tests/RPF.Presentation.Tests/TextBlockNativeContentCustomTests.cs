@@ -57,10 +57,12 @@ public sealed class TextBlockNativeContentCustomTests
         await Assert.That(member.UnderlyingMember.DeclaringType).IsEqualTo(typeof(TextBlock));
         await Assert.That(member.Type.UnderlyingType).IsEqualTo(typeof(InlineCollection));
         await Assert.That(member.IsReadOnly).IsTrue();
-        await Assert.That(member.Invoker.GetValue(target)).IsSameReferenceAs(target.Inlines);
+        var view = (InlineCollection)member.Invoker.GetValue(target);
+        await Assert.That(view).IsNotSameReferenceAs(target.Inlines);
         await Assert.That(target.Inlines.Count).IsEqualTo(SingleInlineCount);
         await Assert.That(target.Inlines[0]).IsTypeOf<Run>();
         var run = (Run)target.Inlines[0];
+        await Assert.That(view[0]).IsSameReferenceAs(run);
         await Assert.That(run.Text).IsEqualTo("derived content");
         await Assert.That(run.Parent).IsSameReferenceAs(target);
         await Assert.That(target.Text).IsEqualTo(string.Empty);

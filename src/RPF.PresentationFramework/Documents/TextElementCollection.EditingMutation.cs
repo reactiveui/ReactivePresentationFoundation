@@ -163,6 +163,13 @@ public partial class TextElementCollection<TextElementType>
         }
     }
 
+    /// <summary>Checks physical collection identity independently of an owner's public collection views.</summary>
+    /// <param name="owner">The proposed owner.</param>
+    /// <returns>Whether this collection exposes the owner's physical content.</returns>
+    private bool IsEditingCollection(DependencyObject owner) =>
+        GetEditingCollection(owner) is TextElementCollection<TextElementType> collection &&
+        ReferenceEquals(collection._items, _items);
+
     /// <summary>Checks the complete proposed split before changing any backing list or logical owner.</summary>
     /// <param name="index">The shell insertion index.</param>
     /// <param name="shell">The detached split sibling.</param>
@@ -220,18 +227,18 @@ public partial class TextElementCollection<TextElementType>
     /// <returns>The original sibling.</returns>
     private TextElement ValidateEditingSplitOwners(int index, TextElementType shell, InlineCollection source, InlineCollection target)
     {
-        if (!ReferenceEquals(GetEditingCollection(_owner), this) ||
+        if (!IsEditingCollection(_owner) ||
             !ReferenceEquals(this[index - 1], source._owner) ||
             source._owner is not TextElement original ||
             !ReferenceEquals(original.Parent, _owner) ||
-            !ReferenceEquals(GetEditingCollection(original), source))
+            !source.IsEditingCollection(original))
         {
             throw new InvalidOperationException("A split requires the original sibling's inline collection.");
         }
 
         if (!ReferenceEquals(target._owner, shell) ||
-            !ReferenceEquals(GetEditingCollection(shell), target) ||
-            ReferenceEquals(source, target) || target.Count != 0)
+            !target.IsEditingCollection(shell) ||
+            ReferenceEquals(source.Items, target.Items) || target.Count != 0)
         {
             throw new InvalidOperationException("A split requires a detached, empty split sibling.");
         }

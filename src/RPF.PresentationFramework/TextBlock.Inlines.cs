@@ -61,7 +61,7 @@ public partial class TextBlock
             VerifyAccess();
             if (_inlines is not null)
             {
-                return _inlines;
+                return _inlines.CreateView(this);
             }
 
             var text = Text ?? string.Empty;
@@ -80,7 +80,7 @@ public partial class TextBlock
                 _inlineProjectionPending = false;
             }
 
-            return _inlines;
+            return _inlines.CreateView(this);
         }
     }
 

@@ -66,7 +66,9 @@ public sealed class TextBlockNativeContentParseTests
         await Assert.That(run.Text).IsEqualTo(ContentText);
         await Assert.That(run.Parent).IsSameReferenceAs(target);
         XamlMember member = WpfXamlReader.GetWpfSchemaContext().GetXamlType(typeof(TextBlock)).GetMember(nameof(TextBlock.Inlines));
-        await Assert.That(member.Invoker.GetValue(target)).IsSameReferenceAs(target.Inlines);
+        var view = (InlineCollection)member.Invoker.GetValue(target);
+        await Assert.That(view).IsNotSameReferenceAs(target.Inlines);
+        await Assert.That(view[0]).IsSameReferenceAs(run);
     }
 
     /// <summary>Retains the ordering and types of implicit and explicit runs in mixed text.</summary>
