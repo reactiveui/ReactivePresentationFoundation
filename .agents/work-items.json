@@ -244,6 +244,8 @@
         "samples/FrameworkParentChangeVisualSample/SampleScene.cs",
         "src/RPF.PresentationFramework/WrapPanel.cs",
         "tests/RPF.Media.Tests/PendingUnloadShutdownTests.cs",
+        "src/RPF.Platform/PlatformWpfWindow.cs",
+        "tests/RPF.Platform.Tests/RichEditorWindowInputTests.cs",
         "tests/RPF.Platform.Tests/PointerLifecycleTests.cs",
         "tests/RPF.Platform.Tests/BrowserActivationInputTests.cs",
         "tests/RPF.Linux.AtSpi.Tests/MirrorTests.cs",
