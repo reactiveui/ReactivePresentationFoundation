@@ -181,7 +181,7 @@
       },
       "github-central-task-locking": {
         "owner": "codex-github-locking-20261028",
-        "expiresUtc": "2026-10-28T21:47:33.5320733\u002B00:00",
+        "expiresUtc": "2026-10-28T21:55:37.9762353\u002B00:00",
         "scopes": [
           "tools/AgentWork.cs",
           "tools/RPF.BuildTools/AgentWork",
@@ -244,7 +244,7 @@
       ],
       "claim": {
         "owner": "codex-github-locking-20261028",
-        "expiresUtc": "2026-10-28T21:47:33.5320733\u002B00:00",
+        "expiresUtc": "2026-10-28T21:55:37.9762353\u002B00:00",
         "scopes": [
           "tools/AgentWork.cs",
           "tools/RPF.BuildTools/AgentWork",
