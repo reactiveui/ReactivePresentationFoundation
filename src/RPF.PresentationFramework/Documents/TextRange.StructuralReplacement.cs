@@ -1,0 +1,153 @@
+// Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
+// Chris Pulman and contributors licenses this file to you under the MIT license.
+// See the LICENSE file in the project root for full license information.
+namespace System.Windows.Documents;
+
+/// <summary>Retains existing owners for supported paragraph text replacements.</summary>
+public partial class TextRange
+{
+    /// <summary>Enters the retained split run even when its text is empty.</summary>
+    /// <param name="paragraph">The paragraph created by splitting a run.</param>
+    /// <returns>The first text position in its split run.</returns>
+    private static TextPointer GetSplitRunStart(Paragraph paragraph)
+    {
+        var insertion = paragraph.ContentStart;
+        while (insertion.GetPointerContext(LogicalDirection.Forward) == TextPointerContext.ElementStart
+            && insertion.GetAdjacentElement(LogicalDirection.Forward) is Run or Span)
+        {
+            insertion = insertion.GetPositionAtOffset(1)!;
+        }
+
+        return insertion;
+    }
+
+    /// <summary>Checks whether an inline split has supported, constructible formatting shells.</summary>
+    /// <param name="run">The selected run.</param>
+    /// <returns>Whether every split shell uses a supported framework type.</returns>
+    private static bool SupportsParagraphSplit(Run run)
+    {
+        if (run.GetType() != typeof(Run))
+        {
+            return false;
+        }
+
+        for (var ancestor = run.Parent as TextElement; ancestor is not null; ancestor = ancestor.Parent as TextElement)
+        {
+            var type = ancestor.GetType();
+            if (ancestor is Span && type != typeof(Span) && type != typeof(Bold)
+                && type != typeof(Italic) && type != typeof(Underline))
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /// <summary>Checks that neither endpoint touches a run boundary.</summary>
+    /// <param name="run">The selected run.</param>
+    /// <param name="offset">The selected start.</param>
+    /// <param name="removed">The selected length.</param>
+    /// <returns>Whether both endpoints are strictly inside the run.</returns>
+    private static bool IsInteriorRunRange(Run run, int offset, int removed) => offset > 0 && offset + removed < run.PhysicalText.Length;
+
+    /// <summary>Replaces a bounded text selection using the existing symbol editing operations.</summary>
+    /// <param name="text">The normalized, nonempty replacement text.</param>
+    /// <returns>Whether the selection has a supported structural replacement.</returns>
+    private bool TryReplaceTextStructurally(string text)
+    {
+        // Empty deletions and explicit typing formatting require additional inline normalization.
+        if (!SupportsStructuralSelection(text))
+        {
+            return false;
+        }
+
+        var paragraph = Start.Paragraph!;
+        var wholeParagraph = Start.CompareTo(paragraph.ContentStart) == 0
+            && End.CompareTo(paragraph.ContentEnd) == 0;
+        Run run;
+        int offset;
+        int removed;
+        if (wholeParagraph && paragraph.Inlines.LastInline is Run last)
+        {
+            run = last;
+            offset = 0;
+            removed = run.PhysicalText.Length;
+        }
+        else if (Start.Parent is Run selected && ReferenceEquals(selected, End.Parent))
+        {
+            run = selected;
+            offset = Start.SymbolOffset - run.ContentStart.SymbolOffset;
+            removed = End.SymbolOffset - Start.SymbolOffset;
+            if (!IsInteriorRunRange(run, offset, removed))
+            {
+                return false;
+            }
+        }
+        else
+        {
+            return false;
+        }
+
+        // Paragraph splitting cannot divide an identity-bearing hyperlink.
+        if (text.Contains('\n') && !SupportsParagraphSplit(run))
+        {
+            return false;
+        }
+
+        ReplaceStructuralRun(paragraph, wholeParagraph, run, offset, removed, text);
+        return true;
+    }
+
+    /// <summary>Checks the shared prerequisites for the bounded replacement.</summary>
+    /// <param name="text">The normalized replacement.</param>
+    /// <returns>Whether both positions belong to one paragraph without typing overrides.</returns>
+    private bool SupportsStructuralSelection(string text) => text.Length != 0 && _typingFormatting.Count == 0
+        && Start.Paragraph is { } paragraph && ReferenceEquals(paragraph, End.Paragraph);
+
+    /// <summary>Publishes the supported replacement through existing structural mutations.</summary>
+    /// <param name="paragraph">The retained paragraph.</param>
+    /// <param name="wholeParagraph">Whether to remove preceding inlines.</param>
+    /// <param name="run">The retained text run.</param>
+    /// <param name="offset">The first selected character.</param>
+    /// <param name="removed">The selected character count.</param>
+    /// <param name="text">The normalized replacement text.</param>
+    private void ReplaceStructuralRun(Paragraph paragraph, bool wholeParagraph, Run run, int offset, int removed, string text)
+    {
+        var document = Start.Document;
+        document.BeginChange();
+        try
+        {
+            if (wholeParagraph)
+            {
+                // Native WPF retains the final direct Run and its formatting for this selection.
+                var inlines = paragraph.Inlines;
+                while (inlines.Count > 1)
+                {
+                    inlines.RemoveAt(0);
+                }
+            }
+
+            var lines = text.Split("\r\n");
+            run.ReplaceTextRange(offset, removed, lines[0]);
+            var selectionStart = TextPointer.CreateSymbol(document, run.ContentStart.SymbolOffset + offset, LogicalDirection.Backward);
+            var insertion = TextPointer.CreateSymbol(document, run.ContentStart.SymbolOffset + offset + lines[0].Length);
+            for (var index = 1; index < lines.Length; index++)
+            {
+                var previousParagraph = insertion.Paragraph!;
+                _ = insertion.InsertParagraphBreak();
+                insertion = GetSplitRunStart((Paragraph)previousParagraph.NextBlock);
+                var next = insertion.GetPositionAtOffset(0, LogicalDirection.Backward)!;
+                insertion.InsertTextInRun(lines[index]);
+                insertion = TextPointer.CreateSymbol(document, next.SymbolOffset + lines[index].Length);
+            }
+
+            _start = selectionStart;
+            _end = insertion;
+        }
+        finally
+        {
+            document.EndChange();
+        }
+    }
+}

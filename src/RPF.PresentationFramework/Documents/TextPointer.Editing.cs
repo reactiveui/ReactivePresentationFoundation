@@ -148,11 +148,7 @@ public partial class TextPointer
             _ => throw new InvalidOperationException("The paragraph has no block owner."),
         };
         Paragraph second = new();
-        paragraph.CopyLocalFormattingTo(second);
-        if (paragraph.HasLocalValue(Block.TextAlignmentProperty))
-        {
-            second.TextAlignment = paragraph.TextAlignment;
-        }
+        paragraph.CopyLocalEditingValuesTo(second);
 
         blocks.InsertSplitShell(blocks.IndexOf(paragraph) + 1, second, paragraph.Inlines, index, second.Inlines);
         return second;
