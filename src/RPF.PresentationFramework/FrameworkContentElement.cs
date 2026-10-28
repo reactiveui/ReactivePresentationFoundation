@@ -17,6 +17,16 @@ public partial class FrameworkContentElement : ContentElement, IParentContext
     /// <summary>Identifies the content style.</summary>
     public static readonly DependencyProperty StyleProperty = FrameworkElement.StyleProperty.AddOwner(typeof(FrameworkContentElement));
 
+    /// <summary>Identifies the arbitrary application data associated with this content.</summary>
+    public static readonly DependencyProperty TagProperty = FrameworkElement.TagProperty.AddOwner(
+        typeof(FrameworkContentElement),
+        new FrameworkPropertyMetadata(null));
+
+    /// <summary>Identifies the explanatory content property.</summary>
+    public static readonly DependencyProperty ToolTipProperty = Controls.ToolTipService.ToolTipProperty.AddOwner(
+        typeof(FrameworkContentElement),
+        new FrameworkPropertyMetadata(null));
+
     /// <summary>Stores style tracking and inherited requests only when content uses them.</summary>
     private ContentContextState? _contentContext;
 
@@ -28,6 +38,14 @@ public partial class FrameworkContentElement : ContentElement, IParentContext
 
     /// <summary>Gets or sets the explicit or implicit content style.</summary>
     public Style? Style { get => GetValue(StyleProperty) as Style; set => SetValue(StyleProperty, value); }
+
+    /// <summary>Gets or sets an arbitrary object associated with this content.</summary>
+    public object? Tag { get => GetValue(TagProperty); set => SetValue(TagProperty, value); }
+
+    /// <summary>Gets or sets the explanatory content displayed in a tool tip.</summary>
+    [ComponentModel.Bindable(true)]
+    [ComponentModel.Category("Appearance")]
+    public object? ToolTip { get => GetValue(ToolTipProperty); set => SetValue(ToolTipProperty, value); }
 
     /// <summary>Gets the owning content element.</summary>
     public DependencyObject? Parent
