@@ -11,7 +11,7 @@
     "claims": {
       "github-central-task-locking": {
         "owner": "codex-parallel-20261028",
-        "expiresUtc": "2026-10-28T23:10:31.7289290\u002B00:00",
+        "expiresUtc": "2026-10-28T23:19:17.2723980\u002B00:00",
         "scopes": [
           "tools/AgentWork.cs",
           "tools/RPF.BuildTools/AgentWork",
@@ -176,6 +176,13 @@
         "command": "release",
         "baseCommit": "7787f4a0d63f0f37308f29c84a57697337856b02",
         "validUntilUtc": "2026-10-28T23:05:42.3415500\u002B00:00"
+      },
+      "59e85390f9d1400aa0545914557f9d8c": {
+        "id": "github-central-task-locking",
+        "owner": "codex-parallel-20261028",
+        "command": "renew",
+        "baseCommit": "eddead5348c41df5d0772b042244363b1e9201d6",
+        "validUntilUtc": "2026-10-28T23:10:31.7289290\u002B00:00"
       }
     }
   },
@@ -226,7 +233,7 @@
       ],
       "claim": {
         "owner": "codex-parallel-20261028",
-        "expiresUtc": "2026-10-28T23:10:31.7289290\u002B00:00",
+        "expiresUtc": "2026-10-28T23:19:17.2723980\u002B00:00",
         "scopes": [
           "tools/AgentWork.cs",
           "tools/RPF.BuildTools/AgentWork",
