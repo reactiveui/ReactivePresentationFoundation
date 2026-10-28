@@ -278,11 +278,11 @@
         "schema/browser-base-api.cs.template"
       ],
       "lastCheckpoint": {
-        "commit": "f20136f2be6757a4d9f209f84ccf9de37b01de2d",
-        "summary": "Add native LengthConverter attribute on Paragraph.TextIndent.",
-        "tests": "Strict Release Presentation build net10/net11 zero warnings/errors; 20 focused indentation property/layout tests pass each. Identical property fixture 12/12 on native WPF each; MTP no missed lines in Paragraph.TextIndent.cs.",
-        "nextActions": "Implement native Inline and Paragraph TextDecorations ownership and mutable defaults; RTL text and mirroring, document border/margin layout, pagination, floating layout and dictionary hyphenation. Probe queue throttling, visual bridge/island recovery and arrange-failure bounds; finish Panel/Border metadata and RichTextBox scheduling; audit full WPF API and AOT parity.",
-        "recordedUtc": "2026-10-28T07:09:39.0394885\u002B00:00",
+        "commit": "44fd4df3eb8f358eb52add865fce133c0074314e",
+        "summary": "Move decoration wrappers to C# with native paragraph owner metadata and add Inline.FlowDirection.",
+        "tests": "Strict Release Presentation build net10/net11 zero warnings/errors; focused formatting, RichTextBox and direction TUnit 148/148 each. Identical formatting fixture 4/4 native WPF each. MTP no missed lines in Inline.Formatting.cs or Paragraph.Decorations.cs.",
+        "nextActions": "Implement RTL text and mirroring, document border/margin layout, pagination, floating layout and dictionary hyphenation. Probe queue throttling, visual bridge/island recovery and arrange-failure bounds; finish Panel/Border metadata and RichTextBox scheduling; audit full WPF API and AOT parity.",
+        "recordedUtc": "2026-10-28T07:14:15.3388787\u002B00:00",
         "owner": "codex-live346-20261027"
       }
     },
