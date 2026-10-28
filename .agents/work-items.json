@@ -258,6 +258,7 @@
         "src/RPF.PresentationFramework/Data/CollectionViewGrouping.Refresh.cs",
         "src/RPF.PresentationFramework/Data/ListCollectionView.Refresh.cs",
         "src/RPF.PresentationFramework/Data/ListCollectionView.PendingSource.cs",
+        "src/RPF.PresentationFramework/Data/ListCollectionView.PendingCompletion.cs",
         "src/RPF.PresentationFramework/Data/CollectionViewGroupNode.cs",
         "src/RPF.PresentationFramework/Data/ListCollectionView.ItemProperties.cs",
         "src/RPF.PresentationFramework/Data/ListCollectionView.LiveShaping.cs",
