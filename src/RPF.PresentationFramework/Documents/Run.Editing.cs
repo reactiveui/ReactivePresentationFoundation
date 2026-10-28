@@ -65,7 +65,9 @@ public partial class Run
     }
 
     /// <summary>Publishes initial shell text without applying a second text-edit journal.</summary>
-    internal void InitializeEditingText()
+    /// <param name="observerPrevious">The typed value captured before a hosted split.</param>
+    /// <param name="preserveObserverHistory">Whether the caller supplied pre-split observer history.</param>
+    internal void InitializeEditingText(object? observerPrevious = null, bool preserveObserverHistory = false)
     {
         var mutation = _physicalMutation;
         _physicalMutation = new(0, 0, _physicalText.Length);
@@ -73,8 +75,8 @@ public partial class Run
         {
             CompleteEditingInitialization();
             var previous = CaptureDeferredCurrentValue(TextProperty);
-            var observerPrevious = CapturePhysicalObserverPrevious(TextProperty, previous, GetPhysicalTextContent);
-            PublishPhysicalCurrentValueWithHistory(TextProperty, previous, _physicalText, GetPhysicalTextContent, TextProperty.GetMetadata(typeof(Run)).CoerceValueCallback!, observerPrevious);
+            var history = preserveObserverHistory ? observerPrevious : CapturePhysicalObserverPrevious(TextProperty, previous, GetPhysicalTextContent);
+            PublishPhysicalCurrentValueWithHistory(TextProperty, previous, _physicalText, GetPhysicalTextContent, TextProperty.GetMetadata(typeof(Run)).CoerceValueCallback!, history);
         }
         finally
         {
@@ -83,14 +85,16 @@ public partial class Run
     }
 
     /// <summary>Publishes the surviving characters while retaining native empty-prefix deferred cache behavior.</summary>
-    internal void InitializeSurvivingEditingText()
+    /// <param name="observerPrevious">The typed value captured before a hosted split.</param>
+    /// <param name="preserveObserverHistory">Whether the caller supplied pre-split observer history.</param>
+    internal void InitializeSurvivingEditingText(object? observerPrevious = null, bool preserveObserverHistory = false)
     {
         if (_physicalText.Length == 0)
         {
             return;
         }
 
-        InitializeEditingText();
+        InitializeEditingText(observerPrevious, preserveObserverHistory);
     }
 
     /// <summary>Attaches a copied empty sibling while initialization keeps effective and physical text independent.</summary>

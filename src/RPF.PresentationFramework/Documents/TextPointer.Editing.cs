@@ -71,6 +71,12 @@ public partial class TextPointer
     /// <returns>The symbol position immediately after the inserted line break.</returns>
     public TextPointer InsertLineBreak()
     {
+        if (Container.TextBlock is { } host)
+        {
+            Container.VerifyAccess();
+            return InsertLineBreakInBlock(host);
+        }
+
         Document.VerifyAccess();
         Document.BeginChange();
         try

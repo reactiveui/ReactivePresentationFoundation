@@ -11,7 +11,9 @@ public partial class TextElementCollection<TextElementType>
     /// <param name="index">The position immediately after the original run.</param>
     /// <param name="shell">The detached trailing run.</param>
     /// <param name="original">The original run.</param>
-    internal void InsertSplitRun(int index, TextElementType shell, Run original)
+    /// <param name="observerPrevious">The typed value captured before a hosted split.</param>
+    /// <param name="preserveObserverHistory">Whether the caller supplied pre-split observer history.</param>
+    internal void InsertSplitRun(int index, TextElementType shell, Run original, object? observerPrevious = null, bool preserveObserverHistory = false)
     {
         if (shell is not Run after || !ReferenceEquals(original.EditingSplitChild, after))
         {
@@ -27,15 +29,16 @@ public partial class TextElementCollection<TextElementType>
             throw new InvalidOperationException("A run split requires its original sibling.");
         }
 
-        var document = original.RootDocument ?? throw new InvalidOperationException("The run has no document.");
+        var document = original.RootDocument;
+        var container = original.GetTextContainer();
         Runtime.ExceptionServices.ExceptionDispatchInfo? failure = null;
-        document.BeginMutation();
+        document?.BeginMutation();
         try
         {
             original.CaptureEditingInheritance();
             original.SetParentWithoutNotification(null);
             original.PublishEditingInheritance();
-            document.PrepareRunSplitEdges(original, after);
+            PrepareSplitRunEdges(document, container, original, after);
             Items.Insert(index, shell);
             original.EndEditingSplit();
             after.SetContainerParentWithoutNotification(_owner);
@@ -44,7 +47,7 @@ public partial class TextElementCollection<TextElementType>
             original.PublishEditingInheritance();
             try
             {
-                original.InitializeSurvivingEditingText();
+                original.InitializeSurvivingEditingText(observerPrevious, preserveObserverHistory);
             }
             catch (Exception exception)
             {
@@ -172,6 +175,23 @@ public partial class TextElementCollection<TextElementType>
 
         failure?.Throw();
         return result;
+    }
+
+    /// <summary>Journals the final shell edges in their owning text container.</summary>
+    /// <param name="document">The optional document host.</param>
+    /// <param name="container">The owning text container.</param>
+    /// <param name="original">The surviving prefix.</param>
+    /// <param name="after">The trailing shell.</param>
+    private static void PrepareSplitRunEdges(FlowDocument? document, TextContainer container, Run original, Run after)
+    {
+        if (document is not null)
+        {
+            document.PrepareRunSplitEdges(original, after);
+        }
+        else
+        {
+            container.PrepareRunSplitEdges(original, after);
+        }
     }
 
     /// <summary>Nests the trailing shell and its children before initialization.</summary>

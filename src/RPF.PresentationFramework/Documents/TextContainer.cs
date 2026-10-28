@@ -151,6 +151,37 @@ internal sealed class TextContainer
         }
     }
 
+    /// <summary>Retains character identities while a hosted run is divided.</summary>
+    /// <param name="run">The original run.</param>
+    /// <param name="after">The trailing shell.</param>
+    /// <param name="offset">The physical character split boundary.</param>
+    internal void PrepareRunSplit(Run run, Run after, int offset)
+    {
+        var snapshot = GetSnapshot();
+        foreach (var reference in _pointers)
+        {
+            if (reference.TryGetTarget(out var pointer))
+            {
+                pointer.PrepareRunSplit(snapshot, run, after, offset);
+            }
+        }
+    }
+
+    /// <summary>Retains outer boundaries before a hosted trailing shell is lifted.</summary>
+    /// <param name="run">The original run.</param>
+    /// <param name="after">The trailing shell.</param>
+    internal void PrepareRunSplitEdges(Run run, Run after)
+    {
+        var snapshot = GetSnapshot();
+        foreach (var reference in _pointers)
+        {
+            if (reference.TryGetTarget(out var pointer))
+            {
+                pointer.PrepareRunSplitEdges(snapshot, run, after);
+            }
+        }
+    }
+
     /// <summary>Invalidates detached range state after a content mutation.</summary>
     internal void Invalidate() => _generation++;
 
