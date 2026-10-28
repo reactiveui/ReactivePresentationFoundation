@@ -266,11 +266,11 @@
         "schema/browser-base-api.cs.template"
       ],
       "lastCheckpoint": {
-        "commit": "e1b9783fbb431990198e3aeeae522d94fad314d2",
-        "summary": "Matched grouped sorted Replace, duplicate source identities and partial-removal recovery including refresh clear callbacks.",
-        "tests": "Release Presentation build net10/net11 zero warnings/errors; grouped Replace and interruption 114, old duplicate 18, prior 251 TUnit tests pass per runtime. Full per runtime 6793 passed, one native-dialog skip and one Windows symlink-privilege failure. Native WPF 108 grouped and six interruption cases pass each; MTP coverage inspected.",
-        "nextActions": "Address refresh callback-visible new-root streaming and source mutation reentrancy using C:/Temp/rpf-refresh422, grouped configuration-changing callback old-frame behavior, pending AddNew moves, pending placeholder exception, TextBlock inline rendering and remaining WPF API parity. Continue broader grouped Replace exception and reentry cohorts.",
-        "recordedUtc": "2026-10-28T02:20:13.3480576\u002B00:00",
+        "commit": "96f7b554bc024b696c71db9f2510aae6c511fd57",
+        "summary": "Added gated native grouped refresh streaming and pending AddNew source mutation history.",
+        "tests": "Release Presentation build net10/net11 zero warnings/errors; pending66, refresh/grouping36 and prior314 TUnit cases per runtime pass. Full per runtime 6868 passed, one native-dialog skip and one Windows symlink-privilege failure. Native refresh stage7 and pending cases verified both runtimes; MTP coverage inspected.",
+        "nextActions": "Expand grouped refresh streaming beyond one unshaped descriptor, including non-Add source changes and configuration mutation during callbacks; cover pending retired-item subsequent Move/Replace/Remove/Reset and callback debt; address grouped configuration-changing callback old-frame behavior, TextBlock inline rendering and remaining WPF API parity. Do not infer complete WPF or AOT parity.",
+        "recordedUtc": "2026-10-28T03:05:27.6056993\u002B00:00",
         "owner": "codex-live346-20261027"
       }
     },
