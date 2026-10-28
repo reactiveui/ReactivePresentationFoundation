@@ -181,7 +181,7 @@
       },
       "github-central-task-locking": {
         "owner": "codex-github-locking-20261028",
-        "expiresUtc": "2026-10-28T21:55:37.9762353\u002B00:00",
+        "expiresUtc": "2026-10-28T22:06:15.4973328\u002B00:00",
         "scopes": [
           "tools/AgentWork.cs",
           "tools/RPF.BuildTools/AgentWork",
@@ -241,6 +241,13 @@
         "command": "checkpoint",
         "baseCommit": "89b83cd2c59cfc8ec85c2ea4e63b983cd2dbb7c4",
         "validUntilUtc": "2026-10-28T21:55:37.9762353\u002B00:00"
+      },
+      "f3ccb7271cdc416388f02a03fb1a9a5c": {
+        "id": "github-central-task-locking",
+        "owner": "codex-github-locking-20261028",
+        "command": "renew",
+        "baseCommit": "90a27b3fbf62024c29bafb0a5f87777d056753a4",
+        "validUntilUtc": "2026-10-28T21:55:37.9762353\u002B00:00"
       }
     }
   },
@@ -291,7 +298,7 @@
       ],
       "claim": {
         "owner": "codex-github-locking-20261028",
-        "expiresUtc": "2026-10-28T21:55:37.9762353\u002B00:00",
+        "expiresUtc": "2026-10-28T22:06:15.4973328\u002B00:00",
         "scopes": [
           "tools/AgentWork.cs",
           "tools/RPF.BuildTools/AgentWork",
