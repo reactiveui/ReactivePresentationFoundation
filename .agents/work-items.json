@@ -278,11 +278,11 @@
         "schema/browser-base-api.cs.template"
       ],
       "lastCheckpoint": {
-        "commit": "518d130075030502f46aae6865c5c399680d5909",
-        "summary": "Publish RenderSize after successful arrange callbacks and preserve prior size on failure.",
-        "tests": "Strict Release Presentation build net10/net11 zero warnings/errors; final 51 focused TUnit pass each including 3 identical native WPF tests each. Full Presentation before final test-only addition 7710 pass, one native-dialog skip and one Windows symlink privilege failure each; Skia 408 and Platform 120 pass each. MTP focused FrameworkElement.LayoutOverrides coverage reports four missed lines and four partial branches.",
-        "nextActions": "Implement RTL text, indentation and mirrored transforms with exact coercion/invalidation; document border/margin layout, pagination, floating layout and dictionary hyphenation. Probe queue throttling, visual bridge/island recovery and arrange-failure bounds; finish Panel/Border metadata and RichTextBox scheduling; audit full WPF API and AOT parity.",
-        "recordedUtc": "2026-10-28T07:06:41.2623612\u002B00:00",
+        "commit": "f20136f2be6757a4d9f209f84ccf9de37b01de2d",
+        "summary": "Add native LengthConverter attribute on Paragraph.TextIndent.",
+        "tests": "Strict Release Presentation build net10/net11 zero warnings/errors; 20 focused indentation property/layout tests pass each. Identical property fixture 12/12 on native WPF each; MTP no missed lines in Paragraph.TextIndent.cs.",
+        "nextActions": "Implement native Inline and Paragraph TextDecorations ownership and mutable defaults; RTL text and mirroring, document border/margin layout, pagination, floating layout and dictionary hyphenation. Probe queue throttling, visual bridge/island recovery and arrange-failure bounds; finish Panel/Border metadata and RichTextBox scheduling; audit full WPF API and AOT parity.",
+        "recordedUtc": "2026-10-28T07:09:39.0394885\u002B00:00",
         "owner": "codex-live346-20261027"
       }
     },
