@@ -263,11 +263,11 @@
         "schema/browser-base-api.cs.template"
       ],
       "lastCheckpoint": {
-        "commit": "57b5427c70d335ee14c4d304cbf7bc2be8c0fe27",
-        "summary": "Matched grouped sorted source moves and retained native failed-admission histories with root refresh notifications.",
-        "tests": "Release Presentation build net10/net11 zero warnings/errors; 127 focused TUnit cases per runtime pass, including 48 native move cases and three native callback failure scenarios. Full TUnit per runtime 6458 passed, one native-dialog skip and one Windows symlink-privilege failure; MTP coverage inspected.",
-        "nextActions": "Implement sorted Replace topology using 198 native-backed cases in C:/Temp/rpf-replace418; address refresh callback-visible counts and source mutation reentrancy (C:/Temp/rpf-review421), grouped configuration-changing callback old-frame behavior, pending AddNew moves, duplicate dirty registration, placeholder pending exception, TextBlock inline rendering and broader WPF API parity.",
-        "recordedUtc": "2026-10-28T01:25:08.5873236\u002B00:00",
+        "commit": "7bb6ec25e623574b5310592a67f402df9b788caf",
+        "summary": "Matched ungrouped sorted source Replace topology, duplicate registration and native refresh currency exception/reentrancy state.",
+        "tests": "Release Presentation build net10/net11 zero warnings/errors; 203 replacement and refresh TUnit cases plus 119 prior regressions pass per runtime; full TUnit per runtime 6661 passed, one native-dialog skip and one Windows symlink-privilege failure. Native 198 Replace and targeted exception/reentry cases pass both runtimes; MTP coverage inspected.",
+        "nextActions": "Implement grouped Replace and old-reference duplicate identity cases; address refresh callback-visible streaming counts and source mutation reentrancy using C:/Temp/rpf-refresh422, grouped configuration-changing callback old-frame behavior, pending AddNew moves, pending placeholder exception, TextBlock inline rendering and broader WPF API parity.",
+        "recordedUtc": "2026-10-28T01:47:29.4455736\u002B00:00",
         "owner": "codex-live346-20261027"
       }
     },
