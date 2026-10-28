@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "nextReady": [],
+  "nextReady": ["tmds-dbus-protocol-0952"],
   "coordination": {
     "version": 1,
     "claims": {
@@ -222,6 +222,23 @@
     }
   },
   "items": [
+    {
+      "id": "tmds-dbus-protocol-0952",
+      "priority": 1,
+      "status": "ready",
+      "title": "Update Tmds.DBus.Protocol to 0.95.2",
+      "source": "User request 2026-10-28",
+      "dependsOn": [],
+      "scopes": [
+        "Directory.Packages.props",
+        "src/RPF.Linux.DBus/README.md"
+      ],
+      "acceptanceCriteria": [
+        "Central package version and current documentation identify Tmds.DBus.Protocol 0.95.2.",
+        "Affected D-Bus and accessibility code is verified on local Windows and Linux; historical receipts remain intact."
+      ],
+      "claim": null
+    },
     {
       "id": "github-central-task-locking",
       "priority": 1,
