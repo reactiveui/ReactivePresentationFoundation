@@ -267,11 +267,11 @@
         "schema/browser-base-api.cs.template"
       ],
       "lastCheckpoint": {
-        "commit": "312dd7af667d250b2cabb6f0a90824b86349f6e4",
-        "summary": "Match reentrant retired pending completion and silent-source nested insertion for tested native cases.",
-        "tests": "Strict Release build net10.0/net11.0 zero warnings/errors; TUnit pending 330/330 each including 72 full native WPF trace cases, native fixtures 36/36 each on both frameworks. Full per framework 7157 passed, one native-dialog skip, one Windows symbolic-link privilege failure. MTP coverage inspected: 24 missed lines and 23 partial branches in PendingCompletion focused cohort.",
-        "nextActions": "Compare deeper CanAddNew and transaction-property callbacks that mutate source or refresh with native WPF; review retired reset reentrancy. Finish TextBlock Padding slice and inline layout, expand refresh shaping/configuration callbacks and remaining WPF API parity. Do not infer complete WPF or AOT parity.",
-        "recordedUtc": "2026-10-28T04:03:59.4342977\u002B00:00",
+        "commit": "313d4b2a13cea8a0f403bba1eb57b1f6675dddba",
+        "summary": "Match source Clear during CanAddNew callbacks in retired pending completion.",
+        "tests": "Integrated strict Release build net10/net11 zero warnings/errors, with uncommitted TextBlock Padding slice also present. Focused TUnit pending 348/348 each; 18 native WPF full trace cases 18/18 each. Integrated full suite 7191 passed, one native-dialog skip and one symbolic-link privilege failure per framework. MTP reset coverage inspected, partial branches remain.",
+        "nextActions": "Handle the 18 nested AddNew-reset continuation cases in C:/Temp/rpf-pending-canadd-review; compare transaction-property callback source mutations and retired reset reentrancy. Finish TextBlock Padding native reentrancy and UIElement validity parity, expand refresh shaping/configuration callbacks, and remaining WPF API parity. Do not infer complete WPF or AOT parity.",
+        "recordedUtc": "2026-10-28T04:10:58.2117376\u002B00:00",
         "owner": "codex-live346-20261027"
       }
     },
