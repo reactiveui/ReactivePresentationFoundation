@@ -141,6 +141,7 @@
         "tests/RPF.Media.Tests/DrawingVisual",
         "docs/compatibility-receipts/drawingvisual211/",
         "src/RPF.PresentationCore/Visual.cs",
+        "src/RPF.PresentationCore/Visual.TreeTransactions.cs",
         "src/RPF.PresentationCore/UIElement.cs",
         "src/RPF.PresentationCore/UIElement.Layout",
         "tests/RPF.Presentation.Tests/DrawingVisualInkTests.cs",
