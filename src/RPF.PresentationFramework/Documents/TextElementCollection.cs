@@ -32,9 +32,32 @@ public partial class TextElementCollection<T> : Collection<T>, IList
     public void AddRange(IEnumerable<T> range)
     {
         ArgumentNullException.ThrowIfNull(range);
-        foreach (var item in range)
+        AddRange((IEnumerable)range);
+    }
+
+    /// <summary>Appends a sequence supplied through the native nongeneric collection contract.</summary>
+    /// <param name="range">The sequence of elements.</param>
+    public void AddRange(IEnumerable range)
+    {
+        ArgumentNullException.ThrowIfNull(range);
+        var enumerator = range.GetEnumerator() ?? throw new ArgumentException("The range did not provide an enumerator.", nameof(range));
+        var document = (_owner as TextElement)?.RootDocument;
+        document?.BeginMutation();
+        try
         {
-            Add(item);
+            while (enumerator.MoveNext())
+            {
+                if (enumerator.Current is not T item)
+                {
+                    throw new ArgumentException("The range contains an invalid element.", "value");
+                }
+
+                Add(item);
+            }
+        }
+        finally
+        {
+            document?.EndMutation();
         }
     }
 
