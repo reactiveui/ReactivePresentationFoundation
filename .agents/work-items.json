@@ -194,7 +194,7 @@
       },
       "tmds-dbus-protocol-0952": {
         "owner": "codex-dbus-0952-20261028",
-        "expiresUtc": "2026-10-28T21:59:51.1129829\u002B00:00",
+        "expiresUtc": "2026-10-28T22:08:08.8483249\u002B00:00",
         "scopes": [
           "Directory.Packages.props",
           "src/RPF.Linux.DBus/README.md"
@@ -248,6 +248,13 @@
         "command": "renew",
         "baseCommit": "90a27b3fbf62024c29bafb0a5f87777d056753a4",
         "validUntilUtc": "2026-10-28T21:55:37.9762353\u002B00:00"
+      },
+      "bd8a13badce74c63a05e7ede3af35c42": {
+        "id": "tmds-dbus-protocol-0952",
+        "owner": "codex-dbus-0952-20261028",
+        "command": "renew",
+        "baseCommit": "31c8959b4da8a4167cc3a58d57b625bfacd6646e",
+        "validUntilUtc": "2026-10-28T21:59:51.1129829\u002B00:00"
       }
     }
   },
@@ -269,7 +276,7 @@
       ],
       "claim": {
         "owner": "codex-dbus-0952-20261028",
-        "expiresUtc": "2026-10-28T21:59:51.1129829\u002B00:00",
+        "expiresUtc": "2026-10-28T22:08:08.8483249\u002B00:00",
         "scopes": [
           "Directory.Packages.props",
           "src/RPF.Linux.DBus/README.md"
