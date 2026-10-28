@@ -45,7 +45,7 @@ public partial class TextRange
     /// <summary>Gets or sets the selected text.</summary>
     public string Text
     {
-        get => Start.Document.PlainText.Substring(Start.Utf16Offset, End.Utf16Offset - Start.Utf16Offset);
+        get => ReadRangeText();
         set
         {
             ArgumentNullException.ThrowIfNull(value);
@@ -177,6 +177,88 @@ public partial class TextRange
     private static object? ReadSegmentValue(FlowDocument.DocumentSegment segment, DependencyProperty property)
         => (property == Block.TextAlignmentProperty ? segment.Paragraph : segment.Element).GetValue(property);
 
+    /// <summary>Normalizes block edges without changing inline or Unicode positions.</summary>
+    /// <param name="snapshot">The document topology.</param>
+    /// <param name="offset">The original boundary.</param>
+    /// <param name="direction">The preferred normalization direction.</param>
+    /// <returns>A boundary inside the adjoining paragraph when available.</returns>
+    private static int NormalizeBlockBoundary(TextSymbolSnapshot snapshot, int offset, LogicalDirection direction)
+    {
+        return FindParagraphBoundary(snapshot, offset, direction)
+            ?? FindParagraphBoundary(snapshot, offset, direction == LogicalDirection.Forward ? LogicalDirection.Backward : LogicalDirection.Forward)
+            ?? offset;
+    }
+
+    /// <summary>Crosses only block tags that lead into paragraph content.</summary>
+    /// <param name="snapshot">The document topology.</param>
+    /// <param name="offset">The original boundary.</param>
+    /// <param name="direction">The search direction.</param>
+    /// <returns>The paragraph boundary, or null when a block edge prevents entry.</returns>
+    private static int? FindParagraphBoundary(TextSymbolSnapshot snapshot, int offset, LogicalDirection direction)
+    {
+        while (true)
+        {
+            if (IsInParagraph(snapshot, offset))
+            {
+                return offset;
+            }
+
+            var context = snapshot.GetPointerContext(offset, direction);
+
+            // An empty section has no paragraph position to enter. WPF skips
+            // both of its edges while seeking the next usable paragraph.
+            if (snapshot.GetAdjacentElement(offset, direction) is Section section && IsEmptySection(section))
+            {
+                offset += direction == LogicalDirection.Forward ? 1 : -1;
+            }
+            else if (direction == LogicalDirection.Forward && context == TextPointerContext.ElementStart)
+            {
+                offset++;
+            }
+            else if (direction == LogicalDirection.Backward && context == TextPointerContext.ElementEnd)
+            {
+                offset--;
+            }
+            else
+            {
+                return null;
+            }
+        }
+    }
+
+    /// <summary>Checks whether a position belongs to a paragraph or its inlines.</summary>
+    /// <param name="snapshot">The document topology.</param>
+    /// <param name="offset">The symbol position.</param>
+    /// <returns>Whether the position is inside a paragraph.</returns>
+    private static bool IsInParagraph(TextSymbolSnapshot snapshot, int offset)
+    {
+        for (var parent = snapshot.GetParent(offset); parent is TextElement element; parent = element.Parent)
+        {
+            if (element is Paragraph)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>Checks whether a section contains only empty grouping sections.</summary>
+    /// <param name="section">The grouping section.</param>
+    /// <returns>Whether it contains no content-bearing blocks.</returns>
+    private static bool IsEmptySection(Section section)
+    {
+        foreach (var child in section.Children)
+        {
+            if (child is not Section nested || !IsEmptySection(nested))
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
     /// <summary>Provides ReadSelectedProperty.</summary>
     /// <param name = "property">The property.</param>
     /// <returns>The operation result.</returns>
@@ -212,6 +294,38 @@ public partial class TextRange
         => segment.Start + segment.Text.Length > Start.Utf16Offset
             && segment.Start < End.Utf16Offset
             && (!segment.IsParagraphBreak || property == Block.TextAlignmentProperty);
+
+    /// <summary>Reads text after normalizing structural edges to insertion boundaries.</summary>
+    /// <returns>The selected plain text.</returns>
+    private string ReadRangeText()
+    {
+        var start = Start.SymbolOffset;
+        var end = End.SymbolOffset;
+        if (start == end)
+        {
+            return string.Empty;
+        }
+
+        var document = Start.Document;
+        var snapshot = document.GetSymbolSnapshot();
+        start = NormalizeBlockBoundary(snapshot, start, LogicalDirection.Forward);
+
+        // WPF permits the outer document end to include the final paragraph
+        // terminator. Other closing block edges normalize back into content.
+        if (end != snapshot.SymbolCount)
+        {
+            end = NormalizeBlockBoundary(snapshot, end, LogicalDirection.Backward);
+        }
+
+        if (start >= end)
+        {
+            return string.Empty;
+        }
+
+        var textStart = snapshot.ToUtf16Offset(start);
+        var textEnd = snapshot.ToUtf16Offset(end);
+        return document.PlainText.Substring(textStart, textEnd - textStart);
+    }
 
     /// <summary>Normalizes and publishes replacement text for this range.</summary>
     /// <param name="value">The replacement text.</param>
