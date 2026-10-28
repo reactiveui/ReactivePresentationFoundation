@@ -263,11 +263,11 @@
         "schema/browser-base-api.cs.template"
       ],
       "lastCheckpoint": {
-        "commit": "7bb6ec25e623574b5310592a67f402df9b788caf",
-        "summary": "Matched ungrouped sorted source Replace topology, duplicate registration and native refresh currency exception/reentrancy state.",
-        "tests": "Release Presentation build net10/net11 zero warnings/errors; 203 replacement and refresh TUnit cases plus 119 prior regressions pass per runtime; full TUnit per runtime 6661 passed, one native-dialog skip and one Windows symlink-privilege failure. Native 198 Replace and targeted exception/reentry cases pass both runtimes; MTP coverage inspected.",
-        "nextActions": "Implement grouped Replace and old-reference duplicate identity cases; address refresh callback-visible streaming counts and source mutation reentrancy using C:/Temp/rpf-refresh422, grouped configuration-changing callback old-frame behavior, pending AddNew moves, pending placeholder exception, TextBlock inline rendering and broader WPF API parity.",
-        "recordedUtc": "2026-10-28T01:47:29.4455736\u002B00:00",
+        "commit": "e1b9783fbb431990198e3aeeae522d94fad314d2",
+        "summary": "Matched grouped sorted Replace, duplicate source identities and partial-removal recovery including refresh clear callbacks.",
+        "tests": "Release Presentation build net10/net11 zero warnings/errors; grouped Replace and interruption 114, old duplicate 18, prior 251 TUnit tests pass per runtime. Full per runtime 6793 passed, one native-dialog skip and one Windows symlink-privilege failure. Native WPF 108 grouped and six interruption cases pass each; MTP coverage inspected.",
+        "nextActions": "Address refresh callback-visible new-root streaming and source mutation reentrancy using C:/Temp/rpf-refresh422, grouped configuration-changing callback old-frame behavior, pending AddNew moves, pending placeholder exception, TextBlock inline rendering and remaining WPF API parity. Continue broader grouped Replace exception and reentry cohorts.",
+        "recordedUtc": "2026-10-28T02:20:13.3480576\u002B00:00",
         "owner": "codex-live346-20261027"
       }
     },
