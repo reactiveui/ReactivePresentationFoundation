@@ -274,11 +274,11 @@
         "schema/browser-base-api.cs.template"
       ],
       "lastCheckpoint": {
-        "commit": "660fbf6934d1c7bf6e09f016dd00f80ab0aac0c1",
-        "summary": "Add native Block.IsHyphenationEnabled property and attached API.",
-        "tests": "Strict Release Presentation build net10/net11 zero warnings/errors; related TUnit 970/970 and native hyphenation property fixture 14/14 per framework. MTP reports no missed coverage in Block.Hyphenation.cs. Prior full Presentation 7512 passed, one native-dialog skip and one Windows symbolic-link privilege failure each.",
-        "nextActions": "Implement and verify actual dictionary-backed hyphenation layout; finish attached-child layout queue and subtree suspension, RenderSize timing, Panel/Border subproperty metadata and broader RichTextBox scheduling; audit remaining WPF API parity. Do not infer complete WPF or AOT parity.",
-        "recordedUtc": "2026-10-28T05:54:29.6047957\u002B00:00",
+        "commit": "c013335a4d5017c32390d088daec0e75140d270a",
+        "summary": "Add native Block.BreakPageBefore property and metadata.",
+        "tests": "Strict Release Presentation build net10/net11 zero warnings/errors; related TUnit 977/977 per framework, native page-break property fixture 7/7 each. MTP reports no missed coverage for Block.Pagination.cs. Prior full Presentation 7512 passed, one native-dialog skip and one Windows symbolic-link privilege failure each.",
+        "nextActions": "Implement pagination and dictionary-backed hyphenation layout; finish attached-child layout queue and subtree suspension, RenderSize timing, Panel/Border subproperty metadata and broader RichTextBox scheduling; audit remaining WPF API parity. Do not infer complete WPF or AOT parity.",
+        "recordedUtc": "2026-10-28T05:59:16.9603434\u002B00:00",
         "owner": "codex-live346-20261027"
       }
     },
