@@ -274,11 +274,11 @@
         "schema/browser-base-api.cs.template"
       ],
       "lastCheckpoint": {
-        "commit": "612bd03d0aff5a5ad00bdf2abf9eda604bc3931b",
-        "summary": "Add native Block.Margin property and per-component validation.",
-        "tests": "Strict Release Presentation build net10/net11 zero warnings/errors; BlockMarginPropertyTests 34/34 each; MTP no missed coverage in Block.Margin.cs. In the combined run 5 indentation tests failed because their test text measurer was not registered; fixing fixture before validating indentation. Native margin probes match on both frameworks.",
-        "nextActions": "Complete and validate first-line paragraph indentation including RTL; implement document margin styles/layout, pagination, floating layout and dictionary hyphenation. Finish attached-child layout queue and subtree suspension, RenderSize timing, Panel/Border metadata and broader RichTextBox scheduling; audit WPF API. Do not infer complete WPF or AOT parity.",
-        "recordedUtc": "2026-10-28T06:17:21.3734790\u002B00:00",
+        "commit": "4cad8f13198254a442ca3c23452aba16d0d3023d",
+        "summary": "Render left-to-right paragraph first-line indentation and add native Block border properties.",
+        "tests": "Strict Release Presentation build net10/net11 zero warnings/errors; 43 focused border/indent TUnit cases and 118 RichTextBox cases pass per framework. Same indentation fixture 8/8 native on both runtimes; native border probes match both. MTP no missed lines in Block.Border.cs.",
+        "nextActions": "Implement RTL paragraph indentation and document border drawing/margin styles/layout, pagination, floating layout and dictionary hyphenation. Finish attached-child layout queue and recovery, RenderSize exception rollback, Panel/Border metadata and broader RichTextBox scheduling; audit WPF API. Do not infer complete WPF or AOT parity.",
+        "recordedUtc": "2026-10-28T06:24:39.3021556\u002B00:00",
         "owner": "codex-live346-20261027"
       }
     },
