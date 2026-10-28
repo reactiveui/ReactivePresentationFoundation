@@ -183,7 +183,7 @@ public abstract partial class Panel : FrameworkElement, Markup.IAddChild
     protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs e)
     {
         base.OnPropertyChanged(e);
-        InvalidateVisual();
+        InvalidateRenderOnly();
     }
 
     /// <summary>Performs the on render operation.</summary>
@@ -205,7 +205,7 @@ public abstract partial class Panel : FrameworkElement, Markup.IAddChild
 
         panel._drawingOrderDirty = true;
         panel._drawingChildren = null;
-        panel.InvalidateVisual();
+        panel.InvalidateRenderOnly();
     }
 
     /// <summary>Rebuilds drawing order only when indices are out of source order.</summary>

@@ -220,7 +220,7 @@ public sealed partial class DecoratorRecoveryTests
         owner.DetachRaw(child);
         var rawState = owner.IsMeasureValid && ReferenceEquals(owner.Child, child) && child.VisualParent is null;
         owner.Child = null;
-        var cleared = child.Parent is null && owner.Child is null && !owner.IsMeasureValid && !owner.IsArrangeValid;
+        var cleared = child.Parent is null && owner.Child is null && !owner.IsMeasureValid && owner.IsArrangeValid;
         await Assert.That(rawState && cleared).IsTrue();
     }
 
@@ -234,7 +234,7 @@ public sealed partial class DecoratorRecoveryTests
         owner.Arrange(Bounds);
         var valid = owner.IsMeasureValid && owner.IsArrangeValid;
         owner.Child = null;
-        var invalidated = !owner.IsMeasureValid && !owner.IsArrangeValid;
+        var invalidated = !owner.IsMeasureValid && owner.IsArrangeValid;
         await Assert.That(valid && invalidated).IsTrue();
     }
 

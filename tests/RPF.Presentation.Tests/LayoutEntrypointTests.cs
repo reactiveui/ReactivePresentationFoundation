@@ -184,17 +184,20 @@ public sealed partial class LayoutEntrypointTests
         await Assert.That(element.IsArrangeValid).IsTrue();
     }
 
-    /// <summary>Accepted invalidation during a measure prevents the obsolete pass becoming valid.</summary>
+    /// <summary>Native same-phase invalidation is ignored until a separate request after the completed pass.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    public async Task InvalidationDuringMeasureRequiresASecondPass()
+    public async Task SamePhaseInvalidationRequiresAnOutsideRequestForASecondPass()
     {
         var (element, _, _) = CreateProbe();
         element.Callback = element.InvalidateMeasure;
         element.Measure(Available);
         var firstValid = element.IsMeasureValid;
         Layout(element);
-        await Assert.That(firstValid).IsFalse();
+        await Assert.That(firstValid).IsTrue();
+        await Assert.That(element.MeasureCount).IsEqualTo(1);
+        element.InvalidateMeasure();
+        Layout(element);
         await Assert.That(element.MeasureCount).IsEqualTo(TwoCalls);
         await Assert.That(element.IsMeasureValid).IsTrue();
         await Assert.That(element.IsArrangeValid).IsTrue();

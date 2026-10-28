@@ -106,8 +106,11 @@ public sealed class DependencyPropertyConsumerMetadataTests
             var invalidations = new List<object?>();
             target.Invalidated += (sender, _) => invalidations.Add(sender);
             target.SetValue(TextElement.ForegroundProperty, Brushes.Red);
-            await Assert.That(target.IsMeasureValid && target.IsArrangeValid).IsTrue();
+            await Assert.That(target.IsMeasureValid).IsTrue();
+            await Assert.That(target.IsArrangeValid).IsFalse();
             await Assert.That(invalidations.Count > 0).IsTrue();
+            target.Arrange(new(0, 0, layoutExtent, layoutExtent));
+            await Assert.That(target.IsMeasureValid && target.IsArrangeValid).IsTrue();
         }
         finally
         {

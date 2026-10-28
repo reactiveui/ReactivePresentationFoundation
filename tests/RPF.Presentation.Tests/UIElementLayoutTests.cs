@@ -136,10 +136,10 @@ public sealed class UIElementLayoutTests
         await Assert.That(parent.IsMeasureValid).IsFalse();
     }
 
-    /// <summary>Verifies mutations during callbacks cannot make layout valid.</summary>
+    /// <summary>Verifies native same-phase callback invalidation waits for a later explicit request.</summary>
     /// <returns>A task representing the test.</returns>
     [Test]
-    public async Task CallbackInvalidationRemainsPending()
+    public async Task SamePhaseCallbackInvalidationIsIgnoredUntilExplicitRequest()
     {
         var element = new CountingElement { InvalidateDuringMeasure = true };
         element.Measure(Available);
@@ -151,10 +151,15 @@ public sealed class UIElementLayoutTests
         var arrangeValid = element.IsArrangeValid;
         element.InvalidateDuringArrange = false;
         element.Arrange(FinalRect);
-        await Assert.That(measureValid).IsFalse();
-        await Assert.That(arrangeValid).IsFalse();
+        await Assert.That(measureValid).IsTrue();
+        await Assert.That(arrangeValid).IsTrue();
         await Assert.That(element.IsMeasureValid).IsTrue();
         await Assert.That(element.IsArrangeValid).IsTrue();
+        await Assert.That(element.MeasureCount).IsEqualTo(1);
+        await Assert.That(element.ArrangeCount).IsEqualTo(1);
+        element.InvalidateMeasure();
+        element.Measure(Available);
+        element.Arrange(FinalRect);
         await Assert.That(element.MeasureCount).IsEqualTo(ExpectedTwoCallbacks);
         await Assert.That(element.ArrangeCount).IsEqualTo(ExpectedTwoCallbacks);
     }
@@ -215,15 +220,18 @@ public sealed class UIElementLayoutTests
         await Assert.That(text.DesiredSize.Width).IsGreaterThan(desired.Width);
     }
 
-    /// <summary>Verifies render metadata preserves layout.</summary>
+    /// <summary>Verifies render metadata preserves measurement and requests native arrangement.</summary>
     /// <returns>A task representing the test.</returns>
     [Test]
-    public async Task RenderMetadataPreservesLayout()
+    public async Task RenderMetadataInvalidatesArrangementOnly()
     {
         var element = new MetadataElement();
         element.Measure(Available);
         element.Arrange(FinalRect);
         element.SetValue(MetadataElement.RenderProperty, 1);
+        await Assert.That(element.IsMeasureValid).IsTrue();
+        await Assert.That(element.IsArrangeValid).IsFalse();
+        element.Arrange(FinalRect);
         await Assert.That(element.IsMeasureValid).IsTrue();
         await Assert.That(element.IsArrangeValid).IsTrue();
     }
@@ -256,7 +264,7 @@ public sealed class UIElementLayoutTests
         await Assert.That(child.IsMeasureValid).IsTrue();
     }
 
-    /// <summary>Verifies measure metadata invalidates desired size and arrangement.</summary>
+    /// <summary>Verifies measure metadata requests measurement before arrangement becomes dirty.</summary>
     /// <returns>A task representing the test.</returns>
     [Test]
     public async Task MeasureMetadataInvalidatesLayout()
@@ -266,7 +274,12 @@ public sealed class UIElementLayoutTests
         element.Arrange(FinalRect);
         element.SetValue(MetadataElement.MeasureProperty, 1);
         await Assert.That(element.IsMeasureValid).IsFalse();
+        await Assert.That(element.IsArrangeValid).IsTrue();
+        element.Measure(Available);
+        await Assert.That(element.IsMeasureValid).IsTrue();
         await Assert.That(element.IsArrangeValid).IsFalse();
+        element.Arrange(FinalRect);
+        await Assert.That(element.IsArrangeValid).IsTrue();
     }
 
     /// <summary>Verifies parent arrange metadata preserves measurements.</summary>

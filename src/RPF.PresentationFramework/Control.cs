@@ -45,7 +45,7 @@ public partial class Control : FrameworkElement
     /// <summary>Identifies the background brush.</summary>
     public static readonly DependencyProperty BackgroundProperty = Panel.BackgroundProperty.AddOwner(
         typeof(Control),
-        new FrameworkPropertyMetadata(null));
+        new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.None));
 
     /// <summary>Identifies the control border brush.</summary>
     public static readonly DependencyProperty BorderBrushProperty = Border.BorderBrushProperty.AddOwner(
@@ -236,7 +236,7 @@ public partial class Control : FrameworkElement
             RefreshCurrentTemplateOwner();
         }
 
-        InvalidateVisual();
+        InvalidateRenderOnly();
     }
 
     /// <summary>Admits a factory result before binding, ancestry and trigger callbacks can reenter.</summary>

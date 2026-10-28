@@ -93,7 +93,7 @@ public class Border : Decorator
     protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs e)
     {
         base.OnPropertyChanged(e);
-        InvalidateVisual();
+        InvalidateRenderOnly();
     }
 
     /// <summary>Performs the on render operation.</summary>

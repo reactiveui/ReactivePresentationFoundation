@@ -165,6 +165,6 @@ public partial class TextBlock : FrameworkElement
             return;
         }
 
-        InvalidateVisual();
+        InvalidateRenderOnly();
     }
 }

@@ -28,27 +28,41 @@ public partial class FrameworkElement : UIElement
     public static readonly DependencyProperty StyleProperty = DependencyProperty.Register(nameof(Style), typeof(Style), typeof(FrameworkElement));
 
     /// <summary>Identifies the margin property.</summary>
-    public static readonly DependencyProperty MarginProperty = DependencyProperty.Register(nameof(Margin), typeof(Thickness), typeof(FrameworkElement));
+    public static readonly DependencyProperty MarginProperty = DependencyProperty.Register(
+        nameof(Margin),
+        typeof(Thickness),
+        typeof(FrameworkElement),
+        new FrameworkPropertyMetadata(default(Thickness), FrameworkPropertyMetadataOptions.AffectsMeasure));
 
     /// <summary>Identifies the width property.</summary>
-    public static readonly DependencyProperty WidthProperty = DependencyProperty.Register(nameof(Width), typeof(double), typeof(FrameworkElement), new(double.NaN), IsExplicitDimension);
+    public static readonly DependencyProperty WidthProperty = DependencyProperty.Register(
+        nameof(Width),
+        typeof(double),
+        typeof(FrameworkElement),
+        new FrameworkPropertyMetadata(double.NaN, FrameworkPropertyMetadataOptions.AffectsMeasure),
+        IsExplicitDimension);
 
     /// <summary>Identifies the height property.</summary>
-    public static readonly DependencyProperty HeightProperty = DependencyProperty.Register(nameof(Height), typeof(double), typeof(FrameworkElement), new(double.NaN), IsExplicitDimension);
+    public static readonly DependencyProperty HeightProperty = DependencyProperty.Register(
+        nameof(Height),
+        typeof(double),
+        typeof(FrameworkElement),
+        new FrameworkPropertyMetadata(double.NaN, FrameworkPropertyMetadataOptions.AffectsMeasure),
+        IsExplicitDimension);
 
     /// <summary>Identifies the horizontal alignment property.</summary>
     public static readonly DependencyProperty HorizontalAlignmentProperty = DependencyProperty.Register(
         nameof(HorizontalAlignment),
         typeof(HorizontalAlignment),
         typeof(FrameworkElement),
-        new(HorizontalAlignment.Stretch));
+        new FrameworkPropertyMetadata(HorizontalAlignment.Stretch, FrameworkPropertyMetadataOptions.AffectsArrange));
 
     /// <summary>Identifies the vertical alignment property.</summary>
     public static readonly DependencyProperty VerticalAlignmentProperty = DependencyProperty.Register(
         nameof(VerticalAlignment),
         typeof(VerticalAlignment),
         typeof(FrameworkElement),
-        new(VerticalAlignment.Stretch));
+        new FrameworkPropertyMetadata(VerticalAlignment.Stretch, FrameworkPropertyMetadataOptions.AffectsArrange));
 
     /// <summary>Stores the bindings.</summary>
     private readonly Dictionary<object, Data.BindingExpressionBase?> _bindings = [];
@@ -814,9 +828,10 @@ public partial class FrameworkElement : UIElement
         var metadata = property.GetMetadata(GetType()) as FrameworkPropertyMetadata;
         InvalidateParentLayout(metadata);
 
-        if (!ReferenceEquals(property, OpacityProperty) && !ReferenceEquals(property, ClipToBoundsProperty) && NeedsMeasure(metadata))
+        if (!ReferenceEquals(property, OpacityProperty) && !ReferenceEquals(property, ClipToBoundsProperty) &&
+            !ReferenceEquals(property, VisibilityProperty) && NeedsMeasure(metadata))
         {
-            InvalidateMeasure();
+            InvalidateMeasureForLayoutChange();
         }
         else if (metadata?.AffectsArrange == true)
         {

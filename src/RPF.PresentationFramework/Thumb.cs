@@ -45,7 +45,6 @@ public class Thumb : Control
     {
         IsDraggingProperty = IsDraggingPropertyKey.DependencyProperty;
         FocusableProperty.OverrideMetadata(typeof(Thumb), new FrameworkPropertyMetadata(false));
-        BackgroundProperty.OverrideMetadata(typeof(Thumb), new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender));
     }
 
     /// <summary>Occurs when a pointer gesture begins.</summary>
