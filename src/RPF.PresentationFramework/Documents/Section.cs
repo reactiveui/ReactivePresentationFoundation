@@ -48,4 +48,12 @@ public class Section : Block
 
     /// <summary>Gets the logical child elements.</summary>
     internal override IEnumerable<TextElement> Children => Blocks;
+
+    /// <summary>Determines whether the designer should serialize this section's block collection.</summary>
+    /// <param name="manager">The designer serialization manager, which may be null.</param>
+    /// <returns>Whether the manager requests serialization without an XML writer.</returns>
+    [ComponentModel.EditorBrowsable(ComponentModel.EditorBrowsableState.Never)]
+#nullable disable annotations
+    public bool ShouldSerializeBlocks(Markup.XamlDesignerSerializationManager manager) => manager is not null && manager.XmlWriter is null;
+#nullable restore annotations
 }

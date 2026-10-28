@@ -48,6 +48,14 @@ public class Span : Inline
     /// <summary>Gets the logical child elements.</summary>
     internal override IEnumerable<TextElement> Children => Inlines;
 
+    /// <summary>Determines whether the designer should serialize this span's inline collection.</summary>
+    /// <param name="manager">The designer serialization manager, which may be null.</param>
+    /// <returns>Whether the manager requests serialization without an XML writer.</returns>
+    [ComponentModel.EditorBrowsable(ComponentModel.EditorBrowsableState.Never)]
+#nullable disable annotations
+    public bool ShouldSerializeInlines(Markup.XamlDesignerSerializationManager manager) => manager is not null && manager.XmlWriter is null;
+#nullable restore annotations
+
     /// <summary>Attaches this initialized formatting element around existing inline content.</summary>
     /// <param name="start">The first position of the range.</param>
     /// <param name="end">The last position of the range.</param>
