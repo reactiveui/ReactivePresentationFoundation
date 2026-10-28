@@ -266,11 +266,11 @@
         "schema/browser-base-api.cs.template"
       ],
       "lastCheckpoint": {
-        "commit": "49225f119c78c80639b951166c02d681d73e7c2d",
-        "summary": "Match grouped refresh source mutations and capture replacement before reentrant callbacks.",
-        "tests": "Isolated strict Release build net10.0/net11.0: zero warnings and errors; focused TUnit 233/233 each. Native WPF mutation 16/16 and replacement capture 9/9 each framework. Earlier isolated full suite before final capture refinement: 6884 passed, one skipped, one symbolic-link privilege failure per framework. MTP Cobertura inspected; partial branches remain.",
-        "nextActions": "Finish pending replacement lifecycle and callback ordering with the 192-case native matrix; cover nested Refresh stale parent coordinates and additional refresh shaping/configuration callbacks; implement TextBlock inline formatting and remaining WPF API parity. Do not infer complete WPF or AOT parity.",
-        "recordedUtc": "2026-10-28T03:26:47.4632086\u002B00:00",
+        "commit": "ef5e6b47bd2383866f32fb282ef843eec5eb6605",
+        "summary": "Retain grouped refresh root removal position through nested refresh callbacks.",
+        "tests": "Isolated strict Release build net10.0/net11.0: zero warnings and errors; TUnit 236/236 focused cases each framework, including 3 nested refresh native traces. Native WPF same three cases 3/3 per framework. Earlier isolated full suite before subsequent refinements: 6884 passed, one skipped and one Windows symbolic-link privilege failure per framework; MTP Cobertura inspected.",
+        "nextActions": "Finish pending replacement lifecycle and callback ordering using the 192-case native matrix; extend refresh coverage to additional shaping and configuration callbacks; implement TextBlock inline formatting and remaining WPF API parity. Do not infer complete WPF or AOT parity.",
+        "recordedUtc": "2026-10-28T03:31:10.5246241\u002B00:00",
         "owner": "codex-live346-20261027"
       }
     },
