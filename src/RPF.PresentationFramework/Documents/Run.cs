@@ -89,7 +89,8 @@ public partial class Run : Inline
     /// <param name="inserted">The inserted text.</param>
     /// <param name="publishRunBeforeHost">Whether a hosted deletion publishes the run before its host.</param>
     /// <param name="preserveActivePublication">Whether a nested hosted range edit retains the active run publication.</param>
-    internal void ReplaceTextRange(int offset, int removed, string inserted, bool publishRunBeforeHost = false, bool preserveActivePublication = false)
+    /// <param name="publishPhysicalChanges">Whether a distinct physical setter step publishes even when accepted property values are equal.</param>
+    internal void ReplaceTextRange(int offset, int removed, string inserted, bool publishRunBeforeHost = false, bool preserveActivePublication = false, bool publishPhysicalChanges = false)
     {
         if (removed == 0 && inserted.Length == 0)
         {
@@ -125,7 +126,12 @@ public partial class Run : Inline
                 NotifyChanged();
             }
 
-            PublishTextRangeChange(previous, replacement, observerPrevious, preserveActivePublication);
+            PublishTextRangeChange(
+                previous,
+                replacement,
+                observerPrevious,
+                preserveActivePublication,
+                IsDistinctPhysicalReplacement(publishPhysicalChanges, physicalText, replacement));
 
             if (publishHostAfterRun)
             {
@@ -186,6 +192,15 @@ public partial class Run : Inline
         failure?.Throw();
     }
 
+    /// <summary>Checks whether an isolated setter step changed the owned characters.</summary>
+    /// <param name="requested">Whether the caller publishes genuine physical steps independently.</param>
+    /// <param name="previous">The physical text before the step.</param>
+    /// <param name="replacement">The physical text after the step.</param>
+    /// <returns>Whether trusted base coercion accepts a distinct physical mutation despite equal property values.</returns>
+    private bool IsDistinctPhysicalReplacement(bool requested, string previous, string replacement)
+        => requested && !string.Equals(previous, replacement, StringComparison.Ordinal) &&
+            ReferenceEquals(TextProperty.GetMetadata(GetType()).CoerceValueCallback, TextProperty.GetMetadata(typeof(Run)).CoerceValueCallback);
+
     /// <summary>Finds an existing inline host whose deletion notification must follow its run.</summary>
     /// <param name="publishRunBeforeHost">Whether the caller requested hosted deletion ordering.</param>
     /// <returns>The hosted container, or null for ordinary publication.</returns>
@@ -205,7 +220,8 @@ public partial class Run : Inline
     /// <param name="replacement">The newly owned physical text.</param>
     /// <param name="observerPrevious">The previous typed observer value.</param>
     /// <param name="preserveActivePublication">Whether a nested hosted range edit retains the active run publication.</param>
-    private void PublishTextRangeChange(DeferredCurrentValueSnapshot previous, string replacement, object? observerPrevious, bool preserveActivePublication)
+    /// <param name="publishEqualValues">Whether a distinct physical setter mutation publishes equal accepted property values.</param>
+    private void PublishTextRangeChange(DeferredCurrentValueSnapshot previous, string replacement, object? observerPrevious, bool preserveActivePublication, bool publishEqualValues = false)
     {
         if (_isInitializingEditingShell || (preserveActivePublication && _publishingTextRange))
         {
@@ -216,7 +232,14 @@ public partial class Run : Inline
         _publishingTextRange = true;
         try
         {
-            PublishPhysicalCurrentValueWithHistory(TextProperty, previous, replacement, GetPhysicalTextContent, TextProperty.GetMetadata(typeof(Run)).CoerceValueCallback!, observerPrevious);
+            PublishPhysicalCurrentValueWithHistory(
+                TextProperty,
+                previous,
+                replacement,
+                GetPhysicalTextContent,
+                TextProperty.GetMetadata(typeof(Run)).CoerceValueCallback!,
+                observerPrevious,
+                publishEqualValues);
         }
         finally
         {
@@ -312,16 +335,16 @@ public partial class Run : Inline
     /// <param name="text">The characters owned after this physical step.</param>
     private void ReplacePhysicalTextWithPublication(string text)
     {
-        var previous = CaptureDeferredCurrentValue(TextProperty);
-        var observerPrevious = CapturePhysicalObserverPrevious(TextProperty, previous, GetPhysicalTextContent);
-        RootDocument?.PrepareRunEdit(this, _physicalText, 0, _physicalText.Length, text.Length);
-        if (RootDocument is null)
+        try
         {
-            FindExistingDetachedTextContainer()?.PrepareRunEdit(this, _physicalText, 0, _physicalText.Length, text.Length);
+            using var notifications = SuspendPropertyNotificationTransaction(TextProperty);
+            ReplaceTextRange(0, _physicalText.Length, text, publishRunBeforeHost: text.Length == 0, publishPhysicalChanges: true);
         }
-
-        _physicalText = text;
-        PublishPhysicalCurrentValueWithHistory(TextProperty, previous, text, GetPhysicalTextContent, TextProperty.GetMetadata(typeof(Run)).CoerceValueCallback!, observerPrevious);
+        catch
+        {
+            DiscardPendingPropertyNotificationTransaction(TextProperty);
+            throw;
+        }
     }
 
     /// <summary>Describes an exact character interval change.</summary>

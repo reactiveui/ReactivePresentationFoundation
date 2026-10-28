@@ -64,6 +64,32 @@ public partial class TextRange
         => run.GetType() == typeof(Run) && run.EditingSplitChild is null && !run.IsHostedEditingShellExtracted &&
             HasPlainTextBlockInlineValues(run);
 
+    /// <summary>Checks one physical root in the whole pair replacement cohort.</summary>
+    /// <param name="run">The candidate run.</param>
+    /// <param name="block">The expected physical host.</param>
+    /// <returns>Whether the run is a plain nonempty direct root.</returns>
+    private static bool IsPlainNonemptyTextBlockRootRun(Run run, TextBlock block)
+        => IsPlainTextBlockRun(run) && run.PhysicalText.Length != 0 && ReferenceEquals(run.PhysicalParent, block);
+
+    /// <summary>Checks an existing live anchor's genuinely empty plain physical root.</summary>
+    /// <param name="run">The run owning the live anchor.</param>
+    /// <returns>Whether the empty run has direct physical ownership without an editing child.</returns>
+    private static bool IsEmptyPlainTextBlockRootRun(Run run)
+        => IsPlainTextBlockRun(run) && run.PhysicalText.Length == 0 && run.Parent is TextBlock block &&
+            ReferenceEquals(run.PhysicalParent, block);
+
+    /// <summary>Finds the two physical roots eligible for whole pair replacement.</summary>
+    /// <param name="block">The physical inline host.</param>
+    /// <returns>The plain nonempty root pair, or null for another topology.</returns>
+    private static (Run First, Run Last)? GetPlainTextBlockRootPair(TextBlock block)
+    {
+        var inlines = block.Inlines;
+        return inlines.Count == 2 && inlines[0] is Run first && inlines[1] is Run last &&
+            IsPlainNonemptyTextBlockRootRun(first, block) && IsPlainNonemptyTextBlockRootRun(last, block)
+            ? (first, last)
+            : null;
+    }
+
     /// <summary>Finds a plain span that is the inline host's only physical root.</summary>
     /// <param name="run">The first physical child.</param>
     /// <returns>The plain root span, or null for a different owner.</returns>
@@ -134,6 +160,11 @@ public partial class TextRange
 
         if (Start.Parent is not Run run || !ReferenceEquals(run, End.Parent))
         {
+            if (TryReplaceTextBlockRunPair(container, text))
+            {
+                return true;
+            }
+
             return TryInsertEmptyTextBlockRange(container, text);
         }
 
@@ -147,6 +178,65 @@ public partial class TextRange
         ReplaceTextBlockRun(container, run, offset, removed, text);
         return true;
     }
+
+    /// <summary>Replaces the complete content of two plain physical root runs.</summary>
+    /// <param name="container">The original inline host container.</param>
+    /// <param name="text">The unmodified replacement text.</param>
+    /// <returns>Whether the characterized pair was handled.</returns>
+    private bool TryReplaceTextBlockRunPair(TextContainer container, string text)
+    {
+        var block = container.TextBlock!;
+        if (GetPlainTextBlockRootPair(block) is not { } pair || !SelectsWholeTextBlockRunPair(pair.First, pair.Last))
+        {
+            return false;
+        }
+
+        var (first, last) = pair;
+        var publishChanged = false;
+        _textBlockEditDepth++;
+        try
+        {
+            first.ReplaceTextRange(0, first.PhysicalText.Length, string.Empty, publishRunBeforeHost: true, preserveActivePublication: true);
+            VerifyTextBlockRunOwner(container, first);
+            VerifyTextBlockRunOwner(container, last);
+            _ = block.Inlines.Remove(first);
+            VerifyTextBlockRunOwner(container, last);
+            last.ReplaceTextRange(0, last.PhysicalText.Length, string.Empty, publishRunBeforeHost: true, preserveActivePublication: true);
+            VerifyTextBlockRunOwner(container, last);
+
+            _start = TextPointer.CreateSymbol(container, last.ContentStart.SymbolOffset, LogicalDirection.Backward);
+            _end = _start;
+            _normalizedGeneration = container.Generation;
+            publishChanged = true;
+            if (text.Length != 0)
+            {
+                last.ReplaceTextRange(0, 0, text, preserveActivePublication: true);
+            }
+
+            VerifyTextBlockRunOwner(container, last);
+            _start = TextPointer.CreateSymbol(container, last.ContentStart.SymbolOffset, LogicalDirection.Backward);
+            _end = text.Length == 0 ? _start : TextPointer.CreateSymbol(container, _start.SymbolOffset + text.Length);
+            _normalizedGeneration = container.Generation;
+        }
+        finally
+        {
+            _textBlockEditDepth--;
+            if (publishChanged && _textBlockEditDepth == 0)
+            {
+                Changed?.Invoke(this, EventArgs.Empty);
+            }
+        }
+
+        return true;
+    }
+
+    /// <summary>Checks that the range includes both complete run contents.</summary>
+    /// <param name="first">The first physical root.</param>
+    /// <param name="last">The retained physical root.</param>
+    /// <returns>Whether the selection matches the characterized pair boundaries.</returns>
+    private bool SelectsWholeTextBlockRunPair(Run first, Run last)
+        => ReferenceEquals(Start.Parent, first) && ReferenceEquals(End.Parent, last) &&
+            Start.SymbolOffset == first.ContentStart.SymbolOffset && End.SymbolOffset == last.ContentEnd.SymbolOffset;
 
     /// <summary>Creates a physical text owner inside a collapsed empty hosted scope.</summary>
     /// <param name="container">The original inline host container.</param>
@@ -333,11 +423,16 @@ public partial class TextRange
         return true;
     }
 
-    /// <summary>Normalizes a hosted caret beyond temporarily untagged replacement text.</summary>
-    /// <returns>The legal collapsed caret or the ordinary normalized endpoints.</returns>
+    /// <summary>Retains existing empty-shell anchors and normalizes active replacement carets.</summary>
+    /// <returns>The preserved live selection, legal collapsed caret, or ordinary normalized endpoints.</returns>
     private (TextPointer Start, TextPointer End) NormalizeTextBlockReplacementEndpoints()
     {
-        if (_start.Parent is TextBlock && _start.CompareTo(_end) == 0 &&
+        if (_start.Parent is Run run && IsEmptyPlainTextBlockRootRun(run) && _start.CompareTo(_end) < 0)
+        {
+            return (_start, _end);
+        }
+
+        if (_textBlockEditDepth != 0 && _start.Parent is TextBlock && _start.CompareTo(_end) == 0 &&
             _start.GetPointerContext(LogicalDirection.Backward) == TextPointerContext.Text)
         {
             var caret = _start.GetInsertionPosition(LogicalDirection.Forward);

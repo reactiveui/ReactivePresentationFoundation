@@ -499,7 +499,7 @@ public partial class TextRange
         }
 
         var hostedReplacement = _textBlockEditDepth != 0 && container.TextBlock is not null;
-        var normalized = hostedReplacement ? NormalizeTextBlockReplacementEndpoints() : NormalizeEndpoints(_start, _end);
+        var normalized = container.TextBlock is not null ? NormalizeTextBlockReplacementEndpoints() : NormalizeEndpoints(_start, _end);
         if (hostedReplacement &&
             ReferenceEquals(normalized.Start, normalized.End) && normalized.Start.CompareTo(_start) == 0)
         {

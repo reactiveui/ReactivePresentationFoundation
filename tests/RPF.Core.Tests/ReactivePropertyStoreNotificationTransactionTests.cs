@@ -365,6 +365,422 @@ public sealed class ReactivePropertyStoreNotificationTransactionTests
         await Assert.That(changes[0]).IsEqualTo(1);
     }
 
+    /// <summary>Nested suspensions publish independently and restore the original pending transition.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task SuspensionsRestoreEachPendingTransactionInReverseOrder()
+    {
+        var store = new ReactivePropertyStore();
+        var property = new ReactiveProperty<int>(PropertyName, 0);
+        var changes = new List<ReactivePropertyChange<int>>();
+        using var subscription = store.ObserveChanges(property).Subscribe(new Observer<ReactivePropertyChange<int>>(changes.Add));
+        using (store.BeginNotificationTransaction(property))
+        {
+            store.SetValue(property, 1);
+            using (store.SuspendNotificationTransaction(property))
+            using (store.BeginNotificationTransaction(property))
+            {
+                store.SetValue(property, Second);
+                using (store.SuspendNotificationTransaction(property))
+                {
+                    using var inner = store.BeginNotificationTransaction(property);
+                    store.SetValue(property, Third);
+                }
+            }
+
+            store.SetValue(property, Final);
+        }
+
+        await Assert.That(changes.Count).IsEqualTo(Third);
+        await Assert.That(changes[0]).IsEqualTo(new(property, Second, Third));
+        await Assert.That(changes[1]).IsEqualTo(new(property, 1, Second));
+        await Assert.That(changes[2]).IsEqualTo(new(property, 0, Final));
+        await Assert.That(store.GetValue(property)).IsEqualTo(Final);
+    }
+
+    /// <summary>Suspension applies only to the exact property identity and leaves another transaction intact.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task SuspensionDoesNotAffectAnotherPropertyTransaction()
+    {
+        var store = new ReactivePropertyStore();
+        var property = new ReactiveProperty<int>(PropertyName, 0);
+        var other = new ReactiveProperty<int>(PropertyName, 0);
+        var changes = new List<ReactivePropertyChange<int>>();
+        var others = new List<ReactivePropertyChange<int>>();
+        using var subscription = store.ObserveChanges(property).Subscribe(new Observer<ReactivePropertyChange<int>>(changes.Add));
+        using var otherSubscription = store.ObserveChanges(other).Subscribe(new Observer<ReactivePropertyChange<int>>(others.Add));
+        var otherCountDuringSuspension = -1;
+        using (store.BeginNotificationTransaction(property))
+        using (store.BeginNotificationTransaction(other))
+        {
+            store.SetValue(property, 1);
+            store.SetValue(other, 1);
+            using (store.SuspendNotificationTransaction(property))
+            {
+                store.SetValue(property, Second);
+                store.SetValue(other, Second);
+                otherCountDuringSuspension = others.Count;
+            }
+        }
+
+        await Assert.That(otherCountDuringSuspension).IsEqualTo(0);
+        await Assert.That(changes.Count).IsEqualTo(Second);
+        await Assert.That(changes[0]).IsEqualTo(new(property, 1, Second));
+        await Assert.That(changes[1]).IsEqualTo(new(property, 0, 1));
+        await Assert.That(others.Count).IsEqualTo(1);
+        await Assert.That(others[0]).IsEqualTo(new(other, 0, Second));
+    }
+
+    /// <summary>Out-of-order restoration and active inner transactions are rejected without consuming their scopes.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task SuspensionRejectsUnbalancedRestorationAndCanBeRetried()
+    {
+        var store = new ReactivePropertyStore();
+        var property = new ReactiveProperty<int>(PropertyName, 0);
+        var changes = new List<ReactivePropertyChange<int>>();
+        using var subscription = store.ObserveChanges(property).Subscribe(new Observer<ReactivePropertyChange<int>>(changes.Add));
+        var outer = store.BeginNotificationTransaction(property);
+        store.SetValue(property, 1);
+        var first = store.SuspendNotificationTransaction(property);
+        var second = store.SuspendNotificationTransaction(property);
+        Exception? outOfOrder = null;
+        try
+        {
+            first.Dispose();
+        }
+        catch (Exception exception)
+        {
+            outOfOrder = exception;
+        }
+
+        var inner = store.BeginNotificationTransaction(property);
+        store.SetValue(property, Second);
+        Exception? activeInner = null;
+        try
+        {
+            second.Dispose();
+        }
+        catch (Exception exception)
+        {
+            activeInner = exception;
+        }
+
+        inner.Dispose();
+        second.Dispose();
+        first.Dispose();
+        first.Dispose();
+        outer.Dispose();
+        await Assert.That(outOfOrder).IsTypeOf<InvalidOperationException>();
+        await Assert.That(activeInner).IsTypeOf<InvalidOperationException>();
+        await Assert.That(changes.Count).IsEqualTo(Second);
+        await Assert.That(changes[0]).IsEqualTo(new(property, 1, Second));
+        await Assert.That(changes[1]).IsEqualTo(new(property, 0, 1));
+    }
+
+    /// <summary>A suspended transaction cannot release or remove a newer transaction before it is restored.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task SuspendedTransactionRejectsReleaseWithoutConsumingItsLease()
+    {
+        var store = new ReactivePropertyStore();
+        var property = new ReactiveProperty<int>(PropertyName, 0);
+        var changes = new List<ReactivePropertyChange<int>>();
+        using var subscription = store.ObserveChanges(property).Subscribe(new Observer<ReactivePropertyChange<int>>(changes.Add));
+        var outer = store.BeginNotificationTransaction(property);
+        store.SetValue(property, 1);
+        var suspension = store.SuspendNotificationTransaction(property);
+        var inner = store.BeginNotificationTransaction(property);
+        store.SetValue(property, Second);
+        Exception? failure = null;
+        try
+        {
+            outer.Dispose();
+        }
+        catch (Exception exception)
+        {
+            failure = exception;
+        }
+
+        inner.Dispose();
+        suspension.Dispose();
+        outer.Dispose();
+        outer.Dispose();
+        await Assert.That(failure).IsTypeOf<InvalidOperationException>();
+        await Assert.That(changes.Count).IsEqualTo(Second);
+        await Assert.That(changes[0]).IsEqualTo(new(property, 1, Second));
+        await Assert.That(changes[1]).IsEqualTo(new(property, 0, 1));
+    }
+
+    /// <summary>A failed off-thread restoration leaves the suspended transaction available to its owner.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task WrongThreadSuspensionDisposalCanBeRetriedOnOwner()
+    {
+        var store = new ReactivePropertyStore();
+        var property = new ReactiveProperty<int>(PropertyName, 0);
+        var changes = new List<ReactivePropertyChange<int>>();
+        using var subscription = store.ObserveChanges(property).Subscribe(new Observer<ReactivePropertyChange<int>>(changes.Add));
+        var outer = store.BeginNotificationTransaction(property);
+        store.SetValue(property, 1);
+        var suspension = store.SuspendNotificationTransaction(property);
+        Exception? failure = null;
+        var thread = new Thread(() =>
+        {
+            try
+            {
+                suspension.Dispose();
+            }
+            catch (Exception exception)
+            {
+                failure = exception;
+            }
+        });
+        thread.Start();
+        thread.Join();
+        store.SetValue(property, Second);
+        suspension.Dispose();
+        outer.Dispose();
+        await Assert.That(failure).IsTypeOf<InvalidOperationException>();
+        await Assert.That(changes.Count).IsEqualTo(Second);
+        await Assert.That(changes[0]).IsEqualTo(new(property, 1, Second));
+        await Assert.That(changes[1]).IsEqualTo(new(property, 0, 1));
+    }
+
+    /// <summary>A throwing nested observer still permits restoration and subsequent notification transactions.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task ThrowingNestedNotificationRestoresTheOuterTransaction()
+    {
+        var store = new ReactivePropertyStore();
+        var property = new ReactiveProperty<int>(PropertyName, 0);
+        var changes = new List<ReactivePropertyChange<int>>();
+        var failure = new InvalidOperationException("nested observer");
+        using var subscription = store.ObserveChanges(property).Subscribe(new Observer<ReactivePropertyChange<int>>(change =>
+        {
+            changes.Add(change);
+            if (change.NewValue != Second)
+            {
+                return;
+            }
+
+            throw failure;
+        }));
+        Exception? caught = null;
+        using (store.BeginNotificationTransaction(property))
+        {
+            store.SetValue(property, 1);
+            try
+            {
+                using var suspended = store.SuspendNotificationTransaction(property);
+                using var inner = store.BeginNotificationTransaction(property);
+                store.SetValue(property, Second);
+            }
+            catch (Exception exception)
+            {
+                caught = exception;
+            }
+
+            store.SetValue(property, Third);
+        }
+
+        using (store.BeginNotificationTransaction(property))
+        {
+            store.SetValue(property, Final);
+        }
+
+        await Assert.That(ReferenceEquals(caught, failure)).IsTrue();
+        await Assert.That(changes.Count).IsEqualTo(Third);
+        await Assert.That(changes[0]).IsEqualTo(new(property, 1, Second));
+        await Assert.That(changes[1]).IsEqualTo(new(property, 0, Third));
+        await Assert.That(changes[2]).IsEqualTo(new(property, Third, Final));
+    }
+
+    /// <summary>Discarding an inner pending notification leaves the suspended parent and other property intact.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task DiscardPendingNotificationAffectsOnlyTheActivePropertyTransaction()
+    {
+        var store = new ReactivePropertyStore();
+        var property = new ReactiveProperty<int>(PropertyName, 0);
+        var other = new ReactiveProperty<int>(PropertyName, 0);
+        var changes = new List<ReactivePropertyChange<int>>();
+        var others = new List<ReactivePropertyChange<int>>();
+        using var subscription = store.ObserveChanges(property).Subscribe(new Observer<ReactivePropertyChange<int>>(changes.Add));
+        using var otherSubscription = store.ObserveChanges(other).Subscribe(new Observer<ReactivePropertyChange<int>>(others.Add));
+        using (store.BeginNotificationTransaction(property))
+        using (store.BeginNotificationTransaction(other))
+        {
+            store.SetValue(property, 1);
+            store.SetValue(other, 1);
+            using (store.SuspendNotificationTransaction(property))
+            using (store.BeginNotificationTransaction(property))
+            {
+                store.SetValue(property, Second);
+                store.DiscardPendingNotificationTransaction(property);
+                store.SetValue(property, Third);
+            }
+        }
+
+        await Assert.That(changes.Count).IsEqualTo(Second);
+        await Assert.That(changes[0]).IsEqualTo(new(property, Second, Third));
+        await Assert.That(changes[1]).IsEqualTo(new(property, 0, 1));
+        await Assert.That(others.Count).IsEqualTo(1);
+        await Assert.That(others[0]).IsEqualTo(new(other, 0, 1));
+        await Assert.That(store.GetValue(property)).IsEqualTo(Third);
+    }
+
+    /// <summary>Discarding without an active transaction cannot erase a suspended parent's pending notification.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task DiscardWithoutActiveTransactionLeavesSuspendedParentUntouched()
+    {
+        var store = new ReactivePropertyStore();
+        var property = new ReactiveProperty<int>(PropertyName, 0);
+        var changes = new List<ReactivePropertyChange<int>>();
+        using var subscription = store.ObserveChanges(property).Subscribe(new Observer<ReactivePropertyChange<int>>(changes.Add));
+        store.DiscardPendingNotificationTransaction(property);
+        using (store.BeginNotificationTransaction(property))
+        {
+            store.SetValue(property, 1);
+            using (store.SuspendNotificationTransaction(property))
+            {
+                store.DiscardPendingNotificationTransaction(property);
+            }
+        }
+
+        store.SetValue(property, Second);
+        await Assert.That(changes.Count).IsEqualTo(Second);
+        await Assert.That(changes[0]).IsEqualTo(new(property, 0, 1));
+        await Assert.That(changes[1]).IsEqualTo(new(property, 1, Second));
+    }
+
+    /// <summary>Discard resets forced equal-value publication and rejects calls from a different thread.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task DiscardClearsForcedPublicationAndRejectsWrongThread()
+    {
+        var store = new ReactivePropertyStore();
+        var property = new ReactiveProperty<int>(PropertyName, 0);
+        var changes = new List<ReactivePropertyChange<int>>();
+        using var subscription = store.ObserveChanges(property).Subscribe(new Observer<ReactivePropertyChange<int>>(changes.Add));
+        var transaction = store.BeginNotificationTransaction(property);
+        store.PublishMaterializedChange(property, 0, 0, publishEqualValues: true);
+        Exception? failure = null;
+        var thread = new Thread(() =>
+        {
+            try
+            {
+                store.DiscardPendingNotificationTransaction(property);
+            }
+            catch (Exception exception)
+            {
+                failure = exception;
+            }
+        });
+        thread.Start();
+        thread.Join();
+        transaction.Dispose();
+        using (store.BeginNotificationTransaction(property))
+        {
+            store.PublishMaterializedChange(property, 0, 0, publishEqualValues: true);
+            store.DiscardPendingNotificationTransaction(property);
+        }
+
+        store.SetValue(property, 1);
+        await Assert.That(failure).IsTypeOf<InvalidOperationException>();
+        await Assert.That(changes.Count).IsEqualTo(Second);
+        await Assert.That(changes[0]).IsEqualTo(new(property, 0, 0));
+        await Assert.That(changes[1]).IsEqualTo(new(property, 0, 1));
+    }
+
+    /// <summary>Discard restores the current nested lease checkpoint while retaining the parent's earlier history.</summary>
+    /// <param name="writeLater">Whether the parent accepts another value after the nested discard.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task DiscardNestedLeaseRetainsParentHistory(bool writeLater)
+    {
+        var store = new ReactivePropertyStore();
+        var property = new ReactiveProperty<int>(PropertyName, 0);
+        var changes = new List<ReactivePropertyChange<int>>();
+        using var subscription = store.ObserveChanges(property).Subscribe(new Observer<ReactivePropertyChange<int>>(changes.Add));
+        using (store.BeginNotificationTransaction(property))
+        {
+            store.SetValue(property, 1);
+            using (store.BeginNotificationTransaction(property))
+            {
+                store.SetValue(property, Second);
+                store.DiscardPendingNotificationTransaction(property);
+            }
+
+            if (writeLater)
+            {
+                store.SetValue(property, Third);
+            }
+        }
+
+        await Assert.That(changes.Count).IsEqualTo(1);
+        await Assert.That(changes[0]).IsEqualTo(new(property, 0, writeLater ? Third : 1));
+        await Assert.That(store.GetValue(property)).IsEqualTo(writeLater ? Third : Second);
+    }
+
+    /// <summary>A nested discard preserves a forced equal-value publication already pending in its parent.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task DiscardNestedLeaseRetainsParentForcedPublication()
+    {
+        var store = new ReactivePropertyStore();
+        var property = new ReactiveProperty<int>(PropertyName, 0);
+        var changes = new List<ReactivePropertyChange<int>>();
+        using var subscription = store.ObserveChanges(property).Subscribe(new Observer<ReactivePropertyChange<int>>(changes.Add));
+        using (store.BeginNotificationTransaction(property))
+        {
+            store.PublishMaterializedChange(property, 0, 0, publishEqualValues: true);
+            using (store.BeginNotificationTransaction(property))
+            {
+                store.SetValue(property, 1);
+                store.DiscardPendingNotificationTransaction(property);
+            }
+        }
+
+        await Assert.That(changes.Count).IsEqualTo(1);
+        await Assert.That(changes[0]).IsEqualTo(new(property, 0, 0));
+        await Assert.That(store.GetValue(property)).IsEqualTo(1);
+    }
+
+    /// <summary>Out-of-order same-property lease release is rejected without consuming either lifetime.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task NestedTransactionReleaseRequiresReverseAcquisitionOrder()
+    {
+        var store = new ReactivePropertyStore();
+        var property = new ReactiveProperty<int>(PropertyName, 0);
+        var changes = new List<ReactivePropertyChange<int>>();
+        using var subscription = store.ObserveChanges(property).Subscribe(new Observer<ReactivePropertyChange<int>>(changes.Add));
+        var outer = store.BeginNotificationTransaction(property);
+        store.SetValue(property, 1);
+        var inner = store.BeginNotificationTransaction(property);
+        store.SetValue(property, Second);
+        Exception? failure = null;
+        try
+        {
+            outer.Dispose();
+        }
+        catch (Exception exception)
+        {
+            failure = exception;
+        }
+
+        inner.Dispose();
+        outer.Dispose();
+        await Assert.That(failure).IsTypeOf<InvalidOperationException>();
+        await Assert.That(changes.Count).IsEqualTo(1);
+        await Assert.That(changes[0]).IsEqualTo(new(property, 0, Second));
+    }
+
     /// <summary>Counts comparisons without changing reference identity semantics.</summary>
     private sealed class ComparedValue : IEquatable<ComparedValue>
     {
