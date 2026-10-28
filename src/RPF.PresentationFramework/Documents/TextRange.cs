@@ -259,6 +259,55 @@ public partial class TextRange
         return true;
     }
 
+    /// <summary>Projects embedded objects without changing the editor text projection.</summary>
+    /// <param name="snapshot">The document topology.</param>
+    /// <param name="plainText">The editor text projection.</param>
+    /// <param name="start">The first included symbol boundary.</param>
+    /// <param name="end">The last included symbol boundary.</param>
+    /// <returns>The native range text projection.</returns>
+    private static string ProjectRangeText(TextSymbolSnapshot snapshot, string plainText, int start, int end)
+    {
+        var textStart = snapshot.ToUtf16Offset(start);
+        var textEnd = snapshot.ToUtf16Offset(end);
+        System.Text.StringBuilder? result = null;
+        var pendingStart = textStart;
+        for (var offset = start; offset < end; offset++)
+        {
+            var context = snapshot.GetPointerContext(offset, LogicalDirection.Forward);
+            if (context == TextPointerContext.Text)
+            {
+                offset += Math.Min(snapshot.GetTextRunLength(offset, LogicalDirection.Forward), end - offset) - 1;
+                continue;
+            }
+
+            var embeddedObject = context == TextPointerContext.EmbeddedElement;
+            var emptyContainerEnd = context == TextPointerContext.ElementEnd
+                && snapshot.GetAdjacentElement(offset, LogicalDirection.Forward) is InlineUIContainer
+                && snapshot.ToUtf16Offset(offset + 1) > snapshot.ToUtf16Offset(offset);
+            if (!embeddedObject && !emptyContainerEnd)
+            {
+                continue;
+            }
+
+            // Editor text retains an object placeholder even for an empty
+            // container. Native range text emits a space only for an actual
+            // embedded object; keep that projection local to this getter.
+            result ??= new System.Text.StringBuilder(textEnd - textStart);
+            var objectStart = snapshot.ToUtf16Offset(offset);
+            _ = result.Append(plainText, pendingStart, objectStart - pendingStart);
+            if (embeddedObject)
+            {
+                _ = result.Append(' ');
+            }
+
+            pendingStart = snapshot.ToUtf16Offset(offset + 1);
+        }
+
+        return result is null
+            ? plainText.Substring(textStart, textEnd - textStart)
+            : result.Append(plainText, pendingStart, textEnd - pendingStart).ToString();
+    }
+
     /// <summary>Provides ReadSelectedProperty.</summary>
     /// <param name = "property">The property.</param>
     /// <returns>The operation result.</returns>
@@ -317,14 +366,7 @@ public partial class TextRange
             end = NormalizeBlockBoundary(snapshot, end, LogicalDirection.Backward);
         }
 
-        if (start >= end)
-        {
-            return string.Empty;
-        }
-
-        var textStart = snapshot.ToUtf16Offset(start);
-        var textEnd = snapshot.ToUtf16Offset(end);
-        return document.PlainText.Substring(textStart, textEnd - textStart);
+        return start >= end ? string.Empty : ProjectRangeText(snapshot, document.PlainText, start, end);
     }
 
     /// <summary>Normalizes and publishes replacement text for this range.</summary>

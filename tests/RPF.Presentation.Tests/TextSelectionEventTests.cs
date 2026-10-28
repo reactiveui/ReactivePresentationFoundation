@@ -77,7 +77,7 @@ public sealed class TextSelectionEventTests
         var linkPosition = DocumentTextPositions.AtTextOffset(document, LinkOffset);
         var link = new System.Windows.Documents.Hyperlink(new System.Windows.Documents.Run("link"), linkPosition);
         var text = new System.Windows.Documents.TextRange(document.ContentStart, document.ContentEnd).Text;
-        await Assert.That(text).IsEqualTo("ab\uFFFClinkcd\r\n");
+        await Assert.That(text).IsEqualTo("ab linkcd\r\n");
         await Assert.That(paragraph.Inlines.FirstElement).IsSameReferenceAs(span);
         await Assert.That(span.Inlines.FirstElement).IsSameReferenceAs(run);
         await Assert.That(container.Child).IsSameReferenceAs(button);
