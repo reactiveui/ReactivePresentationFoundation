@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "nextReady": ["tmds-dbus-protocol-0952"],
+  "nextReady": [],
   "coordination": {
     "version": 1,
     "claims": {
@@ -191,6 +191,15 @@
           "AGENTS.md"
         ],
         "tokenHash": "4DF6A5BA9A46F330ACF5C242EE580DC7A78337D82091A926F8A72862396D49AD"
+      },
+      "tmds-dbus-protocol-0952": {
+        "owner": "codex-dbus-0952-20261028",
+        "expiresUtc": "2026-10-28T21:59:51.1129829\u002B00:00",
+        "scopes": [
+          "Directory.Packages.props",
+          "src/RPF.Linux.DBus/README.md"
+        ],
+        "tokenHash": "CE4576BCA6243E9750BD2F4FF8E8A2C6391A42F525908109D7614002DE2E553E"
       }
     },
     "completed": {},
@@ -218,6 +227,13 @@
         "command": "checkpoint",
         "baseCommit": "0e5c22e784e441785e3f48f7c5ef60e92f9a303c",
         "validUntilUtc": "2026-10-28T21:47:33.5320733\u002B00:00"
+      },
+      "478826cc8f5648619d0753191fd97a23": {
+        "id": "tmds-dbus-protocol-0952",
+        "owner": "codex-dbus-0952-20261028",
+        "command": "claim",
+        "baseCommit": "9d51a7d076dff916bcf6a9db41d42bf2b9839d85",
+        "validUntilUtc": "2026-10-28T21:59:51.1129829\u002B00:00"
       }
     }
   },
@@ -225,7 +241,7 @@
     {
       "id": "tmds-dbus-protocol-0952",
       "priority": 1,
-      "status": "ready",
+      "status": "in-progress",
       "title": "Update Tmds.DBus.Protocol to 0.95.2",
       "source": "User request 2026-10-28",
       "dependsOn": [],
@@ -237,7 +253,14 @@
         "Central package version and current documentation identify Tmds.DBus.Protocol 0.95.2.",
         "Affected D-Bus and accessibility code is verified on local Windows and Linux; historical receipts remain intact."
       ],
-      "claim": null
+      "claim": {
+        "owner": "codex-dbus-0952-20261028",
+        "expiresUtc": "2026-10-28T21:59:51.1129829\u002B00:00",
+        "scopes": [
+          "Directory.Packages.props",
+          "src/RPF.Linux.DBus/README.md"
+        ]
+      }
     },
     {
       "id": "github-central-task-locking",
