@@ -1,6 +1,8 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Windows.Controls;
+
 namespace System.Windows.Documents;
 
 /// <summary>Retains physical run ownership for text replacements in an inline host.</summary>
@@ -28,9 +30,14 @@ public partial class TextRange
     private bool TryReplaceTextBlockRange(string text)
     {
         var container = _start.Container;
-        if (container.TextBlock is null || Start.Parent is not Run run || !ReferenceEquals(run, End.Parent))
+        if (container.TextBlock is null)
         {
             return false;
+        }
+
+        if (Start.Parent is not Run run || !ReferenceEquals(run, End.Parent))
+        {
+            return TryInsertEmptyTextBlockRange(container, text);
         }
 
         var offset = Start.SymbolOffset - run.ContentStart.SymbolOffset;
@@ -44,13 +51,46 @@ public partial class TextRange
         return true;
     }
 
+    /// <summary>Creates a physical text owner inside a collapsed empty hosted scope.</summary>
+    /// <param name="container">The original inline host container.</param>
+    /// <param name="text">The unmodified replacement text.</param>
+    /// <returns>Whether the empty hosted scope was handled.</returns>
+    private bool TryInsertEmptyTextBlockRange(TextContainer container, string text)
+    {
+        var start = Start;
+        if (start.CompareTo(End) != 0)
+        {
+            return false;
+        }
+
+        var inlines = start.Parent switch
+        {
+            Span { Inlines.Count: 0 } span => span.Inlines,
+            TextBlock { Inlines.Count: 0 } block => block.Inlines,
+            _ => null,
+        };
+        if (inlines is null)
+        {
+            return false;
+        }
+
+        if (text.Length == 0)
+        {
+            return true;
+        }
+
+        ReplaceTextBlockRun(container, new(), 0, 0, text, inlines);
+        return true;
+    }
+
     /// <summary>Publishes separate deletion and insertion phases for one hosted run.</summary>
     /// <param name="container">The original inline host container.</param>
     /// <param name="run">The retained physical text owner.</param>
     /// <param name="offset">The first selected character.</param>
     /// <param name="removed">The selected character count.</param>
     /// <param name="text">The unmodified replacement text.</param>
-    private void ReplaceTextBlockRun(TextContainer container, Run run, int offset, int removed, string text)
+    /// <param name="createInlines">The empty scope to attach a newly created run to, when needed.</param>
+    private void ReplaceTextBlockRun(TextContainer container, Run run, int offset, int removed, string text, InlineCollection? createInlines = null)
     {
         if (removed == 0 && text.Length == 0)
         {
@@ -60,6 +100,14 @@ public partial class TextRange
         _textBlockEditDepth++;
         try
         {
+            if (createInlines is not null)
+            {
+                // Shell attachment and text insertion publish separate host
+                // changes while sharing this range's final notification.
+                createInlines.Add(run);
+                VerifyTextBlockRunOwner(container, run);
+            }
+
             ReplaceTextBlockRunCore(container, run, offset, removed, text);
         }
         finally
