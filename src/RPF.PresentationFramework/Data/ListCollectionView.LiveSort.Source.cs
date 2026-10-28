@@ -8,6 +8,9 @@ namespace System.Windows.Data;
 /// <summary>Applies sorted source moves to retained accepted occurrences and native block history.</summary>
 public partial class ListCollectionView
 {
+    /// <summary>Retains accepted source admissions whose grouping callback did not finish publishing appearances.</summary>
+    private readonly HashSet<long> _unpublishedSourceGroupAdmissions = [];
+
     /// <summary>Finds the first accepted equal occurrence, as the native local-list IndexOf does.</summary>
     /// <param name="state">The guarded source move state.</param>
     /// <param name="item">The source move item.</param>
@@ -47,13 +50,31 @@ public partial class ListCollectionView
         return boundary < 0 ? ~boundary : boundary;
     }
 
-    /// <summary>Processes one ungrouped sorted source move without re-sorting unrelated keys.</summary>
+    /// <summary>Retains failed source grouping history through incremental updates, until a local-list rebuild.</summary>
+    /// <param name="preserve">Whether the native local-list history survives this projection.</param>
+    private void PrepareSourceGroupAdmissions(bool preserve)
+    {
+        if (!preserve)
+        {
+            _unpublishedSourceGroupAdmissions.Clear();
+            return;
+        }
+
+        _ = _unpublishedSourceGroupAdmissions.RemoveWhere(IsSourceGroupAdmissionRemoved);
+    }
+
+    /// <summary>Checks whether a failed admission's source occurrence has been removed.</summary>
+    /// <param name="identity">The accepted occurrence identity.</param>
+    /// <returns>Whether its failed admission can be retired.</returns>
+    private bool IsSourceGroupAdmissionRemoved(long identity) => FindSourceOccurrence(identity) == int.MaxValue;
+
+    /// <summary>Processes one sorted source move without re-sorting unrelated keys.</summary>
     /// <param name="args">The already accepted source notification.</param>
     /// <param name="version">The accepted source generation.</param>
     /// <returns>Whether this move was handled, including abandoned stale proposals.</returns>
     private bool TryPublishSortedSourceMove(NotifyCollectionChangedEventArgs args, long version)
     {
-        if (args.Action != NotifyCollectionChangedAction.Move || Comparer is null || args.NewItems?.Count != 1 || IsAddingNew || Groups is not null)
+        if (args.Action != NotifyCollectionChangedAction.Move || Comparer is null || args.NewItems?.Count != 1 || IsAddingNew)
         {
             return false;
         }
@@ -100,13 +121,19 @@ public partial class ListCollectionView
 
         if (!included)
         {
-            _ = ApplyLiveFilterOccurrence(state.Accepted[oldIndex], false, state.Version, state.LiveVersion);
+            PublishSortedSourceMoveRemoval(state, oldIndex);
             return;
         }
 
         var target = boundary > oldIndex ? boundary - 1 : boundary;
         if (target == oldIndex)
         {
+            return;
+        }
+
+        if (state.IsGrouped)
+        {
+            PublishGroupedSortedSourceMove(state, item, oldIndex, target);
             return;
         }
 
@@ -119,6 +146,36 @@ public partial class ListCollectionView
         PublishSortedMoveEntries(state.Entries, next, new(NotifyCollectionChangedAction.Move, item, target + offset, oldIndex + offset), state.Version);
     }
 
+    /// <summary>Removes the first native-equal accepted occurrence when the moved item now fails filtering.</summary>
+    /// <param name="state">The comparison-complete source move state.</param>
+    /// <param name="index">The accepted occurrence's original rank.</param>
+    private void PublishSortedSourceMoveRemoval(SortedSourceMoveState state, int index)
+    {
+        _ = state.IsGrouped
+            ? ApplyLiveGroupedFilterOccurrence(state.Accepted[index], false, state.Version, state.LiveVersion)
+            : ApplyLiveFilterOccurrence(state.Accepted[index], false, state.Version, state.LiveVersion);
+    }
+
+    /// <summary>Moves retained group appearances while leaving native grouped currency untouched.</summary>
+    /// <param name="state">The comparison-complete source move state.</param>
+    /// <param name="item">The source move notification payload.</param>
+    /// <param name="oldIndex">The old accepted backbone rank.</param>
+    /// <param name="newIndex">The final accepted backbone rank.</param>
+    private void PublishGroupedSortedSourceMove(SortedSourceMoveState state, object? item, int oldIndex, int newIndex)
+    {
+        var backbone = new List<CollectionViewProjection.Entry>(state.Accepted);
+        var entry = backbone[oldIndex];
+        backbone.RemoveAt(oldIndex);
+        backbone.Insert(newIndex, entry);
+        state.Tree?.Move(oldIndex, newIndex);
+        CollectionViewProjection.Entry publication = new(entry.Identity, item);
+        _ = _grouping.ApplyLiveSorting(
+            entry,
+            backbone,
+            state.IsPublicationCurrent,
+            step => PublishLiveGroupSortStage(publication, step));
+    }
+
     /// <summary>Admits a source-moved occurrence whose filter membership changed to accepted.</summary>
     /// <param name="args">The accepted source move.</param>
     /// <param name="state">The comparison-complete source move state.</param>
@@ -126,15 +183,54 @@ public partial class ListCollectionView
     private void PublishSortedSourceMoveAddition(NotifyCollectionChangedEventArgs args, SortedSourceMoveState state, int boundary)
     {
         var entry = _projection.SourceEntries[args.NewStartingIndex];
-        var next = new List<CollectionViewProjection.Entry>(state.Entries);
-        var index = boundary + LiveSortOffset;
-        next.Insert(index, entry);
         if (state.Tree is { } tree)
         {
             _liveSortHandles.Add(entry.Identity, tree.Insert(boundary, entry));
         }
 
+        if (state.IsGrouped)
+        {
+            PublishGroupedSourceMoveAdmission(state, entry, boundary);
+            return;
+        }
+
+        var next = new List<CollectionViewProjection.Entry>(state.Entries);
+        var index = boundary + LiveSortOffset;
+        next.Insert(index, entry);
         PublishEntries(state.Entries, next, new(NotifyCollectionChangedAction.Add, entry.Item, index));
+    }
+
+    /// <summary>Separates accepted private membership from callback-dependent public grouping admission.</summary>
+    /// <param name="state">The comparison-complete source move state.</param>
+    /// <param name="entry">The newly accepted source occurrence.</param>
+    /// <param name="boundary">Its accepted native insertion rank.</param>
+    private void PublishGroupedSourceMoveAdmission(SortedSourceMoveState state, CollectionViewProjection.Entry entry, int boundary)
+    {
+        var backbone = new List<CollectionViewProjection.Entry>(state.Accepted);
+        backbone.Insert(boundary, entry);
+        _grouping.AcceptSourceBackbone(backbone);
+        _ = _unpublishedSourceGroupAdmissions.Add(entry.Identity);
+        var plan = _grouping.PrepareLiveGrouping(entry, Culture);
+        if (plan is null || !state.IsPublicationCurrent() || !_grouping.IsLivePlanCurrent(plan))
+        {
+            return;
+        }
+
+        var publication = new LiveGroupPublication();
+        CollectionViewGrouping.SetSourceAdmissionState(plan, true);
+        if (!_grouping.ApplyLiveGrouping(
+            plan,
+            backbone,
+            Culture,
+            state.IsPublicationCurrent,
+            step => PublishLiveGroupStage(entry, step, publication),
+            backbone))
+        {
+            return;
+        }
+
+        CollectionViewGrouping.SetSourceAdmissionState(plan, false);
+        _ = _unpublishedSourceGroupAdmissions.Remove(entry.Identity);
     }
 
     /// <summary>Captures a source move without retaining native fingers across application callbacks.</summary>
@@ -157,7 +253,8 @@ public partial class ListCollectionView
             _configurationVersion = view._liveConfigurationVersion;
             Tree = view._liveSortTree;
             Entries = new(view._viewEntries);
-            foreach (var entry in Entries)
+            IsGrouped = view.Groups is not null;
+            foreach (var entry in IsGrouped ? view._grouping.Backbone : Entries)
             {
                 if (view.IsLiveSortable(entry))
                 {
@@ -171,6 +268,9 @@ public partial class ListCollectionView
 
         /// <summary>Gets the live property generation.</summary>
         internal long LiveVersion { get; }
+
+        /// <summary>Gets whether accepted occurrences have retained grouped appearances.</summary>
+        internal bool IsGrouped { get; }
 
         /// <summary>Gets the native tree, or null for the ordinary local array.</summary>
         internal CollectionViewLiveSortTree<CollectionViewProjection.Entry>? Tree { get; }
@@ -187,6 +287,11 @@ public partial class ListCollectionView
         /// <summary>Checks source, live, configuration and native-tree identity.</summary>
         /// <returns>Whether comparisons still have authority.</returns>
         internal bool IsCurrent() => _view.IsProjectionProposalCurrent(Version, LiveVersion, _configurationVersion) && ReferenceEquals(Tree, _view._liveSortTree);
+
+        /// <summary>Accepts newly queued property debt while guarding source, configuration and native tree ownership.</summary>
+        /// <returns>Whether the retained group move can publish its next appearance.</returns>
+        internal bool IsPublicationCurrent() => _view.IsSourceVersionCurrent(Version)
+            && _configurationVersion == _view._liveConfigurationVersion && ReferenceEquals(Tree, _view._liveSortTree);
 
         /// <summary>Guards both sides of application equality and comparer callbacks.</summary>
         /// <param name="left">The left occurrence.</param>

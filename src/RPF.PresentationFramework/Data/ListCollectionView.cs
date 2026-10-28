@@ -747,6 +747,7 @@ public partial class ListCollectionView : CollectionView, IComparer, IEditableCo
     /// <returns>The projected occurrences.</returns>
     private List<CollectionViewProjection.Entry> CreateProjection(bool preserveGroupOrder = false, bool preserveLiveSort = false, object editedItem = null)
     {
+        PrepareSourceGroupAdmissions(preserveLiveSort);
         for (var pass = 0; pass < MaximumSourceProjectionPasses; pass++)
         {
             var version = _projection.Version;
@@ -804,7 +805,7 @@ public partial class ListCollectionView : CollectionView, IComparer, IEditableCo
             _liveSortHandles.Clear();
         }
 
-        projected = _grouping.Build(projected, Culture, preserveGroupOrder);
+        projected = _grouping.Build(projected, Culture, preserveGroupOrder, preserveLiveSort ? _unpublishedSourceGroupAdmissions : null);
         AddTransactionEntries(projected);
         return projected;
     }

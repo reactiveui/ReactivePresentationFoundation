@@ -71,6 +71,15 @@ internal sealed partial class CollectionViewGrouping
         return index < node.Entries.Count ? node.Entries[index].Item : throw new ArgumentOutOfRangeException(nameof(index));
     }
 
+    /// <summary>Accepts private local-list membership before source grouping callbacks run.</summary>
+    /// <param name="backbone">The complete filtered and sorted local-list occurrence order.</param>
+    /// <remarks>A failed converter can leave an accepted occurrence without a public group appearance, as in WPF.</remarks>
+    internal void AcceptSourceBackbone(IReadOnlyList<CollectionViewProjection.Entry> backbone)
+    {
+        _backbone = new(backbone);
+        _generation++;
+    }
+
     /// <summary>Prepares the memberships of one dirty source occurrence using retained node descriptions.</summary>
     /// <param name="entry">The source occurrence whose grouping properties changed.</param>
     /// <param name="culture">The converter culture.</param>
@@ -480,7 +489,7 @@ internal sealed partial class CollectionViewGrouping
         {
             var other = children[index];
             var otherSeed = proposed.Contains(other) ? seed : SeedPosition(other, positions);
-            if (!other.IsExplicit && seed < otherSeed)
+            if (!other.IsExplicit && otherSeed != int.MaxValue && seed < otherSeed)
             {
                 return index;
             }

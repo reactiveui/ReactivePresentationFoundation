@@ -37,6 +37,9 @@ internal sealed partial class CollectionViewGrouping
     /// <summary>Stores the backbone corresponding to the prepared hierarchy.</summary>
     private List<CollectionViewProjection.Entry> _pendingBackbone;
 
+    /// <summary>Identifies a complete local-list rebuild requiring native root Reset/Add publication.</summary>
+    private bool _pendingFullRebuild;
+
     /// <summary>Tracks changes to the published hierarchy or its configuration.</summary>
     private long _generation;
 
@@ -83,15 +86,31 @@ internal sealed partial class CollectionViewGrouping
     /// <param name="entries">The filtered and sorted source occurrences.</param>
     /// <param name="culture">The comparison and converter culture.</param>
     /// <param name="preserveGroupOrder">Whether a source mutation retains surviving group order.</param>
+    /// <param name="unpublished">Accepted occurrences whose incomplete admission retains only already published appearances.</param>
     /// <returns>The flattened leaf appearances.</returns>
-    internal List<CollectionViewProjection.Entry> Build(List<CollectionViewProjection.Entry> entries, CultureInfo culture, bool preserveGroupOrder)
+    internal List<CollectionViewProjection.Entry> Build(
+        List<CollectionViewProjection.Entry> entries,
+        CultureInfo culture,
+        bool preserveGroupOrder,
+        IReadOnlySet<long> unpublished = null)
     {
         var backbone = new List<CollectionViewProjection.Entry>(entries);
         HashSet<GroupDescription> descriptions = [with(comparer: ReferenceEqualityComparer.Instance), .. Descriptions];
         var root = CreateNode(null, 0, true, descriptions);
         foreach (var entry in entries)
         {
+            if (unpublished?.Contains(entry.Identity) == true)
+            {
+                RetainPublishedSourceEntry(root, entry, descriptions);
+                continue;
+            }
+
             AddEntry(root, entry, 0, culture, descriptions);
+        }
+
+        if (unpublished is not null)
+        {
+            RetainPublishedEmptySourceGroups(root, descriptions);
         }
 
         if (preserveGroupOrder && _root is not null)
@@ -111,6 +130,7 @@ internal sealed partial class CollectionViewGrouping
         ObserveDescriptions(descriptions);
         _pendingRoot = root;
         _pendingBackbone = backbone;
+        _pendingFullRebuild = unpublished is null;
         return flattened;
     }
 
@@ -123,8 +143,10 @@ internal sealed partial class CollectionViewGrouping
         var wasGrouping = _root?.Description is not null;
         var next = _pendingRoot;
         var backbone = _pendingBackbone;
+        var fullRebuild = _pendingFullRebuild;
         _pendingRoot = null;
         _pendingBackbone = null;
+        _pendingFullRebuild = false;
         if (next is null)
         {
             return false;
@@ -132,7 +154,15 @@ internal sealed partial class CollectionViewGrouping
 
         _generation++;
         _backbone = backbone;
-        ReconcileNodes(_root, next);
+        if (fullRebuild)
+        {
+            ClearPublishedSourceGroups(_root);
+        }
+        else
+        {
+            ReconcileNodes(_root, next);
+        }
+
         _root = next;
         var isGrouping = next.Description is not null;
         _leadingSpecialCount = isGrouping ? leading.Count : 0;
@@ -152,7 +182,7 @@ internal sealed partial class CollectionViewGrouping
             roots.AddRange(trailing);
         }
 
-        CollectionViewGroupNode.Synchronize(_groups, roots);
+        PublishSourceRootGroups(roots, fullRebuild);
         return wasGrouping != (next.Description is not null);
     }
 
@@ -224,7 +254,8 @@ internal sealed partial class CollectionViewGrouping
             : description.GroupNames.Count;
         for (var index = lowerBound; index < ordered.Count; index++)
         {
-            if (SeedPosition(child, positions) < SeedPosition(ordered[index], positions))
+            var otherSeed = SeedPosition(ordered[index], positions);
+            if (otherSeed != int.MaxValue && SeedPosition(child, positions) < otherSeed)
             {
                 return index;
             }
@@ -611,6 +642,9 @@ internal sealed partial class CollectionViewGrouping
 
         /// <summary>Gets or sets whether the parent declared this group explicitly.</summary>
         internal bool IsExplicit { get; set; }
+
+        /// <summary>Gets or sets whether source admission stopped after attaching this group.</summary>
+        internal bool HasIncompleteSourceAdmission { get; set; }
 
         /// <summary>Gets the ordered child groups.</summary>
         internal List<Node> Children { get; } = [];

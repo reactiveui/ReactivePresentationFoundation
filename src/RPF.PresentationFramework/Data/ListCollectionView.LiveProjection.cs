@@ -690,13 +690,19 @@ public partial class ListCollectionView
         }
 
         AcceptLiveSortMembership(backbone);
-        return _grouping.ApplyLiveGrouping(
+        if (!_grouping.ApplyLiveGrouping(
             plan,
             backbone,
             Culture,
             () => version == _projection.Version && liveVersion == _liveVersion,
             step => PublishLiveGroupStage(plan.Entry, step, state),
-            ordering ?? backbone);
+            ordering ?? backbone))
+        {
+            return false;
+        }
+
+        _ = _unpublishedSourceGroupAdmissions.Remove(plan.Entry.Identity);
+        return true;
     }
 
     /// <summary>Installs the transient flat projection and publishes the corresponding group change.</summary>
