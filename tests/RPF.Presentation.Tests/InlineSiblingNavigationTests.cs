@@ -45,4 +45,79 @@ public sealed class InlineSiblingNavigationTests
         await Assert.That(middle.NextInline).IsSameReferenceAs(first);
         await Assert.That(first.PreviousInline).IsSameReferenceAs(middle);
     }
+
+    /// <summary>Follows the anchor after detachment and reparenting while mutations affect its current owner.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task SiblingViewFollowsAnchorAndForwardsMutations()
+    {
+        const int ThreeItems = 3;
+        const int TwoItems = 2;
+        Run first = new("first");
+        Run anchor = new("anchor");
+        Run last = new("last");
+        await Assert.That(anchor.SiblingInlines).IsNull();
+        Paragraph paragraph = new();
+        paragraph.Inlines.Add(first);
+        paragraph.Inlines.Add(anchor);
+        paragraph.Inlines.Add(last);
+        var view = anchor.SiblingInlines;
+        await Assert.That(view).IsNotSameReferenceAs(anchor.SiblingInlines);
+        await Assert.That(view.Count).IsEqualTo(ThreeItems);
+        await Assert.That(view.FirstInline).IsSameReferenceAs(first);
+        await Assert.That(view.Remove(first)).IsTrue();
+        await Assert.That(paragraph.Inlines.Count).IsEqualTo(TwoItems);
+        await Assert.That(view.Count).IsEqualTo(TwoItems);
+        await Assert.That(paragraph.Inlines.Remove(anchor)).IsTrue();
+        await Assert.That(anchor.SiblingInlines).IsNull();
+        await Assert.That(view.Count).IsEqualTo(1);
+        await Assert.That(view.FirstInline).IsSameReferenceAs(anchor);
+        await Assert.That(() => view.Add(new Run("detached"))).Throws<NullReferenceException>();
+        await Assert.That(view.Remove(anchor)).IsTrue();
+        view.Clear();
+        await Assert.That(view.Count).IsEqualTo(1);
+        Span span = new();
+        span.Inlines.Add(anchor);
+        span.Inlines.Add(first);
+        await Assert.That(view.Count).IsEqualTo(TwoItems);
+        await Assert.That(view.FirstInline).IsSameReferenceAs(anchor);
+        await Assert.That(anchor.NextInline).IsSameReferenceAs(first);
+        view.Add(new Run("new"));
+        await Assert.That(span.Inlines.Count).IsEqualTo(ThreeItems);
+    }
+
+    /// <summary>Enumerates and copies a view, then routes insertion and clear to its actual owner.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task SiblingViewEnumeratesAndMutatesCurrentCollection()
+    {
+        Run anchor = new("anchor");
+        Run before = new("before");
+        Run after = new("after");
+        Paragraph paragraph = new(anchor);
+        var view = anchor.SiblingInlines;
+        view.InsertBefore(anchor, before);
+        view.InsertAfter(anchor, after);
+        var copied = new Inline[3];
+        view.CopyTo(copied, 0);
+        await Assert.That(copied[0]).IsSameReferenceAs(before);
+        await Assert.That(copied[1]).IsSameReferenceAs(anchor);
+        await Assert.That(copied[2]).IsSameReferenceAs(after);
+        using var enumerated = view.GetEnumerator();
+        await Assert.That(enumerated.MoveNext()).IsTrue();
+        await Assert.That(enumerated.Current).IsSameReferenceAs(before);
+        await Assert.That(enumerated.MoveNext()).IsTrue();
+        await Assert.That(enumerated.Current).IsSameReferenceAs(anchor);
+        await Assert.That(enumerated.MoveNext()).IsTrue();
+        await Assert.That(enumerated.Current).IsSameReferenceAs(after);
+        await Assert.That(enumerated.MoveNext()).IsFalse();
+        view.Clear();
+        await Assert.That(paragraph.Inlines.Count).IsEqualTo(0);
+        await Assert.That(anchor.SiblingInlines).IsNull();
+        await Assert.That(view.Count).IsEqualTo(1);
+        using var detached = view.GetEnumerator();
+        await Assert.That(detached.MoveNext()).IsTrue();
+        await Assert.That(detached.Current).IsSameReferenceAs(anchor);
+        await Assert.That(detached.MoveNext()).IsFalse();
+    }
 }

@@ -4,7 +4,7 @@
 namespace System.Windows.Documents;
 
 /// <summary>Maintains inline ownership.</summary>
-public class InlineCollection : TextElementCollection<Inline>
+public partial class InlineCollection : TextElementCollection<Inline>
 {
     /// <summary>Initializes a new instance of the <see cref = "InlineCollection"/> class.</summary>
     /// <param name = "owner">The owner value.</param>

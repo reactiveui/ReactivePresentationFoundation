@@ -15,6 +15,12 @@ public partial class TextElementCollection<T> : Collection<T>, IList
     /// <param name = "owner">The owner value.</param>
     internal TextElementCollection(DependencyObject owner) => _owner = owner;
 
+    /// <summary>Initializes a new instance of the <see cref="TextElementCollection{T}"/> class over a live backing list.</summary>
+    /// <param name="owner">The view's owning element.</param>
+    /// <param name="items">The live backing list.</param>
+    internal TextElementCollection(DependencyObject owner, IList<T> items)
+        : base(items) => _owner = owner;
+
     /// <summary>Gets the first element.</summary>
     public T? FirstElement => Count == 0 ? null : this[0];
 
