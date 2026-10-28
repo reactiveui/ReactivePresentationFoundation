@@ -143,11 +143,12 @@ public partial class TextRange
         return true;
     }
 
-    /// <summary>Finds the single run eligible for nonempty bounded replacement.</summary>
+    /// <summary>Finds the single run eligible for bounded replacement. Empty deletions require a direct paragraph child.</summary>
     /// <param name="text">The normalized replacement.</param>
     /// <returns>The common endpoint owner, or null for unsupported deletion normalization.</returns>
-    private Run? GetInteriorSelectedRun(string text) => text.Length != 0
-        && Start.Parent is Run selected && ReferenceEquals(selected, End.Parent) ? selected : null;
+    private Run? GetInteriorSelectedRun(string text) => Start.Parent is Run selected
+        && ReferenceEquals(selected, End.Parent)
+        && (text.Length != 0 || selected.Parent is Paragraph) ? selected : null;
 
     /// <summary>Retains the gravity and inline owners of an empty run insertion point.</summary>
     /// <param name="text">The normalized replacement.</param>
