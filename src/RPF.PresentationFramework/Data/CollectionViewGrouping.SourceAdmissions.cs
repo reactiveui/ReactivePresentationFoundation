@@ -22,6 +22,55 @@ internal sealed partial class CollectionViewGrouping
         }
     }
 
+    /// <summary>Resolves the actual leaf span of one current raw root slot.</summary>
+    /// <param name="rootIndex">The raw root coordinate retained by the transaction.</param>
+    /// <param name="flatIndex">Receives the first actual leaf coordinate.</param>
+    /// <param name="leafCount">Receives the actual leaf population of the selected slot.</param>
+    /// <returns>Whether the raw root slot currently exists.</returns>
+    internal bool TryGetRetiredPendingRootRemovalIndices(int rootIndex, out int flatIndex, out int leafCount)
+    {
+        flatIndex = 0;
+        leafCount = 0;
+        if (rootIndex < 0 || rootIndex >= _groups.Count)
+        {
+            return false;
+        }
+
+        for (var index = 0; index < rootIndex; index++)
+        {
+            flatIndex += CountRetiredPendingRootLeaves(_groups[index]);
+        }
+
+        leafCount = CountRetiredPendingRootLeaves(_groups[rootIndex]);
+        return true;
+    }
+
+    /// <summary>Retains physical root decorations independently of the active add transaction.</summary>
+    /// <param name="ordinary">The staged ordinary leaf appearances to decorate.</param>
+    /// <param name="previous">The previous flat occurrences that own the physical special slots.</param>
+    internal void DecorateRetiredPendingEntries(List<CollectionViewProjection.Entry> ordinary, IReadOnlyList<CollectionViewProjection.Entry> previous)
+    {
+        List<CollectionViewProjection.Entry> leading = [];
+        List<CollectionViewProjection.Entry> trailing = [];
+        for (var index = 0; index < _groups.Count; index++)
+        {
+            var item = _groups[index];
+            if (item is CollectionViewGroup)
+            {
+                continue;
+            }
+
+            var entry = FindRetiredPendingRootEntry(previous, item);
+            if (entry is not null)
+            {
+                (index < _leadingSpecialCount ? leading : trailing).Add(entry);
+            }
+        }
+
+        ordinary.InsertRange(0, leading);
+        ordinary.AddRange(trailing);
+    }
+
     /// <summary>Removes the native transaction root coordinate even after its special item has retired.</summary>
     /// <param name="rootIndex">The native special-item coordinate in the public root collection.</param>
     /// <param name="current">Checks the owning view's source and configuration generations.</param>
@@ -238,6 +287,42 @@ internal sealed partial class CollectionViewGrouping
         ref var selected = ref System.Runtime.InteropServices.CollectionsMarshal.GetValueRefOrAddDefault(consumed, leaf, out _);
         selected ??= [];
         return selected;
+    }
+
+    /// <summary>Counts actual public leaf slots without consulting native count metadata.</summary>
+    /// <param name="item">The root special item or named group.</param>
+    /// <returns>The recursively published leaf population.</returns>
+    private static int CountRetiredPendingRootLeaves(object item)
+    {
+        if (item is not CollectionViewGroup group)
+        {
+            return 1;
+        }
+
+        var count = 0;
+        foreach (var child in group.Items)
+        {
+            count += CountRetiredPendingRootLeaves(child);
+        }
+
+        return count;
+    }
+
+    /// <summary>Resolves a physical special slot without invoking application equality callbacks.</summary>
+    /// <param name="previous">The previous decorated leaf appearances.</param>
+    /// <param name="item">The exact published special payload.</param>
+    /// <returns>The retained occurrence, or null if it has not been staged.</returns>
+    private static CollectionViewProjection.Entry FindRetiredPendingRootEntry(IReadOnlyList<CollectionViewProjection.Entry> previous, object item)
+    {
+        foreach (var entry in previous)
+        {
+            if (ReferenceEquals(entry.Item, item))
+            {
+                return entry;
+            }
+        }
+
+        return null;
     }
 
     /// <summary>Checks whether a prepared source membership reaches a detached group.</summary>

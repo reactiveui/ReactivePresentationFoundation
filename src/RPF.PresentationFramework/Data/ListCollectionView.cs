@@ -930,46 +930,6 @@ public partial class ListCollectionView : CollectionView, IComparer, IEditableCo
         return newItem;
     }
 
-    /// <summary>Adds an item while the caller owns registered write access.</summary>
-    /// <param name="newItem">The new item, which may be null.</param>
-    /// <returns>The identity of the actual inserted occurrence.</returns>
-    private long AddSourceItem(object newItem)
-    {
-        _newItemIdentity = 0;
-        _awaitingNewItem = true;
-        SetAddItem(true, newItem);
-        try
-        {
-            var sourceIndex = _sourceList.Add(newItem);
-            if (_awaitingNewItem)
-            {
-                var source = CaptureSourceSnapshot();
-                if (sourceIndex < 0 || sourceIndex >= source.Count || !ItemsEqual(source[sourceIndex], newItem))
-                {
-                    sourceIndex = _sourceList.IndexOf(newItem);
-                }
-
-                if (sourceIndex < 0 || sourceIndex >= source.Count || !ItemsEqual(source[sourceIndex], newItem))
-                {
-                    throw new InvalidOperationException("The item added by AddNew was not found in the source list.");
-                }
-
-                ReplaceSourceSnapshot(source);
-                _newItemIdentity = _projection.SourceEntries[sourceIndex].Identity;
-                _awaitingNewItem = false;
-                RebuildProjectionWithDelta();
-            }
-
-            return _newItemIdentity;
-        }
-        catch
-        {
-            _awaitingNewItem = false;
-            SetAddItem(false, null);
-            throw;
-        }
-    }
-
     /// <summary>Finds the constructor WPF uses for parameterless AddNew.</summary>
     /// <returns>The public parameterless constructor, or null.</returns>
     private ConstructorInfo ResolveItemConstructor()
