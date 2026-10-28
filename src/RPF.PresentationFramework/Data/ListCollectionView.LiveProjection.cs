@@ -97,7 +97,7 @@ public partial class ListCollectionView
     /// <param name="version">The source generation after applying the notification.</param>
     private void PublishSourceChange(NotifyCollectionChangedEventArgs args, long version)
     {
-        if (TryPublishSortedSourceReplace(args, version) || TryPublishSortedSourceMove(args, version))
+        if (TryPublishSortedSourceReplace(args, version) || TryPublishSortedSourceAdd(args, version) || TryPublishSortedSourceMove(args, version))
         {
             return;
         }
@@ -240,7 +240,7 @@ public partial class ListCollectionView
         // Native grouping removes abandoned memberships only after all additions.
         foreach (var previous in abandoned)
         {
-            var plan = _grouping.PrepareAbandonedLiveGrouping(previous);
+            var plan = _grouping.PrepareAbandonedLiveGrouping(previous, () => version == _projection.Version && liveVersion == _liveVersion);
             if (plan is null || !ApplyLiveGroupPlan(plan, new(_grouping.Backbone), version, liveVersion))
             {
                 return false;
@@ -259,7 +259,7 @@ public partial class ListCollectionView
         var version = _projection.Version;
         var liveVersion = _liveVersion;
         var backbone = new List<CollectionViewProjection.Entry>(_grouping.Backbone);
-        foreach (var entry in change.Grouping)
+        foreach (var entry in OrderLiveGroupRegistrations(change.Grouping))
         {
             if (FindSourceOccurrence(entry.Identity) == int.MaxValue)
             {
@@ -744,6 +744,7 @@ public partial class ListCollectionView
     {
         var count = _viewEntries.Count;
         var position = CurrentPosition;
+        RecordGroupedCurrentRemoval(added, state.Index, position);
         if (added && state.OldCount == 0)
         {
             SetCurrent(null, -1, count);
@@ -824,7 +825,17 @@ public partial class ListCollectionView
             }
         }
 
-        return _grouping.Publish(leading, trailing);
+        return _grouping.Publish(leading, trailing, SynchronizePublishedGroupEntries);
+    }
+
+    /// <summary>Installs the actual retained hierarchy during old-group reset callbacks and final root replacement.</summary>
+    private void SynchronizePublishedGroupEntries()
+    {
+        var entries = _grouping.GetLiveEntries();
+        AddTransactionEntries(entries);
+        _viewEntries = entries;
+        _viewItems = CollectionViewProjectionChange.CreateItemList(entries);
+        SetProjectionSilently(_viewItems);
     }
 
     /// <summary>Restores the modes dirtied by the current dispatcher batch.</summary>
@@ -1059,6 +1070,8 @@ public partial class ListCollectionView
     /// <returns>Whether callbacks preserved the batch generation.</returns>
     private bool MoveGroupedLiveSortOccurrence(List<CollectionViewProjection.Entry> entries, int oldIndex, int newIndex, long version, long liveVersion)
     {
+        var currency = new SourceGroupReplacementCurrency(this);
+        var publication = new SortedSourceMoveState(this, version);
         var entry = entries[oldIndex];
         entries.RemoveAt(oldIndex);
         entries.Insert(newIndex, entry);
@@ -1074,12 +1087,15 @@ public partial class ListCollectionView
             if (!_grouping.ApplyLiveSorting(
                 entry,
                 entries,
+                oldIndex,
+                newIndex,
                 () => version == _projection.Version && configurationVersion == _liveConfigurationVersion,
                 step => PublishLiveGroupSortStage(entry, step)))
             {
                 return false;
             }
 
+            CompleteGroupedReplacementCurrency(publication, currency);
             ThrowIfLiveSortCollectionChanged(restoration);
             return IsLiveSortCurrent(version, liveVersion);
         }

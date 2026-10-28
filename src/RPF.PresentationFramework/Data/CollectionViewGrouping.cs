@@ -137,8 +137,9 @@ internal sealed partial class CollectionViewGrouping
     /// <summary>Publishes the prepared hierarchy after the view's flat projection is current.</summary>
     /// <param name="leading">Special root items before named groups.</param>
     /// <param name="trailing">Special root items after named groups.</param>
+    /// <param name="sourceStage">Synchronizes native callback-visible flat membership during a complete rebuild.</param>
     /// <returns>Whether grouping became active or inactive.</returns>
-    internal bool Publish(IReadOnlyList<object> leading, IReadOnlyList<object> trailing)
+    internal bool Publish(IReadOnlyList<object> leading, IReadOnlyList<object> trailing, Action sourceStage = null)
     {
         var wasGrouping = _root?.Description is not null;
         var next = _pendingRoot;
@@ -156,7 +157,7 @@ internal sealed partial class CollectionViewGrouping
         _backbone = backbone;
         if (fullRebuild)
         {
-            ClearPublishedSourceGroups(_root);
+            ClearPublishedSourceGroups(_root, sourceStage);
         }
         else
         {
@@ -164,6 +165,7 @@ internal sealed partial class CollectionViewGrouping
         }
 
         _root = next;
+        SynchronizeSourceRootStage(fullRebuild, sourceStage);
         var isGrouping = next.Description is not null;
         _leadingSpecialCount = isGrouping ? leading.Count : 0;
         var roots = new List<object>(next.Children.Count + (isGrouping ? leading.Count + trailing.Count : 0));

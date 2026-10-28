@@ -14,6 +14,9 @@ public partial class ListCollectionView
     /// <summary>Records whether slot replacement changed native observation registration order.</summary>
     private bool _liveSortHasReplacements;
 
+    /// <summary>Records whether a representative source type has established native AddNew capability.</summary>
+    private bool _isItemConstructorValid;
+
     /// <summary>Restores duplicate notification registration order after native slot replacement.</summary>
     /// <param name="identities">The dirty occurrence identities.</param>
     /// <param name="first">The first occurrence of the current dirty reference.</param>
@@ -27,6 +30,29 @@ public partial class ListCollectionView
         identities.Sort(first, identities.Count - first, Comparer<long>.Create((left, right) => _liveSortHandles[left].Identity.CompareTo(_liveSortHandles[right].Identity)));
     }
 
+    /// <summary>Preserves native grouping observer registration order after source slot replacement.</summary>
+    /// <param name="entries">The accepted grouping debt for one changed reference.</param>
+    /// <returns>The debt ordered by retained native observation registration.</returns>
+    private IReadOnlyList<CollectionViewProjection.Entry> OrderLiveGroupRegistrations(IReadOnlyList<CollectionViewProjection.Entry> entries)
+    {
+        if (!_liveSortHasReplacements || entries.Count < MinimumDuplicateRegistrationCount)
+        {
+            return entries;
+        }
+
+        foreach (var entry in entries)
+        {
+            if (!_liveSortHandles.ContainsKey(entry.Identity))
+            {
+                return entries;
+            }
+        }
+
+        var ordered = new List<CollectionViewProjection.Entry>(entries);
+        ordered.Sort((left, right) => _liveSortHandles[left.Identity].Identity.CompareTo(_liveSortHandles[right.Identity].Identity));
+        return ordered;
+    }
+
     /// <summary>Processes a replacement against the retained local list before generic projection reconciliation.</summary>
     /// <param name="args">The accepted source notification.</param>
     /// <param name="version">Its source generation.</param>
@@ -34,7 +60,7 @@ public partial class ListCollectionView
     private bool TryPublishSortedSourceReplace(NotifyCollectionChangedEventArgs args, long version)
     {
         if (args.Action != NotifyCollectionChangedAction.Replace || Comparer is null || args.NewItems?.Count != 1 || args.OldItems?.Count != 1
-            || IsAddingNew || Groups is not null)
+            || IsAddingNew)
         {
             return false;
         }
@@ -42,6 +68,12 @@ public partial class ListCollectionView
         var state = new SortedSourceMoveState(this, version);
         try
         {
+            PrepareSortedReplacementPublication(state);
+            if (!state.IsCurrent())
+            {
+                return true;
+            }
+
             PublishSortedSourceReplace(args, state);
             return true;
         }
@@ -53,6 +85,18 @@ public partial class ListCollectionView
         {
             return true;
         }
+    }
+
+    /// <summary>Publishes native source capability invalidation before grouped replacement callbacks.</summary>
+    /// <param name="state">The captured grouped publication state.</param>
+    private void PrepareSortedReplacementPublication(SortedSourceMoveState state)
+    {
+        if (!state.IsGrouped || _isItemConstructorValid)
+        {
+            return;
+        }
+
+        OnPropertyChanged(new(nameof(CanAddNew)));
     }
 
     /// <summary>Completes filtering, equality and comparison callbacks before altering accepted slots.</summary>
@@ -92,12 +136,83 @@ public partial class ListCollectionView
             return;
         }
 
+        PublishIncludedSortedSourceReplacement(args, state, oldIndex, target, same);
+    }
+
+    /// <summary>Publishes a comparison-complete accepted source replacement using the appropriate group path.</summary>
+    /// <param name="args">The source payloads.</param>
+    /// <param name="state">The original accepted list and generations.</param>
+    /// <param name="oldIndex">The original accepted rank.</param>
+    /// <param name="target">The destination accepted rank.</param>
+    /// <param name="same">Whether native equality identifies a simple move.</param>
+    private void PublishIncludedSortedSourceReplacement(NotifyCollectionChangedEventArgs args, SortedSourceMoveState state, int oldIndex, int target, bool same)
+    {
         var entry = _projection.SourceEntries[args.NewStartingIndex];
+        if (state.IsGrouped)
+        {
+            PublishGroupedSortedSourceReplace(state, entry, oldIndex, target, same);
+            return;
+        }
+
         var next = new List<CollectionViewProjection.Entry>(state.Entries);
         next.RemoveAt(oldIndex + LiveSortOffset);
         next.Insert(target + LiveSortOffset, entry);
         ReplaceSortedSourceSlot(state, entry, oldIndex, target, same);
+        RebindRetainedSourceDuplicate(state, oldIndex, next);
         PublishSortedReplacement(state, next, args, oldIndex + LiveSortOffset, target + LiveSortOffset, same);
+    }
+
+    /// <summary>Transfers the surviving duplicate's source ownership after native first-equal replacement.</summary>
+    /// <param name="state">The original native accepted list.</param>
+    /// <param name="oldIndex">The first native-equal occurrence that was replaced.</param>
+    /// <param name="next">The final accepted or decorated list to rebind.</param>
+    private void RebindRetainedSourceDuplicate(SortedSourceMoveState state, int oldIndex, List<CollectionViewProjection.Entry> next)
+    {
+        var displaced = state.Accepted[oldIndex];
+        var sourceIndex = FindSourceOccurrence(displaced.Identity);
+        if (sourceIndex == int.MaxValue)
+        {
+            return;
+        }
+
+        foreach (var candidate in state.Accepted)
+        {
+            if (candidate.Identity != displaced.Identity && ReferenceEquals(candidate.Item, displaced.Item)
+                && FindSourceOccurrence(candidate.Identity) == int.MaxValue)
+            {
+                RebindRetainedSourceIdentity(state, candidate.Identity, _projection.SourceEntries[sourceIndex], next);
+                return;
+            }
+        }
+    }
+
+    /// <summary>Rebinds a source alias without changing the retained native slot or observation registration.</summary>
+    /// <param name="state">The retained native tree and grouping mode.</param>
+    /// <param name="identity">The source identity retired by the actual positioned replacement.</param>
+    /// <param name="entry">The surviving source identity displaced from the first equal native slot.</param>
+    /// <param name="next">The prepared accepted list.</param>
+    private void RebindRetainedSourceIdentity(SortedSourceMoveState state, long identity, CollectionViewProjection.Entry entry, List<CollectionViewProjection.Entry> next)
+    {
+        if (state.Tree is { } tree && _liveSortHandles.Remove(identity, out var handle))
+        {
+            tree.RebindAt(tree.IndexOf(handle), entry);
+            _liveSortHandles.Add(entry.Identity, handle);
+        }
+
+        for (var index = 0; index < next.Count; index++)
+        {
+            if (next[index].Identity == identity)
+            {
+                next[index] = entry;
+            }
+        }
+
+        if (!state.IsGrouped)
+        {
+            return;
+        }
+
+        _grouping.RebindSourceOccurrence(identity, entry);
     }
 
     /// <summary>Moves once and overwrites only the slots that native replacement reconstructs.</summary>

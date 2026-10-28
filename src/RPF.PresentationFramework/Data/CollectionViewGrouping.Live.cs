@@ -136,42 +136,6 @@ internal sealed partial class CollectionViewGrouping
         return new(root, generation, entry, previous.AsReadOnly(), desired.AsReadOnly(), changes.AsReadOnly(), preparation.NewNodes.AsReadOnly(), preparation.Descriptions);
     }
 
-    /// <summary>Resolves abandoned appearances against the hierarchy after all batch additions.</summary>
-    /// <param name="previous">The original membership proposal containing the abandoned paths.</param>
-    /// <returns>A removal-only proposal with current appearance indices, or null after a root replacement.</returns>
-    internal LiveGroupingPlan PrepareAbandonedLiveGrouping(LiveGroupingPlan previous)
-    {
-        if (!ReferenceEquals(_root, previous.RootToken))
-        {
-            return null;
-        }
-
-        List<LiveMembershipPath> current = [];
-        List<object> path = [];
-        var flatIndex = 0;
-        CollectLiveMemberships(CaptureLiveNode(_root), previous.Entry.Identity, path, current, ref flatIndex);
-        var consumed = new bool[current.Count];
-        List<LiveMembershipChange> changes = [];
-        foreach (var change in previous.Changes)
-        {
-            if (change.IsAddition)
-            {
-                continue;
-            }
-
-            var index = FindLiveMembership(current, consumed, change.Path.LeafToken);
-            if (index < 0)
-            {
-                return null;
-            }
-
-            consumed[index] = true;
-            changes.Add(new(false, current[index]));
-        }
-
-        return new(_root, _generation, previous.Entry, current.AsReadOnly(), [], changes.AsReadOnly(), [], []);
-    }
-
     /// <summary>Gets the actual published leaf appearances without evaluating application code.</summary>
     /// <returns>A snapshot of the current internal leaf occurrences.</returns>
     internal List<CollectionViewProjection.Entry> GetLiveEntries()
@@ -188,10 +152,18 @@ internal sealed partial class CollectionViewGrouping
     /// <summary>Relocates retained appearances using the accepted occurrence order without evaluating grouping callbacks.</summary>
     /// <param name="entry">The occurrence whose sort position changed.</param>
     /// <param name="backbone">The accepted unexpanded occurrence order.</param>
+    /// <param name="oldIndex">The moved occurrence's original native local-list rank.</param>
+    /// <param name="newIndex">Its destination rank in the accepted local list.</param>
     /// <param name="stillCurrent">Checks source and live configuration generations.</param>
     /// <param name="stage">Installs flat state before leaf callbacks and publishes the subsequent view move.</param>
     /// <returns>Whether every observable stage remained current.</returns>
-    internal bool ApplyLiveSorting(CollectionViewProjection.Entry entry, IReadOnlyList<CollectionViewProjection.Entry> backbone, Func<bool> stillCurrent, Action<LiveSortingStep> stage)
+    internal bool ApplyLiveSorting(
+        CollectionViewProjection.Entry entry,
+        IReadOnlyList<CollectionViewProjection.Entry> backbone,
+        int oldIndex,
+        int newIndex,
+        Func<bool> stillCurrent,
+        Action<LiveSortingStep> stage)
     {
         var root = _root;
         var generation = _generation;
@@ -202,19 +174,14 @@ internal sealed partial class CollectionViewGrouping
             return false;
         }
 
-        Dictionary<long, int> positions = [];
-        for (var index = 0; index < backbone.Count; index++)
-        {
-            positions[backbone[index].Identity] = index;
-        }
-
         List<Node> leaves = [];
         CollectLiveSortLeaves(root, entry.Identity, leaves);
         generation = ++_generation;
         _backbone = new(backbone);
         foreach (var leaf in leaves)
         {
-            if (!ApplyLiveLeafSorting(root, leaf, entry.Identity, positions, Current, stage))
+            var local = TranslateSourceLeafMove(leaf, backbone, oldIndex, newIndex, Current);
+            if (local.OldIndex < 0 || !MoveLiveSortAppearance(root, leaf, local.OldIndex, local.NewIndex, Current, stage))
             {
                 return false;
             }
@@ -304,73 +271,21 @@ internal sealed partial class CollectionViewGrouping
     /// <returns>Whether the root and configuration generation are unchanged.</returns>
     internal bool IsLivePlanCurrent(LiveGroupingPlan plan) => ReferenceEquals(_root, plan.RootToken) && _generation == plan.Generation;
 
-    /// <summary>Relocates the affected appearances in one leaf.</summary>
-    /// <param name="root">The retained hierarchy root.</param>
-    /// <param name="leaf">The affected leaf.</param>
-    /// <param name="identity">The dirty source occurrence identity.</param>
-    /// <param name="positions">The accepted occurrence positions.</param>
-    /// <param name="current">Checks whether publication remains current.</param>
-    /// <param name="stage">Publishes each move boundary.</param>
-    /// <returns>Whether every observable stage remained current.</returns>
-    private static bool ApplyLiveLeafSorting(Node root, Node leaf, long identity, Dictionary<long, int> positions, Func<bool> current, Action<LiveSortingStep> stage)
-    {
-        // Tokens distinguish repeated memberships of the very same source occurrence.
-        List<int> tokens = [];
-        List<int> desired = [];
-        List<int> moving = [];
-        var keys = new int[leaf.Entries.Count];
-        for (var index = 0; index < leaf.Entries.Count; index++)
-        {
-            tokens.Add(index);
-            desired.Add(index);
-            keys[index] = positions.GetValueOrDefault(leaf.Entries[index].Identity, int.MaxValue);
-            if (leaf.Entries[index].Identity == identity)
-            {
-                moving.Add(index);
-            }
-        }
-
-        // Match OrderBy's stable ordering when multiple appearances have the same key.
-        desired.Sort((left, right) => keys[left] != keys[right] ? keys[left].CompareTo(keys[right]) : left.CompareTo(right));
-        if (moving.Count == 0)
-        {
-            return true;
-        }
-
-        if (desired.IndexOf(moving[0]) > moving[0])
-        {
-            moving.Reverse();
-        }
-
-        foreach (var token in moving)
-        {
-            if (!MoveLiveSortAppearance(root, leaf, tokens, desired, token, current, stage))
-            {
-                return false;
-            }
-        }
-
-        return true;
-    }
-
     /// <summary>Moves a single appearance and publishes its observable boundaries.</summary>
     /// <param name="root">The retained hierarchy root.</param>
     /// <param name="leaf">The affected leaf.</param>
-    /// <param name="tokens">The current appearance tokens.</param>
-    /// <param name="desired">The desired appearance tokens.</param>
-    /// <param name="token">The appearance to move.</param>
+    /// <param name="oldIndex">The native original leaf coordinate.</param>
+    /// <param name="newIndex">The native destination leaf coordinate.</param>
     /// <param name="current">Checks whether publication remains current.</param>
     /// <param name="stage">Publishes each move boundary.</param>
     /// <returns>Whether every observable stage remained current.</returns>
-    private static bool MoveLiveSortAppearance(Node root, Node leaf, List<int> tokens, List<int> desired, int token, Func<bool> current, Action<LiveSortingStep> stage)
+    private static bool MoveLiveSortAppearance(Node root, Node leaf, int oldIndex, int newIndex, Func<bool> current, Action<LiveSortingStep> stage)
     {
         if (!current())
         {
             return false;
         }
 
-        var oldIndex = tokens.IndexOf(token);
-        var newIndex = desired.IndexOf(token);
         if (oldIndex == newIndex)
         {
             return true;
@@ -381,8 +296,6 @@ internal sealed partial class CollectionViewGrouping
         var moved = leaf.Entries[oldIndex];
         leaf.Entries.RemoveAt(oldIndex);
         leaf.Entries.Insert(newIndex, moved);
-        tokens.RemoveAt(oldIndex);
-        tokens.Insert(newIndex, token);
         stage(new(oldFlatIndex, newFlatIndex, false));
         if (!current())
         {
@@ -402,14 +315,17 @@ internal sealed partial class CollectionViewGrouping
     /// <summary>Collects retained leaf memberships without invoking application code.</summary>
     /// <param name="node">The retained subtree.</param>
     /// <param name="identity">The dirty source occurrence identity.</param>
-    /// <param name="leaves">Receives each affected leaf once.</param>
+    /// <param name="leaves">Receives each retained native parent-group membership.</param>
     private static void CollectLiveSortLeaves(Node node, long identity, List<Node> leaves)
     {
         if (node.Description is null)
         {
-            if (node.Entries.Exists(entry => entry.Identity == identity))
+            foreach (var entry in node.Entries)
             {
-                leaves.Add(node);
+                if (entry.Identity == identity)
+                {
+                    leaves.Add(node);
+                }
             }
 
             return;
@@ -439,7 +355,7 @@ internal sealed partial class CollectionViewGrouping
             ref var children = ref CollectionsMarshal.GetValueRefOrAddDefault(overlays, parent, out _);
             children ??= new(parent.Children);
 
-            var insertion = FindLiveGroupInsertion(parent, child, children, positions, plan.Entry.Identity, culture, proposed);
+            var insertion = FindLiveGroupInsertion(parent, child, children, positions, plan, culture, proposed);
             children.Insert(insertion, child);
             _ = proposed.Add(child);
             placements.Add((parent, child, insertion));
@@ -453,11 +369,11 @@ internal sealed partial class CollectionViewGrouping
     /// <param name="child">The detached child.</param>
     /// <param name="children">The proposed child ordering.</param>
     /// <param name="positions">The accepted occurrence positions.</param>
-    /// <param name="identity">The inserted occurrence identity.</param>
+    /// <param name="plan">The inserted occurrence and optional native source comparison.</param>
     /// <param name="culture">The ordering culture.</param>
     /// <param name="proposed">Groups created for this occurrence in discovery order.</param>
     /// <returns>The prepared result, or whether publication can continue.</returns>
-    private static int FindLiveGroupInsertion(Node parent, Node child, List<Node> children, Dictionary<long, int> positions, long identity, CultureInfo culture, HashSet<Node> proposed)
+    private static int FindLiveGroupInsertion(Node parent, Node child, List<Node> children, Dictionary<long, int> positions, LiveGroupingPlan plan, CultureInfo culture, HashSet<Node> proposed)
     {
         var description = parent.Description;
         if (description.CustomSort is not null || description.ShouldSerializeSortDescriptions())
@@ -473,7 +389,9 @@ internal sealed partial class CollectionViewGrouping
             return children.Count;
         }
 
-        return FindLiveSeedInsertion(children, positions, identity, proposed);
+        return plan.SourceComparison is { } comparison
+            ? FindSourceSeedInsertion(children, plan.Entry, comparison, proposed)
+            : FindLiveSeedInsertion(children, positions, plan.Entry.Identity, proposed);
     }
 
     /// <summary>Orders newly discovered groups using their source occurrence seeds.</summary>
@@ -641,11 +559,16 @@ internal sealed partial class CollectionViewGrouping
     /// <summary>Finds an insertion boundary using accepted occurrence positions only.</summary>
     /// <param name="leaf">The destination leaf.</param>
     /// <param name="positions">The accepted occurrence positions.</param>
-    /// <param name="identity">The inserted source identity.</param>
+    /// <param name="plan">The inserted occurrence and optional native source comparison.</param>
     /// <returns>The leaf insertion boundary.</returns>
-    private static int FindLiveLeafInsertion(Node leaf, Dictionary<long, int> positions, long identity)
+    private static int FindLiveLeafInsertion(Node leaf, Dictionary<long, int> positions, LiveGroupingPlan plan)
     {
-        var position = positions.GetValueOrDefault(identity, int.MaxValue);
+        if (plan.SourceComparison is { } comparison)
+        {
+            return FindSourceLeafInsertion(leaf, plan.Entry, comparison);
+        }
+
+        var position = positions.GetValueOrDefault(plan.Entry.Identity, int.MaxValue);
         var index = 0;
         while (index < leaf.Entries.Count && positions.GetValueOrDefault(leaf.Entries[index].Identity, int.MaxValue) <= position)
         {
@@ -774,14 +697,14 @@ internal sealed partial class CollectionViewGrouping
         var plan = context.Plan;
         Dictionary<Node, List<object>> slots = [];
         PrepareLiveSlots(plan, slots);
-        if (!AttachLiveGroups(context, placements))
+        if (plan.SourceComparison is null && !AttachLiveGroups(context, placements))
         {
             return false;
         }
 
         foreach (var change in plan.Changes)
         {
-            if (!ApplyLiveMembership(context, change, positions, slots))
+            if (!AttachSourceMembershipGroups(context, change, placements) || !ApplyLiveMembership(context, change, positions, slots))
             {
                 return false;
             }
@@ -847,7 +770,7 @@ internal sealed partial class CollectionViewGrouping
     {
         var leaf = (Node)change.Path.LeafToken;
         var tokens = GetLiveSlots(slots, leaf);
-        var leafIndex = change.IsAddition ? FindLiveLeafInsertion(leaf, positions, context.Plan.Entry.Identity) : tokens.IndexOf(change.Path.AppearanceToken);
+        var leafIndex = change.IsAddition ? FindLiveLeafInsertion(leaf, positions, context.Plan) : tokens.IndexOf(change.Path.AppearanceToken);
         if (leafIndex < 0)
         {
             return false;
@@ -1101,7 +1024,11 @@ internal sealed partial class CollectionViewGrouping
         IReadOnlyList<LiveMembershipPath> Desired,
         IReadOnlyList<LiveMembershipChange> Changes,
         IReadOnlyList<LiveGroupPlacement> NewNodes,
-        IReadOnlyCollection<GroupDescription> NewDescriptions);
+        IReadOnlyCollection<GroupDescription> NewDescriptions)
+    {
+        /// <summary>Gets the native sorted source insertion comparison, independently of accepted tree rank.</summary>
+        internal Comparison<CollectionViewProjection.Entry> SourceComparison { get; init; }
+    }
 
     /// <summary>Describes one appearance addition or removal.</summary>
     /// <param name="IsAddition">Whether the appearance is added.</param>

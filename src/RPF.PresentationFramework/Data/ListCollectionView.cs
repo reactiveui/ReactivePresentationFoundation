@@ -958,6 +958,7 @@ public partial class ListCollectionView : CollectionView, IComparer, IEditableCo
     private ConstructorInfo ResolveItemConstructor()
     {
         var itemType = ResolveItemType();
+        _isItemConstructorValid |= itemType is not null;
         return itemType?.GetConstructor(Type.EmptyTypes);
     }
 

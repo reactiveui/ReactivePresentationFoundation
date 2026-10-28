@@ -169,11 +169,19 @@ public partial class ListCollectionView
         backbone.Insert(newIndex, entry);
         state.Tree?.Move(oldIndex, newIndex);
         CollectionViewProjection.Entry publication = new(entry.Identity, item);
-        _ = _grouping.ApplyLiveSorting(
+        var currency = new SourceGroupReplacementCurrency(this);
+        if (!_grouping.ApplyLiveSorting(
             entry,
             backbone,
+            oldIndex,
+            newIndex,
             state.IsPublicationCurrent,
-            step => PublishLiveGroupSortStage(publication, step));
+            step => PublishLiveGroupSortStage(publication, step)))
+        {
+            return;
+        }
+
+        CompleteGroupedReplacementCurrency(state, currency);
     }
 
     /// <summary>Admits a source-moved occurrence whose filter membership changed to accepted.</summary>
@@ -204,7 +212,8 @@ public partial class ListCollectionView
     /// <param name="state">The comparison-complete source move state.</param>
     /// <param name="entry">The newly accepted source occurrence.</param>
     /// <param name="boundary">Its accepted native insertion rank.</param>
-    private void PublishGroupedSourceMoveAdmission(SortedSourceMoveState state, CollectionViewProjection.Entry entry, int boundary)
+    /// <param name="useSortedComparison">Whether native source admission orders equal keys using the active comparer.</param>
+    private void PublishGroupedSourceMoveAdmission(SortedSourceMoveState state, CollectionViewProjection.Entry entry, int boundary, bool useSortedComparison = false)
     {
         var backbone = new List<CollectionViewProjection.Entry>(state.Accepted);
         backbone.Insert(boundary, entry);
@@ -214,6 +223,11 @@ public partial class ListCollectionView
         if (plan is null || !state.IsPublicationCurrent() || !_grouping.IsLivePlanCurrent(plan))
         {
             return;
+        }
+
+        if (useSortedComparison)
+        {
+            plan = plan with { SourceComparison = state.CompareSourceGroupEntries };
         }
 
         var publication = new LiveGroupPublication();
@@ -312,6 +326,21 @@ public partial class ListCollectionView
 
             var comparison = equal ? 0 : _view.Compare(left.Item, right.Item);
             return IsCurrent() ? comparison : throw Interruption;
+        }
+
+        /// <summary>Guards native sorted group insertion while allowing newly queued live property debt.</summary>
+        /// <param name="left">The admitted occurrence.</param>
+        /// <param name="right">The reached existing group seed or leaf occurrence.</param>
+        /// <returns>The native sorted comparison.</returns>
+        internal int CompareSourceGroupEntries(CollectionViewProjection.Entry left, CollectionViewProjection.Entry right)
+        {
+            if (!IsPublicationCurrent())
+            {
+                throw Interruption;
+            }
+
+            var comparison = _view.Compare(left.Item, right.Item);
+            return IsPublicationCurrent() ? comparison : throw Interruption;
         }
     }
 }
