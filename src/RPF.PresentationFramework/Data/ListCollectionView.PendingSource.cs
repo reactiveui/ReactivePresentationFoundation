@@ -87,7 +87,7 @@ public partial class ListCollectionView
     /// <returns>The original source occurrence, or null for another notification.</returns>
     private PendingSourceMutation? CaptureRetiredPendingRemoval(NotifyCollectionChangedEventArgs args)
     {
-        return _pendingSourceAppearance is null || args.Action != NotifyCollectionChangedAction.Remove
+        return (_pendingSourceAppearance is null && _pendingCompletion?.Ending != true) || args.Action != NotifyCollectionChangedAction.Remove
             || args.OldItems?.Count != 1 || args.OldStartingIndex < 0 || args.OldStartingIndex >= _projection.SourceEntries.Count
             ? null
             : new(_projection.SourceEntries[args.OldStartingIndex], false, false, args.OldStartingIndex);
@@ -116,9 +116,8 @@ public partial class ListCollectionView
     /// <returns>Whether this mutation was handled.</returns>
     private bool TryPublishPendingSourceMutation(NotifyCollectionChangedEventArgs args, long version, PendingSourceMutation? mutation)
     {
-        if (_pendingCompletion?.Ending == true && mutation is not null && args.Action == NotifyCollectionChangedAction.Add)
+        if (_pendingCompletion?.Ending == true && mutation is not null && TryPublishPendingCompletionSourceChange(args, version, mutation))
         {
-            PublishPendingCompletionAddition(args, mutation.IsSpecialAddition);
             return true;
         }
 

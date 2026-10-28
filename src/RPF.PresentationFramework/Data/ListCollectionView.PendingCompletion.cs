@@ -354,11 +354,120 @@ public partial class ListCollectionView
         PublishPendingCompletionAddChange(entry.Item, index, oldCount);
     }
 
+    /// <summary>Publishes nested source changes while an outer retired transaction is ending.</summary>
+    /// <param name="args">The nested source notification.</param>
+    /// <param name="version">Its accepted source generation.</param>
+    /// <param name="mutation">The source context captured before acceptance.</param>
+    /// <returns>Whether callback publication handled the notification.</returns>
+    private bool TryPublishPendingCompletionSourceChange(NotifyCollectionChangedEventArgs args, long version, PendingSourceMutation mutation)
+    {
+        if (args.Action == NotifyCollectionChangedAction.Add)
+        {
+            PublishPendingCompletionAddition(args, mutation.IsSpecialAddition);
+            return true;
+        }
+
+        if (args.Action != NotifyCollectionChangedAction.Remove)
+        {
+            return false;
+        }
+
+        PublishPendingCompletionRemoval(args, new(this, version), mutation.Previous);
+        return true;
+    }
+
+    /// <summary>Removes only an admitted callback source occurrence, preserving unadmitted source payloads.</summary>
+    /// <param name="args">The source removal.</param>
+    /// <param name="state">The guarded accepted list.</param>
+    /// <param name="previous">The original source payload.</param>
+    private void PublishPendingCompletionRemoval(NotifyCollectionChangedEventArgs args, SortedSourceMoveState state, CollectionViewProjection.Entry previous)
+    {
+        var oldIndex = FindSortedSourceOccurrence(state, previous.Item);
+        if (oldIndex < 0)
+        {
+            return;
+        }
+
+        if (Groups is null)
+        {
+            var index = oldIndex + LiveSortOffset;
+            var oldCount = _viewEntries.Count;
+            var next = new List<CollectionViewProjection.Entry>(_viewEntries);
+            next.RemoveAt(index);
+            InstallPendingEntries(next);
+            PublishPendingCompletionRemoveChange(args.OldItems![0], index, oldCount);
+            return;
+        }
+
+        var entry = state.Accepted[oldIndex];
+        var backbone = new List<CollectionViewProjection.Entry>(state.Accepted);
+        backbone.RemoveAt(oldIndex);
+        _grouping.AcceptSourceBackbone(backbone);
+        var plan = _grouping.PrepareSourceRemoval(entry, state.IsPublicationCurrent);
+        if (plan is null)
+        {
+            return;
+        }
+
+        var publication = new LiveGroupPublication();
+        _ = _grouping.ApplyLiveGrouping(
+            plan,
+            backbone,
+            Culture,
+            state.IsPublicationCurrent,
+            step => PublishPendingCompletionGroupStage(entry, step, publication),
+            backbone);
+    }
+
+    /// <summary>Raises native callback removal and deferred deleted-current currency notifications.</summary>
+    /// <param name="item">The removed payload.</param>
+    /// <param name="index">The old flat rank.</param>
+    /// <param name="oldCount">The count before removal.</param>
+    private void PublishPendingCompletionRemoveChange(object? item, int index, int oldCount)
+    {
+        var currency = new PendingCompletionCurrency(this);
+        var removedCurrent = index == CurrentPosition;
+        if (index < CurrentPosition)
+        {
+            SetPendingCompletionNumericCurrent(CurrentItem, CurrentPosition - 1);
+        }
+
+        OnCollectionChanged(new(NotifyCollectionChangedAction.Remove, item, index));
+        OnPropertyChanged(new(nameof(Count)));
+        if ((oldCount == 0) != (_viewEntries.Count == 0))
+        {
+            OnPropertyChanged(new(nameof(IsEmpty)));
+        }
+
+        if (removedCurrent)
+        {
+            RepairPendingDeletedCurrency(index, _projection.Version);
+        }
+
+        PublishPendingCompletionCurrency(currency);
+    }
+
+    /// <summary>Retains native in-view flags for a non-null stale current item after numeric shifting.</summary>
+    /// <param name="item">The retained current payload.</param>
+    /// <param name="position">The shifted numeric rank.</param>
+    private void SetPendingCompletionNumericCurrent(object? item, int position)
+    {
+        // Native SetCurrent treats any non-null payload as in-view even when its
+        // stale numeric position equals the local-list count.
+        var currencyCount = item is null ? _viewEntries.Count : Math.Max(_viewEntries.Count, position + 1);
+        SetCurrent(item, position, currencyCount);
+    }
+
     /// <summary>Validates a callback source addition after constructor-capability callbacks have run.</summary>
     /// <param name="args">The addition whose original source coordinate remains authoritative.</param>
     private void ValidatePendingCompletionAddition(NotifyCollectionChangedEventArgs args)
     {
         var index = args.NewStartingIndex;
+        if (index == _projection.SourceEntries.Count)
+        {
+            _ = _projection.SourceEntries[index];
+        }
+
         if (index >= 0 && index < _projection.SourceEntries.Count && ItemsEqual(args.NewItems![0], _projection.SourceEntries[index].Item))
         {
             return;
@@ -585,15 +694,58 @@ public partial class ListCollectionView
         {
             var entries = _grouping.GetLiveEntries();
             publication.OldCount = _viewEntries.Count;
-            entries.Insert(step.FlatIndex, entry);
+            publication.Index = step.FlatIndex + PendingCompletionLeadingSpecialCount();
+            if (step.Change.IsAddition)
+            {
+                entries.Insert(step.FlatIndex, entry);
+            }
+            else
+            {
+                entries.RemoveAt(step.FlatIndex);
+            }
+
             _grouping.DecorateRetiredPendingEntries(entries, _viewEntries);
-            publication.Index = entries.FindIndex(candidate => candidate.Identity == entry.Identity);
+            if (step.Change.IsAddition)
+            {
+                publication.Index = entries.FindIndex(candidate => candidate.Identity == entry.Identity);
+            }
+
             InstallPendingEntries(entries);
         }
         else if (step.Stage == CollectionViewGrouping.LiveGroupingStage.Completed)
         {
-            PublishPendingCompletionAddChange(entry.Item, publication.Index, publication.OldCount);
+            if (step.Change.IsAddition)
+            {
+                PublishPendingCompletionAddChange(entry.Item, publication.Index, publication.OldCount);
+            }
+            else
+            {
+                PublishPendingCompletionRemoveChange(entry.Item, publication.Index, publication.OldCount);
+            }
         }
+    }
+
+    /// <summary>Counts physically retained leading specials during transaction-end callbacks.</summary>
+    /// <returns>The leading non-group root population.</returns>
+    private int PendingCompletionLeadingSpecialCount()
+    {
+        if (NewItemPlaceholderPosition != NewItemPlaceholderPosition.AtBeginning)
+        {
+            return 0;
+        }
+
+        var count = 0;
+        foreach (var item in _grouping.Groups)
+        {
+            if (item is CollectionViewGroup)
+            {
+                break;
+            }
+
+            count++;
+        }
+
+        return count;
     }
 
     /// <summary>Switches the native ungrouped enumeration to ended-transaction mode before property callbacks.</summary>
