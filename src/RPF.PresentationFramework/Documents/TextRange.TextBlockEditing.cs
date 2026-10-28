@@ -28,6 +28,18 @@ public partial class TextRange
     private bool TryReplaceTextBlockRange(string text)
     {
         var container = _start.Container;
+        if (container.TextBlock is { } host && host.Inlines.Count == 0)
+        {
+            if (text.Length != 0)
+            {
+                var created = new Run();
+                host.Inlines.Add(created);
+                ReplaceTextBlockRun(container, created, 0, 0, text);
+            }
+
+            return true;
+        }
+
         if (container.TextBlock is null || Start.Parent is not Run run || !ReferenceEquals(run, End.Parent))
         {
             return false;
