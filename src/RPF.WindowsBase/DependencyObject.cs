@@ -952,7 +952,7 @@ public partial class DependencyObject : DispatcherObject
             return;
         }
 
-        throw new ArgumentException("The value fails dependency-property validation.", nameof(value));
+        throw new ArgumentException("The value fails dependency-property validation.");
     }
 
     /// <summary>Rejects mutable foreign-thread children before changing any layer.</summary>
