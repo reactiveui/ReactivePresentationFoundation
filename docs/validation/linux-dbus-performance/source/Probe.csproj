@@ -8,7 +8,7 @@
  <ItemGroup>
   <Compile Include="Lifetime.cs"/><Compile Include="Program.cs"/><Compile Include="../Shared/PrivateBus.cs"/>
   <Reference Include="RPF.Linux.DBus"><HintPath>$(TransportPath)</HintPath><Private>true</Private></Reference>
-  <PackageReference Include="Tmds.DBus.Protocol" Version="0.95.1"/>
+  <PackageReference Include="Tmds.DBus.Protocol" Version="0.95.2"/>
  </ItemGroup>
  <Target Name="RequireTransport" BeforeTargets="ResolveReferences">
   <Error Condition="'$(TransportPath)' == ''" Text="Pass exact frozen RPF transport implementation path."/>
