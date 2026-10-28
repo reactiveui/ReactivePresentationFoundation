@@ -1,6 +1,7 @@
 {
   "version": 1,
   "nextReady": [
+    "github-central-task-locking",
     "binding-source-transfer-dirty-phases",
     "freezable-frozen-current-binding",
     "framework-language-api-metadata",
@@ -8,21 +9,7 @@
   ],
   "coordination": {
     "version": 1,
-    "claims": {
-      "github-central-task-locking": {
-        "owner": "codex-parallel-20261028",
-        "expiresUtc": "2026-10-28T23:19:17.2723980\u002B00:00",
-        "scopes": [
-          "tools/AgentWork.cs",
-          "tools/RPF.BuildTools/AgentWork",
-          "tests/RPF.Sdk.Tests/AgentWork",
-          "tests/RPF.BuildTools.Tests/AgentWork",
-          ".agents/README.md",
-          "AGENTS.md"
-        ],
-        "tokenHash": "8AE05230869BD0A2C24CF2975EE458436D1950AC44066B2728322D441BD419C2"
-      }
-    },
+    "claims": {},
     "completed": {
       "tmds-dbus-protocol-0952": {
         "commit": "65131a4ae0feb73361fc5025eb767349b2424bf1",
@@ -190,6 +177,13 @@
         "command": "checkpoint",
         "baseCommit": "0e1ea323020ba6b278a5dd2c6fe7cdeb5411d918",
         "validUntilUtc": "2026-10-28T23:19:17.2723980\u002B00:00"
+      },
+      "c65e184e0e59450b91dd759dc66d02ab": {
+        "id": "github-central-task-locking",
+        "owner": "codex-parallel-20261028",
+        "command": "release",
+        "baseCommit": "3ce0755cb7eb2388bfe15734290f076c21ef8e34",
+        "validUntilUtc": "2026-10-28T23:19:17.2723980\u002B00:00"
       }
     }
   },
@@ -221,7 +215,7 @@
     {
       "id": "github-central-task-locking",
       "priority": 1,
-      "status": "in-progress",
+      "status": "ready",
       "title": "Make GitHub work-items queue the cross-clone task locking authority",
       "source": "User request 2026-10-28: lock tasks in .agents/work-items.json on GitHub before starting work",
       "dependsOn": [],
@@ -238,18 +232,7 @@
         "Preserve task and completion history, private capabilities, user changes, and GitHub reservations through failures and competing writes.",
         "TUnit contention and failure tests exercise separate clones and a shared Git remote; document migration and limitations."
       ],
-      "claim": {
-        "owner": "codex-parallel-20261028",
-        "expiresUtc": "2026-10-28T23:19:17.2723980\u002B00:00",
-        "scopes": [
-          "tools/AgentWork.cs",
-          "tools/RPF.BuildTools/AgentWork",
-          "tests/RPF.Sdk.Tests/AgentWork",
-          "tests/RPF.BuildTools.Tests/AgentWork",
-          ".agents/README.md",
-          "AGENTS.md"
-        ]
-      },
+      "claim": null,
       "lastCheckpoint": {
         "commit": "eddead5348c41df5d0772b042244363b1e9201d6",
         "summary": "Partitioned the oversized parity queue into independent ready tasks and documented narrow scopes.",
