@@ -64,8 +64,13 @@ public partial class TextRange
         }
 
         var paragraph = Start.Paragraph!;
-        var wholeParagraph = Start.CompareTo(paragraph.ContentStart) == 0
-            && End.CompareTo(paragraph.ContentEnd) == 0;
+
+        // Selection construction moves paragraph edges through formatting tags to
+        // insertion positions. Compare the same normalized symbol boundaries so
+        // full selections still retain their native paragraph and final Run.
+        var (paragraphStart, paragraphEnd) = NormalizeEndpoints(paragraph.ContentStart, paragraph.ContentEnd);
+        var wholeParagraph = Start.CompareTo(paragraphStart) == 0
+            && End.CompareTo(paragraphEnd) == 0;
         if (PreserveUnchangedSelection(text, paragraph, wholeParagraph))
         {
             unchanged = true;

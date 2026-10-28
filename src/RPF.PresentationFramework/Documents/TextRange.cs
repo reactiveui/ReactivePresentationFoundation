@@ -136,7 +136,7 @@ public partial class TextRange
         return ReadSelectedProperty(formattingProperty);
     }
 
-    /// <summary>Normalizes text units when both boundaries belong to the same run.</summary>
+    /// <summary>Normalizes text units and inline edges within a single paragraph.</summary>
     /// <param name="position1">The first supplied boundary.</param>
     /// <param name="position2">The second supplied boundary.</param>
     /// <returns>The ordered selection boundaries.</returns>
@@ -145,7 +145,8 @@ public partial class TextRange
         var comparison = position1.CompareTo(position2);
         var start = comparison <= 0 ? position1 : position2;
         var end = comparison <= 0 ? position2 : position1;
-        if (start.Parent is not Run run || !ReferenceEquals(run, end.Parent))
+        var paragraph = start.Paragraph;
+        if (paragraph is null || !ReferenceEquals(paragraph, end.Paragraph))
         {
             return (start, end);
         }
@@ -154,19 +155,44 @@ public partial class TextRange
         {
             // The first argument controls caret gravity, including when two
             // pointers at the same symbol have different logical directions.
-            if (!start.IsAtInsertionPosition)
-            {
-                start = start.GetInsertionPosition(start.LogicalDirection);
-            }
-
+            start = NormalizeCaret(start, paragraph);
             return (start, start);
         }
 
-        start = start.GetInsertionPosition(LogicalDirection.Forward);
-        end = end.GetInsertionPosition(LogicalDirection.Backward);
+        return NormalizeNonemptyEndpoints(start, end, paragraph);
+    }
+
+    /// <summary>Normalizes an empty selection without crossing its paragraph.</summary>
+    /// <param name="position">The supplied caret and its gravity.</param>
+    /// <param name="paragraph">The containing paragraph.</param>
+    /// <returns>The normalized caret.</returns>
+    private static TextPointer NormalizeCaret(TextPointer position, Paragraph paragraph)
+    {
+        // A legal insertion boundary may still have a formatting-equivalent
+        // position in the direction of gravity across adjoining Run/Span tags.
+        var caret = position.GetInsertionPosition(position.LogicalDirection);
+        return caret.CompareTo(position) != 0 && ReferenceEquals(paragraph, caret.Paragraph) ? caret : position;
+    }
+
+    /// <summary>Normalizes an ordered selection and applies native segment gravity.</summary>
+    /// <param name="start">The ordered starting boundary.</param>
+    /// <param name="end">The ordered ending boundary.</param>
+    /// <param name="paragraph">The shared containing paragraph.</param>
+    /// <returns>The normalized selection boundaries.</returns>
+    private static (TextPointer Start, TextPointer End) NormalizeNonemptyEndpoints(TextPointer start, TextPointer end, Paragraph paragraph)
+    {
+        var normalizedStart = start.GetInsertionPosition(LogicalDirection.Forward);
+        var normalizedEnd = end.GetInsertionPosition(LogicalDirection.Backward);
+        if (!ReferenceEquals(paragraph, normalizedStart.Paragraph) || !ReferenceEquals(paragraph, normalizedEnd.Paragraph))
+        {
+            return (start, end);
+        }
+
+        start = normalizedStart;
+        end = normalizedEnd;
         if (start.CompareTo(end) >= 0)
         {
-            // A selection wholly within one text unit collapses toward the
+            // A selection wholly within one text unit or inline edge collapses toward the
             // original ordered start's gravity, as native TextRange does.
             if (start.LogicalDirection == LogicalDirection.Backward)
             {
