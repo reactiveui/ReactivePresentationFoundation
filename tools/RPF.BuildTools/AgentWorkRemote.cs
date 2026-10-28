@@ -197,7 +197,8 @@ internal sealed class AgentWorkRemote(string root, string shared, string remote,
         var originalArguments = new JsonArray();
         foreach (var argument in arguments)
         {
-            originalArguments.Add(argument);
+            JsonNode? value = JsonValue.Create(argument, AgentWorkJsonContext.Default.String);
+            originalArguments.Add(value);
         }
 
         var proposal = new JsonObject { [OperationKey] = operation, [ArgumentsKey] = originalArguments, [ResultKey] = result.DeepClone(), [RecordKey] = record, [QueueKey] = queue };
