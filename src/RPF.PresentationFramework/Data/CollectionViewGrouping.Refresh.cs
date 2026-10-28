@@ -121,6 +121,31 @@ internal sealed partial class CollectionViewGrouping
         return entries;
     }
 
+    /// <summary>Removes native first-equal appearances from the callback-visible partial hierarchy.</summary>
+    /// <param name="item">The removed source payload.</param>
+    /// <param name="culture">The converter culture.</param>
+    /// <param name="stage">Synchronizes flat membership before group notifications.</param>
+    /// <param name="completed">Publishes each reached native view removal.</param>
+    internal void RemoveStreamingEntry(object item, CultureInfo culture, Action stage, Action<int, int> completed)
+    {
+        if (RemoveStreamingPaths(_root, item, 0, new(culture, stage, completed)))
+        {
+            return;
+        }
+
+        RemoveStreamingExhaustively(_root, item, new(culture, stage, completed));
+    }
+
+    /// <summary>Translates a source move within each reached currently published leaf.</summary>
+    /// <param name="item">The moved source payload.</param>
+    /// <param name="oldIndex">Its original source coordinate.</param>
+    /// <param name="newIndex">Its destination source coordinate.</param>
+    /// <param name="culture">The converter culture.</param>
+    /// <param name="stage">Synchronizes flat membership before group notifications.</param>
+    /// <param name="completed">Publishes each reached native view move.</param>
+    internal void MoveStreamingEntry(object item, int oldIndex, int newIndex, CultureInfo culture, Action stage, Action<int, int> completed) =>
+        MoveStreamingPaths(_root, item, (oldIndex, newIndex), 0, new(culture, stage, completed));
+
     /// <summary>Counts declared preceding child populations on one retained parent.</summary>
     /// <param name="parent">The retained parent.</param>
     /// <param name="target">The reached child.</param>
@@ -192,6 +217,270 @@ internal sealed partial class CollectionViewGrouping
         return null;
     }
 
+    /// <summary>Finds the first equal direct leaf without assuming source occurrence ownership.</summary>
+    /// <param name="node">The reached current or detached group.</param>
+    /// <param name="item">The requested payload.</param>
+    /// <returns>The direct leaf coordinate, or minus one.</returns>
+    private static int FindStreamingItem(Node node, object item)
+    {
+        for (var index = 0; index < node.Entries.Count; index++)
+        {
+            if (ReferenceEquals(node.Entries[index].Item, item) || Equals(node.Entries[index].Item, item))
+            {
+                return index;
+            }
+        }
+
+        return -1;
+    }
+
+    /// <summary>Records the native zero-count transition through its removal-only collector.</summary>
+    /// <param name="groups">The native collector, absent when an increment crosses zero.</param>
+    /// <param name="node">The group whose declared count reached zero.</param>
+    private static void RecordStreamingEmptyGroup(List<Node> groups, Node node) => groups.Add(node);
+
+    /// <summary>Changes native ancestor counts before publishing any structural removal.</summary>
+    /// <param name="node">The reached direct leaf group.</param>
+    /// <param name="delta">The native leaf count increment.</param>
+    /// <param name="stage">Synchronizes membership before empty-group notifications.</param>
+    private void ChangeStreamingCounts(Node node, int delta, Action stage)
+    {
+        // Native ChangeCounts allocates its empty-group collector only for removal.
+        // A reentrant removal can leave negative counts; a later increment to zero
+        // reaches that absent collector and preserves the native exception timing.
+        List<Node> emptyGroups = delta < 0 ? [] : null;
+        for (var ancestor = node; ancestor is not null; ancestor = ancestor.Parent)
+        {
+            ancestor.ItemCount += delta;
+            ancestor.Group.SetItemCount(ancestor.ItemCount);
+            if (ancestor.ItemCount == 0)
+            {
+                RecordStreamingEmptyGroup(emptyGroups, ancestor);
+            }
+        }
+
+        if (emptyGroups is null)
+        {
+            return;
+        }
+
+        foreach (var empty in emptyGroups)
+        {
+            RemoveStreamingEmptyGroup(empty, stage);
+        }
+    }
+
+    /// <summary>Clears a newly empty implicit group before removing its published parent slot.</summary>
+    /// <param name="node">The empty group selected after all ancestor counts changed.</param>
+    /// <param name="stage">Synchronizes actual flat membership.</param>
+    private void RemoveStreamingEmptyGroup(Node node, Action stage)
+    {
+        var parent = node.Parent;
+        if (parent is null || node.IsExplicit)
+        {
+            return;
+        }
+
+        var index = parent.Children.IndexOf(node);
+        if (index < 0)
+        {
+            return;
+        }
+
+        ClearStreamingNode(node, stage);
+        _ = parent.StreamingTargets.RemoveAll(target => target.TryGetTarget(out var child) && ReferenceEquals(child, node));
+        parent.Children.RemoveAt(index);
+        if (ReferenceEquals(parent, _root))
+        {
+            var slot = _streamRootSlots.IndexOf(node);
+            _streamRootSlots.RemoveAt(slot);
+            stage();
+            _groups.RemoveAt(slot);
+            return;
+        }
+
+        stage();
+        parent.Group.RemoveItemAt(index);
+    }
+
+    /// <summary>Removes a reached direct first-equal slot, retaining native count and callback order.</summary>
+    /// <param name="node">The current direct group.</param>
+    /// <param name="item">The removed source payload.</param>
+    /// <param name="mutation">The current source publication callbacks.</param>
+    /// <returns>Whether an equal appearance was present.</returns>
+    private bool RemoveStreamingLeaf(Node node, object item, StreamingMutation mutation)
+    {
+        var local = FindStreamingItem(node, item);
+        if (local < 0)
+        {
+            return false;
+        }
+
+        var entry = node.Entries[local];
+        var slot = _streamRootSlots.IndexOf(entry);
+        var index = ReferenceEquals(node, _root) ? CountStreamingSlotsBefore(slot) : FindStreamingLeafOffset(node, local);
+        var oldCount = _root.ItemCount;
+        ChangeStreamingCounts(node, -1, mutation.Stage);
+        if (node.Entries.Count != 0)
+        {
+            node.Entries.RemoveAt(local);
+            if (ReferenceEquals(node, _root))
+            {
+                _streamRootSlots.RemoveAt(slot);
+                mutation.Stage();
+                _groups.RemoveAt(slot);
+            }
+            else
+            {
+                mutation.Stage();
+                node.Group.RemoveItemAt(local);
+            }
+        }
+
+        mutation.Completed(oldCount, index);
+        return true;
+    }
+
+    /// <summary>Searches still-published old groups when cleared descriptions cannot locate the removed item.</summary>
+    /// <param name="node">The reached current group.</param>
+    /// <param name="item">The missing source payload.</param>
+    /// <param name="mutation">The current source publication callbacks.</param>
+    private void RemoveStreamingExhaustively(Node node, object item, StreamingMutation mutation)
+    {
+        if (RemoveStreamingLeaf(node, item, mutation))
+        {
+            return;
+        }
+
+        for (var index = node.Children.Count - 1; index >= 0; index--)
+        {
+            RemoveStreamingExhaustively(node.Children[index], item, mutation);
+        }
+    }
+
+    /// <summary>Resolves native removal membership names against each current description.</summary>
+    /// <param name="node">The reached current group.</param>
+    /// <param name="item">The removed payload.</param>
+    /// <param name="level">The current grouping depth.</param>
+    /// <param name="mutation">The current source publication callbacks.</param>
+    /// <returns>Whether every requested membership contained the payload.</returns>
+    private bool RemoveStreamingPaths(Node node, object item, int level, StreamingMutation mutation)
+    {
+        if (node.Description is null)
+        {
+            return RemoveStreamingLeaf(node, item, mutation);
+        }
+
+        var name = node.Description.GroupNameFromItem(item, level, mutation.Culture);
+        var found = true;
+        if (name is ICollection names)
+        {
+            foreach (var membership in names)
+            {
+                found &= RemoveStreamingMembership(node, item, membership, level, mutation);
+            }
+
+            return found;
+        }
+
+        return RemoveStreamingMembership(node, item, name, level, mutation);
+    }
+
+    /// <summary>Removes from a named current or retained target without creating missing groups.</summary>
+    /// <param name="node">The current parent.</param>
+    /// <param name="item">The removed payload.</param>
+    /// <param name="name">The requested group name.</param>
+    /// <param name="level">The current grouping depth.</param>
+    /// <param name="mutation">The current source publication callbacks.</param>
+    /// <returns>Whether the requested membership contained the payload.</returns>
+    private bool RemoveStreamingMembership(Node node, object item, object name, int level, StreamingMutation mutation)
+    {
+        var target = FindStreamingTarget(node, name);
+        return target is not null && RemoveStreamingPaths(target, item, level + 1, mutation);
+    }
+
+    /// <summary>Moves within the native currently reached membership paths.</summary>
+    /// <param name="node">The current group.</param>
+    /// <param name="item">The moved payload.</param>
+    /// <param name="positions">The native original and destination source coordinates.</param>
+    /// <param name="level">The current grouping depth.</param>
+    /// <param name="mutation">The current source publication callbacks.</param>
+    private void MoveStreamingPaths(Node node, object item, (int OldIndex, int NewIndex) positions, int level, StreamingMutation mutation)
+    {
+        if (node.Description is null)
+        {
+            MoveStreamingLeaf(node, positions, mutation);
+            return;
+        }
+
+        var name = node.Description.GroupNameFromItem(item, level, mutation.Culture);
+        if (name is ICollection names)
+        {
+            foreach (var membership in names)
+            {
+                MoveStreamingMembership(node, item, membership, positions, level, mutation);
+            }
+
+            return;
+        }
+
+        MoveStreamingMembership(node, item, name, positions, level, mutation);
+    }
+
+    /// <summary>Moves within one named current target.</summary>
+    /// <param name="node">The current parent.</param>
+    /// <param name="item">The moved payload.</param>
+    /// <param name="name">The requested group name.</param>
+    /// <param name="positions">The native original and destination source coordinates.</param>
+    /// <param name="level">The current grouping depth.</param>
+    /// <param name="mutation">The current source publication callbacks.</param>
+    private void MoveStreamingMembership(Node node, object item, object name, (int OldIndex, int NewIndex) positions, int level, StreamingMutation mutation)
+    {
+        var target = FindStreamingTarget(node, name);
+        if (target is null)
+        {
+            return;
+        }
+
+        MoveStreamingPaths(target, item, positions, level + 1, mutation);
+    }
+
+    /// <summary>Translates and moves native local leaf coordinates against the post-move source.</summary>
+    /// <param name="node">The reached direct group.</param>
+    /// <param name="positions">The native original and destination source coordinates.</param>
+    /// <param name="mutation">The current source publication callbacks.</param>
+    private void MoveStreamingLeaf(Node node, (int OldIndex, int NewIndex) positions, StreamingMutation mutation)
+    {
+        var local = TranslateSourceLeafMove(node, _backbone, positions.OldIndex, positions.NewIndex, static () => true);
+        if (local.OldIndex == local.NewIndex || local.OldIndex < 0)
+        {
+            return;
+        }
+
+        var oldFlat = FindStreamingLeafOffset(node, local.OldIndex);
+        var newFlat = FindStreamingLeafOffset(node, local.NewIndex);
+        var entry = node.Entries[local.OldIndex];
+        node.Entries.RemoveAt(local.OldIndex);
+        node.Entries.Insert(local.NewIndex, entry);
+        mutation.Stage();
+        node.Group.MoveItem(local.OldIndex, local.NewIndex);
+        mutation.Completed(oldFlat, newFlat);
+    }
+
+    /// <summary>Counts the native populations preceding a mixed root slot.</summary>
+    /// <param name="index">The root slot coordinate.</param>
+    /// <returns>The declared preceding leaf population.</returns>
+    private int CountStreamingSlotsBefore(int index)
+    {
+        var count = 0;
+        for (var slot = 0; slot < index; slot++)
+        {
+            count += _streamRootSlots[slot] is Node child ? child.ItemCount : 1;
+        }
+
+        return count;
+    }
+
     /// <summary>Clears count metadata before descendant callbacks, then actual old items.</summary>
     /// <param name="node">The old or nested current node.</param>
     /// <param name="stage">Synchronizes actual flat membership.</param>
@@ -199,10 +488,14 @@ internal sealed partial class CollectionViewGrouping
     {
         node.ItemCount = 0;
         node.Group.SetItemCount(0);
-        node.Description = null;
-        foreach (var child in new List<Node>(node.Children))
+        if (node.Description is not null)
         {
-            ClearStreamingNode(child, stage);
+            node.Description = null;
+            var count = node.Children.Count;
+            for (var index = 0; index < count; index++)
+            {
+                ClearStreamingNode(node.Children[index], stage);
+            }
         }
 
         node.Entries.Clear();
@@ -294,11 +587,7 @@ internal sealed partial class CollectionViewGrouping
     {
         var completed = _streamSourceCompletion;
         var oldCount = _root.ItemCount;
-        for (var ancestor = node; ancestor is not null; ancestor = ancestor.Parent)
-        {
-            ancestor.ItemCount++;
-            ancestor.Group.SetItemCount(ancestor.ItemCount);
-        }
+        ChangeStreamingCounts(node, 1, stage);
 
         node.Entries.Add(entry);
         if (ReferenceEquals(node, _root))
@@ -351,6 +640,22 @@ internal sealed partial class CollectionViewGrouping
         }
 
         return count;
+    }
+
+    /// <summary>Retains callbacks and culture for one synchronous native source operation.</summary>
+    /// <param name="culture">The converter culture.</param>
+    /// <param name="stage">Synchronizes flat membership.</param>
+    /// <param name="completed">Publishes a native view event.</param>
+    private sealed class StreamingMutation(CultureInfo culture, Action stage, Action<int, int> completed)
+    {
+        /// <summary>Gets the converter culture.</summary>
+        internal CultureInfo Culture { get; } = culture;
+
+        /// <summary>Gets the flat membership synchronization callback.</summary>
+        internal Action Stage { get; } = stage;
+
+        /// <summary>Gets the native view publication callback.</summary>
+        internal Action<int, int> Completed { get; } = completed;
     }
 }
 #nullable restore annotations
