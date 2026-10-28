@@ -93,13 +93,14 @@ public partial class TextPointer
             }
         }
 
-        var collection = position.Parent switch
+        var owner = position.Parent is Run ? position.GetEditingOwner() : position.Parent;
+        var collection = owner switch
         {
             Run run => GetBlockEditingInlines(run.Parent),
             Span span => span.Inlines,
             _ => host.Inlines,
         };
-        var insertionIndex = position.Parent is Run containingRun
+        var insertionIndex = owner is Run containingRun
             ? position.SplitBlockEditingRun(containingRun, collection)
             : position.FindEditingIndex(collection);
         LineBreak lineBreak = new();

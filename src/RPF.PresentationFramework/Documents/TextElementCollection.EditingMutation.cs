@@ -17,7 +17,9 @@ public partial class TextElementCollection<TextElementType>
     {
         if (shell is not Run after || !ReferenceEquals(original.EditingSplitChild, after))
         {
-            throw new ArgumentException("The split text positions are not in the same document.");
+            throw new ArgumentException(original.GetTextContainer().TextBlock is not null
+                ? "'start' and 'end' are not scoped by the same text element."
+                : "The split text positions are not in the same document.");
         }
 
         VerifyEditingSplitOwner(original, after);
