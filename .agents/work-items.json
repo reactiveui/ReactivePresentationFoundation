@@ -189,6 +189,7 @@
         "src/RPF.PresentationFramework/FrameworkElement.Binding.cs",
         "src/RPF.PresentationFramework/FrameworkElement.ResourceLookup.cs",
         "src/RPF.PresentationFramework/FrameworkElement.cs",
+        "src/RPF.PresentationFramework/FrameworkElement.FlowDirection.cs",
         "src/RPF.PresentationFramework/Style.cs",
         "src/RPF.PresentationFramework/FrameworkContentElement.Style.cs",
         "src/RPF.PresentationFramework/DependencyPropertyHelper.cs",
