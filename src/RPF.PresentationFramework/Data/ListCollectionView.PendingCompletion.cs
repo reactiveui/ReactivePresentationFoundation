@@ -319,10 +319,11 @@ public partial class ListCollectionView
     /// <param name="special">Whether a nested AddNew transaction created the source item.</param>
     private void PublishPendingCompletionAddition(NotifyCollectionChangedEventArgs args, long version, bool special)
     {
+        var appearance = special ? _projection.SourceEntries[args.NewStartingIndex] : null;
         OnPropertyChanged(new(nameof(CanAddNew)));
         if (special)
         {
-            PublishPendingCompletionSpecial(args, version);
+            PublishPendingCompletionSpecial(args, _projection.Version, appearance);
             return;
         }
 
@@ -384,6 +385,7 @@ public partial class ListCollectionView
         }
 
         InitializeDeferredPendingCompletionItem();
+        RetainMissingPendingCompletionAppearance(entry, args.NewStartingIndex);
         InstallPendingEntries(next);
         if (Groups is not null && !_grouping.InsertLiveSpecialRootItem(rootIndex, entry.Item!, leading, () => IsSourceVersionCurrent(version)))
         {
@@ -391,6 +393,20 @@ public partial class ListCollectionView
         }
 
         PublishPendingCompletionAddChange(entry.Item, index, oldCount);
+    }
+
+    /// <summary>Retains a newly pending item whose admitted source occurrence was cleared by callbacks.</summary>
+    /// <param name="entry">The originally admitted pending occurrence.</param>
+    /// <param name="sourceIndex">Its original source coordinate.</param>
+    private void RetainMissingPendingCompletionAppearance(CollectionViewProjection.Entry entry, int sourceIndex)
+    {
+        if (FindSourceOccurrence(entry.Identity) != int.MaxValue)
+        {
+            return;
+        }
+
+        _pendingSourceAppearance = entry;
+        _pendingRetiredSourceIndex = sourceIndex;
     }
 
     /// <summary>Publishes a nested transaction's deferred item after its source mutation is accepted.</summary>
@@ -412,6 +428,12 @@ public partial class ListCollectionView
     /// <param name="oldCount">The internal count before insertion.</param>
     private void AdjustPendingCompletionAdditionCurrency(int index, int oldCount)
     {
+        if (oldCount == 0)
+        {
+            SetCurrent(null, -1, _viewEntries.Count);
+            return;
+        }
+
         if (index > CurrentPosition)
         {
             return;
@@ -439,6 +461,11 @@ public partial class ListCollectionView
         AdjustPendingCompletionAdditionCurrency(index, oldCount);
         OnCollectionChanged(new(NotifyCollectionChangedAction.Add, item, index));
         OnPropertyChanged(new(nameof(Count)));
+        if ((oldCount == 0) != (_viewEntries.Count == 0))
+        {
+            OnPropertyChanged(new(nameof(IsEmpty)));
+        }
+
         if (_pendingCompletion?.RecoveringDeferredFailure == true)
         {
             return;
@@ -601,7 +628,12 @@ public partial class ListCollectionView
             }
         }
 
-        return leading ? 1 : _grouping.Groups.Count - 1 - trailing;
+        return (cancel, leading) switch
+        {
+            (true, _) => -1,
+            (_, true) => 1,
+            _ => _grouping.Groups.Count - 1 - trailing,
+        };
     }
 
     /// <summary>Retains outer native completion coordinates across transaction-end callback reentrancy.</summary>
