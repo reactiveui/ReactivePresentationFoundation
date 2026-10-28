@@ -4,6 +4,7 @@
 namespace RPF.Wpf.Skia.Tests;
 
 /// <summary>Verifies editable text layout and retained rendering with Skia.</summary>
+[NotInParallel]
 public sealed class TextBoxRenderingTests
 {
     /// <summary>Measures and renders multiline text with an active selection.</summary>
@@ -16,10 +17,10 @@ public sealed class TextBoxRenderingTests
         const int FontSize = 20;
         const int Interior = 5;
         var previous = TextServices.Measurer;
+        var text = new System.Windows.Controls.TextBox { Text = "Reactive\r\nWPF", FontSize = FontSize };
         try
         {
             TextServices.Measurer = new SkiaTextMeasurer();
-            var text = new System.Windows.Controls.TextBox { Text = "Reactive\r\nWPF", FontSize = FontSize };
             text.Measure(new(Width, Height));
             text.Arrange(new(0, 0, Width, Height));
             text.Select(0, text.Text.Length);
@@ -38,7 +39,14 @@ public sealed class TextBoxRenderingTests
         }
         finally
         {
-            TextServices.Measurer = previous;
+            try
+            {
+                text.UpdateLayout();
+            }
+            finally
+            {
+                TextServices.Measurer = previous;
+            }
         }
     }
 }
