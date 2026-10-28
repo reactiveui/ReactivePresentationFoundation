@@ -1,36 +1,10 @@
 namespace System.Windows.Documents
 {
 
-public abstract partial class Inline
-{
-    /// <summary>Identifies text decoration lines.</summary>
-    public new static readonly DependencyProperty TextDecorationsProperty = TextElement.TextDecorationsProperty;
-
-    /// <summary>Gets or sets text decoration lines.</summary>
-    public new TextDecorationCollection? TextDecorations
-    {
-        get => (TextDecorationCollection?)GetValue(TextDecorationsProperty);
-        set => SetValue(TextDecorationsProperty, value);
-    }
-}
-
 public partial class Hyperlink
 {
     /// <summary>Occurs when navigation is requested.</summary>
     public event Navigation.RequestNavigateEventHandler? RequestNavigate;
-}
-
-public partial class Paragraph
-{
-    /// <summary>Identifies paragraph text decoration lines.</summary>
-    public new static readonly DependencyProperty TextDecorationsProperty = Inline.TextDecorationsProperty;
-
-    /// <summary>Gets or sets paragraph text decoration lines.</summary>
-    public new TextDecorationCollection? TextDecorations
-    {
-        get => (TextDecorationCollection?)GetValue(TextDecorationsProperty);
-        set => SetValue(TextDecorationsProperty, value);
-    }
 }
 
 }
