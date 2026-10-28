@@ -267,11 +267,11 @@
         "schema/browser-base-api.cs.template"
       ],
       "lastCheckpoint": {
-        "commit": "313d4b2a13cea8a0f403bba1eb57b1f6675dddba",
-        "summary": "Match source Clear during CanAddNew callbacks in retired pending completion.",
-        "tests": "Integrated strict Release build net10/net11 zero warnings/errors, with uncommitted TextBlock Padding slice also present. Focused TUnit pending 348/348 each; 18 native WPF full trace cases 18/18 each. Integrated full suite 7191 passed, one native-dialog skip and one symbolic-link privilege failure per framework. MTP reset coverage inspected, partial branches remain.",
-        "nextActions": "Handle the 18 nested AddNew-reset continuation cases in C:/Temp/rpf-pending-canadd-review; compare transaction-property callback source mutations and retired reset reentrancy. Finish TextBlock Padding native reentrancy and UIElement validity parity, expand refresh shaping/configuration callbacks, and remaining WPF API parity. Do not infer complete WPF or AOT parity.",
-        "recordedUtc": "2026-10-28T04:10:58.2117376\u002B00:00",
+        "commit": "f4e0b654c4ead1877fb9d371528037cf6e54d1e8",
+        "summary": "Retain nested pending additions and outer completion across CanAddNew source reset.",
+        "tests": "Integrated strict Release build net10/net11 zero warnings/errors, with uncommitted TextBlock Padding also present. TUnit pending 366/366 each; native WPF nested-add-reset 18/18 each. Integrated full suite 7209 passed, one native-dialog skip and one symbolic-link privilege failure per framework. MTP coverage inspected, partial branches remain.",
+        "nextActions": "Compare deeper transaction-property callback source mutations and retired reset reentrancy. Finish TextBlock Padding native reentrancy and UIElement validity parity, expand refresh shaping/configuration callbacks and remaining WPF API parity. Do not infer complete WPF or AOT parity.",
+        "recordedUtc": "2026-10-28T04:15:45.4264808\u002B00:00",
         "owner": "codex-live346-20261027"
       }
     },
