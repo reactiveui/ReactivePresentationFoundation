@@ -13,7 +13,8 @@ public abstract partial class TextElement : FrameworkContentElement
         typeof(TextElement),
         new FrameworkPropertyMetadata(
             new FontFamily("Segoe UI"),
-            FrameworkPropertyMetadataOptions.Inherits | FrameworkPropertyMetadataOptions.AffectsMeasure | FrameworkPropertyMetadataOptions.AffectsRender));
+            FrameworkPropertyMetadataOptions.Inherits | FrameworkPropertyMetadataOptions.AffectsMeasure | FrameworkPropertyMetadataOptions.AffectsRender),
+        static value => value is FontFamily);
 
     /// <summary>Identifies the font size.</summary>
     public static readonly DependencyProperty FontSizeProperty = DependencyProperty.RegisterAttached(
@@ -23,7 +24,7 @@ public abstract partial class TextElement : FrameworkContentElement
         new FrameworkPropertyMetadata(
             DefaultFontSize,
             FrameworkPropertyMetadataOptions.Inherits | FrameworkPropertyMetadataOptions.AffectsMeasure | FrameworkPropertyMetadataOptions.AffectsRender),
-        static value => value is double size && double.IsFinite(size) && size > 0);
+        static value => value is double size && size >= MinimumFontSize && size <= MaximumFontSize);
 
     /// <summary>Identifies the font weight.</summary>
     public static readonly DependencyProperty FontWeightProperty = DependencyProperty.RegisterAttached(
@@ -80,6 +81,12 @@ public abstract partial class TextElement : FrameworkContentElement
 
     /// <summary>Defines the default font size.</summary>
     private const double DefaultFontSize = 12;
+
+    /// <summary>The smallest font size supported by native text units.</summary>
+    private const double MinimumFontSize = 1.0 / 300;
+
+    /// <summary>The largest font size accepted by native text formatting.</summary>
+    private const double MaximumFontSize = 160_000;
 
     /// <summary>Stores the supported formatting properties.</summary>
     private static readonly DependencyProperty[] FormattingProperties =

@@ -151,12 +151,14 @@ public sealed class DependencyPropertyConsumerMetadataTests
         const int wrongTypeFontSize = 23;
         const double fractionalFontSize = 0.5;
         const double positiveFontSize = 24.0;
+        const double minimumFontSize = 1.0 / 300.0;
+        const double maximumFontSize = 160000.0;
         var property = TextElement.FontSizeProperty;
         var run = new Run("validation");
         var span = new Span(run) { FontSize = inheritedFontSize };
         run.SetValue(property, localFontSize);
         foreach (var invalidValue in (object?[])
-            [null, "23", wrongTypeFontSize, double.NaN, double.PositiveInfinity, double.NegativeInfinity, 0.0, -1.0])
+            [null, "23", wrongTypeFontSize, double.NaN, double.PositiveInfinity, double.NegativeInfinity, 0.0, -1.0, double.Epsilon, double.MaxValue])
         {
             // Invoke the registered public callback as type checking can reject a write before it runs.
             await Assert.That(property.ValidateValueCallback(invalidValue!)).IsFalse();
@@ -166,7 +168,7 @@ public sealed class DependencyPropertyConsumerMetadataTests
             await Assert.That(span.FontSize).IsEqualTo(inheritedFontSize);
         }
 
-        foreach (var validValue in (double[])[double.Epsilon, fractionalFontSize, positiveFontSize, double.MaxValue])
+        foreach (var validValue in (double[])[minimumFontSize, fractionalFontSize, positiveFontSize, maximumFontSize])
         {
             await Assert.That(property.ValidateValueCallback(validValue)).IsTrue();
             run.SetValue(property, validValue);
