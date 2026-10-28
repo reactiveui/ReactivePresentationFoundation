@@ -87,7 +87,9 @@ public partial class Run : Inline
     /// <param name="offset">The first changed character.</param>
     /// <param name="removed">The removed count.</param>
     /// <param name="inserted">The inserted text.</param>
-    internal void ReplaceTextRange(int offset, int removed, string inserted)
+    /// <param name="publishRunBeforeHost">Whether a hosted deletion publishes the run before its host.</param>
+    /// <param name="preserveActivePublication">Whether a nested hosted range edit retains the active run publication.</param>
+    internal void ReplaceTextRange(int offset, int removed, string inserted, bool publishRunBeforeHost = false, bool preserveActivePublication = false)
     {
         if (removed == 0 && inserted.Length == 0)
         {
@@ -100,6 +102,8 @@ public partial class Run : Inline
         var observerPrevious = CapturePhysicalObserverPrevious(TextProperty, previous, GetPhysicalTextContent);
         var mutation = _physicalMutation;
         var document = RootDocument;
+        var deferredHost = GetDeferredTextRangeHost(publishRunBeforeHost);
+        var publishHostAfterRun = deferredHost is not null;
         _physicalMutation = new(offset, removed, inserted.Length);
         document?.BeginMutation();
         try
@@ -112,19 +116,20 @@ public partial class Run : Inline
             }
 
             _physicalText = replacement;
-            NotifyChanged();
-            if (!_isInitializingEditingShell)
+            if (publishHostAfterRun)
             {
-                var publishing = _publishingTextRange;
-                _publishingTextRange = true;
-                try
-                {
-                    PublishPhysicalCurrentValueWithHistory(TextProperty, previous, replacement, GetPhysicalTextContent, TextProperty.GetMetadata(typeof(Run)).CoerceValueCallback!, observerPrevious);
-                }
-                finally
-                {
-                    _publishingTextRange = publishing;
-                }
+                deferredHost!.Invalidate();
+            }
+            else
+            {
+                NotifyChanged();
+            }
+
+            PublishTextRangeChange(previous, replacement, observerPrevious, preserveActivePublication);
+
+            if (publishHostAfterRun)
+            {
+                NotifyChanged();
             }
         }
         finally
@@ -179,6 +184,44 @@ public partial class Run : Inline
         }
 
         failure?.Throw();
+    }
+
+    /// <summary>Finds an existing inline host whose deletion notification must follow its run.</summary>
+    /// <param name="publishRunBeforeHost">Whether the caller requested hosted deletion ordering.</param>
+    /// <returns>The hosted container, or null for ordinary publication.</returns>
+    private TextContainer? GetDeferredTextRangeHost(bool publishRunBeforeHost)
+    {
+        if (!publishRunBeforeHost)
+        {
+            return null;
+        }
+
+        var container = FindExistingDetachedTextContainer();
+        return container?.TextBlock is null ? null : container;
+    }
+
+    /// <summary>Publishes physical text while suppressing a duplicate hosted content notification.</summary>
+    /// <param name="previous">The accepted property value before editing.</param>
+    /// <param name="replacement">The newly owned physical text.</param>
+    /// <param name="observerPrevious">The previous typed observer value.</param>
+    /// <param name="preserveActivePublication">Whether a nested hosted range edit retains the active run publication.</param>
+    private void PublishTextRangeChange(DeferredCurrentValueSnapshot previous, string replacement, object? observerPrevious, bool preserveActivePublication)
+    {
+        if (_isInitializingEditingShell || (preserveActivePublication && _publishingTextRange))
+        {
+            return;
+        }
+
+        var publishing = _publishingTextRange;
+        _publishingTextRange = true;
+        try
+        {
+            PublishPhysicalCurrentValueWithHistory(TextProperty, previous, replacement, GetPhysicalTextContent, TextProperty.GetMetadata(typeof(Run)).CoerceValueCallback!, observerPrevious);
+        }
+        finally
+        {
+            _publishingTextRange = publishing;
+        }
     }
 
     /// <summary>Changes physical ownership after the effective value commits and before derived metadata callbacks.</summary>

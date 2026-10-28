@@ -78,7 +78,7 @@ public partial class TextRange
         get => ReadRangeText();
         set
         {
-            ArgumentNullException.ThrowIfNull(value);
+            ArgumentNullException.ThrowIfNull(value, _start.Container.TextBlock is null ? nameof(value) : "textData");
             ReplaceRangeText(value);
         }
     }
@@ -587,6 +587,11 @@ public partial class TextRange
     /// <param name="value">The replacement text.</param>
     private void ReplaceRangeText(string value)
     {
+        if (TryReplaceTextBlockRange(value))
+        {
+            return;
+        }
+
         var normalized = value.Replace("\r\n", "\n", StringComparison.Ordinal).Replace('\r', '\n').Replace("\n", "\r\n", StringComparison.Ordinal);
         var start = Start.Utf16Offset;
         var structuralReplacement = TryReplaceTextStructurally(normalized, out var unchanged);
