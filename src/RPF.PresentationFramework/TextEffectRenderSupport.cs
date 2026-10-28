@@ -5,7 +5,7 @@ using System.Runtime.InteropServices;
 
 namespace System.Windows.Controls;
 
-/// <summary>Shares immutable effect resources and retained drawing stack handling between text hosts.</summary>
+/// <summary>Shares accepted live effect resources and retained drawing stack handling between text hosts.</summary>
 internal static class TextEffectRenderSupport
 {
     /// <summary>Resolves the glyph foreground in collection painting order.</summary>
@@ -139,7 +139,7 @@ internal static class TextEffectRenderSupport
         ? command is RPF.Presentation.TransformDrawCommand retainedTransform && ReferenceEquals(retainedTransform.Transform, transform)
         : command is ClipDrawCommand retainedClip && ReferenceEquals(retainedClip.Geometry, clip);
 
-    /// <summary>Stores immutable resource snapshots without imposing value equality on effects.</summary>
+    /// <summary>Retains accepted effect ranges and the live identities of their drawing resources.</summary>
     /// <param name="start">The absolute first symbol position.</param>
     /// <param name="end">The exclusive end computed by the text formatter's integer arithmetic.</param>
     /// <param name="transform">The captured transform.</param>
@@ -153,13 +153,13 @@ internal static class TextEffectRenderSupport
         /// <summary>Gets the exclusive effect end.</summary>
         internal int End { get; } = end;
 
-        /// <summary>Gets the transform snapshot.</summary>
+        /// <summary>Gets the accepted live transform resource.</summary>
         internal Transform? Transform { get; } = transform;
 
-        /// <summary>Gets the clip snapshot.</summary>
+        /// <summary>Gets the accepted live clip resource.</summary>
         internal Geometry? Clip { get; } = clip;
 
-        /// <summary>Gets the foreground snapshot.</summary>
+        /// <summary>Gets the accepted live foreground resource.</summary>
         internal Brush? Foreground { get; } = foreground;
     }
 
@@ -172,7 +172,7 @@ internal static class TextEffectRenderSupport
         /// <summary>Gets or sets the current absolute text-container symbol position.</summary>
         internal int Position { get; set; }
 
-        /// <summary>Copies collection membership before cloning resources that can invoke callbacks.</summary>
+        /// <summary>Captures membership and ranges without cloning accepted live drawing resources.</summary>
         /// <param name="collection">The leaf's non-inherited collection.</param>
         /// <returns>The captured absolute source range.</returns>
         internal TextEffectRange Capture(TextEffectCollection? collection)
@@ -189,13 +189,20 @@ internal static class TextEffectRenderSupport
             for (var index = 0; index < entries.Length; index++)
             {
                 var entry = entries[index];
-                ref var effect = ref CollectionsMarshal.GetValueRefOrAddDefault(_effects, entry, out _);
-                if (effect is null)
+                if (_effects.TryGetValue(entry, out var existing))
                 {
-                    var identity = ReferenceEquals(entry.Transform, Transform.Identity);
-                    var snapshot = entry.CloneCurrentValue();
-                    effect = new(snapshot.PositionStart, unchecked(snapshot.PositionStart + snapshot.PositionCount), identity ? null : snapshot.Transform, snapshot.Clip, snapshot.Foreground);
+                    effects[index] = existing;
+                    continue;
                 }
+
+                var start = entry.PositionStart;
+                var end = unchecked(start + entry.PositionCount);
+                var transform = entry.Transform;
+                var clip = entry.Clip;
+                var foreground = entry.Foreground;
+                var identity = ReferenceEquals(transform, Transform.Identity);
+                ref var effect = ref CollectionsMarshal.GetValueRefOrAddDefault(_effects, entry, out _);
+                effect ??= new(start, end, identity ? null : transform, clip, foreground);
 
                 effects[index] = effect;
             }

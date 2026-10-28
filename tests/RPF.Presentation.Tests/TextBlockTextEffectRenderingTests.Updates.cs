@@ -88,9 +88,9 @@ public sealed partial class TextBlockTextEffectRenderingTests
         await Assert.That(((TranslateTransform)((TransformDrawCommand)changed[0]).Transform!).X).IsEqualTo(ChangedTranslation);
         await Assert.That(((ClipDrawCommand)changed[1]).CurrentRect).IsEqualTo(clip.Rect);
         await Assert.That(ColorOf(Glyphs(changed)[0])).IsEqualTo(Colors.Blue);
-        await Assert.That(((TranslateTransform)((TransformDrawCommand)original[0]).Transform!).X).IsEqualTo(TranslationX);
-        await Assert.That(((ClipDrawCommand)original[1]).CurrentRect).IsEqualTo(new(0, 0, FontSize, FontSize));
-        await Assert.That(ColorOf(Glyphs(original)[0])).IsEqualTo(Colors.Red);
+        await Assert.That(((TranslateTransform)((TransformDrawCommand)original[0]).Transform!).X).IsEqualTo(ChangedTranslation);
+        await Assert.That(((ClipDrawCommand)original[1]).CurrentRect).IsEqualTo(clip.Rect);
+        await Assert.That(ColorOf(Glyphs(original)[0])).IsEqualTo(Colors.Blue);
     }
 
     /// <summary>Restarts measurement when a callback changes the active source partition.</summary>

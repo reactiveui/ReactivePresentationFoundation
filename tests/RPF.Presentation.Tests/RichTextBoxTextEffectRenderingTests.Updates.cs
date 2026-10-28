@@ -59,11 +59,11 @@ public sealed partial class RichTextBoxTextEffectRenderingTests
         var changed = Draw(editor);
         var originalEffect = CommandsOfType<TransformDrawCommand>(original)[^1];
         var changedEffect = CommandsOfType<TransformDrawCommand>(changed)[^1];
-        await Assert.That(((TranslateTransform)originalEffect.Transform!).X).IsEqualTo(TranslationX);
+        await Assert.That(((TranslateTransform)originalEffect.Transform!).X).IsEqualTo(ChangedTranslation);
         await Assert.That(((TranslateTransform)changedEffect.Transform!).X).IsEqualTo(ChangedTranslation);
-        await Assert.That(CommandsOfType<ClipDrawCommand>(original)[^1].CurrentRect).IsEqualTo(new(0, 0, FontSize, FontSize));
+        await Assert.That(CommandsOfType<ClipDrawCommand>(original)[^1].CurrentRect).IsEqualTo(clip.Rect);
         await Assert.That(CommandsOfType<ClipDrawCommand>(changed)[^1].CurrentRect).IsEqualTo(clip.Rect);
-        await Assert.That(ColorOf(Glyphs(original)[0])).IsEqualTo(Colors.Red);
+        await Assert.That(ColorOf(Glyphs(original)[0])).IsEqualTo(Colors.Blue);
         await Assert.That(ColorOf(Glyphs(changed)[0])).IsEqualTo(Colors.Blue);
     }
 
