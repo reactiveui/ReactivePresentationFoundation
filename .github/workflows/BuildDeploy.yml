@@ -122,7 +122,7 @@ jobs:
           dotnet-version: 10.0.x
       - uses: actions/setup-node@v7
         with:
-          node-version: '24'
+          node-version: '26'
           cache: npm
           cache-dependency-path: Plugins/RPF.VSCode/package-lock.json
       - name: Setup Gradle runtime
@@ -223,7 +223,7 @@ jobs:
           dotnet-version: 10.0.x
       - uses: actions/setup-node@v7
         with:
-          node-version: '24'
+          node-version: '26'
       - name: Install locked VSCE verifier
         working-directory: Plugins/RPF.VSCode
         run: npm ci
