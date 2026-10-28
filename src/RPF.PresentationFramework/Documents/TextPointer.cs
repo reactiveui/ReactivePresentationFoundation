@@ -21,30 +21,30 @@ public partial class TextPointer : ContentPosition
     internal TextPointer(FlowDocument document, int offset, LogicalDirection direction = LogicalDirection.Forward)
     {
         ValidateDirection(direction);
-        Document = document;
+        Container = document.TextContainer;
         LogicalDirection = direction;
         _snapshot = document.GetSymbolSnapshot();
         _symbolOffset = _snapshot.FromUtf16Offset(Math.Clamp(offset, 0, _snapshot.Utf16Length), direction);
     }
 
     /// <summary>Initializes a new instance of the <see cref="TextPointer"/> class from a symbol offset.</summary>
-    /// <param name="document">The document.</param>
+    /// <param name="container">The text container.</param>
     /// <param name="snapshot">The captured topology.</param>
     /// <param name="offset">The symbol offset.</param>
     /// <param name="direction">The gravity.</param>
-    private TextPointer(FlowDocument document, TextSymbolSnapshot snapshot, int offset, LogicalDirection direction)
+    private TextPointer(TextContainer container, TextSymbolSnapshot snapshot, int offset, LogicalDirection direction)
     {
-        Document = document;
+        Container = container;
         _snapshot = snapshot;
         _symbolOffset = offset;
         LogicalDirection = direction;
     }
 
     /// <summary>Gets the first position in the document.</summary>
-    public TextPointer DocumentStart => CreateSymbol(Document, 0, LogicalDirection.Backward);
+    public TextPointer DocumentStart => CreateSymbol(Container, 0, LogicalDirection.Backward);
 
     /// <summary>Gets the last position in the document.</summary>
-    public TextPointer DocumentEnd => CreateSymbol(Document, Document.GetSymbolSnapshot().SymbolCount);
+    public TextPointer DocumentEnd => CreateSymbol(Container, Container.GetSnapshot().SymbolCount);
 
     /// <summary>Gets whether this position is a caret boundary.</summary>
     public bool IsAtInsertionPosition => CurrentSnapshot.IsInsertionPosition(SymbolOffset);
@@ -70,10 +70,13 @@ public partial class TextPointer : ContentPosition
     }
 
     /// <summary>Gets the immediate containing element.</summary>
-    public DependencyObject Parent => CurrentSnapshot.GetParent(SymbolOffset);
+    public DependencyObject Parent => CurrentSnapshot.GetParent(SymbolOffset)!;
+
+    /// <summary>Gets the text container retaining this position.</summary>
+    internal TextContainer Container { get; }
 
     /// <summary>Gets the owning document.</summary>
-    internal FlowDocument Document { get; }
+    internal FlowDocument Document => Container.Document ?? throw new InvalidOperationException("The position has no FlowDocument host.");
 
     /// <summary>Gets the current symbol offset.</summary>
     internal int SymbolOffset
@@ -123,7 +126,7 @@ public partial class TextPointer : ContentPosition
     public TextPointer GetInsertionPosition(LogicalDirection direction)
     {
         ValidateDirection(direction);
-        return CreateSymbol(Document, CurrentSnapshot.GetInsertionOffset(SymbolOffset, direction), LogicalDirection);
+        return CreateSymbol(Container, CurrentSnapshot.GetInsertionOffset(SymbolOffset, direction), LogicalDirection);
     }
 
     /// <summary>Crosses an adjoining element, object or text run.</summary>
@@ -133,7 +136,7 @@ public partial class TextPointer : ContentPosition
     {
         ValidateDirection(direction);
         var offset = CurrentSnapshot.GetNextContextOffset(SymbolOffset, direction);
-        return offset is { } value ? CreateSymbol(Document, value, LogicalDirection) : null;
+        return offset is { } value ? CreateSymbol(Container, value, LogicalDirection) : null;
     }
 
     /// <summary>Gets the next insertion position.</summary>
@@ -143,7 +146,7 @@ public partial class TextPointer : ContentPosition
     {
         ValidateDirection(direction);
         var offset = CurrentSnapshot.GetNextInsertionOffset(SymbolOffset, direction);
-        return offset is { } value ? CreateSymbol(Document, value, LogicalDirection) : null;
+        return offset is { } value ? CreateSymbol(Container, value, LogicalDirection) : null;
     }
 
     /// <summary>Measures the signed symbol distance.</summary>
@@ -178,7 +181,7 @@ public partial class TextPointer : ContentPosition
     {
         ValidateDirection(direction);
         var target = (long)SymbolOffset + offset;
-        return target < 0 || target > CurrentSnapshot.SymbolCount ? null : CreateSymbol(Document, (int)target, direction);
+        return target < 0 || target > CurrentSnapshot.SymbolCount ? null : CreateSymbol(Container, (int)target, direction);
     }
 
     /// <summary>Reads adjacent text in natural order.</summary>
@@ -225,7 +228,7 @@ public partial class TextPointer : ContentPosition
     public bool IsInSameDocument(TextPointer textPosition)
     {
         ArgumentNullException.ThrowIfNull(textPosition);
-        return ReferenceEquals(Document, textPosition.Document);
+        return ReferenceEquals(Container, textPosition.Container);
     }
 
     /// <inheritdoc/>
@@ -239,11 +242,22 @@ public partial class TextPointer : ContentPosition
     internal static TextPointer CreateSymbol(FlowDocument document, int offset, LogicalDirection direction = LogicalDirection.Forward)
     {
         ValidateDirection(direction);
-        var snapshot = document.GetSymbolSnapshot();
+        return CreateSymbol(document.TextContainer, offset, direction);
+    }
+
+    /// <summary>Creates a position in an attached or detached container.</summary>
+    /// <param name="container">The text container.</param>
+    /// <param name="offset">The symbol offset.</param>
+    /// <param name="direction">The gravity.</param>
+    /// <returns>The position.</returns>
+    internal static TextPointer CreateSymbol(TextContainer container, int offset, LogicalDirection direction = LogicalDirection.Forward)
+    {
+        ValidateDirection(direction);
+        var snapshot = container.GetSnapshot();
         ArgumentOutOfRangeException.ThrowIfNegative(offset);
         ArgumentOutOfRangeException.ThrowIfGreaterThan(offset, snapshot.SymbolCount);
-        TextPointer pointer = new(document, snapshot, offset, direction);
-        document.RegisterPointer(pointer);
+        TextPointer pointer = new(container, snapshot, offset, direction);
+        container.RegisterPointer(pointer);
         return pointer;
     }
 
@@ -275,7 +289,7 @@ public partial class TextPointer : ContentPosition
     /// <param name="other">The other position.</param>
     internal void EnsureSameDocument(TextPointer other)
     {
-        if (ReferenceEquals(Document, other.Document))
+        if (ReferenceEquals(Container, other.Container))
         {
             return;
         }

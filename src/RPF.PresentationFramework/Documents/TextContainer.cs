@@ -1,0 +1,143 @@
+// Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
+// Chris Pulman and contributors licenses this file to you under the MIT license.
+// See the LICENSE file in the project root for full license information.
+namespace System.Windows.Documents;
+
+/// <summary>Owns pointer identity and snapshots independently of logical parentage.</summary>
+internal sealed class TextContainer
+{
+    /// <summary>Controls opportunistic removal of expired detached positions.</summary>
+    private const int AnchorCleanupInterval = 128;
+
+    /// <summary>The document host, when this is an attached document container.</summary>
+    private readonly FlowDocument? _document;
+
+    /// <summary>The dispatching context survives an orphan root's removal.</summary>
+    private readonly Threading.Dispatcher? _dispatcher;
+
+    /// <summary>Detached live pointers without extending their lifetime.</summary>
+    private readonly List<WeakReference<TextPointer>> _pointers = [];
+
+    /// <summary>The detached root until it is inserted into another container.</summary>
+    private TextElement? _root;
+
+    /// <summary>The mutation generation of a detached container.</summary>
+    private long _generation;
+
+    /// <summary>Initializes a new instance of the <see cref="TextContainer"/> class for a document.</summary>
+    /// <param name="document">The attached host.</param>
+    internal TextContainer(FlowDocument document)
+    {
+        _document = document;
+        _dispatcher = document.Dispatcher;
+    }
+
+    /// <summary>Initializes a new instance of the <see cref="TextContainer"/> class for a detached root.</summary>
+    /// <param name="root">The detached physical root.</param>
+    internal TextContainer(TextElement root)
+    {
+        _root = root;
+        _dispatcher = root.Dispatcher;
+    }
+
+    /// <summary>Gets the actual document host, when present.</summary>
+    internal FlowDocument? Document => _document;
+
+    /// <summary>Gets a generation for range endpoint normalization.</summary>
+    internal long Generation => _document?.LayoutGeneration ?? _generation;
+
+    /// <summary>Captures the current connected or detached symbols.</summary>
+    /// <returns>The immutable symbol snapshot.</returns>
+    internal TextSymbolSnapshot GetSnapshot()
+    {
+        VerifyAccess();
+        return _document?.GetSymbolSnapshot() ?? TextSymbolSnapshot.CreateDetached(_root);
+    }
+
+    /// <summary>Checks the owning dispatcher.</summary>
+    internal void VerifyAccess() => _dispatcher?.VerifyAccess();
+
+    /// <summary>Gets one of an element's distinct boundaries in this container.</summary>
+    /// <param name="element">The element.</param>
+    /// <param name="end">Whether to select the end.</param>
+    /// <param name="outside">Whether to select the external edge.</param>
+    /// <returns>The live position.</returns>
+    internal TextPointer GetElementPointer(TextElement element, bool end, bool outside)
+    {
+        if (_document is not null)
+        {
+            return _document.GetElementSymbolPointer(element, end, outside);
+        }
+
+        var edges = GetSnapshot().GetElementOffsets(element);
+        var start = outside ? edges.ElementStart : edges.ContentStart;
+        var finish = outside ? edges.ElementEnd : edges.ContentEnd;
+        var offset = end ? finish : start;
+        return TextPointer.CreateSymbol(this, offset, outside == end ? LogicalDirection.Backward : LogicalDirection.Forward);
+    }
+
+    /// <summary>Tracks a live position in this container.</summary>
+    /// <param name="pointer">The position to track.</param>
+    internal void RegisterPointer(TextPointer pointer)
+    {
+        if (_document is not null)
+        {
+            _document.RegisterPointer(pointer);
+            return;
+        }
+
+        if (_pointers.Count % AnchorCleanupInterval == 0)
+        {
+            _ = _pointers.RemoveAll(static reference => !reference.TryGetTarget(out _));
+        }
+
+        _pointers.Add(new(pointer));
+    }
+
+    /// <summary>Resolves live positions before a later collection mutation can reuse an element identity.</summary>
+    internal void SynchronizePointers()
+    {
+        var snapshot = GetSnapshot();
+        if (_document is not null)
+        {
+            _document.SynchronizeTextPointers(snapshot);
+            return;
+        }
+
+        foreach (var reference in _pointers)
+        {
+            if (reference.TryGetTarget(out var pointer))
+            {
+                pointer.SynchronizeTo(snapshot);
+            }
+        }
+    }
+
+    /// <summary>Records a precise physical run replacement for existing orphan pointers.</summary>
+    /// <param name="run">The run being changed.</param>
+    /// <param name="before">The old physical text.</param>
+    /// <param name="offset">The replacement start.</param>
+    /// <param name="removed">The number of removed characters.</param>
+    /// <param name="inserted">The number of inserted characters.</param>
+    internal void PrepareRunEdit(Run run, string before, int offset, int removed, int inserted)
+    {
+        var snapshot = TextSymbolSnapshot.CreateDetached(_root, run, before);
+        foreach (var reference in _pointers)
+        {
+            if (reference.TryGetTarget(out var pointer))
+            {
+                pointer.PrepareRunEdit(snapshot, run, offset, removed, inserted);
+            }
+        }
+    }
+
+    /// <summary>Invalidates detached range state after a content mutation.</summary>
+    internal void Invalidate() => _generation++;
+
+    /// <summary>Leaves the old orphan container empty when its root moves elsewhere.</summary>
+    internal void ReleaseRoot()
+    {
+        _root = null;
+        Invalidate();
+    }
+}

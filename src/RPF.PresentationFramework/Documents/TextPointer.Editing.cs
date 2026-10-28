@@ -11,7 +11,7 @@ public partial class TextPointer
     /// <returns>The signed number of characters actually deleted.</returns>
     public int DeleteTextInRun(int count)
     {
-        Document.VerifyAccess();
+        Container.VerifyAccess();
         if (Parent is not Run run || count == 0)
         {
             return 0;
@@ -32,7 +32,14 @@ public partial class TextPointer
     public void InsertTextInRun(string textData)
     {
         ArgumentNullException.ThrowIfNull(textData);
-        Document.VerifyAccess();
+        Container.VerifyAccess();
+        if (Container.Document is null && Parent is Run detachedRun)
+        {
+            var detachedOffset = Math.Clamp(SymbolOffset - detachedRun.ContentStart.SymbolOffset, 0, detachedRun.PhysicalText.Length);
+            detachedRun.ReplaceTextRange(detachedOffset, 0, textData);
+            return;
+        }
+
         Document.BeginChange();
         try
         {

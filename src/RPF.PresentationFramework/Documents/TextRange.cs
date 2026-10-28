@@ -43,7 +43,7 @@ public partial class TextRange
         position1.EnsureSameDocument(position2);
         _isEditorSelection = isEditorSelection;
         (_start, _end) = NormalizeEndpoints(position1, position2);
-        _normalizedGeneration = position1.Document.LayoutGeneration;
+        _normalizedGeneration = position1.Container.Generation;
     }
 
     /// <summary>Occurs after the selected boundaries or content change.</summary>
@@ -95,7 +95,7 @@ public partial class TextRange
     public bool Contains(TextPointer textPointer)
     {
         ArgumentNullException.ThrowIfNull(textPointer);
-        if (!ReferenceEquals(Start.Document, textPointer.Document))
+        if (!ReferenceEquals(Start.Container, textPointer.Container))
         {
             throw new ArgumentException("The position belongs to a different document.", nameof(textPointer));
         }
@@ -103,7 +103,7 @@ public partial class TextRange
         var offset = textPointer.SymbolOffset;
         var start = Start.SymbolOffset;
         var end = End.SymbolOffset;
-        var snapshot = Start.Document.GetSymbolSnapshot();
+        var snapshot = Start.Container.GetSnapshot();
         if (offset < start)
         {
             offset = snapshot.GetFormatNormalizedOffset(offset, LogicalDirection.Forward);
@@ -126,7 +126,7 @@ public partial class TextRange
         Start.EnsureSameDocument(position1);
         Start.EnsureSameDocument(position2);
         (_start, _end) = NormalizeEndpoints(position1, position2);
-        _normalizedGeneration = position1.Document.LayoutGeneration;
+        _normalizedGeneration = position1.Container.Generation;
         Changed?.Invoke(this, EventArgs.Empty);
     }
 
@@ -259,19 +259,19 @@ public partial class TextRange
     /// <returns>The normalized boundary.</returns>
     private static TextPointer NormalizeBoundary(TextPointer position, LogicalDirection direction)
     {
-        var snapshot = position.Document.GetSymbolSnapshot();
+        if (IsDetachedParagraphOuterBoundary(position))
+        {
+            return position;
+        }
+
+        var snapshot = position.Container.GetSnapshot();
         var offset = NormalizeBlockBoundary(snapshot, position.SymbolOffset, direction);
         var boundary = offset == position.SymbolOffset
             ? position
-            : TextPointer.CreateSymbol(position.Document, offset, position.LogicalDirection);
+            : TextPointer.CreateSymbol(position.Container, offset, position.LogicalDirection);
         if (boundary.Paragraph is not { } paragraph)
         {
-            // Empty grouping blocks have no normalized insertion position.
-            // Native still creates a shared range pointer at the same offset.
-            // only a genuinely empty document retains the caller's pointer.
-            return snapshot.SymbolCount == 0
-                ? boundary
-                : boundary.GetPositionAtOffset(0, boundary.LogicalDirection)!;
+            return NormalizeNonParagraphBoundary(boundary, direction, snapshot.SymbolCount);
         }
 
         // General pointer navigation can search beyond closing block tags.
@@ -286,6 +286,29 @@ public partial class TextRange
         // Fall back inside the same paragraph instead of entering the next one.
         normalized = boundary.GetInsertionPosition(direction == LogicalDirection.Forward ? LogicalDirection.Backward : LogicalDirection.Forward);
         return ReferenceEquals(paragraph, normalized.Paragraph) && normalized.CompareTo(boundary) != 0 ? normalized : boundary;
+    }
+
+    /// <summary>Retains standalone paragraph boundaries outside its root tags.</summary>
+    /// <param name="position">The supplied boundary.</param>
+    /// <returns>Whether the boundary is a detached paragraph's outer edge.</returns>
+    private static bool IsDetachedParagraphOuterBoundary(TextPointer position) =>
+        position.Container.Document is null && position.Parent is null &&
+        (position.GetAdjacentElement(LogicalDirection.Forward) is Paragraph ||
+            position.GetAdjacentElement(LogicalDirection.Backward) is Paragraph);
+
+    /// <summary>Normalizes an orphan inline or preserves an empty grouping boundary.</summary>
+    /// <param name="boundary">The boundary.</param>
+    /// <param name="direction">The preferred direction.</param>
+    /// <param name="symbolCount">The number of symbols in the container.</param>
+    /// <returns>The normalized boundary.</returns>
+    private static TextPointer NormalizeNonParagraphBoundary(TextPointer boundary, LogicalDirection direction, int symbolCount)
+    {
+        if (boundary.Container.Document is null && symbolCount != 0)
+        {
+            return boundary.GetInsertionPosition(direction);
+        }
+
+        return symbolCount == 0 ? boundary : boundary.GetPositionAtOffset(0, boundary.LogicalDirection)!;
     }
 
     /// <summary>Checks the special document-end position that includes the final terminator.</summary>
@@ -469,14 +492,14 @@ public partial class TextRange
     /// <summary>Replaces owned endpoints after document edits while keeping previously returned pointers independent.</summary>
     private void NormalizeLiveEndpoints()
     {
-        var document = _start.Document;
-        if (_normalizedGeneration == document.LayoutGeneration)
+        var container = _start.Container;
+        if (_normalizedGeneration == container.Generation)
         {
             return;
         }
 
         (_start, _end) = NormalizeEndpoints(_start, _end);
-        _normalizedGeneration = document.LayoutGeneration;
+        _normalizedGeneration = container.Generation;
     }
 
     /// <summary>Applies paragraph formatting or an editor typing override at a caret.</summary>
@@ -546,8 +569,8 @@ public partial class TextRange
             return string.Empty;
         }
 
-        var document = Start.Document;
-        var snapshot = document.GetSymbolSnapshot();
+        var container = Start.Container;
+        var snapshot = container.GetSnapshot();
         start = NormalizeBlockBoundary(snapshot, start, LogicalDirection.Forward);
 
         // WPF permits the outer document end to include the final paragraph
@@ -557,7 +580,7 @@ public partial class TextRange
             end = NormalizeBlockBoundary(snapshot, end, LogicalDirection.Backward);
         }
 
-        return start >= end ? string.Empty : ProjectRangeText(snapshot, document.PlainText, start, end);
+        return start >= end ? string.Empty : ProjectRangeText(snapshot, container.Document?.PlainText ?? snapshot.GetPlainText(), start, end);
     }
 
     /// <summary>Normalizes and publishes replacement text for this range.</summary>

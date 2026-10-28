@@ -109,6 +109,20 @@ public partial class TextPointer
         _editedRunEdge = EditingAnchorEdge.Content;
     }
 
+    /// <summary>Resolves against a specific captured topology.</summary>
+    /// <param name="snapshot">The topology.</param>
+    internal void SynchronizeTo(TextSymbolSnapshot snapshot)
+    {
+        if (ReferenceEquals(snapshot, _snapshot))
+        {
+            return;
+        }
+
+        _symbolOffset = TryMapAnchor(snapshot, out var mapped) ? mapped : MapRemovedAnchor(snapshot);
+        _symbolOffset = Math.Clamp(_symbolOffset, 0, snapshot.SymbolCount);
+        _snapshot = snapshot;
+    }
+
     /// <summary>Maps a boundary through a contiguous replacement.</summary>
     /// <param name="offset">The old boundary.</param>
     /// <param name="prefix">The unchanged prefix.</param>
@@ -134,22 +148,8 @@ public partial class TextPointer
     /// <summary>Resolves this position against the current topology.</summary>
     private void Synchronize()
     {
-        Document.VerifyAccess();
-        SynchronizeTo(Document.GetSymbolSnapshot());
-    }
-
-    /// <summary>Resolves against a specific captured topology.</summary>
-    /// <param name="snapshot">The topology.</param>
-    private void SynchronizeTo(TextSymbolSnapshot snapshot)
-    {
-        if (ReferenceEquals(snapshot, _snapshot))
-        {
-            return;
-        }
-
-        _symbolOffset = TryMapAnchor(snapshot, out var mapped) ? mapped : MapRemovedAnchor(snapshot);
-        _symbolOffset = Math.Clamp(_symbolOffset, 0, snapshot.SymbolCount);
-        _snapshot = snapshot;
+        Container.VerifyAccess();
+        SynchronizeTo(Container.GetSnapshot());
     }
 
     /// <summary>Retains a neighboring text or element identity.</summary>

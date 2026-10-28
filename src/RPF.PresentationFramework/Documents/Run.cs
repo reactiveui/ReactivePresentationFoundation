@@ -96,6 +96,11 @@ public partial class Run : Inline
         {
             var edit = _physicalMutation.Value;
             document?.PrepareRunEdit(this, physicalText, edit.Offset, edit.Removed, edit.Inserted);
+            if (document is null)
+            {
+                FindExistingDetachedTextContainer()?.PrepareRunEdit(this, physicalText, edit.Offset, edit.Removed, edit.Inserted);
+            }
+
             _physicalText = replacement;
             NotifyChanged();
             if (!_isInitializingEditingShell)
@@ -194,6 +199,11 @@ public partial class Run : Inline
         }
 
         RootDocument?.PrepareRunEdit(this, _physicalText, 0, _physicalText.Length, text.Length);
+        if (RootDocument is null)
+        {
+            FindExistingDetachedTextContainer()?.PrepareRunEdit(this, _physicalText, 0, _physicalText.Length, text.Length);
+        }
+
         _physicalText = text;
         NotifyChanged();
         if (!liveCurrent)
@@ -243,6 +253,11 @@ public partial class Run : Inline
         var previous = CaptureDeferredCurrentValue(TextProperty);
         var observerPrevious = CapturePhysicalObserverPrevious(TextProperty, previous, GetPhysicalTextContent);
         RootDocument?.PrepareRunEdit(this, _physicalText, 0, _physicalText.Length, text.Length);
+        if (RootDocument is null)
+        {
+            FindExistingDetachedTextContainer()?.PrepareRunEdit(this, _physicalText, 0, _physicalText.Length, text.Length);
+        }
+
         _physicalText = text;
         PublishPhysicalCurrentValueWithHistory(TextProperty, previous, text, GetPhysicalTextContent, TextProperty.GetMetadata(typeof(Run)).CoerceValueCallback!, observerPrevious);
     }

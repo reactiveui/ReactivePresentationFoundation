@@ -18,7 +18,7 @@ internal sealed class TextSymbolSnapshot
     private readonly List<Symbol> _symbols = [];
 
     /// <summary>The containing scope at each boundary.</summary>
-    private readonly List<DependencyObject> _parents = [];
+    private readonly List<DependencyObject?> _parents = [];
 
     /// <summary>The editor projection at each boundary.</summary>
     private readonly List<int> _textOffsets = [];
@@ -38,6 +38,9 @@ internal sealed class TextSymbolSnapshot
     /// <summary>The previous text used for a pre-change topology.</summary>
     private readonly string? _previousText;
 
+    /// <summary>Whether the detached container's root is a paragraph.</summary>
+    private readonly bool _detachedParagraphRoot;
+
     /// <summary>Initializes a new instance of the <see cref="TextSymbolSnapshot"/> class.</summary>
     /// <param name="document">The container root.</param>
     /// <param name="changingRun">The optional changing run.</param>
@@ -54,6 +57,25 @@ internal sealed class TextSymbolSnapshot
         }
 
         _elements.Add(document, new(0, 0, SymbolCount, SymbolCount));
+    }
+
+    /// <summary>Initializes a new instance of the <see cref="TextSymbolSnapshot"/> class for detached text.</summary>
+    /// <param name="root">The detached root, or null for an emptied container.</param>
+    /// <param name="changingRun">The optional changing run.</param>
+    /// <param name="previousText">Its previous text.</param>
+    private TextSymbolSnapshot(TextElement? root, Run? changingRun, string? previousText)
+    {
+        _changingRun = changingRun;
+        _previousText = previousText;
+        _detachedParagraphRoot = root is Paragraph;
+        _parents.Add(null);
+        _textOffsets.Add(0);
+        if (root is null)
+        {
+            return;
+        }
+
+        AppendElement(root, null);
     }
 
     /// <summary>Gets the symbol count.</summary>
@@ -73,6 +95,13 @@ internal sealed class TextSymbolSnapshot
     /// <param name="previousText">Its previous text.</param>
     /// <returns>The pre-change topology.</returns>
     internal static TextSymbolSnapshot CreateBeforeRunEdit(FlowDocument document, Run run, string previousText) => new(document, run, previousText);
+
+    /// <summary>Captures a detached root, optionally using the previous physical run text.</summary>
+    /// <param name="root">The detached root, or null for an empty orphan.</param>
+    /// <param name="run">The optional changing run.</param>
+    /// <param name="previousText">Its prior physical text.</param>
+    /// <returns>The immutable snapshot.</returns>
+    internal static TextSymbolSnapshot CreateDetached(TextElement? root, Run? run = null, string? previousText = null) => new(root, run, previousText);
 
     /// <summary>Identifies inline boundaries that can require an adjacent implicit run.</summary>
     /// <param name="element">The adjacent element.</param>
@@ -101,7 +130,32 @@ internal sealed class TextSymbolSnapshot
     /// <summary>Gets the containing scope.</summary>
     /// <param name="offset">The boundary.</param>
     /// <returns>The immediate parent.</returns>
-    internal DependencyObject GetParent(int offset) => _parents[offset];
+    internal DependencyObject? GetParent(int offset) => _parents[offset];
+
+    /// <summary>Projects the snapshot's structural content into editor text.</summary>
+    /// <returns>The editor's UTF-16 text.</returns>
+    internal string GetPlainText()
+    {
+        var result = new System.Text.StringBuilder(Utf16Length);
+        foreach (var symbol in _symbols)
+        {
+            if (symbol.Context == TextPointerContext.Text)
+            {
+                _ = result.Append(symbol.Character);
+            }
+            else if (symbol.Context == TextPointerContext.EmbeddedElement ||
+                (symbol.Context == TextPointerContext.ElementEnd && symbol.Owner is InlineUIContainer { Child: null }))
+            {
+                _ = result.Append('\uFFFC');
+            }
+            else if (symbol.Context == TextPointerContext.ElementEnd && symbol.Owner is Paragraph or LineBreak)
+            {
+                _ = result.Append("\r\n");
+            }
+        }
+
+        return result.ToString();
+    }
 
     /// <summary>Gets the symbol context on a side.</summary>
     /// <param name="offset">The boundary.</param>
@@ -234,6 +288,11 @@ internal sealed class TextSymbolSnapshot
     /// <returns>Whether it is a legal insertion position.</returns>
     internal bool IsInsertionPosition(int offset)
     {
+        if (_parents[offset] is null)
+        {
+            return true;
+        }
+
         if (_parents[offset] is Run run)
         {
             var local = offset - _elements[run].ContentStart;
@@ -273,7 +332,8 @@ internal sealed class TextSymbolSnapshot
         }
 
         var found = FindNormalizedInsertion(offset, start, direction);
-        return found ?? FindInsertion(offset, direction == LogicalDirection.Forward ? LogicalDirection.Backward : LogicalDirection.Forward) ?? offset;
+        var fallback = found ?? FindInsertion(offset, direction == LogicalDirection.Forward ? LogicalDirection.Backward : LogicalDirection.Forward) ?? offset;
+        return ConstrainDetachedParagraphInsertion(offset, direction, fallback);
     }
 
     /// <summary>Normalizes structural and formatting boundaries without changing Unicode unit positions.</summary>
@@ -546,6 +606,22 @@ internal sealed class TextSymbolSnapshot
         return offset;
     }
 
+    /// <summary>Retains an interior caret inside a detached paragraph's outer tags.</summary>
+    /// <param name="offset">The requested boundary.</param>
+    /// <param name="direction">The requested direction.</param>
+    /// <param name="candidate">The first resolved candidate.</param>
+    /// <returns>The paragraph-local candidate when available.</returns>
+    private int ConstrainDetachedParagraphInsertion(int offset, LogicalDirection direction, int candidate)
+    {
+        if (!_detachedParagraphRoot || offset == 0 || offset == SymbolCount || (candidate != 0 && candidate != SymbolCount))
+        {
+            return candidate;
+        }
+
+        var opposite = direction == LogicalDirection.Forward ? LogicalDirection.Backward : LogicalDirection.Forward;
+        return FindInsertion(offset, opposite) ?? candidate;
+    }
+
     /// <summary>Retains a legal caret skipped over formatting edges.</summary>
     /// <param name="offset">The original boundary.</param>
     /// <param name="start">The boundary after skipping formatting.</param>
@@ -611,7 +687,7 @@ internal sealed class TextSymbolSnapshot
     /// <summary>Appends one element and its distinct opening and closing edges.</summary>
     /// <param name="element">The element.</param>
     /// <param name="parent">The containing scope.</param>
-    private void AppendElement(TextElement element, DependencyObject parent)
+    private void AppendElement(TextElement element, DependencyObject? parent)
     {
         var start = SymbolCount;
         AppendSymbol(new(TextPointerContext.ElementStart, element, null, default), element, 0);
@@ -666,7 +742,7 @@ internal sealed class TextSymbolSnapshot
     /// <param name="symbol">The immutable symbol.</param>
     /// <param name="parent">The following scope.</param>
     /// <param name="textLength">The projected editor length.</param>
-    private void AppendSymbol(in Symbol symbol, DependencyObject parent, int textLength)
+    private void AppendSymbol(in Symbol symbol, DependencyObject? parent, int textLength)
     {
         _symbols.Add(symbol);
         _parents.Add(parent);

@@ -15,6 +15,12 @@ public partial class FlowDocument
     /// <summary>Retains stable document topology.</summary>
     private TextSymbolSnapshot? _symbolSnapshot;
 
+    /// <summary>The identity shared by positions belonging to this document.</summary>
+    private TextContainer? _textContainer;
+
+    /// <summary>Gets the document's text container.</summary>
+    internal TextContainer TextContainer => _textContainer ??= new(this);
+
     /// <summary>Registers a live pointer without extending its lifetime.</summary>
     /// <param name="pointer">The position.</param>
     internal void RegisterPointer(TextPointer pointer)
@@ -25,6 +31,19 @@ public partial class FlowDocument
         }
 
         _textPointers.Add(new(pointer));
+    }
+
+    /// <summary>Resolves live positions against a committed collection topology.</summary>
+    /// <param name="snapshot">The topology to publish to existing positions.</param>
+    internal void SynchronizeTextPointers(TextSymbolSnapshot snapshot)
+    {
+        foreach (var reference in _textPointers)
+        {
+            if (reference.TryGetTarget(out var pointer))
+            {
+                pointer.SynchronizeTo(snapshot);
+            }
+        }
     }
 
     /// <summary>Records a precise run edit before publishing its changed value.</summary>

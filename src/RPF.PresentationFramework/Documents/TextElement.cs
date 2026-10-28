@@ -110,6 +110,9 @@ public abstract partial class TextElement : FrameworkContentElement
     /// <summary>Identifies the publication depth belonging to a derived formatting refresh.</summary>
     private int _derivedPropertyChangeDepth;
 
+    /// <summary>The lazily created container when this element is a detached root.</summary>
+    private TextContainer? _detachedTextContainer;
+
     /// <summary>Gets or sets effects applied to the text.</summary>
 #nullable disable annotations
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "SST2305", Justification = "WPF requires a replaceable TextEffects collection.")]
@@ -138,16 +141,16 @@ public abstract partial class TextElement : FrameworkContentElement
     public Brush? Background { get => (Brush?)GetValue(BackgroundProperty); set => SetValue(BackgroundProperty, value); }
 
     /// <summary>Gets the start of this element's content.</summary>
-    public TextPointer ContentStart => GetDocument().GetElementSymbolPointer(this, false, false);
+    public TextPointer ContentStart => GetTextContainer().GetElementPointer(this, false, false);
 
     /// <summary>Gets the end of this element's content.</summary>
-    public TextPointer ContentEnd => GetDocument().GetElementSymbolPointer(this, true, false);
+    public TextPointer ContentEnd => GetTextContainer().GetElementPointer(this, true, false);
 
     /// <summary>Gets the start of this element.</summary>
-    public TextPointer ElementStart => GetDocument().GetElementSymbolPointer(this, false, true);
+    public TextPointer ElementStart => GetTextContainer().GetElementPointer(this, false, true);
 
     /// <summary>Gets the end of this element.</summary>
-    public TextPointer ElementEnd => GetDocument().GetElementSymbolPointer(this, true, true);
+    public TextPointer ElementEnd => GetTextContainer().GetElementPointer(this, true, true);
 
     /// <summary>Gets text decoration lines.</summary>
     internal TextDecorationCollection? TextDecorations => (TextDecorationCollection?)GetValue(TextDecorationsProperty);
@@ -202,8 +205,52 @@ public abstract partial class TextElement : FrameworkContentElement
     /// <param name="parent">The containing owner.</param>
     internal void SetContainerParentWithoutNotification(DependencyObject? parent)
     {
+        var previousContainer = FindExistingDetachedTextContainer();
+        if (PhysicalParent is null && parent is not null && _detachedTextContainer is { } detached)
+        {
+            detached.ReleaseRoot();
+            _detachedTextContainer = null;
+        }
+
         PhysicalParent = parent;
         SetParentWithoutNotification(parent);
+        previousContainer?.Invalidate();
+        FindExistingDetachedTextContainer()?.Invalidate();
+    }
+
+    /// <summary>Gets the connected document or detached physical root's text container.</summary>
+    /// <returns>The current text container.</returns>
+    internal TextContainer GetTextContainer()
+    {
+        if (RootDocument is { } document)
+        {
+            return document.TextContainer;
+        }
+
+        var root = GetDetachedTextRoot();
+        if (root.PhysicalParent is not null)
+        {
+            throw new InvalidOperationException("The element is not attached to a text container.");
+        }
+
+        return root._detachedTextContainer ??= new(root);
+    }
+
+    /// <summary>Finds a detached container only when pointers already require one.</summary>
+    /// <returns>The existing container, or null.</returns>
+    internal TextContainer? FindExistingDetachedTextContainer() => RootDocument is null ? GetDetachedTextRoot()._detachedTextContainer : null;
+
+    /// <summary>Finds the top physical text element without creating a logical owner.</summary>
+    /// <returns>The highest physical text element.</returns>
+    internal TextElement GetDetachedTextRoot()
+    {
+        var root = this;
+        while (root.PhysicalParent is TextElement parent)
+        {
+            root = parent;
+        }
+
+        return root;
     }
 
     /// <summary>Provides GetDocument.</summary>
@@ -372,6 +419,7 @@ public abstract partial class TextElement : FrameworkContentElement
         }
         else
         {
+            FindExistingDetachedTextContainer()?.Invalidate();
             NotifyTextBlockChanged(this, textChanged);
         }
     }

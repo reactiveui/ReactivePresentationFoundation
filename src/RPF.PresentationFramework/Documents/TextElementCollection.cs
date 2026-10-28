@@ -396,12 +396,15 @@ public partial class TextElementCollection<TextElementType> : IList<TextElementT
         Validate(item);
         var previous = this[index];
         var document = (_owner as TextElement)?.RootDocument;
+        var container = FindExistingTextContainer();
+        SynchronizePointers(container);
         document?.BeginMutation();
         try
         {
             Items[index] = item;
             previous.SetContainerParentWithoutNotification(null);
             item.SetContainerParentWithoutNotification(_owner);
+            SynchronizePointers(container);
             try
             {
                 previous.PublishParentChange();
@@ -424,11 +427,14 @@ public partial class TextElementCollection<TextElementType> : IList<TextElementT
         _owner.VerifyAccess();
         var item = this[index];
         var document = (_owner as TextElement)?.RootDocument;
+        var container = FindExistingTextContainer();
+        SynchronizePointers(container);
         document?.BeginMutation();
         try
         {
             Items.RemoveAt(index);
             item.SetContainerParentWithoutNotification(null);
+            SynchronizePointers(container);
             item.PublishParentChange();
         }
         finally
@@ -444,6 +450,8 @@ public partial class TextElementCollection<TextElementType> : IList<TextElementT
         var children = new TextElementType[Count];
         CopyTo(children, 0);
         var document = (_owner as TextElement)?.RootDocument;
+        var container = FindExistingTextContainer();
+        SynchronizePointers(container);
         document?.BeginMutation();
         try
         {
@@ -452,6 +460,8 @@ public partial class TextElementCollection<TextElementType> : IList<TextElementT
             {
                 item.SetContainerParentWithoutNotification(null);
             }
+
+            SynchronizePointers(container);
 
             System.Runtime.ExceptionServices.ExceptionDispatchInfo? failure = null;
             foreach (var item in children)
@@ -473,6 +483,10 @@ public partial class TextElementCollection<TextElementType> : IList<TextElementT
             FinishChange(document);
         }
     }
+
+    /// <summary>Synchronizes existing pointer positions without publishing callbacks.</summary>
+    /// <param name="container">The optional owning container.</param>
+    private static void SynchronizePointers(TextContainer? container) => container?.SynchronizePointers();
 
     /// <summary>Checks a nongeneric collection value before dispatching a mutation.</summary>
     /// <param name="value">The value to convert.</param>
@@ -498,6 +512,12 @@ public partial class TextElementCollection<TextElementType> : IList<TextElementT
 
         throw new ArgumentException("The new element already belongs to a tree.");
     }
+
+    /// <summary>Finds a connected or previously materialized detached text container.</summary>
+    /// <returns>The existing text container, or null.</returns>
+    private TextContainer? FindExistingTextContainer() => _owner is TextElement element
+        ? element.RootDocument?.TextContainer ?? element.FindExistingDetachedTextContainer()
+        : null;
 
     /// <summary>Materializes the owner's externally observable inline model.</summary>
     private void EnsureContent()
