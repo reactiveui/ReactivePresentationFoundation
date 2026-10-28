@@ -48,8 +48,14 @@ internal sealed partial class BindingValueObserver : IDisposable
     /// <summary>Identifies a nonvisual source resolved through a Freezable inheritance-context chain.</summary>
     private readonly bool _usesNonvisualContext;
 
+    /// <summary>Identifies the DataContext target whose implicit source belongs to its captured parent.</summary>
+    private readonly bool _usesContentParentContext;
+
     /// <summary>Retains the effective source-write policy resolved from target metadata.</summary>
     private readonly bool _writesSource;
+
+    /// <summary>Owns the captured weak parent source only for content DataContext bindings.</summary>
+    private ContentParentContext? _contentParentContext;
 
     /// <summary>Retains the framework mentor whose DataContext is currently observed.</summary>
     private DependencyObject? _nonvisualMentor;
@@ -107,11 +113,13 @@ internal sealed partial class BindingValueObserver : IDisposable
     /// <param name="changed">The change callback.</param>
     /// <param name="path">The immutable path snapshot.</param>
     /// <param name="observeSource">Whether the admitted mode requires live source notifications.</param>
-    internal BindingValueObserver(DependencyObject target, Binding binding, Action changed, string path, bool observeSource)
+    /// <param name="targetProperty">The target identity when parent DataContext resolution is required.</param>
+    internal BindingValueObserver(DependencyObject target, Binding binding, Action changed, string path, bool observeSource, DependencyProperty? targetProperty = null)
         : this(target, binding, changed, path)
     {
         _observeNonvisualSource = observeSource;
         _usesNonvisualContext = true;
+        _usesContentParentContext = target is FrameworkContentElement && ReferenceEquals(targetProperty, FrameworkContentElement.DataContextProperty);
         target.InheritanceContextChanged += ContextChanged;
     }
 
@@ -202,45 +210,13 @@ internal sealed partial class BindingValueObserver : IDisposable
             return;
         }
 
-        _pathRevision = unchecked(_pathRevision + 1);
-        var relativeRevision = CaptureRelativeSourceRevision();
-        var current = NormalizeSource(ResolveSource(), relativeRevision);
-        if (!IsCurrentRelativeSource(relativeRevision))
+        if (_usesContentParentContext)
         {
+            RefreshContentParentSource();
             return;
         }
 
-        Root = current;
-        _owner = null;
-        _leaf = null;
-        _valueType = typeof(object);
-        if (current is null)
-        {
-            ClearSubscriptions(relativeRevision: relativeRevision);
-            if (!IsCurrentRelativeSource(relativeRevision))
-            {
-                return;
-            }
-
-            if (_usesNonvisualContext && _nonvisualMentor is null)
-            {
-                Value = Binding.DoNothing;
-            }
-            else
-            {
-                Value = _hasPreviousData && _segments is [{ Name.Length: 0, DrillIn: PathDrillIn.Never }] ? null : DependencyProperty.UnsetValue;
-            }
-
-            return;
-        }
-
-        var value = ResolvePath(current, relativeRevision);
-        if (!IsCurrentRelativeSource(relativeRevision))
-        {
-            return;
-        }
-
-        Value = value;
+        RefreshCore();
     }
 
     /// <summary>Writes to the resolved leaf property.</summary>
@@ -271,6 +247,50 @@ internal sealed partial class BindingValueObserver : IDisposable
         }
     }
 
+    /// <summary>Resolves one source revision without changing a pending content context transfer.</summary>
+    private void RefreshCore()
+    {
+        _pathRevision = unchecked(_pathRevision + 1);
+        var relativeRevision = CaptureRelativeSourceRevision();
+        var current = NormalizeSource(ResolveSource(), relativeRevision);
+        if (!IsCurrentRelativeSource(relativeRevision))
+        {
+            return;
+        }
+
+        Root = current;
+        _owner = null;
+        _leaf = null;
+        _valueType = typeof(object);
+        if (current is null)
+        {
+            ClearSubscriptions(relativeRevision: relativeRevision);
+            if (!IsCurrentRelativeSource(relativeRevision))
+            {
+                return;
+            }
+
+            if (_usesNonvisualContext && !_usesContentParentContext && _nonvisualMentor is null)
+            {
+                Value = Binding.DoNothing;
+            }
+            else
+            {
+                Value = _hasPreviousData && _segments is [{ Name.Length: 0, DrillIn: PathDrillIn.Never }] ? null : DependencyProperty.UnsetValue;
+            }
+
+            return;
+        }
+
+        var value = ResolvePath(current, relativeRevision);
+        if (!IsCurrentRelativeSource(relativeRevision))
+        {
+            return;
+        }
+
+        Value = value;
+    }
+
     /// <summary>Retires a partial or complete observer before releasing every owned subscription.</summary>
     /// <param name="failure">The original construction error or first cleanup error.</param>
     private void DisposeCore(ref Runtime.ExceptionServices.ExceptionDispatchInfo? failure)
@@ -291,6 +311,9 @@ internal sealed partial class BindingValueObserver : IDisposable
             _target.InheritanceContextChanged -= ContextChanged;
             SetNonvisualMentor(null);
         }
+
+        _contentParentContext?.Dispose();
+        _contentParentContext = null;
 
         _owner = null;
         _leaf = null;

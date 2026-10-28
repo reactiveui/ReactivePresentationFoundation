@@ -194,14 +194,12 @@ public sealed class FrameworkContentElementBindingTests
     [Arguments("two-way")]
     [Arguments("to-source")]
     [Arguments("default-two-way")]
-    [Arguments("context-target")]
     public async Task UnsupportedRoutesPreserveInstalledBinding(string shape)
     {
         var run = new Run { DataContext = new Source() };
         var property = shape switch
         {
             "default-two-way" => TwoWayProperty,
-            "context-target" => FrameworkContentElement.DataContextProperty,
             _ => FrameworkContentElement.TagProperty,
         };
         var original = run.SetBinding(property, new Binding(nameof(Source.Name)) { Source = new Source(), Mode = BindingMode.OneWay });

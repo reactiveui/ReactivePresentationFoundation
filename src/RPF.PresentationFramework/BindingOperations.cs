@@ -258,7 +258,7 @@ public static partial class BindingOperations
         return expression;
     }
 
-    /// <summary>Resolves the effective mode without admitting unsupported content context recursion.</summary>
+    /// <summary>Resolves the effective mode from the actual content target metadata.</summary>
     /// <param name="owner">The verified target.</param>
     /// <param name="dp">The target property.</param>
     /// <param name="single">The admitted definition.</param>
@@ -268,13 +268,7 @@ public static partial class BindingOperations
         var defaultMode = owner is FrameworkContentElement && dp.GetMetadata(owner.GetType()) is FrameworkPropertyMetadata { BindsTwoWayByDefault: true }
             ? BindingMode.TwoWay
             : BindingMode.OneWay;
-        var mode = single.Mode == BindingMode.Default ? defaultMode : single.Mode;
-        if (owner is FrameworkContentElement && ReferenceEquals(dp, FrameworkContentElement.DataContextProperty) && single.Source is null)
-        {
-            throw new NotSupportedException("Content DataContext bindings currently require an explicit Source.");
-        }
-
-        return mode;
+        return single.Mode == BindingMode.Default ? defaultMode : single.Mode;
     }
 
     /// <summary>Validates the nonvisual source route and effective mode.</summary>

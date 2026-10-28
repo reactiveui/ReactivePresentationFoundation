@@ -135,7 +135,7 @@ public sealed partial class BindingExpression : BindingExpressionBase
         _trigger = UpdateSourceTrigger.Explicit;
         _nonvisualPath = path;
         _usesNonvisualContext = true;
-        _source = new(target, binding, SourceChanged, path, mode == BindingMode.OneWay);
+        _source = new(target, binding, SourceChanged, path, mode == BindingMode.OneWay, property);
     }
 
     /// <summary>Initializes a new instance of the <see cref="BindingExpression"/> class.</summary>
