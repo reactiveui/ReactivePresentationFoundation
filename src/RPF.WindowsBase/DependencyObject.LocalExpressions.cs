@@ -16,6 +16,15 @@ public partial class DependencyObject
         return ReadLocalExpression(property);
     }
 
+    /// <summary>Reads an expression identity without evaluating values or entering dispatcher-affine operations.</summary>
+    /// <param name="property">The queried identity.</param>
+    /// <returns>The installed expression, if present.</returns>
+    internal Expression? PeekLocalExpression(DependencyProperty property)
+    {
+        ArgumentNullException.ThrowIfNull(property);
+        return ReadLocalExpression(property);
+    }
+
     /// <summary>Installs a pending identity before its source can invoke application code.</summary>
     /// <param name="property">The receiving identity.</param>
     /// <param name="expression">The callback-free candidate.</param>

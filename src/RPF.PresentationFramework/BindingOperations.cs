@@ -105,6 +105,11 @@ public static partial class BindingOperations
     {
         ArgumentNullException.ThrowIfNull(target);
         ArgumentNullException.ThrowIfNull(dp);
+        if (target is FrameworkContentElement)
+        {
+            return target.PeekLocalExpression(dp) as BindingExpressionBase;
+        }
+
         var expression = GetTarget(target) is FrameworkElement element ? element.GetBindingExpressionBase(dp) : target.GetLocalExpression(dp) as BindingExpressionBase;
         return expression is { IsTemplateBinding: false } &&
             (!expression.IsTemplate || !target.HasLocalValue(dp))
@@ -243,7 +248,7 @@ public static partial class BindingOperations
         }
 
         var single = GetNonvisualBinding(binding);
-        var mode = single.Mode == BindingMode.Default ? BindingMode.OneWay : single.Mode;
+        var mode = GetNonvisualMode(owner, dp, single);
         ValidateNonvisualSource(owner, single, mode);
         var path = single.Path?.Path ?? string.Empty;
         var expression = single.Source is { } source
@@ -253,13 +258,32 @@ public static partial class BindingOperations
         return expression;
     }
 
+    /// <summary>Resolves the effective mode without admitting unsupported content context recursion.</summary>
+    /// <param name="owner">The verified target.</param>
+    /// <param name="dp">The target property.</param>
+    /// <param name="single">The admitted definition.</param>
+    /// <returns>The effective source-transfer direction.</returns>
+    private static BindingMode GetNonvisualMode(DependencyObject owner, DependencyProperty dp, Binding single)
+    {
+        var defaultMode = owner is FrameworkContentElement && dp.GetMetadata(owner.GetType()) is FrameworkPropertyMetadata { BindsTwoWayByDefault: true }
+            ? BindingMode.TwoWay
+            : BindingMode.OneWay;
+        var mode = single.Mode == BindingMode.Default ? defaultMode : single.Mode;
+        if (owner is FrameworkContentElement && ReferenceEquals(dp, FrameworkContentElement.DataContextProperty) && single.Source is null)
+        {
+            throw new NotSupportedException("Content DataContext bindings currently require an explicit Source.");
+        }
+
+        return mode;
+    }
+
     /// <summary>Validates the nonvisual source route and effective mode.</summary>
     /// <param name="owner">The target owner.</param>
     /// <param name="binding">The admitted binding.</param>
     /// <param name="mode">The resolved mode.</param>
     private static void ValidateNonvisualSource(DependencyObject owner, Binding binding, BindingMode mode)
     {
-        if (mode is BindingMode.OneTime or BindingMode.OneWay && (binding.Source is not null || owner is Freezable or CollectionViewSource))
+        if (mode is BindingMode.OneTime or BindingMode.OneWay && (binding.Source is not null || owner is Freezable or CollectionViewSource or FrameworkContentElement))
         {
             return;
         }

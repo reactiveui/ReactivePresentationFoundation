@@ -6,22 +6,24 @@ namespace RPF.Presentation.Tests;
 /// <summary>Exercises physical-thread ownership, force refresh and real retained-source lifetimes.</summary>
 public sealed partial class NonvisualOneTimeBindingTests
 {
-    /// <summary>Foreign operations fail before any getter or producer registration.</summary>
+    /// <summary>Foreign mutation and effective reads fail while content binding identity remains readable.</summary>
     /// <param name="content">Whether the owner is nonvisual content.</param>
     /// <returns>The assertion task.</returns>
     [Test]
     [Arguments(false)]
     [Arguments(true)]
-    public async Task PhysicalForeignThreadCannotReadReplaceClearOrRefresh(bool content)
+    public async Task PhysicalForeignThreadCannotReplaceClearOrRefresh(bool content)
     {
         DependencyObject target = content ? new FrameworkContentElement() : new DependencyObject();
         var source = new ValueSource();
         var expression = BindingOperations.SetBinding(target, PlainProperty, Define(source));
         var reads = source.Reads;
         var failures = new List<Exception?>();
+        Exception? getterFailure = null;
+        BindingExpressionBase? found = null;
         var thread = new Thread(() =>
         {
-            failures.Add(Capture(() => BindingOperations.GetBindingExpressionBase(target, PlainProperty)));
+            getterFailure = Capture(() => found = BindingOperations.GetBindingExpressionBase(target, PlainProperty));
             failures.Add(Capture(() => BindingOperations.ClearBinding(target, PlainProperty)));
             failures.Add(Capture(() => BindingOperations.SetBinding(target, PlainProperty, Define(source))));
             failures.Add(Capture(expression.UpdateTarget));
@@ -29,11 +31,15 @@ public sealed partial class NonvisualOneTimeBindingTests
         }) { IsBackground = true };
         thread.Start();
         var joined = thread.Join(TimeSpan.FromSeconds(ThreadJoinSeconds));
-        var rejected = joined && failures.Count == ForeignOperationCount && failures.TrueForAll(static error => error is InvalidOperationException);
+        var rejected = joined && failures.Count == ForeignOperationCount - 1 && failures.TrueForAll(static error => error is InvalidOperationException);
+        var expectedLookup = content
+            ? getterFailure is null && ReferenceEquals(found, expression)
+            : getterFailure is InvalidOperationException;
         var retained = BindingOperations.GetBindingExpressionBase(target, PlainProperty);
         BindingOperations.ClearBinding(target, PlainProperty);
         await Assert.That(joined).IsTrue();
         await Assert.That(rejected).IsTrue();
+        await Assert.That(expectedLookup).IsTrue();
         await Assert.That(retained).IsSameReferenceAs(expression);
         await Assert.That(source.Reads).IsEqualTo(reads);
         await Assert.That(source.Adds).IsEqualTo(0);
