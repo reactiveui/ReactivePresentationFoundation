@@ -287,12 +287,12 @@ internal sealed partial class CollectionViewGrouping
             return;
         }
 
+        var slot = ReferenceEquals(parent, _root) ? _streamRootSlots.IndexOf(node) : -1;
         ClearStreamingNode(node, stage);
         _ = parent.StreamingTargets.RemoveAll(target => target.TryGetTarget(out var child) && ReferenceEquals(child, node));
         parent.Children.RemoveAt(index);
         if (ReferenceEquals(parent, _root))
         {
-            var slot = _streamRootSlots.IndexOf(node);
             _streamRootSlots.RemoveAt(slot);
             stage();
             _groups.RemoveAt(slot);
