@@ -273,11 +273,11 @@
         "schema/browser-base-api.cs.template"
       ],
       "lastCheckpoint": {
-        "commit": "4f903364870e74a0311bd6aeaf6a8ae72c722d0f",
-        "summary": "Retain live accepted TextEffect resources while deferring property replacement.",
-        "tests": "Strict Release Presentation and Skia builds net10/net11 zero warnings/errors; TUnit text/effect 995/995 and Skia 408/408 each. Native TextBlock/RichTextBox resource fixture 12/12 each. Full Presentation 7427 passed, one native-dialog skip and one Windows symbolic-link privilege failure each. MTP focused coverage inspected, partial branches remain.",
-        "nextActions": "Finish attached-child parent invalidation queue and same-phase semantics; match RenderSize callback timing, Panel/Border subproperty metadata and broader RichTextBox offscreen replacement scheduling. Add remaining TextElement attached accessors and continue WPF API parity. Do not infer complete WPF or AOT parity.",
-        "recordedUtc": "2026-10-28T05:24:11.6028678\u002B00:00",
+        "commit": "a23d6611c420d7ccaee8de2ceb3b69d98eae14bf",
+        "summary": "Match dependency-property validator exception parameter behavior.",
+        "tests": "Strict Release WindowsBase and Presentation builds net10/net11 zero warnings/errors; WindowsBase 1099/1099 per framework, native validator fixture 3/3 each. Integrated full Presentation with uncommitted formatting accessors 7493 passed, one native-dialog skip and one Windows symbolic-link privilege failure per framework. MTP coverage inspected; focused method report unavailable.",
+        "nextActions": "Complete TextElement formatting accessors and native validation; separately investigate wrong-type value validation ordering and exception parameters. Finish attached-child layout queue, RenderSize timing, Panel/Border metadata and remaining WPF API parity. Do not infer complete WPF or AOT parity.",
+        "recordedUtc": "2026-10-28T05:40:23.8547229\u002B00:00",
         "owner": "codex-live346-20261027"
       }
     },
