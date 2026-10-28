@@ -261,11 +261,11 @@
         "schema/browser-base-api.cs.template"
       ],
       "lastCheckpoint": {
-        "commit": "34511056bebd654dcc2d2a9e6f45d4690dd16d1e",
-        "summary": "Made foreign-thread ownership regression deterministic.",
-        "tests": "Strict Release test project builds with zero warnings/errors on net10/net11; ItemsOwnerTests 7/7 each. Prior intermittent full-suite failure likely ThreadPool owner-thread reuse; original combined assertion did not prove the cause.",
-        "nextActions": "Validate and commit standalone sort tree, integrate it into live view including callbacks, verify filtered edge cases and continue remaining WPF API parity.",
-        "recordedUtc": "2026-10-28T00:03:53.5183466\u002B00:00",
+        "commit": "a055b35aeb18089201d251c8901abdc0701ab10a",
+        "summary": "Added standalone native-shaped occurrence block tree for future live-sort integration.",
+        "tests": "Strict Release test build passes net10/net11; RPF tree TUnit 43/43 each; isolated native WPF differential 5/5 each over mixed mutations, topology and large-list receipts; MTP coverage inspected. Public ListCollectionView is not yet wired to the tree.",
+        "nextActions": "Integrate persistent tree into initial, sparse/dense and source/filter/transaction lifecycle with reentrancy guards; verify equal-key mixed histories and remaining WPF API parity.",
+        "recordedUtc": "2026-10-28T00:04:46.2828657\u002B00:00",
         "owner": "codex-live346-20261027"
       }
     },
