@@ -277,6 +277,35 @@ internal sealed class TextSymbolSnapshot
         return FindInsertion(start, direction);
     }
 
+    /// <summary>Captures run-local caret units used by native text pointers.</summary>
+    /// <param name="text">The captured run text.</param>
+    /// <returns>The legal starts, with the run end handled separately.</returns>
+    private static int[] GetCaretStops(string text)
+    {
+        List<int> stops = [];
+        for (var index = 0; index < text.Length; index++)
+        {
+            if (index > 0 && IsCaretContinuation(text[index - 1], text[index]))
+            {
+                continue;
+            }
+
+            stops.Add(index);
+        }
+
+        return [.. stops];
+    }
+
+    /// <summary>Checks whether a UTF-16 unit continues the preceding native caret unit.</summary>
+    /// <param name="previous">The preceding UTF-16 unit.</param>
+    /// <param name="current">The current UTF-16 unit.</param>
+    /// <returns>Whether the boundary is not a caret stop.</returns>
+    private static bool IsCaretContinuation(char previous, char current) =>
+        (char.IsHighSurrogate(previous) && char.IsLowSurrogate(current)) ||
+        (previous == '\r' && current == '\n') ||
+        (char.GetUnicodeCategory(previous) is not (UnicodeCategory.Control or UnicodeCategory.Format or UnicodeCategory.OtherNotAssigned) &&
+         char.GetUnicodeCategory(current) is UnicodeCategory.NonSpacingMark or UnicodeCategory.SpacingCombiningMark or UnicodeCategory.EnclosingMark);
+
     /// <summary>Tests potential text positions beside non-formatting inline elements.</summary>
     /// <param name="offset">The boundary.</param>
     /// <param name="backward">The preceding context.</param>
@@ -357,7 +386,7 @@ internal sealed class TextSymbolSnapshot
         {
             var text = ReferenceEquals(run, _changingRun) ? _previousText! : run.PhysicalText;
             _texts.Add(run, text);
-            _caretStops.Add(run, StringInfo.ParseCombiningCharacters(text));
+            _caretStops.Add(run, GetCaretStops(text));
             foreach (var character in text)
             {
                 AppendSymbol(new(TextPointerContext.Text, run, null, character), run, 1);
