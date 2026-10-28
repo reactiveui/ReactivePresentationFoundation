@@ -13,6 +13,9 @@ public partial class TextBlock
     /// <summary>Stores the current measured lines, including embedded visual positions.</summary>
     private List<InlineLayoutLine> _inlineLines = [];
 
+    /// <summary>Retains the host fill belonging to the accepted line snapshot.</summary>
+    private Brush? _inlineContentBackground;
+
     /// <summary>Invalidates snapshots after committed content or appearance changes.</summary>
     private ulong _inlineLayoutRevision;
 
@@ -78,6 +81,7 @@ public partial class TextBlock
         var lineHeight = LineHeight;
         var lineStackingStrategy = LineStackingStrategy;
         var padding = Padding;
+        var background = Background;
         var contentWidth = GetInlineContentWidth(width, padding);
         SynchronizeInlineVisuals(materialize: true);
         CaptureInlineLayout(out var text, out var ranges, out var defaultStyle);
@@ -107,9 +111,23 @@ public partial class TextBlock
             return false;
         }
 
+        return CommitInlineDrawing(lines, padding, background, revision, generation);
+    }
+
+    /// <summary>Publishes accepted drawing state and retires any previously recorded commands.</summary>
+    /// <param name="lines">The accepted formatted lines.</param>
+    /// <param name="padding">The accepted content inset.</param>
+    /// <param name="background">The accepted host fill.</param>
+    /// <param name="revision">The captured source revision.</param>
+    /// <param name="generation">The current layout invocation.</param>
+    /// <returns>Whether render invalidation callbacks preserved this snapshot.</returns>
+    private bool CommitInlineDrawing(List<InlineLayoutLine> lines, Thickness padding, Brush? background, ulong revision, ulong generation)
+    {
         _inlineLines = lines;
         _inlineContentPadding = padding;
-        return true;
+        _inlineContentBackground = background;
+        InvalidateRenderOnly();
+        return revision == _inlineLayoutRevision && generation == _inlineLayoutGeneration;
     }
 
     /// <summary>Captures a complete text and appearance snapshot before measuring any children.</summary>

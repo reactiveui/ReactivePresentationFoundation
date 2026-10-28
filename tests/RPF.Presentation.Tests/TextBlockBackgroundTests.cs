@@ -52,6 +52,10 @@ public sealed partial class TextBlockBackgroundTests
         Layout(target);
         target.Background = Brushes.Green;
         await Assert.That(target.IsMeasureValid).IsTrue();
+        var retained = Draw(target);
+        await Assert.That(retained.Count).IsEqualTo(1);
+        await Assert.That(retained[0]).IsTypeOf<FormattedTextDrawCommand>();
+        Layout(target);
         var commands = Draw(target);
         await Assert.That(commands.Count).IsEqualTo(CommandsPerRange);
         var fill = (RectangleDrawCommand)commands[0];

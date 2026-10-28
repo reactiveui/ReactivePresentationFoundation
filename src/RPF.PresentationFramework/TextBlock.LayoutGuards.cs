@@ -178,11 +178,10 @@ public partial class TextBlock
     /// <param name="drawingContext">The recording target.</param>
     private void RenderInlineContent(DrawingContext drawingContext)
     {
-        _ = LayoutInlineContent(RenderSize.Width);
         var lines = _inlineLines;
         var revision = _inlineLayoutRevision;
         var generation = _inlineLayoutGeneration;
-        if (Background is { } background)
+        if (_inlineContentBackground is { } background)
         {
             drawingContext.DrawRectangle(background, null, new(0, 0, RenderSize.Width, RenderSize.Height));
         }

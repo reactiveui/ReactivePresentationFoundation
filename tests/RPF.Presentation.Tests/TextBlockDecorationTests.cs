@@ -127,9 +127,13 @@ public sealed partial class TextBlockDecorationTests
         first.TextDecorations.Add(new TextDecoration());
         await Assert.That(first.IsMeasureValid).IsTrue();
         await Assert.That(second.TextDecorations.Count).IsEqualTo(0);
+        await Assert.That(CommandsOfType<RectangleDrawCommand>(Draw(first)).Length).IsEqualTo(0);
+        Layout(first);
         await Assert.That(CommandsOfType<RectangleDrawCommand>(Draw(first)).Length).IsEqualTo(1);
         first.TextDecorations = null!;
         await Assert.That(first.TextDecorations).IsNull();
+        await Assert.That(CommandsOfType<RectangleDrawCommand>(Draw(first)).Length).IsEqualTo(1);
+        Layout(first);
         await Assert.That(CommandsOfType<RectangleDrawCommand>(Draw(first)).Length).IsEqualTo(0);
     }
 
