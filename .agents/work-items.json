@@ -206,6 +206,7 @@
         "src/RPF.PresentationFramework/TemplateInstance.cs",
         "src/RPF.PresentationFramework/TemplateInstance.Values.cs",
         "src/RPF.PresentationFramework/Control.cs",
+        "src/RPF.PresentationFramework/Window.cs",
         "src/RPF.PresentationFramework/Thumb.cs",
         "src/RPF.PresentationFramework/Border.cs",
         "src/RPF.PresentationFramework/ControlTemplate.cs",
