@@ -41,12 +41,26 @@ public partial class TextElementCollection<T> : Collection<T>, IList
     /// <summary>Inserts an element before an existing child.</summary>
     /// <param name = "nextSibling">The existing child.</param>
     /// <param name = "newItem">The new child.</param>
-    public void InsertBefore(T nextSibling, T newItem) => Insert(Find(nextSibling), newItem);
+    public void InsertBefore(T nextSibling, T newItem)
+    {
+        ArgumentNullException.ThrowIfNull(nextSibling);
+        ArgumentNullException.ThrowIfNull(newItem);
+        var index = Find(nextSibling);
+        EnsureUnownedInsertion(newItem);
+        Insert(index, newItem);
+    }
 
     /// <summary>Inserts an element after an existing child.</summary>
     /// <param name = "previousSibling">The existing child.</param>
     /// <param name = "newItem">The new child.</param>
-    public void InsertAfter(T previousSibling, T newItem) => Insert(Find(previousSibling) + 1, newItem);
+    public void InsertAfter(T previousSibling, T newItem)
+    {
+        ArgumentNullException.ThrowIfNull(previousSibling);
+        ArgumentNullException.ThrowIfNull(newItem);
+        var index = Find(previousSibling);
+        EnsureUnownedInsertion(newItem);
+        Insert(index + 1, newItem);
+    }
 
     /// <summary>Dispatches nongeneric additions through the collection's content rules.</summary>
     /// <param name="value">The proposed content.</param>
@@ -184,6 +198,18 @@ public partial class TextElementCollection<T> : Collection<T>, IList
         }
     }
 
+    /// <summary>Rejects inserting an already owned element through sibling-relative APIs.</summary>
+    /// <param name="item">The proposed new element.</param>
+    private static void EnsureUnownedInsertion(T item)
+    {
+        if (item.Parent is null)
+        {
+            return;
+        }
+
+        throw new ArgumentException("The new element already belongs to a tree.");
+    }
+
     /// <summary>Publishes the captured document mutation and discards callback snapshots.</summary>
     /// <param name="document">The document owning the collection before mutation.</param>
     private void FinishChange(FlowDocument? document)
@@ -210,9 +236,8 @@ public partial class TextElementCollection<T> : Collection<T>, IList
     /// <returns>The operation result.</returns>
     private int Find(T item)
     {
-        ArgumentNullException.ThrowIfNull(item);
         var index = IndexOf(item);
-        return index < 0 ? throw new ArgumentException("The sibling belongs to another collection.", nameof(item)) : index;
+        return index < 0 ? throw new InvalidOperationException("The sibling belongs to another collection.") : index;
     }
 
     /// <summary>Provides Validate.</summary>

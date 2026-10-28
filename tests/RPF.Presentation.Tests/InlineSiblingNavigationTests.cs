@@ -9,12 +9,15 @@ namespace RPF.Presentation.Tests;
 /// <summary>Checks native adjacent inline navigation through real collection changes.</summary>
 public sealed class InlineSiblingNavigationTests
 {
+    /// <summary>The first inline's text.</summary>
+    private const string FirstText = "first";
+
     /// <summary>Tracks boundaries, insertion, removal and a move between different inline owners.</summary>
     /// <returns>The assertion task.</returns>
     [Test]
     public async Task AdjacentInlinesFollowCurrentOwner()
     {
-        Run first = new("first");
+        Run first = new(FirstText);
         Run middle = new("middle");
         Run last = new("last");
         await Assert.That(middle.NextInline).IsNull();
@@ -53,7 +56,7 @@ public sealed class InlineSiblingNavigationTests
     {
         const int ThreeItems = 3;
         const int TwoItems = 2;
-        Run first = new("first");
+        Run first = new(FirstText);
         Run anchor = new("anchor");
         Run last = new("last");
         await Assert.That(anchor.SiblingInlines).IsNull();
@@ -119,5 +122,38 @@ public sealed class InlineSiblingNavigationTests
         await Assert.That(detached.MoveNext()).IsTrue();
         await Assert.That(detached.Current).IsSameReferenceAs(anchor);
         await Assert.That(detached.MoveNext()).IsFalse();
+    }
+
+    /// <summary>Preserves native insertion validation order and exception details.</summary>
+    /// <param name="view">Whether insertion uses a sibling view rather than the owner collection.</param>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task RelativeInsertionMatchesNativeFailures(bool view)
+    {
+        const int TwoItems = 2;
+        Run first = new(FirstText);
+        Run second = new("second");
+        Paragraph paragraph = new(first);
+        paragraph.Inlines.Add(second);
+        var collection = view ? first.SiblingInlines : paragraph.Inlines;
+        var beforeNull = await Assert.That(() => collection.InsertBefore(null!, null!)).Throws<ArgumentNullException>();
+        var afterNull = await Assert.That(() => collection.InsertAfter(null!, null!)).Throws<ArgumentNullException>();
+        var beforeItemNull = await Assert.That(() => collection.InsertBefore(first, null!)).Throws<ArgumentNullException>();
+        var afterItemNull = await Assert.That(() => collection.InsertAfter(first, null!)).Throws<ArgumentNullException>();
+        await Assert.That(beforeNull!.ParamName).IsEqualTo("nextSibling");
+        await Assert.That(afterNull!.ParamName).IsEqualTo("previousSibling");
+        await Assert.That(beforeItemNull!.ParamName).IsEqualTo("newItem");
+        await Assert.That(afterItemNull!.ParamName).IsEqualTo("newItem");
+        await Assert.That(() => collection.InsertBefore(new Run(), new Run())).Throws<InvalidOperationException>();
+        await Assert.That(() => collection.InsertAfter(new Run(), new Run())).Throws<InvalidOperationException>();
+        var beforeOwned = await Assert.That(() => collection.InsertBefore(first, second)).Throws<ArgumentException>();
+        var afterOwned = await Assert.That(() => collection.InsertAfter(first, second)).Throws<ArgumentException>();
+        await Assert.That(beforeOwned!.GetType()).IsEqualTo(typeof(ArgumentException));
+        await Assert.That(afterOwned!.GetType()).IsEqualTo(typeof(ArgumentException));
+        await Assert.That(beforeOwned.ParamName).IsNull();
+        await Assert.That(afterOwned.ParamName).IsNull();
+        await Assert.That(paragraph.Inlines.Count).IsEqualTo(TwoItems);
     }
 }
