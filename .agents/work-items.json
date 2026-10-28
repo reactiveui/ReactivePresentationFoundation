@@ -263,11 +263,11 @@
         "schema/browser-base-api.cs.template"
       ],
       "lastCheckpoint": {
-        "commit": "94c2b26624e3c1a62e66d066f529f2852284d7c2",
-        "summary": "Integrated persistent native-shaped live sorting, ungrouped source moves, exception-safe edit placement, placeholders and native currency navigation.",
-        "tests": "Release Presentation test build net10/net11 zero warnings and errors; full TUnit per runtime 6401 passed, one skipped native-dialog and one Windows symlink-privilege failure. Native WPF source move matrix 24/24 and boundary tests 4/4 per runtime; MTP coverage inspected.",
-        "nextActions": "Implement CurrentChanged reentrancy monitor with native probe; integrate 48 native-backed grouped sorted source Move tests and implementation; address pending AddNew moves, same-rank Replace topology, repeated-reference dirty registration ordering, placeholder pending exception, and broader WPF API parity. TextBlock inline rendering remains incomplete.",
-        "recordedUtc": "2026-10-28T00:47:01.9482722\u002B00:00",
+        "commit": "f8d82d71f335ba2501a6f68603b50b4284de5234",
+        "summary": "Matched native CurrentChanged reentrancy and cancellation semantics for collection views.",
+        "tests": "Release Presentation build net10/net11 zero warnings/errors; native WPF probes both runtimes; 6/6 TUnit reentrancy tests each. Full suites with additional uncommitted grouped work 6457 passed, one native-dialog skip and one Windows symlink-privilege failure each; MTP coverage inspected.",
+        "nextActions": "Finish and validate uncommitted grouped sorted source moves including failed and partial group admissions and empty group callback state; then address pending AddNew moves, Replace topology, duplicate dirty registration, placeholder pending exception, TextBlock inline rendering and broader WPF API parity.",
+        "recordedUtc": "2026-10-28T01:08:23.0633623\u002B00:00",
         "owner": "codex-live346-20261027"
       }
     },
