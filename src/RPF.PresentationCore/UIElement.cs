@@ -112,6 +112,9 @@ public partial class UIElement : Media.Visual, IInputElement
     /// <summary>Tracks whether arrangement has been attempted independently of initial clean flags.</summary>
     private bool _hasArranged;
 
+    /// <summary>Tracks an explicit render-size publication during the active arrange callback.</summary>
+    private bool _renderSizeAssignedDuringArrange;
+
     /// <summary>Tracks an active measurement.</summary>
     private bool _measuring;
 
@@ -185,6 +188,11 @@ public partial class UIElement : Media.Visual, IInputElement
         set
         {
             VerifyAccess();
+            if (_arranging)
+            {
+                _renderSizeAssignedDuringArrange = true;
+            }
+
             if (field.Equals(value))
             {
                 return;
@@ -805,8 +813,15 @@ public partial class UIElement : Media.Visual, IInputElement
     protected virtual void ArrangeLayoutCore(Rect finalRect)
     {
         Bounds = finalRect;
-        RenderSize = new(Math.Max(0, finalRect.Width), Math.Max(0, finalRect.Height));
-        ArrangeCore(RenderSize);
+        var finalSize = new Size(Math.Max(0, finalRect.Width), Math.Max(0, finalRect.Height));
+        _renderSizeAssignedDuringArrange = false;
+        ArrangeCore(finalSize);
+        if (_renderSizeAssignedDuringArrange)
+        {
+            return;
+        }
+
+        RenderSize = finalSize;
     }
 
     /// <summary>Performs the measure core operation.</summary>

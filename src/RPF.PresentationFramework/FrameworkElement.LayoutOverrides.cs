@@ -21,12 +21,12 @@ public partial class FrameworkElement
     protected override void ArrangeCore(Size finalSize)
     {
         var arrangedSize = ArrangeOverride(finalSize);
+        RenderSize = arrangedSize;
         if (arrangedSize.Equals(finalSize))
         {
             return;
         }
 
-        RenderSize = arrangedSize;
         const double CenterDivisor = 2;
         var horizontal = finalSize.Width - arrangedSize.Width;
         var vertical = finalSize.Height - arrangedSize.Height;
