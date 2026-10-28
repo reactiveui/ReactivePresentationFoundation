@@ -36,6 +36,9 @@ public partial class TextBlock
     /// <summary>Invalidates an older Text replacement after a reentrant replacement.</summary>
     private ulong _inlineTextRevision;
 
+    /// <summary>Tracks nested simple-text appends until their property notifications finish.</summary>
+    private SimpleTextAppend? _simpleTextAppend;
+
     /// <summary>Initializes a new instance of the <see cref="TextBlock"/> class.</summary>
     public TextBlock()
     {
@@ -82,6 +85,44 @@ public partial class TextBlock
     }
 
     /// <inheritdoc/>
+    void Markup.IAddChild.AddChild(object value)
+    {
+        ArgumentNullException.ThrowIfNull(value);
+        if (_simpleTextAppend is not null && !_hasComplexInlineContent && _inlines is not null)
+        {
+            ReplaceInlineText(Text);
+        }
+
+        EnsureComplexInlineContent();
+        var inlines = Inlines;
+        if (value is Inline inline)
+        {
+            inlines.Add(inline);
+            return;
+        }
+
+        if (value is UIElement element)
+        {
+            inlines.Add(new InlineUIContainer(element));
+            return;
+        }
+
+        throw new ArgumentException($"'{value.GetType().Name}' type element is not valid at this position as a child of type '{GetType().Name}'.");
+    }
+
+    /// <inheritdoc/>
+    void Markup.IAddChild.AddText(string text)
+    {
+        ArgumentNullException.ThrowIfNull(text);
+        if (TryAppendSimpleText(text))
+        {
+            return;
+        }
+
+        Inlines.Add(text);
+    }
+
+    /// <inheritdoc/>
     protected internal override IEnumerator LogicalChildren
     {
         get
@@ -100,6 +141,7 @@ public partial class TextBlock
         }
 
         _hasComplexInlineContent = true;
+        _inlineTextRevision++;
         if (!_inlineTextProjectionActive)
         {
             return;
@@ -119,7 +161,18 @@ public partial class TextBlock
             return false;
         }
 
-        Text += text;
+        var value = Text + text;
+        var previous = _simpleTextAppend;
+        _simpleTextAppend = new SimpleTextAppend(value, _inlineTextRevision);
+        try
+        {
+            Text = value;
+        }
+        finally
+        {
+            _simpleTextAppend = previous;
+        }
+
         return true;
     }
 
@@ -207,6 +260,18 @@ public partial class TextBlock
         return text;
     }
 
+    /// <summary>Applies an accepted text change unless reentry already superseded its inline state.</summary>
+    /// <param name="text">The accepted text value.</param>
+    private void OnTextChanged(string text)
+    {
+        if (text != Text || (_simpleTextAppend is { } append && append.Text == text && append.Revision != _inlineTextRevision))
+        {
+            return;
+        }
+
+        ReplaceInlineText(text);
+    }
+
     /// <summary>Replaces complex content after an accepted external Text change.</summary>
     /// <param name="text">The new effective text.</param>
     private void ReplaceInlineText(string text)
@@ -283,4 +348,9 @@ public partial class TextBlock
             _projectingInlineText = false;
         }
     }
+
+    /// <summary>Captures the inline revision owned by an active simple-text append.</summary>
+    /// <param name="Text">The value being appended.</param>
+    /// <param name="Revision">The inline revision before publication.</param>
+    private readonly record struct SimpleTextAppend(string Text, ulong Revision);
 }

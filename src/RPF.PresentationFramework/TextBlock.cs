@@ -6,7 +6,7 @@ namespace System.Windows.Controls;
 
 /// <summary>Provides text block behavior.</summary>
 [Markup.ContentProperty(nameof(Inlines))]
-public partial class TextBlock : FrameworkElement
+public partial class TextBlock : FrameworkElement, Markup.IAddChildInternal
 {
     /// <summary>Stores the text property.</summary>
     public static readonly DependencyProperty TextProperty = DependencyProperty.Register(
@@ -16,7 +16,7 @@ public partial class TextBlock : FrameworkElement
         new FrameworkPropertyMetadata(
             string.Empty,
             FrameworkPropertyMetadataOptions.AffectsMeasure | FrameworkPropertyMetadataOptions.AffectsRender,
-            static (owner, args) => ((TextBlock)owner).ReplaceInlineText((string)args.NewValue!),
+            static (owner, args) => ((TextBlock)owner).OnTextChanged((string)args.NewValue!),
             static (owner, value) => ((TextBlock)owner).CoerceText(value)));
 
     /// <summary>Identifies the font family.</summary>
