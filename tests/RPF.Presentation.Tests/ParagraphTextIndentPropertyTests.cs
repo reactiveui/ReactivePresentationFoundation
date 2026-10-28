@@ -1,6 +1,7 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.ComponentModel;
 using System.Reflection;
 using System.Windows.Documents;
 
@@ -51,6 +52,10 @@ public sealed class ParagraphTextIndentPropertyTests
         await Assert.That(metadata.Inherits).IsFalse();
         await Assert.That(metadata.BindsTwoWayByDefault).IsFalse();
         await Assert.That(metadata.SubPropertiesDoNotAffectRender).IsFalse();
+        var converter = member.GetCustomAttribute<TypeConverterAttribute>();
+        await Assert.That(converter).IsNotNull();
+        await Assert.That(converter!.ConverterTypeName).IsEqualTo(typeof(LengthConverter).AssemblyQualifiedName);
+        await Assert.That(TypeDescriptor.GetProperties(typeof(Paragraph))[nameof(Paragraph.TextIndent)]!.Converter.GetType()).IsEqualTo(typeof(LengthConverter));
     }
 
     /// <summary>Accepts both inclusive boundaries and ordinary signed indentation.</summary>
