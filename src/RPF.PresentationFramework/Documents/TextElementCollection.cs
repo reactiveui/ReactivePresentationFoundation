@@ -4,32 +4,163 @@
 namespace System.Windows.Documents;
 
 /// <summary>Maintains exclusive ownership of document elements.</summary>
-/// <typeparam name = "T">The element type.</typeparam>
-public partial class TextElementCollection<T> : Collection<T>, IList
-    where T : TextElement
+/// <typeparam name = "TextElementType">The element type.</typeparam>
+[System.Diagnostics.CodeAnalysis.SuppressMessage("Naming", "CA1715", Justification = "WPF exposes this exact generic parameter name in its public metadata.")]
+public partial class TextElementCollection<TextElementType> : IList<TextElementType>, IList
+    where TextElementType : TextElement
 {
     /// <summary>Stores owner.</summary>
     private readonly DependencyObject _owner;
 
-    /// <summary>Initializes a new instance of the <see cref = "TextElementCollection{T}"/> class.</summary>
-    /// <param name = "owner">The owner value.</param>
-    internal TextElementCollection(DependencyObject owner) => _owner = owner;
+    /// <summary>The physical storage or live sibling view.</summary>
+    private readonly IList<TextElementType> _items;
 
-    /// <summary>Initializes a new instance of the <see cref="TextElementCollection{T}"/> class over a live backing list.</summary>
+    /// <summary>Provides the standard collection copying and synchronization contracts.</summary>
+    private readonly Collection<TextElementType> _collection;
+
+    /// <summary>Initializes a new instance of the <see cref = "TextElementCollection{TextElementType}"/> class.</summary>
+    /// <param name = "owner">The owner value.</param>
+    internal TextElementCollection(DependencyObject owner)
+        : this(owner, [])
+    {
+    }
+
+    /// <summary>Initializes a new instance of the <see cref="TextElementCollection{TextElementType}"/> class over a live backing list.</summary>
     /// <param name="owner">The view's owning element.</param>
     /// <param name="items">The live backing list.</param>
-    internal TextElementCollection(DependencyObject owner, IList<T> items)
-        : base(items) => _owner = owner;
+    internal TextElementCollection(DependencyObject owner, IList<TextElementType> items)
+    {
+        _owner = owner;
+        _items = items;
+        _collection = new(items);
+    }
+
+    /// <summary>Gets the number of elements.</summary>
+    public int Count => _items.Count;
 
     /// <summary>Gets the first element.</summary>
-    public T? FirstElement => Count == 0 ? null : this[0];
+    public TextElementType? FirstElement => Count == 0 ? null : this[0];
+
+    /// <summary>Gets whether the collection is read-only.</summary>
+    public bool IsReadOnly => _items.IsReadOnly;
 
     /// <summary>Gets the last element.</summary>
-    public T? LastElement => Count == 0 ? null : this[Count - 1];
+    public TextElementType? LastElement => Count == 0 ? null : this[Count - 1];
+
+    /// <summary>Gets the physical backing list for atomic editing operations.</summary>
+    protected IList<TextElementType> Items => _items;
+
+    /// <summary>Gets or replaces an element by index.</summary>
+    /// <param name="index">The element index.</param>
+    /// <returns>The element at the index.</returns>
+    public TextElementType this[int index]
+    {
+        get => _items[index];
+        set
+        {
+            ArgumentOutOfRangeException.ThrowIfNegative(index);
+            ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(index, Count);
+            SetItem(index, value);
+        }
+    }
+
+    bool IList.IsReadOnly => ((IList)_collection).IsReadOnly;
+
+    bool IList.IsFixedSize => ((IList)_collection).IsFixedSize;
+
+    bool ICollection.IsSynchronized => true;
+
+    object ICollection.SyncRoot => ((ICollection)_collection).SyncRoot;
+
+    object? IList.this[int index]
+    {
+        get => this[index];
+        set => this[index] = CastValue(value);
+    }
+
+    /// <summary>Appends an element.</summary>
+    /// <param name="item">The element to append.</param>
+    public void Add(TextElementType item) => InsertItem(Count, item);
+
+    /// <summary>Removes all elements.</summary>
+    public void Clear() => ClearItems();
+
+    /// <summary>Determines whether an element is present.</summary>
+    /// <param name="item">The element to find.</param>
+    /// <returns>Whether the element is present.</returns>
+    public bool Contains(TextElementType item) => _items.Contains(item);
+
+    /// <summary>Copies the elements to an array.</summary>
+    /// <param name="array">The destination array.</param>
+    /// <param name="arrayIndex">The destination index.</param>
+    public void CopyTo(TextElementType[] array, int arrayIndex) => _items.CopyTo(array, arrayIndex);
+
+    /// <summary>Returns an enumerator over the elements.</summary>
+    /// <returns>An enumerator.</returns>
+    public IEnumerator<TextElementType> GetEnumerator() => _items.GetEnumerator();
+
+    /// <summary>Finds the index of an element.</summary>
+    /// <param name="item">The element to find.</param>
+    /// <returns>The index, or minus one when absent.</returns>
+    public int IndexOf(TextElementType item) => _items.IndexOf(item);
+
+    /// <summary>Inserts an element at an index.</summary>
+    /// <param name="index">The insertion index.</param>
+    /// <param name="item">The element to insert.</param>
+    public void Insert(int index, TextElementType item)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(index);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(index, Count);
+        InsertItem(index, item);
+    }
+
+    /// <summary>Removes an element if present.</summary>
+    /// <param name="item">The element to remove.</param>
+    /// <returns>Whether the element was removed.</returns>
+    public bool Remove(TextElementType item)
+    {
+        var index = IndexOf(item);
+        if (index < 0)
+        {
+            return false;
+        }
+
+        RemoveItem(index);
+        return true;
+    }
+
+    /// <summary>Removes an element by index.</summary>
+    /// <param name="index">The element index.</param>
+    public void RemoveAt(int index)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(index);
+        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(index, Count);
+        RemoveItem(index);
+    }
+
+    IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
+
+    void ICollection.CopyTo(Array array, int index) => ((ICollection)_collection).CopyTo(array, index);
+
+    bool IList.Contains(object? value) => value is TextElementType item && Contains(item);
+
+    int IList.IndexOf(object? value) => value is TextElementType item ? IndexOf(item) : -1;
+
+    void IList.Insert(int index, object? value) => Insert(index, CastValue(value));
+
+    void IList.Remove(object? value)
+    {
+        if (value is not TextElementType item)
+        {
+            return;
+        }
+
+        _ = Remove(item);
+    }
 
     /// <summary>Appends a sequence of elements.</summary>
     /// <param name = "range">The elements.</param>
-    public void AddRange(IEnumerable<T> range)
+    public void AddRange(IEnumerable<TextElementType> range)
     {
         ArgumentNullException.ThrowIfNull(range);
         AddRange((IEnumerable)range);
@@ -47,7 +178,7 @@ public partial class TextElementCollection<T> : Collection<T>, IList
         {
             while (enumerator.MoveNext())
             {
-                if (enumerator.Current is not T item)
+                if (enumerator.Current is not TextElementType item)
                 {
                     throw new ArgumentException("The range contains an invalid element.", "value");
                 }
@@ -64,7 +195,7 @@ public partial class TextElementCollection<T> : Collection<T>, IList
     /// <summary>Inserts an element before an existing child.</summary>
     /// <param name = "nextSibling">The existing child.</param>
     /// <param name = "newItem">The new child.</param>
-    public void InsertBefore(T nextSibling, T newItem)
+    public void InsertBefore(TextElementType nextSibling, TextElementType newItem)
     {
         ArgumentNullException.ThrowIfNull(nextSibling);
         ArgumentNullException.ThrowIfNull(newItem);
@@ -76,7 +207,7 @@ public partial class TextElementCollection<T> : Collection<T>, IList
     /// <summary>Inserts an element after an existing child.</summary>
     /// <param name = "previousSibling">The existing child.</param>
     /// <param name = "newItem">The new child.</param>
-    public void InsertAfter(T previousSibling, T newItem)
+    public void InsertAfter(TextElementType previousSibling, TextElementType newItem)
     {
         ArgumentNullException.ThrowIfNull(previousSibling);
         ArgumentNullException.ThrowIfNull(newItem);
@@ -98,19 +229,19 @@ public partial class TextElementCollection<T> : Collection<T>, IList
 #nullable restore annotations
     {
         ArgumentNullException.ThrowIfNull(value);
-        if (value is not T item)
+        if (value is not TextElementType item)
         {
-            throw new ArgumentException($"A {typeof(T).Name} element is required.", nameof(value));
+            throw new ArgumentException($"A {typeof(TextElementType).Name} element is required.", nameof(value));
         }
 
         Add(item);
         return IndexOf(item);
     }
 
-    /// <inheritdoc/>
+    /// <summary>Inserts an element and publishes its ownership change.</summary>
     /// <param name = "index">The index value.</param>
     /// <param name = "item">The item value.</param>
-    protected override void InsertItem(int index, T item)
+    protected virtual void InsertItem(int index, TextElementType item)
     {
         Validate(item);
         ArgumentOutOfRangeException.ThrowIfNegative(index);
@@ -119,7 +250,7 @@ public partial class TextElementCollection<T> : Collection<T>, IList
         document?.BeginMutation();
         try
         {
-            base.InsertItem(index, item);
+            Items.Insert(index, item);
             item.SetContainerParentWithoutNotification(_owner);
             item.PublishParentChange();
         }
@@ -129,10 +260,10 @@ public partial class TextElementCollection<T> : Collection<T>, IList
         }
     }
 
-    /// <inheritdoc/>
+    /// <summary>Replaces an element and publishes both ownership changes.</summary>
     /// <param name = "index">The index value.</param>
     /// <param name = "item">The item value.</param>
-    protected override void SetItem(int index, T item)
+    protected virtual void SetItem(int index, TextElementType item)
     {
         _owner.VerifyAccess();
         if (ReferenceEquals(this[index], item))
@@ -146,7 +277,7 @@ public partial class TextElementCollection<T> : Collection<T>, IList
         document?.BeginMutation();
         try
         {
-            base.SetItem(index, item);
+            Items[index] = item;
             previous.SetContainerParentWithoutNotification(null);
             item.SetContainerParentWithoutNotification(_owner);
             try
@@ -164,9 +295,9 @@ public partial class TextElementCollection<T> : Collection<T>, IList
         }
     }
 
-    /// <inheritdoc/>
+    /// <summary>Removes an element and publishes its ownership change.</summary>
     /// <param name = "index">The index value.</param>
-    protected override void RemoveItem(int index)
+    protected virtual void RemoveItem(int index)
     {
         _owner.VerifyAccess();
         var item = this[index];
@@ -174,7 +305,7 @@ public partial class TextElementCollection<T> : Collection<T>, IList
         document?.BeginMutation();
         try
         {
-            base.RemoveItem(index);
+            Items.RemoveAt(index);
             item.SetContainerParentWithoutNotification(null);
             item.PublishParentChange();
         }
@@ -184,17 +315,17 @@ public partial class TextElementCollection<T> : Collection<T>, IList
         }
     }
 
-    /// <inheritdoc/>
-    protected override void ClearItems()
+    /// <summary>Removes all elements and publishes their ownership changes.</summary>
+    protected virtual void ClearItems()
     {
         _owner.VerifyAccess();
-        var children = new T[Count];
+        var children = new TextElementType[Count];
         CopyTo(children, 0);
         var document = (_owner as TextElement)?.RootDocument;
         document?.BeginMutation();
         try
         {
-            base.ClearItems();
+            Items.Clear();
             foreach (var item in children)
             {
                 item.SetContainerParentWithoutNotification(null);
@@ -221,9 +352,22 @@ public partial class TextElementCollection<T> : Collection<T>, IList
         }
     }
 
+    /// <summary>Checks a nongeneric collection value before dispatching a mutation.</summary>
+    /// <param name="value">The value to convert.</param>
+    /// <returns>The typed value.</returns>
+    private static TextElementType CastValue(object? value)
+    {
+        if (value is null)
+        {
+            return null!;
+        }
+
+        return value is TextElementType item ? item : throw new ArgumentException($"A {typeof(TextElementType).Name} element is required.", nameof(value));
+    }
+
     /// <summary>Rejects inserting an already owned element through sibling-relative APIs.</summary>
     /// <param name="item">The proposed new element.</param>
-    private static void EnsureUnownedInsertion(T item)
+    private static void EnsureUnownedInsertion(TextElementType item)
     {
         if (item.Parent is null)
         {
@@ -257,7 +401,7 @@ public partial class TextElementCollection<T> : Collection<T>, IList
     /// <summary>Provides Find.</summary>
     /// <param name = "item">The item value.</param>
     /// <returns>The operation result.</returns>
-    private int Find(T item)
+    private int Find(TextElementType item)
     {
         var index = IndexOf(item);
         return index < 0 ? throw new InvalidOperationException("The sibling belongs to another collection.") : index;
@@ -265,7 +409,7 @@ public partial class TextElementCollection<T> : Collection<T>, IList
 
     /// <summary>Provides Validate.</summary>
     /// <param name = "item">The item value.</param>
-    private void Validate(T item)
+    private void Validate(TextElementType item)
     {
         ArgumentNullException.ThrowIfNull(item);
         _owner.VerifyAccess();

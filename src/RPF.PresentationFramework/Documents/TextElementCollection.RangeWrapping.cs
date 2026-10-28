@@ -4,8 +4,8 @@
 namespace System.Windows.Documents;
 
 /// <summary>Commits physical ranges before publishing logical ownership in sibling order.</summary>
-public partial class TextElementCollection<T>
-    where T : TextElement
+public partial class TextElementCollection<TextElementType>
+    where TextElementType : TextElement
 {
     /// <summary>Transfers a contiguous sibling range into a detached formatting element.</summary>
     /// <param name="index">The first sibling index.</param>
@@ -13,7 +13,7 @@ public partial class TextElementCollection<T>
     /// <param name="wrapper">The detached destination element.</param>
     internal void WrapEditingRange(int index, int count, Span wrapper)
     {
-        if (wrapper is not T shell)
+        if (wrapper is not TextElementType shell)
         {
             throw new InvalidOperationException("An inline range requires an inline collection.");
         }
@@ -92,7 +92,7 @@ public partial class TextElementCollection<T>
             Items.RemoveAt(index);
             foreach (var child in children)
             {
-                Items.Insert(index, (T)(TextElement)child);
+                Items.Insert(index, (TextElementType)(TextElement)child);
                 index++;
                 child.SetContainerParentWithoutNotification(_owner);
             }

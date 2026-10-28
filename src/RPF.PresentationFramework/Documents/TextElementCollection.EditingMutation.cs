@@ -4,15 +4,15 @@
 namespace System.Windows.Documents;
 
 /// <summary>Commits a split shell and its existing inline children as one ownership change.</summary>
-public partial class TextElementCollection<T>
-    where T : TextElement
+public partial class TextElementCollection<TextElementType>
+    where TextElementType : TextElement
 {
     /// <summary>Attaches the surviving trailing text before publishing the original run's truncation.</summary>
     /// <param name="index">The position immediately after the original run.</param>
     /// <param name="shell">The detached trailing run.</param>
     /// <param name="original">The original run.</param>
     /// <param name="offset">The split character boundary.</param>
-    internal void InsertSplitRun(int index, T shell, Run original, int offset)
+    internal void InsertSplitRun(int index, TextElementType shell, Run original, int offset)
     {
         if (!ReferenceEquals(original.EditingSplitChild, shell))
         {
@@ -84,7 +84,7 @@ public partial class TextElementCollection<T>
     /// <param name="source">The original sibling's inline collection.</param>
     /// <param name="sourceIndex">The first inline to transfer.</param>
     /// <param name="target">The split sibling's empty inline collection.</param>
-    internal void InsertSplitShell(int index, T shell, InlineCollection source, int sourceIndex, InlineCollection target)
+    internal void InsertSplitShell(int index, TextElementType shell, InlineCollection source, int sourceIndex, InlineCollection target)
     {
         var children = ValidateEditingSplit(index, shell, source, sourceIndex, target);
         var document = (_owner as TextElement)?.RootDocument;
@@ -170,7 +170,7 @@ public partial class TextElementCollection<T>
     /// <param name="sourceIndex">The first inline to transfer.</param>
     /// <param name="target">The empty destination inline collection.</param>
     /// <returns>The existing children whose ownership will change.</returns>
-    private Inline[] ValidateEditingSplit(int index, T shell, InlineCollection source, int sourceIndex, InlineCollection target)
+    private Inline[] ValidateEditingSplit(int index, TextElementType shell, InlineCollection source, int sourceIndex, InlineCollection target)
     {
         ArgumentNullException.ThrowIfNull(source);
         ArgumentNullException.ThrowIfNull(target);
@@ -218,7 +218,7 @@ public partial class TextElementCollection<T>
     /// <param name="source">The existing sibling's inline collection.</param>
     /// <param name="target">The shell's empty inline collection.</param>
     /// <returns>The original sibling.</returns>
-    private TextElement ValidateEditingSplitOwners(int index, T shell, InlineCollection source, InlineCollection target)
+    private TextElement ValidateEditingSplitOwners(int index, TextElementType shell, InlineCollection source, InlineCollection target)
     {
         if (!ReferenceEquals(GetEditingCollection(_owner), this) ||
             !ReferenceEquals(this[index - 1], source._owner) ||
@@ -242,7 +242,7 @@ public partial class TextElementCollection<T>
     /// <summary>Checks each child's cycles and schema against both its final parent and final ancestors.</summary>
     /// <param name="shell">The proposed new parent.</param>
     /// <param name="child">The child being transferred.</param>
-    private void ValidateEditingReparent(T shell, Inline child)
+    private void ValidateEditingReparent(TextElementType shell, Inline child)
     {
         if (ReferenceEquals(shell, child))
         {
