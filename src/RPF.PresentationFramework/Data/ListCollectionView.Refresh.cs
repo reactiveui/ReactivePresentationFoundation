@@ -268,6 +268,11 @@ public partial class ListCollectionView
         CollectionViewProjection.Entry? retiredReset,
         bool retainResetAppearance)
     {
+        if (TryPublishPendingCompletionSourceReset(args))
+        {
+            return;
+        }
+
         ReconcilePendingSourceTransaction(args, pendingMutation);
         if (!IsSourceVersionCurrent(version))
         {
@@ -287,6 +292,41 @@ public partial class ListCollectionView
         }
 
         PublishSourceChange(args, version, pendingMutation);
+    }
+
+    /// <summary>Publishes a callback Clear while outer retired completion retains its original coordinates.</summary>
+    /// <param name="args">The accepted source notification.</param>
+    /// <returns>Whether the empty callback Reset was handled.</returns>
+    private bool TryPublishPendingCompletionSourceReset(NotifyCollectionChangedEventArgs args)
+    {
+        if (_pendingCompletion?.Ending != true || args.Action != NotifyCollectionChangedAction.Reset || _projection.SourceEntries.Count != 0)
+        {
+            return false;
+        }
+
+        OnPropertyChanged(new(nameof(CanAddNew)));
+        var currency = new PendingCompletionCurrency(this);
+        var oldCount = _viewEntries.Count;
+        var oldEmpty = oldCount == 0;
+        OnCurrentChanging();
+        var next = CreateProjection();
+        InstallPendingEntries(next);
+        PrepareProjectionNotifications();
+        SetCurrent(null, -1, _viewEntries.Count);
+        OnCollectionChanged(new(NotifyCollectionChangedAction.Reset));
+        if (oldCount != _viewEntries.Count)
+        {
+            OnPropertyChanged(new(nameof(Count)));
+        }
+
+        if (oldEmpty != (_viewEntries.Count == 0))
+        {
+            OnPropertyChanged(new(nameof(IsEmpty)));
+        }
+
+        OnCurrentChanged();
+        PublishPendingCompletionCurrency(currency);
+        return true;
     }
 
     /// <summary>Publishes native reset currency after retiring the pending decoration and before replacing the local list.</summary>

@@ -273,6 +273,12 @@ public partial class ListCollectionView
         var rootIndex = ResolvePendingCompletionRootIndex(item, cancel, leading, trailing);
         if (!_grouping.TryGetRetiredPendingRootRemovalIndices(rootIndex, out var index, out var leafCount))
         {
+            if (!cancel)
+            {
+                var absent = new List<object>();
+                _ = absent[rootIndex];
+            }
+
             return;
         }
 
@@ -320,6 +326,7 @@ public partial class ListCollectionView
             return;
         }
 
+        ValidatePendingCompletionAddition(args);
         var state = new SortedSourceMoveState(this, version);
         var entry = _projection.SourceEntries[args.NewStartingIndex];
         if (!PassesFilter(entry.Item) || !state.IsCurrent())
@@ -342,6 +349,19 @@ public partial class ListCollectionView
         next.Insert(index, entry);
         InstallPendingEntries(next);
         PublishPendingCompletionAddChange(entry.Item, index, oldCount);
+    }
+
+    /// <summary>Validates a callback source addition after constructor-capability callbacks have run.</summary>
+    /// <param name="args">The addition whose original source coordinate remains authoritative.</param>
+    private void ValidatePendingCompletionAddition(NotifyCollectionChangedEventArgs args)
+    {
+        var index = args.NewStartingIndex;
+        if (index >= 0 && index < _projection.SourceEntries.Count && ItemsEqual(args.NewItems![0], _projection.SourceEntries[index].Item))
+        {
+            return;
+        }
+
+        throw new InvalidOperationException("The added item no longer occupies the notified source index.");
     }
 
     /// <summary>Inserts a nested transaction's special item without rebuilding the outer local list.</summary>
