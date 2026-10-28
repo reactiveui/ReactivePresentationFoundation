@@ -2,6 +2,7 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 using System.Globalization;
+using System.Windows.Controls;
 
 namespace System.Windows.Documents;
 
@@ -78,6 +79,22 @@ internal sealed class TextSymbolSnapshot
         AppendElement(root, null);
     }
 
+    /// <summary>Initializes a new instance of the <see cref="TextSymbolSnapshot"/> class for inline content.</summary>
+    /// <param name="host">The text block host.</param>
+    /// <param name="changingRun">The optional changing run.</param>
+    /// <param name="previousText">Its previous text.</param>
+    private TextSymbolSnapshot(TextBlock host, Run? changingRun, string? previousText)
+    {
+        _changingRun = changingRun;
+        _previousText = previousText;
+        _parents.Add(host);
+        _textOffsets.Add(0);
+        foreach (var child in host.Inlines.SnapshotItems())
+        {
+            AppendElement(child, host);
+        }
+    }
+
     /// <summary>Gets the symbol count.</summary>
     internal int SymbolCount => _symbols.Count;
 
@@ -102,6 +119,13 @@ internal sealed class TextSymbolSnapshot
     /// <param name="previousText">Its prior physical text.</param>
     /// <returns>The immutable snapshot.</returns>
     internal static TextSymbolSnapshot CreateDetached(TextElement? root, Run? run = null, string? previousText = null) => new(root, run, previousText);
+
+    /// <summary>Captures an inline host, optionally using a run's prior text.</summary>
+    /// <param name="host">The text block.</param>
+    /// <param name="run">The optional changing run.</param>
+    /// <param name="previousText">Its prior physical text.</param>
+    /// <returns>The immutable snapshot.</returns>
+    internal static TextSymbolSnapshot CreateTextBlock(TextBlock host, Run? run = null, string? previousText = null) => new(host, run, previousText);
 
     /// <summary>Identifies inline boundaries that can require an adjacent implicit run.</summary>
     /// <param name="element">The adjacent element.</param>

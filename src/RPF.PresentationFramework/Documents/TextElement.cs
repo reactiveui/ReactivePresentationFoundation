@@ -228,6 +228,11 @@ public abstract partial class TextElement : FrameworkContentElement
         }
 
         var root = GetDetachedTextRoot();
+        if (root.PhysicalParent is TextBlock host)
+        {
+            return host.GetTextContainer();
+        }
+
         if (root.PhysicalParent is not null)
         {
             throw new InvalidOperationException("The element is not attached to a text container.");
@@ -238,7 +243,16 @@ public abstract partial class TextElement : FrameworkContentElement
 
     /// <summary>Finds a detached container only when pointers already require one.</summary>
     /// <returns>The existing container, or null.</returns>
-    internal TextContainer? FindExistingDetachedTextContainer() => RootDocument is null ? GetDetachedTextRoot()._detachedTextContainer : null;
+    internal TextContainer? FindExistingDetachedTextContainer()
+    {
+        if (RootDocument is not null)
+        {
+            return null;
+        }
+
+        var root = GetDetachedTextRoot();
+        return root.PhysicalParent is TextBlock host ? host.ExistingTextContainer : root._detachedTextContainer;
+    }
 
     /// <summary>Finds the top physical text element without creating a logical owner.</summary>
     /// <returns>The highest physical text element.</returns>

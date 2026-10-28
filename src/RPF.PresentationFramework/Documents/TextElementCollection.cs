@@ -340,10 +340,17 @@ public partial class TextElementCollection<TextElementType> : IList<TextElementT
     internal void ClearSimpleItems()
     {
         var children = SnapshotItems();
+        var container = FindExistingTextContainer();
+        SynchronizePointers(container);
         _items.Clear();
         foreach (var item in children)
         {
             item.SetContainerParentWithoutNotification(null);
+        }
+
+        SynchronizePointers(container);
+        foreach (var item in children)
+        {
             item.PublishParentChange();
         }
     }
@@ -515,9 +522,12 @@ public partial class TextElementCollection<TextElementType> : IList<TextElementT
 
     /// <summary>Finds a connected or previously materialized detached text container.</summary>
     /// <returns>The existing text container, or null.</returns>
-    private TextContainer? FindExistingTextContainer() => _owner is TextElement element
-        ? element.RootDocument?.TextContainer ?? element.FindExistingDetachedTextContainer()
-        : null;
+    private TextContainer? FindExistingTextContainer() => _owner switch
+    {
+        TextElement element => element.RootDocument?.TextContainer ?? element.FindExistingDetachedTextContainer(),
+        TextBlock block => block.ExistingTextContainer,
+        _ => null,
+    };
 
     /// <summary>Materializes the owner's externally observable inline model.</summary>
     private void EnsureContent()

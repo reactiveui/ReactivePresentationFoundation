@@ -181,6 +181,7 @@ public partial class TextBlock
     internal void OnInlineContentChanged(bool textChanged)
     {
         VerifyAccess();
+        ExistingTextContainer?.Invalidate();
         _inlineLayoutRevision++;
         Runtime.ExceptionServices.ExceptionDispatchInfo? failure = null;
         InvokeInlineNotification(() => SynchronizeInlineVisuals(), ref failure);

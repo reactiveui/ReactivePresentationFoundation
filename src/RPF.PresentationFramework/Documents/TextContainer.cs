@@ -1,6 +1,8 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Windows.Controls;
+
 namespace System.Windows.Documents;
 
 /// <summary>Owns pointer identity and snapshots independently of logical parentage.</summary>
@@ -11,6 +13,9 @@ internal sealed class TextContainer
 
     /// <summary>The document host, when this is an attached document container.</summary>
     private readonly FlowDocument? _document;
+
+    /// <summary>The inline host, when this container belongs to a text block.</summary>
+    private readonly TextBlock? _textBlock;
 
     /// <summary>The dispatching context survives an orphan root's removal.</summary>
     private readonly Threading.Dispatcher? _dispatcher;
@@ -40,6 +45,14 @@ internal sealed class TextContainer
         _dispatcher = root.Dispatcher;
     }
 
+    /// <summary>Initializes a new instance of the <see cref="TextContainer"/> class for an inline host.</summary>
+    /// <param name="textBlock">The host.</param>
+    internal TextContainer(TextBlock textBlock)
+    {
+        _textBlock = textBlock;
+        _dispatcher = textBlock.Dispatcher;
+    }
+
     /// <summary>Gets the actual document host, when present.</summary>
     internal FlowDocument? Document => _document;
 
@@ -51,7 +64,9 @@ internal sealed class TextContainer
     internal TextSymbolSnapshot GetSnapshot()
     {
         VerifyAccess();
-        return _document?.GetSymbolSnapshot() ?? TextSymbolSnapshot.CreateDetached(_root);
+        return _document?.GetSymbolSnapshot() ?? (_textBlock is { } host
+            ? TextSymbolSnapshot.CreateTextBlock(host)
+            : TextSymbolSnapshot.CreateDetached(_root));
     }
 
     /// <summary>Checks the owning dispatcher.</summary>
@@ -121,7 +136,9 @@ internal sealed class TextContainer
     /// <param name="inserted">The number of inserted characters.</param>
     internal void PrepareRunEdit(Run run, string before, int offset, int removed, int inserted)
     {
-        var snapshot = TextSymbolSnapshot.CreateDetached(_root, run, before);
+        var snapshot = _textBlock is { } host
+            ? TextSymbolSnapshot.CreateTextBlock(host, run, before)
+            : TextSymbolSnapshot.CreateDetached(_root, run, before);
         foreach (var reference in _pointers)
         {
             if (reference.TryGetTarget(out var pointer))
