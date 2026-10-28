@@ -99,7 +99,7 @@ internal sealed partial class AgentWorkContext
     /// <returns>The operation result.</returns>
     private bool Ready(JsonObject item)
     {
-        if (Done(item) || Text(item, StatusKey) == "blocked" || Active(Text(item, "id")))
+        if (Done(item) || Text(item, StatusKey) == "blocked" || Orphan(item) || Active(Text(item, "id")))
         {
             return false;
         }
@@ -142,7 +142,7 @@ internal sealed partial class AgentWorkContext
             return CompleteStatus;
         }
 
-        if (Active(Text(item, "id")))
+        if (Active(Text(item, "id")) || Orphan(item))
         {
             return "in-progress";
         }
@@ -155,6 +155,18 @@ internal sealed partial class AgentWorkContext
     /// <returns>Whether every scope is available.</returns>
     private bool ScopesAvailable(JsonObject target)
     {
+        if (_remote)
+        {
+            foreach (var node in _queue[ItemsKey]!.AsArray())
+            {
+                var item = node!.AsObject();
+                if (Orphan(item) && ScopesOverlap(target, item))
+                {
+                    return false;
+                }
+            }
+        }
+
         foreach (var entry in _claims)
         {
             if (Active(entry.Key) && entry.Value is JsonObject other && ScopesOverlap(target, other))
@@ -165,6 +177,11 @@ internal sealed partial class AgentWorkContext
 
         return true;
     }
+
+    /// <summary>Retains an unreconciled published task as a scope hold.</summary>
+    /// <param name="item">The published task.</param>
+    /// <returns>Whether ownership is missing and must be reconciled explicitly.</returns>
+    private bool Orphan(JsonObject item) => _remote && Text(item, StatusKey) == "in-progress" && !_claims.ContainsKey(Text(item, "id"));
 
     /// <summary>Reconciles shared receipts and computes the prioritized next actions.</summary>
     private void UpdateHandoff()

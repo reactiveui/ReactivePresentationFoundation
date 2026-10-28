@@ -112,7 +112,7 @@ public sealed partial class AgentWorkTests
             _ = Git(first, "init");
             _ = Directory.CreateDirectory(Path.Combine(first, "src"));
             await File.WriteAllTextAsync(Path.Combine(first, "src", "implementation.txt"), "tested implementation");
-            _ = Git(first, "add", ".agents/work-items.json", "src/implementation.txt");
+            _ = Git(first, "add", ".agents/work-items.json");
             _ = Git(
                 first,
                 "-c",
@@ -120,16 +120,18 @@ public sealed partial class AgentWorkTests
                 "-c",
                 "user.email=agentwork@example.invalid",
                 "-c",
-                "commit.gpgsign=false",
+                "commit.gpgsign=true",
                 "-c",
                 "core.hooksPath=.git/no-hooks",
-                "commit",
+                RemoteCommitKey,
                 "-m",
                 "test: seed isolated coordinator fixture");
+            CommitRemotePaths(first, "src/implementation.txt");
             var commit = Git(first, "rev-parse", "HEAD");
             _ = Git(first, "worktree", "add", "--detach", second, "HEAD");
-            var work = new AgentWork(first, null);
-            var other = new AgentWork(second, null);
+            var shared = Path.Combine(Path.GetFullPath(Git(first, "rev-parse", "--git-common-dir"), first), "rpf-agent-work");
+            var work = new AgentWork(first, shared);
+            var other = new AgentWork(second, shared);
             var claim = work.Execute(ClaimCommand, FirstOwner, "one");
             var token = claim[nameof(claim)]![TokenKey]!.GetValue<string>();
             await Assert.That(Rejected(() => other.Execute(ClaimCommand, SecondOwner, "one"))).IsTrue();
@@ -355,6 +357,7 @@ public sealed partial class AgentWorkTests
               { "id": "three", "priority": 3, "status": "ready", "dependsOn": [], "scopes": ["docs/"] }
             ] }
             """);
+        CreateFixtureSigner(directory);
         return directory;
     }
 
@@ -480,9 +483,12 @@ public sealed partial class AgentWorkTests
     private static string Git(string root, params string[] arguments)
     {
         var start = new ProcessStartInfo("git") { WorkingDirectory = root, RedirectStandardOutput = true, RedirectStandardError = true, UseShellExecute = false };
+        ConfigureFixtureSigning(start, root);
+        var createsCommit = false;
         foreach (var argument in arguments)
         {
             start.ArgumentList.Add(argument);
+            createsCommit |= argument is RemoteCommitKey or "merge";
         }
 
         using var process = Process.Start(start) ?? throw new InvalidOperationException("Cannot start isolated Git.");
@@ -492,6 +498,16 @@ public sealed partial class AgentWorkTests
         if (exitCode != 0)
         {
             throw new InvalidOperationException(error);
+        }
+
+        if (arguments.Length > 0 && arguments[0] == "clone")
+        {
+            ConfigureFixtureRepository(arguments[^1]);
+        }
+
+        if (createsCommit)
+        {
+            _ = Git(root, "verify-commit", "HEAD");
         }
 
         return output.Trim();

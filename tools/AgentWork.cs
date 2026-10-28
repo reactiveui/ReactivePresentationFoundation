@@ -10,7 +10,10 @@ try
     // Positional arguments keep tokens and evidence out of shell interpolation.
     if (args.Length == 0)
     {
-        throw new ArgumentException("Usage: AgentWork.cs <list|claim-next|claim|renew|release|checkpoint|complete> [owner] [id] [token] [commit] [summary] [tests] [nextActions]");
+        const string commands = "Usage: AgentWork.cs list | prepare <claim-next|claim|renew|release|checkpoint|complete>";
+        const string parameters = " [owner] [id] [token] [commit] [summary] [tests] [nextActions] | confirm <operationId> <publicationSha>.";
+        const string publication = " Prepare does not grant ownership; explicitly publish its GitHub commit with an expected-tip lease before confirm.";
+        throw new ArgumentException($"{commands}{parameters}{publication} This tool never commits or pushes.");
     }
 
     var work = new AgentWork(Environment.GetEnvironmentVariable("RPF_AGENT_WORK_ROOT") ?? Directory.GetCurrentDirectory(), Environment.GetEnvironmentVariable("RPF_AGENT_WORK_SHARED"));

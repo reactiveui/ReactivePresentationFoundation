@@ -24,7 +24,7 @@ public sealed partial class AgentWorkTests
             _ = Git(root, "init");
             _ = Git(root, ConfigCommand, "user.name", "AgentWorkTests");
             _ = Git(root, ConfigCommand, "user.email", "agentwork@example.invalid");
-            _ = Git(root, ConfigCommand, "commit.gpgsign", "false");
+            _ = Git(root, ConfigCommand, "commit.gpgsign", "true");
             _ = Git(root, ConfigCommand, "core.hooksPath", ".git/no-hooks");
             _ = Git(root, "add", ".agents/work-items.json");
             _ = Git(root, CommitCommand, MessageOption, "Initialize queue");

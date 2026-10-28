@@ -30,7 +30,11 @@ internal sealed partial class AgentWorkContext
         target["lastCheckpoint"] = receipt.DeepClone();
         Save();
         UpdateHandoff();
-        Write(_queuePath, _queue);
+        if (!_remote)
+        {
+            Write(_queuePath, _queue);
+        }
+
         return Receipt(id, "checkpoint");
     }
 

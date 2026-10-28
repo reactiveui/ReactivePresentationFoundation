@@ -15,14 +15,44 @@ public sealed class AgentWork
     /// <summary>Shared Git coordination directory.</summary>
     private readonly string _shared;
 
+    /// <summary>Remote coordination backend.</summary>
+    private readonly AgentWorkRemote? _remote;
+
+    /// <summary>Operation clock.</summary>
+    private readonly TimeProvider _time;
+
     /// <summary>Initializes a new instance of the <see cref="AgentWork"/> class.</summary>
     /// <param name="repositoryRoot">Working tree root.</param>
     /// <param name="sharedDirectory">Isolated test directory, or null to resolve Git common directory.</param>
     public AgentWork(string repositoryRoot, string? sharedDirectory)
+        : this(repositoryRoot, sharedDirectory, null, null)
     {
+    }
+
+    /// <summary>Initializes a new instance of the <see cref="AgentWork"/> class.</summary>
+    /// <param name="repositoryRoot">Working tree root.</param>
+    /// <param name="sharedDirectory">Isolated test state directory.</param>
+    /// <param name="remoteName">Explicit Git remote.</param>
+    /// <param name="branchName">Explicit authority branch.</param>
+    public AgentWork(string repositoryRoot, string? sharedDirectory, string? remoteName, string? branchName)
+        : this(repositoryRoot, sharedDirectory, remoteName, branchName, TimeProvider.System)
+    {
+    }
+
+    /// <summary>Initializes a new instance of the <see cref="AgentWork"/> class.</summary>
+    /// <param name="repositoryRoot">Working tree root.</param>
+    /// <param name="sharedDirectory">Isolated test state directory.</param>
+    /// <param name="remoteName">Explicit Git remote.</param>
+    /// <param name="branchName">Explicit authority branch.</param>
+    /// <param name="timeProvider">Clock for deterministic lease validation.</param>
+    public AgentWork(string repositoryRoot, string? sharedDirectory, string? remoteName, string? branchName, TimeProvider timeProvider)
+    {
+        ArgumentNullException.ThrowIfNull(timeProvider);
+        _time = timeProvider;
         _root = Path.GetFullPath(repositoryRoot);
-        _shared = sharedDirectory ?? Path.Combine(Path.GetFullPath(Git("rev-parse", "--git-common-dir"), _root), "rpf-agent-work");
+        _shared = sharedDirectory ?? Path.Combine(Path.GetFullPath(Git("rev-parse", "--git-common-dir").TrimEnd('\r', '\n'), _root), "rpf-agent-work");
         _ = Directory.CreateDirectory(_shared);
+        _remote = sharedDirectory is null || remoteName is not null ? new(_root, _shared, remoteName ?? "origin", branchName ?? "main", _time) : null;
     }
 
     /// <summary>Formats a result with generated metadata for reflection-disabled callers.</summary>
@@ -37,7 +67,17 @@ public sealed class AgentWork
     public JsonObject Execute(string command, params string[] arguments)
     {
         using var gate = Lock();
-        var context = new AgentWorkContext(_root, _shared, TimeProvider.System.GetUtcNow());
+        if (_remote is not null)
+        {
+            return _remote.Execute(command, arguments, VerifyCommit);
+        }
+
+        if (File.Exists(Path.Combine(_shared, "remote-authority")))
+        {
+            throw new InvalidOperationException("This repository uses remote coordination; local mutations are disabled.");
+        }
+
+        var context = new AgentWorkContext(_root, _shared, _time.GetUtcNow());
         if (command == "list")
         {
             return context.List();
@@ -107,15 +147,31 @@ public sealed class AgentWork
 
         _ = Git("cat-file", "-e", $"{commit}^{{commit}}");
         _ = Git("merge-base", "--is-ancestor", commit, "HEAD");
-        foreach (var path in Git("diff-tree", "--root", "--no-commit-id", "--name-only", "--diff-merges=first-parent", "-r", commit).Split('\n', StringSplitOptions.RemoveEmptyEntries))
+        var touched = false;
+        var changes = Git("diff-tree", "--root", "--no-commit-id", "--name-only", "--no-renames", "--diff-merges=first-parent", "-z", "-r", commit);
+        foreach (var path in changes.Split('\0', StringSplitOptions.RemoveEmptyEntries))
         {
+            var owned = false;
             foreach (var scope in target["scopes"]!.AsArray())
             {
                 if (path.StartsWith(scope!.GetValue<string>(), StringComparison.OrdinalIgnoreCase))
                 {
-                    return;
+                    owned = true;
+                    break;
                 }
             }
+
+            if (!owned)
+            {
+                throw new InvalidOperationException("Implementation commit changes a path outside the owned scopes.");
+            }
+
+            touched = true;
+        }
+
+        if (touched)
+        {
+            return;
         }
 
         throw new InvalidOperationException("Commit does not touch an owned scope.");
@@ -147,6 +203,11 @@ public sealed class AgentWork
     private string Git(params string[] arguments)
     {
         var start = new ProcessStartInfo("git") { WorkingDirectory = _root, RedirectStandardOutput = true, RedirectStandardError = true, UseShellExecute = false };
+        foreach (var key in new[] { "GIT_INDEX_FILE", "GIT_DIR", "GIT_WORK_TREE", "GIT_COMMON_DIR", "GIT_OBJECT_DIRECTORY", "GIT_ALTERNATE_OBJECT_DIRECTORIES" })
+        {
+            _ = start.Environment.Remove(key);
+        }
+
         foreach (var argument in arguments)
         {
             start.ArgumentList.Add(argument);
@@ -161,6 +222,6 @@ public sealed class AgentWork
             throw new InvalidOperationException($"Git verification failed: {error}");
         }
 
-        return output.Trim();
+        return output;
     }
 }

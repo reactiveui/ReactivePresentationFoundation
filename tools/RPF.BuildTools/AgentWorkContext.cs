@@ -9,6 +9,30 @@ namespace RPF.BuildTools;
 /// <summary>Queue and shared ledger loaded while the caller holds the lock.</summary>
 internal sealed partial class AgentWorkContext
 {
+    /// <summary>JSON field name.</summary>
+    private const string ClaimKey = "claim";
+
+    /// <summary>JSON field name.</summary>
+    private const string CheckpointsKey = "checkpoints";
+
+    /// <summary>JSON field name.</summary>
+    private const string TokenHashKey = "tokenHash";
+
+    /// <summary>Protocol field or operation name.</summary>
+    private const string ScopesKey = "scopes";
+
+    /// <summary>JSON field name.</summary>
+    private const string CompletedKey = "completed";
+
+    /// <summary>JSON field name.</summary>
+    private const string CoordinationKey = "coordination";
+
+    /// <summary>JSON field name.</summary>
+    private const string ClaimsKey = "claims";
+
+    /// <summary>JSON field name.</summary>
+    private const string TokenKey = "token";
+
     /// <summary>Session owner key.</summary>
     private const string OwnerKey = "owner";
 
@@ -48,6 +72,9 @@ internal sealed partial class AgentWorkContext
     /// <summary>Operation clock snapshot.</summary>
     private readonly DateTimeOffset _now;
 
+    /// <summary>Whether remote state is authoritative.</summary>
+    private readonly bool _remote;
+
     /// <summary>Initializes a new instance of the <see cref="AgentWorkContext"/> class.</summary>
     /// <param name="root">The root value.</param>
     /// <param name="shared">The shared value.</param>
@@ -58,29 +85,101 @@ internal sealed partial class AgentWorkContext
         _statePath = Path.Combine(shared, "state.json");
         _queue = Read(_queuePath);
         AgentWorkManifest.Validate(_queue);
-        _state = File.Exists(_statePath) ? Read(_statePath) : new JsonObject { ["claims"] = new JsonObject(), ["completed"] = new JsonObject() };
-        _claims = _state["claims"]!.AsObject();
-        _completed = _state["completed"]!.AsObject();
+        _state = File.Exists(_statePath) ? Read(_statePath) : new JsonObject { [ClaimsKey] = new JsonObject(), [CompletedKey] = new JsonObject() };
+        _claims = _state[ClaimsKey]!.AsObject();
+        _completed = _state[CompletedKey]!.AsObject();
         _now = now;
-        if (_state["checkpoints"] is not null)
+        if (_state[CheckpointsKey] is not null)
         {
             return;
         }
 
-        _state["checkpoints"] = new JsonObject();
+        _state[CheckpointsKey] = new JsonObject();
+    }
+
+    /// <summary>Initializes a new instance of the <see cref="AgentWorkContext"/> class.</summary>
+    /// <param name="queue">The authoritative remote queue.</param>
+    /// <param name="now">The operation clock snapshot.</param>
+    internal AgentWorkContext(JsonObject queue, DateTimeOffset now)
+    {
+        _queuePath = string.Empty;
+        _statePath = string.Empty;
+        _queue = queue;
+        AgentWorkManifest.Validate(queue);
+        _state = queue[CoordinationKey]?.AsObject() ?? new JsonObject { ["version"] = 1, [ClaimsKey] = new JsonObject(), [CompletedKey] = new JsonObject(), [CheckpointsKey] = new JsonObject() };
+        if (_state["version"]?.GetValue<int>() != 1)
+        {
+            throw new InvalidDataException("Unsupported remote coordination protocol.");
+        }
+
+        _claims = _state[ClaimsKey]!.AsObject();
+        _completed = _state[CompletedKey]!.AsObject();
+        _now = now;
+        _remote = true;
+        foreach (var node in queue[ItemsKey]!.AsArray())
+        {
+            var item = node!.AsObject();
+            var id = Text(item, "id");
+            if (item[ClaimKey] is JsonObject reservation && !_claims.ContainsKey(id))
+            {
+                _claims[id] = reservation.DeepClone();
+            }
+        }
+
+        foreach (var entry in _claims)
+        {
+            var claim = entry.Value!.AsObject();
+            if (claim[TokenKey] is not null)
+            {
+                // Published historical capabilities are compromised, even if hashed later.
+                _ = claim.Remove(TokenKey);
+                _ = claim.Remove(TokenHashKey);
+            }
+        }
+
+        queue[CoordinationKey] = _state;
+    }
+
+    /// <summary>Exports published reservations and capability hashes.</summary>
+    /// <returns>The updated authoritative queue.</returns>
+    internal JsonObject Export()
+    {
+        UpdateHandoff();
+        foreach (var node in _queue[ItemsKey]!.AsArray())
+        {
+            var item = node!.AsObject();
+            var id = Text(item, "id");
+            item[ClaimKey] = Active(id) ? _claims[id]!.DeepClone() : null;
+            if (item[ClaimKey] is JsonObject claim)
+            {
+                _ = claim.Remove(TokenHashKey);
+            }
+
+            if (!Done(item) && Text(item, StatusKey) != "blocked" && !Orphan(item))
+            {
+                item[StatusKey] = Active(id) ? "in-progress" : "ready";
+            }
+        }
+
+        return _queue;
     }
 
     /// <summary>Lists effective status without modifying the tracked manifest.</summary>
     /// <returns>The operation result.</returns>
     internal JsonObject List()
     {
-        foreach (var node in _queue["items"]!.AsArray())
+        foreach (var node in _queue[ItemsKey]!.AsArray())
         {
             var item = node!.AsObject();
             var key = Text(item, "id");
             item[StatusKey] = EffectiveStatus(item);
             ApplyCheckpoint(item, key);
-            item["claim"] = Active(key) ? _claims[key]!.DeepClone() : null;
+            item[ClaimKey] = Active(key) ? _claims[key]!.DeepClone() : null;
+            if (_remote && item[ClaimKey] is JsonObject visibleClaim)
+            {
+                _ = visibleClaim.Remove(TokenHashKey);
+            }
+
             if (_completed[key] is JsonNode receipt)
             {
                 item["completion"] = receipt.DeepClone();
@@ -88,7 +187,13 @@ internal sealed partial class AgentWorkContext
         }
 
         UpdateHandoff();
-        return _queue;
+        var visible = (JsonObject)_queue.DeepClone();
+        if (_remote)
+        {
+            _ = visible.Remove(CoordinationKey);
+        }
+
+        return visible;
     }
 
     /// <summary>Finds an explicit item or the highest priority ready item.</summary>
@@ -98,7 +203,7 @@ internal sealed partial class AgentWorkContext
     {
         JsonObject? best = null;
         var priority = int.MaxValue;
-        foreach (var node in _queue["items"]!.AsArray())
+        foreach (var node in _queue[ItemsKey]!.AsArray())
         {
             var item = node!.AsObject();
             if (request.Command != "claim-next" && Text(item, "id") == request.Id)
@@ -128,10 +233,17 @@ internal sealed partial class AgentWorkContext
         }
 
         var id = Text(target, "id");
-        var claim = new JsonObject { [OwnerKey] = request.Owner, ["token"] = Guid.NewGuid().ToString("N"), [ExpiryKey] = Expiry() };
-        claim["scopes"] = target["scopes"]!.DeepClone();
+        var claim = new JsonObject { [OwnerKey] = request.Owner, [TokenKey] = Guid.NewGuid().ToString("N"), [ExpiryKey] = Expiry() };
+        claim[ScopesKey] = target[ScopesKey]!.DeepClone();
         _claims[id] = claim;
-        return new JsonObject { [nameof(id)] = id, [nameof(claim)] = claim.DeepClone() };
+        var receipt = new JsonObject { [nameof(id)] = id, [nameof(claim)] = claim.DeepClone() };
+        if (_remote)
+        {
+            claim[TokenHashKey] = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(Text(claim, TokenKey))));
+            _ = claim.Remove(TokenKey);
+        }
+
+        return receipt;
     }
 
     /// <summary>Checks that the caller holds the active capability.</summary>
@@ -145,8 +257,18 @@ internal sealed partial class AgentWorkContext
             throw new InvalidOperationException("Matching active owner and token required.");
         }
 
+        if (!JsonNode.DeepEquals(target[ScopesKey], claim[ScopesKey]))
+        {
+            throw new InvalidOperationException("Task scopes changed during the active lease; reconcile the published reservation before continuing.");
+        }
+
         var supplied = Encoding.UTF8.GetBytes(request.Token);
-        var actual = Encoding.UTF8.GetBytes(Text(claim, "token"));
+        if (_remote)
+        {
+            supplied = Encoding.UTF8.GetBytes(Convert.ToHexString(SHA256.HashData(supplied)));
+        }
+
+        var actual = Encoding.UTF8.GetBytes(Text(claim, _remote ? TokenHashKey : TokenKey));
         if (CryptographicOperations.FixedTimeEquals(supplied, actual))
         {
             return;
@@ -172,6 +294,11 @@ internal sealed partial class AgentWorkContext
     {
         var id = Text(target, "id");
         _ = _claims.Remove(id);
+        if (_remote)
+        {
+            target[StatusKey] = "ready";
+        }
+
         return Receipt(id, "release");
     }
 
@@ -193,10 +320,22 @@ internal sealed partial class AgentWorkContext
         _ = _claims.Remove(id);
         Save();
         UpdateHandoff();
-        Write(_queuePath, _queue);
+        if (!_remote)
+        {
+            Write(_queuePath, _queue);
+        }
+
         return Receipt(id, CompleteStatus);
     }
 
     /// <summary>Persists the shared ledger.</summary>
-    internal void Save() => Write(_statePath, _state);
+    internal void Save()
+    {
+        if (_remote)
+        {
+            return;
+        }
+
+        Write(_statePath, _state);
+    }
 }
