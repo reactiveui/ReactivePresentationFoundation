@@ -1,6 +1,8 @@
 {
   "version": 1,
-  "nextReady": [],
+  "nextReady": [
+    "github-central-task-locking"
+  ],
   "coordination": {
     "version": 1,
     "claims": {
@@ -178,19 +180,6 @@
           "schema/browser-base-api.cs.template"
         ],
         "tokenHash": "4CFABD143FEC98F218E4893972F776696733B34578675DBF77BA2FA2CBD64996"
-      },
-      "github-central-task-locking": {
-        "owner": "codex-github-locking-20261028",
-        "expiresUtc": "2026-10-28T22:06:15.4973328\u002B00:00",
-        "scopes": [
-          "tools/AgentWork.cs",
-          "tools/RPF.BuildTools/AgentWork",
-          "tests/RPF.Sdk.Tests/AgentWork",
-          "tests/RPF.BuildTools.Tests/AgentWork",
-          ".agents/README.md",
-          "AGENTS.md"
-        ],
-        "tokenHash": "4DF6A5BA9A46F330ACF5C242EE580DC7A78337D82091A926F8A72862396D49AD"
       }
     },
     "completed": {
@@ -268,6 +257,13 @@
         "command": "claim",
         "baseCommit": "815e0b9bd9e1953bf4094dcb3b66ebd68d226b10",
         "validUntilUtc": "2026-10-28T22:16:51.4512911\u002B00:00"
+      },
+      "9ac2e9f09ada40c9adfdf7a5a85993cb": {
+        "id": "github-central-task-locking",
+        "owner": "codex-github-locking-20261028",
+        "command": "release",
+        "baseCommit": "329bd39c25b9d5f7d5bd43422ddc4ef645e14016",
+        "validUntilUtc": "2026-10-28T22:06:15.4973328\u002B00:00"
       }
     }
   },
@@ -299,7 +295,7 @@
     {
       "id": "github-central-task-locking",
       "priority": 1,
-      "status": "in-progress",
+      "status": "ready",
       "title": "Make GitHub work-items queue the cross-clone task locking authority",
       "source": "User request 2026-10-28: lock tasks in .agents/work-items.json on GitHub before starting work",
       "dependsOn": [],
@@ -316,18 +312,7 @@
         "Preserve task and completion history, private capabilities, user changes, and GitHub reservations through failures and competing writes.",
         "TUnit contention and failure tests exercise separate clones and a shared Git remote; document migration and limitations."
       ],
-      "claim": {
-        "owner": "codex-github-locking-20261028",
-        "expiresUtc": "2026-10-28T22:06:15.4973328\u002B00:00",
-        "scopes": [
-          "tools/AgentWork.cs",
-          "tools/RPF.BuildTools/AgentWork",
-          "tests/RPF.Sdk.Tests/AgentWork",
-          "tests/RPF.BuildTools.Tests/AgentWork",
-          ".agents/README.md",
-          "AGENTS.md"
-        ]
-      },
+      "claim": null,
       "lastCheckpoint": {
         "commit": "89b83cd2c59cfc8ec85c2ea4e63b983cd2dbb7c4",
         "summary": "Fixed reflection-disabled file CLI JSON proposal serialization and documented exact-byte signed publication.",
