@@ -274,11 +274,11 @@
         "schema/browser-base-api.cs.template"
       ],
       "lastCheckpoint": {
-        "commit": "c34d225952f1a382e883de175551cc6f3615301e",
-        "summary": "Add native Block.BreakColumnBefore property and metadata.",
-        "tests": "Strict Release Presentation build net10/net11 zero warnings/errors; related TUnit 984/984 per framework, native column-break fixture 7/7 each. MTP reports no missed coverage in Block.Pagination.cs. Prior full Presentation 7512 passed, one native-dialog skip and one Windows symbolic-link privilege failure each.",
-        "nextActions": "Add verified Paragraph pagination properties; implement pagination and dictionary-backed hyphenation layout. Finish attached-child layout queue and subtree suspension, RenderSize timing, Panel/Border metadata and broader RichTextBox scheduling; audit remaining WPF API parity. Do not infer complete WPF or AOT parity.",
-        "recordedUtc": "2026-10-28T06:02:32.8592765\u002B00:00",
+        "commit": "372364d4694b1ace70a64e6d8849c701eee1ae8a",
+        "summary": "Add native Paragraph pagination and TextIndent properties and Block.ClearFloaters API.",
+        "tests": "Strict Release Presentation build net10/net11 zero warnings/errors; 34 focused TUnit tests pass each framework; native property probes agree across both frameworks. MTP reports no missed lines in three added source files. Previous full Presentation 7512 pass, one native-dialog skip and one Windows symlink privilege failure each.",
+        "nextActions": "Implement pagination, indentation and floating layout plus dictionary-backed hyphenation. Finish attached-child layout queue and subtree suspension, RenderSize timing, Panel/Border metadata and broader RichTextBox scheduling; audit remaining WPF API parity. Do not infer complete WPF or AOT parity.",
+        "recordedUtc": "2026-10-28T06:09:27.2286862\u002B00:00",
         "owner": "codex-live346-20261027"
       }
     },
