@@ -1,6 +1,26 @@
 {
   "version": 1,
   "nextReady": [],
+  "coordination": {
+    "version": 1,
+    "claims": {
+      "github-central-task-locking": {
+        "owner": "codex-github-locking-20261028",
+        "expiresUtc": "2026-10-28T20:47:14.0224936+00:00",
+        "scopes": [
+          "tools/AgentWork.cs",
+          "tools/RPF.BuildTools/AgentWork",
+          "tests/RPF.Sdk.Tests/AgentWork",
+          "tests/RPF.BuildTools.Tests/AgentWork",
+          ".agents/README.md",
+          "AGENTS.md"
+        ],
+        "tokenHash": "4DF6A5BA9A46F330ACF5C242EE580DC7A78337D82091A926F8A72862396D49AD"
+      }
+    },
+    "completed": {},
+    "checkpoints": {}
+  },
   "items": [
     {
       "id": "github-central-task-locking",
@@ -24,7 +44,7 @@
       ],
       "claim": {
         "owner": "codex-github-locking-20261028",
-        "expiresUtc": "2026-10-28T20:46:53.000Z",
+        "expiresUtc": "2026-10-28T20:47:14.0224936+00:00",
         "scopes": [
           "tools/AgentWork.cs",
           "tools/RPF.BuildTools/AgentWork",
