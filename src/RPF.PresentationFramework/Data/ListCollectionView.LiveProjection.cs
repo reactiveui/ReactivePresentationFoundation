@@ -225,9 +225,23 @@ public partial class ListCollectionView
     /// <returns>Whether the batch remains current.</returns>
     private bool RestoreLiveGroupedMemberships(IReadOnlyList<LiveDirty> dirty)
     {
+        var version = _projection.Version;
+        var liveVersion = _liveVersion;
+        List<CollectionViewGrouping.LiveGroupingPlan> abandoned = [];
         foreach (var change in dirty)
         {
-            if ((change.Modes & LiveModes.Grouping) != 0 && !RestoreLiveGroupMembership(change.Item))
+            if ((change.Modes & LiveModes.Grouping) != 0 && !RestoreLiveGroupMembership(change, abandoned))
+            {
+                return false;
+            }
+        }
+
+        // The old appearances remain seeds for every addition in this batch.
+        // Native grouping removes abandoned memberships only after all additions.
+        foreach (var previous in abandoned)
+        {
+            var plan = _grouping.PrepareAbandonedLiveGrouping(previous);
+            if (plan is null || !ApplyLiveGroupPlan(plan, new(_grouping.Backbone), version, liveVersion))
             {
                 return false;
             }
@@ -237,21 +251,31 @@ public partial class ListCollectionView
     }
 
     /// <summary>Restores each accepted occurrence of a dirty grouped item.</summary>
-    /// <param name="item">The item whose grouping properties changed.</param>
+    /// <param name="change">The grouping debt captured while its occurrences were accepted.</param>
+    /// <param name="abandoned">Receives old appearances to remove after all batch additions.</param>
     /// <returns>Whether the batch remained current.</returns>
-    private bool RestoreLiveGroupMembership(object item)
+    private bool RestoreLiveGroupMembership(LiveDirty change, List<CollectionViewGrouping.LiveGroupingPlan> abandoned)
     {
         var version = _projection.Version;
         var liveVersion = _liveVersion;
         var backbone = new List<CollectionViewProjection.Entry>(_grouping.Backbone);
-        foreach (var entry in new List<CollectionViewProjection.Entry>(backbone))
+        foreach (var entry in change.Grouping)
         {
-            if (!ReferenceEquals(entry.Item, item))
+            if (FindSourceOccurrence(entry.Identity) == int.MaxValue)
             {
                 continue;
             }
 
-            if (!ApplyLiveGroupOccurrence(entry, backbone, true, version, liveVersion))
+            var ordering = CreateLiveGroupingOrder(backbone);
+            _ = ordering.Remove(entry);
+            var index = FindLiveInsertionIndex(ordering, entry);
+            if (version != _projection.Version || liveVersion != _liveVersion)
+            {
+                return false;
+            }
+
+            ordering.Insert(index, entry);
+            if (!ApplyLiveGroupOccurrence(entry, backbone, true, version, liveVersion, ordering, abandoned))
             {
                 return false;
             }
@@ -260,93 +284,24 @@ public partial class ListCollectionView
         return true;
     }
 
-    /// <summary>Commits an edited grouped item by removing and re-adding its appearances.</summary>
-    /// <param name="item">The edited source item.</param>
-    private void CommitGroupedEdit(object item)
+    /// <summary>Includes published grouping debt in placement order without restoring filter admission.</summary>
+    /// <param name="backbone">The retained accepted occurrence order.</param>
+    /// <returns>The order used solely to place newly discovered group appearances.</returns>
+    private List<CollectionViewProjection.Entry> CreateLiveGroupingOrder(List<CollectionViewProjection.Entry> backbone)
     {
-        var version = _projection.Version;
-        var liveVersion = _liveVersion;
-        var backbone = new List<CollectionViewProjection.Entry>(_grouping.Backbone);
-        foreach (var entry in backbone)
+        var ordering = new List<CollectionViewProjection.Entry>(backbone);
+        foreach (var appearance in _grouping.GetLiveEntries())
         {
-            if (!ReferenceEquals(entry.Item, item))
+            if (ordering.Exists(entry => entry.Identity == appearance.Identity))
             {
                 continue;
             }
 
-            var withoutEntry = new List<CollectionViewProjection.Entry>(backbone);
-            _ = withoutEntry.Remove(entry);
-            if (!ApplyLiveGroupOccurrence(entry, withoutEntry, false, version, liveVersion))
-            {
-                RefreshOrDefer();
-                return;
-            }
-
-            var insertionIndex = FindLiveInsertionIndex(withoutEntry, entry);
-            if (version != _projection.Version || liveVersion != _liveVersion)
-            {
-                RefreshOrDefer();
-                return;
-            }
-
-            withoutEntry.Insert(insertionIndex, entry);
-            if (!ApplyLiveGroupOccurrence(entry, withoutEntry, true, version, liveVersion))
-            {
-                RefreshOrDefer();
-                return;
-            }
-
-            backbone = withoutEntry;
-        }
-    }
-
-    /// <summary>Moves a pending special item into its committed group appearances.</summary>
-    /// <param name="item">The committed item.</param>
-    /// <param name="identity">The pending source occurrence.</param>
-    /// <param name="oldPosition">The current position before the transaction ended.</param>
-    /// <param name="wasCurrent">Whether the pending item was current.</param>
-    private void CommitGroupedNew(object item, long identity, int oldPosition, bool wasCurrent)
-    {
-        var version = _projection.Version;
-        var liveVersion = _liveVersion;
-        var index = FindLiveOccurrence(identity);
-        var sourceIndex = FindSourceOccurrence(identity);
-        if (index < 0 || sourceIndex == int.MaxValue)
-        {
-            RefreshOrDefer();
-            return;
+            var index = FindLiveInsertionIndex(ordering, appearance);
+            ordering.Insert(index, appearance);
         }
 
-        var entry = _projection.SourceEntries[sourceIndex];
-
-        if (!RemoveGroupedSpecial(item, index, version, liveVersion))
-        {
-            RefreshOrDefer();
-            return;
-        }
-
-        OnPropertyChanged(new(nameof(CanAddNew)));
-        var backbone = new List<CollectionViewProjection.Entry>(_grouping.Backbone);
-        var insertionIndex = FindLiveInsertionIndex(backbone, entry);
-        if (version != _projection.Version || liveVersion != _liveVersion)
-        {
-            RefreshOrDefer();
-            return;
-        }
-
-        backbone.Insert(insertionIndex, entry);
-        if (!ApplyLiveGroupOccurrence(entry, backbone, true, version, liveVersion))
-        {
-            RefreshOrDefer();
-            return;
-        }
-
-        if (!wasCurrent)
-        {
-            return;
-        }
-
-        RestoreCurrentAfterGroupedNew(oldPosition);
+        return ordering;
     }
 
     /// <summary>Removes a pending item's special group and flat-view appearance.</summary>
@@ -670,8 +625,17 @@ public partial class ListCollectionView
     /// <param name="included">Whether the occurrence remains accepted.</param>
     /// <param name="version">The captured source generation.</param>
     /// <param name="liveVersion">The captured live generation.</param>
+    /// <param name="ordering">The temporary group insertion order, independent of accepted membership.</param>
+    /// <param name="abandoned">Optionally defers old appearances until the batch additions complete.</param>
     /// <returns>Whether the accepted plan remained current.</returns>
-    private bool ApplyLiveGroupOccurrence(CollectionViewProjection.Entry entry, List<CollectionViewProjection.Entry> backbone, bool included, long version, long liveVersion)
+    private bool ApplyLiveGroupOccurrence(
+        CollectionViewProjection.Entry entry,
+        List<CollectionViewProjection.Entry> backbone,
+        bool included,
+        long version,
+        long liveVersion,
+        IReadOnlyList<CollectionViewProjection.Entry>? ordering = null,
+        List<CollectionViewGrouping.LiveGroupingPlan>? abandoned = null)
     {
         var plan = _grouping.PrepareLiveGrouping(entry, Culture, included);
         if (plan is null || version != _projection.Version || liveVersion != _liveVersion || !_grouping.IsLivePlanCurrent(plan))
@@ -679,13 +643,54 @@ public partial class ListCollectionView
             return false;
         }
 
+        if (abandoned is not null)
+        {
+            var additions = new List<CollectionViewGrouping.LiveMembershipChange>();
+            var hasRemovals = false;
+            foreach (var change in plan.Changes)
+            {
+                if (change.IsAddition)
+                {
+                    additions.Add(change);
+                }
+                else
+                {
+                    hasRemovals = true;
+                }
+            }
+
+            if (hasRemovals)
+            {
+                abandoned.Add(plan);
+                plan = plan with { Changes = additions.AsReadOnly() };
+            }
+        }
+
+        return ApplyLiveGroupPlan(plan, backbone, version, liveVersion, ordering);
+    }
+
+    /// <summary>Publishes a prepared membership phase while guarding source and live generations.</summary>
+    /// <param name="plan">The prepared additions or removals.</param>
+    /// <param name="backbone">The retained accepted occurrence order.</param>
+    /// <param name="version">The captured source generation.</param>
+    /// <param name="liveVersion">The captured live generation.</param>
+    /// <param name="ordering">The optional temporary insertion order.</param>
+    /// <returns>Whether the phase remained current.</returns>
+    private bool ApplyLiveGroupPlan(
+        CollectionViewGrouping.LiveGroupingPlan plan,
+        List<CollectionViewProjection.Entry> backbone,
+        long version,
+        long liveVersion,
+        IReadOnlyList<CollectionViewProjection.Entry>? ordering = null)
+    {
         var state = new LiveGroupPublication();
         return _grouping.ApplyLiveGrouping(
             plan,
             backbone,
             Culture,
             () => version == _projection.Version && liveVersion == _liveVersion,
-            step => PublishLiveGroupStage(entry, step, state));
+            step => PublishLiveGroupStage(plan.Entry, step, state),
+            ordering ?? backbone);
     }
 
     /// <summary>Installs the transient flat projection and publishes the corresponding group change.</summary>
@@ -1091,6 +1096,7 @@ public partial class ListCollectionView
         }
 
         _liveDirtyItems.Clear();
+        _liveGroupDebt.Clear();
         _liveRestoreTicket = null;
         throw new InvalidOperationException("Collection was modified; enumeration operation may not execute.");
     }

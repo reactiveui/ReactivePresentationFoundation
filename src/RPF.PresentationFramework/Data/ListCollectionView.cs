@@ -308,7 +308,7 @@ public partial class ListCollectionView : CollectionView, IComparer, IEditableCo
         SetAddItem(false, null);
         (item as IEditableObject)?.EndEdit();
         (item as ISupportInitialize)?.EndInit();
-        if (Groups is not null && Filter is null)
+        if (Groups is not null)
         {
             CommitGroupedNew(item, identity, oldPosition, wasCurrent);
             return;
@@ -432,7 +432,7 @@ public partial class ListCollectionView : CollectionView, IComparer, IEditableCo
         var item = _currentEditItem;
         SetEditItem(null);
         (item as IEditableObject)?.EndEdit();
-        if (Groups is not null && Filter is null)
+        if (Groups is not null)
         {
             CommitGroupedEdit(item);
             return;

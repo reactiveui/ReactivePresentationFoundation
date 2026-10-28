@@ -18,6 +18,9 @@ public partial class ListCollectionView : ICollectionViewLiveShaping
     /// <summary>Combines property changes before the next dispatcher restoration.</summary>
     private readonly Dictionary<object, LiveModes> _liveDirtyItems = [with(comparer: ReferenceEqualityComparer.Instance)];
 
+    /// <summary>Retains eligible grouping occurrences independently of later filter admission.</summary>
+    private readonly Dictionary<long, CollectionViewProjection.Entry> _liveGroupDebt = [];
+
     /// <summary>Retains the effective property-path configuration.</summary>
     private Dictionary<string, LiveModes> _liveObservedPaths = [with(comparer: StringComparer.Ordinal)];
 
@@ -245,6 +248,7 @@ public partial class ListCollectionView : ICollectionViewLiveShaping
         var items = GetLiveSourceItems(paths.Count != 0);
         RetireMissingLiveObservers(items);
         RemoveMissingLiveDirtyItems(items);
+        RemoveMissingLiveGroupDebt();
         ObserveLiveItems(items, paths);
     }
 
@@ -297,6 +301,29 @@ public partial class ListCollectionView : ICollectionViewLiveShaping
             if (!items.Contains(item))
             {
                 _ = _liveDirtyItems.Remove(item);
+            }
+        }
+    }
+
+    /// <summary>Releases grouping debt for source occurrences that no longer exist.</summary>
+    private void RemoveMissingLiveGroupDebt()
+    {
+        if (_liveGroupDebt.Count == 0)
+        {
+            return;
+        }
+
+        HashSet<long> identities = [];
+        foreach (var entry in _projection.SourceEntries)
+        {
+            _ = identities.Add(entry.Identity);
+        }
+
+        foreach (var identity in new List<long>(_liveGroupDebt.Keys))
+        {
+            if (!identities.Contains(identity))
+            {
+                _ = _liveGroupDebt.Remove(identity);
             }
         }
     }
@@ -500,7 +527,27 @@ public partial class ListCollectionView : ICollectionViewLiveShaping
 
         _ = _liveDirtyItems.TryGetValue(observer.Item, out var previous);
         _liveDirtyItems[observer.Item] = previous | modes;
+        CaptureLiveGroupDebt(observer.Item, modes);
         ScheduleLiveRestore();
+    }
+
+    /// <summary>Retains accepted occurrences whose group changes are awaiting restoration.</summary>
+    /// <param name="item">The source item that changed.</param>
+    /// <param name="modes">The affected live-shaping channels.</param>
+    private void CaptureLiveGroupDebt(object item, LiveModes modes)
+    {
+        if ((modes & LiveModes.Grouping) == 0 || Groups is null)
+        {
+            return;
+        }
+
+        foreach (var entry in _grouping.Backbone)
+        {
+            if (ReferenceEquals(entry.Item, item) && (!IsAddingNew || entry.Identity != _newItemIdentity))
+            {
+                _liveGroupDebt[entry.Identity] = entry;
+            }
+        }
     }
 
     /// <summary>Posts a weak dispatcher callback for pending live changes.</summary>
@@ -578,11 +625,21 @@ public partial class ListCollectionView : ICollectionViewLiveShaping
             var modes = pair.Value & _liveModes;
             if (modes != LiveModes.None && _liveObservers.ContainsKey(pair.Key))
             {
-                dirty.Add(new(pair.Key, modes));
+                List<CollectionViewProjection.Entry> grouping = [];
+                foreach (var entry in _liveGroupDebt.Values)
+                {
+                    if (ReferenceEquals(entry.Item, pair.Key))
+                    {
+                        grouping.Add(entry);
+                    }
+                }
+
+                dirty.Add(new(pair.Key, modes, grouping));
             }
         }
 
         _liveDirtyItems.Clear();
+        _liveGroupDebt.Clear();
         if (dirty.Count == 0)
         {
             return;
@@ -596,6 +653,7 @@ public partial class ListCollectionView : ICollectionViewLiveShaping
     {
         _liveRestoreTicket = null;
         _liveDirtyItems.Clear();
+        _liveGroupDebt.Clear();
         _liveObservedPaths.Clear();
         RetireLiveObservers();
     }
@@ -793,5 +851,6 @@ public partial class ListCollectionView : ICollectionViewLiveShaping
     /// <summary>Contains one unique source reference and its affected channels.</summary>
     /// <param name="Item">The changed source reference.</param>
     /// <param name="Modes">The affected enabled channels.</param>
-    private sealed record LiveDirty(object Item, LiveModes Modes);
+    /// <param name="Grouping">The eligible source occurrences owing grouping restoration.</param>
+    private sealed record LiveDirty(object Item, LiveModes Modes, IReadOnlyList<CollectionViewProjection.Entry> Grouping);
 }

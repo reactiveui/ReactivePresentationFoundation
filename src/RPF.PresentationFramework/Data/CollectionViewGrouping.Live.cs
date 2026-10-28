@@ -127,6 +127,42 @@ internal sealed partial class CollectionViewGrouping
         return new(root, generation, entry, previous.AsReadOnly(), desired.AsReadOnly(), changes.AsReadOnly(), preparation.NewNodes.AsReadOnly(), preparation.Descriptions);
     }
 
+    /// <summary>Resolves abandoned appearances against the hierarchy after all batch additions.</summary>
+    /// <param name="previous">The original membership proposal containing the abandoned paths.</param>
+    /// <returns>A removal-only proposal with current appearance indices, or null after a root replacement.</returns>
+    internal LiveGroupingPlan PrepareAbandonedLiveGrouping(LiveGroupingPlan previous)
+    {
+        if (!ReferenceEquals(_root, previous.RootToken))
+        {
+            return null;
+        }
+
+        List<LiveMembershipPath> current = [];
+        List<object> path = [];
+        var flatIndex = 0;
+        CollectLiveMemberships(CaptureLiveNode(_root), previous.Entry.Identity, path, current, ref flatIndex);
+        var consumed = new bool[current.Count];
+        List<LiveMembershipChange> changes = [];
+        foreach (var change in previous.Changes)
+        {
+            if (change.IsAddition)
+            {
+                continue;
+            }
+
+            var index = FindLiveMembership(current, consumed, change.Path.LeafToken);
+            if (index < 0)
+            {
+                return null;
+            }
+
+            consumed[index] = true;
+            changes.Add(new(false, current[index]));
+        }
+
+        return new(_root, _generation, previous.Entry, current.AsReadOnly(), [], changes.AsReadOnly(), [], []);
+    }
+
     /// <summary>Gets the actual published leaf appearances without evaluating application code.</summary>
     /// <returns>A snapshot of the current internal leaf occurrences.</returns>
     internal List<CollectionViewProjection.Entry> GetLiveEntries()
@@ -212,8 +248,15 @@ internal sealed partial class CollectionViewGrouping
     /// <param name="culture">The group ordering culture.</param>
     /// <param name="stillCurrent">Checks the owner's source and configuration generations.</param>
     /// <param name="stage">Lets the owner install callback-specific projection state.</param>
+    /// <param name="ordering">The occurrence order used for new group and leaf insertion.</param>
     /// <returns>Whether every stage completed without invalidation.</returns>
-    internal bool ApplyLiveGrouping(LiveGroupingPlan plan, IReadOnlyList<CollectionViewProjection.Entry> backbone, CultureInfo culture, Func<bool> stillCurrent, Action<LiveGroupingStep> stage)
+    internal bool ApplyLiveGrouping(
+        LiveGroupingPlan plan,
+        IReadOnlyList<CollectionViewProjection.Entry> backbone,
+        CultureInfo culture,
+        Func<bool> stillCurrent,
+        Action<LiveGroupingStep> stage,
+        IReadOnlyList<CollectionViewProjection.Entry> ordering)
     {
         if (!IsLivePlanCurrent(plan) || !stillCurrent())
         {
@@ -221,9 +264,9 @@ internal sealed partial class CollectionViewGrouping
         }
 
         Dictionary<long, int> positions = [];
-        for (var index = 0; index < backbone.Count; index++)
+        for (var index = 0; index < ordering.Count; index++)
         {
-            positions[backbone[index].Identity] = index;
+            positions[ordering[index].Identity] = index;
         }
 
         var placements = PrepareLivePlacements(plan, positions, culture);
