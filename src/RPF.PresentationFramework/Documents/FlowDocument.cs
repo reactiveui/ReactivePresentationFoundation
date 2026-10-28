@@ -148,8 +148,7 @@ public partial class FlowDocument : TextElement
             InlineUIContainer container => cloneEmbedded is null ? CloneEmbeddedInline(container) : cloneEmbedded(container),
             Hyperlink link => new Hyperlink
             {
-                NavigateUri = link.NavigateUri,
-                TargetName = link.TargetName
+                NavigateUri = link.NavigateUri
             },
             Bold => new Bold(),
             Italic => new Italic(),

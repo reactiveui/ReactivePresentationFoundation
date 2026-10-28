@@ -3,23 +3,26 @@
 // See the LICENSE file in the project root for full license information.
 namespace System.Windows.Navigation;
 
+#nullable disable annotations
+
 /// <summary>Describes a hyperlink navigation request.</summary>
-public class RequestNavigateEventArgs : RoutedEventArgs
+/// <param name="uri">The uri value.</param>
+/// <param name="target">The target value.</param>
+public class RequestNavigateEventArgs(Uri uri, string target) : RoutedEventArgs
 {
-    /// <summary>Initializes a new instance of the <see cref = "RequestNavigateEventArgs"/> class.</summary>
-    /// <param name = "uri">The uri value.</param>
-    /// <param name = "target">The target value.</param>
-    public RequestNavigateEventArgs(Uri uri, string target)
-    {
-        ArgumentNullException.ThrowIfNull(uri);
-        ArgumentNullException.ThrowIfNull(target);
-        Uri = uri;
-        Target = target;
-    }
+    /// <summary>The requested destination.</summary>
+    private readonly Uri _uri = uri;
+
+    /// <summary>The requested target.</summary>
+    private readonly string _target = target;
 
     /// <summary>Gets the destination.</summary>
-    public Uri Uri { get; }
+    [SuppressMessage("Style", "SST1420", Justification = "WPF accessors do not have the compiler-generated attributes of auto-properties.")]
+    public Uri Uri => _uri;
 
     /// <summary>Gets the navigation target.</summary>
-    public string Target { get; }
+    [SuppressMessage("Style", "SST1420", Justification = "WPF accessors do not have the compiler-generated attributes of auto-properties.")]
+    public string Target => _target;
 }
+
+#nullable restore annotations

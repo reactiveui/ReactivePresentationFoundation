@@ -432,7 +432,10 @@ internal static class RichXamlCodec
                 link.NavigateUri = ReadNavigationUri(uri.Value);
             }
 
-            link.TargetName = node.Attribute("TargetName")?.Value ?? string.Empty;
+            if (node.Attribute("TargetName") is { } target)
+            {
+                link.TargetName = target.Value;
+            }
         }
 
         return inline;
@@ -565,10 +568,17 @@ internal static class RichXamlCodec
     /// <param name = "imageWriter">The package image writer.</param>
     private static void WriteChildren(XElement node, TextElement element, Func<BitmapSource, string>? imageWriter)
     {
-        if (element is Hyperlink link && link.NavigateUri is { } uri)
+        if (element is Hyperlink link)
         {
-            node.SetAttributeValue("NavigateUri", ReadNavigationUri(uri.OriginalString).OriginalString);
-            node.SetAttributeValue("TargetName", link.TargetName);
+            if (link.NavigateUri is { } uri)
+            {
+                node.SetAttributeValue("NavigateUri", ReadNavigationUri(uri.OriginalString).OriginalString);
+            }
+
+            if (link.TargetName is { } target && (target.Length != 0 || link.ReadLocalValue(Hyperlink.TargetNameProperty) != DependencyProperty.UnsetValue))
+            {
+                node.SetAttributeValue("TargetName", link.TargetName);
+            }
         }
 
         foreach (var child in element.Children)
