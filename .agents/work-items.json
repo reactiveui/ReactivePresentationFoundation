@@ -267,11 +267,11 @@
         "schema/browser-base-api.cs.template"
       ],
       "lastCheckpoint": {
-        "commit": "f4e0b654c4ead1877fb9d371528037cf6e54d1e8",
-        "summary": "Retain nested pending additions and outer completion across CanAddNew source reset.",
-        "tests": "Integrated strict Release build net10/net11 zero warnings/errors, with uncommitted TextBlock Padding also present. TUnit pending 366/366 each; native WPF nested-add-reset 18/18 each. Integrated full suite 7209 passed, one native-dialog skip and one symbolic-link privilege failure per framework. MTP coverage inspected, partial branches remain.",
-        "nextActions": "Compare deeper transaction-property callback source mutations and retired reset reentrancy. Finish TextBlock Padding native reentrancy and UIElement validity parity, expand refresh shaping/configuration callbacks and remaining WPF API parity. Do not infer complete WPF or AOT parity.",
-        "recordedUtc": "2026-10-28T04:15:45.4264808\u002B00:00",
+        "commit": "cbe601d9e8053bbde0a551f61ac21394a42db1c2",
+        "summary": "Add shared Block/TextBlock Padding API, content-box layout and native embedded-child reentrancy.",
+        "tests": "Strict isolated Release build net10/net11 zero warnings/errors; TextBlock TUnit 842/842 each, isolated full 7103 passed, one native-dialog skip and one symbolic-link privilege failure per framework. Integrated build and tests also include uncommitted pending-property reset changes: TextBlock 842/842 and full 7229 pass with same skip/failure per framework. Native property 8/8, padding 7/7 and reentrancy 3/3 each; MTP coverage inspected.",
+        "nextActions": "Fix verified Padding change IsArrangeValid timing in UIElement after scope coordination, compare native render-time child measurement and broader property/tree mutation/reentrancy. Finish pending CurrentAddItem reset cohort, compare IsAddingNew and append callbacks, extend refresh shaping/configuration coverage and remaining WPF API parity. Do not infer complete WPF or AOT parity.",
+        "recordedUtc": "2026-10-28T04:22:47.6889076\u002B00:00",
         "owner": "codex-live346-20261027"
       }
     },
