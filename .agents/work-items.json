@@ -4,8 +4,7 @@
     "github-central-task-locking",
     "binding-source-transfer-dirty-phases",
     "freezable-frozen-current-binding",
-    "framework-language-api-metadata",
-    "textblock-inline-parent-publication"
+    "framework-language-api-metadata"
   ],
   "coordination": {
     "version": 1,
@@ -24,6 +23,15 @@
           "tests/RPF.Presentation.Tests/TextBlockInlineFormatting"
         ],
         "tokenHash": "D3F5D404EAADE77E673FF2DD63C75E25B16873D0DCEAD4AA751579C0D7F7408B"
+      },
+      "textblock-inline-parent-publication": {
+        "owner": "codex-inline-parent-20261028",
+        "expiresUtc": "2026-10-28T23:50:58.4227669\u002B00:00",
+        "scopes": [
+          "src/RPF.PresentationFramework/Documents/TextElementCollection.cs",
+          "tests/RPF.Presentation.Tests/TextBlockInlineParentPublicationParity"
+        ],
+        "tokenHash": "250BD20ADF158EE8BC9762D3AE879256E1A78FAD7F3CA18D357B529D1B753758"
       }
     },
     "completed": {
@@ -228,6 +236,13 @@
         "command": "renew",
         "baseCommit": "847a1f9b03dcb99ff926944fbb49df01b85d66e8",
         "validUntilUtc": "2026-10-28T23:37:43.2435133\u002B00:00"
+      },
+      "f2399ef086d644b3846bf92bd5ab2e7f": {
+        "id": "textblock-inline-parent-publication",
+        "owner": "codex-inline-parent-20261028",
+        "command": "claim",
+        "baseCommit": "4401f5b91d3426ebb353a23d9b928527803afce5",
+        "validUntilUtc": "2026-10-28T23:50:58.4227669\u002B00:00"
       }
     }
   },
@@ -1331,7 +1346,7 @@
     {
       "id": "textblock-inline-parent-publication",
       "priority": 1,
-      "status": "ready",
+      "status": "in-progress",
       "title": "Match WPF inline insertion parent publication",
       "source": "Native TextBlock empty-run reentry characterization 2026-10-28",
       "dependsOn": [],
@@ -1343,7 +1358,14 @@
         "Characterize and match native WPF physical insertion and logical-parent publication order for plain TextBlock Run and Span additions, including callbacks, failure state and reentry.",
         "Verify focused and affected TUnit suites on local Windows and Linux, preserve existing semantics and record evidence and remaining limits."
       ],
-      "claim": null
+      "claim": {
+        "owner": "codex-inline-parent-20261028",
+        "expiresUtc": "2026-10-28T23:50:58.4227669\u002B00:00",
+        "scopes": [
+          "src/RPF.PresentationFramework/Documents/TextElementCollection.cs",
+          "tests/RPF.Presentation.Tests/TextBlockInlineParentPublicationParity"
+        ]
+      }
     }
   ]
 }
