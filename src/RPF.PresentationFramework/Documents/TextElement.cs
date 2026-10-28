@@ -639,6 +639,12 @@ public abstract partial class TextElement : FrameworkContentElement
             return;
         }
 
+        if (ReferenceEquals(e.Property, Run.TextProperty) && this is Run { HasPendingPhysicalTextEdit: true } &&
+            RootDocument is null && GetDetachedTextRoot().PhysicalParent is TextBlock)
+        {
+            return;
+        }
+
         NotifyChanged(ReferenceEquals(e.Property, Run.TextProperty));
     }
 

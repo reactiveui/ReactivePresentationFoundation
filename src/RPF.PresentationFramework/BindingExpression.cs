@@ -58,6 +58,12 @@ public sealed partial class BindingExpression : BindingExpressionBase
     /// <summary>Stores the updating value.</summary>
     private bool _updating;
 
+    /// <summary>Allows nested target writes during an equal physical edit's source transfer.</summary>
+    private bool _allowNestedPhysicalSourceUpdates;
+
+    /// <summary>Ignores only the equal target observer delivery of an outer physical publication.</summary>
+    private bool _suppressEqualPhysicalTargetNotification;
+
     /// <summary>Distinguishes target conversion from a source-writing transfer.</summary>
     private bool _transferringTarget;
 
@@ -387,6 +393,65 @@ public sealed partial class BindingExpression : BindingExpressionBase
 
         TransferSourceChange();
         return true;
+    }
+
+    /// <summary>Accepts a committed target mutation, including a physical edit with an equal value.</summary>
+    /// <param name="value">The accepted target value.</param>
+    internal void AcceptTargetMutation(object? value)
+    {
+        if (IsDetached || _transferringTarget || !IsPriorityActive)
+        {
+            return;
+        }
+
+        _lastTransferredTargetValue = value;
+        _hasTransferredTargetValue = true;
+        _isDirty = true;
+        if (_trigger != UpdateSourceTrigger.PropertyChanged ||
+            (BindingGroup is not null && ParentBinding.UpdateSourceTrigger == UpdateSourceTrigger.Default))
+        {
+            return;
+        }
+
+        if (_updating && _allowNestedPhysicalSourceUpdates)
+        {
+            UpdateSourceCore();
+            return;
+        }
+
+        UpdateSource();
+    }
+
+    /// <summary>Accepts an equal physical target edit under a scoped source-transfer lifetime.</summary>
+    /// <param name="value">The accepted target value.</param>
+    internal void AcceptPhysicalTargetMutation(object? value)
+    {
+        var previous = _allowNestedPhysicalSourceUpdates;
+        _allowNestedPhysicalSourceUpdates = true;
+        try
+        {
+            AcceptTargetMutation(value);
+        }
+        finally
+        {
+            _allowNestedPhysicalSourceUpdates = previous;
+        }
+    }
+
+    /// <summary>Publishes an equal physical event without repeating the source transfer.</summary>
+    /// <param name="publish">The genuine property publication.</param>
+    internal void PublishEqualPhysicalTargetNotification(Action publish)
+    {
+        var previous = _suppressEqualPhysicalTargetNotification;
+        _suppressEqualPhysicalTargetNotification = true;
+        try
+        {
+            publish();
+        }
+        finally
+        {
+            _suppressEqualPhysicalTargetNotification = previous;
+        }
     }
 
     /// <inheritdoc/>
@@ -832,21 +897,12 @@ public sealed partial class BindingExpression : BindingExpressionBase
         /// <param name="value">The value.</param>
         public void OnNext(RPF.Core.ReactivePropertyChange<object?> value)
         {
-            if (expression.IsDetached || expression._transferringTarget || !expression.IsPriorityActive)
+            if (expression._suppressEqualPhysicalTargetNotification && Equals(value.OldValue, value.NewValue))
             {
                 return;
             }
 
-            expression._lastTransferredTargetValue = value.NewValue;
-            expression._hasTransferredTargetValue = true;
-            expression._isDirty = true;
-            if (expression._trigger != UpdateSourceTrigger.PropertyChanged ||
-                (expression.BindingGroup is not null && expression.ParentBinding.UpdateSourceTrigger == UpdateSourceTrigger.Default))
-            {
-                return;
-            }
-
-            expression.UpdateSource();
+            expression.AcceptTargetMutation(value.NewValue);
         }
 
         /// <summary>Processes binding property synchronization.</summary>

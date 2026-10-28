@@ -27,14 +27,16 @@ public partial class DependencyObject
     /// <param name="projection">The live physical projection.</param>
     /// <param name="trustedBaseCoerce">The known metadata callback whose physical input is already accepted.</param>
     /// <param name="observerPrevious">The independently captured typed value before the physical mutation.</param>
+    /// <param name="publishEqualValues">Whether this physical mutation publishes even when its typed values are equal.</param>
     internal void PublishPhysicalCurrentValueWithHistory(
         DependencyProperty property,
         DeferredCurrentValueSnapshot previous,
         object? physicalBase,
         Func<object?> projection,
         CoerceValueCallback trustedBaseCoerce,
-        object? observerPrevious)
-        => PublishPhysicalCurrentValueCore(property, previous, physicalBase, projection, trustedBaseCoerce, new(true, observerPrevious));
+        object? observerPrevious,
+        bool publishEqualValues = false)
+        => PublishPhysicalCurrentValueCore(property, previous, physicalBase, projection, trustedBaseCoerce, new(true, observerPrevious), publishEqualValues);
 
     /// <summary>Captures a known physical prior value without resolving or caching a deferred property.</summary>
     /// <param name="property">The physical property's identity.</param>
@@ -88,13 +90,15 @@ public partial class DependencyObject
     /// <param name="projection">The live physical projection.</param>
     /// <param name="trustedBaseCoerce">The known metadata callback whose physical input is already accepted.</param>
     /// <param name="observerPrevious">The optional typed value captured before the physical mutation.</param>
+    /// <param name="publishEqualValues">Whether this physical mutation includes equal typed values.</param>
     private void PublishPhysicalCurrentValueCore(
         DependencyProperty property,
         DeferredCurrentValueSnapshot previous,
         object? physicalBase,
         Func<object?> projection,
         CoerceValueCallback trustedBaseCoerce,
-        ObserverPreviousSnapshot observerPrevious)
+        ObserverPreviousSnapshot observerPrevious,
+        bool publishEqualValues = false)
     {
         ArgumentNullException.ThrowIfNull(property);
         ArgumentNullException.ThrowIfNull(projection);
@@ -102,14 +106,7 @@ public partial class DependencyObject
         VerifyMutationAccess();
         if (ReferenceEquals(property.GetMetadata(GetType()).CoerceValueCallback, trustedBaseCoerce))
         {
-            if (observerPrevious.HasValue)
-            {
-                PublishAcceptedDeferredMutationWithHistory(property, previous, projection, observerPrevious.Value);
-            }
-            else
-            {
-                PublishAcceptedDeferredMutation(property, previous, projection);
-            }
+            PublishAcceptedDeferredMutationCore(property, previous, projection, observerPrevious, publishEqualValues);
 
             return;
         }
@@ -133,7 +130,7 @@ public partial class DependencyObject
         {
             var coercionReference = new DeferredCoercionReference(projection);
             deferred.Reference = new(coercionReference.Read, coercionReference.Accept);
-            PublishInstalledPhysicalMutation(property, previous, request, deferred.Reference, ResolveObserverPrevious(property, observerPrevious));
+            PublishInstalledPhysicalMutation(property, previous, request, deferred.Reference, ResolveObserverPrevious(property, observerPrevious), publishEqualValues);
             return;
         }
 
@@ -142,7 +139,7 @@ public partial class DependencyObject
         request.Deferred = null;
         request.Value = physicalBase;
         GetPropertyStore().MaterializeValue(property.Storage, value);
-        PublishInstalledPhysicalMutation(property, previous, request, value, typedPrevious);
+        PublishInstalledPhysicalMutation(property, previous, request, value, typedPrevious, publishEqualValues);
     }
 
     /// <summary>Composes an actual distinct ordinary current coercion result with its preserved source.</summary>

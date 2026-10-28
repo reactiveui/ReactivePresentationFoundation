@@ -229,10 +229,11 @@ public sealed partial class ReactivePropertyStore
     /// <param name="property">The property identity.</param>
     /// <param name="previous">The previous typed value.</param>
     /// <param name="current">The current typed value.</param>
-    internal void PublishMaterializedChange<T>(ReactiveProperty<T> property, T previous, T current)
+    /// <param name="publishEqualValues">Whether an accepted physical change must notify even when its typed values are equal.</param>
+    internal void PublishMaterializedChange<T>(ReactiveProperty<T> property, T previous, T current, bool publishEqualValues = false)
     {
         VerifyAccess();
-        Notify(property, previous, current);
+        Notify(property, previous, current, publishEqualValues: publishEqualValues);
     }
 
     /// <summary>Releases all observers when the owning dependency object becomes immutable.</summary>
@@ -290,11 +291,12 @@ public sealed partial class ReactivePropertyStore
     /// <param name = "previous">The previous value.</param>
     /// <param name = "current">The current value.</param>
     /// <param name="compare">An optional comparison for the accepted owner pair.</param>
-    private void Notify<T>(ReactiveProperty<T> property, T previous, T current, Func<bool?>? compare = null)
+    /// <param name="publishEqualValues">Whether this explicit publication includes equal typed values.</param>
+    private void Notify<T>(ReactiveProperty<T> property, T previous, T current, Func<bool?>? compare = null, bool publishEqualValues = false)
     {
         var transaction = _notificationTransactions?.GetValueOrDefault(property) as NotificationTransaction<T>;
-        transaction?.Record(previous, current);
-        if (compare?.Invoke() ?? property.Comparer.Equals(previous, current))
+        transaction?.Record(previous, current, publishEqualValues);
+        if (!publishEqualValues && (compare?.Invoke() ?? property.Comparer.Equals(previous, current)))
         {
             return;
         }

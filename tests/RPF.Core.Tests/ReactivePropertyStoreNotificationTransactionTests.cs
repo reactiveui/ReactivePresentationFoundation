@@ -105,6 +105,101 @@ public sealed class ReactivePropertyStoreNotificationTransactionTests
         await Assert.That(store.GetValue(property)).IsEqualTo(Second);
     }
 
+    /// <summary>Only explicitly requested physical publications deliver equal typed values.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task MaterializedEqualValuesPublishOnlyWhenRequested()
+    {
+        var store = new ReactivePropertyStore();
+        var property = new ReactiveProperty<int>(PropertyName, 0);
+        var changes = new List<ReactivePropertyChange<int>>();
+        using var subscription = store.ObserveChanges(property).Subscribe(new Observer<ReactivePropertyChange<int>>(changes.Add));
+
+        store.MaterializeValue(property, 0);
+        store.PublishMaterializedChange(property, 0, 0);
+        store.SetValue(property, 0);
+        await Assert.That(changes.Count).IsEqualTo(0);
+
+        store.PublishMaterializedChange(property, 0, 0, publishEqualValues: true);
+        store.PublishMaterializedChange(property, 0, 0, publishEqualValues: true);
+        await Assert.That(changes.Count).IsEqualTo(Second);
+        await Assert.That(changes[0]).IsEqualTo(new(property, 0, 0));
+        await Assert.That(changes[1]).IsEqualTo(new(property, 0, 0));
+        await Assert.That(store.GetValue(property)).IsEqualTo(0);
+    }
+
+    /// <summary>A nested physical publication survives net-equal transaction coalescing.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task EqualPhysicalPublicationSurvivesNestedTransaction()
+    {
+        var store = new ReactivePropertyStore();
+        var property = new ReactiveProperty<int>(PropertyName, 0);
+        var changes = new List<ReactivePropertyChange<int>>();
+        using var subscription = store.ObserveChanges(property).Subscribe(new Observer<ReactivePropertyChange<int>>(changes.Add));
+
+        using (store.BeginNotificationTransaction(property))
+        {
+            store.SetValue(property, 1);
+            using (store.BeginNotificationTransaction(property))
+            {
+                store.PublishMaterializedChange(property, 1, 1, publishEqualValues: true);
+            }
+
+            store.SetValue(property, 0);
+            await Assert.That(changes.Count).IsEqualTo(0);
+        }
+
+        await Assert.That(changes.Count).IsEqualTo(1);
+        await Assert.That(changes[0]).IsEqualTo(new(property, 0, 0));
+        using (store.BeginNotificationTransaction(property))
+        {
+            store.SetValue(property, 1);
+            store.SetValue(property, 0);
+        }
+
+        await Assert.That(changes.Count).IsEqualTo(1);
+    }
+
+    /// <summary>A forced transaction is released before callback reentry and does not force later transactions.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task EqualPhysicalTransactionReentryHasIndependentLifetime()
+    {
+        var store = new ReactivePropertyStore();
+        var property = new ReactiveProperty<int>(PropertyName, 0);
+        var changes = new List<ReactivePropertyChange<int>>();
+        using var subscription = store.ObserveChanges(property).Subscribe(new Observer<ReactivePropertyChange<int>>(change =>
+        {
+            changes.Add(change);
+            if (changes.Count != 1)
+            {
+                return;
+            }
+
+            using (store.BeginNotificationTransaction(property))
+            {
+                store.SetValue(property, 1);
+                store.SetValue(property, 0);
+            }
+
+            using (store.BeginNotificationTransaction(property))
+            {
+                store.SetValue(property, Second);
+            }
+        }));
+
+        using (store.BeginNotificationTransaction(property))
+        {
+            store.PublishMaterializedChange(property, 0, 0, publishEqualValues: true);
+        }
+
+        await Assert.That(changes.Count).IsEqualTo(Second);
+        await Assert.That(changes[0]).IsEqualTo(new(property, 0, 0));
+        await Assert.That(changes[1]).IsEqualTo(new(property, 0, Second));
+        await Assert.That(store.GetValue(property)).IsEqualTo(Second);
+    }
+
     /// <summary>A throwing flush leaves storage committed and releases the transaction for later edits.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]

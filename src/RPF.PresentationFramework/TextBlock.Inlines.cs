@@ -2,6 +2,7 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 using System.Text;
+using System.Windows.Data;
 using System.Windows.Documents;
 
 namespace System.Windows.Controls;
@@ -64,7 +65,13 @@ public partial class TextBlock
                 return _inlines.CreateView(this);
             }
 
-            var text = Text ?? string.Empty;
+            var text = Text;
+            if (text is not null)
+            {
+                text = (string?)GetInitializedEffectiveValue(TextProperty);
+            }
+
+            text ??= string.Empty;
             _inlines = new(this);
             _inlineSynchronizationDepth++;
             try
@@ -265,7 +272,7 @@ public partial class TextBlock
     /// <param name="text">The accepted text value.</param>
     private void OnTextChanged(string text)
     {
-        if (text != Text || (_simpleTextAppend is { } append && append.Text == text && append.Revision != _inlineTextRevision))
+        if (_projectingInlineText || text != Text || (_simpleTextAppend is { } append && append.Text == text && append.Revision != _inlineTextRevision))
         {
             return;
         }
@@ -334,7 +341,15 @@ public partial class TextBlock
                 }
 
                 _inlineTextPublication = text.ToString();
+                var unchanged = Text == _inlineTextPublication;
+                _ = ReadValueSource(TextProperty, out var source);
+                var binding = unchanged && source.IsExpression ? BindingOperations.GetBindingExpressionBase(this, TextProperty) as BindingExpression : null;
                 SetValue(TextProperty, _inlineTextPublication);
+                if (unchanged && Text == _inlineTextPublication)
+                {
+                    PublishUnchangedInlineText(_inlineTextPublication, source.IsExpression, binding);
+                }
+
                 if (!_inlineProjectionPending)
                 {
                     return;
@@ -348,6 +363,41 @@ public partial class TextBlock
             _inlineTextPublication = null;
             _projectingInlineText = false;
         }
+    }
+
+    /// <summary>Publishes an unchanged physical edit to its current value owner.</summary>
+    /// <param name="text">The committed inline projection.</param>
+    /// <param name="wasExpression">Whether an expression supplied the old value.</param>
+    /// <param name="binding">The original supported binding, if any.</param>
+    private void PublishUnchangedInlineText(string text, bool wasExpression, BindingExpression? binding)
+    {
+        if (wasExpression)
+        {
+            if (binding is not null && HasLocalExpression(TextProperty) &&
+                ReferenceEquals(binding, BindingOperations.GetBindingExpressionBase(this, TextProperty)))
+            {
+                binding.AcceptPhysicalTargetMutation(text);
+                var current = Text;
+                if (current != text && HasLocalExpression(TextProperty) &&
+                    ReferenceEquals(binding, BindingOperations.GetBindingExpressionBase(this, TextProperty)))
+                {
+                    binding.PublishEqualPhysicalTargetNotification(() => PublishPhysicalInlineText(current));
+                }
+            }
+
+            return;
+        }
+
+        PublishPhysicalInlineText(text);
+    }
+
+    /// <summary>Publishes a text-container change through the dependency property pipeline.</summary>
+    /// <param name="text">The current physical projection.</param>
+    private void PublishPhysicalInlineText(string text)
+    {
+        var previous = CaptureDeferredCurrentValue(TextProperty);
+        var observerPrevious = CapturePhysicalObserverPrevious(TextProperty, previous, () => text);
+        PublishPhysicalCurrentValueWithHistory(TextProperty, previous, text, () => text, TextProperty.GetMetadata(typeof(TextBlock)).CoerceValueCallback!, observerPrevious, publishEqualValues: true);
     }
 
     /// <summary>Captures the inline revision owned by an active simple-text append.</summary>

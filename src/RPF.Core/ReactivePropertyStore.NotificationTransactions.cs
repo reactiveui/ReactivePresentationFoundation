@@ -13,7 +13,7 @@ public sealed partial class ReactivePropertyStore
     /// <typeparam name="T">The property value type.</typeparam>
     /// <param name="property">The exact property identity.</param>
     /// <returns>A balanced notification lifetime; disposal publishes the first previous and last accepted value.</returns>
-    /// <remarks>Acquisition performs no value reads or comparisons. Delivery compares the final pair once more, so a net unchanged transaction does not notify.</remarks>
+    /// <remarks>Acquisition performs no value reads or comparisons. Delivery compares the final pair once more, unless a physical publication explicitly included equal values.</remarks>
     internal IDisposable BeginNotificationTransaction<T>(ReactiveProperty<T> property)
     {
         ArgumentNullException.ThrowIfNull(property);
@@ -60,13 +60,17 @@ public sealed partial class ReactivePropertyStore
         /// <summary>Reports whether an actual transition entered this transaction.</summary>
         private bool _hasChange;
 
+        /// <summary>Retains an explicit physical publication even when the composed typed values are equal.</summary>
+        private bool _publishEqualValues;
+
         /// <summary>Gets or sets the number of composed lifetimes.</summary>
         internal int Depth { get; set; }
 
         /// <summary>Records actual typed publication inputs without reading storage.</summary>
         /// <param name="previous">The prior published value.</param>
         /// <param name="current">The accepted current value.</param>
-        internal void Record(T previous, T current)
+        /// <param name="publishEqualValues">Whether the actual publication includes equal typed values.</param>
+        internal void Record(T previous, T current, bool publishEqualValues)
         {
             if (!_hasChange)
             {
@@ -75,6 +79,7 @@ public sealed partial class ReactivePropertyStore
             }
 
             _current = current;
+            _publishEqualValues |= publishEqualValues;
         }
 
         /// <summary>Removes the completed lifetime before observers may reenter or throw.</summary>
@@ -93,7 +98,7 @@ public sealed partial class ReactivePropertyStore
                 return;
             }
 
-            owner.Notify(property, _previous, _current);
+            owner.Notify(property, _previous, _current, publishEqualValues: _publishEqualValues);
         }
     }
 }

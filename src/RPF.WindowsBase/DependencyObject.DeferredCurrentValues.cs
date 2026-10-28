@@ -77,7 +77,13 @@ public partial class DependencyObject
     /// <param name="previous">The captured previous reference.</param>
     /// <param name="currentProjection">The live physical projection.</param>
     /// <param name="observerPrevious">The typed value captured before the physical mutation.</param>
-    private void PublishAcceptedDeferredMutationCore(DependencyProperty property, DeferredCurrentValueSnapshot previous, Func<object?> currentProjection, ObserverPreviousSnapshot observerPrevious)
+    /// <param name="publishEqualValues">Whether the physical mutation includes equal typed values.</param>
+    private void PublishAcceptedDeferredMutationCore(
+        DependencyProperty property,
+        DeferredCurrentValueSnapshot previous,
+        Func<object?> currentProjection,
+        ObserverPreviousSnapshot observerPrevious,
+        bool publishEqualValues = false)
     {
         var request = AcceptDeferredCurrentValueRequest(property, currentProjection);
         if (request?.Deferred is not { } deferred)
@@ -85,7 +91,7 @@ public partial class DependencyObject
             return;
         }
 
-        PublishInstalledPhysicalMutation(property, previous, request, deferred.Reference, ResolveObserverPrevious(property, observerPrevious));
+        PublishInstalledPhysicalMutation(property, previous, request, deferred.Reference, ResolveObserverPrevious(property, observerPrevious), publishEqualValues);
     }
 
     /// <summary>Resolves legacy history only when a typed observer will consume it.</summary>
@@ -142,12 +148,14 @@ public partial class DependencyObject
     /// <param name="observerPrevious">The original typed value.</param>
     /// <param name="scope">The prepared scope.</param>
     /// <param name="publication">The lexical publication authority.</param>
+    /// <param name="publishEqualValues">Whether the physical mutation includes equal typed values.</param>
     private void NotifyAcceptedDeferredMutation(
         DependencyPropertyChangedEventArgs change,
         CurrentValueRequest request,
         object? observerPrevious,
         object? scope,
-        in ValuePublication publication)
+        in ValuePublication publication,
+        bool publishEqualValues)
     {
         var property = change.Property;
         if (CanPublishValue(property, publication) && scope is not null)
@@ -155,7 +163,7 @@ public partial class DependencyObject
             EnterPropertyCommit(change, scope);
         }
 
-        PublishDeferredObservers(property, request, observerPrevious, publication);
+        PublishDeferredObservers(property, request, observerPrevious, publication, publishEqualValues);
         if (CanPublishValue(property, publication))
         {
             property.GetMetadata(GetType()).PropertyChangedCallback?.Invoke(this, change);
@@ -175,12 +183,14 @@ public partial class DependencyObject
     /// <param name="request">The exact accepted entry.</param>
     /// <param name="eventValue">The new deferred reference or ordinary coerced result.</param>
     /// <param name="observerPrevious">The typed value before acceptance.</param>
+    /// <param name="publishEqualValues">Whether the physical mutation includes equal typed values.</param>
     private void PublishInstalledPhysicalMutation(
         DependencyProperty property,
         DeferredCurrentValueSnapshot previous,
         CurrentValueRequest request,
         object? eventValue,
-        object? observerPrevious)
+        object? observerPrevious,
+        bool publishEqualValues = false)
     {
         using var phase = BeginValuePublication(property);
         phase.PublishedReference = eventValue as DeferredPropertyValue;
@@ -201,7 +211,7 @@ public partial class DependencyObject
 
                 state = BeginPropertyChange(change);
                 began = true;
-                NotifyAcceptedDeferredMutation(change, request, observerPrevious, scope, publication);
+                NotifyAcceptedDeferredMutation(change, request, observerPrevious, scope, publication, publishEqualValues);
             }
             catch (Exception exception)
             {
@@ -226,7 +236,8 @@ public partial class DependencyObject
     /// <param name="request">The accepted request.</param>
     /// <param name="previous">The typed value before publication callbacks.</param>
     /// <param name="publication">The lexical authority.</param>
-    private void PublishDeferredObservers(DependencyProperty property, CurrentValueRequest request, object? previous, in ValuePublication publication)
+    /// <param name="publishEqualValues">Whether the physical mutation includes equal typed values.</param>
+    private void PublishDeferredObservers(DependencyProperty property, CurrentValueRequest request, object? previous, in ValuePublication publication, bool publishEqualValues)
     {
         if (!CanPublishValue(property, publication) || _properties?.HasObservers(property.Storage) != true)
         {
@@ -241,7 +252,7 @@ public partial class DependencyObject
             return;
         }
 
-        _properties.PublishMaterializedChange(property.Storage, previous, current);
+        _properties.PublishMaterializedChange(property.Storage, previous, current, publishEqualValues);
     }
 
     /// <summary>Balances the entered scope while preserving the first exception.</summary>

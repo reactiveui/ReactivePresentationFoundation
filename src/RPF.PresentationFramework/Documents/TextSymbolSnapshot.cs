@@ -585,7 +585,7 @@ internal sealed class TextSymbolSnapshot
     /// <returns>Whether a Run can be inserted here.</returns>
     private bool IsPotentialInlinePosition(int offset, TextPointerContext backward, TextPointerContext forward)
     {
-        if (_parents[offset] is not (Paragraph or Span))
+        if (_parents[offset] is not (Paragraph or Span or TextBlock))
         {
             return false;
         }
@@ -596,9 +596,18 @@ internal sealed class TextSymbolSnapshot
         var next = GetAdjacentElement(nextOffset, LogicalDirection.Forward);
         var afterObject = GetPointerContext(previousOffset, LogicalDirection.Backward) == TextPointerContext.ElementEnd && IsNonmergeableInline(previous);
         var beforeObject = GetPointerContext(nextOffset, LogicalDirection.Forward) == TextPointerContext.ElementStart && IsNonmergeableInline(next);
-        return afterObject ? beforeObject || forward == TextPointerContext.ElementEnd : beforeObject &&
+        return afterObject ? CanInsertAfterObject(offset, forward, beforeObject) : beforeObject &&
             (backward == TextPointerContext.ElementStart || GetAdjacentElement(offset, LogicalDirection.Backward) is Span);
     }
+
+    /// <summary>Checks an insertion point following a nonmergeable inline.</summary>
+    /// <param name="offset">The boundary.</param>
+    /// <param name="forward">The following context.</param>
+    /// <param name="beforeObject">Whether another nonmergeable inline follows.</param>
+    /// <returns>Whether the boundary can contain text.</returns>
+    private bool CanInsertAfterObject(int offset, TextPointerContext forward, bool beforeObject) =>
+        beforeObject || forward == TextPointerContext.ElementEnd ||
+        (_parents[offset] is TextBlock && GetAdjacentElement(offset, LogicalDirection.Forward) is Span { Inlines.Count: 0 });
 
     /// <summary>Looks through mergeable span edges without crossing a run boundary.</summary>
     /// <param name="offset">The original boundary.</param>

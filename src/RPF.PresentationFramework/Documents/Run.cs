@@ -25,6 +25,9 @@ public partial class Run : Inline
     /// <summary>Owns the physical continuation while nested property assignments publish independently.</summary>
     private TextEdit? _physicalMutation;
 
+    /// <summary>Tracks publication of a text-range edit already sent to its inline host.</summary>
+    private bool _publishingTextRange;
+
     /// <summary>Initializes a new instance of the <see cref = "Run"/> class.</summary>
     public Run()
     {
@@ -77,6 +80,9 @@ public partial class Run : Inline
     /// <summary>Gets the logical child elements.</summary>
     internal override IEnumerable<TextElement> Children => EditingSplitChild is { } child ? [child] : [];
 
+    /// <summary>Gets whether a physical text command already published its content change.</summary>
+    internal bool HasPendingPhysicalTextEdit => _publishingTextRange;
+
     /// <summary>Changes an exact text interval while retaining live pointer gravity.</summary>
     /// <param name="offset">The first changed character.</param>
     /// <param name="removed">The removed count.</param>
@@ -109,7 +115,16 @@ public partial class Run : Inline
             NotifyChanged();
             if (!_isInitializingEditingShell)
             {
-                PublishPhysicalCurrentValueWithHistory(TextProperty, previous, replacement, GetPhysicalTextContent, TextProperty.GetMetadata(typeof(Run)).CoerceValueCallback!, observerPrevious);
+                var publishing = _publishingTextRange;
+                _publishingTextRange = true;
+                try
+                {
+                    PublishPhysicalCurrentValueWithHistory(TextProperty, previous, replacement, GetPhysicalTextContent, TextProperty.GetMetadata(typeof(Run)).CoerceValueCallback!, observerPrevious);
+                }
+                finally
+                {
+                    _publishingTextRange = publishing;
+                }
             }
         }
         finally
