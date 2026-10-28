@@ -261,11 +261,11 @@
         "schema/browser-base-api.cs.template"
       ],
       "lastCheckpoint": {
-        "commit": "677ddf82038ba9a4fec41f7497994392879d41d4",
-        "summary": "Added incremental live shaping and scoped synchronized cancellation with native-backed regression tests; partial WPF parity.",
-        "tests": "Strict Release build tests/RPF.Presentation.Tests for net10/net11: zero warnings/errors. Native and RPF focused grouped/ungrouped sort, offset, source and transaction TUnit cohorts pass on both; full presentation suite each 6222 passed, 1 Windows symlink privilege failure and 1 native-dialog skip. MTP inspected focused coverage.",
-        "nextActions": "Implement filtered grouped transactions and queued group debt using 30 native-backed tests; complete persistent large-list sort topology and native dense restoration; verify cancellation duplicate/multi-queued cases and remaining WPF API cohorts.",
-        "recordedUtc": "2026-10-27T23:43:16.1679058\u002B00:00",
+        "commit": "3ea65d3cab0c771156c0a4d6d25ec3db9e0f586e",
+        "summary": "Implemented native-backed filtered grouped transactions, two-phase regrouping and grouping-debt cleanup.",
+        "tests": "Strict Release build passes net10/net11; native and RPF TUnit 30 filtered, 15 debt, 3 grouping batch cases pass each; 2 RPF lifetime and prior live-shaping cohorts pass each. Full net10 and net11 retry 6272 passed, 1 symlink privilege failure, 1 native-dialog skip; initial net11 had a non-reproducing ItemsOwner failure (10 isolated passes and full retry passed). MTP inspected coverage.",
+        "nextActions": "Integrate and validate persistent large-list sorting, verify filtered duplicates/currency/reentrancy and multi-queued synchronization, investigate intermittent ItemsOwner failure, continue remaining WPF API parity.",
+        "recordedUtc": "2026-10-28T00:01:22.6781935\u002B00:00",
         "owner": "codex-live346-20261027"
       }
     },
