@@ -141,6 +141,8 @@
         "tests/RPF.Media.Tests/DrawingVisual",
         "docs/compatibility-receipts/drawingvisual211/",
         "src/RPF.PresentationCore/Visual.cs",
+        "src/RPF.PresentationCore/UIElement.cs",
+        "src/RPF.PresentationCore/UIElement.Layout",
         "tests/RPF.Presentation.Tests/DrawingVisualInkTests.cs",
         "src/RPF.PresentationCore/ITextDecorationMetricsProvider.cs",
         "src/RPF.PresentationCore/TextDecorationMetrics.cs",
