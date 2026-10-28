@@ -24,6 +24,12 @@ public partial class Visual : DependencyObject
     /// <summary>Gets the bounds.</summary>
     public Rect Bounds { get; protected set; }
 
+    /// <summary>Gets or sets whether actual visual detachment suspended layout for this subtree.</summary>
+    internal bool IsLayoutSuspended { get; set; }
+
+    /// <summary>Gets whether this visual starts an independent document layout island.</summary>
+    internal bool IsLayoutIslandRoot { get; init; }
+
     /// <summary>Performs the invalidate visual operation.</summary>
     public void InvalidateVisual()
     {

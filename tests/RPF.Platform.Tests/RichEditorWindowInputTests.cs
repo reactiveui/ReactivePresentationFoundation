@@ -51,6 +51,8 @@ public sealed class RichEditorWindowInputTests
             Grid.SetRow(editor, 1);
             _ = grid.Children.Add(editor);
             var window = new Window { Width = WindowWidth, Height = WindowHeight, Content = grid };
+            window.Measure(new(WindowWidth, WindowHeight));
+            window.Arrange(new(0, 0, WindowWidth, WindowHeight));
             window.UpdateLayout();
             var position = new Point(editor.Bounds.X + (editor.ActualWidth * Midpoint), editor.Bounds.Y + (editor.ActualHeight * Midpoint));
             await Assert.That(RPF.Wpf.Skia.VisualHitTester.HitTest(window, position)).IsSameReferenceAs(editor);

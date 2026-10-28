@@ -112,7 +112,7 @@ public sealed partial class TextBlockRangeConstructorTests
         }
         finally
         {
-            TextServices.Measurer = previousMeasurer;
+            LayoutTestServices.RestoreMeasurer(previousMeasurer);
         }
 
         await Assert.That(block.Text).IsEqualTo(failureText == "bcd" ? "a!bcd" : "abc!d");

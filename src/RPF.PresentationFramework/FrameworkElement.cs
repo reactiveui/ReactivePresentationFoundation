@@ -362,21 +362,7 @@ public partial class FrameworkElement : UIElement
     public Data.BindingExpression SetTemplateBinding(DependencyProperty property, Data.Binding binding, bool templateBinding) => SetDependencyBinding(property, binding, true, templateBinding);
 
     /// <summary>Performs the update layout operation.</summary>
-    public virtual void UpdateLayout()
-    {
-        if (VisualParent is FrameworkElement parent)
-        {
-            parent.UpdateLayout();
-        }
-        else
-        {
-            var width = Width;
-            var height = Height;
-            var size = new Size(double.IsNaN(width) ? ActualWidth : width, double.IsNaN(height) ? ActualHeight : height);
-            Measure(size);
-            Arrange(new(0, 0, size.Width, size.Height));
-        }
-    }
+    public new virtual void UpdateLayout() => base.UpdateLayout();
 
     /// <summary>Gets the binding for a dependency property.</summary>
     /// <param name="dp">The property.</param>
@@ -829,7 +815,7 @@ public partial class FrameworkElement : UIElement
         InvalidateParentLayout(metadata);
 
         if (!ReferenceEquals(property, OpacityProperty) && !ReferenceEquals(property, ClipToBoundsProperty) &&
-            !ReferenceEquals(property, VisibilityProperty) && NeedsMeasure(metadata))
+            !ReferenceEquals(property, VisibilityProperty) && !ReferenceEquals(property, FocusableProperty) && NeedsMeasure(metadata))
         {
             InvalidateMeasureForLayoutChange();
         }

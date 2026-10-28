@@ -28,6 +28,7 @@ public sealed class StyleMutationLayoutTests
         var panel = new StackPanel();
         _ = panel.Children.Add(child);
         panel.Measure(Available);
+        panel.UpdateLayout();
         await Assert.That(child.DesiredSize.Width).IsEqualTo(ChangedWidth);
         await Assert.That(panel.DesiredSize.Width).IsEqualTo(ChangedWidth);
         await Assert.That(() => setter.Value = InitialWidth).Throws<InvalidOperationException>();
@@ -47,8 +48,10 @@ public sealed class StyleMutationLayoutTests
         var panel = new StackPanel();
         _ = panel.Children.Add(child);
         panel.Measure(Available);
+        panel.UpdateLayout();
         child.Style = new(typeof(FrameworkElement), replacement);
         panel.Measure(Available);
+        panel.UpdateLayout();
         await Assert.That(child.DesiredSize.Width).IsEqualTo(ChangedWidth);
     }
 
@@ -63,15 +66,18 @@ public sealed class StyleMutationLayoutTests
         var panel = new StackPanel();
         _ = panel.Children.Add(child);
         panel.Measure(Available);
+        panel.UpdateLayout();
         var replacement = new Style(typeof(FrameworkElement));
         replacement.Setters.Add(new Setter(FrameworkElement.WidthProperty, InitialWidth));
         replacement.Setters.Add(new Setter(FrameworkElement.WidthProperty, ChangedWidth));
         replacement.Setters.RemoveAt(0);
         child.Style = replacement;
         panel.Measure(Available);
+        panel.UpdateLayout();
         await Assert.That(child.DesiredSize.Width).IsEqualTo(ChangedWidth);
         child.Style = style;
         panel.Measure(Available);
+        panel.UpdateLayout();
         await Assert.That(child.DesiredSize.Width).IsEqualTo(InitialWidth);
     }
 }

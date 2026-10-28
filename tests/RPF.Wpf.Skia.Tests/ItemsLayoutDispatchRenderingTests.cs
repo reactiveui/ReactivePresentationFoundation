@@ -33,6 +33,7 @@ public sealed class ItemsLayoutDispatchRenderingTests
     /// <returns>Whether geometry, raster samples and hit identity all agree.</returns>
     private static bool PaintMatches(ItemsLayoutProbe owner, Size extent)
     {
+        owner.UpdateLayout();
         owner.Measure(new(G.SlotWidth, G.SlotHeight));
         owner.Arrange(new(G.SlotX, G.SlotY, G.SlotWidth, G.SlotHeight));
         using var bitmap = new SKBitmap(G.SurfaceWidth, G.SurfaceHeight);

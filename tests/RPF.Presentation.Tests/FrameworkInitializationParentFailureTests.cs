@@ -47,7 +47,7 @@ public sealed class FrameworkInitializationParentFailureTests
         owner.BeginInit();
         owner.EndInit();
         owner.Measure(new(Extent, Extent));
-        var initiallyValid = owner.IsInitialized && owner.IsMeasureValid;
+        var initiallyValid = owner.IsInitialized && owner.IsMeasureValid == (visibility != Visibility.Collapsed);
         var original = new InvalidOperationException("original child attachment callback");
         var child = new FailingChild { AttachmentFailure = original };
         var childCallbacks = 0;
@@ -62,7 +62,16 @@ public sealed class FrameworkInitializationParentFailureTests
         owner.Measure(new(Extent, Extent));
         owner.Measure(new(Extent, Extent));
         owner.Arrange(new(0, 0, Extent, Extent));
-        return new(initiallyValid, ReferenceEquals(actual, original), coherent, dirty, deferred, child.IsInitialized, owner.IsMeasureValid, childCallbacks, notifications);
+        return new(
+            initiallyValid,
+            ReferenceEquals(actual, original),
+            coherent,
+            dirty,
+            deferred,
+            child.IsInitialized,
+            owner.IsMeasureValid == (visibility != Visibility.Collapsed),
+            childCallbacks,
+            notifications);
     }
 
     /// <summary>Detaches a genuinely initialized child after caching its owner's layout.</summary>

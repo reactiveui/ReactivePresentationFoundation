@@ -69,6 +69,38 @@ public sealed class ItemSourceLifetimeTests
         await Assert.That(owner.Items[1]).IsSameReferenceAs(addedItem);
     }
 
+    /// <summary>Checks suspended pending requests release a detached subtree after the dispatcher drains.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task SuspendedQueueDoesNotRetainDetachedVisualSubtree()
+    {
+        var root = new StackPanel();
+        var references = CreateDetachedSubtree(root);
+        root.UpdateLayout();
+        CollectAbandonedOwners();
+        var branchSurvived = references.Branch.TryGetTarget(out _);
+        var leafSurvived = references.Leaf.TryGetTarget(out _);
+        await Assert.That(branchSurvived).IsFalse();
+        await Assert.That(leafSurvived).IsFalse();
+        GC.KeepAlive(root);
+    }
+
+    /// <summary>Queues a dirty descendant, detaches its subtree and returns only weak references.</summary>
+    /// <param name="root">The root retained by the caller.</param>
+    /// <returns>The detached subtree's weak references.</returns>
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static (WeakReference<FrameworkElement> Branch, WeakReference<FrameworkElement> Leaf) CreateDetachedSubtree(StackPanel root)
+    {
+        var leaf = new Border { Width = Extent, Height = Extent };
+        var branch = new Border { Child = leaf };
+        _ = root.Children.Add(branch);
+        root.Measure(new(Extent, Extent));
+        root.Arrange(new(0, 0, Extent, Extent));
+        leaf.InvalidateMeasure();
+        root.Children.Remove(branch);
+        return (new(branch), new(leaf));
+    }
+
     /// <summary>Creates a realized owner whose only returned reference is weak.</summary>
     /// <param name="source">The source kept alive by the caller.</param>
     /// <returns>The weak owner reference.</returns>
@@ -81,6 +113,7 @@ public sealed class ItemSourceLifetimeTests
             ItemTemplate = new DataTemplate { Factory = static _ => new Border() }
         };
         owner.Measure(new(Extent, Extent));
+        owner.UpdateLayout();
         return new(owner);
     }
 

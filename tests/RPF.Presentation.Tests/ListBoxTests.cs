@@ -486,6 +486,7 @@ public sealed class ListBoxTests
     {
         list.Measure(new(AvailableSize, AvailableSize));
         list.Arrange(new(0, 0, AvailableSize, AvailableSize));
+        list.UpdateLayout();
     }
 
     /// <summary>Obtains a generated or explicit item container.</summary>

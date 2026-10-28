@@ -12,7 +12,11 @@ internal sealed class UIElementIsland : ContainerVisual
 {
     /// <summary>Initializes a new instance of the <see cref="UIElementIsland"/> class.</summary>
     /// <param name="owner">The logical inline owner.</param>
-    internal UIElementIsland(InlineUIContainer owner) => Owner = owner;
+    internal UIElementIsland(InlineUIContainer owner)
+    {
+        Owner = owner;
+        IsLayoutIslandRoot = true;
+    }
 
     /// <summary>Gets the inline that owns the embedded element logically.</summary>
     internal InlineUIContainer Owner { get; }

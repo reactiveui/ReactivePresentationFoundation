@@ -55,7 +55,7 @@ public partial class Visual
         _ = _children.EnsureCapacity(_children.Count + 1);
     }
 
-    /// <summary>Commits an already prepared attachment without callbacks or allocation.</summary>
+    /// <summary>Commits prepared attachment and resumes native dirty layout before application callbacks.</summary>
     /// <param name="child">The prepared child.</param>
     /// <param name="index">The retained position reserved by the owner.</param>
     /// <returns>The deferred physical notification.</returns>
@@ -63,6 +63,7 @@ public partial class Visual
     {
         _children.Insert(index, child);
         child.VisualParent = this;
+        UIElement.ResumeLayout(this, child);
         child._parentChangeVersion = unchecked(child._parentChangeVersion + 1);
         return new(this, child, this, child._parentChangeVersion);
     }
@@ -81,6 +82,7 @@ public partial class Visual
 
         _children.RemoveAt(index);
         child.VisualParent = null;
+        UIElement.SuspendLayout(child);
         child._parentChangeVersion = unchecked(child._parentChangeVersion + 1);
         return new(this, child, null, child._parentChangeVersion);
     }

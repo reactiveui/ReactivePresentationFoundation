@@ -530,9 +530,9 @@ public partial class ItemsControl : Control
         _itemsDirty = true;
         if (_itemsHost.VisualParent is ItemsPresenter presenter)
         {
-            presenter.InvalidateMeasure();
+            presenter.InvalidateMeasureForLayoutChange();
         }
 
-        InvalidateMeasure();
+        InvalidateMeasureForLayoutChange();
     }
 }

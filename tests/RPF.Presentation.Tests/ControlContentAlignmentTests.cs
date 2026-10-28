@@ -354,6 +354,7 @@ public sealed class ControlContentAlignmentTests
     {
         control.Measure(new(Extent, Extent));
         control.Arrange(new(0, 0, Extent, Extent));
+        control.UpdateLayout();
     }
 
     /// <summary>Supplies natural size while accepting the parent's allocated arrange size.</summary>

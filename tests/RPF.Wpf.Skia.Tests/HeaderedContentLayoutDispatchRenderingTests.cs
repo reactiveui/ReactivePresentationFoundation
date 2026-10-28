@@ -33,6 +33,7 @@ public sealed class HeaderedContentLayoutDispatchRenderingTests
     /// <returns>Whether actual raster, geometry and pointer observations match.</returns>
     private static bool PaintMatches(HeaderedContentLayoutProbe owner, Size extent)
     {
+        owner.UpdateLayout();
         owner.Measure(new(G.SlotWidth, G.SlotHeight));
         owner.Arrange(new(G.SlotX, G.SlotY, G.SlotWidth, G.SlotHeight));
         using var bitmap = new SKBitmap(G.SurfaceWidth, G.SurfaceHeight);

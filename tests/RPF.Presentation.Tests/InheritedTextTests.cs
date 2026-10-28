@@ -80,7 +80,7 @@ public sealed class InheritedTextTests
         }
         finally
         {
-            TextServices.Measurer = previous;
+            LayoutTestServices.RestoreMeasurer(previous);
         }
 
         using var children = label.VisualChildren.GetEnumerator();

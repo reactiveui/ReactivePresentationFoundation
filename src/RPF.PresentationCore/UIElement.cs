@@ -13,7 +13,7 @@ public partial class UIElement : Media.Visual, IInputElement
         nameof(Visibility),
         typeof(Visibility),
         typeof(UIElement),
-        new(Visibility.Visible, static (owner, args) => ((UIElement)owner).UpdateVisibility((Visibility)args.OldValue!)),
+        new(Visibility.Visible, static (owner, args) => ((UIElement)owner).UpdateVisibility((Visibility)args.OldValue!, (Visibility)args.NewValue!)),
         static value => value is Visibility.Visible or Visibility.Hidden or Visibility.Collapsed);
 
     /// <summary>Identifies the opacity applied to this element and its descendants.</summary>
@@ -106,6 +106,9 @@ public partial class UIElement : Media.Visual, IInputElement
     /// <summary>Tracks whether a measurement has been attempted.</summary>
     private bool _hasMeasured;
 
+    /// <summary>Retains native visibility reads without invoking layout resource lookups.</summary>
+    private Visibility _visibilityCache;
+
     /// <summary>Tracks whether arrangement has been attempted independently of initial clean flags.</summary>
     private bool _hasArranged;
 
@@ -135,6 +138,9 @@ public partial class UIElement : Media.Visual, IInputElement
 
     /// <summary>Initializes the shared logical-focus property identity.</summary>
     static UIElement() => IsFocusedProperty = IsFocusedPropertyKey.DependencyProperty;
+
+    /// <summary>Initializes a new instance of the <see cref="UIElement"/> class.</summary>
+    public UIElement() => _visibilityCache = (Visibility)VisibilityProperty.GetMetadata(GetType()).DefaultValue!;
 
     /// <summary>Gets whether the desired size matches the current layout state.</summary>
     public bool IsMeasureValid { get; private set; } = true;
@@ -166,12 +172,16 @@ public partial class UIElement : Media.Visual, IInputElement
     public bool IsEnabled { get => (bool)GetValue(IsEnabledProperty)!; set => SetValue(IsEnabledProperty, value); }
 
     /// <summary>Gets the desired size.</summary>
-    public Size DesiredSize { get; protected set; }
+    public Size DesiredSize
+    {
+        get => _visibilityCache == Visibility.Collapsed ? default : field;
+        protected set;
+    }
 
     /// <summary>Gets or sets the render size.</summary>
     public Size RenderSize
     {
-        get;
+        get => _visibilityCache == Visibility.Collapsed ? default : field;
         set
         {
             VerifyAccess();
@@ -309,6 +319,11 @@ public partial class UIElement : Media.Visual, IInputElement
         VerifyAccess();
         OnMeasureStarting();
         OnLayoutStarting();
+        if (TryBypassMeasure(availableSize))
+        {
+            return;
+        }
+
         if (_measuring || (_hasMeasured && IsMeasureValid && _previousAvailableSize.Equals(availableSize)))
         {
             return;
@@ -318,14 +333,16 @@ public partial class UIElement : Media.Visual, IInputElement
         var version = _measureVersion;
         _previousAvailableSize = availableSize;
         _hasMeasured = true;
-        IsArrangeValid = false;
-        _arrangeVersion++;
+        BeginMeasureLayout();
         _measuring = true;
+        var layout = GetLayoutState();
+        layout.Enter();
         try
         {
-            DesiredSize = Visibility == Visibility.Collapsed ? new() : MeasureLayoutCore(availableSize);
+            DesiredSize = MeasureLayoutCore(availableSize);
             IsMeasureValid = version == _measureVersion;
             _retainedMeasureInvalidation &= !IsMeasureValid;
+            CompleteMeasureLayout();
         }
         catch
         {
@@ -335,6 +352,7 @@ public partial class UIElement : Media.Visual, IInputElement
         finally
         {
             _measuring = false;
+            layout.Exit();
         }
 
         if (previousDesiredSize.Equals(DesiredSize))
@@ -342,18 +360,7 @@ public partial class UIElement : Media.Visual, IInputElement
             return;
         }
 
-        for (var visual = VisualParent; visual is not null; visual = visual.VisualParent)
-        {
-            if (visual is UIElement parent)
-            {
-                if (!IsAncestorLayoutActive(parent))
-                {
-                    parent.InvalidateMeasure();
-                }
-
-                break;
-            }
-        }
+        NotifyParentDesiredSizeChanged();
     }
 
     /// <summary>Performs the arrange operation.</summary>
@@ -362,7 +369,7 @@ public partial class UIElement : Media.Visual, IInputElement
     {
         VerifyAccess();
         OnLayoutStarting();
-        if (_arranging)
+        if (TryBypassArrange(finalRect) || _arranging)
         {
             return;
         }
@@ -383,24 +390,20 @@ public partial class UIElement : Media.Visual, IInputElement
         IsArrangeValid = false;
         LayoutCompletion.Enter(Dispatcher);
         _arranging = true;
+        var layout = GetLayoutState();
+        layout.Enter();
         try
         {
-            if (Visibility == Visibility.Collapsed)
-            {
-                Bounds = finalRect;
-                RenderSize = new();
-            }
-            else
-            {
-                ArrangeLayoutCore(finalRect);
-            }
+            ArrangeLayoutCore(finalRect);
 
             IsArrangeValid = IsArrangePassCurrent(version);
+            CompleteArrangeLayout();
             NotifyAutomationBoundsChanged();
         }
         finally
         {
             _arranging = false;
+            layout.Exit();
             LayoutCompletion.Exit(Dispatcher, IsArrangeValid);
         }
     }
@@ -771,7 +774,7 @@ public partial class UIElement : Media.Visual, IInputElement
         if (VisualParent is not null)
         {
             Runtime.ExceptionServices.ExceptionDispatchInfo? attachmentFailure = null;
-            RunInteractionCallback(InteractionCallbackKind.Measure, ref attachmentFailure);
+            InvalidateReparentedLayout(ref attachmentFailure);
             try
             {
                 Input.Keyboard.ReevaluateFocus();
@@ -788,7 +791,7 @@ public partial class UIElement : Media.Visual, IInputElement
         using var scope = Input.Keyboard.BeginDetachedFocusCancellation(this);
         Runtime.ExceptionServices.ExceptionDispatchInfo? failure = null;
         RunInteractionCallback(InteractionCallbackKind.DetachCancellation, ref failure);
-        RunInteractionCallback(InteractionCallbackKind.Measure, ref failure);
+        InvalidateReparentedLayout(ref failure);
         failure?.Throw();
     }
 
@@ -920,22 +923,6 @@ public partial class UIElement : Media.Visual, IInputElement
     /// <param name="position">The element-local pointer position.</param>
     protected virtual void OnPointerExited(Point position)
     {
-    }
-
-    /// <summary>Determines whether an ancestor is already settling this desired-size change.</summary>
-    /// <param name="ancestor">The first layout ancestor.</param>
-    /// <returns>Whether any connected ancestor is measuring or arranging.</returns>
-    private static bool IsAncestorLayoutActive(UIElement ancestor)
-    {
-        for (Media.Visual? current = ancestor; current is not null; current = current.VisualParent)
-        {
-            if (current is UIElement element && (element._measuring || element._arranging))
-            {
-                return true;
-            }
-        }
-
-        return false;
     }
 
     /// <summary>Cancels gestures below an element that no longer permits interaction.</summary>
@@ -1169,18 +1156,13 @@ public partial class UIElement : Media.Visual, IInputElement
 
     /// <summary>Invalidates visibility, queues focus reevaluation and cancels hidden gestures.</summary>
     /// <param name="previous">The visibility before this accepted transition.</param>
-    private void UpdateVisibility(Visibility previous)
+    /// <param name="value">The newly accepted visibility before user callbacks.</param>
+    private void UpdateVisibility(Visibility previous, Visibility value)
     {
+        _visibilityCache = value;
         Input.Keyboard.ScheduleFocusReevaluation();
         Runtime.ExceptionServices.ExceptionDispatchInfo? failure = null;
-        if (previous == Visibility.Collapsed || Visibility == Visibility.Collapsed)
-        {
-            RunInteractionCallback(InteractionCallbackKind.Measure, ref failure);
-        }
-        else
-        {
-            InvalidateRenderOnly();
-        }
+        UpdateVisibilityLayout(previous, ref failure);
 
         if (Visibility != Visibility.Visible)
         {

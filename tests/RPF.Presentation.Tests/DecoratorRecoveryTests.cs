@@ -132,7 +132,7 @@ public sealed partial class DecoratorRecoveryTests
         var observed = Capture(() => owner.Child = next);
         var committed = IsReplacement(owner, previous, next) && next.IsInitialized;
         var preservedStack = observed?.StackTrace?.Contains(nameof(ThrowContextFailure), StringComparison.Ordinal) == true;
-        var invalidated = !owner.IsMeasureValid && !owner.IsArrangeValid;
+        var invalidated = !owner.IsMeasureValid && owner.IsArrangeValid;
         await Assert.That(ReferenceEquals(observed, first) && preservedStack).IsTrue();
         await Assert.That(physical == 1 && initialized == 1 && committed && invalidated).IsTrue();
     }

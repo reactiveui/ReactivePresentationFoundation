@@ -360,5 +360,6 @@ public sealed class GridSplitterTests
     {
         grid.Measure(new(GridWidth, GridHeight));
         grid.Arrange(new(0, 0, GridWidth, GridHeight));
+        grid.UpdateLayout();
     }
 }

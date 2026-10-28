@@ -343,7 +343,7 @@ public sealed class RelativeSourceTests
         }
         finally
         {
-            TextServices.Measurer = saved;
+            LayoutTestServices.RestoreMeasurer(saved);
         }
 
         await Assert.That(initial).IsSameReferenceAs(first);

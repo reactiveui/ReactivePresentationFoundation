@@ -22,48 +22,59 @@ public partial class UIElement
     /// <summary>Preserves the existing structural and property scheduling path while a layout callback is active.</summary>
     internal void InvalidateMeasureForLayoutChange() => InvalidateMeasureLayout(true);
 
-    /// <summary>Invalidates local measurement while preserving the existing ancestor scheduling path.</summary>
+    /// <summary>Invalidates measurement locally and queues previously measured elements.</summary>
     /// <param name="preserveActivePass">Whether retained property or structural scheduling must survive an active pass.</param>
     private void InvalidateMeasureLayout(bool preserveActivePass = false)
     {
-        if (!preserveActivePass && _measuring && VisualParent is null)
+        if (!preserveActivePass && _measuring)
         {
             return;
         }
 
-        for (Media.Visual? visual = this; visual is not null; visual = visual.VisualParent)
+        IsMeasureValid = false;
+        _measureVersion++;
+        _retainedMeasureInvalidation |= preserveActivePass && (_measuring || _arranging);
+        if (_hasMeasured)
         {
-            if (visual is UIElement element)
-            {
-                element.IsMeasureValid = false;
-                element._measureVersion++;
-                element._retainedMeasureInvalidation |= preserveActivePass && (element._measuring || element._arranging);
-                if (!ReferenceEquals(element, this))
-                {
-                    element.IsArrangeValid = false;
-                    element._arrangeVersion++;
-                }
-            }
+            GetLayoutState().QueueMeasure(this);
+        }
+
+        if (preserveActivePass)
+        {
+            PreserveActiveAncestorLayout();
         }
 
         InvalidateRenderOnly();
     }
 
-    /// <summary>Invalidates local arrangement while retaining ancestor layout requests.</summary>
+    /// <summary>Preserves retained owner callbacks while keeping unrelated clean ancestors locally valid.</summary>
+    private void PreserveActiveAncestorLayout()
+    {
+        for (var visual = VisualParent; visual is not null; visual = visual.VisualParent)
+        {
+            if (visual is UIElement element && (element._measuring || element._arranging))
+            {
+                element.IsMeasureValid = false;
+                element._measureVersion++;
+                element._retainedMeasureInvalidation = true;
+                if (element._hasMeasured)
+                {
+                    element.GetLayoutState().QueueMeasure(element);
+                }
+            }
+        }
+    }
+
+    /// <summary>Invalidates arrangement locally and queues previously arranged elements.</summary>
     private void InvalidateArrangeLayout()
     {
-        if (_arranging && VisualParent is null)
+        if (!_arranging)
         {
-            InvalidateRenderOnly();
-            return;
-        }
-
-        for (Media.Visual? visual = this; visual is not null; visual = visual.VisualParent)
-        {
-            if (visual is UIElement element)
+            IsArrangeValid = false;
+            _arrangeVersion++;
+            if (_hasArranged)
             {
-                element.IsArrangeValid = false;
-                element._arrangeVersion++;
+                GetLayoutState().QueueArrange(this);
             }
         }
 

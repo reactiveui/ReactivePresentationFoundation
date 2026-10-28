@@ -74,7 +74,7 @@ public sealed class TypographyTests
         }
         finally
         {
-            TextServices.Measurer = previous;
+            LayoutTestServices.RestoreMeasurer(previous);
         }
     }
 

@@ -52,7 +52,7 @@ public sealed class FrameworkInitializationDirtyLayoutTests
         owner.BeginInit();
         owner.EndInit();
         owner.Measure(new(Extent, Extent));
-        var initiallyValid = owner.IsInitialized && owner.IsMeasureValid;
+        var initiallyValid = owner.IsInitialized && owner.IsMeasureValid == (visibility != Visibility.Collapsed);
         var child = new FrameworkElement();
         var childCallbacks = 0;
         var sawOwner = false;
@@ -67,7 +67,7 @@ public sealed class FrameworkInitializationDirtyLayoutTests
         owner.Measure(new(Extent, Extent));
         owner.Measure(new(Extent, Extent));
         owner.Arrange(new(0, 0, Extent, Extent));
-        return new(initiallyValid, dirty, initializedBeforeLayout, child.IsInitialized, sawOwner, owner.IsMeasureValid, parentCallbacks, childCallbacks);
+        return new(initiallyValid, dirty, initializedBeforeLayout, child.IsInitialized, sawOwner, owner.IsMeasureValid == (visibility != Visibility.Collapsed), parentCallbacks, childCallbacks);
     }
 
     /// <summary>A genuine custom element that deliberately leaves child measurement to its own independent contract.</summary>
@@ -82,12 +82,12 @@ public sealed class FrameworkInitializationDirtyLayoutTests
     }
 
     /// <summary>Stores only immutable owner-thread observations.</summary>
-    /// <param name="InitiallyValid">Whether the initialized owner began with valid cached measurement.</param>
+    /// <param name="InitiallyValid">Whether the initialized owner began with the native validity for its visibility.</param>
     /// <param name="DirtyAfterAttachment">Whether actual attachment invalidated measurement.</param>
     /// <param name="ChildInitializedBeforeLayout">Whether the child completed during actual raw attachment.</param>
     /// <param name="ChildInitialized">Whether the new child completed at real dirty layout.</param>
     /// <param name="CallbackSawOwner">Whether the callback observed genuine committed ownership.</param>
-    /// <param name="ValidAfterLayout">Whether actual measurement finished normally.</param>
+    /// <param name="ValidAfterLayout">Whether actual measurement retained the native validity for its visibility.</param>
     /// <param name="ParentCallbacks">The original owner's one-time callback count.</param>
     /// <param name="ChildCallbacks">The new child's one-time callback count.</param>
     private sealed record Observation(

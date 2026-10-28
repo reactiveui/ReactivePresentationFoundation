@@ -254,6 +254,7 @@ public sealed class DataTemplateSelectorTests
     {
         element.Measure(new(Extent, Extent));
         element.Arrange(new(0, 0, Extent, Extent));
+        element.UpdateLayout();
     }
 
     /// <summary>Reads the generated text child from a direct content adapter.</summary>

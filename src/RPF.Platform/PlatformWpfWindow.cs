@@ -114,6 +114,9 @@ public sealed class PlatformWpfWindow : IPopupWindowHost
     /// <summary>Records whether the backend can report absolute screen geometry.</summary>
     private bool _hasScreenGeometry;
 
+    /// <summary>Records whether the native client has supplied an initial layout slot.</summary>
+    private bool _hasClientLayout;
+
     /// <summary>Tracks activation transitions for popup dismissal.</summary>
     private bool _wasActive;
 
@@ -257,6 +260,7 @@ public sealed class PlatformWpfWindow : IPopupWindowHost
             throw new InvalidOperationException("The native window could not be created.");
         }
 
+        _hasClientLayout = false;
         IsOpen = true;
         ApplyApplicationIcon();
         Topmost = _window.Topmost;
@@ -497,7 +501,15 @@ public sealed class PlatformWpfWindow : IPopupWindowHost
         var status = _backend.GetGeometry(_handle, LocalGeometryVersion, GeometryPacketSize, out var geometry);
         (_hasScreenGeometry, _scale) = ResolveClientScale(status, geometry.Scale, _scale);
 
-        _ = ApplyClientSize(_window, new(state.Width / _scale, state.Height / _scale));
+        var size = new Size(state.Width / _scale, state.Height / _scale);
+        if (!_hasClientLayout)
+        {
+            _window.SetClientSize(size);
+            _hasClientLayout = true;
+            return;
+        }
+
+        _ = ApplyClientSize(_window, size);
     }
 
     /// <summary>Cancels logical input only when native activation actually leaves the host.</summary>

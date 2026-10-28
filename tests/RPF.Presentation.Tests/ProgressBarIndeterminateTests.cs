@@ -211,6 +211,7 @@ public sealed class ProgressBarIndeterminateTests
         var result = ObservePresented(static (scope, progress) =>
         {
             progress.Template = new ControlTemplate { Factory = static _ => new Border() };
+            scope.Window.UpdateLayout();
             var calls = 0;
             progress.Invalidated += (_, _) => calls++;
             scope.Advance(TickMilliseconds);
@@ -218,6 +219,7 @@ public sealed class ProgressBarIndeterminateTests
             progress.RenderDrawing(custom);
             var stopped = calls;
             progress.Template = null;
+            scope.Window.UpdateLayout();
             calls = 0;
             scope.Advance(TickMilliseconds);
             using var restored = new DrawingRecorder();

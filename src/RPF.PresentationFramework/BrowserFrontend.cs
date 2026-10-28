@@ -328,7 +328,13 @@ internal sealed partial class BrowserFrontend : IDisposable
     /// <param name="size">The arranged size.</param>
     internal void Resize(Size size)
     {
-        Verify();
+        VerifyNotPresentingDialog();
+        _owner.VerifyAccess();
+        if (IsDisposed)
+        {
+            return;
+        }
+
         CaptureOwnerWindow();
         if (size.Width <= 0 || size.Height <= 0)
         {
@@ -514,6 +520,6 @@ internal sealed partial class BrowserFrontend : IDisposable
     private void OnFrameChanged(object? sender, EventArgs args)
     {
         Verify();
-        _owner.InvalidateVisual();
+        _owner.InvalidateRenderOnly();
     }
 }

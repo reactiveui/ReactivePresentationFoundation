@@ -256,7 +256,7 @@ public sealed class PasswordBoxTests
         }
         finally
         {
-            TextServices.Measurer = previous;
+            LayoutTestServices.RestoreMeasurer(previous);
         }
     }
 
@@ -314,7 +314,7 @@ public sealed class PasswordBoxTests
         }
         finally
         {
-            TextServices.Measurer = previous;
+            LayoutTestServices.RestoreMeasurer(previous);
         }
     }
 

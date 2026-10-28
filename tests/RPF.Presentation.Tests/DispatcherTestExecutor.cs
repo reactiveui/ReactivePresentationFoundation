@@ -14,6 +14,11 @@ public sealed class DispatcherTestExecutor : ITestExecutor
     {
         var completion = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         var thread = new Thread(() => Run(action, completion)) { IsBackground = true, Name = "RPF dispatcher test" };
+        if (OperatingSystem.IsWindows())
+        {
+            thread.SetApartmentState(ApartmentState.STA);
+        }
+
         thread.Start();
         return new(completion.Task);
     }

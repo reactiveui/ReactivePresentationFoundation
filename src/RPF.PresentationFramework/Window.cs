@@ -141,6 +141,7 @@ public partial class Window : ContentControl
     {
         Width = size.Width;
         Height = size.Height;
+        LayoutClientSurface();
         UpdateLayout();
     }
 
@@ -322,9 +323,20 @@ public partial class Window : ContentControl
         _owner?._ownedWindows.Add(this);
     }
 
+    /// <summary>Accepts the current host client size before the dispatcher flushes retained layout requests.</summary>
+    private void LayoutClientSurface()
+    {
+        var width = Width;
+        var height = Height;
+        var size = new Size(double.IsNaN(width) ? ActualWidth : width, double.IsNaN(height) ? ActualHeight : height);
+        Measure(size);
+        Arrange(new(default(Point), size));
+    }
+
     /// <summary>Acquires one real host and preserves the original show failure through mandatory cleanup.</summary>
     private void ShowCore()
     {
+        LayoutClientSurface();
         UpdateLayout();
         VerifyCanShow();
         var host = (RPF.Presentation.PresentationRuntime.HostFactory ?? throw new InvalidOperationException("Register a presentation host factory before showing a window.")).Create(this);

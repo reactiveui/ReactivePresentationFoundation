@@ -84,10 +84,10 @@ public sealed class UIElementLayoutTests
         await Assert.That(element.Bounds.X).IsEqualTo(1);
     }
 
-    /// <summary>Verifies child invalidation retains unchanged siblings.</summary>
+    /// <summary>Verifies native child queue settlement retains its clean parent and unchanged sibling.</summary>
     /// <returns>A task representing the test.</returns>
     [Test]
-    public async Task ChildInvalidationInvalidatesAncestorsAndRetainsSibling()
+    public async Task ChildInvalidationRemainsLocalAndRetainsSibling()
     {
         var parent = new CountingElement();
         var child = new CountingElement();
@@ -100,8 +100,11 @@ public sealed class UIElementLayoutTests
         var parentValid = parent.IsMeasureValid;
         parent.Measure(Available);
         parent.Arrange(FinalRect);
-        await Assert.That(parentValid).IsFalse();
-        await Assert.That(parent.MeasureCount).IsEqualTo(ExpectedTwoCallbacks);
+        var childMeasuresBeforeFlush = child.MeasureCount;
+        parent.UpdateLayout();
+        await Assert.That(parentValid).IsTrue();
+        await Assert.That(childMeasuresBeforeFlush).IsEqualTo(1);
+        await Assert.That(parent.MeasureCount).IsEqualTo(1);
         await Assert.That(child.MeasureCount).IsEqualTo(ExpectedTwoCallbacks);
         await Assert.That(sibling.MeasureCount).IsEqualTo(1);
         await Assert.That(sibling.ArrangeCount).IsEqualTo(1);
@@ -164,10 +167,10 @@ public sealed class UIElementLayoutTests
         await Assert.That(element.ArrangeCount).IsEqualTo(ExpectedTwoCallbacks);
     }
 
-    /// <summary>Verifies collapsed elements recover their cached layout.</summary>
+    /// <summary>Verifies collapsed elements retain accepted caches until a separate explicit measurement request.</summary>
     /// <returns>A task representing the test.</returns>
     [Test]
-    public async Task CollapseAndRestoreRemeasuresContent()
+    public async Task CollapseAndRestoreRetainsAcceptedMeasurement()
     {
         var element = new CountingElement();
         element.Measure(Available);
@@ -182,8 +185,13 @@ public sealed class UIElementLayoutTests
         element.Arrange(FinalRect);
         await Assert.That(collapsedDesired).IsEqualTo(default(Size));
         await Assert.That(collapsedRender).IsEqualTo(default(Size));
-        await Assert.That(element.MeasureCount).IsEqualTo(ExpectedTwoCallbacks);
+        await Assert.That(element.MeasureCount).IsEqualTo(1);
         await Assert.That(element.ArrangeCount).IsEqualTo(ExpectedTwoCallbacks);
+        element.InvalidateMeasure();
+        element.Measure(Available);
+        element.Arrange(FinalRect);
+        await Assert.That(element.MeasureCount).IsEqualTo(ExpectedTwoCallbacks);
+        await Assert.That(element.ArrangeCount).IsEqualTo(ExpectedTwoCallbacks + 1);
     }
 
     /// <summary>Verifies margin does not accumulate on retained measurements.</summary>
@@ -362,10 +370,10 @@ public sealed class UIElementLayoutTests
         await Assert.That(element.DesiredSize).IsEqualTo(Available);
     }
 
-    /// <summary>Verifies attachment changes invalidate parent-dependent child layout.</summary>
+    /// <summary>Verifies clean reattachment retains accepted measurement until an actual invalidation.</summary>
     /// <returns>A task representing the test.</returns>
     [Test]
-    public async Task ReparentingInvalidatesChildLayout()
+    public async Task ReparentingRetainsCleanChildLayoutUntilInvalidated()
     {
         var first = new CountingElement();
         var second = new CountingElement();
@@ -376,8 +384,13 @@ public sealed class UIElementLayoutTests
         second.Add(child);
         var valid = child.IsMeasureValid;
         second.Measure(Available);
-        await Assert.That(valid).IsFalse();
+        await Assert.That(valid).IsTrue();
+        await Assert.That(child.MeasureCount).IsEqualTo(1);
+        await Assert.That(child.VisualParent).IsSameReferenceAs(second);
+        child.InvalidateMeasure();
+        second.UpdateLayout();
         await Assert.That(child.MeasureCount).IsEqualTo(ExpectedTwoCallbacks);
+        await Assert.That(child.IsMeasureValid).IsTrue();
     }
 
     /// <summary>Verifies item mutations invalidate generated container layout.</summary>

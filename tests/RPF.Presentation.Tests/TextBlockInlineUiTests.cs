@@ -137,18 +137,20 @@ public sealed class TextBlockInlineUiTests
         await Assert.That(target.DesiredSize.Width).IsEqualTo(0.0);
     }
 
-    /// <summary>Propagates a hosted child's desired-size invalidation through the visual island.</summary>
+    /// <summary>Queues a hosted child before its desired-size change invalidates the text block.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    public async Task EmbeddedChildSizeChangeInvalidatesTheTextBlockMeasure()
+    public async Task EmbeddedChildSizeChangeUsesNativeQueueBeforeTextBlockRemeasure()
     {
         const double ReplacementWidth = 30;
         var child = new Border { Width = ChildWidth, Height = ChildHeight };
         var target = new TextBlock(new InlineUIContainer(child)) { FontSize = FontSize };
         Layout(target);
         child.Width = ReplacementWidth;
-        await Assert.That(target.IsMeasureValid).IsFalse();
-        Layout(target);
+        await Assert.That(target.IsMeasureValid).IsTrue();
+        await Assert.That(child.IsMeasureValid).IsFalse();
+        await Assert.That(child.IsArrangeValid).IsTrue();
+        target.UpdateLayout();
         await Assert.That(target.DesiredSize.Width).IsEqualTo(ReplacementWidth);
         await Assert.That(child.RenderSize.Width).IsEqualTo(ReplacementWidth);
     }
