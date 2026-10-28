@@ -65,9 +65,16 @@ public sealed class ComboBoxRenderingTests
         }
         finally
         {
-            parent.Close();
-            PresentationRuntime.HostFactory = previous;
-            TextServices.Measurer = previousMeasurer;
+            try
+            {
+                parent.Close();
+                parent.UpdateLayout();
+            }
+            finally
+            {
+                PresentationRuntime.HostFactory = previous;
+                TextServices.Measurer = previousMeasurer;
+            }
         }
     }
 
@@ -118,9 +125,16 @@ public sealed class ComboBoxRenderingTests
         }
         finally
         {
-            parent.Close();
-            PresentationRuntime.HostFactory = previous;
-            TextServices.Measurer = previousMeasurer;
+            try
+            {
+                parent.Close();
+                parent.UpdateLayout();
+            }
+            finally
+            {
+                PresentationRuntime.HostFactory = previous;
+                TextServices.Measurer = previousMeasurer;
+            }
         }
     }
 
