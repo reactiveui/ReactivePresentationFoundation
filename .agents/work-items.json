@@ -271,11 +271,11 @@
         "schema/browser-base-api.cs.template"
       ],
       "lastCheckpoint": {
-        "commit": "ed68c4326fc8893f3c2ad1f13614bcf69bca0485",
-        "summary": "Retain committed TextBlock drawing until layout accepts content and appearance changes.",
-        "tests": "Strict Release Presentation and Skia builds net10/net11 zero warnings/errors; TextBlock 853/853 and Skia 408/408 per framework. Presentation full 7380 passed, one native-dialog skip and one Windows symbolic-link privilege failure per framework. Native dirty drawings 7/7 and cold style probes 4/4 each; MTP coverage inspected with partial branches remaining.",
-        "nextActions": "Implement native attached-child parent invalidation queue and same-phase semantics; match RenderSize callback timing and Panel/Border subproperty metadata. Broaden TextBlock callback/effect and transaction/grouped refresh coverage, then remaining WPF API parity. Do not infer complete WPF or AOT parity.",
-        "recordedUtc": "2026-10-28T05:08:50.8876118\u002B00:00",
+        "commit": "97d00416e455701c2e20fc64d9de25280e86d81b",
+        "summary": "Add native Run.ShouldSerializeText API and serialization behavior.",
+        "tests": "Strict Release net10/net11 Presentation build zero warnings/errors; 84/84 document serialization TUnit cases per framework, native Run fixture 20/20 each. MTP reports no missed coverage for Run.Serialization.cs. Prior full Presentation 7380 passed, one native-dialog skip and one Windows symbolic-link privilege failure per framework; Skia 408/408 each.",
+        "nextActions": "Implement native attached-child parent invalidation queue and same-phase semantics; match RenderSize callback timing and Panel/Border subproperty metadata. Preserve live TextEffect brush/transform/geometry resources while deferring property replacement, broaden transaction/grouped refresh coverage and remaining WPF API parity. Do not infer complete WPF or AOT parity.",
+        "recordedUtc": "2026-10-28T05:12:52.0197100\u002B00:00",
         "owner": "codex-live346-20261027"
       }
     },
