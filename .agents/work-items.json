@@ -262,11 +262,11 @@
         "schema/browser-base-api.cs.template"
       ],
       "lastCheckpoint": {
-        "commit": "a055b35aeb18089201d251c8901abdc0701ab10a",
-        "summary": "Added standalone native-shaped occurrence block tree for future live-sort integration.",
-        "tests": "Strict Release test build passes net10/net11; RPF tree TUnit 43/43 each; isolated native WPF differential 5/5 each over mixed mutations, topology and large-list receipts; MTP coverage inspected. Public ListCollectionView is not yet wired to the tree.",
-        "nextActions": "Integrate persistent tree into initial, sparse/dense and source/filter/transaction lifecycle with reentrancy guards; verify equal-key mixed histories and remaining WPF API parity.",
-        "recordedUtc": "2026-10-28T00:04:46.2828657\u002B00:00",
+        "commit": "94c2b26624e3c1a62e66d066f529f2852284d7c2",
+        "summary": "Integrated persistent native-shaped live sorting, ungrouped source moves, exception-safe edit placement, placeholders and native currency navigation.",
+        "tests": "Release Presentation test build net10/net11 zero warnings and errors; full TUnit per runtime 6401 passed, one skipped native-dialog and one Windows symlink-privilege failure. Native WPF source move matrix 24/24 and boundary tests 4/4 per runtime; MTP coverage inspected.",
+        "nextActions": "Implement CurrentChanged reentrancy monitor with native probe; integrate 48 native-backed grouped sorted source Move tests and implementation; address pending AddNew moves, same-rank Replace topology, repeated-reference dirty registration ordering, placeholder pending exception, and broader WPF API parity. TextBlock inline rendering remains incomplete.",
+        "recordedUtc": "2026-10-28T00:47:01.9482722\u002B00:00",
         "owner": "codex-live346-20261027"
       }
     },
