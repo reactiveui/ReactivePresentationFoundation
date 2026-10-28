@@ -275,11 +275,11 @@
         "schema/browser-base-api.cs.template"
       ],
       "lastCheckpoint": {
-        "commit": "4cad8f13198254a442ca3c23452aba16d0d3023d",
-        "summary": "Render left-to-right paragraph first-line indentation and add native Block border properties.",
-        "tests": "Strict Release Presentation build net10/net11 zero warnings/errors; 43 focused border/indent TUnit cases and 118 RichTextBox cases pass per framework. Same indentation fixture 8/8 native on both runtimes; native border probes match both. MTP no missed lines in Block.Border.cs.",
-        "nextActions": "Implement RTL paragraph indentation and document border drawing/margin styles/layout, pagination, floating layout and dictionary hyphenation. Finish attached-child layout queue and recovery, RenderSize exception rollback, Panel/Border metadata and broader RichTextBox scheduling; audit WPF API. Do not infer complete WPF or AOT parity.",
-        "recordedUtc": "2026-10-28T06:24:39.3021556\u002B00:00",
+        "commit": "fb5bab181867d01dfb5139baebab96cc0418fb11",
+        "summary": "Add FrameworkElement and Block FlowDirection attached and inherited API.",
+        "tests": "Strict Release Presentation build net10/net11 zero warnings/errors; 127 flow and RichTextBox tests pass each. Full Presentation 7660 pass, one native-dialog skip and one symlink privilege failure per framework. Native flow property probes match on net10/net11; MTP no missed source lines in focused coverage.",
+        "nextActions": "Implement RTL text, indentation and mirrored transforms including exact direction coercion/invalidation; document border drawing and margin styles/layout, pagination, floating layout, dictionary hyphenation. Finish attached-child layout queue and exception recovery, RenderSize rollback, Panel/Border metadata and broader RichTextBox scheduling; audit WPF API. Do not infer complete WPF or AOT parity.",
+        "recordedUtc": "2026-10-28T06:46:03.9620899\u002B00:00",
         "owner": "codex-live346-20261027"
       }
     },
