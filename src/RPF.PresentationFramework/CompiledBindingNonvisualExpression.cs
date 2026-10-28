@@ -82,6 +82,9 @@ internal sealed class CompiledBindingNonvisualExpression<TValue> : BindingExpres
     internal override bool IsDirtyCore => _controller.IsDirty;
 
     /// <inheritdoc/>
+    internal override bool PreservesTargetAssignment => !IsDetached && _controller.WritesSource;
+
+    /// <inheritdoc/>
     public override void UpdateTarget()
     {
         base.UpdateTarget();
