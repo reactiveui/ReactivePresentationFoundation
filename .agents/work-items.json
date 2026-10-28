@@ -278,11 +278,11 @@
         "schema/browser-base-api.cs.template"
       ],
       "lastCheckpoint": {
-        "commit": "cc8752754bbd1a81a8fdb62b6b44cf6e4a6df741",
-        "summary": "Add WPF nongeneric TextElementCollection.AddRange and partial-commit validation.",
-        "tests": "Strict Release Presentation build net10/net11 zero warnings/errors; focused range and inline TUnit 88 pass each; full Presentation 7724 pass, one native-dialog skip and one Windows symlink privilege failure each. Identical native AddRange fixture 4/4 each. MTP reports 34 missed lines and 7 partial branches in overall TextElementCollection.cs.",
-        "nextActions": "Audit range ownership/reentrancy and sibling view invalid arguments, enumeration and detached insertion. Implement RTL text and mirroring, document border/margin layout, pagination, floating layout and dictionary hyphenation. Probe queue throttling, visual bridge/island recovery and arrange-failure bounds; finish Panel/Border metadata and RichTextBox scheduling; audit WPF API and AOT parity.",
-        "recordedUtc": "2026-10-28T07:41:03.4096870\u002B00:00",
+        "commit": "75f68b8d3ecd72f5eb5e55b3daa02d6002b32801",
+        "summary": "Match TextElementCollection WPF base type, generic parameter metadata and core collection interfaces using composition.",
+        "tests": "Strict Release Presentation and Skia builds zero warnings/errors; identical native and RPF API shape and adapter fixtures 6/6 per net10/net11; full Presentation 7730 pass, one symlink privilege failure and one native-dialog skip each; Skia 408/408 each. MTP reports 65 missed lines and 16 partially covered branches for the narrow six-test cohort.",
+        "nextActions": "Implement native simple-to-complex inline transitions and first-measure Text projection using saved prototype and native probes; add TextBlock IAddChild and ContentStart/ContentEnd. Fix owned inline transfers and exception ordering; audit IList invalid arguments, shared SyncRoot, range reentrancy and sibling view enumeration. Implement RTL text and mirroring, document border/margin layout, pagination, floating layout and dictionary hyphenation. Probe queue throttling, visual bridge/island recovery and arrange-failure bounds; finish Panel/Border metadata and RichTextBox scheduling; audit WPF API and AOT parity.",
+        "recordedUtc": "2026-10-28T08:17:26.9103390\u002B00:00",
         "owner": "codex-live346-20261027"
       }
     },
