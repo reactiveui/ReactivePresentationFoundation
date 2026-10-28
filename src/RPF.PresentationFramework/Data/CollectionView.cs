@@ -61,6 +61,9 @@ public partial class CollectionView : DispatcherObject, ICollectionView, INotify
     /// <summary>Ensures one publication owns the bounded re-entrant refresh drain.</summary>
     private bool _isDrainingProjectionRefreshes;
 
+    /// <summary>Prevents currency changes while current-changed handlers are running.</summary>
+    private bool _isRaisingCurrentChanged;
+
     /// <summary>Stores whether source observation has been detached.</summary>
     private volatile bool _detached;
 
@@ -324,7 +327,7 @@ public partial class CollectionView : DispatcherObject, ICollectionView, INotify
 
         if (!OKToChangeCurrent())
         {
-            return false;
+            return _currentPosition >= 0 && _currentPosition < Count;
         }
 
         var oldBefore = IsCurrentBeforeFirst;
@@ -410,10 +413,39 @@ public partial class CollectionView : DispatcherObject, ICollectionView, INotify
 
     /// <summary>Raises a current-changing event.</summary>
     /// <param name="args">The event data.</param>
-    protected virtual void OnCurrentChanging(CurrentChangingEventArgs args) => CurrentChanging?.Invoke(this, args);
+    protected virtual void OnCurrentChanging(CurrentChangingEventArgs args)
+    {
+        if (_isRaisingCurrentChanged)
+        {
+            if (args.IsCancelable)
+            {
+                args.Cancel = true;
+            }
+
+            return;
+        }
+
+        CurrentChanging?.Invoke(this, args);
+    }
 
     /// <summary>Raises the current-changed event.</summary>
-    protected virtual void OnCurrentChanged() => CurrentChanged?.Invoke(this, EventArgs.Empty);
+    protected virtual void OnCurrentChanged()
+    {
+        if (_isRaisingCurrentChanged)
+        {
+            return;
+        }
+
+        _isRaisingCurrentChanged = true;
+        try
+        {
+            CurrentChanged?.Invoke(this, EventArgs.Empty);
+        }
+        finally
+        {
+            _isRaisingCurrentChanged = false;
+        }
+    }
 
     /// <summary>Raises a collection-changed event.</summary>
     /// <param name="args">The change.</param>
