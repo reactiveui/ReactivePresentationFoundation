@@ -15,6 +15,18 @@ public abstract partial class Block
         new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.AffectsParentMeasure));
 #nullable restore annotations
 
+    /// <summary>Identifies whether a block requests a preceding column break.</summary>
+#nullable disable annotations
+    public static readonly DependencyProperty BreakColumnBeforeProperty = DependencyProperty.Register(
+        nameof(BreakColumnBefore),
+        typeof(bool),
+        typeof(Block),
+        new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.AffectsParentMeasure));
+#nullable restore annotations
+
     /// <summary>Gets or sets whether a page break is requested before this block.</summary>
     public bool BreakPageBefore { get => (bool)GetValue(BreakPageBeforeProperty)!; set => SetValue(BreakPageBeforeProperty, value); }
+
+    /// <summary>Gets or sets whether a column break is requested before this block.</summary>
+    public bool BreakColumnBefore { get => (bool)GetValue(BreakColumnBeforeProperty)!; set => SetValue(BreakColumnBeforeProperty, value); }
 }
