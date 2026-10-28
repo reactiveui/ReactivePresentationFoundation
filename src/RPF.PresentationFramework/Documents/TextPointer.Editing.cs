@@ -125,11 +125,6 @@ public partial class TextPointer
         var collection = GetEditingInlines(owner);
         var second = (Span)Activator.CreateInstance(span.GetType())!;
         span.CopyLocalEditingValuesTo(second);
-        if (span is Hyperlink originalLink && second is Hyperlink clonedLink)
-        {
-            clonedLink.TargetName = originalLink.TargetName;
-        }
-
         var splitIndex = collection.IndexOf(span) + 1;
         collection.InsertSplitShell(splitIndex, second, span.Inlines, index, second.Inlines);
         return new(owner, collection, splitIndex);

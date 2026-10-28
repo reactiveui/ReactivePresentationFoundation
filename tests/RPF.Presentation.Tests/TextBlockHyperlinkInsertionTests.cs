@@ -92,7 +92,7 @@ public sealed partial class TextBlockHyperlinkInsertionTests
         await Assert.That(backward.CompareTo(link.ElementStart)).IsLessThan(0);
         await Assert.That(forward.CompareTo(link.ElementEnd)).IsGreaterThan(0);
         await Assert.That(selection.Text).IsEqualTo(SelectedText);
-        await Assert.That(selection.Start).IsSameReferenceAs(trailing);
+        await Assert.That(selection.Start.CompareTo(trailing)).IsEqualTo(0);
         await Assert.That(trailing.Parent).IsSameReferenceAs(suffix);
         await Assert.That(document.ContentStart.GetOffsetToPosition(trailing)).IsEqualTo(oldOffset + AddedSymbols);
         await Assert.That(ReadText(paragraph)).IsEqualTo(ResultText);

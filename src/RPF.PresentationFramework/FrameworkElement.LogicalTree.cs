@@ -105,52 +105,14 @@ public partial class FrameworkElement : IParentContext, IVisualParentContext
         requests[property] = revision;
     }
 
+    /// <summary>Attaches stored content only while its owner still selects the captured transition.</summary>
+    /// <param name="child">The proposed logical content.</param>
+    /// <param name="isCurrent">The owner-state check after initialization callbacks.</param>
+    internal void AddLogicalChildIfCurrent(object? child, Func<bool> isCurrent) => AddLogicalChildCore(child, isCurrent);
+
     /// <summary>Establishes the parent of a child stored by the derived content model.</summary>
     /// <param name="child">The logical content, including nonvisual objects.</param>
-    protected internal void AddLogicalChild(object? child)
-    {
-        if (child is null)
-        {
-            return;
-        }
-
-        VerifyAccess();
-        CompleteInitialization();
-        (_logicalOwnership ??= new()).HasLogicalChildren = true;
-        (child as DependencyObject)?.VerifyAccess();
-        var previous = GetLogicalParent(child);
-        if (previous is not null)
-        {
-            if (ReferenceEquals(previous, this))
-            {
-                return;
-            }
-
-            throw new InvalidOperationException("The logical child already has a parent.");
-        }
-
-        if (ReferenceEquals(this, child))
-        {
-            throw new InvalidOperationException("Element cannot be its own parent.");
-        }
-
-        Visual.ValidateParentContextAttachment(this, child);
-        if (child is FrameworkElement element)
-        {
-            PrepareLogicalChildAttachment(element);
-            var change = CommitPreparedLogicalChildAttachment(element)!.Value;
-            element.PublishLogicalParentChange(change.ContextVersion, this);
-            return;
-        }
-
-        if (child is not FrameworkContentElement content)
-        {
-            return;
-        }
-
-        content.SetParentWithoutNotification(this);
-        content.PublishParentChange();
-    }
+    protected internal void AddLogicalChild(object? child) => AddLogicalChildCore(child, null);
 
     /// <summary>Clears this owner's parent pointer after derived storage removes the child.</summary>
     /// <param name="child">The logical content removed from the content model.</param>
@@ -249,6 +211,69 @@ public partial class FrameworkElement : IParentContext, IVisualParentContext
         }
 
         failure?.Throw();
+    }
+
+    /// <summary>Completes owner initialization before validating and committing current logical content.</summary>
+    /// <param name="child">The proposed logical content.</param>
+    /// <param name="isCurrent">The optional owner-state check after callbacks.</param>
+    private void AddLogicalChildCore(object? child, Func<bool>? isCurrent)
+    {
+        if (child is null)
+        {
+            return;
+        }
+
+        VerifyAccess();
+        CompleteInitialization();
+        if (isCurrent?.Invoke() == false)
+        {
+            return;
+        }
+
+        (_logicalOwnership ??= new()).HasLogicalChildren = true;
+        (child as DependencyObject)?.VerifyAccess();
+        if (!ValidateLogicalChildParent(child))
+        {
+            return;
+        }
+
+        Visual.ValidateParentContextAttachment(this, child);
+        if (child is FrameworkElement element)
+        {
+            PrepareLogicalChildAttachment(element);
+            var change = CommitPreparedLogicalChildAttachment(element)!.Value;
+            element.PublishLogicalParentChange(change.ContextVersion, this);
+            return;
+        }
+
+        if (child is not FrameworkContentElement content)
+        {
+            return;
+        }
+
+        content.SetParentWithoutNotification(this);
+        content.PublishParentChange();
+    }
+
+    /// <summary>Validates logical ownership before committing the child's parent pointer.</summary>
+    /// <param name="child">The proposed logical child.</param>
+    /// <returns>Whether the child requires attachment to this owner.</returns>
+    private bool ValidateLogicalChildParent(object child)
+    {
+        var previous = GetLogicalParent(child);
+        if (ReferenceEquals(previous, this))
+        {
+            return false;
+        }
+
+        if (previous is not null)
+        {
+            throw new InvalidOperationException("The logical child already has a parent.");
+        }
+
+        return ReferenceEquals(this, child)
+            ? throw new InvalidOperationException("Element cannot be its own parent.")
+            : true;
     }
 
     /// <summary>Advances the reusable context revision for logical or visual ancestry changes.</summary>

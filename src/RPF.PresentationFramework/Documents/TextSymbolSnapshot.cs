@@ -240,6 +240,11 @@ internal sealed class TextSymbolSnapshot
             return local == _texts[run].Length || Array.BinarySearch(_caretStops[run], local) >= 0;
         }
 
+        if (_parents[offset] is LineBreak or InlineUIContainer)
+        {
+            return false;
+        }
+
         var backward = GetPointerContext(offset, LogicalDirection.Backward);
         var forward = GetPointerContext(offset, LogicalDirection.Forward);
         if (SymbolCount == 0 || (backward == TextPointerContext.ElementStart && forward == TextPointerContext.ElementEnd))
@@ -256,9 +261,39 @@ internal sealed class TextSymbolSnapshot
     /// <returns>The nearest insertion boundary, or the original boundary.</returns>
     internal int GetInsertionOffset(int offset, LogicalDirection direction)
     {
+        if (!IsInsertionPosition(offset))
+        {
+            direction = GetNonmergeableInsertionDirection(offset, direction);
+        }
+
         var start = SkipFormatting(offset, direction);
-        var found = FindInsertion(start, direction);
+        if (start != offset && IsInsertionPosition(offset) && !IsInsertionPosition(start) &&
+            GetAdjacentElement(start, direction) is LineBreak or InlineUIContainer)
+        {
+            return offset;
+        }
+
+        var found = FindNormalizedInsertion(offset, start, direction);
         return found ?? FindInsertion(offset, direction == LogicalDirection.Forward ? LogicalDirection.Backward : LogicalDirection.Forward) ?? offset;
+    }
+
+    /// <summary>Normalizes structural and formatting boundaries without changing Unicode unit positions.</summary>
+    /// <param name="offset">The original boundary.</param>
+    /// <param name="direction">The preferred side.</param>
+    /// <returns>The equivalent format boundary, or the original boundary if no valid position exists.</returns>
+    internal int GetFormatNormalizedOffset(int offset, LogicalDirection direction)
+    {
+        var original = offset;
+        var opposite = direction == LogicalDirection.Forward ? LogicalDirection.Backward : LogicalDirection.Forward;
+        offset = EnterFormatStructure(offset, direction);
+        offset = EnterFormatStructure(offset, opposite);
+        offset = LeaveNonmergeableFormatEdge(offset, direction);
+        offset = SkipFormatting(offset, direction);
+        offset = RestoreFormatPosition(offset, opposite);
+        offset = FindFormatPosition(offset, direction);
+        offset = FindFormatPosition(offset, opposite);
+
+        return IsFormatNormalizedPosition(offset) ? offset : original;
     }
 
     /// <summary>Finds a strictly next caret position while ignoring formatting-only equivalents.</summary>
@@ -274,7 +309,186 @@ internal sealed class TextSymbolSnapshot
         }
 
         var start = SkipFormatting(normalized, direction) + (direction == LogicalDirection.Forward ? 1 : -1);
-        return FindInsertion(start, direction);
+        var found = FindInsertion(start, direction);
+        return found is { } candidate && direction == LogicalDirection.Backward ? NormalizePreviousInsertion(candidate) : found;
+    }
+
+    /// <summary>Captures run-local caret units used by native text pointers.</summary>
+    /// <param name="text">The captured run text.</param>
+    /// <returns>The legal starts, with the run end handled separately.</returns>
+    private static int[] GetCaretStops(string text)
+    {
+        List<int> stops = [];
+        for (var index = 0; index < text.Length; index++)
+        {
+            if (index > 0 && IsCaretContinuation(text[index - 1], text[index]))
+            {
+                continue;
+            }
+
+            stops.Add(index);
+        }
+
+        return [.. stops];
+    }
+
+    /// <summary>Checks whether a UTF-16 unit continues the preceding native caret unit.</summary>
+    /// <param name="previous">The preceding UTF-16 unit.</param>
+    /// <param name="current">The current UTF-16 unit.</param>
+    /// <returns>Whether the boundary is not a caret stop.</returns>
+    private static bool IsCaretContinuation(char previous, char current) =>
+        (char.IsHighSurrogate(previous) && char.IsLowSurrogate(current)) ||
+        (previous == '\r' && current == '\n') ||
+        (char.GetUnicodeCategory(previous) is not (UnicodeCategory.Control or UnicodeCategory.Format or UnicodeCategory.OtherNotAssigned) &&
+         char.GetUnicodeCategory(current) is UnicodeCategory.NonSpacingMark or UnicodeCategory.SpacingCombiningMark or UnicodeCategory.EnclosingMark);
+
+    /// <summary>Tests formatting legality independently of caret unit boundaries.</summary>
+    /// <param name="offset">The boundary.</param>
+    /// <returns>Whether the boundary is format normalized.</returns>
+    private bool IsFormatNormalizedPosition(int offset) =>
+        FindNonmergeableFormatEdge(offset, LogicalDirection.Backward) is null &&
+        FindNonmergeableFormatEdge(offset, LogicalDirection.Forward) is null &&
+        (_parents[offset] is Run || (_parents[offset] is not Section && IsInsertionPosition(offset)));
+
+    /// <summary>Enters adjacent structural scopes until a format position is reached.</summary>
+    /// <param name="offset">The original boundary.</param>
+    /// <param name="direction">The direction of entry.</param>
+    /// <returns>The innermost boundary.</returns>
+    private int EnterFormatStructure(int offset, LogicalDirection direction)
+    {
+        var enter = direction == LogicalDirection.Forward ? TextPointerContext.ElementStart : TextPointerContext.ElementEnd;
+        var increment = direction == LogicalDirection.Forward ? 1 : -1;
+        while (!IsFormatNormalizedPosition(offset) && GetPointerContext(offset, direction) == enter && GetAdjacentElement(offset, direction) is not Inline)
+        {
+            offset += increment;
+        }
+
+        return offset;
+    }
+
+    /// <summary>Moves a nonmergeable inline's inner boundary outside its scope.</summary>
+    /// <param name="offset">The original boundary.</param>
+    /// <param name="direction">The preferred direction.</param>
+    /// <returns>The outer boundary.</returns>
+    private int LeaveNonmergeableFormatEdge(int offset, LogicalDirection direction)
+    {
+        var start = FindNonmergeableFormatEdge(offset, LogicalDirection.Backward);
+        var end = FindNonmergeableFormatEdge(offset, LogicalDirection.Forward);
+        if (start is { } before)
+        {
+            return direction == LogicalDirection.Forward ? end ?? before : before;
+        }
+
+        return end ?? offset;
+    }
+
+    /// <summary>Looks through mergeable inner edges for a surrounding nonmergeable inline edge.</summary>
+    /// <param name="offset">The original boundary.</param>
+    /// <param name="direction">The outward direction.</param>
+    /// <returns>The outer boundary when a nonmergeable edge is present.</returns>
+    private int? FindNonmergeableFormatEdge(int offset, LogicalDirection direction)
+    {
+        var context = direction == LogicalDirection.Forward ? TextPointerContext.ElementEnd : TextPointerContext.ElementStart;
+        var increment = direction == LogicalDirection.Forward ? 1 : -1;
+        while (GetPointerContext(offset, direction) == context && _parents[offset] is Inline inline)
+        {
+            if (IsNonmergeableInline(inline))
+            {
+                return offset + increment;
+            }
+
+            offset += increment;
+        }
+
+        return null;
+    }
+
+    /// <summary>Returns across formatting tags until a valid position is found.</summary>
+    /// <param name="offset">The original boundary.</param>
+    /// <param name="direction">The return direction.</param>
+    /// <returns>The restored boundary.</returns>
+    private int RestoreFormatPosition(int offset, LogicalDirection direction)
+    {
+        var increment = direction == LogicalDirection.Forward ? 1 : -1;
+        while (!IsFormatNormalizedPosition(offset) && GetAdjacentElement(offset, direction) is Run or Span && !IsNonmergeableInline(GetAdjacentElement(offset, direction)))
+        {
+            offset += increment;
+        }
+
+        return offset;
+    }
+
+    /// <summary>Searches context boundaries for a valid format position.</summary>
+    /// <param name="offset">The first candidate.</param>
+    /// <param name="direction">The search direction.</param>
+    /// <returns>The final search boundary.</returns>
+    private int FindFormatPosition(int offset, LogicalDirection direction)
+    {
+        while (!IsFormatNormalizedPosition(offset) && GetNextContextOffset(offset, direction) is { } next)
+        {
+            offset = next;
+        }
+
+        return offset;
+    }
+
+    /// <summary>Finds a caret and normalizes an object's interior across enclosing formatting.</summary>
+    /// <param name="offset">The original boundary.</param>
+    /// <param name="start">The first search boundary.</param>
+    /// <param name="direction">The search direction.</param>
+    /// <returns>The normalized boundary, or null.</returns>
+    private int? FindNormalizedInsertion(int offset, int start, LogicalDirection direction)
+    {
+        var found = FindInsertion(start, direction);
+        return found is { } candidate && _parents[offset] is LineBreak or InlineUIContainer
+            ? FindInsertion(SkipFormatting(candidate, direction), direction) ?? candidate
+            : found;
+    }
+
+    /// <summary>Normalizes a previous caret candidate across object-adjacent formatting.</summary>
+    /// <param name="candidate">The preceding insertion candidate.</param>
+    /// <returns>The native previous-position boundary.</returns>
+    private int NormalizePreviousInsertion(int candidate)
+    {
+        var preceding = SkipFormatting(candidate, LogicalDirection.Backward);
+        if (GetPointerContext(preceding, LogicalDirection.Backward) == TextPointerContext.ElementEnd &&
+            GetAdjacentElement(preceding, LogicalDirection.Backward) is LineBreak or InlineUIContainer)
+        {
+            return preceding;
+        }
+
+        return preceding != candidate && IsInsertionPosition(preceding) &&
+            GetPointerContext(candidate, LogicalDirection.Forward) == TextPointerContext.ElementStart &&
+            GetAdjacentElement(candidate, LogicalDirection.Forward) is LineBreak or InlineUIContainer
+            ? preceding
+            : candidate;
+    }
+
+    /// <summary>Resolves the side represented by a nonmergeable object's edge.</summary>
+    /// <param name="offset">The original boundary.</param>
+    /// <param name="direction">The requested search direction.</param>
+    /// <returns>The edge's outward side, or the requested direction for an empty interior.</returns>
+    private LogicalDirection GetNonmergeableInsertionDirection(int offset, LogicalDirection direction)
+    {
+        if (_parents[offset] is InlineUIContainer container)
+        {
+            var edges = _elements[container];
+            if (edges.ContentStart != edges.ContentEnd)
+            {
+                return offset == edges.ContentStart ? LogicalDirection.Backward : LogicalDirection.Forward;
+            }
+        }
+
+        if (GetPointerContext(offset, LogicalDirection.Forward) == TextPointerContext.ElementStart &&
+            GetAdjacentElement(offset, LogicalDirection.Forward) is LineBreak or InlineUIContainer)
+        {
+            return LogicalDirection.Backward;
+        }
+
+        return GetPointerContext(offset, LogicalDirection.Backward) == TextPointerContext.ElementEnd &&
+            GetAdjacentElement(offset, LogicalDirection.Backward) is LineBreak or InlineUIContainer
+            ? LogicalDirection.Forward
+            : direction;
     }
 
     /// <summary>Tests potential text positions beside non-formatting inline elements.</summary>
@@ -289,11 +503,28 @@ internal sealed class TextSymbolSnapshot
             return false;
         }
 
-        var previous = GetAdjacentElement(offset, LogicalDirection.Backward);
-        var next = GetAdjacentElement(offset, LogicalDirection.Forward);
-        var afterObject = backward == TextPointerContext.ElementEnd && IsNonmergeableInline(previous);
-        var beforeObject = forward == TextPointerContext.ElementStart && IsNonmergeableInline(next);
+        var previousOffset = SkipSpanFormatting(offset, LogicalDirection.Backward);
+        var nextOffset = SkipSpanFormatting(offset, LogicalDirection.Forward);
+        var previous = GetAdjacentElement(previousOffset, LogicalDirection.Backward);
+        var next = GetAdjacentElement(nextOffset, LogicalDirection.Forward);
+        var afterObject = GetPointerContext(previousOffset, LogicalDirection.Backward) == TextPointerContext.ElementEnd && IsNonmergeableInline(previous);
+        var beforeObject = GetPointerContext(nextOffset, LogicalDirection.Forward) == TextPointerContext.ElementStart && IsNonmergeableInline(next);
         return afterObject ? beforeObject || forward == TextPointerContext.ElementEnd : beforeObject && backward == TextPointerContext.ElementStart;
+    }
+
+    /// <summary>Looks through mergeable span edges without crossing a run boundary.</summary>
+    /// <param name="offset">The original boundary.</param>
+    /// <param name="direction">The direction.</param>
+    /// <returns>The boundary exposing adjacent inline content.</returns>
+    private int SkipSpanFormatting(int offset, LogicalDirection direction)
+    {
+        var increment = direction == LogicalDirection.Forward ? 1 : -1;
+        while (GetAdjacentElement(offset, direction) is Span span && !IsNonmergeableTextElement(span))
+        {
+            offset += increment;
+        }
+
+        return offset;
     }
 
     /// <summary>Skips mergeable inline formatting tags.</summary>
@@ -357,7 +588,7 @@ internal sealed class TextSymbolSnapshot
         {
             var text = ReferenceEquals(run, _changingRun) ? _previousText! : run.PhysicalText;
             _texts.Add(run, text);
-            _caretStops.Add(run, StringInfo.ParseCombiningCharacters(text));
+            _caretStops.Add(run, GetCaretStops(text));
             foreach (var character in text)
             {
                 AppendSymbol(new(TextPointerContext.Text, run, null, character), run, 1);

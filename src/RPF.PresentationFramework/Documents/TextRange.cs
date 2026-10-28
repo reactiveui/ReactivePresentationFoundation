@@ -12,6 +12,9 @@ public partial class TextRange
     /// <summary>Stores typingFormatting.</summary>
     private readonly Dictionary<DependencyProperty, object?> _typingFormatting = [];
 
+    /// <summary>Whether this range belongs to an editor selection.</summary>
+    private readonly bool _isEditorSelection;
+
     /// <summary>Stores start.</summary>
     private TextPointer _start;
 
@@ -22,12 +25,21 @@ public partial class TextRange
     /// <param name = "position1">The position1 value.</param>
     /// <param name = "position2">The position2 value.</param>
     public TextRange(TextPointer position1, TextPointer position2)
+        : this(position1, position2, false)
+    {
+    }
+
+    /// <summary>Initializes a new instance of the <see cref="TextRange"/> class with editor-selection behavior.</summary>
+    /// <param name="position1">The first position.</param>
+    /// <param name="position2">The second position.</param>
+    /// <param name="isEditorSelection">Whether the range belongs to an editor selection.</param>
+    internal TextRange(TextPointer position1, TextPointer position2, bool isEditorSelection)
     {
         ArgumentNullException.ThrowIfNull(position1);
         ArgumentNullException.ThrowIfNull(position2);
         position1.EnsureSameDocument(position2);
-        _start = position1.CompareTo(position2) <= 0 ? position1 : position2;
-        _end = position1.CompareTo(position2) <= 0 ? position2 : position1;
+        _isEditorSelection = isEditorSelection;
+        (_start, _end) = NormalizeEndpoints(position1, position2);
     }
 
     /// <summary>Occurs after the selected boundaries or content change.</summary>
@@ -59,6 +71,33 @@ public partial class TextRange
     /// <summary>Gets whether the current change only updates formatting.</summary>
     internal bool IsFormattingChange { get; private set; }
 
+    /// <summary>Determines whether a position is within the range, including equivalent formatting boundaries.</summary>
+    /// <param name="textPointer">The position to test.</param>
+    /// <returns>Whether the position belongs to the range.</returns>
+    public bool Contains(TextPointer textPointer)
+    {
+        ArgumentNullException.ThrowIfNull(textPointer);
+        if (!ReferenceEquals(Start.Document, textPointer.Document))
+        {
+            throw new ArgumentException("The position belongs to a different document.", nameof(textPointer));
+        }
+
+        var offset = textPointer.SymbolOffset;
+        var start = Start.SymbolOffset;
+        var end = End.SymbolOffset;
+        var snapshot = Start.Document.GetSymbolSnapshot();
+        if (offset < start)
+        {
+            offset = snapshot.GetFormatNormalizedOffset(offset, LogicalDirection.Forward);
+        }
+        else if (offset > end)
+        {
+            offset = snapshot.GetFormatNormalizedOffset(offset, LogicalDirection.Backward);
+        }
+
+        return offset >= start && offset <= end;
+    }
+
     /// <summary>Changes the range boundaries.</summary>
     /// <param name = "position1">The first boundary.</param>
     /// <param name = "position2">The second boundary.</param>
@@ -68,8 +107,7 @@ public partial class TextRange
         ArgumentNullException.ThrowIfNull(position2);
         Start.EnsureSameDocument(position1);
         Start.EnsureSameDocument(position2);
-        _start = position1.CompareTo(position2) <= 0 ? position1 : position2;
-        _end = position1.CompareTo(position2) <= 0 ? position2 : position1;
+        (_start, _end) = NormalizeEndpoints(position1, position2);
         Changed?.Invoke(this, EventArgs.Empty);
     }
 
@@ -81,20 +119,24 @@ public partial class TextRange
         ArgumentNullException.ThrowIfNull(formattingProperty);
         if (!TextElement.IsFormattingProperty(formattingProperty) && formattingProperty != Block.TextAlignmentProperty)
         {
-            throw new ArgumentException("The property is not supported text formatting.", nameof(formattingProperty));
+            throw new ArgumentException("The property is not supported text formatting.");
+        }
+
+        if (value is string text && formattingProperty.PropertyType != typeof(string))
+        {
+            value = System.ComponentModel.TypeDescriptor.GetConverter(formattingProperty.PropertyType).ConvertFromString(text);
+        }
+
+        if (!formattingProperty.IsValidValue(value))
+        {
+            throw new ArgumentException("The value is not valid for this property.", nameof(value));
         }
 
         if (IsEmpty)
         {
-            var validation = new Run();
-            validation.SetValue(formattingProperty, value);
-            if (formattingProperty == Block.TextAlignmentProperty && Start.Paragraph is { } paragraph)
+            if (!ApplyCollapsedProperty(formattingProperty, value))
             {
-                paragraph.SetValue(formattingProperty, value);
-            }
-            else
-            {
-                _typingFormatting[formattingProperty] = value;
+                return;
             }
         }
         else
@@ -137,6 +179,88 @@ public partial class TextRange
 
         return ReadSelectedProperty(formattingProperty);
     }
+
+    /// <summary>Normalizes text units and block edges to ordered insertion boundaries.</summary>
+    /// <param name="position1">The first supplied boundary.</param>
+    /// <param name="position2">The second supplied boundary.</param>
+    /// <returns>The ordered selection boundaries.</returns>
+    private static (TextPointer Start, TextPointer End) NormalizeEndpoints(TextPointer position1, TextPointer position2)
+    {
+        var comparison = position1.CompareTo(position2);
+        var start = comparison <= 0 ? position1 : position2;
+        var end = comparison <= 0 ? position2 : position1;
+        if (comparison == 0)
+        {
+            // The first argument controls caret gravity. A collapsed range
+            // always shares one pointer, even when normalization moves it.
+            start = NormalizeBoundary(start, start.LogicalDirection);
+            return (start, start);
+        }
+
+        start = NormalizeBoundary(start, LogicalDirection.Forward);
+        if (!IsAfterLastParagraph(end))
+        {
+            end = NormalizeBoundary(end, LogicalDirection.Backward);
+        }
+
+        if (start.CompareTo(end) >= 0)
+        {
+            // Inward normalization can cross for a selection consisting only
+            // of formatting or block edges. Retain the ordered start's gravity.
+            if (start.LogicalDirection == LogicalDirection.Backward)
+            {
+                start = end.GetPositionAtOffset(0, LogicalDirection.Backward)!;
+            }
+
+            return (start, start);
+        }
+
+        // Native text segments gravitate outward while nonempty.
+        return (start.GetPositionAtOffset(0, LogicalDirection.Backward)!, end.GetPositionAtOffset(0, LogicalDirection.Forward)!);
+    }
+
+    /// <summary>Normalizes block tags before seeking a paragraph-local insertion boundary.</summary>
+    /// <param name="position">The supplied boundary and its gravity.</param>
+    /// <param name="direction">The preferred normalization direction.</param>
+    /// <returns>The normalized boundary.</returns>
+    private static TextPointer NormalizeBoundary(TextPointer position, LogicalDirection direction)
+    {
+        var snapshot = position.Document.GetSymbolSnapshot();
+        var offset = NormalizeBlockBoundary(snapshot, position.SymbolOffset, direction);
+        var boundary = offset == position.SymbolOffset
+            ? position
+            : TextPointer.CreateSymbol(position.Document, offset, position.LogicalDirection);
+        if (boundary.Paragraph is not { } paragraph)
+        {
+            // Empty grouping blocks have no normalized insertion position.
+            // Native still creates a shared range pointer at the same offset.
+            // only a genuinely empty document retains the caller's pointer.
+            return snapshot.SymbolCount == 0
+                ? boundary
+                : boundary.GetPositionAtOffset(0, boundary.LogicalDirection)!;
+        }
+
+        // General pointer navigation can search beyond closing block tags.
+        // A range endpoint may normalize inline units only in this paragraph.
+        var normalized = boundary.GetInsertionPosition(direction);
+        if (ReferenceEquals(paragraph, normalized.Paragraph))
+        {
+            return normalized.CompareTo(boundary) == 0 ? boundary : normalized;
+        }
+
+        // ContentEnd can expose closing inline tags in the preferred direction.
+        // Fall back inside the same paragraph instead of entering the next one.
+        normalized = boundary.GetInsertionPosition(direction == LogicalDirection.Forward ? LogicalDirection.Backward : LogicalDirection.Forward);
+        return ReferenceEquals(paragraph, normalized.Paragraph) && normalized.CompareTo(boundary) != 0 ? normalized : boundary;
+    }
+
+    /// <summary>Checks the special document-end position that includes the final terminator.</summary>
+    /// <param name="position">The endpoint to inspect.</param>
+    /// <returns>Whether the endpoint is immediately after the last block.</returns>
+    private static bool IsAfterLastParagraph(TextPointer position)
+        => position.GetPointerContext(LogicalDirection.Forward) == TextPointerContext.None
+            && position.GetPointerContext(LogicalDirection.Backward) == TextPointerContext.ElementEnd
+            && position.GetAdjacentElement(LogicalDirection.Backward) is not Inline;
 
     /// <summary>Compares formatting collections by their decoration locations.</summary>
     /// <param name="first">The first formatting value.</param>
@@ -259,6 +383,75 @@ public partial class TextRange
         return true;
     }
 
+    /// <summary>Projects embedded objects without changing the editor text projection.</summary>
+    /// <param name="snapshot">The document topology.</param>
+    /// <param name="plainText">The editor text projection.</param>
+    /// <param name="start">The first included symbol boundary.</param>
+    /// <param name="end">The last included symbol boundary.</param>
+    /// <returns>The native range text projection.</returns>
+    private static string ProjectRangeText(TextSymbolSnapshot snapshot, string plainText, int start, int end)
+    {
+        var textStart = snapshot.ToUtf16Offset(start);
+        var textEnd = snapshot.ToUtf16Offset(end);
+        System.Text.StringBuilder? result = null;
+        var pendingStart = textStart;
+        for (var offset = start; offset < end; offset++)
+        {
+            var context = snapshot.GetPointerContext(offset, LogicalDirection.Forward);
+            if (context == TextPointerContext.Text)
+            {
+                offset += Math.Min(snapshot.GetTextRunLength(offset, LogicalDirection.Forward), end - offset) - 1;
+                continue;
+            }
+
+            var embeddedObject = context == TextPointerContext.EmbeddedElement;
+            var emptyContainerEnd = context == TextPointerContext.ElementEnd
+                && snapshot.GetAdjacentElement(offset, LogicalDirection.Forward) is InlineUIContainer
+                && snapshot.ToUtf16Offset(offset + 1) > snapshot.ToUtf16Offset(offset);
+            if (!embeddedObject && !emptyContainerEnd)
+            {
+                continue;
+            }
+
+            // Editor text retains an object placeholder even for an empty
+            // container. Native range text emits a space only for an actual
+            // embedded object; keep that projection local to this getter.
+            result ??= new System.Text.StringBuilder(textEnd - textStart);
+            var objectStart = snapshot.ToUtf16Offset(offset);
+            _ = result.Append(plainText, pendingStart, objectStart - pendingStart);
+            if (embeddedObject)
+            {
+                _ = result.Append(' ');
+            }
+
+            pendingStart = snapshot.ToUtf16Offset(offset + 1);
+        }
+
+        return result is null
+            ? plainText.Substring(textStart, textEnd - textStart)
+            : result.Append(plainText, pendingStart, textEnd - pendingStart).ToString();
+    }
+
+    /// <summary>Applies paragraph formatting or an editor typing override at a caret.</summary>
+    /// <param name="property">The formatting property.</param>
+    /// <param name="value">The proposed value.</param>
+    /// <returns>Whether to raise the editor's formatting notification.</returns>
+    private bool ApplyCollapsedProperty(DependencyProperty property, object? value)
+    {
+        var validation = new Run();
+        validation.SetValue(property, value);
+        if (property == Block.TextAlignmentProperty && Start.Paragraph is { } paragraph)
+        {
+            paragraph.SetValue(property, value);
+        }
+        else if (_isEditorSelection || property == Block.TextAlignmentProperty)
+        {
+            _typingFormatting[property] = value;
+        }
+
+        return _isEditorSelection || property == Block.TextAlignmentProperty;
+    }
+
     /// <summary>Provides ReadSelectedProperty.</summary>
     /// <param name = "property">The property.</param>
     /// <returns>The operation result.</returns>
@@ -317,14 +510,7 @@ public partial class TextRange
             end = NormalizeBlockBoundary(snapshot, end, LogicalDirection.Backward);
         }
 
-        if (start >= end)
-        {
-            return string.Empty;
-        }
-
-        var textStart = snapshot.ToUtf16Offset(start);
-        var textEnd = snapshot.ToUtf16Offset(end);
-        return document.PlainText.Substring(textStart, textEnd - textStart);
+        return start >= end ? string.Empty : ProjectRangeText(snapshot, document.PlainText, start, end);
     }
 
     /// <summary>Normalizes and publishes replacement text for this range.</summary>

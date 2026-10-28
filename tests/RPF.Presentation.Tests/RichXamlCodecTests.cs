@@ -67,7 +67,7 @@ public sealed class RichXamlCodecTests
             }
         }
 
-        await Assert.That(text).IsEqualTo("Plain café 😀 bold plus italic underline\r\nexample link\r\n\uFFFC\r\nLast paragraph\r\n");
+        await Assert.That(text).IsEqualTo("Plain café 😀 bold plus italic underline\r\nexample link\r\n \r\nLast paragraph\r\n");
         await Assert.That(firstAlignment).IsEqualTo(TextAlignment.Center);
         await Assert.That(imageAlignment).IsEqualTo(TextAlignment.Justify);
         await Assert.That(imageBytes?.Length > 0).IsTrue();

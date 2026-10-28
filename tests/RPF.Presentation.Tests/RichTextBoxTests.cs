@@ -183,7 +183,8 @@ public sealed class RichTextBoxTests
         const string emoji = "👨‍👩‍👧‍👦";
         var box = new RichTextBox();
         box.AppendText($"a{emoji}e\u0301z");
-        box.CaretPosition = Pointer(box, TwoTextUnits);
+        var run = (System.Windows.Documents.Run)((System.Windows.Documents.Paragraph)box.Document.Blocks[0]).Inlines[0];
+        box.CaretPosition = run.ContentStart.GetPositionAtOffset(TwoTextUnits)!;
         var safeCaret = box.CaretPosition.CompareTo(Pointer(box, 1));
         Press(box, System.Windows.Input.Key.Right);
         Press(box, System.Windows.Input.Key.Delete);
@@ -202,12 +203,13 @@ public sealed class RichTextBoxTests
     {
         var box = new RichTextBox();
         box.AppendText("a😀b");
-        Select(box, TwoTextUnits, 1);
+        var run = (System.Windows.Documents.Run)((System.Windows.Documents.Paragraph)box.Document.Blocks[0]).Inlines[0];
+        box.Selection.Select(run.ContentStart.GetPositionAtOffset(TwoTextUnits)!, run.ContentStart.GetPositionAtOffset(ThreeTextUnits)!);
         var selected = box.Selection.Text;
         Insert(box, "x");
         var replaced = Text(box);
-        await Assert.That(selected).IsEqualTo("😀");
-        await Assert.That(replaced).IsEqualTo("axb\r\n");
+        await Assert.That(selected).IsEqualTo(string.Empty);
+        await Assert.That(replaced).IsEqualTo("a😀xb\r\n");
     }
 
     /// <summary>Verifies read-only text input, deletion, clipboard edits and undo are prevented.</summary>

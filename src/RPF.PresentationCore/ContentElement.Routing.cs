@@ -110,6 +110,26 @@ public partial class ContentElement
         }
     }
 
+    /// <summary>Copies this element's instance registrations for an event to another element.</summary>
+    /// <param name="routedEvent">The routed event whose registrations are copied.</param>
+    /// <param name="target">The element receiving the registrations.</param>
+    internal void CopyInstanceHandlersTo(RoutedEvent routedEvent, ContentElement target)
+    {
+        VerifyAccess();
+        ArgumentNullException.ThrowIfNull(routedEvent);
+        ArgumentNullException.ThrowIfNull(target);
+        target.VerifyAccess();
+        if (!_handlers.TryGetValue(routedEvent, out var registrations))
+        {
+            return;
+        }
+
+        var snapshot = registrations.ToArray();
+        ref var targetRegistrations = ref Runtime.InteropServices.CollectionsMarshal.GetValueRefOrAddDefault(target._handlers, routedEvent, out _);
+        targetRegistrations ??= [];
+        targetRegistrations.AddRange(snapshot);
+    }
+
     /// <summary>Captures this element's instance and class registrations before dispatch.</summary>
     /// <param name="routedEvent">The routed event identifier.</param>
     /// <returns>The immutable route entry.</returns>
@@ -119,4 +139,9 @@ public partial class ContentElement
         var classHandlers = routedEvent is null ? [] : EventManager.GetClassHandlers(GetType(), routedEvent);
         return new(this, classHandlers, handlers);
     }
+
+    /// <summary>Gets the containing route target when no explicit content parent exists.</summary>
+    /// <returns>The containing route target, or null when this element has no route parent.</returns>
+    internal virtual DependencyObject? GetRoutedEventParent() =>
+        this is Media.IParentContext { LogicalParentContext: not null } ? GetUIParentCore() : null;
 }

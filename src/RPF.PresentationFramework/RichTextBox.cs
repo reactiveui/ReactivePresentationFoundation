@@ -4,6 +4,8 @@
 namespace System.Windows.Controls;
 
 /// <summary>Edits a flow document with formatted selections and Unicode-safe navigation.</summary>
+[Localizability(LocalizationCategory.Inherit)]
+[Markup.ContentProperty(nameof(Document))]
 public partial class RichTextBox : Primitives.TextBoxBase
 {
     /// <summary>Identifies whether return inserts a new paragraph.</summary>
@@ -20,6 +22,15 @@ public partial class RichTextBox : Primitives.TextBoxBase
 
     /// <summary>Stores the active document.</summary>
     private Documents.FlowDocument _document;
+
+    /// <summary>Distinguishes nested document replacements.</summary>
+    private long _documentAttachmentVersion;
+
+    /// <summary>Stores the attachment-specific document observer.</summary>
+    private EventHandler _documentChangedHandler;
+
+    /// <summary>Retains native notification subscriptions stranded by nested detachment replacements.</summary>
+    private Dictionary<Documents.FlowDocument, (long Version, EventHandler Handler)>? _strandedDocumentHandlers;
 
     /// <summary>Stores the active selection.</summary>
     private Documents.TextSelection _selection;
@@ -61,22 +72,35 @@ public partial class RichTextBox : Primitives.TextBoxBase
     {
         _implicitDocument = document is null;
         _document = document ?? new(new Documents.Paragraph());
-        _selection = new(_document.ContentStart, _document.ContentStart);
-        _previous = new(_document.Clone(), 0, 0, 0, []);
-        _document.Changed += DocumentChanged;
+        ReserveDocument(_document);
+        try
+        {
+            _selection = new(_document.ContentStart, _document.ContentStart);
+            _previous = new(_document.Clone(), 0, 0, 0, []);
+        }
+        catch
+        {
+            if (ReferenceEquals(_document.EditorOwner, this))
+            {
+                _document.EditorOwner = null;
+            }
+
+            throw;
+        }
+
+        _documentChangedHandler = (sender, _) => DocumentChanged(sender, 0);
+        _document.Changed += _documentChangedHandler;
         _selection.Changed += HandleSelectionChanged;
         _document.DocumentInteractionEnabled = false;
-        _document.FormattingOwner = this;
+        _document.SetFormattingOwnerWithoutNotification(this);
+        var attachedDocument = _document;
+        AddLogicalChildIfCurrent(attachedDocument, () => _documentAttachmentVersion == 0 && ReferenceEquals(_document, attachedDocument));
     }
 
     /// <summary>Gets or sets the edited document.</summary>
     public Documents.FlowDocument Document
     {
-        get
-        {
-            _document.FormattingOwner = this;
-            return _document;
-        }
+        get => _document;
 
         set
         {
@@ -87,24 +111,12 @@ public partial class RichTextBox : Primitives.TextBoxBase
                 return;
             }
 
-            AttachDocument(value, 0, 0);
-            _implicitDocument = false;
-            _undo.Clear();
-            _redo.Clear();
-            _previous = Capture();
-            PublishChange();
+            AttachDocument(value);
         }
     }
 
     /// <summary>Gets the formatted selection.</summary>
-    public Documents.TextSelection Selection
-    {
-        get
-        {
-            _document.FormattingOwner = this;
-            return _selection;
-        }
-    }
+    public Documents.TextSelection Selection => _selection;
 
     /// <summary>Gets or sets the insertion position.</summary>
     public Documents.TextPointer CaretPosition
@@ -152,6 +164,18 @@ public partial class RichTextBox : Primitives.TextBoxBase
 
     /// <summary>Gets the active UTF-16 endpoint.</summary>
     internal int CaretOffset => _caret >= SelectedStart && _caret <= SelectedStart + SelectedLength ? _caret : Selection.End.Utf16Offset;
+
+    /// <summary>Gets the document exposed through the editor's logical content model.</summary>
+#nullable disable annotations
+    protected internal override IEnumerator LogicalChildren
+#nullable restore annotations
+    {
+        get
+        {
+            VerifyAccess();
+            return new object[] { _document }.GetEnumerator();
+        }
+    }
 
     /// <summary>Selects the entire document.</summary>
     public void SelectAll()
@@ -330,7 +354,6 @@ public partial class RichTextBox : Primitives.TextBoxBase
             return;
         }
 
-        _document.FormattingOwner = this;
         InvalidateMeasure();
         InvalidateVisual();
     }
@@ -347,7 +370,7 @@ public partial class RichTextBox : Primitives.TextBoxBase
                 _document.DocumentInteractionEnabled = IsDocumentEnabled;
                 _document.RefreshDocumentPresentation();
             }
-            else if (_document is not null && ReferenceEquals(_document.GetContentContextParent(), this) &&
+            else if (_document is not null && _document.Parent is null && ReferenceEquals(_document.GetContentContextParent(), this) &&
                 CanPropagateCurrentInheritedValue(args.Property) &&
                 args.Property.GetMetadata(typeof(Documents.FlowDocument)) is FrameworkPropertyMetadata { Inherits: true })
             {
@@ -765,12 +788,30 @@ public partial class RichTextBox : Primitives.TextBoxBase
 
     /// <summary>Records document mutations and publishes the change event.</summary>
     /// <param name="sender">The document.</param>
-    /// <param name="args">The event arguments.</param>
-    private void DocumentChanged(object? sender, EventArgs args)
+    /// <param name="attachmentVersion">The subscription identity.</param>
+    private void DocumentChanged(object? sender, long attachmentVersion)
     {
+        if (sender is Documents.FlowDocument stranded &&
+            _strandedDocumentHandlers?.TryGetValue(stranded, out var subscription) == true && subscription.Version == attachmentVersion)
+        {
+            PublishChange(UndoAction.Clear);
+            return;
+        }
+
+        if (_documentAttachmentVersion != attachmentVersion || !ReferenceEquals(sender, _document))
+        {
+            return;
+        }
+
+        var previous = Capture();
+        if (_documentAttachmentVersion != attachmentVersion)
+        {
+            return;
+        }
+
         _undo.Push(_previous);
         _redo.Clear();
-        _previous = Capture();
+        _previous = previous;
         PublishChange();
     }
 
@@ -786,18 +827,39 @@ public partial class RichTextBox : Primitives.TextBoxBase
             return false;
         }
 
-        destination.Push(Capture());
-        Document.Changed -= DocumentChanged;
+        var document = _document;
+        var attachmentVersion = _documentAttachmentVersion;
+        var reverse = Capture();
+        if (_documentAttachmentVersion != attachmentVersion)
+        {
+            return true;
+        }
+
+        destination.Push(reverse);
+        document.Changed -= _documentChangedHandler;
         try
         {
-            Document.RestoreFrom(state.Document);
+            document.RestoreFrom(state.Document);
         }
         finally
         {
-            Document.Changed += DocumentChanged;
+            if (_documentAttachmentVersion == attachmentVersion)
+            {
+                document.Changed += _documentChangedHandler;
+            }
+        }
+
+        if (_documentAttachmentVersion != attachmentVersion)
+        {
+            return true;
         }
 
         SelectOffsets(state.Start, state.Length);
+        if (_documentAttachmentVersion != attachmentVersion)
+        {
+            return true;
+        }
+
         _caret = state.Caret;
         _anchor = state.Caret == state.Start ? state.Start + state.Length : state.Start;
         foreach (var formatting in state.TypingFormatting)
@@ -805,40 +867,167 @@ public partial class RichTextBox : Primitives.TextBoxBase
             Selection.TypingFormatting[formatting.Key] = formatting.Value;
         }
 
-        _previous = Capture();
+        var previous = Capture();
+        if (_documentAttachmentVersion != attachmentVersion)
+        {
+            return true;
+        }
+
+        _previous = previous;
         PublishChange();
         return true;
     }
 
-    /// <summary>Replaces the document subscription and selection.</summary>
-    /// <param name="document">The replacement document.</param>
-    /// <param name="start">The selected start.</param>
-    /// <param name="length">The selected length.</param>
-    private void AttachDocument(Documents.FlowDocument document, int start, int length)
+    /// <summary>Reserves a document before any callback-capable editor preparation.</summary>
+    /// <param name="document">The document to reserve.</param>
+    private void ReserveDocument(Documents.FlowDocument document)
     {
+        document.VerifyAccess();
+        if (document.EditorOwner is not null)
+        {
+            throw new ArgumentException("Document already belongs to another RichTextBox.");
+        }
+
+        document.EditorOwner = this;
+    }
+
+    /// <summary>Commits document ownership and selection before publishing inherited changes.</summary>
+    /// <param name="document">The replacement document.</param>
+    private void AttachDocument(Documents.FlowDocument document)
+    {
+        ReserveDocument(document);
+        Documents.TextSelection selection;
+        EditorState previous;
+        try
+        {
+            var start = Documents.TextPointer.FromTextOffset(document, 0).GetInsertionPosition(Documents.LogicalDirection.Forward);
+            selection = new(start, start);
+            previous = new(document.Clone(), 0, 0, 0, []);
+        }
+        catch
+        {
+            document.EditorOwner = null;
+            throw;
+        }
+
+        _documentAttachmentVersion = unchecked(_documentAttachmentVersion + 1);
+        var attachmentVersion = _documentAttachmentVersion;
+        var detached = _document;
         InvalidateRichLayout();
-        _document.Changed -= DocumentChanged;
+        DetachDocumentForReplacement(detached, document, attachmentVersion);
+        ReleaseDocumentSubscription(detached);
+        _documentAttachmentVersion = unchecked(_documentAttachmentVersion + 1);
+        attachmentVersion = _documentAttachmentVersion;
         _selection.Changed -= HandleSelectionChanged;
-        _document.FormattingOwner = null;
+        _document.EditorOwner = null;
+        _document.SetFormattingOwnerWithoutNotification(null);
         _document.DocumentInteractionEnabled = null;
-        _document.RefreshDocumentPresentation();
         _document = document;
-        _document.FormattingOwner = this;
-        _document.DocumentInteractionEnabled = IsDocumentEnabled;
-        _document.RefreshDocumentPresentation();
-        _selection = new(document.ContentStart, document.ContentStart);
-        document.Changed += DocumentChanged;
-        SelectOffsets(start, length);
-        _selection.Changed += HandleSelectionChanged;
+        _selection = selection;
+        _caret = 0;
+        _anchor = 0;
+        _implicitDocument = false;
+        _undo.Clear();
+        _redo.Clear();
+        _previous = previous;
+        document.SetFormattingOwnerWithoutNotification(this);
+        document.DocumentInteractionEnabled = IsDocumentEnabled;
+        RemoveStrandedDocumentSubscription(document);
+        _documentChangedHandler = (sender, _) => DocumentChanged(sender, attachmentVersion);
+        document.Changed += _documentChangedHandler;
+        selection.Changed += HandleSelectionChanged;
+        PublishDocumentAttachment(document, attachmentVersion);
+    }
+
+    /// <summary>Detaches logical ancestry before changing the editor's visible document.</summary>
+    /// <param name="detached">The document currently selected by the editor.</param>
+    /// <param name="document">The reserved replacement document.</param>
+    /// <param name="attachmentVersion">The replacement operation's identity.</param>
+    private void DetachDocumentForReplacement(Documents.FlowDocument detached, Documents.FlowDocument document, long attachmentVersion)
+    {
+        detached.SetFormattingOwnerWithoutNotification(null);
+        detached.DocumentInteractionEnabled = null;
+        try
+        {
+            RemoveLogicalChild(detached);
+        }
+        catch
+        {
+            if (_documentAttachmentVersion == attachmentVersion && ReferenceEquals(_document, detached))
+            {
+                detached.Changed -= _documentChangedHandler;
+                _documentChangedHandler = (sender, _) => DocumentChanged(sender, attachmentVersion);
+                detached.Changed += _documentChangedHandler;
+            }
+
+            if (ReferenceEquals(document.EditorOwner, this) && !ReferenceEquals(_document, document))
+            {
+                document.EditorOwner = null;
+            }
+
+            throw;
+        }
+    }
+
+    /// <summary>Retains the native notification route when detachment callbacks installed another document.</summary>
+    /// <param name="detached">The document whose logical detachment was requested.</param>
+    private void ReleaseDocumentSubscription(Documents.FlowDocument detached)
+    {
+        if (ReferenceEquals(_document, detached))
+        {
+            detached.Changed -= _documentChangedHandler;
+            return;
+        }
+
+        RemoveStrandedDocumentSubscription(_document);
+        (_strandedDocumentHandlers ??= [])[_document] = (_documentAttachmentVersion, _documentChangedHandler);
+    }
+
+    /// <summary>Removes a retained subscription before the same document acquires a fresh attachment.</summary>
+    /// <param name="document">The document being attached or recorded.</param>
+    private void RemoveStrandedDocumentSubscription(Documents.FlowDocument document)
+    {
+        if (_strandedDocumentHandlers?.Remove(document, out var subscription) != true)
+        {
+            return;
+        }
+
+        document.Changed -= subscription.Handler;
+    }
+
+    /// <summary>Publishes only the still-current attachment after inherited callbacks.</summary>
+    /// <param name="document">The replacement document.</param>
+    /// <param name="attachmentVersion">The committed attachment identity.</param>
+    private void PublishDocumentAttachment(Documents.FlowDocument document, long attachmentVersion)
+    {
+        if (_documentAttachmentVersion == attachmentVersion && ReferenceEquals(_document, document))
+        {
+            AddLogicalChildIfCurrent(document, () => _documentAttachmentVersion == attachmentVersion && ReferenceEquals(_document, document));
+        }
+
+        if (_documentAttachmentVersion != attachmentVersion || !ReferenceEquals(_document, document))
+        {
+            return;
+        }
+
+        var previous = Capture();
+        if (_documentAttachmentVersion != attachmentVersion)
+        {
+            return;
+        }
+
+        _previous = previous;
+        PublishChange();
     }
 
     /// <summary>Invalidates content layout and raises the routed text change.</summary>
-    private void PublishChange()
+    /// <param name="undoAction">The native history action associated with the notification.</param>
+    private void PublishChange(UndoAction undoAction = UndoAction.None)
     {
         InvalidateRichLayout();
         InvalidateMeasure();
         InvalidateVisual();
-        OnTextChanged(new(TextChangedEvent, UndoAction.None));
+        OnTextChanged(new(TextChangedEvent, undoAction));
     }
 
     /// <summary>Stores a formatted document and its selection.</summary>

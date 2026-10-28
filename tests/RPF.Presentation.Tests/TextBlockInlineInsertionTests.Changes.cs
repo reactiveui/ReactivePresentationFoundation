@@ -42,7 +42,7 @@ public sealed partial class TextBlockInlineInsertionTests
         await Assert.That(backward.CompareTo(inserted.ElementStart)).IsLessThan(0);
         await Assert.That(forward.CompareTo(inserted.ElementEnd)).IsGreaterThan(0);
         await Assert.That(selection.Text).IsEqualTo("d");
-        await Assert.That(selection.Start).IsSameReferenceAs(trailing);
+        await Assert.That(selection.Start.CompareTo(trailing)).IsEqualTo(0);
         await Assert.That(selection.Start.GetOffsetToPosition(selection.End)).IsEqualTo("d".Length);
         await Assert.That(document.ContentStart.GetOffsetToPosition(trailing)).IsEqualTo(beforeOffset + AddedRunTags + insertedSymbols);
         await Assert.That(new TextRange(inserted.ElementEnd, trailing).Text).IsEqualTo("c");

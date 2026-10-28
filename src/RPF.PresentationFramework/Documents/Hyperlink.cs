@@ -7,8 +7,16 @@ namespace System.Windows.Documents;
 [TextElementEditingBehavior(IsMergeable = false, IsTypographicOnly = false)]
 public partial class Hyperlink : Span
 {
+    /// <summary>Identifies the bubbling navigation request event.</summary>
+#nullable disable annotations
+    public static readonly RoutedEvent RequestNavigateEvent = EventManager.RegisterRoutedEvent(nameof(RequestNavigate), RoutingStrategy.Bubble, typeof(RequestNavigateEventHandler), typeof(Hyperlink));
+#nullable restore annotations
+
     /// <summary>Identifies the navigation destination.</summary>
     public static readonly DependencyProperty NavigateUriProperty = DependencyProperty.Register(nameof(NavigateUri), typeof(Uri), typeof(Hyperlink));
+
+    /// <summary>Identifies the navigation target name.</summary>
+    public static readonly DependencyProperty TargetNameProperty = DependencyProperty.Register(nameof(TargetName), typeof(string), typeof(Hyperlink), new FrameworkPropertyMetadata(string.Empty));
 
     /// <summary>The enabled default theme foreground.</summary>
     private static readonly SolidColorBrush DefaultForeground = RPF.Presentation.FrozenBrushes.Create(Color.FromRgb(0, 102, 204));
@@ -48,11 +56,27 @@ public partial class Hyperlink : Span
     public Hyperlink(TextPointer start, TextPointer end) => InitializeRange(start, end);
 #nullable restore annotations
 
+    /// <summary>Occurs when navigation is requested.</summary>
+#nullable disable annotations
+    [SuppressMessage("Design", "RCS1159", Justification = "RequestNavigateEventHandler is the canonical WPF event type.")]
+    [SuppressMessage("Design", "SST2304", Justification = "RequestNavigateEventHandler is the canonical WPF event type.")]
+    public event RequestNavigateEventHandler RequestNavigate
+    {
+        add => AddHandler(RequestNavigateEvent, value);
+        remove => RemoveHandler(RequestNavigateEvent, value);
+    }
+#nullable restore annotations
+
     /// <summary>Gets or sets the destination.</summary>
     public Uri? NavigateUri { get => (Uri?)GetValue(NavigateUriProperty); set => SetValue(NavigateUriProperty, value); }
 
     /// <summary>Gets or sets the navigation target name.</summary>
-    public string TargetName { get; set; } = string.Empty;
+#nullable disable annotations
+    [Bindable(true)]
+    [CustomCategory("Navigation")]
+    [Localizability(LocalizationCategory.None, Modifiability = Modifiability.Unmodifiable)]
+    public string TargetName { get => (string)GetValue(TargetNameProperty); set => SetValue(TargetNameProperty, value); }
+#nullable restore annotations
 
     /// <summary>Requests navigation through the application's handler.</summary>
     public void DoClick()
@@ -62,7 +86,7 @@ public partial class Hyperlink : Span
             return;
         }
 
-        RequestNavigate?.Invoke(this, new(uri, TargetName));
+        RaiseEvent(new RequestNavigateEventArgs(uri, TargetName));
     }
 
     /// <summary>Copies navigation metadata and subscriptions to an editor snapshot.</summary>
@@ -70,8 +94,12 @@ public partial class Hyperlink : Span
     internal void CopyNavigationTo(Hyperlink target)
     {
         target.NavigateUri = NavigateUri;
-        target.TargetName = TargetName;
-        target.RequestNavigate = RequestNavigate;
+        if (TargetName is not { Length: 0 } || ReadLocalValue(TargetNameProperty) != DependencyProperty.UnsetValue)
+        {
+            target.TargetName = TargetName;
+        }
+
+        CopyInstanceHandlersTo(RequestNavigateEvent, target);
     }
 
     /// <inheritdoc/>

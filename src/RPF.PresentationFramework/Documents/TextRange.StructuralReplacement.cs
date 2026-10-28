@@ -64,8 +64,13 @@ public partial class TextRange
         }
 
         var paragraph = Start.Paragraph!;
-        var wholeParagraph = Start.CompareTo(paragraph.ContentStart) == 0
-            && End.CompareTo(paragraph.ContentEnd) == 0;
+
+        // Selection construction moves paragraph edges through formatting tags to
+        // insertion positions. Compare the same normalized symbol boundaries so
+        // full selections still retain their native paragraph and final Run.
+        var (paragraphStart, paragraphEnd) = NormalizeEndpoints(paragraph.ContentStart, paragraph.ContentEnd);
+        var wholeParagraph = Start.CompareTo(paragraphStart) == 0
+            && End.CompareTo(paragraphEnd) == 0;
         if (PreserveUnchangedSelection(text, paragraph, wholeParagraph))
         {
             unchanged = true;
@@ -138,11 +143,12 @@ public partial class TextRange
         return true;
     }
 
-    /// <summary>Finds the single run eligible for nonempty bounded replacement.</summary>
+    /// <summary>Finds the single run eligible for bounded replacement. Empty deletions require a direct paragraph child.</summary>
     /// <param name="text">The normalized replacement.</param>
     /// <returns>The common endpoint owner, or null for unsupported deletion normalization.</returns>
-    private Run? GetInteriorSelectedRun(string text) => text.Length != 0
-        && Start.Parent is Run selected && ReferenceEquals(selected, End.Parent) ? selected : null;
+    private Run? GetInteriorSelectedRun(string text) => Start.Parent is Run selected
+        && ReferenceEquals(selected, End.Parent)
+        && (text.Length != 0 || selected.Parent is Paragraph) ? selected : null;
 
     /// <summary>Retains the gravity and inline owners of an empty run insertion point.</summary>
     /// <param name="text">The normalized replacement.</param>

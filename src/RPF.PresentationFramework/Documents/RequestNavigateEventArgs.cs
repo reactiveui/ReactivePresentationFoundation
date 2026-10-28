@@ -3,23 +3,49 @@
 // See the LICENSE file in the project root for full license information.
 namespace System.Windows.Navigation;
 
+#nullable disable annotations
+
 /// <summary>Describes a hyperlink navigation request.</summary>
 public class RequestNavigateEventArgs : RoutedEventArgs
 {
-    /// <summary>Initializes a new instance of the <see cref = "RequestNavigateEventArgs"/> class.</summary>
-    /// <param name = "uri">The uri value.</param>
-    /// <param name = "target">The target value.</param>
+    /// <summary>The requested destination.</summary>
+    private readonly Uri _uri;
+
+    /// <summary>The requested target.</summary>
+    private readonly string _target;
+
+    /// <summary>Initializes a new instance of the <see cref="RequestNavigateEventArgs"/> class.</summary>
+    /// <param name="uri">The requested destination.</param>
+    /// <param name="target">The requested target.</param>
     public RequestNavigateEventArgs(Uri uri, string target)
+        : base(Documents.Hyperlink.RequestNavigateEvent)
     {
-        ArgumentNullException.ThrowIfNull(uri);
-        ArgumentNullException.ThrowIfNull(target);
-        Uri = uri;
-        Target = target;
+        _uri = uri;
+        _target = target;
+    }
+
+    /// <summary>Initializes a new instance of the <see cref="RequestNavigateEventArgs"/> class without a destination or target.</summary>
+    protected RequestNavigateEventArgs()
+        : base(Documents.Hyperlink.RequestNavigateEvent)
+    {
     }
 
     /// <summary>Gets the destination.</summary>
-    public Uri Uri { get; }
+    [SuppressMessage("Style", "SST1420", Justification = "WPF accessors do not have the compiler-generated attributes of auto-properties.")]
+    public Uri Uri => _uri;
 
     /// <summary>Gets the navigation target.</summary>
-    public string Target { get; }
+    [SuppressMessage("Style", "SST1420", Justification = "WPF accessors do not have the compiler-generated attributes of auto-properties.")]
+    public string Target => _target;
+
+    /// <summary>Invokes a navigation request handler.</summary>
+    /// <param name="genericHandler">The typed navigation handler.</param>
+    /// <param name="genericTarget">The event sender.</param>
+    protected override void InvokeEventHandler(Delegate genericHandler, object genericTarget)
+    {
+        var handler = (RequestNavigateEventHandler)genericHandler;
+        handler(genericTarget, this);
+    }
 }
+
+#nullable restore annotations
