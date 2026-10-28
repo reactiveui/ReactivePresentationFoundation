@@ -273,11 +273,11 @@
         "schema/browser-base-api.cs.template"
       ],
       "lastCheckpoint": {
-        "commit": "a23d6611c420d7ccaee8de2ceb3b69d98eae14bf",
-        "summary": "Match dependency-property validator exception parameter behavior.",
-        "tests": "Strict Release WindowsBase and Presentation builds net10/net11 zero warnings/errors; WindowsBase 1099/1099 per framework, native validator fixture 3/3 each. Integrated full Presentation with uncommitted formatting accessors 7493 passed, one native-dialog skip and one Windows symbolic-link privilege failure per framework. MTP coverage inspected; focused method report unavailable.",
-        "nextActions": "Complete TextElement formatting accessors and native validation; separately investigate wrong-type value validation ordering and exception parameters. Finish attached-child layout queue, RenderSize timing, Panel/Border metadata and remaining WPF API parity. Do not infer complete WPF or AOT parity.",
-        "recordedUtc": "2026-10-28T05:40:23.8547229\u002B00:00",
+        "commit": "890e2210cd327d0048792f14e605e9cac43c67e8",
+        "summary": "Add native TextElement formatting attached accessors and shared font validation.",
+        "tests": "Strict Release Presentation and WindowsBase builds net10/net11 zero warnings/errors; TUnit formatting/text 1056/1056 and WindowsBase 1099/1099 each. Native formatting fixture 66/66 each; full Presentation 7493 passed, one native-dialog skip and one Windows symbolic-link privilege failure each. MTP focused coverage inspected.",
+        "nextActions": "Investigate wrong-type dependency-property validation ordering and exception parameters. Finish attached-child layout queue, RenderSize timing, Panel/Border subproperty metadata and broader RichTextBox scheduling; audit remaining WPF API parity. Do not infer complete WPF or AOT parity.",
+        "recordedUtc": "2026-10-28T05:41:12.4572878\u002B00:00",
         "owner": "codex-live346-20261027"
       }
     },
