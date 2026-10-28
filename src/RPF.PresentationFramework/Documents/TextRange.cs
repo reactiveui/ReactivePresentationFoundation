@@ -119,9 +119,17 @@ public partial class TextRange
         ArgumentNullException.ThrowIfNull(formattingProperty);
         if (!TextElement.IsFormattingProperty(formattingProperty) && formattingProperty != Block.TextAlignmentProperty)
         {
-            throw IsEmpty && !_isEditorSelection
-                ? new ArgumentException("The property is not supported text formatting.")
-                : new ArgumentException("The property is not supported text formatting.", nameof(formattingProperty));
+            throw new ArgumentException("The property is not supported text formatting.");
+        }
+
+        if (value is string text && formattingProperty.PropertyType != typeof(string))
+        {
+            value = System.ComponentModel.TypeDescriptor.GetConverter(formattingProperty.PropertyType).ConvertFromString(text);
+        }
+
+        if (!formattingProperty.IsValidValue(value))
+        {
+            throw new ArgumentException("The value is not valid for this property.", nameof(value));
         }
 
         if (IsEmpty)
@@ -430,11 +438,6 @@ public partial class TextRange
     /// <returns>Whether to raise the editor's formatting notification.</returns>
     private bool ApplyCollapsedProperty(DependencyProperty property, object? value)
     {
-        if (!_isEditorSelection && property != Block.TextAlignmentProperty && !property.IsValidValue(value))
-        {
-            throw new ArgumentException("The value is not valid for this property.", nameof(value));
-        }
-
         var validation = new Run();
         validation.SetValue(property, value);
         if (property == Block.TextAlignmentProperty && Start.Paragraph is { } paragraph)
