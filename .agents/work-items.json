@@ -6,7 +6,7 @@
     "claims": {
       "github-central-task-locking": {
         "owner": "codex-github-locking-20261028",
-        "expiresUtc": "2026-10-28T20:47:14.0224936+00:00",
+        "expiresUtc": "2026-10-28T20:53:55.7977184+00:00",
         "scopes": [
           "tools/AgentWork.cs",
           "tools/RPF.BuildTools/AgentWork",
@@ -44,7 +44,7 @@
       ],
       "claim": {
         "owner": "codex-github-locking-20261028",
-        "expiresUtc": "2026-10-28T20:47:14.0224936+00:00",
+        "expiresUtc": "2026-10-28T20:53:55.7977184+00:00",
         "scopes": [
           "tools/AgentWork.cs",
           "tools/RPF.BuildTools/AgentWork",
