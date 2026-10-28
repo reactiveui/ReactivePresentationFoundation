@@ -254,6 +254,7 @@
         "src/RPF.PresentationFramework/Data/ListCollectionView.GroupedTransactions.cs",
         "src/RPF.PresentationFramework/Data/CollectionViewGrouping.cs",
         "src/RPF.PresentationFramework/Data/CollectionViewGrouping.Live.cs",
+        "src/RPF.PresentationFramework/Data/CollectionViewGrouping.SourceAdmissions.cs",
         "src/RPF.PresentationFramework/Data/CollectionViewGroupNode.cs",
         "src/RPF.PresentationFramework/Data/ListCollectionView.ItemProperties.cs",
         "src/RPF.PresentationFramework/Data/ListCollectionView.LiveShaping.cs",
