@@ -271,11 +271,11 @@
         "schema/browser-base-api.cs.template"
       ],
       "lastCheckpoint": {
-        "commit": "f0e7b26c3ec24a16eb7ce0df9fd3bbd028e28595",
-        "summary": "Add native Paragraph.ShouldSerializeInlines API and serialization behavior.",
-        "tests": "Strict Release net10/net11 build zero warnings/errors; TUnit paragraph/TextBlock 866/866 each including 20 native WPF reflection, context and cross-thread cases, native 20/20 each. MTP shows no missed coverage for Paragraph.Serialization.cs. Prior full suite 7287 passed, one native-dialog skip and one Windows symbolic-link privilege failure per framework.",
-        "nextActions": "Finish WPF independent layout validity and parent propagation from C:/Temp/rpf-layout-invalidation472, preserve native dirty TextBlock drawing snapshot behavior, broaden transaction callbacks and grouped refresh shaping/configuration, then remaining WPF API parity. Do not infer complete WPF or AOT parity.",
-        "recordedUtc": "2026-10-28T04:50:11.8687584\u002B00:00",
+        "commit": "687848da9844aadc1292deaed7b341e312ed67a0",
+        "summary": "Match standalone native layout invalidation validity, metadata and render-only paths.",
+        "tests": "Release Presentation, Media and Skia builds net10/net11 pass with portable platform target override; TUnit per framework Presentation 7329 passed, one native-dialog skip and one Windows symbolic-link privilege failure; Media 119/119; Skia 408/408. Native invalidation fixture 22/22 each; MTP new partial no missed coverage. Solution build requires unavailable macOS workload.",
+        "nextActions": "Implement native attached-child parent invalidation queue and same-phase semantics; match RenderSize callback timing and Panel/Border subproperty metadata. Preserve dirty TextBlock drawing snapshot, broaden transaction callbacks and grouped refresh shaping/configuration, then remaining WPF API parity. Do not infer complete WPF or AOT parity.",
+        "recordedUtc": "2026-10-28T04:58:02.0898162\u002B00:00",
         "owner": "codex-live346-20261027"
       }
     },
