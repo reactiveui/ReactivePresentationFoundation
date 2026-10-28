@@ -36,7 +36,7 @@ public partial class ListCollectionView
         catch
         {
             _awaitingNewItem = false;
-            if (!RollbackDeferredPendingCompletionAddition())
+            if (!RollbackDeferredPendingCompletionAddition() && IsAddingNew)
             {
                 SetAddItem(false, null);
             }
@@ -375,7 +375,7 @@ public partial class ListCollectionView
         var leading = NewItemPlaceholderPosition == NewItemPlaceholderPosition.AtBeginning;
         var trailing = NewItemPlaceholderPosition == NewItemPlaceholderPosition.AtEnd ? 1 : 0;
         var index = leading ? 1 : _viewEntries.Count - trailing;
-        var rootIndex = leading ? 1 : (_grouping.Groups?.Count ?? 0) - trailing;
+        var rootIndex = ResolvePendingCompletionSpecialRootIndex(leading, trailing);
         var oldCount = _viewEntries.Count;
         var next = new List<CollectionViewProjection.Entry>(_viewEntries);
         next.Insert(index, entry);
@@ -385,6 +385,12 @@ public partial class ListCollectionView
         }
 
         InitializeDeferredPendingCompletionItem();
+        if (!IsAddingNew)
+        {
+            PublishCancelledPendingCompletionAdmission(entry);
+            return;
+        }
+
         RetainMissingPendingCompletionAppearance(entry, args.NewStartingIndex);
         InstallPendingEntries(next);
         if (Groups is not null && !_grouping.InsertLiveSpecialRootItem(rootIndex, entry.Item!, leading, () => IsSourceVersionCurrent(version)))
@@ -393,6 +399,46 @@ public partial class ListCollectionView
         }
 
         PublishPendingCompletionAddChange(entry.Item, index, oldCount);
+    }
+
+    /// <summary>Resolves a nested pending special's root coordinate without requiring active grouping.</summary>
+    /// <param name="leading">Whether the special is adjacent to a leading placeholder.</param>
+    /// <param name="trailing">The trailing placeholder count.</param>
+    /// <returns>The physical root insertion rank.</returns>
+    private int ResolvePendingCompletionSpecialRootIndex(bool leading, int trailing) =>
+        leading ? 1 : (_grouping.Groups?.Count ?? 0) - trailing;
+
+    /// <summary>Resumes native pending admission after transaction-property callbacks cancelled its transaction.</summary>
+    /// <param name="entry">The original AddNew payload and retired source occurrence.</param>
+    private void PublishCancelledPendingCompletionAdmission(CollectionViewProjection.Entry entry)
+    {
+        var state = new SortedSourceMoveState(this, _projection.Version);
+        if (Groups is not null && !UsesPendingLocalList)
+        {
+            AdmitPendingCompletionGroup(state, entry, state.Accepted.Count);
+            return;
+        }
+
+        var oldCount = _viewEntries.Count;
+        var index = ResolveCancelledPendingAdmissionIndex();
+        var backbone = new List<CollectionViewProjection.Entry>(state.Accepted);
+        backbone.Insert(index, entry);
+        AddTransactionEntries(backbone);
+        InstallPendingEntries(backbone);
+        var flatIndex = index + LiveSortOffset;
+        PublishPendingCompletionAddChange(entry.Item, flatIndex, oldCount);
+    }
+
+    /// <summary>Translates the stale BeginAddNew position using transaction flags after callback cancellation.</summary>
+    /// <returns>The native private-list insertion slot, including intentionally invalid coordinates.</returns>
+    private int ResolveCancelledPendingAdmissionIndex()
+    {
+        if (NewItemPlaceholderPosition == NewItemPlaceholderPosition.AtBeginning)
+        {
+            return Groups is null ? 0 : 1;
+        }
+
+        return _viewEntries.Count - (NewItemPlaceholderPosition == NewItemPlaceholderPosition.AtEnd ? PendingTrailingSpecialCount : 1);
     }
 
     /// <summary>Retains a newly pending item whose admitted source occurrence was cleared by callbacks.</summary>

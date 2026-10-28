@@ -305,6 +305,7 @@ public partial class ListCollectionView
         }
 
         OnPropertyChanged(new(nameof(CanAddNew)));
+        CancelPendingCompletionTransactionForReset();
         var currency = new PendingCompletionCurrency(this);
         var oldCount = _viewEntries.Count;
         var oldEmpty = oldCount == 0;
@@ -327,6 +328,27 @@ public partial class ListCollectionView
         OnCurrentChanged();
         PublishPendingCompletionCurrency(currency);
         return true;
+    }
+
+    /// <summary>Ends a nested pending transaction before reset exposes its retained ordinary local list.</summary>
+    private void CancelPendingCompletionTransactionForReset()
+    {
+        if (!IsAddingNew)
+        {
+            return;
+        }
+
+        if (Groups is null)
+        {
+            var next = new List<CollectionViewProjection.Entry>(_viewEntries);
+            _ = next.RemoveAll(entry => entry.Identity == _newItemIdentity);
+            InstallPendingEntries(next);
+        }
+
+        var item = CurrentAddItem;
+        SetAddItem(false, null);
+        (item as IEditableObject)?.CancelEdit();
+        (item as ISupportInitialize)?.EndInit();
     }
 
     /// <summary>Publishes native reset currency after retiring the pending decoration and before replacing the local list.</summary>
