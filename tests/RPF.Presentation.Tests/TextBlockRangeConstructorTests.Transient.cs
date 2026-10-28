@@ -103,11 +103,12 @@ public sealed partial class TextBlockRangeConstructorTests
         paragraph.Inlines.Clear();
         TextBlock block = new();
         block.Inlines.AddRange(inlines);
-        children[0].Text = $"!{children[0].Text}";
         var previousMeasurer = TextServices.Measurer;
         try
         {
             TextServices.Measurer = new BrowserTestTextMeasurer();
+            block.Measure(new(double.PositiveInfinity, double.PositiveInfinity));
+            children[0].Text = $"!{children[0].Text}";
             block.Measure(new(double.PositiveInfinity, double.PositiveInfinity));
         }
         finally

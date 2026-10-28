@@ -63,6 +63,6 @@ public sealed class TextBlockNativeContentCustomTests
         var run = (Run)target.Inlines[0];
         await Assert.That(run.Text).IsEqualTo("derived content");
         await Assert.That(run.Parent).IsSameReferenceAs(target);
-        await Assert.That(target.Text).IsEqualTo("derived content");
+        await Assert.That(target.Text).IsEqualTo(string.Empty);
     }
 }

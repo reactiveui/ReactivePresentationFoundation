@@ -143,7 +143,7 @@ public partial class TextBlock
         var effectCapture = new InlineTextEffectCapture();
         if (_inlines is null)
         {
-            AppendLayoutRange(Text, defaultStyle, null, content, ranges, decorations, effectCapture.Capture(TextEffects));
+            AppendLayoutRange(Text ?? string.Empty, defaultStyle, null, content, ranges, decorations, effectCapture.Capture(TextEffects));
         }
         else
         {

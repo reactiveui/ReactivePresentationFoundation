@@ -15,6 +15,9 @@ public partial class TextBlock
     /// <summary>The lazily created collection of actual logical children.</summary>
     private InlineCollection? _inlines;
 
+    /// <summary>Records whether collection operations have exposed complex content.</summary>
+    private bool _hasComplexInlineContent;
+
     /// <summary>Defers projection while Text replaces the inline graph.</summary>
     private int _inlineSynchronizationDepth;
 
@@ -23,6 +26,9 @@ public partial class TextBlock
 
     /// <summary>Remembers content changed during a text projection.</summary>
     private bool _inlineProjectionPending;
+
+    /// <summary>Records that actual measurement activated textual content notifications.</summary>
+    private bool _inlineTextProjectionActive;
 
     /// <summary>Identifies the exact text currently being published from inline content.</summary>
     private string? _inlineTextPublication;
@@ -55,14 +61,14 @@ public partial class TextBlock
                 return _inlines;
             }
 
-            var text = Text;
+            var text = Text ?? string.Empty;
             _inlines = new(this);
             _inlineSynchronizationDepth++;
             try
             {
                 if (text.Length != 0)
                 {
-                    _inlines.Add(new Run(text));
+                    _inlines.AddSimpleItem(new Run(text));
                 }
             }
             finally
@@ -81,8 +87,40 @@ public partial class TextBlock
         get
         {
             VerifyAccess();
-            return _inlines is not null ? _inlines.GetEnumerator() : new object[] { Text }.GetEnumerator();
+            return _hasComplexInlineContent ? Inlines.GetEnumerator() : new object[] { Text }.GetEnumerator();
         }
+    }
+
+    /// <summary>Switches permanently to the externally observable inline content model.</summary>
+    internal void EnsureComplexInlineContent()
+    {
+        if (_hasComplexInlineContent)
+        {
+            return;
+        }
+
+        _hasComplexInlineContent = true;
+        if (!_inlineTextProjectionActive)
+        {
+            return;
+        }
+
+        InvalidateMeasure();
+        InvalidateVisual();
+    }
+
+    /// <summary>Appends text through the simple content property when no collection has been observed.</summary>
+    /// <param name="text">The appended text.</param>
+    /// <returns>Whether simple content accepted the append.</returns>
+    internal bool TryAppendSimpleText(string text)
+    {
+        if (_hasComplexInlineContent)
+        {
+            return false;
+        }
+
+        Text += text;
+        return true;
     }
 
     /// <summary>Accepts committed collection, run and formatting changes through actual ownership.</summary>
@@ -105,9 +143,7 @@ public partial class TextBlock
     /// <param name="text">The projection buffer.</param>
     private static void AppendInlineText(InlineCollection inlines, StringBuilder text)
     {
-        var children = new Inline[inlines.Count];
-        inlines.CopyTo(children, 0);
-        foreach (var inline in children)
+        foreach (var inline in inlines.SnapshotItems())
         {
             AppendInlineText(inline, text);
         }
@@ -143,7 +179,7 @@ public partial class TextBlock
     /// <param name="textChanged">Whether the plain text projection changed.</param>
     private void RequestInlineTextProjection(bool textChanged)
     {
-        if (!textChanged)
+        if (!textChanged || !_inlineTextProjectionActive)
         {
             return;
         }
@@ -184,10 +220,25 @@ public partial class TextBlock
         _inlineSynchronizationDepth++;
         try
         {
-            _inlines.Clear();
-            if (revision == _inlineTextRevision && !string.IsNullOrWhiteSpace(text))
+            if (_hasComplexInlineContent)
             {
-                _inlines.Add(new Run(text));
+                _inlines.Clear();
+            }
+            else
+            {
+                _inlines.ClearSimpleItems();
+            }
+
+            if (revision == _inlineTextRevision && (_hasComplexInlineContent ? !string.IsNullOrWhiteSpace(text) : text.Length != 0))
+            {
+                if (_hasComplexInlineContent)
+                {
+                    _inlines.Add(new Run(text));
+                }
+                else
+                {
+                    _inlines.AddSimpleItem(new Run(text));
+                }
             }
         }
         finally

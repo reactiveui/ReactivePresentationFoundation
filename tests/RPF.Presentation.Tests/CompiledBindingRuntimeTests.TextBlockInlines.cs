@@ -29,12 +29,13 @@ public sealed partial class CompiledBindingRuntimeTests
         var appended = target.Text;
         await Assert.That(assigned).IsEqualTo(" ");
         await Assert.That(materializedCount).IsEqualTo(existingGraph ? 0 : 1);
-        await Assert.That(appended).IsEqualTo(existingGraph ? InitialText : $" {InitialText}");
+        await Assert.That(appended).IsEqualTo(" ");
     }
 
     /// <summary>Checks inherited compiled Run values update the TextBlock's rendered text.</summary>
     /// <returns>The assertion task.</returns>
     [Test]
+    [NotInParallel]
     public async Task TextBlockInlineCompiledBindingTracksContextAndRenderedText()
     {
         var source = new Model { Text = InitialText };
@@ -42,6 +43,7 @@ public sealed partial class CompiledBindingRuntimeTests
         var target = new TextBlock { DataContext = source };
         var run = new Run();
         using var expression = BindingOperations.SetBinding(run, Run.TextProperty, CreateDefinition());
+        using var textService = LayoutTestServices.ActivateInlineProjection(target);
         target.Inlines.Add(run);
         var initial = target.Text;
         var attached = source.ListenerCount;
@@ -69,11 +71,13 @@ public sealed partial class CompiledBindingRuntimeTests
     /// <summary>Checks collection replacement, removal and clearing update text and release old owners.</summary>
     /// <returns>The assertion task.</returns>
     [Test]
+    [NotInParallel]
     public async Task TextBlockInlineCollectionMutationsMaintainRenderedText()
     {
         var target = new TextBlock();
         var first = new Run(InitialText);
         var last = new Run(ChangedText);
+        using var textService = LayoutTestServices.ActivateInlineProjection(target);
         target.Inlines.Add(first);
         target.Inlines.Add(last);
         var appended = target.Text;
@@ -105,12 +109,14 @@ public sealed partial class CompiledBindingRuntimeTests
     /// <summary>Checks nested spans and line breaks remain reactive without retaining detached branches.</summary>
     /// <returns>The assertion task.</returns>
     [Test]
+    [NotInParallel]
     public async Task TextBlockNestedInlineChangesAndLineBreaksUpdateRenderedText()
     {
         var nested = new Run(InitialText);
         var span = new Span(nested);
         span.Inlines.Add(new LineBreak());
         var target = new TextBlock();
+        using var textService = LayoutTestServices.ActivateInlineProjection(target);
         target.Inlines.Add(span);
         target.Inlines.Add(new Run(ChangedText));
         var initial = target.Text;
@@ -184,7 +190,8 @@ public sealed partial class CompiledBindingRuntimeTests
         await Assert.That(firstCount).IsEqualTo(1);
         await Assert.That(secondCount).IsEqualTo(0);
         await Assert.That(parent).IsSameReferenceAs(first);
-        await Assert.That(firstText).IsEqualTo(InitialText);
+        await Assert.That(firstText).IsEqualTo(string.Empty);
+        await Assert.That(run.Text).IsEqualTo(InitialText);
         await Assert.That(secondText).IsEqualTo(string.Empty);
     }
 

@@ -6,6 +6,9 @@ namespace System.Windows.Documents;
 /// <summary>Maintains inline ownership.</summary>
 public partial class InlineCollection : TextElementCollection<Inline>
 {
+    /// <summary>The text display owner, when present.</summary>
+    private readonly TextBlock? _textBlockOwner;
+
     /// <summary>Initializes a new instance of the <see cref = "InlineCollection"/> class.</summary>
     /// <param name = "owner">The owner value.</param>
     internal InlineCollection(TextElement owner)
@@ -18,6 +21,7 @@ public partial class InlineCollection : TextElementCollection<Inline>
     internal InlineCollection(TextBlock owner)
         : base(owner)
     {
+        _textBlockOwner = owner;
     }
 
     /// <summary>Gets the first inline, or null when the collection is empty.</summary>
@@ -60,6 +64,11 @@ public partial class InlineCollection : TextElementCollection<Inline>
     private int AddText(string text, bool returnIndex)
     {
         ArgumentNullException.ThrowIfNull(text);
+        if (_textBlockOwner?.TryAppendSimpleText(text) == true)
+        {
+            return returnIndex ? 0 : -1;
+        }
+
         var run = new Run();
         var index = AddImplicitInline(run, returnIndex);
         run.Text = text;

@@ -55,7 +55,8 @@ public sealed class TextBlockNativeXamlConstructionTests
         var run = (Run)schema.GetXamlType(typeof(Run)).Invoker.CreateInstance([ConstructorText]);
 
         await Assert.That(textBlock.Inlines[0]).IsSameReferenceAs(textBlockInline);
-        await Assert.That(textBlock.Text).IsEqualTo(ConstructorText);
+        await Assert.That(textBlock.Text).IsEqualTo(string.Empty);
+        await Assert.That(textBlockInline.Text).IsEqualTo(ConstructorText);
         await Assert.That(paragraph.Inlines[0]).IsSameReferenceAs(paragraphInline);
         await Assert.That(document.Blocks[0]).IsSameReferenceAs(documentBlock);
         await Assert.That(run.Text).IsEqualTo(ConstructorText);

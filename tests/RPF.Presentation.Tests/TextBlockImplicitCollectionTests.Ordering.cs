@@ -56,10 +56,12 @@ public sealed partial class TextBlockImplicitCollectionTests
     /// <summary>Calculates the wrapper's index before assigning a child that reenters the collection.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
+    [NotInParallel]
     public async Task ChildAttachmentReentryDoesNotRecalculateTheAlreadyReturnedInsertionIndex()
     {
         var context = new object();
         var target = new TextBlock { DataContext = context };
+        using var textService = LayoutTestServices.ActivateInlineProjection(target);
         IList list = target.Inlines;
         var child = new Border();
         var prefix = new Run("prefix");
@@ -89,9 +91,11 @@ public sealed partial class TextBlockImplicitCollectionTests
     /// <summary>Calculates an actual inline's index after its insertion publishes ownership callbacks.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
+    [NotInParallel]
     public async Task DirectInlineAttachmentReentryReturnsItsCurrentIndex()
     {
         var target = new TextBlock { DataContext = new() };
+        using var textService = LayoutTestServices.ActivateInlineProjection(target);
         IList list = target.Inlines;
         var added = new Run("added");
         var prefix = new Run("prefix");

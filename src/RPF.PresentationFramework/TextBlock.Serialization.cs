@@ -13,7 +13,7 @@ public partial class TextBlock
     {
         VerifyAccess();
         var value = ReadLocalValue(TextProperty);
-        return _inlines is null && value is not null && !ReferenceEquals(value, DependencyProperty.UnsetValue) && value is not "";
+        return !_hasComplexInlineContent && value is not null && !ReferenceEquals(value, DependencyProperty.UnsetValue) && value is not "";
     }
 
     /// <summary>Determines whether a designer manager should serialize complex inline content.</summary>
@@ -28,5 +28,5 @@ public partial class TextBlock
 
     /// <summary>Prevents ordinary object serialization from materializing and duplicating simple text.</summary>
     /// <returns>Whether inline content already exists.</returns>
-    private bool ShouldSerializeInlines() => _inlines is not null;
+    private bool ShouldSerializeInlines() => _hasComplexInlineContent;
 }

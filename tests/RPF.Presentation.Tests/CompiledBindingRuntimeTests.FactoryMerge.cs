@@ -63,15 +63,24 @@ public sealed partial class CompiledBindingRuntimeTests
         _ = control.ApplyTemplate();
         var target = (TextBlock)template.FindName(Part, control);
         var initial = target.Text;
+        var count = target.Inlines.Count;
+        var boundRun = (Run)target.Inlines[0];
+        var initialRunText = boundRun.Text;
+        var lineBreak = target.Inlines[1];
+        var suffix = (Run)target.Inlines[2];
         source.Text = ChangedText;
         var changed = target.Text;
-        var count = target.Inlines.Count;
+        var changedRunText = boundRun.Text;
         control.Template = null;
         _ = control.ApplyTemplate();
         const int InlineCount = 3;
-        await Assert.That(initial).IsEqualTo(InitialText + Environment.NewLine + Suffix);
-        await Assert.That(changed).IsEqualTo(ChangedText + Environment.NewLine + Suffix);
+        await Assert.That(initial).IsEqualTo(string.Empty);
+        await Assert.That(changed).IsEqualTo(string.Empty);
         await Assert.That(count).IsEqualTo(InlineCount);
+        await Assert.That(initialRunText).IsEqualTo(InitialText);
+        await Assert.That(changedRunText).IsEqualTo(ChangedText);
+        await Assert.That(lineBreak).IsTypeOf<LineBreak>();
+        await Assert.That(suffix.Text).IsEqualTo(Suffix);
         await Assert.That(source.ListenerCount).IsEqualTo(0);
     }
 }

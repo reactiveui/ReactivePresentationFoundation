@@ -66,7 +66,7 @@ public partial class TextBlock : FrameworkElement
     /// <summary>Gets or sets the text.</summary>
     public string Text
     {
-        get => (string?)GetValue(TextProperty) ?? string.Empty;
+        get => (string)GetValue(TextProperty)!;
         set
         {
             SetValue(TextProperty, value);

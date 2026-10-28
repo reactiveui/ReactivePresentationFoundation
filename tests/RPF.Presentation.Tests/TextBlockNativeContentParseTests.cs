@@ -59,7 +59,7 @@ public sealed class TextBlockNativeContentParseTests
 
         await Assert.That(result).IsTypeOf<TextBlock>();
         var target = (TextBlock)result;
-        await Assert.That(target.Text).IsEqualTo(ContentText);
+        await Assert.That(target.Text).IsEqualTo(body == ContentText ? ContentText : string.Empty);
         await Assert.That(target.Inlines.Count).IsEqualTo(SingleInlineCount);
         await Assert.That(target.Inlines[0]).IsTypeOf<Run>();
         var run = (Run)target.Inlines[0];
@@ -77,7 +77,7 @@ public sealed class TextBlockNativeContentParseTests
         var target = (TextBlock)WpfXamlReader.Parse($"<TextBlock {NamespaceDeclaration}>before<Run>middle</Run>after</TextBlock>");
         string[] expected = ["before", "middle", "after"];
 
-        await Assert.That(target.Text).IsEqualTo("beforemiddleafter");
+        await Assert.That(target.Text).IsEqualTo("before");
         await Assert.That(target.Inlines.Count).IsEqualTo(MixedInlineCount);
         for (var index = 0; index < expected.Length; index++)
         {
@@ -104,7 +104,7 @@ public sealed class TextBlockNativeContentParseTests
         var run = (Run)span.Inlines[0];
         await Assert.That(run.Parent).IsSameReferenceAs(span);
         await Assert.That(run.Text).IsEqualTo(ContentText);
-        await Assert.That(target.Text).IsEqualTo(ContentText);
+        await Assert.That(target.Text).IsEqualTo(string.Empty);
     }
 
     /// <summary>Keeps nested text as a Run inside paragraph and document roots.</summary>
@@ -160,7 +160,7 @@ public sealed class TextBlockNativeContentParseTests
             var run = (Run)target.Inlines[0];
             await Assert.That(ReferenceEquals(target, previous)).IsFalse();
             await Assert.That(ReferenceEquals(run, previousRun)).IsFalse();
-            await Assert.That(target.Text).IsEqualTo(ContentText);
+            await Assert.That(target.Text).IsEqualTo(string.Empty);
             await Assert.That(run.Text).IsEqualTo(ContentText);
             await Assert.That(schema.GetXamlType(typeof(TextBlock))).IsSameReferenceAs(cachedType);
             await Assert.That(cachedType.ContentProperty).IsSameReferenceAs(cachedContent);

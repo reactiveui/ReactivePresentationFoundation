@@ -49,14 +49,13 @@ public sealed partial class CompiledBindingRuntimeTests
             original.Inlines.Add(new Run(ChangedText));
         }
 
-        var expected = complex ? InitialText + ChangedText : InitialText;
         var initialDecision = original.ShouldSerializeText();
         var serialized = XamlServices.Save(original);
         var first = (TextBlock)XamlServices.Parse(serialized);
         var second = (TextBlock)XamlServices.Parse(XamlServices.Save(first));
         await Assert.That(initialDecision).IsEqualTo(!complex);
-        await Assert.That(first.Text).IsEqualTo(expected);
-        await Assert.That(second.Text).IsEqualTo(expected);
+        await Assert.That(first.Text).IsEqualTo(complex ? string.Empty : InitialText);
+        await Assert.That(second.Text).IsEqualTo(complex ? string.Empty : InitialText);
         if (!complex)
         {
             return;
@@ -65,5 +64,9 @@ public sealed partial class CompiledBindingRuntimeTests
         const int InlineCount = 2;
         await Assert.That(first.Inlines.Count).IsEqualTo(InlineCount);
         await Assert.That(second.Inlines.Count).IsEqualTo(InlineCount);
+        await Assert.That(((Run)first.Inlines[0]).Text).IsEqualTo(InitialText);
+        await Assert.That(((Run)first.Inlines[1]).Text).IsEqualTo(ChangedText);
+        await Assert.That(((Run)second.Inlines[0]).Text).IsEqualTo(InitialText);
+        await Assert.That(((Run)second.Inlines[1]).Text).IsEqualTo(ChangedText);
     }
 }

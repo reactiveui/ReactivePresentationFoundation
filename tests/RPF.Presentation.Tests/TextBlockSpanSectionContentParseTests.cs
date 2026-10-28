@@ -150,7 +150,7 @@ public sealed class TextBlockSpanSectionContentParseTests
     {
         var target = (TextBlock)WpfXamlReader.Parse($"<TextBlock {NamespaceDeclaration}>before<Bold><Italic><Underline>inside</Underline></Italic></Bold>after</TextBlock>");
 
-        await Assert.That(target.Text).IsEqualTo("beforeinsideafter");
+        await Assert.That(target.Text).IsEqualTo("before");
         await Assert.That(target.Inlines.Count).IsEqualTo(MixedInlineCount);
         await Assert.That(target.Inlines[1]).IsTypeOf<Bold>();
         var bold = (Bold)target.Inlines[1];
@@ -164,6 +164,7 @@ public sealed class TextBlockSpanSectionContentParseTests
         await Assert.That(underline.Inlines[0]).IsTypeOf<Run>();
         var run = (Run)underline.Inlines[0];
         await Assert.That(run.Parent).IsSameReferenceAs(underline);
+        using var textService = LayoutTestServices.ActivateInlineProjection(target);
         run.Text = "changed";
         await Assert.That(target.Text).IsEqualTo("beforechangedafter");
     }

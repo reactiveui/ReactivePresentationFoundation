@@ -36,9 +36,7 @@ public partial class TextBlock
         InlineTextEffectCapture effectCapture,
         BaselineAlignment? inheritedAlignment = null)
     {
-        var snapshot = new Inline[inlines.Count];
-        inlines.CopyTo(snapshot, 0);
-        foreach (var inline in snapshot)
+        foreach (var inline in inlines.SnapshotItems())
         {
             AppendLayoutInline(inline, text, ranges, inheritedDecorations, effectCapture, inheritedAlignment);
         }

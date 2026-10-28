@@ -171,9 +171,7 @@ public partial class TextBlock
     /// <param name="failure">The first callback failure.</param>
     private void CaptureInlineVisuals(InlineCollection inlines, DependencyObject owner, bool materialize, List<UIElementIsland> islands, ref Runtime.ExceptionServices.ExceptionDispatchInfo? failure)
     {
-        var children = new Inline[inlines.Count];
-        inlines.CopyTo(children, 0);
-        foreach (var inline in children)
+        foreach (var inline in inlines.SnapshotItems())
         {
             if (!ReferenceEquals(inline.Parent, owner))
             {

@@ -24,9 +24,11 @@ public sealed partial class TextBlockImplicitCollectionTests
     /// <summary>Appends actual inlines, text and UI elements through runtime interface dispatch.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
+    [NotInParallel]
     public async Task NonGenericAddAcceptsInlinesAndCreatesImplicitWrappers()
     {
         var target = new TextBlock();
+        using var textService = LayoutTestServices.ActivateInlineProjection(target);
         IList list = target.Inlines;
         var run = new Run(InitialText);
         var lineBreak = new LineBreak();
@@ -83,7 +85,8 @@ public sealed partial class TextBlockImplicitCollectionTests
         }
 
         await Assert.That(list.Count).IsEqualTo(1);
-        await Assert.That(target.Text).IsEqualTo("kept");
+        await Assert.That(target.Text).IsEqualTo(string.Empty);
+        await Assert.That(((Run)list[0]!).Text).IsEqualTo("kept");
     }
 
     /// <summary>Routes other document collections through the same typed addition hook.</summary>

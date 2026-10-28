@@ -9,6 +9,9 @@ namespace System.Windows.Documents;
 public partial class TextElementCollection<TextElementType> : IList<TextElementType>, IList
     where TextElementType : TextElement
 {
+    /// <summary>The error reported for a sibling outside this collection.</summary>
+    private const string ForeignSiblingMessage = "The sibling belongs to another collection.";
+
     /// <summary>Stores owner.</summary>
     private readonly DependencyObject _owner;
 
@@ -36,7 +39,14 @@ public partial class TextElementCollection<TextElementType> : IList<TextElementT
     }
 
     /// <summary>Gets the number of elements.</summary>
-    public int Count => _items.Count;
+    public int Count
+    {
+        get
+        {
+            EnsureContent();
+            return _items.Count;
+        }
+    }
 
     /// <summary>Gets the first element.</summary>
     public TextElementType? FirstElement => Count == 0 ? null : this[0];
@@ -55,7 +65,11 @@ public partial class TextElementCollection<TextElementType> : IList<TextElementT
     /// <returns>The element at the index.</returns>
     public TextElementType this[int index]
     {
-        get => _items[index];
+        get
+        {
+            EnsureContent();
+            return _items[index];
+        }
         set
         {
             ArgumentOutOfRangeException.ThrowIfNegative(index);
@@ -70,7 +84,14 @@ public partial class TextElementCollection<TextElementType> : IList<TextElementT
 
     bool ICollection.IsSynchronized => true;
 
-    object ICollection.SyncRoot => ((ICollection)_collection).SyncRoot;
+    object ICollection.SyncRoot
+    {
+        get
+        {
+            EnsureContent();
+            return ((ICollection)_collection).SyncRoot;
+        }
+    }
 
     object? IList.this[int index]
     {
@@ -80,29 +101,58 @@ public partial class TextElementCollection<TextElementType> : IList<TextElementT
 
     /// <summary>Appends an element.</summary>
     /// <param name="item">The element to append.</param>
-    public void Add(TextElementType item) => InsertItem(Count, item);
+    public void Add(TextElementType item)
+    {
+        ArgumentNullException.ThrowIfNull(item);
+        InsertItem(Count, item);
+    }
 
     /// <summary>Removes all elements.</summary>
-    public void Clear() => ClearItems();
+    public void Clear()
+    {
+        EnsureContent();
+        ClearItems();
+    }
 
     /// <summary>Determines whether an element is present.</summary>
     /// <param name="item">The element to find.</param>
     /// <returns>Whether the element is present.</returns>
-    public bool Contains(TextElementType item) => _items.Contains(item);
+    public bool Contains(TextElementType item)
+    {
+        if (item is null)
+        {
+            return false;
+        }
+
+        EnsureContent();
+        return _items.Contains(item);
+    }
 
     /// <summary>Copies the elements to an array.</summary>
     /// <param name="array">The destination array.</param>
     /// <param name="arrayIndex">The destination index.</param>
-    public void CopyTo(TextElementType[] array, int arrayIndex) => _items.CopyTo(array, arrayIndex);
+    public void CopyTo(TextElementType[] array, int arrayIndex)
+    {
+        EnsureContent();
+        _items.CopyTo(array, arrayIndex);
+    }
 
     /// <summary>Returns an enumerator over the elements.</summary>
     /// <returns>An enumerator.</returns>
-    public IEnumerator<TextElementType> GetEnumerator() => _items.GetEnumerator();
+    public IEnumerator<TextElementType> GetEnumerator()
+    {
+        EnsureContent();
+        return _items.GetEnumerator();
+    }
 
     /// <summary>Finds the index of an element.</summary>
     /// <param name="item">The element to find.</param>
     /// <returns>The index, or minus one when absent.</returns>
-    public int IndexOf(TextElementType item) => _items.IndexOf(item);
+    public int IndexOf(TextElementType item)
+    {
+        EnsureContent();
+        return _items.IndexOf(item);
+    }
 
     /// <summary>Inserts an element at an index.</summary>
     /// <param name="index">The insertion index.</param>
@@ -119,6 +169,11 @@ public partial class TextElementCollection<TextElementType> : IList<TextElementT
     /// <returns>Whether the element was removed.</returns>
     public bool Remove(TextElementType item)
     {
+        if (item is null || (_owner is TextBlock && !ReferenceEquals(item.Parent, _owner)))
+        {
+            return false;
+        }
+
         var index = IndexOf(item);
         if (index < 0)
         {
@@ -140,11 +195,24 @@ public partial class TextElementCollection<TextElementType> : IList<TextElementT
 
     IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
 
-    void ICollection.CopyTo(Array array, int index) => ((ICollection)_collection).CopyTo(array, index);
+    void ICollection.CopyTo(Array array, int index)
+    {
+        EnsureContent();
+        ((ICollection)_collection).CopyTo(array, index);
+    }
 
     bool IList.Contains(object? value) => value is TextElementType item && Contains(item);
 
-    int IList.IndexOf(object? value) => value is TextElementType item ? IndexOf(item) : -1;
+    int IList.IndexOf(object? value)
+    {
+        if (value is null)
+        {
+            return -1;
+        }
+
+        EnsureContent();
+        return value is TextElementType item ? _items.IndexOf(item) : -1;
+    }
 
     void IList.Insert(int index, object? value) => Insert(index, CastValue(value));
 
@@ -172,6 +240,7 @@ public partial class TextElementCollection<TextElementType> : IList<TextElementT
     {
         ArgumentNullException.ThrowIfNull(range);
         var enumerator = range.GetEnumerator() ?? throw new ArgumentException("The range did not provide an enumerator.", nameof(range));
+        EnsureContent();
         var document = (_owner as TextElement)?.RootDocument;
         document?.BeginMutation();
         try
@@ -199,6 +268,11 @@ public partial class TextElementCollection<TextElementType> : IList<TextElementT
     {
         ArgumentNullException.ThrowIfNull(nextSibling);
         ArgumentNullException.ThrowIfNull(newItem);
+        if (_owner is TextBlock && !ReferenceEquals(nextSibling.Parent, _owner))
+        {
+            throw new InvalidOperationException(ForeignSiblingMessage);
+        }
+
         var index = Find(nextSibling);
         EnsureUnownedInsertion(newItem);
         Insert(index, newItem);
@@ -211,6 +285,11 @@ public partial class TextElementCollection<TextElementType> : IList<TextElementT
     {
         ArgumentNullException.ThrowIfNull(previousSibling);
         ArgumentNullException.ThrowIfNull(newItem);
+        if (_owner is TextBlock && !ReferenceEquals(previousSibling.Parent, _owner))
+        {
+            throw new InvalidOperationException(ForeignSiblingMessage);
+        }
+
         var index = Find(previousSibling);
         EnsureUnownedInsertion(newItem);
         Insert(index + 1, newItem);
@@ -236,6 +315,36 @@ public partial class TextElementCollection<TextElementType> : IList<TextElementT
 
         Add(item);
         return IndexOf(item);
+    }
+
+    /// <summary>Captures physical children without observing the public content model.</summary>
+    /// <returns>The current physical children.</returns>
+    internal TextElementType[] SnapshotItems()
+    {
+        var children = new TextElementType[_items.Count];
+        _items.CopyTo(children, 0);
+        return children;
+    }
+
+    /// <summary>Adds generated simple content without observing the public collection.</summary>
+    /// <param name="item">The generated child.</param>
+    internal void AddSimpleItem(TextElementType item)
+    {
+        _items.Add(item);
+        item.SetContainerParentWithoutNotification(_owner);
+        item.PublishParentChange();
+    }
+
+    /// <summary>Detaches generated simple content without observing the public collection.</summary>
+    internal void ClearSimpleItems()
+    {
+        var children = SnapshotItems();
+        _items.Clear();
+        foreach (var item in children)
+        {
+            item.SetContainerParentWithoutNotification(null);
+            item.PublishParentChange();
+        }
     }
 
     /// <summary>Inserts an element and publishes its ownership change.</summary>
@@ -377,6 +486,12 @@ public partial class TextElementCollection<TextElementType> : IList<TextElementT
         throw new ArgumentException("The new element already belongs to a tree.");
     }
 
+    /// <summary>Materializes the owner's externally observable inline model.</summary>
+    private void EnsureContent()
+    {
+        (_owner as TextBlock)?.EnsureComplexInlineContent();
+    }
+
     /// <summary>Publishes the captured document mutation and discards callback snapshots.</summary>
     /// <param name="document">The document owning the collection before mutation.</param>
     private void FinishChange(FlowDocument? document)
@@ -404,7 +519,7 @@ public partial class TextElementCollection<TextElementType> : IList<TextElementT
     private int Find(TextElementType item)
     {
         var index = IndexOf(item);
-        return index < 0 ? throw new InvalidOperationException("The sibling belongs to another collection.") : index;
+        return index < 0 ? throw new InvalidOperationException(ForeignSiblingMessage) : index;
     }
 
     /// <summary>Provides Validate.</summary>

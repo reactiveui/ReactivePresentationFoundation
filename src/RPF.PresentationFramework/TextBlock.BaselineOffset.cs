@@ -60,6 +60,7 @@ public partial class TextBlock
     /// <returns>The current measured text extent.</returns>
     private Size MeasureInlineContent(Size availableSize)
     {
+        _inlineTextProjectionActive = true;
         _inlineMeasureConstraint = availableSize;
         _inlineMeasurementDepth++;
         try

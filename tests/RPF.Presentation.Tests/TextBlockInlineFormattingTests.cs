@@ -55,7 +55,7 @@ public sealed partial class TextBlockInlineFormattingTests
         target.Inlines.Add(span);
         Layout(target);
         var commands = Draw(target);
-        await Assert.That(target.Text).IsEqualTo("ABC");
+        await Assert.That(target.Text).IsEqualTo(string.Empty);
         await Assert.That(target.DesiredSize.Width).IsEqualTo(ExpectedWidth);
         await Assert.That(commands.Count).IsEqualTo(CommandCount);
         await Assert.That(commands[0].Text.Text).IsEqualTo("A");
