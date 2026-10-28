@@ -271,11 +271,11 @@
         "schema/browser-base-api.cs.template"
       ],
       "lastCheckpoint": {
-        "commit": "62f46cc3e0d22fe942430de0d5d9fd3de0920ec2",
-        "summary": "Preserve pending view and currency when capability callback removes an earlier source item.",
-        "tests": "Strict Release net10/net11 zero warnings/errors; TUnit pending 438/438 and TextBlock 846/846 each. Native WPF removal fixture 18/18 each. Full suite 7287 passed, one native-dialog skip and one Windows symbolic-link privilege failure per framework. MTP coverage inspected; partial branches remain.",
-        "nextActions": "Implement WPF independent layout validity and parent propagation from C:/Temp/rpf-layout-invalidation472, broaden TextBlock render and transaction callback behavior and grouped refresh shaping/configuration coverage, then remaining WPF API parity. Do not infer complete WPF or AOT parity.",
-        "recordedUtc": "2026-10-28T04:41:20.7634490\u002B00:00",
+        "commit": "f0e7b26c3ec24a16eb7ce0df9fd3bbd028e28595",
+        "summary": "Add native Paragraph.ShouldSerializeInlines API and serialization behavior.",
+        "tests": "Strict Release net10/net11 build zero warnings/errors; TUnit paragraph/TextBlock 866/866 each including 20 native WPF reflection, context and cross-thread cases, native 20/20 each. MTP shows no missed coverage for Paragraph.Serialization.cs. Prior full suite 7287 passed, one native-dialog skip and one Windows symbolic-link privilege failure per framework.",
+        "nextActions": "Finish WPF independent layout validity and parent propagation from C:/Temp/rpf-layout-invalidation472, preserve native dirty TextBlock drawing snapshot behavior, broaden transaction callbacks and grouped refresh shaping/configuration, then remaining WPF API parity. Do not infer complete WPF or AOT parity.",
+        "recordedUtc": "2026-10-28T04:50:11.8687584\u002B00:00",
         "owner": "codex-live346-20261027"
       }
     },
