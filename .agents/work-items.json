@@ -205,11 +205,11 @@
     "completed": {},
     "checkpoints": {
       "github-central-task-locking": {
-        "commit": "b92b4e1d156cd02066ee785b73da4cd2c18260ea",
-        "summary": "Implemented explicit GitHub queue transition preparation, publication verification, cross-clone lease coordination and legacy history reconciliation.",
-        "tests": "TUnit AgentWorkTests: Windows net10 and net11 29/29 each, zero failed or skipped; Fedora WSL net10 and net11 29/29 each, zero failed or skipped. Windows builds zero warnings/errors. Mtpunittestmcp Cobertura inspected. Local tests only.",
-        "nextActions": "Repair and verify file-based CLI checkpoint serialization, then coordinate stop, upgrade and legacy claim reconciliation across all active clones. Validate operational adoption and signed manual publication; preserve clock-skew, late-publication and non-fencing limitations. Continue WPF parity and the separate BringIntoView draft under its published claim.",
-        "recordedUtc": "2026-10-28T21:19:42.7206154\u002B00:00",
+        "commit": "89b83cd2c59cfc8ec85c2ea4e63b983cd2dbb7c4",
+        "summary": "Fixed reflection-disabled file CLI JSON proposal serialization and documented exact-byte signed publication.",
+        "tests": "TUnit AgentWorkTests: Windows net10 and net11 30/30 each; Fedora WSL net10 and net11 30/30 each; zero failures or skips. Windows builds zero warnings/errors; actual file-based CLI reflection-disabled standalone regression passed. Mtpunittestmcp Cobertura inspected. No GitHub Actions used.",
+        "nextActions": "Coordinate stop, upgrade and legacy claim reconciliation across all active clones before relying on the protocol. Validate adoption by real agents; preserve clock-skew, late-publication and non-fencing limitations. Continue WPF parity under GitHub-published claims; D-Bus dependency update is separately claimed.",
+        "recordedUtc": "2026-10-28T21:33:51.6034275\u002B00:00",
         "owner": "codex-github-locking-20261028"
       }
     },
@@ -234,6 +234,13 @@
         "command": "claim",
         "baseCommit": "9d51a7d076dff916bcf6a9db41d42bf2b9839d85",
         "validUntilUtc": "2026-10-28T21:59:51.1129829\u002B00:00"
+      },
+      "bcd5fc7990e44550983b0362b5212a5f": {
+        "id": "github-central-task-locking",
+        "owner": "codex-github-locking-20261028",
+        "command": "checkpoint",
+        "baseCommit": "89b83cd2c59cfc8ec85c2ea4e63b983cd2dbb7c4",
+        "validUntilUtc": "2026-10-28T21:55:37.9762353\u002B00:00"
       }
     }
   },
@@ -295,11 +302,11 @@
         ]
       },
       "lastCheckpoint": {
-        "commit": "b92b4e1d156cd02066ee785b73da4cd2c18260ea",
-        "summary": "Implemented explicit GitHub queue transition preparation, publication verification, cross-clone lease coordination and legacy history reconciliation.",
-        "tests": "TUnit AgentWorkTests: Windows net10 and net11 29/29 each, zero failed or skipped; Fedora WSL net10 and net11 29/29 each, zero failed or skipped. Windows builds zero warnings/errors. Mtpunittestmcp Cobertura inspected. Local tests only.",
-        "nextActions": "Repair and verify file-based CLI checkpoint serialization, then coordinate stop, upgrade and legacy claim reconciliation across all active clones. Validate operational adoption and signed manual publication; preserve clock-skew, late-publication and non-fencing limitations. Continue WPF parity and the separate BringIntoView draft under its published claim.",
-        "recordedUtc": "2026-10-28T21:19:42.7206154\u002B00:00",
+        "commit": "89b83cd2c59cfc8ec85c2ea4e63b983cd2dbb7c4",
+        "summary": "Fixed reflection-disabled file CLI JSON proposal serialization and documented exact-byte signed publication.",
+        "tests": "TUnit AgentWorkTests: Windows net10 and net11 30/30 each; Fedora WSL net10 and net11 30/30 each; zero failures or skips. Windows builds zero warnings/errors; actual file-based CLI reflection-disabled standalone regression passed. Mtpunittestmcp Cobertura inspected. No GitHub Actions used.",
+        "nextActions": "Coordinate stop, upgrade and legacy claim reconciliation across all active clones before relying on the protocol. Validate adoption by real agents; preserve clock-skew, late-publication and non-fencing limitations. Continue WPF parity under GitHub-published claims; D-Bus dependency update is separately claimed.",
+        "recordedUtc": "2026-10-28T21:33:51.6034275\u002B00:00",
         "owner": "codex-github-locking-20261028"
       }
     },
