@@ -1351,7 +1351,8 @@
       "dependsOn": [],
       "scopes": [
         "src/RPF.PresentationFramework/Documents/TextElementCollection.cs",
-        "tests/RPF.Presentation.Tests/TextBlockInlineParentPublicationParity"
+        "tests/RPF.Presentation.Tests/TextBlockInlineParentPublicationParity",
+        "src/RPF.PresentationFramework/Documents/TextElement.cs"
       ],
       "acceptanceCriteria": [
         "Characterize and match native WPF physical insertion and logical-parent publication order for plain TextBlock Run and Span additions, including callbacks, failure state and reentry.",
