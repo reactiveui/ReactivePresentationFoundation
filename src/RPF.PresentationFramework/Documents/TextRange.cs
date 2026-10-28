@@ -12,6 +12,9 @@ public partial class TextRange
     /// <summary>Stores typingFormatting.</summary>
     private readonly Dictionary<DependencyProperty, object?> _typingFormatting = [];
 
+    /// <summary>Whether this range belongs to an editor selection.</summary>
+    private readonly bool _isEditorSelection;
+
     /// <summary>Stores start.</summary>
     private TextPointer _start;
 
@@ -22,10 +25,20 @@ public partial class TextRange
     /// <param name = "position1">The position1 value.</param>
     /// <param name = "position2">The position2 value.</param>
     public TextRange(TextPointer position1, TextPointer position2)
+        : this(position1, position2, false)
+    {
+    }
+
+    /// <summary>Initializes a new instance of the <see cref="TextRange"/> class with editor-selection behavior.</summary>
+    /// <param name="position1">The first position.</param>
+    /// <param name="position2">The second position.</param>
+    /// <param name="isEditorSelection">Whether the range belongs to an editor selection.</param>
+    internal TextRange(TextPointer position1, TextPointer position2, bool isEditorSelection)
     {
         ArgumentNullException.ThrowIfNull(position1);
         ArgumentNullException.ThrowIfNull(position2);
         position1.EnsureSameDocument(position2);
+        _isEditorSelection = isEditorSelection;
         (_start, _end) = NormalizeEndpoints(position1, position2);
     }
 
@@ -106,20 +119,16 @@ public partial class TextRange
         ArgumentNullException.ThrowIfNull(formattingProperty);
         if (!TextElement.IsFormattingProperty(formattingProperty) && formattingProperty != Block.TextAlignmentProperty)
         {
-            throw new ArgumentException("The property is not supported text formatting.", nameof(formattingProperty));
+            throw IsEmpty && !_isEditorSelection
+                ? new ArgumentException("The property is not supported text formatting.")
+                : new ArgumentException("The property is not supported text formatting.", nameof(formattingProperty));
         }
 
         if (IsEmpty)
         {
-            var validation = new Run();
-            validation.SetValue(formattingProperty, value);
-            if (formattingProperty == Block.TextAlignmentProperty && Start.Paragraph is { } paragraph)
+            if (!ApplyCollapsedProperty(formattingProperty, value))
             {
-                paragraph.SetValue(formattingProperty, value);
-            }
-            else
-            {
-                _typingFormatting[formattingProperty] = value;
+                return;
             }
         }
         else
@@ -413,6 +422,31 @@ public partial class TextRange
         return result is null
             ? plainText.Substring(textStart, textEnd - textStart)
             : result.Append(plainText, pendingStart, textEnd - pendingStart).ToString();
+    }
+
+    /// <summary>Applies paragraph formatting or an editor typing override at a caret.</summary>
+    /// <param name="property">The formatting property.</param>
+    /// <param name="value">The proposed value.</param>
+    /// <returns>Whether to raise the editor's formatting notification.</returns>
+    private bool ApplyCollapsedProperty(DependencyProperty property, object? value)
+    {
+        if (!_isEditorSelection && property != Block.TextAlignmentProperty && !property.IsValidValue(value))
+        {
+            throw new ArgumentException("The value is not valid for this property.", nameof(value));
+        }
+
+        var validation = new Run();
+        validation.SetValue(property, value);
+        if (property == Block.TextAlignmentProperty && Start.Paragraph is { } paragraph)
+        {
+            paragraph.SetValue(property, value);
+        }
+        else if (_isEditorSelection || property == Block.TextAlignmentProperty)
+        {
+            _typingFormatting[property] = value;
+        }
+
+        return _isEditorSelection || property == Block.TextAlignmentProperty;
     }
 
     /// <summary>Provides ReadSelectedProperty.</summary>

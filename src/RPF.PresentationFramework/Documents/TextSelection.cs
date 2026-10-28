@@ -10,7 +10,7 @@ public sealed class TextSelection : TextRange
     /// <param name = "position1">The position1 value.</param>
     /// <param name = "position2">The position2 value.</param>
     public TextSelection(TextPointer position1, TextPointer position2)
-        : base(position1, position2)
+        : base(position1, position2, true)
     {
     }
 }
