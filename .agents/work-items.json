@@ -278,11 +278,11 @@
         "schema/browser-base-api.cs.template"
       ],
       "lastCheckpoint": {
-        "commit": "58bf4773bf4948254d5d54586ab7e325335d2a0d",
-        "summary": "Match tested TextBlock simple content, observation transitions, first-measure text projection and layout invalidation.",
-        "tests": "Strict Release Presentation and Skia builds zero warnings/errors; identical native and RPF simple-content fixture 29/29 and projection activation fixture 29/29 per net10/net11; full Presentation 7788 pass, one symlink privilege failure and one native-dialog skip each; Skia 408/408 each. MTP simple fixture reports 47 missed lines and 5 partial branches in TextBlock.Inlines.cs.",
-        "nextActions": "Implement fresh TextBlock.Inlines views over shared physical content, IAddChild and ContentStart/ContentEnd; probe failure and reentrant transitions. Fix owned inline transfers and exception ordering; audit IList invalid arguments, shared SyncRoot, range reentrancy and sibling view enumeration. Implement RTL text and mirroring, document border/margin layout, pagination, floating layout and dictionary hyphenation. Probe queue throttling, visual bridge/island recovery and arrange-failure bounds; finish Panel/Border metadata and RichTextBox scheduling; audit WPF API and AOT parity.",
-        "recordedUtc": "2026-10-28T08:40:48.9134529\u002B00:00",
+        "commit": "8323e665b11543da64a4c400158112aaa355a01e",
+        "summary": "Implement native TextBlock IAddChild text, inline and UI child admission with reentrant text synchronization.",
+        "tests": "Strict Release Presentation and Skia builds zero warnings/errors; identical native/RPF AddChild fixture 13/13 per net10/net11; TextBlock suites 924/924 each; full Presentation 7801 pass, one symlink privilege failure and one native-dialog skip each; Skia 408/408 each. MTP AddChild fixture reports 15 missed lines and 13 partial branches in TextBlock.Inlines.cs.",
+        "nextActions": "Implement fresh TextBlock.Inlines views over shared physical content and ContentStart/ContentEnd; audit failure and reentrant transitions. Fix owned inline transfers and exception ordering, including IAddChild transfer fixture; audit IList invalid arguments, shared SyncRoot, range reentrancy and sibling view enumeration. Implement RTL text and mirroring, document border/margin layout, pagination, floating layout and dictionary hyphenation. Probe queue throttling, visual bridge/island recovery and arrange-failure bounds; finish Panel/Border metadata and RichTextBox scheduling; audit WPF API and AOT parity.",
+        "recordedUtc": "2026-10-28T08:52:14.1103977\u002B00:00",
         "owner": "codex-live346-20261027"
       }
     },
