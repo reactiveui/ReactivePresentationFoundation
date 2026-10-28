@@ -280,11 +280,13 @@ public sealed partial class BindingExpression : BindingExpressionBase
     public override void UpdateSource()
     {
         base.UpdateSource();
-        if (IsDetached || _updating || !WritesSource || !IsPriorityActive)
+        _isDirty = true;
+        if (IsDetached || _transferringTarget || !WritesSource || !IsPriorityActive)
         {
             return;
         }
 
+        var wasUpdating = _updating;
         _updating = true;
         try
         {
@@ -292,7 +294,7 @@ public sealed partial class BindingExpression : BindingExpressionBase
         }
         finally
         {
-            _updating = false;
+            _updating = wasUpdating;
         }
     }
 
@@ -880,7 +882,7 @@ public sealed partial class BindingExpression : BindingExpressionBase
     /// <param name="args">The args value.</param>
     private void TargetLostFocus(object? sender, RoutedEventArgs args)
     {
-        if (_trigger != UpdateSourceTrigger.LostFocus || IsDetached || !IsPriorityActive ||
+        if (_trigger != UpdateSourceTrigger.LostFocus || IsDetached || !_isDirty || !IsPriorityActive ||
             (BindingGroup is not null && ParentBinding.UpdateSourceTrigger == UpdateSourceTrigger.Default))
         {
             return;
