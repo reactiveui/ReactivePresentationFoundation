@@ -1,7 +1,6 @@
 {
   "version": 1,
   "nextReady": [
-    "window-collection-typed-copy-parity",
     "grid-definition-offset-parity",
     "dependency-property-metadata-validation-parity",
     "github-central-task-locking",
@@ -174,6 +173,15 @@
           "tests/RPF.Presentation.Tests/KeyboardFocusedParity"
         ],
         "tokenHash": "2307FD41A71BC99D2E6206470CCCD2C8B72A881E0D3B914BDE7FD7F003B01175"
+      },
+      "window-collection-typed-copy-parity": {
+        "owner": "codex-linux-windowcopy-20261029",
+        "expiresUtc": "2026-10-29T16:37:08.4861529\u002B00:00",
+        "scopes": [
+          "src/RPF.PresentationFramework/WindowCollection.cs",
+          "tests/RPF.Presentation.Tests/WindowCollectionCopyToParity"
+        ],
+        "tokenHash": "4541A954752373481B8DA8B5E259E0F605A2D865DB4DA5F338E0EE31614CB82A"
       }
     },
     "completed": {
@@ -4122,6 +4130,13 @@
         "command": "claim",
         "baseCommit": "1c14192cad2c9ae791641d39d9dfc30e20d4d1e6",
         "validUntilUtc": "2026-10-29T16:36:03.0180486\u002B00:00"
+      },
+      "d6b317d0b8a649c88377e0d01d7cb988": {
+        "id": "window-collection-typed-copy-parity",
+        "owner": "codex-linux-windowcopy-20261029",
+        "command": "claim",
+        "baseCommit": "fb4aab55d9625b571d09d9da89a6a2f4c196d140",
+        "validUntilUtc": "2026-10-29T16:37:08.4861529\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -4173,7 +4188,7 @@
     {
       "id": "window-collection-typed-copy-parity",
       "priority": 1,
-      "status": "ready",
+      "status": "in-progress",
       "title": "Match WPF WindowCollection typed CopyTo API",
       "source": "WPF WindowCollection exposes public CopyTo(Window[], int) alongside the ICollection copy contract.",
       "dependsOn": [],
@@ -4186,7 +4201,14 @@
         "Add Linux tests for API shape, empty and populated copies, argument failures and covariant arrays."
       ],
       "nextActions": "Compare non-generic ICollection CopyTo exception behavior separately and retain the existing public Array overload as an RPF extension.",
-      "claim": null
+      "claim": {
+        "owner": "codex-linux-windowcopy-20261029",
+        "expiresUtc": "2026-10-29T16:37:08.4861529\u002B00:00",
+        "scopes": [
+          "src/RPF.PresentationFramework/WindowCollection.cs",
+          "tests/RPF.Presentation.Tests/WindowCollectionCopyToParity"
+        ]
+      }
     },
     {
       "id": "metadata-concurrent-valid-owner-parity",
