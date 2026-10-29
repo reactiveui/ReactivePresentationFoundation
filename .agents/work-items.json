@@ -5011,6 +5011,25 @@
   },
   "items": [
     {
+      "id": "builtin-validation-rule-metadata-parity",
+      "priority": 2,
+      "status": "ready",
+      "title": "Match WPF built-in validation rule metadata",
+      "source": "WPF ExceptionValidationRule and NotifyDataErrorValidationRule expose nullable-oblivious Validate signatures without nullable attributes; RPF emits nullable metadata on both override types.",
+      "dependsOn": [],
+      "scopes": [
+        "src/RPF.PresentationFramework/Controls/ExceptionValidationRule.cs",
+        "src/RPF.PresentationFramework/Controls/NotifyDataErrorValidationRule.cs",
+        "tests/RPF.Presentation.Tests/BuiltinValidationRuleMetadataParity"
+      ],
+      "acceptanceCriteria": [
+        "Match WPF reference nullable metadata for both built-in Validate overrides while preserving default rule behavior.",
+        "Add C# metadata and behavior tests and run relevant Linux tests against the WPF reference metadata."
+      ],
+      "nextActions": "Claim before edits; compare PE type, method, return and parameter nullable attributes and rule defaults with WPF.",
+      "claim": null
+    },
+    {
       "id": "trigger-collection-mutation-parity",
       "priority": 1,
       "status": "in-progress",
