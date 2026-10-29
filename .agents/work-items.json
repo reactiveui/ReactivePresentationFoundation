@@ -45,7 +45,7 @@
       },
       "deferred-resource-dictionary-parity": {
         "owner": "codex-resource-deferred-20261029",
-        "expiresUtc": "2026-10-29T06:20:30.1447784\u002B00:00",
+        "expiresUtc": "2026-10-29T06:30:11.7430430\u002B00:00",
         "scopes": [
           "src/RPF.Baml/BamlDocumentReader",
           "src/RPF.Baml/BamlRecordType.cs",
@@ -2148,6 +2148,13 @@
         "command": "renew",
         "baseCommit": "39818980c6dfa000a438f7d37f9e339996fc0d96",
         "validUntilUtc": "2026-10-29T06:20:09.9203187\u002B00:00"
+      },
+      "f0b90e64ae3f4cf19c290382e9bc22da": {
+        "id": "deferred-resource-dictionary-parity",
+        "owner": "codex-resource-deferred-20261029",
+        "command": "renew",
+        "baseCommit": "a040e37ceec7c219d62234c3fa85131e34a6dff4",
+        "validUntilUtc": "2026-10-29T06:20:30.1447784\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -3593,7 +3600,7 @@
       "nextActions": "Published lazy compiled-resource implementation 95d5b39bf497ef27525679369b68b1d5cf0d8e18; checkpoint 2b8c13b98d73c50ba4f8bcc1cd60fc8196ba8bf5 records local Windows/Fedora net10/net11 tests. Complete native failure, recursion and merged-dictionary behavior; preserve the two failing uncommitted DynamicResource tests and coordinate property-system work with its active owners. Investigate hook caching, live Values, static-resource/key-element BAML headers, ambient services, assembly resolution and trimming/Native AOT before claiming parity.",
       "claim": {
         "owner": "codex-resource-deferred-20261029",
-        "expiresUtc": "2026-10-29T06:20:30.1447784\u002B00:00",
+        "expiresUtc": "2026-10-29T06:30:11.7430430\u002B00:00",
         "scopes": [
           "src/RPF.Baml/BamlDocumentReader",
           "src/RPF.Baml/BamlRecordType.cs",
