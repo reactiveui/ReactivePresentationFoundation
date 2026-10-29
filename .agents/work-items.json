@@ -4,7 +4,8 @@
     "github-central-task-locking",
     "freezable-frozen-current-binding",
     "framework-language-api-metadata",
-    "uielement-isvisible-parity"
+    "uielement-isvisible-parity",
+    "xaml-connection-state"
   ],
   "coordination": {
     "version": 1,
@@ -4258,6 +4259,23 @@
           "src/RPF.PresentationFramework/Markup/WpfXamlLoaderState.cs"
         ]
       }
+    },
+    {
+      "id": "xaml-connection-state",
+      "priority": 2,
+      "status": "ready",
+      "title": "Preserve XAML connection assignment state",
+      "source": "Native writer retains a ConnectionId assignment after connector callback or unboxing failures, avoiding duplicate callbacks on retry. Coordinate with active directive and member-state owners.",
+      "dependsOn": [],
+      "scopes": [
+        "src/RPF.System.Xaml/XamlObjectWriter.Frames.cs"
+      ],
+      "acceptanceCriteria": [
+        "Retain connection assignment state with native retry and duplicate semantics for successful and failed callbacks and conversion.",
+        "Verify native-backed TUnit cases locally on Windows and Linux net10.0 and net11.0 without GitHub Actions."
+      ],
+      "nextActions": "Claim the writer frame file before editing; coordinate state lifetime with the active directive and member-state owners and verify native failure cases.",
+      "claim": null
     }
   ]
 }
