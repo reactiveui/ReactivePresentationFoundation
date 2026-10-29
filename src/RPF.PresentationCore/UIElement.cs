@@ -555,7 +555,7 @@ public partial class UIElement : Media.Visual, IInputElement
         }
     }
 
-    /// <summary>Removes the last matching WPF-compatible routed-event delegate.</summary>
+    /// <summary>Removes a routed-event handler, matching the first equal registration for typed delegates.</summary>
     /// <param name="routedEvent">The routed event.</param>
     /// <param name="handler">The delegate to remove.</param>
     public void RemoveHandler(RoutedEvent routedEvent, Delegate handler)
@@ -733,7 +733,7 @@ public partial class UIElement : Media.Visual, IInputElement
         where TDelegate : Delegate
         => AddTypedHandler(routedEvent, handler, invoke, false);
 
-    /// <summary>Removes the last matching invocation sequence of a typed delegate.</summary>
+    /// <summary>Removes the first registration whose complete typed delegate matches.</summary>
     /// <param name="routedEvent">The routed event.</param>
     /// <param name="handler">The delegate to remove.</param>
     protected void RemoveTypedHandler(RoutedEvent routedEvent, Delegate handler)
@@ -747,30 +747,15 @@ public partial class UIElement : Media.Visual, IInputElement
             return;
         }
 
-        var entries = handler.GetInvocationList();
-        for (var start = registrations.Count - entries.Length; start >= 0; start--)
+        for (var index = 0; index < registrations.Count; index++)
         {
-            var match = true;
-            for (var offset = 0; offset < entries.Length; offset++)
-            {
-                if (registrations[start + offset].Handler != entries[offset])
-                {
-                    match = false;
-                    break;
-                }
-            }
-
-            if (!match)
+            if (registrations[index].Handler != handler)
             {
                 continue;
             }
 
-            for (var offset = 0; offset < entries.Length; offset++)
-            {
-                RemoveHandler(routedEvent, registrations[start + offset].Adapter);
-            }
-
-            registrations.RemoveRange(start, entries.Length);
+            RemoveHandler(routedEvent, registrations[index].Adapter);
+            registrations.RemoveAt(index);
             if (registrations.Count == 0)
             {
                 _ = _typedHandlers.Remove(routedEvent);
@@ -1109,7 +1094,7 @@ public partial class UIElement : Media.Visual, IInputElement
         failure?.Throw();
     }
 
-    /// <summary>Registers typed callbacks with their handled-event eligibility.</summary>
+    /// <summary>Registers a complete typed delegate with handled-event eligibility checked once for the registration.</summary>
     /// <typeparam name="TDelegate">The event delegate type.</typeparam>
     /// <param name="routedEvent">The routed event.</param>
     /// <param name="handler">The delegate to register.</param>
@@ -1125,16 +1110,12 @@ public partial class UIElement : Media.Visual, IInputElement
         ref var registrations = ref Runtime.InteropServices.CollectionsMarshal.GetValueRefOrAddDefault(_typedHandlers, routedEvent, out _);
         registrations ??= [];
 
-        foreach (var entry in handler.GetInvocationList())
-        {
-            var typed = (TDelegate)entry;
-            EventHandler<RoutedEventArgs> adapter = (sender, e) => invoke(typed, sender!, e);
-            registrations.Add(new(entry, adapter));
-            AddHandlerRegistration(routedEvent, adapter, handledEventsToo, entry);
-        }
+        EventHandler<RoutedEventArgs> adapter = (sender, e) => invoke(handler, sender!, e);
+        registrations.Add(new(handler, adapter));
+        AddHandlerRegistration(routedEvent, adapter, handledEventsToo, handler);
     }
 
-    /// <summary>Snapshots each invocation independently so handled eligibility can change between callbacks.</summary>
+    /// <summary>Snapshots compatibility callback entries, or a single adapter for a complete typed registration.</summary>
     /// <param name="routedEvent">The routed event.</param>
     /// <param name="handler">The callbacks to register.</param>
     /// <param name="handledEventsToo">Whether handled events are included.</param>
@@ -1268,8 +1249,8 @@ public partial class UIElement : Media.Visual, IInputElement
         failure?.Throw();
     }
 
-    /// <summary>Stores one delegate invocation and its routed-event adapter.</summary>
-    /// <param name="Handler">The original invocation.</param>
+    /// <summary>Stores one complete typed delegate registration and its routed-event adapter.</summary>
+    /// <param name="Handler">The original delegate, including its complete invocation list.</param>
     /// <param name="Adapter">The registered invocation adapter.</param>
     private sealed record TypedHandlerRegistration(Delegate Handler, EventHandler<RoutedEventArgs> Adapter);
 }

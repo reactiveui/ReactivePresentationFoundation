@@ -139,7 +139,7 @@ public sealed class UIElementIsVisibleParityRoutedHandlerTests
         element.RemoveHandler(TypedEvent, exact);
         var afterRemoval = new RecordingEventArgs();
         element.RaiseEvent(afterRemoval);
-        await Assert.That(string.Join(",", afterRemoval.Calls)).IsEqualTo(ExactAndFallbackCalls);
+        await Assert.That(string.Join(",", afterRemoval.Calls)).IsEqualTo("fallback,typed");
         element.RemoveHandler(TypedEvent, exact);
         await Assert.That(() => element.IsVisibleChanged -= null!).Throws<ArgumentNullException>();
         element.RemoveHandler(TypedEvent, fallback);
