@@ -139,6 +139,15 @@
           "tests/RPF.Presentation.Tests/XmlNamespaceMappingInitializationParity"
         ],
         "tokenHash": "A6F687C2FB8BFBF843E9BDFD72D4DA92D4476461EC08077A2635FCC4669AE180"
+      },
+      "request-navigate-null-event-parity": {
+        "owner": "codex-linux-navigation-20261029",
+        "expiresUtc": "2026-10-29T18:19:05.4008293\u002B00:00",
+        "scopes": [
+          "src/RPF.PresentationFramework/Documents/RequestNavigateEventArgs.cs",
+          "tests/RPF.Presentation.Tests/RequestNavigateNullRoutedEventParityTests.cs"
+        ],
+        "tokenHash": "8510A4A04DFEFC454DDF4353AECED61BEAB39C5927808971B1CDDAFC7B4D040B"
       }
     },
     "completed": {
@@ -4590,6 +4599,13 @@
         "command": "complete",
         "baseCommit": "5a11cf2e377ea60bd6e0bf8022956337a5f1b47a",
         "validUntilUtc": "2026-10-29T18:05:11.1260826\u002B00:00"
+      },
+      "09127920317146688c6a8000928b687a": {
+        "id": "request-navigate-null-event-parity",
+        "owner": "codex-linux-navigation-20261029",
+        "command": "claim",
+        "baseCommit": "620c21f76dc0cc1ec3fc2fa8e4848aae5164a0ae",
+        "validUntilUtc": "2026-10-29T18:19:05.4008293\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -4641,7 +4657,7 @@
     {
       "id": "request-navigate-null-event-parity",
       "priority": 1,
-      "status": "ready",
+      "status": "in-progress",
       "title": "Match WPF RequestNavigate null routed event dispatch",
       "source": "WPF RequestNavigateEventArgs.InvokeEventHandler rejects a null RoutedEvent before dispatching; RPF currently invokes the handler without that validation.",
       "dependsOn": [],
@@ -4654,7 +4670,14 @@
         "Add focused C# tests for null RoutedEvent with valid, null and wrong handlers and normal non-null dispatch; run Linux build and tests."
       ],
       "nextActions": "Claim before editing; verify WPF source and test null-event guard precedence.",
-      "claim": null
+      "claim": {
+        "owner": "codex-linux-navigation-20261029",
+        "expiresUtc": "2026-10-29T18:19:05.4008293\u002B00:00",
+        "scopes": [
+          "src/RPF.PresentationFramework/Documents/RequestNavigateEventArgs.cs",
+          "tests/RPF.Presentation.Tests/RequestNavigateNullRoutedEventParityTests.cs"
+        ]
+      }
     },
     {
       "id": "setter-validation-name-parity",
