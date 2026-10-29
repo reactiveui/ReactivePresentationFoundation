@@ -25,7 +25,7 @@
       },
       "textblock-inline-parent-publication": {
         "owner": "codex-inline-parent-resume-20261029",
-        "expiresUtc": "2026-10-29T03:24:00.1872537\u002B00:00",
+        "expiresUtc": "2026-10-29T03:33:43.6554985\u002B00:00",
         "scopes": [
           "src/RPF.PresentationFramework/Documents/TextElementCollection.cs",
           "tests/RPF.Presentation.Tests/TextBlockInlineParentPublicationParity",
@@ -1168,6 +1168,13 @@
         "command": "claim",
         "baseCommit": "e8c5b840c5b3f6b1db7f1b7437cf9399dfead0b9",
         "validUntilUtc": "2026-10-29T03:32:26.0767298\u002B00:00"
+      },
+      "2e74e77acecf4d878e4b5a4bc7a927c6": {
+        "id": "textblock-inline-parent-publication",
+        "owner": "codex-inline-parent-resume-20261029",
+        "command": "renew",
+        "baseCommit": "a10dd2f65fd6e083d5f0a8ec7fb82dedac671fe0",
+        "validUntilUtc": "2026-10-29T03:24:00.1872537\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -2381,7 +2388,7 @@
       ],
       "claim": {
         "owner": "codex-inline-parent-resume-20261029",
-        "expiresUtc": "2026-10-29T03:24:00.1872537\u002B00:00",
+        "expiresUtc": "2026-10-29T03:33:43.6554985\u002B00:00",
         "scopes": [
           "src/RPF.PresentationFramework/Documents/TextElementCollection.cs",
           "tests/RPF.Presentation.Tests/TextBlockInlineParentPublicationParity",
