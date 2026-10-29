@@ -4,7 +4,8 @@
     "github-central-task-locking",
     "binding-source-transfer-dirty-phases",
     "freezable-frozen-current-binding",
-    "framework-language-api-metadata"
+    "framework-language-api-metadata",
+    "dependency-property-recovery-publication"
   ],
   "coordination": {
     "version": 1,
@@ -1446,6 +1447,24 @@
           "src/RPF.PresentationFramework/Documents/TextElement.cs"
         ]
       }
+    },
+    {
+      "id": "dependency-property-recovery-publication",
+      "priority": 1,
+      "status": "ready",
+      "title": "Support native dependency-property recovery publication",
+      "source": "Native detached-inline recovery probes 2026-10-28",
+      "dependsOn": [],
+      "scopes": [
+        "src/RPF.WindowsBase/DependencyObject.cs",
+        "src/RPF.WindowsBase/DependencyObject.Publications.cs",
+        "tests/RPF.WindowsBase.Tests/DependencyPropertyRecoveryPublicationParity"
+      ],
+      "acceptanceCriteria": [
+        "Provide narrowly scoped internal publication and read support required for WPF-compatible transient recovery, preserving validation ordering, accepted values and ordinary property-system behavior.",
+        "Verify meaningful TUnit and native-backed cases locally on Windows and Linux; document performance and any remaining API differences."
+      ],
+      "claim": null
     }
   ]
 }
