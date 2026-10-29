@@ -413,6 +413,14 @@
         "nextActions": "Compare WPF lazily initialized RelativeSource singleton first-access and concurrency behavior with RPF eager singletons; investigate localization of WPF exception resources, add focused tests, and complete any remaining differences. Getter exception recovery failure is separately tracked under binding work.",
         "recordedUtc": "2026-10-29T13:23:23.8231847\u002B00:00",
         "owner": "codex-linux-relative-source-20261029"
+      },
+      "xaml-member-error-state": {
+        "commit": "9a84c2035512b3cd12091317db8dd1b84fe3332f",
+        "summary": "Preserve opened member state across construction and connector failures; reject unknown members and content before opening a member.",
+        "tests": "Fedora 45 XamlMemberErrorStateParityTests: net10.0 and net11.0 4 passed each, net10 repeated against 069313efc; XamlRootConnectionParityTests net10.0 11 passed. Native Windows runtime and deferred BAML not rerun for this change.",
+        "nextActions": "Verify the failure and recovery states against native WPF on Windows and exercise deferred BAML; investigate supplied-root initialization timing in the root-connection task.",
+        "recordedUtc": "2026-10-29T13:30:21.8452108\u002B00:00",
+        "owner": "codex-linux-xaml-member-7a927eb5f60c407aa92fb31bbe554333"
       }
     },
     "operations": {
@@ -4300,6 +4308,13 @@
         "command": "claim",
         "baseCommit": "069313efc9235fe44bb2d03be1ccb1b1c3b19d7d",
         "validUntilUtc": "2026-10-29T17:27:45.3808746\u002B00:00"
+      },
+      "496361c21b7b4301bcc4dbdffe8b5042": {
+        "id": "xaml-member-error-state",
+        "owner": "codex-linux-xaml-member-7a927eb5f60c407aa92fb31bbe554333",
+        "command": "checkpoint",
+        "baseCommit": "9a84c2035512b3cd12091317db8dd1b84fe3332f",
+        "validUntilUtc": "2026-10-29T16:51:30.7115430\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -6256,6 +6271,14 @@
           "src/RPF.System.Xaml/XamlObjectWriter.Nodes.cs",
           "tests/RPF.Presentation.Tests/XamlMemberErrorStateParityTests.cs"
         ]
+      },
+      "lastCheckpoint": {
+        "commit": "9a84c2035512b3cd12091317db8dd1b84fe3332f",
+        "summary": "Preserve opened member state across construction and connector failures; reject unknown members and content before opening a member.",
+        "tests": "Fedora 45 XamlMemberErrorStateParityTests: net10.0 and net11.0 4 passed each, net10 repeated against 069313efc; XamlRootConnectionParityTests net10.0 11 passed. Native Windows runtime and deferred BAML not rerun for this change.",
+        "nextActions": "Verify the failure and recovery states against native WPF on Windows and exercise deferred BAML; investigate supplied-root initialization timing in the root-connection task.",
+        "recordedUtc": "2026-10-29T13:30:21.8452108\u002B00:00",
+        "owner": "codex-linux-xaml-member-7a927eb5f60c407aa92fb31bbe554333"
       }
     },
     {
