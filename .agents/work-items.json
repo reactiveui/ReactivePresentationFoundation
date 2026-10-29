@@ -416,6 +416,14 @@
         "nextActions": "Match WPF KeyboardDevice ordering: publish both old and new focus properties before routed Lost/Got notifications while preserving RPF reentrant recovery; review detached focus eligibility, focus-within and content shared-event-store semantics against WPF and add regression tests.",
         "recordedUtc": "2026-10-29T12:59:31.6854534\u002B00:00",
         "owner": "codex-linux-keyboard-focused-20261029"
+      },
+      "relative-source-initialization-parity": {
+        "commit": "3b51d6e1c26ed2f086641aadaf9c9dcd185bc4de",
+        "summary": "Match WPF RelativeSource mode sentinel, constructor and setter validation order, incomplete ProvideValue, EndInit, and ancestor serialization predicates.",
+        "tests": "Linux Release net10.0 full Presentation.Tests build: 0 warnings/errors; RelativeSourceTests 15/15 and constructor/initialization harness 8/8 pass; broader RelativeSource filter 46/47, with GetterFailurePreservesOriginalAndWinnerSubscription already reproduced on clean upstream eb4117e88 (rpf-fce-baseline-binding.log). Tested on ea79930d47593ad688c2ee99a24535ec929e4c76 plus owned edits, published on non-overlapping parent f6ffb971fb49e01410d6d7ffb5f4b65ab02ddbd7. Native WPF not run.",
+        "nextActions": "Compare WPF lazily initialized RelativeSource singleton first-access and concurrency behavior with RPF eager singletons; investigate localization of WPF exception resources, add focused tests, and complete any remaining differences. Getter exception recovery failure is separately tracked under binding work.",
+        "recordedUtc": "2026-10-29T13:23:23.8231847\u002B00:00",
+        "owner": "codex-linux-relative-source-20261029"
       }
     },
     "operations": {
@@ -4261,6 +4269,13 @@
         "command": "claim",
         "baseCommit": "0d5dc9795464fbe02fa29429e3547907aefe5ed8",
         "validUntilUtc": "2026-10-29T17:14:06.8688676\u002B00:00"
+      },
+      "8b1e887d27da433fa5cf2761d73b5d09": {
+        "id": "relative-source-initialization-parity",
+        "owner": "codex-linux-relative-source-20261029",
+        "command": "checkpoint",
+        "baseCommit": "3b51d6e1c26ed2f086641aadaf9c9dcd185bc4de",
+        "validUntilUtc": "2026-10-29T17:02:49.3823142\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -4360,6 +4375,14 @@
           "tests/RPF.Presentation.Tests/RelativeSourceTests.cs",
           "tests/RPF.Presentation.Tests/RelativeSourceInitializationParity"
         ]
+      },
+      "lastCheckpoint": {
+        "commit": "3b51d6e1c26ed2f086641aadaf9c9dcd185bc4de",
+        "summary": "Match WPF RelativeSource mode sentinel, constructor and setter validation order, incomplete ProvideValue, EndInit, and ancestor serialization predicates.",
+        "tests": "Linux Release net10.0 full Presentation.Tests build: 0 warnings/errors; RelativeSourceTests 15/15 and constructor/initialization harness 8/8 pass; broader RelativeSource filter 46/47, with GetterFailurePreservesOriginalAndWinnerSubscription already reproduced on clean upstream eb4117e88 (rpf-fce-baseline-binding.log). Tested on ea79930d47593ad688c2ee99a24535ec929e4c76 plus owned edits, published on non-overlapping parent f6ffb971fb49e01410d6d7ffb5f4b65ab02ddbd7. Native WPF not run.",
+        "nextActions": "Compare WPF lazily initialized RelativeSource singleton first-access and concurrency behavior with RPF eager singletons; investigate localization of WPF exception resources, add focused tests, and complete any remaining differences. Getter exception recovery failure is separately tracked under binding work.",
+        "recordedUtc": "2026-10-29T13:23:23.8231847\u002B00:00",
+        "owner": "codex-linux-relative-source-20261029"
       }
     },
     {
