@@ -6610,6 +6610,23 @@
         "recordedUtc": "2026-10-29T13:47:04.8381309\u002B00:00",
         "owner": "codex-keyboard-20261029-a4c53"
       }
+    },
+    {
+      "id": "xaml-supplied-base-uri-tests",
+      "priority": 2,
+      "status": "ready",
+      "title": "Match supplied-root base URI failure test timing",
+      "source": "WPF initializes a supplied root during WriteStartObject; a later x:Base directive applies its URI while the directive is completed, so URI callback failures arise there.",
+      "dependsOn": [],
+      "scopes": [
+        "tests/RPF.Presentation.Tests/XamlBaseDirectiveTests.cs"
+      ],
+      "acceptanceCriteria": [
+        "Update supplied-root URI failure tests to assert the native directive completion timing and preserve exception identity or wrapping.",
+        "Run the focused TUnit base directive cases on Fedora net10.0 and net11.0 and record native runtime limitations."
+      ],
+      "nextActions": "Claim the test file before editing and coordinate with the supplied-root writer initialization task.",
+      "claim": null
     }
   ]
 }
