@@ -129,15 +129,6 @@
         ],
         "tokenHash": "F33EF62EC6FC6932FDCEF927D4848DFF2498AACD0700968DD913BE2EC0C16944"
       },
-      "validationrule-bindinggroup-forwarding-parity": {
-        "owner": "codex-linux-validationrule-20261029",
-        "expiresUtc": "2026-10-29T17:42:01.0139996\u002B00:00",
-        "scopes": [
-          "src/RPF.PresentationFramework/Controls/ValidationRule.cs",
-          "tests/RPF.Presentation.Tests/ValidationRuleBindingGroupParity"
-        ],
-        "tokenHash": "7F78ACB7BE0348C07D5D4B7799E02A143592CFB4694B7B3BCD257270D23790A8"
-      },
       "setter-collection-wpf-parity": {
         "owner": "codex-setter-collection-20261029",
         "expiresUtc": "2026-10-29T17:48:57.8210559\u002B00:00",
@@ -279,6 +270,13 @@
         "tests": "Linux net10.0 Release strict PresentationFramework and Presentation test assembly builds passed with zero warnings/errors. TUnit --treenode-filter targeted TriggerCollectionIsSealedParityTests 5/5, StyleSealingTests 12/12, TriggerTests 10/10 passed. Tested baseline de4551f96688a24c545ae65fdee1564ab4062ba5 plus published files; intervening selector metadata and queue changes are disjoint. WPF source compared; native WPF and Native AOT not executed.",
         "completedUtc": "2026-10-29T13:44:18.3179966\u002B00:00",
         "owner": "codex-trigger-issealed-20261029"
+      },
+      "validationrule-bindinggroup-forwarding-parity": {
+        "commit": "843a5de989b03240008f781cc3bb396634767693",
+        "summary": "Forward BindingGroup to the two-argument validation rule at every stage and match WPF Validate nullable-oblivious signatures.",
+        "tests": "Linux Release net10.0 Presentation.Tests build: 0 warnings/errors; ValidationRuleBindingGroupParityTests 11/11, BindingGroupTests 7/7 and BindingValidationTests 48/48 pass. Compared Validate type/method/return/parameter metadata against official WPF 10.0.13 reference; nullable attributes absent on both. Tested on 79f22c5a0f2c1af20d01fb0d79bb4fb339461132 plus owned edits; published on non-overlapping parent 23dd1d2ad3e8d35456d8997ab521206a6ed2648f. Native WPF runtime was not run.",
+        "completedUtc": "2026-10-29T14:00:02.3788084\u002B00:00",
+        "owner": "codex-linux-validationrule-20261029"
       }
     },
     "checkpoints": {
@@ -4511,6 +4509,13 @@
         "command": "release",
         "baseCommit": "7f3bfc2a18226ef94f2af79cd628a9414462c4a7",
         "validUntilUtc": "2026-10-29T17:47:45.3801209\u002B00:00"
+      },
+      "831ecf4d19df4c829e2eac068f5a96e4": {
+        "id": "validationrule-bindinggroup-forwarding-parity",
+        "owner": "codex-linux-validationrule-20261029",
+        "command": "complete",
+        "baseCommit": "843a5de989b03240008f781cc3bb396634767693",
+        "validUntilUtc": "2026-10-29T17:42:01.0139996\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -4587,7 +4592,7 @@
     {
       "id": "validationrule-bindinggroup-forwarding-parity",
       "priority": 2,
-      "status": "in-progress",
+      "status": "complete",
       "title": "Match WPF ValidationRule BindingGroup forwarding",
       "source": "WPF ValidationRule always passes the BindingGroup to the two-argument Validate overload independent of validation step; RPF incorrectly passes the proposed value for early steps, and its Validate reference parameters carry nullable annotations absent in WPF.",
       "dependsOn": [],
@@ -4600,13 +4605,13 @@
         "Add C# direct and real BindingGroup validation tests covering stages, nulls, exceptions and metadata; run relevant Linux tests."
       ],
       "nextActions": "Claim before edits; compare WPF ValidationRule implementation and reference metadata, then test dispatch in actual group validation.",
-      "claim": {
-        "owner": "codex-linux-validationrule-20261029",
-        "expiresUtc": "2026-10-29T17:42:01.0139996\u002B00:00",
-        "scopes": [
-          "src/RPF.PresentationFramework/Controls/ValidationRule.cs",
-          "tests/RPF.Presentation.Tests/ValidationRuleBindingGroupParity"
-        ]
+      "claim": null,
+      "completion": {
+        "commit": "843a5de989b03240008f781cc3bb396634767693",
+        "summary": "Forward BindingGroup to the two-argument validation rule at every stage and match WPF Validate nullable-oblivious signatures.",
+        "tests": "Linux Release net10.0 Presentation.Tests build: 0 warnings/errors; ValidationRuleBindingGroupParityTests 11/11, BindingGroupTests 7/7 and BindingValidationTests 48/48 pass. Compared Validate type/method/return/parameter metadata against official WPF 10.0.13 reference; nullable attributes absent on both. Tested on 79f22c5a0f2c1af20d01fb0d79bb4fb339461132 plus owned edits; published on non-overlapping parent 23dd1d2ad3e8d35456d8997ab521206a6ed2648f. Native WPF runtime was not run.",
+        "completedUtc": "2026-10-29T14:00:02.3788084\u002B00:00",
+        "owner": "codex-linux-validationrule-20261029"
       }
     },
     {
