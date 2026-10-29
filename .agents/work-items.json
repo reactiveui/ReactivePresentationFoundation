@@ -1,9 +1,11 @@
 {
   "version": 1,
   "nextReady": [
+    "dependency-property-metadata-validation-parity",
     "github-central-task-locking",
     "binding-expression-status-api",
     "binding-source-transfer-dirty-phases",
+    "freezable-frozen-current-binding",
     "framework-language-api-metadata",
     "textblock-inline-parent-publication",
     "dependency-property-recovery-publication",
@@ -138,17 +140,6 @@
         ],
         "tokenHash": "F33EF62EC6FC6932FDCEF927D4848DFF2498AACD0700968DD913BE2EC0C16944"
       },
-      "sealed-metadata-override-parity": {
-        "owner": "codex-sealed-override-20261029-6b91",
-        "expiresUtc": "2026-10-29T16:13:32.0234982\u002B00:00",
-        "scopes": [
-          "src/RPF.WindowsBase/DependencyProperty.cs",
-          "src/RPF.WindowsBase/PropertyMetadata.cs",
-          "tests/RPF.WindowsBase.Tests/PropertyMetadataLifecycleTests.cs",
-          "tests/RPF.WindowsBase.Tests/SealedMetadataOverrideParity"
-        ],
-        "tokenHash": "E0B3DE50E7A607D920990D8B6A7B6B6CF20A3ED7F27422A8938A449594025920"
-      },
       "priority-binding-status-parity": {
         "owner": "codex-linux-priority-status-20261029",
         "expiresUtc": "2026-10-29T16:15:12.7956236\u002B00:00",
@@ -248,6 +239,13 @@
         "tests": "Linux x64 SDK 11.0.100-rc.3.26522.148: strict Release net10.0 PresentationCore and Presentation test project builds passed with 0 warnings and errors; focused TUnit CommandBindingSerializationParityTests 8 passed, 0 failed, 0 skipped. Test artifacts /workspace/scratch/rpf-serialize-artifacts and logs /workspace/scratch/rpf-serialize-tests-build.log and /workspace/scratch/rpf-serialize-tests-net10.log. Tests built against authority 78640b80f60b90dfc7b96afb0a7a0538291e0265 plus the identical three implementation files; ca226cebe subsequently added an unrelated keyboard-focus property before publication. WPF generated source verified; native Windows and net11 not tested; Mtpunittestmcp unavailable.",
         "completedUtc": "2026-10-29T11:58:22.4193747\u002B00:00",
         "owner": "codex-serialization-20261029-8d8e"
+      },
+      "sealed-metadata-override-parity": {
+        "commit": "db0cfd11b0220544c266d656a32ea69849aec4bd",
+        "summary": "Match WPF sealed metadata OverrideMetadata exception and validation order while preserving existing sealed setter behavior.",
+        "tests": "Linux x64 SDK 11.0.100-rc.3.26522.148: strict Release net10.0 WindowsBase test project build 0 warnings/errors; complete WindowsBase TUnit suite --maximum-parallel-tests 2 --report-trx passed 1367, failed 0, skipped 0. Logs /workspace/scratch/rpf-sealed-windowsbase-build2.log and /workspace/scratch/rpf-sealed-windowsbase-suite.log. Tested authority b99bbc5b68850386d078bed53fca1947f71729bf plus the identical four implementation files; 60673e3a0 subsequently changed unrelated FrameworkElement EndInit receiver initialization. WPF generated source and invariant resource verified; native Windows and net11 not tested; Mtpunittestmcp unavailable. A post-publication repeat build was intentionally canceled as redundant.",
+        "completedUtc": "2026-10-29T12:28:36.9367861\u002B00:00",
+        "owner": "codex-sealed-override-20261029-6b91"
       }
     },
     "checkpoints": {
@@ -4038,6 +4036,13 @@
         "command": "release",
         "baseCommit": "db0cfd11b0220544c266d656a32ea69849aec4bd",
         "validUntilUtc": "2026-10-29T16:23:56.6241311\u002B00:00"
+      },
+      "815e79288c5d40aeafa43a8394383cec": {
+        "id": "sealed-metadata-override-parity",
+        "owner": "codex-sealed-override-20261029-6b91",
+        "command": "complete",
+        "baseCommit": "ebb308b6524e6f63cc82fce446e2ced5780f1dcf",
+        "validUntilUtc": "2026-10-29T16:13:32.0234982\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -4120,7 +4125,7 @@
     {
       "id": "sealed-metadata-override-parity",
       "priority": 1,
-      "status": "in-progress",
+      "status": "complete",
       "title": "Match WPF sealed metadata override validation",
       "source": "Follow-up to dependency-property-metadata-validation-parity; preserve its checkpoint and remaining work.",
       "dependsOn": [],
@@ -4134,15 +4139,13 @@
         "Match WPF ArgumentException and validation ordering for sealed metadata supplied to writable and read-only OverrideMetadata, preserving applied state and existing metadata mutation behavior.",
         "Correct the existing lifecycle assertion and add meaningful TUnit coverage; verify the full WindowsBase suite on Linux and record exact results and limitations."
       ],
-      "claim": {
-        "owner": "codex-sealed-override-20261029-6b91",
-        "expiresUtc": "2026-10-29T16:13:32.0234982\u002B00:00",
-        "scopes": [
-          "src/RPF.WindowsBase/DependencyProperty.cs",
-          "src/RPF.WindowsBase/PropertyMetadata.cs",
-          "tests/RPF.WindowsBase.Tests/PropertyMetadataLifecycleTests.cs",
-          "tests/RPF.WindowsBase.Tests/SealedMetadataOverrideParity"
-        ]
+      "claim": null,
+      "completion": {
+        "commit": "db0cfd11b0220544c266d656a32ea69849aec4bd",
+        "summary": "Match WPF sealed metadata OverrideMetadata exception and validation order while preserving existing sealed setter behavior.",
+        "tests": "Linux x64 SDK 11.0.100-rc.3.26522.148: strict Release net10.0 WindowsBase test project build 0 warnings/errors; complete WindowsBase TUnit suite --maximum-parallel-tests 2 --report-trx passed 1367, failed 0, skipped 0. Logs /workspace/scratch/rpf-sealed-windowsbase-build2.log and /workspace/scratch/rpf-sealed-windowsbase-suite.log. Tested authority b99bbc5b68850386d078bed53fca1947f71729bf plus the identical four implementation files; 60673e3a0 subsequently changed unrelated FrameworkElement EndInit receiver initialization. WPF generated source and invariant resource verified; native Windows and net11 not tested; Mtpunittestmcp unavailable. A post-publication repeat build was intentionally canceled as redundant.",
+        "completedUtc": "2026-10-29T12:28:36.9367861\u002B00:00",
+        "owner": "codex-sealed-override-20261029-6b91"
       }
     },
     {
