@@ -123,7 +123,7 @@
       },
       "queue-history-scan-optimization": {
         "owner": "codex-queue-scan-20261029",
-        "expiresUtc": "2026-10-29T08:30:28.7927526\u002B00:00",
+        "expiresUtc": "2026-10-29T08:50:07.2175899\u002B00:00",
         "scopes": [
           "tools/RPF.BuildTools/AgentWorkRemoteGit.History.cs",
           "tests/RPF.Sdk.Tests/AgentWorkLegacyHistory"
@@ -3277,6 +3277,13 @@
         "command": "renew",
         "baseCommit": "f24bf6f1b2ddb912f4778d94c8570bab15501615",
         "validUntilUtc": "2026-10-29T08:26:29.3585450\u002B00:00"
+      },
+      "9b064566bc214ad0af57edb50667c366": {
+        "id": "queue-history-scan-optimization",
+        "owner": "codex-queue-scan-20261029",
+        "command": "renew",
+        "baseCommit": "00e5f086534bac65f20c7007abb4c44d9815b833",
+        "validUntilUtc": "2026-10-29T08:30:28.7927526\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -4924,7 +4931,7 @@
       "nextActions": "Claim these narrow history scopes before implementation; characterize per-candidate Git process counts, optimize bounded batch inspection and verify existing and new fail-closed cases without stale cross-command caches.",
       "claim": {
         "owner": "codex-queue-scan-20261029",
-        "expiresUtc": "2026-10-29T08:30:28.7927526\u002B00:00",
+        "expiresUtc": "2026-10-29T08:50:07.2175899\u002B00:00",
         "scopes": [
           "tools/RPF.BuildTools/AgentWorkRemoteGit.History.cs",
           "tests/RPF.Sdk.Tests/AgentWorkLegacyHistory"
