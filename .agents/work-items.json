@@ -37,7 +37,7 @@
       },
       "dependency-property-recovery-publication": {
         "owner": "codex-dp-recovery-20261029",
-        "expiresUtc": "2026-10-29T01:00:26.3089928\u002B00:00",
+        "expiresUtc": "2026-10-29T01:02:59.7802797\u002B00:00",
         "scopes": [
           "src/RPF.WindowsBase/DependencyObject.cs",
           "src/RPF.WindowsBase/DependencyObject.Publications.cs",
@@ -451,6 +451,13 @@
         "command": "renew",
         "baseCommit": "59351cf6b52b19bd3a757592c7571b1081f19bdd",
         "validUntilUtc": "2026-10-29T00:51:44.1076297\u002B00:00"
+      },
+      "97b2a0997e9843b3a4478d223e4d4768": {
+        "id": "dependency-property-recovery-publication",
+        "owner": "codex-dp-recovery-20261029",
+        "command": "renew",
+        "baseCommit": "5abeb92dc9f591db4729f964736e1e665ee6586a",
+        "validUntilUtc": "2026-10-29T01:00:26.3089928\u002B00:00"
       }
     }
   },
@@ -1595,7 +1602,7 @@
       ],
       "claim": {
         "owner": "codex-dp-recovery-20261029",
-        "expiresUtc": "2026-10-29T01:00:26.3089928\u002B00:00",
+        "expiresUtc": "2026-10-29T01:02:59.7802797\u002B00:00",
         "scopes": [
           "src/RPF.WindowsBase/DependencyObject.cs",
           "src/RPF.WindowsBase/DependencyObject.Publications.cs",
