@@ -552,6 +552,14 @@
         "nextActions": "Preserve existing keyboard-focused-readonly-parity next actions and checkpoints. Resolve keyboard observer exception ordering, including event subscription ordering and exception recovery. Continue the broader IsEnabled parity work: content logical/visual parent and descendant propagation, Hyperlink, UIElement3D, input and automation invalidation, native Windows WPF net10.0/net11.0, and trimming/native AOT validation. Do not claim complete WPF or native AOT parity from this phase.",
         "recordedUtc": "2026-10-29T14:45:51.3487454\u002B00:00",
         "owner": "codex-content-enabled-20261029-152cf574750e"
+      },
+      "xml-namespace-mapping-clear-parity": {
+        "commit": "1a07afab3ac53fa41ffc15b18fa255678905d2a0",
+        "summary": "Match WPF fixed Count/CopyTo snapshot before removing XML namespace mappings, including mismatch and failure ordering.",
+        "tests": "Linux Release net10.0 PresentationFramework source build: 0 warnings/errors; analyzer-equipped focused harness (StyleSharp, PerformanceSharp, SecuritySharp, Roslynator) builds clean and 8/8 new Clear and existing XmlNamespaceMapping initialization tests pass. Full Presentation.Tests project was not run because concurrent test builds were constrained by memory. WPF source reviewed; native WPF runtime not run. Tested on fa902c0967370fb6141d6575499157f527a7f3ad plus owned changes; published on non-overlapping parent 7945780aa2518d8d2bb92f63e1f10009d4f325bf.",
+        "nextActions": "Run full Linux Presentation.Tests build and targeted collection tests when memory capacity is available; verify remaining collection parity and native WPF behavior before completion.",
+        "recordedUtc": "2026-10-29T14:47:45.1620486\u002B00:00",
+        "owner": "codex-linux-xmlclear-20261029"
       }
     },
     "operations": {
@@ -4810,6 +4818,13 @@
         "command": "claim",
         "baseCommit": "1ab5199a1305b28265dad9eaa7366f5602b77b8d",
         "validUntilUtc": "2026-10-29T18:47:32.0511197\u002B00:00"
+      },
+      "afce1d381f2f47c4a04360b1bf8e71fa": {
+        "id": "xml-namespace-mapping-clear-parity",
+        "owner": "codex-linux-xmlclear-20261029",
+        "command": "checkpoint",
+        "baseCommit": "29249b2f49be51ce80554b42f83dd86db5b5b617",
+        "validUntilUtc": "2026-10-29T18:26:55.8900517\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -4941,6 +4956,14 @@
           "src/RPF.PresentationFramework/Data/XmlNamespaceMappingCollection.cs",
           "tests/RPF.Presentation.Tests/XmlNamespaceMappingCollectionClearParity"
         ]
+      },
+      "lastCheckpoint": {
+        "commit": "1a07afab3ac53fa41ffc15b18fa255678905d2a0",
+        "summary": "Match WPF fixed Count/CopyTo snapshot before removing XML namespace mappings, including mismatch and failure ordering.",
+        "tests": "Linux Release net10.0 PresentationFramework source build: 0 warnings/errors; analyzer-equipped focused harness (StyleSharp, PerformanceSharp, SecuritySharp, Roslynator) builds clean and 8/8 new Clear and existing XmlNamespaceMapping initialization tests pass. Full Presentation.Tests project was not run because concurrent test builds were constrained by memory. WPF source reviewed; native WPF runtime not run. Tested on fa902c0967370fb6141d6575499157f527a7f3ad plus owned changes; published on non-overlapping parent 7945780aa2518d8d2bb92f63e1f10009d4f325bf.",
+        "nextActions": "Run full Linux Presentation.Tests build and targeted collection tests when memory capacity is available; verify remaining collection parity and native WPF behavior before completion.",
+        "recordedUtc": "2026-10-29T14:47:45.1620486\u002B00:00",
+        "owner": "codex-linux-xmlclear-20261029"
       }
     },
     {
