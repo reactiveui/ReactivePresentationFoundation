@@ -1,7 +1,6 @@
 {
   "version": 1,
   "nextReady": [
-    "central-package-sdk-authority",
     "github-central-task-locking",
     "binding-expression-status-api",
     "binding-source-transfer-dirty-phases",
@@ -166,6 +165,17 @@
           "tests/RPF.Presentation.Tests/FrameworkInitializationTests.cs"
         ],
         "tokenHash": "CEE5D29762DDAD686127818787B86548C0C6D2CFCF3F9CD78E4DBFF8B2F4F362"
+      },
+      "central-package-sdk-authority": {
+        "owner": "codex-cpm-sdk-a8b83d262a2943eeb0f4486f5f63e435",
+        "expiresUtc": "2026-10-29T13:44:36.2960026\u002B00:00",
+        "scopes": [
+          "src/RPF.Sdk/Sdk/Sdk.targets",
+          "tests/RPF.Sdk.Tests/SdkTests",
+          "tools/Build.cs",
+          "samples/Directory.Build.props"
+        ],
+        "tokenHash": "91D7F0C420189ABB271E755B4C61863393B8D91BA327515B7E3A6C91B67D3508"
       }
     },
     "completed": {
@@ -3500,6 +3510,13 @@
         "command": "claim",
         "baseCommit": "6ac56c026aff48bd4deda7d88c3b761eccb94915",
         "validUntilUtc": "2026-10-29T13:43:42.7873359\u002B00:00"
+      },
+      "1e7bec72882d40b8894d67d31e16f96a": {
+        "id": "central-package-sdk-authority",
+        "owner": "codex-cpm-sdk-a8b83d262a2943eeb0f4486f5f63e435",
+        "command": "claim",
+        "baseCommit": "07bdbb78c059a2e959532c0f43ceb82ebee6c664",
+        "validUntilUtc": "2026-10-29T13:44:36.2960026\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -3551,16 +3568,30 @@
     {
       "id": "central-package-sdk-authority",
       "priority": 1,
-      "status": "ready",
+      "status": "in-progress",
       "title": "Honor central versions in RPF SDK and generated samples",
       "source": "User request 2026-10-29",
       "dependsOn": [],
-      "scopes": ["src/RPF.Sdk/Sdk/Sdk.targets", "tests/RPF.Sdk.Tests/SdkTests", "tools/Build.cs", "samples/Directory.Build.props"],
+      "scopes": [
+        "src/RPF.Sdk/Sdk/Sdk.targets",
+        "tests/RPF.Sdk.Tests/SdkTests",
+        "tools/Build.cs",
+        "samples/Directory.Build.props"
+      ],
       "acceptanceCriteria": [
         "In-repository SDK consumers honor shared root package versions without package version overrides while external SDK consumer compatibility is retained.",
         "Relevant SDK behavior is verified with TUnit on local Windows and Linux."
       ],
-      "claim": null
+      "claim": {
+        "owner": "codex-cpm-sdk-a8b83d262a2943eeb0f4486f5f63e435",
+        "expiresUtc": "2026-10-29T13:44:36.2960026\u002B00:00",
+        "scopes": [
+          "src/RPF.Sdk/Sdk/Sdk.targets",
+          "tests/RPF.Sdk.Tests/SdkTests",
+          "tools/Build.cs",
+          "samples/Directory.Build.props"
+        ]
+      }
     },
     {
       "id": "central-package-management-consolidation",
