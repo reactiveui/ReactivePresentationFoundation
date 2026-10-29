@@ -27,7 +27,7 @@ public sealed class FreezableAssignedFallbackTests
     /// <summary>Stores a value that distinguishes an edited collection from an empty default.</summary>
     private const int EditedValue = 42;
 
-    /// <summary>Graph operations preserve promoted local values after the owner forgets its fallback cache.</summary>
+    /// <summary>Promoted values copy independently per property; freezing in place retains their shared identity.</summary>
     /// <param name="kind">The public graph operation.</param>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
@@ -59,7 +59,7 @@ public sealed class FreezableAssignedFallbackTests
         await Assert.That(promoted).IsTrue();
         await Assert.That(forgotten).IsTrue();
         await Assert.That(snapshot.Item1).IsTrue();
-        await Assert.That(snapshot.Item2).IsTrue();
+        await Assert.That(snapshot.Item2).IsEqualTo(kind == FreezeSource);
         await Assert.That(snapshot.Item3).IsEqualTo(kind == FreezeSource);
         await Assert.That(snapshot.Count).IsEqualTo(1);
         await Assert.That(snapshot.First).IsEqualTo(EditedValue);
@@ -69,7 +69,7 @@ public sealed class FreezableAssignedFallbackTests
         await Assert.That(RejectsFrozenEdit(child)).IsEqualTo(IsFrozenOperation(kind));
     }
 
-    /// <summary>Observed defaults remain defaults while their shared collection survives copying or freezing.</summary>
+    /// <summary>Observed defaults remain defaults and copy separately from assigned children; freezing in place retains identity.</summary>
     /// <param name="kind">The public graph operation.</param>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
@@ -97,7 +97,7 @@ public sealed class FreezableAssignedFallbackTests
             source.DefaultFactoryCalls);
         await Assert.That(snapshot.Item1).IsTrue();
         await Assert.That(snapshot.Item2).IsTrue();
-        await Assert.That(snapshot.Item3).IsTrue();
+        await Assert.That(snapshot.Item3).IsEqualTo(kind == FreezeSource);
         await Assert.That(snapshot.Item4).IsEqualTo(kind == FreezeSource);
         await Assert.That(snapshot.Count).IsEqualTo(0);
         await Assert.That(snapshot.Item6).IsEqualTo(IsFrozenOperation(kind));
@@ -283,7 +283,7 @@ public sealed class FreezableAssignedFallbackTests
             _default = null;
         }
 
-        /// <summary>Copies observed defaults through the same identity map as assigned properties.</summary>
+        /// <summary>Copies observed defaults independently of the copies made for assigned properties.</summary>
         /// <param name="source">The original owner.</param>
         /// <param name="kind">The copy variant.</param>
         private void CopyDefault(CollectionOwner source, string kind)

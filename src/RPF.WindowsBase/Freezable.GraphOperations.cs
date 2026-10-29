@@ -30,7 +30,7 @@ public abstract partial class Freezable
         FrozenCurrent,
     }
 
-    /// <summary>Copies a collection slot independently while retaining aliases and cycles within that copy.</summary>
+    /// <summary>Copies a collection slot independently while preserving references to active ancestors.</summary>
     /// <param name="useCurrentValue">Whether to copy current rather than base values.</param>
     /// <param name="freeze">Whether to share frozen descendants and freeze the result.</param>
     /// <returns>The copied collection item.</returns>
@@ -505,7 +505,7 @@ public abstract partial class Freezable
         }
     }
 
-    /// <summary>Preserves cycles and shared children through one source-to-clone identity map.</summary>
+    /// <summary>Copies each property occurrence while preserving references to active ancestors.</summary>
     /// <param name="kind">The requested clone variant.</param>
     private sealed class CloneSession(CloneKind kind)
     {
@@ -521,13 +521,22 @@ public abstract partial class Freezable
         /// <summary>Registers a target used by a directly invoked protected core hook.</summary>
         /// <param name="source">The source identity.</param>
         /// <param name="target">The target identity.</param>
-        internal void RegisterTarget(Freezable source, Freezable target) => _copies.Add(source, target);
+        internal void RegisterTarget(Freezable source, Freezable target)
+        {
+            _copies.Add(source, target);
+            _activeCopies.Add(source, target);
+        }
 
         /// <summary>Starts an independent item map while preserving back references to active ancestors.</summary>
         /// <param name="source">The collection item's source identity.</param>
         /// <returns>The copied or frozen reused item.</returns>
         internal Freezable CloneIndependentNode(Freezable source)
         {
+            if (source.IsFrozen && IsFrozenClone(Kind))
+            {
+                return source;
+            }
+
             var session = new CloneSession(Kind);
             foreach (var pair in _activeCopies)
             {
@@ -588,7 +597,8 @@ public abstract partial class Freezable
             // Cloning permits same-thread source edits from derived hooks. Only freezing
             // reserves the graph; read each value after preceding copy callbacks.
             var useCurrentValue = Kind is CloneKind.Current or CloneKind.FrozenCurrent;
-            var properties = source.CaptureCloneProperties(useCurrentValue);
+            var entries = source.CaptureCloneEntries();
+            var extensions = useCurrentValue ? source.CaptureCloneExtensionProperties(entries) : [];
 
             var defaults = new Dictionary<DependencyProperty, Freezable>();
             foreach (var pair in source._factoryDefaults)
@@ -601,28 +611,79 @@ public abstract partial class Freezable
                 target.InstallFactoryDefault(pair.Key, CloneNode(pair.Value));
             }
 
-            foreach (var property in properties)
+            CopyEntries(source, target, entries, extensions, useCurrentValue);
+        }
+
+        /// <summary>Merges observed extension candidates without changing the native captured cursor.</summary>
+        /// <param name="source">The source object.</param>
+        /// <param name="target">The target object.</param>
+        /// <param name="entries">The captured native entry array and count.</param>
+        /// <param name="extensions">The initially observed properties absent from native storage.</param>
+        /// <param name="useCurrentValue">Whether to copy current values.</param>
+        private void CopyEntries(Freezable source, Freezable target, CloneEntryCursor entries, DependencyProperty[] extensions, bool useCurrentValue)
+        {
+            var index = 0;
+            var extensionIndex = 0;
+            while (index < entries.Count || extensionIndex < extensions.Length)
             {
-                if (property.ReadOnly)
+                if (index == entries.Count)
                 {
+                    CopyExtensionValue(source, target, extensions[extensionIndex]);
+                    extensionIndex++;
                     continue;
                 }
 
-                CopyValue(source, target, property, useCurrentValue);
+                var entry = entries.GetEntry(index);
+                if (extensionIndex < extensions.Length)
+                {
+                    var extension = extensions[extensionIndex];
+                    if (extension.GlobalIndex < entry.Property.GlobalIndex)
+                    {
+                        CopyExtensionValue(source, target, extension);
+                        extensionIndex++;
+                        continue;
+                    }
+
+                    if (ReferenceEquals(extension, entry.Property))
+                    {
+                        extensionIndex++;
+                    }
+                }
+
+                if (entry.Property.ReadOnly)
+                {
+                    index++;
+                    continue;
+                }
+
+                // Retain identity and flags before resolving the current numeric slot.
+                var value = source.ReadCloneValue(entries, index, useCurrentValue);
+                CopyValue(target, entry.Property, !useCurrentValue && entry.IsExpression, value);
+                index++;
             }
         }
 
-        /// <summary>Copies one writable value using the selected base or current projection.</summary>
+        /// <summary>Preserves clone-time extension evaluation after preceding property callbacks.</summary>
         /// <param name="source">The source object.</param>
         /// <param name="target">The target object.</param>
-        /// <param name="property">The property to copy.</param>
-        /// <param name="useCurrentValue">Whether to copy the current value.</param>
-        private void CopyValue(Freezable source, Freezable target, DependencyProperty property, bool useCurrentValue)
+        /// <param name="property">The initially observed candidate.</param>
+        private void CopyExtensionValue(Freezable source, Freezable target, DependencyProperty property)
         {
-            // The expression flag belongs to the stored entry, even when a current
-            // value changes what ReadLocalValue projects from that entry.
-            var hasExpression = !useCurrentValue && source.HasLocalExpression(property);
-            var value = useCurrentValue ? source.ReadCurrentCloneValue(property) : source.ReadLocalValue(property);
+            if (property.ReadOnly)
+            {
+                return;
+            }
+
+            CopyValue(target, property, false, source.ReadCurrentCloneValue(property));
+        }
+
+        /// <summary>Copies one writable value using the selected base or current projection.</summary>
+        /// <param name="target">The target object.</param>
+        /// <param name="property">The property to copy.</param>
+        /// <param name="hasExpression">Whether the captured base-value entry contains an expression.</param>
+        /// <param name="value">The value resolved after preceding callbacks.</param>
+        private void CopyValue(Freezable target, DependencyProperty property, bool hasExpression, object? value)
+        {
             if (value == DependencyProperty.UnsetValue)
             {
                 return;
@@ -643,7 +704,7 @@ public abstract partial class Freezable
 
             var copy = value switch
             {
-                Freezable child => CloneNode(child),
+                Freezable child => CloneIndependentNode(child),
                 _ => value,
             };
             target.SetValue(property, copy);

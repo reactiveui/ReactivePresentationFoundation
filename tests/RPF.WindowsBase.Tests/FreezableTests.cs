@@ -51,13 +51,13 @@ public sealed partial class FreezableTests
     /// <summary>Bounds dedicated-thread completion before reading its snapshots.</summary>
     private const int WorkerTimeoutSeconds = 5;
 
-    /// <summary>Mutable copy variants preserve graph cycles and sharing across dependency and CLR fields.</summary>
+    /// <summary>Mutable copy variants preserve cycles back to an active ancestor across dependency and CLR fields.</summary>
     /// <param name="kind">The copy variant.</param>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
     [Arguments(BaseCopy)]
     [Arguments(CurrentCopy)]
-    public async Task CloneGraphPreservesCyclesAndSharedChildren(string kind)
+    public async Task CloneGraphPreservesCyclesAcrossDependencyAndClrFields(string kind)
     {
         var source = new GraphNode { Scalar = ScalarValue };
         var child = new GraphNode { Value = 1 };
@@ -67,8 +67,9 @@ public sealed partial class FreezableTests
         child.First = source;
         source.AssignReadonly(AssignedReadonly);
         var clone = Copy(source, kind);
-        var shared = ReferenceEquals(clone.First, clone.Second) && ReferenceEquals(clone.First, clone.ManualChild);
-        var cycle = ReferenceEquals(clone.First!.First, clone);
+        var cycle = ReferenceEquals(clone.First!.First, clone)
+            && ReferenceEquals(clone.Second!.First, clone)
+            && ReferenceEquals(clone.ManualChild!.First, clone);
         var frozen = kind is FrozenBaseCopy or FrozenCurrentCopy;
         var clonedScalar = clone.Scalar;
         var clonedReadonly = clone.ReadonlyValue;
@@ -79,7 +80,6 @@ public sealed partial class FreezableTests
         var sameChild = ReferenceEquals(clone.First, child);
         await Assert.That(sameRoot).IsFalse();
         await Assert.That(sameChild).IsFalse();
-        await Assert.That(shared).IsTrue();
         await Assert.That(cycle).IsTrue();
         await Assert.That(clonedScalar).IsEqualTo(ScalarValue);
         await Assert.That(clonedReadonly).IsEqualTo(InitialReadonly);
@@ -839,6 +839,14 @@ public sealed partial class FreezableTests
             InvalidateEffectiveValue(ValueProperty);
         }
 
+        /// <summary>Initializes an enabled modifier solely through normal observation.</summary>
+        internal void EnableObservedModifier()
+        {
+            WritePreamble();
+            _modifier = true;
+            _ = ObserveValue(ValueProperty);
+        }
+
         /// <inheritdoc/>
         protected override Freezable CreateInstanceCore() => new ModifierNode();
 
@@ -1075,6 +1083,22 @@ public sealed partial class FreezableTests
         /// <summary>Updates readonly state through its real authorization key.</summary>
         /// <param name="value">The fixture value.</param>
         internal void AssignReadonly(int value) => SetValue(ReadonlyKey, value);
+
+        /// <summary>Exercises the protected copy hooks without their public entry-point context.</summary>
+        /// <param name="source">The source graph.</param>
+        /// <param name="kind">The copy hook.</param>
+        internal void CopyCoreFrom(GraphNode source, string kind)
+        {
+            Action<Freezable> copy = kind switch
+            {
+                BaseCopy => CloneCore,
+                CurrentCopy => CloneCurrentValueCore,
+                FrozenBaseCopy => GetAsFrozenCore,
+                FrozenCurrentCopy => GetCurrentValueAsFrozenCore,
+                _ => throw new ArgumentOutOfRangeException(nameof(kind)),
+            };
+            copy(source);
+        }
 
         /// <summary>Clears readonly state through its real authorization key.</summary>
         internal void ClearReadonly() => ClearValue(ReadonlyKey);

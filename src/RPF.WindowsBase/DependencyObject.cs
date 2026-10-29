@@ -517,6 +517,7 @@ public partial class DependencyObject : DispatcherObject
         PrepareFrozenCurrentValues();
         _properties?.ReleaseSubscriptions();
         _frozenDefaultSources = defaultSources;
+        PublishFrozenCloneEntries();
         _frozenValues = values;
     }
 

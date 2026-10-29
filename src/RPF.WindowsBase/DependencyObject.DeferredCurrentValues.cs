@@ -133,6 +133,7 @@ public partial class DependencyObject
             ActivateCurrentValue(request);
             CreateAcceptanceStorage(false).SetAcceptedSource(property, source);
             _ = (_storedProperties ??= []).Add(property);
+            UpdateCloneEntry(property);
             InvalidateOlderValuePublications(property);
             return request;
         }

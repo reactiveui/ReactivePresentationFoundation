@@ -51,6 +51,7 @@ public partial class DependencyObject
             RetireCurrentValueSource(property, ExpressionValuePriority.Local, source);
             RebaseCurrentValueSource(property, ExpressionValuePriority.Local, source);
             InstallInitialPendingExpression(property, expression);
+            UpdateCloneEntry(property);
             InvalidateOlderValuePublications(property, phase);
             ReleaseLocalExpression(previous);
             if (phase.IsCurrent(this, property) && IsLocalExpression(property, expression))
@@ -87,6 +88,7 @@ public partial class DependencyObject
         _ = _localValues!.Remove(property);
         RetireCurrentValueSource(property, ExpressionValuePriority.Local, source);
         RebaseCurrentValueSource(property, ExpressionValuePriority.Local, source);
+        UpdateCloneEntry(property);
         InvalidateOlderValuePublications(property, phase);
         InvalidateInheritedValueRequest(property);
         Runtime.ExceptionServices.ExceptionDispatchInfo? failure = null;
@@ -348,6 +350,7 @@ public partial class DependencyObject
         if (expression.HasAcceptedLocalBase)
         {
             _localValues![property] = expression.LocalBaseValue;
+            UpdateCloneEntry(property);
             InvalidateOlderValuePublications(property, phase);
             return false;
         }
@@ -355,6 +358,7 @@ public partial class DependencyObject
         _ = _localValues!.Remove(property);
         RetireCurrentValueSource(property, ExpressionValuePriority.Local, source);
         RebaseCurrentValueSource(property, ExpressionValuePriority.Local, source);
+        UpdateCloneEntry(property);
         InvalidateOlderValuePublications(property, phase);
         return true;
     }

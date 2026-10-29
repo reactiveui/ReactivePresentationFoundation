@@ -12,6 +12,12 @@ namespace System.Windows;
 /// </remarks>
 public abstract partial class Freezable : DependencyObject
 {
+    /// <summary>The native initial capacity for a Freezable's effective entries.</summary>
+    private const int CloneEntriesInitialCapacity = 2;
+
+    /// <summary>The native growth factor outside property initialization.</summary>
+    private const double CloneEntriesGrowthFactor = 1.2;
+
     /// <summary>Remembers metadata-default values read before freezing.</summary>
     private readonly Dictionary<DependencyProperty, object?> _readValues = [];
 
@@ -41,6 +47,15 @@ public abstract partial class Freezable : DependencyObject
 
     /// <summary>Stores explicit change subscriptions without cloning them.</summary>
     private EventHandler? _changed;
+
+    /// <summary>Stores sorted accepted identities only on Freezable owners.</summary>
+    private CloneEntry[]? _cloneEntries;
+
+    /// <summary>Counts the occupied entries independently of allocated capacity.</summary>
+    private int _cloneEntryCount;
+
+    /// <summary>Publishes array identity and count together for immutable readers.</summary>
+    private FrozenCloneEntries? _frozenCloneEntries;
 
     /// <summary>Initializes a new instance of the <see cref="Freezable"/> class.</summary>
     protected Freezable()
@@ -123,6 +138,70 @@ public abstract partial class Freezable : DependencyObject
 
         throw new InvalidOperationException("The Freezable graph cannot become immutable.");
     }
+
+    /// <summary>Captures the array and occupied count without evaluating any values.</summary>
+    /// <returns>The native-style effective-entry cursor.</returns>
+    internal CloneEntryCursor CaptureCloneEntries()
+    {
+        VerifyAccess();
+        return Volatile.Read(ref _frozenCloneEntries)?.Cursor ?? new(_cloneEntries, _cloneEntryCount);
+    }
+
+    /// <summary>Reads the current numeric slot for mutable captures and the retained slot for immutable captures.</summary>
+    /// <param name="captured">The cursor retained by the caller.</param>
+    /// <param name="index">The captured numeric position.</param>
+    /// <param name="useCurrentValue">Whether to resolve the effective value.</param>
+    /// <returns>The current slot's effective value or local projection.</returns>
+    internal object? ReadCloneValue(CloneEntryCursor captured, int index, bool useCurrentValue)
+    {
+        var entries = captured.IsFrozen ? captured.Entries : _cloneEntries;
+        var property = entries![index].Property;
+        if (property is null)
+        {
+            return useCurrentValue ? null : DependencyProperty.UnsetValue;
+        }
+
+        return useCurrentValue ? GetValue(property) : ReadLocalValue(property);
+    }
+
+    /// <summary>Applies callback-free accepted membership while retaining native array history.</summary>
+    /// <param name="property">The accepted property.</param>
+    /// <param name="present">Whether a genuine raw source or modifier remains.</param>
+    /// <param name="expression">Whether the raw slot contains an expression.</param>
+    internal void AcceptCloneCursorEntry(DependencyProperty property, bool present, bool expression)
+    {
+        var index = new CloneEntryCursor(_cloneEntries, _cloneEntryCount).FindProperty(property.GlobalIndex);
+        var found = index < _cloneEntryCount && ReferenceEquals(_cloneEntries![index].Property, property);
+        if (!present && !found)
+        {
+            return;
+        }
+
+        PrepareCloneEntryMutation();
+        if (!present)
+        {
+            Array.Copy(_cloneEntries!, index + 1, _cloneEntries!, index, _cloneEntryCount - index - 1);
+            _cloneEntryCount--;
+            _cloneEntries![_cloneEntryCount] = default;
+            CompleteCloneEntryMutation();
+            return;
+        }
+
+        var entry = new CloneEntry(property, expression);
+        if (found)
+        {
+            _cloneEntries![index] = entry;
+            CompleteCloneEntryMutation();
+            return;
+        }
+
+        InsertCloneEntry(index, entry);
+        CompleteCloneEntryMutation();
+    }
+
+    /// <summary>Publishes the complete immutable cursor through one reference.</summary>
+    internal void PublishCloneCursor() =>
+        Volatile.Write(ref _frozenCloneEntries, new(new(_cloneEntries, _cloneEntryCount, true)));
 
     /// <summary>Adds a child context, retaining singleton ownership strongly.</summary>
     /// <param name="owner">The owner whose value retains this child.</param>
@@ -586,6 +665,54 @@ public abstract partial class Freezable : DependencyObject
         }
     }
 
+    /// <summary>Detaches accepted storage from any cursor already published to frozen readers.</summary>
+    private void PrepareCloneEntryMutation()
+    {
+        if (_frozenCloneEntries is null || _cloneEntries is null)
+        {
+            return;
+        }
+
+        _cloneEntries = (CloneEntry[])_cloneEntries.Clone();
+    }
+
+    /// <summary>Publishes a new immutable cursor after an admitted operation completes on a frozen owner.</summary>
+    private void CompleteCloneEntryMutation()
+    {
+        if (_frozenCloneEntries is null)
+        {
+            return;
+        }
+
+        PublishCloneCursor();
+    }
+
+    /// <summary>Preserves WPF capacity growth and in-place shifts across copy callbacks.</summary>
+    /// <param name="index">The sorted insertion position.</param>
+    /// <param name="entry">The accepted entry.</param>
+    private void InsertCloneEntry(int index, CloneEntry entry)
+    {
+        if (_cloneEntries is null)
+        {
+            _cloneEntries = new CloneEntry[CloneEntriesInitialCapacity];
+        }
+        else if (_cloneEntryCount == _cloneEntries.Length)
+        {
+            var capacity = Math.Max(_cloneEntryCount + 1, (int)(_cloneEntryCount * CloneEntriesGrowthFactor));
+            var replacement = new CloneEntry[capacity];
+            Array.Copy(_cloneEntries, 0, replacement, 0, index);
+            Array.Copy(_cloneEntries, index, replacement, index + 1, _cloneEntryCount - index);
+            replacement[index] = entry;
+            _cloneEntries = replacement;
+            _cloneEntryCount++;
+            return;
+        }
+
+        Array.Copy(_cloneEntries, index, _cloneEntries, index + 1, _cloneEntryCount - index);
+        _cloneEntries[index] = entry;
+        _cloneEntryCount++;
+    }
+
     /// <summary>Tracks one reentrant property publication without retaining it after cleanup.</summary>
     /// <param name="previous">The enclosing property publication.</param>
     /// <param name="baseState">The base class's change scope.</param>
@@ -624,4 +751,8 @@ public abstract partial class Freezable : DependencyObject
     /// <param name="Owner">The weak owning object.</param>
     /// <param name="Property">The optional ownership identity.</param>
     private sealed record OwnerLink(WeakReference<DependencyObject> Owner, DependencyProperty? Property);
+
+    /// <summary>Publishes a captured array and count through one atomic reference.</summary>
+    /// <param name="Cursor">The immutable effective-entry cursor.</param>
+    private sealed record FrozenCloneEntries(CloneEntryCursor Cursor);
 }
