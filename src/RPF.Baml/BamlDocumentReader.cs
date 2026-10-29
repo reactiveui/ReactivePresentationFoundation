@@ -40,6 +40,12 @@ internal sealed partial class BamlDocumentReader
     /// <summary>Retains open element and complex-property scopes.</summary>
     private readonly Stack<object> _frames = [];
 
+    /// <summary>Tracks existing objects whose completion must not assign or initialize them.</summary>
+    private readonly HashSet<ElementFrame> _retrievedElements = [];
+
+    /// <summary>Preserves serialized declaring owners for explicit legacy property scopes.</summary>
+    private readonly Dictionary<PropertyFrame, short> _propertyAttributes = [];
+
     /// <summary>Provides _component behavior.</summary>
     private readonly object _component;
 
@@ -178,8 +184,8 @@ internal sealed partial class BamlDocumentReader
             BamlRecordType.ElementEnd => EndElement(),
             BamlRecordType.ConnectionId => Connect(),
             BamlRecordType.ContentProperty => ReadContentProperty(),
-            BamlRecordType.PropertyComplexStart => StartProperty(),
-            BamlRecordType.PropertyComplexEnd => EndProperty(),
+            BamlRecordType.PropertyComplexStart => StartTrackedProperty(),
+            BamlRecordType.PropertyComplexEnd => EndTrackedProperty(),
             BamlRecordType.DeferableContentStart => ReadDeferredContent(),
             _ => false
         };
@@ -277,12 +283,30 @@ internal sealed partial class BamlDocumentReader
     private bool StartElement()
     {
         var typeId = _reader.ReadInt16();
-        _ = _reader.ReadByte();
+        var flags = _reader.ReadByte();
+        if (flags > ValidElementFlags)
+        {
+            throw new InvalidDataException("A compiled resource has invalid element flags.");
+        }
+
+        if ((flags & RetrievedObjectFlag) != 0)
+        {
+            return StartRetrievedElement(ResolveType(typeId));
+        }
+
         if (_rootSeen && _frames.Count == 0)
         {
             throw new InvalidDataException("BAML document contains more than one root element.");
         }
 
+        return StartConstructedElement(typeId);
+    }
+
+    /// <summary>Constructs an ordinary element or hydrates the supplied document root.</summary>
+    /// <param name="typeId">The serialized element type identifier.</param>
+    /// <returns>Whether the ordinary element was opened.</returns>
+    private bool StartConstructedElement(short typeId)
+    {
         var useComponent = !_rootSeen && !_isDeferredValue;
         var type = useComponent ? _component.GetType() : ResolveType(typeId);
         var value = useComponent ? _component : CreateElement(type);
@@ -298,6 +322,105 @@ internal sealed partial class BamlDocumentReader
 
         _rootSeen = true;
         _frames.Push(new ElementFrame(value, type));
+        return true;
+    }
+
+    /// <summary>Opens a legacy complex property while retaining its serialized declaring owner.</summary>
+    /// <returns>Whether the explicit property was opened.</returns>
+    private bool StartTrackedProperty()
+    {
+        var attributePosition = _reader.BaseStream.Position;
+        var attributeId = _reader.ReadInt16();
+        var declaredOwner = ResolveAvailableCompiledOwner(attributeId);
+        if (declaredOwner is null)
+        {
+            // Preserve lazy external-type resolution on the existing compiler path.
+            _reader.BaseStream.Position = attributePosition;
+            var handled = StartProperty();
+            _propertyAttributes.Add((PropertyFrame)_frames.Peek(), attributeId);
+            return handled;
+        }
+
+        var owner = CurrentElement();
+        if (!declaredOwner.IsAssignableFrom(owner.RuntimeType))
+        {
+            throw new NotSupportedException("BAML complex property owner is not supported.");
+        }
+
+        var name = Attribute(attributeId);
+        _ = Property(declaredOwner, name);
+        var property = new PropertyFrame(owner, name);
+        _propertyAttributes.Add(property, attributeId);
+        _frames.Push(property);
+        return true;
+    }
+
+    /// <summary>Closes a legacy complex property and releases its owner metadata.</summary>
+    /// <returns>Whether the matched explicit property was closed.</returns>
+    private bool EndTrackedProperty()
+    {
+        var property = _frames.TryPeek(out var current) ? current as PropertyFrame : null;
+        var handled = EndProperty();
+        if (property is not null)
+        {
+            _ = _propertyAttributes.Remove(property);
+        }
+
+        return handled;
+    }
+
+    /// <summary>Retrieves an existing explicit property value during actual fragment inflation.</summary>
+    /// <param name="type">The serialized type retained for subsequent member records.</param>
+    /// <returns>Whether the retrieved element was opened.</returns>
+    private bool StartRetrievedElement(Type type)
+    {
+        if (!_frames.TryPeek(out var parent) || parent is not PropertyFrame { HasValue: false } property ||
+            property.Owner.Value is FrameworkElementFactory)
+        {
+            throw new NotSupportedException("BAML retrieved objects require an unfilled explicit property.");
+        }
+
+        var attributeId = _propertyAttributes[property];
+        var owner = AttributeOwner(attributeId);
+        if (!owner.IsAssignableFrom(property.Owner.RuntimeType))
+        {
+            throw new NotSupportedException("BAML retrieved property owner is not supported.");
+        }
+
+        var schema = XamlReader.GetWpfSchemaContext();
+        var member = schema.GetXamlType(owner).GetMember(Attribute(attributeId));
+        if (member?.IsAttachable != false || member.IsWriteOnly ||
+            !member.Type.UnderlyingType.IsAssignableFrom(type))
+        {
+            throw new NotSupportedException("BAML retrieved property metadata is not supported.");
+        }
+
+        var value = member.Invoker.GetValue(property.Owner.Value)
+            ?? throw new InvalidDataException("BAML retrieved property value is null.");
+        var element = new ElementFrame(value, type);
+        _ = _retrievedElements.Add(element);
+        _rootSeen = true;
+        _frames.Push(element);
+        return true;
+    }
+
+    /// <summary>Completes an existing object without setting its property or replaying lifecycle hooks.</summary>
+    /// <param name="element">The completed element.</param>
+    /// <param name="parent">The explicit property receiving its completion.</param>
+    /// <returns>Whether this element was retrieved rather than constructed.</returns>
+    private bool CompleteRetrievedElement(ElementFrame element, object? parent)
+    {
+        if (!_retrievedElements.Remove(element))
+        {
+            return false;
+        }
+
+        if (parent is not PropertyFrame { HasValue: false } property)
+        {
+            throw new InvalidDataException("BAML retrieved object has no matching explicit property.");
+        }
+
+        property.HasValue = true;
         return true;
     }
 
@@ -413,7 +536,8 @@ internal sealed partial class BamlDocumentReader
             return CompleteDeferredElement(element, _frames.TryPeek(out var deferredParent) ? deferredParent : null);
         }
 
-        if (!_frames.TryPeek(out var parent))
+        var parent = _frames.TryPeek(out var receivingFrame) ? receivingFrame : null;
+        if (CompleteRetrievedElement(element, parent) || parent is null)
         {
             return true;
         }

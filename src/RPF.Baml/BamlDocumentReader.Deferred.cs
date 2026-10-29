@@ -210,6 +210,11 @@ internal sealed partial class BamlDocumentReader
     /// <returns>Whether the end record was handled.</returns>
     private bool CompleteDeferredElement(ElementFrame element, object? parent)
     {
+        if (CompleteRetrievedElement(element, parent))
+        {
+            return true;
+        }
+
         object? value = element.Value;
         var initialization = value as ISupportInitialize;
         if (value is MarkupExtension extension)

@@ -62,6 +62,104 @@ internal sealed partial class BamlDocumentReader
         BamlKnownTypes.GetName(-converterId) == nameof(StringConverter) &&
         member.Type.UnderlyingType == typeof(string) && member.TypeConverter?.ConverterType == typeof(StringConverter);
 
+    /// <summary>Checks the metadata-only destination for an explicit object node.</summary>
+    /// <param name="scope">The independent node translation state.</param>
+    /// <param name="type">The exact serialized object type.</param>
+    /// <param name="retrieved">Whether the node retrieves the current property value.</param>
+    /// <returns>Whether the destination belongs to the supported explicit-property cohort.</returns>
+    private static bool CanStartCompiledObject(CompiledNodeScope scope, Type type, bool retrieved)
+    {
+        if (!IsCompiledDestinationOpen(scope))
+        {
+            return false;
+        }
+
+        if (scope.Current?.IsListProperty == true)
+        {
+            return CanStartCompiledListItem(scope.Current, type, retrieved);
+        }
+
+        var member = scope.Current?.Member;
+        return retrieved
+            ? member?.IsWriteOnly == false && member.Type.UnderlyingType.IsAssignableFrom(type)
+            : member?.IsReadOnly != true;
+    }
+
+    /// <summary>Checks that another explicit object may begin in the current protocol scope.</summary>
+    /// <param name="scope">The independent node translation state.</param>
+    /// <returns>Whether the root or an unfilled explicit property can receive an object.</returns>
+    private static bool IsCompiledDestinationOpen(CompiledNodeScope scope) =>
+        !scope.IsComplete && scope.Current is not { Member: null } &&
+        scope.Current is not { IsListProperty: false, HasChild: true };
+
+    /// <summary>Checks a concrete list item without constructing it.</summary>
+    /// <param name="parent">The element owning the list property.</param>
+    /// <param name="type">The serialized item type.</param>
+    /// <param name="retrieved">Whether the serialized item requests retrieval.</param>
+    /// <returns>Whether the ordinary object is assignable to the declared list item type.</returns>
+    private static bool CanStartCompiledListItem(CompiledObjectFrame parent, Type type, bool retrieved) =>
+        !retrieved && parent.Member!.Type.ItemType.UnderlyingType.IsAssignableFrom(type) &&
+        !typeof(MarkupExtension).IsAssignableFrom(type) &&
+        !typeof(IEnumerable).IsAssignableFrom(type);
+
+    /// <summary>Checks the finite set of generic list declarations with ordinary add semantics.</summary>
+    /// <param name="member">The exact owner-qualified property.</param>
+    /// <returns>Whether metadata identifies a readable getter-only generic list.</returns>
+    private static bool IsCompiledListMember(XamlMember member)
+    {
+        if (!member.IsReadOnly || member.IsWriteOnly || !member.Type.IsCollection || member.Type.IsDictionary)
+        {
+            return false;
+        }
+
+        var type = member.Type.UnderlyingType;
+        if (type?.IsGenericType != true)
+        {
+            return false;
+        }
+
+        var definition = type.GetGenericTypeDefinition();
+        return definition == typeof(List<>) || definition == typeof(IList<>);
+    }
+
+    /// <summary>Closes the implicit list scope and its explicit property.</summary>
+    /// <param name="scope">The independent node translation state.</param>
+    /// <returns>Whether the matching list end record was handled.</returns>
+    private static bool ReadCompiledListEnd(CompiledNodeScope scope)
+    {
+        if (scope.Current is not { IsListProperty: true, Member: not null } current)
+        {
+            throw new InvalidDataException("A compiled list property requires a matching end record.");
+        }
+
+        if (current.ListItemsOpen)
+        {
+            scope.Writer.WriteEndMember();
+            scope.Writer.WriteEndObject();
+        }
+
+        scope.Writer.WriteEndMember();
+        current.Member = null;
+        current.HasChild = false;
+        current.IsListProperty = false;
+        current.ListItemsOpen = false;
+        return true;
+    }
+
+    /// <summary>Retrieves a nonempty list only when its first serialized item begins.</summary>
+    /// <param name="scope">The independent node translation state.</param>
+    private static void WriteCompiledListPreamble(CompiledNodeScope scope)
+    {
+        if (scope.Current is not { IsListProperty: true, ListItemsOpen: false } current)
+        {
+            return;
+        }
+
+        scope.Writer.WriteGetObject();
+        scope.Writer.WriteStartMember(XamlLanguage.Items);
+        current.ListItemsOpen = true;
+    }
+
     /// <summary>Ends the current compiled object after its members are closed.</summary>
     /// <param name="scope">The independent node translation state.</param>
     /// <returns>Whether the matching end record was handled.</returns>
@@ -93,7 +191,7 @@ internal sealed partial class BamlDocumentReader
     /// <returns>Whether the matching end record was handled.</returns>
     private static bool ReadCompiledComplexEnd(CompiledNodeScope scope)
     {
-        if (scope.Current is not { Member: not null, HasChild: true } current)
+        if (scope.Current is not { Member: not null, HasChild: true, IsListProperty: false } current)
         {
             throw new InvalidDataException("A compiled complex property requires exactly one completed value and a matching end record.");
         }
@@ -193,6 +291,8 @@ internal sealed partial class BamlDocumentReader
         BamlRecordType.ElementEnd => ReadCompiledEnd(scope),
         BamlRecordType.PropertyComplexStart => ReadCompiledComplexStart(scope),
         BamlRecordType.PropertyComplexEnd => ReadCompiledComplexEnd(scope),
+        BamlRecordType.PropertyIListStart => ReadCompiledListStart(scope),
+        BamlRecordType.PropertyIListEnd => ReadCompiledListEnd(scope),
         BamlRecordType.Property or BamlRecordType.PropertyWithConverter => ReadCompiledProperty(record, end, scope),
         BamlRecordType.PropertyStringReference => ReadCompiledStringReference(scope),
         BamlRecordType.PropertyTypeReference => ReadCompiledTypeReference(scope),
@@ -214,16 +314,27 @@ internal sealed partial class BamlDocumentReader
             throw new InvalidDataException("A compiled resource has invalid element flags.");
         }
 
-        // Native flags 0 and 1 emit StartObject; bit 2 requires retrieved-object semantics.
-        if (type is null || (flags & RetrievedObjectFlag) != 0 || scope.IsComplete ||
-            (scope.Current is { } parent && (parent.Member is null || parent.HasChild)))
+        // WPF ignores bit 0 here and uses bit 1 to retrieve the current member value.
+        // Keep the serialized type for subsequent owner-qualified property records; the
+        // writer alone invokes the getter when this retained fragment is inflated.
+        var retrieved = (flags & RetrievedObjectFlag) != 0;
+        if (type is null || !CanStartCompiledObject(scope, type, retrieved))
         {
             return false;
         }
 
         var xamlType = scope.Schema.GetXamlType(type);
+        WriteCompiledListPreamble(scope);
         scope.Frames.Push(new(xamlType));
-        scope.Writer.WriteStartObject(xamlType);
+        if (retrieved)
+        {
+            scope.Writer.WriteGetObject();
+        }
+        else
+        {
+            scope.Writer.WriteStartObject(xamlType);
+        }
+
         return true;
     }
 
@@ -233,7 +344,7 @@ internal sealed partial class BamlDocumentReader
     private bool ReadCompiledComplexStart(CompiledNodeScope scope)
     {
         var member = ResolveCompiledMember(scope.CurrentType, scope.IsOpen, _reader.ReadInt16());
-        if (member is null || scope.Current!.Member is not null || member.IsReadOnly ||
+        if (member is null || scope.Current!.Member is not null ||
             member.Type.IsCollection || member.Type.IsDictionary)
         {
             return false;
@@ -241,6 +352,24 @@ internal sealed partial class BamlDocumentReader
 
         scope.Current.Member = member;
         scope.Current.HasChild = false;
+        scope.Writer.WriteStartMember(member);
+        return true;
+    }
+
+    /// <summary>Opens an explicit getter-only generic list property.</summary>
+    /// <param name="scope">The independent node translation state.</param>
+    /// <returns>Whether the property supports native implicit list framing.</returns>
+    private bool ReadCompiledListStart(CompiledNodeScope scope)
+    {
+        var member = ResolveCompiledMember(scope.CurrentType, scope.IsOpen, _reader.ReadInt16());
+        if (member is null || scope.Current!.Member is not null || !IsCompiledListMember(member))
+        {
+            return false;
+        }
+
+        scope.Current.Member = member;
+        scope.Current.HasChild = false;
+        scope.Current.IsListProperty = true;
         scope.Writer.WriteStartMember(member);
         return true;
     }
@@ -425,6 +554,12 @@ internal sealed partial class BamlDocumentReader
 
         /// <summary>Gets or sets the explicitly open complex property.</summary>
         internal XamlMember? Member { get; set; }
+
+        /// <summary>Gets or sets whether the explicit property uses list records.</summary>
+        internal bool IsListProperty { get; set; }
+
+        /// <summary>Gets or sets whether a nonempty list has its implicit writer scope.</summary>
+        internal bool ListItemsOpen { get; set; }
 
         /// <summary>Gets or sets whether that property has a completed object value.</summary>
         internal bool HasChild { get; set; }
