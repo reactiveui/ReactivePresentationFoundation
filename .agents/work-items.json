@@ -35,7 +35,7 @@
       },
       "framework-language-api-metadata": {
         "owner": "codex-language-expanded-20261029",
-        "expiresUtc": "2026-10-29T04:29:13.2155709\u002B00:00",
+        "expiresUtc": "2026-10-29T04:48:59.0815565\u002B00:00",
         "scopes": [
           "src/RPF.PresentationFramework/FrameworkElement.cs",
           "src/RPF.PresentationFramework/FrameworkContentElement.cs",
@@ -1625,6 +1625,13 @@
         "command": "renew",
         "baseCommit": "e0b561ecc9cb4c995bd93190d621389bcc6f267c",
         "validUntilUtc": "2026-10-29T04:41:49.2700502\u002B00:00"
+      },
+      "162990dfb33e462fa4a01d4b6ca375be": {
+        "id": "framework-language-api-metadata",
+        "owner": "codex-language-expanded-20261029",
+        "command": "renew",
+        "baseCommit": "a9950a3d109450ca12877e5bb8b10efb5209ae78",
+        "validUntilUtc": "2026-10-29T04:29:13.2155709\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -2830,7 +2837,7 @@
       ],
       "claim": {
         "owner": "codex-language-expanded-20261029",
-        "expiresUtc": "2026-10-29T04:29:13.2155709\u002B00:00",
+        "expiresUtc": "2026-10-29T04:48:59.0815565\u002B00:00",
         "scopes": [
           "src/RPF.PresentationFramework/FrameworkElement.cs",
           "src/RPF.PresentationFramework/FrameworkContentElement.cs",
