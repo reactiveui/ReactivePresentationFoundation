@@ -5652,6 +5652,8 @@
       ],
       "scopes": [
         "src/RPF.PresentationFramework/TextBlock.cs",
+        "src/RPF.PresentationFramework/TextBlock.LayoutModels.cs",
+        "src/RPF.PresentationFramework/TextBlock.LayoutRanges.cs",
         "src/RPF.PresentationFramework/TextBlock.ContentHost",
         "tests/RPF.Presentation.Tests/TextBlockContentHostParity"
       ],
