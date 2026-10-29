@@ -712,12 +712,12 @@
         "owner": "codex-textblock-contenthost-c80c4778-d478-46c6-b702-bfc0212d99cb"
       },
       "xaml-getobject-declared-type": {
-        "commit": "9fab89acc838a7c7d5637519618e13f030028a96",
-        "summary": "GetObject frames use the declared member type and preserve native noncritical getter wrapping and null diagnostics while retaining the retrieved instance.",
-        "tests": "Fedora 45 Release net10.0 and net11.0: XamlGetObjectDeclaredTypeParityTests 5 passed, full RPF.Baml.Tests 106 passed, and template owner 12, collection 4, template content 5, template resource 5 passed per framework; zero failed or skipped. MTP inspected net10 coverage. Native Windows and Native AOT not run.",
-        "nextActions": "Characterize native writer state after getter failure or null, directive GetObject, polymorphic collection invoker and ambient lookup behavior with focused source-backed tests; verify broader WPF and Native AOT cohorts.",
-        "recordedUtc": "2026-10-29T18:10:16.4061649\u002B00:00",
-        "owner": "codex-writer-getobject-e4a3453af93b4660824da655ed71ad4d"
+        "commit": "4d72a76bcf6246cbc132966a45a1b87ef6638629",
+        "summary": "GetObject now retains the retrieved frame when the getter fails, preserves captured diagnostics through reentry, and updates the active frame on a successful reentrant return.",
+        "tests": "Fedora 45 Release net10.0 and net11.0: GetObject declared-type and recovery cohorts 19 passed, full BAML 124 passed, template owner 12, collection 4, template content 5 and resource scope 5 passed per framework; zero failed or skipped. MTP inspected scoped coverage. Tested batch ends at 2505fb0c5ce221586bf7ccf76aaf0c04a56395ab. Native WPF runtime and Native AOT not run.",
+        "nextActions": "Implement and verify empty sentinel behavior after reentrant Clear, parent-constructor failure scope, duplicate-member and pending-add cases; test broader ambient and collection dispatch and Native AOT.",
+        "recordedUtc": "2026-10-29T18:43:43.1346357\u002B00:00",
+        "owner": "codex-getobject-state-512f91314ee5465bad4c87dc74d4cf58"
       },
       "xaml-getobject-failed-completion": {
         "commit": "03413af6587f172ccdf6e9cb020f379efe40d332",
@@ -5740,6 +5740,13 @@
         "command": "release",
         "baseCommit": "4611c7430de40848daaed025ce39840ba5a03307",
         "validUntilUtc": "2026-10-29T22:15:42.6758920\u002B00:00"
+      },
+      "7fabb04a1d0848cd9e464abc22f7c102": {
+        "id": "xaml-getobject-declared-type",
+        "owner": "codex-getobject-state-512f91314ee5465bad4c87dc74d4cf58",
+        "command": "checkpoint",
+        "baseCommit": "33aa456fba5ef21c8f8b6f6c83945f0a34fd20db",
+        "validUntilUtc": "2026-10-29T22:14:04.6625779\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -9018,12 +9025,12 @@
         ]
       },
       "lastCheckpoint": {
-        "commit": "9fab89acc838a7c7d5637519618e13f030028a96",
-        "summary": "GetObject frames use the declared member type and preserve native noncritical getter wrapping and null diagnostics while retaining the retrieved instance.",
-        "tests": "Fedora 45 Release net10.0 and net11.0: XamlGetObjectDeclaredTypeParityTests 5 passed, full RPF.Baml.Tests 106 passed, and template owner 12, collection 4, template content 5, template resource 5 passed per framework; zero failed or skipped. MTP inspected net10 coverage. Native Windows and Native AOT not run.",
-        "nextActions": "Characterize native writer state after getter failure or null, directive GetObject, polymorphic collection invoker and ambient lookup behavior with focused source-backed tests; verify broader WPF and Native AOT cohorts.",
-        "recordedUtc": "2026-10-29T18:10:16.4061649\u002B00:00",
-        "owner": "codex-writer-getobject-e4a3453af93b4660824da655ed71ad4d"
+        "commit": "4d72a76bcf6246cbc132966a45a1b87ef6638629",
+        "summary": "GetObject now retains the retrieved frame when the getter fails, preserves captured diagnostics through reentry, and updates the active frame on a successful reentrant return.",
+        "tests": "Fedora 45 Release net10.0 and net11.0: GetObject declared-type and recovery cohorts 19 passed, full BAML 124 passed, template owner 12, collection 4, template content 5 and resource scope 5 passed per framework; zero failed or skipped. MTP inspected scoped coverage. Tested batch ends at 2505fb0c5ce221586bf7ccf76aaf0c04a56395ab. Native WPF runtime and Native AOT not run.",
+        "nextActions": "Implement and verify empty sentinel behavior after reentrant Clear, parent-constructor failure scope, duplicate-member and pending-add cases; test broader ambient and collection dispatch and Native AOT.",
+        "recordedUtc": "2026-10-29T18:43:43.1346357\u002B00:00",
+        "owner": "codex-getobject-state-512f91314ee5465bad4c87dc74d4cf58"
       }
     },
     {
