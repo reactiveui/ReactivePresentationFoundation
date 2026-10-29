@@ -94,6 +94,9 @@ public sealed partial class BindingExpression : BindingExpressionBase
     /// <summary>Stores whether an effective source-to-target value has been cached.</summary>
     private bool _hasTransferredTargetValue;
 
+    /// <summary>Distinguishes a settled expression from its callback-sensitive initial attachment.</summary>
+    private bool _hasCompletedTargetTransfer;
+
     /// <summary>Initializes a new instance of the <see cref="BindingExpression"/> class.</summary>
     /// <param name="target">The binding target.</param>
     /// <param name="property">The target dependency property.</param>

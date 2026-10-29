@@ -65,10 +65,16 @@ public sealed partial class BindingExpression
         }
         finally
         {
-            _isDirty = false;
-            if (sourceWritten || criticalFailure)
+            try
             {
-                forwardValidationError = RetransferAfterSourceUpdate(sourceWritten);
+                if (sourceWritten || criticalFailure)
+                {
+                    forwardValidationError = RetransferAfterSourceUpdate(sourceWritten);
+                }
+            }
+            finally
+            {
+                _isDirty = false;
             }
 
             if (!sourceWritten && sourceWriteError is not null && !IsDetached)
@@ -241,10 +247,18 @@ public sealed partial class BindingExpression
             return;
         }
 
+        var publicationCurrentBeforeConversion = IsValuePublicationCurrent(request);
         var value = ConvertSourceValue(sourceValue);
         if (!IsValueRequestCurrent(request) || !IsPriorityRequestCurrent(priorityRequest))
         {
             return;
+        }
+
+        if (ShouldRestartTargetPublication(publicationCurrentBeforeConversion, value))
+        {
+            // Settled transfers and initial ordinary TwoWay conversion replace converter-time edits.
+            skipUnchanged &= IsValuePublicationCurrent(request);
+            RestartEffectiveValueRequest();
         }
 
         value = ResolveExpressionTargetValue(value);
@@ -255,6 +269,15 @@ public sealed partial class BindingExpression
 
         CompleteTargetTransfer(value, sourceValue, request, skipUnchanged);
     }
+
+    /// <summary>Determines whether this transfer replaces a converter-time current value.</summary>
+    /// <param name="publicationCurrentBeforeConversion">Whether the effective request was current before conversion.</param>
+    /// <param name="value">The converted value before fallback resolution.</param>
+    /// <returns>Whether the effective request should be restarted.</returns>
+    private bool ShouldRestartTargetPublication(bool publicationCurrentBeforeConversion, object? value) =>
+        _hasCompletedTargetTransfer ||
+        (_priorityOwner is null && _mode == BindingMode.TwoWay && publicationCurrentBeforeConversion &&
+         !ReferenceEquals(value, Binding.DoNothing));
 
     /// <summary>Completes publication and forward validation for an ordinary single-source transfer.</summary>
     /// <param name="value">The resolved target value.</param>
@@ -284,6 +307,7 @@ public sealed partial class BindingExpression
 
         _lastTransferredTargetValue = value;
         _hasTransferredTargetValue = true;
+        _hasCompletedTargetTransfer = true;
         _isDirty = false;
         if (!ValidatePublishedTarget(request, sourceValue))
         {
