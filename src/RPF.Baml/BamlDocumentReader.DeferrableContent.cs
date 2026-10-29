@@ -9,13 +9,19 @@ namespace RPF.Baml;
 
 /// <summary>Connects supported compiled fragments to retained XAML writer factories.</summary>
 /// <remarks>
-/// This finite cohort handles a single resource object with scalar properties. Nested objects,
-/// key element nodes, static resource records and ambient ancestry remain on the existing
+/// This finite cohort handles resource objects with scalar and explicit complex properties.
+/// Key element nodes, implicit content, static resource records and ambient ancestry remain on the existing
 /// compiler path. Node buffering retains input-independent bytes while the dictionary retains
 /// the original bounded stream until its counted shared inflations complete.
 /// </remarks>
 internal sealed partial class BamlDocumentReader
 {
+    /// <summary>The native flag selecting retrieval of the existing property object.</summary>
+    private const byte RetrievedObjectFlag = 2;
+
+    /// <summary>The complete set of native element flags.</summary>
+    private const byte ValidElementFlags = 3;
+
     /// <summary>Gets or sets the actual writer factory supplied by an enclosing compiled reader.</summary>
     internal IXamlObjectWriterFactory? DeferredObjectWriterFactory { private get; set; }
 
@@ -56,7 +62,7 @@ internal sealed partial class BamlDocumentReader
         BamlKnownTypes.GetName(-converterId) == nameof(StringConverter) &&
         member.Type.UnderlyingType == typeof(string) && member.TypeConverter?.ConverterType == typeof(StringConverter);
 
-    /// <summary>Ends the single compiled object after its members are closed.</summary>
+    /// <summary>Ends the current compiled object after its members are closed.</summary>
     /// <param name="scope">The independent node translation state.</param>
     /// <returns>Whether the matching end record was handled.</returns>
     private static bool ReadCompiledEnd(CompiledNodeScope scope)
@@ -66,9 +72,35 @@ internal sealed partial class BamlDocumentReader
             throw new InvalidDataException("A compiled resource has an unmatched element end.");
         }
 
+        if (scope.Current!.Member is not null)
+        {
+            throw new InvalidDataException("A compiled resource has an unclosed complex property.");
+        }
+
         scope.Writer.WriteEndObject();
-        scope.IsOpen = false;
-        scope.IsComplete = true;
+        _ = scope.Frames.Pop();
+        if (scope.Current is { } parent)
+        {
+            parent.HasChild = true;
+        }
+
+        scope.IsComplete = !scope.IsOpen;
+        return true;
+    }
+
+    /// <summary>Closes the complex property on the same object that opened it.</summary>
+    /// <param name="scope">The independent node translation state.</param>
+    /// <returns>Whether the matching end record was handled.</returns>
+    private static bool ReadCompiledComplexEnd(CompiledNodeScope scope)
+    {
+        if (scope.Current is not { Member: not null, HasChild: true } current)
+        {
+            throw new InvalidDataException("A compiled complex property requires exactly one completed value and a matching end record.");
+        }
+
+        scope.Writer.WriteEndMember();
+        current.Member = null;
+        current.HasChild = false;
         return true;
     }
 
@@ -121,7 +153,7 @@ internal sealed partial class BamlDocumentReader
         return copy;
     }
 
-    /// <summary>Translates the finite single-object scalar-property cohort without constructing objects.</summary>
+    /// <summary>Translates the finite explicit-property cohort without constructing objects.</summary>
     /// <param name="schema">The original document schema.</param>
     /// <returns>The completed nodes, or null for a record outside this cohort.</returns>
     private XamlNodeList? ReadCompiledNodes(XamlSchemaContext schema)
@@ -159,6 +191,8 @@ internal sealed partial class BamlDocumentReader
     {
         BamlRecordType.ElementStart => ReadCompiledStart(scope),
         BamlRecordType.ElementEnd => ReadCompiledEnd(scope),
+        BamlRecordType.PropertyComplexStart => ReadCompiledComplexStart(scope),
+        BamlRecordType.PropertyComplexEnd => ReadCompiledComplexEnd(scope),
         BamlRecordType.Property or BamlRecordType.PropertyWithConverter => ReadCompiledProperty(record, end, scope),
         BamlRecordType.PropertyStringReference => ReadCompiledStringReference(scope),
         BamlRecordType.PropertyTypeReference => ReadCompiledTypeReference(scope),
@@ -168,26 +202,46 @@ internal sealed partial class BamlDocumentReader
         _ => false,
     };
 
-    /// <summary>Begins a single compiled object without invoking its constructor.</summary>
+    /// <summary>Begins an explicitly assigned compiled object without invoking its constructor.</summary>
     /// <param name="scope">The independent node translation state.</param>
-    /// <returns>Whether this is the first serialized object.</returns>
+    /// <returns>Whether the object has supported flags and an explicit destination.</returns>
     private bool ReadCompiledStart(CompiledNodeScope scope)
     {
-        if (scope.RootType is not null)
-        {
-            return false;
-        }
-
         var type = ResolveAvailableCompiledType(_reader.ReadInt16());
-        if (type is null)
+        var flags = _reader.ReadByte();
+        if (flags > ValidElementFlags)
+        {
+            throw new InvalidDataException("A compiled resource has invalid element flags.");
+        }
+
+        // Native flags 0 and 1 emit StartObject; bit 2 requires retrieved-object semantics.
+        if (type is null || (flags & RetrievedObjectFlag) != 0 || scope.IsComplete ||
+            (scope.Current is { } parent && (parent.Member is null || parent.HasChild)))
         {
             return false;
         }
 
-        scope.RootType = scope.Schema.GetXamlType(type);
-        _ = _reader.ReadByte();
-        scope.Writer.WriteStartObject(scope.RootType);
-        scope.IsOpen = true;
+        var xamlType = scope.Schema.GetXamlType(type);
+        scope.Frames.Push(new(xamlType));
+        scope.Writer.WriteStartObject(xamlType);
+        return true;
+    }
+
+    /// <summary>Opens an exact owner-qualified complex property on the current object.</summary>
+    /// <param name="scope">The independent node translation state.</param>
+    /// <returns>Whether the property belongs to the explicit assignment cohort.</returns>
+    private bool ReadCompiledComplexStart(CompiledNodeScope scope)
+    {
+        var member = ResolveCompiledMember(scope.CurrentType, scope.IsOpen, _reader.ReadInt16());
+        if (member is null || scope.Current!.Member is not null || member.IsReadOnly ||
+            member.Type.IsCollection || member.Type.IsDictionary)
+        {
+            return false;
+        }
+
+        scope.Current.Member = member;
+        scope.Current.HasChild = false;
+        scope.Writer.WriteStartMember(member);
         return true;
     }
 
@@ -198,8 +252,8 @@ internal sealed partial class BamlDocumentReader
     /// <returns>Whether the property can be faithfully replayed.</returns>
     private bool ReadCompiledProperty(BamlRecordType record, long end, CompiledNodeScope scope)
     {
-        var member = ResolveCompiledMember(scope.RootType, scope.IsOpen, _reader.ReadInt16());
-        if (member is null)
+        var member = ResolveCompiledMember(scope.CurrentType, scope.IsOpen, _reader.ReadInt16());
+        if (member is null || scope.Current!.Member is not null)
         {
             return false;
         }
@@ -219,8 +273,8 @@ internal sealed partial class BamlDocumentReader
     /// <returns>Whether the member belongs to the finite compiled cohort.</returns>
     private bool ReadCompiledStringReference(CompiledNodeScope scope)
     {
-        var member = ResolveCompiledMember(scope.RootType, scope.IsOpen, _reader.ReadInt16());
-        if (member is null)
+        var member = ResolveCompiledMember(scope.CurrentType, scope.IsOpen, _reader.ReadInt16());
+        if (member is null || scope.Current!.Member is not null)
         {
             return false;
         }
@@ -237,8 +291,8 @@ internal sealed partial class BamlDocumentReader
     /// <returns>Whether the member belongs to the finite compiled cohort.</returns>
     private bool ReadCompiledTypeReference(CompiledNodeScope scope)
     {
-        var member = ResolveCompiledMember(scope.RootType, scope.IsOpen, _reader.ReadInt16());
-        if (member is null)
+        var member = ResolveCompiledMember(scope.CurrentType, scope.IsOpen, _reader.ReadInt16());
+        if (member is null || scope.Current!.Member is not null)
         {
             return false;
         }
@@ -261,6 +315,11 @@ internal sealed partial class BamlDocumentReader
         if (!scope.IsOpen)
         {
             throw new InvalidDataException("A compiled connection identifier requires an open object.");
+        }
+
+        if (scope.Current!.Member is not null)
+        {
+            return false;
         }
 
         scope.Writer.WriteStartMember(XamlLanguage.ConnectionId);
@@ -341,14 +400,34 @@ internal sealed partial class BamlDocumentReader
         /// <summary>Gets the original document schema.</summary>
         internal XamlSchemaContext Schema { get; } = schema;
 
-        /// <summary>Gets or sets the serialized root type.</summary>
-        internal XamlType? RootType { get; set; }
+        /// <summary>Gets the open object frames, bounded by the serialized fragment.</summary>
+        internal Stack<CompiledObjectFrame> Frames { get; } = new();
 
-        /// <summary>Gets or sets whether the root object scope is open.</summary>
-        internal bool IsOpen { get; set; }
+        /// <summary>Gets the current object frame.</summary>
+        internal CompiledObjectFrame? Current => Frames.Count == 0 ? null : Frames.Peek();
+
+        /// <summary>Gets the exact current object type.</summary>
+        internal XamlType? CurrentType => Current?.Type;
+
+        /// <summary>Gets whether an object scope is open.</summary>
+        internal bool IsOpen => Frames.Count != 0;
 
         /// <summary>Gets or sets whether the root object has completed.</summary>
         internal bool IsComplete { get; set; }
+    }
+
+    /// <summary>Retains only schema metadata for one explicit object assignment.</summary>
+    /// <param name="type">The exact serialized object type.</param>
+    private sealed class CompiledObjectFrame(XamlType type)
+    {
+        /// <summary>Gets the exact serialized object type.</summary>
+        internal XamlType Type { get; } = type;
+
+        /// <summary>Gets or sets the explicitly open complex property.</summary>
+        internal XamlMember? Member { get; set; }
+
+        /// <summary>Gets or sets whether that property has a completed object value.</summary>
+        internal bool HasChild { get; set; }
     }
 
     /// <summary>Retains private protocol tables independently of the live component reader.</summary>
@@ -384,7 +463,7 @@ internal sealed partial class BamlDocumentReader
                 entries.Add((section.Key, section.Shared, () =>
                 {
                     var nodes = ReadNodes(section.Bytes)
-                        ?? throw new NotSupportedException("The compiled resource is outside the supported scalar fragment cohort.");
+                        ?? throw new NotSupportedException("The compiled resource is outside the supported explicit-property fragment cohort.");
                     return nodes.GetReader();
                 }));
             }
