@@ -45,6 +45,12 @@ public partial class XamlObjectWriter
         var frame = new ObjectFrame(xamlType) { NamespaceRestore = _pendingNamespaceRestore ?? new Dictionary<string, string>(_namespaces, StringComparer.Ordinal) };
         _pendingNamespaceRestore = null;
         _frames.Add(frame);
+        if (_frames.Count != 1 || _settings.RootObjectInstance is null)
+        {
+            return;
+        }
+
+        EnsureInstance(frame);
     }
 
     /// <summary>Writes a namespace mapping.</summary>

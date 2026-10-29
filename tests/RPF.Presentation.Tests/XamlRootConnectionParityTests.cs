@@ -11,7 +11,7 @@ namespace RPF.Presentation.Tests;
 /// <summary>Verifies the automatic document-root component connection lifecycle.</summary>
 public sealed class XamlRootConnectionParityTests
 {
-    /// <summary>Root connection occurs after BeginInit and before the writer callback and members.</summary>
+    /// <summary>Root connection preserves identity and the construction or supplied-root lifecycle.</summary>
     /// <param name="supplied">Whether the caller supplies the root instance.</param>
     /// <returns>The assertion task.</returns>
     [Test]
@@ -28,6 +28,13 @@ public sealed class XamlRootConnectionParityTests
         });
         var type = schema.GetXamlType(typeof(ConnectorRoot));
         writer.WriteStartObject(type);
+        if (supplied)
+        {
+            await Assert.That(existing!.ConnectionCount).IsEqualTo(1);
+            await Assert.That(string.Join(",", existing.Events)).IsEqualTo("BeginInit,Connect,AfterBeginInit");
+            await Assert.That(existing.ConnectionBaseUri).IsNull();
+        }
+
         writer.WriteStartMember(type.GetMember(nameof(ConnectorRoot.Label)));
         writer.WriteValue("assigned");
         writer.WriteEndMember();
@@ -75,26 +82,26 @@ public sealed class XamlRootConnectionParityTests
         await Assert.That(string.Join(",", child.Events)).IsEqualTo("BeginInit,EndInit");
     }
 
-    /// <summary>The base URI has already been applied when the connector callback executes.</summary>
+    /// <summary>The base URI has already been applied when a constructed root connects.</summary>
     /// <returns>The assertion task.</returns>
     [Test]
     public async Task ConnectionObservesRootBaseUriBeforeAfterBeginInit()
     {
         const string baseUri = "https://example.test/views/root.xaml";
-        var root = new ConnectorRoot();
         Uri? afterBeginUri = null;
         using var writer = new XamlObjectWriter(new(), new XamlObjectWriterSettings
         {
-            RootObjectInstance = root,
-            AfterBeginInitHandler = (_, _) => afterBeginUri = root.BaseUri,
+            AfterBeginInitHandler = (_, args) => afterBeginUri = ((ConnectorRoot)args.Instance).BaseUri,
         });
         writer.WriteStartObject(writer.SchemaContext.GetXamlType(typeof(ConnectorRoot)));
         writer.WriteStartMember(XamlLanguage.Base);
         writer.WriteValue(baseUri);
         writer.WriteEndMember();
         writer.WriteEndObject();
+        var root = (ConnectorRoot)writer.Result;
         await Assert.That(root.ConnectionBaseUri?.OriginalString).IsEqualTo(baseUri);
         await Assert.That(afterBeginUri).IsSameReferenceAs(root.ConnectionBaseUri);
+        await Assert.That(root.ConnectionBaseUri).IsSameReferenceAs(root.BaseUri);
         await Assert.That(string.Join(",", root.Events)).IsEqualTo("BeginInit,BaseUri,Connect,EndInit");
     }
 
@@ -111,8 +118,7 @@ public sealed class XamlRootConnectionParityTests
             RootObjectInstance = root,
             AfterBeginInitHandler = (_, _) => afterBeginCount++,
         });
-        writer.WriteStartObject(writer.SchemaContext.GetXamlType(typeof(ConnectorRoot)));
-        var exception = await Assert.That(() => writer.WriteEndObject()).Throws<XamlObjectWriterException>();
+        var exception = await Assert.That(() => writer.WriteStartObject(writer.SchemaContext.GetXamlType(typeof(ConnectorRoot)))).Throws<XamlObjectWriterException>();
         await Assert.That(exception).IsTypeOf<XamlObjectWriterException>();
         await Assert.That(exception!.Message).Contains("Set connectionId threw an exception.");
         await Assert.That(exception!.InnerException).IsSameReferenceAs(failure);
@@ -132,10 +138,9 @@ public sealed class XamlRootConnectionParityTests
         Exception failure = securityFailure ? new System.Security.SecurityException("Critical connection") : (await CreateNullReferenceFailure())!;
         var root = new ConnectorRoot { ConnectionFailure = failure };
         using var writer = new XamlObjectWriter(new(), new XamlObjectWriterSettings { RootObjectInstance = root });
-        writer.WriteStartObject(writer.SchemaContext.GetXamlType(typeof(ConnectorRoot)));
         Exception? exception = securityFailure
-            ? await Assert.That(() => writer.WriteEndObject()).Throws<System.Security.SecurityException>()
-            : await Assert.That(() => writer.WriteEndObject()).Throws<NullReferenceException>();
+            ? await Assert.That(() => writer.WriteStartObject(writer.SchemaContext.GetXamlType(typeof(ConnectorRoot)))).Throws<System.Security.SecurityException>()
+            : await Assert.That(() => writer.WriteStartObject(writer.SchemaContext.GetXamlType(typeof(ConnectorRoot)))).Throws<NullReferenceException>();
         await Assert.That(exception).IsSameReferenceAs(failure);
         await Assert.That(string.Join(",", root.Events)).IsEqualTo("BeginInit,Connect");
         writer.Clear();
@@ -178,15 +183,14 @@ public sealed class XamlRootConnectionParityTests
         var failure = new TargetInvocationException(new TargetInvocationException(inner));
         var root = new ConnectorRoot { ConnectionFailure = failure };
         using var writer = new XamlObjectWriter(new(), new XamlObjectWriterSettings { RootObjectInstance = root });
-        writer.WriteStartObject(writer.SchemaContext.GetXamlType(typeof(ConnectorRoot)));
         if (critical)
         {
-            var exception = await Assert.That(() => writer.WriteEndObject()).Throws<TargetInvocationException>();
+            var exception = await Assert.That(() => writer.WriteStartObject(writer.SchemaContext.GetXamlType(typeof(ConnectorRoot)))).Throws<TargetInvocationException>();
             await Assert.That(exception).IsSameReferenceAs(failure);
         }
         else
         {
-            var exception = await Assert.That(() => writer.WriteEndObject()).Throws<XamlObjectWriterException>();
+            var exception = await Assert.That(() => writer.WriteStartObject(writer.SchemaContext.GetXamlType(typeof(ConnectorRoot)))).Throws<XamlObjectWriterException>();
             await Assert.That(exception!.InnerException).IsSameReferenceAs(failure);
             await Assert.That(exception!.Message).Contains("Set connectionId threw an exception.");
         }
