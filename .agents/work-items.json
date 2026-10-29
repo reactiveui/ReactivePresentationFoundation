@@ -633,6 +633,14 @@
         "nextActions": "Run the full Presentation test assembly when resources permit; assess FrameworkElement-owned event-trigger hookup and inheritance contexts separately under blocked frameworkelement-owned-triggers-parity before unblocking it.",
         "recordedUtc": "2026-10-29T15:30:43.4778474\u002B00:00",
         "owner": "codex-trigger-mutation-20261029"
+      },
+      "routed-command-event-args-parity": {
+        "commit": "3130916c15cb7aa0bbcfa48c770b58dcd26244fb",
+        "summary": "Match WPF routed command event argument validation, dispatch and API metadata",
+        "tests": "Linux Release net10 PresentationCore build passed zero warnings/errors; analyzer-enabled focused harness passed 8/8 including real routed command integration. WPF net10 reference PE and source compared; native WPF and Native AOT not run. Full Presentation.Tests project was not built.",
+        "nextActions": "Run existing RoutedCommandTests and the full Presentation.Tests project against this integrated change, distinguish known baseline failures, and assess Native AOT compatibility. Native WPF execution remains unverified under the Linux-only constraint. Task remains partial pending wider validation.",
+        "recordedUtc": "2026-10-29T15:35:02.6857452\u002B00:00",
+        "owner": "codex-linux-command-args-20261029"
       }
     },
     "operations": {
@@ -5150,6 +5158,13 @@
         "command": "claim",
         "baseCommit": "2bec74185fd264b6bc765d317d8191ff4fa31332",
         "validUntilUtc": "2026-10-29T19:34:13.1697731\u002B00:00"
+      },
+      "742f5fd33b604b0d82d5b3787b39fc79": {
+        "id": "routed-command-event-args-parity",
+        "owner": "codex-linux-command-args-20261029",
+        "command": "checkpoint",
+        "baseCommit": "5168f08ebce6b7bf4a97912313f0f22d59adf6f3",
+        "validUntilUtc": "2026-10-29T19:18:11.7830686\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -5298,6 +5313,14 @@
           "src/RPF.PresentationCore/ExecutedRoutedEventArgs.cs",
           "tests/RPF.Presentation.Tests/RoutedCommandEventArgsParity"
         ]
+      },
+      "lastCheckpoint": {
+        "commit": "3130916c15cb7aa0bbcfa48c770b58dcd26244fb",
+        "summary": "Match WPF routed command event argument validation, dispatch and API metadata",
+        "tests": "Linux Release net10 PresentationCore build passed zero warnings/errors; analyzer-enabled focused harness passed 8/8 including real routed command integration. WPF net10 reference PE and source compared; native WPF and Native AOT not run. Full Presentation.Tests project was not built.",
+        "nextActions": "Run existing RoutedCommandTests and the full Presentation.Tests project against this integrated change, distinguish known baseline failures, and assess Native AOT compatibility. Native WPF execution remains unverified under the Linux-only constraint. Task remains partial pending wider validation.",
+        "recordedUtc": "2026-10-29T15:35:02.6857452\u002B00:00",
+        "owner": "codex-linux-command-args-20261029"
       }
     },
     {
