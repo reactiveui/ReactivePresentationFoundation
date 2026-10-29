@@ -702,12 +702,12 @@
         "owner": "codex-textblock-contenthost-c80c4778-d478-46c6-b702-bfc0212d99cb"
       },
       "xaml-getobject-declared-type": {
-        "commit": "4d72a76bcf6246cbc132966a45a1b87ef6638629",
-        "summary": "GetObject now retains the retrieved frame when the getter fails, preserves captured diagnostics through reentry, and updates the active frame on a successful reentrant return.",
-        "tests": "Fedora 45 Release net10.0 and net11.0: GetObject declared-type and recovery cohorts 19 passed, full BAML 124 passed, template owner 12, collection 4, template content 5 and resource scope 5 passed per framework; zero failed or skipped. MTP inspected scoped coverage. Tested batch ends at 2505fb0c5ce221586bf7ccf76aaf0c04a56395ab. Native WPF runtime and Native AOT not run.",
-        "nextActions": "Implement and verify empty sentinel behavior after reentrant Clear, parent-constructor failure scope, duplicate-member and pending-add cases; test broader ambient and collection dispatch and Native AOT.",
-        "recordedUtc": "2026-10-29T18:43:43.1346357\u002B00:00",
-        "owner": "codex-getobject-state-512f91314ee5465bad4c87dc74d4cf58"
+        "commit": "49dda0d67e987d802f9154aece345be3718d47a8",
+        "summary": "Restore retrieved-frame namespaces, detect duplicate object values, retain the live untyped frame after reentrant Clear, and verify declared collection and ambient dispatch.",
+        "tests": "Fedora 45 Release net10.0 and net11.0: focused XamlGetObject cohort 38 passed; full RPF.Baml.Tests 124 passed; TemplateOwnerPropertyResolutionTests 12, XamlCollectionValueTests 4, TemplateContentTests 5 and TemplateResourceScopeTests 5 passed per framework, zero failures or skips. Analyzer-equipped builds passed; MTP inspected scoped coverage. Native Windows WPF execution and Native AOT not run.",
+        "nextActions": "Preserve exact lazy root-service caching across Clear under xaml-writer-root-context: native caches the original root on first RootInstance observation, including reentrant BeginInit ordering; avoid eager capture. Characterize parent-constructor failure and untyped scope before retrieval; implement scalar-after-object duplicate checking after conversion with Values.cs ownership. Investigate pending collection adds and dependency-aware name fixups on retrieved completion before declaring complete parity. Verify native runtime and Native AOT. Retain prior checkpoint evidence and all prior remaining actions.",
+        "recordedUtc": "2026-10-29T19:07:32.4011739\u002B00:00",
+        "owner": "codex-getobject-broad-3da48eca1faf4823b812a3cc93883fb4"
       },
       "xaml-getobject-failed-completion": {
         "commit": "03413af6587f172ccdf6e9cb020f379efe40d332",
@@ -5765,6 +5765,13 @@
         "command": "claim",
         "baseCommit": "a33d48eae8c79dad593230bbfd5bb3efebad4cc8",
         "validUntilUtc": "2026-10-29T22:48:57.4680262\u002B00:00"
+      },
+      "5bb3f6d675314ddabf93c5dc2fb6292b": {
+        "id": "xaml-getobject-declared-type",
+        "owner": "codex-getobject-broad-3da48eca1faf4823b812a3cc93883fb4",
+        "command": "checkpoint",
+        "baseCommit": "49dda0d67e987d802f9154aece345be3718d47a8",
+        "validUntilUtc": "2026-10-29T22:48:57.4680262\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -9042,12 +9049,12 @@
         ]
       },
       "lastCheckpoint": {
-        "commit": "4d72a76bcf6246cbc132966a45a1b87ef6638629",
-        "summary": "GetObject now retains the retrieved frame when the getter fails, preserves captured diagnostics through reentry, and updates the active frame on a successful reentrant return.",
-        "tests": "Fedora 45 Release net10.0 and net11.0: GetObject declared-type and recovery cohorts 19 passed, full BAML 124 passed, template owner 12, collection 4, template content 5 and resource scope 5 passed per framework; zero failed or skipped. MTP inspected scoped coverage. Tested batch ends at 2505fb0c5ce221586bf7ccf76aaf0c04a56395ab. Native WPF runtime and Native AOT not run.",
-        "nextActions": "Implement and verify empty sentinel behavior after reentrant Clear, parent-constructor failure scope, duplicate-member and pending-add cases; test broader ambient and collection dispatch and Native AOT.",
-        "recordedUtc": "2026-10-29T18:43:43.1346357\u002B00:00",
-        "owner": "codex-getobject-state-512f91314ee5465bad4c87dc74d4cf58"
+        "commit": "49dda0d67e987d802f9154aece345be3718d47a8",
+        "summary": "Restore retrieved-frame namespaces, detect duplicate object values, retain the live untyped frame after reentrant Clear, and verify declared collection and ambient dispatch.",
+        "tests": "Fedora 45 Release net10.0 and net11.0: focused XamlGetObject cohort 38 passed; full RPF.Baml.Tests 124 passed; TemplateOwnerPropertyResolutionTests 12, XamlCollectionValueTests 4, TemplateContentTests 5 and TemplateResourceScopeTests 5 passed per framework, zero failures or skips. Analyzer-equipped builds passed; MTP inspected scoped coverage. Native Windows WPF execution and Native AOT not run.",
+        "nextActions": "Preserve exact lazy root-service caching across Clear under xaml-writer-root-context: native caches the original root on first RootInstance observation, including reentrant BeginInit ordering; avoid eager capture. Characterize parent-constructor failure and untyped scope before retrieval; implement scalar-after-object duplicate checking after conversion with Values.cs ownership. Investigate pending collection adds and dependency-aware name fixups on retrieved completion before declaring complete parity. Verify native runtime and Native AOT. Retain prior checkpoint evidence and all prior remaining actions.",
+        "recordedUtc": "2026-10-29T19:07:32.4011739\u002B00:00",
+        "owner": "codex-getobject-broad-3da48eca1faf4823b812a3cc93883fb4"
       }
     },
     {
