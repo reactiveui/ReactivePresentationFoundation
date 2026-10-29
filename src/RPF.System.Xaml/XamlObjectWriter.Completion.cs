@@ -92,15 +92,12 @@ public partial class XamlObjectWriter
             ResolveFixups(false);
         }
 
-        if (_scopeDepth != 0)
+        if (_scopeDepth != 0 || _inDispose)
         {
             return;
         }
 
-        foreach (var service in _services.ToArray())
-        {
-            service.CompleteScope();
-        }
+        RaiseNameScopeCompletion();
     }
 
     /// <summary>Publishes the live result and captures the root namescope before popping.</summary>
@@ -118,14 +115,14 @@ public partial class XamlObjectWriter
 
     /// <summary>Acquires the physical root namescope before completion pops the live scope.</summary>
     /// <returns>The root namescope used by this writer.</returns>
-    private WriterNameScope ReadCompletionRootNameScope()
+    private INameScope ReadCompletionRootNameScope()
     {
         var root = _frames.Count == 0 ? _emptyFrame : _frames[0];
 
         // Native namescope lookup validates the live root type even after a callback clears it.
         if (root.Type is null && root.Instance is INameScope)
         {
-            return _nameScope;
+            return _nameScope.RootScope;
         }
 
         if (root.Type.IsNameScope)
@@ -134,7 +131,7 @@ public partial class XamlObjectWriter
             ArgumentNullException.ThrowIfNull(underlyingNameScope);
         }
 
-        return _nameScope;
+        return _nameScope.RootScope;
     }
 
     /// <summary>Attaches and initializes a non-markup object.</summary>
@@ -148,7 +145,7 @@ public partial class XamlObjectWriter
             AttachObject(parent, frame, value);
         }
 
-        if (_scopeDepth == 1 && _fixups.Count != 0)
+        if (_scopeDepth == 1 && !_inDispose && _fixups.Count != 0)
         {
             _result = value;
             ResolveFixups(true);

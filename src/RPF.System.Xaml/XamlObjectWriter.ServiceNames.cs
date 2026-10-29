@@ -17,7 +17,7 @@ public partial class XamlObjectWriter
             _reparseContext is null ? _writer._namespaces : _reparseContext.Namespaces;
 
         /// <inheritdoc/>
-        public IEnumerable<KeyValuePair<string, object>> GetAllNamesAndValuesInScope() => _writer._nameScope.Entries;
+        public IEnumerable<KeyValuePair<string, object>> GetAllNamesAndValuesInScope() => _writer.ServiceNameScope.Entries;
 
         /// <inheritdoc/>
         public object GetFixupToken(IEnumerable<string> names) => GetFixupToken(names, false);
@@ -39,7 +39,7 @@ public partial class XamlObjectWriter
         public object Resolve(string name, out bool isFullyInitialized)
         {
             ArgumentNullException.ThrowIfNull(name);
-            return _writer.ResolveName(name, false, out isFullyInitialized);
+            return _writer.ResolveName(name, false, out isFullyInitialized, _writer.ServiceNameScope);
         }
 
         /// <inheritdoc/>

@@ -40,9 +40,6 @@ public partial class XamlObjectWriter
         /// <summary>The independently mutable base URI of a delayed reparse.</summary>
         private Uri _reparseBaseUri;
 
-        /// <summary>The handlers waiting for name scope completion.</summary>
-        private EventHandler _scopeComplete;
-
         /// <summary>Initializes a new instance of the <see cref="WriterServiceProvider"/> class.</summary>
         /// <param name="writer">The writer providing services.</param>
         /// <param name="target">The destination object frame.</param>
@@ -59,8 +56,8 @@ public partial class XamlObjectWriter
         /// <inheritdoc/>
         public event EventHandler OnNameScopeInitializationComplete
         {
-            add => _scopeComplete += value;
-            remove => _scopeComplete -= value;
+            add => _writer.AddNameScopeCompletionSubscriber(value);
+            remove => _writer.RemoveNameScopeCompletionSubscriber(value);
         }
 
         /// <inheritdoc/>
@@ -136,21 +133,16 @@ public partial class XamlObjectWriter
             // Construction services have no component change tracking to update.
         }
 
-        /// <summary>Creates a fully initialized provider and registers it for scope completion.</summary>
+        /// <summary>Creates a fully initialized value operation provider.</summary>
         /// <param name="writer">The writer providing services.</param>
         /// <param name="target">The destination object frame.</param>
         /// <param name="member">The destination member.</param>
         /// <param name="useLiveParent">Whether markup target services follow the current parent.</param>
-        /// <returns>The registered provider.</returns>
+        /// <returns>The value operation provider.</returns>
         internal static WriterServiceProvider Create(XamlObjectWriter writer, ObjectFrame target, XamlMember member, bool useLiveParent = false)
         {
-            var provider = new WriterServiceProvider(writer, target, member, useLiveParent);
-            writer._services.Add(provider);
-            return provider;
+            return new(writer, target, member, useLiveParent);
         }
-
-        /// <summary>Notifies consumers that the root name scope has finished initialization.</summary>
-        internal void CompleteScope() => _scopeComplete?.Invoke(this, EventArgs.Empty);
 
         /// <summary>Checks whether a markup extension already installed its returned value in dependency-property storage.</summary>
         /// <param name="value">The value returned by the markup extension.</param>

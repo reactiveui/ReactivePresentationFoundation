@@ -21,20 +21,23 @@ public partial class XamlObjectWriter : XamlWriter, IXamlLineInfoConsumer
     /// <summary>The namespace mappings visible to value services.</summary>
     private readonly Dictionary<string, string> _namespaces = [with(comparer: StringComparer.Ordinal)];
 
-    /// <summary>The root scope and optional external scope adapter.</summary>
-    private readonly WriterNameScope _nameScope;
+    /// <summary>The base scope and provided scope adapter retained across graph resets.</summary>
+    private readonly WriterNameScope _externalNameScope;
 
     /// <summary>The assignments waiting for name resolution.</summary>
     private readonly List<NameFixup> _fixups = new();
 
-    /// <summary>The service providers waiting for scope completion.</summary>
-    private readonly List<WriterServiceProvider> _services = new();
+    /// <summary>The root scope and optional external scope adapter.</summary>
+    private WriterNameScope _nameScope;
+
+    /// <summary>The ordered subscriptions and scope references retained across graph resets.</summary>
+    private List<NameScopeCompletionSubscriber> _scopeCompleteSubscribers;
 
     /// <summary>The runtime callback dispatcher, released only after successful disposal.</summary>
     private InitializationRuntime _initializationRuntime = new();
 
     /// <summary>The namescope captured by a completed live root before its scope is popped.</summary>
-    private WriterNameScope _completedRootNameScope;
+    private INameScope _completedRootNameScope;
 
     /// <summary>The signed logical stack depth, independent of physical frames during LiftScope.</summary>
     private int _scopeDepth = 1;
@@ -80,7 +83,8 @@ public partial class XamlObjectWriter : XamlWriter, IXamlLineInfoConsumer
     {
         _schemaContext = schemaContext ?? throw new ArgumentNullException(nameof(schemaContext));
         _settings = settings is null ? new() : new(settings);
-        _nameScope = new(_settings.ExternalNameScope, _settings.RegisterNamesOnExternalNamescope);
+        _externalNameScope = _settings.ExternalNameScope is null ? new(null, false) : new(_settings.ExternalNameScope, true);
+        _nameScope = CreateGraphNameScope();
         ResetNamespaces();
         _frames[0].NamespaceRestore = new(_namespaces, StringComparer.Ordinal);
         _emptyFrame.NamespaceRestore = new(_namespaces, StringComparer.Ordinal);
@@ -111,7 +115,7 @@ public partial class XamlObjectWriter : XamlWriter, IXamlLineInfoConsumer
                 throw new NullReferenceException();
             }
 
-            return _nameScope;
+            return _nameScope.RootScope;
         }
     }
 
@@ -162,8 +166,7 @@ public partial class XamlObjectWriter : XamlWriter, IXamlLineInfoConsumer
 
         PushFrame(new(null) { NamespaceRestore = new(_namespaces, StringComparer.Ordinal) });
         _fixups.Clear();
-        _services.Clear();
-        _nameScope.Clear();
+        _nameScope = CreateGraphNameScope();
         _hasRoot = false;
         _completedRootNameScope = null;
         _nextNodeMustBeEndMember = false;

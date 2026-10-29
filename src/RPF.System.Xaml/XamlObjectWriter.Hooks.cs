@@ -9,6 +9,9 @@ namespace System.Xaml;
 /// <summary>Dispatches overridable lifecycle hooks and completes nodes on disposal.</summary>
 public partial class XamlObjectWriter
 {
+    /// <summary>Whether node completion is running inside disposal.</summary>
+    private bool _inDispose;
+
     /// <summary>Raises the callback after initialization begins.</summary>
     /// <param name="value">The initialized object.</param>
     protected virtual void OnAfterBeginInit(object value)
@@ -86,6 +89,7 @@ public partial class XamlObjectWriter
 
         try
         {
+            _inDispose = true;
             if (_deferredNodes is not null && !_deferredComplete)
             {
                 throw WriterError("Cannot close an incomplete deferred member subtree.");
@@ -109,6 +113,7 @@ public partial class XamlObjectWriter
         finally
         {
             base.Dispose(disposing);
+            _inDispose = false;
         }
     }
 }
