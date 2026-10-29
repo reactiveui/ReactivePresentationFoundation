@@ -466,8 +466,10 @@ public sealed partial class BindingExpression
     /// <returns>The status associated with the resolved transfer.</returns>
     private BindingStatus GetResolvedTransferStatus(object? sourceValue, object? convertedValue, object? value)
     {
+        // WPF leaves default DBNull conversion Active until fallback resolution fails.
+        var defaultDatabaseNull = ParentBinding.Converter is null && ReferenceEquals(sourceValue, DBNull.Value);
         var converterRejectedValue = ReferenceEquals(convertedValue, DependencyProperty.UnsetValue) &&
-            !ReferenceEquals(sourceValue, DependencyProperty.UnsetValue);
+            !ReferenceEquals(sourceValue, DependencyProperty.UnsetValue) && !defaultDatabaseNull;
         var unavailableWithoutFallback = ReferenceEquals(convertedValue, DependencyProperty.UnsetValue) &&
             ReferenceEquals(ParentBinding.FallbackValue, DependencyProperty.UnsetValue);
         return converterRejectedValue || unavailableWithoutFallback || ReferenceEquals(value, DependencyProperty.UnsetValue)

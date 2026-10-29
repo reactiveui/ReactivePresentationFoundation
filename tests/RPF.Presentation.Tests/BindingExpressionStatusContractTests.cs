@@ -30,6 +30,9 @@ public sealed class BindingExpressionStatusContractTests
     /// <summary>The numeric fallback used for a failed opacity conversion.</summary>
     private const double FallbackOpacity = 0.25;
 
+    /// <summary>The nullable-number target's position in the conversion matrix.</summary>
+    private const int NullableNumberKind = 2;
+
     /// <summary>The stable names and numeric values of the public binding status members.</summary>
     private const string ExpectedStatusValues = "Unattached=0,Inactive=1,Active=2,Detached=3,AsyncRequestPending=4,PathError=5,UpdateTargetError=6,UpdateSourceError=7";
 
@@ -249,6 +252,131 @@ public sealed class BindingExpressionStatusContractTests
         await Assert.That(result.Opacity).IsEqualTo(FallbackOpacity);
     }
 
+    /// <summary>Checks default DBNull handling separately from application conversion and fallback.</summary>
+    /// <param name="kind">The target type: string, object, nullable number, or number.</param>
+    /// <param name="userConverter">Whether an application converter returns DBNull unchanged.</param>
+    /// <param name="fallback">Whether an explicit valid fallback is supplied.</param>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    [Arguments(0, false, false)]
+    [Arguments(0, false, true)]
+    [Arguments(0, true, false)]
+    [Arguments(0, true, true)]
+    [Arguments(1, false, false)]
+    [Arguments(1, false, true)]
+    [Arguments(1, true, false)]
+    [Arguments(1, true, true)]
+    [Arguments(2, false, false)]
+    [Arguments(2, false, true)]
+    [Arguments(2, true, false)]
+    [Arguments(2, true, true)]
+    [Arguments(3, false, false)]
+    [Arguments(3, false, true)]
+    [Arguments(3, true, false)]
+    [Arguments(3, true, true)]
+    public async Task DatabaseNullConversionTracksTargetTypeConverterAndFallback(int kind, bool userConverter, bool fallback)
+    {
+        var result = await OnSta(() =>
+        {
+            var property = DatabaseNullTarget.Properties[kind];
+            var target = new DatabaseNullTarget();
+            var source = new PathSource { Value = DBNull.Value };
+            var binding = new Binding(nameof(PathSource.Value)) { Source = source };
+            if (userConverter)
+            {
+                binding.Converter = new StatusConverter { Result = DBNull.Value };
+            }
+
+            var fallbackValue = kind == 0 ? (object)FallbackText : FallbackOpacity;
+            if (fallback)
+            {
+                binding.FallbackValue = fallbackValue;
+            }
+
+            var expression = BindingOperations.SetBinding(target, property, binding);
+            PumpIdle();
+            return (expression.Status, value: target.GetValue(property), expression.HasValidationError);
+        });
+
+        var succeeds = userConverter ? kind < NullableNumberKind : kind == NullableNumberKind;
+        var expectedStatus = succeeds || (!userConverter && fallback)
+            ? BindingStatus.Active
+            : BindingStatus.UpdateTargetError;
+        var expectedValue = GetDatabaseNullExpectedValue(kind, userConverter, fallback);
+        await Assert.That(result.Status).IsEqualTo(expectedStatus);
+        await Assert.That(result.value).IsEqualTo(expectedValue);
+        await Assert.That(result.HasValidationError).IsFalse();
+    }
+
+    /// <summary>Checks a source notification recovers from DBNull and restores its fallback status.</summary>
+    /// <param name="fallback">Whether an explicit fallback keeps the unavailable transfer active.</param>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task DatabaseNullStatusRecoversAndRestoresOnSourceNotification(bool fallback)
+    {
+        var result = await OnSta(() =>
+        {
+            var target = new TextBlock();
+            var source = new PathSource { Value = DBNull.Value };
+            var binding = new Binding(nameof(PathSource.Value)) { Source = source };
+            if (fallback)
+            {
+                binding.FallbackValue = FallbackText;
+            }
+
+            var expression = BindingOperations.SetBinding(target, TextBlock.TextProperty, binding);
+            var initial = expression.Status;
+            source.Value = RecoveredText;
+            source.Notify(nameof(PathSource.Value));
+            PumpIdle();
+            var recovered = expression.Status;
+            var recoveredText = target.Text;
+            source.Value = DBNull.Value;
+            source.Notify(nameof(PathSource.Value));
+            PumpIdle();
+            return (initial, recovered, recoveredText, restored: expression.Status, target.Text);
+        });
+
+        var unavailable = fallback ? BindingStatus.Active : BindingStatus.UpdateTargetError;
+        await Assert.That(result.initial).IsEqualTo(unavailable);
+        await Assert.That(result.recovered).IsEqualTo(BindingStatus.Active);
+        await Assert.That(result.recoveredText).IsEqualTo(RecoveredText);
+        await Assert.That(result.restored).IsEqualTo(unavailable);
+        await Assert.That(result.Text).IsEqualTo(fallback ? FallbackText : string.Empty);
+    }
+
+    /// <summary>Checks explicit null replacement takes precedence over DBNull implicit conversion.</summary>
+    /// <param name="userConverter">Whether DBNull is returned by an application converter.</param>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task DatabaseNullUsesExplicitTargetNullValue(bool userConverter)
+    {
+        var result = await OnSta(() =>
+        {
+            var target = new TextBlock();
+            var binding = new Binding(nameof(PathSource.Value))
+            {
+                Source = new PathSource { Value = DBNull.Value },
+                TargetNullValue = RecoveredText,
+                FallbackValue = FallbackText,
+            };
+            if (userConverter)
+            {
+                binding.Converter = new StatusConverter { Result = DBNull.Value };
+            }
+
+            var expression = BindingOperations.SetBinding(target, TextBlock.TextProperty, binding);
+            return (expression.Status, target.Text);
+        });
+
+        await Assert.That(result.Status).IsEqualTo(BindingStatus.Active);
+        await Assert.That(result.Text).IsEqualTo(RecoveredText);
+    }
+
     /// <summary>Checks recovered path status is visible to the converter during notification transfer.</summary>
     /// <returns>The assertion task.</returns>
     [Test]
@@ -362,6 +490,22 @@ public sealed class BindingExpressionStatusContractTests
         await Assert.That(result.nested.source).IsEqualTo(ProposedText);
         await Assert.That(result.nested.sameExpression).IsTrue();
     }
+
+    /// <summary>Gets the native DBNull result independently of the observed expression.</summary>
+    /// <param name="kind">The target type in the conversion matrix.</param>
+    /// <param name="userConverter">Whether an application converter handles the raw value.</param>
+    /// <param name="fallback">Whether an explicit fallback is supplied.</param>
+    /// <returns>The expected effective target value.</returns>
+    private static object? GetDatabaseNullExpectedValue(int kind, bool userConverter, bool fallback) =>
+        (kind, userConverter, fallback) switch
+        {
+            (0, true, _) or (0, false, false) => string.Empty,
+            (1, true, _) => DBNull.Value,
+            (NullableNumberKind, false, _) or (1, false, false) or (NullableNumberKind, true, false) => null,
+            (0, false, true) => FallbackText,
+            (_, _, true) => FallbackOpacity,
+            _ => 1.0,
+        };
 
     /// <summary>Captures the outer source-setter failure around a successful nested update.</summary>
     /// <returns>The nested and final status, resulting source value, and expression identity.</returns>
@@ -665,6 +809,19 @@ public sealed class BindingExpressionStatusContractTests
                 field = value;
             }
         } = InitialValue;
+    }
+
+    /// <summary>Supplies distinct dependency-property target types for DBNull conversion.</summary>
+    private sealed class DatabaseNullTarget : FrameworkElement
+    {
+        /// <summary>The string, object, nullable-number and number properties in test argument order.</summary>
+        internal static readonly DependencyProperty[] Properties =
+        [
+            DependencyProperty.Register("Text", typeof(string), typeof(DatabaseNullTarget), new(string.Empty)),
+            DependencyProperty.Register("Item", typeof(object), typeof(DatabaseNullTarget), new(null)),
+            DependencyProperty.Register("NullableNumber", typeof(double?), typeof(DatabaseNullTarget), new(null)),
+            DependencyProperty.Register("Number", typeof(double), typeof(DatabaseNullTarget), new(1.0)),
+        ];
     }
 
     /// <summary>Returns native source-update sentinels for failure and normal values during recovery.</summary>

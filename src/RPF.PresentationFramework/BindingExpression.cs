@@ -1186,17 +1186,52 @@ public sealed partial class BindingExpression : BindingExpressionBase
 
         var targetType = TargetProperty?.PropertyType ?? GetClrProperty().PropertyType;
         var culture = ParentBinding.ConverterCulture ?? Globalization.CultureInfo.CurrentCulture;
-        if (_priorityOwner is not null)
+        return _priorityOwner is not null
+            ? ConvertPrioritySourceValue(value, targetType, culture)
+            : ConvertOrdinarySourceValue(value, targetType, culture);
+    }
+
+    /// <summary>Converts an ordinary source result while keeping explicit null and DBNull policies ahead of implicit conversion.</summary>
+    /// <param name="value">The resolved source value.</param>
+    /// <param name="targetType">The receiving property type.</param>
+    /// <param name="culture">The binding conversion culture.</param>
+    /// <returns>The converted target value or transfer sentinel.</returns>
+    private object? ConvertOrdinarySourceValue(object? value, Type targetType, Globalization.CultureInfo culture)
+    {
+        if (ParentBinding.Converter is { } converter)
         {
-            return ConvertPrioritySourceValue(value, targetType, culture);
+            value = converter.Convert(value, targetType, ParentBinding.ConverterParameter, culture);
         }
 
-        value = ParentBinding.Converter is { } converter
-            ? converter.Convert(value, targetType, ParentBinding.ConverterParameter, culture)
-            : DefaultValueConverter.Convert(value, targetType, culture);
-        return NeedsDefaultConversion(value, targetType)
+        if (ReferenceEquals(value, DBNull.Value))
+        {
+            return ConvertDatabaseNullTargetValue(targetType, culture);
+        }
+
+        return ParentBinding.Converter is null || NeedsDefaultConversion(value, targetType)
             ? DefaultValueConverter.Convert(value, targetType, culture)
             : value;
+    }
+
+    /// <summary>Applies the explicit null policy before WPF's default-only DBNull compatibility rule.</summary>
+    /// <param name="targetType">The receiving property type.</param>
+    /// <param name="culture">The binding conversion culture.</param>
+    /// <returns>The null replacement input, unavailable sentinel, or application converter's converted result.</returns>
+    private object? ConvertDatabaseNullTargetValue(Type targetType, Globalization.CultureInfo culture)
+    {
+        if (!ReferenceEquals(ParentBinding.TargetNullValue, DependencyProperty.UnsetValue))
+        {
+            return null;
+        }
+
+        if (ParentBinding.Converter is null)
+        {
+            return Nullable.GetUnderlyingType(targetType) is not null ? null : DependencyProperty.UnsetValue;
+        }
+
+        return NeedsDefaultConversion(DBNull.Value, targetType)
+            ? DefaultValueConverter.Convert(DBNull.Value, targetType, culture)
+            : DBNull.Value;
     }
 
     /// <summary>Processes binding property synchronization.</summary>
