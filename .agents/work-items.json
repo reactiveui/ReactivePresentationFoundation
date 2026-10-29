@@ -1486,6 +1486,20 @@
           "recordedUtc": "2026-10-28T21:19:33.8158517\u002B00:00",
           "owner": "codex-identity497-20261027"
         }
+      },
+      {
+        "id": "github-central-task-locking",
+        "classification": "historical-branch-checkpoint",
+        "sourceBranch": "main",
+        "sourcePublication": "ef59ea91bc624feed891c46981ec6b32a4657c0b",
+        "receipt": {
+          "commit": "eddead5348c41df5d0772b042244363b1e9201d6",
+          "summary": "Partitioned the oversized parity queue into independent ready tasks and documented narrow scopes.",
+          "tests": "Actual AgentWorkManifest.Validate accepted the candidate, with semantic comparison preserving all historical records and active claims. Isolated real-CLI TUnit fixture: Windows net10 1/1 and Fedora WSL net10 1/1, zero failures or skips; two independent clones confirmed disjoint claims, stale CAS rejected and overlapping scopes refused. Queue-only commits signed and verified. dotnet CLI list shows four ready disjoint tasks. No GitHub Actions used.",
+          "nextActions": "Coordinate stop, upgrade and legacy claim reconciliation across all active clones before relying on the protocol. Validate adoption by real agents; preserve clock-skew, late-publication and non-fencing limitations. Continue WPF parity under GitHub-published claims; D-Bus dependency update is separately claimed. Continue rollout and reconcile legacy clients across clones; monitor clock-skew and cooperative-lease limits. Add more disjoint ready parity tasks as backlog is characterized, keeping each claim narrow and preserving historical checkpoints. Review blocked BringIntoView only after coordinating the overlapping ContentElement clone.",
+          "recordedUtc": "2026-10-28T22:50:58.3717619\u002B00:00",
+          "owner": "codex-parallel-20261028"
+        }
       }
     ]
   },
