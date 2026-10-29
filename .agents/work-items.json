@@ -4347,7 +4347,10 @@
         "src/RPF.WindowsBase/DependencyObject.DeferredCurrentValues.cs",
         "src/RPF.WindowsBase/DependencyObject.AcceptedStorage.cs",
         "src/RPF.WindowsBase/DependencyObject.cs",
-        "tests/RPF.WindowsBase.Tests/FreezableAssignedFallbackTests.cs"
+        "tests/RPF.WindowsBase.Tests/FreezableAssignedFallbackTests.cs",
+        "src/RPF.WindowsBase/PropertyMetadata.cs",
+        "src/RPF.WindowsBase/DependencyObject.DeferredPreviousReads.cs",
+        "src/RPF.WindowsBase/DependencyObject.DefaultValues.cs"
       ],
       "acceptanceCriteria": [
         "Characterize and match native WPF GetAsFrozen after OneWay binding and current values, including exceptions and retained source state.",
@@ -4362,7 +4365,7 @@
         "recordedUtc": "2026-10-29T05:47:19.0525717\u002B00:00",
         "owner": "codex-freezable-20261029"
       },
-      "nextActions": "Published b11eaa43d0efdb006a86fba1984685fa6f77fa79 with native-backed cursor and child-copy parity; checkpoint 1cf675c2ac3852477161163cc98ee0f54e76992c records Windows/Fedora net10/net11 evidence. Continue captured-property deferred validation, cleared slots after growth/removal, RPF extension reentry, alternate expression stores and performance; native deferred resource loading is tracked separately in deferred-resource-dictionary-parity."
+      "nextActions": "Published b11eaa43d0efdb006a86fba1984685fa6f77fa79 with native-backed cursor and child-copy parity; checkpoint 1cf675c2ac3852477161163cc98ee0f54e76992c records Windows/Fedora net10/net11 evidence. Continue captured-property deferred validation, cleared slots after growth/removal, RPF extension reentry, alternate expression stores and performance; native deferred resource loading is tracked separately in deferred-resource-dictionary-parity. Additional reviewed scope follow-up: implement WPF deferred factory old value on SetValue with rollback, reentry and OldValue tests; retain the known WIP in the parent\u0027s private cache. Keep this task partial."
     },
     {
       "id": "framework-language-api-metadata",
