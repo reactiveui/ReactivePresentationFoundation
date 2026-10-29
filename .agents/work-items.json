@@ -5567,6 +5567,7 @@
       "source": "Native WPF reflection and lifecycle probe 2026-10-29; user requires exact WPF API parity.",
       "dependsOn": [],
       "scopes": [
+        "src/RPF.PresentationFramework/BindingExpression.PriorityBinding.cs",
         "src/RPF.PresentationFramework/BindingExpressionBase.cs",
         "src/RPF.PresentationFramework/BindingExpression.cs",
         "src/RPF.PresentationFramework/BindingExpression.Transfers.cs",
