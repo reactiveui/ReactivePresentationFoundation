@@ -5145,6 +5145,24 @@
   },
   "items": [
     {
+      "id": "xml-namespace-mapping-enumeration-parity",
+      "priority": 2,
+      "status": "ready",
+      "title": "Match WPF XML namespace enumeration ordering",
+      "source": "WPF XmlNamespaceMappingCollection skips reserved prefixes before virtual LookupNamespace calls; RPF looks them up before filtering, causing observable extra calls or errors.",
+      "dependsOn": [],
+      "scopes": [
+        "src/RPF.PresentationFramework/Data/XmlNamespaceMappingCollection.cs",
+        "tests/RPF.Presentation.Tests/XmlNamespaceMappingEnumerationParity"
+      ],
+      "acceptanceCriteria": [
+        "Match WPF reserved-prefix filtering before lookup and preserve normal and default namespace enumeration.",
+        "Add focused C# virtual lookup ordering and exception tests and run relevant Linux checks."
+      ],
+      "nextActions": "Claim before edits; verify both typed and non-generic enumeration and real lookup behavior against WPF source.",
+      "claim": null
+    },
+    {
       "id": "ianimation-interface-parity",
       "priority": 1,
       "status": "in-progress",
