@@ -1749,7 +1749,10 @@
         "tests/RPF.Presentation.Tests/BindingExpressionUpdateSourceDirtyParityTests.cs",
         "tests/RPF.Presentation.Tests/BindingTransferReentryTests.cs",
         "tests/RPF.Presentation.Tests/BindingSourceTransferDirtyParity",
-        "tests/RPF.Presentation.Tests/BindingOperationsClearAllTests.cs"
+        "tests/RPF.Presentation.Tests/BindingOperationsClearAllTests.cs",
+        "src/RPF.PresentationFramework/BindingValueObserver.cs",
+        "tests/RPF.Presentation.Tests/BindingAdmissionContractTests.cs",
+        "tests/RPF.Presentation.Tests/BindingPathParameterTests.Reentry.cs"
       ],
       "acceptanceCriteria": [
         "Match native WPF converter-time IsDirty, explicit UpdateSource during forward conversion and nested target-edit timing against current source and native evidence.",
