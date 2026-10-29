@@ -147,6 +147,17 @@
           "tests/RPF.Presentation.Tests/BindingValidationTests.cs"
         ],
         "tokenHash": "F5D407831D71A16106D05B6655077AD07D384631538277EDC2089E93DD060753"
+      },
+      "relative-source-initialization-parity": {
+        "owner": "codex-linux-relative-source-20261029",
+        "expiresUtc": "2026-10-29T17:02:49.3823142\u002B00:00",
+        "scopes": [
+          "src/RPF.PresentationFramework/RelativeSource.cs",
+          "tests/RPF.Presentation.Tests/RelativeSourceConstructorPolicyTests.cs",
+          "tests/RPF.Presentation.Tests/RelativeSourceTests.cs",
+          "tests/RPF.Presentation.Tests/RelativeSourceInitializationParity"
+        ],
+        "tokenHash": "0DD834E85E441EFEF0802CAEAA8490B3B2DA1223479FC0BDD3D21DD847276F77"
       }
     },
     "completed": {
@@ -4209,6 +4220,13 @@
         "command": "complete",
         "baseCommit": "226f250ad14751f007a9211a92949e1c04e20418",
         "validUntilUtc": "2026-10-29T16:37:08.4861529\u002B00:00"
+      },
+      "2ad736b213a7497da49e5652ee6df1e1": {
+        "id": "relative-source-initialization-parity",
+        "owner": "codex-linux-relative-source-20261029",
+        "command": "claim",
+        "baseCommit": "26a38b1d6d41757af9a92677ee744ea9720c9c5c",
+        "validUntilUtc": "2026-10-29T17:02:49.3823142\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -4260,7 +4278,7 @@
     {
       "id": "relative-source-initialization-parity",
       "priority": 2,
-      "status": "ready",
+      "status": "in-progress",
       "title": "Match WPF RelativeSource initialization and serialization",
       "source": "WPF RelativeSource uses an ancestor-level sentinel to track initialization, applies constructor qualifiers, and serializes ancestor qualifiers by mode; RPF differs in these policies.",
       "dependsOn": [],
@@ -4275,7 +4293,16 @@
         "Add C# source-derived coverage for valid, invalid and incomplete states; run relevant Linux tests and record native WPF verification limits."
       ],
       "nextActions": "Claim before edits; compare retained WPF source and adjust existing portable policy tests to source-backed behavior.",
-      "claim": null
+      "claim": {
+        "owner": "codex-linux-relative-source-20261029",
+        "expiresUtc": "2026-10-29T17:02:49.3823142\u002B00:00",
+        "scopes": [
+          "src/RPF.PresentationFramework/RelativeSource.cs",
+          "tests/RPF.Presentation.Tests/RelativeSourceConstructorPolicyTests.cs",
+          "tests/RPF.Presentation.Tests/RelativeSourceTests.cs",
+          "tests/RPF.Presentation.Tests/RelativeSourceInitializationParity"
+        ]
+      }
     },
     {
       "id": "window-collection-typed-copy-parity",
