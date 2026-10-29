@@ -688,12 +688,12 @@
         "owner": "codex-linux-deferred-loader-71799429af1845a6a987d9bd0638c4ae"
       },
       "deferrable-content-dictionary-integration": {
-        "commit": "3f009984cd7ae9e7962a66cacb107afb72fec241",
-        "summary": "Added retrieved object replay and initialized read-only generic list items, and retained serialized declaring owners for retrieved objects through legacy mixed-section fallback.",
-        "tests": "Fedora 45 Release net10.0 and net11.0: full RPF.Baml.Tests 106 passed per framework, including 51 bridge integration cases; writer declared-type tests 5 and template owner 12, collection 4, template content 5 and resource-scope 5 passed per framework. Zero failures or skips. MTP inspected scoped coverage; Native Windows and Native AOT not run.",
-        "nextActions": "Expand generic/custom/writable collections, dictionaries, arrays, markup-extension and static-resource handling, ambient and implicit-owner notifications; legacy scalar and constructed-object owner binding still uses runtime names; validate mixed fallback error and stream semantics, native WPF and Native AOT cohorts.",
-        "recordedUtc": "2026-10-29T18:10:41.2447079\u002B00:00",
-        "owner": "codex-getobject-f2bf830021b44c1fbd0eb9f8cd87e827"
+        "commit": "2505fb0c5ce221586bf7ccf76aaf0c04a56395ab",
+        "summary": "Added WPF implicit GetObject and Items replay for writable List and IList properties, source-derived empty member behavior and common property-end dispatch.",
+        "tests": "Fedora 45 Release net10.0 and net11.0: full RPF.Baml.Tests 124 passed, GetObject writer tests 19 passed, template owner 12, collection 4, template content 5 and resource scope 5 passed per framework; zero failed or skipped. MTP inspected scoped coverage. Native WPF runtime and Native AOT not run.",
+        "nextActions": "Expand custom collections, dictionaries, arrays, direct assignable collection objects, markup extensions, static resources and ambient context; verify generic-only IList implementation, exact getter errors, owner notifications and broader native/AOT cohorts.",
+        "recordedUtc": "2026-10-29T18:44:09.1978088\u002B00:00",
+        "owner": "codex-writable-list-6c1f7775d7454d098092426237d053bc"
       },
       "textblock-content-host-parity": {
         "commit": "53ceaf4c812de4a941741257b62002f94a0152fa",
@@ -5746,6 +5746,13 @@
         "command": "release",
         "baseCommit": "6fdb7ac4657e9ecb6de8161c323b26368439bb3f",
         "validUntilUtc": "2026-10-29T22:14:04.6625779\u002B00:00"
+      },
+      "d1fc77cc4d8347088438d0b52084d126": {
+        "id": "deferrable-content-dictionary-integration",
+        "owner": "codex-writable-list-6c1f7775d7454d098092426237d053bc",
+        "command": "checkpoint",
+        "baseCommit": "b9e070c6785acb8972074c84107bd596f9a6a2fa",
+        "validUntilUtc": "2026-10-29T22:17:11.3936606\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -8942,12 +8949,12 @@
         ]
       },
       "lastCheckpoint": {
-        "commit": "3f009984cd7ae9e7962a66cacb107afb72fec241",
-        "summary": "Added retrieved object replay and initialized read-only generic list items, and retained serialized declaring owners for retrieved objects through legacy mixed-section fallback.",
-        "tests": "Fedora 45 Release net10.0 and net11.0: full RPF.Baml.Tests 106 passed per framework, including 51 bridge integration cases; writer declared-type tests 5 and template owner 12, collection 4, template content 5 and resource-scope 5 passed per framework. Zero failures or skips. MTP inspected scoped coverage; Native Windows and Native AOT not run.",
-        "nextActions": "Expand generic/custom/writable collections, dictionaries, arrays, markup-extension and static-resource handling, ambient and implicit-owner notifications; legacy scalar and constructed-object owner binding still uses runtime names; validate mixed fallback error and stream semantics, native WPF and Native AOT cohorts.",
-        "recordedUtc": "2026-10-29T18:10:41.2447079\u002B00:00",
-        "owner": "codex-getobject-f2bf830021b44c1fbd0eb9f8cd87e827"
+        "commit": "2505fb0c5ce221586bf7ccf76aaf0c04a56395ab",
+        "summary": "Added WPF implicit GetObject and Items replay for writable List and IList properties, source-derived empty member behavior and common property-end dispatch.",
+        "tests": "Fedora 45 Release net10.0 and net11.0: full RPF.Baml.Tests 124 passed, GetObject writer tests 19 passed, template owner 12, collection 4, template content 5 and resource scope 5 passed per framework; zero failed or skipped. MTP inspected scoped coverage. Native WPF runtime and Native AOT not run.",
+        "nextActions": "Expand custom collections, dictionaries, arrays, direct assignable collection objects, markup extensions, static resources and ambient context; verify generic-only IList implementation, exact getter errors, owner notifications and broader native/AOT cohorts.",
+        "recordedUtc": "2026-10-29T18:44:09.1978088\u002B00:00",
+        "owner": "codex-writable-list-6c1f7775d7454d098092426237d053bc"
       }
     },
     {
