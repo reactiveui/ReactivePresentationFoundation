@@ -18,7 +18,7 @@ public partial class UIElement
         nameof(IsVisible),
         typeof(bool),
         typeof(UIElement),
-        new(false, static (owner, args) => ((UIElement)owner).OnIsVisibleChanged(args)));
+        new(false, OnIsVisibleChanged));
 
     /// <summary>Stores effective visibility separately from the requested visibility.</summary>
     private bool _isVisibleCache;
@@ -95,6 +95,16 @@ public partial class UIElement
 
         _isVisibleCache = visible;
         SetValue(IsVisiblePropertyKey, visible);
+    }
+
+    /// <summary>Notifies observers before invalidating effective visibility on descendants.</summary>
+    /// <param name="owner">The element whose effective visibility changed.</param>
+    /// <param name="args">The committed dependency-property change.</param>
+    private static void OnIsVisibleChanged(DependencyObject owner, DependencyPropertyChangedEventArgs args)
+    {
+        var element = (UIElement)owner;
+        element._isVisibleChangedHandlers?.Invoke(element, args);
+        UpdateIsVisibleChildren(element);
     }
 
     /// <summary>Schedules focus reevaluation and notifies observers of the committed focusability change.</summary>
@@ -177,13 +187,5 @@ public partial class UIElement
         }
 
         return IsPresentationRoot;
-    }
-
-    /// <summary>Notifies observers before invalidating effective visibility on descendants.</summary>
-    /// <param name="args">The committed dependency-property change.</param>
-    private void OnIsVisibleChanged(DependencyPropertyChangedEventArgs args)
-    {
-        _isVisibleChangedHandlers?.Invoke(this, args);
-        UpdateIsVisibleChildren(this);
     }
 }
