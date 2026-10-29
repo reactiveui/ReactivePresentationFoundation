@@ -56,7 +56,7 @@ public partial class XamlObjectWriter
         /// <inheritdoc/>
         public event EventHandler OnNameScopeInitializationComplete
         {
-            add => _writer.AddNameScopeCompletionSubscriber(value);
+            add => _writer.AddNameScopeCompletionSubscriber(value, ContextNameScope);
             remove => _writer.RemoveNameScopeCompletionSubscriber(value);
         }
 
@@ -73,7 +73,7 @@ public partial class XamlObjectWriter
         public XamlSchemaContext SchemaContext => _writer._schemaContext;
 
         /// <inheritdoc/>
-        public bool IsFixupTokenAvailable => _writer.Current is not null;
+        public bool IsFixupTokenAvailable => !_nameResolutionComplete && _writer.Current is not null;
 
         /// <inheritdoc/>
         public IContainer Container => null;

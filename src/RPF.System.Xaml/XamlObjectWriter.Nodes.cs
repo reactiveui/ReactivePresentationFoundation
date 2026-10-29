@@ -132,7 +132,7 @@ public partial class XamlObjectWriter
         }
 
         _nextNodeMustBeEndMember = false;
-        AssignDirective(parent, member, value, null);
+        AssignDirective(parent, member, member == XamlLanguage.PositionalParameters ? new PositionalArgument(value) : value, null);
         PopCurrentFrame();
     }
 

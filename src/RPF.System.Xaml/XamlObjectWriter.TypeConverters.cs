@@ -44,6 +44,37 @@ public partial class XamlObjectWriter
         return args.Handled;
     }
 
+    /// <summary>Converts a positional value through the parameter type without member receiver dispatch.</summary>
+    /// <param name="frame">The markup extension containing the positional member.</param>
+    /// <param name="parameterType">The schema-selected parameter type.</param>
+    /// <param name="value">The original value node.</param>
+    /// <returns>The converted value or original input when conversion is unavailable.</returns>
+    private object ConvertPositionalValue(ObjectFrame frame, XamlType parameterType, object value)
+    {
+        try
+        {
+            var descriptor = parameterType.TypeConverter;
+            if (descriptor is null || descriptor == XamlLanguage.String.TypeConverter || descriptor == XamlLanguage.Object.TypeConverter)
+            {
+                return value;
+            }
+
+            var converter = descriptor.ConverterInstance;
+            if (converter is null ||
+                (!(_settings.IgnoreCanConvert && value is string) && !converter.CanConvertFrom(value.GetType())))
+            {
+                return value;
+            }
+
+            var service = WriterServiceProvider.Create(this, frame, XamlLanguage.PositionalParameters);
+            return converter.ConvertFrom(service, CultureInfo.InvariantCulture, value);
+        }
+        catch (Exception error) when (!IsCriticalUriContextError(error))
+        {
+            throw WriterError($"Failed to create a '{parameterType.Name}' from the text '{value}'.", error);
+        }
+    }
+
     /// <summary>Converts a member value unless its receiver owns the assignment.</summary>
     /// <param name="frame">The destination object frame.</param>
     /// <param name="member">The destination member.</param>

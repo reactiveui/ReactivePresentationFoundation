@@ -43,45 +43,77 @@ public partial class XamlObjectWriter
     /// <param name="final">Whether graph completion requires every reference to resolve.</param>
     private void ResolveFixups(bool final)
     {
+        if (final)
+        {
+            CompleteDirectFixups();
+        }
+
         foreach (var fixup in _fixups.ToArray())
         {
-            if (!final && !AreNamesRegistered(fixup.Names))
+            if (!final && !AreFixupNamesInitialized(fixup))
             {
                 continue;
             }
 
-            var values = new object[fixup.Names.Length];
-            var unresolved = false;
-            for (var index = 0; index < fixup.Names.Length; index++)
+            if (final)
             {
-                values[index] = ResolveName(fixup.Names[index], final, out _);
-                unresolved |= values[index] is null;
-            }
-
-            if (unresolved)
-            {
-                if (final)
+                _ = _fixups.Remove(fixup);
+                if (fixup.Provider is WriterServiceProvider provider)
                 {
-                    throw WriterError($"Unresolved reference '{string.Join(", ", fixup.Names)}'.");
+                    provider.CompleteNameResolution();
                 }
-
-                continue;
             }
 
-            var value = fixup.Direct ? values[0] : fixup.Extension?.ProvideValue(fixup.Provider);
+            var value = fixup.Direct ? fixup.Scope.Resolve(fixup.Names[0]) : fixup.Extension?.ProvideValue(fixup.Provider);
             AssignMember(fixup.Target, fixup.Member, value, fixup.Key);
             _ = _fixups.Remove(fixup);
         }
     }
 
-    /// <summary>Checks registrations in the order requested by a fixup.</summary>
-    /// <param name="names">The required names.</param>
-    /// <returns>Whether every name is registered locally.</returns>
-    private bool AreNamesRegistered(string[] names)
+    /// <summary>Drains simple references before reporting unresolved names at graph completion.</summary>
+    private void CompleteDirectFixups()
     {
-        foreach (var name in names)
+        List<string> unresolved = new();
+        foreach (var fixup in _fixups.ToArray())
         {
-            if (!_nameScope.Contains(name))
+            if (!fixup.Direct)
+            {
+                continue;
+            }
+
+            // Native graph enumeration removes each simple dependency before yielding it.
+            _ = _fixups.Remove(fixup);
+            var value = fixup.Scope.Resolve(fixup.Names[0]);
+            if (value is null)
+            {
+                unresolved.AddRange(fixup.Names);
+                continue;
+            }
+
+            if (unresolved.Count != 0)
+            {
+                continue;
+            }
+
+            AssignMember(fixup.Target, fixup.Member, value, fixup.Key);
+        }
+
+        if (unresolved.Count == 0)
+        {
+            return;
+        }
+
+        throw WriterError($"Unresolved reference '{string.Join(", ", unresolved)}'.");
+    }
+
+    /// <summary>Checks whether the names captured by a token can resolve before completion.</summary>
+    /// <param name="fixup">The token retaining its original scope identities.</param>
+    /// <returns>Whether all requested names have initialized values.</returns>
+    private bool AreFixupNamesInitialized(NameFixup fixup)
+    {
+        foreach (var name in fixup.Names)
+        {
+            if (ResolveName(name, false, out _, fixup.Scope) is null)
             {
                 return false;
             }
@@ -98,8 +130,9 @@ public partial class XamlObjectWriter
 
     /// <summary>Captures the current scope references for one event registration.</summary>
     /// <param name="handler">The subscribed callback.</param>
-    private void AddNameScopeCompletionSubscriber(EventHandler handler) =>
-        (_scopeCompleteSubscribers ??= new()).Add(new(handler, ServiceNameScope));
+    /// <param name="scope">The live or saved scope visible to the subscribing provider.</param>
+    private void AddNameScopeCompletionSubscriber(EventHandler handler, WriterNameScope scope) =>
+        (_scopeCompleteSubscribers ??= new()).Add(new(handler, scope));
 
     /// <summary>Removes the first matching registration independently of its service provider.</summary>
     /// <param name="handler">The callback to remove.</param>

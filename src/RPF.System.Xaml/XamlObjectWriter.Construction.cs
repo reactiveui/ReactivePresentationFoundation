@@ -147,10 +147,12 @@ public partial class XamlObjectWriter
             throw WriterError($"Cannot create unknown type '{type}'.");
         }
 
-        var arguments = frame.ConstructorArguments;
-        if (frame.FactoryMethod is not null)
+        UnpackConstructorExtensions(frame);
+        var constructionFrame = Current ?? _emptyFrame;
+        var arguments = constructionFrame.ConstructorArguments;
+        if (constructionFrame.FactoryMethod is not null)
         {
-            return CreateWithFactoryMethod(type, frame.FactoryMethod, arguments);
+            return CreateWithFactoryMethod(type, constructionFrame.FactoryMethod, arguments);
         }
 
         try
@@ -164,6 +166,63 @@ public partial class XamlObjectWriter
         catch (Exception error) when (!IsCriticalUriContextError(error))
         {
             throw WriterError($"The invocation of the constructor on type '{type.UnderlyingType}' that matches the specified binding constraints threw an exception.", Unwrap(error));
+        }
+    }
+
+    /// <summary>Converts only positional value nodes using the schema-selected parameter types.</summary>
+    /// <param name="frame">The markup extension whose positional member is completing.</param>
+    private void ConvertPositionalArguments(ObjectFrame frame)
+    {
+        var rawArguments = frame.Arguments;
+        var type = frame.Type;
+        var arguments = new object[rawArguments.Count];
+        var parameterTypes = type.GetPositionalParameters(rawArguments.Count)
+            ?? throw WriterError($"No constructor with '{rawArguments.Count}' arguments for '{type.Name}'.");
+
+        for (var index = 0; index < parameterTypes.Count; index++)
+        {
+            if (index >= rawArguments.Count)
+            {
+                var error = new XamlInternalException("GetPositionalParameters returned the wrong length vector.");
+                SetExceptionCoordinates(error);
+                throw error;
+            }
+
+            arguments[index] = rawArguments[index] is PositionalArgument argument
+                ? ConvertPositionalValue(frame, parameterTypes[index], argument.Value)
+                : rawArguments[index];
+            (Current ?? _emptyFrame).ConstructorArguments = arguments;
+        }
+    }
+
+    /// <summary>Evaluates constructor argument extensions in temporary native-style value scopes.</summary>
+    /// <param name="frame">The object being constructed.</param>
+    private void UnpackConstructorExtensions(ObjectFrame frame)
+    {
+        if (!frame.Type.IsMarkupExtension || frame.ConstructorArguments is not { } arguments)
+        {
+            return;
+        }
+
+        for (var index = 0; index < arguments.Length; index++)
+        {
+            if (arguments[index] is not System.Windows.Markup.MarkupExtension extension)
+            {
+                continue;
+            }
+
+            var target = Current ?? _emptyFrame;
+            var savedMember = target.Member;
+            target.Member = XamlLanguage.PositionalParameters;
+            PushFrame(new(null)
+            {
+                Instance = extension,
+                NamespaceRestore = new(_namespaces, StringComparer.Ordinal),
+            });
+            var provider = WriterServiceProvider.Create(this, target, XamlLanguage.PositionalParameters, useLiveParent: true);
+            arguments[index] = _initializationRuntime.ProvideValue(this, extension, provider);
+            PopCurrentFrame();
+            (Current ?? _emptyFrame).Member = savedMember;
         }
     }
 
@@ -415,4 +474,8 @@ public partial class XamlObjectWriter
             }
         }
     }
+
+    /// <summary>Distinguishes value nodes from completed objects in positional parameter syntax.</summary>
+    /// <param name="Value">The unconverted value supplied by a value node.</param>
+    private sealed record PositionalArgument(object Value);
 }

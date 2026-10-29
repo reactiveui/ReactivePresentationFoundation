@@ -139,6 +139,9 @@ public partial class XamlObjectWriter
         /// <summary>Whether the resolved object can be assigned directly.</summary>
         internal readonly bool Direct;
 
+        /// <summary>The scope identities captured when the token was requested.</summary>
+        internal WriterNameScope Scope;
+
         /// <summary>The destination object frame.</summary>
         internal ObjectFrame Target;
 

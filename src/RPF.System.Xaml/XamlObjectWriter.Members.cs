@@ -176,6 +176,12 @@ public partial class XamlObjectWriter
             throw error;
         }
 
+        if (property == XamlLanguage.PositionalParameters)
+        {
+            ConvertPositionalArguments(Current);
+            return;
+        }
+
         // A namespace scope has no current collection even when its parent owns the directive.
         Current.ConstructorArguments = Current.Arguments.ToArray();
     }

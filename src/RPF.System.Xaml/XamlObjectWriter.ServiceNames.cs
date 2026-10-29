@@ -12,12 +12,21 @@ public partial class XamlObjectWriter
     /// <summary>Resolves names and types using the captured writer context.</summary>
     private sealed partial class WriterServiceProvider
     {
+        /// <summary>Whether this delayed provider is running the final name-resolution pass.</summary>
+        private bool _nameResolutionComplete;
+
+        /// <summary>The scope identities retained by a delayed reparse provider.</summary>
+        private WriterNameScope _reparseNameScope;
+
+        /// <summary>Gets the name scope for the live or delayed reparse context.</summary>
+        private WriterNameScope ContextNameScope => _reparseNameScope ?? _writer.ServiceNameScope;
+
         /// <summary>Gets namespace bindings for the live or delayed reparse context.</summary>
         private IEnumerable<KeyValuePair<string, string>> ContextNamespaces =>
             _reparseContext is null ? _writer._namespaces : _reparseContext.Namespaces;
 
         /// <inheritdoc/>
-        public IEnumerable<KeyValuePair<string, object>> GetAllNamesAndValuesInScope() => _writer.ServiceNameScope.Entries;
+        public IEnumerable<KeyValuePair<string, object>> GetAllNamesAndValuesInScope() => ContextNameScope.Entries;
 
         /// <inheritdoc/>
         public object GetFixupToken(IEnumerable<string> names) => GetFixupToken(names, false);
@@ -26,9 +35,22 @@ public partial class XamlObjectWriter
         public object GetFixupToken(IEnumerable<string> names, bool canAssignDirectly)
         {
             ArgumentNullException.ThrowIfNull(names);
+            if (_nameResolutionComplete)
+            {
+                return null;
+            }
+
+            var scope = ContextNameScope;
+            var provider = canAssignDirectly ? null : CreateReparseProvider();
+            if (provider is not null)
+            {
+                provider._reparseNameScope = scope;
+            }
+
             return new NameFixup(names, canAssignDirectly)
             {
-                Provider = canAssignDirectly ? null : CreateReparseProvider(),
+                Provider = provider,
+                Scope = scope,
             };
         }
 
@@ -39,7 +61,7 @@ public partial class XamlObjectWriter
         public object Resolve(string name, out bool isFullyInitialized)
         {
             ArgumentNullException.ThrowIfNull(name);
-            return _writer.ResolveName(name, false, out isFullyInitialized, _writer.ServiceNameScope);
+            return _writer.ResolveName(name, _nameResolutionComplete, out isFullyInitialized, ContextNameScope);
         }
 
         /// <inheritdoc/>
@@ -74,5 +96,8 @@ public partial class XamlObjectWriter
             var type = _writer._schemaContext.GetXamlType(name);
             return type?.UnderlyingType ?? throw new XamlObjectWriterException($"Cannot resolve type '{qualifiedTypeName}'.");
         }
+
+        /// <summary>Marks the saved context as complete before the final reparse.</summary>
+        internal void CompleteNameResolution() => _nameResolutionComplete = true;
     }
 }

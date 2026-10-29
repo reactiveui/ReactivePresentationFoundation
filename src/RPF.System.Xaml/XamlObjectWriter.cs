@@ -165,7 +165,6 @@ public partial class XamlObjectWriter : XamlWriter, IXamlLineInfoConsumer
         }
 
         PushFrame(new(null) { NamespaceRestore = new(_namespaces, StringComparer.Ordinal) });
-        _fixups.Clear();
         _nameScope = CreateGraphNameScope();
         _hasRoot = false;
         _completedRootNameScope = null;
