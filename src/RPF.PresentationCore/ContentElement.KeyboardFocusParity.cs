@@ -67,7 +67,7 @@ public partial class ContentElement
     /// <summary>Reclaims shared storage after all private and routed registrations are gone.</summary>
     private void ReclaimEventHandlersStore()
     {
-        if (_isKeyboardFocusedChangedHandlers is not null || _handlers.Count != 0)
+        if (_isKeyboardFocusedChangedHandlers is not null || _isEnabledChangedHandlers is not null || _handlers.Count != 0)
         {
             return;
         }

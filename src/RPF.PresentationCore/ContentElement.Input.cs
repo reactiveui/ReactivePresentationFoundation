@@ -15,11 +15,12 @@ public partial class ContentElement
         new(false, static (_, _) => Input.Keyboard.ScheduleFocusReevaluation()));
 
     /// <summary>Identifies whether this content accepts interaction.</summary>
-    public static readonly DependencyProperty IsEnabledProperty = DependencyProperty.Register(
-        nameof(IsEnabled),
-        typeof(bool),
+    public static readonly DependencyProperty IsEnabledProperty = UIElement.IsEnabledProperty.AddOwner(
         typeof(ContentElement),
-        new(true, static (_, _) => Input.Keyboard.ScheduleFocusReevaluation()));
+        new UIPropertyMetadata(
+            true,
+            static (owner, args) => ((ContentElement)owner).OnEnabledChanged(args),
+            static (owner, value) => value is true && ((ContentElement)owner).IsEnabledCore));
 
     /// <summary>Identifies the read-only keyboard focus state.</summary>
     public static readonly DependencyProperty IsKeyboardFocusedProperty;
