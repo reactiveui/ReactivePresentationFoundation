@@ -168,12 +168,12 @@
         "owner": "codex-linux-isvisible-20261029"
       },
       "freezable-frozen-current-binding": {
-        "commit": "3d79fb21cfcac389add46f711facf40bbd148081",
-        "summary": "Cover equal and null binding current values and repeated-copy failure recovery",
-        "tests": "Linux x64 Release net10/net11 WindowsBase test build: 0 warnings/errors; FreezableFrozenCurrentBindingParityTests 7 passed per TFM, 0 failed/skipped, direct MTP; source baseline d47615f93 plus test changes. Prior implementation b6fe9438 passed 115 selected Freezable, recovery, binding and brush tests per TFM on source baseline 62bd2f953. WPF expectations derived from retained source; native WPF not executed per Linux-only instruction; Mtpunittest MCP unavailable.",
-        "nextActions": "Characterize reentrant and deferred local-value projections and alternate expression stores against retained WPF source; coordinate overlapping property recovery work and extend Linux tests. Full WPF API and behavior parity remains incomplete.",
-        "recordedUtc": "2026-10-29T03:26:10.1171141\u002B00:00",
-        "owner": "codex-linux-freezable-20261029"
+        "commit": "b11eaa43d0efdb006a86fba1984685fa6f77fa79",
+        "summary": "Match native Freezable cursor reentry and independent child copies while retaining immutable snapshots",
+        "tests": "Windows and Fedora x64 Debug net10/net11: full RPF.WindowsBase.Tests TUnit 1267 passed, 0 failed/skipped per run; Presentation Binding filter 1025 and Animation filter 307 passed per OS/TFM, 0 failed/skipped. Native WPF Windows net10/net11: 60 cursor, 16 binding, 8 alias, 8 typed-shift cases plus 4 manual-field alias cases passed per TFM. Windows builds zero warnings/errors; Fedora archive builds emitted MINVER1001 warnings due missing Git metadata. Windows Mtpunittestmcp cursor coverage AcceptCloneCursorEntry 21/23 lines, 90% branches. No GitHub Actions.",
+        "nextActions": "Finish native characterization and implementation for shifted deferred values validated against captured property metadata; test cleared current slots after growth/removal and RPF extension modifier reentry; characterize remaining alternate expression stores and measure graph-copy performance. Preserve prior checkpoint 3d79fb21cfcac389add46f711facf40bbd148081; full WPF parity remains incomplete.",
+        "recordedUtc": "2026-10-29T04:54:27.2354792\u002B00:00",
+        "owner": "codex-freezable-cursor-20261029"
       },
       "framework-language-api-metadata": {
         "commit": "febe117bd201c82246b0d786b8a2ec55b2675058",
@@ -1809,6 +1809,13 @@
         "command": "renew",
         "baseCommit": "58030b979c523ba452eab0347808a5245cf6d3dc",
         "validUntilUtc": "2026-10-29T05:13:30.1648135\u002B00:00"
+      },
+      "820d8cc06fce4f91855955c07456d0a5": {
+        "id": "freezable-frozen-current-binding",
+        "owner": "codex-freezable-cursor-20261029",
+        "command": "checkpoint",
+        "baseCommit": "b11eaa43d0efdb006a86fba1984685fa6f77fa79",
+        "validUntilUtc": "2026-10-29T05:17:27.3651047\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -3002,12 +3009,12 @@
         ]
       },
       "lastCheckpoint": {
-        "commit": "3d79fb21cfcac389add46f711facf40bbd148081",
-        "summary": "Cover equal and null binding current values and repeated-copy failure recovery",
-        "tests": "Linux x64 Release net10/net11 WindowsBase test build: 0 warnings/errors; FreezableFrozenCurrentBindingParityTests 7 passed per TFM, 0 failed/skipped, direct MTP; source baseline d47615f93 plus test changes. Prior implementation b6fe9438 passed 115 selected Freezable, recovery, binding and brush tests per TFM on source baseline 62bd2f953. WPF expectations derived from retained source; native WPF not executed per Linux-only instruction; Mtpunittest MCP unavailable.",
-        "nextActions": "Characterize reentrant and deferred local-value projections and alternate expression stores against retained WPF source; coordinate overlapping property recovery work and extend Linux tests. Full WPF API and behavior parity remains incomplete.",
-        "recordedUtc": "2026-10-29T03:26:10.1171141\u002B00:00",
-        "owner": "codex-linux-freezable-20261029"
+        "commit": "b11eaa43d0efdb006a86fba1984685fa6f77fa79",
+        "summary": "Match native Freezable cursor reentry and independent child copies while retaining immutable snapshots",
+        "tests": "Windows and Fedora x64 Debug net10/net11: full RPF.WindowsBase.Tests TUnit 1267 passed, 0 failed/skipped per run; Presentation Binding filter 1025 and Animation filter 307 passed per OS/TFM, 0 failed/skipped. Native WPF Windows net10/net11: 60 cursor, 16 binding, 8 alias, 8 typed-shift cases plus 4 manual-field alias cases passed per TFM. Windows builds zero warnings/errors; Fedora archive builds emitted MINVER1001 warnings due missing Git metadata. Windows Mtpunittestmcp cursor coverage AcceptCloneCursorEntry 21/23 lines, 90% branches. No GitHub Actions.",
+        "nextActions": "Finish native characterization and implementation for shifted deferred values validated against captured property metadata; test cleared current slots after growth/removal and RPF extension modifier reentry; characterize remaining alternate expression stores and measure graph-copy performance. Preserve prior checkpoint 3d79fb21cfcac389add46f711facf40bbd148081; full WPF parity remains incomplete.",
+        "recordedUtc": "2026-10-29T04:54:27.2354792\u002B00:00",
+        "owner": "codex-freezable-cursor-20261029"
       },
       "nextActions": "Latest local characterization: native WPF Windows net10/net11 final 12/12 each; RPF Windows and Fedora net10/net11 7/12 each. Remaining failures occur when an earlier child-copy callback removes the current or a later entry, or inserts before the current cursor, with and without array growth. Implement native captured-array/current-index semantics; coordinate with the active dependency-property-recovery-publication owner before editing its two owned files. Native test source and RPF draft are uncommitted and exist only on this Windows machine at C:/Users/chris/.codex/rpf-reboot-handoff-20261029-0104; recover and review these before implementation. Preserve historical checkpoint evidence and verify corrected cases locally on Windows/Linux net10/net11."
     },
