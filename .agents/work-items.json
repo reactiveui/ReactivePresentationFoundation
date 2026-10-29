@@ -420,12 +420,12 @@
         "owner": "codex-linux-grid-order-20261029"
       },
       "xaml-root-connection-parity": {
-        "commit": "b2d60bb120e3bc33932c51ba54171355fea16fd5",
-        "summary": "Connect root components after initialization and base URI assignment, preserving callback order and exception handling.",
-        "tests": "Fedora 45: XamlRootConnectionParityTests net10.0 and net11.0 11 passed each at 3fd86e992; DeferredResourceParityTests net10.0 and net11.0 26 passed each at earlier Fedora checkout. Windows native runtime not tested.",
-        "nextActions": "Validate against native WPF runtime and deferred BAML on Windows; complete remaining native-backed acceptance checks and reconcile xaml-member-error-state.",
-        "recordedUtc": "2026-10-29T12:48:03.7243218\u002B00:00",
-        "owner": "codex-linux-xamlroot-a116cf39bd2b4173b833390b68502405"
+        "commit": "3b6b15fa4f88e8125bad5717a64e8718c46e70e6",
+        "summary": "Initialize supplied roots and connect components during WriteStartObject, matching native lifecycle and callback failures.",
+        "tests": "Fedora 45: XamlRootConnectionParityTests net10.0 and net11.0 11 passed each; XamlBaseDirectiveTests net10.0 and net11.0 8 passed each with companion commit 0c08b3218; XamlMemberErrorStateParityTests 4, XamlCollectionValueTests 4 and TemplateContentTests 5 passed on net10.0. Native Windows runtime not tested.",
+        "nextActions": "Compare supplied and constructed root lifecycle and exceptions against native Windows runtime and deferred BAML; verify custom schema and saved context behavior.",
+        "recordedUtc": "2026-10-29T13:56:09.9716232\u002B00:00",
+        "owner": "codex-linux-supplied-root-192f8334c8e141199a40e54c9083cd75"
       },
       "keyboard-focused-readonly-parity": {
         "commit": "c2bb28609732daee85efdcf9e700a2a78f5ace66",
@@ -4478,6 +4478,13 @@
         "command": "release",
         "baseCommit": "4e6ac1ae0df2ac15c22d2b2e6eb85aad9e5a4c51",
         "validUntilUtc": "2026-10-29T17:38:36.0379910\u002B00:00"
+      },
+      "d3a60c2cf7734c6f9abaaf698b0f776b": {
+        "id": "xaml-root-connection-parity",
+        "owner": "codex-linux-supplied-root-192f8334c8e141199a40e54c9083cd75",
+        "command": "checkpoint",
+        "baseCommit": "0c08b32188c3eb3e2234750a95399903eb10f8ef",
+        "validUntilUtc": "2026-10-29T17:34:04.2182347\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -6515,12 +6522,12 @@
         ]
       },
       "lastCheckpoint": {
-        "commit": "b2d60bb120e3bc33932c51ba54171355fea16fd5",
-        "summary": "Connect root components after initialization and base URI assignment, preserving callback order and exception handling.",
-        "tests": "Fedora 45: XamlRootConnectionParityTests net10.0 and net11.0 11 passed each at 3fd86e992; DeferredResourceParityTests net10.0 and net11.0 26 passed each at earlier Fedora checkout. Windows native runtime not tested.",
-        "nextActions": "Validate against native WPF runtime and deferred BAML on Windows; complete remaining native-backed acceptance checks and reconcile xaml-member-error-state.",
-        "recordedUtc": "2026-10-29T12:48:03.7243218\u002B00:00",
-        "owner": "codex-linux-xamlroot-a116cf39bd2b4173b833390b68502405"
+        "commit": "3b6b15fa4f88e8125bad5717a64e8718c46e70e6",
+        "summary": "Initialize supplied roots and connect components during WriteStartObject, matching native lifecycle and callback failures.",
+        "tests": "Fedora 45: XamlRootConnectionParityTests net10.0 and net11.0 11 passed each; XamlBaseDirectiveTests net10.0 and net11.0 8 passed each with companion commit 0c08b3218; XamlMemberErrorStateParityTests 4, XamlCollectionValueTests 4 and TemplateContentTests 5 passed on net10.0. Native Windows runtime not tested.",
+        "nextActions": "Compare supplied and constructed root lifecycle and exceptions against native Windows runtime and deferred BAML; verify custom schema and saved context behavior.",
+        "recordedUtc": "2026-10-29T13:56:09.9716232\u002B00:00",
+        "owner": "codex-linux-supplied-root-192f8334c8e141199a40e54c9083cd75"
       }
     },
     {
