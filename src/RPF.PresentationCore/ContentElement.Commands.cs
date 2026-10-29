@@ -37,6 +37,16 @@ public partial class ContentElement
         }
     }
 
+    /// <summary>Reports whether the existing input-binding collection should be serialized.</summary>
+    /// <returns>Whether the collection contains any bindings.</returns>
+    [EditorBrowsable(EditorBrowsableState.Never)]
+    public bool ShouldSerializeInputBindings() => _inputBindings is { Count: > 0 };
+
+    /// <summary>Reports whether the existing command-binding collection should be serialized.</summary>
+    /// <returns>Whether the collection contains any bindings.</returns>
+    [EditorBrowsable(EditorBrowsableState.Never)]
+    public bool ShouldSerializeCommandBindings() => _commandBindings is { Count: > 0 };
+
     /// <summary>Captures registered command bindings without creating an empty collection.</summary>
     /// <returns>The binding snapshot.</returns>
     internal Input.CommandBinding[] CaptureCommandBindings() => _commandBindings?.Snapshot() ?? [];
