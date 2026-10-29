@@ -1,7 +1,6 @@
 {
   "version": 1,
   "nextReady": [
-    "inputbinding-collection-lifecycle-parity",
     "exception-routed-event-args-api-parity",
     "thickness-converter-numeric-descriptor-parity",
     "item-container-template-parity",
@@ -124,6 +123,15 @@
           "tests/RPF.Baml.Tests/DeferrableContentBridgeIntegration"
         ],
         "tokenHash": "6B69EFA9F1D442B4BE06B1CA691253962348E45926AAD05E15EDF6AB1627F679"
+      },
+      "inputbinding-collection-lifecycle-parity": {
+        "owner": "codex-inputbinding-20261029-dc97dd82-554d-4068-869f-614ccd5c2f70",
+        "expiresUtc": "2026-10-29T20:06:55.5180978\u002B00:00",
+        "scopes": [
+          "src/RPF.PresentationCore/InputBindingCollection.cs",
+          "tests/RPF.Presentation.Tests/InputBindingCollectionLifecycleParity"
+        ],
+        "tokenHash": "0C2EB08C70EDC07D5080F937CDEFA4C7391D9F981DB8C0BC1F1827929D402B5D"
       }
     },
     "completed": {
@@ -5420,6 +5428,13 @@
         "command": "release",
         "baseCommit": "97423c80884ff2ad62feea17e4d5f831d92157ac",
         "validUntilUtc": "2026-10-29T19:55:51.7360576\u002B00:00"
+      },
+      "7f38be97176d4031b20b2c10030673f6": {
+        "id": "inputbinding-collection-lifecycle-parity",
+        "owner": "codex-inputbinding-20261029-dc97dd82-554d-4068-869f-614ccd5c2f70",
+        "command": "claim",
+        "baseCommit": "d56fd725335f4750252571fd231b8fc5eaa31b70",
+        "validUntilUtc": "2026-10-29T20:06:55.5180978\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -5471,7 +5486,7 @@
     {
       "id": "inputbinding-collection-lifecycle-parity",
       "priority": 1,
-      "status": "ready",
+      "status": "in-progress",
       "title": "Match WPF input binding collection lifecycle",
       "source": "WPF InputBindingCollection lazily allocates its list, resets it on Clear and distinguishes typed and IList mutation semantics.",
       "dependsOn": [],
@@ -5484,7 +5499,14 @@
         "Add C# tests for unallocated and allocated-empty states, mutation and error ordering, partial AddRange and enumeration; run strict Linux builds and focused tests."
       ],
       "nextActions": "Claim before editing; keep owner inheritance-context behavior in the separate blocked follow-up.",
-      "claim": null
+      "claim": {
+        "owner": "codex-inputbinding-20261029-dc97dd82-554d-4068-869f-614ccd5c2f70",
+        "expiresUtc": "2026-10-29T20:06:55.5180978\u002B00:00",
+        "scopes": [
+          "src/RPF.PresentationCore/InputBindingCollection.cs",
+          "tests/RPF.Presentation.Tests/InputBindingCollectionLifecycleParity"
+        ]
+      }
     },
     {
       "id": "inputbinding-owner-inheritance-context-parity",
