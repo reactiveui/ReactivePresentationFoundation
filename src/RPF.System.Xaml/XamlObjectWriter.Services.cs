@@ -65,7 +65,7 @@ public partial class XamlObjectWriter
         public object TargetProperty => ResolveTargetProperty();
 
         /// <inheritdoc/>
-        public object RootObject => _writer._root;
+        public object RootObject => _reparseContext is { } context ? context.RootObject : _writer.ReadRootObjectContext();
 
         /// <inheritdoc/>
         public XamlSchemaContext SchemaContext => _writer._schemaContext;

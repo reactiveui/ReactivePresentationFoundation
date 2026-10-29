@@ -10,8 +10,25 @@ public partial class XamlObjectWriter
     /// <summary>The immutable inherited context, separate from construction frames.</summary>
     private SavedAmbientContext _savedAmbientContext;
 
+    /// <summary>The document root supplied by an enclosing compiled-content factory.</summary>
+    private object _rootObjectContext;
+
     /// <summary>The scalar frame present only during conversion or deferred loading.</summary>
     private AmbientFrame _ambientValueFrame;
+
+    /// <summary>Retains the enclosing document root independently of the constructed value.</summary>
+    /// <param name="root">The original document root supplied by the built-in compiled-content factory.</param>
+    internal void SetRootObjectContext(object root)
+    {
+        ArgumentNullException.ThrowIfNull(root);
+        _rootObjectContext = root;
+    }
+
+    /// <summary>Reads the enclosing context before a child writer's independently constructed root.</summary>
+    /// <returns>The captured document root or the writer's local root.</returns>
+    private object ReadRootObjectContext() => _savedAmbientContext is { } context
+        ? context.RootObject
+        : _rootObjectContext ?? _root;
 
     /// <summary>Builds an outer-to-inner view without exposing mutable object frames.</summary>
     /// <returns>The independent structural projection of the logical ancestry.</returns>
@@ -48,6 +65,9 @@ public partial class XamlObjectWriter
         /// <summary>The base URI captured with the ancestry.</summary>
         private readonly Uri _baseUri;
 
+        /// <summary>The document root retained independently of the originating writer's progress.</summary>
+        private readonly object _rootObject;
+
         /// <summary>Initializes a new instance of the <see cref="SavedAmbientContext"/> class.</summary>
         /// <param name="provider">The context whose logical ancestry is captured.</param>
         /// <param name="template">Whether to clear the current instance and isolate child parsing.</param>
@@ -70,6 +90,7 @@ public partial class XamlObjectWriter
             }
 
             _baseUri = provider.BaseUri;
+            _rootObject = provider.RootObject;
         }
 
         /// <summary>Gets the captured frame count, including a template's isolation separator.</summary>
@@ -80,6 +101,9 @@ public partial class XamlObjectWriter
 
         /// <summary>Gets the captured context base URI.</summary>
         internal Uri BaseUri => _baseUri;
+
+        /// <summary>Gets the enclosing document root captured with this construction context.</summary>
+        internal object RootObject => _rootObject;
 
         /// <summary>Appends the saved ancestry to a private logical projection.</summary>
         /// <param name="frames">The destination projection.</param>
