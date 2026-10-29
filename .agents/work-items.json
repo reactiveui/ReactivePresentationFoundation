@@ -1,6 +1,7 @@
 {
   "version": 1,
   "nextReady": [
+    "inputbinding-collection-lifecycle-parity",
     "xaml-set-callbase-invoker-parity",
     "setterbase-contract-parity",
     "routed-command-event-args-parity",
@@ -5451,6 +5452,44 @@
     ]
   },
   "items": [
+    {
+      "id": "inputbinding-collection-lifecycle-parity",
+      "priority": 1,
+      "status": "ready",
+      "title": "Match WPF input binding collection lifecycle",
+      "source": "WPF InputBindingCollection lazily allocates its list, resets it on Clear and distinguishes typed and IList mutation semantics.",
+      "dependsOn": [],
+      "scopes": [
+        "src/RPF.PresentationCore/InputBindingCollection.cs",
+        "tests/RPF.Presentation.Tests/InputBindingCollectionLifecycleParity"
+      ],
+      "acceptanceCriteria": [
+        "Match WPF lazy allocation and reset, null and index validation, typed versus IList assignment, CopyTo and enumerator lifecycle while retaining RPF snapshots.",
+        "Add C# tests for unallocated and allocated-empty states, mutation and error ordering, partial AddRange and enumeration; run strict Linux builds and focused tests."
+      ],
+      "nextActions": "Claim before editing; keep owner inheritance-context behavior in the separate blocked follow-up."
+    },
+    {
+      "id": "inputbinding-owner-inheritance-context-parity",
+      "priority": 2,
+      "status": "blocked",
+      "title": "Assess input binding owner inheritance context",
+      "source": "WPF owner-backed InputBindingCollection supplies and removes the host inheritance context around binding mutations; RPF currently constructs ownerless collections.",
+      "dependsOn": [
+        "inputbinding-collection-lifecycle-parity"
+      ],
+      "scopes": [
+        "src/RPF.PresentationCore/InputBindingCollection.cs",
+        "src/RPF.PresentationCore/UIElement.Commands.cs",
+        "src/RPF.PresentationCore/ContentElement.Commands.cs",
+        "tests/RPF.Presentation.Tests/InputBindingInheritanceContextParity"
+      ],
+      "acceptanceCriteria": [
+        "Audit WPF owner context, duplicate ownership, reentrancy and binding update behavior; reconcile dependencies and adjust scope before unblocking.",
+        "Implement and test the resulting cohesive parity task after confirming a disjoint live claim."
+      ],
+      "nextActions": "Review inherited CommandParameter DataContext and lifecycle semantics separately; do not infer support from the collection lifecycle checkpoint."
+    },
     {
       "id": "exception-routed-event-args-api-parity",
       "priority": 1,
