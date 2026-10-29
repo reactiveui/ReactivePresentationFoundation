@@ -2,8 +2,7 @@
   "version": 1,
   "nextReady": [
     "github-central-task-locking",
-    "freezable-frozen-current-binding",
-    "xaml-member-error-state"
+    "freezable-frozen-current-binding"
   ],
   "coordination": {
     "version": 1,
@@ -125,6 +124,14 @@
           "src/RPF.System.Xaml/XamlObjectWriter.Construction.cs"
         ],
         "tokenHash": "5650F6AF4DFC5CCCDF52073CB0EFF245B9FD77DC55401C35121127084D3D3A43"
+      },
+      "xaml-member-error-state": {
+        "owner": "codex-xaml-member-20261029",
+        "expiresUtc": "2026-10-29T07:08:48.2394256\u002B00:00",
+        "scopes": [
+          "src/RPF.System.Xaml/XamlObjectWriter.Nodes.cs"
+        ],
+        "tokenHash": "0B2A4356DFD2C9416F62AFC381C5CB8DE728B111A9954BBC8435B69AD769EECE"
       }
     },
     "completed": {
@@ -2429,6 +2436,13 @@
         "command": "renew",
         "baseCommit": "3fb921ed0677d7e7b18007f42b99c441c68a4ce1",
         "validUntilUtc": "2026-10-29T07:05:29.8971093\u002B00:00"
+      },
+      "23d024975b8c43eeb818c098758e3a8f": {
+        "id": "xaml-member-error-state",
+        "owner": "codex-xaml-member-20261029",
+        "command": "claim",
+        "baseCommit": "d1bbc6107bd5fbef0cfe29f29baf18cbf56a813c",
+        "validUntilUtc": "2026-10-29T07:08:48.2394256\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -3996,7 +4010,7 @@
     {
       "id": "xaml-member-error-state",
       "priority": 2,
-      "status": "ready",
+      "status": "in-progress",
       "title": "Match XAML member state after callback errors",
       "source": "Native writer retains the started member when root connector initialization throws; subsequent StartMember reports missing EndMember without retrying the callback. Coordinate with xaml-root-connection-parity.",
       "dependsOn": [],
@@ -4008,7 +4022,13 @@
         "Verify native-backed TUnit retry and deferred BAML cases locally on Windows and Linux net10.0 and net11.0 without GitHub Actions."
       ],
       "nextActions": "Claim the writer node file before editing; characterize related construction and member failures and coordinate with the active root connector owner.",
-      "claim": null
+      "claim": {
+        "owner": "codex-xaml-member-20261029",
+        "expiresUtc": "2026-10-29T07:08:48.2394256\u002B00:00",
+        "scopes": [
+          "src/RPF.System.Xaml/XamlObjectWriter.Nodes.cs"
+        ]
+      }
     }
   ]
 }
