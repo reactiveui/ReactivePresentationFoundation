@@ -1,7 +1,6 @@
 {
   "version": 1,
   "nextReady": [
-    "metadata-concurrent-valid-owner-parity",
     "grid-definition-offset-parity",
     "dependency-property-metadata-validation-parity",
     "github-central-task-locking",
@@ -152,6 +151,14 @@
           "tests/RPF.Presentation.Tests/BindingExpressionStatusContractTests.cs"
         ],
         "tokenHash": "FFCA23976BDF04B85D2EB3741FE2A62214AD2CBD125C8BD45FF2C04248FA90F1"
+      },
+      "metadata-concurrent-valid-owner-parity": {
+        "owner": "codex-valid-metadata-concurrency-20261029",
+        "expiresUtc": "2026-10-29T16:34:51.8573128\u002B00:00",
+        "scopes": [
+          "tests/RPF.Presentation.Tests/DependencyPropertyTests.cs"
+        ],
+        "tokenHash": "E4AE36A8BD5A5351CB878402190695E31817F274E51DC0AB8910CDC58D6B0674"
       }
     },
     "completed": {
@@ -4086,6 +4093,13 @@
         "command": "claim",
         "baseCommit": "62136f86f62c7f004d5a2d6ca0453c7d3581940e",
         "validUntilUtc": "2026-10-29T16:33:36.9767757\u002B00:00"
+      },
+      "29c7a41d79a3414abe964a1602e5d956": {
+        "id": "metadata-concurrent-valid-owner-parity",
+        "owner": "codex-valid-metadata-concurrency-20261029",
+        "command": "claim",
+        "baseCommit": "2e2bfd538f72fb403a3f920b3d1a4d0a91576691",
+        "validUntilUtc": "2026-10-29T16:34:51.8573128\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -4137,7 +4151,7 @@
     {
       "id": "metadata-concurrent-valid-owner-parity",
       "priority": 1,
-      "status": "ready",
+      "status": "in-progress",
       "title": "Exercise concurrent metadata with valid dependency object owners",
       "source": "Follow-up to WPF dependency-property metadata validation parity; preserve existing user work and queue handoffs.",
       "dependsOn": [],
@@ -4148,7 +4162,13 @@
         "Use WPF-valid dependency-object owner and override types while retaining the existing 100 unique types, 32 concurrent rounds and individual default checks.",
         "Verify the focused and relevant dependency-property tests on Linux, and record exact evidence and limitations."
       ],
-      "claim": null
+      "claim": {
+        "owner": "codex-valid-metadata-concurrency-20261029",
+        "expiresUtc": "2026-10-29T16:34:51.8573128\u002B00:00",
+        "scopes": [
+          "tests/RPF.Presentation.Tests/DependencyPropertyTests.cs"
+        ]
+      }
     },
     {
       "id": "grid-definition-offset-parity",
