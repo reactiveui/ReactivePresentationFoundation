@@ -24,6 +24,7 @@ public sealed class UIElementIsVisibleParityTests
         await Assert.That(getter.GetMethod!.IsPublic).IsTrue();
         await Assert.That(getter.SetMethod).IsNull();
         await Assert.That(changed.EventHandlerType).IsEqualTo(typeof(DependencyPropertyChangedEventHandler));
+        await Assert.That(new NullabilityInfoContext().Create(changed).ReadState).IsEqualTo(NullabilityState.Unknown);
     }
 
     /// <summary>Callers cannot write or clear the read-only property through a public dependency-property API.</summary>
@@ -264,6 +265,18 @@ public sealed class UIElementIsVisibleParityTests
         await Assert.That(secondChanges).IsEqualTo(0);
     }
 
+    /// <summary>A new window uses the collapsed WPF Visibility metadata default.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task NewWindowDefaultsToCollapsedVisibility()
+    {
+        var window = new Window();
+        var defaultValue = UIElement.VisibilityProperty.GetMetadata(typeof(Window)).DefaultValue;
+        await Assert.That((Visibility)defaultValue!).IsEqualTo(Visibility.Collapsed);
+        await Assert.That(window.Visibility).IsEqualTo(Visibility.Collapsed);
+        await Assert.That(window.IsVisible).IsFalse();
+    }
+
     /// <summary>A fake host exercises visibility during normal window show and close without a display.</summary>
     /// <returns>The assertion task.</returns>
     [Test]
@@ -275,6 +288,7 @@ public sealed class UIElementIsVisibleParityTests
         var factory = new VisibilityHostFactory();
         var changes = new List<bool>();
         bool shown;
+        bool visibilityRestored;
         bool closed;
         try
         {
@@ -284,6 +298,7 @@ public sealed class UIElementIsVisibleParityTests
             window.IsVisibleChanged += (_, _) => changes.Add(window.IsVisible);
             window.Show();
             shown = window.IsVisible;
+            visibilityRestored = window.Visibility == Visibility.Visible;
             window.Close();
             closed = !window.IsVisible;
         }
@@ -294,6 +309,7 @@ public sealed class UIElementIsVisibleParityTests
         }
 
         await Assert.That(shown).IsTrue();
+        await Assert.That(visibilityRestored).IsTrue();
         await Assert.That(closed).IsTrue();
         await Assert.That(factory.Host!.ShowCount).IsEqualTo(1);
         await Assert.That(factory.Host.DisposeCount).IsEqualTo(1);

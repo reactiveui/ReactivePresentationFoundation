@@ -51,6 +51,7 @@ public partial class Window : ContentControl
     /// <summary>Initializes the default window navigation scope.</summary>
     static Window()
     {
+        VisibilityProperty.OverrideMetadata(typeof(Window), new FrameworkPropertyMetadata(Visibility.Collapsed));
         IsTabStopProperty.OverrideMetadata(typeof(Window), new FrameworkPropertyMetadata(false));
         Input.FocusManager.IsFocusScopeProperty.OverrideMetadata(typeof(Window), new FrameworkPropertyMetadata(true));
         Input.KeyboardNavigation.TabNavigationProperty.OverrideMetadata(typeof(Window), new FrameworkPropertyMetadata(Input.KeyboardNavigationMode.Cycle));

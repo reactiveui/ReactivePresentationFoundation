@@ -26,7 +26,9 @@ public partial class UIElement
     /// <summary>Occurs when the effective visibility changes.</summary>
     [SuppressMessage("Design", "RCS1159:Use EventHandler<T>", Justification = "WPF exposes DependencyPropertyChangedEventHandler with struct event arguments.")]
     [SuppressMessage("Design", "SST2304:Use standard event handler", Justification = "WPF exposes DependencyPropertyChangedEventHandler with struct event arguments.")]
-    public event DependencyPropertyChangedEventHandler? IsVisibleChanged;
+#nullable disable annotations
+    public event DependencyPropertyChangedEventHandler IsVisibleChanged;
+#nullable restore annotations
 
     /// <summary>Gets whether this element is visible in a connected presentation tree.</summary>
     public bool IsVisible => _isVisibleCache;
@@ -51,6 +53,18 @@ public partial class UIElement
         var count = visual.DeclaredVisualChildrenCount;
         if (count == 0)
         {
+            return;
+        }
+
+        if (count == 1)
+        {
+            var child = visual.DeclaredVisualChild(0);
+            var version = child.ParentChangeVersion;
+            if (child.ParentChangeVersion == version && ReferenceEquals(child.VisualParent, visual))
+            {
+                UpdateIsVisibleSubtree(child);
+            }
+
             return;
         }
 
