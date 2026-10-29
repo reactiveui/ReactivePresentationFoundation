@@ -21,7 +21,6 @@
     "xaml-root-connection-parity",
     "xaml-member-error-state",
     "xaml-event-root-parity",
-    "wpf-deferred-loader-state",
     "xaml-connection-state",
     "priority-binding-status-parity",
     "xaml-supplied-base-uri-tests",
@@ -77,12 +76,12 @@
         "tokenHash": "CABF1798A85EC19B306B4B1486E6947F0115DBC08693E9CA98A49BBCBCAC91A4"
       },
       "wpf-deferred-loader-state": {
-        "owner": "codex-wpf-loader-20261029",
-        "expiresUtc": "2026-10-29T08:15:05.3859205\u002B00:00",
+        "owner": "codex-linux-deferred-loader-71799429af1845a6a987d9bd0638c4ae",
+        "expiresUtc": "2026-10-29T19:46:17.4874674\u002B00:00",
         "scopes": [
           "src/RPF.PresentationFramework/Markup/WpfXamlLoaderState.cs"
         ],
-        "tokenHash": "E18EAC3389631DA3A9E5B332E100F83AEC0987989EDA65343E80ECE96A8546FA"
+        "tokenHash": "235F43031EA9FFFBD9BA19D6F60793862F81A183ED258B89187A7314480C064E"
       },
       "textblock-inline-parent-publication": {
         "owner": "codex-inline-parent-rescoped-20261029",
@@ -5269,6 +5268,13 @@
         "command": "claim",
         "baseCommit": "f036c6cb52105050017c2c0bd4070d6db657c15d",
         "validUntilUtc": "2026-10-29T19:45:47.8203060\u002B00:00"
+      },
+      "e252e782c5f44e63a9b580fdc74a4719": {
+        "id": "wpf-deferred-loader-state",
+        "owner": "codex-linux-deferred-loader-71799429af1845a6a987d9bd0638c4ae",
+        "command": "claim",
+        "baseCommit": "31c712e169d69bfa2603d55b74f259752f1e5479",
+        "validUntilUtc": "2026-10-29T19:46:17.4874674\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -7893,7 +7899,7 @@
     {
       "id": "wpf-deferred-loader-state",
       "priority": 2,
-      "status": "ready",
+      "status": "in-progress",
       "title": "Reuse WPF loader state for deferred BAML writers",
       "source": "Native deferred object writers use a real WpfXamlLoader initialization callback for persistence IDs, namespace metadata and frame state. Coordinate with deferred-resource and DeferrableContent bridge owners.",
       "dependsOn": [],
@@ -7905,7 +7911,13 @@
         "Verify native-backed TUnit writer metadata and deferred BAML integration locally on Windows and Linux net10.0 and net11.0 without GitHub Actions."
       ],
       "nextActions": "Claim the loader state file before editing; coordinate XAML node stream integration and exact callback timing with the active BAML and bridge owners.",
-      "claim": null
+      "claim": {
+        "owner": "codex-linux-deferred-loader-71799429af1845a6a987d9bd0638c4ae",
+        "expiresUtc": "2026-10-29T19:46:17.4874674\u002B00:00",
+        "scopes": [
+          "src/RPF.PresentationFramework/Markup/WpfXamlLoaderState.cs"
+        ]
+      }
     },
     {
       "id": "xaml-connection-state",
