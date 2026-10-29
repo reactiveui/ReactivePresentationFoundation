@@ -163,8 +163,13 @@ public class XmlNamespaceMappingCollection : XmlNamespaceManager, ICollection<Xm
         while (prefixes.MoveNext())
         {
             string prefix = (string)prefixes.Current;
+            if (prefix == "xml" || prefix == "xmlns")
+            {
+                continue;
+            }
+
             string uri = LookupNamespace(prefix)!;
-            if (prefix != "xml" && prefix != "xmlns" && (prefix.Length != 0 || uri.Length != 0))
+            if (prefix.Length != 0 || uri.Length != 0)
             {
                 yield return new XmlNamespaceMapping(prefix, new Uri(uri, UriKind.RelativeOrAbsolute));
             }
