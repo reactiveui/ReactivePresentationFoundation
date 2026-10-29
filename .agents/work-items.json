@@ -7,7 +7,11 @@
     "grid-definition-offset-parity",
     "dependency-property-metadata-validation-parity",
     "binding-expression-status-api",
+    "binding-source-transfer-dirty-phases",
+    "freezable-frozen-current-binding",
+    "framework-language-api-metadata",
     "textblock-inline-parent-publication",
+    "dependency-property-recovery-publication",
     "uielement-isvisible-parity",
     "group-description-empty-sort-parity",
     "xml-namespace-mapping-clear-parity",
@@ -124,22 +128,6 @@
           "tests/RPF.Presentation.Tests/GridDefinitionCollectionGuardParity"
         ],
         "tokenHash": "3264753AFE7F1763C108D64E6376F0FD438C29A30716F0CF9CD8DCACDA163ACE"
-      },
-      "framework-coercion-enabled-authority": {
-        "owner": "codex-framework-authority-20261029-a966982300d3",
-        "expiresUtc": "2026-10-29T18:59:36.0765842\u002B00:00",
-        "scopes": [
-          "src/RPF.WindowsBase/DependencyObject.FrameworkCoercion.cs",
-          "src/RPF.WindowsBase/DependencyObject.AcceptedStorage.cs",
-          "src/RPF.WindowsBase/DependencyObject.EffectiveEntries.cs",
-          "src/RPF.WindowsBase/DependencyObject.Publications.cs",
-          "src/RPF.WindowsBase/DependencyProperty.NameRegistry.cs",
-          "src/RPF.PresentationFramework/FrameworkElement.cs",
-          "src/RPF.PresentationFramework/FrameworkElement.StyleApplication.cs",
-          "src/RPF.PresentationFramework/FrameworkContentElement.Style.cs",
-          "tests/RPF.WindowsBase.Tests/FrameworkCoercionAuthorityTests"
-        ],
-        "tokenHash": "D4D52B9D1C54E47C6CFFC50529AD36A22967D005A1AC409EFB43F0AC81FB3D5B"
       },
       "trigger-collection-mutation-parity": {
         "owner": "codex-trigger-mutation-20261029",
@@ -331,6 +319,13 @@
         "tests": "Linux net10.0 Release strict PresentationFramework and Presentation.Tests builds passed with 0 warnings/errors. Focused TUnit: SetterValidationParityTests 4/4, FrameworkElementNameTests 7/7, FrameworkContentElementNamePropertyTests 6/6, StyleSealingTests 12/12; standalone C# probe passed. Tested efe1100ea914104be984c9bfc30da824d72aa57a plus owned edits; published on eec274f9c with disjoint upstream changes. WPF source compared; native Windows WPF and Native AOT were not run. Broader Setter expression and binding handling remains out of scope.",
         "completedUtc": "2026-10-29T14:55:28.3312473\u002B00:00",
         "owner": "codex-setter-validation-20261029"
+      },
+      "framework-coercion-enabled-authority": {
+        "commit": "5e7816b6443d094929945bf6febbeedee11ab5df",
+        "summary": "Integrate explicit nonambient framework coercion and initialization authority with exact property/owner admission, guarded continuation, current-source preservation and retained FE/FCE styles. Narrow authority acceptance satisfied. Broader parent/descendant IsEnabled propagation, ContentElement/UIElement3D integration, input/automation invalidation, Windows WPF comparison, trimming/native AOT remain pending; no full WPF or native AOT claim.",
+        "tests": "Linux current source based on 61760ba7c47e31adef91f87c303fc42e962bf6bc plus the 16 owned files. Strict Release graph builds net10.0/net11.0 passed with 0 warnings/errors (/tmp/framework-authority-build-net10.log and -net11.log; Presentation graph /tmp/framework-authority-presentation-build-net10.log and -net11.log). Later full-graph product projects compiled, but new test cases initially failed SST1471; corrected named constants, then final test-only builds with BuildProjectReferences=false passed 0 warnings/errors (/tmp/framework-authority-final-build-net10.0.log and -net11.0.log), using unchanged compiled product graph. Direct DLL TUnit command: dotnet tests/RPF.WindowsBase.Tests/bin/Release/\u003CTFM\u003E/RPF.WindowsBase.Tests.dll --treenode-filter \u0027/*/*/FrameworkCoercionAuthorityTests/*\u0027; final 75/75 on each TFM (/tmp/framework-authority-final-tests-net10.0.log and -net11.0.log). Other scoped TUnit cohorts each TFM: recovery 43, Freezable 266, accepted storage 48, WindowsBase styles 31, ordinary coercion 70, publication/acceptance 113, Presentation styles 149; all passed, zero skipped. Filters overlap; counts must not be summed as unique tests. Logs /tmp/framework-authority-*. TUnit MCP unavailable; parent executed local MTP/TUnit CLI, assertions use TUnit. Publication synchronized later disjoint upstream GroupDescription/animation timeline source and test changes at 0e69e8a37fc28cde92016bea5ad1d79809e57f8a, then queue-only e6d7df3d3 before implementation 5e7816b6443d094929945bf6febbeedee11ab5df; those later upstream changes were not included in this phase\u0027s executed test graph. Broader parent/descendant/content/3D/input/automation/native Windows/trimming/native AOT validation remains pending.",
+        "completedUtc": "2026-10-29T15:14:22.3743129\u002B00:00",
+        "owner": "codex-framework-authority-20261029-a966982300d3"
       }
     },
     "checkpoints": {
@@ -4970,6 +4965,13 @@
         "command": "checkpoint",
         "baseCommit": "6a9501a7b868c40443776f6ee84feb2c1a08a68c",
         "validUntilUtc": "2026-10-29T18:57:56.6750738\u002B00:00"
+      },
+      "069b2775fa984418851dd209d72524f9": {
+        "id": "framework-coercion-enabled-authority",
+        "owner": "codex-framework-authority-20261029-a966982300d3",
+        "command": "complete",
+        "baseCommit": "fa6db12b0372bc4c6969dc52a437367addea156e",
+        "validUntilUtc": "2026-10-29T18:59:36.0765842\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -7601,7 +7603,7 @@
     {
       "id": "framework-coercion-enabled-authority",
       "priority": 2,
-      "status": "in-progress",
+      "status": "complete",
       "title": "Integrate narrowly fenced framework coercion authority",
       "source": "Review and adapt published historical commit e35d2e4e88bf7b764ae844fc9ba57cc89d04ffe1 from CP_dependency_property_helpers_20261026 against current main. Historical receipts, source snapshots and AOT probes are source references, not current-main acceptance evidence. Preserve all existing dependency-property recovery, FrameworkElement language and broader IsEnabled handoffs.",
       "dependsOn": [
@@ -7626,20 +7628,13 @@
         "Record parent and descendant IsEnabled propagation, ContentElement and UIElement3D integration, input and automation invalidation, native Windows WPF runtime comparison, trimming and native AOT as broader pending work. Completion of this narrow authority phase must not claim full IsEnabled, WPF or native AOT support."
       ],
       "nextActions": "Claim and confirm these exact narrow scopes before implementation. Coordinate DependencyObject.Publications.cs with dependency-property-recovery-publication and FrameworkElement.cs with framework-language-api-metadata using normal live claim conflict checks; preserve all existing claims, checkpoints, completion receipts and nextActions. Re-review historical e35d2e4e88bf7b764ae844fc9ba57cc89d04ffe1 and current main, adapt explicit nonambient authority plus admission/continuation and current-source preservation, and retain FE/FCE style values without spurious clearing. Add focused C# TUnit tests and run strict Linux net10.0/net11.0 checks. Leave parent/descendant propagation, ContentElement/3D, input/automation, native Windows WPF, trimming and native AOT validation explicitly pending; historical probes do not establish current acceptance.",
-      "claim": {
-        "owner": "codex-framework-authority-20261029-a966982300d3",
-        "expiresUtc": "2026-10-29T18:59:36.0765842\u002B00:00",
-        "scopes": [
-          "src/RPF.WindowsBase/DependencyObject.FrameworkCoercion.cs",
-          "src/RPF.WindowsBase/DependencyObject.AcceptedStorage.cs",
-          "src/RPF.WindowsBase/DependencyObject.EffectiveEntries.cs",
-          "src/RPF.WindowsBase/DependencyObject.Publications.cs",
-          "src/RPF.WindowsBase/DependencyProperty.NameRegistry.cs",
-          "src/RPF.PresentationFramework/FrameworkElement.cs",
-          "src/RPF.PresentationFramework/FrameworkElement.StyleApplication.cs",
-          "src/RPF.PresentationFramework/FrameworkContentElement.Style.cs",
-          "tests/RPF.WindowsBase.Tests/FrameworkCoercionAuthorityTests"
-        ]
+      "claim": null,
+      "completion": {
+        "commit": "5e7816b6443d094929945bf6febbeedee11ab5df",
+        "summary": "Integrate explicit nonambient framework coercion and initialization authority with exact property/owner admission, guarded continuation, current-source preservation and retained FE/FCE styles. Narrow authority acceptance satisfied. Broader parent/descendant IsEnabled propagation, ContentElement/UIElement3D integration, input/automation invalidation, Windows WPF comparison, trimming/native AOT remain pending; no full WPF or native AOT claim.",
+        "tests": "Linux current source based on 61760ba7c47e31adef91f87c303fc42e962bf6bc plus the 16 owned files. Strict Release graph builds net10.0/net11.0 passed with 0 warnings/errors (/tmp/framework-authority-build-net10.log and -net11.log; Presentation graph /tmp/framework-authority-presentation-build-net10.log and -net11.log). Later full-graph product projects compiled, but new test cases initially failed SST1471; corrected named constants, then final test-only builds with BuildProjectReferences=false passed 0 warnings/errors (/tmp/framework-authority-final-build-net10.0.log and -net11.0.log), using unchanged compiled product graph. Direct DLL TUnit command: dotnet tests/RPF.WindowsBase.Tests/bin/Release/\u003CTFM\u003E/RPF.WindowsBase.Tests.dll --treenode-filter \u0027/*/*/FrameworkCoercionAuthorityTests/*\u0027; final 75/75 on each TFM (/tmp/framework-authority-final-tests-net10.0.log and -net11.0.log). Other scoped TUnit cohorts each TFM: recovery 43, Freezable 266, accepted storage 48, WindowsBase styles 31, ordinary coercion 70, publication/acceptance 113, Presentation styles 149; all passed, zero skipped. Filters overlap; counts must not be summed as unique tests. Logs /tmp/framework-authority-*. TUnit MCP unavailable; parent executed local MTP/TUnit CLI, assertions use TUnit. Publication synchronized later disjoint upstream GroupDescription/animation timeline source and test changes at 0e69e8a37fc28cde92016bea5ad1d79809e57f8a, then queue-only e6d7df3d3 before implementation 5e7816b6443d094929945bf6febbeedee11ab5df; those later upstream changes were not included in this phase\u0027s executed test graph. Broader parent/descendant/content/3D/input/automation/native Windows/trimming/native AOT validation remains pending.",
+        "completedUtc": "2026-10-29T15:14:22.3743129\u002B00:00",
+        "owner": "codex-framework-authority-20261029-a966982300d3"
       }
     },
     {
