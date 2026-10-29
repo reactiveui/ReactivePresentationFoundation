@@ -5,6 +5,7 @@
     "freezable-frozen-current-binding",
     "framework-language-api-metadata",
     "textblock-inline-parent-publication",
+    "dependency-property-recovery-publication",
     "uielement-isvisible-parity",
     "textblock-inline-formatting"
   ],
@@ -57,6 +58,18 @@
           "tests/RPF.Presentation.Tests/BindingSourceTransferDirtyParity"
         ],
         "tokenHash": "ECCCD6737DC9EE10A077EFEA607C97DB21A4DCCBEF1DE84067A6B24D43739184"
+      },
+      "manual-only-ci-existing-branches": {
+        "owner": "codex-branch-ci-20261029",
+        "expiresUtc": "2026-10-29T02:00:01.0220737\u002B00:00",
+        "scopes": [
+          ".github/workflows/BuildDeploy.yml",
+          ".github/workflows/SigningRuntime.yml",
+          ".github/workflows/managed-platform-tests.yml",
+          ".github/workflows/portable-sdk.yml",
+          ".github/workflows/bitmap-windows-capture.yml"
+        ],
+        "tokenHash": "594342A726A7E1B4824AC76230CBE3FE2D788D7BFCDA23FC38195E73E643AFCB"
       }
     },
     "completed": {
@@ -633,6 +646,13 @@
         "command": "renew",
         "baseCommit": "397958fcb5b261f47311f2d25bbff31e0d0e3ce5",
         "validUntilUtc": "2026-10-29T01:47:58.1784143\u002B00:00"
+      },
+      "921b5c65e3cf458caa58782ed45f3ba7": {
+        "id": "manual-only-ci-existing-branches",
+        "owner": "codex-branch-ci-20261029",
+        "command": "claim",
+        "baseCommit": "cbd8d75a03d1b32edcc430b759f5bea5e820a032",
+        "validUntilUtc": "2026-10-29T02:00:01.0220737\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -1775,7 +1795,7 @@
     {
       "id": "dependency-property-recovery-publication",
       "priority": 1,
-      "status": "in-progress",
+      "status": "ready",
       "title": "Support native dependency-property recovery publication",
       "source": "Native detached-inline recovery probes 2026-10-28",
       "dependsOn": [],
@@ -1788,15 +1808,7 @@
         "Provide narrowly scoped internal publication and read support required for WPF-compatible transient recovery, preserving validation ordering, accepted values and ordinary property-system behavior.",
         "Verify meaningful TUnit and native-backed cases locally on Windows and Linux; document performance and any remaining API differences."
       ],
-      "claim": {
-        "owner": "codex-dp-recovery-20261029",
-        "expiresUtc": "2026-10-29T01:29:19.0554898\u002B00:00",
-        "scopes": [
-          "src/RPF.WindowsBase/DependencyObject.cs",
-          "src/RPF.WindowsBase/DependencyObject.Publications.cs",
-          "tests/RPF.WindowsBase.Tests/DependencyPropertyRecoveryPublicationParity"
-        ]
-      }
+      "claim": null
     },
     {
       "id": "uielement-isvisible-parity",
@@ -1846,7 +1858,7 @@
     {
       "id": "manual-only-ci-existing-branches",
       "priority": 1,
-      "status": "ready",
+      "status": "in-progress",
       "title": "Remove automatic GitHub Actions starts from existing non-main branches",
       "source": "Explicit user authorization on 2026-10-29: update existing non-main branches to remove automatic Actions triggers; exception to the main-only commit rule for these branch updates.",
       "dependsOn": [],
@@ -1862,7 +1874,17 @@
         "Verify all branch workflow changes offline without running GitHub Actions.",
         "Verify current branch refs and publish updates using expected-head compare-and-swap; record per-branch before and after SHA evidence."
       ],
-      "claim": null
+      "claim": {
+        "owner": "codex-branch-ci-20261029",
+        "expiresUtc": "2026-10-29T02:00:01.0220737\u002B00:00",
+        "scopes": [
+          ".github/workflows/BuildDeploy.yml",
+          ".github/workflows/SigningRuntime.yml",
+          ".github/workflows/managed-platform-tests.yml",
+          ".github/workflows/portable-sdk.yml",
+          ".github/workflows/bitmap-windows-capture.yml"
+        ]
+      }
     }
   ]
 }
