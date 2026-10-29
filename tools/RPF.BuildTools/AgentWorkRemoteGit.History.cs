@@ -50,15 +50,19 @@ internal sealed partial class AgentWorkRemoteGit
     /// <returns>Whether an exact published checkpoint exists.</returns>
     private static bool ContainsCheckpoint(JsonObject queue, string id, JsonNode receipt)
     {
-        if (JsonNode.DeepEquals(receipt, queue["coordination"]?["checkpoints"]?[id]))
+        if (AgentWorkReceipt.Equivalent(receipt, queue["coordination"]?["checkpoints"]?[id]))
         {
             return true;
         }
 
-        foreach (var node in queue["items"]!.AsArray())
+        if (queue["items"] is not JsonArray items)
         {
-            var item = node!.AsObject();
-            if (item[nameof(id)]!.GetValue<string>() == id && JsonNode.DeepEquals(receipt, item["lastCheckpoint"]))
+            return false;
+        }
+
+        foreach (var node in items)
+        {
+            if (node is JsonObject item && item[nameof(id)]?.GetValue<string>() == id && AgentWorkReceipt.Equivalent(receipt, item["lastCheckpoint"]))
             {
                 return true;
             }

@@ -208,6 +208,8 @@ public sealed class AgentWork
             _ = start.Environment.Remove(key);
         }
 
+        start.Environment["GIT_GRAFT_FILE"] = OperatingSystem.IsWindows() ? "NUL" : "/dev/null";
+        start.ArgumentList.Add("--no-replace-objects");
         foreach (var argument in arguments)
         {
             start.ArgumentList.Add(argument);

@@ -113,7 +113,7 @@ internal static partial class AgentWorkLegacy
 
         foreach (var entry in receipts)
         {
-            if (JsonNode.DeepEquals(entry.Value, queue["coordination"]?[collection]?[entry.Key]))
+            if (AgentWorkReceipt.Equivalent(entry.Value, queue["coordination"]?[collection]?[entry.Key]))
             {
                 continue;
             }
@@ -141,7 +141,7 @@ internal static partial class AgentWorkLegacy
     private static bool CurrentReceiptMatches(JsonObject queue, string id, string field, JsonNode? receipt)
     {
         var item = FindItem(queue, id);
-        return item is not null && JsonNode.DeepEquals(receipt, item[field]);
+        return item is not null && AgentWorkReceipt.Equivalent(receipt, item[field]);
     }
 
     /// <summary>Finds a task by its exact identity.</summary>

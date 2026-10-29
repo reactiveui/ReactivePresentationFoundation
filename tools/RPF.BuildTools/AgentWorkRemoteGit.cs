@@ -112,6 +112,8 @@ internal sealed partial class AgentWorkRemoteGit(string root, string remote, str
         }
 
         start.Environment["GIT_TERMINAL_PROMPT"] = "0";
+        start.Environment["GIT_GRAFT_FILE"] = OperatingSystem.IsWindows() ? "NUL" : "/dev/null";
+        start.ArgumentList.Add("--no-replace-objects");
         foreach (var argument in arguments)
         {
             start.ArgumentList.Add(argument);

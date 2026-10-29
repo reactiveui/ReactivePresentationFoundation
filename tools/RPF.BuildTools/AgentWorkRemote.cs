@@ -13,6 +13,9 @@ namespace RPF.BuildTools;
 /// <param name="time">The operation clock.</param>
 internal sealed class AgentWorkRemote(string root, string shared, string remote, string branch, TimeProvider time)
 {
+    /// <summary>Capability grant indicator.</summary>
+    private const string OwnershipGrantedKey = "ownershipGranted";
+
     /// <summary>Protocol field or operation name.</summary>
     private const string DeadlineKey = "validUntilUtc";
 
@@ -67,7 +70,11 @@ internal sealed class AgentWorkRemote(string root, string shared, string remote,
         File.WriteAllText(Path.Combine(shared, "remote-authority"), "Explicit GitHub queue publication protocol 1");
         var snapshot = _git.Read();
         var context = new AgentWorkContext(snapshot.Queue, time.GetUtcNow());
-        var reconciliation = AgentWorkLegacy.Reconciliation(snapshot.Queue, shared, time.GetUtcNow(), (id, receipt) => _git.HasCheckpointWitness(snapshot.Commit, id, receipt));
+        var reconciliation = AgentWorkLegacy.Reconciliation(
+            snapshot.Queue,
+            shared,
+            time.GetUtcNow(),
+            (id, receipt) => _git.HasCheckpointWitness(snapshot.Commit, id, receipt) || _git.HasMigratedCheckpointWitness(snapshot.Queue, id, receipt));
         if (command == "list")
         {
             var listing = context.List();
@@ -82,6 +89,11 @@ internal sealed class AgentWorkRemote(string root, string shared, string remote,
 
         return command == "prepare" ? Prepare(snapshot, context, arguments, verifyCommit) : Confirm(snapshot, context, arguments);
     }
+
+    /// <summary>Identifies commands whose confirmed receipt may confer a live capability.</summary>
+    /// <param name="command">The confirmed operation.</param>
+    /// <returns>Whether ownership may be granted.</returns>
+    private static bool GrantsOwnership(string command) => IsClaim(command) || command is "renew" or CheckpointCommand;
 
     /// <summary>Applies a proposed transition only to an isolated document.</summary>
     /// <param name="context">The isolated queue.</param>
@@ -206,7 +218,7 @@ internal sealed class AgentWorkRemote(string root, string shared, string remote,
         var directory = Path.Combine(shared, "proposals");
         _ = Directory.CreateDirectory(directory);
         WriteProposal(Path.Combine(directory, $"{operation}.json"), proposal);
-        return new JsonObject { [OperationKey] = operation, ["ownershipGranted"] = false, [PublicationKey] = publication, ["privateReceipt"] = result };
+        return new JsonObject { [OperationKey] = operation, [OwnershipGrantedKey] = false, [PublicationKey] = publication, ["privateReceipt"] = result };
     }
 
     /// <summary>Requires published implementation ancestry for durable handoffs.</summary>
@@ -250,20 +262,53 @@ internal sealed class AgentWorkRemote(string root, string shared, string remote,
 
         var result = proposal[ResultKey]!.DeepClone().AsObject();
         AgentWorkRemoteConfirmation.Verify(context, snapshot.Queue, proposal, result);
-        if (!_git.IsCurrent(snapshot.Commit))
-        {
-            throw new InvalidOperationException("GitHub authority changed during confirmation; retry confirm against fresh state before starting work.");
-        }
-
         VerifyDeadline(proposal);
-        AgentWorkLegacy.Confirm(snapshot.Queue, shared, proposal, result, time.GetUtcNow(), (id, receipt) => _git.HasCheckpointWitness(snapshot.Commit, id, receipt));
-        VerifyDeadline(proposal);
+        var deadline = DateTimeOffset.Parse(proposal[RecordKey]![DeadlineKey]!.GetValue<string>(), System.Globalization.CultureInfo.InvariantCulture);
         var command = proposal[RecordKey]!["command"]!.GetValue<string>();
-        result["ownershipGranted"] = IsClaim(command) || command is "renew" or CheckpointCommand;
+        var grantsOwnership = GrantsOwnership(command);
+        result[OwnershipGrantedKey] = false;
         result[OperationKey] = operation;
         result["coordinationCommit"] = arguments[1];
         result["verifiedAuthorityCommit"] = snapshot.Commit;
-        return result;
+        var liveResult = result.DeepClone().AsObject();
+        liveResult[OwnershipGrantedKey] = grantsOwnership;
+        AgentWorkLegacy.Confirm(
+            snapshot.Queue,
+            shared,
+            proposal,
+            result,
+            time.GetUtcNow(),
+            (id, receipt) => _git.HasCheckpointWitness(snapshot.Commit, id, receipt) || _git.HasMigratedCheckpointWitness(snapshot.Queue, id, receipt),
+            () =>
+            {
+                VerifyDeadline(proposal);
+                if (!_git.IsCurrent(snapshot.Commit))
+                {
+                    throw new InvalidOperationException("GitHub authority changed during confirmation; retry confirm against fresh state before starting work.");
+                }
+
+                VerifyDeadline(proposal);
+            });
+
+        // The atomic ledger replacement is the local reconciliation commit point.
+        // All rejection and receipt construction precede it. Expiry or an unavailable
+        // clock after that point withdraws the grant without rejecting persisted work.
+        return grantsOwnership && HasLiveDeadline(deadline) ? liveResult : result;
+    }
+
+    /// <summary>Fails closed on postcommit clock failure without rejecting a persisted reconciliation.</summary>
+    /// <param name="deadline">The parsed capability deadline.</param>
+    /// <returns>Whether ownership is still live at the final clock observation.</returns>
+    private bool HasLiveDeadline(DateTimeOffset deadline)
+    {
+        try
+        {
+            return deadline > time.GetUtcNow();
+        }
+        catch (Exception)
+        {
+            return false;
+        }
     }
 
     /// <summary>Rejects publication or confirmation after the prepared capability deadline.</summary>

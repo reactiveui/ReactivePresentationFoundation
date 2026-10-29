@@ -21,11 +21,13 @@ internal static partial class AgentWorkLegacy
     /// <param name="result">The verified receipt.</param>
     /// <param name="now">The operation clock snapshot.</param>
     /// <param name="checkpointWitness">Verifies exact historical checkpoint publication.</param>
-    internal static void Confirm(JsonObject queue, string shared, JsonObject proposal, JsonObject result, DateTimeOffset now, Func<string, JsonNode, bool> checkpointWitness)
+    /// <param name="verifyAuthority">Revalidates authority freshness after provenance checks and before persistence.</param>
+    internal static void Confirm(JsonObject queue, string shared, JsonObject proposal, JsonObject result, DateTimeOffset now, Func<string, JsonNode, bool> checkpointWitness, Action verifyAuthority)
     {
         var path = Path.Combine(shared, "state.json");
         if (!File.Exists(path))
         {
+            verifyAuthority();
             return;
         }
 
@@ -46,10 +48,11 @@ internal static partial class AgentWorkLegacy
 
         if (JsonNode.DeepEquals(original, state))
         {
+            verifyAuthority();
             return;
         }
 
-        WriteReconciledState(path, state);
+        WriteReconciledState(path, state, verifyAuthority);
     }
 
     /// <summary>Reconciles only the task and capability proven by the publication.</summary>
@@ -90,9 +93,11 @@ internal static partial class AgentWorkLegacy
     /// <summary>Atomically persists the reconciled private ledger under the caller's lock.</summary>
     /// <param name="path">The existing ledger path.</param>
     /// <param name="state">The validated replacement.</param>
-    private static void WriteReconciledState(string path, JsonObject state)
+    /// <param name="verifyAuthority">Last rejecting validation, after staging and before the atomic commit point.</param>
+    private static void WriteReconciledState(string path, JsonObject state, Action verifyAuthority)
     {
         var temporary = $"{path}.{Guid.NewGuid():N}.tmp";
+        var committed = false;
         try
         {
             using (var stream = new FileStream(temporary, FileMode.CreateNew, FileAccess.Write, FileShare.None))
@@ -101,11 +106,16 @@ internal static partial class AgentWorkLegacy
                 stream.Flush(true);
             }
 
+            verifyAuthority();
             File.Move(temporary, path, true);
+            committed = true;
         }
         finally
         {
-            File.Delete(temporary);
+            if (!committed)
+            {
+                File.Delete(temporary);
+            }
         }
     }
 }
