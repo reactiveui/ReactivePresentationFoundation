@@ -99,7 +99,7 @@
       },
       "xaml-connection-id-parity": {
         "owner": "codex-xaml-connection-20261029",
-        "expiresUtc": "2026-10-29T07:30:40.9925088\u002B00:00",
+        "expiresUtc": "2026-10-29T07:38:37.6164361\u002B00:00",
         "scopes": [
           "src/RPF.System.Xaml/XamlObjectWriter.Directives.cs"
         ],
@@ -2798,6 +2798,13 @@
         "command": "renew",
         "baseCommit": "e54840c86b56e91587babec86cad9ee1866eba9e",
         "validUntilUtc": "2026-10-29T07:30:20.5339104\u002B00:00"
+      },
+      "b4f6bd4384c04434af11bdddb24e2b2a": {
+        "id": "xaml-connection-id-parity",
+        "owner": "codex-xaml-connection-20261029",
+        "command": "renew",
+        "baseCommit": "1ac42134c3a9b5caf0c55951af772cb198245250",
+        "validUntilUtc": "2026-10-29T07:30:40.9925088\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -4341,7 +4348,7 @@
       "nextActions": "Claim the directive file before editing; characterize native System.Xaml root connector timing and coordinate compiled BAML tests with the active resource owner.",
       "claim": {
         "owner": "codex-xaml-connection-20261029",
-        "expiresUtc": "2026-10-29T07:30:40.9925088\u002B00:00",
+        "expiresUtc": "2026-10-29T07:38:37.6164361\u002B00:00",
         "scopes": [
           "src/RPF.System.Xaml/XamlObjectWriter.Directives.cs"
         ]
