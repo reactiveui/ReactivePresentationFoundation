@@ -160,6 +160,14 @@
         "nextActions": "Fix raw FE type/member nullable metadata to match WPF without weakening private/internal contracts; examine broader FrameworkElement partials and generated event API. A scratch composition of 13 private static helpers plus 40 native-public signature normalizations produces desired raw metadata while preserving effective nullable contracts but renumbers compiler-generated publicly observable delegate/closure names; validate exact WPF callback/delegate identity before adopting. Re-run strict raw metadata assertions, scoped TUnit tests on Linux and native Windows comparison; then complete task.",
         "recordedUtc": "2026-10-29T03:19:58.4285215\u002B00:00",
         "owner": "codex-language-parity-20261029"
+      },
+      "binding-expression-status-api": {
+        "commit": "4bb8fd8f312705e8f39cb638cffb9f5ebc20b717",
+        "summary": "Added exact nonvirtual BindingExpressionBase.Status getter and native-backed ordinary synchronous binding path, target conversion, fallback, callback-time and detached states.",
+        "tests": "Strict Release Presentation.Tests builds passed with 0 warnings/errors on Windows and Linux against source d47615f93. Net10/net11 native WPF status fixture 16/16 per framework; RPF Windows and Linux status fixture 16/16 and binding/current-value cohort 1126/1126 each per framework. Mtpunittestmcp inspected Cobertura; coverage remains partial. Existing full Presentation suite at prior binding checkpoint had five clean-baseline failures and one skip per Windows TFM.",
+        "nextActions": "Implement and native-verify MultiBinding, PriorityBinding and compiled expression status: they currently default to Unattached while active; verify inactive priority children, aggregate UpdateTargetError and source-update errors. Implement missing Binding.IsAsync and AsyncState and async pending/settlement status; probe getter exceptions, invalid fallback conversion and nonvisual contexts. Continue initial notification getter target-order mismatch, missing Binding TargetUpdated/SourceUpdated APIs, PriorityBinding dirty timing and remaining strict traces. Do not claim full WPF parity.",
+        "recordedUtc": "2026-10-29T03:28:11.9487795\u002B00:00",
+        "owner": "codex-binding-status-20261029"
       }
     },
     "operations": {
@@ -1345,6 +1353,13 @@
         "command": "claim",
         "baseCommit": "d1ffb2bb952f0830e0e1d6e339679436485c4fa4",
         "validUntilUtc": "2026-10-29T03:57:17.0034265\u002B00:00"
+      },
+      "5f2c951ff7bd46f59170921cdf7b6c6f": {
+        "id": "binding-expression-status-api",
+        "owner": "codex-binding-status-20261029",
+        "command": "checkpoint",
+        "baseCommit": "4bb8fd8f312705e8f39cb638cffb9f5ebc20b717",
+        "validUntilUtc": "2026-10-29T03:53:41.9090748\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -2424,6 +2439,14 @@
           "src/RPF.PresentationFramework/BindingValueObserver.cs",
           "tests/RPF.Presentation.Tests/BindingExpressionStatusContractTests.cs"
         ]
+      },
+      "lastCheckpoint": {
+        "commit": "4bb8fd8f312705e8f39cb638cffb9f5ebc20b717",
+        "summary": "Added exact nonvirtual BindingExpressionBase.Status getter and native-backed ordinary synchronous binding path, target conversion, fallback, callback-time and detached states.",
+        "tests": "Strict Release Presentation.Tests builds passed with 0 warnings/errors on Windows and Linux against source d47615f93. Net10/net11 native WPF status fixture 16/16 per framework; RPF Windows and Linux status fixture 16/16 and binding/current-value cohort 1126/1126 each per framework. Mtpunittestmcp inspected Cobertura; coverage remains partial. Existing full Presentation suite at prior binding checkpoint had five clean-baseline failures and one skip per Windows TFM.",
+        "nextActions": "Implement and native-verify MultiBinding, PriorityBinding and compiled expression status: they currently default to Unattached while active; verify inactive priority children, aggregate UpdateTargetError and source-update errors. Implement missing Binding.IsAsync and AsyncState and async pending/settlement status; probe getter exceptions, invalid fallback conversion and nonvisual contexts. Continue initial notification getter target-order mismatch, missing Binding TargetUpdated/SourceUpdated APIs, PriorityBinding dirty timing and remaining strict traces. Do not claim full WPF parity.",
+        "recordedUtc": "2026-10-29T03:28:11.9487795\u002B00:00",
+        "owner": "codex-binding-status-20261029"
       }
     },
     {
