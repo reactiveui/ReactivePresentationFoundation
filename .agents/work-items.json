@@ -28,21 +28,13 @@
     "relative-source-initialization-parity",
     "deferred-resource-dictionary-parity",
     "deferrable-content-bridge",
-    "xaml-writer-root-context",
-    "xaml-connection-id-parity",
-    "xaml-root-connection-parity",
-    "xaml-member-error-state",
-    "xaml-event-root-parity",
     "wpf-deferred-loader-state",
-    "xaml-connection-state",
     "priority-binding-status-parity",
     "keyboard-focused-readonly-parity",
     "xaml-supplied-base-uri-tests",
     "contentelement-enabled-core-phase",
     "enabled-parent-descendant-propagation",
     "deferrable-content-dictionary-integration",
-    "xaml-getobject-declared-type",
-    "xaml-getobject-failed-completion",
     "textblock-content-host-parity",
     "textblock-inline-formatting",
     "queue-history-scan-optimization"
@@ -97,6 +89,27 @@
           "tests/RPF.Presentation.Tests/TextBlockInlineFormattingEmptyRunParityTests"
         ],
         "tokenHash": "0B64A38710F3D9F220FDF304097D81A623D032CD9FDD8ED8A339D1BCA78495E1"
+      },
+      "xaml-construction-reentrancy-parity": {
+        "owner": "codex-construction-parity-123b0735fe874f1e88ccb2078ba42519",
+        "expiresUtc": "2026-10-29T23:35:09.4730321\u002B00:00",
+        "scopes": [
+          "src/RPF.System.Xaml/XamlObjectWriter.Construction.cs",
+          "src/RPF.System.Xaml/XamlObjectWriter.Frames.cs",
+          "src/RPF.System.Xaml/XamlObjectWriter.cs",
+          "src/RPF.System.Xaml/XamlObjectWriter.Nodes.cs",
+          "src/RPF.System.Xaml/XamlObjectWriter.Members.cs",
+          "src/RPF.System.Xaml/XamlObjectWriter.Completion.cs",
+          "src/RPF.System.Xaml/XamlObjectWriter.BaseUri.cs",
+          "src/RPF.System.Xaml/XamlObjectWriter.Directives.cs",
+          "src/RPF.System.Xaml/XamlObjectWriter.Values.cs",
+          "src/RPF.System.Xaml/XamlObjectWriter.Services.cs",
+          "src/RPF.System.Xaml/XamlObjectWriter.SavedContext.cs",
+          "src/RPF.System.Xaml/XamlObjectWriter.Hooks.cs",
+          "src/RPF.System.Xaml/XamlObjectWriter.Errors.cs",
+          "tests/RPF.Presentation.Tests/XamlConstructionReentrancyParity"
+        ],
+        "tokenHash": "1EDFAF943711984A4DF61E9464E20A01AF759794056A449D6CB926C693491348"
       }
     },
     "completed": {
@@ -5805,6 +5818,13 @@
         "command": "complete",
         "baseCommit": "817f3df9d2cfba687e257a9192117282775decff",
         "validUntilUtc": "2026-10-29T23:15:53.2220898\u002B00:00"
+      },
+      "38f27fc7c4e94998a43e2a99566bd7bc": {
+        "id": "xaml-construction-reentrancy-parity",
+        "owner": "codex-construction-parity-123b0735fe874f1e88ccb2078ba42519",
+        "command": "claim",
+        "baseCommit": "6313b1a907f4d0ea752601f8297d237c91ccfd47",
+        "validUntilUtc": "2026-10-29T23:35:09.4730321\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -8469,7 +8489,7 @@
     {
       "id": "xaml-construction-reentrancy-parity",
       "priority": 2,
-      "status": "ready",
+      "status": "in-progress",
       "title": "Match XAML object construction under writer reentrancy",
       "source": "WPF assigns constructor and factory results to the scope current after user code returns and observes live scopes while preserving initialization callback instances.",
       "dependsOn": [],
@@ -8494,7 +8514,26 @@
         "Verify source-derived C# TUnit cases and related writer, root, connection, collection and BAML regressions on Fedora net10.0 and net11.0."
       ],
       "nextActions": "Claim all scopes before edits. Compare native WriteStartMember, WriteEndObject, WriteGetObject and initialization behavior under constructor, factory, BeginInit and URI reentry; preserve the tested root-cache and retrieved-frame changes. Record native WPF runtime and Native AOT as unverified unless actually tested.",
-      "claim": null
+      "claim": {
+        "owner": "codex-construction-parity-123b0735fe874f1e88ccb2078ba42519",
+        "expiresUtc": "2026-10-29T23:35:09.4730321\u002B00:00",
+        "scopes": [
+          "src/RPF.System.Xaml/XamlObjectWriter.Construction.cs",
+          "src/RPF.System.Xaml/XamlObjectWriter.Frames.cs",
+          "src/RPF.System.Xaml/XamlObjectWriter.cs",
+          "src/RPF.System.Xaml/XamlObjectWriter.Nodes.cs",
+          "src/RPF.System.Xaml/XamlObjectWriter.Members.cs",
+          "src/RPF.System.Xaml/XamlObjectWriter.Completion.cs",
+          "src/RPF.System.Xaml/XamlObjectWriter.BaseUri.cs",
+          "src/RPF.System.Xaml/XamlObjectWriter.Directives.cs",
+          "src/RPF.System.Xaml/XamlObjectWriter.Values.cs",
+          "src/RPF.System.Xaml/XamlObjectWriter.Services.cs",
+          "src/RPF.System.Xaml/XamlObjectWriter.SavedContext.cs",
+          "src/RPF.System.Xaml/XamlObjectWriter.Hooks.cs",
+          "src/RPF.System.Xaml/XamlObjectWriter.Errors.cs",
+          "tests/RPF.Presentation.Tests/XamlConstructionReentrancyParity"
+        ]
+      }
     },
     {
       "id": "xaml-root-service-lazy-cache",
