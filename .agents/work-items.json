@@ -1,6 +1,7 @@
 {
   "version": 1,
   "nextReady": [
+    "trigger-collection-mutation-parity",
     "request-navigate-null-event-parity",
     "dispatcher-legacy-begininvoke-parity",
     "grid-definition-offset-parity",
@@ -4946,6 +4947,44 @@
     ]
   },
   "items": [
+    {
+      "id": "trigger-collection-mutation-parity",
+      "priority": 1,
+      "status": "ready",
+      "title": "Match WPF style trigger collection mutation and API shape",
+      "source": "WPF style and template TriggerCollection instances are ownerless; mutation checks sealing, validates triggerBase and exposes an internal constructor and Localizability metadata.",
+      "dependsOn": [],
+      "scopes": [
+        "src/RPF.PresentationFramework/TriggerCollection.cs",
+        "tests/RPF.Presentation.Tests/TriggerCollectionMutationParity"
+      ],
+      "acceptanceCriteria": [
+        "Match public constructor visibility and Localizability metadata and ownerless style/template mutation, null and sealed validation, while preserving RPF resource invalidation.",
+        "Add C# tests for API shape, validation order, no-op removals, failed sealing and sequential foreign-thread mutations; run strict Linux builds and relevant tests."
+      ],
+      "nextActions": "Claim before editing; keep FrameworkElement-owned trigger hooks in the separate blocked follow-up."
+    },
+    {
+      "id": "frameworkelement-owned-triggers-parity",
+      "priority": 2,
+      "status": "blocked",
+      "title": "Assess WPF FrameworkElement-owned trigger lifecycle",
+      "source": "WPF TriggerCollection for FrameworkElement owners processes event triggers and inheritance contexts on addition, replacement, removal and clear; this is separate from ownerless style/template collections.",
+      "dependsOn": [
+        "trigger-collection-mutation-parity"
+      ],
+      "scopes": [
+        "src/RPF.PresentationFramework/TriggerCollection.cs",
+        "src/RPF.PresentationFramework/FrameworkElement.Triggers.cs",
+        "src/RPF.PresentationFramework/EventTrigger",
+        "tests/RPF.Presentation.Tests/FrameworkElementOwnedTriggersParity"
+      ],
+      "acceptanceCriteria": [
+        "Audit WPF FrameworkElement trigger API, owner initialization, event hookup, replacement/removal and inheritance-context behavior; reconcile dependencies and revise scopes before unblocking.",
+        "Implement and test the resulting cohesive parity task after confirming a disjoint live claim."
+      ],
+      "nextActions": "Perform source and dependency review before unblocking; do not treat the style/template mutation task as implementing owner-backed hooks."
+    },
     {
       "id": "group-description-empty-sort-parity",
       "priority": 2,
