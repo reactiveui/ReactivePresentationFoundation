@@ -21,6 +21,28 @@ public partial class DependencyObject
     [ThreadStatic]
     private static ValuePublicationPhase? _activePublicationPhase;
 
+    /// <summary>Retains an explicitly armed initial expression history during its final publication.</summary>
+    [ThreadStatic]
+    private static ExpressionPublicationHistory? _activeExpressionPublicationHistory;
+
+    /// <summary>Captures the effective value before an initial expression's application validation.</summary>
+    /// <param name="property">The target property.</param>
+    /// <returns>The effective identity at the capture boundary.</returns>
+    internal object? CaptureExpressionPublicationPrevious(DependencyProperty property) => ReadCurrentPublicationPreviousValue(property);
+
+    /// <summary>Arms one captured history for an exact expression request.</summary>
+    /// <param name="property">The target property.</param>
+    /// <param name="expression">The expression owner.</param>
+    /// <param name="request">The final proposal request.</param>
+    /// <param name="previous">The captured previous effective identity.</param>
+    /// <returns>The lexical history scope.</returns>
+    internal IDisposable BeginExpressionPublicationHistory(DependencyProperty property, Expression expression, ulong request, object? previous)
+    {
+        var history = new ExpressionPublicationHistory(this, property, expression, request, previous, _activeExpressionPublicationHistory);
+        _activeExpressionPublicationHistory = history;
+        return history;
+    }
+
     /// <summary>Finds the live publication delivering a target property notification.</summary>
     /// <param name="property">The target property.</param>
     /// <returns>The innermost matching publication identity, or null.</returns>
@@ -68,6 +90,11 @@ public partial class DependencyObject
     /// <param name="changed">Whether the accepted effective value changed.</param>
     private void NotifyCommittedEffectiveValue(DependencyPropertyChangedEventArgs change, in ValuePublication publication, bool changed)
     {
+        if (_activeExpressionPublicationHistory is { } history && history.Matches(this, change.Property, publication))
+        {
+            history.Consumed = true;
+        }
+
         try
         {
             if (!changed)
@@ -491,6 +518,8 @@ public partial class DependencyObject
     {
         using var ownedPhase = publication.Phase is null ? BeginValuePublication(property) : null;
         var authority = publication with { Phase = publication.Phase ?? ownedPhase };
+        previous = ResolveExpressionPublicationPrevious(property, authority, previous);
+
         if (!TryPrepareWithDeferredPrevious(property, ref value, ref previous, authority, template))
         {
             if (authority.Expression is not null && CanPublishValue(property, authority) && ReferenceEquals(value, DependencyProperty.UnsetValue))
@@ -517,6 +546,14 @@ public partial class DependencyObject
         MarkStoredProperty(property);
         PublishEffectiveValue(new(property, previous, value), authority, expressionBase, template);
     }
+
+    /// <summary>Selects the armed historical identity for an exact expression request.</summary>
+    /// <param name="property">The target property.</param>
+    /// <param name="publication">The captured publication authority.</param>
+    /// <param name="previous">The normally captured effective identity.</param>
+    /// <returns>The matching historical identity or the normal identity.</returns>
+    private object? ResolveExpressionPublicationPrevious(DependencyProperty property, in ValuePublication publication, object? previous) =>
+        _activeExpressionPublicationHistory is { } history && history.Matches(this, property, publication) ? history.PreviousValue : previous;
 
     /// <summary>Prepares a value through application callbacks before either owned value commits.</summary>
     /// <param name="property">The target property.</param>
@@ -561,6 +598,74 @@ public partial class DependencyObject
     /// <param name="IntrinsicEqual">The intrinsic comparison, absent when application equality must run after storage.</param>
     /// <param name="RecordChange">The action recording a real change before typed delivery can throw.</param>
     private readonly record struct ChangePreparation(bool? IntrinsicEqual, Action RecordChange);
+
+    /// <summary>Holds one exact expression publication history.</summary>
+    private sealed class ExpressionPublicationHistory : IDisposable
+    {
+        /// <summary>Stores the exact value request.</summary>
+        private readonly ulong _request;
+
+        /// <summary>Stores the target owner for the lexical lifetime.</summary>
+        private DependencyObject? _owner;
+
+        /// <summary>Stores the target property for the lexical lifetime.</summary>
+        private DependencyProperty? _property;
+
+        /// <summary>Stores the owning expression for the lexical lifetime.</summary>
+        private Expression? _expression;
+
+        /// <summary>Stores the enclosing history.</summary>
+        private ExpressionPublicationHistory? _previous;
+
+        /// <summary>Initializes a new instance of the <see cref="ExpressionPublicationHistory"/> class.</summary>
+        /// <param name="owner">The target owner.</param>
+        /// <param name="property">The target property.</param>
+        /// <param name="expression">The owning expression.</param>
+        /// <param name="request">The exact value request.</param>
+        /// <param name="previousValue">The captured effective identity.</param>
+        /// <param name="previous">The enclosing history.</param>
+        internal ExpressionPublicationHistory(DependencyObject owner, DependencyProperty property, Expression expression, ulong request, object? previousValue, ExpressionPublicationHistory? previous)
+        {
+            _owner = owner;
+            _property = property;
+            _expression = expression;
+            _request = request;
+            PreviousValue = previousValue;
+            _previous = previous;
+        }
+
+        /// <summary>Gets the captured effective identity.</summary>
+        internal object? PreviousValue { get; private set; }
+
+        /// <summary>Gets or sets whether this history has reached notification.</summary>
+        internal bool Consumed { get; set; }
+
+        /// <inheritdoc/>
+        public void Dispose()
+        {
+            if (ReferenceEquals(_activeExpressionPublicationHistory, this))
+            {
+                _activeExpressionPublicationHistory = _previous;
+            }
+
+            PreviousValue = null;
+            _owner = null;
+            _property = null;
+            _expression = null;
+            _previous = null;
+            Consumed = true;
+        }
+
+        /// <summary>Checks the exact lexical owner and value request.</summary>
+        /// <param name="target">The publishing target.</param>
+        /// <param name="targetProperty">The publishing property.</param>
+        /// <param name="publication">The current authority.</param>
+        /// <returns>Whether the captured history is still applicable.</returns>
+        internal bool Matches(DependencyObject target, DependencyProperty targetProperty, in ValuePublication publication) =>
+            !Consumed && ReferenceEquals(_owner, target) && ReferenceEquals(_property, targetProperty) &&
+            ReferenceEquals(_expression, publication.Expression) && _request == publication.Request &&
+            publication.Phase is { ExpressionKind: LocalExpressionPublication or TemplateExpressionPublication } && _expression!.IsValueRequestCurrent(_request);
+    }
 
     /// <summary>Holds one stack lifetime; completion clears every target and chain reference.</summary>
     private sealed class ValuePublicationPhase : IDisposable

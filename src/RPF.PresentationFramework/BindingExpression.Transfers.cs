@@ -493,6 +493,24 @@ public sealed partial class BindingExpression
     /// <param name="skipUnchanged">Whether unchanged values may skip publication.</param>
     private void CompleteTargetTransfer(object? value, object? sourceValue, ulong request, bool skipUnchanged)
     {
+        if (_initialOneTimeTransfer && !_publishingInitialOneTime)
+        {
+            var staging = _stagingInitialOneTime;
+            try
+            {
+                CompleteInitialOneTimeTargetTransfer(value, sourceValue, request);
+            }
+            finally
+            {
+                if (!staging)
+                {
+                    _initialOneTimeProposal = null;
+                }
+            }
+
+            return;
+        }
+
         if (ShouldSkipUnchangedTargetValue(skipUnchanged, value))
         {
             return;
@@ -522,6 +540,136 @@ public sealed partial class BindingExpression
         }
 
         UpdateValidationError(null);
+    }
+
+    /// <summary>Validates and stages an initial OneTime proposal before target publication.</summary>
+    /// <param name="value">The converted target proposal.</param>
+    /// <param name="sourceValue">The corresponding source snapshot.</param>
+    /// <param name="request">The captured value request.</param>
+    private void CompleteInitialOneTimeTargetTransfer(object? value, object? sourceValue, ulong request)
+    {
+        var staging = _stagingInitialOneTime;
+        if (!staging)
+        {
+            _initialOneTimeProposal = null;
+        }
+
+        var history = CaptureInitialOneTimeHistory(staging);
+        if (!IsValueRequestCurrent(request))
+        {
+            return;
+        }
+
+        var (valid, ranDataErrorRule) = ValidateInitialOneTimeTarget(value, sourceValue);
+
+        if (IsDetached)
+        {
+            return;
+        }
+
+        if (valid)
+        {
+            UpdateValidationError(null);
+        }
+
+        if (TryStageInitialOneTimeProposal(staging, value, sourceValue, request))
+        {
+            return;
+        }
+
+        PublishInitialOneTimeProposal(value, sourceValue, request, history, valid, ranDataErrorRule);
+    }
+
+    /// <summary>Captures the target history before initial application validation.</summary>
+    /// <param name="staging">Whether this is a nested proposal.</param>
+    /// <returns>The target identity, effective revision and previous value.</returns>
+    private (DependencyProperty? Property, ulong Revision, object? Previous) CaptureInitialOneTimeHistory(bool staging)
+    {
+        var property = !staging && ParentBinding.ValidationRules.Count > 0 ? TargetProperty : null;
+        var revision = CaptureValueRequestState().EffectiveRevision;
+        return (property, revision, property is null ? null : Target.CaptureExpressionPublicationPrevious(property));
+    }
+
+    /// <summary>Runs the initial target rule with its lexical reentry state.</summary>
+    /// <param name="value">The converted proposal.</param>
+    /// <param name="sourceValue">The source snapshot.</param>
+    /// <returns>The rule result and data-error participation.</returns>
+    private (bool Valid, bool RanDataErrorRule) ValidateInitialOneTimeTarget(object? value, object? sourceValue)
+    {
+        var previous = _validatingInitialOneTime;
+        _validatingInitialOneTime = true;
+        try
+        {
+            var valid = ValidateTargetUpdatedRules(value, sourceValue, out var ranDataErrorRule);
+            return (valid, ranDataErrorRule);
+        }
+        finally
+        {
+            _validatingInitialOneTime = previous;
+        }
+    }
+
+    /// <summary>Publishes the latest staged initial proposal while retaining its validation result.</summary>
+    /// <param name="value">The original target proposal.</param>
+    /// <param name="sourceValue">The original source snapshot.</param>
+    /// <param name="request">The original value request.</param>
+    /// <param name="history">The captured target history.</param>
+    /// <param name="valid">Whether the initial rule accepted the proposal.</param>
+    /// <param name="ranDataErrorRule">Whether a data-error rule participated.</param>
+    private void PublishInitialOneTimeProposal(
+        object? value,
+        object? sourceValue,
+        ulong request,
+        (DependencyProperty? Property, ulong Revision, object? Previous) history,
+        bool valid,
+        bool ranDataErrorRule)
+    {
+        if (_initialOneTimeProposal is { } proposal)
+        {
+            (value, sourceValue, request) = proposal;
+        }
+
+        _initialOneTimeProposal = null;
+        if (!IsValueRequestCurrent(request))
+        {
+            return;
+        }
+
+        using var publicationHistory = history.Property is not null && history.Revision != CaptureValueRequestState().EffectiveRevision
+            ? Target.BeginExpressionPublicationHistory(history.Property, this, request, history.Previous)
+            : null;
+        PublishInitialAwareTargetValue(value, request);
+        if (!IsValueRequestCurrent(request))
+        {
+            return;
+        }
+
+        _lastTransferredTargetValue = value;
+        _hasTransferredTargetValue = true;
+        _hasCompletedTargetTransfer = true;
+        _isDirty = false;
+        if (!valid || ranDataErrorRule)
+        {
+            return;
+        }
+
+        _ = ApplyImplicitDataErrorValidation();
+    }
+
+    /// <summary>Retains a nested proposal without publishing it.</summary>
+    /// <param name="staging">Whether this is a nested staged transfer.</param>
+    /// <param name="value">The converted proposal.</param>
+    /// <param name="sourceValue">The source snapshot.</param>
+    /// <param name="request">The captured value request.</param>
+    /// <returns>Whether staging handled the transfer.</returns>
+    private bool TryStageInitialOneTimeProposal(bool staging, object? value, object? sourceValue, ulong request)
+    {
+        if (staging && IsValueRequestCurrent(request))
+        {
+            _initialOneTimeProposal = (value, sourceValue, request);
+        }
+
+        return staging;
     }
 
     /// <summary>Scopes initial OneTime target publication while callbacks can replace its context.</summary>

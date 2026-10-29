@@ -76,6 +76,15 @@ public sealed partial class BindingExpression : BindingExpressionBase
     /// <summary>Identifies target publication within that initial transfer.</summary>
     private bool _publishingInitialOneTime;
 
+    /// <summary>Identifies prepublication validation within that initial transfer.</summary>
+    private bool _validatingInitialOneTime;
+
+    /// <summary>Identifies a nested initial transfer whose proposal has not been published.</summary>
+    private bool _stagingInitialOneTime;
+
+    /// <summary>Retains the newest nested proposal until the initial rule returns.</summary>
+    private (object? Value, object? SourceValue, ulong Request)? _initialOneTimeProposal;
+
     /// <summary>Remembers a newer source notification received during target conversion.</summary>
     private bool _sourceTransferPending;
 
@@ -1028,7 +1037,32 @@ public sealed partial class BindingExpression : BindingExpressionBase
 
     /// <summary>Handles the distinct initial conversion and publication reentry phases.</summary>
     /// <returns>Whether the context notification was handled.</returns>
-    private bool HandleInitialOneTimeContextChange() => ConvertInitialOneTimeContextChange() || TransferInitialOneTimePublishedContext();
+    private bool HandleInitialOneTimeContextChange() =>
+        ConvertInitialOneTimeContextChange() || StageInitialOneTimeValidatedContext() || TransferInitialOneTimePublishedContext();
+
+    /// <summary>Evaluates a replacement context while the initial target rule is running.</summary>
+    /// <returns>Whether the context notification was handled.</returns>
+    private bool StageInitialOneTimeValidatedContext()
+    {
+        if (!_validatingInitialOneTime || _source.IsDirectSourceChange || ReferenceEquals(_oneTimeSource, _source.Root))
+        {
+            return false;
+        }
+
+        _oneTimeSource = _source.Root;
+        var previous = _stagingInitialOneTime;
+        _stagingInitialOneTime = true;
+        try
+        {
+            TransferCurrentTargetValue(false, BeginValueRequest(), false, null);
+        }
+        finally
+        {
+            _stagingInitialOneTime = previous;
+        }
+
+        return true;
+    }
 
     /// <summary>Transfers a replacement context synchronously during initial target publication.</summary>
     /// <returns>Whether the context notification was handled.</returns>
