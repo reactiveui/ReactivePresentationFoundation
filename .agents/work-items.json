@@ -69,12 +69,12 @@
     },
     "checkpoints": {
       "github-central-task-locking": {
-        "commit": "eddead5348c41df5d0772b042244363b1e9201d6",
-        "summary": "Partitioned the oversized parity queue into independent ready tasks and documented narrow scopes.",
-        "tests": "Actual AgentWorkManifest.Validate accepted the candidate, with semantic comparison preserving all historical records and active claims. Isolated real-CLI TUnit fixture: Windows net10 1/1 and Fedora WSL net10 1/1, zero failures or skips; two independent clones confirmed disjoint claims, stale CAS rejected and overlapping scopes refused. Queue-only commits signed and verified. dotnet CLI list shows four ready disjoint tasks. No GitHub Actions used.",
-        "nextActions": "Coordinate stop, upgrade and legacy claim reconciliation across all active clones before relying on the protocol. Validate adoption by real agents; preserve clock-skew, late-publication and non-fencing limitations. Continue WPF parity under GitHub-published claims; D-Bus dependency update is separately claimed. Continue rollout and reconcile legacy clients across clones; monitor clock-skew and cooperative-lease limits. Add more disjoint ready parity tasks as backlog is characterized, keeping each claim narrow and preserving historical checkpoints. Review blocked BringIntoView only after coordinating the overlapping ContentElement clone.",
-        "recordedUtc": "2026-10-28T22:50:58.3717619\u002B00:00",
-        "owner": "codex-parallel-20261028"
+        "commit": "f622d8d31ad2afd56d1e875e9e55fcfcba9ec45b",
+        "summary": "Reconcile legacy receipts and historical branch checkpoints without overwriting live reservations",
+        "tests": "Strict RPF.BuildTools and RPF.Sdk.Tests builds net10.0/net11.0: zero warnings/errors; RPF.Sdk.Tests AgentWorkTests TUnit tree filter /*/*/AgentWorkTests/*, max parallel 1: 75 passed, 0 failed, 0 skipped per TFM; Linux x64; logs /tmp/rpf-coordination-tunit-net10-20261029.log and /tmp/rpf-coordination-tunit-net11-20261029.log; Mtpunittest MCP unavailable.",
+        "nextActions": "Validate migration with all participating remote clients and Windows; implement durable recovery if the historical source branch is unavailable; verify full WPF parity separately.",
+        "recordedUtc": "2026-10-29T01:06:47.7904841\u002B00:00",
+        "owner": "codex-repair-verify-20261029"
       },
       "textblock-inline-formatting": {
         "commit": "1f6edcab70739a61f400af266a899a705c0e2354",
@@ -561,6 +561,13 @@
         "command": "claim",
         "baseCommit": "6a7df44a5e694259c1e984d242d6c6052055c1cc",
         "validUntilUtc": "2026-10-29T01:33:30.5042896\u002B00:00"
+      },
+      "4ff2f5b0f4184a499c9386eab378ccf1": {
+        "id": "github-central-task-locking",
+        "owner": "codex-repair-verify-20261029",
+        "command": "checkpoint",
+        "baseCommit": "ef59ea91bc624feed891c46981ec6b32a4657c0b",
+        "validUntilUtc": "2026-10-29T01:33:30.5042896\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -638,12 +645,12 @@
         ]
       },
       "lastCheckpoint": {
-        "commit": "eddead5348c41df5d0772b042244363b1e9201d6",
-        "summary": "Partitioned the oversized parity queue into independent ready tasks and documented narrow scopes.",
-        "tests": "Actual AgentWorkManifest.Validate accepted the candidate, with semantic comparison preserving all historical records and active claims. Isolated real-CLI TUnit fixture: Windows net10 1/1 and Fedora WSL net10 1/1, zero failures or skips; two independent clones confirmed disjoint claims, stale CAS rejected and overlapping scopes refused. Queue-only commits signed and verified. dotnet CLI list shows four ready disjoint tasks. No GitHub Actions used.",
-        "nextActions": "Coordinate stop, upgrade and legacy claim reconciliation across all active clones before relying on the protocol. Validate adoption by real agents; preserve clock-skew, late-publication and non-fencing limitations. Continue WPF parity under GitHub-published claims; D-Bus dependency update is separately claimed. Continue rollout and reconcile legacy clients across clones; monitor clock-skew and cooperative-lease limits. Add more disjoint ready parity tasks as backlog is characterized, keeping each claim narrow and preserving historical checkpoints. Review blocked BringIntoView only after coordinating the overlapping ContentElement clone.",
-        "recordedUtc": "2026-10-28T22:50:58.3717619\u002B00:00",
-        "owner": "codex-parallel-20261028"
+        "commit": "f622d8d31ad2afd56d1e875e9e55fcfcba9ec45b",
+        "summary": "Reconcile legacy receipts and historical branch checkpoints without overwriting live reservations",
+        "tests": "Strict RPF.BuildTools and RPF.Sdk.Tests builds net10.0/net11.0: zero warnings/errors; RPF.Sdk.Tests AgentWorkTests TUnit tree filter /*/*/AgentWorkTests/*, max parallel 1: 75 passed, 0 failed, 0 skipped per TFM; Linux x64; logs /tmp/rpf-coordination-tunit-net10-20261029.log and /tmp/rpf-coordination-tunit-net11-20261029.log; Mtpunittest MCP unavailable.",
+        "nextActions": "Validate migration with all participating remote clients and Windows; implement durable recovery if the historical source branch is unavailable; verify full WPF parity separately.",
+        "recordedUtc": "2026-10-29T01:06:47.7904841\u002B00:00",
+        "owner": "codex-repair-verify-20261029"
       }
     },
     {
