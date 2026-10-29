@@ -9,7 +9,7 @@ namespace System.Windows.Input;
 public sealed class InputBindingCollection : IList
 {
     /// <summary>Stores the bindings using composition.</summary>
-    private readonly List<InputBinding> _items = [];
+    private List<InputBinding>? _items;
 
     /// <summary>Initializes a new instance of the <see cref="InputBindingCollection"/> class.</summary>
     public InputBindingCollection()
@@ -20,7 +20,7 @@ public sealed class InputBindingCollection : IList
     /// <param name="inputBindings">The initial bindings.</param>
     public InputBindingCollection(IList? inputBindings)
     {
-        if (inputBindings is null)
+        if (inputBindings is null || inputBindings.Count <= 0)
         {
             return;
         }
@@ -29,7 +29,7 @@ public sealed class InputBindingCollection : IList
     }
 
     /// <summary>Gets the number of bindings.</summary>
-    public int Count => _items.Count;
+    public int Count => _items?.Count ?? 0;
 
     /// <summary>Gets a value indicating whether the collection is read-only.</summary>
     public bool IsReadOnly => false;
@@ -48,8 +48,16 @@ public sealed class InputBindingCollection : IList
     /// <returns>The binding.</returns>
     public InputBinding this[int index]
     {
-        get => _items[index];
-        set => _items[index] = RequireBinding(value);
+        get => _items is not null ? _items[index] : throw new ArgumentOutOfRangeException(nameof(index));
+        set
+        {
+            if (_items is null)
+            {
+                throw new ArgumentOutOfRangeException(nameof(index));
+            }
+
+            _items[index] = value;
+        }
     }
 
     /// <inheritdoc/>
@@ -64,7 +72,9 @@ public sealed class InputBindingCollection : IList
     /// <returns>Zero, matching the WPF collection contract.</returns>
     public int Add(InputBinding inputBinding)
     {
-        _items.Add(RequireBinding(inputBinding));
+        var binding = RequireBinding(inputBinding);
+        _items ??= [with(capacity: 1)];
+        _items.Add(binding);
         return 0;
     }
 
@@ -73,46 +83,71 @@ public sealed class InputBindingCollection : IList
     public void AddRange(ICollection collection)
     {
         ArgumentNullException.ThrowIfNull(collection);
-        foreach (var value in collection)
+        if (collection.Count <= 0)
         {
-            _ = Add(RequireBinding(value));
+            return;
+        }
+
+        _items ??= [with(capacity: collection.Count)];
+
+        // WPF leaves the source enumerator undisposed, including on a partial failure.
+        for (var enumerator = collection.GetEnumerator(); enumerator.MoveNext();)
+        {
+            var binding = RequireBinding(enumerator.Current);
+            _items.Add(binding);
         }
     }
 
     /// <summary>Inserts a binding at an index.</summary>
     /// <param name="index">The insertion index.</param>
     /// <param name="inputBinding">The binding to insert.</param>
-    public void Insert(int index, InputBinding inputBinding) => _items.Insert(index, RequireBinding(inputBinding));
+    public void Insert(int index, InputBinding inputBinding)
+    {
+        var binding = RequireBinding(inputBinding);
+        _items?.Insert(index, binding);
+    }
 
     /// <summary>Removes the first matching binding.</summary>
     /// <param name="inputBinding">The binding to remove.</param>
-    public void Remove(InputBinding inputBinding) => _items.Remove(inputBinding);
+    public void Remove(InputBinding inputBinding)
+    {
+        if (inputBinding is null)
+        {
+            return;
+        }
+
+        _items?.Remove(inputBinding);
+    }
 
     /// <summary>Removes a binding by index.</summary>
     /// <param name="index">The registration index.</param>
-    public void RemoveAt(int index) => _items.RemoveAt(index);
+    public void RemoveAt(int index) => _items?.RemoveAt(index);
 
     /// <summary>Removes all bindings.</summary>
-    public void Clear() => _items.Clear();
+    public void Clear()
+    {
+        _items?.Clear();
+        _items = null;
+    }
 
     /// <summary>Finds a binding's index.</summary>
     /// <param name="value">The binding to locate.</param>
     /// <returns>The index, or minus one.</returns>
-    public int IndexOf(InputBinding value) => _items.IndexOf(value);
+    public int IndexOf(InputBinding value) => _items?.IndexOf(value) ?? -1;
 
     /// <summary>Checks whether a binding is present.</summary>
     /// <param name="inputBinding">The binding to locate.</param>
     /// <returns>Whether the binding is present.</returns>
-    public bool Contains(InputBinding inputBinding) => _items.Contains(inputBinding);
+    public bool Contains(InputBinding inputBinding) => inputBinding is not null && (_items?.Contains(inputBinding) ?? false);
 
     /// <summary>Copies bindings to an array.</summary>
     /// <param name="inputBindings">The destination array.</param>
     /// <param name="index">The destination offset.</param>
-    public void CopyTo(InputBinding[] inputBindings, int index) => _items.CopyTo(inputBindings, index);
+    public void CopyTo(InputBinding[] inputBindings, int index) => _items?.CopyTo(inputBindings, index);
 
     /// <summary>Enumerates bindings in registration order.</summary>
     /// <returns>The binding enumerator.</returns>
-    public IEnumerator GetEnumerator() => _items.GetEnumerator();
+    public IEnumerator GetEnumerator() => (_items ?? new List<InputBinding>(0)).GetEnumerator();
 
     /// <inheritdoc/>
     int IList.Add(object? value) => Add(RequireBinding(value));
@@ -138,11 +173,19 @@ public sealed class InputBindingCollection : IList
     }
 
     /// <inheritdoc/>
-    void ICollection.CopyTo(Array array, int index) => ((ICollection)_items).CopyTo(array, index);
+    void ICollection.CopyTo(Array array, int index)
+    {
+        if (_items is null)
+        {
+            return;
+        }
+
+        ((ICollection)_items).CopyTo(array, index);
+    }
 
     /// <summary>Captures registrations before callbacks can edit the collection.</summary>
     /// <returns>The binding snapshot.</returns>
-    internal InputBinding[] Snapshot() => _items.ToArray();
+    internal InputBinding[] Snapshot() => _items?.ToArray() ?? [];
 
     /// <summary>Rejects values that are not input bindings.</summary>
     /// <param name="value">The candidate binding.</param>
