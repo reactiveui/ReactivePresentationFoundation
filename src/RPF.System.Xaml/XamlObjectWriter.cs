@@ -42,8 +42,8 @@ public partial class XamlObjectWriter : XamlWriter, IXamlLineInfoConsumer
     /// <summary>The last successfully published scalar or object result.</summary>
     private object _result;
 
-    /// <summary>The root instance exposed to value services.</summary>
-    private object _root;
+    /// <summary>The first non-null depth-one instance observed by this writer, retained across Clear.</summary>
+    private object _rootInstance;
 
     /// <summary>Whether a root has started since the last clear.</summary>
     private bool _hasRoot;
@@ -141,7 +141,6 @@ public partial class XamlObjectWriter : XamlWriter, IXamlLineInfoConsumer
         _fixups.Clear();
         _services.Clear();
         _nameScope.Clear();
-        _root = null;
         _hasRoot = false;
         _lineNumber = 0;
         _linePosition = 0;

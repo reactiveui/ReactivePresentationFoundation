@@ -27,10 +27,6 @@ public partial class XamlObjectWriter
 
         frame.Instance = CreateInstance(frame);
         frame.Created = true;
-        if (_frames.Count == 1)
-        {
-            _root = frame.Instance;
-        }
 
         BeginInitialization(frame);
         SetInstanceBaseUri(frame);

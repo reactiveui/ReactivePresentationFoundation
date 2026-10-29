@@ -26,10 +26,6 @@ public partial class XamlObjectWriter
         {
             frame.Instance = ConvertValue(frame, member, frame.Value, frame.Type);
             frame.Created = true;
-            if (_frames.Count == 1)
-            {
-                _root = frame.Instance;
-            }
 
             return;
         }

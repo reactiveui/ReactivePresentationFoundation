@@ -24,11 +24,23 @@ public partial class XamlObjectWriter
         _rootObjectContext = root;
     }
 
-    /// <summary>Reads the enclosing context before a child writer's independently constructed root.</summary>
-    /// <returns>The captured document root or the writer's local root.</returns>
+    /// <summary>Reads the active depth-one frame, including the sentinel before a root or after Clear.</summary>
+    /// <returns>The active root frame, or null after the root scope has ended.</returns>
+    private ObjectFrame ReadRootFrame()
+    {
+        if (_frames.Count != 0)
+        {
+            return _frames[0];
+        }
+
+        return _hasRoot ? null : _emptyFrame;
+    }
+
+    /// <summary>Reads the inherited or active depth-one instance and caches only a non-null result.</summary>
+    /// <returns>The explicitly supplied document root or this context's lazily observed root.</returns>
     private object ReadRootObjectContext() => _savedAmbientContext is { } context
-        ? context.RootObject
-        : _rootObjectContext ?? _root;
+        ? _rootInstance ??= context.RootObject
+        : _rootObjectContext ?? (_rootInstance ??= ReadRootFrame().Instance);
 
     /// <summary>Builds an outer-to-inner view without exposing mutable object frames.</summary>
     /// <returns>The independent structural projection of the logical ancestry.</returns>
@@ -47,7 +59,7 @@ public partial class XamlObjectWriter
         }
         else if (_frames.Count == 0)
         {
-            frames.Add(new(null, null, null));
+            frames.Add(new(_emptyFrame.Type, _emptyFrame.Instance, _emptyFrame.Member));
         }
 
         return frames;
@@ -65,8 +77,8 @@ public partial class XamlObjectWriter
         /// <summary>The base URI captured with the ancestry.</summary>
         private readonly Uri _baseUri;
 
-        /// <summary>The document root retained independently of the originating writer's progress.</summary>
-        private readonly object _rootObject;
+        /// <summary>The compiled-content root explicitly supplied by an enclosing factory.</summary>
+        private readonly object _rootObjectContext;
 
         /// <summary>Initializes a new instance of the <see cref="SavedAmbientContext"/> class.</summary>
         /// <param name="provider">The context whose logical ancestry is captured.</param>
@@ -90,7 +102,7 @@ public partial class XamlObjectWriter
             }
 
             _baseUri = provider.BaseUri;
-            _rootObject = provider.RootObject;
+            _rootObjectContext = provider.RootObjectContext;
         }
 
         /// <summary>Gets the captured frame count, including a template's isolation separator.</summary>
@@ -102,8 +114,11 @@ public partial class XamlObjectWriter
         /// <summary>Gets the captured context base URI.</summary>
         internal Uri BaseUri => _baseUri;
 
-        /// <summary>Gets the enclosing document root captured with this construction context.</summary>
-        internal object RootObject => _rootObject;
+        /// <summary>Gets the explicit compiled-content bridge captured with these frames.</summary>
+        internal object RootObjectContext => _rootObjectContext;
+
+        /// <summary>Gets the explicit bridge root or the depth-one instance from the cloned frames.</summary>
+        internal object RootObject => _rootObjectContext ?? _frames[0].Instance;
 
         /// <summary>Appends the saved ancestry to a private logical projection.</summary>
         /// <param name="frames">The destination projection.</param>
@@ -155,6 +170,22 @@ public partial class XamlObjectWriter
     /// <summary>Projects live services or an independently captured reparse context.</summary>
     private sealed partial class WriterServiceProvider
     {
+        /// <summary>Gets the explicit compiled-content bridge without observing a root instance.</summary>
+        internal object RootObjectContext
+        {
+            get
+            {
+                if (_reparseContext is { } reparse)
+                {
+                    return reparse.RootObjectContext;
+                }
+
+                return _writer._savedAmbientContext is { } saved
+                    ? saved.RootObjectContext
+                    : _writer._rootObjectContext;
+            }
+        }
+
         /// <summary>Gets the boundary between saved ancestry and the current operation.</summary>
         internal int SavedFrameCount => _reparseContext is null
             ? _writer._savedAmbientContext?.Count ?? 0

@@ -38,7 +38,6 @@ public partial class XamlObjectWriter
         _result = null;
         if (Current is null)
         {
-            _root = null;
             _hasRoot = true;
         }
 
