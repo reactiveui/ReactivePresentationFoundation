@@ -1,6 +1,7 @@
 {
   "version": 1,
   "nextReady": [
+    "dependency-property-metadata-validation-parity",
     "github-central-task-locking",
     "binding-expression-status-api",
     "binding-source-transfer-dirty-phases",
@@ -136,17 +137,6 @@
           "tests/RPF.Sdk.Tests/AgentWorkLegacyHistory"
         ],
         "tokenHash": "F33EF62EC6FC6932FDCEF927D4848DFF2498AACD0700968DD913BE2EC0C16944"
-      },
-      "dependency-property-metadata-validation-parity": {
-        "owner": "codex-linux-metadata-20261029",
-        "expiresUtc": "2026-10-29T15:59:41.3410948\u002B00:00",
-        "scopes": [
-          "src/RPF.WindowsBase/DependencyProperty.cs",
-          "tests/RPF.WindowsBase.Tests/DependencyObjectTypeTests.cs",
-          "tests/RPF.WindowsBase.Tests/DependencyPropertyMetadataTests.CallbackOwnership.cs",
-          "tests/RPF.WindowsBase.Tests/DependencyPropertyMetadataValidationParity"
-        ],
-        "tokenHash": "84758D01A1699EB8E3FCF7283B3CBEBF2850E4381102712E41438A4DB30D16E7"
       },
       "uielement-isvisible-parity": {
         "owner": "codex-isvisible-20261029-f06799a73b8b",
@@ -3976,6 +3966,13 @@
         "command": "checkpoint",
         "baseCommit": "24fef2ffedbc63aa3a57fadb3d1faefcfef1ee95",
         "validUntilUtc": "2026-10-29T15:59:41.3410948\u002B00:00"
+      },
+      "a7c16a9063b94d16aa7b3b31afd62bd5": {
+        "id": "dependency-property-metadata-validation-parity",
+        "owner": "codex-linux-metadata-20261029",
+        "command": "release",
+        "baseCommit": "2099eca63cbf43506a266b72801064aba74afcd0",
+        "validUntilUtc": "2026-10-29T15:59:41.3410948\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -4027,7 +4024,7 @@
     {
       "id": "dependency-property-metadata-validation-parity",
       "priority": 1,
-      "status": "in-progress",
+      "status": "ready",
       "title": "Match WPF dependency-property metadata validation",
       "source": "WPF GetMetadata and OverrideMetadata validate DependencyObject types and treat a null DependencyObjectType descriptor as the default metadata.",
       "dependsOn": [],
@@ -4042,16 +4039,7 @@
         "Correct conflicting existing tests and add focused Linux coverage for type, null descriptor, root fallback, keyed and read-only validation."
       ],
       "nextActions": "Review retained WPF DependencyProperty and DependencyObjectType source and preserve unrelated dependency-object recovery work.",
-      "claim": {
-        "owner": "codex-linux-metadata-20261029",
-        "expiresUtc": "2026-10-29T15:59:41.3410948\u002B00:00",
-        "scopes": [
-          "src/RPF.WindowsBase/DependencyProperty.cs",
-          "tests/RPF.WindowsBase.Tests/DependencyObjectTypeTests.cs",
-          "tests/RPF.WindowsBase.Tests/DependencyPropertyMetadataTests.CallbackOwnership.cs",
-          "tests/RPF.WindowsBase.Tests/DependencyPropertyMetadataValidationParity"
-        ]
-      },
+      "claim": null,
       "lastCheckpoint": {
         "commit": "a551436dc57464d1874f9acf8fbb59074bc8c71b",
         "summary": "Match metadata lookup null descriptor and dependency-object type validation",
