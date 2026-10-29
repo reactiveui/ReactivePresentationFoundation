@@ -26,14 +26,8 @@ public partial class FrameworkElement : ISupportInitialize, IFrameworkInputEleme
     }
 
     /// <summary>Gets whether the first initialization boundary was committed.</summary>
-    public bool IsInitialized
-    {
-        get
-        {
-            VerifyAccess();
-            return _isInitialized;
-        }
-    }
+    [EditorBrowsable(EditorBrowsableState.Advanced)]
+    public bool IsInitialized => _isInitialized;
 
     /// <summary>Begins an explicit batch of element configuration.</summary>
     public virtual void BeginInit()
@@ -138,7 +132,6 @@ public partial class FrameworkElement : ISupportInitialize, IFrameworkInputEleme
 #nullable restore annotations
     {
         VerifyAccess();
-        ArgumentNullException.ThrowIfNull(e);
         _initializedHandlers?.Invoke(this, e);
     }
 

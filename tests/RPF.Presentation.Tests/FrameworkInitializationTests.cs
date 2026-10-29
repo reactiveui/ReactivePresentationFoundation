@@ -267,7 +267,7 @@ public sealed class FrameworkInitializationTests
                 var expected = CaptureFailure(element.VerifyAccess)!;
                 foreach (var action in new Action[]
                 {
-                    element.BeginInit, element.EndInit, () => _ = element.IsInitialized,
+                    element.BeginInit, element.EndInit,
                     () => ((IFrameworkInputElement)element).Name = "foreign", () => _ = ((IFrameworkInputElement)element).Name,
                     () => _ = ((IQueryAmbient)element).IsAmbientPropertyAvailable(nameof(FrameworkElement.Resources)),
                 })
