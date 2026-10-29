@@ -1,9 +1,7 @@
 {
   "version": 1,
   "nextReady": [
-    "github-central-task-locking",
-    "binding-expression-status-api",
-    "binding-source-transfer-dirty-phases"
+    "github-central-task-locking"
   ],
   "coordination": {
     "version": 1,
@@ -82,6 +80,23 @@
           "src/RPF.WindowsBase/DependencyObject.CloneValues.cs"
         ],
         "tokenHash": "B47991E0AA446C23C66BCAA3DDEFF8A2BA159B48F77C9073433BCAA411D800B3"
+      },
+      "binding-source-transfer-dirty-phases": {
+        "owner": "codex-binding-donothing-cf33bf2a0b10",
+        "expiresUtc": "2026-10-29T04:25:57.9624052\u002B00:00",
+        "scopes": [
+          "src/RPF.PresentationFramework/BindingExpression.cs",
+          "src/RPF.PresentationFramework/BindingExpression.Transfers.cs",
+          "tests/RPF.Presentation.Tests/BindingExpressionUpdateSourceDirtyParityTests.cs",
+          "tests/RPF.Presentation.Tests/BindingValidationTests.cs",
+          "tests/RPF.Presentation.Tests/BindingTransferReentryTests.cs",
+          "tests/RPF.Presentation.Tests/BindingSourceTransferDirtyParity",
+          "tests/RPF.Presentation.Tests/BindingOperationsClearAllTests.cs",
+          "src/RPF.PresentationFramework/BindingValueObserver.cs",
+          "tests/RPF.Presentation.Tests/BindingAdmissionContractTests.cs",
+          "tests/RPF.Presentation.Tests/BindingPathParameterTests.Reentry.cs"
+        ],
+        "tokenHash": "5DBA9FA6D980D707B79E607A03FDAA6B4C70A1B113378743A75505D4A2ED26BB"
       }
     },
     "completed": {
@@ -1510,6 +1525,13 @@
         "command": "renew",
         "baseCommit": "f06d7f8cb7b3fa2f149607934820acc142343893",
         "validUntilUtc": "2026-10-29T04:16:45.8730811\u002B00:00"
+      },
+      "cece42b24cad421ca2f1bf2e47526376": {
+        "id": "binding-source-transfer-dirty-phases",
+        "owner": "codex-binding-donothing-cf33bf2a0b10",
+        "command": "claim",
+        "baseCommit": "5f802ec4bdfa321e3e27606180aa932b32e73263",
+        "validUntilUtc": "2026-10-29T04:25:57.9624052\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -2606,7 +2628,7 @@
     {
       "id": "binding-source-transfer-dirty-phases",
       "priority": 1,
-      "status": "ready",
+      "status": "in-progress",
       "title": "Match WPF binding source transfer dirty timing",
       "source": "Partition of textblock-inline-formatting historical checkpoint 1f6edcab70739a61f400af266a899a705c0e2354; preserve its nextActions and prior evidence.",
       "dependsOn": [],
@@ -2626,7 +2648,22 @@
         "Match native WPF converter-time IsDirty, explicit UpdateSource during forward conversion and nested target-edit timing against current source and native evidence.",
         "Verify scoped TUnit tests locally on Windows and Linux and record exact evidence; identify remaining parity gaps."
       ],
-      "claim": null,
+      "claim": {
+        "owner": "codex-binding-donothing-cf33bf2a0b10",
+        "expiresUtc": "2026-10-29T04:25:57.9624052\u002B00:00",
+        "scopes": [
+          "src/RPF.PresentationFramework/BindingExpression.cs",
+          "src/RPF.PresentationFramework/BindingExpression.Transfers.cs",
+          "tests/RPF.Presentation.Tests/BindingExpressionUpdateSourceDirtyParityTests.cs",
+          "tests/RPF.Presentation.Tests/BindingValidationTests.cs",
+          "tests/RPF.Presentation.Tests/BindingTransferReentryTests.cs",
+          "tests/RPF.Presentation.Tests/BindingSourceTransferDirtyParity",
+          "tests/RPF.Presentation.Tests/BindingOperationsClearAllTests.cs",
+          "src/RPF.PresentationFramework/BindingValueObserver.cs",
+          "tests/RPF.Presentation.Tests/BindingAdmissionContractTests.cs",
+          "tests/RPF.Presentation.Tests/BindingPathParameterTests.Reentry.cs"
+        ]
+      },
       "lastCheckpoint": {
         "commit": "fb9c06eaacd1d773ef0860f34b9ccb7f18757558",
         "summary": "Ordinary dynamic visual binding now scopes source-notification getter reads as target transfers, matching the native dirty, reentry and final-publication cases tested.",
