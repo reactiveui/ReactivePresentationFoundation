@@ -193,6 +193,14 @@
         "nextActions": "Correct native-confirmed DoNothing dirty mismatch: WPF clears dirty after direct conversion and after raw-validation recovery while existing BindingValidationTests expects dirty; expand ready dirty-phase scope after release, add shared native regression, and fix. Implement and native-verify MultiBinding, PriorityBinding and compiled status including inactive priority children; implement Binding.IsAsync and AsyncState and async status; probe getter exceptions, invalid fallback conversion and nonvisual contexts. Continue initial getter-notification ordering mismatch and missing Binding TargetUpdated/SourceUpdated APIs. Full WPF parity remains incomplete.",
         "recordedUtc": "2026-10-29T03:53:41.5574863\u002B00:00",
         "owner": "codex-binding-status-20261029"
+      },
+      "deferred-resource-dictionary-parity": {
+        "commit": "95d5b39bf497ef27525679369b68b1d5cf0d8e18",
+        "summary": "Load bounded compiled dictionary resources lazily with native-backed hooks and lifecycle",
+        "tests": "Refreshed main base 9de922617: full RPF.Baml.Tests TUnit candidate 45 passed, 0 failed/skipped per Windows/Fedora net10/net11; Presentation resource filter 209 passed, 0 failed/skipped per OS/TFM. Native WPF Windows net10/net11 deferred fixture 14/14, nonshared fixture 3/3, hook-mutation fixture 2/2, markup fixture 1/1 per TFM. Windows and Fedora Git-free snapshot builds succeeded with MINVER1001 warnings. Working-tree full BAML run has 45/47 passing: two uncommitted DynamicResource tests still fail due eager assignment. MTP MCP coverage inspected; no GitHub Actions used.",
+        "nextActions": "Implement native deferred DynamicResource expression references and per-consumer caching with coordinated WindowsBase/Freezable owners; preserve uncommitted DeferredResourceParity.Dynamic.cs tests. Characterize nonshared construction failure/recursion and merged owners, ordinary hook cache and live Values discrepancies, static-resource/key-element BAML headers, complete markup ambient services, assembly resolution and trim/Native AOT behavior. Continue WPF parity; do not claim full support.",
+        "recordedUtc": "2026-10-29T05:35:57.0960747\u002B00:00",
+        "owner": "codex-resource-deferred-20261029"
       }
     },
     "operations": {
@@ -2022,6 +2030,13 @@
         "command": "renew",
         "baseCommit": "7f45c56900848c9064e6fb920023a814197a1b4e",
         "validUntilUtc": "2026-10-29T05:54:04.5468901\u002B00:00"
+      },
+      "6511ebfdae58490999c6e4847c785d1c": {
+        "id": "deferred-resource-dictionary-parity",
+        "owner": "codex-resource-deferred-20261029",
+        "command": "checkpoint",
+        "baseCommit": "95d5b39bf497ef27525679369b68b1d5cf0d8e18",
+        "validUntilUtc": "2026-10-29T06:03:46.2591668\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -3483,6 +3498,14 @@
           "tests/RPF.Baml.Tests/DeferredResourceParity",
           "tests/RPF.Presentation.Tests/DeferredResourceParity"
         ]
+      },
+      "lastCheckpoint": {
+        "commit": "95d5b39bf497ef27525679369b68b1d5cf0d8e18",
+        "summary": "Load bounded compiled dictionary resources lazily with native-backed hooks and lifecycle",
+        "tests": "Refreshed main base 9de922617: full RPF.Baml.Tests TUnit candidate 45 passed, 0 failed/skipped per Windows/Fedora net10/net11; Presentation resource filter 209 passed, 0 failed/skipped per OS/TFM. Native WPF Windows net10/net11 deferred fixture 14/14, nonshared fixture 3/3, hook-mutation fixture 2/2, markup fixture 1/1 per TFM. Windows and Fedora Git-free snapshot builds succeeded with MINVER1001 warnings. Working-tree full BAML run has 45/47 passing: two uncommitted DynamicResource tests still fail due eager assignment. MTP MCP coverage inspected; no GitHub Actions used.",
+        "nextActions": "Implement native deferred DynamicResource expression references and per-consumer caching with coordinated WindowsBase/Freezable owners; preserve uncommitted DeferredResourceParity.Dynamic.cs tests. Characterize nonshared construction failure/recursion and merged owners, ordinary hook cache and live Values discrepancies, static-resource/key-element BAML headers, complete markup ambient services, assembly resolution and trim/Native AOT behavior. Continue WPF parity; do not claim full support.",
+        "recordedUtc": "2026-10-29T05:35:57.0960747\u002B00:00",
+        "owner": "codex-resource-deferred-20261029"
       }
     }
   ]
