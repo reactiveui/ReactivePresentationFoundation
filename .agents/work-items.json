@@ -8,6 +8,7 @@
     "textblock-inline-parent-publication",
     "dependency-property-recovery-publication",
     "uielement-isvisible-parity",
+    "relative-source-initialization-parity",
     "deferred-resource-dictionary-parity",
     "deferrable-content-bridge",
     "xaml-writer-root-context",
@@ -146,17 +147,6 @@
           "tests/RPF.Presentation.Tests/BindingValidationTests.cs"
         ],
         "tokenHash": "F5D407831D71A16106D05B6655077AD07D384631538277EDC2089E93DD060753"
-      },
-      "relative-source-initialization-parity": {
-        "owner": "codex-linux-relative-source-20261029",
-        "expiresUtc": "2026-10-29T17:02:49.3823142\u002B00:00",
-        "scopes": [
-          "src/RPF.PresentationFramework/RelativeSource.cs",
-          "tests/RPF.Presentation.Tests/RelativeSourceConstructorPolicyTests.cs",
-          "tests/RPF.Presentation.Tests/RelativeSourceTests.cs",
-          "tests/RPF.Presentation.Tests/RelativeSourceInitializationParity"
-        ],
-        "tokenHash": "0DD834E85E441EFEF0802CAEAA8490B3B2DA1223479FC0BDD3D21DD847276F77"
       },
       "window-collection-nongeneric-copy-parity": {
         "owner": "codex-window-nongeneric-20261029",
@@ -4276,6 +4266,13 @@
         "command": "checkpoint",
         "baseCommit": "3b51d6e1c26ed2f086641aadaf9c9dcd185bc4de",
         "validUntilUtc": "2026-10-29T17:02:49.3823142\u002B00:00"
+      },
+      "135b76ae51994bb28ae84898a5306308": {
+        "id": "relative-source-initialization-parity",
+        "owner": "codex-linux-relative-source-20261029",
+        "command": "release",
+        "baseCommit": "e1eabe467220f87b2fa7de1810cbf814529ccf0b",
+        "validUntilUtc": "2026-10-29T17:02:49.3823142\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -4351,7 +4348,7 @@
     {
       "id": "relative-source-initialization-parity",
       "priority": 2,
-      "status": "in-progress",
+      "status": "ready",
       "title": "Match WPF RelativeSource initialization and serialization",
       "source": "WPF RelativeSource uses an ancestor-level sentinel to track initialization, applies constructor qualifiers, and serializes ancestor qualifiers by mode; RPF differs in these policies.",
       "dependsOn": [],
@@ -4366,16 +4363,7 @@
         "Add C# source-derived coverage for valid, invalid and incomplete states; run relevant Linux tests and record native WPF verification limits."
       ],
       "nextActions": "Claim before edits; compare retained WPF source and adjust existing portable policy tests to source-backed behavior.",
-      "claim": {
-        "owner": "codex-linux-relative-source-20261029",
-        "expiresUtc": "2026-10-29T17:02:49.3823142\u002B00:00",
-        "scopes": [
-          "src/RPF.PresentationFramework/RelativeSource.cs",
-          "tests/RPF.Presentation.Tests/RelativeSourceConstructorPolicyTests.cs",
-          "tests/RPF.Presentation.Tests/RelativeSourceTests.cs",
-          "tests/RPF.Presentation.Tests/RelativeSourceInitializationParity"
-        ]
-      },
+      "claim": null,
       "lastCheckpoint": {
         "commit": "3b51d6e1c26ed2f086641aadaf9c9dcd185bc4de",
         "summary": "Match WPF RelativeSource mode sentinel, constructor and setter validation order, incomplete ProvideValue, EndInit, and ancestor serialization predicates.",
