@@ -9,8 +9,8 @@ namespace System.Windows;
 /// <summary>Stores property setters and becomes immutable with its owning style.</summary>
 public sealed class SetterBaseCollection : Collection<SetterBase>, IStyleSealable
 {
-    /// <summary>Checks mutable style ownership without retaining any styled element.</summary>
-    private readonly Style? _owner;
+    /// <summary>Stores immutable graph state.</summary>
+    private bool _sealed;
 
     /// <summary>Initializes a new instance of the <see cref="SetterBaseCollection"/> class.</summary>
     public SetterBaseCollection()
@@ -19,16 +19,16 @@ public sealed class SetterBaseCollection : Collection<SetterBase>, IStyleSealabl
 
     /// <summary>Initializes a new instance of the <see cref="SetterBaseCollection"/> class.</summary>
     /// <param name="owner">The mutable definition owner.</param>
-    internal SetterBaseCollection(Style owner) => _owner = owner;
+    internal SetterBaseCollection(Style owner) => _ = owner;
 
     /// <summary>Gets whether this collection is immutable.</summary>
-    public bool IsSealed { get; private set; }
+    public bool IsSealed => _sealed;
 
     /// <inheritdoc/>
     protected override void InsertItem(int index, SetterBase item)
     {
         CheckMutable();
-        ArgumentNullException.ThrowIfNull(item);
+        ValidateSetter(item);
         base.InsertItem(index, item);
         ResourceDictionary.AdvanceVersion();
     }
@@ -37,7 +37,7 @@ public sealed class SetterBaseCollection : Collection<SetterBase>, IStyleSealabl
     protected override void SetItem(int index, SetterBase item)
     {
         CheckMutable();
-        ArgumentNullException.ThrowIfNull(item);
+        ValidateSetter(item);
         base.SetItem(index, item);
         ResourceDictionary.AdvanceVersion();
     }
@@ -61,22 +61,25 @@ public sealed class SetterBaseCollection : Collection<SetterBase>, IStyleSealabl
     /// <inheritdoc/>
     void IStyleSealable.Seal(StyleSealContext context)
     {
-        IsSealed = true;
+        _sealed = true;
         foreach (var setter in this)
         {
             context.Visit(setter);
         }
     }
 
-    /// <summary>Rejects immutable edits and foreign mutable-owner access.</summary>
+    /// <summary>Rejects a null setter.</summary>
+    /// <param name="setterBase">The setter being inserted or replaced.</param>
+    private static void ValidateSetter(SetterBase setterBase) => ArgumentNullException.ThrowIfNull(setterBase);
+
+    /// <summary>Rejects immutable edits.</summary>
     private void CheckMutable()
     {
-        _owner?.VerifyAccess();
-        if (!IsSealed)
+        if (!_sealed)
         {
             return;
         }
 
-        throw new InvalidOperationException("A sealed setter collection cannot be changed.");
+        throw new InvalidOperationException("After a 'SetterBaseCollection' is in use (sealed), it cannot be modified.");
     }
 }
