@@ -6031,6 +6031,30 @@
         "recordedUtc": "2026-10-29T12:31:06.8269547\u002B00:00",
         "owner": "codex-linux-priority-status-20261029"
       }
+    },
+    {
+      "id": "keyboard-focused-readonly-parity",
+      "priority": 2,
+      "status": "ready",
+      "title": "Match keyboard focused dependency property and notifications",
+      "source": "WPF UIElement and ContentElement expose a shared read-only IsKeyboardFocused dependency property, identity-based getter and virtual-before-event notification; RPF has separate identities, writable UIElement storage and cached public getters.",
+      "dependsOn": [],
+      "scopes": [
+        "src/RPF.PresentationCore/UIElement.cs",
+        "src/RPF.PresentationCore/UIElement.IsVisible.cs",
+        "src/RPF.PresentationCore/UIElement.KeyboardFocusParity.cs",
+        "src/RPF.PresentationCore/ContentElement.Input.cs",
+        "src/RPF.PresentationCore/ContentElement.Routing.cs",
+        "src/RPF.PresentationCore/ContentElement.KeyboardFocusParity.cs",
+        "src/RPF.PresentationCore/Keyboard.cs",
+        "tests/RPF.Presentation.Tests/KeyboardFocusedParity"
+      ],
+      "acceptanceCriteria": [
+        "Match WPF read-only shared dependency property, current-thread identity getters, virtual hooks and shared event-store behavior for UIElement and ContentElement while preserving focus reentrancy and recovery.",
+        "Compare old/new focus and routed notification ordering with WPF source and add focused C# tests; run relevant Linux tests and record remaining source or platform limitations."
+      ],
+      "nextActions": "Claim before edits; coordinate shared dependency-property ownership, focus transaction ordering, content routed-event storage and cross-thread behavior.",
+      "claim": null
     }
   ]
 }
