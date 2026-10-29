@@ -1,7 +1,6 @@
 {
   "version": 1,
   "nextReady": [
-    "animation-timeline-identity-base-parity",
     "request-navigate-null-event-parity",
     "dispatcher-legacy-begininvoke-parity",
     "grid-definition-offset-parity",
@@ -168,6 +167,53 @@
           "tests/RPF.Presentation.Tests/GridDefinitionCollectionGuardParity"
         ],
         "tokenHash": "3264753AFE7F1763C108D64E6376F0FD438C29A30716F0CF9CD8DCACDA163ACE"
+      },
+      "animation-timeline-identity-base-parity": {
+        "owner": "codex-linux-animation-base-rescoped-20261029",
+        "expiresUtc": "2026-10-29T18:51:07.9134493\u002B00:00",
+        "scopes": [
+          "src/RPF.PresentationCore/Animation/AnimationTimeline.cs",
+          "src/RPF.PresentationFramework/Animation/ThicknessAnimation.cs",
+          "src/RPF.PresentationFramework/Animation/ThicknessAnimationUsingKeyFrames.cs",
+          "src/RPF.PresentationCore/Animation/ByteAnimationUsingKeyFrames.cs",
+          "src/RPF.PresentationCore/Animation/ColorAnimationUsingKeyFrames.cs",
+          "src/RPF.PresentationCore/Animation/DecimalAnimationUsingKeyFrames.cs",
+          "src/RPF.PresentationCore/Animation/DoubleAnimationUsingKeyFrames.cs",
+          "src/RPF.PresentationCore/Animation/DoubleAnimationUsingPath.cs",
+          "src/RPF.PresentationCore/Animation/Int16AnimationUsingKeyFrames.cs",
+          "src/RPF.PresentationCore/Animation/Int32AnimationUsingKeyFrames.cs",
+          "src/RPF.PresentationCore/Animation/Int64AnimationUsingKeyFrames.cs",
+          "src/RPF.PresentationCore/Animation/MatrixAnimationUsingPath.cs",
+          "src/RPF.PresentationCore/Animation/Point3DAnimationUsingKeyFrames.cs",
+          "src/RPF.PresentationCore/Animation/PointAnimationUsingKeyFrames.cs",
+          "src/RPF.PresentationCore/Animation/PointAnimationUsingPath.cs",
+          "src/RPF.PresentationCore/Animation/QuaternionAnimationUsingKeyFrames.cs",
+          "src/RPF.PresentationCore/Animation/RectAnimationUsingKeyFrames.cs",
+          "src/RPF.PresentationCore/Animation/Rotation3DAnimationUsingKeyFrames.cs",
+          "src/RPF.PresentationCore/Animation/SingleAnimationUsingKeyFrames.cs",
+          "src/RPF.PresentationCore/Animation/SizeAnimationUsingKeyFrames.cs",
+          "src/RPF.PresentationCore/Animation/Vector3DAnimationUsingKeyFrames.cs",
+          "src/RPF.PresentationCore/Animation/VectorAnimationUsingKeyFrames.cs",
+          "src/RPF.PresentationCore/Animation/ByteAnimation.cs",
+          "src/RPF.PresentationCore/Animation/ColorAnimation.cs",
+          "src/RPF.PresentationCore/Animation/DecimalAnimation.cs",
+          "src/RPF.PresentationCore/Animation/DoubleAnimation.cs",
+          "src/RPF.PresentationCore/Animation/Int16Animation.cs",
+          "src/RPF.PresentationCore/Animation/Int32Animation.cs",
+          "src/RPF.PresentationCore/Animation/Int64Animation.cs",
+          "src/RPF.PresentationCore/Animation/PointAnimation.cs",
+          "src/RPF.PresentationCore/Animation/Point3DAnimation.cs",
+          "src/RPF.PresentationCore/Animation/QuaternionAnimation.cs",
+          "src/RPF.PresentationCore/Animation/RectAnimation.cs",
+          "src/RPF.PresentationCore/Animation/Rotation3DAnimation.cs",
+          "src/RPF.PresentationCore/Animation/SingleAnimation.cs",
+          "src/RPF.PresentationCore/Animation/SizeAnimation.cs",
+          "src/RPF.PresentationCore/Animation/VectorAnimation.cs",
+          "src/RPF.PresentationCore/Animation/Vector3DAnimation.cs",
+          "tests/RPF.Presentation.Tests/AnimationTimelineBaseParityTests.cs",
+          "tests/RPF.Presentation.Tests/EasingOscillationTests.cs"
+        ],
+        "tokenHash": "62C9793DC9C72A506C4E7F6562B006899E236B92FA880F3F04ECE51EC6F331C5"
       }
     },
     "completed": {
@@ -4806,6 +4852,13 @@
         "command": "release",
         "baseCommit": "c55bbc4d5d04c2b95a1abb6b3824ca1e041c43d2",
         "validUntilUtc": "2026-10-29T18:34:44.9229089\u002B00:00"
+      },
+      "4390c42193544959aa1e116bbe5e86be": {
+        "id": "animation-timeline-identity-base-parity",
+        "owner": "codex-linux-animation-base-rescoped-20261029",
+        "command": "claim",
+        "baseCommit": "36fcfa2ddd61c6eecc51d0be91c9c5a5de7f5866",
+        "validUntilUtc": "2026-10-29T18:51:07.9134493\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -4857,7 +4910,7 @@
     {
       "id": "animation-timeline-identity-base-parity",
       "priority": 1,
-      "status": "ready",
+      "status": "in-progress",
       "title": "Match WPF AnimationTimeline shared identifiers and base behavior",
       "source": "WPF AnimationTimeline declares shared public IsAdditive and IsCumulative identifiers, used by concrete animation properties, and its base virtuals perform read preambles and return the default destination.",
       "dependsOn": [],
@@ -4909,7 +4962,52 @@
         "Add focused C# coverage for the shared identifiers, every affected animation, base virtuals and thread semantics; run strict Linux build and tests."
       ],
       "nextActions": "Claim before edits; verify WPF generated concrete animation source and dependency-property behavior.",
-      "claim": null
+      "claim": {
+        "owner": "codex-linux-animation-base-rescoped-20261029",
+        "expiresUtc": "2026-10-29T18:51:07.9134493\u002B00:00",
+        "scopes": [
+          "src/RPF.PresentationCore/Animation/AnimationTimeline.cs",
+          "src/RPF.PresentationFramework/Animation/ThicknessAnimation.cs",
+          "src/RPF.PresentationFramework/Animation/ThicknessAnimationUsingKeyFrames.cs",
+          "src/RPF.PresentationCore/Animation/ByteAnimationUsingKeyFrames.cs",
+          "src/RPF.PresentationCore/Animation/ColorAnimationUsingKeyFrames.cs",
+          "src/RPF.PresentationCore/Animation/DecimalAnimationUsingKeyFrames.cs",
+          "src/RPF.PresentationCore/Animation/DoubleAnimationUsingKeyFrames.cs",
+          "src/RPF.PresentationCore/Animation/DoubleAnimationUsingPath.cs",
+          "src/RPF.PresentationCore/Animation/Int16AnimationUsingKeyFrames.cs",
+          "src/RPF.PresentationCore/Animation/Int32AnimationUsingKeyFrames.cs",
+          "src/RPF.PresentationCore/Animation/Int64AnimationUsingKeyFrames.cs",
+          "src/RPF.PresentationCore/Animation/MatrixAnimationUsingPath.cs",
+          "src/RPF.PresentationCore/Animation/Point3DAnimationUsingKeyFrames.cs",
+          "src/RPF.PresentationCore/Animation/PointAnimationUsingKeyFrames.cs",
+          "src/RPF.PresentationCore/Animation/PointAnimationUsingPath.cs",
+          "src/RPF.PresentationCore/Animation/QuaternionAnimationUsingKeyFrames.cs",
+          "src/RPF.PresentationCore/Animation/RectAnimationUsingKeyFrames.cs",
+          "src/RPF.PresentationCore/Animation/Rotation3DAnimationUsingKeyFrames.cs",
+          "src/RPF.PresentationCore/Animation/SingleAnimationUsingKeyFrames.cs",
+          "src/RPF.PresentationCore/Animation/SizeAnimationUsingKeyFrames.cs",
+          "src/RPF.PresentationCore/Animation/Vector3DAnimationUsingKeyFrames.cs",
+          "src/RPF.PresentationCore/Animation/VectorAnimationUsingKeyFrames.cs",
+          "src/RPF.PresentationCore/Animation/ByteAnimation.cs",
+          "src/RPF.PresentationCore/Animation/ColorAnimation.cs",
+          "src/RPF.PresentationCore/Animation/DecimalAnimation.cs",
+          "src/RPF.PresentationCore/Animation/DoubleAnimation.cs",
+          "src/RPF.PresentationCore/Animation/Int16Animation.cs",
+          "src/RPF.PresentationCore/Animation/Int32Animation.cs",
+          "src/RPF.PresentationCore/Animation/Int64Animation.cs",
+          "src/RPF.PresentationCore/Animation/PointAnimation.cs",
+          "src/RPF.PresentationCore/Animation/Point3DAnimation.cs",
+          "src/RPF.PresentationCore/Animation/QuaternionAnimation.cs",
+          "src/RPF.PresentationCore/Animation/RectAnimation.cs",
+          "src/RPF.PresentationCore/Animation/Rotation3DAnimation.cs",
+          "src/RPF.PresentationCore/Animation/SingleAnimation.cs",
+          "src/RPF.PresentationCore/Animation/SizeAnimation.cs",
+          "src/RPF.PresentationCore/Animation/VectorAnimation.cs",
+          "src/RPF.PresentationCore/Animation/Vector3DAnimation.cs",
+          "tests/RPF.Presentation.Tests/AnimationTimelineBaseParityTests.cs",
+          "tests/RPF.Presentation.Tests/EasingOscillationTests.cs"
+        ]
+      }
     },
     {
       "id": "xml-namespace-mapping-clear-parity",
