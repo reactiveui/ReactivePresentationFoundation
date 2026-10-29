@@ -142,16 +142,49 @@ public sealed partial class DataObject : IDataObject
     }
 
     /// <summary>Publishes Unicode text into this data object.</summary>
-    /// <param name="text">The Unicode text.</param>
-    public void SetText(string text) => SetData(DataFormats.UnicodeText, text);
+    /// <param name="textData">The Unicode text.</param>
+    public void SetText(string textData) => SetText(textData, TextDataFormat.UnicodeText);
+
+    /// <summary>Publishes text in the specified format.</summary>
+    /// <param name="textData">The text to publish.</param>
+    /// <param name="format">The text representation.</param>
+    public void SetText(string textData, TextDataFormat format)
+    {
+        ArgumentNullException.ThrowIfNull(textData);
+        SetData(TextFormat(format), textData, false);
+    }
 
     /// <summary>Reads Unicode text from this data object.</summary>
     /// <returns>The text or an empty string.</returns>
-    public string GetText() => GetData(DataFormats.UnicodeText) as string ?? string.Empty;
+    public string GetText() => GetText(TextDataFormat.UnicodeText);
+
+    /// <summary>Reads text in the specified format.</summary>
+    /// <param name="format">The text representation.</param>
+    /// <returns>The text or an empty string.</returns>
+    public string GetText(TextDataFormat format) => (string?)GetData(TextFormat(format), false) ?? string.Empty;
 
     /// <summary>Checks for Unicode text.</summary>
     /// <returns>Whether Unicode text is available.</returns>
-    public bool ContainsText() => GetDataPresent(DataFormats.UnicodeText);
+    public bool ContainsText() => ContainsText(TextDataFormat.UnicodeText);
+
+    /// <summary>Checks for text in the specified format.</summary>
+    /// <param name="format">The text representation.</param>
+    /// <returns>Whether the format is available.</returns>
+    public bool ContainsText(TextDataFormat format) => GetDataPresent(TextFormat(format), false);
+
+    /// <summary>Maps a validated text representation to its clipboard format.</summary>
+    /// <param name="format">The text representation.</param>
+    /// <returns>The corresponding format name.</returns>
+    private static string TextFormat(TextDataFormat format) => format switch
+    {
+        TextDataFormat.Text => DataFormats.Text,
+        TextDataFormat.UnicodeText => DataFormats.UnicodeText,
+        TextDataFormat.Rtf => DataFormats.Rtf,
+        TextDataFormat.Html => DataFormats.Html,
+        TextDataFormat.CommaSeparatedValue => DataFormats.CommaSeparatedValue,
+        TextDataFormat.Xaml => DataFormats.Xaml,
+        _ => throw new System.ComponentModel.InvalidEnumArgumentException(nameof(format), (int)format, typeof(TextDataFormat)),
+    };
 
     /// <summary>Maps a managed type to its format name.</summary>
     /// <param name="format">The managed type.</param>
