@@ -152,7 +152,7 @@
       },
       "central-package-sdk-authority": {
         "owner": "codex-cpm-sdk-a8b83d262a2943eeb0f4486f5f63e435",
-        "expiresUtc": "2026-10-29T13:44:36.2960026\u002B00:00",
+        "expiresUtc": "2026-10-29T13:54:27.4598712\u002B00:00",
         "scopes": [
           "src/RPF.Sdk/Sdk/Sdk.targets",
           "tests/RPF.Sdk.Tests/SdkTests",
@@ -3545,6 +3545,13 @@
         "command": "claim",
         "baseCommit": "e3f11f035462c175d2f7ee24f5941fd122c2ac0e",
         "validUntilUtc": "2026-10-29T13:53:55.3650944\u002B00:00"
+      },
+      "6e93c6b18560479f8d147185d788f433": {
+        "id": "central-package-sdk-authority",
+        "owner": "codex-cpm-sdk-a8b83d262a2943eeb0f4486f5f63e435",
+        "command": "renew",
+        "baseCommit": "0bc9ad67a8a91b77f2a50592c6efdf6b8f571c85",
+        "validUntilUtc": "2026-10-29T13:44:36.2960026\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -3612,7 +3619,7 @@
       ],
       "claim": {
         "owner": "codex-cpm-sdk-a8b83d262a2943eeb0f4486f5f63e435",
-        "expiresUtc": "2026-10-29T13:44:36.2960026\u002B00:00",
+        "expiresUtc": "2026-10-29T13:54:27.4598712\u002B00:00",
         "scopes": [
           "src/RPF.Sdk/Sdk/Sdk.targets",
           "tests/RPF.Sdk.Tests/SdkTests",
