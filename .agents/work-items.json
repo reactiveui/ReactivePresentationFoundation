@@ -4925,6 +4925,24 @@
   },
   "items": [
     {
+      "id": "group-description-empty-sort-parity",
+      "priority": 2,
+      "status": "ready",
+      "title": "Match WPF group sort comparer retention",
+      "source": "WPF GroupDescription retains CustomSort when the current SortDescriptions collection is empty on a change notification; RPF discards it unconditionally.",
+      "dependsOn": [],
+      "scopes": [
+        "src/RPF.WindowsBase/GroupDescription.cs",
+        "tests/RPF.WindowsBase.Tests/GroupDescriptionEmptySortParity"
+      ],
+      "acceptanceCriteria": [
+        "Match WPF current-collection count evaluation, comparer retention and property notification order for sort collection changes.",
+        "Add source-derived C# tests for empty and nonempty changes, notification reentry and run relevant Linux tests."
+      ],
+      "nextActions": "Claim before edits; compare current live association with WPF and test accepted state and reentrant change ordering.",
+      "claim": null
+    },
+    {
       "id": "animation-timeline-identity-base-parity",
       "priority": 1,
       "status": "in-progress",
