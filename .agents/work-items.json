@@ -144,6 +144,14 @@
         "nextActions": "Coordinate callback-backed read-only metadata and Local source without local-value storage with dependency-property owner; implement shared event-store null-handler semantics, native host hide/show, raw presentation roots and 3D propagation; characterize reentrant and exception ordering from WPF source. Full API and behavior parity remains incomplete.",
         "recordedUtc": "2026-10-29T02:55:30.0737897\u002B00:00",
         "owner": "codex-linux-isvisible-20261029"
+      },
+      "freezable-frozen-current-binding": {
+        "commit": "b6fe9438b242814ea2c48aa60c58eb91b55b4b9e",
+        "summary": "Clone frozen copies before eligibility checks and match local OneWay current-value expression handling",
+        "tests": "Linux x64 Release net10/net11, source baseline 62bd2f953 plus owned changes: WindowsBase and Presentation test builds 0 warnings/errors; each TFM TUnit direct MTP: Freezable parity 5, FreezableTests 50, fallback 10, retention 4, dependency recovery 10, binding freeze 4, gradient brush 14, binding current identity 18: 115 passed, 0 failed/skipped. Mtpunittest MCP unavailable. WPF current-binding exception derived from retained source, not native execution; user requested Linux only.",
+        "nextActions": "Characterize reentrant and deferred local-value projections, equal or null current values, and alternate expression stores against retained WPF source; coordinate overlapping property recovery work and extend Linux tests. Do not claim complete WPF parity.",
+        "recordedUtc": "2026-10-29T03:19:30.5530056\u002B00:00",
+        "owner": "codex-linux-freezable-20261029"
       }
     },
     "operations": {
@@ -1238,6 +1246,13 @@
         "command": "renew",
         "baseCommit": "af708d102569d0885dc1eece6473b1e2b95f29af",
         "validUntilUtc": "2026-10-29T03:36:21.2089505\u002B00:00"
+      },
+      "248f98c1934c43ec93c1215cee78d14f": {
+        "id": "freezable-frozen-current-binding",
+        "owner": "codex-linux-freezable-20261029",
+        "command": "checkpoint",
+        "baseCommit": "b6fe9438b242814ea2c48aa60c58eb91b55b4b9e",
+        "validUntilUtc": "2026-10-29T03:45:35.6854638\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -2381,6 +2396,14 @@
           "tests/RPF.WindowsBase.Tests/FreezableTests.cs",
           "docs/freezable.md"
         ]
+      },
+      "lastCheckpoint": {
+        "commit": "b6fe9438b242814ea2c48aa60c58eb91b55b4b9e",
+        "summary": "Clone frozen copies before eligibility checks and match local OneWay current-value expression handling",
+        "tests": "Linux x64 Release net10/net11, source baseline 62bd2f953 plus owned changes: WindowsBase and Presentation test builds 0 warnings/errors; each TFM TUnit direct MTP: Freezable parity 5, FreezableTests 50, fallback 10, retention 4, dependency recovery 10, binding freeze 4, gradient brush 14, binding current identity 18: 115 passed, 0 failed/skipped. Mtpunittest MCP unavailable. WPF current-binding exception derived from retained source, not native execution; user requested Linux only.",
+        "nextActions": "Characterize reentrant and deferred local-value projections, equal or null current values, and alternate expression stores against retained WPF source; coordinate overlapping property recovery work and extend Linux tests. Do not claim complete WPF parity.",
+        "recordedUtc": "2026-10-29T03:19:30.5530056\u002B00:00",
+        "owner": "codex-linux-freezable-20261029"
       }
     },
     {
