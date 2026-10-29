@@ -54,6 +54,9 @@ public abstract class BindingExpressionBase : Expression, IWeakEventListener, ID
     /// <summary>Gets the target dependency property, or null for the CLR-property extension.</summary>
     public DependencyProperty? TargetProperty { get; }
 
+    /// <summary>Gets the current status of this binding expression.</summary>
+    public BindingStatus Status => IsDetached ? BindingStatus.Detached : StatusCore;
+
     /// <summary>Gets whether this expression currently has a validation error.</summary>
     public virtual bool HasError => HasValidationError;
 
@@ -74,6 +77,9 @@ public abstract class BindingExpressionBase : Expression, IWeakEventListener, ID
 
     /// <summary>Gets the root expression that owns binding-group membership.</summary>
     internal virtual BindingExpressionBase RootBindingExpression => this;
+
+    /// <summary>Gets the implementation-specific status before expression retirement.</summary>
+    internal virtual BindingStatus StatusCore => BindingStatus.Unattached;
 
     /// <summary>Gets the implementation-specific pending target state.</summary>
     internal virtual bool IsDirtyCore => false;

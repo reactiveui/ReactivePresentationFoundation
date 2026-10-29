@@ -165,6 +165,9 @@ internal sealed partial class BindingValueObserver : IDisposable
     /// <summary>Gets the resolved source value.</summary>
     internal object? Value { get; private set; }
 
+    /// <summary>Gets whether the current source path contains an unresolved member or owner.</summary>
+    internal bool HasPathError { get; private set; }
+
     /// <summary>Gets whether application code is running within a source notification read.</summary>
     internal bool IsReadingSourceNotification { get; private set; }
 
@@ -286,6 +289,7 @@ internal sealed partial class BindingValueObserver : IDisposable
         }
 
         Root = current;
+        HasPathError = false;
         _owner = null;
         _leaf = null;
         _valueType = typeof(object);
@@ -303,7 +307,9 @@ internal sealed partial class BindingValueObserver : IDisposable
             }
             else
             {
-                Value = _hasPreviousData && _segments is [{ Name.Length: 0, DrillIn: PathDrillIn.Never }] ? null : DependencyProperty.UnsetValue;
+                var hasPreviousDataValue = _hasPreviousData && _segments is [{ Name.Length: 0, DrillIn: PathDrillIn.Never }];
+                HasPathError = !hasPreviousDataValue;
+                Value = hasPreviousDataValue ? null : DependencyProperty.UnsetValue;
             }
 
             return;
@@ -473,6 +479,7 @@ internal sealed partial class BindingValueObserver : IDisposable
         ClearSubscriptions(index, relativeRevision, preserveCurrency: true);
         if (IsCurrentRelativeSource(relativeRevision))
         {
+            HasPathError = true;
             _owner = null;
             _leaf = null;
             _valueType = typeof(object);

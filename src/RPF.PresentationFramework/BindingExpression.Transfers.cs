@@ -247,6 +247,8 @@ public sealed partial class BindingExpression
     {
         var priorityRequest = _priorityOwner?.CaptureValueRequestState();
         var (sourceValue, sourceAuthority) = ReadTargetSourceValue(refreshSource, request, sourceRead);
+        var hasPathError = _source.HasPathError;
+        RecordSourcePathStatus(hasPathError, request, priorityRequest);
         if (!PrepareNotificationValidation(request))
         {
             return;
@@ -267,13 +269,87 @@ public sealed partial class BindingExpression
             RestartEffectiveValueRequest();
         }
 
+        var convertedValue = value;
         value = ResolveExpressionTargetValue(value);
+        RecordTargetTransferStatus(hasPathError, sourceValue, convertedValue, value, request, priorityRequest);
+
         if (!AcceptPriorityTargetValue(value, sourceValue, request, skipUnchanged, priorityRequest) || !CanPublishTargetValue(request, value))
         {
             return;
         }
 
         CompleteTargetTransfer(value, sourceValue, request, skipUnchanged);
+    }
+
+    /// <summary>Publishes the current source path status before application conversion callbacks.</summary>
+    /// <param name="hasPathError">Whether the captured source path was unavailable.</param>
+    /// <param name="request">The captured child request.</param>
+    /// <param name="priorityRequest">The captured parent request, when present.</param>
+    private void RecordSourcePathStatus(bool hasPathError, ulong request, (ulong ValueRequest, ulong EffectiveRevision)? priorityRequest)
+    {
+        if (!IsValueRequestCurrent(request) || !IsPriorityRequestCurrent(priorityRequest))
+        {
+            return;
+        }
+
+        _transferStatus = hasPathError ? BindingStatus.PathError : BindingStatus.Active;
+    }
+
+    /// <summary>Retains the current transfer's outcome independently of later one-time source notifications.</summary>
+    /// <param name="hasPathError">Whether the captured source path was unavailable.</param>
+    /// <param name="sourceValue">The unconverted source value.</param>
+    /// <param name="convertedValue">The converted value before fallback resolution.</param>
+    /// <param name="value">The resolved transfer value.</param>
+    /// <param name="request">The captured child request.</param>
+    /// <param name="priorityRequest">The captured parent request, when present.</param>
+    private void RecordTargetTransferStatus(
+        bool hasPathError,
+        object? sourceValue,
+        object? convertedValue,
+        object? value,
+        ulong request,
+        (ulong ValueRequest, ulong EffectiveRevision)? priorityRequest)
+    {
+        if (!IsValueRequestCurrent(request) || !IsPriorityRequestCurrent(priorityRequest))
+        {
+            return;
+        }
+
+        if (hasPathError)
+        {
+            _transferStatus = BindingStatus.PathError;
+            return;
+        }
+
+        if (ReferenceEquals(convertedValue, Binding.DoNothing))
+        {
+            if (!_hasCompletedTargetTransfer)
+            {
+                _transferStatus = ReferenceEquals(ParentBinding.FallbackValue, DependencyProperty.UnsetValue)
+                    ? BindingStatus.UpdateTargetError
+                    : BindingStatus.Active;
+            }
+
+            return;
+        }
+
+        _transferStatus = GetResolvedTransferStatus(sourceValue, convertedValue, value);
+    }
+
+    /// <summary>Determines whether an unavailable result originated in conversion or source resolution.</summary>
+    /// <param name="sourceValue">The unconverted source value.</param>
+    /// <param name="convertedValue">The converter result before fallback.</param>
+    /// <param name="value">The resolved value after fallback.</param>
+    /// <returns>The status associated with the resolved transfer.</returns>
+    private BindingStatus GetResolvedTransferStatus(object? sourceValue, object? convertedValue, object? value)
+    {
+        var converterRejectedValue = ReferenceEquals(convertedValue, DependencyProperty.UnsetValue) &&
+            !ReferenceEquals(sourceValue, DependencyProperty.UnsetValue);
+        var unavailableWithoutFallback = ReferenceEquals(convertedValue, DependencyProperty.UnsetValue) &&
+            ReferenceEquals(ParentBinding.FallbackValue, DependencyProperty.UnsetValue);
+        return converterRejectedValue || unavailableWithoutFallback || ReferenceEquals(value, DependencyProperty.UnsetValue)
+            ? BindingStatus.UpdateTargetError
+            : BindingStatus.Active;
     }
 
     /// <summary>Reads the target source while capturing authority around its application callbacks.</summary>

@@ -76,6 +76,9 @@ public sealed partial class BindingExpression : BindingExpressionBase
     /// <summary>Stores whether an initial transfer has completed.</summary>
     private bool _initialized;
 
+    /// <summary>Retains the status of the latest source-to-target transfer.</summary>
+    private BindingStatus _transferStatus = BindingStatus.Active;
+
     /// <summary>Stores whether the target contains a proposed value not yet accepted by the source.</summary>
     private bool _isDirty;
 
@@ -208,6 +211,9 @@ public sealed partial class BindingExpression : BindingExpressionBase
     internal override bool IsDirtyCore => _isDirty;
 
     /// <inheritdoc/>
+    internal override BindingStatus StatusCore => GetBindingStatus();
+
+    /// <inheritdoc/>
     internal override object? LocalBaseValue => _localBaseValue;
 
     /// <inheritdoc/>
@@ -284,6 +290,11 @@ public sealed partial class BindingExpression : BindingExpressionBase
     public override void UpdateTarget()
     {
         base.UpdateTarget();
+        if (!_updating && _mode != BindingMode.OneWayToSource)
+        {
+            _transferStatus = BindingStatus.Active;
+        }
+
         TransferTargetValue(true);
     }
 
@@ -628,6 +639,20 @@ public sealed partial class BindingExpression : BindingExpressionBase
         {
             return new AggregateException(registrationFailure, cleanupFailure);
         }
+    }
+
+    /// <summary>Determines the ordinary expression's latest transfer status.</summary>
+    /// <returns>The current binding status.</returns>
+    private BindingStatus GetBindingStatus()
+    {
+        if (!_initialized)
+        {
+            return BindingStatus.Unattached;
+        }
+
+        return _mode == BindingMode.OneWayToSource && _source.HasPathError
+            ? BindingStatus.PathError
+            : _transferStatus;
     }
 
     /// <summary>Scopes notification source reads without creating a source-write or nested-update transaction.</summary>
