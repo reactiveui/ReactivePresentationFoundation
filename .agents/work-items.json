@@ -5849,6 +5849,24 @@
       ],
       "nextActions": "Claim these narrow history scopes before implementation; characterize per-candidate Git process counts, optimize bounded batch inspection and verify existing and new fail-closed cases without stale cross-command caches.",
       "claim": null
+    },
+    {
+      "id": "priority-binding-status-parity",
+      "priority": 2,
+      "status": "ready",
+      "title": "Match WPF priority binding expression status",
+      "source": "WPF PriorityBindingExpression and BindingExpressionBase source set parent status during attachment, fallback and source update; RPF priority expressions currently remain Unattached.",
+      "dependsOn": [],
+      "scopes": [
+        "src/RPF.PresentationFramework/PriorityBindingExpression.cs",
+        "tests/RPF.Presentation.Tests/PriorityBindingStatusParity"
+      ],
+      "acceptanceCriteria": [
+        "Match source-backed WPF priority binding parent status transitions including attachment, fallback, source-update failures, recovery and detachment without substituting child status.",
+        "Add focused C# tests and run appropriate Linux checks; record source-derived behavior and remaining platform limits."
+      ],
+      "nextActions": "Claim before edits; inspect reentrant attachment, fallback, update and detach ordering; coordinate with single-binding and composite expression owners.",
+      "claim": null
     }
   ]
 }
