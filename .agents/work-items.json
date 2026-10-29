@@ -44,16 +44,6 @@
         ],
         "tokenHash": "0D7FBE64ECF668E859C345387BE2D3542B81F356A20E59A590C06FCC264AA9F2"
       },
-      "drag-event-undefined-flags-debug-tests": {
-        "owner": "codex-drag-debug-20261029",
-        "expiresUtc": "2026-10-29T04:00:27.3785583\u002B00:00",
-        "scopes": [
-          "tests/RPF.Presentation.Tests/GiveFeedbackEventArgsTests.cs",
-          "tests/RPF.Presentation.Tests/QueryContinueDragEventArgsTests.cs",
-          "tests/RPF.Presentation.Tests/DragEventUndefinedFlagsDebug"
-        ],
-        "tokenHash": "E7DFF27321E068D024BDFAA6EC64A339715F2E8DF1D9523D24D137359920B4AC"
-      },
       "framework-language-api-metadata": {
         "owner": "codex-language-expanded-20261029",
         "expiresUtc": "2026-10-29T03:57:17.0034265\u002B00:00",
@@ -112,6 +102,13 @@
         "tests": "At 2026-10-29 01:43:38 UTC, GitHub app audit of 10 live branches / 46 workflow occurrences / 14 distinct blobs showed only workflow_dispatch, no automatic or workflow_call events. Branch expected-head CAS before -\u003E after commits: CP_dependency c2d8c5ee3bb740c30910ba5f9732e7ec2df3cbf2 -\u003E 3010201c57e5309fa1f674348a286dd0b3a4f7ce; work 85945b62a9f95dd021f43f1edc8f203212ab6b95 -\u003E dee4bec7a7b105353578f842973455eca02df1b7; dashboard aa862853063a3b9eff8b8a6c11683df9d8f8616d -\u003E 3e82e49501b0b58f734d84ee052fce49f6401e50; renovate anglesharp e7b953ccf9820a648076657c7b2315a4453063dc -\u003E d3d6ffb20e886c435dee3f27a820f0fd423ec56d; dotnet cb24084bf836ebcad4b47234e50cc613ae580f2c -\u003E 3aa72a06e70d44c1b3b2a3ec83394dc83501decc; node 4f563b98ddcd0f3dccaa520295c2defa1b895a6f -\u003E 00cdeff03595d8d2a7e8ec3128594ef82ac7ebf7; skia d4e691088a87001964f71b25922e3716f1c89089 -\u003E a4661b17b88615244c93c40da4f9c67fe390fb94; dbus c94f50f88ae81d68a01100fa7dedd4b8b546979c -\u003E cc6f05f8cd71a515f61e8a93fa394888897b54cb; vsce 3c1f88a52ec57718f1fc1fc14aa00b16fdafd4cc -\u003E 13e9302430074a8b3cd3d2b76d6715f7a5c0dd10. Branch-specific C#/libyaml syntax and release graph comparisons passed; actionlint unavailable; no hosted Actions runs. Temporarily paused workflows restored active. Main implementation equivalent 000305750c035394813968086f23f35f4ac0ca5b changes only owned workflows and is in main history; these nine branch commits are separately verified branch history.",
         "completedUtc": "2026-10-29T01:45:41.1305225\u002B00:00",
         "owner": "codex-branch-ci-20261029"
+      },
+      "drag-event-undefined-flags-debug-tests": {
+        "commit": "d36a2002fb1f66364a72c42980a7c14002f92464",
+        "summary": "Isolate invalid drag-flag Debug diagnostics in child TUnit processes while verifying Release value retention and preserving production assertions.",
+        "tests": "Windows and Fedora net10/net11 Debug/Release: GiveFeedback 5/5 and QueryContinueDrag 6/6 per configuration; Windows helper 1/1 each. Latest d1ff base net10 Debug/Release smoke passed both systems. Native retail WPF constructor TUnit passed each Windows net10/net11 Debug/Release caller configuration; retail WPF does not establish checked-build assertions. Mtpunittestmcp Release coverage: GiveFeedback 16/16 lines, QueryContinueDrag 17/17 lines and 6/6 branches in parent instrumentation. Windows Git-backed snapshot builds zero warnings; Fedora archive logs contain MinVer fallback warnings. No GitHub Actions used.",
+        "completedUtc": "2026-10-29T03:35:24.3271053\u002B00:00",
+        "owner": "codex-drag-debug-20261029"
       }
     },
     "checkpoints": {
@@ -1405,6 +1402,13 @@
         "command": "renew",
         "baseCommit": "d0c7c91d3c3175f58fec87df06df44207814480d",
         "validUntilUtc": "2026-10-29T03:56:51.0840351\u002B00:00"
+      },
+      "4cf1181def61496da2417221d8a4c1fe": {
+        "id": "drag-event-undefined-flags-debug-tests",
+        "owner": "codex-drag-debug-20261029",
+        "command": "complete",
+        "baseCommit": "d36a2002fb1f66364a72c42980a7c14002f92464",
+        "validUntilUtc": "2026-10-29T04:00:27.3785583\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -2788,7 +2792,7 @@
     {
       "id": "drag-event-undefined-flags-debug-tests",
       "priority": 1,
-      "status": "in-progress",
+      "status": "complete",
       "title": "Isolate drag-event undefined-flags Debug diagnostics in test subprocesses",
       "source": "Observed unchanged Debug GiveFeedbackEventArgs and QueryContinueDragEventArgs invalid-flags test-harness failures; separate narrow follow-up authorized 2026-10-29.",
       "dependsOn": [],
@@ -2803,14 +2807,13 @@
         "Verify focused Debug subprocess diagnostics and Release retention locally on Windows and Linux for net10.0 and net11.0 using Mtpunittestmcp; record exact commands, results and remaining limitations. Do not use GitHub Actions."
       ],
       "nextActions": "Reproduce unchanged Debug failures, characterize expected subprocess diagnostics and exit behavior, implement scoped TUnit harness coverage, then verify Windows/Linux net10/net11 Debug and Release locally.",
-      "claim": {
-        "owner": "codex-drag-debug-20261029",
-        "expiresUtc": "2026-10-29T04:00:27.3785583\u002B00:00",
-        "scopes": [
-          "tests/RPF.Presentation.Tests/GiveFeedbackEventArgsTests.cs",
-          "tests/RPF.Presentation.Tests/QueryContinueDragEventArgsTests.cs",
-          "tests/RPF.Presentation.Tests/DragEventUndefinedFlagsDebug"
-        ]
+      "claim": null,
+      "completion": {
+        "commit": "d36a2002fb1f66364a72c42980a7c14002f92464",
+        "summary": "Isolate invalid drag-flag Debug diagnostics in child TUnit processes while verifying Release value retention and preserving production assertions.",
+        "tests": "Windows and Fedora net10/net11 Debug/Release: GiveFeedback 5/5 and QueryContinueDrag 6/6 per configuration; Windows helper 1/1 each. Latest d1ff base net10 Debug/Release smoke passed both systems. Native retail WPF constructor TUnit passed each Windows net10/net11 Debug/Release caller configuration; retail WPF does not establish checked-build assertions. Mtpunittestmcp Release coverage: GiveFeedback 16/16 lines, QueryContinueDrag 17/17 lines and 6/6 branches in parent instrumentation. Windows Git-backed snapshot builds zero warnings; Fedora archive logs contain MinVer fallback warnings. No GitHub Actions used.",
+        "completedUtc": "2026-10-29T03:35:24.3271053\u002B00:00",
+        "owner": "codex-drag-debug-20261029"
       }
     }
   ]
