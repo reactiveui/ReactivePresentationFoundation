@@ -1,6 +1,7 @@
 {
   "version": 1,
   "nextReady": [
+    "skia-hittest-visibility-parity",
     "github-central-task-locking",
     "binding-expression-status-api",
     "binding-source-transfer-dirty-phases",
@@ -3697,6 +3698,25 @@
     ]
   },
   "items": [
+    {
+      "id": "skia-hittest-visibility-parity",
+      "priority": 1,
+      "status": "ready",
+      "title": "Respect IsHitTestVisible during pointer hit testing",
+      "source": "UIElement IsHitTestVisible API and 2D coercion added in 05c19877; WPF input hit testing excludes non-hit-test-visible UIElement subtrees.",
+      "dependsOn": [],
+      "scopes": [
+        "src/RPF.Wpf.Skia/VisualHitTester.cs",
+        "tests/RPF.Wpf.Skia.Tests/HitTestVisibilityParity",
+        "tests/RPF.Platform.Tests/HitTestVisibilityParity"
+      ],
+      "acceptanceCriteria": [
+        "Skip non-hit-test-visible UIElement subtrees during pointer and wheel targeting while preserving visual-layer hit-test semantics.",
+        "Add focused Linux TUnit tests for sibling selection, raw visual bridges and existing input behavior."
+      ],
+      "nextActions": "Implement and test input hit-test filtering; stationary-pointer re-hit testing and UIElement.InputHitTest remain separate follow-ups.",
+      "claim": null
+    },
     {
       "id": "central-package-sdk-authority",
       "priority": 1,
