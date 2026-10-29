@@ -1,6 +1,7 @@
 {
   "version": 1,
   "nextReady": [
+    "allowdrop-content-inheritance-parity",
     "github-central-task-locking",
     "freezable-frozen-current-binding",
     "framework-language-api-metadata",
@@ -3875,6 +3876,27 @@
     ]
   },
   "items": [
+    {
+      "id": "allowdrop-content-inheritance-parity",
+      "priority": 1,
+      "status": "ready",
+      "title": "Match WPF AllowDrop content owner and framework inheritance",
+      "source": "WPF ContentElement adds the UIElement dependency property as an owner; FrameworkElement and FrameworkContentElement override its metadata to inherit. The earlier Border noninheritance test needs correction.",
+      "dependsOn": [],
+      "scopes": [
+        "src/RPF.PresentationCore/ContentElement.AllowDrop.cs",
+        "src/RPF.PresentationFramework/FrameworkElement.FocusVisual.cs",
+        "src/RPF.PresentationFramework/FrameworkContentElement.AllowDrop.cs",
+        "tests/RPF.Presentation.Tests/UIElementIsVisibleParityAllowDropTests.cs",
+        "tests/RPF.Presentation.Tests/ContentElementAllowDropParity"
+      ],
+      "acceptanceCriteria": [
+        "Add the shared ContentElement AllowDrop owner and match WPF framework metadata inheritance on FrameworkElement and FrameworkContentElement.",
+        "Correct the earlier framework-element noninheritance assertion and test base owners, metadata, inherited values, local overrides, clearing and reparenting on Linux."
+      ],
+      "nextActions": "Validate source-backed AllowDrop dependency-property inheritance and record any type initialization or drag-and-drop delivery limitations.",
+      "claim": null
+    },
     {
       "id": "fce-ambient-query-parity",
       "priority": 1,
