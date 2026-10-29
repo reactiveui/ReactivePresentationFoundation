@@ -703,6 +703,14 @@
         "nextActions": "Implement nested objects, key-element nodes, static resources and ambient context; reproduce non-invalidating implicit-style and template owner metadata notifications, preflight ordering and complete stream/error/line semantics; verify broader WPF and Native AOT cohorts.",
         "recordedUtc": "2026-10-29T17:07:08.5434537\u002B00:00",
         "owner": "codex-linux-deferred-consumer-ffbe12728e0a4164b49dab6bc1b99eed"
+      },
+      "textblock-content-host-parity": {
+        "commit": "53ceaf4c812de4a941741257b62002f94a0152fa",
+        "summary": "Add partial TextBlock IContentHost traversal, layout bounds, hit testing and child size invalidation",
+        "tests": "Linux x64 strict Release builds of tests/RPF.Presentation.Tests/RPF.Presentation.Tests.csproj for net10.0 and net11.0 passed with zero warnings/errors. TUnit TextBlock cohort 1708/1708, CompiledBindingRuntimeTests 14/14, ContentHostApiParityTests 2/2 on each TFM, zero skips; focused TextBlockContentHostParityTests 9/9 on net10.0. Runtime command: dotnet tests/RPF.Presentation.Tests/bin/Release/\u003CTFM\u003E/RPF.Presentation.Tests.dll --treenode-filter \u0027/*/*/\u003Cclass-filter\u003E/*\u0027 --maximum-parallel-tests 1 --progress off; class filters *TextBlock*, CompiledBindingRuntimeTests, ContentHostApiParityTests, TextBlockContentHostParityTests. Reports /tmp/rpf-contenthost-{cohort,compiled,contract}-net{10,11}/RPF.Presentation.Tests-linux-\u003CTFM\u003E.tunit-report.json and /tmp/rpf-contenthost-tests-net10/RPF.Presentation.Tests-linux-net10.0.tunit-report.json. Tests ran with exact owned changes on base 8026947d11ab27b989d04639815a5fced53cf93e; publication synchronized disjoint upstream changes through 757adf70f2a393169580998e24598af7abb51c4c without retesting that newer base. All eight target blob SHAs were verified identical to tested pre-rebase commit 3898c1ba9a5ff9b20a09d76ba46fc4b675456fed. User authorized API-required analyzer suppressions RCS1079/SST2485 for WPF IEnumerator.Reset exception behavior. Mtpunittestmcp unavailable in this environment; tests ran through local TUnit MTP CLI. Windows/native and AOT evidence pending.",
+        "nextActions": "After the interface is complete, review WPF TextBlock and RPF layout internals; expand inactive scopes if additional files are necessary before claiming. Preserve all prior unfinished actions above. Partial IContentHost layout implementation is published; acceptance remains incomplete. Native-compare empty inline and LineBreak rectangles, mixed bidirectional geometry, split-grapheme leading/trailing CharacterHit routing, and extracted Run identity against Windows WPF. Finish the full collection mutation guard during child layout and native-validate reentrant mutation/size callbacks. Expand focused valid/invalid/empty/nested/reentrant fixtures from the native oracle, then rerun affected TUnit cohorts on Windows net10.0/net11.0 and Linux. Native AOT validation remains pending; no full WPF or native AOT acceptance is established.",
+        "recordedUtc": "2026-10-29T17:10:52.2386096\u002B00:00",
+        "owner": "codex-textblock-contenthost-c80c4778-d478-46c6-b702-bfc0212d99cb"
       }
     },
     "operations": {
@@ -5549,6 +5557,13 @@
         "command": "claim",
         "baseCommit": "53ceaf4c812de4a941741257b62002f94a0152fa",
         "validUntilUtc": "2026-10-29T21:09:50.9050352\u002B00:00"
+      },
+      "b7f85bc9f34c427d8d39c698d55aeaf1": {
+        "id": "textblock-content-host-parity",
+        "owner": "codex-textblock-contenthost-c80c4778-d478-46c6-b702-bfc0212d99cb",
+        "command": "checkpoint",
+        "baseCommit": "2051cd1a6f7a9a173915072086d19782585f55c2",
+        "validUntilUtc": "2026-10-29T20:41:02.8908027\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -5752,6 +5767,14 @@
           "src/RPF.PresentationFramework/TextBlock.ContentHost",
           "tests/RPF.Presentation.Tests/TextBlockContentHostParity"
         ]
+      },
+      "lastCheckpoint": {
+        "commit": "53ceaf4c812de4a941741257b62002f94a0152fa",
+        "summary": "Add partial TextBlock IContentHost traversal, layout bounds, hit testing and child size invalidation",
+        "tests": "Linux x64 strict Release builds of tests/RPF.Presentation.Tests/RPF.Presentation.Tests.csproj for net10.0 and net11.0 passed with zero warnings/errors. TUnit TextBlock cohort 1708/1708, CompiledBindingRuntimeTests 14/14, ContentHostApiParityTests 2/2 on each TFM, zero skips; focused TextBlockContentHostParityTests 9/9 on net10.0. Runtime command: dotnet tests/RPF.Presentation.Tests/bin/Release/\u003CTFM\u003E/RPF.Presentation.Tests.dll --treenode-filter \u0027/*/*/\u003Cclass-filter\u003E/*\u0027 --maximum-parallel-tests 1 --progress off; class filters *TextBlock*, CompiledBindingRuntimeTests, ContentHostApiParityTests, TextBlockContentHostParityTests. Reports /tmp/rpf-contenthost-{cohort,compiled,contract}-net{10,11}/RPF.Presentation.Tests-linux-\u003CTFM\u003E.tunit-report.json and /tmp/rpf-contenthost-tests-net10/RPF.Presentation.Tests-linux-net10.0.tunit-report.json. Tests ran with exact owned changes on base 8026947d11ab27b989d04639815a5fced53cf93e; publication synchronized disjoint upstream changes through 757adf70f2a393169580998e24598af7abb51c4c without retesting that newer base. All eight target blob SHAs were verified identical to tested pre-rebase commit 3898c1ba9a5ff9b20a09d76ba46fc4b675456fed. User authorized API-required analyzer suppressions RCS1079/SST2485 for WPF IEnumerator.Reset exception behavior. Mtpunittestmcp unavailable in this environment; tests ran through local TUnit MTP CLI. Windows/native and AOT evidence pending.",
+        "nextActions": "After the interface is complete, review WPF TextBlock and RPF layout internals; expand inactive scopes if additional files are necessary before claiming. Preserve all prior unfinished actions above. Partial IContentHost layout implementation is published; acceptance remains incomplete. Native-compare empty inline and LineBreak rectangles, mixed bidirectional geometry, split-grapheme leading/trailing CharacterHit routing, and extracted Run identity against Windows WPF. Finish the full collection mutation guard during child layout and native-validate reentrant mutation/size callbacks. Expand focused valid/invalid/empty/nested/reentrant fixtures from the native oracle, then rerun affected TUnit cohorts on Windows net10.0/net11.0 and Linux. Native AOT validation remains pending; no full WPF or native AOT acceptance is established.",
+        "recordedUtc": "2026-10-29T17:10:52.2386096\u002B00:00",
+        "owner": "codex-textblock-contenthost-c80c4778-d478-46c6-b702-bfc0212d99cb"
       }
     },
     {
