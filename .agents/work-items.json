@@ -8911,6 +8911,24 @@
         "completedUtc": "2026-10-29T17:06:11.5989418\u002B00:00",
         "owner": "codex-deferred-inflation-8c2379e82f794e77a11c89e9c83ca529"
       }
+    },
+    {
+      "id": "xaml-getobject-declared-type",
+      "priority": 2,
+      "status": "ready",
+      "title": "Preserve declared type for XAML GetObject frames",
+      "source": "Native XamlObjectWriter.WriteGetObject records the declared member type; selecting the runtime type changes WPF callback and ambient dispatch.",
+      "dependsOn": [],
+      "scopes": [
+        "src/RPF.System.Xaml/XamlObjectWriter.Members.cs",
+        "tests/RPF.Presentation.Tests/XamlGetObjectDeclaredTypeParity"
+      ],
+      "acceptanceCriteria": [
+        "Match WPF declared member type and object identity for GetObject, including callbacks, collections and ambient behavior.",
+        "Verify focused TUnit behavior and related existing writer regressions on Fedora net10.0 and net11.0."
+      ],
+      "nextActions": "Claim before edits; compare native WPF writer source and verify declared-type callback and collection behavior.",
+      "claim": null
     }
   ]
 }
