@@ -492,12 +492,12 @@
         "owner": "codex-keyboard-20261029-a4c53"
       },
       "relative-source-initialization-parity": {
-        "commit": "3b51d6e1c26ed2f086641aadaf9c9dcd185bc4de",
-        "summary": "Match WPF RelativeSource mode sentinel, constructor and setter validation order, incomplete ProvideValue, EndInit, and ancestor serialization predicates.",
-        "tests": "Linux Release net10.0 full Presentation.Tests build: 0 warnings/errors; RelativeSourceTests 15/15 and constructor/initialization harness 8/8 pass; broader RelativeSource filter 46/47, with GetterFailurePreservesOriginalAndWinnerSubscription already reproduced on clean upstream eb4117e88 (rpf-fce-baseline-binding.log). Tested on ea79930d47593ad688c2ee99a24535ec929e4c76 plus owned edits, published on non-overlapping parent f6ffb971fb49e01410d6d7ffb5f4b65ab02ddbd7. Native WPF not run.",
-        "nextActions": "Compare WPF lazily initialized RelativeSource singleton first-access and concurrency behavior with RPF eager singletons; investigate localization of WPF exception resources, add focused tests, and complete any remaining differences. Getter exception recovery failure is separately tracked under binding work.",
-        "recordedUtc": "2026-10-29T13:23:23.8231847\u002B00:00",
-        "owner": "codex-linux-relative-source-20261029"
+        "commit": "c55bbc4d5d04c2b95a1abb6b3824ca1e041c43d2",
+        "summary": "Match WPF independently lazy shared RelativeSource instances",
+        "tests": "Linux Release net10 framework build passed 0 warnings/errors; analyzer-equipped isolated harness built clean and 5 tests passed, including new fresh-load-context and four existing initialization cases. Full Presentation.Tests build was canceled during test assembly compilation after framework passed; no test assembly results from that build. Native WPF and Native AOT not run.",
+        "nextActions": "Match WPF localized exception resources beyond the invariant English text, which was verified against WPF Strings.resx. Run the full Presentation.Tests assembly, distinguish its known baseline failures, and validate on native WPF and Native AOT. Preserve WPF lazy first-access behavior and prior initialization fixes; task remains partial.",
+        "recordedUtc": "2026-10-29T14:54:24.6385582\u002B00:00",
+        "owner": "codex-linux-relative-source-lazy-20261029"
       },
       "xaml-member-error-state": {
         "commit": "9a84c2035512b3cd12091317db8dd1b84fe3332f",
@@ -4869,6 +4869,13 @@
         "command": "complete",
         "baseCommit": "2d43749dfaa89d8be70a7b73ed71ed60224c6d9a",
         "validUntilUtc": "2026-10-29T18:20:09.4782506\u002B00:00"
+      },
+      "dcab5a75b5b746e68c7c05f03dd0221e": {
+        "id": "relative-source-initialization-parity",
+        "owner": "codex-linux-relative-source-lazy-20261029",
+        "command": "checkpoint",
+        "baseCommit": "d4848a7477cbb6746733af64555c7313c4605acd",
+        "validUntilUtc": "2026-10-29T18:22:19.9054879\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -5366,12 +5373,12 @@
         ]
       },
       "lastCheckpoint": {
-        "commit": "3b51d6e1c26ed2f086641aadaf9c9dcd185bc4de",
-        "summary": "Match WPF RelativeSource mode sentinel, constructor and setter validation order, incomplete ProvideValue, EndInit, and ancestor serialization predicates.",
-        "tests": "Linux Release net10.0 full Presentation.Tests build: 0 warnings/errors; RelativeSourceTests 15/15 and constructor/initialization harness 8/8 pass; broader RelativeSource filter 46/47, with GetterFailurePreservesOriginalAndWinnerSubscription already reproduced on clean upstream eb4117e88 (rpf-fce-baseline-binding.log). Tested on ea79930d47593ad688c2ee99a24535ec929e4c76 plus owned edits, published on non-overlapping parent f6ffb971fb49e01410d6d7ffb5f4b65ab02ddbd7. Native WPF not run.",
-        "nextActions": "Compare WPF lazily initialized RelativeSource singleton first-access and concurrency behavior with RPF eager singletons; investigate localization of WPF exception resources, add focused tests, and complete any remaining differences. Getter exception recovery failure is separately tracked under binding work.",
-        "recordedUtc": "2026-10-29T13:23:23.8231847\u002B00:00",
-        "owner": "codex-linux-relative-source-20261029"
+        "commit": "c55bbc4d5d04c2b95a1abb6b3824ca1e041c43d2",
+        "summary": "Match WPF independently lazy shared RelativeSource instances",
+        "tests": "Linux Release net10 framework build passed 0 warnings/errors; analyzer-equipped isolated harness built clean and 5 tests passed, including new fresh-load-context and four existing initialization cases. Full Presentation.Tests build was canceled during test assembly compilation after framework passed; no test assembly results from that build. Native WPF and Native AOT not run.",
+        "nextActions": "Match WPF localized exception resources beyond the invariant English text, which was verified against WPF Strings.resx. Run the full Presentation.Tests assembly, distinguish its known baseline failures, and validate on native WPF and Native AOT. Preserve WPF lazy first-access behavior and prior initialization fixes; task remains partial.",
+        "recordedUtc": "2026-10-29T14:54:24.6385582\u002B00:00",
+        "owner": "codex-linux-relative-source-lazy-20261029"
       }
     },
     {
