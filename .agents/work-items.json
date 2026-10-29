@@ -136,16 +136,6 @@
         ],
         "tokenHash": "F33EF62EC6FC6932FDCEF927D4848DFF2498AACD0700968DD913BE2EC0C16944"
       },
-      "command-binding-serialization-parity": {
-        "owner": "codex-serialization-20261029-8d8e",
-        "expiresUtc": "2026-10-29T15:47:35.8379529\u002B00:00",
-        "scopes": [
-          "src/RPF.PresentationCore/UIElement.Commands.cs",
-          "src/RPF.PresentationCore/ContentElement.Commands.cs",
-          "tests/RPF.Presentation.Tests/CommandBindingSerializationParity"
-        ],
-        "tokenHash": "87E264B4AF2F83EF0B31D4D641B85A2BA6C5DFDDCB3CC6784ACC009E4D20E8F4"
-      },
       "binding-source-transfer-dirty-phases": {
         "owner": "codex-dirty-phases-20261029-c7b2",
         "expiresUtc": "2026-10-29T15:48:11.9184088\u002B00:00",
@@ -237,6 +227,13 @@
         "tests": "Linux Release net10.0 build: zero warnings and errors; focused AllowDrop tests 12 passed. Full presentation 9798 passed, 94 failed, 1 skipped; identical 94 failure identities to prior run, including binding reentry reproduced on clean upstream eb4117e88. Retained WPF source reviewed. GetMetadata(Type) target-type initialization and full drag-and-drop routing are separate follow-ups; native Windows execution unavailable under Linux-only instruction.",
         "completedUtc": "2026-10-29T11:41:44.5511781\u002B00:00",
         "owner": "codex-linux-drop-inherit-20261029"
+      },
+      "command-binding-serialization-parity": {
+        "commit": "5a052c4068b94164b33cf96f49435733f29d3435",
+        "summary": "Implement WPF command and input binding serialization decisions for UIElement and ContentElement without allocating collections.",
+        "tests": "Linux x64 SDK 11.0.100-rc.3.26522.148: strict Release net10.0 PresentationCore and Presentation test project builds passed with 0 warnings and errors; focused TUnit CommandBindingSerializationParityTests 8 passed, 0 failed, 0 skipped. Test artifacts /workspace/scratch/rpf-serialize-artifacts and logs /workspace/scratch/rpf-serialize-tests-build.log and /workspace/scratch/rpf-serialize-tests-net10.log. Tests built against authority 78640b80f60b90dfc7b96afb0a7a0538291e0265 plus the identical three implementation files; ca226cebe subsequently added an unrelated keyboard-focus property before publication. WPF generated source verified; native Windows and net11 not tested; Mtpunittestmcp unavailable.",
+        "completedUtc": "2026-10-29T11:58:22.4193747\u002B00:00",
+        "owner": "codex-serialization-20261029-8d8e"
       }
     },
     "checkpoints": {
@@ -3914,6 +3911,13 @@
         "command": "release",
         "baseCommit": "03d6ee6d3f0d25c144a6f2136146f79eaf211313",
         "validUntilUtc": "2026-10-29T15:42:35.2392283\u002B00:00"
+      },
+      "c156581df93c4c46b8ce747b786c41cf": {
+        "id": "command-binding-serialization-parity",
+        "owner": "codex-serialization-20261029-8d8e",
+        "command": "complete",
+        "baseCommit": "cb696733ec16fcb8a07df6883f17bff1e68fe179",
+        "validUntilUtc": "2026-10-29T15:47:35.8379529\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -3965,7 +3969,7 @@
     {
       "id": "command-binding-serialization-parity",
       "priority": 1,
-      "status": "in-progress",
+      "status": "complete",
       "title": "Match WPF command and input binding serialization decisions",
       "source": "User request to continue WPF API parity; generated WPF UIElement and ContentElement command methods",
       "dependsOn": [],
@@ -3978,14 +3982,13 @@
         "Expose WPF ShouldSerializeInputBindings and ShouldSerializeCommandBindings on UIElement and ContentElement with exact public metadata and existing-collection semantics without allocating a collection.",
         "Verify focused TUnit behavior on Linux including empty, populated and cleared collections, independent collection states, derived instances and sequential foreign-thread queries; record source evidence and limits."
       ],
-      "claim": {
-        "owner": "codex-serialization-20261029-8d8e",
-        "expiresUtc": "2026-10-29T15:47:35.8379529\u002B00:00",
-        "scopes": [
-          "src/RPF.PresentationCore/UIElement.Commands.cs",
-          "src/RPF.PresentationCore/ContentElement.Commands.cs",
-          "tests/RPF.Presentation.Tests/CommandBindingSerializationParity"
-        ]
+      "claim": null,
+      "completion": {
+        "commit": "5a052c4068b94164b33cf96f49435733f29d3435",
+        "summary": "Implement WPF command and input binding serialization decisions for UIElement and ContentElement without allocating collections.",
+        "tests": "Linux x64 SDK 11.0.100-rc.3.26522.148: strict Release net10.0 PresentationCore and Presentation test project builds passed with 0 warnings and errors; focused TUnit CommandBindingSerializationParityTests 8 passed, 0 failed, 0 skipped. Test artifacts /workspace/scratch/rpf-serialize-artifacts and logs /workspace/scratch/rpf-serialize-tests-build.log and /workspace/scratch/rpf-serialize-tests-net10.log. Tests built against authority 78640b80f60b90dfc7b96afb0a7a0538291e0265 plus the identical three implementation files; ca226cebe subsequently added an unrelated keyboard-focus property before publication. WPF generated source verified; native Windows and net11 not tested; Mtpunittestmcp unavailable.",
+        "completedUtc": "2026-10-29T11:58:22.4193747\u002B00:00",
+        "owner": "codex-serialization-20261029-8d8e"
       }
     },
     {
