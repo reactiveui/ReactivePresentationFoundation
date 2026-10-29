@@ -37,7 +37,12 @@ public partial class ResourceDictionary
     /// <summary>Enumerates a raw local snapshot through the generic extension.</summary>
     /// <returns>The stable entry enumerator.</returns>
     IEnumerator<KeyValuePair<object, object>> IEnumerable<KeyValuePair<object, object>>.GetEnumerator()
-        => ((IEnumerable<KeyValuePair<object, object>>)GetEntriesSnapshot()).GetEnumerator();
+    {
+        var entries = GetEntriesSnapshot();
+        return HasDeferredEntries(entries)
+            ? new EntryEnumerator(this, entries)
+            : ((IEnumerable<KeyValuePair<object, object>>)entries).GetEnumerator();
+    }
 
     /// <summary>Copies raw local entries to a dictionary-entry array.</summary>
     /// <param name="array">The zero-based destination array.</param>
@@ -77,7 +82,33 @@ public partial class ResourceDictionary
         return removed;
     }
 
-    /// <summary>Copies under the storage lock without an intermediate snapshot or value callbacks.</summary>
+    /// <summary>Removes a captured entry only while its exact accepted value still owns the local key.</summary>
+    /// <param name="key">The captured resource key.</param>
+    /// <param name="value">The accepted value captured after resource and equality callbacks.</param>
+    /// <returns>Whether the captured local entry was removed.</returns>
+    private bool RemoveCapturedEntry(object key, object value)
+    {
+        bool removed;
+        var publish = false;
+        lock (_gate)
+        {
+            ThrowIfReadOnly();
+            removed = _values.TryGetValue(key, out var accepted) && ReferenceEquals(accepted, value) && _values.Remove(key);
+            if (removed)
+            {
+                publish = _gate.RecordMutation();
+            }
+        }
+
+        if (removed)
+        {
+            PublishMutation(publish, this, key);
+        }
+
+        return removed;
+    }
+
+    /// <summary>Validates and captures storage before invoking any compiled resource factories.</summary>
     /// <param name="array">The destination array.</param>
     /// <param name="index">The first destination index.</param>
     /// <param name="indexParameterName">The calling contract's index parameter name.</param>
@@ -91,40 +122,39 @@ public partial class ResourceDictionary
 
         ArgumentOutOfRangeException.ThrowIfNegative(index, indexParameterName);
         ArgumentOutOfRangeException.ThrowIfGreaterThan(index, array.Length, indexParameterName);
-        lock (_gate)
+        var snapshot = GetEntriesSnapshot();
+        if (array.Length - index < snapshot.Length)
         {
-            if (array.Length - index < _values.Count)
-            {
-                throw new ArgumentException("The destination does not have enough space for the local entries.", nameof(array));
-            }
+            throw new ArgumentException("The destination does not have enough space for the local entries.", nameof(array));
+        }
 
-            if (array is DictionaryEntry[] entries)
+        if (array is DictionaryEntry[] entries)
+        {
+            foreach (var entry in snapshot)
             {
-                foreach (var entry in _values)
-                {
-                    entries[index] = new(entry.Key, entry.Value);
-                    index++;
-                }
-
-                return;
-            }
-
-            if (array is not object[] objects || !array.GetType().GetElementType()!.IsAssignableFrom(typeof(DictionaryEntry)))
-            {
-                throw new ArgumentException("The destination cannot contain dictionary entries.", nameof(array));
-            }
-
-            foreach (var entry in _values)
-            {
-                objects[index] = new DictionaryEntry(entry.Key, entry.Value);
+                entries[index] = new(entry.Key, ProjectSnapshotValue(entry.Key, entry.Value));
                 index++;
             }
+
+            return;
+        }
+
+        if (array is not object[] objects || !array.GetType().GetElementType()!.IsAssignableFrom(typeof(DictionaryEntry)))
+        {
+            throw new ArgumentException("The destination cannot contain dictionary entries.", nameof(array));
+        }
+
+        foreach (var entry in snapshot)
+        {
+            objects[index] = new DictionaryEntry(entry.Key, ProjectSnapshotValue(entry.Key, entry.Value));
+            index++;
         }
     }
 
-    /// <summary>Enumerates a raw local snapshot without retaining the dictionary or its storage lock.</summary>
+    /// <summary>Enumerates a local snapshot, retaining the definition owner only for compiled entries.</summary>
+    /// <param name="owner">The owner used only when a captured compiled value needs construction.</param>
     /// <param name="entries">The captured local entries.</param>
-    private sealed class EntryEnumerator(KeyValuePair<object, object>[] entries) : IDictionaryEnumerator
+    private sealed class EntryEnumerator(ResourceDictionary? owner, KeyValuePair<object, object>[] entries) : IDictionaryEnumerator, IEnumerator<KeyValuePair<object, object>>
     {
         /// <summary>Stores the current position in the snapshot.</summary>
         private int _index = -1;
@@ -140,18 +170,31 @@ public partial class ResourceDictionary
                 }
 
                 var entry = entries[_index];
-                return new(entry.Key, entry.Value);
+                return new(entry.Key, owner is null ? entry.Value : owner.ProjectSnapshotValue(entry.Key, entry.Value));
             }
         }
 
         /// <summary>Gets the current raw key.</summary>
-        public object Key => Entry.Key;
+        public object Key => GetRawEntry().Key;
 
         /// <summary>Gets the current raw value.</summary>
         public object? Value => Entry.Value;
 
         /// <summary>Gets the boxed current dictionary entry.</summary>
         public object Current => Entry;
+
+        /// <summary>Gets the projected generic dictionary entry at the current position.</summary>
+        KeyValuePair<object, object> IEnumerator<KeyValuePair<object, object>>.Current
+        {
+            get
+            {
+                var entry = Entry;
+                return new(entry.Key, entry.Value!);
+            }
+        }
+
+        /// <summary>Releases the snapshot enumerator's operation lifetime.</summary>
+        public void Dispose() { }
 
         /// <summary>Moves to the next captured entry.</summary>
         /// <returns>Whether the new position contains an entry.</returns>
@@ -167,5 +210,17 @@ public partial class ResourceDictionary
 
         /// <summary>Restores the position before the first captured entry.</summary>
         public void Reset() => _index = -1;
+
+        /// <summary>Reads the captured position without constructing its resource value.</summary>
+        /// <returns>The raw current entry.</returns>
+        private KeyValuePair<object, object> GetRawEntry()
+        {
+            if ((uint)_index >= (uint)entries.Length)
+            {
+                throw new InvalidOperationException("The enumerator is not positioned on an entry.");
+            }
+
+            return entries[_index];
+        }
     }
 }

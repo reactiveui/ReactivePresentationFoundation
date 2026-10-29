@@ -25,6 +25,12 @@ internal sealed partial class BamlDocumentReader
     /// <summary>Provides _types behavior.</summary>
     private readonly Dictionary<short, string> _types = [];
 
+    /// <summary>Retains assembly identifiers for custom serialized types.</summary>
+    private readonly Dictionary<short, short> _typeAssemblies = [];
+
+    /// <summary>Retains the serialized assembly identities without loading resource values.</summary>
+    private readonly Dictionary<short, string> _assemblies = [];
+
     /// <summary>Provides _attributes behavior.</summary>
     private readonly Dictionary<short, string> _attributes = [];
 
@@ -45,6 +51,12 @@ internal sealed partial class BamlDocumentReader
 
     /// <summary>Retains the explicit scope selected for component hydration.</summary>
     private INameScope? _rootNameScope;
+
+    /// <summary>Indicates that the reader constructs one deferred value rather than hydrating the component.</summary>
+    private bool _isDeferredValue;
+
+    /// <summary>Retains the completed root of a deferred value tree.</summary>
+    private object? _deferredValue;
 
     /// <summary>Initializes a new instance of the <see cref="BamlDocumentReader"/> class.</summary>
     /// <param name="component">The existing root.</param>
@@ -100,7 +112,7 @@ internal sealed partial class BamlDocumentReader
     private static bool IsVariableMetadata(BamlRecordType record) => record is
         BamlRecordType.XmlnsProperty or BamlRecordType.PIMapping or
         BamlRecordType.AssemblyInfo or BamlRecordType.TypeInfo or BamlRecordType.TypeSerializerInfo or
-        BamlRecordType.AttributeInfo or BamlRecordType.StringInfo;
+        BamlRecordType.AttributeInfo or BamlRecordType.StringInfo or BamlRecordType.DefAttributeKeyString;
 
     /// <summary>Provides FindRuntimeType behavior.</summary>
     /// <param name="name">The name value.</param>
@@ -168,6 +180,7 @@ internal sealed partial class BamlDocumentReader
             BamlRecordType.ContentProperty => ReadContentProperty(),
             BamlRecordType.PropertyComplexStart => StartProperty(),
             BamlRecordType.PropertyComplexEnd => EndProperty(),
+            BamlRecordType.DeferableContentStart => ReadDeferredContent(),
             _ => false
         };
     }
@@ -220,7 +233,7 @@ internal sealed partial class BamlDocumentReader
             case BamlRecordType.TypeInfo or BamlRecordType.TypeSerializerInfo:
             {
                 var typeId = _reader.ReadInt16();
-                _ = _reader.ReadInt16();
+                _typeAssemblies.Add(typeId, (short)(_reader.ReadInt16() & 0x0fff));
                 _types.Add(typeId, ReadString(end));
                 return true;
             }
@@ -245,7 +258,14 @@ internal sealed partial class BamlDocumentReader
                 return true;
             }
 
-            case BamlRecordType.XmlnsProperty or BamlRecordType.PIMapping or BamlRecordType.AssemblyInfo:
+            case BamlRecordType.AssemblyInfo:
+            {
+                var assemblyId = _reader.ReadInt16();
+                _assemblies.Add(assemblyId, ReadString(end));
+                return true;
+            }
+
+            case BamlRecordType.XmlnsProperty or BamlRecordType.PIMapping:
                 return true;
             default:
                 return false;
@@ -263,11 +283,17 @@ internal sealed partial class BamlDocumentReader
             throw new InvalidDataException("BAML document contains more than one root element.");
         }
 
-        var type = _rootSeen ? ResolveType(typeId) : _component.GetType();
-        var value = !_rootSeen ? _component : CreateElement(type);
-        if (!_rootSeen)
+        var useComponent = !_rootSeen && !_isDeferredValue;
+        var type = useComponent ? _component.GetType() : ResolveType(typeId);
+        var value = useComponent ? _component : CreateElement(type);
+        if (useComponent)
         {
             _rootNameScope = InitializeNameScope();
+        }
+
+        if (_isDeferredValue && value is ISupportInitialize initialization)
+        {
+            initialization.BeginInit();
         }
 
         _rootSeen = true;
@@ -382,6 +408,11 @@ internal sealed partial class BamlDocumentReader
     {
         var element = CurrentElement();
         _ = _frames.Pop();
+        if (_isDeferredValue)
+        {
+            return CompleteDeferredElement(element, _frames.TryPeek(out var deferredParent) ? deferredParent : null);
+        }
+
         if (!_frames.TryPeek(out var parent))
         {
             return true;
@@ -455,8 +486,19 @@ internal sealed partial class BamlDocumentReader
     private Type ResolveType(short id)
     {
         var name = id < 0 && -id < BamlKnownTypes.GetCount() ? BamlKnownTypes.GetName(-id) : _types.GetValueOrDefault(id);
-        return _component.GetType().Assembly.GetType(name ?? string.Empty) ?? FindRuntimeType(name)
+        return _component.GetType().Assembly.GetType(name ?? string.Empty) ?? FindRuntimeType(name) ?? ResolveAssemblyType(id, name)
             ?? throw new NotSupportedException($"BAML type {id} ({name}) is not available in the portable runtime.");
+    }
+
+    /// <summary>Resolves custom types from their recorded assembly identity after portable framework mapping.</summary>
+    /// <param name="id">The serialized type identifier.</param>
+    /// <param name="name">The serialized full type name.</param>
+    /// <returns>The type when its assembly is available.</returns>
+    private Type? ResolveAssemblyType(short id, string? name)
+    {
+        return name is not null && _typeAssemblies.TryGetValue(id, out var assemblyId) && _assemblies.TryGetValue(assemblyId, out var identity)
+            ? System.Reflection.Assembly.Load(identity).GetType(name)
+            : null;
     }
 
     /// <summary>Provides Attribute behavior.</summary>

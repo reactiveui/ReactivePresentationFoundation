@@ -99,12 +99,19 @@ public partial class ResourceDictionary : IDictionary, IDictionary<object, objec
     {
         get
         {
-            lock (_gate)
+            var entries = GetEntriesSnapshot();
+            var values = new object[entries.Length];
+            for (var index = 0; index < entries.Length; index++)
             {
-                var values = new object[_values.Count];
-                _values.Values.CopyTo(values, 0);
-                return values;
+                if (entries[index].Value is DeferredResource)
+                {
+                    return new DeferredValuesCollection(this, entries);
+                }
+
+                values[index] = entries[index].Value;
             }
+
+            return values;
         }
     }
 
@@ -213,10 +220,16 @@ public partial class ResourceDictionary : IDictionary, IDictionary<object, objec
     /// <returns>Whether the entry exists.</returns>
     bool ICollection<KeyValuePair<object, object>>.Contains(KeyValuePair<object, object> item)
     {
+        object value;
         lock (_gate)
         {
-            return ((ICollection<KeyValuePair<object, object>>)_values).Contains(item);
+            if (!_values.TryGetValue(item.Key, out value!))
+            {
+                return false;
+            }
         }
+
+        return Equals(ProjectSnapshotValue(item.Key, value), item.Value);
     }
 
     /// <summary>Copies local entries.</summary>
@@ -224,9 +237,18 @@ public partial class ResourceDictionary : IDictionary, IDictionary<object, objec
     /// <param name="arrayIndex">The destination offset.</param>
     void ICollection<KeyValuePair<object, object>>.CopyTo(KeyValuePair<object, object>[] array, int arrayIndex)
     {
-        lock (_gate)
+        ArgumentNullException.ThrowIfNull(array);
+        var entries = GetEntriesSnapshot();
+        ArgumentOutOfRangeException.ThrowIfNegative(arrayIndex);
+        if (array.Length - arrayIndex < entries.Length)
         {
-            ((ICollection<KeyValuePair<object, object>>)_values).CopyTo(array, arrayIndex);
+            throw new ArgumentException("The destination does not have enough space for the local entries.", nameof(array));
+        }
+
+        for (var index = 0; index < entries.Length; index++)
+        {
+            var entry = entries[index];
+            array[arrayIndex + index] = new(entry.Key, ProjectSnapshotValue(entry.Key, entry.Value));
         }
     }
 
@@ -242,24 +264,38 @@ public partial class ResourceDictionary : IDictionary, IDictionary<object, objec
     /// <returns>Whether an entry was removed.</returns>
     bool ICollection<KeyValuePair<object, object>>.Remove(KeyValuePair<object, object> item)
     {
-        bool removed;
-        var publish = false;
+        object value;
         lock (_gate)
         {
             ThrowIfReadOnly();
-            removed = ((ICollection<KeyValuePair<object, object>>)_values).Remove(item);
-            if (removed)
+            if (!_values.TryGetValue(item.Key, out value!))
             {
-                publish = _gate.RecordMutation();
+                return false;
             }
         }
 
-        if (removed)
+        var requestedValue = ProjectSnapshotValue(item.Key, value);
+        if (!Equals(requestedValue, item.Value))
         {
-            PublishMutation(publish, this, item.Key);
+            return false;
         }
 
-        return removed;
+        object current;
+        lock (_gate)
+        {
+            ThrowIfReadOnly();
+            if (!_values.TryGetValue(item.Key, out current!))
+            {
+                return false;
+            }
+        }
+
+        if (!ReferenceEquals(current, value) && (value is not DeferredResource || !Equals(current, requestedValue)))
+        {
+            return false;
+        }
+
+        return RemoveCapturedEntry(item.Key, current);
     }
 
     /// <summary>Resolves a local or merged resource.</summary>
@@ -273,7 +309,10 @@ public partial class ResourceDictionary : IDictionary, IDictionary<object, objec
 #nullable disable annotations
     public IDictionaryEnumerator GetEnumerator()
 #nullable restore annotations
-        => new EntryEnumerator(GetEntriesSnapshot());
+    {
+        var entries = GetEntriesSnapshot();
+        return new EntryEnumerator(HasDeferredEntries(entries) ? this : null, entries);
+    }
 
     /// <summary>Enumerates local entries.</summary>
     /// <returns>The entry enumerator.</returns>
@@ -373,7 +412,16 @@ public partial class ResourceDictionary : IDictionary, IDictionary<object, objec
     /// <param name="key">The requested resource key.</param>
     /// <param name="value">The stored value, replaced with the requested value by an override.</param>
     /// <param name="canCache">Whether a consumer may retain the requested value.</param>
-    protected virtual void OnGettingValue(object key, ref object value, out bool canCache) => canCache = true;
+    protected virtual void OnGettingValue(object key, ref object value, out bool canCache)
+    {
+        if (value is DeferredResource deferred)
+        {
+            value = deferred.GetValue(this, out canCache);
+            return;
+        }
+
+        canCache = true;
+    }
 #nullable enable
 
     /// <summary>Invokes a source factory while rejecting recursive source references.</summary>
@@ -475,7 +523,7 @@ public partial class ResourceDictionary : IDictionary, IDictionary<object, objec
         {
             if (materialize)
             {
-                OnGettingValue(key, ref value, out canCache);
+                GetResourceValue(key, ref value, out canCache);
             }
 
             return true;
@@ -530,7 +578,7 @@ public partial class ResourceDictionary : IDictionary, IDictionary<object, objec
         {
             if (materialize)
             {
-                OnGettingValue(key, ref value, out canCache);
+                GetResourceValue(key, ref value, out canCache);
             }
 
             return true;

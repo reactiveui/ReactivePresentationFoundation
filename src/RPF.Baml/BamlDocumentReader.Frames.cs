@@ -13,7 +13,7 @@ internal sealed partial class BamlDocumentReader
     /// <summary>Attaches a completed child to its exact receiving scope.</summary>
     /// <param name="parent">The parent object or property scope.</param>
     /// <param name="child">The completed value.</param>
-    private static void Attach(object parent, object child)
+    private static void Attach(object parent, object? child)
     {
         if (parent is PropertyFrame property)
         {
@@ -62,7 +62,7 @@ internal sealed partial class BamlDocumentReader
     /// <summary>Adds supported implicit object content.</summary>
     /// <param name="parent">The receiving runtime instance.</param>
     /// <param name="child">The completed child.</param>
-    private static void AddContent(object parent, object child)
+    private static void AddContent(object parent, object? child)
     {
         if (parent is Panel panel && child is UIElement visual)
         {
