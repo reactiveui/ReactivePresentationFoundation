@@ -620,6 +620,14 @@
         "nextActions": "Compare saved-root event binding, converterless event and error semantics directly against native Windows, including actual compiled deferred BAML; verify deferred resource behavior on net11.",
         "recordedUtc": "2026-10-29T15:20:22.6742031\u002B00:00",
         "owner": "codex-linux-xaml-event-e1b5a90db03543da983622b257497bc1"
+      },
+      "trigger-collection-mutation-parity": {
+        "commit": "474b10d37eb266937c7ffcca7f1d6dc3f39731cb",
+        "summary": "Match WPF TriggerCollection constructor and localization metadata and ownerless style/template mutation and validation behavior.",
+        "tests": "Linux net10.0 Release strict PresentationFramework build and analyzer-equipped linked-fixture harness build passed with zero warnings/errors against tested baseline e69ef7314e4b513bc38548ffb5a3978b6068c506 plus published files. TUnit filters TriggerCollectionMutationParityTests 6/6, TriggerCollectionIsSealedParityTests 5/5, StyleSealingTests 12/12, TriggerTests 10/10 passed. Intervening clipboard, built-in validation, XAML and queue changes are disjoint. Native WPF, Native AOT and full Presentation test assembly were not executed.",
+        "nextActions": "Run the full Presentation test assembly when resources permit; assess FrameworkElement-owned event-trigger hookup and inheritance contexts separately under blocked frameworkelement-owned-triggers-parity before unblocking it.",
+        "recordedUtc": "2026-10-29T15:30:43.4778474\u002B00:00",
+        "owner": "codex-trigger-mutation-20261029"
       }
     },
     "operations": {
@@ -5116,6 +5124,13 @@
         "command": "complete",
         "baseCommit": "0c3ccb387c0dd45d614c0f7242146d69c3563635",
         "validUntilUtc": "2026-10-29T19:02:20.4324577\u002B00:00"
+      },
+      "b082a3749eb54ca19843bd07abe41ba0": {
+        "id": "trigger-collection-mutation-parity",
+        "owner": "codex-trigger-mutation-20261029",
+        "command": "checkpoint",
+        "baseCommit": "474b10d37eb266937c7ffcca7f1d6dc3f39731cb",
+        "validUntilUtc": "2026-10-29T19:00:59.5031997\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -5316,6 +5331,14 @@
           "src/RPF.PresentationFramework/TriggerCollection.cs",
           "tests/RPF.Presentation.Tests/TriggerCollectionMutationParity"
         ]
+      },
+      "lastCheckpoint": {
+        "commit": "474b10d37eb266937c7ffcca7f1d6dc3f39731cb",
+        "summary": "Match WPF TriggerCollection constructor and localization metadata and ownerless style/template mutation and validation behavior.",
+        "tests": "Linux net10.0 Release strict PresentationFramework build and analyzer-equipped linked-fixture harness build passed with zero warnings/errors against tested baseline e69ef7314e4b513bc38548ffb5a3978b6068c506 plus published files. TUnit filters TriggerCollectionMutationParityTests 6/6, TriggerCollectionIsSealedParityTests 5/5, StyleSealingTests 12/12, TriggerTests 10/10 passed. Intervening clipboard, built-in validation, XAML and queue changes are disjoint. Native WPF, Native AOT and full Presentation test assembly were not executed.",
+        "nextActions": "Run the full Presentation test assembly when resources permit; assess FrameworkElement-owned event-trigger hookup and inheritance contexts separately under blocked frameworkelement-owned-triggers-parity before unblocking it.",
+        "recordedUtc": "2026-10-29T15:30:43.4778474\u002B00:00",
+        "owner": "codex-trigger-mutation-20261029"
       }
     },
     {
