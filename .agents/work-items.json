@@ -571,6 +571,14 @@
         "nextActions": "Run full Linux Presentation.Tests build and relevant validation suite when capacity is available; execute native WPF comparison before closing validation.",
         "recordedUtc": "2026-10-29T15:19:25.2605524\u002B00:00",
         "owner": "codex-linux-rulemetadata-20261029"
+      },
+      "xaml-event-root-parity": {
+        "commit": "5bd8fd34a7944e1249dfc0dea39f94ed875a9c46",
+        "summary": "Remove non-native direct event string binding fallback; retain EventConverter logical-root binding and raw converterless assignment values.",
+        "tests": "Fedora 45 XamlEventRootParityTests net10.0 and net11.0: 6 passed each; net10 repeated at e69ef7314. Pre-change negative probe failed as expected because hook received EventHandler instead of string. DeferredResourceParityTests net10: 26 passed with rebuilt project; RuntimeXamlServicesTests net10: 9 passed; root connection net11: 11 passed; ConnectionId net10: 18 passed. Native Windows runtime not tested.",
+        "nextActions": "Compare saved-root event binding, converterless event and error semantics directly against native Windows, including actual compiled deferred BAML; verify deferred resource behavior on net11.",
+        "recordedUtc": "2026-10-29T15:20:22.6742031\u002B00:00",
+        "owner": "codex-linux-xaml-event-e1b5a90db03543da983622b257497bc1"
       }
     },
     "operations": {
@@ -5004,6 +5012,13 @@
         "command": "checkpoint",
         "baseCommit": "af38997a5472404536d1a8ed96f03aca94eed0f1",
         "validUntilUtc": "2026-10-29T19:07:28.0953367\u002B00:00"
+      },
+      "7c28250e272142d8895f8213f6c67d17": {
+        "id": "xaml-event-root-parity",
+        "owner": "codex-linux-xaml-event-e1b5a90db03543da983622b257497bc1",
+        "command": "checkpoint",
+        "baseCommit": "5bd8fd34a7944e1249dfc0dea39f94ed875a9c46",
+        "validUntilUtc": "2026-10-29T18:47:32.0511197\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -7447,6 +7462,14 @@
           "src/RPF.System.Xaml/XamlObjectWriter.Values.cs",
           "tests/RPF.Presentation.Tests/XamlEventRootParityTests.cs"
         ]
+      },
+      "lastCheckpoint": {
+        "commit": "5bd8fd34a7944e1249dfc0dea39f94ed875a9c46",
+        "summary": "Remove non-native direct event string binding fallback; retain EventConverter logical-root binding and raw converterless assignment values.",
+        "tests": "Fedora 45 XamlEventRootParityTests net10.0 and net11.0: 6 passed each; net10 repeated at e69ef7314. Pre-change negative probe failed as expected because hook received EventHandler instead of string. DeferredResourceParityTests net10: 26 passed with rebuilt project; RuntimeXamlServicesTests net10: 9 passed; root connection net11: 11 passed; ConnectionId net10: 18 passed. Native Windows runtime not tested.",
+        "nextActions": "Compare saved-root event binding, converterless event and error semantics directly against native Windows, including actual compiled deferred BAML; verify deferred resource behavior on net11.",
+        "recordedUtc": "2026-10-29T15:20:22.6742031\u002B00:00",
+        "owner": "codex-linux-xaml-event-e1b5a90db03543da983622b257497bc1"
       }
     },
     {
