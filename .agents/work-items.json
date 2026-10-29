@@ -3167,7 +3167,8 @@
         "tests/RPF.Presentation.Tests/BindingOperationsClearAllTests.cs",
         "src/RPF.PresentationFramework/BindingValueObserver.cs",
         "tests/RPF.Presentation.Tests/BindingAdmissionContractTests.cs",
-        "tests/RPF.Presentation.Tests/BindingPathParameterTests.Reentry.cs"
+        "tests/RPF.Presentation.Tests/BindingPathParameterTests.Reentry.cs",
+        "tests/RPF.Presentation.Tests/NonvisualOneTimeBindingTests.Lifetime.cs"
       ],
       "acceptanceCriteria": [
         "Match native WPF converter-time IsDirty, explicit UpdateSource during forward conversion and nested target-edit timing against current source and native evidence.",
