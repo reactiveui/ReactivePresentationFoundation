@@ -22,7 +22,7 @@ public partial class UIElement : Media.Visual, IInputElement
         nameof(Opacity),
         typeof(double),
         typeof(UIElement),
-        new(1.0, static (owner, _) => ((UIElement)owner).InvalidateVisualResource()));
+        new UIPropertyMetadata(1.0, static (owner, _) => ((UIElement)owner).InvalidateVisualResource()));
 
     /// <summary>Identifies the cache policy applied to this element and its descendants.</summary>
     public static readonly DependencyProperty CacheModeProperty = DependencyProperty.Register(
@@ -80,7 +80,7 @@ public partial class UIElement : Media.Visual, IInputElement
         nameof(Focusable),
         typeof(bool),
         typeof(UIElement),
-        new(false, static (_, _) => Input.Keyboard.ScheduleFocusReevaluation()));
+        new UIPropertyMetadata(false, static (_, _) => Input.Keyboard.ScheduleFocusReevaluation()));
 
     /// <summary>Authorizes the focus manager to publish logical focus.</summary>
     internal static readonly DependencyPropertyKey IsFocusedPropertyKey = DependencyProperty.RegisterReadOnly(
