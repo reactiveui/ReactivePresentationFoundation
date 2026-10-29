@@ -2,7 +2,8 @@
   "version": 1,
   "nextReady": [
     "github-central-task-locking",
-    "freezable-frozen-current-binding"
+    "freezable-frozen-current-binding",
+    "xaml-member-error-state"
   ],
   "coordination": {
     "version": 1,
@@ -3991,6 +3992,23 @@
           "src/RPF.System.Xaml/XamlObjectWriter.Construction.cs"
         ]
       }
+    },
+    {
+      "id": "xaml-member-error-state",
+      "priority": 2,
+      "status": "ready",
+      "title": "Match XAML member state after callback errors",
+      "source": "Native writer retains the started member when root connector initialization throws; subsequent StartMember reports missing EndMember without retrying the callback. Coordinate with xaml-root-connection-parity.",
+      "dependsOn": [],
+      "scopes": [
+        "src/RPF.System.Xaml/XamlObjectWriter.Nodes.cs"
+      ],
+      "acceptanceCriteria": [
+        "Match native member and callback state after root connector failures without regressing other writer error states.",
+        "Verify native-backed TUnit retry and deferred BAML cases locally on Windows and Linux net10.0 and net11.0 without GitHub Actions."
+      ],
+      "nextActions": "Claim the writer node file before editing; characterize related construction and member failures and coordinate with the active root connector owner.",
+      "claim": null
     }
   ]
 }
