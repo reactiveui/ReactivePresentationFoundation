@@ -3,6 +3,8 @@
 // See the LICENSE file in the project root for full license information.
 namespace System.Windows.Controls;
 
+#nullable disable annotations
+
 /// <summary>Identifies validation errors supplied through <see cref="ComponentModel.INotifyDataErrorInfo"/>.</summary>
 public sealed class NotifyDataErrorValidationRule : ValidationRule
 {
@@ -16,5 +18,5 @@ public sealed class NotifyDataErrorValidationRule : ValidationRule
     }
 
     /// <inheritdoc/>
-    public override ValidationResult Validate(object? value, Globalization.CultureInfo cultureInfo) => ValidationResult.ValidResult;
+    public override ValidationResult Validate(object value, Globalization.CultureInfo cultureInfo) => ValidationResult.ValidResult;
 }

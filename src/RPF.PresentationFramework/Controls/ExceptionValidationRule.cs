@@ -3,6 +3,8 @@
 // See the LICENSE file in the project root for full license information.
 namespace System.Windows.Controls;
 
+#nullable disable annotations
+
 /// <summary>Requests conversion of source-update exceptions into validation errors.</summary>
 public sealed class ExceptionValidationRule : ValidationRule
 {
@@ -10,5 +12,5 @@ public sealed class ExceptionValidationRule : ValidationRule
     internal static readonly ExceptionValidationRule Instance = new();
 
     /// <inheritdoc/>
-    public override ValidationResult Validate(object? value, Globalization.CultureInfo cultureInfo) => ValidationResult.ValidResult;
+    public override ValidationResult Validate(object value, Globalization.CultureInfo cultureInfo) => ValidationResult.ValidResult;
 }
