@@ -3,9 +3,17 @@
 // See the LICENSE file in the project root for full license information.
 namespace System.Windows.Media.Animation;
 
+#nullable disable annotations
+
 /// <summary>Computes a typed animated property value from a clock.</summary>
 public abstract class AnimationTimeline : Timeline
 {
+    /// <summary>Identifies whether an animation adds its value to the base value.</summary>
+    public static readonly DependencyProperty IsAdditiveProperty = DependencyProperty.Register("IsAdditive", typeof(bool), typeof(AnimationTimeline), new(false));
+
+    /// <summary>Identifies whether an animation accumulates its value across iterations.</summary>
+    public static readonly DependencyProperty IsCumulativeProperty = DependencyProperty.Register("IsCumulative", typeof(bool), typeof(AnimationTimeline), new(false));
+
     /// <summary>Initializes a new instance of the <see cref="AnimationTimeline"/> class.</summary>
     protected AnimationTimeline()
     {
@@ -15,7 +23,14 @@ public abstract class AnimationTimeline : Timeline
     public abstract Type TargetPropertyType { get; }
 
     /// <summary>Gets whether the implicit destination supplies the final value.</summary>
-    public virtual bool IsDestinationDefault => false;
+    public virtual bool IsDestinationDefault
+    {
+        get
+        {
+            ReadPreamble();
+            return false;
+        }
+    }
 
     /// <summary>Copies base animation parameters.</summary>
     /// <returns>The mutable animation.</returns>
@@ -32,10 +47,8 @@ public abstract class AnimationTimeline : Timeline
     /// <returns>The animated value.</returns>
     public virtual object GetCurrentValue(object defaultOriginValue, object defaultDestinationValue, AnimationClock animationClock)
     {
-        ArgumentNullException.ThrowIfNull(animationClock);
         ReadPreamble();
-        animationClock.VerifyAccess();
-        throw new NotSupportedException("A custom animation must implement value generation in GetCurrentValue.");
+        return defaultDestinationValue;
     }
 
     /// <inheritdoc/>

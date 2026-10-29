@@ -23,12 +23,6 @@ public class QuaternionAnimation : QuaternionAnimationBase
     /// <summary>Identifies shortest arc interpolation.</summary>
     public static readonly DependencyProperty UseShortestPathProperty = DependencyProperty.Register(nameof(UseShortestPath), typeof(bool), typeof(QuaternionAnimation), new(true));
 
-    /// <summary>Identifies whether explicit endpoints are offsets from the implicit origin.</summary>
-    private static readonly DependencyProperty IsAdditiveProperty = DependencyProperty.Register(nameof(IsAdditive), typeof(bool), typeof(QuaternionAnimation), new(false));
-
-    /// <summary>Identifies whether each completed iteration adds its displacement.</summary>
-    private static readonly DependencyProperty IsCumulativeProperty = DependencyProperty.Register(nameof(IsCumulative), typeof(bool), typeof(QuaternionAnimation), new(false));
-
     /// <summary>Initializes a new instance of the <see cref="QuaternionAnimation"/> class.</summary>
     public QuaternionAnimation()
     {

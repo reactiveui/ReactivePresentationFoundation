@@ -18,12 +18,6 @@ public class VectorAnimation : VectorAnimationBase
     /// <summary>Identifies the optional relative displacement.</summary>
     public static readonly DependencyProperty ByProperty = DependencyProperty.Register(nameof(By), typeof(Vector?), typeof(VectorAnimation), new((object?)null), IsFiniteOptional);
 
-    /// <summary>Identifies whether explicit endvectors are offsets from the implicit origin.</summary>
-    private static readonly DependencyProperty IsAdditiveProperty = DependencyProperty.Register(nameof(IsAdditive), typeof(bool), typeof(VectorAnimation), new(false));
-
-    /// <summary>Identifies whether each completed iteration adds its displacement.</summary>
-    private static readonly DependencyProperty IsCumulativeProperty = DependencyProperty.Register(nameof(IsCumulative), typeof(bool), typeof(VectorAnimation), new(false));
-
     /// <summary>Initializes a new instance of the <see cref="VectorAnimation"/> class.</summary>
     public VectorAnimation()
     {

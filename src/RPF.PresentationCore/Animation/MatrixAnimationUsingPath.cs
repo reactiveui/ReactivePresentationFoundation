@@ -24,9 +24,6 @@ public class MatrixAnimationUsingPath : MatrixAnimationBase
     /// <summary>The angle of a full rotation.</summary>
     private const double FullTurn = 360;
 
-    /// <summary>Identifies additive composition without a noncanonical public identifier.</summary>
-    private static readonly DependencyProperty AdditiveProperty = DependencyProperty.Register(nameof(IsAdditive), typeof(bool), typeof(MatrixAnimationUsingPath), new(false));
-
     /// <summary>The cached endpoint displacement and angle, invalidated by resource graph changes.</summary>
     private volatile EndpointDisplacement? _displacement;
 
@@ -34,7 +31,7 @@ public class MatrixAnimationUsingPath : MatrixAnimationBase
     public bool DoesRotateWithTangent { get => (bool)GetValue(DoesRotateWithTangentProperty)!; set => SetValue(DoesRotateWithTangentProperty, value); }
 
     /// <summary>Gets or sets whether the generated matrix precedes the underlying origin.</summary>
-    public bool IsAdditive { get => (bool)GetValue(AdditiveProperty)!; set => SetValue(AdditiveProperty, value); }
+    public bool IsAdditive { get => (bool)GetValue(IsAdditiveProperty)!; set => SetValue(IsAdditiveProperty, value); }
 
     /// <summary>Gets or sets whether endpoint tangent angle differences accumulate over repeats.</summary>
     public bool IsAngleCumulative { get => (bool)GetValue(IsAngleCumulativeProperty)!; set => SetValue(IsAngleCumulativeProperty, value); }

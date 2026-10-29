@@ -18,12 +18,6 @@ public class DecimalAnimation : DecimalAnimationBase
     /// <summary>Identifies the optional relative displacement.</summary>
     public static readonly DependencyProperty ByProperty = DependencyProperty.Register(nameof(By), typeof(decimal?), typeof(DecimalAnimation), new((object?)null), IsValidOptional);
 
-    /// <summary>Identifies whether explicit endpoints are offsets from the implicit origin.</summary>
-    private static readonly DependencyProperty IsAdditiveProperty = DependencyProperty.Register(nameof(IsAdditive), typeof(bool), typeof(DecimalAnimation), new(false));
-
-    /// <summary>Identifies whether each completed iteration adds its displacement.</summary>
-    private static readonly DependencyProperty IsCumulativeProperty = DependencyProperty.Register(nameof(IsCumulative), typeof(bool), typeof(DecimalAnimation), new(false));
-
     /// <summary>Initializes a new instance of the <see cref="DecimalAnimation"/> class.</summary>
     public DecimalAnimation()
     {

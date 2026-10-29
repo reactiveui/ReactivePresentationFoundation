@@ -20,12 +20,6 @@ public class Point3DAnimation : Point3DAnimationBase
     /// <summary>Identifies the optional relative displacement.</summary>
     public static readonly DependencyProperty ByProperty = DependencyProperty.Register(nameof(By), typeof(Point3D?), typeof(Point3DAnimation), new((object?)null), IsFiniteOptional);
 
-    /// <summary>Identifies whether explicit endpoints are offsets from the implicit origin.</summary>
-    private static readonly DependencyProperty IsAdditiveProperty = DependencyProperty.Register(nameof(IsAdditive), typeof(bool), typeof(Point3DAnimation), new(false));
-
-    /// <summary>Identifies whether each completed iteration adds its displacement.</summary>
-    private static readonly DependencyProperty IsCumulativeProperty = DependencyProperty.Register(nameof(IsCumulative), typeof(bool), typeof(Point3DAnimation), new(false));
-
     /// <summary>Initializes a new instance of the <see cref="Point3DAnimation"/> class.</summary>
     public Point3DAnimation()
     {

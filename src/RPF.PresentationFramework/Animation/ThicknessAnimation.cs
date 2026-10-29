@@ -18,12 +18,6 @@ public class ThicknessAnimation : ThicknessAnimationBase
     /// <summary>Identifies the optional relative displacement.</summary>
     public static readonly DependencyProperty ByProperty = DependencyProperty.Register(nameof(By), typeof(Thickness?), typeof(ThicknessAnimation), new((object?)null), IsFiniteOptional);
 
-    /// <summary>Identifies whether explicit endpoints are offsets from the implicit origin.</summary>
-    private static readonly DependencyProperty IsAdditiveProperty = DependencyProperty.Register(nameof(IsAdditive), typeof(bool), typeof(ThicknessAnimation), new(false));
-
-    /// <summary>Identifies whether each completed iteration adds its displacement.</summary>
-    private static readonly DependencyProperty IsCumulativeProperty = DependencyProperty.Register(nameof(IsCumulative), typeof(bool), typeof(ThicknessAnimation), new(false));
-
     /// <summary>Initializes a new instance of the <see cref="ThicknessAnimation"/> class.</summary>
     public ThicknessAnimation()
     {

@@ -18,12 +18,6 @@ public class ColorAnimation : ColorAnimationBase
     /// <summary>Identifies the optional relative displacement.</summary>
     public static readonly DependencyProperty ByProperty = DependencyProperty.Register(nameof(By), typeof(Color?), typeof(ColorAnimation), new((object?)null));
 
-    /// <summary>Identifies whether explicit endpoints are offsets from the implicit origin.</summary>
-    private static readonly DependencyProperty IsAdditiveProperty = DependencyProperty.Register(nameof(IsAdditive), typeof(bool), typeof(ColorAnimation), new(false));
-
-    /// <summary>Identifies whether each completed iteration adds its displacement.</summary>
-    private static readonly DependencyProperty IsCumulativeProperty = DependencyProperty.Register(nameof(IsCumulative), typeof(bool), typeof(ColorAnimation), new(false));
-
     /// <summary>Initializes a new instance of the <see cref="ColorAnimation"/> class.</summary>
     public ColorAnimation()
     {

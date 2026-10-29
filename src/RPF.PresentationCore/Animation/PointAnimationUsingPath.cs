@@ -9,12 +9,6 @@ public class PointAnimationUsingPath : PointAnimationBase
     /// <summary>Identifies the path geometry dependency property.</summary>
     public static readonly DependencyProperty PathGeometryProperty = DependencyProperty.Register(nameof(PathGeometry), typeof(PathGeometry), typeof(PointAnimationUsingPath), new((object?)null));
 
-    /// <summary>Identifies additive composition.</summary>
-    private static readonly DependencyProperty AdditiveProperty = DependencyProperty.Register(nameof(IsAdditive), typeof(bool), typeof(PointAnimationUsingPath), new(false));
-
-    /// <summary>Identifies cumulative composition.</summary>
-    private static readonly DependencyProperty CumulativeProperty = DependencyProperty.Register(nameof(IsCumulative), typeof(bool), typeof(PointAnimationUsingPath), new(false));
-
     /// <summary>The cached endpoint displacement.</summary>
     private volatile object? _displacement;
 
@@ -28,15 +22,15 @@ public class PointAnimationUsingPath : PointAnimationBase
     /// <summary>Gets or sets whether output adds to the underlying origin.</summary>
     public bool IsAdditive
     {
-        get => (bool)GetValue(AdditiveProperty)!;
-        set => SetValue(AdditiveProperty, value);
+        get => (bool)GetValue(IsAdditiveProperty)!;
+        set => SetValue(IsAdditiveProperty, value);
     }
 
     /// <summary>Gets or sets whether endpoint displacement accumulates across iterations.</summary>
     public bool IsCumulative
     {
-        get => (bool)GetValue(CumulativeProperty)!;
-        set => SetValue(CumulativeProperty, value);
+        get => (bool)GetValue(IsCumulativeProperty)!;
+        set => SetValue(IsCumulativeProperty, value);
     }
 
     /// <summary>Copies base path-animation values.</summary>

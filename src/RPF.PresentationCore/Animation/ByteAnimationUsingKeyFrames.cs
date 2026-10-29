@@ -12,12 +12,6 @@ namespace System.Windows.Media.Animation;
 [ContentProperty(nameof(KeyFrames))]
 public class ByteAnimationUsingKeyFrames : ByteAnimationBase, IAddChild, IKeyFrameAnimation
 {
-    /// <summary>Identifies additive composition of key frame values.</summary>
-    private static readonly DependencyProperty AdditiveProperty = DependencyProperty.Register(nameof(IsAdditive), typeof(bool), typeof(ByteAnimationUsingKeyFrames), new(false));
-
-    /// <summary>Identifies accumulation across completed iterations.</summary>
-    private static readonly DependencyProperty CumulativeProperty = DependencyProperty.Register(nameof(IsCumulative), typeof(bool), typeof(ByteAnimationUsingKeyFrames), new(false));
-
     /// <summary>Retains the lazily created owned collection.</summary>
     private ByteKeyFrameCollection _keyFrames;
 
@@ -27,15 +21,15 @@ public class ByteAnimationUsingKeyFrames : ByteAnimationBase, IAddChild, IKeyFra
     /// <summary>Gets or sets whether values are offsets from the default origin.</summary>
     public bool IsAdditive
     {
-        get => (bool)GetValue(AdditiveProperty);
-        set => SetValue(AdditiveProperty, value);
+        get => (bool)GetValue(IsAdditiveProperty);
+        set => SetValue(IsAdditiveProperty, value);
     }
 
     /// <summary>Gets or sets whether completed iterations add the final key frame value.</summary>
     public bool IsCumulative
     {
-        get => (bool)GetValue(CumulativeProperty);
-        set => SetValue(CumulativeProperty, value);
+        get => (bool)GetValue(IsCumulativeProperty);
+        set => SetValue(IsCumulativeProperty, value);
     }
 
     /// <summary>Gets or sets the owned key frame collection.</summary>

@@ -20,12 +20,6 @@ public class Vector3DAnimation : Vector3DAnimationBase
     /// <summary>Identifies the optional relative displacement.</summary>
     public static readonly DependencyProperty ByProperty = DependencyProperty.Register(nameof(By), typeof(Vector3D?), typeof(Vector3DAnimation), new((object?)null), IsFiniteOptional);
 
-    /// <summary>Identifies whether explicit endpoints are offsets from the implicit origin.</summary>
-    private static readonly DependencyProperty IsAdditiveProperty = DependencyProperty.Register(nameof(IsAdditive), typeof(bool), typeof(Vector3DAnimation), new(false));
-
-    /// <summary>Identifies whether each completed iteration adds its displacement.</summary>
-    private static readonly DependencyProperty IsCumulativeProperty = DependencyProperty.Register(nameof(IsCumulative), typeof(bool), typeof(Vector3DAnimation), new(false));
-
     /// <summary>Initializes a new instance of the <see cref="Vector3DAnimation"/> class.</summary>
     public Vector3DAnimation()
     {

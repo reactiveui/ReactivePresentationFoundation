@@ -18,12 +18,6 @@ public class Int16Animation : Int16AnimationBase
     /// <summary>Identifies the optional relative displacement.</summary>
     public static readonly DependencyProperty ByProperty = DependencyProperty.Register(nameof(By), typeof(short?), typeof(Int16Animation), new((object?)null), IsValidOptional);
 
-    /// <summary>Identifies whether explicit endpoints are offsets from the implicit origin.</summary>
-    private static readonly DependencyProperty IsAdditiveProperty = DependencyProperty.Register(nameof(IsAdditive), typeof(bool), typeof(Int16Animation), new(false));
-
-    /// <summary>Identifies whether each completed iteration adds its displacement.</summary>
-    private static readonly DependencyProperty IsCumulativeProperty = DependencyProperty.Register(nameof(IsCumulative), typeof(bool), typeof(Int16Animation), new(false));
-
     /// <summary>Initializes a new instance of the <see cref="Int16Animation"/> class.</summary>
     public Int16Animation()
     {

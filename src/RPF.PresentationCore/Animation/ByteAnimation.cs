@@ -18,12 +18,6 @@ public class ByteAnimation : ByteAnimationBase
     /// <summary>Identifies the optional relative displacement.</summary>
     public static readonly DependencyProperty ByProperty = DependencyProperty.Register(nameof(By), typeof(byte?), typeof(ByteAnimation), new((object?)null), IsValidOptional);
 
-    /// <summary>Identifies whether explicit endpoints are offsets from the implicit origin.</summary>
-    private static readonly DependencyProperty IsAdditiveProperty = DependencyProperty.Register(nameof(IsAdditive), typeof(bool), typeof(ByteAnimation), new(false));
-
-    /// <summary>Identifies whether each completed iteration adds its displacement.</summary>
-    private static readonly DependencyProperty IsCumulativeProperty = DependencyProperty.Register(nameof(IsCumulative), typeof(bool), typeof(ByteAnimation), new(false));
-
     /// <summary>Initializes a new instance of the <see cref="ByteAnimation"/> class.</summary>
     public ByteAnimation()
     {

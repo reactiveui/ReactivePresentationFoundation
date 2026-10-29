@@ -21,12 +21,6 @@ public class Int32Animation : Int32AnimationBase
     /// <summary>The half-unit adjustment before truncating displacement.</summary>
     private const double Half = 0.5D;
 
-    /// <summary>Identifies whether explicit endpoints are offsets from the implicit origin.</summary>
-    private static readonly DependencyProperty IsAdditiveProperty = DependencyProperty.Register(nameof(IsAdditive), typeof(bool), typeof(Int32Animation), new(false));
-
-    /// <summary>Identifies whether each completed iteration adds its displacement.</summary>
-    private static readonly DependencyProperty IsCumulativeProperty = DependencyProperty.Register(nameof(IsCumulative), typeof(bool), typeof(Int32Animation), new(false));
-
     /// <summary>Initializes a new instance of the <see cref="Int32Animation"/> class.</summary>
     public Int32Animation()
     {

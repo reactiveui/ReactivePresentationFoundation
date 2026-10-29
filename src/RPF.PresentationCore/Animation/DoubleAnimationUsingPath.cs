@@ -27,12 +27,6 @@ public class DoubleAnimationUsingPath : DoubleAnimationBase
     /// <summary>The angle of a full rotation.</summary>
     private const double FullTurn = 360;
 
-    /// <summary>Identifies additive composition without exposing a noncanonical public field.</summary>
-    private static readonly DependencyProperty AdditiveProperty = DependencyProperty.Register(nameof(IsAdditive), typeof(bool), typeof(DoubleAnimationUsingPath), new(false));
-
-    /// <summary>Identifies cumulative composition without exposing a noncanonical public field.</summary>
-    private static readonly DependencyProperty CumulativeProperty = DependencyProperty.Register(nameof(IsCumulative), typeof(bool), typeof(DoubleAnimationUsingPath), new(false));
-
     /// <summary>The endpoint displacement, invalidated when the resource graph changes.</summary>
     private volatile object? _displacement;
 
@@ -51,10 +45,10 @@ public class DoubleAnimationUsingPath : DoubleAnimationBase
     }
 
     /// <summary>Gets or sets whether the path output is added to the underlying origin.</summary>
-    public bool IsAdditive { get => (bool)GetValue(AdditiveProperty)!; set => SetValue(AdditiveProperty, value); }
+    public bool IsAdditive { get => (bool)GetValue(IsAdditiveProperty)!; set => SetValue(IsAdditiveProperty, value); }
 
     /// <summary>Gets or sets whether endpoint displacement accumulates across iterations.</summary>
-    public bool IsCumulative { get => (bool)GetValue(CumulativeProperty)!; set => SetValue(CumulativeProperty, value); }
+    public bool IsCumulative { get => (bool)GetValue(IsCumulativeProperty)!; set => SetValue(IsCumulativeProperty, value); }
 
     /// <summary>Copies the base path-animation values.</summary>
     /// <returns>The independent mutable animation.</returns>

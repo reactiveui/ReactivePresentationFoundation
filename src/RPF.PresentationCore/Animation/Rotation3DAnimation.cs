@@ -20,12 +20,6 @@ public class Rotation3DAnimation : Rotation3DAnimationBase
     /// <summary>Identifies the optional relative displacement.</summary>
     public static readonly DependencyProperty ByProperty = DependencyProperty.Register(nameof(By), typeof(Rotation3D), typeof(Rotation3DAnimation), new((object?)null), IsValidOptional);
 
-    /// <summary>Identifies whether explicit endpoints are offsets from the implicit origin.</summary>
-    private static readonly DependencyProperty IsAdditiveProperty = DependencyProperty.Register(nameof(IsAdditive), typeof(bool), typeof(Rotation3DAnimation), new(false));
-
-    /// <summary>Identifies whether each completed iteration adds its displacement.</summary>
-    private static readonly DependencyProperty IsCumulativeProperty = DependencyProperty.Register(nameof(IsCumulative), typeof(bool), typeof(Rotation3DAnimation), new(false));
-
     /// <summary>Initializes a new instance of the <see cref="Rotation3DAnimation"/> class.</summary>
     public Rotation3DAnimation()
     {
