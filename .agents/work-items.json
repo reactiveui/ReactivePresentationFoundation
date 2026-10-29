@@ -187,11 +187,11 @@
         "owner": "codex-binding-status-20261029"
       },
       "deferred-resource-dictionary-parity": {
-        "commit": "95d5b39bf497ef27525679369b68b1d5cf0d8e18",
-        "summary": "Load bounded compiled dictionary resources lazily with native-backed hooks and lifecycle",
-        "tests": "Refreshed main base 9de922617: full RPF.Baml.Tests TUnit candidate 45 passed, 0 failed/skipped per Windows/Fedora net10/net11; Presentation resource filter 209 passed, 0 failed/skipped per OS/TFM. Native WPF Windows net10/net11 deferred fixture 14/14, nonshared fixture 3/3, hook-mutation fixture 2/2, markup fixture 1/1 per TFM. Windows and Fedora Git-free snapshot builds succeeded with MINVER1001 warnings. Working-tree full BAML run has 45/47 passing: two uncommitted DynamicResource tests still fail due eager assignment. MTP MCP coverage inspected; no GitHub Actions used.",
-        "nextActions": "Implement native deferred DynamicResource expression references and per-consumer caching with coordinated WindowsBase/Freezable owners; preserve uncommitted DeferredResourceParity.Dynamic.cs tests. Characterize nonshared construction failure/recursion and merged owners, ordinary hook cache and live Values discrepancies, static-resource/key-element BAML headers, complete markup ambient services, assembly resolution and trim/Native AOT behavior. Continue WPF parity; do not claim full support.",
-        "recordedUtc": "2026-10-29T05:35:57.0960747\u002B00:00",
+        "commit": "0fb4cf64ccafa31de78868079cb0be6ae085fbad",
+        "summary": "Match WPF deferred failure, merged fallback and preparation reentrancy",
+        "tests": "Against refreshed base 33aa2e033: full isolated RPF.Baml.Tests 55/55 and Presentation resource filter 209/209 passed on Windows and Fedora, each net10/net11, zero skips. Snapshot builds had only MINVER1001 missing-Git warnings. Native WPF Windows net10/net11 constructor/merged, context and FreezeCore probes passed; read-only owner 1/1 each. The uncommitted DynamicResource draft still has two failures, and separate new key-return draft tests have two known failures; both excluded from isolated committed-cohort snapshots. No GitHub Actions used.",
+        "nextActions": "Continue uncommitted KeyElementStart/End reader and native-backed tests; two separate key-return tests still fail because WPF calls ProvideValue a second time with ResourceDictionary.DeferrableContent as target. Secure additional disjoint scope before implementing actual DeferrableContent, converter and schema/writer bridge. Preserve DynamicResource draft; coordinate deferred expression and Freezable property-system work with active owners. Also investigate ordinary hook cache, live Values, static-resource BAML, ambient services, assembly resolution and trimming/Native AOT; do not claim complete parity.",
+        "recordedUtc": "2026-10-29T06:05:58.4415736\u002B00:00",
         "owner": "codex-resource-deferred-20261029"
       }
     },
@@ -2176,6 +2176,13 @@
         "command": "checkpoint",
         "baseCommit": "1f3c1d0f21816c5897723702068f158f9afbfcb0",
         "validUntilUtc": "2026-10-29T06:32:56.5021700\u002B00:00"
+      },
+      "1654353282474aa7a5109ec78b26431d": {
+        "id": "deferred-resource-dictionary-parity",
+        "owner": "codex-resource-deferred-20261029",
+        "command": "checkpoint",
+        "baseCommit": "0fb4cf64ccafa31de78868079cb0be6ae085fbad",
+        "validUntilUtc": "2026-10-29T06:30:11.7430430\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -3633,11 +3640,11 @@
         ]
       },
       "lastCheckpoint": {
-        "commit": "95d5b39bf497ef27525679369b68b1d5cf0d8e18",
-        "summary": "Load bounded compiled dictionary resources lazily with native-backed hooks and lifecycle",
-        "tests": "Refreshed main base 9de922617: full RPF.Baml.Tests TUnit candidate 45 passed, 0 failed/skipped per Windows/Fedora net10/net11; Presentation resource filter 209 passed, 0 failed/skipped per OS/TFM. Native WPF Windows net10/net11 deferred fixture 14/14, nonshared fixture 3/3, hook-mutation fixture 2/2, markup fixture 1/1 per TFM. Windows and Fedora Git-free snapshot builds succeeded with MINVER1001 warnings. Working-tree full BAML run has 45/47 passing: two uncommitted DynamicResource tests still fail due eager assignment. MTP MCP coverage inspected; no GitHub Actions used.",
-        "nextActions": "Implement native deferred DynamicResource expression references and per-consumer caching with coordinated WindowsBase/Freezable owners; preserve uncommitted DeferredResourceParity.Dynamic.cs tests. Characterize nonshared construction failure/recursion and merged owners, ordinary hook cache and live Values discrepancies, static-resource/key-element BAML headers, complete markup ambient services, assembly resolution and trim/Native AOT behavior. Continue WPF parity; do not claim full support.",
-        "recordedUtc": "2026-10-29T05:35:57.0960747\u002B00:00",
+        "commit": "0fb4cf64ccafa31de78868079cb0be6ae085fbad",
+        "summary": "Match WPF deferred failure, merged fallback and preparation reentrancy",
+        "tests": "Against refreshed base 33aa2e033: full isolated RPF.Baml.Tests 55/55 and Presentation resource filter 209/209 passed on Windows and Fedora, each net10/net11, zero skips. Snapshot builds had only MINVER1001 missing-Git warnings. Native WPF Windows net10/net11 constructor/merged, context and FreezeCore probes passed; read-only owner 1/1 each. The uncommitted DynamicResource draft still has two failures, and separate new key-return draft tests have two known failures; both excluded from isolated committed-cohort snapshots. No GitHub Actions used.",
+        "nextActions": "Continue uncommitted KeyElementStart/End reader and native-backed tests; two separate key-return tests still fail because WPF calls ProvideValue a second time with ResourceDictionary.DeferrableContent as target. Secure additional disjoint scope before implementing actual DeferrableContent, converter and schema/writer bridge. Preserve DynamicResource draft; coordinate deferred expression and Freezable property-system work with active owners. Also investigate ordinary hook cache, live Values, static-resource BAML, ambient services, assembly resolution and trimming/Native AOT; do not claim complete parity.",
+        "recordedUtc": "2026-10-29T06:05:58.4415736\u002B00:00",
         "owner": "codex-resource-deferred-20261029"
       }
     }
