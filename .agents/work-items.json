@@ -5650,7 +5650,8 @@
       "source": "Native System.Xaml invokes IComponentConnector.Connect(0, root) after root BeginInit and before its after-init callback; coordinate with the XAML connection ID and deferred BAML owners.",
       "dependsOn": [],
       "scopes": [
-        "src/RPF.System.Xaml/XamlObjectWriter.Construction.cs"
+        "src/RPF.System.Xaml/XamlObjectWriter.Construction.cs",
+        "tests/RPF.Presentation.Tests/XamlRootConnectionParityTests.cs"
       ],
       "acceptanceCriteria": [
         "Match native root component connector initialization timing, callback behavior, and exceptions without changing other initialization semantics.",
