@@ -38,6 +38,9 @@ public sealed class PriorityBindingExpression : BindingExpressionBase
     /// <summary>Tracks target-resource acquisition.</summary>
     private bool _initialized;
 
+    /// <summary>Retains the priority expression's status independently of its children.</summary>
+    private BindingStatus _status;
+
     /// <summary>Prevents nested selection and target-publication loops.</summary>
     private bool _selecting;
 
@@ -101,6 +104,9 @@ public sealed class PriorityBindingExpression : BindingExpressionBase
     internal override bool IsDirtyCore => ActiveChild?.IsDirty ?? false;
 
     /// <inheritdoc/>
+    internal override BindingStatus StatusCore => _status;
+
+    /// <inheritdoc/>
     internal override bool PreservesTargetAssignment => !IsDetached && (ActiveChild?.PreservesTargetAssignment ?? true);
 
     /// <summary>Gets the active single-source expression.</summary>
@@ -132,6 +138,11 @@ public sealed class PriorityBindingExpression : BindingExpressionBase
         if (IsDetached)
         {
             return;
+        }
+
+        if (_status == BindingStatus.Unattached)
+        {
+            _status = BindingStatus.Active;
         }
 
         _ = BindingExpressions;
@@ -426,10 +437,16 @@ public sealed class PriorityBindingExpression : BindingExpressionBase
         }
 
         var active = ActiveChild;
-        var value = active is not null ? active.PriorityValue : GetParentFallback();
+        var fallbackUnavailable = false;
+        var value = active is not null ? active.PriorityValue : GetParentFallback(out fallbackUnavailable);
         if (!IsValueRequestCurrent(request) || ReferenceEquals(value, Binding.DoNothing))
         {
             return;
+        }
+
+        if (fallbackUnavailable && _status == BindingStatus.Active)
+        {
+            _status = BindingStatus.UpdateTargetError;
         }
 
         _currentValue = value;
@@ -467,8 +484,9 @@ public sealed class PriorityBindingExpression : BindingExpressionBase
     }
 
     /// <summary>Resolves the parent fallback only after every child has failed.</summary>
+    /// <param name="unavailable">Whether no valid fallback was supplied.</param>
     /// <returns>The legal parent fallback or applicable metadata default.</returns>
-    private object? GetParentFallback()
+    private object? GetParentFallback(out bool unavailable)
     {
         var fallback = ParentPriorityBinding.FallbackValue;
         if (!ReferenceEquals(fallback, DependencyProperty.UnsetValue) && !ReferenceEquals(fallback, Binding.DoNothing))
@@ -476,9 +494,8 @@ public sealed class PriorityBindingExpression : BindingExpressionBase
             fallback = DefaultValueConverter.Convert(fallback, TargetProperty!.PropertyType, Globalization.CultureInfo.CurrentCulture);
         }
 
-        return !ReferenceEquals(fallback, DependencyProperty.UnsetValue) && !ReferenceEquals(fallback, Binding.DoNothing) && TargetProperty!.IsValidValue(fallback)
-            ? fallback
-            : TargetProperty!.GetMetadata(Target.GetType()).DefaultValue;
+        unavailable = ReferenceEquals(fallback, DependencyProperty.UnsetValue) || ReferenceEquals(fallback, Binding.DoNothing) || !TargetProperty!.IsValidValue(fallback);
+        return unavailable ? TargetProperty!.GetMetadata(Target.GetType()).DefaultValue : fallback;
     }
 
     /// <summary>Forwards focus loss to the currently selected child's trigger.</summary>
