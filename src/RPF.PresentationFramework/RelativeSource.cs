@@ -7,6 +7,15 @@ namespace System.Windows.Data;
 [Markup.MarkupExtensionReturnType(typeof(RelativeSource))]
 public class RelativeSource : Markup.MarkupExtension, ISupportInitialize
 {
+    /// <summary>Stores the lazily created previous-data source.</summary>
+    private static RelativeSource? _previousData;
+
+    /// <summary>Stores the lazily created self source.</summary>
+    private static RelativeSource? _self;
+
+    /// <summary>Stores the lazily created templated-parent source.</summary>
+    private static RelativeSource? _templatedParent;
+
     /// <summary>Stores the immutable mode after initialization.</summary>
     private RelativeSourceMode _mode = RelativeSourceMode.FindAncestor;
 
@@ -38,13 +47,34 @@ public class RelativeSource : Markup.MarkupExtension, ISupportInitialize
 
 #nullable disable annotations
     /// <summary>Gets the shared source selecting the previous displayed data occurrence.</summary>
-    public static RelativeSource PreviousData { get; } = new(RelativeSourceMode.PreviousData);
+    public static RelativeSource PreviousData
+    {
+        get
+        {
+            _previousData ??= new(RelativeSourceMode.PreviousData);
+            return _previousData;
+        }
+    }
 
     /// <summary>Gets the shared source selecting the target itself.</summary>
-    public static RelativeSource Self { get; } = new(RelativeSourceMode.Self);
+    public static RelativeSource Self
+    {
+        get
+        {
+            _self ??= new(RelativeSourceMode.Self);
+            return _self;
+        }
+    }
 
     /// <summary>Gets the shared source selecting the target's template owner.</summary>
-    public static RelativeSource TemplatedParent { get; } = new(RelativeSourceMode.TemplatedParent);
+    public static RelativeSource TemplatedParent
+    {
+        get
+        {
+            _templatedParent ??= new(RelativeSourceMode.TemplatedParent);
+            return _templatedParent;
+        }
+    }
 #nullable restore annotations
 
     /// <summary>Gets or sets the mode before it is initialized.</summary>
