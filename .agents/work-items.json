@@ -10,7 +10,6 @@
     "framework-language-api-metadata",
     "textblock-inline-parent-publication",
     "dependency-property-recovery-publication",
-    "uielement-isvisible-parity",
     "relative-source-initialization-parity",
     "deferred-resource-dictionary-parity",
     "deferrable-content-bridge",
@@ -21,7 +20,6 @@
     "wpf-deferred-loader-state",
     "xaml-connection-state",
     "priority-binding-status-parity",
-    "keyboard-focused-readonly-parity",
     "xaml-supplied-base-uri-tests",
     "textblock-inline-formatting",
     "queue-history-scan-optimization"
@@ -158,6 +156,18 @@
           "tests/RPF.Presentation.Tests/XmlNamespaceMappingInitializationParity"
         ],
         "tokenHash": "A6F687C2FB8BFBF843E9BDFD72D4DA92D4476461EC08077A2635FCC4669AE180"
+      },
+      "uielement-enabled-core-command-phase": {
+        "owner": "codex-enabled-core-20261029-48d5a690f8",
+        "expiresUtc": "2026-10-29T18:05:11.1260826\u002B00:00",
+        "scopes": [
+          "src/RPF.PresentationCore/UIElement.cs",
+          "src/RPF.PresentationCore/UIElement.IsEnabledCore.cs",
+          "src/RPF.PresentationFramework/ButtonBase.Commands.cs",
+          "src/RPF.PresentationFramework/MenuItem.Commands.cs",
+          "tests/RPF.Presentation.Tests/EnabledCoreDependencyTests.cs"
+        ],
+        "tokenHash": "9EF7A7E1DCB4EE48E66A0840E8CAB437DED52EF17F88CF35C79231B2C1D83E72"
       }
     },
     "completed": {
@@ -4539,6 +4549,13 @@
         "command": "claim",
         "baseCommit": "370394a0971e656f9362cdf4853695e975bbddf0",
         "validUntilUtc": "2026-10-29T18:03:23.0809831\u002B00:00"
+      },
+      "bb5561b2ce4a4ca8973e5ebce879bf73": {
+        "id": "uielement-enabled-core-command-phase",
+        "owner": "codex-enabled-core-20261029-48d5a690f8",
+        "command": "claim",
+        "baseCommit": "65b4daa25f8ac875cbbe8dab5a72ddd7cc9d60a7",
+        "validUntilUtc": "2026-10-29T18:05:11.1260826\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -6788,7 +6805,7 @@
     {
       "id": "uielement-enabled-core-command-phase",
       "priority": 2,
-      "status": "ready",
+      "status": "in-progress",
       "title": "Integrate historical IsEnabledCore and command coercion phase",
       "source": "Review and integrate the first IsEnabled phase from published historical commit a47783629b012ff9ac136aec3ff200b8c4762888 against current main. Historical evidence is a source reference, not current-main test evidence; preserve the current shared IsEnabledChanged event store and all broader UIElement parity handoffs.",
       "dependsOn": [],
@@ -6805,7 +6822,17 @@
         "Record logical/visual parent and descendant propagation, ContentElement shared dependency-property ownership, 3D behavior, input/automation invalidation, native Windows WPF and trimming/native AOT validation as incomplete broader follow-up; do not claim full IsEnabled or WPF parity from this phase."
       ],
       "nextActions": "Claim and confirm these narrow scopes before implementation. Coordinate UIElement.cs with the released uielement-isvisible-parity and keyboard-focused-readonly-parity items; the normal claim conflict checks must prevent overlapping ownership. Re-review historical a47783629 against current source and WPF, integrate only the scoped local/core/command phase, preserve the current shared event store, run focused Linux tests, and leave parent/content/native/AOT and other broader parity actions explicitly outstanding.",
-      "claim": null
+      "claim": {
+        "owner": "codex-enabled-core-20261029-48d5a690f8",
+        "expiresUtc": "2026-10-29T18:05:11.1260826\u002B00:00",
+        "scopes": [
+          "src/RPF.PresentationCore/UIElement.cs",
+          "src/RPF.PresentationCore/UIElement.IsEnabledCore.cs",
+          "src/RPF.PresentationFramework/ButtonBase.Commands.cs",
+          "src/RPF.PresentationFramework/MenuItem.Commands.cs",
+          "tests/RPF.Presentation.Tests/EnabledCoreDependencyTests.cs"
+        ]
+      }
     }
   ]
 }
