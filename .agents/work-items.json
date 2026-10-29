@@ -1,6 +1,7 @@
 {
   "version": 1,
   "nextReady": [
+    "central-package-management-consolidation",
     "binding-expression-status-api",
     "binding-source-transfer-dirty-phases",
     "freezable-frozen-current-binding",
@@ -3503,6 +3504,28 @@
     ]
   },
   "items": [
+    {
+      "id": "central-package-management-consolidation",
+      "priority": 1,
+      "status": "ready",
+      "title": "Consolidate repository central package management",
+      "source": "User request 2026-10-29",
+      "dependsOn": [],
+      "scopes": [
+        "Directory.Packages.props",
+        "Plugins/",
+        "validation/",
+        "docs/validation/",
+        "docs/compatibility-receipts/",
+        "samples/ReactiveFrame/ReactiveFrame.csproj"
+      ],
+      "acceptanceCriteria": [
+        "Exactly one repository Directory.Packages.props remains, at the root, and package versions are shared without per-project overrides except OS-specific packages.",
+        "Repository instructions do not require per-directory central package management.",
+        "Affected restores, builds and meaningful tests are verified locally on Windows and Linux, with limitations recorded."
+      ],
+      "claim": null
+    },
     {
       "id": "tmds-dbus-protocol-0952",
       "priority": 1,
