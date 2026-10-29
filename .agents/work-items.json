@@ -139,7 +139,7 @@
       },
       "central-package-management-consolidation": {
         "owner": "codex-cpm-dcfb91bf9b944bd0b478f66acb5b2bff",
-        "expiresUtc": "2026-10-29T13:50:36.8099078\u002B00:00",
+        "expiresUtc": "2026-10-29T13:59:30.1601869\u002B00:00",
         "scopes": [
           "Directory.Packages.props",
           "Plugins/",
@@ -3552,6 +3552,13 @@
         "command": "renew",
         "baseCommit": "0bc9ad67a8a91b77f2a50592c6efdf6b8f571c85",
         "validUntilUtc": "2026-10-29T13:44:36.2960026\u002B00:00"
+      },
+      "6999a46dcbfa44c5b22a9de7ca90ee2f": {
+        "id": "central-package-management-consolidation",
+        "owner": "codex-cpm-dcfb91bf9b944bd0b478f66acb5b2bff",
+        "command": "renew",
+        "baseCommit": "74ccc9b7a1f6f7577f71d003f944bdb4a7e55344",
+        "validUntilUtc": "2026-10-29T13:50:36.8099078\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -3650,7 +3657,7 @@
       ],
       "claim": {
         "owner": "codex-cpm-dcfb91bf9b944bd0b478f66acb5b2bff",
-        "expiresUtc": "2026-10-29T13:50:36.8099078\u002B00:00",
+        "expiresUtc": "2026-10-29T13:59:30.1601869\u002B00:00",
         "scopes": [
           "Directory.Packages.props",
           "Plugins/",
