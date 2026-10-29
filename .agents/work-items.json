@@ -1,6 +1,7 @@
 {
   "version": 1,
   "nextReady": [
+    "trigger-collection-issealed-parity",
     "grid-definition-offset-parity",
     "dependency-property-metadata-validation-parity",
     "github-central-task-locking",
@@ -4405,6 +4406,23 @@
     ]
   },
   "items": [
+    {
+      "id": "trigger-collection-issealed-parity",
+      "priority": 1,
+      "status": "ready",
+      "title": "Expose WPF TriggerCollection.IsSealed state",
+      "source": "WPF TriggerCollection.IsSealed directly returns the collection sealed flag without a thread-access check.",
+      "dependsOn": [],
+      "scopes": [
+        "src/RPF.PresentationFramework/TriggerCollection.cs",
+        "tests/RPF.Presentation.Tests/TriggerCollectionIsSealedParity"
+      ],
+      "acceptanceCriteria": [
+        "Expose the public read-only boolean IsSealed API using the existing collection sealing state, matching WPF cross-thread getter behavior.",
+        "Add C# API and behavior tests covering style and template sealing, lazy creation and sequential foreign-thread reads; run relevant strict Linux builds and tests."
+      ],
+      "nextActions": "Claim before editing; validate WPF source behavior and test evidence."
+    },
     {
       "id": "framework-selector-nullability-parity",
       "priority": 2,
