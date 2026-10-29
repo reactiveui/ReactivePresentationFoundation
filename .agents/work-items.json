@@ -8497,6 +8497,32 @@
       }
     },
     {
+      "id": "xaml-name-scope-completion-clear",
+      "priority": 2,
+      "status": "ready",
+      "title": "Match XAML name-scope completion across writer Clear",
+      "source": "WPF retains completion subscribers and captures their name-scope dictionary references; each completion supplies a completed resolver for the captured scopes.",
+      "dependsOn": [],
+      "scopes": [
+        "src/RPF.System.Xaml/XamlObjectWriter.cs",
+        "src/RPF.System.Xaml/XamlObjectWriter.Names.cs",
+        "src/RPF.System.Xaml/XamlObjectWriter.ServiceNames.cs",
+        "src/RPF.System.Xaml/XamlObjectWriter.Services.cs",
+        "src/RPF.System.Xaml/XamlObjectWriter.Completion.cs",
+        "src/RPF.System.Xaml/XamlObjectWriter.Frames.cs",
+        "src/RPF.System.Xaml/XamlObjectWriter.SavedContext.cs",
+        "src/RPF.System.Xaml/XamlObjectWriter.Directives.cs",
+        "src/RPF.System.Xaml/XamlObjectWriter.Nodes.cs",
+        "tests/RPF.Presentation.Tests/XamlNameScopeCompletionParity"
+      ],
+      "acceptanceCriteria": [
+        "Match WPF completion-subscriber add/remove, repeated completion, captured root and external scope identity across Clear, and completed resolver sender semantics.",
+        "Verify C# TUnit cases for retained and mutated scopes, resolver methods, enumeration, subscriptions, failure and disposal behavior, plus related writer and BAML regressions on Fedora net10.0 and net11.0."
+      ],
+      "nextActions": "Claim before edits; compare ObjectWriterContext subscriber stack snapshots and StackWalkNameResolver with RPF, retain scope identities rather than copying name values, and distinguish external shared scope. Preserve the construction reentrancy and root-cache handoffs. Record nested per-frame scopes, name-fixup graph, native Windows WPF execution and Native AOT as unverified unless actually covered.",
+      "claim": null
+    },
+    {
       "id": "xaml-construction-reentrancy-parity",
       "priority": 2,
       "status": "ready",
