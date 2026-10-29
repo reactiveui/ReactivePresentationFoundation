@@ -449,12 +449,12 @@
         "owner": "codex-linux-xaml-member-7a927eb5f60c407aa92fb31bbe554333"
       },
       "dispatcher-legacy-begininvoke-parity": {
-        "commit": "9cea3dc6d31dc4fe6c29a20edc3cfe01ea328d1b",
-        "summary": "Add WPF legacy Dispatcher BeginInvoke overloads and priority-first metadata",
-        "tests": "Linux Release net10 build zero warnings/errors; new legacy BeginInvoke tests 5 passed and full WindowsBase suite 1372 passed, zero skips. Tested against deef1d54 before disjoint selector, keyboard and TriggerCollection updates; source and WPF signatures reviewed. Native Windows and Native AOT execution not run.",
-        "nextActions": "Complete WPF parity for the pre-existing BeginInvoke(DispatcherPriority, Delegate) and BeginInvoke(Delegate, params object[]) shutdown/dispatch/exception behavior; compare DynamicInvoke wrapping and dispatcher hooks with WPF, preserve typed fast paths and coordinate broader scheduler tests. Validate native Windows WPF and Native AOT. Task remains partial.",
-        "recordedUtc": "2026-10-29T13:53:24.3049242\u002B00:00",
-        "owner": "codex-linux-dispatcher-legacy-20261029"
+        "commit": "901f014e0996a8df0ff1822d140e4c10d6a448aa",
+        "summary": "Match WPF existing legacy BeginInvoke overload dispatch and shutdown",
+        "tests": "Linux Release net10 build zero warnings/errors; focused tests 4 passed, full WindowsBase suite 1377 passed; Native Windows WPF and Native AOT not run.",
+        "nextActions": "Compare dispatcher hooks and handled exception behavior: WPF handled legacy exceptions complete the operation successfully while RPF currently faults before UnhandledException; coordinate DispatcherOperation and routing changes. Normalize raw NullableContext metadata across the Dispatcher partial type: effective overload nullability matches WPF but RPF emits an extra context attribute. Preserve typed fast paths and assess Native AOT DynamicInvoke fallback. Validate native Windows WPF and Native AOT. Task remains partial.",
+        "recordedUtc": "2026-10-29T14:14:03.9604447\u002B00:00",
+        "owner": "codex-linux-dispatcher-existing-20261029"
       },
       "xaml-supplied-base-uri-tests": {
         "commit": "0c08b32188c3eb3e2234750a95399903eb10f8ef",
@@ -4567,6 +4567,13 @@
         "command": "claim",
         "baseCommit": "988cf56f819049b607ab4270469480f02a142e41",
         "validUntilUtc": "2026-10-29T18:11:33.0055535\u002B00:00"
+      },
+      "38fd6b2e51004883b3b8aab2ec97f779": {
+        "id": "dispatcher-legacy-begininvoke-parity",
+        "owner": "codex-linux-dispatcher-existing-20261029",
+        "command": "checkpoint",
+        "baseCommit": "901f014e0996a8df0ff1822d140e4c10d6a448aa",
+        "validUntilUtc": "2026-10-29T17:58:17.4302584\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -4721,12 +4728,12 @@
         ]
       },
       "lastCheckpoint": {
-        "commit": "9cea3dc6d31dc4fe6c29a20edc3cfe01ea328d1b",
-        "summary": "Add WPF legacy Dispatcher BeginInvoke overloads and priority-first metadata",
-        "tests": "Linux Release net10 build zero warnings/errors; new legacy BeginInvoke tests 5 passed and full WindowsBase suite 1372 passed, zero skips. Tested against deef1d54 before disjoint selector, keyboard and TriggerCollection updates; source and WPF signatures reviewed. Native Windows and Native AOT execution not run.",
-        "nextActions": "Complete WPF parity for the pre-existing BeginInvoke(DispatcherPriority, Delegate) and BeginInvoke(Delegate, params object[]) shutdown/dispatch/exception behavior; compare DynamicInvoke wrapping and dispatcher hooks with WPF, preserve typed fast paths and coordinate broader scheduler tests. Validate native Windows WPF and Native AOT. Task remains partial.",
-        "recordedUtc": "2026-10-29T13:53:24.3049242\u002B00:00",
-        "owner": "codex-linux-dispatcher-legacy-20261029"
+        "commit": "901f014e0996a8df0ff1822d140e4c10d6a448aa",
+        "summary": "Match WPF existing legacy BeginInvoke overload dispatch and shutdown",
+        "tests": "Linux Release net10 build zero warnings/errors; focused tests 4 passed, full WindowsBase suite 1377 passed; Native Windows WPF and Native AOT not run.",
+        "nextActions": "Compare dispatcher hooks and handled exception behavior: WPF handled legacy exceptions complete the operation successfully while RPF currently faults before UnhandledException; coordinate DispatcherOperation and routing changes. Normalize raw NullableContext metadata across the Dispatcher partial type: effective overload nullability matches WPF but RPF emits an extra context attribute. Preserve typed fast paths and assess Native AOT DynamicInvoke fallback. Validate native Windows WPF and Native AOT. Task remains partial.",
+        "recordedUtc": "2026-10-29T14:14:03.9604447\u002B00:00",
+        "owner": "codex-linux-dispatcher-existing-20261029"
       }
     },
     {
