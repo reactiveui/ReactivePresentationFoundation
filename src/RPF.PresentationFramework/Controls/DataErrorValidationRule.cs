@@ -21,6 +21,26 @@ public sealed class DataErrorValidationRule : ValidationRule
     /// <inheritdoc/>
     public override ValidationResult Validate(object? value, Globalization.CultureInfo cultureInfo)
     {
+        if (value is BindingGroup group)
+        {
+            var items = group.Items;
+            for (var index = items.Count - 1; index >= 0; index--)
+            {
+                if (items[index] is not IDataErrorInfo dataError)
+                {
+                    continue;
+                }
+
+                var groupError = dataError.Error;
+                if (!string.IsNullOrEmpty(groupError))
+                {
+                    return new(false, groupError);
+                }
+            }
+
+            return ValidationResult.ValidResult;
+        }
+
         if (value is not BindingExpression expression)
         {
             throw new InvalidOperationException($"The validation rule '{this}' received an unexpected value '{value}'.");
