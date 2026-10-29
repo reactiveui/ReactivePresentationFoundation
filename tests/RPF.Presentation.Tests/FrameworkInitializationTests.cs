@@ -178,7 +178,7 @@ public sealed class FrameworkInitializationTests
         await Assert.That(ReferenceEquals((IInputElement)input, child)).IsTrue();
     }
 
-    /// <summary>Tracks actual dictionary content and rejects names outside the supported ambient scope.</summary>
+    /// <summary>Tracks actual dictionary content and treats non-Resources names as available.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
     public async Task AmbientResourcesTrackLocalAndMergedScopeChanges()
@@ -189,16 +189,59 @@ public sealed class FrameworkInitializationTests
         element.Resources.Add("local", new());
         var local = ambient.IsAmbientPropertyAvailable(nameof(FrameworkElement.Resources));
         element.Resources.Clear();
-        var merged = new ResourceDictionary { ["merged"] = new() };
+        var merged = new ResourceDictionary();
         element.Resources.MergedDictionaries.Add(merged);
         var combined = ambient.IsAmbientPropertyAvailable(nameof(FrameworkElement.Resources));
         element.Resources.MergedDictionaries.Clear();
+        var cleared = ambient.IsAmbientPropertyAvailable(nameof(FrameworkElement.Resources));
+        var differentCase = ambient.IsAmbientPropertyAvailable("resources");
+        var style = ambient.IsAmbientPropertyAvailable(nameof(FrameworkElement.Style));
+        var unknown = ambient.IsAmbientPropertyAvailable("unknown");
+        var missingName = ambient.IsAmbientPropertyAvailable(null!);
         await Assert.That(empty).IsFalse();
         await Assert.That(local && combined).IsTrue();
-        await Assert.That(ambient.IsAmbientPropertyAvailable(nameof(FrameworkElement.Resources))).IsFalse();
-        await Assert.That(ambient.IsAmbientPropertyAvailable("resources")).IsFalse();
-        await Assert.That(ambient.IsAmbientPropertyAvailable(nameof(FrameworkElement.Style))).IsFalse();
-        await Assert.That(ambient.IsAmbientPropertyAvailable(null!)).IsFalse();
+        await Assert.That(cleared).IsFalse();
+        await Assert.That(differentCase).IsTrue();
+        await Assert.That(style).IsTrue();
+        await Assert.That(unknown).IsTrue();
+        await Assert.That(missingName).IsTrue();
+    }
+
+    /// <summary>Ambient checks avoid creating a resource dictionary or initializing the element.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task AmbientQueryDoesNotCreateResourcesOrInitializeElement()
+    {
+        var element = new FrameworkElement();
+        var initializedCalls = 0;
+        element.Initialized += (_, _) => initializedCalls++;
+        var resourceField = typeof(FrameworkElement).GetField("_resources", BindingFlags.Instance | BindingFlags.NonPublic)
+            ?? throw new InvalidOperationException("The local resources field is missing.");
+        var before = resourceField.GetValue(element);
+        var beforeInitialized = element.IsInitialized;
+        IQueryAmbient ambient = element;
+        var noResources = ambient.IsAmbientPropertyAvailable(nameof(FrameworkElement.Resources));
+        var unknown = ambient.IsAmbientPropertyAvailable("other");
+        var noName = ambient.IsAmbientPropertyAvailable(null!);
+        var after = resourceField.GetValue(element);
+        var afterInitialized = element.IsInitialized;
+        element.Resources = new();
+        var emptyAssigned = ambient.IsAmbientPropertyAvailable(nameof(FrameworkElement.Resources));
+        element.Resources = null!;
+        var nullAssigned = ambient.IsAmbientPropertyAvailable(nameof(FrameworkElement.Resources));
+        var afterNull = resourceField.GetValue(element);
+
+        await Assert.That(before).IsNull();
+        await Assert.That(noResources).IsFalse();
+        await Assert.That(unknown).IsTrue();
+        await Assert.That(noName).IsTrue();
+        await Assert.That(after).IsNull();
+        await Assert.That(beforeInitialized).IsFalse();
+        await Assert.That(afterInitialized).IsFalse();
+        await Assert.That(initializedCalls).IsEqualTo(0);
+        await Assert.That(emptyAssigned).IsFalse();
+        await Assert.That(nullAssigned).IsFalse();
+        await Assert.That(afterNull).IsNull();
     }
 
     /// <summary>Distinguishes this element's ambient scope from its existing ancestor resource lookup.</summary>
@@ -211,9 +254,12 @@ public sealed class FrameworkInitializationTests
         var resource = new object();
         parent.Resources.Add(AccentKey, resource);
         _ = parent.Children.Add(child);
-        await Assert.That(((IQueryAmbient)parent).IsAmbientPropertyAvailable(nameof(FrameworkElement.Resources))).IsTrue();
-        await Assert.That(((IQueryAmbient)child).IsAmbientPropertyAvailable(nameof(FrameworkElement.Resources))).IsFalse();
-        await Assert.That(ReferenceEquals(child.TryFindResource(AccentKey), resource)).IsTrue();
+        var parentAvailable = ((IQueryAmbient)parent).IsAmbientPropertyAvailable(nameof(FrameworkElement.Resources));
+        var childAvailable = ((IQueryAmbient)child).IsAmbientPropertyAvailable(nameof(FrameworkElement.Resources));
+        var inheritedResource = child.TryFindResource(AccentKey);
+        await Assert.That(parentAvailable).IsTrue();
+        await Assert.That(childAvailable).IsFalse();
+        await Assert.That(inheritedResource).IsSameReferenceAs(resource);
     }
 
     /// <summary>Brackets a genuine child attachment so Initialized observes committed collection membership.</summary>
@@ -244,16 +290,65 @@ public sealed class FrameworkInitializationTests
         IQueryAmbient ambient = element;
         element.Resources.Add(AccentKey, new());
         initialization.EndInit();
-        await Assert.That(element.IsInitialized).IsTrue();
-        await Assert.That(input.Name).IsEqualTo("media");
-        await Assert.That(ambient.IsAmbientPropertyAvailable(nameof(FrameworkElement.Resources))).IsTrue();
-        await Assert.That(element.Source).IsNull();
+        var initialized = element.IsInitialized;
+        var name = input.Name;
+        var available = ambient.IsAmbientPropertyAvailable(nameof(FrameworkElement.Resources));
+        var source = element.Source;
+        await Assert.That(initialized).IsTrue();
+        await Assert.That(name).IsEqualTo("media");
+        await Assert.That(available).IsTrue();
+        await Assert.That(source).IsNull();
     }
 
-    /// <summary>Rejects foreign name and ambient operations while the owner's initialization batch remains open.</summary>
+    /// <summary>Sequential foreign ambient reads follow the source contract without creating a dictionary.</summary>
+    /// <returns>The asynchronous assertions over owner-captured values.</returns>
+    [Test]
+    public async Task ForeignThreadCanQueryAmbientStateWithoutCreatingResources()
+    {
+        var result = await OnOwnerAsync(() =>
+        {
+            var fresh = new FrameworkElement();
+            var populated = new FrameworkElement();
+            populated.Resources.Add(AccentKey, new());
+            var resourceField = typeof(FrameworkElement).GetField("_resources", BindingFlags.Instance | BindingFlags.NonPublic)
+                ?? throw new InvalidOperationException("The local resources field is missing.");
+            var freshResources = true;
+            var populatedResources = false;
+            var unknown = false;
+            var noName = false;
+            Exception? failure = null;
+            var foreign = new Thread(() =>
+            {
+                failure = CaptureFailure(() =>
+                {
+                    freshResources = ((IQueryAmbient)fresh).IsAmbientPropertyAvailable(nameof(FrameworkElement.Resources));
+                    populatedResources = ((IQueryAmbient)populated).IsAmbientPropertyAvailable(nameof(FrameworkElement.Resources));
+                    unknown = ((IQueryAmbient)fresh).IsAmbientPropertyAvailable("other");
+                    noName = ((IQueryAmbient)fresh).IsAmbientPropertyAvailable(null!);
+                });
+            }) { IsBackground = true };
+            foreign.Start();
+            if (!foreign.Join(TimeSpan.FromSeconds(TimeoutSeconds)))
+            {
+                throw new TimeoutException("The foreign ambient queries did not finish.");
+            }
+
+            return (FreshResources: freshResources, PopulatedResources: populatedResources, Unknown: unknown,
+                NoName: noName, Failure: failure, FreshField: resourceField.GetValue(fresh), Initialized: fresh.IsInitialized);
+        });
+        await Assert.That(result.Failure).IsNull();
+        await Assert.That(result.FreshResources).IsFalse();
+        await Assert.That(result.PopulatedResources).IsTrue();
+        await Assert.That(result.Unknown).IsTrue();
+        await Assert.That(result.NoName).IsTrue();
+        await Assert.That(result.FreshField).IsNull();
+        await Assert.That(result.Initialized).IsFalse();
+    }
+
+    /// <summary>Rejects foreign name operations while the owner's initialization batch remains open.</summary>
     /// <returns>The asynchronous assertions over owner-captured immutable values.</returns>
     [Test]
-    public async Task ForeignThreadCannotAccessNamesOrAmbientState()
+    public async Task ForeignThreadCannotAccessNamesDuringInitialization()
     {
         var result = await OnOwnerAsync(() =>
         {
@@ -268,7 +363,6 @@ public sealed class FrameworkInitializationTests
                 foreach (var action in new Action[]
                 {
                     () => ((IFrameworkInputElement)element).Name = "foreign", () => _ = ((IFrameworkInputElement)element).Name,
-                    () => _ = ((IQueryAmbient)element).IsAmbientPropertyAvailable(nameof(FrameworkElement.Resources)),
                 })
                 {
                     var error = CaptureFailure(action);

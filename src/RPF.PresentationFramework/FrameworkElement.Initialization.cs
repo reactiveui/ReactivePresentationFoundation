@@ -140,15 +140,12 @@ public partial class FrameworkElement : ISupportInitialize, IFrameworkInputEleme
         _initializedHandlers?.Invoke(this, e);
     }
 
-    /// <summary>Reports this element's populated local or merged resource scope.</summary>
-    /// <param name="propertyName">The exact ambient property name.</param>
-    /// <returns>Whether Resources supplies a local or merged scope on this element.</returns>
-    bool Markup.IQueryAmbient.IsAmbientPropertyAvailable(string propertyName)
-    {
-        VerifyAccess();
-        return string.Equals(propertyName, nameof(Resources), StringComparison.Ordinal) &&
-            (Resources.Count != 0 || Resources.MergedDictionaries.Count != 0);
-    }
+    /// <summary>Reports whether an ambient property can participate in a resource lookup.</summary>
+    /// <param name="propertyName">The ambient property name.</param>
+    /// <returns>Whether the property is available; Resources requires a populated local or merged scope.</returns>
+    bool Markup.IQueryAmbient.IsAmbientPropertyAvailable(string propertyName) =>
+        !string.Equals(propertyName, nameof(Resources), StringComparison.Ordinal) ||
+        (_resources is { } resources && (resources.Count != 0 || resources.MergedDictionaries.Count != 0));
 
     /// <summary>Commits one element before its ordinary virtual hook and multicast callback.</summary>
     private void CompleteInitialization()
