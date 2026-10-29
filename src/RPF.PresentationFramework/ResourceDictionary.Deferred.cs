@@ -98,6 +98,12 @@ public partial class ResourceDictionary
     /// <returns>The ordinary snapshot value or constructed compiled resource.</returns>
     private object ProjectSnapshotValue(object key, object value)
     {
+        if (value is DeferredResource { UsesDictionaryStorage: true })
+        {
+            _ = TryGetValue(key, out var current);
+            return current;
+        }
+
         if (value is DeferredResource)
         {
             GetResourceValue(key, ref value, out _);
@@ -109,7 +115,9 @@ public partial class ResourceDictionary
     /// <summary>Owns construction, recursion detection and the successful shared value independently of storage.</summary>
     /// <param name="factory">The retained compiled construction operation.</param>
     /// <param name="shared">Whether to retain a successful result.</param>
-    private sealed class DeferredResource(Func<object?> factory, bool shared)
+    /// <param name="onSharedInflated">An optional reader-lifetime notification after successful shared preparation.</param>
+    /// <param name="retainSharedValue">Whether legacy snapshots retain a shared result independently of dictionary storage.</param>
+    private sealed class DeferredResource(Func<object?> factory, bool shared, Action? onSharedInflated = null, bool retainSharedValue = true)
     {
         /// <summary>Serializes construction without holding the dictionary storage lock.</summary>
         private readonly Lock _gate = new();
@@ -126,8 +134,30 @@ public partial class ResourceDictionary
         /// <summary>Retains the native failed-construction location marker for subsequent lookups.</summary>
         private bool _failed;
 
+        /// <summary>Identifies the current bridge location list across reentrant assignment resets.</summary>
+        private int _locationGeneration;
+
         /// <summary>Gets whether an active or failed construction excludes this key from existence lookup.</summary>
         internal bool IsUnavailable => Volatile.Read(ref _resolving) || Volatile.Read(ref _failed);
+
+        /// <summary>Gets whether current dictionary storage, rather than captured wrappers, owns shared retention.</summary>
+        internal bool UsesDictionaryStorage => !retainSharedValue;
+
+        /// <summary>Resets bridge locations when native deferred assignment installs a new lookup context.</summary>
+        internal void ResetCompiledLocation()
+        {
+            if (retainSharedValue)
+            {
+                return;
+            }
+
+            lock (_gate)
+            {
+                _locationGeneration++;
+                _failed = false;
+                _resolving = false;
+            }
+        }
 
         /// <summary>Constructs a value and retains native recursion and failed-construction markers.</summary>
         /// <param name="owner">The dictionary supplying the definition context and sealing policy.</param>
@@ -150,6 +180,7 @@ public partial class ResourceDictionary
                 }
 
                 object? value;
+                var locationGeneration = _locationGeneration;
                 _resolving = true;
                 try
                 {
@@ -157,7 +188,11 @@ public partial class ResourceDictionary
                 }
                 catch
                 {
-                    _failed = true;
+                    if (retainSharedValue || locationGeneration == _locationGeneration)
+                    {
+                        _failed = true;
+                    }
+
                     throw;
                 }
                 finally
@@ -168,8 +203,12 @@ public partial class ResourceDictionary
                 if (shared)
                 {
                     owner.PrepareResourceValue(value!);
-                    _value = value;
-                    _factory = null;
+                    onSharedInflated?.Invoke();
+                    if (retainSharedValue)
+                    {
+                        _value = value;
+                        _factory = null;
+                    }
                 }
 
                 return value;
