@@ -1,7 +1,6 @@
 {
   "version": 1,
   "nextReady": [
-    "dispatcher-legacy-begininvoke-parity",
     "grid-definition-offset-parity",
     "dependency-property-metadata-validation-parity",
     "github-central-task-locking",
@@ -154,6 +153,18 @@
           "tests/RPF.Presentation.Tests/SetterBaseCollectionParity"
         ],
         "tokenHash": "B07057B1EBE785EBBCF4EF3E8712C4600A2C2685EAF757509996CF3491CF3127"
+      },
+      "dispatcher-legacy-begininvoke-parity": {
+        "owner": "codex-linux-dispatcher-existing-20261029",
+        "expiresUtc": "2026-10-29T17:58:17.4302584\u002B00:00",
+        "scopes": [
+          "src/RPF.WindowsBase/Dispatcher.cs",
+          "src/RPF.WindowsBase/Dispatcher.LegacyBeginInvoke.cs",
+          "tests/RPF.WindowsBase.Tests/DispatcherLegacyBeginInvokeParity",
+          "tests/RPF.WindowsBase.Tests/DispatcherBaseResultTests.cs",
+          "tests/RPF.WindowsBase.Tests/DispatcherOperationCallbackTests.cs"
+        ],
+        "tokenHash": "A5542B7806D005C7CEAAD070CF9442569B9C66C4487A6654BEBBC6AD7DE06440"
       }
     },
     "completed": {
@@ -4493,6 +4504,13 @@
         "command": "release",
         "baseCommit": "b3dc4c030a23d707521fde4d328ad4b6550bb9a7",
         "validUntilUtc": "2026-10-29T17:51:17.9571819\u002B00:00"
+      },
+      "d74085ef0f294949bc177bd12e257c3e": {
+        "id": "dispatcher-legacy-begininvoke-parity",
+        "owner": "codex-linux-dispatcher-existing-20261029",
+        "command": "claim",
+        "baseCommit": "3170f9981aa1b331ca50390d26e53a61134ade26",
+        "validUntilUtc": "2026-10-29T17:58:17.4302584\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -4594,7 +4612,7 @@
     {
       "id": "dispatcher-legacy-begininvoke-parity",
       "priority": 1,
-      "status": "ready",
+      "status": "in-progress",
       "title": "Match WPF legacy Dispatcher.BeginInvoke overloads",
       "source": "WPF exposes legacy Delegate BeginInvoke overloads with distinct priority, single-argument and variadic semantics and designer metadata.",
       "dependsOn": [],
@@ -4610,7 +4628,17 @@
         "Add Linux tests for overload signatures, priority validation, argument packing, delegate results and shutdown."
       ],
       "nextActions": "Compare remaining existing Dispatcher scheduling, shutdown and exception behavior separately; preserve Native AOT friendly fast paths.",
-      "claim": null,
+      "claim": {
+        "owner": "codex-linux-dispatcher-existing-20261029",
+        "expiresUtc": "2026-10-29T17:58:17.4302584\u002B00:00",
+        "scopes": [
+          "src/RPF.WindowsBase/Dispatcher.cs",
+          "src/RPF.WindowsBase/Dispatcher.LegacyBeginInvoke.cs",
+          "tests/RPF.WindowsBase.Tests/DispatcherLegacyBeginInvokeParity",
+          "tests/RPF.WindowsBase.Tests/DispatcherBaseResultTests.cs",
+          "tests/RPF.WindowsBase.Tests/DispatcherOperationCallbackTests.cs"
+        ]
+      },
       "lastCheckpoint": {
         "commit": "9cea3dc6d31dc4fe6c29a20edc3cfe01ea328d1b",
         "summary": "Add WPF legacy Dispatcher BeginInvoke overloads and priority-first metadata",
