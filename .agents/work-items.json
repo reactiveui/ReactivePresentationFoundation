@@ -4,6 +4,9 @@
     "xaml-writer-root-context",
     "xaml-connection-id-parity",
     "xaml-root-connection-parity",
+    "xaml-member-error-state",
+    "xaml-event-root-parity",
+    "wpf-deferred-loader-state",
     "textblock-inline-formatting"
   ],
   "coordination": {
@@ -146,7 +149,7 @@
       },
       "uielement-isvisible-parity": {
         "owner": "codex-linux-visible-generated-20261029",
-        "expiresUtc": "2026-10-29T08:36:30.8220473\u002B00:00",
+        "expiresUtc": "2026-10-29T08:46:11.4813695\u002B00:00",
         "scopes": [
           "src/RPF.PresentationCore/UIElement.cs",
           "src/RPF.PresentationCore/UIElement.IsVisible",
@@ -3256,6 +3259,13 @@
         "command": "claim",
         "baseCommit": "f10b7389cb04bb362e832d202145e9fa91ba1982",
         "validUntilUtc": "2026-10-29T08:39:40.2571054\u002B00:00"
+      },
+      "2f6b2e17c7b942fab0297fd53adaf710": {
+        "id": "uielement-isvisible-parity",
+        "owner": "codex-linux-visible-generated-20261029",
+        "command": "renew",
+        "baseCommit": "f364b2d29205b54f8807adcf909f5423a5da6ef0",
+        "validUntilUtc": "2026-10-29T08:36:30.8220473\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -4601,7 +4611,7 @@
       ],
       "claim": {
         "owner": "codex-linux-visible-generated-20261029",
-        "expiresUtc": "2026-10-29T08:36:30.8220473\u002B00:00",
+        "expiresUtc": "2026-10-29T08:46:11.4813695\u002B00:00",
         "scopes": [
           "src/RPF.PresentationCore/UIElement.cs",
           "src/RPF.PresentationCore/UIElement.IsVisible",
@@ -4838,7 +4848,7 @@
     {
       "id": "xaml-member-error-state",
       "priority": 2,
-      "status": "in-progress",
+      "status": "ready",
       "title": "Match XAML member state after callback errors",
       "source": "Native writer retains the started member when root connector initialization throws; subsequent StartMember reports missing EndMember without retrying the callback. Coordinate with xaml-root-connection-parity.",
       "dependsOn": [],
@@ -4850,18 +4860,12 @@
         "Verify native-backed TUnit retry and deferred BAML cases locally on Windows and Linux net10.0 and net11.0 without GitHub Actions."
       ],
       "nextActions": "Claim the writer node file before editing; characterize related construction and member failures and coordinate with the active root connector owner.",
-      "claim": {
-        "owner": "codex-xaml-member-20261029",
-        "expiresUtc": "2026-10-29T08:10:29.9564560\u002B00:00",
-        "scopes": [
-          "src/RPF.System.Xaml/XamlObjectWriter.Nodes.cs"
-        ]
-      }
+      "claim": null
     },
     {
       "id": "xaml-event-root-parity",
       "priority": 2,
-      "status": "in-progress",
+      "status": "ready",
       "title": "Match XAML event handler root context",
       "source": "Native deferred BAML event names bind to the original saved writer root, while a custom writer uses its own root. Coordinate with saved root context and compiled resource owners.",
       "dependsOn": [],
@@ -4873,18 +4877,12 @@
         "Verify native-backed TUnit event and compiled resource cases locally on Windows and Linux net10.0 and net11.0 without GitHub Actions."
       ],
       "nextActions": "Claim the writer values file before edits; verify event callback target and timing against the native compiled dictionary and coordinate with the saved root writer owner.",
-      "claim": {
-        "owner": "codex-xaml-event-root-20261029",
-        "expiresUtc": "2026-10-29T08:11:34.7489582\u002B00:00",
-        "scopes": [
-          "src/RPF.System.Xaml/XamlObjectWriter.Values.cs"
-        ]
-      }
+      "claim": null
     },
     {
       "id": "wpf-deferred-loader-state",
       "priority": 2,
-      "status": "in-progress",
+      "status": "ready",
       "title": "Reuse WPF loader state for deferred BAML writers",
       "source": "Native deferred object writers use a real WpfXamlLoader initialization callback for persistence IDs, namespace metadata and frame state. Coordinate with deferred-resource and DeferrableContent bridge owners.",
       "dependsOn": [],
@@ -4896,13 +4894,7 @@
         "Verify native-backed TUnit writer metadata and deferred BAML integration locally on Windows and Linux net10.0 and net11.0 without GitHub Actions."
       ],
       "nextActions": "Claim the loader state file before editing; coordinate XAML node stream integration and exact callback timing with the active BAML and bridge owners.",
-      "claim": {
-        "owner": "codex-wpf-loader-20261029",
-        "expiresUtc": "2026-10-29T08:15:05.3859205\u002B00:00",
-        "scopes": [
-          "src/RPF.PresentationFramework/Markup/WpfXamlLoaderState.cs"
-        ]
-      }
+      "claim": null
     },
     {
       "id": "xaml-connection-state",
