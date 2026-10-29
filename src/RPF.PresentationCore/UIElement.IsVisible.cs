@@ -29,6 +29,9 @@ public partial class UIElement
     /// <summary>Retains the immutable invocation snapshot for focusability observers.</summary>
     private DependencyPropertyChangedEventHandler? _focusableChangedHandlers;
 
+    /// <summary>Retains the immutable invocation snapshot for enabled-state observers.</summary>
+    private DependencyPropertyChangedEventHandler? _isEnabledChangedHandlers;
+
     /// <summary>Counts occupied framework event keys in the shared event store.</summary>
     private int _frameworkEventHandlerKeyCount;
 
@@ -54,6 +57,17 @@ public partial class UIElement
     {
         add => AddFocusableChangedHandler(value);
         remove => RemoveFocusableChangedHandler(value);
+    }
+#nullable restore annotations
+
+    /// <summary>Occurs when the effective enabled state changes.</summary>
+    [SuppressMessage("Design", "RCS1159:Use EventHandler<T>", Justification = "WPF exposes DependencyPropertyChangedEventHandler with struct event arguments.")]
+    [SuppressMessage("Design", "SST2304:Use standard event handler", Justification = "WPF exposes DependencyPropertyChangedEventHandler with struct event arguments.")]
+#nullable disable annotations
+    public event DependencyPropertyChangedEventHandler IsEnabledChanged
+    {
+        add => AddIsEnabledChangedHandler(value);
+        remove => RemoveIsEnabledChangedHandler(value);
     }
 #nullable restore annotations
 
@@ -142,6 +156,16 @@ public partial class UIElement
         _frameworkEventHandlerKeyCount--;
     }
 
+    /// <summary>Notifies observers before updating enabled-state interaction behavior.</summary>
+    /// <param name="owner">The element whose enabled state changed.</param>
+    /// <param name="args">The committed dependency-property change.</param>
+    private static void OnIsEnabledChanged(DependencyObject owner, DependencyPropertyChangedEventArgs args)
+    {
+        var element = (UIElement)owner;
+        element._isEnabledChangedHandlers?.Invoke(element, args);
+        element.UpdateEnabled();
+    }
+
     /// <summary>Notifies observers before invalidating effective visibility on descendants.</summary>
     /// <param name="owner">The element whose effective visibility changed.</param>
     /// <param name="args">The committed dependency-property change.</param>
@@ -208,10 +232,33 @@ public partial class UIElement
         ReclaimEventHandlersStore();
     }
 
-    /// <summary>Reclaims shared storage once both private and routed event registrations are empty.</summary>
+    /// <summary>Allocates shared event storage before validating an enabled-state handler.</summary>
+    /// <param name="handler">The observer to append.</param>
+    private void AddIsEnabledChangedHandler(DependencyPropertyChangedEventHandler handler)
+    {
+        _eventHandlersStoreExists = true;
+        ArgumentNullException.ThrowIfNull(handler);
+        _isEnabledChangedHandlers += handler;
+    }
+
+    /// <summary>Removes the last matching enabled-state invocation sequence when shared storage exists.</summary>
+    /// <param name="handler">The observer sequence to remove.</param>
+    private void RemoveIsEnabledChangedHandler(DependencyPropertyChangedEventHandler handler)
+    {
+        if (!_eventHandlersStoreExists)
+        {
+            return;
+        }
+
+        ArgumentNullException.ThrowIfNull(handler);
+        _isEnabledChangedHandlers -= handler;
+        ReclaimEventHandlersStore();
+    }
+
+    /// <summary>Reclaims shared storage once private and routed event registrations are empty.</summary>
     private void ReclaimEventHandlersStore()
     {
-        if (_isVisibleChangedHandlers is not null || _focusableChangedHandlers is not null || _frameworkEventHandlerKeyCount != 0 || _handlers.Count != 0)
+        if (_isVisibleChangedHandlers is not null || _focusableChangedHandlers is not null || _isEnabledChangedHandlers is not null || _frameworkEventHandlerKeyCount != 0 || _handlers.Count != 0)
         {
             return;
         }

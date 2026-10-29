@@ -73,7 +73,7 @@ public partial class UIElement : Media.Visual, IInputElement
         nameof(IsEnabled),
         typeof(bool),
         typeof(UIElement),
-        new(true, static (owner, _) => ((UIElement)owner).UpdateEnabled()));
+        new UIPropertyMetadata(true, OnIsEnabledChanged));
 
     /// <summary>Identifies whether the element accepts keyboard focus.</summary>
     public static readonly DependencyProperty FocusableProperty = DependencyProperty.Register(
