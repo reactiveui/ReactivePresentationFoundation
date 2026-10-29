@@ -125,7 +125,8 @@ public sealed class StyleSealingTests
         setter.Property = FrameworkElement.WidthProperty;
         setter.Value = StyledWidth;
         style.Seal();
-        var key = DependencyProperty.RegisterReadOnly("ReadOnlySetterProbe", typeof(double), typeof(StyleSealingTests), new(0D));
+        var ownerType = new SetterProbeOwner().DependencyObjectType.SystemType;
+        var key = DependencyProperty.RegisterReadOnly("ReadOnlySetterProbe", typeof(double), ownerType, new(0D));
         await Assert.That(defaultUnset).IsTrue();
         await Assert.That(incomplete is not null).IsTrue();
         await Assert.That(mutableAfterFailure).IsTrue();
@@ -142,7 +143,8 @@ public sealed class StyleSealingTests
     public async Task ValidatorReentryObservesSequentialMutationGuards()
     {
         Action? validate = null;
-        var property = DependencyProperty.Register("GuardedSetterProbe", typeof(double), typeof(StyleSealingTests), new(0D), _ =>
+        var ownerType = new SetterProbeOwner().DependencyObjectType.SystemType;
+        var property = DependencyProperty.Register("GuardedSetterProbe", typeof(double), ownerType, new(0D), _ =>
         {
             validate?.Invoke();
             return true;
@@ -388,6 +390,9 @@ public sealed class StyleSealingTests
         await Assert.That(installedBinding).IsFalse();
         await Assert.That(repaired && !setter.IsSealed).IsTrue();
     }
+
+    /// <summary>Owns the properties used to exercise setter validation.</summary>
+    private sealed class SetterProbeOwner : DependencyObject;
 
     /// <summary>Represents a value whose actual freeze check requires per-instance handling.</summary>
     private sealed class UnfreezableSetterValue : Freezable

@@ -6,11 +6,14 @@ namespace System.Windows;
 /// <summary>Provides defaults and callbacks that become immutable when applied to a property.</summary>
 public class PropertyMetadata
 {
-    /// <summary>Stores the default, retaining the distinction between unspecified and explicit null.</summary>
-    private object? _defaultValue = DependencyProperty.UnsetValue;
+    /// <summary>Stores the public default; a separate flag distinguishes unspecified and explicit null.</summary>
+    private object? _defaultValue;
 
     /// <summary>Identifies an internal per-owner Freezable default.</summary>
     private bool _hasFreezableDefault;
+
+    /// <summary>Distinguishes an explicit default from a value inherited during merge.</summary>
+    private bool _isDefaultValueModified;
 
     /// <summary>Initializes a new instance of the <see cref="PropertyMetadata"/> class.</summary>
     public PropertyMetadata()
@@ -54,7 +57,7 @@ public class PropertyMetadata
         CoerceValueCallback = coerceValueCallback;
     }
 
-    /// <summary>Gets or sets the default value, or UnsetValue before an unspecified default is applied.</summary>
+    /// <summary>Gets or sets the default value, initially null until inherited or explicitly supplied.</summary>
 #nullable disable annotations
     public object DefaultValue
 #nullable restore annotations
@@ -70,6 +73,7 @@ public class PropertyMetadata
 
             _defaultValue = value;
             _hasFreezableDefault = false;
+            _isDefaultValueModified = true;
         }
     }
 
@@ -107,6 +111,9 @@ public class PropertyMetadata
 
     /// <summary>Gets whether this metadata has already been applied to a property.</summary>
     internal bool IsMetadataSealed => IsSealed;
+
+    /// <summary>Gets whether a caller explicitly supplied the default value.</summary>
+    internal bool IsDefaultValueModified => _isDefaultValueModified;
 
     /// <summary>Gets whether this metadata has been applied and made immutable.</summary>
     protected bool IsSealed { get; private set; }
@@ -151,12 +158,13 @@ public class PropertyMetadata
     internal void SetDefaultIfUnspecified(object? value)
     {
         CheckSealed();
-        if (!ReferenceEquals(_defaultValue, DependencyProperty.UnsetValue))
+        if (_isDefaultValueModified)
         {
             return;
         }
 
         _defaultValue = value;
+        _isDefaultValueModified = true;
     }
 
     /// <summary>Copies only an unspecified default from another owner's metadata.</summary>
@@ -165,32 +173,30 @@ public class PropertyMetadata
     {
         ArgumentNullException.ThrowIfNull(source);
         CheckSealed();
-        if (!ReferenceEquals(_defaultValue, DependencyProperty.UnsetValue))
+        if (_isDefaultValueModified)
         {
             return;
         }
 
         _hasFreezableDefault = source._hasFreezableDefault;
         _defaultValue = source.DefaultValue;
+        _isDefaultValueModified = true;
     }
 
-    /// <summary>Invokes a derived metadata merge before validation and publication.</summary>
+    /// <summary>Invokes the derived merge after the proposed metadata occupies its target slot.</summary>
     /// <param name="baseMetadata">The closest inherited metadata.</param>
     /// <param name="property">The property receiving this metadata.</param>
     internal void MergeWith(PropertyMetadata baseMetadata, DependencyProperty property)
     {
-        CheckSealed();
         Merge(baseMetadata, property);
     }
 
-    /// <summary>Applies, validates and seals metadata before the registration becomes observable.</summary>
+    /// <summary>Invokes application and seals metadata after default validation and merge.</summary>
     /// <param name="property">The property receiving this metadata.</param>
     /// <param name="targetType">The override owner, or null for default metadata.</param>
     internal void Apply(DependencyProperty property, Type? targetType)
     {
-        CheckSealed();
         OnApply(property, targetType);
-        property.ValidateMetadataDefault(this);
         IsSealed = true;
     }
 
@@ -204,17 +210,17 @@ public class PropertyMetadata
         ArgumentNullException.ThrowIfNull(baseMetadata);
         ArgumentNullException.ThrowIfNull(dp);
         CheckSealed();
-        if (ReferenceEquals(_defaultValue, DependencyProperty.UnsetValue))
+        if (!_isDefaultValueModified)
         {
             _hasFreezableDefault = baseMetadata._hasFreezableDefault;
-            SetDefaultIfUnspecified(baseMetadata.DefaultValue);
+            _defaultValue = baseMetadata.DefaultValue;
         }
 
         PropertyChangedCallback = baseMetadata.PropertyChangedCallback + PropertyChangedCallback;
         CoerceValueCallback ??= baseMetadata.CoerceValueCallback;
     }
 
-    /// <summary>Runs before this metadata is sealed and published.</summary>
+    /// <summary>Runs before sealing, after an override occupies its metadata slot.</summary>
     /// <param name="dp">The property receiving this metadata.</param>
     /// <param name="targetType">The override owner, or null for default metadata.</param>
 #nullable disable annotations

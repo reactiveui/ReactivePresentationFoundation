@@ -271,9 +271,9 @@ public sealed partial class DependencyProperty
     public void OverrideMetadata(Type forType, PropertyMetadata typeMetadata)
 #nullable restore annotations
     {
-        ValidateOverrideMetadataArguments(forType, typeMetadata);
+        var baseMetadata = SetupOverrideMetadata(forType, typeMetadata);
         EnsureWritable();
-        OverrideMetadataCore(forType, typeMetadata);
+        OverrideMetadataCore(forType, typeMetadata, baseMetadata);
     }
 
     /// <summary>Registers metadata using a read-only property's authorization key.</summary>
@@ -284,7 +284,7 @@ public sealed partial class DependencyProperty
     public void OverrideMetadata(Type forType, PropertyMetadata typeMetadata, DependencyPropertyKey key)
 #nullable restore annotations
     {
-        ValidateOverrideMetadataArguments(forType, typeMetadata);
+        var baseMetadata = SetupOverrideMetadata(forType, typeMetadata);
         ArgumentNullException.ThrowIfNull(key);
         if (!ReadOnly)
         {
@@ -296,7 +296,7 @@ public sealed partial class DependencyProperty
             throw new ArgumentException("The key does not authorize this dependency property.");
         }
 
-        OverrideMetadataCore(forType, typeMetadata);
+        OverrideMetadataCore(forType, typeMetadata, baseMetadata);
     }
 
     /// <summary>Adds an owner with the existing metadata.</summary>
@@ -319,8 +319,7 @@ public sealed partial class DependencyProperty
         CheckNameAvailable(Name, ownerType);
         if (typeMetadata is not null)
         {
-            EnsureWritable();
-            OverrideMetadataCore(ownerType, typeMetadata);
+            OverrideMetadata(ownerType, typeMetadata);
         }
 
         lock (RegistrationGate)
@@ -405,22 +404,33 @@ public sealed partial class DependencyProperty
         throw new ArgumentException("The key does not authorize this dependency property.", nameof(key));
     }
 
-    /// <summary>Checks a final metadata default before publication.</summary>
-    /// <param name="metadata">The fully merged and applied metadata.</param>
+    /// <summary>Checks an explicitly supplied metadata default before application or merge.</summary>
+    /// <param name="metadata">The proposed metadata.</param>
     internal void ValidateMetadataDefault(PropertyMetadata metadata)
     {
-        if (ReferenceEquals(metadata.DefaultValue, UnsetValue) || !IsValidType(metadata.DefaultValue))
-        {
-            throw new ArgumentException("The default value does not match the property type or fails property validation.", nameof(metadata));
-        }
-
-        ValidateShareableDefault(metadata.DefaultValue);
-        if (ValidateValueCallback?.Invoke(metadata.DefaultValue) != false)
+        if (metadata.FactoryDefaultPrototype is not null)
         {
             return;
         }
 
-        throw new ArgumentException("The default value fails property validation.", nameof(metadata));
+        var defaultValue = metadata.DefaultValue;
+        if (ReferenceEquals(defaultValue, UnsetValue) || !IsValidType(defaultValue))
+        {
+            throw new ArgumentException("The default value does not match the property type or fails property validation.");
+        }
+
+        if (defaultValue is Expression)
+        {
+            throw new ArgumentException("An expression cannot be a metadata default.");
+        }
+
+        ValidateShareableDefault(defaultValue);
+        if (ValidateValueCallback?.Invoke(defaultValue) != false)
+        {
+            return;
+        }
+
+        throw new ArgumentException("The default value fails property validation.");
     }
 
     /// <summary>Prepares registration authority before application and publishes only validated metadata.</summary>
@@ -446,17 +456,22 @@ public sealed partial class DependencyProperty
         ArgumentNullException.ThrowIfNull(ownerType);
         CheckNameAvailable(name, ownerType);
         typeMetadata?.CheckSealed();
-        var metadata = PrepareRegistrationMetadata(propertyType, typeMetadata, attached);
+        var metadata = PrepareRegistrationMetadata(propertyType, typeMetadata, validateValueCallback, readOnly, attached, out var defaultValidated);
         var property = new DependencyProperty(name, propertyType, ownerType, metadata, validateValueCallback);
         if (readOnly)
         {
             property._readOnlyKey = new(property);
         }
 
+        if (!defaultValidated)
+        {
+            property.ValidateMetadataDefault(metadata);
+        }
+
         metadata.Apply(property, null);
         if (!attached && (typeMetadata is not null || readOnly))
         {
-            property.OverrideMetadataCore(ownerType, typeMetadata ?? new PropertyMetadata());
+            property.OverrideOwnerMetadata(ownerType, typeMetadata ?? AutoGenerateMetadata(propertyType, validateValueCallback));
         }
 
         property.Storage = new(
@@ -479,18 +494,49 @@ public sealed partial class DependencyProperty
     /// <summary>Prepares global registration defaults before property identity and authority are created.</summary>
     /// <param name="propertyType">The value type.</param>
     /// <param name="typeMetadata">The optional supplied metadata.</param>
+    /// <param name="validateValueCallback">The validator also consulted during automatic generation.</param>
+    /// <param name="readOnly">Whether registration prepares metadata before the common registration path.</param>
     /// <param name="attached">Whether supplied metadata provides defaults for every owner.</param>
+    /// <param name="defaultValidated">Whether automatic generation already performed common validation.</param>
     /// <returns>The global default metadata, ready for application.</returns>
-    private static PropertyMetadata PrepareRegistrationMetadata(Type propertyType, PropertyMetadata? typeMetadata, bool attached)
+    private static PropertyMetadata PrepareRegistrationMetadata(
+        Type propertyType,
+        PropertyMetadata? typeMetadata,
+        ValidateValueCallback? validateValueCallback,
+        bool readOnly,
+        bool attached,
+        out bool defaultValidated)
     {
-        var metadata = attached ? typeMetadata ?? new PropertyMetadata() : new PropertyMetadata();
-        if (!attached && typeMetadata is not null && !ReferenceEquals(typeMetadata.DefaultValue, UnsetValue))
+        if ((attached && typeMetadata is null) || (!attached && typeMetadata is not { IsDefaultValueModified: true }))
+        {
+            defaultValidated = !readOnly;
+            return AutoGenerateMetadata(propertyType, validateValueCallback);
+        }
+
+        defaultValidated = false;
+        var metadata = attached ? typeMetadata! : new PropertyMetadata();
+        if (!attached && typeMetadata is { IsDefaultValueModified: true })
         {
             metadata.SetDefaultFrom(typeMetadata);
         }
 
         metadata.SetDefaultIfUnspecified(propertyType.IsValueType ? Activator.CreateInstance(propertyType) : null);
         return metadata;
+    }
+
+    /// <summary>Creates a language-default metadata instance and invokes WPF's generation-time validator.</summary>
+    /// <param name="propertyType">The value type.</param>
+    /// <param name="validateValueCallback">The validator invoked before common registration or owner override.</param>
+    /// <returns>The metadata carrying an explicitly generated default.</returns>
+    private static PropertyMetadata AutoGenerateMetadata(Type propertyType, ValidateValueCallback? validateValueCallback)
+    {
+        var defaultValue = propertyType.IsValueType ? Activator.CreateInstance(propertyType) : null;
+        if (validateValueCallback?.Invoke(defaultValue) == false)
+        {
+            throw new ArgumentException("The automatically generated default fails property validation.");
+        }
+
+        return new(defaultValue);
     }
 
     /// <summary>Reserves an identity before metadata callbacks can observe the property.</summary>
@@ -516,11 +562,11 @@ public sealed partial class DependencyProperty
     /// <param name="value">The default value.</param>
     private static void ValidateShareableDefault(object? value)
     {
-        if (value is Freezable freezable)
+        if (value is Freezable freezable && freezable.Dispatcher is not null)
         {
             if (!freezable.CanFreeze)
             {
-                throw new ArgumentException("A shared Freezable metadata default must be freezable.", nameof(value));
+                throw new ArgumentException("A shared Freezable metadata default must be freezable.");
             }
 
             freezable.Freeze();
@@ -529,7 +575,7 @@ public sealed partial class DependencyProperty
         {
             if (dispatcherObject is not ISealable { CanSeal: true } sealable)
             {
-                throw new ArgumentException("A shared metadata default cannot retain a mutable dispatcher object.", nameof(value));
+                throw new ArgumentException("A shared metadata default cannot retain a mutable dispatcher object.");
             }
 
             SealSharedDefault(dispatcherObject, sealable);
@@ -547,7 +593,22 @@ public sealed partial class DependencyProperty
             return;
         }
 
-        throw new ArgumentException("A shared metadata default cannot retain a mutable dispatcher object.", nameof(value));
+        throw new ArgumentException("A shared metadata default cannot retain a mutable dispatcher object.");
+    }
+
+    /// <summary>Applies original-owner metadata using the registration's real read-only authority.</summary>
+    /// <param name="ownerType">The registering owner.</param>
+    /// <param name="metadata">The supplied or generated owner metadata.</param>
+    private void OverrideOwnerMetadata(Type ownerType, PropertyMetadata metadata)
+    {
+        if (_readOnlyKey is { } key)
+        {
+            OverrideMetadata(ownerType, metadata, key);
+        }
+        else
+        {
+            OverrideMetadata(ownerType, metadata);
+        }
     }
 
     /// <summary>Checks metadata applicability after releasing the registration snapshot lock.</summary>
@@ -602,10 +663,11 @@ public sealed partial class DependencyProperty
         }
     }
 
-    /// <summary>Validates override arguments before checking read-only authorization.</summary>
+    /// <summary>Validates supplied defaults and resolves the inherited metadata before authorization.</summary>
     /// <param name="forType">The owner type.</param>
     /// <param name="typeMetadata">The proposed metadata.</param>
-    private void ValidateOverrideMetadataArguments(Type forType, PropertyMetadata typeMetadata)
+    /// <returns>The metadata inherited by the proposed target.</returns>
+    private PropertyMetadata SetupOverrideMetadata(Type forType, PropertyMetadata typeMetadata)
     {
         ArgumentNullException.ThrowIfNull(forType);
         ArgumentNullException.ThrowIfNull(typeMetadata);
@@ -619,18 +681,26 @@ public sealed partial class DependencyProperty
             throw new ArgumentException("The type must derive from DependencyObject.");
         }
 
-        if (ReferenceEquals(typeMetadata.DefaultValue, UnsetValue) || IsValidType(typeMetadata.DefaultValue))
+        if (typeMetadata.IsDefaultValueModified)
         {
-            return;
+            ValidateMetadataDefault(typeMetadata);
         }
 
-        throw new ArgumentException("The default value does not match the property type.");
+        var descriptor = DependencyObjectType.FromSystemType(forType);
+        var baseMetadata = GetMetadata(descriptor.BaseType);
+        if (!baseMetadata.GetType().IsAssignableFrom(typeMetadata.GetType()))
+        {
+            throw new ArgumentException("The overriding metadata must derive from the inherited metadata type.");
+        }
+
+        return baseMetadata;
     }
 
     /// <summary>Registers validated owner metadata.</summary>
     /// <param name="forType">The owner type.</param>
     /// <param name="typeMetadata">The property metadata.</param>
-    private void OverrideMetadataCore(Type forType, PropertyMetadata typeMetadata)
+    /// <param name="baseMetadata">The inherited metadata resolved before authorization.</param>
+    private void OverrideMetadataCore(Type forType, PropertyMetadata typeMetadata, PropertyMetadata baseMetadata)
     {
         ArgumentNullException.ThrowIfNull(forType);
         ArgumentNullException.ThrowIfNull(typeMetadata);
@@ -638,16 +708,16 @@ public sealed partial class DependencyProperty
         {
             if (_metadata.ContainsKey(forType))
             {
-                throw new ArgumentException("Metadata is already registered for this type.", nameof(forType));
+                throw new ArgumentException("Metadata is already registered for this type.");
             }
 
-            typeMetadata.MergeWith(forType.BaseType is { } baseType && typeof(DependencyObject).IsAssignableFrom(baseType) ? GetMetadata(baseType) : DefaultMetadata, this);
-            typeMetadata.Apply(this, forType);
             _metadata.Add(forType, typeMetadata);
             _resolvedMetadata.Clear();
         }
 
         System.ComponentModel.DependencyPropertyDescriptor.ClearCache();
+        typeMetadata.MergeWith(baseMetadata, this);
+        typeMetadata.Apply(this, forType);
     }
 
     /// <summary>Retains missing-value identity with the native diagnostic name.</summary>

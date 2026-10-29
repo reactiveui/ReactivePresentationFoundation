@@ -6,98 +6,102 @@ using PropertyMetadata = System.Windows.PropertyMetadata;
 
 namespace RPF.WindowsBase.Tests;
 
-/// <summary>Checks metadata merge failures cannot publish invalid owner state.</summary>
+/// <summary>Checks WPF validation before hooks, publication before merge and sealing after application.</summary>
 public sealed class PropertyMetadataLifecycleTests
 {
     /// <summary>The successful owner override value.</summary>
     private const int DerivedDefault = 2;
 
-    /// <summary>The rejected duplicate override value.</summary>
-    private const int DuplicateDefault = 3;
+    /// <summary>A deliberately incompatible default.</summary>
+    private const string InvalidDefault = "invalid";
 
-    /// <summary>Unspecified value-type defaults are generated while explicit null is rejected.</summary>
-    [Test]
-    public void RegistrationDistinguishesUnspecifiedAndExplicitNull()
-    {
-        var metadata = new PropertyMetadata();
-        var property = DependencyProperty.Register("GeneratedDefault", typeof(int), typeof(Owner), metadata);
-        Require(Equals(metadata.DefaultValue, 0) && Equals(new Owner().GetValue(property), 0));
-        Reject<ArgumentException>(static () => DependencyProperty.Register("ExplicitNull", typeof(int), typeof(Owner), new((object?)null)));
-        Reject<ArgumentException>(static () => _ = new PropertyMetadata(DependencyProperty.UnsetValue));
-        Reject<InvalidOperationException>(() => metadata.DefaultValue = 1);
-        Reject<InvalidOperationException>(() => metadata.PropertyChangedCallback = null);
-        Reject<InvalidOperationException>(() => metadata.CoerceValueCallback = null);
-        Reject<InvalidOperationException>(() => DependencyProperty.Register("Reused", typeof(int), typeof(Owner), metadata));
-    }
-
-    /// <summary>Both extension failures and invalid defaults leave the inherited lookup and owner slot intact.</summary>
+    /// <summary>Unspecified defaults start null, inherit value-type defaults and differ from explicit null.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    public async Task FailedMetadataDoesNotPublishOrInvalidateCachedDefaults()
+    public async Task RegistrationDistinguishesUnspecifiedAndExplicitNull()
     {
-        var property = DependencyProperty.Register("FailureAtomicity", typeof(int), typeof(Owner), new(1), static value => value is int number && number > 0);
+        var metadata = new PropertyMetadata();
+        var initialDefault = metadata.DefaultValue;
+        var property = DependencyProperty.Register("GeneratedDefault", typeof(int), typeof(Owner), metadata);
+        var value = new Owner().GetValue(property);
+        await Assert.That(initialDefault).IsNull();
+        await Assert.That(metadata.DefaultValue).IsEqualTo(0);
+        await Assert.That(value).IsEqualTo(0);
+        await Assert.That(static () => DependencyProperty.Register("ExplicitNull", typeof(int), typeof(Owner), new((object?)null))).Throws<ArgumentException>();
+        await Assert.That(static () => _ = new PropertyMetadata(DependencyProperty.UnsetValue)).Throws<ArgumentException>();
+        await Assert.That(() => metadata.DefaultValue = 1).Throws<InvalidOperationException>();
+        await Assert.That(() => metadata.PropertyChangedCallback = null).Throws<InvalidOperationException>();
+        await Assert.That(() => metadata.CoerceValueCallback = null).Throws<InvalidOperationException>();
+        await Assert.That(() => DependencyProperty.Register("Reused", typeof(int), typeof(Owner), metadata)).Throws<InvalidOperationException>();
+    }
+
+    /// <summary>Validation errors leave a slot free, while hook failures retain the already inserted metadata.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task FailedMetadataRetainsPublishedSlotOnlyAfterValidationSucceeds()
+    {
+        var property = DependencyProperty.Register("FailurePublication", typeof(int), typeof(Owner), new(1), static value => value is int number && number > 0);
+        _ = new DerivedOwner();
         var original = property.GetMetadata(typeof(DerivedOwner));
         await Assert.That(() => property.OverrideMetadata(typeof(DerivedOwner), property.DefaultMetadata)).Throws<ArgumentException>();
-        Reject<InvalidOperationException>(() => property.OverrideMetadata(typeof(DerivedOwner), new FailingMergeMetadata()));
-        Require(ReferenceEquals(property.GetMetadata(typeof(DerivedOwner)), original));
-        Reject<InvalidOperationException>(() => property.OverrideMetadata(typeof(DerivedOwner), new FailingMetadata()));
-        Require(ReferenceEquals(property.GetMetadata(typeof(DerivedOwner)), original));
-        Reject<ArgumentException>(() => property.OverrideMetadata(typeof(DerivedOwner), new("invalid")));
-        Require(ReferenceEquals(property.GetMetadata(typeof(DerivedOwner)), original));
-        Reject<ArgumentException>(() => property.OverrideMetadata(typeof(DerivedOwner), new(0)));
-        property.OverrideMetadata(typeof(DerivedOwner), new(DerivedDefault));
-        Require(Equals(new DerivedOwner().GetValue(property), DerivedDefault));
-        Reject<ArgumentException>(() => property.OverrideMetadata(typeof(DerivedOwner), new(DuplicateDefault)));
-        Require(Equals(property.GetMetadata(typeof(DerivedOwner)).DefaultValue, DerivedDefault));
+        await Assert.That(() => property.OverrideMetadata(typeof(DerivedOwner), new(InvalidDefault))).Throws<ArgumentException>();
+        await Assert.That(() => property.OverrideMetadata(typeof(DerivedOwner), new(0))).Throws<ArgumentException>();
+        await Assert.That(property.GetMetadata(typeof(DerivedOwner))).IsSameReferenceAs(original);
+        var failed = new FailingMetadata();
+        await Assert.That(() => property.OverrideMetadata(typeof(DerivedOwner), failed)).Throws<InvalidOperationException>();
+        await Assert.That(property.GetMetadata(typeof(DerivedOwner))).IsSameReferenceAs(failed);
+        await Assert.That(() => property.OverrideMetadata(typeof(DerivedOwner), new(DerivedDefault))).Throws<ArgumentException>();
+        await Assert.That(property.GetMetadata(typeof(DerivedOwner)).DefaultValue).IsEqualTo(1);
     }
 
-    /// <summary>Validates the final default after a derived application hook runs.</summary>
+    /// <summary>WPF does not validate a default again after a derived OnApply hook mutates it.</summary>
+    /// <returns>The asynchronous assertions.</returns>
     [Test]
-    public void InvalidOnApplyDefaultCannotPublish()
+    public async Task OnApplyDefaultMutationIsNotRevalidated()
     {
         var property = DependencyProperty.Register("OnApplyValidation", typeof(int), typeof(Owner), new(1));
-        Reject<ArgumentException>(() => property.OverrideMetadata(typeof(DerivedOwner), new InvalidDefaultMetadata()));
-        property.OverrideMetadata(typeof(DerivedOwner), new(DerivedDefault));
-        Require(Equals(new DerivedOwner().GetValue(property), DerivedDefault));
+        var metadata = new InvalidDefaultMetadata();
+        property.OverrideMetadata(typeof(DerivedOwner), metadata);
+        await Assert.That(property.GetMetadata(typeof(DerivedOwner))).IsSameReferenceAs(metadata);
+        await Assert.That(metadata.DefaultValue).IsEqualTo(InvalidDefault);
+        await Assert.That(() => metadata.DefaultValue = DerivedDefault).Throws<InvalidOperationException>();
     }
 
-    /// <summary>A custom merge cannot publish an unspecified sentinel as an object-typed default.</summary>
+    /// <summary>A custom Merge may deliberately skip inheritance; WPF seals its initial null default.</summary>
+    /// <returns>The asynchronous assertions.</returns>
     [Test]
-    public void ObjectPropertyRejectsUnmergedSentinelDefault()
+    public async Task SkippedBaseMergeLeavesInitialNullDefault()
     {
-        var property = DependencyProperty.Register("SentinelDefault", typeof(object), typeof(Owner), new((object?)null));
-        Reject<ArgumentException>(() => property.OverrideMetadata(typeof(DerivedOwner), new SkippedMergeMetadata()));
-        Require(new DerivedOwner().GetValue(property) is null);
+        var property = DependencyProperty.Register("SkippedMerge", typeof(int), typeof(Owner), new(1));
+        var metadata = new SkippedMergeMetadata();
+        property.OverrideMetadata(typeof(DerivedOwner), metadata);
+        await Assert.That(property.GetMetadata(typeof(DerivedOwner))).IsSameReferenceAs(metadata);
+        await Assert.That(metadata.DefaultValue).IsNull();
+        await Assert.That(() => metadata.DefaultValue = DerivedDefault).Throws<InvalidOperationException>();
     }
 
-    /// <summary>Requires the requested exception from a failed application.</summary>
-    /// <typeparam name="TException">The expected failure.</typeparam>
-    /// <param name="action">The application action.</param>
-    private static void Reject<TException>(Action action)
-        where TException : Exception
+    /// <summary>A failed merge does not convert an inherited default into an explicitly modified default.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task ReusedFailedMergeInheritsTheNextTargetsDefault()
     {
-        try
+        var validationCount = 0;
+        var property = DependencyProperty.RegisterAttached(nameof(ReusedFailedMergeInheritsTheNextTargetsDefault), typeof(int), typeof(Owner), new(1), _ =>
         {
-            action();
-        }
-        catch (TException)
-        {
-            return;
-        }
-
-        throw new InvalidOperationException("The invalid metadata operation succeeded.");
-    }
-
-    /// <summary>Checks an observable requirement.</summary>
-    /// <param name="condition">Whether the requirement passed.</param>
-    private static void Require(bool condition)
-    {
-        if (condition)
-        {
-            return;
-        }
-
-        throw new InvalidOperationException("A metadata lifecycle requirement failed.");
+            validationCount++;
+            return true;
+        });
+        _ = new OtherChild();
+        property.OverrideMetadata(typeof(OtherOwner), new(DerivedDefault));
+        var metadata = new FailingMergeMetadata();
+        await Assert.That(() => property.OverrideMetadata(typeof(DerivedOwner), metadata)).Throws<InvalidOperationException>();
+        await Assert.That(metadata.DefaultValue).IsEqualTo(1);
+        metadata.Fail = false;
+        validationCount = 0;
+        property.OverrideMetadata(typeof(OtherChild), metadata);
+        await Assert.That(metadata.DefaultValue).IsEqualTo(DerivedDefault);
+        await Assert.That(validationCount).IsEqualTo(0);
+        await Assert.That(property.GetMetadata(typeof(OtherChild))).IsSameReferenceAs(metadata);
     }
 
     /// <summary>Defines the original owner.</summary>
@@ -106,7 +110,13 @@ public sealed class PropertyMetadataLifecycleTests
     /// <summary>Defines the override owner.</summary>
     private sealed class DerivedOwner : Owner;
 
-    /// <summary>Deliberately leaves the default unspecified to exercise the final publication guard.</summary>
+    /// <summary>Supplies another inherited default.</summary>
+    private class OtherOwner : DependencyObject;
+
+    /// <summary>Receives the metadata reused after a failed merge.</summary>
+    private sealed class OtherChild : OtherOwner;
+
+    /// <summary>Deliberately leaves the initial null default untouched.</summary>
     private sealed class SkippedMergeMetadata : PropertyMetadata
     {
         /// <inheritdoc/>
@@ -118,10 +128,18 @@ public sealed class PropertyMetadataLifecycleTests
     /// <summary>Rejects merge after inherited callbacks and defaults were prepared.</summary>
     private sealed class FailingMergeMetadata : PropertyMetadata
     {
+        /// <summary>Gets or sets whether the merge should throw.</summary>
+        public bool Fail { get; set; } = true;
+
         /// <inheritdoc/>
         protected override void Merge(PropertyMetadata baseMetadata, DependencyProperty dp)
         {
             base.Merge(baseMetadata, dp);
+            if (!Fail)
+            {
+                return;
+            }
+
             throw new InvalidOperationException("Deliberate merge failure.");
         }
     }
@@ -133,10 +151,10 @@ public sealed class PropertyMetadataLifecycleTests
         protected override void OnApply(DependencyProperty dp, Type? targetType) => throw new InvalidOperationException("Deliberate application failure.");
     }
 
-    /// <summary>Produces a default that must be rejected before publication.</summary>
+    /// <summary>Mutates the default during the protected application hook.</summary>
     private sealed class InvalidDefaultMetadata : PropertyMetadata
     {
         /// <inheritdoc/>
-        protected override void OnApply(DependencyProperty dp, Type? targetType) => DefaultValue = "invalid";
+        protected override void OnApply(DependencyProperty dp, Type? targetType) => DefaultValue = InvalidDefault;
     }
 }

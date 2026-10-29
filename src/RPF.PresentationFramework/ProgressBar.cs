@@ -31,7 +31,7 @@ public partial class ProgressBar : Primitives.RangeBase
     static ProgressBar()
     {
         MaximumProperty.OverrideMetadata(typeof(ProgressBar), new FrameworkPropertyMetadata(TrackExtent));
-        FocusableProperty.OverrideMetadata(typeof(ProgressBar), new(false));
+        FocusableProperty.OverrideMetadata(typeof(ProgressBar), new FrameworkPropertyMetadata(false));
         DefaultControlStyle.Register(typeof(ProgressBar), DefaultIndicator, DefaultTrack);
     }
 

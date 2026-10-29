@@ -20,11 +20,6 @@ public sealed partial class DependencyPropertyReadOnlyApplicationTests
             ? DependencyProperty.RegisterAttachedReadOnly(name, typeof(int), typeof(Owner), metadata, validator)
             : DependencyProperty.RegisterReadOnly(name, typeof(int), typeof(Owner), metadata, validator);
 
-    /// <summary>Gets the trace at the selected failure boundary.</summary>
-    /// <param name="failValidation">Whether validation is reached.</param>
-    /// <returns>The expected completed callback prefix.</returns>
-    private static string ExpectedFailureTrace(bool failValidation) => failValidation ? "apply,validate" : "apply";
-
     /// <summary>Captures the original callback error.</summary>
     /// <param name="action">The registration or write.</param>
     /// <returns>The actual exception, or null.</returns>
@@ -39,19 +34,6 @@ public sealed partial class DependencyPropertyReadOnlyApplicationTests
         {
             return error;
         }
-    }
-
-    /// <summary>Checks an observable registration requirement.</summary>
-    /// <param name="condition">Whether the requirement holds.</param>
-    /// <param name="message">The failed invariant.</param>
-    private static void Check(bool condition, string message)
-    {
-        if (condition)
-        {
-            return;
-        }
-
-        throw new InvalidOperationException(message);
     }
 
     /// <summary>Allows tests to use the actual protected key overload.</summary>

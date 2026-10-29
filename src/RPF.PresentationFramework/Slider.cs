@@ -53,7 +53,7 @@ public class Slider : Primitives.RangeBase
     {
         MaximumProperty.OverrideMetadata(typeof(Slider), new FrameworkPropertyMetadata(DefaultMaximum));
         SmallChangeProperty.OverrideMetadata(typeof(Slider), new FrameworkPropertyMetadata(1.0));
-        FocusableProperty.OverrideMetadata(typeof(Slider), new(true));
+        FocusableProperty.OverrideMetadata(typeof(Slider), new FrameworkPropertyMetadata(true));
         BackgroundProperty.OverrideMetadata(typeof(Slider), new FrameworkPropertyMetadata(DefaultTrack));
     }
 

@@ -8,25 +8,33 @@ namespace RPF.WindowsBase.Tests;
 /// <summary>Distinguishes global-default rejection from owner application failure.</summary>
 public sealed partial class DependencyPropertyReadOnlyApplicationTests
 {
-    /// <summary>Ordinary registration rejects an invalid global default before owner hooks and permits retry.</summary>
+    /// <summary>Default validation rejects before application and preserves a retryable metadata instance.</summary>
+    /// <param name="attached">Whether registration uses the attached entry point.</param>
+    /// <returns>The asynchronous assertions.</returns>
     [Test]
-    public void OrdinaryDefaultValidationFailurePrecedesOwnerApplication()
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task DefaultValidationFailurePrecedesOwnerApplication(bool attached)
     {
-        const string Name = nameof(OrdinaryDefaultValidationFailurePrecedesOwnerApplication);
+        var name = $"{nameof(DefaultValidationFailurePrecedesOwnerApplication)}_{attached}";
         var expected = new InvalidOperationException("Global default validation failed.");
         var metadata = new ApplicationMetadata { ValidationAction = () => throw expected };
-        var error = Capture(() => _ = Register(Name, false, metadata, metadata.Validate));
-        Check(ReferenceEquals(error, expected), "Initial global validation must preserve the exact exception.");
-        Check(metadata.AppliedProperty is null && !metadata.Sealed, "Owner metadata must remain untouched when global validation fails.");
-        Check(string.Join(',', metadata.Trace) == "validate", "Global validation must precede original-owner OnApply.");
+        var error = Capture(() => _ = Register(name, attached, metadata, metadata.Validate));
+        var untouched = metadata.AppliedProperty is null && !metadata.Sealed;
+        var initialTrace = string.Join(',', metadata.Trace);
         metadata.ValidationAction = null;
         metadata.Trace.Clear();
-        var key = Register(Name, false, metadata, metadata.Validate);
-        Check(key.DependencyProperty.ReadOnly && metadata.ObservedReadOnly, "Retry must establish authority before owner application.");
-        Check(metadata.TargetType == typeof(Owner) && metadata.Sealed, "Retry must publish the supplied owner metadata.");
-        Check(string.Join(',', metadata.Trace) == "validate,apply,validate", "Retry must validate both global and final owner defaults.");
+        var key = Register(name, attached, metadata, metadata.Validate);
+        var retryTrace = string.Join(',', metadata.Trace);
         var owner = new Owner();
         owner.Assign(key, AssignedValue);
-        Check(Equals(owner.GetValue(key.DependencyProperty), AssignedValue), "The returned key must authorize a real write after retry.");
+        var value = owner.GetValue(key.DependencyProperty);
+        await Assert.That(error).IsSameReferenceAs(expected);
+        await Assert.That(untouched).IsTrue();
+        await Assert.That(initialTrace).IsEqualTo("validate");
+        await Assert.That(key.DependencyProperty.ReadOnly && metadata.ObservedReadOnly && metadata.Sealed).IsTrue();
+        await Assert.That(metadata.TargetType).IsEqualTo(attached ? null : typeof(Owner));
+        await Assert.That(retryTrace).IsEqualTo(attached ? "validate,apply" : "validate,validate,apply");
+        await Assert.That(value).IsEqualTo(AssignedValue);
     }
 }

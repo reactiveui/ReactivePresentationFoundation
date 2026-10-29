@@ -57,7 +57,7 @@ public partial class MenuItem : ICommandSource
     /// <summary>Inherits enabled coercion and its virtual implementation hook.</summary>
     private static void InitializeCommandMetadata() => IsEnabledProperty.OverrideMetadata(
         typeof(MenuItem),
-        new(true));
+        new UIPropertyMetadata(true));
 
     /// <summary>Executes the current command after rechecking the current parameter.</summary>
     private void ExecuteCommand()

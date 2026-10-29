@@ -26,10 +26,11 @@ public sealed partial class DependencyPropertyMetadataTests
 
     /// <summary>Ordinary defaults omit owner callbacks while attached defaults retain and merge them.</summary>
     /// <param name="attached">Whether callbacks are property-wide defaults.</param>
+    /// <returns>The asynchronous assertions.</returns>
     [Test]
     [Arguments(false)]
     [Arguments(true)]
-    public void RegistrationSeparatesDefaultAndOwnerMetadata(bool attached)
+    public async Task RegistrationSeparatesDefaultAndOwnerMetadata(bool attached)
     {
         var calls = new List<string>();
         CoerceValueCallback coerce = static (_, value) => value;
@@ -48,7 +49,7 @@ public sealed partial class DependencyPropertyMetadataTests
         if (!attached)
         {
             RequireParity(ReferenceEquals(metadata.MergeBase, property.DefaultMetadata));
-            RequireParity(ReferenceEquals(metadata.LookupDuringApply, property.DefaultMetadata));
+            await Assert.That(metadata.LookupDuringApply).IsSameReferenceAs(metadata);
             RequireParity(metadata.DefaultWasSealedDuringApply);
         }
 

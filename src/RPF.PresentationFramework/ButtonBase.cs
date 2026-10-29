@@ -56,7 +56,7 @@ public partial class ButtonBase : ContentControl
     {
         IsPressedProperty = IsPressedPropertyKey.DependencyProperty;
         InitializeCommandMetadata();
-        FocusableProperty.OverrideMetadata(typeof(ButtonBase), new(true));
+        FocusableProperty.OverrideMetadata(typeof(ButtonBase), new FrameworkPropertyMetadata(true));
     }
 
     /// <summary>Initializes a new instance of the <see cref="ButtonBase"/> class.</summary>

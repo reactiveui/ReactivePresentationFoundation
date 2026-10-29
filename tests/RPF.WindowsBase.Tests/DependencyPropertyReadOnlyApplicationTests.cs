@@ -5,93 +5,106 @@ using System.Windows;
 
 namespace RPF.WindowsBase.Tests;
 
-/// <summary>Checks registration authority exists during application without publishing failed registrations.</summary>
+/// <summary>Checks registration authority, validation before application and failure recovery.</summary>
 public sealed partial class DependencyPropertyReadOnlyApplicationTests
 {
     /// <summary>The value written through the returned authorization key.</summary>
     private const int AssignedValue = 2;
 
-    /// <summary>Both entry points expose read-only authority before application and preserve the same returned key.</summary>
+    /// <summary>The global validation followed by a successful application.</summary>
+    private const string SuccessfulTrace = "validate,validate,apply";
+
+    /// <summary>The attached registration validates once before applying supplied metadata.</summary>
+    private const string SuccessfulAttachedTrace = "validate,apply";
+
+    /// <summary>Both entry points expose read-only authority during application and preserve the returned key.</summary>
     /// <param name="attached">Whether registration uses the attached entry point.</param>
-    /// <returns>The completed owner-thread assertions.</returns>
+    /// <returns>The asynchronous assertions.</returns>
     [Test]
     [Arguments(false)]
     [Arguments(true)]
-    public Task ReadOnlyAuthorityPrecedesApplicationAndSurvivesOverride(bool attached)
+    public async Task ReadOnlyAuthorityPrecedesApplicationAndSurvivesOverride(bool attached)
     {
         var ordinary = new ApplicationMetadata();
         var normal = DependencyProperty.Register($"OrdinaryApplication_{attached}", typeof(int), typeof(Owner), ordinary);
-        Check(!ordinary.ObservedReadOnly && !normal.ReadOnly, "Ordinary registration must remain writable during and after application.");
         var metadata = new ApplicationMetadata();
         var key = Register($"SuccessfulApplication_{attached}", attached, metadata, metadata.Validate);
         var property = key.DependencyProperty;
-        Check(metadata.ObservedReadOnly && property.ReadOnly, "The existing key must establish read-only authority before OnApply.");
-        Check(
-            ReferenceEquals(metadata.AppliedProperty, property) &&
-                metadata.TargetType == (attached ? null : typeof(Owner)),
-            "Initial application must receive the returned identity and the registration-mode target.");
-        Check(!metadata.SealedDuringApplication && metadata.Sealed, "Metadata must seal only after application and validation complete.");
-        Check(
-            string.Join(',', metadata.Trace) == (attached ? "apply,validate" : "validate,apply,validate"),
-            "Ordinary registration validates the fresh default before owner application " +
-                "and validates the final owner default afterward.");
+        var registrationTrace = string.Join(',', metadata.Trace);
         var owner = new Owner();
-        Check(Capture(() => owner.SetValue(property, AssignedValue)) is InvalidOperationException, "Public property writes must still require authorization.");
+        var publicWrite = Capture(() => owner.SetValue(property, AssignedValue));
         owner.Assign(key, AssignedValue);
-        Check(Equals(owner.GetValue(property), AssignedValue), "The exact returned key must authorize storage writes.");
+        var value = owner.GetValue(property);
         var derived = new ApplicationMetadata();
         key.OverrideMetadata(typeof(DerivedOwner), derived);
-        Check(derived.ObservedReadOnly && ReferenceEquals(derived.AppliedProperty, property), "Derived application must retain the same read-only identity.");
-        Check(derived.TargetType == typeof(DerivedOwner) && derived.Sealed, "Key-authorized override must apply and seal for its actual target.");
-        Check(ReferenceEquals(property.GetMetadata(typeof(DerivedOwner)), derived), "The successful override must publish exactly the supplied metadata.");
         var derivedOwner = new DerivedOwner();
         derivedOwner.Assign(key, AssignedValue);
-        Check(Equals(derivedOwner.GetValue(property), AssignedValue), "Derived instances must retain the same key-authorized storage path.");
-        return Task.CompletedTask;
+        var derivedValue = derivedOwner.GetValue(property);
+        await Assert.That(ordinary.ObservedReadOnly || normal.ReadOnly).IsFalse();
+        await Assert.That(metadata.ObservedReadOnly && property.ReadOnly).IsTrue();
+        await Assert.That(metadata.AppliedProperty).IsSameReferenceAs(property);
+        await Assert.That(metadata.TargetType).IsEqualTo(attached ? null : typeof(Owner));
+        await Assert.That(metadata.SealedDuringApplication).IsFalse();
+        await Assert.That(metadata.Sealed).IsTrue();
+        await Assert.That(registrationTrace).IsEqualTo(attached ? SuccessfulAttachedTrace : SuccessfulTrace);
+        await Assert.That(publicWrite).IsTypeOf<InvalidOperationException>();
+        await Assert.That(value).IsEqualTo(AssignedValue);
+        await Assert.That(derived.ObservedReadOnly && derived.Sealed).IsTrue();
+        await Assert.That(derived.AppliedProperty).IsSameReferenceAs(property);
+        await Assert.That(derived.TargetType).IsEqualTo(typeof(DerivedOwner));
+        await Assert.That(string.Join(',', derived.Trace)).IsEqualTo("apply");
+        await Assert.That(property.GetMetadata(typeof(DerivedOwner))).IsSameReferenceAs(derived);
+        await Assert.That(derivedValue).IsEqualTo(AssignedValue);
     }
 
-    /// <summary>Failed application or validation preserves its original exception and never publishes a weak registration.</summary>
+    /// <summary>Failed application retains the private property's authority and leaves metadata retryable.</summary>
     /// <param name="attached">Whether registration uses the attached entry point.</param>
-    /// <param name="failValidation">Whether the failure occurs in the later default validator.</param>
-    /// <returns>The completed owner-thread assertions.</returns>
+    /// <returns>The asynchronous assertions.</returns>
     [Test]
-    [Arguments(false, false)]
-    [Arguments(true, false)]
-    [Arguments(false, true)]
-    [Arguments(true, true)]
-    public Task FailedRegistrationKeepsAuthorityPrivateAndAllowsMetadataRetry(bool attached, bool failValidation)
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task FailedRegistrationKeepsAuthorityPrivateAndAllowsMetadataRetry(bool attached)
     {
-        var name = $"FailedApplication_{attached}_{failValidation}";
+        var name = $"FailedApplication_{attached}";
         var expected = new InvalidOperationException("The original registration callback failed.");
-        var metadata = new ApplicationMetadata();
-        if (failValidation)
-        {
-            metadata.ApplicationAction = () => metadata.ValidationAction = () => throw expected;
-        }
-        else
-        {
-            metadata.ApplicationAction = () => throw expected;
-        }
-
+        var metadata = new ApplicationMetadata { ApplicationAction = () => throw expected };
         var error = Capture(() => _ = Register(name, attached, metadata, metadata.Validate));
-        Check(ReferenceEquals(error, expected), "Registration must preserve the exact callback exception.");
-        var failedProperty = metadata.AppliedProperty ?? throw new InvalidOperationException("Application did not receive a property.");
-        var expectedTrace = $"{(attached ? string.Empty : "validate,")}{ExpectedFailureTrace(failValidation)}";
-        Check(failedProperty.ReadOnly && !metadata.Sealed, "A failed private identity remains read-only while its metadata stays retryable.");
-        Check(!DependencyProperty.CaptureApplicableDefaults(typeof(Owner)).ContainsKey(failedProperty), "Failure before completed validation must not publish a weak registration.");
-        Check(
-            string.Join(',', metadata.Trace) == expectedTrace,
-            "The failure must retain the original callback ordering without later validation after application fails.");
+        var failedProperty = metadata.AppliedProperty;
+        var sealedAfterFailure = metadata.Sealed;
+        var failureTrace = string.Join(',', metadata.Trace);
+        var failedPublished = failedProperty is not null && DependencyProperty.CaptureApplicableDefaults(typeof(Owner)).ContainsKey(failedProperty);
         metadata.ApplicationAction = null;
-        metadata.ValidationAction = null;
         metadata.Trace.Clear();
         var key = Register(name, attached, metadata, metadata.Validate);
-        Check(!ReferenceEquals(key.DependencyProperty, failedProperty) && key.DependencyProperty.ReadOnly, "A retry must return a fresh authorized identity, rather than expose the failed key.");
         var defaults = DependencyProperty.CaptureApplicableDefaults(typeof(Owner));
-        Check(defaults.ContainsKey(key.DependencyProperty) && !defaults.ContainsKey(failedProperty), "Only the successfully validated retry may enter the registration inventory.");
         var owner = new Owner();
         owner.Assign(key, AssignedValue);
-        Check(Equals(owner.GetValue(key.DependencyProperty), AssignedValue) && metadata.Sealed, "Retry must seal metadata and retain real key-authorized writes.");
-        return Task.CompletedTask;
+        var value = owner.GetValue(key.DependencyProperty);
+        await Assert.That(error).IsSameReferenceAs(expected);
+        await Assert.That(failedProperty).IsNotNull();
+        await Assert.That(failedProperty!.ReadOnly).IsTrue();
+        await Assert.That(sealedAfterFailure || failedPublished).IsFalse();
+        await Assert.That(failureTrace).IsEqualTo(attached ? SuccessfulAttachedTrace : SuccessfulTrace);
+        await Assert.That(ReferenceEquals(key.DependencyProperty, failedProperty)).IsFalse();
+        await Assert.That(key.DependencyProperty.ReadOnly && metadata.Sealed).IsTrue();
+        await Assert.That(defaults.ContainsKey(key.DependencyProperty) && !defaults.ContainsKey(failedProperty)).IsTrue();
+        await Assert.That(value).IsEqualTo(AssignedValue);
+    }
+
+    /// <summary>Installing a rejecting validator action during OnApply does not cause another validation.</summary>
+    /// <param name="attached">Whether registration uses the attached entry point.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task OnApplyDoesNotTriggerLaterDefaultValidation(bool attached)
+    {
+        var expected = new InvalidOperationException("Validation after application must not occur.");
+        var metadata = new ApplicationMetadata();
+        metadata.ApplicationAction = () => metadata.ValidationAction = () => throw expected;
+        var key = Register($"{nameof(OnApplyDoesNotTriggerLaterDefaultValidation)}_{attached}", attached, metadata, metadata.Validate);
+        await Assert.That(metadata.AppliedProperty).IsSameReferenceAs(key.DependencyProperty);
+        await Assert.That(metadata.Sealed).IsTrue();
+        await Assert.That(string.Join(',', metadata.Trace)).IsEqualTo(attached ? SuccessfulAttachedTrace : SuccessfulTrace);
     }
 }

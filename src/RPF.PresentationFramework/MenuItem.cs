@@ -112,7 +112,7 @@ public partial class MenuItem : HeaderedItemsControl
     static MenuItem()
     {
         IsHighlightedProperty = IsHighlightedPropertyKey.DependencyProperty;
-        FocusableProperty.OverrideMetadata(typeof(MenuItem), new(true));
+        FocusableProperty.OverrideMetadata(typeof(MenuItem), new FrameworkPropertyMetadata(true));
         InitializeCommandMetadata();
     }
 

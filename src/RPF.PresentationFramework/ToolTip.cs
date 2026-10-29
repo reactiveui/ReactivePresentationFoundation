@@ -54,7 +54,7 @@ public class ToolTip : ContentControl
     static ToolTip()
     {
         FocusableProperty.OverrideMetadata(typeof(ToolTip), new FrameworkPropertyMetadata(false));
-        PaddingProperty.OverrideMetadata(typeof(ToolTip), new(new Thickness(DefaultPadding)));
+        PaddingProperty.OverrideMetadata(typeof(ToolTip), new FrameworkPropertyMetadata(new Thickness(DefaultPadding)));
         DefaultControlStyle.Register(typeof(ToolTip), Brushes.Black, Brushes.LightYellow);
     }
 
