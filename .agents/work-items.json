@@ -158,11 +158,11 @@
         "owner": "codex-inline-20261028-next"
       },
       "binding-source-transfer-dirty-phases": {
-        "commit": "1f3c1d0f21816c5897723702068f158f9afbfcb0",
-        "summary": "Add native-backed OneTime currency regression for plain source items and correct earlier stale-baseline diagnosis.",
-        "tests": "Native WPF and RPF shared OneTime fixture 6/6 each net10/net11; Windows strict Release build 0 warnings/errors. Linux isolated worktree at 33aa2e033 with matching test blob f5700c28d082999177526a07ddc0cc36b5aa18c8: strict builds 0 warnings/errors, fixture 6/6 each TFM. Corrected net10 native and current RPF POCO currency reentry probes match; earlier discrepancy used clean baseline DLL. Mtpunittestmcp inspected Cobertura; coverage partial.",
-        "nextActions": "Fix confirmed initial OneTime converter DataContext reentry: native outer result wins and reads each source once, RPF inner result wins and reads new source twice; clean HEAD confirms pre-existing gap. Fix initial target visibility when replacing local value; coordinate active Freezable dependency-object scopes. Match OneWayToSource initial transfer. Implement TargetUpdated/SourceUpdated APIs and timing. Extend converter reentry, coercion, detached/replaced bindings and exceptions. Continue PriorityBinding dirty/nested edits and missing Multi/Priority/compiled/async BindingStatus. Full WPF parity remains incomplete.",
-        "recordedUtc": "2026-10-29T06:03:47.9560352\u002B00:00",
+        "commit": "9dad3bd3f9ef2048588e8a2728e5610bf77621fd",
+        "summary": "Match initial ordinary visual OneTime nested context conversion, outer publication, and replacement validation query timing.",
+        "tests": "Native WPF context reentry and validation fixtures 1/1 each net10/net11, including two replacement error queries before nested converter. Windows strict Release Presentation.Tests build 0 warnings/errors, binding/current cohort 1161/1161 each net10/net11 after upstream UIElement changes. Linux isolated a24ef1a8a with four file SHA256 hashes matched: strict Framework and Presentation.Tests builds 0 warnings/errors, focused 2/2 and binding/current cohort 1161/1161 each TFM. Mtpunittestmcp inspected Cobertura; coverage partial.",
+        "nextActions": "Fix initial OneTime target-property callback context reentry: WPF and RPF settle on same fourth value/error but native performs two target callbacks and two error queries per source while RPF performs one each; traces C:/Temp/WpfOneTimeValidationProbe. Match initial validation query counts for first source, detachment/replacement during initial converter and deeper nested/exception cases. Fix initial target visibility when replacing local value; coordinate active Freezable dependency-object scopes. Match OneWayToSource initial transfer. Implement TargetUpdated/SourceUpdated APIs and timing. Continue PriorityBinding dirty/nested edits and missing Multi/Priority/compiled/async BindingStatus. Full WPF parity remains incomplete.",
+        "recordedUtc": "2026-10-29T06:30:40.7801923\u002B00:00",
         "owner": "codex-onetime-b3257d40f82c"
       },
       "dependency-property-recovery-publication": {
@@ -2335,6 +2335,13 @@
         "command": "claim",
         "baseCommit": "ef2ffa8e18dfcf398e55f8f4fb7102a791a0fced",
         "validUntilUtc": "2026-10-29T06:58:18.4081364\u002B00:00"
+      },
+      "19e7fbe54e3d44fcb67866411eff6b50": {
+        "id": "binding-source-transfer-dirty-phases",
+        "owner": "codex-onetime-b3257d40f82c",
+        "command": "checkpoint",
+        "baseCommit": "9dad3bd3f9ef2048588e8a2728e5610bf77621fd",
+        "validUntilUtc": "2026-10-29T06:53:10.8802741\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -3474,11 +3481,11 @@
         ]
       },
       "lastCheckpoint": {
-        "commit": "1f3c1d0f21816c5897723702068f158f9afbfcb0",
-        "summary": "Add native-backed OneTime currency regression for plain source items and correct earlier stale-baseline diagnosis.",
-        "tests": "Native WPF and RPF shared OneTime fixture 6/6 each net10/net11; Windows strict Release build 0 warnings/errors. Linux isolated worktree at 33aa2e033 with matching test blob f5700c28d082999177526a07ddc0cc36b5aa18c8: strict builds 0 warnings/errors, fixture 6/6 each TFM. Corrected net10 native and current RPF POCO currency reentry probes match; earlier discrepancy used clean baseline DLL. Mtpunittestmcp inspected Cobertura; coverage partial.",
-        "nextActions": "Fix confirmed initial OneTime converter DataContext reentry: native outer result wins and reads each source once, RPF inner result wins and reads new source twice; clean HEAD confirms pre-existing gap. Fix initial target visibility when replacing local value; coordinate active Freezable dependency-object scopes. Match OneWayToSource initial transfer. Implement TargetUpdated/SourceUpdated APIs and timing. Extend converter reentry, coercion, detached/replaced bindings and exceptions. Continue PriorityBinding dirty/nested edits and missing Multi/Priority/compiled/async BindingStatus. Full WPF parity remains incomplete.",
-        "recordedUtc": "2026-10-29T06:03:47.9560352\u002B00:00",
+        "commit": "9dad3bd3f9ef2048588e8a2728e5610bf77621fd",
+        "summary": "Match initial ordinary visual OneTime nested context conversion, outer publication, and replacement validation query timing.",
+        "tests": "Native WPF context reentry and validation fixtures 1/1 each net10/net11, including two replacement error queries before nested converter. Windows strict Release Presentation.Tests build 0 warnings/errors, binding/current cohort 1161/1161 each net10/net11 after upstream UIElement changes. Linux isolated a24ef1a8a with four file SHA256 hashes matched: strict Framework and Presentation.Tests builds 0 warnings/errors, focused 2/2 and binding/current cohort 1161/1161 each TFM. Mtpunittestmcp inspected Cobertura; coverage partial.",
+        "nextActions": "Fix initial OneTime target-property callback context reentry: WPF and RPF settle on same fourth value/error but native performs two target callbacks and two error queries per source while RPF performs one each; traces C:/Temp/WpfOneTimeValidationProbe. Match initial validation query counts for first source, detachment/replacement during initial converter and deeper nested/exception cases. Fix initial target visibility when replacing local value; coordinate active Freezable dependency-object scopes. Match OneWayToSource initial transfer. Implement TargetUpdated/SourceUpdated APIs and timing. Continue PriorityBinding dirty/nested edits and missing Multi/Priority/compiled/async BindingStatus. Full WPF parity remains incomplete.",
+        "recordedUtc": "2026-10-29T06:30:40.7801923\u002B00:00",
         "owner": "codex-onetime-b3257d40f82c"
       }
     },
