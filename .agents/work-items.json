@@ -1,6 +1,7 @@
 {
   "version": 1,
   "nextReady": [
+    "thickness-converter-numeric-descriptor-parity",
     "xaml-set-callbase-invoker-parity",
     "setterbase-contract-parity",
     "routed-command-event-args-parity",
@@ -5393,6 +5394,24 @@
     ]
   },
   "items": [
+    {
+      "id": "thickness-converter-numeric-descriptor-parity",
+      "priority": 1,
+      "status": "ready",
+      "title": "Match WPF ThicknessConverter numeric and descriptor conversions",
+      "source": "WPF ThicknessConverter supports numeric inputs and InstanceDescriptor output with specific validation order and exception behavior.",
+      "dependsOn": [],
+      "scopes": [
+        "src/RPF.PresentationFramework/ThicknessConverter.cs",
+        "tests/RPF.Presentation.Tests/ThicknessConverterParity"
+      ],
+      "acceptanceCriteria": [
+        "Match WPF numeric capability and conversion behavior, InstanceDescriptor output, and argument validation and exception precedence.",
+        "Add focused Linux tests for type-code matrix, numeric and unsupported inputs, null arguments, destination validation, descriptor output, and culture."
+      ],
+      "nextActions": "Compare WPF source and validate on Linux; retain separate follow-up for string tokenization and Auto parsing/formatting in the shared geometry parser.",
+      "claim": null
+    },
     {
       "id": "content-host-interface-parity",
       "priority": 2,
