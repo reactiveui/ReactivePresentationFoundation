@@ -1,6 +1,7 @@
 {
   "version": 1,
   "nextReady": [
+    "github-central-task-locking",
     "binding-source-transfer-dirty-phases",
     "freezable-frozen-current-binding",
     "framework-language-api-metadata",
@@ -43,19 +44,6 @@
           "tests/RPF.WindowsBase.Tests/DependencyPropertyRecoveryPublicationParity"
         ],
         "tokenHash": "92C08D84DEB8EC58C08A0B7C74F16EE22B4EC1C48A987CB4D96E1BEFEA5A4D2B"
-      },
-      "github-central-task-locking": {
-        "owner": "codex-repair-verify-20261029",
-        "expiresUtc": "2026-10-29T01:33:30.5042896\u002B00:00",
-        "scopes": [
-          "tools/AgentWork.cs",
-          "tools/RPF.BuildTools/AgentWork",
-          "tests/RPF.Sdk.Tests/AgentWork",
-          "tests/RPF.BuildTools.Tests/AgentWork",
-          ".agents/README.md",
-          "AGENTS.md"
-        ],
-        "tokenHash": "ED03ED4AFEF617450A48223CCAABF04C76ABC21001C83A0DFBF0F43835B5CADC"
       }
     },
     "completed": {
@@ -568,6 +556,13 @@
         "command": "checkpoint",
         "baseCommit": "ef59ea91bc624feed891c46981ec6b32a4657c0b",
         "validUntilUtc": "2026-10-29T01:33:30.5042896\u002B00:00"
+      },
+      "f726c2a262af4c0c9ea9b35f9588e806": {
+        "id": "github-central-task-locking",
+        "owner": "codex-repair-verify-20261029",
+        "command": "release",
+        "baseCommit": "db9473e573b5e64033a284dec89b4b242ccd2222",
+        "validUntilUtc": "2026-10-29T01:33:30.5042896\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -615,7 +610,7 @@
     {
       "id": "github-central-task-locking",
       "priority": 1,
-      "status": "in-progress",
+      "status": "ready",
       "title": "Make GitHub work-items queue the cross-clone task locking authority",
       "source": "User request 2026-10-28: lock tasks in .agents/work-items.json on GitHub before starting work",
       "dependsOn": [],
@@ -632,18 +627,7 @@
         "Preserve task and completion history, private capabilities, user changes, and GitHub reservations through failures and competing writes.",
         "TUnit contention and failure tests exercise separate clones and a shared Git remote; document migration and limitations."
       ],
-      "claim": {
-        "owner": "codex-repair-verify-20261029",
-        "expiresUtc": "2026-10-29T01:33:30.5042896\u002B00:00",
-        "scopes": [
-          "tools/AgentWork.cs",
-          "tools/RPF.BuildTools/AgentWork",
-          "tests/RPF.Sdk.Tests/AgentWork",
-          "tests/RPF.BuildTools.Tests/AgentWork",
-          ".agents/README.md",
-          "AGENTS.md"
-        ]
-      },
+      "claim": null,
       "lastCheckpoint": {
         "commit": "f622d8d31ad2afd56d1e875e9e55fcfcba9ec45b",
         "summary": "Reconcile legacy receipts and historical branch checkpoints without overwriting live reservations",
