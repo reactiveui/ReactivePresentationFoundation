@@ -275,12 +275,12 @@
         "owner": "codex-language-expanded-20261029"
       },
       "binding-expression-status-api": {
-        "commit": "d27b944f9d679e024ca1e710c59ca270cfef6f7d",
-        "summary": "Match ordinary binding source-update error status for setter exceptions and ConvertBack UnsetValue, including recovery and validation callback reentry.",
-        "tests": "Native WPF linked TUnit status fixture 17/17 on net10 and net11; native validation-recovery DoNothing probe 1/1 each. Windows strict Release build 0 warnings/errors and binding/current-value cohort 1127/1127 per TFM. Isolated Linux strict Release builds 0 warnings/errors, status 17/17 and binding/current-value cohort 1109/1109 per TFM. Mtpunittestmcp inspected Cobertura; coverage remains partial.",
-        "nextActions": "Correct native-confirmed DoNothing dirty mismatch: WPF clears dirty after direct conversion and after raw-validation recovery while existing BindingValidationTests expects dirty; expand ready dirty-phase scope after release, add shared native regression, and fix. Implement and native-verify MultiBinding, PriorityBinding and compiled status including inactive priority children; implement Binding.IsAsync and AsyncState and async status; probe getter exceptions, invalid fallback conversion and nonvisual contexts. Continue initial getter-notification ordering mismatch and missing Binding TargetUpdated/SourceUpdated APIs. Full WPF parity remains incomplete.",
-        "recordedUtc": "2026-10-29T03:53:41.5574863\u002B00:00",
-        "owner": "codex-binding-status-20261029"
+        "commit": "5581dd0724fd9cfb22b9d3b715d77c337728b0f0",
+        "summary": "Handle ordinary binding source getter failures as unavailable values while preserving notification recovery",
+        "tests": "Linux strict Release builds net10.0/net11.0: zero warnings and errors. TUnit BindingExpressionStatusContractTests: 19/19 on each TFM. Binding*: 614/614 on each TFM, no skips; command: dotnet tests/RPF.Presentation.Tests/bin/Release/\u003CTFM\u003E/RPF.Presentation.Tests.dll --treenode-filter \u0027/*/*/Binding*/*\u0027. Source-backed WPF PropertyPathWorker RawValue; no native Windows execution. TUnit MCP unavailable; parent ran local MTP CLI.",
+        "nextActions": "Correct native-confirmed DoNothing dirty mismatch: WPF clears dirty after direct conversion and after raw-validation recovery while existing BindingValidationTests expects dirty; expand ready dirty-phase scope after release, add shared native regression, and fix. Implement and native-verify MultiBinding, PriorityBinding and compiled status including inactive priority children; implement Binding.IsAsync and AsyncState and async status; probe getter exceptions, invalid fallback conversion and nonvisual contexts. Continue initial getter-notification ordering mismatch and missing Binding TargetUpdated/SourceUpdated APIs. Full WPF parity remains incomplete. Verify getter exception status and notification recovery on Windows; investigate intermediate getter failure behavior and invalid fallback conversion. Linux source-backed validation is partial; full WPF/native AOT acceptance remains outstanding.",
+        "recordedUtc": "2026-10-29T11:20:28.9207369\u002B00:00",
+        "owner": "codex-binding-reclaim-20261029-111433-23045"
       },
       "deferred-resource-dictionary-parity": {
         "commit": "0fb4cf64ccafa31de78868079cb0be6ae085fbad",
@@ -3801,6 +3801,13 @@
         "command": "claim",
         "baseCommit": "c9826da843594aa7ccf6d5feeb9bf306a8375ffd",
         "validUntilUtc": "2026-10-29T15:18:19.5674897\u002B00:00"
+      },
+      "de1df3413d034ca2884f991511284472": {
+        "id": "binding-expression-status-api",
+        "owner": "codex-binding-reclaim-20261029-111433-23045",
+        "command": "checkpoint",
+        "baseCommit": "5581dd0724fd9cfb22b9d3b715d77c337728b0f0",
+        "validUntilUtc": "2026-10-29T15:14:39.4811603\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -5031,12 +5038,12 @@
         ]
       },
       "lastCheckpoint": {
-        "commit": "d27b944f9d679e024ca1e710c59ca270cfef6f7d",
-        "summary": "Match ordinary binding source-update error status for setter exceptions and ConvertBack UnsetValue, including recovery and validation callback reentry.",
-        "tests": "Native WPF linked TUnit status fixture 17/17 on net10 and net11; native validation-recovery DoNothing probe 1/1 each. Windows strict Release build 0 warnings/errors and binding/current-value cohort 1127/1127 per TFM. Isolated Linux strict Release builds 0 warnings/errors, status 17/17 and binding/current-value cohort 1109/1109 per TFM. Mtpunittestmcp inspected Cobertura; coverage remains partial.",
-        "nextActions": "Correct native-confirmed DoNothing dirty mismatch: WPF clears dirty after direct conversion and after raw-validation recovery while existing BindingValidationTests expects dirty; expand ready dirty-phase scope after release, add shared native regression, and fix. Implement and native-verify MultiBinding, PriorityBinding and compiled status including inactive priority children; implement Binding.IsAsync and AsyncState and async status; probe getter exceptions, invalid fallback conversion and nonvisual contexts. Continue initial getter-notification ordering mismatch and missing Binding TargetUpdated/SourceUpdated APIs. Full WPF parity remains incomplete.",
-        "recordedUtc": "2026-10-29T03:53:41.5574863\u002B00:00",
-        "owner": "codex-binding-status-20261029"
+        "commit": "5581dd0724fd9cfb22b9d3b715d77c337728b0f0",
+        "summary": "Handle ordinary binding source getter failures as unavailable values while preserving notification recovery",
+        "tests": "Linux strict Release builds net10.0/net11.0: zero warnings and errors. TUnit BindingExpressionStatusContractTests: 19/19 on each TFM. Binding*: 614/614 on each TFM, no skips; command: dotnet tests/RPF.Presentation.Tests/bin/Release/\u003CTFM\u003E/RPF.Presentation.Tests.dll --treenode-filter \u0027/*/*/Binding*/*\u0027. Source-backed WPF PropertyPathWorker RawValue; no native Windows execution. TUnit MCP unavailable; parent ran local MTP CLI.",
+        "nextActions": "Correct native-confirmed DoNothing dirty mismatch: WPF clears dirty after direct conversion and after raw-validation recovery while existing BindingValidationTests expects dirty; expand ready dirty-phase scope after release, add shared native regression, and fix. Implement and native-verify MultiBinding, PriorityBinding and compiled status including inactive priority children; implement Binding.IsAsync and AsyncState and async status; probe getter exceptions, invalid fallback conversion and nonvisual contexts. Continue initial getter-notification ordering mismatch and missing Binding TargetUpdated/SourceUpdated APIs. Full WPF parity remains incomplete. Verify getter exception status and notification recovery on Windows; investigate intermediate getter failure behavior and invalid fallback conversion. Linux source-backed validation is partial; full WPF/native AOT acceptance remains outstanding.",
+        "recordedUtc": "2026-10-29T11:20:28.9207369\u002B00:00",
+        "owner": "codex-binding-reclaim-20261029-111433-23045"
       }
     },
     {
