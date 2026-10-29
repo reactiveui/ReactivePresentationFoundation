@@ -41,10 +41,22 @@ public partial class XamlObjectWriter
         ValidateGetObject();
         var parent = Current;
         EnsureInstance(parent);
-        var value = parent.Member.Invoker.GetValue(parent.Instance) ??
-            throw WriterError($"Collection property '{parent.Type}'.'{parent.Member.Name}' is null.");
+        object value;
+        try
+        {
+            value = parent.Member.Invoker.GetValue(parent.Instance);
+        }
+        catch (Exception error) when (!IsCriticalUriContextError(error))
+        {
+            throw WriterError($"Get property '{parent.Member}' threw an exception.", Unwrap(error));
+        }
 
-        _frames.Add(new(_schemaContext.GetXamlType(value.GetType()), true) { Instance = value, Created = true });
+        if (value is null)
+        {
+            throw WriterError($"Collection property '{parent.Instance.GetType()}'.'{parent.Member.Name}' is null.");
+        }
+
+        _frames.Add(new(parent.Member.Type, true) { Instance = value, Created = true });
         _result = null;
     }
 
