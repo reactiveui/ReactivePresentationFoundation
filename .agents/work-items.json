@@ -150,17 +150,6 @@
         ],
         "tokenHash": "6FCAF33ED2C92177C1F538B4C9A30E6778B930963D6C355D184F6AD6ED399147"
       },
-      "central-package-sdk-authority": {
-        "owner": "codex-cpm-sdk-a8b83d262a2943eeb0f4486f5f63e435",
-        "expiresUtc": "2026-10-29T14:14:04.7890884\u002B00:00",
-        "scopes": [
-          "src/RPF.Sdk/Sdk/Sdk.targets",
-          "tests/RPF.Sdk.Tests/SdkTests",
-          "tools/Build.cs",
-          "samples/Directory.Build.props"
-        ],
-        "tokenHash": "91D7F0C420189ABB271E755B4C61863393B8D91BA327515B7E3A6C91B67D3508"
-      },
       "uielement-isvisible-parity": {
         "owner": "codex-linux-hittest-parity-20261029",
         "expiresUtc": "2026-10-29T14:08:30.1997497\u002B00:00",
@@ -206,6 +195,13 @@
         "tests": "Windows and Fedora net10/net11 Debug/Release: GiveFeedback 5/5 and QueryContinueDrag 6/6 per configuration; Windows helper 1/1 each. Latest d1ff base net10 Debug/Release smoke passed both systems. Native retail WPF constructor TUnit passed each Windows net10/net11 Debug/Release caller configuration; retail WPF does not establish checked-build assertions. Mtpunittestmcp Release coverage: GiveFeedback 16/16 lines, QueryContinueDrag 17/17 lines and 6/6 branches in parent instrumentation. Windows Git-backed snapshot builds zero warnings; Fedora archive logs contain MinVer fallback warnings. No GitHub Actions used.",
         "completedUtc": "2026-10-29T03:35:24.3271053\u002B00:00",
         "owner": "codex-drag-debug-20261029"
+      },
+      "central-package-sdk-authority": {
+        "commit": "24dce9db6666fe6c0f370a64b56239d5d4e0c32d",
+        "summary": "SDK respects centrally specified package versions, keeps configured package selection and external compatibility, and verifies the complete producer catalog.",
+        "tests": "Windows and Ubuntu net10: central SDK TUnit 10/10 each; Windows net11: central SDK 9/9 and canonical SDK 2/2. Actual packaged SDK and manipulation consumer restored, built and ran on both OS. Linux Build.cs pack produced all 39 packages at 0.1.0-preview.0.2202 and configured samples; release cohort and stale-feed rejection verified.",
+        "completedUtc": "2026-10-29T10:14:47.2719625\u002B00:00",
+        "owner": "codex-cpm-sdk-a8b83d262a2943eeb0f4486f5f63e435"
       }
     },
     "checkpoints": {
@@ -3645,6 +3641,13 @@
         "command": "renew",
         "baseCommit": "528050a5db9f8b0c6a3bf4d2135319444b6918a4",
         "validUntilUtc": "2026-10-29T14:03:58.4912300\u002B00:00"
+      },
+      "164bbe572a9e447cb84d1ff4fe2b133a": {
+        "id": "central-package-sdk-authority",
+        "owner": "codex-cpm-sdk-a8b83d262a2943eeb0f4486f5f63e435",
+        "command": "complete",
+        "baseCommit": "a2f00aa82243633ed1f0160aba50f665d9e81d1e",
+        "validUntilUtc": "2026-10-29T14:14:04.7890884\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -3696,7 +3699,7 @@
     {
       "id": "central-package-sdk-authority",
       "priority": 1,
-      "status": "in-progress",
+      "status": "complete",
       "title": "Honor central versions in RPF SDK and generated samples",
       "source": "User request 2026-10-29",
       "dependsOn": [],
@@ -3710,22 +3713,20 @@
         "In-repository SDK consumers honor shared root package versions without package version overrides while external SDK consumer compatibility is retained.",
         "Relevant SDK behavior is verified with TUnit on local Windows and Linux."
       ],
-      "claim": {
-        "owner": "codex-cpm-sdk-a8b83d262a2943eeb0f4486f5f63e435",
-        "expiresUtc": "2026-10-29T14:14:04.7890884\u002B00:00",
-        "scopes": [
-          "src/RPF.Sdk/Sdk/Sdk.targets",
-          "tests/RPF.Sdk.Tests/SdkTests",
-          "tools/Build.cs",
-          "samples/Directory.Build.props"
-        ]
-      },
+      "claim": null,
       "lastCheckpoint": {
         "commit": "24dce9db6666fe6c0f370a64b56239d5d4e0c32d",
         "summary": "Added a TUnit regression requiring every packaged RPF identity to use the single central cohort.",
         "tests": "Windows rc3 net10 catalog regression 1/1; central SDK TUnit 9/9 on Windows net10/net11 and Linux net10; packaged SDK consumer restored built and ran on Windows and Linux.",
         "nextActions": "Run catalog regression on Linux against final root table, finish clean cohort pack and complete.",
         "recordedUtc": "2026-10-29T10:11:11.0206423\u002B00:00",
+        "owner": "codex-cpm-sdk-a8b83d262a2943eeb0f4486f5f63e435"
+      },
+      "completion": {
+        "commit": "24dce9db6666fe6c0f370a64b56239d5d4e0c32d",
+        "summary": "SDK respects centrally specified package versions, keeps configured package selection and external compatibility, and verifies the complete producer catalog.",
+        "tests": "Windows and Ubuntu net10: central SDK TUnit 10/10 each; Windows net11: central SDK 9/9 and canonical SDK 2/2. Actual packaged SDK and manipulation consumer restored, built and ran on both OS. Linux Build.cs pack produced all 39 packages at 0.1.0-preview.0.2202 and configured samples; release cohort and stale-feed rejection verified.",
+        "completedUtc": "2026-10-29T10:14:47.2719625\u002B00:00",
         "owner": "codex-cpm-sdk-a8b83d262a2943eeb0f4486f5f63e435"
       }
     },
