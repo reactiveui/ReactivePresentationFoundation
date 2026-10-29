@@ -47,7 +47,7 @@
       },
       "deferred-resource-dictionary-parity": {
         "owner": "codex-resource-deferred-20261029",
-        "expiresUtc": "2026-10-29T07:21:13.1387700\u002B00:00",
+        "expiresUtc": "2026-10-29T07:29:39.5196437\u002B00:00",
         "scopes": [
           "src/RPF.Baml/BamlDocumentReader",
           "src/RPF.Baml/BamlRecordType.cs",
@@ -2666,6 +2666,13 @@
         "command": "renew",
         "baseCommit": "701612ea671684b4341c4ec64f65659e066981ea",
         "validUntilUtc": "2026-10-29T07:20:52.5340973\u002B00:00"
+      },
+      "db03739866714e63aaf011de50fb1f73": {
+        "id": "deferred-resource-dictionary-parity",
+        "owner": "codex-resource-deferred-20261029",
+        "command": "renew",
+        "baseCommit": "36ae5aa046847d81d395fe8dd82be382964fef4f",
+        "validUntilUtc": "2026-10-29T07:21:13.1387700\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -4100,7 +4107,7 @@
       "nextActions": "Published 0fb4cf64ccafa31de78868079cb0be6ae085fbad for deferred failure, merged fallback and preparation reentry; checkpoint 920a10318f196925c90c2187764174d2f5b92dee records Windows/Fedora net10/net11 evidence. Finish tested KeyElementStart/End support; separately retain failing key-return and DynamicResource draft tests and reserve scopes for a real DeferrableContent converter and BAML bridge. Coordinate property-system integration with active owners, and investigate hook caching, live Values, static resources, ambient services and Native AOT.",
       "claim": {
         "owner": "codex-resource-deferred-20261029",
-        "expiresUtc": "2026-10-29T07:21:13.1387700\u002B00:00",
+        "expiresUtc": "2026-10-29T07:29:39.5196437\u002B00:00",
         "scopes": [
           "src/RPF.Baml/BamlDocumentReader",
           "src/RPF.Baml/BamlRecordType.cs",
