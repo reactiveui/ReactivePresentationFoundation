@@ -2,7 +2,8 @@
   "version": 1,
   "nextReady": [
     "github-central-task-locking",
-    "freezable-frozen-current-binding"
+    "freezable-frozen-current-binding",
+    "wpf-deferred-loader-state"
   ],
   "coordination": {
     "version": 1,
@@ -4228,6 +4229,23 @@
           "src/RPF.System.Xaml/XamlObjectWriter.Values.cs"
         ]
       }
+    },
+    {
+      "id": "wpf-deferred-loader-state",
+      "priority": 2,
+      "status": "ready",
+      "title": "Reuse WPF loader state for deferred BAML writers",
+      "source": "Native deferred object writers use a real WpfXamlLoader initialization callback for persistence IDs, namespace metadata and frame state. Coordinate with deferred-resource and DeferrableContent bridge owners.",
+      "dependsOn": [],
+      "scopes": [
+        "src/RPF.PresentationFramework/Markup/WpfXamlLoaderState.cs"
+      ],
+      "acceptanceCriteria": [
+        "Reuse the real WPF loader initialization and node-transform state with captured deferred writers and settings, preserving ordinary XAML loading behavior.",
+        "Verify native-backed TUnit writer metadata and deferred BAML integration locally on Windows and Linux net10.0 and net11.0 without GitHub Actions."
+      ],
+      "nextActions": "Claim the loader state file before editing; coordinate XAML node stream integration and exact callback timing with the active BAML and bridge owners.",
+      "claim": null
     }
   ]
 }
