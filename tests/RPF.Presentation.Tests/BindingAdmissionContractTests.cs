@@ -15,7 +15,8 @@ public sealed class BindingAdmissionContractTests
     /// <summary>The unrelated property's transferred value.</summary>
     private const double BoundOpacity = 0.6;
 
-    /// <summary>Checks a getter or event-add callback can cancel or replace its pending candidate without leaking it.</summary>
+    /// <summary>Checks native-confirmed getter and event-add detach outcomes without returning an obsolete candidate.</summary>
+    /// <remarks>Native WPF returns no candidate when these callbacks retire the initial binding.</remarks>
     /// <param name="eventAdd">Whether the callback runs from producer registration rather than its getter.</param>
     /// <param name="replace">Whether the callback installs a replacement rather than cancelling.</param>
     /// <returns>The assertion task.</returns>
@@ -51,14 +52,13 @@ public sealed class BindingAdmissionContractTests
         var replacementRetained = replacement.Subscribers;
         BindingOperations.ClearBinding(target, TextBlock.TextProperty);
         await Assert.That(retained).IsEqualTo(0);
-        await Assert.That(failure).IsNull();
-        await Assert.That(candidate).IsNotNull();
-        await Assert.That(ReferenceEquals(candidate, current)).IsFalse();
+        await Assert.That(failure?.GetType()).IsEqualTo(eventAdd ? typeof(NullReferenceException) : typeof(InvalidOperationException));
+        await Assert.That(candidate).IsNull();
         await Assert.That(current is not null).IsEqualTo(replace);
+        await Assert.That(current?.ParentBinding.Source).IsSameReferenceAs(replace ? replacement : null);
         await Assert.That(value).IsEqualTo(replace ? CurrentText : string.Empty);
         await Assert.That(replacementRetained).IsEqualTo(replace ? 1 : 0);
         await Assert.That(replacement.Subscribers).IsEqualTo(0);
-        await Assert.That(() => candidate!.UpdateTarget()).Throws<InvalidOperationException>();
     }
 
     /// <summary>Checks callbacks affecting another property do not cancel a valid pending attachment.</summary>

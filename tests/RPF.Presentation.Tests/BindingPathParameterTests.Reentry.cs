@@ -6,7 +6,8 @@ namespace RPF.Presentation.Tests;
 /// <summary>Checks application callbacks preserve current binding and path ownership.</summary>
 public sealed partial class BindingPathParameterTests
 {
-    /// <summary>A descriptor getter or registration callback cannot publish an obsolete pending expression.</summary>
+    /// <summary>Checks native-confirmed descriptor getter and event-add detach outcomes.</summary>
+    /// <remarks>Native WPF returns no candidate when these callbacks retire the initial binding.</remarks>
     /// <param name="duringAdd">Whether the callback runs in descriptor registration.</param>
     /// <param name="replace">Whether the callback replaces rather than clears the pending expression.</param>
     /// <returns>The assertion task.</returns>
@@ -37,23 +38,34 @@ public sealed partial class BindingPathParameterTests
         };
         obsolete.Adding = duringAdd ? callback : null;
         obsolete.Reading = duringAdd ? null : callback;
-        var candidate = BindingOperations.SetBinding(target, TextBox.TextProperty, new Binding
+        BindingExpressionBase? candidate = null;
+        Exception? failure = null;
+        try
         {
-            Source = obsolete,
-            Path = new(obsolete.Accessor),
-        });
+            candidate = BindingOperations.SetBinding(target, TextBox.TextProperty, new Binding
+            {
+                Source = obsolete,
+                Path = new(obsolete.Accessor),
+            });
+        }
+        catch (Exception error)
+        {
+            failure = error;
+        }
+
         var current = BindingOperations.GetBindingExpression(target, TextBox.TextProperty);
         var value = target.Text;
         var retained = obsolete.Subscribers;
         var replacementRetained = replacement.Subscribers;
         BindingOperations.ClearBinding(target, TextBox.TextProperty);
-        await Assert.That(ReferenceEquals(candidate, current)).IsFalse();
+        await Assert.That(failure?.GetType()).IsEqualTo(duringAdd ? typeof(NullReferenceException) : typeof(InvalidOperationException));
+        await Assert.That(candidate).IsNull();
         await Assert.That(current is not null).IsEqualTo(replace);
+        await Assert.That(current?.ParentBinding.Source).IsSameReferenceAs(replace ? replacement : null);
         await Assert.That(value).IsEqualTo(replace ? Changed.ToString(System.Globalization.CultureInfo.InvariantCulture) : string.Empty);
         await Assert.That(retained).IsEqualTo(0);
         await Assert.That(replacementRetained).IsEqualTo(replace ? 1 : 0);
         await Assert.That(replacement.Subscribers).IsEqualTo(0);
-        await Assert.That(candidate.UpdateTarget).Throws<InvalidOperationException>();
     }
 
     /// <summary>Descriptor removal callbacks retain their replacement expression or literal assignment.</summary>

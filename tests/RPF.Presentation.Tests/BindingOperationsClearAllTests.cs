@@ -254,10 +254,10 @@ public sealed class BindingOperationsClearAllTests
         await Assert.That(source.Subscribers).IsEqualTo(0);
     }
 
-    /// <summary>Leaves an unpublished framework reservation alone while its source getter calls clear-all.</summary>
+    /// <summary>Clears the attached binding when its initial source getter calls clear-all, matching WPF.</summary>
     /// <returns>The assertion task.</returns>
     [Test]
-    public async Task SourceConstructionDoesNotClearItsUnpublishedReservation()
+    public async Task InitialSourceGetterClearAllRetiresTheAttachedBinding()
     {
         var target = new FrameworkElement();
         var pending = CreateProperty();
@@ -265,9 +265,14 @@ public sealed class BindingOperationsClearAllTests
         target.SetValue(pending, LiteralText);
         _ = target.SetBinding(existing, Define(new()));
         object? observed = null;
+        object? localAfterClear = null;
+        Binding? bindingAfterClear = null;
+        BindingExpressionBase? expressionAfterClear = null;
         var invoked = false;
+        var callbackCount = 0;
         var source = new CallbackSource(() =>
         {
+            callbackCount++;
             if (invoked)
             {
                 return;
@@ -276,14 +281,25 @@ public sealed class BindingOperationsClearAllTests
             invoked = true;
             BindingOperations.ClearAllBindings(target);
             observed = target.GetValue(pending);
+            localAfterClear = target.ReadLocalValue(pending);
+            bindingAfterClear = BindingOperations.GetBinding(target, pending);
+            expressionAfterClear = BindingOperations.GetBindingExpressionBase(target, pending);
         });
         var definition = new Binding(nameof(CallbackSource.Value)) { Source = source };
-        _ = target.SetBinding(pending, definition);
+        await Assert.That(() => target.SetBinding(pending, definition)).Throws<InvalidOperationException>();
 
-        await Assert.That(observed).IsEqualTo(LiteralText);
+        await Assert.That(invoked).IsTrue();
+        await Assert.That(callbackCount).IsEqualTo(1);
+        await Assert.That(observed).IsNull();
+        await Assert.That(localAfterClear).IsSameReferenceAs(DependencyProperty.UnsetValue);
+        await Assert.That(bindingAfterClear).IsNull();
+        await Assert.That(expressionAfterClear).IsNull();
         await Assert.That(target.GetValue(existing)).IsNull();
-        await Assert.That(target.GetValue(pending)).IsEqualTo(InitialText);
-        await Assert.That(BindingOperations.GetBinding(target, pending)).IsSameReferenceAs(definition);
+        await Assert.That(target.ReadLocalValue(existing)).IsSameReferenceAs(DependencyProperty.UnsetValue);
+        await Assert.That(BindingOperations.GetBinding(target, existing)).IsNull();
+        await Assert.That(target.GetValue(pending)).IsNull();
+        await Assert.That(target.ReadLocalValue(pending)).IsSameReferenceAs(DependencyProperty.UnsetValue);
+        await Assert.That(BindingOperations.GetBinding(target, pending)).IsNull();
         BindingOperations.ClearAllBindings(target);
     }
 

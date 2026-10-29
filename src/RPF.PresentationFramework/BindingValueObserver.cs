@@ -75,6 +75,9 @@ internal sealed partial class BindingValueObserver : IDisposable
     /// <summary>Tracks whether deferred observation has started.</summary>
     private bool _started;
 
+    /// <summary>Tracks the first attached source resolution while registration callbacks can reenter.</summary>
+    private bool _initializing;
+
     /// <summary>Initializes a new instance of the <see cref="BindingValueObserver"/> class.</summary>
     /// <param name="target">The binding context.</param>
     /// <param name="binding">The binding definition.</param>
@@ -183,7 +186,8 @@ internal sealed partial class BindingValueObserver : IDisposable
         type.GetField($"{name}Property", Reflection.BindingFlags.Public | Reflection.BindingFlags.Static | Reflection.BindingFlags.FlattenHierarchy)?.GetValue(null) as DependencyProperty;
 
     /// <summary>Starts observation after the expression has retained this observer.</summary>
-    internal void Initialize()
+    /// <param name="failOnRetiredRegistration">Whether initial registration follows ordinary WPF binding attachment.</param>
+    internal void Initialize(bool failOnRetiredRegistration = false)
     {
         if (_started || _disposed)
         {
@@ -192,6 +196,7 @@ internal sealed partial class BindingValueObserver : IDisposable
 
         _started = true;
         ContextTarget.DataContextChanged += ContextChanged;
+        _initializing = failOnRetiredRegistration;
         try
         {
             Refresh();
@@ -202,6 +207,10 @@ internal sealed partial class BindingValueObserver : IDisposable
             Runtime.ExceptionServices.ExceptionDispatchInfo? failure = original;
             DisposeCore(ref failure);
             original.Throw();
+        }
+        finally
+        {
+            _initializing = false;
         }
     }
 
@@ -423,7 +432,22 @@ internal sealed partial class BindingValueObserver : IDisposable
         _pathOwnerTypes[index] = current.GetType();
         _owners[index] = current;
         Observe(current, property, index, relativeRevision);
+        ThrowIfRetiredDuringInitialRegistration();
         return IsCurrentRelativeSource(relativeRevision) && CheckWritableLeaf(property, current, index, relativeRevision);
+    }
+
+    /// <summary>Matches WPF when a registration callback retires an initial binding.</summary>
+    [SuppressMessage("Usage", "CA2201", Justification = "Native WPF exposes NullReferenceException for this initial registration reentry.")]
+    [SuppressMessage("Style", "SST2409", Justification = "Native WPF exposes NullReferenceException for this initial registration reentry.")]
+    private void ThrowIfRetiredDuringInitialRegistration()
+    {
+        if (!_initializing || !_disposed)
+        {
+            return;
+        }
+
+        // WPF fails its initial attachment when registration synchronously retires the expression.
+        throw new NullReferenceException();
     }
 
     /// <summary>Retires an unavailable path only while this refresh still owns its slots.</summary>

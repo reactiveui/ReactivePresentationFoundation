@@ -21,8 +21,121 @@ public sealed class BindingSourceTransferDirtyParityTests
     /// <summary>The converter-time target edit.</summary>
     private const string NestedValue = "nested";
 
+    /// <summary>The getter-time current edit.</summary>
+    private const string GetterValue = "getter";
+
+    /// <summary>The converter-time current edit.</summary>
+    private const string ConverterValue = "converter";
+
+    /// <summary>The explicit fallback value.</summary>
+    private const string FallbackValue = "fallback";
+
     /// <summary>The reentrant explicit update operation.</summary>
     private const string UpdateSourceAction = "update-source";
+
+    /// <summary>The synchronous post-attachment observation.</summary>
+    private const string ImmediatePhase = "immediate";
+
+    /// <summary>The dispatcher-settled observation.</summary>
+    private const string SettledPhase = "settled";
+
+    /// <summary>Initial TwoWay source transfer replaces getter and converter edits; OneWay retains the latest edit.</summary>
+    /// <param name="twoWay">Whether the binding is TwoWay.</param>
+    /// <param name="getterEdit">Whether the source getter edits the target.</param>
+    /// <param name="converterEdit">Whether the forward converter edits the target.</param>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    [Arguments(false, false, false)]
+    [Arguments(false, true, false)]
+    [Arguments(false, false, true)]
+    [Arguments(false, true, true)]
+    [Arguments(true, false, false)]
+    [Arguments(true, true, false)]
+    [Arguments(true, false, true)]
+    [Arguments(true, true, true)]
+    public async Task InitialGetterAndConverterEditsMatchBindingMode(bool twoWay, bool getterEdit, bool converterEdit)
+    {
+        var result = await OnTargetThread(() => CaptureInitialGetter(twoWay, getterEdit, converterEdit));
+        var afterGetter = getterEdit ? GetterValue : string.Empty;
+        var afterConverter = converterEdit ? ConverterValue : afterGetter;
+        var finalValue = twoWay || (!getterEdit && !converterEdit) ? InitialValue : afterConverter;
+        var expected = "getter-before:text=:source=initial:writes=0:gets=1:convert=0:back=0:binding=True | " +
+            $"getter-after:text={afterGetter}:source=initial:writes=0:gets=1:convert=0:back=0:binding=True | " +
+            $"convert-before:text={afterGetter}:source=initial:writes=0:gets=1:convert=1:back=0:binding=True | " +
+            $"convert-after:text={afterConverter}:source=initial:writes=0:gets=1:convert=1:back=0:binding=True | " +
+            $"immediate:text={finalValue}:source=initial:writes=0:gets=1:convert=1:back=0:binding=True:same=True:dirty=False | " +
+            $"settled:text={finalValue}:source=initial:writes=0:gets=1:convert=1:back=0:binding=True:same=True:dirty=False";
+        await Assert.That(result).IsEqualTo(expected);
+    }
+
+    /// <summary>Getter edits respect DoNothing and TwoWay UnsetValue fallback resolution.</summary>
+    /// <param name="twoWay">Whether the binding is TwoWay.</param>
+    /// <param name="unset">Whether conversion returns UnsetValue instead of DoNothing.</param>
+    /// <param name="fallback">Whether an explicit fallback is provided.</param>
+    /// <param name="converterEdit">Whether the converter also edits the target.</param>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    [Arguments(false, false, false, false)]
+    [Arguments(false, false, false, true)]
+    [Arguments(false, false, true, false)]
+    [Arguments(false, false, true, true)]
+    [Arguments(false, true, false, false)]
+    [Arguments(false, true, false, true)]
+    [Arguments(false, true, true, false)]
+    [Arguments(false, true, true, true)]
+    [Arguments(true, false, false, false)]
+    [Arguments(true, false, false, true)]
+    [Arguments(true, false, true, false)]
+    [Arguments(true, false, true, true)]
+    [Arguments(true, true, false, false)]
+    [Arguments(true, true, false, true)]
+    [Arguments(true, true, true, false)]
+    [Arguments(true, true, true, true)]
+    public async Task InitialGetterEditAndSentinelMatchBindingMode(bool twoWay, bool unset, bool fallback, bool converterEdit)
+    {
+        var result = await OnTargetThread(() => CaptureInitialGetter(twoWay, true, converterEdit, unset, fallback));
+        var fallbackValue = fallback ? FallbackValue : string.Empty;
+        var latestEdit = converterEdit ? ConverterValue : GetterValue;
+        var finalValue = twoWay && unset ? fallbackValue : latestEdit;
+        var state = $"text={finalValue}:source=initial:writes=0:gets=1:convert=1:back=0:binding=True:same=True:dirty=False";
+        await Assert.That(result).Contains($"immediate:{state}");
+        await Assert.That(result).Contains($"settled:{state}");
+        await Assert.That(result).Contains("getter-after:text=getter:source=initial:writes=0:gets=1:convert=0:back=0:binding=True");
+    }
+
+    /// <summary>A source getter can synchronously update its installed expression and then edit the target.</summary>
+    /// <param name="twoWay">Whether the binding is TwoWay.</param>
+    /// <param name="getterEdit">Whether the getter applies a current target value after UpdateTarget.</param>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    [Arguments(false, false)]
+    [Arguments(false, true)]
+    [Arguments(true, false)]
+    [Arguments(true, true)]
+    public async Task InitialGetterUpdateTargetThenEditMatchesBindingMode(bool twoWay, bool getterEdit)
+    {
+        const int nestedReads = 2;
+        const int readsAfterWrite = 3;
+        var result = await OnTargetThread(() => CaptureInitialGetterUpdateTarget(twoWay, getterEdit));
+        var expectedTarget = getterEdit ? NestedValue : InitialValue;
+        var expectedWrites = twoWay && getterEdit ? 1 : 0;
+        var expectedSource = expectedWrites == 1 ? NestedValue : InitialValue;
+        var expectedGets = expectedWrites == 1 ? readsAfterWrite : nestedReads;
+
+        await Assert.That(result.ExpressionInstalledInGetter).IsTrue();
+        await Assert.That(result.Immediate.Target).IsEqualTo(expectedTarget);
+        await Assert.That(result.Immediate.Source).IsEqualTo(expectedSource);
+        await Assert.That(result.Immediate.Writes).IsEqualTo(expectedWrites);
+        await Assert.That(result.Immediate.Gets).IsEqualTo(expectedGets);
+        await Assert.That(result.Immediate.SameExpression).IsTrue();
+        await Assert.That(result.Immediate.Dirty).IsFalse();
+        await Assert.That(result.Settled.Target).IsEqualTo(expectedTarget);
+        await Assert.That(result.Settled.Source).IsEqualTo(expectedSource);
+        await Assert.That(result.Settled.Writes).IsEqualTo(expectedWrites);
+        await Assert.That(result.Settled.Gets).IsEqualTo(expectedGets);
+        await Assert.That(result.Settled.SameExpression).IsTrue();
+        await Assert.That(result.Settled.Dirty).IsFalse();
+    }
 
     /// <summary>Initial ordinary TwoWay conversion replaces a converter-time current edit; OneWay retains it.</summary>
     /// <param name="box">Whether the target is a TextBox rather than a TextBlock.</param>
@@ -73,7 +186,7 @@ public sealed class BindingSourceTransferDirtyParityTests
     public async Task InitialConverterSentinelMatchesBindingMode(bool twoWay, bool unset, bool fallback, bool preset)
     {
         var result = await OnTargetThread(() => CaptureInitialSentinel(twoWay, unset, fallback, preset));
-        var fallbackValue = fallback ? "fallback" : string.Empty;
+        var fallbackValue = fallback ? FallbackValue : string.Empty;
         var finalValue = unset && twoWay ? fallbackValue : NestedValue;
         var expectedState = $"text={finalValue}:source=initial:writes=0:calls=1:backs=0:binding=True:same=True:dirty=False";
         await Assert.That(result).IsEqualTo($"immediate:{expectedState} | settled:{expectedState}");
@@ -109,6 +222,120 @@ public sealed class BindingSourceTransferDirtyParityTests
         await Assert.That(result).IsEqualTo(ExpectedTrace(trigger, nested, dirty));
     }
 
+    /// <summary>Captures getter, converter and final state during initial attachment.</summary>
+    /// <param name="twoWay">Whether the binding is TwoWay.</param>
+    /// <param name="getterEdit">Whether the source getter edits the target.</param>
+    /// <param name="converterEdit">Whether the converter edits the target.</param>
+    /// <param name="unset">Optional sentinel choice; null returns the source value.</param>
+    /// <param name="fallback">Whether an explicit fallback is provided.</param>
+    /// <returns>The observed callback and final states.</returns>
+    private static string CaptureInitialGetter(bool twoWay, bool getterEdit, bool converterEdit, bool? unset = null, bool fallback = false)
+    {
+        var source = new GetterSource();
+        var target = new TextBox();
+        var log = new List<string>();
+        var calls = 0;
+        var backs = 0;
+        string State(string phase) =>
+            $"{phase}:text={target.Text}:source={source.Raw}:writes={source.Writes}:gets={source.Gets}:convert={calls}:back={backs}:" +
+            $"binding={BindingOperations.GetBindingExpression(target, TextBox.TextProperty) is not null}";
+        source.Reading = () =>
+        {
+            log.Add(State("getter-before"));
+            if (getterEdit)
+            {
+                target.SetCurrentValue(TextBox.TextProperty, GetterValue);
+            }
+
+            log.Add(State("getter-after"));
+        };
+        var binding = new Binding(nameof(GetterSource.Value))
+        {
+            Source = source,
+            Mode = twoWay ? BindingMode.TwoWay : BindingMode.OneWay,
+            UpdateSourceTrigger = UpdateSourceTrigger.PropertyChanged,
+            Converter = new GetterConverter(
+                () =>
+                {
+                    calls++;
+                    log.Add(State("convert-before"));
+                    if (converterEdit)
+                    {
+                        target.SetCurrentValue(TextBox.TextProperty, ConverterValue);
+                    }
+
+                    log.Add(State("convert-after"));
+                },
+                () => backs++,
+                unset),
+        };
+        if (fallback)
+        {
+            binding.FallbackValue = FallbackValue;
+        }
+
+        var expression = BindingOperations.SetBinding(target, TextBox.TextProperty, binding);
+        void Snapshot(string phase) => log.Add(State(phase) +
+            $":same={ReferenceEquals(expression, BindingOperations.GetBindingExpression(target, TextBox.TextProperty))}:dirty={expression.IsDirty}");
+        Snapshot(ImmediatePhase);
+#if NATIVE_WPF
+        Dispatcher.CurrentDispatcher.Invoke(DispatcherPriority.ContextIdle, new Action(() => { }));
+#endif
+        Snapshot(SettledPhase);
+        return string.Join(" | ", log);
+    }
+
+    /// <summary>Captures a nested target update initiated by the initial source getter.</summary>
+    /// <param name="twoWay">Whether the binding is TwoWay.</param>
+    /// <param name="getterEdit">Whether the getter applies a current target value after UpdateTarget.</param>
+    /// <returns>The installed-expression and immediate/settled observations.</returns>
+    private static InitialGetterUpdateTargetResult CaptureInitialGetterUpdateTarget(bool twoWay, bool getterEdit)
+    {
+        var source = new GetterSource();
+        var target = new TextBox();
+        var reentered = false;
+        var expressionInstalledInGetter = false;
+        source.Reading = () =>
+        {
+            if (reentered)
+            {
+                return;
+            }
+
+            reentered = true;
+            var installed = BindingOperations.GetBindingExpression(target, TextBox.TextProperty);
+            expressionInstalledInGetter = installed is not null;
+            installed?.UpdateTarget();
+            if (!getterEdit)
+            {
+                return;
+            }
+
+            target.SetCurrentValue(TextBox.TextProperty, NestedValue);
+        };
+
+        var binding = new Binding(nameof(GetterSource.Value))
+        {
+            Source = source,
+            Mode = twoWay ? BindingMode.TwoWay : BindingMode.OneWay,
+            UpdateSourceTrigger = UpdateSourceTrigger.PropertyChanged,
+        };
+        var expression = BindingOperations.SetBinding(target, TextBox.TextProperty, binding);
+        InitialGetterUpdateTargetObservation Observe() => new(
+            target.Text,
+            source.Raw,
+            source.Writes,
+            source.Gets,
+            ReferenceEquals(expression, BindingOperations.GetBindingExpression(target, TextBox.TextProperty)),
+            expression.IsDirty);
+
+        var immediate = Observe();
+#if NATIVE_WPF
+        Dispatcher.CurrentDispatcher.Invoke(DispatcherPriority.ContextIdle, new Action(() => { }));
+#endif
+        return new(expressionInstalledInGetter, immediate, Observe());
+    }
+
     /// <summary>Captures the first converter callback and the resulting installed binding state.</summary>
     /// <param name="box">Whether to bind a TextBox.</param>
     /// <param name="twoWay">Whether the binding is TwoWay.</param>
@@ -139,11 +366,11 @@ public sealed class BindingSourceTransferDirtyParityTests
         };
         var expression = BindingOperations.SetBinding(target, property, binding);
         void Snapshot(string phase) => log.Add(State(phase) + $":same={ReferenceEquals(expression, BindingOperations.GetBindingExpression(target, property))}:dirty={expression.IsDirty}");
-        Snapshot("immediate");
+        Snapshot(ImmediatePhase);
 #if NATIVE_WPF
         Dispatcher.CurrentDispatcher.Invoke(DispatcherPriority.ContextIdle, new Action(() => { }));
 #endif
-        Snapshot("settled");
+        Snapshot(SettledPhase);
         return string.Join(" | ", log);
     }
 
@@ -180,7 +407,7 @@ public sealed class BindingSourceTransferDirtyParityTests
         };
         if (fallback)
         {
-            binding.FallbackValue = "fallback";
+            binding.FallbackValue = FallbackValue;
         }
 
         var expression = BindingOperations.SetBinding(target, TextBox.TextProperty, binding);
@@ -188,11 +415,11 @@ public sealed class BindingSourceTransferDirtyParityTests
             $"{phase}:text={target.Text}:source={source.Value}:writes={source.Writes}:calls={calls}:backs={backs}:" +
             $"binding={BindingOperations.GetBindingExpression(target, TextBox.TextProperty) is not null}:" +
             $"same={ReferenceEquals(expression, BindingOperations.GetBindingExpression(target, TextBox.TextProperty))}:dirty={expression.IsDirty}";
-        var immediate = State("immediate");
+        var immediate = State(ImmediatePhase);
 #if NATIVE_WPF
         Dispatcher.CurrentDispatcher.Invoke(DispatcherPriority.ContextIdle, new Action(() => { }));
 #endif
-        return $"{immediate} | {State("settled")}";
+        return $"{immediate} | {State(SettledPhase)}";
     }
 
     /// <summary>Captures actual synchronous source, target and dirty transitions.</summary>
@@ -325,6 +552,39 @@ public sealed class BindingSourceTransferDirtyParityTests
 #endif
     }
 
+    /// <summary>Records initial source reads and exposes a getter callback.</summary>
+    private sealed class GetterSource
+    {
+        /// <summary>Gets the current source without invoking the callback.</summary>
+        public string Raw { get; private set; } = InitialValue;
+
+        /// <summary>Gets the number of source writes.</summary>
+        public int Writes { get; private set; }
+
+        /// <summary>Gets the number of source reads.</summary>
+        public int Gets { get; private set; }
+
+        /// <summary>Gets or sets the getter callback.</summary>
+        public Action? Reading { get; set; }
+
+        /// <summary>Gets or sets the binding source value.</summary>
+        public string Value
+        {
+            get
+            {
+                Gets++;
+                Reading?.Invoke();
+                return Raw;
+            }
+
+            set
+            {
+                Writes++;
+                Raw = value;
+            }
+        }
+    }
+
     /// <summary>Publishes source notifications and counts actual source writes.</summary>
     private sealed class Source : INotifyPropertyChanged
     {
@@ -355,6 +615,32 @@ public sealed class BindingSourceTransferDirtyParityTests
         {
             _value = value;
             PropertyChanged?.Invoke(this, new(nameof(Value)));
+        }
+    }
+
+    /// <summary>Records forward and reverse conversions of an initial source value.</summary>
+    /// <param name="callback">The forward-conversion callback.</param>
+    /// <param name="back">The reverse-conversion callback.</param>
+    /// <param name="unset">Optional sentinel choice; null returns the source value.</param>
+    private sealed class GetterConverter(Action callback, Action back, bool? unset) : IValueConverter
+    {
+        /// <inheritdoc/>
+        public object? Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
+        {
+            callback();
+            if (unset is null)
+            {
+                return value;
+            }
+
+            return unset.Value ? DependencyProperty.UnsetValue : Binding.DoNothing;
+        }
+
+        /// <inheritdoc/>
+        public object? ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture)
+        {
+            back();
+            return value;
         }
     }
 
@@ -393,4 +679,19 @@ public sealed class BindingSourceTransferDirtyParityTests
             return value;
         }
     }
+
+    /// <summary>Captures one phase of the nested initial source-getter update.</summary>
+    /// <param name="Target">The target value.</param>
+    /// <param name="Source">The source value.</param>
+    /// <param name="Writes">The source setter count.</param>
+    /// <param name="Gets">The source getter count.</param>
+    /// <param name="SameExpression">Whether the original binding expression remains installed.</param>
+    /// <param name="Dirty">Whether the expression is dirty.</param>
+    private sealed record InitialGetterUpdateTargetObservation(string Target, string Source, int Writes, int Gets, bool SameExpression, bool Dirty);
+
+    /// <summary>Captures the getter-installed binding and both post-attachment observations.</summary>
+    /// <param name="ExpressionInstalledInGetter">Whether a binding expression was available from the getter.</param>
+    /// <param name="Immediate">The synchronous post-attachment observation.</param>
+    /// <param name="Settled">The dispatcher-settled observation.</param>
+    private sealed record InitialGetterUpdateTargetResult(bool ExpressionInstalledInGetter, InitialGetterUpdateTargetObservation Immediate, InitialGetterUpdateTargetObservation Settled);
 }

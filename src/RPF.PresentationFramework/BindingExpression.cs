@@ -167,7 +167,7 @@ public sealed partial class BindingExpression : BindingExpressionBase
         var defaultMode = metadata?.BindsTwoWayByDefault == true ? BindingMode.TwoWay : BindingMode.OneWay;
         _mode = binding.Mode == BindingMode.Default ? defaultMode : binding.Mode;
         _trigger = binding.UpdateSourceTrigger == UpdateSourceTrigger.Default ? metadata?.DefaultUpdateSourceTrigger ?? UpdateSourceTrigger.PropertyChanged : binding.UpdateSourceTrigger;
-        _source = new(target, binding, SourceChanged, priorityOwner is not null, WritesSource);
+        _source = new(target, binding, SourceChanged, true, WritesSource);
     }
 
     /// <summary>Gets the binding definition for this single-source expression.</summary>
@@ -255,7 +255,9 @@ public sealed partial class BindingExpression : BindingExpressionBase
             return;
         }
 
-        _source.Refresh();
+        var publicationCurrentBeforeSource = IsValuePublicationCurrent(request);
+        RefreshSourceObserver(initialized);
+        var sourceRead = (publicationCurrentBeforeSource, CaptureValueRequestState().EffectiveRevision);
         RefreshBindingGroupMembership();
         if (!IsValueRequestCurrent(request))
         {
@@ -269,7 +271,7 @@ public sealed partial class BindingExpression : BindingExpressionBase
 
         _oneTimeSource = _source.Root;
         _initialized = true;
-        CompleteRefresh(request);
+        CompleteRefresh(request, sourceRead);
     }
 
     /// <summary>Copies the current source value to the target.</summary>
@@ -611,9 +613,38 @@ public sealed partial class BindingExpression : BindingExpressionBase
         }
     }
 
+    /// <summary>Starts an ordinary observer only after attachment, then refreshes subsequent requests.</summary>
+    /// <param name="initialized">Whether target initialization had already completed.</param>
+    private void RefreshSourceObserver(bool initialized)
+    {
+        if (!initialized && _priorityOwner is null && !UsesRawLocalStorage)
+        {
+            var transferringTarget = _transferringTarget;
+            _transferringTarget = true;
+            try
+            {
+                _source.Initialize(failOnRetiredRegistration: true);
+            }
+            finally
+            {
+                _transferringTarget = transferringTarget;
+            }
+
+            if (IsDetached)
+            {
+                throw new InvalidOperationException("Internal error: internal WPF code tried to reactivate a BindingExpression that was already marked as detached.");
+            }
+        }
+        else
+        {
+            _source.Refresh();
+        }
+    }
+
     /// <summary>Completes the requested refresh in the binding's transfer direction.</summary>
     /// <param name="request">The current value request.</param>
-    private void CompleteRefresh(ulong request)
+    /// <param name="sourceRead">The publication authority captured around source resolution.</param>
+    private void CompleteRefresh(ulong request, (bool Current, ulong Revision) sourceRead)
     {
         if (_mode == BindingMode.OneWayToSource)
         {
@@ -628,7 +659,7 @@ public sealed partial class BindingExpression : BindingExpressionBase
         }
         else
         {
-            TransferTargetValue(false, request);
+            TransferTargetValue(false, request, sourceRead);
         }
     }
 

@@ -153,7 +153,8 @@ public sealed partial class BindingExpression
     /// <summary>Copies the already resolved source value to the target.</summary>
     /// <param name="refreshSource">Whether to resolve the source before transfer.</param>
     /// <param name="parentRequest">The optional request already captured by context refresh.</param>
-    private void TransferTargetValue(bool refreshSource = false, ulong? parentRequest = null)
+    /// <param name="sourceRead">The optional authority captured around an earlier source read.</param>
+    private void TransferTargetValue(bool refreshSource = false, ulong? parentRequest = null, (bool Current, ulong Revision)? sourceRead = null)
     {
         Target.VerifyAccess();
         if (IsDetached || _updating || _mode == BindingMode.OneWayToSource)
@@ -165,7 +166,7 @@ public sealed partial class BindingExpression
         _updating = true;
         try
         {
-            TransferTargetValueCore(refreshSource, request, false);
+            TransferTargetValueCore(refreshSource, request, false, sourceRead);
         }
         finally
         {
@@ -177,12 +178,13 @@ public sealed partial class BindingExpression
     /// <param name="refreshSource">Whether to resolve the source before transfer.</param>
     /// <param name="request">The captured target-value authority.</param>
     /// <param name="skipUnchanged">Whether an unchanged effective target value should skip publication and forward validation.</param>
-    private void TransferTargetValueCore(bool refreshSource, ulong request, bool skipUnchanged)
+    /// <param name="sourceRead">The optional authority captured around an earlier source read.</param>
+    private void TransferTargetValueCore(bool refreshSource, ulong request, bool skipUnchanged, (bool Current, ulong Revision)? sourceRead = null)
     {
         _transferringTarget = true;
         try
         {
-            TransferPendingTargetValues(refreshSource, request, skipUnchanged);
+            TransferPendingTargetValues(refreshSource, request, skipUnchanged, sourceRead);
         }
         finally
         {
@@ -215,12 +217,13 @@ public sealed partial class BindingExpression
     /// <param name="refreshSource">Whether the initial source must be read again.</param>
     /// <param name="request">The initial target-value authority.</param>
     /// <param name="skipUnchanged">Whether unchanged effective target values should skip publication.</param>
-    private void TransferPendingTargetValues(bool refreshSource, ulong request, bool skipUnchanged)
+    /// <param name="sourceRead">The optional authority captured around an earlier source read.</param>
+    private void TransferPendingTargetValues(bool refreshSource, ulong request, bool skipUnchanged, (bool Current, ulong Revision)? sourceRead)
     {
         for (var pass = 0; pass < SourceTransferPassLimit; pass++)
         {
             _sourceTransferPending = false;
-            TransferCurrentTargetValue(refreshSource, request, skipUnchanged);
+            TransferCurrentTargetValue(refreshSource, request, skipUnchanged, sourceRead);
             if (!_sourceTransferPending || IsDetached)
             {
                 return;
@@ -229,6 +232,7 @@ public sealed partial class BindingExpression
             _oneTimeSource = _source.Root;
             request = BeginValueRequest();
             refreshSource = true;
+            sourceRead = null;
         }
 
         throw new InvalidOperationException("Binding source changes did not settle during target conversion.");
@@ -238,25 +242,27 @@ public sealed partial class BindingExpression
     /// <param name="refreshSource">Whether to resolve the source before transfer.</param>
     /// <param name="request">The captured owner request.</param>
     /// <param name="skipUnchanged">Whether an unchanged effective target value should skip publication.</param>
-    private void TransferCurrentTargetValue(bool refreshSource, ulong request, bool skipUnchanged)
+    /// <param name="sourceRead">The optional authority captured around an earlier source read.</param>
+    private void TransferCurrentTargetValue(bool refreshSource, ulong request, bool skipUnchanged, (bool Current, ulong Revision)? sourceRead)
     {
         var priorityRequest = _priorityOwner?.CaptureValueRequestState();
-        var sourceValue = GetSourceValue(refreshSource);
+        var (sourceValue, sourceAuthority) = ReadTargetSourceValue(refreshSource, request, sourceRead);
         if (!PrepareNotificationValidation(request))
         {
             return;
         }
 
-        var publicationCurrentBeforeConversion = IsValuePublicationCurrent(request);
+        var canReplaceSourceEdits = sourceAuthority.Current &&
+            sourceAuthority.Revision == CaptureValueRequestState().EffectiveRevision;
         var value = ConvertSourceValue(sourceValue);
         if (!IsValueRequestCurrent(request) || !IsPriorityRequestCurrent(priorityRequest))
         {
             return;
         }
 
-        if (ShouldRestartTargetPublication(publicationCurrentBeforeConversion, value))
+        if (ShouldRestartTargetPublication(canReplaceSourceEdits, value))
         {
-            // Settled transfers and initial ordinary TwoWay conversion replace converter-time edits.
+            // Settled transfers and initial ordinary TwoWay source reads replace their current edits.
             skipUnchanged &= IsValuePublicationCurrent(request);
             RestartEffectiveValueRequest();
         }
@@ -270,13 +276,29 @@ public sealed partial class BindingExpression
         CompleteTargetTransfer(value, sourceValue, request, skipUnchanged);
     }
 
+    /// <summary>Reads the target source while capturing authority around its application callbacks.</summary>
+    /// <param name="refreshSource">Whether to resolve the source before reading.</param>
+    /// <param name="request">The captured target-value request.</param>
+    /// <param name="sourceRead">The optional authority captured around an earlier source read.</param>
+    /// <returns>The source value and the authority captured around its read.</returns>
+    private (object? Value, (bool Current, ulong Revision) Authority) ReadTargetSourceValue(
+        bool refreshSource,
+        ulong request,
+        (bool Current, ulong Revision)? sourceRead)
+    {
+        var current = sourceRead?.Current ?? IsValuePublicationCurrent(request);
+        var value = GetSourceValue(refreshSource);
+        var revision = sourceRead?.Revision ?? CaptureValueRequestState().EffectiveRevision;
+        return (value, (current, revision));
+    }
+
     /// <summary>Determines whether this transfer replaces a converter-time current value.</summary>
-    /// <param name="publicationCurrentBeforeConversion">Whether the effective request was current before conversion.</param>
+    /// <param name="canReplaceSourceEdits">Whether source reads retained the request before notification callbacks.</param>
     /// <param name="value">The converted value before fallback resolution.</param>
     /// <returns>Whether the effective request should be restarted.</returns>
-    private bool ShouldRestartTargetPublication(bool publicationCurrentBeforeConversion, object? value) =>
+    private bool ShouldRestartTargetPublication(bool canReplaceSourceEdits, object? value) =>
         _hasCompletedTargetTransfer ||
-        (_priorityOwner is null && _mode == BindingMode.TwoWay && publicationCurrentBeforeConversion &&
+        (_priorityOwner is null && _mode == BindingMode.TwoWay && canReplaceSourceEdits &&
          !ReferenceEquals(value, Binding.DoNothing));
 
     /// <summary>Completes publication and forward validation for an ordinary single-source transfer.</summary>
