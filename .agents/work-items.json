@@ -1,6 +1,7 @@
 {
   "version": 1,
   "nextReady": [
+    "setter-xaml-null-property-expectation-parity",
     "routed-command-event-args-parity",
     "trigger-collection-mutation-parity",
     "animation-timeline-identity-base-parity",
@@ -5238,6 +5239,22 @@
     ]
   },
   "items": [
+    {
+      "id": "setter-xaml-null-property-expectation-parity",
+      "priority": 1,
+      "status": "ready",
+      "title": "Correct Setter XAML null property expectation",
+      "source": "WPF Setter.EndInit validates the unresolved null dependency property with parameter name property.",
+      "dependsOn": [],
+      "scopes": [
+        "tests/RPF.Presentation.Tests/SetterXamlConversionTests.cs"
+      ],
+      "acceptanceCriteria": [
+        "Update the existing invalid-property XAML assertion to WPF parameter name property and verify the affected test on Linux."
+      ],
+      "nextActions": "Run focused Setter XAML tests against the integrated WPF-compatible Setter implementation.",
+      "claim": null
+    },
     {
       "id": "xml-namespace-mapping-enumeration-parity",
       "priority": 2,
