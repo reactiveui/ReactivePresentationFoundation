@@ -65,7 +65,7 @@
       },
       "deferred-resource-dictionary-parity": {
         "owner": "codex-resource-deferred-20261029",
-        "expiresUtc": "2026-10-29T05:45:44.8611704\u002B00:00",
+        "expiresUtc": "2026-10-29T05:54:04.5468901\u002B00:00",
         "scopes": [
           "src/RPF.Baml/BamlDocumentReader",
           "src/RPF.Baml/BamlRecordType.cs",
@@ -1980,6 +1980,13 @@
         "command": "renew",
         "baseCommit": "f475b3f4c792416aebbf1a54452effd974f89d8d",
         "validUntilUtc": "2026-10-29T05:45:15.1480720\u002B00:00"
+      },
+      "05ba2c78bab243ccb910935de7ba9655": {
+        "id": "deferred-resource-dictionary-parity",
+        "owner": "codex-resource-deferred-20261029",
+        "command": "renew",
+        "baseCommit": "e4eceabf2231ae192f2fd97bc3981d0390c51b13",
+        "validUntilUtc": "2026-10-29T05:45:44.8611704\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -3431,7 +3438,7 @@
       "nextActions": "Reproduce the native deferred resource constructor counter and shifted Freezable copy fixture, identify exact BAML records and resource ownership, then implement a narrow independently testable cohort. The retained native probe is C:/Temp/rpf-freezable-native-20261029/deferred/DeferredTests.cs on the originating Windows machine; do not rely on that path existing remotely.",
       "claim": {
         "owner": "codex-resource-deferred-20261029",
-        "expiresUtc": "2026-10-29T05:45:44.8611704\u002B00:00",
+        "expiresUtc": "2026-10-29T05:54:04.5468901\u002B00:00",
         "scopes": [
           "src/RPF.Baml/BamlDocumentReader",
           "src/RPF.Baml/BamlRecordType.cs",
