@@ -124,15 +124,6 @@
         ],
         "tokenHash": "6B69EFA9F1D442B4BE06B1CA691253962348E45926AAD05E15EDF6AB1627F679"
       },
-      "inputbinding-collection-lifecycle-parity": {
-        "owner": "codex-inputbinding-20261029-dc97dd82-554d-4068-869f-614ccd5c2f70",
-        "expiresUtc": "2026-10-29T20:06:55.5180978\u002B00:00",
-        "scopes": [
-          "src/RPF.PresentationCore/InputBindingCollection.cs",
-          "tests/RPF.Presentation.Tests/InputBindingCollectionLifecycleParity"
-        ],
-        "tokenHash": "0C2EB08C70EDC07D5080F937CDEFA4C7391D9F981DB8C0BC1F1827929D402B5D"
-      },
       "deferred-inflation-lifecycle": {
         "owner": "codex-deferred-inflation-8c2379e82f794e77a11c89e9c83ca529",
         "expiresUtc": "2026-10-29T20:09:37.3409282\u002B00:00",
@@ -366,6 +357,13 @@
         "tests": "Linux net10.0 Release PresentationCore build passed 0 warnings/errors with BuildProjectReferences=false. Analyzer-equipped focused TUnit harness built with 0 warnings/errors and passed 12/12 tests: DataObjectConstructorParityTests 3, DataObjectTextParityTests 4, ClipboardDataTests 3, ClipboardFormatValidationParityTests 2. Tested 5756297f8 plus owned edits and published on 7524b0959 with disjoint upstream changes. Full Presentation.Tests build, native Windows WPF execution and Native AOT were not run. DataObject Type constructor and related TypeFormat semantics remain explicitly deferred.",
         "completedUtc": "2026-10-29T16:00:12.1015927\u002B00:00",
         "owner": "codex-dataobject-ctor-20261029"
+      },
+      "inputbinding-collection-lifecycle-parity": {
+        "commit": "334965ca3861447017424ef035f157c3ced46264",
+        "summary": "Match WPF InputBindingCollection lazy allocation/reset, typed versus IList assignment, validation ordering, partial AddRange, CopyTo and enumerator lifecycle while preserving callback-safe routing snapshots. Scoped collection lifecycle acceptance satisfied. Owner inheritance-context behavior remains the separate blocked inputbinding-owner-inheritance-context-parity follow-up; native Windows and Native AOT remain unvalidated.",
+        "tests": "Linux strict Release full Presentation.Tests graph build for net10.0 and net11.0 passed with zero warnings/errors (/tmp/rpf-inputbinding-build-tested.log). Focused InputBindingCollectionLifecycleParityTests passed 40/40 each TFM; command/serialization/keyboard regressions passed 115/116 each, zero skipped. KeyboardEligibilityTests.GotFocusEligibilityChangeWaitsForDispatcher fails identically on clean exact base 343a602867b93c212c0b560acf20d9d4770dd00d on both TFMs; no suppression. Logs /tmp/rpf-inputbinding-net{10,11}.0-{focused,regression}-final.log and /tmp/rpf-inputbinding-baseline-net{10,11}.0-single.log. Tested base 343a602867b93c212c0b560acf20d9d4770dd00d plus the five owned files. Publication synchronized disjoint upstream through 8ff354ae1: queue changes, src/RPF.PresentationFramework/ThicknessConverter.cs and tests/RPF.Presentation.Tests/ThicknessConverterParityTests.cs; these later changes were not included in the executed test graph. TUnit assertions only; required reactive-memory/Cp-reactivememory, Mtpunittestmcp and Reactive-multi-agent MCP integrations unavailable, parent used local TUnit/MTP CLI and isolated fallback subagents. Owner inheritance context remains separate blocked follow-up inputbinding-owner-inheritance-context-parity. Native Windows WPF and Native AOT were not run; this completion establishes scoped collection lifecycle only.",
+        "completedUtc": "2026-10-29T16:32:17.2706005\u002B00:00",
+        "owner": "codex-inputbinding-20261029-dc97dd82-554d-4068-869f-614ccd5c2f70"
       }
     },
     "checkpoints": {
@@ -5450,6 +5448,13 @@
         "command": "claim",
         "baseCommit": "2cfe8226024eff0e9ce761c30b44e1ba10167ac9",
         "validUntilUtc": "2026-10-29T20:09:37.3409282\u002B00:00"
+      },
+      "4fa4400cb9d64f7a9a408c7d9e42e299": {
+        "id": "inputbinding-collection-lifecycle-parity",
+        "owner": "codex-inputbinding-20261029-dc97dd82-554d-4068-869f-614ccd5c2f70",
+        "command": "complete",
+        "baseCommit": "334965ca3861447017424ef035f157c3ced46264",
+        "validUntilUtc": "2026-10-29T20:06:55.5180978\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -5501,7 +5506,7 @@
     {
       "id": "inputbinding-collection-lifecycle-parity",
       "priority": 1,
-      "status": "in-progress",
+      "status": "complete",
       "title": "Match WPF input binding collection lifecycle",
       "source": "WPF InputBindingCollection lazily allocates its list, resets it on Clear and distinguishes typed and IList mutation semantics.",
       "dependsOn": [],
@@ -5514,13 +5519,13 @@
         "Add C# tests for unallocated and allocated-empty states, mutation and error ordering, partial AddRange and enumeration; run strict Linux builds and focused tests."
       ],
       "nextActions": "Claim before editing; keep owner inheritance-context behavior in the separate blocked follow-up.",
-      "claim": {
-        "owner": "codex-inputbinding-20261029-dc97dd82-554d-4068-869f-614ccd5c2f70",
-        "expiresUtc": "2026-10-29T20:06:55.5180978\u002B00:00",
-        "scopes": [
-          "src/RPF.PresentationCore/InputBindingCollection.cs",
-          "tests/RPF.Presentation.Tests/InputBindingCollectionLifecycleParity"
-        ]
+      "claim": null,
+      "completion": {
+        "commit": "334965ca3861447017424ef035f157c3ced46264",
+        "summary": "Match WPF InputBindingCollection lazy allocation/reset, typed versus IList assignment, validation ordering, partial AddRange, CopyTo and enumerator lifecycle while preserving callback-safe routing snapshots. Scoped collection lifecycle acceptance satisfied. Owner inheritance-context behavior remains the separate blocked inputbinding-owner-inheritance-context-parity follow-up; native Windows and Native AOT remain unvalidated.",
+        "tests": "Linux strict Release full Presentation.Tests graph build for net10.0 and net11.0 passed with zero warnings/errors (/tmp/rpf-inputbinding-build-tested.log). Focused InputBindingCollectionLifecycleParityTests passed 40/40 each TFM; command/serialization/keyboard regressions passed 115/116 each, zero skipped. KeyboardEligibilityTests.GotFocusEligibilityChangeWaitsForDispatcher fails identically on clean exact base 343a602867b93c212c0b560acf20d9d4770dd00d on both TFMs; no suppression. Logs /tmp/rpf-inputbinding-net{10,11}.0-{focused,regression}-final.log and /tmp/rpf-inputbinding-baseline-net{10,11}.0-single.log. Tested base 343a602867b93c212c0b560acf20d9d4770dd00d plus the five owned files. Publication synchronized disjoint upstream through 8ff354ae1: queue changes, src/RPF.PresentationFramework/ThicknessConverter.cs and tests/RPF.Presentation.Tests/ThicknessConverterParityTests.cs; these later changes were not included in the executed test graph. TUnit assertions only; required reactive-memory/Cp-reactivememory, Mtpunittestmcp and Reactive-multi-agent MCP integrations unavailable, parent used local TUnit/MTP CLI and isolated fallback subagents. Owner inheritance context remains separate blocked follow-up inputbinding-owner-inheritance-context-parity. Native Windows WPF and Native AOT were not run; this completion establishes scoped collection lifecycle only.",
+        "completedUtc": "2026-10-29T16:32:17.2706005\u002B00:00",
+        "owner": "codex-inputbinding-20261029-dc97dd82-554d-4068-869f-614ccd5c2f70"
       }
     },
     {
