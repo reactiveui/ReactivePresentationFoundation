@@ -92,7 +92,8 @@ public sealed class RelativeSourceTests
     {
         await Assert.That(static () => new RelativeSource((RelativeSourceMode)InvalidModeValue)).Throws<ArgumentException>();
         await Assert.That(static () => ((ISupportInitialize)new RelativeSource()).EndInit()).Throws<InvalidOperationException>();
-        await Assert.That(static () => new RelativeSource().ProvideValue(null)).Throws<InvalidOperationException>();
+        var incomplete = new RelativeSource();
+        await Assert.That(incomplete.ProvideValue(null)).IsSameReferenceAs(incomplete);
         await Assert.That(static () => new RelativeSource { AncestorLevel = 0 }).Throws<ArgumentOutOfRangeException>();
         await Assert.That(static () => new RelativeSource(RelativeSourceMode.Self) { AncestorType = typeof(Border) }).Throws<InvalidOperationException>();
         await Assert.That(static () => RelativeSource.Self.Mode = RelativeSourceMode.FindAncestor).Throws<InvalidOperationException>();

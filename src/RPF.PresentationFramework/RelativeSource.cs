@@ -7,21 +7,21 @@ namespace System.Windows.Data;
 [Markup.MarkupExtensionReturnType(typeof(RelativeSource))]
 public class RelativeSource : Markup.MarkupExtension, ISupportInitialize
 {
-    /// <summary>Distinguishes an uninitialized default source without an extra instance flag.</summary>
-    private const RelativeSourceMode UninitializedMode = (RelativeSourceMode)(-1);
-
     /// <summary>Stores the immutable mode after initialization.</summary>
-    private RelativeSourceMode _mode = UninitializedMode;
+    private RelativeSourceMode _mode = RelativeSourceMode.FindAncestor;
 
     /// <summary>Stores the selected ancestor occurrence.</summary>
-    private int _ancestorLevel = 1;
+    private int _ancestorLevel = -1;
+
+    /// <summary>Stores the requested ancestor type.</summary>
+    private Type? _ancestorType;
 
     /// <summary>Initializes a new instance of the <see cref="RelativeSource"/> class.</summary>
     public RelativeSource() { }
 
     /// <summary>Initializes a new instance of the <see cref="RelativeSource"/> class in the specified mode.</summary>
     /// <param name="mode">The relative source mode.</param>
-    public RelativeSource(RelativeSourceMode mode) => Mode = mode;
+    public RelativeSource(RelativeSourceMode mode) => InitializeMode(mode);
 
 #nullable disable annotations
     /// <summary>Initializes a new instance of the <see cref="RelativeSource"/> class with ancestor qualifiers.</summary>
@@ -32,11 +32,6 @@ public class RelativeSource : Markup.MarkupExtension, ISupportInitialize
         : this(mode)
     {
 #nullable restore annotations
-        if (mode != RelativeSourceMode.FindAncestor)
-        {
-            return;
-        }
-
         AncestorType = ancestorType;
         AncestorLevel = ancestorLevel;
     }
@@ -56,8 +51,20 @@ public class RelativeSource : Markup.MarkupExtension, ISupportInitialize
     [Markup.ConstructorArgument("mode")]
     public RelativeSourceMode Mode
     {
-        get => _mode == UninitializedMode ? RelativeSourceMode.FindAncestor : _mode;
-        set => InitializeMode(value);
+        get => _mode;
+        set
+        {
+            if (_ancestorLevel == -1)
+            {
+                InitializeMode(value);
+            }
+            else if (value != _mode)
+            {
+                throw new InvalidOperationException(
+                    "RelativeSource.Mode is immutable after initialization; instead of changing the Mode on this instance, " +
+                    "create a new RelativeSource or use a different static instance.");
+            }
+        }
     }
 
 #nullable disable annotations
@@ -65,24 +72,15 @@ public class RelativeSource : Markup.MarkupExtension, ISupportInitialize
     public Type AncestorType
     {
 #nullable restore annotations
-        get;
-        set
-        {
-            InitializeAncestorMode();
-            field = value;
-        }
+        get => _ancestorType!;
+        set => SetAncestorType(value);
     }
 
     /// <summary>Gets or sets the one-based matching ancestor occurrence.</summary>
     public int AncestorLevel
     {
         get => _ancestorLevel;
-        set
-        {
-            InitializeAncestorMode();
-            ArgumentOutOfRangeException.ThrowIfLessThan(value, 1);
-            _ancestorLevel = value;
-        }
+        set => SetAncestorLevel(value);
     }
 
 #nullable disable annotations
@@ -90,7 +88,6 @@ public class RelativeSource : Markup.MarkupExtension, ISupportInitialize
     public override object ProvideValue(IServiceProvider serviceProvider)
     {
 #nullable restore annotations
-        ValidateInitialization();
         return Mode switch
         {
             RelativeSourceMode.Self => Self,
@@ -101,56 +98,89 @@ public class RelativeSource : Markup.MarkupExtension, ISupportInitialize
     }
 
     /// <summary>Reports whether the source serializes an ancestor type.</summary>
-    /// <returns>Whether this is an ancestor source with a specified type.</returns>
+    /// <returns>Whether this is an ancestor source.</returns>
     [EditorBrowsable(EditorBrowsableState.Never)]
-    public bool ShouldSerializeAncestorType() => Mode == RelativeSourceMode.FindAncestor && AncestorType is not null;
+    public bool ShouldSerializeAncestorType() => Mode == RelativeSourceMode.FindAncestor;
 
-    /// <summary>Reports whether the source serializes a nondefault ancestor level.</summary>
-    /// <returns>Whether an ancestor source selects a level other than one.</returns>
+    /// <summary>Reports whether the source serializes an ancestor level.</summary>
+    /// <returns>Whether this is an ancestor source.</returns>
     [EditorBrowsable(EditorBrowsableState.Never)]
-    public bool ShouldSerializeAncestorLevel() => Mode == RelativeSourceMode.FindAncestor && AncestorLevel != 1;
+    public bool ShouldSerializeAncestorLevel() => ShouldSerializeAncestorType();
 
     void ISupportInitialize.BeginInit() { }
 
     void ISupportInitialize.EndInit() => ValidateInitialization();
 
-    /// <summary>Validates and permanently selects a source mode.</summary>
-    /// <param name="value">The selected source mode.</param>
-    private void InitializeMode(RelativeSourceMode value)
+    /// <summary>Sets the ancestor type and implicitly initializes the ancestor mode.</summary>
+    /// <param name="value">The requested ancestor type.</param>
+    private void SetAncestorType(Type? value)
     {
-        if (value is < RelativeSourceMode.PreviousData or > RelativeSourceMode.FindAncestor)
+        if (_ancestorLevel == -1)
         {
-            throw new ArgumentException("The relative source mode is invalid.", nameof(value));
+            AncestorLevel = 1;
         }
 
-        if (_mode != UninitializedMode && value != _mode)
+        if (_mode != RelativeSourceMode.FindAncestor && value is not null)
         {
-            throw new InvalidOperationException("The relative source mode has already been initialized.");
+            throw new InvalidOperationException("RelativeSource is not in FindAncestor mode.");
         }
 
-        _mode = value;
-        _ancestorLevel = value == RelativeSourceMode.FindAncestor ? _ancestorLevel : 0;
+        if (_mode != RelativeSourceMode.FindAncestor)
+        {
+            return;
+        }
+
+        _ancestorType = value;
     }
 
-    /// <summary>Initializes the default ancestor mode before assigning its qualifiers.</summary>
-    private void InitializeAncestorMode()
+    /// <summary>Sets the ancestor occurrence and implicitly initializes the ancestor mode.</summary>
+    /// <param name="value">The requested ancestor occurrence.</param>
+    private void SetAncestorLevel(int value)
     {
-        if (Mode != RelativeSourceMode.FindAncestor)
+        if (_mode != RelativeSourceMode.FindAncestor && value != 0)
         {
-            throw new InvalidOperationException("Ancestor qualifiers require FindAncestor mode.");
+            throw new InvalidOperationException("RelativeSource is not in FindAncestor mode.");
         }
 
-        _mode = RelativeSourceMode.FindAncestor;
+        if (_mode != RelativeSourceMode.FindAncestor)
+        {
+            return;
+        }
+
+        if (value < 1)
+        {
+            throw new ArgumentOutOfRangeException("AncestorLevel cannot be set to less than 1.");
+        }
+
+        _ancestorLevel = value;
+    }
+
+    /// <summary>Validates and permanently selects a source mode.</summary>
+    /// <param name="mode">The selected source mode.</param>
+    private void InitializeMode(RelativeSourceMode mode)
+    {
+        if (mode is < RelativeSourceMode.PreviousData or > RelativeSourceMode.FindAncestor)
+        {
+            throw new ArgumentException("Invalid value for RelativeSourceMode enum.", nameof(mode));
+        }
+
+        _mode = mode;
+        _ancestorLevel = mode == RelativeSourceMode.FindAncestor ? 1 : 0;
     }
 
     /// <summary>Requires a usable ancestor type when initialization is completed.</summary>
     private void ValidateInitialization()
     {
-        if (Mode != RelativeSourceMode.FindAncestor || AncestorType is not null)
+        if (_ancestorLevel == -1)
+        {
+            throw new InvalidOperationException("Mode must be specified for RelativeSource.");
+        }
+
+        if (_mode != RelativeSourceMode.FindAncestor || AncestorType is not null)
         {
             return;
         }
 
-        throw new InvalidOperationException("FindAncestor requires an ancestor type.");
+        throw new InvalidOperationException("AncestorType must be specified for RelativeSource in FindAncestor mode.");
     }
 }
