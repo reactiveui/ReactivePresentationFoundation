@@ -6784,6 +6784,28 @@
         "recordedUtc": "2026-10-29T13:57:14.5514708\u002B00:00",
         "owner": "codex-linux-base-uri-1e19babe78d044cbb569422f91bdfd07"
       }
+    },
+    {
+      "id": "uielement-enabled-core-command-phase",
+      "priority": 2,
+      "status": "ready",
+      "title": "Integrate historical IsEnabledCore and command coercion phase",
+      "source": "Review and integrate the first IsEnabled phase from published historical commit a47783629b012ff9ac136aec3ff200b8c4762888 against current main. Historical evidence is a source reference, not current-main test evidence; preserve the current shared IsEnabledChanged event store and all broader UIElement parity handoffs.",
+      "dependsOn": [],
+      "scopes": [
+        "src/RPF.PresentationCore/UIElement.cs",
+        "src/RPF.PresentationCore/UIElement.IsEnabledCore.cs",
+        "src/RPF.PresentationFramework/ButtonBase.Commands.cs",
+        "src/RPF.PresentationFramework/MenuItem.Commands.cs",
+        "tests/RPF.Presentation.Tests/EnabledCoreDependencyTests.cs"
+      ],
+      "acceptanceCriteria": [
+        "Match WPF protected virtual IsEnabledCore and local IsEnabled coercion for derived overrides and ButtonBase/MenuItem command gates, preserving current shared event-store notifications and current command behavior where compatible.",
+        "Add or adapt focused C# TUnit tests for derived core overrides, local false/true values, explicit recoercion and command CanExecute transitions; build and run scoped tests on Linux against current source and record exact evidence.",
+        "Record logical/visual parent and descendant propagation, ContentElement shared dependency-property ownership, 3D behavior, input/automation invalidation, native Windows WPF and trimming/native AOT validation as incomplete broader follow-up; do not claim full IsEnabled or WPF parity from this phase."
+      ],
+      "nextActions": "Claim and confirm these narrow scopes before implementation. Coordinate UIElement.cs with the released uielement-isvisible-parity and keyboard-focused-readonly-parity items; the normal claim conflict checks must prevent overlapping ownership. Re-review historical a47783629 against current source and WPF, integrate only the scoped local/core/command phase, preserve the current shared event store, run focused Linux tests, and leave parent/content/native/AOT and other broader parity actions explicitly outstanding.",
+      "claim": null
     }
   ]
 }
