@@ -24,6 +24,9 @@ public sealed class TriggerCollection : Collection<TriggerBase>, IStyleSealable
     /// <param name="owner">The style definition owner.</param>
     internal TriggerCollection(Style owner) => _owner = owner;
 
+    /// <summary>Gets a value indicating whether the collection is sealed.</summary>
+    public bool IsSealed => _sealed;
+
     /// <inheritdoc/>
     protected override void InsertItem(int index, TriggerBase item)
     {
