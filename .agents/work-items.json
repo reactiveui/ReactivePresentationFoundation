@@ -4565,6 +4565,24 @@
   },
   "items": [
     {
+      "id": "xml-namespace-mapping-initialization-parity",
+      "priority": 2,
+      "status": "ready",
+      "title": "Match WPF XmlNamespaceMapping initialization",
+      "source": "WPF namespace mapping prefix and URI are immutable once non-null, including during initialization, and validation errors identify the actual runtime type; RPF permits replacement and hardcodes the base type.",
+      "dependsOn": [],
+      "scopes": [
+        "src/RPF.PresentationFramework/Data/XmlNamespaceMapping.cs",
+        "tests/RPF.Presentation.Tests/XmlNamespaceMappingInitializationParity"
+      ],
+      "acceptanceCriteria": [
+        "Match WPF initialization guards, immutable prefix and URI assignment including value equality, state preservation and runtime type error messages.",
+        "Add focused C# tests and run relevant Linux build and tests; document native WPF runtime verification limits."
+      ],
+      "nextActions": "Claim before edits; compare WPF source and resource strings, test constructor and repeated initialization behavior.",
+      "claim": null
+    },
+    {
       "id": "setter-collection-wpf-parity",
       "priority": 1,
       "status": "in-progress",
