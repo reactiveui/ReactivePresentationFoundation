@@ -45,18 +45,6 @@
         ],
         "tokenHash": "ACCB00C3D222336F502231CD53AD350AEDBBF57E454ED84D635D97B9C5A12BAB"
       },
-      "manual-only-ci-existing-branches": {
-        "owner": "codex-branch-ci-20261029",
-        "expiresUtc": "2026-10-29T02:08:54.8490122\u002B00:00",
-        "scopes": [
-          ".github/workflows/BuildDeploy.yml",
-          ".github/workflows/SigningRuntime.yml",
-          ".github/workflows/managed-platform-tests.yml",
-          ".github/workflows/portable-sdk.yml",
-          ".github/workflows/bitmap-windows-capture.yml"
-        ],
-        "tokenHash": "594342A726A7E1B4824AC76230CBE3FE2D788D7BFCDA23FC38195E73E643AFCB"
-      },
       "binding-source-transfer-dirty-phases": {
         "owner": "codex-binding-attachment-20261029",
         "expiresUtc": "2026-10-29T02:10:48.8708557\u002B00:00",
@@ -85,6 +73,13 @@
         "tests": "dotnet run /home/engineer/.cache/rpf-source305/manual-ci669/ValidateManualCi669.cs exited 0: libyaml parsed all five workflows, verified workflow_dispatch is the only trigger, and compared preserved release verification and release gates; git diff --check passed. actionlint unavailable; no hosted workflow run executed.",
         "completedUtc": "2026-10-29T01:18:59.9684131\u002B00:00",
         "owner": "codex-manual-ci-20261029"
+      },
+      "manual-only-ci-existing-branches": {
+        "commit": "000305750c035394813968086f23f35f4ac0ca5b",
+        "summary": "Make workflows manual-only on main and existing non-main branches, preserving branch-specific release verification",
+        "tests": "At 2026-10-29 01:43:38 UTC, GitHub app audit of 10 live branches / 46 workflow occurrences / 14 distinct blobs showed only workflow_dispatch, no automatic or workflow_call events. Branch expected-head CAS before -\u003E after commits: CP_dependency c2d8c5ee3bb740c30910ba5f9732e7ec2df3cbf2 -\u003E 3010201c57e5309fa1f674348a286dd0b3a4f7ce; work 85945b62a9f95dd021f43f1edc8f203212ab6b95 -\u003E dee4bec7a7b105353578f842973455eca02df1b7; dashboard aa862853063a3b9eff8b8a6c11683df9d8f8616d -\u003E 3e82e49501b0b58f734d84ee052fce49f6401e50; renovate anglesharp e7b953ccf9820a648076657c7b2315a4453063dc -\u003E d3d6ffb20e886c435dee3f27a820f0fd423ec56d; dotnet cb24084bf836ebcad4b47234e50cc613ae580f2c -\u003E 3aa72a06e70d44c1b3b2a3ec83394dc83501decc; node 4f563b98ddcd0f3dccaa520295c2defa1b895a6f -\u003E 00cdeff03595d8d2a7e8ec3128594ef82ac7ebf7; skia d4e691088a87001964f71b25922e3716f1c89089 -\u003E a4661b17b88615244c93c40da4f9c67fe390fb94; dbus c94f50f88ae81d68a01100fa7dedd4b8b546979c -\u003E cc6f05f8cd71a515f61e8a93fa394888897b54cb; vsce 3c1f88a52ec57718f1fc1fc14aa00b16fdafd4cc -\u003E 13e9302430074a8b3cd3d2b76d6715f7a5c0dd10. Branch-specific C#/libyaml syntax and release graph comparisons passed; actionlint unavailable; no hosted Actions runs. Temporarily paused workflows restored active. Main implementation equivalent 000305750c035394813968086f23f35f4ac0ca5b changes only owned workflows and is in main history; these nine branch commits are separately verified branch history.",
+        "completedUtc": "2026-10-29T01:45:41.1305225\u002B00:00",
+        "owner": "codex-branch-ci-20261029"
       }
     },
     "checkpoints": {
@@ -715,6 +710,13 @@
         "command": "renew",
         "baseCommit": "7ff0e0b10384020204027c13ad1b9c24484a679d",
         "validUntilUtc": "2026-10-29T02:03:41.4087361\u002B00:00"
+      },
+      "511db32e0eec46fda2b7764a26c4e5fc": {
+        "id": "manual-only-ci-existing-branches",
+        "owner": "codex-branch-ci-20261029",
+        "command": "complete",
+        "baseCommit": "2d84b6e0d15865d1f02a94a24cf1778f1b2455af",
+        "validUntilUtc": "2026-10-29T02:08:54.8490122\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -1938,7 +1940,7 @@
     {
       "id": "manual-only-ci-existing-branches",
       "priority": 1,
-      "status": "in-progress",
+      "status": "complete",
       "title": "Remove automatic GitHub Actions starts from existing non-main branches",
       "source": "Explicit user authorization on 2026-10-29: update existing non-main branches to remove automatic Actions triggers; exception to the main-only commit rule for these branch updates.",
       "dependsOn": [],
@@ -1954,16 +1956,13 @@
         "Verify all branch workflow changes offline without running GitHub Actions.",
         "Verify current branch refs and publish updates using expected-head compare-and-swap; record per-branch before and after SHA evidence."
       ],
-      "claim": {
-        "owner": "codex-branch-ci-20261029",
-        "expiresUtc": "2026-10-29T02:08:54.8490122\u002B00:00",
-        "scopes": [
-          ".github/workflows/BuildDeploy.yml",
-          ".github/workflows/SigningRuntime.yml",
-          ".github/workflows/managed-platform-tests.yml",
-          ".github/workflows/portable-sdk.yml",
-          ".github/workflows/bitmap-windows-capture.yml"
-        ]
+      "claim": null,
+      "completion": {
+        "commit": "000305750c035394813968086f23f35f4ac0ca5b",
+        "summary": "Make workflows manual-only on main and existing non-main branches, preserving branch-specific release verification",
+        "tests": "At 2026-10-29 01:43:38 UTC, GitHub app audit of 10 live branches / 46 workflow occurrences / 14 distinct blobs showed only workflow_dispatch, no automatic or workflow_call events. Branch expected-head CAS before -\u003E after commits: CP_dependency c2d8c5ee3bb740c30910ba5f9732e7ec2df3cbf2 -\u003E 3010201c57e5309fa1f674348a286dd0b3a4f7ce; work 85945b62a9f95dd021f43f1edc8f203212ab6b95 -\u003E dee4bec7a7b105353578f842973455eca02df1b7; dashboard aa862853063a3b9eff8b8a6c11683df9d8f8616d -\u003E 3e82e49501b0b58f734d84ee052fce49f6401e50; renovate anglesharp e7b953ccf9820a648076657c7b2315a4453063dc -\u003E d3d6ffb20e886c435dee3f27a820f0fd423ec56d; dotnet cb24084bf836ebcad4b47234e50cc613ae580f2c -\u003E 3aa72a06e70d44c1b3b2a3ec83394dc83501decc; node 4f563b98ddcd0f3dccaa520295c2defa1b895a6f -\u003E 00cdeff03595d8d2a7e8ec3128594ef82ac7ebf7; skia d4e691088a87001964f71b25922e3716f1c89089 -\u003E a4661b17b88615244c93c40da4f9c67fe390fb94; dbus c94f50f88ae81d68a01100fa7dedd4b8b546979c -\u003E cc6f05f8cd71a515f61e8a93fa394888897b54cb; vsce 3c1f88a52ec57718f1fc1fc14aa00b16fdafd4cc -\u003E 13e9302430074a8b3cd3d2b76d6715f7a5c0dd10. Branch-specific C#/libyaml syntax and release graph comparisons passed; actionlint unavailable; no hosted Actions runs. Temporarily paused workflows restored active. Main implementation equivalent 000305750c035394813968086f23f35f4ac0ca5b changes only owned workflows and is in main history; these nine branch commits are separately verified branch history.",
+        "completedUtc": "2026-10-29T01:45:41.1305225\u002B00:00",
+        "owner": "codex-branch-ci-20261029"
       }
     }
   ]
