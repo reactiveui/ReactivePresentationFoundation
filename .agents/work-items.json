@@ -8630,6 +8630,23 @@
         "completedUtc": "2026-10-29T16:00:12.1015927\u002B00:00",
         "owner": "codex-dataobject-ctor-20261029"
       }
+    },
+    {
+      "id": "deferred-inflation-lifecycle",
+      "priority": 2,
+      "status": "ready",
+      "title": "Preserve deferred reader lifetime after shared inflation",
+      "source": "WPF closes the deferred reader only after the last cacheable resource is successfully realized and prepared.",
+      "dependsOn": [],
+      "scopes": [
+        "src/RPF.PresentationFramework/ResourceDictionary.Deferred.cs"
+      ],
+      "acceptanceCriteria": [
+        "Expose an internal successful shared-inflation callback without changing existing deferred behavior or public API.",
+        "Verify callback behavior with the coordinated deferred content integration tests, including failures and nonshared values."
+      ],
+      "nextActions": "Claim before editing and coordinate with the deferrable content dictionary integration owner.",
+      "claim": null
     }
   ]
 }
