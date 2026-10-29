@@ -21,7 +21,20 @@ public sealed partial class DataObject : IDataObject
     /// <summary>Initializes a new instance of the <see cref="DataObject"/> class with one representation.</summary>
     /// <param name="format">The format name.</param>
     /// <param name="data">The representation.</param>
-    public DataObject(string format, object data) => SetData(format, data);
+    public DataObject(string format, object data)
+        : this(format, data, true)
+    {
+    }
+
+    /// <summary>Initializes a new instance of the <see cref="DataObject"/> class with one representation.</summary>
+    /// <param name="format">The format name.</param>
+    /// <param name="data">The representation.</param>
+    /// <param name="autoConvert">Whether the representation permits automatic conversion.</param>
+    public DataObject(string format, object data, bool autoConvert)
+    {
+        ArgumentNullException.ThrowIfNull(data);
+        SetData(format, data, autoConvert);
+    }
 
     /// <summary>Initializes a new instance of the <see cref="DataObject"/> class from text or a snapshot.</summary>
     /// <param name="data">Text or a data object.</param>
