@@ -1,6 +1,7 @@
 {
   "version": 1,
   "nextReady": [
+    "dispatcher-legacy-begininvoke-parity",
     "grid-definition-offset-parity",
     "dependency-property-metadata-validation-parity",
     "github-central-task-locking",
@@ -4421,6 +4422,25 @@
     ]
   },
   "items": [
+    {
+      "id": "dispatcher-legacy-begininvoke-parity",
+      "priority": 1,
+      "status": "ready",
+      "title": "Match WPF legacy Dispatcher.BeginInvoke overloads",
+      "source": "WPF exposes legacy Delegate BeginInvoke overloads with distinct priority, single-argument and variadic semantics and designer metadata.",
+      "dependsOn": [],
+      "scopes": [
+        "src/RPF.WindowsBase/Dispatcher.cs",
+        "src/RPF.WindowsBase/Dispatcher.LegacyBeginInvoke.cs",
+        "tests/RPF.WindowsBase.Tests/DispatcherLegacyBeginInvokeParity"
+      ],
+      "acceptanceCriteria": [
+        "Expose the missing WPF overloads and match metadata, argument validation, execution and aborted-operation behavior for the scoped APIs.",
+        "Add Linux tests for overload signatures, priority validation, argument packing, delegate results and shutdown."
+      ],
+      "nextActions": "Compare remaining existing Dispatcher scheduling, shutdown and exception behavior separately; preserve Native AOT friendly fast paths.",
+      "claim": null
+    },
     {
       "id": "trigger-collection-issealed-parity",
       "priority": 1,
