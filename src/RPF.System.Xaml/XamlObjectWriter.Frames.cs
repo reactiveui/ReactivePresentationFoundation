@@ -67,6 +67,9 @@ public partial class XamlObjectWriter
         /// <summary>Whether a scalar awaits EndMember.</summary>
         internal bool HasValue;
 
+        /// <summary>Whether the current connection value has begun assignment.</summary>
+        internal bool ConnectionValueAssigned;
+
         /// <summary>The key used when attaching this dictionary entry.</summary>
         internal object Key;
 
