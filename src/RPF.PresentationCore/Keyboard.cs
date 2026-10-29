@@ -36,6 +36,10 @@ public static class Keyboard
     [ThreadStatic]
     private static ulong _focusGeneration;
 
+    /// <summary>Identifies the selected request whose routed acquisition has begun.</summary>
+    [ThreadStatic]
+    private static ulong _acquiredFocusGeneration;
+
     /// <summary>Coalesces eligibility changes without retaining the affected element.</summary>
     [ThreadStatic]
     private static Threading.DispatcherOperation? _focusReevaluationOperation;
@@ -101,10 +105,11 @@ public static class Keyboard
         }
 
         var previous = _focusedElement;
+        var previousAcquired = _acquiredFocusGeneration == _focusGeneration;
         var generation = ++_focusGeneration;
         _focusedElement = element;
         Runtime.ExceptionServices.ExceptionDispatchInfo? failure = null;
-        if (!TransferFocus(previous, element, generation, ref failure))
+        if (!TransferFocus(previous, previousAcquired, element, generation, ref failure))
         {
             ClearUnacquiredFocus(element, generation, ref failure);
         }
@@ -268,15 +273,16 @@ public static class Keyboard
 
     /// <summary>Completes a focus transfer or restores a previous state whose loss publication was denied.</summary>
     /// <param name="previous">The previously selected element.</param>
+    /// <param name="previousAcquired">Whether its routed acquisition began before this request.</param>
     /// <param name="element">The pending focus target.</param>
     /// <param name="generation">The request that owns the transition.</param>
     /// <param name="failure">The first callback failure.</param>
     /// <returns>Whether persistent loss denial aborted this transfer.</returns>
-    private static bool TransferFocus(IInputElement? previous, IInputElement? element, ulong generation, ref Runtime.ExceptionServices.ExceptionDispatchInfo? failure)
+    private static bool TransferFocus(IInputElement? previous, bool previousAcquired, IInputElement? element, ulong generation, ref Runtime.ExceptionServices.ExceptionDispatchInfo? failure)
     {
         try
         {
-            NotifyFocus(previous, false, previous, element, generation, ref failure);
+            PublishFocus(previous, false, generation, ref failure);
             if (previous is not null && GetPublishedKeyboardFocus(previous) && _focusGeneration == generation && ReferenceEquals(_focusedElement, element))
             {
                 // A persistently denied property write cannot transfer focus without
@@ -284,7 +290,31 @@ public static class Keyboard
                 // if its eligibility changed, and report the original failure.
                 _focusedElement = previous;
                 _focusGeneration++;
+                if (previousAcquired)
+                {
+                    _acquiredFocusGeneration = _focusGeneration;
+                }
+                else
+                {
+                    // A nested request can fail while the previous element is
+                    // still publishing its acquisition. Its original request
+                    // is now obsolete, so finish that acquisition here.
+                    CompleteFocusRequest(null, previous, _focusGeneration, ref failure);
+                }
+
                 return true;
+            }
+
+            // WPF publishes both IsKeyboardFocused values before routed Lost/Got.
+            // The generation checks still let callbacks supersede a pending request.
+            if (element is not null && IsCurrentNotification(element, true, generation) && CanFocus(element))
+            {
+                PublishFocus(element, true, generation, ref failure);
+            }
+
+            if (previousAcquired)
+            {
+                NotifyFocus(previous, false, previous, element, generation, ref failure);
             }
 
             CompleteFocusRequest(previous, element, generation, ref failure);
@@ -305,7 +335,8 @@ public static class Keyboard
     {
         try
         {
-            if (element is not null && IsCurrentNotification(element, true, generation) && !GetPublishedKeyboardFocus(element) && IsCurrentNotification(element, true, generation))
+            if (element is not null && IsCurrentNotification(element, true, generation) &&
+                (!GetPublishedKeyboardFocus(element) || !CanFocus(element)) && IsCurrentNotification(element, true, generation))
             {
                 _ = Focus(null);
             }
@@ -365,7 +396,22 @@ public static class Keyboard
         return false;
     }
 
-    /// <summary>Updates the element and delivers a focus notification.</summary>
+    /// <summary>Publishes a property change while the request still owns the affected state.</summary>
+    /// <param name="element">The affected element.</param>
+    /// <param name="focused">The new focus state.</param>
+    /// <param name="generation">The request that owns the publication.</param>
+    /// <param name="failure">The first callback failure, preserved through cleanup.</param>
+    private static void PublishFocus(IInputElement? element, bool focused, ulong generation, ref Runtime.ExceptionServices.ExceptionDispatchInfo? failure)
+    {
+        if (element is null || GetPublishedKeyboardFocus(element) == focused || !IsCurrentNotification(element, focused, generation))
+        {
+            return;
+        }
+
+        PublishFocusWithRecovery(element, focused, generation, ref failure);
+    }
+
+    /// <summary>Delivers a routed notification after both focus properties were published.</summary>
     /// <param name="element">The affected element.</param>
     /// <param name="focused">The new focus state.</param>
     /// <param name="oldFocus">The previous keyboard focus target.</param>
@@ -380,21 +426,16 @@ public static class Keyboard
         ulong generation,
         ref Runtime.ExceptionServices.ExceptionDispatchInfo? failure)
     {
-        if (element is null)
+        if (element is null || !CanContinueNotification(element, focused, generation))
         {
             return;
         }
 
-        if (GetPublishedKeyboardFocus(element) == focused || !IsCurrentNotification(element, focused, generation))
+        if (focused)
         {
-            return;
-        }
-
-        PublishFocusWithRecovery(element, focused, generation, ref failure);
-
-        if (!CanContinueNotification(element, focused, generation))
-        {
-            return;
+            // A redirect inside Got must be able to publish this element's Lost.
+            // A redirect before Got must not create an orphan Lost notification.
+            _acquiredFocusGeneration = generation;
         }
 
         try
