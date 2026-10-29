@@ -4,8 +4,6 @@
     "grid-definition-offset-parity",
     "dependency-property-metadata-validation-parity",
     "github-central-task-locking",
-    "binding-expression-status-api",
-    "binding-source-transfer-dirty-phases",
     "freezable-frozen-current-binding",
     "framework-language-api-metadata",
     "textblock-inline-parent-publication",
@@ -143,6 +141,21 @@
           "tests/RPF.Presentation.Tests/WindowCollectionCopyToParity"
         ],
         "tokenHash": "4541A954752373481B8DA8B5E259E0F605A2D865DB4DA5F338E0EE31614CB82A"
+      },
+      "binding-expression-status-api": {
+        "owner": "codex-binding-final-afccff1c755844f4a848ec7f466cf8e1",
+        "expiresUtc": "2026-10-29T17:00:40.4506780\u002B00:00",
+        "scopes": [
+          "src/RPF.PresentationFramework/BindingExpression.PriorityBinding.cs",
+          "src/RPF.PresentationFramework/BindingExpressionBase.cs",
+          "src/RPF.PresentationFramework/BindingExpression.cs",
+          "src/RPF.PresentationFramework/BindingExpression.Transfers.cs",
+          "src/RPF.PresentationFramework/BindingValueObserver.cs",
+          "tests/RPF.Presentation.Tests/BindingExpressionStatusContractTests.cs",
+          "src/RPF.PresentationFramework/BindingExpression.BindingGroup.cs",
+          "tests/RPF.Presentation.Tests/BindingValidationTests.cs"
+        ],
+        "tokenHash": "F5D407831D71A16106D05B6655077AD07D384631538277EDC2089E93DD060753"
       }
     },
     "completed": {
@@ -4184,6 +4197,13 @@
         "command": "release",
         "baseCommit": "86797df49da322d4265875983899ccce71c11e8e",
         "validUntilUtc": "2026-10-29T16:36:03.0180486\u002B00:00"
+      },
+      "26857dadf61d4bef85e63dfcb18519cd": {
+        "id": "binding-expression-status-api",
+        "owner": "codex-binding-final-afccff1c755844f4a848ec7f466cf8e1",
+        "command": "claim",
+        "baseCommit": "c2e75e1135bca8a1f373989d6a2f61a977f8c784",
+        "validUntilUtc": "2026-10-29T17:00:40.4506780\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -5571,7 +5591,7 @@
     {
       "id": "binding-expression-status-api",
       "priority": 1,
-      "status": "ready",
+      "status": "in-progress",
       "title": "Match WPF binding expression status API",
       "source": "Native WPF reflection and lifecycle probe 2026-10-29; user requires exact WPF API parity.",
       "dependsOn": [],
@@ -5589,7 +5609,20 @@
         "Expose the exact WPF BindingExpressionBase.Status API and match native ordinary binding status transitions with explicit coverage for any remaining expression types.",
         "Verify native WPF and scoped TUnit behavior locally on Windows and Linux; record precise evidence and remaining parity gaps."
       ],
-      "claim": null,
+      "claim": {
+        "owner": "codex-binding-final-afccff1c755844f4a848ec7f466cf8e1",
+        "expiresUtc": "2026-10-29T17:00:40.4506780\u002B00:00",
+        "scopes": [
+          "src/RPF.PresentationFramework/BindingExpression.PriorityBinding.cs",
+          "src/RPF.PresentationFramework/BindingExpressionBase.cs",
+          "src/RPF.PresentationFramework/BindingExpression.cs",
+          "src/RPF.PresentationFramework/BindingExpression.Transfers.cs",
+          "src/RPF.PresentationFramework/BindingValueObserver.cs",
+          "tests/RPF.Presentation.Tests/BindingExpressionStatusContractTests.cs",
+          "src/RPF.PresentationFramework/BindingExpression.BindingGroup.cs",
+          "tests/RPF.Presentation.Tests/BindingValidationTests.cs"
+        ]
+      },
       "lastCheckpoint": {
         "commit": "46f2e1cdf14d5481fe26b9822a251952b3d8423d",
         "summary": "Match ordinary binding DBNull target conversion, fallback status and explicit null replacement",
