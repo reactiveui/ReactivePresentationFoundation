@@ -104,12 +104,12 @@
         "owner": "codex-inline-20261028-next"
       },
       "binding-source-transfer-dirty-phases": {
-        "commit": "8d300f07f7ca93b8b12ebe4629043f70d6ba88eb",
-        "summary": "Ordinary binding source-transfer dirty timing and initial converter current-value publication match native WPF for the tested cases, including fallback and DoNothing.",
-        "tests": "Windows strict Release build 0 warnings/errors; net10/net11 binding/current-value cohort 976/976 each; exact linked native WPF fixture 40/40 each. Linux strict Release build 0 warnings/errors; net10/net11 binding cohort 871/871, parity fixture 40/40 and pending current-value fixture 6/6 each. MTP inspected selected-cohort coverage.",
-        "nextActions": "Characterize and fix PriorityBinding converter-time dirty and nested-edit behavior, source-getter notification timing, and combined initial getter/converter reentry against native WPF; investigate TargetUpdated ordering and broader source-transfer cases. The PriorityBinding and observer files require a separate claimed scope. Do not claim full WPF parity.",
-        "recordedUtc": "2026-10-29T01:24:54.1922216\u002B00:00",
-        "owner": "codex-binding-source-20261029"
+        "commit": "3d772f7f721a75db7061cea4c13c42c3d1d4cbf2",
+        "summary": "Ordinary visual binding now attaches before its initial source read and matches native getter, converter, sentinel, clear-all, nested UpdateTarget and registration callback outcomes for the tested cases.",
+        "tests": "Windows strict Release build 0 warnings/errors after upstream 420dafbe9; net10/net11 binding/current-value TUnit cohort 1004/1004 each; linked native WPF parity fixture 68/68 each; native callback and descriptor matrices 4/4 each plus clear-all 1/1 each. Linux same upstream source strict build 0 warnings/errors; net10/net11 binding cohort 905/905 and parity fixture 68/68 each. MTP inspected Cobertura. Full Windows Presentation.Tests 9497 pass, 5 fail, 1 skip per TFM; clean baseline reproduces all five failures (four document/geometry and one Windows symbolic-link privilege failure).",
+        "nextActions": "Characterize and fix PriorityBinding converter-time dirty and nested-edit behavior and source-getter notification timing; investigate TargetUpdated ordering, binding-group and validation reentry, and broader attachment cases. Native WPF descriptor registration reentry retains a listener while RPF cleans it up; decide further behavioral parity without weakening resource safety. PriorityBinding files require separate claimed scope. Full WPF parity remains incomplete.",
+        "recordedUtc": "2026-10-29T02:21:58.8373033\u002B00:00",
+        "owner": "codex-binding-callback-20261029"
       },
       "dependency-property-recovery-publication": {
         "commit": "4e3defdc3fc31637c313e8f8b95f763b96e6ccef",
@@ -876,6 +876,13 @@
         "command": "renew",
         "baseCommit": "259139273f1ddedec6906b3fb2298fd6dea76918",
         "validUntilUtc": "2026-10-29T02:41:56.4780613\u002B00:00"
+      },
+      "04cd19eac69446c89b76c14bdb863940": {
+        "id": "binding-source-transfer-dirty-phases",
+        "owner": "codex-binding-callback-20261029",
+        "command": "checkpoint",
+        "baseCommit": "3d772f7f721a75db7061cea4c13c42c3d1d4cbf2",
+        "validUntilUtc": "2026-10-29T02:46:49.1487522\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -1951,12 +1958,12 @@
         ]
       },
       "lastCheckpoint": {
-        "commit": "8d300f07f7ca93b8b12ebe4629043f70d6ba88eb",
-        "summary": "Ordinary binding source-transfer dirty timing and initial converter current-value publication match native WPF for the tested cases, including fallback and DoNothing.",
-        "tests": "Windows strict Release build 0 warnings/errors; net10/net11 binding/current-value cohort 976/976 each; exact linked native WPF fixture 40/40 each. Linux strict Release build 0 warnings/errors; net10/net11 binding cohort 871/871, parity fixture 40/40 and pending current-value fixture 6/6 each. MTP inspected selected-cohort coverage.",
-        "nextActions": "Characterize and fix PriorityBinding converter-time dirty and nested-edit behavior, source-getter notification timing, and combined initial getter/converter reentry against native WPF; investigate TargetUpdated ordering and broader source-transfer cases. The PriorityBinding and observer files require a separate claimed scope. Do not claim full WPF parity.",
-        "recordedUtc": "2026-10-29T01:24:54.1922216\u002B00:00",
-        "owner": "codex-binding-source-20261029"
+        "commit": "3d772f7f721a75db7061cea4c13c42c3d1d4cbf2",
+        "summary": "Ordinary visual binding now attaches before its initial source read and matches native getter, converter, sentinel, clear-all, nested UpdateTarget and registration callback outcomes for the tested cases.",
+        "tests": "Windows strict Release build 0 warnings/errors after upstream 420dafbe9; net10/net11 binding/current-value TUnit cohort 1004/1004 each; linked native WPF parity fixture 68/68 each; native callback and descriptor matrices 4/4 each plus clear-all 1/1 each. Linux same upstream source strict build 0 warnings/errors; net10/net11 binding cohort 905/905 and parity fixture 68/68 each. MTP inspected Cobertura. Full Windows Presentation.Tests 9497 pass, 5 fail, 1 skip per TFM; clean baseline reproduces all five failures (four document/geometry and one Windows symbolic-link privilege failure).",
+        "nextActions": "Characterize and fix PriorityBinding converter-time dirty and nested-edit behavior and source-getter notification timing; investigate TargetUpdated ordering, binding-group and validation reentry, and broader attachment cases. Native WPF descriptor registration reentry retains a listener while RPF cleans it up; decide further behavioral parity without weakening resource safety. PriorityBinding files require separate claimed scope. Full WPF parity remains incomplete.",
+        "recordedUtc": "2026-10-29T02:21:58.8373033\u002B00:00",
+        "owner": "codex-binding-callback-20261029"
       }
     },
     {
