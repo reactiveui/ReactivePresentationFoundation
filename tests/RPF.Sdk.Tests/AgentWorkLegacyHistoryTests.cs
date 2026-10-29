@@ -75,6 +75,100 @@ public sealed partial class AgentWorkTests
         }
     }
 
+    /// <summary>Old published checkpoints require exact receipts and implementation ancestry at publication.</summary>
+    /// <returns>The asynchronous test.</returns>
+    [Test]
+    public async Task LegacyCheckpointBeyondHistoryWindowRequiresPublicationAncestry()
+    {
+        const int newerQueueCommits = 128;
+        var fixture = CreateRemoteFixture();
+        try
+        {
+            var root = fixture.First;
+            var queuePath = Path.Combine(root, QueueDirectory, QueueFile);
+            var baseline = Git(root, RemoteRevision, RemoteHead);
+            var unrelatedImplementation = Git(root, "commit-tree", Git(root, RemoteRevision, "HEAD^{tree}"), "-p", baseline, "-m", "test: separate implementation");
+            var invalidReceipt = MigrationReceipt(unrelatedImplementation);
+            var queue = JsonNode.Parse(await File.ReadAllTextAsync(queuePath))!.AsObject();
+            queue[ItemsKey]![0]![HistoricalCheckpointKey] = invalidReceipt.DeepClone();
+            await File.WriteAllTextAsync(queuePath, queue.ToJsonString());
+            CommitRemoteFixture(root);
+
+            // This later merge makes the implementation an ancestor of authority,
+            // but it was not an ancestor of the checkpoint publication itself.
+            _ = Git(root, "merge", "--no-ff", unrelatedImplementation, "-m", "test: merge later implementation");
+            var mergedParent = JsonNode.Parse(Git(root, "show", $"HEAD^1:{PublishedQueuePath}"))!;
+            await Assert.That(JsonNode.DeepEquals(mergedParent[ItemsKey]![0]![HistoricalCheckpointKey], invalidReceipt)).IsTrue();
+            queue["fixtureHistorySequence"] = -1;
+            await File.WriteAllTextAsync(queuePath, queue.ToJsonString());
+            CommitRemoteFixture(root);
+            var validReceipt = MigrationReceipt(baseline);
+            validReceipt[MigrationSummaryKey] = "independently published exact checkpoint";
+            queue[ItemsKey]![0]![HistoricalCheckpointKey] = validReceipt.DeepClone();
+            await File.WriteAllTextAsync(queuePath, queue.ToJsonString());
+            CommitRemoteFixture(root);
+            var publication = Git(root, RemoteRevision, RemoteHead);
+
+            queue[ItemsKey]![0]![HistoricalCheckpointKey] = null;
+            for (var index = 0; index < newerQueueCommits; index++)
+            {
+                queue["fixtureHistorySequence"] = index;
+                await File.WriteAllTextAsync(queuePath, queue.ToJsonString());
+                CommitRemoteFixture(root);
+            }
+
+            _ = Git(root, RemotePush, RemoteName, RemotePushTarget);
+            var recent = Git(root, "log", "--format=%H", "--max-count=128", RemoteHead, "--", PublishedQueuePath);
+            await Assert.That(recent.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).Contains(publication, StringComparer.Ordinal)).IsFalse();
+
+            var (work, statePath, original) = WriteMigrationState(root, fixture.Root, validReceipt, MigrationCheckpointsKey);
+            await Assert.That(work.Execute(RemoteListCommand)[MigrationReconciliationKey]).IsNull();
+            var proposal = work.Execute(PrepareCommand, ClaimCommand, SecondOwner, RemoteDisjointId);
+            await Assert.That(proposal[OwnershipGrantedKey]!.GetValue<bool>()).IsFalse();
+            await Assert.That(await File.ReadAllTextAsync(statePath)).IsEqualTo(original);
+
+            await VerifyShallowHistoryFailsClosed(fixture.Root, fixture.Remote, validReceipt);
+
+            var forged = validReceipt.DeepClone().AsObject();
+            forged[MigrationSummaryKey] = "never published";
+            await VerifyUnprovenHistoryFailsClosed(root, fixture.Root, forged);
+            await VerifyUnprovenHistoryFailsClosed(root, fixture.Root, invalidReceipt);
+        }
+        finally
+        {
+            DeleteFixture(fixture.Root);
+        }
+    }
+
+    /// <summary>Checks that unproven evidence blocks preparation and preserves the ledger.</summary>
+    /// <param name="root">The inspecting checkout.</param>
+    /// <param name="fixture">The isolated fixture root.</param>
+    /// <param name="receipt">The unproven receipt.</param>
+    /// <returns>The asynchronous verification.</returns>
+    private static async Task VerifyUnprovenHistoryFailsClosed(string root, string fixture, JsonObject receipt)
+    {
+        var (work, statePath, original) = WriteMigrationState(root, fixture, receipt, MigrationCheckpointsKey);
+        await Assert.That(work.Execute(RemoteListCommand)[MigrationReconciliationKey]).IsNotNull();
+        await Assert.That(Rejected(() => work.Execute(PrepareCommand, ClaimCommand, SecondOwner, RemoteDisjointId))).IsTrue();
+        await Assert.That(await File.ReadAllTextAsync(statePath)).IsEqualTo(original);
+    }
+
+    /// <summary>Checks that a real shallow clone cannot prove an unavailable historical receipt.</summary>
+    /// <param name="root">The isolated fixture root.</param>
+    /// <param name="remote">The isolated remote repository.</param>
+    /// <param name="receipt">The published historical receipt.</param>
+    /// <returns>The asynchronous verification.</returns>
+    private static async Task VerifyShallowHistoryFailsClosed(string root, string remote, JsonObject receipt)
+    {
+        var shallow = Path.Combine(root, "shallow-clone");
+        _ = Git(root, RemoteClone, "--depth", "1", new Uri(remote).AbsoluteUri, shallow);
+        await Assert.That(Git(shallow, RemoteRevision, "--is-shallow-repository")).IsEqualTo("true");
+        var (work, statePath, original) = WriteMigrationState(shallow, Path.Combine(root, "shallow-ledger"), receipt, MigrationCheckpointsKey);
+        await Assert.That(work.Execute(RemoteListCommand)[MigrationReconciliationKey]).IsNotNull();
+        await Assert.That(Rejected(() => work.Execute(PrepareCommand, ClaimCommand, SecondOwner, RemoteDisjointId))).IsTrue();
+        await Assert.That(await File.ReadAllTextAsync(statePath)).IsEqualTo(original);
+    }
+
     /// <summary>Publishes distinct historical and current receipts for the same implementation SHA.</summary>
     /// <param name="authority">The explicit fixture publication operator.</param>
     /// <param name="implementation">The previously published implementation SHA.</param>

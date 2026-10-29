@@ -78,11 +78,18 @@ internal sealed partial class AgentWorkRemoteGit(string root, string remote, str
     /// <param name="ancestor">The candidate ancestor.</param>
     /// <param name="descendant">The observed authority commit.</param>
     /// <returns>Whether the first commit is an ancestor of the second.</returns>
-    internal bool IsAncestor(string ancestor, string descendant)
+    internal bool IsAncestor(string ancestor, string descendant) => IsAncestor(ancestor, descendant, CancellationToken.None);
+
+    /// <summary>Checks ancestry within an inspection deadline.</summary>
+    /// <param name="ancestor">The candidate ancestor.</param>
+    /// <param name="descendant">The observed authority commit.</param>
+    /// <param name="cancellationToken">The inspection deadline.</param>
+    /// <returns>Whether the first commit is an ancestor of the second.</returns>
+    private bool IsAncestor(string ancestor, string descendant, CancellationToken cancellationToken)
     {
         try
         {
-            _ = Git("merge-base", "--is-ancestor", ancestor, descendant);
+            _ = GitInputCore(null, cancellationToken, "merge-base", "--is-ancestor", ancestor, descendant);
             return true;
         }
         catch (InvalidOperationException)
@@ -100,26 +107,18 @@ internal sealed partial class AgentWorkRemoteGit(string root, string remote, str
     /// <param name="input">Standard input, or null.</param>
     /// <param name="arguments">The command arguments.</param>
     /// <returns>The trimmed standard output.</returns>
-    private string GitInput(string? input, params string[] arguments)
+    private string GitInput(string? input, params string[] arguments) => GitInputCore(input, CancellationToken.None, arguments);
+
+    /// <summary>Runs bounded Git plumbing under an optional shared inspection deadline.</summary>
+    /// <param name="input">Standard input, or null.</param>
+    /// <param name="cancellationToken">The inspection deadline.</param>
+    /// <param name="arguments">The command arguments.</param>
+    /// <returns>The trimmed standard output.</returns>
+    private string GitInputCore(string? input, CancellationToken cancellationToken, params string[] arguments)
     {
-        var start = new ProcessStartInfo("git")
-        {
-            WorkingDirectory = root, RedirectStandardInput = true, RedirectStandardOutput = true, RedirectStandardError = true, UseShellExecute = false,
-        };
-        foreach (var key in new[] { "GIT_INDEX_FILE", "GIT_DIR", "GIT_WORK_TREE", "GIT_COMMON_DIR", "GIT_OBJECT_DIRECTORY", "GIT_ALTERNATE_OBJECT_DIRECTORIES" })
-        {
-            _ = start.Environment.Remove(key);
-        }
-
-        start.Environment["GIT_TERMINAL_PROMPT"] = "0";
-        start.Environment["GIT_GRAFT_FILE"] = OperatingSystem.IsWindows() ? "NUL" : "/dev/null";
-        start.ArgumentList.Add("--no-replace-objects");
-        foreach (var argument in arguments)
-        {
-            start.ArgumentList.Add(argument);
-        }
-
+        var start = GitStartInfo(arguments);
         using var process = Process.Start(start) ?? throw new InvalidOperationException("Cannot start Git queue inspection.");
+        using var cancellation = cancellationToken.Register(static state => StopBatchProcess((Process)state!), process);
         var output = new StringBuilder();
         process.OutputDataReceived += (_, data) =>
         {
@@ -152,5 +151,30 @@ internal sealed partial class AgentWorkRemoteGit(string root, string remote, str
         }
 
         return output.ToString().Trim();
+    }
+
+    /// <summary>Creates a sanitized Git process without starting it.</summary>
+    /// <param name="arguments">The Git arguments.</param>
+    /// <returns>The common process configuration.</returns>
+    private ProcessStartInfo GitStartInfo(params string[] arguments)
+    {
+        var start = new ProcessStartInfo("git")
+        {
+            WorkingDirectory = root, RedirectStandardInput = true, RedirectStandardOutput = true, RedirectStandardError = true, UseShellExecute = false,
+        };
+        foreach (var key in new[] { "GIT_INDEX_FILE", "GIT_DIR", "GIT_WORK_TREE", "GIT_COMMON_DIR", "GIT_OBJECT_DIRECTORY", "GIT_ALTERNATE_OBJECT_DIRECTORIES" })
+        {
+            _ = start.Environment.Remove(key);
+        }
+
+        start.Environment["GIT_TERMINAL_PROMPT"] = "0";
+        start.Environment["GIT_GRAFT_FILE"] = OperatingSystem.IsWindows() ? "NUL" : "/dev/null";
+        start.ArgumentList.Add("--no-replace-objects");
+        foreach (var argument in arguments)
+        {
+            start.ArgumentList.Add(argument);
+        }
+
+        return start;
     }
 }

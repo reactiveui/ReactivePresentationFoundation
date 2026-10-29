@@ -1,6 +1,8 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Diagnostics;
+using System.Globalization;
 using System.Text.Json.Nodes;
 
 namespace RPF.BuildTools;
@@ -8,9 +10,6 @@ namespace RPF.BuildTools;
 /// <summary>Verifies exact superseded checkpoint attestations against authoritative history.</summary>
 internal sealed partial class AgentWorkRemoteGit
 {
-    /// <summary>Maximum queue-changing commits inspected for a historical witness.</summary>
-    private const int HistoryLimit = 128;
-
     /// <summary>Finds exact historical publication without modifying any local ledger.</summary>
     /// <param name="authority">The freshly observed authoritative tip.</param>
     /// <param name="id">The task identity.</param>
@@ -20,26 +19,89 @@ internal sealed partial class AgentWorkRemoteGit
     {
         try
         {
-            if (!ValidImplementation(receipt, authority))
+            if (Git("rev-parse", "--is-shallow-repository") != "false" || !ValidImplementation(receipt, authority))
             {
                 return false;
             }
 
-            var commits = Git("log", "--full-history", "--format=%H", $"--max-count={HistoryLimit}", authority, "--", QueuePath);
-            foreach (var commit in commits.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
-            {
-                var queue = JsonNode.Parse(Git("show", $"{commit}:{QueuePath}"))!.AsObject();
-                if (ContainsCheckpoint(queue, id, receipt))
-                {
-                    return true;
-                }
-            }
-
-            return false;
+            return FindCheckpoint(authority, id, receipt);
         }
-        catch (Exception exception) when (exception is InvalidOperationException or JsonException or InvalidDataException or FormatException)
+        catch (Exception exception) when (exception is InvalidOperationException or JsonException or InvalidDataException or FormatException or IOException or OperationCanceledException)
         {
             return false;
+        }
+    }
+
+    /// <summary>Reads one byte-framed queue blob from a Git batch process.</summary>
+    /// <param name="stream">The Git batch output.</param>
+    /// <param name="commit">The requested historical commit.</param>
+    /// <returns>The parsed historical queue, or null for an absent path.</returns>
+    private static JsonObject? ReadBatchQueue(Stream stream, string commit)
+    {
+        const int maximumQueueBytes = 8 * 1024 * 1024;
+        var header = ReadBatchHeader(stream);
+        if (header == $"{commit}:{QueuePath} missing")
+        {
+            return null;
+        }
+
+        var fields = header.Split(' ');
+        if (fields.Length != 3 || !FullSha(fields[0]) || fields[1] != "blob" ||
+            !int.TryParse(fields[2], NumberStyles.None, CultureInfo.InvariantCulture, out var size) || (uint)size > maximumQueueBytes)
+        {
+            throw new InvalidDataException("Historical queue object is unavailable or invalid.");
+        }
+
+        var bytes = new byte[size];
+        stream.ReadExactly(bytes);
+        if (stream.ReadByte() != '\n')
+        {
+            throw new InvalidDataException("Invalid Git batch object framing.");
+        }
+
+        return JsonNode.Parse(bytes)?.AsObject() ?? throw new InvalidDataException("Invalid historical queue.");
+    }
+
+    /// <summary>Reads an ASCII batch header while bounding malformed input.</summary>
+    /// <param name="stream">The Git batch output.</param>
+    /// <returns>The header without its line terminator.</returns>
+    private static string ReadBatchHeader(Stream stream)
+    {
+        const int maximumHeaderLength = 1024;
+        var bytes = new byte[maximumHeaderLength];
+        for (var index = 0; index < bytes.Length; index++)
+        {
+            var value = stream.ReadByte();
+            if (value < 0)
+            {
+                throw new EndOfStreamException("Incomplete Git batch header.");
+            }
+
+            if (value == '\n')
+            {
+                return Encoding.ASCII.GetString(bytes, 0, index);
+            }
+
+            bytes[index] = (byte)value;
+        }
+
+        throw new InvalidDataException("Invalid Git batch header.");
+    }
+
+    /// <summary>Stops a batch reader on timeout or early completion.</summary>
+    /// <param name="process">The child process.</param>
+    private static void StopBatchProcess(Process process)
+    {
+        try
+        {
+            if (!process.HasExited)
+            {
+                process.Kill(true);
+            }
+        }
+        catch (Exception exception) when (exception is InvalidOperationException or System.ComponentModel.Win32Exception)
+        {
+            // A concurrent timeout or normal exit may already have stopped it.
         }
     }
 
@@ -71,11 +133,153 @@ internal sealed partial class AgentWorkRemoteGit
         return false;
     }
 
+    /// <summary>Streams framed queue blobs from one read-only Git process.</summary>
+    /// <param name="authority">The immutable authority tip.</param>
+    /// <param name="id">The task identity.</param>
+    /// <param name="receipt">The exact local checkpoint.</param>
+    /// <returns>Whether a valid historical publication was found.</returns>
+    private bool FindCheckpoint(string authority, string id, JsonNode receipt)
+    {
+        using var timeout = new CancellationTokenSource(TimeoutMilliseconds);
+        using var process = Process.Start(GitStartInfo("cat-file", "--batch")) ?? throw new InvalidOperationException("Cannot start Git queue inspection.");
+        using var history = StartHistoryProcess(process, authority);
+        using var cancellation = timeout.Token.Register(
+            static state =>
+            {
+                var (batch, log) = ((Process, Process))state!;
+                StopBatchProcess(batch);
+                StopBatchProcess(log);
+            },
+            (process, history));
+        process.ErrorDataReceived += static (_, _) => { };
+        process.BeginErrorReadLine();
+        history.ErrorDataReceived += static (_, _) => { };
+        history.BeginErrorReadLine();
+        try
+        {
+            using var output = new BufferedStream(process.StandardOutput.BaseStream);
+            var found = false;
+            while (history.StandardOutput.ReadLine() is { } commit)
+            {
+                if (!FullSha(commit))
+                {
+                    throw new InvalidDataException("Invalid historical commit identity.");
+                }
+
+                if (found)
+                {
+                    continue;
+                }
+
+                var queue = ReadHistoricalQueue(process, output, commit, timeout.Token);
+                found = IsHistoricalIntroduction(process, output, queue, commit, id, receipt, timeout.Token);
+            }
+
+            process.StandardInput.Close();
+            process.WaitForExit();
+            history.WaitForExit();
+            if (process.ExitCode != 0 || history.ExitCode != 0 || timeout.IsCancellationRequested)
+            {
+                throw new InvalidOperationException("Git history inspection failed; no ownership is granted.");
+            }
+
+            return found;
+        }
+        finally
+        {
+            StopBatchProcess(process);
+            StopBatchProcess(history);
+        }
+    }
+
+    /// <summary>Reads a queue and distinguishes a deleted path from an unavailable blob.</summary>
+    /// <param name="process">The batch Git process.</param>
+    /// <param name="output">The batch output stream.</param>
+    /// <param name="commit">The historical commit.</param>
+    /// <param name="cancellationToken">The shared inspection deadline.</param>
+    /// <returns>The queue, or null when the path is absent.</returns>
+    private JsonObject? ReadHistoricalQueue(Process process, Stream output, string commit, CancellationToken cancellationToken)
+    {
+        var request = Encoding.ASCII.GetBytes($"{commit}:{QueuePath}\n");
+        process.StandardInput.BaseStream.Write(request);
+        process.StandardInput.BaseStream.Flush();
+        var queue = ReadBatchQueue(output, commit);
+        return queue ?? (GitInputCore(null, cancellationToken, "ls-tree", commit, "--", QueuePath).Length == 0
+            ? null
+            : throw new InvalidDataException("Historical queue object is unavailable."));
+    }
+
+    /// <summary>Checks receipt equality and implementation ancestry before testing its introduction.</summary>
+    /// <param name="process">The batch Git process.</param>
+    /// <param name="output">The batch output stream.</param>
+    /// <param name="queue">The candidate queue.</param>
+    /// <param name="commit">The candidate publication.</param>
+    /// <param name="id">The task identity.</param>
+    /// <param name="receipt">The exact local checkpoint.</param>
+    /// <param name="cancellationToken">The shared inspection deadline.</param>
+    /// <returns>Whether this commit proves the receipt.</returns>
+    private bool IsHistoricalIntroduction(Process process, Stream output, JsonObject? queue, string commit, string id, JsonNode receipt, CancellationToken cancellationToken) =>
+        queue is not null && ContainsCheckpoint(queue, id, receipt) && ValidImplementation(receipt, commit, cancellationToken) &&
+        IntroducesCheckpoint(process, output, commit, id, receipt, cancellationToken);
+
+    /// <summary>Rejects a receipt carried forward from any parent of a candidate publication.</summary>
+    /// <param name="process">The batch Git process.</param>
+    /// <param name="output">The batch output stream.</param>
+    /// <param name="commit">The candidate publication.</param>
+    /// <param name="id">The task identity.</param>
+    /// <param name="receipt">The exact local checkpoint.</param>
+    /// <param name="cancellationToken">The shared inspection deadline.</param>
+    /// <returns>Whether this commit introduced the exact receipt.</returns>
+    private bool IntroducesCheckpoint(Process process, Stream output, string commit, string id, JsonNode receipt, CancellationToken cancellationToken)
+    {
+        var parents = GitInputCore(null, cancellationToken, "rev-list", "--parents", "-n", "1", commit).Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        if (parents.Length == 0 || parents[0] != commit)
+        {
+            throw new InvalidDataException("Invalid historical commit parents.");
+        }
+
+        for (var index = 1; index < parents.Length; index++)
+        {
+            var parent = parents[index];
+            if (!FullSha(parent))
+            {
+                throw new InvalidDataException("Invalid historical parent identity.");
+            }
+
+            var parentQueue = ReadHistoricalQueue(process, output, parent, cancellationToken);
+            if (parentQueue is not null && ContainsCheckpoint(parentQueue, id, receipt))
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /// <summary>Starts history enumeration and stops the batch process if startup fails.</summary>
+    /// <param name="batch">The already started batch process.</param>
+    /// <param name="authority">The immutable authority tip.</param>
+    /// <returns>The running history process.</returns>
+    private Process StartHistoryProcess(Process batch, string authority)
+    {
+        try
+        {
+            return Process.Start(GitStartInfo("log", "--full-history", "--format=%H", authority, "--", QueuePath))
+                ?? throw new InvalidOperationException("Cannot start Git history inspection.");
+        }
+        catch
+        {
+            StopBatchProcess(batch);
+            throw;
+        }
+    }
+
     /// <summary>Checks source ancestry without mistaking it for attestation publication.</summary>
     /// <param name="receipt">The local attestation.</param>
     /// <param name="authority">The current authoritative tip.</param>
+    /// <param name="cancellationToken">The optional inspection deadline.</param>
     /// <returns>Whether the receipt identifies a full ancestor implementation SHA.</returns>
-    private bool ValidImplementation(JsonNode receipt, string authority)
+    private bool ValidImplementation(JsonNode receipt, string authority, CancellationToken cancellationToken = default)
     {
         const int shaLength = 40;
         var commit = receipt["commit"]?.GetValue<string>();
@@ -92,6 +296,6 @@ internal sealed partial class AgentWorkRemoteGit
             }
         }
 
-        return IsAncestor(commit, authority);
+        return IsAncestor(commit, authority, cancellationToken);
     }
 }
