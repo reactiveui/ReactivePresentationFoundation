@@ -2135,6 +2135,9 @@
       "scopes": [
         "src/RPF.PresentationCore/UIElement.cs",
         "src/RPF.PresentationCore/UIElement.IsVisible",
+        "src/RPF.PresentationCore/Visual.TreeTransactions.cs",
+        "src/RPF.PresentationFramework/FrameworkElement.Lifecycle.cs",
+        "src/RPF.PresentationFramework/Window.cs",
         "tests/RPF.Presentation.Tests/UIElementIsVisibleParity"
       ],
       "acceptanceCriteria": [
