@@ -560,7 +560,7 @@ public sealed partial class BindingExpression
             return;
         }
 
-        var (valid, ranDataErrorRule) = ValidateInitialOneTimeTarget(value, sourceValue);
+        var valid = ValidateInitialOneTimeTarget(value, sourceValue);
 
         if (IsDetached)
         {
@@ -577,7 +577,7 @@ public sealed partial class BindingExpression
             return;
         }
 
-        PublishInitialOneTimeProposal(value, sourceValue, request, history, valid, ranDataErrorRule);
+        PublishInitialOneTimeProposal(value, sourceValue, request, history);
     }
 
     /// <summary>Captures the target history before initial application validation.</summary>
@@ -585,7 +585,7 @@ public sealed partial class BindingExpression
     /// <returns>The target identity, effective revision and previous value.</returns>
     private (DependencyProperty? Property, ulong Revision, object? Previous) CaptureInitialOneTimeHistory(bool staging)
     {
-        var property = !staging && ParentBinding.ValidationRules.Count > 0 ? TargetProperty : null;
+        var property = !staging && (ParentBinding.ValidationRules.Count > 0 || ParentBinding.ValidatesOnDataErrors) ? TargetProperty : null;
         var revision = CaptureValueRequestState().EffectiveRevision;
         return (property, revision, property is null ? null : Target.CaptureExpressionPublicationPrevious(property));
     }
@@ -593,15 +593,15 @@ public sealed partial class BindingExpression
     /// <summary>Runs the initial target rule with its lexical reentry state.</summary>
     /// <param name="value">The converted proposal.</param>
     /// <param name="sourceValue">The source snapshot.</param>
-    /// <returns>The rule result and data-error participation.</returns>
-    private (bool Valid, bool RanDataErrorRule) ValidateInitialOneTimeTarget(object? value, object? sourceValue)
+    /// <returns>Whether all applicable target validation accepted the proposal.</returns>
+    private bool ValidateInitialOneTimeTarget(object? value, object? sourceValue)
     {
         var previous = _validatingInitialOneTime;
         _validatingInitialOneTime = true;
         try
         {
-            var valid = ValidateTargetUpdatedRules(value, sourceValue, out var ranDataErrorRule);
-            return (valid, ranDataErrorRule);
+            return ValidateTargetUpdatedRules(value, sourceValue, out var ranDataErrorRule) &&
+                (ranDataErrorRule || ApplyImplicitDataErrorValidation());
         }
         finally
         {
@@ -614,15 +614,11 @@ public sealed partial class BindingExpression
     /// <param name="sourceValue">The original source snapshot.</param>
     /// <param name="request">The original value request.</param>
     /// <param name="history">The captured target history.</param>
-    /// <param name="valid">Whether the initial rule accepted the proposal.</param>
-    /// <param name="ranDataErrorRule">Whether a data-error rule participated.</param>
     private void PublishInitialOneTimeProposal(
         object? value,
         object? sourceValue,
         ulong request,
-        (DependencyProperty? Property, ulong Revision, object? Previous) history,
-        bool valid,
-        bool ranDataErrorRule)
+        (DependencyProperty? Property, ulong Revision, object? Previous) history)
     {
         if (_initialOneTimeProposal is { } proposal)
         {
@@ -648,12 +644,6 @@ public sealed partial class BindingExpression
         _hasTransferredTargetValue = true;
         _hasCompletedTargetTransfer = true;
         _isDirty = false;
-        if (!valid || ranDataErrorRule)
-        {
-            return;
-        }
-
-        _ = ApplyImplicitDataErrorValidation();
     }
 
     /// <summary>Retains a nested proposal without publishing it.</summary>
