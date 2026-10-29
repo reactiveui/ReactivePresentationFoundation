@@ -12,6 +12,7 @@
     "deferrable-content-bridge",
     "xaml-writer-root-context",
     "xaml-connection-id-parity",
+    "xaml-root-connection-parity",
     "xaml-member-error-state",
     "xaml-event-root-parity",
     "wpf-deferred-loader-state",
@@ -74,15 +75,6 @@
           "src/RPF.System.Xaml/XamlObjectWriter.Directives.cs"
         ],
         "tokenHash": "A894697981C9AC602D778D2E9A1E7818467112795A39B862A1C6D9BD39589EC5"
-      },
-      "xaml-root-connection-parity": {
-        "owner": "codex-linux-xamlroot-a116cf39bd2b4173b833390b68502405",
-        "expiresUtc": "2026-10-29T16:09:20.0915718\u002B00:00",
-        "scopes": [
-          "src/RPF.System.Xaml/XamlObjectWriter.Construction.cs",
-          "tests/RPF.Presentation.Tests/XamlRootConnectionParityTests.cs"
-        ],
-        "tokenHash": "D2060BEA73A5627F7B317383F54CAC12D024F0940DE0838C0F884A90D9143BAE"
       },
       "xaml-member-error-state": {
         "owner": "codex-xaml-member-20261029",
@@ -4168,6 +4160,13 @@
         "command": "checkpoint",
         "baseCommit": "b2d60bb120e3bc33932c51ba54171355fea16fd5",
         "validUntilUtc": "2026-10-29T16:09:20.0915718\u002B00:00"
+      },
+      "30ea3fc2f88d48d7a96771418a9cfb1b": {
+        "id": "xaml-root-connection-parity",
+        "owner": "codex-linux-xamlroot-a116cf39bd2b4173b833390b68502405",
+        "command": "release",
+        "baseCommit": "d841cb04bb3f2f29bec9246ce9e83cb3fe36de36",
+        "validUntilUtc": "2026-10-29T16:09:20.0915718\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -5995,7 +5994,7 @@
     {
       "id": "xaml-root-connection-parity",
       "priority": 2,
-      "status": "in-progress",
+      "status": "ready",
       "title": "Match root component connector initialization",
       "source": "Native System.Xaml invokes IComponentConnector.Connect(0, root) after root BeginInit and before its after-init callback; coordinate with the XAML connection ID and deferred BAML owners.",
       "dependsOn": [],
@@ -6008,14 +6007,7 @@
         "Verify native-backed TUnit writer and deferred BAML behavior locally on Windows and Linux net10.0 and net11.0 without GitHub Actions."
       ],
       "nextActions": "Claim the construction file before editing; coordinate with the active connection-ID and saved-root owners and preserve native custom-writer behavior.",
-      "claim": {
-        "owner": "codex-linux-xamlroot-a116cf39bd2b4173b833390b68502405",
-        "expiresUtc": "2026-10-29T16:09:20.0915718\u002B00:00",
-        "scopes": [
-          "src/RPF.System.Xaml/XamlObjectWriter.Construction.cs",
-          "tests/RPF.Presentation.Tests/XamlRootConnectionParityTests.cs"
-        ]
-      },
+      "claim": null,
       "lastCheckpoint": {
         "commit": "b2d60bb120e3bc33932c51ba54171355fea16fd5",
         "summary": "Connect root components after initialization and base URI assignment, preserving callback order and exception handling.",
