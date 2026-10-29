@@ -147,12 +147,12 @@
         "owner": "codex-inline-20261028-next"
       },
       "binding-source-transfer-dirty-phases": {
-        "commit": "fb9c06eaacd1d773ef0860f34b9ccb7f18757558",
-        "summary": "Ordinary dynamic visual binding now scopes source-notification getter reads as target transfers, matching the native dirty, reentry and final-publication cases tested.",
-        "tests": "Strict Release Presentation.Tests builds passed on Windows and Linux with 0 warnings/errors; net10/net11 exact notification TUnit fixture 106/106 and binding/current-value cohort 1110/1110 each on both platforms. The linked native WPF fixture passed 106/106 on Windows net10/net11. Mtpunittestmcp inspected Cobertura with repository-relative paths; coverage remains partial. Isolated pre-hook 3d772f7 snapshot and current RPF initial-notification traces are identical on net10/net11.",
-        "nextActions": "Fix pre-existing initial getter notification divergence: TwoWay Explicit ends nested and dirty rather than source and clean; PropertyChanged reads getter four times rather than native three, with an early target change. Implement missing BindingExpressionBase.Status and Binding TargetUpdated/SourceUpdated API surface against reflected WPF metadata and native behavior. Address PriorityBinding converter dirty/nested edits, getter exception and read-count mismatches, nested notifications, and notification during initial registration. Earlier strict oracle had 80 known differences; remeasure on current source. Native descriptor registration reentry leaks a listener while RPF cleans up; preserve resource safety and record this difference. Full WPF parity is incomplete.",
-        "recordedUtc": "2026-10-29T02:40:26.7293650\u002B00:00",
-        "owner": "codex-binding-callback-20261029"
+        "commit": "9996a82b675fc9532cf46baf657e830728234fa7",
+        "summary": "Match WPF ConvertBack DoNothing dirty retirement for direct updates, validation recovery and nested update with binding detachment; correct prior test expectation.",
+        "tests": "Exact shared native WPF dirty parity fixture 17/17 net10/net11; separate direct/recovered and nested WPF probes 1/1 each TFM. Windows strict Release build 0 warnings/errors and binding/current-value cohort 1130/1130 each TFM. Isolated Linux strict builds 0 warnings/errors; dirty fixture 17/17 and selected Binding and CurrentValue cohort 646/646 each TFM. Mtpunittestmcp inspected Cobertura; coverage remains partial.",
+        "nextActions": "Fix pre-existing initial getter notification divergence: TwoWay Explicit ends nested and dirty rather than source and clean; PropertyChanged reads getter four times rather than native three, with an early target change. Continue PriorityBinding converter dirty/nested edits, getter exception and read-count mismatches, nested notifications and notification during initial registration. Continue BindingExpression Status for MultiBinding, PriorityBinding, compiled and asynchronous binding plus missing Binding TargetUpdated/SourceUpdated API. Native descriptor registration reentry leaks a listener while RPF cleans up; preserve resource safety and document the difference. Full WPF parity remains incomplete.",
+        "recordedUtc": "2026-10-29T04:10:37.3568447\u002B00:00",
+        "owner": "codex-binding-donothing-cf33bf2a0b10"
       },
       "dependency-property-recovery-publication": {
         "commit": "3228b8fd8ea35544b2876f7a7be6e7152fc9081c",
@@ -1588,6 +1588,13 @@
         "command": "renew",
         "baseCommit": "5de9b17bccdcd0c7cd11a599bc6c3a2fa7226f25",
         "validUntilUtc": "2026-10-29T04:30:55.8196094\u002B00:00"
+      },
+      "800779adf4c2411f9b6947db8b4e4967": {
+        "id": "binding-source-transfer-dirty-phases",
+        "owner": "codex-binding-donothing-cf33bf2a0b10",
+        "command": "checkpoint",
+        "baseCommit": "9996a82b675fc9532cf46baf657e830728234fa7",
+        "validUntilUtc": "2026-10-29T04:36:10.6188871\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -2732,12 +2739,12 @@
         ]
       },
       "lastCheckpoint": {
-        "commit": "fb9c06eaacd1d773ef0860f34b9ccb7f18757558",
-        "summary": "Ordinary dynamic visual binding now scopes source-notification getter reads as target transfers, matching the native dirty, reentry and final-publication cases tested.",
-        "tests": "Strict Release Presentation.Tests builds passed on Windows and Linux with 0 warnings/errors; net10/net11 exact notification TUnit fixture 106/106 and binding/current-value cohort 1110/1110 each on both platforms. The linked native WPF fixture passed 106/106 on Windows net10/net11. Mtpunittestmcp inspected Cobertura with repository-relative paths; coverage remains partial. Isolated pre-hook 3d772f7 snapshot and current RPF initial-notification traces are identical on net10/net11.",
-        "nextActions": "Fix pre-existing initial getter notification divergence: TwoWay Explicit ends nested and dirty rather than source and clean; PropertyChanged reads getter four times rather than native three, with an early target change. Implement missing BindingExpressionBase.Status and Binding TargetUpdated/SourceUpdated API surface against reflected WPF metadata and native behavior. Address PriorityBinding converter dirty/nested edits, getter exception and read-count mismatches, nested notifications, and notification during initial registration. Earlier strict oracle had 80 known differences; remeasure on current source. Native descriptor registration reentry leaks a listener while RPF cleans up; preserve resource safety and record this difference. Full WPF parity is incomplete.",
-        "recordedUtc": "2026-10-29T02:40:26.7293650\u002B00:00",
-        "owner": "codex-binding-callback-20261029"
+        "commit": "9996a82b675fc9532cf46baf657e830728234fa7",
+        "summary": "Match WPF ConvertBack DoNothing dirty retirement for direct updates, validation recovery and nested update with binding detachment; correct prior test expectation.",
+        "tests": "Exact shared native WPF dirty parity fixture 17/17 net10/net11; separate direct/recovered and nested WPF probes 1/1 each TFM. Windows strict Release build 0 warnings/errors and binding/current-value cohort 1130/1130 each TFM. Isolated Linux strict builds 0 warnings/errors; dirty fixture 17/17 and selected Binding and CurrentValue cohort 646/646 each TFM. Mtpunittestmcp inspected Cobertura; coverage remains partial.",
+        "nextActions": "Fix pre-existing initial getter notification divergence: TwoWay Explicit ends nested and dirty rather than source and clean; PropertyChanged reads getter four times rather than native three, with an early target change. Continue PriorityBinding converter dirty/nested edits, getter exception and read-count mismatches, nested notifications and notification during initial registration. Continue BindingExpression Status for MultiBinding, PriorityBinding, compiled and asynchronous binding plus missing Binding TargetUpdated/SourceUpdated API. Native descriptor registration reentry leaks a listener while RPF cleans up; preserve resource safety and document the difference. Full WPF parity remains incomplete.",
+        "recordedUtc": "2026-10-29T04:10:37.3568447\u002B00:00",
+        "owner": "codex-binding-donothing-cf33bf2a0b10"
       }
     },
     {
