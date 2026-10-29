@@ -8432,6 +8432,27 @@
       }
     },
     {
+      "id": "xaml-root-service-lazy-cache",
+      "priority": 2,
+      "status": "ready",
+      "title": "Preserve the native XAML root service cache across writer reuse",
+      "source": "WPF ObjectWriterContext lazily caches the first observed root instance, and Clear retains that cache even when the live scope is replaced.",
+      "dependsOn": [],
+      "scopes": [
+        "src/RPF.System.Xaml/XamlObjectWriter.SavedContext.cs",
+        "src/RPF.System.Xaml/XamlObjectWriter.Construction.cs",
+        "src/RPF.System.Xaml/XamlObjectWriter.Nodes.cs",
+        "src/RPF.System.Xaml/XamlObjectWriter.cs",
+        "tests/RPF.Presentation.Tests/XamlRootServiceLazyCacheParity"
+      ],
+      "acceptanceCriteria": [
+        "Match the native lazy root-service cache across object creation, Clear, reentrant callbacks, repeated root streams and saved or explicitly supplied root contexts.",
+        "Cover the source-derived transitions and relevant existing writer and deferred BAML regressions with C# TUnit tests on Fedora net10.0 and net11.0."
+      ],
+      "nextActions": "Claim before edits; compare WPF RootInstance and ServiceProviderContext behavior, including first observation during initialization and Clear from BeginInit or GetObject. Preserve xaml-writer-root-context and xaml-getobject-declared-type handoffs. Record native WPF runtime and Native AOT as unverified unless actually tested.",
+      "claim": null
+    },
+    {
       "id": "xaml-writer-root-context",
       "priority": 2,
       "status": "ready",
