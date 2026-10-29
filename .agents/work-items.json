@@ -10,6 +10,7 @@
     "framework-language-api-metadata",
     "textblock-inline-parent-publication",
     "dependency-property-recovery-publication",
+    "uielement-isvisible-parity",
     "deferred-resource-dictionary-parity",
     "deferrable-content-bridge",
     "xaml-writer-root-context",
@@ -19,6 +20,7 @@
     "wpf-deferred-loader-state",
     "xaml-connection-state",
     "priority-binding-status-parity",
+    "keyboard-focused-readonly-parity",
     "textblock-inline-formatting",
     "queue-history-scan-optimization"
   ],
@@ -132,21 +134,6 @@
           "tests/RPF.Sdk.Tests/AgentWorkLegacyHistory"
         ],
         "tokenHash": "F33EF62EC6FC6932FDCEF927D4848DFF2498AACD0700968DD913BE2EC0C16944"
-      },
-      "keyboard-focused-readonly-parity": {
-        "owner": "codex-linux-keyboard-focused-20261029",
-        "expiresUtc": "2026-10-29T16:36:03.0180486\u002B00:00",
-        "scopes": [
-          "src/RPF.PresentationCore/UIElement.cs",
-          "src/RPF.PresentationCore/UIElement.IsVisible.cs",
-          "src/RPF.PresentationCore/UIElement.KeyboardFocusParity.cs",
-          "src/RPF.PresentationCore/ContentElement.Input.cs",
-          "src/RPF.PresentationCore/ContentElement.Routing.cs",
-          "src/RPF.PresentationCore/ContentElement.KeyboardFocusParity.cs",
-          "src/RPF.PresentationCore/Keyboard.cs",
-          "tests/RPF.Presentation.Tests/KeyboardFocusedParity"
-        ],
-        "tokenHash": "2307FD41A71BC99D2E6206470CCCD2C8B72A881E0D3B914BDE7FD7F003B01175"
       },
       "window-collection-typed-copy-parity": {
         "owner": "codex-linux-windowcopy-20261029",
@@ -4190,6 +4177,13 @@
         "command": "checkpoint",
         "baseCommit": "9a6da8c0628b71d6d13ba832545a2986ffb870e8",
         "validUntilUtc": "2026-10-29T16:36:03.0180486\u002B00:00"
+      },
+      "0d9a4980cbe246d7bb1b4e031ceabe67": {
+        "id": "keyboard-focused-readonly-parity",
+        "owner": "codex-linux-keyboard-focused-20261029",
+        "command": "release",
+        "baseCommit": "86797df49da322d4265875983899ccce71c11e8e",
+        "validUntilUtc": "2026-10-29T16:36:03.0180486\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -6153,7 +6147,7 @@
     {
       "id": "keyboard-focused-readonly-parity",
       "priority": 2,
-      "status": "in-progress",
+      "status": "ready",
       "title": "Match keyboard focused dependency property and notifications",
       "source": "WPF UIElement and ContentElement expose a shared read-only IsKeyboardFocused dependency property, identity-based getter and virtual-before-event notification; RPF has separate identities, writable UIElement storage and cached public getters.",
       "dependsOn": [],
@@ -6172,20 +6166,7 @@
         "Compare old/new focus and routed notification ordering with WPF source and add focused C# tests; run relevant Linux tests and record remaining source or platform limitations."
       ],
       "nextActions": "Claim before edits; coordinate shared dependency-property ownership, focus transaction ordering, content routed-event storage and cross-thread behavior.",
-      "claim": {
-        "owner": "codex-linux-keyboard-focused-20261029",
-        "expiresUtc": "2026-10-29T16:36:03.0180486\u002B00:00",
-        "scopes": [
-          "src/RPF.PresentationCore/UIElement.cs",
-          "src/RPF.PresentationCore/UIElement.IsVisible.cs",
-          "src/RPF.PresentationCore/UIElement.KeyboardFocusParity.cs",
-          "src/RPF.PresentationCore/ContentElement.Input.cs",
-          "src/RPF.PresentationCore/ContentElement.Routing.cs",
-          "src/RPF.PresentationCore/ContentElement.KeyboardFocusParity.cs",
-          "src/RPF.PresentationCore/Keyboard.cs",
-          "tests/RPF.Presentation.Tests/KeyboardFocusedParity"
-        ]
-      },
+      "claim": null,
       "lastCheckpoint": {
         "commit": "9a6da8c0628b71d6d13ba832545a2986ffb870e8",
         "summary": "Shared read-only IsKeyboardFocused dependency property, thread-local CLR getters, and hook/event notifications for UIElement and ContentElement; retain reentrant recovery.",
