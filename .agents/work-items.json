@@ -1,7 +1,6 @@
 {
   "version": 1,
   "nextReady": [
-    "trigger-collection-issealed-parity",
     "grid-definition-offset-parity",
     "dependency-property-metadata-validation-parity",
     "github-central-task-locking",
@@ -161,6 +160,15 @@
           "tests/RPF.Presentation.Tests/XamlRootConnectionParityTests.cs"
         ],
         "tokenHash": "61C850A2D4FA110FEC2FDAB2A1D1EDED29AC877128D00EAEBE25F31AF95C56B5"
+      },
+      "trigger-collection-issealed-parity": {
+        "owner": "codex-trigger-issealed-20261029",
+        "expiresUtc": "2026-10-29T17:37:02.1096446\u002B00:00",
+        "scopes": [
+          "src/RPF.PresentationFramework/TriggerCollection.cs",
+          "tests/RPF.Presentation.Tests/TriggerCollectionIsSealedParity"
+        ],
+        "tokenHash": "6024708A4A901952E18FA4C3979AAECB617B454A03AD6A8CAC6FAAAEB1DA8B43"
       }
     },
     "completed": {
@@ -4358,6 +4366,13 @@
         "command": "release",
         "baseCommit": "1b01a8c3d62177a8922b0716a3c0ff7710bd4447",
         "validUntilUtc": "2026-10-29T17:14:06.8688676\u002B00:00"
+      },
+      "741c01120ef9413bba3e656965c7369d": {
+        "id": "trigger-collection-issealed-parity",
+        "owner": "codex-trigger-issealed-20261029",
+        "command": "claim",
+        "baseCommit": "9fc9cbd5c75974331c36ced26856d82338bbd1c1",
+        "validUntilUtc": "2026-10-29T17:37:02.1096446\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -4409,7 +4424,7 @@
     {
       "id": "trigger-collection-issealed-parity",
       "priority": 1,
-      "status": "ready",
+      "status": "in-progress",
       "title": "Expose WPF TriggerCollection.IsSealed state",
       "source": "WPF TriggerCollection.IsSealed directly returns the collection sealed flag without a thread-access check.",
       "dependsOn": [],
@@ -4421,7 +4436,15 @@
         "Expose the public read-only boolean IsSealed API using the existing collection sealing state, matching WPF cross-thread getter behavior.",
         "Add C# API and behavior tests covering style and template sealing, lazy creation and sequential foreign-thread reads; run relevant strict Linux builds and tests."
       ],
-      "nextActions": "Claim before editing; validate WPF source behavior and test evidence."
+      "nextActions": "Claim before editing; validate WPF source behavior and test evidence.",
+      "claim": {
+        "owner": "codex-trigger-issealed-20261029",
+        "expiresUtc": "2026-10-29T17:37:02.1096446\u002B00:00",
+        "scopes": [
+          "src/RPF.PresentationFramework/TriggerCollection.cs",
+          "tests/RPF.Presentation.Tests/TriggerCollectionIsSealedParity"
+        ]
+      }
     },
     {
       "id": "framework-selector-nullability-parity",
