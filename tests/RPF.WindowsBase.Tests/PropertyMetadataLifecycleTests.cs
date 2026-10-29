@@ -31,12 +31,13 @@ public sealed class PropertyMetadataLifecycleTests
     }
 
     /// <summary>Both extension failures and invalid defaults leave the inherited lookup and owner slot intact.</summary>
+    /// <returns>The asynchronous assertions.</returns>
     [Test]
-    public void FailedMetadataDoesNotPublishOrInvalidateCachedDefaults()
+    public async Task FailedMetadataDoesNotPublishOrInvalidateCachedDefaults()
     {
         var property = DependencyProperty.Register("FailureAtomicity", typeof(int), typeof(Owner), new(1), static value => value is int number && number > 0);
         var original = property.GetMetadata(typeof(DerivedOwner));
-        Reject<InvalidOperationException>(() => property.OverrideMetadata(typeof(DerivedOwner), property.DefaultMetadata));
+        await Assert.That(() => property.OverrideMetadata(typeof(DerivedOwner), property.DefaultMetadata)).Throws<ArgumentException>();
         Reject<InvalidOperationException>(() => property.OverrideMetadata(typeof(DerivedOwner), new FailingMergeMetadata()));
         Require(ReferenceEquals(property.GetMetadata(typeof(DerivedOwner)), original));
         Reject<InvalidOperationException>(() => property.OverrideMetadata(typeof(DerivedOwner), new FailingMetadata()));

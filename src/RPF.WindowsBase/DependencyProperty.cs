@@ -609,7 +609,10 @@ public sealed partial class DependencyProperty
     {
         ArgumentNullException.ThrowIfNull(forType);
         ArgumentNullException.ThrowIfNull(typeMetadata);
-        typeMetadata.CheckSealed();
+        if (typeMetadata.IsMetadataSealed)
+        {
+            throw new ArgumentException("Metadata is already associated with a type and property. A new one must be created.");
+        }
 
         if (!typeof(DependencyObject).IsAssignableFrom(forType))
         {

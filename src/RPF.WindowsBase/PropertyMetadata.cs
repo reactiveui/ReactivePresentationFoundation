@@ -105,6 +105,9 @@ public class PropertyMetadata
     /// <summary>Gets the immutable prototype only for an actual per-owner factory default.</summary>
     internal Freezable? FactoryDefaultPrototype => _hasFreezableDefault ? (Freezable)_defaultValue! : null;
 
+    /// <summary>Gets whether this metadata has already been applied to a property.</summary>
+    internal bool IsMetadataSealed => IsSealed;
+
     /// <summary>Gets whether this metadata has been applied and made immutable.</summary>
     protected bool IsSealed { get; private set; }
 
