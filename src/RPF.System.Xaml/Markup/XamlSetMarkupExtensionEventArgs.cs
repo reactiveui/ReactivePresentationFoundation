@@ -50,6 +50,6 @@ public class XamlSetMarkupExtensionEventArgs : XamlSetValueEventArgs
         }
 
         CurrentType = baseType;
-        baseType.Invoker.SetMarkupExtensionHandler?.Invoke(TargetObject, this);
+        baseType.SetMarkupExtensionHandler?.Invoke(TargetObject, this);
     }
 }

@@ -76,6 +76,6 @@ public class XamlSetTypeConverterEventArgs : XamlSetValueEventArgs
         }
 
         CurrentType = baseType;
-        baseType.Invoker.SetTypeConverterHandler?.Invoke(TargetObject, this);
+        baseType.SetTypeConverterHandler?.Invoke(TargetObject, this);
     }
 }
