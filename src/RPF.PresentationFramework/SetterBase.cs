@@ -7,15 +7,19 @@
 namespace System.Windows;
 
 /// <summary>Provides the immutable lifecycle shared by style setters.</summary>
+[Localizability(LocalizationCategory.Ignore)]
 public abstract class SetterBase : IStyleSealable
 {
+    /// <summary>Stores whether the setter has been sealed.</summary>
+    private bool _sealed;
+
     /// <summary>Initializes a new instance of the <see cref="SetterBase"/> class.</summary>
     internal SetterBase()
     {
     }
 
     /// <summary>Gets whether this setter is immutable.</summary>
-    public bool IsSealed { get; private set; }
+    public bool IsSealed => _sealed;
 
     /// <summary>Validates the supported setter before setting its immutable state.</summary>
     internal abstract void ValidateSeal();
@@ -23,18 +27,18 @@ public abstract class SetterBase : IStyleSealable
     /// <summary>Rejects changes after the setter becomes sealed.</summary>
     protected void CheckSealed()
     {
-        if (!IsSealed)
+        if (!_sealed)
         {
             return;
         }
 
-        throw new InvalidOperationException("A sealed setter cannot be changed.");
+        throw new InvalidOperationException("After a 'SetterBase' is in use (sealed), it cannot be modified.");
     }
 
     /// <inheritdoc/>
     void IStyleSealable.Seal(StyleSealContext context)
     {
         ValidateSeal();
-        IsSealed = true;
+        _sealed = true;
     }
 }
