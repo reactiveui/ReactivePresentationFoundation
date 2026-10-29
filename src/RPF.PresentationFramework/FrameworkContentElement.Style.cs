@@ -294,11 +294,22 @@ public partial class FrameworkContentElement
     {
         if (!found || selected is null)
         {
-            ClearStyleValue(StyleProperty);
+            ClearExistingImplicitContentStyle();
         }
         else if (!ReferenceEquals(ReadExplicitContentStyle(), selected) || ReadStoredStyleValueSource(StyleProperty) != BaseValueSourceInternal.ImplicitReference)
         {
             SetStyleValue(StyleProperty, selected, BaseValueSourceInternal.ImplicitReference);
         }
+    }
+
+    /// <summary>Removes an existing implicit style without manufacturing a write for an absent layer.</summary>
+    private void ClearExistingImplicitContentStyle()
+    {
+        if (ReadStoredStyleValueSource(StyleProperty) == BaseValueSourceInternal.Unknown)
+        {
+            return;
+        }
+
+        ClearStyleValue(StyleProperty);
     }
 }

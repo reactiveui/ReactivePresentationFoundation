@@ -1275,20 +1275,6 @@ public partial class FrameworkElement : UIElement
         style?.CollectValues(GetType(), _styleTraversal, _styleSetterValues, _themeStyleProperties);
     }
 
-    /// <summary>Publishes actual implicit styles without manufacturing an assignment for a miss or null entry.</summary>
-    /// <param name="style">The selected style.</param>
-    /// <param name="styleIsLocal">Whether an explicit local assignment owns the public style.</param>
-    private void PublishSelectedStyle(Style? style, bool styleIsLocal)
-    {
-        if (!styleIsLocal && style is null)
-        {
-            ClearStyleValue(StyleProperty);
-            return;
-        }
-
-        SetStyleValue(StyleProperty, style, styleIsLocal ? BaseValueSourceInternal.Style : BaseValueSourceInternal.ImplicitReference);
-    }
-
     /// <summary>Updates one style precedence layer and restores inactive values.</summary>
     /// <param name="values">The selected values.</param>
     /// <param name="applied">The previous property identities.</param>

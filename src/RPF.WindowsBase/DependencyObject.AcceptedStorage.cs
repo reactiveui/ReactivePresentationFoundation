@@ -39,6 +39,7 @@ public partial class DependencyObject
                 UpdateCloneEntry(property);
                 AcceptInheritedPublicationState(property, phase);
                 phase.InheritedSourceChanged = phase.ResolvedSource is { } source && source.Source != phase.PreviousBaseSource && property.GetMetadata(GetType()).IsInherited;
+                phase.FrameworkCoercion?.RecordAcceptance();
                 break;
             }
         }

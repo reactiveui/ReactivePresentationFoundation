@@ -9,6 +9,25 @@ public partial class FrameworkElement
     /// <summary>Retains rejected literal setters until their actual sealed definition or value changes.</summary>
     private Dictionary<DependencyProperty, RejectedStyleSetter>? _rejectedStyleSetters;
 
+    /// <summary>Publishes actual implicit styles without manufacturing an assignment for a miss or null entry.</summary>
+    /// <param name="style">The selected style.</param>
+    /// <param name="styleIsLocal">Whether an explicit local assignment owns the public style.</param>
+    private void PublishSelectedStyle(Style? style, bool styleIsLocal)
+    {
+        if (styleIsLocal || style is not null)
+        {
+            SetStyleValue(StyleProperty, style, styleIsLocal ? BaseValueSourceInternal.Style : BaseValueSourceInternal.ImplicitReference);
+            return;
+        }
+
+        if (ReadStoredStyleValueSource(StyleProperty) == BaseValueSourceInternal.Unknown)
+        {
+            return;
+        }
+
+        ClearStyleValue(StyleProperty);
+    }
+
     /// <summary>Applies a native style setter without retrying a previously rejected unchanged definition during unrelated resource refresh.</summary>
     /// <param name="property">The property identity.</param>
     /// <param name="value">The selected definition value.</param>

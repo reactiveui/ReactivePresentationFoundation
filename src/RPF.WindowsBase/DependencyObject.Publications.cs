@@ -390,7 +390,7 @@ public partial class DependencyObject
     /// <param name="guardParentContext">Whether this is a parent-dependent publication.</param>
     /// <param name="context">The reserved inherited context.</param>
     /// <param name="currentValue">The optional exact current-value reservation.</param>
-    /// <param name="phase">The optional exact animation authority, owned by its caller.</param>
+    /// <param name="phase">The optional exact publication authority, owned by its caller.</param>
     private void InitializeStorage(
         DependencyProperty property,
         Expression? expression = null,
@@ -401,6 +401,26 @@ public partial class DependencyObject
         ValuePublicationPhase? phase = null)
     {
         VerifyMutationAccess();
+        InitializeStorageCore(property, expression, request, guardParentContext, context, currentValue, phase);
+    }
+
+    /// <summary>Initializes storage after its private caller has verified its exact mutation authority.</summary>
+    /// <param name="property">The property identity.</param>
+    /// <param name="expression">The optional expression initialization owner.</param>
+    /// <param name="request">The captured expression request.</param>
+    /// <param name="guardParentContext">Whether this is a parent-dependent publication.</param>
+    /// <param name="context">The reserved inherited context.</param>
+    /// <param name="currentValue">The optional exact current-value reservation.</param>
+    /// <param name="phase">The exact caller-owned publication authority.</param>
+    private void InitializeStorageCore(
+        DependencyProperty property,
+        Expression? expression = null,
+        ulong request = 0,
+        bool guardParentContext = false,
+        InheritedValueContext context = default,
+        CurrentValueRequest? currentValue = null,
+        ValuePublicationPhase? phase = null)
+    {
         if (HasInitializedCurrentStorage(property))
         {
             return;
@@ -705,6 +725,9 @@ public partial class DependencyObject
         /// <summary>Gets or sets the separately admitted generic mutation.</summary>
         internal EffectiveValueCandidate? Candidate { get; set; }
 
+        /// <summary>Gets or sets the explicit framework capability, never inferred by public mutation or initialization.</summary>
+        internal FrameworkCoercionAdmission? FrameworkCoercion { get; set; }
+
         /// <summary>Gets or sets whether generic coercion preparation may complete after nested acceptance.</summary>
         internal bool IsPreparingCandidate { get; set; }
 
@@ -792,6 +815,7 @@ public partial class DependencyObject
             Property = null;
             Previous = null;
             PublishedReference = null;
+            FrameworkCoercion = null;
             AnimationIdentity = null;
             AnimationOutput = null;
             InheritedPropagation = null;

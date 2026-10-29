@@ -129,6 +129,11 @@ public partial class DependencyObject
             return true;
         }
 
+        if (older.FrameworkCoercion is not null)
+        {
+            return false;
+        }
+
         if (PreservesPendingLocalSource(older, priority))
         {
             return true;
@@ -169,9 +174,23 @@ public partial class DependencyObject
     /// <param name="recoerce">Whether an accepted physical reference supplies the base.</param>
     /// <param name="validate">Whether this admitted current proposal still needs validation.</param>
     /// <param name="invalidate">Whether refresh consumes the previously selected current input.</param>
-    private void SetAdmittedValue(DependencyProperty property, object? value, bool current, bool recoerce = false, bool validate = false, bool invalidate = false)
+    /// <param name="admittedPhase">The optional explicitly admitted framework operation.</param>
+    private void SetAdmittedValue(
+        DependencyProperty property,
+        object? value,
+        bool current,
+        bool recoerce = false,
+        bool validate = false,
+        bool invalidate = false,
+        ValuePublicationPhase? admittedPhase = null)
     {
-        using var phase = BeginValuePublication(property);
+        using var ownedPhase = BeginOwnedValuePublication(property, admittedPhase);
+        var phase = admittedPhase ?? ownedPhase!;
+        if (!CanUseAdmittedPublication(property, admittedPhase))
+        {
+            return;
+        }
+
         var candidate = new EffectiveValueCandidate(current, value)
         {
             BaseReference = recoerce ? ReadCurrentValueModifier(property)?.Coerced?.BaseReference : null,
@@ -835,11 +854,19 @@ public partial class DependencyObject
         return HasLayerValue(_styleValues, property) ? CurrentValueOrigin.Style : CurrentValueOrigin.Unknown;
     }
 
+    /// <summary>Checks an explicitly supplied framework phase before preparing its candidate.</summary>
+    /// <param name="property">The exact property.</param>
+    /// <param name="phase">The optional explicitly admitted phase.</param>
+    /// <returns>Whether ordinary admission or the existing framework operation may prepare.</returns>
+    private bool CanUseAdmittedPublication(DependencyProperty property, ValuePublicationPhase? phase) =>
+        phase is null || CanContinuePublication(property, phase);
+
     /// <summary>Checks lexical authority independently of admission-time mutability.</summary>
     /// <param name="property">The target property.</param>
     /// <param name="phase">The live publication authority.</param>
     /// <returns>Whether the live admitted operation may continue.</returns>
     private bool CanContinuePublication(DependencyProperty property, ValuePublicationPhase? phase) =>
+        phase?.FrameworkCoercion?.IsCurrent(this, property) != false &&
         (!IsSealed || phase?.Candidate?.AllowsFrozenCompletion == true) && phase?.IsCurrent(this, property) != false;
 
     /// <summary>Creates unpublished copy-on-write storage when an admitted operation completes after freezing.</summary>

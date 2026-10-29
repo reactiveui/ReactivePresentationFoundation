@@ -34,6 +34,25 @@ public sealed partial class DependencyProperty
         return null;
     }
 
+    /// <summary>Checks exact registered ownership, including AddOwner, without class initialization or metadata callbacks.</summary>
+    /// <param name="ownerType">The actual already constructed owner type.</param>
+    /// <returns>Whether this identity is registered on the owner or one of its bases.</returns>
+    internal bool IsRegisteredOwner(Type ownerType)
+    {
+        lock (RegistrationGate)
+        {
+            for (var type = ownerType; type is not null; type = type.BaseType)
+            {
+                if (PropertiesByName.TryGetValue((type, Name), out var property) && ReferenceEquals(property, this))
+                {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
     /// <summary>Rejects duplicate registrations before executing metadata callbacks.</summary>
     /// <param name="name">The property name.</param>
     /// <param name="ownerType">The exact registering owner.</param>
