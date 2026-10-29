@@ -379,6 +379,14 @@
         "nextActions": "Validate against native WPF runtime and deferred BAML on Windows; complete remaining native-backed acceptance checks and reconcile xaml-member-error-state.",
         "recordedUtc": "2026-10-29T12:48:03.7243218\u002B00:00",
         "owner": "codex-linux-xamlroot-a116cf39bd2b4173b833390b68502405"
+      },
+      "keyboard-focused-readonly-parity": {
+        "commit": "9a6da8c0628b71d6d13ba832545a2986ffb870e8",
+        "summary": "Shared read-only IsKeyboardFocused dependency property, thread-local CLR getters, and hook/event notifications for UIElement and ContentElement; retain reentrant recovery.",
+        "tests": "Linux Release net10.0 RPF.Presentation.Tests build: 0 warnings, 0 errors; 46 focus cases and 21 KeyboardReentrancy cases passed. Built and tested on bf72f8007e0325d22d276cf710f6a2b97fac4176 with claimed edits; upstream non-overlapping commits were applied in published parent 936f6a2bdd4e321465d4c42b6a576d4b07da57d4. Native WPF was not run.",
+        "nextActions": "Match WPF KeyboardDevice ordering: publish both old and new focus properties before routed Lost/Got notifications while preserving RPF reentrant recovery; review detached focus eligibility, focus-within and content shared-event-store semantics against WPF and add regression tests.",
+        "recordedUtc": "2026-10-29T12:59:31.6854534\u002B00:00",
+        "owner": "codex-linux-keyboard-focused-20261029"
       }
     },
     "operations": {
@@ -4175,6 +4183,13 @@
         "command": "release",
         "baseCommit": "c94ea370f42f4f7dfe1ec95d725d749dae32bbc5",
         "validUntilUtc": "2026-10-29T16:46:24.1528476\u002B00:00"
+      },
+      "7782f3743b464ce6b557a2b6341e26ac": {
+        "id": "keyboard-focused-readonly-parity",
+        "owner": "codex-linux-keyboard-focused-20261029",
+        "command": "checkpoint",
+        "baseCommit": "9a6da8c0628b71d6d13ba832545a2986ffb870e8",
+        "validUntilUtc": "2026-10-29T16:36:03.0180486\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -6170,6 +6185,14 @@
           "src/RPF.PresentationCore/Keyboard.cs",
           "tests/RPF.Presentation.Tests/KeyboardFocusedParity"
         ]
+      },
+      "lastCheckpoint": {
+        "commit": "9a6da8c0628b71d6d13ba832545a2986ffb870e8",
+        "summary": "Shared read-only IsKeyboardFocused dependency property, thread-local CLR getters, and hook/event notifications for UIElement and ContentElement; retain reentrant recovery.",
+        "tests": "Linux Release net10.0 RPF.Presentation.Tests build: 0 warnings, 0 errors; 46 focus cases and 21 KeyboardReentrancy cases passed. Built and tested on bf72f8007e0325d22d276cf710f6a2b97fac4176 with claimed edits; upstream non-overlapping commits were applied in published parent 936f6a2bdd4e321465d4c42b6a576d4b07da57d4. Native WPF was not run.",
+        "nextActions": "Match WPF KeyboardDevice ordering: publish both old and new focus properties before routed Lost/Got notifications while preserving RPF reentrant recovery; review detached focus eligibility, focus-within and content shared-event-store semantics against WPF and add regression tests.",
+        "recordedUtc": "2026-10-29T12:59:31.6854534\u002B00:00",
+        "owner": "codex-linux-keyboard-focused-20261029"
       }
     }
   ]
