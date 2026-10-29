@@ -167,7 +167,13 @@ public sealed partial class BindingExpression : BindingExpressionBase
         var defaultMode = metadata?.BindsTwoWayByDefault == true ? BindingMode.TwoWay : BindingMode.OneWay;
         _mode = binding.Mode == BindingMode.Default ? defaultMode : binding.Mode;
         _trigger = binding.UpdateSourceTrigger == UpdateSourceTrigger.Default ? metadata?.DefaultUpdateSourceTrigger ?? UpdateSourceTrigger.PropertyChanged : binding.UpdateSourceTrigger;
-        _source = new(target, binding, SourceChanged, true, WritesSource);
+        _source = new(
+            target,
+            binding,
+            SourceChanged,
+            true,
+            WritesSource,
+            priorityOwner is null && IsDynamicBinding ? ExchangeNotificationTransfer : null);
     }
 
     /// <summary>Gets the binding definition for this single-source expression.</summary>
@@ -406,8 +412,19 @@ public sealed partial class BindingExpression : BindingExpressionBase
     /// <param name="value">The accepted target value.</param>
     internal void AcceptTargetMutation(object? value)
     {
-        if (IsDetached || _transferringTarget || !IsPriorityActive)
+        if (IsDetached || !IsPriorityActive)
         {
+            return;
+        }
+
+        if (_transferringTarget)
+        {
+            if (_source.IsReadingSourceNotification)
+            {
+                _lastTransferredTargetValue = value;
+                _hasTransferredTargetValue = true;
+            }
+
             return;
         }
 
@@ -611,6 +628,22 @@ public sealed partial class BindingExpression : BindingExpressionBase
         {
             return new AggregateException(registrationFailure, cleanupFailure);
         }
+    }
+
+    /// <summary>Scopes notification source reads without creating a source-write or nested-update transaction.</summary>
+    /// <param name="transferring">The requested source-to-target transfer state.</param>
+    /// <param name="failed">Whether the notification getter failed before target transfer.</param>
+    /// <returns>The previous state to restore after the observer finishes reading.</returns>
+    private bool ExchangeNotificationTransfer(bool transferring, bool failed)
+    {
+        var previous = _transferringTarget;
+        _transferringTarget = transferring;
+        if (failed)
+        {
+            _isDirty = false;
+        }
+
+        return previous;
     }
 
     /// <summary>Starts an ordinary observer only after attachment, then refreshes subsequent requests.</summary>

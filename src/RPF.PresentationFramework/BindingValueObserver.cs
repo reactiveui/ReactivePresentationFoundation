@@ -15,6 +15,9 @@ internal sealed partial class BindingValueObserver : IDisposable
     /// <summary>Stores the changed value.</summary>
     private readonly Action _changed;
 
+    /// <summary>Scopes source notification reads for an owning single-source expression.</summary>
+    private readonly Func<bool, bool, bool>? _sourceChangeTransfer;
+
     /// <summary>Stores the subscriptions value.</summary>
     private readonly IDisposable?[] _notificationSubscriptions;
 
@@ -84,10 +87,18 @@ internal sealed partial class BindingValueObserver : IDisposable
     /// <param name="changed">The change callback.</param>
     /// <param name="deferInitialization">Whether the owner will initialize after retaining the observer.</param>
     /// <param name="writesSource">Whether the effective binding mode writes source values.</param>
-    internal BindingValueObserver(FrameworkElement target, Binding binding, Action changed, bool deferInitialization = false, bool writesSource = false)
+    /// <param name="sourceChangeTransfer">The optional transfer-state exchange around notification source reads.</param>
+    internal BindingValueObserver(
+        FrameworkElement target,
+        Binding binding,
+        Action changed,
+        bool deferInitialization = false,
+        bool writesSource = false,
+        Func<bool, bool, bool>? sourceChangeTransfer = null)
         : this(target, binding, changed, binding.Path.Path)
     {
         _writesSource = writesSource;
+        _sourceChangeTransfer = sourceChangeTransfer;
         if (deferInitialization)
         {
             return;
@@ -153,6 +164,9 @@ internal sealed partial class BindingValueObserver : IDisposable
 
     /// <summary>Gets the resolved source value.</summary>
     internal object? Value { get; private set; }
+
+    /// <summary>Gets whether application code is running within a source notification read.</summary>
+    internal bool IsReadingSourceNotification { get; private set; }
 
     /// <summary>Gets the root source identity.</summary>
     internal object? Root { get; private set; }
@@ -576,7 +590,24 @@ internal sealed partial class BindingValueObserver : IDisposable
         }
 
         var relativeRevision = _relativeContext?.Revision;
-        Refresh();
+        var previousRead = IsReadingSourceNotification;
+        IsReadingSourceNotification = _sourceChangeTransfer is not null;
+        var previousTransfer = _sourceChangeTransfer?.Invoke(true, false);
+        var failed = true;
+        try
+        {
+            Refresh();
+            failed = false;
+        }
+        finally
+        {
+            IsReadingSourceNotification = previousRead;
+            if (previousTransfer is { } previous)
+            {
+                _ = _sourceChangeTransfer!(previous, failed);
+            }
+        }
+
         if (_disposed || _relativeContext?.Revision != relativeRevision)
         {
             return;
