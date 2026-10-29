@@ -37,6 +37,7 @@
     "xaml-supplied-base-uri-tests",
     "contentelement-enabled-core-phase",
     "enabled-parent-descendant-propagation",
+    "textblock-content-host-parity",
     "textblock-inline-formatting",
     "queue-history-scan-optimization"
   ],
@@ -130,16 +131,6 @@
           "src/RPF.PresentationFramework/ResourceDictionary.Deferred.cs"
         ],
         "tokenHash": "10BF561352E9B52AAB01089F0CB03028568034202555D3F03463B7C8AB78BBBA"
-      },
-      "textblock-content-host-parity": {
-        "owner": "codex-textblock-contenthost-b7066d706c834d6e8d6641416092e6b6",
-        "expiresUtc": "2026-10-29T20:35:23.0853797\u002B00:00",
-        "scopes": [
-          "src/RPF.PresentationFramework/TextBlock.cs",
-          "src/RPF.PresentationFramework/TextBlock.ContentHost",
-          "tests/RPF.Presentation.Tests/TextBlockContentHostParity"
-        ],
-        "tokenHash": "A19E3401C0EB0068D93E5C0B69FA037EDA6AE64BBB12F5A63DF2060F6722F455"
       }
     },
     "completed": {
@@ -5471,6 +5462,13 @@
         "command": "claim",
         "baseCommit": "f4b2980169b9e8c505e6e40f5df37d2f0851a911",
         "validUntilUtc": "2026-10-29T20:35:23.0853797\u002B00:00"
+      },
+      "aa94cdcb60674fea8586e1a7706e1294": {
+        "id": "textblock-content-host-parity",
+        "owner": "codex-textblock-contenthost-b7066d706c834d6e8d6641416092e6b6",
+        "command": "release",
+        "baseCommit": "98fd6d767cdd6547cf2e30497e491e654757ab63",
+        "validUntilUtc": "2026-10-29T20:35:23.0853797\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -5646,7 +5644,7 @@
     {
       "id": "textblock-content-host-parity",
       "priority": 3,
-      "status": "in-progress",
+      "status": "ready",
       "title": "Implement WPF TextBlock IContentHost",
       "source": "WPF TextBlock implements IContentHost for hosted element enumeration, hit testing, rectangle lookup and child size notification.",
       "dependsOn": [
@@ -5662,15 +5660,7 @@
         "Add focused C# tests for valid, invalid, empty, nested and reentrant content; run Linux validation."
       ],
       "nextActions": "After the interface is complete, review WPF TextBlock and RPF layout internals; expand inactive scopes if additional files are necessary before claiming.",
-      "claim": {
-        "owner": "codex-textblock-contenthost-b7066d706c834d6e8d6641416092e6b6",
-        "expiresUtc": "2026-10-29T20:35:23.0853797\u002B00:00",
-        "scopes": [
-          "src/RPF.PresentationFramework/TextBlock.cs",
-          "src/RPF.PresentationFramework/TextBlock.ContentHost",
-          "tests/RPF.Presentation.Tests/TextBlockContentHostParity"
-        ]
-      }
+      "claim": null
     },
     {
       "id": "item-container-template-parity",
