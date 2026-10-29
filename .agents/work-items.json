@@ -1,7 +1,6 @@
 {
   "version": 1,
   "nextReady": [
-    "setterbase-contract-parity",
     "routed-command-event-args-parity",
     "trigger-collection-mutation-parity",
     "animation-timeline-identity-base-parity",
@@ -169,6 +168,15 @@
           "tests/RPF.Presentation.Tests/DataObjectTextParityTests.cs"
         ],
         "tokenHash": "86A770AC21BC1286F2912EE698A473EE1376217A6E5384BA23E53A19093FE121"
+      },
+      "setterbase-contract-parity": {
+        "owner": "codex-setterbase-contract-20261029",
+        "expiresUtc": "2026-10-29T19:43:11.3294538\u002B00:00",
+        "scopes": [
+          "src/RPF.PresentationFramework/SetterBase.cs",
+          "tests/RPF.Presentation.Tests/SetterBaseContractParity"
+        ],
+        "tokenHash": "C27FF6E2202890A070FC4686E2DE9DFD7177946E394F0894A99E433CAE491E99"
       }
     },
     "completed": {
@@ -5221,6 +5229,13 @@
         "command": "claim",
         "baseCommit": "b7003a42cdba3b4e1d04bc884a728f1c812857cd",
         "validUntilUtc": "2026-10-29T19:41:58.9290493\u002B00:00"
+      },
+      "30982fe9c9ee42c3a6917c3e17b6279a": {
+        "id": "setterbase-contract-parity",
+        "owner": "codex-setterbase-contract-20261029",
+        "command": "claim",
+        "baseCommit": "97a3c542b4809cce6e9456c69fc9f25ff86b6110",
+        "validUntilUtc": "2026-10-29T19:43:11.3294538\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -5272,7 +5287,7 @@
     {
       "id": "setterbase-contract-parity",
       "priority": 1,
-      "status": "ready",
+      "status": "in-progress",
       "title": "Match WPF SetterBase sealing contract",
       "source": "WPF SetterBase has Localizability Ignore, a getter-only IsSealed, and a canonical sealed-state diagnostic.",
       "dependsOn": [],
@@ -5284,7 +5299,15 @@
         "Match WPF setter metadata, sealing state and sealed-mutation diagnostic while preserving validation and resource invalidation behavior.",
         "Add C# reflection and sealing tests, including failed sealing and valid mutations after sealing; run strict Linux builds and focused tests."
       ],
-      "nextActions": "Claim before edits; compare WPF source and record exact tests and remaining integration limitations."
+      "nextActions": "Claim before edits; compare WPF source and record exact tests and remaining integration limitations.",
+      "claim": {
+        "owner": "codex-setterbase-contract-20261029",
+        "expiresUtc": "2026-10-29T19:43:11.3294538\u002B00:00",
+        "scopes": [
+          "src/RPF.PresentationFramework/SetterBase.cs",
+          "tests/RPF.Presentation.Tests/SetterBaseContractParity"
+        ]
+      }
     },
     {
       "id": "setter-xaml-null-property-expectation-parity",
