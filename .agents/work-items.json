@@ -132,6 +132,14 @@
           "tests/RPF.Presentation.Tests/InputBindingCollectionLifecycleParity"
         ],
         "tokenHash": "0C2EB08C70EDC07D5080F937CDEFA4C7391D9F981DB8C0BC1F1827929D402B5D"
+      },
+      "deferred-inflation-lifecycle": {
+        "owner": "codex-deferred-inflation-8c2379e82f794e77a11c89e9c83ca529",
+        "expiresUtc": "2026-10-29T20:09:37.3409282\u002B00:00",
+        "scopes": [
+          "src/RPF.PresentationFramework/ResourceDictionary.Deferred.cs"
+        ],
+        "tokenHash": "10BF561352E9B52AAB01089F0CB03028568034202555D3F03463B7C8AB78BBBA"
       }
     },
     "completed": {
@@ -5435,6 +5443,13 @@
         "command": "claim",
         "baseCommit": "d56fd725335f4750252571fd231b8fc5eaa31b70",
         "validUntilUtc": "2026-10-29T20:06:55.5180978\u002B00:00"
+      },
+      "88495809b9ae4745a569c6c0b78ffe7d": {
+        "id": "deferred-inflation-lifecycle",
+        "owner": "codex-deferred-inflation-8c2379e82f794e77a11c89e9c83ca529",
+        "command": "claim",
+        "baseCommit": "2cfe8226024eff0e9ce761c30b44e1ba10167ac9",
+        "validUntilUtc": "2026-10-29T20:09:37.3409282\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -8634,7 +8649,7 @@
     {
       "id": "deferred-inflation-lifecycle",
       "priority": 2,
-      "status": "ready",
+      "status": "in-progress",
       "title": "Preserve deferred reader lifetime after shared inflation",
       "source": "WPF closes the deferred reader only after the last cacheable resource is successfully realized and prepared.",
       "dependsOn": [],
@@ -8646,7 +8661,13 @@
         "Verify callback behavior with the coordinated deferred content integration tests, including failures and nonshared values."
       ],
       "nextActions": "Claim before editing and coordinate with the deferrable content dictionary integration owner.",
-      "claim": null
+      "claim": {
+        "owner": "codex-deferred-inflation-8c2379e82f794e77a11c89e9c83ca529",
+        "expiresUtc": "2026-10-29T20:09:37.3409282\u002B00:00",
+        "scopes": [
+          "src/RPF.PresentationFramework/ResourceDictionary.Deferred.cs"
+        ]
+      }
     }
   ]
 }
