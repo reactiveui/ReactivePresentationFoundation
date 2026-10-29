@@ -119,6 +119,14 @@
         "nextActions": "Characterize and fix PriorityBinding converter-time dirty and nested-edit behavior, source-getter notification timing, and combined initial getter/converter reentry against native WPF; investigate TargetUpdated ordering and broader source-transfer cases. The PriorityBinding and observer files require a separate claimed scope. Do not claim full WPF parity.",
         "recordedUtc": "2026-10-29T01:24:54.1922216\u002B00:00",
         "owner": "codex-binding-source-20261029"
+      },
+      "dependency-property-recovery-publication": {
+        "commit": "4e3defdc3fc31637c313e8f8b95f763b96e6ccef",
+        "summary": "Implement deferred local enumeration and internal local-read recovery support with native-backed TUnit coverage.",
+        "tests": "Standalone owned-source snapshot: Windows and Fedora net10/net11 full WindowsBase 1134 passed each; additional inheritance/style selection 22 passed each after native-verified expectation correction. Native WPF deferred mutation 26 passed per Windows TFM and inheritance/style 13 passed per TFM. Archive builds emitted MinVer warnings because Git metadata was absent; Linux logs and Windows logs under C:/Users/chris/.codex/rpf-dp-standalone-*.log and rpf-dp-inheritance-corrected-*.log. Mtpunittestmcp coverage inspected; no GitHub Actions used.",
+        "nextActions": "Verify local-read recovery projection for non-preserving expressions, accepted-current and deferred factories without side effects; characterize mixed physical/deferred projections and inherited/animation/style topology beyond the tested cohorts; assess ordinary-read and mutation performance. Integrate with inline parent recovery and repeat affected regression suites. Full WPF API parity remains open.",
+        "recordedUtc": "2026-10-29T02:14:51.7669986\u002B00:00",
+        "owner": "codex-dp-resume-20261029"
       }
     },
     "operations": {
@@ -842,6 +850,13 @@
         "command": "renew",
         "baseCommit": "0a95eb91696481778a55df66efd9d4a4a805d499",
         "validUntilUtc": "2026-10-29T02:31:06.6425250\u002B00:00"
+      },
+      "7ded69f1d3e844fab029620d3046756b": {
+        "id": "dependency-property-recovery-publication",
+        "owner": "codex-dp-resume-20261029",
+        "command": "checkpoint",
+        "baseCommit": "4e3defdc3fc31637c313e8f8b95f763b96e6ccef",
+        "validUntilUtc": "2026-10-29T02:40:45.9884275\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -2044,6 +2059,14 @@
           "src/RPF.WindowsBase/DependencyObject.Publications.cs",
           "tests/RPF.WindowsBase.Tests/DependencyPropertyRecoveryPublicationParity"
         ]
+      },
+      "lastCheckpoint": {
+        "commit": "4e3defdc3fc31637c313e8f8b95f763b96e6ccef",
+        "summary": "Implement deferred local enumeration and internal local-read recovery support with native-backed TUnit coverage.",
+        "tests": "Standalone owned-source snapshot: Windows and Fedora net10/net11 full WindowsBase 1134 passed each; additional inheritance/style selection 22 passed each after native-verified expectation correction. Native WPF deferred mutation 26 passed per Windows TFM and inheritance/style 13 passed per TFM. Archive builds emitted MinVer warnings because Git metadata was absent; Linux logs and Windows logs under C:/Users/chris/.codex/rpf-dp-standalone-*.log and rpf-dp-inheritance-corrected-*.log. Mtpunittestmcp coverage inspected; no GitHub Actions used.",
+        "nextActions": "Verify local-read recovery projection for non-preserving expressions, accepted-current and deferred factories without side effects; characterize mixed physical/deferred projections and inherited/animation/style topology beyond the tested cohorts; assess ordinary-read and mutation performance. Integrate with inline parent recovery and repeat affected regression suites. Full WPF API parity remains open.",
+        "recordedUtc": "2026-10-29T02:14:51.7669986\u002B00:00",
+        "owner": "codex-dp-resume-20261029"
       }
     },
     {
