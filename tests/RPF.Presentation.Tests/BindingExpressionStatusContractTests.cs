@@ -15,6 +15,9 @@ namespace RPF.Presentation.Tests;
 [NotInParallel]
 public sealed class BindingExpressionStatusContractTests
 {
+    /// <summary>The target value proposed to a source update.</summary>
+    private const string ProposedText = "changed";
+
     /// <summary>The nested binding path used by recovery cases.</summary>
     private const string ChildValuePath = "Child.Value";
 
@@ -29,6 +32,22 @@ public sealed class BindingExpressionStatusContractTests
 
     /// <summary>The stable names and numeric values of the public binding status members.</summary>
     private const string ExpectedStatusValues = "Unattached=0,Inactive=1,Active=2,Detached=3,AsyncRequestPending=4,PathError=5,UpdateTargetError=6,UpdateSourceError=7";
+
+    /// <summary>Controls the source-update behavior used by the status regression.</summary>
+    private enum SourceUpdateFailure
+    {
+        /// <summary>Transfers the converted value.</summary>
+        None,
+
+        /// <summary>Throws from the source setter.</summary>
+        ThrowSetter,
+
+        /// <summary>Returns the unset sentinel from ConvertBack.</summary>
+        Unset,
+
+        /// <summary>Returns the do-nothing sentinel from ConvertBack.</summary>
+        DoNothing,
+    }
 
     /// <summary>Checks the public status property shape and exact enum values.</summary>
     /// <returns>The assertion task.</returns>
@@ -257,6 +276,129 @@ public sealed class BindingExpressionStatusContractTests
         await Assert.That(result.oneTime.recovered).IsEqualTo(BindingStatus.PathError);
     }
 
+    /// <summary>Checks source setter exceptions and ConvertBack sentinels against native WPF status transitions.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task StatusTracksSourceUpdateFailureSentinelsAndRecovery()
+    {
+        var result = await OnSta(static () =>
+        {
+            var setter = ObserveSourceUpdateFailure(SourceUpdateFailure.ThrowSetter);
+            var unset = ObserveSourceUpdateFailure(SourceUpdateFailure.Unset);
+            var doNothing = ObserveSourceUpdateFailure(SourceUpdateFailure.DoNothing);
+            var nested = ObserveNestedSourceUpdateFailure();
+            return (setter, unset, doNothing, nested);
+        });
+
+        await Assert.That(result.setter.initial).IsEqualTo(BindingStatus.Active);
+        await Assert.That(result.setter.failed).IsEqualTo(BindingStatus.UpdateSourceError);
+        await Assert.That(result.setter.failedSource).IsEqualTo(SourceUpdateModel.InitialValue);
+        await Assert.That(result.setter.failedTarget).IsEqualTo(ProposedText);
+        await Assert.That(result.setter.recovered).IsEqualTo(BindingStatus.Active);
+        await Assert.That(result.setter.recoveredSource).IsEqualTo(RecoveredText);
+        await Assert.That(result.setter.recoveredTarget).IsEqualTo(RecoveredText);
+        await Assert.That(result.setter.sameExpression).IsTrue();
+
+        await Assert.That(result.unset.failed).IsEqualTo(BindingStatus.UpdateSourceError);
+        await Assert.That(result.unset.failedSource).IsEqualTo(SourceUpdateModel.InitialValue);
+        await Assert.That(result.unset.recovered).IsEqualTo(BindingStatus.Active);
+        await Assert.That(result.unset.recoveredSource).IsEqualTo(RecoveredText);
+
+        await Assert.That(result.doNothing.failed).IsEqualTo(BindingStatus.Active);
+        await Assert.That(result.doNothing.failedSource).IsEqualTo(SourceUpdateModel.InitialValue);
+        await Assert.That(result.doNothing.recovered).IsEqualTo(BindingStatus.Active);
+        await Assert.That(result.doNothing.recoveredSource).IsEqualTo(RecoveredText);
+
+        await Assert.That(result.nested.nestedUpdate).IsEqualTo(BindingStatus.Active);
+        await Assert.That(result.nested.final).IsEqualTo(BindingStatus.UpdateSourceError);
+        await Assert.That(result.nested.source).IsEqualTo(ProposedText);
+        await Assert.That(result.nested.sameExpression).IsTrue();
+    }
+
+    /// <summary>Captures the outer source-setter failure around a successful nested update.</summary>
+    /// <returns>The nested and final status, resulting source value, and expression identity.</returns>
+    private static (BindingStatus nestedUpdate, BindingStatus final, string source, bool sameExpression) ObserveNestedSourceUpdateFailure()
+    {
+        var source = new SourceUpdateModel { ThrowOnSet = true };
+        var target = new TextBox();
+        var binding = new Binding(nameof(SourceUpdateModel.Value))
+        {
+            Source = source,
+            Mode = BindingMode.TwoWay,
+            UpdateSourceTrigger = UpdateSourceTrigger.Explicit,
+            ValidatesOnExceptions = true,
+            NotifyOnValidationError = true,
+        };
+        var expression = (BindingExpression)BindingOperations.SetBinding(target, TextBox.TextProperty, binding);
+        var nested = false;
+        var nestedUpdate = BindingStatus.Unattached;
+        target.AddHandler(Validation.ErrorEvent, new EventHandler<ValidationErrorEventArgs>((_, args) =>
+        {
+            if (args.Action != ValidationErrorEventAction.Added || nested)
+            {
+                return;
+            }
+
+            nested = true;
+            source.ThrowOnSet = false;
+            expression.UpdateSource();
+            nestedUpdate = expression.Status;
+        }));
+        target.Text = ProposedText;
+        expression.UpdateSource();
+        return (
+            nestedUpdate,
+            expression.Status,
+            source.Value,
+            ReferenceEquals(expression, BindingOperations.GetBindingExpression(target, TextBox.TextProperty)));
+    }
+
+    /// <summary>Captures a failed explicit source update followed by a successful update.</summary>
+    /// <param name="failure">The source-update failure mode.</param>
+    /// <returns>The status and values before and after recovery.</returns>
+    private static (
+        BindingStatus initial,
+        BindingStatus failed,
+        string failedSource,
+        string failedTarget,
+        BindingStatus recovered,
+        string recoveredSource,
+        string recoveredTarget,
+        bool sameExpression) ObserveSourceUpdateFailure(SourceUpdateFailure failure)
+    {
+        var source = new SourceUpdateModel { ThrowOnSet = failure == SourceUpdateFailure.ThrowSetter };
+        var converter = new SourceUpdateConverter { Failure = failure };
+        var target = new TextBox();
+        var binding = new Binding(nameof(SourceUpdateModel.Value))
+        {
+            Source = source,
+            Mode = BindingMode.TwoWay,
+            UpdateSourceTrigger = UpdateSourceTrigger.Explicit,
+            Converter = converter,
+        };
+        var expression = (BindingExpression)BindingOperations.SetBinding(target, TextBox.TextProperty, binding);
+        var initial = expression.Status;
+        target.Text = ProposedText;
+        expression.UpdateSource();
+        var failed = expression.Status;
+        var failedSource = source.Value;
+        var failedTarget = target.Text;
+
+        source.ThrowOnSet = false;
+        converter.Failure = SourceUpdateFailure.None;
+        target.Text = RecoveredText;
+        expression.UpdateSource();
+        return (
+            initial,
+            failed,
+            failedSource,
+            failedTarget,
+            expression.Status,
+            source.Value,
+            target.Text,
+            ReferenceEquals(expression, BindingOperations.GetBindingExpression(target, TextBox.TextProperty)));
+    }
+
     /// <summary>Creates a binding and returns its status after the initial path evaluation.</summary>
     /// <param name="dataContext">The source context.</param>
     /// <param name="path">The source path.</param>
@@ -434,5 +576,48 @@ public sealed class BindingExpressionStatusContractTests
                 return "source";
             }
         }
+    }
+
+    /// <summary>Provides a writable source property that can throw during transfer.</summary>
+    private sealed class SourceUpdateModel
+    {
+        /// <summary>The initial writable source text.</summary>
+        public const string InitialValue = "initial";
+
+        /// <summary>Gets or sets whether assigning the source value throws.</summary>
+        public bool ThrowOnSet { get; set; }
+
+        /// <summary>Gets or sets the bound source value.</summary>
+        public string Value
+        {
+            get => field;
+            set
+            {
+                if (ThrowOnSet)
+                {
+                    throw new InvalidOperationException("source setter failed");
+                }
+
+                field = value;
+            }
+        } = InitialValue;
+    }
+
+    /// <summary>Returns native source-update sentinels for failure and normal values during recovery.</summary>
+    private sealed class SourceUpdateConverter : IValueConverter
+    {
+        /// <summary>Gets or sets the current ConvertBack behavior.</summary>
+        public SourceUpdateFailure Failure { get; set; }
+
+        /// <inheritdoc/>
+        public object? Convert(object? value, Type targetType, object? parameter, CultureInfo culture) => value;
+
+        /// <inheritdoc/>
+        public object? ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) => Failure switch
+        {
+            SourceUpdateFailure.Unset => DependencyProperty.UnsetValue,
+            SourceUpdateFailure.DoNothing => Binding.DoNothing,
+            _ => value,
+        };
     }
 }

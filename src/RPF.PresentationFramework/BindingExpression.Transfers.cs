@@ -11,6 +11,11 @@ public sealed partial class BindingExpression
     /// <summary>Runs the staged source-update and validation pipeline.</summary>
     private void UpdateSourceCore()
     {
+        if (_transferStatus == BindingStatus.UpdateSourceError)
+        {
+            _transferStatus = BindingStatus.Active;
+        }
+
         var initialValidationError = ValidationError;
         var value = TargetProperty is { } dependencyProperty ? Target.GetValue(dependencyProperty) : GetClrProperty().GetValue(TargetElement);
         if (!ValidateRules(value, ValidationStep.RawProposedValue))
@@ -19,6 +24,7 @@ public sealed partial class BindingExpression
         }
 
         value = ConvertProposedValue(value);
+        RecordProposedValueStatus(value);
         if (ShouldSkipSourceUpdate(value) || !ValidateRules(value, ValidationStep.ConvertedProposedValue))
         {
             return;
@@ -40,6 +46,18 @@ public sealed partial class BindingExpression
         }
 
         UpdateValidationError(null);
+    }
+
+    /// <summary>Records a conversion sentinel after conversion validation has been published.</summary>
+    /// <param name="value">The converted proposed value.</param>
+    private void RecordProposedValueStatus(object? value)
+    {
+        if (IsDetached || !ReferenceEquals(value, DependencyProperty.UnsetValue))
+        {
+            return;
+        }
+
+        _transferStatus = BindingStatus.UpdateSourceError;
     }
 
     /// <summary>Attempts the setter call and completes WPF's source-update lifetime.</summary>
@@ -146,6 +164,11 @@ public sealed partial class BindingExpression
         catch (Exception exception) when (!IsCriticalException(exception))
         {
             PublishExceptionValidationError(exception);
+            if (!IsDetached)
+            {
+                _transferStatus = BindingStatus.UpdateSourceError;
+            }
+
             return false;
         }
     }
