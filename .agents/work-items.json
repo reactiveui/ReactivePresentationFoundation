@@ -352,6 +352,14 @@
         "nextActions": "Finish WPF sealed metadata ArgumentException and precedence atomically with PropertyMetadataLifecycleTests under expanded ownership; coordinate metadata subclass compatibility and framework registrations before enforcing derived metadata types. Match validator callbacks, affinity, key and default validation ordering without duplicate observable calls; examine AddOwner and registration behavior. Preserve WPF no forced owner static initialization and leave task partial.",
         "recordedUtc": "2026-10-29T12:11:29.8616804\u002B00:00",
         "owner": "codex-linux-metadata-20261029"
+      },
+      "priority-binding-status-parity": {
+        "commit": "14be7b68f967f2c72a88e2399e2310a25d36187d",
+        "summary": "Track priority binding parent attachment and fallback status independently from child status.",
+        "tests": "Linux x64 Release net10.0 presentation test build: 0 warnings and errors; priority-binding cohort 94 passed, 0 failed or skipped; separate scoped probe 6 passed. WPF behavior is source-derived; native Windows WPF and net11 were not run.",
+        "nextActions": "Implement and source-verify parent UpdateSourceError and recovery through BindingGroup/internal update pipelines; characterize reentrant child-attachment timing, no-active one-way-to-source and DoNothing/invalid fallback behavior; coordinate child Inactive status with BindingExpression owner; validate native WPF and remaining composite parity.",
+        "recordedUtc": "2026-10-29T12:31:06.8269547\u002B00:00",
+        "owner": "codex-linux-priority-status-20261029"
       }
     },
     "operations": {
@@ -4043,6 +4051,13 @@
         "command": "complete",
         "baseCommit": "ebb308b6524e6f63cc82fce446e2ced5780f1dcf",
         "validUntilUtc": "2026-10-29T16:13:32.0234982\u002B00:00"
+      },
+      "a10df2c4ea6c4264898793776388ab22": {
+        "id": "priority-binding-status-parity",
+        "owner": "codex-linux-priority-status-20261029",
+        "command": "checkpoint",
+        "baseCommit": "14be7b68f967f2c72a88e2399e2310a25d36187d",
+        "validUntilUtc": "2026-10-29T16:15:12.7956236\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -5942,6 +5957,14 @@
           "src/RPF.PresentationFramework/PriorityBindingExpression.cs",
           "tests/RPF.Presentation.Tests/PriorityBindingStatusParity"
         ]
+      },
+      "lastCheckpoint": {
+        "commit": "14be7b68f967f2c72a88e2399e2310a25d36187d",
+        "summary": "Track priority binding parent attachment and fallback status independently from child status.",
+        "tests": "Linux x64 Release net10.0 presentation test build: 0 warnings and errors; priority-binding cohort 94 passed, 0 failed or skipped; separate scoped probe 6 passed. WPF behavior is source-derived; native Windows WPF and net11 were not run.",
+        "nextActions": "Implement and source-verify parent UpdateSourceError and recovery through BindingGroup/internal update pipelines; characterize reentrant child-attachment timing, no-active one-way-to-source and DoNothing/invalid fallback behavior; coordinate child Inactive status with BindingExpression owner; validate native WPF and remaining composite parity.",
+        "recordedUtc": "2026-10-29T12:31:06.8269547\u002B00:00",
+        "owner": "codex-linux-priority-status-20261029"
       }
     }
   ]
