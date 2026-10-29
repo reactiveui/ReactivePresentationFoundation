@@ -487,6 +487,7 @@ public partial class UIElement : Media.Visual, IInputElement
         VerifyAccess();
         ArgumentNullException.ThrowIfNull(routedEvent);
         ArgumentNullException.ThrowIfNull(handler);
+        ValidateRoutedHandlerType(routedEvent, handler);
         if (handler is EventHandler<RoutedEventArgs> compatibility)
         {
             AddHandlerRegistration(routedEvent, compatibility, handledEventsToo);
@@ -559,6 +560,10 @@ public partial class UIElement : Media.Visual, IInputElement
     /// <param name="handler">The delegate to remove.</param>
     public void RemoveHandler(RoutedEvent routedEvent, Delegate handler)
     {
+        VerifyAccess();
+        ArgumentNullException.ThrowIfNull(routedEvent);
+        ArgumentNullException.ThrowIfNull(handler);
+        ValidateRoutedHandlerType(routedEvent, handler);
         if (handler is EventHandler<RoutedEventArgs> compatibility)
         {
             RemoveHandler(routedEvent, compatibility);
@@ -1042,6 +1047,22 @@ public partial class UIElement : Media.Visual, IInputElement
             sender,
             Linq.Expressions.Expression.Convert(arguments, parameters[1].ParameterType));
         return Linq.Expressions.Expression.Lambda<Action<Delegate, object, RoutedEventArgs>>(call, handler, sender, arguments).Compile();
+    }
+
+    /// <summary>Enforces registered event delegate identity before changing the handler store.</summary>
+    /// <param name="routedEvent">The routed event identifier.</param>
+    /// <param name="handler">The delegate to validate.</param>
+    private static void ValidateRoutedHandlerType(RoutedEvent routedEvent, Delegate handler)
+    {
+        var handlerType = handler.GetType();
+        if (routedEvent.HandlerType is null ||
+            handlerType == routedEvent.HandlerType ||
+            handlerType == typeof(RoutedEventHandler))
+        {
+            return;
+        }
+
+        throw new ArgumentException("Handler type is not valid for this routed event.");
     }
 
     /// <summary>Completes each interaction-change phase without replacing an earlier failure.</summary>
