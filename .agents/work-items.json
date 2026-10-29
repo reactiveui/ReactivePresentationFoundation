@@ -168,12 +168,12 @@
         "owner": "codex-linux-freezable-20261029"
       },
       "framework-language-api-metadata": {
-        "commit": "af708d102569d0885dc1eece6473b1e2b95f29af",
-        "summary": "Add FE/FCE inherited Language dependency property and XAML language declarations; raw FE nullable metadata parity remains partial",
-        "tests": "Strict \u0060dotnet build tests/RPF.Presentation.Tests/RPF.Presentation.Tests.csproj -f net10.0/net11.0 --no-restore -p:UseSharedCompilation=false -m:1 -nr:false\u0060 succeeded 0 warnings/errors at synchronized source 62b927f097e1ac7c736669fb642ff44845351bb9. Actual TUnit DLL --treenode-filter /*/*/FrameworkLanguageApiParityTests/* passed 14/14 and FrameworkLanguageApiParityInheritanceTests/* passed 5/5 on EACH framework, Linux x64. Windows native execution not available. An independent strict raw FE nullable metadata assertion fails on BOTH TFMs: FE Language/LanguageProperty have Nullable(0), accessors NullableContext(0) under FE type NullableContext(1); Microsoft WPF reference has no such attrs. FCE raw nullable checks pass. Failing diagnostic retained externally at /home/engineer/.cache/rpf-source305/language717/FrameworkElementLanguageRawNullableMetadataDiagnostic.cs and must be restored to product tests when fixed. No analyzer/test suppressions.",
-        "nextActions": "Fix raw FE type/member nullable metadata to match WPF without weakening private/internal contracts; examine broader FrameworkElement partials and generated event API. A scratch composition of 13 private static helpers plus 40 native-public signature normalizations produces desired raw metadata while preserving effective nullable contracts but renumbers compiler-generated publicly observable delegate/closure names; validate exact WPF callback/delegate identity before adopting. Re-run strict raw metadata assertions, scoped TUnit tests on Linux and native Windows comparison; then complete task.",
-        "recordedUtc": "2026-10-29T03:19:58.4285215\u002B00:00",
-        "owner": "codex-language-parity-20261029"
+        "commit": "febe117bd201c82246b0d786b8a2ec55b2675058",
+        "summary": "Align FrameworkElement and FrameworkContentElement language raw nullable metadata, WPF initialization attributes and related FE signatures; preserve nullable diagnostics and private contracts. PARTIAL: actual Windows/native runtime acceptance remains unverified.",
+        "tests": "Serial dotnet build tests/RPF.Presentation.Tests/RPF.Presentation.Tests.csproj --no-restore -p:TargetFramework=net10.0 -p:UseSharedCompilation=false -m:1 -nr:false and the identical net11.0 command each passed with zero warnings/errors. Class-filtered TUnit executable runs across 16 affected classes passed 140/140 on EACH framework, zero skips. Assemblies compared to WindowsDesktop references 10.0.14 and 11.0.0-rc.3.26522.148: FE/FCE Language and FE Loaded/Unloaded raw metadata plus UsableDuringInitialization=true match. PDB and 802/802 source hashes match on EACH framework. Exact per-class invocation on each TFM: dotnet tests/RPF.Presentation.Tests/bin/Debug/\u003CTFM\u003E/RPF.Presentation.Tests.dll --treenode-filter \u0027/*/*/\u003CCLASS\u003E/*\u0027. Classes: FrameworkAmbientMetadataTests, FrameworkAutomaticInitializationTests, FrameworkContentElementInitializationParityTests, FrameworkElementChildDetachInitializationTests, FrameworkElementChildInitializationRetryTests, FrameworkElementContentInitializationRetryTests, FrameworkElementFlowDirectionPropertyTests, FrameworkElementLifecycleRoutedEventTests, FrameworkElementLifecycleTests, FrameworkElementNameTests, FrameworkInitializationDirtyLayoutTests, FrameworkInitializationParentFailureTests, FrameworkInitializationTests, FrameworkLanguageApiParityInheritanceTests, FrameworkLanguageApiParityNormalizedSignaturesTests, FrameworkLanguageApiParityTests. Build logs: /tmp/rpf-synced-language-net10-build.log and /tmp/rpf-synced-language-net11-build.log. Test logs: /tmp/rpf-synced-net10-\u003CCLASS\u003E.log and /tmp/rpf-synced-net11-\u003CCLASS\u003E.log. Linux evidence only; actual Windows WPF runtime semantics not executed.",
+        "nextActions": "Validate actual Windows WPF runtime language/inheritance semantics; investigate FE BeforeFieldInit flag mismatch; implement and validate FCE declared LoadedEvent/UnloadedEvent/Loaded/Unloaded/IsLoaded under a separate narrow task, including native runtime tests and logical lifecycle routes. Keep task partial until Windows/native acceptance is verified.",
+        "recordedUtc": "2026-10-29T04:30:52.9295152\u002B00:00",
+        "owner": "codex-language-expanded-20261029"
       },
       "binding-expression-status-api": {
         "commit": "d27b944f9d679e024ca1e710c59ca270cfef6f7d",
@@ -1689,6 +1689,13 @@
         "command": "release",
         "baseCommit": "268886b6312b21cbc842f2256659d64db34f67b3",
         "validUntilUtc": "2026-10-29T04:58:16.4039164\u002B00:00"
+      },
+      "665973d8113f42baa0da0853f237f523": {
+        "id": "framework-language-api-metadata",
+        "owner": "codex-language-expanded-20261029",
+        "command": "checkpoint",
+        "baseCommit": "35997ee313c6cd74f7896c017ef58b6da37c49fb",
+        "validUntilUtc": "2026-10-29T04:58:36.7631160\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -2927,12 +2934,12 @@
         ]
       },
       "lastCheckpoint": {
-        "commit": "af708d102569d0885dc1eece6473b1e2b95f29af",
-        "summary": "Add FE/FCE inherited Language dependency property and XAML language declarations; raw FE nullable metadata parity remains partial",
-        "tests": "Strict \u0060dotnet build tests/RPF.Presentation.Tests/RPF.Presentation.Tests.csproj -f net10.0/net11.0 --no-restore -p:UseSharedCompilation=false -m:1 -nr:false\u0060 succeeded 0 warnings/errors at synchronized source 62b927f097e1ac7c736669fb642ff44845351bb9. Actual TUnit DLL --treenode-filter /*/*/FrameworkLanguageApiParityTests/* passed 14/14 and FrameworkLanguageApiParityInheritanceTests/* passed 5/5 on EACH framework, Linux x64. Windows native execution not available. An independent strict raw FE nullable metadata assertion fails on BOTH TFMs: FE Language/LanguageProperty have Nullable(0), accessors NullableContext(0) under FE type NullableContext(1); Microsoft WPF reference has no such attrs. FCE raw nullable checks pass. Failing diagnostic retained externally at /home/engineer/.cache/rpf-source305/language717/FrameworkElementLanguageRawNullableMetadataDiagnostic.cs and must be restored to product tests when fixed. No analyzer/test suppressions.",
-        "nextActions": "Fix raw FE type/member nullable metadata to match WPF without weakening private/internal contracts; examine broader FrameworkElement partials and generated event API. A scratch composition of 13 private static helpers plus 40 native-public signature normalizations produces desired raw metadata while preserving effective nullable contracts but renumbers compiler-generated publicly observable delegate/closure names; validate exact WPF callback/delegate identity before adopting. Re-run strict raw metadata assertions, scoped TUnit tests on Linux and native Windows comparison; then complete task.",
-        "recordedUtc": "2026-10-29T03:19:58.4285215\u002B00:00",
-        "owner": "codex-language-parity-20261029"
+        "commit": "febe117bd201c82246b0d786b8a2ec55b2675058",
+        "summary": "Align FrameworkElement and FrameworkContentElement language raw nullable metadata, WPF initialization attributes and related FE signatures; preserve nullable diagnostics and private contracts. PARTIAL: actual Windows/native runtime acceptance remains unverified.",
+        "tests": "Serial dotnet build tests/RPF.Presentation.Tests/RPF.Presentation.Tests.csproj --no-restore -p:TargetFramework=net10.0 -p:UseSharedCompilation=false -m:1 -nr:false and the identical net11.0 command each passed with zero warnings/errors. Class-filtered TUnit executable runs across 16 affected classes passed 140/140 on EACH framework, zero skips. Assemblies compared to WindowsDesktop references 10.0.14 and 11.0.0-rc.3.26522.148: FE/FCE Language and FE Loaded/Unloaded raw metadata plus UsableDuringInitialization=true match. PDB and 802/802 source hashes match on EACH framework. Exact per-class invocation on each TFM: dotnet tests/RPF.Presentation.Tests/bin/Debug/\u003CTFM\u003E/RPF.Presentation.Tests.dll --treenode-filter \u0027/*/*/\u003CCLASS\u003E/*\u0027. Classes: FrameworkAmbientMetadataTests, FrameworkAutomaticInitializationTests, FrameworkContentElementInitializationParityTests, FrameworkElementChildDetachInitializationTests, FrameworkElementChildInitializationRetryTests, FrameworkElementContentInitializationRetryTests, FrameworkElementFlowDirectionPropertyTests, FrameworkElementLifecycleRoutedEventTests, FrameworkElementLifecycleTests, FrameworkElementNameTests, FrameworkInitializationDirtyLayoutTests, FrameworkInitializationParentFailureTests, FrameworkInitializationTests, FrameworkLanguageApiParityInheritanceTests, FrameworkLanguageApiParityNormalizedSignaturesTests, FrameworkLanguageApiParityTests. Build logs: /tmp/rpf-synced-language-net10-build.log and /tmp/rpf-synced-language-net11-build.log. Test logs: /tmp/rpf-synced-net10-\u003CCLASS\u003E.log and /tmp/rpf-synced-net11-\u003CCLASS\u003E.log. Linux evidence only; actual Windows WPF runtime semantics not executed.",
+        "nextActions": "Validate actual Windows WPF runtime language/inheritance semantics; investigate FE BeforeFieldInit flag mismatch; implement and validate FCE declared LoadedEvent/UnloadedEvent/Loaded/Unloaded/IsLoaded under a separate narrow task, including native runtime tests and logical lifecycle routes. Keep task partial until Windows/native acceptance is verified.",
+        "recordedUtc": "2026-10-29T04:30:52.9295152\u002B00:00",
+        "owner": "codex-language-expanded-20261029"
       }
     },
     {
