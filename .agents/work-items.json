@@ -2,8 +2,7 @@
   "version": 1,
   "nextReady": [
     "github-central-task-locking",
-    "freezable-frozen-current-binding",
-    "deferrable-content-bridge"
+    "freezable-frozen-current-binding"
   ],
   "coordination": {
     "version": 1,
@@ -90,6 +89,16 @@
           "tests/RPF.Presentation.Tests/UIElementIsVisibleParity"
         ],
         "tokenHash": "29A600F1A22DC3EC042DD180DFB18E16C61DC362CE1558006D8C3C5F4766C722"
+      },
+      "deferrable-content-bridge": {
+        "owner": "codex-deferrable-bridge-20261029",
+        "expiresUtc": "2026-10-29T06:41:35.4770571\u002B00:00",
+        "scopes": [
+          "src/RPF.PresentationFramework/DeferrableContent.cs",
+          "src/RPF.PresentationFramework/DeferrableContentConverter.cs",
+          "src/RPF.PresentationFramework/Baml2006/Baml2006SchemaContext.cs"
+        ],
+        "tokenHash": "64070BC4CFABEA154FC8591F5E2E8CE812B6F53CFF90C3AB0F719D9EAEB8ED30"
       }
     },
     "completed": {
@@ -2205,6 +2214,13 @@
         "command": "renew",
         "baseCommit": "4886e29fcf4caeea79949bd95483b46c823a315d",
         "validUntilUtc": "2026-10-29T06:30:11.7430430\u002B00:00"
+      },
+      "bafd912c3f3849a8ab51b8eb691e7da2": {
+        "id": "deferrable-content-bridge",
+        "owner": "codex-deferrable-bridge-20261029",
+        "command": "claim",
+        "baseCommit": "42b4b0caa37802512fe8eca82e80b0d0e10108b4",
+        "validUntilUtc": "2026-10-29T06:41:35.4770571\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -3673,7 +3689,7 @@
     {
       "id": "deferrable-content-bridge",
       "priority": 2,
-      "status": "ready",
+      "status": "in-progress",
       "title": "Implement the WPF DeferrableContent API and BAML bridge",
       "source": "Native WPF net10/net11 resource-key probes require the real ResourceDictionary.DeferrableContent property and a working stream/schema/writer bridge. Coordinate disjoint property, BAML reader and test scopes with deferred-resource-dictionary-parity.",
       "dependsOn": [],
@@ -3688,7 +3704,15 @@
         "Verify native-backed TUnit API and conversion tests and compiled resource integration locally on Windows and Linux net10.0 and net11.0 without GitHub Actions."
       ],
       "nextActions": "Claim these disjoint files before implementation; coordinate with the active deferred-resource-dictionary-parity owner. Characterize successful converter and dictionary assignment, service ordering, stream ownership and native metadata before implementing the real bridge.",
-      "claim": null
+      "claim": {
+        "owner": "codex-deferrable-bridge-20261029",
+        "expiresUtc": "2026-10-29T06:41:35.4770571\u002B00:00",
+        "scopes": [
+          "src/RPF.PresentationFramework/DeferrableContent.cs",
+          "src/RPF.PresentationFramework/DeferrableContentConverter.cs",
+          "src/RPF.PresentationFramework/Baml2006/Baml2006SchemaContext.cs"
+        ]
+      }
     }
   ]
 }
