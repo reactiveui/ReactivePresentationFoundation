@@ -557,6 +557,14 @@
         "nextActions": "Implement and test WPF AnimationTimeline owner metadata PropertyChangedCallback and native rendering resource invalidation semantics; WPF calls Animatable.PropertyChanged to invalidate independent storage or queue a DUCE channel update, whereas RPF currently has no callback or matching native channel seam. Reassess full metadata and AOT parity.",
         "recordedUtc": "2026-10-29T15:11:59.5233871\u002B00:00",
         "owner": "codex-linux-animation-base-rescoped-20261029"
+      },
+      "queue-history-scan-optimization": {
+        "commit": "6a9501a7b868c40443776f6ee84feb2c1a08a68c",
+        "summary": "Batch raw commit-parent inspection and defer ancestry checks until receipt introduction",
+        "tests": "Linux net10 BuildTools strict build and analyzer-equipped full AgentWork cohort passed 82/82; Linux net11 history cohort passed 6/6 using NoWarn=SST2499 for existing preview process-exit diagnostics. Trace2 measured five Git processes for 20 carried-forward revisions; merge second-parent and post-witness history failure tests passed. Native AOT not run.",
+        "nextActions": "Add direct malformed/truncated and oversized commit batch framing regressions and verify additional corrupted-history edge cases. Resolve existing net11 SST2499 process-exit diagnostics and run the full AgentWork cohort under net11 without suppression. User requires Linux-only execution; task remains partial.",
+        "recordedUtc": "2026-10-29T15:13:55.7279614\u002B00:00",
+        "owner": "codex-linux-queue-history-20261029"
       }
     },
     "operations": {
@@ -4955,6 +4963,13 @@
         "command": "release",
         "baseCommit": "5e7816b6443d094929945bf6febbeedee11ab5df",
         "validUntilUtc": "2026-10-29T18:51:07.9134493\u002B00:00"
+      },
+      "b985348181784e7dbf0521c6f274f5aa": {
+        "id": "queue-history-scan-optimization",
+        "owner": "codex-linux-queue-history-20261029",
+        "command": "checkpoint",
+        "baseCommit": "6a9501a7b868c40443776f6ee84feb2c1a08a68c",
+        "validUntilUtc": "2026-10-29T18:57:56.6750738\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -7430,6 +7445,14 @@
           "tools/RPF.BuildTools/AgentWorkRemoteGit.History.cs",
           "tests/RPF.Sdk.Tests/AgentWorkLegacyHistory"
         ]
+      },
+      "lastCheckpoint": {
+        "commit": "6a9501a7b868c40443776f6ee84feb2c1a08a68c",
+        "summary": "Batch raw commit-parent inspection and defer ancestry checks until receipt introduction",
+        "tests": "Linux net10 BuildTools strict build and analyzer-equipped full AgentWork cohort passed 82/82; Linux net11 history cohort passed 6/6 using NoWarn=SST2499 for existing preview process-exit diagnostics. Trace2 measured five Git processes for 20 carried-forward revisions; merge second-parent and post-witness history failure tests passed. Native AOT not run.",
+        "nextActions": "Add direct malformed/truncated and oversized commit batch framing regressions and verify additional corrupted-history edge cases. Resolve existing net11 SST2499 process-exit diagnostics and run the full AgentWork cohort under net11 without suppression. User requires Linux-only execution; task remains partial.",
+        "recordedUtc": "2026-10-29T15:13:55.7279614\u002B00:00",
+        "owner": "codex-linux-queue-history-20261029"
       }
     },
     {
