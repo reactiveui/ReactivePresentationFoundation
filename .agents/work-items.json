@@ -23,7 +23,9 @@
     "wpf-deferred-loader-state",
     "xaml-connection-state",
     "priority-binding-status-parity",
+    "keyboard-focused-readonly-parity",
     "xaml-supplied-base-uri-tests",
+    "contentelement-enabled-core-phase",
     "textblock-inline-formatting",
     "queue-history-scan-optimization"
   ],
@@ -144,17 +146,6 @@
           "tests/RPF.Presentation.Tests/RelativeSourceInitializationParity"
         ],
         "tokenHash": "4B06DF73CA2B9A5997699FAD3BB27BAA40300F1EC2D28E35EB443D26468FBBAA"
-      },
-      "contentelement-enabled-core-phase": {
-        "owner": "codex-content-enabled-20261029-152cf574750e",
-        "expiresUtc": "2026-10-29T18:24:21.3526027\u002B00:00",
-        "scopes": [
-          "src/RPF.PresentationCore/ContentElement.Input.cs",
-          "src/RPF.PresentationCore/ContentElement.IsEnabledCore.cs",
-          "src/RPF.PresentationCore/ContentElement.KeyboardFocusParity.cs",
-          "tests/RPF.Presentation.Tests/ContentEnabledDependencyTests.cs"
-        ],
-        "tokenHash": "D33E75BE9A122EC2A205CDD8EF4C1CA737A4997DFC1B301BB413FDC566F07782"
       },
       "grid-definition-collection-guard-parity": {
         "owner": "codex-linux-grid-guards-20261029",
@@ -4866,6 +4857,13 @@
         "command": "checkpoint",
         "baseCommit": "af2a375b21f121644be3f7c76e5cc7fd150bd527",
         "validUntilUtc": "2026-10-29T18:24:21.3526027\u002B00:00"
+      },
+      "249677da00b6405eb7ec0f35b89650d1": {
+        "id": "contentelement-enabled-core-phase",
+        "owner": "codex-content-enabled-20261029-152cf574750e",
+        "command": "release",
+        "baseCommit": "c7093cf8b07795dc66e6c0659a0be33c9ef83050",
+        "validUntilUtc": "2026-10-29T18:24:21.3526027\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -7399,7 +7397,7 @@
     {
       "id": "contentelement-enabled-core-phase",
       "priority": 2,
-      "status": "in-progress",
+      "status": "ready",
       "title": "Integrate historical ContentElement enabled core phase",
       "source": "Review and adapt the ContentElement enabled phase from historical commit 51214e43f8a029dbc1c2c7c36fe186a1d752df12 against current main and WPF source. Historical receipts and caches are source references, not current-main test evidence; preserve current shared event-store and keyboard behavior.",
       "dependsOn": [
@@ -7417,16 +7415,7 @@
         "Explicitly record content parent and descendant propagation, logical/visual parent integration, Hyperlink behavior, UIElement3D, input/automation invalidation, native Windows WPF runtime, trimming and native AOT validation as broader incomplete follow-up; do not claim full IsEnabled, WPF or native AOT parity from this phase."
       ],
       "nextActions": "Claim and confirm these narrow scopes before implementation. Coordinate ContentElement.Input.cs and ContentElement.KeyboardFocusParity.cs with the unclaimed keyboard-focused-readonly-parity task through normal claim conflict checks, preserving all its existing next actions and checkpoints. Re-review historical 51214e43f8a029dbc1c2c7c36fe186a1d752df12 and current WPF source; adapt only shared DP ownership, local/core coercion and IsEnabledChanged to the current shared event store while preserving keyboard notifications and reclamation. Run focused C# behavior, metadata and event-store tests plus strict Linux net10.0/net11.0 builds and scoped tests. Leave parent/descendant propagation, Hyperlink, 3D, input/automation, native WPF and trimming/native AOT explicitly outstanding; historical test or AOT receipts do not establish current acceptance.",
-      "claim": {
-        "owner": "codex-content-enabled-20261029-152cf574750e",
-        "expiresUtc": "2026-10-29T18:24:21.3526027\u002B00:00",
-        "scopes": [
-          "src/RPF.PresentationCore/ContentElement.Input.cs",
-          "src/RPF.PresentationCore/ContentElement.IsEnabledCore.cs",
-          "src/RPF.PresentationCore/ContentElement.KeyboardFocusParity.cs",
-          "tests/RPF.Presentation.Tests/ContentEnabledDependencyTests.cs"
-        ]
-      },
+      "claim": null,
       "lastCheckpoint": {
         "commit": "7945780aa2518d8d2bb92f63e1f10009d4f325bf",
         "summary": "Record scoped ContentElement enabled core and shared IsEnabled ownership; keyboard observer ordering remains outstanding",
