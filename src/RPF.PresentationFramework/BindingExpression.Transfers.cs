@@ -335,7 +335,7 @@ public sealed partial class BindingExpression
         var (sourceValue, sourceAuthority) = ReadTargetSourceValue(refreshSource, request, sourceRead);
         var hasPathError = _source.HasPathError;
         RecordSourcePathStatus(hasPathError, request, priorityRequest);
-        if (!PrepareNotificationValidation(request))
+        if (!PrepareTargetTransferValidation(request))
         {
             return;
         }
@@ -366,6 +366,12 @@ public sealed partial class BindingExpression
 
         CompleteTargetTransfer(value, sourceValue, request, skipUnchanged);
     }
+
+    /// <summary>Prepares notification validation for a target transfer.</summary>
+    /// <param name="request">The captured value request.</param>
+    /// <returns>Whether the transfer retains authority.</returns>
+    private bool PrepareTargetTransferValidation(ulong request) =>
+        PrepareNotificationValidation(request) && (!_initialOneTimeTransfer || PrepareNotificationValidation(request));
 
     /// <summary>Scopes converter-time reentry during the first ordinary OneTime transfer.</summary>
     /// <param name="sourceValue">The resolved source value.</param>
@@ -500,7 +506,7 @@ public sealed partial class BindingExpression
             return;
         }
 
-        PublishTargetValue(value, request);
+        PublishInitialAwareTargetValue(value, request);
         if (!IsValueRequestCurrent(request))
         {
             return;
@@ -516,6 +522,23 @@ public sealed partial class BindingExpression
         }
 
         UpdateValidationError(null);
+    }
+
+    /// <summary>Scopes initial OneTime target publication while callbacks can replace its context.</summary>
+    /// <param name="value">The value to publish.</param>
+    /// <param name="request">The current value request.</param>
+    private void PublishInitialAwareTargetValue(object? value, ulong request)
+    {
+        var previous = _publishingInitialOneTime;
+        _publishingInitialOneTime = _initialOneTimeTransfer;
+        try
+        {
+            PublishTargetValue(value, request);
+        }
+        finally
+        {
+            _publishingInitialOneTime = previous;
+        }
     }
 
     /// <summary>Checks whether an effective source value already owns the target.</summary>

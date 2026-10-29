@@ -73,6 +73,9 @@ public sealed partial class BindingExpression : BindingExpressionBase
     /// <summary>Identifies application conversion within that initial transfer.</summary>
     private bool _convertingInitialOneTime;
 
+    /// <summary>Identifies target publication within that initial transfer.</summary>
+    private bool _publishingInitialOneTime;
+
     /// <summary>Remembers a newer source notification received during target conversion.</summary>
     private bool _sourceTransferPending;
 
@@ -995,7 +998,7 @@ public sealed partial class BindingExpression : BindingExpressionBase
 
         if (_updating)
         {
-            if (ConvertInitialOneTimeContextChange())
+            if (HandleInitialOneTimeContextChange())
             {
                 return;
             }
@@ -1021,6 +1024,35 @@ public sealed partial class BindingExpression : BindingExpressionBase
         }
 
         TransferTargetValue(UsesRawLocalStorage);
+    }
+
+    /// <summary>Handles the distinct initial conversion and publication reentry phases.</summary>
+    /// <returns>Whether the context notification was handled.</returns>
+    private bool HandleInitialOneTimeContextChange() => ConvertInitialOneTimeContextChange() || TransferInitialOneTimePublishedContext();
+
+    /// <summary>Transfers a replacement context synchronously during initial target publication.</summary>
+    /// <returns>Whether the context notification was handled.</returns>
+    private bool TransferInitialOneTimePublishedContext()
+    {
+        if (!_publishingInitialOneTime || _source.IsDirectSourceChange || ReferenceEquals(_oneTimeSource, _source.Root))
+        {
+            return false;
+        }
+
+        _oneTimeSource = _source.Root;
+        var previousTransferring = _transferringTarget;
+        var previousPending = _sourceTransferPending;
+        try
+        {
+            TransferTargetValueCore(false, BeginValueRequest(), false);
+        }
+        finally
+        {
+            _transferringTarget = previousTransferring;
+            _sourceTransferPending = previousPending;
+        }
+
+        return true;
     }
 
     /// <summary>Evaluates a nested initial OneTime context without replacing its outer target proposal.</summary>
