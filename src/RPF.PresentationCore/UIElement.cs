@@ -523,6 +523,7 @@ public partial class UIElement : Media.Visual, IInputElement
         ArgumentNullException.ThrowIfNull(handler);
         if (!_handlers.TryGetValue(routedEvent, out var handlers))
         {
+            ReclaimEventHandlersStore();
             return;
         }
 
@@ -547,6 +548,7 @@ public partial class UIElement : Media.Visual, IInputElement
                     _ = _handlers.Remove(routedEvent);
                 }
 
+                ReclaimEventHandlersStore();
                 return;
             }
         }
@@ -736,6 +738,7 @@ public partial class UIElement : Media.Visual, IInputElement
         ArgumentNullException.ThrowIfNull(handler);
         if (!_typedHandlers.TryGetValue(routedEvent, out var registrations))
         {
+            ReclaimEventHandlersStore();
             return;
         }
 
@@ -1120,6 +1123,7 @@ public partial class UIElement : Media.Visual, IInputElement
         VerifyAccess();
         ArgumentNullException.ThrowIfNull(routedEvent);
         ArgumentNullException.ThrowIfNull(handler);
+        _eventHandlersStoreExists = true;
         ref var registrations = ref Runtime.InteropServices.CollectionsMarshal.GetValueRefOrAddDefault(_handlers, routedEvent, out _);
         registrations ??= [];
 

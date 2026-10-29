@@ -23,11 +23,21 @@ public partial class UIElement
     /// <summary>Stores effective visibility separately from the requested visibility.</summary>
     private bool _isVisibleCache;
 
+    /// <summary>Retains the immutable invocation snapshot for effective visibility observers.</summary>
+    private DependencyPropertyChangedEventHandler? _isVisibleChangedHandlers;
+
+    /// <summary>Tracks the lazy shared event store, including an allocation followed by a rejected null add.</summary>
+    private bool _eventHandlersStoreExists;
+
     /// <summary>Occurs when the effective visibility changes.</summary>
     [SuppressMessage("Design", "RCS1159:Use EventHandler<T>", Justification = "WPF exposes DependencyPropertyChangedEventHandler with struct event arguments.")]
     [SuppressMessage("Design", "SST2304:Use standard event handler", Justification = "WPF exposes DependencyPropertyChangedEventHandler with struct event arguments.")]
 #nullable disable annotations
-    public event DependencyPropertyChangedEventHandler IsVisibleChanged;
+    public event DependencyPropertyChangedEventHandler IsVisibleChanged
+    {
+        add => AddIsVisibleChangedHandler(value);
+        remove => RemoveIsVisibleChangedHandler(value);
+    }
 #nullable restore annotations
 
     /// <summary>Gets whether this element is visible in a connected presentation tree.</summary>
@@ -97,6 +107,40 @@ public partial class UIElement
         SetValue(IsVisiblePropertyKey, visible);
     }
 
+    /// <summary>Allocates shared event storage before validating a private event handler.</summary>
+    /// <param name="handler">The observer to append.</param>
+    private void AddIsVisibleChangedHandler(DependencyPropertyChangedEventHandler handler)
+    {
+        _eventHandlersStoreExists = true;
+        ArgumentNullException.ThrowIfNull(handler);
+        _isVisibleChangedHandlers += handler;
+    }
+
+    /// <summary>Removes the last matching invocation sequence when shared event storage exists.</summary>
+    /// <param name="handler">The observer sequence to remove.</param>
+    private void RemoveIsVisibleChangedHandler(DependencyPropertyChangedEventHandler handler)
+    {
+        if (!_eventHandlersStoreExists)
+        {
+            return;
+        }
+
+        ArgumentNullException.ThrowIfNull(handler);
+        _isVisibleChangedHandlers -= handler;
+        ReclaimEventHandlersStore();
+    }
+
+    /// <summary>Reclaims shared storage once both private and routed event registrations are empty.</summary>
+    private void ReclaimEventHandlersStore()
+    {
+        if (_isVisibleChangedHandlers is not null || _handlers.Count != 0)
+        {
+            return;
+        }
+
+        _eventHandlersStoreExists = false;
+    }
+
     /// <summary>Determines whether a containing element or presentation source permits visibility.</summary>
     /// <returns>Whether the ancestor constraint permits visibility.</returns>
     private bool IsVisibleAllowedByParent()
@@ -116,7 +160,7 @@ public partial class UIElement
     /// <param name="args">The committed dependency-property change.</param>
     private void OnIsVisibleChanged(DependencyPropertyChangedEventArgs args)
     {
-        IsVisibleChanged?.Invoke(this, args);
+        _isVisibleChangedHandlers?.Invoke(this, args);
         UpdateIsVisibleChildren(this);
     }
 }
