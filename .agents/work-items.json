@@ -2,7 +2,6 @@
   "version": 1,
   "nextReady": [
     "github-central-task-locking",
-    "binding-source-transfer-dirty-phases",
     "freezable-frozen-current-binding",
     "framework-language-api-metadata",
     "uielement-isvisible-parity"
@@ -44,6 +43,18 @@
           "tests/RPF.WindowsBase.Tests/DependencyPropertyRecoveryPublicationParity"
         ],
         "tokenHash": "92C08D84DEB8EC58C08A0B7C74F16EE22B4EC1C48A987CB4D96E1BEFEA5A4D2B"
+      },
+      "binding-source-transfer-dirty-phases": {
+        "owner": "codex-binding-source-20261029",
+        "expiresUtc": "2026-10-29T01:38:41.1974808\u002B00:00",
+        "scopes": [
+          "src/RPF.PresentationFramework/BindingExpression.cs",
+          "src/RPF.PresentationFramework/BindingExpression.Transfers.cs",
+          "tests/RPF.Presentation.Tests/BindingExpressionUpdateSourceDirtyParityTests.cs",
+          "tests/RPF.Presentation.Tests/BindingTransferReentryTests.cs",
+          "tests/RPF.Presentation.Tests/BindingSourceTransferDirtyParity"
+        ],
+        "tokenHash": "ECCCD6737DC9EE10A077EFEA607C97DB21A4DCCBEF1DE84067A6B24D43739184"
       }
     },
     "completed": {
@@ -563,6 +574,13 @@
         "command": "release",
         "baseCommit": "db9473e573b5e64033a284dec89b4b242ccd2222",
         "validUntilUtc": "2026-10-29T01:33:30.5042896\u002B00:00"
+      },
+      "a8a562da877f4e3bba9614451835bc87": {
+        "id": "binding-source-transfer-dirty-phases",
+        "owner": "codex-binding-source-20261029",
+        "command": "claim",
+        "baseCommit": "3c3446ea5b71f06a56d4f7524791704dd7499db1",
+        "validUntilUtc": "2026-10-29T01:38:41.1974808\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -1603,7 +1621,7 @@
     {
       "id": "binding-source-transfer-dirty-phases",
       "priority": 1,
-      "status": "ready",
+      "status": "in-progress",
       "title": "Match WPF binding source transfer dirty timing",
       "source": "Partition of textblock-inline-formatting historical checkpoint 1f6edcab70739a61f400af266a899a705c0e2354; preserve its nextActions and prior evidence.",
       "dependsOn": [],
@@ -1618,7 +1636,17 @@
         "Match native WPF converter-time IsDirty, explicit UpdateSource during forward conversion and nested target-edit timing against current source and native evidence.",
         "Verify scoped TUnit tests locally on Windows and Linux and record exact evidence; identify remaining parity gaps."
       ],
-      "claim": null
+      "claim": {
+        "owner": "codex-binding-source-20261029",
+        "expiresUtc": "2026-10-29T01:38:41.1974808\u002B00:00",
+        "scopes": [
+          "src/RPF.PresentationFramework/BindingExpression.cs",
+          "src/RPF.PresentationFramework/BindingExpression.Transfers.cs",
+          "tests/RPF.Presentation.Tests/BindingExpressionUpdateSourceDirtyParityTests.cs",
+          "tests/RPF.Presentation.Tests/BindingTransferReentryTests.cs",
+          "tests/RPF.Presentation.Tests/BindingSourceTransferDirtyParity"
+        ]
+      }
     },
     {
       "id": "freezable-frozen-current-binding",
