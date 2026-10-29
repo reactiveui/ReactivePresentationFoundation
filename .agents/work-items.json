@@ -187,6 +187,15 @@
           "tests/RPF.Presentation.Tests/XamlSetCallBaseParity"
         ],
         "tokenHash": "B24FEE3B8AD30616F5B677EC86B9EAEA4962ED64CEF5DE21C0583F80F3372806"
+      },
+      "item-container-template-parity": {
+        "owner": "codex-linux-itemtemplate-20261029",
+        "expiresUtc": "2026-10-29T19:45:47.8203060\u002B00:00",
+        "scopes": [
+          "src/RPF.PresentationFramework/Controls/ItemContainerTemplate.cs",
+          "tests/RPF.Presentation.Tests/ItemContainerTemplateParityTests.cs"
+        ],
+        "tokenHash": "250F294D317A545EAE583ACF4E6E28BEB03014D1E29B273AA1C794030735DF7B"
       }
     },
     "completed": {
@@ -5253,6 +5262,13 @@
         "command": "claim",
         "baseCommit": "837c639bac3a5879cf685481b96716d12128d118",
         "validUntilUtc": "2026-10-29T19:44:41.5939953\u002B00:00"
+      },
+      "d627e8f46342486e98a85efc11a40a47": {
+        "id": "item-container-template-parity",
+        "owner": "codex-linux-itemtemplate-20261029",
+        "command": "claim",
+        "baseCommit": "f036c6cb52105050017c2c0bd4070d6db657c15d",
+        "validUntilUtc": "2026-10-29T19:45:47.8203060\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -5304,7 +5320,7 @@
     {
       "id": "item-container-template-parity",
       "priority": 1,
-      "status": "ready",
+      "status": "in-progress",
       "title": "Add WPF ItemContainerTemplate",
       "source": "WPF provides an ItemContainerTemplate DataTemplate subclass with a DictionaryKeyProperty and an ItemContainerTemplateKey computed from DataType; RPF omits the class.",
       "dependsOn": [],
@@ -5317,7 +5333,14 @@
         "Add focused C# tests for default and typed keys, key identity and equality, inherited behavior and implicit XAML key if supported; run strict Linux build and tests, recording limitations."
       ],
       "nextActions": "Claim before edits; verify WPF source, reference metadata and XAML integration.",
-      "claim": null
+      "claim": {
+        "owner": "codex-linux-itemtemplate-20261029",
+        "expiresUtc": "2026-10-29T19:45:47.8203060\u002B00:00",
+        "scopes": [
+          "src/RPF.PresentationFramework/Controls/ItemContainerTemplate.cs",
+          "tests/RPF.Presentation.Tests/ItemContainerTemplateParityTests.cs"
+        ]
+      }
     },
     {
       "id": "xaml-set-callbase-invoker-parity",
