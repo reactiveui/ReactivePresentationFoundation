@@ -39,17 +39,30 @@ public static class Clipboard
     /// <summary>Checks for a representation.</summary>
     /// <param name="format">The format name.</param>
     /// <returns>Whether it is available.</returns>
-    public static bool ContainsData(string format) => GetDataObject().GetDataPresent(format);
+    public static bool ContainsData(string format)
+    {
+        ArgumentException.ThrowIfNullOrEmpty(format);
+        return GetDataObject().GetDataPresent(format);
+    }
 
     /// <summary>Reads a representation.</summary>
     /// <param name="format">The format name.</param>
     /// <returns>The representation, or null.</returns>
-    public static object? GetData(string format) => GetDataObject().GetData(format);
+    public static object? GetData(string format)
+    {
+        ArgumentException.ThrowIfNullOrEmpty(format);
+        return GetDataObject().GetData(format);
+    }
 
     /// <summary>Publishes one representation.</summary>
     /// <param name="format">The format name.</param>
     /// <param name="data">The representation.</param>
-    public static void SetData(string format, object data) => SetDataObject(new DataObject(format, data), false);
+    public static void SetData(string format, object data)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(format);
+        ArgumentNullException.ThrowIfNull(data);
+        SetDataObject(new DataObject(format, data), false);
+    }
 
     /// <summary>Checks for Unicode text.</summary>
     /// <returns>Whether Unicode text is available.</returns>
