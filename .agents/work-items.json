@@ -1,8 +1,7 @@
 {
   "version": 1,
   "nextReady": [
-    "github-central-task-locking",
-    "deferred-resource-dictionary-parity"
+    "github-central-task-locking"
   ],
   "coordination": {
     "version": 1,
@@ -95,6 +94,20 @@
           "tests/RPF.Presentation.Tests/UIElementIsVisibleParity"
         ],
         "tokenHash": "F0CDA964AAD76B35FC22340621B8C5F9C2C9FD9109FDA2826C6284A7989CDD2B"
+      },
+      "deferred-resource-dictionary-parity": {
+        "owner": "codex-resource-deferred-20261029",
+        "expiresUtc": "2026-10-29T05:29:16.0779511\u002B00:00",
+        "scopes": [
+          "src/RPF.Baml/BamlDocumentReader",
+          "src/RPF.Baml/BamlRecordType.cs",
+          "src/RPF.PresentationFramework/ResourceDictionary",
+          "src/RPF.PresentationFramework/ResourceReferenceExpression.cs",
+          "src/RPF.PresentationFramework/Application.cs",
+          "tests/RPF.Baml.Tests/DeferredResourceParity",
+          "tests/RPF.Presentation.Tests/DeferredResourceParity"
+        ],
+        "tokenHash": "F358EEA89EF39F3DCEA6DDC07186A6758EB3821D2937723499F31A705436AEF3"
       }
     },
     "completed": {
@@ -1845,6 +1858,13 @@
         "command": "renew",
         "baseCommit": "fd123b0186d34fe5ad233eddcd68aad8e70a3bda",
         "validUntilUtc": "2026-10-29T05:18:13.6661685\u002B00:00"
+      },
+      "d1d898cdd0ce4817825e11306e17dc16": {
+        "id": "deferred-resource-dictionary-parity",
+        "owner": "codex-resource-deferred-20261029",
+        "command": "claim",
+        "baseCommit": "1a8132203e60f6faffbc8f97cf2cf83469e598e7",
+        "validUntilUtc": "2026-10-29T05:29:16.0779511\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -3286,7 +3306,7 @@
     {
       "id": "deferred-resource-dictionary-parity",
       "priority": 2,
-      "status": "ready",
+      "status": "in-progress",
       "title": "Match WPF deferred resource dictionary loading",
       "source": "Native WPF Windows net10/net11 probes confirmed compiled BAML resources remain unconstructed through dictionary loading and DynamicResource assignment, and materialize on effective read. Freezable integration follow-up to b11eaa43d0efdb006a86fba1984685fa6f77fa79.",
       "dependsOn": [],
@@ -3305,7 +3325,19 @@
         "Verify meaningful tests locally on Windows and Linux under net10.0 and net11.0, preserve existing resources and do not use GitHub Actions."
       ],
       "nextActions": "Reproduce the native deferred resource constructor counter and shifted Freezable copy fixture, identify exact BAML records and resource ownership, then implement a narrow independently testable cohort. The retained native probe is C:/Temp/rpf-freezable-native-20261029/deferred/DeferredTests.cs on the originating Windows machine; do not rely on that path existing remotely.",
-      "claim": null
+      "claim": {
+        "owner": "codex-resource-deferred-20261029",
+        "expiresUtc": "2026-10-29T05:29:16.0779511\u002B00:00",
+        "scopes": [
+          "src/RPF.Baml/BamlDocumentReader",
+          "src/RPF.Baml/BamlRecordType.cs",
+          "src/RPF.PresentationFramework/ResourceDictionary",
+          "src/RPF.PresentationFramework/ResourceReferenceExpression.cs",
+          "src/RPF.PresentationFramework/Application.cs",
+          "tests/RPF.Baml.Tests/DeferredResourceParity",
+          "tests/RPF.Presentation.Tests/DeferredResourceParity"
+        ]
+      }
     }
   ]
 }
