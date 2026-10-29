@@ -18,7 +18,9 @@
     <PackageReference Include="RPF.Reactive" Version="$(RPFVersion)" />
   </ItemGroup>
   <ItemGroup Condition="'$(RPFUseWpf)' == 'true' and '$(RPFEffectiveBackend)' == 'WindowsWpf' and '$(ManagePackageVersionsCentrally)' == 'true'">
-    <PackageReference Include="RPF.Reactive" VersionOverride="$(RPFVersion)" />
+    <PackageReference Include="RPF.Reactive">
+      <VersionOverride Condition="'@(PackageVersion->WithMetadataValue('Identity', 'RPF.Reactive'))' == ''">$(RPFVersion)</VersionOverride>
+    </PackageReference>
   </ItemGroup>
   <ItemGroup Condition="'$(RPFEffectiveBackend)' == 'Portable'">
     <PackageReference Include="@(RPFPortablePackageReference)" />
@@ -27,13 +29,17 @@
     <PackageReference Include="RPF.Linux.DBus" Version="$(RPFVersion)" />
   </ItemGroup>
   <ItemGroup Condition="'$(RPFEffectiveBackend)' == 'Portable' and '$(RPFEnableLinuxDbus)' == 'true' and '$(ManagePackageVersionsCentrally)' == 'true'">
-    <PackageReference Include="RPF.Linux.DBus" VersionOverride="$(RPFVersion)" />
+    <PackageReference Include="RPF.Linux.DBus">
+      <VersionOverride Condition="'@(PackageVersion->WithMetadataValue('Identity', 'RPF.Linux.DBus'))' == ''">$(RPFVersion)</VersionOverride>
+    </PackageReference>
   </ItemGroup>
   <ItemGroup Condition="'$(RPFEffectiveBackend)' == 'Portable' and '$(RPFEnableLinuxAtSpi)' == 'true' and '$(ManagePackageVersionsCentrally)' != 'true'">
     <PackageReference Include="RPF.Linux.AtSpi" Version="$(RPFVersion)" />
   </ItemGroup>
   <ItemGroup Condition="'$(RPFEffectiveBackend)' == 'Portable' and '$(RPFEnableLinuxAtSpi)' == 'true' and '$(ManagePackageVersionsCentrally)' == 'true'">
-    <PackageReference Include="RPF.Linux.AtSpi" VersionOverride="$(RPFVersion)" />
+    <PackageReference Include="RPF.Linux.AtSpi">
+      <VersionOverride Condition="'@(PackageVersion->WithMetadataValue('Identity', 'RPF.Linux.AtSpi'))' == ''">$(RPFVersion)</VersionOverride>
+    </PackageReference>
   </ItemGroup>
   <PropertyGroup Condition="'$(RPFPortableWpf)' == 'true'">
     <DefineConstants>$(DefineConstants);RPF_PORTABLE</DefineConstants>
@@ -86,34 +92,86 @@
     <PackageReference Include="RPF.Browser.Servo" Version="$(RPFVersion)" Condition="'$(RPFEnableWebBrowser)' == 'true'" />
   </ItemGroup>
   <ItemGroup Condition="'$(RPFPortableWpf)' == 'true' and '$(ManagePackageVersionsCentrally)' == 'true'">
-    <PackageReference Include="RPF.PresentationFramework" VersionOverride="$(RPFVersion)" />
-    <PackageReference Include="RPF.PresentationFramework.Aero" VersionOverride="$(RPFVersion)" />
-    <PackageReference Include="RPF.PresentationFramework.Aero2" VersionOverride="$(RPFVersion)" />
-    <PackageReference Include="RPF.PresentationFramework.AeroLite" VersionOverride="$(RPFVersion)" />
-    <PackageReference Include="RPF.PresentationFramework.Classic" VersionOverride="$(RPFVersion)" />
-    <PackageReference Include="RPF.PresentationFramework.Luna" VersionOverride="$(RPFVersion)" />
-    <PackageReference Include="RPF.PresentationFramework.Royale" VersionOverride="$(RPFVersion)" />
-    <PackageReference Include="RPF.Reactive" VersionOverride="$(RPFVersion)" />
-    <PackageReference Include="RPF.System.Xaml" VersionOverride="$(RPFVersion)" />
-    <PackageReference Include="RPF.Input.Manipulations" VersionOverride="$(RPFVersion)" />
-    <PackageReference Include="RPF.UIAutomationTypes" VersionOverride="$(RPFVersion)" />
-    <PackageReference Include="RPF.UIAutomationClient" VersionOverride="$(RPFVersion)" />
-    <PackageReference Include="RPF.UIAutomationProvider" VersionOverride="$(RPFVersion)" />
-    <PackageReference Include="RPF.ReachFramework" VersionOverride="$(RPFVersion)" />
-    <PackageReference Include="RPF.System.Printing" VersionOverride="$(RPFVersion)" />
-    <PackageReference Include="RPF.WindowsBase.Canonical" VersionOverride="$(RPFVersion)" />
-    <PackageReference Include="RPF.WindowsBase.Facade" VersionOverride="$(RPFVersion)" />
+    <PackageReference Include="RPF.PresentationFramework">
+      <VersionOverride Condition="'@(PackageVersion->WithMetadataValue('Identity', 'RPF.PresentationFramework'))' == ''">$(RPFVersion)</VersionOverride>
+    </PackageReference>
+    <PackageReference Include="RPF.PresentationFramework.Aero">
+      <VersionOverride Condition="'@(PackageVersion->WithMetadataValue('Identity', 'RPF.PresentationFramework.Aero'))' == ''">$(RPFVersion)</VersionOverride>
+    </PackageReference>
+    <PackageReference Include="RPF.PresentationFramework.Aero2">
+      <VersionOverride Condition="'@(PackageVersion->WithMetadataValue('Identity', 'RPF.PresentationFramework.Aero2'))' == ''">$(RPFVersion)</VersionOverride>
+    </PackageReference>
+    <PackageReference Include="RPF.PresentationFramework.AeroLite">
+      <VersionOverride Condition="'@(PackageVersion->WithMetadataValue('Identity', 'RPF.PresentationFramework.AeroLite'))' == ''">$(RPFVersion)</VersionOverride>
+    </PackageReference>
+    <PackageReference Include="RPF.PresentationFramework.Classic">
+      <VersionOverride Condition="'@(PackageVersion->WithMetadataValue('Identity', 'RPF.PresentationFramework.Classic'))' == ''">$(RPFVersion)</VersionOverride>
+    </PackageReference>
+    <PackageReference Include="RPF.PresentationFramework.Luna">
+      <VersionOverride Condition="'@(PackageVersion->WithMetadataValue('Identity', 'RPF.PresentationFramework.Luna'))' == ''">$(RPFVersion)</VersionOverride>
+    </PackageReference>
+    <PackageReference Include="RPF.PresentationFramework.Royale">
+      <VersionOverride Condition="'@(PackageVersion->WithMetadataValue('Identity', 'RPF.PresentationFramework.Royale'))' == ''">$(RPFVersion)</VersionOverride>
+    </PackageReference>
+    <PackageReference Include="RPF.Reactive">
+      <VersionOverride Condition="'@(PackageVersion->WithMetadataValue('Identity', 'RPF.Reactive'))' == ''">$(RPFVersion)</VersionOverride>
+    </PackageReference>
+    <PackageReference Include="RPF.System.Xaml">
+      <VersionOverride Condition="'@(PackageVersion->WithMetadataValue('Identity', 'RPF.System.Xaml'))' == ''">$(RPFVersion)</VersionOverride>
+    </PackageReference>
+    <PackageReference Include="RPF.Input.Manipulations">
+      <VersionOverride Condition="'@(PackageVersion->WithMetadataValue('Identity', 'RPF.Input.Manipulations'))' == ''">$(RPFVersion)</VersionOverride>
+    </PackageReference>
+    <PackageReference Include="RPF.UIAutomationTypes">
+      <VersionOverride Condition="'@(PackageVersion->WithMetadataValue('Identity', 'RPF.UIAutomationTypes'))' == ''">$(RPFVersion)</VersionOverride>
+    </PackageReference>
+    <PackageReference Include="RPF.UIAutomationClient">
+      <VersionOverride Condition="'@(PackageVersion->WithMetadataValue('Identity', 'RPF.UIAutomationClient'))' == ''">$(RPFVersion)</VersionOverride>
+    </PackageReference>
+    <PackageReference Include="RPF.UIAutomationProvider">
+      <VersionOverride Condition="'@(PackageVersion->WithMetadataValue('Identity', 'RPF.UIAutomationProvider'))' == ''">$(RPFVersion)</VersionOverride>
+    </PackageReference>
+    <PackageReference Include="RPF.ReachFramework">
+      <VersionOverride Condition="'@(PackageVersion->WithMetadataValue('Identity', 'RPF.ReachFramework'))' == ''">$(RPFVersion)</VersionOverride>
+    </PackageReference>
+    <PackageReference Include="RPF.System.Printing">
+      <VersionOverride Condition="'@(PackageVersion->WithMetadataValue('Identity', 'RPF.System.Printing'))' == ''">$(RPFVersion)</VersionOverride>
+    </PackageReference>
+    <PackageReference Include="RPF.WindowsBase.Canonical">
+      <VersionOverride Condition="'@(PackageVersion->WithMetadataValue('Identity', 'RPF.WindowsBase.Canonical'))' == ''">$(RPFVersion)</VersionOverride>
+    </PackageReference>
+    <PackageReference Include="RPF.WindowsBase.Facade">
+      <VersionOverride Condition="'@(PackageVersion->WithMetadataValue('Identity', 'RPF.WindowsBase.Facade'))' == ''">$(RPFVersion)</VersionOverride>
+    </PackageReference>
   </ItemGroup>
   <ItemGroup Condition="'$(RPFPortableWpf)' == 'true' and ('$(OutputType)' == 'Exe' or '$(OutputType)' == 'WinExe') and '$(ManagePackageVersionsCentrally)' == 'true'">
-    <PackageReference Include="RPF.Wpf.Skia" VersionOverride="$(RPFVersion)" />
-    <PackageReference Include="RPF.Native" VersionOverride="$(RPFVersion)" Condition="'$(RPFIncludeNativeGeometry)' == 'true'" />
-    <PackageReference Include="RPF.Platform" VersionOverride="$(RPFVersion)" />
-    <PackageReference Include="RPF.Platform.Linux" VersionOverride="$(RPFVersion)" />
-    <PackageReference Include="RPF.Media" VersionOverride="$(RPFVersion)" Condition="'$(RPFEnableMedia)' == 'true'" />
-    <PackageReference Include="RPF.Viewport" VersionOverride="$(RPFVersion)" Condition="'$(RPFEnableViewport3D)' == 'true'" />
-    <PackageReference Include="RPF.Wpf.Compatibility" VersionOverride="$(RPFVersion)" />
-    <PackageReference Include="RPF.Baml" VersionOverride="$(RPFVersion)" />
-    <PackageReference Include="RPF.Browser.Servo" VersionOverride="$(RPFVersion)" Condition="'$(RPFEnableWebBrowser)' == 'true'" />
+    <PackageReference Include="RPF.Wpf.Skia">
+      <VersionOverride Condition="'@(PackageVersion->WithMetadataValue('Identity', 'RPF.Wpf.Skia'))' == ''">$(RPFVersion)</VersionOverride>
+    </PackageReference>
+    <PackageReference Include="RPF.Native" Condition="'$(RPFIncludeNativeGeometry)' == 'true'">
+      <VersionOverride Condition="'@(PackageVersion->WithMetadataValue('Identity', 'RPF.Native'))' == ''">$(RPFVersion)</VersionOverride>
+    </PackageReference>
+    <PackageReference Include="RPF.Platform">
+      <VersionOverride Condition="'@(PackageVersion->WithMetadataValue('Identity', 'RPF.Platform'))' == ''">$(RPFVersion)</VersionOverride>
+    </PackageReference>
+    <PackageReference Include="RPF.Platform.Linux">
+      <VersionOverride Condition="'@(PackageVersion->WithMetadataValue('Identity', 'RPF.Platform.Linux'))' == ''">$(RPFVersion)</VersionOverride>
+    </PackageReference>
+    <PackageReference Include="RPF.Media" Condition="'$(RPFEnableMedia)' == 'true'">
+      <VersionOverride Condition="'@(PackageVersion->WithMetadataValue('Identity', 'RPF.Media'))' == ''">$(RPFVersion)</VersionOverride>
+    </PackageReference>
+    <PackageReference Include="RPF.Viewport" Condition="'$(RPFEnableViewport3D)' == 'true'">
+      <VersionOverride Condition="'@(PackageVersion->WithMetadataValue('Identity', 'RPF.Viewport'))' == ''">$(RPFVersion)</VersionOverride>
+    </PackageReference>
+    <PackageReference Include="RPF.Wpf.Compatibility">
+      <VersionOverride Condition="'@(PackageVersion->WithMetadataValue('Identity', 'RPF.Wpf.Compatibility'))' == ''">$(RPFVersion)</VersionOverride>
+    </PackageReference>
+    <PackageReference Include="RPF.Baml">
+      <VersionOverride Condition="'@(PackageVersion->WithMetadataValue('Identity', 'RPF.Baml'))' == ''">$(RPFVersion)</VersionOverride>
+    </PackageReference>
+    <PackageReference Include="RPF.Browser.Servo" Condition="'$(RPFEnableWebBrowser)' == 'true'">
+      <VersionOverride Condition="'@(PackageVersion->WithMetadataValue('Identity', 'RPF.Browser.Servo'))' == ''">$(RPFVersion)</VersionOverride>
+    </PackageReference>
   </ItemGroup>
   <!-- Source-backed SDK validation replaces the package added to the portable
        profile with its repository project. The Exists guard deliberately keeps

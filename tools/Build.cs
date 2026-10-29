@@ -334,6 +334,19 @@ namespace RPF.Tools
             _ => throw new ArgumentException($"Unknown command: {command}")
         };
 
+        /// <summary>Reads the first-party package cohort from the repository central authority.</summary>
+        /// <returns>The centrally configured package version.</returns>
+        private static async Task<string> ReadCentralPackageVersion()
+        {
+            var version = (await Capture(DotNet, ["msbuild", "src/RPF.Core/RPF.Core.csproj", "-nologo", "-getProperty:RPFPackageVersion"])).Trim();
+            if (string.IsNullOrWhiteSpace(version))
+            {
+                throw new InvalidDataException("Directory.Packages.props must define RPFPackageVersion for repository verification.");
+            }
+
+            return version;
+        }
+
         /// <summary>Resolves a repository-relative path.</summary>
         /// <param name = "path">The native asset or repository-relative path.</param>
         /// <returns>The resolved absolute path.</returns>
@@ -343,7 +356,7 @@ namespace RPF.Tools
         /// <returns>A task that completes when the operation finishes.</returns>
         private async Task Pack()
         {
-            var packageVersion = (await Capture(DotNet, ["msbuild", "src/RPF.Core/RPF.Core.csproj", "-nologo", "-restore", "-t:MinVer", "-getProperty:PackageVersion"])).Trim();
+            var packageVersion = await ReadCentralPackageVersion();
 
             var feed = Full(PackageFeed);
             _ = Directory.CreateDirectory(feed);
@@ -432,13 +445,19 @@ namespace RPF.Tools
             var xml = XDocument.Load(specification);
             var metadata = xml.Root?.Element(xml.Root.Name.Namespace + "metadata") ?? throw new InvalidDataException("SDK package metadata is missing.");
             var version = metadata.Element(metadata.Name.Namespace + "version")?.Value ?? throw new InvalidDataException("SDK package version is missing.");
+            var centralVersion = await ReadCentralPackageVersion();
+            if (!string.Equals(version, centralVersion, StringComparison.Ordinal))
+            {
+                throw new InvalidDataException($"Packed SDK version {version} differs from central RPFPackageVersion {centralVersion}; repack the verification feed.");
+            }
+
             var global = JsonNode.Parse(await File.ReadAllTextAsync(Full(GlobalJson))) ?? throw new InvalidDataException("Repository global.json is empty.");
             global["msbuild-sdks"] = new JsonObject
             {
                 [RpfSdk] = version
             };
             await File.WriteAllTextAsync(Full(SampleGlobalJson), global.ToJsonString(JsonOptions));
-            new XDocument(new XElement("Project", new XElement("PropertyGroup", new XElement("RPFPackageVersion", version)))).Save(Full("samples/RPF.PackageVersion.props"));
+
             await Log($"Samples resolve RPF.Sdk and first-party packages at {version}.");
         }
 
