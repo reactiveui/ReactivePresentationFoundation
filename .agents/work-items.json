@@ -674,6 +674,14 @@
         "nextActions": "Run full Linux Presentation.Tests build and targeted XML namespace collection tests when capacity permits; compare native WPF and remaining enumeration/reentrancy behavior before completion.",
         "recordedUtc": "2026-10-29T15:38:07.7280269\u002B00:00",
         "owner": "codex-linux-xmlenumerator-20261029"
+      },
+      "xaml-set-callbase-invoker-parity": {
+        "commit": "22f01bebf79eddbf272c560fc3c199ab406ca64d",
+        "summary": "Match WPF base XAML set-value callback dispatch without invoker lookup",
+        "tests": "Linux Release net10 System.Xaml build and analyzer-enabled focused harness build passed zero warnings/errors; 4/4 focused tests passed. Two affected tests failed against an earlier unchanged System.Xaml binary due to unwanted invoker lookup. WPF source reviewed. Full Presentation.Tests project and native WPF/Native AOT were not run.",
+        "nextActions": "Run broader XAML writer and Presentation.Tests suites against the integrated change; compare with known baseline failures and assess Native AOT. Native WPF execution remains unverified under the Linux-only constraint. Task remains partial pending broader validation.",
+        "recordedUtc": "2026-10-29T15:49:37.8698076\u002B00:00",
+        "owner": "codex-linux-xaml-callbase-20261029"
       }
     },
     "operations": {
@@ -5296,6 +5304,13 @@
         "command": "complete",
         "baseCommit": "46d4e37f6c60d7ef98ba9ff9965d89262206fa9b",
         "validUntilUtc": "2026-10-29T19:41:58.9290493\u002B00:00"
+      },
+      "f9850f31d9f04bbd99e5ae134a6b2189": {
+        "id": "xaml-set-callbase-invoker-parity",
+        "owner": "codex-linux-xaml-callbase-20261029",
+        "command": "checkpoint",
+        "baseCommit": "22f01bebf79eddbf272c560fc3c199ab406ca64d",
+        "validUntilUtc": "2026-10-29T19:44:41.5939953\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -5440,6 +5455,14 @@
           "src/RPF.System.Xaml/Markup/XamlSetTypeConverterEventArgs.cs",
           "tests/RPF.Presentation.Tests/XamlSetCallBaseParity"
         ]
+      },
+      "lastCheckpoint": {
+        "commit": "22f01bebf79eddbf272c560fc3c199ab406ca64d",
+        "summary": "Match WPF base XAML set-value callback dispatch without invoker lookup",
+        "tests": "Linux Release net10 System.Xaml build and analyzer-enabled focused harness build passed zero warnings/errors; 4/4 focused tests passed. Two affected tests failed against an earlier unchanged System.Xaml binary due to unwanted invoker lookup. WPF source reviewed. Full Presentation.Tests project and native WPF/Native AOT were not run.",
+        "nextActions": "Run broader XAML writer and Presentation.Tests suites against the integrated change; compare with known baseline failures and assess Native AOT. Native WPF execution remains unverified under the Linux-only constraint. Task remains partial pending broader validation.",
+        "recordedUtc": "2026-10-29T15:49:37.8698076\u002B00:00",
+        "owner": "codex-linux-xaml-callbase-20261029"
       }
     },
     {
