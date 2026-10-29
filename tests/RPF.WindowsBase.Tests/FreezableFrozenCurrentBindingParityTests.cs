@@ -84,6 +84,71 @@ public sealed class FreezableFrozenCurrentBindingParityTests
         await Assert.That(sourceValue).IsEqualTo(UpdatedBindingValue);
     }
 
+    /// <summary>An equal-reference current proposal retains the ordinary binding copy path.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task EqualBoundCurrentValueKeepsBaseCopyExpression()
+    {
+        var model = new BindingSource();
+        var source = new SolidColorBrush();
+        var expression = BindingOperations.SetBinding(source, BoundValueProperty, new Binding(nameof(BindingSource.Value)) { Source = model, Mode = BindingMode.OneWay });
+        var initial = source.GetValue(BoundValueProperty);
+        source.SetCurrentValue(BoundValueProperty, initial);
+        var copy = source.Clone();
+        var frozenFailure = CaptureFailure(() => _ = source.GetAsFrozen());
+        var repeatedFailure = CaptureFailure(() => _ = source.GetAsFrozen());
+        var current = source.CloneCurrentValue();
+        var frozenCurrent = source.GetCurrentValueAsFrozen();
+        var sourceBound = ReferenceEquals(BindingOperations.GetBindingExpression(source, BoundValueProperty), expression);
+        var copyBound = BindingOperations.GetBindingExpression(copy, BoundValueProperty) is not null;
+        var sourceMutable = !source.IsFrozen;
+        model.Value = UpdatedBindingValue;
+        var sourceValue = source.GetValue(BoundValueProperty);
+        var copiedValue = copy.GetValue(BoundValueProperty);
+
+        await Assert.That(frozenFailure).IsTypeOf<InvalidOperationException>();
+        await Assert.That(repeatedFailure).IsTypeOf<InvalidOperationException>();
+        await Assert.That(sourceBound).IsTrue();
+        await Assert.That(copyBound).IsTrue();
+        await Assert.That(sourceMutable).IsTrue();
+        await Assert.That(sourceValue).IsEqualTo(UpdatedBindingValue);
+        await Assert.That(copiedValue).IsEqualTo(UpdatedBindingValue);
+        await Assert.That(current.GetValue(BoundValueProperty)).IsSameReferenceAs(initial);
+        await Assert.That(frozenCurrent.GetValue(BoundValueProperty)).IsSameReferenceAs(initial);
+        await Assert.That(frozenCurrent.IsFrozen).IsTrue();
+    }
+
+    /// <summary>A null current proposal over a nonnull binding fails base copies while current copies snapshot null.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task NullBoundCurrentValueFailsBaseCopiesWithoutDetachingSource()
+    {
+        var model = new BindingSource();
+        var source = new SolidColorBrush();
+        var expression = BindingOperations.SetBinding(source, BoundValueProperty, new Binding(nameof(BindingSource.Value)) { Source = model, Mode = BindingMode.OneWay });
+        source.SetCurrentValue(BoundValueProperty, null!);
+        var cloneFailure = CaptureFailure(() => _ = source.Clone());
+        var frozenFailure = CaptureFailure(() => _ = source.GetAsFrozen());
+        var repeatedFailure = CaptureFailure(() => _ = source.GetAsFrozen());
+        var current = source.CloneCurrentValue();
+        var frozenCurrent = source.GetCurrentValueAsFrozen();
+        var sourceBound = ReferenceEquals(BindingOperations.GetBindingExpression(source, BoundValueProperty), expression);
+        var sourceMutable = !source.IsFrozen;
+        model.Value = UpdatedBindingValue;
+        var sourceValue = source.GetValue(BoundValueProperty);
+
+        await Assert.That(cloneFailure).IsTypeOf<NullReferenceException>();
+        await Assert.That(frozenFailure).IsTypeOf<NullReferenceException>();
+        await Assert.That(repeatedFailure).IsTypeOf<NullReferenceException>();
+        await Assert.That(current.GetValue(BoundValueProperty)).IsNull();
+        await Assert.That(current.IsFrozen).IsFalse();
+        await Assert.That(frozenCurrent.GetValue(BoundValueProperty)).IsNull();
+        await Assert.That(frozenCurrent.IsFrozen).IsTrue();
+        await Assert.That(sourceBound).IsTrue();
+        await Assert.That(sourceMutable).IsTrue();
+        await Assert.That(sourceValue).IsEqualTo(UpdatedBindingValue);
+    }
+
     /// <summary>A source-only veto does not run before the newly created copy is frozen.</summary>
     /// <returns>The assertion task.</returns>
     [Test]
