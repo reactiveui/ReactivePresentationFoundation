@@ -1,7 +1,6 @@
 {
   "version": 1,
   "nextReady": [
-    "central-package-management-consolidation",
     "binding-expression-status-api",
     "binding-source-transfer-dirty-phases",
     "freezable-frozen-current-binding",
@@ -150,6 +149,19 @@
           "AGENTS.md"
         ],
         "tokenHash": "17293C7389FBE5EA72B5221E0B06A85370DF4ED989907B57BE299536E10882C0"
+      },
+      "central-package-management-consolidation": {
+        "owner": "codex-cpm-dcfb91bf9b944bd0b478f66acb5b2bff",
+        "expiresUtc": "2026-10-29T10:10:43.1654472\u002B00:00",
+        "scopes": [
+          "Directory.Packages.props",
+          "Plugins/",
+          "validation/",
+          "docs/validation/",
+          "docs/compatibility-receipts/",
+          "samples/ReactiveFrame/ReactiveFrame.csproj"
+        ],
+        "tokenHash": "6FCAF33ED2C92177C1F538B4C9A30E6778B930963D6C355D184F6AD6ED399147"
       }
     },
     "completed": {
@@ -3456,6 +3468,13 @@
         "command": "claim",
         "baseCommit": "43b74bb9e78dca2235d32490ff5f5c87f69d6651",
         "validUntilUtc": "2026-10-29T10:05:51.6073323\u002B00:00"
+      },
+      "1231fccc9f2b4aaa82257fbafea4be90": {
+        "id": "central-package-management-consolidation",
+        "owner": "codex-cpm-dcfb91bf9b944bd0b478f66acb5b2bff",
+        "command": "claim",
+        "baseCommit": "5ee4116f06e4447efbbf0b8f02853fe7e6e8ab84",
+        "validUntilUtc": "2026-10-29T10:10:43.1654472\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -3507,7 +3526,7 @@
     {
       "id": "central-package-management-consolidation",
       "priority": 1,
-      "status": "ready",
+      "status": "in-progress",
       "title": "Consolidate repository central package management",
       "source": "User request 2026-10-29",
       "dependsOn": [],
@@ -3524,7 +3543,18 @@
         "Repository instructions do not require per-directory central package management.",
         "Affected restores, builds and meaningful tests are verified locally on Windows and Linux, with limitations recorded."
       ],
-      "claim": null
+      "claim": {
+        "owner": "codex-cpm-dcfb91bf9b944bd0b478f66acb5b2bff",
+        "expiresUtc": "2026-10-29T10:10:43.1654472\u002B00:00",
+        "scopes": [
+          "Directory.Packages.props",
+          "Plugins/",
+          "validation/",
+          "docs/validation/",
+          "docs/compatibility-receipts/",
+          "samples/ReactiveFrame/ReactiveFrame.csproj"
+        ]
+      }
     },
     {
       "id": "tmds-dbus-protocol-0952",
