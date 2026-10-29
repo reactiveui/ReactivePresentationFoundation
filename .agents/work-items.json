@@ -544,6 +544,14 @@
         "nextActions": "Compare retry, reentrancy and duplicate-member state directly against native WPF, including alias failures and deferred BAML, then complete only after native verification.",
         "recordedUtc": "2026-10-29T14:43:32.3439580\u002B00:00",
         "owner": "codex-linux-connection-state-946095beeaf247a9a7774468e0babbeb"
+      },
+      "contentelement-enabled-core-phase": {
+        "commit": "7945780aa2518d8d2bb92f63e1f10009d4f325bf",
+        "summary": "Add scoped ContentElement enabled core and shared IsEnabled ownership with TUnit coverage; keyboard observer-exception ordering remains unresolved.",
+        "tests": "Strict Release net10.0 and net11.0 builds: 0 warnings/errors each. ContentEnabledDependencyTests: 8/8 each; scoped suite: 209/209 each. Broad *Keyboard* cohort: 83/92 each, with the same nine failing identities reproduced on a clean baseline for both TFMs. Tested base afb20541c6bf79c9e5829d06f91e1edf60385b0e. Logs: /tmp/rpf-content-enabled-net10-*.log, /tmp/rpf-content-enabled-net11-*.log, /tmp/rpf-content-enabled-baseline-net10-*.log, /tmp/rpf-content-enabled-baseline-net11-*.log.",
+        "nextActions": "Preserve existing keyboard-focused-readonly-parity next actions and checkpoints. Resolve keyboard observer exception ordering, including event subscription ordering and exception recovery. Continue the broader IsEnabled parity work: content logical/visual parent and descendant propagation, Hyperlink, UIElement3D, input and automation invalidation, native Windows WPF net10.0/net11.0, and trimming/native AOT validation. Do not claim complete WPF or native AOT parity from this phase.",
+        "recordedUtc": "2026-10-29T14:45:51.3487454\u002B00:00",
+        "owner": "codex-content-enabled-20261029-152cf574750e"
       }
     },
     "operations": {
@@ -4788,6 +4796,13 @@
         "command": "release",
         "baseCommit": "e29725c4e80a3c41fac66a837e88288b890fdf50",
         "validUntilUtc": "2026-10-29T18:11:33.0055535\u002B00:00"
+      },
+      "694b505889b04e7f9ac2c6e434381971": {
+        "id": "contentelement-enabled-core-phase",
+        "owner": "codex-content-enabled-20261029-152cf574750e",
+        "command": "checkpoint",
+        "baseCommit": "1a07afab3ac53fa41ffc15b18fa255678905d2a0",
+        "validUntilUtc": "2026-10-29T18:24:21.3526027\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -7297,6 +7312,14 @@
           "src/RPF.PresentationCore/ContentElement.KeyboardFocusParity.cs",
           "tests/RPF.Presentation.Tests/ContentEnabledDependencyTests.cs"
         ]
+      },
+      "lastCheckpoint": {
+        "commit": "7945780aa2518d8d2bb92f63e1f10009d4f325bf",
+        "summary": "Add scoped ContentElement enabled core and shared IsEnabled ownership with TUnit coverage; keyboard observer-exception ordering remains unresolved.",
+        "tests": "Strict Release net10.0 and net11.0 builds: 0 warnings/errors each. ContentEnabledDependencyTests: 8/8 each; scoped suite: 209/209 each. Broad *Keyboard* cohort: 83/92 each, with the same nine failing identities reproduced on a clean baseline for both TFMs. Tested base afb20541c6bf79c9e5829d06f91e1edf60385b0e. Logs: /tmp/rpf-content-enabled-net10-*.log, /tmp/rpf-content-enabled-net11-*.log, /tmp/rpf-content-enabled-baseline-net10-*.log, /tmp/rpf-content-enabled-baseline-net11-*.log.",
+        "nextActions": "Preserve existing keyboard-focused-readonly-parity next actions and checkpoints. Resolve keyboard observer exception ordering, including event subscription ordering and exception recovery. Continue the broader IsEnabled parity work: content logical/visual parent and descendant propagation, Hyperlink, UIElement3D, input and automation invalidation, native Windows WPF net10.0/net11.0, and trimming/native AOT validation. Do not claim complete WPF or native AOT parity from this phase.",
+        "recordedUtc": "2026-10-29T14:45:51.3487454\u002B00:00",
+        "owner": "codex-content-enabled-20261029-152cf574750e"
       }
     }
   ]
