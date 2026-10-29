@@ -93,7 +93,7 @@ public sealed class SetterXamlConversionTests
         const string Markup = $"{StyleStart}<Setter Value=\"not-a-number\" Property=\"FrameworkElement.Missing\" />{StyleEnd}";
         var failure = await Assert.That(static () => System.Windows.Markup.XamlReader.Parse(Markup)).Throws<System.Windows.Markup.XamlParseException>();
         await Assert.That(failure!.InnerException).IsTypeOf<ArgumentNullException>();
-        await Assert.That(((ArgumentNullException)failure.InnerException!).ParamName).IsEqualTo("value");
+        await Assert.That(((ArgumentNullException)failure.InnerException!).ParamName).IsEqualTo("property");
     }
 
     /// <summary>A non-Setter receiver fails before event-argument validation.</summary>
