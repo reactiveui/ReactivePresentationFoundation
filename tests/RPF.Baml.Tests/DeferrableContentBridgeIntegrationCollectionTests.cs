@@ -32,8 +32,8 @@ public sealed class DeferrableContentBridgeIntegrationCollectionTests
     /// <summary>The canonical collection closing record.</summary>
     private const byte CollectionEndRecord = 12;
 
-    /// <summary>The mismatched complex property closing record.</summary>
-    private const byte ComplexEndRecord = 8;
+    /// <summary>The element end before the list property closes.</summary>
+    private const byte ComplexEndRecord = 4;
 
     /// <summary>Retains existing list identity, ordered children and deferred factory timing.</summary>
     /// <param name="nonshared">Whether to exercise the SDK nonshared resource.</param>
@@ -78,10 +78,10 @@ public sealed class DeferrableContentBridgeIntegrationCollectionTests
         await Assert.That(DeferredFixture.CollectionNode.Constructions).IsEqualTo(expectedParents * ChildCount);
     }
 
-    /// <summary>Rejects a mismatched closing record before constructing resources.</summary>
+    /// <summary>Rejects an element end while the collection property remains open before constructing resources.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    public async Task MismatchedCollectionClosureIsRejectedBeforeReplayAsync()
+    public async Task UnclosedCollectionPropertyIsRejectedBeforeReplayAsync()
     {
         DeferredFixture.CollectionParent.Constructions = 0;
         DeferredFixture.CollectionParent.GetterCalls = 0;
@@ -89,7 +89,7 @@ public sealed class DeferrableContentBridgeIntegrationCollectionTests
         var bytes = Convert.FromBase64String(Fixture);
         await Assert.That(bytes[CollectionEndOffset]).IsEqualTo(CollectionEndRecord);
 
-        // Protocol-negative mutation only: replace PropertyIListEnd with PropertyComplexEnd.
+        // Protocol-negative mutation only: replace PropertyIListEnd with ElementEnd.
         bytes[CollectionEndOffset] = ComplexEndRecord;
         await using var stream = new MemoryStream(bytes, false);
         var dictionary = new DeferredFixture.DictionaryRoot();

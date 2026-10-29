@@ -104,10 +104,10 @@ internal sealed partial class BamlDocumentReader
 
     /// <summary>Checks the finite set of generic list declarations with ordinary add semantics.</summary>
     /// <param name="member">The exact owner-qualified property.</param>
-    /// <returns>Whether metadata identifies a readable getter-only generic list.</returns>
+    /// <returns>Whether metadata identifies a readable generic list.</returns>
     private static bool IsCompiledListMember(XamlMember member)
     {
-        if (!member.IsReadOnly || member.IsWriteOnly || !member.Type.IsCollection || member.Type.IsDictionary)
+        if (member.IsWriteOnly || !member.Type.IsCollection || member.Type.IsDictionary)
         {
             return false;
         }
@@ -191,9 +191,14 @@ internal sealed partial class BamlDocumentReader
     /// <returns>Whether the matching end record was handled.</returns>
     private static bool ReadCompiledComplexEnd(CompiledNodeScope scope)
     {
-        if (scope.Current is not { Member: not null, HasChild: true, IsListProperty: false } current)
+        if (scope.Current is { IsListProperty: true })
         {
-            throw new InvalidDataException("A compiled complex property requires exactly one completed value and a matching end record.");
+            return ReadCompiledListEnd(scope);
+        }
+
+        if (scope.Current is not { Member: not null, IsListProperty: false } current)
+        {
+            throw new InvalidDataException("A compiled property end requires an open property.");
         }
 
         scope.Writer.WriteEndMember();
@@ -290,9 +295,8 @@ internal sealed partial class BamlDocumentReader
         BamlRecordType.ElementStart => ReadCompiledStart(scope),
         BamlRecordType.ElementEnd => ReadCompiledEnd(scope),
         BamlRecordType.PropertyComplexStart => ReadCompiledComplexStart(scope),
-        BamlRecordType.PropertyComplexEnd => ReadCompiledComplexEnd(scope),
         BamlRecordType.PropertyIListStart => ReadCompiledListStart(scope),
-        BamlRecordType.PropertyIListEnd => ReadCompiledListEnd(scope),
+        BamlRecordType.PropertyComplexEnd or BamlRecordType.PropertyIListEnd or BamlRecordType.PropertyArrayEnd => ReadCompiledComplexEnd(scope),
         BamlRecordType.Property or BamlRecordType.PropertyWithConverter => ReadCompiledProperty(record, end, scope),
         BamlRecordType.PropertyStringReference => ReadCompiledStringReference(scope),
         BamlRecordType.PropertyTypeReference => ReadCompiledTypeReference(scope),
@@ -345,18 +349,19 @@ internal sealed partial class BamlDocumentReader
     {
         var member = ResolveCompiledMember(scope.CurrentType, scope.IsOpen, _reader.ReadInt16());
         if (member is null || scope.Current!.Member is not null ||
-            member.Type.IsCollection || member.Type.IsDictionary)
+            ((member.Type.IsCollection || member.Type.IsDictionary) && !IsCompiledListMember(member)))
         {
             return false;
         }
 
         scope.Current.Member = member;
         scope.Current.HasChild = false;
+        scope.Current.IsListProperty = IsCompiledListMember(member);
         scope.Writer.WriteStartMember(member);
         return true;
     }
 
-    /// <summary>Opens an explicit getter-only generic list property.</summary>
+    /// <summary>Opens an explicit readable generic list property.</summary>
     /// <param name="scope">The independent node translation state.</param>
     /// <returns>Whether the property supports native implicit list framing.</returns>
     private bool ReadCompiledListStart(CompiledNodeScope scope)
