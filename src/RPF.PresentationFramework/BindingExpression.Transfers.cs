@@ -119,6 +119,7 @@ public sealed partial class BindingExpression
         else if (ReferenceEquals(value, Binding.DoNothing))
         {
             _isDirty = false;
+            _needsValidation = false;
         }
     }
 
@@ -133,6 +134,8 @@ public sealed partial class BindingExpression
         var criticalFailure = false;
         ValidationError? sourceWriteError = null;
         forwardValidationError = null;
+        var wasUpdatingSource = _updatingSource;
+        _updatingSource = true;
         try
         {
             sourceWritten = TryWriteSource(value);
@@ -156,6 +159,7 @@ public sealed partial class BindingExpression
             finally
             {
                 _isDirty = false;
+                _updatingSource = wasUpdatingSource;
             }
 
             if (!sourceWritten && sourceWriteError is not null && !IsDetached)
@@ -168,11 +172,17 @@ public sealed partial class BindingExpression
     /// <summary>Completes post-write rules and implicit synchronous source validation.</summary>
     /// <param name="value">The converted value already written to the source.</param>
     /// <returns>Whether every post-write validation stage succeeded.</returns>
-    private bool CompleteSourceValidation(object? value) =>
-        !IsDetached &&
-        ValidateRules(value, ValidationStep.UpdatedValue) &&
-        ApplyImplicitDataErrorValidation() &&
-        ValidateRules(value, ValidationStep.CommittedValue);
+    private bool CompleteSourceValidation(object? value)
+    {
+        if (IsDetached || !ValidateRules(value, ValidationStep.UpdatedValue) ||
+            !ApplyImplicitDataErrorValidation() || !ValidateRules(value, ValidationStep.CommittedValue))
+        {
+            return false;
+        }
+
+        _needsValidation = false;
+        return true;
+    }
 
     /// <summary>Converts the proposed target value back to the source type.</summary>
     /// <param name="value">The raw target value.</param>
@@ -537,6 +547,7 @@ public sealed partial class BindingExpression
             _lastTransferredTargetValue = value;
             _hasTransferredTargetValue = true;
             _isDirty = false;
+            _needsValidation &= _updatingSource;
             return;
         }
 
@@ -558,6 +569,7 @@ public sealed partial class BindingExpression
 
         // WPF cleans after forward rules and their error callbacks have returned.
         _isDirty = false;
+        _needsValidation &= _updatingSource;
     }
 
     /// <summary>Validates the current target while a nested initial OneTime transfer unwinds.</summary>
@@ -680,6 +692,7 @@ public sealed partial class BindingExpression
         _hasTransferredTargetValue = true;
         _hasCompletedTargetTransfer = true;
         _isDirty = false;
+        _needsValidation &= _updatingSource;
     }
 
     /// <summary>Retains a nested proposal without publishing it.</summary>

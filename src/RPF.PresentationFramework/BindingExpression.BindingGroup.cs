@@ -43,7 +43,7 @@ public sealed partial class BindingExpression
         value = TargetProperty is { } dependencyProperty
             ? Target.GetValue(dependencyProperty)
             : GetClrProperty().GetValue(TargetElement);
-        return !_isDirty || ValidateRules(value, ValidationStep.RawProposedValue);
+        return !NeedsValidation || ValidateRules(value, ValidationStep.RawProposedValue);
     }
 
     /// <summary>Converts and validates a raw proposal for a group transaction.</summary>
@@ -53,7 +53,9 @@ public sealed partial class BindingExpression
     internal bool TryGetGroupConvertedValue(object? rawValue, out object? convertedValue)
     {
         convertedValue = ConvertProposedValue(rawValue);
-        return !ShouldSkipSourceUpdate(convertedValue) && (!_isDirty || ValidateRules(convertedValue, ValidationStep.ConvertedProposedValue));
+        return ReferenceEquals(convertedValue, Binding.DoNothing)
+            ? !IsDetached
+            : !ShouldSkipSourceUpdate(convertedValue) && (!NeedsValidation || ValidateRules(convertedValue, ValidationStep.ConvertedProposedValue));
     }
 
     /// <summary>Writes one prevalidated proposal and runs the updated-value validation stage.</summary>
@@ -61,7 +63,7 @@ public sealed partial class BindingExpression
     /// <returns>Whether the source write and updated-value validation succeeded.</returns>
     internal bool UpdateSourceFromBindingGroup(object? value)
     {
-        if (!_isDirty)
+        if (!NeedsValidation && !_isDirty)
         {
             return true;
         }
@@ -74,7 +76,7 @@ public sealed partial class BindingExpression
         _updating = true;
         try
         {
-            return AttemptSourceUpdate(value, out _) &&
+            return WriteBindingGroupProposal(value) &&
                 !IsDetached &&
                 ValidateRules(value, ValidationStep.UpdatedValue) &&
                 ApplyImplicitDataErrorValidation();
@@ -88,7 +90,21 @@ public sealed partial class BindingExpression
     /// <summary>Runs the binding's committed-value rules after an item transaction commits.</summary>
     /// <param name="value">The converted value written during the transaction.</param>
     /// <returns>Whether committed-value validation succeeded.</returns>
-    internal bool ValidateGroupCommittedValue(object? value) => !IsDetached && ValidateRules(value, ValidationStep.CommittedValue);
+    internal bool ValidateGroupCommittedValue(object? value)
+    {
+        if (!NeedsValidation)
+        {
+            return true;
+        }
+
+        if (IsDetached || !ValidateRules(value, ValidationStep.CommittedValue))
+        {
+            return false;
+        }
+
+        _needsValidation = false;
+        return true;
+    }
 
     /// <summary>Finds a locally owned named group through intervening differently named groups.</summary>
     /// <param name="element">The binding target where the ancestor search begins.</param>
@@ -126,6 +142,12 @@ public sealed partial class BindingExpression
         Visual visual => visual.VisualParent,
         _ => null,
     };
+
+    /// <summary>Writes a group proposal only when the binding has a source update to perform.</summary>
+    /// <param name="value">The prevalidated proposal.</param>
+    /// <returns>Whether no write was required or the source setter succeeded.</returns>
+    private bool WriteBindingGroupProposal(object? value) =>
+        !_isDirty || ReferenceEquals(value, Binding.DoNothing) || AttemptSourceUpdate(value, out _);
 
     /// <summary>Checks whether the candidate group accepts this binding by name or source identity.</summary>
     /// <param name="candidate">The candidate group.</param>

@@ -30,6 +30,9 @@ public sealed class BindingExpressionStatusContractTests
     /// <summary>The numeric fallback used for a failed opacity conversion.</summary>
     private const double FallbackOpacity = 0.25;
 
+    /// <summary>The rule calls needed to reject a proposal and then accept its retry.</summary>
+    private const int RejectedAndRecoveredRuleCalls = 2;
+
     /// <summary>The nullable-number target's position in the conversion matrix.</summary>
     private const int NullableNumberKind = 2;
 
@@ -111,6 +114,375 @@ public sealed class BindingExpressionStatusContractTests
         await Assert.That(result.activeStatus).IsEqualTo(BindingStatus.Active);
         await Assert.That(result.pathErrorStatus).IsEqualTo(BindingStatus.PathError);
         await Assert.That(result.detached).IsEqualTo(BindingStatus.Detached);
+    }
+
+    /// <summary>Checks detached validation skips clean proposals and rejects pending proposals before calling application rules.</summary>
+    /// <param name="twoWay">Whether the clean expression supports source updates.</param>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task DetachedCleanExpressionValidatesWithoutRunningRules(bool twoWay)
+    {
+        var result = await OnSta(() =>
+        {
+            var source = new Source { Text = RecoveredText };
+            var target = new TextBox();
+            var rule = new DetachmentRule();
+            var binding = new Binding(nameof(Source.Text))
+            {
+                Source = source,
+                Mode = twoWay ? BindingMode.TwoWay : BindingMode.OneWay,
+                UpdateSourceTrigger = UpdateSourceTrigger.Explicit,
+            };
+            binding.ValidationRules.Add(rule);
+            var expression = BindingOperations.SetBinding(target, TextBox.TextProperty, binding);
+            var attachedValid = expression.ValidateWithoutUpdate();
+            BindingOperations.ClearBinding(target, TextBox.TextProperty);
+            var detachedValid = expression.ValidateWithoutUpdate();
+            return (attachedValid, detachedValid, expression.Status, expression.IsDirty, rule.Calls, source.Text);
+        });
+
+        await Assert.That(result.attachedValid).IsTrue();
+        await Assert.That(result.detachedValid).IsTrue();
+        await Assert.That(result.Status).IsEqualTo(BindingStatus.Detached);
+        await Assert.That(result.IsDirty).IsFalse();
+        await Assert.That(result.Calls).IsEqualTo(0);
+        await Assert.That(result.Text).IsEqualTo(RecoveredText);
+    }
+
+    /// <summary>Checks detachment clears errors while retaining a pending validation obligation.</summary>
+    /// <param name="validateFirst">Whether to publish a rejected raw proposal before detaching.</param>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task DetachedDirtyExpressionRejectsValidationBeforeApplicationRules(bool validateFirst)
+    {
+        var result = await OnSta(() =>
+        {
+            var source = new Source { Text = RecoveredText };
+            var target = new TextBox();
+            var rule = new DetachmentRule();
+            var binding = new Binding(nameof(Source.Text))
+            {
+                Source = source,
+                Mode = BindingMode.TwoWay,
+                UpdateSourceTrigger = UpdateSourceTrigger.Explicit,
+            };
+            binding.ValidationRules.Add(rule);
+            var expression = BindingOperations.SetBinding(target, TextBox.TextProperty, binding);
+            target.Text = ProposedText;
+            var rejected = validateFirst && !expression.ValidateWithoutUpdate();
+            var hadError = expression.HasValidationError;
+            var calls = rule.Calls;
+            BindingOperations.ClearBinding(target, TextBox.TextProperty);
+            Exception? failure = null;
+            try
+            {
+                _ = expression.ValidateWithoutUpdate();
+            }
+            catch (InvalidOperationException exception)
+            {
+                failure = exception;
+            }
+
+            return (rejected, hadError, calls, afterCalls: rule.Calls, failure,
+                expression.Status, expression.IsDirty, expression.HasValidationError,
+                targetHasError: Validation.GetHasError(target), source.Text);
+        });
+
+        await Assert.That(result.rejected).IsEqualTo(validateFirst);
+        await Assert.That(result.hadError).IsEqualTo(validateFirst);
+        await Assert.That(result.failure).IsTypeOf<InvalidOperationException>();
+        await Assert.That(result.afterCalls).IsEqualTo(result.calls);
+        await Assert.That(result.Status).IsEqualTo(BindingStatus.Detached);
+        await Assert.That(result.IsDirty).IsTrue();
+        await Assert.That(result.HasValidationError).IsFalse();
+        await Assert.That(result.targetHasError).IsFalse();
+        await Assert.That(result.Text).IsEqualTo(RecoveredText);
+    }
+
+    /// <summary>Checks a completed target refresh retires a pending ordinary or priority-child validation proposal.</summary>
+    /// <param name="priority">Whether a priority expression owns the source binding.</param>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task TargetRefreshClearsPendingValidationBeforeDetachment(bool priority)
+    {
+        var result = await OnSta(() =>
+        {
+            var source = new Source { Text = RecoveredText };
+            var target = new TextBox();
+            var rule = new PendingValidationRule(ValidationStep.RawProposedValue);
+            var child = new Binding(nameof(Source.Text))
+            {
+                Source = source,
+                Mode = BindingMode.TwoWay,
+                UpdateSourceTrigger = UpdateSourceTrigger.Explicit,
+            };
+            child.ValidationRules.Add(rule);
+            BindingExpression active;
+            if (priority)
+            {
+                var binding = new PriorityBinding();
+                binding.Bindings.Add(child);
+                var expression = (PriorityBindingExpression)BindingOperations.SetBinding(target, TextBox.TextProperty, binding);
+                active = (BindingExpression)expression.ActiveBindingExpression!;
+            }
+            else
+            {
+                active = (BindingExpression)BindingOperations.SetBinding(target, TextBox.TextProperty, child);
+            }
+
+            target.Text = ProposedText;
+            var dirtyBeforeRefresh = active.IsDirty;
+            var pendingValid = active.ValidateWithoutUpdate();
+            var pendingCalls = rule.Calls;
+            active.UpdateTarget();
+            var refreshedValue = target.Text;
+            var retained = ReferenceEquals(BindingOperations.GetBindingExpression(target, TextBox.TextProperty), active);
+            var refreshedValid = active.ValidateWithoutUpdate();
+            var refreshedCalls = rule.Calls;
+            BindingOperations.ClearBinding(target, TextBox.TextProperty);
+            var detachedValid = active.ValidateWithoutUpdate();
+            return (dirtyBeforeRefresh, pendingValid, pendingCalls, refreshedValue, retained,
+                refreshedValid, refreshedCalls, detachedValid, active.Status, active.IsDirty,
+                finalCalls: rule.Calls, source.Text);
+        });
+
+        await Assert.That(result.dirtyBeforeRefresh).IsTrue();
+        await Assert.That(result.pendingValid).IsTrue();
+        await Assert.That(result.pendingCalls).IsEqualTo(1);
+        await Assert.That(result.refreshedValue).IsEqualTo(RecoveredText);
+        await Assert.That(result.retained).IsTrue();
+        await Assert.That(result.refreshedValid).IsTrue();
+        await Assert.That(result.refreshedCalls).IsEqualTo(result.pendingCalls);
+        await Assert.That(result.detachedValid).IsTrue();
+        await Assert.That(result.Status).IsEqualTo(BindingStatus.Detached);
+        await Assert.That(result.IsDirty).IsFalse();
+        await Assert.That(result.finalCalls).IsEqualTo(result.pendingCalls);
+        await Assert.That(result.Text).IsEqualTo(RecoveredText);
+    }
+
+    /// <summary>Checks a failed setter retains validation work after its dirty update lifetime ends.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task DetachedFailedSourceUpdateStillRequiresValidation()
+    {
+        var result = await OnSta(static () =>
+        {
+            var source = new SourceUpdateModel { ThrowOnSet = true };
+            var target = new TextBox();
+            var expression = BindingOperations.SetBinding(target, TextBox.TextProperty, new Binding(nameof(SourceUpdateModel.Value))
+            {
+                Source = source,
+                Mode = BindingMode.TwoWay,
+                UpdateSourceTrigger = UpdateSourceTrigger.Explicit,
+            });
+            target.Text = ProposedText;
+            expression.UpdateSource();
+            var dirty = expression.IsDirty;
+            BindingOperations.ClearBinding(target, TextBox.TextProperty);
+            Exception? failure = null;
+            try
+            {
+                _ = expression.ValidateWithoutUpdate();
+            }
+            catch (InvalidOperationException exception)
+            {
+                failure = exception;
+            }
+
+            return (dirty, failure, expression.Status, expression.HasValidationError, source.Value);
+        });
+
+        await Assert.That(result.dirty).IsFalse();
+        await Assert.That(result.failure).IsTypeOf<InvalidOperationException>();
+        await Assert.That(result.Status).IsEqualTo(BindingStatus.Detached);
+        await Assert.That(result.HasValidationError).IsFalse();
+        await Assert.That(result.Value).IsEqualTo(SourceUpdateModel.InitialValue);
+    }
+
+    /// <summary>Checks a no-op conversion validates without accepting the pending source proposal.</summary>
+    /// <param name="updateSource">Whether to complete the no-op source update before detachment.</param>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task DoNothingValidationPreservesProposalUntilSourceUpdate(bool updateSource)
+    {
+        var result = await OnSta(() =>
+        {
+            var source = new SourceUpdateModel();
+            var target = new TextBox();
+            var expression = BindingOperations.SetBinding(target, TextBox.TextProperty, new Binding(nameof(SourceUpdateModel.Value))
+            {
+                Source = source,
+                Mode = BindingMode.TwoWay,
+                UpdateSourceTrigger = UpdateSourceTrigger.Explicit,
+                Converter = new SourceUpdateConverter { Failure = SourceUpdateFailure.DoNothing },
+            });
+            target.Text = ProposedText;
+            var valid = expression.ValidateWithoutUpdate();
+            var dirty = expression.IsDirty;
+            if (updateSource)
+            {
+                expression.UpdateSource();
+            }
+
+            BindingOperations.ClearBinding(target, TextBox.TextProperty);
+            Exception? failure = null;
+            var detachedValid = false;
+            try
+            {
+                detachedValid = expression.ValidateWithoutUpdate();
+            }
+            catch (InvalidOperationException exception)
+            {
+                failure = exception;
+            }
+
+            return (valid, dirty, detachedValid, threw: failure is not null, expression.IsDirty, source.Value);
+        });
+
+        await Assert.That(result.valid).IsTrue();
+        await Assert.That(result.dirty).IsTrue();
+        await Assert.That(result.detachedValid).IsEqualTo(updateSource);
+        await Assert.That(result.threw).IsEqualTo(!updateSource);
+        await Assert.That(result.IsDirty).IsEqualTo(!updateSource);
+        await Assert.That(result.Value).IsEqualTo(SourceUpdateModel.InitialValue);
+    }
+
+    /// <summary>Checks an updated group member retains validation until the committed stage succeeds.</summary>
+    /// <param name="commit">Whether the group should complete the committed stage.</param>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task BindingGroupUpdateRetainsValidationUntilCommit(bool commit)
+    {
+        var result = await OnSta(() =>
+        {
+            var source = new Source { Text = RecoveredText };
+            var group = new BindingGroup();
+            var target = new TextBox { DataContext = source, BindingGroup = group };
+            var rule = new PendingValidationRule(ValidationStep.RawProposedValue);
+            var binding = new Binding(nameof(Source.Text)) { Mode = BindingMode.TwoWay };
+            binding.ValidationRules.Add(rule);
+            var expression = BindingOperations.SetBinding(target, TextBox.TextProperty, binding);
+            target.Text = ProposedText;
+            var updated = group.UpdateSources();
+            var committed = commit && group.CommitEdit();
+            var beforeCalls = rule.Calls;
+            var valid = expression.ValidateWithoutUpdate();
+            var afterCalls = rule.Calls;
+            BindingOperations.ClearBinding(target, TextBox.TextProperty);
+            var detachedValid = false;
+            Exception? failure = null;
+            try
+            {
+                detachedValid = expression.ValidateWithoutUpdate();
+            }
+            catch (InvalidOperationException exception)
+            {
+                failure = exception;
+            }
+
+            return (updated, committed, valid, beforeCalls, afterCalls, detachedValid,
+                threw: failure is not null, expression.IsDirty, source.Text);
+        });
+
+        await Assert.That(result.updated).IsTrue();
+        await Assert.That(result.committed).IsEqualTo(commit);
+        await Assert.That(result.valid).IsTrue();
+        await Assert.That(result.afterCalls - result.beforeCalls).IsEqualTo(commit ? 0 : 1);
+        await Assert.That(result.detachedValid).IsEqualTo(commit);
+        await Assert.That(result.threw).IsEqualTo(!commit);
+        await Assert.That(result.IsDirty).IsFalse();
+        await Assert.That(result.Text).IsEqualTo(ProposedText);
+    }
+
+    /// <summary>Checks clean group commits skip binding rules while a rejected committed stage can be retried.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task BindingGroupCommittedRulesRunOnlyWhileValidationIsPending()
+    {
+        var result = await OnSta(static () =>
+        {
+            var source = new Source { Text = RecoveredText };
+            var group = new BindingGroup();
+            var target = new TextBox { DataContext = source, BindingGroup = group };
+            var rule = new PendingValidationRule(ValidationStep.CommittedValue) { IsValid = false };
+            var binding = new Binding(nameof(Source.Text)) { Mode = BindingMode.TwoWay };
+            binding.ValidationRules.Add(rule);
+            var expression = BindingOperations.SetBinding(target, TextBox.TextProperty, binding);
+            var cleanCommit = group.CommitEdit();
+            var cleanCalls = rule.Calls;
+            target.Text = ProposedText;
+            var rejected = group.CommitEdit();
+            var hadError = expression.HasValidationError;
+            rule.IsValid = true;
+            var recovered = group.CommitEdit();
+            var recoveryCalls = rule.Calls;
+            var repeated = group.CommitEdit();
+            return (cleanCommit, cleanCalls, rejected, hadError, recovered, recoveryCalls, repeated,
+                finalCalls: rule.Calls, expression.IsDirty, expression.HasValidationError, source.Text);
+        });
+
+        await Assert.That(result.cleanCommit).IsTrue();
+        await Assert.That(result.cleanCalls).IsEqualTo(0);
+        await Assert.That(result.rejected).IsFalse();
+        await Assert.That(result.hadError).IsTrue();
+        await Assert.That(result.recovered).IsTrue();
+        await Assert.That(result.recoveryCalls).IsEqualTo(RejectedAndRecoveredRuleCalls);
+        await Assert.That(result.repeated).IsTrue();
+        await Assert.That(result.finalCalls).IsEqualTo(result.recoveryCalls);
+        await Assert.That(result.IsDirty).IsFalse();
+        await Assert.That(result.HasValidationError).IsFalse();
+        await Assert.That(result.Text).IsEqualTo(ProposedText);
+    }
+
+    /// <summary>Checks a clean manual error triggers target-side validation and only matching stages recover.</summary>
+    /// <param name="step">The stage associated with the existing manual error.</param>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    [Arguments(ValidationStep.RawProposedValue)]
+    [Arguments(ValidationStep.ConvertedProposedValue)]
+    [Arguments(ValidationStep.UpdatedValue)]
+    [Arguments(ValidationStep.CommittedValue)]
+    public async Task CleanManualErrorRevalidatesTargetStages(ValidationStep step)
+    {
+        var result = await OnSta(() =>
+        {
+            var source = new Source { Text = RecoveredText };
+            var target = new TextBox();
+            var raw = new PendingValidationRule(ValidationStep.RawProposedValue);
+            var converted = new PendingValidationRule(ValidationStep.ConvertedProposedValue);
+            var binding = new Binding(nameof(Source.Text)) { Source = source, Mode = BindingMode.TwoWay };
+            binding.ValidationRules.Add(raw);
+            binding.ValidationRules.Add(converted);
+            var expression = BindingOperations.SetBinding(target, TextBox.TextProperty, binding);
+            var error = new ValidationError(new PendingValidationRule(step), expression, "manual proposal", null);
+            Validation.MarkInvalid(expression, error);
+            var valid = expression.ValidateWithoutUpdate();
+            var rawCalls = raw.Calls;
+            var convertedCalls = converted.Calls;
+            var repeated = expression.ValidateWithoutUpdate();
+            return (valid, rawCalls, convertedCalls, repeated, repeatedCalls: raw.Calls,
+                expression.IsDirty, expression.HasValidationError, source.Text);
+        });
+
+        var retainsError = step is ValidationStep.UpdatedValue or ValidationStep.CommittedValue;
+        await Assert.That(result.valid).IsTrue();
+        await Assert.That(result.rawCalls).IsEqualTo(1);
+        await Assert.That(result.convertedCalls).IsEqualTo(1);
+        await Assert.That(result.repeated).IsTrue();
+        await Assert.That(result.repeatedCalls).IsEqualTo(retainsError ? RejectedAndRecoveredRuleCalls : 1);
+        await Assert.That(result.IsDirty).IsFalse();
+        await Assert.That(result.HasValidationError).IsEqualTo(retainsError);
+        await Assert.That(result.Text).IsEqualTo(RecoveredText);
     }
 
     /// <summary>Checks native path resolution distinguishes path failures from valid null values.</summary>
@@ -706,6 +1078,38 @@ public sealed class BindingExpressionStatusContractTests
     {
         /// <summary>Gets or sets the source text value.</summary>
         public string Text { get; set; } = string.Empty;
+    }
+
+    /// <summary>Records whether detached validation reaches application code.</summary>
+    private sealed class DetachmentRule : ValidationRule
+    {
+        /// <summary>Gets the number of proposed values checked.</summary>
+        public int Calls { get; private set; }
+
+        /// <inheritdoc/>
+        public override ValidationResult Validate(object? value, CultureInfo cultureInfo)
+        {
+            Calls++;
+            return new(false, "rejected proposal");
+        }
+    }
+
+    /// <summary>Records validation stages while allowing the current proposal to recover.</summary>
+    /// <param name="step">The validation stage to observe.</param>
+    private sealed class PendingValidationRule(ValidationStep step) : ValidationRule(step, false)
+    {
+        /// <summary>Gets the number of rule invocations.</summary>
+        public int Calls { get; private set; }
+
+        /// <summary>Gets or sets whether the proposal is accepted.</summary>
+        public bool IsValid { get; set; } = true;
+
+        /// <inheritdoc/>
+        public override ValidationResult Validate(object? value, CultureInfo cultureInfo)
+        {
+            Calls++;
+            return IsValid ? ValidationResult.ValidResult : new(false, "pending proposal");
+        }
     }
 
     /// <summary>Provides a terminal getter that can recover through its retained property notification.</summary>

@@ -429,7 +429,7 @@ public sealed partial class BindingValidationTests
     /// <summary>Verifies target-side validation can recover without publishing to the source.</summary>
     /// <returns>The asynchronous assertion task.</returns>
     [Test]
-    public async Task ValidateWithoutUpdateRunsDirtyTargetStagesAndPreservesCleanManualError()
+    public async Task ValidateWithoutUpdateRunsDirtyTargetStagesAndClearsRecoveredCleanManualError()
     {
         var source = new NumericModel { Age = InitialAge };
         var raw = new MutableRule(ValidationStep.RawProposedValue) { IsValid = false };
@@ -472,9 +472,9 @@ public sealed partial class BindingValidationTests
         await Assert.That(Validation.GetHasError(target)).IsFalse();
         await Assert.That(cleanRecovery).IsTrue();
         await Assert.That(cleanExpression.IsDirty).IsFalse();
-        await Assert.That(cleanExpression.ValidationError).IsSameReferenceAs(manualError);
-        await Assert.That(Validation.GetHasError(cleanTarget)).IsTrue();
-        await Assert.That(Validation.GetErrors(cleanTarget)).Contains(manualError);
+        await Assert.That(cleanExpression.ValidationError).IsNull();
+        await Assert.That(Validation.GetHasError(cleanTarget)).IsFalse();
+        await Assert.That(Validation.GetErrors(cleanTarget)).IsEmpty();
     }
 
     /// <summary>Verifies a recovered stage retires its old error even when a later conversion aborts the update.</summary>

@@ -112,7 +112,6 @@ public abstract class BindingExpressionBase : Expression, IWeakEventListener, ID
     /// <returns>Whether every raw and converted proposed-value rule accepted the current target value.</returns>
     public bool ValidateWithoutUpdate()
     {
-        VerifyAttached();
         return ValidateWithoutUpdateCore();
     }
 

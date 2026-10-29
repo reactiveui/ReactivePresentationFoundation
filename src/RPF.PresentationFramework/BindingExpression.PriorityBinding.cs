@@ -128,6 +128,7 @@ public sealed partial class BindingExpression
         _lastTransferredTargetValue = transfer.Value;
         _hasTransferredTargetValue = true;
         _isDirty = false;
+        _needsValidation &= _updatingSource;
         if (transfer.PreserveCurrentTarget)
         {
             return;

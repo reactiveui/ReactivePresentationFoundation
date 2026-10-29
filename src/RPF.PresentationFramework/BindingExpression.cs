@@ -58,6 +58,9 @@ public sealed partial class BindingExpression : BindingExpressionBase
     /// <summary>Stores the updating value.</summary>
     private bool _updating;
 
+    /// <summary>Preserves pending validation while a source setter and its retransfer complete.</summary>
+    private bool _updatingSource;
+
     /// <summary>Allows nested target writes during an equal physical edit's source transfer.</summary>
     private bool _allowNestedPhysicalSourceUpdates;
 
@@ -105,6 +108,9 @@ public sealed partial class BindingExpression : BindingExpressionBase
 
     /// <summary>Stores whether the target contains a proposed value not yet accepted by the source.</summary>
     private bool _isDirty;
+
+    /// <summary>Retains pending validation independently of a completed source-update lifetime.</summary>
+    private bool _needsValidation;
 
     /// <summary>Marks the native attachment rejection for a source-writing nonframework focus trigger.</summary>
     private bool _invalidNonvisualFocusTrigger;
@@ -268,6 +274,9 @@ public sealed partial class BindingExpression : BindingExpressionBase
     /// <summary>Gets whether this expression can participate in a group source update.</summary>
     internal bool CanUpdateSource => !IsDetached && WritesSource && IsPriorityActive;
 
+    /// <summary>Gets whether a pending proposal or current synchronous error requires validation.</summary>
+    private bool NeedsValidation => _needsValidation || ValidationError is not null;
+
     /// <summary>Gets processes binding property synchronization.</summary>
     private bool WritesSource => _mode is BindingMode.TwoWay or BindingMode.OneWayToSource;
 
@@ -342,6 +351,7 @@ public sealed partial class BindingExpression : BindingExpressionBase
     public override void UpdateSource()
     {
         base.UpdateSource();
+        _needsValidation = true;
         _isDirty = true;
         if (IsDetached || _transferringTarget || !WritesSource || !IsPriorityActive)
         {
@@ -387,9 +397,16 @@ public sealed partial class BindingExpression : BindingExpressionBase
     /// <inheritdoc/>
     internal override bool ValidateWithoutUpdateCore()
     {
-        if (!_isDirty)
+        if (!NeedsValidation)
         {
             return true;
+        }
+
+        // WPF detachment replaces the proposal with UnsetValue. Validating it
+        // attempts a forbidden status change from Detached to UpdateSourceError.
+        if (IsDetached)
+        {
+            throw new InvalidOperationException("The detached binding expression cannot change its validation status.");
         }
 
         var value = TargetProperty is { } dependencyProperty
@@ -401,6 +418,11 @@ public sealed partial class BindingExpression : BindingExpressionBase
         }
 
         value = ConvertProposedValue(value);
+        if (ReferenceEquals(value, Binding.DoNothing))
+        {
+            return !IsDetached;
+        }
+
         if (ShouldSkipSourceUpdate(value) || !ValidateRules(value, ValidationStep.ConvertedProposedValue))
         {
             return false;
@@ -481,6 +503,7 @@ public sealed partial class BindingExpression : BindingExpressionBase
 
         _lastTransferredTargetValue = value;
         _hasTransferredTargetValue = true;
+        _needsValidation = true;
         _isDirty = true;
         if (_trigger != UpdateSourceTrigger.PropertyChanged ||
             (BindingGroup is not null && ParentBinding.UpdateSourceTrigger == UpdateSourceTrigger.Default))
@@ -526,6 +549,7 @@ public sealed partial class BindingExpression : BindingExpressionBase
 
         var scope = new InitialTargetPublicationScope(this, _initialTargetPublication);
         _initialTargetPublication = publicationIdentity;
+        _needsValidation = true;
         _isDirty = true;
         _updating = true;
         try
