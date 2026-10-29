@@ -79,7 +79,7 @@
       },
       "deferrable-content-bridge": {
         "owner": "codex-deferrable-bridge-20261029",
-        "expiresUtc": "2026-10-29T06:56:10.3457402\u002B00:00",
+        "expiresUtc": "2026-10-29T07:07:04.1406214\u002B00:00",
         "scopes": [
           "src/RPF.PresentationFramework/DeferrableContent.cs",
           "src/RPF.PresentationFramework/DeferrableContentConverter.cs",
@@ -2400,6 +2400,13 @@
         "command": "renew",
         "baseCommit": "d3e9f5301b8d2faee76664223ff4cdb378c9635d",
         "validUntilUtc": "2026-10-29T06:55:51.0689068\u002B00:00"
+      },
+      "12d461d2f0534770b15d5ce1fa000017": {
+        "id": "deferrable-content-bridge",
+        "owner": "codex-deferrable-bridge-20261029",
+        "command": "renew",
+        "baseCommit": "ea3933a1183e7b19029c7f898589f59d328118cf",
+        "validUntilUtc": "2026-10-29T06:56:10.3457402\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -3885,7 +3892,7 @@
       "nextActions": "Claim these disjoint files before implementation; coordinate with the active deferred-resource-dictionary-parity owner. Characterize successful converter and dictionary assignment, service ordering, stream ownership and native metadata before implementing the real bridge.",
       "claim": {
         "owner": "codex-deferrable-bridge-20261029",
-        "expiresUtc": "2026-10-29T06:56:10.3457402\u002B00:00",
+        "expiresUtc": "2026-10-29T07:07:04.1406214\u002B00:00",
         "scopes": [
           "src/RPF.PresentationFramework/DeferrableContent.cs",
           "src/RPF.PresentationFramework/DeferrableContentConverter.cs",
