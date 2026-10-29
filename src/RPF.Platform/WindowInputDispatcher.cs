@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for full license information.
 
 using System.Windows.Controls;
+using System.Windows.Threading;
 
 namespace RPF.Platform;
 
@@ -92,6 +93,12 @@ internal sealed class WindowInputDispatcher(UIElement root)
 
     /// <summary>Stores the visual receiving the current pointer gesture.</summary>
     private UIElement? _pointerTarget;
+
+    /// <summary>Distinguishes captures even when a later gesture uses the same element.</summary>
+    private ulong _captureGeneration;
+
+    /// <summary>Coalesces hit-test visibility changes for the current capture.</summary>
+    private DispatcherOperation? _captureReevaluationOperation;
 
     /// <summary>Stores the enabled element currently below an uncaptured pointer.</summary>
     private UIElement? _hoverTarget;
@@ -198,6 +205,13 @@ internal sealed class WindowInputDispatcher(UIElement root)
                 return;
             }
 
+            _captureGeneration = unchecked(_captureGeneration + 1);
+            target.IsHitTestVisibleChanged += OnCapturedHitTestVisibilityChanged;
+            if (!target.IsHitTestVisible)
+            {
+                ScheduleCaptureReevaluation(target);
+            }
+
             _ = target.Focus();
             if (epoch != _pointerEpoch)
             {
@@ -283,8 +297,7 @@ internal sealed class WindowInputDispatcher(UIElement root)
         root.VerifyAccess();
         ValidatePosition(position);
         var epoch = ++_pointerEpoch;
-        var target = _pointerTarget;
-        _pointerTarget = null;
+        var target = ReleasePointerTarget();
         if (target is not null)
         {
             if (CanReceivePointer(target))
@@ -423,9 +436,74 @@ internal sealed class WindowInputDispatcher(UIElement root)
     /// <summary>Ends implicit capture before callbacks can start another gesture.</summary>
     private void CancelPointer()
     {
-        var target = _pointerTarget;
-        _pointerTarget = null;
+        var target = ReleasePointerTarget();
         target?.DispatchPointerCanceled();
+    }
+
+    /// <summary>Retires capture and its visibility subscription before invoking gesture callbacks.</summary>
+    /// <returns>The formerly captured target, if any.</returns>
+    private UIElement? ReleasePointerTarget()
+    {
+        var target = _pointerTarget;
+        if (target is null)
+        {
+            return null;
+        }
+
+        _pointerTarget = null;
+        target.IsHitTestVisibleChanged -= OnCapturedHitTestVisibilityChanged;
+        _captureGeneration = unchecked(_captureGeneration + 1);
+        return target;
+    }
+
+    /// <summary>Queues a current-capture check when its effective hit-test visibility changes.</summary>
+    /// <param name="sender">The captured element.</param>
+    /// <param name="args">The committed property change.</param>
+    private void OnCapturedHitTestVisibilityChanged(object sender, DependencyPropertyChangedEventArgs args)
+    {
+        if (sender is not UIElement target || !ReferenceEquals(target, _pointerTarget))
+        {
+            return;
+        }
+
+        ScheduleCaptureReevaluation(target);
+    }
+
+    /// <summary>Coalesces hit-test visibility changes until input-priority dispatch.</summary>
+    /// <param name="target">The current capture.</param>
+    private void ScheduleCaptureReevaluation(UIElement target)
+    {
+        if (_captureReevaluationOperation?.Status == DispatcherOperationStatus.Pending)
+        {
+            return;
+        }
+
+        _captureReevaluationOperation = target.Dispatcher.BeginInvoke(ReevaluateCapture, DispatcherPriority.Input);
+    }
+
+    /// <summary>Rechecks the current capture after queued visibility changes settle.</summary>
+    private void ReevaluateCapture()
+    {
+        _captureReevaluationOperation = null;
+        var target = _pointerTarget;
+        if (target is null)
+        {
+            return;
+        }
+
+        var generation = _captureGeneration;
+        if (target.IsHitTestVisible && CanReceivePointer(target))
+        {
+            return;
+        }
+
+        if (generation != _captureGeneration || !ReferenceEquals(target, _pointerTarget))
+        {
+            return;
+        }
+
+        _pointerEpoch++;
+        CancelPointer();
     }
 
     /// <summary>Cancels a gesture invalidated by its press callback without disturbing a new gesture.</summary>
