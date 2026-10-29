@@ -4,7 +4,9 @@
     "github-central-task-locking",
     "freezable-frozen-current-binding",
     "framework-language-api-metadata",
-    "uielement-isvisible-parity"
+    "textblock-inline-parent-publication",
+    "uielement-isvisible-parity",
+    "textblock-inline-formatting"
   ],
   "coordination": {
     "version": 1,
@@ -46,7 +48,7 @@
       },
       "binding-source-transfer-dirty-phases": {
         "owner": "codex-binding-source-20261029",
-        "expiresUtc": "2026-10-29T01:47:58.1784143\u002B00:00",
+        "expiresUtc": "2026-10-29T01:57:52.6546320\u002B00:00",
         "scopes": [
           "src/RPF.PresentationFramework/BindingExpression.cs",
           "src/RPF.PresentationFramework/BindingExpression.Transfers.cs",
@@ -624,6 +626,13 @@
         "command": "checkpoint",
         "baseCommit": "8d300f07f7ca93b8b12ebe4629043f70d6ba88eb",
         "validUntilUtc": "2026-10-29T01:47:58.1784143\u002B00:00"
+      },
+      "d2b2e84487d84475bed98cdd65c7a2e8": {
+        "id": "binding-source-transfer-dirty-phases",
+        "owner": "codex-binding-source-20261029",
+        "command": "renew",
+        "baseCommit": "397958fcb5b261f47311f2d25bbff31e0d0e3ce5",
+        "validUntilUtc": "2026-10-29T01:47:58.1784143\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -806,7 +815,7 @@
     {
       "id": "textblock-inline-formatting",
       "priority": 4,
-      "status": "in-progress",
+      "status": "ready",
       "title": "Render TextBlock inline formatting ranges and inline UI content with WPF-compatible layout",
       "source": "Nonvisual compiled-binding consumer exposed absent TextBlock.Inlines; collection and live text support retain the existing uniform-style renderer",
       "dependsOn": [
@@ -822,20 +831,7 @@
         "tests/RPF.Presentation.Tests/TextBlockHostRangeReplacementParityTests.cs",
         "tests/RPF.Presentation.Tests/TextBlockInlineFormatting"
       ],
-      "claim": {
-        "owner": "codex-textblock-narrow-20261028",
-        "expiresUtc": "2026-10-29T01:26:45.4592153\u002B00:00",
-        "scopes": [
-          "src/RPF.PresentationFramework/Documents/TextRange",
-          "src/RPF.PresentationFramework/Documents/Run.cs",
-          "src/RPF.Core/ReactivePropertyStore.NotificationTransactions.cs",
-          "src/RPF.WindowsBase/DependencyObject.NotificationTransactions.cs",
-          "tests/RPF.Core.Tests/ReactivePropertyStoreNotificationTransactionTests.cs",
-          "tests/RPF.Presentation.Tests/TextBlockWholeRunReplacementParityTests.cs",
-          "tests/RPF.Presentation.Tests/TextBlockHostRangeReplacementParityTests.cs",
-          "tests/RPF.Presentation.Tests/TextBlockInlineFormatting"
-        ]
-      },
+      "claim": null,
       "lastCheckpoint": {
         "commit": "1f6edcab70739a61f400af266a899a705c0e2354",
         "summary": "Matched whole-host replacement for two plain nonempty direct Runs, with live endpoint and nested notification recovery parity.",
@@ -1681,7 +1677,7 @@
       ],
       "claim": {
         "owner": "codex-binding-source-20261029",
-        "expiresUtc": "2026-10-29T01:47:58.1784143\u002B00:00",
+        "expiresUtc": "2026-10-29T01:57:52.6546320\u002B00:00",
         "scopes": [
           "src/RPF.PresentationFramework/BindingExpression.cs",
           "src/RPF.PresentationFramework/BindingExpression.Transfers.cs",
@@ -1761,7 +1757,7 @@
     {
       "id": "textblock-inline-parent-publication",
       "priority": 1,
-      "status": "in-progress",
+      "status": "ready",
       "title": "Match WPF inline insertion parent publication",
       "source": "Native TextBlock empty-run reentry characterization 2026-10-28",
       "dependsOn": [],
@@ -1774,15 +1770,7 @@
         "Characterize and match native WPF physical insertion and logical-parent publication order for plain TextBlock Run and Span additions, including callbacks, failure state and reentry.",
         "Verify focused and affected TUnit suites on local Windows and Linux, preserve existing semantics and record evidence and remaining limits."
       ],
-      "claim": {
-        "owner": "codex-inline-parent-20261028b",
-        "expiresUtc": "2026-10-29T01:27:09.2400554\u002B00:00",
-        "scopes": [
-          "src/RPF.PresentationFramework/Documents/TextElementCollection.cs",
-          "tests/RPF.Presentation.Tests/TextBlockInlineParentPublicationParity",
-          "src/RPF.PresentationFramework/Documents/TextElement.cs"
-        ]
-      }
+      "claim": null
     },
     {
       "id": "dependency-property-recovery-publication",
