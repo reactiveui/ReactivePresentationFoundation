@@ -1,6 +1,7 @@
 {
   "version": 1,
   "nextReady": [
+    "setterbase-contract-parity",
     "routed-command-event-args-parity",
     "trigger-collection-mutation-parity",
     "animation-timeline-identity-base-parity",
@@ -5268,6 +5269,23 @@
     ]
   },
   "items": [
+    {
+      "id": "setterbase-contract-parity",
+      "priority": 1,
+      "status": "ready",
+      "title": "Match WPF SetterBase sealing contract",
+      "source": "WPF SetterBase has Localizability Ignore, a getter-only IsSealed, and a canonical sealed-state diagnostic.",
+      "dependsOn": [],
+      "scopes": [
+        "src/RPF.PresentationFramework/SetterBase.cs",
+        "tests/RPF.Presentation.Tests/SetterBaseContractParity"
+      ],
+      "acceptanceCriteria": [
+        "Match WPF setter metadata, sealing state and sealed-mutation diagnostic while preserving validation and resource invalidation behavior.",
+        "Add C# reflection and sealing tests, including failed sealing and valid mutations after sealing; run strict Linux builds and focused tests."
+      ],
+      "nextActions": "Claim before edits; compare WPF source and record exact tests and remaining integration limitations."
+    },
     {
       "id": "setter-xaml-null-property-expectation-parity",
       "priority": 1,
