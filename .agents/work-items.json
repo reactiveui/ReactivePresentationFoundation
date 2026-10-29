@@ -135,7 +135,7 @@
       },
       "xaml-event-root-parity": {
         "owner": "codex-xaml-event-root-20261029",
-        "expiresUtc": "2026-10-29T07:10:29.2912035\u002B00:00",
+        "expiresUtc": "2026-10-29T07:15:32.2955580\u002B00:00",
         "scopes": [
           "src/RPF.System.Xaml/XamlObjectWriter.Values.cs"
         ],
@@ -2535,6 +2535,13 @@
         "command": "renew",
         "baseCommit": "a1e340a3cc31b542711aef1353b0979a619be3fa",
         "validUntilUtc": "2026-10-29T07:08:48.2394256\u002B00:00"
+      },
+      "8cb44ee1462a4ad98cf9bcd5d2302bb8": {
+        "id": "xaml-event-root-parity",
+        "owner": "codex-xaml-event-root-20261029",
+        "command": "renew",
+        "baseCommit": "03d1cce55eef7c4abb8c94b818ae97d5701574eb",
+        "validUntilUtc": "2026-10-29T07:10:29.2912035\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -4139,7 +4146,7 @@
       "nextActions": "Claim the writer values file before edits; verify event callback target and timing against the native compiled dictionary and coordinate with the saved root writer owner.",
       "claim": {
         "owner": "codex-xaml-event-root-20261029",
-        "expiresUtc": "2026-10-29T07:10:29.2912035\u002B00:00",
+        "expiresUtc": "2026-10-29T07:15:32.2955580\u002B00:00",
         "scopes": [
           "src/RPF.System.Xaml/XamlObjectWriter.Values.cs"
         ]
