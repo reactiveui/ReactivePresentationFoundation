@@ -2614,6 +2614,7 @@
         "src/RPF.PresentationFramework/BindingExpression.cs",
         "src/RPF.PresentationFramework/BindingExpression.Transfers.cs",
         "tests/RPF.Presentation.Tests/BindingExpressionUpdateSourceDirtyParityTests.cs",
+        "tests/RPF.Presentation.Tests/BindingValidationTests.cs",
         "tests/RPF.Presentation.Tests/BindingTransferReentryTests.cs",
         "tests/RPF.Presentation.Tests/BindingSourceTransferDirtyParity",
         "tests/RPF.Presentation.Tests/BindingOperationsClearAllTests.cs",
