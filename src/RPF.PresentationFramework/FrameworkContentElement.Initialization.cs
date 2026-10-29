@@ -89,15 +89,12 @@ public partial class FrameworkContentElement : ISupportInitialize, IFrameworkInp
         _initialization.Handlers?.Invoke(this, e);
     }
 
-    /// <summary>Reports populated local and merged resource scopes to the XAML loader.</summary>
-    /// <param name="propertyName">The exact ambient property identity.</param>
-    /// <returns>Whether resources provide a populated scope.</returns>
-    bool Markup.IQueryAmbient.IsAmbientPropertyAvailable(string propertyName)
-    {
-        VerifyAccess();
-        return !string.Equals(propertyName, nameof(Resources), StringComparison.Ordinal) ||
-            (Resources.Count != 0 || Resources.MergedDictionaries.Count != 0);
-    }
+    /// <summary>Reports whether an ambient property can participate in a resource lookup.</summary>
+    /// <param name="propertyName">The ambient property name.</param>
+    /// <returns>Whether the property is available; Resources requires a populated local or merged scope.</returns>
+    bool Markup.IQueryAmbient.IsAmbientPropertyAvailable(string propertyName) =>
+        !string.Equals(propertyName, nameof(Resources), StringComparison.Ordinal) ||
+        (_resources is { } resources && (resources.Count != 0 || resources.MergedDictionaries.Count != 0));
 
     /// <summary>Keeps initialization bookkeeping separate from the content model.</summary>
     private struct InitializationState
