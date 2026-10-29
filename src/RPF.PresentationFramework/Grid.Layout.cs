@@ -307,10 +307,10 @@ public partial class Grid
     {
         var rows = CopyTracks(RowDefinitions);
         var columns = CopyTracks(ColumnDefinitions);
-        ResolveStars(rows, finalSize.Height);
         ResolveStars(columns, finalSize.Width);
-        PublishTrackOffsets(rows);
         PublishTrackOffsets(columns);
+        ResolveStars(rows, finalSize.Height);
+        PublishTrackOffsets(rows);
         var enumerator = Children.GetLayoutEnumerator();
         try
         {
