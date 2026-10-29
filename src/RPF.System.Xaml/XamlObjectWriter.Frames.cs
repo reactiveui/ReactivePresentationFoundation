@@ -88,6 +88,18 @@ public partial class XamlObjectWriter
         /// <summary>Whether initialization completed.</summary>
         internal bool Initialized;
 
+        /// <summary>Whether deferred initialization has begun and its parent notification is pending.</summary>
+        internal bool CompletingInitialization;
+
+        /// <summary>The unresolved child objects whose initialization precedes this object.</summary>
+        internal List<object> UnresolvedChildren;
+
+        /// <summary>The source line retained when initialization is deferred.</summary>
+        internal int EndLineNumber;
+
+        /// <summary>The source position retained when initialization is deferred.</summary>
+        internal int EndLinePosition;
+
         /// <summary>Whether initialization syntax supplied this object through a type converter.</summary>
         internal bool IsTypeConvertedObject;
 

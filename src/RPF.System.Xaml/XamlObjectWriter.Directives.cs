@@ -207,7 +207,7 @@ public partial class XamlObjectWriter
         catch (Exception error)
         {
             var kind = frame.Type.IsDictionary ? "dictionary" : "collection";
-            throw WriterError($"Add value to {kind} of type '{frame.Type}' threw an exception.", Unwrap(error));
+            throw RuntimeWriterError($"Add value to {kind} of type '{frame.Type}' threw an exception.", Unwrap(error));
         }
     }
 
@@ -218,7 +218,9 @@ public partial class XamlObjectWriter
     /// <returns>Whether this add belongs to a pending tail.</returns>
     private bool PendCollectionAdd(ObjectFrame frame, object key, object value)
     {
-        if (key is not NameFixup && value is not NameFixup && !_pendingCollectionAdds.ContainsKey(frame.Instance))
+        if (key is not NameFixup && value is not NameFixup &&
+            !HasObjectDependencies(key) && !HasObjectDependencies(value) &&
+            !_pendingCollectionAdds.ContainsKey(frame.Instance))
         {
             return false;
         }
@@ -269,36 +271,41 @@ public partial class XamlObjectWriter
                 continue;
             }
 
-            pending.BeginFlush();
-            try
-            {
-                foreach (var add in pending.Adds)
-                {
-                    var oldLineNumber = _lineNumber;
-                    var oldLinePosition = _linePosition;
-                    _lineNumber = add.LineNumber;
-                    _linePosition = add.LinePosition;
-                    try
-                    {
-                        AddItemCore(pending.Frame, add.Key, add.Value);
-                    }
-                    finally
-                    {
-                        _lineNumber = oldLineNumber;
-                        _linePosition = oldLinePosition;
-                    }
-                }
+            FlushPendingCollection(pair.Key, pending);
+        }
+    }
 
-                _ = _pendingCollectionAdds.Remove(pair.Key);
-                if (pending.InitializationFrame is { } frame && !frame.Retrieved)
+    /// <summary>Consumes one ordered tail after its dependency traversal has completed.</summary>
+    /// <param name="instance">The destination collection identity.</param>
+    /// <param name="pending">The pending tail captured before callbacks.</param>
+    private void FlushPendingCollection(object instance, PendingCollection pending)
+    {
+        if (!_pendingCollectionAdds.TryGetValue(instance, out var current) ||
+            !ReferenceEquals(current, pending) || pending.IsFlushing)
+        {
+            return;
+        }
+
+        pending.BeginFlush();
+        try
+        {
+            foreach (var add in pending.Adds)
+            {
+                using (OverrideRuntimeLineInfo(add.LineNumber, add.LinePosition))
                 {
-                    CompletePendingCollectionInitialization(pending, frame);
+                    AddItemCore(pending.Frame, add.Key, add.Value);
                 }
             }
-            finally
+
+            _ = _pendingCollectionAdds.Remove(instance);
+            if (pending.InitializationFrame is { } frame && !frame.Retrieved)
             {
-                pending.EndFlush();
+                CompletePendingCollectionInitialization(pending, frame);
             }
+        }
+        finally
+        {
+            pending.EndFlush();
         }
     }
 
@@ -312,30 +319,33 @@ public partial class XamlObjectWriter
         return _pendingCollectionAdds.TryGetValue(pair.Key, out var current) &&
             ReferenceEquals(current, pending) && !pending.IsFlushing &&
             (final || pending.InitializationFrame is not null || pending.Frame.Retrieved) &&
-            !pending.Adds.Exists(static add => add.Key is NameFixup || add.Value is NameFixup);
+            !pending.Adds.Exists(add => add.Key is NameFixup || add.Value is NameFixup ||
+                HasCollectionValueDependencies(add.Key, pair.Key) ||
+                HasCollectionValueDependencies(add.Value, pair.Key));
     }
+
+    /// <summary>Checks a pending value while ignoring a collection's ordinary self-reference.</summary>
+    /// <param name="value">The pending key or item.</param>
+    /// <param name="collection">The collection whose ordered tail is being completed.</param>
+    /// <returns>Whether another object still has unresolved descendants.</returns>
+    private bool HasCollectionValueDependencies(object value, object collection) =>
+        !ReferenceEquals(value, collection) && HasObjectDependencies(value);
 
     /// <summary>Runs deferred EndInit with its saved target coordinates before restoring callbacks.</summary>
     /// <param name="pending">The saved collection initialization context.</param>
     /// <param name="frame">The completed collection frame.</param>
     private void CompletePendingCollectionInitialization(PendingCollection pending, ObjectFrame frame)
     {
-        var oldLineNumber = _lineNumber;
-        var oldLinePosition = _linePosition;
-        _lineNumber = pending.InitializationLineNumber;
-        _linePosition = pending.InitializationLinePosition;
-        try
+        frame.CompletingInitialization = true;
+        using (OverrideRuntimeLineInfo(pending.InitializationLineNumber, pending.InitializationLinePosition))
         {
             _initializationRuntime.Initialize(this, frame.Type, frame.Instance, false);
-        }
-        finally
-        {
-            _lineNumber = oldLineNumber;
-            _linePosition = oldLinePosition;
         }
 
         frame.Initialized = true;
         OnAfterEndInit(frame.Instance);
+        _ = _deferredObjects.Remove(frame.Instance);
+        frame.CompletingInitialization = false;
     }
 
     /// <summary>Retains one collection's ordered pending tail and initialization target.</summary>

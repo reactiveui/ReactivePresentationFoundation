@@ -11,8 +11,233 @@ namespace System.Xaml;
 /// <summary>Registers object names and completes assignments that require forward references.</summary>
 public partial class XamlObjectWriter
 {
+    /// <summary>Retains objects awaiting their descendants after leaving the live stack.</summary>
+    private readonly Dictionary<object, ObjectFrame> _deferredObjects = [with(comparer: ReferenceEqualityComparer.Instance)];
+
+    /// <summary>Retains the objects that were incomplete when final reparses began.</summary>
+    private readonly HashSet<object> _uninitializedAtParseEnd = [with(comparer: ReferenceEqualityComparer.Instance)];
+
     /// <summary>Gets the scope visible to services after the live root is popped.</summary>
     private WriterNameScope ServiceNameScope => _scopeDepth == 0 ? _externalNameScope : _nameScope;
+
+    /// <summary>Checks direct and transitive initialization dependencies by object identity.</summary>
+    /// <param name="instance">The object whose properties are being initialized.</param>
+    /// <returns>Whether initialization still depends on unresolved values.</returns>
+    private bool HasObjectDependencies(object instance)
+    {
+        if (instance is null)
+        {
+            return false;
+        }
+
+        if (_fixups.Exists(fixup => ReferenceEquals(fixup.Target?.Instance, instance)) ||
+            _pendingCollectionAdds.ContainsKey(instance))
+        {
+            return true;
+        }
+
+        var frame = FindInitializationFrame(instance);
+
+        return frame?.CompletingInitialization == true || frame?.UnresolvedChildren?.Exists(child =>
+            _deferredObjects.ContainsKey(child)) == true;
+    }
+
+    /// <summary>Finds the live or retained initialization scope for an object identity.</summary>
+    /// <param name="instance">The object being initialized.</param>
+    /// <returns>The matching scope, if one is available.</returns>
+    private ObjectFrame FindInitializationFrame(object instance)
+    {
+        foreach (var candidate in _frames)
+        {
+            if (ReferenceEquals(candidate.Instance, instance))
+            {
+                return candidate;
+            }
+        }
+
+        _ = _deferredObjects.TryGetValue(instance, out var frame);
+        return frame;
+    }
+
+    /// <summary>Captures a completed scope that still has initialization dependencies.</summary>
+    /// <param name="frame">The scope being completed.</param>
+    private void RetainDeferredObject(ObjectFrame frame)
+    {
+        if (!HasObjectDependencies(frame.Instance))
+        {
+            return;
+        }
+
+        frame.EndLineNumber = _lineNumber;
+        frame.EndLinePosition = _linePosition;
+        _deferredObjects[frame.Instance] = frame;
+    }
+
+    /// <summary>Connects an ordinary child scope to its parent's initialization.</summary>
+    /// <param name="parent">The containing scope.</param>
+    /// <param name="child">The child awaiting initialization.</param>
+    private void TrackChildDependency(ObjectFrame parent, object child)
+    {
+        if (parent is null || child is null || !_deferredObjects.ContainsKey(child))
+        {
+            return;
+        }
+
+        (parent.UnresolvedChildren ??= new()).Add(child);
+    }
+
+    /// <summary>Completes off-stack objects after their last dependency and pending add.</summary>
+    private void CompleteDeferredObjects()
+    {
+        bool progressed;
+        do
+        {
+            progressed = false;
+            foreach (var pair in new List<KeyValuePair<object, ObjectFrame>>(_deferredObjects))
+            {
+                var frame = pair.Value;
+                if (!_deferredObjects.TryGetValue(pair.Key, out var current) || !ReferenceEquals(current, frame) ||
+                    _frames.Contains(frame) || frame.CompletingInitialization || HasObjectDependencies(pair.Key))
+                {
+                    continue;
+                }
+
+                FinishDeferredObject(pair.Key, frame);
+                progressed = true;
+            }
+
+            FlushPendingCollectionAdds(false);
+        }
+        while (progressed);
+    }
+
+    /// <summary>Finishes one consumed deferred initialization before notifying its parent.</summary>
+    /// <param name="instance">The object's identity.</param>
+    /// <param name="frame">The saved completion scope.</param>
+    private void FinishDeferredObject(object instance, ObjectFrame frame)
+    {
+        frame.CompletingInitialization = true;
+        if (!frame.Retrieved && !frame.Initialized)
+        {
+            using (OverrideRuntimeLineInfo(frame.EndLineNumber, frame.EndLinePosition))
+            {
+                _initializationRuntime.Initialize(this, frame.Type, frame.Instance, false);
+            }
+
+            frame.Initialized = true;
+            OnAfterEndInit(frame.Instance);
+        }
+
+        _ = _deferredObjects.Remove(instance);
+        frame.CompletingInitialization = false;
+    }
+
+    /// <summary>Drains ordinary object cycles in deepest-first order after final name resolution.</summary>
+    private void CompleteFinalObjectDependencies()
+    {
+        HashSet<object> visiting = [with(comparer: ReferenceEqualityComparer.Instance)];
+        _ = CompleteFinalObjectDependency(Current?.Instance, visiting);
+        foreach (var instance in new List<object>(_deferredObjects.Keys))
+        {
+            _ = CompleteFinalObjectDependency(instance, visiting);
+        }
+    }
+
+    /// <summary>Visits an ordinary dependency, ignoring a revisited edge within the same traversal.</summary>
+    /// <param name="instance">The dependency being traversed.</param>
+    /// <param name="visiting">The active identity path, separate from executing callbacks.</param>
+    /// <returns>Whether every unresolved token and descendant was processed.</returns>
+    private bool CompleteFinalObjectDependency(object instance, HashSet<object> visiting)
+    {
+        if (instance is null || !visiting.Add(instance))
+        {
+            return true;
+        }
+
+        try
+        {
+            _ = _deferredObjects.TryGetValue(instance, out var frame);
+            if (frame?.CompletingInitialization == true ||
+                _fixups.Exists(fixup => ReferenceEquals(fixup.Target?.Instance, instance)))
+            {
+                return false;
+            }
+
+            if (!CompleteFinalChildDependencies(frame, visiting) || !CompleteFinalCollectionDependencies(instance, visiting))
+            {
+                return false;
+            }
+
+            if (IsDeferredFrameOffStack(instance, frame))
+            {
+                FinishDeferredObject(instance, frame);
+            }
+
+            return true;
+        }
+        finally
+        {
+            _ = visiting.Remove(instance);
+        }
+    }
+
+    /// <summary>Checks whether a retained initialization still belongs to this off-stack scope.</summary>
+    /// <param name="instance">The object identity.</param>
+    /// <param name="frame">The captured scope.</param>
+    /// <returns>Whether this traversal should finish initialization.</returns>
+    private bool IsDeferredFrameOffStack(object instance, ObjectFrame frame) =>
+        frame is not null && _deferredObjects.ContainsKey(instance) && !_frames.Contains(frame);
+
+    /// <summary>Visits structural children before completing their parent.</summary>
+    /// <param name="frame">The retained parent frame, if any.</param>
+    /// <param name="visiting">The active ordinary dependency path.</param>
+    /// <returns>Whether every structural child can complete.</returns>
+    private bool CompleteFinalChildDependencies(ObjectFrame frame, HashSet<object> visiting)
+    {
+        if (frame?.UnresolvedChildren is null)
+        {
+            return true;
+        }
+
+        foreach (var child in frame.UnresolvedChildren)
+        {
+            if (!CompleteFinalObjectDependency(child, visiting))
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /// <summary>Visits concrete pending keys and items before executing an ordered collection tail.</summary>
+    /// <param name="instance">The destination collection identity.</param>
+    /// <param name="visiting">The active ordinary dependency path.</param>
+    /// <returns>Whether the pending tail was ready and consumed.</returns>
+    private bool CompleteFinalCollectionDependencies(object instance, HashSet<object> visiting)
+    {
+        if (!_pendingCollectionAdds.TryGetValue(instance, out var pending))
+        {
+            return true;
+        }
+
+        if (pending.IsFlushing)
+        {
+            return false;
+        }
+
+        foreach (var add in pending.Adds)
+        {
+            if (add.Key is NameFixup || add.Value is NameFixup ||
+                !CompleteFinalObjectDependency(add.Key, visiting) || !CompleteFinalObjectDependency(add.Value, visiting))
+            {
+                return false;
+            }
+        }
+
+        FlushPendingCollection(instance, pending);
+        return true;
+    }
 
     /// <summary>Resolves a name and reports whether its object completed initialization.</summary>
     /// <param name="name">The requested name.</param>
@@ -23,20 +248,27 @@ public partial class XamlObjectWriter
     private object ResolveName(string name, bool allowUninitialized, out bool initialized, WriterNameScope scope = null)
     {
         var value = (scope ?? _nameScope).Resolve(name);
-        initialized = value is not null;
-        if (initialized)
+        initialized = value is not null && !HasObjectDependencies(value) &&
+            !(allowUninitialized && _uninitializedAtParseEnd.Contains(value));
+        initialized = initialized && !IsOnUninitializedFrame(value);
+
+        return initialized || allowUninitialized ? value : null;
+    }
+
+    /// <summary>Checks whether a resolved object is still initializing on the live stack.</summary>
+    /// <param name="value">The object resolved by name.</param>
+    /// <returns>Whether its live initialization has not completed.</returns>
+    private bool IsOnUninitializedFrame(object value)
+    {
+        foreach (var frame in _frames)
         {
-            foreach (var frame in _frames)
+            if (ReferenceEquals(frame.Instance, value) && !frame.Initialized)
             {
-                if (ReferenceEquals(frame.Instance, value) && !frame.Initialized)
-                {
-                    initialized = false;
-                    break;
-                }
+                return true;
             }
         }
 
-        return initialized || allowUninitialized ? value : null;
+        return false;
     }
 
     /// <summary>Completes available name assignments and rejects final unresolved references.</summary>
@@ -45,6 +277,11 @@ public partial class XamlObjectWriter
     {
         if (final)
         {
+            foreach (var instance in _deferredObjects.Keys)
+            {
+                _ = _uninitializedAtParseEnd.Add(instance);
+            }
+
             CompleteDirectFixups();
         }
 
@@ -57,11 +294,7 @@ public partial class XamlObjectWriter
 
             if (final)
             {
-                _ = _fixups.Remove(fixup);
-                if (fixup.Provider is WriterServiceProvider provider)
-                {
-                    provider.CompleteNameResolution();
-                }
+                PrepareFinalFixup(fixup);
             }
 
             var value = fixup.Direct ? fixup.Scope.Resolve(fixup.Names[0]) : fixup.Extension?.ProvideValue(fixup.Provider);
@@ -69,7 +302,28 @@ public partial class XamlObjectWriter
             _ = _fixups.Remove(fixup);
         }
 
-        FlushPendingCollectionAdds(final);
+        if (final)
+        {
+            CompleteFinalObjectDependencies();
+            return;
+        }
+
+        CompleteDeferredObjects();
+        FlushPendingCollectionAdds(false);
+        CompleteDeferredObjects();
+    }
+
+    /// <summary>Consumes a final reparse token and disables additional token requests.</summary>
+    /// <param name="fixup">The final assignment token.</param>
+    private void PrepareFinalFixup(NameFixup fixup)
+    {
+        _ = _fixups.Remove(fixup);
+        if (fixup.Provider is not WriterServiceProvider provider)
+        {
+            return;
+        }
+
+        provider.CompleteNameResolution();
     }
 
     /// <summary>Drains simple references before reporting unresolved names at graph completion.</summary>

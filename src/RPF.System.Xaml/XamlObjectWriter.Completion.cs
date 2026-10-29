@@ -34,8 +34,11 @@ public partial class XamlObjectWriter
                 throw error;
             }
 
+            RetainDeferredObject(frame);
+            TrackChildDependency(parent, frame.Instance);
             _result = frame.Instance;
             PopCurrentFrame();
+            ResolveFixups(false);
             return;
         }
 
@@ -140,6 +143,8 @@ public partial class XamlObjectWriter
     /// <param name="value">The object value.</param>
     private void CompleteNonMarkupObject(ObjectFrame frame, ObjectFrame parent, object value)
     {
+        RetainDeferredObject(frame);
+        TrackChildDependency(parent, value);
         if (_scopeDepth > 1 && !frame.AssignedAtCreation)
         {
             AttachObject(parent, frame, value);
@@ -156,6 +161,12 @@ public partial class XamlObjectWriter
             return;
         }
 
+        if (HasObjectDependencies(frame.Instance))
+        {
+            return;
+        }
+
+        _ = _deferredObjects.Remove(frame.Instance);
         EndInitialization(Current);
     }
 

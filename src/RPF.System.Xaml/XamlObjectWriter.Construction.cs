@@ -416,7 +416,7 @@ public partial class XamlObjectWriter
             }
             catch (Exception error) when (!IsCriticalUriContextError(error))
             {
-                throw writer.WriterError($"Provide value on '{extension.GetType()}' threw an exception.", error);
+                throw writer.RuntimeWriterError($"Provide value on '{extension.GetType()}' threw an exception.", error);
             }
         }
 
@@ -436,7 +436,7 @@ public partial class XamlObjectWriter
             }
             catch (Exception error) when (!IsCriticalUriContextError(error))
             {
-                throw writer.WriterError($"Initialization of '{type}' threw an exception.", error);
+                throw writer.RuntimeWriterError($"Initialization of '{type}' threw an exception.", error);
             }
         }
 
@@ -453,7 +453,7 @@ public partial class XamlObjectWriter
             }
             catch (Exception error) when (!IsCriticalUriContextError(error))
             {
-                throw writer.WriterError($"Add value to dictionary of type '{type}' threw an exception.", error);
+                throw writer.RuntimeWriterError($"Add value to dictionary of type '{type}' threw an exception.", error);
             }
         }
 
@@ -470,7 +470,7 @@ public partial class XamlObjectWriter
             }
             catch (Exception error) when (!IsCriticalUriContextError(error))
             {
-                throw writer.WriterError("Set connectionId threw an exception.", error);
+                throw writer.RuntimeWriterError("Set connectionId threw an exception.", error);
             }
         }
     }
