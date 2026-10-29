@@ -131,7 +131,7 @@
       },
       "wpf-deferred-loader-state": {
         "owner": "codex-wpf-loader-20261029",
-        "expiresUtc": "2026-10-29T07:24:25.9567152\u002B00:00",
+        "expiresUtc": "2026-10-29T07:32:18.5656642\u002B00:00",
         "scopes": [
           "src/RPF.PresentationFramework/Markup/WpfXamlLoaderState.cs"
         ],
@@ -2742,6 +2742,13 @@
         "command": "renew",
         "baseCommit": "e9a6e815f2b6e6d76b5a66f93279044a163d1ed1",
         "validUntilUtc": "2026-10-29T07:23:33.5860774\u002B00:00"
+      },
+      "a4683ef5b6354ac9b270b47a78224cd9": {
+        "id": "wpf-deferred-loader-state",
+        "owner": "codex-wpf-loader-20261029",
+        "command": "renew",
+        "baseCommit": "05d0b9857e7a60cc0b61c3de35782411e22815e9",
+        "validUntilUtc": "2026-10-29T07:24:25.9567152\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -4377,7 +4384,7 @@
       "nextActions": "Claim the loader state file before editing; coordinate XAML node stream integration and exact callback timing with the active BAML and bridge owners.",
       "claim": {
         "owner": "codex-wpf-loader-20261029",
-        "expiresUtc": "2026-10-29T07:24:25.9567152\u002B00:00",
+        "expiresUtc": "2026-10-29T07:32:18.5656642\u002B00:00",
         "scopes": [
           "src/RPF.PresentationFramework/Markup/WpfXamlLoaderState.cs"
         ]
