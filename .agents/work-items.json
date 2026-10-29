@@ -2,7 +2,8 @@
   "version": 1,
   "nextReady": [
     "github-central-task-locking",
-    "freezable-frozen-current-binding"
+    "freezable-frozen-current-binding",
+    "deferrable-content-bridge"
   ],
   "coordination": {
     "version": 1,
@@ -3668,6 +3669,26 @@
         "recordedUtc": "2026-10-29T06:05:58.4415736\u002B00:00",
         "owner": "codex-resource-deferred-20261029"
       }
+    },
+    {
+      "id": "deferrable-content-bridge",
+      "priority": 2,
+      "status": "ready",
+      "title": "Implement the WPF DeferrableContent API and BAML bridge",
+      "source": "Native WPF net10/net11 resource-key probes require the real ResourceDictionary.DeferrableContent property and a working stream/schema/writer bridge. Coordinate disjoint property, BAML reader and test scopes with deferred-resource-dictionary-parity.",
+      "dependsOn": [],
+      "scopes": [
+        "src/RPF.PresentationFramework/DeferrableContent.cs",
+        "src/RPF.PresentationFramework/DeferrableContentConverter.cs",
+        "src/RPF.PresentationFramework/Baml2006/Baml2006SchemaContext.cs"
+      ],
+      "acceptanceCriteria": [
+        "Match native WPF public type, constructor, converter, attribute, conversion validation and service contracts without a placeholder implementation.",
+        "Provide a functional bounded compiled-resource stream/schema/writer bridge to a ResourceDictionary property under the coordinated dictionary owner, preserving lazy values and native key extension context.",
+        "Verify native-backed TUnit API and conversion tests and compiled resource integration locally on Windows and Linux net10.0 and net11.0 without GitHub Actions."
+      ],
+      "nextActions": "Claim these disjoint files before implementation; coordinate with the active deferred-resource-dictionary-parity owner. Characterize successful converter and dictionary assignment, service ordering, stream ownership and native metadata before implementing the real bridge.",
+      "claim": null
     }
   ]
 }
