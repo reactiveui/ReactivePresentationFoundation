@@ -162,6 +162,15 @@
           "tests/RPF.WindowsBase.Tests/SealedMetadataOverrideParity"
         ],
         "tokenHash": "E0B3DE50E7A607D920990D8B6A7B6B6CF20A3ED7F27422A8938A449594025920"
+      },
+      "priority-binding-status-parity": {
+        "owner": "codex-linux-priority-status-20261029",
+        "expiresUtc": "2026-10-29T16:15:12.7956236\u002B00:00",
+        "scopes": [
+          "src/RPF.PresentationFramework/PriorityBindingExpression.cs",
+          "tests/RPF.Presentation.Tests/PriorityBindingStatusParity"
+        ],
+        "tokenHash": "2A69810DDFF3F0C3FC1B5E250CCE34B12AD1DDA771B7AFE7C3889754622FE372"
       }
     },
     "completed": {
@@ -3989,6 +3998,13 @@
         "command": "claim",
         "baseCommit": "d87378c060fb47036560f34f704b512c82b22db7",
         "validUntilUtc": "2026-10-29T16:13:32.0234982\u002B00:00"
+      },
+      "f7cfde0f231b45b69e7db2728efbf631": {
+        "id": "priority-binding-status-parity",
+        "owner": "codex-linux-priority-status-20261029",
+        "command": "claim",
+        "baseCommit": "48939bba7a4456a0dc13d3331f40b4fde9587d60",
+        "validUntilUtc": "2026-10-29T16:15:12.7956236\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -5853,7 +5869,7 @@
     {
       "id": "priority-binding-status-parity",
       "priority": 2,
-      "status": "ready",
+      "status": "in-progress",
       "title": "Match WPF priority binding expression status",
       "source": "WPF PriorityBindingExpression and BindingExpressionBase source set parent status during attachment, fallback and source update; RPF priority expressions currently remain Unattached.",
       "dependsOn": [],
@@ -5866,7 +5882,14 @@
         "Add focused C# tests and run appropriate Linux checks; record source-derived behavior and remaining platform limits."
       ],
       "nextActions": "Claim before edits; inspect reentrant attachment, fallback, update and detach ordering; coordinate with single-binding and composite expression owners.",
-      "claim": null
+      "claim": {
+        "owner": "codex-linux-priority-status-20261029",
+        "expiresUtc": "2026-10-29T16:15:12.7956236\u002B00:00",
+        "scopes": [
+          "src/RPF.PresentationFramework/PriorityBindingExpression.cs",
+          "tests/RPF.Presentation.Tests/PriorityBindingStatusParity"
+        ]
+      }
     }
   ]
 }
