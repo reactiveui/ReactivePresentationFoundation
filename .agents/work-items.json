@@ -137,19 +137,6 @@
         ],
         "tokenHash": "F33EF62EC6FC6932FDCEF927D4848DFF2498AACD0700968DD913BE2EC0C16944"
       },
-      "central-package-management-consolidation": {
-        "owner": "codex-cpm-dcfb91bf9b944bd0b478f66acb5b2bff",
-        "expiresUtc": "2026-10-29T14:09:41.8241631\u002B00:00",
-        "scopes": [
-          "Directory.Packages.props",
-          "Plugins/",
-          "validation/",
-          "docs/validation/",
-          "docs/compatibility-receipts/",
-          "samples/ReactiveFrame/ReactiveFrame.csproj"
-        ],
-        "tokenHash": "6FCAF33ED2C92177C1F538B4C9A30E6778B930963D6C355D184F6AD6ED399147"
-      },
       "uielement-isvisible-parity": {
         "owner": "codex-linux-hittest-parity-20261029",
         "expiresUtc": "2026-10-29T14:08:30.1997497\u002B00:00",
@@ -202,6 +189,13 @@
         "tests": "Windows and Ubuntu net10: central SDK TUnit 10/10 each; Windows net11: central SDK 9/9 and canonical SDK 2/2. Actual packaged SDK and manipulation consumer restored, built and ran on both OS. Linux Build.cs pack produced all 39 packages at 0.1.0-preview.0.2202 and configured samples; release cohort and stale-feed rejection verified.",
         "completedUtc": "2026-10-29T10:14:47.2719625\u002B00:00",
         "owner": "codex-cpm-sdk-a8b83d262a2943eeb0f4486f5f63e435"
+      },
+      "central-package-management-consolidation": {
+        "commit": "139449657a6011ec1634ae31fd83456a8ec0f928",
+        "summary": "One root central package file now governs the complete producer catalog; nested files and in-repository version overrides are removed, and historical inputs are retained as inert snapshots.",
+        "tests": "One Directory.Packages.props remains including ignored paths. Windows and Ubuntu: designer host builds clean; Stylus TUnit 21/21; SDK central TUnit 10/10; three consumer drivers build and stale-feed guard passes. Actual packaged SDK consumer restores builds and runs on both OS. Linux clean pack produced 39 packages at the same central cohort before the final catalog-only additions; final catalog verified on both OS. Seven documentation MSBuild fixture evaluations passed. Historical frozen feeds require regeneration at the shared cohort.",
+        "completedUtc": "2026-10-29T10:15:20.3839906\u002B00:00",
+        "owner": "codex-cpm-dcfb91bf9b944bd0b478f66acb5b2bff"
       }
     },
     "checkpoints": {
@@ -3648,6 +3642,13 @@
         "command": "complete",
         "baseCommit": "a2f00aa82243633ed1f0160aba50f665d9e81d1e",
         "validUntilUtc": "2026-10-29T14:14:04.7890884\u002B00:00"
+      },
+      "79d256660b79416f914a07d8dabc8c45": {
+        "id": "central-package-management-consolidation",
+        "owner": "codex-cpm-dcfb91bf9b944bd0b478f66acb5b2bff",
+        "command": "complete",
+        "baseCommit": "f00e72d708259cb4ad4fc0124f923a9965629440",
+        "validUntilUtc": "2026-10-29T14:09:41.8241631\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -3733,7 +3734,7 @@
     {
       "id": "central-package-management-consolidation",
       "priority": 1,
-      "status": "in-progress",
+      "status": "complete",
       "title": "Consolidate repository central package management",
       "source": "User request 2026-10-29",
       "dependsOn": [],
@@ -3750,24 +3751,20 @@
         "Repository instructions do not require per-directory central package management.",
         "Affected restores, builds and meaningful tests are verified locally on Windows and Linux, with limitations recorded."
       ],
-      "claim": {
-        "owner": "codex-cpm-dcfb91bf9b944bd0b478f66acb5b2bff",
-        "expiresUtc": "2026-10-29T14:09:41.8241631\u002B00:00",
-        "scopes": [
-          "Directory.Packages.props",
-          "Plugins/",
-          "validation/",
-          "docs/validation/",
-          "docs/compatibility-receipts/",
-          "samples/ReactiveFrame/ReactiveFrame.csproj"
-        ]
-      },
+      "claim": null,
       "lastCheckpoint": {
         "commit": "139449657a6011ec1634ae31fd83456a8ec0f928",
         "summary": "Added all remaining produced first-party package IDs to the central cohort after the main migration.",
         "tests": "Windows rc3 TUnit packaged-identity catalog test 1/1, paired SDK tests 9/9; actual packaged SDK and manipulation consumer restored built and ran on Windows and Ubuntu. Earlier host builds and validation tests passed on both OS.",
         "nextActions": "Finish full clean Linux pack and Linux catalog regression against final central table; then complete.",
         "recordedUtc": "2026-10-29T10:10:41.9553843\u002B00:00",
+        "owner": "codex-cpm-dcfb91bf9b944bd0b478f66acb5b2bff"
+      },
+      "completion": {
+        "commit": "139449657a6011ec1634ae31fd83456a8ec0f928",
+        "summary": "One root central package file now governs the complete producer catalog; nested files and in-repository version overrides are removed, and historical inputs are retained as inert snapshots.",
+        "tests": "One Directory.Packages.props remains including ignored paths. Windows and Ubuntu: designer host builds clean; Stylus TUnit 21/21; SDK central TUnit 10/10; three consumer drivers build and stale-feed guard passes. Actual packaged SDK consumer restores builds and runs on both OS. Linux clean pack produced 39 packages at the same central cohort before the final catalog-only additions; final catalog verified on both OS. Seven documentation MSBuild fixture evaluations passed. Historical frozen feeds require regeneration at the shared cohort.",
+        "completedUtc": "2026-10-29T10:15:20.3839906\u002B00:00",
         "owner": "codex-cpm-dcfb91bf9b944bd0b478f66acb5b2bff"
       }
     },
