@@ -2695,7 +2695,8 @@
         "nextActions": "Characterize reentrant and deferred local-value projections and alternate expression stores against retained WPF source; coordinate overlapping property recovery work and extend Linux tests. Full WPF API and behavior parity remains incomplete.",
         "recordedUtc": "2026-10-29T03:26:10.1171141\u002B00:00",
         "owner": "codex-linux-freezable-20261029"
-      }
+      },
+      "nextActions": "Latest local characterization: native WPF Windows net10/net11 final 12/12 each; RPF Windows and Fedora net10/net11 7/12 each. Remaining failures occur when an earlier child-copy callback removes the current or a later entry, or inserts before the current cursor, with and without array growth. Implement native captured-array/current-index semantics; coordinate with the active dependency-property-recovery-publication owner before editing its two owned files. Native test source and RPF draft are uncommitted and exist only on this Windows machine at C:/Users/chris/.codex/rpf-reboot-handoff-20261029-0104; recover and review these before implementation. Preserve historical checkpoint evidence and verify corrected cases locally on Windows/Linux net10/net11."
     },
     {
       "id": "framework-language-api-metadata",
