@@ -421,12 +421,12 @@
         "owner": "codex-linux-xamlroot-a116cf39bd2b4173b833390b68502405"
       },
       "keyboard-focused-readonly-parity": {
-        "commit": "9a6da8c0628b71d6d13ba832545a2986ffb870e8",
-        "summary": "Shared read-only IsKeyboardFocused dependency property, thread-local CLR getters, and hook/event notifications for UIElement and ContentElement; retain reentrant recovery.",
-        "tests": "Linux Release net10.0 RPF.Presentation.Tests build: 0 warnings, 0 errors; 46 focus cases and 21 KeyboardReentrancy cases passed. Built and tested on bf72f8007e0325d22d276cf710f6a2b97fac4176 with claimed edits; upstream non-overlapping commits were applied in published parent 936f6a2bdd4e321465d4c42b6a576d4b07da57d4. Native WPF was not run.",
-        "nextActions": "Match WPF KeyboardDevice ordering: publish both old and new focus properties before routed Lost/Got notifications while preserving RPF reentrant recovery; review detached focus eligibility, focus-within and content shared-event-store semantics against WPF and add regression tests.",
-        "recordedUtc": "2026-10-29T12:59:31.6854534\u002B00:00",
-        "owner": "codex-linux-keyboard-focused-20261029"
+        "commit": "c2bb28609732daee85efdcf9e700a2a78f5ace66",
+        "summary": "Publish old/new focus properties before routed Lost/Got notifications while retaining reentrant acquisition and failure recovery",
+        "tests": "Linux strict Release net10.0 and net11.0 builds of tests/RPF.Presentation.Tests/RPF.Presentation.Tests.csproj passed with zero warnings/errors using --no-restore -m:1 -p:TreatWarningsAsErrors=true. TUnit focus cohort 59/59 and KeyboardReentrancyTests 21/21 passed per TFM, zero skips; includes 13 new ordering/recovery cases. Tested base 86e5201b889be0ebf410bc758097d5cbd8f67b7b plus these owned edits. Published on disjoint upstream parent 49fe1060f: queue, selector metadata, Grid definition ordering and TriggerCollection sealing changes; newer base not retested. Evidence logs /tmp/rpf-keyboard-order-net10-build.log, /tmp/rpf-keyboard-order-net11-build.log, /tmp/rpf-keyboard-order-net10-focus.log, /tmp/rpf-keyboard-order-net11-focus.log, /tmp/rpf-keyboard-order-net10-reentry.log and /tmp/rpf-keyboard-order-net11-reentry.log. WPF source-derived ordering; native Windows runtime and AOT not executed. Required TUnit MCP server unavailable; parent used local MTP CLI with TUnit assertions.",
+        "nextActions": "Claim before edits; coordinate shared dependency-property ownership, focus transaction ordering, content routed-event storage and cross-thread behavior. Match WPF KeyboardDevice ordering: publish both old and new focus properties before routed Lost/Got notifications while preserving RPF reentrant recovery; review detached focus eligibility, focus-within and content shared-event-store semantics against WPF and add regression tests. Ordering is now implemented in this partial checkpoint; preserve and verify all earlier actions above. Verify FocusWithin ordering, TSF/input-language behavior, native Windows WPF net10/net11, logical focus failure after persistent denial, and broader reentry and exception-recovery combinations. Full WPF/native AOT acceptance remains outstanding.",
+        "recordedUtc": "2026-10-29T13:47:04.8381309\u002B00:00",
+        "owner": "codex-keyboard-20261029-a4c53"
       },
       "relative-source-initialization-parity": {
         "commit": "3b51d6e1c26ed2f086641aadaf9c9dcd185bc4de",
@@ -4414,6 +4414,13 @@
         "command": "complete",
         "baseCommit": "ffc067e93679fff69565a55ec929954017229826",
         "validUntilUtc": "2026-10-29T17:37:02.1096446\u002B00:00"
+      },
+      "fdc33ce37b1945609d6206fb2afba716": {
+        "id": "keyboard-focused-readonly-parity",
+        "owner": "codex-keyboard-20261029-a4c53",
+        "command": "checkpoint",
+        "baseCommit": "4782b072d52e6a956b555f0ba53a4c29e0cfbe9c",
+        "validUntilUtc": "2026-10-29T17:32:34.5571442\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -4477,7 +4484,8 @@
         "Match WPF IsSealed API, validation and exception ordering, and sequential cross-thread collection mutations while preserving RPF version invalidation and public constructor.",
         "Add C# tests for public and protected API, mutable and sealed behavior, failed sealing, argument validation and sequential foreign-thread access; run strict Linux builds and relevant tests."
       ],
-      "nextActions": "Claim before editing; compare WPF source and reference metadata, and record test evidence."
+      "nextActions": "Claim before editing; compare WPF source and reference metadata, and record test evidence.",
+      "claim": null
     },
     {
       "id": "validationrule-bindinggroup-forwarding-parity",
@@ -6595,12 +6603,12 @@
         ]
       },
       "lastCheckpoint": {
-        "commit": "9a6da8c0628b71d6d13ba832545a2986ffb870e8",
-        "summary": "Shared read-only IsKeyboardFocused dependency property, thread-local CLR getters, and hook/event notifications for UIElement and ContentElement; retain reentrant recovery.",
-        "tests": "Linux Release net10.0 RPF.Presentation.Tests build: 0 warnings, 0 errors; 46 focus cases and 21 KeyboardReentrancy cases passed. Built and tested on bf72f8007e0325d22d276cf710f6a2b97fac4176 with claimed edits; upstream non-overlapping commits were applied in published parent 936f6a2bdd4e321465d4c42b6a576d4b07da57d4. Native WPF was not run.",
-        "nextActions": "Match WPF KeyboardDevice ordering: publish both old and new focus properties before routed Lost/Got notifications while preserving RPF reentrant recovery; review detached focus eligibility, focus-within and content shared-event-store semantics against WPF and add regression tests.",
-        "recordedUtc": "2026-10-29T12:59:31.6854534\u002B00:00",
-        "owner": "codex-linux-keyboard-focused-20261029"
+        "commit": "c2bb28609732daee85efdcf9e700a2a78f5ace66",
+        "summary": "Publish old/new focus properties before routed Lost/Got notifications while retaining reentrant acquisition and failure recovery",
+        "tests": "Linux strict Release net10.0 and net11.0 builds of tests/RPF.Presentation.Tests/RPF.Presentation.Tests.csproj passed with zero warnings/errors using --no-restore -m:1 -p:TreatWarningsAsErrors=true. TUnit focus cohort 59/59 and KeyboardReentrancyTests 21/21 passed per TFM, zero skips; includes 13 new ordering/recovery cases. Tested base 86e5201b889be0ebf410bc758097d5cbd8f67b7b plus these owned edits. Published on disjoint upstream parent 49fe1060f: queue, selector metadata, Grid definition ordering and TriggerCollection sealing changes; newer base not retested. Evidence logs /tmp/rpf-keyboard-order-net10-build.log, /tmp/rpf-keyboard-order-net11-build.log, /tmp/rpf-keyboard-order-net10-focus.log, /tmp/rpf-keyboard-order-net11-focus.log, /tmp/rpf-keyboard-order-net10-reentry.log and /tmp/rpf-keyboard-order-net11-reentry.log. WPF source-derived ordering; native Windows runtime and AOT not executed. Required TUnit MCP server unavailable; parent used local MTP CLI with TUnit assertions.",
+        "nextActions": "Claim before edits; coordinate shared dependency-property ownership, focus transaction ordering, content routed-event storage and cross-thread behavior. Match WPF KeyboardDevice ordering: publish both old and new focus properties before routed Lost/Got notifications while preserving RPF reentrant recovery; review detached focus eligibility, focus-within and content shared-event-store semantics against WPF and add regression tests. Ordering is now implemented in this partial checkpoint; preserve and verify all earlier actions above. Verify FocusWithin ordering, TSF/input-language behavior, native Windows WPF net10/net11, logical focus failure after persistent denial, and broader reentry and exception-recovery combinations. Full WPF/native AOT acceptance remains outstanding.",
+        "recordedUtc": "2026-10-29T13:47:04.8381309\u002B00:00",
+        "owner": "codex-keyboard-20261029-a4c53"
       }
     }
   ]
