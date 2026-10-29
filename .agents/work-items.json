@@ -2,11 +2,8 @@
   "version": 1,
   "nextReady": [
     "github-central-task-locking",
-    "binding-expression-status-api",
-    "binding-source-transfer-dirty-phases",
     "freezable-frozen-current-binding",
     "textblock-inline-parent-publication",
-    "dependency-property-recovery-publication",
     "deferred-resource-dictionary-parity",
     "deferrable-content-bridge",
     "xaml-writer-root-context",
@@ -162,6 +159,26 @@
           "tests/RPF.Presentation.Tests/CommandBindingSerializationParity"
         ],
         "tokenHash": "87E264B4AF2F83EF0B31D4D641B85A2BA6C5DFDDCB3CC6784ACC009E4D20E8F4"
+      },
+      "binding-source-transfer-dirty-phases": {
+        "owner": "codex-dirty-phases-20261029-c7b2",
+        "expiresUtc": "2026-10-29T15:48:11.9184088\u002B00:00",
+        "scopes": [
+          "src/RPF.PresentationFramework/BindingExpression.cs",
+          "src/RPF.PresentationFramework/BindingExpression.Transfers.cs",
+          "src/RPF.PresentationFramework/FrameworkElement.Binding.cs",
+          "src/RPF.WindowsBase/DependencyObject.Publications.cs",
+          "tests/RPF.Presentation.Tests/BindingExpressionUpdateSourceDirtyParityTests.cs",
+          "tests/RPF.Presentation.Tests/BindingValidationTests.cs",
+          "tests/RPF.Presentation.Tests/BindingTransferReentryTests.cs",
+          "tests/RPF.Presentation.Tests/BindingSourceTransferDirtyParity",
+          "tests/RPF.Presentation.Tests/BindingOperationsClearAllTests.cs",
+          "src/RPF.PresentationFramework/BindingValueObserver.cs",
+          "tests/RPF.Presentation.Tests/BindingAdmissionContractTests.cs",
+          "tests/RPF.Presentation.Tests/BindingPathParameterTests.Reentry.cs",
+          "tests/RPF.Presentation.Tests/NonvisualOneTimeBindingTests.Lifetime.cs"
+        ],
+        "tokenHash": "1C591D12ADBC3EACFA927AD2769AD5B08D11F4B2B6D422FC28A1A07B0EB812E6"
       }
     },
     "completed": {
@@ -3890,6 +3907,13 @@
         "command": "claim",
         "baseCommit": "2589e7444e8cd0a2218ab54220c4b3c71887f846",
         "validUntilUtc": "2026-10-29T15:47:35.8379529\u002B00:00"
+      },
+      "db25df532ec142e19972047ad36eddf5": {
+        "id": "binding-source-transfer-dirty-phases",
+        "owner": "codex-dirty-phases-20261029-c7b2",
+        "command": "claim",
+        "baseCommit": "0b5e50152f67241b7731568d219fba7036eedb31",
+        "validUntilUtc": "2026-10-29T15:48:11.9184088\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -5175,7 +5199,7 @@
     {
       "id": "binding-source-transfer-dirty-phases",
       "priority": 1,
-      "status": "ready",
+      "status": "in-progress",
       "title": "Match WPF binding source transfer dirty timing",
       "source": "Partition of textblock-inline-formatting historical checkpoint 1f6edcab70739a61f400af266a899a705c0e2354; preserve its nextActions and prior evidence.",
       "dependsOn": [],
@@ -5198,7 +5222,25 @@
         "Match native WPF converter-time IsDirty, explicit UpdateSource during forward conversion and nested target-edit timing against current source and native evidence.",
         "Verify scoped TUnit tests locally on Windows and Linux and record exact evidence; identify remaining parity gaps."
       ],
-      "claim": null,
+      "claim": {
+        "owner": "codex-dirty-phases-20261029-c7b2",
+        "expiresUtc": "2026-10-29T15:48:11.9184088\u002B00:00",
+        "scopes": [
+          "src/RPF.PresentationFramework/BindingExpression.cs",
+          "src/RPF.PresentationFramework/BindingExpression.Transfers.cs",
+          "src/RPF.PresentationFramework/FrameworkElement.Binding.cs",
+          "src/RPF.WindowsBase/DependencyObject.Publications.cs",
+          "tests/RPF.Presentation.Tests/BindingExpressionUpdateSourceDirtyParityTests.cs",
+          "tests/RPF.Presentation.Tests/BindingValidationTests.cs",
+          "tests/RPF.Presentation.Tests/BindingTransferReentryTests.cs",
+          "tests/RPF.Presentation.Tests/BindingSourceTransferDirtyParity",
+          "tests/RPF.Presentation.Tests/BindingOperationsClearAllTests.cs",
+          "src/RPF.PresentationFramework/BindingValueObserver.cs",
+          "tests/RPF.Presentation.Tests/BindingAdmissionContractTests.cs",
+          "tests/RPF.Presentation.Tests/BindingPathParameterTests.Reentry.cs",
+          "tests/RPF.Presentation.Tests/NonvisualOneTimeBindingTests.Lifetime.cs"
+        ]
+      },
       "lastCheckpoint": {
         "commit": "814690fd1f41bff67898f5a9088cf15006deb31e",
         "summary": "Paused after matching attached nested initial OneTime target validation; preserve incomplete explicit UpdateTarget prototype for later.",
