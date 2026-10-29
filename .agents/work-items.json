@@ -1,7 +1,8 @@
 {
   "version": 1,
   "nextReady": [
-    "github-central-task-locking"
+    "github-central-task-locking",
+    "freezable-frozen-current-binding"
   ],
   "coordination": {
     "version": 1,
@@ -66,26 +67,6 @@
           "src/RPF.WindowsBase/DependencyObject.DeferredCurrentValues.cs"
         ],
         "tokenHash": "F6005BC086A86926127894C64138F7248761DC8B1C3E873AD1281D95852706E0"
-      },
-      "freezable-frozen-current-binding": {
-        "owner": "codex-freezable-cursor-20261029",
-        "expiresUtc": "2026-10-29T04:58:16.4039164\u002B00:00",
-        "scopes": [
-          "src/RPF.WindowsBase/Freezable.cs",
-          "src/RPF.WindowsBase/Freezable.GraphOperations.cs",
-          "src/RPF.WindowsBase/Freezable.DefaultValues.cs",
-          "tests/RPF.WindowsBase.Tests/FreezableFrozenCurrentBindingParity",
-          "tests/RPF.WindowsBase.Tests/FreezableTests.cs",
-          "docs/freezable.md",
-          "src/RPF.WindowsBase/DependencyObject.CloneValues.cs",
-          "src/RPF.WindowsBase/DependencyObject.LocalExpressions.cs",
-          "src/RPF.WindowsBase/DependencyObject.EffectiveEntries.cs",
-          "src/RPF.WindowsBase/DependencyObject.CurrentValues.cs",
-          "src/RPF.WindowsBase/DependencyObject.DeferredCurrentValues.cs",
-          "src/RPF.WindowsBase/DependencyObject.AcceptedStorage.cs",
-          "src/RPF.WindowsBase/DependencyObject.cs"
-        ],
-        "tokenHash": "482FA5083BB2F98C8E4FA47E3ABAB385ABE71C7F0DF025FED0AB9AA11CEBF8BC"
       },
       "binding-source-transfer-dirty-phases": {
         "owner": "codex-getter-publication-d5cbf5350613",
@@ -1701,6 +1682,13 @@
         "command": "renew",
         "baseCommit": "7117f3ca833156766d39d94e525218ab44c5a10d",
         "validUntilUtc": "2026-10-29T04:48:59.0815565\u002B00:00"
+      },
+      "b6a6d665badd4be7a19e14a3bc9779d2": {
+        "id": "freezable-frozen-current-binding",
+        "owner": "codex-freezable-cursor-20261029",
+        "command": "release",
+        "baseCommit": "268886b6312b21cbc842f2256659d64db34f67b3",
+        "validUntilUtc": "2026-10-29T04:58:16.4039164\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -2849,7 +2837,7 @@
     {
       "id": "freezable-frozen-current-binding",
       "priority": 1,
-      "status": "in-progress",
+      "status": "ready",
       "title": "Match WPF frozen-copy behavior with bound current values",
       "source": "Partition of textblock-inline-formatting historical checkpoint 1f6edcab70739a61f400af266a899a705c0e2354; preserve its nextActions and prior evidence.",
       "dependsOn": [],
@@ -2872,25 +2860,7 @@
         "Characterize and match native WPF GetAsFrozen after OneWay binding and current values, including exceptions and retained source state.",
         "Verify scoped TUnit tests locally on Windows and Linux and record exact evidence; identify remaining parity gaps."
       ],
-      "claim": {
-        "owner": "codex-freezable-cursor-20261029",
-        "expiresUtc": "2026-10-29T04:58:16.4039164\u002B00:00",
-        "scopes": [
-          "src/RPF.WindowsBase/Freezable.cs",
-          "src/RPF.WindowsBase/Freezable.GraphOperations.cs",
-          "src/RPF.WindowsBase/Freezable.DefaultValues.cs",
-          "tests/RPF.WindowsBase.Tests/FreezableFrozenCurrentBindingParity",
-          "tests/RPF.WindowsBase.Tests/FreezableTests.cs",
-          "docs/freezable.md",
-          "src/RPF.WindowsBase/DependencyObject.CloneValues.cs",
-          "src/RPF.WindowsBase/DependencyObject.LocalExpressions.cs",
-          "src/RPF.WindowsBase/DependencyObject.EffectiveEntries.cs",
-          "src/RPF.WindowsBase/DependencyObject.CurrentValues.cs",
-          "src/RPF.WindowsBase/DependencyObject.DeferredCurrentValues.cs",
-          "src/RPF.WindowsBase/DependencyObject.AcceptedStorage.cs",
-          "src/RPF.WindowsBase/DependencyObject.cs"
-        ]
-      },
+      "claim": null,
       "lastCheckpoint": {
         "commit": "3d79fb21cfcac389add46f711facf40bbd148081",
         "summary": "Cover equal and null binding current values and repeated-copy failure recovery",
