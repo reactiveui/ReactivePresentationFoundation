@@ -1,6 +1,7 @@
 {
   "version": 1,
   "nextReady": [
+    "grid-definition-collection-guard-parity",
     "dispatcher-legacy-begininvoke-parity",
     "grid-definition-offset-parity",
     "dependency-property-metadata-validation-parity",
@@ -4709,6 +4710,27 @@
     ]
   },
   "items": [
+    {
+      "id": "grid-definition-collection-guard-parity",
+      "priority": 1,
+      "status": "ready",
+      "title": "Match WPF grid definition collection layout guards",
+      "source": "WPF definition collections expose read-only layout state and guard mutators during Grid measure and arrange; typed Remove intentionally differs from IList.Remove.",
+      "dependsOn": [],
+      "scopes": [
+        "src/RPF.PresentationFramework/Grid.cs",
+        "src/RPF.PresentationFramework/ColumnDefinitionCollection.cs",
+        "src/RPF.PresentationFramework/RowDefinitionCollection.cs",
+        "tests/RPF.Presentation.Tests/GridTests.cs",
+        "tests/RPF.Presentation.Tests/GridDefinitionCollectionGuardParity"
+      ],
+      "acceptanceCriteria": [
+        "Match WPF layout-phase read-only properties and mutation-guard ordering on typed and non-generic collection interfaces for both axes, including the typed Remove exception.",
+        "Add focused Linux tests for both phases, invalid arguments, interface dispatch, generic Remove, and state recovery after exceptions."
+      ],
+      "nextActions": "Preserve existing queue checkpoints and broader grid collection/base-type parity follow-ups; compare WPF source and test observable behavior on Linux.",
+      "claim": null
+    },
     {
       "id": "request-navigate-null-event-parity",
       "priority": 1,
