@@ -2787,7 +2787,13 @@
         "tests/RPF.WindowsBase.Tests/FreezableFrozenCurrentBindingParity",
         "tests/RPF.WindowsBase.Tests/FreezableTests.cs",
         "docs/freezable.md",
-        "src/RPF.WindowsBase/DependencyObject.CloneValues.cs"
+        "src/RPF.WindowsBase/DependencyObject.CloneValues.cs",
+        "src/RPF.WindowsBase/DependencyObject.LocalExpressions.cs",
+        "src/RPF.WindowsBase/DependencyObject.EffectiveEntries.cs",
+        "src/RPF.WindowsBase/DependencyObject.CurrentValues.cs",
+        "src/RPF.WindowsBase/DependencyObject.DeferredCurrentValues.cs",
+        "src/RPF.WindowsBase/DependencyObject.AcceptedStorage.cs",
+        "src/RPF.WindowsBase/DependencyObject.cs"
       ],
       "acceptanceCriteria": [
         "Characterize and match native WPF GetAsFrozen after OneWay binding and current values, including exceptions and retained source state.",
