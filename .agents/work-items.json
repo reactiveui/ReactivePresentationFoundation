@@ -8,12 +8,7 @@
     "dependency-property-metadata-validation-parity",
     "github-central-task-locking",
     "binding-expression-status-api",
-    "binding-source-transfer-dirty-phases",
     "freezable-frozen-current-binding",
-    "framework-language-api-metadata",
-    "textblock-inline-parent-publication",
-    "dependency-property-recovery-publication",
-    "uielement-isvisible-parity",
     "builtin-validation-rule-metadata-parity",
     "group-description-empty-sort-parity",
     "xml-namespace-mapping-clear-parity",
@@ -28,10 +23,7 @@
     "wpf-deferred-loader-state",
     "xaml-connection-state",
     "priority-binding-status-parity",
-    "keyboard-focused-readonly-parity",
     "xaml-supplied-base-uri-tests",
-    "contentelement-enabled-core-phase",
-    "enabled-parent-descendant-propagation",
     "textblock-inline-formatting",
     "queue-history-scan-optimization"
   ],
@@ -152,6 +144,47 @@
           "tests/RPF.Presentation.Tests/XamlInstanceCreatorParity"
         ],
         "tokenHash": "8BC88186AC9F975C3A87ED0C8D1833D4BF1FCFC56E246E71B8FC499CFE691A07"
+      },
+      "enabled-parent-descendant-propagation": {
+        "owner": "codex-enabled-propagation-20261029-71cffdb77197",
+        "expiresUtc": "2026-10-29T19:23:16.6662362\u002B00:00",
+        "scopes": [
+          "src/RPF.PresentationCore/ContentElement.EnabledConstraint.cs",
+          "src/RPF.PresentationCore/ContentElement.Input.cs",
+          "src/RPF.PresentationCore/ContentElement.IsEnabledCore.cs",
+          "src/RPF.PresentationCore/EnabledConstraint.cs",
+          "src/RPF.PresentationCore/EnabledConstraintFrame.cs",
+          "src/RPF.PresentationCore/EnabledConstraintRoute.cs",
+          "src/RPF.PresentationCore/EnabledConstraintState.cs",
+          "src/RPF.PresentationCore/UIElement.EnabledConstraint.cs",
+          "src/RPF.PresentationCore/UIElement.cs",
+          "src/RPF.PresentationCore/Visual.EnabledConstraint.cs",
+          "src/RPF.PresentationCore/Visual.TreeTransactions.cs",
+          "src/RPF.PresentationFramework/Decorator.cs",
+          "src/RPF.PresentationFramework/Documents/InlineUIContainer.cs",
+          "src/RPF.PresentationFramework/Documents/Run.Editing.cs",
+          "src/RPF.PresentationFramework/Documents/Run.cs",
+          "src/RPF.PresentationFramework/Documents/TextElement.cs",
+          "src/RPF.PresentationFramework/Documents/TextElementCollection.EditingMutation.cs",
+          "src/RPF.PresentationFramework/Documents/TextElementCollection.RangeWrapping.cs",
+          "src/RPF.PresentationFramework/Documents/TextElementCollection.cs",
+          "src/RPF.PresentationFramework/EnabledLogicalChildren.cs",
+          "src/RPF.PresentationFramework/FrameworkContentElement.EnabledConstraint.cs",
+          "src/RPF.PresentationFramework/FrameworkContentElement.cs",
+          "src/RPF.PresentationFramework/FrameworkElement.ChildTransactions.cs",
+          "src/RPF.PresentationFramework/FrameworkElement.EnabledConstraint.cs",
+          "src/RPF.PresentationFramework/FrameworkElement.LogicalTree.cs",
+          "src/RPF.WindowsBase/DependencyObject.FrameworkCoercion.cs",
+          "src/RPF.WindowsBase/DependencyObject.FrameworkNotifications.cs",
+          "src/RPF.WindowsBase/DependencyObject.Publications.cs",
+          "src/RPF.PresentationCore/UIElement.IsVisible.cs",
+          "src/RPF.PresentationFramework/FrameworkContentElement.LogicalTree.cs",
+          "src/RPF.PresentationFramework/Documents/TextElementCollection.ClearAllProperties.cs",
+          "tests/RPF.Presentation.Tests/ForcedEnabledWalkTests",
+          "tests/RPF.WindowsBase.Tests/FrameworkEnabledContinuationTests.cs",
+          "tests/RPF.WindowsBase.Tests/FrameworkEnabledNotificationCertificateTests.cs"
+        ],
+        "tokenHash": "0C7B666B4529689861E6E9C98EF8267005DA7C847E0872993B413B5A36B91184"
       }
     },
     "completed": {
@@ -5033,6 +5066,13 @@
         "command": "claim",
         "baseCommit": "566bdd51abff91a1b3dd8847c6a3f90221d586d4",
         "validUntilUtc": "2026-10-29T19:22:59.7626392\u002B00:00"
+      },
+      "5c8ca21a508b4ae0a1ac720cdc7f772e": {
+        "id": "enabled-parent-descendant-propagation",
+        "owner": "codex-enabled-propagation-20261029-71cffdb77197",
+        "command": "claim",
+        "baseCommit": "34efb3893665a4d9cfc8e918024120c49c63bfa6",
+        "validUntilUtc": "2026-10-29T19:23:16.6662362\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -7772,7 +7812,7 @@
     {
       "id": "enabled-parent-descendant-propagation",
       "priority": 2,
-      "status": "ready",
+      "status": "in-progress",
       "title": "Integrate IsEnabled parent and descendant propagation",
       "source": "Review and adapt historical commit 981af6765a7583a83424f77896fa87f11674ec16 against current main after the completed local/core/command and explicit framework-authority phases. Historical source, receipts and native/AOT probes are references, not current-main acceptance evidence. Integrate the coherent visual/logical/content/text topology and enabled propagation unit while preserving every existing queue handoff.",
       "dependsOn": [
@@ -7824,7 +7864,46 @@
         "Keep UIElement3D, broader input/automation invalidation, native Windows WPF runtime comparison on net10.0/net11.0, trimming and native AOT as explicit unvalidated follow-up. Preserve all broader visibility, keyboard, content, framework-language, text and dependency-property recovery next actions and historical receipts. Do not claim complete IsEnabled, WPF or native AOT support from this Linux propagation phase."
       ],
       "nextActions": "Claim and confirm these exact scopes before implementation. Re-review historical 981af6765a7583a83424f77896fa87f11674ec16 and current WPF/current main; adapt its 28 product files plus the three current split lifecycle/event callers without restoring obsolete event fields or replacing current authority/recovery behavior. The ForcedEnabledWalkTests prefix intentionally covers its partial test files; all product scopes and both WindowsBase test scopes are exact paths. Coordinate overlaps with released uielement-isvisible-parity, keyboard-focused-readonly-parity, contentelement-enabled-core-phase, framework-language-api-metadata, textblock-inline-parent-publication and dependency-property-recovery-publication through normal live conflict checks, preserving their records unchanged. Implement and verify topology, native false-only synchronization, continuation/certificates and ABA invalidation as one coherent integration. Use relevant available MCP skills/servers and TUnit assertions; record any required unavailable integration explicitly. Run strict Linux net10.0/net11.0 builds and meaningful scoped regressions, retain unresolved ContentElement keyboard observer failures as explicit work, checkpoint any partial implementation with exact evidence, and leave 3D/input/automation/Windows/trimming/native AOT gaps explicit.",
-      "claim": null
+      "claim": {
+        "owner": "codex-enabled-propagation-20261029-71cffdb77197",
+        "expiresUtc": "2026-10-29T19:23:16.6662362\u002B00:00",
+        "scopes": [
+          "src/RPF.PresentationCore/ContentElement.EnabledConstraint.cs",
+          "src/RPF.PresentationCore/ContentElement.Input.cs",
+          "src/RPF.PresentationCore/ContentElement.IsEnabledCore.cs",
+          "src/RPF.PresentationCore/EnabledConstraint.cs",
+          "src/RPF.PresentationCore/EnabledConstraintFrame.cs",
+          "src/RPF.PresentationCore/EnabledConstraintRoute.cs",
+          "src/RPF.PresentationCore/EnabledConstraintState.cs",
+          "src/RPF.PresentationCore/UIElement.EnabledConstraint.cs",
+          "src/RPF.PresentationCore/UIElement.cs",
+          "src/RPF.PresentationCore/Visual.EnabledConstraint.cs",
+          "src/RPF.PresentationCore/Visual.TreeTransactions.cs",
+          "src/RPF.PresentationFramework/Decorator.cs",
+          "src/RPF.PresentationFramework/Documents/InlineUIContainer.cs",
+          "src/RPF.PresentationFramework/Documents/Run.Editing.cs",
+          "src/RPF.PresentationFramework/Documents/Run.cs",
+          "src/RPF.PresentationFramework/Documents/TextElement.cs",
+          "src/RPF.PresentationFramework/Documents/TextElementCollection.EditingMutation.cs",
+          "src/RPF.PresentationFramework/Documents/TextElementCollection.RangeWrapping.cs",
+          "src/RPF.PresentationFramework/Documents/TextElementCollection.cs",
+          "src/RPF.PresentationFramework/EnabledLogicalChildren.cs",
+          "src/RPF.PresentationFramework/FrameworkContentElement.EnabledConstraint.cs",
+          "src/RPF.PresentationFramework/FrameworkContentElement.cs",
+          "src/RPF.PresentationFramework/FrameworkElement.ChildTransactions.cs",
+          "src/RPF.PresentationFramework/FrameworkElement.EnabledConstraint.cs",
+          "src/RPF.PresentationFramework/FrameworkElement.LogicalTree.cs",
+          "src/RPF.WindowsBase/DependencyObject.FrameworkCoercion.cs",
+          "src/RPF.WindowsBase/DependencyObject.FrameworkNotifications.cs",
+          "src/RPF.WindowsBase/DependencyObject.Publications.cs",
+          "src/RPF.PresentationCore/UIElement.IsVisible.cs",
+          "src/RPF.PresentationFramework/FrameworkContentElement.LogicalTree.cs",
+          "src/RPF.PresentationFramework/Documents/TextElementCollection.ClearAllProperties.cs",
+          "tests/RPF.Presentation.Tests/ForcedEnabledWalkTests",
+          "tests/RPF.WindowsBase.Tests/FrameworkEnabledContinuationTests.cs",
+          "tests/RPF.WindowsBase.Tests/FrameworkEnabledNotificationCertificateTests.cs"
+        ]
+      }
     }
   ]
 }
