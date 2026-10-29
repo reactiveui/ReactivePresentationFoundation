@@ -139,12 +139,12 @@
         "owner": "codex-inline-20261028-next"
       },
       "binding-source-transfer-dirty-phases": {
-        "commit": "b96b372753119855128b9e57357c1f6dbc5f9b80",
-        "summary": "Match ordinary OneWay and TwoWay initial getter notification, nested target edit and converter ordering with exact pre-storage source admission and phase-scoped observer suppression.",
-        "tests": "Shared native WPF getter fixture 18/18 and source edge fixture 5/5 net10/net11; native two-level converter probe 12/12 per TFM and equivalent RPF values/order, excluding missing events. Windows strict Release Presentation and WindowsBase builds 0 warnings/errors; binding/current cohort 1153/1153 and full WindowsBase 1267/1267 each TFM. Isolated Linux RC3 builds 0 warnings/errors; after latest UIElement sync focused getter 23/23 and selected binding/current/visibility 910/910 each TFM; full WindowsBase 1267/1267 each before UIElement-only update. Mtpunittestmcp inspected Cobertura; coverage remains partial.",
-        "nextActions": "Fix initial target visibility: native WPF clears a pre-existing TextBox value before initial getter/converter while RPF retains it; clean 9996a82 baseline confirms gap predates this commit. Match initial OneTime notifications and OneWayToSource (native no source getter/forward converter, RPF differs); native traces C:/Temp/rpf-onesourcetime-native. Implement Binding TargetUpdated/SourceUpdated APIs and callback timing. Extend initial notification converter reentry, coercion, detached/replaced bindings and exception cases beyond current cohorts; native recursive probe C:/Temp/rpf-initial-recursive-20261029. Continue PriorityBinding dirty/nested edits and missing Multi/Priority/compiled/async BindingStatus. Full WPF parity remains incomplete.",
-        "recordedUtc": "2026-10-29T05:22:28.5073996\u002B00:00",
-        "owner": "codex-getter-publication-d5cbf5350613"
+        "commit": "1759089d388ffe6f7562e801721bd160573e5b98",
+        "summary": "Match ordinary visual OneTime path subscription, context replacement and notifying collection currency snapshot behavior.",
+        "tests": "Native WPF shared OneTime fixture 5/5 net10 and net11; native and current RPF notifying-item currency reentry probes match on net10. Windows strict Release Presentation build 0 warnings/errors and binding/current cohort 1158/1158 each net10/net11 after upstream 26f5c91. Linux isolated snapshot 9805435a4a51bf51b3f68a95bbe466cdc63f9c5d at 26f5c91, identical four file hashes, strict build 0 warnings/errors; OneTime 46/46, Binding 1053/1053, CurrentValue 87/87 each TFM. Mtpunittestmcp inspected Cobertura; coverage partial.",
+        "nextActions": "Fix OneTime currency refresh with non-notifying current items; native probe C:/Temp/rpf-reentrant-native/ReentrantProbeTests.cs. Fix initial converter DataContext reentry: native outer result wins and reads each source once, RPF inner result wins and reads new source twice; clean HEAD confirms pre-existing gap. Fix initial target visibility when replacing local value; coordinate active Freezable dependency-object scopes. Match OneWayToSource initial transfer. Implement TargetUpdated/SourceUpdated APIs and timing. Extend initial notification converter reentry, coercion, detached/replaced bindings and exceptions. Continue PriorityBinding dirty/nested edits and missing Multi/Priority/compiled/async BindingStatus. Full WPF parity remains incomplete.",
+        "recordedUtc": "2026-10-29T05:54:09.1089915\u002B00:00",
+        "owner": "codex-onetime-b3257d40f82c"
       },
       "dependency-property-recovery-publication": {
         "commit": "3228b8fd8ea35544b2876f7a7be6e7152fc9081c",
@@ -2127,6 +2127,13 @@
         "command": "renew",
         "baseCommit": "931631b3b7797d67a7a54e2a69a63fd135de3040",
         "validUntilUtc": "2026-10-29T06:14:13.2105011\u002B00:00"
+      },
+      "735b3e58dff545f6884a35d15bc98824": {
+        "id": "binding-source-transfer-dirty-phases",
+        "owner": "codex-onetime-b3257d40f82c",
+        "command": "checkpoint",
+        "baseCommit": "1759089d388ffe6f7562e801721bd160573e5b98",
+        "validUntilUtc": "2026-10-29T06:23:09.5074029\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -3266,12 +3273,12 @@
         ]
       },
       "lastCheckpoint": {
-        "commit": "b96b372753119855128b9e57357c1f6dbc5f9b80",
-        "summary": "Match ordinary OneWay and TwoWay initial getter notification, nested target edit and converter ordering with exact pre-storage source admission and phase-scoped observer suppression.",
-        "tests": "Shared native WPF getter fixture 18/18 and source edge fixture 5/5 net10/net11; native two-level converter probe 12/12 per TFM and equivalent RPF values/order, excluding missing events. Windows strict Release Presentation and WindowsBase builds 0 warnings/errors; binding/current cohort 1153/1153 and full WindowsBase 1267/1267 each TFM. Isolated Linux RC3 builds 0 warnings/errors; after latest UIElement sync focused getter 23/23 and selected binding/current/visibility 910/910 each TFM; full WindowsBase 1267/1267 each before UIElement-only update. Mtpunittestmcp inspected Cobertura; coverage remains partial.",
-        "nextActions": "Fix initial target visibility: native WPF clears a pre-existing TextBox value before initial getter/converter while RPF retains it; clean 9996a82 baseline confirms gap predates this commit. Match initial OneTime notifications and OneWayToSource (native no source getter/forward converter, RPF differs); native traces C:/Temp/rpf-onesourcetime-native. Implement Binding TargetUpdated/SourceUpdated APIs and callback timing. Extend initial notification converter reentry, coercion, detached/replaced bindings and exception cases beyond current cohorts; native recursive probe C:/Temp/rpf-initial-recursive-20261029. Continue PriorityBinding dirty/nested edits and missing Multi/Priority/compiled/async BindingStatus. Full WPF parity remains incomplete.",
-        "recordedUtc": "2026-10-29T05:22:28.5073996\u002B00:00",
-        "owner": "codex-getter-publication-d5cbf5350613"
+        "commit": "1759089d388ffe6f7562e801721bd160573e5b98",
+        "summary": "Match ordinary visual OneTime path subscription, context replacement and notifying collection currency snapshot behavior.",
+        "tests": "Native WPF shared OneTime fixture 5/5 net10 and net11; native and current RPF notifying-item currency reentry probes match on net10. Windows strict Release Presentation build 0 warnings/errors and binding/current cohort 1158/1158 each net10/net11 after upstream 26f5c91. Linux isolated snapshot 9805435a4a51bf51b3f68a95bbe466cdc63f9c5d at 26f5c91, identical four file hashes, strict build 0 warnings/errors; OneTime 46/46, Binding 1053/1053, CurrentValue 87/87 each TFM. Mtpunittestmcp inspected Cobertura; coverage partial.",
+        "nextActions": "Fix OneTime currency refresh with non-notifying current items; native probe C:/Temp/rpf-reentrant-native/ReentrantProbeTests.cs. Fix initial converter DataContext reentry: native outer result wins and reads each source once, RPF inner result wins and reads new source twice; clean HEAD confirms pre-existing gap. Fix initial target visibility when replacing local value; coordinate active Freezable dependency-object scopes. Match OneWayToSource initial transfer. Implement TargetUpdated/SourceUpdated APIs and timing. Extend initial notification converter reentry, coercion, detached/replaced bindings and exceptions. Continue PriorityBinding dirty/nested edits and missing Multi/Priority/compiled/async BindingStatus. Full WPF parity remains incomplete.",
+        "recordedUtc": "2026-10-29T05:54:09.1089915\u002B00:00",
+        "owner": "codex-onetime-b3257d40f82c"
       }
     },
     {
