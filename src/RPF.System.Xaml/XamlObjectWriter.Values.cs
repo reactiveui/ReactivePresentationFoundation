@@ -101,11 +101,6 @@ public partial class XamlObjectWriter
             return;
         }
 
-        if (value is string handler && member.IsEvent)
-        {
-            value = CreateEventHandler(member, handler);
-        }
-
         if (OnSetValue(frame.Instance, member, value))
         {
             return;
@@ -119,17 +114,5 @@ public partial class XamlObjectWriter
         {
             throw WriterError($"Set property '{member}' threw an exception.", Unwrap(error));
         }
-    }
-
-    /// <summary>Creates an event delegate bound to the root object.</summary>
-    /// <param name="member">The destination event.</param>
-    /// <param name="name">The root instance method name.</param>
-    /// <returns>The bound event delegate.</returns>
-    private object CreateEventHandler(XamlMember member, string name)
-    {
-        var method = _root?.GetType().GetMethod(name, System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)
-            ?? throw WriterError($"Cannot find event handler '{name}' on '{_root?.GetType()}'.");
-
-        return method.CreateDelegate(member.Type.UnderlyingType, _root);
     }
 }
