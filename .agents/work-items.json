@@ -696,6 +696,14 @@
         "nextActions": "Finish WPF string conversion parity: TokenizerHelper whitespace separation and error rules, LengthConverter Auto/NaN parsing and formatting, bare unit handling, culture and exact diagnostics. Review shared GeometryConverterText behavior for other converters and add focused tests.",
         "recordedUtc": "2026-10-29T16:05:55.5115217\u002B00:00",
         "owner": "codex-linux-thickness-20261029"
+      },
+      "deferrable-content-bridge": {
+        "commit": "ba318fb186fd6c48abcf7ea04b828ee3d98f964e",
+        "summary": "Added WPF DeferrableContent and converter API, service ordering, retained writer context and delegated BAML schema metadata; integrated with a bounded compiled-resource bridge.",
+        "tests": "Fedora 45 Release net10.0 and net11.0: DeferrableContentBridgeParityTests 8 passed, BAML bridge integration 29 passed, DeferredResourceParityTests 26 passed and Wpf loader tests 14 passed per framework; zero failed or skipped. Full tested batch ends at 02179548c243555405f26bf80ac37541cce4ad6c. Native Windows and Native AOT not run.",
+        "nextActions": "Implement native BAML schema tables and known IDs, key-element and static-resource handling, ambient context and stream semantics beyond the finite supported cohort; verify native WPF behavior and Native AOT as allowed by repository verification rules.",
+        "recordedUtc": "2026-10-29T17:06:24.9934135\u002B00:00",
+        "owner": "codex-linux-deferrable-bridge-46173f8c62fa4650855f75f13d9e45fe"
       }
     },
     "operations": {
@@ -5493,6 +5501,13 @@
         "command": "complete",
         "baseCommit": "02179548c243555405f26bf80ac37541cce4ad6c",
         "validUntilUtc": "2026-10-29T20:09:37.3409282\u002B00:00"
+      },
+      "90a4fd5bc79845dc933bf736026185e9": {
+        "id": "deferrable-content-bridge",
+        "owner": "codex-linux-deferrable-bridge-46173f8c62fa4650855f75f13d9e45fe",
+        "command": "checkpoint",
+        "baseCommit": "30e415af6752dcf674d07ce0055d4ec765cb52b0",
+        "validUntilUtc": "2026-10-29T19:25:26.4591281\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -8141,6 +8156,14 @@
           "src/RPF.PresentationFramework/DeferrableContentConverter.cs",
           "src/RPF.PresentationFramework/Baml2006/Baml2006SchemaContext.cs"
         ]
+      },
+      "lastCheckpoint": {
+        "commit": "ba318fb186fd6c48abcf7ea04b828ee3d98f964e",
+        "summary": "Added WPF DeferrableContent and converter API, service ordering, retained writer context and delegated BAML schema metadata; integrated with a bounded compiled-resource bridge.",
+        "tests": "Fedora 45 Release net10.0 and net11.0: DeferrableContentBridgeParityTests 8 passed, BAML bridge integration 29 passed, DeferredResourceParityTests 26 passed and Wpf loader tests 14 passed per framework; zero failed or skipped. Full tested batch ends at 02179548c243555405f26bf80ac37541cce4ad6c. Native Windows and Native AOT not run.",
+        "nextActions": "Implement native BAML schema tables and known IDs, key-element and static-resource handling, ambient context and stream semantics beyond the finite supported cohort; verify native WPF behavior and Native AOT as allowed by repository verification rules.",
+        "recordedUtc": "2026-10-29T17:06:24.9934135\u002B00:00",
+        "owner": "codex-linux-deferrable-bridge-46173f8c62fa4650855f75f13d9e45fe"
       }
     },
     {
