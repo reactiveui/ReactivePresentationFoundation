@@ -459,6 +459,14 @@
         "nextActions": "Verify the failure and recovery states against native WPF on Windows and exercise deferred BAML; investigate supplied-root initialization timing in the root-connection task.",
         "recordedUtc": "2026-10-29T13:30:21.8452108\u002B00:00",
         "owner": "codex-linux-xaml-member-7a927eb5f60c407aa92fb31bbe554333"
+      },
+      "dispatcher-legacy-begininvoke-parity": {
+        "commit": "9cea3dc6d31dc4fe6c29a20edc3cfe01ea328d1b",
+        "summary": "Add WPF legacy Dispatcher BeginInvoke overloads and priority-first metadata",
+        "tests": "Linux Release net10 build zero warnings/errors; new legacy BeginInvoke tests 5 passed and full WindowsBase suite 1372 passed, zero skips. Tested against deef1d54 before disjoint selector, keyboard and TriggerCollection updates; source and WPF signatures reviewed. Native Windows and Native AOT execution not run.",
+        "nextActions": "Complete WPF parity for the pre-existing BeginInvoke(DispatcherPriority, Delegate) and BeginInvoke(Delegate, params object[]) shutdown/dispatch/exception behavior; compare DynamicInvoke wrapping and dispatcher hooks with WPF, preserve typed fast paths and coordinate broader scheduler tests. Validate native Windows WPF and Native AOT. Task remains partial.",
+        "recordedUtc": "2026-10-29T13:53:24.3049242\u002B00:00",
+        "owner": "codex-linux-dispatcher-legacy-20261029"
       }
     },
     "operations": {
@@ -4465,6 +4473,13 @@
         "command": "claim",
         "baseCommit": "0551b78041ee7fe23749b3fbe4d161c95817bf7b",
         "validUntilUtc": "2026-10-29T17:51:17.9571819\u002B00:00"
+      },
+      "7a12eee6b35c448581efad6b30dbce45": {
+        "id": "dispatcher-legacy-begininvoke-parity",
+        "owner": "codex-linux-dispatcher-legacy-20261029",
+        "command": "checkpoint",
+        "baseCommit": "9cea3dc6d31dc4fe6c29a20edc3cfe01ea328d1b",
+        "validUntilUtc": "2026-10-29T17:38:36.0379910\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -4588,6 +4603,14 @@
           "src/RPF.WindowsBase/Dispatcher.LegacyBeginInvoke.cs",
           "tests/RPF.WindowsBase.Tests/DispatcherLegacyBeginInvokeParity"
         ]
+      },
+      "lastCheckpoint": {
+        "commit": "9cea3dc6d31dc4fe6c29a20edc3cfe01ea328d1b",
+        "summary": "Add WPF legacy Dispatcher BeginInvoke overloads and priority-first metadata",
+        "tests": "Linux Release net10 build zero warnings/errors; new legacy BeginInvoke tests 5 passed and full WindowsBase suite 1372 passed, zero skips. Tested against deef1d54 before disjoint selector, keyboard and TriggerCollection updates; source and WPF signatures reviewed. Native Windows and Native AOT execution not run.",
+        "nextActions": "Complete WPF parity for the pre-existing BeginInvoke(DispatcherPriority, Delegate) and BeginInvoke(Delegate, params object[]) shutdown/dispatch/exception behavior; compare DynamicInvoke wrapping and dispatcher hooks with WPF, preserve typed fast paths and coordinate broader scheduler tests. Validate native Windows WPF and Native AOT. Task remains partial.",
+        "recordedUtc": "2026-10-29T13:53:24.3049242\u002B00:00",
+        "owner": "codex-linux-dispatcher-legacy-20261029"
       }
     },
     {
