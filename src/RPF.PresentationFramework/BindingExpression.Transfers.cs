@@ -342,7 +342,7 @@ public sealed partial class BindingExpression
 
         var canReplaceSourceEdits = sourceAuthority.Current &&
             sourceAuthority.Revision == CaptureValueRequestState().EffectiveRevision;
-        var value = ConvertSourceValue(sourceValue);
+        var value = ConvertTargetSourceValue(sourceValue);
         if (!IsValueRequestCurrent(request) || !IsPriorityRequestCurrent(priorityRequest))
         {
             return;
@@ -365,6 +365,23 @@ public sealed partial class BindingExpression
         }
 
         CompleteTargetTransfer(value, sourceValue, request, skipUnchanged);
+    }
+
+    /// <summary>Scopes converter-time reentry during the first ordinary OneTime transfer.</summary>
+    /// <param name="sourceValue">The resolved source value.</param>
+    /// <returns>The converted value.</returns>
+    private object? ConvertTargetSourceValue(object? sourceValue)
+    {
+        var previous = _convertingInitialOneTime;
+        _convertingInitialOneTime = _initialOneTimeTransfer;
+        try
+        {
+            return ConvertSourceValue(sourceValue);
+        }
+        finally
+        {
+            _convertingInitialOneTime = previous;
+        }
     }
 
     /// <summary>Publishes the current source path status before application conversion callbacks.</summary>

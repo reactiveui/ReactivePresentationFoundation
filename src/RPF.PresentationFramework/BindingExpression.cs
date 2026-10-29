@@ -67,6 +67,12 @@ public sealed partial class BindingExpression : BindingExpressionBase
     /// <summary>Distinguishes target conversion from a source-writing transfer.</summary>
     private bool _transferringTarget;
 
+    /// <summary>Identifies the initial ordinary OneTime transfer while application code reenters.</summary>
+    private bool _initialOneTimeTransfer;
+
+    /// <summary>Identifies application conversion within that initial transfer.</summary>
+    private bool _convertingInitialOneTime;
+
     /// <summary>Remembers a newer source notification received during target conversion.</summary>
     private bool _sourceTransferPending;
 
@@ -299,7 +305,7 @@ public sealed partial class BindingExpression : BindingExpressionBase
 
         _oneTimeSource = _source.Root;
         _initialized = true;
-        CompleteRefresh(request, sourceRead);
+        CompleteInitialAwareRefresh(request, sourceRead, initialized);
     }
 
     /// <summary>Copies the current source value to the target.</summary>
@@ -959,6 +965,24 @@ public sealed partial class BindingExpression : BindingExpressionBase
         return _source.Value;
     }
 
+    /// <summary>Scopes initial OneTime conversion while completing the source refresh.</summary>
+    /// <param name="request">The captured value request.</param>
+    /// <param name="sourceRead">The captured source read authority.</param>
+    /// <param name="initialized">Whether the expression had already initialized.</param>
+    private void CompleteInitialAwareRefresh(ulong request, (bool Current, ulong Revision) sourceRead, bool initialized)
+    {
+        var previousInitialOneTimeTransfer = _initialOneTimeTransfer;
+        _initialOneTimeTransfer = !initialized && _mode == BindingMode.OneTime && _priorityOwner is null && !UsesRawLocalStorage;
+        try
+        {
+            CompleteRefresh(request, sourceRead);
+        }
+        finally
+        {
+            _initialOneTimeTransfer = previousInitialOneTimeTransfer;
+        }
+    }
+
     /// <summary>Processes binding property synchronization.</summary>
     private void TransferSourceChange()
     {
@@ -971,6 +995,11 @@ public sealed partial class BindingExpression : BindingExpressionBase
 
         if (_updating)
         {
+            if (ConvertInitialOneTimeContextChange())
+            {
+                return;
+            }
+
             DeferSourceTransfer();
             return;
         }
@@ -992,6 +1021,34 @@ public sealed partial class BindingExpression : BindingExpressionBase
         }
 
         TransferTargetValue(UsesRawLocalStorage);
+    }
+
+    /// <summary>Evaluates a nested initial OneTime context without replacing its outer target proposal.</summary>
+    /// <returns>Whether the context notification was handled.</returns>
+    private bool ConvertInitialOneTimeContextChange()
+    {
+        if (!_convertingInitialOneTime || _source.IsDirectSourceChange ||
+            ReferenceEquals(_oneTimeSource, _source.Root))
+        {
+            return false;
+        }
+
+        var sourceRoot = _source.Root;
+        _oneTimeSource = sourceRoot;
+        var request = CaptureValueRequestState().ValueRequest;
+        if (!PrepareNotificationValidation(request) || !ReferenceEquals(sourceRoot, _source.Root))
+        {
+            return true;
+        }
+
+        // WPF checks the replacement source again before entering its nested converter.
+        if (!PrepareNotificationValidation(request) || !ReferenceEquals(sourceRoot, _source.Root))
+        {
+            return true;
+        }
+
+        _ = ConvertSourceValue(_source.Value);
+        return true;
     }
 
     /// <summary>Transfers a changed OneTime context or current item from the already refreshed observer.</summary>
