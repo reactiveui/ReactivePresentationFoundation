@@ -12,6 +12,7 @@
     "framework-language-api-metadata",
     "textblock-inline-parent-publication",
     "dependency-property-recovery-publication",
+    "setter-validation-name-parity",
     "relative-source-initialization-parity",
     "deferred-resource-dictionary-parity",
     "deferrable-content-bridge",
@@ -148,15 +149,6 @@
           "tests/RPF.Presentation.Tests/EnabledCoreDependencyTests.cs"
         ],
         "tokenHash": "9EF7A7E1DCB4EE48E66A0840E8CAB437DED52EF17F88CF35C79231B2C1D83E72"
-      },
-      "setter-validation-name-parity": {
-        "owner": "codex-setter-validation-20261029",
-        "expiresUtc": "2026-10-29T18:16:02.3788878\u002B00:00",
-        "scopes": [
-          "src/RPF.PresentationFramework/Setter.cs",
-          "tests/RPF.Presentation.Tests/SetterValidationParity"
-        ],
-        "tokenHash": "F2346EA91881DCD1A8D092851A36D66F00E4B3ECE79A528EBE86FC8BE33A1C87"
       }
     },
     "completed": {
@@ -4587,6 +4579,13 @@
         "command": "claim",
         "baseCommit": "971aabf4bb8ad388141f321c2c1f7e70f2c8f3bc",
         "validUntilUtc": "2026-10-29T18:16:02.3788878\u002B00:00"
+      },
+      "05b5d268ca14439f8577226e7bed31c0": {
+        "id": "setter-validation-name-parity",
+        "owner": "codex-setter-validation-20261029",
+        "command": "release",
+        "baseCommit": "dda4b830b42d6de83d8a5edc472097de24aefdf5",
+        "validUntilUtc": "2026-10-29T18:16:02.3788878\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -4638,7 +4637,7 @@
     {
       "id": "setter-validation-name-parity",
       "priority": 2,
-      "status": "in-progress",
+      "status": "ready",
       "title": "Match WPF Setter property validation",
       "source": "WPF Setter rejects FrameworkElement.NameProperty after null and read-only checks during assignment, before storing the property.",
       "dependsOn": [],
@@ -4651,14 +4650,7 @@
         "Add focused C# tests for constructors, property assignment, sealed state, rejection and retained property values, and run strict Linux builds and tests."
       ],
       "nextActions": "Claim before edits; compare WPF source and test exception ordering.",
-      "claim": {
-        "owner": "codex-setter-validation-20261029",
-        "expiresUtc": "2026-10-29T18:16:02.3788878\u002B00:00",
-        "scopes": [
-          "src/RPF.PresentationFramework/Setter.cs",
-          "tests/RPF.Presentation.Tests/SetterValidationParity"
-        ]
-      }
+      "claim": null
     },
     {
       "id": "dataerror-bindinggroup-parity",
