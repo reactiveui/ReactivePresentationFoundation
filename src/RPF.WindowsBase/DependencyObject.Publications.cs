@@ -21,6 +21,29 @@ public partial class DependencyObject
     [ThreadStatic]
     private static ValuePublicationPhase? _activePublicationPhase;
 
+    /// <summary>Finds the live publication delivering a target property notification.</summary>
+    /// <param name="property">The target property.</param>
+    /// <returns>The innermost matching publication identity, or null.</returns>
+    internal object? GetTargetPublicationIdentity(DependencyProperty property)
+    {
+        for (var phase = _activePublicationPhase; phase is not null; phase = phase.Previous)
+        {
+            if (phase.IsOwnedBy(this, property))
+            {
+                return phase;
+            }
+        }
+
+        return null;
+    }
+
+    /// <summary>Allows a framework-owned expression to process a validated target proposal before storage.</summary>
+    /// <param name="property">The target property.</param>
+    /// <param name="value">The prepared effective proposal.</param>
+    /// <param name="publicationIdentity">The exact publication delivering the proposal.</param>
+    /// <returns>A scope lasting through publication, or null when no expression handles the proposal.</returns>
+    internal virtual IDisposable? BeginPreparedTargetPublication(DependencyProperty property, object? value, object publicationIdentity) => null;
+
     /// <summary>Begins an independent, never-reused effective publication attempt.</summary>
     /// <param name="property">The target identity.</param>
     /// <param name="expressionKind">The main expression source, excluding storage initialization and ordinary refresh.</param>
@@ -479,6 +502,14 @@ public partial class DependencyObject
         }
 
         if (!AcceptPreparedCurrentCoercion(property, value, authority))
+        {
+            return;
+        }
+
+        using var targetScope = authority.Phase is { Candidate: { IsCurrent: true, HasCurrentInput: true } } targetPhase
+            ? BeginPreparedTargetPublication(property, value, targetPhase)
+            : null;
+        if (!CanPublishValue(property, authority))
         {
             return;
         }

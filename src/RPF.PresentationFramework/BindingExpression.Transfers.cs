@@ -8,6 +8,49 @@ namespace System.Windows.Data;
 /// <content>Provides source and target transfers for a single-source binding expression.</content>
 public sealed partial class BindingExpression
 {
+    /// <summary>Runs initial notification conversion while deferring physical target publication.</summary>
+    private void ConvertInitialSourceNotification()
+    {
+        var request = CaptureValueRequestState().ValueRequest;
+        var wasUpdating = _updating;
+        var wasConverting = _convertingInitialNotification;
+        var wasTransferringTarget = _transferringTarget;
+        _convertingInitialNotification = true;
+        _updating = true;
+        _transferringTarget = true;
+        try
+        {
+            ConvertCurrentInitialSourceNotification(request);
+        }
+        finally
+        {
+            _updating = wasUpdating;
+            _convertingInitialNotification = wasConverting;
+            _transferringTarget = wasConverting && wasTransferringTarget;
+        }
+    }
+
+    /// <summary>Converts one initial notification snapshot while its attachment request remains current.</summary>
+    /// <param name="request">The initial attachment's value request.</param>
+    private void ConvertCurrentInitialSourceNotification(ulong request)
+    {
+        if (!PrepareNotificationValidation(request))
+        {
+            return;
+        }
+
+        var sourceValue = _source.Value;
+        var hasPathError = _source.HasPathError;
+        var convertedValue = ConvertSourceValue(sourceValue);
+        if (!IsValueRequestCurrent(request))
+        {
+            return;
+        }
+
+        var value = ResolveExpressionTargetValue(convertedValue);
+        RecordTargetTransferStatus(hasPathError, sourceValue, convertedValue, value, request, null);
+    }
+
     /// <summary>Runs the staged source-update and validation pipeline.</summary>
     private void UpdateSourceCore()
     {
@@ -16,8 +59,20 @@ public sealed partial class BindingExpression
             _transferStatus = BindingStatus.Active;
         }
 
+        UpdateSourceCore(GetTargetValue(), retransfer: true);
+    }
+
+    /// <summary>Runs source validation against an admitted target proposal.</summary>
+    /// <param name="value">The target proposal, which may precede physical storage.</param>
+    /// <param name="retransfer">Whether to retransfer the accepted source after writing.</param>
+    private void UpdateSourceCore(object? value, bool retransfer)
+    {
+        if (_transferStatus == BindingStatus.UpdateSourceError)
+        {
+            _transferStatus = BindingStatus.Active;
+        }
+
         var initialValidationError = ValidationError;
-        var value = TargetProperty is { } dependencyProperty ? Target.GetValue(dependencyProperty) : GetClrProperty().GetValue(TargetElement);
         if (!ValidateRules(value, ValidationStep.RawProposedValue))
         {
             return;
@@ -30,7 +85,7 @@ public sealed partial class BindingExpression
             return;
         }
 
-        if (!AttemptSourceUpdate(value, out _))
+        if (!AttemptSourceUpdate(value, out _, retransfer))
         {
             return;
         }
@@ -70,8 +125,9 @@ public sealed partial class BindingExpression
     /// <summary>Attempts the setter call and completes WPF's source-update lifetime.</summary>
     /// <param name="value">The converted proposed value.</param>
     /// <param name="forwardValidationError">A forward error published while retransferring a successful or critical update.</param>
+    /// <param name="retransfer">Whether to retransfer the accepted source after writing.</param>
     /// <returns>Whether the source setter succeeded.</returns>
-    private bool AttemptSourceUpdate(object? value, out ValidationError? forwardValidationError)
+    private bool AttemptSourceUpdate(object? value, out ValidationError? forwardValidationError, bool retransfer = true)
     {
         var sourceWritten = false;
         var criticalFailure = false;
@@ -92,7 +148,7 @@ public sealed partial class BindingExpression
         {
             try
             {
-                if (sourceWritten || criticalFailure)
+                if (retransfer && (sourceWritten || criticalFailure))
                 {
                     forwardValidationError = RetransferAfterSourceUpdate(sourceWritten);
                 }

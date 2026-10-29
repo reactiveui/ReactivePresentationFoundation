@@ -100,6 +100,18 @@ public sealed partial class BindingExpression : BindingExpressionBase
     /// <summary>Distinguishes a settled expression from its callback-sensitive initial attachment.</summary>
     private bool _hasCompletedTargetTransfer;
 
+    /// <summary>Identifies the initial attached source read and its synchronous notifications.</summary>
+    private bool _readingInitialSource;
+
+    /// <summary>Records whether notification resolution has activated initial target proposals.</summary>
+    private bool _initialSourceNotified;
+
+    /// <summary>Retains the outer notification conversion gate across nested callbacks.</summary>
+    private bool _convertingInitialNotification;
+
+    /// <summary>Identifies the exact target publication already accepted before storage.</summary>
+    private object? _initialTargetPublication;
+
     /// <summary>Initializes a new instance of the <see cref="BindingExpression"/> class.</summary>
     /// <param name="target">The binding target.</param>
     /// <param name="property">The target dependency property.</param>
@@ -473,6 +485,37 @@ public sealed partial class BindingExpression : BindingExpressionBase
         }
     }
 
+    /// <summary>Accepts an activated initial proposal before its effective target value is stored.</summary>
+    /// <param name="value">The validated effective target proposal.</param>
+    /// <param name="publicationIdentity">The identity of this exact target publication.</param>
+    /// <returns>A scope retiring the matching target observer suppression.</returns>
+    internal IDisposable? BeginInitialTargetProposal(object? value, object publicationIdentity)
+    {
+        if (!CanAcceptInitialTargetProposal())
+        {
+            return null;
+        }
+
+        var scope = new InitialTargetPublicationScope(this, _initialTargetPublication);
+        _initialTargetPublication = publicationIdentity;
+        _isDirty = true;
+        _updating = true;
+        try
+        {
+            UpdateSourceCore(value, retransfer: false);
+            return scope;
+        }
+        catch
+        {
+            scope.Dispose();
+            throw;
+        }
+        finally
+        {
+            _updating = false;
+        }
+    }
+
     /// <summary>Publishes an equal physical event without repeating the source transfer.</summary>
     /// <param name="publish">The genuine property publication.</param>
     internal void PublishEqualPhysicalTargetNotification(Action publish)
@@ -641,6 +684,14 @@ public sealed partial class BindingExpression : BindingExpressionBase
         }
     }
 
+    /// <summary>Checks whether initial source notification resolution has activated target writes.</summary>
+    /// <returns>Whether a proposal may update the source before target storage.</returns>
+    private bool CanAcceptInitialTargetProposal() =>
+        _readingInitialSource && _initialSourceNotified && !_source.IsReadingSourceNotification &&
+        _mode == BindingMode.TwoWay && _trigger == UpdateSourceTrigger.PropertyChanged &&
+        _priorityOwner is null && !IsDetached && !_updating &&
+        !(BindingGroup is not null && ParentBinding.UpdateSourceTrigger == UpdateSourceTrigger.Default);
+
     /// <summary>Determines the ordinary expression's latest transfer status.</summary>
     /// <returns>The current binding status.</returns>
     private BindingStatus GetBindingStatus()
@@ -679,6 +730,8 @@ public sealed partial class BindingExpression : BindingExpressionBase
         {
             var transferringTarget = _transferringTarget;
             _transferringTarget = true;
+            _readingInitialSource = true;
+            _initialSourceNotified = false;
             try
             {
                 _source.Initialize(failOnRetiredRegistration: true);
@@ -686,6 +739,8 @@ public sealed partial class BindingExpression : BindingExpressionBase
             finally
             {
                 _transferringTarget = transferringTarget;
+                _readingInitialSource = false;
+                _initialSourceNotified = false;
             }
 
             if (IsDetached)
@@ -903,6 +958,13 @@ public sealed partial class BindingExpression : BindingExpressionBase
     /// <summary>Processes binding property synchronization.</summary>
     private void TransferSourceChange()
     {
+        if (_readingInitialSource && IsDynamicBinding)
+        {
+            _initialSourceNotified = true;
+            ConvertInitialSourceNotification();
+            return;
+        }
+
         if (_updating)
         {
             DeferSourceTransfer();
@@ -991,6 +1053,13 @@ public sealed partial class BindingExpression : BindingExpressionBase
         /// <param name="value">The value.</param>
         public void OnNext(RPF.Core.ReactivePropertyChange<object?> value)
         {
+            if (expression._initialTargetPublication is { } publication && expression.TargetProperty is { } property &&
+                ReferenceEquals(expression.Target.GetTargetPublicationIdentity(property), publication))
+            {
+                expression._initialTargetPublication = null;
+                return;
+            }
+
             if (expression._suppressEqualPhysicalTargetNotification && Equals(value.OldValue, value.NewValue))
             {
                 return;
@@ -1005,5 +1074,14 @@ public sealed partial class BindingExpression : BindingExpressionBase
 
         /// <summary>Processes binding property synchronization.</summary>
         public void OnCompleted() { }
+    }
+
+    /// <summary>Retires a proposal without suppressing nested target publications.</summary>
+    /// <param name="expression">The accepting expression.</param>
+    /// <param name="previous">The enclosing proposal identity.</param>
+    private sealed class InitialTargetPublicationScope(BindingExpression expression, object? previous) : IDisposable
+    {
+        /// <inheritdoc/>
+        public void Dispose() => expression._initialTargetPublication = previous;
     }
 }

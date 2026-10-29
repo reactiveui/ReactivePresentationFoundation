@@ -9,6 +9,12 @@ public partial class FrameworkElement
     /// <summary>The number of active bindings snapshotted locally without allocating.</summary>
     private const int BindingSnapshotCapacity = 8;
 
+    /// <inheritdoc/>
+    internal override IDisposable? BeginPreparedTargetPublication(DependencyProperty property, object? value, object publicationIdentity) =>
+        _bindings.TryGetValue(property, out var binding) && binding is Data.BindingExpression expression
+            ? expression.BeginInitialTargetProposal(value, publicationIdentity)
+            : null;
+
     /// <summary>Captures locally attached dependency-property binding identities before retirement callbacks.</summary>
     /// <returns>The independent list of locally bound dependency properties.</returns>
     internal List<DependencyProperty> GetLocalBindingProperties()
