@@ -40,24 +40,34 @@ public partial class XamlObjectWriter
         CheckValueBoundary();
         ValidateGetObject();
         var parent = Current;
+        var parentMember = parent.Member;
+        _result = null;
         EnsureInstance(parent);
+        var parentInstance = parent.Instance;
+        var frame = new ObjectFrame(parentMember.Type, true);
+        _frames.Add(frame);
         object value;
         try
         {
-            value = parent.Member.Invoker.GetValue(parent.Instance);
+            value = parentMember.Invoker.GetValue(parentInstance);
         }
         catch (Exception error) when (!IsCriticalUriContextError(error))
         {
-            throw WriterError($"Get property '{parent.Member}' threw an exception.", Unwrap(error));
+            throw WriterError($"Get property '{parentMember}' threw an exception.", Unwrap(error));
         }
 
         if (value is null)
         {
-            throw WriterError($"Collection property '{parent.Instance.GetType()}'.'{parent.Member.Name}' is null.");
+            throw WriterError($"Collection property '{parentInstance.GetType()}'.'{parentMember.Name}' is null.");
         }
 
-        _frames.Add(new(parent.Member.Type, true) { Instance = value, Created = true });
-        _result = null;
+        // A getter can change the active scope before returning its instance.
+        var target = Current ?? frame;
+        target.Instance = value;
+        target.Created = true;
+
+        // Native instance assignment bypasses construction and its before-properties callback.
+        target.BeforeProperties = true;
     }
 
     /// <summary>Checks whether a directive supplies construction inputs.</summary>
@@ -66,6 +76,15 @@ public partial class XamlObjectWriter
     private static bool DelaysConstruction(XamlMember property) => property == XamlLanguage.Initialization ||
         property == XamlLanguage.Arguments || property == XamlLanguage.PositionalParameters ||
         property == XamlLanguage.FactoryMethod || property == XamlLanguage.TypeArguments || property == XamlLanguage.Base;
+
+    /// <summary>Checks whether a member requires an instance before receiving its value.</summary>
+    /// <param name="frame">The object receiving the member.</param>
+    /// <param name="property">The proposed member.</param>
+    /// <returns>Whether member processing must create or use the object instance.</returns>
+    private static bool MemberRequiresInstance(ObjectFrame frame, XamlMember property) =>
+        !DelaysConstruction(property) && !(property == XamlLanguage.Key && !frame.Created) &&
+        !(frame.Retrieved && !frame.Created && property == XamlLanguage.Uid &&
+            frame.Type.GetAliasedProperty(XamlLanguage.Uid) is null);
 
     /// <summary>Checks duplicate members and starts construction when required.</summary>
     /// <param name="frame">The object receiving the member.</param>
@@ -78,8 +97,15 @@ public partial class XamlObjectWriter
         }
 
         _ = frame.Members.Add(property);
-        if (!DelaysConstruction(property) && !(property == XamlLanguage.Key && !frame.Created))
+        if (MemberRequiresInstance(frame, property))
         {
+            if (frame.Retrieved && !frame.Created)
+            {
+                var error = new XamlInternalException("Failed attempting to create an Implicit Type with a constructor.");
+                SetExceptionCoordinates(error);
+                throw error;
+            }
+
             EnsureInstance(frame);
             EnsureBeforeProperties(frame);
         }
