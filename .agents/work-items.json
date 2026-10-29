@@ -168,6 +168,14 @@
           "tests/RPF.Presentation.Tests/ValidationRuleBindingGroupParity"
         ],
         "tokenHash": "7F78ACB7BE0348C07D5D4B7799E02A143592CFB4694B7B3BCD257270D23790A8"
+      },
+      "xaml-supplied-base-uri-tests": {
+        "owner": "codex-linux-base-uri-1e19babe78d044cbb569422f91bdfd07",
+        "expiresUtc": "2026-10-29T17:47:45.3801209\u002B00:00",
+        "scopes": [
+          "tests/RPF.Presentation.Tests/XamlBaseDirectiveTests.cs"
+        ],
+        "tokenHash": "B6BAD80EA84E51348B6FDEEE9E923A1A6EC7159D88FF21626DF3EE8A924B4714"
       }
     },
     "completed": {
@@ -4421,6 +4429,13 @@
         "command": "checkpoint",
         "baseCommit": "4782b072d52e6a956b555f0ba53a4c29e0cfbe9c",
         "validUntilUtc": "2026-10-29T17:32:34.5571442\u002B00:00"
+      },
+      "d5818a31803b44ebaa93bbdaad2b1fb7": {
+        "id": "xaml-supplied-base-uri-tests",
+        "owner": "codex-linux-base-uri-1e19babe78d044cbb569422f91bdfd07",
+        "command": "claim",
+        "baseCommit": "a8fab3dde2a61e223dbdf58e3c5631e0d2374b42",
+        "validUntilUtc": "2026-10-29T17:47:45.3801209\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -6614,7 +6629,7 @@
     {
       "id": "xaml-supplied-base-uri-tests",
       "priority": 2,
-      "status": "ready",
+      "status": "in-progress",
       "title": "Match supplied-root base URI failure test timing",
       "source": "WPF initializes a supplied root during WriteStartObject; a later x:Base directive applies its URI while the directive is completed, so URI callback failures arise there.",
       "dependsOn": [],
@@ -6626,7 +6641,13 @@
         "Run the focused TUnit base directive cases on Fedora net10.0 and net11.0 and record native runtime limitations."
       ],
       "nextActions": "Claim the test file before editing and coordinate with the supplied-root writer initialization task.",
-      "claim": null
+      "claim": {
+        "owner": "codex-linux-base-uri-1e19babe78d044cbb569422f91bdfd07",
+        "expiresUtc": "2026-10-29T17:47:45.3801209\u002B00:00",
+        "scopes": [
+          "tests/RPF.Presentation.Tests/XamlBaseDirectiveTests.cs"
+        ]
+      }
     }
   ]
 }
