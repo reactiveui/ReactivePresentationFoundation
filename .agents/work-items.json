@@ -28,22 +28,13 @@
     "relative-source-initialization-parity",
     "deferred-resource-dictionary-parity",
     "deferrable-content-bridge",
-    "xaml-construction-reentrancy-parity",
-    "xaml-writer-root-context",
-    "xaml-connection-id-parity",
-    "xaml-root-connection-parity",
-    "xaml-member-error-state",
-    "xaml-event-root-parity",
     "wpf-deferred-loader-state",
-    "xaml-connection-state",
     "priority-binding-status-parity",
     "keyboard-focused-readonly-parity",
     "xaml-supplied-base-uri-tests",
     "contentelement-enabled-core-phase",
     "enabled-parent-descendant-propagation",
     "deferrable-content-dictionary-integration",
-    "xaml-getobject-declared-type",
-    "xaml-getobject-failed-completion",
     "textblock-content-host-parity",
     "textblock-inline-formatting",
     "queue-history-scan-optimization"
@@ -98,6 +89,33 @@
           "tests/RPF.Presentation.Tests/TextBlockInlineFormattingEmptyRunParityTests"
         ],
         "tokenHash": "0B64A38710F3D9F220FDF304097D81A623D032CD9FDD8ED8A339D1BCA78495E1"
+      },
+      "xaml-construction-reentrancy-parity": {
+        "owner": "codex-construction-graph-7dc9e0ce51b1451baab8e1cddccd3e4e",
+        "expiresUtc": "2026-10-30T02:05:53.0396274\u002B00:00",
+        "scopes": [
+          "src/RPF.System.Xaml/XamlObjectWriter.Construction.cs",
+          "src/RPF.System.Xaml/XamlObjectWriter.Frames.cs",
+          "src/RPF.System.Xaml/XamlObjectWriter.cs",
+          "src/RPF.System.Xaml/XamlObjectWriter.Nodes.cs",
+          "src/RPF.System.Xaml/XamlObjectWriter.Members.cs",
+          "src/RPF.System.Xaml/XamlObjectWriter.Completion.cs",
+          "src/RPF.System.Xaml/XamlObjectWriter.BaseUri.cs",
+          "src/RPF.System.Xaml/XamlObjectWriter.Directives.cs",
+          "src/RPF.System.Xaml/XamlObjectWriter.Values.cs",
+          "src/RPF.System.Xaml/XamlObjectWriter.Services.cs",
+          "src/RPF.System.Xaml/XamlObjectWriter.SavedContext.cs",
+          "src/RPF.System.Xaml/XamlObjectWriter.Hooks.cs",
+          "src/RPF.System.Xaml/XamlObjectWriter.Errors.cs",
+          "tests/RPF.Presentation.Tests/XamlConstructionReentrancyParity",
+          "src/RPF.System.Xaml/XamlObjectWriter.Names.cs",
+          "src/RPF.System.Xaml/XamlObjectWriter.ServiceNames.cs",
+          "src/RPF.System.Xaml/XamlObjectWriter.TypeConverters.cs",
+          "src/RPF.System.Xaml/XamlObjectWriter.MarkupExtensions.cs",
+          "tests/RPF.Presentation.Tests/XamlNameFixupGraphParity",
+          "tests/RPF.Presentation.Tests/XamlPositionalArgumentParity"
+        ],
+        "tokenHash": "2F525745131FF1A13461AB8DBE4B2E5E5733E9F149BB845EC47574DA5B6468C5"
       }
     },
     "completed": {
@@ -5870,6 +5888,13 @@
         "command": "complete",
         "baseCommit": "01614c34c544aa7008800f020fafa0f3588bef5b",
         "validUntilUtc": "2026-10-30T01:39:22.5842119\u002B00:00"
+      },
+      "26b86ac2ea08469f9a689826aec61c00": {
+        "id": "xaml-construction-reentrancy-parity",
+        "owner": "codex-construction-graph-7dc9e0ce51b1451baab8e1cddccd3e4e",
+        "command": "claim",
+        "baseCommit": "c74fddb84c4625cbda4ddfeb286e36dec79cda5c",
+        "validUntilUtc": "2026-10-30T02:05:53.0396274\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -8568,7 +8593,7 @@
     {
       "id": "xaml-construction-reentrancy-parity",
       "priority": 2,
-      "status": "ready",
+      "status": "in-progress",
       "title": "Match XAML object construction under writer reentrancy",
       "source": "WPF assigns constructor and factory results to the scope current after user code returns and observes live scopes while preserving initialization callback instances.",
       "dependsOn": [],
@@ -8599,7 +8624,32 @@
         "Verify source-derived C# TUnit cases and related writer, root, connection, collection and BAML regressions on Fedora net10.0 and net11.0."
       ],
       "nextActions": "Claim all scopes before edits. Compare native WriteStartMember, WriteEndObject, WriteGetObject and initialization behavior under constructor, factory, BeginInit and URI reentry; preserve the tested root-cache and retrieved-frame changes. Record native WPF runtime and Native AOT as unverified unless actually tested.",
-      "claim": null,
+      "claim": {
+        "owner": "codex-construction-graph-7dc9e0ce51b1451baab8e1cddccd3e4e",
+        "expiresUtc": "2026-10-30T02:05:53.0396274\u002B00:00",
+        "scopes": [
+          "src/RPF.System.Xaml/XamlObjectWriter.Construction.cs",
+          "src/RPF.System.Xaml/XamlObjectWriter.Frames.cs",
+          "src/RPF.System.Xaml/XamlObjectWriter.cs",
+          "src/RPF.System.Xaml/XamlObjectWriter.Nodes.cs",
+          "src/RPF.System.Xaml/XamlObjectWriter.Members.cs",
+          "src/RPF.System.Xaml/XamlObjectWriter.Completion.cs",
+          "src/RPF.System.Xaml/XamlObjectWriter.BaseUri.cs",
+          "src/RPF.System.Xaml/XamlObjectWriter.Directives.cs",
+          "src/RPF.System.Xaml/XamlObjectWriter.Values.cs",
+          "src/RPF.System.Xaml/XamlObjectWriter.Services.cs",
+          "src/RPF.System.Xaml/XamlObjectWriter.SavedContext.cs",
+          "src/RPF.System.Xaml/XamlObjectWriter.Hooks.cs",
+          "src/RPF.System.Xaml/XamlObjectWriter.Errors.cs",
+          "tests/RPF.Presentation.Tests/XamlConstructionReentrancyParity",
+          "src/RPF.System.Xaml/XamlObjectWriter.Names.cs",
+          "src/RPF.System.Xaml/XamlObjectWriter.ServiceNames.cs",
+          "src/RPF.System.Xaml/XamlObjectWriter.TypeConverters.cs",
+          "src/RPF.System.Xaml/XamlObjectWriter.MarkupExtensions.cs",
+          "tests/RPF.Presentation.Tests/XamlNameFixupGraphParity",
+          "tests/RPF.Presentation.Tests/XamlPositionalArgumentParity"
+        ]
+      },
       "lastCheckpoint": {
         "commit": "3c67d979d255fc31d7810e3d4239119987f90cc9",
         "summary": "Implement live construction, factory, value and namespace scope transitions, independent logical depth, reentrant initialization/completion and markup receiver dispatch, qualified public factories, access-level owner visibility, and native error ordering.",
