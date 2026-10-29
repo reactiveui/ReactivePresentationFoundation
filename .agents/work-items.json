@@ -1,6 +1,7 @@
 {
   "version": 1,
   "nextReady": [
+    "xaml-set-callbase-invoker-parity",
     "routed-command-event-args-parity",
     "trigger-collection-mutation-parity",
     "animation-timeline-identity-base-parity",
@@ -5284,6 +5285,25 @@
     ]
   },
   "items": [
+    {
+      "id": "xaml-set-callbase-invoker-parity",
+      "priority": 1,
+      "status": "ready",
+      "title": "Match WPF XAML set-value base callback dispatch",
+      "source": "WPF CallBase invokes handlers directly on the base XamlType; RPF incorrectly routes them through its potentially custom XamlTypeInvoker.",
+      "dependsOn": [],
+      "scopes": [
+        "src/RPF.System.Xaml/Markup/XamlSetMarkupExtensionEventArgs.cs",
+        "src/RPF.System.Xaml/Markup/XamlSetTypeConverterEventArgs.cs",
+        "tests/RPF.Presentation.Tests/XamlSetCallBaseParity"
+      ],
+      "acceptanceCriteria": [
+        "Match WPF base handler selection and invocation for markup extensions and type converters independently of XamlTypeInvoker.",
+        "Add focused C# tests for both callbacks, target identity, callback order, custom invokers and null base cases; run Linux tests."
+      ],
+      "nextActions": "Claim before editing; verify WPF source and use a custom XamlType to test invoker-independent base dispatch.",
+      "claim": null
+    },
     {
       "id": "setterbase-contract-parity",
       "priority": 1,
