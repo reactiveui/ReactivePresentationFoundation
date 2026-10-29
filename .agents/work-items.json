@@ -1,6 +1,7 @@
 {
   "version": 1,
   "nextReady": [
+    "xaml-set-callbase-invoker-parity",
     "routed-command-event-args-parity",
     "trigger-collection-mutation-parity",
     "animation-timeline-identity-base-parity",
@@ -167,16 +168,6 @@
           "tests/RPF.Presentation.Tests/SetterBaseContractParity"
         ],
         "tokenHash": "C27FF6E2202890A070FC4686E2DE9DFD7177946E394F0894A99E433CAE491E99"
-      },
-      "xaml-set-callbase-invoker-parity": {
-        "owner": "codex-linux-xaml-callbase-20261029",
-        "expiresUtc": "2026-10-29T19:44:41.5939953\u002B00:00",
-        "scopes": [
-          "src/RPF.System.Xaml/Markup/XamlSetMarkupExtensionEventArgs.cs",
-          "src/RPF.System.Xaml/Markup/XamlSetTypeConverterEventArgs.cs",
-          "tests/RPF.Presentation.Tests/XamlSetCallBaseParity"
-        ],
-        "tokenHash": "B24FEE3B8AD30616F5B677EC86B9EAEA4962ED64CEF5DE21C0583F80F3372806"
       },
       "item-container-template-parity": {
         "owner": "codex-linux-itemtemplate-20261029",
@@ -5311,6 +5302,13 @@
         "command": "checkpoint",
         "baseCommit": "22f01bebf79eddbf272c560fc3c199ab406ca64d",
         "validUntilUtc": "2026-10-29T19:44:41.5939953\u002B00:00"
+      },
+      "ee5970a7eef14d9f87d291d05838077b": {
+        "id": "xaml-set-callbase-invoker-parity",
+        "owner": "codex-linux-xaml-callbase-20261029",
+        "command": "release",
+        "baseCommit": "19c73aa626543a2a9fea0338707637116f7b657e",
+        "validUntilUtc": "2026-10-29T19:44:41.5939953\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -5433,7 +5431,7 @@
     {
       "id": "xaml-set-callbase-invoker-parity",
       "priority": 1,
-      "status": "in-progress",
+      "status": "ready",
       "title": "Match WPF XAML set-value base callback dispatch",
       "source": "WPF CallBase invokes handlers directly on the base XamlType; RPF incorrectly routes them through its potentially custom XamlTypeInvoker.",
       "dependsOn": [],
@@ -5447,15 +5445,7 @@
         "Add focused C# tests for both callbacks, target identity, callback order, custom invokers and null base cases; run Linux tests."
       ],
       "nextActions": "Claim before editing; verify WPF source and use a custom XamlType to test invoker-independent base dispatch.",
-      "claim": {
-        "owner": "codex-linux-xaml-callbase-20261029",
-        "expiresUtc": "2026-10-29T19:44:41.5939953\u002B00:00",
-        "scopes": [
-          "src/RPF.System.Xaml/Markup/XamlSetMarkupExtensionEventArgs.cs",
-          "src/RPF.System.Xaml/Markup/XamlSetTypeConverterEventArgs.cs",
-          "tests/RPF.Presentation.Tests/XamlSetCallBaseParity"
-        ]
-      },
+      "claim": null,
       "lastCheckpoint": {
         "commit": "22f01bebf79eddbf272c560fc3c199ab406ca64d",
         "summary": "Match WPF base XAML set-value callback dispatch without invoker lookup",
