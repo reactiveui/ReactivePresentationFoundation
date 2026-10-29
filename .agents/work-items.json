@@ -672,6 +672,14 @@
         "nextActions": "Run the full PresentationFramework and Presentation.Tests builds and related media event tests against the integrated change, assess Native AOT, and distinguish known Presentation baseline failures. Native WPF execution remains unverified under the Linux-only constraint. Task remains partial pending integrated validation.",
         "recordedUtc": "2026-10-29T16:04:18.3150465\u002B00:00",
         "owner": "codex-linux-exception-event-args-20261029"
+      },
+      "thickness-converter-numeric-descriptor-parity": {
+        "commit": "92c146c412b36dbdade929ad25852d63525e3b1d",
+        "summary": "Match WPF numeric ThicknessConverter inputs, InstanceDescriptor output and validation order.",
+        "tests": "Linux net10.0 Release strict framework build passed with zero warnings/errors; analyzer-equipped TUnit harness compiled after test analyzer fixes and passed 19/19 ThicknessConverterParityTests and existing GeometryConverterTests. Full Presentation test assembly rebuild after test fixes was deferred. Tested on 70440d5ed plus owned files, published on 343a60286; WPF source reviewed; no native Windows run.",
+        "nextActions": "Finish WPF string conversion parity: TokenizerHelper whitespace separation and error rules, LengthConverter Auto/NaN parsing and formatting, bare unit handling, culture and exact diagnostics. Review shared GeometryConverterText behavior for other converters and add focused tests.",
+        "recordedUtc": "2026-10-29T16:05:55.5115217\u002B00:00",
+        "owner": "codex-linux-thickness-20261029"
       }
     },
     "operations": {
@@ -5406,6 +5414,13 @@
         "command": "release",
         "baseCommit": "3b18ba3e653b92a3cb82a9673b7ea0bfa147df77",
         "validUntilUtc": "2026-10-29T19:58:53.4425045\u002B00:00"
+      },
+      "97f0205757344ca7b1e68279fa2b1cd4": {
+        "id": "thickness-converter-numeric-descriptor-parity",
+        "owner": "codex-linux-thickness-20261029",
+        "command": "checkpoint",
+        "baseCommit": "92c146c412b36dbdade929ad25852d63525e3b1d",
+        "validUntilUtc": "2026-10-29T19:55:51.7360576\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -5543,6 +5558,14 @@
           "src/RPF.PresentationFramework/ThicknessConverter.cs",
           "tests/RPF.Presentation.Tests/ThicknessConverterParity"
         ]
+      },
+      "lastCheckpoint": {
+        "commit": "92c146c412b36dbdade929ad25852d63525e3b1d",
+        "summary": "Match WPF numeric ThicknessConverter inputs, InstanceDescriptor output and validation order.",
+        "tests": "Linux net10.0 Release strict framework build passed with zero warnings/errors; analyzer-equipped TUnit harness compiled after test analyzer fixes and passed 19/19 ThicknessConverterParityTests and existing GeometryConverterTests. Full Presentation test assembly rebuild after test fixes was deferred. Tested on 70440d5ed plus owned files, published on 343a60286; WPF source reviewed; no native Windows run.",
+        "nextActions": "Finish WPF string conversion parity: TokenizerHelper whitespace separation and error rules, LengthConverter Auto/NaN parsing and formatting, bare unit handling, culture and exact diagnostics. Review shared GeometryConverterText behavior for other converters and add focused tests.",
+        "recordedUtc": "2026-10-29T16:05:55.5115217\u002B00:00",
+        "owner": "codex-linux-thickness-20261029"
       }
     },
     {
