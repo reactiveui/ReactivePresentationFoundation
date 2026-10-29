@@ -29,30 +29,129 @@ public partial class XamlObjectWriter
     /// <param name="key">The dictionary entry key, if any.</param>
     private void AssignDirective(ObjectFrame frame, XamlMember member, object value, object key)
     {
+        var isConnectionId = member == XamlLanguage.ConnectionId;
+        if (isConnectionId)
+        {
+            value = ConvertConnectionIdValue(frame, member, value);
+            if (frame.ConnectionValueAssigned)
+            {
+                throw new XamlDuplicateMemberException(member, frame.Type);
+            }
+
+            frame.ConnectionValueAssigned = true;
+        }
+
         AssignDirectiveAlias(frame, (XamlDirective)member, value);
+        if (AssignDirectiveValue(frame, member, value, key) || !isConnectionId)
+        {
+            return;
+        }
+
+        AssignConnectionId(frame, value);
+        frame.ConnectionValueAssigned = false;
+    }
+
+    /// <summary>Applies a directive that does not require connection dispatch.</summary>
+    /// <param name="frame">The destination object.</param>
+    /// <param name="member">The directive being applied.</param>
+    /// <param name="value">The directive value.</param>
+    /// <param name="key">The dictionary entry key, if any.</param>
+    /// <returns>Whether the directive was handled.</returns>
+    private bool AssignDirectiveValue(ObjectFrame frame, XamlMember member, object value, object key)
+    {
         if (member == XamlLanguage.Items)
         {
             AddItem(frame, key, value);
+            return true;
         }
-        else if (member == XamlLanguage.Key)
+
+        if (member == XamlLanguage.Key)
         {
             frame.Key = value;
+            return true;
         }
-        else if (member == XamlLanguage.Name)
+
+        if (member == XamlLanguage.Name)
         {
             _nameScope.RegisterName((string)value, frame.Instance);
+            return true;
         }
-        else if (member == XamlLanguage.Arguments || member == XamlLanguage.PositionalParameters)
+
+        if (member == XamlLanguage.Arguments || member == XamlLanguage.PositionalParameters)
         {
             frame.Arguments.Add(value);
+            return true;
         }
-        else if (member == XamlLanguage.Base)
+
+        if (member == XamlLanguage.Base)
         {
             AssignBaseUri(frame, value);
+            return true;
         }
-        else if (member == XamlLanguage.FactoryMethod)
+
+        if (member != XamlLanguage.FactoryMethod)
         {
-            frame.FactoryMethod = (string)value;
+            return false;
+        }
+
+        frame.FactoryMethod = (string)value;
+        return true;
+    }
+
+    /// <summary>Dispatches a converted compiled markup connection identifier.</summary>
+    /// <param name="frame">The object associated with the identifier.</param>
+    /// <param name="value">The converted or original directive value.</param>
+    private void AssignConnectionId(ObjectFrame frame, object value)
+    {
+        var connectionId = (int)value;
+        if (ReadRootObjectContext() is not System.Windows.Markup.IComponentConnector connector)
+        {
+            return;
+        }
+
+        ConnectComponent(connector, connectionId, frame.Instance);
+    }
+
+    /// <summary>Applies the directive converter when its native conversion predicate allows it.</summary>
+    /// <param name="frame">The object associated with the identifier.</param>
+    /// <param name="member">The connection identifier directive.</param>
+    /// <param name="value">The original directive value.</param>
+    /// <returns>The converted value or the original value when conversion is unsupported.</returns>
+    private object ConvertConnectionIdValue(ObjectFrame frame, XamlMember member, object value)
+    {
+        if (value is null)
+        {
+            return null;
+        }
+
+        var converter = ValueConverter(member, member.Type);
+        using var scope = new AmbientValueScope(this, value);
+        var service = WriterServiceProvider.Create(this, frame, member);
+        try
+        {
+            return (_settings.IgnoreCanConvert && value is string) || converter.CanConvertFrom(service, value.GetType())
+                ? converter.ConvertFrom(service, CultureInfo.InvariantCulture, value)
+                : value;
+        }
+        catch (Exception error) when (!IsCriticalUriContextError(error))
+        {
+            throw WriterError($"Failed to create a '{member.Name}' from the text '{value}'.", error);
+        }
+    }
+
+    /// <summary>Calls the root connector for a compiled markup connection.</summary>
+    /// <param name="connector">The root component connector.</param>
+    /// <param name="connectionId">The compiler assigned identifier.</param>
+    /// <param name="instance">The connected target.</param>
+    private void ConnectComponent(System.Windows.Markup.IComponentConnector connector, int connectionId, object instance)
+    {
+        try
+        {
+            connector.Connect(connectionId, instance);
+        }
+        catch (Exception error) when (!IsCriticalUriContextError(error))
+        {
+            throw WriterError("Set connectionId threw an exception.", error);
         }
     }
 
