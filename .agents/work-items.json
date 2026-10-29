@@ -149,6 +149,15 @@
           "tests/RPF.WindowsBase.Tests/DispatcherOperationCallbackTests.cs"
         ],
         "tokenHash": "A5542B7806D005C7CEAAD070CF9442569B9C66C4487A6654BEBBC6AD7DE06440"
+      },
+      "xml-namespace-mapping-initialization-parity": {
+        "owner": "codex-linux-xmlmapping-20261029",
+        "expiresUtc": "2026-10-29T18:02:14.8607708\u002B00:00",
+        "scopes": [
+          "src/RPF.PresentationFramework/Data/XmlNamespaceMapping.cs",
+          "tests/RPF.Presentation.Tests/XmlNamespaceMappingInitializationParity"
+        ],
+        "tokenHash": "A6F687C2FB8BFBF843E9BDFD72D4DA92D4476461EC08077A2635FCC4669AE180"
       }
     },
     "completed": {
@@ -4516,6 +4525,13 @@
         "command": "complete",
         "baseCommit": "843a5de989b03240008f781cc3bb396634767693",
         "validUntilUtc": "2026-10-29T17:42:01.0139996\u002B00:00"
+      },
+      "6d7985c9086d44bdbe87c18c899f5957": {
+        "id": "xml-namespace-mapping-initialization-parity",
+        "owner": "codex-linux-xmlmapping-20261029",
+        "command": "claim",
+        "baseCommit": "52c17f886262eab4e1508b9a8c3e2381d2348311",
+        "validUntilUtc": "2026-10-29T18:02:14.8607708\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -4567,7 +4583,7 @@
     {
       "id": "xml-namespace-mapping-initialization-parity",
       "priority": 2,
-      "status": "ready",
+      "status": "in-progress",
       "title": "Match WPF XmlNamespaceMapping initialization",
       "source": "WPF namespace mapping prefix and URI are immutable once non-null, including during initialization, and validation errors identify the actual runtime type; RPF permits replacement and hardcodes the base type.",
       "dependsOn": [],
@@ -4580,7 +4596,14 @@
         "Add focused C# tests and run relevant Linux build and tests; document native WPF runtime verification limits."
       ],
       "nextActions": "Claim before edits; compare WPF source and resource strings, test constructor and repeated initialization behavior.",
-      "claim": null
+      "claim": {
+        "owner": "codex-linux-xmlmapping-20261029",
+        "expiresUtc": "2026-10-29T18:02:14.8607708\u002B00:00",
+        "scopes": [
+          "src/RPF.PresentationFramework/Data/XmlNamespaceMapping.cs",
+          "tests/RPF.Presentation.Tests/XmlNamespaceMappingInitializationParity"
+        ]
+      }
     },
     {
       "id": "setter-collection-wpf-parity",
