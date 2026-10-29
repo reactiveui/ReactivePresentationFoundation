@@ -204,6 +204,16 @@
           "tests/RPF.Presentation.Tests/ClipboardFormatValidationParityTests.cs"
         ],
         "tokenHash": "55F19585C75D84D0F51EE57309E2BB454B9C795DD6DA1CD90DF157A5949E2F5A"
+      },
+      "builtin-validation-rule-metadata-parity": {
+        "owner": "codex-linux-rulemetadata-20261029",
+        "expiresUtc": "2026-10-29T19:07:28.0953367\u002B00:00",
+        "scopes": [
+          "src/RPF.PresentationFramework/Controls/ExceptionValidationRule.cs",
+          "src/RPF.PresentationFramework/Controls/NotifyDataErrorValidationRule.cs",
+          "tests/RPF.Presentation.Tests/BuiltinValidationRuleMetadataParity"
+        ],
+        "tokenHash": "158CE2349031A5368189EFB6BA20CDEF7F4DDDA3153B8D79CB29CB074855BE63"
       }
     },
     "completed": {
@@ -4962,6 +4972,13 @@
         "command": "release",
         "baseCommit": "8831c94d87e49a0055215f27203a57659ab5242d",
         "validUntilUtc": "2026-10-29T18:56:51.5208246\u002B00:00"
+      },
+      "cb7602f648724927a17eaee1ae4da1d3": {
+        "id": "builtin-validation-rule-metadata-parity",
+        "owner": "codex-linux-rulemetadata-20261029",
+        "command": "claim",
+        "baseCommit": "23bb145d574fd4cf5404695d645f6c6b76b87286",
+        "validUntilUtc": "2026-10-29T19:07:28.0953367\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -5013,7 +5030,7 @@
     {
       "id": "builtin-validation-rule-metadata-parity",
       "priority": 2,
-      "status": "ready",
+      "status": "in-progress",
       "title": "Match WPF built-in validation rule metadata",
       "source": "WPF ExceptionValidationRule and NotifyDataErrorValidationRule expose nullable-oblivious Validate signatures without nullable attributes; RPF emits nullable metadata on both override types.",
       "dependsOn": [],
@@ -5027,7 +5044,15 @@
         "Add C# metadata and behavior tests and run relevant Linux tests against the WPF reference metadata."
       ],
       "nextActions": "Claim before edits; compare PE type, method, return and parameter nullable attributes and rule defaults with WPF.",
-      "claim": null
+      "claim": {
+        "owner": "codex-linux-rulemetadata-20261029",
+        "expiresUtc": "2026-10-29T19:07:28.0953367\u002B00:00",
+        "scopes": [
+          "src/RPF.PresentationFramework/Controls/ExceptionValidationRule.cs",
+          "src/RPF.PresentationFramework/Controls/NotifyDataErrorValidationRule.cs",
+          "tests/RPF.Presentation.Tests/BuiltinValidationRuleMetadataParity"
+        ]
+      }
     },
     {
       "id": "trigger-collection-mutation-parity",
