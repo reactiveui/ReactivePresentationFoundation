@@ -155,6 +155,54 @@ public sealed class BindingExpressionStatusContractTests
         await Assert.That(result.missingWithFallback).IsEqualTo(BindingStatus.PathError);
     }
 
+    /// <summary>Checks a failed terminal getter retains its observer and follows unavailable-value fallback policy.</summary>
+    /// <param name="fallback">Whether an explicit fallback is available.</param>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task StatusTracksGetterFailureAndNotificationRecovery(bool fallback)
+    {
+        var result = await OnSta(() =>
+        {
+            var source = new FailingGetterSource { ThrowOnGet = true };
+            var target = new TextBlock();
+            var binding = new Binding(nameof(FailingGetterSource.Value)) { Source = source };
+            if (fallback)
+            {
+                binding.FallbackValue = FallbackText;
+            }
+
+            var expression = BindingOperations.SetBinding(target, TextBlock.TextProperty, binding);
+            PumpIdle();
+            var failed = expression.Status;
+            var failedText = target.Text;
+            var hasValidationError = expression.HasValidationError;
+            source.ThrowOnGet = false;
+            source.Notify();
+            PumpIdle();
+            var recovered = expression.Status;
+            var recoveredText = target.Text;
+            source.ThrowOnGet = true;
+            source.Notify();
+            PumpIdle();
+            return (failed, failedText, hasValidationError, recovered, recoveredText,
+                restored: expression.Status, restoredText: target.Text,
+                sameExpression: ReferenceEquals(expression, BindingOperations.GetBindingExpression(target, TextBlock.TextProperty)));
+        });
+
+        var expectedFailure = fallback ? BindingStatus.Active : BindingStatus.UpdateTargetError;
+        var expectedText = fallback ? FallbackText : string.Empty;
+        await Assert.That(result.failed).IsEqualTo(expectedFailure);
+        await Assert.That(result.failedText).IsEqualTo(expectedText);
+        await Assert.That(result.hasValidationError).IsFalse();
+        await Assert.That(result.recovered).IsEqualTo(BindingStatus.Active);
+        await Assert.That(result.recoveredText).IsEqualTo(RecoveredText);
+        await Assert.That(result.restored).IsEqualTo(expectedFailure);
+        await Assert.That(result.restoredText).IsEqualTo(expectedText);
+        await Assert.That(result.sameExpression).IsTrue();
+    }
+
     /// <summary>Checks native status transitions for converter sentinels and fallback values.</summary>
     /// <param name="textBox">Whether the target is a TextBox instead of a TextBlock.</param>
     /// <param name="unset">Whether the converter returns UnsetValue instead of DoNothing.</param>
@@ -514,6 +562,22 @@ public sealed class BindingExpressionStatusContractTests
     {
         /// <summary>Gets or sets the source text value.</summary>
         public string Text { get; set; } = string.Empty;
+    }
+
+    /// <summary>Provides a terminal getter that can recover through its retained property notification.</summary>
+    private sealed class FailingGetterSource : INotifyPropertyChanged
+    {
+        /// <summary>Occurs when the failed getter should be read again.</summary>
+        public event PropertyChangedEventHandler? PropertyChanged;
+
+        /// <summary>Gets or sets whether the source getter fails.</summary>
+        public bool ThrowOnGet { get; set; }
+
+        /// <summary>Gets the source value or throws an ordinary application exception.</summary>
+        public string Value => ThrowOnGet ? throw new InvalidOperationException("source getter failed") : RecoveredText;
+
+        /// <summary>Requests another read of the source value.</summary>
+        public void Notify() => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Value)));
     }
 
     /// <summary>Provides binding path members and explicit property-change notification.</summary>

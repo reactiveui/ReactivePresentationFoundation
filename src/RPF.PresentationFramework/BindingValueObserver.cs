@@ -408,7 +408,16 @@ internal sealed partial class BindingValueObserver : IDisposable
             _owner = current;
             _leaf = property;
             _valueType = _pathTypes[index] ?? typeof(object);
-            current = GetAccessorValue(property, current);
+            try
+            {
+                current = GetAccessorValue(property, current);
+            }
+            catch (Exception exception) when (!BindingExpression.IsCriticalException(exception))
+            {
+                // A failed getter leaves its accessor observable so a later notification can recover.
+                current = DependencyProperty.UnsetValue;
+            }
+
             if (!IsCurrentRelativeSource(relativeRevision))
             {
                 return DependencyProperty.UnsetValue;
