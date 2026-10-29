@@ -139,8 +139,12 @@ public partial class UIElement : Media.Visual, IInputElement
     /// <summary>Prevents recursive callbacks from publishing incomplete rendering.</summary>
     private bool _recordingRender;
 
-    /// <summary>Initializes the shared logical-focus property identity.</summary>
-    static UIElement() => IsFocusedProperty = IsFocusedPropertyKey.DependencyProperty;
+    /// <summary>Initializes shared read-only property identities.</summary>
+    static UIElement()
+    {
+        IsFocusedProperty = IsFocusedPropertyKey.DependencyProperty;
+        IsVisibleProperty = IsVisiblePropertyKey.DependencyProperty;
+    }
 
     /// <summary>Initializes a new instance of the <see cref="UIElement"/> class.</summary>
     public UIElement() => _visibilityCache = (Visibility)VisibilityProperty.GetMetadata(GetType()).DefaultValue!;
@@ -782,6 +786,15 @@ public partial class UIElement : Media.Visual, IInputElement
         if (VisualParent is not null)
         {
             Runtime.ExceptionServices.ExceptionDispatchInfo? attachmentFailure = null;
+            try
+            {
+                UpdateIsVisibleCache();
+            }
+            catch (Exception exception)
+            {
+                attachmentFailure = Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(exception);
+            }
+
             InvalidateReparentedLayout(ref attachmentFailure);
             try
             {
@@ -798,6 +811,15 @@ public partial class UIElement : Media.Visual, IInputElement
 
         using var scope = Input.Keyboard.BeginDetachedFocusCancellation(this);
         Runtime.ExceptionServices.ExceptionDispatchInfo? failure = null;
+        try
+        {
+            UpdateIsVisibleCache();
+        }
+        catch (Exception exception)
+        {
+            failure = Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(exception);
+        }
+
         RunInteractionCallback(InteractionCallbackKind.DetachCancellation, ref failure);
         InvalidateReparentedLayout(ref failure);
         failure?.Throw();
@@ -1182,6 +1204,15 @@ public partial class UIElement : Media.Visual, IInputElement
         if (Visibility != Visibility.Visible)
         {
             RunInteractionCallback(InteractionCallbackKind.Cancellation, ref failure);
+        }
+
+        try
+        {
+            UpdateIsVisibleCache();
+        }
+        catch (Exception exception)
+        {
+            failure ??= Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(exception);
         }
 
         failure?.Throw();

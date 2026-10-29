@@ -90,18 +90,51 @@ public partial class FrameworkElement
     internal void SetPresentationConnected(bool connected)
     {
         _presentationConnected = connected;
-        if (connected)
+        System.Runtime.ExceptionServices.ExceptionDispatchInfo? failure = null;
+        try
         {
-            BroadcastLifetime(true);
+            UpdateIsVisibleCache();
         }
-        else if (Dispatcher.HasShutdownStarted)
+        catch (Exception exception)
         {
-            BroadcastShutdownUnload();
+            failure = System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(exception);
         }
-        else
+
+        // An IsVisibleChanged handler can reconnect or disconnect this root.
+        if (_presentationConnected != connected)
         {
-            QueueUnload();
+            failure?.Throw();
+            return;
         }
+
+        try
+        {
+            if (connected)
+            {
+                if (_pendingUnload is not null)
+                {
+                    _ = _pendingUnload.Abort();
+                    ReleasePendingUnloadOwnership();
+                    _unloadParent = null;
+                }
+
+                BroadcastLifetime(true);
+            }
+            else if (Dispatcher.HasShutdownStarted)
+            {
+                BroadcastShutdownUnload();
+            }
+            else
+            {
+                QueueUnload();
+            }
+        }
+        catch (Exception exception)
+        {
+            failure ??= System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(exception);
+        }
+
+        failure?.Throw();
     }
 
     /// <summary>Captures the actual loaded subtree without changing normal deferred lifetime state.</summary>

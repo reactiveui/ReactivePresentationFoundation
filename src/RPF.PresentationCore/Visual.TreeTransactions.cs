@@ -110,6 +110,11 @@ public partial class Visual
 
         child.NotifyTransparentContextDescendants(parent, version, ref failure);
 
+        // A raw visual can contain UIElements even though it does not publish
+        // a UIElement parent notification of its own. Refresh those descendants
+        // only for the still-current transition; callbacks above may have moved it.
+        NotifyTransparentVisibility(child, parent, version, ref failure);
+
         try
         {
             OnVisualChildrenChanged();
@@ -120,6 +125,26 @@ public partial class Visual
         }
 
         failure?.Throw();
+    }
+
+    /// <summary>Updates effective visibility for a still-current transparent subtree.</summary>
+    /// <param name="child">The changed visual.</param>
+    /// <param name="parent">The committed parent.</param>
+    /// <param name="version">The ownership revision.</param>
+    /// <param name="failure">The first notification failure.</param>
+    private static void NotifyTransparentVisibility(Visual child, Visual? parent, ulong version, ref Runtime.ExceptionServices.ExceptionDispatchInfo? failure)
+    {
+        try
+        {
+            if (child is not UIElement && child._parentChangeVersion == version && ReferenceEquals(child.VisualParent, parent))
+            {
+                UIElement.UpdateIsVisibleSubtree(child);
+            }
+        }
+        catch (Exception exception)
+        {
+            failure ??= Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(exception);
+        }
     }
 
     /// <summary>Finds retained membership without calling application equality overrides.</summary>

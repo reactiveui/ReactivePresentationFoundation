@@ -101,18 +101,15 @@ public partial class Window : ContentControl
     /// <summary>Gets the native host.</summary>
     public object? NativeHost => _host;
 
-    /// <summary>Gets the is visible.</summary>
-    public bool IsVisible { get; private set; }
-
     /// <inheritdoc/>
-    internal override bool IsPresentationRoot => _host is not null || base.IsPresentationRoot;
+    internal override bool IsPresentationRoot => _host is not null || (!_closed && base.IsPresentationRoot);
 
     /// <summary>Shows the window while its owner dispatcher remains live.</summary>
     public void Show()
     {
         VerifyAccess();
         VerifyCanShow();
-        if (IsVisible || _showInProgress)
+        if (_showInProgress)
         {
             return;
         }
@@ -120,6 +117,12 @@ public partial class Window : ContentControl
         _showInProgress = true;
         try
         {
+            Visibility = Visibility.Visible;
+            if (_closed || _host is not null)
+            {
+                return;
+            }
+
             ShowCore();
         }
         finally
@@ -235,9 +238,9 @@ public partial class Window : ContentControl
             CaptureCleanup(() => RPF.Presentation.BrowserRuntimeRegistry.For(Dispatcher).CloseWindow(this), ref failure);
             _owner?._ownedWindows.Remove(this);
             _owner = null;
-            IsVisible = false;
             var host = _host;
             _host = null;
+            CaptureCleanup(UpdateIsVisibleCache, ref failure);
             DetachDispatcherShutdown();
             var application = _application;
             _application = null;
@@ -349,7 +352,12 @@ public partial class Window : ContentControl
             _dispatcherShutdownRegistration = new(this, host);
             _application = Application.CurrentOrNull;
             _application?.RegisterWindow(this);
-            IsVisible = true;
+            UpdateIsVisibleCache();
+            if (_closed)
+            {
+                return;
+            }
+
             host.Topmost = Topmost;
             if (_closed)
             {
