@@ -135,15 +135,6 @@
         ],
         "tokenHash": "F33EF62EC6FC6932FDCEF927D4848DFF2498AACD0700968DD913BE2EC0C16944"
       },
-      "window-collection-nongeneric-copy-parity": {
-        "owner": "codex-window-nongeneric-20261029",
-        "expiresUtc": "2026-10-29T17:05:22.0329795\u002B00:00",
-        "scopes": [
-          "src/RPF.PresentationFramework/WindowCollection.cs",
-          "tests/RPF.Presentation.Tests/WindowCollectionNonGenericCopyToParity"
-        ],
-        "tokenHash": "E545237E6CA000DE62D77FFFEF95A7D6B5814E925B9C9075A160CCAF3FC888D4"
-      },
       "grid-definition-offset-parity": {
         "owner": "codex-linux-grid-order-20261029",
         "expiresUtc": "2026-10-29T17:14:06.8688676\u002B00:00",
@@ -267,6 +258,13 @@
         "tests": "Linux Release net10.0 build zero warnings/errors; WindowCollection copy 5 passed, MultiWindow 4 passed. Tests ran against 2dfd9ad62 before disjoint keyboard, XAML and metadata-test updates; owned files unchanged. ArrayList oracle covers exceptions and covariance; native WPF execution unavailable under Linux-only instruction. Non-generic ICollection CopyTo mismatch remains separate follow-up.",
         "completedUtc": "2026-10-29T13:01:43.6150268\u002B00:00",
         "owner": "codex-linux-windowcopy-20261029"
+      },
+      "window-collection-nongeneric-copy-parity": {
+        "commit": "66bc2534776cb3266b581dc656a52e64f7993f86",
+        "summary": "Match WPF ArrayList non-generic array copy behavior while retaining duplicate prevention and typed stable snapshots.",
+        "tests": "Linux net10.0 Release strict framework build and strict Presentation test assembly build: 0 warnings/errors; TUnit treenode filters WindowCollectionNonGenericCopyToParityTests 11/11, WindowCollectionCopyToParityTests 5/5, MultiWindowTests 4/4 passed. Tested source baseline 0d5dc9795464fbe02fa29429e3547907aefe5ed8 plus the published files; intervening upstream binding, RelativeSource, XAML and queue changes are disjoint. Public Array overload retained. No Windows runtime, net11 or Native AOT execution.",
+        "completedUtc": "2026-10-29T13:31:34.8017677\u002B00:00",
+        "owner": "codex-window-nongeneric-20261029"
       }
     },
     "checkpoints": {
@@ -4315,6 +4313,13 @@
         "command": "checkpoint",
         "baseCommit": "9a84c2035512b3cd12091317db8dd1b84fe3332f",
         "validUntilUtc": "2026-10-29T16:51:30.7115430\u002B00:00"
+      },
+      "f848cf333250449bb5a99fcf818882f5": {
+        "id": "window-collection-nongeneric-copy-parity",
+        "owner": "codex-window-nongeneric-20261029",
+        "command": "complete",
+        "baseCommit": "66bc2534776cb3266b581dc656a52e64f7993f86",
+        "validUntilUtc": "2026-10-29T17:05:22.0329795\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -4397,7 +4402,7 @@
     {
       "id": "window-collection-nongeneric-copy-parity",
       "priority": 1,
-      "status": "in-progress",
+      "status": "complete",
       "title": "Match WPF non-generic WindowCollection copy behavior",
       "source": "Follow-up to WindowCollection CopyTo parity; preserve existing RPF public Array overload and stable snapshots.",
       "dependsOn": [],
@@ -4409,13 +4414,13 @@
         "Match WPF ArrayList-based non-generic CopyTo exception types, ordering, bounds, array compatibility and partial copy without per-copy allocation, preserving public RPF overload and existing collection behavior.",
         "Verify focused TUnit tests on Linux against an independent ArrayList oracle, covering empty and populated arrays, covariance, rank and bounds, and collection mutation and snapshot behavior. Record exact evidence and limitations."
       ],
-      "claim": {
-        "owner": "codex-window-nongeneric-20261029",
-        "expiresUtc": "2026-10-29T17:05:22.0329795\u002B00:00",
-        "scopes": [
-          "src/RPF.PresentationFramework/WindowCollection.cs",
-          "tests/RPF.Presentation.Tests/WindowCollectionNonGenericCopyToParity"
-        ]
+      "claim": null,
+      "completion": {
+        "commit": "66bc2534776cb3266b581dc656a52e64f7993f86",
+        "summary": "Match WPF ArrayList non-generic array copy behavior while retaining duplicate prevention and typed stable snapshots.",
+        "tests": "Linux net10.0 Release strict framework build and strict Presentation test assembly build: 0 warnings/errors; TUnit treenode filters WindowCollectionNonGenericCopyToParityTests 11/11, WindowCollectionCopyToParityTests 5/5, MultiWindowTests 4/4 passed. Tested source baseline 0d5dc9795464fbe02fa29429e3547907aefe5ed8 plus the published files; intervening upstream binding, RelativeSource, XAML and queue changes are disjoint. Public Array overload retained. No Windows runtime, net11 or Native AOT execution.",
+        "completedUtc": "2026-10-29T13:31:34.8017677\u002B00:00",
+        "owner": "codex-window-nongeneric-20261029"
       }
     },
     {
