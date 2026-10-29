@@ -35,6 +35,11 @@ public class XmlNamespaceMapping : ISupportInitialize
         set
         {
             VerifyInitializing(nameof(Prefix));
+            if (_prefix is not null && _prefix != value)
+            {
+                throw new InvalidOperationException($"The 'Prefix' property of the '{GetType().Name}' type cannot be changed after it has been set.");
+            }
+
             _prefix = value;
         }
     }
@@ -46,6 +51,11 @@ public class XmlNamespaceMapping : ISupportInitialize
         set
         {
             VerifyInitializing(nameof(Uri));
+            if (_uri is not null && _uri != value)
+            {
+                throw new InvalidOperationException($"The 'Uri' property of the '{GetType().Name}' type cannot be changed after it has been set.");
+            }
+
             _uri = value;
         }
     }
@@ -80,12 +90,12 @@ public class XmlNamespaceMapping : ISupportInitialize
     {
         if (_prefix is null)
         {
-            throw new InvalidOperationException("The 'Prefix' property of the 'XmlNamespaceMapping' type must be set during initialization.");
+            throw new InvalidOperationException($"The 'Prefix' property of the '{GetType().Name}' type must be set during initialization.");
         }
 
         if (_uri is null)
         {
-            throw new InvalidOperationException("The 'Uri' property of the 'XmlNamespaceMapping' type must be set during initialization.");
+            throw new InvalidOperationException($"The 'Uri' property of the '{GetType().Name}' type must be set during initialization.");
         }
 
         _initializing = false;
@@ -100,6 +110,6 @@ public class XmlNamespaceMapping : ISupportInitialize
             return;
         }
 
-        throw new InvalidOperationException($"The '{propertyName}' property of the 'XmlNamespaceMapping' type can be set only during initialization.");
+        throw new InvalidOperationException($"The '{propertyName}' property of the '{GetType().Name}' type can be set only during initialization.");
     }
 }
