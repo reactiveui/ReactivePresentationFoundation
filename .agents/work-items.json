@@ -1,7 +1,6 @@
 {
   "version": 1,
   "nextReady": [
-    "dispatcher-legacy-begininvoke-parity",
     "grid-definition-offset-parity",
     "dependency-property-metadata-validation-parity",
     "github-central-task-locking",
@@ -170,6 +169,16 @@
           "tests/RPF.Presentation.Tests/TriggerCollectionIsSealedParity"
         ],
         "tokenHash": "6024708A4A901952E18FA4C3979AAECB617B454A03AD6A8CAC6FAAAEB1DA8B43"
+      },
+      "dispatcher-legacy-begininvoke-parity": {
+        "owner": "codex-linux-dispatcher-legacy-20261029",
+        "expiresUtc": "2026-10-29T17:38:36.0379910\u002B00:00",
+        "scopes": [
+          "src/RPF.WindowsBase/Dispatcher.cs",
+          "src/RPF.WindowsBase/Dispatcher.LegacyBeginInvoke.cs",
+          "tests/RPF.WindowsBase.Tests/DispatcherLegacyBeginInvokeParity"
+        ],
+        "tokenHash": "93CD645B0DE1AFAB7A1D2E710D1D2020B203F4FF15EB20B61B733AE9B6AE7AD8"
       }
     },
     "completed": {
@@ -4374,6 +4383,13 @@
         "command": "claim",
         "baseCommit": "9fc9cbd5c75974331c36ced26856d82338bbd1c1",
         "validUntilUtc": "2026-10-29T17:37:02.1096446\u002B00:00"
+      },
+      "3a9e3ed7f77f4e48803a74b1c5122e0a": {
+        "id": "dispatcher-legacy-begininvoke-parity",
+        "owner": "codex-linux-dispatcher-legacy-20261029",
+        "command": "claim",
+        "baseCommit": "bd478f2f2b0887d522c3f0af9492c38d1da411cf",
+        "validUntilUtc": "2026-10-29T17:38:36.0379910\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -4425,7 +4441,7 @@
     {
       "id": "dispatcher-legacy-begininvoke-parity",
       "priority": 1,
-      "status": "ready",
+      "status": "in-progress",
       "title": "Match WPF legacy Dispatcher.BeginInvoke overloads",
       "source": "WPF exposes legacy Delegate BeginInvoke overloads with distinct priority, single-argument and variadic semantics and designer metadata.",
       "dependsOn": [],
@@ -4439,7 +4455,15 @@
         "Add Linux tests for overload signatures, priority validation, argument packing, delegate results and shutdown."
       ],
       "nextActions": "Compare remaining existing Dispatcher scheduling, shutdown and exception behavior separately; preserve Native AOT friendly fast paths.",
-      "claim": null
+      "claim": {
+        "owner": "codex-linux-dispatcher-legacy-20261029",
+        "expiresUtc": "2026-10-29T17:38:36.0379910\u002B00:00",
+        "scopes": [
+          "src/RPF.WindowsBase/Dispatcher.cs",
+          "src/RPF.WindowsBase/Dispatcher.LegacyBeginInvoke.cs",
+          "tests/RPF.WindowsBase.Tests/DispatcherLegacyBeginInvokeParity"
+        ]
+      }
     },
     {
       "id": "trigger-collection-issealed-parity",
