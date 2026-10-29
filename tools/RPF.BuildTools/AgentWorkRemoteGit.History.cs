@@ -88,6 +88,76 @@ internal sealed partial class AgentWorkRemoteGit
         throw new InvalidDataException("Invalid Git batch header.");
     }
 
+    /// <summary>Reads the actual parents from a bounded raw commit object.</summary>
+    /// <param name="process">The batch Git process.</param>
+    /// <param name="stream">The batch output stream.</param>
+    /// <param name="commit">The requested historical commit.</param>
+    /// <returns>The commit's raw parent identities.</returns>
+    private static string[] ReadBatchParents(Process process, Stream stream, string commit)
+    {
+        const int maximumCommitBytes = 8 * 1024 * 1024;
+        var request = Encoding.ASCII.GetBytes($"{commit}\n");
+        process.StandardInput.BaseStream.Write(request);
+        process.StandardInput.BaseStream.Flush();
+        var fields = ReadBatchHeader(stream).Split(' ');
+        if (fields.Length != 3 || fields[0] != commit || fields[1] != "commit" ||
+            !int.TryParse(fields[2], NumberStyles.None, CultureInfo.InvariantCulture, out var size) || (uint)size > maximumCommitBytes)
+        {
+            throw new InvalidDataException("Historical commit object is unavailable or invalid.");
+        }
+
+        var bytes = new byte[size];
+        stream.ReadExactly(bytes);
+        if (stream.ReadByte() != '\n')
+        {
+            throw new InvalidDataException("Invalid Git batch object framing.");
+        }
+
+        return ParseCommitParents(bytes);
+    }
+
+    /// <summary>Parses parent identities from a raw commit object.</summary>
+    /// <param name="bytes">The bounded commit object bytes.</param>
+    /// <returns>The commit's raw parent identities.</returns>
+    private static string[] ParseCommitParents(byte[] bytes)
+    {
+        const string treePrefix = "tree ";
+        const string parentPrefix = "parent ";
+        var content = Encoding.ASCII.GetString(bytes);
+        var endOfHeaders = content.IndexOf("\n\n", StringComparison.Ordinal);
+        if (endOfHeaders < 0)
+        {
+            throw new InvalidDataException("Invalid historical commit headers.");
+        }
+
+        var headers = content[..endOfHeaders].Split('\n');
+        if (headers.Length == 0 || !headers[0].StartsWith(treePrefix, StringComparison.Ordinal) || !FullSha(headers[0][treePrefix.Length..]))
+        {
+            throw new InvalidDataException("Invalid historical commit tree.");
+        }
+
+        var parents = new List<string>();
+        var seenNonParent = false;
+        foreach (var header in headers.AsSpan(1))
+        {
+            if (!header.StartsWith(parentPrefix, StringComparison.Ordinal))
+            {
+                seenNonParent = true;
+                continue;
+            }
+
+            var parent = header[parentPrefix.Length..];
+            if (seenNonParent || !FullSha(parent))
+            {
+                throw new InvalidDataException("Invalid historical parent identity.");
+            }
+
+            parents.Add(parent);
+        }
+
+        return [.. parents];
+    }
+
     /// <summary>Stops a batch reader on timeout or early completion.</summary>
     /// <param name="process">The child process.</param>
     private static void StopBatchProcess(Process process)
@@ -219,8 +289,8 @@ internal sealed partial class AgentWorkRemoteGit
     /// <param name="cancellationToken">The shared inspection deadline.</param>
     /// <returns>Whether this commit proves the receipt.</returns>
     private bool IsHistoricalIntroduction(Process process, Stream output, JsonObject? queue, string commit, string id, JsonNode receipt, CancellationToken cancellationToken) =>
-        queue is not null && ContainsCheckpoint(queue, id, receipt) && ValidImplementation(receipt, commit, cancellationToken) &&
-        IntroducesCheckpoint(process, output, commit, id, receipt, cancellationToken);
+        queue is not null && ContainsCheckpoint(queue, id, receipt) &&
+        IntroducesCheckpoint(process, output, commit, id, receipt, cancellationToken) && ValidImplementation(receipt, commit, cancellationToken);
 
     /// <summary>Rejects a receipt carried forward from any parent of a candidate publication.</summary>
     /// <param name="process">The batch Git process.</param>
@@ -232,20 +302,8 @@ internal sealed partial class AgentWorkRemoteGit
     /// <returns>Whether this commit introduced the exact receipt.</returns>
     private bool IntroducesCheckpoint(Process process, Stream output, string commit, string id, JsonNode receipt, CancellationToken cancellationToken)
     {
-        var parents = GitInputCore(null, cancellationToken, "rev-list", "--parents", "-n", "1", commit).Split(' ', StringSplitOptions.RemoveEmptyEntries);
-        if (parents.Length == 0 || parents[0] != commit)
+        foreach (var parent in ReadBatchParents(process, output, commit))
         {
-            throw new InvalidDataException("Invalid historical commit parents.");
-        }
-
-        for (var index = 1; index < parents.Length; index++)
-        {
-            var parent = parents[index];
-            if (!FullSha(parent))
-            {
-                throw new InvalidDataException("Invalid historical parent identity.");
-            }
-
             var parentQueue = ReadHistoricalQueue(process, output, parent, cancellationToken);
             if (parentQueue is not null && ContainsCheckpoint(parentQueue, id, receipt))
             {
