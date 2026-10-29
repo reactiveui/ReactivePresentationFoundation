@@ -1,6 +1,7 @@
 {
   "version": 1,
   "nextReady": [
+    "xaml-instance-creator-api-parity",
     "animation-timeline-identity-base-parity",
     "request-navigate-null-event-parity",
     "dispatcher-legacy-begininvoke-parity",
@@ -5065,6 +5066,24 @@
     ]
   },
   "items": [
+    {
+      "id": "xaml-instance-creator-api-parity",
+      "priority": 2,
+      "status": "ready",
+      "title": "Add WPF XamlInstanceCreator contract",
+      "source": "WPF exposes an abstract XamlInstanceCreator with a protected constructor and public abstract CreateObject; RPF currently lacks the type.",
+      "dependsOn": [],
+      "scopes": [
+        "src/RPF.PresentationFramework/Markup/XamlInstanceCreator.cs",
+        "tests/RPF.Presentation.Tests/XamlInstanceCreatorParity"
+      ],
+      "acceptanceCriteria": [
+        "Expose the exact WPF type, constructor and CreateObject API metadata.",
+        "Add C# tests for reflection metadata and an implementing derived creator, and run focused Linux tests."
+      ],
+      "nextActions": "Claim before editing; compare the WPF reference metadata and source, then validate the abstract contract.",
+      "claim": null
+    },
     {
       "id": "routed-command-event-args-parity",
       "priority": 1,
