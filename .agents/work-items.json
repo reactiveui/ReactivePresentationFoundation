@@ -627,6 +627,14 @@
         "nextActions": "Run existing RoutedCommandTests and the full Presentation.Tests project against this integrated change, distinguish known baseline failures, and assess Native AOT compatibility. Native WPF execution remains unverified under the Linux-only constraint. Task remains partial pending wider validation.",
         "recordedUtc": "2026-10-29T15:35:02.6857452\u002B00:00",
         "owner": "codex-linux-command-args-20261029"
+      },
+      "xml-namespace-mapping-enumeration-parity": {
+        "commit": "c075269aa9b2c9de598230181b4d084a0339f569",
+        "summary": "Skip reserved XML prefixes before virtual namespace lookup as WPF does during typed and non-generic enumeration.",
+        "tests": "Linux Release net10.0 PresentationFramework source build: 0 warnings/errors; analyzer-equipped focused harness builds clean and 11/11 new enumeration and existing Clear/initialization tests pass. Full Presentation.Tests project was not run due concurrent build resource limits. WPF source reviewed; native WPF runtime not run. Tested on 524825a3c8f9b1db0d7783fe2161d9edf161a41d plus owned changes; published on non-overlapping parent 385781b6699d871f5ace09cb8272cacf1ebf6313.",
+        "nextActions": "Run full Linux Presentation.Tests build and targeted XML namespace collection tests when capacity permits; compare native WPF and remaining enumeration/reentrancy behavior before completion.",
+        "recordedUtc": "2026-10-29T15:38:07.7280269\u002B00:00",
+        "owner": "codex-linux-xmlenumerator-20261029"
       }
     },
     "operations": {
@@ -5165,6 +5173,13 @@
         "command": "complete",
         "baseCommit": "4934f04d6910bf51466a0e868e7a8c1065595c1b",
         "validUntilUtc": "2026-10-29T18:25:06.4096319\u002B00:00"
+      },
+      "b1e8f771ec9c4745812022fcb75aff3e": {
+        "id": "xml-namespace-mapping-enumeration-parity",
+        "owner": "codex-linux-xmlenumerator-20261029",
+        "command": "checkpoint",
+        "baseCommit": "c075269aa9b2c9de598230181b4d084a0339f569",
+        "validUntilUtc": "2026-10-29T19:26:24.1040675\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -5236,6 +5251,14 @@
           "src/RPF.PresentationFramework/Data/XmlNamespaceMappingCollection.cs",
           "tests/RPF.Presentation.Tests/XmlNamespaceMappingEnumerationParity"
         ]
+      },
+      "lastCheckpoint": {
+        "commit": "c075269aa9b2c9de598230181b4d084a0339f569",
+        "summary": "Skip reserved XML prefixes before virtual namespace lookup as WPF does during typed and non-generic enumeration.",
+        "tests": "Linux Release net10.0 PresentationFramework source build: 0 warnings/errors; analyzer-equipped focused harness builds clean and 11/11 new enumeration and existing Clear/initialization tests pass. Full Presentation.Tests project was not run due concurrent build resource limits. WPF source reviewed; native WPF runtime not run. Tested on 524825a3c8f9b1db0d7783fe2161d9edf161a41d plus owned changes; published on non-overlapping parent 385781b6699d871f5ace09cb8272cacf1ebf6313.",
+        "nextActions": "Run full Linux Presentation.Tests build and targeted XML namespace collection tests when capacity permits; compare native WPF and remaining enumeration/reentrancy behavior before completion.",
+        "recordedUtc": "2026-10-29T15:38:07.7280269\u002B00:00",
+        "owner": "codex-linux-xmlenumerator-20261029"
       }
     },
     {
