@@ -26,6 +26,7 @@
     "group-description-empty-sort-parity",
     "xml-namespace-mapping-clear-parity",
     "relative-source-initialization-parity",
+    "deferrable-content-bridge",
     "xaml-writer-root-context",
     "xaml-connection-id-parity",
     "xaml-root-connection-parity",
@@ -67,17 +68,6 @@
           "tests/RPF.Presentation.Tests/DeferredResourceParity"
         ],
         "tokenHash": "9931CCBF855290279F3F0DFA5432D9A4827D3EE8ACDF8F2904D122155412E956"
-      },
-      "deferrable-content-bridge": {
-        "owner": "codex-linux-deferrable-bridge-46173f8c62fa4650855f75f13d9e45fe",
-        "expiresUtc": "2026-10-29T19:25:26.4591281\u002B00:00",
-        "scopes": [
-          "src/RPF.PresentationFramework/DeferrableContent.cs",
-          "tests/RPF.Presentation.Tests/DeferrableContentBridgeParity",
-          "src/RPF.PresentationFramework/DeferrableContentConverter.cs",
-          "src/RPF.PresentationFramework/Baml2006/Baml2006SchemaContext.cs"
-        ],
-        "tokenHash": "014CCB489E2EA26A01DF020EB44EF716223EF1DC5F5DFAC472F437C1EE01FCBA"
       },
       "xaml-writer-root-context": {
         "owner": "codex-xaml-root-20261029",
@@ -5508,6 +5498,13 @@
         "command": "checkpoint",
         "baseCommit": "30e415af6752dcf674d07ce0055d4ec765cb52b0",
         "validUntilUtc": "2026-10-29T19:25:26.4591281\u002B00:00"
+      },
+      "1189bfa1d48e488abb4c4f846782afe4": {
+        "id": "deferrable-content-bridge",
+        "owner": "codex-linux-deferrable-bridge-46173f8c62fa4650855f75f13d9e45fe",
+        "command": "release",
+        "baseCommit": "a696a53bd47ad381c37d7e6d88aa37a13384549b",
+        "validUntilUtc": "2026-10-29T19:25:26.4591281\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -8131,7 +8128,7 @@
     {
       "id": "deferrable-content-bridge",
       "priority": 2,
-      "status": "in-progress",
+      "status": "ready",
       "title": "Implement the WPF DeferrableContent API and BAML bridge",
       "source": "Native WPF net10/net11 resource-key probes require the real ResourceDictionary.DeferrableContent property and a working stream/schema/writer bridge. Coordinate disjoint property, BAML reader and test scopes with deferred-resource-dictionary-parity.",
       "dependsOn": [],
@@ -8147,16 +8144,7 @@
         "Verify native-backed TUnit API and conversion tests and compiled resource integration locally on Windows and Linux net10.0 and net11.0 without GitHub Actions."
       ],
       "nextActions": "Claim these disjoint files before implementation; coordinate with the active deferred-resource-dictionary-parity owner. Characterize successful converter and dictionary assignment, service ordering, stream ownership and native metadata before implementing the real bridge.",
-      "claim": {
-        "owner": "codex-linux-deferrable-bridge-46173f8c62fa4650855f75f13d9e45fe",
-        "expiresUtc": "2026-10-29T19:25:26.4591281\u002B00:00",
-        "scopes": [
-          "src/RPF.PresentationFramework/DeferrableContent.cs",
-          "tests/RPF.Presentation.Tests/DeferrableContentBridgeParity",
-          "src/RPF.PresentationFramework/DeferrableContentConverter.cs",
-          "src/RPF.PresentationFramework/Baml2006/Baml2006SchemaContext.cs"
-        ]
-      },
+      "claim": null,
       "lastCheckpoint": {
         "commit": "ba318fb186fd6c48abcf7ea04b828ee3d98f964e",
         "summary": "Added WPF DeferrableContent and converter API, service ordering, retained writer context and delegated BAML schema metadata; integrated with a bounded compiled-resource bridge.",
