@@ -18,7 +18,6 @@
     "xaml-member-error-state",
     "xaml-event-root-parity",
     "wpf-deferred-loader-state",
-    "xaml-connection-state",
     "priority-binding-status-parity",
     "xaml-supplied-base-uri-tests",
     "textblock-inline-formatting",
@@ -97,12 +96,12 @@
         "tokenHash": "E18EAC3389631DA3A9E5B332E100F83AEC0987989EDA65343E80ECE96A8546FA"
       },
       "xaml-connection-state": {
-        "owner": "codex-xaml-connection-state-20261029",
-        "expiresUtc": "2026-10-29T08:16:34.9354884\u002B00:00",
+        "owner": "codex-linux-connection-state-946095beeaf247a9a7774468e0babbeb",
+        "expiresUtc": "2026-10-29T18:11:33.0055535\u002B00:00",
         "scopes": [
           "src/RPF.System.Xaml/XamlObjectWriter.Frames.cs"
         ],
-        "tokenHash": "B61187F12DE39570CB386B8538FBFF575150B579BC90C338157EA83BEA46528B"
+        "tokenHash": "59AE6A43048D94395CC9FEBDF59C18EC9D1762DDDD3AC621F32ABDD818324020"
       },
       "textblock-inline-parent-publication": {
         "owner": "codex-inline-parent-rescoped-20261029",
@@ -4561,6 +4560,13 @@
         "command": "complete",
         "baseCommit": "f43450d954cc5f81fc2e9f3ebd57ce424df2926e",
         "validUntilUtc": "2026-10-29T17:48:57.8210559\u002B00:00"
+      },
+      "4a321b3ec6eb4ffcadb20830584fb27e": {
+        "id": "xaml-connection-state",
+        "owner": "codex-linux-connection-state-946095beeaf247a9a7774468e0babbeb",
+        "command": "claim",
+        "baseCommit": "988cf56f819049b607ab4270469480f02a142e41",
+        "validUntilUtc": "2026-10-29T18:11:33.0055535\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -6692,7 +6698,7 @@
     {
       "id": "xaml-connection-state",
       "priority": 2,
-      "status": "ready",
+      "status": "in-progress",
       "title": "Preserve XAML connection assignment state",
       "source": "Native writer retains a ConnectionId assignment after connector callback or unboxing failures, avoiding duplicate callbacks on retry. Coordinate with active directive and member-state owners.",
       "dependsOn": [],
@@ -6704,7 +6710,13 @@
         "Verify native-backed TUnit cases locally on Windows and Linux net10.0 and net11.0 without GitHub Actions."
       ],
       "nextActions": "Claim the writer frame file before editing; coordinate state lifetime with the active directive and member-state owners and verify native failure cases.",
-      "claim": null
+      "claim": {
+        "owner": "codex-linux-connection-state-946095beeaf247a9a7774468e0babbeb",
+        "expiresUtc": "2026-10-29T18:11:33.0055535\u002B00:00",
+        "scopes": [
+          "src/RPF.System.Xaml/XamlObjectWriter.Frames.cs"
+        ]
+      }
     },
     {
       "id": "queue-history-scan-optimization",
