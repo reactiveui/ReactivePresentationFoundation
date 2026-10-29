@@ -296,6 +296,14 @@
         "nextActions": "Complete clean Linux cohort pack, verify release configuration and refresh checks after upstream UIElement change; then complete this item.",
         "recordedUtc": "2026-10-29T10:01:48.8063208\u002B00:00",
         "owner": "codex-cpm-sdk-a8b83d262a2943eeb0f4486f5f63e435"
+      },
+      "central-package-management-consolidation": {
+        "commit": "6d755a6dc52b03a73d525111372a0a028174194b",
+        "summary": "Consolidated root versions; removed all nested package props and migrated plugin, sample, validation and documentation fixtures.",
+        "tests": "Windows and Ubuntu rc3: designer host build zero warnings/errors, migrated Stylus TUnit 21/21 each; SDK central TUnit 9/9 on Windows net10/net11 and Linux net10; three generator builds and stale-feed guards passed on both OS; root props inventory exactly one. Historical fixture receipts preserved as inert snapshots.",
+        "nextActions": "Finish clean Linux package feed; verify representative migrated consumer with matching feed and retest relevant changes after upstream UIElement commit; inspect remaining documentation fixtures, then complete.",
+        "recordedUtc": "2026-10-29T10:02:20.4907449\u002B00:00",
+        "owner": "codex-cpm-dcfb91bf9b944bd0b478f66acb5b2bff"
       }
     },
     "operations": {
@@ -3574,6 +3582,13 @@
         "command": "checkpoint",
         "baseCommit": "6d755a6dc52b03a73d525111372a0a028174194b",
         "validUntilUtc": "2026-10-29T13:54:27.4598712\u002B00:00"
+      },
+      "301cf808b7254be49ca871812ae963da": {
+        "id": "central-package-management-consolidation",
+        "owner": "codex-cpm-dcfb91bf9b944bd0b478f66acb5b2bff",
+        "command": "checkpoint",
+        "baseCommit": "9824846854d4d5c8248e30efecb514ce1d989cfa",
+        "validUntilUtc": "2026-10-29T13:59:30.1601869\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -3689,6 +3704,14 @@
           "docs/compatibility-receipts/",
           "samples/ReactiveFrame/ReactiveFrame.csproj"
         ]
+      },
+      "lastCheckpoint": {
+        "commit": "6d755a6dc52b03a73d525111372a0a028174194b",
+        "summary": "Consolidated root versions; removed all nested package props and migrated plugin, sample, validation and documentation fixtures.",
+        "tests": "Windows and Ubuntu rc3: designer host build zero warnings/errors, migrated Stylus TUnit 21/21 each; SDK central TUnit 9/9 on Windows net10/net11 and Linux net10; three generator builds and stale-feed guards passed on both OS; root props inventory exactly one. Historical fixture receipts preserved as inert snapshots.",
+        "nextActions": "Finish clean Linux package feed; verify representative migrated consumer with matching feed and retest relevant changes after upstream UIElement commit; inspect remaining documentation fixtures, then complete.",
+        "recordedUtc": "2026-10-29T10:02:20.4907449\u002B00:00",
+        "owner": "codex-cpm-dcfb91bf9b944bd0b478f66acb5b2bff"
       }
     },
     {
