@@ -1,13 +1,10 @@
 {
   "version": 1,
   "nextReady": [
-    "allowdrop-content-inheritance-parity",
     "github-central-task-locking",
     "freezable-frozen-current-binding",
-    "framework-language-api-metadata",
     "textblock-inline-parent-publication",
     "dependency-property-recovery-publication",
-    "uielement-isvisible-parity",
     "deferred-resource-dictionary-parity",
     "deferrable-content-bridge",
     "xaml-writer-root-context",
@@ -149,6 +146,18 @@
           "tests/RPF.Presentation.Tests/BindingExpressionStatusContractTests.cs"
         ],
         "tokenHash": "FFA5CCD4BF8598CDBE696DE997F3EBB85812D6B23A66A9946C4F5A5F33AF0445"
+      },
+      "allowdrop-content-inheritance-parity": {
+        "owner": "codex-linux-drop-inherit-20261029",
+        "expiresUtc": "2026-10-29T15:34:49.0126035\u002B00:00",
+        "scopes": [
+          "src/RPF.PresentationCore/ContentElement.AllowDrop.cs",
+          "src/RPF.PresentationFramework/FrameworkElement.FocusVisual.cs",
+          "src/RPF.PresentationFramework/FrameworkContentElement.AllowDrop.cs",
+          "tests/RPF.Presentation.Tests/UIElementIsVisibleParityAllowDropTests.cs",
+          "tests/RPF.Presentation.Tests/ContentElementAllowDropParity"
+        ],
+        "tokenHash": "88886BA65CA75A4A95D7F32DD6BF75E446F121AE50A6D45FC63EB7DF6C47B4BD"
       }
     },
     "completed": {
@@ -3828,6 +3837,13 @@
         "command": "complete",
         "baseCommit": "2ff26de9caed2dfb636a3bb5dd193877b7651622",
         "validUntilUtc": "2026-10-29T15:18:19.5674897\u002B00:00"
+      },
+      "1df8fc01759d45ca8122bd9c515306dc": {
+        "id": "allowdrop-content-inheritance-parity",
+        "owner": "codex-linux-drop-inherit-20261029",
+        "command": "claim",
+        "baseCommit": "2e16b01e72225d396bc0f69b58299a60aa29ca37",
+        "validUntilUtc": "2026-10-29T15:34:49.0126035\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -3879,7 +3895,7 @@
     {
       "id": "allowdrop-content-inheritance-parity",
       "priority": 1,
-      "status": "ready",
+      "status": "in-progress",
       "title": "Match WPF AllowDrop content owner and framework inheritance",
       "source": "WPF ContentElement adds the UIElement dependency property as an owner; FrameworkElement and FrameworkContentElement override its metadata to inherit. The earlier Border noninheritance test needs correction.",
       "dependsOn": [],
@@ -3895,7 +3911,17 @@
         "Correct the earlier framework-element noninheritance assertion and test base owners, metadata, inherited values, local overrides, clearing and reparenting on Linux."
       ],
       "nextActions": "Validate source-backed AllowDrop dependency-property inheritance and record any type initialization or drag-and-drop delivery limitations.",
-      "claim": null
+      "claim": {
+        "owner": "codex-linux-drop-inherit-20261029",
+        "expiresUtc": "2026-10-29T15:34:49.0126035\u002B00:00",
+        "scopes": [
+          "src/RPF.PresentationCore/ContentElement.AllowDrop.cs",
+          "src/RPF.PresentationFramework/FrameworkElement.FocusVisual.cs",
+          "src/RPF.PresentationFramework/FrameworkContentElement.AllowDrop.cs",
+          "tests/RPF.Presentation.Tests/UIElementIsVisibleParityAllowDropTests.cs",
+          "tests/RPF.Presentation.Tests/ContentElementAllowDropParity"
+        ]
+      }
     },
     {
       "id": "fce-ambient-query-parity",
