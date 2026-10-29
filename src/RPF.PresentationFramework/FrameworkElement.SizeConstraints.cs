@@ -7,36 +7,48 @@ namespace System.Windows;
 public partial class FrameworkElement : RPF.Presentation.IVisualLayoutClipProvider
 {
     /// <summary>Identifies the minimum width property.</summary>
-    public static readonly DependencyProperty MinWidthProperty = DependencyProperty.Register(
-        nameof(MinWidth),
-        typeof(double),
-        typeof(FrameworkElement),
-        new FrameworkPropertyMetadata(0.0, FrameworkPropertyMetadataOptions.AffectsMeasure),
-        IsMinimumDimension);
+#nullable disable annotations
+    public static readonly DependencyProperty MinWidthProperty =
+#nullable restore annotations
+        DependencyProperty.Register(
+            nameof(MinWidth),
+            typeof(double),
+            typeof(FrameworkElement),
+            new FrameworkPropertyMetadata(0.0, FrameworkPropertyMetadataOptions.AffectsMeasure),
+            IsMinimumDimension);
 
     /// <summary>Identifies the minimum height property.</summary>
-    public static readonly DependencyProperty MinHeightProperty = DependencyProperty.Register(
-        nameof(MinHeight),
-        typeof(double),
-        typeof(FrameworkElement),
-        new FrameworkPropertyMetadata(0.0, FrameworkPropertyMetadataOptions.AffectsMeasure),
-        IsMinimumDimension);
+#nullable disable annotations
+    public static readonly DependencyProperty MinHeightProperty =
+#nullable restore annotations
+        DependencyProperty.Register(
+            nameof(MinHeight),
+            typeof(double),
+            typeof(FrameworkElement),
+            new FrameworkPropertyMetadata(0.0, FrameworkPropertyMetadataOptions.AffectsMeasure),
+            IsMinimumDimension);
 
     /// <summary>Identifies the maximum width property.</summary>
-    public static readonly DependencyProperty MaxWidthProperty = DependencyProperty.Register(
-        nameof(MaxWidth),
-        typeof(double),
-        typeof(FrameworkElement),
-        new FrameworkPropertyMetadata(double.PositiveInfinity, FrameworkPropertyMetadataOptions.AffectsMeasure),
-        IsMaximumDimension);
+#nullable disable annotations
+    public static readonly DependencyProperty MaxWidthProperty =
+#nullable restore annotations
+        DependencyProperty.Register(
+            nameof(MaxWidth),
+            typeof(double),
+            typeof(FrameworkElement),
+            new FrameworkPropertyMetadata(double.PositiveInfinity, FrameworkPropertyMetadataOptions.AffectsMeasure),
+            IsMaximumDimension);
 
     /// <summary>Identifies the maximum height property.</summary>
-    public static readonly DependencyProperty MaxHeightProperty = DependencyProperty.Register(
-        nameof(MaxHeight),
-        typeof(double),
-        typeof(FrameworkElement),
-        new FrameworkPropertyMetadata(double.PositiveInfinity, FrameworkPropertyMetadataOptions.AffectsMeasure),
-        IsMaximumDimension);
+#nullable disable annotations
+    public static readonly DependencyProperty MaxHeightProperty =
+#nullable restore annotations
+        DependencyProperty.Register(
+            nameof(MaxHeight),
+            typeof(double),
+            typeof(FrameworkElement),
+            new FrameworkPropertyMetadata(double.PositiveInfinity, FrameworkPropertyMetadataOptions.AffectsMeasure),
+            IsMaximumDimension);
 
     /// <summary>Retains content dimensions before clipping to the maximum and available space.</summary>
     private Size _unclippedDesiredSize;

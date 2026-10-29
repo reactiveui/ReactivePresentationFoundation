@@ -137,22 +137,6 @@ public partial class FrameworkElement
         failure?.Throw();
     }
 
-    /// <summary>Captures the actual loaded subtree without changing normal deferred lifetime state.</summary>
-    /// <param name="visual">The originally queued subtree.</param>
-    /// <param name="snapshot">The parent-first loaded element snapshot.</param>
-    private static void CapturePendingUnloadSnapshot(Visual visual, List<FrameworkElement> snapshot)
-    {
-        if (visual is FrameworkElement { _isLoaded: true } element)
-        {
-            snapshot.Add(element);
-        }
-
-        foreach (var child in visual.VisualChildren)
-        {
-            CapturePendingUnloadSnapshot(child, snapshot);
-        }
-    }
-
     /// <summary>Creates a callback that does not strongly root a closed window or detached subtree.</summary>
     /// <param name="target">The actual pending unload owner.</param>
     /// <param name="version">The specific pending unload revision.</param>
@@ -166,79 +150,6 @@ public partial class FrameworkElement
 
         element.CompletePendingUnloadShutdown(version);
     };
-
-    /// <summary>Attempts every independent unloaded node notification while preserving the first callback failure.</summary>
-    /// <param name="route">The actual parent-first route whose unloaded state is already committed.</param>
-    private static void RaiseUnloadRoute(List<FrameworkElement> route)
-    {
-        var failure = ReconcileLifetimeRoute(route, false);
-        foreach (var element in route)
-        {
-            try
-            {
-                element.RaiseEvent(new(UnloadedEvent) { Source = element });
-            }
-            catch (Exception exception)
-            {
-                failure ??= System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(exception);
-            }
-        }
-
-        failure?.Throw();
-    }
-
-    /// <summary>Attempts every internal owner reconciliation before any public callback while retaining its first error.</summary>
-    /// <param name="route">The actual committed parent-first route.</param>
-    /// <param name="loaded">The state committed by this route.</param>
-    /// <returns>The first internal failure, if any, without skipping independent peers.</returns>
-    private static System.Runtime.ExceptionServices.ExceptionDispatchInfo? ReconcileLifetimeRoute(List<FrameworkElement> route, bool loaded)
-    {
-        System.Runtime.ExceptionServices.ExceptionDispatchInfo? failure = null;
-        foreach (var element in route)
-        {
-            if (element._isLoaded != loaded)
-            {
-                continue;
-            }
-
-            try
-            {
-                element.OnPresentationLifetimeChanged();
-            }
-            catch (Exception exception)
-            {
-                failure ??= System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(exception);
-            }
-        }
-
-        return failure;
-    }
-
-    /// <summary>Preserves public loaded-event order and first-failure termination after all internal hooks have run.</summary>
-    /// <param name="route">The actual committed parent-first loaded route.</param>
-    private static void RaiseLoadedRoute(List<FrameworkElement> route)
-    {
-        var failure = ReconcileLifetimeRoute(route, true);
-        foreach (var element in route)
-        {
-            if (element.Dispatcher.HasShutdownStarted)
-            {
-                break;
-            }
-
-            try
-            {
-                element.RaiseEvent(new(LoadedEvent) { Source = element });
-            }
-            catch (Exception exception)
-            {
-                failure ??= System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(exception);
-                break;
-            }
-        }
-
-        failure?.Throw();
-    }
 
     /// <summary>Queues presentation changes after a visual parent changes.</summary>
     private void RefreshLoadedState()
@@ -310,7 +221,7 @@ public partial class FrameworkElement
         }
 
         var snapshot = new List<FrameworkElement>();
-        CapturePendingUnloadSnapshot(this, snapshot);
+        ComposedStatics.CapturePendingUnloadSnapshot(this, snapshot);
         _pendingUnload = Dispatcher.BeginInvoke(CompleteUnload, Threading.DispatcherPriority.Loaded);
         _pendingUnloadSnapshot = snapshot;
         _pendingUnloadVersion = unchecked(_pendingUnloadVersion + 1);
@@ -351,11 +262,11 @@ public partial class FrameworkElement
         CollectLifetimeRoute(this, loaded, route);
         if (!loaded)
         {
-            RaiseUnloadRoute(route);
+            ComposedStatics.RaiseUnloadRoute(route);
             return;
         }
 
-        RaiseLoadedRoute(route);
+        ComposedStatics.RaiseLoadedRoute(route);
     }
 
     /// <summary>Unloads the actual subtree without scheduling onto an owner dispatcher that is retiring.</summary>
@@ -381,7 +292,7 @@ public partial class FrameworkElement
             }
         }
 
-        RaiseUnloadRoute(route);
+        ComposedStatics.RaiseUnloadRoute(route);
     }
 
     /// <summary>Commits an uncanceled deferred unload before dispatcher queue cancellation loses its callbacks.</summary>

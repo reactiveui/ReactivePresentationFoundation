@@ -16,8 +16,10 @@ public partial class FrameworkElement : ISupportInitialize, IFrameworkInputEleme
     private EventHandler? _initializedHandlers;
 
     /// <summary>Occurs once when the first initialization boundary is committed.</summary>
+#nullable disable annotations
     [EditorBrowsable(EditorBrowsableState.Advanced)]
-    public event EventHandler? Initialized
+    public event EventHandler Initialized
+#nullable restore annotations
     {
         add
         {
@@ -99,13 +101,13 @@ public partial class FrameworkElement : ISupportInitialize, IFrameworkInputEleme
         }
 
         var route = new List<(FrameworkElement Element, Visual? Parent, ulong Version)>();
-        CollectInitializationRoute(visual, route);
+        ComposedStatics.CollectInitializationRoute(visual, route);
         Runtime.ExceptionServices.ExceptionDispatchInfo? failure = null;
         foreach (var entry in route)
         {
             if (entry.Element.ParentChangeVersion == entry.Version && ReferenceEquals(entry.Element.VisualParent, entry.Parent))
             {
-                CompleteInitializationPreservingFailure(entry.Element, ref failure);
+                ComposedStatics.CompleteInitializationPreservingFailure(entry.Element, ref failure);
             }
         }
 
@@ -140,7 +142,9 @@ public partial class FrameworkElement : ISupportInitialize, IFrameworkInputEleme
 
     /// <summary>Raises the ordinary initialized event after initialization state is committed.</summary>
     /// <param name="e">The initialization event data.</param>
+#nullable disable annotations
     protected virtual void OnInitialized(EventArgs e)
+#nullable restore annotations
     {
         VerifyAccess();
         ArgumentNullException.ThrowIfNull(e);
@@ -155,39 +159,6 @@ public partial class FrameworkElement : ISupportInitialize, IFrameworkInputEleme
         VerifyAccess();
         return string.Equals(propertyName, nameof(Resources), StringComparison.Ordinal) &&
             (Resources.Count != 0 || Resources.MergedDictionaries.Count != 0);
-    }
-
-    /// <summary>Captures a child-first route before any initialization callback can mutate its tree.</summary>
-    /// <param name="visual">The actual retained node.</param>
-    /// <param name="route">The child-first element and ownership snapshot.</param>
-    private static void CollectInitializationRoute(Visual visual, List<(FrameworkElement Element, Visual? Parent, ulong Version)> route)
-    {
-        foreach (var child in visual.VisualChildren)
-        {
-            CollectInitializationRoute(child, route);
-        }
-
-        if (visual is not FrameworkElement { _isInitialized: false } element)
-        {
-            return;
-        }
-
-        route.Add((element, element.VisualParent, element.ParentChangeVersion));
-    }
-
-    /// <summary>Attempts an independent snapshot node without allocating an Action for error capture.</summary>
-    /// <param name="element">The actual eligible node.</param>
-    /// <param name="failure">The first original failure.</param>
-    private static void CompleteInitializationPreservingFailure(FrameworkElement element, ref Runtime.ExceptionServices.ExceptionDispatchInfo? failure)
-    {
-        try
-        {
-            element.CompleteInitialization();
-        }
-        catch (Exception exception)
-        {
-            failure ??= Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(exception);
-        }
     }
 
     /// <summary>Commits one element before its ordinary virtual hook and multicast callback.</summary>

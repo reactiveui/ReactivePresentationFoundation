@@ -27,40 +27,70 @@ public sealed class FrameworkLanguageApiParityTests
         var getter = property.GetMethod ?? throw new InvalidOperationException("The language property must have a getter.");
         var setter = property.SetMethod ?? throw new InvalidOperationException("The language property must have a setter.");
         var languageAttribute = owner.GetCustomAttribute<XmlLangPropertyAttribute>(inherit: false);
+        var initializationAttribute = owner.GetCustomAttribute<UsableDuringInitializationAttribute>(inherit: false);
         var nullability = new NullabilityInfoContext();
         var propertyNullability = nullability.Create(property);
         await Assert.That(property.DeclaringType).IsEqualTo(owner);
         await Assert.That(property.PropertyType).IsEqualTo(typeof(XmlLanguage));
-        await Assert.That(getter.IsPublic && setter.IsPublic).IsTrue();
-        await Assert.That(getter.IsVirtual || setter.IsVirtual
-            || getter.IsStatic || setter.IsStatic).IsFalse();
+        await Assert.That(property.Attributes).IsEqualTo(PropertyAttributes.None);
         await Assert.That(property.GetIndexParameters().Length).IsEqualTo(0);
+        await Assert.That(property.GetRequiredCustomModifiers().Length).IsEqualTo(0);
+        await Assert.That(property.GetOptionalCustomModifiers().Length).IsEqualTo(0);
         await Assert.That(field.DeclaringType).IsEqualTo(owner);
         await Assert.That(field.FieldType).IsEqualTo(typeof(DependencyProperty));
-        await Assert.That(field.IsPublic && field.IsStatic && field.IsInitOnly).IsTrue();
+        await Assert.That(field.Attributes).IsEqualTo(FieldAttributes.Public | FieldAttributes.Static | FieldAttributes.InitOnly);
+        await Assert.That(field.GetRequiredCustomModifiers().Length).IsEqualTo(0);
+        await Assert.That(field.GetOptionalCustomModifiers().Length).IsEqualTo(0);
         await Assert.That(languageAttribute!.Name).IsEqualTo(LanguagePropertyName);
+        await Assert.That(initializationAttribute!.Usable).IsTrue();
         await Assert.That(owner.GetCustomAttributes(typeof(XmlLangPropertyAttribute), inherit: false).Length).IsEqualTo(1);
         await Assert.That(propertyNullability.ReadState).IsEqualTo(NullabilityState.Unknown);
         await Assert.That(propertyNullability.WriteState).IsEqualTo(NullabilityState.Unknown);
         await Assert.That(nullability.Create(field).ReadState).IsEqualTo(NullabilityState.Unknown);
+        await Assert.That(nullability.Create(field).WriteState).IsEqualTo(NullabilityState.Unknown);
+        await VerifyLanguageAccessor(getter, typeof(XmlLanguage), 0);
+        await VerifyLanguageAccessor(setter, typeof(void), 1);
+        await VerifyLanguageValueParameter(setter.GetParameters()[0]);
+        await Assert.That(nullability.Create(getter.ReturnParameter).ReadState).IsEqualTo(NullabilityState.Unknown);
+        await Assert.That(nullability.Create(getter.ReturnParameter).WriteState).IsEqualTo(NullabilityState.Unknown);
     }
 
-    /// <summary>The content owner matches native absence of raw compiler nullable metadata on language members.</summary>
+    /// <summary>Both owners match native absence of raw compiler nullable metadata on their types and language members.</summary>
+    /// <param name="owner">The framework type declaring the contract.</param>
     /// <returns>The assertions.</returns>
     [Test]
-    public async Task ContentOwnerLanguageMembersHaveNoRawNullableAttributes()
+    [Arguments(typeof(FrameworkElement))]
+    [Arguments(typeof(FrameworkContentElement))]
+    public async Task OwnersAndLanguageMembersHaveNoRawNullableAttributes(Type owner)
     {
-        var owner = typeof(FrameworkContentElement);
         var property = owner.GetProperty(LanguagePropertyName, BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly)!;
         var field = owner.GetField("LanguageProperty", BindingFlags.Public | BindingFlags.Static | BindingFlags.DeclaredOnly)!;
         var getter = property.GetMethod ?? throw new InvalidOperationException("The language property must have a getter.");
         var setter = property.SetMethod ?? throw new InvalidOperationException("The language property must have a setter.");
+        await Assert.That(HasNullableAttributes(owner.GetCustomAttributesData())).IsFalse();
         await Assert.That(HasNullableAttributes(property.GetCustomAttributesData())).IsFalse();
         await Assert.That(HasNullableAttributes(field.GetCustomAttributesData())).IsFalse();
         await Assert.That(HasNullableAttributes(getter.GetCustomAttributesData())).IsFalse();
         await Assert.That(HasNullableAttributes(setter.GetCustomAttributesData())).IsFalse();
         await Assert.That(HasNullableAttributes(getter.ReturnParameter.GetCustomAttributesData())).IsFalse();
+        await Assert.That(HasNullableAttributes(setter.ReturnParameter.GetCustomAttributesData())).IsFalse();
         await Assert.That(HasNullableAttributes(setter.GetParameters()[0].GetCustomAttributesData())).IsFalse();
+    }
+
+    /// <summary>Generated lifetime events retain the native oblivious handler contract.</summary>
+    /// <param name="eventName">The declared framework event.</param>
+    /// <returns>The assertions.</returns>
+    [Test]
+    [Arguments(nameof(FrameworkElement.Loaded))]
+    [Arguments(nameof(FrameworkElement.Unloaded))]
+    public async Task GeneratedLifetimeEventsHaveNativeEffectiveNullability(string eventName)
+    {
+        var lifetimeEvent = typeof(FrameworkElement).GetEvent(eventName, BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly)!;
+        var nullability = new NullabilityInfoContext();
+        var eventNullability = nullability.Create(lifetimeEvent);
+        await Assert.That(lifetimeEvent.EventHandlerType).IsEqualTo(typeof(RoutedEventHandler));
+        await Assert.That(eventNullability.ReadState).IsEqualTo(NullabilityState.Unknown);
+        await Assert.That(eventNullability.WriteState).IsEqualTo(NullabilityState.Unknown);
     }
 
     /// <summary>The content owner retains the same writable dependency-property identity and native metadata.</summary>
@@ -218,6 +248,43 @@ public sealed class FrameworkLanguageApiParityTests
         {
             ((FrameworkContentElement)target).Language = language;
         }
+    }
+
+    /// <summary>Checks the exact native accessor shape, including its return metadata.</summary>
+    /// <param name="accessor">The declared language accessor.</param>
+    /// <param name="returnType">The native return type.</param>
+    /// <param name="parameterCount">The native parameter count.</param>
+    /// <returns>The assertions.</returns>
+    private static async Task VerifyLanguageAccessor(
+        MethodInfo accessor,
+        Type returnType,
+        int parameterCount)
+    {
+        const MethodAttributes Attributes = MethodAttributes.Public | MethodAttributes.HideBySig | MethodAttributes.SpecialName;
+        await Assert.That(accessor.Attributes).IsEqualTo(Attributes);
+        await Assert.That(accessor.GetMethodImplementationFlags()).IsEqualTo(MethodImplAttributes.IL);
+        await Assert.That(accessor.CallingConvention).IsEqualTo(CallingConventions.Standard | CallingConventions.HasThis);
+        await Assert.That(accessor.ReturnType).IsEqualTo(returnType);
+        await Assert.That(accessor.GetParameters().Length).IsEqualTo(parameterCount);
+        await Assert.That(accessor.ReturnParameter.Attributes).IsEqualTo(ParameterAttributes.None);
+        await Assert.That(accessor.ReturnParameter.GetRequiredCustomModifiers().Length).IsEqualTo(0);
+        await Assert.That(accessor.ReturnParameter.GetOptionalCustomModifiers().Length).IsEqualTo(0);
+    }
+
+    /// <summary>Checks the native setter value parameter shape and effective oblivious nullability.</summary>
+    /// <param name="parameter">The declared setter value parameter.</param>
+    /// <returns>The assertions.</returns>
+    private static async Task VerifyLanguageValueParameter(ParameterInfo parameter)
+    {
+        var nullability = new NullabilityInfoContext().Create(parameter);
+        await Assert.That(parameter.Name).IsEqualTo("value");
+        await Assert.That(parameter.ParameterType).IsEqualTo(typeof(XmlLanguage));
+        await Assert.That(parameter.Attributes).IsEqualTo(ParameterAttributes.None);
+        await Assert.That(parameter.HasDefaultValue).IsFalse();
+        await Assert.That(parameter.GetRequiredCustomModifiers().Length).IsEqualTo(0);
+        await Assert.That(parameter.GetOptionalCustomModifiers().Length).IsEqualTo(0);
+        await Assert.That(nullability.ReadState).IsEqualTo(NullabilityState.Unknown);
+        await Assert.That(nullability.WriteState).IsEqualTo(NullabilityState.Unknown);
     }
 
     /// <summary>Detects raw compiler nullable metadata on a member or parameter.</summary>

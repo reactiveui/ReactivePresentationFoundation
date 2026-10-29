@@ -93,12 +93,27 @@ foreach (var item in schema.RootElement.GetProperty("classes").EnumerateArray())
     }
 
     _ = output.Append("partial class ").Append(item.GetProperty("name").GetString()).Append("\n    {\n");
+    var isFrameworkElement = item.GetProperty(NamespacePropertyName).GetString() == "System.Windows"
+        && item.GetProperty("name").GetString() == "FrameworkElement";
     foreach (var routedEvent in item.GetProperty("events").EnumerateArray())
     {
         var name = routedEvent.GetProperty("name").GetString();
         var field = routedEvent.GetProperty("field").GetString();
-        _ = output.Append("        /// <summary>Occurs when the ").Append(name).Append(" routed event reaches this element.</summary>\n        public event ")
-            .Append(routedEvent.GetProperty("delegate").GetString()).Append(' ').Append(name).Append("\n        {\n            add => AddTypedHandler(")
+        var oblivious = isFrameworkElement && (name is "Loaded" or "Unloaded");
+        _ = output.Append("        /// <summary>Occurs when the ").Append(name).Append(" routed event reaches this element.</summary>\n");
+        if (oblivious)
+        {
+            // Native WPF exposes these event signatures without nullable annotations.
+            _ = output.Append("#nullable disable annotations\n");
+        }
+
+        _ = output.Append("        public event ").Append(routedEvent.GetProperty("delegate").GetString()).Append(' ').Append(name).Append('\n');
+        if (oblivious)
+        {
+            _ = output.Append("#nullable enable annotations\n");
+        }
+
+        _ = output.Append("        {\n            add => AddTypedHandler(")
             .Append(field).Append(", value, static (handler, sender, e) => handler(sender, (").Append(routedEvent.GetProperty("eventArguments").GetString())
             .Append(")e));\n            remove => RemoveTypedHandler(").Append(field).Append(", value);\n        }\n");
     }

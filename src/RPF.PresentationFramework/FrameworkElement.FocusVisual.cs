@@ -23,7 +23,10 @@ public partial class FrameworkElement : RPF.Presentation.IFocusVisualProvider
         new FrameworkPropertyMetadata(DefaultFocusVisualStyle, static (owner, _) => ((FrameworkElement)owner).InvalidateVisual()));
 
     /// <summary>Gets or sets the style used by a separate keyboard focus cue.</summary>
-    public Style? FocusVisualStyle { get => GetValue(FocusVisualStyleProperty) as Style; set => SetValue(FocusVisualStyleProperty, value); }
+#nullable disable annotations
+    public Style FocusVisualStyle
+#nullable restore annotations
+    { get => GetValue(FocusVisualStyleProperty) as Style; set => SetValue(FocusVisualStyleProperty, value); }
 
     /// <summary>Resolves the explicit cue or the theme-wide system resource requested by the default marker.</summary>
     /// <returns>The style to apply to the cue, or null when cues are explicitly suppressed.</returns>

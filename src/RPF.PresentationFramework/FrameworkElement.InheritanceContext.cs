@@ -2,8 +2,6 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 // Portions adapted from .NET WPF, licensed to the .NET Foundation under the MIT license.
-using System.Windows.Media.Media3D;
-
 namespace System.Windows;
 
 /// <summary>Composes sparse VisualBrush and BitmapCacheBrush inheritance context with framework ancestry.</summary>
@@ -63,7 +61,7 @@ public partial class FrameworkElement
                     return logical;
                 }
 
-                parent = GetVisualOrUiParent(element);
+                parent = ComposedStatics.GetVisualOrUiParent(element);
                 break;
             }
 
@@ -74,12 +72,12 @@ public partial class FrameworkElement
                     return logicalContent;
                 }
 
-                parent = FindContainingFrameworkElement(ContentOperations.GetParent(content));
+                parent = ComposedStatics.FindContainingFrameworkElement(ContentOperations.GetParent(content));
                 break;
             }
 
             default:
-                return FindContainingFrameworkElement(value);
+                return ComposedStatics.FindContainingFrameworkElement(value);
         }
 
         if (parent is not null)
@@ -114,12 +112,12 @@ public partial class FrameworkElement
         }
 
         var previous = state.Mentor;
-        SetMentorSubscription(previous, state, false);
+        ComposedStatics.SetMentorSubscription(previous, state, false);
         state.Mentor = mentor;
         if (mentor is not null)
         {
             EnsureMentorCallbacks(state);
-            SetMentorSubscription(mentor, state, true);
+            ComposedStatics.SetMentorSubscription(mentor, state, true);
         }
 
         _ = AdvanceContextVersion();
@@ -156,7 +154,7 @@ public partial class FrameworkElement
     {
         base.AddInheritanceContext(context, property);
         CompleteInitialization();
-        if (!IsVisualInheritanceProperty(property) || GetFrameworkParent(this) is not null || HasEffectiveContextAncestor(context))
+        if (!ComposedStatics.IsVisualInheritanceProperty(property) || GetFrameworkParent(this) is not null || HasEffectiveContextAncestor(context))
         {
             return;
         }
@@ -185,90 +183,6 @@ public partial class FrameworkElement
 
         base.RemoveInheritanceContext(context, property);
     }
-
-    /// <summary>Connects value and direct lifetime listeners without adding actual tree membership.</summary>
-    /// <param name="mentor">The framework source.</param>
-    /// <param name="state">The sparse listener state.</param>
-    /// <param name="connect">Whether to add or remove the listeners.</param>
-    private static void SetMentorSubscription(DependencyObject? mentor, VisualInheritanceState state, bool connect)
-    {
-        if (mentor is FrameworkElement element)
-        {
-            if (connect)
-            {
-                element.InheritedMentorValueChanged += state.ValueChanged;
-                element.InheritedMentorResourcesChanged += state.ResourcesChanged;
-                element.Loaded += state.LifetimeChanged;
-                element.Unloaded += state.LifetimeChanged;
-            }
-            else
-            {
-                element.InheritedMentorValueChanged -= state.ValueChanged;
-                element.InheritedMentorResourcesChanged -= state.ResourcesChanged;
-                element.Loaded -= state.LifetimeChanged;
-                element.Unloaded -= state.LifetimeChanged;
-            }
-        }
-        else if (mentor is FrameworkContentElement content)
-        {
-            if (connect)
-            {
-                content.InheritedMentorValueChanged += state.ValueChanged;
-            }
-            else
-            {
-                content.InheritedMentorValueChanged -= state.ValueChanged;
-            }
-        }
-    }
-
-    /// <summary>Resolves visual containment before calling the UI parent override once.</summary>
-    /// <param name="element">The framework element without logical ownership.</param>
-    /// <returns>The visual or valid UI framework parent, or null.</returns>
-    private static DependencyObject? GetVisualOrUiParent(FrameworkElement element)
-    {
-        if (FindContainingFrameworkElement(VisualTreeHelper.GetParent(element)) is { } parent)
-        {
-            return parent;
-        }
-
-        var candidate = element.GetUIParentCore();
-        return candidate is FrameworkElement or FrameworkContentElement ? candidate : null;
-    }
-
-    /// <summary>Skips core tree nodes until reaching the nearest framework object.</summary>
-    /// <param name="value">The first core node to inspect.</param>
-    /// <returns>The containing framework object, or null.</returns>
-    private static DependencyObject? FindContainingFrameworkElement(DependencyObject? value)
-    {
-        while (value is not null && value is not FrameworkElement and not FrameworkContentElement)
-        {
-            value = value switch
-            {
-                Visual or Visual3D => VisualTreeHelper.GetParent(value),
-                ContentElement content => ContentOperations.GetParent(content),
-                _ => null,
-            };
-        }
-
-        return value;
-    }
-
-    /// <summary>Recognizes the two native visual content links that can mentor a framework element.</summary>
-    /// <param name="property">The owning property.</param>
-    /// <returns>Whether this offer uses a native visual inheritance link.</returns>
-    private static bool IsVisualInheritanceProperty(DependencyProperty? property) => property == VisualBrush.VisualProperty || property == BitmapCacheBrush.TargetProperty;
-
-    /// <summary>Reads the native effective-parent route used only for cycle rejection.</summary>
-    /// <param name="value">The current context node.</param>
-    /// <returns>Its visual/content parent, falling back to its own inheritance context.</returns>
-    private static DependencyObject? GetEffectiveContextParent(DependencyObject value) => value switch
-    {
-        Visual or Visual3D => VisualTreeHelper.GetParent(value) ?? value.InheritanceContext,
-        FrameworkContentElement content => content.Parent ?? value.InheritanceContext,
-        ContentElement content => ContentOperations.GetParent(content) ?? value.InheritanceContext,
-        _ => value.InheritanceContext,
-    };
 
     /// <summary>Installs weak listeners only when this visual first acquires a framework mentor.</summary>
     /// <param name="state">The accepted visual context state.</param>
@@ -344,7 +258,7 @@ public partial class FrameworkElement
     private bool HasEffectiveContextAncestor(DependencyObject context)
     {
         HashSet<DependencyObject> visited = [with(comparer: ReferenceEqualityComparer.Instance)];
-        for (DependencyObject? current = context; current is not null && visited.Add(current); current = GetEffectiveContextParent(current))
+        for (DependencyObject? current = context; current is not null && visited.Add(current); current = ComposedStatics.GetEffectiveContextParent(current))
         {
             if (ReferenceEquals(current, this))
             {

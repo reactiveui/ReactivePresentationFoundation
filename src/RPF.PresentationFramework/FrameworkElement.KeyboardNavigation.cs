@@ -7,13 +7,17 @@ namespace System.Windows;
 public partial class FrameworkElement
 {
     /// <inheritdoc/>
+#nullable disable annotations
     public sealed override bool MoveFocus(TraversalRequest request)
+#nullable restore annotations
     {
         ArgumentNullException.ThrowIfNull(request);
         return KeyboardNavigation.Navigate(this, request);
     }
 
     /// <inheritdoc/>
-    public sealed override DependencyObject? PredictFocus(FocusNavigationDirection direction) =>
-        KeyboardNavigation.Predict(this, direction);
+#nullable disable annotations
+    public sealed override DependencyObject PredictFocus(FocusNavigationDirection direction)
+#nullable restore annotations
+        => KeyboardNavigation.Predict(this, direction);
 }

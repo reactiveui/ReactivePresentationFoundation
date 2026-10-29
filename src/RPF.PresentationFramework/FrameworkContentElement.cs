@@ -5,6 +5,7 @@ namespace System.Windows;
 
 /// <summary>Provides named, parented nonvisual framework content.</summary>
 [Markup.RuntimeNameProperty(nameof(Name))]
+[Markup.UsableDuringInitialization(true)]
 [Markup.XmlLangProperty(nameof(Language))]
 public partial class FrameworkContentElement : ContentElement, IParentContext
 {

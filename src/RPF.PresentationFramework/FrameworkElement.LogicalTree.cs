@@ -21,7 +21,9 @@ public partial class FrameworkElement : IParentContext, IVisualParentContext
     private LogicalOwnershipState? _logicalOwnership;
 
     /// <summary>Gets this element's actual logical parent.</summary>
-    public DependencyObject? Parent
+#nullable disable annotations
+    public DependencyObject Parent
+#nullable restore annotations
     {
         get
         {
@@ -40,7 +42,9 @@ public partial class FrameworkElement : IParentContext, IVisualParentContext
     internal override DependencyObject? ValueSourceInheritanceParent => GetInheritanceParent();
 
     /// <summary>Gets the logical children supplied by a derived content model.</summary>
-    protected internal virtual IEnumerator? LogicalChildren
+#nullable disable annotations
+    protected internal virtual IEnumerator LogicalChildren
+#nullable restore annotations
     {
         get
         {
@@ -126,11 +130,16 @@ public partial class FrameworkElement : IParentContext, IVisualParentContext
 
     /// <summary>Establishes the parent of a child stored by the derived content model.</summary>
     /// <param name="child">The logical content, including nonvisual objects.</param>
-    protected internal void AddLogicalChild(object? child) => AddLogicalChildCore(child, null);
+#nullable disable annotations
+    protected internal void AddLogicalChild(object child)
+#nullable restore annotations
+        => AddLogicalChildCore(child, null);
 
     /// <summary>Clears this owner's parent pointer after derived storage removes the child.</summary>
     /// <param name="child">The logical content removed from the content model.</param>
-    protected internal void RemoveLogicalChild(object? child)
+#nullable disable annotations
+    protected internal void RemoveLogicalChild(object child)
+#nullable restore annotations
     {
         if (child is null)
         {
@@ -139,7 +148,7 @@ public partial class FrameworkElement : IParentContext, IVisualParentContext
 
         VerifyAccess();
         (child as DependencyObject)?.VerifyAccess();
-        if (ReferenceEquals(GetLogicalParent(child), this))
+        if (ReferenceEquals(ComposedStatics.GetLogicalParent(child), this))
         {
             if (child is FrameworkElement element)
             {
@@ -161,22 +170,6 @@ public partial class FrameworkElement : IParentContext, IVisualParentContext
 
         state.HasLogicalChildren = hasChildren;
     }
-
-    /// <summary>Reads framework logical parent storage without inventing parents for data objects.</summary>
-    /// <param name="child">The stored logical object.</param>
-    /// <returns>The actual framework parent, or null for ordinary data content.</returns>
-    private static DependencyObject? GetLogicalParent(object child) => child switch
-    {
-        FrameworkElement element => element.Parent,
-        FrameworkContentElement content => content.Parent,
-        _ => null,
-    };
-
-    /// <summary>Recognizes properties already included in every attachment context.</summary>
-    /// <param name="property">The inherited property.</param>
-    /// <returns>Whether the identity was already refreshed.</returns>
-    private static bool IsCommonContextProperty(DependencyProperty property) => ReferenceEquals(property, DataContextProperty) ||
-        ReferenceEquals(property, Controls.Control.ForegroundProperty) || ReferenceEquals(property, Controls.Control.FontSizeProperty);
 
     /// <summary>Gets the actual logical context independently of visual fallback ancestry.</summary>
     DependencyObject? IParentContext.LogicalParentContext => Parent;
@@ -274,7 +267,7 @@ public partial class FrameworkElement : IParentContext, IVisualParentContext
     /// <returns>Whether the child requires attachment to this owner.</returns>
     private bool ValidateLogicalChildParent(object child)
     {
-        var previous = GetLogicalParent(child);
+        var previous = ComposedStatics.GetLogicalParent(child);
         if (ReferenceEquals(previous, this))
         {
             CompleteLogicalChildInitialization(child);
@@ -429,7 +422,7 @@ public partial class FrameworkElement : IParentContext, IVisualParentContext
     {
         foreach (var property in properties)
         {
-            if (!IsCommonContextProperty(property))
+            if (!ComposedStatics.IsCommonContextProperty(property))
             {
                 RefreshContextProperty(property, logicalVersion, visualVersion, ref failure);
             }
@@ -437,7 +430,7 @@ public partial class FrameworkElement : IParentContext, IVisualParentContext
 
         foreach (var property in parentProperties)
         {
-            if (!IsCommonContextProperty(property) && Array.IndexOf(properties, property) < 0)
+            if (!ComposedStatics.IsCommonContextProperty(property) && Array.IndexOf(properties, property) < 0)
             {
                 RefreshContextProperty(property, logicalVersion, visualVersion, ref failure);
             }
@@ -720,7 +713,7 @@ public partial class FrameworkElement : IParentContext, IVisualParentContext
             DependencyObject? ancestor = node;
             while (ancestor is not null && !ReferenceEquals(ancestor, _root))
             {
-                var logical = GetLogicalParent(ancestor);
+                var logical = ComposedStatics.GetLogicalParent(ancestor);
                 if (ancestor is FrameworkElement element && element.VisualParent is { } visual)
                 {
                     if (logical is not null && !ReferenceEquals(visual, logical))

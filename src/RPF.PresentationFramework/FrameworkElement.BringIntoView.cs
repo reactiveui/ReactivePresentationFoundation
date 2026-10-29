@@ -7,16 +7,21 @@ namespace System.Windows;
 public partial class FrameworkElement
 {
     /// <summary>Identifies the bubbling request to reveal a descendant.</summary>
-    public static readonly RoutedEvent RequestBringIntoViewEvent = EventManager.RegisterRoutedEvent(
-        nameof(RequestBringIntoView),
-        RoutingStrategy.Bubble,
-        typeof(RequestBringIntoViewEventHandler),
-        typeof(FrameworkElement));
+#nullable disable annotations
+    public static readonly RoutedEvent RequestBringIntoViewEvent =
+#nullable restore annotations
+        EventManager.RegisterRoutedEvent(
+            nameof(RequestBringIntoView),
+            RoutingStrategy.Bubble,
+            typeof(RequestBringIntoViewEventHandler),
+            typeof(FrameworkElement));
 
     /// <summary>Occurs when this element requests that its visual region become visible.</summary>
     [global::System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "RCS1159", Justification = "Pinned WPF metadata requires the canonical RequestBringIntoViewEventHandler delegate identity.")]
     [global::System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "SST2304", Justification = "Pinned WPF metadata requires the canonical RequestBringIntoViewEventHandler delegate identity.")]
+#nullable disable annotations
     public event RequestBringIntoViewEventHandler RequestBringIntoView
+#nullable restore annotations
     {
         add => AddHandler(RequestBringIntoViewEvent, value);
         remove => RemoveHandler(RequestBringIntoViewEvent, value);

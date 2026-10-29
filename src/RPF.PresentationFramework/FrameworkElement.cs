@@ -5,65 +5,93 @@ namespace System.Windows;
 
 /// <summary>Provides framework element behavior.</summary>
 [Markup.RuntimeNameProperty(nameof(Name))]
+[Markup.UsableDuringInitialization(true)]
 [Markup.XmlLangProperty(nameof(Language))]
 public partial class FrameworkElement : UIElement
 {
     /// <summary>Identifies the explanatory content property.</summary>
-    public static readonly DependencyProperty ToolTipProperty = Controls.ToolTipService.ToolTipProperty.AddOwner(typeof(FrameworkElement));
+#nullable disable annotations
+    public static readonly DependencyProperty ToolTipProperty =
+#nullable restore annotations
+        Controls.ToolTipService.ToolTipProperty.AddOwner(typeof(FrameworkElement));
 
     /// <summary>Stores the data context property.</summary>
-    public static readonly DependencyProperty DataContextProperty = DependencyProperty.Register(
-        nameof(DataContext),
-        typeof(object),
-        typeof(FrameworkElement),
-        new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.Inherits));
+#nullable disable annotations
+    public static readonly DependencyProperty DataContextProperty =
+#nullable restore annotations
+        DependencyProperty.Register(
+            nameof(DataContext),
+            typeof(object),
+            typeof(FrameworkElement),
+            new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.Inherits));
 
     /// <summary>Identifies the binding group inherited by this element and its descendants.</summary>
-    public static readonly DependencyProperty BindingGroupProperty = DependencyProperty.Register(
-        nameof(BindingGroup),
-        typeof(Data.BindingGroup),
-        typeof(FrameworkElement),
-        new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.Inherits, OnBindingGroupChanged));
+#nullable disable annotations
+    public static readonly DependencyProperty BindingGroupProperty =
+#nullable restore annotations
+        DependencyProperty.Register(
+            nameof(BindingGroup),
+            typeof(Data.BindingGroup),
+            typeof(FrameworkElement),
+            new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.Inherits, OnBindingGroupChanged));
 
     /// <summary>Identifies the style property.</summary>
-    public static readonly DependencyProperty StyleProperty = DependencyProperty.Register(nameof(Style), typeof(Style), typeof(FrameworkElement));
+#nullable disable annotations
+    public static readonly DependencyProperty StyleProperty =
+#nullable restore annotations
+        DependencyProperty.Register(nameof(Style), typeof(Style), typeof(FrameworkElement));
 
     /// <summary>Identifies the margin property.</summary>
-    public static readonly DependencyProperty MarginProperty = DependencyProperty.Register(
-        nameof(Margin),
-        typeof(Thickness),
-        typeof(FrameworkElement),
-        new FrameworkPropertyMetadata(default(Thickness), FrameworkPropertyMetadataOptions.AffectsMeasure));
+#nullable disable annotations
+    public static readonly DependencyProperty MarginProperty =
+#nullable restore annotations
+        DependencyProperty.Register(
+            nameof(Margin),
+            typeof(Thickness),
+            typeof(FrameworkElement),
+            new FrameworkPropertyMetadata(default(Thickness), FrameworkPropertyMetadataOptions.AffectsMeasure));
 
     /// <summary>Identifies the width property.</summary>
-    public static readonly DependencyProperty WidthProperty = DependencyProperty.Register(
-        nameof(Width),
-        typeof(double),
-        typeof(FrameworkElement),
-        new FrameworkPropertyMetadata(double.NaN, FrameworkPropertyMetadataOptions.AffectsMeasure),
-        IsExplicitDimension);
+#nullable disable annotations
+    public static readonly DependencyProperty WidthProperty =
+#nullable restore annotations
+        DependencyProperty.Register(
+            nameof(Width),
+            typeof(double),
+            typeof(FrameworkElement),
+            new FrameworkPropertyMetadata(double.NaN, FrameworkPropertyMetadataOptions.AffectsMeasure),
+            IsExplicitDimension);
 
     /// <summary>Identifies the height property.</summary>
-    public static readonly DependencyProperty HeightProperty = DependencyProperty.Register(
-        nameof(Height),
-        typeof(double),
-        typeof(FrameworkElement),
-        new FrameworkPropertyMetadata(double.NaN, FrameworkPropertyMetadataOptions.AffectsMeasure),
-        IsExplicitDimension);
+#nullable disable annotations
+    public static readonly DependencyProperty HeightProperty =
+#nullable restore annotations
+        DependencyProperty.Register(
+            nameof(Height),
+            typeof(double),
+            typeof(FrameworkElement),
+            new FrameworkPropertyMetadata(double.NaN, FrameworkPropertyMetadataOptions.AffectsMeasure),
+            IsExplicitDimension);
 
     /// <summary>Identifies the horizontal alignment property.</summary>
-    public static readonly DependencyProperty HorizontalAlignmentProperty = DependencyProperty.Register(
-        nameof(HorizontalAlignment),
-        typeof(HorizontalAlignment),
-        typeof(FrameworkElement),
-        new FrameworkPropertyMetadata(HorizontalAlignment.Stretch, FrameworkPropertyMetadataOptions.AffectsArrange));
+#nullable disable annotations
+    public static readonly DependencyProperty HorizontalAlignmentProperty =
+#nullable restore annotations
+        DependencyProperty.Register(
+            nameof(HorizontalAlignment),
+            typeof(HorizontalAlignment),
+            typeof(FrameworkElement),
+            new FrameworkPropertyMetadata(HorizontalAlignment.Stretch, FrameworkPropertyMetadataOptions.AffectsArrange));
 
     /// <summary>Identifies the vertical alignment property.</summary>
-    public static readonly DependencyProperty VerticalAlignmentProperty = DependencyProperty.Register(
-        nameof(VerticalAlignment),
-        typeof(VerticalAlignment),
-        typeof(FrameworkElement),
-        new FrameworkPropertyMetadata(VerticalAlignment.Stretch, FrameworkPropertyMetadataOptions.AffectsArrange));
+#nullable disable annotations
+    public static readonly DependencyProperty VerticalAlignmentProperty =
+#nullable restore annotations
+        DependencyProperty.Register(
+            nameof(VerticalAlignment),
+            typeof(VerticalAlignment),
+            typeof(FrameworkElement),
+            new FrameworkPropertyMetadata(VerticalAlignment.Stretch, FrameworkPropertyMetadataOptions.AffectsArrange));
 
     /// <summary>Stores the bindings.</summary>
     private readonly Dictionary<object, Data.BindingExpressionBase?> _bindings = [];
@@ -158,10 +186,16 @@ public partial class FrameworkElement : UIElement
     }
 
     /// <summary>Gets or sets explanatory content shown when the pointer rests over this element.</summary>
-    public object? ToolTip { get => GetValue(ToolTipProperty); set => SetValue(ToolTipProperty, value); }
+#nullable disable annotations
+    public object ToolTip
+#nullable restore annotations
+    { get => GetValue(ToolTipProperty); set => SetValue(ToolTipProperty, value); }
 
     /// <summary>Gets or sets the name.</summary>
-    public string Name { get => (string)GetValue(NameProperty)!; set => SetValue(NameProperty, value); }
+#nullable disable annotations
+    public string Name
+#nullable restore annotations
+    { get => (string)GetValue(NameProperty)!; set => SetValue(NameProperty, value); }
 
     /// <summary>Gets or sets the margin.</summary>
     public Thickness Margin { get => (Thickness)GetValue(MarginProperty)!; set => SetValue(MarginProperty, value); }
@@ -185,14 +219,18 @@ public partial class FrameworkElement : UIElement
     public VerticalAlignment VerticalAlignment { get => (VerticalAlignment)GetValue(VerticalAlignmentProperty)!; set => SetValue(VerticalAlignmentProperty, value); }
 
     /// <summary>Gets or sets the explicit style.</summary>
-    public Style? Style
+#nullable disable annotations
+    public Style Style
+#nullable restore annotations
     {
         get => HasLocalValue(StyleProperty) ? GetValue(StyleProperty) as Style : ReadResourceLookupStyle();
         set => SetValue(StyleProperty, value);
     }
 
     /// <summary>Gets or sets the data context.</summary>
-    public object? DataContext
+#nullable disable annotations
+    public object DataContext
+#nullable restore annotations
     {
         get => GetValue(DataContextProperty);
         set
@@ -209,7 +247,9 @@ public partial class FrameworkElement : UIElement
     }
 
     /// <summary>Gets or sets the transactional binding group inherited by this element's descendants.</summary>
-    public Data.BindingGroup? BindingGroup
+#nullable disable annotations
+    public Data.BindingGroup BindingGroup
+#nullable restore annotations
     {
         get => (Data.BindingGroup?)GetValue(BindingGroupProperty);
         set => SetValue(BindingGroupProperty, value);
@@ -272,7 +312,9 @@ public partial class FrameworkElement : UIElement
     /// <summary>Assigns a live resource expression to a dependency property.</summary>
     /// <param name="dependencyProperty">The dependency property.</param>
     /// <param name="resourceKey">The resource key.</param>
+#nullable disable annotations
     public void SetResourceReference(DependencyProperty dependencyProperty, object resourceKey)
+#nullable restore annotations
     {
         ArgumentNullException.ThrowIfNull(dependencyProperty);
         ArgumentNullException.ThrowIfNull(resourceKey);
@@ -304,7 +346,9 @@ public partial class FrameworkElement : UIElement
     /// <param name="dp">The target dependency property.</param>
     /// <param name="binding">The binding definition.</param>
     /// <returns>The installed expression through its common binding contract.</returns>
+#nullable disable annotations
     public Data.BindingExpressionBase SetBinding(DependencyProperty dp, Data.BindingBase binding)
+#nullable restore annotations
     {
         ArgumentNullException.ThrowIfNull(dp);
         ArgumentNullException.ThrowIfNull(binding);
@@ -316,7 +360,10 @@ public partial class FrameworkElement : UIElement
     /// <param name="dp">The target dependency property.</param>
     /// <param name="path">The source property path.</param>
     /// <returns>The installed single-source expression.</returns>
-    public Data.BindingExpression SetBinding(DependencyProperty dp, string path) => SetDependencyBinding(dp, new(path), false);
+#nullable disable annotations
+    public Data.BindingExpression SetBinding(DependencyProperty dp, string path)
+#nullable restore annotations
+        => SetDependencyBinding(dp, new(path), false);
 
     /// <summary>Assigns a binding definition after resolving a named dependency-property target.</summary>
     /// <param name="property">The property name.</param>
@@ -368,7 +415,9 @@ public partial class FrameworkElement : UIElement
     /// <summary>Gets the binding for a dependency property.</summary>
     /// <param name="dp">The property.</param>
     /// <returns>The expression or null.</returns>
-    public Data.BindingExpression? GetBindingExpression(DependencyProperty dp)
+#nullable disable annotations
+    public Data.BindingExpression GetBindingExpression(DependencyProperty dp)
+#nullable restore annotations
     {
         ArgumentNullException.ThrowIfNull(dp);
         VerifyAccess();

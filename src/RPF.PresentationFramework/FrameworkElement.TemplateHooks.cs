@@ -17,7 +17,9 @@ public partial class FrameworkElement
     /// <summary>Finds a named dependency object in this element's instantiated control template.</summary>
     /// <param name="childName">The requested name in the actual template scope.</param>
     /// <returns>The named dependency object, or null when this element has no matching template child.</returns>
-    protected internal DependencyObject? GetTemplateChild(string childName)
+#nullable disable annotations
+    protected internal DependencyObject GetTemplateChild(string childName)
+#nullable restore annotations
     {
         VerifyAccess();
         ArgumentNullException.ThrowIfNull(childName);

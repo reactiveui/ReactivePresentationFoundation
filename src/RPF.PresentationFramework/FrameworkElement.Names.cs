@@ -7,20 +7,23 @@ namespace System.Windows;
 public partial class FrameworkElement
 {
     /// <summary>Identifies the element name without automatically changing registered namescope aliases.</summary>
-    public static readonly DependencyProperty NameProperty = DependencyProperty.Register(
-        nameof(Name),
-        typeof(string),
-        typeof(FrameworkElement),
-        new FrameworkPropertyMetadata(string.Empty, FrameworkPropertyMetadataOptions.None, static (owner, _) =>
-        {
-            if (owner is not FrameworkElement element)
+#nullable disable annotations
+    public static readonly DependencyProperty NameProperty =
+#nullable restore annotations
+        DependencyProperty.Register(
+            nameof(Name),
+            typeof(string),
+            typeof(FrameworkElement),
+            new FrameworkPropertyMetadata(string.Empty, FrameworkPropertyMetadataOptions.None, static (owner, _) =>
             {
-                return;
-            }
+                if (owner is not FrameworkElement element)
+                {
+                    return;
+                }
 
-            element.NotifyNamesChanged();
-        }) { IsAnimationProhibited = true },
-        IsValidElementName);
+                element.NotifyNamesChanged();
+            }) { IsAnimationProhibited = true },
+            IsValidElementName);
 
     /// <summary>Observes only explicit attachments without adding ordinary element instance storage.</summary>
     private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<FrameworkElement, NameScopeSubscription> AttachedNameScopeSubscriptions = new();
