@@ -340,6 +340,14 @@
         "nextActions": "Finish full clean Linux pack and Linux catalog regression against final central table; then complete.",
         "recordedUtc": "2026-10-29T10:10:41.9553843\u002B00:00",
         "owner": "codex-cpm-dcfb91bf9b944bd0b478f66acb5b2bff"
+      },
+      "dependency-property-metadata-validation-parity": {
+        "commit": "a551436dc57464d1874f9acf8fbb59074bc8c71b",
+        "summary": "Match metadata lookup null descriptor and dependency-object type validation",
+        "tests": "Linux Release net10.0 build zero warnings and errors; full WindowsBase suite 1365 passed, zero failures or skips against upstream 2763bfc81. Five new parity tests cover lookup, root, type initialization, type checks and key ordering. Source-based WPF comparison; Windows execution unavailable under Linux-only instruction.",
+        "nextActions": "Finish WPF sealed metadata ArgumentException and precedence atomically with PropertyMetadataLifecycleTests under expanded ownership; coordinate metadata subclass compatibility and framework registrations before enforcing derived metadata types. Match validator callbacks, affinity, key and default validation ordering without duplicate observable calls; examine AddOwner and registration behavior. Preserve WPF no forced owner static initialization and leave task partial.",
+        "recordedUtc": "2026-10-29T12:11:29.8616804\u002B00:00",
+        "owner": "codex-linux-metadata-20261029"
       }
     },
     "operations": {
@@ -3961,6 +3969,13 @@
         "command": "claim",
         "baseCommit": "a551436dc57464d1874f9acf8fbb59074bc8c71b",
         "validUntilUtc": "2026-10-29T16:10:59.0190625\u002B00:00"
+      },
+      "105889b24cfa489c880ec4d6e76c56a8": {
+        "id": "dependency-property-metadata-validation-parity",
+        "owner": "codex-linux-metadata-20261029",
+        "command": "checkpoint",
+        "baseCommit": "24fef2ffedbc63aa3a57fadb3d1faefcfef1ee95",
+        "validUntilUtc": "2026-10-29T15:59:41.3410948\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -4036,6 +4051,14 @@
           "tests/RPF.WindowsBase.Tests/DependencyPropertyMetadataTests.CallbackOwnership.cs",
           "tests/RPF.WindowsBase.Tests/DependencyPropertyMetadataValidationParity"
         ]
+      },
+      "lastCheckpoint": {
+        "commit": "a551436dc57464d1874f9acf8fbb59074bc8c71b",
+        "summary": "Match metadata lookup null descriptor and dependency-object type validation",
+        "tests": "Linux Release net10.0 build zero warnings and errors; full WindowsBase suite 1365 passed, zero failures or skips against upstream 2763bfc81. Five new parity tests cover lookup, root, type initialization, type checks and key ordering. Source-based WPF comparison; Windows execution unavailable under Linux-only instruction.",
+        "nextActions": "Finish WPF sealed metadata ArgumentException and precedence atomically with PropertyMetadataLifecycleTests under expanded ownership; coordinate metadata subclass compatibility and framework registrations before enforcing derived metadata types. Match validator callbacks, affinity, key and default validation ordering without duplicate observable calls; examine AddOwner and registration behavior. Preserve WPF no forced owner static initialization and leave task partial.",
+        "recordedUtc": "2026-10-29T12:11:29.8616804\u002B00:00",
+        "owner": "codex-linux-metadata-20261029"
       }
     },
     {
