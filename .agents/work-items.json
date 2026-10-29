@@ -2147,7 +2147,8 @@
       "scopes": [
         "src/RPF.WindowsBase/DependencyObject.cs",
         "src/RPF.WindowsBase/DependencyObject.Publications.cs",
-        "tests/RPF.WindowsBase.Tests/DependencyPropertyRecoveryPublicationParity"
+        "tests/RPF.WindowsBase.Tests/DependencyPropertyRecoveryPublicationParity",
+        "src/RPF.WindowsBase/DependencyObject.DeferredCurrentValues.cs"
       ],
       "acceptanceCriteria": [
         "Provide narrowly scoped internal publication and read support required for WPF-compatible transient recovery, preserving validation ordering, accepted values and ordinary property-system behavior.",
