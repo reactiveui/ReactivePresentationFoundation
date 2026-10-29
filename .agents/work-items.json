@@ -128,6 +128,15 @@
           "tests/RPF.Presentation.Tests/ControlMetadataSubtypeParity"
         ],
         "tokenHash": "CE8A13CF796497EE6E550F846B067F1FBD5C807A5D3F5E6DBA4A8D5F4E88489B"
+      },
+      "xaml-getobject-declared-type": {
+        "owner": "codex-writer-getobject-e4a3453af93b4660824da655ed71ad4d",
+        "expiresUtc": "2026-10-29T21:44:11.7684290\u002B00:00",
+        "scopes": [
+          "src/RPF.System.Xaml/XamlObjectWriter.Members.cs",
+          "tests/RPF.Presentation.Tests/XamlGetObjectDeclaredTypeParity"
+        ],
+        "tokenHash": "851E2D2B4AA9917C4EED8B71984F55DB8C5806518E8A82AA5A46BA34640B30D8"
       }
     },
     "completed": {
@@ -5638,6 +5647,13 @@
         "command": "claim",
         "baseCommit": "d5ff3293c58e720d5de17ef640baf434002ba383",
         "validUntilUtc": "2026-10-29T21:34:20.3317547\u002B00:00"
+      },
+      "8eb7246dccac46cb9880d6d915ca469b": {
+        "id": "xaml-getobject-declared-type",
+        "owner": "codex-writer-getobject-e4a3453af93b4660824da655ed71ad4d",
+        "command": "claim",
+        "baseCommit": "bcfc0bcfb02f0befb82b044254dd7883a470dd7c",
+        "validUntilUtc": "2026-10-29T21:44:11.7684290\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -8915,7 +8931,7 @@
     {
       "id": "xaml-getobject-declared-type",
       "priority": 2,
-      "status": "ready",
+      "status": "in-progress",
       "title": "Preserve declared type for XAML GetObject frames",
       "source": "Native XamlObjectWriter.WriteGetObject records the declared member type; selecting the runtime type changes WPF callback and ambient dispatch.",
       "dependsOn": [],
@@ -8928,7 +8944,14 @@
         "Verify focused TUnit behavior and related existing writer regressions on Fedora net10.0 and net11.0."
       ],
       "nextActions": "Claim before edits; compare native WPF writer source and verify declared-type callback and collection behavior.",
-      "claim": null
+      "claim": {
+        "owner": "codex-writer-getobject-e4a3453af93b4660824da655ed71ad4d",
+        "expiresUtc": "2026-10-29T21:44:11.7684290\u002B00:00",
+        "scopes": [
+          "src/RPF.System.Xaml/XamlObjectWriter.Members.cs",
+          "tests/RPF.Presentation.Tests/XamlGetObjectDeclaredTypeParity"
+        ]
+      }
     }
   ]
 }
