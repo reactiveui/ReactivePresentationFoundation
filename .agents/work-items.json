@@ -4695,8 +4695,10 @@
         "tools/GenerateWpfEventApi.cs",
         "src/RPF.PresentationCore/Visual.TreeTransactions.cs",
         "src/RPF.PresentationFramework/FrameworkElement.Lifecycle.cs",
+        "src/RPF.PresentationFramework/FrameworkElement.Initialization.cs",
         "src/RPF.PresentationFramework/Window.cs",
-        "tests/RPF.Presentation.Tests/UIElementIsVisibleParity"
+        "tests/RPF.Presentation.Tests/UIElementIsVisibleParity",
+        "tests/RPF.Presentation.Tests/FrameworkInitializationTests.cs"
       ],
       "acceptanceCriteria": [
         "Compare and match the public WPF UIElement IsVisible API, dependency property metadata, visibility propagation and notification behavior against native WPF.",
