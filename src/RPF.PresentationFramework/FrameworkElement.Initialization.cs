@@ -49,14 +49,7 @@ public partial class FrameworkElement : ISupportInitialize, IFrameworkInputEleme
         }
 
         _initializationPending = false;
-        if (CheckAccess())
-        {
-            InitializeSubtree(this);
-        }
-        else
-        {
-            CompleteInitialization();
-        }
+        CompleteInitialization();
     }
 
     /// <summary>Attempts independent initialization phases while retaining the original first failure.</summary>

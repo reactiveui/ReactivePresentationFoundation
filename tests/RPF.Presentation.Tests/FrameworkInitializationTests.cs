@@ -14,6 +14,12 @@ public sealed class FrameworkInitializationTests
     /// <summary>The bounded deadline for an independent owner-thread scenario.</summary>
     private const int TimeoutSeconds = 30;
 
+    /// <summary>The explicit parent's initialization callback label.</summary>
+    private const string ParentLabel = "parent";
+
+    /// <summary>The independently initialized child's callback label.</summary>
+    private const string ChildLabel = "child";
+
     /// <summary>The explicitly configured element width.</summary>
     private const double ConfiguredWidth = 13;
 
@@ -100,6 +106,67 @@ public sealed class FrameworkInitializationTests
         await Assert.That(during).IsTrue();
         await Assert.That(callbacks).IsEqualTo(1);
         await Assert.That(element.Width).IsEqualTo(ConfiguredWidth);
+    }
+
+    /// <summary>Completes only the receiver, including descendants behind a raw visual parent or a skipped base callback.</summary>
+    /// <param name="rawBridge">Whether an ordinary visual separates the framework elements.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task EndInitDoesNotInitializeRetainedDescendants(bool rawBridge)
+    {
+        var parent = new InitializationParent();
+        var child = new ParentCallbackWithoutBase();
+        var callbacks = new List<string>();
+        parent.Initialized += (_, _) => callbacks.Add(ParentLabel);
+        child.Initialized += (_, _) => callbacks.Add(ChildLabel);
+        if (rawBridge)
+        {
+            var bridge = new RawInitializationParent();
+            bridge.Attach(child);
+            parent.Attach(bridge);
+        }
+        else
+        {
+            parent.Attach(child);
+        }
+
+        parent.BeginInit();
+        parent.EndInit();
+        await Assert.That(parent.IsInitialized).IsTrue();
+        await Assert.That(child.IsInitialized).IsFalse();
+        await Assert.That(child.ParentCallbacks).IsEqualTo(1);
+        await Assert.That(callbacks).IsEquivalentTo([ParentLabel], TUnit.Assertions.Enums.CollectionOrdering.Matching);
+        child.BeginInit();
+        child.EndInit();
+        await Assert.That(child.IsInitialized).IsTrue();
+        await Assert.That(callbacks).IsEquivalentTo([ParentLabel, ChildLabel], TUnit.Assertions.Enums.CollectionOrdering.Matching);
+    }
+
+    /// <summary>A later batch cannot initialize a newly attached descendant or surface its independent callback failure.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task RepeatedEndInitDoesNotInitializeANewDescendant()
+    {
+        var parent = new InitializationParent();
+        var parentCallbacks = 0;
+        parent.Initialized += (_, _) => parentCallbacks++;
+        parent.BeginInit();
+        parent.EndInit();
+        var child = new ParentCallbackWithoutBase();
+        var expected = new InvalidOperationException("independent child initialization");
+        child.Initialized += (_, _) => throw expected;
+        parent.Attach(child);
+        parent.BeginInit();
+        var parentFailure = CaptureFailure(parent.EndInit);
+        await Assert.That(parentFailure).IsNull();
+        await Assert.That(child.IsInitialized).IsFalse();
+        await Assert.That(parentCallbacks).IsEqualTo(1);
+        child.BeginInit();
+        var childFailure = CaptureFailure(child.EndInit);
+        await Assert.That(ReferenceEquals(childFailure, expected)).IsTrue();
+        await Assert.That(child.IsInitialized).IsTrue();
     }
 
     /// <summary>Commits flags before a real callback failure and propagates the exact original exception.</summary>
@@ -516,6 +583,32 @@ public sealed class FrameworkInitializationTests
         }) { IsBackground = true };
         thread.Start();
         return await completion.Task.WaitAsync(TimeSpan.FromSeconds(TimeoutSeconds));
+    }
+
+    /// <summary>Owns actual retained descendants without a logical-tree initialization boundary.</summary>
+    private sealed class InitializationParent : FrameworkElement
+    {
+        /// <summary>Attaches a visual through the protected framework contract.</summary>
+        /// <param name="child">The actual child.</param>
+        internal void Attach(Visual child) => AddVisualChild(child);
+    }
+
+    /// <summary>Supplies an ordinary visual bridge with no framework initialization state.</summary>
+    private sealed class RawInitializationParent : Visual
+    {
+        /// <summary>Attaches an actual framework descendant.</summary>
+        /// <param name="child">The actual child.</param>
+        internal void Attach(Visual child) => AddVisualChild(child);
+    }
+
+    /// <summary>Models a derived framework element that deliberately omits its base parent callback.</summary>
+    private sealed class ParentCallbackWithoutBase : FrameworkElement
+    {
+        /// <summary>Gets the number of genuine parent callbacks.</summary>
+        internal int ParentCallbacks { get; private set; }
+
+        /// <inheritdoc/>
+        protected override void OnVisualParentChanged(DependencyObject oldParent) => ParentCallbacks++;
     }
 
     /// <summary>Observes actual measurement and arrangement after explicit initialization.</summary>
