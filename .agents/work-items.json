@@ -1776,6 +1776,26 @@
         "Verify native-backed TUnit cases locally on Windows and Linux; record exact evidence and remaining limits."
       ],
       "claim": null
+    },
+    {
+      "id": "manual-only-ci-workflows",
+      "priority": 1,
+      "status": "ready",
+      "title": "Make all GitHub Actions CI workflows manually triggered",
+      "source": "User request: all GitHub Actions CI workflows must be manually triggered with no automatic triggers.",
+      "dependsOn": [],
+      "scopes": [
+        ".github/workflows/BuildDeploy.yml",
+        ".github/workflows/SigningRuntime.yml",
+        ".github/workflows/managed-platform-tests.yml",
+        ".github/workflows/portable-sdk.yml"
+      ],
+      "acceptanceCriteria": [
+        "Every GitHub Actions workflow has only workflow_dispatch and no automatic triggers.",
+        "Preserve manual release verification and signing gates.",
+        "Validate the workflows offline without running GitHub Actions CI."
+      ],
+      "claim": null
     }
   ]
 }
