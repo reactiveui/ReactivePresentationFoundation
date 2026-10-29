@@ -117,17 +117,6 @@
         ],
         "tokenHash": "F33EF62EC6FC6932FDCEF927D4848DFF2498AACD0700968DD913BE2EC0C16944"
       },
-      "setter-validation-name-parity": {
-        "owner": "codex-setter-validation-20261029",
-        "expiresUtc": "2026-10-29T18:19:36.8516033\u002B00:00",
-        "scopes": [
-          "src/RPF.PresentationFramework/Setter.cs",
-          "tests/RPF.Presentation.Tests/SetterValidationParity",
-          "tests/RPF.Presentation.Tests/FrameworkElementNameTests.cs",
-          "tests/RPF.Presentation.Tests/FrameworkContentElementNamePropertyTests.cs"
-        ],
-        "tokenHash": "E4E3DC0360DD53905D48A81C432E5503080498B87555D6BF6C782B0B0DCE1514"
-      },
       "grid-definition-collection-guard-parity": {
         "owner": "codex-linux-grid-guards-20261029",
         "expiresUtc": "2026-10-29T18:25:06.4096319\u002B00:00",
@@ -342,6 +331,13 @@
         "tests": "Linux net10.0 Release strict PresentationFramework and full Presentation test assembly builds passed 0 warnings/errors. TUnit --treenode-filter DataErrorValidationRuleBindingGroupParityTests 5/5, BindingGroupTests 7/7, BindingValidationTests 48/48 passed. A separate analyzer-equipped focused harness also passed 5/5. Tested baseline a961d980ef05d51dd6caa7c24cf640a6f0708e8a plus published files; intervening ContentElement enabled, XAML, RelativeSource, navigation, XML mapping and queue changes are disjoint. WPF source compared; native WPF and Native AOT not executed.",
         "completedUtc": "2026-10-29T14:53:24.6680719\u002B00:00",
         "owner": "codex-dataerror-group-20261029"
+      },
+      "setter-validation-name-parity": {
+        "commit": "5a58808ad724cf6d62332638fb701a54c4ae2279",
+        "summary": "Match WPF Setter Name-property rejection and validation ordering while preserving rejected setter state.",
+        "tests": "Linux net10.0 Release strict PresentationFramework and Presentation.Tests builds passed with 0 warnings/errors. Focused TUnit: SetterValidationParityTests 4/4, FrameworkElementNameTests 7/7, FrameworkContentElementNamePropertyTests 6/6, StyleSealingTests 12/12; standalone C# probe passed. Tested efe1100ea914104be984c9bfc30da824d72aa57a plus owned edits; published on eec274f9c with disjoint upstream changes. WPF source compared; native Windows WPF and Native AOT were not run. Broader Setter expression and binding handling remains out of scope.",
+        "completedUtc": "2026-10-29T14:55:28.3312473\u002B00:00",
+        "owner": "codex-setter-validation-20261029"
       }
     },
     "checkpoints": {
@@ -4873,6 +4869,13 @@
         "command": "release",
         "baseCommit": "4aa2103e8a8f12f0b7d88da0861135d96a043fbc",
         "validUntilUtc": "2026-10-29T18:22:19.9054879\u002B00:00"
+      },
+      "55757f41166a41e0aaa8d9461c4d6596": {
+        "id": "setter-validation-name-parity",
+        "owner": "codex-setter-validation-20261029",
+        "command": "complete",
+        "baseCommit": "5a58808ad724cf6d62332638fb701a54c4ae2279",
+        "validUntilUtc": "2026-10-29T18:19:36.8516033\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -5109,7 +5112,7 @@
     {
       "id": "setter-validation-name-parity",
       "priority": 2,
-      "status": "in-progress",
+      "status": "complete",
       "title": "Match WPF Setter property validation",
       "source": "WPF Setter rejects FrameworkElement.NameProperty after null and read-only checks during assignment, before storing the property.",
       "dependsOn": [],
@@ -5124,15 +5127,13 @@
         "Add focused C# tests for constructors, property assignment, sealed state, rejection and retained property values, and run strict Linux builds and tests."
       ],
       "nextActions": "Claim before edits; compare WPF source and test exception ordering.",
-      "claim": {
-        "owner": "codex-setter-validation-20261029",
-        "expiresUtc": "2026-10-29T18:19:36.8516033\u002B00:00",
-        "scopes": [
-          "src/RPF.PresentationFramework/Setter.cs",
-          "tests/RPF.Presentation.Tests/SetterValidationParity",
-          "tests/RPF.Presentation.Tests/FrameworkElementNameTests.cs",
-          "tests/RPF.Presentation.Tests/FrameworkContentElementNamePropertyTests.cs"
-        ]
+      "claim": null,
+      "completion": {
+        "commit": "5a58808ad724cf6d62332638fb701a54c4ae2279",
+        "summary": "Match WPF Setter Name-property rejection and validation ordering while preserving rejected setter state.",
+        "tests": "Linux net10.0 Release strict PresentationFramework and Presentation.Tests builds passed with 0 warnings/errors. Focused TUnit: SetterValidationParityTests 4/4, FrameworkElementNameTests 7/7, FrameworkContentElementNamePropertyTests 6/6, StyleSealingTests 12/12; standalone C# probe passed. Tested efe1100ea914104be984c9bfc30da824d72aa57a plus owned edits; published on eec274f9c with disjoint upstream changes. WPF source compared; native Windows WPF and Native AOT were not run. Broader Setter expression and binding handling remains out of scope.",
+        "completedUtc": "2026-10-29T14:55:28.3312473\u002B00:00",
+        "owner": "codex-setter-validation-20261029"
       }
     },
     {
