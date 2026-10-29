@@ -172,12 +172,12 @@
         "owner": "codex-visible-rotated-20261029"
       },
       "freezable-frozen-current-binding": {
-        "commit": "b11eaa43d0efdb006a86fba1984685fa6f77fa79",
-        "summary": "Match native Freezable cursor reentry and independent child copies while retaining immutable snapshots",
-        "tests": "Windows and Fedora x64 Debug net10/net11: full RPF.WindowsBase.Tests TUnit 1267 passed, 0 failed/skipped per run; Presentation Binding filter 1025 and Animation filter 307 passed per OS/TFM, 0 failed/skipped. Native WPF Windows net10/net11: 60 cursor, 16 binding, 8 alias, 8 typed-shift cases plus 4 manual-field alias cases passed per TFM. Windows builds zero warnings/errors; Fedora archive builds emitted MINVER1001 warnings due missing Git metadata. Windows Mtpunittestmcp cursor coverage AcceptCloneCursorEntry 21/23 lines, 90% branches. No GitHub Actions.",
-        "nextActions": "Finish native characterization and implementation for shifted deferred values validated against captured property metadata; test cleared current slots after growth/removal and RPF extension modifier reentry; characterize remaining alternate expression stores and measure graph-copy performance. Preserve prior checkpoint 3d79fb21cfcac389add46f711facf40bbd148081; full WPF parity remains incomplete.",
-        "recordedUtc": "2026-10-29T04:54:27.2354792\u002B00:00",
-        "owner": "codex-freezable-cursor-20261029"
+        "commit": "26f5c91dc8750f71aa533da8c83fecb6b73934aa",
+        "summary": "Validate shifted unresolved deferred current-copy candidate against the captured dependency property before caching; preserve GetValueCore overrides via an exception-safe scoped frame and nested reads; retain a failing request for retry. PARTIAL: native Windows WPF validation and wider parity remain open.",
+        "tests": "After synchronized source HEAD 2b8c13b98 plus this implementation: dotnet build tests/RPF.WindowsBase.Tests/RPF.WindowsBase.Tests.csproj -f \u003Ctfm\u003E --no-restore -p:TargetFramework=\u003Ctfm\u003E -p:UseSharedCompilation=false -m:1 -nr:false for net10.0 and net11.0 each passed with zero warnings/errors. For EACH framework direct TUnit/MTP invocation dotnet tests/RPF.WindowsBase.Tests/bin/Debug/\u003Ctfm\u003E/RPF.WindowsBase.Tests.dll --treenode-filter \u0027/*/*/\u003Cclass\u003E/*\u0027 passed FreezableFrozenCurrentBindingParityDeferredCursor 16, FreezableFrozenCurrentBindingParityValidatorTests 10, FreezableFrozenCurrentBindingParity 92, FreezableAssignedFallbackTests 10, FreezableTests 60: 188 passed per framework, zero failed/skipped. Logs /tmp/freezable-final-synced-net10-build.log and /tmp/freezable-final-synced-net11-build.log, plus /tmp/freezable-final-synced-net{10,11}-\u003Cclass\u003E.log. WPF source-derived evidence on Linux; native Windows WPF runtime tests not run. Mtpunittest MCP unavailable.",
+        "nextActions": "Published b11eaa43d0efdb006a86fba1984685fa6f77fa79 with native-backed cursor and child-copy parity; checkpoint 1cf675c2ac3852477161163cc98ee0f54e76992c records Windows/Fedora net10/net11 evidence. Continue captured-property deferred validation, cleared slots after growth/removal, RPF extension reentry, alternate expression stores and performance; native deferred resource loading is tracked separately in deferred-resource-dictionary-parity. Additional remaining actions after 26f5c91dc8750f71aa533da8c83fecb6b73934aa: run actual Windows WPF runtime validation of shifted deferred copy; investigate WPF CheckEntryIndex captured native entry writeback versus RPF live-property storage, which remains unverified/mismatched and needs its own work; resolve ordinary unshifted deferred IsValidValue callback parity; validate performance cost because ordinary public GetValue now performs one TLS context read/branch; continue broader deferred-resource, expression and reentrancy work from the preserved checkpoint above. Keep this task partial.",
+        "recordedUtc": "2026-10-29T05:47:19.0525717\u002B00:00",
+        "owner": "codex-freezable-20261029"
       },
       "framework-language-api-metadata": {
         "commit": "febe117bd201c82246b0d786b8a2ec55b2675058",
@@ -2087,6 +2087,13 @@
         "command": "renew",
         "baseCommit": "26f5c91dc8750f71aa533da8c83fecb6b73934aa",
         "validUntilUtc": "2026-10-29T06:07:34.7535407\u002B00:00"
+      },
+      "f654e609144f40a6973d42e87b5c1a92": {
+        "id": "freezable-frozen-current-binding",
+        "owner": "codex-freezable-20261029",
+        "command": "checkpoint",
+        "baseCommit": "c3b43e4209616297c17486ecce818fc2324e6ea6",
+        "validUntilUtc": "2026-10-29T06:16:27.2711119\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -3282,12 +3289,12 @@
         ]
       },
       "lastCheckpoint": {
-        "commit": "b11eaa43d0efdb006a86fba1984685fa6f77fa79",
-        "summary": "Match native Freezable cursor reentry and independent child copies while retaining immutable snapshots",
-        "tests": "Windows and Fedora x64 Debug net10/net11: full RPF.WindowsBase.Tests TUnit 1267 passed, 0 failed/skipped per run; Presentation Binding filter 1025 and Animation filter 307 passed per OS/TFM, 0 failed/skipped. Native WPF Windows net10/net11: 60 cursor, 16 binding, 8 alias, 8 typed-shift cases plus 4 manual-field alias cases passed per TFM. Windows builds zero warnings/errors; Fedora archive builds emitted MINVER1001 warnings due missing Git metadata. Windows Mtpunittestmcp cursor coverage AcceptCloneCursorEntry 21/23 lines, 90% branches. No GitHub Actions.",
-        "nextActions": "Finish native characterization and implementation for shifted deferred values validated against captured property metadata; test cleared current slots after growth/removal and RPF extension modifier reentry; characterize remaining alternate expression stores and measure graph-copy performance. Preserve prior checkpoint 3d79fb21cfcac389add46f711facf40bbd148081; full WPF parity remains incomplete.",
-        "recordedUtc": "2026-10-29T04:54:27.2354792\u002B00:00",
-        "owner": "codex-freezable-cursor-20261029"
+        "commit": "26f5c91dc8750f71aa533da8c83fecb6b73934aa",
+        "summary": "Validate shifted unresolved deferred current-copy candidate against the captured dependency property before caching; preserve GetValueCore overrides via an exception-safe scoped frame and nested reads; retain a failing request for retry. PARTIAL: native Windows WPF validation and wider parity remain open.",
+        "tests": "After synchronized source HEAD 2b8c13b98 plus this implementation: dotnet build tests/RPF.WindowsBase.Tests/RPF.WindowsBase.Tests.csproj -f \u003Ctfm\u003E --no-restore -p:TargetFramework=\u003Ctfm\u003E -p:UseSharedCompilation=false -m:1 -nr:false for net10.0 and net11.0 each passed with zero warnings/errors. For EACH framework direct TUnit/MTP invocation dotnet tests/RPF.WindowsBase.Tests/bin/Debug/\u003Ctfm\u003E/RPF.WindowsBase.Tests.dll --treenode-filter \u0027/*/*/\u003Cclass\u003E/*\u0027 passed FreezableFrozenCurrentBindingParityDeferredCursor 16, FreezableFrozenCurrentBindingParityValidatorTests 10, FreezableFrozenCurrentBindingParity 92, FreezableAssignedFallbackTests 10, FreezableTests 60: 188 passed per framework, zero failed/skipped. Logs /tmp/freezable-final-synced-net10-build.log and /tmp/freezable-final-synced-net11-build.log, plus /tmp/freezable-final-synced-net{10,11}-\u003Cclass\u003E.log. WPF source-derived evidence on Linux; native Windows WPF runtime tests not run. Mtpunittest MCP unavailable.",
+        "nextActions": "Published b11eaa43d0efdb006a86fba1984685fa6f77fa79 with native-backed cursor and child-copy parity; checkpoint 1cf675c2ac3852477161163cc98ee0f54e76992c records Windows/Fedora net10/net11 evidence. Continue captured-property deferred validation, cleared slots after growth/removal, RPF extension reentry, alternate expression stores and performance; native deferred resource loading is tracked separately in deferred-resource-dictionary-parity. Additional remaining actions after 26f5c91dc8750f71aa533da8c83fecb6b73934aa: run actual Windows WPF runtime validation of shifted deferred copy; investigate WPF CheckEntryIndex captured native entry writeback versus RPF live-property storage, which remains unverified/mismatched and needs its own work; resolve ordinary unshifted deferred IsValidValue callback parity; validate performance cost because ordinary public GetValue now performs one TLS context read/branch; continue broader deferred-resource, expression and reentrancy work from the preserved checkpoint above. Keep this task partial.",
+        "recordedUtc": "2026-10-29T05:47:19.0525717\u002B00:00",
+        "owner": "codex-freezable-20261029"
       },
       "nextActions": "Published b11eaa43d0efdb006a86fba1984685fa6f77fa79 with native-backed cursor and child-copy parity; checkpoint 1cf675c2ac3852477161163cc98ee0f54e76992c records Windows/Fedora net10/net11 evidence. Continue captured-property deferred validation, cleared slots after growth/removal, RPF extension reentry, alternate expression stores and performance; native deferred resource loading is tracked separately in deferred-resource-dictionary-parity."
     },
