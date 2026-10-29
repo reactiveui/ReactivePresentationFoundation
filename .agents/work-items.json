@@ -12,9 +12,11 @@
     "request-navigate-null-event-parity",
     "dispatcher-legacy-begininvoke-parity",
     "grid-definition-offset-parity",
+    "dependency-property-metadata-validation-parity",
     "github-central-task-locking",
     "binding-expression-status-api",
     "binding-source-transfer-dirty-phases",
+    "freezable-frozen-current-binding",
     "framework-language-api-metadata",
     "textblock-inline-parent-publication",
     "dependency-property-recovery-publication",
@@ -91,22 +93,6 @@
           "tests/RPF.Presentation.Tests/TextBlockInlineFormattingEmptyRunParityTests"
         ],
         "tokenHash": "0B64A38710F3D9F220FDF304097D81A623D032CD9FDD8ED8A339D1BCA78495E1"
-      },
-      "dependency-property-metadata-validation-parity": {
-        "owner": "codex-dp-expanded-20261029-fc5c0686-3a24-47ad-86da-7915179ed926",
-        "expiresUtc": "2026-10-29T21:20:29.0780415\u002B00:00",
-        "scopes": [
-          "src/RPF.WindowsBase/DependencyProperty.cs",
-          "tests/RPF.WindowsBase.Tests/DependencyObjectTypeTests.cs",
-          "tests/RPF.WindowsBase.Tests/DependencyPropertyMetadataTests.CallbackOwnership.cs",
-          "tests/RPF.WindowsBase.Tests/DependencyPropertyMetadataValidationParity",
-          "src/RPF.WindowsBase/PropertyMetadata.cs",
-          "tests/RPF.WindowsBase.Tests/PropertyMetadataLifecycleTests.cs",
-          "tests/RPF.WindowsBase.Tests/DependencyPropertyReadOnlyApplicationTests.cs",
-          "tests/RPF.WindowsBase.Tests/DependencyPropertyReadOnlyApplicationTests.DefaultValidation.cs",
-          "tests/RPF.WindowsBase.Tests/DependencyPropertyReadOnlyApplicationTests.Helpers.cs"
-        ],
-        "tokenHash": "580EA07C6BD86A0ED5AE724CE8158DBCFD4B5179E29DBEB569E410AAECB0F701"
       },
       "deferrable-content-dictionary-integration": {
         "owner": "codex-getobject-f2bf830021b44c1fbd0eb9f8cd87e827",
@@ -5616,6 +5602,13 @@
         "command": "claim",
         "baseCommit": "1f89452df0ff6f9d85d3f7099eb35b7f0fede11b",
         "validUntilUtc": "2026-10-29T21:26:08.3084742\u002B00:00"
+      },
+      "3d1ebeb1cb654650a9816b8ae00c3d97": {
+        "id": "dependency-property-metadata-validation-parity",
+        "owner": "codex-dp-expanded-20261029-fc5c0686-3a24-47ad-86da-7915179ed926",
+        "command": "release",
+        "baseCommit": "8d757295193265ac6fbfa1af6e6f9c6bce247392",
+        "validUntilUtc": "2026-10-29T21:20:29.0780415\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -6637,7 +6630,7 @@
     {
       "id": "dependency-property-metadata-validation-parity",
       "priority": 1,
-      "status": "in-progress",
+      "status": "ready",
       "title": "Match WPF dependency-property metadata validation",
       "source": "WPF GetMetadata and OverrideMetadata validate DependencyObject types and treat a null DependencyObjectType descriptor as the default metadata.",
       "dependsOn": [],
@@ -6657,21 +6650,7 @@
         "Correct conflicting existing tests and add focused Linux coverage for type, null descriptor, root fallback, keyed and read-only validation."
       ],
       "nextActions": "Review retained WPF DependencyProperty and DependencyObjectType source and preserve unrelated dependency-object recovery work.",
-      "claim": {
-        "owner": "codex-dp-expanded-20261029-fc5c0686-3a24-47ad-86da-7915179ed926",
-        "expiresUtc": "2026-10-29T21:20:29.0780415\u002B00:00",
-        "scopes": [
-          "src/RPF.WindowsBase/DependencyProperty.cs",
-          "tests/RPF.WindowsBase.Tests/DependencyObjectTypeTests.cs",
-          "tests/RPF.WindowsBase.Tests/DependencyPropertyMetadataTests.CallbackOwnership.cs",
-          "tests/RPF.WindowsBase.Tests/DependencyPropertyMetadataValidationParity",
-          "src/RPF.WindowsBase/PropertyMetadata.cs",
-          "tests/RPF.WindowsBase.Tests/PropertyMetadataLifecycleTests.cs",
-          "tests/RPF.WindowsBase.Tests/DependencyPropertyReadOnlyApplicationTests.cs",
-          "tests/RPF.WindowsBase.Tests/DependencyPropertyReadOnlyApplicationTests.DefaultValidation.cs",
-          "tests/RPF.WindowsBase.Tests/DependencyPropertyReadOnlyApplicationTests.Helpers.cs"
-        ]
-      },
+      "claim": null,
       "lastCheckpoint": {
         "commit": "a551436dc57464d1874f9acf8fbb59074bc8c71b",
         "summary": "Match metadata lookup null descriptor and dependency-object type validation",
