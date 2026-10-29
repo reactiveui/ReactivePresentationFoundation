@@ -31,6 +31,9 @@ public partial class XamlObjectWriter
         /// <summary>The destination member for the value operation.</summary>
         private readonly XamlMember _member;
 
+        /// <summary>Whether markup extension target services follow the live parent scope.</summary>
+        private readonly bool _useLiveParent;
+
         /// <summary>The independent context used only by a delayed reparse provider.</summary>
         private SavedAmbientContext _reparseContext;
 
@@ -44,11 +47,13 @@ public partial class XamlObjectWriter
         /// <param name="writer">The writer providing services.</param>
         /// <param name="target">The destination object frame.</param>
         /// <param name="member">The destination member.</param>
-        internal WriterServiceProvider(XamlObjectWriter writer, ObjectFrame target, XamlMember member)
+        /// <param name="useLiveParent">Whether target services follow the current parent scope.</param>
+        internal WriterServiceProvider(XamlObjectWriter writer, ObjectFrame target, XamlMember member, bool useLiveParent)
         {
             _writer = writer;
             _target = target;
             _member = member;
+            _useLiveParent = useLiveParent;
         }
 
         /// <inheritdoc/>
@@ -59,7 +64,7 @@ public partial class XamlObjectWriter
         }
 
         /// <inheritdoc/>
-        public object TargetObject => _target?.Instance;
+        public object TargetObject => _useLiveParent && _reparseContext is null ? ReadServiceTarget().Instance : _target?.Instance;
 
         /// <inheritdoc/>
         public object TargetProperty => ResolveTargetProperty();
@@ -80,7 +85,15 @@ public partial class XamlObjectWriter
         public object Instance => TargetObject;
 
         /// <inheritdoc/>
-        public PropertyDescriptor PropertyDescriptor => _member is null || TargetObject is null ? null : TypeDescriptor.GetProperties(TargetObject)[_member.Name];
+        public PropertyDescriptor PropertyDescriptor
+        {
+            get
+            {
+                var member = ReadServiceMember();
+                var instance = TargetObject;
+                return member is null || instance is null ? null : TypeDescriptor.GetProperties(instance)[member.Name];
+            }
+        }
 
         /// <inheritdoc/>
         public Uri BaseUri
@@ -112,7 +125,7 @@ public partial class XamlObjectWriter
         }
 
         /// <inheritdoc/>
-        public Type GetDestinationType() => _member?.Type.UnderlyingType;
+        public Type GetDestinationType() => ReadServiceMember()?.Type.UnderlyingType;
 
         /// <inheritdoc/>
         public bool OnComponentChanging() => true;
@@ -127,10 +140,11 @@ public partial class XamlObjectWriter
         /// <param name="writer">The writer providing services.</param>
         /// <param name="target">The destination object frame.</param>
         /// <param name="member">The destination member.</param>
+        /// <param name="useLiveParent">Whether markup target services follow the current parent.</param>
         /// <returns>The registered provider.</returns>
-        internal static WriterServiceProvider Create(XamlObjectWriter writer, ObjectFrame target, XamlMember member)
+        internal static WriterServiceProvider Create(XamlObjectWriter writer, ObjectFrame target, XamlMember member, bool useLiveParent = false)
         {
-            var provider = new WriterServiceProvider(writer, target, member);
+            var provider = new WriterServiceProvider(writer, target, member, useLiveParent);
             writer._services.Add(provider);
             return provider;
         }
@@ -144,7 +158,7 @@ public partial class XamlObjectWriter
         internal bool IsLocallyAssignedValue(object value)
         {
             var targetProperty = ResolveTargetProperty();
-            var targetObject = _target?.Instance;
+            var targetObject = TargetObject;
             if (targetObject is null || !string.Equals(targetProperty?.GetType().FullName, DependencyPropertyTypeName, StringComparison.Ordinal))
             {
                 return false;
@@ -193,29 +207,39 @@ public partial class XamlObjectWriter
             return ReferenceEquals(expressionTarget, targetObject) && ReferenceEquals(expressionProperty, targetProperty);
         }
 
+        /// <summary>Reads the live markup target or the captured converter target.</summary>
+        /// <returns>The target frame for this service operation.</returns>
+        private ObjectFrame ReadServiceTarget() => _useLiveParent && _reparseContext is null ? _writer.ReadParentFrame() : _target;
+
+        /// <summary>Reads the live markup member or the captured converter member.</summary>
+        /// <returns>The destination member for this service operation.</returns>
+        private XamlMember ReadServiceMember() => _useLiveParent && _reparseContext is null ? _writer.ReadParentFrame().Member : _member;
+
         /// <summary>Returns a dependency-property identifier when the XAML member fronts one.</summary>
         /// <returns>The canonical property identifier, or the ordinary reflected member.</returns>
         private object ResolveTargetProperty()
         {
-            if (_member is IProvideValueTarget target)
+            var member = ReadServiceMember();
+            if (member is IProvideValueTarget target)
             {
                 return target.TargetProperty;
             }
 
-            var reflectedMember = _member?.UnderlyingMember;
-            return _member is not null && (reflectedMember is PropertyInfo || (_member.IsAttachable && reflectedMember is MethodInfo))
-                ? ResolveDependencyProperty(reflectedMember)
+            var reflectedMember = member?.UnderlyingMember;
+            return member is not null && (reflectedMember is PropertyInfo || (member.IsAttachable && reflectedMember is MethodInfo))
+                ? ResolveDependencyProperty(reflectedMember, member)
                 : reflectedMember;
         }
 
         /// <summary>Finds the dependency-property field corresponding to a reflected CLR or attachable property.</summary>
         /// <param name="reflectedMember">The CLR property or attachable accessor exposed by the schema member.</param>
+        /// <param name="member">The schema member captured for property resolution.</param>
         /// <returns>The dependency-property identifier, or the reflected property when none exists.</returns>
-        private object ResolveDependencyProperty(object reflectedMember)
+        private object ResolveDependencyProperty(object reflectedMember, XamlMember member)
         {
-            var ownerType = _member.IsAttachable ? _member.DeclaringType?.UnderlyingType : _target?.Instance?.GetType();
+            var ownerType = member.IsAttachable ? member.DeclaringType?.UnderlyingType : ReadServiceTarget()?.Instance?.GetType();
             var field = ownerType?.GetField(
-                $"{_member.Name}Property",
+                $"{member.Name}Property",
                 BindingFlags.Public | BindingFlags.Static | BindingFlags.FlattenHierarchy);
             return string.Equals(field?.FieldType.FullName, DependencyPropertyTypeName, StringComparison.Ordinal)
                 ? field.GetValue(null) ?? reflectedMember

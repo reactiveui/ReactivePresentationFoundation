@@ -10,12 +10,49 @@ public partial class XamlObjectWriter
     /// <summary>Requires EndMember after a scalar value node.</summary>
     private void CheckValueBoundary()
     {
-        if (Current?.HasValue != true)
+        if (!_nextNodeMustBeEndMember)
         {
             return;
         }
 
         throw WriterError("XAML Node Stream: Value nodes must be followed by EndMember.");
+    }
+
+    /// <summary>Pops the scope active after a callback and restores its namespace bindings.</summary>
+    private void PopCurrentFrame()
+    {
+        var frame = Current;
+        _scopeDepth--;
+        if (_frames.Count == 0)
+        {
+            _emptyFrame = null;
+        }
+        else
+        {
+            _frames.RemoveAt(_frames.Count - 1);
+        }
+
+        RestoreNamespaces(frame);
+    }
+
+    /// <summary>Pushes a physical frame and advances the independent logical depth.</summary>
+    /// <param name="frame">The new active frame.</param>
+    private void PushFrame(ObjectFrame frame)
+    {
+        _frames.Add(frame);
+        _scopeDepth++;
+    }
+
+    /// <summary>Reads the frame immediately outside the active scope.</summary>
+    /// <returns>The parent frame, or null at the root boundary.</returns>
+    private ObjectFrame ReadParentFrame()
+    {
+        if (_frames.Count == 0)
+        {
+            return null;
+        }
+
+        return _frames.Count < ParentFrameOffset ? _emptyFrame : _frames[^ParentFrameOffset];
     }
 
     /// <summary>Formats an operation's missing-member diagnostic.</summary>
@@ -32,16 +69,12 @@ public partial class XamlObjectWriter
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "SST1401", Justification = "This private state carrier exposes fields only to the containing writer implementation.")]
     private sealed class ObjectFrame
     {
-        /// <summary>Whether this frame represents an existing collection.</summary>
-        internal readonly bool Retrieved;
-
         /// <summary>The members already started on this object.</summary>
         [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "SST2322", Justification = "The containing writer owns and mutates this private frame's member set.")]
         internal readonly HashSet<XamlMember> Members = new();
 
-        /// <summary>The ordered constructor or factory arguments.</summary>
-        [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "SST2322", Justification = "The containing writer owns and mutates this private frame's argument list.")]
-        internal readonly List<object> Arguments = new();
+        /// <summary>Whether this frame represents an existing collection.</summary>
+        internal bool Retrieved;
 
         /// <summary>The declared object type.</summary>
         internal XamlType Type;
@@ -49,14 +82,17 @@ public partial class XamlObjectWriter
         /// <summary>The constructed or retrieved instance.</summary>
         internal object Instance;
 
-        /// <summary>Whether an instance has been assigned.</summary>
-        internal bool Created;
-
-        /// <summary>Whether property callbacks have begun.</summary>
-        internal bool BeforeProperties;
+        /// <summary>Whether the instance was attached while initialization was in progress.</summary>
+        internal bool AssignedAtCreation;
 
         /// <summary>Whether initialization completed.</summary>
         internal bool Initialized;
+
+        /// <summary>The active argument collection; null on scopes without an argument directive.</summary>
+        internal List<object> Arguments;
+
+        /// <summary>The completed constructor arguments, separate from the open argument collection.</summary>
+        internal object[] ConstructorArguments;
 
         /// <summary>The currently open member.</summary>
         internal XamlMember Member;

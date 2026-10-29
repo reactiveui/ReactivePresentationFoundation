@@ -145,14 +145,7 @@ public partial class XamlObjectWriter
     /// <param name="instance">The connected target.</param>
     private void ConnectComponent(System.Windows.Markup.IComponentConnector connector, int connectionId, object instance)
     {
-        try
-        {
-            connector.Connect(connectionId, instance);
-        }
-        catch (Exception error) when (!IsCriticalUriContextError(error))
-        {
-            throw WriterError("Set connectionId threw an exception.", error);
-        }
+        _initializationRuntime.Connect(this, connector, connectionId, instance);
     }
 
     /// <summary>Applies a directive's value to its declared property alias.</summary>

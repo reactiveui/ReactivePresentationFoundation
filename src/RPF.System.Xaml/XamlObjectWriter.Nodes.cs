@@ -25,38 +25,25 @@ public partial class XamlObjectWriter
         _startObjectLineNumber = _lineNumber;
         _startObjectLinePosition = _linePosition;
         CheckValueBoundary();
-        if (Current is not null && Current.Member is null)
-        {
-            throw WriterError(MissingMember($"StartObject '{xamlType}'"));
-        }
-
-        if (xamlType.IsUnknown)
-        {
-            throw WriterError($"Cannot create unknown type '{xamlType}'.");
-        }
+        ValidateStartObject(xamlType);
 
         _result = null;
-        if (Current is null)
+        if (_scopeDepth == 1)
         {
             _hasRoot = true;
         }
 
-        var frame = Current is null ? _emptyFrame : new ObjectFrame(xamlType);
+        var reuseScope = Current?.Type is null;
+        var frame = reuseScope ? Current ?? _emptyFrame : new ObjectFrame(xamlType);
         frame.Type = xamlType;
-        frame.NamespaceRestore = _pendingNamespaceRestore ?? new Dictionary<string, string>(_namespaces, StringComparer.Ordinal);
+        frame.NamespaceRestore = _pendingNamespaceRestore ?? frame.NamespaceRestore ?? new Dictionary<string, string>(_namespaces, StringComparer.Ordinal);
         _pendingNamespaceRestore = null;
-        _frames.Add(frame);
-        _emptyFrame = new(null);
-        if (_frames.Count != 1 || _settings.RootObjectInstance is null)
+        if (!ReferenceEquals(frame, Current))
         {
-            return;
+            PushFrame(frame);
         }
 
-        // The configured root replaces even an instance returned into Clear's untyped scope.
-        frame.Instance = null;
-        frame.Created = false;
-        frame.BeforeProperties = false;
-        EnsureInstance(frame);
+        InitializeConfiguredRoot(frame);
     }
 
     /// <summary>Writes a namespace mapping.</summary>
@@ -71,12 +58,17 @@ public partial class XamlObjectWriter
         }
 
         CheckValueBoundary();
-        if (Current is not null && Current.Member is null)
+        if (Current?.Type is not null && Current.Member is null)
         {
             throw WriterError(MissingMember($"'{namespaceDeclaration.Prefix}'='{namespaceDeclaration.Namespace}' Namespace Declaration"));
         }
 
         _pendingNamespaceRestore ??= new Dictionary<string, string>(_namespaces, StringComparer.Ordinal);
+        if (Current?.Type is not null)
+        {
+            PushFrame(new(null) { NamespaceRestore = _pendingNamespaceRestore });
+        }
+
         _namespaces[namespaceDeclaration.Prefix] = namespaceDeclaration.Namespace;
     }
 
@@ -109,7 +101,7 @@ public partial class XamlObjectWriter
         var frame = Current;
         frame.Member = property;
         PrepareMember(frame, property);
-        frame.HasValue = false;
+        PrepareArgumentCollection(property);
         BeginDeferredMember(property);
     }
 
@@ -125,15 +117,23 @@ public partial class XamlObjectWriter
 
         ValidateValue(value);
         _result = null;
-        var member = Current.Member;
-        if (IsImmediateCollectionDirective(member))
+        var parent = Current;
+        var member = parent.Member;
+        var valueFrame = new ObjectFrame(null)
         {
-            AssignDirective(Current, member, value, null);
+            Instance = value,
+            NamespaceRestore = new(_namespaces, StringComparer.Ordinal),
+        };
+        PushFrame(valueFrame);
+        _nextNodeMustBeEndMember = true;
+        if (!IsImmediateCollectionDirective(member))
+        {
             return;
         }
 
-        Current.Value = value;
-        Current.HasValue = true;
+        _nextNodeMustBeEndMember = false;
+        AssignDirective(parent, member, value, null);
+        PopCurrentFrame();
     }
 
     /// <summary>Checks whether a collection directive consumes each scalar value immediately.</summary>
@@ -143,11 +143,54 @@ public partial class XamlObjectWriter
         (member.Type.IsCollection || member.Type.IsDictionary) &&
         (member == XamlLanguage.Items || member == XamlLanguage.Arguments || member == XamlLanguage.PositionalParameters);
 
+    /// <summary>Creates the current collection independently of completed constructor arguments.</summary>
+    /// <param name="property">The argument directive being started.</param>
+    private void PrepareArgumentCollection(XamlMember property)
+    {
+        if (property != XamlLanguage.Arguments && property != XamlLanguage.PositionalParameters)
+        {
+            return;
+        }
+
+        Current.Arguments = new();
+    }
+
+    /// <summary>Validates the type and position of an object node.</summary>
+    /// <param name="xamlType">The proposed object type.</param>
+    private void ValidateStartObject(XamlType xamlType)
+    {
+        if (Current?.Type is not null && Current.Member is null)
+        {
+            throw WriterError(MissingMember($"StartObject '{xamlType}'"));
+        }
+
+        if (!xamlType.IsUnknown)
+        {
+            return;
+        }
+
+        throw WriterError($"Cannot create unknown type '{xamlType}'.");
+    }
+
+    /// <summary>Creates the configured root instance when starting the root object.</summary>
+    /// <param name="frame">The frame for the started object.</param>
+    private void InitializeConfiguredRoot(ObjectFrame frame)
+    {
+        if (_scopeDepth != 1 || _settings.RootObjectInstance is null)
+        {
+            return;
+        }
+
+        // The configured root replaces even an instance returned into Clear's untyped scope.
+        frame.Instance = null;
+        EnsureInstance(frame);
+    }
+
     /// <summary>Validates the position of a scalar node.</summary>
     /// <param name="value">The proposed scalar value.</param>
     private void ValidateValue(object value)
     {
-        if (Current?.HasValue != false)
+        if (Current is null || _nextNodeMustBeEndMember)
         {
             throw WriterError($"XAML Node Stream: Value of '{value}' must follow a StartObject and StartMember.");
         }
@@ -157,14 +200,16 @@ public partial class XamlObjectWriter
             return;
         }
 
-        throw WriterError(MissingMember($"Value of '{value}'"));
+        throw WriterError(Current.Type is null
+            ? $"XAML Node Stream: Value of '{value}' must follow a StartObject and StartMember."
+            : MissingMember($"Value of '{value}'"));
     }
 
     /// <summary>Validates the position of a member node.</summary>
     /// <param name="property">The proposed member.</param>
     private void ValidateStartMember(XamlMember property)
     {
-        if (Current is null)
+        if (Current?.Type is null)
         {
             throw WriterError($"XAML Node Stream: Missing StartObject before StartMember '{property}'.");
         }

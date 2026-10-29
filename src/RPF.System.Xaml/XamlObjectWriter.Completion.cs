@@ -26,7 +26,7 @@ public partial class XamlObjectWriter
         var frame = Current;
         if (frame.Retrieved)
         {
-            var parent = _frames.Count < ParentFrameOffset ? null : _frames[_frames.Count - ParentFrameOffset];
+            var parent = ReadParentFrame();
             if (parent?.MemberValueAssigned == true)
             {
                 var error = new XamlDuplicateMemberException(parent.Member, parent.Type);
@@ -34,27 +34,20 @@ public partial class XamlObjectWriter
                 throw error;
             }
 
-            _frames.RemoveAt(_frames.Count - 1);
-            RestoreNamespaces(frame);
             _result = frame.Instance;
+            PopCurrentFrame();
             return;
         }
 
-        var createdAtEnd = !frame.Created;
         EnsureInstance(frame);
-        if (createdAtEnd)
-        {
-            EnsureBeforeProperties(frame);
-        }
-
-        OnAfterProperties(frame.Instance);
-        CompleteObject(frame);
+        OnAfterProperties((Current ?? _emptyFrame).Instance);
+        CompleteObject(Current ?? _emptyFrame);
     }
 
     /// <summary>Validates the position of an end-object node.</summary>
     private void ValidateEndObject()
     {
-        if (Current is null)
+        if (Current?.Type is null)
         {
             throw WriterError("XAML Node Stream: Missing CurrentObject before EndObject.");
         }
@@ -71,38 +64,35 @@ public partial class XamlObjectWriter
     /// <param name="frame">The object being completed.</param>
     private void CompleteObject(ObjectFrame frame)
     {
-        var parent = _frames.Count < ParentFrameOffset ? null : _frames[_frames.Count - ParentFrameOffset];
+        var parent = ReadParentFrame();
+        if (parent?.Member is null)
+        {
+            parent = null;
+        }
+
         object value = frame.Instance;
-        if (value is MarkupExtension extension)
+        if (frame.Type.IsMarkupExtension)
         {
             EndInitialization(frame);
-            value = ProvideValue(extension, frame, parent, out var handled);
+            var extension = (MarkupExtension)_initializationRuntime.ReadCurrentInstance(this);
+            value = ProvideValue(extension, out var handled);
             if (!handled)
             {
-                AttachObject(parent, frame, value);
+                AttachProvidedValue(value);
             }
         }
         else
         {
-            AttachObject(parent, frame, value);
-            if (parent is null && _fixups.Count != 0)
-            {
-                _result = value;
-                ResolveFixups(true);
-            }
-
-            EndInitialization(frame);
+            CompleteNonMarkupObject(frame, parent, value);
         }
 
-        _frames.RemoveAt(_frames.Count - 1);
-        RestoreNamespaces(frame);
-        _result = value is NameFixup ? null : value;
+        PublishCompletedScopeResult();
         if (frame.Instance is not MarkupExtension)
         {
             ResolveFixups(false);
         }
 
-        if (parent is not null)
+        if (_scopeDepth != 0)
         {
             return;
         }
@@ -113,41 +103,127 @@ public partial class XamlObjectWriter
         }
     }
 
+    /// <summary>Publishes the live result and captures the root namescope before popping.</summary>
+    private void PublishCompletedScopeResult()
+    {
+        var instance = _initializationRuntime.ReadCurrentInstance(this);
+        _result = instance is NameFixup ? null : instance;
+        if (_scopeDepth == 1)
+        {
+            _completedRootNameScope = ReadCompletionRootNameScope();
+        }
+
+        PopCurrentFrame();
+    }
+
+    /// <summary>Acquires the physical root namescope before completion pops the live scope.</summary>
+    /// <returns>The root namescope used by this writer.</returns>
+    private WriterNameScope ReadCompletionRootNameScope()
+    {
+        var root = _frames.Count == 0 ? _emptyFrame : _frames[0];
+
+        // Native namescope lookup validates the live root type even after a callback clears it.
+        if (root.Type is null && root.Instance is INameScope)
+        {
+            return _nameScope;
+        }
+
+        if (root.Type.IsNameScope)
+        {
+            var underlyingNameScope = root.Instance as INameScope;
+            ArgumentNullException.ThrowIfNull(underlyingNameScope);
+        }
+
+        return _nameScope;
+    }
+
+    /// <summary>Attaches and initializes a non-markup object.</summary>
+    /// <param name="frame">The object being completed.</param>
+    /// <param name="parent">The destination object, or null for the root.</param>
+    /// <param name="value">The object value.</param>
+    private void CompleteNonMarkupObject(ObjectFrame frame, ObjectFrame parent, object value)
+    {
+        if (_scopeDepth > 1 && !frame.AssignedAtCreation)
+        {
+            AttachObject(parent, frame, value);
+        }
+
+        if (_scopeDepth == 1 && _fixups.Count != 0)
+        {
+            _result = value;
+            ResolveFixups(true);
+        }
+
+        EndInitialization(Current);
+    }
+
     /// <summary>Evaluates a markup extension with services for its destination.</summary>
     /// <param name="extension">The extension to evaluate.</param>
-    /// <param name="frame">The extension's object frame.</param>
-    /// <param name="parent">The destination object, or null for the root.</param>
     /// <param name="handled">Whether the receiver handled the assignment.</param>
     /// <returns>The provided value or delayed name fixup.</returns>
-    private object ProvideValue(MarkupExtension extension, ObjectFrame frame, ObjectFrame parent, out bool handled)
+    private object ProvideValue(MarkupExtension extension, out bool handled)
     {
-        var provider = WriterServiceProvider.Create(this, parent, parent?.Member);
+        var parent = ReadParentFrame();
+        var member = parent.Member;
+        var provider = WriterServiceProvider.Create(this, parent, member, useLiveParent: true);
         handled = ReceiveMarkupExtension(extension, parent, provider);
         if (handled)
         {
             return extension;
         }
 
-        if (parent is null && _settings.SkipProvideValueOnRoot)
+        if (_scopeDepth == 1 && _settings.SkipProvideValueOnRoot)
         {
+            SetProvidedValueOnCurrentScope(extension);
             return extension;
         }
 
-        try
+        var value = _initializationRuntime.ProvideValue(this, extension, provider);
+        handled = provider.IsLocallyAssignedValue(value);
+        if (value is NameFixup { Direct: false } fixup)
         {
-            var value = extension.ProvideValue(provider);
-            handled = provider.IsLocallyAssignedValue(value);
-            if (value is NameFixup { Direct: false } fixup)
-            {
-                fixup.Extension = extension;
-            }
+            fixup.Extension = extension;
+        }
 
-            return value;
-        }
-        catch (Exception error)
+        SetProvidedValueOnCurrentScope(value);
+        return value;
+    }
+
+    /// <summary>Stores a provided value in the scope active after user callbacks.</summary>
+    /// <param name="value">The provided extension value.</param>
+    private void SetProvidedValueOnCurrentScope(object value)
+    {
+        var parent = ReadParentFrame();
+        if (parent.Member is not null)
         {
-            throw WriterError($"Provide value on '{frame.Type}' threw an exception.", Unwrap(error));
+            if (value is null)
+            {
+                SetCurrentProvidedType(parent.Member == XamlLanguage.Items ? parent.Type.ItemType : parent.Member.Type);
+            }
+            else if (value is not NameFixup)
+            {
+                SetCurrentProvidedType(_schemaContext.GetXamlType(value.GetType()));
+            }
         }
+
+        Current.Instance = value;
+    }
+
+    /// <summary>Rereads the current scope after resolving potentially reentrant type metadata.</summary>
+    /// <param name="type">The already-resolved provided type.</param>
+    private void SetCurrentProvidedType(XamlType type) => Current.Type = type;
+
+    /// <summary>Attaches a provided value using the parent left active by callbacks.</summary>
+    /// <param name="value">The value stored in the live current scope.</param>
+    private void AttachProvidedValue(object value)
+    {
+        var parent = ReadParentFrame();
+        if (parent.Member is null)
+        {
+            return;
+        }
+
+        AttachObject(parent, Current, value);
     }
 
     /// <summary>Assigns a child value immediately or queues its delayed name fixup.</summary>

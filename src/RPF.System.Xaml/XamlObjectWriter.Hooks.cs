@@ -13,7 +13,7 @@ public partial class XamlObjectWriter
     /// <param name="value">The initialized object.</param>
     protected virtual void OnAfterBeginInit(object value)
     {
-        if (_settings.AfterBeginInitHandler is null)
+        if (_initializationRuntime is null || _settings.AfterBeginInitHandler is null)
         {
             return;
         }
@@ -24,15 +24,39 @@ public partial class XamlObjectWriter
 
     /// <summary>Raises the callback before properties are assigned.</summary>
     /// <param name="value">The object receiving properties.</param>
-    protected virtual void OnBeforeProperties(object value) => _settings.BeforePropertiesHandler?.Invoke(this, new XamlObjectEventArgs(value));
+    protected virtual void OnBeforeProperties(object value)
+    {
+        if (_initializationRuntime is null)
+        {
+            return;
+        }
+
+        _settings.BeforePropertiesHandler?.Invoke(this, new XamlObjectEventArgs(value));
+    }
 
     /// <summary>Raises the callback after properties are assigned.</summary>
     /// <param name="value">The object receiving properties.</param>
-    protected virtual void OnAfterProperties(object value) => _settings.AfterPropertiesHandler?.Invoke(this, new XamlObjectEventArgs(value));
+    protected virtual void OnAfterProperties(object value)
+    {
+        if (_initializationRuntime is null)
+        {
+            return;
+        }
+
+        _settings.AfterPropertiesHandler?.Invoke(this, new XamlObjectEventArgs(value));
+    }
 
     /// <summary>Raises the callback after initialization ends.</summary>
     /// <param name="value">The initialized object.</param>
-    protected virtual void OnAfterEndInit(object value) => _settings.AfterEndInitHandler?.Invoke(this, new XamlObjectEventArgs(value));
+    protected virtual void OnAfterEndInit(object value)
+    {
+        if (_initializationRuntime is null)
+        {
+            return;
+        }
+
+        _settings.AfterEndInitHandler?.Invoke(this, new XamlObjectEventArgs(value));
+    }
 
     /// <summary>Allows an assignment handler to consume a property value.</summary>
     /// <param name="eventSender">The object receiving the property.</param>
@@ -67,18 +91,20 @@ public partial class XamlObjectWriter
                 throw WriterError("Cannot close an incomplete deferred member subtree.");
             }
 
-            while (Current is not null)
+            if (_scopeDepth > 1 || Current.Type is not null)
             {
-                CheckValueBoundary();
-                if (Current.Member is not null)
+                while (_scopeDepth > 0)
                 {
-                    WriteEndMember();
-                }
-                else
-                {
+                    if (Current.Member is not null)
+                    {
+                        WriteEndMember();
+                    }
+
                     WriteEndObject();
                 }
             }
+
+            _initializationRuntime = null;
         }
         finally
         {

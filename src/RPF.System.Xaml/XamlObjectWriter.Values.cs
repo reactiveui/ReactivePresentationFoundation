@@ -19,24 +19,27 @@ public partial class XamlObjectWriter
 
     /// <summary>Applies an initialization value or completes a scalar assignment.</summary>
     /// <param name="frame">The object whose member is completing.</param>
-    private void CompleteMemberValue(ObjectFrame frame)
+    /// <returns>Whether initialization conversion already consumed the value scope.</returns>
+    private bool CompleteMemberValue(ObjectFrame frame)
     {
         var member = frame.Member;
         if (member == XamlLanguage.Initialization)
         {
-            frame.Instance = ConvertValue(frame, member, frame.Value, frame.Type);
-            frame.Created = true;
-
-            return;
+            var instance = ConvertValue(frame, member, frame.Value, frame.Type);
+            PopCurrentFrame();
+            frame = Current ?? _emptyFrame;
+            frame.Instance = instance;
+            return true;
         }
 
         if (ConvertMemberValue(frame, member, out var value))
         {
-            return;
+            return false;
         }
 
         _result = value;
         AssignMember(frame, member, value, null);
+        return false;
     }
 
     /// <summary>Converts a scalar through the destination's declared converter.</summary>
@@ -95,6 +98,11 @@ public partial class XamlObjectWriter
         {
             AssignDirective(frame, member, value, key);
             return;
+        }
+
+        if (frame.Instance is null)
+        {
+            throw new XamlInternalException("Bad state in ObjectWriter. Non directive missing instance.");
         }
 
         if (OnSetValue(frame.Instance, member, value))

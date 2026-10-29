@@ -28,12 +28,12 @@ public partial class XamlObjectWriter
     /// <returns>The active root frame, or null after the root scope has ended.</returns>
     private ObjectFrame ReadRootFrame()
     {
-        if (_frames.Count != 0)
+        if (_scopeDepth == 0)
         {
-            return _frames[0];
+            return null;
         }
 
-        return _hasRoot ? null : _emptyFrame;
+        return _frames.Count == 0 ? _emptyFrame : _frames[0];
     }
 
     /// <summary>Reads the inherited or active depth-one instance and caches only a non-null result.</summary>
@@ -55,7 +55,14 @@ public partial class XamlObjectWriter
 
         if (_ambientValueFrame is not null)
         {
-            frames.Add(_ambientValueFrame);
+            if (Current?.Type is null && _frames.Count != 0)
+            {
+                frames[^1] = _ambientValueFrame;
+            }
+            else
+            {
+                frames.Add(_ambientValueFrame);
+            }
         }
         else if (_frames.Count == 0)
         {
@@ -141,6 +148,8 @@ public partial class XamlObjectWriter
             writer._savedAmbientContext = this;
             writer._baseUri = _baseUri;
             writer.ResetNamespaces();
+            writer._frames[0].NamespaceRestore = new(writer._namespaces, StringComparer.Ordinal);
+            writer._emptyFrame.NamespaceRestore = new(writer._namespaces, StringComparer.Ordinal);
         }
     }
 
@@ -209,7 +218,13 @@ public partial class XamlObjectWriter
         /// <returns>A separate provider whose context survives writer progress.</returns>
         private WriterServiceProvider CreateReparseProvider()
         {
-            var provider = Create(_writer, _target, _member);
+            var target = ReadServiceTarget();
+            if (_useLiveParent && target is not null)
+            {
+                target = new(target.Type, target.Retrieved) { Instance = target.Instance, Member = target.Member };
+            }
+
+            var provider = Create(_writer, target, ReadServiceMember());
             provider._reparseContext = new(this, false);
             provider._reparseBaseUri = provider._reparseContext.BaseUri;
             return provider;

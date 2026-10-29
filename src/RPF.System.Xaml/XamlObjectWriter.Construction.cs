@@ -1,6 +1,8 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+// Construction context transitions adapted from dotnet/wpf commit 4726a1a94599e1c2aa090f5326e2ca930f016c7d.
+// Licensed to the .NET Foundation under one or more agreements under the MIT license.
 #nullable disable
 using System.ComponentModel;
 using System.Globalization;
@@ -11,39 +13,122 @@ namespace System.Xaml;
 /// <summary>Constructs instances and coordinates their initialization callbacks.</summary>
 public partial class XamlObjectWriter
 {
+    /// <summary>The lazily loaded assembly permitted to access qualified factory owners.</summary>
+    private Assembly _factoryAccessAssembly;
+
     /// <summary>Removes the reflection wrapper around a user exception.</summary>
     /// <param name="error">The captured invocation failure.</param>
     /// <returns>The original inner error when reflection wrapped it.</returns>
     private static Exception Unwrap(Exception error) => error is TargetInvocationException { InnerException: not null } invocation ? invocation.InnerException : error;
 
-    /// <summary>Constructs an instance and starts its initialization once.</summary>
-    /// <param name="frame">The frame requiring an instance.</param>
+    /// <summary>Formats a schema name after forcing namespace initialization for all generic arguments.</summary>
+    /// <param name="type">The schema type to format.</param>
+    /// <returns>The qualified schema type name.</returns>
+    private static string ConstructionTypeName(XamlType type)
+    {
+        var xamlNamespace = type.PreferredXamlNamespace;
+        var prefix = string.Empty;
+        if (!string.IsNullOrEmpty(xamlNamespace))
+        {
+            prefix = $"{{{xamlNamespace}}}";
+        }
+        else if (type.UnderlyingType is { } underlyingType)
+        {
+            prefix = $"{underlyingType.Namespace}.";
+        }
+
+        var name = $"{prefix}{type.Name}";
+        if (!type.IsGeneric)
+        {
+            return name;
+        }
+
+        List<string> arguments = new();
+        foreach (var argument in type.TypeArguments)
+        {
+            arguments.Add(ConstructionTypeName(argument));
+        }
+
+        return $"{name}({string.Join(", ", arguments)})";
+    }
+
+    /// <summary>Checks one character using the native qualified-name grammar.</summary>
+    /// <param name="character">The character to inspect.</param>
+    /// <param name="allowPlus">Whether nested CLR type separators are permitted.</param>
+    /// <returns>Whether the character is permitted after the first character.</returns>
+    private static bool IsFactoryNameCharacter(char character, bool allowPlus) =>
+        char.IsLetterOrDigit(character) || character is '_' or '.' || (allowPlus && character == '+') ||
+        char.GetUnicodeCategory(character) is UnicodeCategory.NonSpacingMark or UnicodeCategory.SpacingCombiningMark;
+
+    /// <summary>Checks a native qualified-name component without accepting generic type syntax.</summary>
+    /// <param name="name">The component to inspect.</param>
+    /// <param name="allowPlus">Whether nested CLR type separators are permitted.</param>
+    /// <returns>Whether the component is a valid native qualified name.</returns>
+    private static bool IsFactoryNameValid(string name, bool allowPlus)
+    {
+        if (string.IsNullOrEmpty(name) || (!char.IsLetter(name[0]) && name[0] != '_'))
+        {
+            return false;
+        }
+
+        foreach (var character in name.AsSpan(1))
+        {
+            if (!IsFactoryNameCharacter(character, allowPlus))
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /// <summary>Constructs an instance in the scope active after the constructor returns.</summary>
+    /// <param name="frame">The frame supplying construction inputs.</param>
     private void EnsureInstance(ObjectFrame frame)
     {
-        if (frame.Created)
+        if (frame.Instance is not null)
         {
             return;
         }
 
-        frame.Instance = CreateInstance(frame);
-        frame.Created = true;
+        var suppliedRoot = _scopeDepth == 1 && _settings.RootObjectInstance is not null;
+        var instance = CreateInstance(frame);
 
-        BeginInitialization(frame);
-        SetInstanceBaseUri(frame);
-        if (ReferenceEquals(frame.Instance, ReadRootObjectContext()) &&
-            frame.Instance is System.Windows.Markup.IComponentConnector connector)
+        // User construction can clear, replace or push scopes before returning.
+        var target = Current ?? _emptyFrame;
+        target.ConstructorArguments = null;
+        target.Instance = instance;
+        BeginInitialization(target);
+        if (suppliedRoot)
         {
-            try
-            {
-                connector.Connect(0, frame.Instance);
-            }
-            catch (Exception error) when (!IsCriticalUriContextError(error))
-            {
-                throw WriterError("Set connectionId threw an exception.", error);
-            }
+            return;
         }
 
-        OnAfterBeginInit(frame.Instance);
+        AssignConstructedInstanceToParent(instance);
+
+        // Initialization callbacks can replace the active instance again.
+        OnBeforeProperties(instance);
+    }
+
+    /// <summary>Attaches an initialization-usable instance using the live scope after callbacks.</summary>
+    /// <param name="instance">The constructor result used by the native markup-extension guard.</param>
+    private void AssignConstructedInstanceToParent(object instance)
+    {
+        if (_scopeDepth <= 1 || instance is System.Windows.Markup.MarkupExtension)
+        {
+            return;
+        }
+
+        var target = Current ?? _emptyFrame;
+        var parent = ReadParentFrame();
+        var inDictionary = parent.Member == XamlLanguage.Items && parent.Type.IsDictionary;
+        target.AssignedAtCreation = target.Type.IsUsableDuringInitialization && !inDictionary;
+        if (!target.AssignedAtCreation)
+        {
+            return;
+        }
+
+        AttachObject(parent, target, target.Instance);
     }
 
     /// <summary>Uses the existing root, factory method or constructor for an object.</summary>
@@ -51,33 +136,135 @@ public partial class XamlObjectWriter
     /// <returns>The constructed or supplied instance.</returns>
     private object CreateInstance(ObjectFrame frame)
     {
-        if (_frames.Count == 1 && _settings.RootObjectInstance is not null)
+        if (_scopeDepth == 1 && _settings.RootObjectInstance is not null)
         {
             return ExistingRoot(frame.Type);
         }
 
+        var type = frame.Type;
+        if (type.IsUnknown)
+        {
+            throw WriterError($"Cannot create unknown type '{type}'.");
+        }
+
+        var arguments = frame.ConstructorArguments;
+        if (frame.FactoryMethod is not null)
+        {
+            return CreateWithFactoryMethod(type, frame.FactoryMethod, arguments);
+        }
+
         try
         {
-            if (frame.FactoryMethod is not null)
-            {
-                return frame.Type.UnderlyingType.InvokeMember(
-                    frame.FactoryMethod,
-                    BindingFlags.Public | BindingFlags.Static | BindingFlags.InvokeMethod,
-                    null,
-                    null,
-                    frame.Arguments.ToArray(),
-                    CultureInfo.CurrentCulture);
-            }
-
-            return frame.Type.UnderlyingType == typeof(string) && frame.Arguments.Count == 0
-                ? string.Empty
-                : frame.Type.Invoker.CreateInstance(frame.Arguments.ToArray());
+            return type.Invoker.CreateInstance(arguments);
         }
-        catch (Exception error)
+        catch (MissingMethodException error)
         {
-            throw WriterError($"The invocation of the constructor on type '{frame.Type}' that matches the specified binding constraints threw an exception.", Unwrap(error));
+            throw WriterError($"No matching constructor found on type '{type.UnderlyingType}'. You can use the Arguments or FactoryMethod directives to construct this type.", error);
+        }
+        catch (Exception error) when (!IsCriticalUriContextError(error))
+        {
+            throw WriterError($"The invocation of the constructor on type '{type.UnderlyingType}' that matches the specified binding constraints threw an exception.", Unwrap(error));
         }
     }
+
+    /// <summary>Invokes a factory and validates its result before changing the live scope.</summary>
+    /// <param name="type">The declared type captured before invoking user code.</param>
+    /// <param name="methodName">The factory name captured before invoking user code.</param>
+    /// <param name="arguments">The captured factory arguments.</param>
+    /// <returns>The compatible, non-null factory result.</returns>
+    private object CreateWithFactoryMethod(XamlType type, string methodName, object[] arguments)
+    {
+        var factory = ResolveFactoryMethod(type, methodName);
+        if (factory.Owner.UnderlyingType is null)
+        {
+            throw WriterError($"Cannot resolve type '{factory.Owner}' for method '{factory.Method}'.");
+        }
+
+        var qualifiedMethodName = $"{factory.Owner.UnderlyingType}.{factory.Method}";
+        object instance;
+        try
+        {
+            instance = factory.Owner.UnderlyingType.InvokeMember(
+                factory.Method,
+                BindingFlags.Public | BindingFlags.Static | BindingFlags.InvokeMethod,
+                null,
+                null,
+                arguments,
+                CultureInfo.CurrentCulture);
+        }
+        catch (Exception error) when (!IsCriticalUriContextError(error))
+        {
+            throw WriterError($"The invocation of a method '{qualifiedMethodName}' that matches the specified binding constraints threw an exception.", Unwrap(error));
+        }
+
+        if (instance is null)
+        {
+            throw WriterError($"The factory method '{qualifiedMethodName}' that matches the specified binding constraints returned null.");
+        }
+
+        var instanceType = _schemaContext.GetXamlType(instance.GetType());
+        if (!instanceType.CanAssignTo(type))
+        {
+            throw WriterError($"The type '{ConstructionTypeName(type)}' is not assignable from the type '{ConstructionTypeName(instanceType)}'.");
+        }
+
+        return instance;
+    }
+
+    /// <summary>Resolves the optional owner of a factory method using the current namespaces.</summary>
+    /// <param name="type">The originally declared construction type.</param>
+    /// <param name="factoryName">The configured qualified factory expression.</param>
+    /// <returns>The resolved owner and unqualified method name.</returns>
+    private (XamlType Owner, string Method) ResolveFactoryMethod(XamlType type, string factoryName)
+    {
+        var colon = factoryName.IndexOf(':');
+        var prefix = colon < 0 ? string.Empty : factoryName[..colon];
+        var dottedName = colon < 0 ? factoryName : factoryName[(colon + 1)..];
+        if ((colon >= 0 && !IsFactoryNameValid(prefix, false)) || !IsFactoryNameValid(dottedName, true))
+        {
+            var error = new XamlInternalException($"Invalid expression: '{factoryName}'");
+            SetExceptionCoordinates(error);
+            throw error;
+        }
+
+        var dot = dottedName.IndexOf('.');
+        return dot < 0
+            ? (type, dottedName)
+            : ResolveFactoryOwner(prefix, dottedName[..dot], dottedName[(dot + 1)..]);
+    }
+
+    /// <summary>Resolves a factory owner after parsing its qualified expression.</summary>
+    /// <param name="prefix">The owner's namespace prefix.</param>
+    /// <param name="ownerName">The owner's local schema name.</param>
+    /// <param name="methodName">The method on the resolved owner.</param>
+    /// <returns>The resolved owner and method.</returns>
+    private (XamlType Owner, string Method) ResolveFactoryOwner(string prefix, string ownerName, string methodName)
+    {
+        _ = _namespaces.TryGetValue(prefix, out var xamlNamespace);
+        if (xamlNamespace is null)
+        {
+            throw new XamlParseException($"Prefix '{prefix}' does not map to a namespace.");
+        }
+
+        var name = new Schema.XamlTypeName(xamlNamespace, ownerName);
+        var owner = _schemaContext.GetXamlType(name);
+        if (owner?.IsVisibleTo(GetFactoryAccessAssembly()) != true)
+        {
+            throw WriterError($"Cannot resolve type '{name}' for method '{methodName}'.");
+        }
+
+        return (owner, methodName);
+    }
+
+    /// <summary>Loads the optional assembly that authorizes internal factory-owner visibility.</summary>
+    /// <returns>The authorized assembly, or null for ordinary public visibility.</returns>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage(
+        "Interoperability",
+        "CA1416",
+        Justification = "RPF distributes the pinned official Windows implementation on every platform; this XamlAccessLevel getter only constructs an AssemblyName.")]
+    private Assembly GetFactoryAccessAssembly() => _settings.AccessLevel is null
+        ? null
+        : _factoryAccessAssembly ??= Assembly.Load(_settings.AccessLevel.AssemblyAccessToAssemblyName);
 
     /// <summary>Validates the supplied root instance against the requested type.</summary>
     /// <param name="type">The declared root type.</param>
@@ -94,58 +281,138 @@ public partial class XamlObjectWriter
         throw new XamlParseException($"Cannot assign root instance of type '{{{actual.PreferredXamlNamespace}}}{actual.Name}' to type '{{{type.PreferredXamlNamespace}}}{type.Name}'.");
     }
 
-    /// <summary>Raises the before-properties callback once for a constructed object.</summary>
-    /// <param name="frame">The object receiving properties.</param>
-    private void EnsureBeforeProperties(ObjectFrame frame)
-    {
-        if (frame.BeforeProperties || frame.Retrieved)
-        {
-            return;
-        }
-
-        frame.BeforeProperties = true;
-        if (_frames.Count == 1 && ReferenceEquals(frame.Instance, _settings.RootObjectInstance))
-        {
-            return;
-        }
-
-        OnBeforeProperties(frame.Instance);
-    }
-
-    /// <summary>Begins initialization and wraps object initialization failures.</summary>
-    /// <param name="frame">The object entering initialization.</param>
+    /// <summary>Begins initialization using locals captured before callbacks can change the context.</summary>
+    /// <param name="frame">The scope active when initialization begins.</param>
     private void BeginInitialization(ObjectFrame frame)
     {
-        try
+        var instance = frame.Instance;
+        var type = frame.Type;
+        _initializationRuntime.Initialize(this, type, instance, true);
+
+        SetInstanceBaseUri(type, instance);
+        if (ReferenceEquals(instance, ReadRootObjectContext()) &&
+            ReadRootObjectContext() is System.Windows.Markup.IComponentConnector connector)
         {
-            if (frame.Instance is ISupportInitialize initialize)
-            {
-                initialize.BeginInit();
-            }
+            ConnectComponent(connector, 0, instance);
         }
-        catch (Exception error)
-        {
-            throw WriterError($"Initialization of '{frame.Type}' threw an exception.", Unwrap(error));
-        }
+
+        OnAfterBeginInit(instance);
     }
 
     /// <summary>Ends initialization before raising the completion callback.</summary>
     /// <param name="frame">The object finishing initialization.</param>
     private void EndInitialization(ObjectFrame frame)
     {
-        try
-        {
-            if (frame.Instance is ISupportInitialize initialize)
-            {
-                initialize.EndInit();
-            }
-        }
-        catch (Exception error)
-        {
-            throw WriterError($"Initialization of '{frame.Type}' threw an exception.", Unwrap(error));
-        }
+        var instance = frame.Instance;
+        var type = frame.Type;
+        _initializationRuntime.Initialize(this, type, instance, false);
 
         frame.Initialized = true;
-        OnAfterEndInit(frame.Instance);
+        OnAfterEndInit(instance);
+    }
+
+    /// <summary>Composes runtime callbacks separately so successful disposal releases their dispatch.</summary>
+    private sealed class InitializationRuntime
+    {
+        /// <summary>The shared live-instance read guarded by the writer context lifetime.</summary>
+        private readonly Func<XamlObjectWriter, object> _readCurrentInstance = static writer => writer.Current.Instance;
+
+        /// <summary>The shared direct markup extension callback.</summary>
+        private readonly Func<System.Windows.Markup.MarkupExtension, IServiceProvider, object> _provideValue = static (extension, provider) => extension.ProvideValue(provider);
+
+        /// <summary>The shared direct initialization callback.</summary>
+        private readonly Action<ISupportInitialize, bool> _initialize = static (instance, begin) =>
+        {
+            if (begin)
+            {
+                instance.BeginInit();
+            }
+            else
+            {
+                instance.EndInit();
+            }
+        };
+
+        /// <summary>The shared direct URI assignment callback.</summary>
+        private readonly Action<System.Windows.Markup.IUriContext, Uri> _setBaseUri = static (context, baseUri) => context.BaseUri = baseUri;
+
+        /// <summary>The shared direct component connection callback.</summary>
+        private readonly Action<System.Windows.Markup.IComponentConnector, int, object> _connect = static (connector, connectionId, instance) => connector.Connect(connectionId, instance);
+
+        /// <summary>Reads the live instance before completion mutates the published result.</summary>
+        /// <param name="writer">The writer whose context remains available.</param>
+        /// <returns>The current scope instance.</returns>
+        internal object ReadCurrentInstance(XamlObjectWriter writer) => _readCurrentInstance(writer);
+
+        /// <summary>Invokes a markup extension while the writer runtime remains available.</summary>
+        /// <param name="writer">The writer supplying runtime diagnostics.</param>
+        /// <param name="extension">The captured extension being invoked.</param>
+        /// <param name="provider">The live service provider.</param>
+        /// <returns>The value returned by the extension.</returns>
+        internal object ProvideValue(XamlObjectWriter writer, System.Windows.Markup.MarkupExtension extension, IServiceProvider provider)
+        {
+            try
+            {
+                return _provideValue(extension, provider);
+            }
+            catch (Exception error) when (!IsCriticalUriContextError(error))
+            {
+                throw writer.WriterError($"Provide value on '{extension.GetType()}' threw an exception.", error);
+            }
+        }
+
+        /// <summary>Calls initialization with the native direct-callback exception wrapper.</summary>
+        /// <param name="writer">The writer supplying runtime diagnostics.</param>
+        /// <param name="type">The captured schema type.</param>
+        /// <param name="instance">The captured object instance.</param>
+        /// <param name="begin">Whether initialization is beginning.</param>
+        internal void Initialize(XamlObjectWriter writer, XamlType type, object instance, bool begin)
+        {
+            try
+            {
+                if (instance is ISupportInitialize initialize)
+                {
+                    _initialize(initialize, begin);
+                }
+            }
+            catch (Exception error) when (!IsCriticalUriContextError(error))
+            {
+                throw writer.WriterError($"Initialization of '{type}' threw an exception.", error);
+            }
+        }
+
+        /// <summary>Assigns the base URI with runtime callback exception handling.</summary>
+        /// <param name="writer">The writer supplying runtime diagnostics.</param>
+        /// <param name="type">The captured schema type.</param>
+        /// <param name="context">The captured URI-aware instance.</param>
+        /// <param name="baseUri">The live context URI.</param>
+        internal void SetBaseUri(XamlObjectWriter writer, XamlType type, System.Windows.Markup.IUriContext context, Uri baseUri)
+        {
+            try
+            {
+                _setBaseUri(context, baseUri);
+            }
+            catch (Exception error) when (!IsCriticalUriContextError(error))
+            {
+                throw writer.WriterError($"Add value to dictionary of type '{type}' threw an exception.", error);
+            }
+        }
+
+        /// <summary>Calls the root connector with runtime callback exception handling.</summary>
+        /// <param name="writer">The writer supplying runtime diagnostics.</param>
+        /// <param name="connector">The root connector.</param>
+        /// <param name="connectionId">The assigned connection identifier.</param>
+        /// <param name="instance">The captured connected instance.</param>
+        internal void Connect(XamlObjectWriter writer, System.Windows.Markup.IComponentConnector connector, int connectionId, object instance)
+        {
+            try
+            {
+                _connect(connector, connectionId, instance);
+            }
+            catch (Exception error) when (!IsCriticalUriContextError(error))
+            {
+                throw writer.WriterError("Set connectionId threw an exception.", error);
+            }
+        }
     }
 }

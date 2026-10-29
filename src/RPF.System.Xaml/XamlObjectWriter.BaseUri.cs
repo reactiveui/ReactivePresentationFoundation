@@ -31,31 +31,25 @@ public partial class XamlObjectWriter
     /// <param name="value">The URI text supplied by the directive.</param>
     private void AssignBaseUri(ObjectFrame frame, object value)
     {
-        if (_baseUri is not null || _frames.Count > 1)
+        if (_baseUri is not null || _scopeDepth + (_savedAmbientContext?.Count ?? 0) > ParentFrameOffset)
         {
             throw WriterError("The base URI can be assigned only once on the root object.");
         }
 
         _baseUri = new((string)value);
-        SetInstanceBaseUri(frame);
+        SetInstanceBaseUri(frame.Type, frame.Instance);
     }
 
     /// <summary>Initializes an existing URI context before its construction callback or after a late base directive.</summary>
-    /// <param name="frame">The initialized object.</param>
-    private void SetInstanceBaseUri(ObjectFrame frame)
+    /// <param name="type">The initialized object's captured schema type.</param>
+    /// <param name="instance">The initialized object.</param>
+    private void SetInstanceBaseUri(XamlType type, object instance)
     {
-        if (_baseUri is null || frame.Instance is not IUriContext context)
+        if (_baseUri is null || instance is not IUriContext context)
         {
             return;
         }
 
-        try
-        {
-            context.BaseUri = _baseUri;
-        }
-        catch (Exception error) when (!IsCriticalUriContextError(error))
-        {
-            throw WriterError($"Setting the base URI on '{frame.Type}' threw an exception.", error);
-        }
+        _initializationRuntime.SetBaseUri(this, type, context, _baseUri);
     }
 }

@@ -1,6 +1,8 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+// Scope transitions adapted from dotnet/wpf commit 4726a1a94599e1c2aa090f5326e2ca930f016c7d.
+// Licensed to the .NET Foundation under one or more agreements under the MIT license.
 #nullable disable
 namespace System.Xaml;
 
@@ -16,13 +18,25 @@ public partial class XamlObjectWriter
             return;
         }
 
-        ValidateEndMember();
-        var frame = Current;
-        if (frame.HasValue)
+        var frame = ValidateEndMember();
+        _nextNodeMustBeEndMember = false;
+        _result = null;
+        if (frame.Member == XamlLanguage.Arguments || frame.Member == XamlLanguage.PositionalParameters)
         {
-            CompleteMemberValue(frame);
+            CompleteConstructorArguments(frame.Member);
+        }
+        else if (Current.Type is null)
+        {
+            frame.Value = Current.Instance;
+            frame.HasValue = true;
+            if (!CompleteMemberValue(frame))
+            {
+                PopCurrentFrame();
+            }
         }
 
+        // Member conversion and assignment can move the active scope.
+        frame = Current ?? _emptyFrame;
         frame.Member = null;
         frame.Value = null;
         frame.HasValue = false;
@@ -39,40 +53,27 @@ public partial class XamlObjectWriter
         }
 
         CheckValueBoundary();
-        ValidateGetObject();
-        var parent = Current;
-        var parentMember = parent.Member;
+        var parentMember = ValidateGetObject();
         _result = null;
-        EnsureInstance(parent);
-        var parentInstance = parent.Instance;
-        var frame = new ObjectFrame(parentMember.Type, true)
+        PrepareGetObjectScope();
+        var parent = ReadParentFrame();
+        if (parent?.Instance is null && parentMember != XamlLanguage.Arguments)
         {
-            NamespaceRestore = _pendingNamespaceRestore ?? new Dictionary<string, string>(_namespaces, StringComparer.Ordinal),
-        };
-        _pendingNamespaceRestore = null;
-        _frames.Add(frame);
-        object value;
-        try
-        {
-            value = parentMember.Invoker.GetValue(parentInstance);
-        }
-        catch (Exception error) when (!IsCriticalUriContextError(error))
-        {
-            throw WriterError($"Get property '{parentMember}' threw an exception.", Unwrap(error));
+            // Native LiftScope changes depth, while construction still observes this untyped frame.
+            _scopeDepth--;
+            EnsureInstance(Current ?? _emptyFrame);
+            _scopeDepth++;
         }
 
-        if (value is null)
-        {
-            throw WriterError($"Collection property '{parentInstance.GetType()}'.'{parentMember.Name}' is null.");
-        }
+        var frame = Current ?? _emptyFrame;
+        frame.Retrieved = true;
+        var parentInstance = ReadParentFrame()?.Instance;
+        frame.Type = parentMember.Type;
+        var value = GetExistingMemberValue(parentMember, parentInstance);
 
         // A getter can change the active scope before returning its instance.
         var target = Current ?? _emptyFrame;
         target.Instance = value;
-        target.Created = true;
-
-        // Native instance assignment bypasses construction and its before-properties callback.
-        target.BeforeProperties = true;
     }
 
     /// <summary>Checks whether a directive supplies construction inputs.</summary>
@@ -82,14 +83,55 @@ public partial class XamlObjectWriter
         property == XamlLanguage.Arguments || property == XamlLanguage.PositionalParameters ||
         property == XamlLanguage.FactoryMethod || property == XamlLanguage.TypeArguments || property == XamlLanguage.Base;
 
+    /// <summary>Recognizes directives forbidden after an instance already exists.</summary>
+    /// <param name="property">The proposed member.</param>
+    /// <returns>Whether this is a native text-construction directive.</returns>
+    private static bool IsTextConstructionDirective(XamlMember property) => property == XamlLanguage.Arguments ||
+        property == XamlLanguage.FactoryMethod || property == XamlLanguage.PositionalParameters || property == XamlLanguage.TypeArguments;
+
     /// <summary>Checks whether a member requires an instance before receiving its value.</summary>
     /// <param name="frame">The object receiving the member.</param>
     /// <param name="property">The proposed member.</param>
     /// <returns>Whether member processing must create or use the object instance.</returns>
     private static bool MemberRequiresInstance(ObjectFrame frame, XamlMember property) =>
-        !DelaysConstruction(property) && !(property == XamlLanguage.Key && !frame.Created) &&
-        !(frame.Retrieved && !frame.Created && property == XamlLanguage.Uid &&
+        !DelaysConstruction(property) && !(property == XamlLanguage.Key && frame.Instance is null) &&
+        !(frame.Retrieved && frame.Instance is null && property == XamlLanguage.Uid &&
             frame.Type.GetAliasedProperty(XamlLanguage.Uid) is null);
+
+    /// <summary>Reuses an untyped namespace scope or pushes the existing-value scope.</summary>
+    private void PrepareGetObjectScope()
+    {
+        if (Current?.Type is not null)
+        {
+            PushFrame(new(null)
+            {
+                NamespaceRestore = _pendingNamespaceRestore ?? new Dictionary<string, string>(_namespaces, StringComparer.Ordinal),
+            });
+        }
+
+        _pendingNamespaceRestore = null;
+    }
+
+    /// <summary>Invokes an existing-value getter and reports its native failure.</summary>
+    /// <param name="parentMember">The member being retrieved.</param>
+    /// <param name="parentInstance">The instance supplying the member.</param>
+    /// <returns>The non-null retrieved value.</returns>
+    private object GetExistingMemberValue(XamlMember parentMember, object parentInstance)
+    {
+        object value;
+        try
+        {
+            value = parentMember.IsDirective
+                ? parentMember.Type.Invoker.CreateInstance(null)
+                : parentMember.Invoker.GetValue(parentInstance);
+        }
+        catch (Exception error) when (!IsCriticalUriContextError(error))
+        {
+            throw WriterError($"Get property '{parentMember}' threw an exception.", Unwrap(error));
+        }
+
+        return value ?? throw WriterError($"Collection property '{parentInstance.GetType()}'.'{parentMember.Name}' is null.");
+    }
 
     /// <summary>Checks duplicate members and starts construction when required.</summary>
     /// <param name="frame">The object receiving the member.</param>
@@ -102,9 +144,10 @@ public partial class XamlObjectWriter
         }
 
         _ = frame.Members.Add(property);
+        CheckLateConstructionDirective(frame, property);
         if (MemberRequiresInstance(frame, property))
         {
-            if (frame.Retrieved && !frame.Created)
+            if (frame.Retrieved && frame.Instance is null)
             {
                 var error = new XamlInternalException("Failed attempting to create an Implicit Type with a constructor.");
                 SetExceptionCoordinates(error);
@@ -112,7 +155,6 @@ public partial class XamlObjectWriter
             }
 
             EnsureInstance(frame);
-            EnsureBeforeProperties(frame);
         }
 
         if (!property.IsUnknown)
@@ -123,12 +165,41 @@ public partial class XamlObjectWriter
         throw WriterError($"Cannot set unknown member '{property}'.");
     }
 
+    /// <summary>Completes the current argument collection after validating its native scope type.</summary>
+    /// <param name="property">The argument directive being completed.</param>
+    private void CompleteConstructorArguments(XamlMember property)
+    {
+        if (property == XamlLanguage.PositionalParameters && !Current.Type.IsMarkupExtension)
+        {
+            var error = new XamlInternalException("Type with positional parameters is not a markup extension.");
+            SetExceptionCoordinates(error);
+            throw error;
+        }
+
+        // A namespace scope has no current collection even when its parent owns the directive.
+        Current.ConstructorArguments = Current.Arguments.ToArray();
+    }
+
+    /// <summary>Rejects construction inputs after tracking the already-open member and duplicate state.</summary>
+    /// <param name="frame">The member owner.</param>
+    /// <param name="property">The tracked construction directive.</param>
+    private void CheckLateConstructionDirective(ObjectFrame frame, XamlMember property)
+    {
+        if (frame.Instance is null || !IsTextConstructionDirective(property))
+        {
+            return;
+        }
+
+        throw WriterError($"Construction directive '{property.Name}' must be an attribute or the first property element.");
+    }
+
     /// <summary>Validates the position of an end-member node.</summary>
+    /// <returns>The typed frame containing the member being completed.</returns>
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Usage", "CA2201", Justification = "The canonical writer throws NullReferenceException for EndMember after a completed root.")]
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "SST2409", Justification = "The canonical writer throws NullReferenceException for EndMember after a completed root.")]
-    private void ValidateEndMember()
+    private ObjectFrame ValidateEndMember()
     {
-        if (Current is null)
+        if (_frames.Count == 0 && Current.Type is null)
         {
             if (_hasRoot)
             {
@@ -138,27 +209,29 @@ public partial class XamlObjectWriter
             throw WriterError("XAML Node Stream: EndMember must follow StartObject and StartMember.");
         }
 
-        if (Current.Member is not null)
+        var frame = Current.Type is null ? ReadParentFrame() : Current;
+        if (frame?.Member is not null)
         {
-            return;
+            return frame;
         }
 
-        throw WriterError($"XAML Node Stream: Missing StartMember on Type '{Current.Type}' before EndMember.");
+        throw WriterError(Current.Type is null
+            ? "XAML Node Stream: EndMember must follow StartObject and StartMember."
+            : $"XAML Node Stream: Missing StartMember on Type '{Current.Type}' before EndMember.");
     }
 
     /// <summary>Validates the position of a collection retrieval node.</summary>
-    private void ValidateGetObject()
+    /// <returns>The property whose existing value is requested.</returns>
+    private XamlMember ValidateGetObject()
     {
-        if (Current is null)
+        var frame = Current?.Type is null && _scopeDepth + (_savedAmbientContext?.Count ?? 0) > 1 ? ReadParentFrame() : Current;
+        if (frame?.Member is not null)
         {
-            throw WriterError("XAML Node Stream: GetObject must follow a StartObject and StartMember.");
+            return frame.Member;
         }
 
-        if (Current.Member is not null)
-        {
-            return;
-        }
-
-        throw WriterError(MissingMember("GetObject"));
+        throw WriterError(frame?.Type is null
+            ? "XAML Node Stream: GetObject must follow a StartObject and StartMember."
+            : $"XAML Node Stream: GetObject requires a StartMember after StartObject '{frame.Type}'.");
     }
 }
