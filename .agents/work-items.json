@@ -189,6 +189,15 @@
           "tests/RPF.Presentation.Tests/GridDefinitionCollectionGuardParity"
         ],
         "tokenHash": "3264753AFE7F1763C108D64E6376F0FD438C29A30716F0CF9CD8DCACDA163ACE"
+      },
+      "xml-namespace-mapping-clear-parity": {
+        "owner": "codex-linux-xmlclear-20261029",
+        "expiresUtc": "2026-10-29T18:26:55.8900517\u002B00:00",
+        "scopes": [
+          "src/RPF.PresentationFramework/Data/XmlNamespaceMappingCollection.cs",
+          "tests/RPF.Presentation.Tests/XmlNamespaceMappingCollectionClearParity"
+        ],
+        "tokenHash": "E434F9147FC695127275F310162EB2E2766808C8A40E939B3EA2C56A5E09FE50"
       }
     },
     "completed": {
@@ -4696,6 +4705,13 @@
         "command": "claim",
         "baseCommit": "dff3bea18dbbcb60c595b574cf5cb04fa865eb03",
         "validUntilUtc": "2026-10-29T18:25:06.4096319\u002B00:00"
+      },
+      "d9555e6fd3d14b1c8e6349c613c9e0ac": {
+        "id": "xml-namespace-mapping-clear-parity",
+        "owner": "codex-linux-xmlclear-20261029",
+        "command": "claim",
+        "baseCommit": "c3d14139cfa37d952e2e9ed95478a81c69ececfd",
+        "validUntilUtc": "2026-10-29T18:26:55.8900517\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -4747,7 +4763,7 @@
     {
       "id": "xml-namespace-mapping-clear-parity",
       "priority": 2,
-      "status": "ready",
+      "status": "in-progress",
       "title": "Match WPF XML namespace collection clear order",
       "source": "WPF XmlNamespaceMappingCollection.Clear completes Count and CopyTo snapshot before removal; RPF removes during live enumeration, changing observable virtual enumerator and exception behavior.",
       "dependsOn": [],
@@ -4760,7 +4776,14 @@
         "Add C# tests for ordinary mappings, observable enumeration and failures; run relevant Linux tests."
       ],
       "nextActions": "Claim before edits; compare WPF source and cover reentrant count/copy mismatch and preservation of built-in namespaces.",
-      "claim": null
+      "claim": {
+        "owner": "codex-linux-xmlclear-20261029",
+        "expiresUtc": "2026-10-29T18:26:55.8900517\u002B00:00",
+        "scopes": [
+          "src/RPF.PresentationFramework/Data/XmlNamespaceMappingCollection.cs",
+          "tests/RPF.Presentation.Tests/XmlNamespaceMappingCollectionClearParity"
+        ]
+      }
     },
     {
       "id": "grid-definition-collection-guard-parity",
