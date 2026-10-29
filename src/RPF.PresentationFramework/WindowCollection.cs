@@ -9,7 +9,7 @@ namespace System.Windows;
 public sealed class WindowCollection : ICollection
 {
     /// <summary>Stores registered windows.</summary>
-    private readonly List<Window> _items = [];
+    private readonly ArrayList _items = new(1);
 
     /// <summary>Stores a stable enumeration snapshot until the collection changes.</summary>
     private Window[] _snapshot = [];
@@ -21,16 +21,16 @@ public sealed class WindowCollection : ICollection
     public bool IsSynchronized => false;
 
     /// <summary>Gets the synchronization root.</summary>
-    public object SyncRoot => ((ICollection)_items).SyncRoot;
+    public object SyncRoot => _items.SyncRoot;
 
     /// <summary>Gets the window at the specified index.</summary>
     /// <param name="index">The zero-based index.</param>
-    public Window this[int index] => _items[index];
+    public Window this[int index] => (Window)_items[index]!;
 
     /// <summary>Copies the windows to an array.</summary>
     /// <param name="array">The destination array.</param>
     /// <param name="index">The first destination index.</param>
-    public void CopyTo(Array array, int index) => ((ICollection)_items).CopyTo(array, index);
+    public void CopyTo(Array array, int index) => _items.CopyTo(array, index);
 
     /// <summary>Copies the windows to a typed array.</summary>
     /// <param name="array">The destination array.</param>
@@ -52,8 +52,8 @@ public sealed class WindowCollection : ICollection
             return;
         }
 
-        _items.Add(window);
-        _snapshot = _items.ToArray();
+        _ = _items.Add(window);
+        UpdateSnapshot();
         AutomationPeerObservers.NotifyRootsChanged();
     }
 
@@ -61,16 +61,32 @@ public sealed class WindowCollection : ICollection
     /// <param name="window">The window.</param>
     internal void Remove(Window window)
     {
-        if (!_items.Remove(window))
+        var index = _items.IndexOf(window);
+        if (index < 0)
         {
             return;
         }
 
-        _snapshot = _items.ToArray();
+        _items.RemoveAt(index);
+        UpdateSnapshot();
         AutomationPeerObservers.NotifyRootsChanged();
     }
 
     /// <summary>Returns an enumeration safe against close callbacks.</summary>
     /// <returns>The stable windows.</returns>
     internal Window[] Snapshot() => _snapshot;
+
+    /// <summary>Publishes a typed snapshot for iteration across window callbacks.</summary>
+    private void UpdateSnapshot()
+    {
+        if (_items.Count == 0)
+        {
+            _snapshot = [];
+            return;
+        }
+
+        var snapshot = new Window[_items.Count];
+        _items.CopyTo(snapshot, 0);
+        _snapshot = snapshot;
+    }
 }
