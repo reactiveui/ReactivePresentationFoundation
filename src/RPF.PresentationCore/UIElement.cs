@@ -244,6 +244,9 @@ public partial class UIElement : Media.Visual, IInputElement
     /// <summary>Gets whether this element is connected directly to a presentation source.</summary>
     internal virtual bool IsPresentationRoot => false;
 
+    /// <summary>Gets whether this element is effectively considered to have keyboard focus.</summary>
+    protected internal virtual bool HasEffectiveKeyboardFocus => IsKeyboardFocused;
+
     /// <summary>Requests keyboard focus.</summary>
     /// <returns>Whether focus was acquired.</returns>
     public bool Focus()
