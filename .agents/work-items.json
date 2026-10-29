@@ -90,7 +90,7 @@
       },
       "xaml-writer-root-context": {
         "owner": "codex-xaml-root-20261029",
-        "expiresUtc": "2026-10-29T07:38:12.4016460\u002B00:00",
+        "expiresUtc": "2026-10-29T07:47:39.9031044\u002B00:00",
         "scopes": [
           "src/RPF.System.Xaml/XamlObjectWriter.Services.cs",
           "src/RPF.System.Xaml/XamlObjectWriter.SavedContext.cs"
@@ -2889,6 +2889,13 @@
         "command": "renew",
         "baseCommit": "1b53d31102e6eaee7476aa056e27e46adcb8c8d5",
         "validUntilUtc": "2026-10-29T07:37:48.1652104\u002B00:00"
+      },
+      "bd3b53f5c299422db8e9989a4963eeb3": {
+        "id": "xaml-writer-root-context",
+        "owner": "codex-xaml-root-20261029",
+        "command": "renew",
+        "baseCommit": "e9e1050b6efe1ae592907a25cb08a845e8962475",
+        "validUntilUtc": "2026-10-29T07:38:12.4016460\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -4408,7 +4415,7 @@
       "nextActions": "Claim the two disjoint System.Xaml writer files before edits; coordinate real writer integration with the active BAML and DeferrableContent owners, retaining native custom factory behavior.",
       "claim": {
         "owner": "codex-xaml-root-20261029",
-        "expiresUtc": "2026-10-29T07:38:12.4016460\u002B00:00",
+        "expiresUtc": "2026-10-29T07:47:39.9031044\u002B00:00",
         "scopes": [
           "src/RPF.System.Xaml/XamlObjectWriter.Services.cs",
           "src/RPF.System.Xaml/XamlObjectWriter.SavedContext.cs"
