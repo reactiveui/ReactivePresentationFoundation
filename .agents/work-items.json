@@ -131,12 +131,12 @@
         "owner": "codex-binding-callback-20261029"
       },
       "dependency-property-recovery-publication": {
-        "commit": "4e3defdc3fc31637c313e8f8b95f763b96e6ccef",
-        "summary": "Implement deferred local enumeration and internal local-read recovery support with native-backed TUnit coverage.",
-        "tests": "Standalone owned-source snapshot: Windows and Fedora net10/net11 full WindowsBase 1134 passed each; additional inheritance/style selection 22 passed each after native-verified expectation correction. Native WPF deferred mutation 26 passed per Windows TFM and inheritance/style 13 passed per TFM. Archive builds emitted MinVer warnings because Git metadata was absent; Linux logs and Windows logs under C:/Users/chris/.codex/rpf-dp-standalone-*.log and rpf-dp-inheritance-corrected-*.log. Mtpunittestmcp coverage inspected; no GitHub Actions used.",
-        "nextActions": "Verify local-read recovery projection for non-preserving expressions, accepted-current and deferred factories without side effects; characterize mixed physical/deferred projections and inherited/animation/style topology beyond the tested cohorts; assess ordinary-read and mutation performance. Integrate with inline parent recovery and repeat affected regression suites. Full WPF API parity remains open.",
-        "recordedUtc": "2026-10-29T02:14:51.7669986\u002B00:00",
-        "owner": "codex-dp-resume-20261029"
+        "commit": "13e30971262cf8e014978f0c3b3aa7810977731b",
+        "summary": "Retire superseded accepted current ownership only on physical text publication and classify live expression ownership.",
+        "tests": "Standalone Windows/Fedora net10 full WindowsBase 1152 passed each; net11 Windows/Fedora binding 1005 and property parity/reentry 27 passed each on efd72 base. Earlier full WindowsBase net11 1152 passed each on the preceding base. Combined efd72 Windows/Fedora net10/net11 TextBlock 2427, binding 1005, visibility 158, lifecycle 21, Flow 12 and geometry 3 passed per configuration; native WPF edited/no-edit matrices and PhysicalEdits 36 per framework passed. Archive snapshots emitted MinVer fallback warnings because Git metadata was absent. Full Presentation diagnostics retained separate Debug.Fail, symlink and Linux STA failures. Mtpunittestmcp coverage inspected; no GitHub Actions used.",
+        "nextActions": "Verify local-read recovery projection for non-preserving expressions, accepted-current and deferred factories without side effects; characterize mixed physical/deferred projections and inherited/animation/style topology beyond the tested cohorts; assess ordinary-read and mutation performance. Integrate with inline parent recovery and repeat affected regression suites. Full WPF API parity remains open. Physical-edited current and one-way cases were characterized and fixed; continue mixed source, physical publication reentry and nested recovery coverage; measure ordinary and mutation performance. Parent/format drafts remain uncommitted pending scope handoff and combined validation.",
+        "recordedUtc": "2026-10-29T03:00:56.7725243\u002B00:00",
+        "owner": "codex-dp-physical-expanded-20261029"
       },
       "uielement-isvisible-parity": {
         "commit": "5cb79d014ebcac464612f893620424ab579add95",
@@ -1141,6 +1141,13 @@
         "command": "renew",
         "baseCommit": "fa201ee004e5c15449f09ae635d0db4a710aacc8",
         "validUntilUtc": "2026-10-29T03:20:34.1413666\u002B00:00"
+      },
+      "ed8243a9adee4222a060e0dcabc62dd4": {
+        "id": "dependency-property-recovery-publication",
+        "owner": "codex-dp-physical-expanded-20261029",
+        "command": "checkpoint",
+        "baseCommit": "13e30971262cf8e014978f0c3b3aa7810977731b",
+        "validUntilUtc": "2026-10-29T03:29:18.1003316\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -2390,12 +2397,12 @@
         ]
       },
       "lastCheckpoint": {
-        "commit": "4e3defdc3fc31637c313e8f8b95f763b96e6ccef",
-        "summary": "Implement deferred local enumeration and internal local-read recovery support with native-backed TUnit coverage.",
-        "tests": "Standalone owned-source snapshot: Windows and Fedora net10/net11 full WindowsBase 1134 passed each; additional inheritance/style selection 22 passed each after native-verified expectation correction. Native WPF deferred mutation 26 passed per Windows TFM and inheritance/style 13 passed per TFM. Archive builds emitted MinVer warnings because Git metadata was absent; Linux logs and Windows logs under C:/Users/chris/.codex/rpf-dp-standalone-*.log and rpf-dp-inheritance-corrected-*.log. Mtpunittestmcp coverage inspected; no GitHub Actions used.",
-        "nextActions": "Verify local-read recovery projection for non-preserving expressions, accepted-current and deferred factories without side effects; characterize mixed physical/deferred projections and inherited/animation/style topology beyond the tested cohorts; assess ordinary-read and mutation performance. Integrate with inline parent recovery and repeat affected regression suites. Full WPF API parity remains open.",
-        "recordedUtc": "2026-10-29T02:14:51.7669986\u002B00:00",
-        "owner": "codex-dp-resume-20261029"
+        "commit": "13e30971262cf8e014978f0c3b3aa7810977731b",
+        "summary": "Retire superseded accepted current ownership only on physical text publication and classify live expression ownership.",
+        "tests": "Standalone Windows/Fedora net10 full WindowsBase 1152 passed each; net11 Windows/Fedora binding 1005 and property parity/reentry 27 passed each on efd72 base. Earlier full WindowsBase net11 1152 passed each on the preceding base. Combined efd72 Windows/Fedora net10/net11 TextBlock 2427, binding 1005, visibility 158, lifecycle 21, Flow 12 and geometry 3 passed per configuration; native WPF edited/no-edit matrices and PhysicalEdits 36 per framework passed. Archive snapshots emitted MinVer fallback warnings because Git metadata was absent. Full Presentation diagnostics retained separate Debug.Fail, symlink and Linux STA failures. Mtpunittestmcp coverage inspected; no GitHub Actions used.",
+        "nextActions": "Verify local-read recovery projection for non-preserving expressions, accepted-current and deferred factories without side effects; characterize mixed physical/deferred projections and inherited/animation/style topology beyond the tested cohorts; assess ordinary-read and mutation performance. Integrate with inline parent recovery and repeat affected regression suites. Full WPF API parity remains open. Physical-edited current and one-way cases were characterized and fixed; continue mixed source, physical publication reentry and nested recovery coverage; measure ordinary and mutation performance. Parent/format drafts remain uncommitted pending scope handoff and combined validation.",
+        "recordedUtc": "2026-10-29T03:00:56.7725243\u002B00:00",
+        "owner": "codex-dp-physical-expanded-20261029"
       }
     },
     {
