@@ -1,7 +1,6 @@
 {
   "version": 1,
   "nextReady": [
-    "platform-hittest-capture-parity",
     "github-central-task-locking",
     "binding-expression-status-api",
     "binding-source-transfer-dirty-phases",
@@ -139,6 +138,15 @@
           "tests/RPF.Sdk.Tests/AgentWorkLegacyHistory"
         ],
         "tokenHash": "F33EF62EC6FC6932FDCEF927D4848DFF2498AACD0700968DD913BE2EC0C16944"
+      },
+      "platform-hittest-capture-parity": {
+        "owner": "codex-linux-capture-hittest-20261029",
+        "expiresUtc": "2026-10-29T14:34:05.3208654\u002B00:00",
+        "scopes": [
+          "src/RPF.Platform/WindowInputDispatcher.cs",
+          "tests/RPF.Platform.Tests/HitTestVisibilityCaptureParity"
+        ],
+        "tokenHash": "C803C67EA27DC8D7DC6D7E7437C4248E9A0BFFB7E464461AE4DFAED512701F4D"
       }
     },
     "completed": {
@@ -3671,6 +3679,13 @@
         "command": "complete",
         "baseCommit": "36f63cd1959cbf91c814e537d902bc24b9784fa2",
         "validUntilUtc": "2026-10-29T14:23:20.1498507\u002B00:00"
+      },
+      "2aa4591648aa471d8ac9605ea1c9323b": {
+        "id": "platform-hittest-capture-parity",
+        "owner": "codex-linux-capture-hittest-20261029",
+        "command": "claim",
+        "baseCommit": "3ffcfcc7741fdc91bada5136a0e4a82457426ffa",
+        "validUntilUtc": "2026-10-29T14:34:05.3208654\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -3722,7 +3737,7 @@
     {
       "id": "platform-hittest-capture-parity",
       "priority": 1,
-      "status": "ready",
+      "status": "in-progress",
       "title": "Reevaluate captured pointer hit-test visibility",
       "source": "WPF MouseDevice schedules input-priority capture reevaluation on IsHitTestVisibleChanged and rereads current eligibility.",
       "dependsOn": [],
@@ -3735,7 +3750,14 @@
         "Add focused Linux TUnit tests for cancellation, restore-before-pump, capture replacement, handler cleanup and keyboard-focus independence."
       ],
       "nextActions": "Compare source-backed WPF timing and preserve existing pointer semantics; stationary pointer hover synchronization and public Mouse capture APIs remain separate work.",
-      "claim": null
+      "claim": {
+        "owner": "codex-linux-capture-hittest-20261029",
+        "expiresUtc": "2026-10-29T14:34:05.3208654\u002B00:00",
+        "scopes": [
+          "src/RPF.Platform/WindowInputDispatcher.cs",
+          "tests/RPF.Platform.Tests/HitTestVisibilityCaptureParity"
+        ]
+      }
     },
     {
       "id": "skia-hittest-visibility-parity",
