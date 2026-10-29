@@ -727,6 +727,14 @@
         "nextActions": "Characterize native duplicate parent-value checks and pending-add cases before claiming complete retrieved-frame completion parity; verify parent-constructor failure and broader native/AOT cohorts.",
         "recordedUtc": "2026-10-29T18:41:32.9490442\u002B00:00",
         "owner": "codex-getobject-completion-8bc7788fd0a74057bb42940eaaee8747"
+      },
+      "xaml-construction-reentrancy-parity": {
+        "commit": "3c67d979d255fc31d7810e3d4239119987f90cc9",
+        "summary": "Implement live construction, factory, value and namespace scope transitions, independent logical depth, reentrant initialization/completion and markup receiver dispatch, qualified public factories, access-level owner visibility, and native error ordering.",
+        "tests": "Fedora 45 Release net10.0 and net11.0: focused XamlConstructionReentrancyParity TUnit 77 passed; broad Xaml* 382 passed, full RPF.Baml.Tests 124 passed, template owner/content/resource scope 12\u002B5\u002B5 passed per framework, zero failures or skips. Strict analyzer-equipped builds passed; MTP inspected scoped Cobertura. Native Windows WPF runtime and Native AOT were not run.",
+        "nextActions": "Complete WPF Clear semantics for retained name-fixup graph, name-scope ownership and name-resolution completion subscriptions: this requires coordinating XamlObjectWriter.Names.cs, Services.cs and saved contexts rather than blindly preserving global dictionaries. Implement positional argument descriptor/type conversion and deferred markup-extension unpacking; verify x:Initialization converter Clear/reentry scope recovery. Implement authorized nonpublic factory fallback only with source-backed exact assembly/type access and AOT-compatible behavior; current public factory path intentionally does not grant arbitrary reflection access. Characterize WPF pending collection adds and any remaining GetObject completion cases. Keep all prior queue handoffs and native runtime/AOT limitations explicit; do not claim full WPF parity.",
+        "recordedUtc": "2026-10-29T21:33:22.5414046\u002B00:00",
+        "owner": "codex-construction-parity-123b0735fe874f1e88ccb2078ba42519"
       }
     },
     "operations": {
@@ -5825,6 +5833,13 @@
         "command": "claim",
         "baseCommit": "6313b1a907f4d0ea752601f8297d237c91ccfd47",
         "validUntilUtc": "2026-10-29T23:35:09.4730321\u002B00:00"
+      },
+      "f1cb0629a7d840c7a2103b855700e308": {
+        "id": "xaml-construction-reentrancy-parity",
+        "owner": "codex-construction-parity-123b0735fe874f1e88ccb2078ba42519",
+        "command": "checkpoint",
+        "baseCommit": "3c67d979d255fc31d7810e3d4239119987f90cc9",
+        "validUntilUtc": "2026-10-29T23:35:09.4730321\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -8533,6 +8548,14 @@
           "src/RPF.System.Xaml/XamlObjectWriter.Errors.cs",
           "tests/RPF.Presentation.Tests/XamlConstructionReentrancyParity"
         ]
+      },
+      "lastCheckpoint": {
+        "commit": "3c67d979d255fc31d7810e3d4239119987f90cc9",
+        "summary": "Implement live construction, factory, value and namespace scope transitions, independent logical depth, reentrant initialization/completion and markup receiver dispatch, qualified public factories, access-level owner visibility, and native error ordering.",
+        "tests": "Fedora 45 Release net10.0 and net11.0: focused XamlConstructionReentrancyParity TUnit 77 passed; broad Xaml* 382 passed, full RPF.Baml.Tests 124 passed, template owner/content/resource scope 12\u002B5\u002B5 passed per framework, zero failures or skips. Strict analyzer-equipped builds passed; MTP inspected scoped Cobertura. Native Windows WPF runtime and Native AOT were not run.",
+        "nextActions": "Complete WPF Clear semantics for retained name-fixup graph, name-scope ownership and name-resolution completion subscriptions: this requires coordinating XamlObjectWriter.Names.cs, Services.cs and saved contexts rather than blindly preserving global dictionaries. Implement positional argument descriptor/type conversion and deferred markup-extension unpacking; verify x:Initialization converter Clear/reentry scope recovery. Implement authorized nonpublic factory fallback only with source-backed exact assembly/type access and AOT-compatible behavior; current public factory path intentionally does not grant arbitrary reflection access. Characterize WPF pending collection adds and any remaining GetObject completion cases. Keep all prior queue handoffs and native runtime/AOT limitations explicit; do not claim full WPF parity.",
+        "recordedUtc": "2026-10-29T21:33:22.5414046\u002B00:00",
+        "owner": "codex-construction-parity-123b0735fe874f1e88ccb2078ba42519"
       }
     },
     {
