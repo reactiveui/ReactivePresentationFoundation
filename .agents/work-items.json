@@ -16,6 +16,7 @@
     "xaml-writer-root-context",
     "xaml-connection-id-parity",
     "xaml-root-connection-parity",
+    "xaml-member-error-state",
     "xaml-event-root-parity",
     "wpf-deferred-loader-state",
     "xaml-connection-state",
@@ -78,15 +79,6 @@
           "src/RPF.System.Xaml/XamlObjectWriter.Directives.cs"
         ],
         "tokenHash": "A894697981C9AC602D778D2E9A1E7818467112795A39B862A1C6D9BD39589EC5"
-      },
-      "xaml-member-error-state": {
-        "owner": "codex-linux-xaml-member-7a927eb5f60c407aa92fb31bbe554333",
-        "expiresUtc": "2026-10-29T16:51:30.7115430\u002B00:00",
-        "scopes": [
-          "src/RPF.System.Xaml/XamlObjectWriter.Nodes.cs",
-          "tests/RPF.Presentation.Tests/XamlMemberErrorStateParityTests.cs"
-        ],
-        "tokenHash": "6A2B20074C89DC9305B92171903D607F63D6D239C4007F47DAF0BD9E2A1BD58B"
       },
       "xaml-event-root-parity": {
         "owner": "codex-xaml-event-root-20261029",
@@ -4320,6 +4312,13 @@
         "command": "complete",
         "baseCommit": "66bc2534776cb3266b581dc656a52e64f7993f86",
         "validUntilUtc": "2026-10-29T17:05:22.0329795\u002B00:00"
+      },
+      "102ce499038f4b339ccdab4aa98efef8": {
+        "id": "xaml-member-error-state",
+        "owner": "codex-linux-xaml-member-7a927eb5f60c407aa92fb31bbe554333",
+        "command": "release",
+        "baseCommit": "a28ffbc162175e2ea56e515c17343c4bb38d152d",
+        "validUntilUtc": "2026-10-29T16:51:30.7115430\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -6256,7 +6255,7 @@
     {
       "id": "xaml-member-error-state",
       "priority": 2,
-      "status": "in-progress",
+      "status": "ready",
       "title": "Match XAML member state after callback errors",
       "source": "Native writer retains the started member when root connector initialization throws; subsequent StartMember reports missing EndMember without retrying the callback. Coordinate with xaml-root-connection-parity.",
       "dependsOn": [],
@@ -6269,14 +6268,7 @@
         "Verify native-backed TUnit retry and deferred BAML cases locally on Windows and Linux net10.0 and net11.0 without GitHub Actions."
       ],
       "nextActions": "Claim the writer node file before editing; characterize related construction and member failures and coordinate with the active root connector owner.",
-      "claim": {
-        "owner": "codex-linux-xaml-member-7a927eb5f60c407aa92fb31bbe554333",
-        "expiresUtc": "2026-10-29T16:51:30.7115430\u002B00:00",
-        "scopes": [
-          "src/RPF.System.Xaml/XamlObjectWriter.Nodes.cs",
-          "tests/RPF.Presentation.Tests/XamlMemberErrorStateParityTests.cs"
-        ]
-      },
+      "claim": null,
       "lastCheckpoint": {
         "commit": "9a84c2035512b3cd12091317db8dd1b84fe3332f",
         "summary": "Preserve opened member state across construction and connector failures; reject unknown members and content before opening a member.",
