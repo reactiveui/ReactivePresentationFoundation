@@ -1,6 +1,7 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.ComponentModel;
 using RPF.Presentation.Automation;
 
 namespace System.Windows;
@@ -156,6 +157,7 @@ public partial class UIElement : Media.Visual, IInputElement
     public bool IsArrangeValid { get; private set; } = true;
 
     /// <summary>Gets or sets the opacity applied to this element and its descendants.</summary>
+    [Localizability(LocalizationCategory.None, Readability = Readability.Unreadable)]
     public double Opacity { get => (double)GetValue(OpacityProperty)!; set => SetValue(OpacityProperty, value); }
 
     /// <summary>Gets or sets the cache policy applied to this element and its descendants.</summary>
@@ -167,6 +169,7 @@ public partial class UIElement : Media.Visual, IInputElement
     public bool Focusable { get => (bool?)GetValue(FocusableProperty) ?? false; set => SetValue(FocusableProperty, value); }
 
     /// <summary>Gets or sets whether the element renders and reserves layout space.</summary>
+    [Localizability(LocalizationCategory.None, Readability = Readability.Unreadable)]
     public Visibility Visibility { get => _visibilityCache; set => SetValue(VisibilityProperty, value); }
 
     /// <summary>Gets whether this element has keyboard focus.</summary>
@@ -186,6 +189,7 @@ public partial class UIElement : Media.Visual, IInputElement
     }
 
     /// <summary>Gets or sets the render size.</summary>
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     public Size RenderSize
     {
         get => _visibilityCache == Visibility.Collapsed ? default : field;
