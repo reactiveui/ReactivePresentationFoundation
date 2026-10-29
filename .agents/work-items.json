@@ -107,7 +107,7 @@
       },
       "xaml-root-connection-parity": {
         "owner": "codex-xaml-root-connection-20261029",
-        "expiresUtc": "2026-10-29T07:31:02.5162593\u002B00:00",
+        "expiresUtc": "2026-10-29T07:39:26.2988940\u002B00:00",
         "scopes": [
           "src/RPF.System.Xaml/XamlObjectWriter.Construction.cs"
         ],
@@ -2805,6 +2805,13 @@
         "command": "renew",
         "baseCommit": "1ac42134c3a9b5caf0c55951af772cb198245250",
         "validUntilUtc": "2026-10-29T07:30:40.9925088\u002B00:00"
+      },
+      "0b1ddd84cb07455b896c340e9efffbb4": {
+        "id": "xaml-root-connection-parity",
+        "owner": "codex-xaml-root-connection-20261029",
+        "command": "renew",
+        "baseCommit": "cdc99a5f84c75bb68670185dc653b4a5fb459349",
+        "validUntilUtc": "2026-10-29T07:31:02.5162593\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -4371,7 +4378,7 @@
       "nextActions": "Claim the construction file before editing; coordinate with the active connection-ID and saved-root owners and preserve native custom-writer behavior.",
       "claim": {
         "owner": "codex-xaml-root-connection-20261029",
-        "expiresUtc": "2026-10-29T07:31:02.5162593\u002B00:00",
+        "expiresUtc": "2026-10-29T07:39:26.2988940\u002B00:00",
         "scopes": [
           "src/RPF.System.Xaml/XamlObjectWriter.Construction.cs"
         ]
