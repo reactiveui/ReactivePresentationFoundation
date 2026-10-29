@@ -39,6 +39,7 @@
     "xaml-supplied-base-uri-tests",
     "contentelement-enabled-core-phase",
     "enabled-parent-descendant-propagation",
+    "textblock-content-host-parity",
     "textblock-inline-formatting",
     "queue-history-scan-optimization"
   ],
@@ -92,18 +93,6 @@
           "tests/RPF.Presentation.Tests/TextBlockInlineFormattingEmptyRunParityTests"
         ],
         "tokenHash": "0B64A38710F3D9F220FDF304097D81A623D032CD9FDD8ED8A339D1BCA78495E1"
-      },
-      "textblock-content-host-parity": {
-        "owner": "codex-textblock-contenthost-c80c4778-d478-46c6-b702-bfc0212d99cb",
-        "expiresUtc": "2026-10-29T20:41:02.8908027\u002B00:00",
-        "scopes": [
-          "src/RPF.PresentationFramework/TextBlock.cs",
-          "src/RPF.PresentationFramework/TextBlock.LayoutModels.cs",
-          "src/RPF.PresentationFramework/TextBlock.LayoutRanges.cs",
-          "src/RPF.PresentationFramework/TextBlock.ContentHost",
-          "tests/RPF.Presentation.Tests/TextBlockContentHostParity"
-        ],
-        "tokenHash": "949A9C564BC76FA8A3EB6F07AA8DBD336A0BB88824E677F1B60CC7C3AD456A23"
       },
       "deferrable-content-dictionary-integration": {
         "owner": "codex-nested-baml-821399f517064ef9a4e8b81805127e17",
@@ -5564,6 +5553,13 @@
         "command": "checkpoint",
         "baseCommit": "2051cd1a6f7a9a173915072086d19782585f55c2",
         "validUntilUtc": "2026-10-29T20:41:02.8908027\u002B00:00"
+      },
+      "63da12813672451f89ddfdeab35813a7": {
+        "id": "textblock-content-host-parity",
+        "owner": "codex-textblock-contenthost-c80c4778-d478-46c6-b702-bfc0212d99cb",
+        "command": "release",
+        "baseCommit": "126f84b7be384e882fa884a70609d5f261928bf9",
+        "validUntilUtc": "2026-10-29T20:41:02.8908027\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -5739,7 +5735,7 @@
     {
       "id": "textblock-content-host-parity",
       "priority": 3,
-      "status": "in-progress",
+      "status": "ready",
       "title": "Implement WPF TextBlock IContentHost",
       "source": "WPF TextBlock implements IContentHost for hosted element enumeration, hit testing, rectangle lookup and child size notification.",
       "dependsOn": [
@@ -5757,17 +5753,7 @@
         "Add focused C# tests for valid, invalid, empty, nested and reentrant content; run Linux validation."
       ],
       "nextActions": "After the interface is complete, review WPF TextBlock and RPF layout internals; expand inactive scopes if additional files are necessary before claiming.",
-      "claim": {
-        "owner": "codex-textblock-contenthost-c80c4778-d478-46c6-b702-bfc0212d99cb",
-        "expiresUtc": "2026-10-29T20:41:02.8908027\u002B00:00",
-        "scopes": [
-          "src/RPF.PresentationFramework/TextBlock.cs",
-          "src/RPF.PresentationFramework/TextBlock.LayoutModels.cs",
-          "src/RPF.PresentationFramework/TextBlock.LayoutRanges.cs",
-          "src/RPF.PresentationFramework/TextBlock.ContentHost",
-          "tests/RPF.Presentation.Tests/TextBlockContentHostParity"
-        ]
-      },
+      "claim": null,
       "lastCheckpoint": {
         "commit": "53ceaf4c812de4a941741257b62002f94a0152fa",
         "summary": "Add partial TextBlock IContentHost traversal, layout bounds, hit testing and child size invalidation",
