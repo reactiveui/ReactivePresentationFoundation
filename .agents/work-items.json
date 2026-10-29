@@ -732,6 +732,14 @@
         "nextActions": "After the interface is complete, review WPF TextBlock and RPF layout internals; expand inactive scopes if additional files are necessary before claiming. Preserve all prior unfinished actions above. Partial IContentHost layout implementation is published; acceptance remains incomplete. Native-compare empty inline and LineBreak rectangles, mixed bidirectional geometry, split-grapheme leading/trailing CharacterHit routing, and extracted Run identity against Windows WPF. Finish the full collection mutation guard during child layout and native-validate reentrant mutation/size callbacks. Expand focused valid/invalid/empty/nested/reentrant fixtures from the native oracle, then rerun affected TUnit cohorts on Windows net10.0/net11.0 and Linux. Native AOT validation remains pending; no full WPF or native AOT acceptance is established.",
         "recordedUtc": "2026-10-29T17:10:52.2386096\u002B00:00",
         "owner": "codex-textblock-contenthost-c80c4778-d478-46c6-b702-bfc0212d99cb"
+      },
+      "xaml-getobject-declared-type": {
+        "commit": "9fab89acc838a7c7d5637519618e13f030028a96",
+        "summary": "GetObject frames use the declared member type and preserve native noncritical getter wrapping and null diagnostics while retaining the retrieved instance.",
+        "tests": "Fedora 45 Release net10.0 and net11.0: XamlGetObjectDeclaredTypeParityTests 5 passed, full RPF.Baml.Tests 106 passed, and template owner 12, collection 4, template content 5, template resource 5 passed per framework; zero failed or skipped. MTP inspected net10 coverage. Native Windows and Native AOT not run.",
+        "nextActions": "Characterize native writer state after getter failure or null, directive GetObject, polymorphic collection invoker and ambient lookup behavior with focused source-backed tests; verify broader WPF and Native AOT cohorts.",
+        "recordedUtc": "2026-10-29T18:10:16.4061649\u002B00:00",
+        "owner": "codex-writer-getobject-e4a3453af93b4660824da655ed71ad4d"
       }
     },
     "operations": {
@@ -5669,6 +5677,13 @@
         "command": "claim",
         "baseCommit": "42c41192d174b66257827f765e8170b473b4a830",
         "validUntilUtc": "2026-10-29T21:53:15.7052905\u002B00:00"
+      },
+      "c29f8c861fcc4c5ca578a7745bfb4a6e": {
+        "id": "xaml-getobject-declared-type",
+        "owner": "codex-writer-getobject-e4a3453af93b4660824da655ed71ad4d",
+        "command": "checkpoint",
+        "baseCommit": "3f009984cd7ae9e7962a66cacb107afb72fec241",
+        "validUntilUtc": "2026-10-29T21:44:11.7684290\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -8968,6 +8983,14 @@
           "src/RPF.System.Xaml/XamlObjectWriter.Members.cs",
           "tests/RPF.Presentation.Tests/XamlGetObjectDeclaredTypeParity"
         ]
+      },
+      "lastCheckpoint": {
+        "commit": "9fab89acc838a7c7d5637519618e13f030028a96",
+        "summary": "GetObject frames use the declared member type and preserve native noncritical getter wrapping and null diagnostics while retaining the retrieved instance.",
+        "tests": "Fedora 45 Release net10.0 and net11.0: XamlGetObjectDeclaredTypeParityTests 5 passed, full RPF.Baml.Tests 106 passed, and template owner 12, collection 4, template content 5, template resource 5 passed per framework; zero failed or skipped. MTP inspected net10 coverage. Native Windows and Native AOT not run.",
+        "nextActions": "Characterize native writer state after getter failure or null, directive GetObject, polymorphic collection invoker and ambient lookup behavior with focused source-backed tests; verify broader WPF and Native AOT cohorts.",
+        "recordedUtc": "2026-10-29T18:10:16.4061649\u002B00:00",
+        "owner": "codex-writer-getobject-e4a3453af93b4660824da655ed71ad4d"
       }
     }
   ]
