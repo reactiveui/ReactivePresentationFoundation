@@ -28,7 +28,11 @@
     "relative-source-initialization-parity",
     "deferred-resource-dictionary-parity",
     "deferrable-content-bridge",
+    "xaml-writer-root-context",
     "xaml-connection-id-parity",
+    "xaml-root-connection-parity",
+    "xaml-member-error-state",
+    "xaml-event-root-parity",
     "wpf-deferred-loader-state",
     "xaml-connection-state",
     "priority-binding-status-parity",
@@ -37,6 +41,7 @@
     "contentelement-enabled-core-phase",
     "enabled-parent-descendant-propagation",
     "deferrable-content-dictionary-integration",
+    "xaml-getobject-declared-type",
     "xaml-getobject-failed-completion",
     "textblock-content-host-parity",
     "textblock-inline-formatting",
@@ -92,19 +97,6 @@
           "tests/RPF.Presentation.Tests/TextBlockInlineFormattingEmptyRunParityTests"
         ],
         "tokenHash": "0B64A38710F3D9F220FDF304097D81A623D032CD9FDD8ED8A339D1BCA78495E1"
-      },
-      "xaml-root-service-lazy-cache": {
-        "owner": "codex-root-cache-reconciled-06baa207fcca4087821df9fed3169278",
-        "expiresUtc": "2026-10-29T23:15:53.2220898\u002B00:00",
-        "scopes": [
-          "src/RPF.System.Xaml/XamlObjectWriter.SavedContext.cs",
-          "src/RPF.System.Xaml/XamlObjectWriter.Construction.cs",
-          "src/RPF.System.Xaml/XamlObjectWriter.Nodes.cs",
-          "src/RPF.System.Xaml/XamlObjectWriter.Values.cs",
-          "src/RPF.System.Xaml/XamlObjectWriter.cs",
-          "tests/RPF.Presentation.Tests/XamlRootServiceLazyCacheParity"
-        ],
-        "tokenHash": "3D511DA331F5A511839B9A1E3EA47B12351BFDF0E1A9A34F6AADE04E15F0C9A4"
       }
     },
     "completed": {
@@ -345,6 +337,13 @@
         "tests": "Fedora 45 Release net10.0 and net11.0: coordinated DeferrableContentBridgeIntegration tests 29 passed each and existing DeferredResourceParityTests 26 passed each; zero failed or skipped. Tested implementation batch through 02179548c243555405f26bf80ac37541cce4ad6c.",
         "completedUtc": "2026-10-29T17:06:11.5989418\u002B00:00",
         "owner": "codex-deferred-inflation-8c2379e82f794e77a11c89e9c83ca529"
+      },
+      "xaml-root-service-lazy-cache": {
+        "commit": "817f3df9d2cfba687e257a9192117282775decff",
+        "summary": "Cache the first non-null live root across Clear; derive saved and reparse roots from cloned frames while preserving the explicit compiled-content root bridge. Remove obsolete eager root state.",
+        "tests": "Fedora 45 Release net10.0 and net11.0: root-cache focused TUnit cohort 5 passed; full RPF.Baml.Tests 124 passed; GetObject cohort 38, root connection 11, event root 6 and connection ID 18 passed per framework, zero failures or skips. Strict analyzer-equipped builds passed; MTP inspected scoped coverage. Native Windows WPF runtime and Native AOT were not run. Separate construction reentrancy gap remains: a constructor or factory that clears or changes the writer must assign its result to the current frame and coordinate member and completion callbacks; current RPF still retains the prior frame. Do not infer full WPF parity.",
+        "completedUtc": "2026-10-29T19:31:46.8574614\u002B00:00",
+        "owner": "codex-root-cache-reconciled-06baa207fcca4087821df9fed3169278"
       }
     },
     "checkpoints": {
@@ -5799,6 +5798,13 @@
         "command": "claim",
         "baseCommit": "a5b2d8b544e7cba19230b9f28327bf8ab4878f8a",
         "validUntilUtc": "2026-10-29T23:15:53.2220898\u002B00:00"
+      },
+      "c63e10517156462385981f827a88b085": {
+        "id": "xaml-root-service-lazy-cache",
+        "owner": "codex-root-cache-reconciled-06baa207fcca4087821df9fed3169278",
+        "command": "complete",
+        "baseCommit": "817f3df9d2cfba687e257a9192117282775decff",
+        "validUntilUtc": "2026-10-29T23:15:53.2220898\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -8463,7 +8469,7 @@
     {
       "id": "xaml-root-service-lazy-cache",
       "priority": 2,
-      "status": "in-progress",
+      "status": "complete",
       "title": "Preserve the native XAML root service cache across writer reuse",
       "source": "WPF ObjectWriterContext lazily caches the first observed root instance, and Clear retains that cache even when the live scope is replaced.",
       "dependsOn": [],
@@ -8480,17 +8486,13 @@
         "Cover the source-derived transitions and relevant existing writer and deferred BAML regressions with C# TUnit tests on Fedora net10.0 and net11.0."
       ],
       "nextActions": "Claim before edits; compare WPF RootInstance and ServiceProviderContext behavior, including first observation during initialization and Clear from BeginInit or GetObject. Preserve xaml-writer-root-context and xaml-getobject-declared-type handoffs. Record native WPF runtime and Native AOT as unverified unless actually tested.",
-      "claim": {
-        "owner": "codex-root-cache-reconciled-06baa207fcca4087821df9fed3169278",
-        "expiresUtc": "2026-10-29T23:15:53.2220898\u002B00:00",
-        "scopes": [
-          "src/RPF.System.Xaml/XamlObjectWriter.SavedContext.cs",
-          "src/RPF.System.Xaml/XamlObjectWriter.Construction.cs",
-          "src/RPF.System.Xaml/XamlObjectWriter.Nodes.cs",
-          "src/RPF.System.Xaml/XamlObjectWriter.Values.cs",
-          "src/RPF.System.Xaml/XamlObjectWriter.cs",
-          "tests/RPF.Presentation.Tests/XamlRootServiceLazyCacheParity"
-        ]
+      "claim": null,
+      "completion": {
+        "commit": "817f3df9d2cfba687e257a9192117282775decff",
+        "summary": "Cache the first non-null live root across Clear; derive saved and reparse roots from cloned frames while preserving the explicit compiled-content root bridge. Remove obsolete eager root state.",
+        "tests": "Fedora 45 Release net10.0 and net11.0: root-cache focused TUnit cohort 5 passed; full RPF.Baml.Tests 124 passed; GetObject cohort 38, root connection 11, event root 6 and connection ID 18 passed per framework, zero failures or skips. Strict analyzer-equipped builds passed; MTP inspected scoped coverage. Native Windows WPF runtime and Native AOT were not run. Separate construction reentrancy gap remains: a constructor or factory that clears or changes the writer must assign its result to the current frame and coordinate member and completion callbacks; current RPF still retains the prior frame. Do not infer full WPF parity.",
+        "completedUtc": "2026-10-29T19:31:46.8574614\u002B00:00",
+        "owner": "codex-root-cache-reconciled-06baa207fcca4087821df9fed3169278"
       }
     },
     {
