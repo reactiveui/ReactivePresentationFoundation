@@ -1,8 +1,10 @@
 {
   "version": 1,
   "nextReady": [
+    "github-central-task-locking",
     "binding-expression-status-api",
     "binding-source-transfer-dirty-phases",
+    "textblock-inline-parent-publication",
     "deferred-resource-dictionary-parity",
     "deferrable-content-bridge",
     "xaml-writer-root-context",
@@ -12,7 +14,8 @@
     "xaml-event-root-parity",
     "wpf-deferred-loader-state",
     "xaml-connection-state",
-    "textblock-inline-formatting"
+    "textblock-inline-formatting",
+    "queue-history-scan-optimization"
   ],
   "coordination": {
     "version": 1,
@@ -148,7 +151,7 @@
       },
       "freezable-frozen-current-binding": {
         "owner": "codex-freezable-expanded-20261029",
-        "expiresUtc": "2026-10-29T09:12:28.3046765\u002B00:00",
+        "expiresUtc": "2026-10-29T09:21:16.4949641\u002B00:00",
         "scopes": [
           "src/RPF.WindowsBase/Freezable.cs",
           "src/RPF.WindowsBase/Freezable.GraphOperations.cs",
@@ -3349,6 +3352,13 @@
         "command": "checkpoint",
         "baseCommit": "9c516232e8b53093618ce584bab78bb7f155b3b7",
         "validUntilUtc": "2026-10-29T09:13:13.5967030\u002B00:00"
+      },
+      "04c292f096654e6091220a77222fc632": {
+        "id": "freezable-frozen-current-binding",
+        "owner": "codex-freezable-expanded-20261029",
+        "command": "renew",
+        "baseCommit": "3956432f1626e8a6cfc69b9dcdbdadc513925790",
+        "validUntilUtc": "2026-10-29T09:12:28.3046765\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -4498,7 +4508,7 @@
       ],
       "claim": {
         "owner": "codex-freezable-expanded-20261029",
-        "expiresUtc": "2026-10-29T09:12:28.3046765\u002B00:00",
+        "expiresUtc": "2026-10-29T09:21:16.4949641\u002B00:00",
         "scopes": [
           "src/RPF.WindowsBase/Freezable.cs",
           "src/RPF.WindowsBase/Freezable.GraphOperations.cs",
@@ -4593,7 +4603,7 @@
     {
       "id": "textblock-inline-parent-publication",
       "priority": 1,
-      "status": "in-progress",
+      "status": "ready",
       "title": "Match WPF inline insertion parent publication",
       "source": "Native TextBlock empty-run reentry characterization 2026-10-28",
       "dependsOn": [],
@@ -4612,19 +4622,7 @@
         "Integrate coupled Run text publication, hosted TextRange endpoint normalization and empty-root replacement with interrupted inline insertion and recovery; verify native-backed callback, exception and reentry ordering without suppressions.",
         "Preserve all existing source and test drafts through the user-approved one-time release/rescope; drafts are not a tested checkpoint or completed implementation, and must pass local Windows and Linux TUnit verification before publication."
       ],
-      "claim": {
-        "owner": "codex-inline-parent-rescoped-20261029",
-        "expiresUtc": "2026-10-29T08:48:23.6435622\u002B00:00",
-        "scopes": [
-          "src/RPF.PresentationFramework/Documents/TextElementCollection.cs",
-          "tests/RPF.Presentation.Tests/TextBlockInlineParentPublicationParity",
-          "src/RPF.PresentationFramework/Documents/TextElement.cs",
-          "src/RPF.PresentationFramework/Documents/Run.cs",
-          "src/RPF.PresentationFramework/Documents/TextRange.cs",
-          "src/RPF.PresentationFramework/Documents/TextRange.TextBlockEditing.cs",
-          "tests/RPF.Presentation.Tests/TextBlockInlineFormattingEmptyRunParityTests"
-        ]
-      },
+      "claim": null,
       "nextActions": "User approved a one-time release of this uncheckpointed claim on 2026-10-29 solely to consolidate coupled scopes. Preserve the existing modified Run.cs, TextRange.cs, TextRange.TextBlockEditing.cs, TextElement.cs and TextElementCollection.cs and both untracked parent-publication and EmptyRun test families; these drafts are uncommitted and are not newly certified as tested. Reacquire and confirm a live parent-publication claim before editing; coordinate explicit disjoint sub-agent file scopes. Integrate interrupted host insertion, detached recovery, Run publication, live TextRange endpoints and empty-root replacement, compare native WPF outcomes, then run focused and affected TUnit suites locally on Windows and Linux. Publish a tested implementation before recording a checkpoint. Formatting retains its unchanged historical checkpoint 1f6edcab70739a61f400af266a899a705c0e2354 and may continue concurrently under a separately confirmed claim on its narrowed disjoint scopes; preserve all existing dependencies and coordinate shared verification without imposing a new parent-completion dependency. Do not discard drafts, historical evidence or unrelated agents\u0027 changes, and do not claim full WPF parity."
     },
     {
@@ -4961,7 +4959,7 @@
     {
       "id": "queue-history-scan-optimization",
       "priority": 4,
-      "status": "in-progress",
+      "status": "ready",
       "title": "Optimize GitHub queue historical receipt verification",
       "source": "Local confirmation repeatedly races concurrent authority updates because exact historical receipt verification launches per-commit Git processes. Improve performance without weakening full-history, parent and ancestry checks.",
       "dependsOn": [],
@@ -4974,14 +4972,7 @@
         "Add meaningful TUnit regressions including merges, failures after a witness and process-count evidence, and verify locally on Windows and Linux net10.0 and net11.0 without GitHub Actions."
       ],
       "nextActions": "Claim these narrow history scopes before implementation; characterize per-candidate Git process counts, optimize bounded batch inspection and verify existing and new fail-closed cases without stale cross-command caches.",
-      "claim": {
-        "owner": "codex-queue-scan-20261029",
-        "expiresUtc": "2026-10-29T08:50:07.2175899\u002B00:00",
-        "scopes": [
-          "tools/RPF.BuildTools/AgentWorkRemoteGit.History.cs",
-          "tests/RPF.Sdk.Tests/AgentWorkLegacyHistory"
-        ]
-      }
+      "claim": null
     }
   ]
 }
