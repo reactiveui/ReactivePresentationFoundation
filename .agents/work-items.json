@@ -2,7 +2,8 @@
   "version": 1,
   "nextReady": [
     "github-central-task-locking",
-    "freezable-frozen-current-binding"
+    "freezable-frozen-current-binding",
+    "xaml-event-root-parity"
   ],
   "coordination": {
     "version": 1,
@@ -4036,6 +4037,23 @@
           "src/RPF.System.Xaml/XamlObjectWriter.Nodes.cs"
         ]
       }
+    },
+    {
+      "id": "xaml-event-root-parity",
+      "priority": 2,
+      "status": "ready",
+      "title": "Match XAML event handler root context",
+      "source": "Native deferred BAML event names bind to the original saved writer root, while a custom writer uses its own root. Coordinate with saved root context and compiled resource owners.",
+      "dependsOn": [],
+      "scopes": [
+        "src/RPF.System.Xaml/XamlObjectWriter.Values.cs"
+      ],
+      "acceptanceCriteria": [
+        "Resolve and bind event handlers against the correct native writer root, preserving custom writer behavior and error semantics.",
+        "Verify native-backed TUnit event and compiled resource cases locally on Windows and Linux net10.0 and net11.0 without GitHub Actions."
+      ],
+      "nextActions": "Claim the writer values file before edits; verify event callback target and timing against the native compiled dictionary and coordinate with the saved root writer owner.",
+      "claim": null
     }
   ]
 }
