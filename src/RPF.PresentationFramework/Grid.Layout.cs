@@ -309,6 +309,8 @@ public partial class Grid
         var columns = CopyTracks(ColumnDefinitions);
         ResolveStars(rows, finalSize.Height);
         ResolveStars(columns, finalSize.Width);
+        PublishTrackOffsets(rows);
+        PublishTrackOffsets(columns);
         var enumerator = Children.GetLayoutEnumerator();
         try
         {
@@ -327,6 +329,22 @@ public partial class Grid
         finally
         {
             enumerator.Dispose();
+        }
+    }
+
+    /// <summary>Publishes final offsets before arranging any child in the resolved tracks.</summary>
+    /// <param name="tracks">The captured track sequence.</param>
+    private void PublishTrackOffsets(DefinitionBase[] tracks)
+    {
+        var offset = 0D;
+        for (var index = 0; index < tracks.Length; index++)
+        {
+            offset += tracks[index].ActualSize;
+            var next = tracks[(index + 1) % tracks.Length];
+            if (ReferenceEquals(next.Owner, this))
+            {
+                next.FinalOffset = offset;
+            }
         }
     }
 }

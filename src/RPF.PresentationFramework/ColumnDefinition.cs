@@ -42,6 +42,9 @@ public class ColumnDefinition : DefinitionBase
     /// <summary>Gets the arranged width.</summary>
     public double ActualWidth => ActualSize;
 
+    /// <summary>Gets the arranged horizontal offset within the owning grid.</summary>
+    public double Offset => Owner is not { } owner || (owner.ColumnDefinitions.Count != 0 && ReferenceEquals(owner.ColumnDefinitions[0], this)) ? 0 : FinalOffset;
+
     /// <inheritdoc/>
     internal override GridLength Length => Width;
 

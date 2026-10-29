@@ -20,6 +20,9 @@ public abstract class DefinitionBase : FrameworkContentElement
     /// <summary>Gets or sets the arranged track size.</summary>
     internal double ActualSize { get; set; }
 
+    /// <summary>Gets or sets the offset published by the most recent arrangement.</summary>
+    internal double FinalOffset { get; set; }
+
     /// <summary>Gets the requested track length.</summary>
     internal abstract GridLength Length { get; }
 
@@ -44,6 +47,7 @@ public abstract class DefinitionBase : FrameworkContentElement
     internal void Attach(Grid? owner)
     {
         Owner = owner;
+        FinalOffset = 0;
         Parent = owner;
         ActualSize = 0;
         MeasuredSize = 0;

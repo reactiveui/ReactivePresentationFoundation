@@ -42,6 +42,9 @@ public class RowDefinition : DefinitionBase
     /// <summary>Gets the arranged height.</summary>
     public double ActualHeight => ActualSize;
 
+    /// <summary>Gets the arranged vertical offset within the owning grid.</summary>
+    public double Offset => Owner is not { } owner || (owner.RowDefinitions.Count != 0 && ReferenceEquals(owner.RowDefinitions[0], this)) ? 0 : FinalOffset;
+
     /// <inheritdoc/>
     internal override GridLength Length => Height;
 
