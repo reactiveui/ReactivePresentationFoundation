@@ -7,22 +7,20 @@
 namespace System.Windows;
 
 /// <summary>Stores triggers in setter precedence order.</summary>
+[Localizability(LocalizationCategory.None, Readability = Readability.Unreadable)]
 public sealed class TriggerCollection : Collection<TriggerBase>, IStyleSealable
 {
-    /// <summary>Checks mutable style ownership without retaining styled elements.</summary>
-    private readonly Style? _owner;
-
     /// <summary>Stores immutable graph state.</summary>
     private bool _sealed;
 
     /// <summary>Initializes a new instance of the <see cref="TriggerCollection"/> class.</summary>
-    public TriggerCollection()
+    internal TriggerCollection()
     {
     }
 
     /// <summary>Initializes a new instance of the <see cref="TriggerCollection"/> class.</summary>
     /// <param name="owner">The style definition owner.</param>
-    internal TriggerCollection(Style owner) => _owner = owner;
+    internal TriggerCollection(Style owner) => _ = owner;
 
     /// <summary>Gets a value indicating whether the collection is sealed.</summary>
     public bool IsSealed => _sealed;
@@ -31,7 +29,7 @@ public sealed class TriggerCollection : Collection<TriggerBase>, IStyleSealable
     protected override void InsertItem(int index, TriggerBase item)
     {
         CheckMutable();
-        ArgumentNullException.ThrowIfNull(item);
+        ValidateTrigger(item);
         base.InsertItem(index, item);
         ResourceDictionary.AdvanceVersion();
     }
@@ -40,7 +38,7 @@ public sealed class TriggerCollection : Collection<TriggerBase>, IStyleSealable
     protected override void SetItem(int index, TriggerBase item)
     {
         CheckMutable();
-        ArgumentNullException.ThrowIfNull(item);
+        ValidateTrigger(item);
         base.SetItem(index, item);
         ResourceDictionary.AdvanceVersion();
     }
@@ -71,15 +69,18 @@ public sealed class TriggerCollection : Collection<TriggerBase>, IStyleSealable
         }
     }
 
-    /// <summary>Rejects immutable edits and foreign mutable-owner access.</summary>
+    /// <summary>Rejects a null trigger.</summary>
+    /// <param name="triggerBase">The trigger being inserted or replaced.</param>
+    private static void ValidateTrigger(TriggerBase triggerBase) => ArgumentNullException.ThrowIfNull(triggerBase);
+
+    /// <summary>Rejects immutable edits.</summary>
     private void CheckMutable()
     {
-        _owner?.VerifyAccess();
         if (!_sealed)
         {
             return;
         }
 
-        throw new InvalidOperationException("A sealed trigger collection cannot be changed.");
+        throw new InvalidOperationException("After a 'TriggerCollection' is in use (sealed), it cannot be modified.");
     }
 }
