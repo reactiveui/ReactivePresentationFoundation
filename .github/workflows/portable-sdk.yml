@@ -1,18 +1,6 @@
 name: Portable SDK
 on:
-  push:
-    branches: [main]
-  pull_request:
   workflow_dispatch:
-  workflow_call:
-    inputs:
-      sourceSha:
-        required: true
-        type: string
-      releaseVersion:
-        required: false
-        type: string
-        default: ''
 permissions:
   contents: read
 env:
