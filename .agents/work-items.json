@@ -26,6 +26,7 @@
     "xaml-connection-state",
     "priority-binding-status-parity",
     "xaml-supplied-base-uri-tests",
+    "textblock-content-host-parity",
     "textblock-inline-formatting",
     "queue-history-scan-optimization"
   ],
@@ -161,15 +162,6 @@
           "tests/RPF.Presentation.Tests/ItemContainerTemplateParityTests.cs"
         ],
         "tokenHash": "250F294D317A545EAE583ACF4E6E28BEB03014D1E29B273AA1C794030735DF7B"
-      },
-      "content-host-interface-parity": {
-        "owner": "codex-linux-contenthost-20261029",
-        "expiresUtc": "2026-10-29T19:47:21.4061958\u002B00:00",
-        "scopes": [
-          "src/RPF.PresentationCore/IContentHost.cs",
-          "tests/RPF.Presentation.Tests/ContentHostApiParity"
-        ],
-        "tokenHash": "6A654112B6418BB30DC7207D631AD02157DC4F0F8AA875766C037F953DC60296"
       },
       "dataobject-string-constructor-parity": {
         "owner": "codex-dataobject-ctor-20261029",
@@ -400,6 +392,13 @@
         "tests": "Linux net10.0 Release strict Presentation build passed with zero warnings and errors; SetterXamlConversionTests 8/8 passed. WPF Setter.EndInit and CheckValidProperty source reviewed; no native Windows run.",
         "completedUtc": "2026-10-29T15:51:13.7254262\u002B00:00",
         "owner": "codex-linux-settertest-20261029"
+      },
+      "content-host-interface-parity": {
+        "commit": "30b7dc4b936e34dbc2e3d9de940f6b599208d672",
+        "summary": "Add WPF IContentHost interface contract",
+        "tests": "Linux Release net10 strict PresentationCore build zero warnings/errors; analyzer-equipped focused tests against the built assembly passed 2/2, covering member signatures, nullable-oblivious metadata and interface dispatch. WPF 10.0.13 reference and source compared. Full Presentation.Tests, native WPF and Native AOT not run. TextBlock implementation tracked in dependent textblock-content-host-parity.",
+        "completedUtc": "2026-10-29T15:57:37.8941499\u002B00:00",
+        "owner": "codex-linux-contenthost-20261029"
       }
     },
     "checkpoints": {
@@ -5361,6 +5360,13 @@
         "command": "claim",
         "baseCommit": "70440d5edb7abc05ef832305f95bdc105b20d977",
         "validUntilUtc": "2026-10-29T19:55:51.7360576\u002B00:00"
+      },
+      "bd92f2c6d40042a2b11b05334a7ca2a9": {
+        "id": "content-host-interface-parity",
+        "owner": "codex-linux-contenthost-20261029",
+        "command": "complete",
+        "baseCommit": "18275a6d0107c8868c2c9f8eadf29dfd2a069ff5",
+        "validUntilUtc": "2026-10-29T19:47:21.4061958\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -5437,7 +5443,7 @@
     {
       "id": "content-host-interface-parity",
       "priority": 2,
-      "status": "in-progress",
+      "status": "complete",
       "title": "Add WPF IContentHost interface",
       "source": "WPF PresentationCore exposes System.Windows.IContentHost with hit testing, child rectangles, hosted elements and desired-size notification; RPF lacks the public interface.",
       "dependsOn": [],
@@ -5450,13 +5456,13 @@
         "Add focused C# tests for the API and interface dispatch; run Linux validation."
       ],
       "nextActions": "Claim before editing; compare WPF reference metadata and add a source-backed contract. TextBlock implementation is tracked separately.",
-      "claim": {
-        "owner": "codex-linux-contenthost-20261029",
-        "expiresUtc": "2026-10-29T19:47:21.4061958\u002B00:00",
-        "scopes": [
-          "src/RPF.PresentationCore/IContentHost.cs",
-          "tests/RPF.Presentation.Tests/ContentHostApiParity"
-        ]
+      "claim": null,
+      "completion": {
+        "commit": "30b7dc4b936e34dbc2e3d9de940f6b599208d672",
+        "summary": "Add WPF IContentHost interface contract",
+        "tests": "Linux Release net10 strict PresentationCore build zero warnings/errors; analyzer-equipped focused tests against the built assembly passed 2/2, covering member signatures, nullable-oblivious metadata and interface dispatch. WPF 10.0.13 reference and source compared. Full Presentation.Tests, native WPF and Native AOT not run. TextBlock implementation tracked in dependent textblock-content-host-parity.",
+        "completedUtc": "2026-10-29T15:57:37.8941499\u002B00:00",
+        "owner": "codex-linux-contenthost-20261029"
       }
     },
     {
