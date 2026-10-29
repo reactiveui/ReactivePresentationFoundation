@@ -517,6 +517,14 @@
         "nextActions": "Compare directive callback timing and exception identity against native WPF on Windows; complete after native verification.",
         "recordedUtc": "2026-10-29T13:57:14.5514708\u002B00:00",
         "owner": "codex-linux-base-uri-1e19babe78d044cbb569422f91bdfd07"
+      },
+      "request-navigate-null-event-parity": {
+        "commit": "e5b33e940574a3ed62fdfea66f702f961d60f310",
+        "summary": "Match WPF null RoutedEvent validation and guard precedence with invariant English message.",
+        "tests": "Linux Release net10.0 full Presentation.Tests build passed, zero warnings and errors; focused RequestNavigateNullRoutedEventParityTests 2/2 passed. WPF source and neutral resource reviewed; native WPF runtime not run.",
+        "nextActions": "Match localized WPF resource messages for supported cultures using C# only and verify localization behavior; preserve guard tests.",
+        "recordedUtc": "2026-10-29T14:31:15.0792402\u002B00:00",
+        "owner": "codex-linux-navigation-20261029"
       }
     },
     "operations": {
@@ -4712,6 +4720,13 @@
         "command": "claim",
         "baseCommit": "c3d14139cfa37d952e2e9ed95478a81c69ececfd",
         "validUntilUtc": "2026-10-29T18:26:55.8900517\u002B00:00"
+      },
+      "7fe529f1f50b40a89d6648f9437960b5": {
+        "id": "request-navigate-null-event-parity",
+        "owner": "codex-linux-navigation-20261029",
+        "command": "checkpoint",
+        "baseCommit": "e5b33e940574a3ed62fdfea66f702f961d60f310",
+        "validUntilUtc": "2026-10-29T18:19:05.4008293\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -4839,6 +4854,14 @@
           "src/RPF.PresentationFramework/Documents/RequestNavigateEventArgs.cs",
           "tests/RPF.Presentation.Tests/RequestNavigateNullRoutedEventParityTests.cs"
         ]
+      },
+      "lastCheckpoint": {
+        "commit": "e5b33e940574a3ed62fdfea66f702f961d60f310",
+        "summary": "Match WPF null RoutedEvent validation and guard precedence with invariant English message.",
+        "tests": "Linux Release net10.0 full Presentation.Tests build passed, zero warnings and errors; focused RequestNavigateNullRoutedEventParityTests 2/2 passed. WPF source and neutral resource reviewed; native WPF runtime not run.",
+        "nextActions": "Match localized WPF resource messages for supported cultures using C# only and verify localization behavior; preserve guard tests.",
+        "recordedUtc": "2026-10-29T14:31:15.0792402\u002B00:00",
+        "owner": "codex-linux-navigation-20261029"
       }
     },
     {
