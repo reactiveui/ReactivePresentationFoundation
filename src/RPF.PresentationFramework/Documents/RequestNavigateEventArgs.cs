@@ -43,6 +43,11 @@ public class RequestNavigateEventArgs : RoutedEventArgs
     /// <param name="genericTarget">The event sender.</param>
     protected override void InvokeEventHandler(Delegate genericHandler, object genericTarget)
     {
+        if (RoutedEvent is null)
+        {
+            throw new InvalidOperationException("RequestNavigateEvent must have associated non-null RoutedEvent.");
+        }
+
         var handler = (RequestNavigateEventHandler)genericHandler;
         handler(genericTarget, this);
     }
