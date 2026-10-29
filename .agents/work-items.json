@@ -8457,6 +8457,7 @@
         "src/RPF.System.Xaml/XamlObjectWriter.SavedContext.cs",
         "src/RPF.System.Xaml/XamlObjectWriter.Construction.cs",
         "src/RPF.System.Xaml/XamlObjectWriter.Nodes.cs",
+        "src/RPF.System.Xaml/XamlObjectWriter.Values.cs",
         "src/RPF.System.Xaml/XamlObjectWriter.cs",
         "tests/RPF.Presentation.Tests/XamlRootServiceLazyCacheParity"
       ],
