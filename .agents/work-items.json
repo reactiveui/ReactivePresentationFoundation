@@ -2,6 +2,7 @@
   "version": 1,
   "nextReady": [
     "github-central-task-locking",
+    "freezable-frozen-current-binding",
     "framework-language-api-metadata",
     "uielement-isvisible-parity"
   ],
@@ -57,27 +58,6 @@
           "tests/RPF.Presentation.Tests/DeferredResourceParity"
         ],
         "tokenHash": "F358EEA89EF39F3DCEA6DDC07186A6758EB3821D2937723499F31A705436AEF3"
-      },
-      "freezable-frozen-current-binding": {
-        "owner": "codex-freezable-20261029",
-        "expiresUtc": "2026-10-29T06:16:27.2711119\u002B00:00",
-        "scopes": [
-          "src/RPF.WindowsBase/Freezable.cs",
-          "src/RPF.WindowsBase/Freezable.GraphOperations.cs",
-          "src/RPF.WindowsBase/Freezable.DefaultValues.cs",
-          "tests/RPF.WindowsBase.Tests/FreezableFrozenCurrentBindingParity",
-          "tests/RPF.WindowsBase.Tests/FreezableTests.cs",
-          "docs/freezable.md",
-          "src/RPF.WindowsBase/DependencyObject.CloneValues.cs",
-          "src/RPF.WindowsBase/DependencyObject.LocalExpressions.cs",
-          "src/RPF.WindowsBase/DependencyObject.EffectiveEntries.cs",
-          "src/RPF.WindowsBase/DependencyObject.CurrentValues.cs",
-          "src/RPF.WindowsBase/DependencyObject.DeferredCurrentValues.cs",
-          "src/RPF.WindowsBase/DependencyObject.AcceptedStorage.cs",
-          "src/RPF.WindowsBase/DependencyObject.cs",
-          "tests/RPF.WindowsBase.Tests/FreezableAssignedFallbackTests.cs"
-        ],
-        "tokenHash": "D135CDA8A232DB47F00DC601B58ADDC1C32D6348E8937A2C5246529067530C5A"
       },
       "binding-source-transfer-dirty-phases": {
         "owner": "codex-onetime-b3257d40f82c",
@@ -2094,6 +2074,13 @@
         "command": "checkpoint",
         "baseCommit": "c3b43e4209616297c17486ecce818fc2324e6ea6",
         "validUntilUtc": "2026-10-29T06:16:27.2711119\u002B00:00"
+      },
+      "e6db575a27a7475fb6be7eb6197e5c38": {
+        "id": "freezable-frozen-current-binding",
+        "owner": "codex-freezable-20261029",
+        "command": "release",
+        "baseCommit": "6c39d068dc9445498c9b3cee9894f45c4bd4a851",
+        "validUntilUtc": "2026-10-29T06:16:27.2711119\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -3244,7 +3231,7 @@
     {
       "id": "freezable-frozen-current-binding",
       "priority": 1,
-      "status": "in-progress",
+      "status": "ready",
       "title": "Match WPF frozen-copy behavior with bound current values",
       "source": "Partition of textblock-inline-formatting historical checkpoint 1f6edcab70739a61f400af266a899a705c0e2354; preserve its nextActions and prior evidence.",
       "dependsOn": [],
@@ -3268,26 +3255,7 @@
         "Characterize and match native WPF GetAsFrozen after OneWay binding and current values, including exceptions and retained source state.",
         "Verify scoped TUnit tests locally on Windows and Linux and record exact evidence; identify remaining parity gaps."
       ],
-      "claim": {
-        "owner": "codex-freezable-20261029",
-        "expiresUtc": "2026-10-29T06:16:27.2711119\u002B00:00",
-        "scopes": [
-          "src/RPF.WindowsBase/Freezable.cs",
-          "src/RPF.WindowsBase/Freezable.GraphOperations.cs",
-          "src/RPF.WindowsBase/Freezable.DefaultValues.cs",
-          "tests/RPF.WindowsBase.Tests/FreezableFrozenCurrentBindingParity",
-          "tests/RPF.WindowsBase.Tests/FreezableTests.cs",
-          "docs/freezable.md",
-          "src/RPF.WindowsBase/DependencyObject.CloneValues.cs",
-          "src/RPF.WindowsBase/DependencyObject.LocalExpressions.cs",
-          "src/RPF.WindowsBase/DependencyObject.EffectiveEntries.cs",
-          "src/RPF.WindowsBase/DependencyObject.CurrentValues.cs",
-          "src/RPF.WindowsBase/DependencyObject.DeferredCurrentValues.cs",
-          "src/RPF.WindowsBase/DependencyObject.AcceptedStorage.cs",
-          "src/RPF.WindowsBase/DependencyObject.cs",
-          "tests/RPF.WindowsBase.Tests/FreezableAssignedFallbackTests.cs"
-        ]
-      },
+      "claim": null,
       "lastCheckpoint": {
         "commit": "26f5c91dc8750f71aa533da8c83fecb6b73934aa",
         "summary": "Validate shifted unresolved deferred current-copy candidate against the captured dependency property before caching; preserve GetValueCore overrides via an exception-safe scoped frame and nested reads; retain a failing request for retry. PARTIAL: native Windows WPF validation and wider parity remain open.",
