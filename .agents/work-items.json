@@ -14,8 +14,6 @@
     "deferrable-content-bridge",
     "xaml-writer-root-context",
     "xaml-connection-id-parity",
-    "xaml-root-connection-parity",
-    "xaml-member-error-state",
     "xaml-event-root-parity",
     "wpf-deferred-loader-state",
     "xaml-connection-state",
@@ -163,6 +161,16 @@
           "tests/RPF.Presentation.Tests/KeyboardFocusedParity"
         ],
         "tokenHash": "643636A17BB44F6F2CDAD7CAF95A403A4FF64B068D7C0B73EE0F267AA3EB8B5F"
+      },
+      "xaml-root-connection-parity": {
+        "owner": "codex-linux-supplied-root-192f8334c8e141199a40e54c9083cd75",
+        "expiresUtc": "2026-10-29T17:34:04.2182347\u002B00:00",
+        "scopes": [
+          "src/RPF.System.Xaml/XamlObjectWriter.Construction.cs",
+          "src/RPF.System.Xaml/XamlObjectWriter.Nodes.cs",
+          "tests/RPF.Presentation.Tests/XamlRootConnectionParityTests.cs"
+        ],
+        "tokenHash": "61C850A2D4FA110FEC2FDAB2A1D1EDED29AC877128D00EAEBE25F31AF95C56B5"
       }
     },
     "completed": {
@@ -4339,6 +4347,13 @@
         "command": "claim",
         "baseCommit": "24f7ed250ac0e8681a4017f93e51fbca8f5fcaaf",
         "validUntilUtc": "2026-10-29T17:32:34.5571442\u002B00:00"
+      },
+      "b2204190ac1e42b7a71bae83ed8c03ab": {
+        "id": "xaml-root-connection-parity",
+        "owner": "codex-linux-supplied-root-192f8334c8e141199a40e54c9083cd75",
+        "command": "claim",
+        "baseCommit": "95505347200b2bbdbd459a300d6feb06fe96d4b2",
+        "validUntilUtc": "2026-10-29T17:34:04.2182347\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -6249,7 +6264,7 @@
     {
       "id": "xaml-root-connection-parity",
       "priority": 2,
-      "status": "ready",
+      "status": "in-progress",
       "title": "Match root component connector initialization",
       "source": "Native System.Xaml invokes IComponentConnector.Connect(0, root) after root BeginInit and before its after-init callback; coordinate with the XAML connection ID and deferred BAML owners.",
       "dependsOn": [],
@@ -6263,7 +6278,15 @@
         "Verify native-backed TUnit writer and deferred BAML behavior locally on Windows and Linux net10.0 and net11.0 without GitHub Actions."
       ],
       "nextActions": "Match supplied-root initialization at WriteStartObject: native WPF invokes BeginInit and Connect there, while RPF delays them. Correct the supplied-root test and verify native callback timing, exceptions, and deferred BAML; coordinate the construction and node files.",
-      "claim": null,
+      "claim": {
+        "owner": "codex-linux-supplied-root-192f8334c8e141199a40e54c9083cd75",
+        "expiresUtc": "2026-10-29T17:34:04.2182347\u002B00:00",
+        "scopes": [
+          "src/RPF.System.Xaml/XamlObjectWriter.Construction.cs",
+          "src/RPF.System.Xaml/XamlObjectWriter.Nodes.cs",
+          "tests/RPF.Presentation.Tests/XamlRootConnectionParityTests.cs"
+        ]
+      },
       "lastCheckpoint": {
         "commit": "b2d60bb120e3bc33932c51ba54171355fea16fd5",
         "summary": "Connect root components after initialization and base URI assignment, preserving callback order and exception handling.",
