@@ -159,15 +159,6 @@
         ],
         "tokenHash": "AAEA7FF25C6AEFB3E05264D66EA1F6BE9E54F43ECDB674300113DB295BCD9063"
       },
-      "dataobject-text-convenience-parity": {
-        "owner": "codex-dataobject-text-20261029",
-        "expiresUtc": "2026-10-29T19:41:58.9290493\u002B00:00",
-        "scopes": [
-          "src/RPF.PresentationFramework/DataObject.cs",
-          "tests/RPF.Presentation.Tests/DataObjectTextParityTests.cs"
-        ],
-        "tokenHash": "86A770AC21BC1286F2912EE698A473EE1376217A6E5384BA23E53A19093FE121"
-      },
       "setterbase-contract-parity": {
         "owner": "codex-setterbase-contract-20261029",
         "expiresUtc": "2026-10-29T19:43:11.3294538\u002B00:00",
@@ -402,6 +393,13 @@
         "tests": "Linux Release net10.0 strict PresentationCore build and test-only Presentation.Tests build succeeded with zero warnings/errors; IAnimationApiParityTests 2/2 passed. WPF 10.0.13 reference metadata and source reviewed on Linux; native WPF runtime not run. Tested on 5e5dc6bfa plus owned edits; published on non-overlapping parent dc5451c06, with other framework outputs reused for the test-only build.",
         "completedUtc": "2026-10-29T15:40:23.2224953\u002B00:00",
         "owner": "codex-linux-ianimation-20261029"
+      },
+      "dataobject-text-convenience-parity": {
+        "commit": "46d4e37f6c60d7ef98ba9ff9965d89262206fa9b",
+        "summary": "Match WPF DataObject text overloads, format validation and non-converting text behavior.",
+        "tests": "Linux net10.0 Release PresentationCore build passed 0 warnings/errors with BuildProjectReferences=false. Analyzer-equipped focused TUnit harness built with 0 warnings/errors and passed 9/9: DataObjectTextParityTests 4, ClipboardDataTests 3, ClipboardFormatValidationParityTests 2. Tested d9ef4ee2e plus owned edits and published on 0e2c872d3 with disjoint upstream queue changes. Full Presentation.Tests build, native Windows WPF execution and Native AOT were not run. Broader DataObject API and storage behavior remains outside this scope.",
+        "completedUtc": "2026-10-29T15:48:06.5117213\u002B00:00",
+        "owner": "codex-dataobject-text-20261029"
       }
     },
     "checkpoints": {
@@ -5291,6 +5289,13 @@
         "command": "claim",
         "baseCommit": "175a94db62aca9338bf0889687c0523adc5f99cf",
         "validUntilUtc": "2026-10-29T19:47:21.4061958\u002B00:00"
+      },
+      "4f1be9b949304cd98a3ec1aa4314d2c4": {
+        "id": "dataobject-text-convenience-parity",
+        "owner": "codex-dataobject-text-20261029",
+        "command": "complete",
+        "baseCommit": "46d4e37f6c60d7ef98ba9ff9965d89262206fa9b",
+        "validUntilUtc": "2026-10-29T19:41:58.9290493\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -8336,7 +8341,7 @@
     {
       "id": "dataobject-text-convenience-parity",
       "priority": 2,
-      "status": "in-progress",
+      "status": "complete",
       "title": "Match WPF DataObject text convenience methods",
       "source": "WPF DataObject text methods validate format and use explicit non-converting text formats.",
       "dependsOn": [],
@@ -8349,13 +8354,13 @@
         "Add focused C# tests and run strict Linux builds and relevant tests."
       ],
       "nextActions": "Claim and confirm before edits; compare WPF source and cover all six text formats and invalid inputs.",
-      "claim": {
-        "owner": "codex-dataobject-text-20261029",
-        "expiresUtc": "2026-10-29T19:41:58.9290493\u002B00:00",
-        "scopes": [
-          "src/RPF.PresentationFramework/DataObject.cs",
-          "tests/RPF.Presentation.Tests/DataObjectTextParityTests.cs"
-        ]
+      "claim": null,
+      "completion": {
+        "commit": "46d4e37f6c60d7ef98ba9ff9965d89262206fa9b",
+        "summary": "Match WPF DataObject text overloads, format validation and non-converting text behavior.",
+        "tests": "Linux net10.0 Release PresentationCore build passed 0 warnings/errors with BuildProjectReferences=false. Analyzer-equipped focused TUnit harness built with 0 warnings/errors and passed 9/9: DataObjectTextParityTests 4, ClipboardDataTests 3, ClipboardFormatValidationParityTests 2. Tested d9ef4ee2e plus owned edits and published on 0e2c872d3 with disjoint upstream queue changes. Full Presentation.Tests build, native Windows WPF execution and Native AOT were not run. Broader DataObject API and storage behavior remains outside this scope.",
+        "completedUtc": "2026-10-29T15:48:06.5117213\u002B00:00",
+        "owner": "codex-dataobject-text-20261029"
       }
     },
     {
