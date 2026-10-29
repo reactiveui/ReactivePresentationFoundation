@@ -8,7 +8,7 @@
     "claims": {
       "textblock-inline-formatting": {
         "owner": "codex-inline-format-resume-20261029",
-        "expiresUtc": "2026-10-29T04:03:42.1933198\u002B00:00",
+        "expiresUtc": "2026-10-29T04:08:22.2849590\u002B00:00",
         "scopes": [
           "src/RPF.PresentationFramework/Documents/TextRange",
           "src/RPF.PresentationFramework/Documents/Run.cs",
@@ -1442,6 +1442,13 @@
         "command": "checkpoint",
         "baseCommit": "1a7c8c1ac85ab1b46434357c642e680ba6a005fc",
         "validUntilUtc": "2026-10-29T03:59:14.1269548\u002B00:00"
+      },
+      "2b5c568e1b334f03bc8be340b3bbc115": {
+        "id": "textblock-inline-formatting",
+        "owner": "codex-inline-format-resume-20261029",
+        "command": "renew",
+        "baseCommit": "df5a1efd9b055d7600988da90e9f084226e3fc5f",
+        "validUntilUtc": "2026-10-29T04:03:42.1933198\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -1656,7 +1663,7 @@
       ],
       "claim": {
         "owner": "codex-inline-format-resume-20261029",
-        "expiresUtc": "2026-10-29T04:03:42.1933198\u002B00:00",
+        "expiresUtc": "2026-10-29T04:08:22.2849590\u002B00:00",
         "scopes": [
           "src/RPF.PresentationFramework/Documents/TextRange",
           "src/RPF.PresentationFramework/Documents/Run.cs",
