@@ -110,6 +110,7 @@ public partial class DependencyObject : DispatcherObject
     {
         ArgumentNullException.ThrowIfNull(dp);
         VerifyAccess();
+        ValidateLocalValueRead(dp);
         if (IsSealed)
         {
             return ReadFrozenLocalValue(dp, Volatile.Read(ref _localValues));
@@ -124,51 +125,13 @@ public partial class DependencyObject : DispatcherObject
     public LocalValueEnumerator GetLocalValueEnumerator()
     {
         VerifyAccess();
+        ValidateLocalValueRead(null);
         if (IsSealed)
         {
             return CaptureFrozenLocalValues(Volatile.Read(ref _localValues));
         }
 
-        if (CaptureProjectedLocalExpressions() is { Count: > 0 } expressions)
-        {
-            return CaptureProjectedLocalValues(expressions);
-        }
-
-        if (_localValues is CurrentValueStorage current && HasProjectedCurrentLocals(current))
-        {
-            return CaptureCurrentLocalValues(current);
-        }
-
-        if (_localValues is not { Count: > 0 } localValues)
-        {
-            return new([]);
-        }
-
-        var entries = new LocalValueEntry[localValues.Count];
-        var count = 0;
-        if (NeedsDeferredLocalSnapshot(localValues))
-        {
-            var locals = new KeyValuePair<DependencyProperty, object?>[localValues.Count];
-            ((ICollection<KeyValuePair<DependencyProperty, object?>>)localValues).CopyTo(locals, 0);
-            foreach (var pair in locals)
-            {
-                AppendLocalValueEntry(entries, pair, ref count);
-            }
-        }
-        else
-        {
-            foreach (var pair in localValues)
-            {
-                AppendLocalValueEntry(entries, pair, ref count);
-            }
-        }
-
-        if (count != entries.Length)
-        {
-            Array.Resize(ref entries, count);
-        }
-
-        return new(entries);
+        return HasDeferredCurrentLocalProjection() ? CaptureDeferredCurrentLocalValues() : CaptureOrdinaryLocalValues();
     }
 
     /// <summary>Performs the set value operation.</summary>
@@ -362,6 +325,29 @@ public partial class DependencyObject : DispatcherObject
 
         var raw = TryGetLayerValue(_localValues, property, out var value) ? value : DependencyProperty.UnsetValue;
         return ProjectDeferredLocalValue(property, raw);
+    }
+
+    /// <summary>Validates a local-value read without resolving a value.</summary>
+    /// <param name="property">The requested property, or null for an enumeration snapshot.</param>
+    internal virtual void ValidateLocalValueRead(DependencyProperty? property)
+    {
+    }
+
+    /// <summary>Checks whether a physical projection remains selected without an independent current input or expression.</summary>
+    /// <param name="property">The property identity.</param>
+    /// <returns>Whether the selected source retains a physical projection.</returns>
+    internal bool HasUnmaskedPhysicalValueProjection(DependencyProperty property)
+    {
+        VerifyAccess();
+        var modifier = ReadCurrentValueModifier(property);
+        if (modifier?.Deferred?.Factory is null)
+        {
+            return false;
+        }
+
+        return _localValues is not CurrentValueStorage storage ||
+            !storage.AcceptedEntries.TryGetValue(property, out var entry) ||
+            (!entry.HasCurrent && entry.RawExpression is null);
     }
 
     /// <summary>Reads an owned expression identity without evaluating its producer.</summary>

@@ -77,6 +77,7 @@ public partial class DependencyObject
         ExpressionValuePriority priority = ExpressionValuePriority.Local,
         bool preservesHigherExpression = false)
     {
+        RecordLocalEnumerationMutation();
         var older = phase is null ? _activePublicationPhase : phase.Previous;
         while (older is not null)
         {
@@ -691,5 +692,295 @@ public partial class DependencyObject
         /// <returns>Whether this live phase belongs to the supplied identities.</returns>
         internal bool IsOwnedBy(DependencyObject owner, DependencyProperty property) =>
             !_completed && ReferenceEquals(Owner, owner) && ReferenceEquals(Property, property);
+    }
+}
+
+/// <summary>Captures local projections across reentrant deferred current publications.</summary>
+public partial class DependencyObject
+{
+    /// <summary>Tracks only active enumeration callbacks on the current thread.</summary>
+    [ThreadStatic]
+    private static LocalEnumerationMutationScope? _activeLocalEnumeration;
+
+    /// <summary>Checks a captured provider result without accepting it into effective storage.</summary>
+    /// <param name="property">The requested identity.</param>
+    /// <param name="value">The captured provider result.</param>
+    /// <returns>The validated result, even when its provider replaced the selected source.</returns>
+    private static object? ReadEnumerationProviderValue(DependencyProperty property, object? value)
+    {
+        ValidateDeferredValueType(property, value);
+        ValidateChildAccess(value);
+        return value;
+    }
+
+    /// <summary>Reads a retained physical base without replacing its captured slot.</summary>
+    /// <param name="property">The visited identity.</param>
+    /// <param name="raw">The captured local source.</param>
+    /// <param name="coerced">The accepted physical modifier.</param>
+    /// <param name="invokedProvider">Whether a physical provider ran.</param>
+    /// <returns>The local identity or the validated physical base.</returns>
+    private static object? ReadCoercedEnumerationValue(DependencyProperty property, object? raw, CoercedCurrentValue coerced, out bool invokedProvider)
+    {
+        invokedProvider = false;
+        if (raw is Expression || ReferenceEquals(raw, DependencyProperty.UnsetValue) || coerced.BaseReference is null)
+        {
+            return raw;
+        }
+
+        invokedProvider = true;
+        return ReadEnumerationProviderValue(property, coerced.BaseReference.Read());
+    }
+
+    /// <summary>Captures ordinary and physical local projections with their existing snapshot policy.</summary>
+    /// <returns>The independent local assignment enumeration.</returns>
+    private LocalValueEnumerator CaptureOrdinaryLocalValues()
+    {
+        if (CaptureProjectedLocalExpressions() is { Count: > 0 } expressions)
+        {
+            return CaptureProjectedLocalValues(expressions);
+        }
+
+        if (_localValues is CurrentValueStorage current && HasProjectedCurrentLocals(current))
+        {
+            return CaptureCurrentLocalValues(current);
+        }
+
+        if (_localValues is not { Count: > 0 } localValues)
+        {
+            return new([]);
+        }
+
+        var entries = new LocalValueEntry[localValues.Count];
+        var count = 0;
+        if (NeedsDeferredLocalSnapshot(localValues))
+        {
+            var locals = new KeyValuePair<DependencyProperty, object?>[localValues.Count];
+            ((ICollection<KeyValuePair<DependencyProperty, object?>>)localValues).CopyTo(locals, 0);
+            foreach (var pair in locals)
+            {
+                AppendLocalValueEntry(entries, pair, ref count);
+            }
+        }
+        else
+        {
+            foreach (var pair in localValues)
+            {
+                AppendLocalValueEntry(entries, pair, ref count);
+            }
+        }
+
+        if (count != entries.Length)
+        {
+            Array.Resize(ref entries, count);
+        }
+
+        return new(entries);
+    }
+
+    /// <summary>Finds unresolved current inputs that can replace another local owner during enumeration.</summary>
+    /// <returns>Whether mutable enumeration can invoke a deferred current provider.</returns>
+    private bool HasDeferredCurrentLocalProjection()
+    {
+        if (_localValues is not CurrentValueStorage storage)
+        {
+            return false;
+        }
+
+        foreach (var property in storage.CurrentValues.Keys)
+        {
+            if (ReadCurrentValueModifier(property) is { Coerced: null, Deferred.Factory: not null })
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>Visits live registration-ordered slots using the initially captured effective-entry bound.</summary>
+    /// <returns>The completed independent enumeration after all admitted providers have run.</returns>
+    private LocalValueEnumerator CaptureDeferredCurrentLocalValues()
+    {
+        var properties = CaptureLocalEnumerationProperties();
+        using var mutation = BeginLocalEnumerationMutation();
+        var initialCount = properties.Length;
+        var entries = new List<LocalValueEntry>(initialCount);
+        for (var index = 0; index < initialCount; index++)
+        {
+            mutation.HasMutated = false;
+            var property = properties[index];
+            var value = ReadLocalEnumerationValue(property, out var invokedProvider);
+            if (!ReferenceEquals(value, DependencyProperty.UnsetValue))
+            {
+                entries.Add(new(property, value));
+            }
+
+            if (invokedProvider && mutation.HasMutated && index + 1 < initialCount)
+            {
+                properties = CaptureLocalEnumerationProperties(properties);
+            }
+        }
+
+        return new([.. entries]);
+    }
+
+    /// <summary>Captures explicit effective sources and accepted modifiers without evaluating a provider.</summary>
+    /// <param name="previous">The already sorted topology, reusable when only values changed.</param>
+    /// <returns>The currently occupied effective slots in registration order.</returns>
+    private DependencyProperty[] CaptureLocalEnumerationProperties(DependencyProperty[]? previous = null)
+    {
+        var identities = new HashSet<DependencyProperty>();
+        AddLayerIdentities(identities, _localValues);
+        AddLayerIdentities(identities, _styleValues);
+        AddLayerIdentities(identities, _parentTemplateTriggerValues);
+        AddLayerIdentities(identities, _templateValues);
+        AddLayerIdentities(identities, _styleTriggerValues);
+        AddLayerIdentities(identities, _templateTriggerValues);
+        AddOwnedInheritedEnumerationProperties(identities);
+
+        if (CaptureProjectedLocalExpressions() is { } expressions)
+        {
+            identities.UnionWith(expressions.Keys);
+        }
+
+        if (_localValues is CurrentValueStorage storage)
+        {
+            foreach (var property in storage.CurrentValues.Keys)
+            {
+                if (ReadCurrentValueModifier(property) is not null)
+                {
+                    _ = identities.Add(property);
+                }
+            }
+        }
+
+        AddAcceptedLocalEnumerationProperties(identities);
+        if (previous is not null && identities.Count == previous.Length && identities.IsSupersetOf(previous))
+        {
+            return previous;
+        }
+
+        var properties = new DependencyProperty[identities.Count];
+        identities.CopyTo(properties);
+        Array.Sort(properties, static (left, right) => left.GlobalIndex.CompareTo(right.GlobalIndex));
+        return properties;
+    }
+
+    /// <summary>Includes certified nonlocal effective slots while excluding borrowed inherited values and ordinary defaults.</summary>
+    /// <param name="identities">The live effective slot identities.</param>
+    private void AddAcceptedLocalEnumerationProperties(HashSet<DependencyProperty> identities)
+    {
+        if (_storedProperties is not { } stored)
+        {
+            return;
+        }
+
+        foreach (var property in stored)
+        {
+            if (UsesIndirectInheritedStorage(property))
+            {
+                continue;
+            }
+
+            var source = ReadStoredBaseValueSource(property);
+            if (source is not (BaseValueSourceInternal.Default or BaseValueSourceInternal.Unknown) ||
+                HasAcceptedInheritanceModifier(property))
+            {
+                _ = identities.Add(property);
+            }
+        }
+    }
+
+    /// <summary>Includes explicitly owned and promoted inherited slots while excluding parent aliases.</summary>
+    /// <param name="identities">The live effective slot identities.</param>
+    private void AddOwnedInheritedEnumerationProperties(HashSet<DependencyProperty> identities)
+    {
+        if (_inheritedValues is not { } inherited)
+        {
+            return;
+        }
+
+        foreach (var property in inherited.Keys)
+        {
+            if (!UsesIndirectInheritedStorage(property))
+            {
+                _ = identities.Add(property);
+            }
+        }
+    }
+
+    /// <summary>Projects the selected entry independently of source changes made by its captured provider.</summary>
+    /// <param name="property">The currently visited effective identity.</param>
+    /// <param name="invokedProvider">Whether a provider could have changed the live slot topology.</param>
+    /// <returns>The captured local identity or validated live projection.</returns>
+    private object? ReadLocalEnumerationValue(DependencyProperty property, out bool invokedProvider)
+    {
+        var raw = ReadProjectedLocalExpression(property) ??
+            (TryGetLayerValue(_localValues, property, out var local) ? local : DependencyProperty.UnsetValue);
+        invokedProvider = false;
+        if (raw is Expression { PreservesLocalIdentityUnderCurrentValue: true } ||
+            ReadCurrentValueModifier(property) is not { } request)
+        {
+            return raw;
+        }
+
+        if (request.Coerced is { } coerced)
+        {
+            return ReadCoercedEnumerationValue(property, raw, coerced, out invokedProvider);
+        }
+
+        if (request.Deferred?.Factory is not { } factory)
+        {
+            return request.Value;
+        }
+
+        invokedProvider = true;
+        return ReadEnumerationProviderValue(property, factory());
+    }
+
+    /// <summary>Records actual accepted writes for every active enumeration of this owner.</summary>
+    private void RecordLocalEnumerationMutation()
+    {
+        for (var scope = _activeLocalEnumeration; scope is not null; scope = scope.Previous)
+        {
+            if (ReferenceEquals(scope.Owner, this))
+            {
+                scope.HasMutated = true;
+            }
+        }
+    }
+
+    /// <summary>Publishes a fully constructed lexical mutation tracker.</summary>
+    /// <returns>The scope restored after enumeration completes.</returns>
+    private LocalEnumerationMutationScope BeginLocalEnumerationMutation()
+    {
+        var scope = new LocalEnumerationMutationScope(this, _activeLocalEnumeration);
+        _activeLocalEnumeration = scope;
+        return scope;
+    }
+
+    /// <summary>Balances lexical mutation tracking across nested enumeration and provider exceptions.</summary>
+    private sealed class LocalEnumerationMutationScope : IDisposable
+    {
+        /// <summary>Initializes a new instance of the <see cref="LocalEnumerationMutationScope"/> class.</summary>
+        /// <param name="owner">The actively enumerated owner.</param>
+        /// <param name="previous">The enclosing fully constructed tracker.</param>
+        internal LocalEnumerationMutationScope(DependencyObject owner, LocalEnumerationMutationScope? previous)
+        {
+            Owner = owner;
+            Previous = previous;
+        }
+
+        /// <summary>Gets the enumerated owner.</summary>
+        internal DependencyObject Owner { get; }
+
+        /// <summary>Gets the enclosing enumeration, including enumerations of other owners.</summary>
+        internal LocalEnumerationMutationScope? Previous { get; }
+
+        /// <summary>Gets or sets whether an accepted mutation occurred during the current projection.</summary>
+        internal bool HasMutated { get; set; }
+
+        /// <summary>Restores the enclosing enumeration after success or provider failure.</summary>
+        public void Dispose() => _activeLocalEnumeration = Previous;
     }
 }
