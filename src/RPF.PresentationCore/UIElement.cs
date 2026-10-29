@@ -10,6 +10,15 @@ namespace System.Windows;
 [Markup.UidProperty("Uid")]
 public partial class UIElement : Media.Visual, IInputElement
 {
+    /// <summary>Identifies whether this element can be a drag-and-drop target.</summary>
+#nullable disable annotations
+    public static readonly DependencyProperty AllowDropProperty = DependencyProperty.Register(
+        nameof(AllowDrop),
+        typeof(bool),
+        typeof(UIElement),
+        new(false));
+#nullable restore annotations
+
     /// <summary>Identifies the persisted localization identifier.</summary>
 #nullable disable annotations
     public static readonly DependencyProperty UidProperty = DependencyProperty.Register(
@@ -165,6 +174,9 @@ public partial class UIElement : Media.Visual, IInputElement
 
     /// <summary>Gets whether the render size matches the current layout state.</summary>
     public bool IsArrangeValid { get; private set; } = true;
+
+    /// <summary>Gets or sets whether this element can be a drag-and-drop target.</summary>
+    public bool AllowDrop { get => (bool)GetValue(AllowDropProperty)!; set => SetValue(AllowDropProperty, value); }
 
     /// <summary>Gets or sets the persisted localization identifier.</summary>
 #nullable disable annotations
