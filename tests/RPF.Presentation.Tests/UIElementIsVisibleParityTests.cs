@@ -228,10 +228,10 @@ public sealed class UIElementIsVisibleParityTests
         await Assert.That(string.Join(",", values)).IsEqualTo("True,False,True,False");
     }
 
-    /// <summary>A callback that moves a later sibling does not publish visibility from its former parent.</summary>
+    /// <summary>A removed later sibling makes the captured-count walk reach the custom getter's invalid index.</summary>
     /// <returns>The assertion task.</returns>
     [Test]
-    public async Task ReentrantRawSiblingMoveDoesNotPublishStaleVisibility()
+    public async Task ReentrantRawSiblingMovePropagatesGetterFailure()
     {
         var root = new RawRoot();
         var bridge = new RawVisual();
@@ -253,12 +253,13 @@ public sealed class UIElementIsVisibleParityTests
             detached.Add(second);
         };
         second.IsVisibleChanged += (_, _) => secondChanges++;
-        root.Add(bridge);
+        var failure = CaptureFailure(() => root.Add(bridge));
         var firstVisible = first.IsVisible;
         var secondVisible = second.IsVisible;
         var moved = ReferenceEquals(second.VisualParent, detached);
         SetConnected(root, false);
 
+        await Assert.That(failure).IsTypeOf<ArgumentOutOfRangeException>();
         await Assert.That(firstVisible).IsTrue();
         await Assert.That(secondVisible).IsFalse();
         await Assert.That(moved).IsTrue();
@@ -427,6 +428,22 @@ public sealed class UIElementIsVisibleParityTests
         typeof(Application).GetField("_current", BindingFlags.Static | BindingFlags.NonPublic)
         ?? throw new InvalidOperationException("The application publication seam is missing.");
 
+    /// <summary>Captures an exception raised by a synchronous tree operation.</summary>
+    /// <param name="action">The operation.</param>
+    /// <returns>The original failure, or null.</returns>
+    private static Exception? CaptureFailure(Action action)
+    {
+        try
+        {
+            action();
+            return null;
+        }
+        catch (Exception exception)
+        {
+            return exception;
+        }
+    }
+
     /// <summary>Changes the existing internal presentation-root connection on Linux.</summary>
     /// <param name="element">The root element.</param>
     /// <param name="connected">The presentation connection state.</param>
@@ -440,25 +457,59 @@ public sealed class UIElementIsVisibleParityTests
     /// <summary>Exposes protected visual attachment for a presentation root.</summary>
     private sealed class RawRoot : FrameworkElement
     {
+        /// <summary>The visual slots declared through WPF's virtual child hooks.</summary>
+        private readonly List<Visual> _children = [];
+
+        /// <inheritdoc/>
+        protected override int VisualChildrenCount => _children.Count;
+
         /// <summary>Attaches a visual child.</summary>
         /// <param name="visual">The child.</param>
-        internal void Add(Visual visual) => AddVisualChild(visual);
+        internal void Add(Visual visual)
+        {
+            _children.Add(visual);
+            AddVisualChild(visual);
+        }
 
         /// <summary>Detaches a visual child.</summary>
         /// <param name="visual">The child.</param>
-        internal void Remove(Visual visual) => RemoveVisualChild(visual);
+        internal void Remove(Visual visual)
+        {
+            RemoveVisualChild(visual);
+            _ = _children.Remove(visual);
+        }
+
+        /// <inheritdoc/>
+        protected override Visual GetVisualChild(int index) => _children[index];
     }
 
     /// <summary>Exposes protected visual attachment through a non-UIElement intermediary.</summary>
     private sealed class RawVisual : Visual
     {
+        /// <summary>The visual slots declared through WPF's virtual child hooks.</summary>
+        private readonly List<Visual> _children = [];
+
+        /// <inheritdoc/>
+        protected override int VisualChildrenCount => _children.Count;
+
         /// <summary>Attaches a visual child.</summary>
         /// <param name="visual">The child.</param>
-        internal void Add(Visual visual) => AddVisualChild(visual);
+        internal void Add(Visual visual)
+        {
+            _children.Add(visual);
+            AddVisualChild(visual);
+        }
 
         /// <summary>Detaches a visual child.</summary>
         /// <param name="visual">The child.</param>
-        internal void Remove(Visual visual) => RemoveVisualChild(visual);
+        internal void Remove(Visual visual)
+        {
+            RemoveVisualChild(visual);
+            _ = _children.Remove(visual);
+        }
+
+        /// <inheritdoc/>
+        protected override Visual GetVisualChild(int index) => _children[index];
     }
 
     /// <summary>Uses a derived Visibility default to verify effective visibility initialization.</summary>

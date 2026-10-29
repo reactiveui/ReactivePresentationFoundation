@@ -56,38 +56,14 @@ public partial class UIElement
         UpdateIsVisibleChildren(visual);
     }
 
-    /// <summary>Reconciles children that still belong to this exact captured visual transition.</summary>
+    /// <summary>Reconciles each declared visual child in the order it is retrieved.</summary>
     /// <param name="visual">The visual whose immediate children are traversed.</param>
     internal static void UpdateIsVisibleChildren(Media.Visual visual)
     {
         var count = visual.DeclaredVisualChildrenCount;
-        if (count == 0)
-        {
-            return;
-        }
-
-        if (count == 1)
-        {
-            var child = visual.DeclaredVisualChild(0);
-            var version = child.ParentChangeVersion;
-            if (child.ParentChangeVersion == version && ReferenceEquals(child.VisualParent, visual))
-            {
-                UpdateIsVisibleSubtree(child);
-            }
-
-            return;
-        }
-
-        var children = new (Media.Visual Child, ulong Version)[count];
         for (var index = 0; index < count; index++)
         {
-            var child = visual.DeclaredVisualChild(index);
-            children[index] = (child, child.ParentChangeVersion);
-        }
-
-        foreach (var (child, version) in children)
-        {
-            if (child.ParentChangeVersion == version && ReferenceEquals(child.VisualParent, visual))
+            if (visual.DeclaredVisualChild(index) is { } child)
             {
                 UpdateIsVisibleSubtree(child);
             }
