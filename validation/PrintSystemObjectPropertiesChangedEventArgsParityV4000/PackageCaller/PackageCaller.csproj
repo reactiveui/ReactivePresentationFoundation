@@ -6,6 +6,6 @@
     <AssemblyName>PrintSystemObjectPropertiesChanged.PackageCaller</AssemblyName>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="RPF.System.Printing" VersionOverride="10.0.13-passive4000" />
+    <PackageReference Include="RPF.System.Printing" />
   </ItemGroup>
 </Project>

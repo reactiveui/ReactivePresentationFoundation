@@ -1,5 +1,6 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
-<Project Sdk="RPF.Sdk/0.1.0-preview.0.525">
+<?xml version="1.0" encoding="utf-8"?>
+<Project>
+  <Import Project="../../../../../../src/RPF.Sdk/Sdk/Sdk.props" />
   <PropertyGroup>
     <OutputType>Exe</OutputType>
     <AssemblyName>V389.Consumer</AssemblyName>
@@ -19,8 +20,8 @@
     <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
   </PropertyGroup>
   <ItemGroup>
-    <RPFPortablePackageReference Include="RPF.Ribbon" VersionOverride="0.1.0-preview.0.525" />
-    <RPFWindowsPackageReference Include="RPF.Core" VersionOverride="0.1.0-preview.0.525" />
+    <RPFPortablePackageReference Include="RPF.Ribbon" />
+    <RPFWindowsPackageReference Include="RPF.Core" />
   </ItemGroup>
   <Target Name="V389Evaluation">
     <WriteLinesToFile File="$(MSBuildProjectDirectory)/evaluation.txt" Lines="Backend=$(RPFEffectiveBackend);RequestedBackend=$(RPFBackend);UseWPF=$(UseWPF);TFM=$(TargetFramework);PortableWpf=$(RPFPortableWpf);OutputType=$(OutputType);CPM=$(ManagePackageVersionsCentrally)" Overwrite="true" />
@@ -32,4 +33,5 @@
   <Target Name="V389CompilerReferences" BeforeTargets="CoreCompile">
     <WriteLinesToFile File="$(MSBuildProjectDirectory)/compile-references.txt" Lines="@(ReferencePathWithRefAssemblies-&gt;'%(FullPath)|%(NuGetPackageId)|%(NuGetPackageVersion)|%(Aliases)')" Overwrite="true" />
   </Target>
+  <Import Project="../../../../../../src/RPF.Sdk/Sdk/Sdk.targets" />
 </Project>

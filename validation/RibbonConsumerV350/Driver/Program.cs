@@ -263,9 +263,25 @@ internal static class Driver
         }
         return new { Status = "RIBBON_PRODUCER_PROOF_PASS", BaselineHead = before, Version = ribbon.Version, ThreeReviewedSources = expected, FrozenSourceManifest = frozen, FrozenSourceManifestSha256 = Hash(frozen), RawPackReceipts = names.ToDictionary(name => Path.Combine(receipts, name), name => Hash(Path.Combine(receipts, name))), FourActualDllPdbPairs = artifacts, Scope = "Actual four-TFM Ribbon DLL/PDB-to-reviewed-source and package-byte proof with root pack receipts. No whole-product prepack inventory was captured or inferred." };
     }
+    private static void RequireCentralPackageCohort(string repo, string feedVersion)
+    {
+        var packages = Path.Combine(repo, "Directory.Packages.props");
+        var start = new ProcessStartInfo("dotnet") { WorkingDirectory = repo, RedirectStandardOutput = true, RedirectStandardError = true, UseShellExecute = false };
+        foreach (var argument in new[] { "msbuild", packages, "-nologo", "-getProperty:RPFPackageVersion" }) start.ArgumentList.Add(argument);
+        using var process = Process.Start(start) ?? throw new InvalidOperationException("Cannot evaluate root RPFPackageVersion.");
+        var output = process.StandardOutput.ReadToEndAsync();
+        var error = process.StandardError.ReadToEndAsync();
+        process.WaitForExit();
+        Task.WaitAll(output, error);
+        Require(process.ExitCode == 0, "Cannot evaluate root RPFPackageVersion before preparing consumer inputs: " + error.Result + output.Result);
+        var centralVersion = output.Result.Trim();
+        Require(centralVersion.Length > 0 && string.Equals(centralVersion, feedVersion, StringComparison.Ordinal),
+            "Feed cohort '" + feedVersion + "' does not match root RPFPackageVersion '" + centralVersion + "'. Rebuild the complete package feed using the root cohort, or select the intended release cohort centrally with MinVerVersionOverride for both producer and driver. Per-project package versions and overrides are not supported.");
+    }
     private static void Prepare(string[] args)
     {
         var repo = Absolute(args[1]); var feed = Absolute(args[2]); var version = args[3]; var work = Absolute(args[4]); var official = Absolute(args[5]);
+        RequireCentralPackageCohort(repo, version);
         Require(!Directory.Exists(work) && !File.Exists(work), "fresh external evidence directory required");
         Require(!work.StartsWith(repo.TrimEnd(Path.DirectorySeparatorChar) + Path.DirectorySeparatorChar, StringComparison.Ordinal), "evidence must be outside repository");
         Require(Hash(official) == OfficialHash, "fixed genuine original official package pin");
@@ -322,18 +338,18 @@ internal static class Driver
 
     private static string Case(Context c, string name, string tfm, bool sdk, bool integrated, bool windows = false, bool negative = false)
     {
+        RequireCentralPackageCohort(c.Repo, c.Version);
         Guard(c); var path = Path.Combine(c.Work, name + "-" + tfm); Require(!Directory.Exists(path), "case cannot be reused " + path); Directory.CreateDirectory(path);
         File.Copy(c.Config, Path.Combine(path, "NuGet.Config"));
         File.Copy(Path.Combine(c.Repo, "validation/RibbonConsumerV350/Consumer/Program.cs"), Path.Combine(path, "Program.cs"));
-        File.WriteAllText(Path.Combine(path, "Directory.Build.props"), "<Project />"); File.WriteAllText(Path.Combine(path, "Directory.Build.targets"), "<Project />");
-        File.WriteAllText(Path.Combine(path, "Directory.Packages.props"), "<Project><PropertyGroup><ManagePackageVersionsCentrally>" + (sdk ? "true" : "false") + "</ManagePackageVersionsCentrally></PropertyGroup></Project>");
+        new XDocument(new XElement("Project", new XElement("PropertyGroup", new XElement("DirectoryPackagesPropsPath", Path.Combine(c.Repo, "Directory.Packages.props"))))).Save(Path.Combine(path, "Directory.Build.props")); File.WriteAllText(Path.Combine(path, "Directory.Build.targets"), "<Project />");
         // The hyphenated key is intentional: NuGet's actual SDK resolver consumes this map.
         if (sdk) File.WriteAllText(Path.Combine(path, "global.json"), new JsonObject { ["msbuild-sdks"] = new JsonObject { ["RPF.Sdk"] = c.Version } }.ToJsonString(Json));
-        var itemName = sdk ? "RPFPortablePackageReference" : "PackageReference"; var versionName = sdk ? "VersionOverride" : "Version";
-        XElement Reference(string id) => new(itemName, new XAttribute("Include", id), new XAttribute(versionName, c.Version));
+        var itemName = sdk ? "RPFPortablePackageReference" : "PackageReference";
+        XElement Reference(string id) => new(itemName, new XAttribute("Include", id));
         var items = new XElement("ItemGroup", Reference("RPF.Ribbon"));
         if (integrated) { items.Add(Reference("RPF.System.Xaml")); items.Add(Reference("RPF.Wpf.Compatibility")); }
-        if (negative) items.Add(new XElement("PackageReference", new XAttribute("Include", "System.Windows.Extensions"), new XAttribute("Version", "10.0.13")));
+        if (negative) items.Add(new XElement("PackageReference", new XAttribute("Include", "System.Windows.Extensions")));
         var properties = new XElement("PropertyGroup",
             new XElement("OutputType", "Exe"), new XElement("AssemblyName", "V350.Consumer"), new XElement("TargetFramework", tfm + (windows ? "-windows" : "")),
             new XElement("ImplicitUsings", "enable"), new XElement("Nullable", "enable"), new XElement("LangVersion", "latest"), new XElement("DebugType", "portable"),
@@ -484,7 +500,7 @@ internal static class Driver
         }
         else
         {
-            Require(evaluated.Single(row => row.StartsWith("RPF.Ribbon|", StringComparison.Ordinal)) == "RPF.Ribbon||" + c.Version, "VersionOverride preserved through actual RPFPortablePackageReference conversion");
+            Require(evaluated.Single(row => row.StartsWith("RPF.Ribbon|", StringComparison.Ordinal)) == "RPF.Ribbon||", "shared central package version preserved through actual RPFPortablePackageReference conversion");
             Require(File.ReadAllText(Path.Combine(path, "evaluation.txt")).Contains("Backend=Portable", StringComparison.Ordinal), "real SDK Portable selection");
         }
         Require(Run(c, path, "preprocess", "msbuild", "Consumer.csproj", "-nologo", "-preprocess:" + Path.Combine(path, "expanded-project.xml")) == 0, "actual SDK import preprocessing");
@@ -573,7 +589,7 @@ internal static class Driver
             Require(properties.Contains("Backend=Portable", StringComparer.Ordinal) && properties.Contains("TFM=" + tfm, StringComparer.Ordinal) && properties.Contains("PortableWpf=true", StringComparer.Ordinal), "actual SDK normalizes global Windows TFM to portable bare TFM");
             Require(!File.ReadAllText(Path.Combine(path, "frameworks-evaluated.txt")).Contains("WindowsDesktop", StringComparison.Ordinal), "portable global-property graph excludes native WPF framework");
             Save(Path.Combine(path, "sdk-origin.json"), PackageOrigin(c, "RPF.Sdk", c.Version, null));
-            Require(File.ReadAllLines(Path.Combine(path, "packages-evaluated.txt")).Single(row => row.StartsWith("RPF.Ribbon|", StringComparison.Ordinal)) == "RPF.Ribbon||" + c.Version, "global-property evaluation retains portable Ribbon VersionOverride");
+            Require(File.ReadAllLines(Path.Combine(path, "packages-evaluated.txt")).Single(row => row.StartsWith("RPF.Ribbon|", StringComparison.Ordinal)) == "RPF.Ribbon||", "global-property evaluation retains central portable Ribbon version");
             FreezeResolved(c, path, true); CheckCase(path); Guard(c);
             Save(Path.Combine(path, "receipt.json"), new { Status = "EVALUATED_ONLY", OriginalGlobalTarget = tfm + "-windows", EffectiveTarget = tfm, Backend = "Portable", PortableWpf = true, Compiled = false, Executed = false, ProductAcceptance = "HOLD", Scope = "Actual SDK command-line global-property normalization and item/framework isolation. Regular portable package consumers compile separately; this WPF/bootstrap graph is evaluation-only." });
         }

@@ -6,6 +6,6 @@
     <AssemblyName>InkCanvasSelectionEditingEventArgsParity.PackageCaller</AssemblyName>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="RPF.PresentationFramework" VersionOverride="10.0.13-passive4007" />
+    <PackageReference Include="RPF.PresentationFramework" />
   </ItemGroup>
 </Project>

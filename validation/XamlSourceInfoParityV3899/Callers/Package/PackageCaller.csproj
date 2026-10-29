@@ -15,7 +15,7 @@
   <ItemGroup>
     <Compile Include="Program.cs" />
     <Compile Include="../shared/Calls.cs" Link="Calls.cs" />
-    <PackageReference Include="RPF.PresentationCore" VersionOverride="$(CandidatePackageVersion)" />
+    <PackageReference Include="RPF.PresentationCore" />
   </ItemGroup>
   <Target Name="RecordReferences" AfterTargets="ResolveReferences">
     <WriteLinesToFile File="$(IntermediateOutputPath)resolved-references.txt" Lines="@(ReferencePath->'%(FullPath)')" Overwrite="true" />

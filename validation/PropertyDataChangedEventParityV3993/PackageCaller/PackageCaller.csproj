@@ -12,7 +12,6 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="../Shared/Calls.cs" Link="Calls.cs" />
-    <PackageVersion Include="RPF.PresentationCore" Version="$(CandidatePackageVersion)" />
     <PackageReference Include="RPF.PresentationCore" />
   </ItemGroup>
 </Project>

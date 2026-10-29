@@ -4,10 +4,8 @@
     <GenuineCallerDir>$(MSBuildThisFileDirectory)GenuineCaller/bin/Release/net10.0</GenuineCallerDir><GenuineCallerAssembly>DatePickerDateValidationErrorReferenceCaller</GenuineCallerAssembly>
   </PropertyGroup>
   <ItemGroup Condition="'$(IsCandidateHarness)' == 'true'">
-    <PackageReference Include="ReactiveUI.Primitives" Condition="'$(ManagePackageVersionsCentrally)' == 'true'" />
-    <PackageReference Include="AngleSharp" Condition="'$(ManagePackageVersionsCentrally)' == 'true'" />
-    <PackageReference Include="ReactiveUI.Primitives" Version="9.0.0" Condition="'$(ManagePackageVersionsCentrally)' != 'true'" />
-    <PackageReference Include="AngleSharp" Version="1.8.5" Condition="'$(ManagePackageVersionsCentrally)' != 'true'" />
+    <PackageReference Include="ReactiveUI.Primitives" />
+    <PackageReference Include="AngleSharp" />
     <Reference Remove="WindowsBase;RPF.WindowsBase;RPF.Core;System.Xaml;PresentationCore;PresentationFramework" />
     <Reference Include="WindowsBase"><HintPath>$(CandidateDir)/WindowsBase.dll</HintPath></Reference>
     <Reference Include="RPF.WindowsBase"><HintPath>$(CandidateDir)/RPF.WindowsBase.dll</HintPath></Reference>

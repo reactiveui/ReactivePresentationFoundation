@@ -1,11 +1,11 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <Project>
   <PropertyGroup>
     <ImportDirectoryBuildProps>false</ImportDirectoryBuildProps>
     <ImportDirectoryBuildTargets>false</ImportDirectoryBuildTargets>
-    <ImportDirectoryPackagesProps>false</ImportDirectoryPackagesProps>
+    <ImportDirectoryPackagesProps>true</ImportDirectoryPackagesProps>
   </PropertyGroup>
-  <Import Project="/workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/src/RPF.Sdk/Sdk/Sdk.props" />
+  <Import Project="../../../../../src/RPF.Sdk/Sdk/Sdk.props" />
   <PropertyGroup>
     <OutputType>Exe</OutputType>
     <UseWPF>true</UseWPF>
@@ -13,12 +13,12 @@
     <TargetFramework>net10.0</TargetFramework>
     <RPFVersion>99.0.0-sdk-evaluation</RPFVersion>
     <RPFIncludeNativeGeometry>false</RPFIncludeNativeGeometry>
-    <ManagePackageVersionsCentrally>false</ManagePackageVersionsCentrally>
+    <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
     <RuntimeIdentifier>linux-riscv64</RuntimeIdentifier>
     <RPFOptionalNativeAssetsRoot>/workspace/ReactivePresentationFoundation/artifacts/sdk-provider-evaluation-final-execution/missing-native-root</RPFOptionalNativeAssetsRoot>
     <RPFOptionalNativeNoticesRoot>/workspace/ReactivePresentationFoundation/artifacts/sdk-provider-evaluation-final-execution/negative-target-prerequisite-notices</RPFOptionalNativeNoticesRoot>
     <RPFEnableMedia>true</RPFEnableMedia>
     <RPFEnableViewport3D>true</RPFEnableViewport3D>
   </PropertyGroup>
-  <Import Project="/workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/src/RPF.Sdk/Sdk/Sdk.targets" />
+  <Import Project="../../../../../src/RPF.Sdk/Sdk/Sdk.targets" />
 </Project>

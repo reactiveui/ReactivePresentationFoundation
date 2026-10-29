@@ -10,7 +10,6 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="../Shared/Program.cs" Link="Program.cs" />
-    <PackageVersion Include="RPF.PresentationCore" Version="$(CandidatePackageVersion)" />
     <PackageReference Include="RPF.PresentationCore" />
   </ItemGroup>
   <Target Name="RecordReferences" AfterTargets="ResolveReferences">

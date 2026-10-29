@@ -4,5 +4,5 @@
   <SignAssembly>true</SignAssembly><PublicSign>true</PublicSign><AssemblyOriginatorKeyFile>$(RepositoryRoot)/build/keys/microsoft-wpf-public.snk</AssemblyOriginatorKeyFile>
   <ImplicitUsings>enable</ImplicitUsings><Nullable>enable</Nullable>
  </PropertyGroup>
- <ItemGroup><Reference Include="$(FrameworkDllDirectory)/*.dll" /><PackageReference Include="ReactiveUI.Primitives" Version="9.0.0" /><PackageReference Include="System.IO.Packaging" Version="10.0.13" /></ItemGroup>
+ <ItemGroup><Reference Include="$(FrameworkDllDirectory)/*.dll" /><PackageReference Include="ReactiveUI.Primitives" /><PackageReference Include="System.IO.Packaging" /></ItemGroup>
 </Project>

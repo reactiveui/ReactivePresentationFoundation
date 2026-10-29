@@ -6,6 +6,6 @@
     <AssemblyName>KeyboardEventHandler.PackageCaller</AssemblyName>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="RPF.PresentationCore" VersionOverride="10.0.13-passive4035" />
+    <PackageReference Include="RPF.PresentationCore" />
   </ItemGroup>
 </Project>

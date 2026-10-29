@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <OutputType>Exe</OutputType>
@@ -19,7 +19,7 @@
     <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="RPF.Input.Manipulations" Version="0.1.0-preview.0.525" />
+    <PackageReference Include="RPF.Input.Manipulations" />
   </ItemGroup>
   <Target Name="V389Evaluation">
     <WriteLinesToFile File="$(MSBuildProjectDirectory)/evaluation.txt" Lines="Backend=$(RPFEffectiveBackend);RequestedBackend=$(RPFBackend);UseWPF=$(UseWPF);TFM=$(TargetFramework);PortableWpf=$(RPFPortableWpf);OutputType=$(OutputType);CPM=$(ManagePackageVersionsCentrally)" Overwrite="true" />

@@ -8,7 +8,7 @@
     <RestoreAdditionalProjectSources>$(CandidatePackageSource);$(RestoreAdditionalProjectSources)</RestoreAdditionalProjectSources>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="RPF.PresentationCore" VersionOverride="10.0.13-inputmethodstate.v4012.cac60b" />
+    <PackageReference Include="RPF.PresentationCore" />
     <PackageReference Include="TUnit" />
     <Using Include="TUnit.Core" />
     <Using Include="TUnit.Assertions" />

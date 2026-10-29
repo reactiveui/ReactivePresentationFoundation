@@ -12,8 +12,8 @@
   <ItemGroup>
     <Compile Include="RunPhysicalOracle.cs" />
     <Reference Include="$(FrameworkDllDirectory)/*.dll" />
-    <PackageReference Include="ReactiveUI.Primitives" Version="9.0.0" />
-    <PackageReference Include="Clipper2" Version="2.0.0" />
-    <PackageReference Include="System.IO.Packaging" Version="10.0.13" />
+    <PackageReference Include="ReactiveUI.Primitives" />
+    <PackageReference Include="Clipper2" />
+    <PackageReference Include="System.IO.Packaging" />
   </ItemGroup>
 </Project>

@@ -191,9 +191,25 @@ internal static class Driver
             Require(owners.SequenceEqual(new[] { ProductId + "/lib/" + tfm + "/" + Product }), "exact one public product owner across all twenty-one packages " + tfm);
         }
     }
+    private static void RequireCentralPackageCohort(string repo, string feedVersion)
+    {
+        var packages = Path.Combine(repo, "Directory.Packages.props");
+        var start = new ProcessStartInfo("dotnet") { WorkingDirectory = repo, RedirectStandardOutput = true, RedirectStandardError = true, UseShellExecute = false };
+        foreach (var argument in new[] { "msbuild", packages, "-nologo", "-getProperty:RPFPackageVersion" }) start.ArgumentList.Add(argument);
+        using var process = Process.Start(start) ?? throw new InvalidOperationException("Cannot evaluate root RPFPackageVersion.");
+        var output = process.StandardOutput.ReadToEndAsync();
+        var error = process.StandardError.ReadToEndAsync();
+        process.WaitForExit();
+        Task.WaitAll(output, error);
+        Require(process.ExitCode == 0, "Cannot evaluate root RPFPackageVersion before preparing consumer inputs: " + error.Result + output.Result);
+        var centralVersion = output.Result.Trim();
+        Require(centralVersion.Length > 0 && string.Equals(centralVersion, feedVersion, StringComparison.Ordinal),
+            "Feed cohort '" + feedVersion + "' does not match root RPFPackageVersion '" + centralVersion + "'. Rebuild the complete package feed using the root cohort, or select the intended release cohort centrally with MinVerVersionOverride for both producer and driver. Per-project package versions and overrides are not supported.");
+    }
     private static void Prepare(string[] args)
     {
         var repo = Absolute(args[1]); var feed = Absolute(args[2]); var version = args[3]; var work = Absolute(args[4]); var manifest = Absolute(args[5]);
+        RequireCentralPackageCohort(repo, version);
         Require(version.Length > 0 && version != "0.1.0-preview.0.515", "explicit new twenty-one-package version required; old twenty-package profile is retired for this task");
         Require(!Directory.Exists(work) && !File.Exists(work), "fresh external evidence directory required");
         Require(!work.StartsWith(repo.TrimEnd(Path.DirectorySeparatorChar) + Path.DirectorySeparatorChar, StringComparison.Ordinal), "evidence must be outside repository");
@@ -250,19 +266,19 @@ internal static class Driver
     private static string EvaluationName(string mode, string shape, bool cpm) => "evaluate-" + mode + "-" + shape + "-" + (cpm ? "cpm" : "version");
     private static string Case(Context c, string name, string tfm, bool sdk, bool cpm, bool evaluation = false, string shape = "app", string backend = "portable")
     {
+        RequireCentralPackageCohort(c.Repo, c.Version);
         Guard(c); var path = Path.Combine(c.Work, name + "-" + tfm); Require(!Directory.Exists(path), "case cannot be reused " + path); Directory.CreateDirectory(path);
         File.Copy(c.Config, Path.Combine(path, "NuGet.Config"));
         File.Copy(Path.Combine(c.Repo, "validation/ManipulationsConsumerV389/Consumer/Program.cs"), Path.Combine(path, "Program.cs"));
-        File.WriteAllText(Path.Combine(path, "Directory.Build.props"), "<Project />"); File.WriteAllText(Path.Combine(path, "Directory.Build.targets"), "<Project />");
-        File.WriteAllText(Path.Combine(path, "Directory.Packages.props"), "<Project><PropertyGroup><ManagePackageVersionsCentrally>" + (cpm ? "true" : "false") + "</ManagePackageVersionsCentrally></PropertyGroup></Project>");
+        new XDocument(new XElement("Project", new XElement("PropertyGroup", new XElement("DirectoryPackagesPropsPath", Path.Combine(c.Repo, "Directory.Packages.props"))))).Save(Path.Combine(path, "Directory.Build.props")); File.WriteAllText(Path.Combine(path, "Directory.Build.targets"), "<Project />");
         if (sdk) File.WriteAllText(Path.Combine(path, "global.json"), new JsonObject { ["msbuild-sdks"] = new JsonObject { ["RPF.Sdk"] = c.Version } }.ToJsonString(Json));
         var items = new XElement("ItemGroup");
         // Auto-selection evaluation has no explicit Manipulations reference: this tests the real SDK lists.
-        if (!evaluation) items.Add(new XElement(sdk ? "RPFPortablePackageReference" : "PackageReference", new XAttribute("Include", ProductId), new XAttribute(cpm ? "VersionOverride" : "Version", c.Version)));
+        if (!evaluation) items.Add(new XElement(sdk ? "RPFPortablePackageReference" : "PackageReference", new XAttribute("Include", ProductId)));
         if (evaluation)
         {
-            items.Add(new XElement("RPFPortablePackageReference", new XAttribute("Include", "RPF.Ribbon"), new XAttribute(cpm ? "VersionOverride" : "Version", c.Version)));
-            items.Add(new XElement("RPFWindowsPackageReference", new XAttribute("Include", "RPF.Core"), new XAttribute(cpm ? "VersionOverride" : "Version", c.Version)));
+            items.Add(new XElement("RPFPortablePackageReference", new XAttribute("Include", "RPF.Ribbon")));
+            items.Add(new XElement("RPFWindowsPackageReference", new XAttribute("Include", "RPF.Core")));
         }
         var properties = new XElement("PropertyGroup",
             new XElement("OutputType", shape == "library" ? "Library" : "Exe"), new XElement("AssemblyName", "V389.Consumer"), new XElement("TargetFramework", tfm + (backend == "windows" ? "-windows" : "")),
@@ -390,13 +406,13 @@ internal static class Driver
         Require(!File.ReadAllText(Path.Combine(path, "project-references.txt")).Trim().Any(), "SDK did not introduce local ProjectReference");
         Save(Path.Combine(path, "sdk-origin.json"), new { Id = "RPF.Sdk", Version = c.Version, Path = directory, Origin = origin, EvaluationOnly = evaluation, GlobalProperties = globals });
     }
-    private static string PackageRow(string id, string version, bool cpm) => id + (cpm ? "||" : "|") + version + (cpm ? "" : "|");
+    private static string PackageRow(string id, string version, bool cpm) => id + "||";
     private static void PositiveEvaluation(Context c, string path, string tfm, bool sdk, bool cpm)
     {
         var properties = File.ReadAllLines(Path.Combine(path, "evaluation.txt"));
         Require(properties.Contains("TFM=" + tfm, StringComparer.Ordinal) && properties.Contains("UseWPF=false", StringComparer.Ordinal), "headless exact target and UseWPF=false");
         var packages = File.ReadAllLines(Path.Combine(path, "packages-evaluated.txt"));
-        Require(packages.SequenceEqual(new[] { PackageRow(ProductId, c.Version, cpm) }), "only explicit selected product; correct Version or CPM VersionOverride metadata");
+        Require(packages.SequenceEqual(new[] { PackageRow(ProductId, c.Version, cpm) }), "only explicit selected product; version resolved by shared central package settings");
         if (sdk) Require(properties.Contains("Backend=Portable", StringComparer.Ordinal), "real packaged SDK portable selection");
         Require(!properties.Contains("PortableWpf=true", StringComparer.Ordinal), "headless project has no WPF bootstrap graph");
         Require(File.ReadAllLines(Path.Combine(path, "compile-items.txt")).SequenceEqual(new[] { Path.Combine(path, "Program.cs") }), "headless consumer source only; no injected SDK bootstrap");
@@ -452,7 +468,7 @@ internal static class Driver
         var windows = mode == "windows"; var properties = File.ReadAllLines(Path.Combine(path, "evaluation.txt"));
         Require(properties.Contains("TFM=" + tfm + (windows ? "-windows" : ""), StringComparer.Ordinal), "actual SDK TFM including global normalization");
         Require(properties.Contains("Backend=" + (windows ? "WindowsWpf" : "Portable"), StringComparer.Ordinal), "actual SDK backend");
-        Require(properties.Contains("OutputType=" + (shape == "app" ? "Exe" : "Library"), StringComparer.Ordinal) && properties.Contains("CPM=" + (cpm ? "true" : "false"), StringComparer.Ordinal), "actual app/library and Version/CPM shape");
+        Require(properties.Contains("OutputType=" + (shape == "app" ? "Exe" : "Library"), StringComparer.Ordinal) && properties.Contains("CPM=true", StringComparer.Ordinal), "actual app/library shape and shared central package settings");
         var rows = File.ReadAllLines(Path.Combine(path, "packages-evaluated.txt"));
         Require(!rows.Any(row => row.StartsWith(ProductId + "|", StringComparison.Ordinal) && row != PackageRow(ProductId, c.Version, cpm)), "no unexpected product metadata");
         var always = new[] { "RPF.PresentationFramework", "RPF.Reactive", "RPF.System.Xaml", ProductId, "RPF.WindowsBase.Facade" };
@@ -477,7 +493,7 @@ internal static class Driver
             string[] globals = mode == "globals" ? ["-p:TargetFramework=" + tfm + "-windows", "-p:UseWPF=true", "-p:RPFBackend=Portable"] : [];
             Require(Run(c, path, "evaluate", ["msbuild", "Consumer.csproj", "-t:V389Evaluation", "-nologo", .. globals]) == 0, "actual SDK evaluation only");
             Evaluation(c, path, tfm, mode, shape, cpm); SdkProof(c, path, true, globals); FreezeResolved(c, path, true); CheckCase(path); Guard(c);
-            Save(Path.Combine(path, "receipt.json"), new { Status = "EVALUATED_ONLY", Target = tfm, Mode = mode, Shape = shape, CentralPackageManagement = cpm, Compiled = false, Executed = false, ProductAcceptance = "HOLD", Scope = "Actual packaged SDK app/library selection and metadata only. Bootstrap compilation, Windows WPF compilation/design-time/runtime and whole SDK integration remain uncompiled and unexecuted." }); FreezeEvidence(path);
+            Save(Path.Combine(path, "receipt.json"), new { Status = "EVALUATED_ONLY", Target = tfm, Mode = mode, Shape = shape, CentralPackageManagement = true, LegacyCentralPackageManagementCase = cpm, Compiled = false, Executed = false, ProductAcceptance = "HOLD", Scope = "Actual packaged SDK app/library selection and metadata only. Bootstrap compilation, Windows WPF compilation/design-time/runtime and whole SDK integration remain uncompiled and unexecuted." }); FreezeEvidence(path);
         }
     }
     private static string[] RequiredCases() => Frameworks.SelectMany(tfm => PositiveModes.Select(mode => mode + "-" + tfm).Concat(EvaluationModes.SelectMany(mode => new[] { "app", "library" }.SelectMany(shape => new[] { false, true }.Select(cpm => EvaluationName(mode, shape, cpm) + "-" + tfm))))).ToArray();

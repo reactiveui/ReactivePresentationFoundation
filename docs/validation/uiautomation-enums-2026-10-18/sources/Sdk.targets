@@ -15,19 +15,19 @@
     <PackageReference Include="@(RPFWindowsPackageReference)" />
   </ItemGroup>
   <ItemGroup Condition="'$(RPFUseWpf)' == 'true' and '$(RPFEffectiveBackend)' == 'WindowsWpf' and '$(ManagePackageVersionsCentrally)' != 'true'">
-    <PackageReference Include="RPF.Reactive" Version="$(RPFVersion)" />
+    <PackageReference Include="RPF.Reactive" />
   </ItemGroup>
   <ItemGroup Condition="'$(RPFUseWpf)' == 'true' and '$(RPFEffectiveBackend)' == 'WindowsWpf' and '$(ManagePackageVersionsCentrally)' == 'true'">
-    <PackageReference Include="RPF.Reactive" VersionOverride="$(RPFVersion)" />
+    <PackageReference Include="RPF.Reactive" />
   </ItemGroup>
   <ItemGroup Condition="'$(RPFEffectiveBackend)' == 'Portable'">
     <PackageReference Include="@(RPFPortablePackageReference)" />
   </ItemGroup>
   <ItemGroup Condition="'$(RPFEffectiveBackend)' == 'Portable' and '$(RPFEnableLinuxDbus)' == 'true' and '$(ManagePackageVersionsCentrally)' != 'true'">
-    <PackageReference Include="RPF.Linux.DBus" Version="$(RPFVersion)" />
+    <PackageReference Include="RPF.Linux.DBus" />
   </ItemGroup>
   <ItemGroup Condition="'$(RPFEffectiveBackend)' == 'Portable' and '$(RPFEnableLinuxDbus)' == 'true' and '$(ManagePackageVersionsCentrally)' == 'true'">
-    <PackageReference Include="RPF.Linux.DBus" VersionOverride="$(RPFVersion)" />
+    <PackageReference Include="RPF.Linux.DBus" />
   </ItemGroup>
   <PropertyGroup Condition="'$(RPFPortableWpf)' == 'true'">
     <DefineConstants>$(DefineConstants);RPF_PORTABLE</DefineConstants>
@@ -49,42 +49,42 @@
     <DefineConstants Condition="'$(RPFEnableViewport3D)' == 'true'">$(DefineConstants);RPF_RUST_VIEWPORT</DefineConstants>
   </PropertyGroup>
   <ItemGroup Condition="'$(RPFPortableWpf)' == 'true' and '$(ManagePackageVersionsCentrally)' != 'true'">
-    <PackageReference Include="RPF.PresentationFramework" Version="$(RPFVersion)" />
-    <PackageReference Include="RPF.Reactive" Version="$(RPFVersion)" />
-    <PackageReference Include="RPF.System.Xaml" Version="$(RPFVersion)" />
-    <PackageReference Include="RPF.Input.Manipulations" Version="$(RPFVersion)" />
-    <PackageReference Include="RPF.UIAutomationTypes" Version="$(RPFVersion)" />
-    <PackageReference Include="RPF.WindowsBase.Canonical" Version="$(RPFVersion)" />
-    <PackageReference Include="RPF.WindowsBase.Facade" Version="$(RPFVersion)" />
+    <PackageReference Include="RPF.PresentationFramework" />
+    <PackageReference Include="RPF.Reactive" />
+    <PackageReference Include="RPF.System.Xaml" />
+    <PackageReference Include="RPF.Input.Manipulations" />
+    <PackageReference Include="RPF.UIAutomationTypes" />
+    <PackageReference Include="RPF.WindowsBase.Canonical" />
+    <PackageReference Include="RPF.WindowsBase.Facade" />
   </ItemGroup>
   <ItemGroup Condition="'$(RPFPortableWpf)' == 'true' and ('$(OutputType)' == 'Exe' or '$(OutputType)' == 'WinExe') and '$(ManagePackageVersionsCentrally)' != 'true'">
-    <PackageReference Include="RPF.Wpf.Skia" Version="$(RPFVersion)" />
-    <PackageReference Include="RPF.Native" Version="$(RPFVersion)" Condition="'$(RPFIncludeNativeGeometry)' == 'true'" />
-    <PackageReference Include="RPF.Platform.Rust" Version="$(RPFVersion)" />
-    <PackageReference Include="RPF.Media.Rust" Version="$(RPFVersion)" Condition="'$(RPFEnableMedia)' == 'true'" />
-    <PackageReference Include="RPF.Viewport.Rust" Version="$(RPFVersion)" Condition="'$(RPFEnableViewport3D)' == 'true'" />
-    <PackageReference Include="RPF.Wpf.Compatibility" Version="$(RPFVersion)" />
-    <PackageReference Include="RPF.Baml" Version="$(RPFVersion)" />
-    <PackageReference Include="RPF.Browser.Servo" Version="$(RPFVersion)" Condition="'$(RPFEnableWebBrowser)' == 'true'" />
+    <PackageReference Include="RPF.Wpf.Skia" />
+    <PackageReference Include="RPF.Native" Condition="'$(RPFIncludeNativeGeometry)' == 'true'" />
+    <PackageReference Include="RPF.Platform.Rust" />
+    <PackageReference Include="RPF.Media.Rust" Condition="'$(RPFEnableMedia)' == 'true'" />
+    <PackageReference Include="RPF.Viewport.Rust" Condition="'$(RPFEnableViewport3D)' == 'true'" />
+    <PackageReference Include="RPF.Wpf.Compatibility" />
+    <PackageReference Include="RPF.Baml" />
+    <PackageReference Include="RPF.Browser.Servo" Condition="'$(RPFEnableWebBrowser)' == 'true'" />
   </ItemGroup>
   <ItemGroup Condition="'$(RPFPortableWpf)' == 'true' and '$(ManagePackageVersionsCentrally)' == 'true'">
-    <PackageReference Include="RPF.PresentationFramework" VersionOverride="$(RPFVersion)" />
-    <PackageReference Include="RPF.Reactive" VersionOverride="$(RPFVersion)" />
-    <PackageReference Include="RPF.System.Xaml" VersionOverride="$(RPFVersion)" />
-    <PackageReference Include="RPF.Input.Manipulations" VersionOverride="$(RPFVersion)" />
-    <PackageReference Include="RPF.UIAutomationTypes" VersionOverride="$(RPFVersion)" />
-    <PackageReference Include="RPF.WindowsBase.Canonical" VersionOverride="$(RPFVersion)" />
-    <PackageReference Include="RPF.WindowsBase.Facade" VersionOverride="$(RPFVersion)" />
+    <PackageReference Include="RPF.PresentationFramework" />
+    <PackageReference Include="RPF.Reactive" />
+    <PackageReference Include="RPF.System.Xaml" />
+    <PackageReference Include="RPF.Input.Manipulations" />
+    <PackageReference Include="RPF.UIAutomationTypes" />
+    <PackageReference Include="RPF.WindowsBase.Canonical" />
+    <PackageReference Include="RPF.WindowsBase.Facade" />
   </ItemGroup>
   <ItemGroup Condition="'$(RPFPortableWpf)' == 'true' and ('$(OutputType)' == 'Exe' or '$(OutputType)' == 'WinExe') and '$(ManagePackageVersionsCentrally)' == 'true'">
-    <PackageReference Include="RPF.Wpf.Skia" VersionOverride="$(RPFVersion)" />
-    <PackageReference Include="RPF.Native" VersionOverride="$(RPFVersion)" Condition="'$(RPFIncludeNativeGeometry)' == 'true'" />
-    <PackageReference Include="RPF.Platform.Rust" VersionOverride="$(RPFVersion)" />
-    <PackageReference Include="RPF.Media.Rust" VersionOverride="$(RPFVersion)" Condition="'$(RPFEnableMedia)' == 'true'" />
-    <PackageReference Include="RPF.Viewport.Rust" VersionOverride="$(RPFVersion)" Condition="'$(RPFEnableViewport3D)' == 'true'" />
-    <PackageReference Include="RPF.Wpf.Compatibility" VersionOverride="$(RPFVersion)" />
-    <PackageReference Include="RPF.Baml" VersionOverride="$(RPFVersion)" />
-    <PackageReference Include="RPF.Browser.Servo" VersionOverride="$(RPFVersion)" Condition="'$(RPFEnableWebBrowser)' == 'true'" />
+    <PackageReference Include="RPF.Wpf.Skia" />
+    <PackageReference Include="RPF.Native" Condition="'$(RPFIncludeNativeGeometry)' == 'true'" />
+    <PackageReference Include="RPF.Platform.Rust" />
+    <PackageReference Include="RPF.Media.Rust" Condition="'$(RPFEnableMedia)' == 'true'" />
+    <PackageReference Include="RPF.Viewport.Rust" Condition="'$(RPFEnableViewport3D)' == 'true'" />
+    <PackageReference Include="RPF.Wpf.Compatibility" />
+    <PackageReference Include="RPF.Baml" />
+    <PackageReference Include="RPF.Browser.Servo" Condition="'$(RPFEnableWebBrowser)' == 'true'" />
   </ItemGroup>
   <!-- Source-backed SDK validation replaces the package added to the portable
        profile with its repository project. The Exists guard deliberately keeps
