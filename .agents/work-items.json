@@ -595,6 +595,14 @@
         "nextActions": "Run full Linux WindowsBase.Tests build and targeted GroupDescription tests when resources permit; verify native WPF reentrant and detached association behavior before completion.",
         "recordedUtc": "2026-10-29T15:03:54.2620366\u002B00:00",
         "owner": "codex-linux-groupsort-20261029"
+      },
+      "animation-timeline-identity-base-parity": {
+        "commit": "0e69e8a37fc28cde92016bea5ad1d79809e57f8a",
+        "summary": "Implemented WPF shared additive and cumulative identifiers across 37 concrete animations and base virtual behavior.",
+        "tests": "Linux Release net10.0 PresentationFramework and Presentation.Tests builds succeeded with zero warnings/errors; 29/29 focused tests passed (10 base identity, 5 easing, 2 arithmetic, 8 key-frame and 4 path). Tested 403f86789 plus owned changes, published on non-overlapping parent c3e591a38. WPF source reviewed; native Windows runtime not run.",
+        "nextActions": "Implement and test WPF AnimationTimeline owner metadata PropertyChangedCallback and native rendering resource invalidation semantics; WPF calls Animatable.PropertyChanged to invalidate independent storage or queue a DUCE channel update, whereas RPF currently has no callback or matching native channel seam. Reassess full metadata and AOT parity.",
+        "recordedUtc": "2026-10-29T15:11:59.5233871\u002B00:00",
+        "owner": "codex-linux-animation-base-rescoped-20261029"
       }
     },
     "operations": {
@@ -4979,6 +4987,13 @@
         "command": "claim",
         "baseCommit": "23bb145d574fd4cf5404695d645f6c6b76b87286",
         "validUntilUtc": "2026-10-29T19:07:28.0953367\u002B00:00"
+      },
+      "dac8daeef04c441c821e4eb6dfbf3911": {
+        "id": "animation-timeline-identity-base-parity",
+        "owner": "codex-linux-animation-base-rescoped-20261029",
+        "command": "checkpoint",
+        "baseCommit": "0e69e8a37fc28cde92016bea5ad1d79809e57f8a",
+        "validUntilUtc": "2026-10-29T18:51:07.9134493\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -5227,6 +5242,14 @@
           "tests/RPF.Presentation.Tests/AnimationTimelineBaseParityTests.cs",
           "tests/RPF.Presentation.Tests/EasingOscillationTests.cs"
         ]
+      },
+      "lastCheckpoint": {
+        "commit": "0e69e8a37fc28cde92016bea5ad1d79809e57f8a",
+        "summary": "Implemented WPF shared additive and cumulative identifiers across 37 concrete animations and base virtual behavior.",
+        "tests": "Linux Release net10.0 PresentationFramework and Presentation.Tests builds succeeded with zero warnings/errors; 29/29 focused tests passed (10 base identity, 5 easing, 2 arithmetic, 8 key-frame and 4 path). Tested 403f86789 plus owned changes, published on non-overlapping parent c3e591a38. WPF source reviewed; native Windows runtime not run.",
+        "nextActions": "Implement and test WPF AnimationTimeline owner metadata PropertyChangedCallback and native rendering resource invalidation semantics; WPF calls Animatable.PropertyChanged to invalidate independent storage or queue a DUCE channel update, whereas RPF currently has no callback or matching native channel seam. Reassess full metadata and AOT parity.",
+        "recordedUtc": "2026-10-29T15:11:59.5233871\u002B00:00",
+        "owner": "codex-linux-animation-base-rescoped-20261029"
       }
     },
     {
