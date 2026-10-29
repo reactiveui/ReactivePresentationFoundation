@@ -6643,7 +6643,15 @@
         "tests/RPF.WindowsBase.Tests/PropertyMetadataLifecycleTests.cs",
         "tests/RPF.WindowsBase.Tests/DependencyPropertyReadOnlyApplicationTests.cs",
         "tests/RPF.WindowsBase.Tests/DependencyPropertyReadOnlyApplicationTests.DefaultValidation.cs",
-        "tests/RPF.WindowsBase.Tests/DependencyPropertyReadOnlyApplicationTests.Helpers.cs"
+        "tests/RPF.WindowsBase.Tests/DependencyPropertyReadOnlyApplicationTests.Helpers.cs",
+        "src/RPF.PresentationFramework/ButtonBase.cs",
+        "src/RPF.PresentationFramework/ButtonBase.Commands.cs",
+        "src/RPF.PresentationFramework/MenuItem.cs",
+        "src/RPF.PresentationFramework/MenuItem.Commands.cs",
+        "src/RPF.PresentationFramework/Slider.cs",
+        "src/RPF.PresentationFramework/ProgressBar.cs",
+        "src/RPF.PresentationFramework/ToolTip.cs",
+        "tests/RPF.Presentation.Tests/ControlMetadataSubtypeParity"
       ],
       "acceptanceCriteria": [
         "Match WPF metadata lookup and override argument validation, base fallback and observable validation ordering without forcing owner static constructors.",
