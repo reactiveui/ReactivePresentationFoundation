@@ -543,6 +543,14 @@
         "nextActions": "Match localized WPF resource messages for supported cultures using C# only and verify localization behavior; preserve guard tests.",
         "recordedUtc": "2026-10-29T14:31:15.0792402\u002B00:00",
         "owner": "codex-linux-navigation-20261029"
+      },
+      "xaml-connection-id-parity": {
+        "commit": "3ff964b5baa2291c13b4da0cb39165f47901b766",
+        "summary": "Convert and dispatch explicit connection IDs through the logical root connector, preserving aliases, failures and retry semantics.",
+        "tests": "Fedora 45 XamlConnectionIdParityTests net10.0 and net11.0: 18 passed each including saved context, test follow-up 96231e3f6; DeferredResourceParityTests net10.0: 26 passed; root connector 11 and member state 4 passed net10. Native Windows runtime not tested.",
+        "nextActions": "Compare directive conversion, custom aliases, saved writer context and callback failure behavior directly against native Windows; verify deferred BAML net11.0.",
+        "recordedUtc": "2026-10-29T14:43:01.9203235\u002B00:00",
+        "owner": "codex-linux-connection-id-6642261e87564c0eaf76c35142322065"
       }
     },
     "operations": {
@@ -4759,6 +4767,13 @@
         "command": "claim",
         "baseCommit": "0d3da8dd31baee071d25350cc6ffd6c187f3e694",
         "validUntilUtc": "2026-10-29T18:34:44.9229089\u002B00:00"
+      },
+      "8b2697b31e2b463cb39c7206f9d596c2": {
+        "id": "xaml-connection-id-parity",
+        "owner": "codex-linux-connection-id-6642261e87564c0eaf76c35142322065",
+        "command": "checkpoint",
+        "baseCommit": "96231e3f69cb57a4c9fae8d17926baf7e80dd7af",
+        "validUntilUtc": "2026-10-29T18:03:23.0809831\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -6993,6 +7008,14 @@
           "src/RPF.System.Xaml/XamlObjectWriter.Directives.cs",
           "tests/RPF.Presentation.Tests/XamlConnectionIdParityTests.cs"
         ]
+      },
+      "lastCheckpoint": {
+        "commit": "3ff964b5baa2291c13b4da0cb39165f47901b766",
+        "summary": "Convert and dispatch explicit connection IDs through the logical root connector, preserving aliases, failures and retry semantics.",
+        "tests": "Fedora 45 XamlConnectionIdParityTests net10.0 and net11.0: 18 passed each including saved context, test follow-up 96231e3f6; DeferredResourceParityTests net10.0: 26 passed; root connector 11 and member state 4 passed net10. Native Windows runtime not tested.",
+        "nextActions": "Compare directive conversion, custom aliases, saved writer context and callback failure behavior directly against native Windows; verify deferred BAML net11.0.",
+        "recordedUtc": "2026-10-29T14:43:01.9203235\u002B00:00",
+        "owner": "codex-linux-connection-id-6642261e87564c0eaf76c35142322065"
       }
     },
     {
