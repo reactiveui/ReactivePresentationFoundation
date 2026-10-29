@@ -13,7 +13,8 @@ internal sealed partial class BamlDocumentReader
     /// <summary>Rejects overlapping, missing, and out-of-range serialized value positions.</summary>
     /// <param name="keys">The hoisted key table.</param>
     /// <param name="length">The length of the serialized value section.</param>
-    private static void ValidateDeferredOffsets(List<DeferredKey> keys, long length)
+    /// <param name="validateUniqueKeys">Whether legacy parsing validates key uniqueness before consumer insertion.</param>
+    private static void ValidateDeferredOffsets(List<DeferredKey> keys, long length, bool validateUniqueKeys = true)
     {
         if (keys.Count == 0 && length != 0)
         {
@@ -29,7 +30,7 @@ internal sealed partial class BamlDocumentReader
                 throw new InvalidDataException("BAML deferred value positions must describe ordered, bounded value trees.");
             }
 
-            if (!uniqueKeys.Add(key.Key))
+            if (validateUniqueKeys && !uniqueKeys.Add(key.Key))
             {
                 throw new InvalidDataException("BAML deferred content contains duplicate dictionary keys.");
             }
@@ -75,6 +76,14 @@ internal sealed partial class BamlDocumentReader
         }
 
         var end = start + size;
+        var section = _reader.ReadBytes(size);
+        if (TryReadDeferrableContent(dictionary, section))
+        {
+            return true;
+        }
+
+        // Preserve the existing compiler-owned path for records not yet translated to nodes.
+        _reader.BaseStream.Position = start;
         var keys = ReadDeferredKeys(end);
         var valuesStart = _reader.BaseStream.Position;
         ValidateDeferredOffsets(keys, end - valuesStart);

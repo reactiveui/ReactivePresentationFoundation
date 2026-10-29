@@ -1,0 +1,517 @@
+// Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
+// Chris Pulman and contributors licenses this file to you under the MIT license.
+// See the LICENSE file in the project root for full license information.
+using System.Reflection;
+using System.Runtime.CompilerServices;
+using System.Xaml;
+
+namespace RPF.Baml;
+
+/// <summary>Connects supported compiled fragments to retained XAML writer factories.</summary>
+/// <remarks>
+/// This finite cohort handles a single resource object with scalar properties. Nested objects,
+/// key element nodes, static resource records and ambient ancestry remain on the existing
+/// compiler path. Node buffering retains input-independent bytes while the dictionary retains
+/// the original bounded stream until its counted shared inflations complete.
+/// </remarks>
+internal sealed partial class BamlDocumentReader
+{
+    /// <summary>Gets or sets the actual writer factory supplied by an enclosing compiled reader.</summary>
+    internal IXamlObjectWriterFactory? DeferredObjectWriterFactory { private get; set; }
+
+    /// <summary>Preserves the component identity for the built-in compiled writer factory.</summary>
+    /// <param name="writer">The independently constructed resource writer.</param>
+    /// <param name="root">The original component root.</param>
+    [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "SetRootObjectContext")]
+    private static extern void SetCompiledRoot(XamlObjectWriter writer, object root);
+
+    /// <summary>Connects to the internal framework bridge using statically rooted framework types.</summary>
+    /// <param name="target">The framework type declaring the static bridge method.</param>
+    /// <param name="localAssembly">The component assembly.</param>
+    /// <param name="readerFactory">The actual bounded section decoder.</param>
+    /// <returns>The internal BAML schema represented by its public base type.</returns>
+    [UnsafeAccessor(UnsafeAccessorKind.StaticMethod, Name = "CreateCompiledSchema")]
+    private static extern XamlSchemaContext CreateCompiledSchema(
+        ResourceDictionary target,
+        Assembly localAssembly,
+        Func<Stream, IReadOnlyList<(object Key, bool Shared, Func<System.Xaml.XamlReader> Reader)>> readerFactory);
+
+    /// <summary>Writes a scalar property after validating its serialized owner and schema member.</summary>
+    /// <param name="writer">The node buffer writer.</param>
+    /// <param name="member">The exact schema member.</param>
+    /// <param name="value">The decoded scalar value.</param>
+    private static void WriteCompiledMember(XamlWriter writer, XamlMember member, object value)
+    {
+        writer.WriteStartMember(member);
+        writer.WriteValue(value);
+        writer.WriteEndMember();
+    }
+
+    /// <summary>Checks the one explicit converter whose node replay has identical scalar semantics.</summary>
+    /// <param name="converterId">The serialized converter identifier.</param>
+    /// <param name="member">The actual schema member.</param>
+    /// <returns>Whether both protocol and member metadata select the canonical string converter.</returns>
+    private static bool IsCanonicalStringConverter(short converterId, XamlMember member) =>
+        converterId < 0 && -converterId < BamlKnownTypes.GetCount() &&
+        BamlKnownTypes.GetName(-converterId) == nameof(StringConverter) &&
+        member.Type.UnderlyingType == typeof(string) && member.TypeConverter?.ConverterType == typeof(StringConverter);
+
+    /// <summary>Ends the single compiled object after its members are closed.</summary>
+    /// <param name="scope">The independent node translation state.</param>
+    /// <returns>Whether the matching end record was handled.</returns>
+    private static bool ReadCompiledEnd(CompiledNodeScope scope)
+    {
+        if (!scope.IsOpen)
+        {
+            throw new InvalidDataException("A compiled resource has an unmatched element end.");
+        }
+
+        scope.Writer.WriteEndObject();
+        scope.IsOpen = false;
+        scope.IsComplete = true;
+        return true;
+    }
+
+    /// <summary>Uses the real converter and dictionary consumer for translatable resource sections.</summary>
+    /// <param name="dictionary">The receiving resource dictionary.</param>
+    /// <param name="bytes">The bounded section beginning with its key records.</param>
+    /// <returns>Whether the finite compiled-node cohort handled the complete section.</returns>
+    private bool TryReadDeferrableContent(ResourceDictionary dictionary, byte[] bytes)
+    {
+        CompiledFragmentReader provider = new(this);
+        var schema = CreateCompiledSchema(dictionary, _component.GetType().Assembly, provider.ReadKeys);
+        provider.SetSchema(schema);
+
+        // Preflight translates only metadata and nodes; it never invokes constructors or ProvideValue.
+        if (dictionary.Source is null)
+        {
+            using var validation = new MemoryStream(bytes, false);
+            if (!provider.TryReadKeys(validation, out _))
+            {
+                if (DeferredObjectWriterFactory is not null)
+                {
+                    throw new NotSupportedException("The compiled section cannot be replayed through the supplied writer factory.");
+                }
+
+                return false;
+            }
+        }
+
+        var context = new CompiledConversionContext(
+            dictionary,
+            _component,
+            schema,
+            DeferredObjectWriterFactory ?? new CompiledWriterFactory(schema, _component));
+        dictionary.DeferrableContent = (DeferrableContent)new DeferrableContentConverter().ConvertFrom(context, null, bytes)!;
+        return true;
+    }
+
+    /// <summary>Copies the metadata snapshot into a bounded independent protocol reader.</summary>
+    /// <param name="stream">The bounded fragment stream.</param>
+    /// <returns>The independent protocol reader.</returns>
+    private BamlDocumentReader CreateFragmentReader(Stream stream)
+    {
+        var copy = new BamlDocumentReader(_component, new BinaryReader(stream, new UTF8Encoding(false, true), true));
+        CopyTable(_types, copy._types);
+        CopyTable(_typeAssemblies, copy._typeAssemblies);
+        CopyTable(_assemblies, copy._assemblies);
+        CopyTable(_attributes, copy._attributes);
+        CopyTable(_attributeOwners, copy._attributeOwners);
+        CopyTable(_strings, copy._strings);
+        return copy;
+    }
+
+    /// <summary>Translates the finite single-object scalar-property cohort without constructing objects.</summary>
+    /// <param name="schema">The original document schema.</param>
+    /// <returns>The completed nodes, or null for a record outside this cohort.</returns>
+    private XamlNodeList? ReadCompiledNodes(XamlSchemaContext schema)
+    {
+        XamlNodeList nodes = new(schema);
+        CompiledNodeScope scope = new(nodes.Writer, schema);
+        while (_reader.BaseStream.Position < _reader.BaseStream.Length)
+        {
+            var offset = _reader.BaseStream.Position;
+            var record = (BamlRecordType)_reader.ReadByte();
+            var end = RecordEnd(record);
+            if (!ReadCompiledRecord(record, end, scope))
+            {
+                return null;
+            }
+
+            FinishRecord(end, offset, record);
+        }
+
+        if (!scope.IsComplete || scope.IsOpen)
+        {
+            throw new InvalidDataException("A compiled resource does not contain one complete object.");
+        }
+
+        nodes.Writer.Close();
+        return nodes;
+    }
+
+    /// <summary>Dispatches the explicitly supported compiled node records.</summary>
+    /// <param name="record">The serialized record identifier.</param>
+    /// <param name="end">The exclusive record boundary.</param>
+    /// <param name="scope">The independent node translation state.</param>
+    /// <returns>Whether the record belongs to the finite compiled cohort.</returns>
+    private bool ReadCompiledRecord(BamlRecordType record, long end, CompiledNodeScope scope) => record switch
+    {
+        BamlRecordType.ElementStart => ReadCompiledStart(scope),
+        BamlRecordType.ElementEnd => ReadCompiledEnd(scope),
+        BamlRecordType.Property or BamlRecordType.PropertyWithConverter => ReadCompiledProperty(record, end, scope),
+        BamlRecordType.PropertyStringReference => ReadCompiledStringReference(scope),
+        BamlRecordType.PropertyTypeReference => ReadCompiledTypeReference(scope),
+        BamlRecordType.ConnectionId => ReadCompiledConnection(scope),
+        BamlRecordType.LineNumberAndPosition => Skip(sizeof(long)),
+        BamlRecordType.LinePosition => Skip(sizeof(int)),
+        _ => false,
+    };
+
+    /// <summary>Begins a single compiled object without invoking its constructor.</summary>
+    /// <param name="scope">The independent node translation state.</param>
+    /// <returns>Whether this is the first serialized object.</returns>
+    private bool ReadCompiledStart(CompiledNodeScope scope)
+    {
+        if (scope.RootType is not null)
+        {
+            return false;
+        }
+
+        var type = ResolveAvailableCompiledType(_reader.ReadInt16());
+        if (type is null)
+        {
+            return false;
+        }
+
+        scope.RootType = scope.Schema.GetXamlType(type);
+        _ = _reader.ReadByte();
+        scope.Writer.WriteStartObject(scope.RootType);
+        scope.IsOpen = true;
+        return true;
+    }
+
+    /// <summary>Translates a scalar property only when its serialized owner and converter agree.</summary>
+    /// <param name="record">The property record kind.</param>
+    /// <param name="end">The exclusive record boundary.</param>
+    /// <param name="scope">The independent node translation state.</param>
+    /// <returns>Whether the property can be faithfully replayed.</returns>
+    private bool ReadCompiledProperty(BamlRecordType record, long end, CompiledNodeScope scope)
+    {
+        var member = ResolveCompiledMember(scope.RootType, scope.IsOpen, _reader.ReadInt16());
+        if (member is null)
+        {
+            return false;
+        }
+
+        var text = ReadString(end);
+        if (record == BamlRecordType.PropertyWithConverter && !IsCanonicalStringConverter(_reader.ReadInt16(), member))
+        {
+            return false;
+        }
+
+        WriteCompiledMember(scope.Writer, member, text);
+        return true;
+    }
+
+    /// <summary>Translates a string-table reference through its serialized owner.</summary>
+    /// <param name="scope">The independent node translation state.</param>
+    /// <returns>Whether the member belongs to the finite compiled cohort.</returns>
+    private bool ReadCompiledStringReference(CompiledNodeScope scope)
+    {
+        var member = ResolveCompiledMember(scope.RootType, scope.IsOpen, _reader.ReadInt16());
+        if (member is null)
+        {
+            return false;
+        }
+
+        var id = _reader.ReadInt16();
+        var text = _strings.GetValueOrDefault(id)
+            ?? throw new InvalidDataException($"Undefined BAML string identifier {id}.");
+        WriteCompiledMember(scope.Writer, member, text);
+        return true;
+    }
+
+    /// <summary>Translates a type-table reference through its serialized owner.</summary>
+    /// <param name="scope">The independent node translation state.</param>
+    /// <returns>Whether the member belongs to the finite compiled cohort.</returns>
+    private bool ReadCompiledTypeReference(CompiledNodeScope scope)
+    {
+        var member = ResolveCompiledMember(scope.RootType, scope.IsOpen, _reader.ReadInt16());
+        if (member is null)
+        {
+            return false;
+        }
+
+        var type = ResolveAvailableCompiledType(_reader.ReadInt16());
+        if (type is null)
+        {
+            return false;
+        }
+
+        WriteCompiledMember(scope.Writer, member, type);
+        return true;
+    }
+
+    /// <summary>Translates a component connection identifier on an open compiled object.</summary>
+    /// <param name="scope">The independent node translation state.</param>
+    /// <returns>Whether the connection record was handled.</returns>
+    private bool ReadCompiledConnection(CompiledNodeScope scope)
+    {
+        if (!scope.IsOpen)
+        {
+            throw new InvalidDataException("A compiled connection identifier requires an open object.");
+        }
+
+        scope.Writer.WriteStartMember(XamlLanguage.ConnectionId);
+        scope.Writer.WriteValue(_reader.ReadInt32());
+        scope.Writer.WriteEndMember();
+        return true;
+    }
+
+    /// <summary>Resolves only already available component and portable framework types during preflight.</summary>
+    /// <param name="id">The serialized type identifier.</param>
+    /// <returns>The available type, or null so the existing loader retains lazy assembly resolution.</returns>
+    private Type? ResolveAvailableCompiledType(short id)
+    {
+        var name = id < 0 && -id < BamlKnownTypes.GetCount()
+            ? BamlKnownTypes.GetName(-id)
+            : _types.GetValueOrDefault(id);
+
+        // Undefined identifiers retain the existing protocol error rather than becoming a fallback.
+        return name is null ? ResolveType(id) : _component.GetType().Assembly.GetType(name) ?? FindRuntimeType(name);
+    }
+
+    /// <summary>Resolves owner metadata without eagerly loading an unused external resource assembly.</summary>
+    /// <param name="attributeId">The owner-qualified property identifier.</param>
+    /// <returns>The available owner, or null for legacy lazy handling.</returns>
+    private Type? ResolveAvailableCompiledOwner(short attributeId)
+    {
+        if (attributeId < 0)
+        {
+            try
+            {
+                return AttributeOwner(attributeId);
+            }
+            catch (NotSupportedException)
+            {
+                // Valid known owners outside the legacy namespace resolver remain on its existing path.
+                return null;
+            }
+        }
+
+        if (!_attributeOwners.TryGetValue(attributeId, out var ownerId))
+        {
+            throw new InvalidDataException($"Undefined BAML property identifier {attributeId}.");
+        }
+
+        return ResolveAvailableCompiledType(ownerId);
+    }
+
+    /// <summary>Requires an exact serialized owner and schema member before choosing finite node replay.</summary>
+    /// <param name="type">The open compiled type.</param>
+    /// <param name="open">Whether the resource object is open.</param>
+    /// <param name="attributeId">The serialized owner-qualified member identifier.</param>
+    /// <returns>The exact supported member, or null for legacy compiler handling.</returns>
+    private XamlMember? ResolveCompiledMember(XamlType? type, bool open, short attributeId)
+    {
+        if (!open || type is null)
+        {
+            throw new InvalidDataException("A compiled property requires an open object.");
+        }
+
+        var owner = ResolveAvailableCompiledOwner(attributeId);
+        if (owner is null || type.UnderlyingType != owner)
+        {
+            return null;
+        }
+
+        var member = type.GetMember(Attribute(attributeId));
+        return member?.IsAttachable == false && member.DeclaringType.UnderlyingType == owner ? member : null;
+    }
+
+    /// <summary>Retains node translation state without allocating the serialized resource.</summary>
+    /// <param name="writer">The independent node buffer writer.</param>
+    /// <param name="schema">The document schema.</param>
+    private sealed class CompiledNodeScope(XamlWriter writer, XamlSchemaContext schema)
+    {
+        /// <summary>Gets the independent node buffer writer.</summary>
+        internal XamlWriter Writer { get; } = writer;
+
+        /// <summary>Gets the original document schema.</summary>
+        internal XamlSchemaContext Schema { get; } = schema;
+
+        /// <summary>Gets or sets the serialized root type.</summary>
+        internal XamlType? RootType { get; set; }
+
+        /// <summary>Gets or sets whether the root object scope is open.</summary>
+        internal bool IsOpen { get; set; }
+
+        /// <summary>Gets or sets whether the root object has completed.</summary>
+        internal bool IsComplete { get; set; }
+    }
+
+    /// <summary>Retains private protocol tables independently of the live component reader.</summary>
+    private sealed class CompiledFragmentReader
+    {
+        /// <summary>The immutable metadata owner; it never reads from the original document stream.</summary>
+        private readonly BamlDocumentReader _snapshot;
+
+        /// <summary>The WPF schema shared by independent fragment readers.</summary>
+        private XamlSchemaContext? _schema;
+
+        /// <summary>Initializes a new instance of the <see cref="CompiledFragmentReader"/> class.</summary>
+        /// <param name="source">The live document reader.</param>
+        /// <param name="schema">The document schema.</param>
+        internal CompiledFragmentReader(BamlDocumentReader source, XamlSchemaContext? schema = null)
+        {
+            _snapshot = source.CreateFragmentReader(Stream.Null);
+            _schema = schema;
+        }
+
+        /// <summary>Connects the document schema before any retained fragment is translated.</summary>
+        /// <param name="schema">The actual BAML document schema.</param>
+        internal void SetSchema(XamlSchemaContext schema) => _schema = schema;
+
+        /// <summary>Reads only the key table and retains bounded value segments without inspecting value nodes.</summary>
+        /// <param name="stream">The bounded compiled section.</param>
+        /// <returns>The independent compiled resource entries.</returns>
+        internal List<(object Key, bool Shared, Func<System.Xaml.XamlReader> Reader)> ReadKeys(Stream stream)
+        {
+            List<(object Key, bool Shared, Func<System.Xaml.XamlReader> Reader)> entries = [];
+            foreach (var section in ReadSections(stream))
+            {
+                entries.Add((section.Key, section.Shared, () =>
+                {
+                    var nodes = ReadNodes(section.Bytes)
+                        ?? throw new NotSupportedException("The compiled resource is outside the supported scalar fragment cohort.");
+                    return nodes.GetReader();
+                }));
+            }
+
+            return entries;
+        }
+
+        /// <summary>Preflights the finite production cohort without constructing or inserting any resources.</summary>
+        /// <param name="stream">The bounded compiled section.</param>
+        /// <param name="entries">The translated entries, when supported.</param>
+        /// <returns>Whether all entries belong to the implemented fragment cohort.</returns>
+        internal bool TryReadKeys(Stream stream, out IReadOnlyList<(object Key, bool Shared, Func<System.Xaml.XamlReader> Reader)> entries)
+        {
+            entries = [];
+            List<(object Key, bool Shared, Func<System.Xaml.XamlReader> Reader)> result = [];
+            foreach (var section in ReadSections(stream))
+            {
+                var nodes = ReadNodes(section.Bytes);
+                if (nodes is null)
+                {
+                    return false;
+                }
+
+                result.Add((section.Key, section.Shared, nodes.GetReader));
+            }
+
+            entries = result;
+            return true;
+        }
+
+        /// <summary>Translates one independently retained value segment.</summary>
+        /// <param name="bytes">The exact serialized resource tree.</param>
+        /// <returns>The translated nodes, or null when the record cohort is unsupported.</returns>
+        private XamlNodeList? ReadNodes(byte[] bytes)
+        {
+            using var stream = new MemoryStream(bytes, false);
+            var parser = _snapshot.CreateFragmentReader(stream);
+            return parser.ReadCompiledNodes(_schema ?? throw new InvalidOperationException("The compiled fragment schema has not been connected."));
+        }
+
+        /// <summary>Retains the bounded key/value locations before Source or duplicate-section validation.</summary>
+        /// <param name="stream">The bounded section positioned at its first key.</param>
+        /// <returns>The resource keys, sharing flags and exact serialized value segments.</returns>
+        private List<(object Key, bool Shared, byte[] Bytes)> ReadSections(Stream stream)
+        {
+            var parser = _snapshot.CreateFragmentReader(stream);
+            var keys = parser.ReadDeferredKeys(stream.Length);
+            var valuesStart = stream.Position;
+            ValidateDeferredOffsets(keys, stream.Length - valuesStart, validateUniqueKeys: false);
+            List<(object Key, bool Shared, byte[] Bytes)> sections = [];
+            for (var index = 0; index < keys.Count; index++)
+            {
+                var key = keys[index];
+                var valueEnd = index + 1 < keys.Count ? valuesStart + keys[index + 1].Offset : stream.Length;
+                stream.Position = valuesStart + key.Offset;
+                var bytes = parser._reader.ReadBytes(checked((int)(valueEnd - stream.Position)));
+                sections.Add((key.Key, key.Shared, bytes));
+            }
+
+            return sections;
+        }
+    }
+
+    /// <summary>Constructs independent resource writers while preserving the original component root.</summary>
+    /// <param name="schema">The document schema.</param>
+    /// <param name="root">The component root.</param>
+    private sealed class CompiledWriterFactory(XamlSchemaContext schema, object root) : IXamlObjectWriterFactory
+    {
+        /// <inheritdoc/>
+        public XamlObjectWriterSettings GetParentSettings() => new() { IgnoreCanConvert = true, PreferUnconvertedDictionaryKeys = true };
+
+        /// <inheritdoc/>
+        public XamlObjectWriter GetXamlObjectWriter(XamlObjectWriterSettings settings)
+        {
+            var writer = new XamlObjectWriter(schema, settings);
+            SetCompiledRoot(writer, root);
+            return writer;
+        }
+    }
+
+    /// <summary>Provides the actual dictionary destination to binary content conversion.</summary>
+    /// <param name="dictionary">The receiving dictionary.</param>
+    /// <param name="root">The original component root.</param>
+    /// <param name="schema">The document schema.</param>
+    /// <param name="factory">The enclosing writer factory.</param>
+    private sealed class CompiledConversionContext(ResourceDictionary dictionary, object root, XamlSchemaContext schema, IXamlObjectWriterFactory factory) :
+        ITypeDescriptorContext, IXamlSchemaContextProvider, IProvideValueTarget, IRootObjectProvider
+    {
+        /// <inheritdoc/>
+        public IContainer? Container => null;
+
+        /// <inheritdoc/>
+        public object Instance => dictionary;
+
+        /// <inheritdoc/>
+        public PropertyDescriptor? PropertyDescriptor => null;
+
+        /// <inheritdoc/>
+        public XamlSchemaContext SchemaContext => schema;
+
+        /// <inheritdoc/>
+        public object TargetObject => dictionary;
+
+        /// <inheritdoc/>
+        public object TargetProperty => typeof(ResourceDictionary).GetProperty(nameof(ResourceDictionary.DeferrableContent))!;
+
+        /// <inheritdoc/>
+        public object RootObject => root;
+
+        /// <inheritdoc/>
+        public object? GetService(Type serviceType)
+        {
+            if (serviceType == typeof(IXamlObjectWriterFactory))
+            {
+                return factory;
+            }
+
+            return serviceType == typeof(IXamlSchemaContextProvider) || serviceType == typeof(IProvideValueTarget) ||
+                serviceType == typeof(IRootObjectProvider) ? this : null;
+        }
+
+        /// <inheritdoc/>
+        public void OnComponentChanged()
+        {
+        }
+
+        /// <inheritdoc/>
+        public bool OnComponentChanging() => false;
+    }
+}
