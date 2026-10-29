@@ -1,8 +1,6 @@
 {
   "version": 1,
   "nextReady": [
-    "content-host-interface-parity",
-    "textblock-content-host-parity",
     "routed-command-event-args-parity",
     "trigger-collection-mutation-parity",
     "animation-timeline-identity-base-parity",
@@ -197,6 +195,15 @@
           "tests/RPF.Presentation.Tests/ItemContainerTemplateParityTests.cs"
         ],
         "tokenHash": "250F294D317A545EAE583ACF4E6E28BEB03014D1E29B273AA1C794030735DF7B"
+      },
+      "content-host-interface-parity": {
+        "owner": "codex-linux-contenthost-20261029",
+        "expiresUtc": "2026-10-29T19:47:21.4061958\u002B00:00",
+        "scopes": [
+          "src/RPF.PresentationCore/IContentHost.cs",
+          "tests/RPF.Presentation.Tests/ContentHostApiParity"
+        ],
+        "tokenHash": "6A654112B6418BB30DC7207D631AD02157DC4F0F8AA875766C037F953DC60296"
       }
     },
     "completed": {
@@ -5277,6 +5284,13 @@
         "command": "claim",
         "baseCommit": "31c712e169d69bfa2603d55b74f259752f1e5479",
         "validUntilUtc": "2026-10-29T19:46:17.4874674\u002B00:00"
+      },
+      "8210d8ed8f6d44939cad0f17f685761c": {
+        "id": "content-host-interface-parity",
+        "owner": "codex-linux-contenthost-20261029",
+        "command": "claim",
+        "baseCommit": "175a94db62aca9338bf0889687c0523adc5f99cf",
+        "validUntilUtc": "2026-10-29T19:47:21.4061958\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -5328,7 +5342,7 @@
     {
       "id": "content-host-interface-parity",
       "priority": 2,
-      "status": "ready",
+      "status": "in-progress",
       "title": "Add WPF IContentHost interface",
       "source": "WPF PresentationCore exposes System.Windows.IContentHost with hit testing, child rectangles, hosted elements and desired-size notification; RPF lacks the public interface.",
       "dependsOn": [],
@@ -5341,7 +5355,14 @@
         "Add focused C# tests for the API and interface dispatch; run Linux validation."
       ],
       "nextActions": "Claim before editing; compare WPF reference metadata and add a source-backed contract. TextBlock implementation is tracked separately.",
-      "claim": null
+      "claim": {
+        "owner": "codex-linux-contenthost-20261029",
+        "expiresUtc": "2026-10-29T19:47:21.4061958\u002B00:00",
+        "scopes": [
+          "src/RPF.PresentationCore/IContentHost.cs",
+          "tests/RPF.Presentation.Tests/ContentHostApiParity"
+        ]
+      }
     },
     {
       "id": "textblock-content-host-parity",
