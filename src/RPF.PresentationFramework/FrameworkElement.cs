@@ -5,6 +5,7 @@ namespace System.Windows;
 
 /// <summary>Provides framework element behavior.</summary>
 [Markup.RuntimeNameProperty(nameof(Name))]
+[Markup.XmlLangProperty(nameof(Language))]
 public partial class FrameworkElement : UIElement
 {
     /// <summary>Identifies the explanatory content property.</summary>
