@@ -99,15 +99,6 @@
         ],
         "tokenHash": "0B64A38710F3D9F220FDF304097D81A623D032CD9FDD8ED8A339D1BCA78495E1"
       },
-      "xaml-instance-creator-api-parity": {
-        "owner": "codex-linux-xamlcreator-20261029",
-        "expiresUtc": "2026-10-29T19:22:59.7626392\u002B00:00",
-        "scopes": [
-          "src/RPF.PresentationFramework/Markup/XamlInstanceCreator.cs",
-          "tests/RPF.Presentation.Tests/XamlInstanceCreatorParity"
-        ],
-        "tokenHash": "8BC88186AC9F975C3A87ED0C8D1833D4BF1FCFC56E246E71B8FC499CFE691A07"
-      },
       "enabled-parent-descendant-propagation": {
         "owner": "codex-enabled-propagation-20261029-71cffdb77197",
         "expiresUtc": "2026-10-29T19:23:16.6662362\u002B00:00",
@@ -354,6 +345,13 @@
         "tests": "Linux net10.0 Release strict Presentation test build passed; GridDefinitionCollectionGuardParityTests 15/15 passed at upstream 1e822e204; full Presentation suite 10019 passed, 96 failed, 1 skipped, including 94 known baseline identities, a separately reproduced keyboard failure, and stale Setter XAML exception parameter expectation after upstream 5a58808ad. WPF source reviewed; no native Windows run.",
         "completedUtc": "2026-10-29T15:36:29.8222111\u002B00:00",
         "owner": "codex-linux-grid-guards-20261029"
+      },
+      "xaml-instance-creator-api-parity": {
+        "commit": "518598579d9c6e094f682e8330208a238d1cb41c",
+        "summary": "Add exact WPF XamlInstanceCreator abstract API",
+        "tests": "Linux Release net10 strict PresentationFramework build 0 warnings/errors; analyzer-equipped focused API test against the built product assembly passed 1/1, checking type/constructor/method metadata, nullability and derived dispatch against WPF 10.0.13 reference metadata. Full Presentation.Tests, native WPF and Native AOT not run.",
+        "completedUtc": "2026-10-29T15:39:41.9409296\u002B00:00",
+        "owner": "codex-linux-xamlcreator-20261029"
       }
     },
     "checkpoints": {
@@ -5180,6 +5178,13 @@
         "command": "release",
         "baseCommit": "f982927597b2c230084dbfbdee933b957ea2d444",
         "validUntilUtc": "2026-10-29T19:26:24.1040675\u002B00:00"
+      },
+      "3a61b16490824591ba07270dbea23823": {
+        "id": "xaml-instance-creator-api-parity",
+        "owner": "codex-linux-xamlcreator-20261029",
+        "command": "complete",
+        "baseCommit": "518598579d9c6e094f682e8330208a238d1cb41c",
+        "validUntilUtc": "2026-10-29T19:22:59.7626392\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -5282,7 +5287,7 @@
     {
       "id": "xaml-instance-creator-api-parity",
       "priority": 2,
-      "status": "in-progress",
+      "status": "complete",
       "title": "Add WPF XamlInstanceCreator contract",
       "source": "WPF exposes an abstract XamlInstanceCreator with a protected constructor and public abstract CreateObject; RPF currently lacks the type.",
       "dependsOn": [],
@@ -5295,13 +5300,13 @@
         "Add C# tests for reflection metadata and an implementing derived creator, and run focused Linux tests."
       ],
       "nextActions": "Claim before editing; compare the WPF reference metadata and source, then validate the abstract contract.",
-      "claim": {
-        "owner": "codex-linux-xamlcreator-20261029",
-        "expiresUtc": "2026-10-29T19:22:59.7626392\u002B00:00",
-        "scopes": [
-          "src/RPF.PresentationFramework/Markup/XamlInstanceCreator.cs",
-          "tests/RPF.Presentation.Tests/XamlInstanceCreatorParity"
-        ]
+      "claim": null,
+      "completion": {
+        "commit": "518598579d9c6e094f682e8330208a238d1cb41c",
+        "summary": "Add exact WPF XamlInstanceCreator abstract API",
+        "tests": "Linux Release net10 strict PresentationFramework build 0 warnings/errors; analyzer-equipped focused API test against the built product assembly passed 1/1, checking type/constructor/method metadata, nullability and derived dispatch against WPF 10.0.13 reference metadata. Full Presentation.Tests, native WPF and Native AOT not run.",
+        "completedUtc": "2026-10-29T15:39:41.9409296\u002B00:00",
+        "owner": "codex-linux-xamlcreator-20261029"
       }
     },
     {
