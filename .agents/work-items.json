@@ -1,7 +1,9 @@
 {
   "version": 1,
   "nextReady": [
-    "github-central-task-locking"
+    "github-central-task-locking",
+    "binding-expression-status-api",
+    "binding-source-transfer-dirty-phases"
   ],
   "coordination": {
     "version": 1,
@@ -66,23 +68,6 @@
           "src/RPF.WindowsBase/DependencyObject.DeferredCurrentValues.cs"
         ],
         "tokenHash": "F6005BC086A86926127894C64138F7248761DC8B1C3E873AD1281D95852706E0"
-      },
-      "binding-source-transfer-dirty-phases": {
-        "owner": "codex-binding-donothing-cf33bf2a0b10",
-        "expiresUtc": "2026-10-29T04:45:27.5663443\u002B00:00",
-        "scopes": [
-          "src/RPF.PresentationFramework/BindingExpression.cs",
-          "src/RPF.PresentationFramework/BindingExpression.Transfers.cs",
-          "tests/RPF.Presentation.Tests/BindingExpressionUpdateSourceDirtyParityTests.cs",
-          "tests/RPF.Presentation.Tests/BindingValidationTests.cs",
-          "tests/RPF.Presentation.Tests/BindingTransferReentryTests.cs",
-          "tests/RPF.Presentation.Tests/BindingSourceTransferDirtyParity",
-          "tests/RPF.Presentation.Tests/BindingOperationsClearAllTests.cs",
-          "src/RPF.PresentationFramework/BindingValueObserver.cs",
-          "tests/RPF.Presentation.Tests/BindingAdmissionContractTests.cs",
-          "tests/RPF.Presentation.Tests/BindingPathParameterTests.Reentry.cs"
-        ],
-        "tokenHash": "5DBA9FA6D980D707B79E607A03FDAA6B4C70A1B113378743A75505D4A2ED26BB"
       },
       "freezable-frozen-current-binding": {
         "owner": "codex-freezable-cursor-20261029",
@@ -1657,6 +1642,13 @@
         "command": "claim",
         "baseCommit": "c4289208920e307734f72004bede2ae477995866",
         "validUntilUtc": "2026-10-29T04:51:25.2217901\u002B00:00"
+      },
+      "c2cf9777fd71416b97f8ae7355f4e309": {
+        "id": "binding-source-transfer-dirty-phases",
+        "owner": "codex-binding-donothing-cf33bf2a0b10",
+        "command": "release",
+        "baseCommit": "d0b3649125dea633fe0b26632f3b95164cceaa48",
+        "validUntilUtc": "2026-10-29T04:45:27.5663443\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -2753,7 +2745,7 @@
     {
       "id": "binding-source-transfer-dirty-phases",
       "priority": 1,
-      "status": "in-progress",
+      "status": "ready",
       "title": "Match WPF binding source transfer dirty timing",
       "source": "Partition of textblock-inline-formatting historical checkpoint 1f6edcab70739a61f400af266a899a705c0e2354; preserve its nextActions and prior evidence.",
       "dependsOn": [],
@@ -2773,22 +2765,7 @@
         "Match native WPF converter-time IsDirty, explicit UpdateSource during forward conversion and nested target-edit timing against current source and native evidence.",
         "Verify scoped TUnit tests locally on Windows and Linux and record exact evidence; identify remaining parity gaps."
       ],
-      "claim": {
-        "owner": "codex-binding-donothing-cf33bf2a0b10",
-        "expiresUtc": "2026-10-29T04:45:27.5663443\u002B00:00",
-        "scopes": [
-          "src/RPF.PresentationFramework/BindingExpression.cs",
-          "src/RPF.PresentationFramework/BindingExpression.Transfers.cs",
-          "tests/RPF.Presentation.Tests/BindingExpressionUpdateSourceDirtyParityTests.cs",
-          "tests/RPF.Presentation.Tests/BindingValidationTests.cs",
-          "tests/RPF.Presentation.Tests/BindingTransferReentryTests.cs",
-          "tests/RPF.Presentation.Tests/BindingSourceTransferDirtyParity",
-          "tests/RPF.Presentation.Tests/BindingOperationsClearAllTests.cs",
-          "src/RPF.PresentationFramework/BindingValueObserver.cs",
-          "tests/RPF.Presentation.Tests/BindingAdmissionContractTests.cs",
-          "tests/RPF.Presentation.Tests/BindingPathParameterTests.Reentry.cs"
-        ]
-      },
+      "claim": null,
       "lastCheckpoint": {
         "commit": "9996a82b675fc9532cf46baf657e830728234fa7",
         "summary": "Match WPF ConvertBack DoNothing dirty retirement for direct updates, validation recovery and nested update with binding detachment; correct prior test expectation.",
