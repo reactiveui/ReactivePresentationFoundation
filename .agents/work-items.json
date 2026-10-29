@@ -280,6 +280,14 @@
         "nextActions": "Continue uncommitted KeyElementStart/End reader and native-backed tests; two separate key-return tests still fail because WPF calls ProvideValue a second time with ResourceDictionary.DeferrableContent as target. Secure additional disjoint scope before implementing actual DeferrableContent, converter and schema/writer bridge. Preserve DynamicResource draft; coordinate deferred expression and Freezable property-system work with active owners. Also investigate ordinary hook cache, live Values, static-resource BAML, ambient services, assembly resolution and trimming/Native AOT; do not claim complete parity.",
         "recordedUtc": "2026-10-29T06:05:58.4415736\u002B00:00",
         "owner": "codex-resource-deferred-20261029"
+      },
+      "xaml-writer-root-context": {
+        "commit": "6304b8938256ecb64a3d6f39f911fa9f990fc554",
+        "summary": "Preserve saved root services for built-in deferred and nested XAML writers",
+        "tests": "Native WPF factory 10/10 and connector 14/14 on Windows net10/net11. Integrated snapshot against 6dea0eb: full BAML 107/107 per Windows/Fedora and framework with Dynamic draft excluded; Windows Resource 209/209 and Xaml 358/358 per framework; Fedora Resource 209/209 and Xaml 346/358 per framework, 12 STA-only failures match clean baseline. Full Presentation dd817 net10 matches clean baseline exactly on each OS. Final frame auto-property variant BAML 107/107 per OS/TFM. Standalone cumulative stage1 System.Xaml rebuild net10/net11 passed with snapshot MINVER1001 warnings. Full native AOT not tested.",
+        "nextActions": "Publish dependent writer, loader, BAML and native-backed test files under their disjoint confirmed claims; verify nested saved, reparse and null root behavior further, then complete only after acceptance is met. Keep DynamicResource drafts and other WPF parity work pending.",
+        "recordedUtc": "2026-10-29T07:49:55.2165904\u002B00:00",
+        "owner": "codex-xaml-root-20261029"
       }
     },
     "operations": {
@@ -3124,6 +3132,13 @@
         "command": "checkpoint",
         "baseCommit": "0e197e86dd7b237a6a2e1fdd31dbe64d60c09d36",
         "validUntilUtc": "2026-10-29T08:16:09.4793645\u002B00:00"
+      },
+      "d932741c626f40cb91d345ef74a9f067": {
+        "id": "xaml-writer-root-context",
+        "owner": "codex-xaml-root-20261029",
+        "command": "checkpoint",
+        "baseCommit": "a9ded406aa331e2ef17c2b47431bd424521cb254",
+        "validUntilUtc": "2026-10-29T08:06:17.7049014\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -4659,6 +4674,14 @@
           "src/RPF.System.Xaml/XamlObjectWriter.Services.cs",
           "src/RPF.System.Xaml/XamlObjectWriter.SavedContext.cs"
         ]
+      },
+      "lastCheckpoint": {
+        "commit": "6304b8938256ecb64a3d6f39f911fa9f990fc554",
+        "summary": "Preserve saved root services for built-in deferred and nested XAML writers",
+        "tests": "Native WPF factory 10/10 and connector 14/14 on Windows net10/net11. Integrated snapshot against 6dea0eb: full BAML 107/107 per Windows/Fedora and framework with Dynamic draft excluded; Windows Resource 209/209 and Xaml 358/358 per framework; Fedora Resource 209/209 and Xaml 346/358 per framework, 12 STA-only failures match clean baseline. Full Presentation dd817 net10 matches clean baseline exactly on each OS. Final frame auto-property variant BAML 107/107 per OS/TFM. Standalone cumulative stage1 System.Xaml rebuild net10/net11 passed with snapshot MINVER1001 warnings. Full native AOT not tested.",
+        "nextActions": "Publish dependent writer, loader, BAML and native-backed test files under their disjoint confirmed claims; verify nested saved, reparse and null root behavior further, then complete only after acceptance is met. Keep DynamicResource drafts and other WPF parity work pending.",
+        "recordedUtc": "2026-10-29T07:49:55.2165904\u002B00:00",
+        "owner": "codex-xaml-root-20261029"
       }
     },
     {
