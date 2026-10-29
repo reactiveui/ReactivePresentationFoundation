@@ -2,9 +2,8 @@
   "version": 1,
   "nextReady": [
     "freezable-frozen-current-binding",
-    "framework-language-api-metadata",
-    "uielement-isvisible-parity",
     "deferred-resource-dictionary-parity",
+    "xaml-writer-root-context",
     "textblock-inline-formatting"
   ],
   "coordination": {
@@ -144,6 +143,20 @@
           "tests/RPF.Sdk.Tests/AgentWorkLegacyHistory"
         ],
         "tokenHash": "F33EF62EC6FC6932FDCEF927D4848DFF2498AACD0700968DD913BE2EC0C16944"
+      },
+      "uielement-isvisible-parity": {
+        "owner": "codex-linux-visible-generated-20261029",
+        "expiresUtc": "2026-10-29T08:36:30.8220473\u002B00:00",
+        "scopes": [
+          "src/RPF.PresentationCore/UIElement.cs",
+          "src/RPF.PresentationCore/UIElement.IsVisible",
+          "tools/GenerateWpfEventApi.cs",
+          "src/RPF.PresentationCore/Visual.TreeTransactions.cs",
+          "src/RPF.PresentationFramework/FrameworkElement.Lifecycle.cs",
+          "src/RPF.PresentationFramework/Window.cs",
+          "tests/RPF.Presentation.Tests/UIElementIsVisibleParity"
+        ],
+        "tokenHash": "CF6A4AE0D3D1AADCD4B9215FBC2049DE16968C3D0696CA2F690199EA2641603F"
       }
     },
     "completed": {
@@ -3191,6 +3204,13 @@
         "command": "renew",
         "baseCommit": "af91a570f3b7c515fc38314721004d73ce4b1742",
         "validUntilUtc": "2026-10-29T08:24:04.9968952\u002B00:00"
+      },
+      "ae35c7565c7a4a31bfc3052cadc7d649": {
+        "id": "uielement-isvisible-parity",
+        "owner": "codex-linux-visible-generated-20261029",
+        "command": "claim",
+        "baseCommit": "1eced99aefb24879e108187f1562b86e97e814f9",
+        "validUntilUtc": "2026-10-29T08:36:30.8220473\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -4495,7 +4515,7 @@
     {
       "id": "uielement-isvisible-parity",
       "priority": 1,
-      "status": "ready",
+      "status": "in-progress",
       "title": "Match WPF UIElement IsVisible API and behavior",
       "source": "Native WPF API comparison 2026-10-29 identified missing UIElement.IsVisibleProperty",
       "dependsOn": [],
@@ -4512,7 +4532,19 @@
         "Compare and match the public WPF UIElement IsVisible API, dependency property metadata, visibility propagation and notification behavior against native WPF.",
         "Verify native-backed TUnit cases locally on Windows and Linux; record exact evidence and remaining limits."
       ],
-      "claim": null,
+      "claim": {
+        "owner": "codex-linux-visible-generated-20261029",
+        "expiresUtc": "2026-10-29T08:36:30.8220473\u002B00:00",
+        "scopes": [
+          "src/RPF.PresentationCore/UIElement.cs",
+          "src/RPF.PresentationCore/UIElement.IsVisible",
+          "tools/GenerateWpfEventApi.cs",
+          "src/RPF.PresentationCore/Visual.TreeTransactions.cs",
+          "src/RPF.PresentationFramework/FrameworkElement.Lifecycle.cs",
+          "src/RPF.PresentationFramework/Window.cs",
+          "tests/RPF.Presentation.Tests/UIElementIsVisibleParity"
+        ]
+      },
       "lastCheckpoint": {
         "commit": "a4bf653b859597adcec6f98537c95e450be6fb07",
         "summary": "Match WPF routed delegate overload thread access while retaining RPF extension guards",
@@ -4667,7 +4699,7 @@
     {
       "id": "xaml-writer-root-context",
       "priority": 2,
-      "status": "in-progress",
+      "status": "ready",
       "title": "Preserve saved XAML writer root services",
       "source": "Native deferred BAML key and value probes confirm saved writer factories preserve the enclosing root while independently supplied writers control their own root. Coordinate with the deferrable-content bridge and deferred-resource-dictionary-parity claims.",
       "dependsOn": [],
@@ -4680,14 +4712,7 @@
         "Verify native-backed TUnit writer and deferred BAML integration locally on Windows and Linux net10.0 and net11.0 without GitHub Actions."
       ],
       "nextActions": "Claim the two disjoint System.Xaml writer files before edits; coordinate real writer integration with the active BAML and DeferrableContent owners, retaining native custom factory behavior.",
-      "claim": {
-        "owner": "codex-xaml-root-20261029",
-        "expiresUtc": "2026-10-29T08:06:17.7049014\u002B00:00",
-        "scopes": [
-          "src/RPF.System.Xaml/XamlObjectWriter.Services.cs",
-          "src/RPF.System.Xaml/XamlObjectWriter.SavedContext.cs"
-        ]
-      },
+      "claim": null,
       "lastCheckpoint": {
         "commit": "6304b8938256ecb64a3d6f39f911fa9f990fc554",
         "summary": "Preserve saved root services for built-in deferred and nested XAML writers",
