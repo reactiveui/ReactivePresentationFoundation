@@ -188,12 +188,12 @@ public sealed partial class Dispatcher
     /// <returns>The queued operation.</returns>
 #nullable disable annotations
     [Browsable(false)]
-    [EditorBrowsable(EditorBrowsableState.Advanced)]
+    [EditorBrowsable(EditorBrowsableState.Never)]
     public DispatcherOperation BeginInvoke(DispatcherPriority priority, Delegate method)
 #nullable restore annotations
     {
-        ArgumentNullException.ThrowIfNull(method);
         ValidatePriority(priority, nameof(priority));
+        ArgumentNullException.ThrowIfNull(method);
         var operation = new DispatcherDelegateOperation(this, () => method.DynamicInvoke(), priority);
         if (!PostOperation(operation))
         {
