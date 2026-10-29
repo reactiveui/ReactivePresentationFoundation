@@ -32,6 +32,13 @@ public sealed class WindowCollection : ICollection
     /// <param name="index">The first destination index.</param>
     public void CopyTo(Array array, int index) => ((ICollection)_items).CopyTo(array, index);
 
+    /// <summary>Copies the windows to a typed array.</summary>
+    /// <param name="array">The destination array.</param>
+    /// <param name="index">The first destination index.</param>
+#nullable disable annotations
+    public void CopyTo(Window[] array, int index) => _items.CopyTo(array, index);
+#nullable restore annotations
+
     /// <summary>Returns the window enumerator.</summary>
     /// <returns>The enumerator.</returns>
     public IEnumerator GetEnumerator() => _items.GetEnumerator();
