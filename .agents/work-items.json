@@ -152,14 +152,6 @@
         ],
         "tokenHash": "6B69EFA9F1D442B4BE06B1CA691253962348E45926AAD05E15EDF6AB1627F679"
       },
-      "setter-xaml-null-property-expectation-parity": {
-        "owner": "codex-linux-settertest-20261029",
-        "expiresUtc": "2026-10-29T19:41:14.5257446\u002B00:00",
-        "scopes": [
-          "tests/RPF.Presentation.Tests/SetterXamlConversionTests.cs"
-        ],
-        "tokenHash": "AAEA7FF25C6AEFB3E05264D66EA1F6BE9E54F43ECDB674300113DB295BCD9063"
-      },
       "setterbase-contract-parity": {
         "owner": "codex-setterbase-contract-20261029",
         "expiresUtc": "2026-10-29T19:43:11.3294538\u002B00:00",
@@ -391,6 +383,13 @@
         "tests": "Linux net10.0 Release PresentationCore build passed 0 warnings/errors with BuildProjectReferences=false. Analyzer-equipped focused TUnit harness built with 0 warnings/errors and passed 9/9: DataObjectTextParityTests 4, ClipboardDataTests 3, ClipboardFormatValidationParityTests 2. Tested d9ef4ee2e plus owned edits and published on 0e2c872d3 with disjoint upstream queue changes. Full Presentation.Tests build, native Windows WPF execution and Native AOT were not run. Broader DataObject API and storage behavior remains outside this scope.",
         "completedUtc": "2026-10-29T15:48:06.5117213\u002B00:00",
         "owner": "codex-dataobject-text-20261029"
+      },
+      "setter-xaml-null-property-expectation-parity": {
+        "commit": "0f3b4c623c9f92400fbf97afadbcf9247037c2aa",
+        "summary": "Correct the stale Setter XAML null-property exception parameter assertion to match WPF.",
+        "tests": "Linux net10.0 Release strict Presentation build passed with zero warnings and errors; SetterXamlConversionTests 8/8 passed. WPF Setter.EndInit and CheckValidProperty source reviewed; no native Windows run.",
+        "completedUtc": "2026-10-29T15:51:13.7254262\u002B00:00",
+        "owner": "codex-linux-settertest-20261029"
       }
     },
     "checkpoints": {
@@ -5309,6 +5308,13 @@
         "command": "release",
         "baseCommit": "19c73aa626543a2a9fea0338707637116f7b657e",
         "validUntilUtc": "2026-10-29T19:44:41.5939953\u002B00:00"
+      },
+      "7f5ca9465ccf4e1b9b97720df403a783": {
+        "id": "setter-xaml-null-property-expectation-parity",
+        "owner": "codex-linux-settertest-20261029",
+        "command": "complete",
+        "baseCommit": "0f3b4c623c9f92400fbf97afadbcf9247037c2aa",
+        "validUntilUtc": "2026-10-29T19:41:14.5257446\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -5483,7 +5489,7 @@
     {
       "id": "setter-xaml-null-property-expectation-parity",
       "priority": 1,
-      "status": "in-progress",
+      "status": "complete",
       "title": "Correct Setter XAML null property expectation",
       "source": "WPF Setter.EndInit validates the unresolved null dependency property with parameter name property.",
       "dependsOn": [],
@@ -5494,12 +5500,13 @@
         "Update the existing invalid-property XAML assertion to WPF parameter name property and verify the affected test on Linux."
       ],
       "nextActions": "Run focused Setter XAML tests against the integrated WPF-compatible Setter implementation.",
-      "claim": {
-        "owner": "codex-linux-settertest-20261029",
-        "expiresUtc": "2026-10-29T19:41:14.5257446\u002B00:00",
-        "scopes": [
-          "tests/RPF.Presentation.Tests/SetterXamlConversionTests.cs"
-        ]
+      "claim": null,
+      "completion": {
+        "commit": "0f3b4c623c9f92400fbf97afadbcf9247037c2aa",
+        "summary": "Correct the stale Setter XAML null-property exception parameter assertion to match WPF.",
+        "tests": "Linux net10.0 Release strict Presentation build passed with zero warnings and errors; SetterXamlConversionTests 8/8 passed. WPF Setter.EndInit and CheckValidProperty source reviewed; no native Windows run.",
+        "completedUtc": "2026-10-29T15:51:13.7254262\u002B00:00",
+        "owner": "codex-linux-settertest-20261029"
       }
     },
     {
