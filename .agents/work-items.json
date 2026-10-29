@@ -70,7 +70,7 @@
       },
       "binding-source-transfer-dirty-phases": {
         "owner": "codex-binding-donothing-cf33bf2a0b10",
-        "expiresUtc": "2026-10-29T04:25:57.9624052\u002B00:00",
+        "expiresUtc": "2026-10-29T04:36:10.6188871\u002B00:00",
         "scopes": [
           "src/RPF.PresentationFramework/BindingExpression.cs",
           "src/RPF.PresentationFramework/BindingExpression.Transfers.cs",
@@ -1567,6 +1567,13 @@
         "command": "renew",
         "baseCommit": "6efff4797e33807dbbe254a07cc11a3d6448eca6",
         "validUntilUtc": "2026-10-29T04:20:03.4429971\u002B00:00"
+      },
+      "4d275742a5bc449ca9e2e738226c0e23": {
+        "id": "binding-source-transfer-dirty-phases",
+        "owner": "codex-binding-donothing-cf33bf2a0b10",
+        "command": "renew",
+        "baseCommit": "9478c833be3e8bb4effc85e4f09ca7b7f0073678",
+        "validUntilUtc": "2026-10-29T04:25:57.9624052\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -2696,7 +2703,7 @@
       ],
       "claim": {
         "owner": "codex-binding-donothing-cf33bf2a0b10",
-        "expiresUtc": "2026-10-29T04:25:57.9624052\u002B00:00",
+        "expiresUtc": "2026-10-29T04:36:10.6188871\u002B00:00",
         "scopes": [
           "src/RPF.PresentationFramework/BindingExpression.cs",
           "src/RPF.PresentationFramework/BindingExpression.Transfers.cs",
