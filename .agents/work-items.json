@@ -2,8 +2,6 @@
   "version": 1,
   "nextReady": [
     "github-central-task-locking",
-    "binding-expression-status-api",
-    "binding-source-transfer-dirty-phases",
     "freezable-frozen-current-binding",
     "textblock-inline-parent-publication",
     "dependency-property-recovery-publication",
@@ -152,6 +150,18 @@
           "tests/RPF.Presentation.Tests/FrameworkInitializationTests.cs"
         ],
         "tokenHash": "A8391E3AE1ECC02DE2A5610548741124C1E6FFC892E2B4C035698384F9E5EBC8"
+      },
+      "binding-expression-status-api": {
+        "owner": "codex-binding-reclaim-20261029-111433-23045",
+        "expiresUtc": "2026-10-29T15:14:39.4811603\u002B00:00",
+        "scopes": [
+          "src/RPF.PresentationFramework/BindingExpressionBase.cs",
+          "src/RPF.PresentationFramework/BindingExpression.cs",
+          "src/RPF.PresentationFramework/BindingExpression.Transfers.cs",
+          "src/RPF.PresentationFramework/BindingValueObserver.cs",
+          "tests/RPF.Presentation.Tests/BindingExpressionStatusContractTests.cs"
+        ],
+        "tokenHash": "477E10395B6888F1EF605E8028F6DE70D8A1D3F97E723986D4E41F2AC93D597D"
       }
     },
     "completed": {
@@ -3768,6 +3778,13 @@
         "command": "release",
         "baseCommit": "971153569b540670e5fdec54ef05eb0108b46097",
         "validUntilUtc": "2026-10-29T14:58:59.0225663\u002B00:00"
+      },
+      "59eb8709f53e45a79e2029c983429c5b": {
+        "id": "binding-expression-status-api",
+        "owner": "codex-binding-reclaim-20261029-111433-23045",
+        "command": "claim",
+        "baseCommit": "baba963785fb27dfa37c7d15d0c97325a225c8cd",
+        "validUntilUtc": "2026-10-29T15:14:39.4811603\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -4946,7 +4963,7 @@
     {
       "id": "binding-expression-status-api",
       "priority": 1,
-      "status": "ready",
+      "status": "in-progress",
       "title": "Match WPF binding expression status API",
       "source": "Native WPF reflection and lifecycle probe 2026-10-29; user requires exact WPF API parity.",
       "dependsOn": [],
@@ -4961,7 +4978,17 @@
         "Expose the exact WPF BindingExpressionBase.Status API and match native ordinary binding status transitions with explicit coverage for any remaining expression types.",
         "Verify native WPF and scoped TUnit behavior locally on Windows and Linux; record precise evidence and remaining parity gaps."
       ],
-      "claim": null,
+      "claim": {
+        "owner": "codex-binding-reclaim-20261029-111433-23045",
+        "expiresUtc": "2026-10-29T15:14:39.4811603\u002B00:00",
+        "scopes": [
+          "src/RPF.PresentationFramework/BindingExpressionBase.cs",
+          "src/RPF.PresentationFramework/BindingExpression.cs",
+          "src/RPF.PresentationFramework/BindingExpression.Transfers.cs",
+          "src/RPF.PresentationFramework/BindingValueObserver.cs",
+          "tests/RPF.Presentation.Tests/BindingExpressionStatusContractTests.cs"
+        ]
+      },
       "lastCheckpoint": {
         "commit": "d27b944f9d679e024ca1e710c59ca270cfef6f7d",
         "summary": "Match ordinary binding source-update error status for setter exceptions and ConvertBack UnsetValue, including recovery and validation callback reentry.",
