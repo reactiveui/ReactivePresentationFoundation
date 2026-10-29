@@ -139,7 +139,7 @@
       },
       "xaml-connection-state": {
         "owner": "codex-xaml-connection-state-20261029",
-        "expiresUtc": "2026-10-29T07:26:29.2596552\u002B00:00",
+        "expiresUtc": "2026-10-29T07:32:41.1852881\u002B00:00",
         "scopes": [
           "src/RPF.System.Xaml/XamlObjectWriter.Frames.cs"
         ],
@@ -2749,6 +2749,13 @@
         "command": "renew",
         "baseCommit": "05d0b9857e7a60cc0b61c3de35782411e22815e9",
         "validUntilUtc": "2026-10-29T07:24:25.9567152\u002B00:00"
+      },
+      "a45b381bab4e4008b7760eae09fa929e": {
+        "id": "xaml-connection-state",
+        "owner": "codex-xaml-connection-state-20261029",
+        "command": "renew",
+        "baseCommit": "64003e487f7392e30c34a10e1028eda14b64832f",
+        "validUntilUtc": "2026-10-29T07:26:29.2596552\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -4407,7 +4414,7 @@
       "nextActions": "Claim the writer frame file before editing; coordinate state lifetime with the active directive and member-state owners and verify native failure cases.",
       "claim": {
         "owner": "codex-xaml-connection-state-20261029",
-        "expiresUtc": "2026-10-29T07:26:29.2596552\u002B00:00",
+        "expiresUtc": "2026-10-29T07:32:41.1852881\u002B00:00",
         "scopes": [
           "src/RPF.System.Xaml/XamlObjectWriter.Frames.cs"
         ]
