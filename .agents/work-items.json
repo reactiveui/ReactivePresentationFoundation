@@ -115,7 +115,7 @@
       },
       "xaml-member-error-state": {
         "owner": "codex-xaml-member-20261029",
-        "expiresUtc": "2026-10-29T07:40:08.2580813\u002B00:00",
+        "expiresUtc": "2026-10-29T07:48:56.1475273\u002B00:00",
         "scopes": [
           "src/RPF.System.Xaml/XamlObjectWriter.Nodes.cs"
         ],
@@ -2910,6 +2910,13 @@
         "command": "renew",
         "baseCommit": "966f07c98fa591edc65ced5c4ffa7f51f811a9db",
         "validUntilUtc": "2026-10-29T07:39:26.2988940\u002B00:00"
+      },
+      "a59d30c6cffe49579dce615563197802": {
+        "id": "xaml-member-error-state",
+        "owner": "codex-xaml-member-20261029",
+        "command": "renew",
+        "baseCommit": "46c9bf092395b87a3e2559125ced35ae5a2becbd",
+        "validUntilUtc": "2026-10-29T07:40:08.2580813\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -4499,7 +4506,7 @@
       "nextActions": "Claim the writer node file before editing; characterize related construction and member failures and coordinate with the active root connector owner.",
       "claim": {
         "owner": "codex-xaml-member-20261029",
-        "expiresUtc": "2026-10-29T07:40:08.2580813\u002B00:00",
+        "expiresUtc": "2026-10-29T07:48:56.1475273\u002B00:00",
         "scopes": [
           "src/RPF.System.Xaml/XamlObjectWriter.Nodes.cs"
         ]
