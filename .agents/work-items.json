@@ -5122,6 +5122,24 @@
   },
   "items": [
     {
+      "id": "ianimation-interface-parity",
+      "priority": 1,
+      "status": "ready",
+      "title": "Add WPF IAnimation interface",
+      "source": "WPF PresentationCore exposes the independent System.Windows.Media.Animation.IAnimation interface with GetCurrentValue; RPF currently omits it.",
+      "dependsOn": [],
+      "scopes": [
+        "src/RPF.PresentationCore/Animation/IAnimation.cs",
+        "tests/RPF.Presentation.Tests/IAnimationApiParityTests.cs"
+      ],
+      "acceptanceCriteria": [
+        "Match WPF interface accessibility, owner, method signature, parameter names, nullable-oblivious metadata and absence of additional members or inheritance.",
+        "Add C# tests for metadata and interface dispatch with a custom implementation; run strict Linux build and focused tests."
+      ],
+      "nextActions": "Claim before editing; verify source and reference metadata.",
+      "claim": null
+    },
+    {
       "id": "xaml-instance-creator-api-parity",
       "priority": 2,
       "status": "in-progress",
