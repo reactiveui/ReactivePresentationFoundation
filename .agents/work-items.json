@@ -1,7 +1,6 @@
 {
   "version": 1,
   "nextReady": [
-    "window-collection-nongeneric-copy-parity",
     "grid-definition-offset-parity",
     "dependency-property-metadata-validation-parity",
     "github-central-task-locking",
@@ -159,6 +158,15 @@
           "tests/RPF.Presentation.Tests/RelativeSourceInitializationParity"
         ],
         "tokenHash": "0DD834E85E441EFEF0802CAEAA8490B3B2DA1223479FC0BDD3D21DD847276F77"
+      },
+      "window-collection-nongeneric-copy-parity": {
+        "owner": "codex-window-nongeneric-20261029",
+        "expiresUtc": "2026-10-29T17:05:22.0329795\u002B00:00",
+        "scopes": [
+          "src/RPF.PresentationFramework/WindowCollection.cs",
+          "tests/RPF.Presentation.Tests/WindowCollectionNonGenericCopyToParity"
+        ],
+        "tokenHash": "E545237E6CA000DE62D77FFFEF95A7D6B5814E925B9C9075A160CCAF3FC888D4"
       }
     },
     "completed": {
@@ -4228,6 +4236,13 @@
         "command": "claim",
         "baseCommit": "26a38b1d6d41757af9a92677ee744ea9720c9c5c",
         "validUntilUtc": "2026-10-29T17:02:49.3823142\u002B00:00"
+      },
+      "d86966cc71d04a9daffe4e3784b12d87": {
+        "id": "window-collection-nongeneric-copy-parity",
+        "owner": "codex-window-nongeneric-20261029",
+        "command": "claim",
+        "baseCommit": "c724119eeafe74c7124dc4b5268303ede05cdb83",
+        "validUntilUtc": "2026-10-29T17:05:22.0329795\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -4279,7 +4294,7 @@
     {
       "id": "window-collection-nongeneric-copy-parity",
       "priority": 1,
-      "status": "ready",
+      "status": "in-progress",
       "title": "Match WPF non-generic WindowCollection copy behavior",
       "source": "Follow-up to WindowCollection CopyTo parity; preserve existing RPF public Array overload and stable snapshots.",
       "dependsOn": [],
@@ -4291,7 +4306,14 @@
         "Match WPF ArrayList-based non-generic CopyTo exception types, ordering, bounds, array compatibility and partial copy without per-copy allocation, preserving public RPF overload and existing collection behavior.",
         "Verify focused TUnit tests on Linux against an independent ArrayList oracle, covering empty and populated arrays, covariance, rank and bounds, and collection mutation and snapshot behavior. Record exact evidence and limitations."
       ],
-      "claim": null
+      "claim": {
+        "owner": "codex-window-nongeneric-20261029",
+        "expiresUtc": "2026-10-29T17:05:22.0329795\u002B00:00",
+        "scopes": [
+          "src/RPF.PresentationFramework/WindowCollection.cs",
+          "tests/RPF.Presentation.Tests/WindowCollectionNonGenericCopyToParity"
+        ]
+      }
     },
     {
       "id": "relative-source-initialization-parity",
