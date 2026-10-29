@@ -695,6 +695,14 @@
         "nextActions": "Verify remaining deferred node types, namespace and ambient behavior, saved writer context and native error/line information against WPF, then validate Native AOT and remaining cohorts.",
         "recordedUtc": "2026-10-29T17:06:46.7579010\u002B00:00",
         "owner": "codex-linux-deferred-loader-71799429af1845a6a987d9bd0638c4ae"
+      },
+      "deferrable-content-dictionary-integration": {
+        "commit": "02179548c243555405f26bf80ac37541cce4ad6c",
+        "summary": "Connected a finite compiled BAML cohort to ResourceDictionary.DeferrableContent and IUriContext with lazy writer-backed values, shared reader lifetime, source and duplicate ordering, retries and safe fallback.",
+        "tests": "Fedora 45 Release net10.0 and net11.0: DeferrableContentBridgeIntegration tests 29 passed, DeferredResourceParityTests 26 passed, contract tests 8 passed and Wpf loader tests 14 passed per framework; zero failed or skipped. MTP scoped BAML coverage 86.53 percent lines and 51.50 percent branches. Native Windows and Native AOT not run.",
+        "nextActions": "Implement nested objects, key-element nodes, static resources and ambient context; reproduce non-invalidating implicit-style and template owner metadata notifications, preflight ordering and complete stream/error/line semantics; verify broader WPF and Native AOT cohorts.",
+        "recordedUtc": "2026-10-29T17:07:08.5434537\u002B00:00",
+        "owner": "codex-linux-deferred-consumer-ffbe12728e0a4164b49dab6bc1b99eed"
       }
     },
     "operations": {
@@ -5520,6 +5528,13 @@
         "command": "release",
         "baseCommit": "92fe747fc2c47e97802eb012b3527efb663670e6",
         "validUntilUtc": "2026-10-29T19:46:17.4874674\u002B00:00"
+      },
+      "d21ad055720c4f19b7b1a7aec10a38d8": {
+        "id": "deferrable-content-dictionary-integration",
+        "owner": "codex-linux-deferred-consumer-ffbe12728e0a4164b49dab6bc1b99eed",
+        "command": "checkpoint",
+        "baseCommit": "311f6a9d7145dd7cfe979e6b624e99375c6b5ec9",
+        "validUntilUtc": "2026-10-29T19:34:13.1697731\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -8702,6 +8717,14 @@
           "src/RPF.Baml/BamlDocumentReader.cs",
           "tests/RPF.Baml.Tests/DeferrableContentBridgeIntegration"
         ]
+      },
+      "lastCheckpoint": {
+        "commit": "02179548c243555405f26bf80ac37541cce4ad6c",
+        "summary": "Connected a finite compiled BAML cohort to ResourceDictionary.DeferrableContent and IUriContext with lazy writer-backed values, shared reader lifetime, source and duplicate ordering, retries and safe fallback.",
+        "tests": "Fedora 45 Release net10.0 and net11.0: DeferrableContentBridgeIntegration tests 29 passed, DeferredResourceParityTests 26 passed, contract tests 8 passed and Wpf loader tests 14 passed per framework; zero failed or skipped. MTP scoped BAML coverage 86.53 percent lines and 51.50 percent branches. Native Windows and Native AOT not run.",
+        "nextActions": "Implement nested objects, key-element nodes, static resources and ambient context; reproduce non-invalidating implicit-style and template owner metadata notifications, preflight ordering and complete stream/error/line semantics; verify broader WPF and Native AOT cohorts.",
+        "recordedUtc": "2026-10-29T17:07:08.5434537\u002B00:00",
+        "owner": "codex-linux-deferred-consumer-ffbe12728e0a4164b49dab6bc1b99eed"
       }
     },
     {
