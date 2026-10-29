@@ -37,6 +37,7 @@
     "xaml-supplied-base-uri-tests",
     "contentelement-enabled-core-phase",
     "enabled-parent-descendant-propagation",
+    "xaml-getobject-declared-type",
     "textblock-content-host-parity",
     "textblock-inline-formatting",
     "queue-history-scan-optimization"
@@ -104,15 +105,6 @@
           "tests/RPF.Baml.Tests/DeferrableContentBridgeIntegration"
         ],
         "tokenHash": "47CF5E394F8F8CE69C4688854B4965689FF3C4F61B7C8D4FA8D9EB70A8107AC7"
-      },
-      "xaml-getobject-declared-type": {
-        "owner": "codex-writer-getobject-e4a3453af93b4660824da655ed71ad4d",
-        "expiresUtc": "2026-10-29T21:44:11.7684290\u002B00:00",
-        "scopes": [
-          "src/RPF.System.Xaml/XamlObjectWriter.Members.cs",
-          "tests/RPF.Presentation.Tests/XamlGetObjectDeclaredTypeParity"
-        ],
-        "tokenHash": "851E2D2B4AA9917C4EED8B71984F55DB8C5806518E8A82AA5A46BA34640B30D8"
       },
       "dependency-property-metadata-validation-parity": {
         "owner": "codex-metadata-f7ce0c0b-2bf1-45e8-b741-c6ce5679b9ea",
@@ -5684,6 +5676,13 @@
         "command": "checkpoint",
         "baseCommit": "3f009984cd7ae9e7962a66cacb107afb72fec241",
         "validUntilUtc": "2026-10-29T21:44:11.7684290\u002B00:00"
+      },
+      "d09f0d79e3b544e7b525504f11b42ade": {
+        "id": "xaml-getobject-declared-type",
+        "owner": "codex-writer-getobject-e4a3453af93b4660824da655ed71ad4d",
+        "command": "release",
+        "baseCommit": "44ace6428188f2bfb89e32c353adbd7ee54ba90f",
+        "validUntilUtc": "2026-10-29T21:44:11.7684290\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -8963,7 +8962,7 @@
     {
       "id": "xaml-getobject-declared-type",
       "priority": 2,
-      "status": "in-progress",
+      "status": "ready",
       "title": "Preserve declared type for XAML GetObject frames",
       "source": "Native XamlObjectWriter.WriteGetObject records the declared member type; selecting the runtime type changes WPF callback and ambient dispatch.",
       "dependsOn": [],
@@ -8976,14 +8975,7 @@
         "Verify focused TUnit behavior and related existing writer regressions on Fedora net10.0 and net11.0."
       ],
       "nextActions": "Claim before edits; compare native WPF writer source and verify declared-type callback and collection behavior.",
-      "claim": {
-        "owner": "codex-writer-getobject-e4a3453af93b4660824da655ed71ad4d",
-        "expiresUtc": "2026-10-29T21:44:11.7684290\u002B00:00",
-        "scopes": [
-          "src/RPF.System.Xaml/XamlObjectWriter.Members.cs",
-          "tests/RPF.Presentation.Tests/XamlGetObjectDeclaredTypeParity"
-        ]
-      },
+      "claim": null,
       "lastCheckpoint": {
         "commit": "9fab89acc838a7c7d5637519618e13f030028a96",
         "summary": "GetObject frames use the declared member type and preserve native noncritical getter wrapping and null diagnostics while retaining the retrieved instance.",
