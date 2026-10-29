@@ -1,6 +1,7 @@
 {
   "version": 1,
   "nextReady": [
+    "github-central-task-locking",
     "freezable-frozen-current-binding",
     "dependency-property-recovery-publication"
   ],
@@ -84,19 +85,6 @@
           "tests/RPF.Presentation.Tests/BindingPathParameterTests.Reentry.cs"
         ],
         "tokenHash": "5DBA9FA6D980D707B79E607A03FDAA6B4C70A1B113378743A75505D4A2ED26BB"
-      },
-      "github-central-task-locking": {
-        "owner": "codex-locking-recovery-20261029",
-        "expiresUtc": "2026-10-29T04:38:51.3099633\u002B00:00",
-        "scopes": [
-          "tools/AgentWork.cs",
-          "tools/RPF.BuildTools/AgentWork",
-          "tests/RPF.Sdk.Tests/AgentWork",
-          "tests/RPF.BuildTools.Tests/AgentWork",
-          ".agents/README.md",
-          "AGENTS.md"
-        ],
-        "tokenHash": "D31985907224D434B71F435D8828DC78DC436200EFFAF765D5DF90C170075D84"
       }
     },
     "completed": {
@@ -1616,6 +1604,13 @@
         "command": "checkpoint",
         "baseCommit": "0ccfd91d37b00471d3f817b780e385668b62e977",
         "validUntilUtc": "2026-10-29T04:38:51.3099633\u002B00:00"
+      },
+      "deede03338c64f56b32c387a82af57f3": {
+        "id": "github-central-task-locking",
+        "owner": "codex-locking-recovery-20261029",
+        "command": "release",
+        "baseCommit": "661627b5e4436443f72a5eac5a9b1d447ee19c37",
+        "validUntilUtc": "2026-10-29T04:38:51.3099633\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -1691,7 +1686,7 @@
     {
       "id": "github-central-task-locking",
       "priority": 1,
-      "status": "in-progress",
+      "status": "ready",
       "title": "Make GitHub work-items queue the cross-clone task locking authority",
       "source": "User request 2026-10-28: lock tasks in .agents/work-items.json on GitHub before starting work",
       "dependsOn": [],
@@ -1708,18 +1703,7 @@
         "Preserve task and completion history, private capabilities, user changes, and GitHub reservations through failures and competing writes.",
         "TUnit contention and failure tests exercise separate clones and a shared Git remote; document migration and limitations."
       ],
-      "claim": {
-        "owner": "codex-locking-recovery-20261029",
-        "expiresUtc": "2026-10-29T04:38:51.3099633\u002B00:00",
-        "scopes": [
-          "tools/AgentWork.cs",
-          "tools/RPF.BuildTools/AgentWork",
-          "tests/RPF.Sdk.Tests/AgentWork",
-          "tests/RPF.BuildTools.Tests/AgentWork",
-          ".agents/README.md",
-          "AGENTS.md"
-        ]
-      },
+      "claim": null,
       "lastCheckpoint": {
         "commit": "0ccfd91d37b00471d3f817b780e385668b62e977",
         "summary": "Recover superseded checkpoints from full authority history with exact introduction and ancestry proof",
