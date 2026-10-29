@@ -2,7 +2,8 @@
   "version": 1,
   "nextReady": [
     "github-central-task-locking",
-    "freezable-frozen-current-binding"
+    "freezable-frozen-current-binding",
+    "xaml-root-connection-parity"
   ],
   "coordination": {
     "version": 1,
@@ -3904,6 +3905,23 @@
           "src/RPF.System.Xaml/XamlObjectWriter.Directives.cs"
         ]
       }
+    },
+    {
+      "id": "xaml-root-connection-parity",
+      "priority": 2,
+      "status": "ready",
+      "title": "Match root component connector initialization",
+      "source": "Native System.Xaml invokes IComponentConnector.Connect(0, root) after root BeginInit and before its after-init callback; coordinate with the XAML connection ID and deferred BAML owners.",
+      "dependsOn": [],
+      "scopes": [
+        "src/RPF.System.Xaml/XamlObjectWriter.Construction.cs"
+      ],
+      "acceptanceCriteria": [
+        "Match native root component connector initialization timing, callback behavior, and exceptions without changing other initialization semantics.",
+        "Verify native-backed TUnit writer and deferred BAML behavior locally on Windows and Linux net10.0 and net11.0 without GitHub Actions."
+      ],
+      "nextActions": "Claim the construction file before editing; coordinate with the active connection-ID and saved-root owners and preserve native custom-writer behavior.",
+      "claim": null
     }
   ]
 }
