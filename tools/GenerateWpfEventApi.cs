@@ -95,6 +95,9 @@ foreach (var item in schema.RootElement.GetProperty("classes").EnumerateArray())
     _ = output.Append("partial class ").Append(item.GetProperty("name").GetString()).Append("\n    {\n");
     var isFrameworkElement = item.GetProperty(NamespacePropertyName).GetString() == "System.Windows"
         && item.GetProperty("name").GetString() == "FrameworkElement";
+    var isUiElement = item.GetProperty(ProjectPropertyName).GetString() == "RPF.PresentationCore"
+        && item.GetProperty(NamespacePropertyName).GetString() == "System.Windows"
+        && item.GetProperty("name").GetString() == "UIElement";
     foreach (var routedEvent in item.GetProperty("events").EnumerateArray())
     {
         var name = routedEvent.GetProperty("name").GetString();
@@ -113,9 +116,10 @@ foreach (var item in schema.RootElement.GetProperty("classes").EnumerateArray())
             _ = output.Append("#nullable enable annotations\n");
         }
 
-        _ = output.Append("        {\n            add => AddTypedHandler(")
+        _ = output.Append("        {\n            add => ").Append(isUiElement ? "AddWpfTypedHandler(" : "AddTypedHandler(")
             .Append(field).Append(", value, static (handler, sender, e) => handler(sender, (").Append(routedEvent.GetProperty("eventArguments").GetString())
-            .Append(")e));\n            remove => RemoveTypedHandler(").Append(field).Append(", value);\n        }\n");
+            .Append(")e));\n            remove => ").Append(isUiElement ? "RemoveWpfTypedHandler(" : "RemoveTypedHandler(")
+            .Append(field).Append(", value);\n        }\n");
     }
 
     _ = output.Append("    }\n}\n");

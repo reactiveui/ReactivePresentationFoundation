@@ -167,7 +167,7 @@ public partial class UIElement : Media.Visual, IInputElement
     public bool Focusable { get => (bool?)GetValue(FocusableProperty) ?? false; set => SetValue(FocusableProperty, value); }
 
     /// <summary>Gets or sets whether the element renders and reserves layout space.</summary>
-    public Visibility Visibility { get => (Visibility)GetValue(VisibilityProperty)!; set => SetValue(VisibilityProperty, value); }
+    public Visibility Visibility { get => _visibilityCache; set => SetValue(VisibilityProperty, value); }
 
     /// <summary>Gets whether this element has keyboard focus.</summary>
     public bool IsKeyboardFocused => (bool)GetValue(IsKeyboardFocusedProperty)!;
@@ -1057,6 +1057,28 @@ public partial class UIElement : Media.Visual, IInputElement
         AddTypedHandlerCore(routedEvent, handler, invoke, handledEventsToo);
     }
 
+    /// <summary>Registers a generated WPF event handler without an owner-thread check.</summary>
+    /// <typeparam name="TDelegate">The event delegate type.</typeparam>
+    /// <param name="routedEvent">The routed event.</param>
+    /// <param name="handler">The delegate to register.</param>
+    /// <param name="invoke">The typed invocation callback.</param>
+    private void AddWpfTypedHandler<TDelegate>(RoutedEvent routedEvent, TDelegate handler, Action<TDelegate, object, RoutedEventArgs> invoke)
+        where TDelegate : Delegate
+    {
+        ArgumentNullException.ThrowIfNull(routedEvent);
+        ArgumentNullException.ThrowIfNull(handler);
+        ValidateRoutedHandlerType(routedEvent, handler);
+        ArgumentNullException.ThrowIfNull(invoke);
+        if (handler is EventHandler<RoutedEventArgs> compatibility)
+        {
+            AddHandlerRegistrationCore(routedEvent, compatibility, false);
+        }
+        else
+        {
+            AddTypedHandlerCore(routedEvent, handler, invoke, false);
+        }
+    }
+
     /// <summary>Registers a complete typed handler after the caller has validated its arguments.</summary>
     /// <typeparam name="TDelegate">The event delegate type.</typeparam>
     /// <param name="routedEvent">The routed event.</param>
@@ -1103,6 +1125,12 @@ public partial class UIElement : Media.Visual, IInputElement
             registrations.Add(new((EventHandler<RoutedEventArgs>)entry, handledEventsToo, originalHandler ?? entry));
         }
     }
+
+    /// <summary>Removes a generated WPF event handler without an owner-thread check.</summary>
+    /// <param name="routedEvent">The routed event.</param>
+    /// <param name="handler">The delegate to remove.</param>
+    private void RemoveWpfTypedHandler(RoutedEvent routedEvent, Delegate handler)
+        => RemoveHandler(routedEvent, handler);
 
     /// <summary>Removes the first matching complete typed registration.</summary>
     /// <param name="routedEvent">The routed event.</param>
