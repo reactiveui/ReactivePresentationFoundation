@@ -4,8 +4,7 @@
     "github-central-task-locking",
     "freezable-frozen-current-binding",
     "framework-language-api-metadata",
-    "uielement-isvisible-parity",
-    "xaml-writer-root-context"
+    "uielement-isvisible-parity"
   ],
   "coordination": {
     "version": 1,
@@ -89,6 +88,15 @@
           "src/RPF.PresentationFramework/Baml2006/Baml2006SchemaContext.cs"
         ],
         "tokenHash": "64070BC4CFABEA154FC8591F5E2E8CE812B6F53CFF90C3AB0F719D9EAEB8ED30"
+      },
+      "xaml-writer-root-context": {
+        "owner": "codex-xaml-root-20261029",
+        "expiresUtc": "2026-10-29T06:56:50.6667798\u002B00:00",
+        "scopes": [
+          "src/RPF.System.Xaml/XamlObjectWriter.Services.cs",
+          "src/RPF.System.Xaml/XamlObjectWriter.SavedContext.cs"
+        ],
+        "tokenHash": "CABF1798A85EC19B306B4B1486E6947F0115DBC08693E9CA98A49BBCBCAC91A4"
       }
     },
     "completed": {
@@ -2302,6 +2310,13 @@
         "command": "renew",
         "baseCommit": "c4cffc32bd6d369fdaddf9c0c8c845f168ba742a",
         "validUntilUtc": "2026-10-29T06:47:49.6258729\u002B00:00"
+      },
+      "eb0b1c50726d4dd5ae03ba4b17621b56": {
+        "id": "xaml-writer-root-context",
+        "owner": "codex-xaml-root-20261029",
+        "command": "claim",
+        "baseCommit": "a847c21423a14ea16d7b9bc058499ec8c4a348d8",
+        "validUntilUtc": "2026-10-29T06:56:50.6667798\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -3787,7 +3802,7 @@
     {
       "id": "xaml-writer-root-context",
       "priority": 2,
-      "status": "ready",
+      "status": "in-progress",
       "title": "Preserve saved XAML writer root services",
       "source": "Native deferred BAML key and value probes confirm saved writer factories preserve the enclosing root while independently supplied writers control their own root. Coordinate with the deferrable-content bridge and deferred-resource-dictionary-parity claims.",
       "dependsOn": [],
@@ -3800,7 +3815,14 @@
         "Verify native-backed TUnit writer and deferred BAML integration locally on Windows and Linux net10.0 and net11.0 without GitHub Actions."
       ],
       "nextActions": "Claim the two disjoint System.Xaml writer files before edits; coordinate real writer integration with the active BAML and DeferrableContent owners, retaining native custom factory behavior.",
-      "claim": null
+      "claim": {
+        "owner": "codex-xaml-root-20261029",
+        "expiresUtc": "2026-10-29T06:56:50.6667798\u002B00:00",
+        "scopes": [
+          "src/RPF.System.Xaml/XamlObjectWriter.Services.cs",
+          "src/RPF.System.Xaml/XamlObjectWriter.SavedContext.cs"
+        ]
+      }
     }
   ]
 }
