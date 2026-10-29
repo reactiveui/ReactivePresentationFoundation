@@ -551,6 +551,14 @@
         "nextActions": "Compare directive conversion, custom aliases, saved writer context and callback failure behavior directly against native Windows; verify deferred BAML net11.0.",
         "recordedUtc": "2026-10-29T14:43:01.9203235\u002B00:00",
         "owner": "codex-linux-connection-id-6642261e87564c0eaf76c35142322065"
+      },
+      "xaml-connection-state": {
+        "commit": "add040bcc60b7a8550f86d27703e92625fdf711f",
+        "summary": "Retain connection assignment state across cast, alias and connector callback failures so retries report duplicate members.",
+        "tests": "Fedora 45 XamlConnectionIdParityTests net10.0 and net11.0: 18 passed each with companion directive implementation 3ff964b5b and saved-context tests 96231e3f6; includes retries with duplicate checking enabled and disabled, invalid cast, null and conversion failure. Native Windows runtime not tested.",
+        "nextActions": "Compare retry, reentrancy and duplicate-member state directly against native WPF, including alias failures and deferred BAML, then complete only after native verification.",
+        "recordedUtc": "2026-10-29T14:43:32.3439580\u002B00:00",
+        "owner": "codex-linux-connection-state-946095beeaf247a9a7774468e0babbeb"
       }
     },
     "operations": {
@@ -4774,6 +4782,13 @@
         "command": "checkpoint",
         "baseCommit": "96231e3f69cb57a4c9fae8d17926baf7e80dd7af",
         "validUntilUtc": "2026-10-29T18:03:23.0809831\u002B00:00"
+      },
+      "8ead86eb12334d978f3ebb1412b2e9cb": {
+        "id": "xaml-connection-state",
+        "owner": "codex-linux-connection-state-946095beeaf247a9a7774468e0babbeb",
+        "command": "checkpoint",
+        "baseCommit": "d6189c661186adc6e78645d010179ad95ed6109d",
+        "validUntilUtc": "2026-10-29T18:11:33.0055535\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -7126,6 +7141,14 @@
         "scopes": [
           "src/RPF.System.Xaml/XamlObjectWriter.Frames.cs"
         ]
+      },
+      "lastCheckpoint": {
+        "commit": "add040bcc60b7a8550f86d27703e92625fdf711f",
+        "summary": "Retain connection assignment state across cast, alias and connector callback failures so retries report duplicate members.",
+        "tests": "Fedora 45 XamlConnectionIdParityTests net10.0 and net11.0: 18 passed each with companion directive implementation 3ff964b5b and saved-context tests 96231e3f6; includes retries with duplicate checking enabled and disabled, invalid cast, null and conversion failure. Native Windows runtime not tested.",
+        "nextActions": "Compare retry, reentrancy and duplicate-member state directly against native WPF, including alias failures and deferred BAML, then complete only after native verification.",
+        "recordedUtc": "2026-10-29T14:43:32.3439580\u002B00:00",
+        "owner": "codex-linux-connection-state-946095beeaf247a9a7774468e0babbeb"
       }
     },
     {
