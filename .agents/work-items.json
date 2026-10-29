@@ -694,6 +694,14 @@
         "nextActions": "Implement native BAML schema tables and known IDs, key-element and static-resource handling, ambient context and stream semantics beyond the finite supported cohort; verify native WPF behavior and Native AOT as allowed by repository verification rules.",
         "recordedUtc": "2026-10-29T17:06:24.9934135\u002B00:00",
         "owner": "codex-linux-deferrable-bridge-46173f8c62fa4650855f75f13d9e45fe"
+      },
+      "wpf-deferred-loader-state": {
+        "commit": "8683b2df67cd1a07aaed0ae57bda1f548f873aff",
+        "summary": "Reused WPF loader frame transformations and initialization handling with the captured deferred writer factory and native selective parent settings.",
+        "tests": "Fedora 45 Release net10.0 and net11.0: DeferrableContentBridgeParityTests 8 passed, BAML bridge integration 29 passed, DeferredResourceParityTests 26 passed and Wpf loader tests 14 passed per framework; zero failed or skipped. Full tested batch ends at 02179548c243555405f26bf80ac37541cce4ad6c. Native Windows and Native AOT not run.",
+        "nextActions": "Verify remaining deferred node types, namespace and ambient behavior, saved writer context and native error/line information against WPF, then validate Native AOT and remaining cohorts.",
+        "recordedUtc": "2026-10-29T17:06:46.7579010\u002B00:00",
+        "owner": "codex-linux-deferred-loader-71799429af1845a6a987d9bd0638c4ae"
       }
     },
     "operations": {
@@ -5505,6 +5513,13 @@
         "command": "release",
         "baseCommit": "a696a53bd47ad381c37d7e6d88aa37a13384549b",
         "validUntilUtc": "2026-10-29T19:25:26.4591281\u002B00:00"
+      },
+      "98e6c7de6f1c401b85a91750dd8c6f00": {
+        "id": "wpf-deferred-loader-state",
+        "owner": "codex-linux-deferred-loader-71799429af1845a6a987d9bd0638c4ae",
+        "command": "checkpoint",
+        "baseCommit": "66222cc4a3bf0375b6c40a906ce4c72014c05091",
+        "validUntilUtc": "2026-10-29T19:46:17.4874674\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -8306,6 +8321,14 @@
         "scopes": [
           "src/RPF.PresentationFramework/Markup/WpfXamlLoaderState.cs"
         ]
+      },
+      "lastCheckpoint": {
+        "commit": "8683b2df67cd1a07aaed0ae57bda1f548f873aff",
+        "summary": "Reused WPF loader frame transformations and initialization handling with the captured deferred writer factory and native selective parent settings.",
+        "tests": "Fedora 45 Release net10.0 and net11.0: DeferrableContentBridgeParityTests 8 passed, BAML bridge integration 29 passed, DeferredResourceParityTests 26 passed and Wpf loader tests 14 passed per framework; zero failed or skipped. Full tested batch ends at 02179548c243555405f26bf80ac37541cce4ad6c. Native Windows and Native AOT not run.",
+        "nextActions": "Verify remaining deferred node types, namespace and ambient behavior, saved writer context and native error/line information against WPF, then validate Native AOT and remaining cohorts.",
+        "recordedUtc": "2026-10-29T17:06:46.7579010\u002B00:00",
+        "owner": "codex-linux-deferred-loader-71799429af1845a6a987d9bd0638c4ae"
       }
     },
     {
