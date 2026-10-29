@@ -123,14 +123,6 @@
         ],
         "tokenHash": "6B69EFA9F1D442B4BE06B1CA691253962348E45926AAD05E15EDF6AB1627F679"
       },
-      "deferred-inflation-lifecycle": {
-        "owner": "codex-deferred-inflation-8c2379e82f794e77a11c89e9c83ca529",
-        "expiresUtc": "2026-10-29T20:09:37.3409282\u002B00:00",
-        "scopes": [
-          "src/RPF.PresentationFramework/ResourceDictionary.Deferred.cs"
-        ],
-        "tokenHash": "10BF561352E9B52AAB01089F0CB03028568034202555D3F03463B7C8AB78BBBA"
-      },
       "textblock-content-host-parity": {
         "owner": "codex-textblock-contenthost-c80c4778-d478-46c6-b702-bfc0212d99cb",
         "expiresUtc": "2026-10-29T20:41:02.8908027\u002B00:00",
@@ -375,6 +367,13 @@
         "tests": "Linux strict Release full Presentation.Tests graph build for net10.0 and net11.0 passed with zero warnings/errors (/tmp/rpf-inputbinding-build-tested.log). Focused InputBindingCollectionLifecycleParityTests passed 40/40 each TFM; command/serialization/keyboard regressions passed 115/116 each, zero skipped. KeyboardEligibilityTests.GotFocusEligibilityChangeWaitsForDispatcher fails identically on clean exact base 343a602867b93c212c0b560acf20d9d4770dd00d on both TFMs; no suppression. Logs /tmp/rpf-inputbinding-net{10,11}.0-{focused,regression}-final.log and /tmp/rpf-inputbinding-baseline-net{10,11}.0-single.log. Tested base 343a602867b93c212c0b560acf20d9d4770dd00d plus the five owned files. Publication synchronized disjoint upstream through 8ff354ae1: queue changes, src/RPF.PresentationFramework/ThicknessConverter.cs and tests/RPF.Presentation.Tests/ThicknessConverterParityTests.cs; these later changes were not included in the executed test graph. TUnit assertions only; required reactive-memory/Cp-reactivememory, Mtpunittestmcp and Reactive-multi-agent MCP integrations unavailable, parent used local TUnit/MTP CLI and isolated fallback subagents. Owner inheritance context remains separate blocked follow-up inputbinding-owner-inheritance-context-parity. Native Windows WPF and Native AOT were not run; this completion establishes scoped collection lifecycle only.",
         "completedUtc": "2026-10-29T16:32:17.2706005\u002B00:00",
         "owner": "codex-inputbinding-20261029-dc97dd82-554d-4068-869f-614ccd5c2f70"
+      },
+      "deferred-inflation-lifecycle": {
+        "commit": "58eb4aafb67e248ac5a60d6257ca7d65e48ebc99",
+        "summary": "Added an internal successful shared-inflation callback and bridge-specific storage retention while preserving existing deferred callers.",
+        "tests": "Fedora 45 Release net10.0 and net11.0: coordinated DeferrableContentBridgeIntegration tests 29 passed each and existing DeferredResourceParityTests 26 passed each; zero failed or skipped. Tested implementation batch through 02179548c243555405f26bf80ac37541cce4ad6c.",
+        "completedUtc": "2026-10-29T17:06:11.5989418\u002B00:00",
+        "owner": "codex-deferred-inflation-8c2379e82f794e77a11c89e9c83ca529"
       }
     },
     "checkpoints": {
@@ -5487,6 +5486,13 @@
         "command": "claim",
         "baseCommit": "379237da1f83d11748669b7273c56d34d04a2483",
         "validUntilUtc": "2026-10-29T20:41:02.8908027\u002B00:00"
+      },
+      "e420f6b34fff4711bd2a4a4b7d62498c": {
+        "id": "deferred-inflation-lifecycle",
+        "owner": "codex-deferred-inflation-8c2379e82f794e77a11c89e9c83ca529",
+        "command": "complete",
+        "baseCommit": "02179548c243555405f26bf80ac37541cce4ad6c",
+        "validUntilUtc": "2026-10-29T20:09:37.3409282\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -8698,7 +8704,7 @@
     {
       "id": "deferred-inflation-lifecycle",
       "priority": 2,
-      "status": "in-progress",
+      "status": "complete",
       "title": "Preserve deferred reader lifetime after shared inflation",
       "source": "WPF closes the deferred reader only after the last cacheable resource is successfully realized and prepared.",
       "dependsOn": [],
@@ -8710,12 +8716,13 @@
         "Verify callback behavior with the coordinated deferred content integration tests, including failures and nonshared values."
       ],
       "nextActions": "Claim before editing and coordinate with the deferrable content dictionary integration owner.",
-      "claim": {
-        "owner": "codex-deferred-inflation-8c2379e82f794e77a11c89e9c83ca529",
-        "expiresUtc": "2026-10-29T20:09:37.3409282\u002B00:00",
-        "scopes": [
-          "src/RPF.PresentationFramework/ResourceDictionary.Deferred.cs"
-        ]
+      "claim": null,
+      "completion": {
+        "commit": "58eb4aafb67e248ac5a60d6257ca7d65e48ebc99",
+        "summary": "Added an internal successful shared-inflation callback and bridge-specific storage retention while preserving existing deferred callers.",
+        "tests": "Fedora 45 Release net10.0 and net11.0: coordinated DeferrableContentBridgeIntegration tests 29 passed each and existing DeferredResourceParityTests 26 passed each; zero failed or skipped. Tested implementation batch through 02179548c243555405f26bf80ac37541cce4ad6c.",
+        "completedUtc": "2026-10-29T17:06:11.5989418\u002B00:00",
+        "owner": "codex-deferred-inflation-8c2379e82f794e77a11c89e9c83ca529"
       }
     }
   ]
