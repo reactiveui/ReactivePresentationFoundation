@@ -1,7 +1,6 @@
 {
   "version": 1,
   "nextReady": [
-    "dataerror-bindinggroup-parity",
     "dispatcher-legacy-begininvoke-parity",
     "grid-definition-offset-parity",
     "dependency-property-metadata-validation-parity",
@@ -158,6 +157,15 @@
           "tests/RPF.Presentation.Tests/FrameworkContentElementNamePropertyTests.cs"
         ],
         "tokenHash": "E4E3DC0360DD53905D48A81C432E5503080498B87555D6BF6C782B0B0DCE1514"
+      },
+      "dataerror-bindinggroup-parity": {
+        "owner": "codex-dataerror-group-20261029",
+        "expiresUtc": "2026-10-29T18:20:09.4782506\u002B00:00",
+        "scopes": [
+          "src/RPF.PresentationFramework/Controls/DataErrorValidationRule.cs",
+          "tests/RPF.Presentation.Tests/DataErrorValidationRuleBindingGroupParity"
+        ],
+        "tokenHash": "18AEEC74F874374D77BC0E75F7BD141D15CD60FD3A460585A2FEE93A20C12D97"
       }
     },
     "completed": {
@@ -4623,6 +4631,13 @@
         "command": "claim",
         "baseCommit": "afb20541c6bf79c9e5829d06f91e1edf60385b0e",
         "validUntilUtc": "2026-10-29T18:19:36.8516033\u002B00:00"
+      },
+      "41794fc52ea14ec381a5066b5441dc5c": {
+        "id": "dataerror-bindinggroup-parity",
+        "owner": "codex-dataerror-group-20261029",
+        "command": "claim",
+        "baseCommit": "efe1100ea914104be984c9bfc30da824d72aa57a",
+        "validUntilUtc": "2026-10-29T18:20:09.4782506\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -4728,7 +4743,7 @@
     {
       "id": "dataerror-bindinggroup-parity",
       "priority": 1,
-      "status": "ready",
+      "status": "in-progress",
       "title": "Match WPF data-error validation for binding groups",
       "source": "WPF DataErrorValidationRule validates BindingGroup item-level IDataErrorInfo.Error in reverse item order; RPF currently rejects groups.",
       "dependsOn": [],
@@ -4741,7 +4756,14 @@
         "Add C# tests with actual BindingGroup items and group validation; run strict Linux builds and relevant tests, recording exact evidence."
       ],
       "nextActions": "Claim before edits; verify source semantics, group integration and Linux test evidence.",
-      "claim": null
+      "claim": {
+        "owner": "codex-dataerror-group-20261029",
+        "expiresUtc": "2026-10-29T18:20:09.4782506\u002B00:00",
+        "scopes": [
+          "src/RPF.PresentationFramework/Controls/DataErrorValidationRule.cs",
+          "tests/RPF.Presentation.Tests/DataErrorValidationRuleBindingGroupParity"
+        ]
+      }
     },
     {
       "id": "xml-namespace-mapping-initialization-parity",
