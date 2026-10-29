@@ -16,6 +16,7 @@
     "deferred-resource-dictionary-parity",
     "deferrable-content-bridge",
     "xaml-writer-root-context",
+    "xaml-connection-id-parity",
     "xaml-root-connection-parity",
     "xaml-member-error-state",
     "xaml-event-root-parity",
@@ -71,15 +72,6 @@
           "src/RPF.System.Xaml/XamlObjectWriter.SavedContext.cs"
         ],
         "tokenHash": "CABF1798A85EC19B306B4B1486E6947F0115DBC08693E9CA98A49BBCBCAC91A4"
-      },
-      "xaml-connection-id-parity": {
-        "owner": "codex-linux-connection-id-6642261e87564c0eaf76c35142322065",
-        "expiresUtc": "2026-10-29T18:03:23.0809831\u002B00:00",
-        "scopes": [
-          "src/RPF.System.Xaml/XamlObjectWriter.Directives.cs",
-          "tests/RPF.Presentation.Tests/XamlConnectionIdParityTests.cs"
-        ],
-        "tokenHash": "AEF2CCB3DBCA64B86E201E0CE8678ACB489A2833639AF79F62C91699E5ED07FB"
       },
       "xaml-event-root-parity": {
         "owner": "codex-xaml-event-root-20261029",
@@ -4789,6 +4781,13 @@
         "command": "checkpoint",
         "baseCommit": "d6189c661186adc6e78645d010179ad95ed6109d",
         "validUntilUtc": "2026-10-29T18:11:33.0055535\u002B00:00"
+      },
+      "73459817e94e4c8aa81b7ed1305accb2": {
+        "id": "xaml-connection-id-parity",
+        "owner": "codex-linux-connection-id-6642261e87564c0eaf76c35142322065",
+        "command": "release",
+        "baseCommit": "af17b8dd309138220cf8f173b5fe19d1cc3194ef",
+        "validUntilUtc": "2026-10-29T18:03:23.0809831\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -7003,7 +7002,7 @@
     {
       "id": "xaml-connection-id-parity",
       "priority": 2,
-      "status": "in-progress",
+      "status": "ready",
       "title": "Match XAML writer connection identifier behavior",
       "source": "Deferred BAML now passes nodes to supplied writers; native System.Xaml processes ConnectionId through the root component connector. Coordinate with the deferred resource and XAML root-context owners.",
       "dependsOn": [],
@@ -7016,14 +7015,7 @@
         "Verify native-backed TUnit connection and deferred BAML behavior locally on Windows and Linux net10.0 and net11.0 without GitHub Actions."
       ],
       "nextActions": "Claim the directive file before editing; characterize native System.Xaml root connector timing and coordinate compiled BAML tests with the active resource owner.",
-      "claim": {
-        "owner": "codex-linux-connection-id-6642261e87564c0eaf76c35142322065",
-        "expiresUtc": "2026-10-29T18:03:23.0809831\u002B00:00",
-        "scopes": [
-          "src/RPF.System.Xaml/XamlObjectWriter.Directives.cs",
-          "tests/RPF.Presentation.Tests/XamlConnectionIdParityTests.cs"
-        ]
-      },
+      "claim": null,
       "lastCheckpoint": {
         "commit": "3ff964b5baa2291c13b4da0cb39165f47901b766",
         "summary": "Convert and dispatch explicit connection IDs through the logical root connector, preserving aliases, failures and retry semantics.",
