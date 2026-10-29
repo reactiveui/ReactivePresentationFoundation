@@ -2,7 +2,8 @@
   "version": 1,
   "nextReady": [
     "github-central-task-locking",
-    "textblock-inline-formatting"
+    "textblock-inline-formatting",
+    "queue-history-scan-optimization"
   ],
   "coordination": {
     "version": 1,
@@ -4852,6 +4853,24 @@
           "src/RPF.System.Xaml/XamlObjectWriter.Frames.cs"
         ]
       }
+    },
+    {
+      "id": "queue-history-scan-optimization",
+      "priority": 4,
+      "status": "ready",
+      "title": "Optimize GitHub queue historical receipt verification",
+      "source": "Local confirmation repeatedly races concurrent authority updates because exact historical receipt verification launches per-commit Git processes. Improve performance without weakening full-history, parent and ancestry checks.",
+      "dependsOn": [],
+      "scopes": [
+        "tools/RPF.BuildTools/AgentWorkRemoteGit.History.cs",
+        "tests/RPF.Sdk.Tests/AgentWorkLegacyHistory"
+      ],
+      "acceptanceCriteria": [
+        "Reduce historical verification overhead while preserving raw parent checks, exact receipts, ancestry, shallow and corrupted history rejection, bounded framing and complete process-exit validation.",
+        "Add meaningful TUnit regressions including merges, failures after a witness and process-count evidence, and verify locally on Windows and Linux net10.0 and net11.0 without GitHub Actions."
+      ],
+      "nextActions": "Claim these narrow history scopes before implementation; characterize per-candidate Git process counts, optimize bounded batch inspection and verify existing and new fail-closed cases without stale cross-command caches.",
+      "claim": null
     }
   ]
 }
