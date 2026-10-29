@@ -2,7 +2,6 @@
   "version": 1,
   "nextReady": [
     "github-central-task-locking",
-    "freezable-frozen-current-binding",
     "framework-language-api-metadata",
     "uielement-isvisible-parity"
   ],
@@ -77,6 +76,27 @@
           "tests/RPF.Presentation.Tests/DeferredResourceParity"
         ],
         "tokenHash": "F358EEA89EF39F3DCEA6DDC07186A6758EB3821D2937723499F31A705436AEF3"
+      },
+      "freezable-frozen-current-binding": {
+        "owner": "codex-freezable-20261029",
+        "expiresUtc": "2026-10-29T05:42:09.4080118\u002B00:00",
+        "scopes": [
+          "src/RPF.WindowsBase/Freezable.cs",
+          "src/RPF.WindowsBase/Freezable.GraphOperations.cs",
+          "src/RPF.WindowsBase/Freezable.DefaultValues.cs",
+          "tests/RPF.WindowsBase.Tests/FreezableFrozenCurrentBindingParity",
+          "tests/RPF.WindowsBase.Tests/FreezableTests.cs",
+          "docs/freezable.md",
+          "src/RPF.WindowsBase/DependencyObject.CloneValues.cs",
+          "src/RPF.WindowsBase/DependencyObject.LocalExpressions.cs",
+          "src/RPF.WindowsBase/DependencyObject.EffectiveEntries.cs",
+          "src/RPF.WindowsBase/DependencyObject.CurrentValues.cs",
+          "src/RPF.WindowsBase/DependencyObject.DeferredCurrentValues.cs",
+          "src/RPF.WindowsBase/DependencyObject.AcceptedStorage.cs",
+          "src/RPF.WindowsBase/DependencyObject.cs",
+          "tests/RPF.WindowsBase.Tests/FreezableAssignedFallbackTests.cs"
+        ],
+        "tokenHash": "D135CDA8A232DB47F00DC601B58ADDC1C32D6348E8937A2C5246529067530C5A"
       }
     },
     "completed": {
@@ -1890,6 +1910,13 @@
         "command": "release",
         "baseCommit": "43ed6acad1d0451658dc6e70f8827cb2cc284c36",
         "validUntilUtc": "2026-10-29T05:37:38.8629554\u002B00:00"
+      },
+      "903686da2c874c48bf1cb4ac6c56aacc": {
+        "id": "freezable-frozen-current-binding",
+        "owner": "codex-freezable-20261029",
+        "command": "claim",
+        "baseCommit": "b96b06d98a561f3d15da3977907b27843a78e41d",
+        "validUntilUtc": "2026-10-29T05:42:09.4080118\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -3038,7 +3065,7 @@
     {
       "id": "freezable-frozen-current-binding",
       "priority": 1,
-      "status": "ready",
+      "status": "in-progress",
       "title": "Match WPF frozen-copy behavior with bound current values",
       "source": "Partition of textblock-inline-formatting historical checkpoint 1f6edcab70739a61f400af266a899a705c0e2354; preserve its nextActions and prior evidence.",
       "dependsOn": [],
@@ -3062,7 +3089,26 @@
         "Characterize and match native WPF GetAsFrozen after OneWay binding and current values, including exceptions and retained source state.",
         "Verify scoped TUnit tests locally on Windows and Linux and record exact evidence; identify remaining parity gaps."
       ],
-      "claim": null,
+      "claim": {
+        "owner": "codex-freezable-20261029",
+        "expiresUtc": "2026-10-29T05:42:09.4080118\u002B00:00",
+        "scopes": [
+          "src/RPF.WindowsBase/Freezable.cs",
+          "src/RPF.WindowsBase/Freezable.GraphOperations.cs",
+          "src/RPF.WindowsBase/Freezable.DefaultValues.cs",
+          "tests/RPF.WindowsBase.Tests/FreezableFrozenCurrentBindingParity",
+          "tests/RPF.WindowsBase.Tests/FreezableTests.cs",
+          "docs/freezable.md",
+          "src/RPF.WindowsBase/DependencyObject.CloneValues.cs",
+          "src/RPF.WindowsBase/DependencyObject.LocalExpressions.cs",
+          "src/RPF.WindowsBase/DependencyObject.EffectiveEntries.cs",
+          "src/RPF.WindowsBase/DependencyObject.CurrentValues.cs",
+          "src/RPF.WindowsBase/DependencyObject.DeferredCurrentValues.cs",
+          "src/RPF.WindowsBase/DependencyObject.AcceptedStorage.cs",
+          "src/RPF.WindowsBase/DependencyObject.cs",
+          "tests/RPF.WindowsBase.Tests/FreezableAssignedFallbackTests.cs"
+        ]
+      },
       "lastCheckpoint": {
         "commit": "b11eaa43d0efdb006a86fba1984685fa6f77fa79",
         "summary": "Match native Freezable cursor reentry and independent child copies while retaining immutable snapshots",
