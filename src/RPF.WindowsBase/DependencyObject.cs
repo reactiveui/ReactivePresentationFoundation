@@ -704,6 +704,18 @@ public partial class DependencyObject : DispatcherObject
     protected virtual void SetCurrentValueCore(DependencyProperty dp, object value)
 #nullable restore annotations
     {
+        if (ReferenceEquals(value, DependencyProperty.UnsetValue))
+        {
+            VerifyAccess();
+            ArgumentNullException.ThrowIfNull(dp);
+            dp.EnsureWritable();
+            VerifyMutationAccess();
+
+            // The RPF clear hook also retires framework-owned binding storage.
+            ClearValueCore(dp);
+            return;
+        }
+
         ArgumentNullException.ThrowIfNull(dp);
         dp.EnsureWritable();
         VerifyMutationAccess();
