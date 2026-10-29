@@ -8040,6 +8040,28 @@
       ],
       "nextActions": "Claim and confirm before edits; compare WPF source and cover all six text formats and invalid inputs.",
       "claim": null
+    },
+    {
+      "id": "deferrable-content-dictionary-integration",
+      "priority": 2,
+      "status": "ready",
+      "title": "Connect deferrable content to the resource dictionary",
+      "source": "The WPF DeferrableContent converter must feed a real bounded BAML reader and ResourceDictionary.DeferrableContent consumer, preserving lazy key and value materialization.",
+      "dependsOn": [],
+      "scopes": [
+        "src/RPF.PresentationFramework/ResourceDictionary.DeferrableContent.cs",
+        "src/RPF.PresentationFramework/AssemblyInfo.DeferrableContent.cs",
+        "src/RPF.Baml/BamlDocumentReader.Deferred.cs",
+        "src/RPF.Baml/BamlDocumentReader.DeferrableContent.cs",
+        "src/RPF.Baml/BamlDocumentReader.cs",
+        "tests/RPF.Baml.Tests/DeferrableContentBridgeIntegration"
+      ],
+      "acceptanceCriteria": [
+        "Match the public WPF ResourceDictionary.DeferrableContent contract and connect the supplied bounded BAML stream, schema, root and object-writer factory to real lazy dictionary entries.",
+        "Verify compiled-resource fixtures, source and duplicate behavior, metadata and value laziness, root and writer context, and stream lifetime on Fedora with C# TUnit tests."
+      ],
+      "nextActions": "Claim before edits; coordinate with deferrable-content-bridge and deferred-resource-dictionary-parity; do not introduce a nonfunctional placeholder.",
+      "claim": null
     }
   ]
 }
