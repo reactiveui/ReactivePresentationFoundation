@@ -1,6 +1,7 @@
 {
   "version": 1,
   "nextReady": [
+    "trigger-collection-mutation-parity",
     "animation-timeline-identity-base-parity",
     "request-navigate-null-event-parity",
     "dispatcher-legacy-begininvoke-parity",
@@ -106,15 +107,6 @@
           "tests/RPF.Presentation.Tests/GridDefinitionCollectionGuardParity"
         ],
         "tokenHash": "3264753AFE7F1763C108D64E6376F0FD438C29A30716F0CF9CD8DCACDA163ACE"
-      },
-      "trigger-collection-mutation-parity": {
-        "owner": "codex-trigger-mutation-20261029",
-        "expiresUtc": "2026-10-29T19:00:59.5031997\u002B00:00",
-        "scopes": [
-          "src/RPF.PresentationFramework/TriggerCollection.cs",
-          "tests/RPF.Presentation.Tests/TriggerCollectionMutationParity"
-        ],
-        "tokenHash": "2010B8C4A0C5FF99E31B6DE593DBAADDABDDEBAE7826A3F50BD03021CF5EE4C4"
       },
       "routed-command-event-args-parity": {
         "owner": "codex-linux-command-args-20261029",
@@ -5131,6 +5123,13 @@
         "command": "checkpoint",
         "baseCommit": "474b10d37eb266937c7ffcca7f1d6dc3f39731cb",
         "validUntilUtc": "2026-10-29T19:00:59.5031997\u002B00:00"
+      },
+      "4cca38cc45b5480cb96d8d834a986c79": {
+        "id": "trigger-collection-mutation-parity",
+        "owner": "codex-trigger-mutation-20261029",
+        "command": "release",
+        "baseCommit": "4cef291879b1478af79772d969e1a35b7b0cb004",
+        "validUntilUtc": "2026-10-29T19:00:59.5031997\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -5311,7 +5310,7 @@
     {
       "id": "trigger-collection-mutation-parity",
       "priority": 1,
-      "status": "in-progress",
+      "status": "ready",
       "title": "Match WPF style trigger collection mutation and API shape",
       "source": "WPF style and template TriggerCollection instances are ownerless; mutation checks sealing, validates triggerBase and exposes an internal constructor and Localizability metadata.",
       "dependsOn": [],
@@ -5324,14 +5323,7 @@
         "Add C# tests for API shape, validation order, no-op removals, failed sealing and sequential foreign-thread mutations; run strict Linux builds and relevant tests."
       ],
       "nextActions": "Claim before editing; keep FrameworkElement-owned trigger hooks in the separate blocked follow-up.",
-      "claim": {
-        "owner": "codex-trigger-mutation-20261029",
-        "expiresUtc": "2026-10-29T19:00:59.5031997\u002B00:00",
-        "scopes": [
-          "src/RPF.PresentationFramework/TriggerCollection.cs",
-          "tests/RPF.Presentation.Tests/TriggerCollectionMutationParity"
-        ]
-      },
+      "claim": null,
       "lastCheckpoint": {
         "commit": "474b10d37eb266937c7ffcca7f1d6dc3f39731cb",
         "summary": "Match WPF TriggerCollection constructor and localization metadata and ownerless style/template mutation and validation behavior.",
