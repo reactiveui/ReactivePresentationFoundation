@@ -563,6 +563,14 @@
         "nextActions": "Add direct malformed/truncated and oversized commit batch framing regressions and verify additional corrupted-history edge cases. Resolve existing net11 SST2499 process-exit diagnostics and run the full AgentWork cohort under net11 without suppression. User requires Linux-only execution; task remains partial.",
         "recordedUtc": "2026-10-29T15:13:55.7279614\u002B00:00",
         "owner": "codex-linux-queue-history-20261029"
+      },
+      "builtin-validation-rule-metadata-parity": {
+        "commit": "af38997a5472404536d1a8ed96f03aca94eed0f1",
+        "summary": "Match WPF nullable-oblivious ExceptionValidationRule and NotifyDataErrorValidationRule Validate overrides while retaining rule defaults.",
+        "tests": "Linux Release net10.0 PresentationFramework source build: 0 warnings/errors; analyzer-equipped focused harness builds clean and 15/15 new built-in metadata/behavior and existing ValidationRule group cases pass. Compared type/method/return/parameter nullable attribute rows with official WPF 10.0.13 reference PE. Full Presentation.Tests project was not run due concurrent build resource limits; native WPF runtime not run. Tested on c3e591a383d36d829e94694e4ed8c313a407dbf0 plus owned changes; published on non-overlapping parent 3b8b23a1b4f3c0b1d9d05046fa4570af94cc6d9b.",
+        "nextActions": "Run full Linux Presentation.Tests build and relevant validation suite when capacity is available; execute native WPF comparison before closing validation.",
+        "recordedUtc": "2026-10-29T15:19:25.2605524\u002B00:00",
+        "owner": "codex-linux-rulemetadata-20261029"
       }
     },
     "operations": {
@@ -4989,6 +4997,13 @@
         "command": "claim",
         "baseCommit": "4dbc698a198fb3bd66205737446f73765e15edfd",
         "validUntilUtc": "2026-10-29T19:18:11.7830686\u002B00:00"
+      },
+      "aa3e860e97a54f7da3a5c3cdd96e0ee7": {
+        "id": "builtin-validation-rule-metadata-parity",
+        "owner": "codex-linux-rulemetadata-20261029",
+        "command": "checkpoint",
+        "baseCommit": "af38997a5472404536d1a8ed96f03aca94eed0f1",
+        "validUntilUtc": "2026-10-29T19:07:28.0953367\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -5089,6 +5104,14 @@
           "src/RPF.PresentationFramework/Controls/NotifyDataErrorValidationRule.cs",
           "tests/RPF.Presentation.Tests/BuiltinValidationRuleMetadataParity"
         ]
+      },
+      "lastCheckpoint": {
+        "commit": "af38997a5472404536d1a8ed96f03aca94eed0f1",
+        "summary": "Match WPF nullable-oblivious ExceptionValidationRule and NotifyDataErrorValidationRule Validate overrides while retaining rule defaults.",
+        "tests": "Linux Release net10.0 PresentationFramework source build: 0 warnings/errors; analyzer-equipped focused harness builds clean and 15/15 new built-in metadata/behavior and existing ValidationRule group cases pass. Compared type/method/return/parameter nullable attribute rows with official WPF 10.0.13 reference PE. Full Presentation.Tests project was not run due concurrent build resource limits; native WPF runtime not run. Tested on c3e591a383d36d829e94694e4ed8c313a407dbf0 plus owned changes; published on non-overlapping parent 3b8b23a1b4f3c0b1d9d05046fa4570af94cc6d9b.",
+        "nextActions": "Run full Linux Presentation.Tests build and relevant validation suite when capacity is available; execute native WPF comparison before closing validation.",
+        "recordedUtc": "2026-10-29T15:19:25.2605524\u002B00:00",
+        "owner": "codex-linux-rulemetadata-20261029"
       }
     },
     {
