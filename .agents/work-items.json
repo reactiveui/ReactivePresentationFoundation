@@ -1842,6 +1842,27 @@
         "completedUtc": "2026-10-29T01:18:59.9684131\u002B00:00",
         "owner": "codex-manual-ci-20261029"
       }
+    },
+    {
+      "id": "manual-only-ci-existing-branches",
+      "priority": 1,
+      "status": "ready",
+      "title": "Remove automatic GitHub Actions starts from existing non-main branches",
+      "source": "Explicit user authorization on 2026-10-29: update existing non-main branches to remove automatic Actions triggers; exception to the main-only commit rule for these branch updates.",
+      "dependsOn": [],
+      "scopes": [
+        ".github/workflows/BuildDeploy.yml",
+        ".github/workflows/SigningRuntime.yml",
+        ".github/workflows/managed-platform-tests.yml",
+        ".github/workflows/portable-sdk.yml",
+        ".github/workflows/bitmap-windows-capture.yml"
+      ],
+      "acceptanceCriteria": [
+        "Existing non-main branch workflows have no automatic event starts while preserving branch-specific behavior and histories.",
+        "Verify all branch workflow changes offline without running GitHub Actions.",
+        "Verify current branch refs and publish updates using expected-head compare-and-swap; record per-branch before and after SHA evidence."
+      ],
+      "claim": null
     }
   ]
 }
