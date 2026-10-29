@@ -352,6 +352,14 @@
         "nextActions": "Implement and source-verify parent UpdateSourceError and recovery through BindingGroup/internal update pipelines; characterize reentrant child-attachment timing, no-active one-way-to-source and DoNothing/invalid fallback behavior; coordinate child Inactive status with BindingExpression owner; validate native WPF and remaining composite parity.",
         "recordedUtc": "2026-10-29T12:31:06.8269547\u002B00:00",
         "owner": "codex-linux-priority-status-20261029"
+      },
+      "grid-definition-offset-parity": {
+        "commit": "bc63dc8c5a35f1052148e02fe6bacce2ba34a4a1",
+        "summary": "Add WPF grid definition Offset getters and retained arranged offsets",
+        "tests": "Linux Release net10.0 build zero warnings and errors; Grid cohort 33 passed including 5 new offset tests. Full presentation 9837 passed, 95 failed, 1 skipped; 94 prior failure identities remain, plus ConcurrentOwnerMetadataRetainsEveryDefault uses non-DependencyObject metadata targets rejected by WPF-correct a551436dc; separate test correction underway. Tests ran against 1e694b87 before disjoint EndInit, sealed-metadata and priority-binding updates. WPF source reviewed; native Windows execution unavailable under Linux-only instruction.",
+        "nextActions": "Compare WPF column-before-row SetFinalSize ordering with RPF row-before-column resolution under value/style callbacks, exceptions and reentrant track mutation; add tests and address snapshot fencing and layout failure publication. Validate WPF runtime behavior and broader Grid layout constraints. Keep task partial.",
+        "recordedUtc": "2026-10-29T12:32:40.1859101\u002B00:00",
+        "owner": "codex-linux-grid-offset-20261029"
       }
     },
     "operations": {
@@ -4057,6 +4065,13 @@
         "command": "release",
         "baseCommit": "3814ac53fa20015f2dd123df82c99cba54cafb6b",
         "validUntilUtc": "2026-10-29T16:15:12.7956236\u002B00:00"
+      },
+      "d0bc85125ece491fbf9976dd7b3756c3": {
+        "id": "grid-definition-offset-parity",
+        "owner": "codex-linux-grid-offset-20261029",
+        "command": "checkpoint",
+        "baseCommit": "bc63dc8c5a35f1052148e02fe6bacce2ba34a4a1",
+        "validUntilUtc": "2026-10-29T16:16:56.9609808\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -4134,6 +4149,14 @@
           "src/RPF.PresentationFramework/Grid.Layout.cs",
           "tests/RPF.Presentation.Tests/GridDefinitionOffsetParity"
         ]
+      },
+      "lastCheckpoint": {
+        "commit": "bc63dc8c5a35f1052148e02fe6bacce2ba34a4a1",
+        "summary": "Add WPF grid definition Offset getters and retained arranged offsets",
+        "tests": "Linux Release net10.0 build zero warnings and errors; Grid cohort 33 passed including 5 new offset tests. Full presentation 9837 passed, 95 failed, 1 skipped; 94 prior failure identities remain, plus ConcurrentOwnerMetadataRetainsEveryDefault uses non-DependencyObject metadata targets rejected by WPF-correct a551436dc; separate test correction underway. Tests ran against 1e694b87 before disjoint EndInit, sealed-metadata and priority-binding updates. WPF source reviewed; native Windows execution unavailable under Linux-only instruction.",
+        "nextActions": "Compare WPF column-before-row SetFinalSize ordering with RPF row-before-column resolution under value/style callbacks, exceptions and reentrant track mutation; add tests and address snapshot fencing and layout failure publication. Validate WPF runtime behavior and broader Grid layout constraints. Keep task partial.",
+        "recordedUtc": "2026-10-29T12:32:40.1859101\u002B00:00",
+        "owner": "codex-linux-grid-offset-20261029"
       }
     },
     {
