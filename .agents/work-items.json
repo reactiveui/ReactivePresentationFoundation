@@ -725,6 +725,14 @@
         "nextActions": "Characterize native writer state after getter failure or null, directive GetObject, polymorphic collection invoker and ambient lookup behavior with focused source-backed tests; verify broader WPF and Native AOT cohorts.",
         "recordedUtc": "2026-10-29T18:10:16.4061649\u002B00:00",
         "owner": "codex-writer-getobject-e4a3453af93b4660824da655ed71ad4d"
+      },
+      "xaml-getobject-failed-completion": {
+        "commit": "03413af6587f172ccdf6e9cb020f379efe40d332",
+        "summary": "Retrieved frames complete before ordinary construction, preserving a null frame after a getter failure.",
+        "tests": "Fedora 45 Release net10.0 and net11.0: GetObject declared-type and recovery cohorts 19 passed, full BAML 124 passed, template owner 12, collection 4, template content 5 and resource scope 5 passed per framework; zero failed or skipped. MTP inspected scoped coverage. Tested batch ends at 2505fb0c5ce221586bf7ccf76aaf0c04a56395ab. Native WPF runtime and Native AOT not run.",
+        "nextActions": "Characterize native duplicate parent-value checks and pending-add cases before claiming complete retrieved-frame completion parity; verify parent-constructor failure and broader native/AOT cohorts.",
+        "recordedUtc": "2026-10-29T18:41:32.9490442\u002B00:00",
+        "owner": "codex-getobject-completion-8bc7788fd0a74057bb42940eaaee8747"
       }
     },
     "operations": {
@@ -5725,6 +5733,13 @@
         "command": "claim",
         "baseCommit": "defbddfb69474c3b1ca47eb13a1eb298cffbf2a8",
         "validUntilUtc": "2026-10-29T22:17:11.3936606\u002B00:00"
+      },
+      "4e1f85722c1d4e9bb1686f1a162da04a": {
+        "id": "xaml-getobject-failed-completion",
+        "owner": "codex-getobject-completion-8bc7788fd0a74057bb42940eaaee8747",
+        "command": "checkpoint",
+        "baseCommit": "2505fb0c5ce221586bf7ccf76aaf0c04a56395ab",
+        "validUntilUtc": "2026-10-29T22:15:42.6758920\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -9032,6 +9047,14 @@
         "scopes": [
           "src/RPF.System.Xaml/XamlObjectWriter.Completion.cs"
         ]
+      },
+      "lastCheckpoint": {
+        "commit": "03413af6587f172ccdf6e9cb020f379efe40d332",
+        "summary": "Retrieved frames complete before ordinary construction, preserving a null frame after a getter failure.",
+        "tests": "Fedora 45 Release net10.0 and net11.0: GetObject declared-type and recovery cohorts 19 passed, full BAML 124 passed, template owner 12, collection 4, template content 5 and resource scope 5 passed per framework; zero failed or skipped. MTP inspected scoped coverage. Tested batch ends at 2505fb0c5ce221586bf7ccf76aaf0c04a56395ab. Native WPF runtime and Native AOT not run.",
+        "nextActions": "Characterize native duplicate parent-value checks and pending-add cases before claiming complete retrieved-frame completion parity; verify parent-constructor failure and broader native/AOT cohorts.",
+        "recordedUtc": "2026-10-29T18:41:32.9490442\u002B00:00",
+        "owner": "codex-getobject-completion-8bc7788fd0a74057bb42940eaaee8747"
       }
     }
   ]
