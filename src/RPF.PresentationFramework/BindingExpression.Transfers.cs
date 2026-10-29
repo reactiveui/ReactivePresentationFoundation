@@ -52,12 +52,19 @@ public sealed partial class BindingExpression
     /// <param name="value">The converted proposed value.</param>
     private void RecordProposedValueStatus(object? value)
     {
-        if (IsDetached || !ReferenceEquals(value, DependencyProperty.UnsetValue))
+        if (IsDetached)
         {
             return;
         }
 
-        _transferStatus = BindingStatus.UpdateSourceError;
+        if (ReferenceEquals(value, DependencyProperty.UnsetValue))
+        {
+            _transferStatus = BindingStatus.UpdateSourceError;
+        }
+        else if (ReferenceEquals(value, Binding.DoNothing))
+        {
+            _isDirty = false;
+        }
     }
 
     /// <summary>Attempts the setter call and completes WPF's source-update lifetime.</summary>

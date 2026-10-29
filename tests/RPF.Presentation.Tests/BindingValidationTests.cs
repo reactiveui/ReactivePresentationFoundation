@@ -502,7 +502,7 @@ public sealed partial class BindingValidationTests
         expression.UpdateSource();
 
         await Assert.That(expression.ValidationError).IsNull();
-        await Assert.That(expression.IsDirty).IsTrue();
+        await Assert.That(expression.IsDirty).IsFalse();
         await Assert.That(source.Value).IsEqualTo(InitialValue);
         await Assert.That(target.Text).IsEqualTo(AcceptedValue);
     }
