@@ -2,6 +2,7 @@
   "version": 1,
   "nextReady": [
     "github-central-task-locking",
+    "binding-expression-status-api",
     "binding-source-transfer-dirty-phases",
     "freezable-frozen-current-binding",
     "drag-event-undefined-flags-debug-tests"
@@ -2088,6 +2089,26 @@
         "completedUtc": "2026-10-25T21:55:38.7697793\u002B00:00",
         "owner": "codex-docs-20261025"
       },
+      "claim": null
+    },
+    {
+      "id": "binding-expression-status-api",
+      "priority": 1,
+      "status": "ready",
+      "title": "Match WPF binding expression status API",
+      "source": "Native WPF reflection and lifecycle probe 2026-10-29; user requires exact WPF API parity.",
+      "dependsOn": [],
+      "scopes": [
+        "src/RPF.PresentationFramework/BindingExpressionBase.cs",
+        "src/RPF.PresentationFramework/BindingExpression.cs",
+        "src/RPF.PresentationFramework/BindingExpression.Transfers.cs",
+        "src/RPF.PresentationFramework/BindingValueObserver.cs",
+        "tests/RPF.Presentation.Tests/BindingExpressionStatusContractTests.cs"
+      ],
+      "acceptanceCriteria": [
+        "Expose the exact WPF BindingExpressionBase.Status API and match native ordinary binding status transitions with explicit coverage for any remaining expression types.",
+        "Verify native WPF and scoped TUnit behavior locally on Windows and Linux; record precise evidence and remaining parity gaps."
+      ],
       "claim": null
     },
     {
