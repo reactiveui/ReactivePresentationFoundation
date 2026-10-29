@@ -28,14 +28,22 @@
     "relative-source-initialization-parity",
     "deferred-resource-dictionary-parity",
     "deferrable-content-bridge",
+    "xaml-construction-reentrancy-parity",
+    "xaml-writer-root-context",
+    "xaml-connection-id-parity",
+    "xaml-root-connection-parity",
+    "xaml-member-error-state",
     "xaml-event-root-parity",
     "wpf-deferred-loader-state",
+    "xaml-connection-state",
     "priority-binding-status-parity",
     "keyboard-focused-readonly-parity",
     "xaml-supplied-base-uri-tests",
     "contentelement-enabled-core-phase",
     "enabled-parent-descendant-propagation",
     "deferrable-content-dictionary-integration",
+    "xaml-getobject-declared-type",
+    "xaml-getobject-failed-completion",
     "textblock-content-host-parity",
     "textblock-inline-formatting",
     "queue-history-scan-optimization"
@@ -90,24 +98,6 @@
           "tests/RPF.Presentation.Tests/TextBlockInlineFormattingEmptyRunParityTests"
         ],
         "tokenHash": "0B64A38710F3D9F220FDF304097D81A623D032CD9FDD8ED8A339D1BCA78495E1"
-      },
-      "xaml-name-scope-completion-clear": {
-        "owner": "codex-namescope-completion-reconciled-403bf92f877b49ec9d47ed9e2a4b5e09",
-        "expiresUtc": "2026-10-30T01:39:22.5842119\u002B00:00",
-        "scopes": [
-          "src/RPF.System.Xaml/XamlObjectWriter.cs",
-          "src/RPF.System.Xaml/XamlObjectWriter.Hooks.cs",
-          "src/RPF.System.Xaml/XamlObjectWriter.Names.cs",
-          "src/RPF.System.Xaml/XamlObjectWriter.ServiceNames.cs",
-          "src/RPF.System.Xaml/XamlObjectWriter.Services.cs",
-          "src/RPF.System.Xaml/XamlObjectWriter.Completion.cs",
-          "src/RPF.System.Xaml/XamlObjectWriter.Frames.cs",
-          "src/RPF.System.Xaml/XamlObjectWriter.SavedContext.cs",
-          "src/RPF.System.Xaml/XamlObjectWriter.Directives.cs",
-          "src/RPF.System.Xaml/XamlObjectWriter.Nodes.cs",
-          "tests/RPF.Presentation.Tests/XamlNameScopeCompletionParity"
-        ],
-        "tokenHash": "8AB285BCFBA54BF73316B5F6FDBF7FC1FA0334CE5C82560026F26F5A35C0E4CB"
       }
     },
     "completed": {
@@ -355,6 +345,13 @@
         "tests": "Fedora 45 Release net10.0 and net11.0: root-cache focused TUnit cohort 5 passed; full RPF.Baml.Tests 124 passed; GetObject cohort 38, root connection 11, event root 6 and connection ID 18 passed per framework, zero failures or skips. Strict analyzer-equipped builds passed; MTP inspected scoped coverage. Native Windows WPF runtime and Native AOT were not run. Separate construction reentrancy gap remains: a constructor or factory that clears or changes the writer must assign its result to the current frame and coordinate member and completion callbacks; current RPF still retains the prior frame. Do not infer full WPF parity.",
         "completedUtc": "2026-10-29T19:31:46.8574614\u002B00:00",
         "owner": "codex-root-cache-reconciled-06baa207fcca4087821df9fed3169278"
+      },
+      "xaml-name-scope-completion-clear": {
+        "commit": "01614c34c544aa7008800f020fafa0f3588bef5b",
+        "summary": "Match WPF name scope completion subscriber ordering and removal, captured scope identity across Clear, completed resolver behavior, external scope adapter validation, and disposal completion suppression. Scoped acceptance criteria completed; nested per-frame scopes and retained name-fixup graphs remain separate work.",
+        "tests": "Fedora 45 Release net10.0 and net11.0 strict analyzer builds passed; 405 XAML tests including 23 new namescope cases, 124 BAML tests, and 115 template tests passed per framework with zero failures or skips. MTP inspected namescope coverage. Native Windows WPF and Native AOT execution were not performed.",
+        "completedUtc": "2026-10-29T22:03:22.4313495\u002B00:00",
+        "owner": "codex-namescope-completion-reconciled-403bf92f877b49ec9d47ed9e2a4b5e09"
       }
     },
     "checkpoints": {
@@ -5866,6 +5863,13 @@
         "command": "claim",
         "baseCommit": "f23287afdb339ec86827644f8493c15dc3436b5a",
         "validUntilUtc": "2026-10-30T01:39:22.5842119\u002B00:00"
+      },
+      "e5a86b1458f944fc88bbc84639b45a91": {
+        "id": "xaml-name-scope-completion-clear",
+        "owner": "codex-namescope-completion-reconciled-403bf92f877b49ec9d47ed9e2a4b5e09",
+        "command": "complete",
+        "baseCommit": "01614c34c544aa7008800f020fafa0f3588bef5b",
+        "validUntilUtc": "2026-10-30T01:39:22.5842119\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -8530,7 +8534,7 @@
     {
       "id": "xaml-name-scope-completion-clear",
       "priority": 2,
-      "status": "in-progress",
+      "status": "complete",
       "title": "Match XAML name-scope completion across writer Clear",
       "source": "WPF retains completion subscribers and captures their name-scope dictionary references; each completion supplies a completed resolver for the captured scopes.",
       "dependsOn": [],
@@ -8552,22 +8556,13 @@
         "Verify C# TUnit cases for retained and mutated scopes, resolver methods, enumeration, subscriptions, failure and disposal behavior, plus related writer and BAML regressions on Fedora net10.0 and net11.0."
       ],
       "nextActions": "Claim before edits; compare ObjectWriterContext subscriber stack snapshots and StackWalkNameResolver with RPF, retain scope identities rather than copying name values, and distinguish external shared scope. Preserve the construction reentrancy and root-cache handoffs. Record nested per-frame scopes, name-fixup graph, native Windows WPF execution and Native AOT as unverified unless actually covered.",
-      "claim": {
-        "owner": "codex-namescope-completion-reconciled-403bf92f877b49ec9d47ed9e2a4b5e09",
-        "expiresUtc": "2026-10-30T01:39:22.5842119\u002B00:00",
-        "scopes": [
-          "src/RPF.System.Xaml/XamlObjectWriter.cs",
-          "src/RPF.System.Xaml/XamlObjectWriter.Hooks.cs",
-          "src/RPF.System.Xaml/XamlObjectWriter.Names.cs",
-          "src/RPF.System.Xaml/XamlObjectWriter.ServiceNames.cs",
-          "src/RPF.System.Xaml/XamlObjectWriter.Services.cs",
-          "src/RPF.System.Xaml/XamlObjectWriter.Completion.cs",
-          "src/RPF.System.Xaml/XamlObjectWriter.Frames.cs",
-          "src/RPF.System.Xaml/XamlObjectWriter.SavedContext.cs",
-          "src/RPF.System.Xaml/XamlObjectWriter.Directives.cs",
-          "src/RPF.System.Xaml/XamlObjectWriter.Nodes.cs",
-          "tests/RPF.Presentation.Tests/XamlNameScopeCompletionParity"
-        ]
+      "claim": null,
+      "completion": {
+        "commit": "01614c34c544aa7008800f020fafa0f3588bef5b",
+        "summary": "Match WPF name scope completion subscriber ordering and removal, captured scope identity across Clear, completed resolver behavior, external scope adapter validation, and disposal completion suppression. Scoped acceptance criteria completed; nested per-frame scopes and retained name-fixup graphs remain separate work.",
+        "tests": "Fedora 45 Release net10.0 and net11.0 strict analyzer builds passed; 405 XAML tests including 23 new namescope cases, 124 BAML tests, and 115 template tests passed per framework with zero failures or skips. MTP inspected namescope coverage. Native Windows WPF and Native AOT execution were not performed.",
+        "completedUtc": "2026-10-29T22:03:22.4313495\u002B00:00",
+        "owner": "codex-namescope-completion-reconciled-403bf92f877b49ec9d47ed9e2a4b5e09"
       }
     },
     {
