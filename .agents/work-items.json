@@ -7,11 +7,7 @@
     "grid-definition-offset-parity",
     "dependency-property-metadata-validation-parity",
     "binding-expression-status-api",
-    "binding-source-transfer-dirty-phases",
-    "freezable-frozen-current-binding",
-    "framework-language-api-metadata",
     "textblock-inline-parent-publication",
-    "dependency-property-recovery-publication",
     "uielement-isvisible-parity",
     "xml-namespace-mapping-clear-parity",
     "relative-source-initialization-parity",
@@ -27,7 +23,6 @@
     "keyboard-focused-readonly-parity",
     "xaml-supplied-base-uri-tests",
     "contentelement-enabled-core-phase",
-    "framework-coercion-enabled-authority",
     "textblock-inline-formatting"
   ],
   "coordination": {
@@ -184,6 +179,22 @@
           "tests/RPF.WindowsBase.Tests/GroupDescriptionEmptySortParity"
         ],
         "tokenHash": "36A11F9B77D553816820C05D094E329CB053103D7D1B8639AA6321E6168BD6AD"
+      },
+      "framework-coercion-enabled-authority": {
+        "owner": "codex-framework-authority-20261029-a966982300d3",
+        "expiresUtc": "2026-10-29T18:59:36.0765842\u002B00:00",
+        "scopes": [
+          "src/RPF.WindowsBase/DependencyObject.FrameworkCoercion.cs",
+          "src/RPF.WindowsBase/DependencyObject.AcceptedStorage.cs",
+          "src/RPF.WindowsBase/DependencyObject.EffectiveEntries.cs",
+          "src/RPF.WindowsBase/DependencyObject.Publications.cs",
+          "src/RPF.WindowsBase/DependencyProperty.NameRegistry.cs",
+          "src/RPF.PresentationFramework/FrameworkElement.cs",
+          "src/RPF.PresentationFramework/FrameworkElement.StyleApplication.cs",
+          "src/RPF.PresentationFramework/FrameworkContentElement.Style.cs",
+          "tests/RPF.WindowsBase.Tests/FrameworkCoercionAuthorityTests"
+        ],
+        "tokenHash": "D4D52B9D1C54E47C6CFFC50529AD36A22967D005A1AC409EFB43F0AC81FB3D5B"
       }
     },
     "completed": {
@@ -4899,6 +4910,13 @@
         "command": "claim",
         "baseCommit": "4903d0eca3187bc9b51a25f11f5f530c393013ad",
         "validUntilUtc": "2026-10-29T18:57:56.6750738\u002B00:00"
+      },
+      "43522c19ff3f4756876f3d58b3568f7a": {
+        "id": "framework-coercion-enabled-authority",
+        "owner": "codex-framework-authority-20261029-a966982300d3",
+        "command": "claim",
+        "baseCommit": "d568a7ddb306cf85f55b747dff7242a501de2453",
+        "validUntilUtc": "2026-10-29T18:59:36.0765842\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -4962,7 +4980,8 @@
         "Match public constructor visibility and Localizability metadata and ownerless style/template mutation, null and sealed validation, while preserving RPF resource invalidation.",
         "Add C# tests for API shape, validation order, no-op removals, failed sealing and sequential foreign-thread mutations; run strict Linux builds and relevant tests."
       ],
-      "nextActions": "Claim before editing; keep FrameworkElement-owned trigger hooks in the separate blocked follow-up."
+      "nextActions": "Claim before editing; keep FrameworkElement-owned trigger hooks in the separate blocked follow-up.",
+      "claim": null
     },
     {
       "id": "frameworkelement-owned-triggers-parity",
@@ -4983,7 +5002,8 @@
         "Audit WPF FrameworkElement trigger API, owner initialization, event hookup, replacement/removal and inheritance-context behavior; reconcile dependencies and revise scopes before unblocking.",
         "Implement and test the resulting cohesive parity task after confirming a disjoint live claim."
       ],
-      "nextActions": "Perform source and dependency review before unblocking; do not treat the style/template mutation task as implementing owner-backed hooks."
+      "nextActions": "Perform source and dependency review before unblocking; do not treat the style/template mutation task as implementing owner-backed hooks.",
+      "claim": null
     },
     {
       "id": "group-description-empty-sort-parity",
@@ -7522,7 +7542,7 @@
     {
       "id": "framework-coercion-enabled-authority",
       "priority": 2,
-      "status": "ready",
+      "status": "in-progress",
       "title": "Integrate narrowly fenced framework coercion authority",
       "source": "Review and adapt published historical commit e35d2e4e88bf7b764ae844fc9ba57cc89d04ffe1 from CP_dependency_property_helpers_20261026 against current main. Historical receipts, source snapshots and AOT probes are source references, not current-main acceptance evidence. Preserve all existing dependency-property recovery, FrameworkElement language and broader IsEnabled handoffs.",
       "dependsOn": [
@@ -7547,7 +7567,21 @@
         "Record parent and descendant IsEnabled propagation, ContentElement and UIElement3D integration, input and automation invalidation, native Windows WPF runtime comparison, trimming and native AOT as broader pending work. Completion of this narrow authority phase must not claim full IsEnabled, WPF or native AOT support."
       ],
       "nextActions": "Claim and confirm these exact narrow scopes before implementation. Coordinate DependencyObject.Publications.cs with dependency-property-recovery-publication and FrameworkElement.cs with framework-language-api-metadata using normal live claim conflict checks; preserve all existing claims, checkpoints, completion receipts and nextActions. Re-review historical e35d2e4e88bf7b764ae844fc9ba57cc89d04ffe1 and current main, adapt explicit nonambient authority plus admission/continuation and current-source preservation, and retain FE/FCE style values without spurious clearing. Add focused C# TUnit tests and run strict Linux net10.0/net11.0 checks. Leave parent/descendant propagation, ContentElement/3D, input/automation, native Windows WPF, trimming and native AOT validation explicitly pending; historical probes do not establish current acceptance.",
-      "claim": null
+      "claim": {
+        "owner": "codex-framework-authority-20261029-a966982300d3",
+        "expiresUtc": "2026-10-29T18:59:36.0765842\u002B00:00",
+        "scopes": [
+          "src/RPF.WindowsBase/DependencyObject.FrameworkCoercion.cs",
+          "src/RPF.WindowsBase/DependencyObject.AcceptedStorage.cs",
+          "src/RPF.WindowsBase/DependencyObject.EffectiveEntries.cs",
+          "src/RPF.WindowsBase/DependencyObject.Publications.cs",
+          "src/RPF.WindowsBase/DependencyProperty.NameRegistry.cs",
+          "src/RPF.PresentationFramework/FrameworkElement.cs",
+          "src/RPF.PresentationFramework/FrameworkElement.StyleApplication.cs",
+          "src/RPF.PresentationFramework/FrameworkContentElement.Style.cs",
+          "tests/RPF.WindowsBase.Tests/FrameworkCoercionAuthorityTests"
+        ]
+      }
     }
   ]
 }
