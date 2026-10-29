@@ -15,12 +15,16 @@ public partial class FrameworkElement : RPF.Presentation.IFocusVisualProvider
     /// <summary>The sealed marker that requests lookup through <see cref="SystemParameters.FocusVisualStyleKey"/>.</summary>
     private static readonly Style DefaultFocusVisualStyle = CreateDefaultFocusVisualStyle();
 
-    /// <summary>Initializes the focus-visual property after its default marker has been sealed.</summary>
-    static FrameworkElement() => FocusVisualStyleProperty = DependencyProperty.Register(
-        nameof(FocusVisualStyle),
-        typeof(Style),
-        typeof(FrameworkElement),
-        new FrameworkPropertyMetadata(DefaultFocusVisualStyle, static (owner, _) => ((FrameworkElement)owner).InvalidateVisual()));
+    /// <summary>Initializes framework metadata and the focus-visual property.</summary>
+    static FrameworkElement()
+    {
+        AllowDropProperty.OverrideMetadata(typeof(FrameworkElement), new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.Inherits));
+        FocusVisualStyleProperty = DependencyProperty.Register(
+            nameof(FocusVisualStyle),
+            typeof(Style),
+            typeof(FrameworkElement),
+            new FrameworkPropertyMetadata(DefaultFocusVisualStyle, static (owner, _) => ((FrameworkElement)owner).InvalidateVisual()));
+    }
 
     /// <summary>Gets or sets the style used by a separate keyboard focus cue.</summary>
 #nullable disable annotations

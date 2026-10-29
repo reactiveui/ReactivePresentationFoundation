@@ -87,26 +87,87 @@ public sealed class UIElementIsVisibleParityAllowDropTests
         await Assert.That(clearedLocal).IsSameReferenceAs(DependencyProperty.UnsetValue);
     }
 
-    /// <summary>AllowDrop is local to each element rather than an inherited parent value.</summary>
+    /// <summary>Framework metadata enables inheritance while the UIElement owner retains its original metadata.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    public async Task ParentValueDoesNotFlowToChild()
+    public async Task FrameworkElementMetadataEnablesInheritance()
+    {
+        _ = new FrameworkElement();
+        _ = new Border();
+        var dependencyProperty = UIElement.AllowDropProperty;
+        var ownerMetadata = dependencyProperty.GetMetadata(typeof(UIElement));
+        var frameworkMetadata = dependencyProperty.GetMetadata(typeof(FrameworkElement));
+        var borderMetadata = dependencyProperty.GetMetadata(typeof(Border));
+
+        await Assert.That(ownerMetadata.GetType()).IsEqualTo(typeof(System.Windows.PropertyMetadata));
+        await Assert.That((bool)ownerMetadata.DefaultValue!).IsFalse();
+        await Assert.That(frameworkMetadata.GetType()).IsEqualTo(typeof(FrameworkPropertyMetadata));
+        await Assert.That(((FrameworkPropertyMetadata)frameworkMetadata).Inherits).IsTrue();
+        await Assert.That((bool)frameworkMetadata.DefaultValue!).IsFalse();
+        await Assert.That(frameworkMetadata.PropertyChangedCallback).IsNull();
+        await Assert.That(frameworkMetadata.CoerceValueCallback).IsNull();
+        await Assert.That(borderMetadata.GetType()).IsEqualTo(typeof(FrameworkPropertyMetadata));
+        await Assert.That(((FrameworkPropertyMetadata)borderMetadata).Inherits).IsTrue();
+    }
+
+    /// <summary>Framework descendants inherit and restore the current value across local overrides and reparenting.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task FrameworkChildInheritsUpdatesOverridesAndReparents()
     {
         var child = new Border();
         var parent = new Border { Child = child, AllowDrop = true };
         var initialChild = child.AllowDrop;
         var initialChildLocal = child.ReadLocalValue(UIElement.AllowDropProperty);
-        child.AllowDrop = true;
         parent.AllowDrop = false;
-        var parentValue = parent.AllowDrop;
-        var childValue = child.AllowDrop;
+        var updated = child.AllowDrop;
+        child.AllowDrop = true;
+        parent.AllowDrop = true;
+        parent.AllowDrop = false;
+        var overridden = child.AllowDrop;
         var childLocal = (bool)child.ReadLocalValue(UIElement.AllowDropProperty);
+        child.ClearValue(UIElement.AllowDropProperty);
+        var afterClear = child.AllowDrop;
+        var clearedLocal = child.ReadLocalValue(UIElement.AllowDropProperty);
+        parent.AllowDrop = true;
+        var restored = child.AllowDrop;
+        parent.Child = null;
+        var detached = child.AllowDrop;
+        var replacement = new Border { Child = child, AllowDrop = true };
+        var reparented = child.AllowDrop;
+        replacement.AllowDrop = false;
+        var reparentedUpdated = child.AllowDrop;
 
-        await Assert.That(initialChild).IsFalse();
+        await Assert.That(initialChild).IsTrue();
         await Assert.That(initialChildLocal).IsSameReferenceAs(DependencyProperty.UnsetValue);
-        await Assert.That(parentValue).IsFalse();
-        await Assert.That(childValue).IsTrue();
+        await Assert.That(updated).IsFalse();
+        await Assert.That(overridden).IsTrue();
         await Assert.That(childLocal).IsTrue();
+        await Assert.That(afterClear).IsFalse();
+        await Assert.That(clearedLocal).IsSameReferenceAs(DependencyProperty.UnsetValue);
+        await Assert.That(restored).IsTrue();
+        await Assert.That(detached).IsFalse();
+        await Assert.That(reparented).IsTrue();
+        await Assert.That(reparentedUpdated).IsFalse();
+    }
+
+    /// <summary>Plain UIElements retain non-inheriting owner metadata.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task PlainUIElementDoesNotInheritAllowDrop()
+    {
+        var parent = new VisualParent { AllowDrop = true };
+        var child = new UIElement();
+        parent.Add(child);
+        var initial = child.AllowDrop;
+        var local = child.ReadLocalValue(UIElement.AllowDropProperty);
+        parent.AllowDrop = false;
+        parent.AllowDrop = true;
+        var afterChanges = child.AllowDrop;
+
+        await Assert.That(initial).IsFalse();
+        await Assert.That(local).IsSameReferenceAs(DependencyProperty.UnsetValue);
+        await Assert.That(afterChanges).IsFalse();
     }
 
     /// <summary>CLR access retains dependency-object dispatcher affinity.</summary>
@@ -152,4 +213,12 @@ public sealed class UIElementIsVisibleParityAllowDropTests
 
     /// <summary>Uses inherited owner metadata without overriding the property.</summary>
     private sealed class DerivedElement : UIElement;
+
+    /// <summary>Exposes visual attachment without introducing framework metadata.</summary>
+    private sealed class VisualParent : UIElement
+    {
+        /// <summary>Attaches a child visual.</summary>
+        /// <param name="child">The visual child.</param>
+        internal void Add(UIElement child) => AddVisualChild(child);
+    }
 }
