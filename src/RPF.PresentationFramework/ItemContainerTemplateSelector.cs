@@ -3,6 +3,8 @@
 // See the LICENSE file in the project root for full license information.
 namespace System.Windows.Controls;
 
+#nullable disable annotations
+
 /// <summary>Chooses the data template used to present the container of an item.</summary>
 [System.Diagnostics.CodeAnalysis.SuppressMessage("Style", "SST1496", Justification = "The class matches the WPF ItemContainerTemplateSelector surface.")]
 public abstract class ItemContainerTemplateSelector
@@ -17,5 +19,5 @@ public abstract class ItemContainerTemplateSelector
     /// <param name="item">The item.</param>
     /// <param name="parentItemsControl">The items control that owns the container.</param>
     /// <returns>The selected template, or null to use the default.</returns>
-    public virtual DataTemplate? SelectTemplate(object item, ItemsControl parentItemsControl) => null;
+    public virtual DataTemplate SelectTemplate(object item, ItemsControl parentItemsControl) => null;
 }

@@ -4,6 +4,8 @@
 
 namespace System.Windows.Controls;
 
+#nullable disable annotations
+
 /// <summary>Selects a style for a data item and its generated container.</summary>
 public class StyleSelector
 {
@@ -11,5 +13,5 @@ public class StyleSelector
     /// <param name="item">The data represented by the container.</param>
     /// <param name="container">The generated presentation container.</param>
     /// <returns>The selected style, or null for the default presentation.</returns>
-    public virtual Style? SelectStyle(object? item, DependencyObject container) => null;
+    public virtual Style SelectStyle(object item, DependencyObject container) => null;
 }
