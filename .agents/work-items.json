@@ -1,7 +1,8 @@
 {
   "version": 1,
   "nextReady": [
-    "github-central-task-locking"
+    "github-central-task-locking",
+    "textblock-inline-parent-publication"
   ],
   "coordination": {
     "version": 1,
@@ -20,16 +21,6 @@
           "tests/RPF.Presentation.Tests/TextBlockInlineFormatting"
         ],
         "tokenHash": "18513E9D6933D4ECC36436B0CE920B5158AA6BDE7BA76E09663F03695D7917D0"
-      },
-      "textblock-inline-parent-publication": {
-        "owner": "codex-inline-parent-resume-20261029",
-        "expiresUtc": "2026-10-29T07:56:28.3557997\u002B00:00",
-        "scopes": [
-          "src/RPF.PresentationFramework/Documents/TextElementCollection.cs",
-          "tests/RPF.Presentation.Tests/TextBlockInlineParentPublicationParity",
-          "src/RPF.PresentationFramework/Documents/TextElement.cs"
-        ],
-        "tokenHash": "7FCBCCA6A1AB2B8614E2C33A84B3F30DF4A83B02360C01E0DB3EF4687E5A5C75"
       },
       "dependency-property-recovery-publication": {
         "owner": "codex-linux-dp-unset-20261029",
@@ -3139,6 +3130,13 @@
         "command": "checkpoint",
         "baseCommit": "a9ded406aa331e2ef17c2b47431bd424521cb254",
         "validUntilUtc": "2026-10-29T08:06:17.7049014\u002B00:00"
+      },
+      "1d150d212a2141bfaf6b2bb9f5c1d959": {
+        "id": "textblock-inline-parent-publication",
+        "owner": "codex-inline-parent-resume-20261029",
+        "command": "release",
+        "baseCommit": "c18734a4bc7bb17b64a3701666d5ed2f9b638b0d",
+        "validUntilUtc": "2026-10-29T07:56:28.3557997\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -4407,7 +4405,7 @@
     {
       "id": "textblock-inline-parent-publication",
       "priority": 1,
-      "status": "in-progress",
+      "status": "ready",
       "title": "Match WPF inline insertion parent publication",
       "source": "Native TextBlock empty-run reentry characterization 2026-10-28",
       "dependsOn": [],
@@ -4420,15 +4418,7 @@
         "Characterize and match native WPF physical insertion and logical-parent publication order for plain TextBlock Run and Span additions, including callbacks, failure state and reentry.",
         "Verify focused and affected TUnit suites on local Windows and Linux, preserve existing semantics and record evidence and remaining limits."
       ],
-      "claim": {
-        "owner": "codex-inline-parent-resume-20261029",
-        "expiresUtc": "2026-10-29T07:56:28.3557997\u002B00:00",
-        "scopes": [
-          "src/RPF.PresentationFramework/Documents/TextElementCollection.cs",
-          "tests/RPF.Presentation.Tests/TextBlockInlineParentPublicationParity",
-          "src/RPF.PresentationFramework/Documents/TextElement.cs"
-        ]
-      }
+      "claim": null
     },
     {
       "id": "dependency-property-recovery-publication",
