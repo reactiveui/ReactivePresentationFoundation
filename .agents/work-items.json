@@ -6681,7 +6681,8 @@
         "src/RPF.PresentationFramework/Slider.cs",
         "src/RPF.PresentationFramework/ProgressBar.cs",
         "src/RPF.PresentationFramework/ToolTip.cs",
-        "tests/RPF.Presentation.Tests/ControlMetadataSubtypeParity"
+        "tests/RPF.Presentation.Tests/ControlMetadataSubtypeParity",
+        "tests/RPF.Presentation.Tests/StyleSealingTests.cs"
       ],
       "acceptanceCriteria": [
         "Match WPF metadata lookup and override argument validation, base fallback and observable validation ordering without forcing owner static constructors.",
