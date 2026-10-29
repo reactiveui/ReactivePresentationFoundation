@@ -298,11 +298,11 @@
         "owner": "codex-cpm-sdk-a8b83d262a2943eeb0f4486f5f63e435"
       },
       "central-package-management-consolidation": {
-        "commit": "6d755a6dc52b03a73d525111372a0a028174194b",
-        "summary": "Consolidated root versions; removed all nested package props and migrated plugin, sample, validation and documentation fixtures.",
-        "tests": "Windows and Ubuntu rc3: designer host build zero warnings/errors, migrated Stylus TUnit 21/21 each; SDK central TUnit 9/9 on Windows net10/net11 and Linux net10; three generator builds and stale-feed guards passed on both OS; root props inventory exactly one. Historical fixture receipts preserved as inert snapshots.",
-        "nextActions": "Finish clean Linux package feed; verify representative migrated consumer with matching feed and retest relevant changes after upstream UIElement commit; inspect remaining documentation fixtures, then complete.",
-        "recordedUtc": "2026-10-29T10:02:20.4907449\u002B00:00",
+        "commit": "139449657a6011ec1634ae31fd83456a8ec0f928",
+        "summary": "Added all remaining produced first-party package IDs to the central cohort after the main migration.",
+        "tests": "Windows rc3 TUnit packaged-identity catalog test 1/1, paired SDK tests 9/9; actual packaged SDK and manipulation consumer restored built and ran on Windows and Ubuntu. Earlier host builds and validation tests passed on both OS.",
+        "nextActions": "Finish full clean Linux pack and Linux catalog regression against final central table; then complete.",
+        "recordedUtc": "2026-10-29T10:10:41.9553843\u002B00:00",
         "owner": "codex-cpm-dcfb91bf9b944bd0b478f66acb5b2bff"
       }
     },
@@ -3624,6 +3624,13 @@
         "command": "renew",
         "baseCommit": "82774eda6116b61615fae79dac0a5e90aba4dd89",
         "validUntilUtc": "2026-10-29T13:59:30.1601869\u002B00:00"
+      },
+      "bb87cd3e2db04f648460e875370ee722": {
+        "id": "central-package-management-consolidation",
+        "owner": "codex-cpm-dcfb91bf9b944bd0b478f66acb5b2bff",
+        "command": "checkpoint",
+        "baseCommit": "24dce9db6666fe6c0f370a64b56239d5d4e0c32d",
+        "validUntilUtc": "2026-10-29T14:09:41.8241631\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -3741,11 +3748,11 @@
         ]
       },
       "lastCheckpoint": {
-        "commit": "6d755a6dc52b03a73d525111372a0a028174194b",
-        "summary": "Consolidated root versions; removed all nested package props and migrated plugin, sample, validation and documentation fixtures.",
-        "tests": "Windows and Ubuntu rc3: designer host build zero warnings/errors, migrated Stylus TUnit 21/21 each; SDK central TUnit 9/9 on Windows net10/net11 and Linux net10; three generator builds and stale-feed guards passed on both OS; root props inventory exactly one. Historical fixture receipts preserved as inert snapshots.",
-        "nextActions": "Finish clean Linux package feed; verify representative migrated consumer with matching feed and retest relevant changes after upstream UIElement commit; inspect remaining documentation fixtures, then complete.",
-        "recordedUtc": "2026-10-29T10:02:20.4907449\u002B00:00",
+        "commit": "139449657a6011ec1634ae31fd83456a8ec0f928",
+        "summary": "Added all remaining produced first-party package IDs to the central cohort after the main migration.",
+        "tests": "Windows rc3 TUnit packaged-identity catalog test 1/1, paired SDK tests 9/9; actual packaged SDK and manipulation consumer restored built and ran on Windows and Ubuntu. Earlier host builds and validation tests passed on both OS.",
+        "nextActions": "Finish full clean Linux pack and Linux catalog regression against final central table; then complete.",
+        "recordedUtc": "2026-10-29T10:10:41.9553843\u002B00:00",
         "owner": "codex-cpm-dcfb91bf9b944bd0b478f66acb5b2bff"
       }
     },
