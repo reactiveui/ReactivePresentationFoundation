@@ -585,6 +585,14 @@
         "nextActions": "Run full Linux Presentation.Tests build and targeted collection tests when memory capacity is available; verify remaining collection parity and native WPF behavior before completion.",
         "recordedUtc": "2026-10-29T14:47:45.1620486\u002B00:00",
         "owner": "codex-linux-xmlclear-20261029"
+      },
+      "group-description-empty-sort-parity": {
+        "commit": "b24d6cbe7be12aec6a3f72fcf5e5c878a7903c4b",
+        "summary": "Retain CustomSort for empty SortDescriptions notifications, matching WPF live-count evaluation and notification ordering.",
+        "tests": "Linux Release net10.0 WindowsBase source build: 0 warnings/errors; analyzer-equipped focused harness builds clean and 34/34 new and existing GroupDescriptionFoundation tests pass. Full WindowsBase.Tests project was not run due concurrent build resource limits. WPF source reviewed; native WPF runtime not run. Tested on a9718dffc368dd0a951ad729647ed67667ef3f20 plus owned changes; published on non-overlapping parent b55169f3b16fada13f53546c263a2c20607fd56e.",
+        "nextActions": "Run full Linux WindowsBase.Tests build and targeted GroupDescription tests when resources permit; verify native WPF reentrant and detached association behavior before completion.",
+        "recordedUtc": "2026-10-29T15:03:54.2620366\u002B00:00",
+        "owner": "codex-linux-groupsort-20261029"
       }
     },
     "operations": {
@@ -4948,6 +4956,13 @@
         "command": "claim",
         "baseCommit": "70e8ca0e43df014dc8c8442855b2cfd66e2204ed",
         "validUntilUtc": "2026-10-29T19:02:20.4324577\u002B00:00"
+      },
+      "5e0d21408bd44dd19946ad1b5512e537": {
+        "id": "group-description-empty-sort-parity",
+        "owner": "codex-linux-groupsort-20261029",
+        "command": "checkpoint",
+        "baseCommit": "b24d6cbe7be12aec6a3f72fcf5e5c878a7903c4b",
+        "validUntilUtc": "2026-10-29T18:56:51.5208246\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -5066,6 +5081,14 @@
           "src/RPF.WindowsBase/GroupDescription.cs",
           "tests/RPF.WindowsBase.Tests/GroupDescriptionEmptySortParity"
         ]
+      },
+      "lastCheckpoint": {
+        "commit": "b24d6cbe7be12aec6a3f72fcf5e5c878a7903c4b",
+        "summary": "Retain CustomSort for empty SortDescriptions notifications, matching WPF live-count evaluation and notification ordering.",
+        "tests": "Linux Release net10.0 WindowsBase source build: 0 warnings/errors; analyzer-equipped focused harness builds clean and 34/34 new and existing GroupDescriptionFoundation tests pass. Full WindowsBase.Tests project was not run due concurrent build resource limits. WPF source reviewed; native WPF runtime not run. Tested on a9718dffc368dd0a951ad729647ed67667ef3f20 plus owned changes; published on non-overlapping parent b55169f3b16fada13f53546c263a2c20607fd56e.",
+        "nextActions": "Run full Linux WindowsBase.Tests build and targeted GroupDescription tests when resources permit; verify native WPF reentrant and detached association behavior before completion.",
+        "recordedUtc": "2026-10-29T15:03:54.2620366\u002B00:00",
+        "owner": "codex-linux-groupsort-20261029"
       }
     },
     {
