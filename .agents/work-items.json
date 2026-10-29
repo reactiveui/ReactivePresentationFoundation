@@ -139,11 +139,11 @@
         "owner": "codex-dp-resume-20261029"
       },
       "uielement-isvisible-parity": {
-        "commit": "a92a26dbc4b225710f130b7d5145a6cd979a9f32",
-        "summary": "Add effective UIElement visibility, tree propagation, and window presentation integration",
-        "tests": "Linux x64 Release: net10 build and 47 focused/affected TUnit tests passed (14 IsVisible, 2 Visibility, 11 VisualParentHook, 14 DispatcherWindowLifetime, 2 FrameworkParentChangeLifetime, 4 MultiWindow), 0 failed or skipped after syncing binding commit fb9c06e; net11 build and same 47 tests passed against prior source tip b235c60f4, 0 failed or skipped. Both builds 0 warnings/errors. Direct MTP runner; Mtpunittest MCP unavailable.",
-        "nextActions": "Coordinate callback-backed read-only metadata and local value-source/enumeration semantics with the dependency-property task; implement native host hide/show, raw presentation roots and 3D behavior; characterize reentrant and exception ordering from WPF source and extend Linux tests. Full API and behavior parity remains incomplete.",
-        "recordedUtc": "2026-10-29T02:45:38.5652699\u002B00:00",
+        "commit": "5cb79d014ebcac464612f893620424ab579add95",
+        "summary": "Match Window Visibility default and IsVisibleChanged nullability; avoid single-child traversal allocation",
+        "tests": "Linux x64 Release net10 and net11 builds: 0 warnings/errors; TUnit direct MTP runner each TFM: 15 IsVisible, 20 Window, 11 VisualParentHook, 2 Visibility, 2 FrameworkParentChangeLifetime; 50 passed, 0 failed or skipped. Mtpunittest MCP unavailable. Tests run against source tip f2b5afff5 plus these edits; subsequent upstream changes were queue-only.",
+        "nextActions": "Coordinate callback-backed read-only metadata and Local source without local-value storage with dependency-property owner; implement shared event-store null-handler semantics, native host hide/show, raw presentation roots and 3D propagation; characterize reentrant and exception ordering from WPF source. Full API and behavior parity remains incomplete.",
+        "recordedUtc": "2026-10-29T02:55:30.0737897\u002B00:00",
         "owner": "codex-linux-isvisible-20261029"
       }
     },
@@ -1106,6 +1106,13 @@
         "command": "renew",
         "baseCommit": "2b3b8a5654098156d5c711c359a96307913a0c00",
         "validUntilUtc": "2026-10-29T03:18:49.1255546\u002B00:00"
+      },
+      "6d722ca47e56494e9ad32fd149406118": {
+        "id": "uielement-isvisible-parity",
+        "owner": "codex-linux-isvisible-20261029",
+        "command": "checkpoint",
+        "baseCommit": "5cb79d014ebcac464612f893620424ab579add95",
+        "validUntilUtc": "2026-10-29T03:22:13.7750019\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -2382,11 +2389,11 @@
         ]
       },
       "lastCheckpoint": {
-        "commit": "a92a26dbc4b225710f130b7d5145a6cd979a9f32",
-        "summary": "Add effective UIElement visibility, tree propagation, and window presentation integration",
-        "tests": "Linux x64 Release: net10 build and 47 focused/affected TUnit tests passed (14 IsVisible, 2 Visibility, 11 VisualParentHook, 14 DispatcherWindowLifetime, 2 FrameworkParentChangeLifetime, 4 MultiWindow), 0 failed or skipped after syncing binding commit fb9c06e; net11 build and same 47 tests passed against prior source tip b235c60f4, 0 failed or skipped. Both builds 0 warnings/errors. Direct MTP runner; Mtpunittest MCP unavailable.",
-        "nextActions": "Coordinate callback-backed read-only metadata and local value-source/enumeration semantics with the dependency-property task; implement native host hide/show, raw presentation roots and 3D behavior; characterize reentrant and exception ordering from WPF source and extend Linux tests. Full API and behavior parity remains incomplete.",
-        "recordedUtc": "2026-10-29T02:45:38.5652699\u002B00:00",
+        "commit": "5cb79d014ebcac464612f893620424ab579add95",
+        "summary": "Match Window Visibility default and IsVisibleChanged nullability; avoid single-child traversal allocation",
+        "tests": "Linux x64 Release net10 and net11 builds: 0 warnings/errors; TUnit direct MTP runner each TFM: 15 IsVisible, 20 Window, 11 VisualParentHook, 2 Visibility, 2 FrameworkParentChangeLifetime; 50 passed, 0 failed or skipped. Mtpunittest MCP unavailable. Tests run against source tip f2b5afff5 plus these edits; subsequent upstream changes were queue-only.",
+        "nextActions": "Coordinate callback-backed read-only metadata and Local source without local-value storage with dependency-property owner; implement shared event-store null-handler semantics, native host hide/show, raw presentation roots and 3D propagation; characterize reentrant and exception ordering from WPF source. Full API and behavior parity remains incomplete.",
+        "recordedUtc": "2026-10-29T02:55:30.0737897\u002B00:00",
         "owner": "codex-linux-isvisible-20261029"
       }
     },
