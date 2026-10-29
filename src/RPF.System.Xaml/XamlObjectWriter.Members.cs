@@ -145,6 +145,7 @@ public partial class XamlObjectWriter
 
         _ = frame.Members.Add(property);
         CheckLateConstructionDirective(frame, property);
+        CheckTypeConvertedMember(frame, property);
         if (MemberRequiresInstance(frame, property))
         {
             if (frame.Retrieved && frame.Instance is null)
@@ -184,6 +185,30 @@ public partial class XamlObjectWriter
 
         // A namespace scope has no current collection even when its parent owns the directive.
         Current.ConstructorArguments = Current.Arguments.ToArray();
+    }
+
+    /// <summary>Rejects ordinary members on non-null values produced by initialization syntax.</summary>
+    /// <param name="frame">The current member owner.</param>
+    /// <param name="property">The already-open and duplicate-checked member.</param>
+    private void CheckTypeConvertedMember(ObjectFrame frame, XamlMember property)
+    {
+        if (frame.Instance is null || !frame.IsTypeConvertedObject)
+        {
+            return;
+        }
+
+        if (!property.IsDirective && !property.IsAttachable)
+        {
+            throw WriterError($"Setting properties is not allowed on a type converted instance. Property = '{property.Name}'");
+        }
+
+        if (!property.IsAttachable || frame.Instance is not NameFixup fixup)
+        {
+            return;
+        }
+
+        throw WriterError($"Cannot set property '{property}' on object '{frame.Type}' because the object is a forward or incompletely initialized reference. " +
+            $"The unresolved name(s) are: '{string.Join(", ", fixup.Names)}'.");
     }
 
     /// <summary>Rejects construction inputs after tracking the already-open member and duplicate state.</summary>

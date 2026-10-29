@@ -49,11 +49,20 @@ public partial class XamlObjectWriter
     /// <param name="parameterType">The schema-selected parameter type.</param>
     /// <param name="value">The original value node.</param>
     /// <returns>The converted value or original input when conversion is unavailable.</returns>
-    private object ConvertPositionalValue(ObjectFrame frame, XamlType parameterType, object value)
+    private object ConvertPositionalValue(ObjectFrame frame, XamlType parameterType, object value) =>
+        ConvertConstructionValue(frame, parameterType.TypeConverter, value, XamlLanguage.PositionalParameters, parameterType.Name);
+
+    /// <summary>Runs construction conversion using the native contextless capability check.</summary>
+    /// <param name="frame">The construction target.</param>
+    /// <param name="descriptor">The selected type converter descriptor.</param>
+    /// <param name="value">The original value.</param>
+    /// <param name="member">The construction directive.</param>
+    /// <param name="targetName">The type name used in conversion errors.</param>
+    /// <returns>The converted or original value.</returns>
+    private object ConvertConstructionValue(ObjectFrame frame, Schema.XamlValueConverter<TypeConverter> descriptor, object value, XamlMember member, string targetName)
     {
         try
         {
-            var descriptor = parameterType.TypeConverter;
             if (descriptor is null || descriptor == XamlLanguage.String.TypeConverter || descriptor == XamlLanguage.Object.TypeConverter)
             {
                 return value;
@@ -66,12 +75,12 @@ public partial class XamlObjectWriter
                 return value;
             }
 
-            var service = WriterServiceProvider.Create(this, frame, XamlLanguage.PositionalParameters);
+            var service = WriterServiceProvider.Create(this, frame, member);
             return converter.ConvertFrom(service, CultureInfo.InvariantCulture, value);
         }
         catch (Exception error) when (!IsCriticalUriContextError(error))
         {
-            throw WriterError($"Failed to create a '{parameterType.Name}' from the text '{value}'.", error);
+            throw WriterError($"Failed to create a '{targetName}' from the text '{value}'.", error);
         }
     }
 

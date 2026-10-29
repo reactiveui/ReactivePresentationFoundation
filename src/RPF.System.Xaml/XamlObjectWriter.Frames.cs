@@ -88,6 +88,9 @@ public partial class XamlObjectWriter
         /// <summary>Whether initialization completed.</summary>
         internal bool Initialized;
 
+        /// <summary>Whether initialization syntax supplied this object through a type converter.</summary>
+        internal bool IsTypeConvertedObject;
+
         /// <summary>The active argument collection; null on scopes without an argument directive.</summary>
         internal List<object> Arguments;
 

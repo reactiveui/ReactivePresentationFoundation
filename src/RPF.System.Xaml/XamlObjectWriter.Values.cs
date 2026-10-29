@@ -25,10 +25,11 @@ public partial class XamlObjectWriter
         var member = frame.Member;
         if (member == XamlLanguage.Initialization)
         {
-            var instance = ConvertValue(frame, member, frame.Value, frame.Type);
+            var instance = ConvertInitializationValue(frame);
             PopCurrentFrame();
             frame = Current ?? _emptyFrame;
             frame.Instance = instance;
+            frame.IsTypeConvertedObject = true;
             return true;
         }
 
@@ -40,6 +41,28 @@ public partial class XamlObjectWriter
         _result = value;
         AssignMember(frame, member, value, null);
         return false;
+    }
+
+    /// <summary>Validates initialization syntax before invoking the declared type converter.</summary>
+    /// <param name="frame">The type whose initialization member is completing.</param>
+    /// <returns>The converted instance or original value.</returns>
+    private object ConvertInitializationValue(ObjectFrame frame)
+    {
+        var type = frame.Type;
+        var descriptor = type.TypeConverter;
+        var value = (Current ?? _emptyFrame).Instance;
+        if (type.IsUnknown)
+        {
+            throw WriterError($"Cannot create unknown type '{ConstructionTypeName(type)}'.");
+        }
+
+        if (descriptor is null)
+        {
+            throw WriterError($"Type '{ConstructionTypeName(type)}' cannot be initialized from text (XamlLanguage.Initialization).  " +
+                "Add a TypeConverter to this type or change the XAML to use a constructor or factory method.");
+        }
+
+        return ConvertConstructionValue(frame, descriptor, value, XamlLanguage.Initialization, type.Name);
     }
 
     /// <summary>Converts a scalar through the destination's declared converter.</summary>
