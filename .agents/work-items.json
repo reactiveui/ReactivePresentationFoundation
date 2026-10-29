@@ -124,18 +124,6 @@
         ],
         "tokenHash": "F33EF62EC6FC6932FDCEF927D4848DFF2498AACD0700968DD913BE2EC0C16944"
       },
-      "framework-selector-nullability-parity": {
-        "owner": "codex-linux-selector-metadata-20261029",
-        "expiresUtc": "2026-10-29T17:27:45.3808746\u002B00:00",
-        "scopes": [
-          "src/RPF.PresentationFramework/DataTemplateSelector.cs",
-          "src/RPF.PresentationFramework/StyleSelector.cs",
-          "src/RPF.PresentationFramework/ItemContainerTemplateSelector.cs",
-          "src/RPF.PresentationFramework/GroupStyleSelector.cs",
-          "tests/RPF.Presentation.Tests/FrameworkSelectorNullabilityParity"
-        ],
-        "tokenHash": "AC1A66C83BD9F8BB7AFE7191003F3EA031CF1C9C6D6FF85E36481C02916F9319"
-      },
       "keyboard-focused-readonly-parity": {
         "owner": "codex-keyboard-20261029-a4c53",
         "expiresUtc": "2026-10-29T17:32:34.5571442\u002B00:00",
@@ -286,6 +274,13 @@
         "tests": "Linux net10.0 Release strict framework build and strict Presentation test assembly build: 0 warnings/errors; TUnit treenode filters WindowCollectionNonGenericCopyToParityTests 11/11, WindowCollectionCopyToParityTests 5/5, MultiWindowTests 4/4 passed. Tested source baseline 0d5dc9795464fbe02fa29429e3547907aefe5ed8 plus the published files; intervening upstream binding, RelativeSource, XAML and queue changes are disjoint. Public Array overload retained. No Windows runtime, net11 or Native AOT execution.",
         "completedUtc": "2026-10-29T13:31:34.8017677\u002B00:00",
         "owner": "codex-window-nongeneric-20261029"
+      },
+      "framework-selector-nullability-parity": {
+        "commit": "0b3ab81cc5f5d3a0cb66e728f539c61fdcf8e8e9",
+        "summary": "Match WPF nullable-oblivious selector and GroupStyleSelector API signatures, preserving base behavior.",
+        "tests": "Linux Release net10.0 full Presentation.Tests build: 0 warnings/errors; selector filter 27/27 passed. Compared selected type, method, return and parameter custom attributes with official WPF 10.0.13 reference assembly using System.Reflection.Metadata; no nullable metadata in either. Tested on cb676c505ec9d16ad4ac075e8ee55af0023087b4 plus owned edits, published on non-overlapping parent deef1d54e95209f84d9cc2fe7a2360b4cb9d0df0. Native WPF runtime was not run.",
+        "completedUtc": "2026-10-29T13:39:29.5662058\u002B00:00",
+        "owner": "codex-linux-selector-metadata-20261029"
       }
     },
     "checkpoints": {
@@ -4390,6 +4385,13 @@
         "command": "claim",
         "baseCommit": "bd478f2f2b0887d522c3f0af9492c38d1da411cf",
         "validUntilUtc": "2026-10-29T17:38:36.0379910\u002B00:00"
+      },
+      "e8325e1ef1f84ff7ae85ccd98e83434b": {
+        "id": "framework-selector-nullability-parity",
+        "owner": "codex-linux-selector-metadata-20261029",
+        "command": "complete",
+        "baseCommit": "0b3ab81cc5f5d3a0cb66e728f539c61fdcf8e8e9",
+        "validUntilUtc": "2026-10-29T17:27:45.3808746\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -4493,7 +4495,7 @@
     {
       "id": "framework-selector-nullability-parity",
       "priority": 2,
-      "status": "in-progress",
+      "status": "complete",
       "title": "Match WPF selector API nullable metadata",
       "source": "WPF reference selector methods and GroupStyleSelector delegate expose nullable-oblivious reference signatures without nullable attributes; RPF emits nullable annotations.",
       "dependsOn": [],
@@ -4509,16 +4511,13 @@
         "Add C# reflection and null-input tests; run relevant Linux tests and compare WPF reference metadata."
       ],
       "nextActions": "Claim before edits; verify nullability and raw attribute metadata against the WPF reference assembly and existing derived selector overrides.",
-      "claim": {
-        "owner": "codex-linux-selector-metadata-20261029",
-        "expiresUtc": "2026-10-29T17:27:45.3808746\u002B00:00",
-        "scopes": [
-          "src/RPF.PresentationFramework/DataTemplateSelector.cs",
-          "src/RPF.PresentationFramework/StyleSelector.cs",
-          "src/RPF.PresentationFramework/ItemContainerTemplateSelector.cs",
-          "src/RPF.PresentationFramework/GroupStyleSelector.cs",
-          "tests/RPF.Presentation.Tests/FrameworkSelectorNullabilityParity"
-        ]
+      "claim": null,
+      "completion": {
+        "commit": "0b3ab81cc5f5d3a0cb66e728f539c61fdcf8e8e9",
+        "summary": "Match WPF nullable-oblivious selector and GroupStyleSelector API signatures, preserving base behavior.",
+        "tests": "Linux Release net10.0 full Presentation.Tests build: 0 warnings/errors; selector filter 27/27 passed. Compared selected type, method, return and parameter custom attributes with official WPF 10.0.13 reference assembly using System.Reflection.Metadata; no nullable metadata in either. Tested on cb676c505ec9d16ad4ac075e8ee55af0023087b4 plus owned edits, published on non-overlapping parent deef1d54e95209f84d9cc2fe7a2360b4cb9d0df0. Native WPF runtime was not run.",
+        "completedUtc": "2026-10-29T13:39:29.5662058\u002B00:00",
+        "owner": "codex-linux-selector-metadata-20261029"
       }
     },
     {
