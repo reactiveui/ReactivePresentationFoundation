@@ -226,11 +226,11 @@
         "owner": "codex-inline-20261028-next"
       },
       "binding-source-transfer-dirty-phases": {
-        "commit": "69177c7b47b5e12d45c9e605e52b89c4058e6888",
-        "summary": "Match initial ordinary OneTime target-updated validation order, reentrant proposal staging and current-value callback history.",
-        "tests": "Native WPF linked fixture 10/10 each net10/net11 covering success/failure, callback reentry, rule context/current mutations and outer-versus-nested error ordering. Windows strict Release Presentation and WindowsBase builds 0 warnings/errors; binding/current cohort 1172/1172 and full WindowsBase 1293/1293 each net10/net11. Linux isolated base 805dcc588 with four matching SHA256 hashes: strict Presentation and WindowsBase builds 0 warnings/errors; focused 10/10, binding/current 1172/1172 and full WindowsBase 1293/1293 each TFM. Mtpunittestmcp inspected Cobertura; coverage partial.",
-        "nextActions": "Extend initial validation tests for deeper context reentry, validation exceptions, detach/replacement, multiple rules and IDataErrorInfo timing; compare history scope under related and unrelated target writes. Fix initial target visibility when replacing local value; coordinate dependency-object scopes. Match OneWayToSource initial transfer. Implement TargetUpdated/SourceUpdated APIs and timing. Continue PriorityBinding dirty/nested edits and missing Multi/Priority/compiled/async BindingStatus. Full WPF parity remains incomplete.",
-        "recordedUtc": "2026-10-29T07:13:50.4580667\u002B00:00",
+        "commit": "531050a64e1c18544f6e473bfcca8e3d9670fcd2",
+        "summary": "Match initial ordinary OneTime IDataErrorInfo validation before target publication, including reentrant indexer context replacement.",
+        "tests": "Native WPF shared data-error and reentrant indexer fixtures 2/2 each net10/net11. Windows strict Release Presentation build 0 warnings/errors; binding/current cohort 1176/1176 each net10/net11. Linux isolated base 1596229d0 with three matching SHA256 hashes: strict build 0 warnings/errors; focused 4/4 and binding/current 1176/1176 each TFM. Mtpunittestmcp inspected Cobertura; coverage partial.",
+        "nextActions": "Fix deeper OneTime initial target callback context reentry: WPF invokes final validation rule twice while RPF once; and binding replacement inside initial rule leaves null in WPF vs replacement value in RPF. Native/RPF trace probes C:/Temp/WpfInitialRuleFixture/Probe.cs. Extend initial validation coverage for exceptions, deeper contexts and history under unrelated writes. Fix initial target visibility when replacing local value; coordinate active dependency-object scopes. Match OneWayToSource initial transfer. Implement Binding/MultiBinding NotifyOnSourceUpdated and NotifyOnTargetUpdated, Binding routed events and handler helpers, FE/FCE events, XAML options and exact callback timing; audit confirmed native signatures. Continue PriorityBinding dirty/nested edits and missing Multi/Priority/compiled/async BindingStatus. Full WPF parity remains incomplete.",
+        "recordedUtc": "2026-10-29T07:34:37.3473182\u002B00:00",
         "owner": "codex-onetime-b3257d40f82c"
       },
       "dependency-property-recovery-publication": {
@@ -3026,6 +3026,13 @@
         "command": "renew",
         "baseCommit": "356d9b744a289ede6947bc0b72b1511edf4251a8",
         "validUntilUtc": "2026-10-29T07:51:10.0406053\u002B00:00"
+      },
+      "e73ce36fea8047108487e0f08835dab9": {
+        "id": "binding-source-transfer-dirty-phases",
+        "owner": "codex-onetime-b3257d40f82c",
+        "command": "checkpoint",
+        "baseCommit": "531050a64e1c18544f6e473bfcca8e3d9670fcd2",
+        "validUntilUtc": "2026-10-29T08:02:29.8510497\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -4165,11 +4172,11 @@
         ]
       },
       "lastCheckpoint": {
-        "commit": "69177c7b47b5e12d45c9e605e52b89c4058e6888",
-        "summary": "Match initial ordinary OneTime target-updated validation order, reentrant proposal staging and current-value callback history.",
-        "tests": "Native WPF linked fixture 10/10 each net10/net11 covering success/failure, callback reentry, rule context/current mutations and outer-versus-nested error ordering. Windows strict Release Presentation and WindowsBase builds 0 warnings/errors; binding/current cohort 1172/1172 and full WindowsBase 1293/1293 each net10/net11. Linux isolated base 805dcc588 with four matching SHA256 hashes: strict Presentation and WindowsBase builds 0 warnings/errors; focused 10/10, binding/current 1172/1172 and full WindowsBase 1293/1293 each TFM. Mtpunittestmcp inspected Cobertura; coverage partial.",
-        "nextActions": "Extend initial validation tests for deeper context reentry, validation exceptions, detach/replacement, multiple rules and IDataErrorInfo timing; compare history scope under related and unrelated target writes. Fix initial target visibility when replacing local value; coordinate dependency-object scopes. Match OneWayToSource initial transfer. Implement TargetUpdated/SourceUpdated APIs and timing. Continue PriorityBinding dirty/nested edits and missing Multi/Priority/compiled/async BindingStatus. Full WPF parity remains incomplete.",
-        "recordedUtc": "2026-10-29T07:13:50.4580667\u002B00:00",
+        "commit": "531050a64e1c18544f6e473bfcca8e3d9670fcd2",
+        "summary": "Match initial ordinary OneTime IDataErrorInfo validation before target publication, including reentrant indexer context replacement.",
+        "tests": "Native WPF shared data-error and reentrant indexer fixtures 2/2 each net10/net11. Windows strict Release Presentation build 0 warnings/errors; binding/current cohort 1176/1176 each net10/net11. Linux isolated base 1596229d0 with three matching SHA256 hashes: strict build 0 warnings/errors; focused 4/4 and binding/current 1176/1176 each TFM. Mtpunittestmcp inspected Cobertura; coverage partial.",
+        "nextActions": "Fix deeper OneTime initial target callback context reentry: WPF invokes final validation rule twice while RPF once; and binding replacement inside initial rule leaves null in WPF vs replacement value in RPF. Native/RPF trace probes C:/Temp/WpfInitialRuleFixture/Probe.cs. Extend initial validation coverage for exceptions, deeper contexts and history under unrelated writes. Fix initial target visibility when replacing local value; coordinate active dependency-object scopes. Match OneWayToSource initial transfer. Implement Binding/MultiBinding NotifyOnSourceUpdated and NotifyOnTargetUpdated, Binding routed events and handler helpers, FE/FCE events, XAML options and exact callback timing; audit confirmed native signatures. Continue PriorityBinding dirty/nested edits and missing Multi/Priority/compiled/async BindingStatus. Full WPF parity remains incomplete.",
+        "recordedUtc": "2026-10-29T07:34:37.3473182\u002B00:00",
         "owner": "codex-onetime-b3257d40f82c"
       }
     },
