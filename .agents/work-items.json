@@ -1,6 +1,7 @@
 {
   "version": 1,
   "nextReady": [
+    "window-collection-nongeneric-copy-parity",
     "grid-definition-offset-parity",
     "dependency-property-metadata-validation-parity",
     "github-central-task-locking",
@@ -4275,6 +4276,23 @@
     ]
   },
   "items": [
+    {
+      "id": "window-collection-nongeneric-copy-parity",
+      "priority": 1,
+      "status": "ready",
+      "title": "Match WPF non-generic WindowCollection copy behavior",
+      "source": "Follow-up to WindowCollection CopyTo parity; preserve existing RPF public Array overload and stable snapshots.",
+      "dependsOn": [],
+      "scopes": [
+        "src/RPF.PresentationFramework/WindowCollection.cs",
+        "tests/RPF.Presentation.Tests/WindowCollectionNonGenericCopyToParity"
+      ],
+      "acceptanceCriteria": [
+        "Match WPF ArrayList-based non-generic CopyTo exception types, ordering, bounds, array compatibility and partial copy without per-copy allocation, preserving public RPF overload and existing collection behavior.",
+        "Verify focused TUnit tests on Linux against an independent ArrayList oracle, covering empty and populated arrays, covariance, rank and bounds, and collection mutation and snapshot behavior. Record exact evidence and limitations."
+      ],
+      "claim": null
+    },
     {
       "id": "relative-source-initialization-parity",
       "priority": 2,
