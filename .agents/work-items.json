@@ -152,6 +152,14 @@
         "nextActions": "Characterize reentrant and deferred local-value projections, equal or null current values, and alternate expression stores against retained WPF source; coordinate overlapping property recovery work and extend Linux tests. Do not claim complete WPF parity.",
         "recordedUtc": "2026-10-29T03:19:30.5530056\u002B00:00",
         "owner": "codex-linux-freezable-20261029"
+      },
+      "framework-language-api-metadata": {
+        "commit": "af708d102569d0885dc1eece6473b1e2b95f29af",
+        "summary": "Add FE/FCE inherited Language dependency property and XAML language declarations; raw FE nullable metadata parity remains partial",
+        "tests": "Strict \u0060dotnet build tests/RPF.Presentation.Tests/RPF.Presentation.Tests.csproj -f net10.0/net11.0 --no-restore -p:UseSharedCompilation=false -m:1 -nr:false\u0060 succeeded 0 warnings/errors at synchronized source 62b927f097e1ac7c736669fb642ff44845351bb9. Actual TUnit DLL --treenode-filter /*/*/FrameworkLanguageApiParityTests/* passed 14/14 and FrameworkLanguageApiParityInheritanceTests/* passed 5/5 on EACH framework, Linux x64. Windows native execution not available. An independent strict raw FE nullable metadata assertion fails on BOTH TFMs: FE Language/LanguageProperty have Nullable(0), accessors NullableContext(0) under FE type NullableContext(1); Microsoft WPF reference has no such attrs. FCE raw nullable checks pass. Failing diagnostic retained externally at /home/engineer/.cache/rpf-source305/language717/FrameworkElementLanguageRawNullableMetadataDiagnostic.cs and must be restored to product tests when fixed. No analyzer/test suppressions.",
+        "nextActions": "Fix raw FE type/member nullable metadata to match WPF without weakening private/internal contracts; examine broader FrameworkElement partials and generated event API. A scratch composition of 13 private static helpers plus 40 native-public signature normalizations produces desired raw metadata while preserving effective nullable contracts but renumbers compiler-generated publicly observable delegate/closure names; validate exact WPF callback/delegate identity before adopting. Re-run strict raw metadata assertions, scoped TUnit tests on Linux and native Windows comparison; then complete task.",
+        "recordedUtc": "2026-10-29T03:19:58.4285215\u002B00:00",
+        "owner": "codex-language-parity-20261029"
       }
     },
     "operations": {
@@ -1253,6 +1261,13 @@
         "command": "checkpoint",
         "baseCommit": "b6fe9438b242814ea2c48aa60c58eb91b55b4b9e",
         "validUntilUtc": "2026-10-29T03:45:35.6854638\u002B00:00"
+      },
+      "c0a199f9933746298ba862343a4515aa": {
+        "id": "framework-language-api-metadata",
+        "owner": "codex-language-parity-20261029",
+        "command": "checkpoint",
+        "baseCommit": "d47615f93ea385dd99cd477f297ab937a087f28e",
+        "validUntilUtc": "2026-10-29T03:43:24.8654470\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -2434,6 +2449,14 @@
           "src/RPF.PresentationFramework/FrameworkContentElement.Language",
           "tests/RPF.Presentation.Tests/FrameworkLanguageApiParity"
         ]
+      },
+      "lastCheckpoint": {
+        "commit": "af708d102569d0885dc1eece6473b1e2b95f29af",
+        "summary": "Add FE/FCE inherited Language dependency property and XAML language declarations; raw FE nullable metadata parity remains partial",
+        "tests": "Strict \u0060dotnet build tests/RPF.Presentation.Tests/RPF.Presentation.Tests.csproj -f net10.0/net11.0 --no-restore -p:UseSharedCompilation=false -m:1 -nr:false\u0060 succeeded 0 warnings/errors at synchronized source 62b927f097e1ac7c736669fb642ff44845351bb9. Actual TUnit DLL --treenode-filter /*/*/FrameworkLanguageApiParityTests/* passed 14/14 and FrameworkLanguageApiParityInheritanceTests/* passed 5/5 on EACH framework, Linux x64. Windows native execution not available. An independent strict raw FE nullable metadata assertion fails on BOTH TFMs: FE Language/LanguageProperty have Nullable(0), accessors NullableContext(0) under FE type NullableContext(1); Microsoft WPF reference has no such attrs. FCE raw nullable checks pass. Failing diagnostic retained externally at /home/engineer/.cache/rpf-source305/language717/FrameworkElementLanguageRawNullableMetadataDiagnostic.cs and must be restored to product tests when fixed. No analyzer/test suppressions.",
+        "nextActions": "Fix raw FE type/member nullable metadata to match WPF without weakening private/internal contracts; examine broader FrameworkElement partials and generated event API. A scratch composition of 13 private static helpers plus 40 native-public signature normalizations produces desired raw metadata while preserving effective nullable contracts but renumbers compiler-generated publicly observable delegate/closure names; validate exact WPF callback/delegate identity before adopting. Re-run strict raw metadata assertions, scoped TUnit tests on Linux and native Windows comparison; then complete task.",
+        "recordedUtc": "2026-10-29T03:19:58.4285215\u002B00:00",
+        "owner": "codex-language-parity-20261029"
       }
     },
     {
