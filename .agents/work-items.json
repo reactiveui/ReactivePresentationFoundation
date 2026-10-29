@@ -26,7 +26,6 @@
     "group-description-empty-sort-parity",
     "xml-namespace-mapping-clear-parity",
     "relative-source-initialization-parity",
-    "deferred-resource-dictionary-parity",
     "deferrable-content-bridge",
     "xaml-writer-root-context",
     "xaml-connection-id-parity",
@@ -40,7 +39,6 @@
     "xaml-supplied-base-uri-tests",
     "contentelement-enabled-core-phase",
     "enabled-parent-descendant-propagation",
-    "deferrable-content-dictionary-integration",
     "textblock-inline-formatting",
     "queue-history-scan-optimization"
   ],
@@ -106,6 +104,19 @@
           "tests/RPF.Presentation.Tests/TextBlockContentHostParity"
         ],
         "tokenHash": "949A9C564BC76FA8A3EB6F07AA8DBD336A0BB88824E677F1B60CC7C3AD456A23"
+      },
+      "deferrable-content-dictionary-integration": {
+        "owner": "codex-nested-baml-821399f517064ef9a4e8b81805127e17",
+        "expiresUtc": "2026-10-29T21:09:50.9050352\u002B00:00",
+        "scopes": [
+          "src/RPF.PresentationFramework/ResourceDictionary.DeferrableContent.cs",
+          "src/RPF.PresentationFramework/AssemblyInfo.DeferrableContent.cs",
+          "src/RPF.Baml/BamlDocumentReader.Deferred.cs",
+          "src/RPF.Baml/BamlDocumentReader.DeferrableContent.cs",
+          "src/RPF.Baml/BamlDocumentReader.cs",
+          "tests/RPF.Baml.Tests/DeferrableContentBridgeIntegration"
+        ],
+        "tokenHash": "44A5A7F3782B850BF8A9459E0E19216856FDF71D1FE3213A3958880E7BF3628D"
       }
     },
     "completed": {
@@ -5531,6 +5542,13 @@
         "command": "release",
         "baseCommit": "43b4b76d2f2806e53227098f584a7cc5925af112",
         "validUntilUtc": "2026-10-29T19:34:13.1697731\u002B00:00"
+      },
+      "07fdfd154cc9471182d3ca59212b0bdf": {
+        "id": "deferrable-content-dictionary-integration",
+        "owner": "codex-nested-baml-821399f517064ef9a4e8b81805127e17",
+        "command": "claim",
+        "baseCommit": "53ceaf4c812de4a941741257b62002f94a0152fa",
+        "validUntilUtc": "2026-10-29T21:09:50.9050352\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -8685,7 +8703,7 @@
     {
       "id": "deferrable-content-dictionary-integration",
       "priority": 2,
-      "status": "ready",
+      "status": "in-progress",
       "title": "Connect deferrable content to the resource dictionary",
       "source": "The WPF DeferrableContent converter must feed a real bounded BAML reader and ResourceDictionary.DeferrableContent consumer, preserving lazy key and value materialization.",
       "dependsOn": [],
@@ -8702,7 +8720,18 @@
         "Verify compiled-resource fixtures, source and duplicate behavior, metadata and value laziness, root and writer context, and stream lifetime on Fedora with C# TUnit tests."
       ],
       "nextActions": "Claim before edits; coordinate with deferrable-content-bridge and deferred-resource-dictionary-parity; do not introduce a nonfunctional placeholder.",
-      "claim": null,
+      "claim": {
+        "owner": "codex-nested-baml-821399f517064ef9a4e8b81805127e17",
+        "expiresUtc": "2026-10-29T21:09:50.9050352\u002B00:00",
+        "scopes": [
+          "src/RPF.PresentationFramework/ResourceDictionary.DeferrableContent.cs",
+          "src/RPF.PresentationFramework/AssemblyInfo.DeferrableContent.cs",
+          "src/RPF.Baml/BamlDocumentReader.Deferred.cs",
+          "src/RPF.Baml/BamlDocumentReader.DeferrableContent.cs",
+          "src/RPF.Baml/BamlDocumentReader.cs",
+          "tests/RPF.Baml.Tests/DeferrableContentBridgeIntegration"
+        ]
+      },
       "lastCheckpoint": {
         "commit": "02179548c243555405f26bf80ac37541cce4ad6c",
         "summary": "Connected a finite compiled BAML cohort to ResourceDictionary.DeferrableContent and IUriContext with lazy writer-backed values, shared reader lifetime, source and duplicate ordering, retries and safe fallback.",
