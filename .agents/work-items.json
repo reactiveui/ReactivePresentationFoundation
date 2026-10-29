@@ -141,6 +141,14 @@
         "nextActions": "Verify local-read recovery projection for non-preserving expressions, accepted-current and deferred factories without side effects; characterize mixed physical/deferred projections and inherited/animation/style topology beyond the tested cohorts; assess ordinary-read and mutation performance. Integrate with inline parent recovery and repeat affected regression suites. Full WPF API parity remains open.",
         "recordedUtc": "2026-10-29T02:14:51.7669986\u002B00:00",
         "owner": "codex-dp-resume-20261029"
+      },
+      "uielement-isvisible-parity": {
+        "commit": "a92a26dbc4b225710f130b7d5145a6cd979a9f32",
+        "summary": "Add effective UIElement visibility, tree propagation, and window presentation integration",
+        "tests": "Linux x64 Release: net10 build and 47 focused/affected TUnit tests passed (14 IsVisible, 2 Visibility, 11 VisualParentHook, 14 DispatcherWindowLifetime, 2 FrameworkParentChangeLifetime, 4 MultiWindow), 0 failed or skipped after syncing binding commit fb9c06e; net11 build and same 47 tests passed against prior source tip b235c60f4, 0 failed or skipped. Both builds 0 warnings/errors. Direct MTP runner; Mtpunittest MCP unavailable.",
+        "nextActions": "Coordinate callback-backed read-only metadata and local value-source/enumeration semantics with the dependency-property task; implement native host hide/show, raw presentation roots and 3D behavior; characterize reentrant and exception ordering from WPF source and extend Linux tests. Full API and behavior parity remains incomplete.",
+        "recordedUtc": "2026-10-29T02:45:38.5652699\u002B00:00",
+        "owner": "codex-linux-isvisible-20261029"
       }
     },
     "operations": {
@@ -1032,6 +1040,13 @@
         "command": "renew",
         "baseCommit": "d67e4e9798bc5f9ad51c3c4fa57df7a36ae0a873",
         "validUntilUtc": "2026-10-29T03:04:14.4213338\u002B00:00"
+      },
+      "1d873649bb4549868d542d2f6f00abd4": {
+        "id": "uielement-isvisible-parity",
+        "owner": "codex-linux-isvisible-20261029",
+        "command": "checkpoint",
+        "baseCommit": "a92a26dbc4b225710f130b7d5145a6cd979a9f32",
+        "validUntilUtc": "2026-10-29T03:13:43.3105618\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -2276,6 +2291,14 @@
           "src/RPF.PresentationFramework/Window.cs",
           "tests/RPF.Presentation.Tests/UIElementIsVisibleParity"
         ]
+      },
+      "lastCheckpoint": {
+        "commit": "a92a26dbc4b225710f130b7d5145a6cd979a9f32",
+        "summary": "Add effective UIElement visibility, tree propagation, and window presentation integration",
+        "tests": "Linux x64 Release: net10 build and 47 focused/affected TUnit tests passed (14 IsVisible, 2 Visibility, 11 VisualParentHook, 14 DispatcherWindowLifetime, 2 FrameworkParentChangeLifetime, 4 MultiWindow), 0 failed or skipped after syncing binding commit fb9c06e; net11 build and same 47 tests passed against prior source tip b235c60f4, 0 failed or skipped. Both builds 0 warnings/errors. Direct MTP runner; Mtpunittest MCP unavailable.",
+        "nextActions": "Coordinate callback-backed read-only metadata and local value-source/enumeration semantics with the dependency-property task; implement native host hide/show, raw presentation roots and 3D behavior; characterize reentrant and exception ordering from WPF source and extend Linux tests. Full API and behavior parity remains incomplete.",
+        "recordedUtc": "2026-10-29T02:45:38.5652699\u002B00:00",
+        "owner": "codex-linux-isvisible-20261029"
       }
     },
     {
