@@ -521,12 +521,7 @@ public partial class ResourceDictionary : IDictionary, IDictionary<object, objec
         canCache = true;
         if (found)
         {
-            if (materialize)
-            {
-                GetResourceValue(key, ref value, out canCache);
-            }
-
-            return true;
+            return TryGetLocalResourceValue(key, materialize, ref value, out canCache, out _);
         }
 
         if (merged.Length == 0)
@@ -548,7 +543,7 @@ public partial class ResourceDictionary : IDictionary, IDictionary<object, objec
     private bool ResolveMerged(object key, bool materialize, out object value, out bool canCache)
     {
         ResourceDictionaryLookupPath path = default;
-        return Resolve(key, materialize, ref path, out value, out canCache);
+        return Resolve(key, materialize, ref path, out value, out canCache, out _);
     }
 
     /// <summary>Resolves resources while detecting cycles.</summary>
@@ -557,8 +552,9 @@ public partial class ResourceDictionary : IDictionary, IDictionary<object, objec
     /// <param name="path">The current dictionary path owned by this lookup.</param>
     /// <param name="value">The resolved resource.</param>
     /// <param name="canCache">Whether a consumer may retain the requested value.</param>
+    /// <param name="deferredNull">Whether a deferred location supplies null while allowing its parent to search earlier siblings.</param>
     /// <returns>Whether a resource was found.</returns>
-    private bool Resolve(object key, bool materialize, ref ResourceDictionaryLookupPath path, out object value, out bool canCache)
+    private bool Resolve(object key, bool materialize, ref ResourceDictionaryLookupPath path, out object value, out bool canCache, out bool deferredNull)
     {
         if (!path.TryEnter(this))
         {
@@ -574,27 +570,32 @@ public partial class ResourceDictionary : IDictionary, IDictionary<object, objec
         }
 
         canCache = true;
+        deferredNull = false;
         if (found)
         {
-            if (materialize)
-            {
-                GetResourceValue(key, ref value, out canCache);
-            }
-
-            return true;
+            var resolved = TryGetLocalResourceValue(key, materialize, ref value, out canCache, out deferredNull);
+            path.Exit(this);
+            return resolved;
         }
 
         for (var index = merged.Length - 1; index >= 0; index--)
         {
-            if (merged[index].Resolve(key, materialize, ref path, out value, out canCache))
+            if (merged[index].Resolve(key, materialize, ref path, out value, out canCache, out var childDeferredNull))
             {
-                return true;
+                if (!childDeferredNull)
+                {
+                    deferredNull = false;
+                    path.Exit(this);
+                    return true;
+                }
+
+                deferredNull = true;
             }
         }
 
         path.Exit(this);
         value = null!;
-        return false;
+        return deferredNull;
     }
 
     /// <summary>Captures local entries without retaining a lock during enumeration or source callbacks.</summary>

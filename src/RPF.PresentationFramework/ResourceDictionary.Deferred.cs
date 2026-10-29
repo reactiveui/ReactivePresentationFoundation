@@ -40,41 +40,56 @@ public partial class ResourceDictionary
     private void GetResourceValue(object key, ref object value, out bool canCache)
     {
         var deferred = value as DeferredResource;
-        try
+        OnGettingValue(key, ref value, out canCache);
+        if (deferred is null || !canCache)
         {
-            OnGettingValue(key, ref value, out canCache);
-            if (deferred is not null && canCache)
-            {
-                object? current;
-                lock (_gate)
-                {
-                    _ = _values.TryGetValue(key, out current);
-                }
-
-                if (!Equals(current, value))
-                {
-                    if (value is DependencyObject dependencyObject && _inheritanceOwner?.TryGetTarget(out var owner) == true)
-                    {
-                        ResourceDictionaryInheritanceContextHelpers.ReconcileContext(this, owner, dependencyObject);
-                    }
-
-                    lock (_gate)
-                    {
-                        _values[key] = value;
-                    }
-
-                    SynchronizeInheritanceContexts();
-                }
-            }
+            return;
         }
-        finally
+
+        object? current;
+        lock (_gate)
         {
-            deferred?.ReleaseUnusedContext(this);
-            if (deferred is not null)
-            {
-                ReleaseUnusedDeferredContext(value);
-            }
+            _ = _values.TryGetValue(key, out current);
         }
+
+        if (Equals(current, value))
+        {
+            return;
+        }
+
+        if (value is DependencyObject dependencyObject && _inheritanceOwner?.TryGetTarget(out var owner) == true)
+        {
+            ResourceDictionaryInheritanceContextHelpers.ReconcileContext(this, owner, dependencyObject);
+        }
+
+        lock (_gate)
+        {
+            _values[key] = value;
+        }
+
+        // Native cache inflation retains contexts assigned to objects
+        // displaced by nested lookups or preparation callbacks.
+        _contextValues = GetContextValues();
+    }
+
+    /// <summary>Reads local storage while retaining the distinct existence and deferred-null lookup contracts.</summary>
+    /// <param name="key">The requested resource key.</param>
+    /// <param name="materialize">Whether to invoke the local value hook.</param>
+    /// <param name="value">The stored entry or its requested value.</param>
+    /// <param name="canCache">Whether a consumer may retain the requested value.</param>
+    /// <param name="deferredNull">Whether an unavailable location supplies null to a merged parent.</param>
+    /// <returns>Whether the local entry satisfies this lookup.</returns>
+    private bool TryGetLocalResourceValue(object key, bool materialize, ref object value, out bool canCache, out bool deferredNull)
+    {
+        var deferred = value as DeferredResource;
+        canCache = true;
+        if (materialize)
+        {
+            GetResourceValue(key, ref value, out canCache);
+        }
+
+        deferredNull = materialize && value is null && deferred?.IsUnavailable == true;
+        return materialize || deferred?.IsUnavailable != true;
     }
 
     /// <summary>Projects a captured entry without invoking hooks for ordinary resource snapshots.</summary>
@@ -89,18 +104,6 @@ public partial class ResourceDictionary
         }
 
         return value;
-    }
-
-    /// <summary>Withdraws a provisional definition context when no accepted entry retains its value.</summary>
-    /// <param name="value">The constructed or hook-provided resource value.</param>
-    private void ReleaseUnusedDeferredContext(object? value)
-    {
-        if (value is not DependencyObject dependencyObject || GetContextValues().Contains(dependencyObject))
-        {
-            return;
-        }
-
-        ResourceDictionaryInheritanceContextHelpers.ReconcileContext(this, null, dependencyObject);
     }
 
     /// <summary>Owns construction, recursion detection and the successful shared value independently of storage.</summary>
@@ -123,17 +126,8 @@ public partial class ResourceDictionary
         /// <summary>Retains the native failed-construction location marker for subsequent lookups.</summary>
         private bool _failed;
 
-        /// <summary>Withdraws context from a shared construction superseded by a value hook.</summary>
-        /// <param name="owner">The resource definition owner.</param>
-        internal void ReleaseUnusedContext(ResourceDictionary owner)
-        {
-            if (!shared)
-            {
-                return;
-            }
-
-            owner.ReleaseUnusedDeferredContext(_value);
-        }
+        /// <summary>Gets whether an active or failed construction excludes this key from existence lookup.</summary>
+        internal bool IsUnavailable => Volatile.Read(ref _resolving) || Volatile.Read(ref _failed);
 
         /// <summary>Constructs a value and retains native recursion and failed-construction markers.</summary>
         /// <param name="owner">The dictionary supplying the definition context and sealing policy.</param>
@@ -155,45 +149,30 @@ public partial class ResourceDictionary
                     return null;
                 }
 
+                object? value;
                 _resolving = true;
                 try
                 {
-                    object? value;
-                    try
-                    {
-                        value = _factory();
-                    }
-                    catch
-                    {
-                        _failed = true;
-                        throw;
-                    }
-
-                    if (shared)
-                    {
-                        try
-                        {
-                            owner.PrepareResourceValue(value!);
-                        }
-                        catch
-                        {
-                            owner.ReleaseUnusedDeferredContext(value);
-                            throw;
-                        }
-                    }
-
-                    if (shared)
-                    {
-                        _value = value;
-                        _factory = null;
-                    }
-
-                    return value;
+                    value = _factory();
+                }
+                catch
+                {
+                    _failed = true;
+                    throw;
                 }
                 finally
                 {
                     _resolving = false;
                 }
+
+                if (shared)
+                {
+                    owner.PrepareResourceValue(value!);
+                    _value = value;
+                    _factory = null;
+                }
+
+                return value;
             }
         }
     }
