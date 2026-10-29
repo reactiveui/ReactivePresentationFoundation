@@ -39,6 +39,7 @@
     "xaml-supplied-base-uri-tests",
     "contentelement-enabled-core-phase",
     "enabled-parent-descendant-propagation",
+    "xaml-getobject-failed-completion",
     "textblock-content-host-parity",
     "textblock-inline-formatting",
     "queue-history-scan-optimization"
@@ -102,14 +103,6 @@
           "tests/RPF.Presentation.Tests/XamlGetObjectDeclaredTypeParity"
         ],
         "tokenHash": "9502290EF5A779670C110CCE6321F38EEFC40394075CDE0DF3FB44B79A76D99C"
-      },
-      "xaml-getobject-failed-completion": {
-        "owner": "codex-getobject-completion-8bc7788fd0a74057bb42940eaaee8747",
-        "expiresUtc": "2026-10-29T22:15:42.6758920\u002B00:00",
-        "scopes": [
-          "src/RPF.System.Xaml/XamlObjectWriter.Completion.cs"
-        ],
-        "tokenHash": "E10509EA58EF271C26FA7C0B738CD1C6289CE7A018C74BF5C7E157F990CE0E60"
       },
       "deferrable-content-dictionary-integration": {
         "owner": "codex-writable-list-6c1f7775d7454d098092426237d053bc",
@@ -5740,6 +5733,13 @@
         "command": "checkpoint",
         "baseCommit": "2505fb0c5ce221586bf7ccf76aaf0c04a56395ab",
         "validUntilUtc": "2026-10-29T22:15:42.6758920\u002B00:00"
+      },
+      "cf18500e8204476599a15883f7f5bd35": {
+        "id": "xaml-getobject-failed-completion",
+        "owner": "codex-getobject-completion-8bc7788fd0a74057bb42940eaaee8747",
+        "command": "release",
+        "baseCommit": "4611c7430de40848daaed025ce39840ba5a03307",
+        "validUntilUtc": "2026-10-29T22:15:42.6758920\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -9029,7 +9029,7 @@
     {
       "id": "xaml-getobject-failed-completion",
       "priority": 2,
-      "status": "in-progress",
+      "status": "ready",
       "title": "Match completion of failed GetObject frames",
       "source": "Native XamlObjectWriter enters the retrieved frame before invoking the getter and treats its completion separately after failure.",
       "dependsOn": [],
@@ -9041,13 +9041,7 @@
         "Verify the coordinated GetObject failure recovery and existing writer tests on Fedora net10.0 and net11.0."
       ],
       "nextActions": "Claim before edits and coordinate with xaml-getobject-declared-type owner.",
-      "claim": {
-        "owner": "codex-getobject-completion-8bc7788fd0a74057bb42940eaaee8747",
-        "expiresUtc": "2026-10-29T22:15:42.6758920\u002B00:00",
-        "scopes": [
-          "src/RPF.System.Xaml/XamlObjectWriter.Completion.cs"
-        ]
-      },
+      "claim": null,
       "lastCheckpoint": {
         "commit": "03413af6587f172ccdf6e9cb020f379efe40d332",
         "summary": "Retrieved frames complete before ordinary construction, preserving a null frame after a getter failure.",
