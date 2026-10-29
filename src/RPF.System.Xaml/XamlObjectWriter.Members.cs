@@ -26,6 +26,7 @@ public partial class XamlObjectWriter
         frame.Member = null;
         frame.Value = null;
         frame.HasValue = false;
+        frame.MemberValueAssigned = false;
     }
 
     /// <summary>Retrieves the existing value of a read-only collection member.</summary>
@@ -44,7 +45,11 @@ public partial class XamlObjectWriter
         _result = null;
         EnsureInstance(parent);
         var parentInstance = parent.Instance;
-        var frame = new ObjectFrame(parentMember.Type, true);
+        var frame = new ObjectFrame(parentMember.Type, true)
+        {
+            NamespaceRestore = _pendingNamespaceRestore ?? new Dictionary<string, string>(_namespaces, StringComparer.Ordinal),
+        };
+        _pendingNamespaceRestore = null;
         _frames.Add(frame);
         object value;
         try
@@ -62,7 +67,7 @@ public partial class XamlObjectWriter
         }
 
         // A getter can change the active scope before returning its instance.
-        var target = Current ?? frame;
+        var target = Current ?? _emptyFrame;
         target.Instance = value;
         target.Created = true;
 

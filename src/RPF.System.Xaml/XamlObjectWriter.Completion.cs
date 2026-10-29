@@ -26,7 +26,16 @@ public partial class XamlObjectWriter
         var frame = Current;
         if (frame.Retrieved)
         {
+            var parent = _frames.Count < ParentFrameOffset ? null : _frames[_frames.Count - ParentFrameOffset];
+            if (parent?.MemberValueAssigned == true)
+            {
+                var error = new XamlDuplicateMemberException(parent.Member, parent.Type);
+                SetExceptionCoordinates(error);
+                throw error;
+            }
+
             _frames.RemoveAt(_frames.Count - 1);
+            RestoreNamespaces(frame);
             _result = frame.Instance;
             return;
         }
@@ -150,6 +159,19 @@ public partial class XamlObjectWriter
         if (parent is null)
         {
             return;
+        }
+
+        if (parent.Instance is not null &&
+            !(parent.Member.IsDirective && (parent.Member.Type.IsCollection || parent.Member.Type.IsDictionary)))
+        {
+            if (parent.MemberValueAssigned)
+            {
+                var error = new XamlDuplicateMemberException(parent.Member, parent.Type);
+                SetExceptionCoordinates(error);
+                throw error;
+            }
+
+            parent.MemberValueAssigned = true;
         }
 
         if (value is NameFixup fixup)

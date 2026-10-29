@@ -30,6 +30,9 @@ public partial class XamlObjectWriter : XamlWriter, IXamlLineInfoConsumer
     /// <summary>The service providers waiting for scope completion.</summary>
     private readonly List<WriterServiceProvider> _services = new();
 
+    /// <summary>The untyped scope that remains after clearing the node stream.</summary>
+    private ObjectFrame _emptyFrame = new(null);
+
     /// <summary>The context base URI, initially null and retained through Clear independently of settings.</summary>
     private Uri _baseUri;
 
@@ -134,6 +137,7 @@ public partial class XamlObjectWriter : XamlWriter, IXamlLineInfoConsumer
         _deferredScopes.Clear();
         _deferredLoader = null;
         _frames.Clear();
+        _emptyFrame = new(null);
         _fixups.Clear();
         _services.Clear();
         _nameScope.Clear();

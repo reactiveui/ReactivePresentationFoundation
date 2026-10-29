@@ -42,14 +42,21 @@ public partial class XamlObjectWriter
             _hasRoot = true;
         }
 
-        var frame = new ObjectFrame(xamlType) { NamespaceRestore = _pendingNamespaceRestore ?? new Dictionary<string, string>(_namespaces, StringComparer.Ordinal) };
+        var frame = Current is null ? _emptyFrame : new ObjectFrame(xamlType);
+        frame.Type = xamlType;
+        frame.NamespaceRestore = _pendingNamespaceRestore ?? new Dictionary<string, string>(_namespaces, StringComparer.Ordinal);
         _pendingNamespaceRestore = null;
         _frames.Add(frame);
+        _emptyFrame = new(null);
         if (_frames.Count != 1 || _settings.RootObjectInstance is null)
         {
             return;
         }
 
+        // The configured root replaces even an instance returned into Clear's untyped scope.
+        frame.Instance = null;
+        frame.Created = false;
+        frame.BeforeProperties = false;
         EnsureInstance(frame);
     }
 

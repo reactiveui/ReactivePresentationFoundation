@@ -32,9 +32,6 @@ public partial class XamlObjectWriter
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "SST1401", Justification = "This private state carrier exposes fields only to the containing writer implementation.")]
     private sealed class ObjectFrame
     {
-        /// <summary>The declared object type.</summary>
-        internal readonly XamlType Type;
-
         /// <summary>Whether this frame represents an existing collection.</summary>
         internal readonly bool Retrieved;
 
@@ -45,6 +42,9 @@ public partial class XamlObjectWriter
         /// <summary>The ordered constructor or factory arguments.</summary>
         [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "SST2322", Justification = "The containing writer owns and mutates this private frame's argument list.")]
         internal readonly List<object> Arguments = new();
+
+        /// <summary>The declared object type.</summary>
+        internal XamlType Type;
 
         /// <summary>The constructed or retrieved instance.</summary>
         internal object Instance;
@@ -66,6 +66,9 @@ public partial class XamlObjectWriter
 
         /// <summary>Whether a scalar awaits EndMember.</summary>
         internal bool HasValue;
+
+        /// <summary>Whether an object value has already been assigned to the open member.</summary>
+        internal bool MemberValueAssigned;
 
         /// <summary>Whether the current connection value has begun assignment.</summary>
         internal bool ConnectionValueAssigned;
