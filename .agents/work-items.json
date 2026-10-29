@@ -2861,7 +2861,8 @@
         "src/RPF.WindowsBase/DependencyObject.CurrentValues.cs",
         "src/RPF.WindowsBase/DependencyObject.DeferredCurrentValues.cs",
         "src/RPF.WindowsBase/DependencyObject.AcceptedStorage.cs",
-        "src/RPF.WindowsBase/DependencyObject.cs"
+        "src/RPF.WindowsBase/DependencyObject.cs",
+        "tests/RPF.WindowsBase.Tests/FreezableAssignedFallbackTests.cs"
       ],
       "acceptanceCriteria": [
         "Characterize and match native WPF GetAsFrozen after OneWay binding and current values, including exceptions and retained source state.",
