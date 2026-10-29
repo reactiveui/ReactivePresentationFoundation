@@ -2,8 +2,7 @@
   "version": 1,
   "nextReady": [
     "github-central-task-locking",
-    "freezable-frozen-current-binding",
-    "wpf-deferred-loader-state"
+    "freezable-frozen-current-binding"
   ],
   "coordination": {
     "version": 1,
@@ -141,6 +140,14 @@
           "src/RPF.System.Xaml/XamlObjectWriter.Values.cs"
         ],
         "tokenHash": "69E3337A1D9F7C3B99B71291F6B2584F3B8DF198CF4879D332EEB21871E8756B"
+      },
+      "wpf-deferred-loader-state": {
+        "owner": "codex-wpf-loader-20261029",
+        "expiresUtc": "2026-10-29T07:24:25.9567152\u002B00:00",
+        "scopes": [
+          "src/RPF.PresentationFramework/Markup/WpfXamlLoaderState.cs"
+        ],
+        "tokenHash": "E18EAC3389631DA3A9E5B332E100F83AEC0987989EDA65343E80ECE96A8546FA"
       }
     },
     "completed": {
@@ -2620,6 +2627,13 @@
         "command": "renew",
         "baseCommit": "f5b2ced10858ca308f86ed307e9caa9872685163",
         "validUntilUtc": "2026-10-29T07:15:32.2955580\u002B00:00"
+      },
+      "14b5382b941f4c5d9f4db9ed18389ba3": {
+        "id": "wpf-deferred-loader-state",
+        "owner": "codex-wpf-loader-20261029",
+        "command": "claim",
+        "baseCommit": "7f358549c2dd236b8c1e9bab6d66805eacbbc959",
+        "validUntilUtc": "2026-10-29T07:24:25.9567152\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -4233,7 +4247,7 @@
     {
       "id": "wpf-deferred-loader-state",
       "priority": 2,
-      "status": "ready",
+      "status": "in-progress",
       "title": "Reuse WPF loader state for deferred BAML writers",
       "source": "Native deferred object writers use a real WpfXamlLoader initialization callback for persistence IDs, namespace metadata and frame state. Coordinate with deferred-resource and DeferrableContent bridge owners.",
       "dependsOn": [],
@@ -4245,7 +4259,13 @@
         "Verify native-backed TUnit writer metadata and deferred BAML integration locally on Windows and Linux net10.0 and net11.0 without GitHub Actions."
       ],
       "nextActions": "Claim the loader state file before editing; coordinate XAML node stream integration and exact callback timing with the active BAML and bridge owners.",
-      "claim": null
+      "claim": {
+        "owner": "codex-wpf-loader-20261029",
+        "expiresUtc": "2026-10-29T07:24:25.9567152\u002B00:00",
+        "scopes": [
+          "src/RPF.PresentationFramework/Markup/WpfXamlLoaderState.cs"
+        ]
+      }
     }
   ]
 }
