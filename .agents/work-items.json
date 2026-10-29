@@ -140,15 +140,6 @@
         ],
         "tokenHash": "0C7B666B4529689861E6E9C98EF8267005DA7C847E0872993B413B5A36B91184"
       },
-      "ianimation-interface-parity": {
-        "owner": "codex-linux-ianimation-20261029",
-        "expiresUtc": "2026-10-29T19:24:30.6812513\u002B00:00",
-        "scopes": [
-          "src/RPF.PresentationCore/Animation/IAnimation.cs",
-          "tests/RPF.Presentation.Tests/IAnimationApiParityTests.cs"
-        ],
-        "tokenHash": "54CC2560FC25A77E880B7FF8AC6823F43F6C41D859A170F79857EEB603BC0FEE"
-      },
       "deferrable-content-dictionary-integration": {
         "owner": "codex-linux-deferred-consumer-ffbe12728e0a4164b49dab6bc1b99eed",
         "expiresUtc": "2026-10-29T19:34:13.1697731\u002B00:00",
@@ -352,6 +343,13 @@
         "tests": "Linux Release net10 strict PresentationFramework build 0 warnings/errors; analyzer-equipped focused API test against the built product assembly passed 1/1, checking type/constructor/method metadata, nullability and derived dispatch against WPF 10.0.13 reference metadata. Full Presentation.Tests, native WPF and Native AOT not run.",
         "completedUtc": "2026-10-29T15:39:41.9409296\u002B00:00",
         "owner": "codex-linux-xamlcreator-20261029"
+      },
+      "ianimation-interface-parity": {
+        "commit": "bbb6345c818c856f658897859565f1d1d3ae1d68",
+        "summary": "Added WPF IAnimation public interface with exact nullable-oblivious GetCurrentValue signature and consumer dispatch coverage.",
+        "tests": "Linux Release net10.0 strict PresentationCore build and test-only Presentation.Tests build succeeded with zero warnings/errors; IAnimationApiParityTests 2/2 passed. WPF 10.0.13 reference metadata and source reviewed on Linux; native WPF runtime not run. Tested on 5e5dc6bfa plus owned edits; published on non-overlapping parent dc5451c06, with other framework outputs reused for the test-only build.",
+        "completedUtc": "2026-10-29T15:40:23.2224953\u002B00:00",
+        "owner": "codex-linux-ianimation-20261029"
       }
     },
     "checkpoints": {
@@ -5185,6 +5183,13 @@
         "command": "complete",
         "baseCommit": "518598579d9c6e094f682e8330208a238d1cb41c",
         "validUntilUtc": "2026-10-29T19:22:59.7626392\u002B00:00"
+      },
+      "608316081b704ccf9478a11b62bcc635": {
+        "id": "ianimation-interface-parity",
+        "owner": "codex-linux-ianimation-20261029",
+        "command": "complete",
+        "baseCommit": "bbb6345c818c856f658897859565f1d1d3ae1d68",
+        "validUntilUtc": "2026-10-29T19:24:30.6812513\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -5262,7 +5267,7 @@
     {
       "id": "ianimation-interface-parity",
       "priority": 1,
-      "status": "in-progress",
+      "status": "complete",
       "title": "Add WPF IAnimation interface",
       "source": "WPF PresentationCore exposes the independent System.Windows.Media.Animation.IAnimation interface with GetCurrentValue; RPF currently omits it.",
       "dependsOn": [],
@@ -5275,13 +5280,13 @@
         "Add C# tests for metadata and interface dispatch with a custom implementation; run strict Linux build and focused tests."
       ],
       "nextActions": "Claim before editing; verify source and reference metadata.",
-      "claim": {
-        "owner": "codex-linux-ianimation-20261029",
-        "expiresUtc": "2026-10-29T19:24:30.6812513\u002B00:00",
-        "scopes": [
-          "src/RPF.PresentationCore/Animation/IAnimation.cs",
-          "tests/RPF.Presentation.Tests/IAnimationApiParityTests.cs"
-        ]
+      "claim": null,
+      "completion": {
+        "commit": "bbb6345c818c856f658897859565f1d1d3ae1d68",
+        "summary": "Added WPF IAnimation public interface with exact nullable-oblivious GetCurrentValue signature and consumer dispatch coverage.",
+        "tests": "Linux Release net10.0 strict PresentationCore build and test-only Presentation.Tests build succeeded with zero warnings/errors; IAnimationApiParityTests 2/2 passed. WPF 10.0.13 reference metadata and source reviewed on Linux; native WPF runtime not run. Tested on 5e5dc6bfa plus owned edits; published on non-overlapping parent dc5451c06, with other framework outputs reused for the test-only build.",
+        "completedUtc": "2026-10-29T15:40:23.2224953\u002B00:00",
+        "owner": "codex-linux-ianimation-20261029"
       }
     },
     {
