@@ -46,12 +46,14 @@ public class XmlNamespaceMappingCollection : XmlNamespaceManager, ICollection<Xm
     }
 
     /// <summary>Removes namespace mappings from the current scope.</summary>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("Style", "SST2225", Justification = "WPF traverses its virtual nongeneric enumerator when clearing mappings.")]
     public void Clear()
     {
-        foreach (XmlNamespaceMapping mapping in this)
+        var count = Count;
+        var mappings = new XmlNamespaceMapping[count];
+        CopyTo(mappings, 0);
+        for (var i = 0; i < count; i++)
         {
-            _ = Remove(mapping);
+            _ = Remove(mappings[i]);
         }
     }
 
