@@ -1,7 +1,6 @@
 {
   "version": 1,
   "nextReady": [
-    "setter-xaml-null-property-expectation-parity",
     "routed-command-event-args-parity",
     "trigger-collection-mutation-parity",
     "animation-timeline-identity-base-parity",
@@ -153,6 +152,14 @@
           "tests/RPF.Baml.Tests/DeferrableContentBridgeIntegration"
         ],
         "tokenHash": "6B69EFA9F1D442B4BE06B1CA691253962348E45926AAD05E15EDF6AB1627F679"
+      },
+      "setter-xaml-null-property-expectation-parity": {
+        "owner": "codex-linux-settertest-20261029",
+        "expiresUtc": "2026-10-29T19:41:14.5257446\u002B00:00",
+        "scopes": [
+          "tests/RPF.Presentation.Tests/SetterXamlConversionTests.cs"
+        ],
+        "tokenHash": "AAEA7FF25C6AEFB3E05264D66EA1F6BE9E54F43ECDB674300113DB295BCD9063"
       }
     },
     "completed": {
@@ -5191,6 +5198,13 @@
         "command": "complete",
         "baseCommit": "bbb6345c818c856f658897859565f1d1d3ae1d68",
         "validUntilUtc": "2026-10-29T19:24:30.6812513\u002B00:00"
+      },
+      "16ae2de0e6aa4c3798999d333c09c759": {
+        "id": "setter-xaml-null-property-expectation-parity",
+        "owner": "codex-linux-settertest-20261029",
+        "command": "claim",
+        "baseCommit": "b88e3bd35eba630fc2930207b829adc582c43376",
+        "validUntilUtc": "2026-10-29T19:41:14.5257446\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -5242,7 +5256,7 @@
     {
       "id": "setter-xaml-null-property-expectation-parity",
       "priority": 1,
-      "status": "ready",
+      "status": "in-progress",
       "title": "Correct Setter XAML null property expectation",
       "source": "WPF Setter.EndInit validates the unresolved null dependency property with parameter name property.",
       "dependsOn": [],
@@ -5253,7 +5267,13 @@
         "Update the existing invalid-property XAML assertion to WPF parameter name property and verify the affected test on Linux."
       ],
       "nextActions": "Run focused Setter XAML tests against the integrated WPF-compatible Setter implementation.",
-      "claim": null
+      "claim": {
+        "owner": "codex-linux-settertest-20261029",
+        "expiresUtc": "2026-10-29T19:41:14.5257446\u002B00:00",
+        "scopes": [
+          "tests/RPF.Presentation.Tests/SetterXamlConversionTests.cs"
+        ]
+      }
     },
     {
       "id": "xml-namespace-mapping-enumeration-parity",
