@@ -4,8 +4,7 @@
     "github-central-task-locking",
     "freezable-frozen-current-binding",
     "framework-language-api-metadata",
-    "uielement-isvisible-parity",
-    "xaml-connection-state"
+    "uielement-isvisible-parity"
   ],
   "coordination": {
     "version": 1,
@@ -138,6 +137,14 @@
           "src/RPF.PresentationFramework/Markup/WpfXamlLoaderState.cs"
         ],
         "tokenHash": "E18EAC3389631DA3A9E5B332E100F83AEC0987989EDA65343E80ECE96A8546FA"
+      },
+      "xaml-connection-state": {
+        "owner": "codex-xaml-connection-state-20261029",
+        "expiresUtc": "2026-10-29T07:26:29.2596552\u002B00:00",
+        "scopes": [
+          "src/RPF.System.Xaml/XamlObjectWriter.Frames.cs"
+        ],
+        "tokenHash": "B61187F12DE39570CB386B8538FBFF575150B579BC90C338157EA83BEA46528B"
       }
     },
     "completed": {
@@ -2638,6 +2645,13 @@
         "command": "release",
         "baseCommit": "fb421147c6fbaa57bcdef1eb7cd8f41210802c92",
         "validUntilUtc": "2026-10-29T07:19:03.3944325\u002B00:00"
+      },
+      "0b1ddb22818e4a2880c593a05508679a": {
+        "id": "xaml-connection-state",
+        "owner": "codex-xaml-connection-state-20261029",
+        "command": "claim",
+        "baseCommit": "f33b23edaf4f396b06ad05bfe7bbbf5fa84416f4",
+        "validUntilUtc": "2026-10-29T07:26:29.2596552\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -4263,7 +4277,7 @@
     {
       "id": "xaml-connection-state",
       "priority": 2,
-      "status": "ready",
+      "status": "in-progress",
       "title": "Preserve XAML connection assignment state",
       "source": "Native writer retains a ConnectionId assignment after connector callback or unboxing failures, avoiding duplicate callbacks on retry. Coordinate with active directive and member-state owners.",
       "dependsOn": [],
@@ -4275,7 +4289,13 @@
         "Verify native-backed TUnit cases locally on Windows and Linux net10.0 and net11.0 without GitHub Actions."
       ],
       "nextActions": "Claim the writer frame file before editing; coordinate state lifetime with the active directive and member-state owners and verify native failure cases.",
-      "claim": null
+      "claim": {
+        "owner": "codex-xaml-connection-state-20261029",
+        "expiresUtc": "2026-10-29T07:26:29.2596552\u002B00:00",
+        "scopes": [
+          "src/RPF.System.Xaml/XamlObjectWriter.Frames.cs"
+        ]
+      }
     }
   ]
 }
