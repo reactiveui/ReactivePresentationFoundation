@@ -1,6 +1,7 @@
 {
   "version": 1,
   "nextReady": [
+    "setter-collection-wpf-parity",
     "grid-definition-offset-parity",
     "dependency-property-metadata-validation-parity",
     "github-central-task-locking",
@@ -4461,6 +4462,23 @@
     ]
   },
   "items": [
+    {
+      "id": "setter-collection-wpf-parity",
+      "priority": 1,
+      "status": "ready",
+      "title": "Match WPF SetterBaseCollection API and mutation semantics",
+      "source": "WPF SetterBaseCollection exposes getter-only IsSealed and validates mutations without owner-thread verification, sealing before its children.",
+      "dependsOn": [],
+      "scopes": [
+        "src/RPF.PresentationFramework/SetterBaseCollection.cs",
+        "tests/RPF.Presentation.Tests/SetterBaseCollectionParity"
+      ],
+      "acceptanceCriteria": [
+        "Match WPF IsSealed API, validation and exception ordering, and sequential cross-thread collection mutations while preserving RPF version invalidation and public constructor.",
+        "Add C# tests for public and protected API, mutable and sealed behavior, failed sealing, argument validation and sequential foreign-thread access; run strict Linux builds and relevant tests."
+      ],
+      "nextActions": "Claim before editing; compare WPF source and reference metadata, and record test evidence."
+    },
     {
       "id": "validationrule-bindinggroup-forwarding-parity",
       "priority": 2,
