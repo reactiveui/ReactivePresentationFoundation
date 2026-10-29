@@ -1,7 +1,6 @@
 {
   "version": 1,
   "nextReady": [
-    "grid-definition-collection-guard-parity",
     "dispatcher-legacy-begininvoke-parity",
     "grid-definition-offset-parity",
     "dependency-property-metadata-validation-parity",
@@ -178,6 +177,18 @@
           "tests/RPF.Presentation.Tests/ContentEnabledDependencyTests.cs"
         ],
         "tokenHash": "D33E75BE9A122EC2A205CDD8EF4C1CA737A4997DFC1B301BB413FDC566F07782"
+      },
+      "grid-definition-collection-guard-parity": {
+        "owner": "codex-linux-grid-guards-20261029",
+        "expiresUtc": "2026-10-29T18:25:06.4096319\u002B00:00",
+        "scopes": [
+          "src/RPF.PresentationFramework/Grid.cs",
+          "src/RPF.PresentationFramework/ColumnDefinitionCollection.cs",
+          "src/RPF.PresentationFramework/RowDefinitionCollection.cs",
+          "tests/RPF.Presentation.Tests/GridTests.cs",
+          "tests/RPF.Presentation.Tests/GridDefinitionCollectionGuardParity"
+        ],
+        "tokenHash": "3264753AFE7F1763C108D64E6376F0FD438C29A30716F0CF9CD8DCACDA163ACE"
       }
     },
     "completed": {
@@ -4678,6 +4689,13 @@
         "command": "claim",
         "baseCommit": "30ff50091c24f401757ef89e3f09afc312ec33f4",
         "validUntilUtc": "2026-10-29T18:24:21.3526027\u002B00:00"
+      },
+      "71f5b3e22424490f9e137267fe93a8a1": {
+        "id": "grid-definition-collection-guard-parity",
+        "owner": "codex-linux-grid-guards-20261029",
+        "command": "claim",
+        "baseCommit": "dff3bea18dbbcb60c595b574cf5cb04fa865eb03",
+        "validUntilUtc": "2026-10-29T18:25:06.4096319\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -4729,7 +4747,7 @@
     {
       "id": "grid-definition-collection-guard-parity",
       "priority": 1,
-      "status": "ready",
+      "status": "in-progress",
       "title": "Match WPF grid definition collection layout guards",
       "source": "WPF definition collections expose read-only layout state and guard mutators during Grid measure and arrange; typed Remove intentionally differs from IList.Remove.",
       "dependsOn": [],
@@ -4745,7 +4763,17 @@
         "Add focused Linux tests for both phases, invalid arguments, interface dispatch, generic Remove, and state recovery after exceptions."
       ],
       "nextActions": "Preserve existing queue checkpoints and broader grid collection/base-type parity follow-ups; compare WPF source and test observable behavior on Linux.",
-      "claim": null
+      "claim": {
+        "owner": "codex-linux-grid-guards-20261029",
+        "expiresUtc": "2026-10-29T18:25:06.4096319\u002B00:00",
+        "scopes": [
+          "src/RPF.PresentationFramework/Grid.cs",
+          "src/RPF.PresentationFramework/ColumnDefinitionCollection.cs",
+          "src/RPF.PresentationFramework/RowDefinitionCollection.cs",
+          "tests/RPF.Presentation.Tests/GridTests.cs",
+          "tests/RPF.Presentation.Tests/GridDefinitionCollectionGuardParity"
+        ]
+      }
     },
     {
       "id": "request-navigate-null-event-parity",
