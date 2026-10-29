@@ -6025,7 +6025,8 @@
       "source": "Native writer retains the started member when root connector initialization throws; subsequent StartMember reports missing EndMember without retrying the callback. Coordinate with xaml-root-connection-parity.",
       "dependsOn": [],
       "scopes": [
-        "src/RPF.System.Xaml/XamlObjectWriter.Nodes.cs"
+        "src/RPF.System.Xaml/XamlObjectWriter.Nodes.cs",
+        "tests/RPF.Presentation.Tests/XamlMemberErrorStateParityTests.cs"
       ],
       "acceptanceCriteria": [
         "Match native member and callback state after root connector failures without regressing other writer error states.",
