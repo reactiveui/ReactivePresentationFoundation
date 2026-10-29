@@ -9000,7 +9000,12 @@
       "dependsOn": [],
       "scopes": [
         "src/RPF.System.Xaml/XamlObjectWriter.Members.cs",
-        "tests/RPF.Presentation.Tests/XamlGetObjectDeclaredTypeParity"
+        "src/RPF.System.Xaml/XamlObjectWriter.Completion.cs",
+        "src/RPF.System.Xaml/XamlObjectWriter.Frames.cs",
+        "src/RPF.System.Xaml/XamlObjectWriter.Nodes.cs",
+        "src/RPF.System.Xaml/XamlObjectWriter.cs",
+        "tests/RPF.Presentation.Tests/XamlGetObjectDeclaredTypeParity",
+        "tests/RPF.Presentation.Tests/XamlGetObjectCompletionParity"
       ],
       "acceptanceCriteria": [
         "Match WPF declared member type and object identity for GetObject, including callbacks, collections and ambient behavior.",
