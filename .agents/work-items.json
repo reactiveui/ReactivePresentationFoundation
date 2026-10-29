@@ -11,7 +11,6 @@
     "freezable-frozen-current-binding",
     "builtin-validation-rule-metadata-parity",
     "group-description-empty-sort-parity",
-    "xml-namespace-mapping-clear-parity",
     "relative-source-initialization-parity",
     "deferred-resource-dictionary-parity",
     "xaml-writer-root-context",
@@ -194,6 +193,15 @@
           "tests/RPF.Presentation.Tests/IAnimationApiParityTests.cs"
         ],
         "tokenHash": "54CC2560FC25A77E880B7FF8AC6823F43F6C41D859A170F79857EEB603BC0FEE"
+      },
+      "xml-namespace-mapping-enumeration-parity": {
+        "owner": "codex-linux-xmlenumerator-20261029",
+        "expiresUtc": "2026-10-29T19:26:24.1040675\u002B00:00",
+        "scopes": [
+          "src/RPF.PresentationFramework/Data/XmlNamespaceMappingCollection.cs",
+          "tests/RPF.Presentation.Tests/XmlNamespaceMappingEnumerationParity"
+        ],
+        "tokenHash": "FBE0DAEB2FA610B311C19B40EDA468B6607C504CBBD9407FDAE490337EE8A888"
       }
     },
     "completed": {
@@ -5096,6 +5104,13 @@
         "command": "claim",
         "baseCommit": "368e668f0815b89458592e57c12909fced70bda4",
         "validUntilUtc": "2026-10-29T19:25:26.4591281\u002B00:00"
+      },
+      "bce58d5e3e68442784ac49ca6f1626a4": {
+        "id": "xml-namespace-mapping-enumeration-parity",
+        "owner": "codex-linux-xmlenumerator-20261029",
+        "command": "claim",
+        "baseCommit": "da6858a2af783f5cf694641d0c9bd06971bbb29e",
+        "validUntilUtc": "2026-10-29T19:26:24.1040675\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -5147,7 +5162,7 @@
     {
       "id": "xml-namespace-mapping-enumeration-parity",
       "priority": 2,
-      "status": "ready",
+      "status": "in-progress",
       "title": "Match WPF XML namespace enumeration ordering",
       "source": "WPF XmlNamespaceMappingCollection skips reserved prefixes before virtual LookupNamespace calls; RPF looks them up before filtering, causing observable extra calls or errors.",
       "dependsOn": [],
@@ -5160,7 +5175,14 @@
         "Add focused C# virtual lookup ordering and exception tests and run relevant Linux checks."
       ],
       "nextActions": "Claim before edits; verify both typed and non-generic enumeration and real lookup behavior against WPF source.",
-      "claim": null
+      "claim": {
+        "owner": "codex-linux-xmlenumerator-20261029",
+        "expiresUtc": "2026-10-29T19:26:24.1040675\u002B00:00",
+        "scopes": [
+          "src/RPF.PresentationFramework/Data/XmlNamespaceMappingCollection.cs",
+          "tests/RPF.Presentation.Tests/XmlNamespaceMappingEnumerationParity"
+        ]
+      }
     },
     {
       "id": "ianimation-interface-parity",
