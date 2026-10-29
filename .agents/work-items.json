@@ -167,6 +167,15 @@
           "tests/RPF.WindowsBase.Tests/DispatcherLegacyBeginInvokeParity"
         ],
         "tokenHash": "93CD645B0DE1AFAB7A1D2E710D1D2020B203F4FF15EB20B61B733AE9B6AE7AD8"
+      },
+      "validationrule-bindinggroup-forwarding-parity": {
+        "owner": "codex-linux-validationrule-20261029",
+        "expiresUtc": "2026-10-29T17:42:01.0139996\u002B00:00",
+        "scopes": [
+          "src/RPF.PresentationFramework/Controls/ValidationRule.cs",
+          "tests/RPF.Presentation.Tests/ValidationRuleBindingGroupParity"
+        ],
+        "tokenHash": "7F78ACB7BE0348C07D5D4B7799E02A143592CFB4694B7B3BCD257270D23790A8"
       }
     },
     "completed": {
@@ -4392,6 +4401,13 @@
         "command": "complete",
         "baseCommit": "0b3ab81cc5f5d3a0cb66e728f539c61fdcf8e8e9",
         "validUntilUtc": "2026-10-29T17:27:45.3808746\u002B00:00"
+      },
+      "a8fe6c449a434bf79742bc731a304bfb": {
+        "id": "validationrule-bindinggroup-forwarding-parity",
+        "owner": "codex-linux-validationrule-20261029",
+        "command": "claim",
+        "baseCommit": "b5e485c41acf49dac17d80e19ded08c9199818da",
+        "validUntilUtc": "2026-10-29T17:42:01.0139996\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -4443,7 +4459,7 @@
     {
       "id": "validationrule-bindinggroup-forwarding-parity",
       "priority": 2,
-      "status": "ready",
+      "status": "in-progress",
       "title": "Match WPF ValidationRule BindingGroup forwarding",
       "source": "WPF ValidationRule always passes the BindingGroup to the two-argument Validate overload independent of validation step; RPF incorrectly passes the proposed value for early steps, and its Validate reference parameters carry nullable annotations absent in WPF.",
       "dependsOn": [],
@@ -4456,7 +4472,14 @@
         "Add C# direct and real BindingGroup validation tests covering stages, nulls, exceptions and metadata; run relevant Linux tests."
       ],
       "nextActions": "Claim before edits; compare WPF ValidationRule implementation and reference metadata, then test dispatch in actual group validation.",
-      "claim": null
+      "claim": {
+        "owner": "codex-linux-validationrule-20261029",
+        "expiresUtc": "2026-10-29T17:42:01.0139996\u002B00:00",
+        "scopes": [
+          "src/RPF.PresentationFramework/Controls/ValidationRule.cs",
+          "tests/RPF.Presentation.Tests/ValidationRuleBindingGroupParity"
+        ]
+      }
     },
     {
       "id": "dispatcher-legacy-begininvoke-parity",
