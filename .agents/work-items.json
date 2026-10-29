@@ -1,6 +1,8 @@
 {
   "version": 1,
   "nextReady": [
+    "content-host-interface-parity",
+    "textblock-content-host-parity",
     "routed-command-event-args-parity",
     "trigger-collection-mutation-parity",
     "animation-timeline-identity-base-parity",
@@ -5323,6 +5325,45 @@
     ]
   },
   "items": [
+    {
+      "id": "content-host-interface-parity",
+      "priority": 2,
+      "status": "ready",
+      "title": "Add WPF IContentHost interface",
+      "source": "WPF PresentationCore exposes System.Windows.IContentHost with hit testing, child rectangles, hosted elements and desired-size notification; RPF lacks the public interface.",
+      "dependsOn": [],
+      "scopes": [
+        "src/RPF.PresentationCore/IContentHost.cs",
+        "tests/RPF.Presentation.Tests/ContentHostApiParity"
+      ],
+      "acceptanceCriteria": [
+        "Expose the WPF interface and exact public member signatures and metadata.",
+        "Add focused C# tests for the API and interface dispatch; run Linux validation."
+      ],
+      "nextActions": "Claim before editing; compare WPF reference metadata and add a source-backed contract. TextBlock implementation is tracked separately.",
+      "claim": null
+    },
+    {
+      "id": "textblock-content-host-parity",
+      "priority": 3,
+      "status": "ready",
+      "title": "Implement WPF TextBlock IContentHost",
+      "source": "WPF TextBlock implements IContentHost for hosted element enumeration, hit testing, rectangle lookup and child size notification.",
+      "dependsOn": [
+        "content-host-interface-parity"
+      ],
+      "scopes": [
+        "src/RPF.PresentationFramework/TextBlock.cs",
+        "src/RPF.PresentationFramework/TextBlock.ContentHost",
+        "tests/RPF.Presentation.Tests/TextBlockContentHostParity"
+      ],
+      "acceptanceCriteria": [
+        "Match WPF TextBlock IContentHost API, hosted element traversal, hit testing, rectangle lookup and child-size behavior.",
+        "Add focused C# tests for valid, invalid, empty, nested and reentrant content; run Linux validation."
+      ],
+      "nextActions": "After the interface is complete, review WPF TextBlock and RPF layout internals; expand inactive scopes if additional files are necessary before claiming.",
+      "claim": null
+    },
     {
       "id": "item-container-template-parity",
       "priority": 1,
