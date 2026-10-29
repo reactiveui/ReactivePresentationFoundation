@@ -290,11 +290,11 @@
         "owner": "codex-xaml-root-20261029"
       },
       "central-package-sdk-authority": {
-        "commit": "0700f068ae447f4454ef8d04d6f65997abd89138",
-        "summary": "SDK selects configured packages while respecting central versions; build verifies one shared RPF cohort.",
-        "tests": "Windows rc3 net10 and net11 central SDK TUnit 9/9 each, canonical SDK 2/2; Linux rc3 net10 central SDK TUnit 9/9; Build.cs compiles and stale SDK feed rejected. Tests used the paired central-package commit.",
-        "nextActions": "Complete clean Linux cohort pack, verify release configuration and refresh checks after upstream UIElement change; then complete this item.",
-        "recordedUtc": "2026-10-29T10:01:48.8063208\u002B00:00",
+        "commit": "24dce9db6666fe6c0f370a64b56239d5d4e0c32d",
+        "summary": "Added a TUnit regression requiring every packaged RPF identity to use the single central cohort.",
+        "tests": "Windows rc3 net10 catalog regression 1/1; central SDK TUnit 9/9 on Windows net10/net11 and Linux net10; packaged SDK consumer restored built and ran on Windows and Linux.",
+        "nextActions": "Run catalog regression on Linux against final root table, finish clean cohort pack and complete.",
+        "recordedUtc": "2026-10-29T10:11:11.0206423\u002B00:00",
         "owner": "codex-cpm-sdk-a8b83d262a2943eeb0f4486f5f63e435"
       },
       "central-package-management-consolidation": {
@@ -3631,6 +3631,13 @@
         "command": "checkpoint",
         "baseCommit": "24dce9db6666fe6c0f370a64b56239d5d4e0c32d",
         "validUntilUtc": "2026-10-29T14:09:41.8241631\u002B00:00"
+      },
+      "3995496d140d476e9be5228b8d357426": {
+        "id": "central-package-sdk-authority",
+        "owner": "codex-cpm-sdk-a8b83d262a2943eeb0f4486f5f63e435",
+        "command": "checkpoint",
+        "baseCommit": "6672531c254fe31eb8c9aa472ee26254b1efeb3e",
+        "validUntilUtc": "2026-10-29T14:03:58.4912300\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -3707,11 +3714,11 @@
         ]
       },
       "lastCheckpoint": {
-        "commit": "0700f068ae447f4454ef8d04d6f65997abd89138",
-        "summary": "SDK selects configured packages while respecting central versions; build verifies one shared RPF cohort.",
-        "tests": "Windows rc3 net10 and net11 central SDK TUnit 9/9 each, canonical SDK 2/2; Linux rc3 net10 central SDK TUnit 9/9; Build.cs compiles and stale SDK feed rejected. Tests used the paired central-package commit.",
-        "nextActions": "Complete clean Linux cohort pack, verify release configuration and refresh checks after upstream UIElement change; then complete this item.",
-        "recordedUtc": "2026-10-29T10:01:48.8063208\u002B00:00",
+        "commit": "24dce9db6666fe6c0f370a64b56239d5d4e0c32d",
+        "summary": "Added a TUnit regression requiring every packaged RPF identity to use the single central cohort.",
+        "tests": "Windows rc3 net10 catalog regression 1/1; central SDK TUnit 9/9 on Windows net10/net11 and Linux net10; packaged SDK consumer restored built and ran on Windows and Linux.",
+        "nextActions": "Run catalog regression on Linux against final root table, finish clean cohort pack and complete.",
+        "recordedUtc": "2026-10-29T10:11:11.0206423\u002B00:00",
         "owner": "codex-cpm-sdk-a8b83d262a2943eeb0f4486f5f63e435"
       }
     },
