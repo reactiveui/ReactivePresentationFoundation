@@ -1,6 +1,7 @@
 {
   "version": 1,
   "nextReady": [
+    "routed-command-event-args-parity",
     "animation-timeline-identity-base-parity",
     "request-navigate-null-event-parity",
     "dispatcher-legacy-begininvoke-parity",
@@ -5020,6 +5021,25 @@
     ]
   },
   "items": [
+    {
+      "id": "routed-command-event-args-parity",
+      "priority": 1,
+      "status": "ready",
+      "title": "Match WPF routed command event arguments",
+      "source": "WPF routed command event arguments validate their command and dispatch typed handlers with a DependencyObject target; public and protected accessor metadata also differs.",
+      "dependsOn": [],
+      "scopes": [
+        "src/RPF.PresentationCore/CanExecuteRoutedEventArgs.cs",
+        "src/RPF.PresentationCore/ExecutedRoutedEventArgs.cs",
+        "tests/RPF.Presentation.Tests/RoutedCommandEventArgsParity"
+      ],
+      "acceptanceCriteria": [
+        "Match WPF constructor validation, typed handler dispatch and public/protected API metadata for both routed command argument types.",
+        "Add focused C# tests for argument validation, payload identity, delegate dispatch, target conversion and accessor metadata; run Linux tests."
+      ],
+      "nextActions": "Claim before editing; compare WPF source and compiled reference metadata, preserve existing routed command behavior.",
+      "claim": null
+    },
     {
       "id": "builtin-validation-rule-metadata-parity",
       "priority": 2,
