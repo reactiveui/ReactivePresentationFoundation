@@ -25,7 +25,7 @@ public partial class XamlObjectWriter
         var member = frame.Member;
         if (member == XamlLanguage.Initialization)
         {
-            var instance = ConvertInitializationValue(frame);
+            var instance = ConvertInitializationValue();
             PopCurrentFrame();
             frame = Current ?? _emptyFrame;
             frame.Instance = instance;
@@ -44,10 +44,10 @@ public partial class XamlObjectWriter
     }
 
     /// <summary>Validates initialization syntax before invoking the declared type converter.</summary>
-    /// <param name="frame">The type whose initialization member is completing.</param>
     /// <returns>The converted instance or original value.</returns>
-    private object ConvertInitializationValue(ObjectFrame frame)
+    private object ConvertInitializationValue()
     {
+        var frame = ReadParentFrame();
         var type = frame.Type;
         var descriptor = type.TypeConverter;
         var value = (Current ?? _emptyFrame).Instance;

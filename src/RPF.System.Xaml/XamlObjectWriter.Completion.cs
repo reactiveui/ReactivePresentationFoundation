@@ -145,10 +145,15 @@ public partial class XamlObjectWriter
             AttachObject(parent, frame, value);
         }
 
-        if (_scopeDepth == 1 && !_inDispose && _fixups.Count != 0)
+        if (_scopeDepth == 1 && !_inDispose && (_fixups.Count != 0 || _pendingCollectionAdds.Count != 0))
         {
             _result = value;
             ResolveFixups(true);
+        }
+
+        if (DeferPendingCollectionInitialization(frame))
+        {
+            return;
         }
 
         EndInitialization(Current);
@@ -252,7 +257,16 @@ public partial class XamlObjectWriter
             fixup.Target = parent;
             fixup.Member = parent.Member;
             fixup.Key = child.Key;
+            if (parent.Member == XamlLanguage.Key)
+            {
+                parent.Key = fixup;
+            }
+
             _fixups.Add(fixup);
+            if (parent.Member == XamlLanguage.Items)
+            {
+                AddItem(parent, child.Key, fixup);
+            }
         }
         else
         {

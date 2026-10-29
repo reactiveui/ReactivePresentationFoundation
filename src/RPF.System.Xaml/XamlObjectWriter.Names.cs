@@ -65,9 +65,11 @@ public partial class XamlObjectWriter
             }
 
             var value = fixup.Direct ? fixup.Scope.Resolve(fixup.Names[0]) : fixup.Extension?.ProvideValue(fixup.Provider);
-            AssignMember(fixup.Target, fixup.Member, value, fixup.Key);
+            AssignResolvedFixup(fixup, value);
             _ = _fixups.Remove(fixup);
         }
+
+        FlushPendingCollectionAdds(final);
     }
 
     /// <summary>Drains simple references before reporting unresolved names at graph completion.</summary>
@@ -95,7 +97,7 @@ public partial class XamlObjectWriter
                 continue;
             }
 
-            AssignMember(fixup.Target, fixup.Member, value, fixup.Key);
+            AssignResolvedFixup(fixup, value);
         }
 
         if (unresolved.Count == 0)
@@ -104,6 +106,27 @@ public partial class XamlObjectWriter
         }
 
         throw WriterError($"Unresolved reference '{string.Join(", ", unresolved)}'.");
+    }
+
+    /// <summary>Updates a queued slot or applies a resolved ordinary member.</summary>
+    /// <param name="fixup">The assignment token.</param>
+    /// <param name="value">The resolved value.</param>
+    private void AssignResolvedFixup(NameFixup fixup, object value)
+    {
+        if (fixup.PendingAdd is not { } pending)
+        {
+            AssignMember(fixup.Target, fixup.Member, value, fixup.Key);
+            return;
+        }
+
+        if (fixup.Member == XamlLanguage.Key)
+        {
+            pending.ResolveKey(value);
+        }
+        else
+        {
+            pending.ResolveValue(value);
+        }
     }
 
     /// <summary>Checks whether the names captured by a token can resolve before completion.</summary>

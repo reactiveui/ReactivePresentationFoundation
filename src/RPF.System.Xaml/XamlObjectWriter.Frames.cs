@@ -154,6 +154,9 @@ public partial class XamlObjectWriter
         /// <summary>The dictionary entry key.</summary>
         internal object Key;
 
+        /// <summary>The queued collection entry updated when this token resolves.</summary>
+        internal PendingCollectionAdd PendingAdd;
+
         /// <summary>The extension to reevaluate after resolution.</summary>
         internal System.Windows.Markup.MarkupExtension Extension;
 

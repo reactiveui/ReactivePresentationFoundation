@@ -25,6 +25,10 @@ public partial class XamlObjectWriter
         {
             CompleteConstructorArguments(frame.Member);
         }
+        else if (frame.Member == XamlLanguage.Initialization)
+        {
+            _ = CompleteMemberValue(frame);
+        }
         else if (Current.Type is null)
         {
             frame.Value = Current.Instance;

@@ -4,12 +4,16 @@
 #nullable disable
 using System.ComponentModel;
 using System.Globalization;
+using System.Runtime.InteropServices;
 
 namespace System.Xaml;
 
 /// <summary>Applies construction directives and inserts collection or dictionary entries.</summary>
 public partial class XamlObjectWriter
 {
+    /// <summary>The pending tails of collection adds, grouped by native dictionary equality.</summary>
+    private readonly Dictionary<object, PendingCollection> _pendingCollectionAdds = new();
+
     /// <summary>Converts a dictionary key to the declared key type when needed.</summary>
     /// <param name="frame">The destination dictionary.</param>
     /// <param name="key">The original key value.</param>
@@ -175,6 +179,20 @@ public partial class XamlObjectWriter
     /// <param name="value">The value to insert.</param>
     private void AddItem(ObjectFrame frame, object key, object value)
     {
+        if (PendCollectionAdd(frame, key, value))
+        {
+            return;
+        }
+
+        AddItemCore(frame, key, value);
+    }
+
+    /// <summary>Invokes the actual collection add after pending values resolve.</summary>
+    /// <param name="frame">The destination collection.</param>
+    /// <param name="key">The resolved dictionary key.</param>
+    /// <param name="value">The resolved item.</param>
+    private void AddItemCore(ObjectFrame frame, object key, object value)
+    {
         try
         {
             if (frame.Type.IsDictionary)
@@ -191,5 +209,209 @@ public partial class XamlObjectWriter
             var kind = frame.Type.IsDictionary ? "dictionary" : "collection";
             throw WriterError($"Add value to {kind} of type '{frame.Type}' threw an exception.", Unwrap(error));
         }
+    }
+
+    /// <summary>Retains an unresolved item and every later add to its collection.</summary>
+    /// <param name="frame">The destination collection.</param>
+    /// <param name="key">The dictionary key or its token.</param>
+    /// <param name="value">The item or its token.</param>
+    /// <returns>Whether this add belongs to a pending tail.</returns>
+    private bool PendCollectionAdd(ObjectFrame frame, object key, object value)
+    {
+        if (key is not NameFixup && value is not NameFixup && !_pendingCollectionAdds.ContainsKey(frame.Instance))
+        {
+            return false;
+        }
+
+        ref var pendingSlot = ref CollectionsMarshal.GetValueRefOrAddDefault(_pendingCollectionAdds, frame.Instance, out _);
+        pendingSlot ??= new(frame);
+        var pending = pendingSlot;
+
+        var add = new PendingCollectionAdd(key, value, _lineNumber, _linePosition);
+        pending.Adds.Add(add);
+        if (key is NameFixup keyFixup)
+        {
+            keyFixup.PendingAdd = add;
+        }
+
+        if (value is not NameFixup valueFixup)
+        {
+            return true;
+        }
+
+        valueFixup.PendingAdd = add;
+        return true;
+    }
+
+    /// <summary>Defers collection initialization until its pending adds can execute.</summary>
+    /// <param name="frame">The collection being completed.</param>
+    /// <returns>Whether initialization will be completed after reference resolution.</returns>
+    private bool DeferPendingCollectionInitialization(ObjectFrame frame)
+    {
+        if (frame.Instance is null || !_pendingCollectionAdds.TryGetValue(frame.Instance, out var pending))
+        {
+            return false;
+        }
+
+        pending.DeferInitialization(frame, _lineNumber, _linePosition);
+        return true;
+    }
+
+    /// <summary>Executes resolved collection tails before their deferred initialization.</summary>
+    /// <param name="final">Whether the root is completing its graph.</param>
+    private void FlushPendingCollectionAdds(bool final)
+    {
+        foreach (var pair in new List<KeyValuePair<object, PendingCollection>>(_pendingCollectionAdds))
+        {
+            var pending = pair.Value;
+            if (!CanFlushPendingCollection(pair, final))
+            {
+                continue;
+            }
+
+            pending.BeginFlush();
+            try
+            {
+                foreach (var add in pending.Adds)
+                {
+                    var oldLineNumber = _lineNumber;
+                    var oldLinePosition = _linePosition;
+                    _lineNumber = add.LineNumber;
+                    _linePosition = add.LinePosition;
+                    try
+                    {
+                        AddItemCore(pending.Frame, add.Key, add.Value);
+                    }
+                    finally
+                    {
+                        _lineNumber = oldLineNumber;
+                        _linePosition = oldLinePosition;
+                    }
+                }
+
+                _ = _pendingCollectionAdds.Remove(pair.Key);
+                if (pending.InitializationFrame is { } frame && !frame.Retrieved)
+                {
+                    CompletePendingCollectionInitialization(pending, frame);
+                }
+            }
+            finally
+            {
+                pending.EndFlush();
+            }
+        }
+    }
+
+    /// <summary>Checks that a snapshot still names an idle, resolved collection tail.</summary>
+    /// <param name="pair">The collection and queue captured before callbacks.</param>
+    /// <param name="final">Whether the root is completing its graph.</param>
+    /// <returns>Whether the queue can execute without replaying active or consumed adds.</returns>
+    private bool CanFlushPendingCollection(KeyValuePair<object, PendingCollection> pair, bool final)
+    {
+        var pending = pair.Value;
+        return _pendingCollectionAdds.TryGetValue(pair.Key, out var current) &&
+            ReferenceEquals(current, pending) && !pending.IsFlushing &&
+            (final || pending.InitializationFrame is not null || pending.Frame.Retrieved) &&
+            !pending.Adds.Exists(static add => add.Key is NameFixup || add.Value is NameFixup);
+    }
+
+    /// <summary>Runs deferred EndInit with its saved target coordinates before restoring callbacks.</summary>
+    /// <param name="pending">The saved collection initialization context.</param>
+    /// <param name="frame">The completed collection frame.</param>
+    private void CompletePendingCollectionInitialization(PendingCollection pending, ObjectFrame frame)
+    {
+        var oldLineNumber = _lineNumber;
+        var oldLinePosition = _linePosition;
+        _lineNumber = pending.InitializationLineNumber;
+        _linePosition = pending.InitializationLinePosition;
+        try
+        {
+            _initializationRuntime.Initialize(this, frame.Type, frame.Instance, false);
+        }
+        finally
+        {
+            _lineNumber = oldLineNumber;
+            _linePosition = oldLinePosition;
+        }
+
+        frame.Initialized = true;
+        OnAfterEndInit(frame.Instance);
+    }
+
+    /// <summary>Retains one collection's ordered pending tail and initialization target.</summary>
+    /// <param name="Frame">The collection's destination frame.</param>
+    private sealed record PendingCollection(ObjectFrame Frame)
+    {
+        /// <summary>Whether this queue is executing callbacks on the current call stack.</summary>
+        private bool _isFlushing;
+
+        /// <summary>The collection waiting for its EndInit callback.</summary>
+        private ObjectFrame _initializationFrame;
+
+        /// <summary>The source line saved when the collection scope completed.</summary>
+        private int _initializationLineNumber;
+
+        /// <summary>The source position saved when the collection scope completed.</summary>
+        private int _initializationLinePosition;
+
+        /// <summary>Gets a value indicating whether callbacks are already consuming this queue.</summary>
+        internal bool IsFlushing => _isFlushing;
+
+        /// <summary>Gets the item slots in original stream order.</summary>
+        internal List<PendingCollectionAdd> Adds { get; } = new();
+
+        /// <summary>Gets or sets the collection waiting for its EndInit callback.</summary>
+        internal ObjectFrame InitializationFrame => _initializationFrame;
+
+        /// <summary>Gets the deferred initialization source line.</summary>
+        internal int InitializationLineNumber => _initializationLineNumber;
+
+        /// <summary>Gets the deferred initialization source position.</summary>
+        internal int InitializationLinePosition => _initializationLinePosition;
+
+        /// <summary>Prevents nested fixup processing from replaying the active queue.</summary>
+        internal void BeginFlush() => _isFlushing = true;
+
+        /// <summary>Allows a failed queue to be retried after its callback unwinds.</summary>
+        internal void EndFlush() => _isFlushing = false;
+
+        /// <summary>Retains the completed collection for initialization after its adds.</summary>
+        /// <param name="frame">The collection frame that completed its node scope.</param>
+        /// <param name="lineNumber">The collection completion source line.</param>
+        /// <param name="linePosition">The collection completion source position.</param>
+        internal void DeferInitialization(ObjectFrame frame, int lineNumber, int linePosition)
+        {
+            _initializationFrame = frame;
+            _initializationLineNumber = lineNumber;
+            _initializationLinePosition = linePosition;
+        }
+    }
+
+    /// <summary>Retains both token slots and the source coordinates of one add.</summary>
+    /// <param name="Key">The dictionary key or its unresolved token.</param>
+    /// <param name="Value">The item or its unresolved token.</param>
+    /// <param name="LineNumber">The original item line number.</param>
+    /// <param name="LinePosition">The original item line position.</param>
+    private sealed record PendingCollectionAdd(object Key, object Value, int LineNumber, int LinePosition)
+    {
+        /// <summary>The dictionary key as its token resolves.</summary>
+        private object _key = Key;
+
+        /// <summary>The item as its token resolves.</summary>
+        private object _value = Value;
+
+        /// <summary>Gets the current key.</summary>
+        public object Key => _key;
+
+        /// <summary>Gets the current value.</summary>
+        public object Value => _value;
+
+        /// <summary>Replaces the key token with its resolved object.</summary>
+        /// <param name="value">The resolved key.</param>
+        internal void ResolveKey(object value) => _key = value;
+
+        /// <summary>Replaces the item token with its resolved object.</summary>
+        /// <param name="value">The resolved item.</param>
+        internal void ResolveValue(object value) => _value = value;
     }
 }
