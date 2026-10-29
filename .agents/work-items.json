@@ -23,6 +23,7 @@
     "xaml-connection-id-parity",
     "xaml-root-connection-parity",
     "xaml-member-error-state",
+    "xaml-event-root-parity",
     "wpf-deferred-loader-state",
     "xaml-connection-state",
     "priority-binding-status-parity",
@@ -78,15 +79,6 @@
           "src/RPF.System.Xaml/XamlObjectWriter.SavedContext.cs"
         ],
         "tokenHash": "CABF1798A85EC19B306B4B1486E6947F0115DBC08693E9CA98A49BBCBCAC91A4"
-      },
-      "xaml-event-root-parity": {
-        "owner": "codex-linux-xaml-event-e1b5a90db03543da983622b257497bc1",
-        "expiresUtc": "2026-10-29T18:47:32.0511197\u002B00:00",
-        "scopes": [
-          "src/RPF.System.Xaml/XamlObjectWriter.Values.cs",
-          "tests/RPF.Presentation.Tests/XamlEventRootParityTests.cs"
-        ],
-        "tokenHash": "9EC05E87C516C5C9401A39B957F8A070D756B70BA6762FBBE463872F11B46C29"
       },
       "wpf-deferred-loader-state": {
         "owner": "codex-wpf-loader-20261029",
@@ -5019,6 +5011,13 @@
         "command": "checkpoint",
         "baseCommit": "5bd8fd34a7944e1249dfc0dea39f94ed875a9c46",
         "validUntilUtc": "2026-10-29T18:47:32.0511197\u002B00:00"
+      },
+      "7934abc6c0e2428795440e7a6397e3dc": {
+        "id": "xaml-event-root-parity",
+        "owner": "codex-linux-xaml-event-e1b5a90db03543da983622b257497bc1",
+        "command": "release",
+        "baseCommit": "e0eb53ed06f74600df66309441301d4714f84883",
+        "validUntilUtc": "2026-10-29T18:47:32.0511197\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -7442,7 +7441,7 @@
     {
       "id": "xaml-event-root-parity",
       "priority": 2,
-      "status": "in-progress",
+      "status": "ready",
       "title": "Match XAML event handler root context",
       "source": "Native deferred BAML event names bind to the original saved writer root, while a custom writer uses its own root. Coordinate with saved root context and compiled resource owners.",
       "dependsOn": [],
@@ -7455,14 +7454,7 @@
         "Verify native-backed TUnit event and compiled resource cases locally on Windows and Linux net10.0 and net11.0 without GitHub Actions."
       ],
       "nextActions": "Claim the writer values file before edits; verify event callback target and timing against the native compiled dictionary and coordinate with the saved root writer owner.",
-      "claim": {
-        "owner": "codex-linux-xaml-event-e1b5a90db03543da983622b257497bc1",
-        "expiresUtc": "2026-10-29T18:47:32.0511197\u002B00:00",
-        "scopes": [
-          "src/RPF.System.Xaml/XamlObjectWriter.Values.cs",
-          "tests/RPF.Presentation.Tests/XamlEventRootParityTests.cs"
-        ]
-      },
+      "claim": null,
       "lastCheckpoint": {
         "commit": "5bd8fd34a7944e1249dfc0dea39f94ed875a9c46",
         "summary": "Remove non-native direct event string binding fallback; retain EventConverter logical-root binding and raw converterless assignment values.",
