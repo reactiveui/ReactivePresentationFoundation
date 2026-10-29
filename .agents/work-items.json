@@ -5529,7 +5529,9 @@
         "src/RPF.PresentationFramework/BindingExpression.cs",
         "src/RPF.PresentationFramework/BindingExpression.Transfers.cs",
         "src/RPF.PresentationFramework/BindingValueObserver.cs",
-        "tests/RPF.Presentation.Tests/BindingExpressionStatusContractTests.cs"
+        "tests/RPF.Presentation.Tests/BindingExpressionStatusContractTests.cs",
+        "src/RPF.PresentationFramework/BindingExpression.BindingGroup.cs",
+        "tests/RPF.Presentation.Tests/BindingValidationTests.cs"
       ],
       "acceptanceCriteria": [
         "Expose the exact WPF BindingExpressionBase.Status API and match native ordinary binding status transitions with explicit coverage for any remaining expression types.",
