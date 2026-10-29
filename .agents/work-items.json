@@ -211,12 +211,12 @@
     },
     "checkpoints": {
       "github-central-task-locking": {
-        "commit": "0ccfd91d37b00471d3f817b780e385668b62e977",
-        "summary": "Recover superseded checkpoints from full authority history with exact introduction and ancestry proof",
-        "tests": "TUnit AgentWorkTests tree /*/*/AgentWorkTests/*: Windows and Fedora x64, net10.0 and net11.0, 76 passed, 0 failed, 0 skipped per run; Windows net11 SDK build 0 warnings/errors; Fedora archive builds 5 MINVER1001 warnings each because snapshot has no Git metadata; Windows net10 focused new regression 1/1. No GitHub Actions used.",
-        "nextActions": "Validate updated client deployment and reconciliation across participating clones; design verifiable durable recovery for checkpoints absent from authority history when the original source branch is unavailable, without weakening provenance; continue independent WPF parity work.",
-        "recordedUtc": "2026-10-29T04:16:30.7496436\u002B00:00",
-        "owner": "codex-locking-recovery-20261029"
+        "commit": "373c3f8b7ff953bc6a0c685ec68e34fd38436a20",
+        "summary": "Enable parallel claimed work after user-confirmed reconciliation and clarify prepared queue blob identity",
+        "tests": "Documentation-only: git diff --check passed; inspected AgentWorkRemote.cs setting publication.sha to snapshot.Blob; verified the prepared claim old blob equals expectedCommit queue blob and differs from hash of exact publication.content. No source or test code changed.",
+        "nextActions": "Continue durable recovery for checkpoints absent from authority history when source branch is unavailable, preserving provenance and prior checkpoint 0ccfd91d37b00471d3f817b780e385668b62e977 evidence; verify cross-clone contention and recovery behavior. Continue independent WPF parity work in disjoint claims.",
+        "recordedUtc": "2026-10-29T07:25:03.5970189\u002B00:00",
+        "owner": "codex-linux-instructions-20261029"
       },
       "textblock-inline-formatting": {
         "commit": "1f6edcab70739a61f400af266a899a705c0e2354",
@@ -2971,6 +2971,13 @@
         "command": "claim",
         "baseCommit": "1596229d0065d25e6dcc426bbcf1398cdcb21ed6",
         "validUntilUtc": "2026-10-29T07:53:26.8769066\u002B00:00"
+      },
+      "5fa0caebb6e44824aad3e665d5b28d62": {
+        "id": "github-central-task-locking",
+        "owner": "codex-linux-instructions-20261029",
+        "command": "checkpoint",
+        "baseCommit": "373c3f8b7ff953bc6a0c685ec68e34fd38436a20",
+        "validUntilUtc": "2026-10-29T07:53:26.8769066\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -3076,12 +3083,12 @@
         ]
       },
       "lastCheckpoint": {
-        "commit": "0ccfd91d37b00471d3f817b780e385668b62e977",
-        "summary": "Recover superseded checkpoints from full authority history with exact introduction and ancestry proof",
-        "tests": "TUnit AgentWorkTests tree /*/*/AgentWorkTests/*: Windows and Fedora x64, net10.0 and net11.0, 76 passed, 0 failed, 0 skipped per run; Windows net11 SDK build 0 warnings/errors; Fedora archive builds 5 MINVER1001 warnings each because snapshot has no Git metadata; Windows net10 focused new regression 1/1. No GitHub Actions used.",
-        "nextActions": "Validate updated client deployment and reconciliation across participating clones; design verifiable durable recovery for checkpoints absent from authority history when the original source branch is unavailable, without weakening provenance; continue independent WPF parity work.",
-        "recordedUtc": "2026-10-29T04:16:30.7496436\u002B00:00",
-        "owner": "codex-locking-recovery-20261029"
+        "commit": "373c3f8b7ff953bc6a0c685ec68e34fd38436a20",
+        "summary": "Enable parallel claimed work after user-confirmed reconciliation and clarify prepared queue blob identity",
+        "tests": "Documentation-only: git diff --check passed; inspected AgentWorkRemote.cs setting publication.sha to snapshot.Blob; verified the prepared claim old blob equals expectedCommit queue blob and differs from hash of exact publication.content. No source or test code changed.",
+        "nextActions": "Continue durable recovery for checkpoints absent from authority history when source branch is unavailable, preserving provenance and prior checkpoint 0ccfd91d37b00471d3f817b780e385668b62e977 evidence; verify cross-clone contention and recovery behavior. Continue independent WPF parity work in disjoint claims.",
+        "recordedUtc": "2026-10-29T07:25:03.5970189\u002B00:00",
+        "owner": "codex-linux-instructions-20261029"
       }
     },
     {
