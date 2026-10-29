@@ -7101,7 +7101,8 @@
       "source": "Native deferred BAML event names bind to the original saved writer root, while a custom writer uses its own root. Coordinate with saved root context and compiled resource owners.",
       "dependsOn": [],
       "scopes": [
-        "src/RPF.System.Xaml/XamlObjectWriter.Values.cs"
+        "src/RPF.System.Xaml/XamlObjectWriter.Values.cs",
+        "tests/RPF.Presentation.Tests/XamlEventRootParityTests.cs"
       ],
       "acceptanceCriteria": [
         "Resolve and bind event handlers against the correct native writer root, preserving custom writer behavior and error semantics.",
