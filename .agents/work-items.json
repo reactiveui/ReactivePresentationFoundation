@@ -5302,6 +5302,24 @@
   },
   "items": [
     {
+      "id": "item-container-template-parity",
+      "priority": 1,
+      "status": "ready",
+      "title": "Add WPF ItemContainerTemplate",
+      "source": "WPF provides an ItemContainerTemplate DataTemplate subclass with a DictionaryKeyProperty and an ItemContainerTemplateKey computed from DataType; RPF omits the class.",
+      "dependsOn": [],
+      "scopes": [
+        "src/RPF.PresentationFramework/Controls/ItemContainerTemplate.cs",
+        "tests/RPF.Presentation.Tests/ItemContainerTemplateParityTests.cs"
+      ],
+      "acceptanceCriteria": [
+        "Match WPF public type, inheritance, constructor, dictionary-key attribute, key getter and nullable metadata.",
+        "Add focused C# tests for default and typed keys, key identity and equality, inherited behavior and implicit XAML key if supported; run strict Linux build and tests, recording limitations."
+      ],
+      "nextActions": "Claim before edits; verify WPF source, reference metadata and XAML integration.",
+      "claim": null
+    },
+    {
       "id": "xaml-set-callbase-invoker-parity",
       "priority": 1,
       "status": "in-progress",
