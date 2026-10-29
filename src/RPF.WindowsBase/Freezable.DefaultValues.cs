@@ -9,6 +9,13 @@ public abstract partial class Freezable
     /// <summary>Stores defaults until their first mutation or replacement.</summary>
     private readonly Dictionary<DependencyProperty, DefaultValueEntry> _factoryDefaults = [];
 
+    /// <inheritdoc/>
+    internal override Freezable? ReadCachedFactoryDefault(DependencyProperty property) =>
+        _factoryDefaults.GetValueOrDefault(property)?.Value;
+
+    /// <inheritdoc/>
+    internal override void CacheFactoryDefault(DependencyProperty property, Freezable value) => InstallFactoryDefault(property, value);
+
     /// <summary>Reads a cached default, avoiding new mutable values during graph operations.</summary>
     /// <param name="property">The defaulted property.</param>
     /// <param name="prototype">The immutable metadata prototype.</param>
@@ -52,13 +59,15 @@ public abstract partial class Freezable
         RetireFactoryDefault(property);
         var entry = new DefaultValueEntry(this, property, value);
         _factoryDefaults.Add(property, entry);
-        OnFreezablePropertyChanged(null, value, property);
-        if (value.IsFrozen)
+        if (!value.IsFrozen)
         {
-            return;
+            // Establish promotion before context callbacks can mutate or replace
+            // the default. Retirement can then detach this exact listener even
+            // when context notification reenters or throws.
+            value.Changed += entry.OnChanged;
         }
 
-        value.Changed += entry.OnChanged;
+        OnFreezablePropertyChanged(null, value, property);
     }
 
     /// <summary>Releases a default before replacement or reentrant promotion callbacks.</summary>

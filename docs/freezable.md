@@ -67,6 +67,10 @@ Portable registration and metadata override freeze Freezable default values befo
 
 Metadata reference defaults are shared between owners. Use a frozen shared default when sharing is intended. For independent editable collections, establish an instance-specific value and implement its ownership, copying and freezing rules. Valid frozen defaults on later registered attached properties remain readable from existing frozen resources.
 
+An unmodified mutable factory default is not eagerly created and cloned into a copy: mutable owners obtain independent defaults lazily when they first need the value. Frozen owners may use the shared frozen prototype. Once a value is explicitly assigned or promoted from that default, copies use the normal Freezable clone behavior. This matches the local-entry handling visible in the retained WPF source; it is a source-derived comparison, not a claim of full default-factory parity. The behavior is covered by local Linux regression checks; native Windows validation remains pending.
+
+For ordinary local assignment to a factory-backed property, prior-value capture uses raw WPF entry semantics when there is no stored effective value, inherited source, or other known source or modifier. At that boundary, an unused factory default remains deferred; if the default-style provider supplies a value, its exact result supplies the prior value without a second provider call. This narrowly bypasses RPF's virtual getter and fallback hooks for assignment history, including the certified style result. The callback must leave the assignment authority and raw-source checks valid; otherwise the ordinary value-read path determines the winning history. Ordinary reads and assignments outside this boundary retain the extension hooks.
+
 ## Changes and subscription lifetime
 
 `Changed` reports changes to a mutable resource and its owned Freezable descendants. Weak reverse ownership lets a live child outlive discarded owners. An exception does not roll back a committed value: the captured Changed handlers and affected owner notifications are attempted, and the first exception is preserved.

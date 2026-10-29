@@ -102,6 +102,9 @@ public class PropertyMetadata
     /// <summary>Gets whether this metadata participates in the internal inherited-value pipeline.</summary>
     internal virtual bool IsInherited => false;
 
+    /// <summary>Gets the immutable prototype only for an actual per-owner factory default.</summary>
+    internal Freezable? FactoryDefaultPrototype => _hasFreezableDefault ? (Freezable)_defaultValue! : null;
+
     /// <summary>Gets whether this metadata has been applied and made immutable.</summary>
     protected bool IsSealed { get; private set; }
 

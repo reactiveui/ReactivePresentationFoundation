@@ -264,7 +264,15 @@ public partial class DependencyObject
         try
         {
             phase.IsPreparingCandidate = !candidate.IsCurrent;
-            var previous = ReadPublicationPreviousValue(property, ReadCurrentAssignmentPreviousValue(property));
+
+            // WPF SetValueCommon captures GetValueEntry(RawEntry), which leaves a
+            // never-read mutable default deferred. At this verified raw boundary,
+            // WPF history takes precedence over RPF's virtual getter/fallback hooks,
+            // including the exact style result when that provider supplies history.
+            // Ordinary reads and assignments outside this boundary still use them.
+            var previous = !candidate.IsCurrent && TryCaptureFactoryDefaultPrevious(property, phase, out var factoryPrevious)
+                ? factoryPrevious
+                : ReadPublicationPreviousValue(property, ReadCurrentAssignmentPreviousValue(property));
             PreserveNewerGetterCurrent(property, candidate);
             return previous;
         }
@@ -929,7 +937,23 @@ public partial class DependencyObject
             phase.HasAnimationCoercion = coerced;
         }
 
-        return ReferenceEquals(value, DependencyProperty.UnsetValue) ? previous : value;
+        // ProcessCoerceValue resolves a deferred old entry when UnsetValue retains
+        // it. Core's typed storage must receive the value, never the reference.
+        return !ReferenceEquals(value, DependencyProperty.UnsetValue) ? value : ReadRetainedPreviousValue(property, previous);
+    }
+
+    /// <summary>Resolves a deferred retained value before it reaches typed storage.</summary>
+    /// <param name="property">The target property.</param>
+    /// <param name="previous">The retained previous effective value.</param>
+    /// <returns>The retained value with any historical reference resolved.</returns>
+    private object? ReadRetainedPreviousValue(DependencyProperty property, object? previous)
+    {
+        if (previous is not DeferredPropertyValue reference)
+        {
+            return previous;
+        }
+
+        return TryReadDeferredPreviousValue(property, out var retained) ? retained : reference.Read();
     }
 
     /// <summary>Owns only one admitted call's preparation, never a slot in accepted storage.</summary>

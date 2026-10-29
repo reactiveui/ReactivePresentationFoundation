@@ -34,6 +34,11 @@ public partial class DependencyObject
             return new(deferred.Reference!);
         }
 
+        if (ReadCurrentValueModifier(property)?.Deferred is { IsResolvedUnset: true })
+        {
+            return new(GetValue(property));
+        }
+
         return new(HasStoredValue(property) ? _properties!.GetValue(property.Storage) : property.GetMetadata(GetType()).DefaultValue);
     }
 
@@ -266,7 +271,7 @@ public partial class DependencyObject
             return;
         }
 
-        var current = request.Deferred?.Factory is not null
+        var current = request.Deferred is { } state && (state.Factory is not null || state.IsResolvedUnset)
             ? MaterializeDeferredCurrentValue(property, request)
             : _properties.GetValue(property.Storage);
         if (!CanPublishValue(property, publication))
@@ -398,10 +403,15 @@ public partial class DependencyObject
     /// <returns>The current base value.</returns>
     private object? ReadCurrentValueBase(DependencyProperty property, CurrentValueRequest request)
     {
-        if (request.Deferred?.Factory is not null)
+        if (request.Deferred is { } deferred && (deferred.Factory is not null || deferred.IsResolvedUnset))
         {
-            _ = MaterializeDeferredCurrentValue(property, request);
-            return ReadCurrentValueModifier(property) is { } current ? current.Value : ResolveValue(property);
+            var value = MaterializeDeferredCurrentValue(property, request);
+            if (ReadCurrentValueModifier(property) is { } current)
+            {
+                return current.Deferred is { IsResolvedUnset: true } ? value : current.Value;
+            }
+
+            return ResolveValue(property);
         }
 
         if (request.Coerced?.BaseReference is { } reference)
@@ -426,6 +436,11 @@ public partial class DependencyObject
         var cloneRead = _activeCloneDeferredRead;
         var deferred = request.Deferred!;
         var cloneProperty = MatchCloneDeferredReadProperty(cloneRead, property, request, deferred);
+        if (deferred.IsResolvedUnset)
+        {
+            return ReadResolvedUnsetCurrentValue(property, request, deferred, cloneProperty);
+        }
+
         var value = EvaluateDeferredFactory(property, request, deferred, cloneProperty);
         if (!OwnsDeferredCurrentValue(property, request) || !ReferenceEquals(request.Deferred, deferred))
         {
@@ -436,15 +451,57 @@ public partial class DependencyObject
         deferred.Reference?.AcceptEffectiveRead(value);
         deferred.Factory = null;
         deferred.Reference = null;
+        if (ReferenceEquals(value, DependencyProperty.UnsetValue))
+        {
+            // Native effective storage retains the sentinel, while GetValueEntry resolves
+            // inheritance/defaults against the identity captured by the caller. Keep that
+            // state outside Core's ordinary-value cache, which must never expose UnsetValue.
+            deferred.IsResolvedUnset = true;
+            return ReadResolvedUnsetCurrentValue(property, request, deferred, cloneProperty);
+        }
+
         GetPropertyStore().MaterializeValue(property.Storage, value);
         return OwnsDeferredCurrentValue(property, request) && ReferenceEquals(request.Deferred, deferred) ? value : GetValue(property);
     }
 
-    /// <summary>Matches a captured clone frame against the exact unresolved request being read.</summary>
+    /// <summary>Resolves the fallback of a cached sentinel without reevaluating or replacing its accepted request.</summary>
+    /// <param name="property">The property whose effective entry contains the sentinel.</param>
+    /// <param name="request">The exact accepted request.</param>
+    /// <param name="deferred">The successfully resolved deferred state.</param>
+    /// <param name="cloneProperty">The caller's captured property identity, when this is a clone-slot read.</param>
+    /// <returns>The caller's inherited or metadata default, or a reentrant replacement's effective value.</returns>
+    private object? ReadResolvedUnsetCurrentValue(
+        DependencyProperty property,
+        CurrentValueRequest request,
+        DeferredCurrentValue deferred,
+        DependencyProperty? cloneProperty)
+    {
+        var fallbackProperty = cloneProperty ?? property;
+        var metadata = fallbackProperty.GetMetadata(GetType());
+        object? inheritedValue = null;
+        var inherited = metadata.IsInherited && TryReadFrameworkInheritedFallback(fallbackProperty, out inheritedValue);
+        var value = inherited ? inheritedValue : metadata.ResolveDefault(this, fallbackProperty);
+        if (!OwnsDeferredCurrentValue(property, request) || !ReferenceEquals(request.Deferred, deferred))
+        {
+            return GetValue(property);
+        }
+
+        StageResolvedValueSource(fallbackProperty, inherited ? BaseValueSourceInternal.Inherited : BaseValueSourceInternal.Default);
+        if (ReferenceEquals(fallbackProperty, property))
+        {
+            // A shifted clone's default belongs to the captured property, and can have
+            // a different CLR type. Only actual-property reads initialize its Core cache.
+            GetPropertyStore().MaterializeValue(property.Storage, value);
+        }
+
+        return OwnsDeferredCurrentValue(property, request) && ReferenceEquals(request.Deferred, deferred) ? value : GetValue(property);
+    }
+
+    /// <summary>Matches a captured clone frame against the exact deferred request being read.</summary>
     /// <param name="cloneRead">The clone frame captured at materialization entry.</param>
     /// <param name="property">The live property identity.</param>
     /// <param name="request">The selected accepted request.</param>
-    /// <param name="deferred">The selected unresolved state.</param>
+    /// <param name="deferred">The selected unresolved or sentinel state.</param>
     /// <returns>The retained clone property only when every frame identity matches.</returns>
     private DependencyProperty? MatchCloneDeferredReadProperty(CloneDeferredRead? cloneRead, DependencyProperty property, CurrentValueRequest request, DeferredCurrentValue deferred) =>
         cloneRead is { } frame && ReferenceEquals(frame.Owner, this) &&
@@ -527,7 +584,8 @@ public partial class DependencyObject
     /// <returns>Whether ordinary initialization has no remaining work.</returns>
     private bool HasInitializedCurrentStorage(DependencyProperty property)
     {
-        if (ReadCurrentValueModifier(property) is { Deferred.Factory: not null })
+        if (ReadCurrentValueModifier(property) is { Deferred: { } deferred } &&
+            (deferred.Factory is not null || deferred.IsResolvedUnset))
         {
             return true;
         }
@@ -549,6 +607,9 @@ public partial class DependencyObject
     /// <param name="effectiveRead">The actual effective-read acceptance of an owning coercion reference.</param>
     internal sealed class DeferredPropertyValue(Func<object?> projection, Action<object?>? effectiveRead = null)
     {
+        /// <summary>Gets whether this history uses a default cache rather than a current-value modifier.</summary>
+        internal bool IsFactoryDefault { get; init; }
+
         /// <summary>Certifies an actual effective cache read to an owning coercion reference.</summary>
         /// <param name="value">The accepted ordinary value.</param>
         internal void AcceptEffectiveRead(object? value) => effectiveRead?.Invoke(value);
@@ -570,5 +631,8 @@ public partial class DependencyObject
 
         /// <summary>Gets or sets whether this provider currently owns an evaluation stack frame.</summary>
         internal bool IsResolving { get; set; }
+
+        /// <summary>Gets or sets whether clone-authorized resolution accepted UnsetValue without an ordinary effective cache value.</summary>
+        internal bool IsResolvedUnset { get; set; }
     }
 }

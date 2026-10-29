@@ -692,7 +692,8 @@ public partial class DependencyObject : DispatcherObject
             return pending;
         }
 
-        return ReadCurrentValueModifier(dp) is { Deferred.Factory: not null } deferred
+        return ReadCurrentValueModifier(dp) is { Deferred: { } state } deferred &&
+            (state.Factory is not null || state.IsResolvedUnset)
             ? MaterializeDeferredCurrentValue(dp, deferred)
             : ReadStoredOrInheritedParentValue(dp);
     }

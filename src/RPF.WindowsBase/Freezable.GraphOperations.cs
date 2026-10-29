@@ -600,17 +600,6 @@ public abstract partial class Freezable
             var entries = source.CaptureCloneEntries();
             var extensions = useCurrentValue ? source.CaptureCloneExtensionProperties(entries) : [];
 
-            var defaults = new Dictionary<DependencyProperty, Freezable>();
-            foreach (var pair in source._factoryDefaults)
-            {
-                defaults.Add(pair.Key, pair.Value.Value);
-            }
-
-            foreach (var pair in defaults)
-            {
-                target.InstallFactoryDefault(pair.Key, CloneNode(pair.Value));
-            }
-
             CopyEntries(source, target, entries, extensions, useCurrentValue);
         }
 

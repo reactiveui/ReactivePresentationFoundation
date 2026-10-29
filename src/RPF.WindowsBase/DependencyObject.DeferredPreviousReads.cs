@@ -126,6 +126,13 @@ public partial class DependencyObject
         /// <summary>Preserves the earlier accepted entry when its replacement preparation fails.</summary>
         internal void Restore()
         {
+            if (_reference.IsFactoryDefault)
+            {
+                // A demanded factory default already owns its ordinary default
+                // cache. A failed proposal must never convert it to a current value.
+                return;
+            }
+
             if (!Phase.IsCurrent(Owner, Property))
             {
                 return;
@@ -148,6 +155,18 @@ public partial class DependencyObject
         /// <returns>The old typed value or accepted reentrant successor.</returns>
         internal object? Read()
         {
+            if (_reference.IsFactoryDefault)
+            {
+                var previous = _reference.Read();
+                if (!Phase.IsCurrent(Owner, Property))
+                {
+                    return Owner.GetValue(Property);
+                }
+
+                Value = previous;
+                return previous;
+            }
+
             if (_evaluating)
             {
                 return Owner.ReadPreviousTypedEffectiveValue(Property);
