@@ -153,7 +153,7 @@ public abstract class GroupDescription : INotifyPropertyChanged
     /// <param name="e">The accepted mutation.</param>
     private void OnSortDescriptionsChanged(object? sender, NotifyCollectionChangedEventArgs e)
     {
-        if (_customSort is not null)
+        if (_sortDescriptions!.Count > 0 && _customSort is not null)
         {
             _customSort = null;
             OnPropertyChanged(new(nameof(CustomSort)));
