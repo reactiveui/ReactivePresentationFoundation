@@ -1,6 +1,7 @@
 {
   "version": 1,
   "nextReady": [
+    "grid-definition-offset-parity",
     "github-central-task-locking",
     "binding-expression-status-api",
     "binding-source-transfer-dirty-phases",
@@ -4053,6 +4054,27 @@
     ]
   },
   "items": [
+    {
+      "id": "grid-definition-offset-parity",
+      "priority": 1,
+      "status": "ready",
+      "title": "Match WPF grid definition offset APIs",
+      "source": "WPF ColumnDefinition.Offset and RowDefinition.Offset report retained final arranged offsets, zero for the first or detached definition.",
+      "dependsOn": [],
+      "scopes": [
+        "src/RPF.PresentationFramework/DefinitionBase.cs",
+        "src/RPF.PresentationFramework/ColumnDefinition.cs",
+        "src/RPF.PresentationFramework/RowDefinition.cs",
+        "src/RPF.PresentationFramework/Grid.Layout.cs",
+        "tests/RPF.Presentation.Tests/GridDefinitionOffsetParity"
+      ],
+      "acceptanceCriteria": [
+        "Expose WPF-compatible row and column Offset getters and retain final arranged offsets with correct first-track and detach behavior.",
+        "Add Linux tests for API shape, track arrangements, re-arrangement, detach, reparent and both axes."
+      ],
+      "nextActions": "Compare WPF Grid final-size ordering and document remaining broader grid layout parity separately.",
+      "claim": null
+    },
     {
       "id": "sealed-metadata-override-parity",
       "priority": 1,
