@@ -28,10 +28,7 @@
     "relative-source-initialization-parity",
     "deferred-resource-dictionary-parity",
     "deferrable-content-bridge",
-    "xaml-writer-root-context",
     "xaml-connection-id-parity",
-    "xaml-root-connection-parity",
-    "xaml-member-error-state",
     "xaml-event-root-parity",
     "wpf-deferred-loader-state",
     "xaml-connection-state",
@@ -41,7 +38,6 @@
     "contentelement-enabled-core-phase",
     "enabled-parent-descendant-propagation",
     "deferrable-content-dictionary-integration",
-    "xaml-getobject-declared-type",
     "xaml-getobject-failed-completion",
     "textblock-content-host-parity",
     "textblock-inline-formatting",
@@ -97,6 +93,18 @@
           "tests/RPF.Presentation.Tests/TextBlockInlineFormattingEmptyRunParityTests"
         ],
         "tokenHash": "0B64A38710F3D9F220FDF304097D81A623D032CD9FDD8ED8A339D1BCA78495E1"
+      },
+      "xaml-root-service-lazy-cache": {
+        "owner": "codex-root-cache-74852bb8fedc4578bd8eec6c4fcbe075",
+        "expiresUtc": "2026-10-29T23:09:35.0276349\u002B00:00",
+        "scopes": [
+          "src/RPF.System.Xaml/XamlObjectWriter.SavedContext.cs",
+          "src/RPF.System.Xaml/XamlObjectWriter.Construction.cs",
+          "src/RPF.System.Xaml/XamlObjectWriter.Nodes.cs",
+          "src/RPF.System.Xaml/XamlObjectWriter.cs",
+          "tests/RPF.Presentation.Tests/XamlRootServiceLazyCacheParity"
+        ],
+        "tokenHash": "23004433AC4A57E273440E08CFA01939A9E0E7D98C686E263093DC9DCCB77581"
       }
     },
     "completed": {
@@ -5770,6 +5778,13 @@
         "command": "release",
         "baseCommit": "9d6d1fffdb730b7d09f3956aa19bd40881a7ae70",
         "validUntilUtc": "2026-10-29T22:48:57.4680262\u002B00:00"
+      },
+      "8e33765ddc874fdead0ab5be4864c243": {
+        "id": "xaml-root-service-lazy-cache",
+        "owner": "codex-root-cache-74852bb8fedc4578bd8eec6c4fcbe075",
+        "command": "claim",
+        "baseCommit": "0df9afc92a9f5b586f7ec8a16e6d74d53046cbb5",
+        "validUntilUtc": "2026-10-29T23:09:35.0276349\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -8434,7 +8449,7 @@
     {
       "id": "xaml-root-service-lazy-cache",
       "priority": 2,
-      "status": "ready",
+      "status": "in-progress",
       "title": "Preserve the native XAML root service cache across writer reuse",
       "source": "WPF ObjectWriterContext lazily caches the first observed root instance, and Clear retains that cache even when the live scope is replaced.",
       "dependsOn": [],
@@ -8450,7 +8465,17 @@
         "Cover the source-derived transitions and relevant existing writer and deferred BAML regressions with C# TUnit tests on Fedora net10.0 and net11.0."
       ],
       "nextActions": "Claim before edits; compare WPF RootInstance and ServiceProviderContext behavior, including first observation during initialization and Clear from BeginInit or GetObject. Preserve xaml-writer-root-context and xaml-getobject-declared-type handoffs. Record native WPF runtime and Native AOT as unverified unless actually tested.",
-      "claim": null
+      "claim": {
+        "owner": "codex-root-cache-74852bb8fedc4578bd8eec6c4fcbe075",
+        "expiresUtc": "2026-10-29T23:09:35.0276349\u002B00:00",
+        "scopes": [
+          "src/RPF.System.Xaml/XamlObjectWriter.SavedContext.cs",
+          "src/RPF.System.Xaml/XamlObjectWriter.Construction.cs",
+          "src/RPF.System.Xaml/XamlObjectWriter.Nodes.cs",
+          "src/RPF.System.Xaml/XamlObjectWriter.cs",
+          "tests/RPF.Presentation.Tests/XamlRootServiceLazyCacheParity"
+        ]
+      }
     },
     {
       "id": "xaml-writer-root-context",
