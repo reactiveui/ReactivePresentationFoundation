@@ -2230,6 +2230,26 @@
         "completedUtc": "2026-10-29T01:45:41.1305225\u002B00:00",
         "owner": "codex-branch-ci-20261029"
       }
+    },
+    {
+      "id": "drag-event-undefined-flags-debug-tests",
+      "priority": 1,
+      "status": "ready",
+      "title": "Isolate drag-event undefined-flags Debug diagnostics in test subprocesses",
+      "source": "Observed unchanged Debug GiveFeedbackEventArgs and QueryContinueDragEventArgs invalid-flags test-harness failures; separate narrow follow-up authorized 2026-10-29.",
+      "dependsOn": [],
+      "scopes": [
+        "tests/RPF.Presentation.Tests/GiveFeedbackEventArgsTests.cs",
+        "tests/RPF.Presentation.Tests/QueryContinueDragEventArgsTests.cs",
+        "tests/RPF.Presentation.Tests/DragEventUndefinedFlagsDebug"
+      ],
+      "acceptanceCriteria": [
+        "Preserve native WPF-compatible Debug.Fail diagnostics for undefined drag-event flags; do not suppress or remove the production assertion or weaken invalid-value coverage.",
+        "Use isolated Debug subprocess diagnostics and only TUnit assertions so invalid-flags cases cannot terminate the parent test harness; retain Release invalid-value behavior coverage.",
+        "Verify focused Debug subprocess diagnostics and Release retention locally on Windows and Linux for net10.0 and net11.0 using Mtpunittestmcp; record exact commands, results and remaining limitations. Do not use GitHub Actions."
+      ],
+      "nextActions": "Reproduce unchanged Debug failures, characterize expected subprocess diagnostics and exit behavior, implement scoped TUnit harness coverage, then verify Windows/Linux net10/net11 Debug and Release locally.",
+      "claim": null
     }
   ]
 }
