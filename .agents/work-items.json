@@ -129,15 +129,6 @@
         ],
         "tokenHash": "F33EF62EC6FC6932FDCEF927D4848DFF2498AACD0700968DD913BE2EC0C16944"
       },
-      "xml-namespace-mapping-initialization-parity": {
-        "owner": "codex-linux-xmlmapping-20261029",
-        "expiresUtc": "2026-10-29T18:02:14.8607708\u002B00:00",
-        "scopes": [
-          "src/RPF.PresentationFramework/Data/XmlNamespaceMapping.cs",
-          "tests/RPF.Presentation.Tests/XmlNamespaceMappingInitializationParity"
-        ],
-        "tokenHash": "A6F687C2FB8BFBF843E9BDFD72D4DA92D4476461EC08077A2635FCC4669AE180"
-      },
       "request-navigate-null-event-parity": {
         "owner": "codex-linux-navigation-20261029",
         "expiresUtc": "2026-10-29T18:19:05.4008293\u002B00:00",
@@ -308,6 +299,13 @@
         "tests": "Linux strict Release builds: dotnet build tests/RPF.Presentation.Tests/RPF.Presentation.Tests.csproj -c Release -p:TargetFramework=\u003CTFM\u003E -p:TreatWarningsAsErrors=true for net10.0 and net11.0: each 0 warnings/errors. Direct TUnit DLL --treenode-filter cohorts --progress off: EnabledCoreDependencyTests 5, ICommandButtonTests 22, RoutedCommandTests 21, UIElementIsVisibleParity* 148, KeyboardFocusedParity* 21, InteractionFocusLifetimeTests 8; each TFM 225 passed, 0 failed/skipped. Logs /tmp/rpf-enabledcore-net10-*.log and /tmp/rpf-enabledcore-net11-*.log. Tested actual HEAD 93e9d5ed44a0d6cc656329c83d5cd131d9638db6 plus owned edits; published on bb7f169c6 with disjoint upstream queue, SetterBaseCollection and Dispatcher changes, not retested after sync. Required reactive-memory and TUnit MCP servers unavailable; local CLI and TUnit assertions used. Remaining: logical/visual parent and descendant propagation; ContentElement shared DP ownership; 3D; input and automation invalidation; native Windows WPF net10/net11; trimming/native AOT. Preserve legacy broader uielement-isvisible-parity and keyboard-focused-readonly-parity next actions/checkpoints; full IsEnabled/WPF/native AOT acceptance is not claimed.",
         "completedUtc": "2026-10-29T14:18:14.2429275\u002B00:00",
         "owner": "codex-enabled-core-20261029-48d5a690f8"
+      },
+      "xml-namespace-mapping-initialization-parity": {
+        "commit": "26e70c6e92d54e11f148e2a661ecd45a6427b58f",
+        "summary": "Match WPF prefix and URI initialization immutability, semantic equality and runtime type diagnostic messages.",
+        "tests": "Linux Release net10.0 full Presentation.Tests build: 0 warnings/errors; XmlNamespaceMappingInitializationParityTests 4/4 pass. WPF source and resource strings reviewed; native WPF runtime not run. Tested on 38d1346ff0bf4bdac31e19718f41f3296b05250f plus owned edits, published on non-overlapping parent a961d980ef05d51dd6caa7c24cf640a6f0708e8a.",
+        "completedUtc": "2026-10-29T14:21:26.6739802\u002B00:00",
+        "owner": "codex-linux-xmlmapping-20261029"
       }
     },
     "checkpoints": {
@@ -4638,6 +4636,13 @@
         "command": "claim",
         "baseCommit": "efe1100ea914104be984c9bfc30da824d72aa57a",
         "validUntilUtc": "2026-10-29T18:20:09.4782506\u002B00:00"
+      },
+      "de74eb6c089e49288042258c8fb26677": {
+        "id": "xml-namespace-mapping-initialization-parity",
+        "owner": "codex-linux-xmlmapping-20261029",
+        "command": "complete",
+        "baseCommit": "26e70c6e92d54e11f148e2a661ecd45a6427b58f",
+        "validUntilUtc": "2026-10-29T18:02:14.8607708\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -4768,7 +4773,7 @@
     {
       "id": "xml-namespace-mapping-initialization-parity",
       "priority": 2,
-      "status": "in-progress",
+      "status": "complete",
       "title": "Match WPF XmlNamespaceMapping initialization",
       "source": "WPF namespace mapping prefix and URI are immutable once non-null, including during initialization, and validation errors identify the actual runtime type; RPF permits replacement and hardcodes the base type.",
       "dependsOn": [],
@@ -4781,13 +4786,13 @@
         "Add focused C# tests and run relevant Linux build and tests; document native WPF runtime verification limits."
       ],
       "nextActions": "Claim before edits; compare WPF source and resource strings, test constructor and repeated initialization behavior.",
-      "claim": {
-        "owner": "codex-linux-xmlmapping-20261029",
-        "expiresUtc": "2026-10-29T18:02:14.8607708\u002B00:00",
-        "scopes": [
-          "src/RPF.PresentationFramework/Data/XmlNamespaceMapping.cs",
-          "tests/RPF.Presentation.Tests/XmlNamespaceMappingInitializationParity"
-        ]
+      "claim": null,
+      "completion": {
+        "commit": "26e70c6e92d54e11f148e2a661ecd45a6427b58f",
+        "summary": "Match WPF prefix and URI initialization immutability, semantic equality and runtime type diagnostic messages.",
+        "tests": "Linux Release net10.0 full Presentation.Tests build: 0 warnings/errors; XmlNamespaceMappingInitializationParityTests 4/4 pass. WPF source and resource strings reviewed; native WPF runtime not run. Tested on 38d1346ff0bf4bdac31e19718f41f3296b05250f plus owned edits, published on non-overlapping parent a961d980ef05d51dd6caa7c24cf640a6f0708e8a.",
+        "completedUtc": "2026-10-29T14:21:26.6739802\u002B00:00",
+        "owner": "codex-linux-xmlmapping-20261029"
       }
     },
     {
