@@ -2239,7 +2239,9 @@
         "src/RPF.WindowsBase/Freezable.cs",
         "src/RPF.WindowsBase/Freezable.GraphOperations.cs",
         "src/RPF.WindowsBase/Freezable.DefaultValues.cs",
-        "tests/RPF.WindowsBase.Tests/FreezableFrozenCurrentBindingParity"
+        "tests/RPF.WindowsBase.Tests/FreezableFrozenCurrentBindingParity",
+        "tests/RPF.WindowsBase.Tests/FreezableTests.cs",
+        "docs/freezable.md"
       ],
       "acceptanceCriteria": [
         "Characterize and match native WPF GetAsFrozen after OneWay binding and current values, including exceptions and retained source state.",
