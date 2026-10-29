@@ -1,7 +1,6 @@
 {
   "version": 1,
   "nextReady": [
-    "routed-command-event-args-parity",
     "animation-timeline-identity-base-parity",
     "request-navigate-null-event-parity",
     "dispatcher-legacy-begininvoke-parity",
@@ -150,6 +149,16 @@
           "tests/RPF.Presentation.Tests/BuiltinValidationRuleMetadataParity"
         ],
         "tokenHash": "158CE2349031A5368189EFB6BA20CDEF7F4DDDA3153B8D79CB29CB074855BE63"
+      },
+      "routed-command-event-args-parity": {
+        "owner": "codex-linux-command-args-20261029",
+        "expiresUtc": "2026-10-29T19:18:11.7830686\u002B00:00",
+        "scopes": [
+          "src/RPF.PresentationCore/CanExecuteRoutedEventArgs.cs",
+          "src/RPF.PresentationCore/ExecutedRoutedEventArgs.cs",
+          "tests/RPF.Presentation.Tests/RoutedCommandEventArgsParity"
+        ],
+        "tokenHash": "8F91A45CC2AD5A6DCCF1D6935B8E5FF68CAA74871DF3FB2816886F304314B64A"
       }
     },
     "completed": {
@@ -4973,6 +4982,13 @@
         "command": "release",
         "baseCommit": "bac586bdebd343048ff6db470c21c7a0309954e7",
         "validUntilUtc": "2026-10-29T18:57:56.6750738\u002B00:00"
+      },
+      "a94e812edf0d43f185040050cc94f0c4": {
+        "id": "routed-command-event-args-parity",
+        "owner": "codex-linux-command-args-20261029",
+        "command": "claim",
+        "baseCommit": "4dbc698a198fb3bd66205737446f73765e15edfd",
+        "validUntilUtc": "2026-10-29T19:18:11.7830686\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -5024,7 +5040,7 @@
     {
       "id": "routed-command-event-args-parity",
       "priority": 1,
-      "status": "ready",
+      "status": "in-progress",
       "title": "Match WPF routed command event arguments",
       "source": "WPF routed command event arguments validate their command and dispatch typed handlers with a DependencyObject target; public and protected accessor metadata also differs.",
       "dependsOn": [],
@@ -5038,7 +5054,15 @@
         "Add focused C# tests for argument validation, payload identity, delegate dispatch, target conversion and accessor metadata; run Linux tests."
       ],
       "nextActions": "Claim before editing; compare WPF source and compiled reference metadata, preserve existing routed command behavior.",
-      "claim": null
+      "claim": {
+        "owner": "codex-linux-command-args-20261029",
+        "expiresUtc": "2026-10-29T19:18:11.7830686\u002B00:00",
+        "scopes": [
+          "src/RPF.PresentationCore/CanExecuteRoutedEventArgs.cs",
+          "src/RPF.PresentationCore/ExecutedRoutedEventArgs.cs",
+          "tests/RPF.Presentation.Tests/RoutedCommandEventArgsParity"
+        ]
+      }
     },
     {
       "id": "builtin-validation-rule-metadata-parity",
