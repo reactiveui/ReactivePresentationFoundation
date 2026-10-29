@@ -38,24 +38,26 @@ public sealed class FrameworkElementNameTests
         await Assert.That(ReferenceEquals(element.ReadLocalValue(property), DependencyProperty.UnsetValue)).IsTrue();
     }
 
-    /// <summary>Direct DP assignment and ClearValue stay coherent with the CLR wrapper and style fallback.</summary>
+    /// <summary>Direct DP assignment and ClearValue stay coherent with the CLR wrapper.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    public async Task DirectAndStyledValuesShareTheSameIdentity()
+    public async Task DirectValuesShareTheSameIdentity()
     {
         var element = new Border();
-        var style = new Style(typeof(Border));
-        style.Setters.Add(new Setter(FrameworkElement.NameProperty, StyledName));
-        element.Style = style;
-        await Assert.That(element.Name).IsEqualTo(StyledName);
         element.SetValue(FrameworkElement.NameProperty, DirectName);
-        await Assert.That(element.Name).IsEqualTo(DirectName);
-        await Assert.That(element.ReadLocalValue(FrameworkElement.NameProperty)).IsEqualTo(DirectName);
+        var direct = element.Name;
+        var local = element.ReadLocalValue(FrameworkElement.NameProperty);
         element.ClearValue(FrameworkElement.NameProperty);
-        await Assert.That(element.Name).IsEqualTo(StyledName);
+        var cleared = element.Name;
         element.Name = ReplacementName;
+        var replacement = element.Name;
         element.ClearValue(FrameworkElement.NameProperty);
-        await Assert.That(element.Name).IsEqualTo(StyledName);
+        var clearedAgain = element.Name;
+        await Assert.That(direct).IsEqualTo(DirectName);
+        await Assert.That(local).IsEqualTo(DirectName);
+        await Assert.That(cleared).IsEqualTo(string.Empty);
+        await Assert.That(replacement).IsEqualTo(ReplacementName);
+        await Assert.That(clearedAgain).IsEqualTo(string.Empty);
     }
 
     /// <summary>Direct values validate the documented name syntax before replacing a valid local value.</summary>

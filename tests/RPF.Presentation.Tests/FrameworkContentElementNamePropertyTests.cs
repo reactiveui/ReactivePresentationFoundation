@@ -11,9 +11,6 @@ public sealed class FrameworkContentElementNamePropertyTests
     /// <summary>The direct local name.</summary>
     private const string LocalName = "LocalName";
 
-    /// <summary>The style's fallback name.</summary>
-    private const string StyledName = "StyledName";
-
     /// <summary>The replacement name.</summary>
     private const string NextName = "NextName";
 
@@ -45,29 +42,23 @@ public sealed class FrameworkContentElementNamePropertyTests
         await Assert.That(localization?.Category).IsEqualTo(LocalizationCategory.NeverLocalize);
     }
 
-    /// <summary>The wrapper, raw DP setter, and style precedence share one effective value.</summary>
+    /// <summary>The wrapper and raw DP setter share one effective value and clear to the default.</summary>
     /// <returns>The captured assertions.</returns>
     [Test]
-    public async Task LocalClearRestoresStyledNameWithoutVisualOwnerCallbacks()
+    public async Task LocalClearRestoresDefaultNameWithoutVisualOwnerCallbacks()
     {
         var run = new Run();
-        var style = new Style(typeof(Run));
-        style.Setters.Add(new Setter(FrameworkContentElement.NameProperty, StyledName));
-        run.Style = style;
-        var styled = run.Name;
+        var initial = run.Name;
         run.Name = LocalName;
         var local = run.GetValue(FrameworkContentElement.NameProperty);
         run.SetValue(FrameworkContentElement.NameProperty, NextName);
         var next = run.Name;
         run.ClearValue(FrameworkContentElement.NameProperty);
         var restored = run.Name;
-        run.Style = null;
-        var cleared = run.Name;
-        await Assert.That(styled).IsEqualTo(StyledName);
+        await Assert.That(initial).IsEqualTo(string.Empty);
         await Assert.That(local).IsEqualTo(LocalName);
         await Assert.That(next).IsEqualTo(NextName);
-        await Assert.That(restored).IsEqualTo(StyledName);
-        await Assert.That(cleared).IsEqualTo(string.Empty);
+        await Assert.That(restored).IsEqualTo(string.Empty);
     }
 
     /// <summary>Explicit nonvisual binding targets and ordinary source observers both use the real name property.</summary>

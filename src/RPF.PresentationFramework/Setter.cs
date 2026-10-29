@@ -37,7 +37,11 @@ public class Setter : SetterBase, ISupportInitialize
     /// <param name = "value">The assigned property value.</param>
     public Setter(DependencyProperty property, object? value)
     {
-        ArgumentNullException.ThrowIfNull(property);
+        if (ReferenceEquals(value, DependencyProperty.UnsetValue))
+        {
+            throw new ArgumentException("Cannot unset a Setter value.");
+        }
+
         Property = property;
         Value = value;
     }
@@ -59,13 +63,8 @@ public class Setter : SetterBase, ISupportInitialize
         get;
         set
         {
+            CheckValidProperty(value);
             CheckSealed();
-            ArgumentNullException.ThrowIfNull(value);
-            if (value.ReadOnly)
-            {
-                throw new ArgumentException("A setter cannot assign a read-only dependency property.", nameof(value));
-            }
-
             field = value;
             ResourceDictionary.AdvanceVersion();
         }
@@ -81,12 +80,12 @@ public class Setter : SetterBase, ISupportInitialize
         get;
         set
         {
-            CheckSealed();
             if (ReferenceEquals(value, DependencyProperty.UnsetValue))
             {
-                throw new ArgumentException("A setter cannot assign UnsetValue.", nameof(value));
+                throw new ArgumentException("Cannot unset a Setter value.");
             }
 
+            CheckSealed();
             field = value;
             ResourceDictionary.AdvanceVersion();
         }
@@ -236,5 +235,23 @@ public class Setter : SetterBase, ISupportInitialize
 
         _serviceProvider = null;
         _cultureInfoForTypeConverter = null;
+    }
+
+    /// <summary>Rejects properties that WPF setters cannot assign.</summary>
+    /// <param name="property">The proposed dependency property.</param>
+    private void CheckValidProperty(DependencyProperty property)
+    {
+        ArgumentNullException.ThrowIfNull(property);
+        if (property.ReadOnly)
+        {
+            throw new ArgumentException($"'{GetType().Name}' object cannot specify value for read-only property '{property.Name}'.");
+        }
+
+        if (!ReferenceEquals(property, FrameworkElement.NameProperty))
+        {
+            return;
+        }
+
+        throw new InvalidOperationException("'Name' property cannot be set in the current element's Style.");
     }
 }
