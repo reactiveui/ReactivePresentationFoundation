@@ -20,7 +20,7 @@ public partial class ContentElement
         new UIPropertyMetadata(
             true,
             static (owner, args) => ((ContentElement)owner).OnEnabledChanged(args),
-            static (owner, value) => value is true && ((ContentElement)owner).IsEnabledCore));
+            static (owner, value) => CoerceEnabledConstraint(owner, value)));
 
     /// <summary>Identifies the read-only keyboard focus state.</summary>
     public static readonly DependencyProperty IsKeyboardFocusedProperty;

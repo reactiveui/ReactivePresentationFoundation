@@ -38,6 +38,9 @@ public partial class FrameworkContentElement : ContentElement, IParentContext
     /// <summary>Fences captured contexts across logical ownership and document fallback source changes.</summary>
     private ulong _logicalParentVersion;
 
+    /// <summary>Retains the removed false gate while one atomic logical transfer is current.</summary>
+    private bool _previousEnabledParentDisabled;
+
     /// <summary>Gets or sets the explicit or implicit content style.</summary>
     public Style? Style
     {
@@ -73,6 +76,9 @@ public partial class FrameworkContentElement : ContentElement, IParentContext
                 return;
             }
 
+            var oldParent = field;
+            _previousEnabledParentDisabled = oldParent is not null && value is not null &&
+                oldParent.ReadStoredEffectiveValue(IsEnabledProperty, true) is false;
             field = value;
             _logicalParentVersion = unchecked(_logicalParentVersion + 1);
             if (_parentNotificationDepth != 0)
@@ -80,7 +86,7 @@ public partial class FrameworkContentElement : ContentElement, IParentContext
                 return;
             }
 
-            PublishParentChange();
+            PublishParentChange((oldParent, value, _logicalParentVersion));
         }
     }
 
@@ -116,6 +122,7 @@ public partial class FrameworkContentElement : ContentElement, IParentContext
     /// <param name="property">The changed inherited identity.</param>
     internal override void InvalidateInheritedValueRequest(DependencyProperty property)
     {
+        base.InvalidateInheritedValueRequest(property);
         if (property.GetMetadata(GetType()) is not FrameworkPropertyMetadata { Inherits: true })
         {
             return;
@@ -129,8 +136,10 @@ public partial class FrameworkContentElement : ContentElement, IParentContext
 
     /// <summary>Commits logical ownership before publishing collection callbacks.</summary>
     /// <param name="parent">The new logical owner.</param>
-    internal void SetParentWithoutNotification(DependencyObject? parent)
+    /// <returns>The immutable ownership transition retained until publication.</returns>
+    internal (DependencyObject? OldParent, DependencyObject? Parent, ulong Version) SetParentWithoutNotification(DependencyObject? parent)
     {
+        var oldParent = Parent;
         _parentNotificationDepth++;
         try
         {
@@ -140,21 +149,33 @@ public partial class FrameworkContentElement : ContentElement, IParentContext
         {
             _parentNotificationDepth--;
         }
+
+        return (oldParent, Parent, _logicalParentVersion);
     }
 
     /// <summary>Publishes an ownership change after every collection relationship is committed.</summary>
-    internal void PublishParentChange()
+    /// <param name="change">The exact committed transition, including its previous owner.</param>
+    internal void PublishParentChange((DependencyObject? OldParent, DependencyObject? Parent, ulong Version) change)
     {
-        var version = LogicalParentVersion;
-        var parent = Parent;
+        if (!IsEnabledLogicalOwnershipCurrent(change.Parent, change.Version))
+        {
+            return;
+        }
+
         OnParentChanged();
 
-        if (LogicalParentVersion != version || !ReferenceEquals(Parent, parent))
+        if (!IsEnabledLogicalOwnershipCurrent(change.Parent, change.Version))
         {
             return;
         }
 
         CompleteInitialization();
+        if (!IsEnabledLogicalOwnershipCurrent(change.Parent, change.Version))
+        {
+            return;
+        }
+
+        RefreshEnabledLogicalParent(change);
     }
 
     /// <inheritdoc/>

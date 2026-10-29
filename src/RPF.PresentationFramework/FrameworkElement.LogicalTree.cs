@@ -112,6 +112,7 @@ public partial class FrameworkElement : IParentContext, IVisualParentContext
     /// <param name="property">The changed identity.</param>
     internal override void InvalidateInheritedValueRequest(DependencyProperty property)
     {
+        base.InvalidateInheritedValueRequest(property);
         if (property.GetMetadata(GetType()) is not FrameworkPropertyMetadata { Inherits: true })
         {
             return;
@@ -153,12 +154,12 @@ public partial class FrameworkElement : IParentContext, IVisualParentContext
             if (child is FrameworkElement element)
             {
                 var change = CommitLogicalChildDetachment(element)!.Value;
-                element.PublishLogicalParentChange(change.ContextVersion, null);
+                element.PublishLogicalParentChange(change.ContextVersion, null, change.OldParent, change.OwnershipVersion, change.VisualVersion);
             }
             else if (child is FrameworkContentElement content)
             {
-                content.SetParentWithoutNotification(null);
-                content.PublishParentChange();
+                var contentChange = content.SetParentWithoutNotification(null);
+                content.PublishParentChange(contentChange);
             }
         }
 
@@ -249,7 +250,7 @@ public partial class FrameworkElement : IParentContext, IVisualParentContext
         {
             PrepareLogicalChildAttachment(element);
             var change = CommitPreparedLogicalChildAttachment(element)!.Value;
-            element.PublishLogicalParentChange(change.ContextVersion, this);
+            element.PublishLogicalParentChange(change.ContextVersion, this, change.OldParent, change.OwnershipVersion, change.VisualVersion);
             return;
         }
 
@@ -258,8 +259,8 @@ public partial class FrameworkElement : IParentContext, IVisualParentContext
             return;
         }
 
-        content.SetParentWithoutNotification(this);
-        content.PublishParentChange();
+        var contentChange = content.SetParentWithoutNotification(this);
+        content.PublishParentChange(contentChange);
     }
 
     /// <summary>Validates logical ownership before committing the child's parent pointer.</summary>
@@ -319,7 +320,10 @@ public partial class FrameworkElement : IParentContext, IVisualParentContext
     /// <summary>Publishes only the still-current committed logical transition.</summary>
     /// <param name="version">The committed logical revision.</param>
     /// <param name="parent">The committed logical parent.</param>
-    private void PublishLogicalParentChange(ulong version, DependencyObject? parent)
+    /// <param name="oldParent">The previous owner captured before committing this transition.</param>
+    /// <param name="enabledOwnership">The raw logical revision captured at commit.</param>
+    /// <param name="enabledVisual">The visual revision captured at commit.</param>
+    private void PublishLogicalParentChange(ulong version, DependencyObject? parent, DependencyObject? oldParent, ulong enabledOwnership, ulong enabledVisual)
     {
         if (parent is not null)
         {
@@ -328,6 +332,15 @@ public partial class FrameworkElement : IParentContext, IVisualParentContext
 
         RefreshContextInheritance();
         Runtime.ExceptionServices.ExceptionDispatchInfo? failure = null;
+
+        try
+        {
+            RefreshEnabledLogicalParent(parent, oldParent, enabledOwnership, enabledVisual);
+        }
+        catch (Exception exception)
+        {
+            failure = Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(exception);
+        }
 
         if (_logicalOwnership is { } state && state.Version == version && ReferenceEquals(state.Parent, parent))
         {

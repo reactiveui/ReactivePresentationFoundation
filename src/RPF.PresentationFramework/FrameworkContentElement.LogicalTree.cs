@@ -55,8 +55,8 @@ public partial class FrameworkContentElement
         }
         else if (child is FrameworkContentElement content)
         {
-            content.SetParentWithoutNotification(this);
-            content.PublishParentChange();
+            var change = content.SetParentWithoutNotification(this);
+            content.PublishParentChange(change);
         }
     }
 
@@ -84,8 +84,8 @@ public partial class FrameworkContentElement
             }
             else if (child is FrameworkContentElement content)
             {
-                content.SetParentWithoutNotification(null);
-                content.PublishParentChange();
+                var change = content.SetParentWithoutNotification(null);
+                content.PublishParentChange(change);
             }
         }
 

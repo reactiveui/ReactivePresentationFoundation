@@ -48,7 +48,7 @@ public partial class Run
         }
 
         child.CaptureEditingInheritance();
-        child.SetContainerParentWithoutNotification(this);
+        _ = child.SetContainerParentWithoutNotification(this);
         child.PublishEditingInheritance();
     }
 
@@ -61,7 +61,7 @@ public partial class Run
     {
         EditingSplitChild = child;
         EditingSplitOffset = _physicalText.Length;
-        child.SetContainerParentWithoutNotification(this);
+        _ = child.SetContainerParentWithoutNotification(this);
     }
 
     /// <summary>Publishes initial shell text without applying a second text-edit journal.</summary>

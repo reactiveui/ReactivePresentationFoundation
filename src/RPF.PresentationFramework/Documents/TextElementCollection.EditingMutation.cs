@@ -38,14 +38,16 @@ public partial class TextElementCollection<TextElementType>
         try
         {
             original.CaptureEditingInheritance();
-            original.SetParentWithoutNotification(null);
+
+            // Temporary logical swaps publish editing inheritance while retaining physical ownership.
+            _ = original.SetParentWithoutNotification(null);
             original.PublishEditingInheritance();
             PrepareSplitRunEdges(document, container, original, after);
             Items.Insert(index, shell);
             original.EndEditingSplit();
-            after.SetContainerParentWithoutNotification(_owner);
+            var afterChange = after.SetContainerParentWithoutNotification(_owner);
             after.PublishEditingInheritance();
-            original.SetParentWithoutNotification(_owner);
+            _ = original.SetParentWithoutNotification(_owner);
             original.PublishEditingInheritance();
             try
             {
@@ -56,7 +58,7 @@ public partial class TextElementCollection<TextElementType>
                 failure = Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(exception);
             }
 
-            PublishEditingParentChange(after, ref failure);
+            PublishEditingParentChange(after, afterChange, ref failure);
         }
         catch (Exception exception)
         {
@@ -91,6 +93,8 @@ public partial class TextElementCollection<TextElementType>
         document?.BeginMutation();
         try
         {
+            var changes = new (DependencyObject? OldParent, DependencyObject? Parent, ulong Version)[children.Length];
+
             // These backing-list changes deliberately bypass the ordinary collection callbacks.
             Items.Insert(index, shell);
             for (var childIndex = source.Count - 1; childIndex >= sourceIndex; childIndex--)
@@ -103,16 +107,16 @@ public partial class TextElementCollection<TextElementType>
                 target.Items.Add(child);
             }
 
-            shell.SetContainerParentWithoutNotification(_owner);
-            foreach (var child in children)
+            var shellChange = shell.SetContainerParentWithoutNotification(_owner);
+            for (var childIndex = 0; childIndex < children.Length; childIndex++)
             {
-                child.SetContainerParentWithoutNotification(shell);
+                changes[childIndex] = children[childIndex].SetContainerParentWithoutNotification(shell);
             }
 
-            PublishEditingParentChange(shell, ref failure);
-            foreach (var child in children)
+            PublishEditingParentChange(shell, shellChange, ref failure);
+            for (var childIndex = 0; childIndex < children.Length; childIndex++)
             {
-                PublishEditingParentChange(child, ref failure);
+                PublishEditingParentChange(children[childIndex], changes[childIndex], ref failure);
             }
         }
         catch (Exception exception)
@@ -156,8 +160,8 @@ public partial class TextElementCollection<TextElementType>
         document.BeginMutation();
         try
         {
-            PrepareNestedSplitSpan(original, after, source, sourceIndex, target, children);
-            result = LiftSplitSpan(original, after, shell, source, children);
+            var changes = PrepareNestedSplitSpan(original, after, source, sourceIndex, target, children);
+            result = LiftSplitSpan(original, after, shell, source, children, changes);
         }
         catch (Exception exception)
         {
@@ -203,7 +207,14 @@ public partial class TextElementCollection<TextElementType>
     /// <param name="sourceIndex">The first child to move.</param>
     /// <param name="target">The shell child collection.</param>
     /// <param name="children">The captured trailing children.</param>
-    private static void PrepareNestedSplitSpan(Span original, Span after, InlineCollection source, int sourceIndex, InlineCollection target, Inline[] children)
+    /// <returns>The immutable child transitions retained across shell initialization.</returns>
+    private static (DependencyObject? OldParent, DependencyObject? Parent, ulong Version)[] PrepareNestedSplitSpan(
+        Span original,
+        Span after,
+        InlineCollection source,
+        int sourceIndex,
+        InlineCollection target,
+        Inline[] children)
     {
         for (var index = source.Count - 1; index >= sourceIndex; index--)
         {
@@ -211,15 +222,18 @@ public partial class TextElementCollection<TextElementType>
         }
 
         source.Items.Add(after);
-        after.SetContainerParentWithoutNotification(original);
-        foreach (var child in children)
+        var afterChange = after.SetContainerParentWithoutNotification(original);
+        var changes = new (DependencyObject? OldParent, DependencyObject? Parent, ulong Version)[children.Length];
+        for (var childIndex = 0; childIndex < children.Length; childIndex++)
         {
+            var child = children[childIndex];
             target.Items.Add(child);
-            child.SetContainerParentWithoutNotification(after);
+            changes[childIndex] = child.SetContainerParentWithoutNotification(after);
         }
 
         // A throwing initialization retains this intermediate physical tree.
-        after.PublishParentChange();
+        after.PublishParentChange(afterChange);
+        return changes;
     }
 
     /// <summary>Finishes a removed original's physical split before rejecting the disconnected insertion position.</summary>
@@ -233,7 +247,7 @@ public partial class TextElementCollection<TextElementType>
         }
 
         original.EndEditingSplit();
-        after.SetContainerParentWithoutNotification(null);
+        _ = after.SetContainerParentWithoutNotification(null);
         original.InitializeSurvivingEditingText();
         throw new ArgumentException("The split text position is not in the original document.");
     }
@@ -253,12 +267,16 @@ public partial class TextElementCollection<TextElementType>
 
     /// <summary>Attempts every ownership callback while preserving the earliest failure.</summary>
     /// <param name="element">The element whose final parent has been committed.</param>
+    /// <param name="change">The immutable transition retained across intervening callbacks.</param>
     /// <param name="failure">The first publication failure, if any.</param>
-    private static void PublishEditingParentChange(TextElement element, ref Runtime.ExceptionServices.ExceptionDispatchInfo? failure)
+    private static void PublishEditingParentChange(
+        TextElement element,
+        (DependencyObject? OldParent, DependencyObject? Parent, ulong Version) change,
+        ref Runtime.ExceptionServices.ExceptionDispatchInfo? failure)
     {
         try
         {
-            element.PublishParentChange();
+            element.PublishParentChange(change);
         }
         catch (Exception exception)
         {
@@ -272,8 +290,15 @@ public partial class TextElementCollection<TextElementType>
     /// <param name="shell">The shell in this collection's element type.</param>
     /// <param name="source">The original child collection.</param>
     /// <param name="children">The original trailing children.</param>
+    /// <param name="changes">The child transitions captured before initialization callbacks.</param>
     /// <returns>The shell's new sibling index.</returns>
-    private int LiftSplitSpan(Span original, Span after, TextElementType shell, InlineCollection source, Inline[] children)
+    private int LiftSplitSpan(
+        Span original,
+        Span after,
+        TextElementType shell,
+        InlineCollection source,
+        Inline[] children,
+        (DependencyObject? OldParent, DependencyObject? Parent, ulong Version)[] changes)
     {
         if (!ReferenceEquals(after.Parent, original) || !ReferenceEquals(original.Parent, _owner) ||
             source.IndexOf(after) < 0 || IndexOf((TextElementType)(TextElement)original) < 0)
@@ -284,14 +309,15 @@ public partial class TextElementCollection<TextElementType>
         _ = source.Items.Remove(after);
         var index = IndexOf((TextElementType)(TextElement)original) + 1;
         Items.Insert(index, shell);
-        after.SetContainerParentWithoutNotification(_owner);
+        var afterChange = after.SetContainerParentWithoutNotification(_owner);
         Runtime.ExceptionServices.ExceptionDispatchInfo? failure = null;
-        PublishEditingParentChange(after, ref failure);
-        foreach (var child in children)
+        PublishEditingParentChange(after, afterChange, ref failure);
+        for (var childIndex = 0; childIndex < children.Length; childIndex++)
         {
+            var child = children[childIndex];
             if (ReferenceEquals(child.Parent, after))
             {
-                PublishEditingParentChange(child, ref failure);
+                PublishEditingParentChange(child, changes[childIndex], ref failure);
             }
         }
 

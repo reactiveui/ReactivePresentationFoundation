@@ -29,8 +29,7 @@ public partial class ContentElement
     /// <param name="args">The committed effective dependency-property change.</param>
     private void OnEnabledChanged(DependencyPropertyChangedEventArgs args)
     {
-        _isEnabledChangedHandlers?.Invoke(this, args);
-        Input.Keyboard.ScheduleFocusReevaluation();
+        EnabledConstraint.Notify(this, () => _isEnabledChangedHandlers?.Invoke(this, args), Input.Keyboard.ScheduleFocusReevaluation);
     }
 
     /// <summary>Allocates shared event storage before validating a private event handler.</summary>

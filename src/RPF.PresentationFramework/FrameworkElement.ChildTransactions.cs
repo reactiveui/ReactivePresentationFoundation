@@ -1,7 +1,13 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
-using LogicalChildChange = (System.Windows.FrameworkElement Element, System.Windows.DependencyObject? Parent, ulong OwnershipVersion, ulong ContextVersion, ulong VisualVersion);
+using LogicalChildChange = (
+    System.Windows.FrameworkElement Element,
+    System.Windows.DependencyObject? Parent,
+    System.Windows.DependencyObject? OldParent,
+    ulong OwnershipVersion,
+    ulong ContextVersion,
+    ulong VisualVersion);
 
 namespace System.Windows;
 
@@ -17,6 +23,8 @@ public partial class FrameworkElement
         Runtime.ExceptionServices.ExceptionDispatchInfo? logicalFailure = null;
         if (logical is { } change)
         {
+            change.Element.PublishJointEnabledParentChange(change, ref failure);
+
             change.Element.PublishJointLogicalParentChange(change, ref logicalFailure);
             failure ??= logicalFailure;
         }
@@ -86,10 +94,11 @@ public partial class FrameworkElement
             return null;
         }
 
+        var oldParent = state.Parent;
         state.Parent = owner;
         state.Version = unchecked(state.Version + 1);
         state.OwnershipVersion = unchecked(state.OwnershipVersion + 1);
-        return (element, owner, state.OwnershipVersion, state.Version, element.ParentChangeVersion);
+        return (element, owner, oldParent, state.OwnershipVersion, state.Version, element.ParentChangeVersion);
     }
 
     /// <summary>Removes only the content owner's authoritative logical pointer without callbacks.</summary>
@@ -106,7 +115,7 @@ public partial class FrameworkElement
         state.Parent = null;
         state.Version = unchecked(state.Version + 1);
         state.OwnershipVersion = unchecked(state.OwnershipVersion + 1);
-        return (element, null, state.OwnershipVersion, state.Version, element.ParentChangeVersion);
+        return (element, null, owner, state.OwnershipVersion, state.Version, element.ParentChangeVersion);
     }
 
     /// <summary>Validates logical ownership and reserves lazy state before any retained pointer changes.</summary>
@@ -125,6 +134,26 @@ public partial class FrameworkElement
     /// <returns>The committed transition, or null when another logical owner is authoritative.</returns>
     internal LogicalChildChange? CommitLogicalChildDetachment(UIElement child)
         => CommitLogicalChildDetachment(this, child);
+
+    /// <summary>Refreshes the enabled constraint only while the committed joint ownership remains current.</summary>
+    /// <param name="change">The committed logical transition.</param>
+    /// <param name="failure">The first original failure.</param>
+    private void PublishJointEnabledParentChange(LogicalChildChange change, ref Runtime.ExceptionServices.ExceptionDispatchInfo? failure)
+    {
+        if (!IsJointOwnershipCurrent(change))
+        {
+            return;
+        }
+
+        try
+        {
+            RefreshEnabledLogicalParent(change.Parent, change.OldParent, change.OwnershipVersion, change.VisualVersion);
+        }
+        catch (Exception exception)
+        {
+            failure ??= Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(exception);
+        }
+    }
 
     /// <summary>Checks raw logical identity and physical revision without treating context-only refreshes as reparenting.</summary>
     /// <param name="change">The original committed transition.</param>

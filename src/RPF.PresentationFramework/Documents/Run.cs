@@ -327,8 +327,8 @@ public partial class Run : Inline
 
         RootDocument?.PrepareRunChildRemoval(this, child);
         EditingSplitChild = null;
-        child.SetContainerParentWithoutNotification(null);
-        child.PublishParentChange();
+        var change = child.SetContainerParentWithoutNotification(null);
+        child.PublishParentChange(change);
     }
 
     /// <summary>Publishes one completed physical removal or insertion as a fresh accepted current request.</summary>

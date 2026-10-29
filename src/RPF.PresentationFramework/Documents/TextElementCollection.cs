@@ -336,8 +336,8 @@ public partial class TextElementCollection<TextElementType> : IList<TextElementT
     {
         (_owner as FrameworkContentElement)?.CompleteInitialization();
         _items.Add(item);
-        item.SetContainerParentWithoutNotification(_owner);
-        item.PublishParentChange();
+        var change = item.SetContainerParentWithoutNotification(_owner);
+        item.PublishParentChange(change);
     }
 
     /// <summary>Detaches generated simple content without observing the public collection.</summary>
@@ -347,15 +347,16 @@ public partial class TextElementCollection<TextElementType> : IList<TextElementT
         var container = FindExistingTextContainer();
         SynchronizePointers(container);
         _items.Clear();
-        foreach (var item in children)
+        var changes = new (DependencyObject? OldParent, DependencyObject? Parent, ulong Version)[children.Length];
+        for (var index = 0; index < children.Length; index++)
         {
-            item.SetContainerParentWithoutNotification(null);
+            changes[index] = children[index].SetContainerParentWithoutNotification(null);
         }
 
         SynchronizePointers(container);
-        foreach (var item in children)
+        for (var index = 0; index < children.Length; index++)
         {
-            item.PublishParentChange();
+            children[index].PublishParentChange(changes[index]);
         }
     }
 
@@ -377,8 +378,8 @@ public partial class TextElementCollection<TextElementType> : IList<TextElementT
         try
         {
             Items.Insert(index, item);
-            item.SetContainerParentWithoutNotification(_owner);
-            item.PublishParentChange();
+            var change = item.SetContainerParentWithoutNotification(_owner);
+            item.PublishParentChange(change);
         }
         finally
         {
@@ -413,16 +414,16 @@ public partial class TextElementCollection<TextElementType> : IList<TextElementT
         try
         {
             Items[index] = item;
-            previous.SetContainerParentWithoutNotification(null);
-            item.SetContainerParentWithoutNotification(_owner);
+            var previousChange = previous.SetContainerParentWithoutNotification(null);
+            var itemChange = item.SetContainerParentWithoutNotification(_owner);
             SynchronizePointers(container);
             try
             {
-                previous.PublishParentChange();
+                previous.PublishParentChange(previousChange);
             }
             finally
             {
-                item.PublishParentChange();
+                item.PublishParentChange(itemChange);
             }
         }
         finally
@@ -444,9 +445,9 @@ public partial class TextElementCollection<TextElementType> : IList<TextElementT
         try
         {
             Items.RemoveAt(index);
-            item.SetContainerParentWithoutNotification(null);
+            var change = item.SetContainerParentWithoutNotification(null);
             SynchronizePointers(container);
-            item.PublishParentChange();
+            item.PublishParentChange(change);
         }
         finally
         {
@@ -467,19 +468,20 @@ public partial class TextElementCollection<TextElementType> : IList<TextElementT
         try
         {
             Items.Clear();
-            foreach (var item in children)
+            var changes = new (DependencyObject? OldParent, DependencyObject? Parent, ulong Version)[children.Length];
+            for (var index = 0; index < children.Length; index++)
             {
-                item.SetContainerParentWithoutNotification(null);
+                changes[index] = children[index].SetContainerParentWithoutNotification(null);
             }
 
             SynchronizePointers(container);
 
             System.Runtime.ExceptionServices.ExceptionDispatchInfo? failure = null;
-            foreach (var item in children)
+            for (var index = 0; index < children.Length; index++)
             {
                 try
                 {
-                    item.PublishParentChange();
+                    children[index].PublishParentChange(changes[index]);
                 }
                 catch (Exception exception)
                 {

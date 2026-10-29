@@ -16,12 +16,36 @@ public partial class DependencyObject
     /// every route edge and the initiating parent publication. A false result permanently rejects this invocation.
     /// Public mutation methods always run their normal virtual guard, including inside this operation's callbacks.
     /// </remarks>
-    internal bool TryCoerceFrameworkValue(DependencyProperty property, Func<bool> isCurrent)
+    internal bool TryCoerceFrameworkValue(DependencyProperty property, Func<bool> isCurrent) =>
+        TryCoerceFrameworkValue(property, isCurrent, prepareContinuation: null);
+
+    /// <summary>Supplies trusted composition with an expiring read-only query for exact inline continuation.</summary>
+    /// <param name="property">The exact registered writable property.</param>
+    /// <param name="isCurrent">The captured callback-free structural/source admission.</param>
+    /// <param name="prepareContinuation">Trusted framework preparation only; must not invoke application code.</param>
+    /// <returns>Whether this operation accepted storage and remains current after all callbacks.</returns>
+    /// <remarks>
+    /// The continuation query is false before this operation accepts storage and after its private synchronous scope ends.
+    /// It carries no mutation capability, phase reference, token or public privilege. It may be queried inside
+    /// the native metadata callback to preserve event/descendants/input order. Later metadata/End failures
+    /// cannot undo already accepted inline descendants; the final result fences subsequent caller expansion.
+    /// The second query identifies only delivery of this exact accepted metadata notification, including
+    /// historical delivery after invalidation. It is classification only and never authorizes expansion.
+    /// </remarks>
+    internal bool TryCoerceFrameworkValue(DependencyProperty property, Func<bool> isCurrent, Action<Func<bool>, Func<bool>>? prepareContinuation)
     {
         VerifyFrameworkCoercionAccess(property, isCurrent);
         using var phase = BeginValuePublication(property);
         using var admission = new FrameworkCoercionAdmission(this, property, phase, isCurrent);
         phase.FrameworkCoercion = admission;
+        if (!admission.IsCurrent(this, property))
+        {
+            return false;
+        }
+
+        prepareContinuation?.Invoke(
+            () => admission.Accepted && admission.IsCurrent(this, property) && CanContinuePublication(property, phase),
+            () => admission.Accepted && phase.IsOwnedBy(this, property) && ReferenceEquals(_deliveringFrameworkNotification, phase));
         if (!admission.IsCurrent(this, property))
         {
             return false;

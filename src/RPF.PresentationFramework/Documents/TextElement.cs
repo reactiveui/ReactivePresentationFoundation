@@ -203,7 +203,8 @@ public abstract partial class TextElement : FrameworkContentElement
 
     /// <summary>Commits physical and logical ownership for a collection mutation.</summary>
     /// <param name="parent">The containing owner.</param>
-    internal void SetContainerParentWithoutNotification(DependencyObject? parent)
+    /// <returns>The immutable logical ownership transition.</returns>
+    internal (DependencyObject? OldParent, DependencyObject? Parent, ulong Version) SetContainerParentWithoutNotification(DependencyObject? parent)
     {
         var previousContainer = FindExistingDetachedTextContainer();
         if (PhysicalParent is null && parent is not null && _detachedTextContainer is { } detached)
@@ -213,9 +214,10 @@ public abstract partial class TextElement : FrameworkContentElement
         }
 
         PhysicalParent = parent;
-        SetParentWithoutNotification(parent);
+        var change = SetParentWithoutNotification(parent);
         previousContainer?.Invalidate();
         FindExistingDetachedTextContainer()?.Invalidate();
+        return change;
     }
 
     /// <summary>Gets the connected document or detached physical root's text container.</summary>

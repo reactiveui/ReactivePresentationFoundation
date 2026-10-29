@@ -21,8 +21,8 @@ public partial class TextElementCollection<TextElementType>
         container.PrepareHostedRunTransfer(first, bare, extracting: true);
         first.TransferHostedTextTo(bare);
         Items[index] = (TextElementType)(TextElement)bare;
-        bare.SetContainerParentWithoutNotification(_owner);
-        first.SetContainerParentWithoutNotification(null);
+        _ = bare.SetContainerParentWithoutNotification(_owner);
+        _ = first.SetContainerParentWithoutNotification(null);
         container.Invalidate();
         container.SynchronizePointers();
         PublishHostedShellChange();
@@ -32,27 +32,27 @@ public partial class TextElementCollection<TextElementType>
         bare.TransferHostedTextTo(first);
         Items[currentIndex] = (TextElementType)(TextElement)first;
         Items.RemoveAt(currentIndex + 1);
-        first.SetContainerParentWithoutNotification(_owner);
-        first.SetParentWithoutNotification(null);
+        _ = first.SetContainerParentWithoutNotification(_owner);
+        _ = first.SetParentWithoutNotification(null);
         first.AttachClonedPhysicalChild(second);
-        second.SetParentWithoutNotification(_owner);
-        bare.SetContainerParentWithoutNotification(null);
+        _ = second.SetParentWithoutNotification(_owner);
+        _ = bare.SetContainerParentWithoutNotification(null);
         container.Invalidate();
         container.SynchronizePointers();
         PublishHostedShellChange();
 
         VerifyHostedNestedOwners(container, first, second);
-        first.SetParentWithoutNotification(_owner);
-        second.SetParentWithoutNotification(first);
+        _ = first.SetParentWithoutNotification(_owner);
+        _ = second.SetParentWithoutNotification(first);
         first.PublishHostedMergedText();
 
         VerifyHostedNestedOwners(container, first, second);
         container.PrepareHostedRunMerge(first, second);
         first.CommitHostedMergedText(second);
-        second.SetContainerParentWithoutNotification(null);
+        var secondChange = second.SetContainerParentWithoutNotification(null);
         container.Invalidate();
         container.SynchronizePointers();
-        second.PublishParentChange();
+        second.PublishParentChange(secondChange);
         PublishHostedShellChange();
     }
 
@@ -69,9 +69,9 @@ public partial class TextElementCollection<TextElementType>
         try
         {
             Items.RemoveAt(index + 1);
-            second.SetContainerParentWithoutNotification(null);
+            var secondChange = second.SetContainerParentWithoutNotification(null);
             first.MergeResetText(second);
-            PublishEditingParentChange(second, ref failure);
+            PublishEditingParentChange(second, secondChange, ref failure);
         }
         catch (Exception exception)
         {

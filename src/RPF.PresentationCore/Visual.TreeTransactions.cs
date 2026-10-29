@@ -98,6 +98,15 @@ public partial class Visual
         Runtime.ExceptionServices.ExceptionDispatchInfo? failure = null;
         try
         {
+            child.RefreshEnabledVisualParent(parent, this, version);
+        }
+        catch (Exception exception)
+        {
+            failure = Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(exception);
+        }
+
+        try
+        {
             if (child._parentChangeVersion == version && ReferenceEquals(child.VisualParent, parent))
             {
                 child.DispatchParentNotification(parent, parent is null ? this : null, version, joint);
@@ -105,7 +114,7 @@ public partial class Visual
         }
         catch (Exception exception)
         {
-            failure = Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(exception);
+            failure ??= Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(exception);
         }
 
         child.NotifyTransparentContextDescendants(parent, version, ref failure);

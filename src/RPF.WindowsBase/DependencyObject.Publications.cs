@@ -103,7 +103,7 @@ public partial class DependencyObject
                 return;
             }
 
-            change.Property.GetMetadata(GetType()).PropertyChangedCallback?.Invoke(this, change);
+            NotifyAcceptedFrameworkMetadata(change, publication.Phase);
             if (CanPublishValue(change.Property, publication))
             {
                 OnPropertyChanged(change);

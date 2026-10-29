@@ -162,8 +162,7 @@ public partial class UIElement
     private static void OnIsEnabledChanged(DependencyObject owner, DependencyPropertyChangedEventArgs args)
     {
         var element = (UIElement)owner;
-        element._isEnabledChangedHandlers?.Invoke(element, args);
-        element.UpdateEnabled();
+        element.OnEnabledConstraintChanged(args);
     }
 
     /// <summary>Notifies observers before invalidating effective visibility on descendants.</summary>

@@ -35,21 +35,23 @@ public partial class TextElementCollection<TextElementType>
             }
 
             Items.Insert(index, shell);
-            wrapper.SetContainerParentWithoutNotification(_owner);
+            var wrapperChange = wrapper.SetContainerParentWithoutNotification(_owner);
             foreach (var child in children)
             {
                 wrapper.Inlines.Items.Add(child);
             }
 
-            wrapper.PublishParentChange();
+            wrapper.PublishParentChange(wrapperChange);
             foreach (var child in children)
             {
                 child.CaptureEditingInheritance();
-                child.SetParentWithoutNotification(null);
+
+                // The temporary detach publishes editing inheritance before the final attachment.
+                _ = child.SetParentWithoutNotification(null);
                 child.PublishEditingInheritance();
-                child.SetContainerParentWithoutNotification(wrapper);
+                var childChange = child.SetContainerParentWithoutNotification(wrapper);
                 child.PublishEditingInheritance();
-                child.PublishParentChange();
+                child.PublishParentChange(childChange);
             }
         }
         catch (Exception exception)
@@ -88,20 +90,22 @@ public partial class TextElementCollection<TextElementType>
         document?.BeginMutation();
         try
         {
+            var changes = new (DependencyObject? OldParent, DependencyObject? Parent, ulong Version)[children.Length];
             shell.Inlines.Items.Clear();
             Items.RemoveAt(index);
-            foreach (var child in children)
+            for (var childIndex = 0; childIndex < children.Length; childIndex++)
             {
+                var child = children[childIndex];
                 Items.Insert(index, (TextElementType)(TextElement)child);
                 index++;
-                child.SetContainerParentWithoutNotification(_owner);
+                changes[childIndex] = child.SetContainerParentWithoutNotification(_owner);
             }
 
-            shell.SetContainerParentWithoutNotification(null);
-            PublishEditingParentChange(shell, ref failure);
-            foreach (var child in children)
+            var shellChange = shell.SetContainerParentWithoutNotification(null);
+            PublishEditingParentChange(shell, shellChange, ref failure);
+            for (var childIndex = 0; childIndex < children.Length; childIndex++)
             {
-                PublishEditingParentChange(child, ref failure);
+                PublishEditingParentChange(children[childIndex], changes[childIndex], ref failure);
             }
         }
         finally
