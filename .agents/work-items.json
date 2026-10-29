@@ -131,14 +131,6 @@
         ],
         "tokenHash": "F33EF62EC6FC6932FDCEF927D4848DFF2498AACD0700968DD913BE2EC0C16944"
       },
-      "metadata-concurrent-valid-owner-parity": {
-        "owner": "codex-valid-metadata-concurrency-20261029",
-        "expiresUtc": "2026-10-29T16:34:51.8573128\u002B00:00",
-        "scopes": [
-          "tests/RPF.Presentation.Tests/DependencyPropertyTests.cs"
-        ],
-        "tokenHash": "E4AE36A8BD5A5351CB878402190695E31817F274E51DC0AB8910CDC58D6B0674"
-      },
       "keyboard-focused-readonly-parity": {
         "owner": "codex-linux-keyboard-focused-20261029",
         "expiresUtc": "2026-10-29T16:36:03.0180486\u002B00:00",
@@ -262,6 +254,13 @@
         "tests": "Linux x64 SDK 11.0.100-rc.3.26522.148: strict Release net10.0 WindowsBase test project build 0 warnings/errors; complete WindowsBase TUnit suite --maximum-parallel-tests 2 --report-trx passed 1367, failed 0, skipped 0. Logs /workspace/scratch/rpf-sealed-windowsbase-build2.log and /workspace/scratch/rpf-sealed-windowsbase-suite.log. Tested authority b99bbc5b68850386d078bed53fca1947f71729bf plus the identical four implementation files; 60673e3a0 subsequently changed unrelated FrameworkElement EndInit receiver initialization. WPF generated source and invariant resource verified; native Windows and net11 not tested; Mtpunittestmcp unavailable. A post-publication repeat build was intentionally canceled as redundant.",
         "completedUtc": "2026-10-29T12:28:36.9367861\u002B00:00",
         "owner": "codex-sealed-override-20261029-6b91"
+      },
+      "metadata-concurrent-valid-owner-parity": {
+        "commit": "3424fc32f1db91b81f2e7014caab8b21f46c3537",
+        "summary": "Correct concurrent metadata test to use valid dependency-object owners while preserving 100 owner types and 32 rounds.",
+        "tests": "Linux x64 SDK 11.0.100-rc.3.26522.148: Release net10.0 Presentation test-only build with already built isolated project dependencies passed 0 warnings/errors; TUnit DependencyPropertyTests 2/2, FrameworkPropertyMetadataMergeTests 30/30, DependencyPropertyConsumerMetadataTests 12/12, zero failures or skips. Logs /workspace/scratch/rpf-metadata-concurrency-build3.log and /workspace/scratch/rpf-concurrency-DependencyPropertyTests.log, /workspace/scratch/rpf-concurrency-FrameworkPropertyMetadataMergeTests.log, /workspace/scratch/rpf-concurrency-DependencyPropertyConsumerMetadataTests.log. Tested authority 2dfd9ad62315f9df8b485b9fe9df48f698defdfc plus identical test file; an unrelated XAML root connector change landed before publication. Native Windows and net11 not tested; Mtpunittestmcp unavailable.",
+        "completedUtc": "2026-10-29T12:53:05.5750121\u002B00:00",
+        "owner": "codex-valid-metadata-concurrency-20261029"
       }
     },
     "checkpoints": {
@@ -4174,6 +4173,13 @@
         "command": "claim",
         "baseCommit": "549f7f86bac946ef449168bee5b2813e1d35456b",
         "validUntilUtc": "2026-10-29T16:51:30.7115430\u002B00:00"
+      },
+      "c201425225294796aff343bdead3cb8a": {
+        "id": "metadata-concurrent-valid-owner-parity",
+        "owner": "codex-valid-metadata-concurrency-20261029",
+        "command": "complete",
+        "baseCommit": "3424fc32f1db91b81f2e7014caab8b21f46c3537",
+        "validUntilUtc": "2026-10-29T16:34:51.8573128\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -4250,7 +4256,7 @@
     {
       "id": "metadata-concurrent-valid-owner-parity",
       "priority": 1,
-      "status": "in-progress",
+      "status": "complete",
       "title": "Exercise concurrent metadata with valid dependency object owners",
       "source": "Follow-up to WPF dependency-property metadata validation parity; preserve existing user work and queue handoffs.",
       "dependsOn": [],
@@ -4261,12 +4267,13 @@
         "Use WPF-valid dependency-object owner and override types while retaining the existing 100 unique types, 32 concurrent rounds and individual default checks.",
         "Verify the focused and relevant dependency-property tests on Linux, and record exact evidence and limitations."
       ],
-      "claim": {
-        "owner": "codex-valid-metadata-concurrency-20261029",
-        "expiresUtc": "2026-10-29T16:34:51.8573128\u002B00:00",
-        "scopes": [
-          "tests/RPF.Presentation.Tests/DependencyPropertyTests.cs"
-        ]
+      "claim": null,
+      "completion": {
+        "commit": "3424fc32f1db91b81f2e7014caab8b21f46c3537",
+        "summary": "Correct concurrent metadata test to use valid dependency-object owners while preserving 100 owner types and 32 rounds.",
+        "tests": "Linux x64 SDK 11.0.100-rc.3.26522.148: Release net10.0 Presentation test-only build with already built isolated project dependencies passed 0 warnings/errors; TUnit DependencyPropertyTests 2/2, FrameworkPropertyMetadataMergeTests 30/30, DependencyPropertyConsumerMetadataTests 12/12, zero failures or skips. Logs /workspace/scratch/rpf-metadata-concurrency-build3.log and /workspace/scratch/rpf-concurrency-DependencyPropertyTests.log, /workspace/scratch/rpf-concurrency-FrameworkPropertyMetadataMergeTests.log, /workspace/scratch/rpf-concurrency-DependencyPropertyConsumerMetadataTests.log. Tested authority 2dfd9ad62315f9df8b485b9fe9df48f698defdfc plus identical test file; an unrelated XAML root connector change landed before publication. Native Windows and net11 not tested; Mtpunittestmcp unavailable.",
+        "completedUtc": "2026-10-29T12:53:05.5750121\u002B00:00",
+        "owner": "codex-valid-metadata-concurrency-20261029"
       }
     },
     {
