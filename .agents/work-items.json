@@ -4,15 +4,14 @@
     "github-central-task-locking",
     "freezable-frozen-current-binding",
     "framework-language-api-metadata",
-    "uielement-isvisible-parity",
-    "textblock-inline-formatting"
+    "uielement-isvisible-parity"
   ],
   "coordination": {
     "version": 1,
     "claims": {
       "textblock-inline-formatting": {
-        "owner": "codex-textblock-narrow-20261028",
-        "expiresUtc": "2026-10-29T01:26:45.4592153\u002B00:00",
+        "owner": "codex-inline-format-resume-20261029",
+        "expiresUtc": "2026-10-29T02:21:46.2965507\u002B00:00",
         "scopes": [
           "src/RPF.PresentationFramework/Documents/TextRange",
           "src/RPF.PresentationFramework/Documents/Run.cs",
@@ -23,7 +22,7 @@
           "tests/RPF.Presentation.Tests/TextBlockHostRangeReplacementParityTests.cs",
           "tests/RPF.Presentation.Tests/TextBlockInlineFormatting"
         ],
-        "tokenHash": "D3F5D404EAADE77E673FF2DD63C75E25B16873D0DCEAD4AA751579C0D7F7408B"
+        "tokenHash": "18513E9D6933D4ECC36436B0CE920B5158AA6BDE7BA76E09663F03695D7917D0"
       },
       "textblock-inline-parent-publication": {
         "owner": "codex-inline-parent-resume-20261029",
@@ -748,6 +747,13 @@
         "command": "renew",
         "baseCommit": "1b606d03dae74fcd793401ae76b55aff99a3c093",
         "validUntilUtc": "2026-10-29T02:11:40.1696997\u002B00:00"
+      },
+      "4f4cec291b2741de89c19a9b9e85dcb7": {
+        "id": "textblock-inline-formatting",
+        "owner": "codex-inline-format-resume-20261029",
+        "command": "claim",
+        "baseCommit": "2535b0853656217c978397221392b3099eff91cc",
+        "validUntilUtc": "2026-10-29T02:21:46.2965507\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -930,7 +936,7 @@
     {
       "id": "textblock-inline-formatting",
       "priority": 4,
-      "status": "ready",
+      "status": "in-progress",
       "title": "Render TextBlock inline formatting ranges and inline UI content with WPF-compatible layout",
       "source": "Nonvisual compiled-binding consumer exposed absent TextBlock.Inlines; collection and live text support retain the existing uniform-style renderer",
       "dependsOn": [
@@ -946,7 +952,20 @@
         "tests/RPF.Presentation.Tests/TextBlockHostRangeReplacementParityTests.cs",
         "tests/RPF.Presentation.Tests/TextBlockInlineFormatting"
       ],
-      "claim": null,
+      "claim": {
+        "owner": "codex-inline-format-resume-20261029",
+        "expiresUtc": "2026-10-29T02:21:46.2965507\u002B00:00",
+        "scopes": [
+          "src/RPF.PresentationFramework/Documents/TextRange",
+          "src/RPF.PresentationFramework/Documents/Run.cs",
+          "src/RPF.Core/ReactivePropertyStore.NotificationTransactions.cs",
+          "src/RPF.WindowsBase/DependencyObject.NotificationTransactions.cs",
+          "tests/RPF.Core.Tests/ReactivePropertyStoreNotificationTransactionTests.cs",
+          "tests/RPF.Presentation.Tests/TextBlockWholeRunReplacementParityTests.cs",
+          "tests/RPF.Presentation.Tests/TextBlockHostRangeReplacementParityTests.cs",
+          "tests/RPF.Presentation.Tests/TextBlockInlineFormatting"
+        ]
+      },
       "lastCheckpoint": {
         "commit": "1f6edcab70739a61f400af266a899a705c0e2354",
         "summary": "Matched whole-host replacement for two plain nonempty direct Runs, with live endpoint and nested notification recovery parity.",
