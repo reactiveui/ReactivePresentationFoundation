@@ -8467,6 +8467,36 @@
       }
     },
     {
+      "id": "xaml-construction-reentrancy-parity",
+      "priority": 2,
+      "status": "ready",
+      "title": "Match XAML object construction under writer reentrancy",
+      "source": "WPF assigns constructor and factory results to the scope current after user code returns and observes live scopes while preserving initialization callback instances.",
+      "dependsOn": [],
+      "scopes": [
+        "src/RPF.System.Xaml/XamlObjectWriter.Construction.cs",
+        "src/RPF.System.Xaml/XamlObjectWriter.Frames.cs",
+        "src/RPF.System.Xaml/XamlObjectWriter.cs",
+        "src/RPF.System.Xaml/XamlObjectWriter.Nodes.cs",
+        "src/RPF.System.Xaml/XamlObjectWriter.Members.cs",
+        "src/RPF.System.Xaml/XamlObjectWriter.Completion.cs",
+        "src/RPF.System.Xaml/XamlObjectWriter.BaseUri.cs",
+        "src/RPF.System.Xaml/XamlObjectWriter.Directives.cs",
+        "src/RPF.System.Xaml/XamlObjectWriter.Values.cs",
+        "src/RPF.System.Xaml/XamlObjectWriter.Services.cs",
+        "src/RPF.System.Xaml/XamlObjectWriter.SavedContext.cs",
+        "src/RPF.System.Xaml/XamlObjectWriter.Hooks.cs",
+        "src/RPF.System.Xaml/XamlObjectWriter.Errors.cs",
+        "tests/RPF.Presentation.Tests/XamlConstructionReentrancyParity"
+      ],
+      "acceptanceCriteria": [
+        "Match WPF construction and factory assignment, initialization callbacks, current scope and failure recovery when user code clears or reenters the writer, including nested objects and GetObject.",
+        "Verify source-derived C# TUnit cases and related writer, root, connection, collection and BAML regressions on Fedora net10.0 and net11.0."
+      ],
+      "nextActions": "Claim all scopes before edits. Compare native WriteStartMember, WriteEndObject, WriteGetObject and initialization behavior under constructor, factory, BeginInit and URI reentry; preserve the tested root-cache and retrieved-frame changes. Record native WPF runtime and Native AOT as unverified unless actually tested.",
+      "claim": null
+    },
+    {
       "id": "xaml-root-service-lazy-cache",
       "priority": 2,
       "status": "complete",
