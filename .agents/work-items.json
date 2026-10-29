@@ -133,15 +133,6 @@
         ],
         "tokenHash": "F33EF62EC6FC6932FDCEF927D4848DFF2498AACD0700968DD913BE2EC0C16944"
       },
-      "window-collection-typed-copy-parity": {
-        "owner": "codex-linux-windowcopy-20261029",
-        "expiresUtc": "2026-10-29T16:37:08.4861529\u002B00:00",
-        "scopes": [
-          "src/RPF.PresentationFramework/WindowCollection.cs",
-          "tests/RPF.Presentation.Tests/WindowCollectionCopyToParity"
-        ],
-        "tokenHash": "4541A954752373481B8DA8B5E259E0F605A2D865DB4DA5F338E0EE31614CB82A"
-      },
       "binding-expression-status-api": {
         "owner": "codex-binding-final-afccff1c755844f4a848ec7f466cf8e1",
         "expiresUtc": "2026-10-29T17:00:40.4506780\u002B00:00",
@@ -249,6 +240,13 @@
         "tests": "Linux x64 SDK 11.0.100-rc.3.26522.148: Release net10.0 Presentation test-only build with already built isolated project dependencies passed 0 warnings/errors; TUnit DependencyPropertyTests 2/2, FrameworkPropertyMetadataMergeTests 30/30, DependencyPropertyConsumerMetadataTests 12/12, zero failures or skips. Logs /workspace/scratch/rpf-metadata-concurrency-build3.log and /workspace/scratch/rpf-concurrency-DependencyPropertyTests.log, /workspace/scratch/rpf-concurrency-FrameworkPropertyMetadataMergeTests.log, /workspace/scratch/rpf-concurrency-DependencyPropertyConsumerMetadataTests.log. Tested authority 2dfd9ad62315f9df8b485b9fe9df48f698defdfc plus identical test file; an unrelated XAML root connector change landed before publication. Native Windows and net11 not tested; Mtpunittestmcp unavailable.",
         "completedUtc": "2026-10-29T12:53:05.5750121\u002B00:00",
         "owner": "codex-valid-metadata-concurrency-20261029"
+      },
+      "window-collection-typed-copy-parity": {
+        "commit": "226f250ad14751f007a9211a92949e1c04e20418",
+        "summary": "Add WPF typed WindowCollection CopyTo overload",
+        "tests": "Linux Release net10.0 build zero warnings/errors; WindowCollection copy 5 passed, MultiWindow 4 passed. Tests ran against 2dfd9ad62 before disjoint keyboard, XAML and metadata-test updates; owned files unchanged. ArrayList oracle covers exceptions and covariance; native WPF execution unavailable under Linux-only instruction. Non-generic ICollection CopyTo mismatch remains separate follow-up.",
+        "completedUtc": "2026-10-29T13:01:43.6150268\u002B00:00",
+        "owner": "codex-linux-windowcopy-20261029"
       }
     },
     "checkpoints": {
@@ -4204,6 +4202,13 @@
         "command": "claim",
         "baseCommit": "c2e75e1135bca8a1f373989d6a2f61a977f8c784",
         "validUntilUtc": "2026-10-29T17:00:40.4506780\u002B00:00"
+      },
+      "ffdfce92177d45e3a0663e75a52fb535": {
+        "id": "window-collection-typed-copy-parity",
+        "owner": "codex-linux-windowcopy-20261029",
+        "command": "complete",
+        "baseCommit": "226f250ad14751f007a9211a92949e1c04e20418",
+        "validUntilUtc": "2026-10-29T16:37:08.4861529\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -4255,7 +4260,7 @@
     {
       "id": "window-collection-typed-copy-parity",
       "priority": 1,
-      "status": "in-progress",
+      "status": "complete",
       "title": "Match WPF WindowCollection typed CopyTo API",
       "source": "WPF WindowCollection exposes public CopyTo(Window[], int) alongside the ICollection copy contract.",
       "dependsOn": [],
@@ -4268,13 +4273,13 @@
         "Add Linux tests for API shape, empty and populated copies, argument failures and covariant arrays."
       ],
       "nextActions": "Compare non-generic ICollection CopyTo exception behavior separately and retain the existing public Array overload as an RPF extension.",
-      "claim": {
-        "owner": "codex-linux-windowcopy-20261029",
-        "expiresUtc": "2026-10-29T16:37:08.4861529\u002B00:00",
-        "scopes": [
-          "src/RPF.PresentationFramework/WindowCollection.cs",
-          "tests/RPF.Presentation.Tests/WindowCollectionCopyToParity"
-        ]
+      "claim": null,
+      "completion": {
+        "commit": "226f250ad14751f007a9211a92949e1c04e20418",
+        "summary": "Add WPF typed WindowCollection CopyTo overload",
+        "tests": "Linux Release net10.0 build zero warnings/errors; WindowCollection copy 5 passed, MultiWindow 4 passed. Tests ran against 2dfd9ad62 before disjoint keyboard, XAML and metadata-test updates; owned files unchanged. ArrayList oracle covers exceptions and covariance; native WPF execution unavailable under Linux-only instruction. Non-generic ICollection CopyTo mismatch remains separate follow-up.",
+        "completedUtc": "2026-10-29T13:01:43.6150268\u002B00:00",
+        "owner": "codex-linux-windowcopy-20261029"
       }
     },
     {
