@@ -551,13 +551,13 @@ public sealed partial class BindingExpression
         _lastTransferredTargetValue = value;
         _hasTransferredTargetValue = true;
         _hasCompletedTargetTransfer = true;
-        _isDirty = false;
-        if (!ValidatePublishedTarget(request, sourceValue))
+        if (ValidatePublishedTarget(request, sourceValue))
         {
-            return;
+            UpdateValidationError(null);
         }
 
-        UpdateValidationError(null);
+        // WPF cleans after forward rules and their error callbacks have returned.
+        _isDirty = false;
     }
 
     /// <summary>Validates the current target while a nested initial OneTime transfer unwinds.</summary>
