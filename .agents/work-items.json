@@ -48,7 +48,7 @@
       },
       "freezable-frozen-current-binding": {
         "owner": "codex-linux-freezable-20261029",
-        "expiresUtc": "2026-10-29T03:45:35.6854638\u002B00:00",
+        "expiresUtc": "2026-10-29T03:54:23.4634957\u002B00:00",
         "scopes": [
           "src/RPF.WindowsBase/Freezable.cs",
           "src/RPF.WindowsBase/Freezable.GraphOperations.cs",
@@ -1292,6 +1292,13 @@
         "command": "renew",
         "baseCommit": "0eb169856bd1ce29ac22cf121715c3e0be162db8",
         "validUntilUtc": "2026-10-29T03:41:42.3649623\u002B00:00"
+      },
+      "57e6eaed56a148c6887b2ffbb34357fe": {
+        "id": "freezable-frozen-current-binding",
+        "owner": "codex-linux-freezable-20261029",
+        "command": "renew",
+        "baseCommit": "34ce0982d5b3036c51cb7f40f88f498d62cd866e",
+        "validUntilUtc": "2026-10-29T03:45:35.6854638\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -2426,7 +2433,7 @@
       ],
       "claim": {
         "owner": "codex-linux-freezable-20261029",
-        "expiresUtc": "2026-10-29T03:45:35.6854638\u002B00:00",
+        "expiresUtc": "2026-10-29T03:54:23.4634957\u002B00:00",
         "scopes": [
           "src/RPF.WindowsBase/Freezable.cs",
           "src/RPF.WindowsBase/Freezable.GraphOperations.cs",
