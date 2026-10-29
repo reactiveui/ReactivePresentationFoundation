@@ -4593,7 +4593,9 @@
       "scopes": [
         "src/RPF.WindowsBase/Dispatcher.cs",
         "src/RPF.WindowsBase/Dispatcher.LegacyBeginInvoke.cs",
-        "tests/RPF.WindowsBase.Tests/DispatcherLegacyBeginInvokeParity"
+        "tests/RPF.WindowsBase.Tests/DispatcherLegacyBeginInvokeParity",
+        "tests/RPF.WindowsBase.Tests/DispatcherBaseResultTests.cs",
+        "tests/RPF.WindowsBase.Tests/DispatcherOperationCallbackTests.cs"
       ],
       "acceptanceCriteria": [
         "Expose the missing WPF overloads and match metadata, argument validation, execution and aborted-operation behavior for the scoped APIs.",
