@@ -2,7 +2,6 @@
   "version": 1,
   "nextReady": [
     "github-central-task-locking",
-    "freezable-frozen-current-binding",
     "uielement-isvisible-parity",
     "drag-event-undefined-flags-debug-tests"
   ],
@@ -68,6 +67,19 @@
           "tests/RPF.Presentation.Tests/BindingExpressionStatusContractTests.cs"
         ],
         "tokenHash": "0D7FBE64ECF668E859C345387BE2D3542B81F356A20E59A590C06FCC264AA9F2"
+      },
+      "freezable-frozen-current-binding": {
+        "owner": "codex-linux-freezable-20261029",
+        "expiresUtc": "2026-10-29T03:27:15.4827323\u002B00:00",
+        "scopes": [
+          "src/RPF.WindowsBase/Freezable.cs",
+          "src/RPF.WindowsBase/Freezable.GraphOperations.cs",
+          "src/RPF.WindowsBase/Freezable.DefaultValues.cs",
+          "tests/RPF.WindowsBase.Tests/FreezableFrozenCurrentBindingParity",
+          "tests/RPF.WindowsBase.Tests/FreezableTests.cs",
+          "docs/freezable.md"
+        ],
+        "tokenHash": "C22524DB19A2D88BF3798751C50561B24670115B8351D5D4D1C44CC9DC5993FD"
       }
     },
     "completed": {
@@ -1115,6 +1127,13 @@
         "command": "renew",
         "baseCommit": "c121604e28e375b8e91613384a5f2989ffd9e345",
         "validUntilUtc": "2026-10-29T03:17:25.8614116\u002B00:00"
+      },
+      "2c3e227b92da49ce8f0281b15ac4363f": {
+        "id": "freezable-frozen-current-binding",
+        "owner": "codex-linux-freezable-20261029",
+        "command": "claim",
+        "baseCommit": "d1c054a046f24079d56607e73e8a140e8803067e",
+        "validUntilUtc": "2026-10-29T03:27:15.4827323\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -2231,7 +2250,7 @@
     {
       "id": "freezable-frozen-current-binding",
       "priority": 1,
-      "status": "ready",
+      "status": "in-progress",
       "title": "Match WPF frozen-copy behavior with bound current values",
       "source": "Partition of textblock-inline-formatting historical checkpoint 1f6edcab70739a61f400af266a899a705c0e2354; preserve its nextActions and prior evidence.",
       "dependsOn": [],
@@ -2247,7 +2266,18 @@
         "Characterize and match native WPF GetAsFrozen after OneWay binding and current values, including exceptions and retained source state.",
         "Verify scoped TUnit tests locally on Windows and Linux and record exact evidence; identify remaining parity gaps."
       ],
-      "claim": null
+      "claim": {
+        "owner": "codex-linux-freezable-20261029",
+        "expiresUtc": "2026-10-29T03:27:15.4827323\u002B00:00",
+        "scopes": [
+          "src/RPF.WindowsBase/Freezable.cs",
+          "src/RPF.WindowsBase/Freezable.GraphOperations.cs",
+          "src/RPF.WindowsBase/Freezable.DefaultValues.cs",
+          "tests/RPF.WindowsBase.Tests/FreezableFrozenCurrentBindingParity",
+          "tests/RPF.WindowsBase.Tests/FreezableTests.cs",
+          "docs/freezable.md"
+        ]
+      }
     },
     {
       "id": "framework-language-api-metadata",
