@@ -154,12 +154,12 @@
         "owner": "codex-linux-dp-unset-20261029"
       },
       "uielement-isvisible-parity": {
-        "commit": "5cb79d014ebcac464612f893620424ab579add95",
-        "summary": "Match Window Visibility default and IsVisibleChanged nullability; avoid single-child traversal allocation",
-        "tests": "Linux x64 Release net10 and net11 builds: 0 warnings/errors; TUnit direct MTP runner each TFM: 15 IsVisible, 20 Window, 11 VisualParentHook, 2 Visibility, 2 FrameworkParentChangeLifetime; 50 passed, 0 failed or skipped. Mtpunittest MCP unavailable. Tests run against source tip f2b5afff5 plus these edits; subsequent upstream changes were queue-only.",
-        "nextActions": "Coordinate callback-backed read-only metadata and Local source without local-value storage with dependency-property owner; implement shared event-store null-handler semantics, native host hide/show, raw presentation roots and 3D propagation; characterize reentrant and exception ordering from WPF source. Full API and behavior parity remains incomplete.",
-        "recordedUtc": "2026-10-29T02:55:30.0737897\u002B00:00",
-        "owner": "codex-linux-isvisible-20261029"
+        "commit": "7eb63bddd616572133b5495199ff0d77dd7b1775",
+        "summary": "Align IsVisibleChanged subscription and snapshot dispatch semantics with WPF for visibility and existing routed handlers, including store-dependent null add/removal, duplicate and multicast handlers, reentrant changes and exceptions. PARTIAL: wider visibility parity and native Windows acceptance remain incomplete.",
+        "tests": "After synchronized source HEAD dfd211f2e17a668785a693b320e42cfb5f83de8a plus this implementation, serial dotnet build tests/RPF.Presentation.Tests/RPF.Presentation.Tests.csproj --no-restore -p:TargetFramework=\u003Ctfm\u003E -p:UseSharedCompilation=false -m:1 -nr:false for net10.0 and net11.0 each passed with zero warnings/errors. For EACH framework, direct TUnit/MTP invocation dotnet tests/RPF.Presentation.Tests/bin/Debug/\u003Ctfm\u003E/RPF.Presentation.Tests.dll --treenode-filter \u0027/*/*/\u003Cclass\u003E/*\u0027 passed UIElementIsVisibleParityEventTests 13, UIElementIsVisibleParityTests 15, UIElementTests 5, FrameworkElementLifecycleRoutedEventTests 3, FrameworkElementLifecycleTests 12, ContentEventParentRouteParityTests 6: 54 passed, zero failed/skipped each TFM. Build logs /tmp/rpf-synced-net10-build.log and /tmp/rpf-synced-net11-build.log; test logs /tmp/rpf-synced-net10-\u003CClass\u003E.log and /tmp/rpf-synced-net11-\u003CClass\u003E.log. WPF source-derived evidence on Linux; native Windows runtime not executed. Mtpunittest MCP unavailable.",
+        "nextActions": "Coordinate callback-backed read-only metadata and Local source without local-value storage with dependency-property owner; implement shared event-store null-handler semantics, native host hide/show, raw presentation roots and 3D propagation; characterize reentrant and exception ordering from WPF source. Full API and behavior parity remains incomplete. Additional follow-up after 7eb63bddd616572133b5495199ff0d77dd7b1775: validate shared event-store interoperability with FrameworkElement.DataContextChanged and Initialized; investigate routed handler validation, duplicate and multicast differences; normalize wider UIElement raw nullable metadata so IsVisibleChanged event/accessor NullableAttribute(0)/NullableContextAttribute(0) match WPF absence without degrading effective signatures; validate native Windows WPF runtime behavior. Preserve visibility follow-ups above and keep task partial.",
+        "recordedUtc": "2026-10-29T05:09:28.5595797\u002B00:00",
+        "owner": "codex-visible-rotated-20261029"
       },
       "freezable-frozen-current-binding": {
         "commit": "b11eaa43d0efdb006a86fba1984685fa6f77fa79",
@@ -1887,6 +1887,13 @@
         "command": "renew",
         "baseCommit": "7eb63bddd616572133b5495199ff0d77dd7b1775",
         "validUntilUtc": "2026-10-29T05:27:26.6386700\u002B00:00"
+      },
+      "7f3d66d4278840d6ba6775277dfa7ad8": {
+        "id": "uielement-isvisible-parity",
+        "owner": "codex-visible-rotated-20261029",
+        "command": "checkpoint",
+        "baseCommit": "68b785909722ebf9e4fc7b1bbca12eb04f1c7571",
+        "validUntilUtc": "2026-10-29T05:37:38.8629554\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -3216,12 +3223,12 @@
         ]
       },
       "lastCheckpoint": {
-        "commit": "5cb79d014ebcac464612f893620424ab579add95",
-        "summary": "Match Window Visibility default and IsVisibleChanged nullability; avoid single-child traversal allocation",
-        "tests": "Linux x64 Release net10 and net11 builds: 0 warnings/errors; TUnit direct MTP runner each TFM: 15 IsVisible, 20 Window, 11 VisualParentHook, 2 Visibility, 2 FrameworkParentChangeLifetime; 50 passed, 0 failed or skipped. Mtpunittest MCP unavailable. Tests run against source tip f2b5afff5 plus these edits; subsequent upstream changes were queue-only.",
-        "nextActions": "Coordinate callback-backed read-only metadata and Local source without local-value storage with dependency-property owner; implement shared event-store null-handler semantics, native host hide/show, raw presentation roots and 3D propagation; characterize reentrant and exception ordering from WPF source. Full API and behavior parity remains incomplete.",
-        "recordedUtc": "2026-10-29T02:55:30.0737897\u002B00:00",
-        "owner": "codex-linux-isvisible-20261029"
+        "commit": "7eb63bddd616572133b5495199ff0d77dd7b1775",
+        "summary": "Align IsVisibleChanged subscription and snapshot dispatch semantics with WPF for visibility and existing routed handlers, including store-dependent null add/removal, duplicate and multicast handlers, reentrant changes and exceptions. PARTIAL: wider visibility parity and native Windows acceptance remain incomplete.",
+        "tests": "After synchronized source HEAD dfd211f2e17a668785a693b320e42cfb5f83de8a plus this implementation, serial dotnet build tests/RPF.Presentation.Tests/RPF.Presentation.Tests.csproj --no-restore -p:TargetFramework=\u003Ctfm\u003E -p:UseSharedCompilation=false -m:1 -nr:false for net10.0 and net11.0 each passed with zero warnings/errors. For EACH framework, direct TUnit/MTP invocation dotnet tests/RPF.Presentation.Tests/bin/Debug/\u003Ctfm\u003E/RPF.Presentation.Tests.dll --treenode-filter \u0027/*/*/\u003Cclass\u003E/*\u0027 passed UIElementIsVisibleParityEventTests 13, UIElementIsVisibleParityTests 15, UIElementTests 5, FrameworkElementLifecycleRoutedEventTests 3, FrameworkElementLifecycleTests 12, ContentEventParentRouteParityTests 6: 54 passed, zero failed/skipped each TFM. Build logs /tmp/rpf-synced-net10-build.log and /tmp/rpf-synced-net11-build.log; test logs /tmp/rpf-synced-net10-\u003CClass\u003E.log and /tmp/rpf-synced-net11-\u003CClass\u003E.log. WPF source-derived evidence on Linux; native Windows runtime not executed. Mtpunittest MCP unavailable.",
+        "nextActions": "Coordinate callback-backed read-only metadata and Local source without local-value storage with dependency-property owner; implement shared event-store null-handler semantics, native host hide/show, raw presentation roots and 3D propagation; characterize reentrant and exception ordering from WPF source. Full API and behavior parity remains incomplete. Additional follow-up after 7eb63bddd616572133b5495199ff0d77dd7b1775: validate shared event-store interoperability with FrameworkElement.DataContextChanged and Initialized; investigate routed handler validation, duplicate and multicast differences; normalize wider UIElement raw nullable metadata so IsVisibleChanged event/accessor NullableAttribute(0)/NullableContextAttribute(0) match WPF absence without degrading effective signatures; validate native Windows WPF runtime behavior. Preserve visibility follow-ups above and keep task partial.",
+        "recordedUtc": "2026-10-29T05:09:28.5595797\u002B00:00",
+        "owner": "codex-visible-rotated-20261029"
       }
     },
     {
