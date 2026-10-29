@@ -149,12 +149,12 @@
         "owner": "codex-binding-callback-20261029"
       },
       "dependency-property-recovery-publication": {
-        "commit": "13e30971262cf8e014978f0c3b3aa7810977731b",
-        "summary": "Retire superseded accepted current ownership only on physical text publication and classify live expression ownership.",
-        "tests": "Standalone Windows/Fedora net10 full WindowsBase 1152 passed each; net11 Windows/Fedora binding 1005 and property parity/reentry 27 passed each on efd72 base. Earlier full WindowsBase net11 1152 passed each on the preceding base. Combined efd72 Windows/Fedora net10/net11 TextBlock 2427, binding 1005, visibility 158, lifecycle 21, Flow 12 and geometry 3 passed per configuration; native WPF edited/no-edit matrices and PhysicalEdits 36 per framework passed. Archive snapshots emitted MinVer fallback warnings because Git metadata was absent. Full Presentation diagnostics retained separate Debug.Fail, symlink and Linux STA failures. Mtpunittestmcp coverage inspected; no GitHub Actions used.",
-        "nextActions": "Verify local-read recovery projection for non-preserving expressions, accepted-current and deferred factories without side effects; characterize mixed physical/deferred projections and inherited/animation/style topology beyond the tested cohorts; assess ordinary-read and mutation performance. Integrate with inline parent recovery and repeat affected regression suites. Full WPF API parity remains open. Physical-edited current and one-way cases were characterized and fixed; continue mixed source, physical publication reentry and nested recovery coverage; measure ordinary and mutation performance. Parent/format drafts remain uncommitted pending scope handoff and combined validation.",
-        "recordedUtc": "2026-10-29T03:00:56.7725243\u002B00:00",
-        "owner": "codex-dp-physical-expanded-20261029"
+        "commit": "3228b8fd8ea35544b2876f7a7be6e7152fc9081c",
+        "summary": "Clear UnsetValue current proposals before validation and detach framework bindings",
+        "tests": "Linux x64 Release net10/net11 WindowsBase builds: 0 warnings/errors; full TUnit suite 1165 passed per TFM, 0 failed/skipped, direct MTP. Tested source baseline 59e4b2be5 plus owned changes; subsequent upstream changes were unrelated drag tests. WPF release clear behavior is source-derived; Debug source asserts and native WPF not executed under Linux-only instruction. Mtpunittest MCP unavailable.",
+        "nextActions": "Verify local-read recovery projection for non-preserving expressions, accepted-current and deferred factories without side effects; characterize mixed physical/deferred projections and inherited/animation/style topology; integrate with inline parent recovery, repeat affected suites and measure ordinary/mutation performance. Continue mixed source, physical publication reentry and nested recovery. Resolve virtual ClearValueCore dispatch difference and SetValue(UnsetValue) behavior with the FrameworkElement owner; characterize WPF Debug assertion separately. Preserve prior checkpoint 13e3097 evidence; full WPF parity remains incomplete.",
+        "recordedUtc": "2026-10-29T03:37:46.3904970\u002B00:00",
+        "owner": "codex-linux-dp-unset-20261029"
       },
       "uielement-isvisible-parity": {
         "commit": "5cb79d014ebcac464612f893620424ab579add95",
@@ -1435,6 +1435,13 @@
         "command": "renew",
         "baseCommit": "3228b8fd8ea35544b2876f7a7be6e7152fc9081c",
         "validUntilUtc": "2026-10-29T04:03:01.1822778\u002B00:00"
+      },
+      "14ef1c810a4041c685a78ef0f5919c69": {
+        "id": "dependency-property-recovery-publication",
+        "owner": "codex-linux-dp-unset-20261029",
+        "command": "checkpoint",
+        "baseCommit": "1a7c8c1ac85ab1b46434357c642e680ba6a005fc",
+        "validUntilUtc": "2026-10-29T03:59:14.1269548\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -2734,12 +2741,12 @@
         ]
       },
       "lastCheckpoint": {
-        "commit": "13e30971262cf8e014978f0c3b3aa7810977731b",
-        "summary": "Retire superseded accepted current ownership only on physical text publication and classify live expression ownership.",
-        "tests": "Standalone Windows/Fedora net10 full WindowsBase 1152 passed each; net11 Windows/Fedora binding 1005 and property parity/reentry 27 passed each on efd72 base. Earlier full WindowsBase net11 1152 passed each on the preceding base. Combined efd72 Windows/Fedora net10/net11 TextBlock 2427, binding 1005, visibility 158, lifecycle 21, Flow 12 and geometry 3 passed per configuration; native WPF edited/no-edit matrices and PhysicalEdits 36 per framework passed. Archive snapshots emitted MinVer fallback warnings because Git metadata was absent. Full Presentation diagnostics retained separate Debug.Fail, symlink and Linux STA failures. Mtpunittestmcp coverage inspected; no GitHub Actions used.",
-        "nextActions": "Verify local-read recovery projection for non-preserving expressions, accepted-current and deferred factories without side effects; characterize mixed physical/deferred projections and inherited/animation/style topology beyond the tested cohorts; assess ordinary-read and mutation performance. Integrate with inline parent recovery and repeat affected regression suites. Full WPF API parity remains open. Physical-edited current and one-way cases were characterized and fixed; continue mixed source, physical publication reentry and nested recovery coverage; measure ordinary and mutation performance. Parent/format drafts remain uncommitted pending scope handoff and combined validation.",
-        "recordedUtc": "2026-10-29T03:00:56.7725243\u002B00:00",
-        "owner": "codex-dp-physical-expanded-20261029"
+        "commit": "3228b8fd8ea35544b2876f7a7be6e7152fc9081c",
+        "summary": "Clear UnsetValue current proposals before validation and detach framework bindings",
+        "tests": "Linux x64 Release net10/net11 WindowsBase builds: 0 warnings/errors; full TUnit suite 1165 passed per TFM, 0 failed/skipped, direct MTP. Tested source baseline 59e4b2be5 plus owned changes; subsequent upstream changes were unrelated drag tests. WPF release clear behavior is source-derived; Debug source asserts and native WPF not executed under Linux-only instruction. Mtpunittest MCP unavailable.",
+        "nextActions": "Verify local-read recovery projection for non-preserving expressions, accepted-current and deferred factories without side effects; characterize mixed physical/deferred projections and inherited/animation/style topology; integrate with inline parent recovery, repeat affected suites and measure ordinary/mutation performance. Continue mixed source, physical publication reentry and nested recovery. Resolve virtual ClearValueCore dispatch difference and SetValue(UnsetValue) behavior with the FrameworkElement owner; characterize WPF Debug assertion separately. Preserve prior checkpoint 13e3097 evidence; full WPF parity remains incomplete.",
+        "recordedUtc": "2026-10-29T03:37:46.3904970\u002B00:00",
+        "owner": "codex-linux-dp-unset-20261029"
       }
     },
     {
