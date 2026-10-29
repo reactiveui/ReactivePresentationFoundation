@@ -1,15 +1,14 @@
 name: Portable SDK
 on:
-  push:
-    branches: [main]
-  pull_request:
   workflow_dispatch:
-  workflow_call:
     inputs:
       sourceSha:
-        required: true
+        description: Optional branch, tag, or SHA; defaults to this dispatch commit
+        required: false
         type: string
+        default: ''
       releaseVersion:
+        description: Optional package version override
         required: false
         type: string
         default: ''
