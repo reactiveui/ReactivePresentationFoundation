@@ -2,7 +2,6 @@
   "version": 1,
   "nextReady": [
     "github-central-task-locking",
-    "textblock-inline-parent-publication",
     "textblock-inline-formatting"
   ],
   "coordination": {
@@ -153,6 +152,20 @@
           "tests/RPF.Presentation.Tests/UIElementIsVisibleParity"
         ],
         "tokenHash": "1FF4A13BDA9383FC43E5E7A978BC8787D343868F6E9FF2C2B9DBF001E6C67E8B"
+      },
+      "textblock-inline-parent-publication": {
+        "owner": "codex-inline-parent-rescoped-20261029",
+        "expiresUtc": "2026-10-29T08:26:29.3585450\u002B00:00",
+        "scopes": [
+          "src/RPF.PresentationFramework/Documents/TextElementCollection.cs",
+          "tests/RPF.Presentation.Tests/TextBlockInlineParentPublicationParity",
+          "src/RPF.PresentationFramework/Documents/TextElement.cs",
+          "src/RPF.PresentationFramework/Documents/Run.cs",
+          "src/RPF.PresentationFramework/Documents/TextRange.cs",
+          "src/RPF.PresentationFramework/Documents/TextRange.TextBlockEditing.cs",
+          "tests/RPF.Presentation.Tests/TextBlockInlineFormattingEmptyRunParityTests"
+        ],
+        "tokenHash": "0B64A38710F3D9F220FDF304097D81A623D032CD9FDD8ED8A339D1BCA78495E1"
       }
     },
     "completed": {
@@ -3151,6 +3164,13 @@
         "command": "renew",
         "baseCommit": "82564adb7c401c76430a5052410dd47c1cd55310",
         "validUntilUtc": "2026-10-29T08:16:09.4793645\u002B00:00"
+      },
+      "683c1433715f4508a8132444fb2875f1": {
+        "id": "textblock-inline-parent-publication",
+        "owner": "codex-inline-parent-rescoped-20261029",
+        "command": "claim",
+        "baseCommit": "3bccbbb5590941fcdc9285175d6fda78e2012c0e",
+        "validUntilUtc": "2026-10-29T08:26:29.3585450\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -4407,7 +4427,7 @@
     {
       "id": "textblock-inline-parent-publication",
       "priority": 1,
-      "status": "ready",
+      "status": "in-progress",
       "title": "Match WPF inline insertion parent publication",
       "source": "Native TextBlock empty-run reentry characterization 2026-10-28",
       "dependsOn": [],
@@ -4426,7 +4446,19 @@
         "Integrate coupled Run text publication, hosted TextRange endpoint normalization and empty-root replacement with interrupted inline insertion and recovery; verify native-backed callback, exception and reentry ordering without suppressions.",
         "Preserve all existing source and test drafts through the user-approved one-time release/rescope; drafts are not a tested checkpoint or completed implementation, and must pass local Windows and Linux TUnit verification before publication."
       ],
-      "claim": null,
+      "claim": {
+        "owner": "codex-inline-parent-rescoped-20261029",
+        "expiresUtc": "2026-10-29T08:26:29.3585450\u002B00:00",
+        "scopes": [
+          "src/RPF.PresentationFramework/Documents/TextElementCollection.cs",
+          "tests/RPF.Presentation.Tests/TextBlockInlineParentPublicationParity",
+          "src/RPF.PresentationFramework/Documents/TextElement.cs",
+          "src/RPF.PresentationFramework/Documents/Run.cs",
+          "src/RPF.PresentationFramework/Documents/TextRange.cs",
+          "src/RPF.PresentationFramework/Documents/TextRange.TextBlockEditing.cs",
+          "tests/RPF.Presentation.Tests/TextBlockInlineFormattingEmptyRunParityTests"
+        ]
+      },
       "nextActions": "User approved a one-time release of this uncheckpointed claim on 2026-10-29 solely to consolidate coupled scopes. Preserve the existing modified Run.cs, TextRange.cs, TextRange.TextBlockEditing.cs, TextElement.cs and TextElementCollection.cs and both untracked parent-publication and EmptyRun test families; these drafts are uncommitted and are not newly certified as tested. Reacquire and confirm a live parent-publication claim before editing; coordinate explicit disjoint sub-agent file scopes. Integrate interrupted host insertion, detached recovery, Run publication, live TextRange endpoints and empty-root replacement, compare native WPF outcomes, then run focused and affected TUnit suites locally on Windows and Linux. Publish a tested implementation before recording a checkpoint. Formatting retains its unchanged historical checkpoint 1f6edcab70739a61f400af266a899a705c0e2354 and may continue concurrently under a separately confirmed claim on its narrowed disjoint scopes; preserve all existing dependencies and coordinate shared verification without imposing a new parent-completion dependency. Do not discard drafts, historical evidence or unrelated agents\u0027 changes, and do not claim full WPF parity."
     },
     {
