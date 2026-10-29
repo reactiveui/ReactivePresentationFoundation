@@ -1,8 +1,7 @@
 {
   "version": 1,
   "nextReady": [
-    "github-central-task-locking",
-    "freezable-frozen-current-binding"
+    "github-central-task-locking"
   ],
   "coordination": {
     "version": 1,
@@ -86,6 +85,27 @@
           "tests/RPF.Presentation.Tests/BindingPathParameterTests.Reentry.cs"
         ],
         "tokenHash": "324F843A734F76457D07FBC6BA478625E0C2023DCB9195AC3FF9FB2B10BA8E9E"
+      },
+      "freezable-frozen-current-binding": {
+        "owner": "codex-freezable-cursor-20261029",
+        "expiresUtc": "2026-10-29T05:01:39.4668878\u002B00:00",
+        "scopes": [
+          "src/RPF.WindowsBase/Freezable.cs",
+          "src/RPF.WindowsBase/Freezable.GraphOperations.cs",
+          "src/RPF.WindowsBase/Freezable.DefaultValues.cs",
+          "tests/RPF.WindowsBase.Tests/FreezableFrozenCurrentBindingParity",
+          "tests/RPF.WindowsBase.Tests/FreezableTests.cs",
+          "docs/freezable.md",
+          "src/RPF.WindowsBase/DependencyObject.CloneValues.cs",
+          "src/RPF.WindowsBase/DependencyObject.LocalExpressions.cs",
+          "src/RPF.WindowsBase/DependencyObject.EffectiveEntries.cs",
+          "src/RPF.WindowsBase/DependencyObject.CurrentValues.cs",
+          "src/RPF.WindowsBase/DependencyObject.DeferredCurrentValues.cs",
+          "src/RPF.WindowsBase/DependencyObject.AcceptedStorage.cs",
+          "src/RPF.WindowsBase/DependencyObject.cs",
+          "tests/RPF.WindowsBase.Tests/FreezableAssignedFallbackTests.cs"
+        ],
+        "tokenHash": "46E9AD758424861F82D1A4D94FFB22482A0506462857EC0F824DB7EFA7891C2F"
       }
     },
     "completed": {
@@ -1696,6 +1716,13 @@
         "command": "checkpoint",
         "baseCommit": "35997ee313c6cd74f7896c017ef58b6da37c49fb",
         "validUntilUtc": "2026-10-29T04:58:36.7631160\u002B00:00"
+      },
+      "04e0196634c1473c8113a720000d7b9a": {
+        "id": "freezable-frozen-current-binding",
+        "owner": "codex-freezable-cursor-20261029",
+        "command": "claim",
+        "baseCommit": "75da692f6bb42d0f78ab6a7beba3156ddd5818a9",
+        "validUntilUtc": "2026-10-29T05:01:39.4668878\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -2844,7 +2871,7 @@
     {
       "id": "freezable-frozen-current-binding",
       "priority": 1,
-      "status": "ready",
+      "status": "in-progress",
       "title": "Match WPF frozen-copy behavior with bound current values",
       "source": "Partition of textblock-inline-formatting historical checkpoint 1f6edcab70739a61f400af266a899a705c0e2354; preserve its nextActions and prior evidence.",
       "dependsOn": [],
@@ -2868,7 +2895,26 @@
         "Characterize and match native WPF GetAsFrozen after OneWay binding and current values, including exceptions and retained source state.",
         "Verify scoped TUnit tests locally on Windows and Linux and record exact evidence; identify remaining parity gaps."
       ],
-      "claim": null,
+      "claim": {
+        "owner": "codex-freezable-cursor-20261029",
+        "expiresUtc": "2026-10-29T05:01:39.4668878\u002B00:00",
+        "scopes": [
+          "src/RPF.WindowsBase/Freezable.cs",
+          "src/RPF.WindowsBase/Freezable.GraphOperations.cs",
+          "src/RPF.WindowsBase/Freezable.DefaultValues.cs",
+          "tests/RPF.WindowsBase.Tests/FreezableFrozenCurrentBindingParity",
+          "tests/RPF.WindowsBase.Tests/FreezableTests.cs",
+          "docs/freezable.md",
+          "src/RPF.WindowsBase/DependencyObject.CloneValues.cs",
+          "src/RPF.WindowsBase/DependencyObject.LocalExpressions.cs",
+          "src/RPF.WindowsBase/DependencyObject.EffectiveEntries.cs",
+          "src/RPF.WindowsBase/DependencyObject.CurrentValues.cs",
+          "src/RPF.WindowsBase/DependencyObject.DeferredCurrentValues.cs",
+          "src/RPF.WindowsBase/DependencyObject.AcceptedStorage.cs",
+          "src/RPF.WindowsBase/DependencyObject.cs",
+          "tests/RPF.WindowsBase.Tests/FreezableAssignedFallbackTests.cs"
+        ]
+      },
       "lastCheckpoint": {
         "commit": "3d79fb21cfcac389add46f711facf40bbd148081",
         "summary": "Cover equal and null binding current values and repeated-copy failure recovery",
