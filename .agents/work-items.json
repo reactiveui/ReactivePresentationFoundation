@@ -1,6 +1,7 @@
 {
   "version": 1,
   "nextReady": [
+    "metadata-concurrent-valid-owner-parity",
     "grid-definition-offset-parity",
     "dependency-property-metadata-validation-parity",
     "github-central-task-locking",
@@ -4133,6 +4134,22 @@
     ]
   },
   "items": [
+    {
+      "id": "metadata-concurrent-valid-owner-parity",
+      "priority": 1,
+      "status": "ready",
+      "title": "Exercise concurrent metadata with valid dependency object owners",
+      "source": "Follow-up to WPF dependency-property metadata validation parity; preserve existing user work and queue handoffs.",
+      "dependsOn": [],
+      "scopes": [
+        "tests/RPF.Presentation.Tests/DependencyPropertyTests.cs"
+      ],
+      "acceptanceCriteria": [
+        "Use WPF-valid dependency-object owner and override types while retaining the existing 100 unique types, 32 concurrent rounds and individual default checks.",
+        "Verify the focused and relevant dependency-property tests on Linux, and record exact evidence and limitations."
+      ],
+      "claim": null
+    },
     {
       "id": "grid-definition-offset-parity",
       "priority": 1,
