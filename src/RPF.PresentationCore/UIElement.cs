@@ -80,7 +80,9 @@ public partial class UIElement : Media.Visual, IInputElement
     public static readonly RoutedEvent LostFocusEvent = Input.FocusManager.LostFocusEvent.AddOwner(typeof(UIElement));
 
     /// <summary>Identifies the keyboard focus state.</summary>
-    public static readonly DependencyProperty IsKeyboardFocusedProperty = DependencyProperty.Register(nameof(IsKeyboardFocused), typeof(bool), typeof(UIElement), new(false));
+#nullable disable annotations
+    public static readonly DependencyProperty IsKeyboardFocusedProperty;
+#nullable restore annotations
 
     /// <summary>Identifies the read-only logical focus state.</summary>
 #nullable disable annotations
@@ -100,6 +102,13 @@ public partial class UIElement : Media.Visual, IInputElement
         typeof(bool),
         typeof(UIElement),
         new UIPropertyMetadata(false, OnFocusableChanged));
+
+    /// <summary>Authorizes the keyboard manager to publish keyboard focus.</summary>
+    internal static readonly DependencyPropertyKey IsKeyboardFocusedPropertyKey = DependencyProperty.RegisterReadOnly(
+        nameof(IsKeyboardFocused),
+        typeof(bool),
+        typeof(UIElement),
+        new(false, IsKeyboardFocused_Changed));
 
     /// <summary>Authorizes the focus manager to publish logical focus.</summary>
     internal static readonly DependencyPropertyKey IsFocusedPropertyKey = DependencyProperty.RegisterReadOnly(
@@ -162,6 +171,7 @@ public partial class UIElement : Media.Visual, IInputElement
     /// <summary>Initializes shared read-only property identities.</summary>
     static UIElement()
     {
+        IsKeyboardFocusedProperty = IsKeyboardFocusedPropertyKey.DependencyProperty;
         IsFocusedProperty = IsFocusedPropertyKey.DependencyProperty;
         IsVisibleProperty = IsVisiblePropertyKey.DependencyProperty;
     }
@@ -200,7 +210,7 @@ public partial class UIElement : Media.Visual, IInputElement
     public Visibility Visibility { get => _visibilityCache; set => SetValue(VisibilityProperty, value); }
 
     /// <summary>Gets whether this element has keyboard focus.</summary>
-    public bool IsKeyboardFocused => (bool)GetValue(IsKeyboardFocusedProperty)!;
+    public bool IsKeyboardFocused => ReferenceEquals(Input.Keyboard.FocusedElement, this);
 
     /// <summary>Gets whether this element is the remembered target of a logical focus scope.</summary>
     public bool IsFocused => (bool)GetValue(IsFocusedProperty)!;

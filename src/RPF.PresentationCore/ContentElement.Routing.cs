@@ -34,6 +34,7 @@ public partial class ContentElement
         }
 
         var invoke = UIElement.GetRoutedHandlerInvoker(handler.GetType());
+        _eventHandlersStoreExists = true;
         ref var registrations = ref Runtime.InteropServices.CollectionsMarshal.GetValueRefOrAddDefault(_handlers, routedEvent, out _);
         registrations ??= [];
         foreach (var entry in handler.GetInvocationList())
@@ -55,6 +56,7 @@ public partial class ContentElement
         ArgumentNullException.ThrowIfNull(handler);
         if (!_handlers.TryGetValue(routedEvent, out var registrations))
         {
+            ReclaimEventHandlersStore();
             return;
         }
 
@@ -82,6 +84,7 @@ public partial class ContentElement
                 _ = _handlers.Remove(routedEvent);
             }
 
+            ReclaimEventHandlersStore();
             return;
         }
     }
@@ -125,6 +128,7 @@ public partial class ContentElement
         }
 
         var snapshot = registrations.ToArray();
+        target._eventHandlersStoreExists = true;
         ref var targetRegistrations = ref Runtime.InteropServices.CollectionsMarshal.GetValueRefOrAddDefault(target._handlers, routedEvent, out _);
         targetRegistrations ??= [];
         targetRegistrations.AddRange(snapshot);

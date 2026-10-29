@@ -277,7 +277,7 @@ public static class Keyboard
         try
         {
             NotifyFocus(previous, false, previous, element, generation, ref failure);
-            if (previous?.IsKeyboardFocused == true && _focusGeneration == generation && ReferenceEquals(_focusedElement, element))
+            if (previous is not null && GetPublishedKeyboardFocus(previous) && _focusGeneration == generation && ReferenceEquals(_focusedElement, element))
             {
                 // A persistently denied property write cannot transfer focus without
                 // leaving two elements focused. Retain the previous selection even
@@ -305,7 +305,7 @@ public static class Keyboard
     {
         try
         {
-            if (element is not null && IsCurrentNotification(element, true, generation) && !element.IsKeyboardFocused && IsCurrentNotification(element, true, generation))
+            if (element is not null && IsCurrentNotification(element, true, generation) && !GetPublishedKeyboardFocus(element) && IsCurrentNotification(element, true, generation))
             {
                 _ = Focus(null);
             }
@@ -385,7 +385,7 @@ public static class Keyboard
             return;
         }
 
-        if (element.IsKeyboardFocused == focused || !IsCurrentNotification(element, focused, generation))
+        if (GetPublishedKeyboardFocus(element) == focused || !IsCurrentNotification(element, focused, generation))
         {
             return;
         }
@@ -434,23 +434,22 @@ public static class Keyboard
     /// <param name="failure">The first callback failure.</param>
     private static void PublishFocusWithRecovery(IInputElement element, bool focused, ulong generation, ref Runtime.ExceptionServices.ExceptionDispatchInfo? failure)
     {
-        if (PublishFocusState(element, focused, ref failure) || focused ||
-            !IsCurrentNotification(element, false, generation) || !element.IsKeyboardFocused || !IsCurrentNotification(element, false, generation))
+        if (PublishFocusState(element, ref failure) || focused ||
+            !IsCurrentNotification(element, false, generation) || !GetPublishedKeyboardFocus(element) || !IsCurrentNotification(element, false, generation))
         {
             return;
         }
 
         // A single retry reconciles a one-shot prepublication failure. Persistent
         // denial is handled by aborting this transfer, never by unbounded retry.
-        _ = PublishFocusState(element, false, ref failure);
+        _ = PublishFocusState(element, ref failure);
     }
 
     /// <summary>Attempts one focus-property publication while retaining the original failure.</summary>
     /// <param name="element">The supported input element.</param>
-    /// <param name="focused">The requested visual focus state.</param>
     /// <param name="failure">The first callback failure.</param>
     /// <returns>Whether the publication completed without throwing.</returns>
-    private static bool PublishFocusState(IInputElement element, bool focused, ref Runtime.ExceptionServices.ExceptionDispatchInfo? failure)
+    private static bool PublishFocusState(IInputElement element, ref Runtime.ExceptionServices.ExceptionDispatchInfo? failure)
     {
         try
         {
@@ -460,7 +459,7 @@ public static class Keyboard
             }
             else
             {
-                ((UIElement)element).SetValue(UIElement.IsKeyboardFocusedProperty, focused);
+                ((UIElement)element).UpdateKeyboardFocused();
             }
 
             return true;
@@ -508,7 +507,8 @@ public static class Keyboard
     /// <param name="generation">The owning focus generation.</param>
     private static void SynchronizeLogicalFocus(IInputElement? element, ulong generation)
     {
-        if (_focusGeneration != generation || !ReferenceEquals(_focusedElement, element) || element?.IsKeyboardFocused != true)
+        if (_focusGeneration != generation || !ReferenceEquals(_focusedElement, element) || element is null || !GetPublishedKeyboardFocus(element) ||
+            _focusGeneration != generation || !ReferenceEquals(_focusedElement, element))
         {
             return;
         }
@@ -569,7 +569,13 @@ public static class Keyboard
     /// <param name="generation">The request that owns the notification.</param>
     /// <returns>Whether another notification phase is still valid.</returns>
     private static bool CanContinueNotification(IInputElement element, bool focused, ulong generation) =>
-        IsCurrentNotification(element, focused, generation) && element.IsKeyboardFocused == focused && (!focused || CanFocus(element)) && IsCurrentNotification(element, focused, generation);
+        IsCurrentNotification(element, focused, generation) && GetPublishedKeyboardFocus(element) == focused && (!focused || CanFocus(element)) && IsCurrentNotification(element, focused, generation);
+
+    /// <summary>Reads the published focus seed independently of the current keyboard identity.</summary>
+    /// <param name="element">The supported input element.</param>
+    /// <returns>Whether its focus dependency property has been published as true.</returns>
+    private static bool GetPublishedKeyboardFocus(IInputElement element) =>
+        (bool)((DependencyObject)element).GetValue(UIElement.IsKeyboardFocusedProperty)!;
 
     /// <summary>Keeps the first exception while allowing later state cleanup to finish.</summary>
     /// <param name="exception">The most recent callback failure.</param>

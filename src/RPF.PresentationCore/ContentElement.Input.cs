@@ -54,11 +54,12 @@ public partial class ContentElement
     /// <summary>Identifies tunneling wheel input.</summary>
     public static readonly RoutedEvent PreviewMouseWheelEvent = Input.Mouse.PreviewMouseWheelEvent.AddOwner(typeof(ContentElement));
 
-    /// <summary>Authorizes the keyboard manager to publish this element's focus state.</summary>
-    private static readonly DependencyPropertyKey IsKeyboardFocusedPropertyKey = DependencyProperty.RegisterReadOnly(nameof(IsKeyboardFocused), typeof(bool), typeof(ContentElement), new(false));
-
     /// <summary>Initializes static members of the <see cref="ContentElement"/> class.</summary>
-    static ContentElement() => IsKeyboardFocusedProperty = IsKeyboardFocusedPropertyKey.DependencyProperty;
+    static ContentElement()
+    {
+        IsKeyboardFocusedProperty = UIElement.IsKeyboardFocusedProperty.AddOwner(typeof(ContentElement));
+        UIElement.IsKeyboardFocusedPropertyKey.OverrideMetadata(typeof(ContentElement), new(false, IsKeyboardFocused_Changed));
+    }
 
     /// <summary>Occurs when a physical key is pressed.</summary>
     [global::System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "SST2304", Justification = "Preserves the WPF input event delegate contract.")]
@@ -147,7 +148,7 @@ public partial class ContentElement
     public bool IsEnabled { get => (bool)GetValue(IsEnabledProperty)!; set => SetValue(IsEnabledProperty, value); }
 
     /// <summary>Gets whether this content has keyboard focus.</summary>
-    public bool IsKeyboardFocused => (bool)GetValue(IsKeyboardFocusedProperty)!;
+    public bool IsKeyboardFocused => ReferenceEquals(Input.Keyboard.FocusedElement, this);
 
     /// <summary>Gets whether this content is the remembered target of a logical focus scope.</summary>
     public bool IsFocused => (bool)GetValue(IsFocusedProperty)!;
@@ -186,7 +187,7 @@ public partial class ContentElement
     public virtual DependencyObject? PredictFocus(Input.FocusNavigationDirection direction) => null;
 
     /// <summary>Publishes the keyboard manager's selected focus state.</summary>
-    internal void UpdateKeyboardFocused() => SetDerivedReadOnlyBoolean(IsKeyboardFocusedPropertyKey, static owner => ReferenceEquals(Input.Keyboard.FocusedElement, owner));
+    internal void UpdateKeyboardFocused() => SetDerivedReadOnlyBoolean(UIElement.IsKeyboardFocusedPropertyKey, static owner => ReferenceEquals(Input.Keyboard.FocusedElement, owner));
 
     /// <summary>Publishes logical focus and its routed notification.</summary>
     /// <param name="focused">The new logical focus state.</param>
