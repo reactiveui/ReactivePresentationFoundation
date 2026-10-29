@@ -6,6 +6,7 @@
     "dispatcher-legacy-begininvoke-parity",
     "grid-definition-offset-parity",
     "dependency-property-metadata-validation-parity",
+    "github-central-task-locking",
     "binding-expression-status-api",
     "binding-source-transfer-dirty-phases",
     "freezable-frozen-current-binding",
@@ -28,7 +29,8 @@
     "keyboard-focused-readonly-parity",
     "xaml-supplied-base-uri-tests",
     "contentelement-enabled-core-phase",
-    "textblock-inline-formatting"
+    "textblock-inline-formatting",
+    "queue-history-scan-optimization"
   ],
   "coordination": {
     "version": 1,
@@ -107,15 +109,6 @@
           "tests/RPF.Presentation.Tests/TextBlockInlineFormattingEmptyRunParityTests"
         ],
         "tokenHash": "0B64A38710F3D9F220FDF304097D81A623D032CD9FDD8ED8A339D1BCA78495E1"
-      },
-      "queue-history-scan-optimization": {
-        "owner": "codex-linux-queue-history-20261029",
-        "expiresUtc": "2026-10-29T18:57:56.6750738\u002B00:00",
-        "scopes": [
-          "tools/RPF.BuildTools/AgentWorkRemoteGit.History.cs",
-          "tests/RPF.Sdk.Tests/AgentWorkLegacyHistory"
-        ],
-        "tokenHash": "CCFE3B63275F1B828B54EDCA720BA6B6961476C4473CA8D12254151B9C83974E"
       },
       "grid-definition-collection-guard-parity": {
         "owner": "codex-linux-grid-guards-20261029",
@@ -4972,6 +4965,13 @@
         "command": "complete",
         "baseCommit": "fa6db12b0372bc4c6969dc52a437367addea156e",
         "validUntilUtc": "2026-10-29T18:59:36.0765842\u002B00:00"
+      },
+      "b06cc7e80cf446fab6358a8b25814fc4": {
+        "id": "queue-history-scan-optimization",
+        "owner": "codex-linux-queue-history-20261029",
+        "command": "release",
+        "baseCommit": "bac586bdebd343048ff6db470c21c7a0309954e7",
+        "validUntilUtc": "2026-10-29T18:57:56.6750738\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -7427,7 +7427,7 @@
     {
       "id": "queue-history-scan-optimization",
       "priority": 4,
-      "status": "in-progress",
+      "status": "ready",
       "title": "Optimize GitHub queue historical receipt verification",
       "source": "Local confirmation repeatedly races concurrent authority updates because exact historical receipt verification launches per-commit Git processes. Improve performance without weakening full-history, parent and ancestry checks.",
       "dependsOn": [],
@@ -7440,14 +7440,7 @@
         "Add meaningful TUnit regressions including merges, failures after a witness and process-count evidence, and verify locally on Windows and Linux net10.0 and net11.0 without GitHub Actions."
       ],
       "nextActions": "Claim these narrow history scopes before implementation; characterize per-candidate Git process counts, optimize bounded batch inspection and verify existing and new fail-closed cases without stale cross-command caches.",
-      "claim": {
-        "owner": "codex-linux-queue-history-20261029",
-        "expiresUtc": "2026-10-29T18:57:56.6750738\u002B00:00",
-        "scopes": [
-          "tools/RPF.BuildTools/AgentWorkRemoteGit.History.cs",
-          "tests/RPF.Sdk.Tests/AgentWorkLegacyHistory"
-        ]
-      },
+      "claim": null,
       "lastCheckpoint": {
         "commit": "6a9501a7b868c40443776f6ee84feb2c1a08a68c",
         "summary": "Batch raw commit-parent inspection and defer ancestry checks until receipt introduction",
