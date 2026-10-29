@@ -134,7 +134,7 @@
       },
       "uielement-isvisible-parity": {
         "owner": "codex-linux-visible-generated-20261029",
-        "expiresUtc": "2026-10-29T09:04:06.3100646\u002B00:00",
+        "expiresUtc": "2026-10-29T09:13:13.5967030\u002B00:00",
         "scopes": [
           "src/RPF.PresentationCore/UIElement.cs",
           "src/RPF.PresentationCore/UIElement.IsVisible",
@@ -3335,6 +3335,13 @@
         "command": "renew",
         "baseCommit": "eb346599cec87a035a7090657765e194838b9d80",
         "validUntilUtc": "2026-10-29T09:02:27.3410400\u002B00:00"
+      },
+      "97db3ee9c1ee47e6a94909bef06bdcca": {
+        "id": "uielement-isvisible-parity",
+        "owner": "codex-linux-visible-generated-20261029",
+        "command": "renew",
+        "baseCommit": "0d343c84af8e51e4813341faaa8a8b42834ddf67",
+        "validUntilUtc": "2026-10-29T09:04:06.3100646\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -4662,7 +4669,7 @@
       ],
       "claim": {
         "owner": "codex-linux-visible-generated-20261029",
-        "expiresUtc": "2026-10-29T09:04:06.3100646\u002B00:00",
+        "expiresUtc": "2026-10-29T09:13:13.5967030\u002B00:00",
         "scopes": [
           "src/RPF.PresentationCore/UIElement.cs",
           "src/RPF.PresentationCore/UIElement.IsVisible",
