@@ -4258,6 +4258,26 @@
   },
   "items": [
     {
+      "id": "relative-source-initialization-parity",
+      "priority": 2,
+      "status": "ready",
+      "title": "Match WPF RelativeSource initialization and serialization",
+      "source": "WPF RelativeSource uses an ancestor-level sentinel to track initialization, applies constructor qualifiers, and serializes ancestor qualifiers by mode; RPF differs in these policies.",
+      "dependsOn": [],
+      "scopes": [
+        "src/RPF.PresentationFramework/RelativeSource.cs",
+        "tests/RPF.Presentation.Tests/RelativeSourceConstructorPolicyTests.cs",
+        "tests/RPF.Presentation.Tests/RelativeSourceTests.cs",
+        "tests/RPF.Presentation.Tests/RelativeSourceInitializationParity"
+      ],
+      "acceptanceCriteria": [
+        "Match WPF RelativeSource constructors, initialization transitions, property validation, serialization predicates and markup return behavior.",
+        "Add C# source-derived coverage for valid, invalid and incomplete states; run relevant Linux tests and record native WPF verification limits."
+      ],
+      "nextActions": "Claim before edits; compare retained WPF source and adjust existing portable policy tests to source-backed behavior.",
+      "claim": null
+    },
+    {
       "id": "window-collection-typed-copy-parity",
       "priority": 1,
       "status": "complete",
