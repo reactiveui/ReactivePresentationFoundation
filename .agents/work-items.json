@@ -4745,6 +4745,24 @@
   },
   "items": [
     {
+      "id": "xml-namespace-mapping-clear-parity",
+      "priority": 2,
+      "status": "ready",
+      "title": "Match WPF XML namespace collection clear order",
+      "source": "WPF XmlNamespaceMappingCollection.Clear completes Count and CopyTo snapshot before removal; RPF removes during live enumeration, changing observable virtual enumerator and exception behavior.",
+      "dependsOn": [],
+      "scopes": [
+        "src/RPF.PresentationFramework/Data/XmlNamespaceMappingCollection.cs",
+        "tests/RPF.Presentation.Tests/XmlNamespaceMappingCollectionClearParity"
+      ],
+      "acceptanceCriteria": [
+        "Match WPF Clear fixed-size snapshot, virtual enumeration ordering, removal and exception behavior.",
+        "Add C# tests for ordinary mappings, observable enumeration and failures; run relevant Linux tests."
+      ],
+      "nextActions": "Claim before edits; compare WPF source and cover reentrant count/copy mismatch and preservation of built-in namespaces.",
+      "claim": null
+    },
+    {
       "id": "grid-definition-collection-guard-parity",
       "priority": 1,
       "status": "in-progress",
