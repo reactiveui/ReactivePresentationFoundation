@@ -484,33 +484,32 @@ public partial class UIElement : Media.Visual, IInputElement
     public void AddHandler(RoutedEvent routedEvent, Delegate handler, bool handledEventsToo)
 #nullable restore annotations
     {
-        VerifyAccess();
         ArgumentNullException.ThrowIfNull(routedEvent);
         ArgumentNullException.ThrowIfNull(handler);
         ValidateRoutedHandlerType(routedEvent, handler);
         if (handler is EventHandler<RoutedEventArgs> compatibility)
         {
-            AddHandlerRegistration(routedEvent, compatibility, handledEventsToo);
+            AddHandlerRegistrationCore(routedEvent, compatibility, handledEventsToo);
         }
         else if (handler is RoutedEventHandler routed)
         {
-            AddTypedHandler(routedEvent, routed, static (callback, sender, e) => callback(sender, e), handledEventsToo);
+            AddTypedHandlerCore(routedEvent, routed, static (callback, sender, e) => callback(sender, e), handledEventsToo);
         }
         else if (handler is Input.MouseWheelEventHandler wheel)
         {
-            AddTypedHandler(routedEvent, wheel, static (callback, sender, e) => callback(sender, (Input.MouseWheelEventArgs)e), handledEventsToo);
+            AddTypedHandlerCore(routedEvent, wheel, static (callback, sender, e) => callback(sender, (Input.MouseWheelEventArgs)e), handledEventsToo);
         }
         else if (handler is Input.KeyEventHandler key)
         {
-            AddTypedHandler(routedEvent, key, static (callback, sender, e) => callback(sender, (Input.KeyEventArgs)e), handledEventsToo);
+            AddTypedHandlerCore(routedEvent, key, static (callback, sender, e) => callback(sender, (Input.KeyEventArgs)e), handledEventsToo);
         }
         else if (handler is Input.TextCompositionEventHandler text)
         {
-            AddTypedHandler(routedEvent, text, static (callback, sender, e) => callback(sender, (Input.TextCompositionEventArgs)e), handledEventsToo);
+            AddTypedHandlerCore(routedEvent, text, static (callback, sender, e) => callback(sender, (Input.TextCompositionEventArgs)e), handledEventsToo);
         }
         else
         {
-            AddTypedHandler(routedEvent, handler, GetRoutedHandlerInvoker(handler.GetType()), handledEventsToo);
+            AddTypedHandlerCore(routedEvent, handler, GetRoutedHandlerInvoker(handler.GetType()), handledEventsToo);
         }
     }
 
@@ -522,37 +521,7 @@ public partial class UIElement : Media.Visual, IInputElement
         VerifyAccess();
         ArgumentNullException.ThrowIfNull(routedEvent);
         ArgumentNullException.ThrowIfNull(handler);
-        if (!_handlers.TryGetValue(routedEvent, out var handlers))
-        {
-            ReclaimEventHandlersStore();
-            return;
-        }
-
-        var entries = handler.GetInvocationList();
-        for (var start = handlers.Count - entries.Length; start >= 0; start--)
-        {
-            var match = true;
-            for (var offset = 0; offset < entries.Length; offset++)
-            {
-                if ((Delegate)handlers[start + offset].Handler != entries[offset])
-                {
-                    match = false;
-                    break;
-                }
-            }
-
-            if (match)
-            {
-                handlers.RemoveRange(start, entries.Length);
-                if (handlers.Count == 0)
-                {
-                    _ = _handlers.Remove(routedEvent);
-                }
-
-                ReclaimEventHandlersStore();
-                return;
-            }
-        }
+        RemoveHandlerRegistrationCore(routedEvent, handler);
     }
 
     /// <summary>Removes a routed-event handler, matching the first equal registration for typed delegates.</summary>
@@ -560,17 +529,16 @@ public partial class UIElement : Media.Visual, IInputElement
     /// <param name="handler">The delegate to remove.</param>
     public void RemoveHandler(RoutedEvent routedEvent, Delegate handler)
     {
-        VerifyAccess();
         ArgumentNullException.ThrowIfNull(routedEvent);
         ArgumentNullException.ThrowIfNull(handler);
         ValidateRoutedHandlerType(routedEvent, handler);
         if (handler is EventHandler<RoutedEventArgs> compatibility)
         {
-            RemoveHandler(routedEvent, compatibility);
+            RemoveHandlerRegistrationCore(routedEvent, compatibility);
         }
         else
         {
-            RemoveTypedHandler(routedEvent, handler);
+            RemoveTypedHandlerCore(routedEvent, handler);
         }
     }
 
@@ -741,28 +709,7 @@ public partial class UIElement : Media.Visual, IInputElement
         VerifyAccess();
         ArgumentNullException.ThrowIfNull(routedEvent);
         ArgumentNullException.ThrowIfNull(handler);
-        if (!_typedHandlers.TryGetValue(routedEvent, out var registrations))
-        {
-            ReclaimEventHandlersStore();
-            return;
-        }
-
-        for (var index = 0; index < registrations.Count; index++)
-        {
-            if (registrations[index].Handler != handler)
-            {
-                continue;
-            }
-
-            RemoveHandler(routedEvent, registrations[index].Adapter);
-            registrations.RemoveAt(index);
-            if (registrations.Count == 0)
-            {
-                _ = _typedHandlers.Remove(routedEvent);
-            }
-
-            return;
-        }
+        RemoveTypedHandlerCore(routedEvent, handler);
     }
 
     /// <summary>Invalidates layout after child collection changes.</summary>
@@ -1107,12 +1054,24 @@ public partial class UIElement : Media.Visual, IInputElement
         ArgumentNullException.ThrowIfNull(routedEvent);
         ArgumentNullException.ThrowIfNull(handler);
         ArgumentNullException.ThrowIfNull(invoke);
+        AddTypedHandlerCore(routedEvent, handler, invoke, handledEventsToo);
+    }
+
+    /// <summary>Registers a complete typed handler after the caller has validated its arguments.</summary>
+    /// <typeparam name="TDelegate">The event delegate type.</typeparam>
+    /// <param name="routedEvent">The routed event.</param>
+    /// <param name="handler">The delegate to register.</param>
+    /// <param name="invoke">The typed invocation callback.</param>
+    /// <param name="handledEventsToo">Whether handled events are included.</param>
+    private void AddTypedHandlerCore<TDelegate>(RoutedEvent routedEvent, TDelegate handler, Action<TDelegate, object, RoutedEventArgs> invoke, bool handledEventsToo)
+        where TDelegate : Delegate
+    {
         ref var registrations = ref Runtime.InteropServices.CollectionsMarshal.GetValueRefOrAddDefault(_typedHandlers, routedEvent, out _);
         registrations ??= [];
 
         EventHandler<RoutedEventArgs> adapter = (sender, e) => invoke(handler, sender!, e);
         registrations.Add(new(handler, adapter));
-        AddHandlerRegistration(routedEvent, adapter, handledEventsToo, handler);
+        AddHandlerRegistrationCore(routedEvent, adapter, handledEventsToo, handler);
     }
 
     /// <summary>Snapshots compatibility callback entries, or a single adapter for a complete typed registration.</summary>
@@ -1125,6 +1084,16 @@ public partial class UIElement : Media.Visual, IInputElement
         VerifyAccess();
         ArgumentNullException.ThrowIfNull(routedEvent);
         ArgumentNullException.ThrowIfNull(handler);
+        AddHandlerRegistrationCore(routedEvent, handler, handledEventsToo, originalHandler);
+    }
+
+    /// <summary>Stores routed callbacks without imposing an owner-thread check.</summary>
+    /// <param name="routedEvent">The routed event.</param>
+    /// <param name="handler">The callbacks to register.</param>
+    /// <param name="handledEventsToo">Whether handled events are included.</param>
+    /// <param name="originalHandler">The original typed delegate, when the callback is an adapter.</param>
+    private void AddHandlerRegistrationCore(RoutedEvent routedEvent, EventHandler<RoutedEventArgs> handler, bool handledEventsToo, Delegate? originalHandler = null)
+    {
         _eventHandlersStoreExists = true;
         ref var registrations = ref Runtime.InteropServices.CollectionsMarshal.GetValueRefOrAddDefault(_handlers, routedEvent, out _);
         registrations ??= [];
@@ -1132,6 +1101,73 @@ public partial class UIElement : Media.Visual, IInputElement
         foreach (var entry in handler.GetInvocationList())
         {
             registrations.Add(new((EventHandler<RoutedEventArgs>)entry, handledEventsToo, originalHandler ?? entry));
+        }
+    }
+
+    /// <summary>Removes the first matching complete typed registration.</summary>
+    /// <param name="routedEvent">The routed event.</param>
+    /// <param name="handler">The delegate to remove.</param>
+    private void RemoveTypedHandlerCore(RoutedEvent routedEvent, Delegate handler)
+    {
+        if (!_typedHandlers.TryGetValue(routedEvent, out var registrations))
+        {
+            ReclaimEventHandlersStore();
+            return;
+        }
+
+        for (var index = 0; index < registrations.Count; index++)
+        {
+            if (registrations[index].Handler != handler)
+            {
+                continue;
+            }
+
+            RemoveHandlerRegistrationCore(routedEvent, registrations[index].Adapter);
+            registrations.RemoveAt(index);
+            if (registrations.Count == 0)
+            {
+                _ = _typedHandlers.Remove(routedEvent);
+            }
+
+            return;
+        }
+    }
+
+    /// <summary>Removes the last matching sequence of compatibility callback entries.</summary>
+    /// <param name="routedEvent">The routed event.</param>
+    /// <param name="handler">The callback sequence to remove.</param>
+    private void RemoveHandlerRegistrationCore(RoutedEvent routedEvent, EventHandler<RoutedEventArgs> handler)
+    {
+        if (!_handlers.TryGetValue(routedEvent, out var handlers))
+        {
+            ReclaimEventHandlersStore();
+            return;
+        }
+
+        var entries = handler.GetInvocationList();
+        for (var start = handlers.Count - entries.Length; start >= 0; start--)
+        {
+            var match = true;
+            for (var offset = 0; offset < entries.Length; offset++)
+            {
+                if ((Delegate)handlers[start + offset].Handler != entries[offset])
+                {
+                    match = false;
+                    break;
+                }
+            }
+
+            if (match)
+            {
+                handlers.RemoveRange(start, entries.Length);
+                if (handlers.Count == 0)
+                {
+                    _ = _handlers.Remove(routedEvent);
+                }
+
+                ReclaimEventHandlersStore();
+                return;
+            }
         }
     }
 
