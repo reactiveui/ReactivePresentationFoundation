@@ -1,7 +1,6 @@
 {
   "version": 1,
   "nextReady": [
-    "fce-ambient-query-parity",
     "github-central-task-locking",
     "freezable-frozen-current-binding",
     "framework-language-api-metadata",
@@ -149,6 +148,15 @@
           "tests/RPF.Presentation.Tests/BindingExpressionStatusContractTests.cs"
         ],
         "tokenHash": "477E10395B6888F1EF605E8028F6DE70D8A1D3F97E723986D4E41F2AC93D597D"
+      },
+      "fce-ambient-query-parity": {
+        "owner": "codex-linux-fce-ambient-20261029",
+        "expiresUtc": "2026-10-29T15:18:19.5674897\u002B00:00",
+        "scopes": [
+          "src/RPF.PresentationFramework/FrameworkContentElement.Initialization.cs",
+          "tests/RPF.Presentation.Tests/FrameworkContentElementAmbientParity"
+        ],
+        "tokenHash": "02668EC8A3208D369E1E92ADEF1D0D5F7F29D8186B111F8C118A3692262E1A1E"
       }
     },
     "completed": {
@@ -3786,6 +3794,13 @@
         "command": "release",
         "baseCommit": "714aaf1335806aba23cc0866a70342a7df2c7a95",
         "validUntilUtc": "2026-10-29T15:08:15.2749968\u002B00:00"
+      },
+      "dbecca9e83344849beae3efd4e82b776": {
+        "id": "fce-ambient-query-parity",
+        "owner": "codex-linux-fce-ambient-20261029",
+        "command": "claim",
+        "baseCommit": "c9826da843594aa7ccf6d5feeb9bf306a8375ffd",
+        "validUntilUtc": "2026-10-29T15:18:19.5674897\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -3837,7 +3852,7 @@
     {
       "id": "fce-ambient-query-parity",
       "priority": 1,
-      "status": "ready",
+      "status": "in-progress",
       "title": "Match FrameworkContentElement ambient resource queries",
       "source": "WPF FrameworkContentElement IQueryAmbient checks an existing local resource dictionary without creating one or verifying dispatcher access.",
       "dependsOn": [],
@@ -3850,7 +3865,14 @@
         "Add focused Linux tests for allocation, resource states, name matching and thread access."
       ],
       "nextActions": "Compare the retained WPF FrameworkContentElement source and validate the behavior on Linux; native WPF execution remains a separate follow-up.",
-      "claim": null
+      "claim": {
+        "owner": "codex-linux-fce-ambient-20261029",
+        "expiresUtc": "2026-10-29T15:18:19.5674897\u002B00:00",
+        "scopes": [
+          "src/RPF.PresentationFramework/FrameworkContentElement.Initialization.cs",
+          "tests/RPF.Presentation.Tests/FrameworkContentElementAmbientParity"
+        ]
+      }
     },
     {
       "id": "platform-hittest-capture-parity",
