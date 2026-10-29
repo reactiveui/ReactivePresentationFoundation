@@ -1,12 +1,9 @@
 {
   "version": 1,
   "nextReady": [
-    "sealed-metadata-override-parity",
-    "dependency-property-metadata-validation-parity",
     "github-central-task-locking",
     "binding-expression-status-api",
     "binding-source-transfer-dirty-phases",
-    "freezable-frozen-current-binding",
     "textblock-inline-parent-publication",
     "dependency-property-recovery-publication",
     "deferred-resource-dictionary-parity",
@@ -154,6 +151,17 @@
           "tests/RPF.Presentation.Tests/FrameworkInitializationTests.cs"
         ],
         "tokenHash": "F86EDA5CC2BA18D3F60455AC827F02EEAAE456F826D05EBC4A55226124CC1E0E"
+      },
+      "sealed-metadata-override-parity": {
+        "owner": "codex-sealed-override-20261029-6b91",
+        "expiresUtc": "2026-10-29T16:13:32.0234982\u002B00:00",
+        "scopes": [
+          "src/RPF.WindowsBase/DependencyProperty.cs",
+          "src/RPF.WindowsBase/PropertyMetadata.cs",
+          "tests/RPF.WindowsBase.Tests/PropertyMetadataLifecycleTests.cs",
+          "tests/RPF.WindowsBase.Tests/SealedMetadataOverrideParity"
+        ],
+        "tokenHash": "E0B3DE50E7A607D920990D8B6A7B6B6CF20A3ED7F27422A8938A449594025920"
       }
     },
     "completed": {
@@ -3974,6 +3982,13 @@
         "command": "release",
         "baseCommit": "2099eca63cbf43506a266b72801064aba74afcd0",
         "validUntilUtc": "2026-10-29T15:59:41.3410948\u002B00:00"
+      },
+      "59f0e97f2ac74ce0a7967eff3a09cf6a": {
+        "id": "sealed-metadata-override-parity",
+        "owner": "codex-sealed-override-20261029-6b91",
+        "command": "claim",
+        "baseCommit": "d87378c060fb47036560f34f704b512c82b22db7",
+        "validUntilUtc": "2026-10-29T16:13:32.0234982\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -4025,7 +4040,7 @@
     {
       "id": "sealed-metadata-override-parity",
       "priority": 1,
-      "status": "ready",
+      "status": "in-progress",
       "title": "Match WPF sealed metadata override validation",
       "source": "Follow-up to dependency-property-metadata-validation-parity; preserve its checkpoint and remaining work.",
       "dependsOn": [],
@@ -4039,7 +4054,16 @@
         "Match WPF ArgumentException and validation ordering for sealed metadata supplied to writable and read-only OverrideMetadata, preserving applied state and existing metadata mutation behavior.",
         "Correct the existing lifecycle assertion and add meaningful TUnit coverage; verify the full WindowsBase suite on Linux and record exact results and limitations."
       ],
-      "claim": null
+      "claim": {
+        "owner": "codex-sealed-override-20261029-6b91",
+        "expiresUtc": "2026-10-29T16:13:32.0234982\u002B00:00",
+        "scopes": [
+          "src/RPF.WindowsBase/DependencyProperty.cs",
+          "src/RPF.WindowsBase/PropertyMetadata.cs",
+          "tests/RPF.WindowsBase.Tests/PropertyMetadataLifecycleTests.cs",
+          "tests/RPF.WindowsBase.Tests/SealedMetadataOverrideParity"
+        ]
+      }
     },
     {
       "id": "dependency-property-metadata-validation-parity",
