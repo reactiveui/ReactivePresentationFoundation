@@ -127,15 +127,6 @@
         ],
         "tokenHash": "E4E3DC0360DD53905D48A81C432E5503080498B87555D6BF6C782B0B0DCE1514"
       },
-      "dataerror-bindinggroup-parity": {
-        "owner": "codex-dataerror-group-20261029",
-        "expiresUtc": "2026-10-29T18:20:09.4782506\u002B00:00",
-        "scopes": [
-          "src/RPF.PresentationFramework/Controls/DataErrorValidationRule.cs",
-          "tests/RPF.Presentation.Tests/DataErrorValidationRuleBindingGroupParity"
-        ],
-        "tokenHash": "18AEEC74F874374D77BC0E75F7BD141D15CD60FD3A460585A2FEE93A20C12D97"
-      },
       "relative-source-initialization-parity": {
         "owner": "codex-linux-relative-source-lazy-20261029",
         "expiresUtc": "2026-10-29T18:22:19.9054879\u002B00:00",
@@ -354,6 +345,13 @@
         "tests": "Linux Release net10.0 full Presentation.Tests build: 0 warnings/errors; XmlNamespaceMappingInitializationParityTests 4/4 pass. WPF source and resource strings reviewed; native WPF runtime not run. Tested on 38d1346ff0bf4bdac31e19718f41f3296b05250f plus owned edits, published on non-overlapping parent a961d980ef05d51dd6caa7c24cf640a6f0708e8a.",
         "completedUtc": "2026-10-29T14:21:26.6739802\u002B00:00",
         "owner": "codex-linux-xmlmapping-20261029"
+      },
+      "dataerror-bindinggroup-parity": {
+        "commit": "af2a375b21f121644be3f7c76e5cc7fd150bd527",
+        "summary": "Validate BindingGroup IDataErrorInfo entity errors in WPF reverse order with single getter evaluation and unchanged expression validation.",
+        "tests": "Linux net10.0 Release strict PresentationFramework and full Presentation test assembly builds passed 0 warnings/errors. TUnit --treenode-filter DataErrorValidationRuleBindingGroupParityTests 5/5, BindingGroupTests 7/7, BindingValidationTests 48/48 passed. A separate analyzer-equipped focused harness also passed 5/5. Tested baseline a961d980ef05d51dd6caa7c24cf640a6f0708e8a plus published files; intervening ContentElement enabled, XAML, RelativeSource, navigation, XML mapping and queue changes are disjoint. WPF source compared; native WPF and Native AOT not executed.",
+        "completedUtc": "2026-10-29T14:53:24.6680719\u002B00:00",
+        "owner": "codex-dataerror-group-20261029"
       }
     },
     "checkpoints": {
@@ -4864,6 +4862,13 @@
         "command": "release",
         "baseCommit": "c7093cf8b07795dc66e6c0659a0be33c9ef83050",
         "validUntilUtc": "2026-10-29T18:24:21.3526027\u002B00:00"
+      },
+      "2ef5bdde15264217841ab5116284b76f": {
+        "id": "dataerror-bindinggroup-parity",
+        "owner": "codex-dataerror-group-20261029",
+        "command": "complete",
+        "baseCommit": "2d43749dfaa89d8be70a7b73ed71ed60224c6d9a",
+        "validUntilUtc": "2026-10-29T18:20:09.4782506\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -5129,7 +5134,7 @@
     {
       "id": "dataerror-bindinggroup-parity",
       "priority": 1,
-      "status": "in-progress",
+      "status": "complete",
       "title": "Match WPF data-error validation for binding groups",
       "source": "WPF DataErrorValidationRule validates BindingGroup item-level IDataErrorInfo.Error in reverse item order; RPF currently rejects groups.",
       "dependsOn": [],
@@ -5142,13 +5147,13 @@
         "Add C# tests with actual BindingGroup items and group validation; run strict Linux builds and relevant tests, recording exact evidence."
       ],
       "nextActions": "Claim before edits; verify source semantics, group integration and Linux test evidence.",
-      "claim": {
-        "owner": "codex-dataerror-group-20261029",
-        "expiresUtc": "2026-10-29T18:20:09.4782506\u002B00:00",
-        "scopes": [
-          "src/RPF.PresentationFramework/Controls/DataErrorValidationRule.cs",
-          "tests/RPF.Presentation.Tests/DataErrorValidationRuleBindingGroupParity"
-        ]
+      "claim": null,
+      "completion": {
+        "commit": "af2a375b21f121644be3f7c76e5cc7fd150bd527",
+        "summary": "Validate BindingGroup IDataErrorInfo entity errors in WPF reverse order with single getter evaluation and unchanged expression validation.",
+        "tests": "Linux net10.0 Release strict PresentationFramework and full Presentation test assembly builds passed 0 warnings/errors. TUnit --treenode-filter DataErrorValidationRuleBindingGroupParityTests 5/5, BindingGroupTests 7/7, BindingValidationTests 48/48 passed. A separate analyzer-equipped focused harness also passed 5/5. Tested baseline a961d980ef05d51dd6caa7c24cf640a6f0708e8a plus published files; intervening ContentElement enabled, XAML, RelativeSource, navigation, XML mapping and queue changes are disjoint. WPF source compared; native WPF and Native AOT not executed.",
+        "completedUtc": "2026-10-29T14:53:24.6680719\u002B00:00",
+        "owner": "codex-dataerror-group-20261029"
       }
     },
     {
