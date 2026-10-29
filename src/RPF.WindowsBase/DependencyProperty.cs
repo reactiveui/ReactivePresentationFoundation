@@ -237,6 +237,11 @@ public sealed partial class DependencyProperty
 #nullable restore annotations
     {
         ArgumentNullException.ThrowIfNull(forType);
+        if (!typeof(DependencyObject).IsAssignableFrom(forType))
+        {
+            throw new ArgumentException("The type must derive from DependencyObject.");
+        }
+
         return _resolvedMetadata.TryGetValue(forType, out var metadata) ? metadata : ResolveMetadata(forType);
     }
 
@@ -257,10 +262,7 @@ public sealed partial class DependencyProperty
 #nullable disable annotations
     public PropertyMetadata GetMetadata(DependencyObjectType dependencyObjectType)
 #nullable restore annotations
-    {
-        ArgumentNullException.ThrowIfNull(dependencyObjectType);
-        return GetMetadata(dependencyObjectType.SystemType);
-    }
+        => dependencyObjectType is null ? DefaultMetadata : GetMetadata(dependencyObjectType.SystemType);
 
     /// <summary>Registers metadata for a derived owner type.</summary>
     /// <param name="forType">The owner type.</param>
@@ -269,6 +271,7 @@ public sealed partial class DependencyProperty
     public void OverrideMetadata(Type forType, PropertyMetadata typeMetadata)
 #nullable restore annotations
     {
+        ValidateOverrideMetadataArguments(forType, typeMetadata);
         EnsureWritable();
         OverrideMetadataCore(forType, typeMetadata);
     }
@@ -281,7 +284,18 @@ public sealed partial class DependencyProperty
     public void OverrideMetadata(Type forType, PropertyMetadata typeMetadata, DependencyPropertyKey key)
 #nullable restore annotations
     {
-        ValidateKey(key);
+        ValidateOverrideMetadataArguments(forType, typeMetadata);
+        ArgumentNullException.ThrowIfNull(key);
+        if (!ReadOnly)
+        {
+            throw new InvalidOperationException("The dependency property is not read-only.");
+        }
+
+        if (!ReferenceEquals(_readOnlyKey, key))
+        {
+            throw new ArgumentException("The key does not authorize this dependency property.");
+        }
+
         OverrideMetadataCore(forType, typeMetadata);
     }
 
@@ -588,6 +602,28 @@ public sealed partial class DependencyProperty
         }
     }
 
+    /// <summary>Validates override arguments before checking read-only authorization.</summary>
+    /// <param name="forType">The owner type.</param>
+    /// <param name="typeMetadata">The proposed metadata.</param>
+    private void ValidateOverrideMetadataArguments(Type forType, PropertyMetadata typeMetadata)
+    {
+        ArgumentNullException.ThrowIfNull(forType);
+        ArgumentNullException.ThrowIfNull(typeMetadata);
+        typeMetadata.CheckSealed();
+
+        if (!typeof(DependencyObject).IsAssignableFrom(forType))
+        {
+            throw new ArgumentException("The type must derive from DependencyObject.");
+        }
+
+        if (ReferenceEquals(typeMetadata.DefaultValue, UnsetValue) || IsValidType(typeMetadata.DefaultValue))
+        {
+            return;
+        }
+
+        throw new ArgumentException("The default value does not match the property type.");
+    }
+
     /// <summary>Registers validated owner metadata.</summary>
     /// <param name="forType">The owner type.</param>
     /// <param name="typeMetadata">The property metadata.</param>
@@ -602,7 +638,7 @@ public sealed partial class DependencyProperty
                 throw new ArgumentException("Metadata is already registered for this type.", nameof(forType));
             }
 
-            typeMetadata.MergeWith(forType.BaseType is { } baseType ? GetMetadata(baseType) : DefaultMetadata, this);
+            typeMetadata.MergeWith(forType.BaseType is { } baseType && typeof(DependencyObject).IsAssignableFrom(baseType) ? GetMetadata(baseType) : DefaultMetadata, this);
             typeMetadata.Apply(this, forType);
             _metadata.Add(forType, typeMetadata);
             _resolvedMetadata.Clear();

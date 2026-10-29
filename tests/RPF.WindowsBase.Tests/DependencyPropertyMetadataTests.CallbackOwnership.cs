@@ -134,15 +134,17 @@ public sealed partial class DependencyPropertyMetadataTests
         RequireParity(ReferenceEquals(supplied.GetMetadata(typeof(OriginalOwner)), metadata));
     }
 
-    /// <summary>A CLR root metadata target inherits the global default rather than original-owner metadata.</summary>
+    /// <summary>The DependencyObject root merges global metadata; unrelated CLR roots are rejected.</summary>
+    /// <returns>The asynchronous assertions.</returns>
     [Test]
-    public void RootMetadataTargetUsesGlobalDefault()
+    public async Task RootMetadataTargetUsesGlobalDefault()
     {
         var property = DependencyProperty.Register(nameof(RootMetadataTargetUsesGlobalDefault), typeof(int), typeof(OriginalOwner), new(0, static (_, _) => { }));
         var metadata = new ObservingMetadata();
-        property.OverrideMetadata(typeof(object), metadata);
-        RequireParity(ReferenceEquals(metadata.MergeBase, property.DefaultMetadata));
-        RequireParity(metadata.PropertyChangedCallback is null);
+        property.OverrideMetadata(typeof(DependencyObject), metadata);
+        await Assert.That(metadata.MergeBase).IsSameReferenceAs(property.DefaultMetadata);
+        await Assert.That(metadata.PropertyChangedCallback).IsNull();
+        await Assert.That(() => property.OverrideMetadata(typeof(object), new())).Throws<ArgumentException>();
     }
 
     /// <summary>The original owner's registration metadata cannot be overridden a second time.</summary>

@@ -92,15 +92,16 @@ public sealed class DependencyObjectTypeTests
         await Assert.That(ReferenceEquals(key.DependencyProperty.GetMetadata(descriptor), readOnlyMetadata)).IsTrue();
     }
 
-    /// <summary>Invalid inputs fail at the canonical argument boundary.</summary>
+    /// <summary>Null descriptors select default metadata while invalid type inputs fail at the argument boundary.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    public async Task NullAndUnrelatedTypesAreRejected()
+    public async Task NullDescriptorUsesDefaultAndInvalidTypesAreRejected()
     {
+        var nullDescriptorMetadata = ValueProperty.GetMetadata((DependencyObjectType)null!);
         await Assert.That(static () => DependencyObjectType.FromSystemType(null!)).Throws<ArgumentNullException>();
         await Assert.That(static () => DependencyObjectType.FromSystemType(typeof(object))).Throws<ArgumentException>();
         await Assert.That(static () => ValueProperty.GetMetadata((DependencyObject)null!)).Throws<ArgumentNullException>();
-        await Assert.That(static () => ValueProperty.GetMetadata((DependencyObjectType)null!)).Throws<ArgumentNullException>();
+        await Assert.That(nullDescriptorMetadata).IsSameReferenceAs(ValueProperty.DefaultMetadata);
     }
 
     /// <summary>Descriptors preserve the public nonsealed shape without introducing an accessible constructor.</summary>
