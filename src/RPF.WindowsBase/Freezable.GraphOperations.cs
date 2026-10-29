@@ -93,11 +93,6 @@ public abstract partial class Freezable
             return independent ? active.CloneIndependentNode(this) : active.CloneNode(this);
         }
 
-        if (kind == CloneKind.FrozenBase && !CanFreeze)
-        {
-            throw new InvalidOperationException("Base values cannot be copied as frozen when the source graph is not freezable.");
-        }
-
         var session = new CloneSession(kind);
         var previous = _cloneSession;
         _cloneSession = session;
@@ -613,23 +608,45 @@ public abstract partial class Freezable
                     continue;
                 }
 
-                var value = useCurrentValue ? source.ReadCurrentCloneValue(property) : source.ReadLocalValue(property);
-                if (value != DependencyProperty.UnsetValue)
-                {
-                    if (value is Expression expression)
-                    {
-                        target.AttachLocalExpression(property, expression.CopyForFreezable(target, property));
-                        continue;
-                    }
-
-                    var copy = value switch
-                    {
-                        Freezable child => CloneNode(child),
-                        _ => value,
-                    };
-                    target.SetValue(property, copy);
-                }
+                CopyValue(source, target, property, useCurrentValue);
             }
+        }
+
+        /// <summary>Copies one writable value using the selected base or current projection.</summary>
+        /// <param name="source">The source object.</param>
+        /// <param name="target">The target object.</param>
+        /// <param name="property">The property to copy.</param>
+        /// <param name="useCurrentValue">Whether to copy the current value.</param>
+        private void CopyValue(Freezable source, Freezable target, DependencyProperty property, bool useCurrentValue)
+        {
+            // The expression flag belongs to the stored entry, even when a current
+            // value changes what ReadLocalValue projects from that entry.
+            var hasExpression = !useCurrentValue && source.HasLocalExpression(property);
+            var value = useCurrentValue ? source.ReadCurrentCloneValue(property) : source.ReadLocalValue(property);
+            if (value == DependencyProperty.UnsetValue)
+            {
+                return;
+            }
+
+            if (hasExpression)
+            {
+                var localExpression = (Expression)value!;
+                target.AttachLocalExpression(property, localExpression.CopyForFreezable(target, property));
+                return;
+            }
+
+            if (value is Expression expression)
+            {
+                target.AttachLocalExpression(property, expression.CopyForFreezable(target, property));
+                return;
+            }
+
+            var copy = value switch
+            {
+                Freezable child => CloneNode(child),
+                _ => value,
+            };
+            target.SetValue(property, copy);
         }
 
         /// <summary>Invokes the variant-specific virtual copy hook.</summary>

@@ -169,17 +169,20 @@ public sealed partial class FreezableTests
         await Assert.That(immutable.GetAsFrozen()).IsSameReferenceAs(immutable);
     }
 
-    /// <summary>Frozen base copies honor source eligibility while frozen current copies can snapshot eligible current state.</summary>
+    /// <summary>Frozen copies freeze their fresh copy without consulting a source-only freeze veto.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    public async Task FrozenBaseCopyHonorsSourceFreezeVeto()
+    public async Task FrozenCopiesDoNotApplySourceOnlyFreezeVeto()
     {
         var source = new GraphNode { Value = 1, FreezeBehavior = static _ => false };
-        var failure = CaptureFailure(() => _ = source.GetAsFrozen());
+        var sourceCanFreeze = source.CanFreeze;
+        var frozen = (GraphNode)source.GetAsFrozen();
         var current = (GraphNode)source.GetCurrentValueAsFrozen();
         var value = current.Value;
         var sourceFrozen = source.IsFrozen;
-        await Assert.That(failure).IsTypeOf<InvalidOperationException>();
+        await Assert.That(sourceCanFreeze).IsFalse();
+        await Assert.That(frozen.IsFrozen).IsTrue();
+        await Assert.That(frozen.Value).IsEqualTo(1);
         await Assert.That(current.IsFrozen).IsTrue();
         await Assert.That(value).IsEqualTo(1);
         await Assert.That(sourceFrozen).IsFalse();

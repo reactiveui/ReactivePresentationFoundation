@@ -48,10 +48,14 @@ copy.Value = 24.0;
 | --- | --- | --- | --- |
 | `Clone()` | Base local assignments | Mutable | Deep copies |
 | `CloneCurrentValue()` | Current values with an actual assignment or modifier origin | Mutable | Deep copies |
-| `GetAsFrozen()` | Base local assignments; the source must be eligible for freezing | Frozen | Reuses their references |
+| `GetAsFrozen()` | Base local assignments | Frozen | Reuses their references |
 | `GetCurrentValueAsFrozen()` | Current values with an actual assignment or modifier origin | Frozen | Reuses their references |
 
 Base copies retain the requested local value before coercion; the new instance applies its own metadata and coercion. Current copies use the effective value. Unmodified defaults remain defaults: reading or observing a property does not make its current clone report an explicit local value through `ReadLocalValue`.
+
+For a mutable source, `GetAsFrozen()` creates the copy before freezing it; freeze eligibility is checked on the resulting copy. If the source is already frozen, the method returns that instance. Copying or freezing can fail without returning a copy.
+
+For the tested case of an object-typed property with a one-way binding and a distinct string supplied through `SetCurrentValue`, `Clone()` and `GetAsFrozen()` throw `InvalidCastException`; `CloneCurrentValue()` and `GetCurrentValueAsFrozen()` instead copy the current string. This behavior follows the retained WPF source: its [local-value read](../validation/InheritanceContextParityV1136/source/DependencyObject.cs.txt) projects the current value, while its [base-copy loop](../validation/InheritanceContextParityV1136/source/Freezable.cs.txt) casts that value to an expression when the entry remains expression-backed. The RPF case is tested on Linux; native WPF execution of this particular binding case has not been verified.
 
 Copies preserve shared Freezable children and mutable graph cycles. They do not copy event handlers or reverse owner contexts. Readonly properties are skipped during copying so the new instance's constructor establishes its readonly state. Frozen copies require their resulting graphs to be freezable.
 
