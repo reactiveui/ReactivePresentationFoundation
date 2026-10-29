@@ -6,10 +6,50 @@ namespace System.Windows.Controls;
 /// <summary>Provides grid behavior.</summary>
 public partial class Grid : Panel
 {
+    /// <summary>Tracks execution of the grid-specific measurement pass.</summary>
+    private bool _measuringDefinitions;
+
+    /// <summary>Tracks execution of the grid-specific arrangement pass.</summary>
+    private bool _arrangingDefinitions;
+
+    /// <summary>Gets whether definition collection writes are restricted by active layout.</summary>
+    internal bool DefinitionCollectionsReadOnly => _measuringDefinitions || _arrangingDefinitions;
+
     /// <summary>Performs the measure core operation.</summary>
-    /// <param name = "availableSize">The availableSize value.</param>
-    /// <returns>The operation result.</returns>
+    /// <param name="availableSize">The available extent.</param>
+    /// <returns>The desired extent.</returns>
     protected override Size MeasureCore(Size availableSize)
+    {
+        _measuringDefinitions = true;
+        try
+        {
+            return MeasureGridCore(availableSize);
+        }
+        finally
+        {
+            _measuringDefinitions = false;
+        }
+    }
+
+    /// <summary>Performs the arrange core operation.</summary>
+    /// <param name="finalSize">The final extent.</param>
+    protected override void ArrangeCore(Size finalSize)
+    {
+        _arrangingDefinitions = true;
+        try
+        {
+            ArrangeGridCore(finalSize);
+        }
+        finally
+        {
+            _arrangingDefinitions = false;
+        }
+    }
+
+    /// <summary>Performs measurement while the grid-specific layout guard is active.</summary>
+    /// <param name="availableSize">The available extent.</param>
+    /// <returns>The desired extent.</returns>
+    private Size MeasureGridCore(Size availableSize)
     {
         if (_rowDefinitions is { Count: > 0 } || _columnDefinitions is { Count: > 0 })
         {
@@ -37,9 +77,9 @@ public partial class Grid : Panel
         return new(width, height);
     }
 
-    /// <summary>Performs the arrange core operation.</summary>
-    /// <param name = "finalSize">The finalSize value.</param>
-    protected override void ArrangeCore(Size finalSize)
+    /// <summary>Performs arrangement while the grid-specific layout guard is active.</summary>
+    /// <param name="finalSize">The final extent.</param>
+    private void ArrangeGridCore(Size finalSize)
     {
         if (_rowDefinitions is { Count: > 0 } || _columnDefinitions is { Count: > 0 })
         {

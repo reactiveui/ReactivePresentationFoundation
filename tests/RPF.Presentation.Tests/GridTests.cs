@@ -134,7 +134,7 @@ public sealed class GridTests
         grid.Measure(new(GridHeight, GridHeight));
         grid.Arrange(new(0, 0, GridHeight, GridHeight));
         await Assert.That(row.ActualHeight).IsEqualTo(MinimumExtent);
-        await Assert.That(() => grid.RowDefinitions.Add(row)).Throws<InvalidOperationException>();
+        await Assert.That(() => grid.RowDefinitions.Add(row)).Throws<ArgumentException>();
         await Assert.That(() => row.MinHeight = double.NaN).Throws<ArgumentException>();
         await Assert.That(static () => Grid.SetRowSpan(new TrackElement(new(1, 1)), 0)).Throws<ArgumentException>();
         await Assert.That(default(GridLength).IsAuto).IsTrue();
