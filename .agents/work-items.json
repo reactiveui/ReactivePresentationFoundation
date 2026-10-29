@@ -1,7 +1,8 @@
 {
   "version": 1,
   "nextReady": [
-    "freezable-frozen-current-binding"
+    "freezable-frozen-current-binding",
+    "dependency-property-recovery-publication"
   ],
   "coordination": {
     "version": 1,
@@ -23,7 +24,7 @@
       },
       "textblock-inline-parent-publication": {
         "owner": "codex-inline-parent-resume-20261029",
-        "expiresUtc": "2026-10-29T04:19:06.6854389\u002B00:00",
+        "expiresUtc": "2026-10-29T04:30:55.8196094\u002B00:00",
         "scopes": [
           "src/RPF.PresentationFramework/Documents/TextElementCollection.cs",
           "tests/RPF.Presentation.Tests/TextBlockInlineParentPublicationParity",
@@ -1552,6 +1553,13 @@
         "command": "renew",
         "baseCommit": "0a4c0ca4fb7715205a0f2e0a6b677db282b45e8d",
         "validUntilUtc": "2026-10-29T04:17:12.5703193\u002B00:00"
+      },
+      "49ec6835b8d04752b66603eb4f011f82": {
+        "id": "textblock-inline-parent-publication",
+        "owner": "codex-inline-parent-resume-20261029",
+        "command": "renew",
+        "baseCommit": "c4c117ff7e087938fc36eea88e2e382fefcd2376",
+        "validUntilUtc": "2026-10-29T04:19:06.6854389\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -2837,7 +2845,7 @@
       ],
       "claim": {
         "owner": "codex-inline-parent-resume-20261029",
-        "expiresUtc": "2026-10-29T04:19:06.6854389\u002B00:00",
+        "expiresUtc": "2026-10-29T04:30:55.8196094\u002B00:00",
         "scopes": [
           "src/RPF.PresentationFramework/Documents/TextElementCollection.cs",
           "tests/RPF.Presentation.Tests/TextBlockInlineParentPublicationParity",
@@ -2848,7 +2856,7 @@
     {
       "id": "dependency-property-recovery-publication",
       "priority": 1,
-      "status": "in-progress",
+      "status": "ready",
       "title": "Support native dependency-property recovery publication",
       "source": "Native detached-inline recovery probes 2026-10-28",
       "dependsOn": [],
@@ -2862,16 +2870,7 @@
         "Provide narrowly scoped internal publication and read support required for WPF-compatible transient recovery, preserving validation ordering, accepted values and ordinary property-system behavior.",
         "Verify meaningful TUnit and native-backed cases locally on Windows and Linux; document performance and any remaining API differences."
       ],
-      "claim": {
-        "owner": "codex-linux-dp-unset-20261029",
-        "expiresUtc": "2026-10-29T03:59:14.1269548\u002B00:00",
-        "scopes": [
-          "src/RPF.WindowsBase/DependencyObject.cs",
-          "src/RPF.WindowsBase/DependencyObject.Publications.cs",
-          "tests/RPF.WindowsBase.Tests/DependencyPropertyRecoveryPublicationParity",
-          "src/RPF.WindowsBase/DependencyObject.DeferredCurrentValues.cs"
-        ]
-      },
+      "claim": null,
       "lastCheckpoint": {
         "commit": "3228b8fd8ea35544b2876f7a7be6e7152fc9081c",
         "summary": "Clear UnsetValue current proposals before validation and detach framework bindings",
