@@ -298,7 +298,7 @@ public partial class XamlObjectWriter
             }
 
             _ = _pendingCollectionAdds.Remove(instance);
-            if (pending.InitializationFrame is { } frame && !frame.Retrieved)
+            if (pending.InitializationFrame is { } frame && !frame.Retrieved && !HasObjectDependencies(instance))
             {
                 CompletePendingCollectionInitialization(pending, frame);
             }

@@ -17,6 +17,9 @@ public partial class XamlObjectWriter
     /// <summary>Retains the objects that were incomplete when final reparses began.</summary>
     private readonly HashSet<object> _uninitializedAtParseEnd = [with(comparer: ReferenceEqualityComparer.Instance)];
 
+    /// <summary>Counts active fixup callbacks that must return before their targets initialize.</summary>
+    private readonly Dictionary<object, int> _inFlightFixupTargets = [with(comparer: ReferenceEqualityComparer.Instance)];
+
     /// <summary>Gets the scope visible to services after the live root is popped.</summary>
     private WriterNameScope ServiceNameScope => _scopeDepth == 0 ? _externalNameScope : _nameScope;
 
@@ -30,7 +33,8 @@ public partial class XamlObjectWriter
             return false;
         }
 
-        if (_fixups.Exists(fixup => ReferenceEquals(fixup.Target?.Instance, instance)) ||
+        if (_inFlightFixupTargets.ContainsKey(instance) ||
+            _fixups.Exists(fixup => ReferenceEquals(fixup.Target?.Instance, instance)) ||
             _pendingCollectionAdds.ContainsKey(instance))
         {
             return true;
@@ -157,7 +161,7 @@ public partial class XamlObjectWriter
         try
         {
             _ = _deferredObjects.TryGetValue(instance, out var frame);
-            if (frame?.CompletingInitialization == true ||
+            if (_inFlightFixupTargets.ContainsKey(instance) || frame?.CompletingInitialization == true ||
                 _fixups.Exists(fixup => ReferenceEquals(fixup.Target?.Instance, instance)))
             {
                 return false;
@@ -285,32 +289,53 @@ public partial class XamlObjectWriter
             CompleteDirectFixups();
         }
 
-        foreach (var fixup in _fixups.ToArray())
-        {
-            if (!final && !AreFixupNamesInitialized(fixup))
-            {
-                continue;
-            }
-
-            if (final)
-            {
-                PrepareFinalFixup(fixup);
-            }
-
-            var value = fixup.Direct ? fixup.Scope.Resolve(fixup.Names[0]) : fixup.Extension?.ProvideValue(fixup.Provider);
-            AssignResolvedFixup(fixup, value);
-            _ = _fixups.Remove(fixup);
-        }
-
         if (final)
         {
+            foreach (var fixup in _fixups.ToArray())
+            {
+                if (!_fixups.Contains(fixup))
+                {
+                    continue;
+                }
+
+                PrepareFinalFixup(fixup);
+                _ = ResolveAndAssignFixup(fixup, true, false);
+            }
+
             CompleteFinalObjectDependencies();
             return;
         }
 
-        CompleteDeferredObjects();
-        FlushPendingCollectionAdds(false);
-        CompleteDeferredObjects();
+        ResolveAvailableFixupWaves();
+    }
+
+    /// <summary>Propagates newly initialized names until the next wave makes no progress.</summary>
+    private void ResolveAvailableFixupWaves()
+    {
+        bool progressed;
+        do
+        {
+            progressed = false;
+            foreach (var fixup in _fixups.ToArray())
+            {
+                if (!_fixups.Contains(fixup) || !AreFixupNamesInitialized(fixup) || !_fixups.Remove(fixup))
+                {
+                    continue;
+                }
+
+                // Consume before invoking user code, as the native graph does before yielding a token.
+                progressed = true;
+                _ = ResolveAndAssignFixup(fixup, true, false);
+            }
+
+            var deferredCount = _deferredObjects.Count;
+            var pendingCount = _pendingCollectionAdds.Count;
+            CompleteDeferredObjects();
+            FlushPendingCollectionAdds(false);
+            CompleteDeferredObjects();
+            progressed |= _deferredObjects.Count < deferredCount || _pendingCollectionAdds.Count < pendingCount;
+        }
+        while (progressed);
     }
 
     /// <summary>Consumes a final reparse token and disables additional token requests.</summary>
@@ -332,26 +357,18 @@ public partial class XamlObjectWriter
         List<string> unresolved = new();
         foreach (var fixup in _fixups.ToArray())
         {
-            if (!fixup.Direct)
+            if (!fixup.Direct || !_fixups.Contains(fixup))
             {
                 continue;
             }
 
             // Native graph enumeration removes each simple dependency before yielding it.
             _ = _fixups.Remove(fixup);
-            var value = fixup.Scope.Resolve(fixup.Names[0]);
+            var value = ResolveAndAssignFixup(fixup, unresolved.Count == 0, true);
             if (value is null)
             {
                 unresolved.AddRange(fixup.Names);
-                continue;
             }
-
-            if (unresolved.Count != 0)
-            {
-                continue;
-            }
-
-            AssignResolvedFixup(fixup, value);
         }
 
         if (unresolved.Count == 0)
@@ -360,6 +377,61 @@ public partial class XamlObjectWriter
         }
 
         throw WriterError($"Unresolved reference '{string.Join(", ", unresolved)}'.");
+    }
+
+    /// <summary>Keeps a consumed token's target incomplete until its resolution callbacks return.</summary>
+    /// <param name="fixup">The consumed assignment token.</param>
+    /// <param name="assign">Whether earlier unresolved references still permit assignment.</param>
+    /// <param name="retainDependency">Whether final resolution must retain the referenced child edge.</param>
+    /// <returns>The resolved value, or null when a direct reference is missing.</returns>
+    private object ResolveAndAssignFixup(NameFixup fixup, bool assign, bool retainDependency)
+    {
+        var target = fixup.Target?.Instance;
+        if (target is not null)
+        {
+            _ = _inFlightFixupTargets.TryGetValue(target, out var count);
+            _inFlightFixupTargets[target] = count + 1;
+        }
+
+        try
+        {
+            var value = fixup.Direct ? fixup.Scope.Resolve(fixup.Names[0]) : fixup.Extension?.ProvideValue(fixup.Provider);
+            if (assign && (!fixup.Direct || value is not null))
+            {
+                AssignResolvedFixup(fixup, value);
+                if (retainDependency)
+                {
+                    // Final references retain their child edge after the assignment token is consumed.
+                    TrackChildDependency(fixup.Target, value);
+                }
+            }
+
+            return value;
+        }
+        finally
+        {
+            ReleaseFixupTarget(target);
+        }
+    }
+
+    /// <summary>Releases one active callback while preserving nested callbacks for the same target.</summary>
+    /// <param name="target">The identity captured before invoking resolution callbacks.</param>
+    private void ReleaseFixupTarget(object target)
+    {
+        if (target is null)
+        {
+            return;
+        }
+
+        var count = _inFlightFixupTargets[target];
+        if (count == 1)
+        {
+            _ = _inFlightFixupTargets.Remove(target);
+        }
+        else
+        {
+            _inFlightFixupTargets[target] = count - 1;
+        }
     }
 
     /// <summary>Updates a queued slot or applies a resolved ordinary member.</summary>
