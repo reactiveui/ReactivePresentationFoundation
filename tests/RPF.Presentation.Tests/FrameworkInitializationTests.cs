@@ -250,10 +250,10 @@ public sealed class FrameworkInitializationTests
         await Assert.That(element.Source).IsNull();
     }
 
-    /// <summary>Rejects each foreign-owner operation before it can consume the real owner's open batch.</summary>
+    /// <summary>Rejects foreign name and ambient operations while the owner's initialization batch remains open.</summary>
     /// <returns>The asynchronous assertions over owner-captured immutable values.</returns>
     [Test]
-    public async Task ForeignThreadCannotMutateInitializationNamesOrAmbientState()
+    public async Task ForeignThreadCannotAccessNamesOrAmbientState()
     {
         var result = await OnOwnerAsync(() =>
         {
@@ -267,7 +267,6 @@ public sealed class FrameworkInitializationTests
                 var expected = CaptureFailure(element.VerifyAccess)!;
                 foreach (var action in new Action[]
                 {
-                    element.BeginInit, element.EndInit,
                     () => ((IFrameworkInputElement)element).Name = "foreign", () => _ = ((IFrameworkInputElement)element).Name,
                     () => _ = ((IQueryAmbient)element).IsAmbientPropertyAvailable(nameof(FrameworkElement.Resources)),
                 })

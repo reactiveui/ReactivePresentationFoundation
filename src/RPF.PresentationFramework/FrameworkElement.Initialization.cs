@@ -32,7 +32,6 @@ public partial class FrameworkElement : ISupportInitialize, IFrameworkInputEleme
     /// <summary>Begins an explicit batch of element configuration.</summary>
     public virtual void BeginInit()
     {
-        VerifyAccess();
         if (_initializationPending)
         {
             throw new InvalidOperationException("An initialization batch is already open.");
@@ -44,14 +43,20 @@ public partial class FrameworkElement : ISupportInitialize, IFrameworkInputEleme
     /// <summary>Commits the current batch and publishes the first initialization boundary.</summary>
     public virtual void EndInit()
     {
-        VerifyAccess();
         if (!_initializationPending)
         {
             throw new InvalidOperationException("BeginInit must precede EndInit.");
         }
 
         _initializationPending = false;
-        InitializeSubtree(this);
+        if (CheckAccess())
+        {
+            InitializeSubtree(this);
+        }
+        else
+        {
+            CompleteInitialization();
+        }
     }
 
     /// <summary>Attempts independent initialization phases while retaining the original first failure.</summary>
