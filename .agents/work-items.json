@@ -392,6 +392,14 @@
         "nextActions": "Compare WPF column-before-row SetFinalSize ordering with RPF row-before-column resolution under value/style callbacks, exceptions and reentrant track mutation; add tests and address snapshot fencing and layout failure publication. Validate WPF runtime behavior and broader Grid layout constraints. Keep task partial.",
         "recordedUtc": "2026-10-29T12:32:40.1859101\u002B00:00",
         "owner": "codex-linux-grid-offset-20261029"
+      },
+      "xaml-root-connection-parity": {
+        "commit": "b2d60bb120e3bc33932c51ba54171355fea16fd5",
+        "summary": "Connect root components after initialization and base URI assignment, preserving callback order and exception handling.",
+        "tests": "Fedora 45: XamlRootConnectionParityTests net10.0 and net11.0 11 passed each at 3fd86e992; DeferredResourceParityTests net10.0 and net11.0 26 passed each at earlier Fedora checkout. Windows native runtime not tested.",
+        "nextActions": "Validate against native WPF runtime and deferred BAML on Windows; complete remaining native-backed acceptance checks and reconcile xaml-member-error-state.",
+        "recordedUtc": "2026-10-29T12:48:03.7243218\u002B00:00",
+        "owner": "codex-linux-xamlroot-a116cf39bd2b4173b833390b68502405"
       }
     },
     "operations": {
@@ -4153,6 +4161,13 @@
         "command": "claim",
         "baseCommit": "b050e342624cdfc7e1b82c93e18842ad4dafe9ac",
         "validUntilUtc": "2026-10-29T16:46:24.1528476\u002B00:00"
+      },
+      "8036015492fe4038a4ebbe3f00692eda": {
+        "id": "xaml-root-connection-parity",
+        "owner": "codex-linux-xamlroot-a116cf39bd2b4173b833390b68502405",
+        "command": "checkpoint",
+        "baseCommit": "b2d60bb120e3bc33932c51ba54171355fea16fd5",
+        "validUntilUtc": "2026-10-29T16:09:20.0915718\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -6000,6 +6015,14 @@
           "src/RPF.System.Xaml/XamlObjectWriter.Construction.cs",
           "tests/RPF.Presentation.Tests/XamlRootConnectionParityTests.cs"
         ]
+      },
+      "lastCheckpoint": {
+        "commit": "b2d60bb120e3bc33932c51ba54171355fea16fd5",
+        "summary": "Connect root components after initialization and base URI assignment, preserving callback order and exception handling.",
+        "tests": "Fedora 45: XamlRootConnectionParityTests net10.0 and net11.0 11 passed each at 3fd86e992; DeferredResourceParityTests net10.0 and net11.0 26 passed each at earlier Fedora checkout. Windows native runtime not tested.",
+        "nextActions": "Validate against native WPF runtime and deferred BAML on Windows; complete remaining native-backed acceptance checks and reconcile xaml-member-error-state.",
+        "recordedUtc": "2026-10-29T12:48:03.7243218\u002B00:00",
+        "owner": "codex-linux-xamlroot-a116cf39bd2b4173b833390b68502405"
       }
     },
     {
