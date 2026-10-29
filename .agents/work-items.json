@@ -28,14 +28,23 @@
     "relative-source-initialization-parity",
     "deferred-resource-dictionary-parity",
     "deferrable-content-bridge",
+    "xaml-name-scope-completion-clear",
+    "xaml-construction-reentrancy-parity",
+    "xaml-writer-root-context",
+    "xaml-connection-id-parity",
+    "xaml-root-connection-parity",
+    "xaml-member-error-state",
     "xaml-event-root-parity",
     "wpf-deferred-loader-state",
+    "xaml-connection-state",
     "priority-binding-status-parity",
     "keyboard-focused-readonly-parity",
     "xaml-supplied-base-uri-tests",
     "contentelement-enabled-core-phase",
     "enabled-parent-descendant-propagation",
     "deferrable-content-dictionary-integration",
+    "xaml-getobject-declared-type",
+    "xaml-getobject-failed-completion",
     "textblock-content-host-parity",
     "textblock-inline-formatting",
     "queue-history-scan-optimization"
@@ -90,23 +99,6 @@
           "tests/RPF.Presentation.Tests/TextBlockInlineFormattingEmptyRunParityTests"
         ],
         "tokenHash": "0B64A38710F3D9F220FDF304097D81A623D032CD9FDD8ED8A339D1BCA78495E1"
-      },
-      "xaml-name-scope-completion-clear": {
-        "owner": "codex-namescope-completion-ad59f03230164a0baeeb3c932c6bceed",
-        "expiresUtc": "2026-10-30T01:36:12.9551772\u002B00:00",
-        "scopes": [
-          "src/RPF.System.Xaml/XamlObjectWriter.cs",
-          "src/RPF.System.Xaml/XamlObjectWriter.Names.cs",
-          "src/RPF.System.Xaml/XamlObjectWriter.ServiceNames.cs",
-          "src/RPF.System.Xaml/XamlObjectWriter.Services.cs",
-          "src/RPF.System.Xaml/XamlObjectWriter.Completion.cs",
-          "src/RPF.System.Xaml/XamlObjectWriter.Frames.cs",
-          "src/RPF.System.Xaml/XamlObjectWriter.SavedContext.cs",
-          "src/RPF.System.Xaml/XamlObjectWriter.Directives.cs",
-          "src/RPF.System.Xaml/XamlObjectWriter.Nodes.cs",
-          "tests/RPF.Presentation.Tests/XamlNameScopeCompletionParity"
-        ],
-        "tokenHash": "46E551E9C5DB3751DF53ACFCED13F72A86324EB0C0A46F426CF4F1B82257D6B2"
       }
     },
     "completed": {
@@ -5851,6 +5843,13 @@
         "command": "claim",
         "baseCommit": "fb3b912c3076576e03ac0da922fe48090984c600",
         "validUntilUtc": "2026-10-30T01:36:12.9551772\u002B00:00"
+      },
+      "8a132faf440e4f51825e113c974ca3f5": {
+        "id": "xaml-name-scope-completion-clear",
+        "owner": "codex-namescope-completion-ad59f03230164a0baeeb3c932c6bceed",
+        "command": "release",
+        "baseCommit": "31c043336a21d46135d893313f3c4f6f6713920c",
+        "validUntilUtc": "2026-10-30T01:36:12.9551772\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -8515,7 +8514,7 @@
     {
       "id": "xaml-name-scope-completion-clear",
       "priority": 2,
-      "status": "in-progress",
+      "status": "ready",
       "title": "Match XAML name-scope completion across writer Clear",
       "source": "WPF retains completion subscribers and captures their name-scope dictionary references; each completion supplies a completed resolver for the captured scopes.",
       "dependsOn": [],
@@ -8536,22 +8535,7 @@
         "Verify C# TUnit cases for retained and mutated scopes, resolver methods, enumeration, subscriptions, failure and disposal behavior, plus related writer and BAML regressions on Fedora net10.0 and net11.0."
       ],
       "nextActions": "Claim before edits; compare ObjectWriterContext subscriber stack snapshots and StackWalkNameResolver with RPF, retain scope identities rather than copying name values, and distinguish external shared scope. Preserve the construction reentrancy and root-cache handoffs. Record nested per-frame scopes, name-fixup graph, native Windows WPF execution and Native AOT as unverified unless actually covered.",
-      "claim": {
-        "owner": "codex-namescope-completion-ad59f03230164a0baeeb3c932c6bceed",
-        "expiresUtc": "2026-10-30T01:36:12.9551772\u002B00:00",
-        "scopes": [
-          "src/RPF.System.Xaml/XamlObjectWriter.cs",
-          "src/RPF.System.Xaml/XamlObjectWriter.Names.cs",
-          "src/RPF.System.Xaml/XamlObjectWriter.ServiceNames.cs",
-          "src/RPF.System.Xaml/XamlObjectWriter.Services.cs",
-          "src/RPF.System.Xaml/XamlObjectWriter.Completion.cs",
-          "src/RPF.System.Xaml/XamlObjectWriter.Frames.cs",
-          "src/RPF.System.Xaml/XamlObjectWriter.SavedContext.cs",
-          "src/RPF.System.Xaml/XamlObjectWriter.Directives.cs",
-          "src/RPF.System.Xaml/XamlObjectWriter.Nodes.cs",
-          "tests/RPF.Presentation.Tests/XamlNameScopeCompletionParity"
-        ]
-      }
+      "claim": null
     },
     {
       "id": "xaml-construction-reentrancy-parity",
