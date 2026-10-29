@@ -196,12 +196,12 @@
     },
     "checkpoints": {
       "github-central-task-locking": {
-        "commit": "373c3f8b7ff953bc6a0c685ec68e34fd38436a20",
-        "summary": "Enable parallel claimed work after user-confirmed reconciliation and clarify prepared queue blob identity",
-        "tests": "Documentation-only: git diff --check passed; inspected AgentWorkRemote.cs setting publication.sha to snapshot.Blob; verified the prepared claim old blob equals expectedCommit queue blob and differs from hash of exact publication.content. No source or test code changed.",
-        "nextActions": "Continue durable recovery for checkpoints absent from authority history when source branch is unavailable, preserving provenance and prior checkpoint 0ccfd91d37b00471d3f817b780e385668b62e977 evidence; verify cross-clone contention and recovery behavior. Continue independent WPF parity work in disjoint claims.",
-        "recordedUtc": "2026-10-29T07:25:03.5970189\u002B00:00",
-        "owner": "codex-linux-instructions-20261029"
+        "commit": "5d7f5b9df83312ef16c786fbf3e8b967fb1766a7",
+        "summary": "Use four-hour task leases without routine heartbeat and simplify task handoff instructions",
+        "tests": "Linux Release net10.0 RPF.Sdk.Tests build: zero warnings and errors; AgentWorkTests filter: 79 passed when test application placed within checkout. Three new deterministic tests cover 4h boundary, optional renewal and pre-existing shorter expiry; dotnet run --no-cache tools/AgentWork.cs -- list passed. Initial outside-checkout run had two fixture-root lookup failures; TUnit MCP unavailable, direct MTP used.",
+        "nextActions": "Continue durable recovery for checkpoints absent from authority history when source branch is unavailable, preserving provenance and prior checkpoint 0ccfd91d37b00471d3f817b780e385668b62e977 evidence; verify cross-clone contention and recovery behavior. Continue independent WPF parity work in disjoint claims. Additional follow-up after 5d7f5b9d: clients must pull and rebuild the queue CLI before relying on four-hour leases; existing claims retain published expiry, and older clients can shorten renewals. Continue prior queue recovery and WPF parity actions.",
+        "recordedUtc": "2026-10-29T09:42:40.5239919\u002B00:00",
+        "owner": "codex-linux-four-hour-lease-20261029"
       },
       "textblock-inline-formatting": {
         "commit": "1f6edcab70739a61f400af266a899a705c0e2354",
@@ -3475,6 +3475,13 @@
         "command": "claim",
         "baseCommit": "5ee4116f06e4447efbbf0b8f02853fe7e6e8ab84",
         "validUntilUtc": "2026-10-29T10:10:43.1654472\u002B00:00"
+      },
+      "a66112c37fb84006ac37bda173fae18b": {
+        "id": "github-central-task-locking",
+        "owner": "codex-linux-four-hour-lease-20261029",
+        "command": "checkpoint",
+        "baseCommit": "5d7f5b9df83312ef16c786fbf3e8b967fb1766a7",
+        "validUntilUtc": "2026-10-29T10:05:51.6073323\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -3613,12 +3620,12 @@
         ]
       },
       "lastCheckpoint": {
-        "commit": "373c3f8b7ff953bc6a0c685ec68e34fd38436a20",
-        "summary": "Enable parallel claimed work after user-confirmed reconciliation and clarify prepared queue blob identity",
-        "tests": "Documentation-only: git diff --check passed; inspected AgentWorkRemote.cs setting publication.sha to snapshot.Blob; verified the prepared claim old blob equals expectedCommit queue blob and differs from hash of exact publication.content. No source or test code changed.",
-        "nextActions": "Continue durable recovery for checkpoints absent from authority history when source branch is unavailable, preserving provenance and prior checkpoint 0ccfd91d37b00471d3f817b780e385668b62e977 evidence; verify cross-clone contention and recovery behavior. Continue independent WPF parity work in disjoint claims.",
-        "recordedUtc": "2026-10-29T07:25:03.5970189\u002B00:00",
-        "owner": "codex-linux-instructions-20261029"
+        "commit": "5d7f5b9df83312ef16c786fbf3e8b967fb1766a7",
+        "summary": "Use four-hour task leases without routine heartbeat and simplify task handoff instructions",
+        "tests": "Linux Release net10.0 RPF.Sdk.Tests build: zero warnings and errors; AgentWorkTests filter: 79 passed when test application placed within checkout. Three new deterministic tests cover 4h boundary, optional renewal and pre-existing shorter expiry; dotnet run --no-cache tools/AgentWork.cs -- list passed. Initial outside-checkout run had two fixture-root lookup failures; TUnit MCP unavailable, direct MTP used.",
+        "nextActions": "Continue durable recovery for checkpoints absent from authority history when source branch is unavailable, preserving provenance and prior checkpoint 0ccfd91d37b00471d3f817b780e385668b62e977 evidence; verify cross-clone contention and recovery behavior. Continue independent WPF parity work in disjoint claims. Additional follow-up after 5d7f5b9d: clients must pull and rebuild the queue CLI before relying on four-hour leases; existing claims retain published expiry, and older clients can shorten renewals. Continue prior queue recovery and WPF parity actions.",
+        "recordedUtc": "2026-10-29T09:42:40.5239919\u002B00:00",
+        "owner": "codex-linux-four-hour-lease-20261029"
       }
     },
     {
