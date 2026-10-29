@@ -270,7 +270,6 @@ public sealed class FrameworkInitializationTests
                     element.BeginInit, element.EndInit, () => _ = element.IsInitialized,
                     () => ((IFrameworkInputElement)element).Name = "foreign", () => _ = ((IFrameworkInputElement)element).Name,
                     () => _ = ((IQueryAmbient)element).IsAmbientPropertyAvailable(nameof(FrameworkElement.Resources)),
-                    () => element.Initialized += IgnoreInitialized,
                 })
                 {
                     var error = CaptureFailure(action);
@@ -380,14 +379,6 @@ public sealed class FrameworkInitializationTests
         {
             return exception;
         }
-    }
-
-    /// <summary>Receives no callbacks and exists only for a rejected foreign subscription.</summary>
-    /// <param name="sender">The initialization owner.</param>
-    /// <param name="e">The actual initialization data.</param>
-    private static void IgnoreInitialized(object? sender, EventArgs e)
-    {
-        // This callback must remain inert; the foreign subscription is rejected before it can be invoked.
     }
 
     /// <summary>Runs actual element operations on a distinct owner and retires only that dispatcher's state.</summary>

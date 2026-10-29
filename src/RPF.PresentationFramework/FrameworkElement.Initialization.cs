@@ -12,7 +12,7 @@ public partial class FrameworkElement : ISupportInitialize, IFrameworkInputEleme
     /// <summary>Stores whether the first initialization boundary was committed.</summary>
     private bool _isInitialized;
 
-    /// <summary>Stores owner-thread initialized callbacks.</summary>
+    /// <summary>Stores initialized callbacks.</summary>
     private EventHandler? _initializedHandlers;
 
     /// <summary>Occurs once when the first initialization boundary is committed.</summary>
@@ -21,17 +21,8 @@ public partial class FrameworkElement : ISupportInitialize, IFrameworkInputEleme
     public event EventHandler Initialized
 #nullable restore annotations
     {
-        add
-        {
-            VerifyAccess();
-            _initializedHandlers += value;
-        }
-
-        remove
-        {
-            VerifyAccess();
-            _initializedHandlers -= value;
-        }
+        add => AddFrameworkEventHandler(ref _initializedHandlers, value);
+        remove => RemoveFrameworkEventHandler(ref _initializedHandlers, value);
     }
 
     /// <summary>Gets whether the first initialization boundary was committed.</summary>

@@ -29,6 +29,9 @@ public partial class UIElement
     /// <summary>Retains the immutable invocation snapshot for focusability observers.</summary>
     private DependencyPropertyChangedEventHandler? _focusableChangedHandlers;
 
+    /// <summary>Counts occupied framework event keys in the shared event store.</summary>
+    private int _frameworkEventHandlerKeyCount;
+
     /// <summary>Tracks the lazy shared event store, including an allocation followed by a rejected null add.</summary>
     private bool _eventHandlersStoreExists;
 
@@ -95,6 +98,48 @@ public partial class UIElement
 
         _isVisibleCache = visible;
         SetValue(IsVisiblePropertyKey, visible);
+    }
+
+    /// <summary>Adds a framework event handler to the shared event store.</summary>
+    /// <typeparam name="TDelegate">The event delegate type.</typeparam>
+    /// <param name="storage">The event key's current delegate.</param>
+    /// <param name="handler">The handler to append.</param>
+    internal void AddFrameworkEventHandler<TDelegate>(ref TDelegate? storage, TDelegate handler)
+        where TDelegate : Delegate
+    {
+        _eventHandlersStoreExists = true;
+        ArgumentNullException.ThrowIfNull(handler);
+        var wasEmpty = storage is null;
+        storage = (TDelegate)Delegate.Combine(storage, handler)!;
+        if (!wasEmpty)
+        {
+            return;
+        }
+
+        _frameworkEventHandlerKeyCount++;
+    }
+
+    /// <summary>Removes a framework event handler without reclaiming the shared store.</summary>
+    /// <typeparam name="TDelegate">The event delegate type.</typeparam>
+    /// <param name="storage">The event key's current delegate.</param>
+    /// <param name="handler">The handler sequence to remove.</param>
+    internal void RemoveFrameworkEventHandler<TDelegate>(ref TDelegate? storage, TDelegate handler)
+        where TDelegate : Delegate
+    {
+        if (!_eventHandlersStoreExists)
+        {
+            return;
+        }
+
+        ArgumentNullException.ThrowIfNull(handler);
+        var wasOccupied = storage is not null;
+        storage = (TDelegate?)Delegate.Remove(storage, handler);
+        if (!wasOccupied || storage is not null)
+        {
+            return;
+        }
+
+        _frameworkEventHandlerKeyCount--;
     }
 
     /// <summary>Notifies observers before invalidating effective visibility on descendants.</summary>
@@ -166,7 +211,7 @@ public partial class UIElement
     /// <summary>Reclaims shared storage once both private and routed event registrations are empty.</summary>
     private void ReclaimEventHandlersStore()
     {
-        if (_isVisibleChangedHandlers is not null || _focusableChangedHandlers is not null || _handlers.Count != 0)
+        if (_isVisibleChangedHandlers is not null || _focusableChangedHandlers is not null || _frameworkEventHandlerKeyCount != 0 || _handlers.Count != 0)
         {
             return;
         }
