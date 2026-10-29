@@ -8520,6 +8520,7 @@
       "dependsOn": [],
       "scopes": [
         "src/RPF.System.Xaml/XamlObjectWriter.cs",
+        "src/RPF.System.Xaml/XamlObjectWriter.Hooks.cs",
         "src/RPF.System.Xaml/XamlObjectWriter.Names.cs",
         "src/RPF.System.Xaml/XamlObjectWriter.ServiceNames.cs",
         "src/RPF.System.Xaml/XamlObjectWriter.Services.cs",
