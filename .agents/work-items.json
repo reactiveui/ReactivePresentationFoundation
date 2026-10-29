@@ -700,12 +700,12 @@
         "owner": "codex-linux-deferred-loader-71799429af1845a6a987d9bd0638c4ae"
       },
       "deferrable-content-dictionary-integration": {
-        "commit": "02179548c243555405f26bf80ac37541cce4ad6c",
-        "summary": "Connected a finite compiled BAML cohort to ResourceDictionary.DeferrableContent and IUriContext with lazy writer-backed values, shared reader lifetime, source and duplicate ordering, retries and safe fallback.",
-        "tests": "Fedora 45 Release net10.0 and net11.0: DeferrableContentBridgeIntegration tests 29 passed, DeferredResourceParityTests 26 passed, contract tests 8 passed and Wpf loader tests 14 passed per framework; zero failed or skipped. MTP scoped BAML coverage 86.53 percent lines and 51.50 percent branches. Native Windows and Native AOT not run.",
-        "nextActions": "Implement nested objects, key-element nodes, static resources and ambient context; reproduce non-invalidating implicit-style and template owner metadata notifications, preflight ordering and complete stream/error/line semantics; verify broader WPF and Native AOT cohorts.",
-        "recordedUtc": "2026-10-29T17:07:08.5434537\u002B00:00",
-        "owner": "codex-linux-deferred-consumer-ffbe12728e0a4164b49dab6bc1b99eed"
+        "commit": "b7598cebbc55e21a008a66de6fd0a2604e6831a2",
+        "summary": "Extended bounded deferred BAML replay to nested explicit complex properties with per-object owner frames and element flags zero and one; SDK-compiled fixtures cover sharing and supplied factories.",
+        "tests": "Fedora 45 Release net10.0 and net11.0: DeferrableContentBridgeIntegration cohort 36 passed and DeferredResourceParityTests 26 passed per framework; zero failures or skips. Focused new SDK fixture cohort 7 passed on net10. MTP inspected net10 scoped coverage. Native Windows and Native AOT not run.",
+        "nextActions": "Implement retrieved-object flags two and three and read-only or collection properties: existing legacy fallback ignores GetObject flags. Add key-element, static-resource and ambient support; reproduce implicit-style and template owner notifications, native error and stream semantics; verify broader WPF and Native AOT cohorts.",
+        "recordedUtc": "2026-10-29T17:24:04.2341660\u002B00:00",
+        "owner": "codex-nested-baml-821399f517064ef9a4e8b81805127e17"
       },
       "textblock-content-host-parity": {
         "commit": "53ceaf4c812de4a941741257b62002f94a0152fa",
@@ -5595,6 +5595,13 @@
         "command": "claim",
         "baseCommit": "9d50b0e022403a19677058e62a4f9cc3e2b0febe",
         "validUntilUtc": "2026-10-29T21:20:29.0780415\u002B00:00"
+      },
+      "5c4023f8f6e04108b5658a05f4d833fe": {
+        "id": "deferrable-content-dictionary-integration",
+        "owner": "codex-nested-baml-821399f517064ef9a4e8b81805127e17",
+        "command": "checkpoint",
+        "baseCommit": "b7598cebbc55e21a008a66de6fd0a2604e6831a2",
+        "validUntilUtc": "2026-10-29T21:09:50.9050352\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -8796,12 +8803,12 @@
         ]
       },
       "lastCheckpoint": {
-        "commit": "02179548c243555405f26bf80ac37541cce4ad6c",
-        "summary": "Connected a finite compiled BAML cohort to ResourceDictionary.DeferrableContent and IUriContext with lazy writer-backed values, shared reader lifetime, source and duplicate ordering, retries and safe fallback.",
-        "tests": "Fedora 45 Release net10.0 and net11.0: DeferrableContentBridgeIntegration tests 29 passed, DeferredResourceParityTests 26 passed, contract tests 8 passed and Wpf loader tests 14 passed per framework; zero failed or skipped. MTP scoped BAML coverage 86.53 percent lines and 51.50 percent branches. Native Windows and Native AOT not run.",
-        "nextActions": "Implement nested objects, key-element nodes, static resources and ambient context; reproduce non-invalidating implicit-style and template owner metadata notifications, preflight ordering and complete stream/error/line semantics; verify broader WPF and Native AOT cohorts.",
-        "recordedUtc": "2026-10-29T17:07:08.5434537\u002B00:00",
-        "owner": "codex-linux-deferred-consumer-ffbe12728e0a4164b49dab6bc1b99eed"
+        "commit": "b7598cebbc55e21a008a66de6fd0a2604e6831a2",
+        "summary": "Extended bounded deferred BAML replay to nested explicit complex properties with per-object owner frames and element flags zero and one; SDK-compiled fixtures cover sharing and supplied factories.",
+        "tests": "Fedora 45 Release net10.0 and net11.0: DeferrableContentBridgeIntegration cohort 36 passed and DeferredResourceParityTests 26 passed per framework; zero failures or skips. Focused new SDK fixture cohort 7 passed on net10. MTP inspected net10 scoped coverage. Native Windows and Native AOT not run.",
+        "nextActions": "Implement retrieved-object flags two and three and read-only or collection properties: existing legacy fallback ignores GetObject flags. Add key-element, static-resource and ambient support; reproduce implicit-style and template owner notifications, native error and stream semantics; verify broader WPF and Native AOT cohorts.",
+        "recordedUtc": "2026-10-29T17:24:04.2341660\u002B00:00",
+        "owner": "codex-nested-baml-821399f517064ef9a4e8b81805127e17"
       }
     },
     {
