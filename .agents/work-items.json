@@ -1,9 +1,7 @@
 {
   "version": 1,
   "nextReady": [
-    "github-central-task-locking",
-    "freezable-frozen-current-binding",
-    "dependency-property-recovery-publication"
+    "github-central-task-locking"
   ],
   "coordination": {
     "version": 1,
@@ -85,6 +83,26 @@
           "tests/RPF.Presentation.Tests/BindingPathParameterTests.Reentry.cs"
         ],
         "tokenHash": "5DBA9FA6D980D707B79E607A03FDAA6B4C70A1B113378743A75505D4A2ED26BB"
+      },
+      "freezable-frozen-current-binding": {
+        "owner": "codex-freezable-cursor-20261029",
+        "expiresUtc": "2026-10-29T04:51:25.2217901\u002B00:00",
+        "scopes": [
+          "src/RPF.WindowsBase/Freezable.cs",
+          "src/RPF.WindowsBase/Freezable.GraphOperations.cs",
+          "src/RPF.WindowsBase/Freezable.DefaultValues.cs",
+          "tests/RPF.WindowsBase.Tests/FreezableFrozenCurrentBindingParity",
+          "tests/RPF.WindowsBase.Tests/FreezableTests.cs",
+          "docs/freezable.md",
+          "src/RPF.WindowsBase/DependencyObject.CloneValues.cs",
+          "src/RPF.WindowsBase/DependencyObject.LocalExpressions.cs",
+          "src/RPF.WindowsBase/DependencyObject.EffectiveEntries.cs",
+          "src/RPF.WindowsBase/DependencyObject.CurrentValues.cs",
+          "src/RPF.WindowsBase/DependencyObject.DeferredCurrentValues.cs",
+          "src/RPF.WindowsBase/DependencyObject.AcceptedStorage.cs",
+          "src/RPF.WindowsBase/DependencyObject.cs"
+        ],
+        "tokenHash": "482FA5083BB2F98C8E4FA47E3ABAB385ABE71C7F0DF025FED0AB9AA11CEBF8BC"
       }
     },
     "completed": {
@@ -1632,6 +1650,13 @@
         "command": "renew",
         "baseCommit": "a9950a3d109450ca12877e5bb8b10efb5209ae78",
         "validUntilUtc": "2026-10-29T04:29:13.2155709\u002B00:00"
+      },
+      "aa079d2d8051407893bb63c199b45a1c": {
+        "id": "freezable-frozen-current-binding",
+        "owner": "codex-freezable-cursor-20261029",
+        "command": "claim",
+        "baseCommit": "c4289208920e307734f72004bede2ae477995866",
+        "validUntilUtc": "2026-10-29T04:51:25.2217901\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -2776,7 +2801,7 @@
     {
       "id": "freezable-frozen-current-binding",
       "priority": 1,
-      "status": "ready",
+      "status": "in-progress",
       "title": "Match WPF frozen-copy behavior with bound current values",
       "source": "Partition of textblock-inline-formatting historical checkpoint 1f6edcab70739a61f400af266a899a705c0e2354; preserve its nextActions and prior evidence.",
       "dependsOn": [],
@@ -2799,7 +2824,25 @@
         "Characterize and match native WPF GetAsFrozen after OneWay binding and current values, including exceptions and retained source state.",
         "Verify scoped TUnit tests locally on Windows and Linux and record exact evidence; identify remaining parity gaps."
       ],
-      "claim": null,
+      "claim": {
+        "owner": "codex-freezable-cursor-20261029",
+        "expiresUtc": "2026-10-29T04:51:25.2217901\u002B00:00",
+        "scopes": [
+          "src/RPF.WindowsBase/Freezable.cs",
+          "src/RPF.WindowsBase/Freezable.GraphOperations.cs",
+          "src/RPF.WindowsBase/Freezable.DefaultValues.cs",
+          "tests/RPF.WindowsBase.Tests/FreezableFrozenCurrentBindingParity",
+          "tests/RPF.WindowsBase.Tests/FreezableTests.cs",
+          "docs/freezable.md",
+          "src/RPF.WindowsBase/DependencyObject.CloneValues.cs",
+          "src/RPF.WindowsBase/DependencyObject.LocalExpressions.cs",
+          "src/RPF.WindowsBase/DependencyObject.EffectiveEntries.cs",
+          "src/RPF.WindowsBase/DependencyObject.CurrentValues.cs",
+          "src/RPF.WindowsBase/DependencyObject.DeferredCurrentValues.cs",
+          "src/RPF.WindowsBase/DependencyObject.AcceptedStorage.cs",
+          "src/RPF.WindowsBase/DependencyObject.cs"
+        ]
+      },
       "lastCheckpoint": {
         "commit": "3d79fb21cfcac389add46f711facf40bbd148081",
         "summary": "Cover equal and null binding current values and repeated-copy failure recovery",
