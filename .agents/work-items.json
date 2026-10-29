@@ -104,6 +104,14 @@
           "tests/RPF.Presentation.Tests/XamlGetObjectDeclaredTypeParity"
         ],
         "tokenHash": "9502290EF5A779670C110CCE6321F38EEFC40394075CDE0DF3FB44B79A76D99C"
+      },
+      "xaml-getobject-failed-completion": {
+        "owner": "codex-getobject-completion-8bc7788fd0a74057bb42940eaaee8747",
+        "expiresUtc": "2026-10-29T22:15:42.6758920\u002B00:00",
+        "scopes": [
+          "src/RPF.System.Xaml/XamlObjectWriter.Completion.cs"
+        ],
+        "tokenHash": "E10509EA58EF271C26FA7C0B738CD1C6289CE7A018C74BF5C7E157F990CE0E60"
       }
     },
     "completed": {
@@ -5692,6 +5700,13 @@
         "command": "claim",
         "baseCommit": "8293ded0862b61e41d95b7445f7231ba3badee7c",
         "validUntilUtc": "2026-10-29T22:14:04.6625779\u002B00:00"
+      },
+      "db0830bda75d439290667a2317c7abb9": {
+        "id": "xaml-getobject-failed-completion",
+        "owner": "codex-getobject-completion-8bc7788fd0a74057bb42940eaaee8747",
+        "command": "claim",
+        "baseCommit": "98aee8b8817a962c3b5445e5297c2eeb4d39dee7",
+        "validUntilUtc": "2026-10-29T22:15:42.6758920\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -8970,7 +8985,7 @@
     {
       "id": "xaml-getobject-failed-completion",
       "priority": 2,
-      "status": "ready",
+      "status": "in-progress",
       "title": "Match completion of failed GetObject frames",
       "source": "Native XamlObjectWriter enters the retrieved frame before invoking the getter and treats its completion separately after failure.",
       "dependsOn": [],
@@ -8982,7 +8997,13 @@
         "Verify the coordinated GetObject failure recovery and existing writer tests on Fedora net10.0 and net11.0."
       ],
       "nextActions": "Claim before edits and coordinate with xaml-getobject-declared-type owner.",
-      "claim": null
+      "claim": {
+        "owner": "codex-getobject-completion-8bc7788fd0a74057bb42940eaaee8747",
+        "expiresUtc": "2026-10-29T22:15:42.6758920\u002B00:00",
+        "scopes": [
+          "src/RPF.System.Xaml/XamlObjectWriter.Completion.cs"
+        ]
+      }
     }
   ]
 }
