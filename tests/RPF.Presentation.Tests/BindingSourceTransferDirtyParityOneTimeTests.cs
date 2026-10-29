@@ -23,6 +23,9 @@ public sealed class BindingSourceTransferDirtyParityOneTimeTests
     /// <summary>The initial assignment and getter each emit a notification.</summary>
     private const int GetterNotificationCount = 2;
 
+    /// <summary>The first collection item value.</summary>
+    private const string FirstItemValue = "item-one";
+
     /// <summary>The second collection item value.</summary>
     private const string SecondItemValue = "item-two";
 
@@ -165,7 +168,7 @@ public sealed class BindingSourceTransferDirtyParityOneTimeTests
     {
         var result = await OnTargetThread(static () =>
         {
-            var items = new ObservableCollection<NestedLeaf> { new("item-one"), new("item-two") };
+            var items = new ObservableCollection<NestedLeaf> { new(FirstItemValue), new(SecondItemValue) };
             var view = CollectionViewSource.GetDefaultView(items);
             var target = new TextBlock();
             _ = BindingOperations.SetBinding(target, TextBlock.TextProperty, new Binding(nameof(NestedLeaf.Value)) { Source = view, Mode = BindingMode.OneTime });
@@ -176,10 +179,40 @@ public sealed class BindingSourceTransferDirtyParityOneTimeTests
             return (initial, moved, target.Text, current: ((NestedLeaf)view.CurrentItem!).Value);
         });
 
-        await Assert.That(result.initial).IsEqualTo("item-one");
+        await Assert.That(result.initial).IsEqualTo(FirstItemValue);
         await Assert.That(result.moved).IsTrue();
         await Assert.That(result.Text).IsEqualTo(SecondItemValue);
         await Assert.That(result.current).IsEqualTo(SecondItemValue);
+    }
+
+    /// <summary>Currency movement refreshes a snapshot even when the current item does not notify.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task CollectionViewCurrencyMovementRefreshesPlainCurrentItem()
+    {
+        var result = await OnTargetThread(static () =>
+        {
+            var items = new ObservableCollection<PlainLeaf> { new(FirstItemValue), new(SecondItemValue) };
+            var view = CollectionViewSource.GetDefaultView(items);
+            var converter = new CountingConverter();
+            var target = new TextBlock();
+            _ = BindingOperations.SetBinding(target, TextBlock.TextProperty, new Binding(nameof(PlainLeaf.Value))
+            {
+                Source = view,
+                Mode = BindingMode.OneTime,
+                Converter = converter,
+            });
+            Settle();
+            var initial = target.Text;
+            var moved = view.MoveCurrentToPosition(1);
+            Settle();
+            return (initial, moved, target.Text, converter.Calls);
+        });
+
+        await Assert.That(result.initial).IsEqualTo("item-one|converted");
+        await Assert.That(result.moved).IsTrue();
+        await Assert.That(result.Text).IsEqualTo("item-two|converted");
+        await Assert.That(result.Calls).IsEqualTo(ExplicitRefreshCount);
     }
 
     /// <summary>Completes deferred native binding setup; RPF setup is synchronous.</summary>
@@ -294,6 +327,14 @@ public sealed class BindingSourceTransferDirtyParityOneTimeTests
 
         /// <inheritdoc />
         public object? ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) => value;
+    }
+
+    /// <summary>A plain source item without change notification.</summary>
+    /// <param name="value">The item value.</param>
+    private sealed class PlainLeaf(string value)
+    {
+        /// <summary>Gets the item value.</summary>
+        public string Value { get; } = value;
     }
 
     /// <summary>A notifying nested path root.</summary>
