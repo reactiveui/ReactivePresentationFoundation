@@ -345,9 +345,9 @@ public partial class DependencyObject : DispatcherObject
             return false;
         }
 
-        return _localValues is not CurrentValueStorage storage ||
-            !storage.AcceptedEntries.TryGetValue(property, out var entry) ||
-            (!entry.HasCurrent && entry.RawExpression is null);
+        return ReadProjectedLocalExpression(property) is null &&
+            (_localValues is not CurrentValueStorage storage ||
+             !storage.AcceptedEntries.TryGetValue(property, out var entry) || !entry.HasCurrent);
     }
 
     /// <summary>Reads an owned expression identity without evaluating its producer.</summary>

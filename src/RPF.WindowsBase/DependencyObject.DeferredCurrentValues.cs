@@ -192,6 +192,7 @@ public partial class DependencyObject
         object? observerPrevious,
         bool publishEqualValues = false)
     {
+        AcceptPhysicalPublicationSource(property, request);
         using var phase = BeginValuePublication(property);
         phase.PublishedReference = eventValue as DeferredPropertyValue;
         var publication = new ValuePublication(CurrentValue: request, Phase: phase);
@@ -229,6 +230,26 @@ public partial class DependencyObject
         }
 
         failure?.Throw();
+    }
+
+    /// <summary>Replaces superseded current input ownership only when an actual physical mutation is published.</summary>
+    /// <param name="property">The physically changed property.</param>
+    /// <param name="request">The freshly accepted physical projection.</param>
+    private void AcceptPhysicalPublicationSource(DependencyProperty property, CurrentValueRequest request)
+    {
+        if (IsSealed || !ReferenceEquals(ReadCurrentValueModifier(property), request) ||
+            _localValues is not CurrentValueStorage storage || !storage.AcceptedEntries.TryGetValue(property, out var entry))
+        {
+            return;
+        }
+
+        storage.AcceptedEntries[property] = entry with
+        {
+            Sequence = request.Sequence,
+            Current = null,
+            HasCurrent = false,
+            RawExpression = ReadProjectedLocalExpression(property),
+        };
     }
 
     /// <summary>Delivers typed values only to actual matching observers.</summary>
