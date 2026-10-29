@@ -2,6 +2,7 @@
   "version": 1,
   "nextReady": [
     "inputbinding-collection-lifecycle-parity",
+    "exception-routed-event-args-api-parity",
     "item-container-template-parity",
     "xaml-set-callbase-invoker-parity",
     "setterbase-contract-parity",
@@ -131,15 +132,6 @@
           "tests/RPF.Presentation.Tests/ThicknessConverterParity"
         ],
         "tokenHash": "04DFAB196B7C05DEDA660C40C52F9A3785F85CA1203FFAAF76C3B36DACEB4620"
-      },
-      "exception-routed-event-args-api-parity": {
-        "owner": "codex-linux-exception-event-args-20261029",
-        "expiresUtc": "2026-10-29T19:58:53.4425045\u002B00:00",
-        "scopes": [
-          "src/RPF.PresentationFramework/ExceptionRoutedEventArgs.cs",
-          "tests/RPF.Presentation.Tests/ExceptionRoutedEventArgsParity"
-        ],
-        "tokenHash": "128A98EE206914DA64D523CA8EA8856BA11721414AC1F3AC0F231539E0B6DDB7"
       }
     },
     "completed": {
@@ -5407,6 +5399,13 @@
         "command": "checkpoint",
         "baseCommit": "99e45ad75bc0a037e1818b8f24dc7dc24acec359",
         "validUntilUtc": "2026-10-29T19:58:53.4425045\u002B00:00"
+      },
+      "23019ae7d0d84912b17b1fc115a36e41": {
+        "id": "exception-routed-event-args-api-parity",
+        "owner": "codex-linux-exception-event-args-20261029",
+        "command": "release",
+        "baseCommit": "3b18ba3e653b92a3cb82a9673b7ea0bfa147df77",
+        "validUntilUtc": "2026-10-29T19:58:53.4425045\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -5498,7 +5497,7 @@
     {
       "id": "exception-routed-event-args-api-parity",
       "priority": 1,
-      "status": "in-progress",
+      "status": "ready",
       "title": "Match WPF ExceptionRoutedEventArgs API metadata",
       "source": "WPF reference metadata uses an oblivious exception getter without compiler-generated accessor attributes; RPF exposes annotated auto-property metadata.",
       "dependsOn": [],
@@ -5511,14 +5510,7 @@
         "Add focused C# tests for public metadata and payload identity; run Linux tests."
       ],
       "nextActions": "Claim before editing; verify pinned WPF reference metadata and preserve exception identity.",
-      "claim": {
-        "owner": "codex-linux-exception-event-args-20261029",
-        "expiresUtc": "2026-10-29T19:58:53.4425045\u002B00:00",
-        "scopes": [
-          "src/RPF.PresentationFramework/ExceptionRoutedEventArgs.cs",
-          "tests/RPF.Presentation.Tests/ExceptionRoutedEventArgsParity"
-        ]
-      },
+      "claim": null,
       "lastCheckpoint": {
         "commit": "99e45ad75bc0a037e1818b8f24dc7dc24acec359",
         "summary": "Match WPF exception routed event getter metadata",
