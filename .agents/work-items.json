@@ -4441,6 +4441,24 @@
   },
   "items": [
     {
+      "id": "validationrule-bindinggroup-forwarding-parity",
+      "priority": 2,
+      "status": "ready",
+      "title": "Match WPF ValidationRule BindingGroup forwarding",
+      "source": "WPF ValidationRule always passes the BindingGroup to the two-argument Validate overload independent of validation step; RPF incorrectly passes the proposed value for early steps, and its Validate reference parameters carry nullable annotations absent in WPF.",
+      "dependsOn": [],
+      "scopes": [
+        "src/RPF.PresentationFramework/Controls/ValidationRule.cs",
+        "tests/RPF.Presentation.Tests/ValidationRuleBindingGroupParity"
+      ],
+      "acceptanceCriteria": [
+        "Match WPF BindingGroup and BindingExpressionBase overload forwarding and public nullable metadata for all Validate overloads.",
+        "Add C# direct and real BindingGroup validation tests covering stages, nulls, exceptions and metadata; run relevant Linux tests."
+      ],
+      "nextActions": "Claim before edits; compare WPF ValidationRule implementation and reference metadata, then test dispatch in actual group validation.",
+      "claim": null
+    },
+    {
       "id": "dispatcher-legacy-begininvoke-parity",
       "priority": 1,
       "status": "in-progress",
