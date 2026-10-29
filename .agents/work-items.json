@@ -1,6 +1,7 @@
 {
   "version": 1,
   "nextReady": [
+    "platform-hittest-capture-parity",
     "github-central-task-locking",
     "binding-expression-status-api",
     "binding-source-transfer-dirty-phases",
@@ -3718,6 +3719,24 @@
     ]
   },
   "items": [
+    {
+      "id": "platform-hittest-capture-parity",
+      "priority": 1,
+      "status": "ready",
+      "title": "Reevaluate captured pointer hit-test visibility",
+      "source": "WPF MouseDevice schedules input-priority capture reevaluation on IsHitTestVisibleChanged and rereads current eligibility.",
+      "dependsOn": [],
+      "scopes": [
+        "src/RPF.Platform/WindowInputDispatcher.cs",
+        "tests/RPF.Platform.Tests/HitTestVisibilityCaptureParity"
+      ],
+      "acceptanceCriteria": [
+        "Reevaluate captured pointer eligibility asynchronously at input priority on hit-test visibility changes, preserving restored eligibility and newer gestures.",
+        "Add focused Linux TUnit tests for cancellation, restore-before-pump, capture replacement, handler cleanup and keyboard-focus independence."
+      ],
+      "nextActions": "Compare source-backed WPF timing and preserve existing pointer semantics; stationary pointer hover synchronization and public Mouse capture APIs remain separate work.",
+      "claim": null
+    },
     {
       "id": "skia-hittest-visibility-parity",
       "priority": 1,
