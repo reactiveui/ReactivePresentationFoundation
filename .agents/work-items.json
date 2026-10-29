@@ -1,6 +1,7 @@
 {
   "version": 1,
   "nextReady": [
+    "fce-ambient-query-parity",
     "github-central-task-locking",
     "freezable-frozen-current-binding",
     "framework-language-api-metadata",
@@ -3833,6 +3834,24 @@
     ]
   },
   "items": [
+    {
+      "id": "fce-ambient-query-parity",
+      "priority": 1,
+      "status": "ready",
+      "title": "Match FrameworkContentElement ambient resource queries",
+      "source": "WPF FrameworkContentElement IQueryAmbient checks an existing local resource dictionary without creating one or verifying dispatcher access.",
+      "dependsOn": [],
+      "scopes": [
+        "src/RPF.PresentationFramework/FrameworkContentElement.Initialization.cs",
+        "tests/RPF.Presentation.Tests/FrameworkContentElementAmbientParity"
+      ],
+      "acceptanceCriteria": [
+        "Match WPF ambient query behavior for Resources and other names, including existing local and merged resources and sequential foreign-thread reads.",
+        "Add focused Linux tests for allocation, resource states, name matching and thread access."
+      ],
+      "nextActions": "Compare the retained WPF FrameworkContentElement source and validate the behavior on Linux; native WPF execution remains a separate follow-up.",
+      "claim": null
+    },
     {
       "id": "platform-hittest-capture-parity",
       "priority": 1,
