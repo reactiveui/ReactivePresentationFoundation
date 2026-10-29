@@ -8966,6 +8966,23 @@
         "recordedUtc": "2026-10-29T18:10:16.4061649\u002B00:00",
         "owner": "codex-writer-getobject-e4a3453af93b4660824da655ed71ad4d"
       }
+    },
+    {
+      "id": "xaml-getobject-failed-completion",
+      "priority": 2,
+      "status": "ready",
+      "title": "Match completion of failed GetObject frames",
+      "source": "Native XamlObjectWriter enters the retrieved frame before invoking the getter and treats its completion separately after failure.",
+      "dependsOn": [],
+      "scopes": [
+        "src/RPF.System.Xaml/XamlObjectWriter.Completion.cs"
+      ],
+      "acceptanceCriteria": [
+        "Preserve native retrieved-frame completion after getter failure without constructing or assigning a missing object.",
+        "Verify the coordinated GetObject failure recovery and existing writer tests on Fedora net10.0 and net11.0."
+      ],
+      "nextActions": "Claim before edits and coordinate with xaml-getobject-declared-type owner.",
+      "claim": null
     }
   ]
 }
