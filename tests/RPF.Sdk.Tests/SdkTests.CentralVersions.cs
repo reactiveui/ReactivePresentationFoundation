@@ -67,6 +67,36 @@ public sealed partial class SdkTests
         await Assert.That(result.Output).DoesNotContain("||1.2.3");
     }
 
+    /// <summary>Requires every package produced by the build catalog to use the shared release version.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task RepositoryCentralVersionsCoverEveryPackagedIdentity()
+    {
+        var authority = XDocument.Load(Path.Combine(FindRoot(), CentralPackageFile));
+
+        foreach (var packageId in RPF.BuildTools.PackageProjectMap.PackageIds)
+        {
+            var matchingEntryCount = 0;
+            string? version = null;
+            foreach (var item in authority.Descendants("PackageVersion"))
+            {
+                if (string.Equals(item.Attribute("Include")?.Value, packageId, StringComparison.OrdinalIgnoreCase))
+                {
+                    matchingEntryCount++;
+                    version = item.Attribute(nameof(Version))?.Value;
+                }
+            }
+
+            await Assert.That(matchingEntryCount)
+                .IsEqualTo(1)
+                .Because($"Packaged identity '{packageId}' must have exactly one PackageVersion entry in {CentralPackageFile}; found {matchingEntryCount}.");
+
+            await Assert.That(version)
+                .IsEqualTo("$(RPFPackageVersion)")
+                .Because($"Packaged identity '{packageId}' must use Version=\"$(RPFPackageVersion)\" in {CentralPackageFile}.");
+        }
+    }
+
     /// <summary>Uses central metadata for selected packages and SDK defaults for unlisted packages.</summary>
     /// <param name="backend">The configured backend.</param>
     /// <returns>The asynchronous assertions.</returns>
