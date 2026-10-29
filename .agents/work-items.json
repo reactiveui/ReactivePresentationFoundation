@@ -138,16 +138,6 @@
           "tests/RPF.Sdk.Tests/AgentWorkLegacyHistory"
         ],
         "tokenHash": "F33EF62EC6FC6932FDCEF927D4848DFF2498AACD0700968DD913BE2EC0C16944"
-      },
-      "skia-hittest-visibility-parity": {
-        "owner": "codex-linux-pointer-hittest-20261029",
-        "expiresUtc": "2026-10-29T14:23:20.1498507\u002B00:00",
-        "scopes": [
-          "src/RPF.Wpf.Skia/VisualHitTester.cs",
-          "tests/RPF.Wpf.Skia.Tests/HitTestVisibilityParity",
-          "tests/RPF.Platform.Tests/HitTestVisibilityParity"
-        ],
-        "tokenHash": "645540E1BEA9C519A6CD597AEE3A42A96312F427E5A6CD55A828DFF9325C428A"
       }
     },
     "completed": {
@@ -192,6 +182,13 @@
         "tests": "One Directory.Packages.props remains including ignored paths. Windows and Ubuntu: designer host builds clean; Stylus TUnit 21/21; SDK central TUnit 10/10; three consumer drivers build and stale-feed guard passes. Actual packaged SDK consumer restores builds and runs on both OS. Linux clean pack produced 39 packages at the same central cohort before the final catalog-only additions; final catalog verified on both OS. Seven documentation MSBuild fixture evaluations passed. Historical frozen feeds require regeneration at the shared cohort.",
         "completedUtc": "2026-10-29T10:15:20.3839906\u002B00:00",
         "owner": "codex-cpm-dcfb91bf9b944bd0b478f66acb5b2bff"
+      },
+      "skia-hittest-visibility-parity": {
+        "commit": "36f63cd1959cbf91c814e537d902bc24b9784fa2",
+        "summary": "Skip non-hit-test-visible UIElement subtrees in pointer and wheel hit selection while preserving VisualTreeHelper behavior",
+        "tests": "Linux Release net10.0 builds: zero warnings and errors; focused Skia 4 passed, platform 2 passed. Full Skia 400 passed and 14 failed, same 14 identities on clean pre-change baseline; full platform 105 passed, 12 failed, 5 skipped, same 12 failures and 5 skips on clean pre-change baseline. Stationary-pointer reevaluation and capture changes remain separate follow-ups. No Windows execution under Linux-only instruction; TUnit MCP unavailable, used MTP CLI.",
+        "completedUtc": "2026-10-29T10:32:26.8959180\u002B00:00",
+        "owner": "codex-linux-pointer-hittest-20261029"
       }
     },
     "checkpoints": {
@@ -3666,6 +3663,13 @@
         "command": "claim",
         "baseCommit": "6d8fdb3d179c14d5526562a1d3e5093787b8d298",
         "validUntilUtc": "2026-10-29T14:23:20.1498507\u002B00:00"
+      },
+      "8d44e6db6b324310ae228d39216c5e30": {
+        "id": "skia-hittest-visibility-parity",
+        "owner": "codex-linux-pointer-hittest-20261029",
+        "command": "complete",
+        "baseCommit": "36f63cd1959cbf91c814e537d902bc24b9784fa2",
+        "validUntilUtc": "2026-10-29T14:23:20.1498507\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -3717,7 +3721,7 @@
     {
       "id": "skia-hittest-visibility-parity",
       "priority": 1,
-      "status": "in-progress",
+      "status": "complete",
       "title": "Respect IsHitTestVisible during pointer hit testing",
       "source": "UIElement IsHitTestVisible API and 2D coercion added in 05c19877; WPF input hit testing excludes non-hit-test-visible UIElement subtrees.",
       "dependsOn": [],
@@ -3731,14 +3735,13 @@
         "Add focused Linux TUnit tests for sibling selection, raw visual bridges and existing input behavior."
       ],
       "nextActions": "Implement and test input hit-test filtering; stationary-pointer re-hit testing and UIElement.InputHitTest remain separate follow-ups.",
-      "claim": {
-        "owner": "codex-linux-pointer-hittest-20261029",
-        "expiresUtc": "2026-10-29T14:23:20.1498507\u002B00:00",
-        "scopes": [
-          "src/RPF.Wpf.Skia/VisualHitTester.cs",
-          "tests/RPF.Wpf.Skia.Tests/HitTestVisibilityParity",
-          "tests/RPF.Platform.Tests/HitTestVisibilityParity"
-        ]
+      "claim": null,
+      "completion": {
+        "commit": "36f63cd1959cbf91c814e537d902bc24b9784fa2",
+        "summary": "Skip non-hit-test-visible UIElement subtrees in pointer and wheel hit selection while preserving VisualTreeHelper behavior",
+        "tests": "Linux Release net10.0 builds: zero warnings and errors; focused Skia 4 passed, platform 2 passed. Full Skia 400 passed and 14 failed, same 14 identities on clean pre-change baseline; full platform 105 passed, 12 failed, 5 skipped, same 12 failures and 5 skips on clean pre-change baseline. Stationary-pointer reevaluation and capture changes remain separate follow-ups. No Windows execution under Linux-only instruction; TUnit MCP unavailable, used MTP CLI.",
+        "completedUtc": "2026-10-29T10:32:26.8959180\u002B00:00",
+        "owner": "codex-linux-pointer-hittest-20261029"
       }
     },
     {
