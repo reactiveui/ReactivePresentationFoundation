@@ -4639,6 +4639,24 @@
   },
   "items": [
     {
+      "id": "request-navigate-null-event-parity",
+      "priority": 1,
+      "status": "ready",
+      "title": "Match WPF RequestNavigate null routed event dispatch",
+      "source": "WPF RequestNavigateEventArgs.InvokeEventHandler rejects a null RoutedEvent before dispatching; RPF currently invokes the handler without that validation.",
+      "dependsOn": [],
+      "scopes": [
+        "src/RPF.PresentationFramework/Documents/RequestNavigateEventArgs.cs",
+        "tests/RPF.Presentation.Tests/RequestNavigateNullRoutedEventParityTests.cs"
+      ],
+      "acceptanceCriteria": [
+        "Match WPF exception type, message and ordering when the protected dispatch hook receives a null RoutedEvent, preserving normal typed handler dispatch.",
+        "Add focused C# tests for null RoutedEvent with valid, null and wrong handlers and normal non-null dispatch; run Linux build and tests."
+      ],
+      "nextActions": "Claim before editing; verify WPF source and test null-event guard precedence.",
+      "claim": null
+    },
+    {
       "id": "setter-validation-name-parity",
       "priority": 2,
       "status": "ready",
