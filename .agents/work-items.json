@@ -185,6 +185,15 @@
           "tests/RPF.WindowsBase.Tests/FrameworkEnabledNotificationCertificateTests.cs"
         ],
         "tokenHash": "0C7B666B4529689861E6E9C98EF8267005DA7C847E0872993B413B5A36B91184"
+      },
+      "ianimation-interface-parity": {
+        "owner": "codex-linux-ianimation-20261029",
+        "expiresUtc": "2026-10-29T19:24:30.6812513\u002B00:00",
+        "scopes": [
+          "src/RPF.PresentationCore/Animation/IAnimation.cs",
+          "tests/RPF.Presentation.Tests/IAnimationApiParityTests.cs"
+        ],
+        "tokenHash": "54CC2560FC25A77E880B7FF8AC6823F43F6C41D859A170F79857EEB603BC0FEE"
       }
     },
     "completed": {
@@ -5073,6 +5082,13 @@
         "command": "claim",
         "baseCommit": "34efb3893665a4d9cfc8e918024120c49c63bfa6",
         "validUntilUtc": "2026-10-29T19:23:16.6662362\u002B00:00"
+      },
+      "c30d1f28f450450fb77effb724199cbb": {
+        "id": "ianimation-interface-parity",
+        "owner": "codex-linux-ianimation-20261029",
+        "command": "claim",
+        "baseCommit": "8b11dad63c0ee8e38f5304550e8940ce0e91548e",
+        "validUntilUtc": "2026-10-29T19:24:30.6812513\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -5124,7 +5140,7 @@
     {
       "id": "ianimation-interface-parity",
       "priority": 1,
-      "status": "ready",
+      "status": "in-progress",
       "title": "Add WPF IAnimation interface",
       "source": "WPF PresentationCore exposes the independent System.Windows.Media.Animation.IAnimation interface with GetCurrentValue; RPF currently omits it.",
       "dependsOn": [],
@@ -5137,7 +5153,14 @@
         "Add C# tests for metadata and interface dispatch with a custom implementation; run strict Linux build and focused tests."
       ],
       "nextActions": "Claim before editing; verify source and reference metadata.",
-      "claim": null
+      "claim": {
+        "owner": "codex-linux-ianimation-20261029",
+        "expiresUtc": "2026-10-29T19:24:30.6812513\u002B00:00",
+        "scopes": [
+          "src/RPF.PresentationCore/Animation/IAnimation.cs",
+          "tests/RPF.Presentation.Tests/IAnimationApiParityTests.cs"
+        ]
+      }
     },
     {
       "id": "xaml-instance-creator-api-parity",
