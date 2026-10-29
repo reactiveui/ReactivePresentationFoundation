@@ -136,7 +136,7 @@ public sealed class DispatcherOperationCallbackTests
         await Assert.That(successful).IsTrue();
     }
 
-    /// <summary>Queued failures retain their original base exception through existing legacy routing.</summary>
+    /// <summary>Queued dispatcher callback failures retain their identity through existing legacy routing.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
     public async Task QueuedFailureUsesExistingTaskAndExceptionRoute()
@@ -157,10 +157,8 @@ public sealed class DispatcherOperationCallbackTests
         dispatcher.InvokeShutdown();
         await Assert.That(completed).IsEqualTo(DispatcherOperationStatus.Completed);
         await Assert.That(taskFault?.InnerExceptions.Count).IsEqualTo(1);
-        await Assert.That(taskFault?.InnerException is System.Reflection.TargetInvocationException).IsTrue();
-        await Assert.That(ReferenceEquals(taskFault?.InnerException, Volatile.Read(ref routed))).IsTrue();
-        await Assert.That(ReferenceEquals(taskFault?.InnerException?.GetBaseException(), expected)).IsTrue();
-        await Assert.That(ReferenceEquals(Volatile.Read(ref routed)?.GetBaseException(), expected)).IsTrue();
+        await Assert.That(taskFault?.InnerException).IsSameReferenceAs(expected);
+        await Assert.That(Volatile.Read(ref routed)).IsSameReferenceAs(expected);
     }
 
     /// <summary>A physical foreign abort cancels pending work without invoking the callback.</summary>

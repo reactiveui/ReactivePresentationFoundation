@@ -170,17 +170,10 @@ public sealed partial class Dispatcher
     /// <param name="method">The callback.</param>
     /// <param name="args">The delegate arguments.</param>
     /// <returns>The queued operation.</returns>
+#nullable disable annotations
     public DispatcherOperation BeginInvoke(Delegate method, params object[] args)
-    {
-        ArgumentNullException.ThrowIfNull(method);
-        var operation = new DispatcherDelegateOperation(this, () => method.DynamicInvoke(args), DispatcherPriority.Normal);
-        if (!PostOperation(operation))
-        {
-            throw new InvalidOperationException(ShutdownMessage);
-        }
-
-        return operation;
-    }
+#nullable restore annotations
+        => BeginLegacyDelegate(DispatcherPriority.Normal, method, args);
 
     /// <summary>Queues a delegate at the requested priority.</summary>
     /// <param name="priority">The queue priority.</param>
@@ -191,17 +184,7 @@ public sealed partial class Dispatcher
     [EditorBrowsable(EditorBrowsableState.Never)]
     public DispatcherOperation BeginInvoke(DispatcherPriority priority, Delegate method)
 #nullable restore annotations
-    {
-        ValidatePriority(priority, nameof(priority));
-        ArgumentNullException.ThrowIfNull(method);
-        var operation = new DispatcherDelegateOperation(this, () => method.DynamicInvoke(), priority);
-        if (!PostOperation(operation))
-        {
-            throw new InvalidOperationException(ShutdownMessage);
-        }
-
-        return operation;
-    }
+        => BeginLegacyDelegate(priority, method, null);
 
     /// <summary>Queues a callback at normal priority.</summary>
     /// <param name="callback">The callback.</param>

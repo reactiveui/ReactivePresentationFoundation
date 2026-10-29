@@ -312,7 +312,7 @@ public sealed class DispatcherBaseResultTests
         await Assert.That(reference.Task.GetType()).IsEqualTo(typeof(Task));
     }
 
-    /// <summary>Existing named arguments, null invocation arrays, null results, and shutdown admission retain their policy.</summary>
+    /// <summary>Legacy arguments and null results are preserved, and shutdown returns an aborted operation.</summary>
     /// <returns>The assertions.</returns>
     [Test]
     public async Task LegacyArgumentsNullResultsAndShutdownAdmissionArePreserved()
@@ -328,17 +328,19 @@ public sealed class DispatcherBaseResultTests
         var valueResult = noArguments.Result;
         var absentResult = absent.Result;
         dispatcher.InvokeShutdown();
+        var afterShutdown = dispatcher.BeginInvoke((Delegate)identity);
+        var shutdownStatus = afterShutdown.Status;
         await Assert.That(ReferenceEquals(referenceResult, payload)).IsTrue();
         await Assert.That((int)valueResult).IsEqualTo(ExpectedValue);
         await Assert.That(absentResult).IsNull();
-        await Assert.That(() => dispatcher.BeginInvoke((Delegate)identity)).Throws<InvalidOperationException>();
+        await Assert.That(shutdownStatus).IsEqualTo(DispatcherOperationStatus.Aborted);
         await Assert.That(() => dispatcher.BeginInvoke(method: null!, args: [])).Throws<ArgumentNullException>();
     }
 
-    /// <summary>Legacy DynamicInvoke failures retain their existing wrapper, task, and dispatcher exception route.</summary>
+    /// <summary>Legacy Action failures retain their identity through the existing task and dispatcher routes.</summary>
     /// <returns>The assertions.</returns>
     [Test]
-    public async Task LegacyDelegateFailureKeepsExistingExceptionRoute()
+    public async Task LegacyActionFailureKeepsDirectExceptionRoute()
     {
         var dispatcher = new Dispatcher();
         var expected = new InvalidOperationException("legacy result callback failure");
@@ -352,10 +354,35 @@ public sealed class DispatcherBaseResultTests
         var operation = dispatcher.BeginInvoke((Delegate)callback);
         dispatcher.Pump();
         var result = operation.Result;
+        var taskFailure = operation.Task.Exception!.InnerException;
+        await Assert.That(result).IsNull();
+        await Assert.That(taskFailure).IsSameReferenceAs(expected);
+        await Assert.That(routed).IsSameReferenceAs(expected);
+        await Assert.That(operation.Status).IsEqualTo(DispatcherOperationStatus.Completed);
+    }
+
+    /// <summary>Other delegate types keep the DynamicInvoke wrapper and existing task route.</summary>
+    /// <returns>The assertions.</returns>
+    [Test]
+    public async Task LegacyFunctionFailureKeepsDynamicInvokeWrapper()
+    {
+        var dispatcher = new Dispatcher();
+        var expected = new InvalidOperationException("legacy function failure");
+        Exception? routed = null;
+        dispatcher.UnhandledException += (_, arguments) =>
+        {
+            routed = arguments.Exception;
+            arguments.Handled = true;
+        };
+        Func<object> callback = () => throw expected;
+        var operation = dispatcher.BeginInvoke((Delegate)callback);
+        dispatcher.Pump();
+        var result = operation.Result;
         var wrapper = operation.Task.Exception!.InnerException as TargetInvocationException;
         await Assert.That(result).IsNull();
-        await Assert.That(ReferenceEquals(wrapper, routed)).IsTrue();
-        await Assert.That(ReferenceEquals(wrapper!.InnerException, expected)).IsTrue();
+        await Assert.That(wrapper).IsNotNull();
+        await Assert.That(wrapper).IsSameReferenceAs(routed);
+        await Assert.That(wrapper!.InnerException).IsSameReferenceAs(expected);
         await Assert.That(operation.Status).IsEqualTo(DispatcherOperationStatus.Completed);
     }
 
