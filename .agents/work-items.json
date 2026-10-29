@@ -18,6 +18,7 @@
     "xaml-event-root-parity",
     "wpf-deferred-loader-state",
     "xaml-connection-state",
+    "priority-binding-status-parity",
     "textblock-inline-formatting",
     "queue-history-scan-optimization"
   ],
@@ -139,15 +140,6 @@
           "tests/RPF.Sdk.Tests/AgentWorkLegacyHistory"
         ],
         "tokenHash": "F33EF62EC6FC6932FDCEF927D4848DFF2498AACD0700968DD913BE2EC0C16944"
-      },
-      "priority-binding-status-parity": {
-        "owner": "codex-linux-priority-status-20261029",
-        "expiresUtc": "2026-10-29T16:15:12.7956236\u002B00:00",
-        "scopes": [
-          "src/RPF.PresentationFramework/PriorityBindingExpression.cs",
-          "tests/RPF.Presentation.Tests/PriorityBindingStatusParity"
-        ],
-        "tokenHash": "2A69810DDFF3F0C3FC1B5E250CCE34B12AD1DDA771B7AFE7C3889754622FE372"
       },
       "grid-definition-offset-parity": {
         "owner": "codex-linux-grid-offset-20261029",
@@ -4058,6 +4050,13 @@
         "command": "checkpoint",
         "baseCommit": "14be7b68f967f2c72a88e2399e2310a25d36187d",
         "validUntilUtc": "2026-10-29T16:15:12.7956236\u002B00:00"
+      },
+      "1ecc78e3ee574c7095502f804f21ee7c": {
+        "id": "priority-binding-status-parity",
+        "owner": "codex-linux-priority-status-20261029",
+        "command": "release",
+        "baseCommit": "3814ac53fa20015f2dd123df82c99cba54cafb6b",
+        "validUntilUtc": "2026-10-29T16:15:12.7956236\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -5937,7 +5936,7 @@
     {
       "id": "priority-binding-status-parity",
       "priority": 2,
-      "status": "in-progress",
+      "status": "ready",
       "title": "Match WPF priority binding expression status",
       "source": "WPF PriorityBindingExpression and BindingExpressionBase source set parent status during attachment, fallback and source update; RPF priority expressions currently remain Unattached.",
       "dependsOn": [],
@@ -5950,14 +5949,7 @@
         "Add focused C# tests and run appropriate Linux checks; record source-derived behavior and remaining platform limits."
       ],
       "nextActions": "Claim before edits; inspect reentrant attachment, fallback, update and detach ordering; coordinate with single-binding and composite expression owners.",
-      "claim": {
-        "owner": "codex-linux-priority-status-20261029",
-        "expiresUtc": "2026-10-29T16:15:12.7956236\u002B00:00",
-        "scopes": [
-          "src/RPF.PresentationFramework/PriorityBindingExpression.cs",
-          "tests/RPF.Presentation.Tests/PriorityBindingStatusParity"
-        ]
-      },
+      "claim": null,
       "lastCheckpoint": {
         "commit": "14be7b68f967f2c72a88e2399e2310a25d36187d",
         "summary": "Track priority binding parent attachment and fallback status independently from child status.",
