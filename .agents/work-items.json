@@ -1,7 +1,9 @@
 {
   "version": 1,
   "nextReady": [
-    "github-central-task-locking"
+    "github-central-task-locking",
+    "framework-language-api-metadata",
+    "uielement-isvisible-parity"
   ],
   "coordination": {
     "version": 1,
@@ -81,19 +83,6 @@
           "tests/RPF.WindowsBase.Tests/FreezableAssignedFallbackTests.cs"
         ],
         "tokenHash": "46E9AD758424861F82D1A4D94FFB22482A0506462857EC0F824DB7EFA7891C2F"
-      },
-      "uielement-isvisible-parity": {
-        "owner": "codex-visible-20261029",
-        "expiresUtc": "2026-10-29T05:14:18.4529285\u002B00:00",
-        "scopes": [
-          "src/RPF.PresentationCore/UIElement.cs",
-          "src/RPF.PresentationCore/UIElement.IsVisible",
-          "src/RPF.PresentationCore/Visual.TreeTransactions.cs",
-          "src/RPF.PresentationFramework/FrameworkElement.Lifecycle.cs",
-          "src/RPF.PresentationFramework/Window.cs",
-          "tests/RPF.Presentation.Tests/UIElementIsVisibleParity"
-        ],
-        "tokenHash": "D29E6C83E3380D9759ED22F9AA9DBB01CF71EAC358DD3949162E5BC2490937E0"
       }
     },
     "completed": {
@@ -1767,6 +1756,13 @@
         "command": "renew",
         "baseCommit": "8e7bac9d72539ada2ebc3d2b2cc0829beb21370e",
         "validUntilUtc": "2026-10-29T05:04:30.8671577\u002B00:00"
+      },
+      "0f49a88af67b4eb89773855a8a35d960": {
+        "id": "uielement-isvisible-parity",
+        "owner": "codex-visible-20261029",
+        "command": "release",
+        "baseCommit": "53b3b21d85da84423bc2d173084dcd271207779a",
+        "validUntilUtc": "2026-10-29T05:14:18.4529285\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -3086,7 +3082,7 @@
     {
       "id": "uielement-isvisible-parity",
       "priority": 1,
-      "status": "in-progress",
+      "status": "ready",
       "title": "Match WPF UIElement IsVisible API and behavior",
       "source": "Native WPF API comparison 2026-10-29 identified missing UIElement.IsVisibleProperty",
       "dependsOn": [],
@@ -3102,18 +3098,7 @@
         "Compare and match the public WPF UIElement IsVisible API, dependency property metadata, visibility propagation and notification behavior against native WPF.",
         "Verify native-backed TUnit cases locally on Windows and Linux; record exact evidence and remaining limits."
       ],
-      "claim": {
-        "owner": "codex-visible-20261029",
-        "expiresUtc": "2026-10-29T05:14:18.4529285\u002B00:00",
-        "scopes": [
-          "src/RPF.PresentationCore/UIElement.cs",
-          "src/RPF.PresentationCore/UIElement.IsVisible",
-          "src/RPF.PresentationCore/Visual.TreeTransactions.cs",
-          "src/RPF.PresentationFramework/FrameworkElement.Lifecycle.cs",
-          "src/RPF.PresentationFramework/Window.cs",
-          "tests/RPF.Presentation.Tests/UIElementIsVisibleParity"
-        ]
-      },
+      "claim": null,
       "lastCheckpoint": {
         "commit": "5cb79d014ebcac464612f893620424ab579add95",
         "summary": "Match Window Visibility default and IsVisibleChanged nullability; avoid single-child traversal allocation",
