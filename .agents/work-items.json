@@ -97,18 +97,6 @@
         ],
         "tokenHash": "0B64A38710F3D9F220FDF304097D81A623D032CD9FDD8ED8A339D1BCA78495E1"
       },
-      "grid-definition-collection-guard-parity": {
-        "owner": "codex-linux-grid-guards-20261029",
-        "expiresUtc": "2026-10-29T18:25:06.4096319\u002B00:00",
-        "scopes": [
-          "src/RPF.PresentationFramework/Grid.cs",
-          "src/RPF.PresentationFramework/ColumnDefinitionCollection.cs",
-          "src/RPF.PresentationFramework/RowDefinitionCollection.cs",
-          "tests/RPF.Presentation.Tests/GridTests.cs",
-          "tests/RPF.Presentation.Tests/GridDefinitionCollectionGuardParity"
-        ],
-        "tokenHash": "3264753AFE7F1763C108D64E6376F0FD438C29A30716F0CF9CD8DCACDA163ACE"
-      },
       "xaml-instance-creator-api-parity": {
         "owner": "codex-linux-xamlcreator-20261029",
         "expiresUtc": "2026-10-29T19:22:59.7626392\u002B00:00",
@@ -366,6 +354,13 @@
         "tests": "Linux net10.0 Release PresentationCore and PresentationFramework builds passed, test assembly build passed with zero warnings/errors. Focused TUnit ClipboardFormatValidationParityTests 2/2, ClipboardDataTests 3/3, RichTextBoxClipboardTests 4/4 passed. Tested b55169f3b plus owned edits; implementation published on 524825a3c with disjoint upstream changes. WPF release/10.0 source compared; native Windows WPF and Native AOT not run. Broader clipboard backend and auto-conversion parity remains outside this scope.",
         "completedUtc": "2026-10-29T15:28:35.2181920\u002B00:00",
         "owner": "codex-clipboard-validation-20261029"
+      },
+      "grid-definition-collection-guard-parity": {
+        "commit": "4934f04d6910bf51466a0e868e7a8c1065595c1b",
+        "summary": "Match WPF definition collection layout guard state and mutation ordering on both axes, including typed Remove behavior.",
+        "tests": "Linux net10.0 Release strict Presentation test build passed; GridDefinitionCollectionGuardParityTests 15/15 passed at upstream 1e822e204; full Presentation suite 10019 passed, 96 failed, 1 skipped, including 94 known baseline identities, a separately reproduced keyboard failure, and stale Setter XAML exception parameter expectation after upstream 5a58808ad. WPF source reviewed; no native Windows run.",
+        "completedUtc": "2026-10-29T15:36:29.8222111\u002B00:00",
+        "owner": "codex-linux-grid-guards-20261029"
       }
     },
     "checkpoints": {
@@ -5163,6 +5158,13 @@
         "command": "release",
         "baseCommit": "4befd6f3b4a3554f4993352b4d178b2e789aa897",
         "validUntilUtc": "2026-10-29T19:18:11.7830686\u002B00:00"
+      },
+      "6a91322611994a49a208e9aaf7e499cf": {
+        "id": "grid-definition-collection-guard-parity",
+        "owner": "codex-linux-grid-guards-20261029",
+        "command": "complete",
+        "baseCommit": "4934f04d6910bf51466a0e868e7a8c1065595c1b",
+        "validUntilUtc": "2026-10-29T18:25:06.4096319\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -5508,7 +5510,7 @@
     {
       "id": "grid-definition-collection-guard-parity",
       "priority": 1,
-      "status": "in-progress",
+      "status": "complete",
       "title": "Match WPF grid definition collection layout guards",
       "source": "WPF definition collections expose read-only layout state and guard mutators during Grid measure and arrange; typed Remove intentionally differs from IList.Remove.",
       "dependsOn": [],
@@ -5524,16 +5526,13 @@
         "Add focused Linux tests for both phases, invalid arguments, interface dispatch, generic Remove, and state recovery after exceptions."
       ],
       "nextActions": "Preserve existing queue checkpoints and broader grid collection/base-type parity follow-ups; compare WPF source and test observable behavior on Linux.",
-      "claim": {
-        "owner": "codex-linux-grid-guards-20261029",
-        "expiresUtc": "2026-10-29T18:25:06.4096319\u002B00:00",
-        "scopes": [
-          "src/RPF.PresentationFramework/Grid.cs",
-          "src/RPF.PresentationFramework/ColumnDefinitionCollection.cs",
-          "src/RPF.PresentationFramework/RowDefinitionCollection.cs",
-          "tests/RPF.Presentation.Tests/GridTests.cs",
-          "tests/RPF.Presentation.Tests/GridDefinitionCollectionGuardParity"
-        ]
+      "claim": null,
+      "completion": {
+        "commit": "4934f04d6910bf51466a0e868e7a8c1065595c1b",
+        "summary": "Match WPF definition collection layout guard state and mutation ordering on both axes, including typed Remove behavior.",
+        "tests": "Linux net10.0 Release strict Presentation test build passed; GridDefinitionCollectionGuardParityTests 15/15 passed at upstream 1e822e204; full Presentation suite 10019 passed, 96 failed, 1 skipped, including 94 known baseline identities, a separately reproduced keyboard failure, and stale Setter XAML exception parameter expectation after upstream 5a58808ad. WPF source reviewed; no native Windows run.",
+        "completedUtc": "2026-10-29T15:36:29.8222111\u002B00:00",
+        "owner": "codex-linux-grid-guards-20261029"
       }
     },
     {
