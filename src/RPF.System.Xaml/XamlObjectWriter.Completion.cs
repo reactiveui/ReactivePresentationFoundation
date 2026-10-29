@@ -24,8 +24,6 @@ public partial class XamlObjectWriter
         CheckValueBoundary();
         ValidateEndObject();
         var frame = Current;
-        var createdAtEnd = !frame.Created;
-        EnsureInstance(frame);
         if (frame.Retrieved)
         {
             _frames.RemoveAt(_frames.Count - 1);
@@ -33,6 +31,8 @@ public partial class XamlObjectWriter
             return;
         }
 
+        var createdAtEnd = !frame.Created;
+        EnsureInstance(frame);
         if (createdAtEnd)
         {
             EnsureBeforeProperties(frame);
