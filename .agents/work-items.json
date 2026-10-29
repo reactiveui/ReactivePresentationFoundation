@@ -1,10 +1,8 @@
 {
   "version": 1,
   "nextReady": [
-    "github-central-task-locking",
     "freezable-frozen-current-binding",
-    "textblock-inline-formatting",
-    "queue-history-scan-optimization"
+    "textblock-inline-formatting"
   ],
   "coordination": {
     "version": 1,
@@ -147,6 +145,15 @@
           "tests/RPF.Presentation.Tests/TextBlockInlineFormattingEmptyRunParityTests"
         ],
         "tokenHash": "0B64A38710F3D9F220FDF304097D81A623D032CD9FDD8ED8A339D1BCA78495E1"
+      },
+      "queue-history-scan-optimization": {
+        "owner": "codex-queue-scan-20261029",
+        "expiresUtc": "2026-10-29T08:30:28.7927526\u002B00:00",
+        "scopes": [
+          "tools/RPF.BuildTools/AgentWorkRemoteGit.History.cs",
+          "tests/RPF.Sdk.Tests/AgentWorkLegacyHistory"
+        ],
+        "tokenHash": "F33EF62EC6FC6932FDCEF927D4848DFF2498AACD0700968DD913BE2EC0C16944"
       }
     },
     "completed": {
@@ -3159,6 +3166,13 @@
         "command": "release",
         "baseCommit": "a4bf653b859597adcec6f98537c95e450be6fb07",
         "validUntilUtc": "2026-10-29T08:23:33.0899683\u002B00:00"
+      },
+      "b5ab2b4f656f48f4b0facb9d313e9ce7": {
+        "id": "queue-history-scan-optimization",
+        "owner": "codex-queue-scan-20261029",
+        "command": "claim",
+        "baseCommit": "772003573dbbe21f7c1e976d2930ea6317ff98a1",
+        "validUntilUtc": "2026-10-29T08:30:28.7927526\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -4825,7 +4839,7 @@
     {
       "id": "queue-history-scan-optimization",
       "priority": 4,
-      "status": "ready",
+      "status": "in-progress",
       "title": "Optimize GitHub queue historical receipt verification",
       "source": "Local confirmation repeatedly races concurrent authority updates because exact historical receipt verification launches per-commit Git processes. Improve performance without weakening full-history, parent and ancestry checks.",
       "dependsOn": [],
@@ -4838,7 +4852,14 @@
         "Add meaningful TUnit regressions including merges, failures after a witness and process-count evidence, and verify locally on Windows and Linux net10.0 and net11.0 without GitHub Actions."
       ],
       "nextActions": "Claim these narrow history scopes before implementation; characterize per-candidate Git process counts, optimize bounded batch inspection and verify existing and new fail-closed cases without stale cross-command caches.",
-      "claim": null
+      "claim": {
+        "owner": "codex-queue-scan-20261029",
+        "expiresUtc": "2026-10-29T08:30:28.7927526\u002B00:00",
+        "scopes": [
+          "tools/RPF.BuildTools/AgentWorkRemoteGit.History.cs",
+          "tests/RPF.Sdk.Tests/AgentWorkLegacyHistory"
+        ]
+      }
     }
   ]
 }
