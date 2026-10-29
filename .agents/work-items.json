@@ -4,8 +4,7 @@
     "github-central-task-locking",
     "binding-source-transfer-dirty-phases",
     "freezable-frozen-current-binding",
-    "framework-language-api-metadata",
-    "dependency-property-recovery-publication"
+    "framework-language-api-metadata"
   ],
   "coordination": {
     "version": 1,
@@ -34,6 +33,16 @@
           "src/RPF.PresentationFramework/Documents/TextElement.cs"
         ],
         "tokenHash": "53DA57CF622A4375ABDD92781D01416AB696A4C4D5CA5D2C284C3F52B2576861"
+      },
+      "dependency-property-recovery-publication": {
+        "owner": "codex-dp-recovery-20261029",
+        "expiresUtc": "2026-10-29T00:30:19.9975842\u002B00:00",
+        "scopes": [
+          "src/RPF.WindowsBase/DependencyObject.cs",
+          "src/RPF.WindowsBase/DependencyObject.Publications.cs",
+          "tests/RPF.WindowsBase.Tests/DependencyPropertyRecoveryPublicationParity"
+        ],
+        "tokenHash": "92C08D84DEB8EC58C08A0B7C74F16EE22B4EC1C48A987CB4D96E1BEFEA5A4D2B"
       }
     },
     "completed": {
@@ -322,6 +331,13 @@
         "command": "renew",
         "baseCommit": "c4f1986a35bd90dc6f7752c96cf3248b35737ec3",
         "validUntilUtc": "2026-10-29T00:15:35.8915911\u002B00:00"
+      },
+      "32b26760458e42c197a07214808c98f1": {
+        "id": "dependency-property-recovery-publication",
+        "owner": "codex-dp-recovery-20261029",
+        "command": "claim",
+        "baseCommit": "5ac30a82e1f0959d5c8008a315c38d95dccee3ed",
+        "validUntilUtc": "2026-10-29T00:30:19.9975842\u002B00:00"
       }
     }
   },
@@ -1451,7 +1467,7 @@
     {
       "id": "dependency-property-recovery-publication",
       "priority": 1,
-      "status": "ready",
+      "status": "in-progress",
       "title": "Support native dependency-property recovery publication",
       "source": "Native detached-inline recovery probes 2026-10-28",
       "dependsOn": [],
@@ -1464,7 +1480,15 @@
         "Provide narrowly scoped internal publication and read support required for WPF-compatible transient recovery, preserving validation ordering, accepted values and ordinary property-system behavior.",
         "Verify meaningful TUnit and native-backed cases locally on Windows and Linux; document performance and any remaining API differences."
       ],
-      "claim": null
+      "claim": {
+        "owner": "codex-dp-recovery-20261029",
+        "expiresUtc": "2026-10-29T00:30:19.9975842\u002B00:00",
+        "scopes": [
+          "src/RPF.WindowsBase/DependencyObject.cs",
+          "src/RPF.WindowsBase/DependencyObject.Publications.cs",
+          "tests/RPF.WindowsBase.Tests/DependencyPropertyRecoveryPublicationParity"
+        ]
+      }
     }
   ]
 }
