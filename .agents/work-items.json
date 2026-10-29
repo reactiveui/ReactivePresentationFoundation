@@ -138,15 +138,6 @@
           "tests/RPF.Sdk.Tests/AgentWorkLegacyHistory"
         ],
         "tokenHash": "F33EF62EC6FC6932FDCEF927D4848DFF2498AACD0700968DD913BE2EC0C16944"
-      },
-      "platform-hittest-capture-parity": {
-        "owner": "codex-linux-capture-hittest-20261029",
-        "expiresUtc": "2026-10-29T14:34:05.3208654\u002B00:00",
-        "scopes": [
-          "src/RPF.Platform/WindowInputDispatcher.cs",
-          "tests/RPF.Platform.Tests/HitTestVisibilityCaptureParity"
-        ],
-        "tokenHash": "C803C67EA27DC8D7DC6D7E7437C4248E9A0BFFB7E464461AE4DFAED512701F4D"
       }
     },
     "completed": {
@@ -198,6 +189,13 @@
         "tests": "Linux Release net10.0 builds: zero warnings and errors; focused Skia 4 passed, platform 2 passed. Full Skia 400 passed and 14 failed, same 14 identities on clean pre-change baseline; full platform 105 passed, 12 failed, 5 skipped, same 12 failures and 5 skips on clean pre-change baseline. Stationary-pointer reevaluation and capture changes remain separate follow-ups. No Windows execution under Linux-only instruction; TUnit MCP unavailable, used MTP CLI.",
         "completedUtc": "2026-10-29T10:32:26.8959180\u002B00:00",
         "owner": "codex-linux-pointer-hittest-20261029"
+      },
+      "platform-hittest-capture-parity": {
+        "commit": "0489a19b8076fe9ecc500e360738781d1d9fc099",
+        "summary": "Reevaluate current implicit pointer capture asynchronously at input priority after hit-test visibility changes",
+        "tests": "Linux Release net10.0 platform build: zero warnings and errors. Seven new isolated owner-dispatcher tests passed in full suite, covering cancellation, restore, ordering, replacement, subscription cleanup and focus. Full platform: 112 passed, 12 failed, 5 skipped; same 12 failure identities as clean preceding baseline. RPF implicit capture approximates WPF MouseDevice; public capture APIs, visibility/enabled scheduling and stationary hover remain separate. No Windows execution under Linux-only instruction; TUnit MCP unavailable, used MTP CLI.",
+        "completedUtc": "2026-10-29T10:43:30.5282382\u002B00:00",
+        "owner": "codex-linux-capture-hittest-20261029"
       }
     },
     "checkpoints": {
@@ -3686,6 +3684,13 @@
         "command": "claim",
         "baseCommit": "3ffcfcc7741fdc91bada5136a0e4a82457426ffa",
         "validUntilUtc": "2026-10-29T14:34:05.3208654\u002B00:00"
+      },
+      "e8254f03baea4bce967c916acc87f1c0": {
+        "id": "platform-hittest-capture-parity",
+        "owner": "codex-linux-capture-hittest-20261029",
+        "command": "complete",
+        "baseCommit": "0489a19b8076fe9ecc500e360738781d1d9fc099",
+        "validUntilUtc": "2026-10-29T14:34:05.3208654\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -3737,7 +3742,7 @@
     {
       "id": "platform-hittest-capture-parity",
       "priority": 1,
-      "status": "in-progress",
+      "status": "complete",
       "title": "Reevaluate captured pointer hit-test visibility",
       "source": "WPF MouseDevice schedules input-priority capture reevaluation on IsHitTestVisibleChanged and rereads current eligibility.",
       "dependsOn": [],
@@ -3750,13 +3755,13 @@
         "Add focused Linux TUnit tests for cancellation, restore-before-pump, capture replacement, handler cleanup and keyboard-focus independence."
       ],
       "nextActions": "Compare source-backed WPF timing and preserve existing pointer semantics; stationary pointer hover synchronization and public Mouse capture APIs remain separate work.",
-      "claim": {
-        "owner": "codex-linux-capture-hittest-20261029",
-        "expiresUtc": "2026-10-29T14:34:05.3208654\u002B00:00",
-        "scopes": [
-          "src/RPF.Platform/WindowInputDispatcher.cs",
-          "tests/RPF.Platform.Tests/HitTestVisibilityCaptureParity"
-        ]
+      "claim": null,
+      "completion": {
+        "commit": "0489a19b8076fe9ecc500e360738781d1d9fc099",
+        "summary": "Reevaluate current implicit pointer capture asynchronously at input priority after hit-test visibility changes",
+        "tests": "Linux Release net10.0 platform build: zero warnings and errors. Seven new isolated owner-dispatcher tests passed in full suite, covering cancellation, restore, ordering, replacement, subscription cleanup and focus. Full platform: 112 passed, 12 failed, 5 skipped; same 12 failure identities as clean preceding baseline. RPF implicit capture approximates WPF MouseDevice; public capture APIs, visibility/enabled scheduling and stationary hover remain separate. No Windows execution under Linux-only instruction; TUnit MCP unavailable, used MTP CLI.",
+        "completedUtc": "2026-10-29T10:43:30.5282382\u002B00:00",
+        "owner": "codex-linux-capture-hittest-20261029"
       }
     },
     {
