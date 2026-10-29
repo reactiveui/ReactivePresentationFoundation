@@ -76,6 +76,12 @@ public sealed partial class BindingExpression : BindingExpressionBase
     /// <summary>Identifies target publication within that initial transfer.</summary>
     private bool _publishingInitialOneTime;
 
+    /// <summary>Tracks context replacements nested in initial target publication.</summary>
+    private ulong _initialOneTimeContextRevision;
+
+    /// <summary>Records whether the latest nested initial transfer has no target proposal.</summary>
+    private bool _initialOneTimeUnwindDoNothing;
+
     /// <summary>Identifies prepublication validation within that initial transfer.</summary>
     private bool _validatingInitialOneTime;
 
@@ -984,7 +990,13 @@ public sealed partial class BindingExpression : BindingExpressionBase
     private void CompleteInitialAwareRefresh(ulong request, (bool Current, ulong Revision) sourceRead, bool initialized)
     {
         var previousInitialOneTimeTransfer = _initialOneTimeTransfer;
+        var previousUnwindDoNothing = _initialOneTimeUnwindDoNothing;
         _initialOneTimeTransfer = !initialized && _mode == BindingMode.OneTime && _priorityOwner is null && !UsesRawLocalStorage;
+        if (_initialOneTimeTransfer)
+        {
+            _initialOneTimeUnwindDoNothing = false;
+        }
+
         try
         {
             CompleteRefresh(request, sourceRead);
@@ -992,6 +1004,7 @@ public sealed partial class BindingExpression : BindingExpressionBase
         finally
         {
             _initialOneTimeTransfer = previousInitialOneTimeTransfer;
+            _initialOneTimeUnwindDoNothing = previousUnwindDoNothing;
         }
     }
 
@@ -1074,6 +1087,7 @@ public sealed partial class BindingExpression : BindingExpressionBase
         }
 
         _oneTimeSource = _source.Root;
+        _initialOneTimeContextRevision++;
         var previousTransferring = _transferringTarget;
         var previousPending = _sourceTransferPending;
         try

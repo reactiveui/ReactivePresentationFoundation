@@ -348,6 +348,8 @@ public sealed partial class BindingExpression
             return;
         }
 
+        CaptureInitialOneTimeUnwindValue(value);
+
         if (ShouldRestartTargetPublication(canReplaceSourceEdits, value))
         {
             // Settled transfers and initial ordinary TwoWay source reads replace their current edits.
@@ -365,6 +367,18 @@ public sealed partial class BindingExpression
         }
 
         CompleteTargetTransfer(value, sourceValue, request, skipUnchanged);
+    }
+
+    /// <summary>Records whether a nested initial transfer produced a target proposal.</summary>
+    /// <param name="value">The converted transfer result.</param>
+    private void CaptureInitialOneTimeUnwindValue(object? value)
+    {
+        if (!_initialOneTimeTransfer || !_publishingInitialOneTime)
+        {
+            return;
+        }
+
+        _initialOneTimeUnwindDoNothing = ReferenceEquals(value, Binding.DoNothing);
     }
 
     /// <summary>Prepares notification validation for a target transfer.</summary>
@@ -524,9 +538,11 @@ public sealed partial class BindingExpression
             return;
         }
 
+        var contextRevision = _initialOneTimeContextRevision;
         PublishInitialAwareTargetValue(value, request);
         if (!IsValueRequestCurrent(request))
         {
+            RevalidateSupersededInitialOneTimeTransfer(contextRevision);
             return;
         }
 
@@ -535,6 +551,24 @@ public sealed partial class BindingExpression
         _hasCompletedTargetTransfer = true;
         _isDirty = false;
         if (!ValidatePublishedTarget(request, sourceValue))
+        {
+            return;
+        }
+
+        UpdateValidationError(null);
+    }
+
+    /// <summary>Validates the current target while a nested initial OneTime transfer unwinds.</summary>
+    /// <param name="contextRevision">The context revision captured before target publication.</param>
+    private void RevalidateSupersededInitialOneTimeTransfer(ulong contextRevision)
+    {
+        if (!_initialOneTimeTransfer || !_publishingInitialOneTime || IsDetached || contextRevision == _initialOneTimeContextRevision)
+        {
+            return;
+        }
+
+        var request = CaptureValueRequestState().ValueRequest;
+        if (!ValidatePublishedTarget(request, _source.Value, _initialOneTimeUnwindDoNothing))
         {
             return;
         }
@@ -721,10 +755,11 @@ public sealed partial class BindingExpression
     /// <summary>Validates the value that was just published to the target.</summary>
     /// <param name="request">The target-value authority that performed publication.</param>
     /// <param name="sourceValue">The unconverted source value.</param>
+    /// <param name="useNullTarget">Whether an absent nested target proposal supplies a null raw value.</param>
     /// <returns>Whether the publication remains current and valid.</returns>
-    private bool ValidatePublishedTarget(ulong request, object? sourceValue)
+    private bool ValidatePublishedTarget(ulong request, object? sourceValue, bool useNullTarget = false)
     {
-        var rawTargetValue = GetTargetValue();
+        var rawTargetValue = useNullTarget ? null : GetTargetValue();
         return IsValueRequestCurrent(request) && IsPriorityValidationCurrent() &&
             ValidateTargetUpdatedRules(rawTargetValue, sourceValue, out var ranDataErrorRule) &&
             IsPriorityValidationCurrent() &&
