@@ -2,6 +2,8 @@
   "version": 1,
   "nextReady": [
     "github-central-task-locking",
+    "binding-expression-status-api",
+    "binding-source-transfer-dirty-phases",
     "framework-language-api-metadata",
     "uielement-isvisible-parity"
   ],
@@ -43,25 +45,6 @@
           "src/RPF.WindowsBase/DependencyObject.DeferredCurrentValues.cs"
         ],
         "tokenHash": "F6005BC086A86926127894C64138F7248761DC8B1C3E873AD1281D95852706E0"
-      },
-      "binding-source-transfer-dirty-phases": {
-        "owner": "codex-getter-publication-d5cbf5350613",
-        "expiresUtc": "2026-10-29T06:02:42.0412448\u002B00:00",
-        "scopes": [
-          "src/RPF.PresentationFramework/BindingExpression.cs",
-          "src/RPF.PresentationFramework/BindingExpression.Transfers.cs",
-          "src/RPF.PresentationFramework/FrameworkElement.Binding.cs",
-          "src/RPF.WindowsBase/DependencyObject.Publications.cs",
-          "tests/RPF.Presentation.Tests/BindingExpressionUpdateSourceDirtyParityTests.cs",
-          "tests/RPF.Presentation.Tests/BindingValidationTests.cs",
-          "tests/RPF.Presentation.Tests/BindingTransferReentryTests.cs",
-          "tests/RPF.Presentation.Tests/BindingSourceTransferDirtyParity",
-          "tests/RPF.Presentation.Tests/BindingOperationsClearAllTests.cs",
-          "src/RPF.PresentationFramework/BindingValueObserver.cs",
-          "tests/RPF.Presentation.Tests/BindingAdmissionContractTests.cs",
-          "tests/RPF.Presentation.Tests/BindingPathParameterTests.Reentry.cs"
-        ],
-        "tokenHash": "324F843A734F76457D07FBC6BA478625E0C2023DCB9195AC3FF9FB2B10BA8E9E"
       },
       "deferred-resource-dictionary-parity": {
         "owner": "codex-resource-deferred-20261029",
@@ -2065,6 +2048,13 @@
         "command": "renew",
         "baseCommit": "7dbef19f37799447f5058b7735fb25232fde0c8e",
         "validUntilUtc": "2026-10-29T06:03:46.2591668\u002B00:00"
+      },
+      "5ff1ea5c2c9a4e018c1000743449c98b": {
+        "id": "binding-source-transfer-dirty-phases",
+        "owner": "codex-getter-publication-d5cbf5350613",
+        "command": "release",
+        "baseCommit": "7255361f923c3e24708538567bcf87a1e3d95908",
+        "validUntilUtc": "2026-10-29T06:02:42.0412448\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -3161,7 +3151,7 @@
     {
       "id": "binding-source-transfer-dirty-phases",
       "priority": 1,
-      "status": "in-progress",
+      "status": "ready",
       "title": "Match WPF binding source transfer dirty timing",
       "source": "Partition of textblock-inline-formatting historical checkpoint 1f6edcab70739a61f400af266a899a705c0e2354; preserve its nextActions and prior evidence.",
       "dependsOn": [],
@@ -3183,24 +3173,7 @@
         "Match native WPF converter-time IsDirty, explicit UpdateSource during forward conversion and nested target-edit timing against current source and native evidence.",
         "Verify scoped TUnit tests locally on Windows and Linux and record exact evidence; identify remaining parity gaps."
       ],
-      "claim": {
-        "owner": "codex-getter-publication-d5cbf5350613",
-        "expiresUtc": "2026-10-29T06:02:42.0412448\u002B00:00",
-        "scopes": [
-          "src/RPF.PresentationFramework/BindingExpression.cs",
-          "src/RPF.PresentationFramework/BindingExpression.Transfers.cs",
-          "src/RPF.PresentationFramework/FrameworkElement.Binding.cs",
-          "src/RPF.WindowsBase/DependencyObject.Publications.cs",
-          "tests/RPF.Presentation.Tests/BindingExpressionUpdateSourceDirtyParityTests.cs",
-          "tests/RPF.Presentation.Tests/BindingValidationTests.cs",
-          "tests/RPF.Presentation.Tests/BindingTransferReentryTests.cs",
-          "tests/RPF.Presentation.Tests/BindingSourceTransferDirtyParity",
-          "tests/RPF.Presentation.Tests/BindingOperationsClearAllTests.cs",
-          "src/RPF.PresentationFramework/BindingValueObserver.cs",
-          "tests/RPF.Presentation.Tests/BindingAdmissionContractTests.cs",
-          "tests/RPF.Presentation.Tests/BindingPathParameterTests.Reentry.cs"
-        ]
-      },
+      "claim": null,
       "lastCheckpoint": {
         "commit": "b96b372753119855128b9e57357c1f6dbc5f9b80",
         "summary": "Match ordinary OneWay and TwoWay initial getter notification, nested target edit and converter ordering with exact pre-storage source admission and phase-scoped observer suppression.",
