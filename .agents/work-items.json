@@ -2,7 +2,8 @@
   "version": 1,
   "nextReady": [
     "github-central-task-locking",
-    "freezable-frozen-current-binding"
+    "freezable-frozen-current-binding",
+    "xaml-connection-id-parity"
   ],
   "coordination": {
     "version": 1,
@@ -3866,6 +3867,23 @@
           "src/RPF.System.Xaml/XamlObjectWriter.SavedContext.cs"
         ]
       }
+    },
+    {
+      "id": "xaml-connection-id-parity",
+      "priority": 2,
+      "status": "ready",
+      "title": "Match XAML writer connection identifier behavior",
+      "source": "Deferred BAML now passes nodes to supplied writers; native System.Xaml processes ConnectionId through the root component connector. Coordinate with the deferred resource and XAML root-context owners.",
+      "dependsOn": [],
+      "scopes": [
+        "src/RPF.System.Xaml/XamlObjectWriter.Directives.cs"
+      ],
+      "acceptanceCriteria": [
+        "Dispatch XamlLanguage.ConnectionId through the native component connector for the correct current object and root, including callback ordering and errors.",
+        "Verify native-backed TUnit connection and deferred BAML behavior locally on Windows and Linux net10.0 and net11.0 without GitHub Actions."
+      ],
+      "nextActions": "Claim the directive file before editing; characterize native System.Xaml root connector timing and coordinate compiled BAML tests with the active resource owner.",
+      "claim": null
     }
   ]
 }
