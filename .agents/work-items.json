@@ -13,6 +13,7 @@
     "textblock-inline-parent-publication",
     "dependency-property-recovery-publication",
     "uielement-isvisible-parity",
+    "xml-namespace-mapping-clear-parity",
     "deferred-resource-dictionary-parity",
     "deferrable-content-bridge",
     "xaml-writer-root-context",
@@ -166,15 +167,6 @@
           "tests/RPF.Presentation.Tests/GridDefinitionCollectionGuardParity"
         ],
         "tokenHash": "3264753AFE7F1763C108D64E6376F0FD438C29A30716F0CF9CD8DCACDA163ACE"
-      },
-      "xml-namespace-mapping-clear-parity": {
-        "owner": "codex-linux-xmlclear-20261029",
-        "expiresUtc": "2026-10-29T18:26:55.8900517\u002B00:00",
-        "scopes": [
-          "src/RPF.PresentationFramework/Data/XmlNamespaceMappingCollection.cs",
-          "tests/RPF.Presentation.Tests/XmlNamespaceMappingCollectionClearParity"
-        ],
-        "tokenHash": "E434F9147FC695127275F310162EB2E2766808C8A40E939B3EA2C56A5E09FE50"
       },
       "animation-timeline-identity-base-parity": {
         "owner": "codex-linux-animation-base-20261029",
@@ -4825,6 +4817,13 @@
         "command": "checkpoint",
         "baseCommit": "29249b2f49be51ce80554b42f83dd86db5b5b617",
         "validUntilUtc": "2026-10-29T18:26:55.8900517\u002B00:00"
+      },
+      "b1eae3f1f5b248489fc6710ca22444ed": {
+        "id": "xml-namespace-mapping-clear-parity",
+        "owner": "codex-linux-xmlclear-20261029",
+        "command": "release",
+        "baseCommit": "98d041560e0fee7eae63223324eaa63d1b720094",
+        "validUntilUtc": "2026-10-29T18:26:55.8900517\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -4936,7 +4935,7 @@
     {
       "id": "xml-namespace-mapping-clear-parity",
       "priority": 2,
-      "status": "in-progress",
+      "status": "ready",
       "title": "Match WPF XML namespace collection clear order",
       "source": "WPF XmlNamespaceMappingCollection.Clear completes Count and CopyTo snapshot before removal; RPF removes during live enumeration, changing observable virtual enumerator and exception behavior.",
       "dependsOn": [],
@@ -4949,14 +4948,7 @@
         "Add C# tests for ordinary mappings, observable enumeration and failures; run relevant Linux tests."
       ],
       "nextActions": "Claim before edits; compare WPF source and cover reentrant count/copy mismatch and preservation of built-in namespaces.",
-      "claim": {
-        "owner": "codex-linux-xmlclear-20261029",
-        "expiresUtc": "2026-10-29T18:26:55.8900517\u002B00:00",
-        "scopes": [
-          "src/RPF.PresentationFramework/Data/XmlNamespaceMappingCollection.cs",
-          "tests/RPF.Presentation.Tests/XmlNamespaceMappingCollectionClearParity"
-        ]
-      },
+      "claim": null,
       "lastCheckpoint": {
         "commit": "1a07afab3ac53fa41ffc15b18fa255678905d2a0",
         "summary": "Match WPF fixed Count/CopyTo snapshot before removing XML namespace mappings, including mismatch and failure ordering.",
