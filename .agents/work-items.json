@@ -5,7 +5,6 @@
     "binding-source-transfer-dirty-phases",
     "freezable-frozen-current-binding",
     "framework-language-api-metadata",
-    "textblock-inline-parent-publication",
     "dependency-property-recovery-publication",
     "uielement-isvisible-parity",
     "textblock-inline-formatting"
@@ -29,14 +28,14 @@
         "tokenHash": "D3F5D404EAADE77E673FF2DD63C75E25B16873D0DCEAD4AA751579C0D7F7408B"
       },
       "textblock-inline-parent-publication": {
-        "owner": "codex-inline-parent-20261028b",
-        "expiresUtc": "2026-10-29T01:27:09.2400554\u002B00:00",
+        "owner": "codex-inline-parent-resume-20261029",
+        "expiresUtc": "2026-10-29T02:02:22.6051394\u002B00:00",
         "scopes": [
           "src/RPF.PresentationFramework/Documents/TextElementCollection.cs",
           "tests/RPF.Presentation.Tests/TextBlockInlineParentPublicationParity",
           "src/RPF.PresentationFramework/Documents/TextElement.cs"
         ],
-        "tokenHash": "53DA57CF622A4375ABDD92781D01416AB696A4C4D5CA5D2C284C3F52B2576861"
+        "tokenHash": "7FCBCCA6A1AB2B8614E2C33A84B3F30DF4A83B02360C01E0DB3EF4687E5A5C75"
       },
       "dependency-property-recovery-publication": {
         "owner": "codex-dp-recovery-20261029",
@@ -649,6 +648,13 @@
         "command": "release",
         "baseCommit": "39b0eecdbe51ba30300a9e12174c08862e8a0fc0",
         "validUntilUtc": "2026-10-29T01:57:52.6546320\u002B00:00"
+      },
+      "4ae4ba4ab8974538a37dfa4dd73d434b": {
+        "id": "textblock-inline-parent-publication",
+        "owner": "codex-inline-parent-resume-20261029",
+        "command": "claim",
+        "baseCommit": "ae5765826dfde8b0fe8997da73936b86256d1568",
+        "validUntilUtc": "2026-10-29T02:02:22.6051394\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -1763,7 +1769,7 @@
     {
       "id": "textblock-inline-parent-publication",
       "priority": 1,
-      "status": "ready",
+      "status": "in-progress",
       "title": "Match WPF inline insertion parent publication",
       "source": "Native TextBlock empty-run reentry characterization 2026-10-28",
       "dependsOn": [],
@@ -1776,7 +1782,15 @@
         "Characterize and match native WPF physical insertion and logical-parent publication order for plain TextBlock Run and Span additions, including callbacks, failure state and reentry.",
         "Verify focused and affected TUnit suites on local Windows and Linux, preserve existing semantics and record evidence and remaining limits."
       ],
-      "claim": null
+      "claim": {
+        "owner": "codex-inline-parent-resume-20261029",
+        "expiresUtc": "2026-10-29T02:02:22.6051394\u002B00:00",
+        "scopes": [
+          "src/RPF.PresentationFramework/Documents/TextElementCollection.cs",
+          "tests/RPF.Presentation.Tests/TextBlockInlineParentPublicationParity",
+          "src/RPF.PresentationFramework/Documents/TextElement.cs"
+        ]
+      }
     },
     {
       "id": "dependency-property-recovery-publication",
