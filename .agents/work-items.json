@@ -1,7 +1,6 @@
 {
   "version": 1,
   "nextReady": [
-    "grid-definition-offset-parity",
     "github-central-task-locking",
     "binding-expression-status-api",
     "binding-source-transfer-dirty-phases",
@@ -172,6 +171,18 @@
           "tests/RPF.Presentation.Tests/PriorityBindingStatusParity"
         ],
         "tokenHash": "2A69810DDFF3F0C3FC1B5E250CCE34B12AD1DDA771B7AFE7C3889754622FE372"
+      },
+      "grid-definition-offset-parity": {
+        "owner": "codex-linux-grid-offset-20261029",
+        "expiresUtc": "2026-10-29T16:16:56.9609808\u002B00:00",
+        "scopes": [
+          "src/RPF.PresentationFramework/DefinitionBase.cs",
+          "src/RPF.PresentationFramework/ColumnDefinition.cs",
+          "src/RPF.PresentationFramework/RowDefinition.cs",
+          "src/RPF.PresentationFramework/Grid.Layout.cs",
+          "tests/RPF.Presentation.Tests/GridDefinitionOffsetParity"
+        ],
+        "tokenHash": "117BE5CFCAC5B7FD805EDF88EAF0F47FCA9743D2077040BCCBECE2E96333479D"
       }
     },
     "completed": {
@@ -4006,6 +4017,13 @@
         "command": "claim",
         "baseCommit": "48939bba7a4456a0dc13d3331f40b4fde9587d60",
         "validUntilUtc": "2026-10-29T16:15:12.7956236\u002B00:00"
+      },
+      "4fd27c8d5e684bb6a9f54bffd3673569": {
+        "id": "grid-definition-offset-parity",
+        "owner": "codex-linux-grid-offset-20261029",
+        "command": "claim",
+        "baseCommit": "b99bbc5b68850386d078bed53fca1947f71729bf",
+        "validUntilUtc": "2026-10-29T16:16:56.9609808\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -4057,7 +4075,7 @@
     {
       "id": "grid-definition-offset-parity",
       "priority": 1,
-      "status": "ready",
+      "status": "in-progress",
       "title": "Match WPF grid definition offset APIs",
       "source": "WPF ColumnDefinition.Offset and RowDefinition.Offset report retained final arranged offsets, zero for the first or detached definition.",
       "dependsOn": [],
@@ -4073,7 +4091,17 @@
         "Add Linux tests for API shape, track arrangements, re-arrangement, detach, reparent and both axes."
       ],
       "nextActions": "Compare WPF Grid final-size ordering and document remaining broader grid layout parity separately.",
-      "claim": null
+      "claim": {
+        "owner": "codex-linux-grid-offset-20261029",
+        "expiresUtc": "2026-10-29T16:16:56.9609808\u002B00:00",
+        "scopes": [
+          "src/RPF.PresentationFramework/DefinitionBase.cs",
+          "src/RPF.PresentationFramework/ColumnDefinition.cs",
+          "src/RPF.PresentationFramework/RowDefinition.cs",
+          "src/RPF.PresentationFramework/Grid.Layout.cs",
+          "tests/RPF.Presentation.Tests/GridDefinitionOffsetParity"
+        ]
+      }
     },
     {
       "id": "sealed-metadata-override-parity",
