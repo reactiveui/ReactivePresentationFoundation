@@ -1,6 +1,7 @@
 {
   "version": 1,
   "nextReady": [
+    "window-collection-typed-copy-parity",
     "grid-definition-offset-parity",
     "dependency-property-metadata-validation-parity",
     "github-central-task-locking",
@@ -4169,6 +4170,24 @@
     ]
   },
   "items": [
+    {
+      "id": "window-collection-typed-copy-parity",
+      "priority": 1,
+      "status": "ready",
+      "title": "Match WPF WindowCollection typed CopyTo API",
+      "source": "WPF WindowCollection exposes public CopyTo(Window[], int) alongside the ICollection copy contract.",
+      "dependsOn": [],
+      "scopes": [
+        "src/RPF.PresentationFramework/WindowCollection.cs",
+        "tests/RPF.Presentation.Tests/WindowCollectionCopyToParity"
+      ],
+      "acceptanceCriteria": [
+        "Expose the WPF typed overload with equivalent ordering, argument validation and array covariance behavior without unnecessary allocations.",
+        "Add Linux tests for API shape, empty and populated copies, argument failures and covariant arrays."
+      ],
+      "nextActions": "Compare non-generic ICollection CopyTo exception behavior separately and retain the existing public Array overload as an RPF extension.",
+      "claim": null
+    },
     {
       "id": "metadata-concurrent-valid-owner-parity",
       "priority": 1,
