@@ -80,7 +80,9 @@ public partial class TextBlock
         {
             AdvanceInlineRunEdge(run, effectCapture);
             var runText = run.PhysicalText;
+            var start = text.Length;
             AppendLayoutRange(runText, style, null, text, ranges, decorations, effectCapture.Capture(run.TextEffects));
+            AttributeInlineContent(ranges, start, text.Length, run);
             effectCapture.Position += runText.Length;
             if (run.EditingSplitChild is { } child)
             {
@@ -93,7 +95,9 @@ public partial class TextBlock
 
         if (inline is LineBreak)
         {
+            var start = text.Length;
             AppendLayoutRange("\n", style, null, text, ranges, decorations);
+            AttributeInlineContent(ranges, start, text.Length, inline);
             effectCapture.Position += InlineElementEdgeCount;
             return;
         }
@@ -101,11 +105,31 @@ public partial class TextBlock
         effectCapture.Position++;
         if (inline is InlineUIContainer { Child: not null } container)
         {
+            var start = text.Length;
             AppendLayoutRange("\uFFFC", style, container, text, ranges, decorations);
+            AttributeInlineContent(ranges, start, text.Length, inline);
             effectCapture.Position++;
         }
 
         effectCapture.Position++;
+    }
+
+    /// <summary>Attributes source leaves after effect splitting and appearance coalescing.</summary>
+    /// <param name="ranges">The captured appearance ranges.</param>
+    /// <param name="start">The leaf's first UTF-16 offset.</param>
+    /// <param name="end">The leaf's exclusive UTF-16 end.</param>
+    /// <param name="inline">The physical leaf.</param>
+    private static void AttributeInlineContent(List<InlineLayoutRange> ranges, int start, int end, Inline inline)
+    {
+        foreach (var range in ranges)
+        {
+            var first = Math.Max(start, range.Start);
+            var last = Math.Min(end, range.End);
+            if (first < last)
+            {
+                range.Content.Add(new(first, last, inline));
+            }
+        }
     }
 
     /// <summary>Counts an actual run tag while leaving bare physical text untagged.</summary>
@@ -240,6 +264,9 @@ public partial class TextBlock
             var decorations = LayoutInlineDecorations(range, rangeStart, rangeEnd, formatted, size.Width, baseline);
             line.Fragments.Add(new(formatted, range.Container, range.Child, size, baseline, line.Width, range.Style.Background)
             {
+                Start = rangeStart,
+                End = rangeEnd,
+                Content = [.. range.Content],
                 Decorations = decorations,
                 Alignment = range.Style.Alignment,
                 Effects = range.Effects,

@@ -6,7 +6,7 @@ namespace System.Windows.Controls;
 
 /// <summary>Provides text block behavior.</summary>
 [Markup.ContentProperty(nameof(Inlines))]
-public partial class TextBlock : FrameworkElement, Markup.IAddChildInternal
+public partial class TextBlock : FrameworkElement, IContentHost, Markup.IAddChildInternal
 {
     /// <summary>Stores the text property.</summary>
     public static readonly DependencyProperty TextProperty = DependencyProperty.Register(

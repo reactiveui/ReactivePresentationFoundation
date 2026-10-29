@@ -38,6 +38,9 @@ public partial class TextBlock
 
         /// <summary>Gets decoration scopes independently of the coalesced glyph appearance.</summary>
         internal List<InlineDecorationSlice> Decorations { get; } = [];
+
+        /// <summary>Gets physical leaf ownership without splitting equal shaped appearance.</summary>
+        internal List<InlineContentSlice> Content { get; } = [];
     }
 
     /// <summary>Groups a visible fragment with its lazily shaped decoration advances.</summary>
@@ -149,6 +152,15 @@ public partial class TextBlock
     /// <param name="Background">The captured character background.</param>
     private sealed record InlineLayoutFragment(FormattedText? Text, InlineUIContainer? Container, UIElement? Child, Size Size, double Baseline, double X, Brush? Background)
     {
+        /// <summary>Gets the first source UTF-16 offset represented by this fragment.</summary>
+        internal int Start { get; init; }
+
+        /// <summary>Gets the exclusive source UTF-16 offset represented by this fragment.</summary>
+        internal int End { get; init; }
+
+        /// <summary>Gets the physical leaf scopes represented by this shaped fragment.</summary>
+        internal InlineContentSlice[] Content { get; init; } = [];
+
         /// <summary>Gets the effective alignment captured with the shaped range.</summary>
         internal BaselineAlignment Alignment { get; init; }
 
@@ -176,6 +188,12 @@ public partial class TextBlock
     /// <param name="End">The exclusive UTF-16 end.</param>
     /// <param name="Decorations">The outer-to-inner decorations.</param>
     private sealed record InlineDecorationSlice(int Start, int End, InlineDecoration[] Decorations);
+
+    /// <summary>Retains a physical inline's visible source extent independently of glyph appearance.</summary>
+    /// <param name="Start">The first UTF-16 offset.</param>
+    /// <param name="End">The exclusive UTF-16 end.</param>
+    /// <param name="Element">The physical leaf.</param>
+    private sealed record InlineContentSlice(int Start, int End, Inline Element);
 
     /// <summary>Stores one fully resolved decoration without changing glyph shaping ranges.</summary>
     /// <param name="X">The fragment-relative horizontal start.</param>
