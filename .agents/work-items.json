@@ -3,7 +3,6 @@
   "nextReady": [
     "github-central-task-locking",
     "freezable-frozen-current-binding",
-    "framework-language-api-metadata",
     "uielement-isvisible-parity"
   ],
   "coordination": {
@@ -59,6 +58,18 @@
           "tests/RPF.Presentation.Tests/BindingPathParameterTests.Reentry.cs"
         ],
         "tokenHash": "C6BE6B74AD5DDC2A45C5EB2B851F01AC5B29D6851DF9DC16E88584412903AF05"
+      },
+      "framework-language-api-metadata": {
+        "owner": "codex-language-parity-20261029",
+        "expiresUtc": "2026-10-29T02:22:26.6874702\u002B00:00",
+        "scopes": [
+          "src/RPF.PresentationFramework/FrameworkElement.cs",
+          "src/RPF.PresentationFramework/FrameworkContentElement.cs",
+          "src/RPF.PresentationFramework/FrameworkElement.Language",
+          "src/RPF.PresentationFramework/FrameworkContentElement.Language",
+          "tests/RPF.Presentation.Tests/FrameworkLanguageApiParity"
+        ],
+        "tokenHash": "302956B7AB14FCDED07399FF8A4E2ACA705EF1D11979E372E4A81E9BF77566AD"
       }
     },
     "completed": {
@@ -754,6 +765,13 @@
         "command": "claim",
         "baseCommit": "2535b0853656217c978397221392b3099eff91cc",
         "validUntilUtc": "2026-10-29T02:21:46.2965507\u002B00:00"
+      },
+      "6fdd654493eb4293847bcebcc0fdba49": {
+        "id": "framework-language-api-metadata",
+        "owner": "codex-language-parity-20261029",
+        "command": "claim",
+        "baseCommit": "da230a3148459a20e1c0520138bdaba0b6568162",
+        "validUntilUtc": "2026-10-29T02:22:26.6874702\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -1859,7 +1877,7 @@
     {
       "id": "framework-language-api-metadata",
       "priority": 1,
-      "status": "ready",
+      "status": "in-progress",
       "title": "Match FrameworkElement and FrameworkContentElement Language metadata",
       "source": "Partition of textblock-inline-formatting historical checkpoint 1f6edcab70739a61f400af266a899a705c0e2354; preserve its nextActions and prior evidence.",
       "dependsOn": [],
@@ -1874,7 +1892,17 @@
         "Compare and match native WPF Language API, dependency-property and nullable metadata against current source.",
         "Verify scoped TUnit and native comparison tests locally on Windows and Linux as applicable; record exact evidence and limitations."
       ],
-      "claim": null
+      "claim": {
+        "owner": "codex-language-parity-20261029",
+        "expiresUtc": "2026-10-29T02:22:26.6874702\u002B00:00",
+        "scopes": [
+          "src/RPF.PresentationFramework/FrameworkElement.cs",
+          "src/RPF.PresentationFramework/FrameworkContentElement.cs",
+          "src/RPF.PresentationFramework/FrameworkElement.Language",
+          "src/RPF.PresentationFramework/FrameworkContentElement.Language",
+          "tests/RPF.Presentation.Tests/FrameworkLanguageApiParity"
+        ]
+      }
     },
     {
       "id": "fce-bring-into-view-parity",
