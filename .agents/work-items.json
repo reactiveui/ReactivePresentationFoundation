@@ -12,7 +12,7 @@
     "claims": {
       "textblock-inline-formatting": {
         "owner": "codex-textblock-narrow-20261028",
-        "expiresUtc": "2026-10-29T00:33:19.1876666\u002B00:00",
+        "expiresUtc": "2026-10-29T00:41:18.8158960\u002B00:00",
         "scopes": [
           "src/RPF.PresentationFramework/Documents/TextRange",
           "src/RPF.PresentationFramework/Documents/Run.cs",
@@ -360,6 +360,13 @@
         "command": "renew",
         "baseCommit": "9905620fe537f1e090f2aefdb5e7ae43a6f9410b",
         "validUntilUtc": "2026-10-29T00:30:19.9975842\u002B00:00"
+      },
+      "73c9715eeb524f08aaef9d92ef544883": {
+        "id": "textblock-inline-formatting",
+        "owner": "codex-textblock-narrow-20261028",
+        "command": "renew",
+        "baseCommit": "6fba4a255fb3dd078e2505a8945d998b2db58776",
+        "validUntilUtc": "2026-10-29T00:33:19.1876666\u002B00:00"
       }
     }
   },
@@ -544,7 +551,7 @@
       ],
       "claim": {
         "owner": "codex-textblock-narrow-20261028",
-        "expiresUtc": "2026-10-29T00:33:19.1876666\u002B00:00",
+        "expiresUtc": "2026-10-29T00:41:18.8158960\u002B00:00",
         "scopes": [
           "src/RPF.PresentationFramework/Documents/TextRange",
           "src/RPF.PresentationFramework/Documents/Run.cs",
