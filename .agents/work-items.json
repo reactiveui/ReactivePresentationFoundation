@@ -1,6 +1,7 @@
 {
   "version": 1,
   "nextReady": [
+    "central-package-sdk-authority",
     "github-central-task-locking",
     "binding-expression-status-api",
     "binding-source-transfer-dirty-phases",
@@ -3547,6 +3548,20 @@
     ]
   },
   "items": [
+    {
+      "id": "central-package-sdk-authority",
+      "priority": 1,
+      "status": "ready",
+      "title": "Honor central versions in RPF SDK and generated samples",
+      "source": "User request 2026-10-29",
+      "dependsOn": [],
+      "scopes": ["src/RPF.Sdk/Sdk/Sdk.targets", "tests/RPF.Sdk.Tests/SdkTests", "tools/Build.cs", "samples/Directory.Build.props"],
+      "acceptanceCriteria": [
+        "In-repository SDK consumers honor shared root package versions without package version overrides while external SDK consumer compatibility is retained.",
+        "Relevant SDK behavior is verified with TUnit on local Windows and Linux."
+      ],
+      "claim": null
+    },
     {
       "id": "central-package-management-consolidation",
       "priority": 1,
