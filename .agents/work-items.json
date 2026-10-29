@@ -61,7 +61,7 @@
       },
       "drag-event-undefined-flags-debug-tests": {
         "owner": "codex-drag-debug-20261029",
-        "expiresUtc": "2026-10-29T03:41:06.2502273\u002B00:00",
+        "expiresUtc": "2026-10-29T03:51:46.2888640\u002B00:00",
         "scopes": [
           "tests/RPF.Presentation.Tests/GiveFeedbackEventArgsTests.cs",
           "tests/RPF.Presentation.Tests/QueryContinueDragEventArgsTests.cs",
@@ -1264,6 +1264,13 @@
         "command": "release",
         "baseCommit": "79dee01df82b216d39ef20048108ca58bac0d2fc",
         "validUntilUtc": "2026-10-29T03:43:24.8654470\u002B00:00"
+      },
+      "c48de6959fb04df7a763796461a9fe12": {
+        "id": "drag-event-undefined-flags-debug-tests",
+        "owner": "codex-drag-debug-20261029",
+        "command": "renew",
+        "baseCommit": "9ea8aedfeeb87e7cc9d78f027a2769f8093c88c1",
+        "validUntilUtc": "2026-10-29T03:41:06.2502273\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -2622,7 +2629,7 @@
       "nextActions": "Reproduce unchanged Debug failures, characterize expected subprocess diagnostics and exit behavior, implement scoped TUnit harness coverage, then verify Windows/Linux net10/net11 Debug and Release locally.",
       "claim": {
         "owner": "codex-drag-debug-20261029",
-        "expiresUtc": "2026-10-29T03:41:06.2502273\u002B00:00",
+        "expiresUtc": "2026-10-29T03:51:46.2888640\u002B00:00",
         "scopes": [
           "tests/RPF.Presentation.Tests/GiveFeedbackEventArgsTests.cs",
           "tests/RPF.Presentation.Tests/QueryContinueDragEventArgsTests.cs",
