@@ -60,7 +60,9 @@ public sealed partial class NonvisualOneTimeBindingTests
         source.Raise();
         var visualSource = new ValueSource();
         var visual = new FrameworkElement();
-        _ = BindingOperations.SetBinding(visual, PlainProperty, Define(visualSource));
+        var observingBinding = Define(visualSource);
+        observingBinding.Mode = BindingMode.OneWay;
+        _ = BindingOperations.SetBinding(visual, PlainProperty, observingBinding);
         var positiveRegistration = visualSource.Adds;
         BindingOperations.ClearBinding(visual, PlainProperty);
         await Assert.That(held).IsTrue();

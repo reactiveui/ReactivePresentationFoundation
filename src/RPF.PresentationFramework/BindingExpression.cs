@@ -188,7 +188,8 @@ public sealed partial class BindingExpression : BindingExpressionBase
             SourceChanged,
             true,
             WritesSource,
-            priorityOwner is null && IsDynamicBinding ? ExchangeNotificationTransfer : null);
+            priorityOwner is null && IsDynamicBinding ? ExchangeNotificationTransfer : null,
+            ObservesVisualSource);
     }
 
     /// <summary>Gets the binding definition for this single-source expression.</summary>
@@ -248,6 +249,9 @@ public sealed partial class BindingExpression : BindingExpressionBase
 
     /// <summary>Gets whether source-to-target state stays dynamically observed.</summary>
     private bool IsDynamicBinding => _mode is BindingMode.OneWay or BindingMode.TwoWay;
+
+    /// <summary>Gets whether this visual expression observes source-path member changes.</summary>
+    private bool ObservesVisualSource => _priorityOwner is not null || _mode != BindingMode.OneTime;
 
     /// <summary>Gets whether raw local ownership uses guarded live-source transfers.</summary>
     private bool ObservesRawSource => UsesRawLocalStorage && IsDynamicBinding;
@@ -971,9 +975,8 @@ public sealed partial class BindingExpression : BindingExpressionBase
             return;
         }
 
-        if (_mode == BindingMode.OneTime && !ReferenceEquals(_oneTimeSource, _source.Root))
+        if (TryTransferOneTimeSourceChange())
         {
-            Refresh();
             return;
         }
 
@@ -991,10 +994,38 @@ public sealed partial class BindingExpression : BindingExpressionBase
         TransferTargetValue(UsesRawLocalStorage);
     }
 
+    /// <summary>Transfers a changed OneTime context or current item from the already refreshed observer.</summary>
+    /// <returns>Whether the OneTime notification was handled.</returns>
+    private bool TryTransferOneTimeSourceChange()
+    {
+        if (_mode != BindingMode.OneTime)
+        {
+            return false;
+        }
+
+        if (_priorityOwner is null && !UsesRawLocalStorage &&
+            (_source.IsDirectSourceChange || !ReferenceEquals(_oneTimeSource, _source.Root)))
+        {
+            _oneTimeSource = _source.Root;
+            TransferTargetValue();
+            return true;
+        }
+
+        if (ReferenceEquals(_oneTimeSource, _source.Root))
+        {
+            return false;
+        }
+
+        Refresh();
+        return true;
+    }
+
     /// <summary>Retires a captured target value when application conversion selects a newer source.</summary>
     private void DeferSourceTransfer()
     {
-        if (!_transferringTarget || (_mode == BindingMode.OneTime && ReferenceEquals(_oneTimeSource, _source.Root)))
+        if (!_transferringTarget ||
+            (_mode == BindingMode.OneTime && ReferenceEquals(_oneTimeSource, _source.Root) &&
+             !(_priorityOwner is null && !UsesRawLocalStorage && _source.IsDirectSourceChange)))
         {
             return;
         }

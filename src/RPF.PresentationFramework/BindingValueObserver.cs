@@ -45,6 +45,9 @@ internal sealed partial class BindingValueObserver : IDisposable
     /// <summary>Retains the admitted nonvisual live-source policy independently of mutable definitions.</summary>
     private readonly bool _observeNonvisualSource;
 
+    /// <summary>Retains whether visual source-path members are observed independently of context and currency.</summary>
+    private readonly bool _observeVisualSource;
+
     /// <summary>Retains the admitted explicit source independently of mutable binding definitions.</summary>
     private readonly object? _nonvisualSource;
 
@@ -88,17 +91,20 @@ internal sealed partial class BindingValueObserver : IDisposable
     /// <param name="deferInitialization">Whether the owner will initialize after retaining the observer.</param>
     /// <param name="writesSource">Whether the effective binding mode writes source values.</param>
     /// <param name="sourceChangeTransfer">The optional transfer-state exchange around notification source reads.</param>
+    /// <param name="observeVisualSource">Whether visual source-path members are observed.</param>
     internal BindingValueObserver(
         FrameworkElement target,
         Binding binding,
         Action changed,
         bool deferInitialization = false,
         bool writesSource = false,
-        Func<bool, bool, bool>? sourceChangeTransfer = null)
+        Func<bool, bool, bool>? sourceChangeTransfer = null,
+        bool observeVisualSource = true)
         : this(target, binding, changed, binding.Path.Path)
     {
         _writesSource = writesSource;
         _sourceChangeTransfer = sourceChangeTransfer;
+        _observeVisualSource = observeVisualSource;
         if (deferInitialization)
         {
             return;
@@ -170,6 +176,9 @@ internal sealed partial class BindingValueObserver : IDisposable
 
     /// <summary>Gets whether application code is running within a source notification read.</summary>
     internal bool IsReadingSourceNotification { get; private set; }
+
+    /// <summary>Gets whether the current observer callback originated from a path or currency subscription.</summary>
+    internal bool IsDirectSourceChange { get; private set; }
 
     /// <summary>Gets the root source identity.</summary>
     internal object? Root { get; private set; }
@@ -551,7 +560,7 @@ internal sealed partial class BindingValueObserver : IDisposable
     /// <param name="relativeRevision">The optional captured relative-context authority.</param>
     private void Observe(object source, object accessor, int index, SourceRevision? relativeRevision)
     {
-        if (_target is not FrameworkElement && !_observeNonvisualSource)
+        if ((_target is FrameworkElement && !_observeVisualSource) || (_target is not FrameworkElement && !_observeNonvisualSource))
         {
             return;
         }
@@ -574,16 +583,38 @@ internal sealed partial class BindingValueObserver : IDisposable
     {
         if (_target.CheckAccess())
         {
-            PublishChange();
+            PublishContextChange();
         }
         else
         {
-            _ = _target.Dispatcher.BeginInvoke(PublishChange);
+            _ = _target.Dispatcher.BeginInvoke(PublishContextChange);
         }
     }
 
-    /// <summary>Processes binding property synchronization.</summary>
-    private void PublishChange()
+    /// <summary>Processes a path-member or currency notification.</summary>
+    private void PublishChange() => PublishChange(true);
+
+    /// <summary>Processes a notification while retaining its origin across synchronous reentry.</summary>
+    /// <param name="directSourceChange">Whether a path-member or currency subscription raised the notification.</param>
+    private void PublishChange(bool directSourceChange)
+    {
+        var previous = IsDirectSourceChange;
+        IsDirectSourceChange = directSourceChange;
+        try
+        {
+            PublishChangeCore();
+        }
+        finally
+        {
+            IsDirectSourceChange = previous;
+        }
+    }
+
+    /// <summary>Processes a source-context notification.</summary>
+    private void PublishContextChange() => PublishChange(false);
+
+    /// <summary>Refreshes and publishes one observer notification.</summary>
+    private void PublishChangeCore()
     {
         if (_disposed)
         {
