@@ -3,8 +3,10 @@
   "nextReady": [
     "github-central-task-locking",
     "freezable-frozen-current-binding",
+    "framework-language-api-metadata",
     "textblock-inline-parent-publication",
     "dependency-property-recovery-publication",
+    "uielement-isvisible-parity",
     "deferred-resource-dictionary-parity",
     "deferrable-content-bridge",
     "xaml-writer-root-context",
@@ -146,18 +148,6 @@
           "tests/RPF.Presentation.Tests/BindingExpressionStatusContractTests.cs"
         ],
         "tokenHash": "FFA5CCD4BF8598CDBE696DE997F3EBB85812D6B23A66A9946C4F5A5F33AF0445"
-      },
-      "allowdrop-content-inheritance-parity": {
-        "owner": "codex-linux-drop-inherit-20261029",
-        "expiresUtc": "2026-10-29T15:34:49.0126035\u002B00:00",
-        "scopes": [
-          "src/RPF.PresentationCore/ContentElement.AllowDrop.cs",
-          "src/RPF.PresentationFramework/FrameworkElement.FocusVisual.cs",
-          "src/RPF.PresentationFramework/FrameworkContentElement.AllowDrop.cs",
-          "tests/RPF.Presentation.Tests/UIElementIsVisibleParityAllowDropTests.cs",
-          "tests/RPF.Presentation.Tests/ContentElementAllowDropParity"
-        ],
-        "tokenHash": "88886BA65CA75A4A95D7F32DD6BF75E446F121AE50A6D45FC63EB7DF6C47B4BD"
       }
     },
     "completed": {
@@ -223,6 +213,13 @@
         "tests": "Linux Release net10.0 build: zero warnings and errors; FrameworkContentElement parity 46 passed. Full presentation 9791 passed, 94 failed, 1 skipped. The 93 previous failure identities remain; the additional RelativeSourceGetterReentryTests.GetterFailurePreservesOriginalAndWinnerSubscription also fails on clean upstream eb4117e88 after binding commit 5581dd072. WPF source reviewed; native Windows execution unavailable under Linux-only instruction.",
         "completedUtc": "2026-10-29T11:33:07.3727292\u002B00:00",
         "owner": "codex-linux-fce-ambient-20261029"
+      },
+      "allowdrop-content-inheritance-parity": {
+        "commit": "739e87c7c7b333dc742a4705a766128805a530f6",
+        "summary": "Match WPF ContentElement AllowDrop owner and framework inheritance; correct earlier Border test",
+        "tests": "Linux Release net10.0 build: zero warnings and errors; focused AllowDrop tests 12 passed. Full presentation 9798 passed, 94 failed, 1 skipped; identical 94 failure identities to prior run, including binding reentry reproduced on clean upstream eb4117e88. Retained WPF source reviewed. GetMetadata(Type) target-type initialization and full drag-and-drop routing are separate follow-ups; native Windows execution unavailable under Linux-only instruction.",
+        "completedUtc": "2026-10-29T11:41:44.5511781\u002B00:00",
+        "owner": "codex-linux-drop-inherit-20261029"
       }
     },
     "checkpoints": {
@@ -3844,6 +3841,13 @@
         "command": "claim",
         "baseCommit": "2e16b01e72225d396bc0f69b58299a60aa29ca37",
         "validUntilUtc": "2026-10-29T15:34:49.0126035\u002B00:00"
+      },
+      "4767ba392e0340518ab3c0f906ff9391": {
+        "id": "allowdrop-content-inheritance-parity",
+        "owner": "codex-linux-drop-inherit-20261029",
+        "command": "complete",
+        "baseCommit": "739e87c7c7b333dc742a4705a766128805a530f6",
+        "validUntilUtc": "2026-10-29T15:34:49.0126035\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -3895,7 +3899,7 @@
     {
       "id": "allowdrop-content-inheritance-parity",
       "priority": 1,
-      "status": "in-progress",
+      "status": "complete",
       "title": "Match WPF AllowDrop content owner and framework inheritance",
       "source": "WPF ContentElement adds the UIElement dependency property as an owner; FrameworkElement and FrameworkContentElement override its metadata to inherit. The earlier Border noninheritance test needs correction.",
       "dependsOn": [],
@@ -3911,16 +3915,13 @@
         "Correct the earlier framework-element noninheritance assertion and test base owners, metadata, inherited values, local overrides, clearing and reparenting on Linux."
       ],
       "nextActions": "Validate source-backed AllowDrop dependency-property inheritance and record any type initialization or drag-and-drop delivery limitations.",
-      "claim": {
-        "owner": "codex-linux-drop-inherit-20261029",
-        "expiresUtc": "2026-10-29T15:34:49.0126035\u002B00:00",
-        "scopes": [
-          "src/RPF.PresentationCore/ContentElement.AllowDrop.cs",
-          "src/RPF.PresentationFramework/FrameworkElement.FocusVisual.cs",
-          "src/RPF.PresentationFramework/FrameworkContentElement.AllowDrop.cs",
-          "tests/RPF.Presentation.Tests/UIElementIsVisibleParityAllowDropTests.cs",
-          "tests/RPF.Presentation.Tests/ContentElementAllowDropParity"
-        ]
+      "claim": null,
+      "completion": {
+        "commit": "739e87c7c7b333dc742a4705a766128805a530f6",
+        "summary": "Match WPF ContentElement AllowDrop owner and framework inheritance; correct earlier Border test",
+        "tests": "Linux Release net10.0 build: zero warnings and errors; focused AllowDrop tests 12 passed. Full presentation 9798 passed, 94 failed, 1 skipped; identical 94 failure identities to prior run, including binding reentry reproduced on clean upstream eb4117e88. Retained WPF source reviewed. GetMetadata(Type) target-type initialization and full drag-and-drop routing are separate follow-ups; native Windows execution unavailable under Linux-only instruction.",
+        "completedUtc": "2026-10-29T11:41:44.5511781\u002B00:00",
+        "owner": "codex-linux-drop-inherit-20261029"
       }
     },
     {
