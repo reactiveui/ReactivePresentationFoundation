@@ -3,6 +3,8 @@
   "nextReady": [
     "freezable-frozen-current-binding",
     "xaml-writer-root-context",
+    "xaml-connection-id-parity",
+    "xaml-root-connection-parity",
     "textblock-inline-formatting"
   ],
   "coordination": {
@@ -206,11 +208,11 @@
         "owner": "codex-inline-20261028-next"
       },
       "binding-source-transfer-dirty-phases": {
-        "commit": "531050a64e1c18544f6e473bfcca8e3d9670fcd2",
-        "summary": "Match initial ordinary OneTime IDataErrorInfo validation before target publication, including reentrant indexer context replacement.",
-        "tests": "Native WPF shared data-error and reentrant indexer fixtures 2/2 each net10/net11. Windows strict Release Presentation build 0 warnings/errors; binding/current cohort 1176/1176 each net10/net11. Linux isolated base 1596229d0 with three matching SHA256 hashes: strict build 0 warnings/errors; focused 4/4 and binding/current 1176/1176 each TFM. Mtpunittestmcp inspected Cobertura; coverage partial.",
-        "nextActions": "Fix deeper OneTime initial target callback context reentry: WPF invokes final validation rule twice while RPF once; and binding replacement inside initial rule leaves null in WPF vs replacement value in RPF. Native/RPF trace probes C:/Temp/WpfInitialRuleFixture/Probe.cs. Extend initial validation coverage for exceptions, deeper contexts and history under unrelated writes. Fix initial target visibility when replacing local value; coordinate active dependency-object scopes. Match OneWayToSource initial transfer. Implement Binding/MultiBinding NotifyOnSourceUpdated and NotifyOnTargetUpdated, Binding routed events and handler helpers, FE/FCE events, XAML options and exact callback timing; audit confirmed native signatures. Continue PriorityBinding dirty/nested edits and missing Multi/Priority/compiled/async BindingStatus. Full WPF parity remains incomplete.",
-        "recordedUtc": "2026-10-29T07:34:37.3473182\u002B00:00",
+        "commit": "814690fd1f41bff67898f5a9088cf15006deb31e",
+        "summary": "Match attached nested initial OneTime target-updated validation on unwind, including null raw proposal after DoNothing.",
+        "tests": "Native WPF deep rule fixture 6/6 and DoNothing fixture 1/1 each net10/net11; native boundary probes confirm Converted/Updated rule steps, UnsetValue/fallback and reentrant rule failure. Windows strict Release build 0 warnings/errors; binding/current cohort 1183/1183 each TFM after routed and visibility updates. Linux base 86d46a602 plus exact upstream visibility and routed files, nine input hashes checked, serial strict build 0 warnings/errors, focused 7/7 and broad 1183/1183 each TFM. Mtpunittestmcp inspected Cobertura; coverage partial.",
+        "nextActions": "Fix initial OneTime target callback UpdateTarget: native converts and validates synchronously while RPF skips; native-backed next fixture preserved in stash codex-next-updatetarget-fixture-before-deep-commit-20261029. Match detached/replaced binding old target-updated rule callbacks on unwind (native invokes with null; RPF stops), and initial binding replacement visible target. Extend deeper validation reentry, sentinel and exception cases. Fix initial target visibility when replacing local value; coordinate active dependency-object scopes. Match OneWayToSource initial transfer. Implement Binding/MultiBinding notification flags, Binding routed events and handler helpers, FE/FCE events, XAML options and timing. Continue PriorityBinding dirty/nested edits and missing Multi/Priority/compiled/async BindingStatus. Full WPF parity remains incomplete.",
+        "recordedUtc": "2026-10-29T08:09:08.4340121\u002B00:00",
         "owner": "codex-onetime-b3257d40f82c"
       },
       "dependency-property-recovery-publication": {
@@ -3217,6 +3219,13 @@
         "command": "claim",
         "baseCommit": "5b9b60bdd4fc889e89f075c51dde04a244c29ac5",
         "validUntilUtc": "2026-10-29T08:36:51.0527098\u002B00:00"
+      },
+      "e349f5586258483cb9cd96f19a84216f": {
+        "id": "binding-source-transfer-dirty-phases",
+        "owner": "codex-onetime-b3257d40f82c",
+        "command": "checkpoint",
+        "baseCommit": "814690fd1f41bff67898f5a9088cf15006deb31e",
+        "validUntilUtc": "2026-10-29T08:34:48.7816770\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -4344,11 +4353,11 @@
         ]
       },
       "lastCheckpoint": {
-        "commit": "531050a64e1c18544f6e473bfcca8e3d9670fcd2",
-        "summary": "Match initial ordinary OneTime IDataErrorInfo validation before target publication, including reentrant indexer context replacement.",
-        "tests": "Native WPF shared data-error and reentrant indexer fixtures 2/2 each net10/net11. Windows strict Release Presentation build 0 warnings/errors; binding/current cohort 1176/1176 each net10/net11. Linux isolated base 1596229d0 with three matching SHA256 hashes: strict build 0 warnings/errors; focused 4/4 and binding/current 1176/1176 each TFM. Mtpunittestmcp inspected Cobertura; coverage partial.",
-        "nextActions": "Fix deeper OneTime initial target callback context reentry: WPF invokes final validation rule twice while RPF once; and binding replacement inside initial rule leaves null in WPF vs replacement value in RPF. Native/RPF trace probes C:/Temp/WpfInitialRuleFixture/Probe.cs. Extend initial validation coverage for exceptions, deeper contexts and history under unrelated writes. Fix initial target visibility when replacing local value; coordinate active dependency-object scopes. Match OneWayToSource initial transfer. Implement Binding/MultiBinding NotifyOnSourceUpdated and NotifyOnTargetUpdated, Binding routed events and handler helpers, FE/FCE events, XAML options and exact callback timing; audit confirmed native signatures. Continue PriorityBinding dirty/nested edits and missing Multi/Priority/compiled/async BindingStatus. Full WPF parity remains incomplete.",
-        "recordedUtc": "2026-10-29T07:34:37.3473182\u002B00:00",
+        "commit": "814690fd1f41bff67898f5a9088cf15006deb31e",
+        "summary": "Match attached nested initial OneTime target-updated validation on unwind, including null raw proposal after DoNothing.",
+        "tests": "Native WPF deep rule fixture 6/6 and DoNothing fixture 1/1 each net10/net11; native boundary probes confirm Converted/Updated rule steps, UnsetValue/fallback and reentrant rule failure. Windows strict Release build 0 warnings/errors; binding/current cohort 1183/1183 each TFM after routed and visibility updates. Linux base 86d46a602 plus exact upstream visibility and routed files, nine input hashes checked, serial strict build 0 warnings/errors, focused 7/7 and broad 1183/1183 each TFM. Mtpunittestmcp inspected Cobertura; coverage partial.",
+        "nextActions": "Fix initial OneTime target callback UpdateTarget: native converts and validates synchronously while RPF skips; native-backed next fixture preserved in stash codex-next-updatetarget-fixture-before-deep-commit-20261029. Match detached/replaced binding old target-updated rule callbacks on unwind (native invokes with null; RPF stops), and initial binding replacement visible target. Extend deeper validation reentry, sentinel and exception cases. Fix initial target visibility when replacing local value; coordinate active dependency-object scopes. Match OneWayToSource initial transfer. Implement Binding/MultiBinding notification flags, Binding routed events and handler helpers, FE/FCE events, XAML options and timing. Continue PriorityBinding dirty/nested edits and missing Multi/Priority/compiled/async BindingStatus. Full WPF parity remains incomplete.",
+        "recordedUtc": "2026-10-29T08:09:08.4340121\u002B00:00",
         "owner": "codex-onetime-b3257d40f82c"
       }
     },
@@ -4743,7 +4752,7 @@
     {
       "id": "xaml-connection-id-parity",
       "priority": 2,
-      "status": "in-progress",
+      "status": "ready",
       "title": "Match XAML writer connection identifier behavior",
       "source": "Deferred BAML now passes nodes to supplied writers; native System.Xaml processes ConnectionId through the root component connector. Coordinate with the deferred resource and XAML root-context owners.",
       "dependsOn": [],
@@ -4755,18 +4764,12 @@
         "Verify native-backed TUnit connection and deferred BAML behavior locally on Windows and Linux net10.0 and net11.0 without GitHub Actions."
       ],
       "nextActions": "Claim the directive file before editing; characterize native System.Xaml root connector timing and coordinate compiled BAML tests with the active resource owner.",
-      "claim": {
-        "owner": "codex-xaml-connection-20261029",
-        "expiresUtc": "2026-10-29T08:07:54.2221970\u002B00:00",
-        "scopes": [
-          "src/RPF.System.Xaml/XamlObjectWriter.Directives.cs"
-        ]
-      }
+      "claim": null
     },
     {
       "id": "xaml-root-connection-parity",
       "priority": 2,
-      "status": "in-progress",
+      "status": "ready",
       "title": "Match root component connector initialization",
       "source": "Native System.Xaml invokes IComponentConnector.Connect(0, root) after root BeginInit and before its after-init callback; coordinate with the XAML connection ID and deferred BAML owners.",
       "dependsOn": [],
@@ -4778,13 +4781,7 @@
         "Verify native-backed TUnit writer and deferred BAML behavior locally on Windows and Linux net10.0 and net11.0 without GitHub Actions."
       ],
       "nextActions": "Claim the construction file before editing; coordinate with the active connection-ID and saved-root owners and preserve native custom-writer behavior.",
-      "claim": {
-        "owner": "codex-xaml-root-connection-20261029",
-        "expiresUtc": "2026-10-29T08:08:55.6684959\u002B00:00",
-        "scopes": [
-          "src/RPF.System.Xaml/XamlObjectWriter.Construction.cs"
-        ]
-      }
+      "claim": null
     },
     {
       "id": "xaml-member-error-state",
