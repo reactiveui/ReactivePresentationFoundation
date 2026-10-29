@@ -672,6 +672,14 @@
         "nextActions": "Implement and test implicit DictionaryKeyProperty XAML dictionary insertion: XamlObjectWriter currently forwards null child.Key rather than evaluating the Key alias. Include explicit-key precedence, missing/null alias behavior, and ItemContainerTemplate/DataTemplate/Style resource cases under separately claimed System.Xaml writer scopes; reassess integration against current upstream.",
         "recordedUtc": "2026-10-29T16:01:54.8974832\u002B00:00",
         "owner": "codex-linux-itemtemplate-20261029"
+      },
+      "exception-routed-event-args-api-parity": {
+        "commit": "99e45ad75bc0a037e1818b8f24dc7dc24acec359",
+        "summary": "Match WPF exception routed event getter metadata",
+        "tests": "Linux net10 strict analyzer-enabled source-linked harness build passed zero warnings/errors; 2/2 focused tests passed. WPF 10.0.13 reference PE compared with source-linked compiled type and getter. The full PresentationFramework and Presentation.Tests projects, Native AOT and native WPF were not run for this increment.",
+        "nextActions": "Run the full PresentationFramework and Presentation.Tests builds and related media event tests against the integrated change, assess Native AOT, and distinguish known Presentation baseline failures. Native WPF execution remains unverified under the Linux-only constraint. Task remains partial pending integrated validation.",
+        "recordedUtc": "2026-10-29T16:04:18.3150465\u002B00:00",
+        "owner": "codex-linux-exception-event-args-20261029"
       }
     },
     "operations": {
@@ -5392,6 +5400,13 @@
         "command": "release",
         "baseCommit": "7f120c1ed1e79310ecc51ab29660b65d90c616e8",
         "validUntilUtc": "2026-10-29T19:23:16.6662362\u002B00:00"
+      },
+      "4cf1e3cc4de445e6ada5d681411d0931": {
+        "id": "exception-routed-event-args-api-parity",
+        "owner": "codex-linux-exception-event-args-20261029",
+        "command": "checkpoint",
+        "baseCommit": "99e45ad75bc0a037e1818b8f24dc7dc24acec359",
+        "validUntilUtc": "2026-10-29T19:58:53.4425045\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -5503,6 +5518,14 @@
           "src/RPF.PresentationFramework/ExceptionRoutedEventArgs.cs",
           "tests/RPF.Presentation.Tests/ExceptionRoutedEventArgsParity"
         ]
+      },
+      "lastCheckpoint": {
+        "commit": "99e45ad75bc0a037e1818b8f24dc7dc24acec359",
+        "summary": "Match WPF exception routed event getter metadata",
+        "tests": "Linux net10 strict analyzer-enabled source-linked harness build passed zero warnings/errors; 2/2 focused tests passed. WPF 10.0.13 reference PE compared with source-linked compiled type and getter. The full PresentationFramework and Presentation.Tests projects, Native AOT and native WPF were not run for this increment.",
+        "nextActions": "Run the full PresentationFramework and Presentation.Tests builds and related media event tests against the integrated change, assess Native AOT, and distinguish known Presentation baseline failures. Native WPF execution remains unverified under the Linux-only constraint. Task remains partial pending integrated validation.",
+        "recordedUtc": "2026-10-29T16:04:18.3150465\u002B00:00",
+        "owner": "codex-linux-exception-event-args-20261029"
       }
     },
     {
