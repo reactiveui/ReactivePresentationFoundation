@@ -423,9 +423,11 @@ public partial class DependencyObject
     /// <returns>The effective value of this request or its reentrant successor.</returns>
     private object? MaterializeDeferredCurrentValue(DependencyProperty property, CurrentValueRequest request)
     {
+        var cloneRead = _activeCloneDeferredRead;
         var deferred = request.Deferred!;
-        var value = EvaluateDeferredFactory(property, request, deferred);
-        if (!OwnsDeferredCurrentValue(property, request))
+        var cloneProperty = MatchCloneDeferredReadProperty(cloneRead, property, request, deferred);
+        var value = EvaluateDeferredFactory(property, request, deferred, cloneProperty);
+        if (!OwnsDeferredCurrentValue(property, request) || !ReferenceEquals(request.Deferred, deferred))
         {
             return GetValue(property);
         }
@@ -435,15 +437,27 @@ public partial class DependencyObject
         deferred.Factory = null;
         deferred.Reference = null;
         GetPropertyStore().MaterializeValue(property.Storage, value);
-        return OwnsDeferredCurrentValue(property, request) ? value : GetValue(property);
+        return OwnsDeferredCurrentValue(property, request) && ReferenceEquals(request.Deferred, deferred) ? value : GetValue(property);
     }
+
+    /// <summary>Matches a captured clone frame against the exact unresolved request being read.</summary>
+    /// <param name="cloneRead">The clone frame captured at materialization entry.</param>
+    /// <param name="property">The live property identity.</param>
+    /// <param name="request">The selected accepted request.</param>
+    /// <param name="deferred">The selected unresolved state.</param>
+    /// <returns>The retained clone property only when every frame identity matches.</returns>
+    private DependencyProperty? MatchCloneDeferredReadProperty(CloneDeferredRead? cloneRead, DependencyProperty property, CurrentValueRequest request, DeferredCurrentValue deferred) =>
+        cloneRead is { } frame && ReferenceEquals(frame.Owner, this) &&
+        ReferenceEquals(frame.Property, property) && ReferenceEquals(frame.Request, request) &&
+        ReferenceEquals(frame.Deferred, deferred) ? frame.CapturedProperty : null;
 
     /// <summary>Evaluates and validates without caching, retaining a failing request for retry.</summary>
     /// <param name="property">The property identity.</param>
     /// <param name="request">The captured request.</param>
     /// <param name="deferred">The exact deferred state.</param>
+    /// <param name="cloneProperty">The retained clone identity, only for a shifted numeric slot.</param>
     /// <returns>The validated candidate.</returns>
-    private object? EvaluateDeferredFactory(DependencyProperty property, CurrentValueRequest request, DeferredCurrentValue deferred)
+    private object? EvaluateDeferredFactory(DependencyProperty property, CurrentValueRequest request, DeferredCurrentValue deferred, DependencyProperty? cloneProperty = null)
     {
         if (deferred.IsResolving)
         {
@@ -454,12 +468,20 @@ public partial class DependencyObject
         try
         {
             var value = deferred.Factory!();
-            if (!OwnsDeferredCurrentValue(property, request))
+            if (!OwnsDeferredCurrentValue(property, request) || !ReferenceEquals(request.Deferred, deferred))
             {
                 return null;
             }
 
-            ValidateDeferredValueType(property, value);
+            if (cloneProperty is null)
+            {
+                ValidateDeferredValueType(property, value);
+            }
+            else if (!cloneProperty.IsValidValue(value))
+            {
+                throw new InvalidOperationException($"'{value}' is not a valid value for property '{cloneProperty.Name}'.");
+            }
+
             ValidateChildAccess(value);
             return value;
         }

@@ -6,6 +6,10 @@ namespace System.Windows;
 /// <summary>Retains effective-entry membership at dependency-property acceptance boundaries.</summary>
 public partial class DependencyObject
 {
+    /// <summary>Retains the exact shifted clone read across the virtual effective-value hook.</summary>
+    [ThreadStatic]
+    private static CloneDeferredRead? _activeCloneDeferredRead;
+
     /// <summary>Captures observed defaults separately from native effective entries for RPF extension modifiers.</summary>
     /// <param name="captured">The native cursor already captured for this copy.</param>
     /// <returns>The potentially modified defaults, without evaluating values or modifier callbacks.</returns>
@@ -44,6 +48,35 @@ public partial class DependencyObject
         var value = GetValue(property);
         var assigned = HasValueAboveInheritance(property) || _inheritedValues?.ContainsKey(property) == true;
         return assigned || HasCurrentAssignmentModifier(property, value) ? value : DependencyProperty.UnsetValue;
+    }
+
+    /// <summary>Resolves a shifted native slot using the property identity retained by the clone cursor.</summary>
+    /// <param name="property">The property currently occupying the numeric slot.</param>
+    /// <param name="capturedProperty">The property retained before resolving that slot.</param>
+    /// <returns>The slot's effective value, validated against the retained identity when deferred.</returns>
+    internal object? ReadCurrentCloneSlotValue(DependencyProperty property, DependencyProperty capturedProperty)
+    {
+        if (ReferenceEquals(property, capturedProperty) || IsSealed)
+        {
+            return GetValue(property);
+        }
+
+        VerifyAccess();
+        if (ReadCurrentValueModifier(property) is not { Deferred: { Factory: not null } deferred } request)
+        {
+            return GetValue(property);
+        }
+
+        var previous = _activeCloneDeferredRead;
+        _activeCloneDeferredRead = new(this, property, capturedProperty, request, deferred);
+        try
+        {
+            return GetValueCore(property);
+        }
+        finally
+        {
+            _activeCloneDeferredRead = previous;
+        }
     }
 
     /// <summary>Reconciles an accepted raw or effective mutation without evaluating application code.</summary>
@@ -144,4 +177,17 @@ public partial class DependencyObject
             return lower;
         }
     }
+
+    /// <summary>Certifies only the exact unresolved request selected for one shifted clone slot.</summary>
+    /// <param name="Owner">The source instance.</param>
+    /// <param name="Property">The live numeric slot's property identity.</param>
+    /// <param name="CapturedProperty">The property retained by the captured cursor.</param>
+    /// <param name="Request">The selected accepted modifier.</param>
+    /// <param name="Deferred">The selected unresolved state.</param>
+    private readonly record struct CloneDeferredRead(
+        DependencyObject Owner,
+        DependencyProperty Property,
+        DependencyProperty CapturedProperty,
+        CurrentValueRequest Request,
+        DeferredCurrentValue Deferred);
 }

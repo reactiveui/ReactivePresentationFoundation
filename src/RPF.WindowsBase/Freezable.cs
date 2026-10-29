@@ -161,7 +161,9 @@ public abstract partial class Freezable : DependencyObject
             return useCurrentValue ? null : DependencyProperty.UnsetValue;
         }
 
-        return useCurrentValue ? GetValue(property) : ReadLocalValue(property);
+        return useCurrentValue
+            ? ReadCurrentCloneSlotValue(property, captured.GetEntry(index).Property)
+            : ReadLocalValue(property);
     }
 
     /// <summary>Applies callback-free accepted membership while retaining native array history.</summary>

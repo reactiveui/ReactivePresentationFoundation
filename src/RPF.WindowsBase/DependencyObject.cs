@@ -88,7 +88,20 @@ public partial class DependencyObject : DispatcherObject
     public object GetValue(DependencyProperty dp)
 #nullable restore annotations
     {
-        return GetValueCore(dp);
+        if (_activeCloneDeferredRead is not { } previous)
+        {
+            return GetValueCore(dp);
+        }
+
+        _activeCloneDeferredRead = null;
+        try
+        {
+            return GetValueCore(dp);
+        }
+        finally
+        {
+            _activeCloneDeferredRead = previous;
+        }
     }
 
     /// <summary>Performs the has local value operation.</summary>
