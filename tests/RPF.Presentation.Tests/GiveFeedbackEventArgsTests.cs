@@ -37,8 +37,9 @@ public sealed class GiveFeedbackEventArgsTests
     private static readonly NullabilityInfoContext s_nullability = new();
 
     /// <summary>All allowed flag combinations and both cursor states round-trip, and cursor choice stays mutable.</summary>
+    /// <returns>The asynchronous assertions.</returns>
     [Test]
-    public void ConstructorAndPropertiesPreserveEveryAllowedCombination()
+    public async Task ConstructorAndPropertiesPreserveEveryAllowedCombination()
     {
         var effects = Enumerable.Range(0, 8)
             .Select(value => (DragDropEffects)value)
@@ -49,19 +50,20 @@ public sealed class GiveFeedbackEventArgsTests
             foreach (var initialCursorChoice in new[] { false, true })
             {
                 var args = Create(effect, initialCursorChoice);
-                Require(args.Effects == effect, "The constructor must preserve every allowed effect combination.");
-                Require(args.UseDefaultCursors == initialCursorChoice, "The constructor must preserve the cursor choice.");
+                await Assert.That(args.Effects == effect).IsTrue().Because("The constructor must preserve every allowed effect combination.");
+                await Assert.That(args.UseDefaultCursors == initialCursorChoice).IsTrue().Because("The constructor must preserve the cursor choice.");
                 args.UseDefaultCursors = !initialCursorChoice;
-                Require(args.UseDefaultCursors == !initialCursorChoice, "The cursor choice must remain mutable.");
+                await Assert.That(args.UseDefaultCursors == !initialCursorChoice).IsTrue().Because("The cursor choice must remain mutable.");
                 args.UseDefaultCursors = initialCursorChoice;
-                Require(args.UseDefaultCursors == initialCursorChoice, "The cursor choice must round-trip in both directions.");
+                await Assert.That(args.UseDefaultCursors == initialCursorChoice).IsTrue().Because("The cursor choice must round-trip in both directions.");
             }
         }
     }
 
-    /// <summary>The genuine debug-only mask check does not rewrite or reject values containing undefined bits.</summary>
+    /// <summary>Undefined effects trigger genuine Debug diagnostics and retain their values in Release.</summary>
+    /// <returns>The asynchronous assertions.</returns>
     [Test]
-    public void UndefinedEffectsAreRetainedAfterTheValidationPath()
+    public async Task UndefinedEffectsFollowConfigurationValidationBehavior()
     {
         DragDropEffects[] effects =
         [
@@ -73,15 +75,14 @@ public sealed class GiveFeedbackEventArgsTests
 
         foreach (var effect in effects)
         {
-            var args = Create(effect, false);
-            Require(args.Effects == effect, "The debug-only mask check must not rewrite or reject an undefined value.");
-            Require(!args.UseDefaultCursors, "The independent cursor flag must remain unchanged.");
+            await DragEventUndefinedFlagsDebug.VerifyAsync("give-feedback", (int)effect, false);
         }
     }
 
     /// <summary>The protected override preserves typed dispatch, multicast order and genuine failure behavior.</summary>
+    /// <returns>The asynchronous assertions.</returns>
     [Test]
-    public void TypedDispatchPreservesCanonicalBehavior()
+    public async Task TypedDispatchPreservesCanonicalBehavior()
     {
         var sender = new object();
         var args = Create(DragDropEffects.Move, true);
@@ -104,25 +105,27 @@ public sealed class GiveFeedbackEventArgsTests
         };
 
         s_dispatch.Invoke(args, [first + second, sender]);
-        Require(ReferenceEquals(observedSender, sender), "Typed dispatch must preserve sender identity.");
-        Require(ReferenceEquals(observedArgs, args), "Typed dispatch must preserve payload identity.");
-        Require(!args.UseDefaultCursors, "A handler mutation must be visible to later handlers and the caller.");
-        Require(order.SequenceEqual([1, 2]), "Typed dispatch must preserve multicast order.");
+        await Assert.That(ReferenceEquals(observedSender, sender)).IsTrue().Because("Typed dispatch must preserve sender identity.");
+        await Assert.That(ReferenceEquals(observedArgs, args)).IsTrue().Because("Typed dispatch must preserve payload identity.");
+        await Assert.That(!args.UseDefaultCursors).IsTrue().Because("A handler mutation must be visible to later handlers and the caller.");
+        await Assert.That(order.SequenceEqual([1, 2])).IsTrue().Because("Typed dispatch must preserve multicast order.");
 
         observedSender = sender;
+        var nullSenderPayloadPreserved = false;
         GiveFeedbackEventHandler nullSenderHandler = (actualSender, eventArgs) =>
         {
             observedSender = actualSender;
-            Require(ReferenceEquals(eventArgs, args), "Null-sender dispatch must preserve the payload.");
+            nullSenderPayloadPreserved = ReferenceEquals(eventArgs, args);
         };
         s_dispatch.Invoke(args, [nullSenderHandler, null!]);
-        Require(observedSender is null, "A null sender must pass through unchanged.");
+        await Assert.That(nullSenderPayloadPreserved).IsTrue();
+        await Assert.That(observedSender is null).IsTrue().Because("A null sender must pass through unchanged.");
 
         var failure = new InvalidOperationException("handler failure");
         GiveFeedbackEventHandler throwingHandler = (_, _) => throw failure;
-        Require(ReferenceEquals(CaptureDispatchFailure(args, throwingHandler, sender), failure), "Handler exceptions must propagate by identity.");
-        Require(CaptureDispatchFailure(args, new RoutedEventHandler((_, _) => { }), sender) is InvalidCastException, "A wrong delegate type must fail at the typed cast.");
-        Require(CaptureDispatchFailure(args, null!, sender) is NullReferenceException, "A null handler must fail when invoked.");
+        await Assert.That(ReferenceEquals(CaptureDispatchFailure(args, throwingHandler, sender), failure)).IsTrue().Because("Handler exceptions must propagate by identity.");
+        await Assert.That(CaptureDispatchFailure(args, new RoutedEventHandler((_, _) => { }), sender) is InvalidCastException).IsTrue().Because("A wrong delegate type must fail at the typed cast.");
+        await Assert.That(CaptureDispatchFailure(args, null!, sender) is NullReferenceException).IsTrue().Because("A null handler must fail when invoked.");
 
         GiveFeedbackEventHandler acceptsNulls = (actualSender, eventArgs) =>
         {
@@ -130,101 +133,103 @@ public sealed class GiveFeedbackEventArgsTests
             observedArgs = eventArgs;
         };
         acceptsNulls(null!, null!);
-        Require(observedSender is null && observedArgs is null, "Direct delegate invocation must preserve nullable-oblivious null values.");
+        await Assert.That(observedSender is null && observedArgs is null).IsTrue().Because("Direct delegate invocation must preserve nullable-oblivious null values.");
     }
 
     /// <summary>The event-data type has the exact declared shape of the pinned runtime source.</summary>
+    /// <returns>The asynchronous assertions.</returns>
     [Test]
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Style", "SST1523", Justification = "The reflection contract check keeps the related event-data metadata in one reviewable unit.")]
-    public void EventArgsMetadataMatchesPinnedRuntimeShape()
+    public async Task EventArgsMetadataMatchesPinnedRuntimeShape()
     {
         var type = typeof(GiveFeedbackEventArgs);
-        Require(type.Assembly.GetName().Name == "PresentationCore", "The physical owner must be PresentationCore.");
-        Require(type.FullName == "System.Windows.GiveFeedbackEventArgs", "The full name must match.");
-        Require(type.Attributes == (TypeAttributes.Public | TypeAttributes.Sealed | TypeAttributes.BeforeFieldInit), "The type flags must match.");
-        Require(type.BaseType == typeof(RoutedEventArgs), "The direct base type must match.");
-        Require(type.GetInterfaces().Select(value => value.FullName).SequenceEqual(typeof(RoutedEventArgs).GetInterfaces().Select(value => value.FullName)), "The payload must not add interfaces.");
+        await Assert.That(type.Assembly.GetName().Name == "PresentationCore").IsTrue().Because("The physical owner must be PresentationCore.");
+        await Assert.That(type.FullName == "System.Windows.GiveFeedbackEventArgs").IsTrue().Because("The full name must match.");
+        await Assert.That(type.Attributes == (TypeAttributes.Public | TypeAttributes.Sealed | TypeAttributes.BeforeFieldInit)).IsTrue().Because("The type flags must match.");
+        await Assert.That(type.BaseType == typeof(RoutedEventArgs)).IsTrue().Because("The direct base type must match.");
+        await Assert.That(type.GetInterfaces().Select(value => value.FullName).SequenceEqual(typeof(RoutedEventArgs).GetInterfaces().Select(value => value.FullName))).IsTrue().Because("The payload must not add interfaces.");
 
         var constructors = type.GetConstructors(DeclaredMembers);
-        Require(constructors.Length == 1 && constructors[0] == s_constructor, "Exactly one declared internal constructor is required.");
-        Require(s_constructor.Attributes == (MethodAttributes.Assembly | MethodAttributes.HideBySig | MethodAttributes.SpecialName | MethodAttributes.RTSpecialName), "Constructor flags must match.");
-        VerifyParameters(s_constructor, [typeof(DragDropEffects), typeof(bool)], ["effects", "useDefaultCursors"]);
+        await Assert.That(constructors.Length == 1 && constructors[0] == s_constructor).IsTrue().Because("Exactly one declared internal constructor is required.");
+        await Assert.That(s_constructor.Attributes == (MethodAttributes.Assembly | MethodAttributes.HideBySig | MethodAttributes.SpecialName | MethodAttributes.RTSpecialName)).IsTrue().Because("Constructor flags must match.");
+        await VerifyParameters(s_constructor, [typeof(DragDropEffects), typeof(bool)], ["effects", "useDefaultCursors"]);
 
         var effects = type.GetProperty(nameof(GiveFeedbackEventArgs.Effects), DeclaredMembers)!;
-        Require(effects.Attributes == PropertyAttributes.None && effects.PropertyType == typeof(DragDropEffects), "Effects property metadata must match.");
-        Require(effects.GetIndexParameters().Length == 0 && effects.SetMethod is null, "Effects must be a non-indexed getter-only property.");
-        VerifyAccessor(effects.GetMethod!, typeof(DragDropEffects), []);
+        await Assert.That(effects.Attributes == PropertyAttributes.None && effects.PropertyType == typeof(DragDropEffects)).IsTrue().Because("Effects property metadata must match.");
+        await Assert.That(effects.GetIndexParameters().Length == 0 && effects.SetMethod is null).IsTrue().Because("Effects must be a non-indexed getter-only property.");
+        await VerifyAccessor(effects.GetMethod!, typeof(DragDropEffects), []);
 
         var cursors = type.GetProperty(nameof(GiveFeedbackEventArgs.UseDefaultCursors), DeclaredMembers)!;
-        Require(cursors.Attributes == PropertyAttributes.None && cursors.PropertyType == typeof(bool), "UseDefaultCursors property metadata must match.");
-        Require(cursors.GetIndexParameters().Length == 0, "UseDefaultCursors must not be indexed.");
-        VerifyAccessor(cursors.GetMethod!, typeof(bool), []);
-        VerifyAccessor(cursors.SetMethod!, typeof(void), [typeof(bool)]);
-        Require(cursors.SetMethod!.GetParameters()[0].Name == "value", "The setter parameter name must match.");
+        await Assert.That(cursors.Attributes == PropertyAttributes.None && cursors.PropertyType == typeof(bool)).IsTrue().Because("UseDefaultCursors property metadata must match.");
+        await Assert.That(cursors.GetIndexParameters().Length == 0).IsTrue().Because("UseDefaultCursors must not be indexed.");
+        await VerifyAccessor(cursors.GetMethod!, typeof(bool), []);
+        await VerifyAccessor(cursors.SetMethod!, typeof(void), [typeof(bool)]);
+        await Assert.That(cursors.SetMethod!.GetParameters()[0].Name == "value").IsTrue().Because("The setter parameter name must match.");
 
-        Require(s_dispatch.Attributes == (MethodAttributes.Family | MethodAttributes.Virtual | MethodAttributes.HideBySig), "The dispatch override flags must match.");
-        Require(s_dispatch.ReturnType == typeof(void), "The dispatch override must return void.");
-        Require(s_dispatch.GetBaseDefinition().DeclaringType == typeof(RoutedEventArgs), "The dispatch method must override RoutedEventArgs.");
-        VerifyParameters(s_dispatch, [typeof(Delegate), typeof(object)], ["genericHandler", "genericTarget"]);
+        await Assert.That(s_dispatch.Attributes == (MethodAttributes.Family | MethodAttributes.Virtual | MethodAttributes.HideBySig)).IsTrue().Because("The dispatch override flags must match.");
+        await Assert.That(s_dispatch.ReturnType == typeof(void)).IsTrue().Because("The dispatch override must return void.");
+        await Assert.That(s_dispatch.GetBaseDefinition().DeclaringType == typeof(RoutedEventArgs)).IsTrue().Because("The dispatch method must override RoutedEventArgs.");
+        await VerifyParameters(s_dispatch, [typeof(Delegate), typeof(object)], ["genericHandler", "genericTarget"]);
         foreach (var parameter in s_dispatch.GetParameters())
         {
-            Require(s_nullability.Create(parameter).ReadState == NullabilityState.Unknown, "Dispatch reference parameters must remain nullable-oblivious.");
+            await Assert.That(s_nullability.Create(parameter).ReadState == NullabilityState.Unknown).IsTrue().Because("Dispatch reference parameters must remain nullable-oblivious.");
         }
 
         var fields = type.GetFields(DeclaredMembers);
-        Require(fields.Length == 2, "The runtime type must contain exactly the two genuine instance fields.");
-        VerifyMutablePrivateField(type.GetField("_effects", DeclaredMembers)!, typeof(DragDropEffects));
-        VerifyMutablePrivateField(type.GetField("_useDefaultCursors", DeclaredMembers)!, typeof(bool));
+        await Assert.That(fields.Length == 2).IsTrue().Because("The runtime type must contain exactly the two genuine instance fields.");
+        await VerifyMutablePrivateField(type.GetField("_effects", DeclaredMembers)!, typeof(DragDropEffects));
+        await VerifyMutablePrivateField(type.GetField("_useDefaultCursors", DeclaredMembers)!, typeof(bool));
 
-        Require(type.GetProperties(DeclaredMembers).Length == 2, "Only the two canonical properties may be declared.");
-        Require(type.GetMethods(DeclaredMembers).Length == 4, "Only the three accessors and dispatch override may be declared.");
-        Require(type.TypeInitializer is null, "No static constructor may be introduced.");
-        Require(type.GetEvents(DeclaredMembers).Length == 0, "No events may be introduced.");
-        Require(type.GetNestedTypes(BindingFlags.Public | BindingFlags.NonPublic).Length == 0, "No nested types may be introduced.");
+        await Assert.That(type.GetProperties(DeclaredMembers).Length == 2).IsTrue().Because("Only the two canonical properties may be declared.");
+        await Assert.That(type.GetMethods(DeclaredMembers).Length == 4).IsTrue().Because("Only the three accessors and dispatch override may be declared.");
+        await Assert.That(type.TypeInitializer is null).IsTrue().Because("No static constructor may be introduced.");
+        await Assert.That(type.GetEvents(DeclaredMembers).Length == 0).IsTrue().Because("No events may be introduced.");
+        await Assert.That(type.GetNestedTypes(BindingFlags.Public | BindingFlags.NonPublic).Length == 0).IsTrue().Because("No nested types may be introduced.");
     }
 
     /// <summary>The delegate retains all four pinned metadata rows and nullable-oblivious signatures.</summary>
+    /// <returns>The asynchronous assertions.</returns>
     [Test]
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Style", "SST1523", Justification = "The reflection contract check keeps the complete generated delegate surface in one reviewable unit.")]
-    public void DelegateMetadataMatchesPinnedContract()
+    public async Task DelegateMetadataMatchesPinnedContract()
     {
         var eventArgsType = typeof(GiveFeedbackEventArgs);
         var type = typeof(GiveFeedbackEventHandler);
-        Require(type.Assembly == eventArgsType.Assembly, "The delegate must share the payload's PresentationCore owner.");
-        Require(type.FullName == "System.Windows.GiveFeedbackEventHandler", "The delegate full name must match.");
-        Require(type.Attributes == (TypeAttributes.Public | TypeAttributes.Sealed), "The delegate type flags must match.");
-        Require(type.BaseType == typeof(MulticastDelegate), "The delegate base type must match.");
-        Require(type.GetInterfaces().Select(value => value.FullName).SequenceEqual(typeof(MulticastDelegate).GetInterfaces().Select(value => value.FullName)), "The delegate must not add interfaces.");
+        await Assert.That(type.Assembly == eventArgsType.Assembly).IsTrue().Because("The delegate must share the payload's PresentationCore owner.");
+        await Assert.That(type.FullName == "System.Windows.GiveFeedbackEventHandler").IsTrue().Because("The delegate full name must match.");
+        await Assert.That(type.Attributes == (TypeAttributes.Public | TypeAttributes.Sealed)).IsTrue().Because("The delegate type flags must match.");
+        await Assert.That(type.BaseType == typeof(MulticastDelegate)).IsTrue().Because("The delegate base type must match.");
+        await Assert.That(type.GetInterfaces().Select(value => value.FullName).SequenceEqual(typeof(MulticastDelegate).GetInterfaces().Select(value => value.FullName))).IsTrue().Because("The delegate must not add interfaces.");
 
         var constructors = type.GetConstructors(DeclaredMembers);
-        Require(constructors.Length == 1, "The delegate must expose one runtime constructor.");
+        await Assert.That(constructors.Length == 1).IsTrue().Because("The delegate must expose one runtime constructor.");
         var constructor = constructors[0];
-        Require(constructor.Attributes == (MethodAttributes.Public | MethodAttributes.HideBySig | MethodAttributes.SpecialName | MethodAttributes.RTSpecialName), "Delegate constructor flags must match.");
-        Require(constructor.MethodImplementationFlags == MethodImplAttributes.Runtime && constructor.GetMethodBody() is null, "The delegate constructor must be runtime implemented.");
-        VerifyParameters(constructor, [typeof(object), typeof(IntPtr)], ["object", "method"]);
-        VerifyReferenceParameterOblivious(constructor.GetParameters()[0], "delegate constructor target");
+        await Assert.That(constructor.Attributes == (MethodAttributes.Public | MethodAttributes.HideBySig | MethodAttributes.SpecialName | MethodAttributes.RTSpecialName)).IsTrue().Because("Delegate constructor flags must match.");
+        await Assert.That(constructor.MethodImplementationFlags == MethodImplAttributes.Runtime && constructor.GetMethodBody() is null).IsTrue().Because("The delegate constructor must be runtime implemented.");
+        await VerifyParameters(constructor, [typeof(object), typeof(IntPtr)], ["object", "method"]);
+        await VerifyReferenceParameterOblivious(constructor.GetParameters()[0], "delegate constructor target");
 
         var methods = type.GetMethods(DeclaredMembers);
-        Require(methods.Length == 3, "The delegate must declare Invoke, BeginInvoke and EndInvoke.");
+        await Assert.That(methods.Length == 3).IsTrue().Because("The delegate must declare Invoke, BeginInvoke and EndInvoke.");
         var invoke = type.GetMethod("Invoke", DeclaredMembers)!;
         var beginInvoke = type.GetMethod("BeginInvoke", DeclaredMembers)!;
         var endInvoke = type.GetMethod("EndInvoke", DeclaredMembers)!;
-        VerifyDelegateMethod(invoke, typeof(void), [typeof(object), eventArgsType], ["sender", "e"]);
-        VerifyDelegateMethod(beginInvoke, typeof(IAsyncResult), [typeof(object), eventArgsType, typeof(AsyncCallback), typeof(object)], ["sender", "e", "callback", "object"]);
-        VerifyDelegateMethod(endInvoke, typeof(void), [typeof(IAsyncResult)], ["result"]);
+        await VerifyDelegateMethod(invoke, typeof(void), [typeof(object), eventArgsType], ["sender", "e"]);
+        await VerifyDelegateMethod(beginInvoke, typeof(IAsyncResult), [typeof(object), eventArgsType, typeof(AsyncCallback), typeof(object)], ["sender", "e", "callback", "object"]);
+        await VerifyDelegateMethod(endInvoke, typeof(void), [typeof(IAsyncResult)], ["result"]);
 
         foreach (var method in methods)
         {
             foreach (var parameter in method.GetParameters().Where(parameter => !parameter.ParameterType.IsValueType))
             {
-                VerifyReferenceParameterOblivious(parameter, method.Name + " parameter");
+                await VerifyReferenceParameterOblivious(parameter, method.Name + " parameter");
             }
         }
 
-        Require(s_nullability.Create(beginInvoke.ReturnParameter).ReadState == NullabilityState.Unknown, "BeginInvoke return metadata must remain nullable-oblivious.");
-        Require(type.GetFields(DeclaredMembers).Length == 0 && type.GetProperties(DeclaredMembers).Length == 0 && type.GetEvents(DeclaredMembers).Length == 0, "The delegate must not declare fields, properties or events.");
-        Require(type.TypeInitializer is null, "The delegate must not declare a static constructor.");
-        Require(type.GetNestedTypes(BindingFlags.Public | BindingFlags.NonPublic).Length == 0, "The delegate must not declare nested types.");
+        await Assert.That(s_nullability.Create(beginInvoke.ReturnParameter).ReadState == NullabilityState.Unknown).IsTrue().Because("BeginInvoke return metadata must remain nullable-oblivious.");
+        await Assert.That(type.GetFields(DeclaredMembers).Length == 0 && type.GetProperties(DeclaredMembers).Length == 0 && type.GetEvents(DeclaredMembers).Length == 0).IsTrue().Because("The delegate must not declare fields, properties or events.");
+        await Assert.That(type.TypeInitializer is null).IsTrue().Because("The delegate must not declare a static constructor.");
+        await Assert.That(type.GetNestedTypes(BindingFlags.Public | BindingFlags.NonPublic).Length == 0).IsTrue().Because("The delegate must not declare nested types.");
     }
 
     private static GiveFeedbackEventArgs Create(DragDropEffects effects, bool useDefaultCursors) =>
@@ -245,54 +250,45 @@ public sealed class GiveFeedbackEventArgsTests
     }
 
     /// <summary>Checks a canonical explicit property accessor.</summary>
-    private static void VerifyAccessor(MethodInfo method, Type returnType, Type[] parameterTypes)
+    private static async Task VerifyAccessor(MethodInfo method, Type returnType, Type[] parameterTypes)
     {
-        Require(method.Attributes == (MethodAttributes.Public | MethodAttributes.HideBySig | MethodAttributes.SpecialName), method.Name + " flags must match.");
-        Require(method.ReturnType == returnType, method.Name + " return type must match.");
-        Require(!method.IsDefined(typeof(CompilerGeneratedAttribute), inherit: false), method.Name + " must remain an explicit accessor.");
-        Require(method.GetParameters().Select(parameter => parameter.ParameterType).SequenceEqual(parameterTypes), method.Name + " parameter types must match.");
+        await Assert.That(method.Attributes == (MethodAttributes.Public | MethodAttributes.HideBySig | MethodAttributes.SpecialName)).IsTrue().Because(method.Name + " flags must match.");
+        await Assert.That(method.ReturnType == returnType).IsTrue().Because(method.Name + " return type must match.");
+        await Assert.That(!method.IsDefined(typeof(CompilerGeneratedAttribute), inherit: false)).IsTrue().Because(method.Name + " must remain an explicit accessor.");
+        await Assert.That(method.GetParameters().Select(parameter => parameter.ParameterType).SequenceEqual(parameterTypes)).IsTrue().Because(method.Name + " parameter types must match.");
     }
 
     /// <summary>Checks a runtime-provided delegate method.</summary>
-    private static void VerifyDelegateMethod(MethodInfo method, Type returnType, Type[] parameterTypes, string[] parameterNames)
+    private static async Task VerifyDelegateMethod(MethodInfo method, Type returnType, Type[] parameterTypes, string[] parameterNames)
     {
-        Require(method.Attributes == (MethodAttributes.Public | MethodAttributes.Virtual | MethodAttributes.HideBySig | MethodAttributes.NewSlot), method.Name + " flags must match.");
-        Require(method.MethodImplementationFlags == MethodImplAttributes.Runtime && method.GetMethodBody() is null, method.Name + " must be runtime implemented.");
-        Require(method.ReturnType == returnType, method.Name + " return type must match.");
-        VerifyParameters(method, parameterTypes, parameterNames);
+        await Assert.That(method.Attributes == (MethodAttributes.Public | MethodAttributes.Virtual | MethodAttributes.HideBySig | MethodAttributes.NewSlot)).IsTrue().Because(method.Name + " flags must match.");
+        await Assert.That(method.MethodImplementationFlags == MethodImplAttributes.Runtime && method.GetMethodBody() is null).IsTrue().Because(method.Name + " must be runtime implemented.");
+        await Assert.That(method.ReturnType == returnType).IsTrue().Because(method.Name + " return type must match.");
+        await VerifyParameters(method, parameterTypes, parameterNames);
     }
 
     /// <summary>Checks exact parameter types, names and flags.</summary>
-    private static void VerifyParameters(MethodBase method, Type[] types, string[] names)
+    private static async Task VerifyParameters(MethodBase method, Type[] types, string[] names)
     {
         var parameters = method.GetParameters();
-        Require(parameters.Length == types.Length && parameters.Length == names.Length, method.Name + " parameter arity must match.");
+        await Assert.That(parameters.Length == types.Length && parameters.Length == names.Length).IsTrue().Because(method.Name + " parameter arity must match.");
         for (var index = 0; index < parameters.Length; index++)
         {
-            Require(parameters[index].ParameterType == types[index], method.Name + " parameter type must match.");
-            Require(parameters[index].Name == names[index], method.Name + " parameter name must match.");
-            Require(parameters[index].Attributes == ParameterAttributes.None, method.Name + " parameter flags must remain empty.");
+            await Assert.That(parameters[index].ParameterType == types[index]).IsTrue().Because(method.Name + " parameter type must match.");
+            await Assert.That(parameters[index].Name == names[index]).IsTrue().Because(method.Name + " parameter name must match.");
+            await Assert.That(parameters[index].Attributes == ParameterAttributes.None).IsTrue().Because(method.Name + " parameter flags must remain empty.");
         }
     }
 
     /// <summary>Checks a genuine mutable private backing field.</summary>
-    private static void VerifyMutablePrivateField(FieldInfo field, Type fieldType)
+    private static async Task VerifyMutablePrivateField(FieldInfo field, Type fieldType)
     {
-        Require(field.Attributes == FieldAttributes.Private, field.Name + " flags must match.");
-        Require(field.FieldType == fieldType, field.Name + " type must match.");
-        Require(!field.IsDefined(typeof(CompilerGeneratedAttribute), inherit: false), field.Name + " must remain explicit storage.");
+        await Assert.That(field.Attributes == FieldAttributes.Private).IsTrue().Because(field.Name + " flags must match.");
+        await Assert.That(field.FieldType == fieldType).IsTrue().Because(field.Name + " type must match.");
+        await Assert.That(!field.IsDefined(typeof(CompilerGeneratedAttribute), inherit: false)).IsTrue().Because(field.Name + " must remain explicit storage.");
     }
 
     /// <summary>Checks that a reference parameter remains nullable-oblivious.</summary>
-    private static void VerifyReferenceParameterOblivious(ParameterInfo parameter, string label) =>
-        Require(s_nullability.Create(parameter).ReadState == NullabilityState.Unknown, label + " must remain nullable-oblivious.");
-
-    /// <summary>Throws when a contract assertion fails.</summary>
-    private static void Require(bool condition, string message)
-    {
-        if (!condition)
-        {
-            throw new InvalidOperationException(message);
-        }
-    }
+    private static async Task VerifyReferenceParameterOblivious(ParameterInfo parameter, string label) =>
+        await Assert.That(s_nullability.Create(parameter).ReadState == NullabilityState.Unknown).IsTrue().Because(label + " must remain nullable-oblivious.");
 }

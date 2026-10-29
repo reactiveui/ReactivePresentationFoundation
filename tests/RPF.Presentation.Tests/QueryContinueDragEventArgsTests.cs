@@ -104,16 +104,13 @@ public sealed class QueryContinueDragEventArgsTests
         }
     }
 
-    /// <summary>The genuine debug-only key-state check does not rewrite or reject undefined bits.</summary>
+    /// <summary>Undefined key-state bits trigger the Debug diagnostic and are retained in Release.</summary>
     /// <returns>The assertion task.</returns>
     [Test]
-    public async Task UndefinedKeyStateIsRetained()
+    public async Task UndefinedKeyStateTriggersDebugDiagnosticOrIsRetained()
     {
         var undefined = (DragDropKeyStates)64;
-        var args = Create(true, undefined);
-        await Assert.That(args.EscapePressed).IsTrue();
-        await Assert.That(args.KeyStates).IsEqualTo(undefined);
-        await Assert.That(args.Action).IsEqualTo(DragAction.Continue);
+        await DragEventUndefinedFlagsDebug.VerifyAsync("query-continue", (int)undefined, true);
     }
 
     /// <summary>All three actions remain mutable, while undefined boundaries fail atomically.</summary>
