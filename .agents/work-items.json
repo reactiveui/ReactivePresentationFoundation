@@ -2752,6 +2752,8 @@
       "scopes": [
         "src/RPF.PresentationFramework/BindingExpression.cs",
         "src/RPF.PresentationFramework/BindingExpression.Transfers.cs",
+        "src/RPF.PresentationFramework/FrameworkElement.Binding.cs",
+        "src/RPF.WindowsBase/DependencyObject.Publications.cs",
         "tests/RPF.Presentation.Tests/BindingExpressionUpdateSourceDirtyParityTests.cs",
         "tests/RPF.Presentation.Tests/BindingValidationTests.cs",
         "tests/RPF.Presentation.Tests/BindingTransferReentryTests.cs",
