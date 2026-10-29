@@ -12,28 +12,28 @@ Receipt matching requires the same complete set of fields and values. Only the t
 
 The evidence publication is an explicit operator action, not a prepared transition: publish it as a separate queue-only commit against the observed authority tip using compare-and-swap, and verify the published commit and preserved queue state. There is no evidence-specific `confirm` operation. After publication, run `dotnet run tools/AgentWork.cs -- list` and review the reconciliation result. Continue only through the normal `prepare`, exact queue-only commit publication, and `confirm` workflow below. A successful reconciliation does not upgrade other clients or make the protocol safe against clients that still ignore remote claims. If such a client or unreconciled evidence is discovered, stop the affected work and reconcile it before relying on the protocol.
 
-Start each session at the repository root with `dotnet run tools/AgentWork.cs -- list`, then claim a ready item before editing. After updating this tool or its BuildTools dependency, run `dotnet run --no-cache tools/AgentWork.cs -- list` once to rebuild the file-based application's dependency cache. Ordinary commands can then reuse it. Contention regressions prepare one fresh CLI build before launching simultaneous `--no-build` processes.
+Pull the latest upstream changes, then start at the repository root with `dotnet run tools/AgentWork.cs -- list` and confirm a claim on a ready item before editing. After updating this tool or its BuildTools dependency, run `dotnet run --no-cache tools/AgentWork.cs -- list` once to rebuild the file-based application's dependency cache. Ordinary commands can then reuse it. Contention regressions prepare one fresh CLI build before launching simultaneous `--no-build` processes.
 
-This assistant signs its own commits non-interactively. Other agents may use the same setup, but unsigned external commits must remain compatible and signing is not a blocking policy for them. Sessions under the same Windows user normally inherit that user's global Git configuration. Another machine or account that chooses to sign can use its own passphrase-free SSH signing key registered as a signing key on GitHub; do not copy another user's private key. Configure that account's `gpg.format` as `ssh`, `user.signingkey` to its signing key, `commit.gpgsign` as `true`, and `gpg.ssh.allowedSignersFile` to an allowed-signers file that permits local verification of the relevant public keys and identities. Verify signing works without prompting.
+Use unsigned commits for implementation and queue publications.
 
 Each claim, renewal, release, checkpoint and completion requires all three steps below. The tool never commits or pushes; the agent explicitly publishes the queue handoff.
 
 1. Prepare the transition. For example:
 
-   ```powershell
-   $owner = 'session-' + [guid]::NewGuid().ToString('N')
+   ```bash
+   owner='session-unique-owner'
    dotnet run tools/AgentWork.cs -- prepare claim-next $owner
    # Or select a specific ready item:
    dotnet run tools/AgentWork.cs -- prepare claim $owner compiled-bindings
    ```
 
    Prepare reads the authority and returns an `operationId`, a private receipt and publication parameters. **Prepare grants no lock or ownership.** Keep the receipt and claim token private and do not edit on the strength of a prepared claim.
-2. Explicitly create a commit containing exactly `publication.content` at `publication.path` and no other changed paths. Encode the content as UTF-8 without a BOM and write the blob with `git hash-object --no-filters -w` or equivalent raw standard input; never apply `autocrlf` or other clean filters. Confirm checks the exact queue bytes. Verify the authority tip matches `publication.expectedCommit` before creating the commit, and make that exact tip its sole parent. Publish it to `publication.branch` with an expected-tip compare-and-swap push. `publication.sha` is the queue blob at `publication.expectedCommit`, not the blob of `publication.content`; hash the exact prepared content to obtain and verify the new blob separately. This assistant signs its own commit non-interactively. Save the full commit SHA. Complete publication before `publication.validUntilUtc`. If the tip changes, prepare again against the latest authority; do not overwrite a competing update. If publication is uncertain or occurs after the deadline, reconcile it before retrying.
+2. Explicitly create an unsigned commit containing exactly `publication.content` at `publication.path` and no other changed paths. Encode the content as UTF-8 without a BOM and write the blob with `git hash-object --no-filters -w` or equivalent raw standard input; never apply `autocrlf` or other clean filters. Confirm checks the exact queue bytes. Verify the authority tip matches `publication.expectedCommit` before creating the commit, and make that exact tip its sole parent. Publish it to `publication.branch` with an expected-tip compare-and-swap push. `publication.sha` is the queue blob at `publication.expectedCommit`, not the blob of `publication.content`; hash the exact prepared content to obtain and verify the new blob separately. Save the full commit SHA. Complete publication before `publication.validUntilUtc`. If the tip changes, prepare again against the latest authority; do not overwrite a competing update. If publication is uncertain or occurs after the deadline, reconcile it before retrying.
 3. Run `dotnet run tools/AgentWork.cs -- confirm <operationId> <publicationSha>`. Confirm rereads the authority, verifies the queue-only publication and checks the operation and current state. Only a successful confirmation of a live claim establishes ownership; confirm a renewal before relying on the extended lease. Confirm every transition, including checkpoint, completion and release. If confirmation fails or ownership is uncertain, stop and reconcile before editing or publishing work.
 
-Every claim lasts 30 minutes. Renew at least every ten minutes while working, including during long tests. Prepare renewal or release with the same owner, task ID and token, then publish and confirm as above:
+The updated client gives new claims a four-hour lease from preparation. The published `expiresUtc` is authoritative, including for claims made by older clients and existing shorter claims; it is not extended by confirmation. Upgrade and rebuild an old or cached client before relying on the four-hour duration: an older client can shorten a renewed lease to 30 minutes. Routine renewal is unnecessary. If work needs more time, prepare, publish and confirm a renewal before the current expiry. Release the claim promptly when finished. Prepare renewal or release with the same owner, task ID and token, then publish and confirm as above:
 
-```powershell
+```bash
 dotnet run tools/AgentWork.cs -- prepare renew $owner compiled-bindings $token
 dotnet run tools/AgentWork.cs -- prepare release $owner compiled-bindings $token
 ```
@@ -42,20 +42,20 @@ An expired claim cannot be renewed: stop work, acquire a new claim and reconcile
 
 Keep task scopes limited to the files or prefixes needed for one coherent unit of work. Split independent backlog work into separate ready items with disjoint scopes so other agents can claim them concurrently; avoid reserving entire test projects or unrelated subsystems. Preserve historical checkpoints and remaining actions when splitting. A claim snapshots its scopes, so never change an active item's scopes in place: checkpoint and release it first, then publish the reviewed queue update against the current authority tip. A blocked item records a hold but does not reserve its scopes; reconcile overlapping work before unblocking it.
 
-Implement and test only owned files. Synchronize the checkout with the latest authority before creating implementation commits, preserving other agents' work. Review the diff and stage explicit paths; never blanket-stage the tree. Commit the tested implementation with a non-interactive signature and obtain its full SHA with `git rev-parse HEAD`. Publish that commit into `origin/main` history before preparing a checkpoint or completion; the tool verifies its ancestry and owned changed paths. After every tested incremental commit, prepare a checkpoint with its exact evidence and concrete remaining actions:
+Implement and test only owned files. Synchronize the checkout with the latest authority before creating implementation commits, preserving other agents' work. Review the diff and stage explicit paths; never blanket-stage the tree. Commit the tested implementation unsigned and obtain its full SHA with `git rev-parse HEAD`. Publish that commit into `origin/main` history before preparing a checkpoint or completion; the tool verifies its ancestry and owned changed paths. For a partial handoff, prepare a checkpoint with its exact evidence and concrete remaining actions before releasing the claim:
 
-```powershell
+```bash
 dotnet run tools/AgentWork.cs -- prepare checkpoint $owner compiled-bindings $token $implementationSha 'Typed runtime implemented' 'Exact tests, TFMs and results' 'Finish compiler generation; test native AOT fixture'
 ```
 
-Publish and confirm the checkpoint as a separate queue-only handoff commit using the three-step workflow. The checkpoint records `lastCheckpoint` and explicit `nextActions` while retaining the lease and in-progress status. Do not recursively checkpoint a handoff-only commit. Initial installation of the tool is a bootstrap exception to claiming before edits. Once all task acceptance criteria are satisfied, prepare, publish and confirm completion:
+Publish and confirm the checkpoint as a separate queue-only handoff commit using the three-step workflow, then release the claim. The checkpoint records `lastCheckpoint` and explicit `nextActions` while retaining the lease and in-progress status until release. Do not recursively checkpoint a handoff-only commit. Initial installation of the tool is a bootstrap exception to claiming before edits. Once all task acceptance criteria are satisfied, prepare, publish and confirm completion, which releases the claim:
 
-```powershell
+```bash
 dotnet run tools/AgentWork.cs -- prepare complete $owner compiled-bindings $token $implementationSha 'Implemented typed bindings' 'Exact test command, TFMs, passing counts and limitations'
 dotnet run tools/AgentWork.cs -- list
 ```
 
-The implementation commit must exist in local `HEAD` and authority history, change only owned paths and touch at least one owned path. The separate queue handoff records the commit SHA, summary and test evidence without a self-referential commit hash. Test evidence is an operator attestation; Git cannot certify test execution. Review that the implementation commit contains the actual work and only authorized changes. After completion, claim and confirm the next ready item before more implementation edits.
+The implementation commit must exist in local `HEAD` and authority history, change only owned paths and touch at least one owned path. The separate queue handoff records the commit SHA, summary and test evidence without a self-referential commit hash. Test evidence is an operator attestation; Git cannot certify test execution. Review that the implementation commit contains the actual work and only authorized changes. After release or completion, pull the latest changes, then claim and confirm the next ready item before more implementation edits.
 
 The local common-directory lock serializes linked worktree operations on a clone; it does not independently coordinate other clones. Environment overrides `RPF_AGENT_WORK_ROOT` and `RPF_AGENT_WORK_SHARED` are for isolated regression fixtures; normal sessions must not set the latter. Seed follow-ups come from the desktop compatibility backlog and have explicit dependencies. Reassess their scope and freshness before claiming, especially after syncing main. Historical cache and memory receipts are scoped evidence and do not establish full WPF parity or native AOT acceptance.
 

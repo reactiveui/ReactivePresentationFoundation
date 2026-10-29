@@ -49,7 +49,7 @@ internal sealed partial class AgentWorkContext
     private const string NextKey = "nextReady";
 
     /// <summary>Lease length in minutes.</summary>
-    private const int LeaseMinutes = 30;
+    private const int LeaseMinutes = 240;
 
     /// <summary>Tracked queue path.</summary>
     private readonly string _queuePath;
