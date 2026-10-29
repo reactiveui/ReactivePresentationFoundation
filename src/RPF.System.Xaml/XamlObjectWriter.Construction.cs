@@ -34,6 +34,19 @@ public partial class XamlObjectWriter
 
         BeginInitialization(frame);
         SetInstanceBaseUri(frame);
+        if (ReferenceEquals(frame.Instance, ReadRootObjectContext()) &&
+            frame.Instance is System.Windows.Markup.IComponentConnector connector)
+        {
+            try
+            {
+                connector.Connect(0, frame.Instance);
+            }
+            catch (Exception error) when (!IsCriticalUriContextError(error))
+            {
+                throw WriterError("Set connectionId threw an exception.", error);
+            }
+        }
+
         OnAfterBeginInit(frame.Instance);
     }
 
