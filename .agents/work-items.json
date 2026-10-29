@@ -131,12 +131,12 @@
     },
     "checkpoints": {
       "github-central-task-locking": {
-        "commit": "f622d8d31ad2afd56d1e875e9e55fcfcba9ec45b",
-        "summary": "Reconcile legacy receipts and historical branch checkpoints without overwriting live reservations",
-        "tests": "Strict RPF.BuildTools and RPF.Sdk.Tests builds net10.0/net11.0: zero warnings/errors; RPF.Sdk.Tests AgentWorkTests TUnit tree filter /*/*/AgentWorkTests/*, max parallel 1: 75 passed, 0 failed, 0 skipped per TFM; Linux x64; logs /tmp/rpf-coordination-tunit-net10-20261029.log and /tmp/rpf-coordination-tunit-net11-20261029.log; Mtpunittest MCP unavailable.",
-        "nextActions": "Validate migration with all participating remote clients and Windows; implement durable recovery if the historical source branch is unavailable; verify full WPF parity separately.",
-        "recordedUtc": "2026-10-29T01:06:47.7904841\u002B00:00",
-        "owner": "codex-repair-verify-20261029"
+        "commit": "0ccfd91d37b00471d3f817b780e385668b62e977",
+        "summary": "Recover superseded checkpoints from full authority history with exact introduction and ancestry proof",
+        "tests": "TUnit AgentWorkTests tree /*/*/AgentWorkTests/*: Windows and Fedora x64, net10.0 and net11.0, 76 passed, 0 failed, 0 skipped per run; Windows net11 SDK build 0 warnings/errors; Fedora archive builds 5 MINVER1001 warnings each because snapshot has no Git metadata; Windows net10 focused new regression 1/1. No GitHub Actions used.",
+        "nextActions": "Validate updated client deployment and reconciliation across participating clones; design verifiable durable recovery for checkpoints absent from authority history when the original source branch is unavailable, without weakening provenance; continue independent WPF parity work.",
+        "recordedUtc": "2026-10-29T04:16:30.7496436\u002B00:00",
+        "owner": "codex-locking-recovery-20261029"
       },
       "textblock-inline-formatting": {
         "commit": "1f6edcab70739a61f400af266a899a705c0e2354",
@@ -1609,6 +1609,13 @@
         "command": "renew",
         "baseCommit": "e46983f4310acf9762769c81613a3f288dce867d",
         "validUntilUtc": "2026-10-29T04:36:10.6188871\u002B00:00"
+      },
+      "79dc2954e2f042d3ab3f75110d166641": {
+        "id": "github-central-task-locking",
+        "owner": "codex-locking-recovery-20261029",
+        "command": "checkpoint",
+        "baseCommit": "0ccfd91d37b00471d3f817b780e385668b62e977",
+        "validUntilUtc": "2026-10-29T04:38:51.3099633\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -1714,12 +1721,12 @@
         ]
       },
       "lastCheckpoint": {
-        "commit": "f622d8d31ad2afd56d1e875e9e55fcfcba9ec45b",
-        "summary": "Reconcile legacy receipts and historical branch checkpoints without overwriting live reservations",
-        "tests": "Strict RPF.BuildTools and RPF.Sdk.Tests builds net10.0/net11.0: zero warnings/errors; RPF.Sdk.Tests AgentWorkTests TUnit tree filter /*/*/AgentWorkTests/*, max parallel 1: 75 passed, 0 failed, 0 skipped per TFM; Linux x64; logs /tmp/rpf-coordination-tunit-net10-20261029.log and /tmp/rpf-coordination-tunit-net11-20261029.log; Mtpunittest MCP unavailable.",
-        "nextActions": "Validate migration with all participating remote clients and Windows; implement durable recovery if the historical source branch is unavailable; verify full WPF parity separately.",
-        "recordedUtc": "2026-10-29T01:06:47.7904841\u002B00:00",
-        "owner": "codex-repair-verify-20261029"
+        "commit": "0ccfd91d37b00471d3f817b780e385668b62e977",
+        "summary": "Recover superseded checkpoints from full authority history with exact introduction and ancestry proof",
+        "tests": "TUnit AgentWorkTests tree /*/*/AgentWorkTests/*: Windows and Fedora x64, net10.0 and net11.0, 76 passed, 0 failed, 0 skipped per run; Windows net11 SDK build 0 warnings/errors; Fedora archive builds 5 MINVER1001 warnings each because snapshot has no Git metadata; Windows net10 focused new regression 1/1. No GitHub Actions used.",
+        "nextActions": "Validate updated client deployment and reconciliation across participating clones; design verifiable durable recovery for checkpoints absent from authority history when the original source branch is unavailable, without weakening provenance; continue independent WPF parity work.",
+        "recordedUtc": "2026-10-29T04:16:30.7496436\u002B00:00",
+        "owner": "codex-locking-recovery-20261029"
       }
     },
     {
