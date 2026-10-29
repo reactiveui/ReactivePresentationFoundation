@@ -458,6 +458,14 @@
         "nextActions": "Complete WPF parity for the pre-existing BeginInvoke(DispatcherPriority, Delegate) and BeginInvoke(Delegate, params object[]) shutdown/dispatch/exception behavior; compare DynamicInvoke wrapping and dispatcher hooks with WPF, preserve typed fast paths and coordinate broader scheduler tests. Validate native Windows WPF and Native AOT. Task remains partial.",
         "recordedUtc": "2026-10-29T13:53:24.3049242\u002B00:00",
         "owner": "codex-linux-dispatcher-legacy-20261029"
+      },
+      "xaml-supplied-base-uri-tests": {
+        "commit": "0c08b32188c3eb3e2234750a95399903eb10f8ef",
+        "summary": "Assert supplied-root base URI callback failures during directive completion, preserving wrapped and critical exception identity.",
+        "tests": "Fedora 45 XamlBaseDirectiveTests net10.0 and net11.0: 8 passed each, with writer implementation 3b6b15fa4. Native Windows runtime not tested.",
+        "nextActions": "Compare directive callback timing and exception identity against native WPF on Windows; complete after native verification.",
+        "recordedUtc": "2026-10-29T13:57:14.5514708\u002B00:00",
+        "owner": "codex-linux-base-uri-1e19babe78d044cbb569422f91bdfd07"
       }
     },
     "operations": {
@@ -4485,6 +4493,13 @@
         "command": "checkpoint",
         "baseCommit": "0c08b32188c3eb3e2234750a95399903eb10f8ef",
         "validUntilUtc": "2026-10-29T17:34:04.2182347\u002B00:00"
+      },
+      "c82e1c3a82514ccf9482164536f99649": {
+        "id": "xaml-supplied-base-uri-tests",
+        "owner": "codex-linux-base-uri-1e19babe78d044cbb569422f91bdfd07",
+        "command": "checkpoint",
+        "baseCommit": "355522f18f378ef6693facf8bd4532aa2fe5f91f",
+        "validUntilUtc": "2026-10-29T17:47:45.3801209\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -6706,6 +6721,14 @@
         "scopes": [
           "tests/RPF.Presentation.Tests/XamlBaseDirectiveTests.cs"
         ]
+      },
+      "lastCheckpoint": {
+        "commit": "0c08b32188c3eb3e2234750a95399903eb10f8ef",
+        "summary": "Assert supplied-root base URI callback failures during directive completion, preserving wrapped and critical exception identity.",
+        "tests": "Fedora 45 XamlBaseDirectiveTests net10.0 and net11.0: 8 passed each, with writer implementation 3b6b15fa4. Native Windows runtime not tested.",
+        "nextActions": "Compare directive callback timing and exception identity against native WPF on Windows; complete after native verification.",
+        "recordedUtc": "2026-10-29T13:57:14.5514708\u002B00:00",
+        "owner": "codex-linux-base-uri-1e19babe78d044cbb569422f91bdfd07"
       }
     }
   ]
