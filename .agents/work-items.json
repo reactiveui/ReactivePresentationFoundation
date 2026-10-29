@@ -30,14 +30,19 @@
     "deferrable-content-bridge",
     "xaml-writer-root-context",
     "xaml-connection-id-parity",
+    "xaml-root-connection-parity",
+    "xaml-member-error-state",
     "xaml-event-root-parity",
     "wpf-deferred-loader-state",
+    "xaml-connection-state",
     "priority-binding-status-parity",
     "keyboard-focused-readonly-parity",
     "xaml-supplied-base-uri-tests",
     "contentelement-enabled-core-phase",
     "enabled-parent-descendant-propagation",
     "deferrable-content-dictionary-integration",
+    "xaml-getobject-declared-type",
+    "xaml-getobject-failed-completion",
     "textblock-content-host-parity",
     "textblock-inline-formatting",
     "queue-history-scan-optimization"
@@ -92,20 +97,6 @@
           "tests/RPF.Presentation.Tests/TextBlockInlineFormattingEmptyRunParityTests"
         ],
         "tokenHash": "0B64A38710F3D9F220FDF304097D81A623D032CD9FDD8ED8A339D1BCA78495E1"
-      },
-      "xaml-getobject-declared-type": {
-        "owner": "codex-getobject-broad-3da48eca1faf4823b812a3cc93883fb4",
-        "expiresUtc": "2026-10-29T22:48:57.4680262\u002B00:00",
-        "scopes": [
-          "src/RPF.System.Xaml/XamlObjectWriter.Members.cs",
-          "src/RPF.System.Xaml/XamlObjectWriter.Completion.cs",
-          "src/RPF.System.Xaml/XamlObjectWriter.Frames.cs",
-          "src/RPF.System.Xaml/XamlObjectWriter.Nodes.cs",
-          "src/RPF.System.Xaml/XamlObjectWriter.cs",
-          "tests/RPF.Presentation.Tests/XamlGetObjectDeclaredTypeParity",
-          "tests/RPF.Presentation.Tests/XamlGetObjectCompletionParity"
-        ],
-        "tokenHash": "E2744F7641FAA5250ED27FB3828E19EEF70CE6C511B38FA86817BF35E4A3A73B"
       }
     },
     "completed": {
@@ -5772,6 +5763,13 @@
         "command": "checkpoint",
         "baseCommit": "49dda0d67e987d802f9154aece345be3718d47a8",
         "validUntilUtc": "2026-10-29T22:48:57.4680262\u002B00:00"
+      },
+      "719b6355cca74290a1cba23ca30d3587": {
+        "id": "xaml-getobject-declared-type",
+        "owner": "codex-getobject-broad-3da48eca1faf4823b812a3cc93883fb4",
+        "command": "release",
+        "baseCommit": "9d6d1fffdb730b7d09f3956aa19bd40881a7ae70",
+        "validUntilUtc": "2026-10-29T22:48:57.4680262\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -9017,7 +9015,7 @@
     {
       "id": "xaml-getobject-declared-type",
       "priority": 2,
-      "status": "in-progress",
+      "status": "ready",
       "title": "Preserve declared type for XAML GetObject frames",
       "source": "Native XamlObjectWriter.WriteGetObject records the declared member type; selecting the runtime type changes WPF callback and ambient dispatch.",
       "dependsOn": [],
@@ -9035,19 +9033,7 @@
         "Verify focused TUnit behavior and related existing writer regressions on Fedora net10.0 and net11.0."
       ],
       "nextActions": "Claim before edits; compare native WPF writer source and verify declared-type callback and collection behavior.",
-      "claim": {
-        "owner": "codex-getobject-broad-3da48eca1faf4823b812a3cc93883fb4",
-        "expiresUtc": "2026-10-29T22:48:57.4680262\u002B00:00",
-        "scopes": [
-          "src/RPF.System.Xaml/XamlObjectWriter.Members.cs",
-          "src/RPF.System.Xaml/XamlObjectWriter.Completion.cs",
-          "src/RPF.System.Xaml/XamlObjectWriter.Frames.cs",
-          "src/RPF.System.Xaml/XamlObjectWriter.Nodes.cs",
-          "src/RPF.System.Xaml/XamlObjectWriter.cs",
-          "tests/RPF.Presentation.Tests/XamlGetObjectDeclaredTypeParity",
-          "tests/RPF.Presentation.Tests/XamlGetObjectCompletionParity"
-        ]
-      },
+      "claim": null,
       "lastCheckpoint": {
         "commit": "49dda0d67e987d802f9154aece345be3718d47a8",
         "summary": "Restore retrieved-frame namespaces, detect duplicate object values, retain the live untyped frame after reentrant Clear, and verify declared collection and ambient dispatch.",
