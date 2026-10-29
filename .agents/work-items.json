@@ -5,10 +5,8 @@
     "binding-expression-status-api",
     "binding-source-transfer-dirty-phases",
     "freezable-frozen-current-binding",
-    "framework-language-api-metadata",
     "textblock-inline-parent-publication",
     "dependency-property-recovery-publication",
-    "uielement-isvisible-parity",
     "deferred-resource-dictionary-parity",
     "deferrable-content-bridge",
     "xaml-writer-root-context",
@@ -138,6 +136,22 @@
           "tests/RPF.Sdk.Tests/AgentWorkLegacyHistory"
         ],
         "tokenHash": "F33EF62EC6FC6932FDCEF927D4848DFF2498AACD0700968DD913BE2EC0C16944"
+      },
+      "uielement-isvisible-parity": {
+        "owner": "codex-linux-uid-parity-20261029",
+        "expiresUtc": "2026-10-29T14:46:00.1118094\u002B00:00",
+        "scopes": [
+          "src/RPF.PresentationCore/UIElement.cs",
+          "src/RPF.PresentationCore/UIElement.IsVisible",
+          "tools/GenerateWpfEventApi.cs",
+          "src/RPF.PresentationCore/Visual.TreeTransactions.cs",
+          "src/RPF.PresentationFramework/FrameworkElement.Lifecycle.cs",
+          "src/RPF.PresentationFramework/FrameworkElement.Initialization.cs",
+          "src/RPF.PresentationFramework/Window.cs",
+          "tests/RPF.Presentation.Tests/UIElementIsVisibleParity",
+          "tests/RPF.Presentation.Tests/FrameworkInitializationTests.cs"
+        ],
+        "tokenHash": "154932137AF0554CE49FC92FAEC9C7B192000D3E71892675B2B57B29D89ED983"
       }
     },
     "completed": {
@@ -3691,6 +3705,13 @@
         "command": "complete",
         "baseCommit": "0489a19b8076fe9ecc500e360738781d1d9fc099",
         "validUntilUtc": "2026-10-29T14:34:05.3208654\u002B00:00"
+      },
+      "094917bd912040a499d93279776fdbfe": {
+        "id": "uielement-isvisible-parity",
+        "owner": "codex-linux-uid-parity-20261029",
+        "command": "claim",
+        "baseCommit": "b7b2190741204c7c233490c2c94a0db0c0eec4db",
+        "validUntilUtc": "2026-10-29T14:46:00.1118094\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -5087,7 +5108,7 @@
     {
       "id": "uielement-isvisible-parity",
       "priority": 1,
-      "status": "ready",
+      "status": "in-progress",
       "title": "Match WPF UIElement IsVisible API and behavior",
       "source": "Native WPF API comparison 2026-10-29 identified missing UIElement.IsVisibleProperty",
       "dependsOn": [],
@@ -5106,7 +5127,21 @@
         "Compare and match the public WPF UIElement IsVisible API, dependency property metadata, visibility propagation and notification behavior against native WPF.",
         "Verify native-backed TUnit cases locally on Windows and Linux; record exact evidence and remaining limits."
       ],
-      "claim": null,
+      "claim": {
+        "owner": "codex-linux-uid-parity-20261029",
+        "expiresUtc": "2026-10-29T14:46:00.1118094\u002B00:00",
+        "scopes": [
+          "src/RPF.PresentationCore/UIElement.cs",
+          "src/RPF.PresentationCore/UIElement.IsVisible",
+          "tools/GenerateWpfEventApi.cs",
+          "src/RPF.PresentationCore/Visual.TreeTransactions.cs",
+          "src/RPF.PresentationFramework/FrameworkElement.Lifecycle.cs",
+          "src/RPF.PresentationFramework/FrameworkElement.Initialization.cs",
+          "src/RPF.PresentationFramework/Window.cs",
+          "tests/RPF.Presentation.Tests/UIElementIsVisibleParity",
+          "tests/RPF.Presentation.Tests/FrameworkInitializationTests.cs"
+        ]
+      },
       "lastCheckpoint": {
         "commit": "05c19877cf0757c480100e36168faa6877f4e794",
         "summary": "Add WPF IsHitTestVisible API, shared event and source-backed 2D ancestor coercion",
