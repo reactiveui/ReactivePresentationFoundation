@@ -47,7 +47,7 @@
       },
       "binding-expression-status-api": {
         "owner": "codex-binding-status-20261029",
-        "expiresUtc": "2026-10-29T03:32:02.7417562\u002B00:00",
+        "expiresUtc": "2026-10-29T03:41:42.3649623\u002B00:00",
         "scopes": [
           "src/RPF.PresentationFramework/BindingExpressionBase.cs",
           "src/RPF.PresentationFramework/BindingExpression.cs",
@@ -1203,6 +1203,13 @@
         "command": "renew",
         "baseCommit": "62bd2f953642ee59cb5a778a93e50258dcdcf0ce",
         "validUntilUtc": "2026-10-29T03:32:26.0767298\u002B00:00"
+      },
+      "3c5fd43251b740959e01491a4e1b20ef": {
+        "id": "binding-expression-status-api",
+        "owner": "codex-binding-status-20261029",
+        "command": "renew",
+        "baseCommit": "956bcce000f66c55ef4a742cd78913be58cd6352",
+        "validUntilUtc": "2026-10-29T03:32:02.7417562\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -2274,7 +2281,7 @@
       ],
       "claim": {
         "owner": "codex-binding-status-20261029",
-        "expiresUtc": "2026-10-29T03:32:02.7417562\u002B00:00",
+        "expiresUtc": "2026-10-29T03:41:42.3649623\u002B00:00",
         "scopes": [
           "src/RPF.PresentationFramework/BindingExpressionBase.cs",
           "src/RPF.PresentationFramework/BindingExpression.cs",
