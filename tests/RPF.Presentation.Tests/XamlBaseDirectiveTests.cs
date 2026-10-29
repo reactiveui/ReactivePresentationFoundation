@@ -116,11 +116,12 @@ public sealed class XamlBaseDirectiveTests
     [Test]
     public async Task UriContextApplicationFailureIsWrapped()
     {
-        var instance = new FailingUriContext(new FormatException("Rejected base URI"));
+        var failure = new FormatException("Rejected base URI");
+        var instance = new FailingUriContext(failure);
         using var writer = CreateWriter(new XamlObjectWriterSettings { RootObjectInstance = instance });
         writer.WriteStartObject(writer.SchemaContext.GetXamlType(instance.GetType()));
-        WriteBase(writer, AbsoluteUri);
-        await Assert.That(() => writer.WriteEndObject()).Throws<XamlObjectWriterException>();
+        var exception = await Assert.That(() => WriteBase(writer, AbsoluteUri)).Throws<XamlObjectWriterException>();
+        await Assert.That(exception!.InnerException).IsSameReferenceAs(failure);
         writer.Clear();
     }
 
@@ -129,11 +130,12 @@ public sealed class XamlBaseDirectiveTests
     [Test]
     public async Task CriticalUriContextFailurePropagates()
     {
-        var instance = new FailingUriContext(new System.Security.SecurityException());
+        var failure = new System.Security.SecurityException();
+        var instance = new FailingUriContext(failure);
         using var writer = CreateWriter(new XamlObjectWriterSettings { RootObjectInstance = instance });
         writer.WriteStartObject(writer.SchemaContext.GetXamlType(instance.GetType()));
-        WriteBase(writer, AbsoluteUri);
-        await Assert.That(() => writer.WriteEndObject()).Throws<System.Security.SecurityException>();
+        var exception = await Assert.That(() => WriteBase(writer, AbsoluteUri)).Throws<System.Security.SecurityException>();
+        await Assert.That(exception).IsSameReferenceAs(failure);
         writer.Clear();
     }
 
