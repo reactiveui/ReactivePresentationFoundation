@@ -705,6 +705,14 @@
         "nextActions": "Partial implementation published; claim and confirm before further edits. Review the tested implementation and revalidate on the latest source graph after later disjoint upstream commits. Resolve the nine preexisting keyboard navigation/focus failures and DecoratorRecoveryTests.BeforeBaseReparentAndRepeatedBaseKeepTheNewestJointOwner under properly coordinated scopes; preserve all keyboard/content/visibility/framework-language/text/dependency-property recovery handoffs. Compare TextElementCollection.SetItem dual-throw observer failures with native WPF to establish exception identity/ordering; current native ordering is unverified. Run native Windows WPF comparisons on net10.0/net11.0, UIElement3D, broader input/automation invalidation, trimming and native AOT; do not mark full IsEnabled/WPF/AOT acceptance complete. Recover/retain exact test filters for reproducibility and use required MCP integrations when available. Preserve all historical receipts and next actions below.\n\nPrior nextActions retained verbatim:\nClaim and confirm these exact scopes before implementation. Re-review historical 981af6765a7583a83424f77896fa87f11674ec16 and current WPF/current main; adapt its 28 product files plus the three current split lifecycle/event callers without restoring obsolete event fields or replacing current authority/recovery behavior. The ForcedEnabledWalkTests prefix intentionally covers its partial test files; all product scopes and both WindowsBase test scopes are exact paths. Coordinate overlaps with released uielement-isvisible-parity, keyboard-focused-readonly-parity, contentelement-enabled-core-phase, framework-language-api-metadata, textblock-inline-parent-publication and dependency-property-recovery-publication through normal live conflict checks, preserving their records unchanged. Implement and verify topology, native false-only synchronization, continuation/certificates and ABA invalidation as one coherent integration. Use relevant available MCP skills/servers and TUnit assertions; record any required unavailable integration explicitly. Run strict Linux net10.0/net11.0 builds and meaningful scoped regressions, retain unresolved ContentElement keyboard observer failures as explicit work, checkpoint any partial implementation with exact evidence, and leave 3D/input/automation/Windows/trimming/native AOT gaps explicit.",
         "recordedUtc": "2026-10-29T15:59:14.0055028\u002B00:00",
         "owner": "codex-enabled-propagation-20261029-71cffdb77197"
+      },
+      "item-container-template-parity": {
+        "commit": "f4a27b93a33cac9a604940eeda77e9301d7330e3",
+        "summary": "Added WPF ItemContainerTemplate public API, key generation, schema alias and explicit-key XAML coverage.",
+        "tests": "Linux Release net10.0 strict PresentationFramework and test-only Presentation.Tests builds passed zero warnings/errors; ItemContainerTemplateParityTests 4/4 passed. Separate C# probe confirmed unkeyed dictionary markup throws XamlParseException with null-key ArgumentNullException. Tested 31c712e16 plus owned files; published on parent f1766f612 after other upstream changes; native WPF runtime not run.",
+        "nextActions": "Implement and test implicit DictionaryKeyProperty XAML dictionary insertion: XamlObjectWriter currently forwards null child.Key rather than evaluating the Key alias. Include explicit-key precedence, missing/null alias behavior, and ItemContainerTemplate/DataTemplate/Style resource cases under separately claimed System.Xaml writer scopes; reassess integration against current upstream.",
+        "recordedUtc": "2026-10-29T16:01:54.8974832\u002B00:00",
+        "owner": "codex-linux-itemtemplate-20261029"
       }
     },
     "operations": {
@@ -5404,6 +5412,13 @@
         "command": "complete",
         "baseCommit": "478fd38355d3574763f9af662ab1cd18d836197a",
         "validUntilUtc": "2026-10-29T19:52:04.5848649\u002B00:00"
+      },
+      "916a3fa688f046f9a56cc91e7c120019": {
+        "id": "item-container-template-parity",
+        "owner": "codex-linux-itemtemplate-20261029",
+        "command": "checkpoint",
+        "baseCommit": "f4a27b93a33cac9a604940eeda77e9301d7330e3",
+        "validUntilUtc": "2026-10-29T19:45:47.8203060\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -5467,7 +5482,8 @@
         "Match WPF lazy allocation and reset, null and index validation, typed versus IList assignment, CopyTo and enumerator lifecycle while retaining RPF snapshots.",
         "Add C# tests for unallocated and allocated-empty states, mutation and error ordering, partial AddRange and enumeration; run strict Linux builds and focused tests."
       ],
-      "nextActions": "Claim before editing; keep owner inheritance-context behavior in the separate blocked follow-up."
+      "nextActions": "Claim before editing; keep owner inheritance-context behavior in the separate blocked follow-up.",
+      "claim": null
     },
     {
       "id": "inputbinding-owner-inheritance-context-parity",
@@ -5488,7 +5504,8 @@
         "Audit WPF owner context, duplicate ownership, reentrancy and binding update behavior; reconcile dependencies and adjust scope before unblocking.",
         "Implement and test the resulting cohesive parity task after confirming a disjoint live claim."
       ],
-      "nextActions": "Review inherited CommandParameter DataContext and lifecycle semantics separately; do not infer support from the collection lifecycle checkpoint."
+      "nextActions": "Review inherited CommandParameter DataContext and lifecycle semantics separately; do not infer support from the collection lifecycle checkpoint.",
+      "claim": null
     },
     {
       "id": "exception-routed-event-args-api-parity",
@@ -5609,6 +5626,14 @@
           "src/RPF.PresentationFramework/Controls/ItemContainerTemplate.cs",
           "tests/RPF.Presentation.Tests/ItemContainerTemplateParityTests.cs"
         ]
+      },
+      "lastCheckpoint": {
+        "commit": "f4a27b93a33cac9a604940eeda77e9301d7330e3",
+        "summary": "Added WPF ItemContainerTemplate public API, key generation, schema alias and explicit-key XAML coverage.",
+        "tests": "Linux Release net10.0 strict PresentationFramework and test-only Presentation.Tests builds passed zero warnings/errors; ItemContainerTemplateParityTests 4/4 passed. Separate C# probe confirmed unkeyed dictionary markup throws XamlParseException with null-key ArgumentNullException. Tested 31c712e16 plus owned files; published on parent f1766f612 after other upstream changes; native WPF runtime not run.",
+        "nextActions": "Implement and test implicit DictionaryKeyProperty XAML dictionary insertion: XamlObjectWriter currently forwards null child.Key rather than evaluating the Key alias. Include explicit-key precedence, missing/null alias behavior, and ItemContainerTemplate/DataTemplate/Style resource cases under separately claimed System.Xaml writer scopes; reassess integration against current upstream.",
+        "recordedUtc": "2026-10-29T16:01:54.8974832\u002B00:00",
+        "owner": "codex-linux-itemtemplate-20261029"
       }
     },
     {
