@@ -26,18 +26,19 @@ public abstract class ValidationRule
     /// <summary>Gets or sets whether the rule also runs when the source updates the target.</summary>
     public bool ValidatesOnTargetUpdated { get; set; }
 
+#nullable disable annotations
     /// <summary>Validates a proposed value.</summary>
     /// <param name="value">The value being transferred.</param>
     /// <param name="cultureInfo">The binding conversion culture.</param>
     /// <returns>The validation result.</returns>
-    public abstract ValidationResult Validate(object? value, Globalization.CultureInfo cultureInfo);
+    public abstract ValidationResult Validate(object value, Globalization.CultureInfo cultureInfo);
 
     /// <summary>Validates a proposed value with access to its binding expression.</summary>
     /// <param name="value">The value being transferred.</param>
     /// <param name="cultureInfo">The binding conversion culture.</param>
     /// <param name="owner">The binding expression performing the transfer.</param>
     /// <returns>The validation result.</returns>
-    public virtual ValidationResult Validate(object? value, Globalization.CultureInfo cultureInfo, Data.BindingExpressionBase owner) =>
+    public virtual ValidationResult Validate(object value, Globalization.CultureInfo cultureInfo, Data.BindingExpressionBase owner) =>
         Validate(ValidationStep is ValidationStep.UpdatedValue or ValidationStep.CommittedValue ? owner : value, cultureInfo);
 
     /// <summary>Validates a proposed value with access to its binding group.</summary>
@@ -45,6 +46,7 @@ public abstract class ValidationRule
     /// <param name="cultureInfo">The binding conversion culture.</param>
     /// <param name="owner">The binding group performing the transaction.</param>
     /// <returns>The validation result.</returns>
-    public virtual ValidationResult Validate(object? value, Globalization.CultureInfo cultureInfo, Data.BindingGroup owner) =>
-        Validate(ValidationStep is ValidationStep.UpdatedValue or ValidationStep.CommittedValue ? owner : value, cultureInfo);
+    public virtual ValidationResult Validate(object value, Globalization.CultureInfo cultureInfo, Data.BindingGroup owner) =>
+        Validate(owner, cultureInfo);
+#nullable restore annotations
 }
