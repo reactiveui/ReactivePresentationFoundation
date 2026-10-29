@@ -155,6 +155,18 @@
           "tests/RPF.Presentation.Tests/GridDefinitionOffsetParity"
         ],
         "tokenHash": "30DDAFB8F90165C953885F4C6818546F62CCDD6A90E03B43606B793D9F67B8AA"
+      },
+      "framework-selector-nullability-parity": {
+        "owner": "codex-linux-selector-metadata-20261029",
+        "expiresUtc": "2026-10-29T17:27:45.3808746\u002B00:00",
+        "scopes": [
+          "src/RPF.PresentationFramework/DataTemplateSelector.cs",
+          "src/RPF.PresentationFramework/StyleSelector.cs",
+          "src/RPF.PresentationFramework/ItemContainerTemplateSelector.cs",
+          "src/RPF.PresentationFramework/GroupStyleSelector.cs",
+          "tests/RPF.Presentation.Tests/FrameworkSelectorNullabilityParity"
+        ],
+        "tokenHash": "AC1A66C83BD9F8BB7AFE7191003F3EA031CF1C9C6D6FF85E36481C02916F9319"
       }
     },
     "completed": {
@@ -4281,6 +4293,13 @@
         "command": "release",
         "baseCommit": "74641f2d9f4c631c3937121d1ae0659be8d21899",
         "validUntilUtc": "2026-10-29T17:00:40.4506780\u002B00:00"
+      },
+      "ef28f36f07b844388853b43e2de1d44b": {
+        "id": "framework-selector-nullability-parity",
+        "owner": "codex-linux-selector-metadata-20261029",
+        "command": "claim",
+        "baseCommit": "069313efc9235fe44bb2d03be1ccb1b1c3b19d7d",
+        "validUntilUtc": "2026-10-29T17:27:45.3808746\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -4332,7 +4351,7 @@
     {
       "id": "framework-selector-nullability-parity",
       "priority": 2,
-      "status": "ready",
+      "status": "in-progress",
       "title": "Match WPF selector API nullable metadata",
       "source": "WPF reference selector methods and GroupStyleSelector delegate expose nullable-oblivious reference signatures without nullable attributes; RPF emits nullable annotations.",
       "dependsOn": [],
@@ -4348,7 +4367,17 @@
         "Add C# reflection and null-input tests; run relevant Linux tests and compare WPF reference metadata."
       ],
       "nextActions": "Claim before edits; verify nullability and raw attribute metadata against the WPF reference assembly and existing derived selector overrides.",
-      "claim": null
+      "claim": {
+        "owner": "codex-linux-selector-metadata-20261029",
+        "expiresUtc": "2026-10-29T17:27:45.3808746\u002B00:00",
+        "scopes": [
+          "src/RPF.PresentationFramework/DataTemplateSelector.cs",
+          "src/RPF.PresentationFramework/StyleSelector.cs",
+          "src/RPF.PresentationFramework/ItemContainerTemplateSelector.cs",
+          "src/RPF.PresentationFramework/GroupStyleSelector.cs",
+          "tests/RPF.Presentation.Tests/FrameworkSelectorNullabilityParity"
+        ]
+      }
     },
     {
       "id": "window-collection-nongeneric-copy-parity",
