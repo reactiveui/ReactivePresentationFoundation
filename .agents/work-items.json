@@ -3,8 +3,7 @@
   "nextReady": [
     "github-central-task-locking",
     "freezable-frozen-current-binding",
-    "dependency-property-recovery-publication",
-    "uielement-isvisible-parity"
+    "dependency-property-recovery-publication"
   ],
   "coordination": {
     "version": 1,
@@ -61,6 +60,16 @@
           "tests/RPF.Presentation.Tests/FrameworkLanguageApiParity"
         ],
         "tokenHash": "302956B7AB14FCDED07399FF8A4E2ACA705EF1D11979E372E4A81E9BF77566AD"
+      },
+      "uielement-isvisible-parity": {
+        "owner": "codex-linux-isvisible-20261029",
+        "expiresUtc": "2026-10-29T02:52:15.1930979\u002B00:00",
+        "scopes": [
+          "src/RPF.PresentationCore/UIElement.cs",
+          "src/RPF.PresentationCore/UIElement.IsVisible",
+          "tests/RPF.Presentation.Tests/UIElementIsVisibleParity"
+        ],
+        "tokenHash": "02B1E6B8877481F59CF30C63EAD57F9D8048AE5FB3D3BD452CFF2F3F69C28017"
       }
     },
     "completed": {
@@ -883,6 +892,13 @@
         "command": "checkpoint",
         "baseCommit": "3d772f7f721a75db7061cea4c13c42c3d1d4cbf2",
         "validUntilUtc": "2026-10-29T02:46:49.1487522\u002B00:00"
+      },
+      "3cefba6341e14ef891f3df5a83b1bbc4": {
+        "id": "uielement-isvisible-parity",
+        "owner": "codex-linux-isvisible-20261029",
+        "command": "claim",
+        "baseCommit": "5705d5a68cdbad9ecad0c5e26cff6523cb1ca419",
+        "validUntilUtc": "2026-10-29T02:52:15.1930979\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -2090,7 +2106,7 @@
     {
       "id": "uielement-isvisible-parity",
       "priority": 1,
-      "status": "ready",
+      "status": "in-progress",
       "title": "Match WPF UIElement IsVisible API and behavior",
       "source": "Native WPF API comparison 2026-10-29 identified missing UIElement.IsVisibleProperty",
       "dependsOn": [],
@@ -2103,7 +2119,15 @@
         "Compare and match the public WPF UIElement IsVisible API, dependency property metadata, visibility propagation and notification behavior against native WPF.",
         "Verify native-backed TUnit cases locally on Windows and Linux; record exact evidence and remaining limits."
       ],
-      "claim": null
+      "claim": {
+        "owner": "codex-linux-isvisible-20261029",
+        "expiresUtc": "2026-10-29T02:52:15.1930979\u002B00:00",
+        "scopes": [
+          "src/RPF.PresentationCore/UIElement.cs",
+          "src/RPF.PresentationCore/UIElement.IsVisible",
+          "tests/RPF.Presentation.Tests/UIElementIsVisibleParity"
+        ]
+      }
     },
     {
       "id": "manual-only-ci-workflows",
