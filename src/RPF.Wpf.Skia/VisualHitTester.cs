@@ -13,7 +13,7 @@ public static class VisualHitTester
     public static Visual? HitTest(Visual root, Point point)
     {
         ArgumentNullException.ThrowIfNull(root);
-        if (root is UIElement { Visibility: not Visibility.Visible })
+        if (root is UIElement { Visibility: not Visibility.Visible } or UIElement { IsHitTestVisible: false })
         {
             return null;
         }
