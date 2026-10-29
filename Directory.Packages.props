@@ -34,9 +34,11 @@
     <PackageVersion Include="Microsoft.Testing.Extensions.CodeCoverage" Version="18.12.0" />
     <PackageVersion Include="System.Formats.Nrbf" Version="10.0.13" />
     <PackageVersion Include="UserWidgets" Version="1.0.0-preview.0" />
+    <PackageVersion Include="RPF.Accessibility" Version="$(RPFPackageVersion)" />
     <PackageVersion Include="RPF.Baml" Version="$(RPFPackageVersion)" />
     <PackageVersion Include="RPF.Browser.Servo" Version="$(RPFPackageVersion)" />
     <PackageVersion Include="RPF.Core" Version="$(RPFPackageVersion)" />
+    <PackageVersion Include="RPF.Gpu" Version="$(RPFPackageVersion)" />
     <PackageVersion Include="RPF.Input.Manipulations" Version="$(RPFPackageVersion)" />
     <PackageVersion Include="RPF.Linux.AtSpi" Version="$(RPFPackageVersion)" />
     <PackageVersion Include="RPF.Linux.DBus" Version="$(RPFPackageVersion)" />
@@ -44,6 +46,7 @@
     <PackageVersion Include="RPF.Media.Rust" Version="$(RPFPackageVersion)" />
     <PackageVersion Include="RPF.Native" Version="$(RPFPackageVersion)" />
     <PackageVersion Include="RPF.Platform" Version="$(RPFPackageVersion)" />
+    <PackageVersion Include="RPF.Platform.Input" Version="$(RPFPackageVersion)" />
     <PackageVersion Include="RPF.Platform.Linux" Version="$(RPFPackageVersion)" />
     <PackageVersion Include="RPF.Platform.Rust" Version="$(RPFPackageVersion)" />
     <PackageVersion Include="RPF.PresentationCore" Version="$(RPFPackageVersion)" />
@@ -56,8 +59,10 @@
     <PackageVersion Include="RPF.PresentationFramework.Royale" Version="$(RPFPackageVersion)" />
     <PackageVersion Include="RPF.ReachFramework" Version="$(RPFPackageVersion)" />
     <PackageVersion Include="RPF.Reactive" Version="$(RPFPackageVersion)" />
+    <PackageVersion Include="RPF.Rendering" Version="$(RPFPackageVersion)" />
     <PackageVersion Include="RPF.Rendering.Skia" Version="$(RPFPackageVersion)" />
     <PackageVersion Include="RPF.Ribbon" Version="$(RPFPackageVersion)" />
+    <PackageVersion Include="RPF.Sdk" Version="$(RPFPackageVersion)" />
     <PackageVersion Include="RPF.System.Printing" Version="$(RPFPackageVersion)" />
     <PackageVersion Include="RPF.System.Xaml" Version="$(RPFPackageVersion)" />
     <PackageVersion Include="RPF.UIAutomationClient" Version="$(RPFPackageVersion)" />
@@ -65,6 +70,8 @@
     <PackageVersion Include="RPF.UIAutomationTypes" Version="$(RPFPackageVersion)" />
     <PackageVersion Include="RPF.Viewport" Version="$(RPFPackageVersion)" />
     <PackageVersion Include="RPF.Viewport.Rust" Version="$(RPFPackageVersion)" />
+    <PackageVersion Include="RPF.Wayland" Version="$(RPFPackageVersion)" />
+    <PackageVersion Include="RPF.WindowsBase" Version="$(RPFPackageVersion)" />
     <PackageVersion Include="RPF.WindowsBase.Canonical" Version="$(RPFPackageVersion)" />
     <PackageVersion Include="RPF.WindowsBase.Facade" Version="$(RPFPackageVersion)" />
     <PackageVersion Include="RPF.Wpf.Compatibility" Version="$(RPFPackageVersion)" />
