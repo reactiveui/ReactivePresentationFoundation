@@ -21,6 +21,7 @@
     "xaml-member-error-state",
     "xaml-event-root-parity",
     "wpf-deferred-loader-state",
+    "xaml-connection-state",
     "priority-binding-status-parity",
     "xaml-supplied-base-uri-tests",
     "textblock-inline-formatting",
@@ -88,14 +89,6 @@
           "src/RPF.PresentationFramework/Markup/WpfXamlLoaderState.cs"
         ],
         "tokenHash": "E18EAC3389631DA3A9E5B332E100F83AEC0987989EDA65343E80ECE96A8546FA"
-      },
-      "xaml-connection-state": {
-        "owner": "codex-linux-connection-state-946095beeaf247a9a7774468e0babbeb",
-        "expiresUtc": "2026-10-29T18:11:33.0055535\u002B00:00",
-        "scopes": [
-          "src/RPF.System.Xaml/XamlObjectWriter.Frames.cs"
-        ],
-        "tokenHash": "59AE6A43048D94395CC9FEBDF59C18EC9D1762DDDD3AC621F32ABDD818324020"
       },
       "textblock-inline-parent-publication": {
         "owner": "codex-inline-parent-rescoped-20261029",
@@ -4788,6 +4781,13 @@
         "command": "release",
         "baseCommit": "af17b8dd309138220cf8f173b5fe19d1cc3194ef",
         "validUntilUtc": "2026-10-29T18:03:23.0809831\u002B00:00"
+      },
+      "181d7c8e90534d8183b2bf53c4522423": {
+        "id": "xaml-connection-state",
+        "owner": "codex-linux-connection-state-946095beeaf247a9a7774468e0babbeb",
+        "command": "release",
+        "baseCommit": "e29725c4e80a3c41fac66a837e88288b890fdf50",
+        "validUntilUtc": "2026-10-29T18:11:33.0055535\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -7115,7 +7115,7 @@
     {
       "id": "xaml-connection-state",
       "priority": 2,
-      "status": "in-progress",
+      "status": "ready",
       "title": "Preserve XAML connection assignment state",
       "source": "Native writer retains a ConnectionId assignment after connector callback or unboxing failures, avoiding duplicate callbacks on retry. Coordinate with active directive and member-state owners.",
       "dependsOn": [],
@@ -7127,13 +7127,7 @@
         "Verify native-backed TUnit cases locally on Windows and Linux net10.0 and net11.0 without GitHub Actions."
       ],
       "nextActions": "Claim the writer frame file before editing; coordinate state lifetime with the active directive and member-state owners and verify native failure cases.",
-      "claim": {
-        "owner": "codex-linux-connection-state-946095beeaf247a9a7774468e0babbeb",
-        "expiresUtc": "2026-10-29T18:11:33.0055535\u002B00:00",
-        "scopes": [
-          "src/RPF.System.Xaml/XamlObjectWriter.Frames.cs"
-        ]
-      },
+      "claim": null,
       "lastCheckpoint": {
         "commit": "add040bcc60b7a8550f86d27703e92625fdf711f",
         "summary": "Retain connection assignment state across cast, alias and connector callback failures so retries report duplicate members.",
