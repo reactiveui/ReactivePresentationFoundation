@@ -3,9 +3,7 @@
   "nextReady": [
     "github-central-task-locking",
     "freezable-frozen-current-binding",
-    "framework-language-api-metadata",
-    "dependency-property-recovery-publication",
-    "uielement-isvisible-parity"
+    "dependency-property-recovery-publication"
   ],
   "coordination": {
     "version": 1,
@@ -56,6 +54,31 @@
           "tests/RPF.Presentation.Tests/DragEventUndefinedFlagsDebug"
         ],
         "tokenHash": "E7DFF27321E068D024BDFAA6EC64A339715F2E8DF1D9523D24D137359920B4AC"
+      },
+      "framework-language-api-metadata": {
+        "owner": "codex-language-expanded-20261029",
+        "expiresUtc": "2026-10-29T03:57:17.0034265\u002B00:00",
+        "scopes": [
+          "src/RPF.PresentationFramework/FrameworkElement.cs",
+          "src/RPF.PresentationFramework/FrameworkContentElement.cs",
+          "src/RPF.PresentationFramework/FrameworkElement.Language",
+          "src/RPF.PresentationFramework/FrameworkContentElement.Language",
+          "tests/RPF.Presentation.Tests/FrameworkLanguageApiParity",
+          "src/RPF.PresentationFramework/FrameworkElement.TemplateHooks.cs",
+          "src/RPF.PresentationFramework/FrameworkElement.SizeConstraints.cs",
+          "src/RPF.PresentationFramework/FrameworkElement.Names.cs",
+          "src/RPF.PresentationFramework/FrameworkElement.LogicalTree.cs",
+          "src/RPF.PresentationFramework/FrameworkElement.KeyboardNavigation.cs",
+          "src/RPF.PresentationFramework/FrameworkElement.Initialization.cs",
+          "src/RPF.PresentationFramework/FrameworkElement.FocusVisual.cs",
+          "src/RPF.PresentationFramework/FrameworkElement.FlowDirection.cs",
+          "src/RPF.PresentationFramework/FrameworkElement.BringIntoView.cs",
+          "src/RPF.PresentationFramework/FrameworkElement.Lifecycle.cs",
+          "src/RPF.PresentationFramework/FrameworkElement.InheritanceContext.cs",
+          "src/RPF.PresentationFramework/FrameworkElement.NativeNullableHelpers.cs",
+          "tools/GenerateWpfEventApi.cs"
+        ],
+        "tokenHash": "C3CE3C7C0425B78D7D99CE86AFBADF60E5C341CCA6F6B976AE4D86D572646AFF"
       }
     },
     "completed": {
@@ -1315,6 +1338,13 @@
         "command": "renew",
         "baseCommit": "77089ed67ca4ecc0132194515ac4d904d18b1d46",
         "validUntilUtc": "2026-10-29T03:53:11.4167742\u002B00:00"
+      },
+      "bd40c510a1c846728b101373bb23b428": {
+        "id": "framework-language-api-metadata",
+        "owner": "codex-language-expanded-20261029",
+        "command": "claim",
+        "baseCommit": "d1ffb2bb952f0830e0e1d6e339679436485c4fa4",
+        "validUntilUtc": "2026-10-29T03:57:17.0034265\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -2460,7 +2490,7 @@
     {
       "id": "framework-language-api-metadata",
       "priority": 1,
-      "status": "ready",
+      "status": "in-progress",
       "title": "Match FrameworkElement and FrameworkContentElement Language metadata",
       "source": "Partition of textblock-inline-formatting historical checkpoint 1f6edcab70739a61f400af266a899a705c0e2354; preserve its nextActions and prior evidence.",
       "dependsOn": [],
@@ -2488,7 +2518,30 @@
         "Compare and match native WPF Language API, dependency-property and nullable metadata against current source.",
         "Verify scoped TUnit and native comparison tests locally on Windows and Linux as applicable; record exact evidence and limitations."
       ],
-      "claim": null,
+      "claim": {
+        "owner": "codex-language-expanded-20261029",
+        "expiresUtc": "2026-10-29T03:57:17.0034265\u002B00:00",
+        "scopes": [
+          "src/RPF.PresentationFramework/FrameworkElement.cs",
+          "src/RPF.PresentationFramework/FrameworkContentElement.cs",
+          "src/RPF.PresentationFramework/FrameworkElement.Language",
+          "src/RPF.PresentationFramework/FrameworkContentElement.Language",
+          "tests/RPF.Presentation.Tests/FrameworkLanguageApiParity",
+          "src/RPF.PresentationFramework/FrameworkElement.TemplateHooks.cs",
+          "src/RPF.PresentationFramework/FrameworkElement.SizeConstraints.cs",
+          "src/RPF.PresentationFramework/FrameworkElement.Names.cs",
+          "src/RPF.PresentationFramework/FrameworkElement.LogicalTree.cs",
+          "src/RPF.PresentationFramework/FrameworkElement.KeyboardNavigation.cs",
+          "src/RPF.PresentationFramework/FrameworkElement.Initialization.cs",
+          "src/RPF.PresentationFramework/FrameworkElement.FocusVisual.cs",
+          "src/RPF.PresentationFramework/FrameworkElement.FlowDirection.cs",
+          "src/RPF.PresentationFramework/FrameworkElement.BringIntoView.cs",
+          "src/RPF.PresentationFramework/FrameworkElement.Lifecycle.cs",
+          "src/RPF.PresentationFramework/FrameworkElement.InheritanceContext.cs",
+          "src/RPF.PresentationFramework/FrameworkElement.NativeNullableHelpers.cs",
+          "tools/GenerateWpfEventApi.cs"
+        ]
+      },
       "lastCheckpoint": {
         "commit": "af708d102569d0885dc1eece6473b1e2b95f29af",
         "summary": "Add FE/FCE inherited Language dependency property and XAML language declarations; raw FE nullable metadata parity remains partial",
