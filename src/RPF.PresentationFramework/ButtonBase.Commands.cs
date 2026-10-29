@@ -51,10 +51,13 @@ public partial class ButtonBase : ICommandSource
     /// <summary>Gets or sets the optional input target; ordinary commands execute directly.</summary>
     public IInputElement? CommandTarget { get => (IInputElement?)GetValue(CommandTargetProperty); set => SetValue(CommandTargetProperty, value); }
 
-    /// <summary>Preserves requested enabled values while adding command eligibility.</summary>
+    /// <summary>Gets whether the base implementation and current command permit interaction.</summary>
+    protected override bool IsEnabledCore => base.IsEnabledCore && _commandCanExecute;
+
+    /// <summary>Inherits enabled coercion and its virtual implementation hook.</summary>
     private static void InitializeCommandMetadata() => IsEnabledProperty.OverrideMetadata(
         typeof(ButtonBase),
-        new(true, null, static (owner, value) => value is true && ((ButtonBase)owner)._commandCanExecute));
+        new(true));
 
     /// <summary>Executes the current command after rechecking the current parameter.</summary>
     private void ExecuteCommand()
