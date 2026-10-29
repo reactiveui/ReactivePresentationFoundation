@@ -8586,7 +8586,13 @@
         "src/RPF.System.Xaml/XamlObjectWriter.SavedContext.cs",
         "src/RPF.System.Xaml/XamlObjectWriter.Hooks.cs",
         "src/RPF.System.Xaml/XamlObjectWriter.Errors.cs",
-        "tests/RPF.Presentation.Tests/XamlConstructionReentrancyParity"
+        "tests/RPF.Presentation.Tests/XamlConstructionReentrancyParity",
+        "src/RPF.System.Xaml/XamlObjectWriter.Names.cs",
+        "src/RPF.System.Xaml/XamlObjectWriter.ServiceNames.cs",
+        "src/RPF.System.Xaml/XamlObjectWriter.TypeConverters.cs",
+        "src/RPF.System.Xaml/XamlObjectWriter.MarkupExtensions.cs",
+        "tests/RPF.Presentation.Tests/XamlNameFixupGraphParity",
+        "tests/RPF.Presentation.Tests/XamlPositionalArgumentParity"
       ],
       "acceptanceCriteria": [
         "Match WPF construction and factory assignment, initialization callbacks, current scope and failure recovery when user code clears or reenters the writer, including nested objects and GetObject.",
