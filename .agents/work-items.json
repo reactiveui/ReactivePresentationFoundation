@@ -137,15 +137,6 @@
         ],
         "tokenHash": "F33EF62EC6FC6932FDCEF927D4848DFF2498AACD0700968DD913BE2EC0C16944"
       },
-      "fce-ambient-query-parity": {
-        "owner": "codex-linux-fce-ambient-20261029",
-        "expiresUtc": "2026-10-29T15:18:19.5674897\u002B00:00",
-        "scopes": [
-          "src/RPF.PresentationFramework/FrameworkContentElement.Initialization.cs",
-          "tests/RPF.Presentation.Tests/FrameworkContentElementAmbientParity"
-        ],
-        "tokenHash": "02668EC8A3208D369E1E92ADEF1D0D5F7F29D8186B111F8C118A3692262E1A1E"
-      },
       "binding-expression-status-api": {
         "owner": "codex-binding-status-f5dab6c6d7c04ab88c39ea94085ac8f7",
         "expiresUtc": "2026-10-29T15:24:13.0903115\u002B00:00",
@@ -215,6 +206,13 @@
         "tests": "Linux Release net10.0 platform build: zero warnings and errors. Seven new isolated owner-dispatcher tests passed in full suite, covering cancellation, restore, ordering, replacement, subscription cleanup and focus. Full platform: 112 passed, 12 failed, 5 skipped; same 12 failure identities as clean preceding baseline. RPF implicit capture approximates WPF MouseDevice; public capture APIs, visibility/enabled scheduling and stationary hover remain separate. No Windows execution under Linux-only instruction; TUnit MCP unavailable, used MTP CLI.",
         "completedUtc": "2026-10-29T10:43:30.5282382\u002B00:00",
         "owner": "codex-linux-capture-hittest-20261029"
+      },
+      "fce-ambient-query-parity": {
+        "commit": "2ff26de9caed2dfb636a3bb5dd193877b7651622",
+        "summary": "Match WPF FrameworkContentElement ambient resource queries",
+        "tests": "Linux Release net10.0 build: zero warnings and errors; FrameworkContentElement parity 46 passed. Full presentation 9791 passed, 94 failed, 1 skipped. The 93 previous failure identities remain; the additional RelativeSourceGetterReentryTests.GetterFailurePreservesOriginalAndWinnerSubscription also fails on clean upstream eb4117e88 after binding commit 5581dd072. WPF source reviewed; native Windows execution unavailable under Linux-only instruction.",
+        "completedUtc": "2026-10-29T11:33:07.3727292\u002B00:00",
+        "owner": "codex-linux-fce-ambient-20261029"
       }
     },
     "checkpoints": {
@@ -3822,6 +3820,13 @@
         "command": "claim",
         "baseCommit": "eb4117e88b5b36c5d440865e6fa866ca639e1b73",
         "validUntilUtc": "2026-10-29T15:24:13.0903115\u002B00:00"
+      },
+      "1e88fcadd7404364b57d4fff33b93138": {
+        "id": "fce-ambient-query-parity",
+        "owner": "codex-linux-fce-ambient-20261029",
+        "command": "complete",
+        "baseCommit": "2ff26de9caed2dfb636a3bb5dd193877b7651622",
+        "validUntilUtc": "2026-10-29T15:18:19.5674897\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -3873,7 +3878,7 @@
     {
       "id": "fce-ambient-query-parity",
       "priority": 1,
-      "status": "in-progress",
+      "status": "complete",
       "title": "Match FrameworkContentElement ambient resource queries",
       "source": "WPF FrameworkContentElement IQueryAmbient checks an existing local resource dictionary without creating one or verifying dispatcher access.",
       "dependsOn": [],
@@ -3886,13 +3891,13 @@
         "Add focused Linux tests for allocation, resource states, name matching and thread access."
       ],
       "nextActions": "Compare the retained WPF FrameworkContentElement source and validate the behavior on Linux; native WPF execution remains a separate follow-up.",
-      "claim": {
-        "owner": "codex-linux-fce-ambient-20261029",
-        "expiresUtc": "2026-10-29T15:18:19.5674897\u002B00:00",
-        "scopes": [
-          "src/RPF.PresentationFramework/FrameworkContentElement.Initialization.cs",
-          "tests/RPF.Presentation.Tests/FrameworkContentElementAmbientParity"
-        ]
+      "claim": null,
+      "completion": {
+        "commit": "2ff26de9caed2dfb636a3bb5dd193877b7651622",
+        "summary": "Match WPF FrameworkContentElement ambient resource queries",
+        "tests": "Linux Release net10.0 build: zero warnings and errors; FrameworkContentElement parity 46 passed. Full presentation 9791 passed, 94 failed, 1 skipped. The 93 previous failure identities remain; the additional RelativeSourceGetterReentryTests.GetterFailurePreservesOriginalAndWinnerSubscription also fails on clean upstream eb4117e88 after binding commit 5581dd072. WPF source reviewed; native Windows execution unavailable under Linux-only instruction.",
+        "completedUtc": "2026-10-29T11:33:07.3727292\u002B00:00",
+        "owner": "codex-linux-fce-ambient-20261029"
       }
     },
     {
