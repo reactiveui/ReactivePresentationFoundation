@@ -2,8 +2,7 @@
   "version": 1,
   "nextReady": [
     "github-central-task-locking",
-    "freezable-frozen-current-binding",
-    "xaml-root-connection-parity"
+    "freezable-frozen-current-binding"
   ],
   "coordination": {
     "version": 1,
@@ -117,6 +116,14 @@
           "src/RPF.System.Xaml/XamlObjectWriter.Directives.cs"
         ],
         "tokenHash": "A894697981C9AC602D778D2E9A1E7818467112795A39B862A1C6D9BD39589EC5"
+      },
+      "xaml-root-connection-parity": {
+        "owner": "codex-xaml-root-connection-20261029",
+        "expiresUtc": "2026-10-29T07:05:29.8971093\u002B00:00",
+        "scopes": [
+          "src/RPF.System.Xaml/XamlObjectWriter.Construction.cs"
+        ],
+        "tokenHash": "5650F6AF4DFC5CCCDF52073CB0EFF245B9FD77DC55401C35121127084D3D3A43"
       }
     },
     "completed": {
@@ -2365,6 +2372,13 @@
         "command": "claim",
         "baseCommit": "a7da562de459584106ed54810f4073cdc4ac7bee",
         "validUntilUtc": "2026-10-29T07:04:23.6649615\u002B00:00"
+      },
+      "1ea16c7d20fe4ba08a998847ba844057": {
+        "id": "xaml-root-connection-parity",
+        "owner": "codex-xaml-root-connection-20261029",
+        "command": "claim",
+        "baseCommit": "83b90683eecd9a48a471f332d9a37b41d6a3e882",
+        "validUntilUtc": "2026-10-29T07:05:29.8971093\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -3909,7 +3923,7 @@
     {
       "id": "xaml-root-connection-parity",
       "priority": 2,
-      "status": "ready",
+      "status": "in-progress",
       "title": "Match root component connector initialization",
       "source": "Native System.Xaml invokes IComponentConnector.Connect(0, root) after root BeginInit and before its after-init callback; coordinate with the XAML connection ID and deferred BAML owners.",
       "dependsOn": [],
@@ -3921,7 +3935,13 @@
         "Verify native-backed TUnit writer and deferred BAML behavior locally on Windows and Linux net10.0 and net11.0 without GitHub Actions."
       ],
       "nextActions": "Claim the construction file before editing; coordinate with the active connection-ID and saved-root owners and preserve native custom-writer behavior.",
-      "claim": null
+      "claim": {
+        "owner": "codex-xaml-root-connection-20261029",
+        "expiresUtc": "2026-10-29T07:05:29.8971093\u002B00:00",
+        "scopes": [
+          "src/RPF.System.Xaml/XamlObjectWriter.Construction.cs"
+        ]
+      }
     }
   ]
 }
