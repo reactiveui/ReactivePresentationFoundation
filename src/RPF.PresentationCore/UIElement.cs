@@ -7,8 +7,18 @@ using RPF.Presentation.Automation;
 namespace System.Windows;
 
 /// <summary>Provides u i element behavior.</summary>
+[Markup.UidProperty("Uid")]
 public partial class UIElement : Media.Visual, IInputElement
 {
+    /// <summary>Identifies the persisted localization identifier.</summary>
+#nullable disable annotations
+    public static readonly DependencyProperty UidProperty = DependencyProperty.Register(
+        nameof(Uid),
+        typeof(string),
+        typeof(UIElement),
+        new UIPropertyMetadata(string.Empty));
+#nullable restore annotations
+
     /// <summary>Identifies whether this element is rendered and reserves layout space.</summary>
     public static readonly DependencyProperty VisibilityProperty = DependencyProperty.Register(
         nameof(Visibility),
@@ -155,6 +165,11 @@ public partial class UIElement : Media.Visual, IInputElement
 
     /// <summary>Gets whether the render size matches the current layout state.</summary>
     public bool IsArrangeValid { get; private set; } = true;
+
+    /// <summary>Gets or sets the persisted localization identifier.</summary>
+#nullable disable annotations
+    public string Uid { get => (string)GetValue(UidProperty)!; set => SetValue(UidProperty, value); }
+#nullable restore annotations
 
     /// <summary>Gets or sets the opacity applied to this element and its descendants.</summary>
     [Localizability(LocalizationCategory.None, Readability = Readability.Unreadable)]
