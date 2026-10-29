@@ -25,6 +25,9 @@ public sealed class XamlConnectionIdParityTests
     /// <summary>The expected callback and alias event count for an aliased root connection.</summary>
     private const int AliasConnectionEventCount = 3;
 
+    /// <summary>The expected connection count for an unconnected local root.</summary>
+    private const int NoConnectionCount = 0;
+
     /// <summary>An unsupported boxed value used to exercise the native integer cast failure.</summary>
     private const long UnsupportedConnectionId = 42L;
 
@@ -117,6 +120,43 @@ public sealed class XamlConnectionIdParityTests
         await Assert.That(root.Connections[0].Target).IsSameReferenceAs(root);
         await Assert.That(root.Connections[1].Id).IsEqualTo(NestedConnectionId);
         await Assert.That(root.Connections[1].Target).IsSameReferenceAs(root.Child);
+    }
+
+    /// <summary>Uses saved context for explicit connection dispatch without auto-connecting the local root.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task SavedContextConnectionIdUsesEnclosingConnectorAndLocalTarget()
+    {
+        using var documentWriter = new XamlObjectWriter(new());
+        var documentRootType = documentWriter.SchemaContext.GetXamlType(typeof(ConnectorRoot));
+        documentWriter.WriteStartObject(documentRootType);
+        documentWriter.WriteStartMember(documentRootType.GetMember(nameof(ConnectorRoot.Label)));
+        documentWriter.WriteStartObject(documentWriter.SchemaContext.GetXamlType(typeof(CaptureWriterFactoryExtension)));
+        documentWriter.WriteEndObject();
+        documentWriter.WriteEndMember();
+        documentWriter.WriteEndObject();
+
+        var documentRoot = (ConnectorRoot)documentWriter.Result;
+        await Assert.That(documentRoot.CapturedFactory).IsNotNull();
+        using var childWriter = documentRoot.CapturedFactory!.GetXamlObjectWriter(new());
+        var localRootType = childWriter.SchemaContext.GetXamlType(typeof(ConnectorRoot));
+        var targetType = childWriter.SchemaContext.GetXamlType(typeof(ConnectionTarget));
+        childWriter.WriteStartObject(localRootType);
+        childWriter.WriteStartMember(localRootType.GetMember(nameof(ConnectorRoot.Child)));
+        childWriter.WriteStartObject(targetType);
+        WriteConnectionId(childWriter, SampleConnectionId);
+        childWriter.WriteEndObject();
+        childWriter.WriteEndMember();
+        childWriter.WriteEndObject();
+
+        var localRoot = (ConnectorRoot)childWriter.Result;
+        await Assert.That(localRoot).IsNotSameReferenceAs(documentRoot);
+        await Assert.That(documentRoot.Connections.Count).IsEqualTo(RootConnectionCount);
+        await Assert.That(documentRoot.Connections[0].Id).IsEqualTo(AutomaticConnectionId);
+        await Assert.That(documentRoot.Connections[0].Target).IsSameReferenceAs(documentRoot);
+        await Assert.That(documentRoot.Connections[1].Id).IsEqualTo(SampleConnectionId);
+        await Assert.That(documentRoot.Connections[1].Target).IsSameReferenceAs(localRoot.Child);
+        await Assert.That(localRoot.Connections.Count).IsEqualTo(NoConnectionCount);
     }
 
     /// <summary>Ignores the directive when the logical root does not implement IComponentConnector.</summary>
@@ -326,6 +366,12 @@ public sealed class XamlConnectionIdParityTests
             }
         }
 
+        /// <summary>Gets or sets the captured child writer factory extension result.</summary>
+        public IXamlObjectWriterFactory? CapturedFactory { get; set; }
+
+        /// <summary>Gets or sets the string populated by the factory-capturing markup extension.</summary>
+        public string Label { get; set; } = string.Empty;
+
         /// <summary>Gets or sets the optional callback failure.</summary>
         public Exception? ConnectionFailure { get; set; }
 
@@ -365,6 +411,23 @@ public sealed class XamlConnectionIdParityTests
     {
         /// <summary>Gets or sets a marker value.</summary>
         public string Marker { get; set; } = string.Empty;
+    }
+
+    /// <summary>Captures a child writer factory from the current document root's XAML services.</summary>
+    public sealed class CaptureWriterFactoryExtension : MarkupExtension
+    {
+        /// <summary>Gets the writer factory captured from the active XAML value context.</summary>
+        public IXamlObjectWriterFactory? Factory { get; private set; }
+
+        /// <summary>Captures the child writer factory and exposes it on the document root.</summary>
+        /// <param name="serviceProvider">The XAML value services for this extension.</param>
+        /// <returns>A string value for the root label.</returns>
+        public override object ProvideValue(IServiceProvider serviceProvider)
+        {
+            Factory = (IXamlObjectWriterFactory?)serviceProvider.GetService(typeof(IXamlObjectWriterFactory));
+            ((ConnectorRoot)((IRootObjectProvider)serviceProvider.GetService(typeof(IRootObjectProvider))!).RootObject).CapturedFactory = Factory;
+            return "captured";
+        }
     }
 
     /// <summary>Exposes the ConnectionId directive through an object-valued alias for conversion-order checks.</summary>
