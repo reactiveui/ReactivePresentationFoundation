@@ -1,6 +1,7 @@
 {
   "version": 1,
   "nextReady": [
+    "exception-routed-event-args-api-parity",
     "xaml-set-callbase-invoker-parity",
     "setterbase-contract-parity",
     "routed-command-event-args-parity",
@@ -5415,6 +5416,24 @@
     ]
   },
   "items": [
+    {
+      "id": "exception-routed-event-args-api-parity",
+      "priority": 1,
+      "status": "ready",
+      "title": "Match WPF ExceptionRoutedEventArgs API metadata",
+      "source": "WPF reference metadata uses an oblivious exception getter without compiler-generated accessor attributes; RPF exposes annotated auto-property metadata.",
+      "dependsOn": [],
+      "scopes": [
+        "src/RPF.PresentationFramework/ExceptionRoutedEventArgs.cs",
+        "tests/RPF.Presentation.Tests/ExceptionRoutedEventArgsParity"
+      ],
+      "acceptanceCriteria": [
+        "Match WPF public ErrorException nullability and accessor metadata while preserving event payload and routing behavior.",
+        "Add focused C# tests for public metadata and payload identity; run Linux tests."
+      ],
+      "nextActions": "Claim before editing; verify pinned WPF reference metadata and preserve exception identity.",
+      "claim": null
+    },
     {
       "id": "thickness-converter-numeric-descriptor-parity",
       "priority": 1,
