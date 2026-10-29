@@ -4,7 +4,8 @@
     "github-central-task-locking",
     "freezable-frozen-current-binding",
     "framework-language-api-metadata",
-    "uielement-isvisible-parity"
+    "uielement-isvisible-parity",
+    "xaml-writer-root-context"
   ],
   "coordination": {
     "version": 1,
@@ -3782,6 +3783,24 @@
           "src/RPF.PresentationFramework/Baml2006/Baml2006SchemaContext.cs"
         ]
       }
+    },
+    {
+      "id": "xaml-writer-root-context",
+      "priority": 2,
+      "status": "ready",
+      "title": "Preserve saved XAML writer root services",
+      "source": "Native deferred BAML key and value probes confirm saved writer factories preserve the enclosing root while independently supplied writers control their own root. Coordinate with the deferrable-content bridge and deferred-resource-dictionary-parity claims.",
+      "dependsOn": [],
+      "scopes": [
+        "src/RPF.System.Xaml/XamlObjectWriter.Services.cs",
+        "src/RPF.System.Xaml/XamlObjectWriter.SavedContext.cs"
+      ],
+      "acceptanceCriteria": [
+        "Preserve original root services across built-in saved-context child writers while honoring independently supplied XamlObjectWriter behavior.",
+        "Verify native-backed TUnit writer and deferred BAML integration locally on Windows and Linux net10.0 and net11.0 without GitHub Actions."
+      ],
+      "nextActions": "Claim the two disjoint System.Xaml writer files before edits; coordinate real writer integration with the active BAML and DeferrableContent owners, retaining native custom factory behavior.",
+      "claim": null
     }
   ]
 }
