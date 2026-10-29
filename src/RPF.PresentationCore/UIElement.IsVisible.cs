@@ -26,6 +26,9 @@ public partial class UIElement
     /// <summary>Retains the immutable invocation snapshot for effective visibility observers.</summary>
     private DependencyPropertyChangedEventHandler? _isVisibleChangedHandlers;
 
+    /// <summary>Retains the immutable invocation snapshot for focusability observers.</summary>
+    private DependencyPropertyChangedEventHandler? _focusableChangedHandlers;
+
     /// <summary>Tracks the lazy shared event store, including an allocation followed by a rejected null add.</summary>
     private bool _eventHandlersStoreExists;
 
@@ -37,6 +40,17 @@ public partial class UIElement
     {
         add => AddIsVisibleChangedHandler(value);
         remove => RemoveIsVisibleChangedHandler(value);
+    }
+#nullable restore annotations
+
+    /// <summary>Occurs when the effective focusability changes.</summary>
+    [SuppressMessage("Design", "RCS1159:Use EventHandler<T>", Justification = "WPF exposes DependencyPropertyChangedEventHandler with struct event arguments.")]
+    [SuppressMessage("Design", "SST2304:Use standard event handler", Justification = "WPF exposes DependencyPropertyChangedEventHandler with struct event arguments.")]
+#nullable disable annotations
+    public event DependencyPropertyChangedEventHandler FocusableChanged
+    {
+        add => AddFocusableChangedHandler(value);
+        remove => RemoveFocusableChangedHandler(value);
     }
 #nullable restore annotations
 
@@ -83,6 +97,16 @@ public partial class UIElement
         SetValue(IsVisiblePropertyKey, visible);
     }
 
+    /// <summary>Schedules focus reevaluation and notifies observers of the committed focusability change.</summary>
+    /// <param name="owner">The element whose focusability changed.</param>
+    /// <param name="args">The committed dependency-property change.</param>
+    private static void OnFocusableChanged(DependencyObject owner, DependencyPropertyChangedEventArgs args)
+    {
+        Input.Keyboard.ScheduleFocusReevaluation();
+        var element = (UIElement)owner;
+        element._focusableChangedHandlers?.Invoke(element, args);
+    }
+
     /// <summary>Allocates shared event storage before validating a private event handler.</summary>
     /// <param name="handler">The observer to append.</param>
     private void AddIsVisibleChangedHandler(DependencyPropertyChangedEventHandler handler)
@@ -106,10 +130,33 @@ public partial class UIElement
         ReclaimEventHandlersStore();
     }
 
+    /// <summary>Allocates shared event storage before validating a focusability handler.</summary>
+    /// <param name="handler">The observer to append.</param>
+    private void AddFocusableChangedHandler(DependencyPropertyChangedEventHandler handler)
+    {
+        _eventHandlersStoreExists = true;
+        ArgumentNullException.ThrowIfNull(handler);
+        _focusableChangedHandlers += handler;
+    }
+
+    /// <summary>Removes the last matching focusability invocation sequence when shared storage exists.</summary>
+    /// <param name="handler">The observer sequence to remove.</param>
+    private void RemoveFocusableChangedHandler(DependencyPropertyChangedEventHandler handler)
+    {
+        if (!_eventHandlersStoreExists)
+        {
+            return;
+        }
+
+        ArgumentNullException.ThrowIfNull(handler);
+        _focusableChangedHandlers -= handler;
+        ReclaimEventHandlersStore();
+    }
+
     /// <summary>Reclaims shared storage once both private and routed event registrations are empty.</summary>
     private void ReclaimEventHandlersStore()
     {
-        if (_isVisibleChangedHandlers is not null || _handlers.Count != 0)
+        if (_isVisibleChangedHandlers is not null || _focusableChangedHandlers is not null || _handlers.Count != 0)
         {
             return;
         }

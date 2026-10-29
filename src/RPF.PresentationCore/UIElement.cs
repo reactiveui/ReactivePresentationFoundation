@@ -80,7 +80,7 @@ public partial class UIElement : Media.Visual, IInputElement
         nameof(Focusable),
         typeof(bool),
         typeof(UIElement),
-        new UIPropertyMetadata(false, static (_, _) => Input.Keyboard.ScheduleFocusReevaluation()));
+        new UIPropertyMetadata(false, OnFocusableChanged));
 
     /// <summary>Authorizes the focus manager to publish logical focus.</summary>
     internal static readonly DependencyPropertyKey IsFocusedPropertyKey = DependencyProperty.RegisterReadOnly(
