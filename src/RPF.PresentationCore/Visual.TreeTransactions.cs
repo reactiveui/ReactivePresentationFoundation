@@ -115,6 +115,8 @@ public partial class Visual
         // only for the still-current transition; callbacks above may have moved it.
         NotifyTransparentVisibility(child, parent, version, ref failure);
 
+        NotifyHitTestVisibility(child, parent, version, ref failure);
+
         try
         {
             OnVisualChildrenChanged();
@@ -139,6 +141,26 @@ public partial class Visual
             if (child is not UIElement && child._parentChangeVersion == version && ReferenceEquals(child.VisualParent, parent))
             {
                 UIElement.UpdateIsVisibleSubtree(child);
+            }
+        }
+        catch (Exception exception)
+        {
+            failure ??= Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(exception);
+        }
+    }
+
+    /// <summary>Synchronizes hit-test visibility after a constrained raw-visual parent transition.</summary>
+    /// <param name="child">The changed visual.</param>
+    /// <param name="parent">The committed parent.</param>
+    /// <param name="version">The ownership revision.</param>
+    /// <param name="failure">The first notification failure.</param>
+    private void NotifyHitTestVisibility(Visual child, Visual? parent, ulong version, ref Runtime.ExceptionServices.ExceptionDispatchInfo? failure)
+    {
+        try
+        {
+            if (child is not UIElement && child._parentChangeVersion == version && ReferenceEquals(child.VisualParent, parent) && UIElement.IsHitTestVisibleParentConstrained(this))
+            {
+                UIElement.UpdateHitTestVisibilitySubtree(child);
             }
         }
         catch (Exception exception)

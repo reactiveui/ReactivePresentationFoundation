@@ -258,7 +258,8 @@ public partial class UIElement
     /// <summary>Reclaims shared storage once private and routed event registrations are empty.</summary>
     private void ReclaimEventHandlersStore()
     {
-        if (_isVisibleChangedHandlers is not null || _focusableChangedHandlers is not null || _isEnabledChangedHandlers is not null || _frameworkEventHandlerKeyCount != 0 || _handlers.Count != 0)
+        if (_isVisibleChangedHandlers is not null || _focusableChangedHandlers is not null || _isEnabledChangedHandlers is not null ||
+            _isHitTestVisibleChangedHandlers is not null || _frameworkEventHandlerKeyCount != 0 || _handlers.Count != 0)
         {
             return;
         }
