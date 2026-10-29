@@ -4775,6 +4775,42 @@
   },
   "items": [
     {
+      "id": "animation-timeline-identity-base-parity",
+      "priority": 1,
+      "status": "ready",
+      "title": "Match WPF AnimationTimeline shared identifiers and base behavior",
+      "source": "WPF AnimationTimeline declares shared public IsAdditive and IsCumulative identifiers, used by concrete animation properties, and its base virtuals perform read preambles and return the default destination.",
+      "dependsOn": [],
+      "scopes": [
+        "src/RPF.PresentationCore/Animation/AnimationTimeline.cs",
+        "src/RPF.PresentationCore/Animation/ByteAnimation.cs",
+        "src/RPF.PresentationCore/Animation/ColorAnimation.cs",
+        "src/RPF.PresentationCore/Animation/DecimalAnimation.cs",
+        "src/RPF.PresentationCore/Animation/DoubleAnimation.cs",
+        "src/RPF.PresentationCore/Animation/Int16Animation.cs",
+        "src/RPF.PresentationCore/Animation/Int32Animation.cs",
+        "src/RPF.PresentationCore/Animation/Int64Animation.cs",
+        "src/RPF.PresentationCore/Animation/PointAnimation.cs",
+        "src/RPF.PresentationCore/Animation/Point3DAnimation.cs",
+        "src/RPF.PresentationCore/Animation/QuaternionAnimation.cs",
+        "src/RPF.PresentationCore/Animation/RectAnimation.cs",
+        "src/RPF.PresentationCore/Animation/Rotation3DAnimation.cs",
+        "src/RPF.PresentationCore/Animation/SingleAnimation.cs",
+        "src/RPF.PresentationCore/Animation/SizeAnimation.cs",
+        "src/RPF.PresentationCore/Animation/VectorAnimation.cs",
+        "src/RPF.PresentationCore/Animation/Vector3DAnimation.cs",
+        "tests/RPF.Presentation.Tests/AnimationTimelineBaseParityTests.cs",
+        "tests/RPF.Presentation.Tests/EasingOscillationTests.cs"
+      ],
+      "acceptanceCriteria": [
+        "Match WPF public identifier metadata, ownership and defaults; make concrete animations use the shared identifiers, maintaining CLR and dependency property identity and effective values.",
+        "Match base GetCurrentValue and IsDestinationDefault behavior including access verification and null inputs, based on WPF source.",
+        "Add focused C# coverage for the shared identifiers, every affected animation, base virtuals and thread semantics; run strict Linux build and tests."
+      ],
+      "nextActions": "Claim before edits; verify WPF generated concrete animation source and dependency-property behavior.",
+      "claim": null
+    },
+    {
       "id": "xml-namespace-mapping-clear-parity",
       "priority": 2,
       "status": "in-progress",
