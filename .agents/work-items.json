@@ -11,6 +11,7 @@
     "framework-language-api-metadata",
     "textblock-inline-parent-publication",
     "dependency-property-recovery-publication",
+    "uielement-isvisible-parity",
     "relative-source-initialization-parity",
     "deferred-resource-dictionary-parity",
     "deferrable-content-bridge",
@@ -20,6 +21,7 @@
     "wpf-deferred-loader-state",
     "xaml-connection-state",
     "priority-binding-status-parity",
+    "keyboard-focused-readonly-parity",
     "textblock-inline-formatting",
     "queue-history-scan-optimization"
   ],
@@ -124,21 +126,6 @@
           "tests/RPF.Sdk.Tests/AgentWorkLegacyHistory"
         ],
         "tokenHash": "F33EF62EC6FC6932FDCEF927D4848DFF2498AACD0700968DD913BE2EC0C16944"
-      },
-      "keyboard-focused-readonly-parity": {
-        "owner": "codex-keyboard-20261029-a4c53",
-        "expiresUtc": "2026-10-29T17:32:34.5571442\u002B00:00",
-        "scopes": [
-          "src/RPF.PresentationCore/UIElement.cs",
-          "src/RPF.PresentationCore/UIElement.IsVisible.cs",
-          "src/RPF.PresentationCore/UIElement.KeyboardFocusParity.cs",
-          "src/RPF.PresentationCore/ContentElement.Input.cs",
-          "src/RPF.PresentationCore/ContentElement.Routing.cs",
-          "src/RPF.PresentationCore/ContentElement.KeyboardFocusParity.cs",
-          "src/RPF.PresentationCore/Keyboard.cs",
-          "tests/RPF.Presentation.Tests/KeyboardFocusedParity"
-        ],
-        "tokenHash": "643636A17BB44F6F2CDAD7CAF95A403A4FF64B068D7C0B73EE0F267AA3EB8B5F"
       },
       "xaml-root-connection-parity": {
         "owner": "codex-linux-supplied-root-192f8334c8e141199a40e54c9083cd75",
@@ -4436,6 +4423,13 @@
         "command": "claim",
         "baseCommit": "a8fab3dde2a61e223dbdf58e3c5631e0d2374b42",
         "validUntilUtc": "2026-10-29T17:47:45.3801209\u002B00:00"
+      },
+      "a6f2b47b758d49fe82d2ecad3143f46b": {
+        "id": "keyboard-focused-readonly-parity",
+        "owner": "codex-keyboard-20261029-a4c53",
+        "command": "release",
+        "baseCommit": "062d4011392b67f3edd865fa9d3d15dfc564ace8",
+        "validUntilUtc": "2026-10-29T17:32:34.5571442\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -6584,7 +6578,7 @@
     {
       "id": "keyboard-focused-readonly-parity",
       "priority": 2,
-      "status": "in-progress",
+      "status": "ready",
       "title": "Match keyboard focused dependency property and notifications",
       "source": "WPF UIElement and ContentElement expose a shared read-only IsKeyboardFocused dependency property, identity-based getter and virtual-before-event notification; RPF has separate identities, writable UIElement storage and cached public getters.",
       "dependsOn": [],
@@ -6603,20 +6597,7 @@
         "Compare old/new focus and routed notification ordering with WPF source and add focused C# tests; run relevant Linux tests and record remaining source or platform limitations."
       ],
       "nextActions": "Claim before edits; coordinate shared dependency-property ownership, focus transaction ordering, content routed-event storage and cross-thread behavior.",
-      "claim": {
-        "owner": "codex-keyboard-20261029-a4c53",
-        "expiresUtc": "2026-10-29T17:32:34.5571442\u002B00:00",
-        "scopes": [
-          "src/RPF.PresentationCore/UIElement.cs",
-          "src/RPF.PresentationCore/UIElement.IsVisible.cs",
-          "src/RPF.PresentationCore/UIElement.KeyboardFocusParity.cs",
-          "src/RPF.PresentationCore/ContentElement.Input.cs",
-          "src/RPF.PresentationCore/ContentElement.Routing.cs",
-          "src/RPF.PresentationCore/ContentElement.KeyboardFocusParity.cs",
-          "src/RPF.PresentationCore/Keyboard.cs",
-          "tests/RPF.Presentation.Tests/KeyboardFocusedParity"
-        ]
-      },
+      "claim": null,
       "lastCheckpoint": {
         "commit": "c2bb28609732daee85efdcf9e700a2a78f5ace66",
         "summary": "Publish old/new focus properties before routed Lost/Got notifications while retaining reentrant acquisition and failure recovery",
