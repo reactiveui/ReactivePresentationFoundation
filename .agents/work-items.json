@@ -6255,13 +6255,14 @@
       "dependsOn": [],
       "scopes": [
         "src/RPF.System.Xaml/XamlObjectWriter.Construction.cs",
+        "src/RPF.System.Xaml/XamlObjectWriter.Nodes.cs",
         "tests/RPF.Presentation.Tests/XamlRootConnectionParityTests.cs"
       ],
       "acceptanceCriteria": [
         "Match native root component connector initialization timing, callback behavior, and exceptions without changing other initialization semantics.",
         "Verify native-backed TUnit writer and deferred BAML behavior locally on Windows and Linux net10.0 and net11.0 without GitHub Actions."
       ],
-      "nextActions": "Claim the construction file before editing; coordinate with the active connection-ID and saved-root owners and preserve native custom-writer behavior.",
+      "nextActions": "Match supplied-root initialization at WriteStartObject: native WPF invokes BeginInit and Connect there, while RPF delays them. Correct the supplied-root test and verify native callback timing, exceptions, and deferred BAML; coordinate the construction and node files.",
       "claim": null,
       "lastCheckpoint": {
         "commit": "b2d60bb120e3bc33932c51ba54171355fea16fd5",
