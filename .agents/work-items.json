@@ -55,17 +55,6 @@
           "tests/RPF.Presentation.Tests/BindingSourceTransferDirtyParity"
         ],
         "tokenHash": "ECCCD6737DC9EE10A077EFEA607C97DB21A4DCCBEF1DE84067A6B24D43739184"
-      },
-      "manual-only-ci-workflows": {
-        "owner": "codex-manual-ci-20261029",
-        "expiresUtc": "2026-10-29T01:42:29.3244325\u002B00:00",
-        "scopes": [
-          ".github/workflows/BuildDeploy.yml",
-          ".github/workflows/SigningRuntime.yml",
-          ".github/workflows/managed-platform-tests.yml",
-          ".github/workflows/portable-sdk.yml"
-        ],
-        "tokenHash": "8CB838D5FA779A6F58FBA68D53469D38BB0F4B4A6A77AE66E3C6341BDC707C70"
       }
     },
     "completed": {
@@ -75,6 +64,13 @@
         "tests": "Fedora WSL net10 and net11: D-Bus 4/4 and AT-SPI 46/46 each, zero failures or skips. Isolated Windows net10 and net11: AT-SPI 42 passed and 4 Linux-only skipped each; D-Bus 4 Linux-only skipped each, zero failures. Mtpunittestmcp Cobertura inspected. Actual resolved NuGet assets identify 0.95.2. No GitHub Actions used.",
         "completedUtc": "2026-10-28T21:45:26.0929170\u002B00:00",
         "owner": "codex-dbus-0952-20261028"
+      },
+      "manual-only-ci-workflows": {
+        "commit": "000305750c035394813968086f23f35f4ac0ca5b",
+        "summary": "Require manual workflow dispatch and preserve release verification gates",
+        "tests": "dotnet run /home/engineer/.cache/rpf-source305/manual-ci669/ValidateManualCi669.cs exited 0: libyaml parsed all five workflows, verified workflow_dispatch is the only trigger, and compared preserved release verification and release gates; git diff --check passed. actionlint unavailable; no hosted workflow run executed.",
+        "completedUtc": "2026-10-29T01:18:59.9684131\u002B00:00",
+        "owner": "codex-manual-ci-20261029"
       }
     },
     "checkpoints": {
@@ -606,6 +602,13 @@
         "command": "renew",
         "baseCommit": "000305750c035394813968086f23f35f4ac0ca5b",
         "validUntilUtc": "2026-10-29T01:38:41.1974808\u002B00:00"
+      },
+      "33291f2070374e31ad31863352dbd4ce": {
+        "id": "manual-only-ci-workflows",
+        "owner": "codex-manual-ci-20261029",
+        "command": "complete",
+        "baseCommit": "a228330cc89dfb6c2478cd820c154e1be1bfaab9",
+        "validUntilUtc": "2026-10-29T01:42:29.3244325\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -1805,7 +1808,7 @@
     {
       "id": "manual-only-ci-workflows",
       "priority": 1,
-      "status": "in-progress",
+      "status": "complete",
       "title": "Make all GitHub Actions CI workflows manually triggered",
       "source": "User request: all GitHub Actions CI workflows must be manually triggered with no automatic triggers.",
       "dependsOn": [],
@@ -1820,15 +1823,13 @@
         "Preserve manual release verification and signing gates.",
         "Validate the workflows offline without running GitHub Actions CI."
       ],
-      "claim": {
-        "owner": "codex-manual-ci-20261029",
-        "expiresUtc": "2026-10-29T01:42:29.3244325\u002B00:00",
-        "scopes": [
-          ".github/workflows/BuildDeploy.yml",
-          ".github/workflows/SigningRuntime.yml",
-          ".github/workflows/managed-platform-tests.yml",
-          ".github/workflows/portable-sdk.yml"
-        ]
+      "claim": null,
+      "completion": {
+        "commit": "000305750c035394813968086f23f35f4ac0ca5b",
+        "summary": "Require manual workflow dispatch and preserve release verification gates",
+        "tests": "dotnet run /home/engineer/.cache/rpf-source305/manual-ci669/ValidateManualCi669.cs exited 0: libyaml parsed all five workflows, verified workflow_dispatch is the only trigger, and compared preserved release verification and release gates; git diff --check passed. actionlint unavailable; no hosted workflow run executed.",
+        "completedUtc": "2026-10-29T01:18:59.9684131\u002B00:00",
+        "owner": "codex-manual-ci-20261029"
       }
     }
   ]
