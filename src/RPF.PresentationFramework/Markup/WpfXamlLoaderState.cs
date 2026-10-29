@@ -68,6 +68,36 @@ internal sealed partial class WpfXamlLoaderState
         _shouldPassLineInfo = LineInfo is { HasLineInfo: true } && Writer.ShouldProvideLineInfo;
     }
 
+    /// <summary>Initializes a new instance of the <see cref="WpfXamlLoaderState"/> class for a deferred load.</summary>
+    /// <param name="reader">The deferred XAML node reader.</param>
+    /// <param name="rootObject">The root object that may supply a style connector.</param>
+    /// <param name="skipJournaledProperties">Whether to skip journaled dependency properties.</param>
+    /// <param name="writerFactory">The captured writer factory.</param>
+    /// <param name="parentSettings">The captured parent writer settings.</param>
+    internal WpfXamlLoaderState(System.Xaml.XamlReader reader, object rootObject, bool skipJournaledProperties, IXamlObjectWriterFactory writerFactory, XamlObjectWriterSettings parentSettings)
+    {
+        Reader = reader;
+        _styleConnector = rootObject as IStyleConnector;
+        _skipJournaledProperties = skipJournaledProperties;
+        LineInfo = reader as IXamlLineInfo;
+
+        // The copy constructor retains AccessLevel without requiring the optional permissions assembly here.
+        // Reset everything except the four settings copied by WPF's deferred-load helper.
+        XamlObjectWriterSettings settings = parentSettings is null ? new() : new(parentSettings);
+        settings.AfterEndInitHandler = null;
+        settings.AfterPropertiesHandler = null;
+        settings.BeforePropertiesHandler = null;
+        settings.ExternalNameScope = null;
+        settings.IgnoreCanConvert = true;
+        settings.PreferUnconvertedDictionaryKeys = true;
+        settings.RegisterNamesOnExternalNamescope = false;
+        settings.RootObjectInstance = null;
+        settings.XamlSetValueHandler = null;
+        settings.AfterBeginInitHandler = OnAfterBeginInit;
+        Writer = writerFactory.GetXamlObjectWriter(settings);
+        _shouldPassLineInfo = LineInfo is { HasLineInfo: true } && Writer.ShouldProvideLineInfo;
+    }
+
     /// <summary>Gets the reader associated with this load session.</summary>
     internal System.Xaml.XamlReader Reader { get; }
 
