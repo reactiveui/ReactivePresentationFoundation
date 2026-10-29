@@ -4330,6 +4330,27 @@
   },
   "items": [
     {
+      "id": "framework-selector-nullability-parity",
+      "priority": 2,
+      "status": "ready",
+      "title": "Match WPF selector API nullable metadata",
+      "source": "WPF reference selector methods and GroupStyleSelector delegate expose nullable-oblivious reference signatures without nullable attributes; RPF emits nullable annotations.",
+      "dependsOn": [],
+      "scopes": [
+        "src/RPF.PresentationFramework/DataTemplateSelector.cs",
+        "src/RPF.PresentationFramework/StyleSelector.cs",
+        "src/RPF.PresentationFramework/ItemContainerTemplateSelector.cs",
+        "src/RPF.PresentationFramework/GroupStyleSelector.cs",
+        "tests/RPF.Presentation.Tests/FrameworkSelectorNullabilityParity"
+      ],
+      "acceptanceCriteria": [
+        "Match WPF selector return and parameter nullability metadata without changing base selector behavior.",
+        "Add C# reflection and null-input tests; run relevant Linux tests and compare WPF reference metadata."
+      ],
+      "nextActions": "Claim before edits; verify nullability and raw attribute metadata against the WPF reference assembly and existing derived selector overrides.",
+      "claim": null
+    },
+    {
       "id": "window-collection-nongeneric-copy-parity",
       "priority": 1,
       "status": "in-progress",
