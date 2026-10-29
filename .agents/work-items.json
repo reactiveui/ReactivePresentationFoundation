@@ -1,6 +1,7 @@
 {
   "version": 1,
   "nextReady": [
+    "sealed-metadata-override-parity",
     "dependency-property-metadata-validation-parity",
     "github-central-task-locking",
     "binding-expression-status-api",
@@ -4021,6 +4022,25 @@
     ]
   },
   "items": [
+    {
+      "id": "sealed-metadata-override-parity",
+      "priority": 1,
+      "status": "ready",
+      "title": "Match WPF sealed metadata override validation",
+      "source": "Follow-up to dependency-property-metadata-validation-parity; preserve its checkpoint and remaining work.",
+      "dependsOn": [],
+      "scopes": [
+        "src/RPF.WindowsBase/DependencyProperty.cs",
+        "src/RPF.WindowsBase/PropertyMetadata.cs",
+        "tests/RPF.WindowsBase.Tests/PropertyMetadataLifecycleTests.cs",
+        "tests/RPF.WindowsBase.Tests/SealedMetadataOverrideParity"
+      ],
+      "acceptanceCriteria": [
+        "Match WPF ArgumentException and validation ordering for sealed metadata supplied to writable and read-only OverrideMetadata, preserving applied state and existing metadata mutation behavior.",
+        "Correct the existing lifecycle assertion and add meaningful TUnit coverage; verify the full WindowsBase suite on Linux and record exact results and limitations."
+      ],
+      "claim": null
+    },
     {
       "id": "dependency-property-metadata-validation-parity",
       "priority": 1,
