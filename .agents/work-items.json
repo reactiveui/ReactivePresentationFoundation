@@ -1,6 +1,7 @@
 {
   "version": 1,
   "nextReady": [
+    "dataerror-bindinggroup-parity",
     "dispatcher-legacy-begininvoke-parity",
     "grid-definition-offset-parity",
     "dependency-property-metadata-validation-parity",
@@ -4618,6 +4619,23 @@
     ]
   },
   "items": [
+    {
+      "id": "dataerror-bindinggroup-parity",
+      "priority": 1,
+      "status": "ready",
+      "title": "Match WPF data-error validation for binding groups",
+      "source": "WPF DataErrorValidationRule validates BindingGroup item-level IDataErrorInfo.Error in reverse item order; RPF currently rejects groups.",
+      "dependsOn": [],
+      "scopes": [
+        "src/RPF.PresentationFramework/Controls/DataErrorValidationRule.cs",
+        "tests/RPF.Presentation.Tests/DataErrorValidationRuleBindingGroupParity"
+      ],
+      "acceptanceCriteria": [
+        "Match WPF group item validation, reverse ordering, short-circuiting, empty errors and exception behavior while preserving binding-expression behavior.",
+        "Add C# tests with actual BindingGroup items and group validation; run strict Linux builds and relevant tests, recording exact evidence."
+      ],
+      "nextActions": "Claim before edits; verify source semantics, group integration and Linux test evidence."
+    },
     {
       "id": "xml-namespace-mapping-initialization-parity",
       "priority": 2,
