@@ -681,6 +681,14 @@
         "nextActions": "Run broader XAML writer and Presentation.Tests suites against the integrated change; compare with known baseline failures and assess Native AOT. Native WPF execution remains unverified under the Linux-only constraint. Task remains partial pending broader validation.",
         "recordedUtc": "2026-10-29T15:49:37.8698076\u002B00:00",
         "owner": "codex-linux-xaml-callbase-20261029"
+      },
+      "setterbase-contract-parity": {
+        "commit": "de076e36e432f92529c2322b1aac48ef22959f96",
+        "summary": "Match WPF SetterBase localization metadata, getter-only seal state and sealed-mutation diagnostic.",
+        "tests": "Linux net10.0 Release strict PresentationFramework build and analyzer-equipped linked-fixture harness build passed 0 warnings/errors. TUnit filters SetterBaseContractParityTests 4/4, SetterValidationParityTests 4/4 and StyleSealingTests 12/12 passed. Tested baseline bf448e54dca6d16c2331897d704b6c5c8d9898c7 plus published files; intervening DataObject, XAML event callback, Setter XAML test and queue changes are disjoint. Native WPF, Native AOT and the full Presentation test assembly were not executed.",
+        "nextActions": "Run the full Presentation test assembly when resources permit; verify Native AOT and native WPF comparison where available.",
+        "recordedUtc": "2026-10-29T15:53:24.3901489\u002B00:00",
+        "owner": "codex-setterbase-contract-20261029"
       }
     },
     "operations": {
@@ -5331,6 +5339,13 @@
         "command": "claim",
         "baseCommit": "cd46fd3d1255b54c98d3bf903b857c1071357ffa",
         "validUntilUtc": "2026-10-29T19:52:04.5848649\u002B00:00"
+      },
+      "9225d9824a07468eb7bbc643ae57aafd": {
+        "id": "setterbase-contract-parity",
+        "owner": "codex-setterbase-contract-20261029",
+        "command": "checkpoint",
+        "baseCommit": "de076e36e432f92529c2322b1aac48ef22959f96",
+        "validUntilUtc": "2026-10-29T19:43:11.3294538\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -5500,6 +5515,14 @@
           "src/RPF.PresentationFramework/SetterBase.cs",
           "tests/RPF.Presentation.Tests/SetterBaseContractParity"
         ]
+      },
+      "lastCheckpoint": {
+        "commit": "de076e36e432f92529c2322b1aac48ef22959f96",
+        "summary": "Match WPF SetterBase localization metadata, getter-only seal state and sealed-mutation diagnostic.",
+        "tests": "Linux net10.0 Release strict PresentationFramework build and analyzer-equipped linked-fixture harness build passed 0 warnings/errors. TUnit filters SetterBaseContractParityTests 4/4, SetterValidationParityTests 4/4 and StyleSealingTests 12/12 passed. Tested baseline bf448e54dca6d16c2331897d704b6c5c8d9898c7 plus published files; intervening DataObject, XAML event callback, Setter XAML test and queue changes are disjoint. Native WPF, Native AOT and the full Presentation test assembly were not executed.",
+        "nextActions": "Run the full Presentation test assembly when resources permit; verify Native AOT and native WPF comparison where available.",
+        "recordedUtc": "2026-10-29T15:53:24.3901489\u002B00:00",
+        "owner": "codex-setterbase-contract-20261029"
       }
     },
     {
