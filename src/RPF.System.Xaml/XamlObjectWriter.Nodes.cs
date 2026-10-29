@@ -82,10 +82,21 @@ public partial class XamlObjectWriter
         }
 
         CheckValueBoundary();
+        if (property == XamlLanguage.UnknownContent)
+        {
+            throw WriterError($"Type '{Current?.Type}' does not have a content property. " +
+                "Specify the name of the property to set, or add a ContentPropertyAttribute or TypeConverterAttribute on the type.");
+        }
+
+        if (property.IsUnknown)
+        {
+            throw WriterError($"Cannot set unknown member '{property}'.");
+        }
+
         ValidateStartMember(property);
         var frame = Current;
-        PrepareMember(frame, property);
         frame.Member = property;
+        PrepareMember(frame, property);
         frame.HasValue = false;
         BeginDeferredMember(property);
     }
