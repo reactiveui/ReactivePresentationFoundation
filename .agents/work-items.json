@@ -2,7 +2,9 @@
   "version": 1,
   "nextReady": [
     "github-central-task-locking",
-    "freezable-frozen-current-binding"
+    "freezable-frozen-current-binding",
+    "framework-language-api-metadata",
+    "uielement-isvisible-parity"
   ],
   "coordination": {
     "version": 1,
@@ -76,19 +78,6 @@
           "tests/RPF.Presentation.Tests/NonvisualOneTimeBindingTests.Lifetime.cs"
         ],
         "tokenHash": "C21DD6CA0062DB7D2DB3B1A1265F69B795860CC7007914596218DDF42197C086"
-      },
-      "uielement-isvisible-parity": {
-        "owner": "codex-visible-routed-20261029",
-        "expiresUtc": "2026-10-29T06:43:55.7179391\u002B00:00",
-        "scopes": [
-          "src/RPF.PresentationCore/UIElement.cs",
-          "src/RPF.PresentationCore/UIElement.IsVisible",
-          "src/RPF.PresentationCore/Visual.TreeTransactions.cs",
-          "src/RPF.PresentationFramework/FrameworkElement.Lifecycle.cs",
-          "src/RPF.PresentationFramework/Window.cs",
-          "tests/RPF.Presentation.Tests/UIElementIsVisibleParity"
-        ],
-        "tokenHash": "29A600F1A22DC3EC042DD180DFB18E16C61DC362CE1558006D8C3C5F4766C722"
       },
       "deferrable-content-bridge": {
         "owner": "codex-deferrable-bridge-20261029",
@@ -2270,6 +2259,13 @@
         "command": "checkpoint",
         "baseCommit": "42d6e6b7e330367e2114b92fce1286de4b16fb04",
         "validUntilUtc": "2026-10-29T06:43:55.7179391\u002B00:00"
+      },
+      "27cb1fdcd53c4449b5d19c345b8b117c": {
+        "id": "uielement-isvisible-parity",
+        "owner": "codex-visible-routed-20261029",
+        "command": "release",
+        "baseCommit": "4b519e5d7af13cc8aea303dd6c5c9ddb76c3be64",
+        "validUntilUtc": "2026-10-29T06:43:55.7179391\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -3572,7 +3568,7 @@
     {
       "id": "uielement-isvisible-parity",
       "priority": 1,
-      "status": "in-progress",
+      "status": "ready",
       "title": "Match WPF UIElement IsVisible API and behavior",
       "source": "Native WPF API comparison 2026-10-29 identified missing UIElement.IsVisibleProperty",
       "dependsOn": [],
@@ -3588,18 +3584,7 @@
         "Compare and match the public WPF UIElement IsVisible API, dependency property metadata, visibility propagation and notification behavior against native WPF.",
         "Verify native-backed TUnit cases locally on Windows and Linux; record exact evidence and remaining limits."
       ],
-      "claim": {
-        "owner": "codex-visible-routed-20261029",
-        "expiresUtc": "2026-10-29T06:43:55.7179391\u002B00:00",
-        "scopes": [
-          "src/RPF.PresentationCore/UIElement.cs",
-          "src/RPF.PresentationCore/UIElement.IsVisible",
-          "src/RPF.PresentationCore/Visual.TreeTransactions.cs",
-          "src/RPF.PresentationFramework/FrameworkElement.Lifecycle.cs",
-          "src/RPF.PresentationFramework/Window.cs",
-          "tests/RPF.Presentation.Tests/UIElementIsVisibleParity"
-        ]
-      },
+      "claim": null,
       "lastCheckpoint": {
         "commit": "42d6e6b7e330367e2114b92fce1286de4b16fb04",
         "summary": "Registered UIElement Delegate AddHandler/RemoveHandler now reject invalid delegate types before store mutation, accept the exact registered handler type or RoutedEventHandler, and preserve the RPF concrete EventHandler\u003CRoutedEventArgs\u003E overload. Tests cover exact handler type, null handling, event-store allocation and the retained extension. PARTIAL: wider visibility/routed event parity and native Windows acceptance remain incomplete.",
