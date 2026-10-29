@@ -1,6 +1,7 @@
 {
   "version": 1,
   "nextReady": [
+    "dependency-property-metadata-validation-parity",
     "github-central-task-locking",
     "freezable-frozen-current-binding",
     "framework-language-api-metadata",
@@ -3966,6 +3967,26 @@
     ]
   },
   "items": [
+    {
+      "id": "dependency-property-metadata-validation-parity",
+      "priority": 1,
+      "status": "ready",
+      "title": "Match WPF dependency-property metadata validation",
+      "source": "WPF GetMetadata and OverrideMetadata validate DependencyObject types and treat a null DependencyObjectType descriptor as the default metadata.",
+      "dependsOn": [],
+      "scopes": [
+        "src/RPF.WindowsBase/DependencyProperty.cs",
+        "tests/RPF.WindowsBase.Tests/DependencyObjectTypeTests.cs",
+        "tests/RPF.WindowsBase.Tests/DependencyPropertyMetadataTests.CallbackOwnership.cs",
+        "tests/RPF.WindowsBase.Tests/DependencyPropertyMetadataValidationParity"
+      ],
+      "acceptanceCriteria": [
+        "Match WPF metadata lookup and override argument validation, base fallback and observable validation ordering without forcing owner static constructors.",
+        "Correct conflicting existing tests and add focused Linux coverage for type, null descriptor, root fallback, keyed and read-only validation."
+      ],
+      "nextActions": "Review retained WPF DependencyProperty and DependencyObjectType source and preserve unrelated dependency-object recovery work.",
+      "claim": null
+    },
     {
       "id": "command-binding-serialization-parity",
       "priority": 1,
