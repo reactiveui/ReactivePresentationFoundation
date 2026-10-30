@@ -154,21 +154,28 @@ public sealed class DeferrableContentBridgeIntegrationComplexAfterItemsTests
         await Assert.That(DeferrableContentBridgeIntegrationPopulatedNode.Constructions).IsEqualTo(0);
     }
 
-    /// <summary>Leaves a synthetic ConnectionId inside open implicit Items outside the bounded cohort.</summary>
+    /// <summary>Inflates a synthetic ConnectionId inside implicit Items without eagerly constructing objects.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    public async Task SyntheticConnectionInsideItemsFallsBackBeforeConstructionAsync()
+    public async Task SyntheticConnectionInsideItemsInflatesLazilyAsync()
     {
         ResetCounts();
         var bytes = Convert.FromBase64String(Fixture);
         await Assert.That(Convert.ToHexStringLower(SHA256.HashData(bytes))).IsEqualTo(FixtureHash);
+        var dictionary = new DictionaryRoot();
         var factory = new RecordingFactory();
-        await using var stream = new MemoryStream(InsertSyntheticConnection(bytes), false);
-        var error = await Assert.That(() => Load(new DictionaryRoot(), stream, factory)).Throws<TargetInvocationException>();
-        await Assert.That(error!.InnerException).IsTypeOf<NotSupportedException>();
+        await using (var stream = new MemoryStream(InsertSyntheticConnection(bytes), false))
+        {
+            Load(dictionary, stream, factory);
+        }
+
         await Assert.That(factory.Writers).IsEqualTo(0);
         await Assert.That(DeferrableContentBridgeIntegrationComplexAfterItem.Constructions).IsEqualTo(0);
-        await Assert.That(DeferrableContentBridgeIntegrationPopulatedNode.Constructions).IsEqualTo(0);
+        var root = (DeferrableContentBridgeIntegrationComplexAfterParent)dictionary[SharedKey]!;
+        await Assert.That(factory.Writers).IsEqualTo(1);
+        await Assert.That(DeferrableContentBridgeIntegrationComplexAfterItem.Constructions).IsEqualTo(1);
+        await Assert.That(DeferrableContentBridgeIntegrationPopulatedNode.Constructions).IsEqualTo(NodesPerResource);
+        await CheckResource(root);
     }
 
     /// <summary>Checks one resource's nested Add, object setter and retrieved-list identities.</summary>
@@ -245,7 +252,7 @@ public sealed class DeferrableContentBridgeIntegrationComplexAfterItemsTests
 
     /// <summary>Inserts a ConnectionId record while implicit Items is open.</summary>
     /// <param name="bytes">The authenticated SDK output.</param>
-    /// <returns>The synthetic negative document.</returns>
+    /// <returns>The synthetic document.</returns>
     private static byte[] InsertSyntheticConnection(byte[] bytes)
     {
         var sectionMarker = Convert.FromHexString("25800100002609000000000000000026090100B60000000001");

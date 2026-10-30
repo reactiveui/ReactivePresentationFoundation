@@ -24,6 +24,9 @@ internal sealed partial class BamlDocumentReader
     /// <summary>The complete set of native element flags.</summary>
     private const byte ValidElementFlags = 3;
 
+    /// <summary>The native sentinel for an absent delayed connection.</summary>
+    private const int NoDelayedConnectionId = -1;
+
     /// <summary>Gets or sets the actual writer factory supplied by an enclosing compiled reader.</summary>
     internal IXamlObjectWriterFactory? DeferredObjectWriterFactory { private get; set; }
 
@@ -317,6 +320,11 @@ internal sealed partial class BamlDocumentReader
             scope.Writer.WriteEndMember();
         }
 
+        if (scope.Current.DelayedConnectionId != NoDelayedConnectionId)
+        {
+            WriteCompiledMember(scope.Writer, XamlLanguage.ConnectionId, scope.Current.DelayedConnectionId);
+        }
+
         scope.Writer.WriteEndObject();
         _ = scope.Frames.Pop();
         if (scope.Current is { } parent)
@@ -440,7 +448,9 @@ internal sealed partial class BamlDocumentReader
     /// <param name="scope">The independent node translation state.</param>
     /// <returns>Whether the record belongs to the finite compiled cohort.</returns>
     private bool ReadCompiledRecord(BamlRecordType record, long end, CompiledNodeScope scope) =>
-        PrepareCompiledImplicitItems(record, scope) && ReadCompiledRecordCore(record, end, scope);
+        record == BamlRecordType.ConnectionId && scope.Current is { ImplicitItemsOpen: true }
+            ? ReadCompiledDelayedConnection(scope)
+            : PrepareCompiledImplicitItems(record, scope) && ReadCompiledRecordCore(record, end, scope);
 
     /// <summary>Dispatches a record that does not require unsupported member transitions.</summary>
     /// <param name="record">The serialized record identifier.</param>
@@ -653,6 +663,15 @@ internal sealed partial class BamlDocumentReader
         return true;
     }
 
+    /// <summary>Retains a connection identifier until the owning object ends.</summary>
+    /// <param name="scope">The independent node translation state.</param>
+    /// <returns>Whether the connection record was handled.</returns>
+    private bool ReadCompiledDelayedConnection(CompiledNodeScope scope)
+    {
+        scope.Current!.DelayedConnectionId = _reader.ReadInt32();
+        return true;
+    }
+
     /// <summary>Translates a component connection identifier on an open compiled object.</summary>
     /// <param name="scope">The independent node translation state.</param>
     /// <returns>Whether the connection record was handled.</returns>
@@ -794,6 +813,9 @@ internal sealed partial class BamlDocumentReader
 
         /// <summary>Gets or sets whether this collection's implicit Items member is open.</summary>
         internal bool ImplicitItemsOpen { get; set; }
+
+        /// <summary>Gets or sets the final connection identifier delayed by implicit Items.</summary>
+        internal int DelayedConnectionId { get; set; } = NoDelayedConnectionId;
 
         /// <summary>Gets or sets whether a nonempty list has its implicit writer scope.</summary>
         internal bool ListItemsOpen { get; set; }
