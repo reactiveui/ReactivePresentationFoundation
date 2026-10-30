@@ -79,34 +79,16 @@ public partial class XamlObjectWriter
         public IContainer Container => null;
 
         /// <inheritdoc/>
-        public object Instance => TargetObject;
+        public object Instance => null;
 
         /// <inheritdoc/>
-        public PropertyDescriptor PropertyDescriptor
-        {
-            get
-            {
-                var member = ReadServiceMember();
-                var instance = TargetObject;
-                return member is null || instance is null ? null : TypeDescriptor.GetProperties(instance)[member.Name];
-            }
-        }
+        public PropertyDescriptor PropertyDescriptor => null;
 
         /// <inheritdoc/>
         public Uri BaseUri
         {
             get => _reparseContext is null ? _writer._baseUri : _reparseBaseUri;
-            set
-            {
-                if (_reparseContext is null)
-                {
-                    _writer._baseUri = value;
-                }
-                else
-                {
-                    _reparseBaseUri = value;
-                }
-            }
+            set => throw new InvalidOperationException("This setter is not intended to be used directly from your code. Do not call this setter.");
         }
 
         /// <inheritdoc/>
@@ -125,7 +107,7 @@ public partial class XamlObjectWriter
         public Type GetDestinationType() => ReadServiceMember()?.Type.UnderlyingType;
 
         /// <inheritdoc/>
-        public bool OnComponentChanging() => true;
+        public bool OnComponentChanging() => false;
 
         /// <inheritdoc/>
         public void OnComponentChanged()
