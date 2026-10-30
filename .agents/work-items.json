@@ -38,6 +38,7 @@
     "deferrable-content-dictionary-integration",
     "xaml-getobject-declared-type",
     "xaml-getobject-failed-completion",
+    "wb-splash-screen-parity",
     "textblock-content-host-parity",
     "textblock-inline-formatting",
     "queue-history-scan-optimization"
@@ -107,15 +108,6 @@
           "tests/RPF.WindowsBase.Tests/RightsManagementParity"
         ],
         "tokenHash": "79F05FC89E0E80C679E7403100A4B5084C4E3369D5FC2ADC5B5DA6225DADB699"
-      },
-      "wb-splash-screen-parity": {
-        "owner": "claude-sonnet-splash-a157849edf8d4b4ca143c37a28bd4730",
-        "expiresUtc": "2026-10-31T03:03:08.7888081\u002B00:00",
-        "scopes": [
-          "src/RPF.WindowsBase/SplashScreen",
-          "tests/RPF.WindowsBase.Tests/SplashScreenParity"
-        ],
-        "tokenHash": "AA2EE49D721D7528A8EEE28A1B6463A20BC0B107677EE9D09FC5F7A644B9AC97"
       }
     },
     "completed": {
@@ -6551,6 +6543,13 @@
         "command": "checkpoint",
         "baseCommit": "942c179886373bb8a229bf28369293e14038b43b",
         "validUntilUtc": "2026-10-31T03:03:08.7888081\u002B00:00"
+      },
+      "b4a5d61d388a44b1a69e463316f59d45": {
+        "id": "wb-splash-screen-parity",
+        "owner": "claude-sonnet-splash-a157849edf8d4b4ca143c37a28bd4730",
+        "command": "release",
+        "baseCommit": "ed2b65694a1f5b9985fb8a038104edbab8ef3101",
+        "validUntilUtc": "2026-10-31T03:03:08.7888081\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -10214,7 +10213,7 @@
     {
       "id": "wb-splash-screen-parity",
       "priority": 2,
-      "status": "in-progress",
+      "status": "ready",
       "title": "Add WPF SplashScreen",
       "source": "WPF exposes System.Windows.SplashScreen (resource image, Show with autoClose and topmost, Close with fade); the API inventory shows it does not exist in RPF.",
       "dependsOn": [],
@@ -10227,14 +10226,7 @@
         "Add focused TUnit tests for API shape against the WPF reference metadata, validation, lifecycle and error cases; run Windows and Linux on net10.0 and net11.0."
       ],
       "nextActions": "Claim before editing; read dotnet/wpf SplashScreen.cs and the RPF platform windowing abstractions to choose the presentation hook.",
-      "claim": {
-        "owner": "claude-sonnet-splash-a157849edf8d4b4ca143c37a28bd4730",
-        "expiresUtc": "2026-10-31T03:03:08.7888081\u002B00:00",
-        "scopes": [
-          "src/RPF.WindowsBase/SplashScreen",
-          "tests/RPF.WindowsBase.Tests/SplashScreenParity"
-        ]
-      },
+      "claim": null,
       "lastCheckpoint": {
         "commit": "942c179886373bb8a229bf28369293e14038b43b",
         "summary": "Ported System.Windows.SplashScreen lifecycle in src/RPF.WindowsBase/SplashScreen.cs, SplashScreenPresentation.cs and SplashScreenResources.cs: public ctors, Show(bool), Show(bool,bool), Close(TimeSpan) with WPF validation order and exception types, lower-cased resource name with URI-escaped fallback, dispatcher-marshalled Close, DispatcherTimer fade on an injectable TimeProvider, autoClose via Loaded dispatch, and release on presentation failure. Public surface is identical to the WPF reference. Image presentation is an internal seam (SplashScreenPresentation.Presenter, unregistered); Show throws PlatformNotSupportedException after reading the resource and never uses a placeholder presenter. The public type has no finalizer, matching the reference; native release is the ISurface disposal contract.",
