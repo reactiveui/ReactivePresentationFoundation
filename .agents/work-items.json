@@ -836,6 +836,14 @@
         "nextActions": "Compare interrupted host insertion, detached recovery, Run publication, live TextRange endpoints and empty-root replacement against native WPF on Windows. Review the remaining 60 baseline Presentation failures for overlap with this area. Retain the earlier next actions.",
         "recordedUtc": "2026-10-30T20:12:25.8932607\u002B00:00",
         "owner": "claude-haiku-rpf-b795d3302318413db73fd4147ab35d56"
+      },
+      "wb-component-dispatcher-parity": {
+        "commit": "cc554de6ebd93378b6e1ec1f620c375478840f3c",
+        "summary": "Add WPF System.Windows.Interop.ComponentDispatcher to WindowsBase with per-thread modal count, idle, keyboard message and subscriber state; MSG and ThreadMessageEventHandler reused unchanged; ported from dotnet/wpf 4726a1a94 with [ThreadStatic] state.",
+        "tests": "Windows only. dotnet build tests/RPF.WindowsBase.Tests/RPF.WindowsBase.Tests.csproj -c Release: net10.0 and net11.0 0 warnings 0 errors. Focused dotnet bin/Release/\u003Ctfm\u003E/RPF.WindowsBase.Tests.dll --treenode-filter /*/*/ComponentDispatcherParity*/* : net10.0 23/23 passed, net11.0 23/23 passed. Full RPF.WindowsBase.Tests net10.0: 1518 total, 0 failed (baseline 1495 \u002B 23 new). API inventory (ApiInventory.cs on WindowsBase.dll, WPF ref 10.0.13 vs built): ComponentDispatcher, MSG, ThreadMessageEventHandler 30 lines each, zero differences. ApiDiff ComponentDispatcher and MSG dumps: zero differences. Linux not run here.",
+        "nextActions": "Coordinator: run ComponentDispatcherParity focused tests on Linux net10.0 and net11.0 at cc554de6e, then complete wb-component-dispatcher-parity. No further WindowsBase API work remains for this item.",
+        "recordedUtc": "2026-10-30T22:06:22.7650660\u002B00:00",
+        "owner": "claude-sonnet-compdisp2-cca188b43e8742f190dbc8ee26f9ecf6"
       }
     },
     "operations": {
@@ -6389,6 +6397,13 @@
         "command": "claim",
         "baseCommit": "f09222a1741111884523e32cecdf9d5b3f5ea2f6",
         "validUntilUtc": "2026-10-31T01:46:52.1009000\u002B00:00"
+      },
+      "f32c5170bc804d5ca81123a2829987f5": {
+        "id": "wb-component-dispatcher-parity",
+        "owner": "claude-sonnet-compdisp2-cca188b43e8742f190dbc8ee26f9ecf6",
+        "command": "checkpoint",
+        "baseCommit": "cc554de6ebd93378b6e1ec1f620c375478840f3c",
+        "validUntilUtc": "2026-10-31T01:45:31.6954353\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -9906,6 +9921,14 @@
           "src/RPF.WindowsBase/Interop/ComponentDispatcher",
           "tests/RPF.WindowsBase.Tests/ComponentDispatcherParity"
         ]
+      },
+      "lastCheckpoint": {
+        "commit": "cc554de6ebd93378b6e1ec1f620c375478840f3c",
+        "summary": "Add WPF System.Windows.Interop.ComponentDispatcher to WindowsBase with per-thread modal count, idle, keyboard message and subscriber state; MSG and ThreadMessageEventHandler reused unchanged; ported from dotnet/wpf 4726a1a94 with [ThreadStatic] state.",
+        "tests": "Windows only. dotnet build tests/RPF.WindowsBase.Tests/RPF.WindowsBase.Tests.csproj -c Release: net10.0 and net11.0 0 warnings 0 errors. Focused dotnet bin/Release/\u003Ctfm\u003E/RPF.WindowsBase.Tests.dll --treenode-filter /*/*/ComponentDispatcherParity*/* : net10.0 23/23 passed, net11.0 23/23 passed. Full RPF.WindowsBase.Tests net10.0: 1518 total, 0 failed (baseline 1495 \u002B 23 new). API inventory (ApiInventory.cs on WindowsBase.dll, WPF ref 10.0.13 vs built): ComponentDispatcher, MSG, ThreadMessageEventHandler 30 lines each, zero differences. ApiDiff ComponentDispatcher and MSG dumps: zero differences. Linux not run here.",
+        "nextActions": "Coordinator: run ComponentDispatcherParity focused tests on Linux net10.0 and net11.0 at cc554de6e, then complete wb-component-dispatcher-parity. No further WindowsBase API work remains for this item.",
+        "recordedUtc": "2026-10-30T22:06:22.7650660\u002B00:00",
+        "owner": "claude-sonnet-compdisp2-cca188b43e8742f190dbc8ee26f9ecf6"
       }
     },
     {
