@@ -103,15 +103,6 @@
           "tests/RPF.Baml.Tests/WpfDeferredLoaderLineInfo"
         ],
         "tokenHash": "8355F0ED7C77EE88ECB70B8037E102E1C560E7721E5E93B94089A0A016310DC6"
-      },
-      "exception-routed-event-args-api-parity": {
-        "owner": "claude-haiku-rpf-b795d3302318413db73fd4147ab35d56",
-        "expiresUtc": "2026-10-30T20:58:29.4787106\u002B00:00",
-        "scopes": [
-          "src/RPF.PresentationFramework/ExceptionRoutedEventArgs.cs",
-          "tests/RPF.Presentation.Tests/ExceptionRoutedEventArgsParity"
-        ],
-        "tokenHash": "7B54E226E9754EC22B944AF82F3298363ADF321A95021CB1F08A689B5E2AC12B"
       }
     },
     "completed": {
@@ -379,6 +370,13 @@
         "summary": "Match WPF SetterBase sealing contract: sealed property and localization metadata, getter-only seal state, sealed-mutation diagnostic, and failed seal retry.",
         "tests": "Windows x64 focused SetterBase* tests 10/10 on net10.0 and net11.0 (Release). Linux Fedora 45 (WSL) strict Release net10.0 build of tests/RPF.Presentation.Tests at base 30d7662dc: 0 warnings, 0 errors; focused SetterBase* 10/10. Full Presentation.Tests net10.0 Windows baseline: 64 failures, none in SetterBase tests. Public API compared with WPF 10.0.13 reference via metadata dump: SetterBase public surface matches; IStyleSealable is internal in both. Native WPF and Native AOT not run.",
         "completedUtc": "2026-10-30T16:57:45.6059530\u002B00:00",
+        "owner": "claude-haiku-rpf-b795d3302318413db73fd4147ab35d56"
+      },
+      "exception-routed-event-args-api-parity": {
+        "commit": "99e45ad75bc0a037e1818b8f24dc7dc24acec359",
+        "summary": "Match WPF ExceptionRoutedEventArgs.ErrorException getter metadata and retain the exception payload identity.",
+        "tests": "Windows x64 focused ExceptionRoutedEventArgsParityTests 2/2 on net10.0 and net11.0 (Release). Linux Fedora 45 (WSL) Release net10.0 build of tests/RPF.Presentation.Tests at base 30d7662dc: 0 warnings, 0 errors; focused tests 2/2. RPF.Media.Tests net10.0 Release build 0 warnings, 0 errors; MediaControlsTests 12/12 on Windows. Public metadata compared with WPF 10.0.13 reference: ErrorException public get-only, no nullable attributes, identical to reference. Full Presentation.Tests net10.0 baseline failures unrelated (64, none in ExceptionRoutedEventArgs). Native WPF and Native AOT not run.",
+        "completedUtc": "2026-10-30T17:00:10.2644926\u002B00:00",
         "owner": "claude-haiku-rpf-b795d3302318413db73fd4147ab35d56"
       }
     },
@@ -6038,6 +6036,13 @@
         "command": "claim",
         "baseCommit": "642816408c784e0da405fd0accddbd7c1b94cb2b",
         "validUntilUtc": "2026-10-30T20:58:29.4787106\u002B00:00"
+      },
+      "0f8df64811644e489903932eafc92857": {
+        "id": "exception-routed-event-args-api-parity",
+        "owner": "claude-haiku-rpf-b795d3302318413db73fd4147ab35d56",
+        "command": "complete",
+        "baseCommit": "7878f90546b400ecdfb95e0795554a9498938e77",
+        "validUntilUtc": "2026-10-30T20:58:29.4787106\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -6136,7 +6141,7 @@
     {
       "id": "exception-routed-event-args-api-parity",
       "priority": 1,
-      "status": "in-progress",
+      "status": "complete",
       "title": "Match WPF ExceptionRoutedEventArgs API metadata",
       "source": "WPF reference metadata uses an oblivious exception getter without compiler-generated accessor attributes; RPF exposes annotated auto-property metadata.",
       "dependsOn": [],
@@ -6149,14 +6154,7 @@
         "Add focused C# tests for public metadata and payload identity; run Linux tests."
       ],
       "nextActions": "Claim before editing; verify pinned WPF reference metadata and preserve exception identity.",
-      "claim": {
-        "owner": "claude-haiku-rpf-b795d3302318413db73fd4147ab35d56",
-        "expiresUtc": "2026-10-30T20:58:29.4787106\u002B00:00",
-        "scopes": [
-          "src/RPF.PresentationFramework/ExceptionRoutedEventArgs.cs",
-          "tests/RPF.Presentation.Tests/ExceptionRoutedEventArgsParity"
-        ]
-      },
+      "claim": null,
       "lastCheckpoint": {
         "commit": "99e45ad75bc0a037e1818b8f24dc7dc24acec359",
         "summary": "Match WPF exception routed event getter metadata",
@@ -6164,6 +6162,13 @@
         "nextActions": "Run the full PresentationFramework and Presentation.Tests builds and related media event tests against the integrated change, assess Native AOT, and distinguish known Presentation baseline failures. Native WPF execution remains unverified under the Linux-only constraint. Task remains partial pending integrated validation.",
         "recordedUtc": "2026-10-29T16:04:18.3150465\u002B00:00",
         "owner": "codex-linux-exception-event-args-20261029"
+      },
+      "completion": {
+        "commit": "99e45ad75bc0a037e1818b8f24dc7dc24acec359",
+        "summary": "Match WPF ExceptionRoutedEventArgs.ErrorException getter metadata and retain the exception payload identity.",
+        "tests": "Windows x64 focused ExceptionRoutedEventArgsParityTests 2/2 on net10.0 and net11.0 (Release). Linux Fedora 45 (WSL) Release net10.0 build of tests/RPF.Presentation.Tests at base 30d7662dc: 0 warnings, 0 errors; focused tests 2/2. RPF.Media.Tests net10.0 Release build 0 warnings, 0 errors; MediaControlsTests 12/12 on Windows. Public metadata compared with WPF 10.0.13 reference: ErrorException public get-only, no nullable attributes, identical to reference. Full Presentation.Tests net10.0 baseline failures unrelated (64, none in ExceptionRoutedEventArgs). Native WPF and Native AOT not run.",
+        "completedUtc": "2026-10-30T17:00:10.2644926\u002B00:00",
+        "owner": "claude-haiku-rpf-b795d3302318413db73fd4147ab35d56"
       }
     },
     {
