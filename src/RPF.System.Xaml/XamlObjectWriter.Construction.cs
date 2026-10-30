@@ -159,14 +159,15 @@ public partial class XamlObjectWriter
     /// <param name="arguments">The original invocation arguments.</param>
     /// <param name="accessAssembly">The explicitly authorized assembly.</param>
     /// <param name="privateAccessType">The explicitly authorized private-access type, if any.</param>
-    /// <returns>The selected, authorized ordinary reference-returning method.</returns>
+    /// <returns>The selected, authorized ordinary factory method.</returns>
     private static MethodInfo GetAuthorizedFactoryMethod(Type owner, string methodName, object[] arguments, Assembly accessAssembly, Type privateAccessType)
     {
         const BindingFlags flags = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static;
         var method = GetFactoryMethod(owner, methodName, arguments, flags);
 
         // This bounded path deliberately excludes signatures requiring generated invocation code.
-        if (!IsAuthorizedFactoryMethodSignature(method) || !IsAuthorizedFactoryReferenceType(method.ReturnType))
+        if (!IsAuthorizedFactoryMethodSignature(method) ||
+            !(IsAuthorizedFactoryReferenceType(method.ReturnType) || IsAuthorizedFactoryValueType(method.ReturnType)))
         {
             throw new MethodAccessException($"The factory method '{owner}.{methodName}' is outside the supported authorized factory signature.");
         }
@@ -274,7 +275,9 @@ public partial class XamlObjectWriter
         var hasByRefParameters = ValidateFactoryArguments(parameters, arguments);
         if (parameters.Length == 0)
         {
-            return method.CreateDelegate<Func<object>>()();
+            return method.ReturnType.IsValueType
+                ? MethodInvoker.Create(method).Invoke(null)
+                : method.CreateDelegate<Func<object>>()();
         }
 
         if (hasByRefParameters || arguments.Length != parameters.Length || arguments.GetType() != typeof(object[]))
