@@ -18,6 +18,7 @@
     "wb-component-dispatcher-parity",
     "wb-diagnostics-compat-parity",
     "fe-layout-property-fields-parity",
+    "wb-package-signatures-parity",
     "relative-source-initialization-parity",
     "deferred-resource-dictionary-parity",
     "deferrable-content-bridge",
@@ -106,17 +107,6 @@
           "tests/RPF.WindowsBase.Tests/RightsManagementParity"
         ],
         "tokenHash": "79F05FC89E0E80C679E7403100A4B5084C4E3369D5FC2ADC5B5DA6225DADB699"
-      },
-      "wb-package-signatures-parity": {
-        "owner": "claude-sonnet-sig-0b217787adbc4096b0de8015a2c82d3d",
-        "expiresUtc": "2026-10-31T03:02:54.0376391\u002B00:00",
-        "scopes": [
-          "src/RPF.WindowsBase/Packaging/PackageDigitalSignature",
-          "src/RPF.WindowsBase/Packaging/SignatureVerificationEventArgs.cs",
-          "src/RPF.WindowsBase/Packaging/InvalidSignatureEventHandler.cs",
-          "tests/RPF.WindowsBase.Tests/PackageSignatureParity"
-        ],
-        "tokenHash": "17ED5F8B85554C4A3E512A6F726E63C20E0BF9C5BC8788E2224C82974CEA697D"
       },
       "wb-splash-screen-parity": {
         "owner": "claude-sonnet-splash-a157849edf8d4b4ca143c37a28bd4730",
@@ -6539,6 +6529,13 @@
         "command": "claim",
         "baseCommit": "21ddcf195f6b489ec8a7a09458a8b93c865ee0ba",
         "validUntilUtc": "2026-10-31T03:03:08.7888081\u002B00:00"
+      },
+      "06d94cf7f7a144f6b2cfa9ce58eb82de": {
+        "id": "wb-package-signatures-parity",
+        "owner": "claude-sonnet-sig-0b217787adbc4096b0de8015a2c82d3d",
+        "command": "release",
+        "baseCommit": "a991cfa1ac9f9585b37f92fec169803ddf059132",
+        "validUntilUtc": "2026-10-31T03:02:54.0376391\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -10135,7 +10132,7 @@
     {
       "id": "wb-package-signatures-parity",
       "priority": 1,
-      "status": "in-progress",
+      "status": "ready",
       "title": "Add WPF package digital signature API",
       "source": "WPF WindowsBase exposes PackageDigitalSignature, PackageDigitalSignatureManager, SignatureVerificationEventArgs and InvalidSignatureEventHandler; the API inventory shows none exist in RPF although VerifyResult and CertificateEmbeddingOption do.",
       "dependsOn": [],
@@ -10150,16 +10147,7 @@
         "Add focused TUnit tests for API shape against the WPF reference metadata, sign/verify round trips with test certificates, tampering detection, invalid-signature event handling and error cases; run Windows and Linux on net10.0 and net11.0."
       ],
       "nextActions": "Claim before editing; read dotnet/wpf PackageDigitalSignatureManager.cs, PackageDigitalSignature.cs and the related Packaging helpers.",
-      "claim": {
-        "owner": "claude-sonnet-sig-0b217787adbc4096b0de8015a2c82d3d",
-        "expiresUtc": "2026-10-31T03:02:54.0376391\u002B00:00",
-        "scopes": [
-          "src/RPF.WindowsBase/Packaging/PackageDigitalSignature",
-          "src/RPF.WindowsBase/Packaging/SignatureVerificationEventArgs.cs",
-          "src/RPF.WindowsBase/Packaging/InvalidSignatureEventHandler.cs",
-          "tests/RPF.WindowsBase.Tests/PackageSignatureParity"
-        ]
-      }
+      "claim": null
     },
     {
       "id": "wb-rights-management-parity",
