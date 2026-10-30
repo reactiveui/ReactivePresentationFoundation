@@ -9745,6 +9745,62 @@
         "recordedUtc": "2026-10-29T18:41:32.9490442\u002B00:00",
         "owner": "codex-getobject-completion-8bc7788fd0a74057bb42940eaaee8747"
       }
+    },
+    {
+      "id": "wb-component-dispatcher-parity",
+      "priority": 1,
+      "status": "ready",
+      "title": "Add WPF ComponentDispatcher",
+      "source": "WPF WindowsBase exposes the static System.Windows.Interop.ComponentDispatcher with thread modal state, thread message events and idle notification; the API inventory shows RPF has no ComponentDispatcher type.",
+      "dependsOn": [],
+      "scopes": [
+        "src/RPF.WindowsBase/Interop/ComponentDispatcher",
+        "tests/RPF.WindowsBase.Tests/ComponentDispatcherParity"
+      ],
+      "acceptanceCriteria": [
+        "Expose the exact WPF ComponentDispatcher public API (static class, CurrentKeyboardMessage, IsThreadModal, ThreadFilterMessage, ThreadIdle, ThreadPreprocessMessage, EnterThreadModal, LeaveThreadModal, PopModal, PushModal, RaiseIdle, RaiseThreadMessage) with WPF per-thread state, nesting, event ordering and handled-message semantics verified against the dotnet/wpf source.",
+        "Add focused TUnit tests for API shape against the WPF reference metadata, per-thread isolation, modal nesting, event order, handled filtering and error cases; run Windows and Linux on net10.0 and net11.0."
+      ],
+      "nextActions": "Claim before editing; read dotnet/wpf ComponentDispatcher source and compare the reference metadata with the API inventory tool.",
+      "claim": null
+    },
+    {
+      "id": "wb-diagnostics-compat-parity",
+      "priority": 1,
+      "status": "ready",
+      "title": "Add WPF PresentationTraceSources and BaseCompatibilityPreferences",
+      "source": "WPF WindowsBase exposes System.Diagnostics.PresentationTraceSources and System.Windows.BaseCompatibilityPreferences (with its nested failure-option enum); the API inventory shows neither type exists in RPF.",
+      "dependsOn": [],
+      "scopes": [
+        "src/RPF.WindowsBase/PresentationTraceSources",
+        "src/RPF.WindowsBase/BaseCompatibilityPreferences",
+        "tests/RPF.WindowsBase.Tests/DiagnosticsCompatibilityParity"
+      ],
+      "acceptanceCriteria": [
+        "Expose the exact WPF PresentationTraceSources (trace sources, TraceLevel attached property and accessors, Refresh) and BaseCompatibilityPreferences (dispatcher failure handling preference and enum) public API with WPF validation, sealing and exception behavior verified against the dotnet/wpf source.",
+        "Add focused TUnit tests for API shape against the WPF reference metadata, attached property behavior, preference sealing and validation errors; run Windows and Linux on net10.0 and net11.0. Dispatcher behavior hooks that need Dispatcher.cs edits are recorded as a follow-up, not implemented here."
+      ],
+      "nextActions": "Claim before editing; read dotnet/wpf PresentationTraceSources and BaseCompatibilityPreferences source and compare the reference metadata with the API inventory tool.",
+      "claim": null
+    },
+    {
+      "id": "fe-layout-property-fields-parity",
+      "priority": 1,
+      "status": "ready",
+      "title": "Add missing FrameworkElement layout and style property identifiers",
+      "source": "The API inventory shows WPF FrameworkElement exposes ActualWidthProperty, ActualHeightProperty, UseLayoutRoundingProperty, LayoutTransformProperty, OverridesDefaultStyleProperty and the protected-internal DefaultStyleKeyProperty and their routed SizeChanged support, which RPF lacks as dependency property fields.",
+      "dependsOn": [],
+      "scopes": [
+        "src/RPF.PresentationFramework/FrameworkElement.cs",
+        "src/RPF.PresentationFramework/FrameworkElement.LayoutProperties",
+        "tests/RPF.Presentation.Tests/FrameworkElementLayoutPropertyParity"
+      ],
+      "acceptanceCriteria": [
+        "Expose the exact WPF identifiers and read-only metadata for ActualWidth, ActualHeight, UseLayoutRounding, LayoutTransform, OverridesDefaultStyle and DefaultStyleKey with WPF metadata options, callbacks, coercion and property-changed behavior verified against the dotnet/wpf source; existing CLR properties are routed through the new identifiers.",
+        "Add focused TUnit tests for identifier presence, read-only keys, metadata, notifications and layout interaction; no Presentation.Tests regressions against the recorded baseline failure list; run Windows and Linux on net10.0 and net11.0."
+      ],
+      "nextActions": "Claim before editing; coordinate with other FrameworkElement claims by keeping edits to a new partial file where possible and a minimal edit of the existing CLR properties.",
+      "claim": null
     }
   ]
 }
