@@ -850,6 +850,14 @@
         "nextActions": "Coordinator: run RightsManagementParity* on Fedora for net10.0 and net11.0 and confirm the result, then complete wb-rights-management-parity. Known limits: messages are English constants without resx localisation; msdrm-backed operations throw PlatformNotSupportedException by design.",
         "recordedUtc": "2026-10-30T23:32:03.3683314\u002B00:00",
         "owner": "claude-sonnet-rights-f4c0079b873c47ed8376bf82ee80c5d2"
+      },
+      "wb-compound-storage-parity": {
+        "commit": "c8188d05fe3c8907f4bf237434e3e6f62aa1d100",
+        "summary": "Managed CFB container (reader, writer, FAT and DIFAT, mini stream, sibling-tree directory) backs StorageInfo and StreamInfo. Public surface and metadata of StorageInfo, StreamInfo, CompressionOption and EncryptionOption match the WindowsBase reference. WPF name rules, reserved-name hiding and validation order are ported. Compression and rights management data spaces throw NotSupportedException.",
+        "tests": "Windows: RPF.WindowsBase.Tests Release net10.0 build 0 warnings 0 errors. Focused CompoundStorageParity* 28 of 28 pass on net10.0 and net11.0. Full WindowsBase suite net10.0: 1560 of 1560 before rebase and 1644 of 1644 after rebase onto c8188d05f. ApiDiff vs WindowsBase reference identical for StorageInfo, StreamInfo, CompressionOption, EncryptionOption. Linux and full net11.0 suite not run here.",
+        "nextActions": "1) Port the DataSpaces compression transform so CreateStream with CompressionOption and StreamInfo.CompressionOption match WPF. 2) Port RightsManagement encryption data spaces after wb-rights-management-parity. 3) Add IStorage RenameElement semantics to the managed container with tests. 4) Resolve duplicate CompressionOption and EncryptionOption definitions: System.IO.Packaging NuGet (via RPF.PresentationCore) and WindowsBase both define them, so consumers referencing both fail with CS0433. 5) Check output containers with an external compound file reader on Windows and Linux.",
+        "recordedUtc": "2026-10-30T23:53:55.3295585\u002B00:00",
+        "owner": "claude-sonnet-compound-7925828426e542dd8c83da5ef8f07107"
       }
     },
     "operations": {
@@ -6564,6 +6572,13 @@
         "command": "release",
         "baseCommit": "20e30fb6fcff2b513ff0ddfd8f95eae9c744795f",
         "validUntilUtc": "2026-10-31T03:02:37.2959399\u002B00:00"
+      },
+      "7a23b55f6d6d4a40935b262a61350687": {
+        "id": "wb-compound-storage-parity",
+        "owner": "claude-sonnet-compound-7925828426e542dd8c83da5ef8f07107",
+        "command": "checkpoint",
+        "baseCommit": "c8188d05fe3c8907f4bf237434e3e6f62aa1d100",
+        "validUntilUtc": "2026-10-31T03:02:21.6853000\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -10155,6 +10170,14 @@
           "src/RPF.WindowsBase/Packaging/CompoundFile",
           "tests/RPF.WindowsBase.Tests/CompoundStorageParity"
         ]
+      },
+      "lastCheckpoint": {
+        "commit": "c8188d05fe3c8907f4bf237434e3e6f62aa1d100",
+        "summary": "Managed CFB container (reader, writer, FAT and DIFAT, mini stream, sibling-tree directory) backs StorageInfo and StreamInfo. Public surface and metadata of StorageInfo, StreamInfo, CompressionOption and EncryptionOption match the WindowsBase reference. WPF name rules, reserved-name hiding and validation order are ported. Compression and rights management data spaces throw NotSupportedException.",
+        "tests": "Windows: RPF.WindowsBase.Tests Release net10.0 build 0 warnings 0 errors. Focused CompoundStorageParity* 28 of 28 pass on net10.0 and net11.0. Full WindowsBase suite net10.0: 1560 of 1560 before rebase and 1644 of 1644 after rebase onto c8188d05f. ApiDiff vs WindowsBase reference identical for StorageInfo, StreamInfo, CompressionOption, EncryptionOption. Linux and full net11.0 suite not run here.",
+        "nextActions": "1) Port the DataSpaces compression transform so CreateStream with CompressionOption and StreamInfo.CompressionOption match WPF. 2) Port RightsManagement encryption data spaces after wb-rights-management-parity. 3) Add IStorage RenameElement semantics to the managed container with tests. 4) Resolve duplicate CompressionOption and EncryptionOption definitions: System.IO.Packaging NuGet (via RPF.PresentationCore) and WindowsBase both define them, so consumers referencing both fail with CS0433. 5) Check output containers with an external compound file reader on Windows and Linux.",
+        "recordedUtc": "2026-10-30T23:53:55.3295585\u002B00:00",
+        "owner": "claude-sonnet-compound-7925828426e542dd8c83da5ef8f07107"
       }
     },
     {
