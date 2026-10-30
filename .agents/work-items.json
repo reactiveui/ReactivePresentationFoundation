@@ -797,6 +797,14 @@
         "nextActions": "Continue full construction and reentrancy acceptance beyond bounded cohorts, including derived protected and nested access cases, broader event handler access and WPF built-in event-converter descriptor identity and elevated delegate creation. The latter requires a claim covering XamlType.Reflection.cs and converter descriptor files; writer-only identification cannot distinguish custom cached descriptors. Investigate live reentrant services, directive and dictionary-key conversions, unresolved fixup graphs, and perform native WPF and full Native AOT verification when possible. Preserve all prior checkpoint next actions; do not claim complete parity from these source-derived tests.",
         "recordedUtc": "2026-10-30T09:54:39.7773731\u002B00:00",
         "owner": "codex-xaml-construction-e72c59347c074636b650554f0c773a2b"
+      },
+      "textblock-inline-parent-publication": {
+        "commit": "e759bae225af504e57fd48fa56c63da294714381",
+        "summary": "Port the textblock inline parent publication drafts onto upstream enabled-propagation: change-tuple parent commits, physical-only container insertion, and the TextBlockInline test families.",
+        "tests": "Windows x64 TextBlockInline* 798/798 on net10.0 and net11.0 (Release). Full RPF.Presentation.Tests net10.0: 11713 total, 60 failed, against baseline 64; no new failures; four baseline failures now pass. Linux Fedora 45 (WSL) strict Release (-warnaserror) net10.0 and net11.0 at origin e759bae22: 0 warnings, 0 errors; TextBlockInline* 798/798 each. Native WPF and Native AOT not run; WPF reference source at dotnet/wpf 4726a1a94 consulted.",
+        "nextActions": "Compare interrupted host insertion, detached recovery, Run publication, live TextRange endpoints and empty-root replacement against native WPF on Windows. Review the remaining 60 baseline Presentation failures for overlap with this area. Retain the earlier next actions.",
+        "recordedUtc": "2026-10-30T20:12:25.8932607\u002B00:00",
+        "owner": "claude-haiku-rpf-b795d3302318413db73fd4147ab35d56"
       }
     },
     "operations": {
@@ -6238,6 +6246,13 @@
         "command": "claim",
         "baseCommit": "cdd4e3dd209ce0379a61b0a32fc37d8a9121ef5f",
         "validUntilUtc": "2026-10-30T23:49:20.1198021\u002B00:00"
+      },
+      "1856b2e2831e4e01b3a513244078f82f": {
+        "id": "textblock-inline-parent-publication",
+        "owner": "claude-haiku-rpf-b795d3302318413db73fd4147ab35d56",
+        "command": "checkpoint",
+        "baseCommit": "e759bae225af504e57fd48fa56c63da294714381",
+        "validUntilUtc": "2026-10-30T23:49:20.1198021\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -8777,7 +8792,15 @@
           "tests/RPF.Presentation.Tests/TextBlockInlineFormattingEmptyRunParityTests"
         ]
       },
-      "nextActions": "User approved a one-time release of this uncheckpointed claim on 2026-10-29 solely to consolidate coupled scopes. Preserve the existing modified Run.cs, TextRange.cs, TextRange.TextBlockEditing.cs, TextElement.cs and TextElementCollection.cs and both untracked parent-publication and EmptyRun test families; these drafts are uncommitted and are not newly certified as tested. Reacquire and confirm a live parent-publication claim before editing; coordinate explicit disjoint sub-agent file scopes. Integrate interrupted host insertion, detached recovery, Run publication, live TextRange endpoints and empty-root replacement, compare native WPF outcomes, then run focused and affected TUnit suites locally on Windows and Linux. Publish a tested implementation before recording a checkpoint. Formatting retains its unchanged historical checkpoint 1f6edcab70739a61f400af266a899a705c0e2354 and may continue concurrently under a separately confirmed claim on its narrowed disjoint scopes; preserve all existing dependencies and coordinate shared verification without imposing a new parent-completion dependency. Do not discard drafts, historical evidence or unrelated agents\u0027 changes, and do not claim full WPF parity."
+      "nextActions": "User approved a one-time release of this uncheckpointed claim on 2026-10-29 solely to consolidate coupled scopes. Preserve the existing modified Run.cs, TextRange.cs, TextRange.TextBlockEditing.cs, TextElement.cs and TextElementCollection.cs and both untracked parent-publication and EmptyRun test families; these drafts are uncommitted and are not newly certified as tested. Reacquire and confirm a live parent-publication claim before editing; coordinate explicit disjoint sub-agent file scopes. Integrate interrupted host insertion, detached recovery, Run publication, live TextRange endpoints and empty-root replacement, compare native WPF outcomes, then run focused and affected TUnit suites locally on Windows and Linux. Publish a tested implementation before recording a checkpoint. Formatting retains its unchanged historical checkpoint 1f6edcab70739a61f400af266a899a705c0e2354 and may continue concurrently under a separately confirmed claim on its narrowed disjoint scopes; preserve all existing dependencies and coordinate shared verification without imposing a new parent-completion dependency. Do not discard drafts, historical evidence or unrelated agents\u0027 changes, and do not claim full WPF parity.",
+      "lastCheckpoint": {
+        "commit": "e759bae225af504e57fd48fa56c63da294714381",
+        "summary": "Port the textblock inline parent publication drafts onto upstream enabled-propagation: change-tuple parent commits, physical-only container insertion, and the TextBlockInline test families.",
+        "tests": "Windows x64 TextBlockInline* 798/798 on net10.0 and net11.0 (Release). Full RPF.Presentation.Tests net10.0: 11713 total, 60 failed, against baseline 64; no new failures; four baseline failures now pass. Linux Fedora 45 (WSL) strict Release (-warnaserror) net10.0 and net11.0 at origin e759bae22: 0 warnings, 0 errors; TextBlockInline* 798/798 each. Native WPF and Native AOT not run; WPF reference source at dotnet/wpf 4726a1a94 consulted.",
+        "nextActions": "Compare interrupted host insertion, detached recovery, Run publication, live TextRange endpoints and empty-root replacement against native WPF on Windows. Review the remaining 60 baseline Presentation failures for overlap with this area. Retain the earlier next actions.",
+        "recordedUtc": "2026-10-30T20:12:25.8932607\u002B00:00",
+        "owner": "claude-haiku-rpf-b795d3302318413db73fd4147ab35d56"
+      }
     },
     {
       "id": "dependency-property-recovery-publication",
