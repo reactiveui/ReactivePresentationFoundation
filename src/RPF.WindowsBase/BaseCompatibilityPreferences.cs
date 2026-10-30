@@ -15,6 +15,11 @@ public static partial class BaseCompatibilityPreferences
     /// <summary>Seals the preferences that are read by the framework, so later changes are rejected.</summary>
     private static void Seal()
     {
+        if (_isSealed)
+        {
+            return;
+        }
+
         lock (_lockObject)
         {
             _isSealed = true;

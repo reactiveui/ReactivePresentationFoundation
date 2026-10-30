@@ -98,5 +98,9 @@ public static partial class PresentationTraceSources
     /// <param name="source">The cache slot for the trace source.</param>
     /// <param name="sourceName">The trace source name.</param>
     /// <returns>The cached or newly created trace source.</returns>
-    private static TraceSource GetOrCreate(ref TraceSource? source, string sourceName) => source ??= CreateTraceSource(sourceName);
+    private static TraceSource GetOrCreate(ref TraceSource? source, string sourceName)
+    {
+        source ??= CreateTraceSource(sourceName);
+        return source;
+    }
 }
