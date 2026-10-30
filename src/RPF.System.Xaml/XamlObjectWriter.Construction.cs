@@ -316,6 +316,16 @@ public partial class XamlObjectWriter
     private static bool IsSupportedMemberValueType(Type type) =>
         IsAuthorizedFactoryReferenceType(type) || IsAuthorizedFactoryValueType(type);
 
+    /// <summary>Checks the handler parameter of a bounded event adder.</summary>
+    /// <param name="method">The already shape-checked accessor.</param>
+    /// <param name="attachable">Whether the event is attachable.</param>
+    /// <returns>Whether the handler parameter is a visible delegate type.</returns>
+    private static bool IsSupportedEventAdder(MethodInfo method, bool attachable)
+    {
+        var handlerType = method.GetParameters()[attachable ? 1 : 0].ParameterType;
+        return IsAuthorizedFactoryReferenceType(handlerType) && typeof(Delegate).IsAssignableFrom(handlerType);
+    }
+
     /// <summary>Checks an accessor against the explicitly granted access.</summary>
     /// <param name="method">The selected accessor.</param>
     /// <param name="accessAssembly">The explicitly authorized assembly.</param>
@@ -370,14 +380,35 @@ public partial class XamlObjectWriter
         var method = (write ? member.Invoker.UnderlyingSetter : member.Invoker.UnderlyingGetter)
             ?? throw new NotSupportedException(write ? $"Cannot set read-only property '{member}'." : $"Cannot get write-only property '{member}'.");
 
-        if (member.IsDirective || member.IsEvent ||
-            !IsSupportedMemberAccessor(method, write, member.IsAttachable, accessAssembly, privateAccessType) ||
-            !IsMemberAccessorAuthorized(method, accessAssembly, privateAccessType))
+        if (member.IsDirective || !IsAuthorizedMemberRequest(member, method, write, accessAssembly, privateAccessType))
         {
             throw new MethodAccessException($"The accessor for '{member}' is outside the supported authorized member scope.");
         }
 
         return method;
+    }
+
+    /// <summary>Checks shape and access for a non-directive member request.</summary>
+    /// <param name="member">The member being accessed.</param>
+    /// <param name="method">The selected accessor.</param>
+    /// <param name="write">Whether the member is being written.</param>
+    /// <param name="accessAssembly">The explicitly authorized assembly.</param>
+    /// <param name="privateAccessType">The explicitly authorized private-access type, if any.</param>
+    /// <returns>Whether the selected accessor is supported and authorized.</returns>
+    private static bool IsAuthorizedMemberRequest(XamlMember member, MethodInfo method, bool write, Assembly accessAssembly, Type privateAccessType)
+    {
+        if (member.IsEvent && !write)
+        {
+            return false;
+        }
+
+        if (!IsSupportedMemberAccessor(method, write, member.IsAttachable, accessAssembly, privateAccessType) ||
+            !IsMemberAccessorAuthorized(method, accessAssembly, privateAccessType))
+        {
+            return false;
+        }
+
+        return !member.IsEvent || IsSupportedEventAdder(method, member.IsAttachable);
     }
 
     /// <summary>Selects a static factory using the native writer's binding rules.</summary>
