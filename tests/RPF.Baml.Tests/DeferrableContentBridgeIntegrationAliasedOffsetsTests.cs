@@ -15,7 +15,7 @@ namespace RPF.Baml.Tests;
 /// <remarks>
 /// The authenticated SDK dictionary supplies key and type metadata. All alias and tail
 /// variants are explicit protocol mutations; expectations follow pinned WPF source.
-/// Rejection of decreasing or beyond-end offsets describes only this bounded RPF cohort.
+/// Rejection of negative or beyond-end offsets describes only this bounded RPF cohort.
 /// </remarks>
 [NotInParallel]
 public sealed class DeferrableContentBridgeIntegrationAliasedOffsetsTests
@@ -245,21 +245,20 @@ public sealed class DeferrableContentBridgeIntegrationAliasedOffsetsTests
         await Assert.That(factory.Writers).IsEqualTo(1);
     }
 
-    /// <summary>The bounded RPF reader rejects unsupported decreasing or beyond-end positions.</summary>
-    /// <param name="decreasing">Whether to write a decreasing position instead of an out-of-range one.</param>
+    /// <summary>The bounded RPF reader rejects negative or beyond-end positions.</summary>
+    /// <param name="negative">Whether to write a negative position instead of a beyond-end one.</param>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
     [Arguments(false)]
     [Arguments(true)]
-    public async Task BoundedReaderRejectsUnsupportedOffsetsAsync(bool decreasing)
+    public async Task BoundedReaderRejectsUnsupportedOffsetsAsync(bool negative)
     {
         var bytes = MakeAliases(GetSdkFixture(), aliasUnshared: false);
         var section = FindSection(bytes);
         var valueLength = BinaryPrimitives.ReadInt32LittleEndian(bytes.AsSpan(section + SectionLengthOffset)) - KeysSize;
-        if (decreasing)
+        if (negative)
         {
-            BinaryPrimitives.WriteInt32LittleEndian(bytes.AsSpan(section + SecondKeyOffset), KeysSize);
-            BinaryPrimitives.WriteInt32LittleEndian(bytes.AsSpan(section + ThirdKeyOffset), 0);
+            BinaryPrimitives.WriteInt32LittleEndian(bytes.AsSpan(section + ThirdKeyOffset), -1);
         }
         else
         {

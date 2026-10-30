@@ -867,12 +867,14 @@ internal sealed partial class BamlDocumentReader
             {
                 entries.Add((section.Key, section.Shared, () =>
                 {
-                    if (section.Bytes.Length == 0)
+                    if (section.Offset == section.Bytes.Length)
                     {
                         return null;
                     }
 
-                    var nodes = ReadNodesWithSharedLineState(section.Bytes)
+                    var nodes = (section.Offset == 0
+                        ? ReadNodesWithSharedLineState(section.Bytes)
+                        : ReadNodesWithSharedLineStateAtOffset(section.Bytes, section.Offset))
                         ?? throw new NotSupportedException("The compiled resource is outside the supported explicit-property fragment cohort.");
                     return nodes.GetReader();
                 }));
@@ -891,13 +893,15 @@ internal sealed partial class BamlDocumentReader
             List<(object Key, bool Shared, Func<System.Xaml.XamlReader?> Reader)> result = [];
             foreach (var section in ReadSections(stream))
             {
-                if (section.Bytes.Length == 0)
+                if (section.Offset == section.Bytes.Length)
                 {
                     result.Add((section.Key, section.Shared, static () => null));
                     continue;
                 }
 
-                var nodes = ReadNodes(section.Bytes);
+                var nodes = section.Offset == 0
+                    ? ReadNodes(section.Bytes)
+                    : ReadNodesAtOffset(section.Bytes, section.Offset);
                 if (nodes is null)
                 {
                     return false;
@@ -913,9 +917,15 @@ internal sealed partial class BamlDocumentReader
         /// <summary>Translates one independently retained value segment.</summary>
         /// <param name="bytes">The exact serialized resource tree.</param>
         /// <returns>The translated nodes, or null when the record cohort is unsupported.</returns>
-        private XamlNodeList? ReadNodes(byte[] bytes)
+        private XamlNodeList? ReadNodes(byte[] bytes) => ReadNodesAtOffset(bytes, 0);
+
+        /// <summary>Translates a value at its offset using isolated preflight line state.</summary>
+        /// <param name="bytes">The complete bounded value section.</param>
+        /// <param name="offset">The value's position in the section.</param>
+        /// <returns>The translated nodes, or null when the record cohort is unsupported.</returns>
+        private XamlNodeList? ReadNodesAtOffset(byte[] bytes, int offset)
         {
-            using var stream = new MemoryStream(bytes, false);
+            using var stream = new MemoryStream(bytes, false) { Position = offset };
             var parser = _snapshot.CreateFragmentReader(stream);
             return parser.ReadCompiledNodes(_schema ?? throw new InvalidOperationException("The compiled fragment schema has not been connected."));
         }
@@ -923,11 +933,17 @@ internal sealed partial class BamlDocumentReader
         /// <summary>Translates a resource while retaining this reader's latest line coordinates.</summary>
         /// <param name="bytes">The exact serialized resource tree.</param>
         /// <returns>The translated nodes, or null when the record cohort is unsupported.</returns>
-        private XamlNodeList? ReadNodesWithSharedLineState(byte[] bytes)
+        private XamlNodeList? ReadNodesWithSharedLineState(byte[] bytes) => ReadNodesWithSharedLineStateAtOffset(bytes, 0);
+
+        /// <summary>Translates a value at its offset while retaining reader line coordinates.</summary>
+        /// <param name="bytes">The complete bounded value section.</param>
+        /// <param name="offset">The value's position in the section.</param>
+        /// <returns>The translated nodes, or null when the record cohort is unsupported.</returns>
+        private XamlNodeList? ReadNodesWithSharedLineStateAtOffset(byte[] bytes, int offset)
         {
             lock (_lineGate)
             {
-                using var stream = new MemoryStream(bytes, false);
+                using var stream = new MemoryStream(bytes, false) { Position = offset };
                 var parser = _snapshot.CreateFragmentReader(stream);
                 return parser.ReadCompiledNodesWithLineState(
                     _schema ?? throw new InvalidOperationException("The compiled fragment schema has not been connected."),
@@ -935,33 +951,20 @@ internal sealed partial class BamlDocumentReader
             }
         }
 
-        /// <summary>Retains the bounded key/value locations before Source or duplicate-section validation.</summary>
+        /// <summary>Retains the bounded value section and each key's independent position.</summary>
         /// <param name="stream">The bounded section positioned at its first key.</param>
-        /// <returns>The resource keys, sharing flags and exact serialized value segments.</returns>
-        private List<(object Key, bool Shared, byte[] Bytes)> ReadSections(Stream stream)
+        /// <returns>The resource keys, sharing flags, value section and offsets.</returns>
+        private List<(object Key, bool Shared, byte[] Bytes, int Offset)> ReadSections(Stream stream)
         {
             var parser = _snapshot.CreateFragmentReader(stream);
             var keys = parser.ReadDeferredKeys(stream.Length);
-            var valuesStart = stream.Position;
-            ValidateDeferredOffsets(keys, stream.Length - valuesStart, validateUniqueKeys: false, allowAliasedValues: true);
-            List<(object Key, bool Shared, byte[] Bytes)> sections = [];
-            for (var index = 0; index < keys.Count;)
+            var length = stream.Length - stream.Position;
+            ValidateDeferredOffsets(keys, length, validateUniqueKeys: false, allowIndependentOffsets: true);
+            var bytes = parser._reader.ReadBytes(checked((int)length));
+            List<(object Key, bool Shared, byte[] Bytes, int Offset)> sections = [];
+            foreach (var key in keys)
             {
-                var offset = keys[index].Offset;
-                var next = index + 1;
-                while (next < keys.Count && keys[next].Offset == offset)
-                {
-                    next++;
-                }
-
-                var valueEnd = next < keys.Count ? valuesStart + keys[next].Offset : stream.Length;
-                stream.Position = valuesStart + offset;
-                var bytes = parser._reader.ReadBytes(checked((int)(valueEnd - stream.Position)));
-                for (; index < next; index++)
-                {
-                    var key = keys[index];
-                    sections.Add((key.Key, key.Shared, bytes));
-                }
+                sections.Add((key.Key, key.Shared, bytes, key.Offset));
             }
 
             return sections;
