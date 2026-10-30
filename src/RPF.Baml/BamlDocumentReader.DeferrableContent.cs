@@ -448,7 +448,8 @@ internal sealed partial class BamlDocumentReader
     /// <param name="scope">The independent node translation state.</param>
     /// <returns>Whether the record belongs to the finite compiled cohort.</returns>
     private bool ReadCompiledRecord(BamlRecordType record, long end, CompiledNodeScope scope) =>
-        record == BamlRecordType.ConnectionId && scope.Current is { ImplicitItemsOpen: true }
+        record == BamlRecordType.ConnectionId &&
+        scope.Current is { ImplicitItemsOpen: true } or { Member: not null }
             ? ReadCompiledDelayedConnection(scope)
             : PrepareCompiledImplicitItems(record, scope) && ReadCompiledRecordCore(record, end, scope);
 
@@ -814,7 +815,7 @@ internal sealed partial class BamlDocumentReader
         /// <summary>Gets or sets whether this collection's implicit Items member is open.</summary>
         internal bool ImplicitItemsOpen { get; set; }
 
-        /// <summary>Gets or sets the final connection identifier delayed by implicit Items.</summary>
+        /// <summary>Gets or sets the final connection identifier delayed by an open member or implicit Items.</summary>
         internal int DelayedConnectionId { get; set; } = NoDelayedConnectionId;
 
         /// <summary>Gets or sets whether a nonempty list has its implicit writer scope.</summary>
