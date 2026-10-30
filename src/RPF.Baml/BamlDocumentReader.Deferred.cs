@@ -10,6 +10,9 @@ namespace RPF.Baml;
 /// <summary>Retains bounded deferred dictionary values independently of the input stream.</summary>
 internal sealed partial class BamlDocumentReader
 {
+    /// <summary>The diagnostic for an incomplete compiled key.</summary>
+    private const string MissingCompiledKeyEnd = "A compiled complex key has no matching end record.";
+
     /// <summary>The key object has started.</summary>
     private const int StaticKeyStart = 0;
 
@@ -175,17 +178,17 @@ internal sealed partial class BamlDocumentReader
         }
 
         var typeId = _reader.ReadInt16();
-        var flags = _reader.ReadByte();
+        _ = _reader.ReadByte();
         var position = _reader.ReadInt32();
         var shared = _reader.ReadBoolean();
         var sharedSet = _reader.ReadBoolean();
         const short componentResourceKeyTypeId = -95;
-        if (flags == 0 && typeId == componentResourceKeyTypeId)
+        if (typeId == componentResourceKeyTypeId)
         {
             return ReadCompiledComponentKey(blockEnd, schema, lineState, position, !sharedSet || shared);
         }
 
-        if (typeId != staticExtensionTypeId || flags != 0)
+        if (typeId != staticExtensionTypeId)
         {
             throw new NotSupportedException("The compiled complex key is outside the supported cohort.");
         }
@@ -222,10 +225,10 @@ internal sealed partial class BamlDocumentReader
             }
         }
 
-        throw new InvalidDataException("A compiled complex key has no matching end record.");
+        throw new InvalidDataException(MissingCompiledKeyEnd);
     }
 
-    /// <summary>Reads named ComponentResourceKey members into an inert key node list.</summary>
+    /// <summary>Reads supported ComponentResourceKey forms into an inert key node list.</summary>
     /// <param name="blockEnd">The exclusive end of the deferred block.</param>
     /// <param name="schema">The document schema for the node list.</param>
     /// <param name="lineState">The reader's current line coordinates.</param>
@@ -238,6 +241,8 @@ internal sealed partial class BamlDocumentReader
         var writer = nodes.Writer;
         var keyType = schema.GetXamlType(typeof(ComponentResourceKey));
         writer.WriteStartObject(keyType);
+        var hasNamedMember = false;
+        var hasCompactParameters = false;
         while (_reader.BaseStream.Position < blockEnd)
         {
             var offset = _reader.BaseStream.Position;
@@ -255,10 +260,135 @@ internal sealed partial class BamlDocumentReader
                 return new(CreateCompiledKey(null!, nodes), position, shared);
             }
 
+            if (record == BamlRecordType.ConstructorParametersStart && !hasNamedMember && !hasCompactParameters)
+            {
+                ReadCompiledCompactComponentParameters(blockEnd, schema, writer, lineState);
+                hasCompactParameters = true;
+                continue;
+            }
+
+            if (hasCompactParameters)
+            {
+                throw new NotSupportedException("The compiled component key mixes unsupported member forms.");
+            }
+
             ReadCompiledComponentKeyMember(record, offset, keyType, writer);
+            hasNamedMember = true;
         }
 
-        throw new InvalidDataException("A compiled complex key has no matching end record.");
+        throw new InvalidDataException(MissingCompiledKeyEnd);
+    }
+
+    /// <summary>Writes the SDK compact positional ComponentResourceKey node sequence.</summary>
+    /// <param name="blockEnd">The exclusive end of the deferred block.</param>
+    /// <param name="schema">The document schema for nested nodes.</param>
+    /// <param name="writer">The inert key node writer.</param>
+    /// <param name="lineState">The reader's current line coordinates.</param>
+    private void ReadCompiledCompactComponentParameters(long blockEnd, XamlSchemaContext schema, XamlWriter writer, CompiledLineState lineState)
+    {
+        writer.WriteStartMember(XamlLanguage.PositionalParameters);
+        ReadCompiledCompactTypeExtension(blockEnd, schema, writer, lineState);
+        ReadCompiledKeyText(blockEnd, writer, lineState);
+        _ = ReadRequiredCompiledKeyRecord(BamlRecordType.ConstructorParametersEnd, blockEnd, writer, lineState);
+        writer.WriteEndMember();
+    }
+
+    /// <summary>Writes the nested positional TypeExtension without evaluating it.</summary>
+    /// <param name="blockEnd">The exclusive end of the deferred block.</param>
+    /// <param name="schema">The document schema for nested nodes.</param>
+    /// <param name="writer">The inert key node writer.</param>
+    /// <param name="lineState">The reader's current line coordinates.</param>
+    private void ReadCompiledCompactTypeExtension(long blockEnd, XamlSchemaContext schema, XamlWriter writer, CompiledLineState lineState)
+    {
+        const short typeExtensionTypeId = -691;
+        _ = ReadRequiredCompiledKeyRecord(BamlRecordType.ElementStart, blockEnd, writer, lineState);
+        if (blockEnd - _reader.BaseStream.Position < sizeof(short))
+        {
+            throw new InvalidDataException("BAML component key type extension exceeds its boundary.");
+        }
+
+        var typeId = _reader.ReadInt16();
+        if (typeId != typeExtensionTypeId)
+        {
+            throw new NotSupportedException("The compiled component key has an unsupported nested element.");
+        }
+
+        var nestedType = schema.GetXamlType(typeof(TypeExtension));
+        if (_reader.BaseStream.Position >= blockEnd)
+        {
+            throw new InvalidDataException("BAML component key type extension exceeds its boundary.");
+        }
+
+        if (_reader.ReadByte() != 0)
+        {
+            throw new NotSupportedException("The compiled component key has an unsupported nested element.");
+        }
+
+        ReadCompiledKeyElementLines(blockEnd, writer, lineState);
+        writer.WriteStartObject(nestedType);
+        _ = ReadRequiredCompiledKeyRecord(BamlRecordType.ConstructorParametersStart, blockEnd, writer, lineState);
+        writer.WriteStartMember(XamlLanguage.PositionalParameters);
+        ReadCompiledKeyText(blockEnd, writer, lineState);
+        _ = ReadRequiredCompiledKeyRecord(BamlRecordType.ConstructorParametersEnd, blockEnd, writer, lineState);
+        writer.WriteEndMember();
+        _ = ReadRequiredCompiledKeyRecord(BamlRecordType.ElementEnd, blockEnd, writer, lineState);
+        writer.WriteEndObject();
+    }
+
+    /// <summary>Writes a positional text value without evaluating it.</summary>
+    /// <param name="blockEnd">The exclusive end of the deferred block.</param>
+    /// <param name="writer">The inert key node writer.</param>
+    /// <param name="lineState">The reader's current line coordinates.</param>
+    private void ReadCompiledKeyText(long blockEnd, XamlWriter writer, CompiledLineState lineState)
+    {
+        const BamlRecordType record = BamlRecordType.Text;
+        var offset = ReadRequiredCompiledKeyRecord(record, blockEnd, writer, lineState);
+        var end = RecordEnd(record);
+        writer.WriteValue(ReadString(end));
+        FinishRecord(end, offset, record);
+    }
+
+    /// <summary>Consumes a required record after any line updates.</summary>
+    /// <param name="expected">The required record kind.</param>
+    /// <param name="blockEnd">The exclusive end of the deferred block.</param>
+    /// <param name="writer">The inert key node writer.</param>
+    /// <param name="lineState">The reader's current line coordinates.</param>
+    /// <returns>The required record's start position.</returns>
+    private long ReadRequiredCompiledKeyRecord(BamlRecordType expected, long blockEnd, XamlWriter writer, CompiledLineState lineState)
+    {
+        ReadCompiledKeyElementLines(blockEnd, writer, lineState);
+        if (_reader.BaseStream.Position >= blockEnd)
+        {
+            throw new InvalidDataException(MissingCompiledKeyEnd);
+        }
+
+        var offset = _reader.BaseStream.Position;
+        if ((BamlRecordType)_reader.ReadByte() != expected)
+        {
+            throw new NotSupportedException("The compiled component key is outside the supported positional cohort.");
+        }
+
+        return offset;
+    }
+
+    /// <summary>Consumes line records that precede the next compiled key node.</summary>
+    /// <param name="blockEnd">The exclusive end of the deferred block.</param>
+    /// <param name="writer">The inert key node writer.</param>
+    /// <param name="lineState">The reader's current line coordinates.</param>
+    private void ReadCompiledKeyElementLines(long blockEnd, XamlWriter writer, CompiledLineState lineState)
+    {
+        while (_reader.BaseStream.Position < blockEnd)
+        {
+            var offset = _reader.BaseStream.Position;
+            var record = (BamlRecordType)_reader.ReadByte();
+            if (record is not (BamlRecordType.LineNumberAndPosition or BamlRecordType.LinePosition))
+            {
+                _reader.BaseStream.Position = offset;
+                return;
+            }
+
+            ReadCompiledKeyLine(record, writer, lineState);
+        }
     }
 
     /// <summary>Writes a supported named ComponentResourceKey member in serialized order.</summary>
