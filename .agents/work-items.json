@@ -15,6 +15,7 @@
     "textblock-inline-parent-publication",
     "dependency-property-recovery-publication",
     "uielement-isvisible-parity",
+    "wb-component-dispatcher-parity",
     "wb-diagnostics-compat-parity",
     "fe-layout-property-fields-parity",
     "wb-compound-storage-parity",
@@ -89,15 +90,6 @@
           "tests/RPF.Baml.Tests/WpfDeferredLoaderLineInfo"
         ],
         "tokenHash": "8355F0ED7C77EE88ECB70B8037E102E1C560E7721E5E93B94089A0A016310DC6"
-      },
-      "wb-component-dispatcher-parity": {
-        "owner": "claude-sonnet-compdisp2-cca188b43e8742f190dbc8ee26f9ecf6",
-        "expiresUtc": "2026-10-31T02:31:47.3241530\u002B00:00",
-        "scopes": [
-          "src/RPF.WindowsBase/Interop/ComponentDispatcher",
-          "tests/RPF.WindowsBase.Tests/ComponentDispatcherParity"
-        ],
-        "tokenHash": "1919A50B45FFC33A4C4CE2281834B2B33CBFD71CE174C3788CA71E5820AD1AAF"
       }
     },
     "completed": {
@@ -6455,6 +6447,13 @@
         "command": "checkpoint",
         "baseCommit": "8f9b5f28e8778e0507810656e08f4bbfbd711230",
         "validUntilUtc": "2026-10-31T02:31:47.3241530\u002B00:00"
+      },
+      "ba5c910511184712a42eca23c343722a": {
+        "id": "wb-component-dispatcher-parity",
+        "owner": "claude-sonnet-compdisp2-cca188b43e8742f190dbc8ee26f9ecf6",
+        "command": "release",
+        "baseCommit": "ed44920bcd7b33804debbbd90bd96817450c06e0",
+        "validUntilUtc": "2026-10-31T02:31:47.3241530\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -9942,7 +9941,7 @@
     {
       "id": "wb-component-dispatcher-parity",
       "priority": 1,
-      "status": "in-progress",
+      "status": "ready",
       "title": "Add WPF ComponentDispatcher",
       "source": "WPF WindowsBase exposes the static System.Windows.Interop.ComponentDispatcher with thread modal state, thread message events and idle notification; the API inventory shows RPF has no ComponentDispatcher type.",
       "dependsOn": [],
@@ -9955,14 +9954,7 @@
         "Add focused TUnit tests for API shape against the WPF reference metadata, per-thread isolation, modal nesting, event order, handled filtering and error cases; run Windows and Linux on net10.0 and net11.0."
       ],
       "nextActions": "Claim before editing; read dotnet/wpf ComponentDispatcher source and compare the reference metadata with the API inventory tool.",
-      "claim": {
-        "owner": "claude-sonnet-compdisp2-cca188b43e8742f190dbc8ee26f9ecf6",
-        "expiresUtc": "2026-10-31T02:31:47.3241530\u002B00:00",
-        "scopes": [
-          "src/RPF.WindowsBase/Interop/ComponentDispatcher",
-          "tests/RPF.WindowsBase.Tests/ComponentDispatcherParity"
-        ]
-      },
+      "claim": null,
       "lastCheckpoint": {
         "commit": "8f9b5f28e8778e0507810656e08f4bbfbd711230",
         "summary": "Implement System.Windows.Interop.ComponentDispatcher; remove the unneeded ThreadIdle suppression and add enter and leave removal tests.",
