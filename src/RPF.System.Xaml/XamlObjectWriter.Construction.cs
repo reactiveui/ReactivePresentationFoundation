@@ -112,6 +112,61 @@ public partial class XamlObjectWriter
         return factory;
     }
 
+    /// <summary>Selects and authorizes the supported zero-argument static factory subset.</summary>
+    /// <param name="owner">The resolved factory owner.</param>
+    /// <param name="methodName">The unqualified factory name.</param>
+    /// <param name="arguments">The original invocation arguments.</param>
+    /// <param name="accessAssembly">The explicitly authorized assembly.</param>
+    /// <param name="privateAccessType">The explicitly authorized private-access type, if any.</param>
+    /// <returns>The selected, authorized ordinary reference-returning method.</returns>
+    private static MethodInfo GetAuthorizedZeroArgumentFactoryMethod(Type owner, string methodName, object[] arguments, Assembly accessAssembly, Type privateAccessType)
+    {
+        if (arguments is { Length: > 0 })
+        {
+            throw new MissingMethodException(owner.FullName, methodName);
+        }
+
+        const BindingFlags flags = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static;
+        var method = owner.GetMethod(methodName, flags, null, Type.EmptyTypes, null)
+            ?? throw new MissingMethodException(owner.FullName, methodName);
+
+        // This bounded path deliberately excludes signatures requiring generated invocation code.
+        if (!IsAuthorizedFactoryMethodSignature(method) || !IsAuthorizedFactoryReturnType(method.ReturnType))
+        {
+            throw new MethodAccessException($"The factory method '{owner}.{methodName}' is outside the supported authorized factory signature.");
+        }
+
+        if (!IsFactoryMethodAuthorized(method, accessAssembly, privateAccessType))
+        {
+            throw new MethodAccessException($"The factory method '{owner}.{methodName}' is not accessible to the configured access level.");
+        }
+
+        return method;
+    }
+
+    /// <summary>Checks the supported method shape and declaring-type visibility.</summary>
+    /// <param name="method">The selected factory method.</param>
+    /// <returns>Whether the method can use the bounded factory invocation path.</returns>
+    private static bool IsAuthorizedFactoryMethodSignature(MethodInfo method) =>
+        method.GetParameters().Length == 0 && !method.ContainsGenericParameters && !method.IsSpecialName &&
+        (method.CallingConvention & CallingConventions.VarArgs) == 0 && method.DeclaringType?.IsVisible == true;
+
+    /// <summary>Checks that a factory returns an ordinary visible reference type.</summary>
+    /// <param name="returnType">The selected factory's return type.</param>
+    /// <returns>Whether the return type supports direct delegate invocation.</returns>
+    private static bool IsAuthorizedFactoryReturnType(Type returnType) =>
+        returnType.IsVisible && !returnType.IsValueType && !returnType.IsByRef && !returnType.IsPointer &&
+        !returnType.IsFunctionPointer && !returnType.ContainsGenericParameters;
+
+    /// <summary>Checks public visibility or the exact configured nonpublic access grant.</summary>
+    /// <param name="method">The selected factory method.</param>
+    /// <param name="accessAssembly">The explicitly authorized assembly.</param>
+    /// <param name="privateAccessType">The explicitly authorized private-access type, if any.</param>
+    /// <returns>Whether the selected method is accessible under the configured grant.</returns>
+    private static bool IsFactoryMethodAuthorized(MethodInfo method, Assembly accessAssembly, Type privateAccessType) =>
+        method.IsPublic || (method.IsPrivate && method.DeclaringType == privateAccessType) ||
+        (method.IsAssembly && method.DeclaringType.Assembly == accessAssembly);
+
     /// <summary>Constructs an instance in the scope active after the constructor returns.</summary>
     /// <param name="frame">The frame supplying construction inputs.</param>
     private void EnsureInstance(ObjectFrame frame)
@@ -276,6 +331,22 @@ public partial class XamlObjectWriter
             var method = GetPublicFactoryMethod(factory.Owner.UnderlyingType, factory.Method, arguments);
             instance = method.Invoke(null, arguments);
         }
+        catch (Exception error) when (_settings.AccessLevel is not null &&
+            Unwrap(error) is MissingMethodException or MethodAccessException)
+        {
+            // WPF initializes its authorized runtime outside the invocation exception wrapper.
+            var accessAssembly = GetFactoryAccessAssembly();
+            var privateAccessType = GetFactoryPrivateAccessType(accessAssembly);
+            try
+            {
+                var method = GetAuthorizedZeroArgumentFactoryMethod(factory.Owner.UnderlyingType, factory.Method, arguments, accessAssembly, privateAccessType);
+                instance = method.CreateDelegate<Func<object>>()();
+            }
+            catch (Exception fallbackError) when (!IsCriticalUriContextError(fallbackError))
+            {
+                throw WriterError($"The invocation of a method '{qualifiedMethodName}' that matches the specified binding constraints threw an exception.", Unwrap(fallbackError));
+            }
+        }
         catch (Exception error) when (!IsCriticalUriContextError(error))
         {
             throw WriterError($"The invocation of a method '{qualifiedMethodName}' that matches the specified binding constraints threw an exception.", Unwrap(error));
@@ -294,6 +365,18 @@ public partial class XamlObjectWriter
 
         return instance;
     }
+
+    /// <summary>Loads the explicitly authorized private-access type only when fallback is needed.</summary>
+    /// <param name="accessAssembly">The assembly from the configured access level.</param>
+    /// <returns>The exact private-access type, or null for an assembly-only grant.</returns>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage(
+        "Interoperability",
+        "CA1416",
+        Justification = "RPF distributes the pinned official Windows implementation on every platform; this XamlAccessLevel getter only returns its stored type name.")]
+    private Type GetFactoryPrivateAccessType(Assembly accessAssembly) =>
+        _settings.AccessLevel.PrivateAccessToTypeName is { } typeName
+            ? accessAssembly.GetType(typeName, throwOnError: true)
+            : null;
 
     /// <summary>Resolves the optional owner of a factory method using the current namespaces.</summary>
     /// <param name="type">The originally declared construction type.</param>
