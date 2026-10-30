@@ -609,7 +609,13 @@ public partial class XamlObjectWriter
             throw WriterError($"The factory method '{qualifiedMethodName}' that matches the specified binding constraints returned null.");
         }
 
-        var instanceType = _schemaContext.GetXamlType(instance.GetType());
+        var instanceClrType = instance.GetType();
+        var instanceType = _schemaContext.GetXamlType(instanceClrType)
+            ?? throw new InvalidOperationException(
+                $"'{_schemaContext.GetType()}' blocked the use of type '{instanceClrType}' in XAML. " +
+                $"If you want to load this type, change '{_schemaContext.GetType()}'.GetXamlType to return a non-null value for this type, " +
+                "or pass a different value in the schemaContext parameter of the XamlObjectWriter constructor.");
+
         if (!instanceType.CanAssignTo(type))
         {
             throw WriterError($"The type '{ConstructionTypeName(type)}' is not assignable from the type '{ConstructionTypeName(instanceType)}'.");
