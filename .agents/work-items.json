@@ -28,13 +28,22 @@
     "relative-source-initialization-parity",
     "deferred-resource-dictionary-parity",
     "deferrable-content-bridge",
+    "xaml-construction-reentrancy-parity",
+    "xaml-writer-root-context",
+    "xaml-connection-id-parity",
+    "xaml-root-connection-parity",
+    "xaml-member-error-state",
+    "xaml-event-root-parity",
     "wpf-deferred-loader-state",
+    "xaml-connection-state",
     "priority-binding-status-parity",
     "keyboard-focused-readonly-parity",
     "xaml-supplied-base-uri-tests",
     "contentelement-enabled-core-phase",
     "enabled-parent-descendant-propagation",
     "deferrable-content-dictionary-integration",
+    "xaml-getobject-declared-type",
+    "xaml-getobject-failed-completion",
     "textblock-content-host-parity",
     "textblock-inline-formatting",
     "queue-history-scan-optimization"
@@ -89,33 +98,6 @@
           "tests/RPF.Presentation.Tests/TextBlockInlineFormattingEmptyRunParityTests"
         ],
         "tokenHash": "0B64A38710F3D9F220FDF304097D81A623D032CD9FDD8ED8A339D1BCA78495E1"
-      },
-      "xaml-construction-reentrancy-parity": {
-        "owner": "codex-construction-graph-7dc9e0ce51b1451baab8e1cddccd3e4e",
-        "expiresUtc": "2026-10-30T02:05:53.0396274\u002B00:00",
-        "scopes": [
-          "src/RPF.System.Xaml/XamlObjectWriter.Construction.cs",
-          "src/RPF.System.Xaml/XamlObjectWriter.Frames.cs",
-          "src/RPF.System.Xaml/XamlObjectWriter.cs",
-          "src/RPF.System.Xaml/XamlObjectWriter.Nodes.cs",
-          "src/RPF.System.Xaml/XamlObjectWriter.Members.cs",
-          "src/RPF.System.Xaml/XamlObjectWriter.Completion.cs",
-          "src/RPF.System.Xaml/XamlObjectWriter.BaseUri.cs",
-          "src/RPF.System.Xaml/XamlObjectWriter.Directives.cs",
-          "src/RPF.System.Xaml/XamlObjectWriter.Values.cs",
-          "src/RPF.System.Xaml/XamlObjectWriter.Services.cs",
-          "src/RPF.System.Xaml/XamlObjectWriter.SavedContext.cs",
-          "src/RPF.System.Xaml/XamlObjectWriter.Hooks.cs",
-          "src/RPF.System.Xaml/XamlObjectWriter.Errors.cs",
-          "tests/RPF.Presentation.Tests/XamlConstructionReentrancyParity",
-          "src/RPF.System.Xaml/XamlObjectWriter.Names.cs",
-          "src/RPF.System.Xaml/XamlObjectWriter.ServiceNames.cs",
-          "src/RPF.System.Xaml/XamlObjectWriter.TypeConverters.cs",
-          "src/RPF.System.Xaml/XamlObjectWriter.MarkupExtensions.cs",
-          "tests/RPF.Presentation.Tests/XamlNameFixupGraphParity",
-          "tests/RPF.Presentation.Tests/XamlPositionalArgumentParity"
-        ],
-        "tokenHash": "2F525745131FF1A13461AB8DBE4B2E5E5733E9F149BB845EC47574DA5B6468C5"
       }
     },
     "completed": {
@@ -5902,6 +5884,13 @@
         "command": "checkpoint",
         "baseCommit": "b8f0c492e4c8c3a95e9ea2d7975f5ede01f4b138",
         "validUntilUtc": "2026-10-30T02:05:53.0396274\u002B00:00"
+      },
+      "7e3da7d9af47483dad023a73d2aeb3af": {
+        "id": "xaml-construction-reentrancy-parity",
+        "owner": "codex-construction-graph-7dc9e0ce51b1451baab8e1cddccd3e4e",
+        "command": "release",
+        "baseCommit": "f0a3b461522968d7071e7f052245721bcacff7ae",
+        "validUntilUtc": "2026-10-30T02:05:53.0396274\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -8600,7 +8589,7 @@
     {
       "id": "xaml-construction-reentrancy-parity",
       "priority": 2,
-      "status": "in-progress",
+      "status": "ready",
       "title": "Match XAML object construction under writer reentrancy",
       "source": "WPF assigns constructor and factory results to the scope current after user code returns and observes live scopes while preserving initialization callback instances.",
       "dependsOn": [],
@@ -8631,32 +8620,7 @@
         "Verify source-derived C# TUnit cases and related writer, root, connection, collection and BAML regressions on Fedora net10.0 and net11.0."
       ],
       "nextActions": "Claim all scopes before edits. Compare native WriteStartMember, WriteEndObject, WriteGetObject and initialization behavior under constructor, factory, BeginInit and URI reentry; preserve the tested root-cache and retrieved-frame changes. Record native WPF runtime and Native AOT as unverified unless actually tested.",
-      "claim": {
-        "owner": "codex-construction-graph-7dc9e0ce51b1451baab8e1cddccd3e4e",
-        "expiresUtc": "2026-10-30T02:05:53.0396274\u002B00:00",
-        "scopes": [
-          "src/RPF.System.Xaml/XamlObjectWriter.Construction.cs",
-          "src/RPF.System.Xaml/XamlObjectWriter.Frames.cs",
-          "src/RPF.System.Xaml/XamlObjectWriter.cs",
-          "src/RPF.System.Xaml/XamlObjectWriter.Nodes.cs",
-          "src/RPF.System.Xaml/XamlObjectWriter.Members.cs",
-          "src/RPF.System.Xaml/XamlObjectWriter.Completion.cs",
-          "src/RPF.System.Xaml/XamlObjectWriter.BaseUri.cs",
-          "src/RPF.System.Xaml/XamlObjectWriter.Directives.cs",
-          "src/RPF.System.Xaml/XamlObjectWriter.Values.cs",
-          "src/RPF.System.Xaml/XamlObjectWriter.Services.cs",
-          "src/RPF.System.Xaml/XamlObjectWriter.SavedContext.cs",
-          "src/RPF.System.Xaml/XamlObjectWriter.Hooks.cs",
-          "src/RPF.System.Xaml/XamlObjectWriter.Errors.cs",
-          "tests/RPF.Presentation.Tests/XamlConstructionReentrancyParity",
-          "src/RPF.System.Xaml/XamlObjectWriter.Names.cs",
-          "src/RPF.System.Xaml/XamlObjectWriter.ServiceNames.cs",
-          "src/RPF.System.Xaml/XamlObjectWriter.TypeConverters.cs",
-          "src/RPF.System.Xaml/XamlObjectWriter.MarkupExtensions.cs",
-          "tests/RPF.Presentation.Tests/XamlNameFixupGraphParity",
-          "tests/RPF.Presentation.Tests/XamlPositionalArgumentParity"
-        ]
-      },
+      "claim": null,
       "lastCheckpoint": {
         "commit": "b8f0c492e4c8c3a95e9ea2d7975f5ede01f4b138",
         "summary": "Published signed construction and fixup parity changes through b8f0c492e: conversion and initialization replay, delayed names, factory binding, graph dependencies and ordering, duplicate diagnostics, direct fixup validation and unresolved-reference diagnostics. Name buckets now persist across Clear and track partially satisfied names.",
