@@ -10,11 +10,9 @@
     "binding-expression-status-api",
     "binding-source-transfer-dirty-phases",
     "freezable-frozen-current-binding",
-    "framework-language-api-metadata",
     "textblock-inline-parent-publication",
     "dependency-property-recovery-publication",
     "uielement-isvisible-parity",
-    "fe-layout-property-fields-parity",
     "relative-source-initialization-parity",
     "deferred-resource-dictionary-parity",
     "deferrable-content-bridge",
@@ -114,6 +112,16 @@
           "tests/RPF.Presentation.Tests/GridDefinitionOffsetParity"
         ],
         "tokenHash": "020755C7C8CE7F831A35BC522FD0C9E44D7EE1B415A9A764FA6E441A9E24A225"
+      },
+      "fe-layout-property-fields-parity": {
+        "owner": "claude-sonnet-felayout-1c7514ff35824575809b87a9643d6978",
+        "expiresUtc": "2026-10-31T01:26:23.8867842\u002B00:00",
+        "scopes": [
+          "src/RPF.PresentationFramework/FrameworkElement.cs",
+          "src/RPF.PresentationFramework/FrameworkElement.LayoutProperties",
+          "tests/RPF.Presentation.Tests/FrameworkElementLayoutPropertyParity"
+        ],
+        "tokenHash": "6ECB5D76EF595F5F3B48871A9EE118C0572C3074C9EF9B98AEBDD87D657842C3"
       }
     },
     "completed": {
@@ -6314,6 +6322,13 @@
         "command": "claim",
         "baseCommit": "e03b84b117464a743af761d116097bc29023ddb2",
         "validUntilUtc": "2026-10-31T01:26:00.9411329\u002B00:00"
+      },
+      "87250212232743b391319dfdb5a79a36": {
+        "id": "fe-layout-property-fields-parity",
+        "owner": "claude-sonnet-felayout-1c7514ff35824575809b87a9643d6978",
+        "command": "claim",
+        "baseCommit": "4aa7dc0210cfe4f6fb1e5bd117d0259d5a512203",
+        "validUntilUtc": "2026-10-31T01:26:23.8867842\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -9863,7 +9878,7 @@
     {
       "id": "fe-layout-property-fields-parity",
       "priority": 1,
-      "status": "ready",
+      "status": "in-progress",
       "title": "Add missing FrameworkElement layout and style property identifiers",
       "source": "The API inventory shows WPF FrameworkElement exposes ActualWidthProperty, ActualHeightProperty, UseLayoutRoundingProperty, LayoutTransformProperty, OverridesDefaultStyleProperty and the protected-internal DefaultStyleKeyProperty and their routed SizeChanged support, which RPF lacks as dependency property fields.",
       "dependsOn": [],
@@ -9877,7 +9892,15 @@
         "Add focused TUnit tests for identifier presence, read-only keys, metadata, notifications and layout interaction; no Presentation.Tests regressions against the recorded baseline failure list; run Windows and Linux on net10.0 and net11.0."
       ],
       "nextActions": "Claim before editing; coordinate with other FrameworkElement claims by keeping edits to a new partial file where possible and a minimal edit of the existing CLR properties.",
-      "claim": null
+      "claim": {
+        "owner": "claude-sonnet-felayout-1c7514ff35824575809b87a9643d6978",
+        "expiresUtc": "2026-10-31T01:26:23.8867842\u002B00:00",
+        "scopes": [
+          "src/RPF.PresentationFramework/FrameworkElement.cs",
+          "src/RPF.PresentationFramework/FrameworkElement.LayoutProperties",
+          "tests/RPF.Presentation.Tests/FrameworkElementLayoutPropertyParity"
+        ]
+      }
     }
   ]
 }
