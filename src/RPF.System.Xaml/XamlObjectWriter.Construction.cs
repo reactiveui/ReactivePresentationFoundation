@@ -609,12 +609,7 @@ public partial class XamlObjectWriter
             throw WriterError($"The factory method '{qualifiedMethodName}' that matches the specified binding constraints returned null.");
         }
 
-        var instanceClrType = instance.GetType();
-        var instanceType = _schemaContext.GetXamlType(instanceClrType)
-            ?? throw new InvalidOperationException(
-                $"'{_schemaContext.GetType()}' blocked the use of type '{instanceClrType}' in XAML. " +
-                $"If you want to load this type, change '{_schemaContext.GetType()}'.GetXamlType to return a non-null value for this type, " +
-                "or pass a different value in the schemaContext parameter of the XamlObjectWriter constructor.");
+        var instanceType = GetConstructionXamlType(instance.GetType());
 
         if (!instanceType.CanAssignTo(type))
         {
@@ -623,6 +618,16 @@ public partial class XamlObjectWriter
 
         return instance;
     }
+
+    /// <summary>Gets a schema type or reports that the schema context blocked the CLR type.</summary>
+    /// <param name="clrType">The CLR type to resolve.</param>
+    /// <returns>The resolved schema type.</returns>
+    private XamlType GetConstructionXamlType(Type clrType) =>
+        _schemaContext.GetXamlType(clrType)
+            ?? throw new InvalidOperationException(
+                $"'{_schemaContext.GetType()}' blocked the use of type '{clrType}' in XAML. " +
+                $"If you want to load this type, change '{_schemaContext.GetType()}'.GetXamlType to return a non-null value for this type, " +
+                "or pass a different value in the schemaContext parameter of the XamlObjectWriter constructor.");
 
     /// <summary>Loads the explicitly authorized private-access type only when fallback is needed.</summary>
     /// <param name="accessAssembly">The assembly from the configured access level.</param>
@@ -697,13 +702,13 @@ public partial class XamlObjectWriter
     private object ExistingRoot(XamlType type)
     {
         var instance = _settings.RootObjectInstance;
-        if (type.UnderlyingType?.IsInstanceOfType(instance) == true)
+        var actual = GetConstructionXamlType(instance.GetType());
+        if (!actual.CanAssignTo(type))
         {
-            return instance;
+            throw new XamlParseException($"Cannot assign root instance of type '{ConstructionTypeName(actual)}' to type '{ConstructionTypeName(type)}'.");
         }
 
-        var actual = _schemaContext.GetXamlType(instance.GetType());
-        throw new XamlParseException($"Cannot assign root instance of type '{{{actual.PreferredXamlNamespace}}}{actual.Name}' to type '{{{type.PreferredXamlNamespace}}}{type.Name}'.");
+        return instance;
     }
 
     /// <summary>Begins initialization using locals captured before callbacks can change the context.</summary>
