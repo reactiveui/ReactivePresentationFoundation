@@ -5,7 +5,6 @@
     "thickness-converter-numeric-descriptor-parity",
     "item-container-template-parity",
     "xaml-set-callbase-invoker-parity",
-    "setterbase-contract-parity",
     "routed-command-event-args-parity",
     "trigger-collection-mutation-parity",
     "animation-timeline-identity-base-parity",
@@ -114,6 +113,15 @@
           "tests/RPF.Presentation.Tests/RequestNavigateNullRoutedEventParityTests.cs"
         ],
         "tokenHash": "6772E508A48E72E87B46F552F63FDE890613A09E55FA9B0EA3B469C397E6CD71"
+      },
+      "setterbase-contract-parity": {
+        "owner": "claude-haiku-rpf-b795d3302318413db73fd4147ab35d56",
+        "expiresUtc": "2026-10-30T20:52:59.8468423\u002B00:00",
+        "scopes": [
+          "src/RPF.PresentationFramework/SetterBase.cs",
+          "tests/RPF.Presentation.Tests/SetterBaseContractParity"
+        ],
+        "tokenHash": "4F2B4E000E353E2C9FA42C6FE219EE21993AEBA648D0ADA5441FFA9D62FA0AD9"
       }
     },
     "completed": {
@@ -5998,6 +6006,13 @@
         "command": "release",
         "baseCommit": "b282f98feab70c9c15df3186a1f9e9370f8da2db",
         "validUntilUtc": "2026-10-30T20:43:25.4319343\u002B00:00"
+      },
+      "2a47c00591b24ee39c270906ce16431a": {
+        "id": "setterbase-contract-parity",
+        "owner": "claude-haiku-rpf-b795d3302318413db73fd4147ab35d56",
+        "command": "claim",
+        "baseCommit": "50ec2e077c99eb7479164de8ab05b91a308b7cfd",
+        "validUntilUtc": "2026-10-30T20:52:59.8468423\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -6257,7 +6272,7 @@
     {
       "id": "setterbase-contract-parity",
       "priority": 1,
-      "status": "ready",
+      "status": "in-progress",
       "title": "Match WPF SetterBase sealing contract",
       "source": "WPF SetterBase has Localizability Ignore, a getter-only IsSealed, and a canonical sealed-state diagnostic.",
       "dependsOn": [],
@@ -6270,7 +6285,14 @@
         "Add C# reflection and sealing tests, including failed sealing and valid mutations after sealing; run strict Linux builds and focused tests."
       ],
       "nextActions": "Claim before edits; compare WPF source and record exact tests and remaining integration limitations.",
-      "claim": null,
+      "claim": {
+        "owner": "claude-haiku-rpf-b795d3302318413db73fd4147ab35d56",
+        "expiresUtc": "2026-10-30T20:52:59.8468423\u002B00:00",
+        "scopes": [
+          "src/RPF.PresentationFramework/SetterBase.cs",
+          "tests/RPF.Presentation.Tests/SetterBaseContractParity"
+        ]
+      },
       "lastCheckpoint": {
         "commit": "de076e36e432f92529c2322b1aac48ef22959f96",
         "summary": "Match WPF SetterBase localization metadata, getter-only seal state and sealed-mutation diagnostic.",
