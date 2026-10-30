@@ -105,15 +105,6 @@
         ],
         "tokenHash": "8355F0ED7C77EE88ECB70B8037E102E1C560E7721E5E93B94089A0A016310DC6"
       },
-      "request-navigate-null-event-parity": {
-        "owner": "claude-haiku-rpf-b795d3302318413db73fd4147ab35d56",
-        "expiresUtc": "2026-10-30T20:46:11.4196410\u002B00:00",
-        "scopes": [
-          "src/RPF.PresentationFramework/Documents/RequestNavigateEventArgs.cs",
-          "tests/RPF.Presentation.Tests/RequestNavigateNullRoutedEventParityTests.cs"
-        ],
-        "tokenHash": "6772E508A48E72E87B46F552F63FDE890613A09E55FA9B0EA3B469C397E6CD71"
-      },
       "setterbase-contract-parity": {
         "owner": "claude-haiku-rpf-b795d3302318413db73fd4147ab35d56",
         "expiresUtc": "2026-10-30T20:52:59.8468423\u002B00:00",
@@ -376,6 +367,13 @@
         "tests": "Fedora 45 Release net10.0 and net11.0 strict analyzer builds passed; 405 XAML tests including 23 new namescope cases, 124 BAML tests, and 115 template tests passed per framework with zero failures or skips. MTP inspected namescope coverage. Native Windows WPF and Native AOT execution were not performed.",
         "completedUtc": "2026-10-29T22:03:22.4313495\u002B00:00",
         "owner": "codex-namescope-completion-reconciled-403bf92f877b49ec9d47ed9e2a4b5e09"
+      },
+      "request-navigate-null-event-parity": {
+        "commit": "e5b33e940574a3ed62fdfea66f702f961d60f310",
+        "summary": "Validate navigation routed event before dispatch: RequestNavigateEventArgs rejects a null RoutedEvent with the WPF message before handler cast or invocation; typed dispatch is unchanged.",
+        "tests": "Windows x64 strict Release net10.0 and net11.0 builds of tests/RPF.Presentation.Tests: 0 warnings, 0 errors. Focused RequestNavigateNullRoutedEventParityTests 2/2 on each TFM; RequestNavigate* 8/8 on each TFM; Hyperlink* 90/90 on net10.0. Linux WSL (Fedora 45, Release net10.0, clone of base 30d7662dc): build 0 warnings, 0 errors; RequestNavigate* 8/8. Full Presentation.Tests net10.0 on Windows at base 30d7662dc: 10919 passed, 64 failed, 1 skipped; failures are in unrelated areas and no code changed in this session. Message verified against WPF resource text in validation/DynamicResourceExpressionParityV1066. Native WPF and Native AOT not run.",
+        "completedUtc": "2026-10-30T16:56:20.0108255\u002B00:00",
+        "owner": "claude-haiku-rpf-b795d3302318413db73fd4147ab35d56"
       }
     },
     "checkpoints": {
@@ -6013,6 +6011,13 @@
         "command": "claim",
         "baseCommit": "50ec2e077c99eb7479164de8ab05b91a308b7cfd",
         "validUntilUtc": "2026-10-30T20:52:59.8468423\u002B00:00"
+      },
+      "7002c1fdb4ed495794e1b39a07cad7b7": {
+        "id": "request-navigate-null-event-parity",
+        "owner": "claude-haiku-rpf-b795d3302318413db73fd4147ab35d56",
+        "command": "complete",
+        "baseCommit": "827112e1114d39aea48ee2343ea2c28ef3e19142",
+        "validUntilUtc": "2026-10-30T20:46:11.4196410\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -6651,7 +6656,7 @@
     {
       "id": "request-navigate-null-event-parity",
       "priority": 1,
-      "status": "in-progress",
+      "status": "complete",
       "title": "Match WPF RequestNavigate null routed event dispatch",
       "source": "WPF RequestNavigateEventArgs.InvokeEventHandler rejects a null RoutedEvent before dispatching; RPF currently invokes the handler without that validation.",
       "dependsOn": [],
@@ -6664,14 +6669,7 @@
         "Add focused C# tests for null RoutedEvent with valid, null and wrong handlers and normal non-null dispatch; run Linux build and tests."
       ],
       "nextActions": "Claim before editing; verify WPF source and test null-event guard precedence.",
-      "claim": {
-        "owner": "claude-haiku-rpf-b795d3302318413db73fd4147ab35d56",
-        "expiresUtc": "2026-10-30T20:46:11.4196410\u002B00:00",
-        "scopes": [
-          "src/RPF.PresentationFramework/Documents/RequestNavigateEventArgs.cs",
-          "tests/RPF.Presentation.Tests/RequestNavigateNullRoutedEventParityTests.cs"
-        ]
-      },
+      "claim": null,
       "lastCheckpoint": {
         "commit": "e5b33e940574a3ed62fdfea66f702f961d60f310",
         "summary": "Match WPF null RoutedEvent validation and guard precedence with invariant English message.",
@@ -6679,6 +6677,13 @@
         "nextActions": "Match localized WPF resource messages for supported cultures using C# only and verify localization behavior; preserve guard tests.",
         "recordedUtc": "2026-10-29T14:31:15.0792402\u002B00:00",
         "owner": "codex-linux-navigation-20261029"
+      },
+      "completion": {
+        "commit": "e5b33e940574a3ed62fdfea66f702f961d60f310",
+        "summary": "Validate navigation routed event before dispatch: RequestNavigateEventArgs rejects a null RoutedEvent with the WPF message before handler cast or invocation; typed dispatch is unchanged.",
+        "tests": "Windows x64 strict Release net10.0 and net11.0 builds of tests/RPF.Presentation.Tests: 0 warnings, 0 errors. Focused RequestNavigateNullRoutedEventParityTests 2/2 on each TFM; RequestNavigate* 8/8 on each TFM; Hyperlink* 90/90 on net10.0. Linux WSL (Fedora 45, Release net10.0, clone of base 30d7662dc): build 0 warnings, 0 errors; RequestNavigate* 8/8. Full Presentation.Tests net10.0 on Windows at base 30d7662dc: 10919 passed, 64 failed, 1 skipped; failures are in unrelated areas and no code changed in this session. Message verified against WPF resource text in validation/DynamicResourceExpressionParityV1066. Native WPF and Native AOT not run.",
+        "completedUtc": "2026-10-30T16:56:20.0108255\u002B00:00",
+        "owner": "claude-haiku-rpf-b795d3302318413db73fd4147ab35d56"
       }
     },
     {
