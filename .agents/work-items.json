@@ -541,12 +541,12 @@
         "owner": "codex-linux-priority-status-20261029"
       },
       "grid-definition-offset-parity": {
-        "commit": "95505347200b2bbdbd459a300d6feb06fe96d4b2",
-        "summary": "Match WPF column-before-row final-size publication order",
-        "tests": "Linux Release net10.0 build zero warnings/errors; Grid cohort 35 passed including two callback/failure ordering cases. Full presentation 9873 passed, 94 failed, 1 skipped; identical failure identities to prior integrated baseline. Tests ran against f6ffb971 before disjoint binding, RelativeSource, XAML and window changes; WPF source reviewed, native WPF execution unavailable under Linux-only instruction.",
-        "nextActions": "Compare WPF column-before-row SetFinalSize ordering with RPF row-before-column resolution under value/style callbacks, exceptions and reentrant track mutation; add tests and address snapshot fencing and layout failure publication. Validate WPF runtime behavior and broader Grid layout constraints. Keep task partial. Additional progress after 9550534: resolve and publish columns before row reads; RPF-only row read hook verifies new column and retained row offsets on success and failure. Still implement WPF collection mutation guards during measure/arrange and characterize reentrant mutation and native WPF behavior under appropriately expanded scopes; broader Grid layout parity remains incomplete.",
-        "recordedUtc": "2026-10-29T13:34:20.9907841\u002B00:00",
-        "owner": "codex-linux-grid-order-20261029"
+        "commit": "12fe44ee8cc1e84d6b99274f00f7b2c14158378d",
+        "summary": "Expose WPF-compatible row and column Offset getters on DefinitionBase, ColumnDefinition and RowDefinition and retain final arranged offsets across re-arrangement, detach and reparent.",
+        "tests": "Windows x64 focused GridDefinitionOffsetParity* 7/7 on net10.0 (Release, rebased onto origin/main). Full RPF.Presentation.Tests net10.0 before rebase: 11727 total, 60 failed, identical to the 60-name baseline, 0 new failures. Strict build 0 warnings, 0 errors. net11.0 and Linux not run for this commit.",
+        "nextActions": "Run focused tests on net11.0 and Linux net10.0 and net11.0. Recheck the API inventory for DefinitionBase and Grid members not covered by this scope. Retain the acceptance criteria.",
+        "recordedUtc": "2026-10-30T22:30:39.4113664\u002B00:00",
+        "owner": "claude-sonnet-grid2-24be72b1bc464a648e7235175eede867"
       },
       "xaml-root-connection-parity": {
         "commit": "3b6b15fa4f88e8125bad5717a64e8718c46e70e6",
@@ -6430,6 +6430,13 @@
         "command": "release",
         "baseCommit": "52229a3de12a3b0f2b106aa6c01cd8e6871658ba",
         "validUntilUtc": "2026-10-31T01:46:52.1009000\u002B00:00"
+      },
+      "47ccb0f03dd244da9cdeb905d6588a1c": {
+        "id": "grid-definition-offset-parity",
+        "owner": "claude-sonnet-grid2-24be72b1bc464a648e7235175eede867",
+        "command": "checkpoint",
+        "baseCommit": "12fe44ee8cc1e84d6b99274f00f7b2c14158378d",
+        "validUntilUtc": "2026-10-31T01:46:17.5642084\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -7494,12 +7501,12 @@
         ]
       },
       "lastCheckpoint": {
-        "commit": "95505347200b2bbdbd459a300d6feb06fe96d4b2",
-        "summary": "Match WPF column-before-row final-size publication order",
-        "tests": "Linux Release net10.0 build zero warnings/errors; Grid cohort 35 passed including two callback/failure ordering cases. Full presentation 9873 passed, 94 failed, 1 skipped; identical failure identities to prior integrated baseline. Tests ran against f6ffb971 before disjoint binding, RelativeSource, XAML and window changes; WPF source reviewed, native WPF execution unavailable under Linux-only instruction.",
-        "nextActions": "Compare WPF column-before-row SetFinalSize ordering with RPF row-before-column resolution under value/style callbacks, exceptions and reentrant track mutation; add tests and address snapshot fencing and layout failure publication. Validate WPF runtime behavior and broader Grid layout constraints. Keep task partial. Additional progress after 9550534: resolve and publish columns before row reads; RPF-only row read hook verifies new column and retained row offsets on success and failure. Still implement WPF collection mutation guards during measure/arrange and characterize reentrant mutation and native WPF behavior under appropriately expanded scopes; broader Grid layout parity remains incomplete.",
-        "recordedUtc": "2026-10-29T13:34:20.9907841\u002B00:00",
-        "owner": "codex-linux-grid-order-20261029"
+        "commit": "12fe44ee8cc1e84d6b99274f00f7b2c14158378d",
+        "summary": "Expose WPF-compatible row and column Offset getters on DefinitionBase, ColumnDefinition and RowDefinition and retain final arranged offsets across re-arrangement, detach and reparent.",
+        "tests": "Windows x64 focused GridDefinitionOffsetParity* 7/7 on net10.0 (Release, rebased onto origin/main). Full RPF.Presentation.Tests net10.0 before rebase: 11727 total, 60 failed, identical to the 60-name baseline, 0 new failures. Strict build 0 warnings, 0 errors. net11.0 and Linux not run for this commit.",
+        "nextActions": "Run focused tests on net11.0 and Linux net10.0 and net11.0. Recheck the API inventory for DefinitionBase and Grid members not covered by this scope. Retain the acceptance criteria.",
+        "recordedUtc": "2026-10-30T22:30:39.4113664\u002B00:00",
+        "owner": "claude-sonnet-grid2-24be72b1bc464a648e7235175eede867"
       }
     },
     {
