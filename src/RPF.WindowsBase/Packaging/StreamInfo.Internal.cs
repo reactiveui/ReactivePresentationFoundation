@@ -1,0 +1,157 @@
+// Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
+// Chris Pulman and contributors licenses this file to you under the MIT license.
+// See the LICENSE file in the project root for full license information.
+// Licensed to the .NET Foundation under one or more agreements.
+// The .NET Foundation licenses this file to you under the MIT license.
+
+#nullable disable
+
+namespace System.IO.Packaging;
+
+/// <summary>The internal behavior of <see cref="StreamInfo"/>: creation, opening, deletion and existence checks.</summary>
+public partial class StreamInfo
+{
+    /// <summary>Gets a value indicating whether this handle, its stream or its parent storage has been deleted or closed.</summary>
+    internal bool StreamInfoDisposed => _core.Name is null || _parentStorage.StorageDisposed;
+
+    /// <summary>Creates the stream with the access of the container, as used by <see cref="StorageInfo.CreateStream(string, CompressionOption, EncryptionOption)"/>.</summary>
+    internal void Create()
+    {
+        CheckDisposedStatus();
+        var access = _parentStorage.Root.OpenAccess;
+        CreateTimeReadOnlyCheck(access);
+        _openFileAccess = access;
+        ReleaseExposedStream();
+        CreateStreamOnParent(replaceExisting: true);
+        _core.ExposedStream = BuildStream(access);
+    }
+
+    /// <summary>Deletes the stream. Nothing happens when it does not exist.</summary>
+    internal void Delete()
+    {
+        CheckDisposedStatus();
+        if (!InternalExists())
+        {
+            return;
+        }
+
+        _parentStorage.DestroyElement(_core.Name);
+    }
+
+    /// <summary>Determines whether the stream exists in its parent storage.</summary>
+    /// <returns><see langword="true"/> when a stream with this name exists.</returns>
+    internal bool InternalExists()
+    {
+        if (!_parentStorage.Exists)
+        {
+            return false;
+        }
+
+        var parent = _parentStorage.FindNode();
+        return parent.Children.TryGetValue(_core.Name, out var child) && !child.IsStorage;
+    }
+
+    /// <summary>Throws when this handle is no longer usable.</summary>
+    internal void CheckDisposedStatus()
+    {
+        if (!StreamInfoDisposed)
+        {
+            return;
+        }
+
+        throw new ObjectDisposedException(null, CompoundFileMessages.StreamInfoDisposed);
+    }
+
+    /// <summary>Rejects creation in a read-only container or of a read-only stream.</summary>
+    /// <param name="access">The requested access.</param>
+    private void CreateTimeReadOnlyCheck(FileAccess access)
+    {
+        if (_parentStorage.Root.OpenAccess == FileAccess.Read)
+        {
+            throw new IOException(CompoundFileMessages.CanNotCreateInReadOnly);
+        }
+
+        if (access != FileAccess.Read)
+        {
+            return;
+        }
+
+        throw new ArgumentException(CompoundFileMessages.CanNotCreateAsReadOnly);
+    }
+
+    /// <summary>Creates the stream when it is missing and the container and the access allow creation.</summary>
+    private void CreateIfMissing()
+    {
+        if (InternalExists() || _parentStorage.Root.OpenAccess == FileAccess.Read || _openFileAccess == FileAccess.Read)
+        {
+            return;
+        }
+
+        CreateStreamOnParent(replaceExisting: false);
+    }
+
+    /// <summary>Creates the stream element, creating the parent storage first when it does not exist.</summary>
+    /// <param name="replaceExisting">Whether an existing stream of the same name is replaced by an empty stream.</param>
+    private void CreateStreamOnParent(bool replaceExisting)
+    {
+        if (!_parentStorage.Exists)
+        {
+            _parentStorage.Create();
+        }
+
+        var name = _core.Name;
+        if (!CompoundFileNameComparer.IsValidElementName(name))
+        {
+            throw new IOException(CompoundFileMessages.UnableToCreateStream);
+        }
+
+        var children = _parentStorage.FindNode().Children;
+        var existing = children.TryGetValue(name, out var found) ? found : null;
+        if (existing is not null && (existing.IsStorage || !replaceExisting))
+        {
+            throw new IOException(CompoundFileMessages.UnableToCreateStream);
+        }
+
+        existing?.ReleaseContents();
+        var created = CompoundFileNode.CreateStream(name, new());
+        var now = CompoundFileContainer.NowFileTime;
+        created.CreationTime = now;
+        created.ModificationTime = now;
+        children[name] = created;
+    }
+
+    /// <summary>Checks that an existing stream can be opened with the requested access.</summary>
+    /// <param name="flagsAccess">The access the stream is opened with.</param>
+    private void OpenStreamOnParent(FileAccess flagsAccess)
+    {
+        _parentStorage.VerifyExists();
+        if (!InternalExists())
+        {
+            throw new IOException(CompoundFileMessages.UnableToOpenStream);
+        }
+
+        if (flagsAccess != FileAccess.ReadWrite || _parentStorage.Root.OpenAccess != FileAccess.Read)
+        {
+            return;
+        }
+
+        throw new IOException(CompoundFileMessages.UnableToOpenStream);
+    }
+
+    /// <summary>Builds the caller-visible stream over the element content.</summary>
+    /// <param name="access">The access of the stream object.</param>
+    /// <returns>The stream.</returns>
+    private BufferedStream BuildStream(FileAccess access)
+    {
+        var content = _parentStorage.FindNode().Children[_core.Name].Content;
+        return new(new CompoundFileStream(this, content, access));
+    }
+
+    /// <summary>Closes the stream most recently exposed through this handle, if any.</summary>
+    private void ReleaseExposedStream()
+    {
+        var exposed = _core.ExposedStream;
+        _core.ExposedStream = null;
+        exposed?.Close();
+    }
+}
