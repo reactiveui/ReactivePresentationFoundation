@@ -167,12 +167,13 @@ public partial class XamlObjectWriter
         return true;
     }
 
-    /// <summary>Checks that one factory parameter is required and uses an ordinary reference type.</summary>
+    /// <summary>Checks that one factory parameter is required and uses a supported reference or value type.</summary>
     /// <param name="parameter">The selected factory parameter.</param>
     /// <returns>Whether the parameter supports bounded factory invocation.</returns>
     private static bool IsAuthorizedFactoryParameter(ParameterInfo parameter) =>
         !parameter.IsOptional && !parameter.IsDefined(typeof(ParamArrayAttribute), false) &&
-        IsAuthorizedFactoryReferenceType(parameter.ParameterType);
+        (IsAuthorizedFactoryReferenceType(parameter.ParameterType) ||
+            parameter.ParameterType == typeof(int) || parameter.ParameterType == typeof(bool));
 
     /// <summary>Checks that a factory signature uses an ordinary visible reference type.</summary>
     /// <param name="type">The selected factory's return or parameter type.</param>
@@ -181,7 +182,7 @@ public partial class XamlObjectWriter
         type.IsVisible && !type.IsValueType && !type.IsByRef && !type.IsPointer &&
         !type.IsFunctionPointer && !type.ContainsGenericParameters;
 
-    /// <summary>Invokes an authorized factory after checking the original reference arguments.</summary>
+    /// <summary>Invokes an authorized factory after casting or unboxing the original arguments.</summary>
     /// <param name="method">The selected and authorized factory method.</param>
     /// <param name="arguments">The original invocation arguments.</param>
     /// <returns>The factory result without an invocation exception wrapper.</returns>
@@ -190,8 +191,18 @@ public partial class XamlObjectWriter
         var parameters = method.GetParameters();
         for (var index = 0; index < parameters.Length; index++)
         {
-            // WPF's elevated invoker casts the original arguments without binder conversions.
-            if (arguments[index] is { } argument && !parameters[index].ParameterType.IsInstanceOfType(argument))
+            // WPF's elevated invoker casts or unboxes the original arguments without binder conversions.
+            var argument = arguments[index];
+            var parameterType = parameters[index].ParameterType;
+            if (parameterType == typeof(int))
+            {
+                _ = (int)argument;
+            }
+            else if (parameterType == typeof(bool))
+            {
+                _ = (bool)argument;
+            }
+            else if (argument is not null && !parameterType.IsInstanceOfType(argument))
             {
                 throw new InvalidCastException();
             }
@@ -199,7 +210,7 @@ public partial class XamlObjectWriter
 
         return parameters.Length == 0
             ? method.CreateDelegate<Func<object>>()()
-            : method.Invoke(null, BindingFlags.DoNotWrapExceptions, null, arguments, null);
+            : MethodInvoker.Create(method).Invoke(null, arguments.AsSpan());
     }
 
     /// <summary>Checks public visibility or the exact configured nonpublic access grant.</summary>
