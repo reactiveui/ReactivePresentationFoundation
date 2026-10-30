@@ -45,7 +45,7 @@ internal sealed partial class BamlDocumentReader
     private static extern XamlSchemaContext CreateCompiledSchema(
         ResourceDictionary target,
         Assembly localAssembly,
-        Func<Stream, IReadOnlyList<(object Key, bool Shared, Func<System.Xaml.XamlReader> Reader)>> readerFactory);
+        Func<Stream, IReadOnlyList<(object Key, bool Shared, Func<System.Xaml.XamlReader?> Reader)>> readerFactory);
 
     /// <summary>Writes a scalar property after validating its serialized owner and schema member.</summary>
     /// <param name="writer">The node buffer writer.</param>
@@ -856,13 +856,18 @@ internal sealed partial class BamlDocumentReader
         /// <summary>Reads only the key table and retains bounded value segments without inspecting value nodes.</summary>
         /// <param name="stream">The bounded compiled section.</param>
         /// <returns>The independent compiled resource entries.</returns>
-        internal List<(object Key, bool Shared, Func<System.Xaml.XamlReader> Reader)> ReadKeys(Stream stream)
+        internal List<(object Key, bool Shared, Func<System.Xaml.XamlReader?> Reader)> ReadKeys(Stream stream)
         {
-            List<(object Key, bool Shared, Func<System.Xaml.XamlReader> Reader)> entries = [];
+            List<(object Key, bool Shared, Func<System.Xaml.XamlReader?> Reader)> entries = [];
             foreach (var section in ReadSections(stream))
             {
                 entries.Add((section.Key, section.Shared, () =>
                 {
+                    if (section.Bytes.Length == 0)
+                    {
+                        return null;
+                    }
+
                     var nodes = ReadNodesWithSharedLineState(section.Bytes)
                         ?? throw new NotSupportedException("The compiled resource is outside the supported explicit-property fragment cohort.");
                     return nodes.GetReader();
@@ -876,12 +881,18 @@ internal sealed partial class BamlDocumentReader
         /// <param name="stream">The bounded compiled section.</param>
         /// <param name="entries">The translated entries, when supported.</param>
         /// <returns>Whether all entries belong to the implemented fragment cohort.</returns>
-        internal bool TryReadKeys(Stream stream, out IReadOnlyList<(object Key, bool Shared, Func<System.Xaml.XamlReader> Reader)> entries)
+        internal bool TryReadKeys(Stream stream, out IReadOnlyList<(object Key, bool Shared, Func<System.Xaml.XamlReader?> Reader)> entries)
         {
             entries = [];
-            List<(object Key, bool Shared, Func<System.Xaml.XamlReader> Reader)> result = [];
+            List<(object Key, bool Shared, Func<System.Xaml.XamlReader?> Reader)> result = [];
             foreach (var section in ReadSections(stream))
             {
+                if (section.Bytes.Length == 0)
+                {
+                    result.Add((section.Key, section.Shared, static () => null));
+                    continue;
+                }
+
                 var nodes = ReadNodes(section.Bytes);
                 if (nodes is null)
                 {
@@ -928,7 +939,7 @@ internal sealed partial class BamlDocumentReader
             var parser = _snapshot.CreateFragmentReader(stream);
             var keys = parser.ReadDeferredKeys(stream.Length);
             var valuesStart = stream.Position;
-            ValidateDeferredOffsets(keys, stream.Length - valuesStart, validateUniqueKeys: false);
+            ValidateDeferredOffsets(keys, stream.Length - valuesStart, validateUniqueKeys: false, allowTrailingEmptyValues: true);
             List<(object Key, bool Shared, byte[] Bytes)> sections = [];
             for (var index = 0; index < keys.Count; index++)
             {

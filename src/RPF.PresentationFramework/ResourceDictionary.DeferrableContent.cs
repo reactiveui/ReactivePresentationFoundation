@@ -61,7 +61,7 @@ public partial class ResourceDictionary : IUriContext
     /// <returns>The actual BAML schema consumed by binary conversion.</returns>
     internal static XamlSchemaContext CreateCompiledSchema(
         Assembly localAssembly,
-        Func<Stream, IReadOnlyList<(object Key, bool Shared, Func<System.Xaml.XamlReader> Reader)>> readerFactory)
+        Func<Stream, IReadOnlyList<(object Key, bool Shared, Func<System.Xaml.XamlReader?> Reader)>> readerFactory)
     {
         ArgumentNullException.ThrowIfNull(readerFactory);
         return new Baml2006SchemaContext(localAssembly)
@@ -125,9 +125,14 @@ public partial class ResourceDictionary : IUriContext
     /// <returns>The independently constructed resource.</returns>
     private object? ReadCompiledResource(BamlDeferredResource entry, CompiledContentLease lease)
     {
+        using var reader = lease.Read(entry);
+        if (reader is null)
+        {
+            return null;
+        }
+
         var root = _compiledRootObject;
         var baseUri = root is IUriContext uriContext ? uriContext.BaseUri : _baseUri;
-        using var reader = lease.Read(entry);
         WpfXamlLoaderState state = new(reader, root!, false, _compiledObjectWriterFactory!, _compiledObjectWriterSettings!);
         var writer = state.Writer;
         try
@@ -150,7 +155,7 @@ public partial class ResourceDictionary : IUriContext
     /// <param name="key">The compiled resource key.</param>
     /// <param name="shared">Whether successful realization may be cached.</param>
     /// <param name="readerFactory">The independent node reader factory.</param>
-    internal sealed class BamlDeferredResource(object key, bool shared, Func<System.Xaml.XamlReader> readerFactory)
+    internal sealed class BamlDeferredResource(object key, bool shared, Func<System.Xaml.XamlReader?> readerFactory)
     {
         /// <summary>Gets the compiled resource key.</summary>
         internal object Key { get; } = key;
@@ -160,7 +165,7 @@ public partial class ResourceDictionary : IUriContext
 
         /// <summary>Creates a reader before its first node.</summary>
         /// <returns>The independent compiled node reader.</returns>
-        internal System.Xaml.XamlReader CreateReader() => readerFactory();
+        internal System.Xaml.XamlReader? CreateReader() => readerFactory();
     }
 
     /// <summary>Owns the native reader count, including entries that are removed or never shared.</summary>
@@ -173,12 +178,12 @@ public partial class ResourceDictionary : IUriContext
         private int _remaining = resourceCount;
 
         /// <summary>The active reader operation, cleared when the original reader closes.</summary>
-        private Func<BamlDeferredResource, System.Xaml.XamlReader>? _createReader = static entry => entry.CreateReader();
+        private Func<BamlDeferredResource, System.Xaml.XamlReader?>? _createReader = static entry => entry.CreateReader();
 
         /// <summary>Reads a retained key location through the active reader.</summary>
         /// <param name="entry">The retained compiled key record.</param>
         /// <returns>The independent value reader.</returns>
-        internal System.Xaml.XamlReader Read(BamlDeferredResource entry) => _createReader!(entry);
+        internal System.Xaml.XamlReader? Read(BamlDeferredResource entry) => _createReader!(entry);
 
         /// <summary>Closes the retained reader after the last successful shared preparation.</summary>
         internal void OnSharedInflated()
@@ -203,7 +208,7 @@ public partial class ResourceDictionary : IUriContext
     /// <summary>Adapts statically typed framework primitives to the internal schema provider.</summary>
     /// <param name="readerFactory">The actual bounded section decoder.</param>
     private sealed class CompiledReaderAdapter(
-        Func<Stream, IReadOnlyList<(object Key, bool Shared, Func<System.Xaml.XamlReader> Reader)>> readerFactory) : IBamlDeferredContentReader
+        Func<Stream, IReadOnlyList<(object Key, bool Shared, Func<System.Xaml.XamlReader?> Reader)>> readerFactory) : IBamlDeferredContentReader
     {
         /// <inheritdoc/>
         public IReadOnlyList<BamlDeferredResource> ReadKeys(Stream stream)
