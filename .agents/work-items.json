@@ -28,22 +28,13 @@
     "relative-source-initialization-parity",
     "deferred-resource-dictionary-parity",
     "deferrable-content-bridge",
-    "xaml-construction-reentrancy-parity",
-    "xaml-writer-root-context",
-    "xaml-connection-id-parity",
-    "xaml-root-connection-parity",
-    "xaml-member-error-state",
-    "xaml-event-root-parity",
     "wpf-deferred-loader-state",
-    "xaml-connection-state",
     "priority-binding-status-parity",
     "keyboard-focused-readonly-parity",
     "xaml-supplied-base-uri-tests",
     "contentelement-enabled-core-phase",
     "enabled-parent-descendant-propagation",
     "deferrable-content-dictionary-integration",
-    "xaml-getobject-declared-type",
-    "xaml-getobject-failed-completion",
     "textblock-content-host-parity",
     "textblock-inline-formatting",
     "queue-history-scan-optimization"
@@ -98,6 +89,33 @@
           "tests/RPF.Presentation.Tests/TextBlockInlineFormattingEmptyRunParityTests"
         ],
         "tokenHash": "0B64A38710F3D9F220FDF304097D81A623D032CD9FDD8ED8A339D1BCA78495E1"
+      },
+      "xaml-construction-reentrancy-parity": {
+        "owner": "codex-xaml-construction-e72c59347c074636b650554f0c773a2b",
+        "expiresUtc": "2026-10-30T10:00:51.4194877\u002B00:00",
+        "scopes": [
+          "src/RPF.System.Xaml/XamlObjectWriter.Construction.cs",
+          "src/RPF.System.Xaml/XamlObjectWriter.Frames.cs",
+          "src/RPF.System.Xaml/XamlObjectWriter.cs",
+          "src/RPF.System.Xaml/XamlObjectWriter.Nodes.cs",
+          "src/RPF.System.Xaml/XamlObjectWriter.Members.cs",
+          "src/RPF.System.Xaml/XamlObjectWriter.Completion.cs",
+          "src/RPF.System.Xaml/XamlObjectWriter.BaseUri.cs",
+          "src/RPF.System.Xaml/XamlObjectWriter.Directives.cs",
+          "src/RPF.System.Xaml/XamlObjectWriter.Values.cs",
+          "src/RPF.System.Xaml/XamlObjectWriter.Services.cs",
+          "src/RPF.System.Xaml/XamlObjectWriter.SavedContext.cs",
+          "src/RPF.System.Xaml/XamlObjectWriter.Hooks.cs",
+          "src/RPF.System.Xaml/XamlObjectWriter.Errors.cs",
+          "tests/RPF.Presentation.Tests/XamlConstructionReentrancyParity",
+          "src/RPF.System.Xaml/XamlObjectWriter.Names.cs",
+          "src/RPF.System.Xaml/XamlObjectWriter.ServiceNames.cs",
+          "src/RPF.System.Xaml/XamlObjectWriter.TypeConverters.cs",
+          "src/RPF.System.Xaml/XamlObjectWriter.MarkupExtensions.cs",
+          "tests/RPF.Presentation.Tests/XamlNameFixupGraphParity",
+          "tests/RPF.Presentation.Tests/XamlPositionalArgumentParity"
+        ],
+        "tokenHash": "AA158DDDC3A22580B271356127C2CDF47979105D29FD8B23C655FFEF14BC166A"
       }
     },
     "completed": {
@@ -5912,6 +5930,13 @@
         "command": "release",
         "baseCommit": "4497839bdbf4804b3a0a64a57855d501e428f0b7",
         "validUntilUtc": "2026-10-30T06:04:44.7882621\u002B00:00"
+      },
+      "41357a50e2e7485d9bb764b3fc0634fa": {
+        "id": "xaml-construction-reentrancy-parity",
+        "owner": "codex-xaml-construction-e72c59347c074636b650554f0c773a2b",
+        "command": "claim",
+        "baseCommit": "b8406c764c9e24561d08051f993645af282525cb",
+        "validUntilUtc": "2026-10-30T10:00:51.4194877\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -8610,7 +8635,7 @@
     {
       "id": "xaml-construction-reentrancy-parity",
       "priority": 2,
-      "status": "ready",
+      "status": "in-progress",
       "title": "Match XAML object construction under writer reentrancy",
       "source": "WPF assigns constructor and factory results to the scope current after user code returns and observes live scopes while preserving initialization callback instances.",
       "dependsOn": [],
@@ -8641,7 +8666,32 @@
         "Verify source-derived C# TUnit cases and related writer, root, connection, collection and BAML regressions on Fedora net10.0 and net11.0."
       ],
       "nextActions": "Claim all scopes before edits. Compare native WriteStartMember, WriteEndObject, WriteGetObject and initialization behavior under constructor, factory, BeginInit and URI reentry; preserve the tested root-cache and retrieved-frame changes. Record native WPF runtime and Native AOT as unverified unless actually tested.",
-      "claim": null,
+      "claim": {
+        "owner": "codex-xaml-construction-e72c59347c074636b650554f0c773a2b",
+        "expiresUtc": "2026-10-30T10:00:51.4194877\u002B00:00",
+        "scopes": [
+          "src/RPF.System.Xaml/XamlObjectWriter.Construction.cs",
+          "src/RPF.System.Xaml/XamlObjectWriter.Frames.cs",
+          "src/RPF.System.Xaml/XamlObjectWriter.cs",
+          "src/RPF.System.Xaml/XamlObjectWriter.Nodes.cs",
+          "src/RPF.System.Xaml/XamlObjectWriter.Members.cs",
+          "src/RPF.System.Xaml/XamlObjectWriter.Completion.cs",
+          "src/RPF.System.Xaml/XamlObjectWriter.BaseUri.cs",
+          "src/RPF.System.Xaml/XamlObjectWriter.Directives.cs",
+          "src/RPF.System.Xaml/XamlObjectWriter.Values.cs",
+          "src/RPF.System.Xaml/XamlObjectWriter.Services.cs",
+          "src/RPF.System.Xaml/XamlObjectWriter.SavedContext.cs",
+          "src/RPF.System.Xaml/XamlObjectWriter.Hooks.cs",
+          "src/RPF.System.Xaml/XamlObjectWriter.Errors.cs",
+          "tests/RPF.Presentation.Tests/XamlConstructionReentrancyParity",
+          "src/RPF.System.Xaml/XamlObjectWriter.Names.cs",
+          "src/RPF.System.Xaml/XamlObjectWriter.ServiceNames.cs",
+          "src/RPF.System.Xaml/XamlObjectWriter.TypeConverters.cs",
+          "src/RPF.System.Xaml/XamlObjectWriter.MarkupExtensions.cs",
+          "tests/RPF.Presentation.Tests/XamlNameFixupGraphParity",
+          "tests/RPF.Presentation.Tests/XamlPositionalArgumentParity"
+        ]
+      },
       "lastCheckpoint": {
         "commit": "7544fc6a1a2d419070c0ba9fa953d866b229968a",
         "summary": "Published XAML construction increments for name-resolution ordering and reentrancy, authorized factory binding, reference and value unboxing, nullable and byref copyback, optional and params original-argument semantics, bounded protected and derived access grants, and schema-rejected factory result diagnostics. Latest signed implementation 7544fc6a1.",
