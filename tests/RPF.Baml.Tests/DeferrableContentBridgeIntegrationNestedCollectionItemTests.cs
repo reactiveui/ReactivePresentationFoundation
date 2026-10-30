@@ -13,7 +13,7 @@ namespace RPF.Baml.Tests;
 /// <remarks>
 /// Microsoft WPF SDK net10.0-windows generated these unchanged BAML files on Fedora.
 /// Each outer getter-only List&lt;NestedItem&gt; contains concrete ICollection&lt;NestedNode&gt; items;
-/// the unsupported fixture gives one such item implicit nested content. The expected framing
+/// the nonempty fixture gives one such item implicit nested content. The expected framing
 /// follows pinned WPF source; it is not a native runtime receipt.
 /// </remarks>
 [NotInParallel]
@@ -30,6 +30,9 @@ public sealed class DeferrableContentBridgeIntegrationNestedCollectionItemTests
 
     /// <summary>The SHA-256 of the nonempty-item SDK output.</summary>
     private const string NonemptyHash = "b74c86b65ba219625efa85e2e2a36b6cb813f79a551293bd53e3925ad37767eb";
+
+    /// <summary>The key for the nonempty resource.</summary>
+    private const string NonemptyKey = "nonempty";
 
     /// <summary>The number of outer items per resource.</summary>
     private const int ItemCount = 2;
@@ -86,10 +89,10 @@ public sealed class DeferrableContentBridgeIntegrationNestedCollectionItemTests
         await Assert.That(ReferenceEquals(first.OriginalChildren[1], second.OriginalChildren[1])).IsEqualTo(!nonshared);
     }
 
-    /// <summary>Rejects nested implicit collection content at preflight within the current supported cohort.</summary>
+    /// <summary>Inflates the SDK resource containing an implicit nested collection item.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    public async Task NonemptyNestedCollectionRemainsOutsideSupportedCohortAsync()
+    public async Task NonemptyNestedCollectionInflatesLazilyAsync()
     {
         DeferredFixture.DeferrableContentBridgeIntegrationNestedParent.Constructions = 0;
         DeferredFixture.DeferrableContentBridgeIntegrationNestedParent.GetterCalls = 0;
@@ -99,14 +102,31 @@ public sealed class DeferrableContentBridgeIntegrationNestedCollectionItemTests
         await Assert.That(Convert.ToHexStringLower(SHA256.HashData(bytes))).IsEqualTo(NonemptyHash);
         var dictionary = new DeferredFixture.DictionaryRoot();
         var factory = new RecordingFactory();
-        await using var stream = new MemoryStream(bytes, false);
-        var error = await Assert.That(() => Load(dictionary, stream, factory)).Throws<TargetInvocationException>();
-        await Assert.That(error!.InnerException).IsTypeOf<NotSupportedException>();
+        await using (var stream = new MemoryStream(bytes, false))
+        {
+            Load(dictionary, stream, factory);
+        }
+
         await Assert.That(factory.Writers).IsEqualTo(0);
         await Assert.That(DeferredFixture.DeferrableContentBridgeIntegrationNestedParent.Constructions).IsEqualTo(0);
         await Assert.That(DeferredFixture.DeferrableContentBridgeIntegrationNestedItem.Constructions).IsEqualTo(0);
-        await Assert.That(DeferredFixture.DeferrableContentBridgeIntegrationNestedParent.GetterCalls).IsEqualTo(0);
         await Assert.That(DeferredFixture.DeferrableContentBridgeIntegrationNestedNode.Constructions).IsEqualTo(0);
+        var root = (DeferredFixture.DeferrableContentBridgeIntegrationNestedParent)dictionary[NonemptyKey]!;
+        await Assert.That(factory.Writers).IsEqualTo(1);
+        await Assert.That(factory.Roots.Count).IsEqualTo(1);
+        await Assert.That(ReferenceEquals(factory.Roots[0], root)).IsTrue();
+        await Assert.That(DeferredFixture.DeferrableContentBridgeIntegrationNestedParent.GetterCalls).IsEqualTo(1);
+        await Assert.That(DeferredFixture.DeferrableContentBridgeIntegrationNestedItem.Constructions).IsEqualTo(1);
+        await Assert.That(DeferredFixture.DeferrableContentBridgeIntegrationNestedNode.Constructions).IsEqualTo(1);
+        await Assert.That(root.OriginalChildren.Count).IsEqualTo(1);
+        var item = root.OriginalChildren[0];
+        await Assert.That(item.Label).IsEqualTo("nested");
+        await Assert.That(item.Count).IsEqualTo(1);
+        using var enumerator = item.GetEnumerator();
+        await Assert.That(enumerator.MoveNext()).IsTrue();
+        await Assert.That(enumerator.Current.Label).IsEqualTo("value");
+        await Assert.That(enumerator.MoveNext()).IsFalse();
+        await Assert.That(ReferenceEquals(dictionary[NonemptyKey], root)).IsTrue();
     }
 
     /// <summary>Loads the SDK dictionary through the supplied deferred writer factory.</summary>
