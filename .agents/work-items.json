@@ -742,12 +742,12 @@
         "owner": "codex-getobject-completion-8bc7788fd0a74057bb42940eaaee8747"
       },
       "xaml-construction-reentrancy-parity": {
-        "commit": "7544fc6a1a2d419070c0ba9fa953d866b229968a",
-        "summary": "Published XAML construction increments for name-resolution ordering and reentrancy, authorized factory binding, reference and value unboxing, nullable and byref copyback, optional and params original-argument semantics, bounded protected and derived access grants, and schema-rejected factory result diagnostics. Latest signed implementation 7544fc6a1.",
-        "tests": "Fedora 45: strict Release builds net10.0 and net11.0 with warnings as errors; each passed 700 XAML, 124 BAML and 115 template TUnit tests with zero failures or skips. Net10 XAML coverage captured for earlier struct and enum cohort. Small isolated rooted Native AOT probes covered byref and nullable invocation only.",
-        "nextActions": "Continue broader XAML construction and reentrancy parity: generic and other value types, nested/friend/cross-assembly and generic derived access, sticky access state and parameter scopes, plus unhandled factory and writer cases. Verify source-derived expectations against native WPF; run full RPF Native AOT validation. Do not treat these scoped tests or small AOT probes as full parity.",
-        "recordedUtc": "2026-10-30T05:59:27.5689739\u002B00:00",
-        "owner": "codex-construction-5b7d6f0f13bb4e1a8b6903ae9124592b"
+        "commit": "97ed6a65e0768dc85ec8d97e4dfcd881e072f155",
+        "summary": "Published signed XAML construction increments: schema-validated supplied roots; bounded authorized factory, constructor, member and attached/event access with sticky retry and same-assembly nested owners; construction and member converter retries including delayed fixups; source-schema scalar assignability; WPF descriptor and URI service semantics; and live versus saved IXamlLineInfo services. Prior construction and name-fixup checkpoints remain part of the history.",
+        "tests": "Fedora 45 strict Release builds with warnings as errors passed for net10.0 and net11.0. Each passed 955 XAML, 124 BAML, and 115 template TUnit tests with zero failures or skips. MTP inspected net10 scoped coverage; source-derived comparisons use pinned WPF commit 4726a1a94599e1c2aa090f5326e2ca930f016c7d. Native Windows WPF and full Native AOT were not run; small earlier rooted AOT probes cover nullable and byref invocation only.",
+        "nextActions": "Continue full construction and reentrancy acceptance beyond bounded cohorts, including derived protected and nested access cases, broader event handler access and WPF built-in event-converter descriptor identity and elevated delegate creation. The latter requires a claim covering XamlType.Reflection.cs and converter descriptor files; writer-only identification cannot distinguish custom cached descriptors. Investigate live reentrant services, directive and dictionary-key conversions, unresolved fixup graphs, and perform native WPF and full Native AOT verification when possible. Preserve all prior checkpoint next actions; do not claim complete parity from these source-derived tests.",
+        "recordedUtc": "2026-10-30T09:54:39.7773731\u002B00:00",
+        "owner": "codex-xaml-construction-e72c59347c074636b650554f0c773a2b"
       }
     },
     "operations": {
@@ -5937,6 +5937,13 @@
         "command": "claim",
         "baseCommit": "b8406c764c9e24561d08051f993645af282525cb",
         "validUntilUtc": "2026-10-30T10:00:51.4194877\u002B00:00"
+      },
+      "36be954f0715492f8d04dba7641bd91f": {
+        "id": "xaml-construction-reentrancy-parity",
+        "owner": "codex-xaml-construction-e72c59347c074636b650554f0c773a2b",
+        "command": "checkpoint",
+        "baseCommit": "97ed6a65e0768dc85ec8d97e4dfcd881e072f155",
+        "validUntilUtc": "2026-10-30T10:00:51.4194877\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -8693,12 +8700,12 @@
         ]
       },
       "lastCheckpoint": {
-        "commit": "7544fc6a1a2d419070c0ba9fa953d866b229968a",
-        "summary": "Published XAML construction increments for name-resolution ordering and reentrancy, authorized factory binding, reference and value unboxing, nullable and byref copyback, optional and params original-argument semantics, bounded protected and derived access grants, and schema-rejected factory result diagnostics. Latest signed implementation 7544fc6a1.",
-        "tests": "Fedora 45: strict Release builds net10.0 and net11.0 with warnings as errors; each passed 700 XAML, 124 BAML and 115 template TUnit tests with zero failures or skips. Net10 XAML coverage captured for earlier struct and enum cohort. Small isolated rooted Native AOT probes covered byref and nullable invocation only.",
-        "nextActions": "Continue broader XAML construction and reentrancy parity: generic and other value types, nested/friend/cross-assembly and generic derived access, sticky access state and parameter scopes, plus unhandled factory and writer cases. Verify source-derived expectations against native WPF; run full RPF Native AOT validation. Do not treat these scoped tests or small AOT probes as full parity.",
-        "recordedUtc": "2026-10-30T05:59:27.5689739\u002B00:00",
-        "owner": "codex-construction-5b7d6f0f13bb4e1a8b6903ae9124592b"
+        "commit": "97ed6a65e0768dc85ec8d97e4dfcd881e072f155",
+        "summary": "Published signed XAML construction increments: schema-validated supplied roots; bounded authorized factory, constructor, member and attached/event access with sticky retry and same-assembly nested owners; construction and member converter retries including delayed fixups; source-schema scalar assignability; WPF descriptor and URI service semantics; and live versus saved IXamlLineInfo services. Prior construction and name-fixup checkpoints remain part of the history.",
+        "tests": "Fedora 45 strict Release builds with warnings as errors passed for net10.0 and net11.0. Each passed 955 XAML, 124 BAML, and 115 template TUnit tests with zero failures or skips. MTP inspected net10 scoped coverage; source-derived comparisons use pinned WPF commit 4726a1a94599e1c2aa090f5326e2ca930f016c7d. Native Windows WPF and full Native AOT were not run; small earlier rooted AOT probes cover nullable and byref invocation only.",
+        "nextActions": "Continue full construction and reentrancy acceptance beyond bounded cohorts, including derived protected and nested access cases, broader event handler access and WPF built-in event-converter descriptor identity and elevated delegate creation. The latter requires a claim covering XamlType.Reflection.cs and converter descriptor files; writer-only identification cannot distinguish custom cached descriptors. Investigate live reentrant services, directive and dictionary-key conversions, unresolved fixup graphs, and perform native WPF and full Native AOT verification when possible. Preserve all prior checkpoint next actions; do not claim complete parity from these source-derived tests.",
+        "recordedUtc": "2026-10-30T09:54:39.7773731\u002B00:00",
+        "owner": "codex-xaml-construction-e72c59347c074636b650554f0c773a2b"
       }
     },
     {
