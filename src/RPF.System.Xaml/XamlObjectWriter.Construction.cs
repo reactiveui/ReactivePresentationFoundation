@@ -377,7 +377,47 @@ public partial class XamlObjectWriter
     /// <returns>Whether the selected method is accessible under the configured grant.</returns>
     private static bool IsFactoryMethodAuthorized(MethodInfo method, Assembly accessAssembly, Type privateAccessType) =>
         method.IsPublic || method.DeclaringType == privateAccessType ||
-        ((method.IsAssembly || method.IsFamilyOrAssembly) && method.DeclaringType.Assembly == accessAssembly);
+        ((method.IsAssembly || method.IsFamilyOrAssembly) && method.DeclaringType.Assembly == accessAssembly) ||
+        IsAuthorizedDerivedFactoryMethod(method, accessAssembly, privateAccessType);
+
+    /// <summary>Checks protected static access from a non-generic derived private-access host.</summary>
+    /// <param name="method">The selected factory method.</param>
+    /// <param name="accessAssembly">The explicitly authorized assembly.</param>
+    /// <param name="privateAccessType">The explicitly authorized private-access type, if any.</param>
+    /// <returns>Whether the host derives from the method owner and can access the member.</returns>
+    private static bool IsAuthorizedDerivedFactoryMethod(MethodInfo method, Assembly accessAssembly, Type privateAccessType)
+    {
+        var owner = method.DeclaringType;
+        if (!IsSupportedDerivedFactoryHost(privateAccessType, owner) || !IsProtectedFactoryMethod(method, accessAssembly))
+        {
+            return false;
+        }
+
+        for (var baseType = privateAccessType.BaseType; baseType is not null; baseType = baseType.BaseType)
+        {
+            if (baseType == owner)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>Checks the bounded host and owner types for derived factory access.</summary>
+    /// <param name="host">The configured private-access host.</param>
+    /// <param name="owner">The selected method declaring type.</param>
+    /// <returns>Whether both types are non-generic classes.</returns>
+    private static bool IsSupportedDerivedFactoryHost(Type host, Type owner) =>
+        host?.IsClass == true && !host.IsGenericType && owner.IsClass && !owner.IsGenericType;
+
+    /// <summary>Checks protected visibility and any required assembly grant.</summary>
+    /// <param name="method">The selected factory method.</param>
+    /// <param name="accessAssembly">The explicitly authorized assembly.</param>
+    /// <returns>Whether the member may be accessed by a derived host.</returns>
+    private static bool IsProtectedFactoryMethod(MethodInfo method, Assembly accessAssembly) =>
+        method.IsFamily || method.IsFamilyOrAssembly ||
+        (method.IsFamilyAndAssembly && method.DeclaringType.Assembly == accessAssembly);
 
     /// <summary>Constructs an instance in the scope active after the constructor returns.</summary>
     /// <param name="frame">The frame supplying construction inputs.</param>
