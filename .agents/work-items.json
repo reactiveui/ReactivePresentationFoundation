@@ -18,6 +18,7 @@
     "uielement-isvisible-parity",
     "builtin-validation-rule-metadata-parity",
     "group-description-empty-sort-parity",
+    "xml-namespace-mapping-clear-parity",
     "relative-source-initialization-parity",
     "deferred-resource-dictionary-parity",
     "deferrable-content-bridge",
@@ -99,15 +100,6 @@
           "tests/RPF.Baml.Tests/WpfDeferredLoaderLineInfo"
         ],
         "tokenHash": "8355F0ED7C77EE88ECB70B8037E102E1C560E7721E5E93B94089A0A016310DC6"
-      },
-      "xml-namespace-mapping-enumeration-parity": {
-        "owner": "claude-haiku-rpf-b795d3302318413db73fd4147ab35d56",
-        "expiresUtc": "2026-10-30T21:12:55.3965250\u002B00:00",
-        "scopes": [
-          "src/RPF.PresentationFramework/Data/XmlNamespaceMappingCollection.cs",
-          "tests/RPF.Presentation.Tests/XmlNamespaceMappingEnumerationParity"
-        ],
-        "tokenHash": "A27A04255F1EE602E4CCB60706FCC53CE6B323F5CBF054F9E32889FD89DA401C"
       }
     },
     "completed": {
@@ -396,6 +388,13 @@
         "summary": "Match WPF TriggerCollection nullable-oblivious type metadata; constructor visibility, Localizability and ownerless mutation, null and sealed validation unchanged and covered.",
         "tests": "Windows x64 TriggerCollection* 12/12 on net10.0 and net11.0 (Release). Linux Fedora 45 (WSL) strict Release net10.0 build (-warnaserror) of tests/RPF.Presentation.Tests at e5f2598df: 0 warnings, 0 errors; TriggerCollection* 12/12. Full Presentation.Tests net10.0 Windows: 10985 total, same 64 baseline failures before and after, no new failures. Public metadata compared with WPF 10.0.13 reference: identical except internal IStyleSealable, which WPF also hides. Native WPF and Native AOT not run.",
         "completedUtc": "2026-10-30T17:14:39.9683653\u002B00:00",
+        "owner": "claude-haiku-rpf-b795d3302318413db73fd4147ab35d56"
+      },
+      "xml-namespace-mapping-enumeration-parity": {
+        "commit": "c075269aa9b2c9de598230181b4d084a0339f569",
+        "summary": "Skip reserved XML prefixes before virtual namespace lookup during typed and non-generic enumeration, matching WPF ordering.",
+        "tests": "Windows x64 XmlNamespaceMapping* 11/11 on net10.0 and net11.0 (Release); strict Release net10.0 build of tests/RPF.Presentation.Tests: 0 warnings, 0 errors. Linux Fedora 45 (WSL) net10.0 at e5f2598df: XmlNamespaceMapping* 11/11. Enumeration ordering and exception tests included. Native WPF and Native AOT not run.",
+        "completedUtc": "2026-10-30T17:15:31.9520051\u002B00:00",
         "owner": "claude-haiku-rpf-b795d3302318413db73fd4147ab35d56"
       }
     },
@@ -6097,6 +6096,13 @@
         "command": "complete",
         "baseCommit": "0215e6412bf9184963c767797974d2af388d8306",
         "validUntilUtc": "2026-10-30T21:03:50.4944839\u002B00:00"
+      },
+      "fd96de3770ec4956b6646b5db0984451": {
+        "id": "xml-namespace-mapping-enumeration-parity",
+        "owner": "claude-haiku-rpf-b795d3302318413db73fd4147ab35d56",
+        "command": "complete",
+        "baseCommit": "fae1ba5f9f82f8f970f7cbc3dec592931444dc5f",
+        "validUntilUtc": "2026-10-30T21:12:55.3965250\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -6419,7 +6425,7 @@
     {
       "id": "xml-namespace-mapping-enumeration-parity",
       "priority": 2,
-      "status": "in-progress",
+      "status": "complete",
       "title": "Match WPF XML namespace enumeration ordering",
       "source": "WPF XmlNamespaceMappingCollection skips reserved prefixes before virtual LookupNamespace calls; RPF looks them up before filtering, causing observable extra calls or errors.",
       "dependsOn": [],
@@ -6432,14 +6438,7 @@
         "Add focused C# virtual lookup ordering and exception tests and run relevant Linux checks."
       ],
       "nextActions": "Claim before edits; verify both typed and non-generic enumeration and real lookup behavior against WPF source.",
-      "claim": {
-        "owner": "claude-haiku-rpf-b795d3302318413db73fd4147ab35d56",
-        "expiresUtc": "2026-10-30T21:12:55.3965250\u002B00:00",
-        "scopes": [
-          "src/RPF.PresentationFramework/Data/XmlNamespaceMappingCollection.cs",
-          "tests/RPF.Presentation.Tests/XmlNamespaceMappingEnumerationParity"
-        ]
-      },
+      "claim": null,
       "lastCheckpoint": {
         "commit": "c075269aa9b2c9de598230181b4d084a0339f569",
         "summary": "Skip reserved XML prefixes before virtual namespace lookup as WPF does during typed and non-generic enumeration.",
@@ -6447,6 +6446,13 @@
         "nextActions": "Run full Linux Presentation.Tests build and targeted XML namespace collection tests when capacity permits; compare native WPF and remaining enumeration/reentrancy behavior before completion.",
         "recordedUtc": "2026-10-29T15:38:07.7280269\u002B00:00",
         "owner": "codex-linux-xmlenumerator-20261029"
+      },
+      "completion": {
+        "commit": "c075269aa9b2c9de598230181b4d084a0339f569",
+        "summary": "Skip reserved XML prefixes before virtual namespace lookup during typed and non-generic enumeration, matching WPF ordering.",
+        "tests": "Windows x64 XmlNamespaceMapping* 11/11 on net10.0 and net11.0 (Release); strict Release net10.0 build of tests/RPF.Presentation.Tests: 0 warnings, 0 errors. Linux Fedora 45 (WSL) net10.0 at e5f2598df: XmlNamespaceMapping* 11/11. Enumeration ordering and exception tests included. Native WPF and Native AOT not run.",
+        "completedUtc": "2026-10-30T17:15:31.9520051\u002B00:00",
+        "owner": "claude-haiku-rpf-b795d3302318413db73fd4147ab35d56"
       }
     },
     {
