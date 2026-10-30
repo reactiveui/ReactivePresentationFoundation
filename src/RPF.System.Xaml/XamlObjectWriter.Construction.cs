@@ -208,7 +208,7 @@ public partial class XamlObjectWriter
         return true;
     }
 
-    /// <summary>Checks that one factory parameter is required and uses a supported reference or value type.</summary>
+    /// <summary>Checks that one factory parameter uses a supported reference or value type.</summary>
     /// <param name="parameter">The selected factory parameter.</param>
     /// <returns>Whether the parameter supports bounded factory invocation.</returns>
     private static bool IsAuthorizedFactoryParameter(ParameterInfo parameter)
@@ -219,9 +219,7 @@ public partial class XamlObjectWriter
             parameterType = parameterType.GetElementType();
         }
 
-        return !parameter.IsOptional && !parameter.IsDefined(typeof(ParamArrayAttribute), false) &&
-            (IsAuthorizedFactoryReferenceType(parameterType) ||
-                IsAuthorizedFactoryValueType(parameterType));
+        return IsAuthorizedFactoryReferenceType(parameterType) || IsAuthorizedFactoryValueType(parameterType);
     }
 
     /// <summary>Checks the visible closed value types that support ordinary unboxing.</summary>
