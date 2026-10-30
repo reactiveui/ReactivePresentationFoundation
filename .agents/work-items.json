@@ -4,7 +4,6 @@
     "thickness-converter-numeric-descriptor-parity",
     "item-container-template-parity",
     "xaml-set-callbase-invoker-parity",
-    "trigger-collection-mutation-parity",
     "animation-timeline-identity-base-parity",
     "dispatcher-legacy-begininvoke-parity",
     "grid-definition-offset-parity",
@@ -102,6 +101,15 @@
           "tests/RPF.Baml.Tests/WpfDeferredLoaderLineInfo"
         ],
         "tokenHash": "8355F0ED7C77EE88ECB70B8037E102E1C560E7721E5E93B94089A0A016310DC6"
+      },
+      "trigger-collection-mutation-parity": {
+        "owner": "claude-haiku-rpf-b795d3302318413db73fd4147ab35d56",
+        "expiresUtc": "2026-10-30T21:03:50.4944839\u002B00:00",
+        "scopes": [
+          "src/RPF.PresentationFramework/TriggerCollection.cs",
+          "tests/RPF.Presentation.Tests/TriggerCollectionMutationParity"
+        ],
+        "tokenHash": "AE1B70F9EC94FDAF7CD9077B5D0AA1208801099EDE914CE331A9A4CB947547D3"
       }
     },
     "completed": {
@@ -6063,6 +6071,13 @@
         "command": "complete",
         "baseCommit": "da0d0947ce55d38128d0a8b82d98095bfcc724f9",
         "validUntilUtc": "2026-10-30T21:00:49.2647797\u002B00:00"
+      },
+      "4c51f95f3b8246958d10b1dc1c8e0a1d": {
+        "id": "trigger-collection-mutation-parity",
+        "owner": "claude-haiku-rpf-b795d3302318413db73fd4147ab35d56",
+        "command": "claim",
+        "baseCommit": "3352efdcfc52948643f401cc688922aa04f0b9fc",
+        "validUntilUtc": "2026-10-30T21:03:50.4944839\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -6522,7 +6537,7 @@
     {
       "id": "trigger-collection-mutation-parity",
       "priority": 1,
-      "status": "ready",
+      "status": "in-progress",
       "title": "Match WPF style trigger collection mutation and API shape",
       "source": "WPF style and template TriggerCollection instances are ownerless; mutation checks sealing, validates triggerBase and exposes an internal constructor and Localizability metadata.",
       "dependsOn": [],
@@ -6535,7 +6550,14 @@
         "Add C# tests for API shape, validation order, no-op removals, failed sealing and sequential foreign-thread mutations; run strict Linux builds and relevant tests."
       ],
       "nextActions": "Claim before editing; keep FrameworkElement-owned trigger hooks in the separate blocked follow-up.",
-      "claim": null,
+      "claim": {
+        "owner": "claude-haiku-rpf-b795d3302318413db73fd4147ab35d56",
+        "expiresUtc": "2026-10-30T21:03:50.4944839\u002B00:00",
+        "scopes": [
+          "src/RPF.PresentationFramework/TriggerCollection.cs",
+          "tests/RPF.Presentation.Tests/TriggerCollectionMutationParity"
+        ]
+      },
       "lastCheckpoint": {
         "commit": "474b10d37eb266937c7ffcca7f1d6dc3f39731cb",
         "summary": "Match WPF TriggerCollection constructor and localization metadata and ownerless style/template mutation and validation behavior.",
