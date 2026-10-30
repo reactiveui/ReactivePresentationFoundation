@@ -359,7 +359,7 @@ public partial class XamlObjectWriter
         var method = GetFactoryMethod(owner, methodName, arguments, flags);
 
         // This bounded path deliberately excludes signatures requiring generated invocation code.
-        if (!IsAuthorizedFactoryMethodSignature(method) ||
+        if (!IsAuthorizedFactoryMethodSignature(method, accessAssembly) ||
             !(IsAuthorizedFactoryReferenceType(method.ReturnType) || IsAuthorizedFactoryValueType(method.ReturnType)))
         {
             throw new MethodAccessException($"The factory method '{owner}.{methodName}' is outside the supported authorized factory signature.");
@@ -375,11 +375,13 @@ public partial class XamlObjectWriter
 
     /// <summary>Checks the supported method shape and declaring-type visibility.</summary>
     /// <param name="method">The selected factory method.</param>
+    /// <param name="accessAssembly">The explicitly authorized assembly.</param>
     /// <returns>Whether the method can use the bounded factory invocation path.</returns>
-    private static bool IsAuthorizedFactoryMethodSignature(MethodInfo method)
+    private static bool IsAuthorizedFactoryMethodSignature(MethodInfo method, Assembly accessAssembly)
     {
         if (method.IsGenericMethod || method.ContainsGenericParameters || method.IsSpecialName ||
-            (method.CallingConvention & CallingConventions.VarArgs) != 0 || method.DeclaringType?.IsVisible != true)
+            (method.CallingConvention & CallingConventions.VarArgs) != 0 ||
+            !IsAuthorizedFactoryDeclaringType(method.DeclaringType, accessAssembly))
         {
             return false;
         }
@@ -394,6 +396,21 @@ public partial class XamlObjectWriter
 
         return true;
     }
+
+    /// <summary>Checks the factory declarer's visibility against the bounded assembly grant.</summary>
+    /// <param name="owner">The method's declaring type.</param>
+    /// <param name="accessAssembly">The explicitly authorized assembly.</param>
+    /// <returns>Whether the declaring type supports authorized invocation.</returns>
+    private static bool IsAuthorizedFactoryDeclaringType(Type owner, Assembly accessAssembly) =>
+        owner?.IsVisible == true || (owner is not null && IsAuthorizedInternalFactoryOwner(owner, accessAssembly));
+
+    /// <summary>Checks a top-level internal non-generic class against the authorized assembly.</summary>
+    /// <param name="owner">The method's declaring type.</param>
+    /// <param name="accessAssembly">The explicitly authorized assembly.</param>
+    /// <returns>Whether the owner belongs to the bounded internal cohort.</returns>
+    private static bool IsAuthorizedInternalFactoryOwner(Type owner, Assembly accessAssembly) =>
+        owner.IsClass && owner.IsNotPublic && !owner.IsNested && !owner.IsGenericType &&
+        !owner.ContainsGenericParameters && owner.Assembly == accessAssembly;
 
     /// <summary>Checks that one factory parameter uses a supported reference or value type.</summary>
     /// <param name="parameter">The selected factory parameter.</param>
