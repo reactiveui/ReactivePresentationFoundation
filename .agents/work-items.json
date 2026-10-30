@@ -742,12 +742,12 @@
         "owner": "codex-getobject-completion-8bc7788fd0a74057bb42940eaaee8747"
       },
       "xaml-construction-reentrancy-parity": {
-        "commit": "b8f0c492e4c8c3a95e9ea2d7975f5ede01f4b138",
-        "summary": "Published signed construction and fixup parity changes through b8f0c492e: conversion and initialization replay, delayed names, factory binding, graph dependencies and ordering, duplicate diagnostics, direct fixup validation and unresolved-reference diagnostics. Name buckets now persist across Clear and track partially satisfied names.",
-        "tests": "Fedora 45 strict Release net10.0 and net11.0 builds passed; per framework 513 XAML, 124 BAML and 115 template TUnit tests passed with zero skipped. MTP coverage reviewed. Native Windows WPF execution and Native AOT were not run.",
-        "nextActions": "Complete WPF early name-resolution queue semantics: consume matching bucket edges and capture direct resolved objects before callbacks; add setter unregister/rebind regression. Verify bucket lifecycle with indirect names, removal and reinsertion. Implement authorized nonpublic factory fallback with WPF access, binder and callback behavior. Continue nested scope, reentrancy and failure-recovery comparisons; verify native WPF and Native AOT before claiming full parity.",
-        "recordedUtc": "2026-10-30T02:03:27.2792785\u002B00:00",
-        "owner": "codex-construction-graph-7dc9e0ce51b1451baab8e1cddccd3e4e"
+        "commit": "7544fc6a1a2d419070c0ba9fa953d866b229968a",
+        "summary": "Published XAML construction increments for name-resolution ordering and reentrancy, authorized factory binding, reference and value unboxing, nullable and byref copyback, optional and params original-argument semantics, bounded protected and derived access grants, and schema-rejected factory result diagnostics. Latest signed implementation 7544fc6a1.",
+        "tests": "Fedora 45: strict Release builds net10.0 and net11.0 with warnings as errors; each passed 700 XAML, 124 BAML and 115 template TUnit tests with zero failures or skips. Net10 XAML coverage captured for earlier struct and enum cohort. Small isolated rooted Native AOT probes covered byref and nullable invocation only.",
+        "nextActions": "Continue broader XAML construction and reentrancy parity: generic and other value types, nested/friend/cross-assembly and generic derived access, sticky access state and parameter scopes, plus unhandled factory and writer cases. Verify source-derived expectations against native WPF; run full RPF Native AOT validation. Do not treat these scoped tests or small AOT probes as full parity.",
+        "recordedUtc": "2026-10-30T05:59:27.5689739\u002B00:00",
+        "owner": "codex-construction-5b7d6f0f13bb4e1a8b6903ae9124592b"
       }
     },
     "operations": {
@@ -5916,6 +5916,13 @@
         "command": "claim",
         "baseCommit": "2b3c6c9f11043d13284fb3eb15dd12cc68275c49",
         "validUntilUtc": "2026-10-30T06:04:44.7882621\u002B00:00"
+      },
+      "143293ba8b0945c1b84ad2170c200f4b": {
+        "id": "xaml-construction-reentrancy-parity",
+        "owner": "codex-construction-5b7d6f0f13bb4e1a8b6903ae9124592b",
+        "command": "checkpoint",
+        "baseCommit": "7544fc6a1a2d419070c0ba9fa953d866b229968a",
+        "validUntilUtc": "2026-10-30T06:04:44.7882621\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -8672,12 +8679,12 @@
         ]
       },
       "lastCheckpoint": {
-        "commit": "b8f0c492e4c8c3a95e9ea2d7975f5ede01f4b138",
-        "summary": "Published signed construction and fixup parity changes through b8f0c492e: conversion and initialization replay, delayed names, factory binding, graph dependencies and ordering, duplicate diagnostics, direct fixup validation and unresolved-reference diagnostics. Name buckets now persist across Clear and track partially satisfied names.",
-        "tests": "Fedora 45 strict Release net10.0 and net11.0 builds passed; per framework 513 XAML, 124 BAML and 115 template TUnit tests passed with zero skipped. MTP coverage reviewed. Native Windows WPF execution and Native AOT were not run.",
-        "nextActions": "Complete WPF early name-resolution queue semantics: consume matching bucket edges and capture direct resolved objects before callbacks; add setter unregister/rebind regression. Verify bucket lifecycle with indirect names, removal and reinsertion. Implement authorized nonpublic factory fallback with WPF access, binder and callback behavior. Continue nested scope, reentrancy and failure-recovery comparisons; verify native WPF and Native AOT before claiming full parity.",
-        "recordedUtc": "2026-10-30T02:03:27.2792785\u002B00:00",
-        "owner": "codex-construction-graph-7dc9e0ce51b1451baab8e1cddccd3e4e"
+        "commit": "7544fc6a1a2d419070c0ba9fa953d866b229968a",
+        "summary": "Published XAML construction increments for name-resolution ordering and reentrancy, authorized factory binding, reference and value unboxing, nullable and byref copyback, optional and params original-argument semantics, bounded protected and derived access grants, and schema-rejected factory result diagnostics. Latest signed implementation 7544fc6a1.",
+        "tests": "Fedora 45: strict Release builds net10.0 and net11.0 with warnings as errors; each passed 700 XAML, 124 BAML and 115 template TUnit tests with zero failures or skips. Net10 XAML coverage captured for earlier struct and enum cohort. Small isolated rooted Native AOT probes covered byref and nullable invocation only.",
+        "nextActions": "Continue broader XAML construction and reentrancy parity: generic and other value types, nested/friend/cross-assembly and generic derived access, sticky access state and parameter scopes, plus unhandled factory and writer cases. Verify source-derived expectations against native WPF; run full RPF Native AOT validation. Do not treat these scoped tests or small AOT probes as full parity.",
+        "recordedUtc": "2026-10-30T05:59:27.5689739\u002B00:00",
+        "owner": "codex-construction-5b7d6f0f13bb4e1a8b6903ae9124592b"
       }
     },
     {
