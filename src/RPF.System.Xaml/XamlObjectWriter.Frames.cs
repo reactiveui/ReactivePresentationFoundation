@@ -88,6 +88,9 @@ public partial class XamlObjectWriter
         /// <summary>Whether initialization completed.</summary>
         internal bool Initialized;
 
+        /// <summary>The name registered for this object's identity.</summary>
+        internal string RegisteredName;
+
         /// <summary>Whether deferred initialization has begun and its parent notification is pending.</summary>
         internal bool CompletingInitialization;
 
@@ -162,6 +165,9 @@ public partial class XamlObjectWriter
 
         /// <summary>Whether the resolved object can be assigned directly.</summary>
         internal readonly bool Direct;
+
+        /// <summary>The object captured when an early direct dependency is satisfied.</summary>
+        internal object ReferencedObject;
 
         /// <summary>The unresolved names still occupying graph name buckets.</summary>
         internal List<string> RemainingNames;

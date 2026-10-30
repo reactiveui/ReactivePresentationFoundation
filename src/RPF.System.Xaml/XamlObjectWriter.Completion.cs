@@ -51,6 +51,11 @@ public partial class XamlObjectWriter
 
             _result = _initializationRuntime.ReadCurrentInstance(this);
             PopCurrentFrame();
+            if (!hasUnresolvedChildren)
+            {
+                ResolveDependenciesTo(frame.Instance, frame.RegisteredName);
+            }
+
             ResolveFixups(false);
             return;
         }
@@ -103,6 +108,10 @@ public partial class XamlObjectWriter
                 {
                     AttachProvidedValue(value);
                 }
+
+                ResolveDependenciesTo(extension, frame.RegisteredName);
+                frame.RegisteredName = null;
+                ResolveFixups(false);
             }
         }
         else
@@ -111,8 +120,9 @@ public partial class XamlObjectWriter
         }
 
         PublishCompletedScopeResult();
-        if (frame.Instance is not MarkupExtension)
+        if (frame.Instance is not NameFixup && !HasObjectDependencies(frame.Instance))
         {
+            ResolveDependenciesTo(frame.Instance, frame.RegisteredName);
             ResolveFixups(false);
         }
 
@@ -121,6 +131,13 @@ public partial class XamlObjectWriter
             return;
         }
 
+        CompleteRootNameScope(frame);
+    }
+
+    /// <summary>Resolves deferred root markup before namescope completion.</summary>
+    /// <param name="frame">The completed root scope.</param>
+    private void CompleteRootNameScope(ObjectFrame frame)
+    {
         if (frame.DeferredMarkupFixup is not null)
         {
             ResolveFixups(true);

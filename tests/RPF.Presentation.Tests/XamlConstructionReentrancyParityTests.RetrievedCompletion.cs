@@ -36,7 +36,7 @@ public sealed partial class XamlConstructionReentrancyParityTests
         });
         try
         {
-            var original = PrepareRetrievedCompletion(writer, root, names, out var resolved, out var sibling);
+            var original = PrepareRetrievedCompletion(writer, root, out var resolved, out var sibling);
             await Assert.That(original.Count).IsEqualTo(0);
             var beforeCompletion = writer.Result;
             var callbacks = 0;
@@ -74,11 +74,10 @@ public sealed partial class XamlConstructionReentrancyParityTests
     /// <summary>Queues and resolves a reference while retaining its collection on the live stack.</summary>
     /// <param name="writer">The active writer.</param>
     /// <param name="root">The supplied root.</param>
-    /// <param name="names">The external namescope.</param>
     /// <param name="resolved">The referenced object.</param>
     /// <param name="sibling">The concrete sibling.</param>
     /// <returns>The original pending collection.</returns>
-    private static RetrievedCompletionCollection PrepareRetrievedCompletion(XamlObjectWriter writer, RetrievedCompletionRoot root, NameScope names, out object resolved, out object sibling)
+    private static RetrievedCompletionCollection PrepareRetrievedCompletion(XamlObjectWriter writer, RetrievedCompletionRoot root, out object resolved, out object sibling)
     {
         var rootType = writer.SchemaContext.GetXamlType(typeof(RetrievedCompletionRoot));
         var collectionType = writer.SchemaContext.GetXamlType(typeof(RetrievedCompletionCollection));
@@ -98,14 +97,16 @@ public sealed partial class XamlConstructionReentrancyParityTests
         sibling = new();
         writer.WriteValue(sibling);
         writer.WriteEndMember();
-        resolved = new();
-        names.RegisterName("retrievedCompletionItem", resolved);
 
-        // Completing an ordinary child resolves the token while the collection stays live.
+        // Completing the named child resolves the token while the collection stays live.
         writer.WriteStartMember(collectionType.GetMember(nameof(RetrievedCompletionCollection.Trigger)));
         writer.WriteStartObject(XamlLanguage.Object);
+        writer.WriteStartMember(XamlLanguage.Name);
+        writer.WriteValue("retrievedCompletionItem");
+        writer.WriteEndMember();
         writer.WriteEndObject();
         writer.WriteEndMember();
+        resolved = original.Trigger!;
         return original;
     }
 

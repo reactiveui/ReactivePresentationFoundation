@@ -15,6 +15,9 @@ public partial class XamlObjectWriter
     /// <summary>Indexes unresolved direct and reparse names in the native graph's bucket order.</summary>
     private readonly Dictionary<string, List<NameFixup>> _fixupsByName = [with(comparer: StringComparer.Ordinal)];
 
+    /// <summary>Preserves native FIFO ordering across completion notifications.</summary>
+    private readonly Queue<(NameFixup Fixup, ObjectFrame Parent)> _readyNameFixups = new();
+
     /// <summary>Retains objects awaiting their descendants after leaving the live stack.</summary>
     private readonly Dictionary<object, ObjectFrame> _deferredObjects = [with(comparer: ReferenceEqualityComparer.Instance)];
 
@@ -105,7 +108,8 @@ public partial class XamlObjectWriter
             return false;
         }
 
-        if (_inFlightFixupTargets.ContainsKey(instance) ||
+        if (HasReadyNameFixupTarget(instance) ||
+            _inFlightFixupTargets.ContainsKey(instance) ||
             _fixups.Exists(fixup => ReferenceEquals(fixup.GraphTarget?.Instance, instance)))
         {
             return true;
@@ -115,6 +119,22 @@ public partial class XamlObjectWriter
 
         return frame?.CompletingInitialization == true || frame?.UnresolvedChildren?.Exists(child =>
             _deferredObjects.ContainsKey(child)) == true;
+    }
+
+    /// <summary>Checks queued assignments for a destination identity.</summary>
+    /// <param name="instance">The destination identity.</param>
+    /// <returns>Whether a queued assignment targets the object.</returns>
+    private bool HasReadyNameFixupTarget(object instance)
+    {
+        foreach (var work in _readyNameFixups)
+        {
+            if (ReferenceEquals((work.Parent ?? work.Fixup.GraphTarget)?.Instance, instance))
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /// <summary>Finds the live or retained initialization scope for an object identity.</summary>
@@ -205,16 +225,29 @@ public partial class XamlObjectWriter
 
         if (frame.DeferredMarkupFixup is { } markupFixup && RemoveNameFixup(markupFixup))
         {
-            if (final && markupFixup.Provider is WriterServiceProvider provider)
+            if (final)
             {
-                provider.CompleteNameResolution();
-            }
+                if (markupFixup.Provider is WriterServiceProvider provider)
+                {
+                    provider.CompleteNameResolution();
+                }
 
-            _ = ResolveAndAssignFixup(markupFixup, true, false);
+                _ = ResolveAndAssignFixup(markupFixup, true, false);
+            }
+            else
+            {
+                _readyNameFixups.Enqueue((markupFixup, null));
+            }
         }
 
         _ = _deferredObjects.Remove(instance);
         frame.CompletingInitialization = false;
+        if (final)
+        {
+            return;
+        }
+
+        ResolveDependenciesTo(instance, frame.RegisteredName);
     }
 
     /// <summary>Collects distinct unresolved names in the dependency closure of an extension.</summary>
@@ -522,6 +555,7 @@ public partial class XamlObjectWriter
     /// <param name="frame">The retained initialization scope.</param>
     /// <returns>Whether initialization must remain pending.</returns>
     private bool IsFinalDependencyBlocked(object instance, ObjectFrame frame) =>
+        HasReadyNameFixupTarget(instance) ||
         _inFlightFixupTargets.ContainsKey(instance) || frame?.CompletingInitialization == true ||
         _fixups.Exists(fixup => ReferenceEquals(fixup.GraphTarget?.Instance, instance));
 
@@ -596,6 +630,11 @@ public partial class XamlObjectWriter
     /// <param name="final">Whether graph completion requires every reference to resolve.</param>
     private void ResolveFixups(bool final)
     {
+        if (final && _readyNameFixups.Count != 0)
+        {
+            ResolveAvailableFixupWaves();
+        }
+
         if (final)
         {
             foreach (var instance in _deferredObjects.Keys)
@@ -628,32 +667,86 @@ public partial class XamlObjectWriter
         ResolveAvailableFixupWaves();
     }
 
-    /// <summary>Propagates newly initialized names until the next wave makes no progress.</summary>
+    /// <summary>Consumes only the name bucket made available by this completion event.</summary>
+    /// <param name="instance">The completed object identity.</param>
+    /// <param name="name">The name registered for that identity.</param>
+    private void ResolveDependenciesTo(object instance, string name)
+    {
+        QueueCompletedChildDependencies(instance);
+        if (name is null || !_fixupsByName.TryGetValue(name, out var dependencies))
+        {
+            return;
+        }
+
+        foreach (var fixup in dependencies.ToArray())
+        {
+            if (!_fixups.Contains(fixup) || !ReferenceEquals(instance, fixup.Scope.Resolve(name)))
+            {
+                continue;
+            }
+
+            if (fixup.Direct)
+            {
+                fixup.ReferencedObject = instance;
+            }
+
+            RemoveFixupName(fixup, name);
+            if (fixup.RemainingNames.Count == 0 && fixup.DeferredMarkupFrame is null && RemoveNameFixup(fixup))
+            {
+                _readyNameFixups.Enqueue((fixup, null));
+            }
+        }
+    }
+
+    /// <summary>Queues structural edges before named edges from the same completion.</summary>
+    /// <param name="instance">The completed child identity.</param>
+    private void QueueCompletedChildDependencies(object instance)
+    {
+        HashSet<ObjectFrame> parents = new(_frames);
+        parents.UnionWith(_deferredObjects.Values);
+        foreach (var parent in parents)
+        {
+            if (parent.UnresolvedChildren is null ||
+                parent.UnresolvedChildren.RemoveAll(child => ReferenceEquals(child, instance)) == 0)
+            {
+                continue;
+            }
+
+            _readyNameFixups.Enqueue((null, parent));
+        }
+    }
+
+    /// <summary>Drains ready siblings before processing dependencies appended by their callbacks.</summary>
     private void ResolveAvailableFixupWaves()
     {
-        bool progressed;
         do
         {
-            progressed = false;
-            foreach (var fixup in _fixups.ToArray())
+            while (_readyNameFixups.TryDequeue(out var work))
             {
-                if (fixup.DeferredMarkupFrame is not null || !_fixups.Contains(fixup) || !AreFixupNamesInitialized(fixup) || !RemoveNameFixup(fixup))
+                if (work.Parent is { } parent)
                 {
+                    if (IsDeferredFrameOffStack(parent.Instance, parent) && !HasObjectDependencies(parent.Instance))
+                    {
+                        FinishDeferredObject(parent.Instance, parent);
+                    }
+
                     continue;
                 }
 
-                // Consume before invoking user code, as the native graph does before yielding a token.
-                progressed = true;
+                var fixup = work.Fixup;
                 _ = ResolveAndAssignFixup(fixup, true, false);
+                var frame = fixup.InitializationFrame;
+                if (!fixup.Direct && frame?.RegisteredName is not null && !_frames.Contains(frame))
+                {
+                    ResolveDependenciesTo(frame.Instance, frame.RegisteredName);
+                }
+
                 CompleteDeferredObjects();
             }
 
-            var deferredCount = _deferredObjects.Count;
-            var pendingCount = _pendingCollectionAdds.Count;
             CompleteDeferredObjects();
-            progressed |= _deferredObjects.Count < deferredCount || _pendingCollectionAdds.Count < pendingCount;
         }
-        while (progressed);
+        while (_readyNameFixups.Count != 0);
     }
 
     /// <summary>Consumes a final reparse token and disables additional token requests.</summary>
@@ -796,7 +889,7 @@ public partial class XamlObjectWriter
     {
         if (fixup.Direct)
         {
-            return fixup.Scope.Resolve(fixup.Names[0]);
+            return fixup.ReferencedObject ?? fixup.Scope.Resolve(fixup.Names[0]);
         }
 
         if (fixup.IsInitializationValueFixup)
@@ -869,6 +962,7 @@ public partial class XamlObjectWriter
                     throw RuntimeWriterError($"Could not register named object. {error.Message}", error);
                 }
 
+                initializationFrame.RegisteredName = name;
                 initializationFrame.PendingInitializationName = null;
             }
         }
@@ -902,22 +996,6 @@ public partial class XamlObjectWriter
     /// <returns>The queued add currently at that index.</returns>
     private PendingCollectionAdd GetPendingAdd(NameFixup fixup) =>
         _pendingCollectionAdds[fixup.PendingCollectionFrame.Instance].Adds[fixup.PendingCollectionIndex];
-
-    /// <summary>Checks whether the names captured by a token can resolve before completion.</summary>
-    /// <param name="fixup">The token retaining its original scope identities.</param>
-    /// <returns>Whether all requested names have initialized values.</returns>
-    private bool AreFixupNamesInitialized(NameFixup fixup)
-    {
-        foreach (var name in fixup.RemainingNames.ToArray())
-        {
-            if (ResolveName(name, false, out _, fixup.Scope) is not null && _fixups.Contains(fixup))
-            {
-                RemoveFixupName(fixup, name);
-            }
-        }
-
-        return fixup.RemainingNames.Count == 0;
-    }
 
     /// <summary>Creates a graph scope while preserving the provided scope's adapter identity.</summary>
     /// <returns>The private graph scope or the shared registration scope.</returns>

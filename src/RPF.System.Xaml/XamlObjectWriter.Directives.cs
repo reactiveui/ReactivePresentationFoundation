@@ -110,6 +110,7 @@ public partial class XamlObjectWriter
         if (frame.Instance is not NameFixup token)
         {
             _nameScope.RegisterName(name, frame.Instance);
+            frame.RegisteredName = name;
             return;
         }
 
