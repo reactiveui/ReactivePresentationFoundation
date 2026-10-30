@@ -146,7 +146,7 @@ public partial class XamlObjectWriter
 
         constructor ??= BindConstructor(owner, flags, arguments);
 
-        if (!IsAuthorizedConstructorSignature(constructor) || !IsFactoryMethodAuthorized(constructor, accessAssembly, privateAccessType))
+        if (!IsAuthorizedConstructorSignature(constructor, accessAssembly) || !IsFactoryMethodAuthorized(constructor, accessAssembly, privateAccessType))
         {
             throw new MethodAccessException($"The constructor on '{owner}' is outside the supported authorized constructor scope.");
         }
@@ -169,10 +169,11 @@ public partial class XamlObjectWriter
 
     /// <summary>Checks the bounded reference-type constructor signature.</summary>
     /// <param name="constructor">The selected constructor.</param>
+    /// <param name="accessAssembly">The explicitly authorized assembly.</param>
     /// <returns>Whether the constructor supports bounded invocation.</returns>
-    private static bool IsAuthorizedConstructorSignature(ConstructorInfo constructor)
+    private static bool IsAuthorizedConstructorSignature(ConstructorInfo constructor, Assembly accessAssembly)
     {
-        if (!IsAuthorizedFactoryReferenceType(constructor.DeclaringType) || constructor.ContainsGenericParameters ||
+        if (!IsAuthorizedConstructorOwner(constructor.DeclaringType, accessAssembly) || constructor.ContainsGenericParameters ||
             (constructor.CallingConvention & CallingConventions.VarArgs) != 0)
         {
             return false;
@@ -188,6 +189,21 @@ public partial class XamlObjectWriter
 
         return true;
     }
+
+    /// <summary>Checks visible owners and the bounded same-assembly internal owner cohort.</summary>
+    /// <param name="owner">The constructor's declaring type.</param>
+    /// <param name="accessAssembly">The explicitly authorized assembly.</param>
+    /// <returns>Whether the owner supports authorized constructor invocation.</returns>
+    private static bool IsAuthorizedConstructorOwner(Type owner, Assembly accessAssembly) =>
+        IsAuthorizedFactoryReferenceType(owner) || IsAuthorizedInternalConstructorOwner(owner, accessAssembly);
+
+    /// <summary>Checks a top-level internal non-generic class against the authorized assembly.</summary>
+    /// <param name="owner">The constructor's declaring type.</param>
+    /// <param name="accessAssembly">The explicitly authorized assembly.</param>
+    /// <returns>Whether the owner belongs to the bounded internal cohort.</returns>
+    private static bool IsAuthorizedInternalConstructorOwner(Type owner, Assembly accessAssembly) =>
+        owner.IsClass && owner.IsNotPublic && !owner.IsNested && !owner.IsGenericType &&
+        !owner.IsAbstract && !owner.ContainsGenericParameters && owner.Assembly == accessAssembly;
 
     /// <summary>Invokes the constructor with validated original argument slots.</summary>
     /// <param name="constructor">The selected and authorized constructor.</param>
