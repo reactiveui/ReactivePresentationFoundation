@@ -129,6 +129,95 @@ public partial class XamlObjectWriter
         return true;
     }
 
+    /// <summary>Selects and authorizes a supported reference-type constructor.</summary>
+    /// <param name="owner">The constructor's declaring type.</param>
+    /// <param name="arguments">The original constructor arguments.</param>
+    /// <param name="accessAssembly">The explicitly authorized assembly.</param>
+    /// <param name="privateAccessType">The explicitly authorized private-access type, if any.</param>
+    /// <returns>The selected and authorized constructor.</returns>
+    private static ConstructorInfo GetAuthorizedConstructor(Type owner, object[] arguments, Assembly accessAssembly, Type privateAccessType)
+    {
+        const BindingFlags flags = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance;
+        ConstructorInfo constructor = null;
+        if (arguments is null || arguments.Length == 0)
+        {
+            constructor = owner.GetConstructor(flags, null, Type.EmptyTypes, null);
+        }
+
+        constructor ??= BindConstructor(owner, flags, arguments);
+
+        if (!IsAuthorizedConstructorSignature(constructor) || !IsFactoryMethodAuthorized(constructor, accessAssembly, privateAccessType))
+        {
+            throw new MethodAccessException($"The constructor on '{owner}' is outside the supported authorized constructor scope.");
+        }
+
+        return constructor;
+    }
+
+    /// <summary>Binds constructors using an independent candidate array and local arguments.</summary>
+    /// <param name="owner">The constructor's declaring type.</param>
+    /// <param name="flags">The candidate binding flags.</param>
+    /// <param name="arguments">The original constructor arguments.</param>
+    /// <returns>The selected constructor.</returns>
+    private static ConstructorInfo BindConstructor(Type owner, BindingFlags flags, object[] arguments)
+    {
+        var constructors = owner.GetConstructors(flags);
+        var candidates = new MethodBase[constructors.Length];
+        Array.Copy(constructors, candidates, constructors.Length);
+        return (ConstructorInfo)Type.DefaultBinder.BindToMethod(flags, candidates, ref arguments, null, null, null, out _);
+    }
+
+    /// <summary>Checks the bounded reference-type constructor signature.</summary>
+    /// <param name="constructor">The selected constructor.</param>
+    /// <returns>Whether the constructor supports bounded invocation.</returns>
+    private static bool IsAuthorizedConstructorSignature(ConstructorInfo constructor)
+    {
+        if (!IsAuthorizedFactoryReferenceType(constructor.DeclaringType) || constructor.ContainsGenericParameters ||
+            (constructor.CallingConvention & CallingConventions.VarArgs) != 0)
+        {
+            return false;
+        }
+
+        foreach (var parameter in constructor.GetParameters())
+        {
+            if (!IsAuthorizedFactoryParameter(parameter))
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /// <summary>Invokes the constructor with validated original argument slots.</summary>
+    /// <param name="constructor">The selected and authorized constructor.</param>
+    /// <param name="arguments">The original constructor arguments.</param>
+    /// <returns>The constructed instance.</returns>
+    private static object InvokeAuthorizedConstructor(ConstructorInfo constructor, object[] arguments)
+    {
+        var parameters = constructor.GetParameters();
+        var hasByRefParameters = ValidateFactoryArguments(parameters, arguments);
+        var invoker = ConstructorInvoker.Create(constructor);
+        if (parameters.Length == 0)
+        {
+            return invoker.Invoke();
+        }
+
+        if (hasByRefParameters || arguments.Length != parameters.Length || arguments.GetType() != typeof(object[]))
+        {
+            var invocationArguments = CreateFactoryInvocationArguments(parameters, arguments);
+            var result = invoker.Invoke(invocationArguments.AsSpan());
+            if (hasByRefParameters)
+            {
+                CopyFactoryByRefArguments(parameters, invocationArguments, arguments);
+            }
+
+            return result;
+        }
+
+        return invoker.Invoke(arguments.AsSpan());
+    }
+
     /// <summary>Selects a static factory using the native writer's binding rules.</summary>
     /// <param name="type">The type declaring the factory.</param>
     /// <param name="methodName">The factory method name.</param>
@@ -384,17 +473,17 @@ public partial class XamlObjectWriter
     /// <param name="accessAssembly">The explicitly authorized assembly.</param>
     /// <param name="privateAccessType">The explicitly authorized private-access type, if any.</param>
     /// <returns>Whether the selected method is accessible under the configured grant.</returns>
-    private static bool IsFactoryMethodAuthorized(MethodInfo method, Assembly accessAssembly, Type privateAccessType) =>
+    private static bool IsFactoryMethodAuthorized(MethodBase method, Assembly accessAssembly, Type privateAccessType) =>
         method.IsPublic || method.DeclaringType == privateAccessType ||
         ((method.IsAssembly || method.IsFamilyOrAssembly) && method.DeclaringType.Assembly == accessAssembly) ||
-        IsAuthorizedDerivedFactoryMethod(method, accessAssembly, privateAccessType);
+        (method is MethodInfo && IsAuthorizedDerivedFactoryMethod(method, accessAssembly, privateAccessType));
 
     /// <summary>Checks protected static access from a non-generic derived private-access host.</summary>
     /// <param name="method">The selected factory method.</param>
     /// <param name="accessAssembly">The explicitly authorized assembly.</param>
     /// <param name="privateAccessType">The explicitly authorized private-access type, if any.</param>
     /// <returns>Whether the host derives from the method owner and can access the member.</returns>
-    private static bool IsAuthorizedDerivedFactoryMethod(MethodInfo method, Assembly accessAssembly, Type privateAccessType)
+    private static bool IsAuthorizedDerivedFactoryMethod(MethodBase method, Assembly accessAssembly, Type privateAccessType)
     {
         var owner = method.DeclaringType;
         if (!IsSupportedDerivedFactoryHost(privateAccessType, owner) || !IsProtectedFactoryMethod(method, accessAssembly))
@@ -424,7 +513,7 @@ public partial class XamlObjectWriter
     /// <param name="method">The selected factory method.</param>
     /// <param name="accessAssembly">The explicitly authorized assembly.</param>
     /// <returns>Whether the member may be accessed by a derived host.</returns>
-    private static bool IsProtectedFactoryMethod(MethodInfo method, Assembly accessAssembly) =>
+    private static bool IsProtectedFactoryMethod(MethodBase method, Assembly accessAssembly) =>
         method.IsFamily || method.IsFamilyOrAssembly ||
         (method.IsFamilyAndAssembly && method.DeclaringType.Assembly == accessAssembly);
 
@@ -496,24 +585,84 @@ public partial class XamlObjectWriter
         UnpackConstructorExtensions(frame);
         var constructionFrame = Current ?? _emptyFrame;
         var arguments = constructionFrame.ConstructorArguments;
-        if (constructionFrame.FactoryMethod is not null)
+        return constructionFrame.FactoryMethod is not null
+            ? CreateWithFactoryMethod(type, constructionFrame.FactoryMethod, arguments)
+            : CreateWithConstructor(type, arguments);
+    }
+
+    /// <summary>Constructs an instance through the transparent or authorized runtime.</summary>
+    /// <param name="type">The requested schema type.</param>
+    /// <param name="arguments">The original constructor arguments.</param>
+    /// <returns>The constructed instance.</returns>
+    private object CreateWithConstructor(XamlType type, object[] arguments)
+    {
+        if (_settings.AccessLevel is not null && _memberAccessPermissionDenied &&
+            !type.IsPublic && type.Invoker.GetType() == typeof(Schema.XamlTypeInvoker))
         {
-            return CreateWithFactoryMethod(type, constructionFrame.FactoryMethod, arguments);
+            return InvokeElevatedConstructor(type, arguments, _factoryAccessRuntime);
         }
 
         try
         {
             return type.Invoker.CreateInstance(arguments);
         }
+        catch (Exception error) when (_settings.AccessLevel is not null &&
+            Unwrap(error) is MissingMethodException or MethodAccessException)
+        {
+            if (Unwrap(error) is MethodAccessException)
+            {
+                _memberAccessPermissionDenied = true;
+            }
+
+            EnsureFactoryAccessRuntime();
+            return InvokeElevatedConstructor(type, arguments, _factoryAccessRuntime);
+        }
         catch (MissingMethodException error)
         {
-            throw WriterError($"No matching constructor found on type '{type.UnderlyingType}'. You can use the Arguments or FactoryMethod directives to construct this type.", error);
+            throw NoConstructorError(type, error);
         }
         catch (Exception error) when (!IsCriticalUriContextError(error))
         {
-            throw WriterError($"The invocation of the constructor on type '{type.UnderlyingType}' that matches the specified binding constraints threw an exception.", Unwrap(error));
+            throw ConstructorInvocationError(type, Unwrap(error));
         }
     }
+
+    /// <summary>Invokes an authorized reference-type constructor.</summary>
+    /// <param name="type">The requested schema type.</param>
+    /// <param name="arguments">The original constructor arguments.</param>
+    /// <param name="runtime">The successfully initialized authorized runtime.</param>
+    /// <returns>The constructed instance.</returns>
+    private object InvokeElevatedConstructor(XamlType type, object[] arguments, FactoryAccessRuntime runtime)
+    {
+        var (accessAssembly, privateAccessType) = runtime;
+        try
+        {
+            var constructor = GetAuthorizedConstructor(type.UnderlyingType, arguments, accessAssembly, privateAccessType);
+            return InvokeAuthorizedConstructor(constructor, arguments);
+        }
+        catch (MissingMethodException error)
+        {
+            throw NoConstructorError(type, error);
+        }
+        catch (Exception error) when (!IsCriticalUriContextError(error))
+        {
+            throw ConstructorInvocationError(type, Unwrap(error));
+        }
+    }
+
+    /// <summary>Creates the native missing-constructor error.</summary>
+    /// <param name="type">The requested schema type.</param>
+    /// <param name="error">The constructor selection failure.</param>
+    /// <returns>The wrapped writer error.</returns>
+    private XamlObjectWriterException NoConstructorError(XamlType type, MissingMethodException error) =>
+        WriterError($"No matching constructor found on type '{type.UnderlyingType}'. You can use the Arguments or FactoryMethod directives to construct this type.", error);
+
+    /// <summary>Creates the native constructor invocation error.</summary>
+    /// <param name="type">The requested schema type.</param>
+    /// <param name="error">The constructor invocation failure.</param>
+    /// <returns>The wrapped writer error.</returns>
+    private XamlObjectWriterException ConstructorInvocationError(XamlType type, Exception error) =>
+        WriterError($"The invocation of the constructor on type '{type.UnderlyingType}' that matches the specified binding constraints threw an exception.", error);
 
     /// <summary>Converts only positional value nodes using the schema-selected parameter types.</summary>
     /// <param name="frame">The markup extension whose positional member is completing.</param>
