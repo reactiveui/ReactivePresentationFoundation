@@ -37,7 +37,6 @@
     "deferrable-content-dictionary-integration",
     "xaml-getobject-declared-type",
     "xaml-getobject-failed-completion",
-    "wb-splash-screen-parity",
     "textblock-content-host-parity",
     "textblock-inline-formatting",
     "queue-history-scan-optimization"
@@ -118,6 +117,15 @@
           "tests/RPF.WindowsBase.Tests/PackageSignatureParity"
         ],
         "tokenHash": "17ED5F8B85554C4A3E512A6F726E63C20E0BF9C5BC8788E2224C82974CEA697D"
+      },
+      "wb-splash-screen-parity": {
+        "owner": "claude-sonnet-splash-a157849edf8d4b4ca143c37a28bd4730",
+        "expiresUtc": "2026-10-31T03:03:08.7888081\u002B00:00",
+        "scopes": [
+          "src/RPF.WindowsBase/SplashScreen",
+          "tests/RPF.WindowsBase.Tests/SplashScreenParity"
+        ],
+        "tokenHash": "AA2EE49D721D7528A8EEE28A1B6463A20BC0B107677EE9D09FC5F7A644B9AC97"
       }
     },
     "completed": {
@@ -6524,6 +6532,13 @@
         "command": "claim",
         "baseCommit": "e674156b6b293a361ef0aa9b3bbdc20a31a643c9",
         "validUntilUtc": "2026-10-31T03:02:54.0376391\u002B00:00"
+      },
+      "5f0bafade5ad4738978510bb2e746b91": {
+        "id": "wb-splash-screen-parity",
+        "owner": "claude-sonnet-splash-a157849edf8d4b4ca143c37a28bd4730",
+        "command": "claim",
+        "baseCommit": "21ddcf195f6b489ec8a7a09458a8b93c865ee0ba",
+        "validUntilUtc": "2026-10-31T03:03:08.7888081\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -10196,7 +10211,7 @@
     {
       "id": "wb-splash-screen-parity",
       "priority": 2,
-      "status": "ready",
+      "status": "in-progress",
       "title": "Add WPF SplashScreen",
       "source": "WPF exposes System.Windows.SplashScreen (resource image, Show with autoClose and topmost, Close with fade); the API inventory shows it does not exist in RPF.",
       "dependsOn": [],
@@ -10209,7 +10224,14 @@
         "Add focused TUnit tests for API shape against the WPF reference metadata, validation, lifecycle and error cases; run Windows and Linux on net10.0 and net11.0."
       ],
       "nextActions": "Claim before editing; read dotnet/wpf SplashScreen.cs and the RPF platform windowing abstractions to choose the presentation hook.",
-      "claim": null
+      "claim": {
+        "owner": "claude-sonnet-splash-a157849edf8d4b4ca143c37a28bd4730",
+        "expiresUtc": "2026-10-31T03:03:08.7888081\u002B00:00",
+        "scopes": [
+          "src/RPF.WindowsBase/SplashScreen",
+          "tests/RPF.WindowsBase.Tests/SplashScreenParity"
+        ]
+      }
     }
   ]
 }
