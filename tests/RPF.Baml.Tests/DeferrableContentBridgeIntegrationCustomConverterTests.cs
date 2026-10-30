@@ -12,7 +12,7 @@ using DeferredFixture;
 
 namespace RPF.Baml.Tests;
 
-/// <summary>Checks deferred SDK properties carrying nonnegative converter identifiers.</summary>
+/// <summary>Checks deferred SDK properties carrying raw-string and unsupported converter identifiers.</summary>
 /// <remarks>The original SDK bytes are authenticated before documented fixture identity and protocol mutations.</remarks>
 [NotInParallel]
 public sealed class DeferrableContentBridgeIntegrationCustomConverterTests
@@ -33,7 +33,7 @@ public sealed class DeferrableContentBridgeIntegrationCustomConverterTests
     private const int LookupCount = 2;
 
     /// <summary>Passes the original string to the writer and converts only when the resource is requested.</summary>
-    /// <param name="converterId">The original or synthetic nonnegative converter ID.</param>
+    /// <param name="converterId">The original or synthetic converter ID.</param>
     /// <param name="nonshared">Whether synthetic key flags disable resource caching.</param>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
@@ -41,7 +41,11 @@ public sealed class DeferrableContentBridgeIntegrationCustomConverterTests
     [Arguments(0, false)]
     [Arguments(32_767, false)]
     [Arguments(1, true)]
-    public async Task NonnegativeConverterIdLeavesConversionToLazyWriterAsync(int converterId, bool nonshared)
+    [Arguments(-1, false)]
+    [Arguments(-2, false)]
+    [Arguments(-32_768, false)]
+    [Arguments(-615, false)]
+    public async Task RawStringConverterIdLeavesConversionToLazyWriterAsync(int converterId, bool nonshared)
     {
         var state = new DeferrableContentBridgeIntegrationCustomConverterState();
         var previous = DeferrableContentBridgeIntegrationCustomConverterState.Current;
@@ -78,6 +82,72 @@ public sealed class DeferrableContentBridgeIntegrationCustomConverterTests
             }
 
             await CheckContext(state, second);
+        }
+        finally
+        {
+            DeferrableContentBridgeIntegrationCustomConverterState.Current = previous;
+        }
+    }
+
+    /// <summary>Passes the SDK string directly to an object member for the StringConverter identifier.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task StringConverterIdDoesNotReplaceObjectMemberMetadataAsync()
+    {
+        const int stringConverterId = -615;
+        var state = new DeferrableContentBridgeIntegrationCustomConverterState();
+        var previous = DeferrableContentBridgeIntegrationCustomConverterState.Current;
+        DeferrableContentBridgeIntegrationCustomConverterState.Current = state;
+        try
+        {
+            var dictionary = new DictionaryRoot();
+            var factory = new RecordingFactory();
+            var bytes = GetFixtureForType(stringConverterId, false, typeof(DeferrableContentBridgeIntegrationCustomConverterObjectProbe));
+            await using (var stream = new MemoryStream(bytes, false))
+            {
+                Load(dictionary, stream, factory);
+            }
+
+            await Assert.That(factory.Writers).IsEqualTo(0);
+            await Assert.That(state.ProbeConstructions).IsEqualTo(0);
+            await Assert.That(state.SetterCalls).IsEqualTo(0);
+            var value = (DeferrableContentBridgeIntegrationCustomConverterObjectProbe)dictionary[ResourceKey]!;
+            await Assert.That(value.Value).IsEqualTo(InputText);
+            await Assert.That(factory.Values.Count).IsEqualTo(1);
+            await Assert.That(ReferenceEquals(value.Value, factory.Values[0])).IsTrue();
+            await Assert.That(state.ProbeConstructions).IsEqualTo(1);
+            await Assert.That(state.SetterCalls).IsEqualTo(1);
+            await Assert.That(state.Conversions).IsEqualTo(0);
+        }
+        finally
+        {
+            DeferrableContentBridgeIntegrationCustomConverterState.Current = previous;
+        }
+    }
+
+    /// <summary>Leaves selected negative converter identifiers outside the bounded replay cohort.</summary>
+    /// <param name="converterId">The synthetic converter ID excluded from this cohort.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments(-315)]
+    [Arguments(-757)]
+    [Arguments(-195)]
+    public async Task ExcludedNegativeConverterFallsBackBeforeConstructionAsync(int converterId)
+    {
+        var state = new DeferrableContentBridgeIntegrationCustomConverterState();
+        var previous = DeferrableContentBridgeIntegrationCustomConverterState.Current;
+        DeferrableContentBridgeIntegrationCustomConverterState.Current = state;
+        try
+        {
+            var factory = new RecordingFactory();
+            await using var stream = new MemoryStream(GetFixture(converterId, false), false);
+            var error = await Assert.That(() => Load(new DictionaryRoot(), stream, factory)).Throws<TargetInvocationException>();
+            await Assert.That(error!.InnerException).IsTypeOf<NotSupportedException>();
+            await Assert.That(factory.Writers).IsEqualTo(0);
+            await Assert.That(state.ProbeConstructions).IsEqualTo(0);
+            await Assert.That(state.ConverterConstructions).IsEqualTo(0);
+            await Assert.That(state.Conversions).IsEqualTo(0);
+            await Assert.That(state.SetterCalls).IsEqualTo(0);
         }
         finally
         {
@@ -160,10 +230,18 @@ public sealed class DeferrableContentBridgeIntegrationCustomConverterTests
     }
 
     /// <summary>Authenticates and relocates the SDK fixture, then applies optional synthetic protocol fields.</summary>
-    /// <param name="converterId">The nonnegative serialized converter ID.</param>
+    /// <param name="converterId">The serialized converter ID.</param>
     /// <param name="nonshared">Whether to make the deferred resource unshared.</param>
     /// <returns>The independent test document.</returns>
-    private static byte[] GetFixture(int converterId, bool nonshared)
+    private static byte[] GetFixture(int converterId, bool nonshared) =>
+        GetFixtureForType(converterId, nonshared, typeof(DeferrableContentBridgeIntegrationCustomConverterProbe));
+
+    /// <summary>Authenticates and relocates the SDK fixture to the requested observing type.</summary>
+    /// <param name="converterId">The serialized converter ID.</param>
+    /// <param name="nonshared">Whether to make the deferred resource unshared.</param>
+    /// <param name="ownerType">The local destination fixture type.</param>
+    /// <returns>The independent test document.</returns>
+    private static byte[] GetFixtureForType(int converterId, bool nonshared, Type ownerType)
     {
         var bytes = Convert.FromBase64String(Fixture);
         if (!CryptographicOperations.FixedTimeEquals(SHA256.HashData(bytes), Convert.FromHexString(FixtureHash)))
@@ -171,7 +249,7 @@ public sealed class DeferrableContentBridgeIntegrationCustomConverterTests
             throw new InvalidDataException("The authenticated SDK converter fixture changed.");
         }
 
-        var relocated = RelocateMetadata(bytes);
+        var relocated = RelocateMetadata(bytes, ownerType);
         var property = UniqueOffset(relocated, Convert.FromHexString("241900001361757468656E746963617465642D76616C7565"));
         const int textOffset = 5;
         var idOffset = property + textOffset + Encoding.UTF8.GetByteCount(InputText);
@@ -188,8 +266,9 @@ public sealed class DeferrableContentBridgeIntegrationCustomConverterTests
 
     /// <summary>Relocates the SDK owner type and its assembly to the observing test fixture.</summary>
     /// <param name="bytes">The authenticated SDK output.</param>
+    /// <param name="ownerType">The observing destination type.</param>
     /// <returns>The fixture with its assembly, owner type and converter type records relocated.</returns>
-    private static byte[] RelocateMetadata(byte[] bytes)
+    private static byte[] RelocateMetadata(byte[] bytes, Type ownerType)
     {
         var assembly = UniqueOffset(bytes, Convert.FromHexString("1C4000003C54797065732C"));
         var identity = Encoding.UTF8.GetBytes(typeof(DictionaryRoot).Assembly.FullName!);
@@ -197,7 +276,7 @@ public sealed class DeferrableContentBridgeIntegrationCustomConverterTests
         const int assemblyOverhead = 5;
         var relocated = ReplaceRecord(bytes, assembly, originalAssemblyLength, assemblyOverhead, identity);
         var type = UniqueOffset(relocated, Convert.FromHexString("1D24000000001E4465666572726564466978747572652E"));
-        var name = Encoding.UTF8.GetBytes(typeof(DeferrableContentBridgeIntegrationCustomConverterProbe).FullName!);
+        var name = Encoding.UTF8.GetBytes(ownerType.FullName!);
         const int originalTypeLength = 37;
         const int typeOverhead = 7;
         relocated = ReplaceRecord(relocated, type, originalTypeLength, typeOverhead, name);

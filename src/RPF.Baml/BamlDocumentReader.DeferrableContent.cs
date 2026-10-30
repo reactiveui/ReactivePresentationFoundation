@@ -28,8 +28,318 @@ internal sealed partial class BamlDocumentReader
     /// <summary>The native sentinel for an absent delayed connection.</summary>
     private const int NoDelayedConnectionId = -1;
 
+    /// <summary>The WPF XmlLanguageConverter protocol identifier.</summary>
+    private const short XmlLanguageConverterId = -757;
+
+    /// <summary>The WPF VectorConverter protocol identifier.</summary>
+    private const short VectorConverterId = -723;
+
+    /// <summary>The WPF VectorCollectionConverter protocol identifier.</summary>
+    private const short VectorCollectionConverterId = -722;
+
+    /// <summary>The WPF Vector3DConverter protocol identifier.</summary>
+    private const short Vector3DConverterId = -715;
+
+    /// <summary>The WPF Vector3DCollectionConverter protocol identifier.</summary>
+    private const short Vector3DCollectionConverterId = -714;
+
+    /// <summary>The WPF UriTypeConverter protocol identifier.</summary>
+    private const short UriTypeConverterId = -705;
+
+    /// <summary>The WPF UShortIListConverter protocol identifier.</summary>
+    private const short UShortIListConverterId = -701;
+
+    /// <summary>The WPF UInt64Converter protocol identifier.</summary>
+    private const short UInt64ConverterId = -700;
+
+    /// <summary>The WPF UInt32Converter protocol identifier.</summary>
+    private const short UInt32ConverterId = -698;
+
+    /// <summary>The WPF UInt16Converter protocol identifier.</summary>
+    private const short UInt16ConverterId = -696;
+
+    /// <summary>The WPF TypeTypeConverter protocol identifier.</summary>
+    private const short TypeTypeConverterId = -692;
+
+    /// <summary>The WPF TransformConverter protocol identifier.</summary>
+    private const short TransformConverterId = -681;
+
+    /// <summary>The WPF TimeSpanConverter protocol identifier.</summary>
+    private const short TimeSpanConverterId = -664;
+
+    /// <summary>The WPF ThicknessConverter protocol identifier.</summary>
+    private const short ThicknessConverterId = -655;
+
+    /// <summary>The WPF TextDecorationCollectionConverter protocol identifier.</summary>
+    private const short TextDecorationCollectionConverterId = -645;
+
+    /// <summary>The WPF TemplateKeyConverter protocol identifier.</summary>
+    private const short TemplateKeyConverterId = -637;
+
+    /// <summary>The WPF TemplateBindingExtensionConverter protocol identifier.</summary>
+    private const short TemplateBindingExtensionConverterId = -635;
+
+    /// <summary>The WPF TemplateBindingExpressionConverter protocol identifier.</summary>
+    private const short TemplateBindingExpressionConverterId = -633;
+
+    /// <summary>The WPF StrokeCollectionConverter protocol identifier.</summary>
+    private const short StrokeCollectionConverterId = -619;
+
+    /// <summary>The WPF SizeConverter protocol identifier.</summary>
+    private const short SizeConverterId = -572;
+
+    /// <summary>The WPF Size3DConverter protocol identifier.</summary>
+    private const short Size3DConverterId = -568;
+
+    /// <summary>The WPF SingleConverter protocol identifier.</summary>
+    private const short SingleConverterId = -563;
+
+    /// <summary>The WPF SByteConverter protocol identifier.</summary>
+    private const short SByteConverterId = -545;
+
+    /// <summary>The WPF RoutedEventConverter protocol identifier.</summary>
+    private const short RoutedEventConverterId = -538;
+
+    /// <summary>The WPF RepeatBehaviorConverter protocol identifier.</summary>
+    private const short RepeatBehaviorConverterId = -521;
+
+    /// <summary>The WPF RectConverter protocol identifier.</summary>
+    private const short RectConverterId = -511;
+
+    /// <summary>The WPF Rect3DConverter protocol identifier.</summary>
+    private const short Rect3DConverterId = -507;
+
+    /// <summary>The WPF QuaternionConverter protocol identifier.</summary>
+    private const short QuaternionConverterId = -498;
+
+    /// <summary>The WPF PropertyPathConverter protocol identifier.</summary>
+    private const short PropertyPathConverterId = -492;
+
+    /// <summary>The WPF PointIListConverter protocol identifier.</summary>
+    private const short PointIListConverterId = -475;
+
+    /// <summary>The WPF PointConverter protocol identifier.</summary>
+    private const short PointConverterId = -474;
+
+    /// <summary>The WPF PointCollectionConverter protocol identifier.</summary>
+    private const short PointCollectionConverterId = -473;
+
+    /// <summary>The WPF Point4DConverter protocol identifier.</summary>
+    private const short Point4DConverterId = -467;
+
+    /// <summary>The WPF Point3DConverter protocol identifier.</summary>
+    private const short Point3DConverterId = -463;
+
+    /// <summary>The WPF Point3DCollectionConverter protocol identifier.</summary>
+    private const short Point3DCollectionConverterId = -462;
+
+    /// <summary>The WPF PixelFormatConverter protocol identifier.</summary>
+    private const short PixelFormatConverterId = -453;
+
+    /// <summary>The WPF PathFigureCollectionConverter protocol identifier.</summary>
+    private const short PathFigureCollectionConverterId = -445;
+
+    /// <summary>The WPF NullableBoolConverter protocol identifier.</summary>
+    private const short NullableBoolConverterId = -423;
+
+    /// <summary>The WPF MouseGestureConverter protocol identifier.</summary>
+    private const short MouseGestureConverterId = -415;
+
+    /// <summary>The WPF MouseActionConverter protocol identifier.</summary>
+    private const short MouseActionConverterId = -411;
+
+    /// <summary>The WPF ModifierKeysConverter protocol identifier.</summary>
+    private const short ModifierKeysConverterId = -410;
+
+    /// <summary>The WPF MatrixConverter protocol identifier.</summary>
+    private const short MatrixConverterId = -392;
+
+    /// <summary>The WPF Matrix3DConverter protocol identifier.</summary>
+    private const short Matrix3DConverterId = -387;
+
+    /// <summary>The WPF LengthConverter protocol identifier.</summary>
+    private const short LengthConverterId = -348;
+
+    /// <summary>The WPF KeyTimeConverter protocol identifier.</summary>
+    private const short KeyTimeConverterId = -344;
+
+    /// <summary>The WPF KeySplineConverter protocol identifier.</summary>
+    private const short KeySplineConverterId = -342;
+
+    /// <summary>The WPF KeyGestureConverter protocol identifier.</summary>
+    private const short KeyGestureConverterId = -340;
+
+    /// <summary>The WPF KeyConverter protocol identifier.</summary>
+    private const short KeyConverterId = -338;
+
+    /// <summary>The WPF Int64Converter protocol identifier.</summary>
+    private const short Int64ConverterId = -324;
+
+    /// <summary>The WPF Int32RectConverter protocol identifier.</summary>
+    private const short Int32RectConverterId = -319;
+
+    /// <summary>The WPF Int32Converter protocol identifier.</summary>
+    private const short Int32ConverterId = -315;
+
+    /// <summary>The WPF Int32CollectionConverter protocol identifier.</summary>
+    private const short Int32CollectionConverterId = -314;
+
+    /// <summary>The WPF Int16Converter protocol identifier.</summary>
+    private const short Int16ConverterId = -306;
+
+    /// <summary>The WPF InputScopeNameConverter protocol identifier.</summary>
+    private const short InputScopeNameConverterId = -301;
+
+    /// <summary>The WPF InputScopeConverter protocol identifier.</summary>
+    private const short InputScopeConverterId = -299;
+
+    /// <summary>The WPF ImageSourceConverter protocol identifier.</summary>
+    private const short ImageSourceConverterId = -286;
+
+    /// <summary>The WPF GuidConverter protocol identifier.</summary>
+    private const short GuidConverterId = -267;
+
+    /// <summary>The WPF GridLengthConverter protocol identifier.</summary>
+    private const short GridLengthConverterId = -256;
+
+    /// <summary>The WPF GeometryConverter protocol identifier.</summary>
+    private const short GeometryConverterId = -240;
+
+    /// <summary>The WPF FontWeightConverter protocol identifier.</summary>
+    private const short FontWeightConverterId = -222;
+
+    /// <summary>The WPF FontStyleConverter protocol identifier.</summary>
+    private const short FontStyleConverterId = -220;
+
+    /// <summary>The WPF FontStretchConverter protocol identifier.</summary>
+    private const short FontStretchConverterId = -218;
+
+    /// <summary>The WPF FontSizeConverter protocol identifier.</summary>
+    private const short FontSizeConverterId = -216;
+
+    /// <summary>The WPF FontFamilyConverter protocol identifier.</summary>
+    private const short FontFamilyConverterId = -215;
+
+    /// <summary>The WPF FigureLengthConverter protocol identifier.</summary>
+    private const short FigureLengthConverterId = -204;
+
+    /// <summary>The WPF ExpressionConverter protocol identifier.</summary>
+    private const short ExpressionConverterId = -201;
+
+    /// <summary>The WPF EnumConverter protocol identifier.</summary>
+    private const short EnumConverterId = -195;
+
+    /// <summary>The WPF DynamicResourceExtensionConverter protocol identifier.</summary>
+    private const short DynamicResourceExtensionConverterId = -190;
+
+    /// <summary>The WPF DurationConverter protocol identifier.</summary>
+    private const short DurationConverterId = -188;
+
+    /// <summary>The WPF DoubleIListConverter protocol identifier.</summary>
+    private const short DoubleIListConverterId = -176;
+
+    /// <summary>The WPF DoubleConverter protocol identifier.</summary>
+    private const short DoubleConverterId = -175;
+
+    /// <summary>The WPF DoubleCollectionConverter protocol identifier.</summary>
+    private const short DoubleCollectionConverterId = -174;
+
+    /// <summary>The WPF DialogResultConverter protocol identifier.</summary>
+    private const short DialogResultConverterId = -138;
+
+    /// <summary>The WPF DependencyPropertyConverter protocol identifier.</summary>
+    private const short DependencyPropertyConverterId = -137;
+
+    /// <summary>The WPF DecimalConverter protocol identifier.</summary>
+    private const short DecimalConverterId = -130;
+
+    /// <summary>The WPF DateTimeConverter2 protocol identifier.</summary>
+    private const short DateTimeConverter2Id = -125;
+
+    /// <summary>The WPF DateTimeConverter protocol identifier.</summary>
+    private const short DateTimeConverterId = -124;
+
+    /// <summary>The WPF CursorConverter protocol identifier.</summary>
+    private const short CursorConverterId = -117;
+
+    /// <summary>The WPF CultureInfoIetfLanguageTagConverter protocol identifier.</summary>
+    private const short CultureInfoIetfLanguageTagConverterId = -115;
+
+    /// <summary>The WPF CultureInfoConverter protocol identifier.</summary>
+    private const short CultureInfoConverterId = -114;
+
+    /// <summary>The WPF CornerRadiusConverter protocol identifier.</summary>
+    private const short CornerRadiusConverterId = -111;
+
+    /// <summary>The WPF ComponentResourceKeyConverter protocol identifier.</summary>
+    private const short ComponentResourceKeyConverterId = -96;
+
+    /// <summary>The WPF CommandConverter protocol identifier.</summary>
+    private const short CommandConverterId = -94;
+
+    /// <summary>The WPF ColorConverter protocol identifier.</summary>
+    private const short ColorConverterId = -87;
+
+    /// <summary>The WPF CharIListConverter protocol identifier.</summary>
+    private const short CharIListConverterId = -71;
+
+    /// <summary>The WPF CharConverter protocol identifier.</summary>
+    private const short CharConverterId = -70;
+
+    /// <summary>The WPF ByteConverter protocol identifier.</summary>
+    private const short ByteConverterId = -61;
+
+    /// <summary>The WPF BrushConverter protocol identifier.</summary>
+    private const short BrushConverterId = -53;
+
+    /// <summary>The WPF BooleanConverter protocol identifier.</summary>
+    private const short BooleanConverterId = -46;
+
+    /// <summary>The WPF BoolIListConverter protocol identifier.</summary>
+    private const short BoolIListConverterId = -42;
+
     /// <summary>Gets or sets the actual writer factory supplied by an enclosing compiled reader.</summary>
     internal IXamlObjectWriterFactory? DeferredObjectWriterFactory { private get; set; }
+
+    /// <summary>Gets the sorted WPF converter IDs whose node replay is outside the raw-string cohort.</summary>
+    /// <remarks>
+    /// The pinned WPF CreateKnownTypeConverter switch supplies these protocol IDs except StringConverter (-615),
+    /// which WPF emits as a raw string. EnumConverter (-195) also needs separate handling.
+    /// The static data does not load or construct converter types.
+    /// </remarks>
+    private static ReadOnlySpan<short> WrappedCompiledConverterIds =>
+    [
+        XmlLanguageConverterId, VectorConverterId, VectorCollectionConverterId,
+        Vector3DConverterId, Vector3DCollectionConverterId, UriTypeConverterId,
+        UShortIListConverterId, UInt64ConverterId, UInt32ConverterId,
+        UInt16ConverterId, TypeTypeConverterId, TransformConverterId,
+        TimeSpanConverterId, ThicknessConverterId, TextDecorationCollectionConverterId,
+        TemplateKeyConverterId, TemplateBindingExtensionConverterId, TemplateBindingExpressionConverterId,
+        StrokeCollectionConverterId, SizeConverterId, Size3DConverterId,
+        SingleConverterId, SByteConverterId, RoutedEventConverterId,
+        RepeatBehaviorConverterId, RectConverterId, Rect3DConverterId,
+        QuaternionConverterId, PropertyPathConverterId, PointIListConverterId,
+        PointConverterId, PointCollectionConverterId, Point4DConverterId,
+        Point3DConverterId, Point3DCollectionConverterId, PixelFormatConverterId,
+        PathFigureCollectionConverterId, NullableBoolConverterId, MouseGestureConverterId,
+        MouseActionConverterId, ModifierKeysConverterId, MatrixConverterId,
+        Matrix3DConverterId, LengthConverterId, KeyTimeConverterId,
+        KeySplineConverterId, KeyGestureConverterId, KeyConverterId,
+        Int64ConverterId, Int32RectConverterId, Int32ConverterId,
+        Int32CollectionConverterId, Int16ConverterId, InputScopeNameConverterId,
+        InputScopeConverterId, ImageSourceConverterId, GuidConverterId,
+        GridLengthConverterId, GeometryConverterId, FontWeightConverterId,
+        FontStyleConverterId, FontStretchConverterId, FontSizeConverterId,
+        FontFamilyConverterId, FigureLengthConverterId, ExpressionConverterId,
+        EnumConverterId, DynamicResourceExtensionConverterId, DurationConverterId,
+        DoubleIListConverterId, DoubleConverterId, DoubleCollectionConverterId,
+        DialogResultConverterId, DependencyPropertyConverterId, DecimalConverterId,
+        DateTimeConverter2Id, DateTimeConverterId, CursorConverterId,
+        CultureInfoIetfLanguageTagConverterId, CultureInfoConverterId, CornerRadiusConverterId,
+        ComponentResourceKeyConverterId, CommandConverterId, ColorConverterId,
+        CharIListConverterId, CharConverterId, ByteConverterId,
+        BrushConverterId, BooleanConverterId, BoolIListConverterId,
+    ];
 
     /// <summary>Preserves the component identity for the built-in compiled writer factory.</summary>
     /// <param name="writer">The independently constructed resource writer.</param>
@@ -66,14 +376,10 @@ internal sealed partial class BamlDocumentReader
         writer.WriteEndMember();
     }
 
-    /// <summary>Checks the one explicit converter whose node replay has identical scalar semantics.</summary>
+    /// <summary>Checks whether the converter record supports bounded raw-string replay.</summary>
     /// <param name="converterId">The serialized converter identifier.</param>
-    /// <param name="member">The actual schema member.</param>
-    /// <returns>Whether both protocol and member metadata select the canonical string converter.</returns>
-    private static bool IsCanonicalStringConverter(short converterId, XamlMember member) =>
-        converterId < 0 && -converterId < BamlKnownTypes.GetCount() &&
-        BamlKnownTypes.GetName(-converterId) == nameof(StringConverter) &&
-        member.Type.UnderlyingType == typeof(string) && member.TypeConverter?.ConverterType == typeof(StringConverter);
+    /// <returns>Whether the original string can be replayed.</returns>
+    private static bool IsRawCompiledConverter(short converterId) => WrappedCompiledConverterIds.BinarySearch(converterId) < 0;
 
     /// <summary>Identifies explicit member records encountered while implicit Items is open.</summary>
     /// <param name="record">The serialized record identifier.</param>
@@ -658,8 +964,8 @@ internal sealed partial class BamlDocumentReader
         {
             var converterId = _reader.ReadInt16();
 
-            // WPF emits the original string for nonnegative converter IDs and lets the writer convert it.
-            if (converterId < 0 && !IsCanonicalStringConverter(converterId, member))
+            // WPF emits a raw string when the ID selects no converter, and for StringConverter.
+            if (!IsRawCompiledConverter(converterId))
             {
                 return false;
             }
