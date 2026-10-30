@@ -13,6 +13,8 @@ namespace RPF.Baml;
 /// Key element nodes, implicit content, static resource records and ambient ancestry remain on the existing
 /// compiler path. Node buffering retains input-independent bytes while the dictionary retains
 /// the original bounded stream until its counted shared inflations complete.
+/// Each fragment starts with independent zero line coordinates; WPF can retain coordinates
+/// across reads from the same deferred-content reader.
 /// </remarks>
 internal sealed partial class BamlDocumentReader
 {
@@ -301,10 +303,51 @@ internal sealed partial class BamlDocumentReader
         BamlRecordType.PropertyStringReference => ReadCompiledStringReference(scope),
         BamlRecordType.PropertyTypeReference => ReadCompiledTypeReference(scope),
         BamlRecordType.ConnectionId => ReadCompiledConnection(scope),
-        BamlRecordType.LineNumberAndPosition => Skip(sizeof(long)),
-        BamlRecordType.LinePosition => Skip(sizeof(int)),
+        BamlRecordType.LineNumberAndPosition or BamlRecordType.LinePosition => ReadCompiledLineInfo(record, scope),
         _ => false,
     };
+
+    /// <summary>Records a compiled line update without constructing its resource.</summary>
+    /// <param name="record">The line record to consume.</param>
+    /// <param name="scope">The independent node translation state.</param>
+    /// <returns>Whether the record was handled.</returns>
+    private bool ReadCompiledLineInfo(BamlRecordType record, CompiledNodeScope scope)
+    {
+        var hasLineNumber = record == BamlRecordType.LineNumberAndPosition;
+        var size = hasLineNumber ? sizeof(long) : sizeof(int);
+        if (_reader.BaseStream.Length - _reader.BaseStream.Position < size)
+        {
+            throw new EndOfStreamException("Truncated BAML record.");
+        }
+
+        if (hasLineNumber)
+        {
+            scope.LineNumber = _reader.ReadInt32();
+        }
+
+        scope.LinePosition = _reader.ReadInt32();
+        ((IXamlLineInfoConsumer)scope.Writer).SetLineInfo(scope.LineNumber, scope.LinePosition);
+        return true;
+    }
+
+    /// <summary>Consumes line records that WPF processes before an element start node.</summary>
+    /// <param name="scope">The independent node translation state.</param>
+    private void ReadCompiledElementLineInfo(CompiledNodeScope scope)
+    {
+        var stream = _reader.BaseStream;
+        while (stream.Position < stream.Length)
+        {
+            var offset = stream.Position;
+            var record = (BamlRecordType)_reader.ReadByte();
+            if (record is not (BamlRecordType.LineNumberAndPosition or BamlRecordType.LinePosition))
+            {
+                stream.Position = offset;
+                return;
+            }
+
+            _ = ReadCompiledLineInfo(record, scope);
+        }
+    }
 
     /// <summary>Begins an explicitly assigned compiled object without invoking its constructor.</summary>
     /// <param name="scope">The independent node translation state.</param>
@@ -330,6 +373,7 @@ internal sealed partial class BamlDocumentReader
         var xamlType = scope.Schema.GetXamlType(type);
         WriteCompiledListPreamble(scope);
         scope.Frames.Push(new(xamlType));
+        ReadCompiledElementLineInfo(scope);
         if (retrieved)
         {
             scope.Writer.WriteGetObject();
@@ -536,6 +580,12 @@ internal sealed partial class BamlDocumentReader
 
         /// <summary>Gets the open object frames, bounded by the serialized fragment.</summary>
         internal Stack<CompiledObjectFrame> Frames { get; } = new();
+
+        /// <summary>Gets or sets the most recently observed source line.</summary>
+        internal int LineNumber { get; set; }
+
+        /// <summary>Gets or sets the most recently observed source position.</summary>
+        internal int LinePosition { get; set; }
 
         /// <summary>Gets the current object frame.</summary>
         internal CompiledObjectFrame? Current => Frames.Count == 0 ? null : Frames.Peek();

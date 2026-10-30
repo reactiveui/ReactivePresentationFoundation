@@ -12,6 +12,25 @@ public sealed class WritableListNode
     /// <summary>Gets or sets the constructor count.</summary>
     public static int Constructions { get; set; }
 
+    /// <summary>Gets or sets whether the compiled label setter throws.</summary>
+    public static bool ThrowLabelSetter { get; set; }
+
+    /// <summary>Gets or sets the number of label setter entries.</summary>
+    public static int LabelSetterCalls { get; set; }
+
     /// <summary>Gets or sets the compiled scalar label.</summary>
-    public string? Label { get; set; }
+    public string? Label
+    {
+        get;
+        set
+        {
+            LabelSetterCalls++;
+            if (ThrowLabelSetter)
+            {
+                throw new InvalidOperationException("compiled label setter failure");
+            }
+
+            field = value;
+        }
+    }
 }
