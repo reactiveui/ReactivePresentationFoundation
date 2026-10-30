@@ -146,9 +146,9 @@ internal sealed partial class BamlDocumentReader
         return false;
     }
 
-    /// <summary>Checks the finite set of generic list declarations with ordinary add semantics.</summary>
+    /// <summary>Checks the supported generic list and collection declarations.</summary>
     /// <param name="member">The exact owner-qualified property.</param>
-    /// <returns>Whether metadata identifies a readable generic list.</returns>
+    /// <returns>Whether metadata identifies a readable List, IList, or ICollection generic declaration.</returns>
     private static bool IsCompiledListMember(XamlMember member)
     {
         if (member.IsWriteOnly || !member.Type.IsCollection || member.Type.IsDictionary)
@@ -163,7 +163,7 @@ internal sealed partial class BamlDocumentReader
         }
 
         var definition = type.GetGenericTypeDefinition();
-        return definition == typeof(List<>) || definition == typeof(IList<>);
+        return definition == typeof(List<>) || definition == typeof(IList<>) || definition == typeof(ICollection<>);
     }
 
     /// <summary>Closes the implicit list scope and its explicit property.</summary>
