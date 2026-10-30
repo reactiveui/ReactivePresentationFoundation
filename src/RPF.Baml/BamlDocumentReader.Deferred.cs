@@ -145,7 +145,7 @@ internal sealed partial class BamlDocumentReader
 
             if (record == BamlRecordType.KeyElementStart && keySchema is not null && keyLineState is not null)
             {
-                keys.Add(ReadCompiledStaticKey(blockEnd, keySchema, keyLineState));
+                keys.Add(ReadCompiledComplexKey(blockEnd, keySchema, keyLineState));
                 continue;
             }
 
@@ -160,12 +160,12 @@ internal sealed partial class BamlDocumentReader
         return keys;
     }
 
-    /// <summary>Reads the supported positional x:Static key as inert XAML nodes.</summary>
+    /// <summary>Reads a supported complex key as inert XAML nodes.</summary>
     /// <param name="blockEnd">The exclusive end of the deferred block.</param>
     /// <param name="schema">The document schema for the node list.</param>
     /// <param name="lineState">The reader line state updated by actual key records.</param>
     /// <returns>The key marker with its value location and sharing policy.</returns>
-    private DeferredKey ReadCompiledStaticKey(long blockEnd, XamlSchemaContext schema, CompiledLineState lineState)
+    private DeferredKey ReadCompiledComplexKey(long blockEnd, XamlSchemaContext schema, CompiledLineState lineState)
     {
         const short staticExtensionTypeId = -602;
         const int headerSize = sizeof(short) + sizeof(byte) + sizeof(int) + sizeof(bool) + sizeof(bool);
@@ -179,11 +179,29 @@ internal sealed partial class BamlDocumentReader
         var position = _reader.ReadInt32();
         var shared = _reader.ReadBoolean();
         var sharedSet = _reader.ReadBoolean();
-        if (typeId != staticExtensionTypeId || flags != 0)
+        const short componentResourceKeyTypeId = -95;
+        if (flags == 0 && typeId == componentResourceKeyTypeId)
         {
-            throw new NotSupportedException("The compiled complex key is outside the supported x:Static cohort.");
+            return ReadCompiledComponentKey(blockEnd, schema, lineState, position, !sharedSet || shared);
         }
 
+        if (typeId != staticExtensionTypeId || flags != 0)
+        {
+            throw new NotSupportedException("The compiled complex key is outside the supported cohort.");
+        }
+
+        return ReadCompiledStaticKey(blockEnd, schema, lineState, position, !sharedSet || shared);
+    }
+
+    /// <summary>Reads a positional x:Static key body as inert nodes.</summary>
+    /// <param name="blockEnd">The exclusive end of the deferred block.</param>
+    /// <param name="schema">The document schema for the node list.</param>
+    /// <param name="lineState">The reader's current line coordinates.</param>
+    /// <param name="position">The relative value position.</param>
+    /// <param name="shared">Whether the value is shared.</param>
+    /// <returns>The retained key marker and value location.</returns>
+    private DeferredKey ReadCompiledStaticKey(long blockEnd, XamlSchemaContext schema, CompiledLineState lineState, int position, bool shared)
+    {
         XamlNodeList nodes = new(schema);
         var writer = nodes.Writer;
         writer.WriteStartObject(schema.GetXamlType(typeof(StaticExtension)));
@@ -200,11 +218,130 @@ internal sealed partial class BamlDocumentReader
 
             if (ReadCompiledStaticKeyNode(record, offset, writer, ref stage))
             {
-                return new(CreateCompiledKey(null!, nodes), position, !sharedSet || shared);
+                return new(CreateCompiledKey(null!, nodes), position, shared);
             }
         }
 
         throw new InvalidDataException("A compiled complex key has no matching end record.");
+    }
+
+    /// <summary>Reads named ComponentResourceKey members into an inert key node list.</summary>
+    /// <param name="blockEnd">The exclusive end of the deferred block.</param>
+    /// <param name="schema">The document schema for the node list.</param>
+    /// <param name="lineState">The reader's current line coordinates.</param>
+    /// <param name="position">The relative value position.</param>
+    /// <param name="shared">Whether the value is shared.</param>
+    /// <returns>The retained key marker and value location.</returns>
+    private DeferredKey ReadCompiledComponentKey(long blockEnd, XamlSchemaContext schema, CompiledLineState lineState, int position, bool shared)
+    {
+        XamlNodeList nodes = new(schema);
+        var writer = nodes.Writer;
+        var keyType = schema.GetXamlType(typeof(ComponentResourceKey));
+        writer.WriteStartObject(keyType);
+        while (_reader.BaseStream.Position < blockEnd)
+        {
+            var offset = _reader.BaseStream.Position;
+            var record = (BamlRecordType)_reader.ReadByte();
+            if (record is BamlRecordType.LineNumberAndPosition or BamlRecordType.LinePosition)
+            {
+                ReadCompiledKeyLine(record, writer, lineState);
+                continue;
+            }
+
+            if (record == BamlRecordType.KeyElementEnd)
+            {
+                writer.WriteEndObject();
+                writer.Close();
+                return new(CreateCompiledKey(null!, nodes), position, shared);
+            }
+
+            ReadCompiledComponentKeyMember(record, offset, keyType, writer);
+        }
+
+        throw new InvalidDataException("A compiled complex key has no matching end record.");
+    }
+
+    /// <summary>Writes a supported named ComponentResourceKey member in serialized order.</summary>
+    /// <param name="record">The serialized member record.</param>
+    /// <param name="offset">The start position of the record.</param>
+    /// <param name="keyType">The exact ComponentResourceKey schema type.</param>
+    /// <param name="writer">The inert key node writer.</param>
+    private void ReadCompiledComponentKeyMember(BamlRecordType record, long offset, XamlType keyType, XamlWriter writer)
+    {
+        if (record == BamlRecordType.PropertyTypeReference)
+        {
+            var member = ReadCompiledComponentMember(keyType, _reader.ReadInt16(), nameof(ComponentResourceKey.TypeInTargetAssembly));
+            var typeId = _reader.ReadInt16();
+            WriteCompiledMember(writer, member, ResolveCompiledLocalKeyType(typeId));
+            return;
+        }
+
+        if (record == BamlRecordType.PropertyWithConverter)
+        {
+            ReadCompiledComponentResourceId(offset, keyType, writer);
+            return;
+        }
+
+        throw new NotSupportedException("The compiled component key is outside the supported named-member cohort.");
+    }
+
+    /// <summary>Resolves a component key type only when its serialized assembly is the actual local assembly.</summary>
+    /// <param name="typeId">The serialized type identifier.</param>
+    /// <returns>The exact type in the compiled component assembly.</returns>
+    private Type ResolveCompiledLocalKeyType(short typeId)
+    {
+        if (!_types.TryGetValue(typeId, out var name) || !_typeAssemblies.TryGetValue(typeId, out var assemblyId) ||
+            !_assemblies.TryGetValue(assemblyId, out var identity))
+        {
+            throw new NotSupportedException("The compiled component key requires a serialized local type.");
+        }
+
+        var localAssembly = _component.GetType().Assembly;
+        if (!string.Equals(identity, localAssembly.FullName, StringComparison.OrdinalIgnoreCase))
+        {
+            throw new NotSupportedException("The compiled component key type must belong to the local assembly.");
+        }
+
+        return localAssembly.GetType(name)
+            ?? throw new NotSupportedException("The compiled component key type is not available in the local assembly.");
+    }
+
+    /// <summary>Writes the string-converter form of ComponentResourceKey.ResourceId.</summary>
+    /// <param name="offset">The start position of the record.</param>
+    /// <param name="keyType">The exact ComponentResourceKey schema type.</param>
+    /// <param name="writer">The inert key node writer.</param>
+    private void ReadCompiledComponentResourceId(long offset, XamlType keyType, XamlWriter writer)
+    {
+        const short stringConverterTypeId = -615;
+        const BamlRecordType record = BamlRecordType.PropertyWithConverter;
+        var end = RecordEnd(record);
+        var member = ReadCompiledComponentMember(keyType, _reader.ReadInt16(), nameof(ComponentResourceKey.ResourceId));
+        var value = ReadString(end);
+        if (end - _reader.BaseStream.Position < sizeof(short))
+        {
+            throw new InvalidDataException("BAML component key converter exceeds its record boundary.");
+        }
+
+        if (_reader.ReadInt16() != stringConverterTypeId)
+        {
+            throw new NotSupportedException("The compiled component key resource identifier requires a string converter.");
+        }
+
+        FinishRecord(end, offset, record);
+        WriteCompiledMember(writer, member, value);
+    }
+
+    /// <summary>Resolves an exact supported ComponentResourceKey member.</summary>
+    /// <param name="keyType">The exact ComponentResourceKey schema type.</param>
+    /// <param name="attributeId">The serialized attribute identifier.</param>
+    /// <param name="name">The expected member name.</param>
+    /// <returns>The supported member.</returns>
+    private XamlMember ReadCompiledComponentMember(XamlType keyType, short attributeId, string name)
+    {
+        var member = ResolveCompiledMember(keyType, true, attributeId);
+        return member?.Name == name
+            ? member
+            : throw new NotSupportedException("The compiled component key member is outside the supported cohort.");
     }
 
     /// <summary>Writes one supported positional key record.</summary>
