@@ -12,6 +12,19 @@ public sealed class DeferrableContentBridgeIntegrationContentParent
     /// <summary>Gets or sets the constructor count.</summary>
     public static int Constructions { get; set; }
 
+    /// <summary>Gets the number of outer list getter calls.</summary>
+    public int ChildrenGetterCalls { get; private set; }
+
+    /// <summary>Gets the original outer list.</summary>
+    public List<DeferrableContentBridgeIntegrationContentItem> OriginalChildren { get; } = [];
+
     /// <summary>Gets the outer list.</summary>
-    public List<DeferrableContentBridgeIntegrationContentItem> Children { get; } = [];
+    public List<DeferrableContentBridgeIntegrationContentItem> Children
+    {
+        get
+        {
+            ChildrenGetterCalls++;
+            return OriginalChildren;
+        }
+    }
 }

@@ -19,8 +19,34 @@ public sealed class DeferrableContentBridgeIntegrationContentItem : ICollection<
     /// <summary>Gets or sets the constructor count.</summary>
     public static int Constructions { get; set; }
 
+    /// <summary>Gets the number of collection Add calls.</summary>
+    public int AddCalls { get; private set; }
+
+    /// <summary>Gets the number of content setter calls.</summary>
+    public int SelectedSetterCalls { get; private set; }
+
+    /// <summary>Gets the last content value passed to the setter.</summary>
+    public DeferrableContentBridgeIntegrationPopulatedNode? LastSelected { get; private set; }
+
+    /// <summary>Gets or sets an optional content setter failure.</summary>
+    public Exception? SelectedFailure { get; set; }
+
     /// <summary>Gets or sets the content property, distinct from Items.</summary>
-    public DeferrableContentBridgeIntegrationPopulatedNode? Selected { get; set; }
+    public DeferrableContentBridgeIntegrationPopulatedNode? Selected
+    {
+        get => field;
+        set
+        {
+            SelectedSetterCalls++;
+            LastSelected = value;
+            if (SelectedFailure is not null)
+            {
+                throw SelectedFailure;
+            }
+
+            field = value;
+        }
+    }
 
     /// <inheritdoc/>
     public int Count => _items.Count;
@@ -29,7 +55,11 @@ public sealed class DeferrableContentBridgeIntegrationContentItem : ICollection<
     public bool IsReadOnly => false;
 
     /// <inheritdoc/>
-    public void Add(DeferrableContentBridgeIntegrationPopulatedNode item) => _items.Add(item);
+    public void Add(DeferrableContentBridgeIntegrationPopulatedNode item)
+    {
+        AddCalls++;
+        _items.Add(item);
+    }
 
     /// <inheritdoc/>
     public void Clear() => _items.Clear();

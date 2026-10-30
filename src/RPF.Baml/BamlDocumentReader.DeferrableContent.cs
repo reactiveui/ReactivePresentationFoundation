@@ -393,26 +393,41 @@ internal sealed partial class BamlDocumentReader
         BamlRecordType.Property or BamlRecordType.PropertyWithConverter or BamlRecordType.PropertyStringReference or
         BamlRecordType.PropertyTypeReference or BamlRecordType.ConnectionId;
 
-    /// <summary>Closes implicit Items before a supported property starts.</summary>
+    /// <summary>Identifies property starts that can follow an implicit member.</summary>
+    /// <param name="record">The serialized record identifier.</param>
+    /// <returns>Whether the property start belongs to the supported cohort.</returns>
+    private static bool IsSupportedCompiledPropertyStart(BamlRecordType record) => record is
+        BamlRecordType.Property or BamlRecordType.PropertyWithConverter or
+        BamlRecordType.PropertyStringReference or BamlRecordType.PropertyTypeReference or
+        BamlRecordType.PropertyComplexStart or BamlRecordType.PropertyIListStart;
+
+    /// <summary>Closes an implicit member before a supported property starts.</summary>
     /// <param name="record">The serialized record identifier.</param>
     /// <param name="scope">The independent node translation state.</param>
     /// <returns>Whether the record may continue through the compiled path.</returns>
     private static bool PrepareCompiledImplicitItems(BamlRecordType record, CompiledNodeScope scope)
     {
-        if (scope.Current is not { ImplicitItemsOpen: true } current || !IsExplicitCompiledMemberRecord(record))
+        if (scope.Current is not { } current || (!current.ImplicitItemsOpen && !current.ImplicitContentOpen) ||
+            !IsExplicitCompiledMemberRecord(record))
         {
             return true;
         }
 
-        if (record is not (BamlRecordType.Property or BamlRecordType.PropertyWithConverter or
-            BamlRecordType.PropertyStringReference or BamlRecordType.PropertyTypeReference or
-            BamlRecordType.PropertyComplexStart or BamlRecordType.PropertyIListStart))
+        if (!IsSupportedCompiledPropertyStart(record))
         {
             return false;
         }
 
         scope.Writer.WriteEndMember();
         current.ImplicitItemsOpen = false;
+        if (!current.ImplicitContentOpen)
+        {
+            return true;
+        }
+
+        current.Member = null;
+        current.HasChild = false;
+        current.ImplicitContentOpen = false;
         return true;
     }
 
@@ -462,7 +477,7 @@ internal sealed partial class BamlDocumentReader
     {
         if (scope.Current is { IsCollectionItem: true, Member: null } collectionItem)
         {
-            return CanStartImplicitCollectionItem(collectionItem, type, retrieved);
+            return CanStartCollectionItemChild(collectionItem, type, retrieved);
         }
 
         if (!IsCompiledDestinationOpen(scope))
@@ -487,6 +502,25 @@ internal sealed partial class BamlDocumentReader
     private static bool IsCompiledDestinationOpen(CompiledNodeScope scope) =>
         !scope.IsComplete && scope.Current is not { Member: null } &&
         scope.Current is not { IsListProperty: false, HasChild: true };
+
+    /// <summary>Checks a child against the collection item's implicit destination.</summary>
+    /// <param name="parent">The collection item's frame.</param>
+    /// <param name="type">The serialized child type.</param>
+    /// <param name="retrieved">Whether the child requests retrieval.</param>
+    /// <returns>Whether the child belongs to the supported cohort.</returns>
+    private static bool CanStartCollectionItemChild(CompiledObjectFrame parent, Type type, bool retrieved) =>
+        parent.ContentProperty is { } content
+            ? CanStartImplicitContent(content, type, retrieved)
+            : CanStartImplicitCollectionItem(parent, type, retrieved);
+
+    /// <summary>Checks an ordinary child of a validated scalar content property.</summary>
+    /// <param name="member">The serialized and schema content member.</param>
+    /// <param name="type">The serialized child type.</param>
+    /// <param name="retrieved">Whether the child requests retrieval.</param>
+    /// <returns>Whether the child supports direct content assignment.</returns>
+    private static bool CanStartImplicitContent(XamlMember member, Type type, bool retrieved) =>
+        !retrieved && !typeof(MarkupExtension).IsAssignableFrom(type) && !typeof(IEnumerable).IsAssignableFrom(type) &&
+        member.Type.UnderlyingType.IsAssignableFrom(type);
 
     /// <summary>Checks an ordinary child of an already-created collection item.</summary>
     /// <param name="parent">The collection item's frame.</param>
@@ -649,12 +683,12 @@ internal sealed partial class BamlDocumentReader
             throw new InvalidDataException("A compiled resource has an unmatched element end.");
         }
 
-        if (scope.Current!.Member is not null)
+        if (scope.Current!.Member is not null && !scope.Current.ImplicitContentOpen)
         {
             throw new InvalidDataException("A compiled resource has an unclosed complex property.");
         }
 
-        if (scope.Current.ImplicitItemsOpen)
+        if (scope.Current.ImplicitItemsOpen || scope.Current.ImplicitContentOpen)
         {
             scope.Writer.WriteEndMember();
         }
@@ -694,6 +728,43 @@ internal sealed partial class BamlDocumentReader
         current.Member = null;
         current.HasChild = false;
         return true;
+    }
+
+    /// <summary>Opens the implicit member on a collection item before child line lookahead.</summary>
+    /// <param name="scope">The independent node translation state.</param>
+    /// <param name="parent">The current parent object frame.</param>
+    private static void WriteCompiledImplicitMember(CompiledNodeScope scope, CompiledObjectFrame? parent)
+    {
+        if (parent is not { IsCollectionItem: true, Member: null, ImplicitItemsOpen: false })
+        {
+            return;
+        }
+
+        if (parent.ContentProperty is { } content)
+        {
+            scope.Writer.WriteStartMember(content);
+            parent.Member = content;
+            parent.ImplicitContentOpen = true;
+            parent.HasChild = false;
+            return;
+        }
+
+        scope.Writer.WriteStartMember(XamlLanguage.Items);
+        parent.ImplicitItemsOpen = true;
+    }
+
+    /// <summary>Checks the bounded ordinary scalar content-member shape.</summary>
+    /// <param name="member">The exact serialized and schema member.</param>
+    /// <returns>Whether the member supports direct reference assignment.</returns>
+    private static bool IsSupportedCompiledContentMember(XamlMember member)
+    {
+        if (member.IsReadOnly || member.IsAttachable || member.IsDirective || member.IsEvent)
+        {
+            return false;
+        }
+
+        var type = member.Type;
+        return !type.IsCollection && !type.IsDictionary && type.UnderlyingType is { IsValueType: false };
     }
 
     /// <summary>Uses the real converter and dictionary consumer for translatable resource sections.</summary>
@@ -812,6 +883,7 @@ internal sealed partial class BamlDocumentReader
         BamlRecordType.PropertyComplexEnd or BamlRecordType.PropertyIListEnd or BamlRecordType.PropertyArrayEnd => ReadCompiledComplexEnd(scope),
         BamlRecordType.Property or BamlRecordType.PropertyWithConverter => ReadCompiledProperty(record, end, scope),
         BamlRecordType.DefAttribute => ReadCompiledUid(end, scope),
+        BamlRecordType.ContentProperty => ReadCompiledContentProperty(scope),
         BamlRecordType.PropertyStringReference => ReadCompiledStringReference(scope),
         BamlRecordType.PropertyTypeReference => ReadCompiledTypeReference(scope),
         BamlRecordType.ConnectionId => ReadCompiledConnection(scope),
@@ -893,11 +965,7 @@ internal sealed partial class BamlDocumentReader
         var isCollectionItem = parent is { IsListProperty: true } && typeof(IEnumerable).IsAssignableFrom(type);
         var xamlType = scope.Schema.GetXamlType(type);
         WriteCompiledListPreamble(scope);
-        if (parent is { IsCollectionItem: true, Member: null, ImplicitItemsOpen: false })
-        {
-            scope.Writer.WriteStartMember(XamlLanguage.Items);
-            parent.ImplicitItemsOpen = true;
-        }
+        WriteCompiledImplicitMember(scope, parent);
 
         scope.Frames.Push(new(xamlType) { IsCollectionItem = isCollectionItem });
         ReadCompiledElementLineInfo(scope);
@@ -910,6 +978,32 @@ internal sealed partial class BamlDocumentReader
             scope.Writer.WriteStartObject(xamlType);
         }
 
+        return true;
+    }
+
+    /// <summary>Records an exact scalar content property for a collection-valued item.</summary>
+    /// <param name="scope">The independent node translation state.</param>
+    /// <returns>Whether the serialized and schema members belong to the supported cohort.</returns>
+    private bool ReadCompiledContentProperty(CompiledNodeScope scope)
+    {
+        if (scope.Current is not { IsCollectionItem: true, Member: null, ImplicitItemsOpen: false, ContentProperty: null } current)
+        {
+            return false;
+        }
+
+        var attributeId = _reader.ReadInt16();
+        if (attributeId < 0 || !_attributeOwners.ContainsKey(attributeId) || !_attributes.ContainsKey(attributeId))
+        {
+            return false;
+        }
+
+        var member = ResolveCompiledMember(current.Type, true, attributeId);
+        if (member is null || !Equals(member, current.Type.ContentProperty) || !IsSupportedCompiledContentMember(member))
+        {
+            return false;
+        }
+
+        current.ContentProperty = member;
         return true;
     }
 
@@ -1191,6 +1285,12 @@ internal sealed partial class BamlDocumentReader
 
         /// <summary>Gets or sets whether this object was accepted as a collection-valued list item.</summary>
         internal bool IsCollectionItem { get; set; }
+
+        /// <summary>Gets or sets the validated serialized content property.</summary>
+        internal XamlMember? ContentProperty { get; set; }
+
+        /// <summary>Gets or sets whether the implicit content member is open.</summary>
+        internal bool ImplicitContentOpen { get; set; }
 
         /// <summary>Gets or sets whether this collection's implicit Items member is open.</summary>
         internal bool ImplicitItemsOpen { get; set; }
