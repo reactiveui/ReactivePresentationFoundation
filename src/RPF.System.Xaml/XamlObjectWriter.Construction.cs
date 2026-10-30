@@ -221,7 +221,49 @@ public partial class XamlObjectWriter
 
         return !parameter.IsOptional && !parameter.IsDefined(typeof(ParamArrayAttribute), false) &&
             (IsAuthorizedFactoryReferenceType(parameterType) ||
-                FactoryValueArgumentValidators.ContainsKey(parameterType));
+                IsAuthorizedFactoryValueType(parameterType));
+    }
+
+    /// <summary>Checks the visible closed value types that support ordinary unboxing.</summary>
+    /// <param name="type">The selected parameter value type.</param>
+    /// <returns>Whether the value type supports bounded factory invocation.</returns>
+    private static bool IsAuthorizedFactoryValueType(Type type) =>
+        FactoryValueArgumentValidators.ContainsKey(type) ||
+        (type.IsVisible && type.IsValueType && !type.ContainsGenericParameters && !type.IsByRefLike &&
+            type != typeof(void) && type != typeof(TypedReference) &&
+            type != typeof(ArgIterator) && type != typeof(RuntimeArgumentHandle));
+
+    /// <summary>Validates the original box against the native unbox.any rules.</summary>
+    /// <param name="type">The authorized parameter value type.</param>
+    /// <param name="argument">The original argument box.</param>
+    private static void ValidateFactoryValueArgument(Type type, object argument)
+    {
+        if (FactoryValueArgumentValidators.TryGetValue(type, out var validate))
+        {
+            validate(argument);
+            return;
+        }
+
+        var nullableType = Nullable.GetUnderlyingType(type);
+        if (argument is null && nullableType is not null)
+        {
+            return;
+        }
+
+        var argumentType = argument.GetType();
+        if (type.IsEnum)
+        {
+            FactoryValueArgumentValidators[Enum.GetUnderlyingType(type)](argument);
+            return;
+        }
+
+        var unboxedType = nullableType ?? type;
+        if (unboxedType.IsEquivalentTo(argumentType) || type.IsEquivalentTo(argumentType))
+        {
+            return;
+        }
+
+        throw new InvalidCastException();
     }
 
     /// <summary>Checks that a factory signature uses an ordinary visible reference type.</summary>
@@ -238,6 +280,25 @@ public partial class XamlObjectWriter
     private static object InvokeAuthorizedFactoryMethod(MethodInfo method, object[] arguments)
     {
         var parameters = method.GetParameters();
+        if (ValidateFactoryArguments(parameters, arguments))
+        {
+            var invocationArguments = CreateFactoryByRefArguments(parameters, arguments);
+            var result = MethodInvoker.Create(method).Invoke(null, invocationArguments.AsSpan());
+            CopyFactoryByRefArguments(parameters, invocationArguments, arguments);
+            return result;
+        }
+
+        return parameters.Length == 0
+            ? method.CreateDelegate<Func<object>>()()
+            : MethodInvoker.Create(method).Invoke(null, arguments.AsSpan());
+    }
+
+    /// <summary>Validates original arguments from left to right without binder conversions.</summary>
+    /// <param name="parameters">The selected factory parameters.</param>
+    /// <param name="arguments">The original invocation arguments.</param>
+    /// <returns>Whether any parameter requires isolated byref invocation storage.</returns>
+    private static bool ValidateFactoryArguments(ParameterInfo[] parameters, object[] arguments)
+    {
         var hasByRefParameters = false;
         for (var index = 0; index < parameters.Length; index++)
         {
@@ -250,9 +311,9 @@ public partial class XamlObjectWriter
                 parameterType = parameterType.GetElementType();
             }
 
-            if (FactoryValueArgumentValidators.TryGetValue(parameterType, out var validateValueArgument))
+            if (parameterType.IsValueType)
             {
-                validateValueArgument(argument);
+                ValidateFactoryValueArgument(parameterType, argument);
             }
             else if (argument is not null && !parameterType.IsInstanceOfType(argument))
             {
@@ -260,27 +321,54 @@ public partial class XamlObjectWriter
             }
         }
 
-        if (hasByRefParameters)
+        return hasByRefParameters;
+    }
+
+    /// <summary>Copies arguments into isolated storage and normalizes validated byref enum boxes.</summary>
+    /// <param name="parameters">The selected factory parameters.</param>
+    /// <param name="arguments">The original, already validated arguments.</param>
+    /// <returns>A true object array for the isolated invocation.</returns>
+    private static object[] CreateFactoryByRefArguments(ParameterInfo[] parameters, object[] arguments)
+    {
+        // A true object array avoids retaining a covariant argument array's element restrictions.
+        // MethodInvoker isolates byref value boxes; copy back only after the factory returns.
+        var invocationArguments = new object[arguments.Length];
+        Array.Copy(arguments, invocationArguments, arguments.Length);
+        for (var index = 0; index < parameters.Length; index++)
         {
-            // A true object array avoids retaining a covariant argument array's element restrictions.
-            // MethodInvoker isolates byref value boxes; copy back only after the factory returns.
-            var invocationArguments = new object[arguments.Length];
-            Array.Copy(arguments, invocationArguments, arguments.Length);
-            var result = MethodInvoker.Create(method).Invoke(null, invocationArguments.AsSpan());
-            for (var index = 0; index < parameters.Length; index++)
+            var parameterType = parameters[index].ParameterType;
+            if (!parameterType.IsByRef)
             {
-                if (parameters[index].ParameterType.IsByRef)
-                {
-                    arguments[index] = invocationArguments[index];
-                }
+                continue;
             }
 
-            return result;
+            parameterType = parameterType.GetElementType();
+
+            var argument = invocationArguments[index];
+            if (parameterType.IsEnum && argument is not null && argument.GetType() != parameterType)
+            {
+                // Validation already proved that the original box has the same unboxed storage type.
+                // MethodInvoker needs an exact enum box for byref inputs; retain original byvalue slots.
+                invocationArguments[index] = Enum.ToObject(parameterType, argument);
+            }
         }
 
-        return parameters.Length == 0
-            ? method.CreateDelegate<Func<object>>()()
-            : MethodInvoker.Create(method).Invoke(null, arguments.AsSpan());
+        return invocationArguments;
+    }
+
+    /// <summary>Copies byref slots back after successful factory invocation.</summary>
+    /// <param name="parameters">The selected factory parameters.</param>
+    /// <param name="invocationArguments">The isolated invocation arguments.</param>
+    /// <param name="arguments">The original argument array receiving byref results.</param>
+    private static void CopyFactoryByRefArguments(ParameterInfo[] parameters, object[] invocationArguments, object[] arguments)
+    {
+        for (var index = 0; index < parameters.Length; index++)
+        {
+            if (parameters[index].ParameterType.IsByRef)
+            {
+                arguments[index] = invocationArguments[index];
+            }
+        }
     }
 
     /// <summary>Checks public visibility or the exact configured nonpublic access grant.</summary>
