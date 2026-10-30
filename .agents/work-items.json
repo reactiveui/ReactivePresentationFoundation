@@ -16,7 +16,6 @@
     "textblock-inline-parent-publication",
     "dependency-property-recovery-publication",
     "uielement-isvisible-parity",
-    "builtin-validation-rule-metadata-parity",
     "group-description-empty-sort-parity",
     "relative-source-initialization-parity",
     "deferred-resource-dictionary-parity",
@@ -99,6 +98,16 @@
           "tests/RPF.Baml.Tests/WpfDeferredLoaderLineInfo"
         ],
         "tokenHash": "8355F0ED7C77EE88ECB70B8037E102E1C560E7721E5E93B94089A0A016310DC6"
+      },
+      "builtin-validation-rule-metadata-parity": {
+        "owner": "claude-haiku-rpf-b795d3302318413db73fd4147ab35d56",
+        "expiresUtc": "2026-10-30T21:17:13.2370724\u002B00:00",
+        "scopes": [
+          "src/RPF.PresentationFramework/Controls/ExceptionValidationRule.cs",
+          "src/RPF.PresentationFramework/Controls/NotifyDataErrorValidationRule.cs",
+          "tests/RPF.Presentation.Tests/BuiltinValidationRuleMetadataParity"
+        ],
+        "tokenHash": "4D52B6FBA5DF37B0D86BA2A6B8B1B8AD77893503425A26676E58A36847677FE1"
       }
     },
     "completed": {
@@ -6123,6 +6132,13 @@
         "command": "complete",
         "baseCommit": "568a94db9a220c8ac965d34e0345024959ce835f",
         "validUntilUtc": "2026-10-30T21:16:05.9454062\u002B00:00"
+      },
+      "85dcb7d340884d8a9155e77ffff98863": {
+        "id": "builtin-validation-rule-metadata-parity",
+        "owner": "claude-haiku-rpf-b795d3302318413db73fd4147ab35d56",
+        "command": "claim",
+        "baseCommit": "ea78908702193430df4ed3f8d4052561c1f3397c",
+        "validUntilUtc": "2026-10-30T21:17:13.2370724\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -6562,7 +6578,7 @@
     {
       "id": "builtin-validation-rule-metadata-parity",
       "priority": 2,
-      "status": "ready",
+      "status": "in-progress",
       "title": "Match WPF built-in validation rule metadata",
       "source": "WPF ExceptionValidationRule and NotifyDataErrorValidationRule expose nullable-oblivious Validate signatures without nullable attributes; RPF emits nullable metadata on both override types.",
       "dependsOn": [],
@@ -6576,7 +6592,15 @@
         "Add C# metadata and behavior tests and run relevant Linux tests against the WPF reference metadata."
       ],
       "nextActions": "Claim before edits; compare PE type, method, return and parameter nullable attributes and rule defaults with WPF.",
-      "claim": null,
+      "claim": {
+        "owner": "claude-haiku-rpf-b795d3302318413db73fd4147ab35d56",
+        "expiresUtc": "2026-10-30T21:17:13.2370724\u002B00:00",
+        "scopes": [
+          "src/RPF.PresentationFramework/Controls/ExceptionValidationRule.cs",
+          "src/RPF.PresentationFramework/Controls/NotifyDataErrorValidationRule.cs",
+          "tests/RPF.Presentation.Tests/BuiltinValidationRuleMetadataParity"
+        ]
+      },
       "lastCheckpoint": {
         "commit": "af38997a5472404536d1a8ed96f03aca94eed0f1",
         "summary": "Match WPF nullable-oblivious ExceptionValidationRule and NotifyDataErrorValidationRule Validate overrides while retaining rule defaults.",
