@@ -102,16 +102,6 @@
           "tests/RPF.Baml.Tests/WpfDeferredLoaderLineInfo"
         ],
         "tokenHash": "8355F0ED7C77EE88ECB70B8037E102E1C560E7721E5E93B94089A0A016310DC6"
-      },
-      "routed-command-event-args-parity": {
-        "owner": "claude-haiku-rpf-b795d3302318413db73fd4147ab35d56",
-        "expiresUtc": "2026-10-30T21:00:49.2647797\u002B00:00",
-        "scopes": [
-          "src/RPF.PresentationCore/CanExecuteRoutedEventArgs.cs",
-          "src/RPF.PresentationCore/ExecutedRoutedEventArgs.cs",
-          "tests/RPF.Presentation.Tests/RoutedCommandEventArgsParity"
-        ],
-        "tokenHash": "1D58CD8F6BE96A95F87A6F280273E3E3A74A39A2579C87B2313665368EC32C3F"
       }
     },
     "completed": {
@@ -386,6 +376,13 @@
         "summary": "Match WPF ExceptionRoutedEventArgs.ErrorException getter metadata and retain the exception payload identity.",
         "tests": "Windows x64 focused ExceptionRoutedEventArgsParityTests 2/2 on net10.0 and net11.0 (Release). Linux Fedora 45 (WSL) Release net10.0 build of tests/RPF.Presentation.Tests at base 30d7662dc: 0 warnings, 0 errors; focused tests 2/2. RPF.Media.Tests net10.0 Release build 0 warnings, 0 errors; MediaControlsTests 12/12 on Windows. Public metadata compared with WPF 10.0.13 reference: ErrorException public get-only, no nullable attributes, identical to reference. Full Presentation.Tests net10.0 baseline failures unrelated (64, none in ExceptionRoutedEventArgs). Native WPF and Native AOT not run.",
         "completedUtc": "2026-10-30T17:00:10.2644926\u002B00:00",
+        "owner": "claude-haiku-rpf-b795d3302318413db73fd4147ab35d56"
+      },
+      "routed-command-event-args-parity": {
+        "commit": "3130916c15cb7aa0bbcfa48c770b58dcd26244fb",
+        "summary": "Match WPF routed command event argument validation, typed dispatch and public/protected API metadata for CanExecuteRoutedEventArgs and ExecutedRoutedEventArgs.",
+        "tests": "Windows x64 RoutedCommand* 29/29 on net10.0 and net11.0 (Release); strict Release net10.0 build of tests/RPF.Presentation.Tests: 0 warnings, 0 errors. Linux Fedora 45 (WSL) net10.0 at base 30d7662dc: RoutedCommand* 29/29. Public and protected surface of both types compared with WPF 10.0.13 reference by metadata dump: identical, including InvokeEventHandler overrides. Full Presentation.Tests net10.0 Windows baseline failures (64) do not include RoutedCommand tests. Native WPF and Native AOT not run.",
+        "completedUtc": "2026-10-30T17:03:16.5070706\u002B00:00",
         "owner": "claude-haiku-rpf-b795d3302318413db73fd4147ab35d56"
       }
     },
@@ -6059,6 +6056,13 @@
         "command": "claim",
         "baseCommit": "941df7af92cf58694954c6c9355981a143ca38ba",
         "validUntilUtc": "2026-10-30T21:00:49.2647797\u002B00:00"
+      },
+      "a3986e275e01493c911653bb984aa3dd": {
+        "id": "routed-command-event-args-parity",
+        "owner": "claude-haiku-rpf-b795d3302318413db73fd4147ab35d56",
+        "command": "complete",
+        "baseCommit": "da0d0947ce55d38128d0a8b82d98095bfcc724f9",
+        "validUntilUtc": "2026-10-30T21:00:49.2647797\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -6457,7 +6461,7 @@
     {
       "id": "routed-command-event-args-parity",
       "priority": 1,
-      "status": "in-progress",
+      "status": "complete",
       "title": "Match WPF routed command event arguments",
       "source": "WPF routed command event arguments validate their command and dispatch typed handlers with a DependencyObject target; public and protected accessor metadata also differs.",
       "dependsOn": [],
@@ -6471,15 +6475,7 @@
         "Add focused C# tests for argument validation, payload identity, delegate dispatch, target conversion and accessor metadata; run Linux tests."
       ],
       "nextActions": "Claim before editing; compare WPF source and compiled reference metadata, preserve existing routed command behavior.",
-      "claim": {
-        "owner": "claude-haiku-rpf-b795d3302318413db73fd4147ab35d56",
-        "expiresUtc": "2026-10-30T21:00:49.2647797\u002B00:00",
-        "scopes": [
-          "src/RPF.PresentationCore/CanExecuteRoutedEventArgs.cs",
-          "src/RPF.PresentationCore/ExecutedRoutedEventArgs.cs",
-          "tests/RPF.Presentation.Tests/RoutedCommandEventArgsParity"
-        ]
-      },
+      "claim": null,
       "lastCheckpoint": {
         "commit": "3130916c15cb7aa0bbcfa48c770b58dcd26244fb",
         "summary": "Match WPF routed command event argument validation, dispatch and API metadata",
@@ -6487,6 +6483,13 @@
         "nextActions": "Run existing RoutedCommandTests and the full Presentation.Tests project against this integrated change, distinguish known baseline failures, and assess Native AOT compatibility. Native WPF execution remains unverified under the Linux-only constraint. Task remains partial pending wider validation.",
         "recordedUtc": "2026-10-29T15:35:02.6857452\u002B00:00",
         "owner": "codex-linux-command-args-20261029"
+      },
+      "completion": {
+        "commit": "3130916c15cb7aa0bbcfa48c770b58dcd26244fb",
+        "summary": "Match WPF routed command event argument validation, typed dispatch and public/protected API metadata for CanExecuteRoutedEventArgs and ExecutedRoutedEventArgs.",
+        "tests": "Windows x64 RoutedCommand* 29/29 on net10.0 and net11.0 (Release); strict Release net10.0 build of tests/RPF.Presentation.Tests: 0 warnings, 0 errors. Linux Fedora 45 (WSL) net10.0 at base 30d7662dc: RoutedCommand* 29/29. Public and protected surface of both types compared with WPF 10.0.13 reference by metadata dump: identical, including InvokeEventHandler overrides. Full Presentation.Tests net10.0 Windows baseline failures (64) do not include RoutedCommand tests. Native WPF and Native AOT not run.",
+        "completedUtc": "2026-10-30T17:03:16.5070706\u002B00:00",
+        "owner": "claude-haiku-rpf-b795d3302318413db73fd4147ab35d56"
       }
     },
     {
