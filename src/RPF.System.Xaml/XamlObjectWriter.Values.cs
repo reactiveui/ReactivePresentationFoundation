@@ -3,7 +3,6 @@
 // See the LICENSE file in the project root for full license information.
 #nullable disable
 using System.ComponentModel;
-using System.Globalization;
 
 namespace System.Xaml;
 
@@ -111,8 +110,15 @@ public partial class XamlObjectWriter
     /// <param name="service">The context supplied to the converter.</param>
     /// <param name="member">The destination member.</param>
     /// <param name="value">The original scalar value.</param>
+    /// <param name="useRuntimeLineInfo">Whether failures use the saved runtime coordinates.</param>
     /// <returns>The converted value.</returns>
-    private object ConvertScalar(ObjectFrame frame, Schema.XamlValueConverter<TypeConverter> descriptor, WriterServiceProvider service, XamlMember member, object value)
+    private object ConvertScalar(
+        ObjectFrame frame,
+        Schema.XamlValueConverter<TypeConverter> descriptor,
+        WriterServiceProvider service,
+        XamlMember member,
+        object value,
+        bool useRuntimeLineInfo = false)
     {
         try
         {
@@ -133,37 +139,8 @@ public partial class XamlObjectWriter
         }
         catch (Exception error) when (!IsCriticalUriContextError(error))
         {
-            throw WriterError($"Failed to create a '{member.Name}' from the text '{value}'.", error);
-        }
-    }
-
-    /// <summary>Runs the previously captured converter during delayed fixup replay.</summary>
-    /// <param name="converter">The destination's declared converter.</param>
-    /// <param name="service">The captured conversion context.</param>
-    /// <param name="member">The destination member.</param>
-    /// <param name="value">The original scalar value.</param>
-    /// <returns>The converted or original value.</returns>
-    private object ConvertScalar(TypeConverter converter, WriterServiceProvider service, XamlMember member, object value)
-    {
-        try
-        {
-            if (!(_settings.IgnoreCanConvert && value is string) && !converter.CanConvertFrom(value.GetType()))
-            {
-                return value;
-            }
-
-            var converted = converter.ConvertFrom(service, CultureInfo.InvariantCulture, value);
-            if (converted is NameFixup { Direct: false } fixup)
-            {
-                fixup.IsPropertyValueFixup = true;
-                fixup.ConverterInput = value;
-            }
-
-            return converted;
-        }
-        catch (Exception error)
-        {
-            throw WriterError($"Failed to create a '{member.Name}' from the text '{value}'.", Unwrap(error));
+            var message = $"Failed to create a '{member.Name}' from the text '{value}'.";
+            throw useRuntimeLineInfo ? RuntimeWriterError(message, error) : WriterError(message, error);
         }
     }
 

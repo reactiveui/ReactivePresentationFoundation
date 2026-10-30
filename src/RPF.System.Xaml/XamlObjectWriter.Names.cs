@@ -906,15 +906,9 @@ public partial class XamlObjectWriter
         if (fixup.IsPropertyValueFixup)
         {
             var descriptor = fixup.Member.TypeConverter;
-            if (descriptor == XamlLanguage.String.TypeConverter || descriptor == XamlLanguage.Object.TypeConverter)
-            {
-                return fixup.ConverterInput;
-            }
-
-            var converter = descriptor?.ConverterInstance;
-            return converter is null
+            return descriptor is null || descriptor == XamlLanguage.String.TypeConverter || descriptor == XamlLanguage.Object.TypeConverter
                 ? fixup.ConverterInput
-                : ConvertScalar(converter, (WriterServiceProvider)fixup.Provider, fixup.Member, fixup.ConverterInput);
+                : ConvertScalar(fixup.Target, descriptor, (WriterServiceProvider)fixup.Provider, fixup.Member, fixup.ConverterInput, useRuntimeLineInfo: true);
         }
 
         return fixup.Extension is { } extension ? _initializationRuntime.ProvideValue(this, extension, fixup.Provider) : null;
