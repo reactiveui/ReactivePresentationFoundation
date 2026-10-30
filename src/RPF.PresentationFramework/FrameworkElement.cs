@@ -665,6 +665,7 @@ public partial class FrameworkElement : UIElement
         if (HasSizeConstraints())
         {
             base.ArrangeLayoutCore(ResolveConstrainedArrangeRect(finalRect));
+            PublishActualSize();
             return;
         }
 
@@ -676,6 +677,7 @@ public partial class FrameworkElement : UIElement
         if (desiredWidth > width || desiredHeight > height)
         {
             base.ArrangeLayoutCore(ResolveConstrainedArrangeRect(finalRect));
+            PublishActualSize();
             return;
         }
 
@@ -700,6 +702,7 @@ public partial class FrameworkElement : UIElement
         var x = finalRect.X + margin.Left + horizontalOffset;
         var y = finalRect.Y + margin.Top + verticalOffset;
         base.ArrangeLayoutCore(new(x, y, w, h));
+        PublishActualSize();
     }
 
     /// <summary>Measures content and includes explicit dimensions and margins.</summary>
@@ -762,6 +765,11 @@ public partial class FrameworkElement : UIElement
         if (ReferenceEquals(e.Property, NameScope.NameScopeProperty))
         {
             UpdateAttachedNameScopeSubscription();
+        }
+
+        if (ReferenceEquals(e.Property, VisibilityProperty))
+        {
+            PublishActualSize();
         }
 
         if (e.IsValueChange)
