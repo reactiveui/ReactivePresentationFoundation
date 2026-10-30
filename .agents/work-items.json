@@ -4,7 +4,6 @@
     "thickness-converter-numeric-descriptor-parity",
     "item-container-template-parity",
     "xaml-set-callbase-invoker-parity",
-    "routed-command-event-args-parity",
     "trigger-collection-mutation-parity",
     "animation-timeline-identity-base-parity",
     "dispatcher-legacy-begininvoke-parity",
@@ -103,6 +102,16 @@
           "tests/RPF.Baml.Tests/WpfDeferredLoaderLineInfo"
         ],
         "tokenHash": "8355F0ED7C77EE88ECB70B8037E102E1C560E7721E5E93B94089A0A016310DC6"
+      },
+      "routed-command-event-args-parity": {
+        "owner": "claude-haiku-rpf-b795d3302318413db73fd4147ab35d56",
+        "expiresUtc": "2026-10-30T21:00:49.2647797\u002B00:00",
+        "scopes": [
+          "src/RPF.PresentationCore/CanExecuteRoutedEventArgs.cs",
+          "src/RPF.PresentationCore/ExecutedRoutedEventArgs.cs",
+          "tests/RPF.Presentation.Tests/RoutedCommandEventArgsParity"
+        ],
+        "tokenHash": "1D58CD8F6BE96A95F87A6F280273E3E3A74A39A2579C87B2313665368EC32C3F"
       }
     },
     "completed": {
@@ -6043,6 +6052,13 @@
         "command": "complete",
         "baseCommit": "7878f90546b400ecdfb95e0795554a9498938e77",
         "validUntilUtc": "2026-10-30T20:58:29.4787106\u002B00:00"
+      },
+      "a1ec3cc5568145009de4255fb8f17b17": {
+        "id": "routed-command-event-args-parity",
+        "owner": "claude-haiku-rpf-b795d3302318413db73fd4147ab35d56",
+        "command": "claim",
+        "baseCommit": "941df7af92cf58694954c6c9355981a143ca38ba",
+        "validUntilUtc": "2026-10-30T21:00:49.2647797\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -6441,7 +6457,7 @@
     {
       "id": "routed-command-event-args-parity",
       "priority": 1,
-      "status": "ready",
+      "status": "in-progress",
       "title": "Match WPF routed command event arguments",
       "source": "WPF routed command event arguments validate their command and dispatch typed handlers with a DependencyObject target; public and protected accessor metadata also differs.",
       "dependsOn": [],
@@ -6455,7 +6471,15 @@
         "Add focused C# tests for argument validation, payload identity, delegate dispatch, target conversion and accessor metadata; run Linux tests."
       ],
       "nextActions": "Claim before editing; compare WPF source and compiled reference metadata, preserve existing routed command behavior.",
-      "claim": null,
+      "claim": {
+        "owner": "claude-haiku-rpf-b795d3302318413db73fd4147ab35d56",
+        "expiresUtc": "2026-10-30T21:00:49.2647797\u002B00:00",
+        "scopes": [
+          "src/RPF.PresentationCore/CanExecuteRoutedEventArgs.cs",
+          "src/RPF.PresentationCore/ExecutedRoutedEventArgs.cs",
+          "tests/RPF.Presentation.Tests/RoutedCommandEventArgsParity"
+        ]
+      },
       "lastCheckpoint": {
         "commit": "3130916c15cb7aa0bbcfa48c770b58dcd26244fb",
         "summary": "Match WPF routed command event argument validation, dispatch and API metadata",
