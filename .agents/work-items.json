@@ -15,7 +15,6 @@
     "textblock-inline-parent-publication",
     "dependency-property-recovery-publication",
     "uielement-isvisible-parity",
-    "group-description-empty-sort-parity",
     "relative-source-initialization-parity",
     "deferred-resource-dictionary-parity",
     "deferrable-content-bridge",
@@ -97,6 +96,15 @@
           "tests/RPF.Baml.Tests/WpfDeferredLoaderLineInfo"
         ],
         "tokenHash": "8355F0ED7C77EE88ECB70B8037E102E1C560E7721E5E93B94089A0A016310DC6"
+      },
+      "group-description-empty-sort-parity": {
+        "owner": "claude-haiku-rpf-b795d3302318413db73fd4147ab35d56",
+        "expiresUtc": "2026-10-30T21:20:05.3717192\u002B00:00",
+        "scopes": [
+          "src/RPF.WindowsBase/GroupDescription.cs",
+          "tests/RPF.WindowsBase.Tests/GroupDescriptionEmptySortParity"
+        ],
+        "tokenHash": "E3B62DE670487E92614CD9809E0510B5B1E896E0439418E8A985A3318BA84276"
       }
     },
     "completed": {
@@ -6163,6 +6171,13 @@
         "command": "complete",
         "baseCommit": "99901dbdff02f239e51aa919c9b223c11f70d7d1",
         "validUntilUtc": "2026-10-30T21:19:06.0293984\u002B00:00"
+      },
+      "d983cd9244694742b7f6b9e6e55ef637": {
+        "id": "group-description-empty-sort-parity",
+        "owner": "claude-haiku-rpf-b795d3302318413db73fd4147ab35d56",
+        "command": "claim",
+        "baseCommit": "bb24fb68749593cce9e778f1cab810013aa53132",
+        "validUntilUtc": "2026-10-30T21:20:05.3717192\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -6698,7 +6713,7 @@
     {
       "id": "group-description-empty-sort-parity",
       "priority": 2,
-      "status": "ready",
+      "status": "in-progress",
       "title": "Match WPF group sort comparer retention",
       "source": "WPF GroupDescription retains CustomSort when the current SortDescriptions collection is empty on a change notification; RPF discards it unconditionally.",
       "dependsOn": [],
@@ -6711,7 +6726,14 @@
         "Add source-derived C# tests for empty and nonempty changes, notification reentry and run relevant Linux tests."
       ],
       "nextActions": "Claim before edits; compare current live association with WPF and test accepted state and reentrant change ordering.",
-      "claim": null,
+      "claim": {
+        "owner": "claude-haiku-rpf-b795d3302318413db73fd4147ab35d56",
+        "expiresUtc": "2026-10-30T21:20:05.3717192\u002B00:00",
+        "scopes": [
+          "src/RPF.WindowsBase/GroupDescription.cs",
+          "tests/RPF.WindowsBase.Tests/GroupDescriptionEmptySortParity"
+        ]
+      },
       "lastCheckpoint": {
         "commit": "b24d6cbe7be12aec6a3f72fcf5e5c878a7903c4b",
         "summary": "Retain CustomSort for empty SortDescriptions notifications, matching WPF live-count evaluation and notification ordering.",
