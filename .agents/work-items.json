@@ -97,16 +97,6 @@
           "tests/RPF.Baml.Tests/WpfDeferredLoaderLineInfo"
         ],
         "tokenHash": "8355F0ED7C77EE88ECB70B8037E102E1C560E7721E5E93B94089A0A016310DC6"
-      },
-      "xaml-set-callbase-invoker-parity": {
-        "owner": "claude-haiku-rpf-b795d3302318413db73fd4147ab35d56",
-        "expiresUtc": "2026-10-30T21:19:06.0293984\u002B00:00",
-        "scopes": [
-          "src/RPF.System.Xaml/Markup/XamlSetMarkupExtensionEventArgs.cs",
-          "src/RPF.System.Xaml/Markup/XamlSetTypeConverterEventArgs.cs",
-          "tests/RPF.Presentation.Tests/XamlSetCallBaseParity"
-        ],
-        "tokenHash": "FFF1AD06462911D6138D83FB02A5C60B08169B1A59C40A070315F382126F1D58"
       }
     },
     "completed": {
@@ -416,6 +406,13 @@
         "summary": "Match WPF nullable-oblivious ExceptionValidationRule and NotifyDataErrorValidationRule Validate overrides while retaining default rule behavior.",
         "tests": "Windows x64 BuiltinValidationRule* 4/4 on net10.0 and net11.0 (Release); strict Release net10.0 build of tests/RPF.Presentation.Tests: 0 warnings, 0 errors. Linux Fedora 45 (WSL) net10.0 at e5f2598df: BuiltinValidationRule* 4/4. Public signatures of both rule types compared with WPF 10.0.13 reference by metadata dump: identical. Native WPF and Native AOT not run.",
         "completedUtc": "2026-10-30T17:18:14.1210191\u002B00:00",
+        "owner": "claude-haiku-rpf-b795d3302318413db73fd4147ab35d56"
+      },
+      "xaml-set-callbase-invoker-parity": {
+        "commit": "22f01bebf79eddbf272c560fc3c199ab406ca64d",
+        "summary": "Match WPF base XAML set-value callback dispatch for markup extensions and type converters without XamlTypeInvoker lookup.",
+        "tests": "Windows x64 XamlSetCallBaseParity* 4/4 on net10.0 and net11.0 (Release). Linux Fedora 45 (WSL) net10.0 at e5f2598df: XamlSetCallBaseParity* 4/4. Public signatures of XamlSetMarkupExtensionEventArgs and XamlSetTypeConverterEventArgs compared with WPF 10.0.13 System.Xaml reference by metadata dump: identical. Full Presentation.Tests net10.0 run at base 30d7662dc showed only the 64 baseline failures, none in XamlSetCallBase. Native WPF and Native AOT not run.",
+        "completedUtc": "2026-10-30T17:19:31.8623932\u002B00:00",
         "owner": "claude-haiku-rpf-b795d3302318413db73fd4147ab35d56"
       }
     },
@@ -6159,6 +6156,13 @@
         "command": "claim",
         "baseCommit": "6759888dd14a1d195554b015816a121b1b3dacef",
         "validUntilUtc": "2026-10-30T21:19:06.0293984\u002B00:00"
+      },
+      "148695453ead420fb01581eadf77d971": {
+        "id": "xaml-set-callbase-invoker-parity",
+        "owner": "claude-haiku-rpf-b795d3302318413db73fd4147ab35d56",
+        "command": "complete",
+        "baseCommit": "99901dbdff02f239e51aa919c9b223c11f70d7d1",
+        "validUntilUtc": "2026-10-30T21:19:06.0293984\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -6398,7 +6402,7 @@
     {
       "id": "xaml-set-callbase-invoker-parity",
       "priority": 1,
-      "status": "in-progress",
+      "status": "complete",
       "title": "Match WPF XAML set-value base callback dispatch",
       "source": "WPF CallBase invokes handlers directly on the base XamlType; RPF incorrectly routes them through its potentially custom XamlTypeInvoker.",
       "dependsOn": [],
@@ -6412,15 +6416,7 @@
         "Add focused C# tests for both callbacks, target identity, callback order, custom invokers and null base cases; run Linux tests."
       ],
       "nextActions": "Claim before editing; verify WPF source and use a custom XamlType to test invoker-independent base dispatch.",
-      "claim": {
-        "owner": "claude-haiku-rpf-b795d3302318413db73fd4147ab35d56",
-        "expiresUtc": "2026-10-30T21:19:06.0293984\u002B00:00",
-        "scopes": [
-          "src/RPF.System.Xaml/Markup/XamlSetMarkupExtensionEventArgs.cs",
-          "src/RPF.System.Xaml/Markup/XamlSetTypeConverterEventArgs.cs",
-          "tests/RPF.Presentation.Tests/XamlSetCallBaseParity"
-        ]
-      },
+      "claim": null,
       "lastCheckpoint": {
         "commit": "22f01bebf79eddbf272c560fc3c199ab406ca64d",
         "summary": "Match WPF base XAML set-value callback dispatch without invoker lookup",
@@ -6428,6 +6424,13 @@
         "nextActions": "Run broader XAML writer and Presentation.Tests suites against the integrated change; compare with known baseline failures and assess Native AOT. Native WPF execution remains unverified under the Linux-only constraint. Task remains partial pending broader validation.",
         "recordedUtc": "2026-10-29T15:49:37.8698076\u002B00:00",
         "owner": "codex-linux-xaml-callbase-20261029"
+      },
+      "completion": {
+        "commit": "22f01bebf79eddbf272c560fc3c199ab406ca64d",
+        "summary": "Match WPF base XAML set-value callback dispatch for markup extensions and type converters without XamlTypeInvoker lookup.",
+        "tests": "Windows x64 XamlSetCallBaseParity* 4/4 on net10.0 and net11.0 (Release). Linux Fedora 45 (WSL) net10.0 at e5f2598df: XamlSetCallBaseParity* 4/4. Public signatures of XamlSetMarkupExtensionEventArgs and XamlSetTypeConverterEventArgs compared with WPF 10.0.13 System.Xaml reference by metadata dump: identical. Full Presentation.Tests net10.0 run at base 30d7662dc showed only the 64 baseline failures, none in XamlSetCallBase. Native WPF and Native AOT not run.",
+        "completedUtc": "2026-10-30T17:19:31.8623932\u002B00:00",
+        "owner": "claude-haiku-rpf-b795d3302318413db73fd4147ab35d56"
       }
     },
     {
