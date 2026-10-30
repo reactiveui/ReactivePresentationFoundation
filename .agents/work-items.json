@@ -23,6 +23,7 @@
     "xaml-root-connection-parity",
     "xaml-member-error-state",
     "xaml-event-root-parity",
+    "wpf-deferred-loader-state",
     "xaml-connection-state",
     "priority-binding-status-parity",
     "keyboard-focused-readonly-parity",
@@ -435,12 +436,12 @@
     },
     "checkpoints": {
       "github-central-task-locking": {
-        "commit": "5d7f5b9df83312ef16c786fbf3e8b967fb1766a7",
-        "summary": "Use four-hour task leases without routine heartbeat and simplify task handoff instructions",
-        "tests": "Linux Release net10.0 RPF.Sdk.Tests build: zero warnings and errors; AgentWorkTests filter: 79 passed when test application placed within checkout. Three new deterministic tests cover 4h boundary, optional renewal and pre-existing shorter expiry; dotnet run --no-cache tools/AgentWork.cs -- list passed. Initial outside-checkout run had two fixture-root lookup failures; TUnit MCP unavailable, direct MTP used.",
-        "nextActions": "Continue durable recovery for checkpoints absent from authority history when source branch is unavailable, preserving provenance and prior checkpoint 0ccfd91d37b00471d3f817b780e385668b62e977 evidence; verify cross-clone contention and recovery behavior. Continue independent WPF parity work in disjoint claims. Additional follow-up after 5d7f5b9d: clients must pull and rebuild the queue CLI before relying on four-hour leases; existing claims retain published expiry, and older clients can shorten renewals. Continue prior queue recovery and WPF parity actions.",
-        "recordedUtc": "2026-10-29T09:42:40.5239919\u002B00:00",
-        "owner": "codex-linux-four-hour-lease-20261029"
+        "commit": "707e9faea656bad8a2bd76e348c85da40e70b8d2",
+        "summary": "Emit LF queue documents from AgentWork.Format on every host, add a Format regression test, clear the read-only flag before deleting a fixture Git object on Windows, and document LF publication.",
+        "tests": "Windows x64 RPF.Sdk.Tests AgentWork* 83/83 on net10.0 and net11.0 (Release); Sdk.Tests builds 0 warnings, 0 errors. FormattedQueueUsesLineFeedsOnly failed before the change on Windows (CRLF) and passes after. LegacyHistoryFailureAfterWitnessFailsClosed failed with UnauthorizedAccessException on read-only Git object before the change and passes after. Linux not run for this commit.",
+        "nextActions": "Run the AgentWork* Sdk tests on Linux (WSL) at this commit. Clients must pull and rebuild the queue CLI with dotnet run --no-cache tools/AgentWork.cs -- list before publishing, because older clients still emit CRLF. Remaining acceptance: contention and failure tests across separate clones and a shared remote, and migration and limitations documentation. Retain prior next actions: durable recovery for checkpoints absent from authority history when the source branch is unavailable, preserving provenance and checkpoint 0ccfd91d evidence.",
+        "recordedUtc": "2026-10-30T18:10:44.3299317\u002B00:00",
+        "owner": "claude-haiku-rpf-b795d3302318413db73fd4147ab35d56"
       },
       "textblock-inline-formatting": {
         "commit": "1f6edcab70739a61f400af266a899a705c0e2354",
@@ -6201,6 +6202,13 @@
         "command": "claim",
         "baseCommit": "914b1868713b60eb77c622b5b0cbe30a1f0b7085",
         "validUntilUtc": "2026-10-30T21:36:53.0244300\u002B00:00"
+      },
+      "14fc64eb074d4c038a6a941ac166984f": {
+        "id": "github-central-task-locking",
+        "owner": "claude-haiku-rpf-b795d3302318413db73fd4147ab35d56",
+        "command": "checkpoint",
+        "baseCommit": "707e9faea656bad8a2bd76e348c85da40e70b8d2",
+        "validUntilUtc": "2026-10-30T21:36:53.0244300\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -7588,12 +7596,12 @@
         ]
       },
       "lastCheckpoint": {
-        "commit": "5d7f5b9df83312ef16c786fbf3e8b967fb1766a7",
-        "summary": "Use four-hour task leases without routine heartbeat and simplify task handoff instructions",
-        "tests": "Linux Release net10.0 RPF.Sdk.Tests build: zero warnings and errors; AgentWorkTests filter: 79 passed when test application placed within checkout. Three new deterministic tests cover 4h boundary, optional renewal and pre-existing shorter expiry; dotnet run --no-cache tools/AgentWork.cs -- list passed. Initial outside-checkout run had two fixture-root lookup failures; TUnit MCP unavailable, direct MTP used.",
-        "nextActions": "Continue durable recovery for checkpoints absent from authority history when source branch is unavailable, preserving provenance and prior checkpoint 0ccfd91d37b00471d3f817b780e385668b62e977 evidence; verify cross-clone contention and recovery behavior. Continue independent WPF parity work in disjoint claims. Additional follow-up after 5d7f5b9d: clients must pull and rebuild the queue CLI before relying on four-hour leases; existing claims retain published expiry, and older clients can shorten renewals. Continue prior queue recovery and WPF parity actions.",
-        "recordedUtc": "2026-10-29T09:42:40.5239919\u002B00:00",
-        "owner": "codex-linux-four-hour-lease-20261029"
+        "commit": "707e9faea656bad8a2bd76e348c85da40e70b8d2",
+        "summary": "Emit LF queue documents from AgentWork.Format on every host, add a Format regression test, clear the read-only flag before deleting a fixture Git object on Windows, and document LF publication.",
+        "tests": "Windows x64 RPF.Sdk.Tests AgentWork* 83/83 on net10.0 and net11.0 (Release); Sdk.Tests builds 0 warnings, 0 errors. FormattedQueueUsesLineFeedsOnly failed before the change on Windows (CRLF) and passes after. LegacyHistoryFailureAfterWitnessFailsClosed failed with UnauthorizedAccessException on read-only Git object before the change and passes after. Linux not run for this commit.",
+        "nextActions": "Run the AgentWork* Sdk tests on Linux (WSL) at this commit. Clients must pull and rebuild the queue CLI with dotnet run --no-cache tools/AgentWork.cs -- list before publishing, because older clients still emit CRLF. Remaining acceptance: contention and failure tests across separate clones and a shared remote, and migration and limitations documentation. Retain prior next actions: durable recovery for checkpoints absent from authority history when the source branch is unavailable, preserving provenance and checkpoint 0ccfd91d evidence.",
+        "recordedUtc": "2026-10-30T18:10:44.3299317\u002B00:00",
+        "owner": "claude-haiku-rpf-b795d3302318413db73fd4147ab35d56"
       }
     },
     {
@@ -9184,7 +9192,7 @@
     {
       "id": "wpf-deferred-loader-state",
       "priority": 2,
-      "status": "in-progress",
+      "status": "ready",
       "title": "Reuse WPF loader state for deferred BAML writers",
       "source": "Native deferred object writers use a real WpfXamlLoader initialization callback for persistence IDs, namespace metadata and frame state. Coordinate with deferred-resource and DeferrableContent bridge owners.",
       "dependsOn": [],
@@ -9197,14 +9205,7 @@
         "Verify native-backed TUnit writer metadata and deferred BAML integration locally on Windows and Linux net10.0 and net11.0 without GitHub Actions."
       ],
       "nextActions": "Claim the loader state file before editing; coordinate XAML node stream integration and exact callback timing with the active BAML and bridge owners.",
-      "claim": {
-        "owner": "codex-loader-7b7b62ae48194546ac8246ca3cfb6ddc",
-        "expiresUtc": "2026-10-30T17:43:01.6708841\u002B00:00",
-        "scopes": [
-          "src/RPF.PresentationFramework/Markup/WpfXamlLoaderState.cs",
-          "tests/RPF.Baml.Tests/WpfDeferredLoaderLineInfo"
-        ]
-      },
+      "claim": null,
       "lastCheckpoint": {
         "commit": "8683b2df67cd1a07aaed0ae57bda1f548f873aff",
         "summary": "Reused WPF loader frame transformations and initialization handling with the captured deferred writer factory and native selective parent settings.",
