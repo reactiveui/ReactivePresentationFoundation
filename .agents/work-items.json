@@ -16,10 +16,8 @@
     "textblock-inline-parent-publication",
     "dependency-property-recovery-publication",
     "uielement-isvisible-parity",
-    "xml-namespace-mapping-enumeration-parity",
     "builtin-validation-rule-metadata-parity",
     "group-description-empty-sort-parity",
-    "xml-namespace-mapping-clear-parity",
     "relative-source-initialization-parity",
     "deferred-resource-dictionary-parity",
     "deferrable-content-bridge",
@@ -110,6 +108,15 @@
           "tests/RPF.Presentation.Tests/TriggerCollectionMutationParity"
         ],
         "tokenHash": "AE1B70F9EC94FDAF7CD9077B5D0AA1208801099EDE914CE331A9A4CB947547D3"
+      },
+      "xml-namespace-mapping-enumeration-parity": {
+        "owner": "claude-haiku-rpf-b795d3302318413db73fd4147ab35d56",
+        "expiresUtc": "2026-10-30T21:12:55.3965250\u002B00:00",
+        "scopes": [
+          "src/RPF.PresentationFramework/Data/XmlNamespaceMappingCollection.cs",
+          "tests/RPF.Presentation.Tests/XmlNamespaceMappingEnumerationParity"
+        ],
+        "tokenHash": "A27A04255F1EE602E4CCB60706FCC53CE6B323F5CBF054F9E32889FD89DA401C"
       }
     },
     "completed": {
@@ -6078,6 +6085,13 @@
         "command": "claim",
         "baseCommit": "3352efdcfc52948643f401cc688922aa04f0b9fc",
         "validUntilUtc": "2026-10-30T21:03:50.4944839\u002B00:00"
+      },
+      "643bb58f012c43c59186f1a7268193fa": {
+        "id": "xml-namespace-mapping-enumeration-parity",
+        "owner": "claude-haiku-rpf-b795d3302318413db73fd4147ab35d56",
+        "command": "claim",
+        "baseCommit": "e5f2598df7cfe85fa69b597033b88ab8913b9bc2",
+        "validUntilUtc": "2026-10-30T21:12:55.3965250\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -6400,7 +6414,7 @@
     {
       "id": "xml-namespace-mapping-enumeration-parity",
       "priority": 2,
-      "status": "ready",
+      "status": "in-progress",
       "title": "Match WPF XML namespace enumeration ordering",
       "source": "WPF XmlNamespaceMappingCollection skips reserved prefixes before virtual LookupNamespace calls; RPF looks them up before filtering, causing observable extra calls or errors.",
       "dependsOn": [],
@@ -6413,7 +6427,14 @@
         "Add focused C# virtual lookup ordering and exception tests and run relevant Linux checks."
       ],
       "nextActions": "Claim before edits; verify both typed and non-generic enumeration and real lookup behavior against WPF source.",
-      "claim": null,
+      "claim": {
+        "owner": "claude-haiku-rpf-b795d3302318413db73fd4147ab35d56",
+        "expiresUtc": "2026-10-30T21:12:55.3965250\u002B00:00",
+        "scopes": [
+          "src/RPF.PresentationFramework/Data/XmlNamespaceMappingCollection.cs",
+          "tests/RPF.Presentation.Tests/XmlNamespaceMappingEnumerationParity"
+        ]
+      },
       "lastCheckpoint": {
         "commit": "c075269aa9b2c9de598230181b4d084a0339f569",
         "summary": "Skip reserved XML prefixes before virtual namespace lookup as WPF does during typed and non-generic enumeration.",
