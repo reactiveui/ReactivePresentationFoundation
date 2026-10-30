@@ -18,7 +18,6 @@
     "wb-component-dispatcher-parity",
     "wb-diagnostics-compat-parity",
     "fe-layout-property-fields-parity",
-    "wb-compound-storage-parity",
     "wb-package-signatures-parity",
     "wb-rights-management-parity",
     "relative-source-initialization-parity",
@@ -90,6 +89,17 @@
           "tests/RPF.Baml.Tests/WpfDeferredLoaderLineInfo"
         ],
         "tokenHash": "8355F0ED7C77EE88ECB70B8037E102E1C560E7721E5E93B94089A0A016310DC6"
+      },
+      "wb-compound-storage-parity": {
+        "owner": "claude-sonnet-compound-7925828426e542dd8c83da5ef8f07107",
+        "expiresUtc": "2026-10-31T03:02:21.6853000\u002B00:00",
+        "scopes": [
+          "src/RPF.WindowsBase/Packaging/StorageInfo",
+          "src/RPF.WindowsBase/Packaging/StreamInfo",
+          "src/RPF.WindowsBase/Packaging/CompoundFile",
+          "tests/RPF.WindowsBase.Tests/CompoundStorageParity"
+        ],
+        "tokenHash": "5E9917F179510652C62AD6226CB338CD2EFE08801E3B25C4E748C80996C97E90"
       }
     },
     "completed": {
@@ -6475,6 +6485,13 @@
         "command": "release",
         "baseCommit": "465af779a620666925eed22b2b18712cdcbc9ecc",
         "validUntilUtc": "2026-10-31T02:34:53.8048910\u002B00:00"
+      },
+      "eee3f45c2e7d4691b128da83f2916cf5": {
+        "id": "wb-compound-storage-parity",
+        "owner": "claude-sonnet-compound-7925828426e542dd8c83da5ef8f07107",
+        "command": "claim",
+        "baseCommit": "376a52117424381dcb71f5f7995dcb1242d1b4d0",
+        "validUntilUtc": "2026-10-31T03:02:21.6853000\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -10042,7 +10059,7 @@
     {
       "id": "wb-compound-storage-parity",
       "priority": 1,
-      "status": "ready",
+      "status": "in-progress",
       "title": "Add WPF compound file StorageInfo and StreamInfo",
       "source": "WPF WindowsBase exposes System.IO.Packaging.StorageInfo and StreamInfo over OLE compound files; the API inventory shows neither type exists in RPF.",
       "dependsOn": [],
@@ -10057,7 +10074,16 @@
         "Add focused TUnit tests for API shape against the WPF reference metadata, round-trip, large stream, nested storage, error and disposal cases; run Windows and Linux on net10.0 and net11.0. Allocation-conscious sector handling is expected."
       ],
       "nextActions": "Claim before editing; read dotnet/wpf MS/Internal/IO/Packaging/CompoundFile sources and the existing StorageRoot surface in RPF.",
-      "claim": null
+      "claim": {
+        "owner": "claude-sonnet-compound-7925828426e542dd8c83da5ef8f07107",
+        "expiresUtc": "2026-10-31T03:02:21.6853000\u002B00:00",
+        "scopes": [
+          "src/RPF.WindowsBase/Packaging/StorageInfo",
+          "src/RPF.WindowsBase/Packaging/StreamInfo",
+          "src/RPF.WindowsBase/Packaging/CompoundFile",
+          "tests/RPF.WindowsBase.Tests/CompoundStorageParity"
+        ]
+      }
     },
     {
       "id": "wb-package-signatures-parity",
