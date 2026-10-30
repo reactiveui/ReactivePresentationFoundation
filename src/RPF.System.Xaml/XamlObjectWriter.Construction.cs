@@ -57,6 +57,12 @@ public partial class XamlObjectWriter
     /// <summary>The lazily loaded assembly permitted to access qualified factory owners.</summary>
     private Assembly _factoryAccessAssembly;
 
+    /// <summary>Whether transparent access has failed with a member-access denial.</summary>
+    private bool _memberAccessPermissionDenied;
+
+    /// <summary>The successfully initialized authorized factory runtime.</summary>
+    private FactoryAccessRuntime _factoryAccessRuntime;
+
     /// <summary>Removes the reflection wrapper around a user exception.</summary>
     /// <param name="error">The captured invocation failure.</param>
     /// <returns>The original inner error when reflection wrapped it.</returns>
@@ -580,37 +586,8 @@ public partial class XamlObjectWriter
         }
 
         var qualifiedMethodName = $"{factory.Owner.UnderlyingType}.{factory.Method}";
-        object instance;
-        try
-        {
-            var method = GetFactoryMethod(factory.Owner.UnderlyingType, factory.Method, arguments, BindingFlags.Public | BindingFlags.Static);
-            instance = method.Invoke(null, arguments);
-        }
-        catch (Exception error) when (_settings.AccessLevel is not null &&
-            Unwrap(error) is MissingMethodException or MethodAccessException)
-        {
-            // WPF initializes its authorized runtime outside the invocation exception wrapper.
-            var accessAssembly = GetFactoryAccessAssembly();
-            var privateAccessType = GetFactoryPrivateAccessType(accessAssembly);
-            try
-            {
-                var method = GetAuthorizedFactoryMethod(factory.Owner.UnderlyingType, factory.Method, arguments, accessAssembly, privateAccessType);
-                instance = InvokeAuthorizedFactoryMethod(method, arguments);
-            }
-            catch (Exception fallbackError) when (!IsCriticalUriContextError(fallbackError))
-            {
-                throw WriterError($"The invocation of a method '{qualifiedMethodName}' that matches the specified binding constraints threw an exception.", Unwrap(fallbackError));
-            }
-        }
-        catch (Exception error) when (!IsCriticalUriContextError(error))
-        {
-            throw WriterError($"The invocation of a method '{qualifiedMethodName}' that matches the specified binding constraints threw an exception.", Unwrap(error));
-        }
-
-        if (instance is null)
-        {
-            throw WriterError($"The factory method '{qualifiedMethodName}' that matches the specified binding constraints returned null.");
-        }
+        var instance = InvokeFactoryWithAccess(factory.Owner, factory.Method, arguments, qualifiedMethodName)
+            ?? throw WriterError($"The factory method '{qualifiedMethodName}' that matches the specified binding constraints returned null.");
 
         var instanceType = GetConstructionXamlType(instance.GetType());
 
@@ -620,6 +597,74 @@ public partial class XamlObjectWriter
         }
 
         return instance;
+    }
+
+    /// <summary>Selects the transparent or authorized factory runtime for the resolved owner.</summary>
+    /// <param name="owner">The resolved factory owner.</param>
+    /// <param name="methodName">The unqualified method name.</param>
+    /// <param name="arguments">The original invocation arguments.</param>
+    /// <param name="qualifiedMethodName">The qualified method name for errors.</param>
+    /// <returns>The factory result.</returns>
+    private object InvokeFactoryWithAccess(XamlType owner, string methodName, object[] arguments, string qualifiedMethodName)
+    {
+        if (_settings.AccessLevel is not null && _memberAccessPermissionDenied && !owner.IsPublic)
+        {
+            return InvokeElevatedFactory(owner.UnderlyingType, methodName, arguments, qualifiedMethodName, _factoryAccessRuntime);
+        }
+
+        try
+        {
+            var method = GetFactoryMethod(owner.UnderlyingType, methodName, arguments, BindingFlags.Public | BindingFlags.Static);
+            return method.Invoke(null, arguments);
+        }
+        catch (Exception error) when (_settings.AccessLevel is not null &&
+            Unwrap(error) is MissingMethodException or MethodAccessException)
+        {
+            if (Unwrap(error) is MethodAccessException)
+            {
+                _memberAccessPermissionDenied = true;
+            }
+
+            EnsureFactoryAccessRuntime();
+            return InvokeElevatedFactory(owner.UnderlyingType, methodName, arguments, qualifiedMethodName, _factoryAccessRuntime);
+        }
+        catch (Exception error) when (!IsCriticalUriContextError(error))
+        {
+            throw WriterError($"The invocation of a method '{qualifiedMethodName}' that matches the specified binding constraints threw an exception.", Unwrap(error));
+        }
+    }
+
+    /// <summary>Initializes authorized access only after a transparent invocation needs it.</summary>
+    private void EnsureFactoryAccessRuntime()
+    {
+        if (_factoryAccessRuntime is not null)
+        {
+            return;
+        }
+
+        var assembly = GetFactoryAccessAssembly();
+        _factoryAccessRuntime = new(assembly, GetFactoryPrivateAccessType(assembly));
+    }
+
+    /// <summary>Invokes a factory with an initialized authorized runtime.</summary>
+    /// <param name="owner">The resolved factory owner.</param>
+    /// <param name="methodName">The unqualified method name.</param>
+    /// <param name="arguments">The original invocation arguments.</param>
+    /// <param name="qualifiedMethodName">The qualified method name for errors.</param>
+    /// <param name="runtime">The successfully initialized authorized runtime.</param>
+    /// <returns>The factory result.</returns>
+    private object InvokeElevatedFactory(Type owner, string methodName, object[] arguments, string qualifiedMethodName, FactoryAccessRuntime runtime)
+    {
+        var (accessAssembly, privateAccessType) = runtime;
+        try
+        {
+            var method = GetAuthorizedFactoryMethod(owner, methodName, arguments, accessAssembly, privateAccessType);
+            return InvokeAuthorizedFactoryMethod(method, arguments);
+        }
+        catch (Exception error) when (!IsCriticalUriContextError(error))
+        {
+            throw WriterError($"The invocation of a method '{qualifiedMethodName}' that matches the specified binding constraints threw an exception.", Unwrap(error));
+        }
     }
 
     /// <summary>Gets a schema type or reports that the schema context blocked the CLR type.</summary>
@@ -848,6 +893,11 @@ public partial class XamlObjectWriter
             }
         }
     }
+
+    /// <summary>The assembly and optional private type held by an authorized runtime.</summary>
+    /// <param name="Assembly">The assembly granting access.</param>
+    /// <param name="PrivateAccessType">The optional private-access host type.</param>
+    private sealed record FactoryAccessRuntime(Assembly Assembly, Type PrivateAccessType);
 
     /// <summary>Distinguishes value nodes from completed objects in positional parameter syntax.</summary>
     /// <param name="Value">The unconverted value supplied by a value node.</param>
