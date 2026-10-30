@@ -12,6 +12,9 @@ public partial class XamlObjectWriter
     /// <summary>The frame distance between an object and its parent.</summary>
     private const int ParentFrameOffset = 2;
 
+    /// <summary>The frame distance between an extension and its dictionary destination.</summary>
+    private const int GrandParentFrameOffset = 3;
+
     /// <summary>Completes the current object and attaches it to its parent.</summary>
     public override void WriteEndObject()
     {
@@ -76,12 +79,19 @@ public partial class XamlObjectWriter
         object value = frame.Instance;
         if (frame.Type.IsMarkupExtension)
         {
-            EndInitialization(frame);
-            var extension = (MarkupExtension)_initializationRuntime.ReadCurrentInstance(this);
-            value = ProvideValue(extension, out var handled);
-            if (!handled)
+            if (HasObjectDependencies(frame.Instance))
             {
-                AttachProvidedValue(value);
+                DeferMarkupExtension(frame, parent);
+            }
+            else
+            {
+                EndInitialization(frame);
+                var extension = (MarkupExtension)_initializationRuntime.ReadCurrentInstance(this);
+                value = ProvideValue(extension, out var handled);
+                if (!handled)
+                {
+                    AttachProvidedValue(value);
+                }
             }
         }
         else
@@ -98,6 +108,11 @@ public partial class XamlObjectWriter
         if (_scopeDepth != 0 || _inDispose)
         {
             return;
+        }
+
+        if (frame.DeferredMarkupFixup is not null)
+        {
+            ResolveFixups(true);
         }
 
         RaiseNameScopeCompletion();

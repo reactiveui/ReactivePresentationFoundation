@@ -34,7 +34,7 @@ public partial class XamlObjectWriter
         }
 
         if (_inFlightFixupTargets.ContainsKey(instance) ||
-            _fixups.Exists(fixup => ReferenceEquals(fixup.Target?.Instance, instance)) ||
+            _fixups.Exists(fixup => ReferenceEquals(fixup.GraphTarget?.Instance, instance)) ||
             _pendingCollectionAdds.ContainsKey(instance))
         {
             return true;
@@ -118,7 +118,8 @@ public partial class XamlObjectWriter
     /// <summary>Finishes one consumed deferred initialization before notifying its parent.</summary>
     /// <param name="instance">The object's identity.</param>
     /// <param name="frame">The saved completion scope.</param>
-    private void FinishDeferredObject(object instance, ObjectFrame frame)
+    /// <param name="final">Whether name resolution has reached the final graph pass.</param>
+    private void FinishDeferredObject(object instance, ObjectFrame frame, bool final = false)
     {
         frame.CompletingInitialization = true;
         if (!frame.Retrieved && !frame.Initialized)
@@ -132,8 +133,232 @@ public partial class XamlObjectWriter
             OnAfterEndInit(frame.Instance);
         }
 
+        if (frame.DeferredMarkupFixup is { } markupFixup && _fixups.Remove(markupFixup))
+        {
+            if (final && markupFixup.Provider is WriterServiceProvider provider)
+            {
+                provider.CompleteNameResolution();
+            }
+
+            _ = ResolveAndAssignFixup(markupFixup, true, false);
+        }
+
         _ = _deferredObjects.Remove(instance);
         frame.CompletingInitialization = false;
+    }
+
+    /// <summary>Collects distinct unresolved names in the dependency closure of an extension.</summary>
+    /// <param name="instance">The object whose dependencies are inspected.</param>
+    /// <param name="names">The ordered distinct names accumulated so far.</param>
+    /// <param name="visited">The identities already inspected.</param>
+    private void CollectMarkupDependentNames(object instance, List<string> names, HashSet<object> visited)
+    {
+        if (instance is null || !visited.Add(instance))
+        {
+            return;
+        }
+
+        if (instance is NameFixup token)
+        {
+            CollectMarkupFixupNames(token, names, visited);
+            return;
+        }
+
+        foreach (var fixup in _fixups.ToArray())
+        {
+            if (ReferenceEquals(fixup.GraphTarget?.Instance, instance))
+            {
+                CollectMarkupFixupNames(fixup, names, visited);
+            }
+        }
+
+        CollectMarkupChildNames(instance, names, visited);
+    }
+
+    /// <summary>Collects a token's names before descending into a delayed first evaluation.</summary>
+    /// <param name="fixup">The unresolved assignment token.</param>
+    /// <param name="names">The ordered distinct names accumulated so far.</param>
+    /// <param name="visited">The identities already inspected.</param>
+    private void CollectMarkupFixupNames(NameFixup fixup, List<string> names, HashSet<object> visited)
+    {
+        foreach (var name in fixup.Names)
+        {
+            if (!names.Contains(name))
+            {
+                names.Add(name);
+            }
+        }
+
+        CollectMarkupDependentNames(fixup.DeferredMarkupFrame?.Instance, names, visited);
+    }
+
+    /// <summary>Collects names in ordinary structural and pending collection descendants.</summary>
+    /// <param name="instance">The containing object or collection.</param>
+    /// <param name="names">The ordered distinct names accumulated so far.</param>
+    /// <param name="visited">The identities already inspected.</param>
+    private void CollectMarkupChildNames(object instance, List<string> names, HashSet<object> visited)
+    {
+        var children = FindInitializationFrame(instance)?.UnresolvedChildren;
+        if (children is not null)
+        {
+            foreach (var child in children)
+            {
+                CollectMarkupDependentNames(child, names, visited);
+            }
+        }
+
+        if (!_pendingCollectionAdds.TryGetValue(instance, out var pending))
+        {
+            return;
+        }
+
+        foreach (var add in pending.Adds)
+        {
+            CollectMarkupDependentNames(add.Key, names, visited);
+            CollectMarkupDependentNames(add.Value, names, visited);
+        }
+    }
+
+    /// <summary>Processes eligible first evaluations before reporting remaining cycles.</summary>
+    private void DrainDeferredMarkupEvaluations()
+    {
+        bool progressed;
+        do
+        {
+            progressed = false;
+            foreach (var fixup in _fixups.ToArray())
+            {
+                if (fixup.DeferredMarkupFrame is not { } frame || !_fixups.Contains(fixup))
+                {
+                    continue;
+                }
+
+                HashSet<object> visiting = [with(comparer: ReferenceEqualityComparer.Instance)];
+                _ = CompleteFinalObjectDependency(frame.Instance, visiting);
+                progressed |= !_fixups.Contains(fixup);
+            }
+        }
+        while (progressed);
+    }
+
+    /// <summary>Rejects dependency cycles containing a first markup evaluation.</summary>
+    private void VerifyDeferredMarkupCycles()
+    {
+        var pending = _fixups.FindAll(static fixup => fixup.DeferredMarkupFrame is not null && fixup.Member is not null);
+        if (!pending.Exists(fixup => IsCyclicDeferredMarkupFrame(fixup.DeferredMarkupFrame)))
+        {
+            return;
+        }
+
+        var message = new System.Text.StringBuilder(
+            "Cannot call MarkupExtension.ProvideValue because of a cyclical dependency. " +
+            "Properties inside a MarkupExtension cannot reference objects that reference the result of the MarkupExtension. " +
+            "The affected MarkupExtensions are:");
+        foreach (var fixup in pending)
+        {
+            _ = message.AppendLine();
+            AppendDeferredMarkupCycleDescription(message, fixup.DeferredMarkupFrame);
+        }
+
+        throw new XamlObjectWriterException(message.ToString());
+    }
+
+    /// <summary>Traverses unresolved dependencies while allowing cycles containing only ordinary objects.</summary>
+    /// <param name="origin">The first evaluation whose dependency closure is inspected.</param>
+    /// <param name="instance">The current object identity.</param>
+    /// <param name="visited">The identities already inspected for this first evaluation.</param>
+    /// <returns>Whether a dependency leads back to the first evaluation.</returns>
+    private bool HasDeferredMarkupCycle(object origin, object instance, HashSet<object> visited)
+    {
+        if (instance is null || !visited.Add(instance))
+        {
+            return false;
+        }
+
+        return HasMarkupChildCycle(origin, FindInitializationFrame(instance), visited) ||
+            HasMarkupCollectionCycle(origin, instance, visited) || HasMarkupFirstRunCycle(origin, instance, visited);
+    }
+
+    /// <summary>Inspects structural child dependencies for a markup cycle.</summary>
+    /// <param name="origin">The first evaluation being inspected.</param>
+    /// <param name="frame">The retained or live construction scope.</param>
+    /// <param name="visited">The identities already inspected.</param>
+    /// <returns>Whether a structural child reaches the first evaluation.</returns>
+    private bool HasMarkupChildCycle(object origin, ObjectFrame frame, HashSet<object> visited)
+    {
+        if (frame?.UnresolvedChildren is null)
+        {
+            return false;
+        }
+
+        foreach (var child in frame.UnresolvedChildren)
+        {
+            if (IsMarkupCycleEdge(origin, child, visited))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>Inspects collection keys and items for a markup cycle.</summary>
+    /// <param name="origin">The first evaluation being inspected.</param>
+    /// <param name="instance">The collection destination.</param>
+    /// <param name="visited">The identities already inspected.</param>
+    /// <returns>Whether a pending add reaches the first evaluation.</returns>
+    private bool HasMarkupCollectionCycle(object origin, object instance, HashSet<object> visited)
+    {
+        if (!_pendingCollectionAdds.TryGetValue(instance, out var pending))
+        {
+            return false;
+        }
+
+        foreach (var add in pending.Adds)
+        {
+            if (IsMarkupCycleEdge(origin, add.Key, visited) || IsMarkupCycleEdge(origin, add.Value, visited))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>Inspects delayed first evaluations assigned to the current object.</summary>
+    /// <param name="origin">The first evaluation being inspected.</param>
+    /// <param name="instance">The assignment destination.</param>
+    /// <param name="visited">The identities already inspected.</param>
+    /// <returns>Whether a first evaluation reaches the origin.</returns>
+    private bool HasMarkupFirstRunCycle(object origin, object instance, HashSet<object> visited)
+    {
+        foreach (var fixup in _fixups.ToArray())
+        {
+            if (fixup.DeferredMarkupFrame is { } frame && ReferenceEquals(fixup.GraphTarget?.Instance, instance) &&
+                IsMarkupCycleEdge(origin, frame.Instance, visited, true))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>Follows a concrete object or reserved first-evaluation collection slot.</summary>
+    /// <param name="origin">The first evaluation being inspected.</param>
+    /// <param name="value">The dependency object or pending slot.</param>
+    /// <param name="visited">The identities already inspected.</param>
+    /// <param name="firstRun">Whether this edge requires the extension result rather than its object identity.</param>
+    /// <returns>Whether this edge leads back to the first evaluation.</returns>
+    private bool IsMarkupCycleEdge(object origin, object value, HashSet<object> visited, bool firstRun = false)
+    {
+        if (value is NameFixup token)
+        {
+            value = token.DeferredMarkupFrame?.Instance;
+            firstRun = token.DeferredMarkupFrame is not null;
+        }
+
+        return (firstRun && ReferenceEquals(origin, value)) || HasDeferredMarkupCycle(origin, value, visited);
     }
 
     /// <summary>Drains ordinary object cycles in deepest-first order after final name resolution.</summary>
@@ -161,8 +386,12 @@ public partial class XamlObjectWriter
         try
         {
             _ = _deferredObjects.TryGetValue(instance, out var frame);
-            if (_inFlightFixupTargets.ContainsKey(instance) || frame?.CompletingInitialization == true ||
-                _fixups.Exists(fixup => ReferenceEquals(fixup.Target?.Instance, instance)))
+            if (IsCyclicDeferredMarkupFrame(frame))
+            {
+                return false;
+            }
+
+            if (!CompleteFinalMarkupDependencies(instance, visiting) || IsFinalDependencyBlocked(instance, frame))
             {
                 return false;
             }
@@ -174,7 +403,7 @@ public partial class XamlObjectWriter
 
             if (IsDeferredFrameOffStack(instance, frame))
             {
-                FinishDeferredObject(instance, frame);
+                FinishDeferredObject(instance, frame, true);
             }
 
             return true;
@@ -184,6 +413,47 @@ public partial class XamlObjectWriter
             _ = visiting.Remove(instance);
         }
     }
+
+    /// <summary>Checks whether a pending first evaluation participates in a result dependency cycle.</summary>
+    /// <param name="frame">The retained extension scope.</param>
+    /// <returns>Whether the extension must remain unevaluated.</returns>
+    private bool IsCyclicDeferredMarkupFrame(ObjectFrame frame)
+    {
+        if (frame?.DeferredMarkupFixup is null)
+        {
+            return false;
+        }
+
+        HashSet<object> visited = [with(comparer: ReferenceEqualityComparer.Instance)];
+        return HasDeferredMarkupCycle(frame.Instance, frame.Instance, visited);
+    }
+
+    /// <summary>Finishes deferred first evaluations targeting an ordinary dependency.</summary>
+    /// <param name="instance">The destination identity.</param>
+    /// <param name="visiting">The active dependency traversal.</param>
+    /// <returns>Whether all first evaluations were able to finish.</returns>
+    private bool CompleteFinalMarkupDependencies(object instance, HashSet<object> visiting)
+    {
+        foreach (var fixup in _fixups.ToArray())
+        {
+            if (fixup.DeferredMarkupFrame is { } extensionFrame &&
+                ReferenceEquals(fixup.GraphTarget?.Instance, instance) &&
+                !CompleteFinalObjectDependency(extensionFrame.Instance, visiting))
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /// <summary>Checks callbacks and assignment tokens still blocking final initialization.</summary>
+    /// <param name="instance">The destination identity.</param>
+    /// <param name="frame">The retained initialization scope.</param>
+    /// <returns>Whether initialization must remain pending.</returns>
+    private bool IsFinalDependencyBlocked(object instance, ObjectFrame frame) =>
+        _inFlightFixupTargets.ContainsKey(instance) || frame?.CompletingInitialization == true ||
+        _fixups.Exists(fixup => ReferenceEquals(fixup.GraphTarget?.Instance, instance));
 
     /// <summary>Checks whether a retained initialization still belongs to this off-stack scope.</summary>
     /// <param name="instance">The object identity.</param>
@@ -293,7 +563,7 @@ public partial class XamlObjectWriter
         {
             foreach (var fixup in _fixups.ToArray())
             {
-                if (!_fixups.Contains(fixup))
+                if (fixup.DeferredMarkupFrame is not null || !_fixups.Contains(fixup))
                 {
                     continue;
                 }
@@ -302,6 +572,8 @@ public partial class XamlObjectWriter
                 _ = ResolveAndAssignFixup(fixup, true, false);
             }
 
+            DrainDeferredMarkupEvaluations();
+            VerifyDeferredMarkupCycles();
             CompleteFinalObjectDependencies();
             return;
         }
@@ -318,7 +590,7 @@ public partial class XamlObjectWriter
             progressed = false;
             foreach (var fixup in _fixups.ToArray())
             {
-                if (!_fixups.Contains(fixup) || !AreFixupNamesInitialized(fixup) || !_fixups.Remove(fixup))
+                if (fixup.DeferredMarkupFrame is not null || !_fixups.Contains(fixup) || !AreFixupNamesInitialized(fixup) || !_fixups.Remove(fixup))
                 {
                     continue;
                 }
@@ -386,7 +658,7 @@ public partial class XamlObjectWriter
     /// <returns>The resolved value, or null when a direct reference is missing.</returns>
     private object ResolveAndAssignFixup(NameFixup fixup, bool assign, bool retainDependency)
     {
-        var target = fixup.Target?.Instance;
+        var target = fixup.GraphTarget?.Instance;
         if (target is not null)
         {
             _ = _inFlightFixupTargets.TryGetValue(target, out var count);
@@ -395,6 +667,11 @@ public partial class XamlObjectWriter
 
         try
         {
+            if (fixup.DeferredMarkupFrame is not null)
+            {
+                return CompleteDeferredMarkupExtension(fixup);
+            }
+
             var value = fixup.Direct ? fixup.Scope.Resolve(fixup.Names[0]) : fixup.Extension?.ProvideValue(fixup.Provider);
             if (assign && (!fixup.Direct || value is not null))
             {
@@ -402,7 +679,7 @@ public partial class XamlObjectWriter
                 if (retainDependency)
                 {
                     // Final references retain their child edge after the assignment token is consumed.
-                    TrackChildDependency(fixup.Target, value);
+                    TrackChildDependency(fixup.GraphTarget, value);
                 }
             }
 
@@ -439,6 +716,12 @@ public partial class XamlObjectWriter
     /// <param name="value">The resolved value.</param>
     private void AssignResolvedFixup(NameFixup fixup, object value)
     {
+        if (fixup.Member is null)
+        {
+            _result = value;
+            return;
+        }
+
         if (fixup.PendingAdd is not { } pending)
         {
             AssignMember(fixup.Target, fixup.Member, value, fixup.Key);

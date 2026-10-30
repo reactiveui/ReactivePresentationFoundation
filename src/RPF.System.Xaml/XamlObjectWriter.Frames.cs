@@ -94,6 +94,9 @@ public partial class XamlObjectWriter
         /// <summary>The unresolved child objects whose initialization precedes this object.</summary>
         internal List<object> UnresolvedChildren;
 
+        /// <summary>The first markup evaluation awaiting this frame's initialization.</summary>
+        internal NameFixup DeferredMarkupFixup;
+
         /// <summary>The source line retained when initialization is deferred.</summary>
         internal int EndLineNumber;
 
@@ -160,6 +163,9 @@ public partial class XamlObjectWriter
         /// <summary>The destination object frame.</summary>
         internal ObjectFrame Target;
 
+        /// <summary>The dictionary whose initialization depends on a delayed key.</summary>
+        internal ObjectFrame DependencyTarget;
+
         /// <summary>The destination member.</summary>
         internal XamlMember Member;
 
@@ -175,6 +181,9 @@ public partial class XamlObjectWriter
         /// <summary>The original extension service provider.</summary>
         internal IServiceProvider Provider;
 
+        /// <summary>The extension frame awaiting its first evaluation, rather than a name reparse.</summary>
+        internal ObjectFrame DeferredMarkupFrame;
+
         /// <summary>Initializes a new instance of the <see cref="NameFixup"/> class.</summary>
         /// <param name="names">The required object names.</param>
         /// <param name="direct">Whether the resolved value can be assigned directly.</param>
@@ -184,5 +193,8 @@ public partial class XamlObjectWriter
             Names = snapshot.ToArray();
             Direct = direct;
         }
+
+        /// <summary>Gets the graph destination independently of the saved key receiver.</summary>
+        internal ObjectFrame GraphTarget => DependencyTarget ?? Target;
     }
 }

@@ -216,7 +216,7 @@ public partial class XamlObjectWriter
 
         /// <summary>Captures the current logical frame and ancestry for a delayed reparse.</summary>
         /// <returns>A separate provider whose context survives writer progress.</returns>
-        private WriterServiceProvider CreateReparseProvider()
+        internal WriterServiceProvider CreateReparseProvider()
         {
             var target = ReadServiceTarget();
             if (_useLiveParent && target is not null)
@@ -227,6 +227,7 @@ public partial class XamlObjectWriter
             var provider = Create(_writer, target, ReadServiceMember());
             provider._reparseContext = new(this, false);
             provider._reparseBaseUri = provider._reparseContext.BaseUri;
+            provider._reparseNameScope = ContextNameScope;
             return provider;
         }
     }
