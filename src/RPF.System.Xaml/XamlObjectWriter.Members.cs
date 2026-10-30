@@ -123,15 +123,20 @@ public partial class XamlObjectWriter
     private object GetExistingMemberValue(XamlMember parentMember, object parentInstance)
     {
         object value;
-        try
+        if (!parentMember.IsDirective)
         {
-            value = parentMember.IsDirective
-                ? parentMember.Type.Invoker.CreateInstance(null)
-                : parentMember.Invoker.GetValue(parentInstance);
+            value = GetMemberWithAccess(parentMember, parentInstance);
         }
-        catch (Exception error) when (!IsCriticalUriContextError(error))
+        else
         {
-            throw WriterError($"Get property '{parentMember}' threw an exception.", Unwrap(error));
+            try
+            {
+                value = parentMember.Type.Invoker.CreateInstance(null);
+            }
+            catch (Exception error) when (!IsCriticalUriContextError(error))
+            {
+                throw WriterError($"Get property '{parentMember}' threw an exception.", Unwrap(error));
+            }
         }
 
         return value ?? throw WriterError($"Collection property '{parentInstance.GetType()}'.'{parentMember.Name}' is null.");

@@ -218,6 +218,88 @@ public partial class XamlObjectWriter
         return invoker.Invoke(arguments.AsSpan());
     }
 
+    /// <summary>Checks whether transparent member invocation requires elevated access.</summary>
+    /// <param name="error">The original transparent invocation failure.</param>
+    /// <returns>Whether the failure triggers the elevated runtime.</returns>
+    private static bool IsTransparentMemberAccessDenied(Exception error) =>
+        error is System.Security.SecurityException ||
+        (!IsCriticalUriContextError(error) && Unwrap(error) is MethodAccessException);
+
+    /// <summary>Checks the bounded instance accessor signature.</summary>
+    /// <param name="method">The selected accessor.</param>
+    /// <param name="write">Whether the accessor writes a value.</param>
+    /// <returns>Whether its signature is supported.</returns>
+    private static bool IsSupportedMemberAccessor(MethodInfo method, bool write)
+    {
+        if (!IsSupportedMemberMethodShape(method))
+        {
+            return false;
+        }
+
+        var parameters = method.GetParameters();
+        return write
+            ? method.ReturnType == typeof(void) && parameters.Length == 1 && IsSupportedMemberValueType(parameters[0].ParameterType)
+            : parameters.Length == 0 && IsSupportedMemberValueType(method.ReturnType);
+    }
+
+    /// <summary>Checks the method and declaring type for bounded instance invocation.</summary>
+    /// <param name="method">The selected accessor.</param>
+    /// <returns>Whether the method shape is supported.</returns>
+    private static bool IsSupportedMemberMethodShape(MethodInfo method) =>
+        !method.IsStatic && !method.IsGenericMethod && !method.ContainsGenericParameters &&
+        (method.CallingConvention & CallingConventions.VarArgs) == 0 &&
+        method.DeclaringType.IsClass && IsAuthorizedFactoryReferenceType(method.DeclaringType);
+
+    /// <summary>Checks an ordinary reference or value type without accepting byrefs.</summary>
+    /// <param name="type">The accessor value type.</param>
+    /// <returns>Whether the type supports bounded invocation.</returns>
+    private static bool IsSupportedMemberValueType(Type type) =>
+        IsAuthorizedFactoryReferenceType(type) || IsAuthorizedFactoryValueType(type);
+
+    /// <summary>Checks an instance accessor against the explicitly granted access.</summary>
+    /// <param name="method">The selected accessor.</param>
+    /// <param name="accessAssembly">The explicitly authorized assembly.</param>
+    /// <param name="privateAccessType">The explicitly authorized private-access type, if any.</param>
+    /// <returns>Whether the accessor is authorized.</returns>
+    private static bool IsMemberAccessorAuthorized(MethodInfo method, Assembly accessAssembly, Type privateAccessType) =>
+        method.IsPublic || method.DeclaringType == privateAccessType ||
+        ((method.IsAssembly || method.IsFamilyOrAssembly) && method.DeclaringType.Assembly == accessAssembly);
+
+    /// <summary>Checks an original member target or value using native cast and unbox rules.</summary>
+    /// <param name="type">The required CLR type.</param>
+    /// <param name="value">The original value to validate.</param>
+    private static void ValidateMemberArgument(Type type, object value)
+    {
+        if (type.IsValueType)
+        {
+            ValidateFactoryValueArgument(type, value);
+        }
+        else if (value is not null && !type.IsInstanceOfType(value))
+        {
+            throw new InvalidCastException();
+        }
+    }
+
+    /// <summary>Resolves and authorizes an ordinary instance member accessor.</summary>
+    /// <param name="member">The member being accessed.</param>
+    /// <param name="write">Whether the member is being written.</param>
+    /// <param name="accessAssembly">The explicitly authorized assembly.</param>
+    /// <param name="privateAccessType">The explicitly authorized private-access type, if any.</param>
+    /// <returns>The selected and authorized accessor.</returns>
+    private static MethodInfo GetAuthorizedMemberAccessor(XamlMember member, bool write, Assembly accessAssembly, Type privateAccessType)
+    {
+        var method = (write ? member.Invoker.UnderlyingSetter : member.Invoker.UnderlyingGetter)
+            ?? throw new NotSupportedException(write ? $"Cannot set read-only property '{member}'." : $"Cannot get write-only property '{member}'.");
+
+        if (member.IsDirective || member.IsAttachable || member.IsEvent ||
+            !IsSupportedMemberAccessor(method, write) || !IsMemberAccessorAuthorized(method, accessAssembly, privateAccessType))
+        {
+            throw new MethodAccessException($"The accessor for '{member}' is outside the supported authorized member scope.");
+        }
+
+        return method;
+    }
+
     /// <summary>Selects a static factory using the native writer's binding rules.</summary>
     /// <param name="type">The type declaring the factory.</param>
     /// <param name="methodName">The factory method name.</param>
@@ -782,6 +864,94 @@ public partial class XamlObjectWriter
             throw WriterError($"The invocation of a method '{qualifiedMethodName}' that matches the specified binding constraints threw an exception.", Unwrap(error));
         }
     }
+
+    /// <summary>Reads a member through the transparent or authorized runtime.</summary>
+    /// <param name="member">The member being read.</param>
+    /// <param name="target">The captured target instance.</param>
+    /// <returns>The member value.</returns>
+    private object GetMemberWithAccess(XamlMember member, object target) =>
+        InvokeMemberWithAccess(member, target, null, false);
+
+    /// <summary>Writes a member through the transparent or authorized runtime.</summary>
+    /// <param name="member">The member being written.</param>
+    /// <param name="target">The captured target instance.</param>
+    /// <param name="value">The captured value.</param>
+    private void SetMemberWithAccess(XamlMember member, object target, object value) =>
+        _ = InvokeMemberWithAccess(member, target, value, true);
+
+    /// <summary>Selects the transparent or authorized runtime for a member.</summary>
+    /// <param name="member">The member being accessed.</param>
+    /// <param name="target">The captured target instance.</param>
+    /// <param name="value">The captured value for a write.</param>
+    /// <param name="write">Whether the member is being written.</param>
+    /// <returns>The value read, or null after a write.</returns>
+    private object InvokeMemberWithAccess(XamlMember member, object target, object value, bool write)
+    {
+        if (_settings.AccessLevel is not null && _memberAccessPermissionDenied &&
+            !(write ? member.IsWritePublic : member.IsReadPublic) &&
+            member.Invoker.GetType() == typeof(Schema.XamlMemberInvoker))
+        {
+            return InvokeElevatedMember(member, target, value, write, _factoryAccessRuntime);
+        }
+
+        try
+        {
+            if (!write)
+            {
+                return member.Invoker.GetValue(target);
+            }
+
+            member.Invoker.SetValue(target, value);
+            return null;
+        }
+        catch (Exception error) when (_settings.AccessLevel is not null && IsTransparentMemberAccessDenied(error))
+        {
+            _memberAccessPermissionDenied = true;
+            EnsureFactoryAccessRuntime();
+            return InvokeElevatedMember(member, target, value, write, _factoryAccessRuntime);
+        }
+        catch (Exception error) when (!IsCriticalUriContextError(error))
+        {
+            throw MemberInvocationError(member, write, Unwrap(error));
+        }
+    }
+
+    /// <summary>Invokes a bounded, authorized member accessor.</summary>
+    /// <param name="member">The member being accessed.</param>
+    /// <param name="target">The captured target instance.</param>
+    /// <param name="value">The captured value for a write.</param>
+    /// <param name="write">Whether the member is being written.</param>
+    /// <param name="runtime">The successfully initialized authorized runtime.</param>
+    /// <returns>The value read, or null after a write.</returns>
+    private object InvokeElevatedMember(XamlMember member, object target, object value, bool write, FactoryAccessRuntime runtime)
+    {
+        var (accessAssembly, privateAccessType) = runtime;
+        try
+        {
+            var method = GetAuthorizedMemberAccessor(member, write, accessAssembly, privateAccessType);
+            ValidateMemberArgument(method.DeclaringType, target);
+            if (write)
+            {
+                ValidateMemberArgument(method.GetParameters()[0].ParameterType, value);
+            }
+
+            _ = target.GetType();
+            var invoker = MethodInvoker.Create(method);
+            return write ? invoker.Invoke(target, value) : invoker.Invoke(target);
+        }
+        catch (Exception error) when (!IsCriticalUriContextError(error))
+        {
+            throw MemberInvocationError(member, write, Unwrap(error));
+        }
+    }
+
+    /// <summary>Creates the native member invocation error.</summary>
+    /// <param name="member">The member being accessed.</param>
+    /// <param name="write">Whether the member is being written.</param>
+    /// <param name="error">The member invocation failure.</param>
+    /// <returns>The wrapped writer error.</returns>
+    private XamlObjectWriterException MemberInvocationError(XamlMember member, bool write, Exception error) =>
+        WriterError(write ? $"Set property '{member}' threw an exception." : $"Get property '{member}' threw an exception.", error);
 
     /// <summary>Initializes authorized access only after a transparent invocation needs it.</summary>
     private void EnsureFactoryAccessRuntime()

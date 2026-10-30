@@ -151,13 +151,6 @@ public partial class XamlObjectWriter
             return;
         }
 
-        try
-        {
-            member.Invoker.SetValue(frame.Instance, value);
-        }
-        catch (Exception error)
-        {
-            throw WriterError($"Set property '{member}' threw an exception.", Unwrap(error));
-        }
+        SetMemberWithAccess(member, frame.Instance, value);
     }
 }
