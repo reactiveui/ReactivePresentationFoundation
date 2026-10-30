@@ -376,8 +376,8 @@ public partial class XamlObjectWriter
     /// <param name="privateAccessType">The explicitly authorized private-access type, if any.</param>
     /// <returns>Whether the selected method is accessible under the configured grant.</returns>
     private static bool IsFactoryMethodAuthorized(MethodInfo method, Assembly accessAssembly, Type privateAccessType) =>
-        method.IsPublic || (method.IsPrivate && method.DeclaringType == privateAccessType) ||
-        (method.IsAssembly && method.DeclaringType.Assembly == accessAssembly);
+        method.IsPublic || method.DeclaringType == privateAccessType ||
+        ((method.IsAssembly || method.IsFamilyOrAssembly) && method.DeclaringType.Assembly == accessAssembly);
 
     /// <summary>Constructs an instance in the scope active after the constructor returns.</summary>
     /// <param name="frame">The frame supplying construction inputs.</param>
