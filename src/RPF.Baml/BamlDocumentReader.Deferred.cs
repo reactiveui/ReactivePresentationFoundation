@@ -74,6 +74,13 @@ internal sealed partial class BamlDocumentReader
             : offset > previous && offset < length && (previous != -1 || offset == 0);
     }
 
+    /// <summary>Checks whether a static key body can end at its current parsing stage.</summary>
+    /// <param name="record">The serialized record kind.</param>
+    /// <param name="stage">The current key parsing stage.</param>
+    /// <returns>Whether the record closes a complete or empty key body.</returns>
+    private static bool IsCompiledStaticKeyEnd(BamlRecordType record, int stage) =>
+        record == BamlRecordType.KeyElementEnd && stage is StaticKeyStart or StaticKeyEnd or StaticKeyNamed;
+
     /// <summary>Copies protocol metadata without sharing mutable reader state between factories.</summary>
     /// <typeparam name="T">The metadata value type.</typeparam>
     /// <param name="source">The original metadata table.</param>
@@ -513,7 +520,7 @@ internal sealed partial class BamlDocumentReader
             writer.WriteEndMember();
             stage = StaticKeyEnd;
         }
-        else if (record == BamlRecordType.KeyElementEnd && stage is StaticKeyEnd or StaticKeyNamed)
+        else if (IsCompiledStaticKeyEnd(record, stage))
         {
             writer.WriteEndObject();
             writer.Close();

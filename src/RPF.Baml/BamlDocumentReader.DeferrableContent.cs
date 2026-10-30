@@ -28,6 +28,9 @@ internal sealed partial class BamlDocumentReader
     /// <summary>The native sentinel for an absent delayed connection.</summary>
     private const int NoDelayedConnectionId = -1;
 
+    /// <summary>The WPF known-string identifier for the x:Uid directive.</summary>
+    private const short UidDirectiveId = -2;
+
     /// <summary>The WPF XmlLanguageConverter protocol identifier.</summary>
     private const short XmlLanguageConverterId = -757;
 
@@ -808,6 +811,7 @@ internal sealed partial class BamlDocumentReader
         BamlRecordType.PropertyIListStart => ReadCompiledListStart(scope),
         BamlRecordType.PropertyComplexEnd or BamlRecordType.PropertyIListEnd or BamlRecordType.PropertyArrayEnd => ReadCompiledComplexEnd(scope),
         BamlRecordType.Property or BamlRecordType.PropertyWithConverter => ReadCompiledProperty(record, end, scope),
+        BamlRecordType.DefAttribute => ReadCompiledUid(end, scope),
         BamlRecordType.PropertyStringReference => ReadCompiledStringReference(scope),
         BamlRecordType.PropertyTypeReference => ReadCompiledTypeReference(scope),
         BamlRecordType.ConnectionId => ReadCompiledConnection(scope),
@@ -943,6 +947,32 @@ internal sealed partial class BamlDocumentReader
         scope.Current.HasChild = false;
         scope.Current.IsListProperty = true;
         scope.Writer.WriteStartMember(member);
+        return true;
+    }
+
+    /// <summary>Translates the known x:Uid directive without resolving its writer-owned alias.</summary>
+    /// <param name="end">The exclusive record boundary.</param>
+    /// <param name="scope">The independent node translation state.</param>
+    /// <returns>Whether the directive belongs to the supported cohort.</returns>
+    private bool ReadCompiledUid(long end, CompiledNodeScope scope)
+    {
+        if (scope.Current is not { Member: null, ImplicitItemsOpen: false })
+        {
+            return false;
+        }
+
+        var value = ReadString(end);
+        if (end - _reader.BaseStream.Position < sizeof(short))
+        {
+            throw new InvalidDataException("BAML directive identifier exceeds its record boundary.");
+        }
+
+        if (_reader.ReadInt16() != UidDirectiveId)
+        {
+            return false;
+        }
+
+        WriteCompiledMember(scope.Writer, XamlLanguage.Uid, value);
         return true;
     }
 
