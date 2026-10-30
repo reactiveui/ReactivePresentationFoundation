@@ -96,15 +96,6 @@
           "tests/RPF.Baml.Tests/WpfDeferredLoaderLineInfo"
         ],
         "tokenHash": "8355F0ED7C77EE88ECB70B8037E102E1C560E7721E5E93B94089A0A016310DC6"
-      },
-      "group-description-empty-sort-parity": {
-        "owner": "claude-haiku-rpf-b795d3302318413db73fd4147ab35d56",
-        "expiresUtc": "2026-10-30T21:20:05.3717192\u002B00:00",
-        "scopes": [
-          "src/RPF.WindowsBase/GroupDescription.cs",
-          "tests/RPF.WindowsBase.Tests/GroupDescriptionEmptySortParity"
-        ],
-        "tokenHash": "E3B62DE670487E92614CD9809E0510B5B1E896E0439418E8A985A3318BA84276"
       }
     },
     "completed": {
@@ -421,6 +412,13 @@
         "summary": "Match WPF base XAML set-value callback dispatch for markup extensions and type converters without XamlTypeInvoker lookup.",
         "tests": "Windows x64 XamlSetCallBaseParity* 4/4 on net10.0 and net11.0 (Release). Linux Fedora 45 (WSL) net10.0 at e5f2598df: XamlSetCallBaseParity* 4/4. Public signatures of XamlSetMarkupExtensionEventArgs and XamlSetTypeConverterEventArgs compared with WPF 10.0.13 System.Xaml reference by metadata dump: identical. Full Presentation.Tests net10.0 run at base 30d7662dc showed only the 64 baseline failures, none in XamlSetCallBase. Native WPF and Native AOT not run.",
         "completedUtc": "2026-10-30T17:19:31.8623932\u002B00:00",
+        "owner": "claude-haiku-rpf-b795d3302318413db73fd4147ab35d56"
+      },
+      "group-description-empty-sort-parity": {
+        "commit": "b24d6cbe7be12aec6a3f72fcf5e5c878a7903c4b",
+        "summary": "Retain the group comparer and match WPF live-count evaluation and notification order for empty SortDescriptions sort changes.",
+        "tests": "Windows x64 GroupDescription* 34/34 on net10.0 and net11.0 (Release); WindowsBase.Tests builds 0 warnings, 0 errors on both TFMs. Linux Fedora 45 (WSL) strict Release net10.0 build (-warnaserror) of tests/RPF.WindowsBase.Tests at e5f2598df: 0 warnings, 0 errors; GroupDescription* 34/34. Native WPF not run; full RPF.WindowsBase.Tests suite not run in this session.",
+        "completedUtc": "2026-10-30T17:22:58.3956730\u002B00:00",
         "owner": "claude-haiku-rpf-b795d3302318413db73fd4147ab35d56"
       }
     },
@@ -6178,6 +6176,13 @@
         "command": "claim",
         "baseCommit": "bb24fb68749593cce9e778f1cab810013aa53132",
         "validUntilUtc": "2026-10-30T21:20:05.3717192\u002B00:00"
+      },
+      "cb6e8512b1564e09b48fbc9fdebebe9b": {
+        "id": "group-description-empty-sort-parity",
+        "owner": "claude-haiku-rpf-b795d3302318413db73fd4147ab35d56",
+        "command": "complete",
+        "baseCommit": "7df87b0451f70200a552e5131c05189b737ad9f5",
+        "validUntilUtc": "2026-10-30T21:20:05.3717192\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -6713,7 +6718,7 @@
     {
       "id": "group-description-empty-sort-parity",
       "priority": 2,
-      "status": "in-progress",
+      "status": "complete",
       "title": "Match WPF group sort comparer retention",
       "source": "WPF GroupDescription retains CustomSort when the current SortDescriptions collection is empty on a change notification; RPF discards it unconditionally.",
       "dependsOn": [],
@@ -6726,14 +6731,7 @@
         "Add source-derived C# tests for empty and nonempty changes, notification reentry and run relevant Linux tests."
       ],
       "nextActions": "Claim before edits; compare current live association with WPF and test accepted state and reentrant change ordering.",
-      "claim": {
-        "owner": "claude-haiku-rpf-b795d3302318413db73fd4147ab35d56",
-        "expiresUtc": "2026-10-30T21:20:05.3717192\u002B00:00",
-        "scopes": [
-          "src/RPF.WindowsBase/GroupDescription.cs",
-          "tests/RPF.WindowsBase.Tests/GroupDescriptionEmptySortParity"
-        ]
-      },
+      "claim": null,
       "lastCheckpoint": {
         "commit": "b24d6cbe7be12aec6a3f72fcf5e5c878a7903c4b",
         "summary": "Retain CustomSort for empty SortDescriptions notifications, matching WPF live-count evaluation and notification ordering.",
@@ -6741,6 +6739,13 @@
         "nextActions": "Run full Linux WindowsBase.Tests build and targeted GroupDescription tests when resources permit; verify native WPF reentrant and detached association behavior before completion.",
         "recordedUtc": "2026-10-29T15:03:54.2620366\u002B00:00",
         "owner": "codex-linux-groupsort-20261029"
+      },
+      "completion": {
+        "commit": "b24d6cbe7be12aec6a3f72fcf5e5c878a7903c4b",
+        "summary": "Retain the group comparer and match WPF live-count evaluation and notification order for empty SortDescriptions sort changes.",
+        "tests": "Windows x64 GroupDescription* 34/34 on net10.0 and net11.0 (Release); WindowsBase.Tests builds 0 warnings, 0 errors on both TFMs. Linux Fedora 45 (WSL) strict Release net10.0 build (-warnaserror) of tests/RPF.WindowsBase.Tests at e5f2598df: 0 warnings, 0 errors; GroupDescription* 34/34. Native WPF not run; full RPF.WindowsBase.Tests suite not run in this session.",
+        "completedUtc": "2026-10-30T17:22:58.3956730\u002B00:00",
+        "owner": "claude-haiku-rpf-b795d3302318413db73fd4147ab35d56"
       }
     },
     {
