@@ -77,7 +77,7 @@ public partial class XamlObjectWriter
 
         if (member == XamlLanguage.Name)
         {
-            _nameScope.RegisterName((string)value, frame.Instance);
+            RegisterDirectiveName(frame, (string)value);
             return true;
         }
 
@@ -100,6 +100,26 @@ public partial class XamlObjectWriter
 
         frame.FactoryMethod = (string)value;
         return true;
+    }
+
+    /// <summary>Registers a directive name or retains it for delayed construction.</summary>
+    /// <param name="frame">The object receiving the name.</param>
+    /// <param name="name">The directive name.</param>
+    private void RegisterDirectiveName(ObjectFrame frame, string name)
+    {
+        if (frame.Instance is not NameFixup token)
+        {
+            _nameScope.RegisterName(name, frame.Instance);
+            return;
+        }
+
+        if (!token.IsInitializationValueFixup || token.Direct)
+        {
+            return;
+        }
+
+        frame.PendingInitializationName = name;
+        frame.PendingInitializationNameScope = _nameScope;
     }
 
     /// <summary>Dispatches a converted compiled markup connection identifier.</summary>
@@ -169,8 +189,14 @@ public partial class XamlObjectWriter
             return;
         }
 
-        PrepareMember(frame, property);
-        AssignMember(frame, property, ConvertValue(frame, property, value, property.Type), null);
+        if (!_settings.SkipDuplicatePropertyCheck && frame.Members.Contains(property))
+        {
+            throw new XamlDuplicateMemberException(property, frame.Type);
+        }
+
+        _ = frame.Members.Add(property);
+        var converted = ConvertConstructionValue(frame, property.TypeConverter, value, property, property.Name);
+        AssignMember(frame, property, converted, null);
     }
 
     /// <summary>Adds a value to a collection or dictionary with typed failure wrapping.</summary>

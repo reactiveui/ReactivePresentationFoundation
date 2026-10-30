@@ -23,6 +23,23 @@ public partial class XamlObjectWriter
     /// <summary>Gets the scope visible to services after the live root is popped.</summary>
     private WriterNameScope ServiceNameScope => _scopeDepth == 0 ? _externalNameScope : _nameScope;
 
+    /// <summary>Preserves the construction context when conversion returns another token.</summary>
+    /// <param name="fixup">The consumed assignment token.</param>
+    /// <param name="next">The replacement token.</param>
+    private static void TransferInitializationFixup(NameFixup fixup, NameFixup next)
+    {
+        if (!fixup.IsInitializationValueFixup)
+        {
+            return;
+        }
+
+        next.IsInitializationValueFixup = !next.Direct;
+        next.InitializationFrame = fixup.InitializationFrame;
+        next.InitializationType = fixup.InitializationType;
+        next.ConverterInput = fixup.ConverterInput;
+        next.InitializationFrame.Instance = next;
+    }
+
     /// <summary>Checks direct and transitive initialization dependencies by object identity.</summary>
     /// <param name="instance">The object whose properties are being initialized.</param>
     /// <returns>Whether initialization still depends on unresolved values.</returns>
@@ -650,6 +667,8 @@ public partial class XamlObjectWriter
             var value = ReadResolvedFixupValue(fixup);
             if (!fixup.Direct && value is NameFixup next)
             {
+                TransferInitializationFixup(fixup, next);
+
                 TransferDeferredMarkupFixup(fixup, next, fixup.Extension);
                 return value;
             }
@@ -680,6 +699,17 @@ public partial class XamlObjectWriter
         if (fixup.Direct)
         {
             return fixup.Scope.Resolve(fixup.Names[0]);
+        }
+
+        if (fixup.IsInitializationValueFixup)
+        {
+            return ConvertConstructionValue(
+                fixup.InitializationFrame,
+                fixup.InitializationType.TypeConverter,
+                fixup.ConverterInput,
+                XamlLanguage.Initialization,
+                fixup.InitializationType.Name,
+                (WriterServiceProvider)fixup.Provider);
         }
 
         if (fixup.IsPropertyValueFixup)
@@ -724,6 +754,17 @@ public partial class XamlObjectWriter
     /// <param name="value">The resolved value.</param>
     private void AssignResolvedFixup(NameFixup fixup, object value)
     {
+        if (fixup.InitializationFrame is { } initializationFrame)
+        {
+            initializationFrame.Instance = value;
+            initializationFrame.Initialized = true;
+            if (initializationFrame.PendingInitializationName is { } name)
+            {
+                initializationFrame.PendingInitializationNameScope.RegisterName(name, value);
+                initializationFrame.PendingInitializationName = null;
+            }
+        }
+
         if (fixup.Member is null)
         {
             _result = value;

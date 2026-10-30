@@ -58,8 +58,15 @@ public partial class XamlObjectWriter
     /// <param name="value">The original value.</param>
     /// <param name="member">The construction directive.</param>
     /// <param name="targetName">The type name used in conversion errors.</param>
+    /// <param name="capturedService">The saved context for delayed initialization conversion.</param>
     /// <returns>The converted or original value.</returns>
-    private object ConvertConstructionValue(ObjectFrame frame, Schema.XamlValueConverter<TypeConverter> descriptor, object value, XamlMember member, string targetName)
+    private object ConvertConstructionValue(
+        ObjectFrame frame,
+        Schema.XamlValueConverter<TypeConverter> descriptor,
+        object value,
+        XamlMember member,
+        string targetName,
+        WriterServiceProvider capturedService = null)
     {
         try
         {
@@ -70,19 +77,35 @@ public partial class XamlObjectWriter
 
             var converter = descriptor.ConverterInstance;
             if (converter is null ||
-                (!(_settings.IgnoreCanConvert && value is string) && !converter.CanConvertFrom(value.GetType())))
+                !CanConvertConstructionValue(converter, value))
             {
                 return value;
             }
 
-            var service = WriterServiceProvider.Create(this, frame, member);
-            return converter.ConvertFrom(service, CultureInfo.InvariantCulture, value);
+            var service = capturedService ?? WriterServiceProvider.Create(this, frame, member);
+            var converted = converter.ConvertFrom(service, CultureInfo.InvariantCulture, value);
+            if (member == XamlLanguage.Initialization && converted is NameFixup fixup)
+            {
+                fixup.IsInitializationValueFixup = !fixup.Direct;
+                fixup.InitializationType = frame.Type;
+                fixup.InitializationFrame = frame;
+                fixup.ConverterInput = value;
+            }
+
+            return converted;
         }
         catch (Exception error) when (!IsCriticalUriContextError(error))
         {
             throw WriterError($"Failed to create a '{targetName}' from the text '{value}'.", error);
         }
     }
+
+    /// <summary>Checks construction conversion support with the configured string override.</summary>
+    /// <param name="converter">The selected converter.</param>
+    /// <param name="value">The original construction input.</param>
+    /// <returns>Whether conversion should be attempted.</returns>
+    private bool CanConvertConstructionValue(TypeConverter converter, object value) =>
+        (_settings.IgnoreCanConvert && value is string) || converter.CanConvertFrom(value.GetType());
 
     /// <summary>Converts a member value unless its receiver owns the assignment.</summary>
     /// <param name="frame">The destination object frame.</param>

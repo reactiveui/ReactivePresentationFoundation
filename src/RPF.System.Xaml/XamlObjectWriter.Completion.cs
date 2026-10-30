@@ -169,6 +169,13 @@ public partial class XamlObjectWriter
     /// <param name="value">The object value.</param>
     private void CompleteNonMarkupObject(ObjectFrame frame, ObjectFrame parent, object value)
     {
+        if (value is NameFixup token)
+        {
+            CompleteNonMarkupFixup(frame, parent, token);
+
+            return;
+        }
+
         RetainDeferredObject(frame);
         TrackChildDependency(parent, value);
         if (_scopeDepth > 1 && !frame.AssignedAtCreation)
@@ -190,6 +197,27 @@ public partial class XamlObjectWriter
         _ = _deferredObjects.Remove(frame.Instance);
         FlushPendingCollection(frame);
         EndInitialization(Current);
+    }
+
+    /// <summary>Attaches a construction token or resolves its root graph.</summary>
+    /// <param name="frame">The object being completed.</param>
+    /// <param name="parent">The destination object, or null for the root.</param>
+    /// <param name="token">The construction fixup token.</param>
+    private void CompleteNonMarkupFixup(ObjectFrame frame, ObjectFrame parent, NameFixup token)
+    {
+        if (parent is not null)
+        {
+            AttachObject(parent, frame, token);
+            return;
+        }
+
+        _fixups.Add(token);
+        if (_inDispose)
+        {
+            return;
+        }
+
+        ResolveFixups(true);
     }
 
     /// <summary>Evaluates a markup extension with services for its destination.</summary>

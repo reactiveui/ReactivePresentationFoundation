@@ -106,6 +106,12 @@ public partial class XamlObjectWriter
         /// <summary>Whether initialization syntax supplied this object through a type converter.</summary>
         internal bool IsTypeConvertedObject;
 
+        /// <summary>The name awaiting an initialization converter's delayed result.</summary>
+        internal string PendingInitializationName;
+
+        /// <summary>The name scope receiving the delayed initialization result.</summary>
+        internal WriterNameScope PendingInitializationNameScope;
+
         /// <summary>The active argument collection; null on scopes without an argument directive.</summary>
         internal List<object> Arguments;
 
@@ -186,6 +192,15 @@ public partial class XamlObjectWriter
 
         /// <summary>Whether this token reparses a property conversion rather than an extension.</summary>
         internal bool IsPropertyValueFixup;
+
+        /// <summary>Whether this token reparses an initialization conversion.</summary>
+        internal bool IsInitializationValueFixup;
+
+        /// <summary>The initialization type whose converter must be replayed.</summary>
+        internal XamlType InitializationType;
+
+        /// <summary>The converted object's frame, independent of its assignment destination.</summary>
+        internal ObjectFrame InitializationFrame;
 
         /// <summary>The original extension service provider.</summary>
         internal IServiceProvider Provider;

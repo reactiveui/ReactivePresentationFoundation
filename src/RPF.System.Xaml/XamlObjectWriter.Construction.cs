@@ -82,6 +82,36 @@ public partial class XamlObjectWriter
         return true;
     }
 
+    /// <summary>Selects a public static factory using the native writer's binding rules.</summary>
+    /// <param name="type">The type declaring the factory.</param>
+    /// <param name="methodName">The factory method name.</param>
+    /// <param name="arguments">The original argument array.</param>
+    /// <returns>The selected factory method.</returns>
+    private static MethodInfo GetPublicFactoryMethod(Type type, string methodName, object[] arguments)
+    {
+        const BindingFlags flags = BindingFlags.Public | BindingFlags.Static;
+        MethodInfo factory = null;
+        if (arguments is null || arguments.Length == 0)
+        {
+            factory = type.GetMethod(methodName, flags, null, Type.EmptyTypes, null);
+        }
+
+        if (factory is null)
+        {
+            var members = type.GetMember(methodName, MemberTypes.Method, flags);
+            if (members is not MethodBase[] methods)
+            {
+                methods = new MethodBase[members.Length];
+                Array.Copy(members, methods, members.Length);
+            }
+
+            // WPF binds through a local argument reference and invokes with the original array.
+            factory = (MethodInfo)Type.DefaultBinder.BindToMethod(flags, methods, ref arguments, null, null, null, out _);
+        }
+
+        return factory;
+    }
+
     /// <summary>Constructs an instance in the scope active after the constructor returns.</summary>
     /// <param name="frame">The frame supplying construction inputs.</param>
     private void EnsureInstance(ObjectFrame frame)
@@ -243,13 +273,8 @@ public partial class XamlObjectWriter
         object instance;
         try
         {
-            instance = factory.Owner.UnderlyingType.InvokeMember(
-                factory.Method,
-                BindingFlags.Public | BindingFlags.Static | BindingFlags.InvokeMethod,
-                null,
-                null,
-                arguments,
-                CultureInfo.CurrentCulture);
+            var method = GetPublicFactoryMethod(factory.Owner.UnderlyingType, factory.Method, arguments);
+            instance = method.Invoke(null, arguments);
         }
         catch (Exception error) when (!IsCriticalUriContextError(error))
         {
