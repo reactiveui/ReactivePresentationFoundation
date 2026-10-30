@@ -198,7 +198,8 @@ public partial class XamlObjectWriter
     /// <returns>Whether the owner supports authorized constructor invocation.</returns>
     private static bool IsAuthorizedConstructorOwner(Type owner, Assembly accessAssembly, Type privateAccessType) =>
         IsAuthorizedFactoryReferenceType(owner) || IsAuthorizedInternalConstructorOwner(owner, accessAssembly) ||
-        (!owner.IsAbstract && IsAuthorizedExactNestedHost(owner, accessAssembly, privateAccessType));
+        (!owner.IsAbstract && (IsAuthorizedExactNestedHost(owner, accessAssembly, privateAccessType) ||
+            IsAuthorizedAssemblyVisibleNestedOwner(owner, accessAssembly, privateAccessType)));
 
     /// <summary>Checks a top-level internal non-generic class against the authorized assembly.</summary>
     /// <param name="owner">The constructor's declaring type.</param>
@@ -281,7 +282,8 @@ public partial class XamlObjectWriter
     /// <returns>Whether the owner supports authorized member invocation.</returns>
     private static bool IsAuthorizedMemberOwner(Type owner, Assembly accessAssembly, Type privateAccessType) =>
         IsAuthorizedFactoryReferenceType(owner) || IsAuthorizedInternalFactoryOwner(owner, accessAssembly) ||
-        IsAuthorizedExactNestedHost(owner, accessAssembly, privateAccessType);
+        IsAuthorizedExactNestedHost(owner, accessAssembly, privateAccessType) ||
+        IsAuthorizedAssemblyVisibleNestedOwner(owner, accessAssembly, privateAccessType);
 
     /// <summary>Checks an ordinary reference or value type without accepting byrefs.</summary>
     /// <param name="type">The accessor value type.</param>
@@ -422,7 +424,8 @@ public partial class XamlObjectWriter
     /// <returns>Whether the declaring type supports authorized invocation.</returns>
     private static bool IsAuthorizedFactoryDeclaringType(Type owner, Assembly accessAssembly, Type privateAccessType) =>
         owner?.IsVisible == true || (owner is not null &&
-            (IsAuthorizedInternalFactoryOwner(owner, accessAssembly) || IsAuthorizedExactNestedHost(owner, accessAssembly, privateAccessType)));
+            (IsAuthorizedInternalFactoryOwner(owner, accessAssembly) || IsAuthorizedExactNestedHost(owner, accessAssembly, privateAccessType) ||
+                IsAuthorizedAssemblyVisibleNestedOwner(owner, accessAssembly, privateAccessType)));
 
     /// <summary>Checks a top-level internal non-generic class against the authorized assembly.</summary>
     /// <param name="owner">The method's declaring type.</param>
@@ -441,6 +444,39 @@ public partial class XamlObjectWriter
     private static bool IsAuthorizedExactNestedHost(Type owner, Assembly accessAssembly, Type privateAccessType) =>
         privateAccessType is not null && owner == privateAccessType && owner.IsClass && owner.IsNested && !owner.IsGenericType &&
         !owner.ContainsGenericParameters && owner.Assembly == accessAssembly;
+
+    /// <summary>Checks the bounded assembly-visible nested class cohort.</summary>
+    /// <param name="owner">The member's declaring type.</param>
+    /// <param name="accessAssembly">The explicitly authorized assembly.</param>
+    /// <param name="privateAccessType">The explicitly authorized private-access type, if any.</param>
+    /// <returns>Whether the entire declaring-type chain is supported by the host module.</returns>
+    private static bool IsAuthorizedAssemblyVisibleNestedOwner(Type owner, Assembly accessAssembly, Type privateAccessType)
+    {
+        if (!owner.IsClass || !owner.IsNested || owner.Assembly != accessAssembly ||
+            owner.Module != (privateAccessType?.Module ?? accessAssembly.ManifestModule))
+        {
+            return false;
+        }
+
+        for (var current = owner; current is not null; current = current.DeclaringType)
+        {
+            if (!IsAssemblyVisibleTypeLevel(current))
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /// <summary>Checks one declaring-type level in the bounded assembly-visible cohort.</summary>
+    /// <param name="type">The current actual declaring type.</param>
+    /// <returns>Whether the type level is closed, non-generic, and assembly-visible.</returns>
+    private static bool IsAssemblyVisibleTypeLevel(Type type) =>
+        !type.IsGenericType && !type.ContainsGenericParameters &&
+        (type.IsNested
+            ? type.IsNestedPublic || type.IsNestedAssembly || type.IsNestedFamORAssem
+            : type.IsPublic || type.IsNotPublic);
 
     /// <summary>Checks that one factory parameter uses a supported reference or value type.</summary>
     /// <param name="parameter">The selected factory parameter.</param>
