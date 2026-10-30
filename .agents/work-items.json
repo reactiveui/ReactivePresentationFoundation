@@ -12,7 +12,6 @@
     "binding-source-transfer-dirty-phases",
     "freezable-frozen-current-binding",
     "framework-language-api-metadata",
-    "textblock-inline-parent-publication",
     "dependency-property-recovery-publication",
     "uielement-isvisible-parity",
     "relative-source-initialization-parity",
@@ -30,7 +29,6 @@
     "keyboard-focused-readonly-parity",
     "xaml-supplied-base-uri-tests",
     "contentelement-enabled-core-phase",
-    "enabled-parent-descendant-propagation",
     "deferrable-content-dictionary-integration",
     "xaml-getobject-declared-type",
     "xaml-getobject-failed-completion",
@@ -76,8 +74,8 @@
         "tokenHash": "CABF1798A85EC19B306B4B1486E6947F0115DBC08693E9CA98A49BBCBCAC91A4"
       },
       "textblock-inline-parent-publication": {
-        "owner": "codex-inline-parent-rescoped-20261029",
-        "expiresUtc": "2026-10-29T08:48:23.6435622\u002B00:00",
+        "owner": "claude-haiku-rpf-b795d3302318413db73fd4147ab35d56",
+        "expiresUtc": "2026-10-30T23:49:20.1198021\u002B00:00",
         "scopes": [
           "src/RPF.PresentationFramework/Documents/TextElementCollection.cs",
           "tests/RPF.Presentation.Tests/TextBlockInlineParentPublicationParity",
@@ -87,7 +85,7 @@
           "src/RPF.PresentationFramework/Documents/TextRange.TextBlockEditing.cs",
           "tests/RPF.Presentation.Tests/TextBlockInlineFormattingEmptyRunParityTests"
         ],
-        "tokenHash": "0B64A38710F3D9F220FDF304097D81A623D032CD9FDD8ED8A339D1BCA78495E1"
+        "tokenHash": "0ECFA2361EED0C9B75DF3E52D12701AFD738C34EBC7B190A5D2829F593385A6A"
       },
       "wpf-deferred-loader-state": {
         "owner": "codex-loader-7b7b62ae48194546ac8246ca3cfb6ddc",
@@ -6233,6 +6231,13 @@
         "command": "release",
         "baseCommit": "2441a24b02f2073978211133c7eedd179d5ba2f3",
         "validUntilUtc": "2026-10-30T23:16:09.7111505\u002B00:00"
+      },
+      "fe13f5509b7c4541b2f32ffaa5c4e07b": {
+        "id": "textblock-inline-parent-publication",
+        "owner": "claude-haiku-rpf-b795d3302318413db73fd4147ab35d56",
+        "command": "claim",
+        "baseCommit": "cdd4e3dd209ce0379a61b0a32fc37d8a9121ef5f",
+        "validUntilUtc": "2026-10-30T23:49:20.1198021\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -8740,7 +8745,7 @@
     {
       "id": "textblock-inline-parent-publication",
       "priority": 1,
-      "status": "ready",
+      "status": "in-progress",
       "title": "Match WPF inline insertion parent publication",
       "source": "Native TextBlock empty-run reentry characterization 2026-10-28",
       "dependsOn": [],
@@ -8759,7 +8764,19 @@
         "Integrate coupled Run text publication, hosted TextRange endpoint normalization and empty-root replacement with interrupted inline insertion and recovery; verify native-backed callback, exception and reentry ordering without suppressions.",
         "Preserve all existing source and test drafts through the user-approved one-time release/rescope; drafts are not a tested checkpoint or completed implementation, and must pass local Windows and Linux TUnit verification before publication."
       ],
-      "claim": null,
+      "claim": {
+        "owner": "claude-haiku-rpf-b795d3302318413db73fd4147ab35d56",
+        "expiresUtc": "2026-10-30T23:49:20.1198021\u002B00:00",
+        "scopes": [
+          "src/RPF.PresentationFramework/Documents/TextElementCollection.cs",
+          "tests/RPF.Presentation.Tests/TextBlockInlineParentPublicationParity",
+          "src/RPF.PresentationFramework/Documents/TextElement.cs",
+          "src/RPF.PresentationFramework/Documents/Run.cs",
+          "src/RPF.PresentationFramework/Documents/TextRange.cs",
+          "src/RPF.PresentationFramework/Documents/TextRange.TextBlockEditing.cs",
+          "tests/RPF.Presentation.Tests/TextBlockInlineFormattingEmptyRunParityTests"
+        ]
+      },
       "nextActions": "User approved a one-time release of this uncheckpointed claim on 2026-10-29 solely to consolidate coupled scopes. Preserve the existing modified Run.cs, TextRange.cs, TextRange.TextBlockEditing.cs, TextElement.cs and TextElementCollection.cs and both untracked parent-publication and EmptyRun test families; these drafts are uncommitted and are not newly certified as tested. Reacquire and confirm a live parent-publication claim before editing; coordinate explicit disjoint sub-agent file scopes. Integrate interrupted host insertion, detached recovery, Run publication, live TextRange endpoints and empty-root replacement, compare native WPF outcomes, then run focused and affected TUnit suites locally on Windows and Linux. Publish a tested implementation before recording a checkpoint. Formatting retains its unchanged historical checkpoint 1f6edcab70739a61f400af266a899a705c0e2354 and may continue concurrently under a separately confirmed claim on its narrowed disjoint scopes; preserve all existing dependencies and coordinate shared verification without imposing a new parent-completion dependency. Do not discard drafts, historical evidence or unrelated agents\u0027 changes, and do not claim full WPF parity."
     },
     {
