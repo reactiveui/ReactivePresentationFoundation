@@ -371,7 +371,7 @@ internal sealed partial class BamlDocumentReader
         if (dictionary.Source is null)
         {
             using var validation = new MemoryStream(bytes, false);
-            if (!provider.TryReadKeys(validation, out _))
+            if (!provider.TryValidateKeys(validation))
             {
                 if (DeferredObjectWriterFactory is not null)
                 {
@@ -883,34 +883,26 @@ internal sealed partial class BamlDocumentReader
             return entries;
         }
 
-        /// <summary>Preflights the finite production cohort without constructing or inserting any resources.</summary>
+        /// <summary>Validates every compiled resource without retaining its translated nodes.</summary>
         /// <param name="stream">The bounded compiled section.</param>
-        /// <param name="entries">The translated entries, when supported.</param>
         /// <returns>Whether all entries belong to the implemented fragment cohort.</returns>
-        internal bool TryReadKeys(Stream stream, out IReadOnlyList<(object Key, bool Shared, Func<System.Xaml.XamlReader?> Reader)> entries)
+        internal bool TryValidateKeys(Stream stream)
         {
-            entries = [];
-            List<(object Key, bool Shared, Func<System.Xaml.XamlReader?> Reader)> result = [];
             foreach (var section in ReadSections(stream))
             {
                 if (section.Offset == section.Bytes.Length)
                 {
-                    result.Add((section.Key, section.Shared, static () => null));
                     continue;
                 }
 
-                var nodes = section.Offset == 0
+                if ((section.Offset == 0
                     ? ReadNodes(section.Bytes)
-                    : ReadNodesAtOffset(section.Bytes, section.Offset);
-                if (nodes is null)
+                    : ReadNodesAtOffset(section.Bytes, section.Offset)) is null)
                 {
                     return false;
                 }
-
-                result.Add((section.Key, section.Shared, nodes.GetReader));
             }
 
-            entries = result;
             return true;
         }
 

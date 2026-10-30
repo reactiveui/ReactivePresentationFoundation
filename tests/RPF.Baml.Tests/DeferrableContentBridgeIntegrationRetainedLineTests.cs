@@ -263,8 +263,7 @@ public sealed class DeferrableContentBridgeIntegrationRetainedLineTests
         /// <returns>Whether the section was accepted.</returns>
         public bool Preflight(Stream section)
         {
-            object?[] arguments = [section, null];
-            return (bool)_providerType.GetMethod("TryReadKeys", BindingFlags.NonPublic | BindingFlags.Instance)!.Invoke(_provider, arguments)!;
+            return (bool)_providerType.GetMethod("TryValidateKeys", BindingFlags.NonPublic | BindingFlags.Instance)!.Invoke(_provider, [section])!;
         }
 
         /// <summary>Translates one bounded fragment through the shared-state path.</summary>
