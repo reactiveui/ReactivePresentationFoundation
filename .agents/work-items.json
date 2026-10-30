@@ -14,6 +14,7 @@
     "dependency-property-recovery-publication",
     "uielement-isvisible-parity",
     "wb-component-dispatcher-parity",
+    "wb-diagnostics-compat-parity",
     "wb-compound-storage-parity",
     "wb-package-signatures-parity",
     "wb-rights-management-parity",
@@ -86,16 +87,6 @@
           "tests/RPF.Baml.Tests/WpfDeferredLoaderLineInfo"
         ],
         "tokenHash": "8355F0ED7C77EE88ECB70B8037E102E1C560E7721E5E93B94089A0A016310DC6"
-      },
-      "wb-diagnostics-compat-parity": {
-        "owner": "claude-sonnet-diagcompat-a34bb3dee5b0498685f1a7ec87e16400",
-        "expiresUtc": "2026-10-31T01:25:36.4385220\u002B00:00",
-        "scopes": [
-          "src/RPF.WindowsBase/PresentationTraceSources",
-          "src/RPF.WindowsBase/BaseCompatibilityPreferences",
-          "tests/RPF.WindowsBase.Tests/DiagnosticsCompatibilityParity"
-        ],
-        "tokenHash": "4157E73155EB2EF0B12D4EB243A1DA774A2BA48B68D4E26FC09058DCDCAA5DED"
       },
       "grid-definition-offset-parity": {
         "owner": "claude-sonnet-grid-b5317fdb7e3a407a8e72ef3a289e9e72",
@@ -6332,6 +6323,13 @@
         "command": "release",
         "baseCommit": "6fdd51b049adfd82f0c92fcb583c82b08178622b",
         "validUntilUtc": "2026-10-31T01:25:13.5445095\u002B00:00"
+      },
+      "1b3b788e6ee64319b8e2f7af2ddbcbf6": {
+        "id": "wb-diagnostics-compat-parity",
+        "owner": "claude-sonnet-diagcompat-a34bb3dee5b0498685f1a7ec87e16400",
+        "command": "release",
+        "baseCommit": "6094fccc36287b746c84780d41a5eaf2f9be45c4",
+        "validUntilUtc": "2026-10-31T01:25:36.4385220\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -9847,7 +9845,7 @@
     {
       "id": "wb-diagnostics-compat-parity",
       "priority": 1,
-      "status": "in-progress",
+      "status": "ready",
       "title": "Add WPF PresentationTraceSources and BaseCompatibilityPreferences",
       "source": "WPF WindowsBase exposes System.Diagnostics.PresentationTraceSources and System.Windows.BaseCompatibilityPreferences (with its nested failure-option enum); the API inventory shows neither type exists in RPF.",
       "dependsOn": [],
@@ -9861,15 +9859,7 @@
         "Add focused TUnit tests for API shape against the WPF reference metadata, attached property behavior, preference sealing and validation errors; run Windows and Linux on net10.0 and net11.0. Dispatcher behavior hooks that need Dispatcher.cs edits are recorded as a follow-up, not implemented here."
       ],
       "nextActions": "Claim before editing; read dotnet/wpf PresentationTraceSources and BaseCompatibilityPreferences source and compare the reference metadata with the API inventory tool.",
-      "claim": {
-        "owner": "claude-sonnet-diagcompat-a34bb3dee5b0498685f1a7ec87e16400",
-        "expiresUtc": "2026-10-31T01:25:36.4385220\u002B00:00",
-        "scopes": [
-          "src/RPF.WindowsBase/PresentationTraceSources",
-          "src/RPF.WindowsBase/BaseCompatibilityPreferences",
-          "tests/RPF.WindowsBase.Tests/DiagnosticsCompatibilityParity"
-        ]
-      }
+      "claim": null
     },
     {
       "id": "fe-layout-property-fields-parity",
