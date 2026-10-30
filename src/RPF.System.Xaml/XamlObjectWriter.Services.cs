@@ -20,7 +20,7 @@ public partial class XamlObjectWriter
     /// <summary>Captures a value operation's destination and access to writer services.</summary>
     private sealed partial class WriterServiceProvider : ITypeDescriptorContext, IProvideValueTarget, IRootObjectProvider,
         IXamlSchemaContextProvider, IXamlNameResolver, IXamlNamespaceResolver, IXamlTypeResolver,
-        IDestinationTypeProvider, IAmbientProvider, IUriContext
+        IDestinationTypeProvider, IAmbientProvider, IUriContext, IXamlLineInfo
     {
         /// <summary>The writer supplying graph and schema state.</summary>
         private readonly XamlObjectWriter _writer;
@@ -74,6 +74,15 @@ public partial class XamlObjectWriter
 
         /// <inheritdoc/>
         public bool IsFixupTokenAvailable => !_nameResolutionComplete && _writer.Current is not null;
+
+        /// <inheritdoc/>
+        public bool HasLineInfo => LineNumber != 0 || LinePosition != 0;
+
+        /// <inheritdoc/>
+        public int LineNumber => _reparseContext is null ? _writer._lineNumber : 0;
+
+        /// <inheritdoc/>
+        public int LinePosition => _reparseContext is null ? _writer._linePosition : 0;
 
         /// <inheritdoc/>
         public IContainer Container => null;
