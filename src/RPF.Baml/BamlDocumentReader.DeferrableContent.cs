@@ -73,7 +73,7 @@ internal sealed partial class BamlDocumentReader
         BamlRecordType.Property or BamlRecordType.PropertyWithConverter or BamlRecordType.PropertyStringReference or
         BamlRecordType.PropertyTypeReference or BamlRecordType.ConnectionId;
 
-    /// <summary>Closes implicit Items before a supported scalar property.</summary>
+    /// <summary>Closes implicit Items before a supported property starts.</summary>
     /// <param name="record">The serialized record identifier.</param>
     /// <param name="scope">The independent node translation state.</param>
     /// <returns>Whether the record may continue through the compiled path.</returns>
@@ -85,7 +85,8 @@ internal sealed partial class BamlDocumentReader
         }
 
         if (record is not (BamlRecordType.Property or BamlRecordType.PropertyWithConverter or
-            BamlRecordType.PropertyStringReference or BamlRecordType.PropertyTypeReference))
+            BamlRecordType.PropertyStringReference or BamlRecordType.PropertyTypeReference or
+            BamlRecordType.PropertyComplexStart or BamlRecordType.PropertyIListStart))
         {
             return false;
         }
