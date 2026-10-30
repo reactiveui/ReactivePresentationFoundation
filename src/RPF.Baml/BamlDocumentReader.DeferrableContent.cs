@@ -949,7 +949,12 @@ internal sealed partial class BamlDocumentReader
     private sealed class CompiledWriterFactory(XamlSchemaContext schema, object root) : IXamlObjectWriterFactory
     {
         /// <inheritdoc/>
-        public XamlObjectWriterSettings GetParentSettings() => new() { IgnoreCanConvert = true, PreferUnconvertedDictionaryKeys = true };
+        public XamlObjectWriterSettings GetParentSettings() => new()
+        {
+            IgnoreCanConvert = true,
+            PreferUnconvertedDictionaryKeys = true,
+            SkipDuplicatePropertyCheck = true,
+        };
 
         /// <inheritdoc/>
         public XamlObjectWriter GetXamlObjectWriter(XamlObjectWriterSettings settings)

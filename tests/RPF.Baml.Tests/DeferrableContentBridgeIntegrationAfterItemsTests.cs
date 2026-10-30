@@ -19,11 +19,20 @@ public sealed class DeferrableContentBridgeIntegrationAfterItemsTests
     /// <summary>The SHA-256 of the unchanged SDK output.</summary>
     private const string FixtureHash = "b759284994fdfe459e8ffc4f06380ccf8a19514fa110ec96fc25cde7432129a9";
 
+    /// <summary>The compiled document reader type name.</summary>
+    private const string ReaderTypeName = "RPF.Baml.BamlDocumentReader";
+
+    /// <summary>The compiled document population method name.</summary>
+    private const string PopulateMethod = "Populate";
+
     /// <summary>The SDK resource key and following item label.</summary>
     private const string AfterText = "after";
 
     /// <summary>The first nested node label.</summary>
     private const string FirstLabel = "first";
+
+    /// <summary>The second synthetic node label.</summary>
+    private const string OtherLabel = "other";
 
     /// <summary>The number of nodes in the repeated-Items control.</summary>
     private const int TwoNodes = 2;
@@ -107,8 +116,42 @@ public sealed class DeferrableContentBridgeIntegrationAfterItemsTests
         await Assert.That(item.AddCalls).IsEqualTo(TwoNodes);
         await Assert.That(item.Count).IsEqualTo(TwoNodes);
         await Assert.That(item[0].Label).IsEqualTo(FirstLabel);
-        await Assert.That(item[1].Label).IsEqualTo("other");
+        await Assert.That(item[1].Label).IsEqualTo(OtherLabel);
         await Assert.That(ReferenceEquals(item.LastAdded, item[1])).IsTrue();
+    }
+
+    /// <summary>The built-in compiled factory inherits BAML duplicate-member behavior for deferred content.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task BuiltInCompiledFactoryAcceptsReopenedItemsLazilyAsync()
+    {
+        DeferrableContentBridgeIntegrationPopulatedParent.Constructions = 0;
+        DeferrableContentBridgeIntegrationPopulatedItem.Constructions = 0;
+        DeferrableContentBridgeIntegrationPopulatedNode.Constructions = 0;
+        var original = GetAfterFixture();
+        await Assert.That(Convert.ToHexStringLower(SHA256.HashData(original))).IsEqualTo(FixtureHash);
+        var dictionary = new DictionaryRoot();
+        await using (var stream = new MemoryStream(AddNodeAfterProperty(original), false))
+        {
+            LoadWithBuiltInFactory(dictionary, stream);
+        }
+
+        await Assert.That(DeferrableContentBridgeIntegrationPopulatedParent.Constructions).IsEqualTo(0);
+        await Assert.That(DeferrableContentBridgeIntegrationPopulatedItem.Constructions).IsEqualTo(0);
+        await Assert.That(DeferrableContentBridgeIntegrationPopulatedNode.Constructions).IsEqualTo(0);
+        var root = (DeferrableContentBridgeIntegrationPopulatedParent)dictionary[AfterText]!;
+        await Assert.That(DeferrableContentBridgeIntegrationPopulatedParent.Constructions).IsEqualTo(1);
+        await Assert.That(DeferrableContentBridgeIntegrationPopulatedItem.Constructions).IsEqualTo(1);
+        await Assert.That(DeferrableContentBridgeIntegrationPopulatedNode.Constructions).IsEqualTo(TwoNodes);
+        var item = root.OriginalChildren[0];
+        await Assert.That(item.Label).IsEqualTo(AfterText);
+        await Assert.That(item.CountAtLabelSetter).IsEqualTo(1);
+        await Assert.That(item.AddCalls).IsEqualTo(TwoNodes);
+        await Assert.That(item.Count).IsEqualTo(TwoNodes);
+        await Assert.That(item[0].Label).IsEqualTo(FirstLabel);
+        await Assert.That(item[1].Label).IsEqualTo(OtherLabel);
+        await Assert.That(ReferenceEquals(item.LastAdded, item[1])).IsTrue();
+        await Assert.That(ReferenceEquals(dictionary[AfterText], root)).IsTrue();
     }
 
     /// <summary>Checks the state reached before the duplicate Items member was rejected.</summary>
@@ -153,11 +196,11 @@ public sealed class DeferrableContentBridgeIntegrationAfterItemsTests
     /// <returns>The raw node observations.</returns>
     private static List<Node> ReadTranslatedNodes(byte[] bytes)
     {
-        var type = typeof(BamlComponentLoader).Assembly.GetType("RPF.Baml.BamlDocumentReader", true)!;
+        var type = typeof(BamlComponentLoader).Assembly.GetType(ReaderTypeName, true)!;
         using var documentStream = new MemoryStream(bytes, false);
         using var binary = new BinaryReader(documentStream, Encoding.UTF8, true);
         var document = Activator.CreateInstance(type, BindingFlags.NonPublic | BindingFlags.Instance, null, [new DictionaryRoot(), binary], null)!;
-        _ = type.GetMethod("Populate", BindingFlags.NonPublic | BindingFlags.Instance)!.Invoke(document, null);
+        _ = type.GetMethod(PopulateMethod, BindingFlags.NonPublic | BindingFlags.Instance)!.Invoke(document, null);
         var marker = Convert.FromHexString("257900000026090000000000000000");
         var section = UniqueOffset(bytes, marker);
         var sectionLength = BinaryPrimitives.ReadInt32LittleEndian(bytes.AsSpan(section + 1));
@@ -223,17 +266,28 @@ public sealed class DeferrableContentBridgeIntegrationAfterItemsTests
         return offset;
     }
 
+    /// <summary>Loads a compiled dictionary without overriding the built-in writer factory.</summary>
+    /// <param name="dictionary">The receiving dictionary.</param>
+    /// <param name="stream">The compiled document.</param>
+    private static void LoadWithBuiltInFactory(ResourceDictionary dictionary, Stream stream)
+    {
+        var type = typeof(BamlComponentLoader).Assembly.GetType(ReaderTypeName, true)!;
+        using var binary = new BinaryReader(stream, Encoding.UTF8, true);
+        var document = Activator.CreateInstance(type, BindingFlags.NonPublic | BindingFlags.Instance, null, [dictionary, binary], null)!;
+        _ = type.GetMethod(PopulateMethod, BindingFlags.NonPublic | BindingFlags.Instance)!.Invoke(document, null);
+    }
+
     /// <summary>Loads a compiled dictionary through the deferred writer boundary.</summary>
     /// <param name="dictionary">The receiving dictionary.</param>
     /// <param name="stream">The compiled document.</param>
     /// <param name="factory">The deferred writer factory.</param>
     private static void Load(ResourceDictionary dictionary, Stream stream, IXamlObjectWriterFactory factory)
     {
-        var type = typeof(BamlComponentLoader).Assembly.GetType("RPF.Baml.BamlDocumentReader", true)!;
+        var type = typeof(BamlComponentLoader).Assembly.GetType(ReaderTypeName, true)!;
         using var binary = new BinaryReader(stream, Encoding.UTF8, true);
         var document = Activator.CreateInstance(type, BindingFlags.NonPublic | BindingFlags.Instance, null, [dictionary, binary], null)!;
         type.GetProperty("DeferredObjectWriterFactory", BindingFlags.NonPublic | BindingFlags.Instance)!.SetValue(document, factory);
-        _ = type.GetMethod("Populate", BindingFlags.NonPublic | BindingFlags.Instance)!.Invoke(document, null);
+        _ = type.GetMethod(PopulateMethod, BindingFlags.NonPublic | BindingFlags.Instance)!.Invoke(document, null);
     }
 
     /// <summary>Records item construction and controls duplicate-member checks.</summary>
