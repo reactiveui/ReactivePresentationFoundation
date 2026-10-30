@@ -7,7 +7,6 @@
     "dispatcher-legacy-begininvoke-parity",
     "grid-definition-offset-parity",
     "dependency-property-metadata-validation-parity",
-    "github-central-task-locking",
     "binding-expression-status-api",
     "binding-source-transfer-dirty-phases",
     "freezable-frozen-current-binding",
@@ -34,8 +33,7 @@
     "xaml-getobject-declared-type",
     "xaml-getobject-failed-completion",
     "textblock-content-host-parity",
-    "textblock-inline-formatting",
-    "queue-history-scan-optimization"
+    "textblock-inline-formatting"
   ],
   "coordination": {
     "version": 1,
@@ -96,6 +94,19 @@
           "tests/RPF.Baml.Tests/WpfDeferredLoaderLineInfo"
         ],
         "tokenHash": "8355F0ED7C77EE88ECB70B8037E102E1C560E7721E5E93B94089A0A016310DC6"
+      },
+      "github-central-task-locking": {
+        "owner": "claude-haiku-rpf-b795d3302318413db73fd4147ab35d56",
+        "expiresUtc": "2026-10-30T21:36:53.0244300\u002B00:00",
+        "scopes": [
+          "tools/AgentWork.cs",
+          "tools/RPF.BuildTools/AgentWork",
+          "tests/RPF.Sdk.Tests/AgentWork",
+          "tests/RPF.BuildTools.Tests/AgentWork",
+          ".agents/README.md",
+          "AGENTS.md"
+        ],
+        "tokenHash": "5586DA02D1D30761F5EA0CBA9DDC366F76B3C559BB81243760DDA5A282AC401B"
       }
     },
     "completed": {
@@ -6183,6 +6194,13 @@
         "command": "complete",
         "baseCommit": "7df87b0451f70200a552e5131c05189b737ad9f5",
         "validUntilUtc": "2026-10-30T21:20:05.3717192\u002B00:00"
+      },
+      "15eaf786de5f4cf8b0b0e575be442d6d": {
+        "id": "github-central-task-locking",
+        "owner": "claude-haiku-rpf-b795d3302318413db73fd4147ab35d56",
+        "command": "claim",
+        "baseCommit": "914b1868713b60eb77c622b5b0cbe30a1f0b7085",
+        "validUntilUtc": "2026-10-30T21:36:53.0244300\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -7540,7 +7558,7 @@
     {
       "id": "github-central-task-locking",
       "priority": 1,
-      "status": "ready",
+      "status": "in-progress",
       "title": "Make GitHub work-items queue the cross-clone task locking authority",
       "source": "User request 2026-10-28: lock tasks in .agents/work-items.json on GitHub before starting work",
       "dependsOn": [],
@@ -7557,7 +7575,18 @@
         "Preserve task and completion history, private capabilities, user changes, and GitHub reservations through failures and competing writes.",
         "TUnit contention and failure tests exercise separate clones and a shared Git remote; document migration and limitations."
       ],
-      "claim": null,
+      "claim": {
+        "owner": "claude-haiku-rpf-b795d3302318413db73fd4147ab35d56",
+        "expiresUtc": "2026-10-30T21:36:53.0244300\u002B00:00",
+        "scopes": [
+          "tools/AgentWork.cs",
+          "tools/RPF.BuildTools/AgentWork",
+          "tests/RPF.Sdk.Tests/AgentWork",
+          "tests/RPF.BuildTools.Tests/AgentWork",
+          ".agents/README.md",
+          "AGENTS.md"
+        ]
+      },
       "lastCheckpoint": {
         "commit": "5d7f5b9df83312ef16c786fbf3e8b967fb1766a7",
         "summary": "Use four-hour task leases without routine heartbeat and simplify task handoff instructions",
