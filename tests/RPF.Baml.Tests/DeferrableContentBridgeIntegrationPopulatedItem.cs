@@ -21,7 +21,22 @@ public sealed class DeferrableContentBridgeIntegrationPopulatedItem : ICollectio
     public static bool ThrowAdd { get; set; }
 
     /// <summary>Gets or sets the SDK item label.</summary>
-    public string? Label { get; set; }
+    public string? Label
+    {
+        get => field;
+        set
+        {
+            LabelSetterCalls++;
+            CountAtLabelSetter = _items.Count;
+            field = value;
+        }
+    }
+
+    /// <summary>Gets the number of label setter calls.</summary>
+    public int LabelSetterCalls { get; private set; }
+
+    /// <summary>Gets the nested item count when the label was last assigned.</summary>
+    public int CountAtLabelSetter { get; private set; }
 
     /// <summary>Gets the number of explicit Add calls.</summary>
     public int AddCalls { get; private set; }

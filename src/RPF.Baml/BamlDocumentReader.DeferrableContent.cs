@@ -64,14 +64,36 @@ internal sealed partial class BamlDocumentReader
         BamlKnownTypes.GetName(-converterId) == nameof(StringConverter) &&
         member.Type.UnderlyingType == typeof(string) && member.TypeConverter?.ConverterType == typeof(StringConverter);
 
-    /// <summary>Identifies explicit member records that require closing implicit Items first.</summary>
+    /// <summary>Identifies explicit member records encountered while implicit Items is open.</summary>
     /// <param name="record">The serialized record identifier.</param>
-    /// <returns>Whether the record remains on the fallback path after implicit Items.</returns>
+    /// <returns>Whether the record needs special handling after implicit Items.</returns>
     private static bool IsExplicitCompiledMemberRecord(BamlRecordType record) => record is
         BamlRecordType.PropertyComplexStart or BamlRecordType.PropertyComplexEnd or
         BamlRecordType.PropertyIListStart or BamlRecordType.PropertyIListEnd or BamlRecordType.PropertyArrayEnd or
         BamlRecordType.Property or BamlRecordType.PropertyWithConverter or BamlRecordType.PropertyStringReference or
         BamlRecordType.PropertyTypeReference or BamlRecordType.ConnectionId;
+
+    /// <summary>Closes implicit Items before a supported scalar property.</summary>
+    /// <param name="record">The serialized record identifier.</param>
+    /// <param name="scope">The independent node translation state.</param>
+    /// <returns>Whether the record may continue through the compiled path.</returns>
+    private static bool PrepareCompiledImplicitItems(BamlRecordType record, CompiledNodeScope scope)
+    {
+        if (scope.Current is not { ImplicitItemsOpen: true } current || !IsExplicitCompiledMemberRecord(record))
+        {
+            return true;
+        }
+
+        if (record is not (BamlRecordType.Property or BamlRecordType.PropertyWithConverter or
+            BamlRecordType.PropertyStringReference or BamlRecordType.PropertyTypeReference))
+        {
+            return false;
+        }
+
+        scope.Writer.WriteEndMember();
+        current.ImplicitItemsOpen = false;
+        return true;
+    }
 
     /// <summary>Checks the metadata-only destination for an explicit object node.</summary>
     /// <param name="scope">The independent node translation state.</param>
@@ -417,8 +439,7 @@ internal sealed partial class BamlDocumentReader
     /// <param name="scope">The independent node translation state.</param>
     /// <returns>Whether the record belongs to the finite compiled cohort.</returns>
     private bool ReadCompiledRecord(BamlRecordType record, long end, CompiledNodeScope scope) =>
-        !(scope.Current is { ImplicitItemsOpen: true } && IsExplicitCompiledMemberRecord(record)) &&
-        ReadCompiledRecordCore(record, end, scope);
+        PrepareCompiledImplicitItems(record, scope) && ReadCompiledRecordCore(record, end, scope);
 
     /// <summary>Dispatches a record that does not require unsupported member transitions.</summary>
     /// <param name="record">The serialized record identifier.</param>

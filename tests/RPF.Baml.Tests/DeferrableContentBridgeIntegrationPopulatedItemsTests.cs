@@ -41,6 +41,9 @@ public sealed class DeferrableContentBridgeIntegrationPopulatedItemsTests
     /// <summary>The shared resource key.</summary>
     private const string SharedKey = "shared";
 
+    /// <summary>The property-after-items resource key.</summary>
+    private const string AfterKey = "after";
+
     /// <summary>The first nested node label.</summary>
     private const string FirstLabel = "first";
 
@@ -153,18 +156,14 @@ public sealed class DeferrableContentBridgeIntegrationPopulatedItemsTests
         }
     }
 
-    /// <summary>Leaves content-property and post-content property records outside the bounded cohort.</summary>
-    /// <param name="contentProperty">Whether to test the content-property override.</param>
+    /// <summary>Leaves the content-property override outside the bounded cohort.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    [Arguments(false)]
-    [Arguments(true)]
-    public async Task UnsupportedNativeShapesFallBackBeforeConstructionAsync(bool contentProperty)
+    public async Task ContentPropertyRecordFallsBackBeforeConstructionAsync()
     {
         ResetCounts();
-        var bytes = Convert.FromBase64String(contentProperty ? ContentFixture : AfterFixture);
-        var expectedHash = contentProperty ? ContentHash : AfterHash;
-        await Assert.That(Convert.ToHexStringLower(SHA256.HashData(bytes))).IsEqualTo(expectedHash);
+        var bytes = Convert.FromBase64String(ContentFixture);
+        await Assert.That(Convert.ToHexStringLower(SHA256.HashData(bytes))).IsEqualTo(ContentHash);
         var factory = new RecordingFactory();
         await using var stream = new MemoryStream(bytes, false);
         var error = await Assert.That(() => Load(new DictionaryRoot(), stream, factory)).Throws<TargetInvocationException>();
@@ -175,6 +174,42 @@ public sealed class DeferrableContentBridgeIntegrationPopulatedItemsTests
         await Assert.That(DeferrableContentBridgeIntegrationPopulatedParent.Constructions).IsEqualTo(0);
         await Assert.That(DeferrableContentBridgeIntegrationPopulatedItem.Constructions).IsEqualTo(0);
         await Assert.That(DeferrableContentBridgeIntegrationPopulatedNode.Constructions).IsEqualTo(0);
+    }
+
+    /// <summary>Closes inner Items before replaying an SDK property record following the nested node.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task PropertyAfterNestedItemsInflatesInSourceOrderAsync()
+    {
+        ResetCounts();
+        var bytes = Convert.FromBase64String(AfterFixture);
+        await Assert.That(Convert.ToHexStringLower(SHA256.HashData(bytes))).IsEqualTo(AfterHash);
+        var dictionary = new DictionaryRoot();
+        var factory = new RecordingFactory();
+        await using (var stream = new MemoryStream(bytes, false))
+        {
+            Load(dictionary, stream, factory);
+        }
+
+        await Assert.That(factory.Writers).IsEqualTo(0);
+        await Assert.That(DeferrableContentBridgeIntegrationPopulatedParent.Constructions).IsEqualTo(0);
+        await Assert.That(DeferrableContentBridgeIntegrationPopulatedItem.Constructions).IsEqualTo(0);
+        await Assert.That(DeferrableContentBridgeIntegrationPopulatedNode.Constructions).IsEqualTo(0);
+        var root = (DeferrableContentBridgeIntegrationPopulatedParent)dictionary[AfterKey]!;
+        await Assert.That(factory.Writers).IsEqualTo(1);
+        await Assert.That(factory.Roots.Count).IsEqualTo(1);
+        await Assert.That(ReferenceEquals(factory.Roots[0], root)).IsTrue();
+        await Assert.That(root.OriginalChildren.Count).IsEqualTo(1);
+        var item = root.OriginalChildren[0];
+        await Assert.That(item.Count).IsEqualTo(1);
+        await Assert.That(item[0].Label).IsEqualTo(FirstLabel);
+        await Assert.That(item.AddCalls).IsEqualTo(1);
+        await Assert.That(item.Label).IsEqualTo(AfterKey);
+        await Assert.That(item.LabelSetterCalls).IsEqualTo(1);
+        await Assert.That(item.CountAtLabelSetter).IsEqualTo(1);
+        await Assert.That(ReferenceEquals(item.LastAdded, item[0])).IsTrue();
+        await Assert.That(ReferenceEquals(dictionary[AfterKey], root)).IsTrue();
+        await Assert.That(factory.Writers).IsEqualTo(1);
     }
 
     /// <summary>Checks the schema content-property guard after removing its serialized record.</summary>
@@ -208,6 +243,8 @@ public sealed class DeferrableContentBridgeIntegrationPopulatedItemsTests
         await Assert.That(root.OriginalChildren.Count).IsEqualTo(1);
         var item = root.OriginalChildren[0];
         await Assert.That(item.Label).IsEqualTo("nested");
+        await Assert.That(item.LabelSetterCalls).IsEqualTo(1);
+        await Assert.That(item.CountAtLabelSetter).IsEqualTo(0);
         await Assert.That(item.AddCalls).IsEqualTo(1);
         await Assert.That(item.Count).IsEqualTo(1);
         await Assert.That(item[0].Label).IsEqualTo(FirstLabel);
