@@ -373,6 +373,18 @@ public partial class TextElementCollection<TextElementType> : IList<TextElementT
         // Initialization callbacks can change both ownership and the collection.
         Validate(item);
         ArgumentOutOfRangeException.ThrowIfGreaterThan(index, Count);
+        if (GetRecoverableTextBlock(item) is { } previousHost)
+        {
+            InsertRecoveredInline(index, item, previousHost);
+            return;
+        }
+
+        if (_owner is TextBlock)
+        {
+            InsertTextBlockItem(index, item);
+            return;
+        }
+
         var document = (_owner as TextElement)?.RootDocument;
         document?.BeginMutation();
         try
@@ -406,6 +418,21 @@ public partial class TextElementCollection<TextElementType> : IList<TextElementT
         }
 
         Validate(item);
+        if (GetRecoverableTextBlock(item) is not null)
+        {
+            // Replacement publishes removal before recovering the physical inline.
+            // Keep the insertion separate so a failed removal leaves the source intact,
+            // and revalidate ownership after any reentrant removal callbacks.
+            RemoveItem(index);
+            if (item.Parent is not null)
+            {
+                throw new ArgumentException("The replacement element already belongs to a tree.", nameof(item));
+            }
+
+            InsertItem(index, item);
+            return;
+        }
+
         var previous = this[index];
         var document = (_owner as TextElement)?.RootDocument;
         var container = FindExistingTextContainer();
@@ -526,6 +553,112 @@ public partial class TextElementCollection<TextElementType> : IList<TextElementT
         throw new ArgumentException("The new element already belongs to a tree.");
     }
 
+    /// <summary>Finds a physical inline left logically detached by a failed host publication.</summary>
+    /// <param name="item">The proposed child.</param>
+    /// <returns>The physical host, or null when this is not a recoverable inline.</returns>
+    private static TextBlock? GetRecoverableTextBlock(TextElementType item)
+        => item is Inline inline && item.Parent is null && !item.IsPublishingContainerInsertion &&
+            item is not Run { EditingSplitChild: not null } &&
+            item.PhysicalParent is TextBlock block && block.Inlines.Contains(inline) ? block : null;
+
+    /// <summary>Finds the physical text block containing an inline collection owner.</summary>
+    /// <param name="owner">The collection owner.</param>
+    /// <returns>The text block, or null when the owner is not hosted there.</returns>
+    private static TextBlock? GetOwningTextBlock(DependencyObject owner)
+    {
+        for (DependencyObject? current = owner; current is not null; current = current is TextElement element ? element.PhysicalParent : null)
+        {
+            if (current is TextBlock block)
+            {
+                return block;
+            }
+        }
+
+        return null;
+    }
+
+    /// <summary>Publishes hosted inline content before committing its logical parent.</summary>
+    /// <param name="index">The physical insertion index.</param>
+    /// <param name="item">The inline to insert.</param>
+    private void InsertTextBlockItem(int index, TextElementType item)
+    {
+        Items.Insert(index, item);
+        _ = item.SetContainerParentWithoutNotification(_owner, setLogicalParent: false);
+        PublishPendingInsertion(item);
+        if (!ReferenceEquals(item.PhysicalParent, _owner) || !Items.Contains(item))
+        {
+            return;
+        }
+
+        var logical = item.SetParentWithoutNotification(_owner);
+        item.PublishParentChange(logical);
+    }
+
+    /// <summary>Moves a physically hosted but logically detached inline after interrupted publication.</summary>
+    /// <param name="index">The destination index.</param>
+    /// <param name="item">The inline being recovered.</param>
+    /// <param name="previousHost">Its original physical host.</param>
+    private void InsertRecoveredInline(int index, TextElementType item, TextBlock previousHost)
+    {
+        var previous = (TextElementCollection<Inline>)previousHost.Inlines;
+        var inline = (Inline)(TextElement)item;
+        var oldIndex = previous._items.IndexOf(inline);
+        SynchronizePointers(previousHost.ExistingTextContainer);
+        if (ReferenceEquals(previous._items, Items) && oldIndex < index)
+        {
+            index--;
+        }
+
+        previous._items.RemoveAt(oldIndex);
+        _ = item.SetContainerParentWithoutNotification(null, setLogicalParent: false);
+        SynchronizePointers(previousHost.ExistingTextContainer);
+        item.IsPublishingContainerInsertion = true;
+        try
+        {
+            var sameHost = ReferenceEquals(GetOwningTextBlock(_owner), previousHost);
+            if (sameHost)
+            {
+                TextElement.NotifyTextBlockChanged(previousHost, true);
+            }
+
+            Items.Insert(index, item);
+            _ = item.SetContainerParentWithoutNotification(_owner, setLogicalParent: false);
+            if (!sameHost)
+            {
+                TextElement.NotifyTextBlockChanged(previousHost, true);
+            }
+
+            PublishPendingInsertion(item);
+            if (!ReferenceEquals(item.PhysicalParent, _owner) || !Items.Contains(item))
+            {
+                return;
+            }
+
+            var logical = item.SetParentWithoutNotification(_owner);
+            item.PublishParentChange(logical);
+        }
+        finally
+        {
+            item.IsPublishingContainerInsertion = false;
+        }
+    }
+
+    /// <summary>Publishes an insertion while preventing a nested move of its pending child.</summary>
+    /// <param name="item">The physically attached child.</param>
+    private void PublishPendingInsertion(TextElementType item)
+    {
+        var alreadyPublishing = item.IsPublishingContainerInsertion;
+        item.IsPublishingContainerInsertion = true;
+        try
+        {
+            FinishChange(null);
+        }
+        finally
+        {
+            item.IsPublishingContainerInsertion = alreadyPublishing;
+        }
+    }
+
     /// <summary>Finds a connected or previously materialized detached text container.</summary>
     /// <returns>The existing text container, or null.</returns>
     private TextContainer? FindExistingTextContainer() => _owner switch
@@ -578,7 +711,8 @@ public partial class TextElementCollection<TextElementType> : IList<TextElementT
         ArgumentNullException.ThrowIfNull(item);
         _owner.VerifyAccess();
         item.VerifyAccess();
-        if (item.Parent is not null || item.PhysicalParent is not null)
+        if (item.Parent is not null || (item.PhysicalParent is not null &&
+            (GetOwningTextBlock(_owner) is null || GetRecoverableTextBlock(item) is null)))
         {
             throw new InvalidOperationException("A document element already has an owner.");
         }

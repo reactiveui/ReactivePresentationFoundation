@@ -135,7 +135,7 @@ public partial class Run : Inline
 
             if (publishHostAfterRun)
             {
-                NotifyChanged();
+                deferredHost!.TextBlock!.OnInlineContentChanged(textChanged: true);
             }
         }
         finally
@@ -256,6 +256,12 @@ public partial class Run : Inline
             return;
         }
 
+        if (IsDetachedInlineRecovery())
+        {
+            DiscardPendingPropertyNotificationTransaction(TextProperty);
+            throw new InvalidCastException();
+        }
+
         _physicalMutation = new(0, _physicalText.Length, change.Text.Length);
         try
         {
@@ -265,6 +271,19 @@ public partial class Run : Inline
         {
             _physicalMutation = null;
         }
+    }
+
+    /// <summary>Checks the inline-only ancestry that can participate in interrupted host insertion.</summary>
+    /// <returns>Whether the physical inline root is detached while its insertion publication is active.</returns>
+    private bool IsDetachedInlineRecovery()
+    {
+        Inline root = this;
+        while (root.PhysicalParent is Inline parent)
+        {
+            root = parent;
+        }
+
+        return root.PhysicalParent is null && root.IsPublishingContainerInsertion;
     }
 
     /// <summary>Applies the physical continuation belonging to the actual accepted source or modifier.</summary>
@@ -337,7 +356,8 @@ public partial class Run : Inline
     {
         try
         {
-            using var notifications = SuspendPropertyNotificationTransaction(TextProperty);
+            // Document observers read committed text and geometry from the completed replacement.
+            using var notifications = RootDocument is null ? SuspendPropertyNotificationTransaction(TextProperty) : null;
             ReplaceTextRange(0, _physicalText.Length, text, publishRunBeforeHost: text.Length == 0, publishPhysicalChanges: true);
         }
         catch

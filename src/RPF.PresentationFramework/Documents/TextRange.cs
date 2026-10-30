@@ -127,6 +127,11 @@ public partial class TextRange
         Start.EnsureSameDocument(position2);
         (_start, _end) = NormalizeEndpoints(position1, position2);
         _normalizedGeneration = position1.Container.Generation;
+        if (_textBlockEditDepth != 0)
+        {
+            return;
+        }
+
         Changed?.Invoke(this, EventArgs.Empty);
     }
 
@@ -244,6 +249,25 @@ public partial class TextRange
 
         // Native text segments gravitate outward while nonempty.
         return (start.GetPositionAtOffset(0, LogicalDirection.Backward)!, end.GetPositionAtOffset(0, LogicalDirection.Forward)!);
+    }
+
+    /// <summary>Retains equivalent live endpoint identity in a physically inserted root awaiting logical attachment.</summary>
+    /// <param name="original">The existing live range endpoint.</param>
+    /// <param name="normalized">The legal normalized endpoint.</param>
+    /// <returns>The existing endpoint when its pending physical root and insertion semantics are unchanged.</returns>
+    private static TextPointer PreservePendingPhysicalEndpoint(TextPointer original, TextPointer normalized)
+    {
+        if (original.Parent is not TextElement element)
+        {
+            return normalized;
+        }
+
+        var root = element.GetDetachedTextRoot();
+        return root.Parent is null && root.PhysicalParent is TextBlock host &&
+            ReferenceEquals(host, original.Container.TextBlock) && original.LogicalDirection == normalized.LogicalDirection &&
+            original.CompareTo(normalized) == 0
+            ? original
+            : normalized;
     }
 
     /// <summary>Checks the insertion position inside an empty formatting inline.</summary>
@@ -499,7 +523,16 @@ public partial class TextRange
         }
 
         var hostedReplacement = _textBlockEditDepth != 0 && container.TextBlock is not null;
+        if (hostedReplacement && container.TextBlock!.Inlines.Count == 0)
+        {
+            _start = TextPointer.CreateSymbol(container, 0, LogicalDirection.Backward);
+            _end = _start;
+            _normalizedGeneration = container.Generation;
+            return;
+        }
+
         var normalized = container.TextBlock is not null ? NormalizeTextBlockReplacementEndpoints() : NormalizeEndpoints(_start, _end);
+        normalized = (PreservePendingPhysicalEndpoint(_start, normalized.Start), PreservePendingPhysicalEndpoint(_end, normalized.End));
         if (hostedReplacement &&
             ReferenceEquals(normalized.Start, normalized.End) && normalized.Start.CompareTo(_start) == 0)
         {

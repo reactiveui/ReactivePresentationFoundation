@@ -71,6 +71,36 @@ public partial class TextRange
     private static bool IsPlainNonemptyTextBlockRootRun(Run run, TextBlock block)
         => IsPlainTextBlockRun(run) && run.PhysicalText.Length != 0 && ReferenceEquals(run.PhysicalParent, block);
 
+    /// <summary>Finds a plain physical pair including empty roots.</summary>
+    /// <param name="block">The physical inline host.</param>
+    /// <returns>The plain direct roots, or null for another topology.</returns>
+    private static (Run First, Run Last)? GetPlainTextBlockPhysicalPair(TextBlock block)
+    {
+        var inlines = block.Inlines;
+        return inlines.Count == 2 && inlines[0] is Run first && inlines[1] is Run last &&
+            IsPlainTextBlockPhysicalRoot(first, block) && IsPlainTextBlockPhysicalRoot(last, block)
+            ? (first, last)
+            : null;
+    }
+
+    /// <summary>Checks direct physical ownership in a plain pair.</summary>
+    /// <param name="run">The physical run.</param>
+    /// <param name="block">The expected host.</param>
+    /// <returns>Whether the root belongs to the bounded plain cohort.</returns>
+    private static bool IsPlainTextBlockPhysicalRoot(Run run, TextBlock block)
+        => IsPlainTextBlockRun(run) && ReferenceEquals(run.Parent, block) && ReferenceEquals(run.PhysicalParent, block);
+
+    /// <summary>Finds an empty inline scope that can own a newly created physical run.</summary>
+    /// <param name="position">The live collapsed insertion position.</param>
+    /// <returns>The empty scope's collection, or null for another insertion context.</returns>
+    private static InlineCollection? GetEmptyTextBlockInsertionScope(TextPointer position)
+        => position.Parent switch
+        {
+            Span { Inlines.Count: 0 } span => span.Inlines,
+            TextBlock { Inlines.Count: 0 } block => block.Inlines,
+            _ => null,
+        };
+
     /// <summary>Checks an existing live anchor's genuinely empty plain physical root.</summary>
     /// <param name="run">The run owning the live anchor.</param>
     /// <returns>Whether the empty run has direct physical ownership without an editing child.</returns>
@@ -158,6 +188,11 @@ public partial class TextRange
             return false;
         }
 
+        if (TryReplaceEmptyTextBlockRunPair(container, text))
+        {
+            return true;
+        }
+
         if (Start.Parent is not Run run || !ReferenceEquals(run, End.Parent))
         {
             if (TryReplaceTextBlockRunPair(container, text))
@@ -177,6 +212,155 @@ public partial class TextRange
 
         ReplaceTextBlockRun(container, run, offset, removed, text);
         return true;
+    }
+
+    /// <summary>Replaces complete normalized content of a plain pair containing an empty root.</summary>
+    /// <param name="container">The original inline host container.</param>
+    /// <param name="text">The unmodified replacement text.</param>
+    /// <returns>Whether the bounded empty pair was handled.</returns>
+    private bool TryReplaceEmptyTextBlockRunPair(TextContainer container, string text)
+    {
+        if (GetPlainTextBlockPhysicalPair(container.TextBlock!) is not { } pair ||
+            !SelectsEmptyTextBlockPairContent(pair.First, pair.Last))
+        {
+            return false;
+        }
+
+        var selected = (Run)Start.Parent;
+        if (selected.PhysicalText.Length == 0 && text.Length == 0)
+        {
+            return true;
+        }
+
+        ReplaceEmptyTextBlockRunPair(container, pair.First, pair.Last, selected, text);
+        return true;
+    }
+
+    /// <summary>Checks the native normalized selection for a pair containing empty content.</summary>
+    /// <param name="first">The first physical root.</param>
+    /// <param name="last">The last physical root.</param>
+    /// <returns>Whether the whole sole text owner or the first empty caret is selected.</returns>
+    private bool SelectsEmptyTextBlockPairContent(Run first, Run last)
+    {
+        if (first.PhysicalText.Length != 0 && last.PhysicalText.Length != 0)
+        {
+            return false;
+        }
+
+        if (Start.CompareTo(End) == 0)
+        {
+            return Start.Parent is Run { PhysicalText.Length: 0 } empty &&
+                Start.SymbolOffset == empty.ContentStart.SymbolOffset;
+        }
+
+        var selected = last.PhysicalText.Length == 0 ? first : last;
+        return ReferenceEquals(Start.Parent, selected) && ReferenceEquals(End.Parent, selected) &&
+            Start.SymbolOffset == selected.ContentStart.SymbolOffset && End.SymbolOffset == selected.ContentEnd.SymbolOffset;
+    }
+
+    /// <summary>Preserves physical roots while publishing an empty pair's deletion and insertion phases.</summary>
+    /// <param name="container">The original host container.</param>
+    /// <param name="first">The first original physical root.</param>
+    /// <param name="last">The other original physical root.</param>
+    /// <param name="selected">The selected physical text owner.</param>
+    /// <param name="text">The unmodified replacement text.</param>
+    private void ReplaceEmptyTextBlockRunPair(TextContainer container, Run first, Run last, Run selected, string text)
+    {
+        var publishChanged = false;
+        _textBlockEditDepth++;
+        try
+        {
+            selected.ReplaceTextRange(0, selected.PhysicalText.Length, string.Empty, publishRunBeforeHost: true, preserveActivePublication: true);
+            if (text.Length == 0)
+            {
+                FinishEmptyTextBlockPairDeletion(container, first, last, selected);
+                publishChanged = true;
+                return;
+            }
+
+            publishChanged = true;
+            var insertion = GetEmptyTextBlockPairInsertionPosition(container);
+            var owner = (Run)insertion.Parent;
+            var offset = insertion.SymbolOffset - owner.ContentStart.SymbolOffset;
+            VerifyTextBlockRunOwner(container, owner);
+            SetEmptyTextBlockPairEndpoints(container, owner, 0, offset, insertion.LogicalDirection);
+            owner.ReplaceTextRange(offset, 0, text, preserveActivePublication: true);
+            VerifyTextBlockRunOwner(container, owner);
+            SetEmptyTextBlockPairEndpoints(container, owner, text.Length, offset);
+        }
+        finally
+        {
+            _textBlockEditDepth--;
+            if (publishChanged && _textBlockEditDepth == 0)
+            {
+                Changed?.Invoke(this, EventArgs.Empty);
+            }
+        }
+    }
+
+    /// <summary>Removes the selected shell only while both original roots remain in the original host.</summary>
+    /// <param name="container">The original host container.</param>
+    /// <param name="first">The first original root.</param>
+    /// <param name="last">The other original root.</param>
+    /// <param name="selected">The emptied text owner.</param>
+    private void FinishEmptyTextBlockPairDeletion(TextContainer container, Run first, Run last, Run selected)
+    {
+        var block = container.TextBlock!;
+        if (ReferenceEquals(first.PhysicalParent, block) && ReferenceEquals(last.PhysicalParent, block))
+        {
+            _ = block.Inlines.Remove(selected);
+        }
+
+        NormalizeLiveEndpoints();
+    }
+
+    /// <summary>Resolves a live empty-run caret's physical insertion owner after callbacks complete.</summary>
+    /// <param name="container">The original inline host container.</param>
+    /// <returns>The live insertion position with the caret's native affinity.</returns>
+    private TextPointer GetEmptyTextBlockPairInsertionPosition(TextContainer container)
+    {
+        var caret = GetEmptyTextBlockPairLiveCaret();
+        if (caret.Parent is Run)
+        {
+            return caret;
+        }
+
+        var inlines = GetEmptyTextBlockInsertionScope(caret) ??
+            throw new ArgumentException("The live insertion position does not belong to an empty inline scope.");
+        var run = new Run();
+        inlines.Add(run);
+        VerifyTextBlockRunOwner(container, run);
+        return run.ContentStart.GetPositionAtOffset(0, LogicalDirection.Backward)!;
+    }
+
+    /// <summary>Resolves backward empty-root affinity without retaining a stale physical owner.</summary>
+    /// <returns>The current insertion caret or the preceding physical run's end.</returns>
+    private TextPointer GetEmptyTextBlockPairLiveCaret()
+    {
+        var caret = Start;
+        if (caret.LogicalDirection != LogicalDirection.Backward || caret.Parent is not Run { PhysicalText.Length: 0 } run ||
+            run.Parent is not TextBlock block)
+        {
+            return caret;
+        }
+
+        var index = block.Inlines.IndexOf(run);
+        return index > 0 && block.Inlines[index - 1] is Run previous && IsPlainTextBlockPhysicalRoot(previous, block)
+            ? previous.ContentEnd.GetPositionAtOffset(0, LogicalDirection.Backward)!
+            : caret;
+    }
+
+    /// <summary>Collapses or selects the text inserted in the retained empty-pair root.</summary>
+    /// <param name="container">The original host container.</param>
+    /// <param name="run">The retained physical owner.</param>
+    /// <param name="length">The selected inserted character count.</param>
+    /// <param name="offset">The insertion offset in the physical owner.</param>
+    /// <param name="direction">The collapsed caret's insertion affinity.</param>
+    private void SetEmptyTextBlockPairEndpoints(TextContainer container, Run run, int length, int offset = 0, LogicalDirection direction = LogicalDirection.Backward)
+    {
+        _start = TextPointer.CreateSymbol(container, run.ContentStart.SymbolOffset + offset, direction);
+        _end = length == 0 ? _start : TextPointer.CreateSymbol(container, _start.SymbolOffset + length);
+        _normalizedGeneration = container.Generation;
     }
 
     /// <summary>Replaces the complete content of two plain physical root runs.</summary>
@@ -250,12 +434,7 @@ public partial class TextRange
             return false;
         }
 
-        var inlines = start.Parent switch
-        {
-            Span { Inlines.Count: 0 } span => span.Inlines,
-            TextBlock { Inlines.Count: 0 } block => block.Inlines,
-            _ => null,
-        };
+        var inlines = GetEmptyTextBlockInsertionScope(start);
         if (inlines is null)
         {
             return false;

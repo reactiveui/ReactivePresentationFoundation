@@ -164,6 +164,9 @@ public abstract partial class TextElement : FrameworkContentElement
     /// <summary>Gets the physical text-container owner independently of logical inheritance.</summary>
     internal DependencyObject? PhysicalParent { get; private set; }
 
+    /// <summary>Gets or sets whether an inline is publishing its initial host insertion.</summary>
+    internal bool IsPublishingContainerInsertion { get; set; }
+
     /// <summary>Gets the ancestor whose independent decoration range also affects rendered text.</summary>
     internal TextElement? DecorationParent => Parent as TextElement;
 
@@ -191,7 +194,12 @@ public abstract partial class TextElement : FrameworkContentElement
     /// <param name="textChanged">Whether content rather than formatting changed.</param>
     internal static void NotifyTextBlockChanged(DependencyObject element, bool textChanged)
     {
-        for (DependencyObject? current = element; current is not null; current = (current as FrameworkContentElement)?.Parent)
+        for (DependencyObject? current = element; current is not null; current = current switch
+        {
+            TextElement textElement => textElement.Parent ?? textElement.PhysicalParent,
+            FrameworkContentElement content => content.Parent,
+            _ => null,
+        })
         {
             if (current is TextBlock block)
             {
@@ -201,10 +209,11 @@ public abstract partial class TextElement : FrameworkContentElement
         }
     }
 
-    /// <summary>Commits physical and logical ownership for a collection mutation.</summary>
+    /// <summary>Commits physical ownership and, when requested, logical ownership for a collection mutation.</summary>
     /// <param name="parent">The containing owner.</param>
+    /// <param name="setLogicalParent">Whether to commit the logical parent together with the physical owner.</param>
     /// <returns>The immutable logical ownership transition.</returns>
-    internal (DependencyObject? OldParent, DependencyObject? Parent, ulong Version) SetContainerParentWithoutNotification(DependencyObject? parent)
+    internal (DependencyObject? OldParent, DependencyObject? Parent, ulong Version) SetContainerParentWithoutNotification(DependencyObject? parent, bool setLogicalParent = true)
     {
         var previousContainer = FindExistingDetachedTextContainer();
         if (PhysicalParent is null && parent is not null && _detachedTextContainer is { } detached)
@@ -214,7 +223,9 @@ public abstract partial class TextElement : FrameworkContentElement
         }
 
         PhysicalParent = parent;
-        var change = SetParentWithoutNotification(parent);
+        var change = setLogicalParent
+            ? SetParentWithoutNotification(parent)
+            : (Parent, Parent, LogicalParentVersion);
         previousContainer?.Invalidate();
         FindExistingDetachedTextContainer()?.Invalidate();
         return change;
@@ -230,6 +241,11 @@ public abstract partial class TextElement : FrameworkContentElement
         }
 
         var root = GetDetachedTextRoot();
+        if (root.PhysicalParent is null && root.IsPublishingContainerInsertion)
+        {
+            throw new InvalidCastException();
+        }
+
         if (root.PhysicalParent is TextBlock host)
         {
             return host.GetTextContainer();
@@ -523,6 +539,25 @@ public abstract partial class TextElement : FrameworkContentElement
     }
 
     /// <inheritdoc/>
+    /// <param name="property">The local property, or null for an enumeration snapshot.</param>
+    internal override void ValidateLocalValueRead(DependencyProperty? property)
+    {
+        if (this is not Run || (property is not null && !ReferenceEquals(property, Run.TextProperty)))
+        {
+            return;
+        }
+
+        var root = GetDetachedTextRoot();
+        if (root.PhysicalParent is not null || !root.IsPublishingContainerInsertion ||
+            !HasUnmaskedPhysicalValueProjection(Run.TextProperty))
+        {
+            return;
+        }
+
+        throw new InvalidCastException();
+    }
+
+    /// <inheritdoc/>
     /// <param name = "dp">The property identity.</param>
 #nullable disable annotations
     protected override object GetValueCore(DependencyProperty dp)
@@ -530,6 +565,11 @@ public abstract partial class TextElement : FrameworkContentElement
     {
         ArgumentNullException.ThrowIfNull(dp);
         VerifyAccess();
+        if (ReferenceEquals(dp, Run.TextProperty))
+        {
+            ValidateLocalValueRead(dp);
+        }
+
         RefreshContentStyle();
         if (!IsFormattingProperty(dp) || HasValueAboveInheritance(dp) || HasEffectiveValueStorage(dp) || HasPromotedInheritedValue(dp))
         {
@@ -636,6 +676,7 @@ public abstract partial class TextElement : FrameworkContentElement
     protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs e)
     {
         base.OnPropertyChanged(e);
+        ValidateEqualLocalFormattingChange(e);
         if (!e.IsValueChange || _propertyChangeDepth == _derivedPropertyChangeDepth)
         {
             return;
@@ -650,6 +691,13 @@ public abstract partial class TextElement : FrameworkContentElement
         NotifyChanged(ReferenceEquals(e.Property, Run.TextProperty));
     }
 
+    /// <summary>Checks whether formatting metadata requires text-container bookkeeping.</summary>
+    /// <param name="metadata">The effective formatting metadata.</param>
+    /// <returns>Whether layout or rendering depends on the property.</returns>
+    private static bool AffectsTextLayout(FrameworkPropertyMetadata metadata) =>
+        metadata.AffectsMeasure || metadata.AffectsArrange || metadata.AffectsParentMeasure ||
+        metadata.AffectsParentArrange || metadata.AffectsRender;
+
     /// <summary>Creates the render-only metadata with an independent mutable default per owner.</summary>
     /// <returns>The unsealed effects metadata.</returns>
     private static FrameworkPropertyMetadata CreateTextEffectsMetadata()
@@ -657,6 +705,27 @@ public abstract partial class TextElement : FrameworkContentElement
         var metadata = new FrameworkPropertyMetadata { AffectsRender = true };
         metadata.SetDefaultFrom(PropertyMetadata.CreateFreezableDefault(TextEffectCollection.Empty));
         return metadata;
+    }
+
+    /// <summary>Validates container bookkeeping after an equal local formatting source commits.</summary>
+    /// <param name="change">The committed property publication.</param>
+    private void ValidateEqualLocalFormattingChange(DependencyPropertyChangedEventArgs change)
+    {
+        if (change.IsValueChange || !HasLocalValue(change.Property) ||
+            change.Property.GetMetadata(GetType()) is not FrameworkPropertyMetadata metadata ||
+            !AffectsTextLayout(metadata))
+        {
+            return;
+        }
+
+        var root = GetDetachedTextRoot();
+        if (root.PhysicalParent is not null || !root.IsPublishingContainerInsertion)
+        {
+            return;
+        }
+
+        // Equal local formatting changes still require a live text container.
+        _ = GetTextContainer();
     }
 
     /// <summary>Refreshes an ownership snapshot while allowing observers to move children.</summary>
