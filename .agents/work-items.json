@@ -8,7 +8,6 @@
     "routed-command-event-args-parity",
     "trigger-collection-mutation-parity",
     "animation-timeline-identity-base-parity",
-    "request-navigate-null-event-parity",
     "dispatcher-legacy-begininvoke-parity",
     "grid-definition-offset-parity",
     "dependency-property-metadata-validation-parity",
@@ -114,6 +113,15 @@
           "tests/RPF.Presentation.Tests/ExceptionRoutedEventArgsParity"
         ],
         "tokenHash": "C21CF1FDB6A026010213CC423898D82762406BEA5AA47A48E8C6CD67FD0EA4E8"
+      },
+      "request-navigate-null-event-parity": {
+        "owner": "claude-haiku-rpf-b795d3302318413db73fd4147ab35d56",
+        "expiresUtc": "2026-10-30T20:46:11.4196410\u002B00:00",
+        "scopes": [
+          "src/RPF.PresentationFramework/Documents/RequestNavigateEventArgs.cs",
+          "tests/RPF.Presentation.Tests/RequestNavigateNullRoutedEventParityTests.cs"
+        ],
+        "tokenHash": "6772E508A48E72E87B46F552F63FDE890613A09E55FA9B0EA3B469C397E6CD71"
       }
     },
     "completed": {
@@ -5984,6 +5992,13 @@
         "command": "claim",
         "baseCommit": "30d7662dc9ef93897d166e05434477c698faddeb",
         "validUntilUtc": "2026-10-30T20:43:25.4319343\u002B00:00"
+      },
+      "c7353b0a4b5b4ef1a77672374301528f": {
+        "id": "request-navigate-null-event-parity",
+        "owner": "claude-haiku-rpf-b795d3302318413db73fd4147ab35d56",
+        "command": "claim",
+        "baseCommit": "f3345b928e988372f8967edf4efccfebe7c8b3c4",
+        "validUntilUtc": "2026-10-30T20:46:11.4196410\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -6622,7 +6637,7 @@
     {
       "id": "request-navigate-null-event-parity",
       "priority": 1,
-      "status": "ready",
+      "status": "in-progress",
       "title": "Match WPF RequestNavigate null routed event dispatch",
       "source": "WPF RequestNavigateEventArgs.InvokeEventHandler rejects a null RoutedEvent before dispatching; RPF currently invokes the handler without that validation.",
       "dependsOn": [],
@@ -6635,7 +6650,14 @@
         "Add focused C# tests for null RoutedEvent with valid, null and wrong handlers and normal non-null dispatch; run Linux build and tests."
       ],
       "nextActions": "Claim before editing; verify WPF source and test null-event guard precedence.",
-      "claim": null,
+      "claim": {
+        "owner": "claude-haiku-rpf-b795d3302318413db73fd4147ab35d56",
+        "expiresUtc": "2026-10-30T20:46:11.4196410\u002B00:00",
+        "scopes": [
+          "src/RPF.PresentationFramework/Documents/RequestNavigateEventArgs.cs",
+          "tests/RPF.Presentation.Tests/RequestNavigateNullRoutedEventParityTests.cs"
+        ]
+      },
       "lastCheckpoint": {
         "commit": "e5b33e940574a3ed62fdfea66f702f961d60f310",
         "summary": "Match WPF null RoutedEvent validation and guard precedence with invariant English message.",
