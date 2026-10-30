@@ -810,11 +810,11 @@
         "owner": "claude-haiku-rpf-b795d3302318413db73fd4147ab35d56"
       },
       "wb-component-dispatcher-parity": {
-        "commit": "cc554de6ebd93378b6e1ec1f620c375478840f3c",
-        "summary": "Add WPF System.Windows.Interop.ComponentDispatcher to WindowsBase with per-thread modal count, idle, keyboard message and subscriber state; MSG and ThreadMessageEventHandler reused unchanged; ported from dotnet/wpf 4726a1a94 with [ThreadStatic] state.",
-        "tests": "Windows only. dotnet build tests/RPF.WindowsBase.Tests/RPF.WindowsBase.Tests.csproj -c Release: net10.0 and net11.0 0 warnings 0 errors. Focused dotnet bin/Release/\u003Ctfm\u003E/RPF.WindowsBase.Tests.dll --treenode-filter /*/*/ComponentDispatcherParity*/* : net10.0 23/23 passed, net11.0 23/23 passed. Full RPF.WindowsBase.Tests net10.0: 1518 total, 0 failed (baseline 1495 \u002B 23 new). API inventory (ApiInventory.cs on WindowsBase.dll, WPF ref 10.0.13 vs built): ComponentDispatcher, MSG, ThreadMessageEventHandler 30 lines each, zero differences. ApiDiff ComponentDispatcher and MSG dumps: zero differences. Linux not run here.",
-        "nextActions": "Coordinator: run ComponentDispatcherParity focused tests on Linux net10.0 and net11.0 at cc554de6e, then complete wb-component-dispatcher-parity. No further WindowsBase API work remains for this item.",
-        "recordedUtc": "2026-10-30T22:06:22.7650660\u002B00:00",
+        "commit": "8f9b5f28e8778e0507810656e08f4bbfbd711230",
+        "summary": "Implement System.Windows.Interop.ComponentDispatcher; remove the unneeded ThreadIdle suppression and add enter and leave removal tests.",
+        "tests": "Windows x64 WindowsBase full suite net10.0 (Release): 1532/1532 pass, 0 failed (baseline 1495 plus new tests). ComponentDispatcherParity* 24/24 on net10.0. Strict build 0 warnings, 0 errors. net11.0 and Linux not run for this commit. Reviewer finding addressed: unneeded SST2304 suppression removed; enter and leave removal tests added.",
+        "nextActions": "Run focused tests on net11.0 and Linux net10.0 and net11.0. Add throwing-subscriber tests for ThreadPreprocessMessage, ThreadIdle and EnterThreadModal. Update docs/wpf-parity-matrix.csv and src/RPF.WindowsBase/README.md tracking rows at completion. Retain the acceptance criteria.",
+        "recordedUtc": "2026-10-30T22:33:55.4152768\u002B00:00",
         "owner": "claude-sonnet-compdisp2-cca188b43e8742f190dbc8ee26f9ecf6"
       },
       "wb-diagnostics-compat-parity": {
@@ -6448,6 +6448,13 @@
         "command": "claim",
         "baseCommit": "aeaff4dd82cfa158ee5dab7d90ae10660768603b",
         "validUntilUtc": "2026-10-31T02:31:47.3241530\u002B00:00"
+      },
+      "e810127a215b4684b79955eed43c181e": {
+        "id": "wb-component-dispatcher-parity",
+        "owner": "claude-sonnet-compdisp2-cca188b43e8742f190dbc8ee26f9ecf6",
+        "command": "checkpoint",
+        "baseCommit": "8f9b5f28e8778e0507810656e08f4bbfbd711230",
+        "validUntilUtc": "2026-10-31T02:31:47.3241530\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -9957,11 +9964,11 @@
         ]
       },
       "lastCheckpoint": {
-        "commit": "cc554de6ebd93378b6e1ec1f620c375478840f3c",
-        "summary": "Add WPF System.Windows.Interop.ComponentDispatcher to WindowsBase with per-thread modal count, idle, keyboard message and subscriber state; MSG and ThreadMessageEventHandler reused unchanged; ported from dotnet/wpf 4726a1a94 with [ThreadStatic] state.",
-        "tests": "Windows only. dotnet build tests/RPF.WindowsBase.Tests/RPF.WindowsBase.Tests.csproj -c Release: net10.0 and net11.0 0 warnings 0 errors. Focused dotnet bin/Release/\u003Ctfm\u003E/RPF.WindowsBase.Tests.dll --treenode-filter /*/*/ComponentDispatcherParity*/* : net10.0 23/23 passed, net11.0 23/23 passed. Full RPF.WindowsBase.Tests net10.0: 1518 total, 0 failed (baseline 1495 \u002B 23 new). API inventory (ApiInventory.cs on WindowsBase.dll, WPF ref 10.0.13 vs built): ComponentDispatcher, MSG, ThreadMessageEventHandler 30 lines each, zero differences. ApiDiff ComponentDispatcher and MSG dumps: zero differences. Linux not run here.",
-        "nextActions": "Coordinator: run ComponentDispatcherParity focused tests on Linux net10.0 and net11.0 at cc554de6e, then complete wb-component-dispatcher-parity. No further WindowsBase API work remains for this item.",
-        "recordedUtc": "2026-10-30T22:06:22.7650660\u002B00:00",
+        "commit": "8f9b5f28e8778e0507810656e08f4bbfbd711230",
+        "summary": "Implement System.Windows.Interop.ComponentDispatcher; remove the unneeded ThreadIdle suppression and add enter and leave removal tests.",
+        "tests": "Windows x64 WindowsBase full suite net10.0 (Release): 1532/1532 pass, 0 failed (baseline 1495 plus new tests). ComponentDispatcherParity* 24/24 on net10.0. Strict build 0 warnings, 0 errors. net11.0 and Linux not run for this commit. Reviewer finding addressed: unneeded SST2304 suppression removed; enter and leave removal tests added.",
+        "nextActions": "Run focused tests on net11.0 and Linux net10.0 and net11.0. Add throwing-subscriber tests for ThreadPreprocessMessage, ThreadIdle and EnterThreadModal. Update docs/wpf-parity-matrix.csv and src/RPF.WindowsBase/README.md tracking rows at completion. Retain the acceptance criteria.",
+        "recordedUtc": "2026-10-30T22:33:55.4152768\u002B00:00",
         "owner": "claude-sonnet-compdisp2-cca188b43e8742f190dbc8ee26f9ecf6"
       }
     },
