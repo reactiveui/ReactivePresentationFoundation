@@ -656,12 +656,12 @@
         "owner": "codex-linux-animation-base-rescoped-20261029"
       },
       "queue-history-scan-optimization": {
-        "commit": "6a9501a7b868c40443776f6ee84feb2c1a08a68c",
-        "summary": "Batch raw commit-parent inspection and defer ancestry checks until receipt introduction",
-        "tests": "Linux net10 BuildTools strict build and analyzer-equipped full AgentWork cohort passed 82/82; Linux net11 history cohort passed 6/6 using NoWarn=SST2499 for existing preview process-exit diagnostics. Trace2 measured five Git processes for 20 carried-forward revisions; merge second-parent and post-witness history failure tests passed. Native AOT not run.",
-        "nextActions": "Add direct malformed/truncated and oversized commit batch framing regressions and verify additional corrupted-history edge cases. Resolve existing net11 SST2499 process-exit diagnostics and run the full AgentWork cohort under net11 without suppression. User requires Linux-only execution; task remains partial.",
-        "recordedUtc": "2026-10-29T15:13:55.7279614\u002B00:00",
-        "owner": "codex-linux-queue-history-20261029"
+        "commit": "1da25cf1c3be91800f469e39258d4212bc5598ef",
+        "summary": "Add legacy checkpoint regressions for every raw merge parent, failure after a witness, and bounded Git process count when a receipt is carried forward.",
+        "tests": "Windows x64 AgentWork* 86/86 on net10.0 and net11.0 (Release); RPF.Sdk.Tests builds 0 warnings, 0 errors. Linux Fedora 45 (WSL) strict Release (-warnaserror) net10.0 and net11.0 at origin 1da25cf1c: 0 warnings, 0 errors; AgentWork* 86/86 each. Malformed, truncated and oversized batch framing regressions are not yet added.",
+        "nextActions": "Add direct malformed, truncated and oversized commit batch framing regressions for ReadBatchQueue and verify corrupted-history edge cases on Windows and Linux net10.0 and net11.0. Retain the existing acceptance criteria and the earlier next actions.",
+        "recordedUtc": "2026-10-30T19:48:10.3151956\u002B00:00",
+        "owner": "claude-haiku-rpf-b795d3302318413db73fd4147ab35d56"
       },
       "builtin-validation-rule-metadata-parity": {
         "commit": "af38997a5472404536d1a8ed96f03aca94eed0f1",
@@ -6226,6 +6226,13 @@
         "command": "claim",
         "baseCommit": "4a2778f809ff7f8b39485797b1e669d673bb6fff",
         "validUntilUtc": "2026-10-30T23:16:09.7111505\u002B00:00"
+      },
+      "1f0cb899b5f44c4ba8ae15a7ee56de84": {
+        "id": "queue-history-scan-optimization",
+        "owner": "claude-haiku-rpf-b795d3302318413db73fd4147ab35d56",
+        "command": "checkpoint",
+        "baseCommit": "1da25cf1c3be91800f469e39258d4212bc5598ef",
+        "validUntilUtc": "2026-10-30T23:16:09.7111505\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -9271,12 +9278,12 @@
         ]
       },
       "lastCheckpoint": {
-        "commit": "6a9501a7b868c40443776f6ee84feb2c1a08a68c",
-        "summary": "Batch raw commit-parent inspection and defer ancestry checks until receipt introduction",
-        "tests": "Linux net10 BuildTools strict build and analyzer-equipped full AgentWork cohort passed 82/82; Linux net11 history cohort passed 6/6 using NoWarn=SST2499 for existing preview process-exit diagnostics. Trace2 measured five Git processes for 20 carried-forward revisions; merge second-parent and post-witness history failure tests passed. Native AOT not run.",
-        "nextActions": "Add direct malformed/truncated and oversized commit batch framing regressions and verify additional corrupted-history edge cases. Resolve existing net11 SST2499 process-exit diagnostics and run the full AgentWork cohort under net11 without suppression. User requires Linux-only execution; task remains partial.",
-        "recordedUtc": "2026-10-29T15:13:55.7279614\u002B00:00",
-        "owner": "codex-linux-queue-history-20261029"
+        "commit": "1da25cf1c3be91800f469e39258d4212bc5598ef",
+        "summary": "Add legacy checkpoint regressions for every raw merge parent, failure after a witness, and bounded Git process count when a receipt is carried forward.",
+        "tests": "Windows x64 AgentWork* 86/86 on net10.0 and net11.0 (Release); RPF.Sdk.Tests builds 0 warnings, 0 errors. Linux Fedora 45 (WSL) strict Release (-warnaserror) net10.0 and net11.0 at origin 1da25cf1c: 0 warnings, 0 errors; AgentWork* 86/86 each. Malformed, truncated and oversized batch framing regressions are not yet added.",
+        "nextActions": "Add direct malformed, truncated and oversized commit batch framing regressions for ReadBatchQueue and verify corrupted-history edge cases on Windows and Linux net10.0 and net11.0. Retain the existing acceptance criteria and the earlier next actions.",
+        "recordedUtc": "2026-10-30T19:48:10.3151956\u002B00:00",
+        "owner": "claude-haiku-rpf-b795d3302318413db73fd4147ab35d56"
       }
     },
     {
