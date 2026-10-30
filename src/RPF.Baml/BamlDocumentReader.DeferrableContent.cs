@@ -4,13 +4,14 @@
 using System.Reflection;
 using System.Runtime.CompilerServices;
 using System.Xaml;
+using System.Xaml.Schema;
 
 namespace RPF.Baml;
 
 /// <summary>Connects supported compiled fragments to retained XAML writer factories.</summary>
 /// <remarks>
 /// This finite cohort handles resource objects with scalar and explicit complex properties.
-/// Key element nodes, other implicit content, static resource records and ambient ancestry remain on the existing
+/// Other complex keys, implicit content, static resource records and ambient ancestry remain on the existing
 /// compiler path. Node buffering retains input-independent bytes while the dictionary retains
 /// the original bounded stream until its counted shared inflations complete.
 /// Line coordinates are shared across lazy fragment reads. Coordinates from unsupported
@@ -46,6 +47,13 @@ internal sealed partial class BamlDocumentReader
         ResourceDictionary target,
         Assembly localAssembly,
         Func<Stream, IReadOnlyList<(object Key, bool Shared, Func<System.Xaml.XamlReader?> Reader)>> readerFactory);
+
+    /// <summary>Wraps an inert compiled key for ordered evaluation by the dictionary.</summary>
+    /// <param name="target">The framework type declaring the static bridge method.</param>
+    /// <param name="nodes">The completed key nodes.</param>
+    /// <returns>The opaque key marker.</returns>
+    [UnsafeAccessor(UnsafeAccessorKind.StaticMethod, Name = "CreateCompiledKey")]
+    private static extern object CreateCompiledKey(ResourceDictionary target, XamlNodeList nodes);
 
     /// <summary>Writes a scalar property after validating its serialized owner and schema member.</summary>
     /// <param name="writer">The node buffer writer.</param>
@@ -382,11 +390,13 @@ internal sealed partial class BamlDocumentReader
             }
         }
 
+        var namespaces = CaptureNamespaces();
         var context = new CompiledConversionContext(
             dictionary,
             _component,
             schema,
-            DeferredObjectWriterFactory ?? new CompiledWriterFactory(schema, _component));
+            DeferredObjectWriterFactory ?? new CompiledWriterFactory(schema, _component, namespaces),
+            namespaces);
         dictionary.DeferrableContent = (DeferrableContent)new DeferrableContentConverter().ConvertFrom(context, null, bytes)!;
         return true;
     }
@@ -863,7 +873,7 @@ internal sealed partial class BamlDocumentReader
         internal List<(object Key, bool Shared, Func<System.Xaml.XamlReader?> Reader)> ReadKeys(Stream stream)
         {
             List<(object Key, bool Shared, Func<System.Xaml.XamlReader?> Reader)> entries = [];
-            foreach (var section in ReadSections(stream))
+            foreach (var section in ReadSectionsWithSharedLineState(stream))
             {
                 entries.Add((section.Key, section.Shared, () =>
                 {
@@ -943,13 +953,25 @@ internal sealed partial class BamlDocumentReader
             }
         }
 
+        /// <summary>Reads keys while retaining line coordinates consumed by their records.</summary>
+        /// <param name="stream">The bounded compiled section.</param>
+        /// <returns>The retained key and value locations.</returns>
+        private List<(object Key, bool Shared, byte[] Bytes, int Offset)> ReadSectionsWithSharedLineState(Stream stream)
+        {
+            lock (_lineGate)
+            {
+                return ReadSections(stream, _lineState);
+            }
+        }
+
         /// <summary>Retains the bounded value section and each key's independent position.</summary>
         /// <param name="stream">The bounded section positioned at its first key.</param>
+        /// <param name="lineState">The optional shared line state for actual key reads.</param>
         /// <returns>The resource keys, sharing flags, value section and offsets.</returns>
-        private List<(object Key, bool Shared, byte[] Bytes, int Offset)> ReadSections(Stream stream)
+        private List<(object Key, bool Shared, byte[] Bytes, int Offset)> ReadSections(Stream stream, CompiledLineState? lineState = null)
         {
             var parser = _snapshot.CreateFragmentReader(stream);
-            var keys = parser.ReadDeferredKeys(stream.Length);
+            var keys = parser.ReadDeferredKeys(stream.Length, _schema, lineState ?? new());
             var length = stream.Length - stream.Position;
             ValidateDeferredOffsets(keys, length, validateUniqueKeys: false, allowIndependentOffsets: true);
             var bytes = parser._reader.ReadBytes(checked((int)length));
@@ -966,7 +988,8 @@ internal sealed partial class BamlDocumentReader
     /// <summary>Constructs independent resource writers while preserving the original component root.</summary>
     /// <param name="schema">The document schema.</param>
     /// <param name="root">The component root.</param>
-    private sealed class CompiledWriterFactory(XamlSchemaContext schema, object root) : IXamlObjectWriterFactory
+    /// <param name="namespaces">The enclosing namespace snapshot.</param>
+    private sealed class CompiledWriterFactory(XamlSchemaContext schema, object root, IReadOnlyDictionary<string, string> namespaces) : IXamlObjectWriterFactory
     {
         /// <inheritdoc/>
         public XamlObjectWriterSettings GetParentSettings() => new()
@@ -981,6 +1004,14 @@ internal sealed partial class BamlDocumentReader
         {
             var writer = new XamlObjectWriter(schema, settings);
             SetCompiledRoot(writer, root);
+            foreach (var entry in namespaces)
+            {
+                if (settings is not null || entry.Value.StartsWith("clr-namespace:", StringComparison.Ordinal))
+                {
+                    writer.WriteNamespace(new(entry.Value, entry.Key));
+                }
+            }
+
             return writer;
         }
     }
@@ -990,8 +1021,14 @@ internal sealed partial class BamlDocumentReader
     /// <param name="root">The original component root.</param>
     /// <param name="schema">The document schema.</param>
     /// <param name="factory">The enclosing writer factory.</param>
-    private sealed class CompiledConversionContext(ResourceDictionary dictionary, object root, XamlSchemaContext schema, IXamlObjectWriterFactory factory) :
-        ITypeDescriptorContext, IXamlSchemaContextProvider, IProvideValueTarget, IRootObjectProvider
+    /// <param name="namespaces">The enclosing namespace snapshot.</param>
+    private sealed class CompiledConversionContext(
+        ResourceDictionary dictionary,
+        object root,
+        XamlSchemaContext schema,
+        IXamlObjectWriterFactory factory,
+        IReadOnlyDictionary<string, string> namespaces) :
+        ITypeDescriptorContext, IXamlSchemaContextProvider, IProvideValueTarget, IRootObjectProvider, IXamlNamespaceResolver, IXamlTypeResolver
     {
         /// <inheritdoc/>
         public IContainer? Container => null;
@@ -1023,7 +1060,33 @@ internal sealed partial class BamlDocumentReader
             }
 
             return serviceType == typeof(IXamlSchemaContextProvider) || serviceType == typeof(IProvideValueTarget) ||
-                serviceType == typeof(IRootObjectProvider) ? this : null;
+                serviceType == typeof(IRootObjectProvider) || serviceType == typeof(IXamlNamespaceResolver) ||
+                serviceType == typeof(IXamlTypeResolver) ? this : null;
+        }
+
+        /// <inheritdoc/>
+        public string GetNamespace(string prefix) => namespaces.GetValueOrDefault(prefix)!;
+
+        /// <inheritdoc/>
+        public IEnumerable<NamespaceDeclaration> GetNamespacePrefixes()
+        {
+            foreach (var entry in namespaces)
+            {
+                yield return new NamespaceDeclaration(entry.Value, entry.Key);
+            }
+        }
+
+        /// <inheritdoc/>
+        public Type Resolve(string qualifiedTypeName)
+        {
+            var name = XamlTypeName.Parse(qualifiedTypeName, this);
+            if (!name.Namespace.StartsWith("clr-namespace:", StringComparison.Ordinal))
+            {
+                throw new NotSupportedException("Compiled static keys require a CLR namespace mapping.");
+            }
+
+            return schema.GetXamlType(name)?.UnderlyingType
+                ?? throw new XamlObjectWriterException($"Cannot resolve type '{qualifiedTypeName}'.");
         }
 
         /// <inheritdoc/>

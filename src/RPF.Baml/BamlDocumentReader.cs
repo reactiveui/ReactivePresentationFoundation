@@ -40,6 +40,9 @@ internal sealed partial class BamlDocumentReader
     /// <summary>Retains open element and complex-property scopes.</summary>
     private readonly Stack<object> _frames = [];
 
+    /// <summary>Retains namespace declarations on their open object frames.</summary>
+    private readonly Dictionary<ElementFrame, Dictionary<string, string>> _elementNamespaces = [];
+
     /// <summary>Tracks existing objects whose completion must not assign or initialize them.</summary>
     private readonly HashSet<ElementFrame> _retrievedElements = [];
 
@@ -271,11 +274,104 @@ internal sealed partial class BamlDocumentReader
                 return true;
             }
 
-            case BamlRecordType.XmlnsProperty or BamlRecordType.PIMapping:
+            case BamlRecordType.XmlnsProperty:
+                return ReadNamespace(end);
+            case BamlRecordType.PIMapping:
                 return true;
             default:
                 return false;
         }
+    }
+
+    /// <summary>Records an object-scoped BAML namespace declaration.</summary>
+    /// <param name="end">The exclusive record boundary.</param>
+    /// <returns>Whether the declaration was consumed.</returns>
+    private bool ReadNamespace(long end)
+    {
+        var prefix = ReadString(end);
+        var xmlNamespace = ReadString(end);
+        var frame = CurrentElement();
+        if (!_elementNamespaces.TryGetValue(frame, out var namespaces))
+        {
+            namespaces = AddNamespaceScope(frame);
+        }
+
+        namespaces.Add(prefix, NormalizeClrNamespace(xmlNamespace));
+        if (end - _reader.BaseStream.Position < sizeof(short))
+        {
+            throw new InvalidDataException("BAML namespace assembly count exceeds its record boundary.");
+        }
+
+        var count = _reader.ReadInt16();
+        if (count < 0 || count > (end - _reader.BaseStream.Position) / sizeof(short))
+        {
+            throw new InvalidDataException("BAML namespace assemblies exceed their record boundary.");
+        }
+
+        return Skip(count * sizeof(short));
+    }
+
+    /// <summary>Adds a namespace declaration scope to an open object frame.</summary>
+    /// <param name="frame">The open object frame.</param>
+    /// <returns>The new namespace bindings.</returns>
+    private Dictionary<string, string> AddNamespaceScope(ElementFrame frame)
+    {
+        Dictionary<string, string> namespaces = [with(comparer: StringComparer.Ordinal)];
+        _elementNamespaces.Add(frame, namespaces);
+        return namespaces;
+    }
+
+    /// <summary>Qualifies local CLR namespaces for the compiled component assembly.</summary>
+    /// <param name="xmlNamespace">The serialized namespace.</param>
+    /// <returns>The namespace with the local assembly supplied where required.</returns>
+    private string NormalizeClrNamespace(string xmlNamespace)
+    {
+        if (!xmlNamespace.StartsWith("clr-namespace:", StringComparison.Ordinal))
+        {
+            return xmlNamespace;
+        }
+
+        var separator = xmlNamespace.IndexOf(';', StringComparison.Ordinal);
+        var assemblyName = _component.GetType().Assembly.FullName;
+        if (separator < 0)
+        {
+            return $"{xmlNamespace};assembly={assemblyName}";
+        }
+
+        var equals = xmlNamespace.IndexOf('=', StringComparison.Ordinal);
+        if (equals < 0)
+        {
+            throw new ArgumentException($"Missing '=' in URI {xmlNamespace}.");
+        }
+
+        var keyword = xmlNamespace.AsSpan(separator + 1, equals - separator - 1);
+        if (!keyword.Equals("assembly", StringComparison.Ordinal))
+        {
+            throw new ArgumentException($"Part between ';' and '=' is not 'assembly' URI {xmlNamespace}.");
+        }
+
+        return xmlNamespace.AsSpan(equals + 1).TrimStart().IsEmpty ? xmlNamespace + assemblyName : xmlNamespace;
+    }
+
+    /// <summary>Captures nearest object namespace bindings for a deferred dictionary.</summary>
+    /// <returns>A detached prefix-to-namespace snapshot.</returns>
+    private Dictionary<string, string> CaptureNamespaces()
+    {
+        Dictionary<string, string> result = [with(comparer: StringComparer.Ordinal)];
+        foreach (var frame in _frames)
+        {
+            if (frame is not ElementFrame element || !_elementNamespaces.TryGetValue(element, out var namespaces))
+            {
+                continue;
+            }
+
+            foreach (var entry in namespaces)
+            {
+                _ = result.TryAdd(entry.Key, entry.Value);
+            }
+        }
+
+        return result;
     }
 
     /// <summary>Provides StartElement behavior.</summary>
@@ -531,6 +627,7 @@ internal sealed partial class BamlDocumentReader
     {
         var element = CurrentElement();
         _ = _frames.Pop();
+        _ = _elementNamespaces.Remove(element);
         if (_isDeferredValue)
         {
             return CompleteDeferredElement(element, _frames.TryPeek(out var deferredParent) ? deferredParent : null);

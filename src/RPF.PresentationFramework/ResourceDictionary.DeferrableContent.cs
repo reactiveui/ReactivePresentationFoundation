@@ -70,6 +70,11 @@ public partial class ResourceDictionary : IUriContext
         };
     }
 
+    /// <summary>Marks a compiled key node list for evaluation during dictionary insertion.</summary>
+    /// <param name="nodes">The unevaluated key nodes.</param>
+    /// <returns>An opaque compiled key descriptor.</returns>
+    internal static object CreateCompiledKey(XamlNodeList nodes) => new CompiledKey(nodes);
+
     /// <summary>Reads compiled keys before validating dictionary assignment and retaining lazy factories.</summary>
     /// <param name="content">The original binary content and conversion context.</param>
     private void SetDeferrableContent(DeferrableContent content)
@@ -108,15 +113,38 @@ public partial class ResourceDictionary : IUriContext
         lock (_gate)
         {
             _compiledContentLease = lease;
-            foreach (var entry in entries)
+        }
+
+        foreach (var entry in entries)
+        {
+            var key = GetCompiledKey(entry.Key, content.ServiceProvider);
+            lock (_gate)
             {
-                _values.Add(entry.Key, new DeferredResource(() => ReadCompiledResource(entry, lease), entry.Shared, lease.OnSharedInflated, retainSharedValue: false));
+                _values.Add(key, new DeferredResource(() => ReadCompiledResource(entry, lease), entry.Shared, lease.OnSharedInflated, retainSharedValue: false));
             }
         }
 
         // Native additionally updates implicit-style/template owner flags with a
         // non-invalidating payload. That metadata path remains unimplemented here.
         // general Add/Changed publication would introduce different user callbacks.
+    }
+
+    /// <summary>Evaluates a compiled key using the original writer factory and conversion services.</summary>
+    /// <param name="key">The literal key or unevaluated key descriptor.</param>
+    /// <param name="serviceProvider">The enclosing conversion service provider.</param>
+    /// <returns>The evaluated dictionary key.</returns>
+    private object GetCompiledKey(object key, IServiceProvider serviceProvider)
+    {
+        if (key is not CompiledKey compiledKey)
+        {
+            return key;
+        }
+
+        var reader = compiledKey.Nodes.GetReader();
+        var writer = _compiledObjectWriterFactory!.GetXamlObjectWriter(null!);
+        XamlServices.Transform(reader, writer);
+        var value = writer.Result;
+        return value is MarkupExtension extension ? extension.ProvideValue(serviceProvider) : value;
     }
 
     /// <summary>Replays compiled nodes through the exact writer factory supplied by conversion.</summary>
@@ -166,6 +194,14 @@ public partial class ResourceDictionary : IUriContext
         /// <summary>Creates a reader before its first node.</summary>
         /// <returns>The independent compiled node reader.</returns>
         internal System.Xaml.XamlReader? CreateReader() => readerFactory();
+    }
+
+    /// <summary>Retains unevaluated XAML nodes for one compiled resource key.</summary>
+    /// <param name="nodes">The compiled key nodes.</param>
+    private sealed class CompiledKey(XamlNodeList nodes)
+    {
+        /// <summary>Gets the unevaluated key nodes.</summary>
+        internal XamlNodeList Nodes { get; } = nodes;
     }
 
     /// <summary>Owns the native reader count, including entries that are removed or never shared.</summary>

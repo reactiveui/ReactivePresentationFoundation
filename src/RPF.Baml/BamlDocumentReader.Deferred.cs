@@ -10,6 +10,18 @@ namespace RPF.Baml;
 /// <summary>Retains bounded deferred dictionary values independently of the input stream.</summary>
 internal sealed partial class BamlDocumentReader
 {
+    /// <summary>The key object has started.</summary>
+    private const int StaticKeyStart = 0;
+
+    /// <summary>The positional member has started.</summary>
+    private const int StaticKeyParameters = 1;
+
+    /// <summary>The positional value has been written.</summary>
+    private const int StaticKeyValue = 2;
+
+    /// <summary>The positional member has ended.</summary>
+    private const int StaticKeyEnd = 3;
+
     /// <summary>Rejects overlapping, missing, and out-of-range serialized value positions.</summary>
     /// <param name="keys">The hoisted key table.</param>
     /// <param name="length">The length of the serialized value section.</param>
@@ -115,8 +127,10 @@ internal sealed partial class BamlDocumentReader
 
     /// <summary>Reads the canonical hoisted string and type key records.</summary>
     /// <param name="blockEnd">The exclusive end of the deferred block.</param>
+    /// <param name="keySchema">The schema used for supported compiled key nodes.</param>
+    /// <param name="keyLineState">The line state used while reading compiled keys.</param>
     /// <returns>The keys in serialized value order.</returns>
-    private List<DeferredKey> ReadDeferredKeys(long blockEnd)
+    private List<DeferredKey> ReadDeferredKeys(long blockEnd, XamlSchemaContext? keySchema = null, CompiledLineState? keyLineState = null)
     {
         List<DeferredKey> keys = [];
         while (_reader.BaseStream.Position < blockEnd)
@@ -129,6 +143,12 @@ internal sealed partial class BamlDocumentReader
                 break;
             }
 
+            if (record == BamlRecordType.KeyElementStart && keySchema is not null && keyLineState is not null)
+            {
+                keys.Add(ReadCompiledStaticKey(blockEnd, keySchema, keyLineState));
+                continue;
+            }
+
             if (record is not (BamlRecordType.DefAttributeKeyString or BamlRecordType.DefAttributeKeyType))
             {
                 throw new NotSupportedException($"BAML deferred key record {record} at offset {offset} is not supported.");
@@ -138,6 +158,107 @@ internal sealed partial class BamlDocumentReader
         }
 
         return keys;
+    }
+
+    /// <summary>Reads the supported positional x:Static key as inert XAML nodes.</summary>
+    /// <param name="blockEnd">The exclusive end of the deferred block.</param>
+    /// <param name="schema">The document schema for the node list.</param>
+    /// <param name="lineState">The reader line state updated by actual key records.</param>
+    /// <returns>The key marker with its value location and sharing policy.</returns>
+    private DeferredKey ReadCompiledStaticKey(long blockEnd, XamlSchemaContext schema, CompiledLineState lineState)
+    {
+        const short staticExtensionTypeId = -602;
+        const int headerSize = sizeof(short) + sizeof(byte) + sizeof(int) + sizeof(bool) + sizeof(bool);
+        if (blockEnd - _reader.BaseStream.Position < headerSize)
+        {
+            throw new InvalidDataException("BAML deferred key exceeds its declared boundary.");
+        }
+
+        var typeId = _reader.ReadInt16();
+        var flags = _reader.ReadByte();
+        var position = _reader.ReadInt32();
+        var shared = _reader.ReadBoolean();
+        var sharedSet = _reader.ReadBoolean();
+        if (typeId != staticExtensionTypeId || flags != 0)
+        {
+            throw new NotSupportedException("The compiled complex key is outside the supported x:Static cohort.");
+        }
+
+        XamlNodeList nodes = new(schema);
+        var writer = nodes.Writer;
+        writer.WriteStartObject(schema.GetXamlType(typeof(StaticExtension)));
+        var stage = StaticKeyStart;
+        while (_reader.BaseStream.Position < blockEnd)
+        {
+            var offset = _reader.BaseStream.Position;
+            var record = (BamlRecordType)_reader.ReadByte();
+            if (record is BamlRecordType.LineNumberAndPosition or BamlRecordType.LinePosition)
+            {
+                ReadCompiledKeyLine(record, writer, lineState);
+                continue;
+            }
+
+            if (ReadCompiledStaticKeyNode(record, offset, writer, ref stage))
+            {
+                return new(CreateCompiledKey(null!, nodes), position, !sharedSet || shared);
+            }
+        }
+
+        throw new InvalidDataException("A compiled complex key has no matching end record.");
+    }
+
+    /// <summary>Writes one supported positional key record.</summary>
+    /// <param name="record">The serialized record kind.</param>
+    /// <param name="offset">The record's start position.</param>
+    /// <param name="writer">The inert key node writer.</param>
+    /// <param name="stage">The current key parsing stage.</param>
+    /// <returns>Whether the key object is complete.</returns>
+    private bool ReadCompiledStaticKeyNode(BamlRecordType record, long offset, XamlWriter writer, ref int stage)
+    {
+        if (record == BamlRecordType.ConstructorParametersStart && stage == StaticKeyStart)
+        {
+            writer.WriteStartMember(XamlLanguage.PositionalParameters);
+            stage = StaticKeyParameters;
+        }
+        else if (record == BamlRecordType.Text && stage == StaticKeyParameters)
+        {
+            var end = RecordEnd(record);
+            writer.WriteValue(ReadString(end));
+            FinishRecord(end, offset, record);
+            stage = StaticKeyValue;
+        }
+        else if (record == BamlRecordType.ConstructorParametersEnd && stage == StaticKeyValue)
+        {
+            writer.WriteEndMember();
+            stage = StaticKeyEnd;
+        }
+        else if (record == BamlRecordType.KeyElementEnd && stage == StaticKeyEnd)
+        {
+            writer.WriteEndObject();
+            writer.Close();
+            return true;
+        }
+        else
+        {
+            throw new NotSupportedException("The compiled complex key is outside the supported x:Static cohort.");
+        }
+
+        return false;
+    }
+
+    /// <summary>Updates key node locations in the same order as the BAML reader.</summary>
+    /// <param name="record">The line record.</param>
+    /// <param name="writer">The inert key node writer.</param>
+    /// <param name="lineState">The current reader line state.</param>
+    private void ReadCompiledKeyLine(BamlRecordType record, XamlWriter writer, CompiledLineState lineState)
+    {
+        if (record == BamlRecordType.LineNumberAndPosition)
+        {
+            lineState.LineNumber = ReadCompiledLineValue();
+        }
+
+        lineState.LinePosition = ReadCompiledLineValue();
+        ((IXamlLineInfoConsumer)writer).SetLineInfo(lineState.LineNumber, lineState.LinePosition);
     }
 
     /// <summary>Reads one key payload within both its record and deferred-block boundaries.</summary>
