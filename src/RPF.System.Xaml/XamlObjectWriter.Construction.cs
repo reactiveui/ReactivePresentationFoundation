@@ -146,7 +146,7 @@ public partial class XamlObjectWriter
 
         constructor ??= BindConstructor(owner, flags, arguments);
 
-        if (!IsAuthorizedConstructorSignature(constructor, accessAssembly) || !IsFactoryMethodAuthorized(constructor, accessAssembly, privateAccessType))
+        if (!IsAuthorizedConstructorSignature(constructor, accessAssembly, privateAccessType) || !IsFactoryMethodAuthorized(constructor, accessAssembly, privateAccessType))
         {
             throw new MethodAccessException($"The constructor on '{owner}' is outside the supported authorized constructor scope.");
         }
@@ -170,10 +170,11 @@ public partial class XamlObjectWriter
     /// <summary>Checks the bounded reference-type constructor signature.</summary>
     /// <param name="constructor">The selected constructor.</param>
     /// <param name="accessAssembly">The explicitly authorized assembly.</param>
+    /// <param name="privateAccessType">The explicitly authorized private-access type, if any.</param>
     /// <returns>Whether the constructor supports bounded invocation.</returns>
-    private static bool IsAuthorizedConstructorSignature(ConstructorInfo constructor, Assembly accessAssembly)
+    private static bool IsAuthorizedConstructorSignature(ConstructorInfo constructor, Assembly accessAssembly, Type privateAccessType)
     {
-        if (!IsAuthorizedConstructorOwner(constructor.DeclaringType, accessAssembly) || constructor.ContainsGenericParameters ||
+        if (!IsAuthorizedConstructorOwner(constructor.DeclaringType, accessAssembly, privateAccessType) || constructor.ContainsGenericParameters ||
             (constructor.CallingConvention & CallingConventions.VarArgs) != 0)
         {
             return false;
@@ -190,12 +191,14 @@ public partial class XamlObjectWriter
         return true;
     }
 
-    /// <summary>Checks visible owners and the bounded same-assembly internal owner cohort.</summary>
+    /// <summary>Checks the bounded constructor owner cohorts.</summary>
     /// <param name="owner">The constructor's declaring type.</param>
     /// <param name="accessAssembly">The explicitly authorized assembly.</param>
+    /// <param name="privateAccessType">The explicitly authorized private-access type, if any.</param>
     /// <returns>Whether the owner supports authorized constructor invocation.</returns>
-    private static bool IsAuthorizedConstructorOwner(Type owner, Assembly accessAssembly) =>
-        IsAuthorizedFactoryReferenceType(owner) || IsAuthorizedInternalConstructorOwner(owner, accessAssembly);
+    private static bool IsAuthorizedConstructorOwner(Type owner, Assembly accessAssembly, Type privateAccessType) =>
+        IsAuthorizedFactoryReferenceType(owner) || IsAuthorizedInternalConstructorOwner(owner, accessAssembly) ||
+        (!owner.IsAbstract && IsAuthorizedExactNestedHost(owner, accessAssembly, privateAccessType));
 
     /// <summary>Checks a top-level internal non-generic class against the authorized assembly.</summary>
     /// <param name="owner">The constructor's declaring type.</param>
@@ -245,10 +248,11 @@ public partial class XamlObjectWriter
     /// <param name="method">The selected accessor.</param>
     /// <param name="write">Whether the accessor writes a value.</param>
     /// <param name="accessAssembly">The explicitly authorized assembly.</param>
+    /// <param name="privateAccessType">The explicitly authorized private-access type, if any.</param>
     /// <returns>Whether its signature is supported.</returns>
-    private static bool IsSupportedMemberAccessor(MethodInfo method, bool write, Assembly accessAssembly)
+    private static bool IsSupportedMemberAccessor(MethodInfo method, bool write, Assembly accessAssembly, Type privateAccessType)
     {
-        if (!IsSupportedMemberMethodShape(method, accessAssembly))
+        if (!IsSupportedMemberMethodShape(method, accessAssembly, privateAccessType))
         {
             return false;
         }
@@ -262,12 +266,22 @@ public partial class XamlObjectWriter
     /// <summary>Checks the method and declaring type for bounded instance invocation.</summary>
     /// <param name="method">The selected accessor.</param>
     /// <param name="accessAssembly">The explicitly authorized assembly.</param>
+    /// <param name="privateAccessType">The explicitly authorized private-access type, if any.</param>
     /// <returns>Whether the method shape is supported.</returns>
-    private static bool IsSupportedMemberMethodShape(MethodInfo method, Assembly accessAssembly) =>
+    private static bool IsSupportedMemberMethodShape(MethodInfo method, Assembly accessAssembly, Type privateAccessType) =>
         !method.IsStatic && !method.IsGenericMethod && !method.ContainsGenericParameters &&
         (method.CallingConvention & CallingConventions.VarArgs) == 0 &&
         method.DeclaringType.IsClass &&
-        (IsAuthorizedFactoryReferenceType(method.DeclaringType) || IsAuthorizedInternalFactoryOwner(method.DeclaringType, accessAssembly));
+        IsAuthorizedMemberOwner(method.DeclaringType, accessAssembly, privateAccessType);
+
+    /// <summary>Checks the bounded owner cases for an instance accessor.</summary>
+    /// <param name="owner">The accessor's declaring type.</param>
+    /// <param name="accessAssembly">The explicitly authorized assembly.</param>
+    /// <param name="privateAccessType">The explicitly authorized private-access type, if any.</param>
+    /// <returns>Whether the owner supports authorized member invocation.</returns>
+    private static bool IsAuthorizedMemberOwner(Type owner, Assembly accessAssembly, Type privateAccessType) =>
+        IsAuthorizedFactoryReferenceType(owner) || IsAuthorizedInternalFactoryOwner(owner, accessAssembly) ||
+        IsAuthorizedExactNestedHost(owner, accessAssembly, privateAccessType);
 
     /// <summary>Checks an ordinary reference or value type without accepting byrefs.</summary>
     /// <param name="type">The accessor value type.</param>
@@ -311,7 +325,7 @@ public partial class XamlObjectWriter
             ?? throw new NotSupportedException(write ? $"Cannot set read-only property '{member}'." : $"Cannot get write-only property '{member}'.");
 
         if (member.IsDirective || member.IsAttachable || member.IsEvent ||
-            !IsSupportedMemberAccessor(method, write, accessAssembly) || !IsMemberAccessorAuthorized(method, accessAssembly, privateAccessType))
+            !IsSupportedMemberAccessor(method, write, accessAssembly, privateAccessType) || !IsMemberAccessorAuthorized(method, accessAssembly, privateAccessType))
         {
             throw new MethodAccessException($"The accessor for '{member}' is outside the supported authorized member scope.");
         }
@@ -362,7 +376,7 @@ public partial class XamlObjectWriter
         var method = GetFactoryMethod(owner, methodName, arguments, flags);
 
         // This bounded path deliberately excludes signatures requiring generated invocation code.
-        if (!IsAuthorizedFactoryMethodSignature(method, accessAssembly) ||
+        if (!IsAuthorizedFactoryMethodSignature(method, accessAssembly, privateAccessType) ||
             !(IsAuthorizedFactoryReferenceType(method.ReturnType) || IsAuthorizedFactoryValueType(method.ReturnType)))
         {
             throw new MethodAccessException($"The factory method '{owner}.{methodName}' is outside the supported authorized factory signature.");
@@ -379,12 +393,13 @@ public partial class XamlObjectWriter
     /// <summary>Checks the supported method shape and declaring-type visibility.</summary>
     /// <param name="method">The selected factory method.</param>
     /// <param name="accessAssembly">The explicitly authorized assembly.</param>
+    /// <param name="privateAccessType">The explicitly authorized private-access type, if any.</param>
     /// <returns>Whether the method can use the bounded factory invocation path.</returns>
-    private static bool IsAuthorizedFactoryMethodSignature(MethodInfo method, Assembly accessAssembly)
+    private static bool IsAuthorizedFactoryMethodSignature(MethodInfo method, Assembly accessAssembly, Type privateAccessType)
     {
         if (method.IsGenericMethod || method.ContainsGenericParameters || method.IsSpecialName ||
             (method.CallingConvention & CallingConventions.VarArgs) != 0 ||
-            !IsAuthorizedFactoryDeclaringType(method.DeclaringType, accessAssembly))
+            !IsAuthorizedFactoryDeclaringType(method.DeclaringType, accessAssembly, privateAccessType))
         {
             return false;
         }
@@ -400,12 +415,14 @@ public partial class XamlObjectWriter
         return true;
     }
 
-    /// <summary>Checks the factory declarer's visibility against the bounded assembly grant.</summary>
+    /// <summary>Checks the bounded factory declaring-type cohorts.</summary>
     /// <param name="owner">The method's declaring type.</param>
     /// <param name="accessAssembly">The explicitly authorized assembly.</param>
+    /// <param name="privateAccessType">The explicitly authorized private-access type, if any.</param>
     /// <returns>Whether the declaring type supports authorized invocation.</returns>
-    private static bool IsAuthorizedFactoryDeclaringType(Type owner, Assembly accessAssembly) =>
-        owner?.IsVisible == true || (owner is not null && IsAuthorizedInternalFactoryOwner(owner, accessAssembly));
+    private static bool IsAuthorizedFactoryDeclaringType(Type owner, Assembly accessAssembly, Type privateAccessType) =>
+        owner?.IsVisible == true || (owner is not null &&
+            (IsAuthorizedInternalFactoryOwner(owner, accessAssembly) || IsAuthorizedExactNestedHost(owner, accessAssembly, privateAccessType)));
 
     /// <summary>Checks a top-level internal non-generic class against the authorized assembly.</summary>
     /// <param name="owner">The method's declaring type.</param>
@@ -413,6 +430,16 @@ public partial class XamlObjectWriter
     /// <returns>Whether the owner belongs to the bounded internal cohort.</returns>
     private static bool IsAuthorizedInternalFactoryOwner(Type owner, Assembly accessAssembly) =>
         owner.IsClass && owner.IsNotPublic && !owner.IsNested && !owner.IsGenericType &&
+        !owner.ContainsGenericParameters && owner.Assembly == accessAssembly;
+
+    /// <summary>Checks the exact nested host allowed by the bounded type-hosted access path.</summary>
+    /// <param name="owner">The member's declaring type.</param>
+    /// <param name="accessAssembly">The explicitly authorized assembly.</param>
+    /// <param name="privateAccessType">The explicitly authorized private-access type, if any.</param>
+    /// <returns>Whether the owner is the exact supported nested host.</returns>
+    /// <remarks>Based on the pinned WPF type-hosted runtime; native partial-trust behavior has not been verified.</remarks>
+    private static bool IsAuthorizedExactNestedHost(Type owner, Assembly accessAssembly, Type privateAccessType) =>
+        privateAccessType is not null && owner == privateAccessType && owner.IsClass && owner.IsNested && !owner.IsGenericType &&
         !owner.ContainsGenericParameters && owner.Assembly == accessAssembly;
 
     /// <summary>Checks that one factory parameter uses a supported reference or value type.</summary>
