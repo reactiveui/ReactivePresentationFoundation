@@ -703,12 +703,12 @@
         "owner": "codex-linux-deferred-loader-71799429af1845a6a987d9bd0638c4ae"
       },
       "deferrable-content-dictionary-integration": {
-        "commit": "2505fb0c5ce221586bf7ccf76aaf0c04a56395ab",
-        "summary": "Added WPF implicit GetObject and Items replay for writable List and IList properties, source-derived empty member behavior and common property-end dispatch.",
-        "tests": "Fedora 45 Release net10.0 and net11.0: full RPF.Baml.Tests 124 passed, GetObject writer tests 19 passed, template owner 12, collection 4, template content 5 and resource scope 5 passed per framework; zero failed or skipped. MTP inspected scoped coverage. Native WPF runtime and Native AOT not run.",
-        "nextActions": "Expand custom collections, dictionaries, arrays, direct assignable collection objects, markup extensions, static resources and ambient context; verify generic-only IList implementation, exact getter errors, owner notifications and broader native/AOT cohorts.",
-        "recordedUtc": "2026-10-29T18:44:09.1978088\u002B00:00",
-        "owner": "codex-writable-list-6c1f7775d7454d098092426237d053bc"
+        "commit": "860c3d86787de0909d3c033255713edc37125dfa",
+        "summary": "Expanded retained deferred BAML readers and dictionary integration across line state, collection framing and writer policy, empty and overlapping value positions, SDK static and component keys, null extension values, custom converter IDs, UID directives, and serialized collection-item content properties. Preserved lazy evaluation and source-derived guard and callback ordering. Published each tested implementation as a signed commit on main.",
+        "tests": "Fedora 45 Release net10.0 and net11.0: strict warnings-as-errors builds and full RPF.Baml.Tests 301 passed per framework, zero failed or skipped; net10 coverage run also passed and MTP inspected scoped missed branches. Presentation tests after the framework bridge increment: 955 XAML and 109 ResourceDictionary passed per framework. WPF behavior compared with pinned source and authenticated SDK-generated fixtures; native Windows WPF and Native AOT were not run.",
+        "nextActions": "Partial cohort: implement mutation-aware optimized static-resource prefetch and saved ambient writer context; merged dictionary null lookup semantics require ResourceDictionary.cs; support remaining dictionary/array/custom collection and schema-only content-property cases; arbitrary complex keys and deferred offsets; non-CLR namespace mappings and exact assembly identity; enum and other known converter wrapper nodes plus literal markup-extension values require System.Xaml writer work. The separate ready wpf-deferred-loader-state task must fix explicit IXamlLineInfoConsumer dispatch; preserved failing regression at /home/rpf/rpf-defattribute-sdk-20261030/UidTests.InterfaceDispatchRegression.cs. Verify native WPF and Native AOT when available; do not claim complete parity from these cohorts.",
+        "recordedUtc": "2026-10-30T13:37:58.3114817\u002B00:00",
+        "owner": "codex-deferred-integration-2431439c4fa043b8a57d1c46f7c68ab4"
       },
       "textblock-content-host-parity": {
         "commit": "53ceaf4c812de4a941741257b62002f94a0152fa",
@@ -5951,6 +5951,13 @@
         "command": "claim",
         "baseCommit": "94777e7389085746f42a19e5ca4607ba98ca548e",
         "validUntilUtc": "2026-10-30T13:55:40.7847744\u002B00:00"
+      },
+      "78c80d6c20ac44d0b6c1f92799a0f066": {
+        "id": "deferrable-content-dictionary-integration",
+        "owner": "codex-deferred-integration-2431439c4fa043b8a57d1c46f7c68ab4",
+        "command": "checkpoint",
+        "baseCommit": "860c3d86787de0909d3c033255713edc37125dfa",
+        "validUntilUtc": "2026-10-30T13:55:40.7847744\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -9254,12 +9261,12 @@
         ]
       },
       "lastCheckpoint": {
-        "commit": "2505fb0c5ce221586bf7ccf76aaf0c04a56395ab",
-        "summary": "Added WPF implicit GetObject and Items replay for writable List and IList properties, source-derived empty member behavior and common property-end dispatch.",
-        "tests": "Fedora 45 Release net10.0 and net11.0: full RPF.Baml.Tests 124 passed, GetObject writer tests 19 passed, template owner 12, collection 4, template content 5 and resource scope 5 passed per framework; zero failed or skipped. MTP inspected scoped coverage. Native WPF runtime and Native AOT not run.",
-        "nextActions": "Expand custom collections, dictionaries, arrays, direct assignable collection objects, markup extensions, static resources and ambient context; verify generic-only IList implementation, exact getter errors, owner notifications and broader native/AOT cohorts.",
-        "recordedUtc": "2026-10-29T18:44:09.1978088\u002B00:00",
-        "owner": "codex-writable-list-6c1f7775d7454d098092426237d053bc"
+        "commit": "860c3d86787de0909d3c033255713edc37125dfa",
+        "summary": "Expanded retained deferred BAML readers and dictionary integration across line state, collection framing and writer policy, empty and overlapping value positions, SDK static and component keys, null extension values, custom converter IDs, UID directives, and serialized collection-item content properties. Preserved lazy evaluation and source-derived guard and callback ordering. Published each tested implementation as a signed commit on main.",
+        "tests": "Fedora 45 Release net10.0 and net11.0: strict warnings-as-errors builds and full RPF.Baml.Tests 301 passed per framework, zero failed or skipped; net10 coverage run also passed and MTP inspected scoped missed branches. Presentation tests after the framework bridge increment: 955 XAML and 109 ResourceDictionary passed per framework. WPF behavior compared with pinned source and authenticated SDK-generated fixtures; native Windows WPF and Native AOT were not run.",
+        "nextActions": "Partial cohort: implement mutation-aware optimized static-resource prefetch and saved ambient writer context; merged dictionary null lookup semantics require ResourceDictionary.cs; support remaining dictionary/array/custom collection and schema-only content-property cases; arbitrary complex keys and deferred offsets; non-CLR namespace mappings and exact assembly identity; enum and other known converter wrapper nodes plus literal markup-extension values require System.Xaml writer work. The separate ready wpf-deferred-loader-state task must fix explicit IXamlLineInfoConsumer dispatch; preserved failing regression at /home/rpf/rpf-defattribute-sdk-20261030/UidTests.InterfaceDispatchRegression.cs. Verify native WPF and Native AOT when available; do not claim complete parity from these cohorts.",
+        "recordedUtc": "2026-10-30T13:37:58.3114817\u002B00:00",
+        "owner": "codex-deferred-integration-2431439c4fa043b8a57d1c46f7c68ab4"
       }
     },
     {
