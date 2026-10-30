@@ -11,14 +11,6 @@ namespace System.Xaml;
 /// <summary>Offers scalar member conversions to their destination receivers.</summary>
 public partial class XamlObjectWriter
 {
-    /// <summary>Determines whether ordinary conversion must bypass receiver dispatch.</summary>
-    /// <param name="member">The destination member.</param>
-    /// <param name="value">The original input value.</param>
-    /// <returns>Whether the member or value is ineligible for receiver dispatch.</returns>
-    private static bool MustBypassTypeConverterReceiver(XamlMember member, object value) =>
-        member.IsDirective || value is null || value is MarkupExtension ||
-        (value is not string && member.Type.UnderlyingType?.IsInstanceOfType(value) != false);
-
     /// <summary>Dispatches a converter to the actual owner or attached declaring type.</summary>
     /// <param name="frame">The destination object frame.</param>
     /// <param name="member">The destination member.</param>
@@ -246,17 +238,40 @@ public partial class XamlObjectWriter
     private bool ConvertMemberValue(ObjectFrame frame, XamlMember member, out object value)
     {
         value = frame.Value;
-        if (MustBypassTypeConverterReceiver(member, value))
+        if (member.IsDirective || value is null || value is MarkupExtension)
         {
             value = ConvertValue(frame, member, value, member.Type);
             return false;
         }
 
+        var valueType = GetConstructionXamlType(value.GetType());
+        if (valueType != XamlLanguage.String && valueType.CanAssignTo(member.Type))
+        {
+            return false;
+        }
+
+        return ConvertEligibleMemberValue(frame, member, ref value);
+    }
+
+    /// <summary>Offers a scalar requiring conversion to its receiver and converter.</summary>
+    /// <param name="frame">The destination object frame.</param>
+    /// <param name="member">The destination member.</param>
+    /// <param name="value">The original or converted scalar value.</param>
+    /// <returns>Whether a receiver took responsibility for assignment.</returns>
+    private bool ConvertEligibleMemberValue(ObjectFrame frame, XamlMember member, ref object value)
+    {
         // Unknown members expose no TypeConverter, so they cannot reach receiver dispatch.
         var descriptor = member.TypeConverter;
-        if (descriptor?.ConverterType is null || descriptor == XamlLanguage.String.TypeConverter)
+        if (descriptor is null)
         {
-            value = ConvertValue(frame, member, value, member.Type);
+            return false;
+        }
+
+        if (descriptor.ConverterType is null || descriptor == XamlLanguage.String.TypeConverter)
+        {
+            using var conversionScope = new AmbientValueScope(this, value);
+            var conversionService = WriterServiceProvider.Create(this, frame, member);
+            value = ConvertScalar(frame, descriptor, conversionService, member, value);
             return false;
         }
 
