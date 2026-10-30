@@ -850,6 +850,14 @@
         "nextActions": "Run focused tests on net11.0 and Linux net10.0 and net11.0. Add the routed SizeChanged event, ContextMenu and ToolTip open/close events, and the Cursor, ContextMenu and ForceCursor properties (out of this scope) as a follow-up item. Retain the acceptance criteria.",
         "recordedUtc": "2026-10-30T22:25:48.3000665\u002B00:00",
         "owner": "claude-sonnet-felayout2-655974028927471da11333e6522a8c91"
+      },
+      "wb-splash-screen-parity": {
+        "commit": "942c179886373bb8a229bf28369293e14038b43b",
+        "summary": "Ported System.Windows.SplashScreen lifecycle in src/RPF.WindowsBase/SplashScreen.cs, SplashScreenPresentation.cs and SplashScreenResources.cs: public ctors, Show(bool), Show(bool,bool), Close(TimeSpan) with WPF validation order and exception types, lower-cased resource name with URI-escaped fallback, dispatcher-marshalled Close, DispatcherTimer fade on an injectable TimeProvider, autoClose via Loaded dispatch, and release on presentation failure. Public surface is identical to the WPF reference. Image presentation is an internal seam (SplashScreenPresentation.Presenter, unregistered); Show throws PlatformNotSupportedException after reading the resource and never uses a placeholder presenter. The public type has no finalizer, matching the reference; native release is the ISurface disposal contract.",
+        "tests": "net10.0 and net11.0 Release builds of tests/RPF.WindowsBase.Tests: 0 warnings, 0 errors. Focused --treenode-filter \u0027/*/*/SplashScreenParity*/*\u0027: net10.0 25 of 25 passed, net11.0 25 of 25 passed (Windows). Full WindowsBase net10.0: 1557 total, 0 failed (baseline 1532 plus 25). ApiDiff System.Windows.SplashScreen against WindowsBase ref 10.0.13: identical. Linux not run (Fedora run is central).",
+        "nextActions": "Register a platform presenter: implement SplashScreenPresentation.IPresenter and ISurface in RPF.Platform (Windows layered window with WIC or Skia first-frame decode, centred, title \u0027Please wait while the application opens\u0027, TryActivate as SetActiveWindow, SetOpacity as UpdateLayeredWindow alpha, native release in Dispose and its finalizer) and assign SplashScreenPresentation.Presenter in PlatformWpfBootstrap.Initialize. This needs an InternalsVisibleTo for RPF.Platform in src/RPF.WindowsBase/AssemblyInfo.Framework.cs, which is outside this claim: split it as a separate item, or host the seam in RPF.Core. Then verify presentation on Windows and Fedora for net10.0 and net11.0, and only then complete wb-splash-screen-parity.",
+        "recordedUtc": "2026-10-30T23:25:58.5732317\u002B00:00",
+        "owner": "claude-sonnet-splash-a157849edf8d4b4ca143c37a28bd4730"
       }
     },
     "operations": {
@@ -6536,6 +6544,13 @@
         "command": "release",
         "baseCommit": "a991cfa1ac9f9585b37f92fec169803ddf059132",
         "validUntilUtc": "2026-10-31T03:02:54.0376391\u002B00:00"
+      },
+      "5d4ec75c97f24497a71019be4ffc436a": {
+        "id": "wb-splash-screen-parity",
+        "owner": "claude-sonnet-splash-a157849edf8d4b4ca143c37a28bd4730",
+        "command": "checkpoint",
+        "baseCommit": "942c179886373bb8a229bf28369293e14038b43b",
+        "validUntilUtc": "2026-10-31T03:03:08.7888081\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -10219,6 +10234,14 @@
           "src/RPF.WindowsBase/SplashScreen",
           "tests/RPF.WindowsBase.Tests/SplashScreenParity"
         ]
+      },
+      "lastCheckpoint": {
+        "commit": "942c179886373bb8a229bf28369293e14038b43b",
+        "summary": "Ported System.Windows.SplashScreen lifecycle in src/RPF.WindowsBase/SplashScreen.cs, SplashScreenPresentation.cs and SplashScreenResources.cs: public ctors, Show(bool), Show(bool,bool), Close(TimeSpan) with WPF validation order and exception types, lower-cased resource name with URI-escaped fallback, dispatcher-marshalled Close, DispatcherTimer fade on an injectable TimeProvider, autoClose via Loaded dispatch, and release on presentation failure. Public surface is identical to the WPF reference. Image presentation is an internal seam (SplashScreenPresentation.Presenter, unregistered); Show throws PlatformNotSupportedException after reading the resource and never uses a placeholder presenter. The public type has no finalizer, matching the reference; native release is the ISurface disposal contract.",
+        "tests": "net10.0 and net11.0 Release builds of tests/RPF.WindowsBase.Tests: 0 warnings, 0 errors. Focused --treenode-filter \u0027/*/*/SplashScreenParity*/*\u0027: net10.0 25 of 25 passed, net11.0 25 of 25 passed (Windows). Full WindowsBase net10.0: 1557 total, 0 failed (baseline 1532 plus 25). ApiDiff System.Windows.SplashScreen against WindowsBase ref 10.0.13: identical. Linux not run (Fedora run is central).",
+        "nextActions": "Register a platform presenter: implement SplashScreenPresentation.IPresenter and ISurface in RPF.Platform (Windows layered window with WIC or Skia first-frame decode, centred, title \u0027Please wait while the application opens\u0027, TryActivate as SetActiveWindow, SetOpacity as UpdateLayeredWindow alpha, native release in Dispose and its finalizer) and assign SplashScreenPresentation.Presenter in PlatformWpfBootstrap.Initialize. This needs an InternalsVisibleTo for RPF.Platform in src/RPF.WindowsBase/AssemblyInfo.Framework.cs, which is outside this claim: split it as a separate item, or host the seam in RPF.Core. Then verify presentation on Windows and Fedora for net10.0 and net11.0, and only then complete wb-splash-screen-parity.",
+        "recordedUtc": "2026-10-30T23:25:58.5732317\u002B00:00",
+        "owner": "claude-sonnet-splash-a157849edf8d4b4ca143c37a28bd4730"
       }
     }
   ]
