@@ -245,37 +245,62 @@ public partial class XamlObjectWriter
         error is System.Security.SecurityException ||
         (!IsCriticalUriContextError(error) && Unwrap(error) is MethodAccessException);
 
-    /// <summary>Checks the bounded instance accessor signature.</summary>
+    /// <summary>Checks the bounded accessor signature.</summary>
     /// <param name="method">The selected accessor.</param>
     /// <param name="write">Whether the accessor writes a value.</param>
+    /// <param name="attachable">Whether the member is attachable.</param>
     /// <param name="accessAssembly">The explicitly authorized assembly.</param>
     /// <param name="privateAccessType">The explicitly authorized private-access type, if any.</param>
     /// <returns>Whether its signature is supported.</returns>
-    private static bool IsSupportedMemberAccessor(MethodInfo method, bool write, Assembly accessAssembly, Type privateAccessType)
+    private static bool IsSupportedMemberAccessor(MethodInfo method, bool write, bool attachable, Assembly accessAssembly, Type privateAccessType)
     {
-        if (!IsSupportedMemberMethodShape(method, accessAssembly, privateAccessType))
+        if (method.IsStatic != attachable || !IsSupportedMemberMethodShape(method, accessAssembly, privateAccessType))
         {
             return false;
         }
 
         var parameters = method.GetParameters();
+        if (attachable)
+        {
+            return IsSupportedAttachableAccessor(method, write, parameters);
+        }
+
         return write
             ? method.ReturnType == typeof(void) && parameters.Length == 1 && IsSupportedMemberValueType(parameters[0].ParameterType)
             : parameters.Length == 0 && IsSupportedMemberValueType(method.ReturnType);
     }
 
-    /// <summary>Checks the method and declaring type for bounded instance invocation.</summary>
+    /// <summary>Checks the bounded static attachable accessor signature.</summary>
+    /// <param name="method">The selected accessor.</param>
+    /// <param name="write">Whether the accessor writes a value.</param>
+    /// <param name="parameters">The accessor's parameters.</param>
+    /// <returns>Whether the static accessor signature is supported.</returns>
+    private static bool IsSupportedAttachableAccessor(MethodInfo method, bool write, ParameterInfo[] parameters)
+    {
+        // An attachable setter receives the target and the value.
+        const int attachableSetterParameterCount = 2;
+        if (parameters.Length != (write ? attachableSetterParameterCount : 1) || !IsAuthorizedFactoryReferenceType(parameters[0].ParameterType))
+        {
+            return false;
+        }
+
+        return write
+            ? method.ReturnType == typeof(void) && IsSupportedMemberValueType(parameters[1].ParameterType)
+            : IsSupportedMemberValueType(method.ReturnType);
+    }
+
+    /// <summary>Checks the method and declaring type for bounded invocation.</summary>
     /// <param name="method">The selected accessor.</param>
     /// <param name="accessAssembly">The explicitly authorized assembly.</param>
     /// <param name="privateAccessType">The explicitly authorized private-access type, if any.</param>
     /// <returns>Whether the method shape is supported.</returns>
     private static bool IsSupportedMemberMethodShape(MethodInfo method, Assembly accessAssembly, Type privateAccessType) =>
-        !method.IsStatic && !method.IsGenericMethod && !method.ContainsGenericParameters &&
+        !method.IsGenericMethod && !method.ContainsGenericParameters &&
         (method.CallingConvention & CallingConventions.VarArgs) == 0 &&
         method.DeclaringType.IsClass &&
         IsAuthorizedMemberOwner(method.DeclaringType, accessAssembly, privateAccessType);
 
-    /// <summary>Checks the bounded owner cases for an instance accessor.</summary>
+    /// <summary>Checks the bounded owner cases for an accessor.</summary>
     /// <param name="owner">The accessor's declaring type.</param>
     /// <param name="accessAssembly">The explicitly authorized assembly.</param>
     /// <param name="privateAccessType">The explicitly authorized private-access type, if any.</param>
@@ -291,7 +316,7 @@ public partial class XamlObjectWriter
     private static bool IsSupportedMemberValueType(Type type) =>
         IsAuthorizedFactoryReferenceType(type) || IsAuthorizedFactoryValueType(type);
 
-    /// <summary>Checks an instance accessor against the explicitly granted access.</summary>
+    /// <summary>Checks an accessor against the explicitly granted access.</summary>
     /// <param name="method">The selected accessor.</param>
     /// <param name="accessAssembly">The explicitly authorized assembly.</param>
     /// <param name="privateAccessType">The explicitly authorized private-access type, if any.</param>
@@ -315,7 +340,26 @@ public partial class XamlObjectWriter
         }
     }
 
-    /// <summary>Resolves and authorizes an ordinary instance member accessor.</summary>
+    /// <summary>Invokes an authorized static attachable accessor.</summary>
+    /// <param name="method">The selected and authorized static accessor.</param>
+    /// <param name="target">The original target argument.</param>
+    /// <param name="value">The original value for a write.</param>
+    /// <param name="write">Whether the accessor writes a value.</param>
+    /// <returns>The getter result, or null after a write.</returns>
+    private static object InvokeAuthorizedAttachableAccessor(MethodInfo method, object target, object value, bool write)
+    {
+        var parameters = method.GetParameters();
+        ValidateMemberArgument(parameters[0].ParameterType, target);
+        if (write)
+        {
+            ValidateMemberArgument(parameters[1].ParameterType, value);
+        }
+
+        var invoker = MethodInvoker.Create(method);
+        return write ? invoker.Invoke(null, target, value) : invoker.Invoke(null, target);
+    }
+
+    /// <summary>Resolves and authorizes a bounded member accessor.</summary>
     /// <param name="member">The member being accessed.</param>
     /// <param name="write">Whether the member is being written.</param>
     /// <param name="accessAssembly">The explicitly authorized assembly.</param>
@@ -326,8 +370,9 @@ public partial class XamlObjectWriter
         var method = (write ? member.Invoker.UnderlyingSetter : member.Invoker.UnderlyingGetter)
             ?? throw new NotSupportedException(write ? $"Cannot set read-only property '{member}'." : $"Cannot get write-only property '{member}'.");
 
-        if (member.IsDirective || member.IsAttachable || member.IsEvent ||
-            !IsSupportedMemberAccessor(method, write, accessAssembly, privateAccessType) || !IsMemberAccessorAuthorized(method, accessAssembly, privateAccessType))
+        if (member.IsDirective || member.IsEvent ||
+            !IsSupportedMemberAccessor(method, write, member.IsAttachable, accessAssembly, privateAccessType) ||
+            !IsMemberAccessorAuthorized(method, accessAssembly, privateAccessType))
         {
             throw new MethodAccessException($"The accessor for '{member}' is outside the supported authorized member scope.");
         }
@@ -1028,6 +1073,11 @@ public partial class XamlObjectWriter
         try
         {
             var method = GetAuthorizedMemberAccessor(member, write, accessAssembly, privateAccessType);
+            if (method.IsStatic)
+            {
+                return InvokeAuthorizedAttachableAccessor(method, target, value, write);
+            }
+
             ValidateMemberArgument(method.DeclaringType, target);
             if (write)
             {
