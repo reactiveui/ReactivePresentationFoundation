@@ -1,10 +1,12 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Buffers.Binary;
 using System.Reflection;
 using System.Security.Cryptography;
 using System.Text;
 using System.Windows;
+using System.Windows.Markup;
 using System.Xaml;
 using DeferredFixture;
 
@@ -23,6 +25,24 @@ public sealed class DeferrableContentBridgeIntegrationNamedStaticKeyTests
 
     /// <summary>The static member text emitted by the SDK compiler.</summary>
     private const string MemberText = "local:DeferrableContentBridgeIntegrationResourceKeys.Important";
+
+    /// <summary>The synthetic second member text of equal encoded length.</summary>
+    private const string AlternateMemberText = "local:DeferrableContentBridgeIntegrationResourceKeys.Alternate";
+
+    /// <summary>The key node starting the static extension.</summary>
+    private const string StartStaticNode = "StartObject:StaticExtension";
+
+    /// <summary>The key node starting the Member property.</summary>
+    private const string StartMemberNode = "StartMember:Member";
+
+    /// <summary>The key node ending a member.</summary>
+    private const string EndMemberNode = "EndMember";
+
+    /// <summary>The key node ending an object.</summary>
+    private const string EndObjectNode = "EndObject";
+
+    /// <summary>The number of nodes observed before duplicate member rejection.</summary>
+    private const int RepeatedFailureNodeCount = 5;
 
     /// <summary>The value's SDK-compiled label.</summary>
     private const string Label = "named-static";
@@ -90,11 +110,11 @@ public sealed class DeferrableContentBridgeIntegrationNamedStaticKeyTests
             await Assert.That(factory.ValueWriters).IsEqualTo(0);
             string[] expected =
             [
-                "StartObject:StaticExtension",
-                "StartMember:Member",
+                StartStaticNode,
+                StartMemberNode,
                 $"Value:{MemberText}",
-                "EndMember",
-                "EndObject"
+                EndMemberNode,
+                EndObjectNode
             ];
             await Assert.That(factory.Nodes.Count).IsEqualTo(expected.Length);
             for (var index = 0; index < expected.Length; index++)
@@ -108,6 +128,141 @@ public sealed class DeferrableContentBridgeIntegrationNamedStaticKeyTests
             var value = (DeferrableContentBridgeIntegrationResourceProbe)dictionary[state.KeyA]!;
             await Assert.That(value.Label).IsEqualTo(Label);
             await Assert.That(factory.ValueWriters).IsEqualTo(1);
+        }
+        finally
+        {
+            DeferrableContentBridgeIntegrationComplexKeyState.Current = previous;
+        }
+    }
+
+    /// <summary>Lets the supplied key writer decide how repeated named members are handled.</summary>
+    /// <param name="skipDuplicates">Whether the supplied key writer accepts duplicate members.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task SyntheticRepeatedMemberUsesKeyWriterDuplicatePolicyAsync(bool skipDuplicates)
+    {
+        var state = new DeferrableContentBridgeIntegrationComplexKeyState();
+        var previous = DeferrableContentBridgeIntegrationComplexKeyState.Current;
+        DeferrableContentBridgeIntegrationComplexKeyState.Current = state;
+        try
+        {
+            var dictionary = new DictionaryRoot();
+            var factory = new RecordingFactory { SkipDuplicateCheck = skipDuplicates, CountGetterCalls = () => state.Calls.Count };
+            await using var stream = new MemoryStream(InsertRepeatedMember(GetSdkFixture()), false);
+            if (!skipDuplicates)
+            {
+                var error = await Assert.That(() => Load(dictionary, stream, factory)).Throws<TargetInvocationException>();
+                await Assert.That(error!.InnerException).IsTypeOf<XamlDuplicateMemberException>();
+                var duplicate = (XamlDuplicateMemberException)error.InnerException!;
+                await Assert.That(duplicate.DuplicateMember.Name).IsEqualTo(nameof(StaticExtension.Member));
+                await Assert.That(duplicate.ParentType.UnderlyingType).IsEqualTo(typeof(StaticExtension));
+                await Assert.That(factory.Nodes.Count).IsEqualTo(RepeatedFailureNodeCount);
+                await Assert.That(factory.Nodes[^1]).IsEqualTo(StartMemberNode);
+                await Assert.That(dictionary.Count).IsEqualTo(0);
+                await Assert.That(state.Calls.Count).IsEqualTo(0);
+                await Assert.That(state.ValueConstructions).IsEqualTo(0);
+                return;
+            }
+
+            Load(dictionary, stream, factory);
+            string[] expected =
+            [
+                StartStaticNode,
+                StartMemberNode,
+                $"Value:{MemberText}",
+                EndMemberNode,
+                StartMemberNode,
+                $"Value:{AlternateMemberText}",
+                EndMemberNode,
+                EndObjectNode
+            ];
+            await Assert.That(factory.Nodes.Count).IsEqualTo(expected.Length);
+            for (var index = 0; index < expected.Length; index++)
+            {
+                await Assert.That(factory.Nodes[index]).IsEqualTo(expected[index]);
+            }
+
+            await Assert.That(factory.KeyWriters).IsEqualTo(1);
+            await Assert.That(factory.GetterCallsAtKeyEnd).IsEqualTo(0);
+            await Assert.That(state.Calls.Count).IsEqualTo(1);
+            await Assert.That(state.Calls[0]).IsEqualTo("B");
+            await Assert.That(dictionary.ContainsKey(state.KeyA)).IsFalse();
+            await Assert.That(dictionary.ContainsKey(state.KeyB)).IsTrue();
+            await Assert.That(state.ValueConstructions).IsEqualTo(0);
+            var value = (DeferrableContentBridgeIntegrationResourceProbe)dictionary[state.KeyB]!;
+            await Assert.That(value.Label).IsEqualTo(Label);
+            await Assert.That(factory.ValueWriters).IsEqualTo(1);
+        }
+        finally
+        {
+            DeferrableContentBridgeIntegrationComplexKeyState.Current = previous;
+        }
+    }
+
+    /// <summary>Applies the built-in key writer's default duplicate-member policy.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task BuiltInKeyWriterRejectsSyntheticRepeatedMemberAsync()
+    {
+        var state = new DeferrableContentBridgeIntegrationComplexKeyState();
+        var previous = DeferrableContentBridgeIntegrationComplexKeyState.Current;
+        DeferrableContentBridgeIntegrationComplexKeyState.Current = state;
+        try
+        {
+            var dictionary = new DictionaryRoot();
+            await using var stream = new MemoryStream(InsertRepeatedMember(GetSdkFixture()), false);
+            var error = await Assert.That(() => Load(dictionary, stream, null)).Throws<TargetInvocationException>();
+            await Assert.That(error!.InnerException).IsTypeOf<XamlDuplicateMemberException>();
+            var duplicate = (XamlDuplicateMemberException)error.InnerException!;
+            await Assert.That(duplicate.DuplicateMember.Name).IsEqualTo(nameof(StaticExtension.Member));
+            await Assert.That(duplicate.ParentType.UnderlyingType).IsEqualTo(typeof(StaticExtension));
+            await Assert.That(dictionary.Count).IsEqualTo(0);
+            await Assert.That(state.Calls.Count).IsEqualTo(0);
+            await Assert.That(state.ValueConstructions).IsEqualTo(0);
+        }
+        finally
+        {
+            DeferrableContentBridgeIntegrationComplexKeyState.Current = previous;
+        }
+    }
+
+    /// <summary>Rejects a repeated-member section before key evaluation when dictionary state forbids it.</summary>
+    /// <param name="activeReader">Whether an earlier deferred section is active instead of Source.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task RepeatedMemberHonorsDictionaryGuardsAsync(bool activeReader)
+    {
+        var state = new DeferrableContentBridgeIntegrationComplexKeyState();
+        var previous = DeferrableContentBridgeIntegrationComplexKeyState.Current;
+        DeferrableContentBridgeIntegrationComplexKeyState.Current = state;
+        try
+        {
+            var dictionary = new DictionaryRoot();
+            if (activeReader)
+            {
+                await using var initial = new MemoryStream(GetSdkFixture(), false);
+                Load(dictionary, initial, new RecordingFactory());
+                state.Calls.Clear();
+            }
+            else
+            {
+                var source = new Uri("https://example.test/repeated-named-static-source.xaml");
+                ResourceDictionary.RegisterSource(source, static () => new ResourceDictionary());
+                dictionary.Source = source;
+            }
+
+            var factory = new RecordingFactory { SkipDuplicateCheck = true };
+            await using var stream = new MemoryStream(InsertRepeatedMember(GetSdkFixture()), false);
+            var error = await Assert.That(() => Load(dictionary, stream, factory)).Throws<TargetInvocationException>();
+            await Assert.That(error!.InnerException).IsTypeOf<InvalidOperationException>();
+            await Assert.That(factory.KeyWriters).IsEqualTo(0);
+            await Assert.That(factory.Nodes.Count).IsEqualTo(0);
+            await Assert.That(state.Calls.Count).IsEqualTo(0);
+            await Assert.That(state.ValueConstructions).IsEqualTo(0);
         }
         finally
         {
@@ -188,6 +343,49 @@ public sealed class DeferrableContentBridgeIntegrationNamedStaticKeyTests
         }
     }
 
+    /// <summary>Duplicates the SDK member record, changing only the copied static member text.</summary>
+    /// <param name="bytes">The authenticated SDK document.</param>
+    /// <returns>The explicitly synthetic duplicate-member document.</returns>
+    private static byte[] InsertRepeatedMember(byte[] bytes)
+    {
+        var section = UniqueOffset(bytes, Convert.FromHexString("257B00000028A6FD00000000000000"));
+        var member = UniqueOffset(bytes, Convert.FromHexString(MemberRecordPrefix));
+        const int converterSize = 2;
+        const int sectionLengthOffset = 1;
+        var recordLength = MemberRecordPrefixSize + Encoding.UTF8.GetByteCount(MemberText) + converterSize;
+        var record = bytes.AsSpan(member, recordLength).ToArray();
+        var suffix = record.AsSpan().IndexOf("Important"u8);
+        if (suffix < 0 || record.AsSpan(suffix + 1).IndexOf("Important"u8) >= 0)
+        {
+            throw new InvalidDataException("The authenticated static member marker changed.");
+        }
+
+        "Alternate"u8.CopyTo(record.AsSpan(suffix));
+        var insertion = member + recordLength;
+        var result = new byte[bytes.Length + recordLength];
+        bytes.AsSpan(0, insertion).CopyTo(result);
+        record.CopyTo(result.AsSpan(insertion));
+        bytes.AsSpan(insertion).CopyTo(result.AsSpan(insertion + recordLength));
+        var length = BinaryPrimitives.ReadInt32LittleEndian(result.AsSpan(section + sectionLengthOffset));
+        BinaryPrimitives.WriteInt32LittleEndian(result.AsSpan(section + sectionLengthOffset), length + recordLength);
+        return result;
+    }
+
+    /// <summary>Finds one unique authenticated SDK record marker.</summary>
+    /// <param name="bytes">The document bytes.</param>
+    /// <param name="marker">The marker to find.</param>
+    /// <returns>The marker position.</returns>
+    private static int UniqueOffset(byte[] bytes, byte[] marker)
+    {
+        var offset = bytes.AsSpan().IndexOf(marker);
+        if (offset < 0 || bytes.AsSpan(offset + 1).IndexOf(marker) >= 0)
+        {
+            throw new InvalidDataException("The authenticated SDK record marker changed.");
+        }
+
+        return offset;
+    }
+
     /// <summary>Decodes and authenticates the original SDK output.</summary>
     /// <returns>The independent fixture bytes.</returns>
     private static byte[] GetSdkFixture()
@@ -221,6 +419,9 @@ public sealed class DeferrableContentBridgeIntegrationNamedStaticKeyTests
     /// <summary>Separates key writers from lazy resource writers.</summary>
     private sealed class RecordingFactory : IXamlObjectWriterFactory
     {
+        /// <summary>Gets whether the key writer skips duplicate member checks.</summary>
+        internal bool SkipDuplicateCheck { get; init; }
+
         /// <summary>Gets the getter-call counter sampled when the key object ends.</summary>
         internal Func<int>? CountGetterCalls { get; init; }
 
@@ -245,7 +446,10 @@ public sealed class DeferrableContentBridgeIntegrationNamedStaticKeyTests
             if (settings is null)
             {
                 KeyWriters++;
-                return new RecordingWriter(Nodes, () => GetterCallsAtKeyEnd = CountGetterCalls?.Invoke() ?? -1);
+                return new RecordingWriter(
+                    Nodes,
+                    () => GetterCallsAtKeyEnd = CountGetterCalls?.Invoke() ?? -1,
+                    SkipDuplicateCheck);
             }
 
             ValueWriters++;
@@ -256,9 +460,10 @@ public sealed class DeferrableContentBridgeIntegrationNamedStaticKeyTests
     /// <summary>Records the key stream while leaving its root markup extension unevaluated.</summary>
     /// <param name="nodes">The node descriptions.</param>
     /// <param name="recordEnd">The callback after the key object ends.</param>
-    private sealed class RecordingWriter(List<string> nodes, Action recordEnd) : XamlObjectWriter(
+    /// <param name="skipDuplicates">Whether to skip duplicate member checks.</param>
+    private sealed class RecordingWriter(List<string> nodes, Action recordEnd, bool skipDuplicates) : XamlObjectWriter(
         System.Windows.Markup.XamlReader.GetWpfSchemaContext(),
-        new XamlObjectWriterSettings { SkipProvideValueOnRoot = true })
+        new XamlObjectWriterSettings { SkipProvideValueOnRoot = true, SkipDuplicatePropertyCheck = skipDuplicates })
     {
         /// <inheritdoc/>
         public override void WriteStartObject(XamlType xamlType)
@@ -284,14 +489,14 @@ public sealed class DeferrableContentBridgeIntegrationNamedStaticKeyTests
         /// <inheritdoc/>
         public override void WriteEndMember()
         {
-            nodes.Add("EndMember");
+            nodes.Add(EndMemberNode);
             base.WriteEndMember();
         }
 
         /// <inheritdoc/>
         public override void WriteEndObject()
         {
-            nodes.Add("EndObject");
+            nodes.Add(EndObjectNode);
             base.WriteEndObject();
             recordEnd();
         }

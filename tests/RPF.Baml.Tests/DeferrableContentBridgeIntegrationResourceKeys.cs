@@ -8,4 +8,7 @@ public static class DeferrableContentBridgeIntegrationResourceKeys
 {
     /// <summary>Gets the active test's stable key and records its evaluation.</summary>
     public static object Important => DeferrableContentBridgeIntegrationComplexKeyState.Current!.ReadA();
+
+    /// <summary>Gets the distinct key selected by a synthetic repeated member.</summary>
+    public static object Alternate => DeferrableContentBridgeIntegrationComplexKeyState.Current!.ReadB();
 }

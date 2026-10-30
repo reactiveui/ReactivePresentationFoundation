@@ -28,6 +28,9 @@ internal sealed partial class BamlDocumentReader
     /// <summary>The positional member has ended.</summary>
     private const int StaticKeyEnd = 3;
 
+    /// <summary>One or more named static members have been written.</summary>
+    private const int StaticKeyNamed = 4;
+
     /// <summary>Rejects overlapping, missing, and out-of-range serialized value positions.</summary>
     /// <param name="keys">The hoisted key table.</param>
     /// <param name="length">The length of the serialized value section.</param>
@@ -199,7 +202,7 @@ internal sealed partial class BamlDocumentReader
         return ReadCompiledStaticKey(blockEnd, schema, lineState, position, !sharedSet || shared);
     }
 
-    /// <summary>Reads a positional x:Static key body as inert nodes.</summary>
+    /// <summary>Reads a positional or named x:Static key body as inert nodes.</summary>
     /// <param name="blockEnd">The exclusive end of the deferred block.</param>
     /// <param name="schema">The document schema for the node list.</param>
     /// <param name="lineState">The reader's current line coordinates.</param>
@@ -223,10 +226,10 @@ internal sealed partial class BamlDocumentReader
                 continue;
             }
 
-            if (record == BamlRecordType.PropertyWithConverter && stage == StaticKeyStart)
+            if (record == BamlRecordType.PropertyWithConverter && stage is StaticKeyStart or StaticKeyNamed)
             {
                 ReadCompiledStaticMember(offset, keyType, writer);
-                stage = StaticKeyEnd;
+                stage = StaticKeyNamed;
                 continue;
             }
 
@@ -510,7 +513,7 @@ internal sealed partial class BamlDocumentReader
             writer.WriteEndMember();
             stage = StaticKeyEnd;
         }
-        else if (record == BamlRecordType.KeyElementEnd && stage == StaticKeyEnd)
+        else if (record == BamlRecordType.KeyElementEnd && stage is StaticKeyEnd or StaticKeyNamed)
         {
             writer.WriteEndObject();
             writer.Close();
