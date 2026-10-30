@@ -119,11 +119,6 @@ public partial class XamlObjectWriter
             return true;
         }
 
-        if (!_settings.IgnoreCanConvert && !converter.CanConvertFrom(service, value.GetType()))
-        {
-            return false;
-        }
-
         value = ConvertScalar(converter, service, member, value);
         return false;
     }

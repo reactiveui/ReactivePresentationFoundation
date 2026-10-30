@@ -39,6 +39,14 @@ public partial class XamlObjectWriter
         }
 
         _result = value;
+        if (value is NameFixup fixup)
+        {
+            fixup.Target = frame;
+            fixup.Member = member;
+            _fixups.Add(fixup);
+            return false;
+        }
+
         AssignMember(frame, member, value, null);
         return false;
     }
@@ -87,9 +95,7 @@ public partial class XamlObjectWriter
 
         using var scope = new AmbientValueScope(this, value);
         var service = WriterServiceProvider.Create(this, frame, member);
-        return !_settings.IgnoreCanConvert && !converter.CanConvertFrom(service, value.GetType())
-            ? value
-            : ConvertScalar(converter, service, member, value);
+        return ConvertScalar(converter, service, member, value);
     }
 
     /// <summary>Runs a scalar converter and reports failures with the destination member.</summary>
@@ -102,7 +108,19 @@ public partial class XamlObjectWriter
     {
         try
         {
-            return converter.ConvertFrom(service, CultureInfo.InvariantCulture, value);
+            if (!(_settings.IgnoreCanConvert && value is string) && !converter.CanConvertFrom(value.GetType()))
+            {
+                return value;
+            }
+
+            var converted = converter.ConvertFrom(service, CultureInfo.InvariantCulture, value);
+            if (converted is NameFixup { Direct: false } fixup)
+            {
+                fixup.IsPropertyValueFixup = true;
+                fixup.ConverterInput = value;
+            }
+
+            return converted;
         }
         catch (Exception error)
         {

@@ -682,6 +682,20 @@ public partial class XamlObjectWriter
             return fixup.Scope.Resolve(fixup.Names[0]);
         }
 
+        if (fixup.IsPropertyValueFixup)
+        {
+            var descriptor = fixup.Member.TypeConverter;
+            if (descriptor == XamlLanguage.String.TypeConverter || descriptor == XamlLanguage.Object.TypeConverter)
+            {
+                return fixup.ConverterInput;
+            }
+
+            var converter = descriptor?.ConverterInstance;
+            return converter is null
+                ? fixup.ConverterInput
+                : ConvertScalar(converter, (WriterServiceProvider)fixup.Provider, fixup.Member, fixup.ConverterInput);
+        }
+
         return fixup.Extension is { } extension ? _initializationRuntime.ProvideValue(this, extension, fixup.Provider) : null;
     }
 

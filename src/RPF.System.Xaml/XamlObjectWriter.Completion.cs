@@ -29,6 +29,18 @@ public partial class XamlObjectWriter
         var frame = Current;
         if (frame.Retrieved)
         {
+            var hasUnresolvedChildren = HasObjectDependencies(frame.Instance);
+            if (hasUnresolvedChildren)
+            {
+                RetainDeferredObject(frame);
+                TrackChildDependency(ReadParentFrame(), frame.Instance);
+            }
+            else
+            {
+                FlushPendingCollection(frame);
+            }
+
+            // Collection callbacks can change the active scope before this check.
             var parent = ReadParentFrame();
             if (parent?.MemberValueAssigned == true)
             {
@@ -37,14 +49,7 @@ public partial class XamlObjectWriter
                 throw error;
             }
 
-            RetainDeferredObject(frame);
-            TrackChildDependency(parent, frame.Instance);
-            if (!HasObjectDependencies(frame.Instance))
-            {
-                FlushPendingCollection(frame);
-            }
-
-            _result = frame.Instance;
+            _result = _initializationRuntime.ReadCurrentInstance(this);
             PopCurrentFrame();
             ResolveFixups(false);
             return;

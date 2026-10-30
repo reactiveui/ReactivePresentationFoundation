@@ -181,6 +181,12 @@ public partial class XamlObjectWriter
         /// <summary>The extension to reevaluate after resolution.</summary>
         internal System.Windows.Markup.MarkupExtension Extension;
 
+        /// <summary>The original scalar input for a delayed property conversion.</summary>
+        internal object ConverterInput;
+
+        /// <summary>Whether this token reparses a property conversion rather than an extension.</summary>
+        internal bool IsPropertyValueFixup;
+
         /// <summary>The original extension service provider.</summary>
         internal IServiceProvider Provider;
 
