@@ -819,11 +819,11 @@
         "owner": "claude-sonnet-compdisp2-cca188b43e8742f190dbc8ee26f9ecf6"
       },
       "wb-diagnostics-compat-parity": {
-        "commit": "4bb862153aaa471c338c9ec8f074b22bdc61e223",
-        "summary": "Implemented System.Diagnostics.PresentationTraceSources and System.Windows.BaseCompatibilityPreferences in WindowsBase. TraceLevel attached property with a per-element ConditionalWeakTable store; 11 named trace sources created on first use with a debugger-aware level; Refresh with an internal TraceRefresh event; sync-context preferences sealed on framework reads with the exact WPF InvalidOperationException text; HandleDispatcherRequestProcessingFailure property and Options enum. Public metadata matches the WPF 10.0.13 reference: ApiInventory 49 of 49 lines identical for the three types, and ApiDiff attribute dumps identical.",
-        "tests": "Release build of RPF.WindowsBase.Tests on net10.0 and net11.0: 0 warnings, 0 errors. Focused DiagnosticsCompatibilityParityTests 13 of 13 passed on net10.0 and 13 of 13 on net11.0 (Windows). Full RPF.WindowsBase.Tests on the pushed tree: net10.0 1531 total, 0 failed; net11.0 1531 total, 0 failed. Linux was not run by this agent; the coordinator verifies Linux centrally.",
-        "nextActions": "(1) Wire BaseCompatibilityPreferences into Dispatcher.cs: seal on sync-context reads and honor HandleDispatcherRequestProcessingFailure. Dispatcher.cs is out of this claim. (2) Port the static-constructor app-settings load for HandleDispatcherRequestProcessingFailure and the internal MatchPackageSignatureMethodToPackagePartDigestMethod. This needs a System.Configuration.ConfigurationManager PackageReference in src/RPF.WindowsBase/RPF.WindowsBase.csproj (version already pinned in Directory.Packages.props) and a claim covering that csproj; the package-signature work may own the signature property. (3) Port AvTrace (IsEnabled, OnRefresh, ManagedTracing registry switch) so trace sources honor the Presentation tracing flag. (4) Confirm the Linux net10.0 and net11.0 runs centrally.",
-        "recordedUtc": "2026-10-30T22:09:47.0044028\u002B00:00",
+        "commit": "4dc12e8b9f8227e1645f48c10bcedc6226b53a2d",
+        "summary": "Implement System.Diagnostics.PresentationTraceSources and System.Windows.BaseCompatibilityPreferences; apply the Seal fast path and cache re-read.",
+        "tests": "Windows x64 WindowsBase full suite net10.0 (Release): 1532/1532 pass, 0 failed. DiagnosticsCompatibilityParity* 13/13. Strict build 0 warnings, 0 errors. net11.0 and Linux not run for this commit. Reviewer findings addressed: Seal fast path and trace source cache re-read. Not addressed here: ConfigurationManager preference loading, AvTrace.OnRefresh, the kernel32 P/Invoke convention and the nullable directives, which need a user decision.",
+        "nextActions": "Ask the user about the kernel32 P/Invoke convention and the nullable directives. Load ConfigurationManager preferences as WPF does, port AvTrace.OnRefresh, and wire the preference into Dispatcher as a follow-up item. Run focused tests on net11.0 and Linux. Retain the acceptance criteria.",
+        "recordedUtc": "2026-10-30T22:36:25.9683622\u002B00:00",
         "owner": "claude-sonnet-diagcompat2-ceda28edbce546b0a6acd2daaed658b9"
       },
       "fe-layout-property-fields-parity": {
@@ -6470,6 +6470,13 @@
         "command": "claim",
         "baseCommit": "568b6affc61ab9a32a082dff3340c842eb1efb54",
         "validUntilUtc": "2026-10-31T02:34:53.8048910\u002B00:00"
+      },
+      "e0421585919f4d59b6fd000a8cbb24c2": {
+        "id": "wb-diagnostics-compat-parity",
+        "owner": "claude-sonnet-diagcompat2-ceda28edbce546b0a6acd2daaed658b9",
+        "command": "checkpoint",
+        "baseCommit": "4dc12e8b9f8227e1645f48c10bcedc6226b53a2d",
+        "validUntilUtc": "2026-10-31T02:34:53.8048910\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -10007,11 +10014,11 @@
         ]
       },
       "lastCheckpoint": {
-        "commit": "4bb862153aaa471c338c9ec8f074b22bdc61e223",
-        "summary": "Implemented System.Diagnostics.PresentationTraceSources and System.Windows.BaseCompatibilityPreferences in WindowsBase. TraceLevel attached property with a per-element ConditionalWeakTable store; 11 named trace sources created on first use with a debugger-aware level; Refresh with an internal TraceRefresh event; sync-context preferences sealed on framework reads with the exact WPF InvalidOperationException text; HandleDispatcherRequestProcessingFailure property and Options enum. Public metadata matches the WPF 10.0.13 reference: ApiInventory 49 of 49 lines identical for the three types, and ApiDiff attribute dumps identical.",
-        "tests": "Release build of RPF.WindowsBase.Tests on net10.0 and net11.0: 0 warnings, 0 errors. Focused DiagnosticsCompatibilityParityTests 13 of 13 passed on net10.0 and 13 of 13 on net11.0 (Windows). Full RPF.WindowsBase.Tests on the pushed tree: net10.0 1531 total, 0 failed; net11.0 1531 total, 0 failed. Linux was not run by this agent; the coordinator verifies Linux centrally.",
-        "nextActions": "(1) Wire BaseCompatibilityPreferences into Dispatcher.cs: seal on sync-context reads and honor HandleDispatcherRequestProcessingFailure. Dispatcher.cs is out of this claim. (2) Port the static-constructor app-settings load for HandleDispatcherRequestProcessingFailure and the internal MatchPackageSignatureMethodToPackagePartDigestMethod. This needs a System.Configuration.ConfigurationManager PackageReference in src/RPF.WindowsBase/RPF.WindowsBase.csproj (version already pinned in Directory.Packages.props) and a claim covering that csproj; the package-signature work may own the signature property. (3) Port AvTrace (IsEnabled, OnRefresh, ManagedTracing registry switch) so trace sources honor the Presentation tracing flag. (4) Confirm the Linux net10.0 and net11.0 runs centrally.",
-        "recordedUtc": "2026-10-30T22:09:47.0044028\u002B00:00",
+        "commit": "4dc12e8b9f8227e1645f48c10bcedc6226b53a2d",
+        "summary": "Implement System.Diagnostics.PresentationTraceSources and System.Windows.BaseCompatibilityPreferences; apply the Seal fast path and cache re-read.",
+        "tests": "Windows x64 WindowsBase full suite net10.0 (Release): 1532/1532 pass, 0 failed. DiagnosticsCompatibilityParity* 13/13. Strict build 0 warnings, 0 errors. net11.0 and Linux not run for this commit. Reviewer findings addressed: Seal fast path and trace source cache re-read. Not addressed here: ConfigurationManager preference loading, AvTrace.OnRefresh, the kernel32 P/Invoke convention and the nullable directives, which need a user decision.",
+        "nextActions": "Ask the user about the kernel32 P/Invoke convention and the nullable directives. Load ConfigurationManager preferences as WPF does, port AvTrace.OnRefresh, and wire the preference into Dispatcher as a follow-up item. Run focused tests on net11.0 and Linux. Retain the acceptance criteria.",
+        "recordedUtc": "2026-10-30T22:36:25.9683622\u002B00:00",
         "owner": "claude-sonnet-diagcompat2-ceda28edbce546b0a6acd2daaed658b9"
       }
     },
