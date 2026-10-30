@@ -43,7 +43,7 @@ public partial class XamlObjectWriter
         {
             fixup.Target = frame;
             fixup.Member = member;
-            _fixups.Add(fixup);
+            AddNameFixup(fixup);
             return false;
         }
 

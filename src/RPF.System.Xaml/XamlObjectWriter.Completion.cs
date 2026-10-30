@@ -211,7 +211,7 @@ public partial class XamlObjectWriter
             return;
         }
 
-        _fixups.Add(token);
+        AddNameFixup(token);
         if (_inDispose)
         {
             return;
@@ -341,7 +341,7 @@ public partial class XamlObjectWriter
             }
         }
 
-        _fixups.Add(fixup);
+        AddNameFixup(fixup);
         if (parent.Member != XamlLanguage.Items)
         {
             return;

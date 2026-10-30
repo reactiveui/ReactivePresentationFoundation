@@ -4,6 +4,7 @@
 // Name scope completion and adapter behavior adapted from dotnet/wpf commit 4726a1a94599e1c2aa090f5326e2ca930f016c7d.
 // Licensed to the .NET Foundation under one or more agreements under the MIT license.
 #nullable disable
+using System.Runtime.InteropServices;
 using System.Windows.Markup;
 
 namespace System.Xaml;
@@ -11,6 +12,9 @@ namespace System.Xaml;
 /// <summary>Registers object names and completes assignments that require forward references.</summary>
 public partial class XamlObjectWriter
 {
+    /// <summary>Indexes unresolved direct and reparse names in the native graph's bucket order.</summary>
+    private readonly Dictionary<string, List<NameFixup>> _fixupsByName = [with(comparer: StringComparer.Ordinal)];
+
     /// <summary>Retains objects awaiting their descendants after leaving the live stack.</summary>
     private readonly Dictionary<object, ObjectFrame> _deferredObjects = [with(comparer: ReferenceEqualityComparer.Instance)];
 
@@ -38,6 +42,57 @@ public partial class XamlObjectWriter
         next.InitializationType = fixup.InitializationType;
         next.ConverterInput = fixup.ConverterInput;
         next.InitializationFrame.Instance = next;
+    }
+
+    /// <summary>Adds an assignment to the object and unresolved-name indexes together.</summary>
+    /// <param name="fixup">The new assignment dependency.</param>
+    private void AddNameFixup(NameFixup fixup)
+    {
+        _fixups.Add(fixup);
+        foreach (var name in fixup.RemainingNames)
+        {
+            ref var dependencies = ref CollectionsMarshal.GetValueRefOrAddDefault(_fixupsByName, name, out _);
+            dependencies ??= new();
+            dependencies.Add(fixup);
+        }
+    }
+
+    /// <summary>Consumes an assignment before its callbacks can reenter the writer.</summary>
+    /// <param name="fixup">The assignment being removed.</param>
+    /// <returns>Whether the assignment was still pending.</returns>
+    private bool RemoveNameFixup(NameFixup fixup)
+    {
+        if (!_fixups.Remove(fixup))
+        {
+            return false;
+        }
+
+        foreach (var name in fixup.RemainingNames.ToArray())
+        {
+            RemoveFixupName(fixup, name);
+        }
+
+        return true;
+    }
+
+    /// <summary>Consumes one satisfied name independently of the token's other dependencies.</summary>
+    /// <param name="fixup">The assignment requiring the name.</param>
+    /// <param name="name">The name whose dependency is being consumed.</param>
+    private void RemoveFixupName(NameFixup fixup, string name)
+    {
+        _ = fixup.RemainingNames.Remove(name);
+        if (!_fixupsByName.TryGetValue(name, out var dependencies))
+        {
+            return;
+        }
+
+        _ = dependencies.Remove(fixup);
+        if (dependencies.Count != 0)
+        {
+            return;
+        }
+
+        _ = _fixupsByName.Remove(name);
     }
 
     /// <summary>Checks direct and transitive initialization dependencies by object identity.</summary>
@@ -148,7 +203,7 @@ public partial class XamlObjectWriter
             OnAfterEndInit(frame.Instance);
         }
 
-        if (frame.DeferredMarkupFixup is { } markupFixup && _fixups.Remove(markupFixup))
+        if (frame.DeferredMarkupFixup is { } markupFixup && RemoveNameFixup(markupFixup))
         {
             if (final && markupFixup.Provider is WriterServiceProvider provider)
             {
@@ -196,7 +251,7 @@ public partial class XamlObjectWriter
     /// <param name="visited">The identities already inspected.</param>
     private void CollectMarkupFixupNames(NameFixup fixup, List<string> names, HashSet<object> visited)
     {
-        foreach (var name in fixup.Names)
+        foreach (var name in fixup.RemainingNames)
         {
             if (!names.Contains(name))
             {
@@ -582,7 +637,7 @@ public partial class XamlObjectWriter
             progressed = false;
             foreach (var fixup in _fixups.ToArray())
             {
-                if (fixup.DeferredMarkupFrame is not null || !_fixups.Contains(fixup) || !AreFixupNamesInitialized(fixup) || !_fixups.Remove(fixup))
+                if (fixup.DeferredMarkupFrame is not null || !_fixups.Contains(fixup) || !AreFixupNamesInitialized(fixup) || !RemoveNameFixup(fixup))
                 {
                     continue;
                 }
@@ -605,7 +660,7 @@ public partial class XamlObjectWriter
     /// <param name="fixup">The final assignment token.</param>
     private void PrepareFinalFixup(NameFixup fixup)
     {
-        _ = _fixups.Remove(fixup);
+        _ = RemoveNameFixup(fixup);
         if (fixup.Provider is not WriterServiceProvider provider)
         {
             return;
@@ -614,19 +669,45 @@ public partial class XamlObjectWriter
         provider.CompleteNameResolution();
     }
 
-    /// <summary>Drains simple references before reporting unresolved names at graph completion.</summary>
-    private void CompleteDirectFixups()
+    /// <summary>Consumes direct dependencies in the persistent name index's enumeration order.</summary>
+    /// <returns>The direct assignments, removed before each callback is invoked.</returns>
+    private IEnumerable<NameFixup> GetRemainingDirectFixups()
     {
-        List<NameFixup> unresolved = new();
-        foreach (var fixup in _fixups.ToArray())
+        foreach (var name in new List<string>(_fixupsByName.Keys))
         {
-            if (!fixup.Direct || !_fixups.Contains(fixup))
+            if (!_fixupsByName.TryGetValue(name, out var dependencies))
             {
                 continue;
             }
 
-            // Native graph enumeration removes each simple dependency before yielding it.
-            _ = _fixups.Remove(fixup);
+            var index = 0;
+            while (index < dependencies.Count)
+            {
+                var fixup = dependencies[index];
+                if (!fixup.Direct)
+                {
+                    index++;
+                    continue;
+                }
+
+                if (RemoveNameFixup(fixup))
+                {
+                    yield return fixup;
+                }
+                else
+                {
+                    index++;
+                }
+            }
+        }
+    }
+
+    /// <summary>Drains simple references before reporting unresolved names at graph completion.</summary>
+    private void CompleteDirectFixups()
+    {
+        List<NameFixup> unresolved = new();
+        foreach (var fixup in GetRemainingDirectFixups())
+        {
             var value = ResolveAndAssignFixup(fixup, unresolved.Count == 0, true);
             if (value is null)
             {
@@ -827,15 +908,15 @@ public partial class XamlObjectWriter
     /// <returns>Whether all requested names have initialized values.</returns>
     private bool AreFixupNamesInitialized(NameFixup fixup)
     {
-        foreach (var name in fixup.Names)
+        foreach (var name in fixup.RemainingNames.ToArray())
         {
-            if (ResolveName(name, false, out _, fixup.Scope) is null)
+            if (ResolveName(name, false, out _, fixup.Scope) is not null && _fixups.Contains(fixup))
             {
-                return false;
+                RemoveFixupName(fixup, name);
             }
         }
 
-        return true;
+        return fixup.RemainingNames.Count == 0;
     }
 
     /// <summary>Creates a graph scope while preserving the provided scope's adapter identity.</summary>

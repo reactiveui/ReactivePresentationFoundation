@@ -163,6 +163,9 @@ public partial class XamlObjectWriter
         /// <summary>Whether the resolved object can be assigned directly.</summary>
         internal readonly bool Direct;
 
+        /// <summary>The unresolved names still occupying graph name buckets.</summary>
+        internal List<string> RemainingNames;
+
         /// <summary>The scope identities captured when the token was requested.</summary>
         internal WriterNameScope Scope;
 
@@ -221,6 +224,7 @@ public partial class XamlObjectWriter
         {
             List<string> snapshot = new(names);
             Names = snapshot.ToArray();
+            RemainingNames = snapshot;
             Direct = direct;
         }
 

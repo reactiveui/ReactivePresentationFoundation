@@ -94,7 +94,7 @@ public partial class XamlObjectWriter
         RetainDeferredObject(frame);
         if (parent is null)
         {
-            _fixups.Add(fixup);
+            AddNameFixup(fixup);
         }
         else
         {
@@ -191,6 +191,6 @@ public partial class XamlObjectWriter
             next.Target.Key = next;
         }
 
-        _fixups.Add(next);
+        AddNameFixup(next);
     }
 }
