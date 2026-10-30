@@ -13,9 +13,16 @@ public partial class XamlObjectWriter
     /// <summary>Finds the converter declared by the initialization type or member.</summary>
     /// <param name="member">The destination member.</param>
     /// <param name="destination">The destination schema type.</param>
-    /// <returns>The declared converter, if available.</returns>
+    /// <returns>The declared converter descriptor, if available.</returns>
+    private static Schema.XamlValueConverter<TypeConverter> ValueConverterDescriptor(XamlMember member, XamlType destination) =>
+        member == XamlLanguage.Initialization ? destination.TypeConverter : member.TypeConverter;
+
+    /// <summary>Gets the converter instance used by existing directive conversions.</summary>
+    /// <param name="member">The destination member.</param>
+    /// <param name="destination">The destination schema type.</param>
+    /// <returns>The converter instance, if available.</returns>
     private static TypeConverter ValueConverter(XamlMember member, XamlType destination) =>
-        member == XamlLanguage.Initialization ? destination.TypeConverter?.ConverterInstance : member.TypeConverter?.ConverterInstance;
+        ValueConverterDescriptor(member, destination)?.ConverterInstance;
 
     /// <summary>Applies an initialization value or completes a scalar assignment.</summary>
     /// <param name="frame">The object whose member is completing.</param>
@@ -87,23 +94,55 @@ public partial class XamlObjectWriter
             return value;
         }
 
-        var converter = ValueConverter(member, destination);
-        if (converter is null)
+        var descriptor = ValueConverterDescriptor(member, destination);
+        if (descriptor is null)
         {
             return value;
         }
 
         using var scope = new AmbientValueScope(this, value);
         var service = WriterServiceProvider.Create(this, frame, member);
-        return ConvertScalar(converter, service, member, value);
+        return ConvertScalar(frame, descriptor, service, member, value);
     }
 
     /// <summary>Runs a scalar converter and reports failures with the destination member.</summary>
-    /// <param name="converter">The destination's declared converter.</param>
+    /// <param name="frame">The object receiving the value.</param>
+    /// <param name="descriptor">The destination's declared converter descriptor.</param>
     /// <param name="service">The context supplied to the converter.</param>
     /// <param name="member">The destination member.</param>
     /// <param name="value">The original scalar value.</param>
     /// <returns>The converted value.</returns>
+    private object ConvertScalar(ObjectFrame frame, Schema.XamlValueConverter<TypeConverter> descriptor, WriterServiceProvider service, XamlMember member, object value)
+    {
+        try
+        {
+            if (descriptor == XamlLanguage.String.TypeConverter || descriptor == XamlLanguage.Object.TypeConverter)
+            {
+                return value;
+            }
+
+            var result = ConvertConstructionWithAccess(frame, descriptor, value, member, ref service);
+            var converted = result.Value;
+            if (result.WasConverted && converted is NameFixup { Direct: false } fixup)
+            {
+                fixup.IsPropertyValueFixup = true;
+                fixup.ConverterInput = value;
+            }
+
+            return converted;
+        }
+        catch (Exception error) when (!IsCriticalUriContextError(error))
+        {
+            throw WriterError($"Failed to create a '{member.Name}' from the text '{value}'.", error);
+        }
+    }
+
+    /// <summary>Runs the previously captured converter during delayed fixup replay.</summary>
+    /// <param name="converter">The destination's declared converter.</param>
+    /// <param name="service">The captured conversion context.</param>
+    /// <param name="member">The destination member.</param>
+    /// <param name="value">The original scalar value.</param>
+    /// <returns>The converted or original value.</returns>
     private object ConvertScalar(TypeConverter converter, WriterServiceProvider service, XamlMember member, object value)
     {
         try

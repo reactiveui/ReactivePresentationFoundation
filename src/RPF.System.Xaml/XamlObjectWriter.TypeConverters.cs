@@ -85,6 +85,41 @@ public partial class XamlObjectWriter
         return (TypeConverter)instance;
     }
 
+    /// <summary>Gets the converter offered to a member's type-converter handler.</summary>
+    /// <param name="descriptor">The selected converter descriptor.</param>
+    /// <returns>The transparent or authorized converter instance.</returns>
+    private TypeConverter GetConverterInstanceWithAccess(Schema.XamlValueConverter<TypeConverter> descriptor)
+    {
+        if (_settings.AccessLevel is not null && _memberAccessPermissionDenied &&
+            descriptor.ConverterType is { IsVisible: false } &&
+            descriptor.GetType() == typeof(Schema.XamlValueConverter<TypeConverter>))
+        {
+            return GetElevatedConstructionConverter(descriptor, _factoryAccessRuntime);
+        }
+
+        try
+        {
+            return descriptor.ConverterInstance;
+        }
+        catch (MissingMethodException) when (_settings.AccessLevel is not null)
+        {
+            EnsureFactoryAccessRuntime();
+            return GetElevatedConstructionConverter(descriptor, _factoryAccessRuntime);
+        }
+        catch (MethodAccessException) when (_settings.AccessLevel is not null)
+        {
+            _memberAccessPermissionDenied = true;
+            EnsureFactoryAccessRuntime();
+            return GetElevatedConstructionConverter(descriptor, _factoryAccessRuntime);
+        }
+        catch (System.Security.SecurityException) when (_settings.AccessLevel is not null)
+        {
+            _memberAccessPermissionDenied = true;
+            EnsureFactoryAccessRuntime();
+            return GetElevatedConstructionConverter(descriptor, _factoryAccessRuntime);
+        }
+    }
+
     /// <summary>Converts a positional value through the parameter type without member receiver dispatch.</summary>
     /// <param name="frame">The markup extension containing the positional member.</param>
     /// <param name="parameterType">The schema-selected parameter type.</param>
@@ -225,20 +260,16 @@ public partial class XamlObjectWriter
             return false;
         }
 
-        var converter = descriptor.ConverterInstance;
-        if (converter is null)
-        {
-            return false;
-        }
+        var converter = GetConverterInstanceWithAccess(descriptor);
 
         using var scope = new AmbientValueScope(this, value);
         var service = WriterServiceProvider.Create(this, frame, member);
-        if (ReceiveTypeConverter(frame, member, converter, value, service))
+        if (converter is not null && ReceiveTypeConverter(frame, member, converter, value, service))
         {
             return true;
         }
 
-        value = ConvertScalar(converter, service, member, value);
+        value = ConvertScalar(frame, descriptor, service, member, value);
         return false;
     }
 }
