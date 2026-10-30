@@ -13,6 +13,9 @@ internal sealed partial class BamlDocumentReader
     /// <summary>The diagnostic for an incomplete compiled key.</summary>
     private const string MissingCompiledKeyEnd = "A compiled complex key has no matching end record.";
 
+    /// <summary>The diagnostic for an unsupported named static key member.</summary>
+    private const string UnsupportedStaticKeyMember = "The compiled static key member is outside the supported cohort.";
+
     /// <summary>The key object has started.</summary>
     private const int StaticKeyStart = 0;
 
@@ -207,7 +210,8 @@ internal sealed partial class BamlDocumentReader
     {
         XamlNodeList nodes = new(schema);
         var writer = nodes.Writer;
-        writer.WriteStartObject(schema.GetXamlType(typeof(StaticExtension)));
+        var keyType = schema.GetXamlType(typeof(StaticExtension));
+        writer.WriteStartObject(keyType);
         var stage = StaticKeyStart;
         while (_reader.BaseStream.Position < blockEnd)
         {
@@ -216,6 +220,13 @@ internal sealed partial class BamlDocumentReader
             if (record is BamlRecordType.LineNumberAndPosition or BamlRecordType.LinePosition)
             {
                 ReadCompiledKeyLine(record, writer, lineState);
+                continue;
+            }
+
+            if (record == BamlRecordType.PropertyWithConverter && stage == StaticKeyStart)
+            {
+                ReadCompiledStaticMember(offset, keyType, writer);
+                stage = StaticKeyEnd;
                 continue;
             }
 
@@ -474,7 +485,7 @@ internal sealed partial class BamlDocumentReader
             : throw new NotSupportedException("The compiled component key member is outside the supported cohort.");
     }
 
-    /// <summary>Writes one supported positional key record.</summary>
+    /// <summary>Writes one supported positional or named static key record.</summary>
     /// <param name="record">The serialized record kind.</param>
     /// <param name="offset">The record's start position.</param>
     /// <param name="writer">The inert key node writer.</param>
@@ -511,6 +522,55 @@ internal sealed partial class BamlDocumentReader
         }
 
         return false;
+    }
+
+    /// <summary>Writes the SDK string-converter form of StaticExtension.Member.</summary>
+    /// <param name="offset">The record's start position.</param>
+    /// <param name="keyType">The static extension schema type.</param>
+    /// <param name="writer">The inert key node writer.</param>
+    private void ReadCompiledStaticMember(long offset, XamlType keyType, XamlWriter writer)
+    {
+        const short stringConverterTypeId = -615;
+        const BamlRecordType record = BamlRecordType.PropertyWithConverter;
+        var end = RecordEnd(record);
+        if (end - _reader.BaseStream.Position < sizeof(short))
+        {
+            throw new InvalidDataException("BAML static key member exceeds its record boundary.");
+        }
+
+        var member = ResolveCompiledStaticMember(keyType, _reader.ReadInt16());
+        var value = ReadString(end);
+        if (end - _reader.BaseStream.Position < sizeof(short))
+        {
+            throw new InvalidDataException("BAML static key converter exceeds its record boundary.");
+        }
+
+        if (_reader.ReadInt16() != stringConverterTypeId)
+        {
+            throw new NotSupportedException("The compiled static key member requires a string converter.");
+        }
+
+        FinishRecord(end, offset, record);
+        WriteCompiledMember(writer, member, value);
+    }
+
+    /// <summary>Resolves the exact supported static extension member.</summary>
+    /// <param name="keyType">The static extension schema type.</param>
+    /// <param name="attributeId">The serialized attribute identifier.</param>
+    /// <returns>The supported member.</returns>
+    private XamlMember ResolveCompiledStaticMember(XamlType keyType, short attributeId)
+    {
+        const short staticExtensionTypeId = -602;
+        if (!_attributeOwners.TryGetValue(attributeId, out var ownerId) || ownerId != staticExtensionTypeId ||
+            !_attributes.TryGetValue(attributeId, out var name) || name != nameof(StaticExtension.Member))
+        {
+            throw new NotSupportedException(UnsupportedStaticKeyMember);
+        }
+
+        var member = keyType.GetMember(name);
+        return member?.IsAttachable == false && member.DeclaringType.UnderlyingType == typeof(StaticExtension)
+            ? member
+            : throw new NotSupportedException(UnsupportedStaticKeyMember);
     }
 
     /// <summary>Updates key node locations in the same order as the BAML reader.</summary>
