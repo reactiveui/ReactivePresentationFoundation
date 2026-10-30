@@ -100,15 +100,6 @@
         ],
         "tokenHash": "8355F0ED7C77EE88ECB70B8037E102E1C560E7721E5E93B94089A0A016310DC6"
       },
-      "trigger-collection-mutation-parity": {
-        "owner": "claude-haiku-rpf-b795d3302318413db73fd4147ab35d56",
-        "expiresUtc": "2026-10-30T21:03:50.4944839\u002B00:00",
-        "scopes": [
-          "src/RPF.PresentationFramework/TriggerCollection.cs",
-          "tests/RPF.Presentation.Tests/TriggerCollectionMutationParity"
-        ],
-        "tokenHash": "AE1B70F9EC94FDAF7CD9077B5D0AA1208801099EDE914CE331A9A4CB947547D3"
-      },
       "xml-namespace-mapping-enumeration-parity": {
         "owner": "claude-haiku-rpf-b795d3302318413db73fd4147ab35d56",
         "expiresUtc": "2026-10-30T21:12:55.3965250\u002B00:00",
@@ -398,6 +389,13 @@
         "summary": "Match WPF routed command event argument validation, typed dispatch and public/protected API metadata for CanExecuteRoutedEventArgs and ExecutedRoutedEventArgs.",
         "tests": "Windows x64 RoutedCommand* 29/29 on net10.0 and net11.0 (Release); strict Release net10.0 build of tests/RPF.Presentation.Tests: 0 warnings, 0 errors. Linux Fedora 45 (WSL) net10.0 at base 30d7662dc: RoutedCommand* 29/29. Public and protected surface of both types compared with WPF 10.0.13 reference by metadata dump: identical, including InvokeEventHandler overrides. Full Presentation.Tests net10.0 Windows baseline failures (64) do not include RoutedCommand tests. Native WPF and Native AOT not run.",
         "completedUtc": "2026-10-30T17:03:16.5070706\u002B00:00",
+        "owner": "claude-haiku-rpf-b795d3302318413db73fd4147ab35d56"
+      },
+      "trigger-collection-mutation-parity": {
+        "commit": "e5f2598df7cfe85fa69b597033b88ab8913b9bc2",
+        "summary": "Match WPF TriggerCollection nullable-oblivious type metadata; constructor visibility, Localizability and ownerless mutation, null and sealed validation unchanged and covered.",
+        "tests": "Windows x64 TriggerCollection* 12/12 on net10.0 and net11.0 (Release). Linux Fedora 45 (WSL) strict Release net10.0 build (-warnaserror) of tests/RPF.Presentation.Tests at e5f2598df: 0 warnings, 0 errors; TriggerCollection* 12/12. Full Presentation.Tests net10.0 Windows: 10985 total, same 64 baseline failures before and after, no new failures. Public metadata compared with WPF 10.0.13 reference: identical except internal IStyleSealable, which WPF also hides. Native WPF and Native AOT not run.",
+        "completedUtc": "2026-10-30T17:14:39.9683653\u002B00:00",
         "owner": "claude-haiku-rpf-b795d3302318413db73fd4147ab35d56"
       }
     },
@@ -6092,6 +6090,13 @@
         "command": "claim",
         "baseCommit": "e5f2598df7cfe85fa69b597033b88ab8913b9bc2",
         "validUntilUtc": "2026-10-30T21:12:55.3965250\u002B00:00"
+      },
+      "4197dd7d29b64ca1b0994279b2f88e80": {
+        "id": "trigger-collection-mutation-parity",
+        "owner": "claude-haiku-rpf-b795d3302318413db73fd4147ab35d56",
+        "command": "complete",
+        "baseCommit": "0215e6412bf9184963c767797974d2af388d8306",
+        "validUntilUtc": "2026-10-30T21:03:50.4944839\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -6558,7 +6563,7 @@
     {
       "id": "trigger-collection-mutation-parity",
       "priority": 1,
-      "status": "in-progress",
+      "status": "complete",
       "title": "Match WPF style trigger collection mutation and API shape",
       "source": "WPF style and template TriggerCollection instances are ownerless; mutation checks sealing, validates triggerBase and exposes an internal constructor and Localizability metadata.",
       "dependsOn": [],
@@ -6571,14 +6576,7 @@
         "Add C# tests for API shape, validation order, no-op removals, failed sealing and sequential foreign-thread mutations; run strict Linux builds and relevant tests."
       ],
       "nextActions": "Claim before editing; keep FrameworkElement-owned trigger hooks in the separate blocked follow-up.",
-      "claim": {
-        "owner": "claude-haiku-rpf-b795d3302318413db73fd4147ab35d56",
-        "expiresUtc": "2026-10-30T21:03:50.4944839\u002B00:00",
-        "scopes": [
-          "src/RPF.PresentationFramework/TriggerCollection.cs",
-          "tests/RPF.Presentation.Tests/TriggerCollectionMutationParity"
-        ]
-      },
+      "claim": null,
       "lastCheckpoint": {
         "commit": "474b10d37eb266937c7ffcca7f1d6dc3f39731cb",
         "summary": "Match WPF TriggerCollection constructor and localization metadata and ownerless style/template mutation and validation behavior.",
@@ -6586,6 +6584,13 @@
         "nextActions": "Run the full Presentation test assembly when resources permit; assess FrameworkElement-owned event-trigger hookup and inheritance contexts separately under blocked frameworkelement-owned-triggers-parity before unblocking it.",
         "recordedUtc": "2026-10-29T15:30:43.4778474\u002B00:00",
         "owner": "codex-trigger-mutation-20261029"
+      },
+      "completion": {
+        "commit": "e5f2598df7cfe85fa69b597033b88ab8913b9bc2",
+        "summary": "Match WPF TriggerCollection nullable-oblivious type metadata; constructor visibility, Localizability and ownerless mutation, null and sealed validation unchanged and covered.",
+        "tests": "Windows x64 TriggerCollection* 12/12 on net10.0 and net11.0 (Release). Linux Fedora 45 (WSL) strict Release net10.0 build (-warnaserror) of tests/RPF.Presentation.Tests at e5f2598df: 0 warnings, 0 errors; TriggerCollection* 12/12. Full Presentation.Tests net10.0 Windows: 10985 total, same 64 baseline failures before and after, no new failures. Public metadata compared with WPF 10.0.13 reference: identical except internal IStyleSealable, which WPF also hides. Native WPF and Native AOT not run.",
+        "completedUtc": "2026-10-30T17:14:39.9683653\u002B00:00",
+        "owner": "claude-haiku-rpf-b795d3302318413db73fd4147ab35d56"
       }
     },
     {
