@@ -57,8 +57,9 @@ public sealed class AgentWork
 
     /// <summary>Formats a result with generated metadata for reflection-disabled callers.</summary>
     /// <param name="value">The result document.</param>
-    /// <returns>Indented JSON.</returns>
-    public static string Format(JsonObject value) => JsonSerializer.Serialize(value, AgentWorkJsonContext.Default.JsonObject);
+    /// <returns>Indented JSON with line feed line endings on every host.</returns>
+    public static string Format(JsonObject value) =>
+        JsonSerializer.Serialize(value, AgentWorkJsonContext.Default.JsonObject).ReplaceLineEndings("\n");
 
     /// <summary>Executes an operation under an exclusive process lock.</summary>
     /// <param name="command">List, claim-next, claim, renew, release, checkpoint or complete.</param>

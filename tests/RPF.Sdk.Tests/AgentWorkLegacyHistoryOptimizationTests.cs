@@ -126,6 +126,9 @@ public sealed partial class AgentWorkTests
             await Assert.That(InspectHistoricalCheckpoint(root, witness, receipt)).IsTrue();
 
             var objectPath = Path.Combine(root, ".git", "objects", oldTree[..gitObjectDirectoryPrefixLength], oldTree[gitObjectDirectoryPrefixLength..]);
+
+            // Git writes loose objects read-only on Windows, which File.Delete rejects.
+            File.SetAttributes(objectPath, FileAttributes.Normal);
             File.Delete(objectPath);
             var start = new ProcessStartInfo("git")
             {
