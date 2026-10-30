@@ -309,12 +309,12 @@ public sealed class DeferrableContentBridgeIntegrationLineInfoTests
     {
         using var stream = new MemoryStream();
         using var writer = new BinaryWriter(stream, Encoding.UTF8, true);
+        WriteElementStart(writer, ParentTypeId);
         if (includePosition)
         {
             WritePosition(writer, PreamblePosition);
         }
 
-        WriteElementStart(writer, ParentTypeId);
         writer.Write(ElementEnd);
         return stream.ToArray();
     }

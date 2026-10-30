@@ -13,8 +13,8 @@ namespace RPF.Baml;
 /// Key element nodes, implicit content, static resource records and ambient ancestry remain on the existing
 /// compiler path. Node buffering retains input-independent bytes while the dictionary retains
 /// the original bounded stream until its counted shared inflations complete.
-/// Each fragment starts with independent zero line coordinates; WPF can retain coordinates
-/// across reads from the same deferred-content reader.
+/// Line coordinates are shared across lazy fragment reads. Coordinates from unsupported
+/// complex-key and static-resource bodies are not yet tracked.
 /// </remarks>
 internal sealed partial class BamlDocumentReader
 {
@@ -261,10 +261,17 @@ internal sealed partial class BamlDocumentReader
     /// <summary>Translates the finite explicit-property cohort without constructing objects.</summary>
     /// <param name="schema">The original document schema.</param>
     /// <returns>The completed nodes, or null for a record outside this cohort.</returns>
-    private XamlNodeList? ReadCompiledNodes(XamlSchemaContext schema)
+    private XamlNodeList? ReadCompiledNodes(XamlSchemaContext schema) =>
+        ReadCompiledNodesWithLineState(schema, new());
+
+    /// <summary>Translates a compiled fragment with the supplied reader line state.</summary>
+    /// <param name="schema">The original document schema.</param>
+    /// <param name="lineState">The state retained across actual resource reads.</param>
+    /// <returns>The completed nodes, or null for a record outside this cohort.</returns>
+    private XamlNodeList? ReadCompiledNodesWithLineState(XamlSchemaContext schema, CompiledLineState lineState)
     {
         XamlNodeList nodes = new(schema);
-        CompiledNodeScope scope = new(nodes.Writer, schema);
+        CompiledNodeScope scope = new(nodes.Writer, schema, lineState);
         while (_reader.BaseStream.Position < _reader.BaseStream.Length)
         {
             var offset = _reader.BaseStream.Position;
@@ -313,21 +320,26 @@ internal sealed partial class BamlDocumentReader
     /// <returns>Whether the record was handled.</returns>
     private bool ReadCompiledLineInfo(BamlRecordType record, CompiledNodeScope scope)
     {
-        var hasLineNumber = record == BamlRecordType.LineNumberAndPosition;
-        var size = hasLineNumber ? sizeof(long) : sizeof(int);
-        if (_reader.BaseStream.Length - _reader.BaseStream.Position < size)
+        if (record == BamlRecordType.LineNumberAndPosition)
+        {
+            scope.LineState.LineNumber = ReadCompiledLineValue();
+        }
+
+        scope.LineState.LinePosition = ReadCompiledLineValue();
+        ((IXamlLineInfoConsumer)scope.Writer).SetLineInfo(scope.LineState.LineNumber, scope.LineState.LinePosition);
+        return true;
+    }
+
+    /// <summary>Reads one bounded line coordinate with the existing truncation diagnostic.</summary>
+    /// <returns>The next serialized coordinate.</returns>
+    private int ReadCompiledLineValue()
+    {
+        if (_reader.BaseStream.Length - _reader.BaseStream.Position < sizeof(int))
         {
             throw new EndOfStreamException("Truncated BAML record.");
         }
 
-        if (hasLineNumber)
-        {
-            scope.LineNumber = _reader.ReadInt32();
-        }
-
-        scope.LinePosition = _reader.ReadInt32();
-        ((IXamlLineInfoConsumer)scope.Writer).SetLineInfo(scope.LineNumber, scope.LinePosition);
-        return true;
+        return _reader.ReadInt32();
     }
 
     /// <summary>Consumes line records that WPF processes before an element start node.</summary>
@@ -567,10 +579,21 @@ internal sealed partial class BamlDocumentReader
         return member?.IsAttachable == false && member.DeclaringType.UnderlyingType == owner ? member : null;
     }
 
+    /// <summary>Retains the last line coordinates consumed by a compiled reader.</summary>
+    private sealed class CompiledLineState
+    {
+        /// <summary>Gets or sets the most recently observed source line.</summary>
+        internal int LineNumber { get; set; }
+
+        /// <summary>Gets or sets the most recently observed source position.</summary>
+        internal int LinePosition { get; set; }
+    }
+
     /// <summary>Retains node translation state without allocating the serialized resource.</summary>
     /// <param name="writer">The independent node buffer writer.</param>
     /// <param name="schema">The document schema.</param>
-    private sealed class CompiledNodeScope(XamlWriter writer, XamlSchemaContext schema)
+    /// <param name="lineState">The reader's current line state.</param>
+    private sealed class CompiledNodeScope(XamlWriter writer, XamlSchemaContext schema, CompiledLineState lineState)
     {
         /// <summary>Gets the independent node buffer writer.</summary>
         internal XamlWriter Writer { get; } = writer;
@@ -581,11 +604,8 @@ internal sealed partial class BamlDocumentReader
         /// <summary>Gets the open object frames, bounded by the serialized fragment.</summary>
         internal Stack<CompiledObjectFrame> Frames { get; } = new();
 
-        /// <summary>Gets or sets the most recently observed source line.</summary>
-        internal int LineNumber { get; set; }
-
-        /// <summary>Gets or sets the most recently observed source position.</summary>
-        internal int LinePosition { get; set; }
+        /// <summary>Gets the line state for this translation.</summary>
+        internal CompiledLineState LineState { get; } = lineState;
 
         /// <summary>Gets the current object frame.</summary>
         internal CompiledObjectFrame? Current => Frames.Count == 0 ? null : Frames.Peek();
@@ -626,6 +646,12 @@ internal sealed partial class BamlDocumentReader
         /// <summary>The immutable metadata owner; it never reads from the original document stream.</summary>
         private readonly BamlDocumentReader _snapshot;
 
+        /// <summary>Serializes actual fragment translation against the shared line state.</summary>
+        private readonly Lock _lineGate = new();
+
+        /// <summary>The coordinates retained across actual resource reads.</summary>
+        private readonly CompiledLineState _lineState = new();
+
         /// <summary>The WPF schema shared by independent fragment readers.</summary>
         private XamlSchemaContext? _schema;
 
@@ -652,7 +678,7 @@ internal sealed partial class BamlDocumentReader
             {
                 entries.Add((section.Key, section.Shared, () =>
                 {
-                    var nodes = ReadNodes(section.Bytes)
+                    var nodes = ReadNodesWithSharedLineState(section.Bytes)
                         ?? throw new NotSupportedException("The compiled resource is outside the supported explicit-property fragment cohort.");
                     return nodes.GetReader();
                 }));
@@ -692,6 +718,21 @@ internal sealed partial class BamlDocumentReader
             using var stream = new MemoryStream(bytes, false);
             var parser = _snapshot.CreateFragmentReader(stream);
             return parser.ReadCompiledNodes(_schema ?? throw new InvalidOperationException("The compiled fragment schema has not been connected."));
+        }
+
+        /// <summary>Translates a resource while retaining this reader's latest line coordinates.</summary>
+        /// <param name="bytes">The exact serialized resource tree.</param>
+        /// <returns>The translated nodes, or null when the record cohort is unsupported.</returns>
+        private XamlNodeList? ReadNodesWithSharedLineState(byte[] bytes)
+        {
+            lock (_lineGate)
+            {
+                using var stream = new MemoryStream(bytes, false);
+                var parser = _snapshot.CreateFragmentReader(stream);
+                return parser.ReadCompiledNodesWithLineState(
+                    _schema ?? throw new InvalidOperationException("The compiled fragment schema has not been connected."),
+                    _lineState);
+            }
         }
 
         /// <summary>Retains the bounded key/value locations before Source or duplicate-section validation.</summary>
