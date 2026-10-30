@@ -6,6 +6,8 @@
 // The .NET Foundation licenses this file to you under the MIT license.
 namespace System.Windows;
 
+#nullable disable annotations
+
 /// <summary>Stores triggers in setter precedence order.</summary>
 [Localizability(LocalizationCategory.None, Readability = Readability.Unreadable)]
 public sealed class TriggerCollection : Collection<TriggerBase>, IStyleSealable
@@ -84,3 +86,5 @@ public sealed class TriggerCollection : Collection<TriggerBase>, IStyleSealable
         throw new InvalidOperationException("After a 'TriggerCollection' is in use (sealed), it cannot be modified.");
     }
 }
+
+#nullable restore annotations

@@ -2,6 +2,7 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 using System.Reflection;
+using System.Runtime.CompilerServices;
 
 namespace RPF.Presentation.Tests;
 
@@ -37,6 +38,17 @@ public sealed class TriggerCollectionMutationParityTests
         await Assert.That(localizability).IsNotNull();
         await Assert.That(localizability!.Category).IsEqualTo(LocalizationCategory.None);
         await Assert.That(localizability.Readability).IsEqualTo(Readability.Unreadable);
+    }
+
+    /// <summary>WPF's public collection is nullable-oblivious, so no nullable context may be emitted for it.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task TypeEmitsNoNullableContextLikeWpf()
+    {
+        var type = typeof(TriggerCollection);
+
+        await Assert.That(HasAttribute(type, typeof(NullableContextAttribute))).IsFalse();
+        await Assert.That(HasAttribute(type, typeof(NullableAttribute))).IsFalse();
     }
 
     /// <summary>Mutable null edits report the WPF helper parameter after public index checks.</summary>
@@ -173,6 +185,23 @@ public sealed class TriggerCollectionMutationParityTests
     /// <summary>Creates a valid condition for a style or template.</summary>
     /// <returns>The trigger.</returns>
     private static Trigger ValidTrigger() => new() { Property = FrameworkElement.HeightProperty, Value = TriggerValue };
+
+    /// <summary>Checks whether a type declares an attribute without allocating a LINQ enumerator.</summary>
+    /// <param name="type">The type to inspect.</param>
+    /// <param name="attributeType">The attribute type to find.</param>
+    /// <returns>Whether the attribute is present.</returns>
+    private static bool HasAttribute(Type type, Type attributeType)
+    {
+        foreach (var attribute in type.CustomAttributes)
+        {
+            if (attribute.AttributeType == attributeType)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
 
     /// <summary>Captures a synchronous failure on the current thread.</summary>
     /// <param name="action">The operation under test.</param>
