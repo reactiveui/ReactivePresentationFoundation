@@ -7,6 +7,7 @@
     "dispatcher-legacy-begininvoke-parity",
     "grid-definition-offset-parity",
     "dependency-property-metadata-validation-parity",
+    "github-central-task-locking",
     "binding-expression-status-api",
     "binding-source-transfer-dirty-phases",
     "freezable-frozen-current-binding",
@@ -34,7 +35,8 @@
     "xaml-getobject-declared-type",
     "xaml-getobject-failed-completion",
     "textblock-content-host-parity",
-    "textblock-inline-formatting"
+    "textblock-inline-formatting",
+    "queue-history-scan-optimization"
   ],
   "coordination": {
     "version": 1,
@@ -95,15 +97,6 @@
           "tests/RPF.Baml.Tests/WpfDeferredLoaderLineInfo"
         ],
         "tokenHash": "8355F0ED7C77EE88ECB70B8037E102E1C560E7721E5E93B94089A0A016310DC6"
-      },
-      "queue-history-scan-optimization": {
-        "owner": "claude-haiku-rpf-b795d3302318413db73fd4147ab35d56",
-        "expiresUtc": "2026-10-30T23:16:09.7111505\u002B00:00",
-        "scopes": [
-          "tools/RPF.BuildTools/AgentWorkRemoteGit.History.cs",
-          "tests/RPF.Sdk.Tests/AgentWorkLegacyHistory"
-        ],
-        "tokenHash": "A529FBD2BCF6230AE98E3C8BE8EAFB59610B764D52AB41AC9A6760485CD7237B"
       }
     },
     "completed": {
@@ -6233,6 +6226,13 @@
         "command": "checkpoint",
         "baseCommit": "1da25cf1c3be91800f469e39258d4212bc5598ef",
         "validUntilUtc": "2026-10-30T23:16:09.7111505\u002B00:00"
+      },
+      "e7d8df2e6ffa489a810392795ec11f14": {
+        "id": "queue-history-scan-optimization",
+        "owner": "claude-haiku-rpf-b795d3302318413db73fd4147ab35d56",
+        "command": "release",
+        "baseCommit": "2441a24b02f2073978211133c7eedd179d5ba2f3",
+        "validUntilUtc": "2026-10-30T23:16:09.7111505\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -9256,7 +9256,7 @@
     {
       "id": "queue-history-scan-optimization",
       "priority": 4,
-      "status": "in-progress",
+      "status": "ready",
       "title": "Optimize GitHub queue historical receipt verification",
       "source": "Local confirmation repeatedly races concurrent authority updates because exact historical receipt verification launches per-commit Git processes. Improve performance without weakening full-history, parent and ancestry checks.",
       "dependsOn": [],
@@ -9269,14 +9269,7 @@
         "Add meaningful TUnit regressions including merges, failures after a witness and process-count evidence, and verify locally on Windows and Linux net10.0 and net11.0 without GitHub Actions."
       ],
       "nextActions": "Claim these narrow history scopes before implementation; characterize per-candidate Git process counts, optimize bounded batch inspection and verify existing and new fail-closed cases without stale cross-command caches.",
-      "claim": {
-        "owner": "claude-haiku-rpf-b795d3302318413db73fd4147ab35d56",
-        "expiresUtc": "2026-10-30T23:16:09.7111505\u002B00:00",
-        "scopes": [
-          "tools/RPF.BuildTools/AgentWorkRemoteGit.History.cs",
-          "tests/RPF.Sdk.Tests/AgentWorkLegacyHistory"
-        ]
-      },
+      "claim": null,
       "lastCheckpoint": {
         "commit": "1da25cf1c3be91800f469e39258d4212bc5598ef",
         "summary": "Add legacy checkpoint regressions for every raw merge parent, failure after a witness, and bounded Git process count when a receipt is carried forward.",
