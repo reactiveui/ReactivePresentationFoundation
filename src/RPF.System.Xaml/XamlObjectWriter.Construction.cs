@@ -1216,7 +1216,11 @@ public partial class XamlObjectWriter
     /// <summary>The assembly and optional private type held by an authorized runtime.</summary>
     /// <param name="Assembly">The assembly granting access.</param>
     /// <param name="PrivateAccessType">The optional private-access host type.</param>
-    private sealed record FactoryAccessRuntime(Assembly Assembly, Type PrivateAccessType);
+    private sealed record FactoryAccessRuntime(Assembly Assembly, Type PrivateAccessType)
+    {
+        /// <summary>Gets the converter instances created by this authorized runtime.</summary>
+        internal Dictionary<Type, object> ConverterInstances { get; } = new();
+    }
 
     /// <summary>Distinguishes value nodes from completed objects in positional parameter syntax.</summary>
     /// <param name="Value">The unconverted value supplied by a value node.</param>

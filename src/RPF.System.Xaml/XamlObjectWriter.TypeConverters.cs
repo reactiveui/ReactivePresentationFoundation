@@ -44,6 +44,47 @@ public partial class XamlObjectWriter
         return args.Handled;
     }
 
+    /// <summary>Gets a per-runtime converter through an explicitly authorized constructor.</summary>
+    /// <param name="descriptor">The selected converter descriptor.</param>
+    /// <param name="runtime">The successfully initialized authorized runtime.</param>
+    /// <returns>The elevated converter instance, or null when no type is configured.</returns>
+    private static TypeConverter GetElevatedConstructionConverter(
+        Schema.XamlValueConverter<TypeConverter> descriptor,
+        FactoryAccessRuntime runtime)
+    {
+        var instances = runtime.ConverterInstances;
+        var converterType = descriptor.ConverterType;
+        if (converterType is null)
+        {
+            return null;
+        }
+
+        return instances.TryGetValue(converterType, out var instance)
+            ? (TypeConverter)instance
+            : CreateElevatedConstructionConverter(converterType, runtime, instances);
+    }
+
+    /// <summary>Creates and publishes a converter only after its constructor succeeds.</summary>
+    /// <param name="converterType">The converter implementation type.</param>
+    /// <param name="runtime">The initialized authorized runtime.</param>
+    /// <param name="instances">The runtime's converter cache.</param>
+    /// <returns>The newly constructed converter.</returns>
+    private static TypeConverter CreateElevatedConstructionConverter(
+        Type converterType,
+        FactoryAccessRuntime runtime,
+        Dictionary<Type, object> instances)
+    {
+        if (!typeof(TypeConverter).IsAssignableFrom(converterType))
+        {
+            throw new MethodAccessException($"Converter type '{converterType}' is outside the supported authorized converter scope.");
+        }
+
+        var constructor = GetAuthorizedConstructor(converterType, null, runtime.Assembly, runtime.PrivateAccessType);
+        var instance = InvokeAuthorizedConstructor(constructor, null);
+        instances.Add(converterType, instance);
+        return (TypeConverter)instance;
+    }
+
     /// <summary>Converts a positional value through the parameter type without member receiver dispatch.</summary>
     /// <param name="frame">The markup extension containing the positional member.</param>
     /// <param name="parameterType">The schema-selected parameter type.</param>
@@ -75,16 +116,10 @@ public partial class XamlObjectWriter
                 return value;
             }
 
-            var converter = descriptor.ConverterInstance;
-            if (converter is null ||
-                !CanConvertConstructionValue(converter, value))
-            {
-                return value;
-            }
-
-            var service = capturedService ?? WriterServiceProvider.Create(this, frame, member);
-            var converted = converter.ConvertFrom(service, CultureInfo.InvariantCulture, value);
-            if (member == XamlLanguage.Initialization && converted is NameFixup fixup)
+            var service = capturedService;
+            var result = ConvertConstructionWithAccess(frame, descriptor, value, member, ref service);
+            var converted = result.Value;
+            if (result.WasConverted && member == XamlLanguage.Initialization && converted is NameFixup fixup)
             {
                 fixup.IsInitializationValueFixup = !fixup.Direct;
                 fixup.InitializationType = frame.Type;
@@ -98,6 +133,67 @@ public partial class XamlObjectWriter
         {
             throw WriterError($"Failed to create a '{targetName}' from the text '{value}'.", error);
         }
+    }
+
+    /// <summary>Runs the full construction conversion through the selected access runtime.</summary>
+    /// <param name="frame">The construction target.</param>
+    /// <param name="descriptor">The selected converter descriptor.</param>
+    /// <param name="value">The original conversion input.</param>
+    /// <param name="member">The construction directive.</param>
+    /// <param name="service">The context reused if conversion is retried.</param>
+    /// <returns>The value and whether a converter processed it.</returns>
+    private (object Value, bool WasConverted) ConvertConstructionWithAccess(
+        ObjectFrame frame,
+        Schema.XamlValueConverter<TypeConverter> descriptor,
+        object value,
+        XamlMember member,
+        ref WriterServiceProvider service)
+    {
+        if (_settings.AccessLevel is not null && _memberAccessPermissionDenied &&
+            descriptor.ConverterType is { IsVisible: false } &&
+            descriptor.GetType() == typeof(Schema.XamlValueConverter<TypeConverter>))
+        {
+            return ConvertWithConstructionConverter(frame, GetElevatedConstructionConverter(descriptor, _factoryAccessRuntime), value, member, ref service);
+        }
+
+        try
+        {
+            return ConvertWithConstructionConverter(frame, descriptor.ConverterInstance, value, member, ref service);
+        }
+        catch (MissingMethodException) when (_settings.AccessLevel is not null)
+        {
+            EnsureFactoryAccessRuntime();
+            return ConvertWithConstructionConverter(frame, GetElevatedConstructionConverter(descriptor, _factoryAccessRuntime), value, member, ref service);
+        }
+        catch (MethodAccessException) when (_settings.AccessLevel is not null)
+        {
+            _memberAccessPermissionDenied = true;
+            EnsureFactoryAccessRuntime();
+            return ConvertWithConstructionConverter(frame, GetElevatedConstructionConverter(descriptor, _factoryAccessRuntime), value, member, ref service);
+        }
+    }
+
+    /// <summary>Converts one input with the supplied converter.</summary>
+    /// <param name="frame">The construction target.</param>
+    /// <param name="converter">The selected converter instance.</param>
+    /// <param name="value">The original input value.</param>
+    /// <param name="member">The construction directive.</param>
+    /// <param name="service">The context reused if conversion is retried.</param>
+    /// <returns>The value and whether a converter processed it.</returns>
+    private (object Value, bool WasConverted) ConvertWithConstructionConverter(
+        ObjectFrame frame,
+        TypeConverter converter,
+        object value,
+        XamlMember member,
+        ref WriterServiceProvider service)
+    {
+        if (converter is null || !CanConvertConstructionValue(converter, value))
+        {
+            return (value, false);
+        }
+
+        service ??= WriterServiceProvider.Create(this, frame, member);
+        return (converter.ConvertFrom(service, CultureInfo.InvariantCulture, value), true);
     }
 
     /// <summary>Checks construction conversion support with the configured string override.</summary>
