@@ -850,6 +850,14 @@
         "nextActions": "Register a platform presenter: implement SplashScreenPresentation.IPresenter and ISurface in RPF.Platform (Windows layered window with WIC or Skia first-frame decode, centred, title \u0027Please wait while the application opens\u0027, TryActivate as SetActiveWindow, SetOpacity as UpdateLayeredWindow alpha, native release in Dispose and its finalizer) and assign SplashScreenPresentation.Presenter in PlatformWpfBootstrap.Initialize. This needs an InternalsVisibleTo for RPF.Platform in src/RPF.WindowsBase/AssemblyInfo.Framework.cs, which is outside this claim: split it as a separate item, or host the seam in RPF.Core. Then verify presentation on Windows and Fedora for net10.0 and net11.0, and only then complete wb-splash-screen-parity.",
         "recordedUtc": "2026-10-30T23:25:58.5732317\u002B00:00",
         "owner": "claude-sonnet-splash-a157849edf8d4b4ca143c37a28bd4730"
+      },
+      "wb-rights-management-parity": {
+        "commit": "9b86b5a6b9b9f1d9f747815be7e679d4ae8d7b88",
+        "summary": "Added the nine System.Security.RightsManagement types under src/RPF.WindowsBase/RightsManagement with the WPF public surface. Ported the managed behaviour (grants, users and personas, name/description pairs, unsigned license properties, failure-code messages, exception serialization). Operations that need the Windows Rights Management service throw PlatformNotSupportedException after the WPF argument checks.",
+        "tests": "Windows build: dotnet build tests/RPF.WindowsBase.Tests/RPF.WindowsBase.Tests.csproj -c Release for net10.0 and net11.0, 0 warnings and 0 errors. Focused: RightsManagementParity* via the test executable on net10.0 and net11.0, 59 total, 59 passed, 0 failed. Full WindowsBase suite on net10.0 before rebase: 1591 total, 1591 passed, 0 failed (baseline 1532 plus 59). API diff with ApiDiff against WindowsBase 10.0.13 reference: 0 differences for the nine types and the four RightsManagement enums. Linux not run by this agent.",
+        "nextActions": "Coordinator: run RightsManagementParity* on Fedora for net10.0 and net11.0 and confirm the result, then complete wb-rights-management-parity. Known limits: messages are English constants without resx localisation; msdrm-backed operations throw PlatformNotSupportedException by design.",
+        "recordedUtc": "2026-10-30T23:32:03.3683314\u002B00:00",
+        "owner": "claude-sonnet-rights-f4c0079b873c47ed8376bf82ee80c5d2"
       }
     },
     "operations": {
@@ -6550,6 +6558,13 @@
         "command": "release",
         "baseCommit": "ed2b65694a1f5b9985fb8a038104edbab8ef3101",
         "validUntilUtc": "2026-10-31T03:03:08.7888081\u002B00:00"
+      },
+      "6f6fdce2ca6d48c3926f904ea3b521f9": {
+        "id": "wb-rights-management-parity",
+        "owner": "claude-sonnet-rights-f4c0079b873c47ed8376bf82ee80c5d2",
+        "command": "checkpoint",
+        "baseCommit": "9b86b5a6b9b9f1d9f747815be7e679d4ae8d7b88",
+        "validUntilUtc": "2026-10-31T03:02:37.2959399\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -10186,6 +10201,14 @@
           "src/RPF.WindowsBase/RightsManagement",
           "tests/RPF.WindowsBase.Tests/RightsManagementParity"
         ]
+      },
+      "lastCheckpoint": {
+        "commit": "9b86b5a6b9b9f1d9f747815be7e679d4ae8d7b88",
+        "summary": "Added the nine System.Security.RightsManagement types under src/RPF.WindowsBase/RightsManagement with the WPF public surface. Ported the managed behaviour (grants, users and personas, name/description pairs, unsigned license properties, failure-code messages, exception serialization). Operations that need the Windows Rights Management service throw PlatformNotSupportedException after the WPF argument checks.",
+        "tests": "Windows build: dotnet build tests/RPF.WindowsBase.Tests/RPF.WindowsBase.Tests.csproj -c Release for net10.0 and net11.0, 0 warnings and 0 errors. Focused: RightsManagementParity* via the test executable on net10.0 and net11.0, 59 total, 59 passed, 0 failed. Full WindowsBase suite on net10.0 before rebase: 1591 total, 1591 passed, 0 failed (baseline 1532 plus 59). API diff with ApiDiff against WindowsBase 10.0.13 reference: 0 differences for the nine types and the four RightsManagement enums. Linux not run by this agent.",
+        "nextActions": "Coordinator: run RightsManagementParity* on Fedora for net10.0 and net11.0 and confirm the result, then complete wb-rights-management-parity. Known limits: messages are English constants without resx localisation; msdrm-backed operations throw PlatformNotSupportedException by design.",
+        "recordedUtc": "2026-10-30T23:32:03.3683314\u002B00:00",
+        "owner": "claude-sonnet-rights-f4c0079b873c47ed8376bf82ee80c5d2"
       }
     },
     {
