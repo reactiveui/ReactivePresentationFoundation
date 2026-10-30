@@ -1,6 +1,7 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Buffers.Binary;
 using System.Reflection;
 using System.Windows;
 using System.Xaml;
@@ -191,7 +192,7 @@ public sealed class DeferrableContentBridgeIntegrationTests
         await Assert.That(dictionary.Count).IsEqualTo(0);
     }
 
-    /// <summary>Rejects owner-qualified or explicit-converter mismatches before supplied factory replay.</summary>
+    /// <summary>Leaves owner mismatches and other negative converters outside the bounded RPF replay cohort.</summary>
     /// <param name="ownerMismatch">Whether to change the serialized owner instead of the converter.</param>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
@@ -209,8 +210,10 @@ public sealed class DeferrableContentBridgeIntegrationTests
         }
 
         var fieldOffset = markerOffset + (ownerMismatch ? OwnerFieldOffset : ConverterFieldOffset);
-        bytes[fieldOffset] = 0;
-        bytes[fieldOffset + 1] = 0;
+        const short integerConverterId = -315;
+        const short differentOwnerId = 0;
+        var replacement = ownerMismatch ? differentOwnerId : integerConverterId;
+        BinaryPrimitives.WriteInt16LittleEndian(bytes.AsSpan(fieldOffset), replacement);
         await using var stream = new MemoryStream(bytes, false);
         var dictionary = new DeferredFixture.DictionaryRoot();
         var factory = new RecordingFactory();

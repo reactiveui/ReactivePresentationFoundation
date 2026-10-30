@@ -640,7 +640,7 @@ internal sealed partial class BamlDocumentReader
         return true;
     }
 
-    /// <summary>Translates a scalar property only when its serialized owner and converter agree.</summary>
+    /// <summary>Translates a scalar property when its serialized owner and converter record are supported.</summary>
     /// <param name="record">The property record kind.</param>
     /// <param name="end">The exclusive record boundary.</param>
     /// <param name="scope">The independent node translation state.</param>
@@ -654,9 +654,15 @@ internal sealed partial class BamlDocumentReader
         }
 
         var text = ReadString(end);
-        if (record == BamlRecordType.PropertyWithConverter && !IsCanonicalStringConverter(_reader.ReadInt16(), member))
+        if (record == BamlRecordType.PropertyWithConverter)
         {
-            return false;
+            var converterId = _reader.ReadInt16();
+
+            // WPF emits the original string for nonnegative converter IDs and lets the writer convert it.
+            if (converterId < 0 && !IsCanonicalStringConverter(converterId, member))
+            {
+                return false;
+            }
         }
 
         WriteCompiledMember(scope.Writer, member, text);
