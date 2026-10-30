@@ -102,7 +102,49 @@ internal sealed partial class BamlDocumentReader
     private static bool CanStartCompiledListItem(CompiledObjectFrame parent, Type type, bool retrieved) =>
         !retrieved && parent.Member!.Type.ItemType.UnderlyingType.IsAssignableFrom(type) &&
         !typeof(MarkupExtension).IsAssignableFrom(type) &&
-        !typeof(IEnumerable).IsAssignableFrom(type);
+        (!typeof(IEnumerable).IsAssignableFrom(type) || IsSupportedCompiledCollectionItem(parent, type));
+
+    /// <summary>Checks a bounded collection-valued item without constructing it.</summary>
+    /// <param name="parent">The element owning the list property.</param>
+    /// <param name="type">The serialized item type.</param>
+    /// <returns>Whether the item supports the existing explicit-object replay path.</returns>
+    private static bool IsSupportedCompiledCollectionItem(CompiledObjectFrame parent, Type type)
+    {
+        if (!parent.ListItemsOpen && !parent.Member!.IsReadOnly && parent.Member.Type.UnderlyingType.IsAssignableFrom(type))
+        {
+            // WPF assigns a first child of the property type instead of retrieving the existing list.
+            return false;
+        }
+
+        return IsSupportedCompiledCollectionItemType(type);
+    }
+
+    /// <summary>Checks the bounded collection item type shape.</summary>
+    /// <param name="type">The serialized item type.</param>
+    /// <returns>Whether the type supports the bounded collection cohort.</returns>
+    private static bool IsSupportedCompiledCollectionItemType(Type type)
+    {
+        if (!type.IsClass || !type.IsVisible || type.IsAbstract || type.ContainsGenericParameters ||
+            type.GetConstructor(Type.EmptyTypes) is null)
+        {
+            return false;
+        }
+
+        if (typeof(ICollection).IsAssignableFrom(type))
+        {
+            return true;
+        }
+
+        foreach (var candidate in type.GetInterfaces())
+        {
+            if (candidate.IsGenericType && candidate.GetGenericTypeDefinition() == typeof(ICollection<>))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
 
     /// <summary>Checks the finite set of generic list declarations with ordinary add semantics.</summary>
     /// <param name="member">The exact owner-qualified property.</param>
