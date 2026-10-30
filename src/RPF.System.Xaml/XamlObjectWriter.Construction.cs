@@ -153,7 +153,7 @@ public partial class XamlObjectWriter
         return factory;
     }
 
-    /// <summary>Selects and authorizes the supported fixed-arity static factory subset.</summary>
+    /// <summary>Selects and authorizes the supported static factory subset.</summary>
     /// <param name="owner">The resolved factory owner.</param>
     /// <param name="methodName">The unqualified factory name.</param>
     /// <param name="arguments">The original invocation arguments.</param>
@@ -166,7 +166,7 @@ public partial class XamlObjectWriter
         var method = GetFactoryMethod(owner, methodName, arguments, flags);
 
         // This bounded path deliberately excludes signatures requiring generated invocation code.
-        if (!IsAuthorizedFactoryMethodSignature(method, arguments?.Length ?? 0) || !IsAuthorizedFactoryReferenceType(method.ReturnType))
+        if (!IsAuthorizedFactoryMethodSignature(method) || !IsAuthorizedFactoryReferenceType(method.ReturnType))
         {
             throw new MethodAccessException($"The factory method '{owner}.{methodName}' is outside the supported authorized factory signature.");
         }
@@ -181,9 +181,8 @@ public partial class XamlObjectWriter
 
     /// <summary>Checks the supported method shape and declaring-type visibility.</summary>
     /// <param name="method">The selected factory method.</param>
-    /// <param name="argumentCount">The original invocation argument count.</param>
     /// <returns>Whether the method can use the bounded factory invocation path.</returns>
-    private static bool IsAuthorizedFactoryMethodSignature(MethodInfo method, int argumentCount)
+    private static bool IsAuthorizedFactoryMethodSignature(MethodInfo method)
     {
         if (method.IsGenericMethod || method.ContainsGenericParameters || method.IsSpecialName ||
             (method.CallingConvention & CallingConventions.VarArgs) != 0 || method.DeclaringType?.IsVisible != true)
@@ -191,13 +190,7 @@ public partial class XamlObjectWriter
             return false;
         }
 
-        var parameters = method.GetParameters();
-        if (parameters.Length != argumentCount)
-        {
-            return false;
-        }
-
-        foreach (var parameter in parameters)
+        foreach (var parameter in method.GetParameters())
         {
             if (!IsAuthorizedFactoryParameter(parameter))
             {
@@ -278,17 +271,25 @@ public partial class XamlObjectWriter
     private static object InvokeAuthorizedFactoryMethod(MethodInfo method, object[] arguments)
     {
         var parameters = method.GetParameters();
-        if (ValidateFactoryArguments(parameters, arguments))
+        var hasByRefParameters = ValidateFactoryArguments(parameters, arguments);
+        if (parameters.Length == 0)
         {
-            var invocationArguments = CreateFactoryByRefArguments(parameters, arguments);
+            return method.CreateDelegate<Func<object>>()();
+        }
+
+        if (hasByRefParameters || arguments.Length != parameters.Length || arguments.GetType() != typeof(object[]))
+        {
+            var invocationArguments = CreateFactoryInvocationArguments(parameters, arguments);
             var result = MethodInvoker.Create(method).Invoke(null, invocationArguments.AsSpan());
-            CopyFactoryByRefArguments(parameters, invocationArguments, arguments);
+            if (hasByRefParameters)
+            {
+                CopyFactoryByRefArguments(parameters, invocationArguments, arguments);
+            }
+
             return result;
         }
 
-        return parameters.Length == 0
-            ? method.CreateDelegate<Func<object>>()()
-            : MethodInvoker.Create(method).Invoke(null, arguments.AsSpan());
+        return MethodInvoker.Create(method).Invoke(null, arguments.AsSpan());
     }
 
     /// <summary>Validates original arguments from left to right without binder conversions.</summary>
@@ -322,16 +323,16 @@ public partial class XamlObjectWriter
         return hasByRefParameters;
     }
 
-    /// <summary>Copies arguments into isolated storage and normalizes validated byref enum boxes.</summary>
+    /// <summary>Copies the consumed argument prefix into isolated storage and normalizes validated byref enum boxes.</summary>
     /// <param name="parameters">The selected factory parameters.</param>
     /// <param name="arguments">The original, already validated arguments.</param>
     /// <returns>A true object array for the isolated invocation.</returns>
-    private static object[] CreateFactoryByRefArguments(ParameterInfo[] parameters, object[] arguments)
+    private static object[] CreateFactoryInvocationArguments(ParameterInfo[] parameters, object[] arguments)
     {
         // A true object array avoids retaining a covariant argument array's element restrictions.
         // MethodInvoker isolates byref value boxes; copy back only after the factory returns.
-        var invocationArguments = new object[arguments.Length];
-        Array.Copy(arguments, invocationArguments, arguments.Length);
+        var invocationArguments = new object[parameters.Length];
+        Array.Copy(arguments, invocationArguments, parameters.Length);
         for (var index = 0; index < parameters.Length; index++)
         {
             var parameterType = parameters[index].ParameterType;
