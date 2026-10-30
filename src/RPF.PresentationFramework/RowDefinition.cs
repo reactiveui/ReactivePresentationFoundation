@@ -1,6 +1,9 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.ComponentModel;
+
+#nullable disable annotations
 namespace System.Windows.Controls;
 
 /// <summary>Defines a grid row.</summary>
@@ -11,39 +14,43 @@ public class RowDefinition : DefinitionBase
         nameof(Height),
         typeof(GridLength),
         typeof(RowDefinition),
-        new(new GridLength(1, GridUnitType.Star)),
-        static value => ((GridLength)value!).Value >= 0);
+        new(new GridLength(1, GridUnitType.Star), OnTrackSizePropertyChanged),
+        static value => ((GridLength)value).Value >= 0);
 
     /// <summary>Identifies the MinHeight property.</summary>
+    [TypeConverter("System.Windows.LengthConverter, PresentationFramework, Version=4.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, Custom=null")]
     public static readonly DependencyProperty MinHeightProperty = DependencyProperty.Register(
         nameof(MinHeight),
         typeof(double),
         typeof(RowDefinition),
-        new(0D),
+        new(0D, OnTrackSizePropertyChanged),
         IsMinimum);
 
     /// <summary>Identifies the MaxHeight property.</summary>
+    [TypeConverter("System.Windows.LengthConverter, PresentationFramework, Version=4.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, Custom=null")]
     public static readonly DependencyProperty MaxHeightProperty = DependencyProperty.Register(
         nameof(MaxHeight),
         typeof(double),
         typeof(RowDefinition),
-        new(double.PositiveInfinity),
+        new(double.PositiveInfinity, OnTrackSizePropertyChanged),
         IsMaximum);
 
     /// <summary>Gets or sets the Height value.</summary>
-    public GridLength Height { get => (GridLength)GetValue(HeightProperty)!; set => SetValue(HeightProperty, value); }
+    public GridLength Height { get => (GridLength)GetValue(HeightProperty); set => SetValue(HeightProperty, value); }
 
     /// <summary>Gets or sets the MinHeight value.</summary>
-    public double MinHeight { get => (double)GetValue(MinHeightProperty)!; set => SetValue(MinHeightProperty, value); }
+    [TypeConverter(typeof(LengthConverter))]
+    public double MinHeight { get => (double)GetValue(MinHeightProperty); set => SetValue(MinHeightProperty, value); }
 
     /// <summary>Gets or sets the MaxHeight value.</summary>
-    public double MaxHeight { get => (double)GetValue(MaxHeightProperty)!; set => SetValue(MaxHeightProperty, value); }
+    [TypeConverter(typeof(LengthConverter))]
+    public double MaxHeight { get => (double)GetValue(MaxHeightProperty); set => SetValue(MaxHeightProperty, value); }
 
     /// <summary>Gets the arranged height.</summary>
     public double ActualHeight => ActualSize;
 
     /// <summary>Gets the arranged vertical offset within the owning grid.</summary>
-    public double Offset => Owner is not { } owner || (owner.RowDefinitions.Count != 0 && ReferenceEquals(owner.RowDefinitions[0], this)) ? 0 : FinalOffset;
+    public double Offset => Owner is null || IsFirstRow() ? 0 : FinalOffset;
 
     /// <inheritdoc/>
     internal override GridLength Length => Height;
@@ -53,4 +60,13 @@ public class RowDefinition : DefinitionBase
 
     /// <inheritdoc/>
     internal override double Maximum => MaxHeight;
+
+    /// <summary>Checks whether this definition is the first row of its owning grid.</summary>
+    /// <returns>Whether the definition is at index zero.</returns>
+    private bool IsFirstRow()
+    {
+        var rows = Owner.RowDefinitions;
+        return rows.Count != 0 && ReferenceEquals(rows[0], this);
+    }
 }
+#nullable restore annotations
