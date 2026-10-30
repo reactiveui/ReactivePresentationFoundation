@@ -16,7 +16,6 @@
     "dependency-property-recovery-publication",
     "uielement-isvisible-parity",
     "wb-component-dispatcher-parity",
-    "wb-diagnostics-compat-parity",
     "fe-layout-property-fields-parity",
     "wb-compound-storage-parity",
     "wb-package-signatures-parity",
@@ -90,6 +89,16 @@
           "tests/RPF.Baml.Tests/WpfDeferredLoaderLineInfo"
         ],
         "tokenHash": "8355F0ED7C77EE88ECB70B8037E102E1C560E7721E5E93B94089A0A016310DC6"
+      },
+      "wb-diagnostics-compat-parity": {
+        "owner": "claude-sonnet-diagcompat2-ceda28edbce546b0a6acd2daaed658b9",
+        "expiresUtc": "2026-10-31T02:34:53.8048910\u002B00:00",
+        "scopes": [
+          "src/RPF.WindowsBase/PresentationTraceSources",
+          "src/RPF.WindowsBase/BaseCompatibilityPreferences",
+          "tests/RPF.WindowsBase.Tests/DiagnosticsCompatibilityParity"
+        ],
+        "tokenHash": "B11BDF9FCAEF2DAA86F980BC9490A868DA07857603DB6B5E1572DB4C775B1627"
       }
     },
     "completed": {
@@ -6454,6 +6463,13 @@
         "command": "release",
         "baseCommit": "ed44920bcd7b33804debbbd90bd96817450c06e0",
         "validUntilUtc": "2026-10-31T02:31:47.3241530\u002B00:00"
+      },
+      "0b0be995dcba44d5903dce1ff8b95d6e": {
+        "id": "wb-diagnostics-compat-parity",
+        "owner": "claude-sonnet-diagcompat2-ceda28edbce546b0a6acd2daaed658b9",
+        "command": "claim",
+        "baseCommit": "568b6affc61ab9a32a082dff3340c842eb1efb54",
+        "validUntilUtc": "2026-10-31T02:34:53.8048910\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -9967,7 +9983,7 @@
     {
       "id": "wb-diagnostics-compat-parity",
       "priority": 1,
-      "status": "ready",
+      "status": "in-progress",
       "title": "Add WPF PresentationTraceSources and BaseCompatibilityPreferences",
       "source": "WPF WindowsBase exposes System.Diagnostics.PresentationTraceSources and System.Windows.BaseCompatibilityPreferences (with its nested failure-option enum); the API inventory shows neither type exists in RPF.",
       "dependsOn": [],
@@ -9981,7 +9997,15 @@
         "Add focused TUnit tests for API shape against the WPF reference metadata, attached property behavior, preference sealing and validation errors; run Windows and Linux on net10.0 and net11.0. Dispatcher behavior hooks that need Dispatcher.cs edits are recorded as a follow-up, not implemented here."
       ],
       "nextActions": "Claim before editing; read dotnet/wpf PresentationTraceSources and BaseCompatibilityPreferences source and compare the reference metadata with the API inventory tool.",
-      "claim": null,
+      "claim": {
+        "owner": "claude-sonnet-diagcompat2-ceda28edbce546b0a6acd2daaed658b9",
+        "expiresUtc": "2026-10-31T02:34:53.8048910\u002B00:00",
+        "scopes": [
+          "src/RPF.WindowsBase/PresentationTraceSources",
+          "src/RPF.WindowsBase/BaseCompatibilityPreferences",
+          "tests/RPF.WindowsBase.Tests/DiagnosticsCompatibilityParity"
+        ]
+      },
       "lastCheckpoint": {
         "commit": "4bb862153aaa471c338c9ec8f074b22bdc61e223",
         "summary": "Implemented System.Diagnostics.PresentationTraceSources and System.Windows.BaseCompatibilityPreferences in WindowsBase. TraceLevel attached property with a per-element ConditionalWeakTable store; 11 named trace sources created on first use with a debugger-aware level; Refresh with an internal TraceRefresh event; sync-context preferences sealed on framework reads with the exact WPF InvalidOperationException text; HandleDispatcherRequestProcessingFailure property and Options enum. Public metadata matches the WPF 10.0.13 reference: ApiInventory 49 of 49 lines identical for the three types, and ApiDiff attribute dumps identical.",
