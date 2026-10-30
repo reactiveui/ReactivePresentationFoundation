@@ -2,10 +2,12 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 using System.Collections;
+using System.Windows.Markup;
 
 namespace DeferredFixture;
 
 /// <summary>A generic-only collection-valued item with explicit Add.</summary>
+[UidProperty(nameof(Uid))]
 public sealed class DeferrableContentBridgeIntegrationPopulatedItem : ICollection<DeferrableContentBridgeIntegrationPopulatedNode>
 {
     /// <summary>The storage for nested nodes.</summary>
@@ -19,6 +21,24 @@ public sealed class DeferrableContentBridgeIntegrationPopulatedItem : ICollectio
 
     /// <summary>Gets or sets whether the explicit Add throws.</summary>
     public static bool ThrowAdd { get; set; }
+
+    /// <summary>Gets the UID setter call count.</summary>
+    public int UidSetterCalls { get; private set; }
+
+    /// <summary>Gets the collection count observed when the UID was assigned.</summary>
+    public int CountAtUidSetter { get; private set; }
+
+    /// <summary>Gets or sets the value of the UID directive alias.</summary>
+    public string? Uid
+    {
+        get => field;
+        set
+        {
+            UidSetterCalls++;
+            CountAtUidSetter = _items.Count;
+            field = value;
+        }
+    }
 
     /// <summary>Gets or sets the SDK item label.</summary>
     public string? Label

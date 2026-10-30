@@ -401,6 +401,23 @@ internal sealed partial class BamlDocumentReader
         BamlRecordType.PropertyStringReference or BamlRecordType.PropertyTypeReference or
         BamlRecordType.PropertyComplexStart or BamlRecordType.PropertyIListStart;
 
+    /// <summary>Closes an open implicit member and clears its frame state.</summary>
+    /// <param name="scope">The independent node translation state.</param>
+    /// <param name="current">The owning object frame.</param>
+    private static void CloseCompiledImplicitMember(CompiledNodeScope scope, CompiledObjectFrame current)
+    {
+        scope.Writer.WriteEndMember();
+        current.ImplicitItemsOpen = false;
+        if (!current.ImplicitContentOpen)
+        {
+            return;
+        }
+
+        current.Member = null;
+        current.HasChild = false;
+        current.ImplicitContentOpen = false;
+    }
+
     /// <summary>Closes an implicit member before a supported property starts.</summary>
     /// <param name="record">The serialized record identifier.</param>
     /// <param name="scope">The independent node translation state.</param>
@@ -418,16 +435,7 @@ internal sealed partial class BamlDocumentReader
             return false;
         }
 
-        scope.Writer.WriteEndMember();
-        current.ImplicitItemsOpen = false;
-        if (!current.ImplicitContentOpen)
-        {
-            return true;
-        }
-
-        current.Member = null;
-        current.HasChild = false;
-        current.ImplicitContentOpen = false;
+        CloseCompiledImplicitMember(scope, current);
         return true;
     }
 
@@ -1050,7 +1058,7 @@ internal sealed partial class BamlDocumentReader
     /// <returns>Whether the directive belongs to the supported cohort.</returns>
     private bool ReadCompiledUid(long end, CompiledNodeScope scope)
     {
-        if (scope.Current is not { Member: null, ImplicitItemsOpen: false })
+        if (scope.Current is not { } current || (current.Member is not null && !current.ImplicitContentOpen))
         {
             return false;
         }
@@ -1064,6 +1072,11 @@ internal sealed partial class BamlDocumentReader
         if (_reader.ReadInt16() != UidDirectiveId)
         {
             return false;
+        }
+
+        if (current.ImplicitItemsOpen || current.ImplicitContentOpen)
+        {
+            CloseCompiledImplicitMember(scope, current);
         }
 
         WriteCompiledMember(scope.Writer, XamlLanguage.Uid, value);

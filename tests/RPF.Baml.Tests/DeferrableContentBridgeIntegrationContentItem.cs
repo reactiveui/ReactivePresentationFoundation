@@ -8,6 +8,7 @@ namespace DeferredFixture;
 
 /// <summary>A generic collection with a distinct XAML content property.</summary>
 [ContentProperty(nameof(Selected))]
+[UidProperty(nameof(Uid))]
 public sealed class DeferrableContentBridgeIntegrationContentItem : ICollection<DeferrableContentBridgeIntegrationPopulatedNode>
 {
     /// <summary>The generic collection storage.</summary>
@@ -18,6 +19,24 @@ public sealed class DeferrableContentBridgeIntegrationContentItem : ICollection<
 
     /// <summary>Gets or sets the constructor count.</summary>
     public static int Constructions { get; set; }
+
+    /// <summary>Gets the UID setter call count.</summary>
+    public int UidSetterCalls { get; private set; }
+
+    /// <summary>Gets the collection count observed when the UID was assigned.</summary>
+    public int CountAtUidSetter { get; private set; }
+
+    /// <summary>Gets or sets the value of the UID directive alias.</summary>
+    public string? Uid
+    {
+        get => field;
+        set
+        {
+            UidSetterCalls++;
+            CountAtUidSetter = _items.Count;
+            field = value;
+        }
+    }
 
     /// <summary>Gets the number of collection Add calls.</summary>
     public int AddCalls { get; private set; }
