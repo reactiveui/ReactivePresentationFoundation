@@ -760,7 +760,17 @@ public partial class XamlObjectWriter
             initializationFrame.Initialized = true;
             if (initializationFrame.PendingInitializationName is { } name)
             {
-                initializationFrame.PendingInitializationNameScope.RegisterName(name, value);
+                try
+                {
+                    initializationFrame.PendingInitializationNameScope.RegisterName(name, value);
+                }
+                catch (Exception error) when (!IsCriticalUriContextError(error))
+                {
+                    // WPF attaches the saved target context, whose line coordinates default to zero.
+                    using var lineInfo = OverrideRuntimeLineInfo(0, 0);
+                    throw RuntimeWriterError($"Could not register named object. {error.Message}", error);
+                }
+
                 initializationFrame.PendingInitializationName = null;
             }
         }

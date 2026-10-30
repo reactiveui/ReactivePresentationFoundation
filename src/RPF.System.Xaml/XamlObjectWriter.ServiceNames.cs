@@ -34,10 +34,15 @@ public partial class XamlObjectWriter
         /// <inheritdoc/>
         public object GetFixupToken(IEnumerable<string> names, bool canAssignDirectly)
         {
-            ArgumentNullException.ThrowIfNull(names);
             if (_nameResolutionComplete)
             {
                 return null;
+            }
+
+            var fixup = new NameFixup(names, canAssignDirectly);
+            if (canAssignDirectly && fixup.Names.Length != 1)
+            {
+                throw new ArgumentException("Directly Assignable Fixups must only have one name.", nameof(names));
             }
 
             var scope = ContextNameScope;
@@ -47,13 +52,11 @@ public partial class XamlObjectWriter
                 provider._reparseNameScope = scope;
             }
 
-            return new NameFixup(names, canAssignDirectly)
-            {
-                Provider = provider,
-                Scope = scope,
-                LineNumber = _writer._lineNumber,
-                LinePosition = _writer._linePosition,
-            };
+            fixup.Provider = provider;
+            fixup.Scope = scope;
+            fixup.LineNumber = _writer._lineNumber;
+            fixup.LinePosition = _writer._linePosition;
+            return fixup;
         }
 
         /// <inheritdoc/>

@@ -144,7 +144,9 @@ public partial class XamlObjectWriter
     {
         if (!_settings.SkipDuplicatePropertyCheck && frame.Members.Contains(property))
         {
-            throw new XamlDuplicateMemberException(property, frame.Type);
+            var error = new XamlDuplicateMemberException(property, frame.Type);
+            SetExceptionCoordinates(error);
+            throw error;
         }
 
         _ = frame.Members.Add(property);

@@ -26,6 +26,8 @@ public sealed partial class XamlNameFixupGraphParityTests
         await Assert.That(state.Calls).IsEqualTo(ReparseCalls);
         await Assert.That(state.Available).IsFalse();
         await Assert.That(state.Token).IsNull();
+        await Assert.That(state.NullDirectToken).IsNull();
+        await Assert.That(state.NullNonDirectToken).IsNull();
         await Assert.That(state.Root).IsSameReferenceAs(abandoned);
         await Assert.That(abandoned.Value).IsSameReferenceAs(state);
     }
@@ -65,6 +67,12 @@ public sealed partial class XamlNameFixupGraphParityTests
         /// <summary>Gets or sets the final token request result.</summary>
         public object? Token { get; set; }
 
+        /// <summary>Gets or sets the final direct token request with null names.</summary>
+        public object? NullDirectToken { get; set; } = new();
+
+        /// <summary>Gets or sets the final non-direct token request with null names.</summary>
+        public object? NullNonDirectToken { get; set; } = new();
+
         /// <summary>Gets or sets the root resolved during the final evaluation.</summary>
         public object? Root { get; set; }
     }
@@ -88,6 +96,8 @@ public sealed partial class XamlNameFixupGraphParityTests
 
             state.Available = resolver.IsFixupTokenAvailable;
             state.Token = resolver.GetFixupToken([RequestedName], false);
+            state.NullDirectToken = resolver.GetFixupToken(null!, true);
+            state.NullNonDirectToken = resolver.GetFixupToken(null!, false);
             state.Root = resolver.Resolve(nameof(FixupRoot));
             return state;
         }
