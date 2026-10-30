@@ -1,7 +1,6 @@
 {
   "version": 1,
   "nextReady": [
-    "exception-routed-event-args-api-parity",
     "thickness-converter-numeric-descriptor-parity",
     "item-container-template-parity",
     "xaml-set-callbase-invoker-parity",
@@ -104,6 +103,15 @@
           "tests/RPF.Baml.Tests/WpfDeferredLoaderLineInfo"
         ],
         "tokenHash": "8355F0ED7C77EE88ECB70B8037E102E1C560E7721E5E93B94089A0A016310DC6"
+      },
+      "exception-routed-event-args-api-parity": {
+        "owner": "claude-haiku-rpf-b795d3302318413db73fd4147ab35d56",
+        "expiresUtc": "2026-10-30T20:58:29.4787106\u002B00:00",
+        "scopes": [
+          "src/RPF.PresentationFramework/ExceptionRoutedEventArgs.cs",
+          "tests/RPF.Presentation.Tests/ExceptionRoutedEventArgsParity"
+        ],
+        "tokenHash": "7B54E226E9754EC22B944AF82F3298363ADF321A95021CB1F08A689B5E2AC12B"
       }
     },
     "completed": {
@@ -6023,6 +6031,13 @@
         "command": "complete",
         "baseCommit": "4ca5b86f7116c499aa50751f6c5518bf1ee0f096",
         "validUntilUtc": "2026-10-30T20:52:59.8468423\u002B00:00"
+      },
+      "b01ab35e2619462eb911fc2c5aa1e55d": {
+        "id": "exception-routed-event-args-api-parity",
+        "owner": "claude-haiku-rpf-b795d3302318413db73fd4147ab35d56",
+        "command": "claim",
+        "baseCommit": "642816408c784e0da405fd0accddbd7c1b94cb2b",
+        "validUntilUtc": "2026-10-30T20:58:29.4787106\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -6121,7 +6136,7 @@
     {
       "id": "exception-routed-event-args-api-parity",
       "priority": 1,
-      "status": "ready",
+      "status": "in-progress",
       "title": "Match WPF ExceptionRoutedEventArgs API metadata",
       "source": "WPF reference metadata uses an oblivious exception getter without compiler-generated accessor attributes; RPF exposes annotated auto-property metadata.",
       "dependsOn": [],
@@ -6134,7 +6149,14 @@
         "Add focused C# tests for public metadata and payload identity; run Linux tests."
       ],
       "nextActions": "Claim before editing; verify pinned WPF reference metadata and preserve exception identity.",
-      "claim": null,
+      "claim": {
+        "owner": "claude-haiku-rpf-b795d3302318413db73fd4147ab35d56",
+        "expiresUtc": "2026-10-30T20:58:29.4787106\u002B00:00",
+        "scopes": [
+          "src/RPF.PresentationFramework/ExceptionRoutedEventArgs.cs",
+          "tests/RPF.Presentation.Tests/ExceptionRoutedEventArgsParity"
+        ]
+      },
       "lastCheckpoint": {
         "commit": "99e45ad75bc0a037e1818b8f24dc7dc24acec359",
         "summary": "Match WPF exception routed event getter metadata",
