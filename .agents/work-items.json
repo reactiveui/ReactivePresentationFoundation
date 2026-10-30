@@ -9901,6 +9901,104 @@
           "tests/RPF.Presentation.Tests/FrameworkElementLayoutPropertyParity"
         ]
       }
+    },
+    {
+      "id": "wb-compound-storage-parity",
+      "priority": 1,
+      "status": "ready",
+      "title": "Add WPF compound file StorageInfo and StreamInfo",
+      "source": "WPF WindowsBase exposes System.IO.Packaging.StorageInfo and StreamInfo over OLE compound files; the API inventory shows neither type exists in RPF.",
+      "dependsOn": [],
+      "scopes": [
+        "src/RPF.WindowsBase/Packaging/StorageInfo",
+        "src/RPF.WindowsBase/Packaging/StreamInfo",
+        "src/RPF.WindowsBase/Packaging/CompoundFile",
+        "tests/RPF.WindowsBase.Tests/CompoundStorageParity"
+      ],
+      "acceptanceCriteria": [
+        "Expose the exact WPF StorageInfo and StreamInfo public API with a managed C# compound file (CFB) implementation that creates, enumerates, reads, writes, renames and deletes storages and streams with WPF validation order, exception types, sharing and case-insensitive naming verified against the dotnet/wpf source; real compound files interoperate with the format specification.",
+        "Add focused TUnit tests for API shape against the WPF reference metadata, round-trip, large stream, nested storage, error and disposal cases; run Windows and Linux on net10.0 and net11.0. Allocation-conscious sector handling is expected."
+      ],
+      "nextActions": "Claim before editing; read dotnet/wpf MS/Internal/IO/Packaging/CompoundFile sources and the existing StorageRoot surface in RPF.",
+      "claim": null
+    },
+    {
+      "id": "wb-package-signatures-parity",
+      "priority": 1,
+      "status": "ready",
+      "title": "Add WPF package digital signature API",
+      "source": "WPF WindowsBase exposes PackageDigitalSignature, PackageDigitalSignatureManager, SignatureVerificationEventArgs and InvalidSignatureEventHandler; the API inventory shows none exist in RPF although VerifyResult and CertificateEmbeddingOption do.",
+      "dependsOn": [],
+      "scopes": [
+        "src/RPF.WindowsBase/Packaging/PackageDigitalSignature",
+        "src/RPF.WindowsBase/Packaging/SignatureVerificationEventArgs.cs",
+        "src/RPF.WindowsBase/Packaging/InvalidSignatureEventHandler.cs",
+        "tests/RPF.WindowsBase.Tests/PackageSignatureParity"
+      ],
+      "acceptanceCriteria": [
+        "Expose the exact WPF public API and implement signing, verification, countersign-free removal, relationship and part selection, certificate embedding and signature part discovery with managed XML-DSig (System.Security.Cryptography.Xml) following the OPC digital signature part layout and WPF behavior verified against the dotnet/wpf source.",
+        "Add focused TUnit tests for API shape against the WPF reference metadata, sign/verify round trips with test certificates, tampering detection, invalid-signature event handling and error cases; run Windows and Linux on net10.0 and net11.0."
+      ],
+      "nextActions": "Claim before editing; read dotnet/wpf PackageDigitalSignatureManager.cs, PackageDigitalSignature.cs and the related Packaging helpers.",
+      "claim": null
+    },
+    {
+      "id": "wb-rights-management-parity",
+      "priority": 1,
+      "status": "ready",
+      "title": "Add WPF System.Security.RightsManagement types",
+      "source": "WPF WindowsBase exposes ContentGrant, ContentUser, CryptoProvider, LocalizedNameDescriptionPair, PublishLicense, RightsManagementException, SecureEnvironment, UnsignedPublishLicense and UseLicense; the API inventory shows only the enums exist in RPF.",
+      "dependsOn": [],
+      "scopes": [
+        "src/RPF.WindowsBase/RightsManagement",
+        "tests/RPF.WindowsBase.Tests/RightsManagementParity"
+      ],
+      "acceptanceCriteria": [
+        "Expose the exact WPF public API for all nine types. Implement every pure managed behavior (users, grants, license XML models, name/description pairs, exception failure codes and messages, parsing and equality) faithfully from the dotnet/wpf source. Operations that require the Windows Rights Management service must throw a documented RightsManagementException or PlatformNotSupportedException with the WPF failure code semantics and an explicit limitation note; no silent success.",
+        "Add focused TUnit tests for API shape against the WPF reference metadata, managed behavior, failure codes, serialization and the documented unsupported paths; run Windows and Linux on net10.0 and net11.0."
+      ],
+      "nextActions": "Claim before editing; read dotnet/wpf MS/Internal/Security/RightsManagement sources and System.Security.RightsManagement public types.",
+      "claim": null
+    },
+    {
+      "id": "wb-encrypted-package-parity",
+      "priority": 1,
+      "status": "ready",
+      "title": "Add WPF EncryptedPackageEnvelope and RightsManagementInformation",
+      "source": "WPF WindowsBase exposes EncryptedPackageEnvelope and RightsManagementInformation over compound storage and rights management; the API inventory shows neither type exists in RPF.",
+      "dependsOn": [
+        "wb-compound-storage-parity",
+        "wb-rights-management-parity"
+      ],
+      "scopes": [
+        "src/RPF.WindowsBase/Packaging/EncryptedPackageEnvelope",
+        "src/RPF.WindowsBase/Packaging/RightsManagementInformation",
+        "tests/RPF.WindowsBase.Tests/EncryptedPackageParity"
+      ],
+      "acceptanceCriteria": [
+        "Expose the exact WPF public API with envelope creation, opening, package extraction and RightsManagementInformation save/load over the compound storage and rights management types, following the dotnet/wpf behavior and documenting any service-bound limitation explicitly.",
+        "Add focused TUnit tests for API shape against the WPF reference metadata, envelope round trips for the supported paths and the documented unsupported paths; run Windows and Linux on net10.0 and net11.0."
+      ],
+      "nextActions": "Claim after both dependencies complete; read dotnet/wpf EncryptedPackageEnvelope.cs and RightsManagementInformation.cs.",
+      "claim": null
+    },
+    {
+      "id": "wb-splash-screen-parity",
+      "priority": 2,
+      "status": "ready",
+      "title": "Add WPF SplashScreen",
+      "source": "WPF exposes System.Windows.SplashScreen (resource image, Show with autoClose and topmost, Close with fade); the API inventory shows it does not exist in RPF.",
+      "dependsOn": [],
+      "scopes": [
+        "src/RPF.WindowsBase/SplashScreen",
+        "tests/RPF.WindowsBase.Tests/SplashScreenParity"
+      ],
+      "acceptanceCriteria": [
+        "Expose the exact WPF SplashScreen public API with resource resolution, argument validation, show and close lifecycle and thread behavior matching the dotnet/wpf source. Presenting the image must use the RPF platform abstraction without a placeholder; if a platform extension point outside these scopes is required, checkpoint, record the design and split a separate item.",
+        "Add focused TUnit tests for API shape against the WPF reference metadata, validation, lifecycle and error cases; run Windows and Linux on net10.0 and net11.0."
+      ],
+      "nextActions": "Claim before editing; read dotnet/wpf SplashScreen.cs and the RPF platform windowing abstractions to choose the presentation hook.",
+      "claim": null
     }
   ]
 }
