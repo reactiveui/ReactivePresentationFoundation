@@ -437,10 +437,10 @@
     "checkpoints": {
       "github-central-task-locking": {
         "commit": "707e9faea656bad8a2bd76e348c85da40e70b8d2",
-        "summary": "Emit LF queue documents from AgentWork.Format on every host, add a Format regression test, clear the read-only flag before deleting a fixture Git object on Windows, and document LF publication.",
-        "tests": "Windows x64 RPF.Sdk.Tests AgentWork* 83/83 on net10.0 and net11.0 (Release); Sdk.Tests builds 0 warnings, 0 errors. FormattedQueueUsesLineFeedsOnly failed before the change on Windows (CRLF) and passes after. LegacyHistoryFailureAfterWitnessFailsClosed failed with UnauthorizedAccessException on read-only Git object before the change and passes after. Linux not run for this commit.",
-        "nextActions": "Run the AgentWork* Sdk tests on Linux (WSL) at this commit. Clients must pull and rebuild the queue CLI with dotnet run --no-cache tools/AgentWork.cs -- list before publishing, because older clients still emit CRLF. Remaining acceptance: contention and failure tests across separate clones and a shared remote, and migration and limitations documentation. Retain prior next actions: durable recovery for checkpoints absent from authority history when the source branch is unavailable, preserving provenance and checkpoint 0ccfd91d evidence.",
-        "recordedUtc": "2026-10-30T18:10:44.3299317\u002B00:00",
+        "summary": "Emit LF queue documents from AgentWork.Format on every host, with a regression test, a Windows read-only fixture fix, and LF publication documented. Linux verification added.",
+        "tests": "Windows x64 RPF.Sdk.Tests AgentWork* 83/83 on net10.0 and net11.0 (Release); Sdk.Tests builds 0 warnings, 0 errors. FormattedQueueUsesLineFeedsOnly failed before the change on Windows (CRLF) and passes after. LegacyHistoryFailureAfterWitnessFailsClosed failed with UnauthorizedAccessException on a read-only Git object before the change and passes after. Linux Fedora 45 (WSL) strict Release net10.0 build (-warnaserror) of tests/RPF.Sdk.Tests at origin d5a6d3a8b: 0 warnings, 0 errors; AgentWork* 83/83 in 40s. Linux net11.0 not run.",
+        "nextActions": "Run the AgentWork* Sdk tests on Linux net11.0. Clients must pull and rebuild the queue CLI with dotnet run --no-cache tools/AgentWork.cs -- list before publishing, because older clients still emit CRLF. Remaining acceptance: contention and failure tests across separate clones and a shared remote, and migration and limitations documentation. Retain prior next actions: durable recovery for checkpoints absent from authority history when the source branch is unavailable, preserving provenance and checkpoint 0ccfd91d evidence.",
+        "recordedUtc": "2026-10-30T18:15:12.2464034\u002B00:00",
         "owner": "claude-haiku-rpf-b795d3302318413db73fd4147ab35d56"
       },
       "textblock-inline-formatting": {
@@ -6209,6 +6209,13 @@
         "command": "checkpoint",
         "baseCommit": "707e9faea656bad8a2bd76e348c85da40e70b8d2",
         "validUntilUtc": "2026-10-30T21:36:53.0244300\u002B00:00"
+      },
+      "5f2331b1d9184fdb82325cd64f35ad47": {
+        "id": "github-central-task-locking",
+        "owner": "claude-haiku-rpf-b795d3302318413db73fd4147ab35d56",
+        "command": "checkpoint",
+        "baseCommit": "d5a6d3a8b846c0cb870160598d30cc6acbba2af1",
+        "validUntilUtc": "2026-10-30T21:36:53.0244300\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -7597,10 +7604,10 @@
       },
       "lastCheckpoint": {
         "commit": "707e9faea656bad8a2bd76e348c85da40e70b8d2",
-        "summary": "Emit LF queue documents from AgentWork.Format on every host, add a Format regression test, clear the read-only flag before deleting a fixture Git object on Windows, and document LF publication.",
-        "tests": "Windows x64 RPF.Sdk.Tests AgentWork* 83/83 on net10.0 and net11.0 (Release); Sdk.Tests builds 0 warnings, 0 errors. FormattedQueueUsesLineFeedsOnly failed before the change on Windows (CRLF) and passes after. LegacyHistoryFailureAfterWitnessFailsClosed failed with UnauthorizedAccessException on read-only Git object before the change and passes after. Linux not run for this commit.",
-        "nextActions": "Run the AgentWork* Sdk tests on Linux (WSL) at this commit. Clients must pull and rebuild the queue CLI with dotnet run --no-cache tools/AgentWork.cs -- list before publishing, because older clients still emit CRLF. Remaining acceptance: contention and failure tests across separate clones and a shared remote, and migration and limitations documentation. Retain prior next actions: durable recovery for checkpoints absent from authority history when the source branch is unavailable, preserving provenance and checkpoint 0ccfd91d evidence.",
-        "recordedUtc": "2026-10-30T18:10:44.3299317\u002B00:00",
+        "summary": "Emit LF queue documents from AgentWork.Format on every host, with a regression test, a Windows read-only fixture fix, and LF publication documented. Linux verification added.",
+        "tests": "Windows x64 RPF.Sdk.Tests AgentWork* 83/83 on net10.0 and net11.0 (Release); Sdk.Tests builds 0 warnings, 0 errors. FormattedQueueUsesLineFeedsOnly failed before the change on Windows (CRLF) and passes after. LegacyHistoryFailureAfterWitnessFailsClosed failed with UnauthorizedAccessException on a read-only Git object before the change and passes after. Linux Fedora 45 (WSL) strict Release net10.0 build (-warnaserror) of tests/RPF.Sdk.Tests at origin d5a6d3a8b: 0 warnings, 0 errors; AgentWork* 83/83 in 40s. Linux net11.0 not run.",
+        "nextActions": "Run the AgentWork* Sdk tests on Linux net11.0. Clients must pull and rebuild the queue CLI with dotnet run --no-cache tools/AgentWork.cs -- list before publishing, because older clients still emit CRLF. Remaining acceptance: contention and failure tests across separate clones and a shared remote, and migration and limitations documentation. Retain prior next actions: durable recovery for checkpoints absent from authority history when the source branch is unavailable, preserving provenance and checkpoint 0ccfd91d evidence.",
+        "recordedUtc": "2026-10-30T18:15:12.2464034\u002B00:00",
         "owner": "claude-haiku-rpf-b795d3302318413db73fd4147ab35d56"
       }
     },
