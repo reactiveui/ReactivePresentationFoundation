@@ -82,14 +82,14 @@ public partial class XamlObjectWriter
         return true;
     }
 
-    /// <summary>Selects a public static factory using the native writer's binding rules.</summary>
+    /// <summary>Selects a static factory using the native writer's binding rules.</summary>
     /// <param name="type">The type declaring the factory.</param>
     /// <param name="methodName">The factory method name.</param>
     /// <param name="arguments">The original argument array.</param>
+    /// <param name="flags">The candidate visibility and static binding flags.</param>
     /// <returns>The selected factory method.</returns>
-    private static MethodInfo GetPublicFactoryMethod(Type type, string methodName, object[] arguments)
+    private static MethodInfo GetFactoryMethod(Type type, string methodName, object[] arguments, BindingFlags flags)
     {
-        const BindingFlags flags = BindingFlags.Public | BindingFlags.Static;
         MethodInfo factory = null;
         if (arguments is null || arguments.Length == 0)
         {
@@ -112,26 +112,20 @@ public partial class XamlObjectWriter
         return factory;
     }
 
-    /// <summary>Selects and authorizes the supported zero-argument static factory subset.</summary>
+    /// <summary>Selects and authorizes the supported fixed-arity static factory subset.</summary>
     /// <param name="owner">The resolved factory owner.</param>
     /// <param name="methodName">The unqualified factory name.</param>
     /// <param name="arguments">The original invocation arguments.</param>
     /// <param name="accessAssembly">The explicitly authorized assembly.</param>
     /// <param name="privateAccessType">The explicitly authorized private-access type, if any.</param>
     /// <returns>The selected, authorized ordinary reference-returning method.</returns>
-    private static MethodInfo GetAuthorizedZeroArgumentFactoryMethod(Type owner, string methodName, object[] arguments, Assembly accessAssembly, Type privateAccessType)
+    private static MethodInfo GetAuthorizedFactoryMethod(Type owner, string methodName, object[] arguments, Assembly accessAssembly, Type privateAccessType)
     {
-        if (arguments is { Length: > 0 })
-        {
-            throw new MissingMethodException(owner.FullName, methodName);
-        }
-
         const BindingFlags flags = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static;
-        var method = owner.GetMethod(methodName, flags, null, Type.EmptyTypes, null)
-            ?? throw new MissingMethodException(owner.FullName, methodName);
+        var method = GetFactoryMethod(owner, methodName, arguments, flags);
 
         // This bounded path deliberately excludes signatures requiring generated invocation code.
-        if (!IsAuthorizedFactoryMethodSignature(method) || !IsAuthorizedFactoryReturnType(method.ReturnType))
+        if (!IsAuthorizedFactoryMethodSignature(method, arguments?.Length ?? 0) || !IsAuthorizedFactoryReferenceType(method.ReturnType))
         {
             throw new MethodAccessException($"The factory method '{owner}.{methodName}' is outside the supported authorized factory signature.");
         }
@@ -146,17 +140,67 @@ public partial class XamlObjectWriter
 
     /// <summary>Checks the supported method shape and declaring-type visibility.</summary>
     /// <param name="method">The selected factory method.</param>
+    /// <param name="argumentCount">The original invocation argument count.</param>
     /// <returns>Whether the method can use the bounded factory invocation path.</returns>
-    private static bool IsAuthorizedFactoryMethodSignature(MethodInfo method) =>
-        method.GetParameters().Length == 0 && !method.ContainsGenericParameters && !method.IsSpecialName &&
-        (method.CallingConvention & CallingConventions.VarArgs) == 0 && method.DeclaringType?.IsVisible == true;
+    private static bool IsAuthorizedFactoryMethodSignature(MethodInfo method, int argumentCount)
+    {
+        if (method.IsGenericMethod || method.ContainsGenericParameters || method.IsSpecialName ||
+            (method.CallingConvention & CallingConventions.VarArgs) != 0 || method.DeclaringType?.IsVisible != true)
+        {
+            return false;
+        }
 
-    /// <summary>Checks that a factory returns an ordinary visible reference type.</summary>
-    /// <param name="returnType">The selected factory's return type.</param>
-    /// <returns>Whether the return type supports direct delegate invocation.</returns>
-    private static bool IsAuthorizedFactoryReturnType(Type returnType) =>
-        returnType.IsVisible && !returnType.IsValueType && !returnType.IsByRef && !returnType.IsPointer &&
-        !returnType.IsFunctionPointer && !returnType.ContainsGenericParameters;
+        var parameters = method.GetParameters();
+        if (parameters.Length != argumentCount)
+        {
+            return false;
+        }
+
+        foreach (var parameter in parameters)
+        {
+            if (!IsAuthorizedFactoryParameter(parameter))
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /// <summary>Checks that one factory parameter is required and uses an ordinary reference type.</summary>
+    /// <param name="parameter">The selected factory parameter.</param>
+    /// <returns>Whether the parameter supports bounded factory invocation.</returns>
+    private static bool IsAuthorizedFactoryParameter(ParameterInfo parameter) =>
+        !parameter.IsOptional && !parameter.IsDefined(typeof(ParamArrayAttribute), false) &&
+        IsAuthorizedFactoryReferenceType(parameter.ParameterType);
+
+    /// <summary>Checks that a factory signature uses an ordinary visible reference type.</summary>
+    /// <param name="type">The selected factory's return or parameter type.</param>
+    /// <returns>Whether the type supports bounded factory invocation.</returns>
+    private static bool IsAuthorizedFactoryReferenceType(Type type) =>
+        type.IsVisible && !type.IsValueType && !type.IsByRef && !type.IsPointer &&
+        !type.IsFunctionPointer && !type.ContainsGenericParameters;
+
+    /// <summary>Invokes an authorized factory after checking the original reference arguments.</summary>
+    /// <param name="method">The selected and authorized factory method.</param>
+    /// <param name="arguments">The original invocation arguments.</param>
+    /// <returns>The factory result without an invocation exception wrapper.</returns>
+    private static object InvokeAuthorizedFactoryMethod(MethodInfo method, object[] arguments)
+    {
+        var parameters = method.GetParameters();
+        for (var index = 0; index < parameters.Length; index++)
+        {
+            // WPF's elevated invoker casts the original arguments without binder conversions.
+            if (arguments[index] is { } argument && !parameters[index].ParameterType.IsInstanceOfType(argument))
+            {
+                throw new InvalidCastException();
+            }
+        }
+
+        return parameters.Length == 0
+            ? method.CreateDelegate<Func<object>>()()
+            : method.Invoke(null, BindingFlags.DoNotWrapExceptions, null, arguments, null);
+    }
 
     /// <summary>Checks public visibility or the exact configured nonpublic access grant.</summary>
     /// <param name="method">The selected factory method.</param>
@@ -328,7 +372,7 @@ public partial class XamlObjectWriter
         object instance;
         try
         {
-            var method = GetPublicFactoryMethod(factory.Owner.UnderlyingType, factory.Method, arguments);
+            var method = GetFactoryMethod(factory.Owner.UnderlyingType, factory.Method, arguments, BindingFlags.Public | BindingFlags.Static);
             instance = method.Invoke(null, arguments);
         }
         catch (Exception error) when (_settings.AccessLevel is not null &&
@@ -339,8 +383,8 @@ public partial class XamlObjectWriter
             var privateAccessType = GetFactoryPrivateAccessType(accessAssembly);
             try
             {
-                var method = GetAuthorizedZeroArgumentFactoryMethod(factory.Owner.UnderlyingType, factory.Method, arguments, accessAssembly, privateAccessType);
-                instance = method.CreateDelegate<Func<object>>()();
+                var method = GetAuthorizedFactoryMethod(factory.Owner.UnderlyingType, factory.Method, arguments, accessAssembly, privateAccessType);
+                instance = InvokeAuthorizedFactoryMethod(method, arguments);
             }
             catch (Exception fallbackError) when (!IsCriticalUriContextError(fallbackError))
             {
