@@ -13,6 +13,29 @@ namespace System.Xaml;
 /// <summary>Constructs instances and coordinates their initialization callbacks.</summary>
 public partial class XamlObjectWriter
 {
+    /// <summary>Exact fixed value types whose original boxes can use native unboxing before factory invocation.</summary>
+    private static readonly Dictionary<Type, Action<object>> FactoryValueArgumentValidators = new()
+    {
+        [typeof(bool)] = static argument => _ = (bool)argument,
+        [typeof(byte)] = static argument => _ = (byte)argument,
+        [typeof(sbyte)] = static argument => _ = (sbyte)argument,
+        [typeof(short)] = static argument => _ = (short)argument,
+        [typeof(ushort)] = static argument => _ = (ushort)argument,
+        [typeof(int)] = static argument => _ = (int)argument,
+        [typeof(uint)] = static argument => _ = (uint)argument,
+        [typeof(long)] = static argument => _ = (long)argument,
+        [typeof(ulong)] = static argument => _ = (ulong)argument,
+        [typeof(char)] = static argument => _ = (char)argument,
+        [typeof(float)] = static argument => _ = (float)argument,
+        [typeof(double)] = static argument => _ = (double)argument,
+        [typeof(IntPtr)] = static argument => _ = (IntPtr)argument,
+        [typeof(UIntPtr)] = static argument => _ = (UIntPtr)argument,
+        [typeof(decimal)] = static argument => _ = (decimal)argument,
+        [typeof(DateTime)] = static argument => _ = (DateTime)argument,
+        [typeof(TimeSpan)] = static argument => _ = (TimeSpan)argument,
+        [typeof(Guid)] = static argument => _ = (Guid)argument,
+    };
+
     /// <summary>The lazily loaded assembly permitted to access qualified factory owners.</summary>
     private Assembly _factoryAccessAssembly;
 
@@ -173,7 +196,7 @@ public partial class XamlObjectWriter
     private static bool IsAuthorizedFactoryParameter(ParameterInfo parameter) =>
         !parameter.IsOptional && !parameter.IsDefined(typeof(ParamArrayAttribute), false) &&
         (IsAuthorizedFactoryReferenceType(parameter.ParameterType) ||
-            parameter.ParameterType == typeof(int) || parameter.ParameterType == typeof(bool));
+            FactoryValueArgumentValidators.ContainsKey(parameter.ParameterType));
 
     /// <summary>Checks that a factory signature uses an ordinary visible reference type.</summary>
     /// <param name="type">The selected factory's return or parameter type.</param>
@@ -194,13 +217,9 @@ public partial class XamlObjectWriter
             // WPF's elevated invoker casts or unboxes the original arguments without binder conversions.
             var argument = arguments[index];
             var parameterType = parameters[index].ParameterType;
-            if (parameterType == typeof(int))
+            if (FactoryValueArgumentValidators.TryGetValue(parameterType, out var validateValueArgument))
             {
-                _ = (int)argument;
-            }
-            else if (parameterType == typeof(bool))
-            {
-                _ = (bool)argument;
+                validateValueArgument(argument);
             }
             else if (argument is not null && !parameterType.IsInstanceOfType(argument))
             {
