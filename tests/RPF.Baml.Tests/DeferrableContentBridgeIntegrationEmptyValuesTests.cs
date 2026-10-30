@@ -16,7 +16,7 @@ namespace RPF.Baml.Tests;
 /// <remarks>
 /// The original three-key dictionary is unchanged WPF SDK output compiled on Fedora.
 /// All empty-resource variants are explicit protocol mutations; expectations follow pinned WPF source.
-/// Nonterminal repeated offsets remain outside the current RPF cohort and are not claimed invalid in WPF.
+/// Nonterminal aliases have separate coverage; decreasing offsets remain outside the bounded RPF cohort.
 /// </remarks>
 [NotInParallel]
 public sealed class DeferrableContentBridgeIntegrationEmptyValuesTests

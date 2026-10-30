@@ -14,8 +14,8 @@ internal sealed partial class BamlDocumentReader
     /// <param name="keys">The hoisted key table.</param>
     /// <param name="length">The length of the serialized value section.</param>
     /// <param name="validateUniqueKeys">Whether legacy parsing validates key uniqueness before consumer insertion.</param>
-    /// <param name="allowTrailingEmptyValues">Whether terminal keys may have no serialized value.</param>
-    private static void ValidateDeferredOffsets(List<DeferredKey> keys, long length, bool validateUniqueKeys = true, bool allowTrailingEmptyValues = false)
+    /// <param name="allowAliasedValues">Whether repeated positions and empty terminal values are allowed.</param>
+    private static void ValidateDeferredOffsets(List<DeferredKey> keys, long length, bool validateUniqueKeys = true, bool allowAliasedValues = false)
     {
         if (keys.Count == 0 && length != 0)
         {
@@ -26,7 +26,7 @@ internal sealed partial class BamlDocumentReader
         HashSet<object> uniqueKeys = [];
         foreach (var key in keys)
         {
-            if (!IsValidDeferredOffset(key.Offset, previous, length, allowTrailingEmptyValues))
+            if (!IsValidDeferredOffset(key.Offset, previous, length, allowAliasedValues))
             {
                 throw new InvalidDataException("BAML deferred value positions must describe ordered, bounded value trees.");
             }
@@ -44,14 +44,14 @@ internal sealed partial class BamlDocumentReader
     /// <param name="offset">The current value position.</param>
     /// <param name="previous">The preceding value position, or -1 for the first key.</param>
     /// <param name="length">The length of the serialized value section.</param>
-    /// <param name="allowTrailingEmptyValues">Whether terminal keys may have no serialized value.</param>
+    /// <param name="allowAliasedValues">Whether repeated positions and empty terminal values are allowed.</param>
     /// <returns>Whether the position is valid for the selected reader path.</returns>
-    private static bool IsValidDeferredOffset(int offset, int previous, long length, bool allowTrailingEmptyValues)
+    private static bool IsValidDeferredOffset(int offset, int previous, long length, bool allowAliasedValues)
     {
-        var isTrailingEmpty = allowTrailingEmptyValues && offset == length;
-        return !((!isTrailingEmpty && (offset <= previous || offset >= length))
-            || (isTrailingEmpty && offset < previous)
-            || (previous == -1 && offset != 0));
+        return offset >= previous
+            && (allowAliasedValues || offset != previous)
+            && (allowAliasedValues ? offset <= length : offset < length)
+            && (previous != -1 || offset == 0);
     }
 
     /// <summary>Copies protocol metadata without sharing mutable reader state between factories.</summary>

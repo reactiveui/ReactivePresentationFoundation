@@ -431,6 +431,10 @@ internal sealed partial class BamlDocumentReader
             }
 
             FinishRecord(end, offset, record);
+            if (scope.IsComplete)
+            {
+                break;
+            }
         }
 
         if (!scope.IsComplete || scope.IsOpen)
@@ -939,15 +943,25 @@ internal sealed partial class BamlDocumentReader
             var parser = _snapshot.CreateFragmentReader(stream);
             var keys = parser.ReadDeferredKeys(stream.Length);
             var valuesStart = stream.Position;
-            ValidateDeferredOffsets(keys, stream.Length - valuesStart, validateUniqueKeys: false, allowTrailingEmptyValues: true);
+            ValidateDeferredOffsets(keys, stream.Length - valuesStart, validateUniqueKeys: false, allowAliasedValues: true);
             List<(object Key, bool Shared, byte[] Bytes)> sections = [];
-            for (var index = 0; index < keys.Count; index++)
+            for (var index = 0; index < keys.Count;)
             {
-                var key = keys[index];
-                var valueEnd = index + 1 < keys.Count ? valuesStart + keys[index + 1].Offset : stream.Length;
-                stream.Position = valuesStart + key.Offset;
+                var offset = keys[index].Offset;
+                var next = index + 1;
+                while (next < keys.Count && keys[next].Offset == offset)
+                {
+                    next++;
+                }
+
+                var valueEnd = next < keys.Count ? valuesStart + keys[next].Offset : stream.Length;
+                stream.Position = valuesStart + offset;
                 var bytes = parser._reader.ReadBytes(checked((int)(valueEnd - stream.Position)));
-                sections.Add((key.Key, key.Shared, bytes));
+                for (; index < next; index++)
+                {
+                    var key = keys[index];
+                    sections.Add((key.Key, key.Shared, bytes));
+                }
             }
 
             return sections;
