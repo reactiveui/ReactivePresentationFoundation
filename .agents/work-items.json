@@ -835,6 +835,14 @@
         "nextActions": "(1) Wire BaseCompatibilityPreferences into Dispatcher.cs: seal on sync-context reads and honor HandleDispatcherRequestProcessingFailure. Dispatcher.cs is out of this claim. (2) Port the static-constructor app-settings load for HandleDispatcherRequestProcessingFailure and the internal MatchPackageSignatureMethodToPackagePartDigestMethod. This needs a System.Configuration.ConfigurationManager PackageReference in src/RPF.WindowsBase/RPF.WindowsBase.csproj (version already pinned in Directory.Packages.props) and a claim covering that csproj; the package-signature work may own the signature property. (3) Port AvTrace (IsEnabled, OnRefresh, ManagedTracing registry switch) so trace sources honor the Presentation tracing flag. (4) Confirm the Linux net10.0 and net11.0 runs centrally.",
         "recordedUtc": "2026-10-30T22:09:47.0044028\u002B00:00",
         "owner": "claude-sonnet-diagcompat2-ceda28edbce546b0a6acd2daaed658b9"
+      },
+      "fe-layout-property-fields-parity": {
+        "commit": "82f44954a09d7a5734db3453334f5d189e73d03a",
+        "summary": "Add ActualWidth, ActualHeight, UseLayoutRounding, LayoutTransform, OverridesDefaultStyle and DefaultStyleKey dependency property identifiers and route existing CLR properties through them.",
+        "tests": "Windows x64 focused FrameworkElementLayoutPropertyParity* 12/12 on net10.0 (Release, after rebase onto 8679f46ad). Full RPF.Presentation.Tests net10.0 before rebase: 11725 total, 28 failed, all within the 60-name baseline; no new failures. Strict build 0 warnings, 0 errors. net11.0 and Linux not run for this commit.",
+        "nextActions": "Run focused tests on net11.0 and Linux net10.0 and net11.0. Add the routed SizeChanged event, ContextMenu and ToolTip open/close events, and the Cursor, ContextMenu and ForceCursor properties (out of this scope) as a follow-up item. Retain the acceptance criteria.",
+        "recordedUtc": "2026-10-30T22:25:48.3000665\u002B00:00",
+        "owner": "claude-sonnet-felayout2-655974028927471da11333e6522a8c91"
       }
     },
     "operations": {
@@ -6416,6 +6424,13 @@
         "command": "release",
         "baseCommit": "dc122ba791f56b5d153c10f98070a7ecbe40eca2",
         "validUntilUtc": "2026-10-31T01:45:41.8157496\u002B00:00"
+      },
+      "c5017093df3e42b185fa7e19e222363a": {
+        "id": "fe-layout-property-fields-parity",
+        "owner": "claude-sonnet-felayout2-655974028927471da11333e6522a8c91",
+        "command": "checkpoint",
+        "baseCommit": "82f44954a09d7a5734db3453334f5d189e73d03a",
+        "validUntilUtc": "2026-10-31T01:46:52.1009000\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -9988,6 +10003,14 @@
           "src/RPF.PresentationFramework/FrameworkElement.LayoutProperties",
           "tests/RPF.Presentation.Tests/FrameworkElementLayoutPropertyParity"
         ]
+      },
+      "lastCheckpoint": {
+        "commit": "82f44954a09d7a5734db3453334f5d189e73d03a",
+        "summary": "Add ActualWidth, ActualHeight, UseLayoutRounding, LayoutTransform, OverridesDefaultStyle and DefaultStyleKey dependency property identifiers and route existing CLR properties through them.",
+        "tests": "Windows x64 focused FrameworkElementLayoutPropertyParity* 12/12 on net10.0 (Release, after rebase onto 8679f46ad). Full RPF.Presentation.Tests net10.0 before rebase: 11725 total, 28 failed, all within the 60-name baseline; no new failures. Strict build 0 warnings, 0 errors. net11.0 and Linux not run for this commit.",
+        "nextActions": "Run focused tests on net11.0 and Linux net10.0 and net11.0. Add the routed SizeChanged event, ContextMenu and ToolTip open/close events, and the Cursor, ContextMenu and ForceCursor properties (out of this scope) as a follow-up item. Retain the acceptance criteria.",
+        "recordedUtc": "2026-10-30T22:25:48.3000665\u002B00:00",
+        "owner": "claude-sonnet-felayout2-655974028927471da11333e6522a8c91"
       }
     },
     {
