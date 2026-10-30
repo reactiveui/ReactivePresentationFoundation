@@ -98,16 +98,6 @@
           "tests/RPF.Baml.Tests/WpfDeferredLoaderLineInfo"
         ],
         "tokenHash": "8355F0ED7C77EE88ECB70B8037E102E1C560E7721E5E93B94089A0A016310DC6"
-      },
-      "builtin-validation-rule-metadata-parity": {
-        "owner": "claude-haiku-rpf-b795d3302318413db73fd4147ab35d56",
-        "expiresUtc": "2026-10-30T21:17:13.2370724\u002B00:00",
-        "scopes": [
-          "src/RPF.PresentationFramework/Controls/ExceptionValidationRule.cs",
-          "src/RPF.PresentationFramework/Controls/NotifyDataErrorValidationRule.cs",
-          "tests/RPF.Presentation.Tests/BuiltinValidationRuleMetadataParity"
-        ],
-        "tokenHash": "4D52B6FBA5DF37B0D86BA2A6B8B1B8AD77893503425A26676E58A36847677FE1"
       }
     },
     "completed": {
@@ -410,6 +400,13 @@
         "summary": "Match WPF XML namespace collection Clear fixed-size snapshot, enumeration ordering, removal and failure behavior.",
         "tests": "Windows x64 XmlNamespaceMappingCollectionClear* 4/4 on net10.0 and net11.0 (Release); strict Release net10.0 build of tests/RPF.Presentation.Tests: 0 warnings, 0 errors. Linux Fedora 45 (WSL) net10.0 at e5f2598df: XmlNamespaceMapping* 11/11 including the Clear tests. Native WPF and Native AOT not run.",
         "completedUtc": "2026-10-30T17:16:40.8661992\u002B00:00",
+        "owner": "claude-haiku-rpf-b795d3302318413db73fd4147ab35d56"
+      },
+      "builtin-validation-rule-metadata-parity": {
+        "commit": "af38997a5472404536d1a8ed96f03aca94eed0f1",
+        "summary": "Match WPF nullable-oblivious ExceptionValidationRule and NotifyDataErrorValidationRule Validate overrides while retaining default rule behavior.",
+        "tests": "Windows x64 BuiltinValidationRule* 4/4 on net10.0 and net11.0 (Release); strict Release net10.0 build of tests/RPF.Presentation.Tests: 0 warnings, 0 errors. Linux Fedora 45 (WSL) net10.0 at e5f2598df: BuiltinValidationRule* 4/4. Public signatures of both rule types compared with WPF 10.0.13 reference by metadata dump: identical. Native WPF and Native AOT not run.",
+        "completedUtc": "2026-10-30T17:18:14.1210191\u002B00:00",
         "owner": "claude-haiku-rpf-b795d3302318413db73fd4147ab35d56"
       }
     },
@@ -6139,6 +6136,13 @@
         "command": "claim",
         "baseCommit": "ea78908702193430df4ed3f8d4052561c1f3397c",
         "validUntilUtc": "2026-10-30T21:17:13.2370724\u002B00:00"
+      },
+      "85a77fb31d944b59add81f1ad9b8e93a": {
+        "id": "builtin-validation-rule-metadata-parity",
+        "owner": "claude-haiku-rpf-b795d3302318413db73fd4147ab35d56",
+        "command": "complete",
+        "baseCommit": "b5a66d0ceb462435d7a325f350754a9a3bb937d4",
+        "validUntilUtc": "2026-10-30T21:17:13.2370724\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -6578,7 +6582,7 @@
     {
       "id": "builtin-validation-rule-metadata-parity",
       "priority": 2,
-      "status": "in-progress",
+      "status": "complete",
       "title": "Match WPF built-in validation rule metadata",
       "source": "WPF ExceptionValidationRule and NotifyDataErrorValidationRule expose nullable-oblivious Validate signatures without nullable attributes; RPF emits nullable metadata on both override types.",
       "dependsOn": [],
@@ -6592,15 +6596,7 @@
         "Add C# metadata and behavior tests and run relevant Linux tests against the WPF reference metadata."
       ],
       "nextActions": "Claim before edits; compare PE type, method, return and parameter nullable attributes and rule defaults with WPF.",
-      "claim": {
-        "owner": "claude-haiku-rpf-b795d3302318413db73fd4147ab35d56",
-        "expiresUtc": "2026-10-30T21:17:13.2370724\u002B00:00",
-        "scopes": [
-          "src/RPF.PresentationFramework/Controls/ExceptionValidationRule.cs",
-          "src/RPF.PresentationFramework/Controls/NotifyDataErrorValidationRule.cs",
-          "tests/RPF.Presentation.Tests/BuiltinValidationRuleMetadataParity"
-        ]
-      },
+      "claim": null,
       "lastCheckpoint": {
         "commit": "af38997a5472404536d1a8ed96f03aca94eed0f1",
         "summary": "Match WPF nullable-oblivious ExceptionValidationRule and NotifyDataErrorValidationRule Validate overrides while retaining rule defaults.",
@@ -6608,6 +6604,13 @@
         "nextActions": "Run full Linux Presentation.Tests build and relevant validation suite when capacity is available; execute native WPF comparison before closing validation.",
         "recordedUtc": "2026-10-29T15:19:25.2605524\u002B00:00",
         "owner": "codex-linux-rulemetadata-20261029"
+      },
+      "completion": {
+        "commit": "af38997a5472404536d1a8ed96f03aca94eed0f1",
+        "summary": "Match WPF nullable-oblivious ExceptionValidationRule and NotifyDataErrorValidationRule Validate overrides while retaining default rule behavior.",
+        "tests": "Windows x64 BuiltinValidationRule* 4/4 on net10.0 and net11.0 (Release); strict Release net10.0 build of tests/RPF.Presentation.Tests: 0 warnings, 0 errors. Linux Fedora 45 (WSL) net10.0 at e5f2598df: BuiltinValidationRule* 4/4. Public signatures of both rule types compared with WPF 10.0.13 reference by metadata dump: identical. Native WPF and Native AOT not run.",
+        "completedUtc": "2026-10-30T17:18:14.1210191\u002B00:00",
+        "owner": "claude-haiku-rpf-b795d3302318413db73fd4147ab35d56"
       }
     },
     {
