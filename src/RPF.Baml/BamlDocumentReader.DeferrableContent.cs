@@ -107,6 +107,28 @@ internal sealed partial class BamlDocumentReader
         return true;
     }
 
+    /// <summary>Checks the bounded explicit destination for a compiled null extension.</summary>
+    /// <param name="scope">The current compiled node scope.</param>
+    /// <returns>Whether the destination is an ordinary writable scalar property.</returns>
+    private static bool IsSupportedCompiledNullProperty(CompiledNodeScope scope) =>
+        scope.Current is
+        {
+            IsListProperty: false,
+            HasChild: false,
+            Member: { IsReadOnly: false, IsAttachable: false, IsDirective: false, IsEvent: false },
+        };
+
+    /// <summary>Checks the supported compiled object and null-extension destination.</summary>
+    /// <param name="scope">The current compiled node scope.</param>
+    /// <param name="type">The resolved object type, if available.</param>
+    /// <param name="retrieved">Whether the node retrieves an existing value.</param>
+    /// <param name="isNullExtension">Whether the serialized type is the known null extension.</param>
+    /// <returns>Whether this object can be translated.</returns>
+    private static bool CanStartCompiledElement(CompiledNodeScope scope, Type? type, bool retrieved, bool isNullExtension) =>
+        type is not null &&
+        (!isNullExtension || (!retrieved && IsSupportedCompiledNullProperty(scope))) &&
+        CanStartCompiledObject(scope, type, retrieved);
+
     /// <summary>Checks the metadata-only destination for an explicit object node.</summary>
     /// <param name="scope">The independent node translation state.</param>
     /// <param name="type">The exact serialized object type.</param>
@@ -539,7 +561,9 @@ internal sealed partial class BamlDocumentReader
     /// <returns>Whether the object has supported flags and an explicit destination.</returns>
     private bool ReadCompiledStart(CompiledNodeScope scope)
     {
-        var type = ResolveAvailableCompiledType(_reader.ReadInt16());
+        const short nullExtensionTypeId = -422;
+        var typeId = _reader.ReadInt16();
+        var type = typeId == nullExtensionTypeId ? typeof(NullExtension) : ResolveAvailableCompiledType(typeId);
         var flags = _reader.ReadByte();
         if (flags > ValidElementFlags)
         {
@@ -550,7 +574,7 @@ internal sealed partial class BamlDocumentReader
         // Keep the serialized type for subsequent owner-qualified property records; the
         // writer alone invokes the getter when this retained fragment is inflated.
         var retrieved = (flags & RetrievedObjectFlag) != 0;
-        if (type is null || !CanStartCompiledObject(scope, type, retrieved))
+        if (!CanStartCompiledElement(scope, type, retrieved, typeId == nullExtensionTypeId))
         {
             return false;
         }
