@@ -836,6 +836,14 @@
         "nextActions": "Coordinator: run ComponentDispatcherParity focused tests on Linux net10.0 and net11.0 at cc554de6e, then complete wb-component-dispatcher-parity. No further WindowsBase API work remains for this item.",
         "recordedUtc": "2026-10-30T22:06:22.7650660\u002B00:00",
         "owner": "claude-sonnet-compdisp2-cca188b43e8742f190dbc8ee26f9ecf6"
+      },
+      "wb-diagnostics-compat-parity": {
+        "commit": "4bb862153aaa471c338c9ec8f074b22bdc61e223",
+        "summary": "Implemented System.Diagnostics.PresentationTraceSources and System.Windows.BaseCompatibilityPreferences in WindowsBase. TraceLevel attached property with a per-element ConditionalWeakTable store; 11 named trace sources created on first use with a debugger-aware level; Refresh with an internal TraceRefresh event; sync-context preferences sealed on framework reads with the exact WPF InvalidOperationException text; HandleDispatcherRequestProcessingFailure property and Options enum. Public metadata matches the WPF 10.0.13 reference: ApiInventory 49 of 49 lines identical for the three types, and ApiDiff attribute dumps identical.",
+        "tests": "Release build of RPF.WindowsBase.Tests on net10.0 and net11.0: 0 warnings, 0 errors. Focused DiagnosticsCompatibilityParityTests 13 of 13 passed on net10.0 and 13 of 13 on net11.0 (Windows). Full RPF.WindowsBase.Tests on the pushed tree: net10.0 1531 total, 0 failed; net11.0 1531 total, 0 failed. Linux was not run by this agent; the coordinator verifies Linux centrally.",
+        "nextActions": "(1) Wire BaseCompatibilityPreferences into Dispatcher.cs: seal on sync-context reads and honor HandleDispatcherRequestProcessingFailure. Dispatcher.cs is out of this claim. (2) Port the static-constructor app-settings load for HandleDispatcherRequestProcessingFailure and the internal MatchPackageSignatureMethodToPackagePartDigestMethod. This needs a System.Configuration.ConfigurationManager PackageReference in src/RPF.WindowsBase/RPF.WindowsBase.csproj (version already pinned in Directory.Packages.props) and a claim covering that csproj; the package-signature work may own the signature property. (3) Port AvTrace (IsEnabled, OnRefresh, ManagedTracing registry switch) so trace sources honor the Presentation tracing flag. (4) Confirm the Linux net10.0 and net11.0 runs centrally.",
+        "recordedUtc": "2026-10-30T22:09:47.0044028\u002B00:00",
+        "owner": "claude-sonnet-diagcompat2-ceda28edbce546b0a6acd2daaed658b9"
       }
     },
     "operations": {
@@ -6403,6 +6411,13 @@
         "command": "release",
         "baseCommit": "4463bc13e9f414a3d06cce6f81afc6ed7002a807",
         "validUntilUtc": "2026-10-31T01:45:31.6954353\u002B00:00"
+      },
+      "111d02b6c0b74587a49dc08fd031c954": {
+        "id": "wb-diagnostics-compat-parity",
+        "owner": "claude-sonnet-diagcompat2-ceda28edbce546b0a6acd2daaed658b9",
+        "command": "checkpoint",
+        "baseCommit": "4bb862153aaa471c338c9ec8f074b22bdc61e223",
+        "validUntilUtc": "2026-10-31T01:45:41.8157496\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -9948,6 +9963,14 @@
           "src/RPF.WindowsBase/BaseCompatibilityPreferences",
           "tests/RPF.WindowsBase.Tests/DiagnosticsCompatibilityParity"
         ]
+      },
+      "lastCheckpoint": {
+        "commit": "4bb862153aaa471c338c9ec8f074b22bdc61e223",
+        "summary": "Implemented System.Diagnostics.PresentationTraceSources and System.Windows.BaseCompatibilityPreferences in WindowsBase. TraceLevel attached property with a per-element ConditionalWeakTable store; 11 named trace sources created on first use with a debugger-aware level; Refresh with an internal TraceRefresh event; sync-context preferences sealed on framework reads with the exact WPF InvalidOperationException text; HandleDispatcherRequestProcessingFailure property and Options enum. Public metadata matches the WPF 10.0.13 reference: ApiInventory 49 of 49 lines identical for the three types, and ApiDiff attribute dumps identical.",
+        "tests": "Release build of RPF.WindowsBase.Tests on net10.0 and net11.0: 0 warnings, 0 errors. Focused DiagnosticsCompatibilityParityTests 13 of 13 passed on net10.0 and 13 of 13 on net11.0 (Windows). Full RPF.WindowsBase.Tests on the pushed tree: net10.0 1531 total, 0 failed; net11.0 1531 total, 0 failed. Linux was not run by this agent; the coordinator verifies Linux centrally.",
+        "nextActions": "(1) Wire BaseCompatibilityPreferences into Dispatcher.cs: seal on sync-context reads and honor HandleDispatcherRequestProcessingFailure. Dispatcher.cs is out of this claim. (2) Port the static-constructor app-settings load for HandleDispatcherRequestProcessingFailure and the internal MatchPackageSignatureMethodToPackagePartDigestMethod. This needs a System.Configuration.ConfigurationManager PackageReference in src/RPF.WindowsBase/RPF.WindowsBase.csproj (version already pinned in Directory.Packages.props) and a claim covering that csproj; the package-signature work may own the signature property. (3) Port AvTrace (IsEnabled, OnRefresh, ManagedTracing registry switch) so trace sources honor the Presentation tracing flag. (4) Confirm the Linux net10.0 and net11.0 runs centrally.",
+        "recordedUtc": "2026-10-30T22:09:47.0044028\u002B00:00",
+        "owner": "claude-sonnet-diagcompat2-ceda28edbce546b0a6acd2daaed658b9"
       }
     },
     {
