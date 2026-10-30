@@ -26,6 +26,7 @@
     "group-description-empty-sort-parity",
     "xml-namespace-mapping-clear-parity",
     "relative-source-initialization-parity",
+    "deferred-resource-dictionary-parity",
     "deferrable-content-bridge",
     "xaml-construction-reentrancy-parity",
     "xaml-writer-root-context",
@@ -40,6 +41,7 @@
     "xaml-supplied-base-uri-tests",
     "contentelement-enabled-core-phase",
     "enabled-parent-descendant-propagation",
+    "deferrable-content-dictionary-integration",
     "xaml-getobject-declared-type",
     "xaml-getobject-failed-completion",
     "textblock-content-host-parity",
@@ -96,19 +98,6 @@
           "tests/RPF.Presentation.Tests/TextBlockInlineFormattingEmptyRunParityTests"
         ],
         "tokenHash": "0B64A38710F3D9F220FDF304097D81A623D032CD9FDD8ED8A339D1BCA78495E1"
-      },
-      "deferrable-content-dictionary-integration": {
-        "owner": "codex-deferred-integration-2431439c4fa043b8a57d1c46f7c68ab4",
-        "expiresUtc": "2026-10-30T13:55:40.7847744\u002B00:00",
-        "scopes": [
-          "src/RPF.PresentationFramework/ResourceDictionary.DeferrableContent.cs",
-          "src/RPF.PresentationFramework/AssemblyInfo.DeferrableContent.cs",
-          "src/RPF.Baml/BamlDocumentReader.Deferred.cs",
-          "src/RPF.Baml/BamlDocumentReader.DeferrableContent.cs",
-          "src/RPF.Baml/BamlDocumentReader.cs",
-          "tests/RPF.Baml.Tests/DeferrableContentBridgeIntegration"
-        ],
-        "tokenHash": "DDD8A12AE7E59D893B9592B14055D6F8BA2791EA93B03E7CAC704E9461BAA7B4"
       }
     },
     "completed": {
@@ -5958,6 +5947,13 @@
         "command": "checkpoint",
         "baseCommit": "860c3d86787de0909d3c033255713edc37125dfa",
         "validUntilUtc": "2026-10-30T13:55:40.7847744\u002B00:00"
+      },
+      "79bb85f072e4434d8c2039c684885b33": {
+        "id": "deferrable-content-dictionary-integration",
+        "owner": "codex-deferred-integration-2431439c4fa043b8a57d1c46f7c68ab4",
+        "command": "release",
+        "baseCommit": "332b1922a011bd75d0f3884f158e076088566cbd",
+        "validUntilUtc": "2026-10-30T13:55:40.7847744\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -9231,7 +9227,7 @@
     {
       "id": "deferrable-content-dictionary-integration",
       "priority": 2,
-      "status": "in-progress",
+      "status": "ready",
       "title": "Connect deferrable content to the resource dictionary",
       "source": "The WPF DeferrableContent converter must feed a real bounded BAML reader and ResourceDictionary.DeferrableContent consumer, preserving lazy key and value materialization.",
       "dependsOn": [],
@@ -9248,18 +9244,7 @@
         "Verify compiled-resource fixtures, source and duplicate behavior, metadata and value laziness, root and writer context, and stream lifetime on Fedora with C# TUnit tests."
       ],
       "nextActions": "Claim before edits; coordinate with deferrable-content-bridge and deferred-resource-dictionary-parity; do not introduce a nonfunctional placeholder.",
-      "claim": {
-        "owner": "codex-deferred-integration-2431439c4fa043b8a57d1c46f7c68ab4",
-        "expiresUtc": "2026-10-30T13:55:40.7847744\u002B00:00",
-        "scopes": [
-          "src/RPF.PresentationFramework/ResourceDictionary.DeferrableContent.cs",
-          "src/RPF.PresentationFramework/AssemblyInfo.DeferrableContent.cs",
-          "src/RPF.Baml/BamlDocumentReader.Deferred.cs",
-          "src/RPF.Baml/BamlDocumentReader.DeferrableContent.cs",
-          "src/RPF.Baml/BamlDocumentReader.cs",
-          "tests/RPF.Baml.Tests/DeferrableContentBridgeIntegration"
-        ]
-      },
+      "claim": null,
       "lastCheckpoint": {
         "commit": "860c3d86787de0909d3c033255713edc37125dfa",
         "summary": "Expanded retained deferred BAML readers and dictionary integration across line state, collection framing and writer policy, empty and overlapping value positions, SDK static and component keys, null extension values, custom converter IDs, UID directives, and serialized collection-item content properties. Preserved lazy evaluation and source-derived guard and callback ordering. Published each tested implementation as a signed commit on main.",
