@@ -561,7 +561,7 @@ public partial class XamlObjectWriter
                 }
 
                 PrepareFinalFixup(fixup);
-                _ = ResolveAndAssignFixup(fixup, true, false);
+                _ = ResolveAndAssignFixup(fixup, true, true);
             }
 
             DrainDeferredMarkupEvaluations();
@@ -617,7 +617,7 @@ public partial class XamlObjectWriter
     /// <summary>Drains simple references before reporting unresolved names at graph completion.</summary>
     private void CompleteDirectFixups()
     {
-        List<string> unresolved = new();
+        List<NameFixup> unresolved = new();
         foreach (var fixup in _fixups.ToArray())
         {
             if (!fixup.Direct || !_fixups.Contains(fixup))
@@ -630,7 +630,7 @@ public partial class XamlObjectWriter
             var value = ResolveAndAssignFixup(fixup, unresolved.Count == 0, true);
             if (value is null)
             {
-                unresolved.AddRange(fixup.Names);
+                unresolved.Add(fixup);
             }
         }
 
@@ -639,7 +639,24 @@ public partial class XamlObjectWriter
             return;
         }
 
-        throw WriterError($"Unresolved reference '{string.Join(", ", unresolved)}'.");
+        List<string> messages = [];
+        foreach (var fixup in unresolved)
+        {
+            var message = $"Unresolved reference '{fixup.Names[0]}'.";
+            if (fixup.LineNumber != 0)
+            {
+                if (fixup.LinePosition != 0)
+                {
+                    message += string.Create(System.Globalization.CultureInfo.CurrentCulture, $"'' Line number '{fixup.LineNumber}' and line position '{fixup.LinePosition}'.");
+                }
+
+                message += string.Create(System.Globalization.CultureInfo.CurrentCulture, $"'' Line number '{fixup.LineNumber}'.");
+            }
+
+            messages.Add(message);
+        }
+
+        throw new XamlObjectWriterException(string.Join(Environment.NewLine, messages));
     }
 
     /// <summary>Keeps a consumed token's target incomplete until its resolution callbacks return.</summary>
