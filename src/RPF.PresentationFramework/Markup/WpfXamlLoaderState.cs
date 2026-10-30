@@ -34,8 +34,11 @@ internal sealed partial class WpfXamlLoaderState
     /// <summary>The style connector supplied by an existing root object.</summary>
     private readonly IStyleConnector _styleConnector;
 
+    /// <summary>Whether line information capability has been checked.</summary>
+    private bool _lineInfoInitialized;
+
     /// <summary>Whether line information should be forwarded.</summary>
-    private readonly bool _shouldPassLineInfo;
+    private bool _shouldPassLineInfo;
 
     /// <summary>The next persistence identifier to assign.</summary>
     private int _persistId = 1;
@@ -65,7 +68,6 @@ internal sealed partial class WpfXamlLoaderState
             AfterBeginInitHandler = OnAfterBeginInit
         };
         Writer = new(reader.SchemaContext, settings);
-        _shouldPassLineInfo = LineInfo is { HasLineInfo: true } && Writer.ShouldProvideLineInfo;
     }
 
     /// <summary>Initializes a new instance of the <see cref="WpfXamlLoaderState"/> class for a deferred load.</summary>
@@ -95,7 +97,6 @@ internal sealed partial class WpfXamlLoaderState
         settings.XamlSetValueHandler = null;
         settings.AfterBeginInitHandler = OnAfterBeginInit;
         Writer = writerFactory.GetXamlObjectWriter(settings);
-        _shouldPassLineInfo = LineInfo is { HasLineInfo: true } && Writer.ShouldProvideLineInfo;
     }
 
     /// <summary>Gets the reader associated with this load session.</summary>
@@ -117,14 +118,21 @@ internal sealed partial class WpfXamlLoaderState
     /// <returns>True when a node was read; otherwise false at end of input.</returns>
     internal bool ReadAndTransformOneNode()
     {
+        if (!_lineInfoInitialized)
+        {
+            _shouldPassLineInfo = LineInfo is { HasLineInfo: true } && Writer is not null &&
+                ((IXamlLineInfoConsumer)Writer).ShouldProvideLineInfo;
+            _lineInfoInitialized = true;
+        }
+
         if (!Reader.Read())
         {
             return false;
         }
 
-        if (_shouldPassLineInfo && LineInfo.LineNumber != 0)
+        if (_shouldPassLineInfo && LineInfo.LineNumber != 0 && Writer is IXamlLineInfoConsumer consumer)
         {
-            Writer.SetLineInfo(LineInfo.LineNumber, LineInfo.LinePosition);
+            consumer.SetLineInfo(LineInfo.LineNumber, LineInfo.LinePosition);
         }
 
         TransformCurrentNode();
