@@ -46,7 +46,6 @@ public static class ComponentDispatcher
 
 #nullable disable annotations
     /// <summary>Occurs when this thread is idle.</summary>
-    [SuppressMessage("StyleSharp", "SST2304", Justification = "The WPF contract requires the ThreadMessageEventHandler-typed ComponentDispatcher events.")]
     public static event EventHandler ThreadIdle
     {
         add => _threadIdle += value;
