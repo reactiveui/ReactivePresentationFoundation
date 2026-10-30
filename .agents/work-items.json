@@ -8861,7 +8861,8 @@
       "source": "Native deferred object writers use a real WpfXamlLoader initialization callback for persistence IDs, namespace metadata and frame state. Coordinate with deferred-resource and DeferrableContent bridge owners.",
       "dependsOn": [],
       "scopes": [
-        "src/RPF.PresentationFramework/Markup/WpfXamlLoaderState.cs"
+        "src/RPF.PresentationFramework/Markup/WpfXamlLoaderState.cs",
+        "tests/RPF.Baml.Tests/WpfDeferredLoaderLineInfo"
       ],
       "acceptanceCriteria": [
         "Reuse the real WPF loader initialization and node-transform state with captured deferred writers and settings, preserving ordinary XAML loading behavior.",
