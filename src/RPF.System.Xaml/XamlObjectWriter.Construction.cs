@@ -193,10 +193,18 @@ public partial class XamlObjectWriter
     /// <summary>Checks that one factory parameter is required and uses a supported reference or value type.</summary>
     /// <param name="parameter">The selected factory parameter.</param>
     /// <returns>Whether the parameter supports bounded factory invocation.</returns>
-    private static bool IsAuthorizedFactoryParameter(ParameterInfo parameter) =>
-        !parameter.IsOptional && !parameter.IsDefined(typeof(ParamArrayAttribute), false) &&
-        (IsAuthorizedFactoryReferenceType(parameter.ParameterType) ||
-            FactoryValueArgumentValidators.ContainsKey(parameter.ParameterType));
+    private static bool IsAuthorizedFactoryParameter(ParameterInfo parameter)
+    {
+        var parameterType = parameter.ParameterType;
+        if (parameterType.IsByRef)
+        {
+            parameterType = parameterType.GetElementType();
+        }
+
+        return !parameter.IsOptional && !parameter.IsDefined(typeof(ParamArrayAttribute), false) &&
+            (IsAuthorizedFactoryReferenceType(parameterType) ||
+                FactoryValueArgumentValidators.ContainsKey(parameterType));
+    }
 
     /// <summary>Checks that a factory signature uses an ordinary visible reference type.</summary>
     /// <param name="type">The selected factory's return or parameter type.</param>
@@ -212,11 +220,18 @@ public partial class XamlObjectWriter
     private static object InvokeAuthorizedFactoryMethod(MethodInfo method, object[] arguments)
     {
         var parameters = method.GetParameters();
+        var hasByRefParameters = false;
         for (var index = 0; index < parameters.Length; index++)
         {
             // WPF's elevated invoker casts or unboxes the original arguments without binder conversions.
             var argument = arguments[index];
             var parameterType = parameters[index].ParameterType;
+            if (parameterType.IsByRef)
+            {
+                hasByRefParameters = true;
+                parameterType = parameterType.GetElementType();
+            }
+
             if (FactoryValueArgumentValidators.TryGetValue(parameterType, out var validateValueArgument))
             {
                 validateValueArgument(argument);
@@ -225,6 +240,24 @@ public partial class XamlObjectWriter
             {
                 throw new InvalidCastException();
             }
+        }
+
+        if (hasByRefParameters)
+        {
+            // A true object array avoids retaining a covariant argument array's element restrictions.
+            // MethodInvoker isolates byref value boxes; copy back only after the factory returns.
+            var invocationArguments = new object[arguments.Length];
+            Array.Copy(arguments, invocationArguments, arguments.Length);
+            var result = MethodInvoker.Create(method).Invoke(null, invocationArguments.AsSpan());
+            for (var index = 0; index < parameters.Length; index++)
+            {
+                if (parameters[index].ParameterType.IsByRef)
+                {
+                    arguments[index] = invocationArguments[index];
+                }
+            }
+
+            return result;
         }
 
         return parameters.Length == 0
