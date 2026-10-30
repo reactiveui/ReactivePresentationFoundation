@@ -1,0 +1,263 @@
+// Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
+// Chris Pulman and contributors licenses this file to you under the MIT license.
+// See the LICENSE file in the project root for full license information.
+using System.Security.RightsManagement;
+
+namespace RPF.WindowsBase.Tests;
+
+/// <summary>Checks the argument validation that precedes Windows Rights Management service calls, and the explicit unsupported paths that follow it.</summary>
+public sealed class RightsManagementParityUnsupportedTests
+{
+    /// <summary>The fragment that every unsupported-operation message contains.</summary>
+    private const string ServiceMessageFragment = "requires the Windows Rights Management service";
+
+    /// <summary>The application manifest passed to the secure environment factories.</summary>
+    private const string Manifest = "manifest";
+
+    /// <summary>An activation mode value that WPF does not define.</summary>
+    private const UserActivationMode UnknownActivationMode = (UserActivationMode)7;
+
+    /// <summary>The text of the WPF message for a user that is neither Windows nor Passport authenticated.</summary>
+    private const string PassportOrWindowsMessage = "User must be either Windows or Passport authenticated.";
+
+    /// <summary>Parsing a publish license needs the service, after a null check.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task PublishLicenseConstructorValidatesThenReportsUnsupported()
+    {
+        await Assert.That(static () => _ = new PublishLicense(null)).Throws<ArgumentNullException>();
+
+        var exception = RightsManagementParityHelpers.CaptureException<PlatformNotSupportedException>(static () => _ = new PublishLicense("<publishLicense/>"));
+        await Assert.That(exception.Message).Contains("PublishLicense(string)");
+        await Assert.That(exception.Message).Contains(ServiceMessageFragment);
+    }
+
+    /// <summary>Parsing a use license needs the service, after a null check.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task UseLicenseConstructorValidatesThenReportsUnsupported()
+    {
+        await Assert.That(static () => _ = new UseLicense(null)).Throws<ArgumentNullException>();
+
+        var exception = RightsManagementParityHelpers.CaptureException<PlatformNotSupportedException>(static () => _ = new UseLicense("<useLicense/>"));
+        await Assert.That(exception.Message).Contains("UseLicense(string)");
+    }
+
+    /// <summary>Parsing an XrML template needs the service, after a null check.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task UnsignedPublishLicenseTemplateConstructorValidatesThenReportsUnsupported()
+    {
+        await Assert.That(static () => _ = new UnsignedPublishLicense(null)).Throws<ArgumentNullException>();
+
+        var exception = RightsManagementParityHelpers.CaptureException<PlatformNotSupportedException>(static () => _ = new UnsignedPublishLicense("<template/>"));
+        await Assert.That(exception.Message).Contains("UnsignedPublishLicense(string)");
+    }
+
+    /// <summary>Serializing an unsigned publish license to XrML needs the service.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task UnsignedPublishLicenseToStringReportsUnsupported()
+    {
+        var exception = RightsManagementParityHelpers.CaptureException<PlatformNotSupportedException>(static () => _ = new UnsignedPublishLicense().ToString());
+        await Assert.That(exception.Message).Contains("UnsignedPublishLicense.ToString");
+    }
+
+    /// <summary>Signing validates the environment before it reads the owner or contacts the service.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task SignValidatesEnvironmentThenReportsUnsupported()
+    {
+        var license = new UnsignedPublishLicense { Owner = RightsManagementParityHelpers.WindowsUser() };
+        await Assert.That(() => license.Sign(null, out _)).Throws<ArgumentNullException>();
+
+        var environment = RightsManagementParityHelpers.CreateEnvironment(RightsManagementParityHelpers.WindowsUser());
+        var exception = RightsManagementParityHelpers.CaptureException<PlatformNotSupportedException>(() => license.Sign(environment, out _));
+        await Assert.That(exception.Message).Contains("UnsignedPublishLicense.Sign");
+    }
+
+    /// <summary>Internal and mixed users report not authenticated without a service call, and Windows or Passport users need the service.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task IsAuthenticatedReportsUnsupportedOnlyForIdentifiedUsers()
+    {
+        var mixed = new ContentUser(RightsManagementParityHelpers.UserAddress, AuthenticationType.WindowsPassport);
+        await Assert.That(mixed.IsAuthenticated()).IsFalse();
+
+        var windows = RightsManagementParityHelpers.WindowsUser();
+        var windowsException = RightsManagementParityHelpers.CaptureException<PlatformNotSupportedException>(() => windows.IsAuthenticated());
+        await Assert.That(windowsException.Message).Contains("ContentUser.IsAuthenticated");
+
+        var passport = RightsManagementParityHelpers.PassportUser();
+        var passportException = RightsManagementParityHelpers.CaptureException<PlatformNotSupportedException>(() => passport.IsAuthenticated());
+        await Assert.That(passportException.Message).Contains("ContentUser.IsAuthenticated");
+    }
+
+    /// <summary>Creating a secure environment validates the manifest, the user and its authentication type in that order.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task CreateWithUserValidatesArgumentsInWpfOrder()
+    {
+        var windows = RightsManagementParityHelpers.WindowsUser();
+        await Assert.That(() => SecureEnvironment.Create(null, windows)).Throws<ArgumentNullException>();
+        await Assert.That(static () => SecureEnvironment.Create(Manifest, null)).Throws<ArgumentNullException>();
+
+        var internalError = RightsManagementParityHelpers.CaptureException<ArgumentOutOfRangeException>(
+            static () => SecureEnvironment.Create(Manifest, ContentUser.AnyoneUser));
+        await Assert.That(internalError.ParamName).IsEqualTo("user");
+
+        var mixed = new ContentUser(RightsManagementParityHelpers.UserAddress, AuthenticationType.WindowsPassport);
+        await Assert.That(() => SecureEnvironment.Create(Manifest, mixed)).Throws<ArgumentOutOfRangeException>();
+
+        var exception = RightsManagementParityHelpers.CaptureException<PlatformNotSupportedException>(
+            () => SecureEnvironment.Create(Manifest, windows));
+        await Assert.That(exception.Message).Contains("SecureEnvironment.Create(string, ContentUser)");
+    }
+
+    /// <summary>Activating a user validates the manifest, the authentication type and the activation mode, then reports unsupported.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task CreateWithActivationValidatesArgumentsThenReportsUnsupported()
+    {
+        await Assert.That(static () => SecureEnvironment.Create(null, AuthenticationType.Windows, UserActivationMode.Permanent)).Throws<ArgumentNullException>();
+
+        var authenticationError = RightsManagementParityHelpers.CaptureException<ArgumentOutOfRangeException>(
+            static () => SecureEnvironment.Create(Manifest, AuthenticationType.Internal, UserActivationMode.Permanent));
+        await Assert.That(authenticationError.ParamName).IsEqualTo("authentication");
+
+        var modeError = RightsManagementParityHelpers.CaptureException<ArgumentOutOfRangeException>(
+            static () => SecureEnvironment.Create(Manifest, AuthenticationType.Windows, UnknownActivationMode));
+        await Assert.That(modeError.ParamName).IsEqualTo("userActivationMode");
+
+        var exception = RightsManagementParityHelpers.CaptureException<PlatformNotSupportedException>(
+            static () => SecureEnvironment.Create(Manifest, AuthenticationType.Passport, UserActivationMode.Temporary));
+        await Assert.That(exception.Message).Contains("SecureEnvironment.Create(string, AuthenticationType, UserActivationMode)");
+    }
+
+    /// <summary>Activation status checks and removals accept only Windows or Passport users, with the WPF message, before they report unsupported.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task ActivationChecksRequireIdentifiedUsers()
+    {
+        await Assert.That(static () => SecureEnvironment.IsUserActivated(null)).Throws<ArgumentNullException>();
+        await Assert.That(static () => SecureEnvironment.RemoveActivatedUser(null)).Throws<ArgumentNullException>();
+
+        var internalError = RightsManagementParityHelpers.CaptureException<ArgumentOutOfRangeException>(static () => SecureEnvironment.IsUserActivated(ContentUser.OwnerUser));
+        await Assert.That(internalError.ParamName).IsEqualTo("user");
+        await Assert.That(internalError.Message).Contains(PassportOrWindowsMessage);
+
+        var removeError = RightsManagementParityHelpers.CaptureException<ArgumentOutOfRangeException>(static () => SecureEnvironment.RemoveActivatedUser(ContentUser.AnyoneUser));
+        await Assert.That(removeError.Message).Contains(PassportOrWindowsMessage);
+
+        var windows = RightsManagementParityHelpers.WindowsUser();
+        var activated = RightsManagementParityHelpers.CaptureException<PlatformNotSupportedException>(() => SecureEnvironment.IsUserActivated(windows));
+        await Assert.That(activated.Message).Contains("SecureEnvironment.IsUserActivated");
+
+        var passport = RightsManagementParityHelpers.PassportUser();
+        var removed = RightsManagementParityHelpers.CaptureException<PlatformNotSupportedException>(() => SecureEnvironment.RemoveActivatedUser(passport));
+        await Assert.That(removed.Message).Contains("SecureEnvironment.RemoveActivatedUser");
+    }
+
+    /// <summary>Enumerating activated users needs the service, and the message names the operation and the limitation.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task GetActivatedUsersReportsUnsupported()
+    {
+        var exception = RightsManagementParityHelpers.CaptureException<PlatformNotSupportedException>(static () => _ = SecureEnvironment.GetActivatedUsers());
+        await Assert.That(exception.Message).IsEqualTo("SecureEnvironment.GetActivatedUsers requires the Windows Rights Management service, which RPF does not implement yet.");
+    }
+
+    /// <summary>Binding a use license validates the environment, then reports unsupported.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task BindValidatesEnvironmentThenReportsUnsupported()
+    {
+        var license = RightsManagementParityHelpers.CreateUseLicense(Guid.NewGuid(), RightsManagementParityHelpers.WindowsUser());
+        await Assert.That(() => license.Bind(null)).Throws<ArgumentNullException>();
+
+        var environment = RightsManagementParityHelpers.CreateEnvironment(RightsManagementParityHelpers.WindowsUser());
+        var exception = RightsManagementParityHelpers.CaptureException<PlatformNotSupportedException>(() => license.Bind(environment));
+        await Assert.That(exception.Message).Contains("UseLicense.Bind");
+    }
+
+    /// <summary>Acquiring a use license validates the environment, then reports unsupported for both overloads.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task AcquireUseLicenseValidatesEnvironmentThenReportsUnsupported()
+    {
+        var publish = RightsManagementParityHelpers.CreatePublishLicense(Guid.NewGuid());
+        await Assert.That(() => publish.AcquireUseLicense(null)).Throws<ArgumentNullException>();
+        await Assert.That(() => publish.AcquireUseLicenseNoUI(null)).Throws<ArgumentNullException>();
+
+        var environment = RightsManagementParityHelpers.CreateEnvironment(RightsManagementParityHelpers.WindowsUser());
+        var acquire = RightsManagementParityHelpers.CaptureException<PlatformNotSupportedException>(() => publish.AcquireUseLicense(environment));
+        await Assert.That(acquire.Message).Contains("PublishLicense.AcquireUseLicense");
+
+        var noUi = RightsManagementParityHelpers.CaptureException<PlatformNotSupportedException>(() => publish.AcquireUseLicenseNoUI(environment));
+        await Assert.That(noUi.Message).Contains("PublishLicense.AcquireUseLicenseNoUI");
+    }
+
+    /// <summary>Decrypting a publish license validates the crypto provider, then requires an owner or view-rights-data grant before the service.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task DecryptUnsignedPublishLicenseChecksGrantsThenReportsUnsupported()
+    {
+        var publish = RightsManagementParityHelpers.CreatePublishLicense(Guid.NewGuid());
+        await Assert.That(() => publish.DecryptUnsignedPublishLicense(null)).Throws<ArgumentNullException>();
+
+        using var viewOnly = RightsManagementParityHelpers.CreateCryptoProvider(ContentRight.View);
+        var notGranted = RightsManagementParityHelpers.CaptureException<RightsManagementException>(() => publish.DecryptUnsignedPublishLicense(viewOnly));
+        await Assert.That(notGranted.FailureCode).IsEqualTo(RightsManagementFailureCode.RightNotGranted);
+
+        using var owner = RightsManagementParityHelpers.CreateCryptoProvider(ContentRight.Owner);
+        var exception = RightsManagementParityHelpers.CaptureException<PlatformNotSupportedException>(() => publish.DecryptUnsignedPublishLicense(owner));
+        await Assert.That(exception.Message).Contains("PublishLicense.DecryptUnsignedPublishLicense");
+
+        using var viewRightsData = RightsManagementParityHelpers.CreateCryptoProvider(ContentRight.ViewRightsData);
+        var viewRightsException = RightsManagementParityHelpers.CaptureException<PlatformNotSupportedException>(() => publish.DecryptUnsignedPublishLicense(viewRightsData));
+        await Assert.That(viewRightsException.Message).Contains("PublishLicense.DecryptUnsignedPublishLicense");
+    }
+
+    /// <summary>A disposed crypto provider with an owner grant reports RightNotGranted before the service is used.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task DecryptUnsignedPublishLicenseTreatsDisposedProviderAsNotGranted()
+    {
+        var publish = RightsManagementParityHelpers.CreatePublishLicense(Guid.NewGuid());
+        var provider = RightsManagementParityHelpers.CreateCryptoProvider(ContentRight.Owner);
+        provider.Dispose();
+
+        var exception = RightsManagementParityHelpers.CaptureException<RightsManagementException>(() => publish.DecryptUnsignedPublishLicense(provider));
+        await Assert.That(exception.FailureCode).IsEqualTo(RightsManagementFailureCode.RightNotGranted);
+    }
+
+    /// <summary>Encryption, decryption and the cipher queries validate their arguments, then report unsupported.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task CryptoOperationsValidateArgumentsThenReportUnsupported()
+    {
+        using var provider = RightsManagementParityHelpers.CreateCryptoProvider(ContentRight.Edit, ContentRight.View);
+        var sample = new byte[] { 1, 2, 3, 4 };
+
+        await Assert.That(() => provider.Encrypt(null)).Throws<ArgumentNullException>();
+        await Assert.That(() => provider.Decrypt(null)).Throws<ArgumentNullException>();
+
+        var encrypt = RightsManagementParityHelpers.CaptureException<PlatformNotSupportedException>(() => provider.Encrypt(sample));
+        await Assert.That(encrypt.Message).Contains("CryptoProvider.Encrypt");
+
+        var decrypt = RightsManagementParityHelpers.CaptureException<PlatformNotSupportedException>(() => provider.Decrypt(sample));
+        await Assert.That(decrypt.Message).Contains("CryptoProvider.Decrypt");
+
+        var blockSize = RightsManagementParityHelpers.CaptureException<PlatformNotSupportedException>(() => _ = provider.BlockSize);
+        await Assert.That(blockSize.Message).Contains("CryptoProvider.BlockSize");
+
+        var mergeBlocks = RightsManagementParityHelpers.CaptureException<PlatformNotSupportedException>(() => _ = provider.CanMergeBlocks);
+        await Assert.That(mergeBlocks.Message).Contains("CryptoProvider.CanMergeBlocks");
+
+        var canEncrypt = RightsManagementParityHelpers.CaptureException<PlatformNotSupportedException>(() => _ = provider.CanEncrypt);
+        await Assert.That(canEncrypt.Message).Contains("CryptoProvider.CanEncrypt");
+
+        var canDecrypt = RightsManagementParityHelpers.CaptureException<PlatformNotSupportedException>(() => _ = provider.CanDecrypt);
+        await Assert.That(canDecrypt.Message).Contains("CryptoProvider.CanDecrypt");
+    }
+}
