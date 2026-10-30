@@ -244,10 +244,11 @@ public partial class XamlObjectWriter
     /// <summary>Checks the bounded instance accessor signature.</summary>
     /// <param name="method">The selected accessor.</param>
     /// <param name="write">Whether the accessor writes a value.</param>
+    /// <param name="accessAssembly">The explicitly authorized assembly.</param>
     /// <returns>Whether its signature is supported.</returns>
-    private static bool IsSupportedMemberAccessor(MethodInfo method, bool write)
+    private static bool IsSupportedMemberAccessor(MethodInfo method, bool write, Assembly accessAssembly)
     {
-        if (!IsSupportedMemberMethodShape(method))
+        if (!IsSupportedMemberMethodShape(method, accessAssembly))
         {
             return false;
         }
@@ -260,11 +261,13 @@ public partial class XamlObjectWriter
 
     /// <summary>Checks the method and declaring type for bounded instance invocation.</summary>
     /// <param name="method">The selected accessor.</param>
+    /// <param name="accessAssembly">The explicitly authorized assembly.</param>
     /// <returns>Whether the method shape is supported.</returns>
-    private static bool IsSupportedMemberMethodShape(MethodInfo method) =>
+    private static bool IsSupportedMemberMethodShape(MethodInfo method, Assembly accessAssembly) =>
         !method.IsStatic && !method.IsGenericMethod && !method.ContainsGenericParameters &&
         (method.CallingConvention & CallingConventions.VarArgs) == 0 &&
-        method.DeclaringType.IsClass && IsAuthorizedFactoryReferenceType(method.DeclaringType);
+        method.DeclaringType.IsClass &&
+        (IsAuthorizedFactoryReferenceType(method.DeclaringType) || IsAuthorizedInternalFactoryOwner(method.DeclaringType, accessAssembly));
 
     /// <summary>Checks an ordinary reference or value type without accepting byrefs.</summary>
     /// <param name="type">The accessor value type.</param>
@@ -308,7 +311,7 @@ public partial class XamlObjectWriter
             ?? throw new NotSupportedException(write ? $"Cannot set read-only property '{member}'." : $"Cannot get write-only property '{member}'.");
 
         if (member.IsDirective || member.IsAttachable || member.IsEvent ||
-            !IsSupportedMemberAccessor(method, write) || !IsMemberAccessorAuthorized(method, accessAssembly, privateAccessType))
+            !IsSupportedMemberAccessor(method, write, accessAssembly) || !IsMemberAccessorAuthorized(method, accessAssembly, privateAccessType))
         {
             throw new MethodAccessException($"The accessor for '{member}' is outside the supported authorized member scope.");
         }
