@@ -51,6 +51,8 @@ public partial class XamlObjectWriter
             {
                 Provider = provider,
                 Scope = scope,
+                LineNumber = _writer._lineNumber,
+                LinePosition = _writer._linePosition,
             };
         }
 

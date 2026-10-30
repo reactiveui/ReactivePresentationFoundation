@@ -82,6 +82,8 @@ public partial class XamlObjectWriter
             Target = parent,
             Member = member,
             Key = frame.Key,
+            LineNumber = _lineNumber,
+            LinePosition = _linePosition,
         };
         if (member == XamlLanguage.Key && _frames.Count >= GrandParentFrameOffset && _frames[^GrandParentFrameOffset].Type.IsDictionary)
         {
@@ -165,12 +167,16 @@ public partial class XamlObjectWriter
     {
         next.Extension = next.Direct ? next.Extension : extension;
         next.Target = fixup.Target;
+        next.LineNumber = fixup.LineNumber;
+        next.LinePosition = fixup.LinePosition;
         next.DependencyTarget = fixup.DependencyTarget;
         next.Member = fixup.Member;
         next.Key = fixup.Key;
-        next.PendingAdd = fixup.PendingAdd;
-        if (next.PendingAdd is { } pending)
+        next.PendingCollectionFrame = fixup.PendingCollectionFrame;
+        next.PendingCollectionIndex = fixup.PendingCollectionIndex;
+        if (next.PendingCollectionFrame is not null)
         {
+            var pending = GetPendingAdd(next);
             if (next.Member == XamlLanguage.Key)
             {
                 pending.ResolveKey(next);

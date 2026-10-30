@@ -10,7 +10,7 @@ namespace RPF.Presentation.Tests;
 /// <summary>Checks independent collection and ordinary property dependencies.</summary>
 public sealed partial class XamlNameFixupGraphParityTests
 {
-    /// <summary>Flushing a collection tail does not complete unresolved ordinary properties.</summary>
+    /// <summary>Collection additions wait until ordinary property dependencies also resolve.</summary>
     /// <returns>The assertion task.</returns>
     [Test]
     public async Task CollectionPendingItemsDoNotCompletePendingOrdinaryProperty()
@@ -47,13 +47,14 @@ public sealed partial class XamlNameFixupGraphParityTests
             writer.WriteStartMember(rootType.GetMember(nameof(DependencyNode.Trigger)));
             WriteGraphWaveNode(writer, "graphWaveItem", null);
             await Assert.That(collection).IsNotNull();
-            await Assert.That(collection!.Count).IsEqualTo(1);
+            await Assert.That(collection!.Count).IsEqualTo(0);
             await Assert.That(collection.Value).IsNull();
             await Assert.That(collection.EndCalls).IsEqualTo(0);
             writer.WriteEndMember();
 
             writer.WriteStartMember(rootType.GetMember(nameof(DependencyNode.Probe)));
             WriteGraphWaveNode(writer, "graphWaveLate", null);
+            await Assert.That(collection.Count).IsEqualTo(1);
             await Assert.That(collection.Value).IsNotNull();
             await Assert.That(collection.EndCalls).IsEqualTo(1);
             await Assert.That(collection.ValueAtEnd).IsSameReferenceAs(collection.Value);

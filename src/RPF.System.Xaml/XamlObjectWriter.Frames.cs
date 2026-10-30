@@ -172,14 +172,23 @@ public partial class XamlObjectWriter
         /// <summary>The dictionary entry key.</summary>
         internal object Key;
 
-        /// <summary>The queued collection entry updated when this token resolves.</summary>
-        internal PendingCollectionAdd PendingAdd;
+        /// <summary>The collection used to locate the queued entry when this token resolves.</summary>
+        internal ObjectFrame PendingCollectionFrame;
+
+        /// <summary>The queued entry's index in the collection's pending tail.</summary>
+        internal int PendingCollectionIndex;
 
         /// <summary>The extension to reevaluate after resolution.</summary>
         internal System.Windows.Markup.MarkupExtension Extension;
 
         /// <summary>The original extension service provider.</summary>
         internal IServiceProvider Provider;
+
+        /// <summary>The runtime line captured when the original token was requested.</summary>
+        internal int LineNumber;
+
+        /// <summary>The runtime position captured when the original token was requested.</summary>
+        internal int LinePosition;
 
         /// <summary>The extension frame awaiting its first evaluation, rather than a name reparse.</summary>
         internal ObjectFrame DeferredMarkupFrame;

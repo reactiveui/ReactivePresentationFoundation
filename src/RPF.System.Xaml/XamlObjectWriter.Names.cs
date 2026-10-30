@@ -34,8 +34,7 @@ public partial class XamlObjectWriter
         }
 
         if (_inFlightFixupTargets.ContainsKey(instance) ||
-            _fixups.Exists(fixup => ReferenceEquals(fixup.GraphTarget?.Instance, instance)) ||
-            _pendingCollectionAdds.ContainsKey(instance))
+            _fixups.Exists(fixup => ReferenceEquals(fixup.GraphTarget?.Instance, instance)))
         {
             return true;
         }
@@ -109,8 +108,6 @@ public partial class XamlObjectWriter
                 FinishDeferredObject(pair.Key, frame);
                 progressed = true;
             }
-
-            FlushPendingCollectionAdds(false);
         }
         while (progressed);
     }
@@ -122,6 +119,7 @@ public partial class XamlObjectWriter
     private void FinishDeferredObject(object instance, ObjectFrame frame, bool final = false)
     {
         frame.CompletingInitialization = true;
+        FlushPendingCollection(frame);
         if (!frame.Retrieved && !frame.Initialized)
         {
             using (OverrideRuntimeLineInfo(frame.EndLineNumber, frame.EndLinePosition))
@@ -396,7 +394,7 @@ public partial class XamlObjectWriter
                 return false;
             }
 
-            if (!CompleteFinalChildDependencies(frame, visiting) || !CompleteFinalCollectionDependencies(instance, visiting))
+            if (!CompleteFinalChildDependencies(frame, visiting))
             {
                 return false;
             }
@@ -473,43 +471,20 @@ public partial class XamlObjectWriter
             return true;
         }
 
-        foreach (var child in frame.UnresolvedChildren)
+        foreach (var child in frame.UnresolvedChildren.ToArray())
         {
             if (!CompleteFinalObjectDependency(child, visiting))
             {
                 return false;
             }
-        }
 
-        return true;
-    }
-
-    /// <summary>Visits concrete pending keys and items before executing an ordered collection tail.</summary>
-    /// <param name="instance">The destination collection identity.</param>
-    /// <param name="visiting">The active ordinary dependency path.</param>
-    /// <returns>Whether the pending tail was ready and consumed.</returns>
-    private bool CompleteFinalCollectionDependencies(object instance, HashSet<object> visiting)
-    {
-        if (!_pendingCollectionAdds.TryGetValue(instance, out var pending))
-        {
-            return true;
-        }
-
-        if (pending.IsFlushing)
-        {
-            return false;
-        }
-
-        foreach (var add in pending.Adds)
-        {
-            if (add.Key is NameFixup || add.Value is NameFixup ||
-                !CompleteFinalObjectDependency(add.Key, visiting) || !CompleteFinalObjectDependency(add.Value, visiting))
+            var index = frame.UnresolvedChildren.FindIndex(candidate => ReferenceEquals(candidate, child));
+            if (index >= 0)
             {
-                return false;
+                frame.UnresolvedChildren.RemoveAt(index);
             }
         }
 
-        FlushPendingCollection(instance, pending);
         return true;
     }
 
@@ -598,12 +573,11 @@ public partial class XamlObjectWriter
                 // Consume before invoking user code, as the native graph does before yielding a token.
                 progressed = true;
                 _ = ResolveAndAssignFixup(fixup, true, false);
+                CompleteDeferredObjects();
             }
 
             var deferredCount = _deferredObjects.Count;
             var pendingCount = _pendingCollectionAdds.Count;
-            CompleteDeferredObjects();
-            FlushPendingCollectionAdds(false);
             CompleteDeferredObjects();
             progressed |= _deferredObjects.Count < deferredCount || _pendingCollectionAdds.Count < pendingCount;
         }
@@ -658,6 +632,7 @@ public partial class XamlObjectWriter
     /// <returns>The resolved value, or null when a direct reference is missing.</returns>
     private object ResolveAndAssignFixup(NameFixup fixup, bool assign, bool retainDependency)
     {
+        using var lineInfo = OverrideRuntimeLineInfo(fixup.LineNumber, fixup.LinePosition);
         var target = fixup.GraphTarget?.Instance;
         if (target is not null)
         {
@@ -672,7 +647,13 @@ public partial class XamlObjectWriter
                 return CompleteDeferredMarkupExtension(fixup);
             }
 
-            var value = fixup.Direct ? fixup.Scope.Resolve(fixup.Names[0]) : fixup.Extension?.ProvideValue(fixup.Provider);
+            var value = ReadResolvedFixupValue(fixup);
+            if (!fixup.Direct && value is NameFixup next)
+            {
+                TransferDeferredMarkupFixup(fixup, next, fixup.Extension);
+                return value;
+            }
+
             if (assign && (!fixup.Direct || value is not null))
             {
                 AssignResolvedFixup(fixup, value);
@@ -689,6 +670,19 @@ public partial class XamlObjectWriter
         {
             ReleaseFixupTarget(target);
         }
+    }
+
+    /// <summary>Resolves a reference or invokes a delayed extension through the runtime exception boundary.</summary>
+    /// <param name="fixup">The consumed assignment token with its original service context.</param>
+    /// <returns>The named object or the extension's new value.</returns>
+    private object ReadResolvedFixupValue(NameFixup fixup)
+    {
+        if (fixup.Direct)
+        {
+            return fixup.Scope.Resolve(fixup.Names[0]);
+        }
+
+        return fixup.Extension is { } extension ? _initializationRuntime.ProvideValue(this, extension, fixup.Provider) : null;
     }
 
     /// <summary>Releases one active callback while preserving nested callbacks for the same target.</summary>
@@ -722,11 +716,13 @@ public partial class XamlObjectWriter
             return;
         }
 
-        if (fixup.PendingAdd is not { } pending)
+        if (fixup.PendingCollectionFrame is null)
         {
             AssignMember(fixup.Target, fixup.Member, value, fixup.Key);
             return;
         }
+
+        var pending = GetPendingAdd(fixup);
 
         if (fixup.Member == XamlLanguage.Key)
         {
@@ -737,6 +733,12 @@ public partial class XamlObjectWriter
             pending.ResolveValue(value);
         }
     }
+
+    /// <summary>Locates a token's pending slot through the collection equality bucket.</summary>
+    /// <param name="fixup">The token carrying the collection and original slot index.</param>
+    /// <returns>The queued add currently at that index.</returns>
+    private PendingCollectionAdd GetPendingAdd(NameFixup fixup) =>
+        _pendingCollectionAdds[fixup.PendingCollectionFrame.Instance].Adds[fixup.PendingCollectionIndex];
 
     /// <summary>Checks whether the names captured by a token can resolve before completion.</summary>
     /// <param name="fixup">The token retaining its original scope identities.</param>

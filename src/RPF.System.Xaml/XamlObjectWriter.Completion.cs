@@ -39,6 +39,11 @@ public partial class XamlObjectWriter
 
             RetainDeferredObject(frame);
             TrackChildDependency(parent, frame.Instance);
+            if (!HasObjectDependencies(frame.Instance))
+            {
+                FlushPendingCollection(frame);
+            }
+
             _result = frame.Instance;
             PopCurrentFrame();
             ResolveFixups(false);
@@ -85,6 +90,7 @@ public partial class XamlObjectWriter
             }
             else
             {
+                FlushPendingCollection(frame);
                 EndInitialization(frame);
                 var extension = (MarkupExtension)_initializationRuntime.ReadCurrentInstance(this);
                 value = ProvideValue(extension, out var handled);
@@ -171,17 +177,13 @@ public partial class XamlObjectWriter
             ResolveFixups(true);
         }
 
-        if (DeferPendingCollectionInitialization(frame))
-        {
-            return;
-        }
-
         if (HasObjectDependencies(frame.Instance))
         {
             return;
         }
 
         _ = _deferredObjects.Remove(frame.Instance);
+        FlushPendingCollection(frame);
         EndInitialization(Current);
     }
 
@@ -280,24 +282,39 @@ public partial class XamlObjectWriter
 
         if (value is NameFixup fixup)
         {
-            fixup.Target = parent;
-            fixup.Member = parent.Member;
-            fixup.Key = child.Key;
-            if (parent.Member == XamlLanguage.Key)
-            {
-                parent.Key = fixup;
-            }
-
-            _fixups.Add(fixup);
-            if (parent.Member == XamlLanguage.Items)
-            {
-                AddItem(parent, child.Key, fixup);
-            }
+            AttachFixup(parent, child, fixup);
         }
         else
         {
             AssignMember(parent, parent.Member, value, child.Key);
         }
+    }
+
+    /// <summary>Records an unresolved child assignment and its collection destination.</summary>
+    /// <param name="parent">The destination object.</param>
+    /// <param name="child">The completed child frame.</param>
+    /// <param name="fixup">The unresolved assignment token.</param>
+    private void AttachFixup(ObjectFrame parent, ObjectFrame child, NameFixup fixup)
+    {
+        fixup.Target = parent;
+        fixup.Member = parent.Member;
+        fixup.Key = child.Key;
+        if (parent.Member == XamlLanguage.Key)
+        {
+            parent.Key = fixup;
+            if (_frames.Count >= GrandParentFrameOffset && _frames[^GrandParentFrameOffset].Type.IsDictionary)
+            {
+                fixup.DependencyTarget = _frames[^GrandParentFrameOffset];
+            }
+        }
+
+        _fixups.Add(fixup);
+        if (parent.Member != XamlLanguage.Items)
+        {
+            return;
+        }
+
+        AddItem(parent, child.Key, fixup);
     }
 
     /// <summary>Restores the namespace scope preceding an object.</summary>

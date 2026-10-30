@@ -226,14 +226,16 @@ public partial class XamlObjectWriter
         }
 
         ref var pendingSlot = ref CollectionsMarshal.GetValueRefOrAddDefault(_pendingCollectionAdds, frame.Instance, out _);
-        pendingSlot ??= new(frame);
+        pendingSlot ??= new();
         var pending = pendingSlot;
 
         var add = new PendingCollectionAdd(key, value, _lineNumber, _linePosition);
+        var index = pending.Adds.Count;
         pending.Adds.Add(add);
         if (key is NameFixup keyFixup)
         {
-            keyFixup.PendingAdd = add;
+            keyFixup.PendingCollectionFrame = frame;
+            keyFixup.PendingCollectionIndex = index;
         }
 
         if (value is not NameFixup valueFixup)
@@ -241,47 +243,16 @@ public partial class XamlObjectWriter
             return true;
         }
 
-        valueFixup.PendingAdd = add;
+        valueFixup.PendingCollectionFrame = frame;
+        valueFixup.PendingCollectionIndex = index;
         return true;
     }
 
-    /// <summary>Defers collection initialization until its pending adds can execute.</summary>
-    /// <param name="frame">The collection being completed.</param>
-    /// <returns>Whether initialization will be completed after reference resolution.</returns>
-    private bool DeferPendingCollectionInitialization(ObjectFrame frame)
+    /// <summary>Consumes the pending tail for the collection whose graph scope is completing.</summary>
+    /// <param name="frame">The current or deferred collection scope.</param>
+    private void FlushPendingCollection(ObjectFrame frame)
     {
-        if (frame.Instance is null || !_pendingCollectionAdds.TryGetValue(frame.Instance, out var pending))
-        {
-            return false;
-        }
-
-        pending.DeferInitialization(frame, _lineNumber, _linePosition);
-        return true;
-    }
-
-    /// <summary>Executes resolved collection tails before their deferred initialization.</summary>
-    /// <param name="final">Whether the root is completing its graph.</param>
-    private void FlushPendingCollectionAdds(bool final)
-    {
-        foreach (var pair in new List<KeyValuePair<object, PendingCollection>>(_pendingCollectionAdds))
-        {
-            var pending = pair.Value;
-            if (!CanFlushPendingCollection(pair, final))
-            {
-                continue;
-            }
-
-            FlushPendingCollection(pair.Key, pending);
-        }
-    }
-
-    /// <summary>Consumes one ordered tail after its dependency traversal has completed.</summary>
-    /// <param name="instance">The destination collection identity.</param>
-    /// <param name="pending">The pending tail captured before callbacks.</param>
-    private void FlushPendingCollection(object instance, PendingCollection pending)
-    {
-        if (!_pendingCollectionAdds.TryGetValue(instance, out var current) ||
-            !ReferenceEquals(current, pending) || pending.IsFlushing)
+        if (frame?.Instance is null || !_pendingCollectionAdds.TryGetValue(frame.Instance, out var pending) || pending.IsFlushing)
         {
             return;
         }
@@ -293,15 +264,11 @@ public partial class XamlObjectWriter
             {
                 using (OverrideRuntimeLineInfo(add.LineNumber, add.LinePosition))
                 {
-                    AddItemCore(pending.Frame, add.Key, add.Value);
+                    AddItemCore(frame, add.Key, add.Value);
                 }
             }
 
-            _ = _pendingCollectionAdds.Remove(instance);
-            if (pending.InitializationFrame is { } frame && !frame.Retrieved && !HasObjectDependencies(instance))
-            {
-                CompletePendingCollectionInitialization(pending, frame);
-            }
+            _ = _pendingCollectionAdds.Remove(frame.Instance);
         }
         finally
         {
@@ -309,60 +276,11 @@ public partial class XamlObjectWriter
         }
     }
 
-    /// <summary>Checks that a snapshot still names an idle, resolved collection tail.</summary>
-    /// <param name="pair">The collection and queue captured before callbacks.</param>
-    /// <param name="final">Whether the root is completing its graph.</param>
-    /// <returns>Whether the queue can execute without replaying active or consumed adds.</returns>
-    private bool CanFlushPendingCollection(KeyValuePair<object, PendingCollection> pair, bool final)
-    {
-        var pending = pair.Value;
-        return _pendingCollectionAdds.TryGetValue(pair.Key, out var current) &&
-            ReferenceEquals(current, pending) && !pending.IsFlushing &&
-            (final || pending.InitializationFrame is not null || pending.Frame.Retrieved) &&
-            !pending.Adds.Exists(add => add.Key is NameFixup || add.Value is NameFixup ||
-                HasCollectionValueDependencies(add.Key, pair.Key) ||
-                HasCollectionValueDependencies(add.Value, pair.Key));
-    }
-
-    /// <summary>Checks a pending value while ignoring a collection's ordinary self-reference.</summary>
-    /// <param name="value">The pending key or item.</param>
-    /// <param name="collection">The collection whose ordered tail is being completed.</param>
-    /// <returns>Whether another object still has unresolved descendants.</returns>
-    private bool HasCollectionValueDependencies(object value, object collection) =>
-        !ReferenceEquals(value, collection) && HasObjectDependencies(value);
-
-    /// <summary>Runs deferred EndInit with its saved target coordinates before restoring callbacks.</summary>
-    /// <param name="pending">The saved collection initialization context.</param>
-    /// <param name="frame">The completed collection frame.</param>
-    private void CompletePendingCollectionInitialization(PendingCollection pending, ObjectFrame frame)
-    {
-        frame.CompletingInitialization = true;
-        using (OverrideRuntimeLineInfo(pending.InitializationLineNumber, pending.InitializationLinePosition))
-        {
-            _initializationRuntime.Initialize(this, frame.Type, frame.Instance, false);
-        }
-
-        frame.Initialized = true;
-        OnAfterEndInit(frame.Instance);
-        _ = _deferredObjects.Remove(frame.Instance);
-        frame.CompletingInitialization = false;
-    }
-
-    /// <summary>Retains one collection's ordered pending tail and initialization target.</summary>
-    /// <param name="Frame">The collection's destination frame.</param>
-    private sealed record PendingCollection(ObjectFrame Frame)
+    /// <summary>Retains an ordered pending tail shared by equal collection keys.</summary>
+    private sealed class PendingCollection
     {
         /// <summary>Whether this queue is executing callbacks on the current call stack.</summary>
         private bool _isFlushing;
-
-        /// <summary>The collection waiting for its EndInit callback.</summary>
-        private ObjectFrame _initializationFrame;
-
-        /// <summary>The source line saved when the collection scope completed.</summary>
-        private int _initializationLineNumber;
-
-        /// <summary>The source position saved when the collection scope completed.</summary>
-        private int _initializationLinePosition;
 
         /// <summary>Gets a value indicating whether callbacks are already consuming this queue.</summary>
         internal bool IsFlushing => _isFlushing;
@@ -370,31 +288,11 @@ public partial class XamlObjectWriter
         /// <summary>Gets the item slots in original stream order.</summary>
         internal List<PendingCollectionAdd> Adds { get; } = new();
 
-        /// <summary>Gets or sets the collection waiting for its EndInit callback.</summary>
-        internal ObjectFrame InitializationFrame => _initializationFrame;
-
-        /// <summary>Gets the deferred initialization source line.</summary>
-        internal int InitializationLineNumber => _initializationLineNumber;
-
-        /// <summary>Gets the deferred initialization source position.</summary>
-        internal int InitializationLinePosition => _initializationLinePosition;
-
         /// <summary>Prevents nested fixup processing from replaying the active queue.</summary>
         internal void BeginFlush() => _isFlushing = true;
 
         /// <summary>Allows a failed queue to be retried after its callback unwinds.</summary>
         internal void EndFlush() => _isFlushing = false;
-
-        /// <summary>Retains the completed collection for initialization after its adds.</summary>
-        /// <param name="frame">The collection frame that completed its node scope.</param>
-        /// <param name="lineNumber">The collection completion source line.</param>
-        /// <param name="linePosition">The collection completion source position.</param>
-        internal void DeferInitialization(ObjectFrame frame, int lineNumber, int linePosition)
-        {
-            _initializationFrame = frame;
-            _initializationLineNumber = lineNumber;
-            _initializationLinePosition = linePosition;
-        }
     }
 
     /// <summary>Retains both token slots and the source coordinates of one add.</summary>
