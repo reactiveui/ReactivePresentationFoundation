@@ -104,15 +104,6 @@
           "tests/RPF.Baml.Tests/WpfDeferredLoaderLineInfo"
         ],
         "tokenHash": "8355F0ED7C77EE88ECB70B8037E102E1C560E7721E5E93B94089A0A016310DC6"
-      },
-      "setterbase-contract-parity": {
-        "owner": "claude-haiku-rpf-b795d3302318413db73fd4147ab35d56",
-        "expiresUtc": "2026-10-30T20:52:59.8468423\u002B00:00",
-        "scopes": [
-          "src/RPF.PresentationFramework/SetterBase.cs",
-          "tests/RPF.Presentation.Tests/SetterBaseContractParity"
-        ],
-        "tokenHash": "4F2B4E000E353E2C9FA42C6FE219EE21993AEBA648D0ADA5441FFA9D62FA0AD9"
       }
     },
     "completed": {
@@ -373,6 +364,13 @@
         "summary": "Validate navigation routed event before dispatch: RequestNavigateEventArgs rejects a null RoutedEvent with the WPF message before handler cast or invocation; typed dispatch is unchanged.",
         "tests": "Windows x64 strict Release net10.0 and net11.0 builds of tests/RPF.Presentation.Tests: 0 warnings, 0 errors. Focused RequestNavigateNullRoutedEventParityTests 2/2 on each TFM; RequestNavigate* 8/8 on each TFM; Hyperlink* 90/90 on net10.0. Linux WSL (Fedora 45, Release net10.0, clone of base 30d7662dc): build 0 warnings, 0 errors; RequestNavigate* 8/8. Full Presentation.Tests net10.0 on Windows at base 30d7662dc: 10919 passed, 64 failed, 1 skipped; failures are in unrelated areas and no code changed in this session. Message verified against WPF resource text in validation/DynamicResourceExpressionParityV1066. Native WPF and Native AOT not run.",
         "completedUtc": "2026-10-30T16:56:20.0108255\u002B00:00",
+        "owner": "claude-haiku-rpf-b795d3302318413db73fd4147ab35d56"
+      },
+      "setterbase-contract-parity": {
+        "commit": "de076e36e432f92529c2322b1aac48ef22959f96",
+        "summary": "Match WPF SetterBase sealing contract: sealed property and localization metadata, getter-only seal state, sealed-mutation diagnostic, and failed seal retry.",
+        "tests": "Windows x64 focused SetterBase* tests 10/10 on net10.0 and net11.0 (Release). Linux Fedora 45 (WSL) strict Release net10.0 build of tests/RPF.Presentation.Tests at base 30d7662dc: 0 warnings, 0 errors; focused SetterBase* 10/10. Full Presentation.Tests net10.0 Windows baseline: 64 failures, none in SetterBase tests. Public API compared with WPF 10.0.13 reference via metadata dump: SetterBase public surface matches; IStyleSealable is internal in both. Native WPF and Native AOT not run.",
+        "completedUtc": "2026-10-30T16:57:45.6059530\u002B00:00",
         "owner": "claude-haiku-rpf-b795d3302318413db73fd4147ab35d56"
       }
     },
@@ -6018,6 +6016,13 @@
         "command": "complete",
         "baseCommit": "827112e1114d39aea48ee2343ea2c28ef3e19142",
         "validUntilUtc": "2026-10-30T20:46:11.4196410\u002B00:00"
+      },
+      "53b9c26c4a4240fabe6c5204f7b6beda": {
+        "id": "setterbase-contract-parity",
+        "owner": "claude-haiku-rpf-b795d3302318413db73fd4147ab35d56",
+        "command": "complete",
+        "baseCommit": "4ca5b86f7116c499aa50751f6c5518bf1ee0f096",
+        "validUntilUtc": "2026-10-30T20:52:59.8468423\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -6277,7 +6282,7 @@
     {
       "id": "setterbase-contract-parity",
       "priority": 1,
-      "status": "in-progress",
+      "status": "complete",
       "title": "Match WPF SetterBase sealing contract",
       "source": "WPF SetterBase has Localizability Ignore, a getter-only IsSealed, and a canonical sealed-state diagnostic.",
       "dependsOn": [],
@@ -6290,14 +6295,7 @@
         "Add C# reflection and sealing tests, including failed sealing and valid mutations after sealing; run strict Linux builds and focused tests."
       ],
       "nextActions": "Claim before edits; compare WPF source and record exact tests and remaining integration limitations.",
-      "claim": {
-        "owner": "claude-haiku-rpf-b795d3302318413db73fd4147ab35d56",
-        "expiresUtc": "2026-10-30T20:52:59.8468423\u002B00:00",
-        "scopes": [
-          "src/RPF.PresentationFramework/SetterBase.cs",
-          "tests/RPF.Presentation.Tests/SetterBaseContractParity"
-        ]
-      },
+      "claim": null,
       "lastCheckpoint": {
         "commit": "de076e36e432f92529c2322b1aac48ef22959f96",
         "summary": "Match WPF SetterBase localization metadata, getter-only seal state and sealed-mutation diagnostic.",
@@ -6305,6 +6303,13 @@
         "nextActions": "Run the full Presentation test assembly when resources permit; verify Native AOT and native WPF comparison where available.",
         "recordedUtc": "2026-10-29T15:53:24.3901489\u002B00:00",
         "owner": "codex-setterbase-contract-20261029"
+      },
+      "completion": {
+        "commit": "de076e36e432f92529c2322b1aac48ef22959f96",
+        "summary": "Match WPF SetterBase sealing contract: sealed property and localization metadata, getter-only seal state, sealed-mutation diagnostic, and failed seal retry.",
+        "tests": "Windows x64 focused SetterBase* tests 10/10 on net10.0 and net11.0 (Release). Linux Fedora 45 (WSL) strict Release net10.0 build of tests/RPF.Presentation.Tests at base 30d7662dc: 0 warnings, 0 errors; focused SetterBase* 10/10. Full Presentation.Tests net10.0 Windows baseline: 64 failures, none in SetterBase tests. Public API compared with WPF 10.0.13 reference via metadata dump: SetterBase public surface matches; IStyleSealable is internal in both. Native WPF and Native AOT not run.",
+        "completedUtc": "2026-10-30T16:57:45.6059530\u002B00:00",
+        "owner": "claude-haiku-rpf-b795d3302318413db73fd4147ab35d56"
       }
     },
     {
