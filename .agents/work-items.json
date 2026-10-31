@@ -23,7 +23,7 @@
     "wb-nativeaot-smoke-parity",
     "wb-aot-trim-dependencyproperty-parity",
     "dispatcher-invoke-delegate-priority-parity",
-    "rpf-sdk-sample-fedora-evidence",
+    "rpf-system-xaml-trim-safety",
     "relative-source-initialization-parity",
     "deferred-resource-dictionary-parity",
     "deferrable-content-bridge",
@@ -101,6 +101,14 @@
           "tests/RPF.Platform.Guard"
         ],
         "tokenHash": "6F10666F02577A89BF027BF4C8E970E7556E5A964879C1AE7F339D1A8C8FC4ED"
+      },
+      "rpf-sdk-sample-fedora-evidence": {
+        "owner": "claude-haiku-w9-sdk-7c3a1e9d4b",
+        "expiresUtc": "2026-10-31T19:36:26.1953103\u002B00:00",
+        "scopes": [
+          "samples/RPF.MigrationSample"
+        ],
+        "tokenHash": "022E5B0FCFCDE7D9F6240417E95C9E4962D71A7E3C3A7109B3A9E7EFAEDEA046"
       }
     },
     "completed": {
@@ -7325,6 +7333,13 @@
         "command": "claim",
         "baseCommit": "7235e7353f6a9fc5104db7bc144ad5c9752d58d7",
         "validUntilUtc": "2026-10-31T19:35:58.5131129\u002B00:00"
+      },
+      "d241e16ed0504212ab0c36985bf179fb": {
+        "id": "rpf-sdk-sample-fedora-evidence",
+        "owner": "claude-haiku-w9-sdk-7c3a1e9d4b",
+        "command": "claim",
+        "baseCommit": "4a45afdd2fe15c5fa4cac7fd0070a5f0342a681a",
+        "validUntilUtc": "2026-10-31T19:36:26.1953103\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -11316,7 +11331,7 @@
     {
       "id": "rpf-sdk-sample-fedora-evidence",
       "priority": 1,
-      "status": "ready",
+      "status": "in-progress",
       "title": "Record interactive Fedora evidence for the SDK migration sample",
       "source": "Review of complete item rpf-sdk-wpf-migration-sample: the Fedora check is a 20-second kill -0 liveness probe under Weston with no window content or button interaction. The README verification base points to 963f80e45, which is stale, and the greeting headline at FontSize 26 clips in the 480-wide window.",
       "dependsOn": [],
@@ -11328,7 +11343,13 @@
         "Fix the clipped greeting headline so it fits the 480-wide window, and re-capture the Windows screenshots. Quote the commands and results."
       ],
       "nextActions": "Claim before editing; capture the Fedora run first to confirm what the sample currently renders.",
-      "claim": null
+      "claim": {
+        "owner": "claude-haiku-w9-sdk-7c3a1e9d4b",
+        "expiresUtc": "2026-10-31T19:36:26.1953103\u002B00:00",
+        "scopes": [
+          "samples/RPF.MigrationSample"
+        ]
+      }
     },
     {
       "id": "dispatcher-legacy-invoke-validation-docs",
