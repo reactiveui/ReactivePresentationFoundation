@@ -10778,6 +10778,26 @@
       ],
       "nextActions": "Claim before editing; run the cross-RID build first and list every platform warning.",
       "claim": null
+    },
+    {
+      "id": "wb-aot-trim-warnings-windowsbase",
+      "priority": 1,
+      "status": "ready",
+      "title": "Remove trim and AOT warnings from RPF WindowsBase",
+      "source": "wb-nativeaot-smoke-parity publish logs report IL2026, IL2046, IL2067, IL2092 and IL2122 from RPF.WindowsBase: reflection in DependencyPropertyDescriptor (Type.GetType, GetMember, GetProperty, GetMethod), the TypeConverter attribute string on Expression, and DependencyObjectProvider.GetTypeDescriptor.",
+      "dependsOn": [],
+      "scopes": [
+        "src/RPF.WindowsBase/ComponentModel",
+        "src/RPF.WindowsBase/ExpressionConverter.cs",
+        "src/RPF.WindowsBase/Expression.cs",
+        "tests/RPF.WindowsBase.Tests/AotTrimWarnings"
+      ],
+      "acceptanceCriteria": [
+        "Remove every IL2026, IL2046, IL2067, IL2092 and IL2122 warning that originates in RPF.WindowsBase from a win-x64 PublishAot of tests/RPF.Aot.Smoke, without suppressions, and keep the public WPF API and behaviour identical. Replace reflection with explicit, AOT-safe code or source-generated registrations where WPF behaviour requires it.",
+        "Add TUnit tests for the behaviour that the replaced reflection provided, and record warning counts before and after in the checkpoint. Run the scoped tests on Windows and Fedora (WSL) for net10.0 and net11.0."
+      ],
+      "nextActions": "Claim before editing; reproduce the warnings with a trimmed PublishAot of tests/RPF.Aot.Smoke first, then remove them in the listed scopes.",
+      "claim": null
     }
   ]
 }
