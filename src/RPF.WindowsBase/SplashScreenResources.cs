@@ -45,6 +45,26 @@ internal static class SplashScreenResources
         return ResourceIdFromUri(BaseUri, sourceUri);
     }
 
+    /// <summary>Returns the simple name of an assembly display name, which prefixes its generated resource manifest.</summary>
+    /// <param name="displayName">The assembly display name, which may be null or empty.</param>
+    /// <returns>The simple name, or an empty string when the name is missing or cannot be parsed.</returns>
+    internal static string GetSimpleName(string? displayName)
+    {
+        if (string.IsNullOrEmpty(displayName))
+        {
+            return string.Empty;
+        }
+
+        // An escaped character needs the full display-name parser, which unescapes the simple name.
+        if (displayName.Contains('\\'))
+        {
+            return AssemblyNameInfo.TryParse(displayName, out var info) ? info.Name : string.Empty;
+        }
+
+        var separator = displayName.IndexOf(',');
+        return separator < 0 ? displayName : displayName[..separator];
+    }
+
     /// <summary>Extracts the resource identifier of a URI that lies under the base URI.</summary>
     /// <param name="baseUri">The base URI.</param>
     /// <param name="sourceUri">The URI to convert.</param>
@@ -78,7 +98,7 @@ internal static class SplashScreenResources
         /// <param name="resourceAssembly">The assembly whose generated resources hold the image.</param>
         public ResourceManagerProvider(Assembly resourceAssembly)
         {
-            _resourceManager = new($"{GetAssemblyPartialName(resourceAssembly)}.g", resourceAssembly);
+            _resourceManager = new($"{GetSimpleName(resourceAssembly.FullName)}.g", resourceAssembly);
         }
 
         /// <inheritdoc/>
@@ -86,26 +106,5 @@ internal static class SplashScreenResources
 
         /// <inheritdoc/>
         public void ReleaseAllResources() => _resourceManager.ReleaseAllResources();
-
-        /// <summary>Returns the simple name of an assembly, which prefixes its generated resource manifest.</summary>
-        /// <param name="assembly">The assembly to name.</param>
-        /// <returns>The simple name, or an empty string when the assembly has no name.</returns>
-        private static string GetAssemblyPartialName(Assembly assembly)
-        {
-            var fullName = assembly.FullName;
-            if (string.IsNullOrEmpty(fullName))
-            {
-                return string.Empty;
-            }
-
-            // An escaped character needs the full display-name parser, which unescapes the simple name.
-            if (fullName.Contains('\\'))
-            {
-                return AssemblyNameInfo.TryParse(fullName, out var info) ? info.Name : string.Empty;
-            }
-
-            var separator = fullName.IndexOf(',');
-            return separator < 0 ? fullName : fullName[..separator];
-        }
     }
 }

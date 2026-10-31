@@ -15,6 +15,9 @@ internal sealed class SplashScreenParityPresenter : SplashScreenPresentation.IPr
     /// <summary>Gets or sets the exception that the next presentation throws, or null to present normally.</summary>
     internal Exception? FailureToThrow { get; set; }
 
+    /// <summary>Gets or sets a value indicating whether presentations return null instead of a surface.</summary>
+    internal bool ReturnsNullSurface { get; set; }
+
     /// <summary>Gets the number of presentation attempts.</summary>
     internal int PresentCount { get; private set; }
 
@@ -31,7 +34,7 @@ internal sealed class SplashScreenParityPresenter : SplashScreenPresentation.IPr
     internal IReadOnlyList<SplashScreenParitySurface> Surfaces => _surfaces;
 
     /// <inheritdoc/>
-    public SplashScreenPresentation.ISurface Present(ReadOnlySpan<byte> encodedImage, Assembly resourceAssembly, bool topMost)
+    public SplashScreenPresentation.ISurface? Present(ReadOnlySpan<byte> encodedImage, Assembly resourceAssembly, bool topMost)
     {
         PresentCount++;
         LastImage = encodedImage.ToArray();
@@ -40,6 +43,11 @@ internal sealed class SplashScreenParityPresenter : SplashScreenPresentation.IPr
         if (FailureToThrow is not null)
         {
             throw FailureToThrow;
+        }
+
+        if (ReturnsNullSurface)
+        {
+            return null;
         }
 
         var surface = new SplashScreenParitySurface();

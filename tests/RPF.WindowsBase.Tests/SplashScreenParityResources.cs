@@ -21,6 +21,9 @@ internal sealed class SplashScreenParityResources : SplashScreenResources.IProvi
     /// <summary>Gets the number of times that the cached resources were released.</summary>
     internal int ReleaseCount { get; private set; }
 
+    /// <summary>Gets or sets the action that a release runs after it has been counted. A test sets it to throw, which simulates a failing release.</summary>
+    internal Action? ReleaseBehavior { get; set; }
+
     /// <inheritdoc/>
     public Stream? GetStream(string resourceName, CultureInfo culture)
     {
@@ -29,7 +32,11 @@ internal sealed class SplashScreenParityResources : SplashScreenResources.IProvi
     }
 
     /// <inheritdoc/>
-    public void ReleaseAllResources() => ReleaseCount++;
+    public void ReleaseAllResources()
+    {
+        ReleaseCount++;
+        ReleaseBehavior?.Invoke();
+    }
 
     /// <summary>Adds a resource entry.</summary>
     /// <param name="resourceName">The exact resource name.</param>

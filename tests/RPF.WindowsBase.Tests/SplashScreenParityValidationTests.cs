@@ -20,6 +20,9 @@ public sealed class SplashScreenParityValidationTests
     /// <summary>The number of releases that a close without a presentation performs in the platform-missing test.</summary>
     private const int ExpectedReleaseCount = 1;
 
+    /// <summary>The WPF parameter name of the resource name, which every validation failure for it must report.</summary>
+    private const string ResourceNameParameter = "resourceName";
+
     /// <summary>A null resource assembly is rejected with the WPF parameter name.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
@@ -35,7 +38,7 @@ public sealed class SplashScreenParityValidationTests
     public async Task NullResourceNameIsRejectedByParameterName()
     {
         var error = SplashScreenParityHelpers.Capture(static () => _ = new SplashScreen(SplashScreenParityHelpers.TestAssembly, null!));
-        await Assert.That(error is ArgumentNullException { ParamName: "resourceName" }).IsTrue();
+        await Assert.That(error is ArgumentNullException { ParamName: ResourceNameParameter }).IsTrue();
     }
 
     /// <summary>An empty resource name raises ArgumentNullException, as WPF does, rather than ArgumentException.</summary>
@@ -44,15 +47,16 @@ public sealed class SplashScreenParityValidationTests
     public async Task EmptyResourceNameRaisesArgumentNullExceptionAsWpfDoes()
     {
         var error = SplashScreenParityHelpers.Capture(static () => _ = new SplashScreen(SplashScreenParityHelpers.TestAssembly, string.Empty));
-        await Assert.That(error is ArgumentNullException { ParamName: "resourceName" }).IsTrue();
+        await Assert.That(error is ArgumentNullException { ParamName: ResourceNameParameter }).IsTrue();
     }
 
-    /// <summary>The single-argument constructor rejects an empty name whichever entry assembly the host supplies.</summary>
+    /// <summary>The single-argument constructor rejects an empty name with the WPF parameter name, using the entry assembly of the host.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    public async Task EntryAssemblyConstructorRejectsEmptyName()
+    public async Task EntryAssemblyConstructorRejectsEmptyNameByParameterName()
     {
-        await Assert.That(static () => _ = new SplashScreen(string.Empty)).Throws<ArgumentNullException>();
+        var error = SplashScreenParityHelpers.Capture(static () => _ = new SplashScreen(string.Empty));
+        await Assert.That(error is ArgumentNullException { ParamName: ResourceNameParameter }).IsTrue();
     }
 
     /// <summary>Construction with a valid assembly and name reads no resources and presents nothing.</summary>
@@ -87,7 +91,7 @@ public sealed class SplashScreenParityValidationTests
         await Assert.That(resources.ReleaseCount).IsEqualTo(0);
     }
 
-    /// <summary>Showing without a registered platform presenter fails with PlatformNotSupportedException and changes no state.</summary>
+    /// <summary>Showing without a registered platform presenter fails with PlatformNotSupportedException each time and releases nothing.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
     public async Task ShowWithoutPlatformPresenterIsExplicitlyUnsupported()
@@ -97,16 +101,34 @@ public sealed class SplashScreenParityValidationTests
 
         Exception? first = null;
         Exception? second = null;
-        Exception? close = null;
         SplashScreenParityHelpers.RunOnOwner(() =>
         {
             first = SplashScreenParityHelpers.Capture(() => splash.Show(autoClose: false));
             second = SplashScreenParityHelpers.Capture(() => splash.Show(autoClose: false));
-            close = SplashScreenParityHelpers.Capture(() => splash.Close(TimeSpan.Zero));
         });
 
         await Assert.That(first is PlatformNotSupportedException).IsTrue();
         await Assert.That(second is PlatformNotSupportedException).IsTrue();
+        await Assert.That(resources.ReleaseCount).IsEqualTo(0);
+    }
+
+    /// <summary>Closing after an unsupported Show is harmless and releases the cached resources once.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task CloseAfterUnsupportedShowReleasesTheCachedResourcesOnce()
+    {
+        var resources = new SplashScreenParityResources().Add(SplashScreenParityHelpers.ImageResourceName.ToLowerInvariant(), SplashScreenParityHelpers.CreateImage());
+        var splash = SplashScreenParityHelpers.Create(resources, presenter: null, new());
+
+        Exception? show = null;
+        Exception? close = null;
+        SplashScreenParityHelpers.RunOnOwner(() =>
+        {
+            show = SplashScreenParityHelpers.Capture(() => splash.Show(autoClose: false));
+            close = SplashScreenParityHelpers.Capture(() => splash.Close(TimeSpan.Zero));
+        });
+
+        await Assert.That(show is PlatformNotSupportedException).IsTrue();
         await Assert.That(close).IsNull();
         await Assert.That(resources.ReleaseCount).IsEqualTo(ExpectedReleaseCount);
     }

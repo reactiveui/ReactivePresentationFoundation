@@ -19,6 +19,9 @@ public class SplashScreen
     /// <summary>The opacity of a fully visible window.</summary>
     private const int OpaqueAlpha = 255;
 
+    /// <summary>The key under which a release failure is recorded on the presentation failure that it followed.</summary>
+    private const string ReleaseFailureDataKey = "RPF.SplashScreen.ReleaseFailure";
+
     /// <summary>The interval between fade frames, which gives about 30 frames per second.</summary>
     private static readonly TimeSpan FadeFrameInterval = TimeSpan.FromMilliseconds(30);
 
@@ -27,6 +30,9 @@ public class SplashScreen
 
     /// <summary>The boxed true value that reports a completed close on the owning dispatcher.</summary>
     private static readonly object CompletedResult = true;
+
+    /// <summary>Reads the registered presenter. The public constructors pass it so that the presenter is read when the window is shown.</summary>
+    private static readonly Func<SplashScreenPresentation.IPresenter> RegisteredPresenterProvider = static () => SplashScreenPresentation.Presenter;
 
     /// <summary>The resource name that the developer supplied, in lower case as WPF stores it.</summary>
     private readonly string _resourceName;
@@ -37,8 +43,8 @@ public class SplashScreen
     /// <summary>The source of the encoded image.</summary>
     private readonly SplashScreenResources.IProvider _resources;
 
-    /// <summary>The presenter that shows the image, or null when the platform provides none.</summary>
-    private readonly SplashScreenPresentation.IPresenter _presenter;
+    /// <summary>Reads the presenter that shows the image, which is null when the platform provides none. It is called from <see cref="Show(bool, bool)"/>.</summary>
+    private readonly Func<SplashScreenPresentation.IPresenter> _presenterProvider;
 
     /// <summary>The clock that times the fade.</summary>
     private readonly TimeProvider _timeProvider;
@@ -69,7 +75,7 @@ public class SplashScreen
     /// <param name="resourceAssembly">The assembly that contains the image resource.</param>
     /// <param name="resourceName">The name of the image resource.</param>
     public SplashScreen(Assembly resourceAssembly, string resourceName)
-        : this(resourceAssembly, resourceName, resources: null, presenter: SplashScreenPresentation.Presenter, timeProvider: TimeProvider.System)
+        : this(resourceAssembly, resourceName, resources: null, presenterProvider: RegisteredPresenterProvider, timeProvider: TimeProvider.System)
     {
     }
 
@@ -77,13 +83,13 @@ public class SplashScreen
     /// <param name="resourceAssembly">The assembly that contains the image resource.</param>
     /// <param name="resourceName">The name of the image resource.</param>
     /// <param name="resources">The resource provider, or null to read the generated resources of the assembly.</param>
-    /// <param name="presenter">The presenter, or null when the platform provides none.</param>
+    /// <param name="presenterProvider">Reads the presenter when the window is shown, or returns null when the platform provides none.</param>
     /// <param name="timeProvider">The clock that times the fade.</param>
     internal SplashScreen(
         Assembly resourceAssembly,
         string resourceName,
         SplashScreenResources.IProvider resources,
-        SplashScreenPresentation.IPresenter presenter,
+        Func<SplashScreenPresentation.IPresenter> presenterProvider,
         TimeProvider timeProvider)
     {
         ArgumentNullException.ThrowIfNull(resourceAssembly);
@@ -98,7 +104,7 @@ public class SplashScreen
         _resourceName = resourceName.ToLowerInvariant();
         _resourceAssembly = resourceAssembly;
         _resources = resources ?? SplashScreenResources.CreateForAssembly(resourceAssembly);
-        _presenter = presenter;
+        _presenterProvider = presenterProvider;
         _timeProvider = timeProvider;
     }
 
@@ -126,19 +132,30 @@ public class SplashScreen
         var encodedImage = new byte[checked((int)resourceStream.Length)];
         resourceStream.ReadExactly(encodedImage);
 
-        var presenter = _presenter
+        // The presenter is read here rather than in the constructor, so a splash screen created before the platform
+        // registers its presenter still shows the image.
+        var presenter = _presenterProvider()
             ?? throw new PlatformNotSupportedException("SplashScreen image presentation is not available because no platform presenter is registered.");
+        SplashScreenPresentation.ISurface surface;
         try
         {
-            _surface = presenter.Present(encodedImage, _resourceAssembly, topMost);
+            surface = presenter.Present(encodedImage, _resourceAssembly, topMost);
         }
-        catch
+        catch (Exception failure)
         {
-            // Releases anything that was created before the failure.
-            DestroyResources();
+            ReleaseAfterFailedPresentation(failure);
             throw;
         }
 
+        // A presenter that returns no surface has failed, because there is no window for Close to dispose.
+        if (surface is null)
+        {
+            var failure = new InvalidOperationException("The platform presenter did not return a splash screen surface.");
+            ReleaseAfterFailedPresentation(failure);
+            throw failure;
+        }
+
+        _surface = surface;
         if (autoClose)
         {
             _ = Dispatcher.CurrentDispatcher.BeginInvoke(
@@ -230,15 +247,45 @@ public class SplashScreen
         _surface?.SetOpacity((byte)(OpaqueAlpha * progress));
     }
 
-    /// <summary>Stops the fade, disposes the window and releases the cached resources.</summary>
+    /// <summary>Stops the fade, disposes the window and releases the cached resources. Each step runs even when an earlier step throws.</summary>
     private void DestroyResources()
     {
-        _timer?.Stop();
-        _timer = null;
+        var timer = _timer;
         var surface = _surface;
+        _timer = null;
         _surface = null;
-        surface?.Dispose();
-        _resources.ReleaseAllResources();
+        try
+        {
+            timer?.Stop();
+        }
+        finally
+        {
+            try
+            {
+                surface?.Dispose();
+            }
+            finally
+            {
+                _resources.ReleaseAllResources();
+            }
+        }
+    }
+
+    /// <summary>
+    /// Releases the cached resources after a failed presentation. A failing release is recorded on the presentation failure
+    /// rather than replacing it, so the caller still receives the exception that caused the failure.
+    /// </summary>
+    /// <param name="failure">The presentation failure that the caller receives.</param>
+    private void ReleaseAfterFailedPresentation(Exception failure)
+    {
+        try
+        {
+            DestroyResources();
+        }
+        catch (Exception releaseFailure)
+        {
+            failure.Data[ReleaseFailureDataKey] = releaseFailure;
+        }
     }
 
     /// <summary>Opens the image resource, first by its lower-case name and then by its resource identifier.</summary>

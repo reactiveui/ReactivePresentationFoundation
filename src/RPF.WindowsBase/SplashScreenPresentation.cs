@@ -23,8 +23,8 @@ internal static class SplashScreenPresentation
         /// <param name="encodedImage">The encoded image bytes, whose first frame is shown.</param>
         /// <param name="resourceAssembly">The assembly that supplied the image.</param>
         /// <param name="topMost">Whether the window stays above other windows.</param>
-        /// <returns>The presented window, which the caller disposes to close it.</returns>
-        ISurface Present(ReadOnlySpan<byte> encodedImage, Assembly resourceAssembly, bool topMost);
+        /// <returns>The presented window, which the caller disposes to close it, or null when no window was created. Null is reported as a presentation failure.</returns>
+        ISurface? Present(ReadOnlySpan<byte> encodedImage, Assembly resourceAssembly, bool topMost);
     }
 
     /// <summary>A splash screen window that a presenter has shown.</summary>
