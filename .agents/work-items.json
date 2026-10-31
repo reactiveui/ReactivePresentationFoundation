@@ -21,7 +21,6 @@
     "wb-rights-management-parity",
     "wb-nativeaot-smoke-parity",
     "wb-aot-trim-warnings-windowsbase",
-    "wb-windowsbase-sr-resource-set-parity",
     "relative-source-initialization-parity",
     "deferred-resource-dictionary-parity",
     "deferrable-content-bridge",
@@ -126,6 +125,15 @@
           "tests/RPF.WindowsBase.Tests/AotDependencyPropertyRegistration"
         ],
         "tokenHash": "33C55BF9F8A4E3EF7AC29C64ACF6DD1F874B57CE2C62BB5AB52EAB3CF2177AA3"
+      },
+      "wb-windowsbase-sr-resource-set-parity": {
+        "owner": "claude-haiku-w7-srkeys-2a6d9f1c4e",
+        "expiresUtc": "2026-10-31T14:37:33.2477233\u002B00:00",
+        "scopes": [
+          "src/RPF.WindowsBase/Resources",
+          "tests/RPF.WindowsBase.Tests/WindowsBaseResourcesParity"
+        ],
+        "tokenHash": "B2CC255082C68C287EF2FA72E15F1349C6EBBE1AE0EC04A0D1DF8DF40E732A6A"
       }
     },
     "completed": {
@@ -7181,6 +7189,13 @@
         "command": "claim",
         "baseCommit": "d76ad09b4b2532b5956d0ca6fce19925c6284965",
         "validUntilUtc": "2026-10-31T14:37:21.8065011\u002B00:00"
+      },
+      "6d1702f286d14dcb868af7b49dd34be8": {
+        "id": "wb-windowsbase-sr-resource-set-parity",
+        "owner": "claude-haiku-w7-srkeys-2a6d9f1c4e",
+        "command": "claim",
+        "baseCommit": "516fff3f46ab76cd5ce2e58ee32a27354b51019e",
+        "validUntilUtc": "2026-10-31T14:37:33.2477233\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -11023,7 +11038,7 @@
     {
       "id": "wb-windowsbase-sr-resource-set-parity",
       "priority": 1,
-      "status": "ready",
+      "status": "in-progress",
       "title": "Expand WindowsBase SR resources to every key WindowsBase references",
       "source": "User decision: expand to all keys. WPF WindowsBase/Resources/Strings.resx has 558 entries and WindowsBase code references 354 of them. The complete item wb-windowsbase-resources-parity only has the 18 keys used by package digital signatures. Review also found SR.Get throws MissingManifestResourceException for unknown keys, which WPF does not do.",
       "dependsOn": [],
@@ -11036,7 +11051,14 @@
         "Match WPF lookup behaviour for unknown keys and null arguments, verified by characterising native WPF on Windows with a throwaway app outside the repo. Run scoped TUnit tests on Windows and Fedora (WSL) for net10.0 and net11.0."
       ],
       "nextActions": "Claim before editing; generate the key list by scanning WindowsBase sources for SR references, then diff against Strings.resx.",
-      "claim": null
+      "claim": {
+        "owner": "claude-haiku-w7-srkeys-2a6d9f1c4e",
+        "expiresUtc": "2026-10-31T14:37:33.2477233\u002B00:00",
+        "scopes": [
+          "src/RPF.WindowsBase/Resources",
+          "tests/RPF.WindowsBase.Tests/WindowsBaseResourcesParity"
+        ]
+      }
     },
     {
       "id": "rpf-macos-build-guard-review-fixes",
