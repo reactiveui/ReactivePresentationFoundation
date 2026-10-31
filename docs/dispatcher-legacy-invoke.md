@@ -37,29 +37,43 @@ with `TargetParameterCountException` and incompatible types with
 A null method throws `ArgumentNullException` naming `method`. Out-of-range
 priorities throw `InvalidEnumArgumentException` naming `priority`; legacy
 invocation also rejects `Inactive` with `ArgumentException`. Omitted priorities
-default to `Send`, and omitted timeouts are infinite.
+default to `Normal`, as WPF does (`Dispatcher.cs` 1158-1160 and 1209-1211), and
+omitted timeouts are infinite.
 
-Owner-thread `Send` executes inline, even with a zero timeout or after shutdown.
-Other owner-thread priorities use a nested managed pump. Foreign calls always
-queue, including `Send`, and require the owner to keep pumping. Joining a foreign
-caller on the owner without pumping can deadlock. Nested waits restore normal
-pumping; disabled processing rejects an owner-thread queued wait.
+Owner-thread `Send` executes inline (`Dispatcher.cs` 1275-1305), even with a zero
+timeout or after shutdown. Other owner-thread priorities, including the default
+`Normal`, queue and wait in a nested dispatcher frame (`DispatcherOperation.cs`
+197-200). Foreign calls always queue, including `Send`, and require the owner to
+keep pumping. Joining a foreign caller on the owner without pumping can deadlock.
+Nested waits restore normal pumping; disabled processing rejects an owner-thread
+queued wait (`Dispatcher.cs` 312-314).
 
 Timeout bounds the wait to start. A pending timeout aborts the callback and
 returns null; a shutdown-aborted operation also returns null. A started callback
 finishes before the caller returns, even after the timeout expires. Negative
 timeouts other than `Timeout.InfiniteTimeSpan` normalize to infinite on the
 owner and throw `ArgumentOutOfRangeException` naming `timeout` on a foreign
-thread.
+thread. WPF also creates a `CancellationTokenSource` from a queued owner timeout,
+so a duration of `TimeSpan.MaxValue` throws `ArgumentOutOfRangeException` naming
+`delay`; RPF currently accepts it (see the limits below).
 
 ## Exceptions and the shared wait helper
 
-RPF uses `Delegate.DynamicInvoke`, so callback failures retain a
-`TargetInvocationException` wrapper and the original failure as `InnerException`.
+Parameterless `Action`, `DispatcherOperationCallback` and `SendOrPostCallback`
+callbacks run directly (`ExceptionWrapper.cs` 67-69 and 86-94), so their failures
+keep the original exception type. Other delegates use `Delegate.DynamicInvoke`
+(`ExceptionWrapper.cs` 80, 102, 109 and 118), so their failures surface as a
+`TargetInvocationException` with the original failure as `InnerException`.
 Legacy invocation uses the dispatcher's exception route on inline and queued
 paths: `UnhandledExceptionFilter` precedes `UnhandledException`, setting
 `RequestCatch = false` suppresses the latter, and `Handled = true` makes Invoke
-return null. Unhandled failures propagate to the caller.
+return null. Unhandled failures propagate to the owner's caller
+(`Dispatcher.cs` 2735-2776 and `DispatcherOperation.cs` 534-536).
+
+For a foreign caller, an unhandled failure propagates out of the owner's pump,
+and the foreign call returns null. WPF instead leaves the foreign caller blocked,
+because an unhandled legacy operation stays `Executing`. This divergence is left
+for a user decision.
 
 The shared wait helper has an explicit `throwOnTimeout` policy. Legacy calls
 return null for their own pending timeout; [modern Action/Func invocation](dispatcher-invoke.md)
@@ -71,16 +85,26 @@ in the shared helper.
 ## Evidence and limits
 
 The [focused validation](../validation/DispatcherLegacyInvoke/README.md) runs
-eight tests against the actual built RPF product DLL. Strict product, metadata,
-and test builds completed with zero warnings and errors. The retained receipt
-reports 29/29 executable lines and 10/10 branches (100%) across the whole new
-legacy source file and all changed modern helper/call-site lines. This is not
+eight tests against the actual built RPF product DLL. Windows builds of the
+product and this harness completed with zero warnings and errors. The retained
+receipt reports 29/29 executable lines and 10/10 branches (100%) across the whole
+new legacy source file and all changed modern helper/call-site lines. It predates
+the tests added for single-argument callbacks, processing-disabled waits and
+foreign failures, and it was not regenerated for this change. This is not
 whole-Dispatcher coverage.
 
-These are tested RPF behaviors, not demonstrated equivalence to an active native
-Windows dispatcher. The available official managed runtime was 10.0.12; its
-active dispatcher could not run on Linux because `user32.dll` was unavailable.
-The separate reference metadata comparison used 10.0.13. In particular, native
-WPF exception wrapping and timeout/abort results were not verified. Public
-sources and these limits are recorded in
+These results describe RPF, checked against WPF source and a throwaway native
+WPF probe on Windows (`net10.0-windows`, kept outside this repository). The probe
+confirmed the default Normal priority, owner and foreign ordering behind pending
+Send and Normal work and ahead of Background work, zero-timeout abort, raw and
+wrapped unhandled failures, handled events, processing-disabled waits, and
+single-argument callbacks. It did not cover shutdown behaviour or the timeout
+abort of a started callback. Two divergences from WPF remain, and both are left
+for a user decision: after an unhandled foreign failure WPF leaves the foreign
+caller blocked while RPF returns null, and RPF accepts a `TimeSpan.MaxValue`
+queued timeout that WPF rejects with `ArgumentOutOfRangeException` naming `delay`.
+
+The official managed runtime 10.0.12 could not exercise an active dispatcher on
+Linux because `user32.dll` was unavailable, and the reference metadata comparison
+used 10.0.13. Public sources and these limits are recorded in
 [public-contract-evidence.txt](../validation/DispatcherLegacyInvoke/records/public-contract-evidence.txt).

@@ -60,7 +60,10 @@ public sealed class LegacyInvokeTests
         Check(inactive.GetType() == typeof(ArgumentException) && inactive.ParamName == "priority", "Legacy Inactive uses ArgumentException.");
         Check((int)dispatcher.Invoke(method, TimeSpan.FromTicks(-1)) == 19, "Owner negative timeout normalizes to infinite.");
         Check((int)dispatcher.Invoke(method, Timeout.InfiniteTimeSpan, DispatcherPriority.Background) == 19, "Explicit infinite timeout.");
-        Check((int)dispatcher.Invoke(method, TimeSpan.Zero) == 19, "Owner Send executes even with zero timeout.");
+
+        // WPF: Dispatcher.cs 1209-1211 queues at Normal, so a zero timeout returns before the callback starts.
+        Check(dispatcher.Invoke(method, TimeSpan.Zero) is null, "Owner Normal with zero timeout returns null before the callback starts.");
+        Check((int)dispatcher.Invoke(method, TimeSpan.Zero, DispatcherPriority.Send) == 19, "Owner Send executes even with zero timeout.");
         RunForeign(() => Check(Throws<ArgumentOutOfRangeException>(() => dispatcher.Invoke(method, TimeSpan.FromTicks(-1))).ParamName == "timeout", "Foreign negative timeout parameter."));
         _ = Throws<TargetParameterCountException>(() => dispatcher.Invoke(method, "extra"));
         _ = Throws<ArgumentException>(() => dispatcher.Invoke((Delegate)(Func<int, int>)(static value => value), "wrong type"));
@@ -73,10 +76,16 @@ public sealed class LegacyInvokeTests
         var dispatcher = new Dispatcher();
         var calls = new List<string>();
         _ = dispatcher.BeginInvoke(() => calls.Add("queued"));
-        _ = dispatcher.Invoke((Delegate)(Action)(() => calls.Add("send")));
+        _ = dispatcher.Invoke((Delegate)(Action)(() => calls.Add("send")), DispatcherPriority.Send);
         Check(calls.SequenceEqual(["send"]), "Send bypasses queued work on the owner.");
         _ = dispatcher.Invoke((Delegate)(Action)(() => calls.Add("background")), DispatcherPriority.Background);
         Check(calls.SequenceEqual(["send", "queued", "background"]), "Owner wait processes higher-priority queued work.");
+
+        // WPF: Dispatcher.cs 1158-1160 queues the default overload at Normal, behind pending normal work.
+        var defaults = new List<string>();
+        _ = dispatcher.BeginInvoke(() => defaults.Add("queued"));
+        _ = dispatcher.Invoke((Delegate)(Action)(() => defaults.Add("default")));
+        Check(defaults.SequenceEqual(["queued", "default"]), "The default overload waits behind queued normal work.");
         _ = dispatcher.BeginInvoke(() =>
         {
             var result = dispatcher.Invoke((Delegate)(Func<int>)(static () => 23), DispatcherPriority.Background);
@@ -88,28 +97,35 @@ public sealed class LegacyInvokeTests
         Check(calls[^1] == "restored", "Nested Invoke restores ordinary pumping.");
     }
 
-    /// <summary>Checks wrapped dynamic failures and the legacy event route on both owner paths.</summary>
+    /// <summary>Checks direct and wrapped callback failures and the legacy event route on both owner paths.</summary>
     [Test]
     public void WrappedFailuresAndHandledEvents()
     {
         var dispatcher = new Dispatcher();
         var failure = new InvalidOperationException("delegate failure");
         Delegate method = (Action)(() => throw failure);
-        var observed = Throws<TargetInvocationException>(() => dispatcher.Invoke(method));
-        Check(ReferenceEquals(observed.InnerException, failure), "DynamicInvoke preserves the underlying exception as InnerException.");
+
+        // WPF: ExceptionWrapper.cs 67-69 calls a parameterless Action directly, so the original exception surfaces.
+        var observed = Throws<InvalidOperationException>(() => dispatcher.Invoke(method));
+        Check(ReferenceEquals(observed, failure), "Action failures surface the original exception.");
+
+        // WPF: ExceptionWrapper.cs 80 and 118 invoke other delegates with DynamicInvoke, which wraps the failure.
+        Delegate function = (Func<int>)(() => throw failure);
+        var wrapped = Throws<TargetInvocationException>(() => dispatcher.Invoke(function));
+        Check(ReferenceEquals(wrapped.InnerException, failure), "Other delegates keep the DynamicInvoke wrapper.");
         var events = new List<string>();
         dispatcher.UnhandledExceptionFilter += (_, args) =>
         {
-            Check(args.Exception is TargetInvocationException, "Legacy filter observes DynamicInvoke wrapping.");
+            Check(ReferenceEquals(args.Exception, failure), "Legacy filter observes the original Action failure.");
             events.Add("filter");
         };
         dispatcher.UnhandledException += (_, args) =>
         {
-            Check(ReferenceEquals(args.Exception.InnerException, failure), "Legacy event preserves failure identity.");
+            Check(ReferenceEquals(args.Exception, failure), "Legacy event preserves failure identity.");
             events.Add("handled");
             args.Handled = true;
         };
-        Check(dispatcher.Invoke(method) is null, "Handled owner Send failure returns null.");
+        Check(dispatcher.Invoke(method) is null, "Handled owner Normal failure returns null.");
         Check(dispatcher.Invoke(method, DispatcherPriority.Background) is null, "Handled queued failure returns null.");
         Check(events.SequenceEqual(["filter", "handled", "filter", "handled"]), "Filter precedes handled event on both paths.");
         var modernFailure = Throws<InvalidOperationException>(() => dispatcher.Invoke((Action)(() => throw failure)));
@@ -117,8 +133,8 @@ public sealed class LegacyInvokeTests
         var filtered = new Dispatcher();
         filtered.UnhandledExceptionFilter += static (_, args) => args.RequestCatch = false;
         filtered.UnhandledException += static (_, _) => throw new InvalidOperationException("Filter should suppress this handler.");
-        var queuedFailure = Throws<TargetInvocationException>(() => filtered.Invoke(method, DispatcherPriority.Background));
-        Check(ReferenceEquals(queuedFailure.InnerException, failure), "Unhandled queued failure propagates through the owner wait.");
+        var queuedFailure = Throws<InvalidOperationException>(() => filtered.Invoke(method, DispatcherPriority.Background));
+        Check(ReferenceEquals(queuedFailure, failure), "Unhandled queued failure propagates through the owner wait.");
     }
 
     /// <summary>Checks foreign ownership, actual results, zero timeout, and shutdown abort.</summary>
@@ -134,7 +150,7 @@ public sealed class LegacyInvokeTests
         Check(!called, "A timeout aborts the pending callback.");
         dispatcher.InvokeShutdown();
         RunForeign(() => Check(dispatcher.Invoke((Delegate)(Func<int>)(static () => 31)) is null, "Shutdown abort returns null."));
-        Check((int)dispatcher.Invoke((Delegate)(Func<int>)(static () => 37)) == 37, "Owner Send remains inline after shutdown, matching the shared core.");
+        Check((int)dispatcher.Invoke((Delegate)(Func<int>)(static () => 37), DispatcherPriority.Send) == 37, "Owner Send remains inline after shutdown, matching the shared core.");
     }
 
     /// <summary>Checks cleanup when unrelated queued work interrupts the nested wait.</summary>
@@ -151,6 +167,9 @@ public sealed class LegacyInvokeTests
         Check(!called, "Interrupted wait reclaims its pending callback.");
         using var scope = dispatcher.DisableProcessing();
         _ = Throws<InvalidOperationException>(() => dispatcher.Invoke((Delegate)(Func<int>)(static () => 41), DispatcherPriority.Background));
+
+        // WPF: Dispatcher.cs 312-314 rejects a processing-disabled wait, and the default overload queues at Normal (Dispatcher.cs 1158-1160).
+        _ = Throws<InvalidOperationException>(() => dispatcher.Invoke((Delegate)(Func<int>)(static () => 42)));
     }
 
     /// <summary>Checks the shared helper's explicit modern timeout policy and both modern call sites.</summary>
