@@ -8,16 +8,16 @@ namespace System.Windows.Threading;
 /// <summary>Invokes delegates synchronously with their argument lists and legacy exception route.</summary>
 public sealed partial class Dispatcher
 {
-    /// <summary>Executes a delegate synchronously at send priority.</summary>
+    /// <summary>Executes a delegate synchronously at normal priority.</summary>
     /// <param name="method">The delegate.</param>
     /// <param name="args">The delegate arguments, or null for no arguments.</param>
     /// <returns>The delegate result, or null when no result is available.</returns>
 #nullable disable annotations
     public object Invoke(Delegate method, params object[] args)
 #nullable restore annotations
-        => LegacyInvoke(method, DispatcherPriority.Send, Timeout.InfiniteTimeSpan, args);
+        => LegacyInvoke(method, DispatcherPriority.Normal, Timeout.InfiniteTimeSpan, args);
 
-    /// <summary>Executes a delegate at send priority with a bounded wait to start.</summary>
+    /// <summary>Executes a delegate at normal priority with a bounded wait to start.</summary>
     /// <param name="method">The delegate.</param>
     /// <param name="timeout">The maximum wait to start, or an infinite duration.</param>
     /// <param name="args">The delegate arguments, or null for no arguments.</param>
@@ -25,7 +25,7 @@ public sealed partial class Dispatcher
 #nullable disable annotations
     public object Invoke(Delegate method, TimeSpan timeout, params object[] args)
 #nullable restore annotations
-        => LegacyInvoke(method, DispatcherPriority.Send, timeout, args);
+        => LegacyInvoke(method, DispatcherPriority.Normal, timeout, args);
 
     /// <summary>Executes a delegate at the requested priority with a bounded wait to start.</summary>
     /// <param name="method">The delegate.</param>
@@ -149,7 +149,7 @@ public sealed partial class Dispatcher
         {
             try
             {
-                return method.DynamicInvoke(args);
+                return InvokeLegacyDelegate(method, args);
             }
             catch (Exception exception)
             {
@@ -158,7 +158,7 @@ public sealed partial class Dispatcher
             }
         }
 
-        var operation = new DispatcherDelegateOperation(this, () => method.DynamicInvoke(args), priority);
+        var operation = new DispatcherDelegateOperation(this, () => InvokeLegacyDelegate(method, args), priority);
         InvokeOperation(operation, timeout, throwOnTimeout: false, CancellationToken.None);
         return operation.Result;
     }
