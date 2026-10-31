@@ -23,7 +23,6 @@
     "wb-nativeaot-smoke-parity",
     "wb-aot-trim-warnings-windowsbase",
     "wb-aot-trim-dependencyproperty-parity",
-    "rpf-macos-guard-scanner-fixes",
     "relative-source-initialization-parity",
     "deferred-resource-dictionary-parity",
     "deferrable-content-bridge",
@@ -110,6 +109,14 @@
           "tests/RPF.WindowsBase.Tests/DispatcherLegacyInvokePriority"
         ],
         "tokenHash": "E7287D19BE86EEB7D5242DE75606B4CBDB62AF756F4E7EC25A5ED3CC8C5BFA29"
+      },
+      "rpf-macos-guard-scanner-fixes": {
+        "owner": "claude-haiku-w8-macos-9d4f1b6e2c",
+        "expiresUtc": "2026-10-31T17:43:02.8821166\u002B00:00",
+        "scopes": [
+          "tests/RPF.Platform.Guard"
+        ],
+        "tokenHash": "2BFF0532AFDCA3CB4E26F9D90F9D4BF9BDBCFD9E645E14D20921233A1BCCFF82"
       }
     },
     "completed": {
@@ -7264,6 +7271,13 @@
         "command": "claim",
         "baseCommit": "43a76f4e8380cf1cf4885734b12ae359286be9ce",
         "validUntilUtc": "2026-10-31T17:42:42.4367734\u002B00:00"
+      },
+      "a8930b08f64d457eb46ffdaf9439941e": {
+        "id": "rpf-macos-guard-scanner-fixes",
+        "owner": "claude-haiku-w8-macos-9d4f1b6e2c",
+        "command": "claim",
+        "baseCommit": "e9be86fc50d7fd682efb72403ce3514f16311335",
+        "validUntilUtc": "2026-10-31T17:43:02.8821166\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -11207,7 +11221,7 @@
     {
       "id": "rpf-macos-guard-scanner-fixes",
       "priority": 1,
-      "status": "ready",
+      "status": "in-progress",
       "title": "Close interop scanner false negatives from macOS guard review",
       "source": "Review of rpf-macos-build-guard-review-fixes found: IsWindowsLibrary treats any non-.dll name such as winspool.drv as portable, three native-interop names (NativeLibrary.GetExport, NativeLibrary.TryGetExport, Marshal.GetFunctionPointerForDelegate) have no fixture, and compiler-generated lambda or async classes inside Windows-only members may be reported falsely.",
       "dependsOn": [],
@@ -11219,7 +11233,13 @@
         "Add a fixture for each of the three native-interop names, and handle compiler-generated nested types inside Windows-only members. Run the guard tests and the cross-RID build for osx-arm64 and osx-x64 on Windows and Fedora (WSL), quoting counts."
       ],
       "nextActions": "Claim before editing; write the failing fixtures first.",
-      "claim": null
+      "claim": {
+        "owner": "claude-haiku-w8-macos-9d4f1b6e2c",
+        "expiresUtc": "2026-10-31T17:43:02.8821166\u002B00:00",
+        "scopes": [
+          "tests/RPF.Platform.Guard"
+        ]
+      }
     }
   ]
 }
