@@ -93,14 +93,6 @@
         ],
         "tokenHash": "8355F0ED7C77EE88ECB70B8037E102E1C560E7721E5E93B94089A0A016310DC6"
       },
-      "rpf-sdk-sample-fedora-evidence": {
-        "owner": "claude-haiku-w9-sdk-7c3a1e9d4b",
-        "expiresUtc": "2026-10-31T19:36:26.1953103\u002B00:00",
-        "scopes": [
-          "samples/RPF.MigrationSample"
-        ],
-        "tokenHash": "022E5B0FCFCDE7D9F6240417E95C9E4962D71A7E3C3A7109B3A9E7EFAEDEA046"
-      },
       "dispatcher-invoke-delegate-priority-parity": {
         "owner": "claude-haiku-w9-dispatch-2b8e5f1c7a",
         "expiresUtc": "2026-10-31T19:38:00.0598606\u002B00:00",
@@ -496,6 +488,13 @@
         "tests": "Windows net10.0 and net11.0 guard tests (--treenode-filter /*/*/WindowsInteropGuardTests/* --maximum-parallel-tests 1 --progress off): 24 total, 0 failed, 22 succeeded, 2 skipped by OS gate each. Fedora 45 WSL net10.0 and net11.0: 24 total, 0 failed, 24 succeeded, 0 skipped. Host builds net10.0 and net11.0 on Windows and Fedora: 0 warnings, 0 errors. Cross-RID osx-arm64 and osx-x64 builds for net10.0 and net11.0 on Windows and Fedora (8 builds): 0 warnings, 0 errors each.",
         "completedUtc": "2026-10-31T18:10:29.5973933\u002B00:00",
         "owner": "claude-haiku-w9-macos-4e9b2d6a1f"
+      },
+      "rpf-sdk-sample-fedora-evidence": {
+        "commit": "7e92e8a8d8d765e84233ec02862b04c3a548ce53",
+        "summary": "Wrapped the Headline style so the greeting fits the 480-pixel window. Ran the sample under nested Weston on Fedora with window content and a Press me click (Presses 0 to 1), with logs and screenshots in evidence/fedora. Re-captured Windows native and portable screenshots after the fix (evidence/windows). README verification base is origin/main d1409b5f5 plus this change.",
+        "tests": "origin/main d1409b5f5 pack exit 0, 39 RPF packages. Windows: sample native (WindowsWpf, net10.0-windows) and portable (net10.0) builds 0 Warning(s) 0 Error(s); SDK test build net10.0 and net11.0 0 Warning(s) 0 Error(s); SampleMigrationTests total 2 failed 0 succeeded 2 on net10.0 and net11.0. Fedora WSL RPF-Fedora45-Dev: sample build 0 Warning(s) 0 Error(s); SDK tests net10.0 and net11.0 total 2 failed 0 succeeded 2. Post-rebase on 98043e61e: Windows net10.0 test build and filter total 2 failed 0 succeeded 2, sample build 0 Warning(s) 0 Error(s); net11.0 not rerun after the rebase.",
+        "completedUtc": "2026-10-31T18:18:33.1001975\u002B00:00",
+        "owner": "claude-haiku-w9-sdk-7c3a1e9d4b"
       }
     },
     "checkpoints": {
@@ -7361,6 +7360,13 @@
         "command": "complete",
         "baseCommit": "5b2b8fb3a8f2fc6e51847d4982fa3fe73e4b3e33",
         "validUntilUtc": "2026-10-31T19:35:58.5131129\u002B00:00"
+      },
+      "c4c5ad8b2152403d9bf4bad9b640d795": {
+        "id": "rpf-sdk-sample-fedora-evidence",
+        "owner": "claude-haiku-w9-sdk-7c3a1e9d4b",
+        "command": "complete",
+        "baseCommit": "7e92e8a8d8d765e84233ec02862b04c3a548ce53",
+        "validUntilUtc": "2026-10-31T19:36:26.1953103\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -11360,7 +11366,7 @@
     {
       "id": "rpf-sdk-sample-fedora-evidence",
       "priority": 1,
-      "status": "in-progress",
+      "status": "complete",
       "title": "Record interactive Fedora evidence for the SDK migration sample",
       "source": "Review of complete item rpf-sdk-wpf-migration-sample: the Fedora check is a 20-second kill -0 liveness probe under Weston with no window content or button interaction. The README verification base points to 963f80e45, which is stale, and the greeting headline at FontSize 26 clips in the 480-wide window.",
       "dependsOn": [],
@@ -11372,12 +11378,13 @@
         "Fix the clipped greeting headline so it fits the 480-wide window, and re-capture the Windows screenshots. Quote the commands and results."
       ],
       "nextActions": "Claim before editing; capture the Fedora run first to confirm what the sample currently renders.",
-      "claim": {
-        "owner": "claude-haiku-w9-sdk-7c3a1e9d4b",
-        "expiresUtc": "2026-10-31T19:36:26.1953103\u002B00:00",
-        "scopes": [
-          "samples/RPF.MigrationSample"
-        ]
+      "claim": null,
+      "completion": {
+        "commit": "7e92e8a8d8d765e84233ec02862b04c3a548ce53",
+        "summary": "Wrapped the Headline style so the greeting fits the 480-pixel window. Ran the sample under nested Weston on Fedora with window content and a Press me click (Presses 0 to 1), with logs and screenshots in evidence/fedora. Re-captured Windows native and portable screenshots after the fix (evidence/windows). README verification base is origin/main d1409b5f5 plus this change.",
+        "tests": "origin/main d1409b5f5 pack exit 0, 39 RPF packages. Windows: sample native (WindowsWpf, net10.0-windows) and portable (net10.0) builds 0 Warning(s) 0 Error(s); SDK test build net10.0 and net11.0 0 Warning(s) 0 Error(s); SampleMigrationTests total 2 failed 0 succeeded 2 on net10.0 and net11.0. Fedora WSL RPF-Fedora45-Dev: sample build 0 Warning(s) 0 Error(s); SDK tests net10.0 and net11.0 total 2 failed 0 succeeded 2. Post-rebase on 98043e61e: Windows net10.0 test build and filter total 2 failed 0 succeeded 2, sample build 0 Warning(s) 0 Error(s); net11.0 not rerun after the rebase.",
+        "completedUtc": "2026-10-31T18:18:33.1001975\u002B00:00",
+        "owner": "claude-haiku-w9-sdk-7c3a1e9d4b"
       }
     },
     {
