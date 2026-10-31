@@ -2,11 +2,9 @@
   "version": 1,
   "nextReady": [
     "grid-definition-offset-parity",
-    "dependency-property-metadata-validation-parity",
     "github-central-task-locking",
     "binding-expression-status-api",
     "binding-source-transfer-dirty-phases",
-    "freezable-frozen-current-binding",
     "framework-language-api-metadata",
     "textblock-inline-parent-publication",
     "dependency-property-recovery-publication",
@@ -196,6 +194,31 @@
           "tests/RPF.WindowsBase.Tests/ContentTypeInternalParity"
         ],
         "tokenHash": "520C3E4728FE6524522A4B222E2C341756E464A3679A13BD6A3BFDFB3CD168F9"
+      },
+      "dependency-property-metadata-validation-parity": {
+        "owner": "claude-haiku-w5-7-dependen-7c1e5a9d3b",
+        "expiresUtc": "2026-10-31T08:56:57.8765001\u002B00:00",
+        "scopes": [
+          "src/RPF.WindowsBase/DependencyProperty.cs",
+          "tests/RPF.WindowsBase.Tests/DependencyObjectTypeTests.cs",
+          "tests/RPF.WindowsBase.Tests/DependencyPropertyMetadataTests.CallbackOwnership.cs",
+          "tests/RPF.WindowsBase.Tests/DependencyPropertyMetadataValidationParity",
+          "src/RPF.WindowsBase/PropertyMetadata.cs",
+          "tests/RPF.WindowsBase.Tests/PropertyMetadataLifecycleTests.cs",
+          "tests/RPF.WindowsBase.Tests/DependencyPropertyReadOnlyApplicationTests.cs",
+          "tests/RPF.WindowsBase.Tests/DependencyPropertyReadOnlyApplicationTests.DefaultValidation.cs",
+          "tests/RPF.WindowsBase.Tests/DependencyPropertyReadOnlyApplicationTests.Helpers.cs",
+          "src/RPF.PresentationFramework/ButtonBase.cs",
+          "src/RPF.PresentationFramework/ButtonBase.Commands.cs",
+          "src/RPF.PresentationFramework/MenuItem.cs",
+          "src/RPF.PresentationFramework/MenuItem.Commands.cs",
+          "src/RPF.PresentationFramework/Slider.cs",
+          "src/RPF.PresentationFramework/ProgressBar.cs",
+          "src/RPF.PresentationFramework/ToolTip.cs",
+          "tests/RPF.Presentation.Tests/ControlMetadataSubtypeParity",
+          "tests/RPF.Presentation.Tests/StyleSealingTests.cs"
+        ],
+        "tokenHash": "81BCB6203F31CA39AE0379EA03733C80BF994C97DBA11236F3E0FBB3A1384831"
       }
     },
     "completed": {
@@ -6906,6 +6929,13 @@
         "command": "claim",
         "baseCommit": "4e49df44f764f1d84372cfd31e500496c26e531b",
         "validUntilUtc": "2026-10-31T08:56:23.6757997\u002B00:00"
+      },
+      "345b74fae6794e2da85dfa4a6d2b00ff": {
+        "id": "dependency-property-metadata-validation-parity",
+        "owner": "claude-haiku-w5-7-dependen-7c1e5a9d3b",
+        "command": "claim",
+        "baseCommit": "96957a3101d9b204311726c143fdc91baa4b1052",
+        "validUntilUtc": "2026-10-31T08:56:57.8765001\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -8066,7 +8096,7 @@
     {
       "id": "dependency-property-metadata-validation-parity",
       "priority": 1,
-      "status": "ready",
+      "status": "in-progress",
       "title": "Match WPF dependency-property metadata validation",
       "source": "WPF GetMetadata and OverrideMetadata validate DependencyObject types and treat a null DependencyObjectType descriptor as the default metadata.",
       "dependsOn": [],
@@ -8095,7 +8125,30 @@
         "Correct conflicting existing tests and add focused Linux coverage for type, null descriptor, root fallback, keyed and read-only validation."
       ],
       "nextActions": "Review retained WPF DependencyProperty and DependencyObjectType source and preserve unrelated dependency-object recovery work.",
-      "claim": null,
+      "claim": {
+        "owner": "claude-haiku-w5-7-dependen-7c1e5a9d3b",
+        "expiresUtc": "2026-10-31T08:56:57.8765001\u002B00:00",
+        "scopes": [
+          "src/RPF.WindowsBase/DependencyProperty.cs",
+          "tests/RPF.WindowsBase.Tests/DependencyObjectTypeTests.cs",
+          "tests/RPF.WindowsBase.Tests/DependencyPropertyMetadataTests.CallbackOwnership.cs",
+          "tests/RPF.WindowsBase.Tests/DependencyPropertyMetadataValidationParity",
+          "src/RPF.WindowsBase/PropertyMetadata.cs",
+          "tests/RPF.WindowsBase.Tests/PropertyMetadataLifecycleTests.cs",
+          "tests/RPF.WindowsBase.Tests/DependencyPropertyReadOnlyApplicationTests.cs",
+          "tests/RPF.WindowsBase.Tests/DependencyPropertyReadOnlyApplicationTests.DefaultValidation.cs",
+          "tests/RPF.WindowsBase.Tests/DependencyPropertyReadOnlyApplicationTests.Helpers.cs",
+          "src/RPF.PresentationFramework/ButtonBase.cs",
+          "src/RPF.PresentationFramework/ButtonBase.Commands.cs",
+          "src/RPF.PresentationFramework/MenuItem.cs",
+          "src/RPF.PresentationFramework/MenuItem.Commands.cs",
+          "src/RPF.PresentationFramework/Slider.cs",
+          "src/RPF.PresentationFramework/ProgressBar.cs",
+          "src/RPF.PresentationFramework/ToolTip.cs",
+          "tests/RPF.Presentation.Tests/ControlMetadataSubtypeParity",
+          "tests/RPF.Presentation.Tests/StyleSealingTests.cs"
+        ]
+      },
       "lastCheckpoint": {
         "commit": "84f4d47b29e28d5e0e9b6edaf2fa7801de364594",
         "summary": "Align metadata defaults, validation/authorization and callback publication ordering; preserve compatible control metadata subtypes (partial)",
