@@ -16,7 +16,6 @@
     "wb-diagnostics-compat-parity",
     "fe-layout-property-fields-parity",
     "wb-compound-storage-parity",
-    "wb-windowsbase-resources-parity",
     "wb-rights-management-parity",
     "rpf-sdk-wpf-migration-sample",
     "relative-source-initialization-parity",
@@ -135,6 +134,15 @@
           "tests/RPF.WindowsBase.Tests/AotTrimWarnings"
         ],
         "tokenHash": "6D100630FBD111CAB96D97C67278617AD067038EF2C8D954DB93959A66FDD6E7"
+      },
+      "wb-windowsbase-resources-parity": {
+        "owner": "claude-haiku-w6-resources-6c9f4a1d3e",
+        "expiresUtc": "2026-10-31T12:46:01.3428762\u002B00:00",
+        "scopes": [
+          "src/RPF.WindowsBase/Resources",
+          "tests/RPF.WindowsBase.Tests/WindowsBaseResourcesParity"
+        ],
+        "tokenHash": "40E17D9FF932E15993C86DCD5DEA8229DB693895CA04EBB65CF60A5118F50B59"
       }
     },
     "completed": {
@@ -7057,6 +7065,13 @@
         "command": "claim",
         "baseCommit": "8cab6e00ef4b6ec3dab01bc44428e50dc2c9e9b2",
         "validUntilUtc": "2026-10-31T12:45:12.5290502\u002B00:00"
+      },
+      "e3d5b768781644b4ab602ab868d1de7b": {
+        "id": "wb-windowsbase-resources-parity",
+        "owner": "claude-haiku-w6-resources-6c9f4a1d3e",
+        "command": "claim",
+        "baseCommit": "d29a4246efa2532ba2301129520ebd134c937dca",
+        "validUntilUtc": "2026-10-31T12:46:01.3428762\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -10698,7 +10713,7 @@
     {
       "id": "wb-windowsbase-resources-parity",
       "priority": 1,
-      "status": "ready",
+      "status": "in-progress",
       "title": "Add WindowsBase SR resource strings",
       "source": "WPF WindowsBase reads 18 SR resource strings from its Resources/Strings.resx; RPF.WindowsBase lacks that resource set, so WindowsBase messages that depend on it have no resource source.",
       "dependsOn": [],
@@ -10711,7 +10726,14 @@
         "Add focused TUnit tests that resolve every key and check the invariant text and format-argument substitution against the dotnet/wpf Strings.resx; run Windows and Linux on net10.0 and net11.0."
       ],
       "nextActions": "Claim before editing; compare the 18 keys in dotnet/wpf Resources/Strings.resx with existing RPF.WindowsBase message constants before choosing the accessor shape.",
-      "claim": null
+      "claim": {
+        "owner": "claude-haiku-w6-resources-6c9f4a1d3e",
+        "expiresUtc": "2026-10-31T12:46:01.3428762\u002B00:00",
+        "scopes": [
+          "src/RPF.WindowsBase/Resources",
+          "tests/RPF.WindowsBase.Tests/WindowsBaseResourcesParity"
+        ]
+      }
     },
     {
       "id": "wb-package-signatures-parity",
