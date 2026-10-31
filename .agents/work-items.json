@@ -22,6 +22,7 @@
     "wb-contenttype-internal-parity",
     "wb-windowsbase-resources-parity",
     "wb-rights-management-parity",
+    "rpf-sdk-wpf-migration-sample",
     "relative-source-initialization-parity",
     "deferred-resource-dictionary-parity",
     "deferrable-content-bridge",
@@ -42,6 +43,7 @@
     "xaml-getobject-declared-type",
     "xaml-getobject-failed-completion",
     "wb-splash-screen-parity",
+    "rpf-macos-build-guard-parity",
     "textblock-content-host-parity",
     "textblock-inline-formatting",
     "queue-history-scan-optimization"
@@ -91,6 +93,14 @@
           "tests/RPF.Baml.Tests/WpfDeferredLoaderLineInfo"
         ],
         "tokenHash": "8355F0ED7C77EE88ECB70B8037E102E1C560E7721E5E93B94089A0A016310DC6"
+      },
+      "wb-nativeaot-smoke-parity": {
+        "owner": "claude-haiku-w5-0-wbnativ-7c1e5a9d3b",
+        "expiresUtc": "2026-10-31T08:52:33.1054053\u002B00:00",
+        "scopes": [
+          "tests/RPF.Aot.Smoke"
+        ],
+        "tokenHash": "97D1ED48A4936CBA042571C5858DD2FA61CC5335315C06C6078739E1B2AF62B3"
       }
     },
     "completed": {
@@ -6745,6 +6755,13 @@
         "command": "release",
         "baseCommit": "f865af5271ffbbd23d3bbf33467c69a4da0e7b63",
         "validUntilUtc": "2026-10-31T08:11:09.6091973\u002B00:00"
+      },
+      "ebe2da59a91341a29e15f313a020eea1": {
+        "id": "wb-nativeaot-smoke-parity",
+        "owner": "claude-haiku-w5-0-wbnativ-7c1e5a9d3b",
+        "command": "claim",
+        "baseCommit": "fb61613cbae8a7a8099f473f771c7e951e72324a",
+        "validUntilUtc": "2026-10-31T08:52:33.1054053\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -10473,7 +10490,7 @@
     {
       "id": "wb-nativeaot-smoke-parity",
       "priority": 1,
-      "status": "ready",
+      "status": "in-progress",
       "title": "Verify Native AOT publish of RPF WindowsBase and PresentationCore",
       "source": "Requirement: RPF should be Native AOT friendly. The repository has no AOT or trim verification, so AOT compatibility is unproven.",
       "dependsOn": [],
@@ -10485,7 +10502,13 @@
         "Publish with PublishAot for win-x64 and linux-x64 with zero trim and AOT warnings, run the published binary on Windows and Fedora (WSL), and record the output. Fix or report every trim or AOT warning; do not suppress without user approval."
       ],
       "nextActions": "Claim before editing; add the smoke project and run a trimmed publish first to list warnings.",
-      "claim": null
+      "claim": {
+        "owner": "claude-haiku-w5-0-wbnativ-7c1e5a9d3b",
+        "expiresUtc": "2026-10-31T08:52:33.1054053\u002B00:00",
+        "scopes": [
+          "tests/RPF.Aot.Smoke"
+        ]
+      }
     },
     {
       "id": "rpf-sdk-wpf-migration-sample",
