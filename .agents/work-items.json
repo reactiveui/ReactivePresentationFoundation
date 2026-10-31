@@ -10951,6 +10951,78 @@
       ],
       "nextActions": "Claim before editing; reproduce the warnings with a trimmed PublishAot of tests/RPF.Aot.Smoke first, then remove them in the listed scopes.",
       "claim": null
+    },
+    {
+      "id": "wb-windowsbase-sr-resource-set-parity",
+      "priority": 1,
+      "status": "ready",
+      "title": "Expand WindowsBase SR resources to every key WindowsBase references",
+      "source": "User decision: expand to all keys. WPF WindowsBase/Resources/Strings.resx has 558 entries and WindowsBase code references 354 of them. The complete item wb-windowsbase-resources-parity only has the 18 keys used by package digital signatures. Review also found SR.Get throws MissingManifestResourceException for unknown keys, which WPF does not do.",
+      "dependsOn": [],
+      "scopes": [
+        "src/RPF.WindowsBase/Resources",
+        "tests/RPF.WindowsBase.Tests/WindowsBaseResourcesParity"
+      ],
+      "acceptanceCriteria": [
+        "Add every key that WindowsBase references (354 in the WPF source) with the exact WPF value from Strings.resx, and make the exact-count test derive its expected set from the WPF reference rather than a hard-coded 18.",
+        "Match WPF lookup behaviour for unknown keys and null arguments, verified by characterising native WPF on Windows with a throwaway app outside the repo. Run scoped TUnit tests on Windows and Fedora (WSL) for net10.0 and net11.0."
+      ],
+      "nextActions": "Claim before editing; generate the key list by scanning WindowsBase sources for SR references, then diff against Strings.resx.",
+      "claim": null
+    },
+    {
+      "id": "rpf-macos-build-guard-review-fixes",
+      "priority": 1,
+      "status": "ready",
+      "title": "Close macOS guard gaps found in review",
+      "source": "Review of complete item rpf-macos-build-guard-parity found: the interop scanner misses NativeLibrary and Marshal.GetDelegateForFunctionPointer use in PresentationTraceSources.cs, extension-less DllImport names are not reported, and the implementing agent used git stash in a shared clone.",
+      "dependsOn": [],
+      "scopes": [
+        "tests/RPF.Platform.Guard",
+        "src/RPF.WindowsBase/PresentationTraceSources.cs"
+      ],
+      "acceptanceCriteria": [
+        "Extend the interop scanner to report NativeLibrary loads, Marshal delegate marshalling and DllImport names without an extension, with fixtures for each, and guard or refactor PresentationTraceSources.cs so the osx-arm64 and osx-x64 cross-RID builds have zero platform warnings.",
+        "Record in the checkpoint that the earlier implementation used git stash in a shared clone. Run cross-RID builds on Fedora (WSL) and Windows, build only, and quote the warning counts."
+      ],
+      "nextActions": "Claim before editing; reproduce the cross-RID platform warnings first, then extend the scanner fixtures.",
+      "claim": null
+    },
+    {
+      "id": "wb-aot-trim-dependencyproperty-parity",
+      "priority": 1,
+      "status": "ready",
+      "title": "Remove IL2067 trim warnings from DependencyProperty registration",
+      "source": "User decision: widen trim work into DependencyProperty.cs. Trim warnings IL2067 come from Activator.CreateInstance in PrepareRegistrationMetadata and AutoGenerateMetadata (src/RPF.WindowsBase/DependencyProperty.cs around lines 557 and 569), outside the wb-aot-trim-warnings-windowsbase scopes.",
+      "dependsOn": [],
+      "scopes": [
+        "src/RPF.WindowsBase/DependencyProperty.cs",
+        "tests/RPF.WindowsBase.Tests/AotDependencyPropertyRegistration"
+      ],
+      "acceptanceCriteria": [
+        "Replace the Activator.CreateInstance calls with AOT-safe registration that keeps the WPF behaviour of default metadata creation, without suppressions. A trimmed PublishAot of tests/RPF.Aot.Smoke for win-x64 must report no IL2067 at these sites.",
+        "Add TUnit tests for the default metadata created by registration, run on Windows and Fedora (WSL) for net10.0 and net11.0, and quote counts."
+      ],
+      "nextActions": "Claim before editing; reproduce the IL2067 warnings with a trimmed PublishAot first.",
+      "claim": null
+    },
+    {
+      "id": "dispatcher-invoke-delegate-priority-parity",
+      "priority": 1,
+      "status": "ready",
+      "title": "Match WPF priority for Dispatcher.Invoke(Delegate, params object[])",
+      "source": "User decision: match WPF. Review of dispatcher-legacy-begininvoke-parity found that Invoke(Delegate, params object[]) routes at DispatcherPriority.Send in src/RPF.WindowsBase/Dispatcher.LegacyInvoke.cs, and the reviewer read the WPF source as different. Verify against WPF before changing anything.",
+      "dependsOn": [],
+      "scopes": [
+        "src/RPF.WindowsBase/Dispatcher.LegacyInvoke.cs",
+        "tests/RPF.WindowsBase.Tests/DispatcherLegacyInvokePriority"
+      ],
+      "acceptanceCriteria": [
+        "Read WPF Dispatcher.Invoke(Delegate, params object[]) in the WPF source and match its priority and ordering exactly. Confirm natively on Windows with a throwaway app outside the repo, and record the result.",
+        "Add TUnit tests pinning the ordering relative to queued work, and run them on Windows and Fedora (WSL) for net10.0 and net11.0."
+      ],
+      "nextActions": "Claim before editing; read the WPF Dispatcher source for the delegate overloads first.",
+      "claim": null
     }
   ]
 }
