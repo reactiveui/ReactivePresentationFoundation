@@ -23,7 +23,6 @@
     "wb-aot-trim-warnings-windowsbase",
     "wb-windowsbase-sr-resource-set-parity",
     "wb-aot-trim-dependencyproperty-parity",
-    "dispatcher-invoke-delegate-priority-parity",
     "relative-source-initialization-parity",
     "deferred-resource-dictionary-parity",
     "deferrable-content-bridge",
@@ -110,6 +109,15 @@
           "src/RPF.WindowsBase/PresentationTraceSources.cs"
         ],
         "tokenHash": "0DB3155F9CCF900BB7FF3828EF5F43FCA58363DC5E0C91BC232FE5719715EECF"
+      },
+      "dispatcher-invoke-delegate-priority-parity": {
+        "owner": "claude-haiku-w7-dispatch-4d9a2e7c1b",
+        "expiresUtc": "2026-10-31T14:36:52.6221093\u002B00:00",
+        "scopes": [
+          "src/RPF.WindowsBase/Dispatcher.LegacyInvoke.cs",
+          "tests/RPF.WindowsBase.Tests/DispatcherLegacyInvokePriority"
+        ],
+        "tokenHash": "1C29C916AEA253318E3AF350184718E557D1C7E94E09005B7A77E7775E25251B"
       }
     },
     "completed": {
@@ -7151,6 +7159,13 @@
         "command": "claim",
         "baseCommit": "15119af7845e459003a3c2ce2da6e87a2ca1c99b",
         "validUntilUtc": "2026-10-31T14:36:34.3858267\u002B00:00"
+      },
+      "5dec3590513d44248f480293918a1cfa": {
+        "id": "dispatcher-invoke-delegate-priority-parity",
+        "owner": "claude-haiku-w7-dispatch-4d9a2e7c1b",
+        "command": "claim",
+        "baseCommit": "d08e47c57eb7809960f56da615b2e5e94ec942d2",
+        "validUntilUtc": "2026-10-31T14:36:52.6221093\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -11054,7 +11069,7 @@
     {
       "id": "dispatcher-invoke-delegate-priority-parity",
       "priority": 1,
-      "status": "ready",
+      "status": "in-progress",
       "title": "Match WPF priority for Dispatcher.Invoke(Delegate, params object[])",
       "source": "User decision: match WPF. Review of dispatcher-legacy-begininvoke-parity found that Invoke(Delegate, params object[]) routes at DispatcherPriority.Send in src/RPF.WindowsBase/Dispatcher.LegacyInvoke.cs, and the reviewer read the WPF source as different. Verify against WPF before changing anything.",
       "dependsOn": [],
@@ -11067,7 +11082,14 @@
         "Add TUnit tests pinning the ordering relative to queued work, and run them on Windows and Fedora (WSL) for net10.0 and net11.0."
       ],
       "nextActions": "Claim before editing; read the WPF Dispatcher source for the delegate overloads first.",
-      "claim": null
+      "claim": {
+        "owner": "claude-haiku-w7-dispatch-4d9a2e7c1b",
+        "expiresUtc": "2026-10-31T14:36:52.6221093\u002B00:00",
+        "scopes": [
+          "src/RPF.WindowsBase/Dispatcher.LegacyInvoke.cs",
+          "tests/RPF.WindowsBase.Tests/DispatcherLegacyInvokePriority"
+        ]
+      }
     }
   ]
 }
