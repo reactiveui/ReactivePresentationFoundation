@@ -2,6 +2,7 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 using System.ComponentModel;
+using System.Diagnostics.CodeAnalysis;
 using System.Windows;
 
 #nullable disable annotations
@@ -11,6 +12,13 @@ namespace MS.Internal.ComponentModel;
 /// <summary>Supplies marked dependency-property descriptors through the ordinary component-model provider chain.</summary>
 internal sealed partial class DependencyObjectProvider : TypeDescriptionProvider
 {
+    /// <summary>Matches the framework's member annotation on the object type passed to TypeDescriptionProvider.GetTypeDescriptor.</summary>
+    private const DynamicallyAccessedMemberTypes DescriptorMemberTypes =
+        DynamicallyAccessedMemberTypes.Interfaces | DynamicallyAccessedMemberTypes.AllMethods |
+        DynamicallyAccessedMemberTypes.AllFields | DynamicallyAccessedMemberTypes.AllProperties |
+        DynamicallyAccessedMemberTypes.AllEvents | DynamicallyAccessedMemberTypes.AllConstructors |
+        DynamicallyAccessedMemberTypes.AllNestedTypes;
+
     /// <summary>Serializes only cache lookup/publication, never application provider callbacks.</summary>
     private static readonly Lock CacheGate = new();
 
@@ -24,10 +32,11 @@ internal sealed partial class DependencyObjectProvider : TypeDescriptionProvider
     }
 
     /// <inheritdoc/>
-    public override ICustomTypeDescriptor GetTypeDescriptor(Type objectType, object instance) =>
+    public override ICustomTypeDescriptor GetTypeDescriptor([DynamicallyAccessedMembers(DescriptorMemberTypes)] Type objectType, object instance) =>
         new Description(base.GetTypeDescriptor(objectType, instance), objectType, instance);
 
     /// <inheritdoc/>
+    [RequiresUnreferencedCode("The Type of instance cannot be statically discovered.")]
     public override ICustomTypeDescriptor GetExtendedTypeDescriptor(object instance)
     {
         var descriptor = base.GetExtendedTypeDescriptor(instance);
@@ -52,9 +61,13 @@ internal sealed partial class DependencyObjectProvider : TypeDescriptionProvider
     private sealed class Description(ICustomTypeDescriptor parent, Type objectType, object instance) : CustomTypeDescriptor(parent)
     {
         /// <inheritdoc/>
+        [RequiresUnreferencedCode("PropertyDescriptor's PropertyType cannot be statically discovered.")]
         public override PropertyDescriptorCollection GetProperties() => GetProperties(null);
 
         /// <inheritdoc/>
+        [RequiresUnreferencedCode(
+            "PropertyDescriptor's PropertyType cannot be statically discovered. " +
+            "The public parameterless constructor or the 'Default' static field may be trimmed from the Attribute's Type.")]
         public override PropertyDescriptorCollection GetProperties(Attribute[] attributes)
         {
             var filter = ReadPropertyFilter(attributes);

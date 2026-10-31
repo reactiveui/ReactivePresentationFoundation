@@ -2,6 +2,7 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 using System.ComponentModel;
+using System.Diagnostics.CodeAnalysis;
 using System.Windows;
 
 #nullable disable annotations
@@ -27,9 +28,13 @@ internal sealed class APCustomTypeDescriptor : ICustomTypeDescriptor
     }
 
     /// <inheritdoc/>
+    [RequiresUnreferencedCode("PropertyDescriptor's PropertyType cannot be statically discovered.")]
     public PropertyDescriptorCollection GetProperties() => GetProperties(null);
 
     /// <inheritdoc/>
+    [RequiresUnreferencedCode(
+        "PropertyDescriptor's PropertyType cannot be statically discovered. " +
+        "The public parameterless constructor or the 'Default' static field may be trimmed from the Attribute's Type.")]
     public PropertyDescriptorCollection GetProperties(Attribute[] attributes)
     {
         var filter = DependencyObjectProvider.ReadPropertyFilter(attributes);
@@ -68,6 +73,9 @@ internal sealed class APCustomTypeDescriptor : ICustomTypeDescriptor
     public string GetComponentName() => _parent.GetComponentName();
 
     /// <inheritdoc/>
+    [RequiresUnreferencedCode(
+        "Generic TypeConverters may require the generic types to be annotated. " +
+        "For example, NullableConverter requires the underlying type to be DynamicallyAccessedMembers All.")]
     public TypeConverter GetConverter()
     {
         var converter = _parent.GetConverter();
@@ -77,18 +85,22 @@ internal sealed class APCustomTypeDescriptor : ICustomTypeDescriptor
     }
 
     /// <inheritdoc/>
+    [RequiresUnreferencedCode("The built-in EventDescriptor implementation uses Reflection which requires unreferenced code.")]
     public EventDescriptor GetDefaultEvent() => _parent.GetDefaultEvent();
 
     /// <inheritdoc/>
+    [RequiresUnreferencedCode("PropertyDescriptor's PropertyType cannot be statically discovered.")]
     public PropertyDescriptor GetDefaultProperty() => _parent.GetDefaultProperty();
 
     /// <inheritdoc/>
+    [RequiresUnreferencedCode("Design-time attributes are not preserved when trimming. Types referenced by attributes like EditorAttribute and DesignerAttribute may not be available after trimming.")]
     public object GetEditor(Type editorBaseType) => _parent.GetEditor(editorBaseType);
 
     /// <inheritdoc/>
     public EventDescriptorCollection GetEvents() => _parent.GetEvents();
 
     /// <inheritdoc/>
+    [RequiresUnreferencedCode("The public parameterless constructor or the 'Default' static field may be trimmed from the Attribute's Type.")]
     public EventDescriptorCollection GetEvents(Attribute[] attributes) => _parent.GetEvents(attributes);
 
     /// <inheritdoc/>
