@@ -21,7 +21,6 @@
     "wb-compound-storage-parity",
     "wb-contenttype-internal-parity",
     "wb-windowsbase-resources-parity",
-    "wb-rights-management-parity",
     "relative-source-initialization-parity",
     "deferred-resource-dictionary-parity",
     "deferrable-content-bridge",
@@ -91,6 +90,15 @@
           "tests/RPF.Baml.Tests/WpfDeferredLoaderLineInfo"
         ],
         "tokenHash": "8355F0ED7C77EE88ECB70B8037E102E1C560E7721E5E93B94089A0A016310DC6"
+      },
+      "wb-rights-management-parity": {
+        "owner": "claude-haiku-fixrights3-2d8e4f6a0c1b43e5a7d9f2b4c6e8a0d2",
+        "expiresUtc": "2026-10-31T07:33:15.1524441\u002B00:00",
+        "scopes": [
+          "src/RPF.WindowsBase/RightsManagement",
+          "tests/RPF.WindowsBase.Tests/RightsManagementParity"
+        ],
+        "tokenHash": "AEF6F21DF9C45248E23CA57CA81DD000FD855723CEC425A8CB0544C9F680A9BC"
       }
     },
     "completed": {
@@ -6640,6 +6648,13 @@
         "command": "release",
         "baseCommit": "f183b64a4959266956740c8c8b317a351af722fe",
         "validUntilUtc": "2026-10-31T04:09:17.3241609\u002B00:00"
+      },
+      "5c29c645939943359a08c4a26ede8e67": {
+        "id": "wb-rights-management-parity",
+        "owner": "claude-haiku-fixrights3-2d8e4f6a0c1b43e5a7d9f2b4c6e8a0d2",
+        "command": "claim",
+        "baseCommit": "783e6cf9a58b379bef9dbd650ef7ba271bfc5980",
+        "validUntilUtc": "2026-10-31T07:33:15.1524441\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -10294,7 +10309,7 @@
     {
       "id": "wb-rights-management-parity",
       "priority": 1,
-      "status": "ready",
+      "status": "in-progress",
       "title": "Add WPF System.Security.RightsManagement types",
       "source": "WPF WindowsBase exposes ContentGrant, ContentUser, CryptoProvider, LocalizedNameDescriptionPair, PublishLicense, RightsManagementException, SecureEnvironment, UnsignedPublishLicense and UseLicense; the API inventory shows only the enums exist in RPF.",
       "dependsOn": [],
@@ -10307,7 +10322,14 @@
         "Add focused TUnit tests for API shape against the WPF reference metadata, managed behavior, failure codes, serialization and the documented unsupported paths; run Windows and Linux on net10.0 and net11.0."
       ],
       "nextActions": "Claim before editing; read dotnet/wpf MS/Internal/Security/RightsManagement sources and System.Security.RightsManagement public types.",
-      "claim": null,
+      "claim": {
+        "owner": "claude-haiku-fixrights3-2d8e4f6a0c1b43e5a7d9f2b4c6e8a0d2",
+        "expiresUtc": "2026-10-31T07:33:15.1524441\u002B00:00",
+        "scopes": [
+          "src/RPF.WindowsBase/RightsManagement",
+          "tests/RPF.WindowsBase.Tests/RightsManagementParity"
+        ]
+      },
       "lastCheckpoint": {
         "commit": "38c2bb3140459062ac6844300fea5df815b5cd41",
         "summary": "Fixed: (2) DecryptPublishLicense calls CheckDisposed and throws ObjectDisposedException. WPF has no check: after Dispose it throws NullReferenceException on first use when the owner handle was not yet resolved, or RightNotGranted when it was. (3) UseLicense.Bind, PublishLicense.AcquireUseLicense, AcquireUseLicenseNoUI and UnsignedPublishLicense.Sign throw ObjectDisposedException for a disposed SecureEnvironment, including when Owner is set. Deviation: WPF checks the environment only when Owner is null (User getter); with Owner set or in Bind/Acquire, WPF reaches ClientSession, whose Invariant.Assert fails fast. (7) All 93 mapped failure-code messages are asserted exactly against WPF Errors.cs and Strings.resx. (8) API shape tests compare parameter types and names for every public and protected member with the reference metadata. (9) ContentGrant accepts the 13 WPF rights via an explicit FrozenSet instead of Enum.IsDefined; the enum-equivalence test fails on any unlisted value. (10) CryptoProvider finalizer kept: the reference declares protected override Finalize. (11) IsAuthenticated and IsUserActivated docs reworded to the actual behaviour. Analyzer errors SST1202, SST1442, SST1521, SST1523, SST1486, SST1147, SST2249 and PSH1100 fixed by refactoring, not suppression.\nOpen, needs user decision: (1) UnsignedPublishLicense.ToString still throws PlatformNotSupportedException. WPF builds the XrML through native DRMCreateIssuanceLicense and DRMGetIssuanceLicenseTemplate (IssuanceLicense.cs), which RPF cannot reproduce or verify on this platform; the test still pins the throw. (4) Failure-code messages stay English only. (5) Suppressions left in place for approval: SST1426, SST1489, SYSLIB0051 on RightsManagementException; SST2016 on ContentGrant; CA1725 and SST1318 on UseLicense.Equals; SST1426 on two test methods and SYSLIB0051 pragmas in the test file. (6) The SYSLIB0050 pragma in RightsManagementParityFailureTests.cs is kept because the build fails without it (SerializationInfo and FormatterConverter are obsolete in .NET 10); it needs approval.\nPublication note: the rebase onto origin main re-signed the commit because commit.gpgsign is true in this clone. Published 38c2bb314 is SSH-signed. The unsigned commit c4bb6a1c0 has the same tree. It was not force-pushed; the user must decide whether to accept it.",
