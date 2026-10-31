@@ -39,6 +39,7 @@
     "deferrable-content-dictionary-integration",
     "xaml-getobject-declared-type",
     "xaml-getobject-failed-completion",
+    "wb-splash-screen-parity",
     "textblock-content-host-parity",
     "textblock-inline-formatting",
     "queue-history-scan-optimization"
@@ -99,15 +100,6 @@
           "tests/RPF.WindowsBase.Tests/CompoundStorageParity"
         ],
         "tokenHash": "C93D0BFFF5592D8B00A0F2820BD4B3069617B9F197EC8CEEA12D5753F8107925"
-      },
-      "wb-splash-screen-parity": {
-        "owner": "claude-haiku-fixsplash4-5f9b3d7a1e4c46b8a2d6f0c4e8b2a6d0",
-        "expiresUtc": "2026-10-31T08:11:26.3609671\u002B00:00",
-        "scopes": [
-          "src/RPF.WindowsBase/SplashScreen",
-          "tests/RPF.WindowsBase.Tests/SplashScreenParity"
-        ],
-        "tokenHash": "9C20EFF715A5B9058357D4A638C69566C15BBB3B4971822CE61CD471ABA4B0FF"
       },
       "wb-rights-management-parity": {
         "owner": "claude-haiku-fixrights4-8c2e6a0d4f1b47e9a3c7d1f5b9e3a7c1",
@@ -6736,6 +6728,13 @@
         "command": "checkpoint",
         "baseCommit": "fe9609842658e262f3a945162165e2d492c00011",
         "validUntilUtc": "2026-10-31T08:11:26.3609671\u002B00:00"
+      },
+      "7a7c1c50e67a41d3bd7417d7609c7e52": {
+        "id": "wb-splash-screen-parity",
+        "owner": "claude-haiku-fixsplash4-5f9b3d7a1e4c46b8a2d6f0c4e8b2a6d0",
+        "command": "release",
+        "baseCommit": "9e70d4ad0206518e5fe7a6c0b95e668579a2de18",
+        "validUntilUtc": "2026-10-31T08:11:26.3609671\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -10454,7 +10453,7 @@
     {
       "id": "wb-splash-screen-parity",
       "priority": 2,
-      "status": "in-progress",
+      "status": "ready",
       "title": "Add WPF SplashScreen",
       "source": "WPF exposes System.Windows.SplashScreen (resource image, Show with autoClose and topmost, Close with fade); the API inventory shows it does not exist in RPF.",
       "dependsOn": [],
@@ -10467,14 +10466,7 @@
         "Add focused TUnit tests for API shape against the WPF reference metadata, validation, lifecycle and error cases; run Windows and Linux on net10.0 and net11.0."
       ],
       "nextActions": "Claim before editing; read dotnet/wpf SplashScreen.cs and the RPF platform windowing abstractions to choose the presentation hook.",
-      "claim": {
-        "owner": "claude-haiku-fixsplash4-5f9b3d7a1e4c46b8a2d6f0c4e8b2a6d0",
-        "expiresUtc": "2026-10-31T08:11:26.3609671\u002B00:00",
-        "scopes": [
-          "src/RPF.WindowsBase/SplashScreen",
-          "tests/RPF.WindowsBase.Tests/SplashScreenParity"
-        ]
-      },
+      "claim": null,
       "lastCheckpoint": {
         "commit": "fe9609842658e262f3a945162165e2d492c00011",
         "summary": "Implementation fe9609842 (test: pin SplashScreen close failures and reference API). Finding 1 fixed: the close-before-show test now calls Show after the close and asserts zero presentations before Show and one after. Finding 2 fixed: renamed to CloseBeforeShowReleasesResourcesThenShowPresents; no other test name disagreed with its assertions. Finding 3 fixed: the auto-close timeline asserts against SplashScreen.AutoCloseFadeoutDuration, which is now internal (it was private; no public API change); the test-only AutoCloseDuration constant is removed. The RepeatCount reused as a release count is replaced by ReleaseCountAfterFailedShowAndClose and ReleaseCountAfterTwoCloses. SplashScreenParityApiTests compares constructors and methods, including protected ones, with SplashScreenParityReferenceSnapshot.cs, an ApiDiff dump of the WindowsBase 10.0.13 reference, replacing the hard-coded strings and counts. Finding 4 fixed: CloseReportsTheReleaseFailureWhenTheWindowDisposalAlsoFails pins that a ReleaseAllResources failure during DestroyResources on Close replaces an earlier surface Dispose failure. Left open by decision and unchanged: the Exception.Data record of a failed release after a presentation failure; Dispose exceptions propagating from Close and the fade tick; no protected finalizer; Show throwing PlatformNotSupportedException until a presenter is registered.",
