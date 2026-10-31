@@ -109,14 +109,6 @@
         ],
         "tokenHash": "E7287D19BE86EEB7D5242DE75606B4CBDB62AF756F4E7EC25A5ED3CC8C5BFA29"
       },
-      "rpf-macos-guard-scanner-fixes": {
-        "owner": "claude-haiku-w8-macos-9d4f1b6e2c",
-        "expiresUtc": "2026-10-31T17:43:02.8821166\u002B00:00",
-        "scopes": [
-          "tests/RPF.Platform.Guard"
-        ],
-        "tokenHash": "2BFF0532AFDCA3CB4E26F9D90F9D4BF9BDBCFD9E645E14D20921233A1BCCFF82"
-      },
       "wb-aot-trim-warnings-windowsbase": {
         "owner": "claude-haiku-w8-trim-7b2e5c9f1a",
         "expiresUtc": "2026-10-31T17:43:20.9822612\u002B00:00",
@@ -486,6 +478,13 @@
         "tests": "Windows: dotnet build tests/RPF.Platform.Guard/RPF.Platform.Guard.csproj -f net10.0 and -f net11.0 with --no-incremental and -p:UseAppHost=false: 0 Warning(s) 0 Error(s) each. Focused WindowsInteropGuardTests run with --treenode-filter /*/*/WindowsInteropGuardTests/* and --maximum-parallel-tests 1 --progress off: net10.0 total 7 succeeded 5 skipped 2 failed 0; net11.0 total 7 succeeded 5 skipped 2 failed 0 (the two skipped are the off-Windows probes). Windows cross-RID build only, src/RPF.WindowsBase and src/RPF.PresentationCore, -r osx-arm64 and -r osx-x64, -f net10.0 and net11.0, --no-incremental: 8 of 8 builds 0 Warning(s) 0 Error(s). Fedora 45 WSL at 66e175536 (WSL git cannot reach GitHub without credentials, so its clone was fetched from the Windows clone origin/main ref): cross-RID build only, same 8 combinations: 8 of 8 0 Warning(s) 0 Error(s); guard build net10.0 and net11.0 0 Warning(s) 0 Error(s); guard tests net10.0 total 7 succeeded 7 failed 0 skipped 0; net11.0 total 7 succeeded 7 failed 0 skipped 0. Negative control before the PresentationTraceSources change: WpfAssembliesDeclareWindowsOnlyNativeImports failed reporting System.Diagnostics.PresentationTraceSources.IsNativeDebuggerPresent. Baseline at ed6f7c586 on Windows: the same 8 cross-RID builds 0 Warning(s) 0 Error(s).",
         "completedUtc": "2026-10-31T13:20:49.4121246\u002B00:00",
         "owner": "claude-haiku-w7-macos-3b8e0d5a7f"
+      },
+      "rpf-macos-guard-scanner-fixes": {
+        "commit": "c34dec9929222c913ebe82eb388d57b44e4a44a1",
+        "summary": "Classify Windows module names by image extension, API set or known system module, keeping extensionless libc and libSystem.Native unreported. Cover NativeLibrary.GetExport, TryGetExport and Marshal.GetFunctionPointerForDelegate with fixtures. Exempt compiler-generated lambda, async, iterator and local-function bodies and nested types of Windows-only members or types.",
+        "tests": "Windows net10.0 and net11.0, dotnet \u003Cdll\u003E --treenode-filter /*/*/WindowsInteropGuardTests/*: 13 total, 11 passed, 2 skipped (Windows-only), 0 failed, 0 warnings, 0 errors per build. Fedora 45 WSL net10.0 and net11.0, same filter: 13 total, 13 passed, 0 skipped, 0 failed, 0 warnings, 0 errors per build. Cross-RID dotnet build -r osx-arm64 and -r osx-x64 succeeded on Windows and Fedora with 0 warnings and 0 errors. Real WindowsBase and PresentationCore scan (WpfAssembliesDeclareWindowsOnlyNativeImports) passes on both hosts. Tested commit c34dec992 on top of origin main 963f80e45.",
+        "completedUtc": "2026-10-31T14:09:39.7895224\u002B00:00",
+        "owner": "claude-haiku-w8-macos-9d4f1b6e2c"
       }
     },
     "checkpoints": {
@@ -7295,6 +7294,13 @@
         "command": "claim",
         "baseCommit": "a56684287a884b005fa99fd84de643f8f3ae637f",
         "validUntilUtc": "2026-10-31T17:43:20.9822612\u002B00:00"
+      },
+      "65b370811e244bb9a95bbab91324ff30": {
+        "id": "rpf-macos-guard-scanner-fixes",
+        "owner": "claude-haiku-w8-macos-9d4f1b6e2c",
+        "command": "complete",
+        "baseCommit": "c34dec9929222c913ebe82eb388d57b44e4a44a1",
+        "validUntilUtc": "2026-10-31T17:43:02.8821166\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -11247,7 +11253,7 @@
     {
       "id": "rpf-macos-guard-scanner-fixes",
       "priority": 1,
-      "status": "in-progress",
+      "status": "complete",
       "title": "Close interop scanner false negatives from macOS guard review",
       "source": "Review of rpf-macos-build-guard-review-fixes found: IsWindowsLibrary treats any non-.dll name such as winspool.drv as portable, three native-interop names (NativeLibrary.GetExport, NativeLibrary.TryGetExport, Marshal.GetFunctionPointerForDelegate) have no fixture, and compiler-generated lambda or async classes inside Windows-only members may be reported falsely.",
       "dependsOn": [],
@@ -11259,12 +11265,13 @@
         "Add a fixture for each of the three native-interop names, and handle compiler-generated nested types inside Windows-only members. Run the guard tests and the cross-RID build for osx-arm64 and osx-x64 on Windows and Fedora (WSL), quoting counts."
       ],
       "nextActions": "Claim before editing; write the failing fixtures first.",
-      "claim": {
-        "owner": "claude-haiku-w8-macos-9d4f1b6e2c",
-        "expiresUtc": "2026-10-31T17:43:02.8821166\u002B00:00",
-        "scopes": [
-          "tests/RPF.Platform.Guard"
-        ]
+      "claim": null,
+      "completion": {
+        "commit": "c34dec9929222c913ebe82eb388d57b44e4a44a1",
+        "summary": "Classify Windows module names by image extension, API set or known system module, keeping extensionless libc and libSystem.Native unreported. Cover NativeLibrary.GetExport, TryGetExport and Marshal.GetFunctionPointerForDelegate with fixtures. Exempt compiler-generated lambda, async, iterator and local-function bodies and nested types of Windows-only members or types.",
+        "tests": "Windows net10.0 and net11.0, dotnet \u003Cdll\u003E --treenode-filter /*/*/WindowsInteropGuardTests/*: 13 total, 11 passed, 2 skipped (Windows-only), 0 failed, 0 warnings, 0 errors per build. Fedora 45 WSL net10.0 and net11.0, same filter: 13 total, 13 passed, 0 skipped, 0 failed, 0 warnings, 0 errors per build. Cross-RID dotnet build -r osx-arm64 and -r osx-x64 succeeded on Windows and Fedora with 0 warnings and 0 errors. Real WindowsBase and PresentationCore scan (WpfAssembliesDeclareWindowsOnlyNativeImports) passes on both hosts. Tested commit c34dec992 on top of origin main 963f80e45.",
+        "completedUtc": "2026-10-31T14:09:39.7895224\u002B00:00",
+        "owner": "claude-haiku-w8-macos-9d4f1b6e2c"
       }
     }
   ]
