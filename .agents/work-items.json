@@ -11486,6 +11486,37 @@
       ],
       "nextActions": "Claim before editing; reproduce the 48 sites with a trimmed win-x64 PublishAot of tests/RPF.Aot.Smoke, then work through the listed files.",
       "claim": null
+    },
+    {
+      "id": "rpf-system-xaml-trim-approved-scopes",
+      "priority": 1,
+      "status": "ready",
+      "title": "Remove trim and AOT diagnostics from RPF.System.Xaml with approved scopes",
+      "source": "User approved expanding the XAML trim item to XamlType.cs and XamlSchemaContext.cs. A trimmed PublishAot of tests/RPF.Aot.Smoke (win-x64) currently reports 57 unique diagnostics from src/RPF.System.Xaml. Native AOT is a preference, not a hard rule: the WPF API must match, and the code must work cross platform.",
+      "dependsOn": [],
+      "scopes": [
+        "src/RPF.System.Xaml/XamlType.cs",
+        "src/RPF.System.Xaml/XamlSchemaContext.Namespaces.cs",
+        "src/RPF.System.Xaml/XamlType.Reflection.cs",
+        "src/RPF.System.Xaml/XamlMember.Reflection.cs",
+        "src/RPF.System.Xaml/XamlObjectGraph.cs",
+        "src/RPF.System.Xaml/XamlObjectWriter.Construction.cs",
+        "src/RPF.System.Xaml/XamlObjectWriter.Directives.cs",
+        "src/RPF.System.Xaml/XamlObjectWriter.Services.cs",
+        "src/RPF.System.Xaml/XamlTypeCollectionReflector.cs",
+        "src/RPF.System.Xaml/XamlMemberInvoker.cs",
+        "src/RPF.System.Xaml/XamlXmlWriter.Members.cs",
+        "src/RPF.System.Xaml/EventConverter.cs",
+        "src/RPF.System.Xaml/Markup",
+        "src/RPF.System.Xaml/Schema",
+        "tests/RPF.WindowsBase.Tests/AotSystemXamlTrim"
+      ],
+      "acceptanceCriteria": [
+        "Remove every IL diagnostic from src/RPF.System.Xaml in a trimmed win-x64 PublishAot of tests/RPF.Aot.Smoke. Use DynamicallyAccessedMembers annotations where they are correct. Where reflection cannot be made AOT-safe without changing behaviour, use RequiresUnreferencedCode or RequiresDynamicCode on the narrowest member and keep the WPF public API and behaviour identical. Never add suppressions.",
+        "Add TUnit tests for the XAML behaviour touched, and run them on Windows and Fedora (WSL) for net10.0 and net11.0, quoting counts. Record the before and after publish counts in the checkpoint."
+      ],
+      "nextActions": "Claim before editing; start by publishing a trimmed win-x64 PublishAot of tests/RPF.Aot.Smoke and listing the diagnostics.",
+      "claim": null
     }
   ]
 }
