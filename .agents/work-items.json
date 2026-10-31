@@ -20,6 +20,7 @@
     "fe-layout-property-fields-parity",
     "wb-contenttype-internal-parity",
     "wb-windowsbase-resources-parity",
+    "wb-rights-management-parity",
     "relative-source-initialization-parity",
     "deferred-resource-dictionary-parity",
     "deferrable-content-bridge",
@@ -100,15 +101,6 @@
           "tests/RPF.WindowsBase.Tests/CompoundStorageParity"
         ],
         "tokenHash": "C93D0BFFF5592D8B00A0F2820BD4B3069617B9F197EC8CEEA12D5753F8107925"
-      },
-      "wb-rights-management-parity": {
-        "owner": "claude-haiku-fixrights4-8c2e6a0d4f1b47e9a3c7d1f5b9e3a7c1",
-        "expiresUtc": "2026-10-31T08:11:57.9107105\u002B00:00",
-        "scopes": [
-          "src/RPF.WindowsBase/RightsManagement",
-          "tests/RPF.WindowsBase.Tests/RightsManagementParity"
-        ],
-        "tokenHash": "5F7812457F7EB4CC5C22E7DA1A4E125E8CCD228519D52B10BC366D5860097C5A"
       }
     },
     "completed": {
@@ -6742,6 +6734,13 @@
         "command": "checkpoint",
         "baseCommit": "57edc728ef417b8f33a951816972dc0433e7d468",
         "validUntilUtc": "2026-10-31T08:11:57.9107105\u002B00:00"
+      },
+      "84c0917929e945c78adde772bef21468": {
+        "id": "wb-rights-management-parity",
+        "owner": "claude-haiku-fixrights4-8c2e6a0d4f1b47e9a3c7d1f5b9e3a7c1",
+        "command": "release",
+        "baseCommit": "210c3330eafc18f066adb3e68e5df09d03a3f165",
+        "validUntilUtc": "2026-10-31T08:11:57.9107105\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -10405,7 +10404,7 @@
     {
       "id": "wb-rights-management-parity",
       "priority": 1,
-      "status": "in-progress",
+      "status": "ready",
       "title": "Add WPF System.Security.RightsManagement types",
       "source": "WPF WindowsBase exposes ContentGrant, ContentUser, CryptoProvider, LocalizedNameDescriptionPair, PublishLicense, RightsManagementException, SecureEnvironment, UnsignedPublishLicense and UseLicense; the API inventory shows only the enums exist in RPF.",
       "dependsOn": [],
@@ -10418,14 +10417,7 @@
         "Add focused TUnit tests for API shape against the WPF reference metadata, managed behavior, failure codes, serialization and the documented unsupported paths; run Windows and Linux on net10.0 and net11.0."
       ],
       "nextActions": "Claim before editing; read dotnet/wpf MS/Internal/Security/RightsManagement sources and System.Security.RightsManagement public types.",
-      "claim": {
-        "owner": "claude-haiku-fixrights4-8c2e6a0d4f1b47e9a3c7d1f5b9e3a7c1",
-        "expiresUtc": "2026-10-31T08:11:57.9107105\u002B00:00",
-        "scopes": [
-          "src/RPF.WindowsBase/RightsManagement",
-          "tests/RPF.WindowsBase.Tests/RightsManagementParity"
-        ]
-      },
+      "claim": null,
       "lastCheckpoint": {
         "commit": "57edc728ef417b8f33a951816972dc0433e7d468",
         "summary": "Verified f32bccf22 against the round 2 findings and fixed the gaps. Implementation 57edc728ef417b8f33a951816972dc0433e7d468 (test: use ThrowsExactly for rights management argument and disposed checks). Verified by reading code and tests and by a metadata verifier against microsoft.windowsdesktop.app.ref 10.0.13 WindowsBase: all 94 RightsManagementFailureCode numeric values, ContentRight (13 members), AuthenticationType (4) and UserActivationMode (2) member names and values with int underlying type, parameter types and parameter names of every public and protected member, the reference snapshot (9 classes, identical to the reference), the two stale doc phrases removed, the Never returned returns element removed, and the NoAesCryptoProvider doc fix. Fixed: the disposed CryptoProvider.BoundGrants assertion and the six ArgumentOutOfRangeException ParamName and Message assertions now use ThrowsExactly, and ThrowsExactly results are read with null-conditional access to avoid CS8602 in the nullable test project. SST1202 at SecureEnvironment.cs and SST1442 at ContentGrant.cs did not reproduce on either TFM, so no code change was needed and no suppression was added. Left open: UnsignedPublishLicense.ToString still throws PlatformNotSupportedException (decision b); disposed-state semantics unchanged (decision b); English-only messages (decision b); nine #nullable disable files, suppressions and pragmas kept (decisions c and d); PlatformNotSupportedException assertions still use the CaptureException helper, which accepts derived types, because that type is an RPF choice and not a WPF contract.",
