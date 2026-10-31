@@ -1,7 +1,6 @@
 {
   "version": 1,
   "nextReady": [
-    "thickness-converter-numeric-descriptor-parity",
     "animation-timeline-identity-base-parity",
     "dispatcher-legacy-begininvoke-parity",
     "grid-definition-offset-parity",
@@ -117,6 +116,15 @@
           "tests/RPF.Aot.Smoke"
         ],
         "tokenHash": "2DC3E93494EF8346F4BA194A1EB7A492D59E0B151CD4081DBC06F8DCE7BDDF2D"
+      },
+      "thickness-converter-numeric-descriptor-parity": {
+        "owner": "claude-haiku-w6-thickness-4a7d2e9b1c",
+        "expiresUtc": "2026-10-31T12:44:51.0198896\u002B00:00",
+        "scopes": [
+          "src/RPF.PresentationFramework/ThicknessConverter.cs",
+          "tests/RPF.Presentation.Tests/ThicknessConverterParity"
+        ],
+        "tokenHash": "BB312818ED92526DDDA19936C4C45FD6F965087BB75A2317B7873309BDD7E46C"
       }
     },
     "completed": {
@@ -7025,6 +7033,13 @@
         "command": "claim",
         "baseCommit": "62887c71bc86b09339b5e856f6391bbd87dbe274",
         "validUntilUtc": "2026-10-31T12:44:39.3794010\u002B00:00"
+      },
+      "fbf7d85f1e654d66b2413f03bbc0a25d": {
+        "id": "thickness-converter-numeric-descriptor-parity",
+        "owner": "claude-haiku-w6-thickness-4a7d2e9b1c",
+        "command": "claim",
+        "baseCommit": "eb71e9b429e5a2b8d41a0016d99957834d57000a",
+        "validUntilUtc": "2026-10-31T12:44:51.0198896\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -7156,7 +7171,7 @@
     {
       "id": "thickness-converter-numeric-descriptor-parity",
       "priority": 1,
-      "status": "ready",
+      "status": "in-progress",
       "title": "Match WPF ThicknessConverter numeric and descriptor conversions",
       "source": "WPF ThicknessConverter supports numeric inputs and InstanceDescriptor output with specific validation order and exception behavior.",
       "dependsOn": [],
@@ -7169,7 +7184,14 @@
         "Add focused Linux tests for type-code matrix, numeric and unsupported inputs, null arguments, destination validation, descriptor output, and culture."
       ],
       "nextActions": "Compare WPF source and validate on Linux; retain separate follow-up for string tokenization and Auto parsing/formatting in the shared geometry parser.",
-      "claim": null,
+      "claim": {
+        "owner": "claude-haiku-w6-thickness-4a7d2e9b1c",
+        "expiresUtc": "2026-10-31T12:44:51.0198896\u002B00:00",
+        "scopes": [
+          "src/RPF.PresentationFramework/ThicknessConverter.cs",
+          "tests/RPF.Presentation.Tests/ThicknessConverterParity"
+        ]
+      },
       "lastCheckpoint": {
         "commit": "92c146c412b36dbdade929ad25852d63525e3b1d",
         "summary": "Match WPF numeric ThicknessConverter inputs, InstanceDescriptor output and validation order.",
