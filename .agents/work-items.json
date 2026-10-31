@@ -18,7 +18,6 @@
     "wb-component-dispatcher-parity",
     "wb-diagnostics-compat-parity",
     "fe-layout-property-fields-parity",
-    "wb-compound-storage-parity",
     "wb-contenttype-internal-parity",
     "wb-windowsbase-resources-parity",
     "relative-source-initialization-parity",
@@ -99,6 +98,17 @@
           "tests/RPF.WindowsBase.Tests/RightsManagementParity"
         ],
         "tokenHash": "AEF6F21DF9C45248E23CA57CA81DD000FD855723CEC425A8CB0544C9F680A9BC"
+      },
+      "wb-compound-storage-parity": {
+        "owner": "claude-haiku-fixcompound3-6a2f8c4e1b9d47a3b0e5c7d9f1a3b5c7",
+        "expiresUtc": "2026-10-31T07:33:40.2838357\u002B00:00",
+        "scopes": [
+          "src/RPF.WindowsBase/Packaging/StorageInfo",
+          "src/RPF.WindowsBase/Packaging/StreamInfo",
+          "src/RPF.WindowsBase/Packaging/CompoundFile",
+          "tests/RPF.WindowsBase.Tests/CompoundStorageParity"
+        ],
+        "tokenHash": "45D020747622E68B3E5694441118F05ADCEC1EDD192F863D15FD9DD60432FC1D"
       }
     },
     "completed": {
@@ -6655,6 +6665,13 @@
         "command": "claim",
         "baseCommit": "783e6cf9a58b379bef9dbd650ef7ba271bfc5980",
         "validUntilUtc": "2026-10-31T07:33:15.1524441\u002B00:00"
+      },
+      "04847bcf58954449b73e6c9f79258d86": {
+        "id": "wb-compound-storage-parity",
+        "owner": "claude-haiku-fixcompound3-6a2f8c4e1b9d47a3b0e5c7d9f1a3b5c7",
+        "command": "claim",
+        "baseCommit": "f901b58cc480c38d9fa5dca497b7be55625b850a",
+        "validUntilUtc": "2026-10-31T07:33:40.2838357\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -10222,7 +10239,7 @@
     {
       "id": "wb-compound-storage-parity",
       "priority": 1,
-      "status": "ready",
+      "status": "in-progress",
       "title": "Add WPF compound file StorageInfo and StreamInfo",
       "source": "WPF WindowsBase exposes System.IO.Packaging.StorageInfo and StreamInfo over OLE compound files; the API inventory shows neither type exists in RPF.",
       "dependsOn": [],
@@ -10237,7 +10254,16 @@
         "Add focused TUnit tests for API shape against the WPF reference metadata, round-trip, large stream, nested storage, error and disposal cases; run Windows and Linux on net10.0 and net11.0. Allocation-conscious sector handling is expected."
       ],
       "nextActions": "Claim before editing; read dotnet/wpf MS/Internal/IO/Packaging/CompoundFile sources and the existing StorageRoot surface in RPF.",
-      "claim": null,
+      "claim": {
+        "owner": "claude-haiku-fixcompound3-6a2f8c4e1b9d47a3b0e5c7d9f1a3b5c7",
+        "expiresUtc": "2026-10-31T07:33:40.2838357\u002B00:00",
+        "scopes": [
+          "src/RPF.WindowsBase/Packaging/StorageInfo",
+          "src/RPF.WindowsBase/Packaging/StreamInfo",
+          "src/RPF.WindowsBase/Packaging/CompoundFile",
+          "tests/RPF.WindowsBase.Tests/CompoundStorageParity"
+        ]
+      },
       "lastCheckpoint": {
         "commit": "fad9f0cf8fb0988c242856354415f85d544d8420",
         "summary": "Impl fad9f0cf8 (fix: harden compound storage commits and data spaces), rebased onto origin main 751c53c03. Item by item:\n1 [high] commit: the new image is built in a sibling temp file; path-backed files are then renamed over, after the open handle is released and reopened if the rename fails. Stream-backed containers copy from a temp buffer. Rewrite is skipped when nothing changed. Close releases the container on commit failure, as WPF StorageRoot.Close does, and the file keeps its last complete state. OPEN: a stream-backed copy can leave the caller\u0027s stream partly written, and a failed reopen after a failed rename leaves the container unusable. Both are documented in the code.\n2 [high] data spaces: DataSpaceMap, DataSpaceInfo and TransformInfo are read. Opening a stream in a compression, rights management or unknown transform data space throws NotSupportedException with a message, and replacing it is refused. OPEN: transforms are not applied, the map is not updated when elements are deleted or replaced, and the Version stream is not checked.\n3 [high] duplicate enums: OPEN. The WindowsBase 10.0.13 reference does not define CompressionOption or EncryptionOption; it resolves them from System.IO.Packaging.dll. Removing RPF\u0027s copies needs a System.IO.Packaging dependency on RPF.WindowsBase.Canonical, which changes its dependency set, so it is left for the user.\n4 [medium] stale streams: Create releases the replaced content, so earlier stream objects throw ObjectDisposedException. WPF closes only the most recently exposed stream; RPF invalidates every stream over the element, a superset. The BufferedStream wrapper was removed because WPF returns the stream unwrapped.\n5 [medium] sparse writes: empty input is checked before allocation; chunks are allocated on write and gaps read as zeros; growth is bounded to uint.MaxValue, the RPF limit taken from the version 3 directory size field. Writes past it throw IOException; positions, seeks and lengths past it throw ArgumentOutOfRangeException.\n6 [medium] negative Position keeps ArgumentOutOfRangeException. This is a deviation: WPF reports it through the native seek, which has no managed exception to match. The unreachable CanSeek checks were removed from the Position setter and Seek.\n7 [medium] tests: ThrowsExactly; ordered byte comparisons with IsEquivalentTo and CollectionOrdering.Matching; the bytes after a patched region; try/finally disposal; enum underlying types and names; public properties, fields, events and nested types. New tests cover stale streams, sparse writes, limits, data spaces, no-op flush, file commit and the failed rename (Windows only).\n8 [low] #nullable disable in StorageInfo.cs, StreamInfo.cs, StorageInfo.Internal.cs and StreamInfo.Internal.cs: NOT changed, awaiting the user.\n9 [low] enumeration comments reworded to name order; the 31-character limit is described as the directory name limit rather than WPF behaviour.\nAPI diff: ApiDiff on StorageInfo and StreamInfo against the WindowsBase reference, and on CompressionOption and EncryptionOption against System.IO.Packaging.dll, show zero differences.",
