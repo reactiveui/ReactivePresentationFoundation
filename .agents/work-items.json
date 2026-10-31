@@ -5,10 +5,8 @@
     "github-central-task-locking",
     "binding-expression-status-api",
     "binding-source-transfer-dirty-phases",
-    "framework-language-api-metadata",
     "textblock-inline-parent-publication",
     "dependency-property-recovery-publication",
-    "uielement-isvisible-parity",
     "wb-component-dispatcher-parity",
     "wb-diagnostics-compat-parity",
     "fe-layout-property-fields-parity",
@@ -27,10 +25,8 @@
     "wpf-deferred-loader-state",
     "xaml-connection-state",
     "priority-binding-status-parity",
-    "keyboard-focused-readonly-parity",
     "xaml-supplied-base-uri-tests",
     "contentelement-enabled-core-phase",
-    "enabled-parent-descendant-propagation",
     "deferrable-content-dictionary-integration",
     "xaml-getobject-declared-type",
     "xaml-getobject-failed-completion",
@@ -219,6 +215,22 @@
           "tests/RPF.Presentation.Tests/StyleSealingTests.cs"
         ],
         "tokenHash": "81BCB6203F31CA39AE0379EA03733C80BF994C97DBA11236F3E0FBB3A1384831"
+      },
+      "uielement-isvisible-parity": {
+        "owner": "claude-haiku-w5-12-uielemen-7c1e5a9d3b",
+        "expiresUtc": "2026-10-31T08:57:37.7887311\u002B00:00",
+        "scopes": [
+          "src/RPF.PresentationCore/UIElement.cs",
+          "src/RPF.PresentationCore/UIElement.IsVisible",
+          "tools/GenerateWpfEventApi.cs",
+          "src/RPF.PresentationCore/Visual.TreeTransactions.cs",
+          "src/RPF.PresentationFramework/FrameworkElement.Lifecycle.cs",
+          "src/RPF.PresentationFramework/FrameworkElement.Initialization.cs",
+          "src/RPF.PresentationFramework/Window.cs",
+          "tests/RPF.Presentation.Tests/UIElementIsVisibleParity",
+          "tests/RPF.Presentation.Tests/FrameworkInitializationTests.cs"
+        ],
+        "tokenHash": "73094B331D8DC4AD16C56E4B1676CB612F0AFF2755CDCCFC8C80E4B33472C548"
       }
     },
     "completed": {
@@ -6936,6 +6948,13 @@
         "command": "claim",
         "baseCommit": "96957a3101d9b204311726c143fdc91baa4b1052",
         "validUntilUtc": "2026-10-31T08:56:57.8765001\u002B00:00"
+      },
+      "505a3f3226204c7d9afea3a2f59b2590": {
+        "id": "uielement-isvisible-parity",
+        "owner": "claude-haiku-w5-12-uielemen-7c1e5a9d3b",
+        "command": "claim",
+        "baseCommit": "a55b2c17dcb26a429f03dc20bd9990f805b65ce8",
+        "validUntilUtc": "2026-10-31T08:57:37.7887311\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -9595,7 +9614,7 @@
     {
       "id": "uielement-isvisible-parity",
       "priority": 1,
-      "status": "ready",
+      "status": "in-progress",
       "title": "Match WPF UIElement IsVisible API and behavior",
       "source": "Native WPF API comparison 2026-10-29 identified missing UIElement.IsVisibleProperty",
       "dependsOn": [],
@@ -9614,7 +9633,21 @@
         "Compare and match the public WPF UIElement IsVisible API, dependency property metadata, visibility propagation and notification behavior against native WPF.",
         "Verify native-backed TUnit cases locally on Windows and Linux; record exact evidence and remaining limits."
       ],
-      "claim": null,
+      "claim": {
+        "owner": "claude-haiku-w5-12-uielemen-7c1e5a9d3b",
+        "expiresUtc": "2026-10-31T08:57:37.7887311\u002B00:00",
+        "scopes": [
+          "src/RPF.PresentationCore/UIElement.cs",
+          "src/RPF.PresentationCore/UIElement.IsVisible",
+          "tools/GenerateWpfEventApi.cs",
+          "src/RPF.PresentationCore/Visual.TreeTransactions.cs",
+          "src/RPF.PresentationFramework/FrameworkElement.Lifecycle.cs",
+          "src/RPF.PresentationFramework/FrameworkElement.Initialization.cs",
+          "src/RPF.PresentationFramework/Window.cs",
+          "tests/RPF.Presentation.Tests/UIElementIsVisibleParity",
+          "tests/RPF.Presentation.Tests/FrameworkInitializationTests.cs"
+        ]
+      },
       "lastCheckpoint": {
         "commit": "60673e3a0f493526cc80e57510562892f4818869",
         "summary": "Make FrameworkElement.EndInit initialize only its receiver and cover retained descendant ordering",
