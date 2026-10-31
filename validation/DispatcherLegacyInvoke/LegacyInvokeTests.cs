@@ -113,6 +113,10 @@ public sealed class LegacyInvokeTests
         Delegate function = (Func<int>)(() => throw failure);
         var wrapped = Throws<TargetInvocationException>(() => dispatcher.Invoke(function));
         Check(ReferenceEquals(wrapped.InnerException, failure), "Other delegates keep the DynamicInvoke wrapper.");
+
+        // WPF: DispatcherOperation.cs 534-536 lets an unhandled failure flow out of the owner's wait, so the raw exception surfaces there.
+        var foreignFailure = Throws<InvalidOperationException>(() => RunPumping(dispatcher, () => dispatcher.Invoke((Delegate)(Action)(() => throw failure))));
+        Check(ReferenceEquals(foreignFailure, failure), "An unhandled foreign Action failure surfaces raw from the owner's queued operation.");
         var events = new List<string>();
         dispatcher.UnhandledExceptionFilter += (_, args) =>
         {
