@@ -22,14 +22,9 @@
     "wb-rights-management-parity",
     "wb-nativeaot-smoke-parity",
     "wb-aot-trim-dependencyproperty-parity",
-    "rpf-system-xaml-trim-safety",
     "relative-source-initialization-parity",
     "deferred-resource-dictionary-parity",
     "deferrable-content-bridge",
-    "xaml-construction-reentrancy-parity",
-    "xaml-writer-root-context",
-    "xaml-connection-id-parity",
-    "xaml-root-connection-parity",
     "xaml-member-error-state",
     "xaml-event-root-parity",
     "wpf-deferred-loader-state",
@@ -92,6 +87,28 @@
           "tests/RPF.Baml.Tests/WpfDeferredLoaderLineInfo"
         ],
         "tokenHash": "8355F0ED7C77EE88ECB70B8037E102E1C560E7721E5E93B94089A0A016310DC6"
+      },
+      "rpf-system-xaml-trim-approved-scopes": {
+        "owner": "claude-haiku-xaml-approved-7d3e1a9c",
+        "expiresUtc": "2026-11-01T02:12:51.7444507\u002B00:00",
+        "scopes": [
+          "src/RPF.System.Xaml/XamlType.cs",
+          "src/RPF.System.Xaml/XamlSchemaContext.Namespaces.cs",
+          "src/RPF.System.Xaml/XamlType.Reflection.cs",
+          "src/RPF.System.Xaml/XamlMember.Reflection.cs",
+          "src/RPF.System.Xaml/XamlObjectGraph.cs",
+          "src/RPF.System.Xaml/XamlObjectWriter.Construction.cs",
+          "src/RPF.System.Xaml/XamlObjectWriter.Directives.cs",
+          "src/RPF.System.Xaml/XamlObjectWriter.Services.cs",
+          "src/RPF.System.Xaml/XamlTypeCollectionReflector.cs",
+          "src/RPF.System.Xaml/XamlMemberInvoker.cs",
+          "src/RPF.System.Xaml/XamlXmlWriter.Members.cs",
+          "src/RPF.System.Xaml/EventConverter.cs",
+          "src/RPF.System.Xaml/Markup",
+          "src/RPF.System.Xaml/Schema",
+          "tests/RPF.WindowsBase.Tests/AotSystemXamlTrim"
+        ],
+        "tokenHash": "DB566170C1B9167C15E6B1D234CFEBB6AD039037B6C48157CDED191E2E95418B"
       }
     },
     "completed": {
@@ -7407,6 +7424,13 @@
         "command": "release",
         "baseCommit": "3f9ab979c3bd44bb64dddea1d07abaca6250e722",
         "validUntilUtc": "2026-11-01T01:30:24.9642935\u002B00:00"
+      },
+      "81f779236c36446d9cd4db2401866059": {
+        "id": "rpf-system-xaml-trim-approved-scopes",
+        "owner": "claude-haiku-xaml-approved-7d3e1a9c",
+        "command": "claim",
+        "baseCommit": "b7445fcbc67f2a12932098329b46071f9cc4ddb4",
+        "validUntilUtc": "2026-11-01T02:12:51.7444507\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -11490,7 +11514,7 @@
     {
       "id": "rpf-system-xaml-trim-approved-scopes",
       "priority": 1,
-      "status": "ready",
+      "status": "in-progress",
       "title": "Remove trim and AOT diagnostics from RPF.System.Xaml with approved scopes",
       "source": "User approved expanding the XAML trim item to XamlType.cs and XamlSchemaContext.cs. A trimmed PublishAot of tests/RPF.Aot.Smoke (win-x64) currently reports 57 unique diagnostics from src/RPF.System.Xaml. Native AOT is a preference, not a hard rule: the WPF API must match, and the code must work cross platform.",
       "dependsOn": [],
@@ -11516,7 +11540,27 @@
         "Add TUnit tests for the XAML behaviour touched, and run them on Windows and Fedora (WSL) for net10.0 and net11.0, quoting counts. Record the before and after publish counts in the checkpoint."
       ],
       "nextActions": "Claim before editing; start by publishing a trimmed win-x64 PublishAot of tests/RPF.Aot.Smoke and listing the diagnostics.",
-      "claim": null
+      "claim": {
+        "owner": "claude-haiku-xaml-approved-7d3e1a9c",
+        "expiresUtc": "2026-11-01T02:12:51.7444507\u002B00:00",
+        "scopes": [
+          "src/RPF.System.Xaml/XamlType.cs",
+          "src/RPF.System.Xaml/XamlSchemaContext.Namespaces.cs",
+          "src/RPF.System.Xaml/XamlType.Reflection.cs",
+          "src/RPF.System.Xaml/XamlMember.Reflection.cs",
+          "src/RPF.System.Xaml/XamlObjectGraph.cs",
+          "src/RPF.System.Xaml/XamlObjectWriter.Construction.cs",
+          "src/RPF.System.Xaml/XamlObjectWriter.Directives.cs",
+          "src/RPF.System.Xaml/XamlObjectWriter.Services.cs",
+          "src/RPF.System.Xaml/XamlTypeCollectionReflector.cs",
+          "src/RPF.System.Xaml/XamlMemberInvoker.cs",
+          "src/RPF.System.Xaml/XamlXmlWriter.Members.cs",
+          "src/RPF.System.Xaml/EventConverter.cs",
+          "src/RPF.System.Xaml/Markup",
+          "src/RPF.System.Xaml/Schema",
+          "tests/RPF.WindowsBase.Tests/AotSystemXamlTrim"
+        ]
+      }
     }
   ]
 }
