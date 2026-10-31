@@ -20,6 +20,7 @@
     "wb-compound-storage-parity",
     "wb-rights-management-parity",
     "wb-nativeaot-smoke-parity",
+    "wb-aot-trim-warnings-windowsbase",
     "relative-source-initialization-parity",
     "deferred-resource-dictionary-parity",
     "deferrable-content-bridge",
@@ -98,17 +99,6 @@
           "tests/RPF.WindowsBase.Tests/ContentTypeInternalParity"
         ],
         "tokenHash": "6A4ED644F6A8623F770DF52F11366283CCFBE66E73536768003834120A4FF65F"
-      },
-      "wb-aot-trim-warnings-windowsbase": {
-        "owner": "claude-haiku-w6-trim-9f2c7d4e6b",
-        "expiresUtc": "2026-10-31T12:45:12.5290502\u002B00:00",
-        "scopes": [
-          "src/RPF.WindowsBase/ComponentModel",
-          "src/RPF.WindowsBase/ExpressionConverter.cs",
-          "src/RPF.WindowsBase/Expression.cs",
-          "tests/RPF.WindowsBase.Tests/AotTrimWarnings"
-        ],
-        "tokenHash": "6D100630FBD111CAB96D97C67278617AD067038EF2C8D954DB93959A66FDD6E7"
       },
       "rpf-sdk-wpf-migration-sample": {
         "owner": "claude-haiku-w6-sdk-1c6e9a3b7d",
@@ -7123,6 +7113,13 @@
         "command": "release",
         "baseCommit": "ed818738f1287def3ac4fa52eb9ed1401a0b152d",
         "validUntilUtc": "2026-10-31T12:44:51.0198896\u002B00:00"
+      },
+      "9a9280bbd55f44d88b1c67ea92a4ebb7": {
+        "id": "wb-aot-trim-warnings-windowsbase",
+        "owner": "claude-haiku-w6-trim-9f2c7d4e6b",
+        "command": "release",
+        "baseCommit": "337eb9ed45c11be378ba8f96ddee11687d7faad8",
+        "validUntilUtc": "2026-10-31T12:45:12.5290502\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -10952,7 +10949,7 @@
     {
       "id": "wb-aot-trim-warnings-windowsbase",
       "priority": 1,
-      "status": "in-progress",
+      "status": "ready",
       "title": "Remove trim and AOT warnings from RPF WindowsBase",
       "source": "wb-nativeaot-smoke-parity publish logs report IL2026, IL2046, IL2067, IL2092 and IL2122 from RPF.WindowsBase: reflection in DependencyPropertyDescriptor (Type.GetType, GetMember, GetProperty, GetMethod), the TypeConverter attribute string on Expression, and DependencyObjectProvider.GetTypeDescriptor.",
       "dependsOn": [],
@@ -10967,16 +10964,7 @@
         "Add TUnit tests for the behaviour that the replaced reflection provided, and record warning counts before and after in the checkpoint. Run the scoped tests on Windows and Fedora (WSL) for net10.0 and net11.0."
       ],
       "nextActions": "Claim before editing; reproduce the warnings with a trimmed PublishAot of tests/RPF.Aot.Smoke first, then remove them in the listed scopes.",
-      "claim": {
-        "owner": "claude-haiku-w6-trim-9f2c7d4e6b",
-        "expiresUtc": "2026-10-31T12:45:12.5290502\u002B00:00",
-        "scopes": [
-          "src/RPF.WindowsBase/ComponentModel",
-          "src/RPF.WindowsBase/ExpressionConverter.cs",
-          "src/RPF.WindowsBase/Expression.cs",
-          "tests/RPF.WindowsBase.Tests/AotTrimWarnings"
-        ]
-      }
+      "claim": null
     }
   ]
 }
