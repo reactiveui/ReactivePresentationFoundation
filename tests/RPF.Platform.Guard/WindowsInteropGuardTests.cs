@@ -39,6 +39,44 @@ public class WindowsInteropGuardTests
         await Assert.That(findings).IsEquivalentTo(new[] { $"{typeof(Unguarded.NativeMethods).FullName}.MessageBeep" });
     }
 
+    /// <summary>The scanner reports a DLL import whose name has no extension, and accepts one that names a shared object or carries its platform.</summary>
+    /// <returns>A task that completes when the assertions finish.</returns>
+    [Test]
+    public async Task ScannerReportsExtensionlessDllImportNames()
+    {
+        var findings = WindowsInteropScanner.FindUnguardedWindowsImports(
+            [typeof(Guarded.Extensionless.NativeMethods), typeof(Unguarded.Extensionless.NativeMethods), typeof(Portable.NativeMethods)]);
+
+        await Assert.That(findings).IsEquivalentTo(new[] { $"{typeof(Unguarded.Extensionless.NativeMethods).FullName}.MessageBeep" });
+    }
+
+    /// <summary>The scanner reports each NativeLibrary load and export lookup, including one in a static constructor, unless the member is Windows-only.</summary>
+    /// <returns>A task that completes when the assertions finish.</returns>
+    [Test]
+    public async Task ScannerReportsNativeLibraryLoads()
+    {
+        var findings = WindowsInteropScanner.FindUnguardedWindowsImports(
+            [typeof(Guarded.NativeLibraryLoads), typeof(Unguarded.NativeLibraryLoads)]);
+
+        await Assert.That(findings).IsEquivalentTo(new[]
+        {
+            $"{typeof(Unguarded.NativeLibraryLoads).FullName}..cctor",
+            $"{typeof(Unguarded.NativeLibraryLoads).FullName}.TryLoadKernel32",
+            $"{typeof(Unguarded.NativeLibraryLoads).FullName}.LoadGdi32",
+        });
+    }
+
+    /// <summary>The scanner reports a Marshal function-pointer conversion unless its method is declared Windows-only.</summary>
+    /// <returns>A task that completes when the assertions finish.</returns>
+    [Test]
+    public async Task ScannerReportsDelegateMarshalling()
+    {
+        var findings = WindowsInteropScanner.FindUnguardedWindowsImports(
+            [typeof(Guarded.DelegateMarshalling), typeof(Unguarded.DelegateMarshalling)]);
+
+        await Assert.That(findings).IsEquivalentTo(new[] { $"{typeof(Unguarded.DelegateMarshalling).FullName}.ToDelegate" });
+    }
+
     /// <summary>The registry-backed dialog override reports disabled off Windows without touching the registry.</summary>
     /// <returns>A task that completes when the assertions finish.</returns>
     [Test]

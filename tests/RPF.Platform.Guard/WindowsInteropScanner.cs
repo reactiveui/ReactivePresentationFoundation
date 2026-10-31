@@ -8,27 +8,30 @@ using System.Runtime.Versioning;
 
 namespace RPF.Platform.Guard;
 
-/// <summary>Finds native imports of Windows libraries whose declaration carries no Windows platform attribute.</summary>
+/// <summary>
+/// Finds native interop with Windows libraries whose declaration carries no Windows platform attribute. Interop is a
+/// DLL import, a NativeLibrary load or lookup, or a Marshal function-pointer conversion.
+/// </summary>
 internal static class WindowsInteropScanner
 {
     /// <summary>The members declared directly on a type, of every visibility and kind.</summary>
     private const BindingFlags DeclaredMembers =
         BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.Static | BindingFlags.DeclaredOnly;
 
-    /// <summary>Lists each native import of a Windows DLL that is neither on a Windows-only type nor marked Windows-only itself.</summary>
+    /// <summary>Lists each member that makes native interop and is neither on a Windows-only type nor marked Windows-only itself.</summary>
     /// <param name="types">The types to scan, including nested types.</param>
-    /// <returns>The unguarded imports as Type.Method names, in scan order.</returns>
+    /// <returns>The unguarded members as Type.Member names, in scan order.</returns>
     internal static IReadOnlyList<string> FindUnguardedWindowsImports(IEnumerable<Type> types)
     {
         var findings = new List<string>();
         foreach (var type in types)
         {
             var typeIsWindowsOnly = IsWindowsOnly(type);
-            foreach (var method in type.GetMethods(DeclaredMembers))
+            foreach (var member in ConstructorsAndMethodsOf(type))
             {
-                if (WindowsLibraryName(method) is not null && !typeIsWindowsOnly && !IsWindowsOnly(method))
+                if (!typeIsWindowsOnly && !IsWindowsOnly(member) && IsNativeInterop(member))
                 {
-                    findings.Add($"{type.FullName}.{method.Name}");
+                    findings.Add($"{type.FullName}.{member.Name}");
                 }
             }
         }
@@ -60,15 +63,33 @@ internal static class WindowsInteropScanner
         }
     }
 
-    /// <summary>Returns the Windows DLL a method imports from, or null when it is not a native import of a DLL.</summary>
-    /// <param name="method">The method to inspect.</param>
+    /// <summary>Lists the constructors, including the static constructor, and the methods declared directly on a type.</summary>
+    /// <param name="type">The type to list.</param>
+    /// <returns>The members whose bodies can make native calls.</returns>
+    private static List<MethodBase> ConstructorsAndMethodsOf(Type type) =>
+        [.. type.GetConstructors(DeclaredMembers), .. type.GetMethods(DeclaredMembers)];
+
+    /// <summary>Checks whether a member reaches native interop, through a DLL import or a call that loads or marshals.</summary>
+    /// <param name="member">The member to inspect.</param>
+    /// <returns>true when the member imports a Windows library or calls a native loader or marshaller.</returns>
+    private static bool IsNativeInterop(MethodBase member) =>
+        WindowsLibraryName(member) is not null || NativeInteropCallScanner.CallsNativeInterop(member);
+
+    /// <summary>Returns the Windows DLL a member imports from, or null when it is not a DLL import of one.</summary>
+    /// <param name="method">The member to inspect.</param>
     /// <returns>The DLL name, or null.</returns>
-    private static string? WindowsLibraryName(MethodInfo method)
+    private static string? WindowsLibraryName(MethodBase method)
     {
         var library = method.GetCustomAttribute<DllImportAttribute>()?.Value
             ?? method.GetCustomAttribute<LibraryImportAttribute>()?.LibraryName;
-        return library?.EndsWith(".dll", StringComparison.OrdinalIgnoreCase) == true ? library : null;
+        return library is not null && IsWindowsLibrary(library) ? library : null;
     }
+
+    /// <summary>Checks whether a library name can name a Windows DLL: either it ends in .dll, or it has no extension and the loader appends one.</summary>
+    /// <param name="library">The library name from a DLL import.</param>
+    /// <returns>true when the name can refer to a Windows DLL.</returns>
+    private static bool IsWindowsLibrary(string library) =>
+        library.EndsWith(".dll", StringComparison.OrdinalIgnoreCase) || !Path.HasExtension(library);
 
     /// <summary>Checks whether a member is declared Windows-only by a SupportedOSPlatform attribute.</summary>
     /// <param name="member">The member to inspect.</param>
