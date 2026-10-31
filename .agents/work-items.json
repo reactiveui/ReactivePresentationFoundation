@@ -18,7 +18,6 @@
     "wb-component-dispatcher-parity",
     "wb-diagnostics-compat-parity",
     "fe-layout-property-fields-parity",
-    "wb-compound-storage-parity",
     "wb-package-signatures-parity",
     "relative-source-initialization-parity",
     "deferred-resource-dictionary-parity",
@@ -98,6 +97,17 @@
           "tests/RPF.WindowsBase.Tests/RightsManagementParity"
         ],
         "tokenHash": "F533352EA16DE8CED2C70AD2525D9500F910AE64345138848010679BCE5704FF"
+      },
+      "wb-compound-storage-parity": {
+        "owner": "claude-haiku-fixcompound-4b1d9e7a2c6f4a8e9d3b5c1a7f0e2d64",
+        "expiresUtc": "2026-10-31T04:09:17.3241609\u002B00:00",
+        "scopes": [
+          "src/RPF.WindowsBase/Packaging/StorageInfo",
+          "src/RPF.WindowsBase/Packaging/StreamInfo",
+          "src/RPF.WindowsBase/Packaging/CompoundFile",
+          "tests/RPF.WindowsBase.Tests/CompoundStorageParity"
+        ],
+        "tokenHash": "C8ADE2EDCEF2781B59335CC7CDB013F2157170D5F340C304060E70011B9D425B"
       }
     },
     "completed": {
@@ -6591,6 +6601,13 @@
         "command": "claim",
         "baseCommit": "90076daf6e8ab0cbfcd474cd7f35251dae940b5a",
         "validUntilUtc": "2026-10-31T04:08:56.8475832\u002B00:00"
+      },
+      "69e0dff19a8142c9ba88459748337399": {
+        "id": "wb-compound-storage-parity",
+        "owner": "claude-haiku-fixcompound-4b1d9e7a2c6f4a8e9d3b5c1a7f0e2d64",
+        "command": "claim",
+        "baseCommit": "7a6f54b9e36cb53ea4deac37759d85d911dfd168",
+        "validUntilUtc": "2026-10-31T04:09:17.3241609\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -10158,7 +10175,7 @@
     {
       "id": "wb-compound-storage-parity",
       "priority": 1,
-      "status": "ready",
+      "status": "in-progress",
       "title": "Add WPF compound file StorageInfo and StreamInfo",
       "source": "WPF WindowsBase exposes System.IO.Packaging.StorageInfo and StreamInfo over OLE compound files; the API inventory shows neither type exists in RPF.",
       "dependsOn": [],
@@ -10173,7 +10190,16 @@
         "Add focused TUnit tests for API shape against the WPF reference metadata, round-trip, large stream, nested storage, error and disposal cases; run Windows and Linux on net10.0 and net11.0. Allocation-conscious sector handling is expected."
       ],
       "nextActions": "Claim before editing; read dotnet/wpf MS/Internal/IO/Packaging/CompoundFile sources and the existing StorageRoot surface in RPF.",
-      "claim": null,
+      "claim": {
+        "owner": "claude-haiku-fixcompound-4b1d9e7a2c6f4a8e9d3b5c1a7f0e2d64",
+        "expiresUtc": "2026-10-31T04:09:17.3241609\u002B00:00",
+        "scopes": [
+          "src/RPF.WindowsBase/Packaging/StorageInfo",
+          "src/RPF.WindowsBase/Packaging/StreamInfo",
+          "src/RPF.WindowsBase/Packaging/CompoundFile",
+          "tests/RPF.WindowsBase.Tests/CompoundStorageParity"
+        ]
+      },
       "lastCheckpoint": {
         "commit": "c8188d05fe3c8907f4bf237434e3e6f62aa1d100",
         "summary": "Managed CFB container (reader, writer, FAT and DIFAT, mini stream, sibling-tree directory) backs StorageInfo and StreamInfo. Public surface and metadata of StorageInfo, StreamInfo, CompressionOption and EncryptionOption match the WindowsBase reference. WPF name rules, reserved-name hiding and validation order are ported. Compression and rights management data spaces throw NotSupportedException.",
