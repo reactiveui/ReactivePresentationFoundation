@@ -137,7 +137,11 @@ public partial class XamlType : IEquatable<XamlType>
     public IList<XamlType> TypeArguments => _typeArguments;
 
     /// <summary>Gets the underlying CLR type.</summary>
-    public Type UnderlyingType => Cached(nameof(UnderlyingType), LookupUnderlyingType);
+    public Type UnderlyingType
+    {
+        [return: System.Diagnostics.CodeAnalysis.DynamicallyAccessedMembers(System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All)]
+        get => Cached(nameof(UnderlyingType), LookupUnderlyingType);
+    }
 
     /// <summary>Gets whether the type is unresolved.</summary>
     public bool IsUnknown => _explicitUnknown || Cached(nameof(IsUnknown), () =>
