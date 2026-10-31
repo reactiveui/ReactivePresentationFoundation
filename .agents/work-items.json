@@ -11349,6 +11349,39 @@
       ],
       "nextActions": "Claim after dispatcher-invoke-delegate-priority-parity lands; read the updated implementation first.",
       "claim": null
+    },
+    {
+      "id": "rpf-system-xaml-trim-safety",
+      "priority": 1,
+      "status": "ready",
+      "title": "Remove trim and AOT errors from RPF.System.Xaml",
+      "source": "A trimmed PublishAot of tests/RPF.Aot.Smoke for win-x64 from origin main fails with 48 distinct sites, all in RPF.System.Xaml: IL2026 (9), IL2070 (9), IL2075 (21), IL2072 (6), IL2057 (3), IL2080 (2), IL2067 (2), IL2055 (1), IL3050 (4). The trim item wb-aot-trim-warnings-windowsbase was complete only for its own scopes, so Native AOT of the smoke app is still blocked.",
+      "dependsOn": [],
+      "scopes": [
+        "src/RPF.System.Xaml/EventConverter.cs",
+        "src/RPF.System.Xaml/Markup/ArrayExtension.cs",
+        "src/RPF.System.Xaml/Markup/StaticExtension.cs",
+        "src/RPF.System.Xaml/Markup/ValueSerializer.Discovery.cs",
+        "src/RPF.System.Xaml/Schema/XamlMemberInvoker.cs",
+        "src/RPF.System.Xaml/Schema/XamlTypeInvoker.cs",
+        "src/RPF.System.Xaml/Schema/XamlValueConverter.cs",
+        "src/RPF.System.Xaml/XamlMember.Reflection.cs",
+        "src/RPF.System.Xaml/XamlObjectGraph.cs",
+        "src/RPF.System.Xaml/XamlObjectWriter.Construction.cs",
+        "src/RPF.System.Xaml/XamlObjectWriter.Directives.cs",
+        "src/RPF.System.Xaml/XamlObjectWriter.Services.cs",
+        "src/RPF.System.Xaml/XamlSchemaContext.Namespaces.cs",
+        "src/RPF.System.Xaml/XamlType.Reflection.cs",
+        "src/RPF.System.Xaml/XamlTypeCollectionReflector.cs",
+        "src/RPF.System.Xaml/XamlXmlWriter.Members.cs",
+        "tests/RPF.WindowsBase.Tests/AotSystemXamlTrim"
+      ],
+      "acceptanceCriteria": [
+        "Replace the reflection behind each listed site with AOT-safe code or explicit registrations, without suppressions and without changing the WPF public surface or XAML behaviour. A trimmed PublishAot of tests/RPF.Aot.Smoke for win-x64 must report zero IL errors from RPF.System.Xaml.",
+        "Add TUnit tests for the XAML behaviour the replaced reflection provided, and run them on Windows and Fedora (WSL) for net10.0 and net11.0, quoting counts. Record the before and after publish error counts in the checkpoint."
+      ],
+      "nextActions": "Claim before editing; reproduce the 48 sites with a trimmed win-x64 PublishAot of tests/RPF.Aot.Smoke, then work through the listed files.",
+      "claim": null
     }
   ]
 }
