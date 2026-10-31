@@ -11307,6 +11307,26 @@
       ],
       "nextActions": "Claim before editing; capture the Fedora run first to confirm what the sample currently renders.",
       "claim": null
+    },
+    {
+      "id": "dispatcher-legacy-invoke-validation-docs",
+      "priority": 1,
+      "status": "ready",
+      "title": "Update legacy Invoke validation and docs to WPF-matching behaviour",
+      "source": "Review of dispatcher-invoke-delegate-priority-parity: validation/DispatcherLegacyInvoke/LegacyInvokeTests.cs and docs/dispatcher-legacy-invoke.md still assert the previous Send-default behaviour, so the WPF-matching change cannot be pushed without them. The user chose to match WPF priority.",
+      "dependsOn": [
+        "dispatcher-invoke-delegate-priority-parity"
+      ],
+      "scopes": [
+        "validation/DispatcherLegacyInvoke",
+        "docs/dispatcher-legacy-invoke.md"
+      ],
+      "acceptanceCriteria": [
+        "Update the validation expectations and the docs so they match the WPF-matching behaviour: default owner calls queue at Normal priority, DisableProcessing throws InvalidOperationException for owner waits, and foreign Action failures surface raw from the queued operation. Each changed expectation cites the WPF source line it follows.",
+        "Run the validation harness on Windows and Fedora (WSL) for net10.0 and net11.0 and quote the counts."
+      ],
+      "nextActions": "Claim after dispatcher-invoke-delegate-priority-parity lands; read the updated implementation first.",
+      "claim": null
     }
   ]
 }
