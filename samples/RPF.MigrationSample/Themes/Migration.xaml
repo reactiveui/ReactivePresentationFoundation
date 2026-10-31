@@ -11,6 +11,7 @@
   <Style x:Key="Headline" TargetType="TextBlock">
     <Setter Property="Foreground" Value="{StaticResource AccentBrush}" />
     <Setter Property="FontSize" Value="26" />
+    <Setter Property="TextWrapping" Value="Wrap" />
   </Style>
   <Style x:Key="ActionButton" TargetType="Button">
     <Setter Property="Background" Value="{StaticResource ActionBrush}" />
