@@ -788,12 +788,12 @@
         "owner": "codex-enabled-propagation-20261029-71cffdb77197"
       },
       "item-container-template-parity": {
-        "commit": "f4a27b93a33cac9a604940eeda77e9301d7330e3",
-        "summary": "Added WPF ItemContainerTemplate public API, key generation, schema alias and explicit-key XAML coverage.",
-        "tests": "Linux Release net10.0 strict PresentationFramework and test-only Presentation.Tests builds passed zero warnings/errors; ItemContainerTemplateParityTests 4/4 passed. Separate C# probe confirmed unkeyed dictionary markup throws XamlParseException with null-key ArgumentNullException. Tested 31c712e16 plus owned files; published on parent f1766f612 after other upstream changes; native WPF runtime not run.",
-        "nextActions": "Implement and test implicit DictionaryKeyProperty XAML dictionary insertion: XamlObjectWriter currently forwards null child.Key rather than evaluating the Key alias. Include explicit-key precedence, missing/null alias behavior, and ItemContainerTemplate/DataTemplate/Style resource cases under separately claimed System.Xaml writer scopes; reassess integration against current upstream.",
-        "recordedUtc": "2026-10-29T16:01:54.8974832\u002B00:00",
-        "owner": "codex-linux-itemtemplate-20261029"
+        "commit": "96f250f4a2ad4cd47cbff6f75df37e79bc1498ee",
+        "summary": "Public ItemContainerTemplate and key metadata match WPF reference; sealed DataType assertion now uses ThrowsExactly; explicit x:Key XAML key covered. Implicit XAML key (no x:Key) not supported yet by System.Xaml writer, so item is checkpointed, not complete.",
+        "tests": "Windows Release, rebased on origin main ca7df9db6: dotnet build tests/RPF.Presentation.Tests/RPF.Presentation.Tests.csproj -f net10.0 = 0 Warning(s) 0 Error(s); -f net11.0 = 0 Warning(s) 0 Error(s). dotnet tests/RPF.Presentation.Tests/bin/Release/\u003Ctfm\u003E/RPF.Presentation.Tests.dll --treenode-filter \u0027/*/*/ItemContainerTemplateParityTests/*\u0027 --maximum-parallel-tests 1 --progress off: net10.0 total 4 succeeded 4 failed 0; net11.0 total 4 succeeded 4 failed 0. API dump of ItemContainerTemplate and ItemContainerTemplateKey identical to Microsoft.WindowsDesktop.App.ref 10.0.13 net10.0 reference; DictionaryKeyPropertyAttribute(ItemContainerTemplateKey) present on both. Throwaway probe outside repo: explicit x:Key loads ItemContainerTemplate; unkeyed ItemContainerTemplate throws XamlParseException with inner ArgumentNullException (key). Fedora run NOT done by me; left to coordinator. Native WPF runtime not run.",
+        "nextActions": "Implement implicit DictionaryKeyProperty insertion for unkeyed ItemContainerTemplate in System.Xaml: XamlObjectWriter.Directives.cs AddItemCore passes a null key to ResourceDictionary.Add; resolve the DictionaryKeyProperty alias (ItemContainerTemplateKey) when the child completes. Needs a separately claimed System.Xaml writer scope; overlaps ready items xaml-connection-id-parity and xaml-writer-root-context. Then add tests for explicit-key precedence, missing or null alias behaviour, and ItemContainerTemplate/DataTemplate/Style resource cases. Run strict Linux (Fedora) build and tests.",
+        "recordedUtc": "2026-10-31T09:05:19.0469450\u002B00:00",
+        "owner": "claude-haiku-w6-itemcontainer-7d0a5b2e4f"
       },
       "exception-routed-event-args-api-parity": {
         "commit": "99e45ad75bc0a037e1818b8f24dc7dc24acec359",
@@ -7100,6 +7100,13 @@
         "command": "claim",
         "baseCommit": "1ffe1ab91dd3effa699c37c77f1cb4245c70d8dd",
         "validUntilUtc": "2026-10-31T12:57:16.1474304\u002B00:00"
+      },
+      "efd537400e164868bc9f290b5cc2d4d7": {
+        "id": "item-container-template-parity",
+        "owner": "claude-haiku-w6-itemcontainer-7d0a5b2e4f",
+        "command": "checkpoint",
+        "baseCommit": "96f250f4a2ad4cd47cbff6f75df37e79bc1498ee",
+        "validUntilUtc": "2026-10-31T12:44:26.3541272\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -7342,12 +7349,12 @@
         ]
       },
       "lastCheckpoint": {
-        "commit": "f4a27b93a33cac9a604940eeda77e9301d7330e3",
-        "summary": "Added WPF ItemContainerTemplate public API, key generation, schema alias and explicit-key XAML coverage.",
-        "tests": "Linux Release net10.0 strict PresentationFramework and test-only Presentation.Tests builds passed zero warnings/errors; ItemContainerTemplateParityTests 4/4 passed. Separate C# probe confirmed unkeyed dictionary markup throws XamlParseException with null-key ArgumentNullException. Tested 31c712e16 plus owned files; published on parent f1766f612 after other upstream changes; native WPF runtime not run.",
-        "nextActions": "Implement and test implicit DictionaryKeyProperty XAML dictionary insertion: XamlObjectWriter currently forwards null child.Key rather than evaluating the Key alias. Include explicit-key precedence, missing/null alias behavior, and ItemContainerTemplate/DataTemplate/Style resource cases under separately claimed System.Xaml writer scopes; reassess integration against current upstream.",
-        "recordedUtc": "2026-10-29T16:01:54.8974832\u002B00:00",
-        "owner": "codex-linux-itemtemplate-20261029"
+        "commit": "96f250f4a2ad4cd47cbff6f75df37e79bc1498ee",
+        "summary": "Public ItemContainerTemplate and key metadata match WPF reference; sealed DataType assertion now uses ThrowsExactly; explicit x:Key XAML key covered. Implicit XAML key (no x:Key) not supported yet by System.Xaml writer, so item is checkpointed, not complete.",
+        "tests": "Windows Release, rebased on origin main ca7df9db6: dotnet build tests/RPF.Presentation.Tests/RPF.Presentation.Tests.csproj -f net10.0 = 0 Warning(s) 0 Error(s); -f net11.0 = 0 Warning(s) 0 Error(s). dotnet tests/RPF.Presentation.Tests/bin/Release/\u003Ctfm\u003E/RPF.Presentation.Tests.dll --treenode-filter \u0027/*/*/ItemContainerTemplateParityTests/*\u0027 --maximum-parallel-tests 1 --progress off: net10.0 total 4 succeeded 4 failed 0; net11.0 total 4 succeeded 4 failed 0. API dump of ItemContainerTemplate and ItemContainerTemplateKey identical to Microsoft.WindowsDesktop.App.ref 10.0.13 net10.0 reference; DictionaryKeyPropertyAttribute(ItemContainerTemplateKey) present on both. Throwaway probe outside repo: explicit x:Key loads ItemContainerTemplate; unkeyed ItemContainerTemplate throws XamlParseException with inner ArgumentNullException (key). Fedora run NOT done by me; left to coordinator. Native WPF runtime not run.",
+        "nextActions": "Implement implicit DictionaryKeyProperty insertion for unkeyed ItemContainerTemplate in System.Xaml: XamlObjectWriter.Directives.cs AddItemCore passes a null key to ResourceDictionary.Add; resolve the DictionaryKeyProperty alias (ItemContainerTemplateKey) when the child completes. Needs a separately claimed System.Xaml writer scope; overlaps ready items xaml-connection-id-parity and xaml-writer-root-context. Then add tests for explicit-key precedence, missing or null alias behaviour, and ItemContainerTemplate/DataTemplate/Style resource cases. Run strict Linux (Fedora) build and tests.",
+        "recordedUtc": "2026-10-31T09:05:19.0469450\u002B00:00",
+        "owner": "claude-haiku-w6-itemcontainer-7d0a5b2e4f"
       }
     },
     {
