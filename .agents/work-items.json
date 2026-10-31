@@ -22,7 +22,6 @@
     "wb-contenttype-internal-parity",
     "wb-windowsbase-resources-parity",
     "wb-rights-management-parity",
-    "rpf-sdk-wpf-migration-sample",
     "relative-source-initialization-parity",
     "deferred-resource-dictionary-parity",
     "deferrable-content-bridge",
@@ -108,6 +107,14 @@
           "tests/RPF.Platform.Guard"
         ],
         "tokenHash": "E0281CF71684A1A5B7BA3CEA9269D1BFFBB6BF2A6059966826593A0939776B43"
+      },
+      "rpf-sdk-wpf-migration-sample": {
+        "owner": "claude-haiku-w5-1-rpfsdk-7c1e5a9d3b",
+        "expiresUtc": "2026-10-31T08:53:38.5397607\u002B00:00",
+        "scopes": [
+          "samples/RPF.MigrationSample"
+        ],
+        "tokenHash": "C3501089404932AC694EBEC37E94E29D514ACF29FC81CE0AAD2DAEBAD695A272"
       }
     },
     "completed": {
@@ -6776,6 +6783,13 @@
         "command": "claim",
         "baseCommit": "da09fae8be70903b339df1094d662d901a894aaf",
         "validUntilUtc": "2026-10-31T08:52:58.4137240\u002B00:00"
+      },
+      "f1da215b79c34a7c951033d348b14e02": {
+        "id": "rpf-sdk-wpf-migration-sample",
+        "owner": "claude-haiku-w5-1-rpfsdk-7c1e5a9d3b",
+        "command": "claim",
+        "baseCommit": "7f6967f4bc4039314c4ecdba1439be88ec89ac44",
+        "validUntilUtc": "2026-10-31T08:53:38.5397607\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -10527,7 +10541,7 @@
     {
       "id": "rpf-sdk-wpf-migration-sample",
       "priority": 1,
-      "status": "ready",
+      "status": "in-progress",
       "title": "Prove WPF app migration by changing the SDK in the csproj",
       "source": "Requirement: an existing WPF application should become an RPF cross-platform application by changing the csproj SDK and configuring RPF properties.",
       "dependsOn": [],
@@ -10539,7 +10553,13 @@
         "Build and run on Windows and Fedora (WSL). Record in the sample README the exact csproj diff from a plain WPF project and each RPF property used."
       ],
       "nextActions": "Claim before editing; find the RPF SDK already in the repository (tests/RPF.Sdk.Tests) and document how the sample consumes it.",
-      "claim": null
+      "claim": {
+        "owner": "claude-haiku-w5-1-rpfsdk-7c1e5a9d3b",
+        "expiresUtc": "2026-10-31T08:53:38.5397607\u002B00:00",
+        "scopes": [
+          "samples/RPF.MigrationSample"
+        ]
+      }
     },
     {
       "id": "rpf-macos-build-guard-parity",
