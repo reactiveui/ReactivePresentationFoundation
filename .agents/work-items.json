@@ -982,6 +982,14 @@
         "nextActions": "1) Ask the user which option to take for the 17 ILC diagnostics in src/RPF.WindowsBase: DependencyProperty.cs lines 523 and 533, ComponentModel/DependencyObjectProvider.cs lines 28 and 33, ComponentModel/APCustomTypeDescriptor.cs line 73, the ExpressionConverter type-name string, and the IL2046 RequiresUnreferencedCode annotation mismatches. Fixes need a claim on those paths and no suppression. 2) After fixes, run dotnet publish -f net10.0 and -f net11.0 with -r win-x64 -c Release until 0 warnings and 0 errors, then run the published exe and record output. 3) Coordinator: PublishAot with -r linux-x64 on Fedora (WSL), run the binary and record output. 4) net11.0 Native AOT publish has not been run on any platform.",
         "recordedUtc": "2026-10-31T08:12:51.1559777\u002B00:00",
         "owner": "claude-haiku-w5-0-wbnativ-7c1e5a9d3b"
+      },
+      "rpf-sdk-wpf-migration-sample": {
+        "commit": "aae51e1ddd7f7090d5b6ae0560bf7325ae30dea3",
+        "summary": "Added samples/RPF.MigrationSample: a WPF app with window XAML, code-behind and Themes/Migration.xaml resource dictionary. Its csproj differs from the .before WPF baseline only by Sdk=RPF.Sdk and sets no RPF property. Windows native WPF backend (WindowsWpf) builds with 0 warnings and runs; UI Automation Press me set the bound text to Presses: 1. README records the csproj diff, RPF properties and verification.",
+        "tests": "Windows: dotnet build samples/RPF.MigrationSample/RPF.MigrationSample.csproj -c Release: Build succeeded, 0 Warning(s), 0 Error(s). Windows: dotnet build tests/RPF.Sdk.Tests/RPF.Sdk.Tests.csproj -c Release (net10.0 and net11.0): 0 Warning(s), 0 Error(s). Windows: dotnet tests/RPF.Sdk.Tests/bin/Release/net10.0/RPF.Sdk.Tests.dll --treenode-filter /*/*/SampleMigrationTests/* --maximum-parallel-tests 1 --progress off: total 2, failed 0, succeeded 2. Same command on net11.0: total 2, failed 0, succeeded 2. Windows GUI: launched the built exe (title RPF migration sample) and invoked Press me via UI Automation; no screenshot. Packaging was a targeted pack of RPF.Sdk and RPF.Reactive (net10.0-windows) because the full tools/Build.cs pack was too slow on this host. Fedora (WSL) verification is run by the coordinator.",
+        "nextActions": "Coordinator: run the Fedora (WSL) build and run of samples/RPF.MigrationSample on the portable runtime after a full dotnet run tools/Build.cs -- pack, and record the result in the README Verification section. Owner: run the full pack on Windows and then the Windows portable run with dotnet run --project samples/RPF.MigrationSample -c Release -p:RPFBackend=Portable. Owner: take a screenshot of the Windows window for a visual check, which the UI Automation check did not cover. User question (not decided here): whether samples/RPF.MigrationSample should join samples/RPF.Samples.slnx and tools/Build.cs, since samples/WpfSdkSwitch is already listed in the slnx.",
+        "recordedUtc": "2026-10-31T08:13:52.6269074\u002B00:00",
+        "owner": "claude-haiku-w5-1-rpfsdk-7c1e5a9d3b"
       }
     },
     "operations": {
@@ -7004,6 +7012,13 @@
         "command": "checkpoint",
         "baseCommit": "25363ff2a7266ef4882ee7234f6a8d280cbebe0c",
         "validUntilUtc": "2026-10-31T08:52:33.1054053\u002B00:00"
+      },
+      "2e7d3dff7dac46ba902331d54e5929cd": {
+        "id": "rpf-sdk-wpf-migration-sample",
+        "owner": "claude-haiku-w5-1-rpfsdk-7c1e5a9d3b",
+        "command": "checkpoint",
+        "baseCommit": "1653e3d7f714b0fecb2856723843bb168df34b59",
+        "validUntilUtc": "2026-10-31T08:53:38.5397607\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -10877,6 +10892,14 @@
         "scopes": [
           "samples/RPF.MigrationSample"
         ]
+      },
+      "lastCheckpoint": {
+        "commit": "aae51e1ddd7f7090d5b6ae0560bf7325ae30dea3",
+        "summary": "Added samples/RPF.MigrationSample: a WPF app with window XAML, code-behind and Themes/Migration.xaml resource dictionary. Its csproj differs from the .before WPF baseline only by Sdk=RPF.Sdk and sets no RPF property. Windows native WPF backend (WindowsWpf) builds with 0 warnings and runs; UI Automation Press me set the bound text to Presses: 1. README records the csproj diff, RPF properties and verification.",
+        "tests": "Windows: dotnet build samples/RPF.MigrationSample/RPF.MigrationSample.csproj -c Release: Build succeeded, 0 Warning(s), 0 Error(s). Windows: dotnet build tests/RPF.Sdk.Tests/RPF.Sdk.Tests.csproj -c Release (net10.0 and net11.0): 0 Warning(s), 0 Error(s). Windows: dotnet tests/RPF.Sdk.Tests/bin/Release/net10.0/RPF.Sdk.Tests.dll --treenode-filter /*/*/SampleMigrationTests/* --maximum-parallel-tests 1 --progress off: total 2, failed 0, succeeded 2. Same command on net11.0: total 2, failed 0, succeeded 2. Windows GUI: launched the built exe (title RPF migration sample) and invoked Press me via UI Automation; no screenshot. Packaging was a targeted pack of RPF.Sdk and RPF.Reactive (net10.0-windows) because the full tools/Build.cs pack was too slow on this host. Fedora (WSL) verification is run by the coordinator.",
+        "nextActions": "Coordinator: run the Fedora (WSL) build and run of samples/RPF.MigrationSample on the portable runtime after a full dotnet run tools/Build.cs -- pack, and record the result in the README Verification section. Owner: run the full pack on Windows and then the Windows portable run with dotnet run --project samples/RPF.MigrationSample -c Release -p:RPFBackend=Portable. Owner: take a screenshot of the Windows window for a visual check, which the UI Automation check did not cover. User question (not decided here): whether samples/RPF.MigrationSample should join samples/RPF.Samples.slnx and tools/Build.cs, since samples/WpfSdkSwitch is already listed in the slnx.",
+        "recordedUtc": "2026-10-31T08:13:52.6269074\u002B00:00",
+        "owner": "claude-haiku-w5-1-rpfsdk-7c1e5a9d3b"
       }
     },
     {
