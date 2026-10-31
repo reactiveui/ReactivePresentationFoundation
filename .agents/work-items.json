@@ -927,7 +927,7 @@
         "summary": "Smoke app added in tests/RPF.Aot.Smoke and pushed. win-x64 net10.0 Native AOT publish is not clean: 17 trim and AOT diagnostics in src/RPF.WindowsBase, not suppressed.",
         "tests": "Windows: dotnet build tests/RPF.Aot.Smoke -f net10.0 -c Debug gave Build succeeded, 0 warnings excluding NETSDK1057, 0 errors. dotnet tests/RPF.Aot.Smoke/bin/Debug/net10.0/RPF.Aot.Smoke.dll --treenode-filter /*/*/*/* --maximum-parallel-tests 1 --progress off gave total 4, failed 0, succeeded 4, skipped 0. net11.0 Debug build gave 0 warnings and 0 errors, and its test run gave total 4, failed 0, succeeded 4, skipped 0. Both reruns were on the rebased tree after origin changed src/RPF.WindowsBase/Dispatcher.cs. Native AOT: dotnet publish tests/RPF.Aot.Smoke -f net10.0 -r win-x64 -c Release with PublishAot from the csproj exited 1 with 17 ILC diagnostics (IL2026 x2, IL2046 x10, IL2067 x3, IL2092 x1, IL2122 x1) plus MSB3077. Fedora (WSL) verification is run by the coordinator.",
         "nextActions": "1) Ask the user which option to take for the 17 ILC diagnostics in src/RPF.WindowsBase: DependencyProperty.cs lines 523 and 533, ComponentModel/DependencyObjectProvider.cs lines 28 and 33, ComponentModel/APCustomTypeDescriptor.cs line 73, the ExpressionConverter type-name string, and the IL2046 RequiresUnreferencedCode annotation mismatches. Fixes need a claim on those paths and no suppression. 2) After fixes, run dotnet publish -f net10.0 and -f net11.0 with -r win-x64 -c Release until 0 warnings and 0 errors, then run the published exe and record output. 3) Coordinator: PublishAot with -r linux-x64 on Fedora (WSL), run the binary and record output. 4) net11.0 Native AOT publish has not been run on any platform.",
-        "recordedUtc": "2026-10-31T08:12:51.1559777\u002B00:00",
+        "recordedUtc": "2026-10-31T08:16:21.0963752\u002B00:00",
         "owner": "claude-haiku-w5-0-wbnativ-7c1e5a9d3b"
       },
       "rpf-sdk-wpf-migration-sample": {
@@ -6987,6 +6987,13 @@
         "command": "release",
         "baseCommit": "f32554f41eb3df994d1727c34f994b9a0d937806",
         "validUntilUtc": "2026-10-31T08:53:38.5397607\u002B00:00"
+      },
+      "b1352960666140238005d5d40356182b": {
+        "id": "wb-nativeaot-smoke-parity",
+        "owner": "claude-haiku-w5-0-wbnativ-7c1e5a9d3b",
+        "command": "checkpoint",
+        "baseCommit": "d80479ac7caa36dc4b6de4540b0f53d4bc8c6381",
+        "validUntilUtc": "2026-10-31T08:52:33.1054053\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -10790,7 +10797,7 @@
         "summary": "Smoke app added in tests/RPF.Aot.Smoke and pushed. win-x64 net10.0 Native AOT publish is not clean: 17 trim and AOT diagnostics in src/RPF.WindowsBase, not suppressed.",
         "tests": "Windows: dotnet build tests/RPF.Aot.Smoke -f net10.0 -c Debug gave Build succeeded, 0 warnings excluding NETSDK1057, 0 errors. dotnet tests/RPF.Aot.Smoke/bin/Debug/net10.0/RPF.Aot.Smoke.dll --treenode-filter /*/*/*/* --maximum-parallel-tests 1 --progress off gave total 4, failed 0, succeeded 4, skipped 0. net11.0 Debug build gave 0 warnings and 0 errors, and its test run gave total 4, failed 0, succeeded 4, skipped 0. Both reruns were on the rebased tree after origin changed src/RPF.WindowsBase/Dispatcher.cs. Native AOT: dotnet publish tests/RPF.Aot.Smoke -f net10.0 -r win-x64 -c Release with PublishAot from the csproj exited 1 with 17 ILC diagnostics (IL2026 x2, IL2046 x10, IL2067 x3, IL2092 x1, IL2122 x1) plus MSB3077. Fedora (WSL) verification is run by the coordinator.",
         "nextActions": "1) Ask the user which option to take for the 17 ILC diagnostics in src/RPF.WindowsBase: DependencyProperty.cs lines 523 and 533, ComponentModel/DependencyObjectProvider.cs lines 28 and 33, ComponentModel/APCustomTypeDescriptor.cs line 73, the ExpressionConverter type-name string, and the IL2046 RequiresUnreferencedCode annotation mismatches. Fixes need a claim on those paths and no suppression. 2) After fixes, run dotnet publish -f net10.0 and -f net11.0 with -r win-x64 -c Release until 0 warnings and 0 errors, then run the published exe and record output. 3) Coordinator: PublishAot with -r linux-x64 on Fedora (WSL), run the binary and record output. 4) net11.0 Native AOT publish has not been run on any platform.",
-        "recordedUtc": "2026-10-31T08:12:51.1559777\u002B00:00",
+        "recordedUtc": "2026-10-31T08:16:21.0963752\u002B00:00",
         "owner": "claude-haiku-w5-0-wbnativ-7c1e5a9d3b"
       }
     },
