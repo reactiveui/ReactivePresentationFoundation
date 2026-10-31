@@ -22,7 +22,6 @@
     "wb-nativeaot-smoke-parity",
     "wb-aot-trim-warnings-windowsbase",
     "wb-windowsbase-sr-resource-set-parity",
-    "wb-aot-trim-dependencyproperty-parity",
     "relative-source-initialization-parity",
     "deferred-resource-dictionary-parity",
     "deferrable-content-bridge",
@@ -118,6 +117,15 @@
           "tests/RPF.WindowsBase.Tests/DispatcherLegacyInvokePriority"
         ],
         "tokenHash": "1C29C916AEA253318E3AF350184718E557D1C7E94E09005B7A77E7775E25251B"
+      },
+      "wb-aot-trim-dependencyproperty-parity": {
+        "owner": "claude-haiku-w7-trimdp-6c1f8b4e2a",
+        "expiresUtc": "2026-10-31T14:37:21.8065011\u002B00:00",
+        "scopes": [
+          "src/RPF.WindowsBase/DependencyProperty.cs",
+          "tests/RPF.WindowsBase.Tests/AotDependencyPropertyRegistration"
+        ],
+        "tokenHash": "33C55BF9F8A4E3EF7AC29C64ACF6DD1F874B57CE2C62BB5AB52EAB3CF2177AA3"
       }
     },
     "completed": {
@@ -7166,6 +7174,13 @@
         "command": "claim",
         "baseCommit": "d08e47c57eb7809960f56da615b2e5e94ec942d2",
         "validUntilUtc": "2026-10-31T14:36:52.6221093\u002B00:00"
+      },
+      "1ea85809a12349e38059e9d9715d9872": {
+        "id": "wb-aot-trim-dependencyproperty-parity",
+        "owner": "claude-haiku-w7-trimdp-6c1f8b4e2a",
+        "command": "claim",
+        "baseCommit": "d76ad09b4b2532b5956d0ca6fce19925c6284965",
+        "validUntilUtc": "2026-10-31T14:37:21.8065011\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -11051,7 +11066,7 @@
     {
       "id": "wb-aot-trim-dependencyproperty-parity",
       "priority": 1,
-      "status": "ready",
+      "status": "in-progress",
       "title": "Remove IL2067 trim warnings from DependencyProperty registration",
       "source": "User decision: widen trim work into DependencyProperty.cs. Trim warnings IL2067 come from Activator.CreateInstance in PrepareRegistrationMetadata and AutoGenerateMetadata (src/RPF.WindowsBase/DependencyProperty.cs around lines 557 and 569), outside the wb-aot-trim-warnings-windowsbase scopes.",
       "dependsOn": [],
@@ -11064,7 +11079,14 @@
         "Add TUnit tests for the default metadata created by registration, run on Windows and Fedora (WSL) for net10.0 and net11.0, and quote counts."
       ],
       "nextActions": "Claim before editing; reproduce the IL2067 warnings with a trimmed PublishAot first.",
-      "claim": null
+      "claim": {
+        "owner": "claude-haiku-w7-trimdp-6c1f8b4e2a",
+        "expiresUtc": "2026-10-31T14:37:21.8065011\u002B00:00",
+        "scopes": [
+          "src/RPF.WindowsBase/DependencyProperty.cs",
+          "tests/RPF.WindowsBase.Tests/AotDependencyPropertyRegistration"
+        ]
+      }
     },
     {
       "id": "dispatcher-invoke-delegate-priority-parity",
