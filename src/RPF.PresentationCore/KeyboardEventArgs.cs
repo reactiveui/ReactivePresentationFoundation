@@ -17,6 +17,15 @@ public class KeyboardEventArgs : InputEventArgs
 
     /// <summary>Gets the keyboard that produced the input.</summary>
     public KeyboardDevice KeyboardDevice { get; }
+
+    /// <summary>Invokes a <see cref="KeyboardEventHandler"/> with this event data.</summary>
+    /// <param name="genericHandler">The handler to invoke, which must be a <see cref="KeyboardEventHandler"/>.</param>
+    /// <param name="genericTarget">The target of the event.</param>
+    protected override void InvokeEventHandler(Delegate genericHandler, object genericTarget)
+    {
+        var handler = (KeyboardEventHandler)genericHandler;
+        handler(genericTarget, this);
+    }
 }
 
 #nullable disable annotations
