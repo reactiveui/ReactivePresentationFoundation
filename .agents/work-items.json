@@ -93,14 +93,6 @@
         ],
         "tokenHash": "8355F0ED7C77EE88ECB70B8037E102E1C560E7721E5E93B94089A0A016310DC6"
       },
-      "rpf-macos-guard-unlisted-modules": {
-        "owner": "claude-haiku-w9-macos-4e9b2d6a1f",
-        "expiresUtc": "2026-10-31T19:35:58.5131129\u002B00:00",
-        "scopes": [
-          "tests/RPF.Platform.Guard"
-        ],
-        "tokenHash": "6F10666F02577A89BF027BF4C8E970E7556E5A964879C1AE7F339D1A8C8FC4ED"
-      },
       "rpf-sdk-sample-fedora-evidence": {
         "owner": "claude-haiku-w9-sdk-7c3a1e9d4b",
         "expiresUtc": "2026-10-31T19:36:26.1953103\u002B00:00",
@@ -497,6 +489,13 @@
         "tests": "Windows: sample build native and Portable 0 warnings 0 errors; native UIA click gives Presses: 1; portable click (coordinate) gives Presses: 1 by screenshot; RPF.Sdk.Tests build net10.0 and net11.0 0 warnings 0 errors; SampleMigrationTests net10.0 total 2 failed 0 succeeded 2; net11.0 total 2 failed 0 succeeded 2. Fedora 45 WSL: sample build 0 warnings 0 errors; headless alive check 20 s under Weston; RPF.Sdk.Tests build net10.0 and net11.0 0 warnings 0 errors; SampleMigrationTests net10.0 total 2 failed 0 succeeded 2; net11.0 total 2 failed 0 succeeded 2. Not verified: Fedora window content and click.",
         "completedUtc": "2026-10-31T15:06:07.9769433\u002B00:00",
         "owner": "claude-haiku-w8-sdk-3e9a6d1c7f"
+      },
+      "rpf-macos-guard-unlisted-modules": {
+        "commit": "5b2b8fb3a8f2fc6e51847d4982fa3fe73e4b3e33",
+        "summary": "Scanner reports unlisted Windows system modules by default and ignores blank and known non-Windows library names, including libobjc, libdl, libSystem, libm, libpthread, librt, libgcc_s, libstdc\u002B\u002B, libc\u002B\u002B, __Internal and case variants such as LIBC. The shared-name overload test asserts the exact load bodies instead of a count. The Windows-only overload body stays reported as current behaviour pending a user decision.",
+        "tests": "Windows net10.0 and net11.0 guard tests (--treenode-filter /*/*/WindowsInteropGuardTests/* --maximum-parallel-tests 1 --progress off): 24 total, 0 failed, 22 succeeded, 2 skipped by OS gate each. Fedora 45 WSL net10.0 and net11.0: 24 total, 0 failed, 24 succeeded, 0 skipped. Host builds net10.0 and net11.0 on Windows and Fedora: 0 warnings, 0 errors. Cross-RID osx-arm64 and osx-x64 builds for net10.0 and net11.0 on Windows and Fedora (8 builds): 0 warnings, 0 errors each.",
+        "completedUtc": "2026-10-31T18:10:29.5973933\u002B00:00",
+        "owner": "claude-haiku-w9-macos-4e9b2d6a1f"
       }
     },
     "checkpoints": {
@@ -7355,6 +7354,13 @@
         "command": "claim",
         "baseCommit": "25e185924218029093432d679e576d58e2436dfd",
         "validUntilUtc": "2026-10-31T19:38:00.0598606\u002B00:00"
+      },
+      "511a8be16a85431bbc30a766cdfc0340": {
+        "id": "rpf-macos-guard-unlisted-modules",
+        "owner": "claude-haiku-w9-macos-4e9b2d6a1f",
+        "command": "complete",
+        "baseCommit": "5b2b8fb3a8f2fc6e51847d4982fa3fe73e4b3e33",
+        "validUntilUtc": "2026-10-31T19:35:58.5131129\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -11330,7 +11336,7 @@
     {
       "id": "rpf-macos-guard-unlisted-modules",
       "priority": 1,
-      "status": "in-progress",
+      "status": "complete",
       "title": "Report unlisted Windows system modules in the macOS guard scanner",
       "source": "Review of complete item rpf-macos-guard-scanner-fixes: WindowsInteropScanner.cs treats any extensionless library name absent from the fixed WindowsSystemModules list as portable, so unlisted Windows modules pass. The ext-ms-win- prefix, directory-separator stripping, most image extensions, and the every-overload rule have no fixtures. A test pins the compiler-generated body count at exactly 5.",
       "dependsOn": [],
@@ -11342,12 +11348,13 @@
         "Replace the exact compiler-generated body count with an assertion on the rule outcome, so a compiler upgrade does not break the test. Run the guard tests and cross-RID builds for osx-arm64 and osx-x64 on Windows and Fedora (WSL), quoting counts."
       ],
       "nextActions": "Claim before editing; add the failing unlisted-module fixture first.",
-      "claim": {
-        "owner": "claude-haiku-w9-macos-4e9b2d6a1f",
-        "expiresUtc": "2026-10-31T19:35:58.5131129\u002B00:00",
-        "scopes": [
-          "tests/RPF.Platform.Guard"
-        ]
+      "claim": null,
+      "completion": {
+        "commit": "5b2b8fb3a8f2fc6e51847d4982fa3fe73e4b3e33",
+        "summary": "Scanner reports unlisted Windows system modules by default and ignores blank and known non-Windows library names, including libobjc, libdl, libSystem, libm, libpthread, librt, libgcc_s, libstdc\u002B\u002B, libc\u002B\u002B, __Internal and case variants such as LIBC. The shared-name overload test asserts the exact load bodies instead of a count. The Windows-only overload body stays reported as current behaviour pending a user decision.",
+        "tests": "Windows net10.0 and net11.0 guard tests (--treenode-filter /*/*/WindowsInteropGuardTests/* --maximum-parallel-tests 1 --progress off): 24 total, 0 failed, 22 succeeded, 2 skipped by OS gate each. Fedora 45 WSL net10.0 and net11.0: 24 total, 0 failed, 24 succeeded, 0 skipped. Host builds net10.0 and net11.0 on Windows and Fedora: 0 warnings, 0 errors. Cross-RID osx-arm64 and osx-x64 builds for net10.0 and net11.0 on Windows and Fedora (8 builds): 0 warnings, 0 errors each.",
+        "completedUtc": "2026-10-31T18:10:29.5973933\u002B00:00",
+        "owner": "claude-haiku-w9-macos-4e9b2d6a1f"
       }
     },
     {
