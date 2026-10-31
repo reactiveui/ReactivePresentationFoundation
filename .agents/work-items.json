@@ -19,7 +19,6 @@
     "wb-compound-storage-parity",
     "wb-windowsbase-resources-parity",
     "wb-rights-management-parity",
-    "wb-nativeaot-smoke-parity",
     "rpf-sdk-wpf-migration-sample",
     "wb-aot-trim-warnings-windowsbase",
     "relative-source-initialization-parity",
@@ -110,6 +109,14 @@
           "tests/RPF.Presentation.Tests/ItemContainerTemplateParityTests.cs"
         ],
         "tokenHash": "C55D5DF1995DDF78256F0632A35CFE52277B819AF047EB9C43A9365AD10F4052"
+      },
+      "wb-nativeaot-smoke-parity": {
+        "owner": "claude-haiku-w6-nativeaot-0b4e8a6f2c",
+        "expiresUtc": "2026-10-31T12:44:39.3794010\u002B00:00",
+        "scopes": [
+          "tests/RPF.Aot.Smoke"
+        ],
+        "tokenHash": "2DC3E93494EF8346F4BA194A1EB7A492D59E0B151CD4081DBC06F8DCE7BDDF2D"
       }
     },
     "completed": {
@@ -7011,6 +7018,13 @@
         "command": "claim",
         "baseCommit": "6701d6b9208fcc0a4f3234a0e11cdf38e25658fb",
         "validUntilUtc": "2026-10-31T12:44:26.3541272\u002B00:00"
+      },
+      "276dfa3964564ec4ae929b337f906da1": {
+        "id": "wb-nativeaot-smoke-parity",
+        "owner": "claude-haiku-w6-nativeaot-0b4e8a6f2c",
+        "command": "claim",
+        "baseCommit": "62887c71bc86b09339b5e856f6391bbd87dbe274",
+        "validUntilUtc": "2026-10-31T12:44:39.3794010\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -10760,7 +10774,7 @@
     {
       "id": "wb-nativeaot-smoke-parity",
       "priority": 1,
-      "status": "ready",
+      "status": "in-progress",
       "title": "Verify Native AOT publish of RPF WindowsBase and PresentationCore",
       "source": "Requirement: RPF should be Native AOT friendly. The repository has no AOT or trim verification, so AOT compatibility is unproven.",
       "dependsOn": [],
@@ -10772,7 +10786,13 @@
         "Publish with PublishAot for win-x64 and linux-x64 with zero trim and AOT warnings, run the published binary on Windows and Fedora (WSL), and record the output. Fix or report every trim or AOT warning; do not suppress without user approval."
       ],
       "nextActions": "Claim before editing; add the smoke project and run a trimmed publish first to list warnings.",
-      "claim": null,
+      "claim": {
+        "owner": "claude-haiku-w6-nativeaot-0b4e8a6f2c",
+        "expiresUtc": "2026-10-31T12:44:39.3794010\u002B00:00",
+        "scopes": [
+          "tests/RPF.Aot.Smoke"
+        ]
+      },
       "lastCheckpoint": {
         "commit": "25a90ba2e65194b62bb68011c89255cbec609eff",
         "summary": "Smoke app added in tests/RPF.Aot.Smoke and pushed. win-x64 net10.0 Native AOT publish is not clean: 17 trim and AOT diagnostics in src/RPF.WindowsBase, not suppressed.",
