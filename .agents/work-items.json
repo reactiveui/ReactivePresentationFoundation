@@ -10469,6 +10469,57 @@
         "recordedUtc": "2026-10-31T04:21:44.9740626\u002B00:00",
         "owner": "claude-haiku-fixsplash4-5f9b3d7a1e4c46b8a2d6f0c4e8b2a6d0"
       }
+    },
+    {
+      "id": "wb-nativeaot-smoke-parity",
+      "priority": 1,
+      "status": "ready",
+      "title": "Verify Native AOT publish of RPF WindowsBase and PresentationCore",
+      "source": "Requirement: RPF should be Native AOT friendly. The repository has no AOT or trim verification, so AOT compatibility is unproven.",
+      "dependsOn": [],
+      "scopes": [
+        "tests/RPF.Aot.Smoke"
+      ],
+      "acceptanceCriteria": [
+        "Add a console smoke app under tests/RPF.Aot.Smoke that references RPF.WindowsBase and RPF.PresentationCore and exercises DependencyProperty registration, Freezable, Dispatcher and a window-free object graph, with PublishAot and IsAotCompatible set.",
+        "Publish with PublishAot for win-x64 and linux-x64 with zero trim and AOT warnings, run the published binary on Windows and Fedora (WSL), and record the output. Fix or report every trim or AOT warning; do not suppress without user approval."
+      ],
+      "nextActions": "Claim before editing; add the smoke project and run a trimmed publish first to list warnings.",
+      "claim": null
+    },
+    {
+      "id": "rpf-sdk-wpf-migration-sample",
+      "priority": 1,
+      "status": "ready",
+      "title": "Prove WPF app migration by changing the SDK in the csproj",
+      "source": "Requirement: an existing WPF application should become an RPF cross-platform application by changing the csproj SDK and configuring RPF properties.",
+      "dependsOn": [],
+      "scopes": [
+        "samples/RPF.MigrationSample"
+      ],
+      "acceptanceCriteria": [
+        "Add a minimal WPF-style app under samples/RPF.MigrationSample (window with XAML, code-behind, resource dictionary) that builds and runs with the RPF SDK after changing only the csproj Sdk and documented RPF properties.",
+        "Build and run on Windows and Fedora (WSL). Record in the sample README the exact csproj diff from a plain WPF project and each RPF property used."
+      ],
+      "nextActions": "Claim before editing; find the RPF SDK already in the repository (tests/RPF.Sdk.Tests) and document how the sample consumes it.",
+      "claim": null
+    },
+    {
+      "id": "rpf-macos-build-guard-parity",
+      "priority": 2,
+      "status": "ready",
+      "title": "Verify macOS RID builds with platform guards",
+      "source": "Requirement: macOS is expected to work but cannot be run here. Cross-RID builds can still catch unguarded Windows-only APIs.",
+      "dependsOn": [],
+      "scopes": [
+        "tests/RPF.Platform.Guard"
+      ],
+      "acceptanceCriteria": [
+        "Build RPF.WindowsBase and RPF.PresentationCore for osx-arm64 and osx-x64 on Fedora (build only, no run) with zero errors and zero platform-compatibility warnings.",
+        "Windows-only interop is guarded by SupportedOSPlatform attributes or platform checks, and a build-only test records the result."
+      ],
+      "nextActions": "Claim before editing; run the cross-RID build first and list every platform warning.",
+      "claim": null
     }
   ]
 }
