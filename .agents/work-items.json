@@ -23,6 +23,7 @@
     "wb-nativeaot-smoke-parity",
     "wb-aot-trim-dependencyproperty-parity",
     "dispatcher-invoke-delegate-priority-parity",
+    "rpf-sdk-sample-fedora-evidence",
     "relative-source-initialization-parity",
     "deferred-resource-dictionary-parity",
     "deferrable-content-bridge",
@@ -92,6 +93,14 @@
           "tests/RPF.Baml.Tests/WpfDeferredLoaderLineInfo"
         ],
         "tokenHash": "8355F0ED7C77EE88ECB70B8037E102E1C560E7721E5E93B94089A0A016310DC6"
+      },
+      "rpf-macos-guard-unlisted-modules": {
+        "owner": "claude-haiku-w9-macos-4e9b2d6a1f",
+        "expiresUtc": "2026-10-31T19:35:58.5131129\u002B00:00",
+        "scopes": [
+          "tests/RPF.Platform.Guard"
+        ],
+        "tokenHash": "6F10666F02577A89BF027BF4C8E970E7556E5A964879C1AE7F339D1A8C8FC4ED"
       }
     },
     "completed": {
@@ -7309,6 +7318,13 @@
         "command": "complete",
         "baseCommit": "60e37641aa709d5f2ccebf59d88bb88a6846a1e5",
         "validUntilUtc": "2026-10-31T17:42:25.8825972\u002B00:00"
+      },
+      "f77eebdf403c422b8120b40ca79f6517": {
+        "id": "rpf-macos-guard-unlisted-modules",
+        "owner": "claude-haiku-w9-macos-4e9b2d6a1f",
+        "command": "claim",
+        "baseCommit": "7235e7353f6a9fc5104db7bc144ad5c9752d58d7",
+        "validUntilUtc": "2026-10-31T19:35:58.5131129\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -11277,7 +11293,7 @@
     {
       "id": "rpf-macos-guard-unlisted-modules",
       "priority": 1,
-      "status": "ready",
+      "status": "in-progress",
       "title": "Report unlisted Windows system modules in the macOS guard scanner",
       "source": "Review of complete item rpf-macos-guard-scanner-fixes: WindowsInteropScanner.cs treats any extensionless library name absent from the fixed WindowsSystemModules list as portable, so unlisted Windows modules pass. The ext-ms-win- prefix, directory-separator stripping, most image extensions, and the every-overload rule have no fixtures. A test pins the compiler-generated body count at exactly 5.",
       "dependsOn": [],
@@ -11289,7 +11305,13 @@
         "Replace the exact compiler-generated body count with an assertion on the rule outcome, so a compiler upgrade does not break the test. Run the guard tests and cross-RID builds for osx-arm64 and osx-x64 on Windows and Fedora (WSL), quoting counts."
       ],
       "nextActions": "Claim before editing; add the failing unlisted-module fixture first.",
-      "claim": null
+      "claim": {
+        "owner": "claude-haiku-w9-macos-4e9b2d6a1f",
+        "expiresUtc": "2026-10-31T19:35:58.5131129\u002B00:00",
+        "scopes": [
+          "tests/RPF.Platform.Guard"
+        ]
+      }
     },
     {
       "id": "rpf-sdk-sample-fedora-evidence",
