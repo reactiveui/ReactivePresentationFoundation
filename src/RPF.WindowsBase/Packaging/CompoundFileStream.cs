@@ -38,13 +38,13 @@ internal sealed class CompoundFileStream : Stream
     }
 
     /// <inheritdoc />
-    public override bool CanRead => !StreamDisposed && (_access & FileAccess.Read) != 0;
+    public override bool CanRead => !HandleClosed && (_access & FileAccess.Read) != 0;
 
     /// <inheritdoc />
-    public override bool CanSeek => !StreamDisposed;
+    public override bool CanSeek => !HandleClosed;
 
     /// <inheritdoc />
-    public override bool CanWrite => !StreamDisposed && (_access & FileAccess.Write) != 0;
+    public override bool CanWrite => !HandleClosed && (_access & FileAccess.Write) != 0;
 
     /// <inheritdoc />
     public override long Length
@@ -69,7 +69,8 @@ internal sealed class CompoundFileStream : Stream
         {
             CheckDisposedStatus();
 
-            // A negative position is rejected with ArgumentOutOfRangeException, which the WPF stream does not make explicit.
+            // WPF's CFStream setter has no explicit check. The BufferedStream that WPF wraps around the stream rejects a negative value
+            // with ArgumentOutOfRangeException, and this check keeps that exception.
             ArgumentOutOfRangeException.ThrowIfNegative(value);
             ArgumentOutOfRangeException.ThrowIfGreaterThan(value, CompoundFileConstants.MaxStreamLength);
             _position = value;
@@ -81,6 +82,12 @@ internal sealed class CompoundFileStream : Stream
     /// element was replaced by a create, which releases the content this object reads.
     /// </summary>
     private bool StreamDisposed => (_content?.IsReleased ?? true) || _owner.StreamInfoDisposed;
+
+    /// <summary>
+    /// Gets a value indicating whether this stream object is closed, or its handle was deleted or closed. As in WPF, the capability properties
+    /// keep their values when only the element content was replaced, so an invalidated stream still reports its access and fails when used.
+    /// </summary>
+    private bool HandleClosed => _content is null || _owner.StreamInfoDisposed;
 
     /// <inheritdoc />
     public override void Flush()
@@ -197,14 +204,18 @@ internal sealed class CompoundFileStream : Stream
             return offset;
         }
 
+        // Each relative target is compared before the addition, so a sum past the largest long is reported as out of range, not as an overflow.
         if (origin == SeekOrigin.Current)
         {
+            ArgumentOutOfRangeException.ThrowIfGreaterThan(offset, long.MaxValue - _position, nameof(offset));
             return _position + offset;
         }
 
         if (origin == SeekOrigin.End)
         {
-            return _content!.Length + offset;
+            var length = _content!.Length;
+            ArgumentOutOfRangeException.ThrowIfGreaterThan(offset, long.MaxValue - length, nameof(offset));
+            return length + offset;
         }
 
         throw new InvalidEnumArgumentException(nameof(origin), (int)origin, typeof(SeekOrigin));

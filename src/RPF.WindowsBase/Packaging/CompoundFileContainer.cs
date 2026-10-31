@@ -68,6 +68,13 @@ internal sealed class CompoundFileContainer
     /// <summary>Gets a value indicating whether the container has been closed.</summary>
     internal bool RootDisposed => _closed;
 
+    /// <summary>
+    /// Gets or sets the function that opens the container file for reading and writing, with the sharing mode of the container.
+    /// A commit reopens the file through it, and tests replace it to make a reopen fail.
+    /// </summary>
+    internal Func<string, FileShare, FileStream> ContainerFileOpener { get; set; } =
+        static (path, share) => new FileStream(path, FileMode.Open, FileAccess.ReadWrite, share);
+
     /// <summary>Gets the access mode of the container.</summary>
     internal FileAccess OpenAccess
     {
@@ -138,8 +145,9 @@ internal sealed class CompoundFileContainer
     /// leaves the committed container unchanged.
     /// A path-backed container is then replaced by renaming the image over the file, which is atomic within one volume. A crash leaves
     /// either the old or the new container, and at worst an orphaned temporary file beside it.
-    /// A stream-backed container is then rewritten in place from the image, so a failure or crash during that copy can leave the caller's
-    /// stream partly written. The in-memory tree is kept, so a later flush writes the complete image again.
+    /// A stream-backed container is then rewritten in place from the image. If that copy fails part way, the caller's stream is left partly
+    /// written. The in-memory tree is kept, but a later flush reads the unmodified streams through that same damaged stream, so it cannot
+    /// restore them. The in-place rewrite is kept until the user decides how the stream commit should work.
     /// </summary>
     private void Commit()
     {
@@ -162,8 +170,13 @@ internal sealed class CompoundFileContainer
     /// <returns><see langword="true"/> when an element was created or deleted, or a stream was modified.</returns>
     private bool HasPendingChanges() => _structureChanged || _rootNode.HasModifiedContent();
 
-    /// <summary>Builds the new image beside the container file, then renames it over the file.</summary>
+    /// <summary>
+    /// Builds the new image beside the container file, then renames it over the file. A rename that fails leaves the committed file in place,
+    /// and the tables are bound to it again. A reopen that fails after a successful rename binds the tables to a stream that opens the file on
+    /// first use, keeps the pending state, and reports the failure, so that the next flush reopens the file.
+    /// </summary>
     /// <param name="path">The full path of the container file.</param>
+    /// <exception cref="IOException">The image could not be written, or the replaced file could not be reopened.</exception>
     private void CommitToFile(string path)
     {
         var temporaryPath = Path.Combine(Path.GetDirectoryName(path)!, $".{Path.GetFileName(path)}.{Path.GetRandomFileName()}");
@@ -185,11 +198,18 @@ internal sealed class CompoundFileContainer
             }
             catch
             {
-                _tables.File = OpenContainerFile(path);
+                _tables.File = OpenOrDefer(path, out _);
                 throw;
             }
 
-            Rebind(layout, new(OpenContainerFile(path), _tables.SectorShift, layout.Fat, layout.MiniFat, layout.MiniStreamStart, layout.MiniStreamLength));
+            var committed = OpenOrDefer(path, out var reopenFailure);
+            Rebind(layout, new(committed, _tables.SectorShift, layout.Fat, layout.MiniFat, layout.MiniStreamStart, layout.MiniStreamLength));
+            if (reopenFailure is not null)
+            {
+                // The tables are bound to the new file, but its pending state is kept so that the next flush rewrites and reopens it.
+                _structureChanged = true;
+                throw new IOException(CompoundFileMessages.ContainerReopenFailed, reopenFailure);
+            }
         }
         finally
         {
@@ -227,8 +247,26 @@ internal sealed class CompoundFileContainer
         _structureChanged = false;
     }
 
-    /// <summary>Opens the container file for reading and writing, with the sharing mode the container was opened with.</summary>
+    /// <summary>
+    /// Opens the container file with the sharing mode the container was opened with. When the file cannot be opened, the result opens it
+    /// on first use instead, and <paramref name="failure"/> receives the exception.
+    /// </summary>
     /// <param name="path">The full path of the container file.</param>
+    /// <param name="failure">Receives the exception that the open raised, or <see langword="null"/> when the file was opened.</param>
     /// <returns>The stream.</returns>
-    private FileStream OpenContainerFile(string path) => new(path, FileMode.Open, FileAccess.ReadWrite, _share);
+    private Stream OpenOrDefer(string path, out Exception? failure)
+    {
+        var opener = ContainerFileOpener;
+        var share = _share;
+        failure = null;
+        try
+        {
+            return opener(path, share);
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+        {
+            failure = exception;
+            return new CompoundFileDeferredStream(() => opener(path, share));
+        }
+    }
 }

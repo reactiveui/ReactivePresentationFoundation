@@ -84,8 +84,8 @@ public partial class StreamInfo
         // A container opened for writing grants the widest access so that cached streams can serve later requests.
         var widestAccess = _parentStorage.Root.OpenAccess == FileAccess.ReadWrite ? FileAccess.ReadWrite : access;
         var flagsAccess = CompoundFileHelpers.ValidateStreamAccess(widestAccess);
-        PrepareForMode(mode, flagsAccess);
-        var stream = BuildStream(_openFileAccess);
+        var dataSpaced = PrepareForMode(mode, flagsAccess);
+        var stream = BuildStream(_openFileAccess, dataSpaced);
         _core.ExposedStream = stream;
         return stream;
     }
@@ -93,33 +93,34 @@ public partial class StreamInfo
     /// <summary>Creates or opens the stream element as the file mode requires.</summary>
     /// <param name="mode">The file mode.</param>
     /// <param name="flagsAccess">The access the stream is opened with.</param>
-    private void PrepareForMode(FileMode mode, FileAccess flagsAccess)
+    /// <returns>Whether the element is in a data space. A created element is never looked up in the data space map, as in WPF.</returns>
+    private bool PrepareForMode(FileMode mode, FileAccess flagsAccess)
     {
         if (mode is FileMode.Append or FileMode.CreateNew or FileMode.Truncate)
         {
             throw new ArgumentException(CompoundFileMessages.FileModeUnsupported);
         }
 
-        CheckDataSpaceSupported();
+        var dataSpaced = CheckDataSpaceSupported();
         if (mode == FileMode.Create)
         {
             CreateTimeReadOnlyCheck(_openFileAccess);
             ReleaseExposedStream();
             CreateStreamOnParent(replaceExisting: true);
-            return;
+            return false;
         }
 
         if (mode == FileMode.OpenOrCreate)
         {
             CreateIfMissing();
             OpenStreamOnParent(flagsAccess);
-            return;
+            return dataSpaced;
         }
 
         if (mode == FileMode.Open)
         {
             OpenStreamOnParent(flagsAccess);
-            return;
+            return dataSpaced;
         }
 
         throw new ArgumentException(CompoundFileMessages.FileModeInvalid);

@@ -23,7 +23,7 @@ public partial class StreamInfo
         _openFileAccess = access;
         ReleaseExposedStream();
         CreateStreamOnParent(replaceExisting: true);
-        _core.ExposedStream = BuildStream(access);
+        _core.ExposedStream = BuildStream(access, dataSpaced: false);
     }
 
     /// <summary>Deletes the stream. Nothing happens when it does not exist.</summary>
@@ -125,26 +125,27 @@ public partial class StreamInfo
     /// Throws when the element is covered by a data space whose transform RPF does not apply, so that its stored bytes are not the stream content.
     /// The check also covers the stream creation that would replace such an element, because that would leave the data space map describing raw bytes.
     /// </summary>
+    /// <returns><see langword="true"/> when an existing element is named by the data space map.</returns>
     /// <exception cref="NotSupportedException">The element is transformed by a data space that RPF does not support.</exception>
-    private void CheckDataSpaceSupported()
+    private bool CheckDataSpaceSupported()
     {
         if (!_parentStorage.Exists)
         {
-            return;
+            return false;
         }
 
         if (!_parentStorage.FindNode().Children.TryGetValue(_core.Name, out var node) || node.IsStorage)
         {
-            return;
+            return false;
         }
 
-        var reason = CompoundFileDataSpaces.UnsupportedReason(_parentStorage.Root.RootNode, node);
-        if (reason is null)
+        var reason = CompoundFileDataSpaces.UnsupportedReason(_parentStorage.Root.RootNode, node, out var mapped);
+        if (reason is not null)
         {
-            return;
+            throw new NotSupportedException(reason);
         }
 
-        throw new NotSupportedException(reason);
+        return mapped;
     }
 
     /// <summary>Checks that an existing stream can be opened with the requested access.</summary>
@@ -166,13 +167,14 @@ public partial class StreamInfo
     }
 
     /// <summary>Builds the caller-visible stream over the element content.</summary>
-    /// <remarks>The stream is not wrapped, as in WPF, so an invalidated stream reports ObjectDisposedException when it is used.</remarks>
     /// <param name="access">The access of the stream object.</param>
+    /// <param name="dataSpaced">Whether the element is in a data space. As in WPF, such a stream is returned unbuffered, and any other is buffered.</param>
     /// <returns>The stream.</returns>
-    private CompoundFileStream BuildStream(FileAccess access)
+    private Stream BuildStream(FileAccess access, bool dataSpaced)
     {
         var content = _parentStorage.FindNode().Children[_core.Name].Content;
-        return new(this, content, access);
+        var stream = new CompoundFileStream(this, content, access);
+        return dataSpaced ? stream : new BufferedStream(stream);
     }
 
     /// <summary>Closes the stream most recently exposed through this handle, if any.</summary>

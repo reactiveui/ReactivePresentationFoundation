@@ -50,8 +50,8 @@ public sealed class CompoundStorageParityErrorTests
     /// <summary>The value of the byte that the sparse write test writes.</summary>
     private const byte SparseValue = 0xAB;
 
-    /// <summary>The most memory a sparse write may allocate, which is far below the size of the gap it skips.</summary>
-    private const long SparseAllocationLimit = 64 * 1024;
+    /// <summary>The number of buffer chunks that a single byte written past a large gap holds, which is the chunk that the byte falls in.</summary>
+    private const int ExpectedSparseChunkCount = 1;
 
     /// <summary>The name used for the stream that the access test writes.</summary>
     private const string RulesName = "rules";
@@ -196,11 +196,30 @@ public sealed class CompoundStorageParityErrorTests
         await using var seekable = info.GetStream();
         await Assert.That(() => seekable.Seek(NegativeOne, SeekOrigin.Begin)).ThrowsExactly<ArgumentOutOfRangeException>();
 
-        // WPF reports a negative position through the native seek, which has no managed exception to match, so this keeps ArgumentOutOfRangeException.
+        // WPF's CFStream setter has no explicit check. The BufferedStream that WPF wraps around the stream rejects the value, so this keeps ArgumentOutOfRangeException.
         await Assert.That(() => seekable.Position = NegativeOne).ThrowsExactly<ArgumentOutOfRangeException>();
         await Assert.That(() => seekable.SetLength(NegativeOne)).ThrowsExactly<ArgumentOutOfRangeException>();
         await Assert.That(() => seekable.Read(null!, 0, 0)).ThrowsExactly<ArgumentNullException>();
-        await Assert.That(() => seekable.Read(new byte[OneByte], 0, TwoBytes)).ThrowsExactly<ArgumentException>();
+
+        // The buffer check of the WPF BufferedStream runs first, and it reports a count past the end of the buffer as ArgumentOutOfRangeException.
+        await Assert.That(() => seekable.Read(new byte[OneByte], 0, TwoBytes)).ThrowsExactly<ArgumentOutOfRangeException>();
+        container.Close();
+    }
+
+    /// <summary>A seek whose target overflows a long, or lies past the largest stream, is rejected with ArgumentOutOfRangeException and leaves the position unchanged.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task SeekOverflowIsRejectedAsArgumentOutOfRange()
+    {
+        await using var stream = new MemoryStream();
+        var container = CompoundStorageParityHelpers.CreateContainer(stream);
+        var handle = container.Root.CreateStream(LimitedName);
+        await using var content = handle.GetStream(FileMode.Open, FileAccess.ReadWrite);
+        content.Position = OneByte;
+        await Assert.That(() => content.Seek(long.MaxValue, SeekOrigin.Current)).ThrowsExactly<ArgumentOutOfRangeException>();
+        await Assert.That(() => content.Seek(long.MaxValue, SeekOrigin.End)).ThrowsExactly<ArgumentOutOfRangeException>();
+        await Assert.That(() => content.Seek(long.MaxValue, SeekOrigin.Begin)).ThrowsExactly<ArgumentOutOfRangeException>();
+        await Assert.That(content.Position).IsEqualTo(OneByte);
         container.Close();
     }
 
@@ -225,21 +244,23 @@ public sealed class CompoundStorageParityErrorTests
         container.Close();
     }
 
-    /// <summary>A write far past the end allocates only the memory of the bytes it writes, and the skipped bytes read as zeros.</summary>
+    /// <summary>A write far past the end holds only the chunk that it reaches, and the skipped bytes read as zeros.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    public async Task WriteAfterALargePositionAllocatesOnlyTheBytesWritten()
+    public async Task WriteAfterALargePositionHoldsOnlyTheChunkItReaches()
     {
         await using var stream = new MemoryStream();
         var container = CompoundStorageParityHelpers.CreateContainer(stream);
         var handle = container.Root.CreateStream(SparseName);
         await using var content = handle.GetStream(FileMode.Open, FileAccess.ReadWrite);
         content.Position = SparseOffset;
-        var before = GC.GetAllocatedBytesForCurrentThread();
         content.WriteByte(SparseValue);
-        var allocated = GC.GetAllocatedBytesForCurrentThread() - before;
-        await Assert.That(allocated).IsLessThan(SparseAllocationLimit);
+        await content.FlushAsync();
         await Assert.That(content.Length).IsEqualTo(SparseOffset + OneByte);
+
+        // The write reaches one chunk of the modified buffer, and the gap before it holds no chunk.
+        var node = container.RootNode.Children![SparseName];
+        await Assert.That(node.Content!.BufferChunkCount).IsEqualTo(ExpectedSparseChunkCount);
 
         var expected = new byte[SparseOffset + OneByte];
         expected[SparseOffset] = SparseValue;

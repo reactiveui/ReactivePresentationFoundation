@@ -53,6 +53,9 @@ internal static class CompoundFileMessages
     /// <summary>Message for a container file that cannot be opened.</summary>
     internal const string ContainerCanNotOpen = "Cannot open specified package file.";
 
+    /// <summary>Message for a commit that replaced the container file, but could not reopen the replaced file.</summary>
+    internal const string ContainerReopenFailed = "The container was saved, but its file could not be reopened. The next flush reopens it.";
+
     /// <summary>Message for using a container after it has been closed.</summary>
     internal const string StorageRootDisposed = "StorageRoot object was disposed.";
 

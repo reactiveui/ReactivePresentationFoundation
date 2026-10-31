@@ -38,6 +38,9 @@ internal sealed class CompoundFileStreamContent : IDisposable
     /// <summary>Gets a value indicating whether the content has been modified since it was last bound to a committed layout.</summary>
     internal bool IsModified => _buffer is not null;
 
+    /// <summary>Gets the number of chunks that the modified buffer holds, or zero while the content is unmodified.</summary>
+    internal int BufferChunkCount => _buffer?.ChunkCount ?? 0;
+
     /// <summary>Gets a value indicating whether the content has been released. Stream objects over released content are invalid.</summary>
     internal bool IsReleased { get; private set; }
 

@@ -49,13 +49,15 @@ internal static class CompoundFileDataSpaces
     /// <summary>The component type of a storage in a container reference.</summary>
     private const int StorageComponent = 1;
 
-    /// <summary>Determines why a stream cannot be read as stored.</summary>
+    /// <summary>Determines why a stream cannot be read as stored, and whether a data space covers it.</summary>
     /// <param name="root">The root node of the container.</param>
     /// <param name="target">The stream node.</param>
+    /// <param name="mapped">Receives whether the data space map names the stream, which includes a data space with no transform.</param>
     /// <returns>The reason, or <see langword="null"/> when no data space transform applies to the stream.</returns>
     /// <exception cref="IOException">The data space parts are malformed, so the transform of the stream cannot be determined.</exception>
-    internal static string? UnsupportedReason(CompoundFileNode root, CompoundFileNode target)
+    internal static string? UnsupportedReason(CompoundFileNode root, CompoundFileNode target, out bool mapped)
     {
+        mapped = false;
         var dataSpaces = TryChild(root, DataSpaceStorageName);
         if (dataSpaces is not { IsStorage: true })
         {
@@ -96,12 +98,121 @@ internal static class CompoundFileDataSpaces
 
             if (ReferenceEquals(element, target))
             {
+                mapped = true;
                 return ReasonForDataSpace(dataSpaces, label);
             }
         }
 
         return null;
     }
+
+    /// <summary>
+    /// Removes the map entries that name a node, or a node below it, before that node is destroyed. Without this, a stream created later under
+    /// the same name would be read through the data space of the element that was destroyed.
+    /// </summary>
+    /// <param name="root">The root node of the container.</param>
+    /// <param name="destroyed">The node that is about to be destroyed.</param>
+    /// <exception cref="IOException">The data space map is malformed.</exception>
+    internal static void RemoveMappingsFor(CompoundFileNode root, CompoundFileNode destroyed)
+    {
+        var dataSpaces = TryChild(root, DataSpaceStorageName);
+
+        // The map is not edited when it is itself being destroyed, and the parts of the data space storage are never mapped.
+        if (dataSpaces is not { IsStorage: true } || ReferenceEquals(destroyed, dataSpaces) || Contains(dataSpaces, destroyed))
+        {
+            return;
+        }
+
+        var mapNode = TryChild(dataSpaces, DataSpaceMapName);
+        if (mapNode is not { IsStorage: false })
+        {
+            return;
+        }
+
+        var bytes = ReadPart(mapNode);
+        var map = new PartReader(bytes);
+        var headerLength = map.ReadInt32();
+        var entryCount = map.ReadInt32();
+        if (headerLength < HeaderLength || entryCount < 0)
+        {
+            throw Corrupt();
+        }
+
+        map.Skip(headerLength - HeaderLength);
+        var kept = KeptEntries(root, destroyed, ref map, entryCount);
+        if (kept.Count == entryCount)
+        {
+            return;
+        }
+
+        WriteMap(mapNode, bytes, headerLength, kept, map.Position);
+    }
+
+    /// <summary>Reads the entries of a map and lists the ones that do not name the destroyed node or a node below it.</summary>
+    /// <param name="root">The root node of the container.</param>
+    /// <param name="destroyed">The node that is about to be destroyed.</param>
+    /// <param name="map">The reader, positioned at the first entry.</param>
+    /// <param name="entryCount">The number of entries.</param>
+    /// <returns>The byte range of each entry that is kept.</returns>
+    private static List<(int Start, int Length)> KeptEntries(CompoundFileNode root, CompoundFileNode destroyed, ref PartReader map, int entryCount)
+    {
+        var kept = new List<(int Start, int Length)>(entryCount);
+        for (var i = 0; i < entryCount; i++)
+        {
+            var entryStart = map.Position;
+            var entryLength = map.ReadInt32();
+            var element = ReadReference(root, ref map);
+            _ = map.ReadString();
+            if (entryLength != map.Position - entryStart)
+            {
+                throw Corrupt();
+            }
+
+            if (!IsWithin(element, destroyed))
+            {
+                kept.Add((entryStart, entryLength));
+            }
+        }
+
+        return kept;
+    }
+
+    /// <summary>Stores a map without its removed entries. The header keeps its extra bytes, the entry count is updated, and the bytes after the entries are kept.</summary>
+    /// <param name="mapNode">The map stream.</param>
+    /// <param name="bytes">The bytes of the map as it was read.</param>
+    /// <param name="headerLength">The length of the header.</param>
+    /// <param name="kept">The byte range of each entry that is kept.</param>
+    /// <param name="trailingStart">The offset of the first byte after the last entry.</param>
+    private static void WriteMap(CompoundFileNode mapNode, byte[] bytes, int headerLength, List<(int Start, int Length)> kept, int trailingStart)
+    {
+        var size = headerLength + (bytes.Length - trailingStart);
+        foreach (var (_, length) in kept)
+        {
+            size += length;
+        }
+
+        var result = new byte[size];
+        bytes.AsSpan(0, headerLength).CopyTo(result);
+        BinaryPrimitives.WriteInt32LittleEndian(result.AsSpan(sizeof(int)), kept.Count);
+        var position = headerLength;
+        foreach (var (start, length) in kept)
+        {
+            bytes.AsSpan(start, length).CopyTo(result.AsSpan(position));
+            position += length;
+        }
+
+        bytes.AsSpan(trailingStart).CopyTo(result.AsSpan(position));
+        var content = mapNode.Content!;
+        content.Write(0, result);
+        content.SetLength(result.Length);
+    }
+
+    /// <summary>Determines whether a node named by a map entry is the destroyed node, or is held by it.</summary>
+    /// <param name="element">The node named by the entry, or <see langword="null"/> when the reference names nothing.</param>
+    /// <param name="destroyed">The node that is about to be destroyed.</param>
+    /// <returns><see langword="true"/> when the entry names the destroyed node or a node below it.</returns>
+    private static bool IsWithin(CompoundFileNode? element, CompoundFileNode destroyed)
+        => element is not null && (ReferenceEquals(element, destroyed) || Contains(destroyed, element));
 
     /// <summary>Determines whether a node is held by a storage, at any depth.</summary>
     /// <param name="storage">The storage to search.</param>

@@ -169,7 +169,7 @@ public partial class StorageInfo
         return InternalExists(_core.Name);
     }
 
-    /// <summary>Removes a child element and disposes its handles, releasing its content.</summary>
+    /// <summary>Removes a child element, its data space map entries, and its handles, releasing its content.</summary>
     /// <param name="elementName">The name of the child element, which must exist.</param>
     internal void DestroyElement(string elementName)
     {
@@ -181,6 +181,8 @@ public partial class StorageInfo
         var children = FindNode().Children;
         if (children.TryGetValue(elementName, out var node))
         {
+            // The map is updated before the element goes, so that the entries are still resolved against the tree.
+            CompoundFileDataSpaces.RemoveMappingsFor(_container.RootNode, node);
             _ = children.Remove(elementName);
             node.ReleaseContents();
             _container.MarkStructureChanged();

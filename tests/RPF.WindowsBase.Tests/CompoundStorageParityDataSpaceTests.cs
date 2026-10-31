@@ -96,6 +96,15 @@ public sealed class CompoundStorageParityDataSpaceTests
     /// <summary>The component type of a storage in a container reference.</summary>
     private const int StorageComponent = 1;
 
+    /// <summary>A component type that is neither a stream nor a storage.</summary>
+    private const int UnknownComponent = 2;
+
+    /// <summary>The amount by which a map entry's stated length differs from the length of its contents.</summary>
+    private const int LengthMismatch = 4;
+
+    /// <summary>The length of a data space map one byte over the largest part that is read, which is 1 MiB.</summary>
+    private const int OversizedPartLength = (1 << 20) + 1;
+
     /// <summary>The map that starts with a header and an entry whose length runs past the end of the part.</summary>
     private static readonly byte[] TruncatedMap = [8, 0, 0, 0, 1, 0, 0, 0, 100, 0, 0, 0];
 
@@ -228,6 +237,176 @@ public sealed class CompoundStorageParityDataSpaceTests
         container.Close();
     }
 
+    /// <summary>A stream that is deleted while its data space is mapped, and then created again under the same name, opens as a plain stream.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task DeletedMappedStreamOpensPlainWhenRecreated()
+    {
+        await using var stream = new MemoryStream();
+        var container = CompoundStorageParityHelpers.CreateContainer(stream);
+        var root = container.Root;
+        CreateStored(root, PackedName, StoredText);
+        WriteDataSpaces(
+            root,
+            [new DataSpaceMapping([], PackedName, CompressedLabel, [CompressionTransformLabel])],
+            new Dictionary<string, string> { [CompressionTransformLabel] = CompressionTransformId });
+
+        root.DeleteStream(PackedName);
+        CreateStored(root, PackedName, PlainText);
+
+        // Both opens of the recreated stream agree, and both return its plain bytes.
+        var first = CompoundStorageParityHelpers.ReadStream(root.GetStreamInfo(PackedName));
+        var second = CompoundStorageParityHelpers.ReadStream(root.GetStreamInfo(PackedName));
+        await Assert.That(first).IsEquivalentTo(Utf8(PlainText), CollectionOrdering.Matching);
+        await Assert.That(second).IsEquivalentTo(first, CollectionOrdering.Matching);
+        container.Close();
+    }
+
+    /// <summary>A stream below a storage that is deleted while the stream is mapped opens as a plain stream when it is created again.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task DeletedMappedStorageDoesNotCoverRecreatedStream()
+    {
+        await using var stream = new MemoryStream();
+        var container = CompoundStorageParityHelpers.CreateContainer(stream);
+        var root = container.Root;
+        CreateStored(root.CreateSubStorage(NestedStorageName), NestedName, StoredText);
+        WriteDataSpaces(
+            root,
+            [new DataSpaceMapping([NestedStorageName], NestedName, CompressedLabel, [CompressionTransformLabel])],
+            new Dictionary<string, string> { [CompressionTransformLabel] = CompressionTransformId });
+
+        root.DeleteSubStorage(NestedStorageName);
+        CreateStored(root.CreateSubStorage(NestedStorageName), NestedName, PlainText);
+
+        await Assert.That(CompoundStorageParityHelpers.ReadStream(root.GetSubStorageInfo(NestedStorageName).GetStreamInfo(NestedName))).IsEquivalentTo(Utf8(PlainText), CollectionOrdering.Matching);
+        container.Close();
+    }
+
+    /// <summary>Deleting a mapped stream removes its entry from the stored map, and the entries of the other elements are kept.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task DeletingAMappedElementRemovesItsMapEntry()
+    {
+        await using var stream = new MemoryStream();
+        var container = CompoundStorageParityHelpers.CreateContainer(stream);
+        var root = container.Root;
+        CreateStored(root, PackedName, StoredText);
+        CreateStored(root, PlainName, PlainText);
+        WriteDataSpaces(
+            root,
+            [
+                new DataSpaceMapping([], PackedName, CompressedLabel, [CompressionTransformLabel]),
+                new DataSpaceMapping([], PlainName, EmptyLabel, []),
+            ],
+            new Dictionary<string, string> { [CompressionTransformLabel] = CompressionTransformId });
+
+        root.DeleteStream(PackedName);
+
+        var map = CompoundStorageParityHelpers.ReadStream(root.GetSubStorageInfo(DataSpaceStorageName).GetStreamInfo(MapName));
+        await Assert.That(BinaryPrimitives.ReadInt32LittleEndian(map.AsSpan(sizeof(int)))).IsEqualTo(1);
+        container.Close();
+
+        var reopened = CompoundStorageParityHelpers.OpenContainer(stream);
+        try
+        {
+            await Assert.That(CompoundStorageParityHelpers.ReadStream(reopened.Root.GetStreamInfo(PlainName))).IsEquivalentTo(Utf8(PlainText), CollectionOrdering.Matching);
+        }
+        finally
+        {
+            reopened.Close();
+        }
+    }
+
+    /// <summary>A map entry whose reference has a component that is neither a storage nor a stream is a corrupt container.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task UnknownComponentTypeIsRejectedAsIOException()
+    {
+        await using var stream = new MemoryStream();
+        var container = CompoundStorageParityHelpers.CreateContainer(stream);
+        var root = container.Root;
+        CreateStored(root, PlainName, PlainText);
+        var entry = BuildRawEntry(UnknownComponent, PlainName, EmptyLabel);
+        CompoundStorageParityHelpers.WriteStream(root.CreateSubStorage(DataSpaceStorageName).CreateStream(MapName), BuildRawMap(entry, sizeof(int) + entry.Length));
+
+        await Assert.That(() => root.GetStreamInfo(PlainName).GetStream(FileMode.Open, FileAccess.Read)).ThrowsExactly<IOException>();
+        container.Close();
+    }
+
+    /// <summary>A map entry whose stated length does not match its contents is a corrupt container.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task EntryLengthMismatchIsRejectedAsIOException()
+    {
+        await using var stream = new MemoryStream();
+        var container = CompoundStorageParityHelpers.CreateContainer(stream);
+        var root = container.Root;
+        CreateStored(root, PlainName, PlainText);
+        var entry = BuildRawEntry(StreamComponent, PlainName, EmptyLabel);
+        CompoundStorageParityHelpers.WriteStream(root.CreateSubStorage(DataSpaceStorageName).CreateStream(MapName), BuildRawMap(entry, sizeof(int) + entry.Length + LengthMismatch));
+
+        await Assert.That(() => root.GetStreamInfo(PlainName).GetStream(FileMode.Open, FileAccess.Read)).ThrowsExactly<IOException>();
+        container.Close();
+    }
+
+    /// <summary>A data space map larger than the part limit is refused, even when its header and entries are well formed.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task OversizedDataSpaceMapIsRejectedAsIOException()
+    {
+        await using var stream = new MemoryStream();
+        var container = CompoundStorageParityHelpers.CreateContainer(stream);
+        var root = container.Root;
+        CreateStored(root, PlainName, PlainText);
+
+        // The header is well formed and holds no entries, so only the part limit can refuse the map.
+        var map = new byte[OversizedPartLength];
+        BinaryPrimitives.WriteInt32LittleEndian(map, HeaderLength);
+        CompoundStorageParityHelpers.WriteStream(root.CreateSubStorage(DataSpaceStorageName).CreateStream(MapName), map);
+
+        await Assert.That(() => root.GetStreamInfo(PlainName).GetStream(FileMode.Open, FileAccess.Read)).ThrowsExactly<IOException>();
+        container.Close();
+    }
+
+    /// <summary>A mapped stream whose data space has no DataSpaceInfo definition is a corrupt container.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task MissingDataSpaceInfoIsRejectedAsIOException()
+    {
+        await using var stream = new MemoryStream();
+        var container = CompoundStorageParityHelpers.CreateContainer(stream);
+        var root = container.Root;
+        CreateStored(root, PlainName, PlainText);
+        WriteDataSpaces(
+            root,
+            [new DataSpaceMapping([], PlainName, CompressedLabel, [CompressionTransformLabel])],
+            new Dictionary<string, string> { [CompressionTransformLabel] = CompressionTransformId },
+            withDefinitions: false);
+
+        await Assert.That(() => root.GetStreamInfo(PlainName).GetStream(FileMode.Open, FileAccess.Read)).ThrowsExactly<IOException>();
+        container.Close();
+    }
+
+    /// <summary>A mapped stream whose transform has no TransformInfo storage is a corrupt container.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task MissingTransformInfoIsRejectedAsIOException()
+    {
+        await using var stream = new MemoryStream();
+        var container = CompoundStorageParityHelpers.CreateContainer(stream);
+        var root = container.Root;
+        CreateStored(root, PlainName, PlainText);
+        WriteDataSpaces(
+            root,
+            [new DataSpaceMapping([], PlainName, CompressedLabel, [CompressionTransformLabel])],
+            new(),
+            withTransforms: false);
+
+        await Assert.That(() => root.GetStreamInfo(PlainName).GetStream(FileMode.Open, FileAccess.Read)).ThrowsExactly<IOException>();
+        container.Close();
+    }
+
     /// <summary>Writes a stream with the given text.</summary>
     /// <param name="storage">The storage to create the stream in.</param>
     /// <param name="name">The stream name.</param>
@@ -239,24 +418,87 @@ public sealed class CompoundStorageParityDataSpaceTests
     /// <param name="root">The root storage of the container.</param>
     /// <param name="mappings">The map entries.</param>
     /// <param name="identifiers">The identifiers of the transform labels that the definitions name.</param>
-    private static void WriteDataSpaces(StorageInfo root, DataSpaceMapping[] mappings, Dictionary<string, string> identifiers)
+    /// <param name="withDefinitions">Whether the DataSpaceInfo storage is written.</param>
+    /// <param name="withTransforms">Whether the TransformInfo storage is written.</param>
+    private static void WriteDataSpaces(StorageInfo root, DataSpaceMapping[] mappings, Dictionary<string, string> identifiers, bool withDefinitions = true, bool withTransforms = true)
     {
         var dataSpaces = root.CreateSubStorage(DataSpaceStorageName);
         CompoundStorageParityHelpers.WriteStream(dataSpaces.CreateStream(MapName), BuildMap(mappings));
-        var definitions = dataSpaces.CreateSubStorage(InfoName);
-        foreach (var mapping in mappings)
+        if (withDefinitions)
         {
-            if (!definitions.StreamExists(mapping.Label))
-            {
-                CompoundStorageParityHelpers.WriteStream(definitions.CreateStream(mapping.Label), BuildDefinition(mapping.TransformLabels));
-            }
+            WriteDefinitions(dataSpaces.CreateSubStorage(InfoName), mappings);
         }
 
-        var transforms = dataSpaces.CreateSubStorage(TransformsName);
+        if (!withTransforms)
+        {
+            return;
+        }
+
+        WriteTransforms(dataSpaces.CreateSubStorage(TransformsName), identifiers);
+    }
+
+    /// <summary>Writes one definition per distinct data space label of the mappings.</summary>
+    /// <param name="definitions">The DataSpaceInfo storage.</param>
+    /// <param name="mappings">The map entries.</param>
+    private static void WriteDefinitions(StorageInfo definitions, DataSpaceMapping[] mappings)
+    {
+        foreach (var mapping in mappings)
+        {
+            if (definitions.StreamExists(mapping.Label))
+            {
+                continue;
+            }
+
+            CompoundStorageParityHelpers.WriteStream(definitions.CreateStream(mapping.Label), BuildDefinition(mapping.TransformLabels));
+        }
+    }
+
+    /// <summary>Writes one transform storage per identifier label.</summary>
+    /// <param name="transforms">The TransformInfo storage.</param>
+    /// <param name="identifiers">The identifiers, keyed by transform label.</param>
+    private static void WriteTransforms(StorageInfo transforms, Dictionary<string, string> identifiers)
+    {
         foreach (var (label, identifier) in identifiers)
         {
             CompoundStorageParityHelpers.WriteStream(transforms.CreateSubStorage(label).CreateStream(PrimaryName), BuildTransform(identifier));
         }
+    }
+
+    /// <summary>Builds a data space map with one entry whose length field is given, so that a malformed entry can be written.</summary>
+    /// <param name="entry">The entry bytes, without the entry length.</param>
+    /// <param name="declaredLength">The entry length that the map states.</param>
+    /// <returns>The bytes of the map.</returns>
+    private static byte[] BuildRawMap(byte[] entry, int declaredLength)
+    {
+        using var buffer = new MemoryStream();
+        using (var writer = new BinaryWriter(buffer, Encoding.Unicode, leaveOpen: true))
+        {
+            writer.Write(HeaderLength);
+            writer.Write(1);
+            writer.Write(declaredLength);
+            writer.Write(entry);
+        }
+
+        return buffer.ToArray();
+    }
+
+    /// <summary>Builds one map entry for a reference with a single component of the given type.</summary>
+    /// <param name="componentType">The component type of the reference.</param>
+    /// <param name="element">The name of the element.</param>
+    /// <param name="label">The label of the data space.</param>
+    /// <returns>The entry bytes, without the entry length.</returns>
+    private static byte[] BuildRawEntry(int componentType, string element, string label)
+    {
+        using var buffer = new MemoryStream();
+        using (var writer = new BinaryWriter(buffer, Encoding.Unicode, leaveOpen: true))
+        {
+            writer.Write(1);
+            writer.Write(componentType);
+            writer.Write(PaddedString(element));
+            writer.Write(PaddedString(label));
+        }
+
+        return buffer.ToArray();
     }
 
     /// <summary>Builds the data space map: a header, then one entry per mapped element.</summary>

@@ -27,6 +27,9 @@ internal sealed class CompoundFileStreamBuffer : IDisposable
     /// <summary>Gets the logical length of the content in bytes.</summary>
     internal long Length => _length;
 
+    /// <summary>Gets the number of rented chunks, which is the number of chunks that writes have reached.</summary>
+    internal int ChunkCount => _chunks.Count;
+
     /// <summary>Returns every rented chunk to the pool.</summary>
     public void Dispose()
     {
