@@ -43,7 +43,6 @@
     "xaml-getobject-declared-type",
     "xaml-getobject-failed-completion",
     "wb-splash-screen-parity",
-    "rpf-macos-build-guard-parity",
     "textblock-content-host-parity",
     "textblock-inline-formatting",
     "queue-history-scan-optimization"
@@ -101,6 +100,14 @@
           "tests/RPF.Aot.Smoke"
         ],
         "tokenHash": "97D1ED48A4936CBA042571C5858DD2FA61CC5335315C06C6078739E1B2AF62B3"
+      },
+      "rpf-macos-build-guard-parity": {
+        "owner": "claude-haiku-w5-2-rpfmaco-7c1e5a9d3b",
+        "expiresUtc": "2026-10-31T08:52:58.4137240\u002B00:00",
+        "scopes": [
+          "tests/RPF.Platform.Guard"
+        ],
+        "tokenHash": "E0281CF71684A1A5B7BA3CEA9269D1BFFBB6BF2A6059966826593A0939776B43"
       }
     },
     "completed": {
@@ -6762,6 +6769,13 @@
         "command": "claim",
         "baseCommit": "fb61613cbae8a7a8099f473f771c7e951e72324a",
         "validUntilUtc": "2026-10-31T08:52:33.1054053\u002B00:00"
+      },
+      "cb23e3e9ab5644cda1a033203010316a": {
+        "id": "rpf-macos-build-guard-parity",
+        "owner": "claude-haiku-w5-2-rpfmaco-7c1e5a9d3b",
+        "command": "claim",
+        "baseCommit": "da09fae8be70903b339df1094d662d901a894aaf",
+        "validUntilUtc": "2026-10-31T08:52:58.4137240\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -10530,7 +10544,7 @@
     {
       "id": "rpf-macos-build-guard-parity",
       "priority": 2,
-      "status": "ready",
+      "status": "in-progress",
       "title": "Verify macOS RID builds with platform guards",
       "source": "Requirement: macOS is expected to work but cannot be run here. Cross-RID builds can still catch unguarded Windows-only APIs.",
       "dependsOn": [],
@@ -10542,7 +10556,13 @@
         "Windows-only interop is guarded by SupportedOSPlatform attributes or platform checks, and a build-only test records the result."
       ],
       "nextActions": "Claim before editing; run the cross-RID build first and list every platform warning.",
-      "claim": null
+      "claim": {
+        "owner": "claude-haiku-w5-2-rpfmaco-7c1e5a9d3b",
+        "expiresUtc": "2026-10-31T08:52:58.4137240\u002B00:00",
+        "scopes": [
+          "tests/RPF.Platform.Guard"
+        ]
+      }
     }
   ]
 }
