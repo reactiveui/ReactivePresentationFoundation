@@ -102,9 +102,8 @@ public sealed class RightsManagementParityUnsupportedTests
         await Assert.That(() => SecureEnvironment.Create(null, windows)).ThrowsExactly<ArgumentNullException>();
         await Assert.That(static () => SecureEnvironment.Create(Manifest, null)).ThrowsExactly<ArgumentNullException>();
 
-        var internalError = RightsManagementParityHelpers.CaptureException<ArgumentOutOfRangeException>(
-            static () => SecureEnvironment.Create(Manifest, ContentUser.AnyoneUser));
-        await Assert.That(internalError.ParamName).IsEqualTo("user");
+        var internalError = await Assert.That(static () => SecureEnvironment.Create(Manifest, ContentUser.AnyoneUser)).ThrowsExactly<ArgumentOutOfRangeException>();
+        await Assert.That(internalError?.ParamName).IsEqualTo("user");
 
         var mixed = new ContentUser(RightsManagementParityHelpers.UserAddress, AuthenticationType.WindowsPassport);
         await Assert.That(() => SecureEnvironment.Create(Manifest, mixed)).ThrowsExactly<ArgumentOutOfRangeException>();
@@ -121,13 +120,13 @@ public sealed class RightsManagementParityUnsupportedTests
     {
         await Assert.That(static () => SecureEnvironment.Create(null, AuthenticationType.Windows, UserActivationMode.Permanent)).ThrowsExactly<ArgumentNullException>();
 
-        var authenticationError = RightsManagementParityHelpers.CaptureException<ArgumentOutOfRangeException>(
-            static () => SecureEnvironment.Create(Manifest, AuthenticationType.Internal, UserActivationMode.Permanent));
-        await Assert.That(authenticationError.ParamName).IsEqualTo("authentication");
+        var authenticationError = await Assert
+            .That(static () => SecureEnvironment.Create(Manifest, AuthenticationType.Internal, UserActivationMode.Permanent))
+            .ThrowsExactly<ArgumentOutOfRangeException>();
+        await Assert.That(authenticationError?.ParamName).IsEqualTo("authentication");
 
-        var modeError = RightsManagementParityHelpers.CaptureException<ArgumentOutOfRangeException>(
-            static () => SecureEnvironment.Create(Manifest, AuthenticationType.Windows, UnknownActivationMode));
-        await Assert.That(modeError.ParamName).IsEqualTo("userActivationMode");
+        var modeError = await Assert.That(static () => SecureEnvironment.Create(Manifest, AuthenticationType.Windows, UnknownActivationMode)).ThrowsExactly<ArgumentOutOfRangeException>();
+        await Assert.That(modeError?.ParamName).IsEqualTo("userActivationMode");
 
         var exception = RightsManagementParityHelpers.CaptureException<PlatformNotSupportedException>(
             static () => SecureEnvironment.Create(Manifest, AuthenticationType.Passport, UserActivationMode.Temporary));
@@ -142,12 +141,12 @@ public sealed class RightsManagementParityUnsupportedTests
         await Assert.That(static () => SecureEnvironment.IsUserActivated(null)).ThrowsExactly<ArgumentNullException>();
         await Assert.That(static () => SecureEnvironment.RemoveActivatedUser(null)).ThrowsExactly<ArgumentNullException>();
 
-        var internalError = RightsManagementParityHelpers.CaptureException<ArgumentOutOfRangeException>(static () => SecureEnvironment.IsUserActivated(ContentUser.OwnerUser));
-        await Assert.That(internalError.ParamName).IsEqualTo("user");
-        await Assert.That(internalError.Message).Contains(PassportOrWindowsMessage);
+        var internalError = await Assert.That(static () => SecureEnvironment.IsUserActivated(ContentUser.OwnerUser)).ThrowsExactly<ArgumentOutOfRangeException>();
+        await Assert.That(internalError?.ParamName).IsEqualTo("user");
+        await Assert.That(internalError?.Message).Contains(PassportOrWindowsMessage);
 
-        var removeError = RightsManagementParityHelpers.CaptureException<ArgumentOutOfRangeException>(static () => SecureEnvironment.RemoveActivatedUser(ContentUser.AnyoneUser));
-        await Assert.That(removeError.Message).Contains(PassportOrWindowsMessage);
+        var removeError = await Assert.That(static () => SecureEnvironment.RemoveActivatedUser(ContentUser.AnyoneUser)).ThrowsExactly<ArgumentOutOfRangeException>();
+        await Assert.That(removeError?.Message).Contains(PassportOrWindowsMessage);
 
         var windows = RightsManagementParityHelpers.WindowsUser();
         var activated = RightsManagementParityHelpers.CaptureException<PlatformNotSupportedException>(() => SecureEnvironment.IsUserActivated(windows));

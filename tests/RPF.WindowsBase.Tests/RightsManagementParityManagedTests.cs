@@ -106,8 +106,8 @@ public sealed class RightsManagementParityManagedTests
 
         // A null user is reported before an undefined right, which is reported before the date range.
         await Assert.That(static () => _ = new ContentGrant(null, UndefinedRight, PeriodEnd, PeriodStart)).ThrowsExactly<ArgumentNullException>();
-        var rightError = RightsManagementParityHelpers.CaptureException<ArgumentOutOfRangeException>(() => _ = new ContentGrant(user, UndefinedRight, PeriodEnd, PeriodStart));
-        await Assert.That(rightError.ParamName).IsEqualTo("right");
+        var rightError = await Assert.That(() => _ = new ContentGrant(user, UndefinedRight, PeriodEnd, PeriodStart)).ThrowsExactly<ArgumentOutOfRangeException>();
+        await Assert.That(rightError?.ParamName).IsEqualTo("right");
     }
 
     /// <summary>A user keeps its name and authentication type, and rejects blank names and unsupported authentication types.</summary>
@@ -379,8 +379,8 @@ public sealed class RightsManagementParityManagedTests
         provider.Dispose();
         provider.Dispose();
 
-        var bound = RightsManagementParityHelpers.CaptureException<ObjectDisposedException>(() => _ = provider.BoundGrants);
-        await Assert.That(bound.Message).Contains("CryptoProvider object was disposed.");
+        var bound = await Assert.That(() => _ = provider.BoundGrants).ThrowsExactly<ObjectDisposedException>();
+        await Assert.That(bound?.Message).Contains("CryptoProvider object was disposed.");
         await Assert.That(() => provider.BlockSize).ThrowsExactly<ObjectDisposedException>();
         await Assert.That(() => provider.CanMergeBlocks).ThrowsExactly<ObjectDisposedException>();
         await Assert.That(() => provider.CanEncrypt).ThrowsExactly<ObjectDisposedException>();
