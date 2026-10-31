@@ -11160,6 +11160,23 @@
       ],
       "nextActions": "Claim before editing; read the WPF Dispatcher source for the delegate overloads first.",
       "claim": null
+    },
+    {
+      "id": "rpf-macos-guard-scanner-fixes",
+      "priority": 1,
+      "status": "ready",
+      "title": "Close interop scanner false negatives from macOS guard review",
+      "source": "Review of rpf-macos-build-guard-review-fixes found: IsWindowsLibrary treats any non-.dll name such as winspool.drv as portable, three native-interop names (NativeLibrary.GetExport, NativeLibrary.TryGetExport, Marshal.GetFunctionPointerForDelegate) have no fixture, and compiler-generated lambda or async classes inside Windows-only members may be reported falsely.",
+      "dependsOn": [],
+      "scopes": [
+        "tests/RPF.Platform.Guard"
+      ],
+      "acceptanceCriteria": [
+        "Classify Windows import names (for example winspool.drv and user32) correctly without treating any non-.dll name as portable, and keep extensionless non-Windows names such as libc unreported. Add fixtures for each rule.",
+        "Add a fixture for each of the three native-interop names, and handle compiler-generated nested types inside Windows-only members. Run the guard tests and the cross-RID build for osx-arm64 and osx-x64 on Windows and Fedora (WSL), quoting counts."
+      ],
+      "nextActions": "Claim before editing; write the failing fixtures first.",
+      "claim": null
     }
   ]
 }
