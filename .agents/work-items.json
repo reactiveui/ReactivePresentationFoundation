@@ -22,7 +22,6 @@
     "wb-rights-management-parity",
     "wb-nativeaot-smoke-parity",
     "wb-aot-trim-dependencyproperty-parity",
-    "dispatcher-legacy-invoke-validation-docs",
     "rpf-system-xaml-trim-safety",
     "relative-source-initialization-parity",
     "deferred-resource-dictionary-parity",
@@ -93,6 +92,15 @@
           "tests/RPF.Baml.Tests/WpfDeferredLoaderLineInfo"
         ],
         "tokenHash": "8355F0ED7C77EE88ECB70B8037E102E1C560E7721E5E93B94089A0A016310DC6"
+      },
+      "dispatcher-legacy-invoke-validation-docs": {
+        "owner": "claude-haiku-w9-dispatch-2b8e5f1c7a",
+        "expiresUtc": "2026-10-31T22:30:50.0833273\u002B00:00",
+        "scopes": [
+          "validation/DispatcherLegacyInvoke",
+          "docs/dispatcher-legacy-invoke.md"
+        ],
+        "tokenHash": "3E19F8EB62F6D5D04B2BF130903BC2D15C69EF69B077716580EB9E1650516DB1"
       }
     },
     "completed": {
@@ -7373,6 +7381,13 @@
         "command": "complete",
         "baseCommit": "a9b72448c0b5ba5b3707995f95003774641f639e",
         "validUntilUtc": "2026-10-31T19:38:00.0598606\u002B00:00"
+      },
+      "ab4fd880186a437a91534a4f408a667c": {
+        "id": "dispatcher-legacy-invoke-validation-docs",
+        "owner": "claude-haiku-w9-dispatch-2b8e5f1c7a",
+        "command": "claim",
+        "baseCommit": "c99f5834837b850d374e5351577caa3752794389",
+        "validUntilUtc": "2026-10-31T22:30:50.0833273\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -11396,7 +11411,7 @@
     {
       "id": "dispatcher-legacy-invoke-validation-docs",
       "priority": 1,
-      "status": "ready",
+      "status": "in-progress",
       "title": "Update legacy Invoke validation and docs to WPF-matching behaviour",
       "source": "Review of dispatcher-invoke-delegate-priority-parity: validation/DispatcherLegacyInvoke/LegacyInvokeTests.cs and docs/dispatcher-legacy-invoke.md still assert the previous Send-default behaviour, so the WPF-matching change cannot be pushed without them. The user chose to match WPF priority.",
       "dependsOn": [
@@ -11411,7 +11426,14 @@
         "Run the validation harness on Windows and Fedora (WSL) for net10.0 and net11.0 and quote the counts."
       ],
       "nextActions": "Claim after dispatcher-invoke-delegate-priority-parity lands; read the updated implementation first.",
-      "claim": null
+      "claim": {
+        "owner": "claude-haiku-w9-dispatch-2b8e5f1c7a",
+        "expiresUtc": "2026-10-31T22:30:50.0833273\u002B00:00",
+        "scopes": [
+          "validation/DispatcherLegacyInvoke",
+          "docs/dispatcher-legacy-invoke.md"
+        ]
+      }
     },
     {
       "id": "rpf-system-xaml-trim-safety",
