@@ -118,15 +118,6 @@
         ],
         "tokenHash": "6D100630FBD111CAB96D97C67278617AD067038EF2C8D954DB93959A66FDD6E7"
       },
-      "wb-windowsbase-resources-parity": {
-        "owner": "claude-haiku-w6-resources-6c9f4a1d3e",
-        "expiresUtc": "2026-10-31T12:46:01.3428762\u002B00:00",
-        "scopes": [
-          "src/RPF.WindowsBase/Resources",
-          "tests/RPF.WindowsBase.Tests/WindowsBaseResourcesParity"
-        ],
-        "tokenHash": "40E17D9FF932E15993C86DCD5DEA8229DB693895CA04EBB65CF60A5118F50B59"
-      },
       "rpf-sdk-wpf-migration-sample": {
         "owner": "claude-haiku-w6-sdk-1c6e9a3b7d",
         "expiresUtc": "2026-10-31T12:46:52.9793321\u002B00:00",
@@ -472,6 +463,13 @@
         "tests": "Windows host: dotnet build tests/RPF.Platform.Guard -f net10.0 and -f net11.0 (-p:UseAppHost=false) 0 Warning(s) 0 Error(s) each; dotnet bin/Debug/\u003Ctfm\u003E/RPF.Platform.Guard.dll --treenode-filter \u0027/*/*/WindowsInteropGuardTests/*\u0027 --maximum-parallel-tests 1 --progress off: net10.0 total 4 succeeded 2 skipped 2 failed 0; net11.0 total 4 succeeded 2 skipped 2 failed 0. Fedora 45 WSL (run by me): cross-RID build only of src/RPF.WindowsBase and src/RPF.PresentationCore with -r osx-arm64 and -r osx-x64 for net10.0 and net11.0: 8 of 8 builds 0 Warning(s) 0 Error(s) on 56d66726a (src identical to 0983607c7). Fedora guard tests: net10.0 total 4 succeeded 4 failed 0; net11.0 total 4 succeeded 4 failed 0. Negative control (not committed): unguarded Microsoft.Win32.Registry use in WindowsBase under -r osx-arm64 net10.0 gave two CA1416 errors; the IsWindows-guarded use gave none.",
         "completedUtc": "2026-10-31T09:14:18.1053025\u002B00:00",
         "owner": "claude-haiku-w6-macos-8e1b6c3d5a"
+      },
+      "wb-windowsbase-resources-parity": {
+        "commit": "ca7df9db6eccc56777a99d399245c604cf737715",
+        "summary": "Add the 18 WindowsBase SR strings from dotnet/wpf Strings.resx as Resources/SR.resx with SR accessors, Get and Format, and TUnit parity tests.",
+        "tests": "Windows: dotnet build tests/RPF.WindowsBase.Tests 0 Warning(s) 0 Error(s) for net10.0 and net11.0; dotnet \u003Cdll\u003E --treenode-filter \u0027/*/*/WindowsBaseResourcesParityTests/*\u0027 --maximum-parallel-tests 1 --progress off: net10.0 total 23 failed 0 succeeded 23; net11.0 total 23 failed 0 succeeded 23. Fedora run done by me (WSL RPF-Fedora45-Dev, clone of commit ca7df9db6 from the local Windows repo because WSL cannot authenticate to GitHub): build 0 Warning(s) 0 Error(s); net10.0 total 23 failed 0 succeeded 23; net11.0 total 23 failed 0 succeeded 23.",
+        "completedUtc": "2026-10-31T09:19:54.4660062\u002B00:00",
+        "owner": "claude-haiku-w6-resources-6c9f4a1d3e"
       }
     },
     "checkpoints": {
@@ -7119,6 +7117,13 @@
         "command": "complete",
         "baseCommit": "0983607c724b077e5615b2216da5ff25b46787e3",
         "validUntilUtc": "2026-10-31T12:57:16.1474304\u002B00:00"
+      },
+      "9918d92424a14d4ca3f86ef3538d2670": {
+        "id": "wb-windowsbase-resources-parity",
+        "owner": "claude-haiku-w6-resources-6c9f4a1d3e",
+        "command": "complete",
+        "baseCommit": "686a4cfa5cb762c0f7ca8fddaced0bab74931f4d",
+        "validUntilUtc": "2026-10-31T12:46:01.3428762\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -10753,7 +10758,7 @@
     {
       "id": "wb-windowsbase-resources-parity",
       "priority": 1,
-      "status": "in-progress",
+      "status": "complete",
       "title": "Add WindowsBase SR resource strings",
       "source": "WPF WindowsBase reads 18 SR resource strings from its Resources/Strings.resx; RPF.WindowsBase lacks that resource set, so WindowsBase messages that depend on it have no resource source.",
       "dependsOn": [],
@@ -10766,13 +10771,13 @@
         "Add focused TUnit tests that resolve every key and check the invariant text and format-argument substitution against the dotnet/wpf Strings.resx; run Windows and Linux on net10.0 and net11.0."
       ],
       "nextActions": "Claim before editing; compare the 18 keys in dotnet/wpf Resources/Strings.resx with existing RPF.WindowsBase message constants before choosing the accessor shape.",
-      "claim": {
-        "owner": "claude-haiku-w6-resources-6c9f4a1d3e",
-        "expiresUtc": "2026-10-31T12:46:01.3428762\u002B00:00",
-        "scopes": [
-          "src/RPF.WindowsBase/Resources",
-          "tests/RPF.WindowsBase.Tests/WindowsBaseResourcesParity"
-        ]
+      "claim": null,
+      "completion": {
+        "commit": "ca7df9db6eccc56777a99d399245c604cf737715",
+        "summary": "Add the 18 WindowsBase SR strings from dotnet/wpf Strings.resx as Resources/SR.resx with SR accessors, Get and Format, and TUnit parity tests.",
+        "tests": "Windows: dotnet build tests/RPF.WindowsBase.Tests 0 Warning(s) 0 Error(s) for net10.0 and net11.0; dotnet \u003Cdll\u003E --treenode-filter \u0027/*/*/WindowsBaseResourcesParityTests/*\u0027 --maximum-parallel-tests 1 --progress off: net10.0 total 23 failed 0 succeeded 23; net11.0 total 23 failed 0 succeeded 23. Fedora run done by me (WSL RPF-Fedora45-Dev, clone of commit ca7df9db6 from the local Windows repo because WSL cannot authenticate to GitHub): build 0 Warning(s) 0 Error(s); net10.0 total 23 failed 0 succeeded 23; net11.0 total 23 failed 0 succeeded 23.",
+        "completedUtc": "2026-10-31T09:19:54.4660062\u002B00:00",
+        "owner": "claude-haiku-w6-resources-6c9f4a1d3e"
       }
     },
     {
