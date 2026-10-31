@@ -21,6 +21,7 @@
     "wb-rights-management-parity",
     "wb-nativeaot-smoke-parity",
     "wb-aot-trim-warnings-windowsbase",
+    "wb-aot-trim-dependencyproperty-parity",
     "relative-source-initialization-parity",
     "deferred-resource-dictionary-parity",
     "deferrable-content-bridge",
@@ -107,15 +108,6 @@
           "tests/RPF.WindowsBase.Tests/DispatcherLegacyInvokePriority"
         ],
         "tokenHash": "1C29C916AEA253318E3AF350184718E557D1C7E94E09005B7A77E7775E25251B"
-      },
-      "wb-aot-trim-dependencyproperty-parity": {
-        "owner": "claude-haiku-w7-trimdp-6c1f8b4e2a",
-        "expiresUtc": "2026-10-31T14:37:21.8065011\u002B00:00",
-        "scopes": [
-          "src/RPF.WindowsBase/DependencyProperty.cs",
-          "tests/RPF.WindowsBase.Tests/AotDependencyPropertyRegistration"
-        ],
-        "tokenHash": "33C55BF9F8A4E3EF7AC29C64ACF6DD1F874B57CE2C62BB5AB52EAB3CF2177AA3"
       },
       "thickness-converter-numeric-descriptor-parity": {
         "owner": "claude-haiku-w7-thickness-8f2b5d9e3c",
@@ -7237,6 +7229,13 @@
         "command": "complete",
         "baseCommit": "393a452730f05475bd42b9f9a35be2a2ed03a021",
         "validUntilUtc": "2026-10-31T14:36:34.3858267\u002B00:00"
+      },
+      "c6af584f2b324ed8a78a80dbdaaa27f8": {
+        "id": "wb-aot-trim-dependencyproperty-parity",
+        "owner": "claude-haiku-w7-trimdp-6c1f8b4e2a",
+        "command": "release",
+        "baseCommit": "3da36e3dadbb72df096d4a31f29ea26518c70bff",
+        "validUntilUtc": "2026-10-31T14:37:21.8065011\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -11136,7 +11135,7 @@
     {
       "id": "wb-aot-trim-dependencyproperty-parity",
       "priority": 1,
-      "status": "in-progress",
+      "status": "ready",
       "title": "Remove IL2067 trim warnings from DependencyProperty registration",
       "source": "User decision: widen trim work into DependencyProperty.cs. Trim warnings IL2067 come from Activator.CreateInstance in PrepareRegistrationMetadata and AutoGenerateMetadata (src/RPF.WindowsBase/DependencyProperty.cs around lines 557 and 569), outside the wb-aot-trim-warnings-windowsbase scopes.",
       "dependsOn": [],
@@ -11149,14 +11148,7 @@
         "Add TUnit tests for the default metadata created by registration, run on Windows and Fedora (WSL) for net10.0 and net11.0, and quote counts."
       ],
       "nextActions": "Claim before editing; reproduce the IL2067 warnings with a trimmed PublishAot first.",
-      "claim": {
-        "owner": "claude-haiku-w7-trimdp-6c1f8b4e2a",
-        "expiresUtc": "2026-10-31T14:37:21.8065011\u002B00:00",
-        "scopes": [
-          "src/RPF.WindowsBase/DependencyProperty.cs",
-          "tests/RPF.WindowsBase.Tests/AotDependencyPropertyRegistration"
-        ]
-      },
+      "claim": null,
       "lastCheckpoint": {
         "commit": "7ff8a3d044ae188489df46bddfd70c028c97a2f4",
         "summary": "Annotated the Type parameters of the public Register, RegisterAttached, RegisterReadOnly and RegisterAttachedReadOnly overloads and the internal RegisterCore, PrepareRegistrationMetadata and AutoGenerateMetadata chain with DynamicallyAccessedMembers(PublicParameterlessConstructor). Activator.CreateInstance is kept, so default metadata matches WPF including explicit parameterless struct constructors. Added 17 TUnit default-metadata tests under tests/RPF.WindowsBase.Tests/AotDependencyPropertyRegistration. Trimmed ILC analysis of tests/RPF.Aot.Smoke (win-x64, net10.0) reports no IL2067 at DependencyProperty.cs; the baseline reported 557 and 569.",
