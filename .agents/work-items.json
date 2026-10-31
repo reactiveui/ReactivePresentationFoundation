@@ -18,11 +18,11 @@
     "wb-diagnostics-compat-parity",
     "fe-layout-property-fields-parity",
     "wb-compound-storage-parity",
-    "wb-contenttype-internal-parity",
     "wb-windowsbase-resources-parity",
     "wb-rights-management-parity",
     "wb-nativeaot-smoke-parity",
     "rpf-sdk-wpf-migration-sample",
+    "wb-aot-trim-warnings-windowsbase",
     "relative-source-initialization-parity",
     "deferred-resource-dictionary-parity",
     "deferrable-content-bridge",
@@ -93,6 +93,15 @@
           "tests/RPF.Baml.Tests/WpfDeferredLoaderLineInfo"
         ],
         "tokenHash": "8355F0ED7C77EE88ECB70B8037E102E1C560E7721E5E93B94089A0A016310DC6"
+      },
+      "wb-contenttype-internal-parity": {
+        "owner": "claude-haiku-w6-contenttype-5b8e3f0c2d",
+        "expiresUtc": "2026-10-31T12:43:46.3700029\u002B00:00",
+        "scopes": [
+          "src/RPF.WindowsBase/Packaging/ContentType",
+          "tests/RPF.WindowsBase.Tests/ContentTypeInternalParity"
+        ],
+        "tokenHash": "6A4ED644F6A8623F770DF52F11366283CCFBE66E73536768003834120A4FF65F"
       }
     },
     "completed": {
@@ -6980,6 +6989,13 @@
         "command": "release",
         "baseCommit": "e4a394ecd07c2a0ff3f184612666a81ef45274e9",
         "validUntilUtc": "2026-10-31T08:52:58.4137240\u002B00:00"
+      },
+      "17c5aa0d7c01435397973c4a5b0e7614": {
+        "id": "wb-contenttype-internal-parity",
+        "owner": "claude-haiku-w6-contenttype-5b8e3f0c2d",
+        "command": "claim",
+        "baseCommit": "902c2b21b75b373246b36739ee85ce5f5a37b7e0",
+        "validUntilUtc": "2026-10-31T12:43:46.3700029\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -10582,7 +10598,7 @@
     {
       "id": "wb-contenttype-internal-parity",
       "priority": 1,
-      "status": "ready",
+      "status": "in-progress",
       "title": "Add WPF MS.Internal.ContentType",
       "source": "WPF WindowsBase compiles the internal MS.Internal.ContentType (MS/Internal/ContentType.cs, about 677 lines) that the package digital signature types need; no equivalent exists under src in RPF.",
       "dependsOn": [],
@@ -10595,7 +10611,14 @@
         "Add focused TUnit tests for the ported behavior, parsing and error cases verified against the dotnet/wpf source; run Windows and Linux on net10.0 and net11.0."
       ],
       "nextActions": "Claim before editing; read dotnet/wpf MS/Internal/ContentType.cs and list its WindowsBase consumers before implementing.",
-      "claim": null
+      "claim": {
+        "owner": "claude-haiku-w6-contenttype-5b8e3f0c2d",
+        "expiresUtc": "2026-10-31T12:43:46.3700029\u002B00:00",
+        "scopes": [
+          "src/RPF.WindowsBase/Packaging/ContentType",
+          "tests/RPF.WindowsBase.Tests/ContentTypeInternalParity"
+        ]
+      }
     },
     {
       "id": "wb-windowsbase-resources-parity",
