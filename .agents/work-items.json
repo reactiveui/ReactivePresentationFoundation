@@ -92,15 +92,6 @@
           "tests/RPF.Baml.Tests/WpfDeferredLoaderLineInfo"
         ],
         "tokenHash": "8355F0ED7C77EE88ECB70B8037E102E1C560E7721E5E93B94089A0A016310DC6"
-      },
-      "dispatcher-legacy-invoke-validation-docs": {
-        "owner": "claude-haiku-w9-dispatch-2b8e5f1c7a",
-        "expiresUtc": "2026-10-31T22:30:50.0833273\u002B00:00",
-        "scopes": [
-          "validation/DispatcherLegacyInvoke",
-          "docs/dispatcher-legacy-invoke.md"
-        ],
-        "tokenHash": "3E19F8EB62F6D5D04B2BF130903BC2D15C69EF69B077716580EB9E1650516DB1"
       }
     },
     "completed": {
@@ -501,6 +492,13 @@
         "summary": "Confirmed WPF Dispatcher.Invoke(Delegate, params object[]) and Invoke(Delegate, TimeSpan, params object[]) run at Normal priority (Dispatcher.cs 1158-1160 and 1209-1211). Owner and foreign calls now queue behind pending Send and Normal work and ahead of Background work, matching a native WPF probe. Legacy callbacks run directly for Action, DispatcherOperationCallback and SendOrPostCallback. Tests pin ordering, zero timeout, argument routing, exact failure types, handled failures and processing-disabled waits. Divergence left for user decision: after an unhandled foreign failure WPF leaves the foreign caller blocked while RPF returns null; WPF rejects TimeSpan.MaxValue on queued waits while RPF accepts it.",
         "tests": "Windows net10.0 focused DispatcherLegacyInvokePriorityTests 19/19 passed; Windows net11.0 focused 19/19 passed; Windows net10.0 full RPF.WindowsBase.Tests 2183/2183 passed; Windows builds net10.0 and net11.0 0 warnings 0 errors. Fedora WSL on origin/main 24ce77f75 plus item patch: net10.0 build 0 warnings 0 errors, focused 19/19 passed; net11.0 build 0 warnings 0 errors, focused 19/19 passed. Native WPF probe (net10.0-windows, throwaway file-based app outside repo): owner order C-send,B-normal,D-invoke,A-bg; foreign order C-send,B-normal,D-foreign,A-bg; zero timeout returns null and does not run; unhandled Action raw InvalidOperationException, Func TargetInvocationException; handled returns null with observed types; processing disabled wait throws InvalidOperationException, zero timeout null, Send returns value.",
         "completedUtc": "2026-10-31T18:30:17.2282750\u002B00:00",
+        "owner": "claude-haiku-w9-dispatch-2b8e5f1c7a"
+      },
+      "dispatcher-legacy-invoke-validation-docs": {
+        "commit": "6637f14c4d03e1302b8a1728af30be647e803017",
+        "summary": "Harness and docs now expect WPF-matching behaviour. The default owner overload queues at Normal, and a zero timeout returns null before the callback starts (Dispatcher.cs 1158-1160, 1209-1211). Action failures surface raw while other delegates keep the TargetInvocationException wrapper (ExceptionWrapper.cs 67-69, 80, 118). Processing-disabled owner waits throw InvalidOperationException for explicit and default overloads (Dispatcher.cs 312-314). An unhandled foreign Action failure surfaces raw from the owner pump. Each changed expectation cites WPF source lines. The harness now builds for net10.0 and net11.0 against WindowsBase.dll, which fixes a broken HintPath. The docs record two WPF divergences as user decisions: the foreign caller after an unhandled failure, and TimeSpan.MaxValue queued timeouts.",
+        "tests": "Windows: harness Release build net10.0 and net11.0 0 warnings 0 errors; harness run net10.0 8/8 passed; net11.0 8/8 passed. Product Release builds net10.0 and net11.0 0 warnings 0 errors. Fedora WSL on origin/main b516e182f plus item B commits: product Release net10.0 and net11.0 builds 0 warnings 0 errors; harness build net10.0 and net11.0 0 warnings 0 errors; harness run net10.0 8/8 passed; net11.0 8/8 passed. Not run: validation/DispatcherLegacyInvoke/run.sh (needs /workspace/setup/activate.sh, absent on Windows and Fedora), the Metadata probe (needs /workspace toolchain paths), and ChangedCodeCoverage receipt regeneration; the coverage receipt is labelled as earlier evidence in the README.",
+        "completedUtc": "2026-10-31T18:40:07.3388326\u002B00:00",
         "owner": "claude-haiku-w9-dispatch-2b8e5f1c7a"
       }
     },
@@ -7388,6 +7386,13 @@
         "command": "claim",
         "baseCommit": "c99f5834837b850d374e5351577caa3752794389",
         "validUntilUtc": "2026-10-31T22:30:50.0833273\u002B00:00"
+      },
+      "389e7b58210b4cceb8bc4ece6ac6ce88": {
+        "id": "dispatcher-legacy-invoke-validation-docs",
+        "owner": "claude-haiku-w9-dispatch-2b8e5f1c7a",
+        "command": "complete",
+        "baseCommit": "6637f14c4d03e1302b8a1728af30be647e803017",
+        "validUntilUtc": "2026-10-31T22:30:50.0833273\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -11411,7 +11416,7 @@
     {
       "id": "dispatcher-legacy-invoke-validation-docs",
       "priority": 1,
-      "status": "in-progress",
+      "status": "complete",
       "title": "Update legacy Invoke validation and docs to WPF-matching behaviour",
       "source": "Review of dispatcher-invoke-delegate-priority-parity: validation/DispatcherLegacyInvoke/LegacyInvokeTests.cs and docs/dispatcher-legacy-invoke.md still assert the previous Send-default behaviour, so the WPF-matching change cannot be pushed without them. The user chose to match WPF priority.",
       "dependsOn": [
@@ -11426,13 +11431,13 @@
         "Run the validation harness on Windows and Fedora (WSL) for net10.0 and net11.0 and quote the counts."
       ],
       "nextActions": "Claim after dispatcher-invoke-delegate-priority-parity lands; read the updated implementation first.",
-      "claim": {
-        "owner": "claude-haiku-w9-dispatch-2b8e5f1c7a",
-        "expiresUtc": "2026-10-31T22:30:50.0833273\u002B00:00",
-        "scopes": [
-          "validation/DispatcherLegacyInvoke",
-          "docs/dispatcher-legacy-invoke.md"
-        ]
+      "claim": null,
+      "completion": {
+        "commit": "6637f14c4d03e1302b8a1728af30be647e803017",
+        "summary": "Harness and docs now expect WPF-matching behaviour. The default owner overload queues at Normal, and a zero timeout returns null before the callback starts (Dispatcher.cs 1158-1160, 1209-1211). Action failures surface raw while other delegates keep the TargetInvocationException wrapper (ExceptionWrapper.cs 67-69, 80, 118). Processing-disabled owner waits throw InvalidOperationException for explicit and default overloads (Dispatcher.cs 312-314). An unhandled foreign Action failure surfaces raw from the owner pump. Each changed expectation cites WPF source lines. The harness now builds for net10.0 and net11.0 against WindowsBase.dll, which fixes a broken HintPath. The docs record two WPF divergences as user decisions: the foreign caller after an unhandled failure, and TimeSpan.MaxValue queued timeouts.",
+        "tests": "Windows: harness Release build net10.0 and net11.0 0 warnings 0 errors; harness run net10.0 8/8 passed; net11.0 8/8 passed. Product Release builds net10.0 and net11.0 0 warnings 0 errors. Fedora WSL on origin/main b516e182f plus item B commits: product Release net10.0 and net11.0 builds 0 warnings 0 errors; harness build net10.0 and net11.0 0 warnings 0 errors; harness run net10.0 8/8 passed; net11.0 8/8 passed. Not run: validation/DispatcherLegacyInvoke/run.sh (needs /workspace/setup/activate.sh, absent on Windows and Fedora), the Metadata probe (needs /workspace toolchain paths), and ChangedCodeCoverage receipt regeneration; the coverage receipt is labelled as earlier evidence in the README.",
+        "completedUtc": "2026-10-31T18:40:07.3388326\u002B00:00",
+        "owner": "claude-haiku-w9-dispatch-2b8e5f1c7a"
       }
     },
     {
