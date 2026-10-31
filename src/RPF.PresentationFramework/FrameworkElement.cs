@@ -606,7 +606,7 @@ public partial class FrameworkElement : UIElement
 
         if (ReferenceEquals(dp, StyleProperty) && value is Style style)
         {
-            style.CollectValues(GetType(), [with(comparer: ReferenceEqualityComparer.Instance)], []);
+            style.CollectValues(GetType(), [with(comparer: ReferenceEqualityComparer.Instance)], [], eventSetters: []);
         }
 
         if (TrySetBoundValue(dp, value))
@@ -1169,6 +1169,7 @@ public partial class FrameworkElement : UIElement
 
             ApplyStyleValues(_styleSetterValues, _styledProperties, false);
             ApplyStyleValues(_styleTriggerValues, _triggeredProperties, true);
+            ApplyStyleEventSetters();
             var completed = RefreshResourceReferences(ref canCache);
             _resourcesResolved = completed && canCache;
             _resourceVersion = version;
@@ -1274,13 +1275,14 @@ public partial class FrameworkElement : UIElement
         _themeStyleProperties?.Clear();
         _styleTriggerValues.Clear();
         _styleTraversal.Clear();
+        _styleEventSetters.Clear();
         Controls.DefaultControlStyle.CollectValues(GetType(), _styleTraversal, _styleSetterValues);
         if (_styleSetterValues.Count > 0)
         {
             (_themeStyleProperties ??= []).UnionWith(_styleSetterValues.Keys);
         }
 
-        style?.CollectValues(GetType(), _styleTraversal, _styleSetterValues, _themeStyleProperties);
+        style?.CollectValues(GetType(), _styleTraversal, _styleSetterValues, _themeStyleProperties, _styleEventSetters);
     }
 
     /// <summary>Updates one style precedence layer and restores inactive values.</summary>

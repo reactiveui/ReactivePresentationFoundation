@@ -162,7 +162,13 @@ public partial class Style : Threading.DispatcherObject
     /// <param name = "visited">The current inheritance path.</param>
     /// <param name = "values">The effective setter values.</param>
     /// <param name="themeProperties">Theme setters displaced by this application style.</param>
-    internal void CollectValues(Type elementType, HashSet<Style> visited, Dictionary<DependencyProperty, object?> values, HashSet<DependencyProperty>? themeProperties = null)
+    /// <param name="eventSetters">The event setters to attach, or null when the caller cannot attach events.</param>
+    internal void CollectValues(
+        Type elementType,
+        HashSet<Style> visited,
+        Dictionary<DependencyProperty, object?> values,
+        HashSet<DependencyProperty>? themeProperties = null,
+        List<EventSetter>? eventSetters = null)
     {
         VerifyAccess();
         Seal();
@@ -172,9 +178,15 @@ public partial class Style : Threading.DispatcherObject
         }
 
         ValidateTarget(elementType);
-        BasedOn?.CollectValues(elementType, visited, values, themeProperties);
+        BasedOn?.CollectValues(elementType, visited, values, themeProperties, eventSetters);
         foreach (var setter in Setters)
         {
+            if (setter is EventSetter eventSetter && eventSetters is not null)
+            {
+                eventSetters.Add(eventSetter);
+                continue;
+            }
+
             AddSetterValue(setter, values);
             _ = themeProperties?.Remove(((Setter)setter).Property!);
         }
@@ -424,6 +436,11 @@ public partial class Style : Threading.DispatcherObject
             context.Visit(current.Setters);
             foreach (var definition in current.Setters)
             {
+                if (definition is EventSetter)
+                {
+                    continue;
+                }
+
                 ValidateSetterTarget(RequireSetter(definition));
             }
         }
