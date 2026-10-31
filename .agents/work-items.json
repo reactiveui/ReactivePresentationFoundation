@@ -1,7 +1,6 @@
 {
   "version": 1,
   "nextReady": [
-    "item-container-template-parity",
     "dispatcher-legacy-begininvoke-parity",
     "grid-definition-offset-parity",
     "dependency-property-metadata-validation-parity",
@@ -169,6 +168,15 @@
           "tests/RPF.Presentation.Tests/EasingOscillationTests.cs"
         ],
         "tokenHash": "D9BD7ED7B9F60FE9DDBF790A271AB76D4662931F7AFD3D2A93421BBB47920702"
+      },
+      "item-container-template-parity": {
+        "owner": "claude-haiku-w5-4-itemcon-7c1e5a9d3b",
+        "expiresUtc": "2026-10-31T08:55:20.0923139\u002B00:00",
+        "scopes": [
+          "src/RPF.PresentationFramework/Controls/ItemContainerTemplate.cs",
+          "tests/RPF.Presentation.Tests/ItemContainerTemplateParityTests.cs"
+        ],
+        "tokenHash": "FA0E23D19A6E5CE678174FDF44EC0C58B3FC2651037FA54E1C9EA668DE4A4D86"
       }
     },
     "completed": {
@@ -6858,6 +6866,13 @@
         "command": "claim",
         "baseCommit": "fdc654ccaa758e758dfb05e0b96a9ba19168f1c0",
         "validUntilUtc": "2026-10-31T08:54:53.6313260\u002B00:00"
+      },
+      "ded8dc7ca90e4883ac242aef4d577c66": {
+        "id": "item-container-template-parity",
+        "owner": "claude-haiku-w5-4-itemcon-7c1e5a9d3b",
+        "command": "claim",
+        "baseCommit": "2e4f6f68575ad670ae6f4dadd7a0d6ab1a9ea0ba",
+        "validUntilUtc": "2026-10-31T08:55:20.0923139\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -7078,7 +7093,7 @@
     {
       "id": "item-container-template-parity",
       "priority": 1,
-      "status": "ready",
+      "status": "in-progress",
       "title": "Add WPF ItemContainerTemplate",
       "source": "WPF provides an ItemContainerTemplate DataTemplate subclass with a DictionaryKeyProperty and an ItemContainerTemplateKey computed from DataType; RPF omits the class.",
       "dependsOn": [],
@@ -7091,7 +7106,14 @@
         "Add focused C# tests for default and typed keys, key identity and equality, inherited behavior and implicit XAML key if supported; run strict Linux build and tests, recording limitations."
       ],
       "nextActions": "Claim before edits; verify WPF source, reference metadata and XAML integration.",
-      "claim": null,
+      "claim": {
+        "owner": "claude-haiku-w5-4-itemcon-7c1e5a9d3b",
+        "expiresUtc": "2026-10-31T08:55:20.0923139\u002B00:00",
+        "scopes": [
+          "src/RPF.PresentationFramework/Controls/ItemContainerTemplate.cs",
+          "tests/RPF.Presentation.Tests/ItemContainerTemplateParityTests.cs"
+        ]
+      },
       "lastCheckpoint": {
         "commit": "f4a27b93a33cac9a604940eeda77e9301d7330e3",
         "summary": "Added WPF ItemContainerTemplate public API, key generation, schema alias and explicit-key XAML coverage.",
