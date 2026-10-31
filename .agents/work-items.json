@@ -22,9 +22,14 @@
     "wb-rights-management-parity",
     "wb-nativeaot-smoke-parity",
     "wb-aot-trim-dependencyproperty-parity",
+    "rpf-system-xaml-trim-safety",
     "relative-source-initialization-parity",
     "deferred-resource-dictionary-parity",
     "deferrable-content-bridge",
+    "xaml-construction-reentrancy-parity",
+    "xaml-writer-root-context",
+    "xaml-connection-id-parity",
+    "xaml-root-connection-parity",
     "xaml-member-error-state",
     "xaml-event-root-parity",
     "wpf-deferred-loader-state",
@@ -87,30 +92,6 @@
           "tests/RPF.Baml.Tests/WpfDeferredLoaderLineInfo"
         ],
         "tokenHash": "8355F0ED7C77EE88ECB70B8037E102E1C560E7721E5E93B94089A0A016310DC6"
-      },
-      "rpf-system-xaml-trim-safety": {
-        "owner": "claude-haiku-xaml-trim-7f2c9a1e",
-        "expiresUtc": "2026-11-01T01:30:24.9642935\u002B00:00",
-        "scopes": [
-          "src/RPF.System.Xaml/EventConverter.cs",
-          "src/RPF.System.Xaml/Markup/ArrayExtension.cs",
-          "src/RPF.System.Xaml/Markup/StaticExtension.cs",
-          "src/RPF.System.Xaml/Markup/ValueSerializer.Discovery.cs",
-          "src/RPF.System.Xaml/Schema/XamlMemberInvoker.cs",
-          "src/RPF.System.Xaml/Schema/XamlTypeInvoker.cs",
-          "src/RPF.System.Xaml/Schema/XamlValueConverter.cs",
-          "src/RPF.System.Xaml/XamlMember.Reflection.cs",
-          "src/RPF.System.Xaml/XamlObjectGraph.cs",
-          "src/RPF.System.Xaml/XamlObjectWriter.Construction.cs",
-          "src/RPF.System.Xaml/XamlObjectWriter.Directives.cs",
-          "src/RPF.System.Xaml/XamlObjectWriter.Services.cs",
-          "src/RPF.System.Xaml/XamlSchemaContext.Namespaces.cs",
-          "src/RPF.System.Xaml/XamlType.Reflection.cs",
-          "src/RPF.System.Xaml/XamlTypeCollectionReflector.cs",
-          "src/RPF.System.Xaml/XamlXmlWriter.Members.cs",
-          "tests/RPF.WindowsBase.Tests/AotSystemXamlTrim"
-        ],
-        "tokenHash": "31A13ED8694BE8FDF5683A5996491826B8DFB8DD86E7935E2919F4A74847540F"
       }
     },
     "completed": {
@@ -7419,6 +7400,13 @@
         "command": "claim",
         "baseCommit": "ff66fe4a6c2fad87f00d6274db02ea8b2a9f5969",
         "validUntilUtc": "2026-11-01T01:30:24.9642935\u002B00:00"
+      },
+      "5920984edc4e4e9db95d56fe3d85305a": {
+        "id": "rpf-system-xaml-trim-safety",
+        "owner": "claude-haiku-xaml-trim-7f2c9a1e",
+        "command": "release",
+        "baseCommit": "3f9ab979c3bd44bb64dddea1d07abaca6250e722",
+        "validUntilUtc": "2026-11-01T01:30:24.9642935\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -11469,7 +11457,7 @@
     {
       "id": "rpf-system-xaml-trim-safety",
       "priority": 1,
-      "status": "in-progress",
+      "status": "ready",
       "title": "Remove trim and AOT errors from RPF.System.Xaml",
       "source": "A trimmed PublishAot of tests/RPF.Aot.Smoke for win-x64 from origin main fails with 48 distinct sites, all in RPF.System.Xaml: IL2026 (9), IL2070 (9), IL2075 (21), IL2072 (6), IL2057 (3), IL2080 (2), IL2067 (2), IL2055 (1), IL3050 (4). The trim item wb-aot-trim-warnings-windowsbase was complete only for its own scopes, so Native AOT of the smoke app is still blocked.",
       "dependsOn": [],
@@ -11497,29 +11485,7 @@
         "Add TUnit tests for the XAML behaviour the replaced reflection provided, and run them on Windows and Fedora (WSL) for net10.0 and net11.0, quoting counts. Record the before and after publish error counts in the checkpoint."
       ],
       "nextActions": "Claim before editing; reproduce the 48 sites with a trimmed win-x64 PublishAot of tests/RPF.Aot.Smoke, then work through the listed files.",
-      "claim": {
-        "owner": "claude-haiku-xaml-trim-7f2c9a1e",
-        "expiresUtc": "2026-11-01T01:30:24.9642935\u002B00:00",
-        "scopes": [
-          "src/RPF.System.Xaml/EventConverter.cs",
-          "src/RPF.System.Xaml/Markup/ArrayExtension.cs",
-          "src/RPF.System.Xaml/Markup/StaticExtension.cs",
-          "src/RPF.System.Xaml/Markup/ValueSerializer.Discovery.cs",
-          "src/RPF.System.Xaml/Schema/XamlMemberInvoker.cs",
-          "src/RPF.System.Xaml/Schema/XamlTypeInvoker.cs",
-          "src/RPF.System.Xaml/Schema/XamlValueConverter.cs",
-          "src/RPF.System.Xaml/XamlMember.Reflection.cs",
-          "src/RPF.System.Xaml/XamlObjectGraph.cs",
-          "src/RPF.System.Xaml/XamlObjectWriter.Construction.cs",
-          "src/RPF.System.Xaml/XamlObjectWriter.Directives.cs",
-          "src/RPF.System.Xaml/XamlObjectWriter.Services.cs",
-          "src/RPF.System.Xaml/XamlSchemaContext.Namespaces.cs",
-          "src/RPF.System.Xaml/XamlType.Reflection.cs",
-          "src/RPF.System.Xaml/XamlTypeCollectionReflector.cs",
-          "src/RPF.System.Xaml/XamlXmlWriter.Members.cs",
-          "tests/RPF.WindowsBase.Tests/AotSystemXamlTrim"
-        ]
-      }
+      "claim": null
     }
   ]
 }
