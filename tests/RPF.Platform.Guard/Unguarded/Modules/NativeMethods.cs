@@ -22,4 +22,11 @@ internal static partial class NativeMethods
     [LibraryImport("api-ms-win-core-synch-l1-2-0")]
     [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
     internal static partial int WaitOnAddressFlags(uint flags);
+
+    /// <summary>Declares a Windows system module that no fixed list names, imported without an extension.</summary>
+    /// <param name="flags">The session flags.</param>
+    /// <returns>The Win32 result.</returns>
+    [LibraryImport("wtsapi32")]
+    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+    internal static partial int EnumerateSessions(uint flags);
 }

@@ -26,14 +26,13 @@ internal static class WindowsInteropScanner
     private static readonly FrozenSet<string> WindowsImageExtensions =
         new[] { ".dll", ".drv", ".exe", ".ocx", ".cpl", ".sys", ".ax", ".acm", ".scr", ".tsp" }.ToFrozenSet(StringComparer.OrdinalIgnoreCase);
 
-    /// <summary>The base names of Windows system modules, which a DLL import names without an extension.</summary>
-    private static readonly FrozenSet<string> WindowsSystemModules = new[]
+    /// <summary>
+    /// The base names of libraries that are known to be non-Windows when they carry no extension. Windows resolves an extensionless
+    /// name by adding .dll, so every other extensionless name is treated as a Windows module.
+    /// </summary>
+    private static readonly FrozenSet<string> NonWindowsModules = new[]
     {
-        "advapi32", "bcrypt", "cfgmgr32", "comctl32", "comdlg32", "crypt32", "d2d1", "d3d11", "d3d12", "d3d9", "dwmapi",
-        "dwrite", "dxgi", "gdi32", "gdi32full", "gdiplus", "glu32", "hid", "imm32", "iphlpapi", "kernel32", "kernelbase",
-        "mpr", "msimg32", "msvcp140", "msvcrt", "ncrypt", "netapi32", "ntdll", "odbc32", "ole32", "oleacc", "oleaut32",
-        "opengl32", "psapi", "rpcrt4", "secur32", "setupapi", "shell32", "shlwapi", "ucrtbase", "user32", "userenv",
-        "usp10", "uxtheme", "vcruntime140", "version", "wininet", "winhttp", "winmm", "winspool", "wintrust", "ws2_32",
+        "__Internal", "libc", "libc++", "libdl", "libgcc_s", "libm", "libobjc", "libpthread", "librt", "libstdc++", "libSystem",
     }.ToFrozenSet(StringComparer.OrdinalIgnoreCase);
 
     /// <summary>Lists each member that makes native interop and is neither Windows-only itself, nor inside a Windows-only type, nor generated from a Windows-only member.</summary>
@@ -104,7 +103,7 @@ internal static class WindowsInteropScanner
 
     /// <summary>
     /// Checks whether a library name can name a Windows module. A Windows image extension or an API-set name does. A name
-    /// without an extension does only when it is a known system module, because a Unix library such as libc has none either.
+    /// without an extension does too, unless it is a known non-Windows library such as libc.
     /// </summary>
     /// <param name="library">The library name from a DLL import.</param>
     /// <returns>true when the name can refer to a Windows module.</returns>
@@ -117,7 +116,7 @@ internal static class WindowsInteropScanner
         }
 
         var extension = Path.GetExtension(name);
-        return extension.Length == 0 ? WindowsSystemModules.Contains(name) : WindowsImageExtensions.Contains(extension);
+        return extension.Length == 0 ? !NonWindowsModules.Contains(name) : WindowsImageExtensions.Contains(extension);
     }
 
     /// <summary>Checks whether a member is declared Windows-only by a SupportedOSPlatform attribute.</summary>

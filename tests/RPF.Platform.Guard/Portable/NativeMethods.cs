@@ -27,4 +27,10 @@ internal static partial class NativeMethods
     [LibraryImport("libSystem.Native", EntryPoint = "SystemNative_GetPid")]
     [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
     internal static partial int GetNativeProcessIdentifier();
+
+    /// <summary>Declares a C library import whose name is an extensionless path, so the scanner must read the name after its directories.</summary>
+    /// <returns>The process identifier.</returns>
+    [LibraryImport("/usr/lib/libc", EntryPoint = "getpid")]
+    [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+    internal static partial int GetProcessIdentifierByPath();
 }

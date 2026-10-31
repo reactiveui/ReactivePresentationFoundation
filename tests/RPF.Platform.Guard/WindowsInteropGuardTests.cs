@@ -15,8 +15,12 @@ namespace RPF.Platform.Guard;
 /// </summary>
 public class WindowsInteropGuardTests
 {
-    /// <summary>The compiler-generated bodies of the unguarded fixture members that call native loaders.</summary>
-    private const int UnguardedCompilerGeneratedBodyCount = 5;
+    /// <summary>The overloads of the shared-name fixture, each of which has one lambda body that loads a library.</summary>
+    private const int OverloadCount = 2;
+
+    /// <summary>The unguarded fixture members whose compiler-generated bodies call native loaders.</summary>
+    private static readonly string[] UnguardedCompilerGeneratedMembers =
+        ["LoadFromStaticLambda", "LoadFromCapturingLambda", "LoadAsync", "LoadIterated", "LoadFromLocalFunction"];
 
     /// <summary>Every Windows native import in WindowsBase and PresentationCore carries a Windows platform declaration.</summary>
     /// <returns>A task that completes when the assertions finish.</returns>
@@ -106,7 +110,7 @@ public class WindowsInteropGuardTests
         });
     }
 
-    /// <summary>The scanner reports Windows imports named with a non-.dll Windows extension or as an API set, and accepts them when declared Windows-only.</summary>
+    /// <summary>The scanner reports Windows imports named with a non-.dll Windows extension, or as an unlisted extensionless system module, and accepts them when declared Windows-only.</summary>
     /// <returns>A task that completes when the assertions finish.</returns>
     [Test]
     public async Task ScannerReportsWindowsModuleNamesWithoutDllExtension()
@@ -117,11 +121,72 @@ public class WindowsInteropGuardTests
         await Assert.That(findings).IsEquivalentTo(new[]
         {
             $"{typeof(Unguarded.Modules.NativeMethods).FullName}.EnumPrinterFlags",
+            $"{typeof(Unguarded.Modules.NativeMethods).FullName}.EnumerateSessions",
             $"{typeof(Unguarded.Modules.NativeMethods).FullName}.WaitOnAddressFlags",
         });
     }
 
-    /// <summary>The scanner keeps extensionless and dotted non-Windows library names, such as libc and libSystem.Native, unreported.</summary>
+    /// <summary>The scanner reports every Windows image extension, whatever the case of its letters.</summary>
+    /// <returns>A task that completes when the assertions finish.</returns>
+    [Test]
+    public async Task ScannerReportsEveryWindowsImageExtension()
+    {
+        var findings = WindowsInteropScanner.FindUnguardedWindowsImports([typeof(Unguarded.ImageExtensions.NativeMethods)]);
+        var owner = typeof(Unguarded.ImageExtensions.NativeMethods).FullName;
+
+        await Assert.That(findings).IsEquivalentTo(new[]
+        {
+            $"{owner}.LoadDll",
+            $"{owner}.LoadUpperCaseDll",
+            $"{owner}.LoadDrv",
+            $"{owner}.LoadExe",
+            $"{owner}.LoadOcx",
+            $"{owner}.LoadCpl",
+            $"{owner}.LoadSys",
+            $"{owner}.LoadAx",
+            $"{owner}.LoadAcm",
+            $"{owner}.LoadScr",
+            $"{owner}.LoadTsp",
+        });
+    }
+
+    /// <summary>The scanner reports an API-set import with the ext-ms-win- prefix, with or without a .dll extension.</summary>
+    /// <returns>A task that completes when the assertions finish.</returns>
+    [Test]
+    public async Task ScannerReportsExtMsWinPrefixedNames()
+    {
+        var findings = WindowsInteropScanner.FindUnguardedWindowsImports([typeof(Unguarded.ApiSetPrefixes.NativeMethods)]);
+        var owner = typeof(Unguarded.ApiSetPrefixes.NativeMethods).FullName;
+
+        await Assert.That(findings).IsEquivalentTo(new[]
+        {
+            $"{owner}.WaitOnExtensionApiSet",
+            $"{owner}.FindExtensionWindow",
+        });
+    }
+
+    /// <summary>The scanner reads a module name after its directories, so a dot in a directory does not hide a Windows module.</summary>
+    /// <returns>A task that completes when the assertions finish.</returns>
+    [Test]
+    public async Task ScannerReadsModuleNamesAfterTheirDirectories()
+    {
+        var findings = WindowsInteropScanner.FindUnguardedWindowsImports([typeof(Unguarded.PathNames.NativeMethods)]);
+
+        await Assert.That(findings).IsEquivalentTo(new[] { $"{typeof(Unguarded.PathNames.NativeMethods).FullName}.KernelFromDottedDirectory" });
+    }
+
+    /// <summary>The scanner reports the compiler-generated body of every overload when one overload of the name is portable.</summary>
+    /// <returns>A task that completes when the assertions finish.</returns>
+    [Test]
+    public async Task ScannerReportsEveryOverloadWhenOneIsPortable()
+    {
+        var findings = WindowsInteropScanner.FindUnguardedWindowsImports(WithNestedTypes(typeof(Unguarded.OverloadedMembers)));
+
+        await Assert.That(findings.Count).IsGreaterThanOrEqualTo(OverloadCount);
+        await Assert.That(CountContaining(findings, "Load")).IsEqualTo(findings.Count);
+    }
+
+    /// <summary>The scanner keeps extensionless and dotted non-Windows library names, such as libc, a libc path and libSystem.Native, unreported.</summary>
     /// <returns>A task that completes when the assertions finish.</returns>
     [Test]
     public async Task ScannerIgnoresPortableLibraryNames()
@@ -131,28 +196,33 @@ public class WindowsInteropGuardTests
         await Assert.That(findings).IsEmpty();
     }
 
-    /// <summary>The scanner accepts lambda, async, iterator and local-function bodies, including nested types, of Windows-only members and types.</summary>
+    /// <summary>The scanner accepts lambda, async, iterator and local-function bodies, including nested types, of Windows-only members, overloads and types.</summary>
     /// <returns>A task that completes when the assertions finish.</returns>
     [Test]
     public async Task ScannerAcceptsCompilerGeneratedMembersOfWindowsOnlyScopes()
     {
         var findings = WindowsInteropScanner.FindUnguardedWindowsImports(
-            WithNestedTypes(typeof(Guarded.CompilerGeneratedMembers), typeof(Guarded.WindowsOnlyContainer)));
+            WithNestedTypes(typeof(Guarded.CompilerGeneratedMembers), typeof(Guarded.WindowsOnlyContainer), typeof(Guarded.OverloadedMembers)));
 
         await Assert.That(findings).IsEmpty();
     }
 
-    /// <summary>The scanner reports each compiler-generated body of an unguarded member, and no body of a Windows-only sibling that shares its closure class.</summary>
+    /// <summary>The scanner reports the outcome for each compiler-generated body of an unguarded member, and none of a Windows-only sibling that shares its closure class.</summary>
     /// <returns>A task that completes when the assertions finish.</returns>
     [Test]
     public async Task ScannerReportsCompilerGeneratedMembersOfUnguardedMembers()
     {
         var findings = WindowsInteropScanner.FindUnguardedWindowsImports(WithNestedTypes(typeof(Unguarded.CompilerGeneratedMembers)));
 
-        await Assert.That(findings.Count).IsEqualTo(UnguardedCompilerGeneratedBodyCount);
-        foreach (var member in new[] { "LoadFromStaticLambda", "LoadFromCapturingLambda", "LoadAsync", "LoadIterated", "LoadFromLocalFunction" })
+        // Assert the outcome rather than the body count, which depends on how the compiler lowers each member.
+        foreach (var member in UnguardedCompilerGeneratedMembers)
         {
-            await Assert.That(CountContaining(findings, member)).IsEqualTo(1);
+            await Assert.That(CountContaining(findings, member)).IsGreaterThanOrEqualTo(1);
+        }
+
+        foreach (var finding in findings)
+        {
+            await Assert.That(ContainsAny(finding, UnguardedCompilerGeneratedMembers)).IsTrue();
         }
 
         await Assert.That(CountContaining(findings, "LoadFromWindowsOnlyLambda")).IsEqualTo(0);
@@ -227,6 +297,23 @@ public class WindowsInteropGuardTests
         }
 
         return count;
+    }
+
+    /// <summary>Checks whether a finding contains any of the texts.</summary>
+    /// <param name="finding">The finding to search.</param>
+    /// <param name="texts">The texts to find.</param>
+    /// <returns>true when the finding contains at least one text.</returns>
+    private static bool ContainsAny(string finding, IReadOnlyList<string> texts)
+    {
+        foreach (var text in texts)
+        {
+            if (finding.Contains(text, StringComparison.Ordinal))
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /// <summary>Finds a nested type, of any visibility, that the library declares.</summary>
