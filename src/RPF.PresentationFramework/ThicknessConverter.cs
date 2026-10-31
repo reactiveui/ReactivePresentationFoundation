@@ -44,7 +44,7 @@ public class ThicknessConverter : TypeConverter
             1 => new Thickness(values[0]),
             GeometryConverterText.PairComponentCount => new Thickness(values[0], values[1], values[0], values[1]),
             GeometryConverterText.ComponentCount => new Thickness(values[0], values[1], values[2], values[3]),
-            _ => throw new FormatException("A thickness requires one, two or four components."),
+            _ => throw new FormatException($"'{text}' value is not valid. It must contain one, two, or four delimited Lengths."),
         };
     }
 

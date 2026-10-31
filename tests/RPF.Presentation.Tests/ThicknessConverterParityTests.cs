@@ -18,6 +18,9 @@ public sealed class ThicknessConverterParityTests
     /// <summary>The fourth edge and constructor argument count.</summary>
     private const int Four = 4;
 
+    /// <summary>A fractional edge that exercises the culture-specific decimal separator.</summary>
+    private const double FractionalEdge = 1.5;
+
     /// <summary>The null value parameter name used by the WPF conversion method.</summary>
     private const string ValueParameter = "value";
 
@@ -79,6 +82,17 @@ public sealed class ThicknessConverterParityTests
         await Assert.That(() => converter.ConvertFrom(null, CultureInfo.InvariantCulture, new())).Throws<InvalidCastException>();
     }
 
+    /// <summary>Runtime conversion rejects values without an IConvertible double conversion using the WPF cast exception.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task UnsupportedRuntimeInputsThrowInvalidCast()
+    {
+        var converter = new ThicknessConverter();
+        await Assert.That(() => converter.ConvertFrom(null, CultureInfo.InvariantCulture, 'A')).Throws<InvalidCastException>();
+        await Assert.That(() => converter.ConvertFrom(null, CultureInfo.InvariantCulture, DateTime.MinValue)).Throws<InvalidCastException>();
+        await Assert.That(() => converter.ConvertFrom(null, CultureInfo.InvariantCulture, new Thickness(1))).Throws<InvalidCastException>();
+    }
+
     /// <summary>Runtime conversion forwards the exact supplied culture to custom convertible values.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
@@ -137,6 +151,29 @@ public sealed class ThicknessConverterParityTests
         var wrongDestination = await Assert.That(() => converter.ConvertTo(null, CultureInfo.InvariantCulture, new Thickness(1), typeof(int))).Throws<ArgumentException>();
         await Assert.That(wrongDestination!.ParamName).IsNull();
         await Assert.That(wrongDestination.Message).IsEqualTo("Cannot convert type 'System.Windows.Thickness' to 'System.Int32'.");
+    }
+
+    /// <summary>Numeric destination text uses the supplied culture's decimal and list separators.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task NumericDestinationFormatsWithSuppliedCulture()
+    {
+        var converter = new ThicknessConverter();
+        var value = new Thickness(FractionalEdge, Two, Three, Four);
+        await Assert.That((string)converter.ConvertTo(null, CultureInfo.InvariantCulture, value, typeof(string))!).IsEqualTo("1.5,2,3,4");
+        await Assert.That((string)converter.ConvertTo(null, CultureInfo.GetCultureInfo("de-DE"), value, typeof(string))!).IsEqualTo("1,5;2;3;4");
+        await Assert.That((string)converter.ConvertTo(null, null, value, typeof(string))!)
+            .IsEqualTo((string)converter.ConvertTo(null, CultureInfo.CurrentCulture, value, typeof(string))!);
+    }
+
+    /// <summary>A three-component string reports WPF's exact thickness diagnostic.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task WrongComponentCountReportsWpfDiagnostic()
+    {
+        var converter = new ThicknessConverter();
+        var exception = await Assert.That(() => converter.ConvertFrom(null, CultureInfo.InvariantCulture, "1,2,3")).Throws<FormatException>();
+        await Assert.That(exception!.Message).IsEqualTo("'1,2,3' value is not valid. It must contain one, two, or four delimited Lengths.");
     }
 
     /// <summary>Observes the provider passed to <see cref="IConvertible.ToDouble"/>.</summary>
