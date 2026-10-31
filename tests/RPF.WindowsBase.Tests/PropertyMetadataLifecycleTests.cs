@@ -32,7 +32,7 @@ public sealed class PropertyMetadataLifecycleTests
         await Assert.That(() => metadata.DefaultValue = 1).Throws<InvalidOperationException>();
         await Assert.That(() => metadata.PropertyChangedCallback = null).Throws<InvalidOperationException>();
         await Assert.That(() => metadata.CoerceValueCallback = null).Throws<InvalidOperationException>();
-        await Assert.That(() => DependencyProperty.Register("Reused", typeof(int), typeof(Owner), metadata)).Throws<InvalidOperationException>();
+        await Assert.That(() => DependencyProperty.Register("Reused", typeof(int), typeof(Owner), metadata)).Throws<ArgumentException>();
     }
 
     /// <summary>Validation errors leave a slot free, while hook failures retain the already inserted metadata.</summary>

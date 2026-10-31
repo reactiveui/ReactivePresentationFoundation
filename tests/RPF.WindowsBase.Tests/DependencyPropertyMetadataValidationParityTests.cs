@@ -35,9 +35,13 @@ public sealed class DependencyPropertyMetadataValidationParityTests
         await Assert.That(ReferenceEquals(byType, byObject) && ReferenceEquals(byObject, byDescriptor)).IsTrue();
         await Assert.That(nullDescriptor).IsSameReferenceAs(property.DefaultMetadata);
         await Assert.That(nullType).IsTypeOf<ArgumentNullException>();
+        await Assert.That(((ArgumentNullException)nullType!).ParamName).IsEqualTo("forType");
         await Assert.That(nullObject).IsTypeOf<ArgumentNullException>();
+        await Assert.That(((ArgumentNullException)nullObject!).ParamName).IsEqualTo("dependencyObject");
         await Assert.That(unrelated).IsTypeOf<ArgumentException>();
+        await Assert.That(unrelated!.Message).IsEqualTo("'Object' type does not have a matching DependencyObjectType.");
         await Assert.That(unrelatedInterface).IsTypeOf<ArgumentException>();
+        await Assert.That(unrelatedInterface!.Message).IsEqualTo("'IDisposable' type does not have a matching DependencyObjectType.");
     }
 
     /// <summary>A dependency-object root override merges with global metadata, not a CLR object override.</summary>
@@ -98,7 +102,10 @@ public sealed class DependencyPropertyMetadataValidationParityTests
         await Assert.That(nullMetadata).IsTypeOf<ArgumentNullException>();
         await Assert.That(((ArgumentNullException)nullMetadata!).ParamName).IsEqualTo("typeMetadata");
         await Assert.That(invalidType).IsTypeOf<ArgumentException>();
+        await Assert.That(invalidType!.Message).IsEqualTo("'Object' type must derive from DependencyObject.");
         await Assert.That(validMetadata).IsTypeOf<InvalidOperationException>();
+        const string propertyName = nameof(OverrideValidatesArgumentsBeforeReadOnlyAuthority);
+        await Assert.That(validMetadata!.Message).IsEqualTo($"'{propertyName}' property was registered as read-only and its metadata cannot be overridden without an authorization key.");
     }
 
     /// <summary>Invalid default types precede key checks; key authority retains WPF failures.</summary>
@@ -115,10 +122,14 @@ public sealed class DependencyPropertyMetadataValidationParityTests
         var writableKey = Capture(() => writable.OverrideMetadata(typeof(Child), new(OwnerDefault), readOnly));
 
         await Assert.That(badDefault).IsTypeOf<ArgumentException>();
+        await Assert.That(badDefault!.Message).IsEqualTo($"Default value type does not match type of property '{nameof(KeyedOverrideValidatesAuthorization)}'.");
         await Assert.That(nullKey).IsTypeOf<ArgumentNullException>();
         await Assert.That(((ArgumentNullException)nullKey!).ParamName).IsEqualTo("key");
         await Assert.That(wrongKey).IsTypeOf<ArgumentException>();
+        await Assert.That(((ArgumentException)wrongKey!).ParamName).IsNull();
+        await Assert.That(wrongKey!.Message).IsEqualTo($"Property key is not authorized to override metadata of property '{nameof(KeyedOverrideValidatesAuthorization)}'.");
         await Assert.That(writableKey).IsTypeOf<InvalidOperationException>();
+        await Assert.That(writableKey!.Message).IsEqualTo("This method overrides metadata only on read-only properties. This property is not read-only.");
     }
 
     /// <summary>Captures a synchronous metadata operation failure.</summary>

@@ -68,7 +68,7 @@ public class PropertyMetadata
             CheckSealed();
             if (ReferenceEquals(value, DependencyProperty.UnsetValue))
             {
-                throw new ArgumentException("UnsetValue cannot be a metadata default.", nameof(value));
+                throw new ArgumentException("Default value cannot be 'Unset'.");
             }
 
             _defaultValue = value;
@@ -150,18 +150,19 @@ public class PropertyMetadata
             return;
         }
 
-        throw new InvalidOperationException("The property metadata is already sealed.");
+        throw new InvalidOperationException("Cannot change property metadata after it has been associated with a property.");
     }
 
     /// <summary>Resolves an unspecified default without treating explicit null as unspecified.</summary>
     /// <param name="value">The inherited or generated default.</param>
     internal void SetDefaultIfUnspecified(object? value)
     {
-        CheckSealed();
         if (_isDefaultValueModified)
         {
             return;
         }
+
+        CheckSealed();
 
         _defaultValue = value;
         _isDefaultValueModified = true;

@@ -183,7 +183,7 @@ public sealed class DependencyPropertyMetadataValidationParityOrderingTests
         trace.Clear();
         var error = Capture(() => key.DependencyProperty.OverrideMetadata(typeof(Child), new(OverrideDefault), null!));
         await Assert.That(error).IsTypeOf<ArgumentException>();
-        await Assert.That(error!.Message.Contains("inherited metadata type", StringComparison.Ordinal)).IsTrue();
+        await Assert.That(error!.Message).IsEqualTo("Metadata override and base metadata must be of the same type or derived type.");
         await Assert.That(string.Join(',', trace)).IsEqualTo(ValidationMarker);
         var compatible = new DerivedMetadata(trace);
         key.OverrideMetadata(typeof(Child), compatible);
