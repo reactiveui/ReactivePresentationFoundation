@@ -205,6 +205,7 @@ internal sealed class CompoundFileStream : Stream
         }
 
         // Each relative target is compared before the addition, so a sum past the largest long is reported as out of range, not as an overflow.
+        // WPF passes the offset to IStream::Seek unchecked, where the sum wraps or is accepted, so this is a known difference.
         if (origin == SeekOrigin.Current)
         {
             ArgumentOutOfRangeException.ThrowIfGreaterThan(offset, long.MaxValue - _position, nameof(offset));

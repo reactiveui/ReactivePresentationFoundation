@@ -308,6 +308,52 @@ public sealed class CompoundStorageParityErrorTests
         container.Close();
     }
 
+    /// <summary>
+    /// CanRead, CanWrite and CanSeek follow the access the stream was opened with, and the state of its handle. A deleted handle and a closed
+    /// container report no capability. A stream whose element content was replaced keeps the access it had, as WPF does, and fails when used.
+    /// </summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task CapabilityPropertiesFollowTheHandleState()
+    {
+        await using var stream = new MemoryStream();
+        var container = CompoundStorageParityHelpers.CreateContainer(stream);
+        var handle = container.Root.CreateStream(ReplacedName);
+        CompoundStorageParityHelpers.WriteStream(handle, CompoundStorageParityHelpers.Pattern(ReplacedLength, OldSeed));
+        var reader = handle.GetStream(FileMode.Open, FileAccess.Read);
+        await Assert.That(reader.CanRead).IsTrue();
+        await Assert.That(reader.CanWrite).IsFalse();
+        await Assert.That(reader.CanSeek).IsTrue();
+
+        var doomed = container.Root.CreateStream(PackedName);
+        var doomedStream = doomed.GetStream(FileMode.Open, FileAccess.ReadWrite);
+        await Assert.That(doomedStream.CanRead).IsTrue();
+        await Assert.That(doomedStream.CanWrite).IsTrue();
+        await Assert.That(doomedStream.CanSeek).IsTrue();
+        container.Root.DeleteStream(PackedName);
+        await Assert.That(doomedStream.CanRead).IsFalse();
+        await Assert.That(doomedStream.CanWrite).IsFalse();
+        await Assert.That(doomedStream.CanSeek).IsFalse();
+
+        // A later open takes over the exposed stream of the handle, so the reader is left open. Replacing the content then leaves the
+        // access of the reader alone, and its reads fail.
+        _ = handle.GetStream(FileMode.Open, FileAccess.Read);
+        await using (var created = handle.GetStream(FileMode.Create, FileAccess.ReadWrite))
+        {
+            created.WriteByte(OldSeed);
+        }
+
+        await Assert.That(reader.CanRead).IsTrue();
+        await Assert.That(reader.CanWrite).IsFalse();
+        await Assert.That(reader.CanSeek).IsTrue();
+        await Assert.That(() => reader.Read(new byte[OneByte], 0, OneByte)).ThrowsExactly<ObjectDisposedException>();
+
+        var open = handle.GetStream(FileMode.Open, FileAccess.Read);
+        container.Close();
+        await Assert.That(open.CanRead).IsFalse();
+        await Assert.That(open.CanSeek).IsFalse();
+    }
+
     /// <summary>A container opened read-only refuses creation and deletion.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]

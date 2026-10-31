@@ -70,10 +70,17 @@ internal sealed class CompoundFileContainer
 
     /// <summary>
     /// Gets or sets the function that opens the container file for reading and writing, with the sharing mode of the container.
-    /// A commit reopens the file through it, and tests replace it to make a reopen fail.
+    /// A commit reopens the file through it. Production code never assigns it; tests replace it to make a reopen fail.
     /// </summary>
     internal Func<string, FileShare, FileStream> ContainerFileOpener { get; set; } =
         static (path, share) => new FileStream(path, FileMode.Open, FileAccess.ReadWrite, share);
+
+    /// <summary>
+    /// Gets or sets the action that renames the temporary image over the container file. Production code never assigns it; tests replace it
+    /// to make a commit fail the same way on every platform and under any account.
+    /// </summary>
+    internal Action<string, string> ContainerFileReplacer { get; set; } =
+        static (source, destination) => File.Move(source, destination, overwrite: true);
 
     /// <summary>Gets the access mode of the container.</summary>
     internal FileAccess OpenAccess
@@ -101,8 +108,9 @@ internal sealed class CompoundFileContainer
     }
 
     /// <summary>
-    /// Commits pending changes and releases the container. Calling it again has no effect.
-    /// As in WPF, the container is released even when the commit fails. A path-backed container keeps its last complete file in that case.
+    /// Writes the buffered bytes of open streams, commits pending changes and releases the container. Calling it again has no effect.
+    /// As in WPF, the container is released even when the commit fails. A commit that fails before the rename leaves the committed file as it
+    /// was. Once the rename has replaced the file, the new file stays, even when reopening it fails.
     /// </summary>
     internal void Close()
     {
@@ -113,6 +121,8 @@ internal sealed class CompoundFileContainer
 
         try
         {
+            // WPF closes the open streams after its commit, which writes their buffers. Closing them first puts them in the same commit.
+            _root?.CloseOpenStreams();
             if (!_readOnly)
             {
                 Commit();
@@ -173,13 +183,15 @@ internal sealed class CompoundFileContainer
     /// <summary>
     /// Builds the new image beside the container file, then renames it over the file. A rename that fails leaves the committed file in place,
     /// and the tables are bound to it again. A reopen that fails after a successful rename binds the tables to a stream that opens the file on
-    /// first use, keeps the pending state, and reports the failure, so that the next flush reopens the file.
+    /// first use, and reports the failure. A flush keeps the pending state, so the next flush rewrites and reopens the file. After a close the
+    /// saved file stays, and the container is released.
     /// </summary>
     /// <param name="path">The full path of the container file.</param>
     /// <exception cref="IOException">The image could not be written, or the replaced file could not be reopened.</exception>
     private void CommitToFile(string path)
     {
         var temporaryPath = Path.Combine(Path.GetDirectoryName(path)!, $".{Path.GetFileName(path)}.{Path.GetRandomFileName()}");
+        var replace = ContainerFileReplacer;
         try
         {
             CompoundFileLayout layout;
@@ -194,7 +206,7 @@ internal sealed class CompoundFileContainer
             _tables.File.Dispose();
             try
             {
-                File.Move(temporaryPath, path, overwrite: true);
+                replace(temporaryPath, path);
             }
             catch
             {
@@ -248,8 +260,9 @@ internal sealed class CompoundFileContainer
     }
 
     /// <summary>
-    /// Opens the container file with the sharing mode the container was opened with. When the file cannot be opened, the result opens it
-    /// on first use instead, and <paramref name="failure"/> receives the exception.
+    /// Opens the container file with the sharing mode the container was opened with. When the open fails for any reason, the result opens it
+    /// on first use instead, and <paramref name="failure"/> receives the exception. The tables must stay bound to a readable stream after a
+    /// rename, so no failure may leave them bound to the disposed handle.
     /// </summary>
     /// <param name="path">The full path of the container file.</param>
     /// <param name="failure">Receives the exception that the open raised, or <see langword="null"/> when the file was opened.</param>
@@ -263,7 +276,7 @@ internal sealed class CompoundFileContainer
         {
             return opener(path, share);
         }
-        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+        catch (Exception exception)
         {
             failure = exception;
             return new CompoundFileDeferredStream(() => opener(path, share));

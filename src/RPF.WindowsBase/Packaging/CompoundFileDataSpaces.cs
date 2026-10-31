@@ -40,8 +40,8 @@ internal static class CompoundFileDataSpaces
     /// <summary>The size of the two-value header that starts the map, and the definition and transform parts.</summary>
     private const int HeaderLength = 2 * sizeof(int);
 
-    /// <summary>The largest data space part that is read, which bounds the memory used to read a malformed container.</summary>
-    private const int MaxPartLength = 1 << 20;
+    /// <summary>The smallest possible map entry: its length, the component count of its reference and the length of its label.</summary>
+    private const int MinimumEntryLength = 3 * sizeof(int);
 
     /// <summary>The component type of a stream in a container reference.</summary>
     private const int StreamComponent = 0;
@@ -108,7 +108,8 @@ internal static class CompoundFileDataSpaces
 
     /// <summary>
     /// Removes the map entries that name a node, or a node below it, before that node is destroyed. Without this, a stream created later under
-    /// the same name would be read through the data space of the element that was destroyed.
+    /// the same name would be read through the data space of the element that was destroyed. When no entry is left, the map stream is removed,
+    /// as WPF does, and the caller marks the container as changed.
     /// </summary>
     /// <param name="root">The root node of the container.</param>
     /// <param name="destroyed">The node that is about to be destroyed.</param>
@@ -145,6 +146,13 @@ internal static class CompoundFileDataSpaces
             return;
         }
 
+        if (kept.Count == 0)
+        {
+            _ = dataSpaces.Children?.Remove(DataSpaceMapName);
+            mapNode.ReleaseContents();
+            return;
+        }
+
         WriteMap(mapNode, bytes, headerLength, kept, map.Position);
     }
 
@@ -156,6 +164,12 @@ internal static class CompoundFileDataSpaces
     /// <returns>The byte range of each entry that is kept.</returns>
     private static List<(int Start, int Length)> KeptEntries(CompoundFileNode root, CompoundFileNode destroyed, ref PartReader map, int entryCount)
     {
+        // The count is checked against the bytes that remain before the list is sized, so a corrupt count cannot force a large allocation.
+        if (entryCount > map.Remaining / MinimumEntryLength)
+        {
+            throw Corrupt();
+        }
+
         var kept = new List<(int Start, int Length)>(entryCount);
         for (var i = 0; i < entryCount; i++)
         {
@@ -346,14 +360,15 @@ internal static class CompoundFileDataSpaces
         return reader.ReadString();
     }
 
-    /// <summary>Reads the whole content of a stream part, failing when it is too large to be a data space part.</summary>
+    /// <summary>Reads the whole content of a stream part. The stream length bounds the read, and WPF sets no other limit on a part.</summary>
     /// <param name="node">The stream node.</param>
     /// <returns>The content.</returns>
+    /// <exception cref="IOException">The part is longer than an array can hold, or it cannot be read in full.</exception>
     private static byte[] ReadPart(CompoundFileNode node)
     {
         var content = node.Content!;
         var length = content.Length;
-        if (length > MaxPartLength)
+        if (length > Array.MaxLength)
         {
             throw Corrupt();
         }
@@ -410,6 +425,9 @@ internal static class CompoundFileDataSpaces
 
         /// <summary>Gets the offset of the next byte to read.</summary>
         internal readonly int Position => _position;
+
+        /// <summary>Gets the number of bytes that remain to be read.</summary>
+        internal readonly int Remaining => _bytes.Length - _position;
 
         /// <summary>Reads a little-endian 32-bit value.</summary>
         /// <returns>The value.</returns>

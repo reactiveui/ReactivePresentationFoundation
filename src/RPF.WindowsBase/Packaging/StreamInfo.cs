@@ -93,7 +93,7 @@ public partial class StreamInfo
     /// <summary>Creates or opens the stream element as the file mode requires.</summary>
     /// <param name="mode">The file mode.</param>
     /// <param name="flagsAccess">The access the stream is opened with.</param>
-    /// <returns>Whether the element is in a data space. A created element is never looked up in the data space map, as in WPF.</returns>
+    /// <returns>Whether the element is returned as a data space stream. FileMode.Create always returns <see langword="false"/>.</returns>
     private bool PrepareForMode(FileMode mode, FileAccess flagsAccess)
     {
         if (mode is FileMode.Append or FileMode.CreateNew or FileMode.Truncate)
@@ -104,6 +104,8 @@ public partial class StreamInfo
         var dataSpaced = CheckDataSpaceSupported();
         if (mode == FileMode.Create)
         {
+            // CheckDataSpaceSupported runs first, so an existing element that the map names is still checked, and an unsupported transform
+            // throws here. Create then returns a buffered stream, where WPF returns the data space stream of the replaced element.
             CreateTimeReadOnlyCheck(_openFileAccess);
             ReleaseExposedStream();
             CreateStreamOnParent(replaceExisting: true);

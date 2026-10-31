@@ -192,6 +192,25 @@ public partial class StorageInfo
         RetireStreamCore(elementName);
     }
 
+    /// <summary>Closes the most recently exposed stream of every stream handle below this storage, which writes its buffered bytes, as WPF does on close.</summary>
+    internal void CloseOpenStreams() => CloseOpenStreams(_core);
+
+    /// <summary>Closes the exposed stream of each stream core below a storage core, then does the same for each child storage core.</summary>
+    /// <param name="core">The storage core.</param>
+    private static void CloseOpenStreams(StorageInfoCore core)
+    {
+        foreach (var streamCore in core.Streams.Values)
+        {
+            // Closing a stream that the caller already closed does nothing.
+            streamCore.ExposedStream?.Close();
+        }
+
+        foreach (var storageCore in core.Storages.Values)
+        {
+            CloseOpenStreams(storageCore);
+        }
+    }
+
     /// <summary>Retires the core of a deleted child storage, so that its handles report disposal.</summary>
     /// <param name="elementName">The child name.</param>
     private void RetireStorageCore(string elementName)

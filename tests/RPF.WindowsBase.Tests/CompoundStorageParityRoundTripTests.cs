@@ -33,6 +33,12 @@ public sealed class CompoundStorageParityRoundTripTests
     /// <summary>The seed of the stream that the failed replacement test keeps.</summary>
     private const int KeptSeed = 5;
 
+    /// <summary>The message of the rename that the failure tests refuse.</summary>
+    private const string RefusedRenameMessage = "The rename is refused for this test.";
+
+    /// <summary>The message of the reopen that the failure tests refuse.</summary>
+    private const string RefusedReopenMessage = "The reopen is refused for this test.";
+
     /// <summary>The number of children created to exercise the sibling tree.</summary>
     private const int ManyChildCount = 150;
 
@@ -344,9 +350,9 @@ public sealed class CompoundStorageParityRoundTripTests
     }
 
     /// <summary>
-    /// When a commit cannot replace the container file, the file keeps its committed bytes and the open container keeps its pending changes for
-    /// a later flush. On Windows a handle that another process holds without delete sharing blocks the rename. Linux does not block a rename
-    /// for an open handle, so there a read-only directory blocks the temporary image that precedes the rename. Both fail before the file changes.
+    /// When the rename that replaces the container file fails, the file keeps its committed bytes and the open container keeps its pending
+    /// changes for a later flush. The failure is injected through the rename seam, so it happens the same way on every platform and under any
+    /// account, including root, where a read-only directory does not block a write.
     /// </summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
@@ -362,37 +368,17 @@ public sealed class CompoundStorageParityRoundTripTests
             container.Flush();
             var committed = await ReadSharedAsync(path);
             _ = container.Root.CreateStream(AddedName);
+            container.ContainerFileReplacer = static (source, destination) => throw new UnauthorizedAccessException(RefusedRenameMessage);
 
-            FileStream? observer = null;
-            if (OperatingSystem.IsWindows())
-            {
-                observer = new(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
-            }
-            else
-            {
-                File.SetUnixFileMode(directory, UnixFileMode.UserRead | UnixFileMode.UserExecute);
-            }
+            var caught = FlushCapturingFailure(container);
 
-            Exception? caught;
-            try
-            {
-                caught = FlushCapturingFailure(container);
-            }
-            finally
-            {
-                observer?.Dispose();
-                if (!OperatingSystem.IsWindows())
-                {
-                    File.SetUnixFileMode(directory, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
-                }
-            }
-
-            // Both platforms refuse the commit with an access error.
             await Assert.That(caught?.GetType()).IsEqualTo(typeof(UnauthorizedAccessException));
             await Assert.That(await ReadSharedAsync(path)).IsEquivalentTo(committed, Ordered);
             await AssertOnlyContainerFile(directory);
             await Assert.That(container.Root.StreamExists(AddedName)).IsTrue();
 
+            // The rename is allowed again, so the kept changes are written by the next flush.
+            container.ContainerFileReplacer = static (source, destination) => File.Move(source, destination, overwrite: true);
             container.Close();
             var reopened = CompoundFileContainerFactory.Open(path, FileMode.Open, FileAccess.Read, FileShare.Read, SectorSize512);
             try
@@ -409,6 +395,150 @@ public sealed class CompoundStorageParityRoundTripTests
         {
             container.Close();
             Directory.Delete(directory, recursive: true);
+        }
+    }
+
+    /// <summary>
+    /// When the rename fails and the committed file cannot be reopened either, the container reads the committed file through a stream that
+    /// opens it on first use. The flush reports the rename failure, and the pending changes are written by the next flush.
+    /// </summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task FailedRenameWithFailedReopenKeepsTheContainerReadable()
+    {
+        var directory = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName());
+        _ = Directory.CreateDirectory(directory);
+        var path = Path.Combine(directory, ContainerFileName);
+        var container = CompoundFileContainerFactory.Open(path, FileMode.Create, FileAccess.ReadWrite, FileShare.ReadWrite, SectorSize512);
+        try
+        {
+            CompoundStorageParityHelpers.WriteStream(container.Root.CreateStream(KeptName), CompoundStorageParityHelpers.Pattern(KeptLength, KeptSeed));
+            container.Flush();
+            _ = container.Root.CreateStream(AddedName);
+
+            var opens = 0;
+            container.ContainerFileReplacer = static (source, destination) => throw new UnauthorizedAccessException(RefusedRenameMessage);
+            container.ContainerFileOpener = (containerPath, share) =>
+            {
+                // Only the reopen after the failed rename is refused, so the deferred stream can open the file on the next access.
+                opens++;
+                if (opens == 1)
+                {
+                    throw new IOException(RefusedReopenMessage);
+                }
+
+                return new FileStream(containerPath, FileMode.Open, FileAccess.ReadWrite, share);
+            };
+
+            await Assert.That(() => container.Flush()).ThrowsExactly<UnauthorizedAccessException>();
+
+            // The committed file is still readable through the deferred stream, and the pending element is still pending.
+            await Assert.That(container.Root.StreamExists(AddedName)).IsTrue();
+            await Assert.That(CompoundStorageParityHelpers.ReadStream(container.Root.GetStreamInfo(KeptName))).IsEquivalentTo(CompoundStorageParityHelpers.Pattern(KeptLength, KeptSeed), Ordered);
+            await AssertOnlyContainerFile(directory);
+
+            container.ContainerFileReplacer = static (source, destination) => File.Move(source, destination, overwrite: true);
+            container.Flush();
+            container.Close();
+
+            var reopened = CompoundFileContainerFactory.Open(path, FileMode.Open, FileAccess.Read, FileShare.Read, SectorSize512);
+            try
+            {
+                await Assert.That(reopened.Root.StreamExists(AddedName)).IsTrue();
+                await Assert.That(CompoundStorageParityHelpers.ReadStream(reopened.Root.GetStreamInfo(KeptName))).IsEquivalentTo(CompoundStorageParityHelpers.Pattern(KeptLength, KeptSeed), Ordered);
+            }
+            finally
+            {
+                reopened.Close();
+            }
+        }
+        finally
+        {
+            container.Close();
+            Directory.Delete(directory, recursive: true);
+        }
+    }
+
+    /// <summary>
+    /// When the rename has replaced the file and the reopen fails during a close, the close reports the reopen failure, releases the container,
+    /// and leaves the saved file in place with every change in it.
+    /// </summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task CloseAfterSavedRenameWithFailedReopenKeepsTheSavedFile()
+    {
+        var directory = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName());
+        _ = Directory.CreateDirectory(directory);
+        var path = Path.Combine(directory, ContainerFileName);
+        var container = CompoundFileContainerFactory.Open(path, FileMode.Create, FileAccess.ReadWrite, FileShare.ReadWrite, SectorSize512);
+        try
+        {
+            CompoundStorageParityHelpers.WriteStream(container.Root.CreateStream(KeptName), CompoundStorageParityHelpers.Pattern(KeptLength, KeptSeed));
+            _ = container.Root.CreateStream(AddedName);
+            container.ContainerFileOpener = static (containerPath, share) => throw new IOException(RefusedReopenMessage);
+
+            var exception = await Assert.That(() => container.Close()).ThrowsExactly<IOException>();
+            await Assert.That(exception?.Message).IsEqualTo(CompoundFileMessages.ContainerReopenFailed);
+            await Assert.That(container.RootDisposed).IsTrue();
+            await AssertOnlyContainerFile(directory);
+
+            var reopened = CompoundFileContainerFactory.Open(path, FileMode.Open, FileAccess.Read, FileShare.Read, SectorSize512);
+            try
+            {
+                await Assert.That(reopened.Root.StreamExists(AddedName)).IsTrue();
+                await Assert.That(CompoundStorageParityHelpers.ReadStream(reopened.Root.GetStreamInfo(KeptName))).IsEquivalentTo(CompoundStorageParityHelpers.Pattern(KeptLength, KeptSeed), Ordered);
+            }
+            finally
+            {
+                reopened.Close();
+            }
+        }
+        finally
+        {
+            Directory.Delete(directory, recursive: true);
+        }
+    }
+
+    /// <summary>
+    /// Writes made through a buffered element stream reach the container on close but not on flush, which matches WPF. WPF's container flush
+    /// commits only the element tree, and its close closes the open streams, which writes their buffers.
+    /// </summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task BufferedElementWritesReachTheContainerOnCloseNotOnFlush()
+    {
+        var payload = "buffered bytes"u8.ToArray();
+        await using var stream = new MemoryStream();
+        var container = CompoundStorageParityHelpers.CreateContainer(stream);
+        var handle = container.Root.CreateStream(KeptName);
+        var buffered = handle.GetStream(FileMode.Create, FileAccess.ReadWrite);
+        await buffered.WriteAsync(payload);
+
+        container.Flush();
+        var afterFlush = CompoundStorageParityHelpers.OpenContainer(new(stream.ToArray()));
+        try
+        {
+            await Assert.That(afterFlush.Root.GetStreamInfo(KeptName).GetStream(FileMode.Open, FileAccess.Read).Length).IsEqualTo(0);
+        }
+        finally
+        {
+            afterFlush.Close();
+        }
+
+        // The stream object is still usable, and its pending bytes are written by the close.
+        await buffered.WriteAsync(payload);
+        container.Close();
+        var afterClose = CompoundStorageParityHelpers.OpenContainer(new(stream.ToArray()));
+        try
+        {
+            var expected = new byte[payload.Length + payload.Length];
+            payload.CopyTo(expected, 0);
+            payload.CopyTo(expected, payload.Length);
+            await Assert.That(CompoundStorageParityHelpers.ReadStream(afterClose.Root.GetStreamInfo(KeptName))).IsEquivalentTo(expected, Ordered);
+        }
+        finally
+        {
+            afterClose.Close();
         }
     }
 
@@ -455,6 +585,55 @@ public sealed class CompoundStorageParityRoundTripTests
             try
             {
                 await Assert.That(reopened.Root.StreamExists(AddedName)).IsTrue();
+                await Assert.That(CompoundStorageParityHelpers.ReadStream(reopened.Root.GetStreamInfo(KeptName))).IsEquivalentTo(CompoundStorageParityHelpers.Pattern(KeptLength, KeptSeed), Ordered);
+            }
+            finally
+            {
+                reopened.Close();
+            }
+        }
+        finally
+        {
+            container.Close();
+            Directory.Delete(directory, recursive: true);
+        }
+    }
+
+    /// <summary>
+    /// A reopen that fails with an exception other than an IO error after a successful rename is reported in the same way, and the container
+    /// still reads the committed file through the deferred stream.
+    /// </summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task ReopenFailureOfAnyKindAfterCommitKeepsTheContainerReadable()
+    {
+        var directory = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName());
+        _ = Directory.CreateDirectory(directory);
+        var path = Path.Combine(directory, ContainerFileName);
+        var container = CompoundFileContainerFactory.Open(path, FileMode.Create, FileAccess.ReadWrite, FileShare.None, SectorSize512);
+        try
+        {
+            var opens = 0;
+            container.ContainerFileOpener = (containerPath, share) =>
+            {
+                opens++;
+                if (opens == 1)
+                {
+                    throw new NotSupportedException(RefusedReopenMessage);
+                }
+
+                return new FileStream(containerPath, FileMode.Open, FileAccess.ReadWrite, share);
+            };
+
+            CompoundStorageParityHelpers.WriteStream(container.Root.CreateStream(KeptName), CompoundStorageParityHelpers.Pattern(KeptLength, KeptSeed));
+            var exception = await Assert.That(() => container.Flush()).ThrowsExactly<IOException>();
+            await Assert.That(exception?.InnerException).IsTypeOf<NotSupportedException>();
+            await Assert.That(CompoundStorageParityHelpers.ReadStream(container.Root.GetStreamInfo(KeptName))).IsEquivalentTo(CompoundStorageParityHelpers.Pattern(KeptLength, KeptSeed), Ordered);
+            container.Close();
+
+            var reopened = CompoundFileContainerFactory.Open(path, FileMode.Open, FileAccess.Read, FileShare.Read, SectorSize512);
+            try
+            {
                 await Assert.That(CompoundStorageParityHelpers.ReadStream(reopened.Root.GetStreamInfo(KeptName))).IsEquivalentTo(CompoundStorageParityHelpers.Pattern(KeptLength, KeptSeed), Ordered);
             }
             finally

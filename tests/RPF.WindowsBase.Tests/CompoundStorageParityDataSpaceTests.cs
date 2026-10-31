@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for full license information.
 
 using System.Buffers.Binary;
+using System.Globalization;
 using System.IO.Packaging;
 using System.Text;
 using TUnit.Assertions.Enums;
@@ -102,8 +103,14 @@ public sealed class CompoundStorageParityDataSpaceTests
     /// <summary>The amount by which a map entry's stated length differs from the length of its contents.</summary>
     private const int LengthMismatch = 4;
 
-    /// <summary>The length of a data space map one byte over the largest part that is read, which is 1 MiB.</summary>
-    private const int OversizedPartLength = (1 << 20) + 1;
+    /// <summary>One mebibyte, the size that a data space map must exceed for the test of a large map to mean something.</summary>
+    private const int OneMebibyte = 1 << 20;
+
+    /// <summary>The number of placeholder entries in a map that is larger than one mebibyte, which the test deletes an element from.</summary>
+    private const int LargeMapEntryCount = 20_000;
+
+    /// <summary>The number of extra header bytes that the header preservation test writes.</summary>
+    private static readonly byte[] ExtraHeaderBytes = [0xA1, 0xB2, 0xC3, 0xD4, 0xE5, 0xF6, 0x07, 0x18];
 
     /// <summary>The map that starts with a header and an entry whose length runs past the end of the part.</summary>
     private static readonly byte[] TruncatedMap = [8, 0, 0, 0, 1, 0, 0, 0, 100, 0, 0, 0];
@@ -350,22 +357,135 @@ public sealed class CompoundStorageParityDataSpaceTests
         container.Close();
     }
 
-    /// <summary>A data space map larger than the part limit is refused, even when its header and entries are well formed.</summary>
+    /// <summary>
+    /// A valid map larger than one mebibyte is read in full, so deleting a mapped element from it succeeds, and the other entries are kept.
+    /// WPF sets no size limit on the map.
+    /// </summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    public async Task OversizedDataSpaceMapIsRejectedAsIOException()
+    public async Task DeletingAnElementFromAMapLargerThanOneMebibyteSucceeds()
+    {
+        await using var stream = new MemoryStream();
+        var container = CompoundStorageParityHelpers.CreateContainer(stream);
+        var root = container.Root;
+        CreateStored(root, PlainName, PlainText);
+        var mappings = new DataSpaceMapping[LargeMapEntryCount + 1];
+        for (var i = 0; i < LargeMapEntryCount; i++)
+        {
+            mappings[i] = new([], $"e{i.ToString(CultureInfo.InvariantCulture)}", EmptyLabel, []);
+        }
+
+        mappings[LargeMapEntryCount] = new([], PlainName, EmptyLabel, []);
+        WriteDataSpaces(root, mappings, new());
+        var written = CompoundStorageParityHelpers.ReadStream(root.GetSubStorageInfo(DataSpaceStorageName).GetStreamInfo(MapName));
+        await Assert.That(written.Length).IsGreaterThan(OneMebibyte);
+
+        root.DeleteStream(PlainName);
+
+        var map = CompoundStorageParityHelpers.ReadStream(root.GetSubStorageInfo(DataSpaceStorageName).GetStreamInfo(MapName));
+        await Assert.That(BinaryPrimitives.ReadInt32LittleEndian(map.AsSpan(sizeof(int)))).IsEqualTo(LargeMapEntryCount);
+        container.Close();
+
+        var reopened = CompoundStorageParityHelpers.OpenContainer(stream);
+        try
+        {
+            await Assert.That(reopened.Root.StreamExists(PlainName)).IsFalse();
+        }
+        finally
+        {
+            reopened.Close();
+        }
+    }
+
+    /// <summary>An entry count that the map part cannot hold is refused before any entry is read, and the element that was to be deleted is kept.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task EntryCountBeyondThePartIsRejectedAsIOException()
     {
         await using var stream = new MemoryStream();
         var container = CompoundStorageParityHelpers.CreateContainer(stream);
         var root = container.Root;
         CreateStored(root, PlainName, PlainText);
 
-        // The header is well formed and holds no entries, so only the part limit can refuse the map.
-        var map = new byte[OversizedPartLength];
+        // The header states the largest entry count, and the part ends with the header.
+        var map = new byte[HeaderLength];
         BinaryPrimitives.WriteInt32LittleEndian(map, HeaderLength);
+        BinaryPrimitives.WriteInt32LittleEndian(map.AsSpan(sizeof(int)), int.MaxValue);
         CompoundStorageParityHelpers.WriteStream(root.CreateSubStorage(DataSpaceStorageName).CreateStream(MapName), map);
 
-        await Assert.That(() => root.GetStreamInfo(PlainName).GetStream(FileMode.Open, FileAccess.Read)).ThrowsExactly<IOException>();
+        await Assert.That(() => root.DeleteStream(PlainName)).ThrowsExactly<IOException>();
+        await Assert.That(root.StreamExists(PlainName)).IsTrue();
+        container.Close();
+    }
+
+    /// <summary>Deleting the last mapped element removes the map stream, as WPF does, instead of writing a map with no entries.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task DeletingTheLastMappedElementRemovesTheMapStream()
+    {
+        await using var stream = new MemoryStream();
+        var container = CompoundStorageParityHelpers.CreateContainer(stream);
+        var root = container.Root;
+        CreateStored(root, PackedName, StoredText);
+        WriteDataSpaces(root, [new DataSpaceMapping([], PackedName, EmptyLabel, [])], new());
+
+        root.DeleteStream(PackedName);
+
+        await Assert.That(root.GetSubStorageInfo(DataSpaceStorageName).StreamExists(MapName)).IsFalse();
+        container.Close();
+
+        var reopened = CompoundStorageParityHelpers.OpenContainer(stream);
+        try
+        {
+            await Assert.That(reopened.Root.GetSubStorageInfo(DataSpaceStorageName).StreamExists(MapName)).IsFalse();
+        }
+        finally
+        {
+            reopened.Close();
+        }
+    }
+
+    /// <summary>Removing an entry keeps the extra header bytes and rewrites only the entry count, and the entries that remain are kept byte for byte.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task HeaderExtraBytesSurviveEntryRemoval()
+    {
+        await using var stream = new MemoryStream();
+        var container = CompoundStorageParityHelpers.CreateContainer(stream);
+        var root = container.Root;
+        CreateStored(root, PackedName, StoredText);
+        CreateStored(root, PlainName, PlainText);
+        var plain = new DataSpaceMapping([], PlainName, EmptyLabel, []);
+        var packed = new DataSpaceMapping([], PackedName, EmptyLabel, []);
+        CompoundStorageParityHelpers.WriteStream(root.CreateSubStorage(DataSpaceStorageName).CreateStream(MapName), BuildMapWithHeader(ExtraHeaderBytes, [packed, plain]));
+
+        root.DeleteStream(PackedName);
+
+        var map = CompoundStorageParityHelpers.ReadStream(root.GetSubStorageInfo(DataSpaceStorageName).GetStreamInfo(MapName));
+        await Assert.That(BinaryPrimitives.ReadInt32LittleEndian(map)).IsEqualTo(HeaderLength + ExtraHeaderBytes.Length);
+        await Assert.That(BinaryPrimitives.ReadInt32LittleEndian(map.AsSpan(sizeof(int)))).IsEqualTo(1);
+        await Assert.That(map.AsSpan(HeaderLength, ExtraHeaderBytes.Length).ToArray()).IsEquivalentTo(ExtraHeaderBytes, CollectionOrdering.Matching);
+        await Assert.That(map).IsEquivalentTo(BuildMapWithHeader(ExtraHeaderBytes, [plain]), CollectionOrdering.Matching);
+        container.Close();
+    }
+
+    /// <summary>A stream outside every data space is returned buffered, and a stream in a data space is returned unbuffered, as in WPF.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task UnmappedStreamIsBufferedAndDataSpaceStreamIsNot()
+    {
+        await using var stream = new MemoryStream();
+        var container = CompoundStorageParityHelpers.CreateContainer(stream);
+        var root = container.Root;
+        CreateStored(root, PlainName, PlainText);
+        CreateStored(root, EmptyName, PlainText);
+        WriteDataSpaces(root, [new DataSpaceMapping([], EmptyName, EmptyLabel, [])], new());
+
+        await using var plain = root.GetStreamInfo(PlainName).GetStream(FileMode.Open, FileAccess.Read);
+        await using var mapped = root.GetStreamInfo(EmptyName).GetStream(FileMode.Open, FileAccess.Read);
+        await Assert.That(plain is BufferedStream).IsTrue();
+        await Assert.That(mapped is BufferedStream).IsFalse();
+        await Assert.That(CompoundStorageParityHelpers.ReadStream(root.GetStreamInfo(EmptyName))).IsEquivalentTo(Utf8(PlainText), CollectionOrdering.Matching);
         container.Close();
     }
 
@@ -405,6 +525,29 @@ public sealed class CompoundStorageParityDataSpaceTests
 
         await Assert.That(() => root.GetStreamInfo(PlainName).GetStream(FileMode.Open, FileAccess.Read)).ThrowsExactly<IOException>();
         container.Close();
+    }
+
+    /// <summary>Builds a data space map whose header carries extra bytes after the two known values, followed by one entry per mapping.</summary>
+    /// <param name="extra">The extra header bytes.</param>
+    /// <param name="mappings">The map entries.</param>
+    /// <returns>The bytes of the map.</returns>
+    private static byte[] BuildMapWithHeader(byte[] extra, DataSpaceMapping[] mappings)
+    {
+        using var buffer = new MemoryStream();
+        using (var writer = new BinaryWriter(buffer, Encoding.Unicode, leaveOpen: true))
+        {
+            writer.Write(HeaderLength + extra.Length);
+            writer.Write(mappings.Length);
+            writer.Write(extra);
+            foreach (var mapping in mappings)
+            {
+                var entry = BuildEntry(mapping);
+                writer.Write(sizeof(int) + entry.Length);
+                writer.Write(entry);
+            }
+        }
+
+        return buffer.ToArray();
     }
 
     /// <summary>Writes a stream with the given text.</summary>
