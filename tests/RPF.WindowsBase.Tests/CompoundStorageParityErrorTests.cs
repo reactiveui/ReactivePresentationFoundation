@@ -17,7 +17,7 @@ public sealed class CompoundStorageParityErrorTests
     /// <summary>The name of the encryption option type in the WindowsBase assembly.</summary>
     private const string EncryptionOptionName = "System.IO.Packaging.EncryptionOption";
 
-    /// <summary>A name longer than the 31 characters a compound file element can hold.</summary>
+    /// <summary>A name longer than the 31-character directory name limit of a compound file element.</summary>
     private const int OverlongNameLength = 32;
 
     /// <summary>The length of a corrupt container image.</summary>
@@ -35,6 +35,24 @@ public sealed class CompoundStorageParityErrorTests
     /// <summary>The sector size of a container file that uses 512-byte sectors.</summary>
     private const int SectorSize512 = CompoundFileConstants.SectorSize512;
 
+    /// <summary>The length of the streams that the replacement test writes.</summary>
+    private const int ReplacedLength = 16;
+
+    /// <summary>The seed of the content that the replacement test writes first.</summary>
+    private const int OldSeed = 1;
+
+    /// <summary>The seed of the content that replaces it.</summary>
+    private const int NewSeed = 2;
+
+    /// <summary>The offset of the single byte that the sparse write test writes past the end of its stream.</summary>
+    private const int SparseOffset = 1024 * 1024;
+
+    /// <summary>The value of the byte that the sparse write test writes.</summary>
+    private const byte SparseValue = 0xAB;
+
+    /// <summary>The most memory a sparse write may allocate, which is far below the size of the gap it skips.</summary>
+    private const long SparseAllocationLimit = 64 * 1024;
+
     /// <summary>The name used for the stream that the access test writes.</summary>
     private const string RulesName = "rules";
 
@@ -50,6 +68,15 @@ public sealed class CompoundStorageParityErrorTests
     /// <summary>The name of the stream that the read-only test creates.</summary>
     private const string ExistingName = "existing";
 
+    /// <summary>The name of the stream that the replacement test replaces.</summary>
+    private const string ReplacedName = "replaced";
+
+    /// <summary>The name of the stream that the sparse write test writes.</summary>
+    private const string SparseName = "sparse";
+
+    /// <summary>The name of the stream that the limit test writes.</summary>
+    private const string LimitedName = "limited";
+
     /// <summary>A name that the compound file cannot hold.</summary>
     private static readonly string OverlongName = new('n', OverlongNameLength);
 
@@ -60,11 +87,11 @@ public sealed class CompoundStorageParityErrorTests
     {
         await using var stream = new MemoryStream();
         var root = CompoundStorageParityHelpers.CreateContainer(stream).Root;
-        await Assert.That(() => root.CreateStream(null!)).Throws<ArgumentNullException>();
-        await Assert.That(() => root.CreateStream(string.Empty)).Throws<ArgumentException>();
-        await Assert.That(() => root.GetStreamInfo(null!)).Throws<ArgumentNullException>();
-        await Assert.That(() => root.StreamExists(null!)).Throws<ArgumentNullException>();
-        await Assert.That(() => root.CreateSubStorage(null!)).Throws<ArgumentNullException>();
+        await Assert.That(() => root.CreateStream(null!)).ThrowsExactly<ArgumentNullException>();
+        await Assert.That(() => root.CreateStream(string.Empty)).ThrowsExactly<ArgumentException>();
+        await Assert.That(() => root.GetStreamInfo(null!)).ThrowsExactly<ArgumentNullException>();
+        await Assert.That(() => root.StreamExists(null!)).ThrowsExactly<ArgumentNullException>();
+        await Assert.That(() => root.CreateSubStorage(null!)).ThrowsExactly<ArgumentNullException>();
     }
 
     /// <summary>Missing elements and duplicate creations raise IOException, as in WPF.</summary>
@@ -74,12 +101,12 @@ public sealed class CompoundStorageParityErrorTests
     {
         await using var stream = new MemoryStream();
         var root = CompoundStorageParityHelpers.CreateContainer(stream).Root;
-        await Assert.That(() => root.GetStreamInfo("missing")).Throws<IOException>();
-        await Assert.That(() => root.GetSubStorageInfo("missing-storage")).Throws<IOException>();
+        await Assert.That(() => root.GetStreamInfo("missing")).ThrowsExactly<IOException>();
+        await Assert.That(() => root.GetSubStorageInfo("missing-storage")).ThrowsExactly<IOException>();
         _ = root.CreateStream("once");
         _ = root.CreateSubStorage("store");
-        await Assert.That(() => root.CreateStream("once")).Throws<IOException>();
-        await Assert.That(() => root.CreateSubStorage("store")).Throws<IOException>();
+        await Assert.That(() => root.CreateStream("once")).ThrowsExactly<IOException>();
+        await Assert.That(() => root.CreateSubStorage("store")).ThrowsExactly<IOException>();
     }
 
     /// <summary>A name already used by an element of the other kind raises InvalidOperationException.</summary>
@@ -90,7 +117,7 @@ public sealed class CompoundStorageParityErrorTests
         await using var stream = new MemoryStream();
         var root = CompoundStorageParityHelpers.CreateContainer(stream).Root;
         _ = root.CreateSubStorage("shared");
-        await Assert.That(() => root.CreateStream("shared")).Throws<InvalidOperationException>();
+        await Assert.That(() => root.CreateStream("shared")).ThrowsExactly<InvalidOperationException>();
     }
 
     /// <summary>Deleting an element that does not exist does nothing.</summary>
@@ -112,8 +139,8 @@ public sealed class CompoundStorageParityErrorTests
     {
         await using var stream = new MemoryStream();
         var root = CompoundStorageParityHelpers.CreateContainer(stream).Root;
-        await Assert.That(() => InvokeCreateStream(root, PackedName, "Normal", "None")).Throws<NotSupportedException>();
-        await Assert.That(() => InvokeCreateStream(root, SecretName, "NotCompressed", "RightsManagement")).Throws<NotSupportedException>();
+        await Assert.That(() => InvokeCreateStream(root, PackedName, "Normal", "None")).ThrowsExactly<NotSupportedException>();
+        await Assert.That(() => InvokeCreateStream(root, SecretName, "NotCompressed", "RightsManagement")).ThrowsExactly<NotSupportedException>();
         await Assert.That(root.StreamExists(PackedName)).IsFalse();
     }
 
@@ -124,7 +151,7 @@ public sealed class CompoundStorageParityErrorTests
     {
         await using var stream = new MemoryStream();
         var root = CompoundStorageParityHelpers.CreateContainer(stream).Root;
-        await Assert.That(() => root.CreateStream(ReservedName)).Throws<ArgumentException>();
+        await Assert.That(() => root.CreateStream(ReservedName)).ThrowsExactly<ArgumentException>();
     }
 
     /// <summary>After a container is closed, its storages and streams report disposal.</summary>
@@ -137,9 +164,9 @@ public sealed class CompoundStorageParityErrorTests
         var root = container.Root;
         var info = root.CreateStream("live");
         container.Close();
-        await Assert.That(() => root.StreamExists("live")).Throws<ObjectDisposedException>();
+        await Assert.That(() => root.StreamExists("live")).ThrowsExactly<ObjectDisposedException>();
         await Assert.That(info.Name).IsEqualTo(string.Empty);
-        await Assert.That(() => info.GetStream()).Throws<ObjectDisposedException>();
+        await Assert.That(() => info.GetStream()).ThrowsExactly<ObjectDisposedException>();
     }
 
     /// <summary>Stream access, mode and argument rules match the WPF stream.</summary>
@@ -154,24 +181,69 @@ public sealed class CompoundStorageParityErrorTests
         await using (var reader = info.GetStream(FileMode.Open, FileAccess.Read))
         {
             await Assert.That(reader.CanWrite).IsFalse();
-            await Assert.That(() => reader.Write(new byte[OneByte], 0, OneByte)).Throws<NotSupportedException>();
-            await Assert.That(() => reader.SetLength(0)).Throws<NotSupportedException>();
+            await Assert.That(() => reader.Write(new byte[OneByte], 0, OneByte)).ThrowsExactly<NotSupportedException>();
+            await Assert.That(() => reader.SetLength(0)).ThrowsExactly<NotSupportedException>();
         }
 
         await using (var writer = info.GetStream(FileMode.OpenOrCreate, FileAccess.Write))
         {
             await Assert.That(writer.CanRead).IsFalse();
-            await Assert.That(() => writer.Read(new byte[OneByte], 0, OneByte)).Throws<NotSupportedException>();
+            await Assert.That(() => writer.Read(new byte[OneByte], 0, OneByte)).ThrowsExactly<NotSupportedException>();
         }
 
-        await Assert.That(() => info.GetStream(FileMode.Append)).Throws<ArgumentException>();
-        await Assert.That(() => info.GetStream(FileMode.CreateNew)).Throws<ArgumentException>();
+        await Assert.That(() => info.GetStream(FileMode.Append)).ThrowsExactly<ArgumentException>();
+        await Assert.That(() => info.GetStream(FileMode.CreateNew)).ThrowsExactly<ArgumentException>();
         await using var seekable = info.GetStream();
-        await Assert.That(() => seekable.Seek(NegativeOne, SeekOrigin.Begin)).Throws<ArgumentOutOfRangeException>();
-        await Assert.That(() => seekable.Position = NegativeOne).Throws<ArgumentOutOfRangeException>();
-        await Assert.That(() => seekable.SetLength(NegativeOne)).Throws<ArgumentOutOfRangeException>();
-        await Assert.That(() => seekable.Read(null!, 0, 0)).Throws<ArgumentNullException>();
-        await Assert.That(() => seekable.Read(new byte[OneByte], 0, TwoBytes)).Throws<ArgumentException>();
+        await Assert.That(() => seekable.Seek(NegativeOne, SeekOrigin.Begin)).ThrowsExactly<ArgumentOutOfRangeException>();
+
+        // WPF reports a negative position through the native seek, which has no managed exception to match, so this keeps ArgumentOutOfRangeException.
+        await Assert.That(() => seekable.Position = NegativeOne).ThrowsExactly<ArgumentOutOfRangeException>();
+        await Assert.That(() => seekable.SetLength(NegativeOne)).ThrowsExactly<ArgumentOutOfRangeException>();
+        await Assert.That(() => seekable.Read(null!, 0, 0)).ThrowsExactly<ArgumentNullException>();
+        await Assert.That(() => seekable.Read(new byte[OneByte], 0, TwoBytes)).ThrowsExactly<ArgumentException>();
+        container.Close();
+    }
+
+    /// <summary>Positions and lengths past the largest stream are rejected, and writes that would grow a stream past it fail.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task PositionsBeyondTheStreamLimitAreRejected()
+    {
+        await using var stream = new MemoryStream();
+        var container = CompoundStorageParityHelpers.CreateContainer(stream);
+        var handle = container.Root.CreateStream(LimitedName);
+        await using var content = handle.GetStream(FileMode.Open, FileAccess.ReadWrite);
+        await Assert.That(() => content.Position = CompoundFileConstants.MaxStreamLength + 1).ThrowsExactly<ArgumentOutOfRangeException>();
+        await Assert.That(() => content.SetLength(CompoundFileConstants.MaxStreamLength + 1)).ThrowsExactly<ArgumentOutOfRangeException>();
+        await Assert.That(() => content.Seek(CompoundFileConstants.MaxStreamLength + 1, SeekOrigin.Begin)).ThrowsExactly<ArgumentOutOfRangeException>();
+
+        // The last position is still valid, but a chunk written there would grow the stream past the limit, so the write fails and the length is kept.
+        content.Position = CompoundFileConstants.MaxStreamLength - 1;
+        var chunk = new byte[CompoundFileConstants.BufferChunkSize];
+        await Assert.That(() => content.Write(chunk, 0, chunk.Length)).ThrowsExactly<IOException>();
+        await Assert.That(content.Length).IsEqualTo(0);
+        container.Close();
+    }
+
+    /// <summary>A write far past the end allocates only the memory of the bytes it writes, and the skipped bytes read as zeros.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task WriteAfterALargePositionAllocatesOnlyTheBytesWritten()
+    {
+        await using var stream = new MemoryStream();
+        var container = CompoundStorageParityHelpers.CreateContainer(stream);
+        var handle = container.Root.CreateStream(SparseName);
+        await using var content = handle.GetStream(FileMode.Open, FileAccess.ReadWrite);
+        content.Position = SparseOffset;
+        var before = GC.GetAllocatedBytesForCurrentThread();
+        content.WriteByte(SparseValue);
+        var allocated = GC.GetAllocatedBytesForCurrentThread() - before;
+        await Assert.That(allocated).IsLessThan(SparseAllocationLimit);
+        await Assert.That(content.Length).IsEqualTo(SparseOffset + OneByte);
+
+        var expected = new byte[SparseOffset + OneByte];
+        expected[SparseOffset] = SparseValue;
+        await Assert.That(CompoundStorageParityHelpers.ReadStream(handle)).IsEquivalentTo(expected, TUnit.Assertions.Enums.CollectionOrdering.Matching);
         container.Close();
     }
 
@@ -185,7 +257,33 @@ public sealed class CompoundStorageParityErrorTests
         var handle = container.Root.CreateStream("placeholder");
         container.Root.DeleteStream("placeholder");
         await Assert.That(handle.Name).IsEqualTo(string.Empty);
-        await Assert.That(() => handle.GetStream(FileMode.Open)).Throws<ObjectDisposedException>();
+        await Assert.That(() => handle.GetStream(FileMode.Open)).ThrowsExactly<ObjectDisposedException>();
+        container.Close();
+    }
+
+    /// <summary>
+    /// Creating a stream over an existing element replaces its content, so stream objects that read the old content are invalidated
+    /// and fail with ObjectDisposedException, rather than reading empty or dropping their writes.
+    /// </summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task EarlierStreamObjectsAreInvalidatedByCreate()
+    {
+        await using var stream = new MemoryStream();
+        var container = CompoundStorageParityHelpers.CreateContainer(stream);
+        var info = container.Root.CreateStream(ReplacedName);
+        CompoundStorageParityHelpers.WriteStream(info, CompoundStorageParityHelpers.Pattern(ReplacedLength, OldSeed));
+        await using var earlier = info.GetStream(FileMode.Open, FileAccess.Read);
+        await using var latest = info.GetStream(FileMode.Open, FileAccess.Read);
+        var replacement = CompoundStorageParityHelpers.Pattern(ReplacedLength, NewSeed);
+        await using (var created = info.GetStream(FileMode.Create, FileAccess.ReadWrite))
+        {
+            await created.WriteAsync(replacement.AsMemory());
+        }
+
+        await Assert.That(() => earlier.Read(new byte[OneByte], 0, OneByte)).ThrowsExactly<ObjectDisposedException>();
+        await Assert.That(() => latest.Read(new byte[OneByte], 0, OneByte)).ThrowsExactly<ObjectDisposedException>();
+        await Assert.That(CompoundStorageParityHelpers.ReadStream(info)).IsEquivalentTo(replacement, TUnit.Assertions.Enums.CollectionOrdering.Matching);
         container.Close();
     }
 
@@ -195,19 +293,25 @@ public sealed class CompoundStorageParityErrorTests
     public async Task ReadOnlyContainerRefusesChanges()
     {
         var path = Path.Combine(Path.GetTempPath(), $"{Path.GetRandomFileName()}.cfb");
+        var writer = CompoundFileContainerFactory.Open(path, FileMode.Create, FileAccess.ReadWrite, FileShare.None, SectorSize512);
         try
         {
-            var writer = CompoundFileContainerFactory.Open(path, FileMode.Create, FileAccess.ReadWrite, FileShare.None, SectorSize512);
             _ = writer.Root.CreateStream(ExistingName);
-            writer.Close();
-
-            var reader = CompoundFileContainerFactory.Open(path, FileMode.Open, FileAccess.Read, FileShare.Read, SectorSize512);
-            await Assert.That(() => reader.Root.CreateStream("added")).Throws<IOException>();
-            await Assert.That(() => reader.Root.DeleteStream(ExistingName)).Throws<UnauthorizedAccessException>();
-            reader.Close();
         }
         finally
         {
+            writer.Close();
+        }
+
+        var reader = CompoundFileContainerFactory.Open(path, FileMode.Open, FileAccess.Read, FileShare.Read, SectorSize512);
+        try
+        {
+            await Assert.That(() => reader.Root.CreateStream("added")).ThrowsExactly<IOException>();
+            await Assert.That(() => reader.Root.DeleteStream(ExistingName)).ThrowsExactly<UnauthorizedAccessException>();
+        }
+        finally
+        {
+            reader.Close();
             File.Delete(path);
         }
     }
@@ -218,7 +322,7 @@ public sealed class CompoundStorageParityErrorTests
     public async Task CorruptImageIsRejectedAsIOException()
     {
         await using var stream = new MemoryStream(new byte[CorruptImageLength]);
-        await Assert.That(() => CompoundFileContainerFactory.CreateOnStream(stream)).Throws<IOException>();
+        await Assert.That(() => CompoundFileContainerFactory.CreateOnStream(stream)).ThrowsExactly<IOException>();
     }
 
     /// <summary>A name longer than a compound file element can hold is rejected as an IOException.</summary>
@@ -228,7 +332,7 @@ public sealed class CompoundStorageParityErrorTests
     {
         await using var stream = new MemoryStream();
         var root = CompoundStorageParityHelpers.CreateContainer(stream).Root;
-        await Assert.That(() => root.CreateStream(OverlongName)).Throws<IOException>();
+        await Assert.That(() => root.CreateStream(OverlongName)).ThrowsExactly<IOException>();
         await Assert.That(root.StreamExists(OverlongName)).IsFalse();
     }
 

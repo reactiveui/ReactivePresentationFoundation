@@ -110,14 +110,8 @@ internal static class CompoundFileMessages
     /// <summary>Message for a stream that cannot be opened.</summary>
     internal const string UnableToOpenStream = "Cannot open data stream.";
 
-    /// <summary>Message for setting the position of a stream that cannot seek.</summary>
-    internal const string SetPositionNotSupported = "Stream does not support setting the Position property.";
-
     /// <summary>Message for a seek that moves before the beginning of a stream.</summary>
     internal const string SeekFailed = "Cannot seek to given position.";
-
-    /// <summary>Message for seeking a stream that cannot seek.</summary>
-    internal const string SeekNotSupported = "Stream does not support Seek.";
 
     /// <summary>Message for a negative seek position.</summary>
     internal const string SeekNegative = "Cannot set seek pointer to a negative position.";
@@ -163,6 +157,15 @@ internal static class CompoundFileMessages
 
     /// <summary>Message for an unsupported sector size.</summary>
     internal const string InvalidSectorSize = "The sector size must be 512 or 4096 bytes.";
+
+    /// <summary>Message for a write that would grow a stream past the largest size the container format holds.</summary>
+    internal const string StreamTooLarge = "The write would make the stream larger than the maximum compound file stream size.";
+
+    /// <summary>Message for a data space whose transform this compound file implementation does not support.</summary>
+    internal const string DataSpaceTransformNotSupported = "Data space transform '{0}' is not supported by this compound file implementation.";
+
+    /// <summary>The composite format of <see cref="DataSpaceTransformNotSupported"/>.</summary>
+    internal static readonly CompositeFormat DataSpaceTransformNotSupportedFormat = CompositeFormat.Parse(DataSpaceTransformNotSupported);
 
     /// <summary>The composite format of <see cref="StreamNameNotValid"/>.</summary>
     internal static readonly CompositeFormat StreamNameNotValidFormat = CompositeFormat.Parse(StreamNameNotValid);

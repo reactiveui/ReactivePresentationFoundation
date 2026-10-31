@@ -57,7 +57,7 @@ internal static class CompoundFileHelpers
         throw new ArgumentException(tooSmall, nameof(buffer));
     }
 
-    /// <summary>Copies the children of a storage node into an array, in directory order.</summary>
+    /// <summary>Copies the children of a storage node into an array, in the name order of <see cref="CompoundFileNameComparer"/>.</summary>
     /// <param name="children">The children, keyed by name.</param>
     /// <returns>The children.</returns>
     internal static KeyValuePair<string, CompoundFileNode>[] ToEntries(SortedDictionary<string, CompoundFileNode> children)
@@ -82,6 +82,24 @@ internal static class CompoundFileHelpers
     /// <param name="child">The directory child.</param>
     /// <returns><see langword="true"/> for a stream whose name is not reserved.</returns>
     internal static bool IsVisibleStream(KeyValuePair<string, CompoundFileNode> child) => !child.Value.IsStorage && !CompoundFileNameComparer.IsReservedName(child.Key);
+
+    /// <summary>Deletes a file, ignoring the failures of a cleanup that must not hide the result of the commit.</summary>
+    /// <param name="path">The file to delete.</param>
+    internal static void TryDelete(string path)
+    {
+        try
+        {
+            File.Delete(path);
+        }
+        catch (IOException)
+        {
+            // The orphaned temporary file is left behind, which does not change the container.
+        }
+        catch (UnauthorizedAccessException)
+        {
+            // The orphaned temporary file is left behind, which does not change the container.
+        }
+    }
 
     /// <summary>Gets the index of the buffer chunk that holds a logical position.</summary>
     /// <param name="position">The logical position.</param>

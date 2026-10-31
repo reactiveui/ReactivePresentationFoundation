@@ -35,12 +35,19 @@ internal sealed class CompoundFileStreamContent : IDisposable
     /// <summary>Gets the logical length in bytes.</summary>
     internal long Length => _buffer?.Length ?? _source?.Length ?? 0;
 
-    /// <summary>Releases the modified buffer, if any.</summary>
+    /// <summary>Gets a value indicating whether the content has been modified since it was last bound to a committed layout.</summary>
+    internal bool IsModified => _buffer is not null;
+
+    /// <summary>Gets a value indicating whether the content has been released. Stream objects over released content are invalid.</summary>
+    internal bool IsReleased { get; private set; }
+
+    /// <summary>Releases the modified buffer, if any, and marks the content as released.</summary>
     public void Dispose()
     {
         _buffer?.Dispose();
         _buffer = null;
         _source = null;
+        IsReleased = true;
     }
 
     /// <summary>Reads content bytes.</summary>
@@ -57,13 +64,23 @@ internal sealed class CompoundFileStreamContent : IDisposable
     /// <param name="source">The bytes to write.</param>
     internal void Write(long position, ReadOnlySpan<byte> source)
     {
+        if (source.IsEmpty)
+        {
+            return;
+        }
+
         EnsureBuffer().Write(position, source);
     }
 
-    /// <summary>Sets the logical length of the content.</summary>
+    /// <summary>Sets the logical length of the content. Setting the length it already has leaves the content unmodified.</summary>
     /// <param name="newLength">The new length in bytes.</param>
     internal void SetLength(long newLength)
     {
+        if (_buffer is null && newLength == Length)
+        {
+            return;
+        }
+
         EnsureBuffer().SetLength(newLength);
     }
 

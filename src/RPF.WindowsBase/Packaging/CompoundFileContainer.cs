@@ -12,10 +12,13 @@ namespace System.IO.Packaging;
 /// </summary>
 internal sealed class CompoundFileContainer
 {
-    /// <summary>The stream that holds the committed container.</summary>
-    private readonly Stream _stream;
+    /// <summary>The full path of the container file, or <see langword="null"/> when a caller's stream holds the container.</summary>
+    private readonly string? _path;
 
-    /// <summary>Whether the container disposes the stream when it is closed.</summary>
+    /// <summary>The sharing mode of the container file, which the file is reopened with after a commit.</summary>
+    private readonly FileShare _share;
+
+    /// <summary>Whether the container disposes its stream when it is closed.</summary>
     private readonly bool _ownsStream;
 
     /// <summary>Whether the container refuses changes.</summary>
@@ -27,25 +30,30 @@ internal sealed class CompoundFileContainer
     /// <summary>The root storage handle, created on first use.</summary>
     private StorageInfo? _root;
 
-    /// <summary>The allocation tables of the committed layout.</summary>
+    /// <summary>The allocation tables of the committed layout, which also hold the stream the layout is read from.</summary>
     private CompoundFileTables _tables;
+
+    /// <summary>Whether a storage or stream has been created or deleted since the last commit.</summary>
+    private bool _structureChanged;
 
     /// <summary>Whether the container has been closed.</summary>
     private bool _closed;
 
     /// <summary>Initializes a new instance of the <see cref="CompoundFileContainer"/> class.</summary>
-    /// <param name="stream">The stream that holds the container.</param>
+    /// <param name="tables">The allocation tables of the committed layout, which hold the container stream.</param>
     /// <param name="ownsStream">Whether the container disposes the stream when it is closed.</param>
     /// <param name="readOnly">Whether the container refuses changes.</param>
     /// <param name="rootNode">The root of the element tree.</param>
-    /// <param name="tables">The allocation tables of the committed layout.</param>
-    internal CompoundFileContainer(Stream stream, bool ownsStream, bool readOnly, CompoundFileNode rootNode, CompoundFileTables tables)
+    /// <param name="path">The full path of the container file, or <see langword="null"/> when a caller's stream holds the container.</param>
+    /// <param name="share">The sharing mode of the container file.</param>
+    internal CompoundFileContainer(CompoundFileTables tables, bool ownsStream, bool readOnly, CompoundFileNode rootNode, string? path, FileShare share)
     {
-        _stream = stream;
+        _tables = tables;
         _ownsStream = ownsStream;
         _readOnly = readOnly;
         _rootNode = rootNode;
-        _tables = tables;
+        _path = path;
+        _share = share;
     }
 
     /// <summary>Gets the current time as a FILETIME value, which is used for new elements.</summary>
@@ -70,7 +78,10 @@ internal sealed class CompoundFileContainer
         }
     }
 
-    /// <summary>Writes the container as it currently stands. Does nothing for a read-only container.</summary>
+    /// <summary>Records that a storage or stream was created or deleted, so that the next commit writes the element tree.</summary>
+    internal void MarkStructureChanged() => _structureChanged = true;
+
+    /// <summary>Writes the pending changes. Does nothing for a read-only container or when nothing has changed.</summary>
     internal void Flush()
     {
         CheckRootDisposedStatus();
@@ -82,7 +93,10 @@ internal sealed class CompoundFileContainer
         Commit();
     }
 
-    /// <summary>Commits pending changes and releases the container. Calling it again has no effect.</summary>
+    /// <summary>
+    /// Commits pending changes and releases the container. Calling it again has no effect.
+    /// As in WPF, the container is released even when the commit fails. A path-backed container keeps its last complete file in that case.
+    /// </summary>
     internal void Close()
     {
         if (_closed)
@@ -103,7 +117,7 @@ internal sealed class CompoundFileContainer
             _closed = true;
             if (_ownsStream)
             {
-                _stream.Dispose();
+                _tables.File.Dispose();
             }
         }
     }
@@ -120,20 +134,89 @@ internal sealed class CompoundFileContainer
     }
 
     /// <summary>
-    /// Serializes the element tree to a temporary file, then copies the result over the container stream.
-    /// The original bytes are only read while the temporary file is built, so a failure leaves the container unchanged.
+    /// Writes the pending changes. The complete new image is always built in a temporary file first, so a failure while building it
+    /// leaves the committed container unchanged.
+    /// A path-backed container is then replaced by renaming the image over the file, which is atomic within one volume. A crash leaves
+    /// either the old or the new container, and at worst an orphaned temporary file beside it.
+    /// A stream-backed container is then rewritten in place from the image, so a failure or crash during that copy can leave the caller's
+    /// stream partly written. The in-memory tree is kept, so a later flush writes the complete image again.
     /// </summary>
     private void Commit()
     {
+        if (!HasPendingChanges())
+        {
+            return;
+        }
+
+        if (_path is null)
+        {
+            CommitToStream();
+        }
+        else
+        {
+            CommitToFile(_path);
+        }
+    }
+
+    /// <summary>Determines whether the element tree differs from the committed layout.</summary>
+    /// <returns><see langword="true"/> when an element was created or deleted, or a stream was modified.</returns>
+    private bool HasPendingChanges() => _structureChanged || _rootNode.HasModifiedContent();
+
+    /// <summary>Builds the new image beside the container file, then renames it over the file.</summary>
+    /// <param name="path">The full path of the container file.</param>
+    private void CommitToFile(string path)
+    {
+        var temporaryPath = Path.Combine(Path.GetDirectoryName(path)!, $".{Path.GetFileName(path)}.{Path.GetRandomFileName()}");
+        try
+        {
+            CompoundFileLayout layout;
+            using (var image = new FileStream(temporaryPath, FileMode.CreateNew, FileAccess.ReadWrite, FileShare.None, CompoundFileConstants.FileBufferSize))
+            {
+                layout = CompoundFileWriter.Write(_rootNode, _tables.SectorShift, image);
+                image.Flush(flushToDisk: true);
+            }
+
+            // The rename needs the path free of this handle. The committed tables read the original file, so if the rename fails
+            // they are pointed at a reopened handle on that unchanged file.
+            _tables.File.Dispose();
+            try
+            {
+                File.Move(temporaryPath, path, overwrite: true);
+            }
+            catch
+            {
+                _tables.File = OpenContainerFile(path);
+                throw;
+            }
+
+            Rebind(layout, new(OpenContainerFile(path), _tables.SectorShift, layout.Fat, layout.MiniFat, layout.MiniStreamStart, layout.MiniStreamLength));
+        }
+        finally
+        {
+            CompoundFileHelpers.TryDelete(temporaryPath);
+        }
+    }
+
+    /// <summary>Builds the new image in a temporary file, then copies it over the caller's stream.</summary>
+    private void CommitToStream()
+    {
         var temporaryPath = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName());
-        using var temporary = new FileStream(temporaryPath, FileMode.CreateNew, FileAccess.ReadWrite, FileShare.None, CompoundFileConstants.FileBufferSize, FileOptions.DeleteOnClose);
-        var layout = CompoundFileWriter.Write(_rootNode, _tables.SectorShift, temporary);
-        temporary.Position = 0;
-        _stream.Position = 0;
-        temporary.CopyTo(_stream);
-        _stream.SetLength(temporary.Length);
-        _stream.Flush();
-        var tables = new CompoundFileTables(_stream, _tables.SectorShift, layout.Fat, layout.MiniFat, layout.MiniStreamStart, layout.MiniStreamLength);
+        using var image = new FileStream(temporaryPath, FileMode.CreateNew, FileAccess.ReadWrite, FileShare.None, CompoundFileConstants.FileBufferSize, FileOptions.DeleteOnClose);
+        var layout = CompoundFileWriter.Write(_rootNode, _tables.SectorShift, image);
+        image.Position = 0;
+        var stream = _tables.File;
+        stream.Position = 0;
+        image.CopyTo(stream);
+        stream.SetLength(image.Length);
+        stream.Flush();
+        Rebind(layout, new(stream, _tables.SectorShift, layout.Fat, layout.MiniFat, layout.MiniStreamStart, layout.MiniStreamLength));
+    }
+
+    /// <summary>Binds every stream to the committed layout, which releases the modified buffers.</summary>
+    /// <param name="layout">The layout that was committed.</param>
+    /// <param name="tables">The tables of the committed layout.</param>
+    private void Rebind(CompoundFileLayout layout, CompoundFileTables tables)
+    {
         foreach (var node in layout.Streams)
         {
             var content = node.Content!;
@@ -141,5 +224,11 @@ internal sealed class CompoundFileContainer
         }
 
         _tables = tables;
+        _structureChanged = false;
     }
+
+    /// <summary>Opens the container file for reading and writing, with the sharing mode the container was opened with.</summary>
+    /// <param name="path">The full path of the container file.</param>
+    /// <returns>The stream.</returns>
+    private FileStream OpenContainerFile(string path) => new(path, FileMode.Open, FileAccess.ReadWrite, _share);
 }

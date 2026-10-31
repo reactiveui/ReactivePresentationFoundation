@@ -23,12 +23,15 @@ internal sealed class CompoundFileTables
         Fat = fat;
         MiniFat = miniFat;
         MiniContainer = miniStreamLength > 0
-            ? CompoundFileSectorChain.ForFile(file, fat, miniStreamStart, miniStreamLength, sectorShift)
+            ? CompoundFileSectorChain.ForFile(this, fat, miniStreamStart, miniStreamLength, sectorShift)
             : null;
     }
 
-    /// <summary>Gets the container stream.</summary>
-    internal Stream File { get; }
+    /// <summary>
+    /// Gets or sets the container stream. Chains read through this property, so a failed commit can point the committed layout
+    /// at a reopened container file without rebinding every stream.
+    /// </summary>
+    internal Stream File { get; set; }
 
     /// <summary>Gets the base two logarithm of the regular sector size.</summary>
     internal int SectorShift { get; }
@@ -63,6 +66,6 @@ internal sealed class CompoundFileTables
             return CompoundFileSectorChain.ForMiniStream(MiniContainer, MiniFat, startSector, length);
         }
 
-        return CompoundFileSectorChain.ForFile(File, Fat, startSector, length, SectorShift);
+        return CompoundFileSectorChain.ForFile(this, Fat, startSector, length, SectorShift);
     }
 }

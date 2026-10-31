@@ -68,18 +68,19 @@ internal sealed class CompoundFileStream : Stream
         set
         {
             CheckDisposedStatus();
-            if (!CanSeek)
-            {
-                throw new NotSupportedException(CompoundFileMessages.SetPositionNotSupported);
-            }
 
+            // A negative position is rejected with ArgumentOutOfRangeException, which the WPF stream does not make explicit.
             ArgumentOutOfRangeException.ThrowIfNegative(value);
+            ArgumentOutOfRangeException.ThrowIfGreaterThan(value, CompoundFileConstants.MaxStreamLength);
             _position = value;
         }
     }
 
-    /// <summary>Gets a value indicating whether this stream object, or the element it refers to, has been disposed or deleted.</summary>
-    private bool StreamDisposed => _content is null || _owner.StreamInfoDisposed;
+    /// <summary>
+    /// Gets a value indicating whether this stream object is no longer usable: its handle or element was deleted or closed, or its
+    /// element was replaced by a create, which releases the content this object reads.
+    /// </summary>
+    private bool StreamDisposed => (_content?.IsReleased ?? true) || _owner.StreamInfoDisposed;
 
     /// <inheritdoc />
     public override void Flush()
@@ -91,17 +92,13 @@ internal sealed class CompoundFileStream : Stream
     public override long Seek(long offset, SeekOrigin origin)
     {
         CheckDisposedStatus();
-        if (!CanSeek)
-        {
-            throw new NotSupportedException(CompoundFileMessages.SeekNotSupported);
-        }
-
         var target = ResolveSeekTarget(offset, origin);
         if (target < 0)
         {
             throw new IOException(CompoundFileMessages.SeekFailed);
         }
 
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(target, CompoundFileConstants.MaxStreamLength, nameof(offset));
         _position = target;
         return target;
     }
@@ -116,6 +113,7 @@ internal sealed class CompoundFileStream : Stream
         }
 
         ArgumentOutOfRangeException.ThrowIfNegative(value);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(value, CompoundFileConstants.MaxStreamLength);
         _content!.SetLength(value);
         _position = Math.Min(_position, value);
     }

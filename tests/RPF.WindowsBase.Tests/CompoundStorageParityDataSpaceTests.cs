@@ -1,0 +1,365 @@
+// Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
+// Chris Pulman and contributors licenses this file to you under the MIT license.
+// See the LICENSE file in the project root for full license information.
+
+using System.Buffers.Binary;
+using System.IO.Packaging;
+using System.Text;
+using TUnit.Assertions.Enums;
+
+namespace RPF.WindowsBase.Tests;
+
+/// <summary>Checks that a stream in a compressed or encrypted data space is refused, rather than returned as its stored bytes.</summary>
+public sealed class CompoundStorageParityDataSpaceTests
+{
+    /// <summary>The name of the storage that holds the data space parts.</summary>
+    private const string DataSpaceStorageName = "\u0006DataSpaces";
+
+    /// <summary>The name of the stream that maps elements to data spaces.</summary>
+    private const string MapName = "DataSpaceMap";
+
+    /// <summary>The name of the storage that holds one definition stream per data space.</summary>
+    private const string InfoName = "DataSpaceInfo";
+
+    /// <summary>The name of the storage that holds one storage per transform.</summary>
+    private const string TransformsName = "TransformInfo";
+
+    /// <summary>The name of the stream inside a transform storage that holds the transform identifier.</summary>
+    private const string PrimaryName = "\u0006Primary";
+
+    /// <summary>The identifier of the compression transform.</summary>
+    private const string CompressionTransformId = "{86DE7F2B-DDCE-486d-B016-405BBE82B8BC}";
+
+    /// <summary>The identifier of the rights management encryption transform.</summary>
+    private const string RightsManagementTransformId = "{C73DFACD-061F-43B0-8B64-0C620D2A8B50}";
+
+    /// <summary>An identifier that RPF does not know.</summary>
+    private const string UnknownTransformId = "{5E6F7A8B-9C0D-4E1F-A2B3-C4D5E6F70812}";
+
+    /// <summary>The label of the transform that compresses a data space.</summary>
+    private const string CompressionTransformLabel = "CompressionTransform";
+
+    /// <summary>The label of the transform that encrypts a data space.</summary>
+    private const string RightsManagementTransformLabel = "RightsManagementTransform";
+
+    /// <summary>The label of a transform whose identifier RPF does not know.</summary>
+    private const string UnknownTransformLabel = "UnknownTransform";
+
+    /// <summary>The label of a compressed data space.</summary>
+    private const string CompressedLabel = "CompressedDataSpace";
+
+    /// <summary>The label of an encrypted data space.</summary>
+    private const string EncryptedLabel = "EncryptedDataSpace";
+
+    /// <summary>The label of a data space with an unknown transform.</summary>
+    private const string UnknownLabel = "UnknownDataSpace";
+
+    /// <summary>The label of a data space with no transform.</summary>
+    private const string EmptyLabel = "EmptyDataSpace";
+
+    /// <summary>The name of the stream that the compressed test maps.</summary>
+    private const string PackedName = "packed";
+
+    /// <summary>The name of the stream that the encrypted test maps.</summary>
+    private const string SecretName = "secret";
+
+    /// <summary>The name of the stream that the unknown transform test maps.</summary>
+    private const string OpaqueName = "opaque";
+
+    /// <summary>The name of the stream that has a data space with no transform.</summary>
+    private const string EmptyName = "empty";
+
+    /// <summary>The name of the storage that holds a mapped stream below the root.</summary>
+    private const string NestedStorageName = "outer";
+
+    /// <summary>The name of the mapped stream below the nested storage.</summary>
+    private const string NestedName = "inner";
+
+    /// <summary>The name of the stream that no data space maps.</summary>
+    private const string PlainName = "plain";
+
+    /// <summary>The stored bytes of the mapped streams.</summary>
+    private const string StoredText = "stored bytes";
+
+    /// <summary>The content of the stream that no data space maps.</summary>
+    private const string PlainText = "plain bytes";
+
+    /// <summary>The length of the header that starts the map, and each definition and transform part.</summary>
+    private const int HeaderLength = 2 * sizeof(int);
+
+    /// <summary>The alignment of the strings in a data space part, in bytes.</summary>
+    private const int DwordSize = 4;
+
+    /// <summary>The component type of a stream in a container reference.</summary>
+    private const int StreamComponent = 0;
+
+    /// <summary>The component type of a storage in a container reference.</summary>
+    private const int StorageComponent = 1;
+
+    /// <summary>The map that starts with a header and an entry whose length runs past the end of the part.</summary>
+    private static readonly byte[] TruncatedMap = [8, 0, 0, 0, 1, 0, 0, 0, 100, 0, 0, 0];
+
+    /// <summary>A stream in a compressed data space, including one below a nested storage, is refused on open, and so is replacing it.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task CompressedDataSpaceStreamIsRefusedOnOpenAndReplace()
+    {
+        await using var stream = new MemoryStream();
+        var container = CompoundStorageParityHelpers.CreateContainer(stream);
+        var root = container.Root;
+        CreateStored(root, PackedName, StoredText);
+        CreateStored(root.CreateSubStorage(NestedStorageName), NestedName, StoredText);
+        CreateStored(root, PlainName, PlainText);
+        WriteDataSpaces(
+            root,
+            [
+                new DataSpaceMapping([], PackedName, CompressedLabel, [CompressionTransformLabel]),
+                new DataSpaceMapping([NestedStorageName], NestedName, CompressedLabel, [CompressionTransformLabel]),
+            ],
+            new Dictionary<string, string> { [CompressionTransformLabel] = CompressionTransformId });
+
+        await Assert.That(() => root.GetStreamInfo(PackedName).GetStream(FileMode.Open, FileAccess.Read))
+            .ThrowsExactly<NotSupportedException>()
+            .WithMessageContaining(CompoundFileMessages.CompressionNotSupported);
+        await Assert.That(() => root.GetSubStorageInfo(NestedStorageName).GetStreamInfo(NestedName).GetStream())
+            .ThrowsExactly<NotSupportedException>()
+            .WithMessageContaining(CompoundFileMessages.CompressionNotSupported);
+        await Assert.That(() => root.GetStreamInfo(PackedName).GetStream(FileMode.Create))
+            .ThrowsExactly<NotSupportedException>()
+            .WithMessageContaining(CompoundFileMessages.CompressionNotSupported);
+        await Assert.That(CompoundStorageParityHelpers.ReadStream(root.GetStreamInfo(PlainName))).IsEquivalentTo(Utf8(PlainText), CollectionOrdering.Matching);
+        container.Close();
+    }
+
+    /// <summary>The mapping is kept on disk, so the refusal holds when the container is reopened.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task DataSpaceRefusalPersistsAcrossReopen()
+    {
+        await using var stream = new MemoryStream();
+        var container = CompoundStorageParityHelpers.CreateContainer(stream);
+        CreateStored(container.Root, PackedName, StoredText);
+        WriteDataSpaces(
+            container.Root,
+            [new DataSpaceMapping([], PackedName, CompressedLabel, [CompressionTransformLabel])],
+            new Dictionary<string, string> { [CompressionTransformLabel] = CompressionTransformId });
+        container.Close();
+
+        var reopened = CompoundStorageParityHelpers.OpenContainer(stream);
+        try
+        {
+            await Assert.That(() => reopened.Root.GetStreamInfo(PackedName).GetStream(FileMode.Open, FileAccess.Read))
+                .ThrowsExactly<NotSupportedException>()
+                .WithMessageContaining(CompoundFileMessages.CompressionNotSupported);
+        }
+        finally
+        {
+            reopened.Close();
+        }
+    }
+
+    /// <summary>A stream in a rights management data space is refused with the rights management message.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task RightsManagementDataSpaceStreamIsRefused()
+    {
+        await using var stream = new MemoryStream();
+        var container = CompoundStorageParityHelpers.CreateContainer(stream);
+        var root = container.Root;
+        CreateStored(root, SecretName, StoredText);
+        WriteDataSpaces(
+            root,
+            [new DataSpaceMapping([], SecretName, EncryptedLabel, [RightsManagementTransformLabel])],
+            new Dictionary<string, string> { [RightsManagementTransformLabel] = RightsManagementTransformId });
+
+        await Assert.That(() => root.GetStreamInfo(SecretName).GetStream(FileMode.Open, FileAccess.Read))
+            .ThrowsExactly<NotSupportedException>()
+            .WithMessageContaining(CompoundFileMessages.RightsManagementNotSupported);
+        container.Close();
+    }
+
+    /// <summary>A stream in a data space with a transform that RPF does not know is refused, and the message names the identifier.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task UnknownTransformStreamIsRefusedWithItsIdentifier()
+    {
+        await using var stream = new MemoryStream();
+        var container = CompoundStorageParityHelpers.CreateContainer(stream);
+        var root = container.Root;
+        CreateStored(root, OpaqueName, StoredText);
+        WriteDataSpaces(
+            root,
+            [new DataSpaceMapping([], OpaqueName, UnknownLabel, [UnknownTransformLabel])],
+            new Dictionary<string, string> { [UnknownTransformLabel] = UnknownTransformId });
+
+        await Assert.That(() => root.GetStreamInfo(OpaqueName).GetStream(FileMode.Open, FileAccess.Read))
+            .ThrowsExactly<NotSupportedException>()
+            .WithMessageContaining(UnknownTransformId);
+        container.Close();
+    }
+
+    /// <summary>A data space with no transform does not change the stored bytes, which are returned as they are.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task DataSpaceWithoutTransformReadsStoredBytes()
+    {
+        await using var stream = new MemoryStream();
+        var container = CompoundStorageParityHelpers.CreateContainer(stream);
+        var root = container.Root;
+        CreateStored(root, EmptyName, StoredText);
+        WriteDataSpaces(root, [new DataSpaceMapping([], EmptyName, EmptyLabel, [])], new());
+
+        await Assert.That(CompoundStorageParityHelpers.ReadStream(root.GetStreamInfo(EmptyName))).IsEquivalentTo(Utf8(StoredText), CollectionOrdering.Matching);
+        container.Close();
+    }
+
+    /// <summary>A data space map whose entries run past the end of the part is a corrupt container, so no stream is returned as stored.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task TruncatedDataSpaceMapIsRejectedAsIOException()
+    {
+        await using var stream = new MemoryStream();
+        var container = CompoundStorageParityHelpers.CreateContainer(stream);
+        var root = container.Root;
+        CreateStored(root, PlainName, PlainText);
+        CompoundStorageParityHelpers.WriteStream(root.CreateSubStorage(DataSpaceStorageName).CreateStream(MapName), TruncatedMap);
+
+        await Assert.That(() => root.GetStreamInfo(PlainName).GetStream(FileMode.Open, FileAccess.Read)).ThrowsExactly<IOException>();
+        container.Close();
+    }
+
+    /// <summary>Writes a stream with the given text.</summary>
+    /// <param name="storage">The storage to create the stream in.</param>
+    /// <param name="name">The stream name.</param>
+    /// <param name="text">The text to store.</param>
+    private static void CreateStored(StorageInfo storage, string name, string text)
+        => CompoundStorageParityHelpers.WriteStream(storage.CreateStream(name), Utf8(text));
+
+    /// <summary>Writes the data space parts that the mappings describe, through the public storage API.</summary>
+    /// <param name="root">The root storage of the container.</param>
+    /// <param name="mappings">The map entries.</param>
+    /// <param name="identifiers">The identifiers of the transform labels that the definitions name.</param>
+    private static void WriteDataSpaces(StorageInfo root, DataSpaceMapping[] mappings, Dictionary<string, string> identifiers)
+    {
+        var dataSpaces = root.CreateSubStorage(DataSpaceStorageName);
+        CompoundStorageParityHelpers.WriteStream(dataSpaces.CreateStream(MapName), BuildMap(mappings));
+        var definitions = dataSpaces.CreateSubStorage(InfoName);
+        foreach (var mapping in mappings)
+        {
+            if (!definitions.StreamExists(mapping.Label))
+            {
+                CompoundStorageParityHelpers.WriteStream(definitions.CreateStream(mapping.Label), BuildDefinition(mapping.TransformLabels));
+            }
+        }
+
+        var transforms = dataSpaces.CreateSubStorage(TransformsName);
+        foreach (var (label, identifier) in identifiers)
+        {
+            CompoundStorageParityHelpers.WriteStream(transforms.CreateSubStorage(label).CreateStream(PrimaryName), BuildTransform(identifier));
+        }
+    }
+
+    /// <summary>Builds the data space map: a header, then one entry per mapped element.</summary>
+    /// <param name="mappings">The map entries.</param>
+    /// <returns>The bytes of the map.</returns>
+    private static byte[] BuildMap(DataSpaceMapping[] mappings)
+    {
+        using var buffer = new MemoryStream();
+        using (var writer = new BinaryWriter(buffer, Encoding.Unicode, leaveOpen: true))
+        {
+            writer.Write(HeaderLength);
+            writer.Write(mappings.Length);
+            foreach (var mapping in mappings)
+            {
+                var entry = BuildEntry(mapping);
+                writer.Write(sizeof(int) + entry.Length);
+                writer.Write(entry);
+            }
+        }
+
+        return buffer.ToArray();
+    }
+
+    /// <summary>Builds one map entry: the reference to the element, then the label of its data space.</summary>
+    /// <param name="mapping">The map entry.</param>
+    /// <returns>The entry bytes, without the entry length.</returns>
+    private static byte[] BuildEntry(DataSpaceMapping mapping)
+    {
+        using var buffer = new MemoryStream();
+        using (var writer = new BinaryWriter(buffer, Encoding.Unicode, leaveOpen: true))
+        {
+            writer.Write(mapping.StoragePath.Length + 1);
+            foreach (var storage in mapping.StoragePath)
+            {
+                writer.Write(StorageComponent);
+                writer.Write(PaddedString(storage));
+            }
+
+            writer.Write(StreamComponent);
+            writer.Write(PaddedString(mapping.Element));
+            writer.Write(PaddedString(mapping.Label));
+        }
+
+        return buffer.ToArray();
+    }
+
+    /// <summary>Builds a data space definition: the header, then the labels of its transforms.</summary>
+    /// <param name="transformLabels">The labels of the transforms.</param>
+    /// <returns>The bytes of the definition.</returns>
+    private static byte[] BuildDefinition(string[] transformLabels)
+    {
+        using var buffer = new MemoryStream();
+        using (var writer = new BinaryWriter(buffer, Encoding.Unicode, leaveOpen: true))
+        {
+            writer.Write(HeaderLength);
+            writer.Write(transformLabels.Length);
+            foreach (var label in transformLabels)
+            {
+                writer.Write(PaddedString(label));
+            }
+        }
+
+        return buffer.ToArray();
+    }
+
+    /// <summary>Builds the primary stream of a transform, which holds its identifier.</summary>
+    /// <param name="identifier">The transform identifier.</param>
+    /// <returns>The bytes of the primary stream.</returns>
+    private static byte[] BuildTransform(string identifier)
+    {
+        var primary = PaddedString(identifier);
+        using var buffer = new MemoryStream();
+        using (var writer = new BinaryWriter(buffer, Encoding.Unicode, leaveOpen: true))
+        {
+            writer.Write(HeaderLength + primary.Length);
+            writer.Write(StreamComponent);
+            writer.Write(primary);
+        }
+
+        return buffer.ToArray();
+    }
+
+    /// <summary>Encodes a string as a byte length followed by its UTF-16 code units, padded to a 32-bit boundary.</summary>
+    /// <param name="text">The text.</param>
+    /// <returns>The encoded bytes.</returns>
+    private static byte[] PaddedString(string text)
+    {
+        var bytes = Encoding.Unicode.GetBytes(text);
+        var encoded = new byte[sizeof(int) + bytes.Length + ((DwordSize - (bytes.Length % DwordSize)) % DwordSize)];
+        BinaryPrimitives.WriteInt32LittleEndian(encoded, bytes.Length);
+        bytes.CopyTo(encoded, sizeof(int));
+        return encoded;
+    }
+
+    /// <summary>Encodes text as UTF-8 bytes.</summary>
+    /// <param name="text">The text.</param>
+    /// <returns>The bytes.</returns>
+    private static byte[] Utf8(string text) => Encoding.UTF8.GetBytes(text);
+
+    /// <summary>One entry of the data space map: the element it names, and the data space of that element.</summary>
+    /// <param name="StoragePath">The storages that hold the element, from the root.</param>
+    /// <param name="Element">The name of the element, which is a stream.</param>
+    /// <param name="Label">The label of the data space.</param>
+    /// <param name="TransformLabels">The labels of the transforms in the data space, in order.</param>
+    private sealed record DataSpaceMapping(string[] StoragePath, string Element, string Label, string[] TransformLabels);
+}

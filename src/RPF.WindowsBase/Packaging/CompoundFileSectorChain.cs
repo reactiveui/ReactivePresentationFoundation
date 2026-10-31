@@ -12,8 +12,8 @@ namespace System.IO.Packaging;
 /// </summary>
 internal sealed class CompoundFileSectorChain
 {
-    /// <summary>The container stream, used for chains of regular sectors.</summary>
-    private readonly Stream? _file;
+    /// <summary>The tables whose container stream holds the sectors, used for chains of regular sectors.</summary>
+    private readonly CompoundFileTables? _owner;
 
     /// <summary>The chain that reads the mini stream container, used for chains of mini sectors.</summary>
     private readonly CompoundFileSectorChain? _miniContainer;
@@ -40,16 +40,16 @@ internal sealed class CompoundFileSectorChain
     private int _cachedSector;
 
     /// <summary>Initializes a new instance of the <see cref="CompoundFileSectorChain"/> class.</summary>
-    /// <param name="file">The container stream, or <see langword="null"/> for a mini chain.</param>
+    /// <param name="owner">The tables whose container stream holds the sectors, or <see langword="null"/> for a mini chain.</param>
     /// <param name="miniContainer">The mini stream container chain, or <see langword="null"/> for a file chain.</param>
     /// <param name="table">The allocation table.</param>
     /// <param name="startSector">The first sector of the chain.</param>
     /// <param name="length">The logical length of the chain in bytes.</param>
     /// <param name="shift">The base two logarithm of the sector size.</param>
     /// <param name="fileSectors">Whether the sectors are regular file sectors.</param>
-    private CompoundFileSectorChain(Stream? file, CompoundFileSectorChain? miniContainer, int[] table, int startSector, long length, int shift, bool fileSectors)
+    private CompoundFileSectorChain(CompoundFileTables? owner, CompoundFileSectorChain? miniContainer, int[] table, int startSector, long length, int shift, bool fileSectors)
     {
-        _file = file;
+        _owner = owner;
         _miniContainer = miniContainer;
         _table = table;
         _startSector = startSector;
@@ -63,14 +63,14 @@ internal sealed class CompoundFileSectorChain
     internal long Length => _length;
 
     /// <summary>Creates a chain of regular sectors that are read from the container file.</summary>
-    /// <param name="file">The container stream.</param>
+    /// <param name="owner">The tables whose container stream holds the sectors.</param>
     /// <param name="table">The FAT.</param>
     /// <param name="startSector">The first sector of the chain.</param>
     /// <param name="length">The logical length of the chain in bytes.</param>
     /// <param name="shift">The base two logarithm of the sector size.</param>
     /// <returns>The chain.</returns>
-    internal static CompoundFileSectorChain ForFile(Stream file, int[] table, int startSector, long length, int shift)
-        => new(file, null, table, startSector, length, shift, fileSectors: true);
+    internal static CompoundFileSectorChain ForFile(CompoundFileTables owner, int[] table, int startSector, long length, int shift)
+        => new(owner, null, table, startSector, length, shift, fileSectors: true);
 
     /// <summary>Creates a chain of mini sectors whose bytes are stored in the mini stream container.</summary>
     /// <param name="miniContainer">The chain that reads the mini stream container.</param>
@@ -155,7 +155,7 @@ internal sealed class CompoundFileSectorChain
         int read;
         if (_fileSectors)
         {
-            var file = _file!;
+            var file = _owner!.File;
             file.Position = offset;
             read = file.ReadAtLeast(destination, destination.Length, throwOnEndOfStream: false);
         }

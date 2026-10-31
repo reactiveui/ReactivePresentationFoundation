@@ -66,7 +66,7 @@ internal sealed class CompoundFileNameComparer : IComparer<string>, IEqualityCom
 
     /// <summary>Determines whether a name can be used for a new element.</summary>
     /// <param name="name">The candidate name, or <see langword="null"/>.</param>
-    /// <returns><see langword="true"/> when the name has one to 31 characters and none of the forbidden characters.</returns>
+    /// <returns><see langword="true"/> when the name has one to <see cref="CompoundFileConstants.MaxNameCharacters"/> characters and none of the forbidden characters.</returns>
     internal static bool IsValidElementName(string? name)
     {
         if (string.IsNullOrEmpty(name) || name.Length > CompoundFileConstants.MaxNameCharacters)

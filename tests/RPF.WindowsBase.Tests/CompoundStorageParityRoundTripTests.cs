@@ -5,12 +5,34 @@
 using System.Buffers.Binary;
 using System.Globalization;
 using System.IO.Packaging;
+using TUnit.Assertions.Enums;
 
 namespace RPF.WindowsBase.Tests;
 
 /// <summary>Round-trips storages and streams through serialized compound file containers.</summary>
 public sealed class CompoundStorageParityRoundTripTests
 {
+    /// <summary>The ordering that byte sequences are compared with, so that a misplaced byte fails the assertion.</summary>
+    private const CollectionOrdering Ordered = CollectionOrdering.Matching;
+
+    /// <summary>The sector size of the container files that the file tests create.</summary>
+    private const int SectorSize512 = CompoundFileConstants.SectorSize512;
+
+    /// <summary>The file name of the container that the file tests create.</summary>
+    private const string ContainerFileName = "container.cfb";
+
+    /// <summary>The name of the stream that the file tests keep unchanged.</summary>
+    private const string KeptName = "kept";
+
+    /// <summary>The name of the stream that the file tests add.</summary>
+    private const string AddedName = "added";
+
+    /// <summary>The length of the stream that the failed replacement test keeps, which spans several chunks.</summary>
+    private const int KeptLength = 5000;
+
+    /// <summary>The seed of the stream that the failed replacement test keeps.</summary>
+    private const int KeptSeed = 5;
+
     /// <summary>The number of children created to exercise the sibling tree.</summary>
     private const int ManyChildCount = 150;
 
@@ -62,7 +84,7 @@ public sealed class CompoundStorageParityRoundTripTests
     /// <summary>The stream sizes that cover the mini stream boundaries.</summary>
     private static readonly int[] MiniSizes = [1, 63, 64, 65, 500, 4095];
 
-    /// <summary>The names of the streams used by the enumeration test, in the order the directory returns them.</summary>
+    /// <summary>The names of the streams used by the enumeration test, in the name order that RPF returns them.</summary>
     private static readonly string[] ExpectedOrder = ["A", "b", "longer"];
 
     /// <summary>An empty container reopens with no children.</summary>
@@ -97,11 +119,11 @@ public sealed class CompoundStorageParityRoundTripTests
         foreach (var size in MiniSizes)
         {
             var actual = CompoundStorageParityHelpers.ReadStream(reopened.Root.GetStreamInfo(NameFor(size)));
-            await Assert.That(actual.SequenceEqual(CompoundStorageParityHelpers.Pattern(size, size))).IsTrue();
+            await Assert.That(actual).IsEquivalentTo(CompoundStorageParityHelpers.Pattern(size, size), Ordered);
         }
 
         var large = CompoundStorageParityHelpers.ReadStream(reopened.Root.GetStreamInfo(LargeName));
-        await Assert.That(large.SequenceEqual(CompoundStorageParityHelpers.Pattern(LargeStreamLength, LargeSeed))).IsTrue();
+        await Assert.That(large).IsEquivalentTo(CompoundStorageParityHelpers.Pattern(LargeStreamLength, LargeSeed), Ordered);
         reopened.Close();
     }
 
@@ -120,7 +142,7 @@ public sealed class CompoundStorageParityRoundTripTests
         var outer = reopened.Root.GetSubStorageInfo(OuterName);
         await Assert.That(outer.SubStorageExists(InnerName.ToUpperInvariant())).IsTrue();
         var leaf = outer.GetSubStorageInfo(InnerName).GetStreamInfo(LeafName);
-        await Assert.That(CompoundStorageParityHelpers.ReadStream(leaf).SequenceEqual(Utf8(Greeting))).IsTrue();
+        await Assert.That(CompoundStorageParityHelpers.ReadStream(leaf)).IsEquivalentTo(Utf8(Greeting), Ordered);
         reopened.Close();
     }
 
@@ -138,7 +160,7 @@ public sealed class CompoundStorageParityRoundTripTests
         container.Close();
     }
 
-    /// <summary>Enumeration returns visible children in directory order and hides reserved names.</summary>
+    /// <summary>Enumeration returns visible children in name order and hides reserved names.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
     public async Task EnumerationIsOrderedAndHidesReservedNames()
@@ -205,8 +227,13 @@ public sealed class CompoundStorageParityRoundTripTests
         container.Close();
         var reopened = CompoundStorageParityHelpers.OpenContainer(stream);
         var actual = CompoundStorageParityHelpers.ReadStream(reopened.Root.GetStreamInfo(EditName));
-        await Assert.That(actual.Length).IsEqualTo(LargeStreamLength / ShrinkDivisor);
-        await Assert.That(actual.AsSpan(0, Patch.Length).SequenceEqual(Utf8(Patch))).IsTrue();
+        var original = CompoundStorageParityHelpers.Pattern(LargeStreamLength, EditSeed);
+        var shrunkLength = LargeStreamLength / ShrinkDivisor;
+        await Assert.That(actual.Length).IsEqualTo(shrunkLength);
+        await Assert.That(actual[..Patch.Length]).IsEquivalentTo(Utf8(Patch), Ordered);
+
+        // The bytes after the patched region keep their original values, which shows that the patch did not shift the stream.
+        await Assert.That(actual[Patch.Length..]).IsEquivalentTo(original[Patch.Length..shrunkLength], Ordered);
         reopened.Close();
     }
 
@@ -244,14 +271,161 @@ public sealed class CompoundStorageParityRoundTripTests
             var header = await File.ReadAllBytesAsync(path);
             await Assert.That(BinaryPrimitives.ReadUInt16LittleEndian(header.AsSpan(MajorVersionOffset))).IsEqualTo(MajorVersion4);
             var reopened = CompoundFileContainerFactory.Open(path, FileMode.Open, FileAccess.Read, FileShare.Read, CompoundFileConstants.SectorSize4096);
-            var actual = CompoundStorageParityHelpers.ReadStream(reopened.Root.GetStreamInfo("data"));
-            await Assert.That(actual.SequenceEqual(CompoundStorageParityHelpers.Pattern(LargeStreamLength, FileSeed))).IsTrue();
-            reopened.Close();
+            try
+            {
+                var actual = CompoundStorageParityHelpers.ReadStream(reopened.Root.GetStreamInfo("data"));
+                await Assert.That(actual).IsEquivalentTo(CompoundStorageParityHelpers.Pattern(LargeStreamLength, FileSeed), Ordered);
+            }
+            finally
+            {
+                reopened.Close();
+            }
         }
         finally
         {
             File.Delete(path);
         }
+    }
+
+    /// <summary>A flush or close with no pending changes does not rewrite the container, and a change does.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task FlushWithoutChangesDoesNotRewriteTheContainer()
+    {
+        await using var stream = new CountingStream();
+        var container = CompoundStorageParityHelpers.CreateContainer(stream);
+        _ = container.Root.CreateStream(KeptName);
+        container.Close();
+
+        var unchanged = CompoundStorageParityHelpers.OpenContainer(stream);
+        var writesBefore = stream.WriteCalls;
+        unchanged.Flush();
+        unchanged.Close();
+        await Assert.That(stream.WriteCalls).IsEqualTo(writesBefore);
+
+        var changed = CompoundStorageParityHelpers.OpenContainer(stream);
+        _ = changed.Root.CreateStream(AddedName);
+        changed.Close();
+        await Assert.That(stream.WriteCalls).IsGreaterThan(writesBefore);
+    }
+
+    /// <summary>A committed container file is replaced without leaving a temporary file beside it.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task CommitLeavesOnlyTheContainerFileBehind()
+    {
+        var directory = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName());
+        _ = Directory.CreateDirectory(directory);
+        var path = Path.Combine(directory, ContainerFileName);
+        try
+        {
+            var container = CompoundFileContainerFactory.Open(path, FileMode.Create, FileAccess.ReadWrite, FileShare.None, SectorSize512);
+            _ = container.Root.CreateStream(KeptName);
+            container.Flush();
+            _ = container.Root.CreateStream(AddedName);
+            container.Close();
+
+            await AssertOnlyContainerFile(directory);
+            var reopened = CompoundFileContainerFactory.Open(path, FileMode.Open, FileAccess.Read, FileShare.Read, SectorSize512);
+            try
+            {
+                await Assert.That(reopened.Root.StreamExists(KeptName)).IsTrue();
+                await Assert.That(reopened.Root.StreamExists(AddedName)).IsTrue();
+            }
+            finally
+            {
+                reopened.Close();
+            }
+        }
+        finally
+        {
+            Directory.Delete(directory, recursive: true);
+        }
+    }
+
+    /// <summary>
+    /// When the rename that replaces the container file fails, the file keeps its committed bytes and the open container keeps its pending
+    /// changes for a later flush. Only Windows refuses to rename over a file that another handle holds without delete sharing, so the test
+    /// runs on Windows only.
+    /// </summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task FailedReplacementKeepsTheCommittedFileAndThePendingChanges()
+    {
+        if (!OperatingSystem.IsWindows())
+        {
+            return;
+        }
+
+        var directory = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName());
+        _ = Directory.CreateDirectory(directory);
+        var path = Path.Combine(directory, ContainerFileName);
+        var container = CompoundFileContainerFactory.Open(path, FileMode.Create, FileAccess.ReadWrite, FileShare.ReadWrite, SectorSize512);
+        try
+        {
+            CompoundStorageParityHelpers.WriteStream(container.Root.CreateStream(KeptName), CompoundStorageParityHelpers.Pattern(KeptLength, KeptSeed));
+            container.Flush();
+            var committed = await ReadSharedAsync(path);
+
+            await using (var observer = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite))
+            {
+                _ = container.Root.CreateStream(AddedName);
+                Exception? caught = null;
+                try
+                {
+                    container.Flush();
+                }
+                catch (Exception exception)
+                {
+                    caught = exception;
+                }
+
+                // Windows reports a rename over a file that another handle holds as access denied.
+                await Assert.That(caught?.GetType()).IsEqualTo(typeof(UnauthorizedAccessException));
+            }
+
+            await Assert.That(await ReadSharedAsync(path)).IsEquivalentTo(committed, Ordered);
+            await AssertOnlyContainerFile(directory);
+            await Assert.That(container.Root.StreamExists(AddedName)).IsTrue();
+
+            container.Close();
+            var reopened = CompoundFileContainerFactory.Open(path, FileMode.Open, FileAccess.Read, FileShare.Read, SectorSize512);
+            try
+            {
+                await Assert.That(reopened.Root.StreamExists(AddedName)).IsTrue();
+                await Assert.That(CompoundStorageParityHelpers.ReadStream(reopened.Root.GetStreamInfo(KeptName))).IsEquivalentTo(CompoundStorageParityHelpers.Pattern(KeptLength, KeptSeed), Ordered);
+            }
+            finally
+            {
+                reopened.Close();
+            }
+        }
+        finally
+        {
+            container.Close();
+            Directory.Delete(directory, recursive: true);
+        }
+    }
+
+    /// <summary>Reads a container file that an open container also holds, sharing writes as the container does.</summary>
+    /// <param name="path">The file to read.</param>
+    /// <returns>The file bytes.</returns>
+    private static async Task<byte[]> ReadSharedAsync(string path)
+    {
+        await using var file = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
+        await using var copy = new MemoryStream();
+        await file.CopyToAsync(copy);
+        return copy.ToArray();
+    }
+
+    /// <summary>Asserts that a directory holds exactly the container file, which means no temporary file was left beside it.</summary>
+    /// <param name="directory">The directory to check.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    private static async Task AssertOnlyContainerFile(string directory)
+    {
+        var files = Directory.GetFiles(directory);
+        await Assert.That(files.Length).IsEqualTo(1);
+        await Assert.That(Path.GetFileName(files[0])).IsEqualTo(ContainerFileName);
     }
 
     /// <summary>Builds the name of a stream for a size.</summary>
@@ -263,4 +437,25 @@ public sealed class CompoundStorageParityRoundTripTests
     /// <param name="text">The text.</param>
     /// <returns>The bytes.</returns>
     private static byte[] Utf8(string text) => System.Text.Encoding.UTF8.GetBytes(text);
+
+    /// <summary>A memory stream that counts the write calls that reach it, which shows whether a commit rewrote the container.</summary>
+    private sealed class CountingStream : MemoryStream
+    {
+        /// <summary>Gets the number of write calls.</summary>
+        internal int WriteCalls { get; private set; }
+
+        /// <inheritdoc />
+        public override void Write(byte[] buffer, int offset, int count)
+        {
+            WriteCalls++;
+            base.Write(buffer, offset, count);
+        }
+
+        /// <inheritdoc />
+        public override void Write(ReadOnlySpan<byte> buffer)
+        {
+            WriteCalls++;
+            base.Write(buffer);
+        }
+    }
 }

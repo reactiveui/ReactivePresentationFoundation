@@ -67,13 +67,13 @@ internal static class CompoundFileContainerFactory
         var readOnly = ResolveStreamAccess(baseStream, mode);
         if (mode == FileMode.Create)
         {
-            return CreateEmpty(baseStream, ownsStream: false, CompoundFileConstants.Shift512);
+            return CreateEmpty(baseStream, ownsStream: false, CompoundFileConstants.Shift512, path: null, FileShare.None);
         }
 
         try
         {
             var root = CompoundFileReader.Load(baseStream, out var tables);
-            return new(baseStream, ownsStream: false, readOnly, root, tables);
+            return new(tables, ownsStream: false, readOnly, root, path: null, FileShare.None);
         }
         catch (IOException exception)
         {
@@ -191,10 +191,11 @@ internal static class CompoundFileContainerFactory
     /// <returns>The container.</returns>
     private static CompoundFileContainer CreateFileContainer(string path, FileShare share, int shift)
     {
-        var stream = new FileStream(path, FileMode.Create, FileAccess.ReadWrite, share);
+        var fullPath = Path.GetFullPath(path);
+        var stream = new FileStream(fullPath, FileMode.Create, FileAccess.ReadWrite, share);
         try
         {
-            return CreateEmpty(stream, ownsStream: true, shift);
+            return CreateEmpty(stream, ownsStream: true, shift, fullPath, share);
         }
         catch
         {
@@ -210,11 +211,12 @@ internal static class CompoundFileContainerFactory
     /// <returns>The container.</returns>
     private static CompoundFileContainer OpenFileContainer(string path, bool readOnly, FileShare share)
     {
-        var stream = new FileStream(path, FileMode.Open, readOnly ? FileAccess.Read : FileAccess.ReadWrite, share);
+        var fullPath = Path.GetFullPath(path);
+        var stream = new FileStream(fullPath, FileMode.Open, readOnly ? FileAccess.Read : FileAccess.ReadWrite, share);
         try
         {
             var root = CompoundFileReader.Load(stream, out var tables);
-            return new(stream, ownsStream: true, readOnly, root, tables);
+            return new(tables, ownsStream: true, readOnly, root, fullPath, share);
         }
         catch (IOException exception)
         {
@@ -227,8 +229,10 @@ internal static class CompoundFileContainerFactory
     /// <param name="stream">The stream to write into, which is truncated to the container length.</param>
     /// <param name="ownsStream">Whether the container disposes the stream on close.</param>
     /// <param name="shift">The base two logarithm of the sector size.</param>
+    /// <param name="path">The full path of the container file, or <see langword="null"/> when a caller's stream holds the container.</param>
+    /// <param name="share">The sharing mode of the container file.</param>
     /// <returns>The container.</returns>
-    private static CompoundFileContainer CreateEmpty(Stream stream, bool ownsStream, int shift)
+    private static CompoundFileContainer CreateEmpty(Stream stream, bool ownsStream, int shift, string? path, FileShare share)
     {
         var root = CompoundFileNode.CreateStorage(CompoundFileConstants.RootEntryName);
         stream.Position = 0;
@@ -236,6 +240,6 @@ internal static class CompoundFileContainerFactory
         stream.SetLength(stream.Position);
         stream.Flush();
         var tables = new CompoundFileTables(stream, shift, layout.Fat, layout.MiniFat, layout.MiniStreamStart, layout.MiniStreamLength);
-        return new(stream, ownsStream, readOnly: false, root, tables);
+        return new(tables, ownsStream, readOnly: false, root, path, share);
     }
 }

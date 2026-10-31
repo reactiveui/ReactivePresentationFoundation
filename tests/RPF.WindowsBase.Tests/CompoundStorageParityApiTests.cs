@@ -66,6 +66,23 @@ public sealed class CompoundStorageParityApiTests
         "get_Name():System.String",
     ];
 
+    /// <summary>The names of the compression option values in WPF.</summary>
+    private static readonly string[] ExpectedCompressionNames = ["Normal", "Maximum", "Fast", "SuperFast", "NotCompressed"];
+
+    /// <summary>The names of the encryption option values in WPF.</summary>
+    private static readonly string[] ExpectedEncryptionNames = ["None", "RightsManagement"];
+
+    /// <summary>The public properties of WPF's StorageInfo, as name, type and public accessors.</summary>
+    private static readonly string[] ExpectedStorageProperties = ["Name:System.String:get"];
+
+    /// <summary>The public properties of WPF's StreamInfo, as name, type and public accessors.</summary>
+    private static readonly string[] ExpectedStreamProperties =
+    [
+        "CompressionOption:System.IO.Packaging.CompressionOption:get",
+        "EncryptionOption:System.IO.Packaging.EncryptionOption:get",
+        "Name:System.String:get",
+    ];
+
     /// <summary>StorageInfo is a public, non-sealed class that derives from object and exposes no constructors or statics.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
@@ -126,6 +143,10 @@ public sealed class CompoundStorageParityApiTests
     {
         var type = typeof(StorageInfo).Assembly.GetType(CompressionOptionName)!;
         await Assert.That(type.IsEnum).IsTrue();
+        await Assert.That(type.IsPublic).IsTrue();
+        await Assert.That(Enum.GetUnderlyingType(type)).IsEqualTo(typeof(int));
+        await Assert.That(Enum.GetNames(type).Length).IsEqualTo(ExpectedCompressionNames.Length);
+        await Assert.That(Enum.GetNames(type)).IsEquivalentTo(ExpectedCompressionNames);
         await Assert.That(Convert.ToInt32(Enum.Parse(type, "NotCompressed"), CultureInfo.InvariantCulture)).IsEqualTo(NotCompressedValue);
         await Assert.That(Convert.ToInt32(Enum.Parse(type, "Normal"), CultureInfo.InvariantCulture)).IsEqualTo(NormalValue);
         await Assert.That(Convert.ToInt32(Enum.Parse(type, "Maximum"), CultureInfo.InvariantCulture)).IsEqualTo(MaximumValue);
@@ -140,8 +161,53 @@ public sealed class CompoundStorageParityApiTests
     {
         var type = typeof(StorageInfo).Assembly.GetType(EncryptionOptionName)!;
         await Assert.That(type.IsEnum).IsTrue();
+        await Assert.That(type.IsPublic).IsTrue();
+        await Assert.That(Enum.GetUnderlyingType(type)).IsEqualTo(typeof(int));
+        await Assert.That(Enum.GetNames(type)).IsEquivalentTo(ExpectedEncryptionNames);
         await Assert.That(Convert.ToInt32(Enum.Parse(type, "None"), CultureInfo.InvariantCulture)).IsEqualTo(NoEncryptionValue);
         await Assert.That(Convert.ToInt32(Enum.Parse(type, "RightsManagement"), CultureInfo.InvariantCulture)).IsEqualTo(RightsManagementValue);
+    }
+
+    /// <summary>The public properties of StorageInfo and StreamInfo match the WPF reference, including their accessors.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task PublicPropertiesMatchTheWpfReference()
+    {
+        await Assert.That(PropertySignatures(typeof(StorageInfo))).IsEquivalentTo(ExpectedStorageProperties);
+        await Assert.That(PropertySignatures(typeof(StreamInfo))).IsEquivalentTo(ExpectedStreamProperties);
+    }
+
+    /// <summary>StorageInfo and StreamInfo expose no public fields, events or nested types, as in the WPF reference.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task PublicFieldsEventsAndNestedTypesMatchTheWpfReference()
+    {
+        const BindingFlags publicMembers = BindingFlags.Public | BindingFlags.Instance | BindingFlags.Static;
+        foreach (var type in new[] { typeof(StorageInfo), typeof(StreamInfo) })
+        {
+            await Assert.That(type.GetFields(publicMembers)).IsEmpty();
+            await Assert.That(type.GetEvents(publicMembers)).IsEmpty();
+            await Assert.That(type.GetNestedTypes(BindingFlags.Public)).IsEmpty();
+        }
+    }
+
+    /// <summary>Builds the sorted accessor signatures of the public properties of a type.</summary>
+    /// <param name="type">The type.</param>
+    /// <returns>The signatures, each of which names the property, its type and its public accessors.</returns>
+    private static string[] PropertySignatures(Type type)
+    {
+        var properties = type.GetProperties(BindingFlags.Public | BindingFlags.Instance | BindingFlags.Static | BindingFlags.DeclaredOnly);
+        var signatures = new string[properties.Length];
+        for (var i = 0; i < properties.Length; i++)
+        {
+            var property = properties[i];
+            var getter = property.GetMethod is { IsPublic: true } ? "get" : string.Empty;
+            var setter = property.SetMethod is { IsPublic: true } ? "set" : string.Empty;
+            signatures[i] = $"{property.Name}:{property.PropertyType.FullName}:{getter}{setter}";
+        }
+
+        Array.Sort(signatures, StringComparer.Ordinal);
+        return signatures;
     }
 
     /// <summary>Builds a sorted array of member signatures.</summary>

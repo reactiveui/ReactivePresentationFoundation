@@ -61,6 +61,31 @@ internal sealed class CompoundFileNode
     /// <returns>The node.</returns>
     internal static CompoundFileNode CreateStream(string name, CompoundFileStreamContent content) => new(name, isStorage: false, content);
 
+    /// <summary>Determines whether this node or any element below it holds stream content that has been modified.</summary>
+    /// <returns><see langword="true"/> when a modified stream is found.</returns>
+    internal bool HasModifiedContent()
+    {
+        if (Content is { IsModified: true })
+        {
+            return true;
+        }
+
+        if (Children is null)
+        {
+            return false;
+        }
+
+        foreach (var child in Children.Values)
+        {
+            if (child.HasModifiedContent())
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     /// <summary>Releases the content of this node and of every stream below it.</summary>
     internal void ReleaseContents()
     {

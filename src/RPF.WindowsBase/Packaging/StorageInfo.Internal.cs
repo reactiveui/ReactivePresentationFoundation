@@ -183,6 +183,7 @@ public partial class StorageInfo
         {
             _ = children.Remove(elementName);
             node.ReleaseContents();
+            _container.MarkStructureChanged();
         }
 
         RetireStorageCore(elementName);
@@ -249,6 +250,7 @@ public partial class StorageInfo
         created.CreationTime = now;
         created.ModificationTime = now;
         children.Add(name, created);
+        _container.MarkStructureChanged();
         return newSubStorage;
     }
 

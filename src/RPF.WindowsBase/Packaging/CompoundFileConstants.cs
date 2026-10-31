@@ -69,6 +69,9 @@ internal static class CompoundFileConstants
     /// <summary>The buffer size of the temporary and container file streams.</summary>
     internal const int FileBufferSize = 4096;
 
+    /// <summary>The largest length of a stream, which is the largest size the 32-bit directory size field of a version 3 container holds.</summary>
+    internal const long MaxStreamLength = uint.MaxValue;
+
     /// <summary>The size of the pooled chunks that hold modified stream content.</summary>
     internal const int BufferChunkSize = 4096;
 

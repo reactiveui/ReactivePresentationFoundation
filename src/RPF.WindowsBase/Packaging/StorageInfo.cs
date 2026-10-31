@@ -96,7 +96,7 @@ public partial class StorageInfo
         throw new IOException(CompoundFileMessages.StorageNotExist);
     }
 
-    /// <summary>Gets handles to every child storage, in directory order. Reserved names are not returned.</summary>
+    /// <summary>Gets handles to every child storage, sorted by name with shorter names first. Reserved names are not returned.</summary>
     /// <returns>The child storage handles.</returns>
     public StorageInfo[] GetSubStorages()
     {
@@ -161,7 +161,7 @@ public partial class StorageInfo
         throw new IOException(CompoundFileMessages.StreamNotExist);
     }
 
-    /// <summary>Gets handles to every stream in this storage, in directory order. Reserved names are not returned.</summary>
+    /// <summary>Gets handles to every stream in this storage, sorted by name with shorter names first. Reserved names are not returned.</summary>
     /// <returns>The stream handles.</returns>
     public StreamInfo[] GetStreams()
     {

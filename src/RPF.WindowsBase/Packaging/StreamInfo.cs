@@ -100,6 +100,7 @@ public partial class StreamInfo
             throw new ArgumentException(CompoundFileMessages.FileModeUnsupported);
         }
 
+        CheckDataSpaceSupported();
         if (mode == FileMode.Create)
         {
             CreateTimeReadOnlyCheck(_openFileAccess);

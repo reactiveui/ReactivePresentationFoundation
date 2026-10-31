@@ -118,6 +118,33 @@ public partial class StreamInfo
         created.CreationTime = now;
         created.ModificationTime = now;
         children[name] = created;
+        _parentStorage.Root.MarkStructureChanged();
+    }
+
+    /// <summary>
+    /// Throws when the element is covered by a data space whose transform RPF does not apply, so that its stored bytes are not the stream content.
+    /// The check also covers the stream creation that would replace such an element, because that would leave the data space map describing raw bytes.
+    /// </summary>
+    /// <exception cref="NotSupportedException">The element is transformed by a data space that RPF does not support.</exception>
+    private void CheckDataSpaceSupported()
+    {
+        if (!_parentStorage.Exists)
+        {
+            return;
+        }
+
+        if (!_parentStorage.FindNode().Children.TryGetValue(_core.Name, out var node) || node.IsStorage)
+        {
+            return;
+        }
+
+        var reason = CompoundFileDataSpaces.UnsupportedReason(_parentStorage.Root.RootNode, node);
+        if (reason is null)
+        {
+            return;
+        }
+
+        throw new NotSupportedException(reason);
     }
 
     /// <summary>Checks that an existing stream can be opened with the requested access.</summary>
@@ -139,12 +166,13 @@ public partial class StreamInfo
     }
 
     /// <summary>Builds the caller-visible stream over the element content.</summary>
+    /// <remarks>The stream is not wrapped, as in WPF, so an invalidated stream reports ObjectDisposedException when it is used.</remarks>
     /// <param name="access">The access of the stream object.</param>
     /// <returns>The stream.</returns>
-    private BufferedStream BuildStream(FileAccess access)
+    private CompoundFileStream BuildStream(FileAccess access)
     {
         var content = _parentStorage.FindNode().Children[_core.Name].Content;
-        return new(new CompoundFileStream(this, content, access));
+        return new(this, content, access);
     }
 
     /// <summary>Closes the stream most recently exposed through this handle, if any.</summary>

@@ -10,12 +10,13 @@ namespace System.IO.Packaging;
 
 /// <summary>
 /// Holds the content of a stream that has been modified since the container was opened or last committed.
-/// The content is kept in fixed-size chunks rented from <see cref="ArrayPool{T}.Shared"/>, so growing a stream never copies the whole content.
+/// The content is kept in fixed-size chunks rented from <see cref="ArrayPool{T}.Shared"/>. A chunk is only rented when a write reaches it,
+/// so a write far past the end leaves the gap unallocated, and the gap reads as zeros.
 /// </summary>
 internal sealed class CompoundFileStreamBuffer : IDisposable
 {
-    /// <summary>The rented chunks, each holding <see cref="CompoundFileConstants.BufferChunkSize"/> bytes.</summary>
-    private readonly List<byte[]> _chunks = [];
+    /// <summary>The rented chunks by chunk index. A chunk that is absent holds only zeros.</summary>
+    private readonly Dictionary<int, byte[]> _chunks = [];
 
     /// <summary>The logical length of the content in bytes.</summary>
     private long _length;
@@ -35,7 +36,7 @@ internal sealed class CompoundFileStreamBuffer : IDisposable
         }
 
         _disposed = true;
-        foreach (var chunk in _chunks)
+        foreach (var chunk in _chunks.Values)
         {
             ArrayPool<byte>.Shared.Return(chunk);
         }
@@ -63,22 +64,35 @@ internal sealed class CompoundFileStreamBuffer : IDisposable
             var chunkStart = (long)index * CompoundFileConstants.BufferChunkSize;
             var from = Math.Max(position, chunkStart);
             var count = (int)(Math.Min(end, chunkStart + CompoundFileConstants.BufferChunkSize) - from);
-            _chunks[index].AsSpan((int)(from - chunkStart), count).CopyTo(destination.Slice((int)(from - position), count));
+            var target = destination.Slice((int)(from - position), count);
+            if (_chunks.TryGetValue(index, out var chunk))
+            {
+                chunk.AsSpan((int)(from - chunkStart), count).CopyTo(target);
+            }
+            else
+            {
+                target.Clear();
+            }
         }
 
         return total;
     }
 
     /// <summary>Writes content bytes at a logical position, growing the content when the write extends past its end.</summary>
-    /// <param name="position">The position to write at.</param>
+    /// <param name="position">The position to write at, which is not negative.</param>
     /// <param name="source">The bytes to write.</param>
+    /// <exception cref="IOException">The write would make the content longer than <see cref="CompoundFileConstants.MaxStreamLength"/>.</exception>
     internal void Write(long position, ReadOnlySpan<byte> source)
     {
-        var end = position + source.Length;
-        EnsureChunks(end);
         if (source.IsEmpty)
         {
             return;
+        }
+
+        var end = position + source.Length;
+        if (end > CompoundFileConstants.MaxStreamLength)
+        {
+            throw new IOException(CompoundFileMessages.StreamTooLarge);
         }
 
         var last = CompoundFileHelpers.ChunkIndex(end - 1);
@@ -87,13 +101,13 @@ internal sealed class CompoundFileStreamBuffer : IDisposable
             var chunkStart = (long)index * CompoundFileConstants.BufferChunkSize;
             var from = Math.Max(position, chunkStart);
             var count = (int)(Math.Min(end, chunkStart + CompoundFileConstants.BufferChunkSize) - from);
-            source.Slice((int)(from - position), count).CopyTo(_chunks[index].AsSpan((int)(from - chunkStart), count));
+            source.Slice((int)(from - position), count).CopyTo(ChunkFor(index).AsSpan((int)(from - chunkStart), count));
         }
 
         _length = Math.Max(_length, end);
     }
 
-    /// <summary>Sets the logical length, zero-filling any growth and clearing any bytes removed by shrinking.</summary>
+    /// <summary>Sets the logical length. Growth reads zeros without allocating, and shrinking clears the bytes that are removed.</summary>
     /// <param name="newLength">The new length in bytes.</param>
     internal void SetLength(long newLength)
     {
@@ -101,28 +115,27 @@ internal sealed class CompoundFileStreamBuffer : IDisposable
         {
             ClearRange(newLength, _length);
         }
-        else
-        {
-            EnsureChunks(newLength);
-        }
 
         _length = newLength;
     }
 
-    /// <summary>Rents chunks until the buffer can hold the given number of bytes.</summary>
-    /// <param name="required">The required capacity in bytes.</param>
-    private void EnsureChunks(long required)
+    /// <summary>Returns the chunk with the given index, renting and zeroing it when it is not allocated yet.</summary>
+    /// <param name="index">The chunk index.</param>
+    /// <returns>The chunk.</returns>
+    private byte[] ChunkFor(int index)
     {
-        var needed = (required + CompoundFileConstants.BufferChunkSize - 1) / CompoundFileConstants.BufferChunkSize;
-        while (_chunks.Count < needed)
+        if (_chunks.TryGetValue(index, out var chunk))
         {
-            var chunk = ArrayPool<byte>.Shared.Rent(CompoundFileConstants.BufferChunkSize);
-            chunk.AsSpan(0, CompoundFileConstants.BufferChunkSize).Clear();
-            _chunks.Add(chunk);
+            return chunk;
         }
+
+        chunk = ArrayPool<byte>.Shared.Rent(CompoundFileConstants.BufferChunkSize);
+        chunk.AsSpan(0, CompoundFileConstants.BufferChunkSize).Clear();
+        _chunks.Add(index, chunk);
+        return chunk;
     }
 
-    /// <summary>Clears a logical byte range so that a later growth reads zeros.</summary>
+    /// <summary>Clears a logical byte range, returning the chunks that it covers entirely to the pool.</summary>
     /// <param name="start">The first byte to clear.</param>
     /// <param name="end">The byte after the last byte to clear.</param>
     private void ClearRange(long start, long end)
@@ -130,10 +143,22 @@ internal sealed class CompoundFileStreamBuffer : IDisposable
         var last = CompoundFileHelpers.ChunkIndex(end - 1);
         for (var index = CompoundFileHelpers.ChunkIndex(start); index <= last; index++)
         {
+            if (!_chunks.TryGetValue(index, out var chunk))
+            {
+                continue;
+            }
+
             var chunkStart = (long)index * CompoundFileConstants.BufferChunkSize;
             var from = Math.Max(start, chunkStart);
-            var count = (int)(Math.Min(end, chunkStart + CompoundFileConstants.BufferChunkSize) - from);
-            _chunks[index].AsSpan((int)(from - chunkStart), count).Clear();
+            var to = Math.Min(end, chunkStart + CompoundFileConstants.BufferChunkSize);
+            if (from == chunkStart && to == chunkStart + CompoundFileConstants.BufferChunkSize)
+            {
+                _ = _chunks.Remove(index);
+                ArrayPool<byte>.Shared.Return(chunk);
+                continue;
+            }
+
+            chunk.AsSpan((int)(from - chunkStart), (int)(to - from)).Clear();
         }
     }
 }
