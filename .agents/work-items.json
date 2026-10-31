@@ -935,6 +935,14 @@
         "nextActions": "Coordinator: run the Fedora (WSL) build and run of samples/RPF.MigrationSample on the portable runtime after a full dotnet run tools/Build.cs -- pack, and record the result in the README Verification section. Owner: run the full pack on Windows and then the Windows portable run with dotnet run --project samples/RPF.MigrationSample -c Release -p:RPFBackend=Portable. Owner: take a screenshot of the Windows window for a visual check, which the UI Automation check did not cover. User question (not decided here): whether samples/RPF.MigrationSample should join samples/RPF.Samples.slnx and tools/Build.cs, since samples/WpfSdkSwitch is already listed in the slnx.",
         "recordedUtc": "2026-10-31T08:13:52.6269074\u002B00:00",
         "owner": "claude-haiku-w5-1-rpfsdk-7c1e5a9d3b"
+      },
+      "wb-aot-trim-dependencyproperty-parity": {
+        "commit": "7ff8a3d044ae188489df46bddfd70c028c97a2f4",
+        "summary": "Annotated the Type parameters of the public Register, RegisterAttached, RegisterReadOnly and RegisterAttachedReadOnly overloads and the internal RegisterCore, PrepareRegistrationMetadata and AutoGenerateMetadata chain with DynamicallyAccessedMembers(PublicParameterlessConstructor). Activator.CreateInstance is kept, so default metadata matches WPF including explicit parameterless struct constructors. Added 17 TUnit default-metadata tests under tests/RPF.WindowsBase.Tests/AotDependencyPropertyRegistration. Trimmed ILC analysis of tests/RPF.Aot.Smoke (win-x64, net10.0) reports no IL2067 at DependencyProperty.cs; the baseline reported 557 and 569.",
+        "tests": "Windows net10.0: dotnet build tests/RPF.WindowsBase.Tests -f net10.0 -c Debug -warnaserror = 0 Warning(s), 0 Error(s); dotnet bin/Debug/net10.0/RPF.WindowsBase.Tests.dll --treenode-filter /*/*/AotDependencyPropertyRegistrationTests/* --maximum-parallel-tests 1 --progress off = total 17, failed 0, succeeded 17. Windows net11.0: 0 Warning(s), 0 Error(s); 17/17 passed. Fedora 45 (WSL worktree at 7ff8a3d04): net10.0 0 Warning(s), 0 Error(s), 17/17 passed; net11.0 0 Warning(s), 0 Error(s), 17/17 passed. Trim diagnostic (win-x64 net10.0, EnableTrimAnalyzer=false, EnableAotAnalyzer=false, EnableSingleFileAnalyzer=false, TreatWarningsAsErrors=false, IlcTreatWarningsAsErrors=false): baseline 2 IL2067 at DependencyProperty.cs(557) and (569); candidate 0 at DependencyProperty.cs; trim analysis lines 17 to 15. Native link did not complete (MSB3030, RPF.Aot.Smoke.xml missing), so no AOT binary was produced.",
+        "nextActions": "Owner decision needed: (1) confirm the public-surface trimming annotation on the ten public Register overloads (attribute only, no signature change) or choose another design; GetUninitializedObject needs PublicConstructors and NonPublicConstructors and skips explicit struct constructors, and Array.CreateInstance is RequiresDynamicCode, so neither is recommended. (2) The literal wording replace Activator.CreateInstance is not met; Activator is retained with the annotation. (3) Obtain a completed win-x64 trimmed PublishAot of tests/RPF.Aot.Smoke with normal analyzer settings, which needs the RPF.System.Xaml build-time IL errors resolved in their own queue items, and confirm no IL2067 at DependencyProperty.cs.",
+        "recordedUtc": "2026-10-31T13:20:38.5422111\u002B00:00",
+        "owner": "claude-haiku-w7-trimdp-6c1f8b4e2a"
       }
     },
     "operations": {
@@ -7216,6 +7224,13 @@
         "command": "complete",
         "baseCommit": "fc0a9fd23c07e89ef0eaa30209a596db4c835e41",
         "validUntilUtc": "2026-10-31T14:37:33.2477233\u002B00:00"
+      },
+      "83f196e7f44f498fbfca93bf42fbd773": {
+        "id": "wb-aot-trim-dependencyproperty-parity",
+        "owner": "claude-haiku-w7-trimdp-6c1f8b4e2a",
+        "command": "checkpoint",
+        "baseCommit": "e92dbe90d6747c80818ad6827008525768af48a0",
+        "validUntilUtc": "2026-10-31T14:37:21.8065011\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -11135,6 +11150,14 @@
           "src/RPF.WindowsBase/DependencyProperty.cs",
           "tests/RPF.WindowsBase.Tests/AotDependencyPropertyRegistration"
         ]
+      },
+      "lastCheckpoint": {
+        "commit": "7ff8a3d044ae188489df46bddfd70c028c97a2f4",
+        "summary": "Annotated the Type parameters of the public Register, RegisterAttached, RegisterReadOnly and RegisterAttachedReadOnly overloads and the internal RegisterCore, PrepareRegistrationMetadata and AutoGenerateMetadata chain with DynamicallyAccessedMembers(PublicParameterlessConstructor). Activator.CreateInstance is kept, so default metadata matches WPF including explicit parameterless struct constructors. Added 17 TUnit default-metadata tests under tests/RPF.WindowsBase.Tests/AotDependencyPropertyRegistration. Trimmed ILC analysis of tests/RPF.Aot.Smoke (win-x64, net10.0) reports no IL2067 at DependencyProperty.cs; the baseline reported 557 and 569.",
+        "tests": "Windows net10.0: dotnet build tests/RPF.WindowsBase.Tests -f net10.0 -c Debug -warnaserror = 0 Warning(s), 0 Error(s); dotnet bin/Debug/net10.0/RPF.WindowsBase.Tests.dll --treenode-filter /*/*/AotDependencyPropertyRegistrationTests/* --maximum-parallel-tests 1 --progress off = total 17, failed 0, succeeded 17. Windows net11.0: 0 Warning(s), 0 Error(s); 17/17 passed. Fedora 45 (WSL worktree at 7ff8a3d04): net10.0 0 Warning(s), 0 Error(s), 17/17 passed; net11.0 0 Warning(s), 0 Error(s), 17/17 passed. Trim diagnostic (win-x64 net10.0, EnableTrimAnalyzer=false, EnableAotAnalyzer=false, EnableSingleFileAnalyzer=false, TreatWarningsAsErrors=false, IlcTreatWarningsAsErrors=false): baseline 2 IL2067 at DependencyProperty.cs(557) and (569); candidate 0 at DependencyProperty.cs; trim analysis lines 17 to 15. Native link did not complete (MSB3030, RPF.Aot.Smoke.xml missing), so no AOT binary was produced.",
+        "nextActions": "Owner decision needed: (1) confirm the public-surface trimming annotation on the ten public Register overloads (attribute only, no signature change) or choose another design; GetUninitializedObject needs PublicConstructors and NonPublicConstructors and skips explicit struct constructors, and Array.CreateInstance is RequiresDynamicCode, so neither is recommended. (2) The literal wording replace Activator.CreateInstance is not met; Activator is retained with the annotation. (3) Obtain a completed win-x64 trimmed PublishAot of tests/RPF.Aot.Smoke with normal analyzer settings, which needs the RPF.System.Xaml build-time IL errors resolved in their own queue items, and confirm no IL2067 at DependencyProperty.cs.",
+        "recordedUtc": "2026-10-31T13:20:38.5422111\u002B00:00",
+        "owner": "claude-haiku-w7-trimdp-6c1f8b4e2a"
       }
     },
     {
