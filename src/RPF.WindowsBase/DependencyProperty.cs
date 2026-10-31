@@ -1,6 +1,8 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Diagnostics.CodeAnalysis;
+
 namespace System.Windows;
 
 /// <summary>Identifies a typed local value with a default and synchronous change callback.</summary>
@@ -96,7 +98,7 @@ public sealed partial class DependencyProperty
     /// <param name = "ownerType">The ownerType value.</param>
     /// <returns>The operation result.</returns>
 #nullable disable annotations
-    public static DependencyProperty Register(string name, Type propertyType, Type ownerType)
+    public static DependencyProperty Register(string name, [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicParameterlessConstructor)] Type propertyType, Type ownerType)
 #nullable restore annotations
         => Register(name, propertyType, ownerType, null);
 
@@ -107,7 +109,11 @@ public sealed partial class DependencyProperty
     /// <param name="typeMetadata">The typeMetadata value.</param>
     /// <returns>The operation result.</returns>
 #nullable disable annotations
-    public static DependencyProperty Register(string name, Type propertyType, Type ownerType, PropertyMetadata typeMetadata)
+    public static DependencyProperty Register(
+        string name,
+        [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicParameterlessConstructor)] Type propertyType,
+        Type ownerType,
+        PropertyMetadata typeMetadata)
 #nullable restore annotations
         => Register(name, propertyType, ownerType, typeMetadata, null);
 
@@ -119,7 +125,12 @@ public sealed partial class DependencyProperty
     /// <param name="validateValueCallback">The value validator.</param>
     /// <returns>The registered identity.</returns>
 #nullable disable annotations
-    public static DependencyProperty Register(string name, Type propertyType, Type ownerType, PropertyMetadata typeMetadata, ValidateValueCallback validateValueCallback)
+    public static DependencyProperty Register(
+        string name,
+        [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicParameterlessConstructor)] Type propertyType,
+        Type ownerType,
+        PropertyMetadata typeMetadata,
+        ValidateValueCallback validateValueCallback)
 #nullable restore annotations
         => RegisterCore(name, propertyType, ownerType, typeMetadata, validateValueCallback, false, false);
 
@@ -129,7 +140,7 @@ public sealed partial class DependencyProperty
     /// <param name = "ownerType">The ownerType value.</param>
     /// <returns>The operation result.</returns>
 #nullable disable annotations
-    public static DependencyProperty RegisterAttached(string name, Type propertyType, Type ownerType)
+    public static DependencyProperty RegisterAttached(string name, [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicParameterlessConstructor)] Type propertyType, Type ownerType)
 #nullable restore annotations
         => RegisterAttached(name, propertyType, ownerType, null);
 
@@ -140,7 +151,11 @@ public sealed partial class DependencyProperty
     /// <param name="defaultMetadata">The defaultMetadata value.</param>
     /// <returns>The operation result.</returns>
 #nullable disable annotations
-    public static DependencyProperty RegisterAttached(string name, Type propertyType, Type ownerType, PropertyMetadata defaultMetadata)
+    public static DependencyProperty RegisterAttached(
+        string name,
+        [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicParameterlessConstructor)] Type propertyType,
+        Type ownerType,
+        PropertyMetadata defaultMetadata)
 #nullable restore annotations
         => RegisterAttached(name, propertyType, ownerType, defaultMetadata, null);
 
@@ -152,7 +167,12 @@ public sealed partial class DependencyProperty
     /// <param name="validateValueCallback">The requested-value validator.</param>
     /// <returns>The registered property.</returns>
 #nullable disable annotations
-    public static DependencyProperty RegisterAttached(string name, Type propertyType, Type ownerType, PropertyMetadata defaultMetadata, ValidateValueCallback validateValueCallback)
+    public static DependencyProperty RegisterAttached(
+        string name,
+        [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicParameterlessConstructor)] Type propertyType,
+        Type ownerType,
+        PropertyMetadata defaultMetadata,
+        ValidateValueCallback validateValueCallback)
 #nullable restore annotations
         => RegisterCore(name, propertyType, ownerType, defaultMetadata, validateValueCallback, false, true);
 
@@ -163,7 +183,11 @@ public sealed partial class DependencyProperty
     /// <param name="typeMetadata">The default metadata.</param>
     /// <returns>The authorization key.</returns>
 #nullable disable annotations
-    public static DependencyPropertyKey RegisterReadOnly(string name, Type propertyType, Type ownerType, PropertyMetadata typeMetadata)
+    public static DependencyPropertyKey RegisterReadOnly(
+        string name,
+        [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicParameterlessConstructor)] Type propertyType,
+        Type ownerType,
+        PropertyMetadata typeMetadata)
 #nullable restore annotations
         => RegisterReadOnly(name, propertyType, ownerType, typeMetadata, null);
 
@@ -175,7 +199,12 @@ public sealed partial class DependencyProperty
     /// <param name="validateValueCallback">The requested-value validator.</param>
     /// <returns>The authorization key.</returns>
 #nullable disable annotations
-    public static DependencyPropertyKey RegisterReadOnly(string name, Type propertyType, Type ownerType, PropertyMetadata typeMetadata, ValidateValueCallback validateValueCallback)
+    public static DependencyPropertyKey RegisterReadOnly(
+        string name,
+        [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicParameterlessConstructor)] Type propertyType,
+        Type ownerType,
+        PropertyMetadata typeMetadata,
+        ValidateValueCallback validateValueCallback)
 #nullable restore annotations
         => RegisterCore(name, propertyType, ownerType, typeMetadata, validateValueCallback, true, false)._readOnlyKey!;
 
@@ -186,7 +215,11 @@ public sealed partial class DependencyProperty
     /// <param name="defaultMetadata">The default metadata.</param>
     /// <returns>The authorization key.</returns>
 #nullable disable annotations
-    public static DependencyPropertyKey RegisterAttachedReadOnly(string name, Type propertyType, Type ownerType, PropertyMetadata defaultMetadata)
+    public static DependencyPropertyKey RegisterAttachedReadOnly(
+        string name,
+        [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicParameterlessConstructor)] Type propertyType,
+        Type ownerType,
+        PropertyMetadata defaultMetadata)
 #nullable restore annotations
         => RegisterAttachedReadOnly(name, propertyType, ownerType, defaultMetadata, null);
 
@@ -198,7 +231,12 @@ public sealed partial class DependencyProperty
     /// <param name="validateValueCallback">The requested-value validator.</param>
     /// <returns>The authorization key.</returns>
 #nullable disable annotations
-    public static DependencyPropertyKey RegisterAttachedReadOnly(string name, Type propertyType, Type ownerType, PropertyMetadata defaultMetadata, ValidateValueCallback validateValueCallback)
+    public static DependencyPropertyKey RegisterAttachedReadOnly(
+        string name,
+        [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicParameterlessConstructor)] Type propertyType,
+        Type ownerType,
+        PropertyMetadata defaultMetadata,
+        ValidateValueCallback validateValueCallback)
 #nullable restore annotations
         => RegisterCore(name, propertyType, ownerType, defaultMetadata, validateValueCallback, true, true)._readOnlyKey!;
 
@@ -453,7 +491,7 @@ public sealed partial class DependencyProperty
     /// <returns>The fully applied property and its original optional authorization key.</returns>
     private static DependencyProperty RegisterCore(
         string name,
-        Type propertyType,
+        [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicParameterlessConstructor)] Type propertyType,
         Type ownerType,
         PropertyMetadata? typeMetadata,
         ValidateValueCallback? validateValueCallback,
@@ -534,7 +572,7 @@ public sealed partial class DependencyProperty
     /// <returns>The global default metadata, ready for application.</returns>
     private static PropertyMetadata PrepareRegistrationMetadata(
         string name,
-        Type propertyType,
+        [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicParameterlessConstructor)] Type propertyType,
         Type ownerType,
         PropertyMetadata? typeMetadata,
         ValidateValueCallback? validateValueCallback,
@@ -564,7 +602,11 @@ public sealed partial class DependencyProperty
     /// <param name="ownerType">The registering owner.</param>
     /// <param name="validateValueCallback">The validator invoked before common registration or owner override.</param>
     /// <returns>The metadata carrying an explicitly generated default.</returns>
-    private static PropertyMetadata AutoGenerateMetadata(string name, Type propertyType, Type ownerType, ValidateValueCallback? validateValueCallback)
+    private static PropertyMetadata AutoGenerateMetadata(
+        string name,
+        [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicParameterlessConstructor)] Type propertyType,
+        Type ownerType,
+        ValidateValueCallback? validateValueCallback)
     {
         var defaultValue = propertyType.IsValueType ? Activator.CreateInstance(propertyType) : null;
         if (validateValueCallback?.Invoke(defaultValue) == false)
