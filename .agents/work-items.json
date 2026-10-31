@@ -108,17 +108,6 @@
           "tests/RPF.WindowsBase.Tests/DispatcherLegacyInvokePriority"
         ],
         "tokenHash": "E7287D19BE86EEB7D5242DE75606B4CBDB62AF756F4E7EC25A5ED3CC8C5BFA29"
-      },
-      "wb-aot-trim-warnings-windowsbase": {
-        "owner": "claude-haiku-w8-trim-7b2e5c9f1a",
-        "expiresUtc": "2026-10-31T17:43:20.9822612\u002B00:00",
-        "scopes": [
-          "src/RPF.WindowsBase/ComponentModel",
-          "src/RPF.WindowsBase/ExpressionConverter.cs",
-          "src/RPF.WindowsBase/Expression.cs",
-          "tests/RPF.WindowsBase.Tests/AotTrimWarnings"
-        ],
-        "tokenHash": "21A91B161ADDEBAF075E7793738859CE852529270F8CDB66881E71F6A0F95FC4"
       }
     },
     "completed": {
@@ -485,6 +474,13 @@
         "tests": "Windows net10.0 and net11.0, dotnet \u003Cdll\u003E --treenode-filter /*/*/WindowsInteropGuardTests/*: 13 total, 11 passed, 2 skipped (Windows-only), 0 failed, 0 warnings, 0 errors per build. Fedora 45 WSL net10.0 and net11.0, same filter: 13 total, 13 passed, 0 skipped, 0 failed, 0 warnings, 0 errors per build. Cross-RID dotnet build -r osx-arm64 and -r osx-x64 succeeded on Windows and Fedora with 0 warnings and 0 errors. Real WindowsBase and PresentationCore scan (WpfAssembliesDeclareWindowsOnlyNativeImports) passes on both hosts. Tested commit c34dec992 on top of origin main 963f80e45.",
         "completedUtc": "2026-10-31T14:09:39.7895224\u002B00:00",
         "owner": "claude-haiku-w8-macos-9d4f1b6e2c"
+      },
+      "wb-aot-trim-warnings-windowsbase": {
+        "commit": "49a9836fe4f3a281dfca36a9f63cc12daaea266c",
+        "summary": "Removed the 15 WindowsBase trim warnings reported by the net10.0 win-x64 trimmed PublishAot analysis of tests/RPF.Aot.Smoke (10 IL2046, 2 IL2026, 1 IL2067, 1 IL2092, 1 IL2122); net11.0 analysis reports 0 WindowsBase warnings after the change. APCustomTypeDescriptor and DependencyObjectProvider overrides carry RequiresUnreferencedCode matching the framework members; DependencyObjectProvider.GetTypeDescriptor objectType carries the framework DynamicallyAccessedMembers set; Expression declares typeof(ExpressionConverter) as native WPF does. No suppressions, no public API change. Implementation tree identical to 21b43e5cc, rebased onto origin main 4cc045b1d.",
+        "tests": "Windows: dotnet build tests/RPF.WindowsBase.Tests net10.0 and net11.0: 0 Warning(s) 0 Error(s) each. Focused runs (dotnet bin/Debug/\u003Ctfm\u003E/RPF.WindowsBase.Tests.dll --treenode-filter /*/*/\u003Cclass\u003E/* --maximum-parallel-tests 1 --progress off): DescriptorProviderTrimTests 7/7 passed and ExpressionTypeConverterTests 4/4 passed and ExtendedDescriptorTests 7/7 passed, for net10.0 and net11.0. Fedora 45 WSL, same commit: build 0 Warning(s) 0 Error(s) each TFM; the same three classes 7/7, 4/4, 7/7 each TFM. Trim analysis (win-x64 PublishAot of tests/RPF.Aot.Smoke with EnableTrimAnalyzer, EnableAotAnalyzer, EnableSingleFileAnalyzer false and IlcTreatWarningsAsErrors, ILLinkTreatWarningsAsErrors false): net10.0 WindowsBase trim warnings 15 before, 0 after; net11.0 0 after (before not measured separately). net10.0 native link produced RPF.Aot.Smoke.exe, which ran total 11, passed 11. Link then stops at MSB3030 for RPF.Aot.Smoke.xml (outside scope).",
+        "completedUtc": "2026-10-31T14:14:16.4216598\u002B00:00",
+        "owner": "claude-haiku-w8-trim-7b2e5c9f1a"
       }
     },
     "checkpoints": {
@@ -7301,6 +7297,13 @@
         "command": "complete",
         "baseCommit": "c34dec9929222c913ebe82eb388d57b44e4a44a1",
         "validUntilUtc": "2026-10-31T17:43:02.8821166\u002B00:00"
+      },
+      "05abe1f0a1cd4faa9d55d11e96fa21f0": {
+        "id": "wb-aot-trim-warnings-windowsbase",
+        "owner": "claude-haiku-w8-trim-7b2e5c9f1a",
+        "command": "complete",
+        "baseCommit": "49a9836fe4f3a281dfca36a9f63cc12daaea266c",
+        "validUntilUtc": "2026-10-31T17:43:20.9822612\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -11123,7 +11126,7 @@
     {
       "id": "wb-aot-trim-warnings-windowsbase",
       "priority": 1,
-      "status": "in-progress",
+      "status": "complete",
       "title": "Remove trim and AOT warnings from RPF WindowsBase",
       "source": "wb-nativeaot-smoke-parity publish logs report IL2026, IL2046, IL2067, IL2092 and IL2122 from RPF.WindowsBase: reflection in DependencyPropertyDescriptor (Type.GetType, GetMember, GetProperty, GetMethod), the TypeConverter attribute string on Expression, and DependencyObjectProvider.GetTypeDescriptor.",
       "dependsOn": [],
@@ -11138,15 +11141,13 @@
         "Add TUnit tests for the behaviour that the replaced reflection provided, and record warning counts before and after in the checkpoint. Run the scoped tests on Windows and Fedora (WSL) for net10.0 and net11.0."
       ],
       "nextActions": "Claim before editing; reproduce the warnings with a trimmed PublishAot of tests/RPF.Aot.Smoke first, then remove them in the listed scopes.",
-      "claim": {
-        "owner": "claude-haiku-w8-trim-7b2e5c9f1a",
-        "expiresUtc": "2026-10-31T17:43:20.9822612\u002B00:00",
-        "scopes": [
-          "src/RPF.WindowsBase/ComponentModel",
-          "src/RPF.WindowsBase/ExpressionConverter.cs",
-          "src/RPF.WindowsBase/Expression.cs",
-          "tests/RPF.WindowsBase.Tests/AotTrimWarnings"
-        ]
+      "claim": null,
+      "completion": {
+        "commit": "49a9836fe4f3a281dfca36a9f63cc12daaea266c",
+        "summary": "Removed the 15 WindowsBase trim warnings reported by the net10.0 win-x64 trimmed PublishAot analysis of tests/RPF.Aot.Smoke (10 IL2046, 2 IL2026, 1 IL2067, 1 IL2092, 1 IL2122); net11.0 analysis reports 0 WindowsBase warnings after the change. APCustomTypeDescriptor and DependencyObjectProvider overrides carry RequiresUnreferencedCode matching the framework members; DependencyObjectProvider.GetTypeDescriptor objectType carries the framework DynamicallyAccessedMembers set; Expression declares typeof(ExpressionConverter) as native WPF does. No suppressions, no public API change. Implementation tree identical to 21b43e5cc, rebased onto origin main 4cc045b1d.",
+        "tests": "Windows: dotnet build tests/RPF.WindowsBase.Tests net10.0 and net11.0: 0 Warning(s) 0 Error(s) each. Focused runs (dotnet bin/Debug/\u003Ctfm\u003E/RPF.WindowsBase.Tests.dll --treenode-filter /*/*/\u003Cclass\u003E/* --maximum-parallel-tests 1 --progress off): DescriptorProviderTrimTests 7/7 passed and ExpressionTypeConverterTests 4/4 passed and ExtendedDescriptorTests 7/7 passed, for net10.0 and net11.0. Fedora 45 WSL, same commit: build 0 Warning(s) 0 Error(s) each TFM; the same three classes 7/7, 4/4, 7/7 each TFM. Trim analysis (win-x64 PublishAot of tests/RPF.Aot.Smoke with EnableTrimAnalyzer, EnableAotAnalyzer, EnableSingleFileAnalyzer false and IlcTreatWarningsAsErrors, ILLinkTreatWarningsAsErrors false): net10.0 WindowsBase trim warnings 15 before, 0 after; net11.0 0 after (before not measured separately). net10.0 native link produced RPF.Aot.Smoke.exe, which ran total 11, passed 11. Link then stops at MSB3030 for RPF.Aot.Smoke.xml (outside scope).",
+        "completedUtc": "2026-10-31T14:14:16.4216598\u002B00:00",
+        "owner": "claude-haiku-w8-trim-7b2e5c9f1a"
       }
     },
     {
