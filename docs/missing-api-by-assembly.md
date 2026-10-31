@@ -3,7 +3,7 @@
 | Assembly | Missing types | Missing members |
 |---|---:|---:|
 | PresentationFramework | 287 | 4805 |
-| PresentationCore | 189 | 3160 |
+| PresentationCore | 187 | 3155 |
 | WindowsBase | 6 | 71 |
 | System.Xaml | 0 | 4 |
 
@@ -349,7 +349,7 @@ Missing types: 287. Missing members (including on missing types): 4805.
 
 ## PresentationCore.dll
 
-Missing types: 189. Missing members (including on missing types): 3160.
+Missing types: 187. Missing members (including on missing types): 3155.
 
 ### System.IO.Packaging
 - `System.IO.Packaging.PackageStore` (class) - 3 members
@@ -358,12 +358,10 @@ Missing types: 189. Missing members (including on missing types): 3160.
 - `System.IO.Packaging.PackWebResponse` (class) - 9 members
 
 ### System.Windows
-- `System.Windows.CoreCompatibilityPreferences` (class) - 2 members
 - `System.Windows.DataObjectExtensions` (class) - 4 members
 - `System.Windows.DragDrop` (class) - 37 members
 - `System.Windows.DragEventArgs` (class) - 6 members
 - `System.Windows.DragEventHandler` (delegate) - 4 members
-- `System.Windows.EventPrivateKey` (class) - 1 members
 - `System.Windows.EventRoute` (class) - 6 members
 - `System.Windows.ITypedDataObject` (interface) - 4 members
 - `System.Windows.PresentationSource` (class) - 15 members
