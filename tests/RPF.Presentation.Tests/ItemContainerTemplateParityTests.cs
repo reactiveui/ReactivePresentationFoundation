@@ -59,7 +59,7 @@ public sealed class ItemContainerTemplateParityTests
         template.Seal();
         var key = template.ItemContainerTemplateKey;
         var isSealed = template.IsSealed;
-        await Assert.That(() => template.DataType = typeof(TextBlock)).Throws<InvalidOperationException>();
+        await Assert.That(() => template.DataType = typeof(TextBlock)).ThrowsExactly<InvalidOperationException>();
         await Assert.That(isSealed).IsTrue();
         await Assert.That(key).IsEqualTo(new ItemContainerTemplateKey(typeof(Button)));
     }
