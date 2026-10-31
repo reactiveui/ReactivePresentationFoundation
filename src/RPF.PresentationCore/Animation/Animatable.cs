@@ -26,6 +26,12 @@ public abstract class Animatable : Freezable, IAnimatable
         }
     }
 
+    /// <summary>Returns whether the stored weak reference should be serialized. It never is.</summary>
+    /// <param name="target">The object being serialized.</param>
+    /// <returns><see langword="false"/> for every target.</returns>
+    [System.ComponentModel.EditorBrowsable(System.ComponentModel.EditorBrowsableState.Never)]
+    public static bool ShouldSerializeStoredWeakReference(DependencyObject target) => false;
+
     /// <summary>Replaces animations using a snapshot of the current effective value.</summary>
     /// <param name="dp">The animated property.</param>
     /// <param name="clock">The clock, or null to remove all animation state.</param>
