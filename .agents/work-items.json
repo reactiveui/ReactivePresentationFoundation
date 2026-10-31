@@ -732,12 +732,12 @@
         "owner": "codex-linux-xaml-member-7a927eb5f60c407aa92fb31bbe554333"
       },
       "dispatcher-legacy-begininvoke-parity": {
-        "commit": "901f014e0996a8df0ff1822d140e4c10d6a448aa",
-        "summary": "Match WPF existing legacy BeginInvoke overload dispatch and shutdown",
-        "tests": "Linux Release net10 build zero warnings/errors; focused tests 4 passed, full WindowsBase suite 1377 passed; Native Windows WPF and Native AOT not run.",
-        "nextActions": "Compare dispatcher hooks and handled exception behavior: WPF handled legacy exceptions complete the operation successfully while RPF currently faults before UnhandledException; coordinate DispatcherOperation and routing changes. Normalize raw NullableContext metadata across the Dispatcher partial type: effective overload nullability matches WPF but RPF emits an extra context attribute. Preserve typed fast paths and assess Native AOT DynamicInvoke fallback. Validate native Windows WPF and Native AOT. Task remains partial.",
-        "recordedUtc": "2026-10-29T14:14:03.9604447\u002B00:00",
-        "owner": "codex-linux-dispatcher-existing-20261029"
+        "commit": "e0d09fb43137fbaec29d926a371003499dfdb96f",
+        "summary": "Handled legacy BeginInvoke callback failures now complete successfully and route once through the UnhandledException filter and handled event. Unhandled and handler failures propagate once from the pump without a second route, following WPF LegacyBeginInvokeImpl and WrappedInvoke semantics.",
+        "tests": "Windows Release build of tests/RPF.WindowsBase.Tests: net10.0 Build succeeded, 0 Warning(s), 0 Error(s), exit 0; net11.0 0 Warning(s), 0 Error(s), exit 0. TUnit focused runs with --treenode-filter \u0027/*/*/\u003CClass\u003E/*\u0027 --maximum-parallel-tests 1 --progress off, same counts on net10.0 and net11.0: DispatcherLegacyBeginInvokeParityFailureTests 4 succeeded 0 failed; DispatcherLegacyBeginInvokeParityTests 5/0; DispatcherLegacyBeginInvokeParityExistingTests 4/0; DispatcherBaseResultTests 19/0; DispatcherOperationCallbackTests 9/0. Native Windows WPF probe (throwaway file-based app outside the repo, net10.0-windows UseWPF): handled callback gives status Completed, Task RanToCompletion, one route; unhandled gives status Executing, Task WaitingForActivation, same exception instance from Wait, one route. Fedora (WSL) verification is run by the coordinator.",
+        "nextActions": "1) User decision needed: WPF leaves an unhandled legacy operation Executing with a Task that never completes; RPF marks it Completed and faults the Task. Matching needs DispatcherOperation.Execute changes outside this item\u0027s scope. 2) Normalize NullableContext metadata on the Dispatcher partial overloads: RPF emits an extra context attribute although effective nullability matches WPF. 3) Assess the Native AOT DynamicInvoke fallback in InvokeLegacyDelegate for delegate shapes other than Action, DispatcherOperationCallback and SendOrPostCallback. 4) Native AOT publish and Fedora (WSL) verification, run by the coordinator. Task remains partial.",
+        "recordedUtc": "2026-10-31T08:02:57.0378852\u002B00:00",
+        "owner": "claude-haiku-w5-6-dispatch-7c1e5a9d3b"
       },
       "xaml-supplied-base-uri-tests": {
         "commit": "0c08b32188c3eb3e2234750a95399903eb10f8ef",
@@ -6990,6 +6990,13 @@
         "command": "claim",
         "baseCommit": "b90b69269c2c0a7a623b2f51d1752394ad74ac18",
         "validUntilUtc": "2026-10-31T09:01:59.0519714\u002B00:00"
+      },
+      "7995892c742a40cfbcc9f13a65aa203a": {
+        "id": "dispatcher-legacy-begininvoke-parity",
+        "owner": "claude-haiku-w5-6-dispatch-7c1e5a9d3b",
+        "command": "checkpoint",
+        "baseCommit": "e0d09fb43137fbaec29d926a371003499dfdb96f",
+        "validUntilUtc": "2026-10-31T08:55:56.3415418\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -7931,12 +7938,12 @@
         ]
       },
       "lastCheckpoint": {
-        "commit": "901f014e0996a8df0ff1822d140e4c10d6a448aa",
-        "summary": "Match WPF existing legacy BeginInvoke overload dispatch and shutdown",
-        "tests": "Linux Release net10 build zero warnings/errors; focused tests 4 passed, full WindowsBase suite 1377 passed; Native Windows WPF and Native AOT not run.",
-        "nextActions": "Compare dispatcher hooks and handled exception behavior: WPF handled legacy exceptions complete the operation successfully while RPF currently faults before UnhandledException; coordinate DispatcherOperation and routing changes. Normalize raw NullableContext metadata across the Dispatcher partial type: effective overload nullability matches WPF but RPF emits an extra context attribute. Preserve typed fast paths and assess Native AOT DynamicInvoke fallback. Validate native Windows WPF and Native AOT. Task remains partial.",
-        "recordedUtc": "2026-10-29T14:14:03.9604447\u002B00:00",
-        "owner": "codex-linux-dispatcher-existing-20261029"
+        "commit": "e0d09fb43137fbaec29d926a371003499dfdb96f",
+        "summary": "Handled legacy BeginInvoke callback failures now complete successfully and route once through the UnhandledException filter and handled event. Unhandled and handler failures propagate once from the pump without a second route, following WPF LegacyBeginInvokeImpl and WrappedInvoke semantics.",
+        "tests": "Windows Release build of tests/RPF.WindowsBase.Tests: net10.0 Build succeeded, 0 Warning(s), 0 Error(s), exit 0; net11.0 0 Warning(s), 0 Error(s), exit 0. TUnit focused runs with --treenode-filter \u0027/*/*/\u003CClass\u003E/*\u0027 --maximum-parallel-tests 1 --progress off, same counts on net10.0 and net11.0: DispatcherLegacyBeginInvokeParityFailureTests 4 succeeded 0 failed; DispatcherLegacyBeginInvokeParityTests 5/0; DispatcherLegacyBeginInvokeParityExistingTests 4/0; DispatcherBaseResultTests 19/0; DispatcherOperationCallbackTests 9/0. Native Windows WPF probe (throwaway file-based app outside the repo, net10.0-windows UseWPF): handled callback gives status Completed, Task RanToCompletion, one route; unhandled gives status Executing, Task WaitingForActivation, same exception instance from Wait, one route. Fedora (WSL) verification is run by the coordinator.",
+        "nextActions": "1) User decision needed: WPF leaves an unhandled legacy operation Executing with a Task that never completes; RPF marks it Completed and faults the Task. Matching needs DispatcherOperation.Execute changes outside this item\u0027s scope. 2) Normalize NullableContext metadata on the Dispatcher partial overloads: RPF emits an extra context attribute although effective nullability matches WPF. 3) Assess the Native AOT DynamicInvoke fallback in InvokeLegacyDelegate for delegate shapes other than Action, DispatcherOperationCallback and SendOrPostCallback. 4) Native AOT publish and Fedora (WSL) verification, run by the coordinator. Task remains partial.",
+        "recordedUtc": "2026-10-31T08:02:57.0378852\u002B00:00",
+        "owner": "claude-haiku-w5-6-dispatch-7c1e5a9d3b"
       }
     },
     {
