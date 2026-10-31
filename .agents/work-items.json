@@ -760,12 +760,12 @@
         "owner": "codex-linux-groupsort-20261029"
       },
       "animation-timeline-identity-base-parity": {
-        "commit": "0e69e8a37fc28cde92016bea5ad1d79809e57f8a",
-        "summary": "Implemented WPF shared additive and cumulative identifiers across 37 concrete animations and base virtual behavior.",
-        "tests": "Linux Release net10.0 PresentationFramework and Presentation.Tests builds succeeded with zero warnings/errors; 29/29 focused tests passed (10 base identity, 5 easing, 2 arithmetic, 8 key-frame and 4 path). Tested 403f86789 plus owned changes, published on non-overlapping parent c3e591a38. WPF source reviewed; native Windows runtime not run.",
-        "nextActions": "Implement and test WPF AnimationTimeline owner metadata PropertyChangedCallback and native rendering resource invalidation semantics; WPF calls Animatable.PropertyChanged to invalidate independent storage or queue a DUCE channel update, whereas RPF currently has no callback or matching native channel seam. Reassess full metadata and AOT parity.",
-        "recordedUtc": "2026-10-29T15:11:59.5233871\u002B00:00",
-        "owner": "codex-linux-animation-base-rescoped-20261029"
+        "commit": "1653e3d7f714b0fecb2856723843bb168df34b59",
+        "summary": "Shared IsAdditive and IsCumulative identifiers match WPF owner, type, default and CLR/DP declarations on all 37 concrete animations (fresh ApiInventory of RPF PresentationCore vs WPF reference: identical 71 identifier lines). Test commit adds TUnit coverage for the identifiers, base GetCurrentValue and IsDestinationDefault with null inputs, owner-thread access and clones. PropertyChangedCallback metadata is not yet matched.",
+        "tests": "Windows net10.0 Release: dotnet build tests/RPF.Presentation.Tests/RPF.Presentation.Tests.csproj -f net10.0 -c Release -\u003E 0 Warning(s), 0 Error(s); dotnet RPF.Presentation.Tests.dll --treenode-filter \u0027/*/*/AnimationTimelineBaseParityTests/*\u0027 --maximum-parallel-tests 1 --progress off -\u003E total 11, failed 0, succeeded 11. Windows net11.0 Release: same build -\u003E 0 Warning(s), 0 Error(s); same filter -\u003E total 11, failed 0, succeeded 11. EasingOscillationTests filter -\u003E total 5, failed 0, succeeded 5 on both TFMs before the final rebase. Re-run after rebase onto beb9dcfec gave the same counts. Later upstream commits touched only .agents, tests/RPF.Aot.Smoke and samples/RPF.MigrationSample, which this project does not reference, so no rebuild after the last rebase. Fedora (WSL) verification is run by the coordinator.",
+        "nextActions": "Await the user\u0027s choice on PropertyChangedCallback for the IsAdditive and IsCumulative metadata. WPF registers AnimationTimeline_PropertyChangedFunction, which calls Animatable.PropertyChanged(dp) to invalidate independent animation storage or queue a DUCE channel update. RPF Animatable has no matching seam and no DUCE channel, so the callback is absent. Options: add the callback with an internal seam, add a real invalidation seam, or document the divergence. After that decision, reassess full identifier metadata and Native AOT parity, and run WPF native characterisation if the native runtime is needed.",
+        "recordedUtc": "2026-10-31T08:14:06.7579717\u002B00:00",
+        "owner": "claude-haiku-w5-5-animatio-7c1e5a9d3b"
       },
       "queue-history-scan-optimization": {
         "commit": "1da25cf1c3be91800f469e39258d4212bc5598ef",
@@ -7019,6 +7019,13 @@
         "command": "checkpoint",
         "baseCommit": "1653e3d7f714b0fecb2856723843bb168df34b59",
         "validUntilUtc": "2026-10-31T08:53:38.5397607\u002B00:00"
+      },
+      "7974aed8c17b4fb79ac54a42b0bb7a66": {
+        "id": "animation-timeline-identity-base-parity",
+        "owner": "claude-haiku-w5-5-animatio-7c1e5a9d3b",
+        "command": "checkpoint",
+        "baseCommit": "d58aca41188d34d2bb889f9b1b1cfae77f4fe519",
+        "validUntilUtc": "2026-10-31T08:54:53.6313260\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -7700,12 +7707,12 @@
         ]
       },
       "lastCheckpoint": {
-        "commit": "0e69e8a37fc28cde92016bea5ad1d79809e57f8a",
-        "summary": "Implemented WPF shared additive and cumulative identifiers across 37 concrete animations and base virtual behavior.",
-        "tests": "Linux Release net10.0 PresentationFramework and Presentation.Tests builds succeeded with zero warnings/errors; 29/29 focused tests passed (10 base identity, 5 easing, 2 arithmetic, 8 key-frame and 4 path). Tested 403f86789 plus owned changes, published on non-overlapping parent c3e591a38. WPF source reviewed; native Windows runtime not run.",
-        "nextActions": "Implement and test WPF AnimationTimeline owner metadata PropertyChangedCallback and native rendering resource invalidation semantics; WPF calls Animatable.PropertyChanged to invalidate independent storage or queue a DUCE channel update, whereas RPF currently has no callback or matching native channel seam. Reassess full metadata and AOT parity.",
-        "recordedUtc": "2026-10-29T15:11:59.5233871\u002B00:00",
-        "owner": "codex-linux-animation-base-rescoped-20261029"
+        "commit": "1653e3d7f714b0fecb2856723843bb168df34b59",
+        "summary": "Shared IsAdditive and IsCumulative identifiers match WPF owner, type, default and CLR/DP declarations on all 37 concrete animations (fresh ApiInventory of RPF PresentationCore vs WPF reference: identical 71 identifier lines). Test commit adds TUnit coverage for the identifiers, base GetCurrentValue and IsDestinationDefault with null inputs, owner-thread access and clones. PropertyChangedCallback metadata is not yet matched.",
+        "tests": "Windows net10.0 Release: dotnet build tests/RPF.Presentation.Tests/RPF.Presentation.Tests.csproj -f net10.0 -c Release -\u003E 0 Warning(s), 0 Error(s); dotnet RPF.Presentation.Tests.dll --treenode-filter \u0027/*/*/AnimationTimelineBaseParityTests/*\u0027 --maximum-parallel-tests 1 --progress off -\u003E total 11, failed 0, succeeded 11. Windows net11.0 Release: same build -\u003E 0 Warning(s), 0 Error(s); same filter -\u003E total 11, failed 0, succeeded 11. EasingOscillationTests filter -\u003E total 5, failed 0, succeeded 5 on both TFMs before the final rebase. Re-run after rebase onto beb9dcfec gave the same counts. Later upstream commits touched only .agents, tests/RPF.Aot.Smoke and samples/RPF.MigrationSample, which this project does not reference, so no rebuild after the last rebase. Fedora (WSL) verification is run by the coordinator.",
+        "nextActions": "Await the user\u0027s choice on PropertyChangedCallback for the IsAdditive and IsCumulative metadata. WPF registers AnimationTimeline_PropertyChangedFunction, which calls Animatable.PropertyChanged(dp) to invalidate independent animation storage or queue a DUCE channel update. RPF Animatable has no matching seam and no DUCE channel, so the callback is absent. Options: add the callback with an internal seam, add a real invalidation seam, or document the divergence. After that decision, reassess full identifier metadata and Native AOT parity, and run WPF native characterisation if the native runtime is needed.",
+        "recordedUtc": "2026-10-31T08:14:06.7579717\u002B00:00",
+        "owner": "claude-haiku-w5-5-animatio-7c1e5a9d3b"
       }
     },
     {
