@@ -180,20 +180,60 @@ public class WindowsInteropGuardTests
     [Test]
     public async Task ScannerReportsEveryOverloadWhenOneIsPortable()
     {
-        var findings = WindowsInteropScanner.FindUnguardedWindowsImports(WithNestedTypes(typeof(Unguarded.OverloadedMembers)));
+        var types = WithNestedTypes(typeof(Unguarded.OverloadedMembers));
+        var findings = WindowsInteropScanner.FindUnguardedWindowsImports(types);
 
-        await Assert.That(findings.Count).IsGreaterThanOrEqualTo(OverloadCount);
-        await Assert.That(CountContaining(findings, "Load")).IsEqualTo(findings.Count);
+        // A compiler name does not say which overload made a body, so the expected findings are every load body the fixture declares.
+        // Its Windows-only overload is reported too, which is the current over-report of a shared compiler name.
+        var expected = CompilerGeneratedLoadBodies(types);
+        await Assert.That(expected.Count).IsEqualTo(OverloadCount);
+        await Assert.That(findings).IsEquivalentTo(expected);
     }
 
-    /// <summary>The scanner keeps extensionless and dotted non-Windows library names, such as libc, a libc path and libSystem.Native, unreported.</summary>
+    /// <summary>The scanner keeps extensionless and dotted non-Windows library names unreported, including libc, a libc path, libSystem.Native
+    /// and each known non-Windows library in any letter case.</summary>
     /// <returns>A task that completes when the assertions finish.</returns>
     [Test]
     public async Task ScannerIgnoresPortableLibraryNames()
     {
-        var findings = WindowsInteropScanner.FindUnguardedWindowsImports(WithNestedTypes(typeof(Portable.NativeMethods)));
+        var findings = WindowsInteropScanner.FindUnguardedWindowsImports(
+            WithNestedTypes(typeof(Portable.NativeMethods), typeof(Portable.NonWindowsModules.NativeMethods)));
 
         await Assert.That(findings).IsEmpty();
+    }
+
+    /// <summary>The scanner keeps an import whose library name is a directory with no base name unreported, because such a name names no module.</summary>
+    /// <returns>A task that completes when the assertions finish.</returns>
+    [Test]
+    public async Task ScannerIgnoresDirectoryNamesWithoutBaseName()
+    {
+        var findings = WindowsInteropScanner.FindUnguardedWindowsImports(WithNestedTypes(typeof(Portable.NoBaseNames.NativeMethods)));
+
+        await Assert.That(findings).IsEmpty();
+    }
+
+    /// <summary>The library name rule does not treat an empty, white-space or separator-only name as a Windows module, because it names no module.</summary>
+    /// <param name="library">The library name to check.</param>
+    /// <returns>A task that completes when the assertions finish.</returns>
+    [Test]
+    [Arguments("")]
+    [Arguments("   ")]
+    [Arguments("/usr/lib/")]
+    public async Task BlankLibraryNamesAreNotWindowsModules(string library)
+    {
+        await Assert.That(WindowsInteropScanner.IsWindowsLibrary(library)).IsFalse();
+    }
+
+    /// <summary>The library name rule reports a name with a base name that is not a known non-Windows library as a Windows module.</summary>
+    /// <param name="library">The library name to check.</param>
+    /// <returns>A task that completes when the assertions finish.</returns>
+    [Test]
+    [Arguments("user32")]
+    [Arguments("wtsapi32")]
+    [Arguments("C:\\Windows\\System32\\kernel32")]
+    public async Task LibraryNamesWithBaseNameCanNameWindowsModules(string library)
+    {
+        await Assert.That(WindowsInteropScanner.IsWindowsLibrary(library)).IsTrue();
     }
 
     /// <summary>The scanner accepts lambda, async, iterator and local-function bodies, including nested types, of Windows-only members, overloads and types.</summary>
@@ -297,6 +337,26 @@ public class WindowsInteropGuardTests
         }
 
         return count;
+    }
+
+    /// <summary>Lists the compiler-generated load bodies that the fixture types declare, named as the scanner names them.</summary>
+    /// <param name="types">The fixture types, including nested types.</param>
+    /// <returns>The Type.Member names of the bodies whose compiler name starts with the load method name.</returns>
+    private static List<string> CompilerGeneratedLoadBodies(IEnumerable<Type> types)
+    {
+        var bodies = new List<string>();
+        foreach (var type in types)
+        {
+            foreach (var method in type.GetMethods(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.Static | BindingFlags.DeclaredOnly))
+            {
+                if (method.Name.StartsWith("<Load>", StringComparison.Ordinal))
+                {
+                    bodies.Add($"{type.FullName}.{method.Name}");
+                }
+            }
+        }
+
+        return bodies;
     }
 
     /// <summary>Checks whether a finding contains any of the texts.</summary>

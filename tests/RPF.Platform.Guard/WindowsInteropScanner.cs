@@ -79,6 +79,30 @@ internal static class WindowsInteropScanner
         }
     }
 
+    /// <summary>
+    /// Checks whether a library name can name a Windows module. A Windows image extension or an API-set name does. A name
+    /// without an extension does too, unless it is a known non-Windows library such as libc. An empty or white-space base
+    /// name, such as an empty name or one that ends in a separator, names no module, so it is not Windows.
+    /// </summary>
+    /// <param name="library">The library name from a DLL import.</param>
+    /// <returns>true when the name can refer to a Windows module.</returns>
+    internal static bool IsWindowsLibrary(string library)
+    {
+        var name = library[(library.LastIndexOfAny(PathSeparators) + 1)..];
+        if (string.IsNullOrWhiteSpace(name))
+        {
+            return false;
+        }
+
+        if (name.StartsWith("api-ms-win-", StringComparison.OrdinalIgnoreCase) || name.StartsWith("ext-ms-win-", StringComparison.OrdinalIgnoreCase))
+        {
+            return true;
+        }
+
+        var extension = Path.GetExtension(name);
+        return extension.Length == 0 ? !NonWindowsModules.Contains(name) : WindowsImageExtensions.Contains(extension);
+    }
+
     /// <summary>Lists the constructors, including the static constructor, and the methods declared directly on a type.</summary>
     /// <param name="type">The type to list.</param>
     /// <returns>The members whose bodies can make native calls.</returns>
@@ -99,24 +123,6 @@ internal static class WindowsInteropScanner
         var library = method.GetCustomAttribute<DllImportAttribute>()?.Value
             ?? method.GetCustomAttribute<LibraryImportAttribute>()?.LibraryName;
         return library is not null && IsWindowsLibrary(library) ? library : null;
-    }
-
-    /// <summary>
-    /// Checks whether a library name can name a Windows module. A Windows image extension or an API-set name does. A name
-    /// without an extension does too, unless it is a known non-Windows library such as libc.
-    /// </summary>
-    /// <param name="library">The library name from a DLL import.</param>
-    /// <returns>true when the name can refer to a Windows module.</returns>
-    private static bool IsWindowsLibrary(string library)
-    {
-        var name = library[(library.LastIndexOfAny(PathSeparators) + 1)..];
-        if (name.StartsWith("api-ms-win-", StringComparison.OrdinalIgnoreCase) || name.StartsWith("ext-ms-win-", StringComparison.OrdinalIgnoreCase))
-        {
-            return true;
-        }
-
-        var extension = Path.GetExtension(name);
-        return extension.Length == 0 ? !NonWindowsModules.Contains(name) : WindowsImageExtensions.Contains(extension);
     }
 
     /// <summary>Checks whether a member is declared Windows-only by a SupportedOSPlatform attribute.</summary>
