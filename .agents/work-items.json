@@ -40,7 +40,6 @@
     "deferrable-content-dictionary-integration",
     "xaml-getobject-declared-type",
     "xaml-getobject-failed-completion",
-    "wb-splash-screen-parity",
     "textblock-content-host-parity",
     "textblock-inline-formatting",
     "queue-history-scan-optimization"
@@ -101,6 +100,15 @@
           "tests/RPF.WindowsBase.Tests/CompoundStorageParity"
         ],
         "tokenHash": "C93D0BFFF5592D8B00A0F2820BD4B3069617B9F197EC8CEEA12D5753F8107925"
+      },
+      "wb-splash-screen-parity": {
+        "owner": "claude-haiku-fixsplash4-5f9b3d7a1e4c46b8a2d6f0c4e8b2a6d0",
+        "expiresUtc": "2026-10-31T08:11:26.3609671\u002B00:00",
+        "scopes": [
+          "src/RPF.WindowsBase/SplashScreen",
+          "tests/RPF.WindowsBase.Tests/SplashScreenParity"
+        ],
+        "tokenHash": "9C20EFF715A5B9058357D4A638C69566C15BBB3B4971822CE61CD471ABA4B0FF"
       }
     },
     "completed": {
@@ -6699,6 +6707,13 @@
         "command": "claim",
         "baseCommit": "84fdd9689decb7ec82d83ce6fead0b3ed39af933",
         "validUntilUtc": "2026-10-31T08:11:09.6091973\u002B00:00"
+      },
+      "23962236b2294f018a37b5855c10362d": {
+        "id": "wb-splash-screen-parity",
+        "owner": "claude-haiku-fixsplash4-5f9b3d7a1e4c46b8a2d6f0c4e8b2a6d0",
+        "command": "claim",
+        "baseCommit": "c1806781528708d82b18a5ef3d87ffb9288596cf",
+        "validUntilUtc": "2026-10-31T08:11:26.3609671\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -10410,7 +10425,7 @@
     {
       "id": "wb-splash-screen-parity",
       "priority": 2,
-      "status": "ready",
+      "status": "in-progress",
       "title": "Add WPF SplashScreen",
       "source": "WPF exposes System.Windows.SplashScreen (resource image, Show with autoClose and topmost, Close with fade); the API inventory shows it does not exist in RPF.",
       "dependsOn": [],
@@ -10423,7 +10438,14 @@
         "Add focused TUnit tests for API shape against the WPF reference metadata, validation, lifecycle and error cases; run Windows and Linux on net10.0 and net11.0."
       ],
       "nextActions": "Claim before editing; read dotnet/wpf SplashScreen.cs and the RPF platform windowing abstractions to choose the presentation hook.",
-      "claim": null,
+      "claim": {
+        "owner": "claude-haiku-fixsplash4-5f9b3d7a1e4c46b8a2d6f0c4e8b2a6d0",
+        "expiresUtc": "2026-10-31T08:11:26.3609671\u002B00:00",
+        "scopes": [
+          "src/RPF.WindowsBase/SplashScreen",
+          "tests/RPF.WindowsBase.Tests/SplashScreenParity"
+        ]
+      },
       "lastCheckpoint": {
         "commit": "bfa5d93ead3ab35318f9d65c1bde6e3be3549bf3",
         "summary": "Implementation commit bfa5d93ea (fix: harden SplashScreen presenter and release paths), rebased onto origin main b9e09f2b3, on top of 942c17988. Finding 1 fixed: the public and internal constructors pass a presenter provider and Show reads SplashScreenPresentation.Presenter, so a splash screen created before registration still shows. Finding 2 OPEN, asked of the user: Show still throws PlatformNotSupportedException on the public type until a presenter is registered; behaviour unchanged, listed as an issue. Finding 3 kept and named: the shipped WindowsBase source declares a protected Finalize (WPF destroys the window in a finalizer), but the reference pack has no finalizer, so RPF declares none; the absence assertion stays in SplashScreenParityApiTests. Finding 4 fixed: fade and auto-close are timed on the injected SplashScreenParityClock, which is an existing TimeProvider subclass, since Directory.Packages.props has no TimeProvider testing package and none was added; the Thread.Sleep poll is removed and each wait ends on the surface Changed event; tests assert the 0.3 s auto-close and 1 s fade; the only real-time element left is the 30 ms dispatcher fade tick and a 10 s failure bound. Finding 5 fixed: empty and null resource name assert ParamName resourceName. Finding 6 fixed: DestroyResources runs timer stop, surface Dispose and ReleaseAllResources in nested try/finally; a presentation failure keeps the original exception and records a release failure on Exception.Data under RPF.SplashScreen.ReleaseFailure instead of throwing it, which is a decision the user should confirm. Finding 7 fixed: a null surface raises InvalidOperationException after releasing resources, with a retry test. Finding 8 fixed: CloseBeforeShow asserts no presentation; the unsupported-Show test asserts no release, and release is covered by CloseAfterUnsupportedShowReleasesTheCachedResourcesOnce. Finding 9 fixed: SplashScreenParityResourceTests covers GetSimpleName null, empty, plain, escaped and malformed names and ResourceIdFromRelativePath branches. Test doubles record failures through injected delegates, not throws inside Dispose (SST1485); no pragmas, SuppressMessage or #nullable directives added. OPEN by design: image presentation is not registered, so acceptance criterion 1 is not met and the item is not complete.",
