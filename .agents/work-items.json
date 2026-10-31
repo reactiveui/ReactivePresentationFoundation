@@ -7,6 +7,7 @@
     "github-central-task-locking",
     "binding-expression-status-api",
     "binding-source-transfer-dirty-phases",
+    "freezable-frozen-current-binding",
     "framework-language-api-metadata",
     "textblock-inline-parent-publication",
     "dependency-property-recovery-publication",
@@ -122,31 +123,6 @@
           "tests/RPF.WindowsBase.Tests/ContentTypeInternalParity"
         ],
         "tokenHash": "520C3E4728FE6524522A4B222E2C341756E464A3679A13BD6A3BFDFB3CD168F9"
-      },
-      "dependency-property-metadata-validation-parity": {
-        "owner": "claude-haiku-w5-7-dependen-7c1e5a9d3b",
-        "expiresUtc": "2026-10-31T08:56:57.8765001\u002B00:00",
-        "scopes": [
-          "src/RPF.WindowsBase/DependencyProperty.cs",
-          "tests/RPF.WindowsBase.Tests/DependencyObjectTypeTests.cs",
-          "tests/RPF.WindowsBase.Tests/DependencyPropertyMetadataTests.CallbackOwnership.cs",
-          "tests/RPF.WindowsBase.Tests/DependencyPropertyMetadataValidationParity",
-          "src/RPF.WindowsBase/PropertyMetadata.cs",
-          "tests/RPF.WindowsBase.Tests/PropertyMetadataLifecycleTests.cs",
-          "tests/RPF.WindowsBase.Tests/DependencyPropertyReadOnlyApplicationTests.cs",
-          "tests/RPF.WindowsBase.Tests/DependencyPropertyReadOnlyApplicationTests.DefaultValidation.cs",
-          "tests/RPF.WindowsBase.Tests/DependencyPropertyReadOnlyApplicationTests.Helpers.cs",
-          "src/RPF.PresentationFramework/ButtonBase.cs",
-          "src/RPF.PresentationFramework/ButtonBase.Commands.cs",
-          "src/RPF.PresentationFramework/MenuItem.cs",
-          "src/RPF.PresentationFramework/MenuItem.Commands.cs",
-          "src/RPF.PresentationFramework/Slider.cs",
-          "src/RPF.PresentationFramework/ProgressBar.cs",
-          "src/RPF.PresentationFramework/ToolTip.cs",
-          "tests/RPF.Presentation.Tests/ControlMetadataSubtypeParity",
-          "tests/RPF.Presentation.Tests/StyleSealingTests.cs"
-        ],
-        "tokenHash": "81BCB6203F31CA39AE0379EA03733C80BF994C97DBA11236F3E0FBB3A1384831"
       },
       "wb-windowsbase-resources-parity": {
         "owner": "claude-haiku-w5-10-wbwindo-7c1e5a9d3b",
@@ -480,6 +456,13 @@
         "tests": "Windows x64 GroupDescription* 34/34 on net10.0 and net11.0 (Release); WindowsBase.Tests builds 0 warnings, 0 errors on both TFMs. Linux Fedora 45 (WSL) strict Release net10.0 build (-warnaserror) of tests/RPF.WindowsBase.Tests at e5f2598df: 0 warnings, 0 errors; GroupDescription* 34/34. Native WPF not run; full RPF.WindowsBase.Tests suite not run in this session.",
         "completedUtc": "2026-10-30T17:22:58.3956730\u002B00:00",
         "owner": "claude-haiku-rpf-b795d3302318413db73fd4147ab35d56"
+      },
+      "dependency-property-metadata-validation-parity": {
+        "commit": "d80479ac7caa36dc4b6de4540b0f53d4bc8c6381",
+        "summary": "Match WPF DependencyProperty metadata lookup, override validation ordering, null descriptor and root fallback, and keyed and read-only checks; correct conflicting tests and add focused TUnit coverage.",
+        "tests": "Windows net10.0 and net11.0: dotnet build RPF.WindowsBase.Tests -f \u003Ctfm\u003E gave 0 Warning(s) and 0 Error(s). Focused dotnet RPF.WindowsBase.Tests.dll --treenode-filter \u0027/*/*/DependencyPropertyMetadataValidationParity*/*\u0027 --maximum-parallel-tests 1 --progress off: net10.0 49/49 passed, net11.0 49/49 passed. Full WindowsBase net10.0: 1715 total, 0 failed, 0 skipped (before final queue-only rebase). Presentation net10.0 build 0 warnings and 0 errors; ControlMetadataSubtypeParity 12/12 and StyleSealingTests 12/12 passed; full Presentation net10.0 11740 total, 28 failed (21 unique names, all in the pre-existing baseline list), 1 skipped. Native WPF characterisation (throwaway probe outside the repo) matched the expected values in the new and corrected tests. Fedora (WSL) verification is run by the coordinator. Native AOT not run.",
+        "completedUtc": "2026-10-31T08:22:24.9812150\u002B00:00",
+        "owner": "claude-haiku-w5-7-dependen-7c1e5a9d3b"
       }
     },
     "checkpoints": {
@@ -6994,6 +6977,13 @@
         "command": "release",
         "baseCommit": "c1ea65d9ee503a95ef031a02804f22538201a58f",
         "validUntilUtc": "2026-10-31T08:52:33.1054053\u002B00:00"
+      },
+      "668e0563122247a5a65c40d1f466acca": {
+        "id": "dependency-property-metadata-validation-parity",
+        "owner": "claude-haiku-w5-7-dependen-7c1e5a9d3b",
+        "command": "complete",
+        "baseCommit": "bb4040b75da994e16c6aaaf3d83192332d681e65",
+        "validUntilUtc": "2026-10-31T08:56:57.8765001\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -8099,7 +8089,7 @@
     {
       "id": "dependency-property-metadata-validation-parity",
       "priority": 1,
-      "status": "in-progress",
+      "status": "complete",
       "title": "Match WPF dependency-property metadata validation",
       "source": "WPF GetMetadata and OverrideMetadata validate DependencyObject types and treat a null DependencyObjectType descriptor as the default metadata.",
       "dependsOn": [],
@@ -8128,30 +8118,7 @@
         "Correct conflicting existing tests and add focused Linux coverage for type, null descriptor, root fallback, keyed and read-only validation."
       ],
       "nextActions": "Review retained WPF DependencyProperty and DependencyObjectType source and preserve unrelated dependency-object recovery work.",
-      "claim": {
-        "owner": "claude-haiku-w5-7-dependen-7c1e5a9d3b",
-        "expiresUtc": "2026-10-31T08:56:57.8765001\u002B00:00",
-        "scopes": [
-          "src/RPF.WindowsBase/DependencyProperty.cs",
-          "tests/RPF.WindowsBase.Tests/DependencyObjectTypeTests.cs",
-          "tests/RPF.WindowsBase.Tests/DependencyPropertyMetadataTests.CallbackOwnership.cs",
-          "tests/RPF.WindowsBase.Tests/DependencyPropertyMetadataValidationParity",
-          "src/RPF.WindowsBase/PropertyMetadata.cs",
-          "tests/RPF.WindowsBase.Tests/PropertyMetadataLifecycleTests.cs",
-          "tests/RPF.WindowsBase.Tests/DependencyPropertyReadOnlyApplicationTests.cs",
-          "tests/RPF.WindowsBase.Tests/DependencyPropertyReadOnlyApplicationTests.DefaultValidation.cs",
-          "tests/RPF.WindowsBase.Tests/DependencyPropertyReadOnlyApplicationTests.Helpers.cs",
-          "src/RPF.PresentationFramework/ButtonBase.cs",
-          "src/RPF.PresentationFramework/ButtonBase.Commands.cs",
-          "src/RPF.PresentationFramework/MenuItem.cs",
-          "src/RPF.PresentationFramework/MenuItem.Commands.cs",
-          "src/RPF.PresentationFramework/Slider.cs",
-          "src/RPF.PresentationFramework/ProgressBar.cs",
-          "src/RPF.PresentationFramework/ToolTip.cs",
-          "tests/RPF.Presentation.Tests/ControlMetadataSubtypeParity",
-          "tests/RPF.Presentation.Tests/StyleSealingTests.cs"
-        ]
-      },
+      "claim": null,
       "lastCheckpoint": {
         "commit": "84f4d47b29e28d5e0e9b6edaf2fa7801de364594",
         "summary": "Align metadata defaults, validation/authorization and callback publication ordering; preserve compatible control metadata subtypes (partial)",
@@ -8159,6 +8126,13 @@
         "nextActions": "Review retained WPF DependencyProperty and DependencyObjectType source and preserve unrelated dependency-object recovery work. Prior checkpoint remaining actions retained: Finish WPF sealed metadata ArgumentException and precedence atomically with PropertyMetadataLifecycleTests under expanded ownership; coordinate metadata subclass compatibility and framework registrations before enforcing derived metadata types. Match validator callbacks, affinity, key and default validation ordering without duplicate observable calls; examine AddOwner and registration behavior. Preserve WPF no forced owner static initialization and leave task partial. Partial metadata validation/callback ordering implementation is published; task acceptance remains incomplete. Finish source and native verification of registration name publication/reentrant registration behavior and read-only authority timing, including callbacks that observe or capture property keys and interrupted registration. Preserve WPF no forced owner static initialization and unrelated dependency-object recovery work. Review remaining AddOwner, metadata/default validation and affinity/authorization edge cases. Investigate all 95 unchanged baseline Presentation failures without suppression; exact identities are in /tmp/rpf-metadata-finish-net10-failures.txt and /tmp/rpf-metadata-finish-net11-failures.txt. Expand Windows WPF oracle coverage and run affected TUnit suites on Windows net10.0/net11.0; native Windows and Native AOT validation remain pending. No full WPF or Native AOT acceptance is established.",
         "recordedUtc": "2026-10-29T18:12:42.8022760\u002B00:00",
         "owner": "codex-metadata-f7ce0c0b-2bf1-45e8-b741-c6ce5679b9ea"
+      },
+      "completion": {
+        "commit": "d80479ac7caa36dc4b6de4540b0f53d4bc8c6381",
+        "summary": "Match WPF DependencyProperty metadata lookup, override validation ordering, null descriptor and root fallback, and keyed and read-only checks; correct conflicting tests and add focused TUnit coverage.",
+        "tests": "Windows net10.0 and net11.0: dotnet build RPF.WindowsBase.Tests -f \u003Ctfm\u003E gave 0 Warning(s) and 0 Error(s). Focused dotnet RPF.WindowsBase.Tests.dll --treenode-filter \u0027/*/*/DependencyPropertyMetadataValidationParity*/*\u0027 --maximum-parallel-tests 1 --progress off: net10.0 49/49 passed, net11.0 49/49 passed. Full WindowsBase net10.0: 1715 total, 0 failed, 0 skipped (before final queue-only rebase). Presentation net10.0 build 0 warnings and 0 errors; ControlMetadataSubtypeParity 12/12 and StyleSealingTests 12/12 passed; full Presentation net10.0 11740 total, 28 failed (21 unique names, all in the pre-existing baseline list), 1 skipped. Native WPF characterisation (throwaway probe outside the repo) matched the expected values in the new and corrected tests. Fedora (WSL) verification is run by the coordinator. Native AOT not run.",
+        "completedUtc": "2026-10-31T08:22:24.9812150\u002B00:00",
+        "owner": "claude-haiku-w5-7-dependen-7c1e5a9d3b"
       }
     },
     {
