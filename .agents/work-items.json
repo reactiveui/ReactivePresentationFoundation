@@ -37,7 +37,6 @@
     "xaml-getobject-declared-type",
     "xaml-getobject-failed-completion",
     "wb-splash-screen-parity",
-    "rpf-macos-build-guard-parity",
     "textblock-content-host-parity",
     "textblock-inline-formatting",
     "queue-history-scan-optimization"
@@ -150,6 +149,14 @@
           "samples/RPF.MigrationSample"
         ],
         "tokenHash": "9E14BD8E6231A51455BEF81BAE28952996C0ACA2AD515F0FD64547786EC347EB"
+      },
+      "rpf-macos-build-guard-parity": {
+        "owner": "claude-haiku-w6-macos-8e1b6c3d5a",
+        "expiresUtc": "2026-10-31T12:57:16.1474304\u002B00:00",
+        "scopes": [
+          "tests/RPF.Platform.Guard"
+        ],
+        "tokenHash": "E263D6E870AEEFBE185B046CB9BE8D713B5505F088F68AA60E3A80F4A7B64001"
       }
     },
     "completed": {
@@ -7086,6 +7093,13 @@
         "command": "claim",
         "baseCommit": "e083f67687f84ea07ebb46b852d8d36bca9dfbfb",
         "validUntilUtc": "2026-10-31T12:46:52.9793321\u002B00:00"
+      },
+      "41d82b4524434f79b9ae65db5dcc7dff": {
+        "id": "rpf-macos-build-guard-parity",
+        "owner": "claude-haiku-w6-macos-8e1b6c3d5a",
+        "command": "claim",
+        "baseCommit": "1ffe1ab91dd3effa699c37c77f1cb4245c70d8dd",
+        "validUntilUtc": "2026-10-31T12:57:16.1474304\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -10911,7 +10925,7 @@
     {
       "id": "rpf-macos-build-guard-parity",
       "priority": 2,
-      "status": "ready",
+      "status": "in-progress",
       "title": "Verify macOS RID builds with platform guards",
       "source": "Requirement: macOS is expected to work but cannot be run here. Cross-RID builds can still catch unguarded Windows-only APIs.",
       "dependsOn": [],
@@ -10923,7 +10937,13 @@
         "Windows-only interop is guarded by SupportedOSPlatform attributes or platform checks, and a build-only test records the result."
       ],
       "nextActions": "Claim before editing; run the cross-RID build first and list every platform warning.",
-      "claim": null
+      "claim": {
+        "owner": "claude-haiku-w6-macos-8e1b6c3d5a",
+        "expiresUtc": "2026-10-31T12:57:16.1474304\u002B00:00",
+        "scopes": [
+          "tests/RPF.Platform.Guard"
+        ]
+      }
     },
     {
       "id": "wb-aot-trim-warnings-windowsbase",
