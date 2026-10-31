@@ -92,14 +92,6 @@
           "tests/RPF.Baml.Tests/WpfDeferredLoaderLineInfo"
         ],
         "tokenHash": "8355F0ED7C77EE88ECB70B8037E102E1C560E7721E5E93B94089A0A016310DC6"
-      },
-      "rpf-sdk-wpf-migration-sample": {
-        "owner": "claude-haiku-w8-sdk-3e9a6d1c7f",
-        "expiresUtc": "2026-10-31T17:42:25.8825972\u002B00:00",
-        "scopes": [
-          "samples/RPF.MigrationSample"
-        ],
-        "tokenHash": "32A5044E0E8EB9FECCBD8E7CA3126F305BA9BBEDF5A071E6F106FEE5978EEB99"
       }
     },
     "completed": {
@@ -473,6 +465,13 @@
         "tests": "Windows: dotnet build tests/RPF.WindowsBase.Tests net10.0 and net11.0: 0 Warning(s) 0 Error(s) each. Focused runs (dotnet bin/Debug/\u003Ctfm\u003E/RPF.WindowsBase.Tests.dll --treenode-filter /*/*/\u003Cclass\u003E/* --maximum-parallel-tests 1 --progress off): DescriptorProviderTrimTests 7/7 passed and ExpressionTypeConverterTests 4/4 passed and ExtendedDescriptorTests 7/7 passed, for net10.0 and net11.0. Fedora 45 WSL, same commit: build 0 Warning(s) 0 Error(s) each TFM; the same three classes 7/7, 4/4, 7/7 each TFM. Trim analysis (win-x64 PublishAot of tests/RPF.Aot.Smoke with EnableTrimAnalyzer, EnableAotAnalyzer, EnableSingleFileAnalyzer false and IlcTreatWarningsAsErrors, ILLinkTreatWarningsAsErrors false): net10.0 WindowsBase trim warnings 15 before, 0 after; net11.0 0 after (before not measured separately). net10.0 native link produced RPF.Aot.Smoke.exe, which ran total 11, passed 11. Link then stops at MSB3030 for RPF.Aot.Smoke.xml (outside scope).",
         "completedUtc": "2026-10-31T14:14:16.4216598\u002B00:00",
         "owner": "claude-haiku-w8-trim-7b2e5c9f1a"
+      },
+      "rpf-sdk-wpf-migration-sample": {
+        "commit": "60e37641aa709d5f2ccebf59d88bb88a6846a1e5",
+        "summary": "Recorded RPF migration sample results on Windows native and portable and on Fedora portable; corrected the design-time backend rule; no source or project changes; not added to samples slnx or Build.cs.",
+        "tests": "Windows: sample build native and Portable 0 warnings 0 errors; native UIA click gives Presses: 1; portable click (coordinate) gives Presses: 1 by screenshot; RPF.Sdk.Tests build net10.0 and net11.0 0 warnings 0 errors; SampleMigrationTests net10.0 total 2 failed 0 succeeded 2; net11.0 total 2 failed 0 succeeded 2. Fedora 45 WSL: sample build 0 warnings 0 errors; headless alive check 20 s under Weston; RPF.Sdk.Tests build net10.0 and net11.0 0 warnings 0 errors; SampleMigrationTests net10.0 total 2 failed 0 succeeded 2; net11.0 total 2 failed 0 succeeded 2. Not verified: Fedora window content and click.",
+        "completedUtc": "2026-10-31T15:06:07.9769433\u002B00:00",
+        "owner": "claude-haiku-w8-sdk-3e9a6d1c7f"
       }
     },
     "checkpoints": {
@@ -7303,6 +7302,13 @@
         "command": "release",
         "baseCommit": "cb01bb0bc857ce2c70fb1c532c6d93fa47003d67",
         "validUntilUtc": "2026-10-31T17:42:42.4367734\u002B00:00"
+      },
+      "3e6b99a895504f4ca8b58ff986636c7d": {
+        "id": "rpf-sdk-wpf-migration-sample",
+        "owner": "claude-haiku-w8-sdk-3e9a6d1c7f",
+        "command": "complete",
+        "baseCommit": "60e37641aa709d5f2ccebf59d88bb88a6846a1e5",
+        "validUntilUtc": "2026-10-31T17:42:25.8825972\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -11070,7 +11076,7 @@
     {
       "id": "rpf-sdk-wpf-migration-sample",
       "priority": 1,
-      "status": "in-progress",
+      "status": "complete",
       "title": "Prove WPF app migration by changing the SDK in the csproj",
       "source": "Requirement: an existing WPF application should become an RPF cross-platform application by changing the csproj SDK and configuring RPF properties.",
       "dependsOn": [],
@@ -11082,13 +11088,7 @@
         "Build and run on Windows and Fedora (WSL). Record in the sample README the exact csproj diff from a plain WPF project and each RPF property used."
       ],
       "nextActions": "Claim before editing; find the RPF SDK already in the repository (tests/RPF.Sdk.Tests) and document how the sample consumes it.",
-      "claim": {
-        "owner": "claude-haiku-w8-sdk-3e9a6d1c7f",
-        "expiresUtc": "2026-10-31T17:42:25.8825972\u002B00:00",
-        "scopes": [
-          "samples/RPF.MigrationSample"
-        ]
-      },
+      "claim": null,
       "lastCheckpoint": {
         "commit": "aae51e1ddd7f7090d5b6ae0560bf7325ae30dea3",
         "summary": "Added samples/RPF.MigrationSample: a WPF app with window XAML, code-behind and Themes/Migration.xaml resource dictionary. Its csproj differs from the .before WPF baseline only by Sdk=RPF.Sdk and sets no RPF property. Windows native WPF backend (WindowsWpf) builds with 0 warnings and runs; UI Automation Press me set the bound text to Presses: 1. README records the csproj diff, RPF properties and verification.",
@@ -11096,6 +11096,13 @@
         "nextActions": "Coordinator: run the Fedora (WSL) build and run of samples/RPF.MigrationSample on the portable runtime after a full dotnet run tools/Build.cs -- pack, and record the result in the README Verification section. Owner: run the full pack on Windows and then the Windows portable run with dotnet run --project samples/RPF.MigrationSample -c Release -p:RPFBackend=Portable. Owner: take a screenshot of the Windows window for a visual check, which the UI Automation check did not cover. User question (not decided here): whether samples/RPF.MigrationSample should join samples/RPF.Samples.slnx and tools/Build.cs, since samples/WpfSdkSwitch is already listed in the slnx.",
         "recordedUtc": "2026-10-31T08:13:52.6269074\u002B00:00",
         "owner": "claude-haiku-w5-1-rpfsdk-7c1e5a9d3b"
+      },
+      "completion": {
+        "commit": "60e37641aa709d5f2ccebf59d88bb88a6846a1e5",
+        "summary": "Recorded RPF migration sample results on Windows native and portable and on Fedora portable; corrected the design-time backend rule; no source or project changes; not added to samples slnx or Build.cs.",
+        "tests": "Windows: sample build native and Portable 0 warnings 0 errors; native UIA click gives Presses: 1; portable click (coordinate) gives Presses: 1 by screenshot; RPF.Sdk.Tests build net10.0 and net11.0 0 warnings 0 errors; SampleMigrationTests net10.0 total 2 failed 0 succeeded 2; net11.0 total 2 failed 0 succeeded 2. Fedora 45 WSL: sample build 0 warnings 0 errors; headless alive check 20 s under Weston; RPF.Sdk.Tests build net10.0 and net11.0 0 warnings 0 errors; SampleMigrationTests net10.0 total 2 failed 0 succeeded 2; net11.0 total 2 failed 0 succeeded 2. Not verified: Fedora window content and click.",
+        "completedUtc": "2026-10-31T15:06:07.9769433\u002B00:00",
+        "owner": "claude-haiku-w8-sdk-3e9a6d1c7f"
       }
     },
     {
