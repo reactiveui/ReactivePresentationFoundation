@@ -20,7 +20,6 @@
     "fe-layout-property-fields-parity",
     "wb-contenttype-internal-parity",
     "wb-windowsbase-resources-parity",
-    "wb-rights-management-parity",
     "relative-source-initialization-parity",
     "deferred-resource-dictionary-parity",
     "deferrable-content-bridge",
@@ -109,6 +108,15 @@
           "tests/RPF.WindowsBase.Tests/SplashScreenParity"
         ],
         "tokenHash": "9C20EFF715A5B9058357D4A638C69566C15BBB3B4971822CE61CD471ABA4B0FF"
+      },
+      "wb-rights-management-parity": {
+        "owner": "claude-haiku-fixrights4-8c2e6a0d4f1b47e9a3c7d1f5b9e3a7c1",
+        "expiresUtc": "2026-10-31T08:11:57.9107105\u002B00:00",
+        "scopes": [
+          "src/RPF.WindowsBase/RightsManagement",
+          "tests/RPF.WindowsBase.Tests/RightsManagementParity"
+        ],
+        "tokenHash": "5F7812457F7EB4CC5C22E7DA1A4E125E8CCD228519D52B10BC366D5860097C5A"
       }
     },
     "completed": {
@@ -6714,6 +6722,13 @@
         "command": "claim",
         "baseCommit": "c1806781528708d82b18a5ef3d87ffb9288596cf",
         "validUntilUtc": "2026-10-31T08:11:26.3609671\u002B00:00"
+      },
+      "2f9f0f37b7ee4e93b54aeaa01a9fbd45": {
+        "id": "wb-rights-management-parity",
+        "owner": "claude-haiku-fixrights4-8c2e6a0d4f1b47e9a3c7d1f5b9e3a7c1",
+        "command": "claim",
+        "baseCommit": "aee1a5f238794b62a13d3957add03cbf517d5b56",
+        "validUntilUtc": "2026-10-31T08:11:57.9107105\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -10377,7 +10392,7 @@
     {
       "id": "wb-rights-management-parity",
       "priority": 1,
-      "status": "ready",
+      "status": "in-progress",
       "title": "Add WPF System.Security.RightsManagement types",
       "source": "WPF WindowsBase exposes ContentGrant, ContentUser, CryptoProvider, LocalizedNameDescriptionPair, PublishLicense, RightsManagementException, SecureEnvironment, UnsignedPublishLicense and UseLicense; the API inventory shows only the enums exist in RPF.",
       "dependsOn": [],
@@ -10390,7 +10405,14 @@
         "Add focused TUnit tests for API shape against the WPF reference metadata, managed behavior, failure codes, serialization and the documented unsupported paths; run Windows and Linux on net10.0 and net11.0."
       ],
       "nextActions": "Claim before editing; read dotnet/wpf MS/Internal/Security/RightsManagement sources and System.Security.RightsManagement public types.",
-      "claim": null,
+      "claim": {
+        "owner": "claude-haiku-fixrights4-8c2e6a0d4f1b47e9a3c7d1f5b9e3a7c1",
+        "expiresUtc": "2026-10-31T08:11:57.9107105\u002B00:00",
+        "scopes": [
+          "src/RPF.WindowsBase/RightsManagement",
+          "tests/RPF.WindowsBase.Tests/RightsManagementParity"
+        ]
+      },
       "lastCheckpoint": {
         "commit": "f32bccf22811b63bde79121ac2d703675ce3241a",
         "summary": "Implementation f32bccf22811b63bde79121ac2d703675ce3241a (test: pin WPF rights management failure codes and enum values), rebased onto origin main ba4f9b38b. Fixed: (1) all 94 RightsManagementFailureCode numeric values are asserted against the WindowsBase 10.0.13 reference in a table in RightsManagementParityFailureTests.cs (EveryFailureCodeHasTheWpfNumericValue); the three pins were removed from the API test. (2) ContentRight (13 members), AuthenticationType (4) and UserActivationMode (2) each assert every member name, numeric value and the int underlying type. (3) MemberSignaturesMatchStoredReferenceSnapshot compares member names, parameter types and parameter names of every public and protected member with RightsManagementParityReferenceSnapshot.cs, a stored dump of the reference; ExpectedPublicMembers and ExpectedSignatures are kept. (4) Throws changed to ThrowsExactly in the Managed and Unsupported tests and the GetObjectData null test; this covers every ArgumentNullException, ArgumentOutOfRangeException, NotSupportedException and ObjectDisposedException assertion in those files, beyond the two types named. (5) SecureEnvironment.IsUserActivated: stale phrase removed from the summary; the returns element now describes the boolean result, because dropping it fails SST1615. ContentUser.IsAuthenticated summary reworded. NoAesCryptoProvider doc corrected from NoAesProvider. (6) Both TFM builds have 0 warnings and 0 errors. The baseline on origin main also had 0 warnings. SST1202 at SecureEnvironment.cs and SST1442 at ContentGrant.cs from the earlier log did not reproduce. Analyzer findings raised by the new test code (SST1201, SST1202, SST1486, SST1499, SST1521, SST1623, PSH1311) were fixed in code, not suppressed. Open, not changed (user decisions): UnsignedPublishLicense.ToString still throws PlatformNotSupportedException; disposed-state semantics kept; English-only messages; #nullable disable kept; existing suppressions and pragmas kept. (7) origin main still holds the committed rights work (9b86b5a6b, 6d0e7f12b, 32b81f3f0, 38c2bb314 are ancestors); whether an uncommitted file from the earlier attempt is missing cannot be verified, see issues.",
