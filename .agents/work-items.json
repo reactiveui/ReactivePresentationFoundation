@@ -22,6 +22,7 @@
     "wb-rights-management-parity",
     "wb-nativeaot-smoke-parity",
     "wb-aot-trim-dependencyproperty-parity",
+    "dispatcher-legacy-invoke-validation-docs",
     "rpf-system-xaml-trim-safety",
     "relative-source-initialization-parity",
     "deferred-resource-dictionary-parity",
@@ -92,15 +93,6 @@
           "tests/RPF.Baml.Tests/WpfDeferredLoaderLineInfo"
         ],
         "tokenHash": "8355F0ED7C77EE88ECB70B8037E102E1C560E7721E5E93B94089A0A016310DC6"
-      },
-      "dispatcher-invoke-delegate-priority-parity": {
-        "owner": "claude-haiku-w9-dispatch-2b8e5f1c7a",
-        "expiresUtc": "2026-10-31T19:38:00.0598606\u002B00:00",
-        "scopes": [
-          "src/RPF.WindowsBase/Dispatcher.LegacyInvoke.cs",
-          "tests/RPF.WindowsBase.Tests/DispatcherLegacyInvokePriority"
-        ],
-        "tokenHash": "5D1CCFF522C9015E37C3A6B7666AE546034AEC1DD0CA921D1DD190B83F4CD250"
       }
     },
     "completed": {
@@ -495,6 +487,13 @@
         "tests": "origin/main d1409b5f5 pack exit 0, 39 RPF packages. Windows: sample native (WindowsWpf, net10.0-windows) and portable (net10.0) builds 0 Warning(s) 0 Error(s); SDK test build net10.0 and net11.0 0 Warning(s) 0 Error(s); SampleMigrationTests total 2 failed 0 succeeded 2 on net10.0 and net11.0. Fedora WSL RPF-Fedora45-Dev: sample build 0 Warning(s) 0 Error(s); SDK tests net10.0 and net11.0 total 2 failed 0 succeeded 2. Post-rebase on 98043e61e: Windows net10.0 test build and filter total 2 failed 0 succeeded 2, sample build 0 Warning(s) 0 Error(s); net11.0 not rerun after the rebase.",
         "completedUtc": "2026-10-31T18:18:33.1001975\u002B00:00",
         "owner": "claude-haiku-w9-sdk-7c3a1e9d4b"
+      },
+      "dispatcher-invoke-delegate-priority-parity": {
+        "commit": "a9b72448c0b5ba5b3707995f95003774641f639e",
+        "summary": "Confirmed WPF Dispatcher.Invoke(Delegate, params object[]) and Invoke(Delegate, TimeSpan, params object[]) run at Normal priority (Dispatcher.cs 1158-1160 and 1209-1211). Owner and foreign calls now queue behind pending Send and Normal work and ahead of Background work, matching a native WPF probe. Legacy callbacks run directly for Action, DispatcherOperationCallback and SendOrPostCallback. Tests pin ordering, zero timeout, argument routing, exact failure types, handled failures and processing-disabled waits. Divergence left for user decision: after an unhandled foreign failure WPF leaves the foreign caller blocked while RPF returns null; WPF rejects TimeSpan.MaxValue on queued waits while RPF accepts it.",
+        "tests": "Windows net10.0 focused DispatcherLegacyInvokePriorityTests 19/19 passed; Windows net11.0 focused 19/19 passed; Windows net10.0 full RPF.WindowsBase.Tests 2183/2183 passed; Windows builds net10.0 and net11.0 0 warnings 0 errors. Fedora WSL on origin/main 24ce77f75 plus item patch: net10.0 build 0 warnings 0 errors, focused 19/19 passed; net11.0 build 0 warnings 0 errors, focused 19/19 passed. Native WPF probe (net10.0-windows, throwaway file-based app outside repo): owner order C-send,B-normal,D-invoke,A-bg; foreign order C-send,B-normal,D-foreign,A-bg; zero timeout returns null and does not run; unhandled Action raw InvalidOperationException, Func TargetInvocationException; handled returns null with observed types; processing disabled wait throws InvalidOperationException, zero timeout null, Send returns value.",
+        "completedUtc": "2026-10-31T18:30:17.2282750\u002B00:00",
+        "owner": "claude-haiku-w9-dispatch-2b8e5f1c7a"
       }
     },
     "checkpoints": {
@@ -7367,6 +7366,13 @@
         "command": "complete",
         "baseCommit": "7e92e8a8d8d765e84233ec02862b04c3a548ce53",
         "validUntilUtc": "2026-10-31T19:36:26.1953103\u002B00:00"
+      },
+      "da67ce7f96f24fe08f5a0658aff986d4": {
+        "id": "dispatcher-invoke-delegate-priority-parity",
+        "owner": "claude-haiku-w9-dispatch-2b8e5f1c7a",
+        "command": "complete",
+        "baseCommit": "a9b72448c0b5ba5b3707995f95003774641f639e",
+        "validUntilUtc": "2026-10-31T19:38:00.0598606\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -11293,7 +11299,7 @@
     {
       "id": "dispatcher-invoke-delegate-priority-parity",
       "priority": 1,
-      "status": "in-progress",
+      "status": "complete",
       "title": "Match WPF priority for Dispatcher.Invoke(Delegate, params object[])",
       "source": "User decision: match WPF. Review of dispatcher-legacy-begininvoke-parity found that Invoke(Delegate, params object[]) routes at DispatcherPriority.Send in src/RPF.WindowsBase/Dispatcher.LegacyInvoke.cs, and the reviewer read the WPF source as different. Verify against WPF before changing anything.",
       "dependsOn": [],
@@ -11306,13 +11312,13 @@
         "Add TUnit tests pinning the ordering relative to queued work, and run them on Windows and Fedora (WSL) for net10.0 and net11.0."
       ],
       "nextActions": "Claim before editing; read the WPF Dispatcher source for the delegate overloads first.",
-      "claim": {
-        "owner": "claude-haiku-w9-dispatch-2b8e5f1c7a",
-        "expiresUtc": "2026-10-31T19:38:00.0598606\u002B00:00",
-        "scopes": [
-          "src/RPF.WindowsBase/Dispatcher.LegacyInvoke.cs",
-          "tests/RPF.WindowsBase.Tests/DispatcherLegacyInvokePriority"
-        ]
+      "claim": null,
+      "completion": {
+        "commit": "a9b72448c0b5ba5b3707995f95003774641f639e",
+        "summary": "Confirmed WPF Dispatcher.Invoke(Delegate, params object[]) and Invoke(Delegate, TimeSpan, params object[]) run at Normal priority (Dispatcher.cs 1158-1160 and 1209-1211). Owner and foreign calls now queue behind pending Send and Normal work and ahead of Background work, matching a native WPF probe. Legacy callbacks run directly for Action, DispatcherOperationCallback and SendOrPostCallback. Tests pin ordering, zero timeout, argument routing, exact failure types, handled failures and processing-disabled waits. Divergence left for user decision: after an unhandled foreign failure WPF leaves the foreign caller blocked while RPF returns null; WPF rejects TimeSpan.MaxValue on queued waits while RPF accepts it.",
+        "tests": "Windows net10.0 focused DispatcherLegacyInvokePriorityTests 19/19 passed; Windows net11.0 focused 19/19 passed; Windows net10.0 full RPF.WindowsBase.Tests 2183/2183 passed; Windows builds net10.0 and net11.0 0 warnings 0 errors. Fedora WSL on origin/main 24ce77f75 plus item patch: net10.0 build 0 warnings 0 errors, focused 19/19 passed; net11.0 build 0 warnings 0 errors, focused 19/19 passed. Native WPF probe (net10.0-windows, throwaway file-based app outside repo): owner order C-send,B-normal,D-invoke,A-bg; foreign order C-send,B-normal,D-foreign,A-bg; zero timeout returns null and does not run; unhandled Action raw InvalidOperationException, Func TargetInvocationException; handled returns null with observed types; processing disabled wait throws InvalidOperationException, zero timeout null, Send returns value.",
+        "completedUtc": "2026-10-31T18:30:17.2282750\u002B00:00",
+        "owner": "claude-haiku-w9-dispatch-2b8e5f1c7a"
       }
     },
     {
