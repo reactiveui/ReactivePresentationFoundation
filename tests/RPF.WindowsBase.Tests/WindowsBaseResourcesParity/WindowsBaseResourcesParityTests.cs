@@ -3,65 +3,48 @@
 // See the LICENSE file in the project root for full license information.
 using System.Collections;
 using System.Globalization;
+using System.Reflection;
 using System.Resources;
 using MS.Internal.WindowsBase;
 
 namespace RPF.WindowsBase.Tests;
 
-/// <summary>Checks the WindowsBase SR resource strings against the dotnet/wpf WindowsBase Resources/Strings.resx.</summary>
+/// <summary>Checks the WindowsBase SR resource strings against the dotnet/wpf WindowsBase Resources/Strings.resx, and the lookup behaviour of SR against native WPF.</summary>
 public sealed class WindowsBaseResourcesParityTests
 {
     /// <summary>The composite format of the only WindowsBase SR string that takes an argument.</summary>
     private const string NotAValidXmlIdText = "'{0}' ID is not a valid XSD ID.";
 
-    /// <summary>The number of keys in the WPF WindowsBase resource set.</summary>
-    private const int ExpectedKeyCount = 18;
+    /// <summary>The resource name of the SR string that takes an argument.</summary>
+    private const string NotAValidXmlIdKey = nameof(SR.NotAValidXmlIdString);
 
-    /// <summary>Supplies each of the eighteen keys with its accessor and the invariant English text from dotnet/wpf commit 4726a1a94599e1c2aa090f5326e2ca930f016c7d.</summary>
-    /// <returns>The key, accessor and expected text for each string.</returns>
-    public static IEnumerable<(string Key, Func<string> Accessor, string Text)> Entries()
-    {
-        yield return (nameof(SR.BadSignatureTimeFormatString), static () => SR.BadSignatureTimeFormatString, "Time format string is not valid.");
-        yield return (nameof(SR.CannotRemoveSignatureFromReadOnlyFile), static () => SR.CannotRemoveSignatureFromReadOnlyFile, "Cannot remove signature from read-only file.");
-        yield return (nameof(SR.CannotSignReadOnlyFile), static () => SR.CannotSignReadOnlyFile, "Cannot sign read-only file.");
-        yield return (nameof(SR.CanOnlyCounterSignSignatureParts), static () => SR.CanOnlyCounterSignSignatureParts, "Can only countersign parts with Digital Signature ContentType.");
-        yield return (nameof(SR.CertSelectionDialogMessage), static () => SR.CertSelectionDialogMessage, "Select a certificate");
-        yield return (nameof(SR.CertSelectionDialogTitle), static () => SR.CertSelectionDialogTitle, "Digital Signature");
-        yield return (nameof(SR.DuplicateSignature), static () => SR.DuplicateSignature, "Duplicates not allowed - signature part already exists.");
-        yield return (nameof(SR.MultipleSignatureOrigins), static () => SR.MultipleSignatureOrigins, "Multiple signature origin relationships found.");
-        yield return (nameof(SR.NoCounterSignUnsignedContainer), static () => SR.NoCounterSignUnsignedContainer, "Cannot countersign an unsigned package.");
-        yield return (nameof(SR.NotAValidXmlIdString), static () => SR.NotAValidXmlIdString, NotAValidXmlIdText);
-        yield return (nameof(SR.NothingToSign), static () => SR.NothingToSign, "Must specify an item to sign.");
-        yield return (nameof(SR.PackageSignatureCorruption), static () => SR.PackageSignatureCorruption, "Signature structures are corrupted in this package.");
-        yield return (nameof(SR.PartToSignMissing), static () => SR.PartToSignMissing, "Specified part to sign does not exist.");
-        yield return (nameof(SR.SignatureDeleted), static () => SR.SignatureDeleted, "Signature was deleted.");
-        yield return (nameof(SR.SignatureObjectIdMustBeUnique), static () => SR.SignatureObjectIdMustBeUnique, "Object identifiers must be unique within the same signature.");
-        yield return (
-            nameof(SR.SignatureOriginNotFound),
-            static () => SR.SignatureOriginNotFound,
-            "Relationship was found to the signature origin but the part is missing. Package signature structures are corrupted.");
-        yield return (
-            nameof(SR.SignaturePackageObjectTagMustBeUnique),
-            static () => SR.SignaturePackageObjectTagMustBeUnique,
-            "Specified object ID conflicts with predefined Package Object ID.");
-        yield return (nameof(SR.UnsupportedHashAlgorithm), static () => SR.UnsupportedHashAlgorithm, "Unsupported hash algorithm specified.");
-    }
+    /// <summary>A resource name that no WindowsBase resource has.</summary>
+    private const string UnknownKey = "NoSuchWindowsBaseResource";
 
-    /// <summary>Resolves each key through its accessor and through name-based lookup, in the invariant culture.</summary>
+    /// <summary>The message of the exception that names the format parameter.</summary>
+    private const string FormatParameterMessage = "(Parameter 'format')";
+
+    /// <summary>A single null argument, which formats as empty text.</summary>
+    private static readonly object?[] NullArgument = [null];
+
+    /// <summary>Supplies each referenced key with its invariant English text, from the WPF reference.</summary>
+    /// <returns>The key and text for each string.</returns>
+    public static IEnumerable<(string Key, string Text)> Entries() => WindowsBaseWpfStringsReference.Entries;
+
+    /// <summary>Resolves each key through its SR property and through name-based lookup, in the invariant culture.</summary>
     /// <param name="key">The resource name.</param>
-    /// <param name="accessor">The accessor that exposes the resource.</param>
-    /// <param name="text">The invariant English text from the WPF resource.</param>
+    /// <param name="text">The invariant English text from the WPF reference.</param>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
     [MethodDataSource(nameof(Entries))]
     [NotInParallel]
-    public async Task EachKeyResolvesToTheInvariantEnglishText(string key, Func<string> accessor, string text)
+    public async Task EachKeyResolvesToTheInvariantEnglishText(string key, string text)
     {
         var previous = CultureInfo.CurrentUICulture;
         try
         {
             CultureInfo.CurrentUICulture = CultureInfo.InvariantCulture;
-            await Assert.That(accessor()).IsEqualTo(text);
+            await Assert.That(ReadProperty(key)).IsEqualTo(text);
             await Assert.That(SR.Get(key)).IsEqualTo(text);
         }
         finally
@@ -99,7 +82,7 @@ public sealed class WindowsBaseResourcesParityTests
         {
             CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
             await Assert.That(SR.Format(SR.NotAValidXmlIdString, "abc")).IsEqualTo("'abc' ID is not a valid XSD ID.");
-            await Assert.That(SR.Get(nameof(SR.NotAValidXmlIdString), "abc")).IsEqualTo("'abc' ID is not a valid XSD ID.");
+            await Assert.That(SR.Get(NotAValidXmlIdKey, "abc")).IsEqualTo("'abc' ID is not a valid XSD ID.");
             await Assert.That(SR.Format(NotAValidXmlIdText, "{1}")).IsEqualTo("'{1}' ID is not a valid XSD ID.");
         }
         finally
@@ -119,7 +102,7 @@ public sealed class WindowsBaseResourcesParityTests
         {
             CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
             await Assert.That(SR.Format(NotAValidXmlIdText, null)).IsEqualTo(NotAValidXmlIdText);
-            await Assert.That(SR.Get(nameof(SR.NotAValidXmlIdString), null)).IsEqualTo(NotAValidXmlIdText);
+            await Assert.That(SR.Get(NotAValidXmlIdKey, null)).IsEqualTo(NotAValidXmlIdText);
         }
         finally
         {
@@ -127,10 +110,86 @@ public sealed class WindowsBaseResourcesParityTests
         }
     }
 
-    /// <summary>Holds exactly the eighteen keys of the WPF resource set, with no extra entries.</summary>
+    /// <summary>Returns null for an unknown or empty name, and for an unknown name without arguments, as WPF does.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    public async Task ResourceSetHoldsExactlyTheEighteenKeys()
+    [NotInParallel]
+    public async Task UnknownAndEmptyNamesReturnNullAsWpfDoes()
+    {
+        var previous = CultureInfo.CurrentUICulture;
+        try
+        {
+            CultureInfo.CurrentUICulture = CultureInfo.InvariantCulture;
+            await Assert.That(SR.Get(UnknownKey)).IsNull();
+            await Assert.That(SR.Get(UnknownKey, null)).IsNull();
+            await Assert.That(SR.Get(string.Empty)).IsNull();
+            await Assert.That(SR.Get(string.Empty, null)).IsNull();
+        }
+        finally
+        {
+            CultureInfo.CurrentUICulture = previous;
+        }
+    }
+
+    /// <summary>Throws for an unknown name with arguments, because the null format cannot be formatted, as WPF does.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task UnknownNameWithArgumentsThrowsArgumentNullExceptionForFormat()
+    {
+        await Assert.That(static () => SR.Get(UnknownKey, "abc"))
+            .ThrowsExactly<ArgumentNullException>()
+            .WithMessageContaining(FormatParameterMessage);
+        await Assert.That(static () => SR.Get(string.Empty, "abc"))
+            .ThrowsExactly<ArgumentNullException>()
+            .WithMessageContaining(FormatParameterMessage);
+    }
+
+    /// <summary>Throws for a null name, with or without arguments, as WPF does.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task NullNameThrowsArgumentNullExceptionForName()
+    {
+        await Assert.That(static () => SR.Get(null))
+            .ThrowsExactly<ArgumentNullException>()
+            .WithMessageContaining("(Parameter 'name')");
+        await Assert.That(static () => SR.Get(null, "abc"))
+            .ThrowsExactly<ArgumentNullException>()
+            .WithMessageContaining("(Parameter 'name')");
+    }
+
+    /// <summary>Returns null for a null format without arguments, and throws for a null format with arguments, as WPF does.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task NullFormatReturnsNullWithoutArgumentsAndThrowsWithThem()
+    {
+        await Assert.That(SR.Format(null, null)).IsNull();
+        await Assert.That(static () => SR.Format(null, "abc"))
+            .ThrowsExactly<ArgumentNullException>()
+            .WithMessageContaining(FormatParameterMessage);
+    }
+
+    /// <summary>An empty argument array leaves a placeholder without a value, which throws, as WPF does.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task EmptyArgumentArrayThrowsFormatExceptionForAPlaceholder()
+    {
+        await Assert.That(static () => SR.Get(NotAValidXmlIdKey, []))
+            .ThrowsExactly<FormatException>();
+    }
+
+    /// <summary>A null argument formats as empty text, and arguments beyond the placeholders are ignored, as WPF does.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task NullArgumentFormatsAsEmptyTextAndExtraArgumentsAreIgnored()
+    {
+        await Assert.That(SR.Get(NotAValidXmlIdKey, NullArgument)).IsEqualTo("'' ID is not a valid XSD ID.");
+        await Assert.That(SR.Get(NotAValidXmlIdKey, "a", "b")).IsEqualTo("'a' ID is not a valid XSD ID.");
+    }
+
+    /// <summary>Holds exactly the keys of the WPF reference, with no extra entries.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task ResourceSetHoldsExactlyTheReferenceKeys()
     {
         var manager = new ResourceManager(typeof(SR));
         using var set = manager.GetResourceSet(CultureInfo.InvariantCulture, createIfNotExists: true, tryParents: false);
@@ -142,22 +201,19 @@ public sealed class WindowsBaseResourcesParityTests
         }
 
         var expected = new List<string>();
-        foreach (var entry in Entries())
+        foreach (var entry in WindowsBaseWpfStringsReference.Entries)
         {
             expected.Add(entry.Key);
         }
 
-        await Assert.That(names.Count).IsEqualTo(ExpectedKeyCount);
+        await Assert.That(names.Count).IsEqualTo(expected.Count);
         await Assert.That(names).IsEquivalentTo(expected);
     }
 
-    /// <summary>Reports a missing resource name with the exact exception type.</summary>
-    /// <returns>The asynchronous assertions.</returns>
-    [Test]
-    public async Task UnknownKeyThrowsMissingManifestResourceException()
-    {
-        await Assert.That(static () => SR.Get("NoSuchWindowsBaseResource"))
-            .ThrowsExactly<MissingManifestResourceException>()
-            .WithMessageContaining("NoSuchWindowsBaseResource");
-    }
+    /// <summary>Reads the string property of SR that has the given resource name.</summary>
+    /// <param name="key">The property name, which is the resource name.</param>
+    /// <returns>The value of the property.</returns>
+    private static string ReadProperty(string key) =>
+        typeof(SR).GetProperty(key, BindingFlags.Static | BindingFlags.NonPublic)?.GetValue(null) as string
+        ?? throw new InvalidOperationException($"SR has no string property '{key}'.");
 }
