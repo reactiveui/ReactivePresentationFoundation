@@ -33,6 +33,9 @@ public sealed class DispatcherLegacyInvokePriorityTests
     /// <summary>The marker recorded by the callback that a foreign caller invokes.</summary>
     private const string ForeignMarker = "foreign";
 
+    /// <summary>The value returned by the send-priority invocation made while processing is disabled.</summary>
+    private const int DisabledSendValue = 3;
+
     /// <summary>The marker recorded by the argument-only overload.</summary>
     private const string DefaultMarker = "default";
 
@@ -251,9 +254,9 @@ public sealed class DispatcherLegacyInvokePriorityTests
             var foreignFailure = DispatcherLegacyInvokePriorityFixture.Capture(() => _ = foreign.Complete());
             return (Owner: owner, Foreign: foreignFailure);
         });
-        await Assert.That(result.Owner).IsTypeOf<ArgumentNullException>();
+        await Assert.That(result.Owner?.GetType()).IsEqualTo(typeof(ArgumentNullException));
         await Assert.That(((ArgumentNullException?)result.Owner)?.ParamName).IsEqualTo("method");
-        await Assert.That(result.Foreign).IsTypeOf<ArgumentNullException>();
+        await Assert.That(result.Foreign?.GetType()).IsEqualTo(typeof(ArgumentNullException));
         await Assert.That(((ArgumentNullException?)result.Foreign)?.ParamName).IsEqualTo("method");
     }
 
@@ -268,7 +271,7 @@ public sealed class DispatcherLegacyInvokePriorityTests
             foreign.Start();
             return DispatcherLegacyInvokePriorityFixture.Capture(() => _ = foreign.Complete());
         });
-        await Assert.That(failure).IsTypeOf<ArgumentOutOfRangeException>();
+        await Assert.That(failure?.GetType()).IsEqualTo(typeof(ArgumentOutOfRangeException));
         await Assert.That(((ArgumentOutOfRangeException?)failure)?.ParamName).IsEqualTo("timeout");
     }
 
@@ -287,10 +290,10 @@ public sealed class DispatcherLegacyInvokePriorityTests
             var send = DispatcherLegacyInvokePriorityFixture.Capture(() => _ = dispatcher.Invoke(failingSend, DispatcherPriority.Send));
             return (Action: action, Function: function, Send: send);
         });
-        await Assert.That(result.Action).IsTypeOf<InvalidOperationException>();
-        await Assert.That(result.Function).IsTypeOf<TargetInvocationException>();
-        await Assert.That(((TargetInvocationException?)result.Function)?.InnerException).IsTypeOf<InvalidOperationException>();
-        await Assert.That(result.Send).IsTypeOf<InvalidOperationException>();
+        await Assert.That(result.Action?.GetType()).IsEqualTo(typeof(InvalidOperationException));
+        await Assert.That(result.Function?.GetType()).IsEqualTo(typeof(TargetInvocationException));
+        await Assert.That(((TargetInvocationException?)result.Function)?.InnerException?.GetType()).IsEqualTo(typeof(InvalidOperationException));
+        await Assert.That(result.Send?.GetType()).IsEqualTo(typeof(InvalidOperationException));
     }
 
     /// <summary>Handled failures return null and report the same exception shapes to the unhandled-exception event.</summary>
@@ -315,5 +318,126 @@ public sealed class DispatcherLegacyInvokePriorityTests
         await Assert.That(result.Action).IsNull();
         await Assert.That(result.Function).IsNull();
         await Assert.That(result.Observed).IsEquivalentTo([typeof(InvalidOperationException), typeof(TargetInvocationException)], TUnit.Assertions.Enums.CollectionOrdering.Matching);
+    }
+
+    /// <summary>Single-argument WPF callbacks receive their argument, including null, and return their result on the owner.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task DefaultSingleArgumentCallbacksPassArgumentsAndResults()
+    {
+        var result = DispatcherLegacyInvokePriorityFixture.RunOnOwner(static dispatcher =>
+        {
+            var posted = new List<string>();
+            var value = dispatcher.Invoke((Delegate)new DispatcherOperationCallback(static argument => $"got:{argument}"), "x");
+            var nullValue = dispatcher.Invoke((Delegate)new DispatcherOperationCallback(static argument => argument is null ? "null" : "value"), (object?)null);
+            var sent = dispatcher.Invoke((Delegate)new SendOrPostCallback(state => posted.Add((string)state!)), "sent");
+            return (Value: value, NullValue: nullValue, Sent: sent, Posted: posted.ToArray());
+        });
+        await Assert.That(result.Value).IsEqualTo("got:x");
+        await Assert.That(result.NullValue).IsEqualTo("null");
+        await Assert.That(result.Sent).IsNull();
+        await Assert.That(result.Posted).IsEquivalentTo(["sent"], TUnit.Assertions.Enums.CollectionOrdering.Matching);
+    }
+
+    /// <summary>A foreign single-argument callback runs on the owner and returns its result to the foreign caller.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task ForeignDefaultSingleArgumentCallbackReturnsResult()
+    {
+        var result = DispatcherLegacyInvokePriorityFixture.RunOnOwner(static dispatcher =>
+        {
+            var foreign = new ForeignInvocation<object?>(() => dispatcher.Invoke((Delegate)new DispatcherOperationCallback(static argument => $"foreign:{argument}"), "q"));
+            foreign.Start();
+            return foreign.PumpUntilComplete(dispatcher);
+        });
+        await Assert.That(result).IsEqualTo("foreign:q");
+    }
+
+    /// <summary>A failing single-argument SendOrPostCallback surfaces its original exception from the owner.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task DefaultSingleArgumentCallbackFailureSurfacesRaw()
+    {
+        var failure = DispatcherLegacyInvokePriorityFixture.RunOnOwner(static dispatcher =>
+        {
+            var callback = new SendOrPostCallback(static _ => throw new InvalidOperationException("Unhandled send-or-post failure."));
+            return DispatcherLegacyInvokePriorityFixture.Capture(() => _ = dispatcher.Invoke((Delegate)callback, "x"));
+        });
+        await Assert.That(failure?.GetType()).IsEqualTo(typeof(InvalidOperationException));
+        await Assert.That(failure?.Message).IsEqualTo("Unhandled send-or-post failure.");
+    }
+
+    /// <summary>An unhandled foreign Action failure surfaces its original exception from the owner's queued operation.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task ForeignDefaultInvokeActionFailureSurfacesRaw()
+    {
+        var result = DispatcherLegacyInvokePriorityFixture.RunOnOwner(static dispatcher =>
+        {
+            var foreign = new ForeignInvocation<object?>(() => dispatcher.Invoke((Delegate)new Action(static () => throw new InvalidOperationException("Foreign action failure."))));
+            foreign.Start();
+            return DispatcherLegacyInvokePriorityFixture.Capture(() => _ = foreign.PumpUntilComplete(dispatcher));
+        });
+        await Assert.That(result?.GetType()).IsEqualTo(typeof(InvalidOperationException));
+        await Assert.That(result?.Message).IsEqualTo("Foreign action failure.");
+    }
+
+    /// <summary>An unhandled foreign function failure keeps the legacy TargetInvocationException wrapper from the owner's queued operation.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task ForeignDefaultInvokeFunctionFailureKeepsLegacyWrapping()
+    {
+        var result = DispatcherLegacyInvokePriorityFixture.RunOnOwner(static dispatcher =>
+        {
+            var foreign = new ForeignInvocation<object?>(() => dispatcher.Invoke((Delegate)new Func<int>(static () => throw new InvalidOperationException("Foreign function failure."))));
+            foreign.Start();
+            return DispatcherLegacyInvokePriorityFixture.Capture(() => _ = foreign.PumpUntilComplete(dispatcher));
+        });
+        await Assert.That(result?.GetType()).IsEqualTo(typeof(TargetInvocationException));
+        await Assert.That(((TargetInvocationException?)result)?.InnerException?.GetType()).IsEqualTo(typeof(InvalidOperationException));
+    }
+
+    /// <summary>A handled foreign Action failure reports its original exception and returns null to the foreign caller.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task ForeignDefaultInvokeHandledActionFailureReturnsNull()
+    {
+        var result = DispatcherLegacyInvokePriorityFixture.RunOnOwner(static dispatcher =>
+        {
+            var observed = new List<Type>();
+            DispatcherUnhandledExceptionEventHandler handler = (_, args) =>
+            {
+                observed.Add(args.Exception.GetType());
+                args.Handled = true;
+            };
+            dispatcher.UnhandledException += handler;
+            var foreign = new ForeignInvocation<object?>(() => dispatcher.Invoke((Delegate)new Action(static () => throw new InvalidOperationException("Handled foreign action failure."))));
+            foreign.Start();
+            var pumpFailure = DispatcherLegacyInvokePriorityFixture.Capture(() => _ = foreign.PumpUntilComplete(dispatcher));
+            var value = foreign.Complete();
+            dispatcher.UnhandledException -= handler;
+            return (Value: value, Pump: pumpFailure, Observed: observed.ToArray());
+        });
+        await Assert.That(result.Value).IsNull();
+        await Assert.That(result.Pump).IsNull();
+        await Assert.That(result.Observed).IsEquivalentTo([typeof(InvalidOperationException)], TUnit.Assertions.Enums.CollectionOrdering.Matching);
+    }
+
+    /// <summary>Owner waits throw while processing is disabled, while zero timeouts and explicit send invocations still complete.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task DefaultInvokeWaitsThrowWhileProcessingIsDisabled()
+    {
+        var result = DispatcherLegacyInvokePriorityFixture.RunOnOwner(static dispatcher =>
+        {
+            using var disabled = dispatcher.DisableProcessing();
+            var wait = DispatcherLegacyInvokePriorityFixture.Capture(() => _ = dispatcher.Invoke((Delegate)new Func<int>(static () => 1)));
+            var zero = dispatcher.Invoke((Delegate)new Func<int>(static () => 1), TimeSpan.Zero);
+            var send = dispatcher.Invoke((Delegate)new Func<int>(static () => DisabledSendValue), DispatcherPriority.Send);
+            return (Wait: wait, Zero: zero, Send: send);
+        });
+        await Assert.That(result.Wait?.GetType()).IsEqualTo(typeof(InvalidOperationException));
+        await Assert.That(result.Zero).IsNull();
+        await Assert.That(result.Send).IsEqualTo(DisabledSendValue);
     }
 }
