@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for full license information.
 // Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+using System.Collections.Frozen;
 using System.Diagnostics.CodeAnalysis;
 
 namespace System.Security.RightsManagement;
@@ -11,6 +12,14 @@ namespace System.Security.RightsManagement;
 /// <summary>Represents a (user, right) pair with an optional validity period.</summary>
 public class ContentGrant
 {
+    /// <summary>The thirteen rights that WPF Grant.cs accepts. A ContentRight value that is not listed here is rejected.</summary>
+    private static readonly FrozenSet<ContentRight> WpfGrantableRights = new ContentRight[]
+    {
+        ContentRight.View, ContentRight.Edit, ContentRight.Print, ContentRight.Extract, ContentRight.ObjectModel,
+        ContentRight.Owner, ContentRight.ViewRightsData, ContentRight.Forward, ContentRight.Reply, ContentRight.ReplyAll,
+        ContentRight.Sign, ContentRight.DocumentEdit, ContentRight.Export,
+    }.ToFrozenSet();
+
     /// <summary>The user that receives the right.</summary>
     private readonly ContentUser _user;
 
@@ -47,8 +56,7 @@ public class ContentGrant
     {
         ArgumentNullException.ThrowIfNull(user);
 
-        // Every ContentRight value is grantable, which matches the rights that WPF accepts.
-        if (!Enum.IsDefined(right))
+        if (!WpfGrantableRights.Contains(right))
         {
             throw new ArgumentOutOfRangeException(nameof(right));
         }

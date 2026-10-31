@@ -99,12 +99,14 @@ public class SecureEnvironment : IDisposable
         throw RightsManagementPlatform.Unsupported("SecureEnvironment.Create(string, AuthenticationType, UserActivationMode)");
     }
 
-    /// <summary>Reports whether a user is activated on this machine, so that initialization does not need a network transaction.</summary>
+    /// <summary>Checks whether a user is activated on this machine. RPF cannot perform this check.</summary>
     /// <param name="user">The Windows or Passport user to check.</param>
-    /// <returns>Whether the machine and the user are activated.</returns>
+    /// <returns>Never returned: RPF throws for every argument, because the activation status needs the Windows Rights Management service.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="user"/> is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="user"/> is neither Windows nor Passport authenticated.</exception>
-    /// <exception cref="PlatformNotSupportedException">Activation status needs the Windows Rights Management service, which RPF does not implement.</exception>
+    /// <exception cref="PlatformNotSupportedException">
+    /// <paramref name="user"/> is Windows or Passport authenticated, and the activation check needs the Windows Rights Management service, which RPF does not implement.
+    /// </exception>
     public static bool IsUserActivated(ContentUser user)
     {
         ArgumentNullException.ThrowIfNull(user);
@@ -145,6 +147,10 @@ public class SecureEnvironment : IDisposable
         GC.SuppressFinalize(this);
     }
 
+    /// <summary>Throws when the environment has been disposed.</summary>
+    /// <exception cref="ObjectDisposedException">The environment has been disposed.</exception>
+    internal void CheckDisposed() => ObjectDisposedException.ThrowIf(_disposed, typeof(SecureEnvironment));
+
     /// <summary>Releases the resources held by the secure environment.</summary>
     /// <param name="disposing"><see langword="true"/> when called from <see cref="Dispose()"/>; <see langword="false"/> otherwise.</param>
     protected virtual void Dispose(bool disposing)
@@ -157,8 +163,4 @@ public class SecureEnvironment : IDisposable
     /// <param name="user">The user to check.</param>
     /// <returns><see langword="true"/> when the user is Windows or Passport authenticated; otherwise <see langword="false"/>.</returns>
     private static bool IsActivatableUser(ContentUser user) => user.AuthenticationType is AuthenticationType.Windows or AuthenticationType.Passport;
-
-    /// <summary>Throws when the environment has been disposed.</summary>
-    /// <exception cref="ObjectDisposedException">The environment has been disposed.</exception>
-    private void CheckDisposed() => ObjectDisposedException.ThrowIf(_disposed, typeof(SecureEnvironment));
 }

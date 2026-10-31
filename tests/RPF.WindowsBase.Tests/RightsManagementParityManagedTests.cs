@@ -41,6 +41,14 @@ public sealed class RightsManagementParityManagedTests
     /// <summary>A cipher buffer used to check that disposed providers reject encryption calls.</summary>
     private static readonly byte[] CipherSample = [1];
 
+    /// <summary>The thirteen rights that WPF Grant.cs accepts.</summary>
+    private static readonly ContentRight[] WpfGrantableRights =
+    [
+        ContentRight.View, ContentRight.Edit, ContentRight.Print, ContentRight.Extract, ContentRight.ObjectModel,
+        ContentRight.Owner, ContentRight.ViewRightsData, ContentRight.Forward, ContentRight.Reply, ContentRight.ReplyAll,
+        ContentRight.Sign, ContentRight.DocumentEdit, ContentRight.Export,
+    ];
+
     /// <summary>A grant without dates is unbounded, and a grant keeps the user, right and validity period it was given.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
@@ -70,13 +78,16 @@ public sealed class RightsManagementParityManagedTests
         await Assert.That(grant.ValidUntil).IsEqualTo(PeriodStart);
     }
 
-    /// <summary>Every ContentRight value that WPF lists is accepted by a grant.</summary>
+    /// <summary>A grant accepts exactly the thirteen rights that WPF lists, and the enumeration declares no other right.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    public async Task ContentGrantAcceptsEveryWpfRight()
+    public async Task ContentGrantAcceptsExactlyTheWpfRights()
     {
+        // Fails when ContentRight gains a value that the WPF list does not contain, so the check is updated with the enum.
+        await Assert.That(Enum.GetValues<ContentRight>()).IsEquivalentTo(WpfGrantableRights);
+
         var user = RightsManagementParityHelpers.WindowsUser();
-        foreach (var right in Enum.GetValues<ContentRight>())
+        foreach (var right in WpfGrantableRights)
         {
             var grant = new ContentGrant(user, right);
             await Assert.That(grant.Right).IsEqualTo(right);
@@ -334,17 +345,16 @@ public sealed class RightsManagementParityManagedTests
         await Assert.That(() => license.Sign(environment, out _)).Throws<ObjectDisposedException>();
     }
 
-    /// <summary>An unsigned publish license with an owner does not read the environment user, so a disposed environment is not reported.</summary>
+    /// <summary>An unsigned publish license rejects a disposed environment even when it has an owner, which deviates from WPF.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    public async Task SignDoesNotReadEnvironmentUserWhenOwnerIsSet()
+    public async Task SignRejectsDisposedEnvironmentWhenOwnerIsSet()
     {
         var license = new UnsignedPublishLicense { Owner = RightsManagementParityHelpers.WindowsUser() };
         var environment = RightsManagementParityHelpers.CreateEnvironment(RightsManagementParityHelpers.WindowsUser());
         environment.Dispose();
 
-        var exception = RightsManagementParityHelpers.CaptureException<PlatformNotSupportedException>(() => license.Sign(environment, out _));
-        await Assert.That(exception.Message).Contains("UnsignedPublishLicense.Sign");
+        await Assert.That(() => license.Sign(environment, out _)).Throws<ObjectDisposedException>();
     }
 
     /// <summary>A crypto provider exposes the grants it was bound with.</summary>

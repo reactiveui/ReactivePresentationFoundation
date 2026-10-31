@@ -197,6 +197,24 @@ public sealed class RightsManagementParityUnsupportedTests
         await Assert.That(noUi.Message).Contains("PublishLicense.AcquireUseLicenseNoUI");
     }
 
+    /// <summary>Operations that need the service reject a disposed secure environment with ObjectDisposedException, after the null check.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task ServiceOperationsRejectDisposedEnvironment()
+    {
+        var license = RightsManagementParityHelpers.CreateUseLicense(Guid.NewGuid(), RightsManagementParityHelpers.WindowsUser());
+        var publish = RightsManagementParityHelpers.CreatePublishLicense(Guid.NewGuid());
+        await Assert.That(() => license.Bind(null)).Throws<ArgumentNullException>();
+        await Assert.That(() => publish.AcquireUseLicense(null)).Throws<ArgumentNullException>();
+        await Assert.That(() => publish.AcquireUseLicenseNoUI(null)).Throws<ArgumentNullException>();
+
+        var environment = RightsManagementParityHelpers.CreateEnvironment(RightsManagementParityHelpers.WindowsUser());
+        environment.Dispose();
+        await Assert.That(() => license.Bind(environment)).Throws<ObjectDisposedException>();
+        await Assert.That(() => publish.AcquireUseLicense(environment)).Throws<ObjectDisposedException>();
+        await Assert.That(() => publish.AcquireUseLicenseNoUI(environment)).Throws<ObjectDisposedException>();
+    }
+
     /// <summary>Decrypting a publish license validates the crypto provider, then requires an owner or view-rights-data grant before the service.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
@@ -218,17 +236,19 @@ public sealed class RightsManagementParityUnsupportedTests
         await Assert.That(viewRightsException.Message).Contains("PublishLicense.DecryptUnsignedPublishLicense");
     }
 
-    /// <summary>A disposed crypto provider with an owner grant reports RightNotGranted before the service is used.</summary>
+    /// <summary>A disposed crypto provider is rejected with ObjectDisposedException, like its other members, before the grant check.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    public async Task DecryptUnsignedPublishLicenseTreatsDisposedProviderAsNotGranted()
+    public async Task DecryptUnsignedPublishLicenseRejectsDisposedProvider()
     {
         var publish = RightsManagementParityHelpers.CreatePublishLicense(Guid.NewGuid());
-        var provider = RightsManagementParityHelpers.CreateCryptoProvider(ContentRight.Owner);
-        provider.Dispose();
+        var owner = RightsManagementParityHelpers.CreateCryptoProvider(ContentRight.Owner);
+        owner.Dispose();
+        await Assert.That(() => publish.DecryptUnsignedPublishLicense(owner)).Throws<ObjectDisposedException>();
 
-        var exception = RightsManagementParityHelpers.CaptureException<RightsManagementException>(() => publish.DecryptUnsignedPublishLicense(provider));
-        await Assert.That(exception.FailureCode).IsEqualTo(RightsManagementFailureCode.RightNotGranted);
+        var viewOnly = RightsManagementParityHelpers.CreateCryptoProvider(ContentRight.View);
+        viewOnly.Dispose();
+        await Assert.That(() => publish.DecryptUnsignedPublishLicense(viewOnly)).Throws<ObjectDisposedException>();
     }
 
     /// <summary>Encryption, decryption and the cipher queries validate their arguments, then report unsupported.</summary>

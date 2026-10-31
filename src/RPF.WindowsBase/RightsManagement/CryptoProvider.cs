@@ -129,13 +129,16 @@ public class CryptoProvider : IDisposable
     /// <summary>Decrypts a publish license with the owner or view-rights-data grant.</summary>
     /// <param name="serializedPublishLicense">The serialized signed publish license.</param>
     /// <returns>The unsigned publish license.</returns>
-    /// <exception cref="RightsManagementException">The provider has no owner or view-rights-data grant, or it has been disposed.</exception>
+    /// <exception cref="ObjectDisposedException">The provider has been disposed.</exception>
+    /// <exception cref="RightsManagementException">The provider has no owner or view-rights-data grant.</exception>
     /// <exception cref="PlatformNotSupportedException">Decryption needs the Windows Rights Management service, which RPF does not implement.</exception>
     internal UnsignedPublishLicense DecryptPublishLicense(string serializedPublishLicense)
     {
+        // WPF has no check here and throws NullReferenceException after disposal; RPF throws ObjectDisposedException like the other members.
+        CheckDisposed();
         ArgumentNullException.ThrowIfNull(serializedPublishLicense);
 
-        if (_disposed || !HasOwnerOrViewRightsData())
+        if (!HasOwnerOrViewRightsData())
         {
             throw new RightsManagementException(RightsManagementFailureCode.RightNotGranted);
         }

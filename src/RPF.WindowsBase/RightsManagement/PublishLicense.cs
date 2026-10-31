@@ -68,9 +68,8 @@ public class PublishLicense
     /// <param name="cryptoProvider">The crypto provider from a bound use license with owner or view-rights-data rights.</param>
     /// <returns>The unsigned publish license.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="cryptoProvider"/> is <see langword="null"/>.</exception>
-    /// <exception cref="RightsManagementException">
-    /// <paramref name="cryptoProvider"/> has no owner or view-rights-data grant, or it has been disposed.
-    /// </exception>
+    /// <exception cref="ObjectDisposedException"><paramref name="cryptoProvider"/> has been disposed.</exception>
+    /// <exception cref="RightsManagementException"><paramref name="cryptoProvider"/> has no owner or view-rights-data grant.</exception>
     /// <exception cref="PlatformNotSupportedException">Decryption needs the Windows Rights Management service, which RPF does not implement.</exception>
     public UnsignedPublishLicense DecryptUnsignedPublishLicense(CryptoProvider cryptoProvider)
     {
@@ -83,10 +82,12 @@ public class PublishLicense
     /// <param name="secureEnvironment">The secure environment of the user that requests the use license.</param>
     /// <returns>The use license.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="secureEnvironment"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ObjectDisposedException"><paramref name="secureEnvironment"/> has been disposed.</exception>
     /// <exception cref="PlatformNotSupportedException">Acquiring a use license needs the Windows Rights Management service, which RPF does not implement.</exception>
     public UseLicense AcquireUseLicense(SecureEnvironment secureEnvironment)
     {
         ArgumentNullException.ThrowIfNull(secureEnvironment);
+        secureEnvironment.CheckDisposed();
 
         throw RightsManagementPlatform.Unsupported("PublishLicense.AcquireUseLicense");
     }
@@ -95,10 +96,12 @@ public class PublishLicense
     /// <param name="secureEnvironment">The secure environment of the user that requests the use license.</param>
     /// <returns>The use license.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="secureEnvironment"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ObjectDisposedException"><paramref name="secureEnvironment"/> has been disposed.</exception>
     /// <exception cref="PlatformNotSupportedException">Acquiring a use license needs the Windows Rights Management service, which RPF does not implement.</exception>
     public UseLicense AcquireUseLicenseNoUI(SecureEnvironment secureEnvironment)
     {
         ArgumentNullException.ThrowIfNull(secureEnvironment);
+        secureEnvironment.CheckDisposed();
 
         throw RightsManagementPlatform.Unsupported("PublishLicense.AcquireUseLicenseNoUI");
     }

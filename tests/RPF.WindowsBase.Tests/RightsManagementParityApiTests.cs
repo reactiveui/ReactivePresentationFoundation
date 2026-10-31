@@ -64,6 +64,115 @@ public sealed class RightsManagementParityApiTests
         [typeof(UseLicense)] = (1, 0),
     };
 
+    /// <summary>The public and protected member signatures of each type, from the WindowsBase reference metadata. Out parameters omit the by-reference marker.</summary>
+    private static readonly Dictionary<Type, string[]> ExpectedSignatures = new()
+    {
+        [typeof(ContentGrant)] =
+        [
+            "CTOR public (System.Security.RightsManagement.ContentUser user, System.Security.RightsManagement.ContentRight right)",
+            "CTOR public (System.Security.RightsManagement.ContentUser user, System.Security.RightsManagement.ContentRight right, System.DateTime validFrom, System.DateTime validUntil)",
+            "PROP System.DateTime ValidFrom get=public set=none",
+            "PROP System.DateTime ValidUntil get=public set=none",
+            "PROP System.Security.RightsManagement.ContentRight Right get=public set=none",
+            "PROP System.Security.RightsManagement.ContentUser User get=public set=none",
+        ],
+        [typeof(ContentUser)] =
+        [
+            "CTOR public (System.String name, System.Security.RightsManagement.AuthenticationType authenticationType)",
+            "PROP System.Security.RightsManagement.AuthenticationType AuthenticationType get=public set=none",
+            "PROP System.Security.RightsManagement.ContentUser AnyoneUser get=public set=none static",
+            "PROP System.Security.RightsManagement.ContentUser OwnerUser get=public set=none static",
+            "PROP System.String Name get=public set=none",
+            "METHOD public System.Boolean IsAuthenticated()",
+            "METHOD public override System.Boolean Equals(System.Object obj)",
+            "METHOD public override System.Int32 GetHashCode()",
+        ],
+        [typeof(CryptoProvider)] =
+        [
+            "PROP System.Boolean CanDecrypt get=public set=none",
+            "PROP System.Boolean CanEncrypt get=public set=none",
+            "PROP System.Boolean CanMergeBlocks get=public set=none",
+            "PROP System.Collections.ObjectModel.ReadOnlyCollection<System.Security.RightsManagement.ContentGrant> BoundGrants get=public set=none",
+            "PROP System.Int32 BlockSize get=public set=none",
+            "METHOD protected override System.Void Finalize()",
+            "METHOD protected virtual System.Void Dispose(System.Boolean disposing)",
+            "METHOD public System.Byte[] Decrypt(System.Byte[] cryptoText)",
+            "METHOD public System.Byte[] Encrypt(System.Byte[] clearText)",
+            "METHOD public System.Void Dispose()",
+        ],
+        [typeof(LocalizedNameDescriptionPair)] =
+        [
+            "CTOR public (System.String name, System.String description)",
+            "PROP System.String Description get=public set=none",
+            "PROP System.String Name get=public set=none",
+            "METHOD public override System.Boolean Equals(System.Object obj)",
+            "METHOD public override System.Int32 GetHashCode()",
+        ],
+        [typeof(PublishLicense)] =
+        [
+            "CTOR public (System.String signedPublishLicense)",
+            "PROP System.Guid ContentId get=public set=none",
+            "PROP System.String ReferralInfoName get=public set=none",
+            "PROP System.Uri ReferralInfoUri get=public set=none",
+            "PROP System.Uri UseLicenseAcquisitionUrl get=public set=none",
+            "METHOD public System.Security.RightsManagement.UnsignedPublishLicense DecryptUnsignedPublishLicense(System.Security.RightsManagement.CryptoProvider cryptoProvider)",
+            "METHOD public System.Security.RightsManagement.UseLicense AcquireUseLicense(System.Security.RightsManagement.SecureEnvironment secureEnvironment)",
+            "METHOD public System.Security.RightsManagement.UseLicense AcquireUseLicenseNoUI(System.Security.RightsManagement.SecureEnvironment secureEnvironment)",
+            "METHOD public override System.String ToString()",
+        ],
+        [typeof(RightsManagementException)] =
+        [
+            "CTOR protected (System.Runtime.Serialization.SerializationInfo info, System.Runtime.Serialization.StreamingContext context)",
+            "CTOR public ()",
+            "CTOR public (System.Security.RightsManagement.RightsManagementFailureCode failureCode)",
+            "CTOR public (System.Security.RightsManagement.RightsManagementFailureCode failureCode, System.Exception innerException)",
+            "CTOR public (System.Security.RightsManagement.RightsManagementFailureCode failureCode, System.String message)",
+            "CTOR public (System.Security.RightsManagement.RightsManagementFailureCode failureCode, System.String message, System.Exception innerException)",
+            "CTOR public (System.String message)",
+            "CTOR public (System.String message, System.Exception innerException)",
+            "PROP System.Security.RightsManagement.RightsManagementFailureCode FailureCode get=public set=none",
+            "METHOD public override System.Void GetObjectData(System.Runtime.Serialization.SerializationInfo info, System.Runtime.Serialization.StreamingContext context)",
+        ],
+        [typeof(SecureEnvironment)] =
+        [
+            "PROP System.Security.RightsManagement.ContentUser User get=public set=none",
+            "PROP System.String ApplicationManifest get=public set=none",
+            "METHOD protected virtual System.Void Dispose(System.Boolean disposing)",
+            "METHOD public System.Void Dispose()",
+            "METHOD public static System.Boolean IsUserActivated(System.Security.RightsManagement.ContentUser user)",
+            "METHOD public static System.Collections.ObjectModel.ReadOnlyCollection<System.Security.RightsManagement.ContentUser> GetActivatedUsers()",
+            "METHOD public static System.Security.RightsManagement.SecureEnvironment Create(System.String applicationManifest, "
+                + "System.Security.RightsManagement.AuthenticationType authentication, System.Security.RightsManagement.UserActivationMode userActivationMode)",
+            "METHOD public static System.Security.RightsManagement.SecureEnvironment Create(System.String applicationManifest, System.Security.RightsManagement.ContentUser user)",
+            "METHOD public static System.Void RemoveActivatedUser(System.Security.RightsManagement.ContentUser user)",
+        ],
+        [typeof(UnsignedPublishLicense)] =
+        [
+            "CTOR public ()",
+            "CTOR public (System.String publishLicenseTemplate)",
+            "PROP System.Collections.Generic.ICollection<System.Security.RightsManagement.ContentGrant> Grants get=public set=none",
+            "PROP System.Collections.Generic.IDictionary<System.Int32,System.Security.RightsManagement.LocalizedNameDescriptionPair> LocalizedNameDescriptionDictionary get=public set=none",
+            "PROP System.Guid ContentId get=public set=public",
+            "PROP System.Security.RightsManagement.ContentUser Owner get=public set=public",
+            "PROP System.String ReferralInfoName get=public set=public",
+            "PROP System.Uri ReferralInfoUri get=public set=public",
+            "METHOD public System.Security.RightsManagement.PublishLicense Sign(System.Security.RightsManagement.SecureEnvironment secureEnvironment, "
+                + "out System.Security.RightsManagement.UseLicense authorUseLicense)",
+            "METHOD public override System.String ToString()",
+        ],
+        [typeof(UseLicense)] =
+        [
+            "CTOR public (System.String useLicense)",
+            "PROP System.Collections.Generic.IDictionary<System.String,System.String> ApplicationData get=public set=none",
+            "PROP System.Guid ContentId get=public set=none",
+            "PROP System.Security.RightsManagement.ContentUser Owner get=public set=none",
+            "METHOD public System.Security.RightsManagement.CryptoProvider Bind(System.Security.RightsManagement.SecureEnvironment secureEnvironment)",
+            "METHOD public override System.Boolean Equals(System.Object x)",
+            "METHOD public override System.Int32 GetHashCode()",
+            "METHOD public override System.String ToString()",
+        ],
+    };
+
     /// <summary>Every type is a public, unsealed, non-abstract class.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
@@ -271,5 +380,174 @@ public sealed class RightsManagementParityApiTests
         await Assert.That((int)internalType).IsEqualTo(InternalAuthenticationOrdinal);
         await Assert.That((int)permanent).IsEqualTo(0);
         await Assert.That((int)temporary).IsEqualTo(1);
+    }
+
+    /// <summary>Every public and protected member has the parameter types, parameter names, accessors and modifiers of the WindowsBase reference metadata.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task MemberSignaturesMatchWpfReferenceMetadata()
+    {
+        foreach (var (type, expected) in ExpectedSignatures)
+        {
+            await Assert.That(DescribeMembers(type)).IsEquivalentTo(expected);
+        }
+    }
+
+    /// <summary>Describes each public and protected member that a type declares, in the layout of the reference metadata.</summary>
+    /// <param name="type">The type to describe.</param>
+    /// <returns>One description per member.</returns>
+    private static List<string> DescribeMembers(Type type)
+    {
+        const BindingFlags flags = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.Static | BindingFlags.DeclaredOnly;
+        var lines = new List<string>();
+        AddConstructors(type, flags, lines);
+        AddProperties(type, flags, lines);
+        AddMethods(type, flags, lines);
+        return lines;
+    }
+
+    /// <summary>Adds a description for each exposed constructor that a type declares.</summary>
+    /// <param name="type">The type to describe.</param>
+    /// <param name="flags">The binding flags that select the declared members.</param>
+    /// <param name="lines">The list that receives the descriptions.</param>
+    private static void AddConstructors(Type type, BindingFlags flags, List<string> lines)
+    {
+        foreach (var constructor in type.GetConstructors(flags))
+        {
+            if (IsExposed(constructor))
+            {
+                lines.Add($"CTOR {Visibility(constructor)} ({FormatParameters(constructor.GetParameters())})");
+            }
+        }
+    }
+
+    /// <summary>Adds a description for each exposed property that a type declares.</summary>
+    /// <param name="type">The type to describe.</param>
+    /// <param name="flags">The binding flags that select the declared members.</param>
+    /// <param name="lines">The list that receives the descriptions.</param>
+    private static void AddProperties(Type type, BindingFlags flags, List<string> lines)
+    {
+        foreach (var property in type.GetProperties(flags))
+        {
+            if (!IsExposed(property.GetMethod) && !IsExposed(property.SetMethod))
+            {
+                continue;
+            }
+
+            var isStatic = property.GetMethod is { IsStatic: true } || property.SetMethod is { IsStatic: true };
+            var staticSuffix = isStatic ? " static" : string.Empty;
+            lines.Add($"PROP {FormatType(property.PropertyType)} {property.Name} get={Access(property.GetMethod)} set={Access(property.SetMethod)}{staticSuffix}");
+        }
+    }
+
+    /// <summary>Adds a description for each exposed method that a type declares, except property accessors.</summary>
+    /// <param name="type">The type to describe.</param>
+    /// <param name="flags">The binding flags that select the declared members.</param>
+    /// <param name="lines">The list that receives the descriptions.</param>
+    private static void AddMethods(Type type, BindingFlags flags, List<string> lines)
+    {
+        foreach (var method in type.GetMethods(flags))
+        {
+            if (!method.IsSpecialName && IsExposed(method))
+            {
+                lines.Add($"METHOD {Visibility(method)} {Modifiers(method)}{FormatType(method.ReturnType)} {method.Name}({FormatParameters(method.GetParameters())})");
+            }
+        }
+    }
+
+    /// <summary>Reports whether a member is public or visible to derived types.</summary>
+    /// <param name="member">The member to check, or <see langword="null"/> when the accessor is absent.</param>
+    /// <returns><see langword="true"/> when the member is public, protected or protected internal; otherwise <see langword="false"/>.</returns>
+    private static bool IsExposed(MethodBase? member) => member is not null && (member.IsPublic || member.IsFamily || member.IsFamilyOrAssembly);
+
+    /// <summary>Gets the access level of an accessor, or <c>none</c> when the accessor is absent.</summary>
+    /// <param name="accessor">The accessor to describe, or <see langword="null"/>.</param>
+    /// <returns>The access level.</returns>
+    private static string Access(MethodInfo? accessor) => accessor is null ? "none" : Visibility(accessor);
+
+    /// <summary>Gets the access level of a member in the reference metadata wording.</summary>
+    /// <param name="member">The member to describe.</param>
+    /// <returns>The access level.</returns>
+    private static string Visibility(MethodBase member)
+    {
+        if (member.IsPublic)
+        {
+            return "public";
+        }
+
+        if (member.IsFamily)
+        {
+            return "protected";
+        }
+
+        return member.IsFamilyOrAssembly ? "protected internal" : "internal";
+    }
+
+    /// <summary>Gets the modifiers of a method in the reference metadata wording, including the trailing space.</summary>
+    /// <param name="method">The method to describe.</param>
+    /// <returns>The modifiers, or an empty string.</returns>
+    private static string Modifiers(MethodInfo method)
+    {
+        if (method.IsStatic)
+        {
+            return "static ";
+        }
+
+        if (method.IsAbstract)
+        {
+            return "abstract ";
+        }
+
+        if (method.IsVirtual && !method.IsFinal)
+        {
+            return (method.Attributes & MethodAttributes.NewSlot) != 0 ? "virtual " : "override ";
+        }
+
+        return string.Empty;
+    }
+
+    /// <summary>Formats a parameter list with each parameter's direction, type and name.</summary>
+    /// <param name="parameters">The parameters to format.</param>
+    /// <returns>The comma separated parameter list.</returns>
+    private static string FormatParameters(ParameterInfo[] parameters)
+    {
+        var parts = new List<string>(parameters.Length);
+        foreach (var parameter in parameters)
+        {
+            var direction = parameter.IsOut ? "out " : string.Empty;
+            parts.Add($"{direction}{FormatType(parameter.ParameterType)} {parameter.Name}");
+        }
+
+        return string.Join(", ", parts);
+    }
+
+    /// <summary>Formats a type with its full name, generic arguments and array rank, without the by-reference marker.</summary>
+    /// <param name="type">The type to format.</param>
+    /// <returns>The formatted type.</returns>
+    private static string FormatType(Type type)
+    {
+        if (type.IsByRef)
+        {
+            return FormatType(type.GetElementType()!);
+        }
+
+        if (type.IsArray)
+        {
+            return $"{FormatType(type.GetElementType()!)}[]";
+        }
+
+        if (!type.IsGenericType)
+        {
+            return type.FullName!;
+        }
+
+        var definition = type.GetGenericTypeDefinition().FullName!;
+        var arguments = new List<string>();
+        foreach (var argument in type.GetGenericArguments())
+        {
+            arguments.Add(FormatType(argument));
+        }
+
+        return $"{definition[..definition.IndexOf('`')]}<{string.Join(",", arguments)}>";
     }
 }

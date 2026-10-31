@@ -66,10 +66,10 @@ public class ContentUser
     /// <summary>Gets the fully qualified SMTP address, or the persona name for internal users.</summary>
     public string Name => _name;
 
-    /// <summary>Reports whether the user is activated on this machine and can be used without a prompt.</summary>
-    /// <returns><see langword="false"/> for internal users; otherwise the activation status of the user.</returns>
+    /// <summary>Reports whether the user is activated on this machine. RPF cannot perform this check for Windows or Passport users.</summary>
+    /// <returns><see langword="false"/> when the user is neither Windows nor Passport authenticated.</returns>
     /// <exception cref="PlatformNotSupportedException">
-    /// The user is Windows or Passport authenticated, which needs the Windows Rights Management service that RPF does not implement.
+    /// The user is Windows or Passport authenticated, and the activation check needs the Windows Rights Management service, which RPF does not implement.
     /// </exception>
     public bool IsAuthenticated()
     {

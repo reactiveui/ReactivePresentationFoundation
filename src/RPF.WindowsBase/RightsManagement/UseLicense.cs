@@ -67,10 +67,12 @@ public class UseLicense
     /// <param name="secureEnvironment">The secure environment of the user that binds the license.</param>
     /// <returns>A crypto provider that exposes the bound grants.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="secureEnvironment"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ObjectDisposedException"><paramref name="secureEnvironment"/> has been disposed.</exception>
     /// <exception cref="PlatformNotSupportedException">Binding needs the Windows Rights Management service, which RPF does not implement.</exception>
     public CryptoProvider Bind(SecureEnvironment secureEnvironment)
     {
         ArgumentNullException.ThrowIfNull(secureEnvironment);
+        secureEnvironment.CheckDisposed();
 
         throw RightsManagementPlatform.Unsupported("UseLicense.Bind");
     }

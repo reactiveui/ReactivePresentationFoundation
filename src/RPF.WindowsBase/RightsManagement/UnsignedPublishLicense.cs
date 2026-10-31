@@ -60,16 +60,14 @@ public class UnsignedPublishLicense
     /// <param name="authorUseLicense">When this method returns, the use license that the author can use.</param>
     /// <returns>The signed publish license.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="secureEnvironment"/> is <see langword="null"/>.</exception>
-    /// <exception cref="ObjectDisposedException">
-    /// The owner is not set and <paramref name="secureEnvironment"/> has been disposed.
-    /// </exception>
+    /// <exception cref="ObjectDisposedException"><paramref name="secureEnvironment"/> has been disposed.</exception>
     /// <exception cref="PlatformNotSupportedException">Signing needs the Windows Rights Management service, which RPF does not implement.</exception>
     public PublishLicense Sign(SecureEnvironment secureEnvironment, out UseLicense authorUseLicense)
     {
         ArgumentNullException.ThrowIfNull(secureEnvironment);
 
-        // WPF reads the environment user only when no owner is set, so a disposed environment fails here only in that case.
-        _ = Owner ?? secureEnvironment.User;
+        // WPF checks the environment only when no owner is set; RPF rejects a disposed environment in both cases.
+        secureEnvironment.CheckDisposed();
 
         throw RightsManagementPlatform.Unsupported("UnsignedPublishLicense.Sign");
     }
