@@ -18,7 +18,6 @@
     "wb-component-dispatcher-parity",
     "wb-diagnostics-compat-parity",
     "fe-layout-property-fields-parity",
-    "wb-compound-storage-parity",
     "wb-contenttype-internal-parity",
     "wb-windowsbase-resources-parity",
     "wb-rights-management-parity",
@@ -91,6 +90,17 @@
           "tests/RPF.Baml.Tests/WpfDeferredLoaderLineInfo"
         ],
         "tokenHash": "8355F0ED7C77EE88ECB70B8037E102E1C560E7721E5E93B94089A0A016310DC6"
+      },
+      "wb-compound-storage-parity": {
+        "owner": "claude-haiku-fixcompound4-3e7b9d1f5a2c48e6b0d4f8a2c6e0b4d8",
+        "expiresUtc": "2026-10-31T08:11:09.6091973\u002B00:00",
+        "scopes": [
+          "src/RPF.WindowsBase/Packaging/StorageInfo",
+          "src/RPF.WindowsBase/Packaging/StreamInfo",
+          "src/RPF.WindowsBase/Packaging/CompoundFile",
+          "tests/RPF.WindowsBase.Tests/CompoundStorageParity"
+        ],
+        "tokenHash": "C93D0BFFF5592D8B00A0F2820BD4B3069617B9F197EC8CEEA12D5753F8107925"
       }
     },
     "completed": {
@@ -6682,6 +6692,13 @@
         "command": "release",
         "baseCommit": "b47a109a549702f9d5eaf8d0aea944f31153d354",
         "validUntilUtc": "2026-10-31T07:33:40.2838357\u002B00:00"
+      },
+      "b60b8fff30534b2bb21f46afe1877052": {
+        "id": "wb-compound-storage-parity",
+        "owner": "claude-haiku-fixcompound4-3e7b9d1f5a2c48e6b0d4f8a2c6e0b4d8",
+        "command": "claim",
+        "baseCommit": "84fdd9689decb7ec82d83ce6fead0b3ed39af933",
+        "validUntilUtc": "2026-10-31T08:11:09.6091973\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -10249,7 +10266,7 @@
     {
       "id": "wb-compound-storage-parity",
       "priority": 1,
-      "status": "ready",
+      "status": "in-progress",
       "title": "Add WPF compound file StorageInfo and StreamInfo",
       "source": "WPF WindowsBase exposes System.IO.Packaging.StorageInfo and StreamInfo over OLE compound files; the API inventory shows neither type exists in RPF.",
       "dependsOn": [],
@@ -10264,7 +10281,16 @@
         "Add focused TUnit tests for API shape against the WPF reference metadata, round-trip, large stream, nested storage, error and disposal cases; run Windows and Linux on net10.0 and net11.0. Allocation-conscious sector handling is expected."
       ],
       "nextActions": "Claim before editing; read dotnet/wpf MS/Internal/IO/Packaging/CompoundFile sources and the existing StorageRoot surface in RPF.",
-      "claim": null,
+      "claim": {
+        "owner": "claude-haiku-fixcompound4-3e7b9d1f5a2c48e6b0d4f8a2c6e0b4d8",
+        "expiresUtc": "2026-10-31T08:11:09.6091973\u002B00:00",
+        "scopes": [
+          "src/RPF.WindowsBase/Packaging/StorageInfo",
+          "src/RPF.WindowsBase/Packaging/StreamInfo",
+          "src/RPF.WindowsBase/Packaging/CompoundFile",
+          "tests/RPF.WindowsBase.Tests/CompoundStorageParity"
+        ]
+      },
       "lastCheckpoint": {
         "commit": "5c80498a9d8002e5125e07d418c6f098a2c8031a",
         "summary": "Finding 1 fixed: DestroyElement drops DataSpaceMap entries that name the destroyed element or a node below it (CompoundFileDataSpaces.RemoveMappingsFor), so a recreated stream opens plain, and deleting a mapped storage is covered. Finding 2 fixed: a reopen that fails after a rename binds the tables to CompoundFileDeferredStream, keeps _structureChanged true and throws IOException; a failed rename reopen uses the same fallback; ContainerFileOpener is the internal seam the test uses. Finding 3 fixed in the docs only: the stream-backed damage and its limitation are stated; the mechanism is unchanged (decision a). Finding 4 fixed: unmapped streams return through BufferedStream, data space streams stay unbuffered, created elements are not looked up, and the remark is removed; the capability properties follow handle state as the WPF CFStream does; a read past the buffer end is now ArgumentOutOfRangeException as in WPF. Finding 5 fixed: relative seeks compare before adding, so Seek to long.MaxValue with Current or End throws ArgumentOutOfRangeException. Finding 6 fixed: the failed-commit test runs on Windows (a handle blocks the rename) and Linux (a read-only directory blocks the temporary image) with no early return; new tests cover a deleted mapped element, an unknown component type, an entry length mismatch, the 1 MiB part limit, a missing DataSpaceInfo and a missing TransformInfo; the allocation assertion is replaced by BufferChunkCount after Flush. Finding 7 fixed: the Position setter and StreamAccess test comments are corrected. Left as decided: the rename commit, IOException versus FileFormatException, the per-GetStream map parse, the four nullable directives, ObjectDisposedException for invalidated streams, and the 4 GiB position limit.",
