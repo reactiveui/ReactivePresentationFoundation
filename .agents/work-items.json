@@ -14,6 +14,7 @@
     "dependency-property-recovery-publication",
     "uielement-isvisible-parity",
     "wb-component-dispatcher-parity",
+    "wb-diagnostics-compat-parity",
     "fe-layout-property-fields-parity",
     "wb-compound-storage-parity",
     "wb-contenttype-internal-parity",
@@ -97,15 +98,6 @@
           "samples/RPF.MigrationSample"
         ],
         "tokenHash": "9958B429128CD7F02920413624902F8BA276103DEF20FD667B1EDAFA84A50131"
-      },
-      "rpf-macos-build-guard-review-fixes": {
-        "owner": "claude-haiku-w7-macos-3b8e0d5a7f",
-        "expiresUtc": "2026-10-31T14:36:34.3858267\u002B00:00",
-        "scopes": [
-          "tests/RPF.Platform.Guard",
-          "src/RPF.WindowsBase/PresentationTraceSources.cs"
-        ],
-        "tokenHash": "0DB3155F9CCF900BB7FF3828EF5F43FCA58363DC5E0C91BC232FE5719715EECF"
       },
       "dispatcher-invoke-delegate-priority-parity": {
         "owner": "claude-haiku-w7-dispatch-4d9a2e7c1b",
@@ -485,6 +477,13 @@
         "tests": "Windows net10.0 and net11.0 on fc0a9fd23: dotnet build 0 warnings 0 errors. dotnet RPF.WindowsBase.Tests.dll --treenode-filter \u0027/*/*/WindowsBaseResourcesParityTests/*\u0027 --maximum-parallel-tests 1 --progress off: total 364, failed 0, succeeded 364 for each TFM. Fedora 45 WSL net10.0 and net11.0 on the same commit: build 0 warnings 0 errors, same filter total 364, failed 0, succeeded 364 for each TFM. Native WPF lookup characterised with a throwaway net10.0-windows app outside the repo.",
         "completedUtc": "2026-10-31T13:19:39.7738924\u002B00:00",
         "owner": "claude-haiku-w7-srkeys-2a6d9f1c4e"
+      },
+      "rpf-macos-build-guard-review-fixes": {
+        "commit": "66e175536690f3b1efb3162135e30943b250cb94",
+        "summary": "Make the native debugger probe Windows-only with one OperatingSystem.IsWindows guard at its call site (commit 8d4edda42 became 4415804ea after rebase). The interop scanner now reports NativeLibrary Load, TryLoad, GetExport and TryGetExport, Marshal GetDelegateForFunctionPointer and GetFunctionPointerForDelegate, constructor bodies, and DLL imports without an extension, with guarded, unguarded and portable fixtures (commit 66e175536). Recorded as the acceptance criterion requires: the earlier implementation of rpf-macos-build-guard-parity used git stash in a shared clone, as the item source states; this run did not verify that independently, used no git stash, and found no uncommitted edits in its worktree to salvage. The osx-arm64 and osx-x64 cross-RID builds already had zero platform warnings at origin main ed6f7c586, so the change closes a scanner gap rather than a build failure.",
+        "tests": "Windows: dotnet build tests/RPF.Platform.Guard/RPF.Platform.Guard.csproj -f net10.0 and -f net11.0 with --no-incremental and -p:UseAppHost=false: 0 Warning(s) 0 Error(s) each. Focused WindowsInteropGuardTests run with --treenode-filter /*/*/WindowsInteropGuardTests/* and --maximum-parallel-tests 1 --progress off: net10.0 total 7 succeeded 5 skipped 2 failed 0; net11.0 total 7 succeeded 5 skipped 2 failed 0 (the two skipped are the off-Windows probes). Windows cross-RID build only, src/RPF.WindowsBase and src/RPF.PresentationCore, -r osx-arm64 and -r osx-x64, -f net10.0 and net11.0, --no-incremental: 8 of 8 builds 0 Warning(s) 0 Error(s). Fedora 45 WSL at 66e175536 (WSL git cannot reach GitHub without credentials, so its clone was fetched from the Windows clone origin/main ref): cross-RID build only, same 8 combinations: 8 of 8 0 Warning(s) 0 Error(s); guard build net10.0 and net11.0 0 Warning(s) 0 Error(s); guard tests net10.0 total 7 succeeded 7 failed 0 skipped 0; net11.0 total 7 succeeded 7 failed 0 skipped 0. Negative control before the PresentationTraceSources change: WpfAssembliesDeclareWindowsOnlyNativeImports failed reporting System.Diagnostics.PresentationTraceSources.IsNativeDebuggerPresent. Baseline at ed6f7c586 on Windows: the same 8 cross-RID builds 0 Warning(s) 0 Error(s).",
+        "completedUtc": "2026-10-31T13:20:49.4121246\u002B00:00",
+        "owner": "claude-haiku-w7-macos-3b8e0d5a7f"
       }
     },
     "checkpoints": {
@@ -7231,6 +7230,13 @@
         "command": "checkpoint",
         "baseCommit": "e92dbe90d6747c80818ad6827008525768af48a0",
         "validUntilUtc": "2026-10-31T14:37:21.8065011\u002B00:00"
+      },
+      "84a9185c23be41d48c16fe7d70de56b3": {
+        "id": "rpf-macos-build-guard-review-fixes",
+        "owner": "claude-haiku-w7-macos-3b8e0d5a7f",
+        "command": "complete",
+        "baseCommit": "393a452730f05475bd42b9f9a35be2a2ed03a021",
+        "validUntilUtc": "2026-10-31T14:36:34.3858267\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -11105,7 +11111,7 @@
     {
       "id": "rpf-macos-build-guard-review-fixes",
       "priority": 1,
-      "status": "in-progress",
+      "status": "complete",
       "title": "Close macOS guard gaps found in review",
       "source": "Review of complete item rpf-macos-build-guard-parity found: the interop scanner misses NativeLibrary and Marshal.GetDelegateForFunctionPointer use in PresentationTraceSources.cs, extension-less DllImport names are not reported, and the implementing agent used git stash in a shared clone.",
       "dependsOn": [],
@@ -11118,13 +11124,13 @@
         "Record in the checkpoint that the earlier implementation used git stash in a shared clone. Run cross-RID builds on Fedora (WSL) and Windows, build only, and quote the warning counts."
       ],
       "nextActions": "Claim before editing; reproduce the cross-RID platform warnings first, then extend the scanner fixtures.",
-      "claim": {
-        "owner": "claude-haiku-w7-macos-3b8e0d5a7f",
-        "expiresUtc": "2026-10-31T14:36:34.3858267\u002B00:00",
-        "scopes": [
-          "tests/RPF.Platform.Guard",
-          "src/RPF.WindowsBase/PresentationTraceSources.cs"
-        ]
+      "claim": null,
+      "completion": {
+        "commit": "66e175536690f3b1efb3162135e30943b250cb94",
+        "summary": "Make the native debugger probe Windows-only with one OperatingSystem.IsWindows guard at its call site (commit 8d4edda42 became 4415804ea after rebase). The interop scanner now reports NativeLibrary Load, TryLoad, GetExport and TryGetExport, Marshal GetDelegateForFunctionPointer and GetFunctionPointerForDelegate, constructor bodies, and DLL imports without an extension, with guarded, unguarded and portable fixtures (commit 66e175536). Recorded as the acceptance criterion requires: the earlier implementation of rpf-macos-build-guard-parity used git stash in a shared clone, as the item source states; this run did not verify that independently, used no git stash, and found no uncommitted edits in its worktree to salvage. The osx-arm64 and osx-x64 cross-RID builds already had zero platform warnings at origin main ed6f7c586, so the change closes a scanner gap rather than a build failure.",
+        "tests": "Windows: dotnet build tests/RPF.Platform.Guard/RPF.Platform.Guard.csproj -f net10.0 and -f net11.0 with --no-incremental and -p:UseAppHost=false: 0 Warning(s) 0 Error(s) each. Focused WindowsInteropGuardTests run with --treenode-filter /*/*/WindowsInteropGuardTests/* and --maximum-parallel-tests 1 --progress off: net10.0 total 7 succeeded 5 skipped 2 failed 0; net11.0 total 7 succeeded 5 skipped 2 failed 0 (the two skipped are the off-Windows probes). Windows cross-RID build only, src/RPF.WindowsBase and src/RPF.PresentationCore, -r osx-arm64 and -r osx-x64, -f net10.0 and net11.0, --no-incremental: 8 of 8 builds 0 Warning(s) 0 Error(s). Fedora 45 WSL at 66e175536 (WSL git cannot reach GitHub without credentials, so its clone was fetched from the Windows clone origin/main ref): cross-RID build only, same 8 combinations: 8 of 8 0 Warning(s) 0 Error(s); guard build net10.0 and net11.0 0 Warning(s) 0 Error(s); guard tests net10.0 total 7 succeeded 7 failed 0 skipped 0; net11.0 total 7 succeeded 7 failed 0 skipped 0. Negative control before the PresentationTraceSources change: WpfAssembliesDeclareWindowsOnlyNativeImports failed reporting System.Diagnostics.PresentationTraceSources.IsNativeDebuggerPresent. Baseline at ed6f7c586 on Windows: the same 8 cross-RID builds 0 Warning(s) 0 Error(s).",
+        "completedUtc": "2026-10-31T13:20:49.4121246\u002B00:00",
+        "owner": "claude-haiku-w7-macos-3b8e0d5a7f"
       }
     },
     {
