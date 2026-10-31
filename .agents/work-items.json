@@ -20,6 +20,7 @@
     "wb-compound-storage-parity",
     "wb-rights-management-parity",
     "wb-nativeaot-smoke-parity",
+    "rpf-sdk-wpf-migration-sample",
     "wb-aot-trim-warnings-windowsbase",
     "relative-source-initialization-parity",
     "deferred-resource-dictionary-parity",
@@ -99,14 +100,6 @@
           "tests/RPF.WindowsBase.Tests/ContentTypeInternalParity"
         ],
         "tokenHash": "6A4ED644F6A8623F770DF52F11366283CCFBE66E73536768003834120A4FF65F"
-      },
-      "rpf-sdk-wpf-migration-sample": {
-        "owner": "claude-haiku-w6-sdk-1c6e9a3b7d",
-        "expiresUtc": "2026-10-31T12:46:52.9793321\u002B00:00",
-        "scopes": [
-          "samples/RPF.MigrationSample"
-        ],
-        "tokenHash": "9E14BD8E6231A51455BEF81BAE28952996C0ACA2AD515F0FD64547786EC347EB"
       }
     },
     "completed": {
@@ -7120,6 +7113,13 @@
         "command": "release",
         "baseCommit": "337eb9ed45c11be378ba8f96ddee11687d7faad8",
         "validUntilUtc": "2026-10-31T12:45:12.5290502\u002B00:00"
+      },
+      "f8b3760836074189939f2a5bd40e0b0f": {
+        "id": "rpf-sdk-wpf-migration-sample",
+        "owner": "claude-haiku-w6-sdk-1c6e9a3b7d",
+        "command": "release",
+        "baseCommit": "0d46e7e062bd4eef011ddd053cac1c0f23c25c36",
+        "validUntilUtc": "2026-10-31T12:46:52.9793321\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -10894,7 +10894,7 @@
     {
       "id": "rpf-sdk-wpf-migration-sample",
       "priority": 1,
-      "status": "in-progress",
+      "status": "ready",
       "title": "Prove WPF app migration by changing the SDK in the csproj",
       "source": "Requirement: an existing WPF application should become an RPF cross-platform application by changing the csproj SDK and configuring RPF properties.",
       "dependsOn": [],
@@ -10906,13 +10906,7 @@
         "Build and run on Windows and Fedora (WSL). Record in the sample README the exact csproj diff from a plain WPF project and each RPF property used."
       ],
       "nextActions": "Claim before editing; find the RPF SDK already in the repository (tests/RPF.Sdk.Tests) and document how the sample consumes it.",
-      "claim": {
-        "owner": "claude-haiku-w6-sdk-1c6e9a3b7d",
-        "expiresUtc": "2026-10-31T12:46:52.9793321\u002B00:00",
-        "scopes": [
-          "samples/RPF.MigrationSample"
-        ]
-      },
+      "claim": null,
       "lastCheckpoint": {
         "commit": "aae51e1ddd7f7090d5b6ae0560bf7325ae30dea3",
         "summary": "Added samples/RPF.MigrationSample: a WPF app with window XAML, code-behind and Themes/Migration.xaml resource dictionary. Its csproj differs from the .before WPF baseline only by Sdk=RPF.Sdk and sets no RPF property. Windows native WPF backend (WindowsWpf) builds with 0 warnings and runs; UI Automation Press me set the bound text to Presses: 1. README records the csproj diff, RPF properties and verification.",
