@@ -20,7 +20,6 @@
     "fe-layout-property-fields-parity",
     "wb-compound-storage-parity",
     "wb-package-signatures-parity",
-    "wb-rights-management-parity",
     "relative-source-initialization-parity",
     "deferred-resource-dictionary-parity",
     "deferrable-content-bridge",
@@ -90,6 +89,15 @@
           "tests/RPF.Baml.Tests/WpfDeferredLoaderLineInfo"
         ],
         "tokenHash": "8355F0ED7C77EE88ECB70B8037E102E1C560E7721E5E93B94089A0A016310DC6"
+      },
+      "wb-rights-management-parity": {
+        "owner": "claude-haiku-fixrights-7e2a5c9d1b3f4e6a8c0d2b4f6a8e0c12",
+        "expiresUtc": "2026-10-31T04:08:56.8475832\u002B00:00",
+        "scopes": [
+          "src/RPF.WindowsBase/RightsManagement",
+          "tests/RPF.WindowsBase.Tests/RightsManagementParity"
+        ],
+        "tokenHash": "F533352EA16DE8CED2C70AD2525D9500F910AE64345138848010679BCE5704FF"
       }
     },
     "completed": {
@@ -6576,6 +6584,13 @@
         "command": "release",
         "baseCommit": "b36892407b6d0ba88d95a2329baa75b9de1d9597",
         "validUntilUtc": "2026-10-31T03:02:21.6853000\u002B00:00"
+      },
+      "5c77c2edf6c446a68735b5c5df880fd9": {
+        "id": "wb-rights-management-parity",
+        "owner": "claude-haiku-fixrights-7e2a5c9d1b3f4e6a8c0d2b4f6a8e0c12",
+        "command": "claim",
+        "baseCommit": "90076daf6e8ab0cbfcd474cd7f35251dae940b5a",
+        "validUntilUtc": "2026-10-31T04:08:56.8475832\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -10191,7 +10206,7 @@
     {
       "id": "wb-rights-management-parity",
       "priority": 1,
-      "status": "ready",
+      "status": "in-progress",
       "title": "Add WPF System.Security.RightsManagement types",
       "source": "WPF WindowsBase exposes ContentGrant, ContentUser, CryptoProvider, LocalizedNameDescriptionPair, PublishLicense, RightsManagementException, SecureEnvironment, UnsignedPublishLicense and UseLicense; the API inventory shows only the enums exist in RPF.",
       "dependsOn": [],
@@ -10204,7 +10219,14 @@
         "Add focused TUnit tests for API shape against the WPF reference metadata, managed behavior, failure codes, serialization and the documented unsupported paths; run Windows and Linux on net10.0 and net11.0."
       ],
       "nextActions": "Claim before editing; read dotnet/wpf MS/Internal/Security/RightsManagement sources and System.Security.RightsManagement public types.",
-      "claim": null,
+      "claim": {
+        "owner": "claude-haiku-fixrights-7e2a5c9d1b3f4e6a8c0d2b4f6a8e0c12",
+        "expiresUtc": "2026-10-31T04:08:56.8475832\u002B00:00",
+        "scopes": [
+          "src/RPF.WindowsBase/RightsManagement",
+          "tests/RPF.WindowsBase.Tests/RightsManagementParity"
+        ]
+      },
       "lastCheckpoint": {
         "commit": "9b86b5a6b9b9f1d9f747815be7e679d4ae8d7b88",
         "summary": "Added the nine System.Security.RightsManagement types under src/RPF.WindowsBase/RightsManagement with the WPF public surface. Ported the managed behaviour (grants, users and personas, name/description pairs, unsigned license properties, failure-code messages, exception serialization). Operations that need the Windows Rights Management service throw PlatformNotSupportedException after the WPF argument checks.",
