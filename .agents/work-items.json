@@ -4,6 +4,8 @@
     "dispatcher-legacy-begininvoke-parity",
     "grid-definition-offset-parity",
     "github-central-task-locking",
+    "binding-expression-status-api",
+    "binding-source-transfer-dirty-phases",
     "framework-language-api-metadata",
     "textblock-inline-parent-publication",
     "dependency-property-recovery-publication",
@@ -205,21 +207,6 @@
           "tests/RPF.Presentation.Tests/StyleSealingTests.cs"
         ],
         "tokenHash": "81BCB6203F31CA39AE0379EA03733C80BF994C97DBA11236F3E0FBB3A1384831"
-      },
-      "binding-expression-status-api": {
-        "owner": "claude-haiku-w5-11-binding-7c1e5a9d3b",
-        "expiresUtc": "2026-10-31T09:01:28.3296649\u002B00:00",
-        "scopes": [
-          "src/RPF.PresentationFramework/BindingExpression.PriorityBinding.cs",
-          "src/RPF.PresentationFramework/BindingExpressionBase.cs",
-          "src/RPF.PresentationFramework/BindingExpression.cs",
-          "src/RPF.PresentationFramework/BindingExpression.Transfers.cs",
-          "src/RPF.PresentationFramework/BindingValueObserver.cs",
-          "tests/RPF.Presentation.Tests/BindingExpressionStatusContractTests.cs",
-          "src/RPF.PresentationFramework/BindingExpression.BindingGroup.cs",
-          "tests/RPF.Presentation.Tests/BindingValidationTests.cs"
-        ],
-        "tokenHash": "801EE800C3F3A8B629A76EDF34F96CEB27713B4BD68E905053EECDB39E633CAD"
       },
       "wb-windowsbase-resources-parity": {
         "owner": "claude-haiku-w5-10-wbwindo-7c1e5a9d3b",
@@ -6995,6 +6982,13 @@
         "command": "checkpoint",
         "baseCommit": "25a90ba2e65194b62bb68011c89255cbec609eff",
         "validUntilUtc": "2026-10-31T09:01:28.3296649\u002B00:00"
+      },
+      "de29bf8bf8734e7e971d3e81c5c65adf": {
+        "id": "binding-expression-status-api",
+        "owner": "claude-haiku-w5-11-binding-7c1e5a9d3b",
+        "command": "release",
+        "baseCommit": "53a2a1be3debcd86498ecd0eb5a32c47dc3364ed",
+        "validUntilUtc": "2026-10-31T09:01:28.3296649\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -9415,7 +9409,7 @@
     {
       "id": "binding-expression-status-api",
       "priority": 1,
-      "status": "in-progress",
+      "status": "ready",
       "title": "Match WPF binding expression status API",
       "source": "Native WPF reflection and lifecycle probe 2026-10-29; user requires exact WPF API parity.",
       "dependsOn": [],
@@ -9433,20 +9427,7 @@
         "Expose the exact WPF BindingExpressionBase.Status API and match native ordinary binding status transitions with explicit coverage for any remaining expression types.",
         "Verify native WPF and scoped TUnit behavior locally on Windows and Linux; record precise evidence and remaining parity gaps."
       ],
-      "claim": {
-        "owner": "claude-haiku-w5-11-binding-7c1e5a9d3b",
-        "expiresUtc": "2026-10-31T09:01:28.3296649\u002B00:00",
-        "scopes": [
-          "src/RPF.PresentationFramework/BindingExpression.PriorityBinding.cs",
-          "src/RPF.PresentationFramework/BindingExpressionBase.cs",
-          "src/RPF.PresentationFramework/BindingExpression.cs",
-          "src/RPF.PresentationFramework/BindingExpression.Transfers.cs",
-          "src/RPF.PresentationFramework/BindingValueObserver.cs",
-          "tests/RPF.Presentation.Tests/BindingExpressionStatusContractTests.cs",
-          "src/RPF.PresentationFramework/BindingExpression.BindingGroup.cs",
-          "tests/RPF.Presentation.Tests/BindingValidationTests.cs"
-        ]
-      },
+      "claim": null,
       "lastCheckpoint": {
         "commit": "e1eabe467220f87b2fa7de1810cbf814529ccf0b",
         "summary": "Re-verified the binding status API and the ordinary status contract on Windows for net10.0 and net11.0. BindingStatus and BindingExpressionBase.Status match the WPF reference exactly. Native WPF runs of the 55 status contract tests show 50 passing and 5 failing on both TFMs, so the item is checkpointed, not complete.",
