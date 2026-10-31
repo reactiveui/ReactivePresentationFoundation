@@ -30,79 +30,120 @@ public sealed class AnimationTimelineBaseParityTests
     }
 
     /// <summary>Scalar and color animations use the base identifiers in both directions.</summary>
+    /// <returns>The assertions.</returns>
     [Test]
-    public void ScalarAnimationsUseSharedIdentifiers()
+    public async Task ScalarAnimationsUseSharedIdentifiers()
     {
-        Exercise(new ByteAnimation(), static (a, x) => a.IsAdditive = x, static a => a.IsAdditive, static (a, x) => a.IsCumulative = x, static a => a.IsCumulative);
-        Exercise(new ColorAnimation(), static (a, x) => a.IsAdditive = x, static a => a.IsAdditive, static (a, x) => a.IsCumulative = x, static a => a.IsCumulative);
-        Exercise(new DecimalAnimation(), static (a, x) => a.IsAdditive = x, static a => a.IsAdditive, static (a, x) => a.IsCumulative = x, static a => a.IsCumulative);
-        Exercise(new DoubleAnimation(), static (a, x) => a.IsAdditive = x, static a => a.IsAdditive, static (a, x) => a.IsCumulative = x, static a => a.IsCumulative);
-        Exercise(new Int16Animation(), static (a, x) => a.IsAdditive = x, static a => a.IsAdditive, static (a, x) => a.IsCumulative = x, static a => a.IsCumulative);
-        Exercise(new Int32Animation(), static (a, x) => a.IsAdditive = x, static a => a.IsAdditive, static (a, x) => a.IsCumulative = x, static a => a.IsCumulative);
-        Exercise(new Int64Animation(), static (a, x) => a.IsAdditive = x, static a => a.IsAdditive, static (a, x) => a.IsCumulative = x, static a => a.IsCumulative);
-        Exercise(new SingleAnimation(), static (a, x) => a.IsAdditive = x, static a => a.IsAdditive, static (a, x) => a.IsCumulative = x, static a => a.IsCumulative);
+        await Exercise(new ByteAnimation(), static (a, x) => a.IsAdditive = x, static a => a.IsAdditive, static (a, x) => a.IsCumulative = x, static a => a.IsCumulative);
+        await Exercise(new ColorAnimation(), static (a, x) => a.IsAdditive = x, static a => a.IsAdditive, static (a, x) => a.IsCumulative = x, static a => a.IsCumulative);
+        await Exercise(new DecimalAnimation(), static (a, x) => a.IsAdditive = x, static a => a.IsAdditive, static (a, x) => a.IsCumulative = x, static a => a.IsCumulative);
+        await Exercise(new DoubleAnimation(), static (a, x) => a.IsAdditive = x, static a => a.IsAdditive, static (a, x) => a.IsCumulative = x, static a => a.IsCumulative);
+        await Exercise(new Int16Animation(), static (a, x) => a.IsAdditive = x, static a => a.IsAdditive, static (a, x) => a.IsCumulative = x, static a => a.IsCumulative);
+        await Exercise(new Int32Animation(), static (a, x) => a.IsAdditive = x, static a => a.IsAdditive, static (a, x) => a.IsCumulative = x, static a => a.IsCumulative);
+        await Exercise(new Int64Animation(), static (a, x) => a.IsAdditive = x, static a => a.IsAdditive, static (a, x) => a.IsCumulative = x, static a => a.IsCumulative);
+        await Exercise(new SingleAnimation(), static (a, x) => a.IsAdditive = x, static a => a.IsAdditive, static (a, x) => a.IsCumulative = x, static a => a.IsCumulative);
     }
 
     /// <summary>Geometry animations use the base identifiers in both directions.</summary>
+    /// <returns>The assertions.</returns>
     [Test]
-    public void GeometryAnimationsUseSharedIdentifiers()
+    public async Task GeometryAnimationsUseSharedIdentifiers()
     {
-        Exercise(new PointAnimation(), static (a, x) => a.IsAdditive = x, static a => a.IsAdditive, static (a, x) => a.IsCumulative = x, static a => a.IsCumulative);
-        Exercise(new Point3DAnimation(), static (a, x) => a.IsAdditive = x, static a => a.IsAdditive, static (a, x) => a.IsCumulative = x, static a => a.IsCumulative);
-        Exercise(new QuaternionAnimation(), static (a, x) => a.IsAdditive = x, static a => a.IsAdditive, static (a, x) => a.IsCumulative = x, static a => a.IsCumulative);
-        Exercise(new RectAnimation(), static (a, x) => a.IsAdditive = x, static a => a.IsAdditive, static (a, x) => a.IsCumulative = x, static a => a.IsCumulative);
-        Exercise(new Rotation3DAnimation(), static (a, x) => a.IsAdditive = x, static a => a.IsAdditive, static (a, x) => a.IsCumulative = x, static a => a.IsCumulative);
-        Exercise(new SizeAnimation(), static (a, x) => a.IsAdditive = x, static a => a.IsAdditive, static (a, x) => a.IsCumulative = x, static a => a.IsCumulative);
-        Exercise(new VectorAnimation(), static (a, x) => a.IsAdditive = x, static a => a.IsAdditive, static (a, x) => a.IsCumulative = x, static a => a.IsCumulative);
-        Exercise(new Vector3DAnimation(), static (a, x) => a.IsAdditive = x, static a => a.IsAdditive, static (a, x) => a.IsCumulative = x, static a => a.IsCumulative);
+        await Exercise(new PointAnimation(), static (a, x) => a.IsAdditive = x, static a => a.IsAdditive, static (a, x) => a.IsCumulative = x, static a => a.IsCumulative);
+        await Exercise(new Point3DAnimation(), static (a, x) => a.IsAdditive = x, static a => a.IsAdditive, static (a, x) => a.IsCumulative = x, static a => a.IsCumulative);
+        await Exercise(new QuaternionAnimation(), static (a, x) => a.IsAdditive = x, static a => a.IsAdditive, static (a, x) => a.IsCumulative = x, static a => a.IsCumulative);
+        await Exercise(new RectAnimation(), static (a, x) => a.IsAdditive = x, static a => a.IsAdditive, static (a, x) => a.IsCumulative = x, static a => a.IsCumulative);
+        await Exercise(new Rotation3DAnimation(), static (a, x) => a.IsAdditive = x, static a => a.IsAdditive, static (a, x) => a.IsCumulative = x, static a => a.IsCumulative);
+        await Exercise(new SizeAnimation(), static (a, x) => a.IsAdditive = x, static a => a.IsAdditive, static (a, x) => a.IsCumulative = x, static a => a.IsCumulative);
+        await Exercise(new VectorAnimation(), static (a, x) => a.IsAdditive = x, static a => a.IsAdditive, static (a, x) => a.IsCumulative = x, static a => a.IsCumulative);
+        await Exercise(new Vector3DAnimation(), static (a, x) => a.IsAdditive = x, static a => a.IsAdditive, static (a, x) => a.IsCumulative = x, static a => a.IsCumulative);
     }
 
-    /// <summary>Checks additional key-frame and path animations use the shared identifiers.</summary>
+    /// <summary>Scalar key-frame animations use the shared identifiers in both directions.</summary>
+    /// <returns>The assertions.</returns>
     [Test]
-    public void AdditionalAnimationsUseSharedIdentifiers1()
+    public async Task ScalarKeyFrameAnimationsUseSharedIdentifiers()
     {
-        Exercise(new ByteAnimationUsingKeyFrames(), static (a, x) => a.IsAdditive = x, static a => a.IsAdditive, static (a, x) => a.IsCumulative = x, static a => a.IsCumulative);
-        Exercise(new ColorAnimationUsingKeyFrames(), static (a, x) => a.IsAdditive = x, static a => a.IsAdditive, static (a, x) => a.IsCumulative = x, static a => a.IsCumulative);
-        Exercise(new DecimalAnimationUsingKeyFrames(), static (a, x) => a.IsAdditive = x, static a => a.IsAdditive, static (a, x) => a.IsCumulative = x, static a => a.IsCumulative);
-        Exercise(new DoubleAnimationUsingKeyFrames(), static (a, x) => a.IsAdditive = x, static a => a.IsAdditive, static (a, x) => a.IsCumulative = x, static a => a.IsCumulative);
-        Exercise(new Int16AnimationUsingKeyFrames(), static (a, x) => a.IsAdditive = x, static a => a.IsAdditive, static (a, x) => a.IsCumulative = x, static a => a.IsCumulative);
-        Exercise(new Int32AnimationUsingKeyFrames(), static (a, x) => a.IsAdditive = x, static a => a.IsAdditive, static (a, x) => a.IsCumulative = x, static a => a.IsCumulative);
-        Exercise(new Int64AnimationUsingKeyFrames(), static (a, x) => a.IsAdditive = x, static a => a.IsAdditive, static (a, x) => a.IsCumulative = x, static a => a.IsCumulative);
+        await Exercise(new ByteAnimationUsingKeyFrames(), static (a, x) => a.IsAdditive = x, static a => a.IsAdditive, static (a, x) => a.IsCumulative = x, static a => a.IsCumulative);
+        await Exercise(new ColorAnimationUsingKeyFrames(), static (a, x) => a.IsAdditive = x, static a => a.IsAdditive, static (a, x) => a.IsCumulative = x, static a => a.IsCumulative);
+        await Exercise(new DecimalAnimationUsingKeyFrames(), static (a, x) => a.IsAdditive = x, static a => a.IsAdditive, static (a, x) => a.IsCumulative = x, static a => a.IsCumulative);
+        await Exercise(new DoubleAnimationUsingKeyFrames(), static (a, x) => a.IsAdditive = x, static a => a.IsAdditive, static (a, x) => a.IsCumulative = x, static a => a.IsCumulative);
+        await Exercise(new Int16AnimationUsingKeyFrames(), static (a, x) => a.IsAdditive = x, static a => a.IsAdditive, static (a, x) => a.IsCumulative = x, static a => a.IsCumulative);
+        await Exercise(new Int32AnimationUsingKeyFrames(), static (a, x) => a.IsAdditive = x, static a => a.IsAdditive, static (a, x) => a.IsCumulative = x, static a => a.IsCumulative);
+        await Exercise(new Int64AnimationUsingKeyFrames(), static (a, x) => a.IsAdditive = x, static a => a.IsAdditive, static (a, x) => a.IsCumulative = x, static a => a.IsCumulative);
     }
 
-    /// <summary>Checks additional key-frame and path animations use the shared identifiers.</summary>
+    /// <summary>Geometry key-frame animations use the shared identifiers in both directions.</summary>
+    /// <returns>The assertions.</returns>
     [Test]
-    public void AdditionalAnimationsUseSharedIdentifiers2()
+    public async Task GeometryKeyFrameAnimationsUseSharedIdentifiers()
     {
-        Exercise(new PointAnimationUsingKeyFrames(), static (a, x) => a.IsAdditive = x, static a => a.IsAdditive, static (a, x) => a.IsCumulative = x, static a => a.IsCumulative);
-        Exercise(new Point3DAnimationUsingKeyFrames(), static (a, x) => a.IsAdditive = x, static a => a.IsAdditive, static (a, x) => a.IsCumulative = x, static a => a.IsCumulative);
-        Exercise(new QuaternionAnimationUsingKeyFrames(), static (a, x) => a.IsAdditive = x, static a => a.IsAdditive, static (a, x) => a.IsCumulative = x, static a => a.IsCumulative);
-        Exercise(new RectAnimationUsingKeyFrames(), static (a, x) => a.IsAdditive = x, static a => a.IsAdditive, static (a, x) => a.IsCumulative = x, static a => a.IsCumulative);
-        Exercise(new Rotation3DAnimationUsingKeyFrames(), static (a, x) => a.IsAdditive = x, static a => a.IsAdditive, static (a, x) => a.IsCumulative = x, static a => a.IsCumulative);
-        Exercise(new SingleAnimationUsingKeyFrames(), static (a, x) => a.IsAdditive = x, static a => a.IsAdditive, static (a, x) => a.IsCumulative = x, static a => a.IsCumulative);
-        Exercise(new SizeAnimationUsingKeyFrames(), static (a, x) => a.IsAdditive = x, static a => a.IsAdditive, static (a, x) => a.IsCumulative = x, static a => a.IsCumulative);
+        await Exercise(new PointAnimationUsingKeyFrames(), static (a, x) => a.IsAdditive = x, static a => a.IsAdditive, static (a, x) => a.IsCumulative = x, static a => a.IsCumulative);
+        await Exercise(new Point3DAnimationUsingKeyFrames(), static (a, x) => a.IsAdditive = x, static a => a.IsAdditive, static (a, x) => a.IsCumulative = x, static a => a.IsCumulative);
+        await Exercise(new QuaternionAnimationUsingKeyFrames(), static (a, x) => a.IsAdditive = x, static a => a.IsAdditive, static (a, x) => a.IsCumulative = x, static a => a.IsCumulative);
+        await Exercise(new RectAnimationUsingKeyFrames(), static (a, x) => a.IsAdditive = x, static a => a.IsAdditive, static (a, x) => a.IsCumulative = x, static a => a.IsCumulative);
+        await Exercise(new Rotation3DAnimationUsingKeyFrames(), static (a, x) => a.IsAdditive = x, static a => a.IsAdditive, static (a, x) => a.IsCumulative = x, static a => a.IsCumulative);
+        await Exercise(new SingleAnimationUsingKeyFrames(), static (a, x) => a.IsAdditive = x, static a => a.IsAdditive, static (a, x) => a.IsCumulative = x, static a => a.IsCumulative);
+        await Exercise(new SizeAnimationUsingKeyFrames(), static (a, x) => a.IsAdditive = x, static a => a.IsAdditive, static (a, x) => a.IsCumulative = x, static a => a.IsCumulative);
     }
 
-    /// <summary>Checks additional key-frame and path animations use the shared identifiers.</summary>
+    /// <summary>Vector, thickness and path animations use the shared identifiers in both directions.</summary>
+    /// <returns>The assertions.</returns>
     [Test]
-    public void AdditionalAnimationsUseSharedIdentifiers3()
+    public async Task VectorThicknessAndPathAnimationsUseSharedIdentifiers()
     {
-        Exercise(new VectorAnimationUsingKeyFrames(), static (a, x) => a.IsAdditive = x, static a => a.IsAdditive, static (a, x) => a.IsCumulative = x, static a => a.IsCumulative);
-        Exercise(new Vector3DAnimationUsingKeyFrames(), static (a, x) => a.IsAdditive = x, static a => a.IsAdditive, static (a, x) => a.IsCumulative = x, static a => a.IsCumulative);
-        Exercise(new ThicknessAnimation(), static (a, x) => a.IsAdditive = x, static a => a.IsAdditive, static (a, x) => a.IsCumulative = x, static a => a.IsCumulative);
-        Exercise(new ThicknessAnimationUsingKeyFrames(), static (a, x) => a.IsAdditive = x, static a => a.IsAdditive, static (a, x) => a.IsCumulative = x, static a => a.IsCumulative);
-        Exercise(new DoubleAnimationUsingPath(), static (a, x) => a.IsAdditive = x, static a => a.IsAdditive, static (a, x) => a.IsCumulative = x, static a => a.IsCumulative);
-        Exercise(new PointAnimationUsingPath(), static (a, x) => a.IsAdditive = x, static a => a.IsAdditive, static (a, x) => a.IsCumulative = x, static a => a.IsCumulative);
+        await Exercise(new VectorAnimationUsingKeyFrames(), static (a, x) => a.IsAdditive = x, static a => a.IsAdditive, static (a, x) => a.IsCumulative = x, static a => a.IsCumulative);
+        await Exercise(new Vector3DAnimationUsingKeyFrames(), static (a, x) => a.IsAdditive = x, static a => a.IsAdditive, static (a, x) => a.IsCumulative = x, static a => a.IsCumulative);
+        await Exercise(new ThicknessAnimation(), static (a, x) => a.IsAdditive = x, static a => a.IsAdditive, static (a, x) => a.IsCumulative = x, static a => a.IsCumulative);
+        await Exercise(new ThicknessAnimationUsingKeyFrames(), static (a, x) => a.IsAdditive = x, static a => a.IsAdditive, static (a, x) => a.IsCumulative = x, static a => a.IsCumulative);
+        await Exercise(new DoubleAnimationUsingPath(), static (a, x) => a.IsAdditive = x, static a => a.IsAdditive, static (a, x) => a.IsCumulative = x, static a => a.IsCumulative);
+        await Exercise(new PointAnimationUsingPath(), static (a, x) => a.IsAdditive = x, static a => a.IsAdditive, static (a, x) => a.IsCumulative = x, static a => a.IsCumulative);
     }
 
     /// <summary>The matrix path animation uses the shared additive identifier.</summary>
+    /// <returns>The assertions.</returns>
     [Test]
-    public void MatrixPathUsesSharedAdditiveIdentifier()
+    public async Task MatrixPathUsesSharedAdditiveIdentifier()
     {
         var animation = new MatrixAnimationUsingPath { IsAdditive = true };
-        Check((bool)animation.GetValue(AnimationTimeline.IsAdditiveProperty), "CLR setter must update shared identifier.");
+        await Assert.That((bool)animation.GetValue(AnimationTimeline.IsAdditiveProperty)).IsTrue().Because("CLR setter must update shared identifier.");
         animation.SetValue(AnimationTimeline.IsAdditiveProperty, false);
-        Check(!animation.IsAdditive, "Shared identifier must update CLR getter.");
+        await Assert.That(animation.IsAdditive).IsFalse().Because("Shared identifier must update CLR getter.");
+    }
+
+    /// <summary>Shared identifier reads and writes are confined to the animation's owner thread.</summary>
+    /// <returns>The assertions.</returns>
+    [Test]
+    public async Task SharedIdentifierAccessVerifiesOwnerThread()
+    {
+        var animation = new DoubleAnimation();
+        Exception? readError = null;
+        Exception? writeError = null;
+        var thread = new Thread(() =>
+        {
+            try
+            {
+                _ = animation.IsAdditive;
+            }
+            catch (Exception error)
+            {
+                readError = error;
+            }
+
+            try
+            {
+                animation.IsAdditive = true;
+            }
+            catch (Exception error)
+            {
+                writeError = error;
+            }
+        });
+        thread.Start();
+        thread.Join();
+        await Assert.That(readError).IsTypeOf<InvalidOperationException>();
+        await Assert.That(writeError).IsTypeOf<InvalidOperationException>();
+        await Assert.That(animation.IsAdditive).IsFalse();
     }
 
     /// <summary>The base virtual returns its destination even without a clock or non-null values.</summary>
@@ -188,35 +229,23 @@ public sealed class AnimationTimelineBaseParityTests
     /// <param name="getAdditive">The additive getter.</param>
     /// <param name="setCumulative">The cumulative setter.</param>
     /// <param name="getCumulative">The cumulative getter.</param>
-    private static void Exercise<T>(T animation, Action<T, bool> setAdditive, Func<T, bool> getAdditive, Action<T, bool> setCumulative, Func<T, bool> getCumulative)
+    /// <returns>The assertions.</returns>
+    private static async Task Exercise<T>(T animation, Action<T, bool> setAdditive, Func<T, bool> getAdditive, Action<T, bool> setCumulative, Func<T, bool> getCumulative)
         where T : AnimationTimeline
     {
         var changed = 0;
         animation.Changed += (_, _) => changed++;
         setAdditive(animation, true);
         setCumulative(animation, true);
-        Check((bool)animation.GetValue(AnimationTimeline.IsAdditiveProperty), "CLR additive setter must update shared identifier.");
-        Check((bool)animation.GetValue(AnimationTimeline.IsCumulativeProperty), "CLR cumulative setter must update shared identifier.");
-        Check(changed == ExpectedPropertyChanges, "Each effective property change must notify observers.");
+        await Assert.That((bool)animation.GetValue(AnimationTimeline.IsAdditiveProperty)).IsTrue().Because("CLR additive setter must update shared identifier.");
+        await Assert.That((bool)animation.GetValue(AnimationTimeline.IsCumulativeProperty)).IsTrue().Because("CLR cumulative setter must update shared identifier.");
+        await Assert.That(changed).IsEqualTo(ExpectedPropertyChanges).Because("Each effective property change must notify observers.");
         var clone = (T)animation.Clone();
-        Check(getAdditive(clone) && getCumulative(clone), "Clones must retain the shared property values.");
+        await Assert.That(getAdditive(clone) && getCumulative(clone)).IsTrue().Because("Clones must retain the shared property values.");
         animation.SetValue(AnimationTimeline.IsAdditiveProperty, false);
         animation.SetValue(AnimationTimeline.IsCumulativeProperty, false);
-        Check(!getAdditive(animation), "Shared additive identifier must update CLR getter.");
-        Check(!getCumulative(animation), "Shared cumulative identifier must update CLR getter.");
-    }
-
-    /// <summary>Throws when a shared identity assertion fails.</summary>
-    /// <param name="condition">The condition.</param>
-    /// <param name="message">The failure explanation.</param>
-    private static void Check(bool condition, string message)
-    {
-        if (condition)
-        {
-            return;
-        }
-
-        throw new InvalidOperationException(message);
+        await Assert.That(getAdditive(animation)).IsFalse().Because("Shared additive identifier must update CLR getter.");
+        await Assert.That(getCumulative(animation)).IsFalse().Because("Shared cumulative identifier must update CLR getter.");
     }
 
     /// <summary>Uses the unmodified WPF base virtual implementations.</summary>
