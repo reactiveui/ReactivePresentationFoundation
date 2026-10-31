@@ -2,6 +2,7 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using System.Collections.Frozen;
 using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Runtime.Versioning;
@@ -18,7 +19,24 @@ internal static class WindowsInteropScanner
     private const BindingFlags DeclaredMembers =
         BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.Static | BindingFlags.DeclaredOnly;
 
-    /// <summary>Lists each member that makes native interop and is neither on a Windows-only type nor marked Windows-only itself.</summary>
+    /// <summary>The characters that separate directories in a library path.</summary>
+    private static readonly char[] PathSeparators = ['/', '\\'];
+
+    /// <summary>The extensions of Windows portable executables, which the loader names as modules.</summary>
+    private static readonly FrozenSet<string> WindowsImageExtensions =
+        new[] { ".dll", ".drv", ".exe", ".ocx", ".cpl", ".sys", ".ax", ".acm", ".scr", ".tsp" }.ToFrozenSet(StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>The base names of Windows system modules, which a DLL import names without an extension.</summary>
+    private static readonly FrozenSet<string> WindowsSystemModules = new[]
+    {
+        "advapi32", "bcrypt", "cfgmgr32", "comctl32", "comdlg32", "crypt32", "d2d1", "d3d11", "d3d12", "d3d9", "dwmapi",
+        "dwrite", "dxgi", "gdi32", "gdi32full", "gdiplus", "glu32", "hid", "imm32", "iphlpapi", "kernel32", "kernelbase",
+        "mpr", "msimg32", "msvcp140", "msvcrt", "ncrypt", "netapi32", "ntdll", "odbc32", "ole32", "oleacc", "oleaut32",
+        "opengl32", "psapi", "rpcrt4", "secur32", "setupapi", "shell32", "shlwapi", "ucrtbase", "user32", "userenv",
+        "usp10", "uxtheme", "vcruntime140", "version", "wininet", "winhttp", "winmm", "winspool", "wintrust", "ws2_32",
+    }.ToFrozenSet(StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>Lists each member that makes native interop and is neither Windows-only itself, nor inside a Windows-only type, nor generated from a Windows-only member.</summary>
     /// <param name="types">The types to scan, including nested types.</param>
     /// <returns>The unguarded members as Type.Member names, in scan order.</returns>
     internal static IReadOnlyList<string> FindUnguardedWindowsImports(IEnumerable<Type> types)
@@ -26,10 +44,9 @@ internal static class WindowsInteropScanner
         var findings = new List<string>();
         foreach (var type in types)
         {
-            var typeIsWindowsOnly = IsWindowsOnly(type);
             foreach (var member in ConstructorsAndMethodsOf(type))
             {
-                if (!typeIsWindowsOnly && !IsWindowsOnly(member) && IsNativeInterop(member))
+                if (!IsWindowsScoped(member) && IsNativeInterop(member))
                 {
                     findings.Add($"{type.FullName}.{member.Name}");
                 }
@@ -85,11 +102,23 @@ internal static class WindowsInteropScanner
         return library is not null && IsWindowsLibrary(library) ? library : null;
     }
 
-    /// <summary>Checks whether a library name can name a Windows DLL: either it ends in .dll, or it has no extension and the loader appends one.</summary>
+    /// <summary>
+    /// Checks whether a library name can name a Windows module. A Windows image extension or an API-set name does. A name
+    /// without an extension does only when it is a known system module, because a Unix library such as libc has none either.
+    /// </summary>
     /// <param name="library">The library name from a DLL import.</param>
-    /// <returns>true when the name can refer to a Windows DLL.</returns>
-    private static bool IsWindowsLibrary(string library) =>
-        library.EndsWith(".dll", StringComparison.OrdinalIgnoreCase) || !Path.HasExtension(library);
+    /// <returns>true when the name can refer to a Windows module.</returns>
+    private static bool IsWindowsLibrary(string library)
+    {
+        var name = library[(library.LastIndexOfAny(PathSeparators) + 1)..];
+        if (name.StartsWith("api-ms-win-", StringComparison.OrdinalIgnoreCase) || name.StartsWith("ext-ms-win-", StringComparison.OrdinalIgnoreCase))
+        {
+            return true;
+        }
+
+        var extension = Path.GetExtension(name);
+        return extension.Length == 0 ? WindowsSystemModules.Contains(name) : WindowsImageExtensions.Contains(extension);
+    }
 
     /// <summary>Checks whether a member is declared Windows-only by a SupportedOSPlatform attribute.</summary>
     /// <param name="member">The member to inspect.</param>
@@ -105,5 +134,112 @@ internal static class WindowsInteropScanner
         }
 
         return false;
+    }
+
+    /// <summary>Checks whether a member is Windows-only through its own declaration, a containing type, or the source member a compiler-generated member was made from.</summary>
+    /// <param name="member">The member to inspect.</param>
+    /// <returns>true when the member is only reachable on Windows.</returns>
+    private static bool IsWindowsScoped(MethodBase member)
+    {
+        if (IsWindowsOnlyScope(member))
+        {
+            return true;
+        }
+
+        var declaringType = member.DeclaringType;
+        var owner = CompilerOwnerName(member.Name) ?? (declaringType is null ? null : CompilerOwnerName(declaringType.Name));
+        return owner is not null && declaringType is not null && IsWindowsOnlySource(SourceTypeOf(declaringType), owner);
+    }
+
+    /// <summary>Checks whether a member is Windows-only through its own declaration or any type that contains it.</summary>
+    /// <param name="member">The member to inspect.</param>
+    /// <returns>true when the member or a containing type is supported on Windows only.</returns>
+    private static bool IsWindowsOnlyScope(MemberInfo member) => IsWindowsOnlyType(member.DeclaringType) || IsWindowsOnly(member);
+
+    /// <summary>Checks whether a type, or any type that contains it, is supported on Windows only.</summary>
+    /// <param name="type">The type to inspect, which may be null for a member without a declaring type.</param>
+    /// <returns>true when the type or a containing type is supported on Windows only.</returns>
+    private static bool IsWindowsOnlyType(Type? type)
+    {
+        for (var current = type; current is not null; current = current.DeclaringType)
+        {
+            if (IsWindowsOnly(current))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>Checks whether every declared member of a source type with a name is Windows-only, so a compiler-generated member made from it is too.</summary>
+    /// <param name="source">The source type that declares the members.</param>
+    /// <param name="name">The source member name.</param>
+    /// <returns>true when at least one member has the name and each member with the name is Windows-only.</returns>
+    private static bool IsWindowsOnlySource(Type source, string name)
+    {
+        // A compiler name does not say which overload produced the member, so every overload must be Windows-only.
+        var found = false;
+        foreach (var candidate in ConstructorsAndMethodsOf(source))
+        {
+            if (candidate.Name != name)
+            {
+                continue;
+            }
+
+            if (!IsWindowsOnlyScope(candidate))
+            {
+                return false;
+            }
+
+            found = true;
+        }
+
+        return found;
+    }
+
+    /// <summary>Returns the source type that a compiler-generated type was made inside, which is its nearest enclosing type that is not compiler-generated.</summary>
+    /// <param name="type">The type to resolve.</param>
+    /// <returns>The source type.</returns>
+    private static Type SourceTypeOf(Type type)
+    {
+        var source = type;
+        while (source.Name.StartsWith('<') && source.DeclaringType is { } outer)
+        {
+            source = outer;
+        }
+
+        return source;
+    }
+
+    /// <summary>Returns the source member that a compiler-generated name was made from, such as F for a lambda named &lt;F&gt;b__0_0.</summary>
+    /// <param name="name">The member or type name.</param>
+    /// <returns>The source member name, or null when the name is not compiler-generated.</returns>
+    private static string? CompilerOwnerName(string name)
+    {
+        if (name.Length == 0 || name[0] != '<')
+        {
+            return null;
+        }
+
+        var depth = 0;
+        for (var index = 0; index < name.Length; index++)
+        {
+            if (name[index] == '<')
+            {
+                depth++;
+            }
+            else if (name[index] == '>')
+            {
+                depth--;
+                if (depth == 0)
+                {
+                    var inner = name[1..index];
+                    return inner.Length == 0 ? null : CompilerOwnerName(inner) ?? inner;
+                }
+            }
+        }
+
+        return null;
     }
 }

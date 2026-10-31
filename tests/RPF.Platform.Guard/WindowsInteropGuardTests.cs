@@ -15,6 +15,9 @@ namespace RPF.Platform.Guard;
 /// </summary>
 public class WindowsInteropGuardTests
 {
+    /// <summary>The compiler-generated bodies of the unguarded fixture members that call native loaders.</summary>
+    private const int UnguardedCompilerGeneratedBodyCount = 5;
+
     /// <summary>Every Windows native import in WindowsBase and PresentationCore carries a Windows platform declaration.</summary>
     /// <returns>A task that completes when the assertions finish.</returns>
     [Test]
@@ -77,6 +80,84 @@ public class WindowsInteropGuardTests
         await Assert.That(findings).IsEquivalentTo(new[] { $"{typeof(Unguarded.DelegateMarshalling).FullName}.ToDelegate" });
     }
 
+    /// <summary>The scanner reports a Marshal function-pointer conversion to a function pointer unless its method is declared Windows-only.</summary>
+    /// <returns>A task that completes when the assertions finish.</returns>
+    [Test]
+    public async Task ScannerReportsFunctionPointerMarshalling()
+    {
+        var findings = WindowsInteropScanner.FindUnguardedWindowsImports(
+            WithNestedTypes(typeof(Guarded.FunctionPointers), typeof(Unguarded.FunctionPointers)));
+
+        await Assert.That(findings).IsEquivalentTo(new[] { $"{typeof(Unguarded.FunctionPointers).FullName}.ToPointer" });
+    }
+
+    /// <summary>The scanner reports each NativeLibrary export lookup unless its type is declared Windows-only.</summary>
+    /// <returns>A task that completes when the assertions finish.</returns>
+    [Test]
+    public async Task ScannerReportsExportLookups()
+    {
+        var findings = WindowsInteropScanner.FindUnguardedWindowsImports(
+            WithNestedTypes(typeof(Guarded.NativeExports), typeof(Unguarded.NativeExports)));
+
+        await Assert.That(findings).IsEquivalentTo(new[]
+        {
+            $"{typeof(Unguarded.NativeExports).FullName}.ResolveExport",
+            $"{typeof(Unguarded.NativeExports).FullName}.TryResolveExport",
+        });
+    }
+
+    /// <summary>The scanner reports Windows imports named with a non-.dll Windows extension or as an API set, and accepts them when declared Windows-only.</summary>
+    /// <returns>A task that completes when the assertions finish.</returns>
+    [Test]
+    public async Task ScannerReportsWindowsModuleNamesWithoutDllExtension()
+    {
+        var findings = WindowsInteropScanner.FindUnguardedWindowsImports(
+            WithNestedTypes(typeof(Guarded.Modules.NativeMethods), typeof(Unguarded.Modules.NativeMethods)));
+
+        await Assert.That(findings).IsEquivalentTo(new[]
+        {
+            $"{typeof(Unguarded.Modules.NativeMethods).FullName}.EnumPrinterFlags",
+            $"{typeof(Unguarded.Modules.NativeMethods).FullName}.WaitOnAddressFlags",
+        });
+    }
+
+    /// <summary>The scanner keeps extensionless and dotted non-Windows library names, such as libc and libSystem.Native, unreported.</summary>
+    /// <returns>A task that completes when the assertions finish.</returns>
+    [Test]
+    public async Task ScannerIgnoresPortableLibraryNames()
+    {
+        var findings = WindowsInteropScanner.FindUnguardedWindowsImports(WithNestedTypes(typeof(Portable.NativeMethods)));
+
+        await Assert.That(findings).IsEmpty();
+    }
+
+    /// <summary>The scanner accepts lambda, async, iterator and local-function bodies, including nested types, of Windows-only members and types.</summary>
+    /// <returns>A task that completes when the assertions finish.</returns>
+    [Test]
+    public async Task ScannerAcceptsCompilerGeneratedMembersOfWindowsOnlyScopes()
+    {
+        var findings = WindowsInteropScanner.FindUnguardedWindowsImports(
+            WithNestedTypes(typeof(Guarded.CompilerGeneratedMembers), typeof(Guarded.WindowsOnlyContainer)));
+
+        await Assert.That(findings).IsEmpty();
+    }
+
+    /// <summary>The scanner reports each compiler-generated body of an unguarded member, and no body of a Windows-only sibling that shares its closure class.</summary>
+    /// <returns>A task that completes when the assertions finish.</returns>
+    [Test]
+    public async Task ScannerReportsCompilerGeneratedMembersOfUnguardedMembers()
+    {
+        var findings = WindowsInteropScanner.FindUnguardedWindowsImports(WithNestedTypes(typeof(Unguarded.CompilerGeneratedMembers)));
+
+        await Assert.That(findings.Count).IsEqualTo(UnguardedCompilerGeneratedBodyCount);
+        foreach (var member in new[] { "LoadFromStaticLambda", "LoadFromCapturingLambda", "LoadAsync", "LoadIterated", "LoadFromLocalFunction" })
+        {
+            await Assert.That(CountContaining(findings, member)).IsEqualTo(1);
+        }
+
+        await Assert.That(CountContaining(findings, "LoadFromWindowsOnlyLambda")).IsEqualTo(0);
+    }
+
     /// <summary>The registry-backed dialog override reports disabled off Windows without touching the registry.</summary>
     /// <returns>A task that completes when the assertions finish.</returns>
     [Test]
@@ -102,6 +183,50 @@ public class WindowsInteropGuardTests
         }
 
         await Assert.That(InvokeStaticProbe(typeof(PresentationTraceSources), "IsNativeDebuggerPresent")).IsFalse();
+    }
+
+    /// <summary>Lists each fixture type with every type nested inside it, including compiler-generated closure and state machine types.</summary>
+    /// <param name="roots">The fixture types.</param>
+    /// <returns>The fixture types and their nested types.</returns>
+    private static List<Type> WithNestedTypes(params Type[] roots)
+    {
+        var types = new List<Type>();
+        foreach (var root in roots)
+        {
+            AddWithNestedTypes(root, types);
+        }
+
+        return types;
+    }
+
+    /// <summary>Adds a type and, recursively, every type nested inside it.</summary>
+    /// <param name="type">The type to add.</param>
+    /// <param name="types">The list to add to.</param>
+    private static void AddWithNestedTypes(Type type, List<Type> types)
+    {
+        types.Add(type);
+        foreach (var nested in type.GetNestedTypes(BindingFlags.NonPublic | BindingFlags.Public))
+        {
+            AddWithNestedTypes(nested, types);
+        }
+    }
+
+    /// <summary>Counts the findings that contain a text.</summary>
+    /// <param name="findings">The findings to search.</param>
+    /// <param name="text">The text to find.</param>
+    /// <returns>The number of findings that contain the text.</returns>
+    private static int CountContaining(IReadOnlyList<string> findings, string text)
+    {
+        var count = 0;
+        foreach (var finding in findings)
+        {
+            if (finding.Contains(text, StringComparison.Ordinal))
+            {
+                count++;
+            }
+        }
+
+        return count;
     }
 
     /// <summary>Finds a nested type, of any visibility, that the library declares.</summary>

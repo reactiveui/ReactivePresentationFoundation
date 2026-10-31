@@ -6,7 +6,7 @@ using System.Runtime.InteropServices;
 
 namespace RPF.Platform.Guard.Portable;
 
-/// <summary>Declares an import of a shared object, not a Windows DLL, so the scanner must accept it.</summary>
+/// <summary>Declares imports of shared objects, not Windows DLLs, so the scanner must accept them.</summary>
 internal static partial class NativeMethods
 {
     /// <summary>Declares a C library import whose name carries a shared-object extension.</summary>
@@ -15,4 +15,16 @@ internal static partial class NativeMethods
     [LibraryImport("libc.so.6", EntryPoint = "abs")]
     [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
     internal static partial int Abs(int value);
+
+    /// <summary>Declares a C library import whose name has no extension, so the scanner must keep it unreported.</summary>
+    /// <returns>The process identifier.</returns>
+    [LibraryImport("libc", EntryPoint = "getpid")]
+    [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+    internal static partial int GetProcessIdentifier();
+
+    /// <summary>Declares a runtime shared-library import whose name has a dotted, non-Windows suffix.</summary>
+    /// <returns>The process identifier.</returns>
+    [LibraryImport("libSystem.Native", EntryPoint = "SystemNative_GetPid")]
+    [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+    internal static partial int GetNativeProcessIdentifier();
 }
