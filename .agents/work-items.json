@@ -18,7 +18,8 @@
     "wb-component-dispatcher-parity",
     "wb-diagnostics-compat-parity",
     "fe-layout-property-fields-parity",
-    "wb-package-signatures-parity",
+    "wb-contenttype-internal-parity",
+    "wb-windowsbase-resources-parity",
     "relative-source-initialization-parity",
     "deferred-resource-dictionary-parity",
     "deferrable-content-bridge",
@@ -10225,12 +10226,51 @@
       }
     },
     {
-      "id": "wb-package-signatures-parity",
+      "id": "wb-contenttype-internal-parity",
       "priority": 1,
       "status": "ready",
-      "title": "Add WPF package digital signature API",
-      "source": "WPF WindowsBase exposes PackageDigitalSignature, PackageDigitalSignatureManager, SignatureVerificationEventArgs and InvalidSignatureEventHandler; the API inventory shows none exist in RPF although VerifyResult and CertificateEmbeddingOption do.",
+      "title": "Add WPF MS.Internal.ContentType",
+      "source": "WPF WindowsBase compiles the internal MS.Internal.ContentType (MS/Internal/ContentType.cs, about 677 lines) that the package digital signature types need; no equivalent exists under src in RPF.",
       "dependsOn": [],
+      "scopes": [
+        "src/RPF.WindowsBase/Packaging/ContentType",
+        "tests/RPF.WindowsBase.Tests/ContentTypeInternalParity"
+      ],
+      "acceptanceCriteria": [
+        "Port the internal MS.Internal.ContentType from the dotnet/wpf MS/Internal/ContentType.cs with its WPF members and behavior, kept internal to RPF.WindowsBase and sufficient for the wb-package-signatures-parity consumers.",
+        "Add focused TUnit tests for the ported behavior, parsing and error cases verified against the dotnet/wpf source; run Windows and Linux on net10.0 and net11.0."
+      ],
+      "nextActions": "Claim before editing; read dotnet/wpf MS/Internal/ContentType.cs and list its WindowsBase consumers before implementing.",
+      "claim": null
+    },
+    {
+      "id": "wb-windowsbase-resources-parity",
+      "priority": 1,
+      "status": "ready",
+      "title": "Add WindowsBase SR resource strings",
+      "source": "WPF WindowsBase reads 18 SR resource strings from its Resources/Strings.resx; RPF.WindowsBase lacks that resource set, so WindowsBase messages that depend on it have no resource source.",
+      "dependsOn": [],
+      "scopes": [
+        "src/RPF.WindowsBase/Resources",
+        "tests/RPF.WindowsBase.Tests/WindowsBaseResourcesParity"
+      ],
+      "acceptanceCriteria": [
+        "Add the 18 SR strings from dotnet/wpf WindowsBase Resources/Strings.resx to RPF.WindowsBase with identical keys and invariant English text, using the RPF per-area resource pattern (a ResourceManager accessor beside a .resx), and expose the accessors the WindowsBase exception paths use.",
+        "Add focused TUnit tests that resolve every key and check the invariant text and format-argument substitution against the dotnet/wpf Strings.resx; run Windows and Linux on net10.0 and net11.0."
+      ],
+      "nextActions": "Claim before editing; compare the 18 keys in dotnet/wpf Resources/Strings.resx with existing RPF.WindowsBase message constants before choosing the accessor shape.",
+      "claim": null
+    },
+    {
+      "id": "wb-package-signatures-parity",
+      "priority": 1,
+      "status": "blocked",
+      "title": "Add WPF package digital signature API",
+      "source": "WPF WindowsBase compiles PackageDigitalSignature, PackageDigitalSignatureManager, SignatureVerificationEventArgs and InvalidSignatureEventHandler into WindowsBase itself, not from the System.IO.Packaging NuGet package; the API inventory shows none exist in RPF, although VerifyResult and CertificateEmbeddingOption are present in RPF.WindowsBase.",
+      "dependsOn": [
+        "wb-contenttype-internal-parity",
+        "wb-windowsbase-resources-parity"
+      ],
       "scopes": [
         "src/RPF.WindowsBase/Packaging/PackageDigitalSignature",
         "src/RPF.WindowsBase/Packaging/SignatureVerificationEventArgs.cs",
@@ -10241,7 +10281,7 @@
         "Expose the exact WPF public API and implement signing, verification, countersign-free removal, relationship and part selection, certificate embedding and signature part discovery with managed XML-DSig (System.Security.Cryptography.Xml) following the OPC digital signature part layout and WPF behavior verified against the dotnet/wpf source.",
         "Add focused TUnit tests for API shape against the WPF reference metadata, sign/verify round trips with test certificates, tampering detection, invalid-signature event handling and error cases; run Windows and Linux on net10.0 and net11.0."
       ],
-      "nextActions": "Claim before editing; read dotnet/wpf PackageDigitalSignatureManager.cs, PackageDigitalSignature.cs and the related Packaging helpers.",
+      "nextActions": "WPF compiles PackageDigitalSignature, PackageDigitalSignatureManager, SignatureVerificationEventArgs and InvalidSignatureEventHandler into WindowsBase itself (not from the System.IO.Packaging NuGet package). They need MS.Internal.ContentType (MS/Internal/ContentType.cs, about 677 lines; not present under src), 18 SR resource strings from WindowsBase Resources/Strings.resx that RPF.WindowsBase lacks, System.Windows.Extensions for X509Certificate2UI.SelectFromCollection (not referenced by RPF.WindowsBase), and a CA1416 platform decision for the certificate prompt, which needs the user. Unblock only after wb-contenttype-internal-parity and wb-windowsbase-resources-parity complete and the CA1416 decision is recorded; then claim before editing.",
       "claim": null
     },
     {
