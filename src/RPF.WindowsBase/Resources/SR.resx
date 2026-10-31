@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- WindowsBase SR strings from dotnet/wpf commit 4726a1a94599e1c2aa090f5326e2ca930f016c7d, src/Microsoft.DotNet.Wpf/src/WindowsBase/Resources/Strings.resx, MIT licensed. -->
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="CannotRemoveSignatureFromReadOnlyFile" xml:space="preserve">
+    <value>Cannot remove signature from read-only file.</value>
+  </data>
+  <data name="CannotSignReadOnlyFile" xml:space="preserve">
+    <value>Cannot sign read-only file.</value>
+  </data>
+  <data name="CertSelectionDialogTitle" xml:space="preserve">
+    <value>Digital Signature</value>
+  </data>
+  <data name="CertSelectionDialogMessage" xml:space="preserve">
+    <value>Select a certificate</value>
+  </data>
+  <data name="DuplicateSignature" xml:space="preserve">
+    <value>Duplicates not allowed - signature part already exists.</value>
+  </data>
+  <data name="NoCounterSignUnsignedContainer" xml:space="preserve">
+    <value>Cannot countersign an unsigned package.</value>
+  </data>
+  <data name="BadSignatureTimeFormatString" xml:space="preserve">
+    <value>Time format string is not valid.</value>
+  </data>
+  <data name="PackageSignatureCorruption" xml:space="preserve">
+    <value>Signature structures are corrupted in this package.</value>
+  </data>
+  <data name="UnsupportedHashAlgorithm" xml:space="preserve">
+    <value>Unsupported hash algorithm specified.</value>
+  </data>
+  <data name="SignatureOriginNotFound" xml:space="preserve">
+    <value>Relationship was found to the signature origin but the part is missing. Package signature structures are corrupted.</value>
+  </data>
+  <data name="MultipleSignatureOrigins" xml:space="preserve">
+    <value>Multiple signature origin relationships found.</value>
+  </data>
+  <data name="NothingToSign" xml:space="preserve">
+    <value>Must specify an item to sign.</value>
+  </data>
+  <data name="SignatureDeleted" xml:space="preserve">
+    <value>Signature was deleted.</value>
+  </data>
+  <data name="SignaturePackageObjectTagMustBeUnique" xml:space="preserve">
+    <value>Specified object ID conflicts with predefined Package Object ID.</value>
+  </data>
+  <data name="SignatureObjectIdMustBeUnique" xml:space="preserve">
+    <value>Object identifiers must be unique within the same signature.</value>
+  </data>
+  <data name="CanOnlyCounterSignSignatureParts" xml:space="preserve">
+    <value>Can only countersign parts with Digital Signature ContentType.</value>
+  </data>
+  <data name="PartToSignMissing" xml:space="preserve">
+    <value>Specified part to sign does not exist.</value>
+  </data>
+  <data name="NotAValidXmlIdString" xml:space="preserve">
+    <value>'{0}' ID is not a valid XSD ID.</value>
+  </data>
+</root>
