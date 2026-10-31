@@ -15,7 +15,6 @@
     "wb-diagnostics-compat-parity",
     "fe-layout-property-fields-parity",
     "wb-compound-storage-parity",
-    "wb-contenttype-internal-parity",
     "wb-windowsbase-resources-parity",
     "wb-rights-management-parity",
     "relative-source-initialization-parity",
@@ -188,6 +187,15 @@
           "tests/RPF.WindowsBase.Tests/DispatcherOperationCallbackTests.cs"
         ],
         "tokenHash": "9B21102938389E59291948648FF6C3AA0100BD33E0DEF45526C07C7A51D565C5"
+      },
+      "wb-contenttype-internal-parity": {
+        "owner": "claude-haiku-w5-9-wbconte-7c1e5a9d3b",
+        "expiresUtc": "2026-10-31T08:56:23.6757997\u002B00:00",
+        "scopes": [
+          "src/RPF.WindowsBase/Packaging/ContentType",
+          "tests/RPF.WindowsBase.Tests/ContentTypeInternalParity"
+        ],
+        "tokenHash": "520C3E4728FE6524522A4B222E2C341756E464A3679A13BD6A3BFDFB3CD168F9"
       }
     },
     "completed": {
@@ -6891,6 +6899,13 @@
         "command": "claim",
         "baseCommit": "9bf198d7b9908a4260c8c9ba3025ced52b4b4fb5",
         "validUntilUtc": "2026-10-31T08:55:56.3415418\u002B00:00"
+      },
+      "0de4336301a3479ab10384d3c9b697c3": {
+        "id": "wb-contenttype-internal-parity",
+        "owner": "claude-haiku-w5-9-wbconte-7c1e5a9d3b",
+        "command": "claim",
+        "baseCommit": "4e49df44f764f1d84372cfd31e500496c26e531b",
+        "validUntilUtc": "2026-10-31T08:56:23.6757997\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -10555,7 +10570,7 @@
     {
       "id": "wb-contenttype-internal-parity",
       "priority": 1,
-      "status": "ready",
+      "status": "in-progress",
       "title": "Add WPF MS.Internal.ContentType",
       "source": "WPF WindowsBase compiles the internal MS.Internal.ContentType (MS/Internal/ContentType.cs, about 677 lines) that the package digital signature types need; no equivalent exists under src in RPF.",
       "dependsOn": [],
@@ -10568,7 +10583,14 @@
         "Add focused TUnit tests for the ported behavior, parsing and error cases verified against the dotnet/wpf source; run Windows and Linux on net10.0 and net11.0."
       ],
       "nextActions": "Claim before editing; read dotnet/wpf MS/Internal/ContentType.cs and list its WindowsBase consumers before implementing.",
-      "claim": null
+      "claim": {
+        "owner": "claude-haiku-w5-9-wbconte-7c1e5a9d3b",
+        "expiresUtc": "2026-10-31T08:56:23.6757997\u002B00:00",
+        "scopes": [
+          "src/RPF.WindowsBase/Packaging/ContentType",
+          "tests/RPF.WindowsBase.Tests/ContentTypeInternalParity"
+        ]
+      }
     },
     {
       "id": "wb-windowsbase-resources-parity",
