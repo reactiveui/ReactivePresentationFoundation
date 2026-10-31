@@ -2,6 +2,7 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 using System.Runtime.InteropServices;
+using System.Runtime.Versioning;
 using System.Windows;
 
 namespace System.Diagnostics;
@@ -65,10 +66,12 @@ public static partial class PresentationTraceSources
 
     /// <summary>Reports whether a managed or native debugger is attached.</summary>
     /// <returns>true when a debugger is attached.</returns>
-    private static bool IsDebuggerAttached() => Debugger.IsAttached || IsNativeDebuggerPresent();
+    private static bool IsDebuggerAttached() =>
+        Debugger.IsAttached || (OperatingSystem.IsWindows() && IsNativeDebuggerPresent());
 
     /// <summary>Reports whether a native debugger is attached, using the Windows IsDebuggerPresent export.</summary>
     /// <returns>true when a native debugger is present; always false outside Windows.</returns>
+    [SupportedOSPlatform("windows")]
     private static bool IsNativeDebuggerPresent()
     {
         if (!OperatingSystem.IsWindows() || !NativeLibrary.TryLoad("kernel32.dll", out nint kernel32))
