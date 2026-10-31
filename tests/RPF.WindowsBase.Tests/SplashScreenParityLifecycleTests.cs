@@ -12,8 +12,14 @@ public sealed class SplashScreenParityLifecycleTests
     /// <summary>The lower-case resource key that the fake resources serve for the image.</summary>
     private const string ResourceKey = "splash.png";
 
-    /// <summary>The number of presentation attempts, releases or closes that a test repeats.</summary>
+    /// <summary>The number of presentation attempts that a test repeats.</summary>
     private const int RepeatCount = 2;
+
+    /// <summary>The number of resource releases after a failed presentation, followed by a close of the window that the retry showed.</summary>
+    private const int ReleaseCountAfterFailedShowAndClose = 2;
+
+    /// <summary>The number of resource releases after two closes of a shown window, one release for each close.</summary>
+    private const int ReleaseCountAfterTwoCloses = 2;
 
     /// <summary>The number of opacity samples in a fade that is observed at its start, halfway point and one millisecond before its end.</summary>
     private const int FadeSampleCount = 3;
@@ -50,9 +56,6 @@ public sealed class SplashScreenParityLifecycleTests
 
     /// <summary>The simulated time from the halfway point of a one-second fade to one millisecond before its end.</summary>
     private static readonly TimeSpan FadeToOneMillisecondBeforeEnd = TimeSpan.FromMilliseconds(499);
-
-    /// <summary>The fade duration that an auto-closing splash screen uses once the dispatcher loads.</summary>
-    private static readonly TimeSpan AutoCloseDuration = TimeSpan.FromSeconds(0.3);
 
     /// <summary>The simulated time from the dispatcher load of an auto-closing splash screen to the halfway point of its fade.</summary>
     private static readonly TimeSpan AutoCloseToHalfway = TimeSpan.FromMilliseconds(150);
@@ -207,7 +210,7 @@ public sealed class SplashScreenParityLifecycleTests
         await Assert.That(presenter.PresentCount).IsEqualTo(RepeatCount);
         await Assert.That(presenter.Surfaces.Count).IsEqualTo(1);
         await Assert.That(presenter.Surfaces[0].DisposeCount).IsEqualTo(1);
-        await Assert.That(resources.ReleaseCount).IsEqualTo(RepeatCount);
+        await Assert.That(resources.ReleaseCount).IsEqualTo(ReleaseCountAfterFailedShowAndClose);
     }
 
     /// <summary>A failing window disposal still releases the cached resources, and its exception reaches the caller.</summary>
@@ -232,6 +235,32 @@ public sealed class SplashScreenParityLifecycleTests
         await Assert.That(resources.ReleaseCount).IsEqualTo(1);
     }
 
+    /// <summary>
+    /// When window disposal and the resource release both fail during a close, the release failure reaches the caller and
+    /// replaces the disposal failure, because the release runs in the finally block after the disposal.
+    /// </summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task CloseReportsTheReleaseFailureWhenTheWindowDisposalAlsoFails()
+    {
+        var resources = CreateResources();
+        resources.ReleaseBehavior = static () => throw new IOException(ReleaseFailureMessage);
+        var presenter = new SplashScreenParityPresenter();
+        var splash = SplashScreenParityHelpers.Create(resources, presenter, new());
+
+        Exception? error = null;
+        SplashScreenParityHelpers.RunOnOwner(() =>
+        {
+            splash.Show(autoClose: false);
+            presenter.Surfaces[0].DisposeBehavior = static () => throw new InvalidOperationException(DisposeFailureMessage);
+            error = SplashScreenParityHelpers.Capture(() => splash.Close(TimeSpan.Zero));
+        });
+
+        await Assert.That(error is IOException { Message: ReleaseFailureMessage }).IsTrue();
+        await Assert.That(presenter.Surfaces[0].DisposeCount).IsEqualTo(1);
+        await Assert.That(resources.ReleaseCount).IsEqualTo(1);
+    }
+
     /// <summary>A zero or negative close duration disposes the window immediately, and a repeated close is harmless.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
@@ -252,13 +281,13 @@ public sealed class SplashScreenParityLifecycleTests
         await Assert.That(surface.DisposeCount).IsEqualTo(1);
         await Assert.That(surface.ActivationCount).IsEqualTo(0);
         await Assert.That(surface.Opacities.Count).IsEqualTo(0);
-        await Assert.That(resources.ReleaseCount).IsEqualTo(RepeatCount);
+        await Assert.That(resources.ReleaseCount).IsEqualTo(ReleaseCountAfterTwoCloses);
     }
 
-    /// <summary>Closing a splash screen that was never shown releases its resources without presenting anything.</summary>
+    /// <summary>Closing a splash screen that was never shown releases its resources without presenting, and a later Show still presents the image.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    public async Task CloseBeforeShowReleasesResourcesWithoutPresenting()
+    public async Task CloseBeforeShowReleasesResourcesThenShowPresents()
     {
         var resources = CreateResources();
         var presenter = new SplashScreenParityPresenter();
@@ -268,6 +297,12 @@ public sealed class SplashScreenParityLifecycleTests
 
         await Assert.That(resources.ReleaseCount).IsEqualTo(1);
         await Assert.That(presenter.PresentCount).IsEqualTo(0);
+
+        SplashScreenParityHelpers.RunOnOwner(() => splash.Show(autoClose: false));
+
+        await Assert.That(presenter.PresentCount).IsEqualTo(1);
+        await Assert.That(presenter.Surfaces.Count).IsEqualTo(1);
+        await Assert.That(presenter.Surfaces[0].DisposeCount).IsEqualTo(0);
     }
 
     /// <summary>A Show after a Close presents a new window, and the closed window stays disposed.</summary>
@@ -395,8 +430,8 @@ public sealed class SplashScreenParityLifecycleTests
         var resources = CreateResources();
         var splash = SplashScreenParityHelpers.Create(resources, presenter, clock);
 
-        // The timeline below must add up to the 0.3-second auto-close duration, so the end of the fade is observed exactly.
-        await Assert.That(AutoCloseToHalfway + AutoCloseToOneMillisecondBeforeEnd + OneMillisecond).IsEqualTo(AutoCloseDuration);
+        // The timeline below must add up to the production auto-close duration, so the end of the fade is observed exactly.
+        await Assert.That(AutoCloseToHalfway + AutoCloseToOneMillisecondBeforeEnd + OneMillisecond).IsEqualTo(SplashScreen.AutoCloseFadeoutDuration);
 
         var activationsBeforeLoad = -1;
         var activationsAfterLoad = -1;

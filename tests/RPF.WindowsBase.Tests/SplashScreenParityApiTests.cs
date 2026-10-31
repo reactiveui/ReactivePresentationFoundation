@@ -2,7 +2,6 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 using System.Reflection;
-using System.Text;
 using System.Windows;
 
 namespace RPF.WindowsBase.Tests;
@@ -13,11 +12,11 @@ public sealed class SplashScreenParityApiTests
     /// <summary>The reflection flags that enumerate every member declared by SplashScreen.</summary>
     private const BindingFlags AllDeclared = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.Static | BindingFlags.DeclaredOnly;
 
-    /// <summary>The number of public constructors that WPF declares.</summary>
-    private const int ExpectedConstructorCount = 2;
+    /// <summary>The prefix of each reference line that describes a constructor.</summary>
+    private const string ConstructorPrefix = "CTOR ";
 
-    /// <summary>The number of public instance methods that WPF declares.</summary>
-    private const int ExpectedMethodCount = 3;
+    /// <summary>The prefix of each reference line that describes a method.</summary>
+    private const string MethodPrefix = "METHOD ";
 
     /// <summary>The SplashScreen type under test.</summary>
     private static readonly Type SplashType = typeof(SplashScreen);
@@ -36,49 +35,40 @@ public sealed class SplashScreenParityApiTests
         await Assert.That(SplashType.GetCustomAttributes(inherit: false)).IsEmpty();
     }
 
-    /// <summary>The public constructors are exactly the WPF overloads with the WPF parameter names.</summary>
+    /// <summary>The constructors that are visible outside the class hierarchy are exactly the WPF constructors, with the WPF parameter names.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
     public async Task PublicConstructorsMatchTheWpfOverloads()
     {
-        var constructors = SplashType.GetConstructors(BindingFlags.Public | BindingFlags.Instance);
-        var descriptions = new List<string>(constructors.Length);
-        foreach (var constructor in constructors)
+        var actual = new List<string>();
+        foreach (var constructor in SplashType.GetConstructors(AllDeclared))
         {
-            descriptions.Add(Describe(constructor));
+            if (IsExposed(constructor))
+            {
+                actual.Add($"CTOR {Visibility(constructor)} ({DescribeParameters(constructor)})");
+            }
         }
 
-        await Assert.That(constructors.Length).IsEqualTo(ExpectedConstructorCount);
-        await Assert.That(descriptions).IsEquivalentTo(
-        [
-            "System.String resourceName",
-            "System.Reflection.Assembly resourceAssembly, System.String resourceName",
-        ]);
+        await Assert.That(actual).IsEquivalentTo(ReferenceLines(ConstructorPrefix));
     }
 
-    /// <summary>The public instance methods are exactly Show(bool), Show(bool, bool) and Close(TimeSpan), each void and non-virtual.</summary>
+    /// <summary>The methods that are visible outside the class hierarchy are exactly the WPF methods, each non-virtual and non-static.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
     public async Task PublicMethodsMatchTheWpfSignatures()
     {
-        var methods = SplashType.GetMethods(BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly);
-        var signatures = new List<string>(methods.Length);
+        var methods = ExposedMethods();
+        var actual = new List<string>(methods.Count);
         foreach (var method in methods)
         {
-            signatures.Add($"{method.Name}({Describe(method)})");
+            actual.Add($"METHOD {Visibility(method)} {FormatType(method.ReturnType)} {method.Name}({DescribeParameters(method)})");
         }
 
-        await Assert.That(methods.Length).IsEqualTo(ExpectedMethodCount);
-        await Assert.That(signatures).IsEquivalentTo(
-        [
-            "Show(System.Boolean autoClose)",
-            "Show(System.Boolean autoClose, System.Boolean topMost)",
-            "Close(System.TimeSpan fadeoutDuration)",
-        ]);
+        await Assert.That(actual).IsEquivalentTo(ReferenceLines(MethodPrefix));
 
+        // The reference lines do not record virtual or static modifiers, so they are checked here.
         foreach (var method in methods)
         {
-            await Assert.That(method.ReturnType).IsEqualTo(typeof(void));
             await Assert.That(method.IsVirtual).IsFalse();
             await Assert.That(method.IsStatic).IsFalse();
         }
@@ -93,7 +83,6 @@ public sealed class SplashScreenParityApiTests
         exposed.AddRange(CollectExposedNestedTypes());
 
         await Assert.That(exposed).IsEmpty();
-        await Assert.That(CountExposedConstructors()).IsEqualTo(ExpectedConstructorCount);
         await Assert.That(SplashType.GetMethod(nameof(Finalize), AllDeclared)).IsNull();
     }
 
@@ -106,6 +95,39 @@ public sealed class SplashScreenParityApiTests
         await Assert.That(typeof(SplashScreenResources).IsPublic).IsFalse();
         await Assert.That(typeof(SplashScreenPresentation).IsNestedPublic).IsFalse();
         await Assert.That(typeof(SplashScreenResources.IProvider).IsPublic).IsFalse();
+    }
+
+    /// <summary>Gets the reference lines that begin with a prefix, in the order of the snapshot.</summary>
+    /// <param name="prefix">The prefix that selects the lines, such as <c>CTOR </c>.</param>
+    /// <returns>The matching reference lines.</returns>
+    private static List<string> ReferenceLines(string prefix)
+    {
+        var lines = new List<string>();
+        foreach (var line in SplashScreenParityReferenceSnapshot.Members)
+        {
+            if (line.StartsWith(prefix, StringComparison.Ordinal))
+            {
+                lines.Add(line);
+            }
+        }
+
+        return lines;
+    }
+
+    /// <summary>Collects the methods that are visible outside the class hierarchy, excluding property and event accessors.</summary>
+    /// <returns>The exposed methods that SplashScreen declares.</returns>
+    private static List<MethodInfo> ExposedMethods()
+    {
+        var methods = new List<MethodInfo>();
+        foreach (var method in SplashType.GetMethods(AllDeclared))
+        {
+            if (!method.IsSpecialName && IsExposed(method))
+            {
+                methods.Add(method);
+            }
+        }
+
+        return methods;
     }
 
     /// <summary>Collects the names of exposed fields, properties and events.</summary>
@@ -156,40 +178,42 @@ public sealed class SplashScreenParityApiTests
         return exposed;
     }
 
-    /// <summary>Counts the constructors that are visible outside the class hierarchy.</summary>
-    /// <returns>The number of exposed constructors.</returns>
-    private static int CountExposedConstructors()
-    {
-        var count = 0;
-        foreach (var constructor in SplashType.GetConstructors(AllDeclared))
-        {
-            if (IsExposed(constructor))
-            {
-                count++;
-            }
-        }
-
-        return count;
-    }
-
-    /// <summary>Describes a method or constructor by its parameter types and names.</summary>
+    /// <summary>Describes the parameters of a method or constructor, with the type and name of each, in the reference wording.</summary>
     /// <param name="member">The method or constructor.</param>
     /// <returns>The comma-separated parameter list.</returns>
-    private static string Describe(MethodBase member)
+    private static string DescribeParameters(MethodBase member)
     {
         var parameters = member.GetParameters();
-        var builder = new StringBuilder();
+        var descriptions = new string[parameters.Length];
         for (var index = 0; index < parameters.Length; index++)
         {
-            if (index > 0)
-            {
-                _ = builder.Append(", ");
-            }
-
-            _ = builder.Append(parameters[index].ParameterType.FullName).Append(' ').Append(parameters[index].Name);
+            descriptions[index] = $"{FormatType(parameters[index].ParameterType)} {parameters[index].Name}";
         }
 
-        return builder.ToString();
+        return string.Join(", ", descriptions);
+    }
+
+    /// <summary>Formats a type name in the reference wording, which uses the full name.</summary>
+    /// <param name="type">The type to format.</param>
+    /// <returns>The full type name.</returns>
+    private static string FormatType(Type type) => type.FullName ?? type.Name;
+
+    /// <summary>Gets the visibility of a member in the reference wording.</summary>
+    /// <param name="member">The member to describe.</param>
+    /// <returns>The visibility.</returns>
+    private static string Visibility(MethodBase member)
+    {
+        if (member.IsPublic)
+        {
+            return "public";
+        }
+
+        if (member.IsFamily)
+        {
+            return "protected";
+        }
+
+        return member.IsFamilyOrAssembly ? "protected internal" : "internal";
     }
 
     /// <summary>Reports whether a method or constructor is visible outside its declaring class hierarchy.</summary>

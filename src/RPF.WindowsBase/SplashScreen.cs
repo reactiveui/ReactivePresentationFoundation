@@ -16,6 +16,9 @@ namespace System.Windows;
 /// <summary>Shows an image in a borderless window while an application starts, and closes it with an optional fade.</summary>
 public class SplashScreen
 {
+    /// <summary>The fade applied when a splash screen shown with <c>autoClose</c> closes once the dispatcher loads.</summary>
+    internal static readonly TimeSpan AutoCloseFadeoutDuration = TimeSpan.FromSeconds(0.3);
+
     /// <summary>The opacity of a fully visible window.</summary>
     private const int OpaqueAlpha = 255;
 
@@ -24,9 +27,6 @@ public class SplashScreen
 
     /// <summary>The interval between fade frames, which gives about 30 frames per second.</summary>
     private static readonly TimeSpan FadeFrameInterval = TimeSpan.FromMilliseconds(30);
-
-    /// <summary>The fade applied when a splash screen shown with <c>autoClose</c> closes once the dispatcher loads.</summary>
-    private static readonly TimeSpan AutoCloseFadeoutDuration = TimeSpan.FromSeconds(0.3);
 
     /// <summary>The boxed true value that reports a completed close on the owning dispatcher.</summary>
     private static readonly object CompletedResult = true;
