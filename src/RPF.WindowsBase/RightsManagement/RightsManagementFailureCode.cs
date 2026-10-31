@@ -282,7 +282,7 @@ public enum RightsManagementFailureCode
     /// <summary>Specifies the InvalidRegistryPath result.</summary>
     InvalidRegistryPath = unchecked((int)0x8004CF72),
 
-    /// <summary>Specifies the NoAesProvider result.</summary>
+    /// <summary>Specifies the NoAesCryptoProvider result.</summary>
     NoAesCryptoProvider = unchecked((int)0x8004CF73),
 
     /// <summary>Specifies the GlobalOptionAlreadySet result.</summary>

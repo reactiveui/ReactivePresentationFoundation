@@ -99,9 +99,9 @@ public class SecureEnvironment : IDisposable
         throw RightsManagementPlatform.Unsupported("SecureEnvironment.Create(string, AuthenticationType, UserActivationMode)");
     }
 
-    /// <summary>Checks whether a user is activated on this machine. RPF cannot perform this check.</summary>
+    /// <summary>Reports whether a user is activated on this machine. Only Windows and Passport users can be activated.</summary>
     /// <param name="user">The Windows or Passport user to check.</param>
-    /// <returns>Never returned: RPF throws for every argument, because the activation status needs the Windows Rights Management service.</returns>
+    /// <returns><see langword="true"/> when the user is activated on this machine; otherwise, <see langword="false"/>.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="user"/> is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="user"/> is neither Windows nor Passport authenticated.</exception>
     /// <exception cref="PlatformNotSupportedException">

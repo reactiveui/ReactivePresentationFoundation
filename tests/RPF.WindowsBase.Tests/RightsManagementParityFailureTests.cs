@@ -124,6 +124,105 @@ public sealed class RightsManagementParityFailureTests
         [RightsManagementFailureCode.OwnerLicenseNotFound] = "Owner's license not found.",
     };
 
+    /// <summary>The numeric value of each failure code, copied from the WindowsBase 10.0.13 reference enumeration.</summary>
+    private static readonly Dictionary<RightsManagementFailureCode, int> WpfFailureCodeValues = new()
+    {
+        [RightsManagementFailureCode.Success] = 0,
+        [RightsManagementFailureCode.InvalidLicense] = unchecked((int)0x8004CF00),
+        [RightsManagementFailureCode.InfoNotInLicense] = unchecked((int)0x8004CF01),
+        [RightsManagementFailureCode.InvalidLicenseSignature] = unchecked((int)0x8004CF02),
+        [RightsManagementFailureCode.EncryptionNotPermitted] = unchecked((int)0x8004CF04),
+        [RightsManagementFailureCode.RightNotGranted] = unchecked((int)0x8004CF05),
+        [RightsManagementFailureCode.InvalidVersion] = unchecked((int)0x8004CF06),
+        [RightsManagementFailureCode.InvalidEncodingType] = unchecked((int)0x8004CF07),
+        [RightsManagementFailureCode.InvalidNumericalValue] = unchecked((int)0x8004CF08),
+        [RightsManagementFailureCode.InvalidAlgorithmType] = unchecked((int)0x8004CF09),
+        [RightsManagementFailureCode.EnvironmentNotLoaded] = unchecked((int)0x8004CF0A),
+        [RightsManagementFailureCode.EnvironmentCannotLoad] = unchecked((int)0x8004CF0B),
+        [RightsManagementFailureCode.TooManyLoadedEnvironments] = unchecked((int)0x8004CF0C),
+        [RightsManagementFailureCode.IncompatibleObjects] = unchecked((int)0x8004CF0E),
+        [RightsManagementFailureCode.LibraryFail] = unchecked((int)0x8004CF0F),
+        [RightsManagementFailureCode.EnablingPrincipalFailure] = unchecked((int)0x8004CF10),
+        [RightsManagementFailureCode.InfoNotPresent] = unchecked((int)0x8004CF11),
+        [RightsManagementFailureCode.BadGetInfoQuery] = unchecked((int)0x8004CF12),
+        [RightsManagementFailureCode.KeyTypeUnsupported] = unchecked((int)0x8004CF13),
+        [RightsManagementFailureCode.CryptoOperationUnsupported] = unchecked((int)0x8004CF14),
+        [RightsManagementFailureCode.ClockRollbackDetected] = unchecked((int)0x8004CF15),
+        [RightsManagementFailureCode.QueryReportsNoResults] = unchecked((int)0x8004CF16),
+        [RightsManagementFailureCode.UnexpectedException] = unchecked((int)0x8004CF17),
+        [RightsManagementFailureCode.BindValidityTimeViolated] = unchecked((int)0x8004CF18),
+        [RightsManagementFailureCode.BrokenCertChain] = unchecked((int)0x8004CF19),
+        [RightsManagementFailureCode.BindPolicyViolation] = unchecked((int)0x8004CF1B),
+        [RightsManagementFailureCode.ManifestPolicyViolation] = unchecked((int)0x8004930C),
+        [RightsManagementFailureCode.BindRevokedLicense] = unchecked((int)0x8004CF1C),
+        [RightsManagementFailureCode.BindRevokedIssuer] = unchecked((int)0x8004CF1D),
+        [RightsManagementFailureCode.BindRevokedPrincipal] = unchecked((int)0x8004CF1E),
+        [RightsManagementFailureCode.BindRevokedResource] = unchecked((int)0x8004CF1F),
+        [RightsManagementFailureCode.BindRevokedModule] = unchecked((int)0x8004CF20),
+        [RightsManagementFailureCode.BindContentNotInEndUseLicense] = unchecked((int)0x8004CF21),
+        [RightsManagementFailureCode.BindAccessPrincipalNotEnabling] = unchecked((int)0x8004CF22),
+        [RightsManagementFailureCode.BindAccessUnsatisfied] = unchecked((int)0x8004CF23),
+        [RightsManagementFailureCode.BindIndicatedPrincipalMissing] = unchecked((int)0x8004CF24),
+        [RightsManagementFailureCode.BindMachineNotFoundInGroupIdentity] = unchecked((int)0x8004CF25),
+        [RightsManagementFailureCode.LibraryUnsupportedPlugIn] = unchecked((int)0x8004CF26),
+        [RightsManagementFailureCode.BindRevocationListStale] = unchecked((int)0x8004CF27),
+        [RightsManagementFailureCode.BindNoApplicableRevocationList] = unchecked((int)0x8004CF28),
+        [RightsManagementFailureCode.InvalidHandle] = unchecked((int)0x8004CF2C),
+        [RightsManagementFailureCode.BindIntervalTimeViolated] = unchecked((int)0x8004CF2F),
+        [RightsManagementFailureCode.BindNoSatisfiedRightsGroup] = unchecked((int)0x8004CF30),
+        [RightsManagementFailureCode.BindSpecifiedWorkMissing] = unchecked((int)0x8004CF31),
+        [RightsManagementFailureCode.NoMoreData] = unchecked((int)0x8004CF33),
+        [RightsManagementFailureCode.LicenseAcquisitionFailed] = unchecked((int)0x8004CF34),
+        [RightsManagementFailureCode.IdMismatch] = unchecked((int)0x8004CF35),
+        [RightsManagementFailureCode.TooManyCertificates] = unchecked((int)0x8004CF36),
+        [RightsManagementFailureCode.NoDistributionPointUrlFound] = unchecked((int)0x8004CF37),
+        [RightsManagementFailureCode.AlreadyInProgress] = unchecked((int)0x8004CF38),
+        [RightsManagementFailureCode.GroupIdentityNotSet] = unchecked((int)0x8004CF39),
+        [RightsManagementFailureCode.RecordNotFound] = unchecked((int)0x8004CF3A),
+        [RightsManagementFailureCode.NoConnect] = unchecked((int)0x8004CF3B),
+        [RightsManagementFailureCode.NoLicense] = unchecked((int)0x8004CF3C),
+        [RightsManagementFailureCode.NeedsMachineActivation] = unchecked((int)0x8004CF3D),
+        [RightsManagementFailureCode.NeedsGroupIdentityActivation] = unchecked((int)0x8004CF3E),
+        [RightsManagementFailureCode.ActivationFailed] = unchecked((int)0x8004CF40),
+        [RightsManagementFailureCode.Aborted] = unchecked((int)0x8004CF41),
+        [RightsManagementFailureCode.OutOfQuota] = unchecked((int)0x8004CF42),
+        [RightsManagementFailureCode.AuthenticationFailed] = unchecked((int)0x8004CF43),
+        [RightsManagementFailureCode.ServerError] = unchecked((int)0x8004CF44),
+        [RightsManagementFailureCode.InstallationFailed] = unchecked((int)0x8004CF45),
+        [RightsManagementFailureCode.HidCorrupted] = unchecked((int)0x8004CF46),
+        [RightsManagementFailureCode.InvalidServerResponse] = unchecked((int)0x8004CF47),
+        [RightsManagementFailureCode.ServiceNotFound] = unchecked((int)0x8004CF48),
+        [RightsManagementFailureCode.UseDefault] = unchecked((int)0x8004CF49),
+        [RightsManagementFailureCode.ServerNotFound] = unchecked((int)0x8004CF4A),
+        [RightsManagementFailureCode.InvalidEmail] = unchecked((int)0x8004CF4B),
+        [RightsManagementFailureCode.ValidityTimeViolation] = unchecked((int)0x8004CF4C),
+        [RightsManagementFailureCode.OutdatedModule] = unchecked((int)0x8004CF4D),
+        [RightsManagementFailureCode.ServiceMoved] = unchecked((int)0x8004CF5B),
+        [RightsManagementFailureCode.ServiceGone] = unchecked((int)0x8004CF5C),
+        [RightsManagementFailureCode.AdEntryNotFound] = unchecked((int)0x8004CF5D),
+        [RightsManagementFailureCode.NotAChain] = unchecked((int)0x8004CF5E),
+        [RightsManagementFailureCode.RequestDenied] = unchecked((int)0x8004CF5F),
+        [RightsManagementFailureCode.NotSet] = unchecked((int)0x8004CF4E),
+        [RightsManagementFailureCode.MetadataNotSet] = unchecked((int)0x8004CF4F),
+        [RightsManagementFailureCode.RevocationInfoNotSet] = unchecked((int)0x8004CF50),
+        [RightsManagementFailureCode.InvalidTimeInfo] = unchecked((int)0x8004CF51),
+        [RightsManagementFailureCode.RightNotSet] = unchecked((int)0x8004CF52),
+        [RightsManagementFailureCode.LicenseBindingToWindowsIdentityFailed] = unchecked((int)0x8004CF53),
+        [RightsManagementFailureCode.InvalidIssuanceLicenseTemplate] = unchecked((int)0x8004CF54),
+        [RightsManagementFailureCode.InvalidKeyLength] = unchecked((int)0x8004CF55),
+        [RightsManagementFailureCode.ExpiredOfficialIssuanceLicenseTemplate] = unchecked((int)0x8004CF57),
+        [RightsManagementFailureCode.InvalidClientLicensorCertificate] = unchecked((int)0x8004CF58),
+        [RightsManagementFailureCode.HidInvalid] = unchecked((int)0x8004CF59),
+        [RightsManagementFailureCode.EmailNotVerified] = unchecked((int)0x8004CF5A),
+        [RightsManagementFailureCode.DebuggerDetected] = unchecked((int)0x8004CF60),
+        [RightsManagementFailureCode.InvalidLockboxType] = unchecked((int)0x8004CF70),
+        [RightsManagementFailureCode.InvalidLockboxPath] = unchecked((int)0x8004CF71),
+        [RightsManagementFailureCode.InvalidRegistryPath] = unchecked((int)0x8004CF72),
+        [RightsManagementFailureCode.NoAesCryptoProvider] = unchecked((int)0x8004CF73),
+        [RightsManagementFailureCode.GlobalOptionAlreadySet] = unchecked((int)0x8004CF74),
+        [RightsManagementFailureCode.OwnerLicenseNotFound] = unchecked((int)0x8004CF75),
+    };
+
     /// <summary>The parameterless constructor uses the generic WPF message and has no failure code.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
@@ -215,6 +314,23 @@ public sealed class RightsManagementParityFailureTests
         }
     }
 
+    /// <summary>Every failure code has the numeric value of the WPF enumeration, and the table covers every enumerated code.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task EveryFailureCodeHasTheWpfNumericValue()
+    {
+        await Assert.That(WpfFailureCodeValues.Count).IsEqualTo(Enum.GetValues<RightsManagementFailureCode>().Length);
+        foreach (var code in Enum.GetValues<RightsManagementFailureCode>())
+        {
+            await Assert.That(WpfFailureCodeValues.ContainsKey(code)).IsTrue();
+        }
+
+        foreach (var (code, value) in WpfFailureCodeValues)
+        {
+            await Assert.That((int)code).IsEqualTo(value);
+        }
+    }
+
     /// <summary>An HRESULT outside the enumeration keeps its value and falls back to the generic WPF message.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
@@ -286,7 +402,7 @@ public sealed class RightsManagementParityFailureTests
     {
         var exception = new RightsManagementException(RightsManagementFailureCode.InvalidLicense);
 #pragma warning disable SYSLIB0051 // The canonical WPF GetObjectData override is formatter-based, so the tests call it directly.
-        await Assert.That(() => exception.GetObjectData(null, default)).Throws<ArgumentNullException>();
+        await Assert.That(() => exception.GetObjectData(null, default)).ThrowsExactly<ArgumentNullException>();
 #pragma warning restore SYSLIB0051
     }
 

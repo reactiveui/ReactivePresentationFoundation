@@ -1,6 +1,7 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Globalization;
 using System.Reflection;
 using System.Runtime.Serialization;
 using System.Security.RightsManagement;
@@ -10,12 +11,6 @@ namespace RPF.WindowsBase.Tests;
 /// <summary>Checks the System.Security.RightsManagement public surface against the WPF WindowsBase contract.</summary>
 public sealed class RightsManagementParityApiTests
 {
-    /// <summary>The ordinal of the Export right, which is the last ContentRight value.</summary>
-    private const int ExportRightOrdinal = 12;
-
-    /// <summary>The ordinal of the Internal authentication type, which follows Windows, Passport and WindowsPassport.</summary>
-    private const int InternalAuthenticationOrdinal = 3;
-
     /// <summary>The number of SecureEnvironment.Create overloads that WPF declares.</summary>
     private const int CreateOverloadCount = 2;
 
@@ -171,6 +166,40 @@ public sealed class RightsManagementParityApiTests
             "METHOD public override System.Int32 GetHashCode()",
             "METHOD public override System.String ToString()",
         ],
+    };
+
+    /// <summary>The numeric value of each ContentRight member, copied from the WindowsBase 10.0.13 reference enumeration.</summary>
+    private static readonly Dictionary<ContentRight, int> WpfContentRightValues = new()
+    {
+        [ContentRight.View] = 0,
+        [ContentRight.Edit] = 1,
+        [ContentRight.Print] = 2,
+        [ContentRight.Extract] = 3,
+        [ContentRight.ObjectModel] = 4,
+        [ContentRight.Owner] = 5,
+        [ContentRight.ViewRightsData] = 6,
+        [ContentRight.Forward] = 7,
+        [ContentRight.Reply] = 8,
+        [ContentRight.ReplyAll] = 9,
+        [ContentRight.Sign] = 10,
+        [ContentRight.DocumentEdit] = 11,
+        [ContentRight.Export] = 12,
+    };
+
+    /// <summary>The numeric value of each AuthenticationType member, copied from the WindowsBase 10.0.13 reference enumeration.</summary>
+    private static readonly Dictionary<AuthenticationType, int> WpfAuthenticationTypeValues = new()
+    {
+        [AuthenticationType.Windows] = 0,
+        [AuthenticationType.Passport] = 1,
+        [AuthenticationType.WindowsPassport] = 2,
+        [AuthenticationType.Internal] = 3,
+    };
+
+    /// <summary>The numeric value of each UserActivationMode member, copied from the WindowsBase 10.0.13 reference enumeration.</summary>
+    private static readonly Dictionary<UserActivationMode, int> WpfUserActivationModeValues = new()
+    {
+        [UserActivationMode.Permanent] = 0,
+        [UserActivationMode.Temporary] = 1,
     };
 
     /// <summary>Every type is a public, unsealed, non-abstract class.</summary>
@@ -348,39 +377,30 @@ public sealed class RightsManagementParityApiTests
         await Assert.That(typeof(SecureEnvironment).GetMethod("Dispose", BindingFlags.NonPublic | BindingFlags.Public | BindingFlags.Instance, null, [typeof(bool)], null)!.IsVirtual).IsTrue();
     }
 
-    /// <summary>The exception type carries the Serializable attribute that WPF applies, and the failure code enumeration keeps WPF values.</summary>
+    /// <summary>The exception type carries the Serializable attribute that WPF applies, and the failure code enumeration has the WPF member count.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    public async Task ExceptionIsSerializableAndFailureCodesKeepWpfValues()
+    public async Task ExceptionIsSerializableAndFailureCodeCountMatchesWpf()
     {
         var serializable = typeof(RightsManagementException).GetCustomAttribute<SerializableAttribute>();
         await Assert.That(serializable is not null).IsTrue();
-
-        var success = RightsManagementFailureCode.Success;
-        var invalidLicense = RightsManagementFailureCode.InvalidLicense;
-        var ownerLicenseNotFound = RightsManagementFailureCode.OwnerLicenseNotFound;
-        await Assert.That((int)success).IsEqualTo(0);
-        await Assert.That((int)invalidLicense).IsEqualTo(unchecked((int)0x8004CF00));
-        await Assert.That((int)ownerLicenseNotFound).IsEqualTo(unchecked((int)0x8004CF75));
         await Assert.That(Enum.GetValues<RightsManagementFailureCode>().Length).IsEqualTo(FailureCodeCount);
     }
 
-    /// <summary>The enumeration values for ContentRight, AuthenticationType and UserActivationMode keep WPF ordinals.</summary>
+    /// <summary>The ContentRight enumeration has exactly the members and numeric values that WPF declares.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    public async Task EnumerationOrdinalsMatchWpf()
-    {
-        var view = ContentRight.View;
-        var export = ContentRight.Export;
-        var internalType = AuthenticationType.Internal;
-        var permanent = UserActivationMode.Permanent;
-        var temporary = UserActivationMode.Temporary;
-        await Assert.That((int)view).IsEqualTo(0);
-        await Assert.That((int)export).IsEqualTo(ExportRightOrdinal);
-        await Assert.That((int)internalType).IsEqualTo(InternalAuthenticationOrdinal);
-        await Assert.That((int)permanent).IsEqualTo(0);
-        await Assert.That((int)temporary).IsEqualTo(1);
-    }
+    public Task ContentRightMembersMatchWpf() => AssertEnumMembersMatchWpf(WpfContentRightValues);
+
+    /// <summary>The AuthenticationType enumeration has exactly the members and numeric values that WPF declares.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public Task AuthenticationTypeMembersMatchWpf() => AssertEnumMembersMatchWpf(WpfAuthenticationTypeValues);
+
+    /// <summary>The UserActivationMode enumeration has exactly the members and numeric values that WPF declares.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public Task UserActivationModeMembersMatchWpf() => AssertEnumMembersMatchWpf(WpfUserActivationModeValues);
 
     /// <summary>Every public and protected member has the parameter types, parameter names, accessors and modifiers of the WindowsBase reference metadata.</summary>
     /// <returns>The asynchronous assertions.</returns>
@@ -391,6 +411,59 @@ public sealed class RightsManagementParityApiTests
         {
             await Assert.That(DescribeMembers(type)).IsEquivalentTo(expected);
         }
+    }
+
+    /// <summary>Every public and protected member of each class has the names, parameter types and parameter names stored in the reference snapshot.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task MemberSignaturesMatchStoredReferenceSnapshot()
+    {
+        var sections = ParseSnapshot(RightsManagementParityReferenceSnapshot.Members);
+        await Assert.That(sections.Count).IsEqualTo(ExpectedPublicMembers.Count);
+        foreach (var (name, expected) in sections)
+        {
+            var type = typeof(ContentGrant).Assembly.GetType(name, throwOnError: true)
+                ?? throw new InvalidOperationException($"The snapshot names {name}, which the assembly does not contain.");
+            await Assert.That(DescribeMembers(type)).IsEquivalentTo(expected);
+        }
+    }
+
+    /// <summary>Checks an enumeration's underlying type, and that its members are exactly the WPF members with the WPF numeric values.</summary>
+    /// <typeparam name="TEnum">The enumeration type.</typeparam>
+    /// <param name="expected">The WPF members and their numeric values.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    private static async Task AssertEnumMembersMatchWpf<TEnum>(IReadOnlyDictionary<TEnum, int> expected)
+        where TEnum : struct, Enum
+    {
+        await Assert.That(Enum.GetUnderlyingType(typeof(TEnum))).IsEqualTo(typeof(int));
+        await Assert.That(Enum.GetValues<TEnum>()).IsEquivalentTo(expected.Keys);
+        foreach (var (member, value) in expected)
+        {
+            await Assert.That(Convert.ToInt32(member, CultureInfo.InvariantCulture)).IsEqualTo(value);
+        }
+    }
+
+    /// <summary>Splits the reference snapshot into the member lines of each bracketed type name.</summary>
+    /// <param name="lines">The snapshot lines, including the bracketed type names.</param>
+    /// <returns>The member lines keyed by full type name.</returns>
+    private static Dictionary<string, List<string>> ParseSnapshot(IEnumerable<string> lines)
+    {
+        var sections = new Dictionary<string, List<string>>(StringComparer.Ordinal);
+        var current = new List<string>();
+        foreach (var line in lines)
+        {
+            if (line.StartsWith('[') && line.EndsWith(']'))
+            {
+                current = [];
+                sections.Add(line[1..^1], current);
+            }
+            else
+            {
+                current.Add(line);
+            }
+        }
+
+        return sections;
     }
 
     /// <summary>Describes each public and protected member that a type declares, in the layout of the reference metadata.</summary>

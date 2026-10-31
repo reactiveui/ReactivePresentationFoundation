@@ -100,12 +100,12 @@ public sealed class RightsManagementParityManagedTests
     public async Task ContentGrantValidatesArgumentsInWpfOrder()
     {
         var user = RightsManagementParityHelpers.WindowsUser();
-        await Assert.That(static () => _ = new ContentGrant(null, ContentRight.View)).Throws<ArgumentNullException>();
-        await Assert.That(() => _ = new ContentGrant(user, UndefinedRight)).Throws<ArgumentOutOfRangeException>();
-        await Assert.That(() => _ = new ContentGrant(user, ContentRight.View, PeriodEnd, PeriodStart)).Throws<ArgumentOutOfRangeException>();
+        await Assert.That(static () => _ = new ContentGrant(null, ContentRight.View)).ThrowsExactly<ArgumentNullException>();
+        await Assert.That(() => _ = new ContentGrant(user, UndefinedRight)).ThrowsExactly<ArgumentOutOfRangeException>();
+        await Assert.That(() => _ = new ContentGrant(user, ContentRight.View, PeriodEnd, PeriodStart)).ThrowsExactly<ArgumentOutOfRangeException>();
 
         // A null user is reported before an undefined right, which is reported before the date range.
-        await Assert.That(static () => _ = new ContentGrant(null, UndefinedRight, PeriodEnd, PeriodStart)).Throws<ArgumentNullException>();
+        await Assert.That(static () => _ = new ContentGrant(null, UndefinedRight, PeriodEnd, PeriodStart)).ThrowsExactly<ArgumentNullException>();
         var rightError = RightsManagementParityHelpers.CaptureException<ArgumentOutOfRangeException>(() => _ = new ContentGrant(user, UndefinedRight, PeriodEnd, PeriodStart));
         await Assert.That(rightError.ParamName).IsEqualTo("right");
     }
@@ -125,9 +125,9 @@ public sealed class RightsManagementParityManagedTests
         var both = new ContentUser(RightsManagementParityHelpers.UserAddress, AuthenticationType.WindowsPassport);
         await Assert.That(both.AuthenticationType).IsEqualTo(AuthenticationType.WindowsPassport);
 
-        await Assert.That(static () => _ = new ContentUser(null, AuthenticationType.Windows)).Throws<ArgumentNullException>();
-        await Assert.That(static () => _ = new ContentUser("   ", AuthenticationType.Windows)).Throws<ArgumentOutOfRangeException>();
-        await Assert.That(static () => _ = new ContentUser(RightsManagementParityHelpers.UserAddress, UndefinedAuthentication)).Throws<ArgumentOutOfRangeException>();
+        await Assert.That(static () => _ = new ContentUser(null, AuthenticationType.Windows)).ThrowsExactly<ArgumentNullException>();
+        await Assert.That(static () => _ = new ContentUser("   ", AuthenticationType.Windows)).ThrowsExactly<ArgumentOutOfRangeException>();
+        await Assert.That(static () => _ = new ContentUser(RightsManagementParityHelpers.UserAddress, UndefinedAuthentication)).ThrowsExactly<ArgumentOutOfRangeException>();
     }
 
     /// <summary>Internal users are limited to the Anyone and Owner personas, matched without regard to case.</summary>
@@ -141,7 +141,7 @@ public sealed class RightsManagementParityManagedTests
         var owner = new ContentUser("owner", AuthenticationType.Internal);
         await Assert.That(owner.Name).IsEqualTo("owner");
 
-        await Assert.That(static () => _ = new ContentUser(RightsManagementParityHelpers.UserAddress, AuthenticationType.Internal)).Throws<ArgumentOutOfRangeException>();
+        await Assert.That(static () => _ = new ContentUser(RightsManagementParityHelpers.UserAddress, AuthenticationType.Internal)).ThrowsExactly<ArgumentOutOfRangeException>();
     }
 
     /// <summary>The built-in personas have the names and internal authentication that WPF documents, and are reused.</summary>
@@ -198,8 +198,8 @@ public sealed class RightsManagementParityManagedTests
         await Assert.That(pair.Equals(differentCase)).IsFalse();
         await Assert.That(pair.Equals(PairName)).IsFalse();
 
-        await Assert.That(static () => _ = new LocalizedNameDescriptionPair(null, PairDescription)).Throws<ArgumentNullException>();
-        await Assert.That(static () => _ = new LocalizedNameDescriptionPair(PairName, null)).Throws<ArgumentNullException>();
+        await Assert.That(static () => _ = new LocalizedNameDescriptionPair(null, PairDescription)).ThrowsExactly<ArgumentNullException>();
+        await Assert.That(static () => _ = new LocalizedNameDescriptionPair(PairName, null)).ThrowsExactly<ArgumentNullException>();
     }
 
     /// <summary>A new unsigned publish license is empty, owns a fresh content identifier, and has no owner or referral.</summary>
@@ -289,7 +289,7 @@ public sealed class RightsManagementParityManagedTests
         await Assert.That(license.Owner).IsSameReferenceAs(owner);
         await Assert.That(license.ApplicationData["NOLICCACHE"]).IsEqualTo("1");
         await Assert.That(license.ToString()).IsEqualTo(RightsManagementParityHelpers.UseLicenseXml);
-        await Assert.That(() => license.ApplicationData.Add("Other", "value")).Throws<NotSupportedException>();
+        await Assert.That(() => license.ApplicationData.Add("Other", "value")).ThrowsExactly<NotSupportedException>();
     }
 
     /// <summary>Use licenses compare equal by serialized form and hash consistently with that comparison.</summary>
@@ -318,8 +318,8 @@ public sealed class RightsManagementParityManagedTests
         await Assert.That(environment.ApplicationManifest).IsEqualTo(RightsManagementParityHelpers.ApplicationManifest);
 
         environment.Dispose();
-        await Assert.That(() => environment.User).Throws<ObjectDisposedException>();
-        await Assert.That(() => environment.ApplicationManifest).Throws<ObjectDisposedException>();
+        await Assert.That(() => environment.User).ThrowsExactly<ObjectDisposedException>();
+        await Assert.That(() => environment.ApplicationManifest).ThrowsExactly<ObjectDisposedException>();
     }
 
     /// <summary>Disposing a secure environment twice is allowed.</summary>
@@ -330,7 +330,7 @@ public sealed class RightsManagementParityManagedTests
         var environment = RightsManagementParityHelpers.CreateEnvironment(RightsManagementParityHelpers.PassportUser());
         environment.Dispose();
         environment.Dispose();
-        await Assert.That(() => environment.User).Throws<ObjectDisposedException>();
+        await Assert.That(() => environment.User).ThrowsExactly<ObjectDisposedException>();
     }
 
     /// <summary>An unsigned publish license without an owner uses the environment user, which fails once that environment is disposed.</summary>
@@ -342,7 +342,7 @@ public sealed class RightsManagementParityManagedTests
         var environment = RightsManagementParityHelpers.CreateEnvironment(RightsManagementParityHelpers.WindowsUser());
         environment.Dispose();
 
-        await Assert.That(() => license.Sign(environment, out _)).Throws<ObjectDisposedException>();
+        await Assert.That(() => license.Sign(environment, out _)).ThrowsExactly<ObjectDisposedException>();
     }
 
     /// <summary>An unsigned publish license rejects a disposed environment even when it has an owner, which deviates from WPF.</summary>
@@ -354,7 +354,7 @@ public sealed class RightsManagementParityManagedTests
         var environment = RightsManagementParityHelpers.CreateEnvironment(RightsManagementParityHelpers.WindowsUser());
         environment.Dispose();
 
-        await Assert.That(() => license.Sign(environment, out _)).Throws<ObjectDisposedException>();
+        await Assert.That(() => license.Sign(environment, out _)).ThrowsExactly<ObjectDisposedException>();
     }
 
     /// <summary>A crypto provider exposes the grants it was bound with.</summary>
@@ -381,11 +381,11 @@ public sealed class RightsManagementParityManagedTests
 
         var bound = RightsManagementParityHelpers.CaptureException<ObjectDisposedException>(() => _ = provider.BoundGrants);
         await Assert.That(bound.Message).Contains("CryptoProvider object was disposed.");
-        await Assert.That(() => provider.BlockSize).Throws<ObjectDisposedException>();
-        await Assert.That(() => provider.CanMergeBlocks).Throws<ObjectDisposedException>();
-        await Assert.That(() => provider.CanEncrypt).Throws<ObjectDisposedException>();
-        await Assert.That(() => provider.CanDecrypt).Throws<ObjectDisposedException>();
-        await Assert.That(() => provider.Encrypt(CipherSample)).Throws<ObjectDisposedException>();
-        await Assert.That(() => provider.Decrypt(CipherSample)).Throws<ObjectDisposedException>();
+        await Assert.That(() => provider.BlockSize).ThrowsExactly<ObjectDisposedException>();
+        await Assert.That(() => provider.CanMergeBlocks).ThrowsExactly<ObjectDisposedException>();
+        await Assert.That(() => provider.CanEncrypt).ThrowsExactly<ObjectDisposedException>();
+        await Assert.That(() => provider.CanDecrypt).ThrowsExactly<ObjectDisposedException>();
+        await Assert.That(() => provider.Encrypt(CipherSample)).ThrowsExactly<ObjectDisposedException>();
+        await Assert.That(() => provider.Decrypt(CipherSample)).ThrowsExactly<ObjectDisposedException>();
     }
 }

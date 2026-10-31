@@ -25,7 +25,7 @@ public sealed class RightsManagementParityUnsupportedTests
     [Test]
     public async Task PublishLicenseConstructorValidatesThenReportsUnsupported()
     {
-        await Assert.That(static () => _ = new PublishLicense(null)).Throws<ArgumentNullException>();
+        await Assert.That(static () => _ = new PublishLicense(null)).ThrowsExactly<ArgumentNullException>();
 
         var exception = RightsManagementParityHelpers.CaptureException<PlatformNotSupportedException>(static () => _ = new PublishLicense("<publishLicense/>"));
         await Assert.That(exception.Message).Contains("PublishLicense(string)");
@@ -37,7 +37,7 @@ public sealed class RightsManagementParityUnsupportedTests
     [Test]
     public async Task UseLicenseConstructorValidatesThenReportsUnsupported()
     {
-        await Assert.That(static () => _ = new UseLicense(null)).Throws<ArgumentNullException>();
+        await Assert.That(static () => _ = new UseLicense(null)).ThrowsExactly<ArgumentNullException>();
 
         var exception = RightsManagementParityHelpers.CaptureException<PlatformNotSupportedException>(static () => _ = new UseLicense("<useLicense/>"));
         await Assert.That(exception.Message).Contains("UseLicense(string)");
@@ -48,7 +48,7 @@ public sealed class RightsManagementParityUnsupportedTests
     [Test]
     public async Task UnsignedPublishLicenseTemplateConstructorValidatesThenReportsUnsupported()
     {
-        await Assert.That(static () => _ = new UnsignedPublishLicense(null)).Throws<ArgumentNullException>();
+        await Assert.That(static () => _ = new UnsignedPublishLicense(null)).ThrowsExactly<ArgumentNullException>();
 
         var exception = RightsManagementParityHelpers.CaptureException<PlatformNotSupportedException>(static () => _ = new UnsignedPublishLicense("<template/>"));
         await Assert.That(exception.Message).Contains("UnsignedPublishLicense(string)");
@@ -69,7 +69,7 @@ public sealed class RightsManagementParityUnsupportedTests
     public async Task SignValidatesEnvironmentThenReportsUnsupported()
     {
         var license = new UnsignedPublishLicense { Owner = RightsManagementParityHelpers.WindowsUser() };
-        await Assert.That(() => license.Sign(null, out _)).Throws<ArgumentNullException>();
+        await Assert.That(() => license.Sign(null, out _)).ThrowsExactly<ArgumentNullException>();
 
         var environment = RightsManagementParityHelpers.CreateEnvironment(RightsManagementParityHelpers.WindowsUser());
         var exception = RightsManagementParityHelpers.CaptureException<PlatformNotSupportedException>(() => license.Sign(environment, out _));
@@ -99,15 +99,15 @@ public sealed class RightsManagementParityUnsupportedTests
     public async Task CreateWithUserValidatesArgumentsInWpfOrder()
     {
         var windows = RightsManagementParityHelpers.WindowsUser();
-        await Assert.That(() => SecureEnvironment.Create(null, windows)).Throws<ArgumentNullException>();
-        await Assert.That(static () => SecureEnvironment.Create(Manifest, null)).Throws<ArgumentNullException>();
+        await Assert.That(() => SecureEnvironment.Create(null, windows)).ThrowsExactly<ArgumentNullException>();
+        await Assert.That(static () => SecureEnvironment.Create(Manifest, null)).ThrowsExactly<ArgumentNullException>();
 
         var internalError = RightsManagementParityHelpers.CaptureException<ArgumentOutOfRangeException>(
             static () => SecureEnvironment.Create(Manifest, ContentUser.AnyoneUser));
         await Assert.That(internalError.ParamName).IsEqualTo("user");
 
         var mixed = new ContentUser(RightsManagementParityHelpers.UserAddress, AuthenticationType.WindowsPassport);
-        await Assert.That(() => SecureEnvironment.Create(Manifest, mixed)).Throws<ArgumentOutOfRangeException>();
+        await Assert.That(() => SecureEnvironment.Create(Manifest, mixed)).ThrowsExactly<ArgumentOutOfRangeException>();
 
         var exception = RightsManagementParityHelpers.CaptureException<PlatformNotSupportedException>(
             () => SecureEnvironment.Create(Manifest, windows));
@@ -119,7 +119,7 @@ public sealed class RightsManagementParityUnsupportedTests
     [Test]
     public async Task CreateWithActivationValidatesArgumentsThenReportsUnsupported()
     {
-        await Assert.That(static () => SecureEnvironment.Create(null, AuthenticationType.Windows, UserActivationMode.Permanent)).Throws<ArgumentNullException>();
+        await Assert.That(static () => SecureEnvironment.Create(null, AuthenticationType.Windows, UserActivationMode.Permanent)).ThrowsExactly<ArgumentNullException>();
 
         var authenticationError = RightsManagementParityHelpers.CaptureException<ArgumentOutOfRangeException>(
             static () => SecureEnvironment.Create(Manifest, AuthenticationType.Internal, UserActivationMode.Permanent));
@@ -139,8 +139,8 @@ public sealed class RightsManagementParityUnsupportedTests
     [Test]
     public async Task ActivationChecksRequireIdentifiedUsers()
     {
-        await Assert.That(static () => SecureEnvironment.IsUserActivated(null)).Throws<ArgumentNullException>();
-        await Assert.That(static () => SecureEnvironment.RemoveActivatedUser(null)).Throws<ArgumentNullException>();
+        await Assert.That(static () => SecureEnvironment.IsUserActivated(null)).ThrowsExactly<ArgumentNullException>();
+        await Assert.That(static () => SecureEnvironment.RemoveActivatedUser(null)).ThrowsExactly<ArgumentNullException>();
 
         var internalError = RightsManagementParityHelpers.CaptureException<ArgumentOutOfRangeException>(static () => SecureEnvironment.IsUserActivated(ContentUser.OwnerUser));
         await Assert.That(internalError.ParamName).IsEqualTo("user");
@@ -173,7 +173,7 @@ public sealed class RightsManagementParityUnsupportedTests
     public async Task BindValidatesEnvironmentThenReportsUnsupported()
     {
         var license = RightsManagementParityHelpers.CreateUseLicense(Guid.NewGuid(), RightsManagementParityHelpers.WindowsUser());
-        await Assert.That(() => license.Bind(null)).Throws<ArgumentNullException>();
+        await Assert.That(() => license.Bind(null)).ThrowsExactly<ArgumentNullException>();
 
         var environment = RightsManagementParityHelpers.CreateEnvironment(RightsManagementParityHelpers.WindowsUser());
         var exception = RightsManagementParityHelpers.CaptureException<PlatformNotSupportedException>(() => license.Bind(environment));
@@ -186,8 +186,8 @@ public sealed class RightsManagementParityUnsupportedTests
     public async Task AcquireUseLicenseValidatesEnvironmentThenReportsUnsupported()
     {
         var publish = RightsManagementParityHelpers.CreatePublishLicense(Guid.NewGuid());
-        await Assert.That(() => publish.AcquireUseLicense(null)).Throws<ArgumentNullException>();
-        await Assert.That(() => publish.AcquireUseLicenseNoUI(null)).Throws<ArgumentNullException>();
+        await Assert.That(() => publish.AcquireUseLicense(null)).ThrowsExactly<ArgumentNullException>();
+        await Assert.That(() => publish.AcquireUseLicenseNoUI(null)).ThrowsExactly<ArgumentNullException>();
 
         var environment = RightsManagementParityHelpers.CreateEnvironment(RightsManagementParityHelpers.WindowsUser());
         var acquire = RightsManagementParityHelpers.CaptureException<PlatformNotSupportedException>(() => publish.AcquireUseLicense(environment));
@@ -204,15 +204,15 @@ public sealed class RightsManagementParityUnsupportedTests
     {
         var license = RightsManagementParityHelpers.CreateUseLicense(Guid.NewGuid(), RightsManagementParityHelpers.WindowsUser());
         var publish = RightsManagementParityHelpers.CreatePublishLicense(Guid.NewGuid());
-        await Assert.That(() => license.Bind(null)).Throws<ArgumentNullException>();
-        await Assert.That(() => publish.AcquireUseLicense(null)).Throws<ArgumentNullException>();
-        await Assert.That(() => publish.AcquireUseLicenseNoUI(null)).Throws<ArgumentNullException>();
+        await Assert.That(() => license.Bind(null)).ThrowsExactly<ArgumentNullException>();
+        await Assert.That(() => publish.AcquireUseLicense(null)).ThrowsExactly<ArgumentNullException>();
+        await Assert.That(() => publish.AcquireUseLicenseNoUI(null)).ThrowsExactly<ArgumentNullException>();
 
         var environment = RightsManagementParityHelpers.CreateEnvironment(RightsManagementParityHelpers.WindowsUser());
         environment.Dispose();
-        await Assert.That(() => license.Bind(environment)).Throws<ObjectDisposedException>();
-        await Assert.That(() => publish.AcquireUseLicense(environment)).Throws<ObjectDisposedException>();
-        await Assert.That(() => publish.AcquireUseLicenseNoUI(environment)).Throws<ObjectDisposedException>();
+        await Assert.That(() => license.Bind(environment)).ThrowsExactly<ObjectDisposedException>();
+        await Assert.That(() => publish.AcquireUseLicense(environment)).ThrowsExactly<ObjectDisposedException>();
+        await Assert.That(() => publish.AcquireUseLicenseNoUI(environment)).ThrowsExactly<ObjectDisposedException>();
     }
 
     /// <summary>Decrypting a publish license validates the crypto provider, then requires an owner or view-rights-data grant before the service.</summary>
@@ -221,7 +221,7 @@ public sealed class RightsManagementParityUnsupportedTests
     public async Task DecryptUnsignedPublishLicenseChecksGrantsThenReportsUnsupported()
     {
         var publish = RightsManagementParityHelpers.CreatePublishLicense(Guid.NewGuid());
-        await Assert.That(() => publish.DecryptUnsignedPublishLicense(null)).Throws<ArgumentNullException>();
+        await Assert.That(() => publish.DecryptUnsignedPublishLicense(null)).ThrowsExactly<ArgumentNullException>();
 
         using var viewOnly = RightsManagementParityHelpers.CreateCryptoProvider(ContentRight.View);
         var notGranted = RightsManagementParityHelpers.CaptureException<RightsManagementException>(() => publish.DecryptUnsignedPublishLicense(viewOnly));
@@ -244,11 +244,11 @@ public sealed class RightsManagementParityUnsupportedTests
         var publish = RightsManagementParityHelpers.CreatePublishLicense(Guid.NewGuid());
         var owner = RightsManagementParityHelpers.CreateCryptoProvider(ContentRight.Owner);
         owner.Dispose();
-        await Assert.That(() => publish.DecryptUnsignedPublishLicense(owner)).Throws<ObjectDisposedException>();
+        await Assert.That(() => publish.DecryptUnsignedPublishLicense(owner)).ThrowsExactly<ObjectDisposedException>();
 
         var viewOnly = RightsManagementParityHelpers.CreateCryptoProvider(ContentRight.View);
         viewOnly.Dispose();
-        await Assert.That(() => publish.DecryptUnsignedPublishLicense(viewOnly)).Throws<ObjectDisposedException>();
+        await Assert.That(() => publish.DecryptUnsignedPublishLicense(viewOnly)).ThrowsExactly<ObjectDisposedException>();
     }
 
     /// <summary>Encryption, decryption and the cipher queries validate their arguments, then report unsupported.</summary>
@@ -259,8 +259,8 @@ public sealed class RightsManagementParityUnsupportedTests
         using var provider = RightsManagementParityHelpers.CreateCryptoProvider(ContentRight.Edit, ContentRight.View);
         var sample = new byte[] { 1, 2, 3, 4 };
 
-        await Assert.That(() => provider.Encrypt(null)).Throws<ArgumentNullException>();
-        await Assert.That(() => provider.Decrypt(null)).Throws<ArgumentNullException>();
+        await Assert.That(() => provider.Encrypt(null)).ThrowsExactly<ArgumentNullException>();
+        await Assert.That(() => provider.Decrypt(null)).ThrowsExactly<ArgumentNullException>();
 
         var encrypt = RightsManagementParityHelpers.CaptureException<PlatformNotSupportedException>(() => provider.Encrypt(sample));
         await Assert.That(encrypt.Message).Contains("CryptoProvider.Encrypt");
