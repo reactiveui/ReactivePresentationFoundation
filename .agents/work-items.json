@@ -18,6 +18,7 @@
     "wb-component-dispatcher-parity",
     "wb-diagnostics-compat-parity",
     "fe-layout-property-fields-parity",
+    "wb-compound-storage-parity",
     "wb-contenttype-internal-parity",
     "wb-windowsbase-resources-parity",
     "wb-rights-management-parity",
@@ -90,17 +91,6 @@
           "tests/RPF.Baml.Tests/WpfDeferredLoaderLineInfo"
         ],
         "tokenHash": "8355F0ED7C77EE88ECB70B8037E102E1C560E7721E5E93B94089A0A016310DC6"
-      },
-      "wb-compound-storage-parity": {
-        "owner": "claude-haiku-fixcompound4-3e7b9d1f5a2c48e6b0d4f8a2c6e0b4d8",
-        "expiresUtc": "2026-10-31T08:11:09.6091973\u002B00:00",
-        "scopes": [
-          "src/RPF.WindowsBase/Packaging/StorageInfo",
-          "src/RPF.WindowsBase/Packaging/StreamInfo",
-          "src/RPF.WindowsBase/Packaging/CompoundFile",
-          "tests/RPF.WindowsBase.Tests/CompoundStorageParity"
-        ],
-        "tokenHash": "C93D0BFFF5592D8B00A0F2820BD4B3069617B9F197EC8CEEA12D5753F8107925"
       }
     },
     "completed": {
@@ -6748,6 +6738,13 @@
         "command": "checkpoint",
         "baseCommit": "c914d88c921253bbc0d35cdd3f6fff840c567da5",
         "validUntilUtc": "2026-10-31T08:11:09.6091973\u002B00:00"
+      },
+      "91d6374f7db0414096ca654753a3b2a6": {
+        "id": "wb-compound-storage-parity",
+        "owner": "claude-haiku-fixcompound4-3e7b9d1f5a2c48e6b0d4f8a2c6e0b4d8",
+        "command": "release",
+        "baseCommit": "f865af5271ffbbd23d3bbf33467c69a4da0e7b63",
+        "validUntilUtc": "2026-10-31T08:11:09.6091973\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -10315,7 +10312,7 @@
     {
       "id": "wb-compound-storage-parity",
       "priority": 1,
-      "status": "in-progress",
+      "status": "ready",
       "title": "Add WPF compound file StorageInfo and StreamInfo",
       "source": "WPF WindowsBase exposes System.IO.Packaging.StorageInfo and StreamInfo over OLE compound files; the API inventory shows neither type exists in RPF.",
       "dependsOn": [],
@@ -10330,16 +10327,7 @@
         "Add focused TUnit tests for API shape against the WPF reference metadata, round-trip, large stream, nested storage, error and disposal cases; run Windows and Linux on net10.0 and net11.0. Allocation-conscious sector handling is expected."
       ],
       "nextActions": "Claim before editing; read dotnet/wpf MS/Internal/IO/Packaging/CompoundFile sources and the existing StorageRoot surface in RPF.",
-      "claim": {
-        "owner": "claude-haiku-fixcompound4-3e7b9d1f5a2c48e6b0d4f8a2c6e0b4d8",
-        "expiresUtc": "2026-10-31T08:11:09.6091973\u002B00:00",
-        "scopes": [
-          "src/RPF.WindowsBase/Packaging/StorageInfo",
-          "src/RPF.WindowsBase/Packaging/StreamInfo",
-          "src/RPF.WindowsBase/Packaging/CompoundFile",
-          "tests/RPF.WindowsBase.Tests/CompoundStorageParity"
-        ]
-      },
+      "claim": null,
       "lastCheckpoint": {
         "commit": "c914d88c921253bbc0d35cdd3f6fff840c567da5",
         "summary": "Fixed 1: failed-commit test injects the rename failure through the new internal ContainerFileReplacer seam, so it needs no chmod and no skip and behaves the same as root. Fixed 2: KeptEntries rejects an entry count above remaining bytes divided by 12 before sizing the list; test uses int.MaxValue. Fixed 3: ReadPart has no 1 MiB limit for any data space part, bounded by stream length and Array.MaxLength; test deletes an element from a 20000-entry map over 1 MiB. Fixed 4: tests pin CanRead/CanWrite/CanSeek by handle state, BufferedStream wrapping for unmapped and no wrapping for data-space streams, the failed-rename reopen fallback, header extra bytes kept on removal, and any-exception reopen. Fixed 5: WPF Flush does not write open element buffers but WPF Close does (probed on WPF 10.0.13); Close now closes open streams before its commit and Flush does not; pinned by BufferedElementWritesReachTheContainerOnCloseNotOnFlush. Recorded 6: WPF passes the offset to IStream::Seek unchecked; probe gave Seek(long.MaxValue, Current) from 0 = 9223372036854775807 and Seek(long.MaxValue, End) on a 4-byte stream = -9223372036854775805 with no exception, and native failures surface as COMException (STG_E_INVALIDFUNCTION); RPF keeps ArgumentOutOfRangeException (existing test). Fixed 7: ContainerReopenFailed now says the container was saved to its file but the file could not be reopened; Close docs state the saved file stays; test CloseAfterSavedRenameWithFailedReopenKeepsTheSavedFile. Fixed 8: OpenOrDefer catches every exception and binds a deferred stream; ContainerFileOpener stays internal and only tests assign it; ContainerFileReplacer is the second internal test seam. Fixed 9: StreamInfo comment corrected and the difference recorded as known. Fixed 10: RemoveMappingsFor removes the DataSpaceMap stream when no entries remain, as WPF does; test DeletingTheLastMappedElementRemovesTheMapStream. Left open 11: Linux verification is run by the coordinator and is not claimed here. Not changed: rename commit, IOException versus FileFormatException, nullable directives.",
