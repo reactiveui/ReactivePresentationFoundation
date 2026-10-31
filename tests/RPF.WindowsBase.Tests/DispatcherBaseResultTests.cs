@@ -337,16 +337,18 @@ public sealed class DispatcherBaseResultTests
         await Assert.That(() => dispatcher.BeginInvoke(method: null!, args: [])).Throws<ArgumentNullException>();
     }
 
-    /// <summary>Legacy Action failures retain their identity through the existing task and dispatcher routes.</summary>
+    /// <summary>A handled legacy Action failure publishes its original exception once and completes the operation successfully.</summary>
     /// <returns>The assertions.</returns>
     [Test]
     public async Task LegacyActionFailureKeepsDirectExceptionRoute()
     {
         var dispatcher = new Dispatcher();
         var expected = new InvalidOperationException("legacy result callback failure");
+        var routedCount = 0;
         Exception? routed = null;
         dispatcher.UnhandledException += (_, arguments) =>
         {
+            routedCount++;
             routed = arguments.Exception;
             arguments.Handled = true;
         };
@@ -354,14 +356,14 @@ public sealed class DispatcherBaseResultTests
         var operation = dispatcher.BeginInvoke((Delegate)callback);
         dispatcher.Pump();
         var result = operation.Result;
-        var taskFailure = operation.Task.Exception!.InnerException;
         await Assert.That(result).IsNull();
-        await Assert.That(taskFailure).IsSameReferenceAs(expected);
+        await Assert.That(operation.Task.IsCompletedSuccessfully).IsTrue();
         await Assert.That(routed).IsSameReferenceAs(expected);
+        await Assert.That(routedCount).IsEqualTo(1);
         await Assert.That(operation.Status).IsEqualTo(DispatcherOperationStatus.Completed);
     }
 
-    /// <summary>Other delegate types keep the DynamicInvoke wrapper and existing task route.</summary>
+    /// <summary>A handled legacy function failure publishes its DynamicInvoke wrapper and completes the operation successfully.</summary>
     /// <returns>The assertions.</returns>
     [Test]
     public async Task LegacyFunctionFailureKeepsDynamicInvokeWrapper()
@@ -378,10 +380,10 @@ public sealed class DispatcherBaseResultTests
         var operation = dispatcher.BeginInvoke((Delegate)callback);
         dispatcher.Pump();
         var result = operation.Result;
-        var wrapper = operation.Task.Exception!.InnerException as TargetInvocationException;
+        var wrapper = routed as TargetInvocationException;
         await Assert.That(result).IsNull();
+        await Assert.That(operation.Task.IsCompletedSuccessfully).IsTrue();
         await Assert.That(wrapper).IsNotNull();
-        await Assert.That(wrapper).IsSameReferenceAs(routed);
         await Assert.That(wrapper!.InnerException).IsSameReferenceAs(expected);
         await Assert.That(operation.Status).IsEqualTo(DispatcherOperationStatus.Completed);
     }

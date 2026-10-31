@@ -493,6 +493,13 @@ public sealed partial class Dispatcher
             return;
         }
 
+        if (exception.Data.Contains(LegacyRoutedFailureKey))
+        {
+            // The legacy callback already published this failure, so only the original exception propagates.
+            exception.Data.Remove(LegacyRoutedFailureKey);
+            System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(exception).Throw();
+        }
+
         HandleUnhandledException(exception);
     }
 
@@ -500,19 +507,29 @@ public sealed partial class Dispatcher
     /// <param name="exception">The failed operation's exception.</param>
     private void HandleUnhandledException(Exception exception)
     {
-        var filter = new DispatcherUnhandledExceptionFilterEventArgs(this, exception);
-        UnhandledExceptionFilter?.Invoke(this, filter);
-        if (filter.RequestCatch)
+        if (RaiseUnhandledException(exception))
         {
-            var args = new DispatcherUnhandledExceptionEventArgs(this, exception);
-            UnhandledException?.Invoke(this, args);
-            if (args.Handled)
-            {
-                return;
-            }
+            return;
         }
 
         System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(exception).Throw();
+    }
+
+    /// <summary>Publishes a failure through the dispatcher filter and handled-exception event.</summary>
+    /// <param name="exception">The failure to publish.</param>
+    /// <returns>Whether a handler accepted the failure.</returns>
+    private bool RaiseUnhandledException(Exception exception)
+    {
+        var filter = new DispatcherUnhandledExceptionFilterEventArgs(this, exception);
+        UnhandledExceptionFilter?.Invoke(this, filter);
+        if (!filter.RequestCatch)
+        {
+            return false;
+        }
+
+        var args = new DispatcherUnhandledExceptionEventArgs(this, exception);
+        UnhandledException?.Invoke(this, args);
+        return args.Handled;
     }
 
     /// <summary>Removes canceled queue heads before testing whether live inactive work blocks dispatch.</summary>

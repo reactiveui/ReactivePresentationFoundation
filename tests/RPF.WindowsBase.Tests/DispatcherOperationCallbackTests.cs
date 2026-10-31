@@ -136,7 +136,7 @@ public sealed class DispatcherOperationCallbackTests
         await Assert.That(successful).IsTrue();
     }
 
-    /// <summary>Queued dispatcher callback failures retain their identity through existing legacy routing.</summary>
+    /// <summary>A handled queued dispatcher callback failure publishes its identity once and completes the operation successfully.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
     public async Task QueuedFailureUsesExistingTaskAndExceptionRoute()
@@ -152,12 +152,11 @@ public sealed class DispatcherOperationCallbackTests
         DispatcherOperationCallback callback = arg => throw expected;
         var operation = dispatcher.BeginInvoke(method: callback, args: new object[1]);
         dispatcher.Pump();
-        var taskFault = operation.Task.Exception;
+        var taskSucceeded = operation.Task.IsCompletedSuccessfully;
         var completed = operation.Status;
         dispatcher.InvokeShutdown();
         await Assert.That(completed).IsEqualTo(DispatcherOperationStatus.Completed);
-        await Assert.That(taskFault?.InnerExceptions.Count).IsEqualTo(1);
-        await Assert.That(taskFault?.InnerException).IsSameReferenceAs(expected);
+        await Assert.That(taskSucceeded).IsTrue();
         await Assert.That(Volatile.Read(ref routed)).IsSameReferenceAs(expected);
     }
 

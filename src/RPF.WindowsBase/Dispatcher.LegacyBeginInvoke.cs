@@ -8,6 +8,9 @@ namespace System.Windows.Threading;
 /// <summary>Queues legacy delegate invocations with WPF argument conventions.</summary>
 public sealed partial class Dispatcher
 {
+    /// <summary>Marks a failure whose dispatcher route has already been published, so the pump propagates it without routing again.</summary>
+    private const string LegacyRoutedFailureKey = "RPF.WindowsBase.Threading.Dispatcher.LegacyRoutedFailure";
+
     /// <summary>Queues a delegate with an explicit priority and argument array.</summary>
     /// <param name="method">The delegate to invoke.</param>
     /// <param name="priority">The queue priority.</param>
@@ -81,8 +84,46 @@ public sealed partial class Dispatcher
     {
         ValidatePriority(priority, nameof(priority));
         ArgumentNullException.ThrowIfNull(method);
-        var operation = new DispatcherDelegateOperation(this, () => InvokeLegacyDelegate(method, args), priority);
+        var operation = new DispatcherDelegateOperation(this, () => InvokeLegacyCallback(method, args), priority);
         _ = PostOperation(operation);
         return operation;
+    }
+
+    /// <summary>Invokes a queued legacy callback and routes its failure exactly once.</summary>
+    /// <param name="method">The delegate to invoke.</param>
+    /// <param name="args">The complete argument list, or null for no arguments.</param>
+    /// <returns>The callback result, or null when a handler accepted its failure.</returns>
+    private object? InvokeLegacyCallback(Delegate method, object?[]? args)
+    {
+        try
+        {
+            return InvokeLegacyDelegate(method, args);
+        }
+        catch (Exception exception)
+        {
+            // WPF completes a legacy operation whose failure a handler accepts, and propagates an unhandled failure.
+            if (RouteLegacyFailure(exception) is { } propagated)
+            {
+                propagated.Data[LegacyRoutedFailureKey] = true;
+                System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(propagated).Throw();
+            }
+
+            return null;
+        }
+    }
+
+    /// <summary>Publishes a legacy failure through the dispatcher route.</summary>
+    /// <param name="failure">The failure raised by the callback.</param>
+    /// <returns>The exception to propagate, or null when a handler accepted the failure.</returns>
+    private Exception? RouteLegacyFailure(Exception failure)
+    {
+        try
+        {
+            return RaiseUnhandledException(failure) ? null : failure;
+        }
+        catch (Exception handlerFailure)
+        {
+            return handlerFailure;
+        }
     }
 }
