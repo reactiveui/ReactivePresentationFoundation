@@ -18,6 +18,7 @@
     "fe-layout-property-fields-parity",
     "wb-compound-storage-parity",
     "wb-rights-management-parity",
+    "wb-nativeaot-smoke-parity",
     "relative-source-initialization-parity",
     "deferred-resource-dictionary-parity",
     "deferrable-content-bridge",
@@ -96,14 +97,6 @@
           "tests/RPF.WindowsBase.Tests/ContentTypeInternalParity"
         ],
         "tokenHash": "6A4ED644F6A8623F770DF52F11366283CCFBE66E73536768003834120A4FF65F"
-      },
-      "wb-nativeaot-smoke-parity": {
-        "owner": "claude-haiku-w6-nativeaot-0b4e8a6f2c",
-        "expiresUtc": "2026-10-31T12:44:39.3794010\u002B00:00",
-        "scopes": [
-          "tests/RPF.Aot.Smoke"
-        ],
-        "tokenHash": "2DC3E93494EF8346F4BA194A1EB7A492D59E0B151CD4081DBC06F8DCE7BDDF2D"
       },
       "thickness-converter-numeric-descriptor-parity": {
         "owner": "claude-haiku-w6-thickness-4a7d2e9b1c",
@@ -7113,6 +7106,13 @@
         "command": "checkpoint",
         "baseCommit": "c67bfb33c4d179964e227d528f4e75d28b889490",
         "validUntilUtc": "2026-10-31T12:44:39.3794010\u002B00:00"
+      },
+      "9bd6543394c84380bd5e81506d13a4cd": {
+        "id": "wb-nativeaot-smoke-parity",
+        "owner": "claude-haiku-w6-nativeaot-0b4e8a6f2c",
+        "command": "release",
+        "baseCommit": "fc42d7b4fe3ce6bfba52e1d29f6508390aa5fec9",
+        "validUntilUtc": "2026-10-31T12:44:39.3794010\u002B00:00"
       }
     },
     "legacyCheckpointEvidence": [
@@ -10869,7 +10869,7 @@
     {
       "id": "wb-nativeaot-smoke-parity",
       "priority": 1,
-      "status": "in-progress",
+      "status": "ready",
       "title": "Verify Native AOT publish of RPF WindowsBase and PresentationCore",
       "source": "Requirement: RPF should be Native AOT friendly. The repository has no AOT or trim verification, so AOT compatibility is unproven.",
       "dependsOn": [],
@@ -10881,13 +10881,7 @@
         "Publish with PublishAot for win-x64 and linux-x64 with zero trim and AOT warnings, run the published binary on Windows and Fedora (WSL), and record the output. Fix or report every trim or AOT warning; do not suppress without user approval."
       ],
       "nextActions": "Claim before editing; add the smoke project and run a trimmed publish first to list warnings.",
-      "claim": {
-        "owner": "claude-haiku-w6-nativeaot-0b4e8a6f2c",
-        "expiresUtc": "2026-10-31T12:44:39.3794010\u002B00:00",
-        "scopes": [
-          "tests/RPF.Aot.Smoke"
-        ]
-      },
+      "claim": null,
       "lastCheckpoint": {
         "commit": "c67bfb33c4d179964e227d528f4e75d28b889490",
         "summary": "Implementation c67bfb33c (test: expand RPF Native AOT smoke coverage), tests/RPF.Aot.Smoke only. DispatcherSmokeTests adds delegate Invoke, delegate BeginInvoke with its result, and a worker-thread Invoke that must run on the owning thread. WindowFreeObjectGraphSmokeTests stores a TransformGroup through a Transform dependency property (SmokeOwner.OwnedTransform), asserts translate and scale values, and asserts that Children.Add after Freeze throws InvalidOperationException. FreezableSmokeTests adds frozen SolidColorBrush mutation refusal. DependencyPropertySmokeTests adds wrong-type SetValue and ValidateValueCallback failure, both ArgumentException with the stored value kept. Summaries are reworded so none claims a Native AOT publish ran. Clean PublishAot is not achieved: 17 trim and AOT diagnostics from src/RPF.WindowsBase remain on win-x64 for net10.0 and net11.0. Warning count before and after this item is 17 both times, because the fixes are owned by wb-aot-trim-warnings-windowsbase.",
