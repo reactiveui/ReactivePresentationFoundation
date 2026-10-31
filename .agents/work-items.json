@@ -11273,6 +11273,40 @@
         "completedUtc": "2026-10-31T14:09:39.7895224\u002B00:00",
         "owner": "claude-haiku-w8-macos-9d4f1b6e2c"
       }
+    },
+    {
+      "id": "rpf-macos-guard-unlisted-modules",
+      "priority": 1,
+      "status": "ready",
+      "title": "Report unlisted Windows system modules in the macOS guard scanner",
+      "source": "Review of complete item rpf-macos-guard-scanner-fixes: WindowsInteropScanner.cs treats any extensionless library name absent from the fixed WindowsSystemModules list as portable, so unlisted Windows modules pass. The ext-ms-win- prefix, directory-separator stripping, most image extensions, and the every-overload rule have no fixtures. A test pins the compiler-generated body count at exactly 5.",
+      "dependsOn": [],
+      "scopes": [
+        "tests/RPF.Platform.Guard"
+      ],
+      "acceptanceCriteria": [
+        "Make the extensionless-name rule default-deny for Windows system module names, so an unlisted Windows module is reported, while names known to be non-Windows such as libc stay unreported. Add a fixture for the ext-ms-win- prefix, directory-separator stripping, each image extension, and a Windows-only overload alongside a non-Windows overload of the same name.",
+        "Replace the exact compiler-generated body count with an assertion on the rule outcome, so a compiler upgrade does not break the test. Run the guard tests and cross-RID builds for osx-arm64 and osx-x64 on Windows and Fedora (WSL), quoting counts."
+      ],
+      "nextActions": "Claim before editing; add the failing unlisted-module fixture first.",
+      "claim": null
+    },
+    {
+      "id": "rpf-sdk-sample-fedora-evidence",
+      "priority": 1,
+      "status": "ready",
+      "title": "Record interactive Fedora evidence for the SDK migration sample",
+      "source": "Review of complete item rpf-sdk-wpf-migration-sample: the Fedora check is a 20-second kill -0 liveness probe under Weston with no window content or button interaction. The README verification base points to 963f80e45, which is stale, and the greeting headline at FontSize 26 clips in the 480-wide window.",
+      "dependsOn": [],
+      "scopes": [
+        "samples/RPF.MigrationSample"
+      ],
+      "acceptanceCriteria": [
+        "Run the sample on Fedora under Weston and capture window content and a button interaction, with the captured output stored as evidence in the sample folder. Update the README verification base to the commit actually tested.",
+        "Fix the clipped greeting headline so it fits the 480-wide window, and re-capture the Windows screenshots. Quote the commands and results."
+      ],
+      "nextActions": "Claim before editing; capture the Fedora run first to confirm what the sample currently renders.",
+      "claim": null
     }
   ]
 }
