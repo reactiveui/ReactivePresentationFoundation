@@ -3,7 +3,7 @@
 | Assembly | Missing types | Missing members |
 |---|---:|---:|
 | PresentationFramework | 269 | 4736 |
-| PresentationCore | 171 | 3044 |
+| PresentationCore | 162 | 3009 |
 | WindowsBase | 6 | 71 |
 | System.Xaml | 0 | 4 |
 
@@ -331,7 +331,7 @@ Missing types: 269. Missing members (including on missing types): 4736.
 
 ## PresentationCore.dll
 
-Missing types: 171. Missing members (including on missing types): 3044.
+Missing types: 162. Missing members (including on missing types): 3009.
 
 ### System.IO.Packaging
 - `System.IO.Packaging.PackageStore` (class) - 3 members
@@ -426,15 +426,6 @@ Missing types: 171. Missing members (including on missing types): 3044.
 - `System.Windows.Input.QueryCursorEventHandler` (delegate) - 4 members
 - `System.Windows.Input.StagingAreaInputItem` (class) - 3 members
 - `System.Windows.Input.Stylus` (class) - 84 members
-- `System.Windows.Input.StylusButtonEventArgs` (class) - 3 members
-- `System.Windows.Input.StylusButtonEventHandler` (delegate) - 4 members
-- `System.Windows.Input.StylusDownEventArgs` (class) - 3 members
-- `System.Windows.Input.StylusDownEventHandler` (delegate) - 4 members
-- `System.Windows.Input.StylusEventArgs` (class) - 8 members
-- `System.Windows.Input.StylusEventHandler` (delegate) - 4 members
-- `System.Windows.Input.StylusSystemGestureEventArgs` (class) - 3 members
-- `System.Windows.Input.StylusSystemGestureEventHandler` (delegate) - 4 members
-- `System.Windows.Input.Tablet` (class) - 2 members
 - `System.Windows.Input.TextComposition` (class) - 9 members
 - `System.Windows.Input.TextCompositionManager` (class) - 21 members
 - `System.Windows.Input.Touch` (class) - 1 members
