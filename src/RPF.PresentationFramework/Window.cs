@@ -18,6 +18,9 @@ public partial class Window : ContentControl
     /// <summary>Stores the host.</summary>
     private RPF.Presentation.IWindowHost? _host;
 
+    /// <summary>Retires the presentation source that presents this window while its native host is attached.</summary>
+    private Action? _retirePresentationSource;
+
     /// <summary>Guards host creation against reentrant Show callbacks.</summary>
     private bool _showInProgress;
 
@@ -241,6 +244,9 @@ public partial class Window : ContentControl
             _owner = null;
             var host = _host;
             _host = null;
+            var retirePresentationSource = _retirePresentationSource;
+            _retirePresentationSource = null;
+            CaptureCleanup(() => retirePresentationSource?.Invoke(), ref failure);
             CaptureCleanup(UpdateIsVisibleCache, ref failure);
             DetachDispatcherShutdown();
             var application = _application;
@@ -350,6 +356,7 @@ public partial class Window : ContentControl
             VerifyCanShow();
             _host = host;
             attached = true;
+            _retirePresentationSource = new WindowPresentationSource(this).Dispose;
             _dispatcherShutdownRegistration = new(this, host);
             _application = Application.CurrentOrNull;
             _application?.RegisterWindow(this);
