@@ -3,7 +3,7 @@
 | Assembly | Missing types | Missing members |
 |---|---:|---:|
 | PresentationFramework | 269 | 4736 |
-| PresentationCore | 162 | 3009 |
+| PresentationCore | 155 | 2929 |
 | WindowsBase | 6 | 71 |
 | System.Xaml | 0 | 4 |
 
@@ -331,7 +331,7 @@ Missing types: 269. Missing members (including on missing types): 4736.
 
 ## PresentationCore.dll
 
-Missing types: 162. Missing members (including on missing types): 3009.
+Missing types: 155. Missing members (including on missing types): 2929.
 
 ### System.IO.Packaging
 - `System.IO.Packaging.PackageStore` (class) - 3 members
@@ -390,9 +390,7 @@ Missing types: 162. Missing members (including on missing types): 3009.
 - `System.Windows.Input.ApplicationCommands` (class) - 23 members
 - `System.Windows.Input.CanExecuteChangedEventManager` (class) - 5 members
 - `System.Windows.Input.ComponentCommands` (class) - 27 members
-- `System.Windows.Input.Cursor` (class) - 7 members
 - `System.Windows.Input.CursorConverter` (class) - 7 members
-- `System.Windows.Input.Cursors` (class) - 28 members
 - `System.Windows.Input.InputLanguageManager` (class) - 14 members
 - `System.Windows.Input.InputManager` (class) - 16 members
 - `System.Windows.Input.KeyGestureConverter` (class) - 5 members
@@ -407,11 +405,6 @@ Missing types: 162. Missing members (including on missing types): 3009.
 - `System.Windows.Input.ManipulationStartingEventArgs` (class) - 8 members
 - `System.Windows.Input.MediaCommands` (class) - 24 members
 - `System.Windows.Input.MouseBinding` (class) - 10 members
-- `System.Windows.Input.MouseButtonEventArgs` (class) - 6 members
-- `System.Windows.Input.MouseButtonEventHandler` (delegate) - 4 members
-- `System.Windows.Input.MouseDevice` (class) - 20 members
-- `System.Windows.Input.MouseEventArgs` (class) - 11 members
-- `System.Windows.Input.MouseEventHandler` (delegate) - 4 members
 - `System.Windows.Input.MouseGesture` (class) - 6 members
 - `System.Windows.Input.MouseGestureConverter` (class) - 5 members
 - `System.Windows.Input.MouseGestureValueSerializer` (class) - 5 members

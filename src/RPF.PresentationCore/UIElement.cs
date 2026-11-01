@@ -302,6 +302,7 @@ public partial class UIElement : Media.Visual, IInputElement
 
         Input.Keyboard.NotifyPointerInput();
         _ = Focus();
+        RaiseLeftButtonTransition(position, true);
         OnPointerPressed(position);
     }
 
@@ -315,6 +316,7 @@ public partial class UIElement : Media.Visual, IInputElement
             return;
         }
 
+        RaiseMouseMove(position);
         OnPointerMoved(position);
     }
 
@@ -323,6 +325,7 @@ public partial class UIElement : Media.Visual, IInputElement
     public void DispatchPointerReleased(Point position)
     {
         VerifyAccess();
+        RaiseLeftButtonTransition(position, false);
         OnPointerReleased(position);
     }
 

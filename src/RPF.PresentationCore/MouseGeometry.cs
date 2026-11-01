@@ -1,0 +1,56 @@
+// Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
+// Chris Pulman and contributors licenses this file to you under the MIT license.
+// See the LICENSE file in the project root for full license information.
+using System.Windows.Media;
+
+namespace System.Windows.Input;
+
+#nullable disable annotations
+
+/// <summary>Converts pointer positions between element-local and window coordinates.</summary>
+internal static class MouseGeometry
+{
+    /// <summary>Converts an element-local position to window coordinates.</summary>
+    /// <param name="source">The element that the position is local to.</param>
+    /// <param name="localPosition">The element-local position.</param>
+    /// <returns>The window-local position.</returns>
+    internal static Point ToRoot(Visual source, Point localPosition)
+    {
+        var position = localPosition;
+        var current = source;
+        while (current.VisualParent is not null)
+        {
+            position = new(position.X + current.Bounds.X, position.Y + current.Bounds.Y);
+            current = current.VisualParent;
+        }
+
+        return position;
+    }
+
+    /// <summary>Converts an element-local position into the coordinates of another element.</summary>
+    /// <param name="source">The element that the position is local to.</param>
+    /// <param name="localPosition">The element-local position.</param>
+    /// <param name="relativeTo">The element to convert to.</param>
+    /// <returns>The position relative to the target element.</returns>
+    internal static Point Transform(Visual source, Point localPosition, IInputElement relativeTo) => FromRoot(ToRoot(source, localPosition), relativeTo);
+
+    /// <summary>Converts window coordinates into the coordinates of an element.</summary>
+    /// <param name="root">The window-local position.</param>
+    /// <param name="relativeTo">The element to convert to.</param>
+    /// <returns>The element-local position.</returns>
+    internal static Point FromRoot(Point root, IInputElement relativeTo)
+    {
+        var target = relativeTo as Visual ?? throw new ArgumentException("The element must be a visual element.", nameof(relativeTo));
+        var position = root;
+        var current = target;
+        while (current.VisualParent is not null)
+        {
+            position = new(position.X - current.Bounds.X, position.Y - current.Bounds.Y);
+            current = current.VisualParent;
+        }
+
+        return position;
+    }
+}
+
+#nullable restore annotations
