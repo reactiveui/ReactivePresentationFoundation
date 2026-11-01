@@ -3,7 +3,7 @@
 | Assembly | Missing types | Missing members |
 |---|---:|---:|
 | PresentationFramework | 269 | 4736 |
-| PresentationCore | 182 | 3133 |
+| PresentationCore | 171 | 3044 |
 | WindowsBase | 6 | 71 |
 | System.Xaml | 0 | 4 |
 
@@ -331,7 +331,7 @@ Missing types: 269. Missing members (including on missing types): 4736.
 
 ## PresentationCore.dll
 
-Missing types: 182. Missing members (including on missing types): 3133.
+Missing types: 171. Missing members (including on missing types): 3044.
 
 ### System.IO.Packaging
 - `System.IO.Packaging.PackageStore` (class) - 3 members
@@ -346,9 +346,6 @@ Missing types: 182. Missing members (including on missing types): 3133.
 - `System.Windows.DragEventHandler` (delegate) - 4 members
 - `System.Windows.EventRoute` (class) - 6 members
 - `System.Windows.ITypedDataObject` (interface) - 4 members
-- `System.Windows.PresentationSource` (class) - 15 members
-- `System.Windows.SourceChangedEventArgs` (class) - 7 members
-- `System.Windows.SourceChangedEventHandler` (delegate) - 4 members
 - `System.Windows.StrokeCollectionConverter` (class) - 6 members
 - `System.Windows.UIElement3D` (class) - 325 members
 
@@ -429,22 +426,15 @@ Missing types: 182. Missing members (including on missing types): 3133.
 - `System.Windows.Input.QueryCursorEventHandler` (delegate) - 4 members
 - `System.Windows.Input.StagingAreaInputItem` (class) - 3 members
 - `System.Windows.Input.Stylus` (class) - 84 members
-- `System.Windows.Input.StylusButton` (class) - 5 members
-- `System.Windows.Input.StylusButtonCollection` (class) - 1 members
 - `System.Windows.Input.StylusButtonEventArgs` (class) - 3 members
 - `System.Windows.Input.StylusButtonEventHandler` (delegate) - 4 members
-- `System.Windows.Input.StylusDevice` (class) - 19 members
-- `System.Windows.Input.StylusDeviceCollection` (class) - 0 members
 - `System.Windows.Input.StylusDownEventArgs` (class) - 3 members
 - `System.Windows.Input.StylusDownEventHandler` (delegate) - 4 members
 - `System.Windows.Input.StylusEventArgs` (class) - 8 members
 - `System.Windows.Input.StylusEventHandler` (delegate) - 4 members
-- `System.Windows.Input.StylusPointCollection` (class) - 17 members
 - `System.Windows.Input.StylusSystemGestureEventArgs` (class) - 3 members
 - `System.Windows.Input.StylusSystemGestureEventHandler` (delegate) - 4 members
 - `System.Windows.Input.Tablet` (class) - 2 members
-- `System.Windows.Input.TabletDevice` (class) - 10 members
-- `System.Windows.Input.TabletDeviceCollection` (class) - 6 members
 - `System.Windows.Input.TextComposition` (class) - 9 members
 - `System.Windows.Input.TextCompositionManager` (class) - 21 members
 - `System.Windows.Input.Touch` (class) - 1 members
@@ -474,7 +464,6 @@ Missing types: 182. Missing members (including on missing types): 3133.
 
 ### System.Windows.Media
 - `System.Windows.Media.ColorContext` (class) - 6 members
-- `System.Windows.Media.CompositionTarget` (class) - 5 members
 - `System.Windows.Media.FontEmbeddingManager` (class) - 4 members
 - `System.Windows.Media.FontFamilyMapCollection` (class) - 12 members
 - `System.Windows.Media.Fonts` (class) - 8 members
