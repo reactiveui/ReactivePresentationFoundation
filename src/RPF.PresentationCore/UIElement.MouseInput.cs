@@ -110,6 +110,27 @@ public partial class UIElement
         remove => RemoveHandler(PreviewMouseLeftButtonUpEvent, value);
     }
 
+    /// <summary>Occurs when this element gains mouse capture.</summary>
+    public event MouseEventHandler GotMouseCapture
+    {
+        add => AddHandler(Input.Mouse.GotMouseCaptureEvent, value);
+        remove => RemoveHandler(Input.Mouse.GotMouseCaptureEvent, value);
+    }
+
+    /// <summary>Occurs when this element loses mouse capture.</summary>
+    public event MouseEventHandler LostMouseCapture
+    {
+        add => AddHandler(Input.Mouse.LostMouseCaptureEvent, value);
+        remove => RemoveHandler(Input.Mouse.LostMouseCaptureEvent, value);
+    }
+
+    /// <summary>Occurs when the mouse moves over this element and the cursor for the position is requested.</summary>
+    public event QueryCursorEventHandler QueryCursor
+    {
+        add => AddHandler(Input.Mouse.QueryCursorEvent, value);
+        remove => RemoveHandler(Input.Mouse.QueryCursorEvent, value);
+    }
+
     /// <summary>Raises the left button press or release events for a pointer transition on this element.</summary>
     /// <param name="position">The element-local pointer position.</param>
     /// <param name="pressed">Whether the button is now down.</param>
@@ -143,7 +164,11 @@ public partial class UIElement
         var timestamp = Environment.TickCount;
         var preview = new MouseEventArgs(mouse, timestamp) { RoutedEvent = Input.Mouse.PreviewMouseMoveEvent };
         RaiseEvent(preview);
-        RaiseEvent(new MouseEventArgs(mouse, timestamp) { RoutedEvent = Input.Mouse.MouseMoveEvent, Handled = preview.Handled });
+        var bubble = new MouseEventArgs(mouse, timestamp) { RoutedEvent = Input.Mouse.MouseMoveEvent, Handled = preview.Handled };
+        RaiseEvent(bubble);
+        var query = new QueryCursorEventArgs(mouse, timestamp) { RoutedEvent = Input.Mouse.QueryCursorEvent, Handled = bubble.Handled };
+        RaiseEvent(query);
+        _ = query.Handled && query.Cursor is not null && mouse.SetCursor(query.Cursor);
     }
 
     /// <summary>Creates the event data for one button route stage.</summary>

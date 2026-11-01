@@ -3,7 +3,7 @@
 | Assembly | Missing types | Missing members |
 |---|---:|---:|
 | PresentationFramework | 269 | 4736 |
-| PresentationCore | 155 | 2929 |
+| PresentationCore | 151 | 2905 |
 | WindowsBase | 6 | 71 |
 | System.Xaml | 0 | 4 |
 
@@ -331,7 +331,7 @@ Missing types: 269. Missing members (including on missing types): 4736.
 
 ## PresentationCore.dll
 
-Missing types: 155. Missing members (including on missing types): 2929.
+Missing types: 151. Missing members (including on missing types): 2905.
 
 ### System.IO.Packaging
 - `System.IO.Packaging.PackageStore` (class) - 3 members
@@ -404,8 +404,6 @@ Missing types: 155. Missing members (including on missing types): 2929.
 - `System.Windows.Input.ManipulationStartedEventArgs` (class) - 6 members
 - `System.Windows.Input.ManipulationStartingEventArgs` (class) - 8 members
 - `System.Windows.Input.MediaCommands` (class) - 24 members
-- `System.Windows.Input.MouseBinding` (class) - 10 members
-- `System.Windows.Input.MouseGesture` (class) - 6 members
 - `System.Windows.Input.MouseGestureConverter` (class) - 5 members
 - `System.Windows.Input.MouseGestureValueSerializer` (class) - 5 members
 - `System.Windows.Input.NavigationCommands` (class) - 16 members
@@ -415,8 +413,6 @@ Missing types: 155. Missing members (including on missing types): 2929.
 - `System.Windows.Input.PreProcessInputEventHandler` (delegate) - 4 members
 - `System.Windows.Input.ProcessInputEventArgs` (class) - 4 members
 - `System.Windows.Input.ProcessInputEventHandler` (delegate) - 4 members
-- `System.Windows.Input.QueryCursorEventArgs` (class) - 4 members
-- `System.Windows.Input.QueryCursorEventHandler` (delegate) - 4 members
 - `System.Windows.Input.StagingAreaInputItem` (class) - 3 members
 - `System.Windows.Input.Stylus` (class) - 84 members
 - `System.Windows.Input.TextComposition` (class) - 9 members

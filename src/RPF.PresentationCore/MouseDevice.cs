@@ -86,7 +86,15 @@ public abstract class MouseDevice : InputDevice
     /// <returns>Whether the capture was applied.</returns>
     public bool Capture(IInputElement element, CaptureMode captureMode)
     {
+        var previous = _captured;
         _captured = captureMode == CaptureMode.None ? null : element;
+        if (ReferenceEquals(previous, _captured))
+        {
+            return true;
+        }
+
+        RaiseCaptureEvent(previous, Mouse.LostMouseCaptureEvent);
+        RaiseCaptureEvent(_captured, Mouse.GotMouseCaptureEvent);
         return true;
     }
 
@@ -170,6 +178,21 @@ public abstract class MouseDevice : InputDevice
     private static int ButtonIndex(MouseButton mouseButton) => (uint)mouseButton <= (uint)MouseButton.XButton2
         ? (int)mouseButton
         : throw new ArgumentOutOfRangeException(nameof(mouseButton));
+
+    /// <summary>Raises a capture change on an element that can receive routed events.</summary>
+    /// <param name="element">The element whose capture changed, or null.</param>
+    /// <param name="routedEvent">The capture event to raise.</param>
+    private void RaiseCaptureEvent(IInputElement element, RoutedEvent routedEvent)
+    {
+        var args = new MouseEventArgs(this, Environment.TickCount) { RoutedEvent = routedEvent };
+        if (element is UIElement target)
+        {
+            target.RaiseEvent(args);
+            return;
+        }
+
+        (element as ContentElement)?.RaiseEvent(args);
+    }
 
     /// <summary>Gets the recorded source, failing when no pointer has produced input yet.</summary>
     /// <returns>The source element.</returns>

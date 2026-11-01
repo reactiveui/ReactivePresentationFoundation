@@ -35,6 +35,15 @@ public static class Mouse
     /// <summary>Identifies the tunneling mouse move event.</summary>
     public static readonly RoutedEvent PreviewMouseMoveEvent = EventManager.RegisterRoutedEvent("PreviewMouseMove", RoutingStrategy.Tunnel, typeof(MouseEventHandler), typeof(Mouse));
 
+    /// <summary>Identifies the bubbling event raised when an element gains mouse capture.</summary>
+    public static readonly RoutedEvent GotMouseCaptureEvent = EventManager.RegisterRoutedEvent("GotMouseCapture", RoutingStrategy.Bubble, typeof(MouseEventHandler), typeof(Mouse));
+
+    /// <summary>Identifies the bubbling event raised when an element loses mouse capture.</summary>
+    public static readonly RoutedEvent LostMouseCaptureEvent = EventManager.RegisterRoutedEvent("LostMouseCapture", RoutingStrategy.Bubble, typeof(MouseEventHandler), typeof(Mouse));
+
+    /// <summary>Identifies the bubbling event that asks for the cursor to show over an element.</summary>
+    public static readonly RoutedEvent QueryCursorEvent = EventManager.RegisterRoutedEvent("QueryCursor", RoutingStrategy.Bubble, typeof(QueryCursorEventHandler), typeof(Mouse));
+
     /// <summary>Stores the primary mouse device for the current thread.</summary>
     [ThreadStatic]
     private static MouseDevice _primaryDevice;
@@ -157,6 +166,36 @@ public static class Mouse
     /// <param name="element">The observed element.</param>
     /// <param name="handler">The handler to remove.</param>
     public static void RemovePreviewMouseMoveHandler(DependencyObject element, MouseEventHandler handler) => RemoveHandler(element, PreviewMouseMoveEvent, handler);
+
+    /// <summary>Adds a handler for the event raised when an element gains mouse capture.</summary>
+    /// <param name="element">The element to observe.</param>
+    /// <param name="handler">The handler to add.</param>
+    public static void AddGotMouseCaptureHandler(DependencyObject element, MouseEventHandler handler) => AddHandler(element, GotMouseCaptureEvent, handler);
+
+    /// <summary>Removes a handler for the event raised when an element gains mouse capture.</summary>
+    /// <param name="element">The observed element.</param>
+    /// <param name="handler">The handler to remove.</param>
+    public static void RemoveGotMouseCaptureHandler(DependencyObject element, MouseEventHandler handler) => RemoveHandler(element, GotMouseCaptureEvent, handler);
+
+    /// <summary>Adds a handler for the event raised when an element loses mouse capture.</summary>
+    /// <param name="element">The element to observe.</param>
+    /// <param name="handler">The handler to add.</param>
+    public static void AddLostMouseCaptureHandler(DependencyObject element, MouseEventHandler handler) => AddHandler(element, LostMouseCaptureEvent, handler);
+
+    /// <summary>Removes a handler for the event raised when an element loses mouse capture.</summary>
+    /// <param name="element">The observed element.</param>
+    /// <param name="handler">The handler to remove.</param>
+    public static void RemoveLostMouseCaptureHandler(DependencyObject element, MouseEventHandler handler) => RemoveHandler(element, LostMouseCaptureEvent, handler);
+
+    /// <summary>Adds a handler for the request for the cursor over an element.</summary>
+    /// <param name="element">The element to observe.</param>
+    /// <param name="handler">The handler to add.</param>
+    public static void AddQueryCursorHandler(DependencyObject element, QueryCursorEventHandler handler) => AddHandler(element, QueryCursorEvent, handler);
+
+    /// <summary>Removes a handler for the request for the cursor over an element.</summary>
+    /// <param name="element">The observed element.</param>
+    /// <param name="handler">The handler to remove.</param>
+    public static void RemoveQueryCursorHandler(DependencyObject element, QueryCursorEventHandler handler) => RemoveHandler(element, QueryCursorEvent, handler);
 
     /// <summary>Adds a handler for a routed event on an input element.</summary>
     /// <param name="element">The element to observe.</param>
