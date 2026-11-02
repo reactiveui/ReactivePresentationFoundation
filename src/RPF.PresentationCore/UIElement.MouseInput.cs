@@ -110,6 +110,20 @@ public partial class UIElement
         remove => RemoveHandler(PreviewMouseLeftButtonUpEvent, value);
     }
 
+    /// <summary>Occurs when the pointer enters this element.</summary>
+    public event MouseEventHandler MouseEnter
+    {
+        add => AddHandler(Input.Mouse.MouseEnterEvent, value);
+        remove => RemoveHandler(Input.Mouse.MouseEnterEvent, value);
+    }
+
+    /// <summary>Occurs when the pointer leaves this element.</summary>
+    public event MouseEventHandler MouseLeave
+    {
+        add => AddHandler(Input.Mouse.MouseLeaveEvent, value);
+        remove => RemoveHandler(Input.Mouse.MouseLeaveEvent, value);
+    }
+
     /// <summary>Occurs when this element gains mouse capture.</summary>
     public event MouseEventHandler GotMouseCapture
     {

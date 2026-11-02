@@ -10,6 +10,23 @@ namespace System.Windows.Input;
 /// <summary>Converts pointer positions between element-local and window coordinates.</summary>
 internal static class MouseGeometry
 {
+    /// <summary>Lists an element and its visual ancestors, deepest first.</summary>
+    /// <param name="element">The element to start from, or null.</param>
+    /// <returns>The chain of elements.</returns>
+    internal static List<UIElement> VisualChain(UIElement element)
+    {
+        var chain = new List<UIElement>();
+        for (Visual current = element; current is not null; current = current.VisualParent)
+        {
+            if (current is UIElement ancestor)
+            {
+                chain.Add(ancestor);
+            }
+        }
+
+        return chain;
+    }
+
     /// <summary>Converts an element-local position to window coordinates.</summary>
     /// <param name="source">The element that the position is local to.</param>
     /// <param name="localPosition">The element-local position.</param>

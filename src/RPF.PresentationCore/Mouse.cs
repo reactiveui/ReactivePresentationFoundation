@@ -44,6 +44,12 @@ public static class Mouse
     /// <summary>Identifies the bubbling event that asks for the cursor to show over an element.</summary>
     public static readonly RoutedEvent QueryCursorEvent = EventManager.RegisterRoutedEvent("QueryCursor", RoutingStrategy.Bubble, typeof(QueryCursorEventHandler), typeof(Mouse));
 
+    /// <summary>Identifies the direct event raised on an element that the pointer enters.</summary>
+    public static readonly RoutedEvent MouseEnterEvent = EventManager.RegisterRoutedEvent("MouseEnter", RoutingStrategy.Direct, typeof(MouseEventHandler), typeof(Mouse));
+
+    /// <summary>Identifies the direct event raised on an element that the pointer leaves.</summary>
+    public static readonly RoutedEvent MouseLeaveEvent = EventManager.RegisterRoutedEvent("MouseLeave", RoutingStrategy.Direct, typeof(MouseEventHandler), typeof(Mouse));
+
     /// <summary>Stores the primary mouse device for the current thread.</summary>
     [ThreadStatic]
     private static MouseDevice _primaryDevice;
@@ -196,6 +202,26 @@ public static class Mouse
     /// <param name="element">The observed element.</param>
     /// <param name="handler">The handler to remove.</param>
     public static void RemoveQueryCursorHandler(DependencyObject element, QueryCursorEventHandler handler) => RemoveHandler(element, QueryCursorEvent, handler);
+
+    /// <summary>Adds a handler for the event raised when the pointer enters an element.</summary>
+    /// <param name="element">The element to observe.</param>
+    /// <param name="handler">The handler to add.</param>
+    public static void AddMouseEnterHandler(DependencyObject element, MouseEventHandler handler) => AddHandler(element, MouseEnterEvent, handler);
+
+    /// <summary>Removes a handler for the event raised when the pointer enters an element.</summary>
+    /// <param name="element">The observed element.</param>
+    /// <param name="handler">The handler to remove.</param>
+    public static void RemoveMouseEnterHandler(DependencyObject element, MouseEventHandler handler) => RemoveHandler(element, MouseEnterEvent, handler);
+
+    /// <summary>Adds a handler for the event raised when the pointer leaves an element.</summary>
+    /// <param name="element">The element to observe.</param>
+    /// <param name="handler">The handler to add.</param>
+    public static void AddMouseLeaveHandler(DependencyObject element, MouseEventHandler handler) => AddHandler(element, MouseLeaveEvent, handler);
+
+    /// <summary>Removes a handler for the event raised when the pointer leaves an element.</summary>
+    /// <param name="element">The observed element.</param>
+    /// <param name="handler">The handler to remove.</param>
+    public static void RemoveMouseLeaveHandler(DependencyObject element, MouseEventHandler handler) => RemoveHandler(element, MouseLeaveEvent, handler);
 
     /// <summary>Adds a handler for a routed event on an input element.</summary>
     /// <param name="element">The element to observe.</param>

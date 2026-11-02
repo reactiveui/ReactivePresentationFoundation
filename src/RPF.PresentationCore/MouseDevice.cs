@@ -139,10 +139,17 @@ public abstract class MouseDevice : InputDevice
     /// <param name="localPosition">The element-local position.</param>
     internal void RecordPointer(UIElement source, Point localPosition)
     {
+        var previous = _directlyOver as UIElement;
         LastSource = source;
         LastLocalPosition = localPosition;
         _directlyOver = source;
         _target = source;
+        if (ReferenceEquals(previous, source))
+        {
+            return;
+        }
+
+        RaiseHoverChange(previous, source);
     }
 
     /// <summary>Sets the state of a mouse button.</summary>
@@ -178,6 +185,36 @@ public abstract class MouseDevice : InputDevice
     private static int ButtonIndex(MouseButton mouseButton) => (uint)mouseButton <= (uint)MouseButton.XButton2
         ? (int)mouseButton
         : throw new ArgumentOutOfRangeException(nameof(mouseButton));
+
+    /// <summary>Raises mouse leave on the elements the pointer left and mouse enter on the elements it entered.</summary>
+    /// <param name="previous">The element previously under the pointer, or null.</param>
+    /// <param name="current">The element now under the pointer.</param>
+    private void RaiseHoverChange(UIElement previous, UIElement current)
+    {
+        var previousChain = MouseGeometry.VisualChain(previous);
+        var currentChain = MouseGeometry.VisualChain(current);
+        for (var index = 0; index < previousChain.Count; index++)
+        {
+            if (!currentChain.Contains(previousChain[index]))
+            {
+                RaiseHoverEvent(previousChain[index], Mouse.MouseLeaveEvent);
+            }
+        }
+
+        for (var index = currentChain.Count - 1; index >= 0; index--)
+        {
+            if (!previousChain.Contains(currentChain[index]))
+            {
+                RaiseHoverEvent(currentChain[index], Mouse.MouseEnterEvent);
+            }
+        }
+    }
+
+    /// <summary>Raises a direct hover event on one element.</summary>
+    /// <param name="element">The element entered or left.</param>
+    /// <param name="routedEvent">The hover event.</param>
+    private void RaiseHoverEvent(UIElement element, RoutedEvent routedEvent) =>
+        element.RaiseEvent(new MouseEventArgs(this, Environment.TickCount) { RoutedEvent = routedEvent });
 
     /// <summary>Raises a capture change on an element that can receive routed events.</summary>
     /// <param name="element">The element whose capture changed, or null.</param>
