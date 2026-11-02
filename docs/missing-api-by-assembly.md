@@ -3,7 +3,7 @@
 | Assembly | Missing types | Missing members |
 |---|---:|---:|
 | PresentationFramework | 233 | 4122 |
-| PresentationCore | 99 | 2404 |
+| PresentationCore | 86 | 2329 |
 | WindowsBase | 6 | 71 |
 | System.Xaml | 0 | 4 |
 
@@ -319,18 +319,12 @@ Missing types: 136. Missing members (including on missing types): 2820.
 
 
 ### System.Windows.Ink
-- `System.Windows.Ink.DrawingAttributeIds` (class) - 7 members
-- `System.Windows.Ink.DrawingAttributes` (class) - 26 members
-- `System.Windows.Ink.DrawingAttributesReplacedEventArgs` (class) - 3 members
-- `System.Windows.Ink.DrawingAttributesReplacedEventHandler` (delegate) - 4 members
-- `System.Windows.Ink.EllipseStylusShape` (class) - 2 members
 - `System.Windows.Ink.GestureRecognizer` (class) - 7 members
 - `System.Windows.Ink.IncrementalHitTester` (class) - 6 members
 - `System.Windows.Ink.IncrementalLassoHitTester` (class) - 3 members
 - `System.Windows.Ink.IncrementalStrokeHitTester` (class) - 3 members
 - `System.Windows.Ink.LassoSelectionChangedEventArgs` (class) - 2 members
 - `System.Windows.Ink.LassoSelectionChangedEventHandler` (delegate) - 4 members
-- `System.Windows.Ink.RectangleStylusShape` (class) - 2 members
 - `System.Windows.Ink.Stroke` (class) - 41 members
 - `System.Windows.Ink.StrokeCollection` (class) - 41 members
 - `System.Windows.Ink.StrokeCollectionChangedEventArgs` (class) - 3 members
@@ -339,14 +333,8 @@ Missing types: 136. Missing members (including on missing types): 2820.
 - `System.Windows.Ink.StrokeHitEventHandler` (delegate) - 4 members
 - `System.Windows.Ink.StylusPointsReplacedEventArgs` (class) - 3 members
 - `System.Windows.Ink.StylusPointsReplacedEventHandler` (delegate) - 4 members
-- `System.Windows.Ink.StylusShape` (class) - 3 members
 
 ### System.Windows.Input
-- `System.Windows.Input.CursorConverter` (class) - 7 members
-- `System.Windows.Input.KeyGestureConverter` (class) - 5 members
-- `System.Windows.Input.KeyGestureValueSerializer` (class) - 5 members
-- `System.Windows.Input.MouseGestureConverter` (class) - 5 members
-- `System.Windows.Input.MouseGestureValueSerializer` (class) - 5 members
 - `System.Windows.Input.Stylus` (class) - 84 members
 
 ### System.Windows.Input.StylusPlugIns
@@ -359,7 +347,6 @@ Missing types: 136. Missing members (including on missing types): 2820.
 - `System.Windows.Input.StylusWisp.WispTabletDeviceCollection` (class) - 0 members
 
 ### System.Windows.Interop
-- `System.Windows.Interop.CursorInteropHelper` (class) - 1 members
 - `System.Windows.Interop.D3DImage` (class) - 26 members
 - `System.Windows.Interop.HwndSource` (class) - 32 members
 - `System.Windows.Interop.HwndTarget` (class) - 8 members
