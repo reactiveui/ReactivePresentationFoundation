@@ -1,0 +1,163 @@
+// Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
+// Chris Pulman and contributors licenses this file to you under the MIT license.
+// See the LICENSE file in the project root for full license information.
+using System.Collections;
+
+namespace System.Windows.Input;
+
+#nullable disable annotations
+
+/// <summary>Coordinates the input pipeline of the current thread, including menu mode and the primary devices.</summary>
+[System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "RCS1159", Justification = "WPF exposes custom input pipeline delegates that must keep their canonical names.")]
+[System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "SST2304", Justification = "WPF exposes custom input pipeline delegates that must keep their canonical names.")]
+public sealed class InputManager : Threading.DispatcherObject
+{
+    /// <summary>Stores the input manager for the current thread.</summary>
+    [ThreadStatic]
+    private static InputManager _current;
+
+    /// <summary>Stores the menu sites in the order that menu mode was entered.</summary>
+    private readonly Stack<PresentationSource> _menuSites = new();
+
+    /// <summary>Initializes a new instance of the <see cref="InputManager"/> class.</summary>
+    private InputManager()
+    {
+    }
+
+    /// <summary>Occurs when the first menu site enters menu mode.</summary>
+    public event EventHandler EnterMenuMode;
+
+    /// <summary>Occurs when a hit-test result becomes stale.</summary>
+#pragma warning disable CS0067
+    [System.Diagnostics.CodeAnalysis.SuppressMessage(
+        "Usage",
+        "SST2407",
+        Justification = "Hit-test invalidation is not tracked yet, so nothing raises this event until the pipeline reports stale hit tests.")]
+    public event EventHandler HitTestInvalidatedAsync;
+#pragma warning restore CS0067
+
+    /// <summary>Occurs when the last menu site leaves menu mode.</summary>
+    public event EventHandler LeaveMenuMode;
+
+    /// <summary>Occurs after an input item is processed, to notify observers.</summary>
+    public event NotifyInputEventHandler PostNotifyInput;
+
+    /// <summary>Occurs after an input item is routed.</summary>
+    public event ProcessInputEventHandler PostProcessInput;
+
+    /// <summary>Occurs before an input item is processed, to notify observers.</summary>
+    public event NotifyInputEventHandler PreNotifyInput;
+
+    /// <summary>Occurs before an input item is routed, and can cancel it.</summary>
+    public event PreProcessInputEventHandler PreProcessInput;
+
+    /// <summary>Gets the input manager for the current thread.</summary>
+    public static InputManager Current => _current ??= new();
+
+    /// <summary>Gets the input providers registered with the manager, which is empty until a provider is registered.</summary>
+    public ICollection InputProviders { get; } = new List<object>();
+
+    /// <summary>Gets whether a menu site is currently in menu mode.</summary>
+    public bool IsInMenuMode => _menuSites.Count > 0;
+
+    /// <summary>Gets the device that produced the most recent input.</summary>
+    public InputDevice MostRecentInputDevice => Keyboard.MostRecentInputWasKeyboard ? Keyboard.PrimaryDevice : Mouse.PrimaryDevice;
+
+    /// <summary>Gets the primary keyboard device.</summary>
+    public KeyboardDevice PrimaryKeyboardDevice => Keyboard.PrimaryDevice;
+
+    /// <summary>Gets the primary mouse device.</summary>
+    public MouseDevice PrimaryMouseDevice => Mouse.PrimaryDevice;
+
+    /// <summary>Enters menu mode for a menu site.</summary>
+    /// <param name="menuSite">The presentation source that hosts the menu.</param>
+    public void PushMenuMode(PresentationSource menuSite)
+    {
+        VerifyAccess();
+        ArgumentNullException.ThrowIfNull(menuSite);
+        var wasInMenuMode = IsInMenuMode;
+        _menuSites.Push(menuSite);
+        if (wasInMenuMode)
+        {
+            return;
+        }
+
+        EnterMenuMode?.Invoke(this, EventArgs.Empty);
+    }
+
+    /// <summary>Leaves menu mode for the innermost menu site.</summary>
+    /// <param name="menuSite">The presentation source that hosts the menu.</param>
+    /// <exception cref="InvalidOperationException">The menu site is not the innermost menu site.</exception>
+    public void PopMenuMode(PresentationSource menuSite)
+    {
+        VerifyAccess();
+        ArgumentNullException.ThrowIfNull(menuSite);
+        if (!IsInMenuMode || !ReferenceEquals(_menuSites.Peek(), menuSite))
+        {
+            throw new InvalidOperationException("The menu site is not the innermost menu site.");
+        }
+
+        _ = _menuSites.Pop();
+        if (IsInMenuMode)
+        {
+            return;
+        }
+
+        LeaveMenuMode?.Invoke(this, EventArgs.Empty);
+    }
+
+    /// <summary>Processes an input event through the pipeline and routes it to its target.</summary>
+    /// <param name="input">The input event to process.</param>
+    /// <returns>Whether the input was processed rather than cancelled.</returns>
+    public bool ProcessInput(InputEventArgs input)
+    {
+        VerifyAccess();
+        ArgumentNullException.ThrowIfNull(input);
+        return ProcessItem(new(input));
+    }
+
+    /// <summary>Routes an input event to the element its device targets.</summary>
+    /// <param name="input">The input event to route.</param>
+    private static void Route(InputEventArgs input)
+    {
+        if (input.RoutedEvent is null)
+        {
+            return;
+        }
+
+        if (input.Device?.Target is UIElement element)
+        {
+            element.RaiseEvent(input);
+            return;
+        }
+
+        (input.Device?.Target as ContentElement)?.RaiseEvent(input);
+    }
+
+    /// <summary>Notifies observers, routes one staged item, and then processes the inputs staged behind it.</summary>
+    /// <param name="item">The staged item.</param>
+    /// <returns>Whether the item was processed rather than cancelled.</returns>
+    private bool ProcessItem(StagingAreaInputItem item)
+    {
+        PreNotifyInput?.Invoke(this, new NotifyInputEventArgs(this, item));
+        var preProcess = new PreProcessInputEventArgs(this, item);
+        PreProcessInput?.Invoke(this, preProcess);
+        if (preProcess.Canceled)
+        {
+            return false;
+        }
+
+        Route(item.Input);
+        var process = new ProcessInputEventArgs(this, item);
+        PostProcessInput?.Invoke(this, process);
+        for (var next = process.PopInput(); next is not null; next = process.PopInput())
+        {
+            _ = ProcessItem(next);
+        }
+
+        PostNotifyInput?.Invoke(this, new NotifyInputEventArgs(this, item));
+        return true;
+    }
+}
+
+#nullable restore annotations

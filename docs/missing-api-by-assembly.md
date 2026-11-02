@@ -3,7 +3,7 @@
 | Assembly | Missing types | Missing members |
 |---|---:|---:|
 | PresentationFramework | 269 | 4736 |
-| PresentationCore | 151 | 2905 |
+| PresentationCore | 143 | 2866 |
 | WindowsBase | 6 | 71 |
 | System.Xaml | 0 | 4 |
 
@@ -331,7 +331,7 @@ Missing types: 269. Missing members (including on missing types): 4736.
 
 ## PresentationCore.dll
 
-Missing types: 151. Missing members (including on missing types): 2905.
+Missing types: 143. Missing members (including on missing types): 2866.
 
 ### System.IO.Packaging
 - `System.IO.Packaging.PackageStore` (class) - 3 members
@@ -392,7 +392,6 @@ Missing types: 151. Missing members (including on missing types): 2905.
 - `System.Windows.Input.ComponentCommands` (class) - 27 members
 - `System.Windows.Input.CursorConverter` (class) - 7 members
 - `System.Windows.Input.InputLanguageManager` (class) - 14 members
-- `System.Windows.Input.InputManager` (class) - 16 members
 - `System.Windows.Input.KeyGestureConverter` (class) - 5 members
 - `System.Windows.Input.KeyGestureValueSerializer` (class) - 5 members
 - `System.Windows.Input.Manipulation` (class) - 12 members
@@ -407,13 +406,6 @@ Missing types: 151. Missing members (including on missing types): 2905.
 - `System.Windows.Input.MouseGestureConverter` (class) - 5 members
 - `System.Windows.Input.MouseGestureValueSerializer` (class) - 5 members
 - `System.Windows.Input.NavigationCommands` (class) - 16 members
-- `System.Windows.Input.NotifyInputEventArgs` (class) - 2 members
-- `System.Windows.Input.NotifyInputEventHandler` (delegate) - 4 members
-- `System.Windows.Input.PreProcessInputEventArgs` (class) - 2 members
-- `System.Windows.Input.PreProcessInputEventHandler` (delegate) - 4 members
-- `System.Windows.Input.ProcessInputEventArgs` (class) - 4 members
-- `System.Windows.Input.ProcessInputEventHandler` (delegate) - 4 members
-- `System.Windows.Input.StagingAreaInputItem` (class) - 3 members
 - `System.Windows.Input.Stylus` (class) - 84 members
 - `System.Windows.Input.TextComposition` (class) - 9 members
 - `System.Windows.Input.TextCompositionManager` (class) - 21 members
