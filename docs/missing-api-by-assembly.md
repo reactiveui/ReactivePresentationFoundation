@@ -3,7 +3,7 @@
 | Assembly | Missing types | Missing members |
 |---|---:|---:|
 | PresentationFramework | 233 | 4122 |
-| PresentationCore | 113 | 2544 |
+| PresentationCore | 104 | 2434 |
 | WindowsBase | 6 | 71 |
 | System.Xaml | 0 | 4 |
 
@@ -381,15 +381,6 @@ Missing types: 136. Missing members (including on missing types): 2820.
 - `System.Windows.Media.VisualTarget` (class) - 4 members
 
 ### System.Windows.Media.Effects
-- `System.Windows.Media.Effects.BevelBitmapEffect` (class) - 16 members
-- `System.Windows.Media.Effects.BitmapEffectCollection` (class) - 22 members
-- `System.Windows.Media.Effects.BitmapEffectCollection+Enumerator` (struct) - 6 members
-- `System.Windows.Media.Effects.BitmapEffectCollection+Enumerator` (struct) - 6 members
-- `System.Windows.Media.Effects.BitmapEffectGroup` (class) - 8 members
-- `System.Windows.Media.Effects.BlurBitmapEffect` (class) - 10 members
-- `System.Windows.Media.Effects.DropShadowBitmapEffect` (class) - 18 members
-- `System.Windows.Media.Effects.EmbossBitmapEffect` (class) - 10 members
-- `System.Windows.Media.Effects.OuterGlowBitmapEffect` (class) - 14 members
 - `System.Windows.Media.Effects.ShaderEffect` (class) - 21 members
 
 ### System.Windows.Media.Imaging
