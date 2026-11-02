@@ -3,7 +3,7 @@
 | Assembly | Missing types | Missing members |
 |---|---:|---:|
 | PresentationFramework | 233 | 4122 |
-| PresentationCore | 104 | 2434 |
+| PresentationCore | 99 | 2404 |
 | WindowsBase | 6 | 71 |
 | System.Xaml | 0 | 4 |
 
@@ -316,7 +316,6 @@ Missing types: 136. Missing members (including on missing types): 2820.
 - `System.Windows.Automation.Peers.UIElement3DAutomationPeer` (class) - 33 members
 
 ### System.Windows.Diagnostics
-- `System.Windows.Diagnostics.VisualDiagnostics` (class) - 4 members
 
 
 ### System.Windows.Ink
@@ -346,7 +345,6 @@ Missing types: 136. Missing members (including on missing types): 2820.
 - `System.Windows.Input.CursorConverter` (class) - 7 members
 - `System.Windows.Input.KeyGestureConverter` (class) - 5 members
 - `System.Windows.Input.KeyGestureValueSerializer` (class) - 5 members
-- `System.Windows.Input.Manipulation` (class) - 12 members
 - `System.Windows.Input.MouseGestureConverter` (class) - 5 members
 - `System.Windows.Input.MouseGestureValueSerializer` (class) - 5 members
 - `System.Windows.Input.Stylus` (class) - 84 members
@@ -376,9 +374,6 @@ Missing types: 136. Missing members (including on missing types): 2820.
 - `System.Windows.Media.GlyphRun` (class) - 26 members
 - `System.Windows.Media.GlyphRunDrawing` (class) - 9 members
 - `System.Windows.Media.GlyphTypeface` (class) - 47 members
-- `System.Windows.Media.HostVisual` (class) - 3 members
-- `System.Windows.Media.RenderCapability` (class) - 7 members
-- `System.Windows.Media.VisualTarget` (class) - 4 members
 
 ### System.Windows.Media.Effects
 - `System.Windows.Media.Effects.ShaderEffect` (class) - 21 members
