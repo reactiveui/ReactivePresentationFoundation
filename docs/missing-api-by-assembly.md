@@ -3,7 +3,7 @@
 | Assembly | Missing types | Missing members |
 |---|---:|---:|
 | PresentationFramework | 269 | 4736 |
-| PresentationCore | 143 | 2866 |
+| PresentationCore | 136 | 2820 |
 | WindowsBase | 6 | 71 |
 | System.Xaml | 0 | 4 |
 
@@ -331,7 +331,7 @@ Missing types: 269. Missing members (including on missing types): 4736.
 
 ## PresentationCore.dll
 
-Missing types: 143. Missing members (including on missing types): 2866.
+Missing types: 136. Missing members (including on missing types): 2820.
 
 ### System.IO.Packaging
 - `System.IO.Packaging.PackageStore` (class) - 3 members
@@ -409,13 +409,6 @@ Missing types: 143. Missing members (including on missing types): 2866.
 - `System.Windows.Input.Stylus` (class) - 84 members
 - `System.Windows.Input.TextComposition` (class) - 9 members
 - `System.Windows.Input.TextCompositionManager` (class) - 21 members
-- `System.Windows.Input.Touch` (class) - 1 members
-- `System.Windows.Input.TouchDevice` (class) - 25 members
-- `System.Windows.Input.TouchEventArgs` (class) - 5 members
-- `System.Windows.Input.TouchFrameEventArgs` (class) - 4 members
-- `System.Windows.Input.TouchFrameEventHandler` (delegate) - 4 members
-- `System.Windows.Input.TouchPoint` (class) - 6 members
-- `System.Windows.Input.TouchPointCollection` (class) - 1 members
 
 ### System.Windows.Input.StylusPlugIns
 - `System.Windows.Input.StylusPlugIns.DynamicRenderer` (class) - 18 members
