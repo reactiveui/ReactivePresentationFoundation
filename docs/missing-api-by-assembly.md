@@ -2,7 +2,7 @@
 
 | Assembly | Missing types | Missing members |
 |---|---:|---:|
-| PresentationFramework | 254 | 4369 |
+| PresentationFramework | 250 | 4331 |
 | PresentationCore | 113 | 2544 |
 | WindowsBase | 6 | 71 |
 | System.Xaml | 0 | 4 |
@@ -225,7 +225,6 @@ Missing types: 269. Missing members (including on missing types): 4736.
 - `System.Windows.Documents.AdornerDecorator` (class) - 7 members
 - `System.Windows.Documents.AdornerLayer` (class) - 12 members
 - `System.Windows.Documents.AnchoredBlock` (class) - 17 members
-- `System.Windows.Documents.BlockUIContainer` (class) - 3 members
 - `System.Windows.Documents.DocumentReference` (class) - 5 members
 - `System.Windows.Documents.DocumentReferenceCollection` (class) - 6 members
 - `System.Windows.Documents.Figure` (class) - 19 members
@@ -238,9 +237,6 @@ Missing types: 269. Missing members (including on missing types): 4736.
 - `System.Windows.Documents.GetPageRootCompletedEventArgs` (class) - 1 members
 - `System.Windows.Documents.GetPageRootCompletedEventHandler` (delegate) - 4 members
 - `System.Windows.Documents.Glyphs` (class) - 29 members
-- `System.Windows.Documents.List` (class) - 9 members
-- `System.Windows.Documents.ListItem` (class) - 24 members
-- `System.Windows.Documents.ListItemCollection` (class) - 2 members
 - `System.Windows.Documents.PageContent` (class) - 11 members
 - `System.Windows.Documents.PageContentCollection` (class) - 4 members
 - `System.Windows.Documents.Table` (class) - 10 members
