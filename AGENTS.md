@@ -1,28 +1,48 @@
 # Repository agent instructions
 
-- Always use the Cp-reactivememory-mcp-server MCP server with the Cp-reactivememory-mcp-server Skill (installed locally as `reactive-memory`).
-- Always use the Mtpunittestmcp MCP server for tests with TUnit and only use TUnit assertions.
-- Always use multiple sub agents with Reactive-multi-agent-mcp-server when relevant. Use GPT-6-Luna for small specific tasks that fit its context window; use GPT-6.1-Sol for all other sub agents.
-- Always close sub agents after completion or failure.
-- Always use relevant MCP servers when suited to the task; check for a related Skill.
-- Always use Codexcomputerrun-mcp-server when interacting with Windows desktop applications.
-- Pull requests follow https://www.conventionalcommits.org/en/v1.0.0/.
-- Do not suppress an issue when correct code can fix it. Always ask the user which option to take.
+## Goal
+
+Reach full WPF 10.0.13 public API parity in RPF, working on Windows, Linux and macOS.
+
+## Work tracking
+
+- [docs/missing-api-by-assembly.md](docs/missing-api-by-assembly.md) is the single list of work. It lists the WPF types RPF does not have, with their missing member counts.
+- Pick the next entry from that list and implement it. Do not claim, lock, reserve, or hand off tasks. No coordination files, tokens, leases, or queues are used.
+- When a type is complete (implemented, matches WPF, tests pass), remove its entry and recompute the table totals in the same commit.
+- Other agents may be working in the repo. Read the current file before editing it. Never revert changes you did not make. Stage only the files you changed.
+
+## Implementation
+
+- Match the WPF public API exactly: names, signatures, dependency properties and routed events. Extra RPF features must be additive and documented.
+- Choose the implementation in this order:
+  1. Native AOT-compatible C#.
+  2. Standard C# where AOT-incompatible code is unavoidable.
+  3. Rust only for operating-system interactions that C# cannot reach. Keep Rust behind a C# interface.
 - Prefer composition over inheritance.
-- Match the WPF public API exactly, except for explicitly additional RPF features. Implement changes in C#, preferring Native AOT-compatible code, and add tests for new or changed behavior.
-- Make all repository commits to `main` until full WPF parity is reached.
+- Fix analyzer findings in code. Suppress one only when the WPF contract requires it, and give a justification. If unsure, ask the user.
+- Avoid Python and Node.
+
+## Tests
+
+- Add tests for every new or changed behavior.
+- Use TUnit, with TUnit assertions only.
+
+## Platforms
+
+- Target Windows, Linux and macOS.
+- Verify on Linux and Windows. macOS targets must compile where a macOS host or workload is available. State in the commit message which platforms were verified and which were not.
+- Do not use GitHub Actions for local verification.
+- Do not claim parity or Native AOT support for an area until its inventory entries are removed and its tests pass on the verified platforms.
+
+## Commits and pull requests
+
+- Commit to `main` until full WPF parity is reached.
+- Use Conventional Commits for commit messages and pull request titles: https://www.conventionalcommits.org/en/v1.0.0/
 - Use unsigned commits.
-- Avoid using Python or Node.
-- Work and verify on Linux; do not use GitHub Actions for local verification.
+- One commit per batch: code, tests, and the updated inventory doc together.
 
-## Mandatory durable handoff
+## Tools
 
-Read [.agents/README.md](.agents/README.md). Pull the latest upstream changes, list the queue and confirm a claim on a ready item before editing. Use a unique owner and save its returned token. New claims use four-hour leases with the updated client; the published `expiresUtc` is authoritative. Routine renewal is unnecessary: renew before expiry only if the work needs more time. Expired leases require reconciliation and a new claim. Edit and commit only your task's owned files, preserve other agents' changes, and never blanket-stage the tree. Coordinate explicit disjoint sub-agent scopes under the parent's claim.
-
-Implement and test the claimed work, create and publish unsigned commits, then release the claim and repeat with the next task. For a partial handoff, use `checkpoint` with the full implementation SHA, summary, exact test evidence and explicit remaining actions before release. Use `complete` only when its acceptance criteria are satisfied; completion releases the claim. Publish the tracked queue handoff separately; do not recursively checkpoint handoff-only commits. Initial installation of this coordination tool is the bootstrap exception: it cannot claim through a tool that does not exist yet. The tool never automatically commits or pushes. Local linked-worktree locks do not guarantee cross-machine coordination: synchronize with the shared authority and respect its live claims. Treat memory and stale build caches as hints; verify current source and scoped tests, and never claim full WPF/native AOT support from a partial cohort.
-
-## GitHub queue authority
-
-The user has confirmed that participating clients and their legacy claims and handoffs have been reconciled. Parallel agents may work on disjoint scopes once each has a confirmed live claim under the GitHub-backed workflow described in [.agents/README.md](.agents/README.md). Use current clients, synchronize with the authority, and preserve other agents' claims and handoffs. If a new reconciliation warning, stale client, or uncertain ownership is detected, stop affected work and reconcile the evidence before proceeding. Local locks do not provide cross-clone exclusion.
-
-Prepare each transition, explicitly create an unsigned queue-only commit with the prepared authority tip as its sole parent, publish it with an expected-tip compare-and-swap push, and confirm its operation ID and publication commit SHA against the authority. Preparation grants no lock; confirm a live claim before editing. Synchronize before implementation commits, publish the tested implementation before checkpoint or completion, and publish the tracked handoff separately without recursively checkpointing it. The coordination tool never automatically commits or pushes. Keep tokens private and clocks synchronized; leases cannot fence bypassing clients or arbitrary Git writes.
+- Use skills and MCP servers when a task clearly needs them.
+- Use sub-agents only for independent pieces of work. Do not use them to coordinate or reserve work.
+- Treat memory and build caches as hints. Verify against the current source before relying on them.
