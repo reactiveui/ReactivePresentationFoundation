@@ -632,7 +632,11 @@ internal sealed class WindowInputDispatcher(UIElement root)
             return;
         }
 
-        FocusedTarget()?.RaiseEvent(new TextCompositionEventArgs(new Rune((int)scalar).ToString()) { RoutedEvent = UIElement.TextInputEvent });
+        var target = FocusedTarget();
+        var text = new Rune((int)scalar).ToString();
+        var preview = new TextCompositionEventArgs(text) { RoutedEvent = UIElement.PreviewTextInputEvent };
+        target?.RaiseEvent(preview);
+        target?.RaiseEvent(new TextCompositionEventArgs(text) { RoutedEvent = UIElement.TextInputEvent, Handled = preview.Handled });
     }
 
     /// <summary>Moves focus through enabled visual descendants when no framework navigation service accepts the request.</summary>
@@ -663,9 +667,15 @@ internal sealed class WindowInputDispatcher(UIElement root)
             return;
         }
 
+        var preview = new KeyEventArgs(key, (ModifierKeys)input.Modifiers, input.Repeat != 0)
+        {
+            RoutedEvent = input.Kind == 1 ? UIElement.PreviewKeyDownEvent : UIElement.PreviewKeyUpEvent,
+        };
+        target?.RaiseEvent(preview);
         var args = new KeyEventArgs(key, (ModifierKeys)input.Modifiers, input.Repeat != 0)
         {
             RoutedEvent = input.Kind == 1 ? UIElement.KeyDownEvent : UIElement.KeyUpEvent,
+            Handled = preview.Handled,
         };
         target?.RaiseEvent(args);
         if (input.Kind != 1 || key != Key.Tab || args.Handled)

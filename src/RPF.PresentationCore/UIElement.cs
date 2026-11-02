@@ -174,6 +174,12 @@ public partial class UIElement : Media.Visual, IInputElement
         IsKeyboardFocusedProperty = IsKeyboardFocusedPropertyKey.DependencyProperty;
         IsFocusedProperty = IsFocusedPropertyKey.DependencyProperty;
         IsVisibleProperty = IsVisiblePropertyKey.DependencyProperty;
+        IsKeyboardFocusWithinProperty = IsKeyboardFocusWithinPropertyKey.DependencyProperty;
+        IsMouseOverProperty = IsMouseOverPropertyKey.DependencyProperty;
+        IsMouseDirectlyOverProperty = IsMouseDirectlyOverPropertyKey.DependencyProperty;
+        IsMouseCapturedProperty = IsMouseCapturedPropertyKey.DependencyProperty;
+        IsMouseCaptureWithinProperty = IsMouseCaptureWithinPropertyKey.DependencyProperty;
+        PreviewTextInputEvent = Input.TextCompositionManager.PreviewTextInputEvent.AddOwner(typeof(UIElement));
     }
 
     /// <summary>Initializes a new instance of the <see cref="UIElement"/> class.</summary>
@@ -302,7 +308,7 @@ public partial class UIElement : Media.Visual, IInputElement
 
         Input.Keyboard.NotifyPointerInput();
         _ = Focus();
-        RaiseLeftButtonTransition(position, true);
+        RaiseButtonTransition(Input.MouseButton.Left, position, true);
         OnPointerPressed(position);
     }
 
@@ -325,7 +331,7 @@ public partial class UIElement : Media.Visual, IInputElement
     public void DispatchPointerReleased(Point position)
     {
         VerifyAccess();
-        RaiseLeftButtonTransition(position, false);
+        RaiseButtonTransition(Input.MouseButton.Left, position, false);
         OnPointerReleased(position);
     }
 
@@ -880,13 +886,13 @@ public partial class UIElement : Media.Visual, IInputElement
 
     /// <summary>Handles acquired keyboard focus.</summary>
     /// <param name="e">The focus event.</param>
-    protected virtual void OnGotKeyboardFocus(RoutedEventArgs e)
+    protected virtual void OnGotKeyboardFocus(Input.KeyboardFocusChangedEventArgs e)
     {
     }
 
     /// <summary>Handles lost keyboard focus.</summary>
     /// <param name="e">The focus event.</param>
-    protected virtual void OnLostKeyboardFocus(RoutedEventArgs e)
+    protected virtual void OnLostKeyboardFocus(Input.KeyboardFocusChangedEventArgs e)
     {
     }
 
@@ -997,7 +1003,7 @@ public partial class UIElement : Media.Visual, IInputElement
     /// <param name="args">The routed input.</param>
     private static void UpdateInputModifiers(RoutedEventArgs args)
     {
-        if (args is not Input.KeyEventArgs keyEvent || (args.RoutedEvent != KeyDownEvent && args.RoutedEvent != KeyUpEvent))
+        if (args is not Input.KeyEventArgs keyEvent || !IsKeyRoute(args.RoutedEvent))
         {
             return;
         }
@@ -1258,53 +1264,23 @@ public partial class UIElement : Media.Visual, IInputElement
         {
             OnPreviewMouseWheel(preview);
         }
-        else if (e is Input.KeyEventArgs key)
-        {
-            InvokeKeyHook(key);
-        }
-        else if (e is Input.TextCompositionEventArgs text && ReferenceEquals(e.RoutedEvent, TextInputEvent))
-        {
-            OnTextInput(text);
-        }
-        else
+        else if (!InvokeKeyboardInputHook(e) && !InvokePointerInputHook(e) && !InvokeDragInputHook(e))
         {
             InvokeFocusHook(e);
         }
     }
 
-    /// <summary>Invokes the focus hook matching the routed-event identity.</summary>
+    /// <summary>Invokes the logical focus hook matching the routed-event identity.</summary>
     /// <param name="e">The routed focus event.</param>
     private void InvokeFocusHook(RoutedEventArgs e)
     {
-        if (ReferenceEquals(e.RoutedEvent, GotKeyboardFocusEvent))
-        {
-            OnGotKeyboardFocus(e);
-        }
-        else if (ReferenceEquals(e.RoutedEvent, LostKeyboardFocusEvent))
-        {
-            OnLostKeyboardFocus(e);
-        }
-        else if (ReferenceEquals(e.RoutedEvent, GotFocusEvent))
+        if (ReferenceEquals(e.RoutedEvent, GotFocusEvent))
         {
             OnGotFocus(e);
         }
         else if (ReferenceEquals(e.RoutedEvent, LostFocusEvent))
         {
             OnLostFocus(e);
-        }
-    }
-
-    /// <summary>Invokes the key hook matching the event kind.</summary>
-    /// <param name="key">The key event.</param>
-    private void InvokeKeyHook(Input.KeyEventArgs key)
-    {
-        if (ReferenceEquals(key.RoutedEvent, KeyDownEvent))
-        {
-            OnKeyDown(key);
-        }
-        else if (ReferenceEquals(key.RoutedEvent, KeyUpEvent))
-        {
-            OnKeyUp(key);
         }
     }
 

@@ -26,6 +26,26 @@ public static class Keyboard
         RoutingStrategy.Bubble,
         typeof(KeyboardFocusChangedEventHandler),
         typeof(Keyboard));
+
+    /// <summary>Identifies the tunneling keyboard press event.</summary>
+    public static readonly RoutedEvent PreviewKeyDownEvent = EventManager.RegisterRoutedEvent("PreviewKeyDown", RoutingStrategy.Tunnel, typeof(KeyEventHandler), typeof(Keyboard));
+
+    /// <summary>Identifies the tunneling keyboard release event.</summary>
+    public static readonly RoutedEvent PreviewKeyUpEvent = EventManager.RegisterRoutedEvent("PreviewKeyUp", RoutingStrategy.Tunnel, typeof(KeyEventHandler), typeof(Keyboard));
+
+    /// <summary>Identifies the tunneling keyboard-focus acquisition event.</summary>
+    public static readonly RoutedEvent PreviewGotKeyboardFocusEvent = EventManager.RegisterRoutedEvent(
+        "PreviewGotKeyboardFocus",
+        RoutingStrategy.Tunnel,
+        typeof(KeyboardFocusChangedEventHandler),
+        typeof(Keyboard));
+
+    /// <summary>Identifies the tunneling keyboard-focus loss event.</summary>
+    public static readonly RoutedEvent PreviewLostKeyboardFocusEvent = EventManager.RegisterRoutedEvent(
+        "PreviewLostKeyboardFocus",
+        RoutingStrategy.Tunnel,
+        typeof(KeyboardFocusChangedEventHandler),
+        typeof(Keyboard));
 #nullable restore annotations
 
     /// <summary>Stores the focused element for each UI thread.</summary>
@@ -442,8 +462,15 @@ public static class Keyboard
         {
             element.RaiseEvent(new KeyboardFocusChangedEventArgs(PrimaryDevice, Environment.TickCount, oldFocus, newFocus)
             {
-                RoutedEvent = focused ? UIElement.GotKeyboardFocusEvent : UIElement.LostKeyboardFocusEvent,
+                RoutedEvent = focused ? PreviewGotKeyboardFocusEvent : PreviewLostKeyboardFocusEvent,
             });
+            if (CanContinueNotification(element, focused, generation))
+            {
+                element.RaiseEvent(new KeyboardFocusChangedEventArgs(PrimaryDevice, Environment.TickCount, oldFocus, newFocus)
+                {
+                    RoutedEvent = focused ? UIElement.GotKeyboardFocusEvent : UIElement.LostKeyboardFocusEvent,
+                });
+            }
         }
         catch (Exception exception)
         {

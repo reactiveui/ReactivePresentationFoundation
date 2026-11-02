@@ -60,6 +60,10 @@ public partial class ContentElement
     {
         IsKeyboardFocusedProperty = UIElement.IsKeyboardFocusedProperty.AddOwner(typeof(ContentElement));
         UIElement.IsKeyboardFocusedPropertyKey.OverrideMetadata(typeof(ContentElement), new(false, IsKeyboardFocused_Changed));
+        IsKeyboardFocusWithinProperty = UIElement.IsKeyboardFocusWithinProperty.AddOwner(typeof(ContentElement));
+        IsMouseDirectlyOverProperty = UIElement.IsMouseDirectlyOverProperty.AddOwner(typeof(ContentElement));
+        IsMouseOverProperty = UIElement.IsMouseOverProperty.AddOwner(typeof(ContentElement));
+        IsMouseCapturedProperty = UIElement.IsMouseCapturedProperty.AddOwner(typeof(ContentElement));
     }
 
     /// <summary>Occurs when a physical key is pressed.</summary>
@@ -188,7 +192,15 @@ public partial class ContentElement
     public virtual DependencyObject? PredictFocus(Input.FocusNavigationDirection direction) => null;
 
     /// <summary>Publishes the keyboard manager's selected focus state.</summary>
-    internal void UpdateKeyboardFocused() => SetDerivedReadOnlyBoolean(UIElement.IsKeyboardFocusedPropertyKey, static owner => ReferenceEquals(Input.Keyboard.FocusedElement, owner));
+    internal void UpdateKeyboardFocused()
+    {
+        SetDerivedReadOnlyBoolean(UIElement.IsKeyboardFocusedPropertyKey, static owner => ReferenceEquals(Input.Keyboard.FocusedElement, owner));
+        SetKeyboardFocusWithin(ReferenceEquals(Input.Keyboard.FocusedElement, this));
+    }
+
+    /// <summary>Publishes the keyboard focus within state of this content element.</summary>
+    /// <param name="value">Whether this content element has keyboard focus.</param>
+    internal void SetKeyboardFocusWithin(bool value) => SetDerivedReadOnlyBoolean(UIElement.IsKeyboardFocusWithinPropertyKey, _ => value);
 
     /// <summary>Publishes logical focus and its routed notification.</summary>
     /// <param name="focused">The new logical focus state.</param>

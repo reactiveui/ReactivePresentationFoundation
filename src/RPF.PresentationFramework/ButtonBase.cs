@@ -1,6 +1,8 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Windows.Input;
+
 namespace System.Windows.Controls.Primitives;
 
 /// <summary>Provides pointer and keyboard activation for button controls.</summary>
@@ -280,7 +282,7 @@ public partial class ButtonBase : ContentControl
 
     /// <summary>Cancels keyboard and pointer activation when focus leaves the control.</summary>
     /// <param name="e">The focus event.</param>
-    protected override void OnLostKeyboardFocus(RoutedEventArgs e)
+    protected override void OnLostKeyboardFocus(KeyboardFocusChangedEventArgs e)
     {
         base.OnLostKeyboardFocus(e);
         CancelActivation();

@@ -40,6 +40,34 @@ public partial class UIElement
         typeof(MouseButtonEventHandler),
         typeof(UIElement));
 
+    /// <summary>Identifies the bubbling right button press event.</summary>
+    public static readonly RoutedEvent MouseRightButtonDownEvent = EventManager.RegisterRoutedEvent(
+        nameof(MouseRightButtonDown),
+        RoutingStrategy.Bubble,
+        typeof(MouseButtonEventHandler),
+        typeof(UIElement));
+
+    /// <summary>Identifies the bubbling right button release event.</summary>
+    public static readonly RoutedEvent MouseRightButtonUpEvent = EventManager.RegisterRoutedEvent(
+        nameof(MouseRightButtonUp),
+        RoutingStrategy.Bubble,
+        typeof(MouseButtonEventHandler),
+        typeof(UIElement));
+
+    /// <summary>Identifies the tunneling right button press event.</summary>
+    public static readonly RoutedEvent PreviewMouseRightButtonDownEvent = EventManager.RegisterRoutedEvent(
+        nameof(PreviewMouseRightButtonDown),
+        RoutingStrategy.Tunnel,
+        typeof(MouseButtonEventHandler),
+        typeof(UIElement));
+
+    /// <summary>Identifies the tunneling right button release event.</summary>
+    public static readonly RoutedEvent PreviewMouseRightButtonUpEvent = EventManager.RegisterRoutedEvent(
+        nameof(PreviewMouseRightButtonUp),
+        RoutingStrategy.Tunnel,
+        typeof(MouseButtonEventHandler),
+        typeof(UIElement));
+
     /// <summary>Occurs when a mouse button is pressed over this element.</summary>
     public event MouseButtonEventHandler MouseDown
     {
@@ -110,6 +138,34 @@ public partial class UIElement
         remove => RemoveHandler(PreviewMouseLeftButtonUpEvent, value);
     }
 
+    /// <summary>Occurs when the right mouse button is pressed over this element.</summary>
+    public event MouseButtonEventHandler MouseRightButtonDown
+    {
+        add => AddHandler(MouseRightButtonDownEvent, value);
+        remove => RemoveHandler(MouseRightButtonDownEvent, value);
+    }
+
+    /// <summary>Occurs when the right mouse button is released over this element.</summary>
+    public event MouseButtonEventHandler MouseRightButtonUp
+    {
+        add => AddHandler(MouseRightButtonUpEvent, value);
+        remove => RemoveHandler(MouseRightButtonUpEvent, value);
+    }
+
+    /// <summary>Occurs before the right mouse button is pressed over this element.</summary>
+    public event MouseButtonEventHandler PreviewMouseRightButtonDown
+    {
+        add => AddHandler(PreviewMouseRightButtonDownEvent, value);
+        remove => RemoveHandler(PreviewMouseRightButtonDownEvent, value);
+    }
+
+    /// <summary>Occurs before the right mouse button is released over this element.</summary>
+    public event MouseButtonEventHandler PreviewMouseRightButtonUp
+    {
+        add => AddHandler(PreviewMouseRightButtonUpEvent, value);
+        remove => RemoveHandler(PreviewMouseRightButtonUpEvent, value);
+    }
+
     /// <summary>Occurs when the pointer enters this element.</summary>
     public event MouseEventHandler MouseEnter
     {
@@ -145,28 +201,37 @@ public partial class UIElement
         remove => RemoveHandler(Input.Mouse.QueryCursorEvent, value);
     }
 
-    /// <summary>Raises the left button press or release events for a pointer transition on this element.</summary>
+    /// <summary>Raises the button press or release events for a pointer transition on this element.</summary>
+    /// <param name="button">The button that changed.</param>
     /// <param name="position">The element-local pointer position.</param>
     /// <param name="pressed">Whether the button is now down.</param>
-    internal void RaiseLeftButtonTransition(Point position, bool pressed)
+    internal void RaiseButtonTransition(MouseButton button, Point position, bool pressed)
     {
         var mouse = Input.Mouse.PrimaryDevice;
         mouse.RecordPointer(this, position);
-        var state = pressed ? MouseButtonState.Pressed : MouseButtonState.Released;
-        mouse.SetButtonState(MouseButton.Left, state);
+        mouse.SetButtonState(button, pressed ? MouseButtonState.Pressed : MouseButtonState.Released);
         var timestamp = Environment.TickCount;
-        var previewRoute = pressed ? Input.Mouse.PreviewMouseDownEvent : Input.Mouse.PreviewMouseUpEvent;
-        var previewLeftRoute = pressed ? PreviewMouseLeftButtonDownEvent : PreviewMouseLeftButtonUpEvent;
-        var bubbleRoute = pressed ? Input.Mouse.MouseDownEvent : Input.Mouse.MouseUpEvent;
-        var bubbleLeftRoute = pressed ? MouseLeftButtonDownEvent : MouseLeftButtonUpEvent;
-
-        var preview = CreateButtonArgs(mouse, timestamp, previewRoute, false);
+        var preview = CreateButtonArgs(mouse, timestamp, button, pressed ? Input.Mouse.PreviewMouseDownEvent : Input.Mouse.PreviewMouseUpEvent, false);
         RaiseEvent(preview);
-        var previewLeft = CreateButtonArgs(mouse, timestamp, previewLeftRoute, preview.Handled);
-        RaiseEvent(previewLeft);
-        var bubble = CreateButtonArgs(mouse, timestamp, bubbleRoute, previewLeft.Handled);
+        var handled = preview.Handled;
+        var previewButton = PreviewButtonEvent(button, pressed);
+        if (previewButton is not null)
+        {
+            var previewButtonArgs = CreateButtonArgs(mouse, timestamp, button, previewButton, handled);
+            RaiseEvent(previewButtonArgs);
+            handled = previewButtonArgs.Handled;
+        }
+
+        var bubble = CreateButtonArgs(mouse, timestamp, button, pressed ? Input.Mouse.MouseDownEvent : Input.Mouse.MouseUpEvent, handled);
         RaiseEvent(bubble);
-        RaiseEvent(CreateButtonArgs(mouse, timestamp, bubbleLeftRoute, bubble.Handled));
+        handled = bubble.Handled;
+        var bubbleButton = BubbleButtonEvent(button, pressed);
+        if (bubbleButton is null)
+        {
+            return;
+        }
+
+        RaiseEvent(CreateButtonArgs(mouse, timestamp, button, bubbleButton, handled));
     }
 
     /// <summary>Raises the mouse move events for a pointer motion over this element.</summary>
@@ -185,21 +250,293 @@ public partial class UIElement
         _ = query.Handled && query.Cursor is not null && mouse.SetCursor(query.Cursor);
     }
 
+    /// <summary>Handles a mouse button press over this element, before the bubbling route.</summary>
+    /// <param name="e">The mouse button event.</param>
+    protected virtual void OnPreviewMouseDown(MouseButtonEventArgs e)
+    {
+    }
+
+    /// <summary>Handles a mouse button release over this element, before the bubbling route.</summary>
+    /// <param name="e">The mouse button event.</param>
+    protected virtual void OnPreviewMouseUp(MouseButtonEventArgs e)
+    {
+    }
+
+    /// <summary>Handles a left mouse button press over this element, before the bubbling route.</summary>
+    /// <param name="e">The mouse button event.</param>
+    protected virtual void OnPreviewMouseLeftButtonDown(MouseButtonEventArgs e)
+    {
+    }
+
+    /// <summary>Handles a left mouse button release over this element, before the bubbling route.</summary>
+    /// <param name="e">The mouse button event.</param>
+    protected virtual void OnPreviewMouseLeftButtonUp(MouseButtonEventArgs e)
+    {
+    }
+
+    /// <summary>Handles a right mouse button press over this element, before the bubbling route.</summary>
+    /// <param name="e">The mouse button event.</param>
+    protected virtual void OnPreviewMouseRightButtonDown(MouseButtonEventArgs e)
+    {
+    }
+
+    /// <summary>Handles a right mouse button release over this element, before the bubbling route.</summary>
+    /// <param name="e">The mouse button event.</param>
+    protected virtual void OnPreviewMouseRightButtonUp(MouseButtonEventArgs e)
+    {
+    }
+
+    /// <summary>Handles a mouse button press over this element.</summary>
+    /// <param name="e">The mouse button event.</param>
+    protected virtual void OnMouseDown(MouseButtonEventArgs e)
+    {
+    }
+
+    /// <summary>Handles a mouse button release over this element.</summary>
+    /// <param name="e">The mouse button event.</param>
+    protected virtual void OnMouseUp(MouseButtonEventArgs e)
+    {
+    }
+
+    /// <summary>Handles a left mouse button press over this element.</summary>
+    /// <param name="e">The mouse button event.</param>
+    protected virtual void OnMouseLeftButtonDown(MouseButtonEventArgs e)
+    {
+    }
+
+    /// <summary>Handles a left mouse button release over this element.</summary>
+    /// <param name="e">The mouse button event.</param>
+    protected virtual void OnMouseLeftButtonUp(MouseButtonEventArgs e)
+    {
+    }
+
+    /// <summary>Handles a right mouse button press over this element.</summary>
+    /// <param name="e">The mouse button event.</param>
+    protected virtual void OnMouseRightButtonDown(MouseButtonEventArgs e)
+    {
+    }
+
+    /// <summary>Handles a right mouse button release over this element.</summary>
+    /// <param name="e">The mouse button event.</param>
+    protected virtual void OnMouseRightButtonUp(MouseButtonEventArgs e)
+    {
+    }
+
+    /// <summary>Handles tunneling mouse movement before the element's bubbling move.</summary>
+    /// <param name="e">The mouse event.</param>
+    protected virtual void OnPreviewMouseMove(MouseEventArgs e)
+    {
+    }
+
+    /// <summary>Handles mouse movement over this element.</summary>
+    /// <param name="e">The mouse event.</param>
+    protected virtual void OnMouseMove(MouseEventArgs e)
+    {
+    }
+
+    /// <summary>Handles the pointer entering this element.</summary>
+    /// <param name="e">The mouse event.</param>
+    protected virtual void OnMouseEnter(MouseEventArgs e)
+    {
+    }
+
+    /// <summary>Handles the pointer leaving this element.</summary>
+    /// <param name="e">The mouse event.</param>
+    protected virtual void OnMouseLeave(MouseEventArgs e)
+    {
+    }
+
+    /// <summary>Handles this element gaining mouse capture.</summary>
+    /// <param name="e">The mouse event.</param>
+    protected virtual void OnGotMouseCapture(MouseEventArgs e)
+    {
+    }
+
+    /// <summary>Handles this element losing mouse capture.</summary>
+    /// <param name="e">The mouse event.</param>
+    protected virtual void OnLostMouseCapture(MouseEventArgs e)
+    {
+    }
+
+    /// <summary>Handles a request for the cursor over this element.</summary>
+    /// <param name="e">The cursor query.</param>
+    protected virtual void OnQueryCursor(QueryCursorEventArgs e)
+    {
+    }
+
     /// <summary>Creates the event data for one button route stage.</summary>
     /// <param name="mouse">The mouse that produced the transition.</param>
     /// <param name="timestamp">The input timestamp.</param>
+    /// <param name="button">The button that changed.</param>
     /// <param name="routedEvent">The routed event for this stage.</param>
     /// <param name="handled">Whether an earlier stage handled the transition.</param>
     /// <returns>The event data for the stage.</returns>
-    private static MouseButtonEventArgs CreateButtonArgs(MouseDevice mouse, int timestamp, RoutedEvent routedEvent, bool handled)
+    private static MouseButtonEventArgs CreateButtonArgs(MouseDevice mouse, int timestamp, MouseButton button, RoutedEvent routedEvent, bool handled)
     {
-        var args = new MouseButtonEventArgs(mouse, timestamp, MouseButton.Left)
+        var args = new MouseButtonEventArgs(mouse, timestamp, button)
         {
             RoutedEvent = routedEvent,
             Handled = handled,
         };
         args.ClickCount = 1;
         return args;
+    }
+
+    /// <summary>Gets the tunneling event for a button, or null when the button has no button-specific event.</summary>
+    /// <param name="button">The button.</param>
+    /// <param name="pressed">Whether the button is now down.</param>
+    /// <returns>The tunneling button event, or null.</returns>
+    private static RoutedEvent PreviewButtonEvent(MouseButton button, bool pressed) => button switch
+    {
+        MouseButton.Left => pressed ? PreviewMouseLeftButtonDownEvent : PreviewMouseLeftButtonUpEvent,
+        MouseButton.Right => pressed ? PreviewMouseRightButtonDownEvent : PreviewMouseRightButtonUpEvent,
+        _ => null,
+    };
+
+    /// <summary>Gets the bubbling event for a button, or null when the button has no button-specific event.</summary>
+    /// <param name="button">The button.</param>
+    /// <param name="pressed">Whether the button is now down.</param>
+    /// <returns>The bubbling button event, or null.</returns>
+    private static RoutedEvent BubbleButtonEvent(MouseButton button, bool pressed) => button switch
+    {
+        MouseButton.Left => pressed ? MouseLeftButtonDownEvent : MouseLeftButtonUpEvent,
+        MouseButton.Right => pressed ? MouseRightButtonDownEvent : MouseRightButtonUpEvent,
+        _ => null,
+    };
+
+    /// <summary>Invokes the pointer hook matching a mouse or cursor routed event.</summary>
+    /// <param name="e">The routed event.</param>
+    /// <returns>Whether the event is a pointer event.</returns>
+    private bool InvokePointerInputHook(RoutedEventArgs e) => e switch
+    {
+        MouseButtonEventArgs button => InvokeButtonHook(button),
+        QueryCursorEventArgs cursor when ReferenceEquals(e.RoutedEvent, Input.Mouse.QueryCursorEvent) => InvokeQueryCursorHook(cursor),
+        MouseEventArgs mouse => InvokeMouseHook(mouse),
+        _ => false,
+    };
+
+    /// <summary>Invokes the cursor query hook.</summary>
+    /// <param name="e">The cursor query.</param>
+    /// <returns>Whether the event was dispatched.</returns>
+    private bool InvokeQueryCursorHook(QueryCursorEventArgs e)
+    {
+        OnQueryCursor(e);
+        return true;
+    }
+
+    /// <summary>Invokes the mouse button hook matching the routed-event identity.</summary>
+    /// <param name="e">The mouse button event.</param>
+    /// <returns>Whether the event was dispatched.</returns>
+    private bool InvokeButtonHook(MouseButtonEventArgs e)
+    {
+        var routed = e.RoutedEvent;
+        if (ReferenceEquals(routed, Input.Mouse.PreviewMouseDownEvent))
+        {
+            OnPreviewMouseDown(e);
+        }
+        else if (ReferenceEquals(routed, Input.Mouse.PreviewMouseUpEvent))
+        {
+            OnPreviewMouseUp(e);
+        }
+        else if (ReferenceEquals(routed, PreviewMouseLeftButtonDownEvent) || ReferenceEquals(routed, PreviewMouseLeftButtonUpEvent)
+            || ReferenceEquals(routed, PreviewMouseRightButtonDownEvent) || ReferenceEquals(routed, PreviewMouseRightButtonUpEvent))
+        {
+            InvokePreviewButtonHook(e);
+        }
+        else if (ReferenceEquals(routed, Input.Mouse.MouseDownEvent))
+        {
+            OnMouseDown(e);
+        }
+        else if (ReferenceEquals(routed, Input.Mouse.MouseUpEvent))
+        {
+            OnMouseUp(e);
+        }
+        else
+        {
+            InvokeBubbleButtonHook(e);
+        }
+
+        return true;
+    }
+
+    /// <summary>Invokes the tunneling button-specific hook matching the routed-event identity.</summary>
+    /// <param name="e">The mouse button event.</param>
+    private void InvokePreviewButtonHook(MouseButtonEventArgs e)
+    {
+        var routed = e.RoutedEvent;
+        if (ReferenceEquals(routed, PreviewMouseLeftButtonDownEvent))
+        {
+            OnPreviewMouseLeftButtonDown(e);
+        }
+        else if (ReferenceEquals(routed, PreviewMouseLeftButtonUpEvent))
+        {
+            OnPreviewMouseLeftButtonUp(e);
+        }
+        else if (ReferenceEquals(routed, PreviewMouseRightButtonDownEvent))
+        {
+            OnPreviewMouseRightButtonDown(e);
+        }
+        else
+        {
+            OnPreviewMouseRightButtonUp(e);
+        }
+    }
+
+    /// <summary>Invokes the bubbling button-specific hook matching the routed-event identity.</summary>
+    /// <param name="e">The mouse button event.</param>
+    private void InvokeBubbleButtonHook(MouseButtonEventArgs e)
+    {
+        var routed = e.RoutedEvent;
+        if (ReferenceEquals(routed, MouseLeftButtonDownEvent))
+        {
+            OnMouseLeftButtonDown(e);
+        }
+        else if (ReferenceEquals(routed, MouseLeftButtonUpEvent))
+        {
+            OnMouseLeftButtonUp(e);
+        }
+        else if (ReferenceEquals(routed, MouseRightButtonDownEvent))
+        {
+            OnMouseRightButtonDown(e);
+        }
+        else if (ReferenceEquals(routed, MouseRightButtonUpEvent))
+        {
+            OnMouseRightButtonUp(e);
+        }
+    }
+
+    /// <summary>Invokes the pointer movement, hover and capture hook matching the routed-event identity.</summary>
+    /// <param name="e">The mouse event.</param>
+    /// <returns>Whether the event was dispatched.</returns>
+    private bool InvokeMouseHook(MouseEventArgs e)
+    {
+        var routed = e.RoutedEvent;
+        if (ReferenceEquals(routed, Input.Mouse.PreviewMouseMoveEvent))
+        {
+            OnPreviewMouseMove(e);
+        }
+        else if (ReferenceEquals(routed, Input.Mouse.MouseMoveEvent))
+        {
+            OnMouseMove(e);
+        }
+        else if (ReferenceEquals(routed, Input.Mouse.MouseEnterEvent))
+        {
+            OnMouseEnter(e);
+        }
+        else if (ReferenceEquals(routed, Input.Mouse.MouseLeaveEvent))
+        {
+            OnMouseLeave(e);
+        }
+        else if (ReferenceEquals(routed, Input.Mouse.GotMouseCaptureEvent))
+        {
+            OnGotMouseCapture(e);
+        }
+        else if (ReferenceEquals(routed, Input.Mouse.LostMouseCaptureEvent))
+        {
+            OnLostMouseCapture(e);
+        }
+
+        return true;
     }
 }
 

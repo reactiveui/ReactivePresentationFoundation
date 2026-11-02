@@ -89,13 +89,13 @@ public static class Mouse
     /// <summary>Captures the mouse to an element.</summary>
     /// <param name="element">The element to capture the mouse to, or null to release the capture.</param>
     /// <returns>Whether the capture was applied.</returns>
-    public static bool Capture(IInputElement element) => PrimaryDevice.Capture(element);
+    public static bool Capture(IInputElement? element) => PrimaryDevice.Capture(element);
 
     /// <summary>Captures the mouse to an element in the given mode.</summary>
     /// <param name="element">The element to capture the mouse to, or null to release the capture.</param>
     /// <param name="captureMode">The capture mode.</param>
     /// <returns>Whether the capture was applied.</returns>
-    public static bool Capture(IInputElement element, CaptureMode captureMode) => PrimaryDevice.Capture(element, captureMode);
+    public static bool Capture(IInputElement? element, CaptureMode captureMode) => PrimaryDevice.Capture(element, captureMode);
 
     /// <summary>Gets the pointer position relative to an element.</summary>
     /// <param name="relativeTo">The element to measure against.</param>

@@ -23,7 +23,11 @@ public partial class UIElement
 #nullable restore annotations
 
     /// <summary>Publishes the keyboard manager's selected focus state.</summary>
-    internal void UpdateKeyboardFocused() => SetDerivedReadOnlyBoolean(IsKeyboardFocusedPropertyKey, static owner => ReferenceEquals(Input.Keyboard.FocusedElement, owner));
+    internal void UpdateKeyboardFocused()
+    {
+        SetDerivedReadOnlyBoolean(IsKeyboardFocusedPropertyKey, static owner => ReferenceEquals(Input.Keyboard.FocusedElement, owner));
+        UpdateKeyboardFocusWithin();
+    }
 
     /// <summary>Called before keyboard focus change event handlers.</summary>
     /// <param name="e">The committed dependency-property change.</param>

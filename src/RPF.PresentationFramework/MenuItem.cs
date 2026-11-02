@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for full license information.
 using System.Diagnostics.CodeAnalysis;
 using System.Runtime.ExceptionServices;
+using System.Windows.Input;
 using RPF.Presentation;
 
 namespace System.Windows.Controls;
@@ -378,7 +379,7 @@ public partial class MenuItem : HeaderedItemsControl
     }
 
     /// <inheritdoc/>
-    protected override void OnLostKeyboardFocus(RoutedEventArgs e)
+    protected override void OnLostKeyboardFocus(KeyboardFocusChangedEventArgs e)
     {
         base.OnLostKeyboardFocus(e);
         if (!ReferenceEquals(e.Source, this) || IsSubmenuOpen)
@@ -390,7 +391,7 @@ public partial class MenuItem : HeaderedItemsControl
     }
 
     /// <inheritdoc/>
-    protected override void OnGotKeyboardFocus(RoutedEventArgs e)
+    protected override void OnGotKeyboardFocus(KeyboardFocusChangedEventArgs e)
     {
         base.OnGotKeyboardFocus(e);
         if (!ReferenceEquals(e.Source, this))

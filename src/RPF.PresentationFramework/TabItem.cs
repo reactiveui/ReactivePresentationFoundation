@@ -1,6 +1,8 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Windows.Input;
+
 namespace System.Windows.Controls;
 
 /// <summary>Displays a selectable tab header whose content is presented by its tab control.</summary>
@@ -236,7 +238,7 @@ public partial class TabItem : HeaderedContentControl
 
     /// <summary>Selects the header when it receives keyboard focus.</summary>
     /// <param name="e">The focus event.</param>
-    protected override void OnGotKeyboardFocus(RoutedEventArgs e)
+    protected override void OnGotKeyboardFocus(KeyboardFocusChangedEventArgs e)
     {
         base.OnGotKeyboardFocus(e);
         if (!IsKeyboardFocused || !IsEnabled || Owner?.IsEnabled != true)

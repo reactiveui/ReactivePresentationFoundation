@@ -137,11 +137,11 @@ namespace System.Windows.Controls
 
         /// <summary>Updates browser focus when keyboard focus enters the control.</summary>
         /// <param name="e">The routed focus event data.</param>
-        protected override void OnGotKeyboardFocus(RoutedEventArgs e) { base.OnGotKeyboardFocus(e); _frontend.SetFocus(true); }
+        protected override void OnGotKeyboardFocus(Input.KeyboardFocusChangedEventArgs e) { base.OnGotKeyboardFocus(e); _frontend.SetFocus(true); }
 
         /// <summary>Updates browser focus when keyboard focus leaves the control.</summary>
         /// <param name="e">The routed focus event data.</param>
-        protected override void OnLostKeyboardFocus(RoutedEventArgs e) { base.OnLostKeyboardFocus(e); _frontend.SetFocus(false); }
+        protected override void OnLostKeyboardFocus(Input.KeyboardFocusChangedEventArgs e) { base.OnLostKeyboardFocus(e); _frontend.SetFocus(false); }
 
         /// <summary>Forwards the mouse wheel to the browser document.</summary>
         /// <param name="e">The mouse wheel event data.</param>

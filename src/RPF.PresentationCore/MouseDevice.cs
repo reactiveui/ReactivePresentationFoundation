@@ -93,6 +93,7 @@ public abstract class MouseDevice : InputDevice
             return true;
         }
 
+        ApplyCaptureState(previous, _captured);
         RaiseCaptureEvent(previous, Mouse.LostMouseCaptureEvent);
         RaiseCaptureEvent(_captured, Mouse.GotMouseCaptureEvent);
         return true;
@@ -179,6 +180,53 @@ public abstract class MouseDevice : InputDevice
     /// <returns>The button state.</returns>
     protected MouseButtonState GetButtonState(MouseButton mouseButton) => _buttons[ButtonIndex(mouseButton)];
 
+    /// <summary>Publishes the capture state of the elements that lost and gained the mouse.</summary>
+    /// <param name="previous">The element that had the capture, or null.</param>
+    /// <param name="current">The element that now has the capture, or null.</param>
+    private static void ApplyCaptureState(IInputElement previous, IInputElement current)
+    {
+        var previousChain = CaptureChain(previous);
+        var currentChain = CaptureChain(current);
+        SetCaptured(previous, false);
+        SetCaptured(current, true);
+        for (var index = 0; index < previousChain.Count; index++)
+        {
+            if (!currentChain.Contains(previousChain[index]))
+            {
+                previousChain[index].SetMouseCaptureWithin(false);
+            }
+        }
+
+        for (var index = 0; index < currentChain.Count; index++)
+        {
+            if (!previousChain.Contains(currentChain[index]))
+            {
+                currentChain[index].SetMouseCaptureWithin(true);
+            }
+        }
+    }
+
+    /// <summary>Lists the visual chain of a captured element, or an empty chain for a nonvisual element.</summary>
+    /// <param name="element">The element, or null.</param>
+    /// <returns>The chain of visual elements, deepest first.</returns>
+    private static List<UIElement> CaptureChain(IInputElement element) =>
+        element is UIElement visual ? MouseGeometry.VisualChain(visual) : new List<UIElement>();
+
+    /// <summary>Publishes the capture state of an element that supports it.</summary>
+    /// <param name="element">The element, or null.</param>
+    /// <param name="captured">Whether the element has captured the mouse.</param>
+    private static void SetCaptured(IInputElement element, bool captured)
+    {
+        if (element is UIElement visual)
+        {
+            visual.SetMouseCaptured(captured);
+        }
+        else if (element is ContentElement content)
+        {
+            content.SetMouseCaptured(captured);
+        }
+    }
+
     /// <summary>Maps a mouse button to its slot in the button state storage.</summary>
     /// <param name="mouseButton">The button.</param>
     /// <returns>The slot index.</returns>
@@ -191,12 +239,15 @@ public abstract class MouseDevice : InputDevice
     /// <param name="current">The element now under the pointer.</param>
     private void RaiseHoverChange(UIElement previous, UIElement current)
     {
+        previous?.SetMouseDirectlyOver(false);
+        current.SetMouseDirectlyOver(true);
         var previousChain = MouseGeometry.VisualChain(previous);
         var currentChain = MouseGeometry.VisualChain(current);
         for (var index = 0; index < previousChain.Count; index++)
         {
             if (!currentChain.Contains(previousChain[index]))
             {
+                previousChain[index].SetMouseOver(false);
                 RaiseHoverEvent(previousChain[index], Mouse.MouseLeaveEvent);
             }
         }
@@ -205,6 +256,7 @@ public abstract class MouseDevice : InputDevice
         {
             if (!previousChain.Contains(currentChain[index]))
             {
+                currentChain[index].SetMouseOver(true);
                 RaiseHoverEvent(currentChain[index], Mouse.MouseEnterEvent);
             }
         }

@@ -18,4 +18,13 @@ public class KeyEventArgs(Key key, ModifierKeys modifiers = ModifierKeys.None, b
 
     /// <summary>Gets whether this is a repeated press.</summary>
     public bool IsRepeat { get; } = isRepeat;
+
+    /// <summary>Invokes a <see cref="KeyEventHandler"/> with this event data.</summary>
+    /// <param name="genericHandler">The handler to invoke, which must be a <see cref="KeyEventHandler"/>.</param>
+    /// <param name="genericTarget">The target of the event.</param>
+    protected override void InvokeEventHandler(Delegate genericHandler, object genericTarget)
+    {
+        var handler = (KeyEventHandler)genericHandler;
+        handler(genericTarget, this);
+    }
 }
