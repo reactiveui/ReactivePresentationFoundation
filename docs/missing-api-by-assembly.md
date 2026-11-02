@@ -3,7 +3,7 @@
 | Assembly | Missing types | Missing members |
 |---|---:|---:|
 | PresentationFramework | 269 | 4736 |
-| PresentationCore | 130 | 2744 |
+| PresentationCore | 130 | 2740 |
 | WindowsBase | 6 | 71 |
 | System.Xaml | 0 | 4 |
 
@@ -384,7 +384,7 @@ Missing types: 136. Missing members (including on missing types): 2820.
 ### System.Windows.Input
 - `System.Windows.Input.AccessKeyManager` (class) - 7 members
 - `System.Windows.Input.ApplicationCommands` (class) - 23 members
-- `System.Windows.Input.CanExecuteChangedEventManager` (class) - 5 members
+- `System.Windows.Input.CanExecuteChangedEventManager` (class) - 1 members
 - `System.Windows.Input.ComponentCommands` (class) - 27 members
 - `System.Windows.Input.CursorConverter` (class) - 7 members
 - `System.Windows.Input.KeyGestureConverter` (class) - 5 members
