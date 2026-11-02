@@ -3,7 +3,7 @@
 | Assembly | Missing types | Missing members |
 |---|---:|---:|
 | PresentationFramework | 269 | 4736 |
-| PresentationCore | 129 | 2739 |
+| PresentationCore | 125 | 2649 |
 | WindowsBase | 6 | 71 |
 | System.Xaml | 0 | 4 |
 
@@ -383,8 +383,6 @@ Missing types: 136. Missing members (including on missing types): 2820.
 
 ### System.Windows.Input
 - `System.Windows.Input.AccessKeyManager` (class) - 7 members
-- `System.Windows.Input.ApplicationCommands` (class) - 23 members
-- `System.Windows.Input.ComponentCommands` (class) - 27 members
 - `System.Windows.Input.CursorConverter` (class) - 7 members
 - `System.Windows.Input.KeyGestureConverter` (class) - 5 members
 - `System.Windows.Input.KeyGestureValueSerializer` (class) - 5 members
@@ -396,10 +394,8 @@ Missing types: 136. Missing members (including on missing types): 2820.
 - `System.Windows.Input.ManipulationInertiaStartingEventArgs` (class) - 10 members
 - `System.Windows.Input.ManipulationStartedEventArgs` (class) - 6 members
 - `System.Windows.Input.ManipulationStartingEventArgs` (class) - 8 members
-- `System.Windows.Input.MediaCommands` (class) - 24 members
 - `System.Windows.Input.MouseGestureConverter` (class) - 5 members
 - `System.Windows.Input.MouseGestureValueSerializer` (class) - 5 members
-- `System.Windows.Input.NavigationCommands` (class) - 16 members
 - `System.Windows.Input.Stylus` (class) - 84 members
 
 ### System.Windows.Input.StylusPlugIns
