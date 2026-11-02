@@ -3,7 +3,7 @@
 | Assembly | Missing types | Missing members |
 |---|---:|---:|
 | PresentationFramework | 233 | 4122 |
-| PresentationCore | 79 | 2298 |
+| PresentationCore | 76 | 2259 |
 | WindowsBase | 6 | 71 |
 | System.Xaml | 0 | 4 |
 
@@ -347,16 +347,13 @@ Missing types: 136. Missing members (including on missing types): 2820.
 - `System.Windows.Interop.InteropBitmap` (class) - 7 members
 
 ### System.Windows.Media
-- `System.Windows.Media.ColorContext` (class) - 6 members
 - `System.Windows.Media.FontEmbeddingManager` (class) - 4 members
-- `System.Windows.Media.FontFamilyMapCollection` (class) - 12 members
 - `System.Windows.Media.Fonts` (class) - 8 members
 - `System.Windows.Media.GlyphRun` (class) - 26 members
 - `System.Windows.Media.GlyphRunDrawing` (class) - 9 members
 - `System.Windows.Media.GlyphTypeface` (class) - 47 members
 
 ### System.Windows.Media.Effects
-- `System.Windows.Media.Effects.ShaderEffect` (class) - 21 members
 
 ### System.Windows.Media.Imaging
 - `System.Windows.Media.Imaging.BitmapCodecInfo` (class) - 13 members
