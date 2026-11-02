@@ -2,7 +2,7 @@
 
 | Assembly | Missing types | Missing members |
 |---|---:|---:|
-| PresentationFramework | 267 | 4524 |
+| PresentationFramework | 266 | 4470 |
 | PresentationCore | 113 | 2544 |
 | WindowsBase | 6 | 71 |
 | System.Xaml | 0 | 4 |
@@ -235,7 +235,6 @@ Missing types: 269. Missing members (including on missing types): 4736.
 - `System.Windows.Documents.BlockUIContainer` (class) - 3 members
 - `System.Windows.Documents.DocumentReference` (class) - 5 members
 - `System.Windows.Documents.DocumentReferenceCollection` (class) - 6 members
-- `System.Windows.Documents.EditingCommands` (class) - 54 members
 - `System.Windows.Documents.Figure` (class) - 19 members
 - `System.Windows.Documents.FixedDocument` (class) - 7 members
 - `System.Windows.Documents.FixedDocumentSequence` (class) - 7 members
