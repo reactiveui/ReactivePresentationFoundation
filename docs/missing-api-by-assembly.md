@@ -3,7 +3,7 @@
 | Assembly | Missing types | Missing members |
 |---|---:|---:|
 | PresentationFramework | 269 | 4736 |
-| PresentationCore | 118 | 2596 |
+| PresentationCore | 113 | 2544 |
 | WindowsBase | 6 | 71 |
 | System.Xaml | 0 | 4 |
 
@@ -351,7 +351,6 @@ Missing types: 136. Missing members (including on missing types): 2820.
 
 ### System.Windows.Automation.Peers
 - `System.Windows.Automation.Peers.ContentElementAutomationPeer` (class) - 33 members
-- `System.Windows.Automation.Peers.GenericRootAutomationPeer` (class) - 5 members
 - `System.Windows.Automation.Peers.UIElement3DAutomationPeer` (class) - 33 members
 
 ### System.Windows.Diagnostics
@@ -382,7 +381,6 @@ Missing types: 136. Missing members (including on missing types): 2820.
 - `System.Windows.Ink.StylusShape` (class) - 3 members
 
 ### System.Windows.Input
-- `System.Windows.Input.AccessKeyManager` (class) - 7 members
 - `System.Windows.Input.CursorConverter` (class) - 7 members
 - `System.Windows.Input.KeyGestureConverter` (class) - 5 members
 - `System.Windows.Input.KeyGestureValueSerializer` (class) - 5 members
@@ -427,12 +425,9 @@ Missing types: 136. Missing members (including on missing types): 2820.
 - `System.Windows.Media.Effects.BitmapEffectCollection+Enumerator` (struct) - 6 members
 - `System.Windows.Media.Effects.BitmapEffectGroup` (class) - 8 members
 - `System.Windows.Media.Effects.BlurBitmapEffect` (class) - 10 members
-- `System.Windows.Media.Effects.BlurEffect` (class) - 10 members
 - `System.Windows.Media.Effects.DropShadowBitmapEffect` (class) - 18 members
-- `System.Windows.Media.Effects.DropShadowEffect` (class) - 16 members
 - `System.Windows.Media.Effects.EmbossBitmapEffect` (class) - 10 members
 - `System.Windows.Media.Effects.OuterGlowBitmapEffect` (class) - 14 members
-- `System.Windows.Media.Effects.PixelShader` (class) - 14 members
 - `System.Windows.Media.Effects.ShaderEffect` (class) - 21 members
 
 ### System.Windows.Media.Imaging
