@@ -3,12 +3,11 @@
 // See the LICENSE file in the project root for full license information.
 using System.Windows.Documents;
 using System.Windows.Markup;
-using TUnit.Core.Executors;
 
 namespace RPF.Presentation.Tests;
 
 /// <summary>Checks parsed editor content and document ownership against native WPF.</summary>
-[STAThreadExecutor]
+[TUnit.Core.Executors.TestExecutor<DispatcherTestExecutor>]
 public sealed class RichTextBoxXamlContentParityTests
 {
     /// <summary>The XAML presentation namespace.</summary>

@@ -129,7 +129,7 @@ public class StylusPointCollection : Collection<StylusPoint>
     /// <summary>Inserts a point after validating its description.</summary>
     /// <param name="index">The insertion index.</param>
     /// <param name="item">The point to insert.</param>
-    protected override void InsertItem(int index, StylusPoint item)
+    protected sealed override void InsertItem(int index, StylusPoint item)
     {
         ValidatePoint(item);
         base.InsertItem(index, item);
@@ -139,7 +139,7 @@ public class StylusPointCollection : Collection<StylusPoint>
     /// <summary>Replaces a point after validating its description.</summary>
     /// <param name="index">The index to replace.</param>
     /// <param name="item">The replacement point.</param>
-    protected override void SetItem(int index, StylusPoint item)
+    protected sealed override void SetItem(int index, StylusPoint item)
     {
         ValidatePoint(item);
         base.SetItem(index, item);
@@ -148,14 +148,14 @@ public class StylusPointCollection : Collection<StylusPoint>
 
     /// <summary>Removes a point and raises the change notification.</summary>
     /// <param name="index">The index to remove.</param>
-    protected override void RemoveItem(int index)
+    protected sealed override void RemoveItem(int index)
     {
         base.RemoveItem(index);
         OnChanged(EventArgs.Empty);
     }
 
     /// <summary>Removes every point and raises the change notification.</summary>
-    protected override void ClearItems()
+    protected sealed override void ClearItems()
     {
         base.ClearItems();
         OnChanged(EventArgs.Empty);

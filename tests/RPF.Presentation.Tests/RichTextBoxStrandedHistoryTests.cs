@@ -3,12 +3,11 @@
 // See the LICENSE file in the project root for full license information.
 using System.Windows.Controls;
 using System.Windows.Documents;
-using TUnit.Core.Executors;
 
 namespace RPF.Presentation.Tests;
 
 /// <summary>Verifies native history preservation for documents stranded by detachment reentry.</summary>
-[STAThreadExecutor]
+[TUnit.Core.Executors.TestExecutor<DispatcherTestExecutor>]
 public sealed class RichTextBoxStrandedHistoryTests
 {
     /// <summary>A stranded change reports Clear while preserving populated active undo or redo history.</summary>

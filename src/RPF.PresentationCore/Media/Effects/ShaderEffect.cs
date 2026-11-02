@@ -9,15 +9,15 @@ namespace System.Windows.Media.Effects;
 [System.Diagnostics.CodeAnalysis.SuppressMessage("Style", "SST1496", Justification = "WPF exposes an abstract shader effect base whose contract is supplied by the framework.")]
 public abstract class ShaderEffect : Effect
 {
-    /// <summary>The register index that a derivative register holds when none is used.</summary>
-    private const int NoRegisterIndex = -1;
-
     /// <summary>Identifies the PixelShader dependency property.</summary>
-    private static readonly DependencyProperty PixelShaderProperty = DependencyProperty.Register(
+    protected static readonly DependencyProperty PixelShaderProperty = DependencyProperty.Register(
         nameof(PixelShader),
         typeof(PixelShader),
         typeof(ShaderEffect),
         new(null));
+
+    /// <summary>The register index that a derivative register holds when none is used.</summary>
+    private const int NoRegisterIndex = -1;
 
     /// <summary>Stores the derivative texture coordinate register index.</summary>
     private int _ddxUvDdyUvRegisterIndex = NoRegisterIndex;

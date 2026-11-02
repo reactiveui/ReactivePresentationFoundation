@@ -7,14 +7,16 @@ namespace System.Windows.Media;
 
 #nullable disable annotations
 
-/// <summary>Describes the color profile that colors are expressed in. A profile read from a URI is loaded when the context is created.</summary>
+/// <summary>Describes the color profile that colors are expressed in. The standard profile is the system sRGB profile where available, and a generated sRGB profile elsewhere.</summary>
 public class ColorContext
 {
-    /// <summary>The standard color profile, which a context created from a pixel format uses.</summary>
-    private static readonly string StandardProfilePath = Path.GetFullPath(
-        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.System), "spool", "drivers", "color", "sRGB Color Space Profile.icm"));
+    /// <summary>The location of the standard profile on a platform that has no system directory.</summary>
+    private const string FallbackProfileUri = "file:///C:/Windows/System32/spool/drivers/color/sRGB%20Color%20Space%20Profile.icm";
 
-    /// <summary>Stores the profile bytes of a context created from a URI, or null for the standard profile, which is read when it is opened.</summary>
+    /// <summary>The standard color profile, which a context created from a pixel format uses.</summary>
+    private static readonly Uri StandardProfile = CreateStandardProfileUri();
+
+    /// <summary>Stores the profile bytes of a context created from a URI, or null for the standard profile.</summary>
     private readonly byte[] _profile;
 
     /// <summary>Initializes a new instance of the <see cref="ColorContext"/> class from a profile URI, loading the profile.</summary>
@@ -31,7 +33,7 @@ public class ColorContext
     public ColorContext(PixelFormat pixelFormat)
     {
         _ = pixelFormat;
-        ProfileUri = new(StandardProfilePath);
+        ProfileUri = StandardProfile;
     }
 
     /// <summary>Gets the URI of the color profile.</summary>
@@ -48,8 +50,28 @@ public class ColorContext
 
     /// <summary>Opens the color profile for reading.</summary>
     /// <returns>A stream of the profile bytes.</returns>
-    public Stream OpenProfileStream() =>
-        _profile is not null ? new MemoryStream(_profile, writable: false) : File.OpenRead(ProfileUri.LocalPath);
+    public Stream OpenProfileStream()
+    {
+        if (_profile is not null)
+        {
+            return new MemoryStream(_profile, writable: false);
+        }
+
+        var path = ProfileUri.LocalPath;
+        return File.Exists(path)
+            ? File.OpenRead(path)
+            : new MemoryStream(StandardColorProfile.Build(), writable: false);
+    }
+
+    /// <summary>Gets the URI of the standard profile, which is the system profile where a system directory exists.</summary>
+    /// <returns>The URI.</returns>
+    private static Uri CreateStandardProfileUri()
+    {
+        var system = Environment.GetFolderPath(Environment.SpecialFolder.System);
+        return string.IsNullOrEmpty(system)
+            ? new(FallbackProfileUri)
+            : new(Path.Combine(system, "spool", "drivers", "color", "sRGB Color Space Profile.icm"));
+    }
 }
 
 #nullable restore annotations

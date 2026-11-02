@@ -4,12 +4,11 @@
 using System.Reflection;
 using System.Windows.Controls;
 using System.Windows.Documents;
-using TUnit.Core.Executors;
 
 namespace RPF.Presentation.Tests;
 
 /// <summary>Verifies native WPF logical ownership and lookup through editor documents.</summary>
-[STAThreadExecutor]
+[TUnit.Core.Executors.TestExecutor<DispatcherTestExecutor>]
 public sealed class RichTextBoxLogicalDocumentParityTests
 {
     /// <summary>The sample text shared by document probes.</summary>

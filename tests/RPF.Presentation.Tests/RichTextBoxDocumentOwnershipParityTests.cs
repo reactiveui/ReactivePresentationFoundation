@@ -4,12 +4,11 @@
 using System.Windows.Controls;
 using System.Windows.Documents;
 using System.Windows.Navigation;
-using TUnit.Core.Executors;
 
 namespace RPF.Presentation.Tests;
 
 /// <summary>Verifies native WPF document host exclusivity independently of logical parent parity.</summary>
-[STAThreadExecutor]
+[TUnit.Core.Executors.TestExecutor<DispatcherTestExecutor>]
 public sealed class RichTextBoxDocumentOwnershipParityTests
 {
     /// <summary>Defines the first competing editor font size.</summary>

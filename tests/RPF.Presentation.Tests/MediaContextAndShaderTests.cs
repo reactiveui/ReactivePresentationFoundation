@@ -1,6 +1,7 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Buffers.Binary;
 using System.Collections;
 using System.IO;
 using System.Reflection;
@@ -10,6 +11,7 @@ using System.Windows.Media.Effects;
 namespace RPF.Presentation.Tests;
 
 /// <summary>Verifies the color profile context, the read-only font family map collection, and the shader effect's properties, cloning, and freezing.</summary>
+[System.Diagnostics.CodeAnalysis.SuppressMessage("Readability", "SST1471", Justification = "The checks use literal values that document the expected results.")]
 public sealed class MediaContextAndShaderTests
 {
     /// <summary>A padding value the checks set.</summary>
@@ -23,6 +25,15 @@ public sealed class MediaContextAndShaderTests
 
     /// <summary>The default register index of a shader effect.</summary>
     private const int NoRegisterIndex = -1;
+
+    /// <summary>The size of an ICC profile header.</summary>
+    private const int ProfileHeaderSize = 128;
+
+    /// <summary>The offset of the signature in an ICC profile header.</summary>
+    private const int SignatureOffset = 36;
+
+    /// <summary>The signature that an ICC profile header holds.</summary>
+    private const uint IccSignature = 0x61637370;
 
     /// <summary>The profile bytes the checks write to a file.</summary>
     private static readonly byte[] ProfileBytes = [1, 2, 3];
@@ -163,6 +174,22 @@ public sealed class MediaContextAndShaderTests
         effect.Input = Effect.ImplicitInput;
         effect.Input = new ImageBrush();
         await Assert.That(() => effect.Input = new SolidColorBrush(Colors.Red)).Throws<ArgumentException>();
+    }
+
+    /// <summary>The standard profile opens as an ICC profile whose header size matches the bytes read.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task StandardProfileIsAnIccProfile()
+    {
+        var context = new ColorContext(PixelFormats.Bgr32);
+        await using var stream = context.OpenProfileStream();
+        await using var copy = new MemoryStream();
+        await stream.CopyToAsync(copy);
+        var bytes = copy.ToArray();
+
+        await Assert.That(bytes.Length).IsGreaterThan(ProfileHeaderSize);
+        await Assert.That(BinaryPrimitives.ReadUInt32BigEndian(bytes.AsSpan(0))).IsEqualTo((uint)bytes.Length);
+        await Assert.That(BinaryPrimitives.ReadUInt32BigEndian(bytes.AsSpan(SignatureOffset))).IsEqualTo(IccSignature);
     }
 
     /// <summary>A shader effect that a test derives from, which exposes the protected shader members.</summary>
