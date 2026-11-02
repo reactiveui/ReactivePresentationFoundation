@@ -2,7 +2,7 @@
 
 | Assembly | Missing types | Missing members |
 |---|---:|---:|
-| PresentationFramework | 259 | 4401 |
+| PresentationFramework | 254 | 4369 |
 | PresentationCore | 113 | 2544 |
 | WindowsBase | 6 | 71 |
 | System.Xaml | 0 | 4 |
@@ -17,18 +17,11 @@ Missing types: 269. Missing members (including on missing types): 4736.
 ### Microsoft.Win32
 - `Microsoft.Win32.OpenFolderDialog` (class) - 10 members
 
-### System.ComponentModel
-- `System.ComponentModel.DesignerProperties` (class) - 3 members
-
 ### System.Windows
 - `System.Windows.ColorConvertedBitmapExtension` (class) - 3 members
 - `System.Windows.DependencyPropertyHelper` (class) - 2 members
 - `System.Windows.EventTrigger` (class) - 8 members
-- `System.Windows.FrameworkCompatibilityPreferences` (class) - 3 members
-- `System.Windows.HierarchicalDataTemplate` (class) - 10 members
-- `System.Windows.Localization` (class) - 6 members
 - `System.Windows.MessageBox` (class) - 12 members
-- `System.Windows.SystemCommands` (class) - 10 members
 - `System.Windows.TemplateBindingExpression` (class) - 1 members
 - `System.Windows.TemplateBindingExpressionConverter` (class) - 3 members
 - `System.Windows.TemplateBindingExtension` (class) - 6 members
