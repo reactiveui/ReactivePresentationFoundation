@@ -2,7 +2,7 @@
 
 | Assembly | Missing types | Missing members |
 |---|---:|---:|
-| PresentationFramework | 238 | 4177 |
+| PresentationFramework | 236 | 4160 |
 | PresentationCore | 113 | 2544 |
 | WindowsBase | 6 | 71 |
 | System.Xaml | 0 | 4 |
@@ -173,7 +173,7 @@ Missing types: 269. Missing members (including on missing types): 4736.
 - `System.Windows.Controls.InkCanvasStrokesReplacedEventHandler` (delegate) - 4 members
 - `System.Windows.Controls.InkPresenter` (class) - 11 members
 - `System.Windows.Controls.ItemContainerGenerator` (class) - 10 members
-- `System.Windows.Controls.ItemsPanelTemplate` (class) - 3 members
+- `System.Windows.Controls.ItemsPanelTemplate` (class) - 1 members
 - `System.Windows.Controls.ListView` (class) - 9 members
 - `System.Windows.Controls.Page` (class) - 32 members
 - `System.Windows.Controls.PrintDialog` (class) - 15 members
@@ -187,7 +187,7 @@ Missing types: 269. Missing members (including on missing types): 4736.
 - `System.Windows.Controls.ToolBar` (class) - 30 members
 - `System.Windows.Controls.ToolBarTray` (class) - 16 members
 - `System.Windows.Controls.ViewBase` (class) - 6 members
-- `System.Windows.Controls.Viewbox` (class) - 11 members
+- `System.Windows.Controls.Viewbox` (class) - 4 members
 - `System.Windows.Controls.VirtualizingPanel` (class) - 36 members
 - `System.Windows.Controls.VirtualizingStackPanel` (class) - 45 members
 
@@ -251,11 +251,9 @@ Missing types: 269. Missing members (including on missing types): 4736.
 - `System.Windows.Input.CommandConverter` (class) - 5 members
 
 ### System.Windows.Interop
-- `System.Windows.Interop.BrowserInteropHelper` (class) - 4 members
 - `System.Windows.Interop.DynamicScriptObject` (class) - 7 members
 - `System.Windows.Interop.IErrorPage` (interface) - 8 members
 - `System.Windows.Interop.IProgressPage` (interface) - 6 members
-- `System.Windows.Interop.WindowInteropHelper` (class) - 4 members
 
 ### System.Windows.Markup
 - `System.Windows.Markup.EventSetterHandlerConverter` (class) - 5 members
