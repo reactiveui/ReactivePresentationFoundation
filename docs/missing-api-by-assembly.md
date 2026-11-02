@@ -3,7 +3,7 @@
 | Assembly | Missing types | Missing members |
 |---|---:|---:|
 | PresentationFramework | 233 | 4122 |
-| PresentationCore | 73 | 2213 |
+| PresentationCore | 60 | 2087 |
 | WindowsBase | 6 | 71 |
 | System.Xaml | 0 | 4 |
 
@@ -302,7 +302,6 @@ Missing types: 136. Missing members (including on missing types): 2820.
 - `System.IO.Packaging.PackWebResponse` (class) - 9 members
 
 ### System.Windows
-- `System.Windows.StrokeCollectionConverter` (class) - 6 members
 - `System.Windows.UIElement3D` (class) - 325 members
 
 ### System.Windows.Automation.Peers
@@ -313,18 +312,6 @@ Missing types: 136. Missing members (including on missing types): 2820.
 
 
 ### System.Windows.Ink
-- `System.Windows.Ink.GestureRecognizer` (class) - 7 members
-- `System.Windows.Ink.IncrementalHitTester` (class) - 6 members
-- `System.Windows.Ink.IncrementalLassoHitTester` (class) - 3 members
-- `System.Windows.Ink.IncrementalStrokeHitTester` (class) - 3 members
-- `System.Windows.Ink.LassoSelectionChangedEventArgs` (class) - 2 members
-- `System.Windows.Ink.LassoSelectionChangedEventHandler` (delegate) - 4 members
-- `System.Windows.Ink.Stroke` (class) - 41 members
-- `System.Windows.Ink.StrokeCollection` (class) - 41 members
-- `System.Windows.Ink.StrokeCollectionChangedEventArgs` (class) - 3 members
-- `System.Windows.Ink.StrokeCollectionChangedEventHandler` (delegate) - 4 members
-- `System.Windows.Ink.StrokeHitEventArgs` (class) - 2 members
-- `System.Windows.Ink.StrokeHitEventHandler` (delegate) - 4 members
 
 ### System.Windows.Input
 - `System.Windows.Input.Stylus` (class) - 84 members

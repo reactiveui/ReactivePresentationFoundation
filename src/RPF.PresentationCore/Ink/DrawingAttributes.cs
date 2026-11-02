@@ -1,7 +1,6 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
-using System.Collections.Generic;
 using System.ComponentModel;
 using System.Windows.Media;
 
@@ -27,8 +26,8 @@ public class DrawingAttributes : INotifyPropertyChanged
     /// <summary>The width and height a new stroke has.</summary>
     private const double DefaultSize = 2.0031496062992127;
 
-    /// <summary>Stores the custom property data, in the order it was added.</summary>
-    private readonly List<KeyValuePair<Guid, object>> _propertyData = [];
+    /// <summary>Stores the custom property data.</summary>
+    private ExtendedPropertyCollection _properties = new();
 
     /// <summary>Stores the color.</summary>
     private Color _color = Colors.Black;
@@ -236,7 +235,7 @@ public class DrawingAttributes : INotifyPropertyChanged
             _stylusTip = _stylusTip,
             _stylusTipTransform = _stylusTipTransform,
         };
-        clone._propertyData.AddRange(_propertyData);
+        clone._properties = _properties.Clone();
         return clone;
     }
 
@@ -245,24 +244,7 @@ public class DrawingAttributes : INotifyPropertyChanged
     /// <param name="propertyData">The property data, which must not be null.</param>
     public void AddPropertyData(Guid propertyDataId, object propertyData)
     {
-        if (propertyDataId == Guid.Empty)
-        {
-            throw new ArgumentException("GUID cannot be empty.", nameof(propertyDataId));
-        }
-
-        ArgumentNullException.ThrowIfNull(propertyData);
-        var index = IndexOfPropertyData(propertyDataId);
-        object previous = null;
-        if (index < 0)
-        {
-            _propertyData.Add(new(propertyDataId, propertyData));
-        }
-        else
-        {
-            previous = _propertyData[index].Value;
-            _propertyData[index] = new(propertyDataId, propertyData);
-        }
-
+        var previous = _properties.Set(propertyDataId, propertyData);
         OnPropertyDataChanged(new(propertyDataId, propertyData, previous));
     }
 
@@ -270,48 +252,23 @@ public class DrawingAttributes : INotifyPropertyChanged
     /// <param name="propertyDataId">The identifier of the property data to remove.</param>
     public void RemovePropertyData(Guid propertyDataId)
     {
-        var index = IndexOfPropertyData(propertyDataId);
-        if (index < 0)
-        {
-            throw new ArgumentException("The GUID is not part of the property data.", nameof(propertyDataId));
-        }
-
-        var previous = _propertyData[index].Value;
-        _propertyData.RemoveAt(index);
+        var previous = _properties.Remove(propertyDataId);
         OnPropertyDataChanged(new(propertyDataId, null, previous));
     }
 
     /// <summary>Reports whether custom property data exists for an identifier.</summary>
     /// <param name="propertyDataId">The identifier to find.</param>
     /// <returns>Whether the property data exists.</returns>
-    public bool ContainsPropertyData(Guid propertyDataId) => IndexOfPropertyData(propertyDataId) >= 0;
+    public bool ContainsPropertyData(Guid propertyDataId) => _properties.Contains(propertyDataId);
 
     /// <summary>Gets the custom property data for an identifier.</summary>
     /// <param name="propertyDataId">The identifier of the property data.</param>
     /// <returns>The property data.</returns>
-    public object GetPropertyData(Guid propertyDataId)
-    {
-        var index = IndexOfPropertyData(propertyDataId);
-        if (index < 0)
-        {
-            throw new ArgumentException("The GUID is not part of the property data.", nameof(propertyDataId));
-        }
-
-        return _propertyData[index].Value;
-    }
+    public object GetPropertyData(Guid propertyDataId) => _properties.Get(propertyDataId);
 
     /// <summary>Gets the identifiers of the custom property data, in the order they were added.</summary>
     /// <returns>The identifiers.</returns>
-    public Guid[] GetPropertyDataIds()
-    {
-        var ids = new Guid[_propertyData.Count];
-        for (var index = 0; index < ids.Length; index++)
-        {
-            ids[index] = _propertyData[index].Key;
-        }
-
-        return ids;
-    }
+    public Guid[] GetPropertyDataIds() => _properties.Ids();
 
     /// <summary>Reports whether these attributes equal another object, which holds equal attributes and property data.</summary>
     /// <param name="obj">The object to compare with.</param>
@@ -335,10 +292,10 @@ public class DrawingAttributes : INotifyPropertyChanged
             && _isHighlighter == other._isHighlighter
             && _stylusTip == other._stylusTip
             && _stylusTipTransform == other._stylusTipTransform
-            && HasEqualPropertyData(other);
+            && _properties.ValueEquals(other._properties);
     }
 
-    /// <summary>Gets a hash code for the attributes. They are mutable, so every instance shares one code, which still agrees with <see cref="Equals(object)"/>.</summary>
+    /// <summary>Gets a hash code for the attributes. They are mutable, so every instance shares one code, which agrees with <see cref="Equals(object)"/>.</summary>
     /// <returns>The hash code.</returns>
     public override int GetHashCode() => typeof(DrawingAttributes).GetHashCode();
 
@@ -390,44 +347,6 @@ public class DrawingAttributes : INotifyPropertyChanged
         _flags = flags;
         OnPropertyChanged(new(propertyName));
         OnAttributeChanged(new(DrawingAttributeIds.DrawingFlags, flags, previous));
-    }
-
-    /// <summary>Finds the position of custom property data by its identifier.</summary>
-    /// <param name="propertyDataId">The identifier to find.</param>
-    /// <returns>The position, or minus one when it is absent.</returns>
-    private int IndexOfPropertyData(Guid propertyDataId)
-    {
-        for (var index = 0; index < _propertyData.Count; index++)
-        {
-            if (_propertyData[index].Key == propertyDataId)
-            {
-                return index;
-            }
-        }
-
-        return -1;
-    }
-
-    /// <summary>Reports whether two attributes hold the same custom property data, regardless of its order.</summary>
-    /// <param name="other">The attributes to compare with.</param>
-    /// <returns>Whether the property data is equal.</returns>
-    private bool HasEqualPropertyData(DrawingAttributes other)
-    {
-        if (_propertyData.Count != other._propertyData.Count)
-        {
-            return false;
-        }
-
-        foreach (var item in _propertyData)
-        {
-            var index = other.IndexOfPropertyData(item.Key);
-            if (index < 0 || !object.Equals(other._propertyData[index].Value, item.Value))
-            {
-                return false;
-            }
-        }
-
-        return true;
     }
 }
 
