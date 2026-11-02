@@ -2,7 +2,7 @@
 
 | Assembly | Missing types | Missing members |
 |---|---:|---:|
-| PresentationFramework | 266 | 4470 |
+| PresentationFramework | 259 | 4401 |
 | PresentationCore | 113 | 2544 |
 | WindowsBase | 6 | 71 |
 | System.Xaml | 0 | 4 |
@@ -317,13 +317,6 @@ Missing types: 269. Missing members (including on missing types): 4736.
 ### System.Windows.Resources
 
 ### System.Windows.Shell
-- `System.Windows.Shell.JumpItemsRejectedEventArgs` (class) - 4 members
-- `System.Windows.Shell.JumpItemsRemovedEventArgs` (class) - 3 members
-- `System.Windows.Shell.JumpList` (class) - 15 members
-- `System.Windows.Shell.JumpTask` (class) - 8 members
-- `System.Windows.Shell.TaskbarItemInfo` (class) - 14 members
-- `System.Windows.Shell.ThumbButtonInfo` (class) - 23 members
-- `System.Windows.Shell.ThumbButtonInfoCollection` (class) - 2 members
 - `System.Windows.Shell.WindowChrome` (class) - 24 members
 
 ## PresentationCore.dll
