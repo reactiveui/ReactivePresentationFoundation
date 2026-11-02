@@ -1,6 +1,6 @@
 # QuaternionConverter evidence — 2026-10-17
 
-[evidence.tar.xz](evidence.tar.xz) is the bounded audit archive with an internal `SHA256SUMS` inventory. Extract in an empty directory with `tar -xJf evidence.tar.xz`, then run `sha256sum -c SHA256SUMS`.
+evidence.tar.xz is the bounded audit archive with an internal `SHA256SUMS` inventory. Extract in an empty directory with `tar -xJf evidence.tar.xz`, then run `sha256sum -c SHA256SUMS`.
 
 - `logs`: four final strict root product builds (zero warnings/errors), four harness builds, three-test TUnit collection, actor inventory and integrity checks, caller before/after hashes, and replay exit table.
 - `metadata`: full five-row reference/product declared metadata and XML, successful effective-nullability semantic comparison, whitespace-positive receipt and type-name, type-flags and parameter-name negative controls.

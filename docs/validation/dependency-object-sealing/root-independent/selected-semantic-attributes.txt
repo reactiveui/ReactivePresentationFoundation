@@ -1,1 +1,0 @@
-Wrote selected attribute records: reference=14, candidate=14.

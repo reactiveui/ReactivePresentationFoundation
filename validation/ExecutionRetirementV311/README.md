@@ -1,6 +1,6 @@
 # Bounded v11 execution retirement v311 — completed
 
-The reviewed helper completed successfully on 17 October 2026. The durable [execution receipt](../../docs/validation/execution-retirement-2026-10-17-0440/README.md) records the outcome, preserved scopes, evidence hashes and the explicit process inspection limit. The current [hourly v12 report](../../docs/validation/hourly-regression-2026-10-17-0432/report.md) remains the retained runtime baseline.
+The reviewed helper completed successfully on 17 October 2026. The durable [execution receipt](../../docs/validation/execution-retirement-2026-10-17-0440/README.md) records the outcome, preserved scopes, evidence hashes and the explicit process inspection limit. The current hourly v12 report remains the retained runtime baseline.
 
 The preparation history below describes the original HOLD state and its intended guards; the root build, audit, verification and execution were subsequently completed.
 

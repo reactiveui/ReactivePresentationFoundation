@@ -12,4 +12,4 @@ DependencyObject retains its existing 12 instance fields. The HeaderedContentCon
 
 See the [validation scope and evidence](../validation/headered-content-computed-flag/README.md), [WB helper regressions](../../tests/RPF.WindowsBase.Tests/DerivedReadOnlyBooleanTests.cs) and [two control regressions](../../tests/RPF.Presentation.Tests/HeaderedContentComputedFlagTests.cs). The existing [headered-content layout guide](headered-content-layout-dispatch.md) covers the independent layout dispatch work.
 
-After the upstream template migration, fresh foundation and presentation builds and actors pass the [2,688-case combined Linux gate](../validation/headered-content-computed-flag/refresh-bf36/README.md). This count includes the separate ArrayExtension candidate; it is not a count of tests added by this repair.
+After the upstream template migration, fresh foundation and presentation builds and actors pass the 2,688-case combined Linux gate. This count includes the separate ArrayExtension candidate; it is not a count of tests added by this repair.

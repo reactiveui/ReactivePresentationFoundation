@@ -1,6 +1,6 @@
 # InkCanvasSelectionEditing event validation — 20 October 2026
 
-Status: **bounded accepted** for the passive `System.Windows.Controls.InkCanvasSelectionEditingEventArgs` carrier and `InkCanvasSelectionEditingEventHandler` delegate on original technical commit `ccfcefd0aa05a5c11e9390a1a1a926d141526c03`, with its analyzer-only test repair recorded at `acb1183633c2e81e3f34043928c7752241302ca7`. The repair was validated from exact base `a46dd5c9b9ec95b5a06de2e6790e267c7af1bdc9`. The [consumer guide](../../ink-canvas-selection-editing-event.md) describes the usable behavior and boundary. The companion [`manifest.json`](manifest.json) is the machine-readable acceptance ledger.
+Status: **bounded accepted** for the passive `System.Windows.Controls.InkCanvasSelectionEditingEventArgs` carrier and `InkCanvasSelectionEditingEventHandler` delegate on original technical commit `ccfcefd0aa05a5c11e9390a1a1a926d141526c03`, with its analyzer-only test repair recorded at `acb1183633c2e81e3f34043928c7752241302ca7`. The repair was validated from exact base `a46dd5c9b9ec95b5a06de2e6790e267c7af1bdc9`. The [consumer guide](../../ink-canvas-selection-editing-event.md) describes the usable behavior and boundary. The companion `manifest.json` is the machine-readable acceptance ledger.
 
 ## Original technical acceptance
 

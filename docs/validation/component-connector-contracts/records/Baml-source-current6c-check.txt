@@ -1,8 +1,0 @@
-src/RPF.Baml/BamlComponentLoader.cs: OK
-src/RPF.Baml/BamlDocumentReader.cs: OK
-src/RPF.Baml/BamlKnownProperties.cs: OK
-src/RPF.Baml/BamlKnownTypes.cs: OK
-src/RPF.Baml/BamlRecordType.cs: OK
-src/RPF.Baml/DOTNET-WPF-LICENSE.txt: OK
-src/RPF.Baml/NOTICE.txt: OK
-src/RPF.Baml/RPF.Baml.csproj: OK

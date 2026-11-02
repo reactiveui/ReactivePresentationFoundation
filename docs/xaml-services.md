@@ -30,4 +30,4 @@ See the [dated validation and reproduction record](validation/xaml-object-writer
 
 Strict Release System.Xaml builds also pass on .NET 8, 9 and 11 with zero warnings/errors and unchanged source guards. Those additional checks establish compilation only; the recorded runtime, metadata and coverage results remain .NET 10.
 
-The separate [04:32 UTC hourly regression](validation/hourly-regression-2026-10-17-0432/report.md) records eight consumer and four producer rebuilds, 2,884 passing existing Linux .NET 10 tests and two successful samples against the captured composed source. This operational result does not expand the focused oracle, metadata or coverage scope above.
+The separate 04:32 UTC hourly regression records eight consumer and four producer rebuilds, 2,884 passing existing Linux .NET 10 tests and two successful samples against the captured composed source. This operational result does not expand the focused oracle, metadata or coverage scope above.

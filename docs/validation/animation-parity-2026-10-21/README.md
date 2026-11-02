@@ -4,9 +4,9 @@ This section adds 29 public WPF types: the point and color animation cores, poin
 
 ## Declaration evidence
 
-The reference is Microsoft.WindowsDesktop.App.Ref 10.0.13. The metadata-only WpfExtensibilityAudit compares class/interface contracts and accessible method declarations/slots. The supplemental [C# probe](SurfaceAudit.cs) compares declared accessible fields, properties and events, including accessors and virtual/sealed shapes. Reports are restricted to the selected cohort. Empty mismatch files mean no findings in that comparison, rather than universal WPF compatibility.
+The reference is Microsoft.WindowsDesktop.App.Ref 10.0.13. The metadata-only WpfExtensibilityAudit compares class/interface contracts and accessible method declarations/slots. The supplemental C# probe compares declared accessible fields, properties and events, including accessors and virtual/sealed shapes. Reports are restricted to the selected cohort. Empty mismatch files mean no findings in that comparison, rather than universal WPF compatibility.
 
-The probe takes three arguments: the .NET framework-reference directory, a candidate assembly-path list and a WindowsDesktop reference-path list. The candidate assemblies are PresentationCore, WindowsBase, System.Xaml and PresentationFramework. The reference set contains 50 assemblies. [Assembly hashes](audited-assemblies.sha256) identify the evaluated candidate outputs.
+The probe takes three arguments: the .NET framework-reference directory, a candidate assembly-path list and a WindowsDesktop reference-path list. The candidate assemblies are PresentationCore, WindowsBase, System.Xaml and PresentationFramework. The reference set contains 50 assemblies. Assembly hashes identify the evaluated candidate outputs.
 
 The 30 selected class/interface contracts match. There are zero missing accessible method declarations, zero method-contract mismatches and zero declared accessible field/property/event differences in the saved reports.
 

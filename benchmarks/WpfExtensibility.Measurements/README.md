@@ -22,7 +22,7 @@ The ten dictionary cases are `base-construction`, `local-read`, `merged-read`, `
 
 Each small workload warms 128 operations and measures 4,096. Keys, values, families, brushes, visuals and delegates are set up beforehand where appropriate. Output includes exact bytes, GC deltas, thread ID, coherence and a result marker. Construction allocates fresh escaping objects. The empty drawing case includes RenderOpen, an empty retained commit and repeated Dispose; it is not a pure constructor measurement. The rectangle/replay case includes two real contexts and commits, with command/brush/bounds checks. Weak cases use bounded explicit GC outside allocation measurements and check resource retirement while the owner lives, followed by whole-owner release. Elapsed ticks are diagnostic, not a CPU ranking.
 
-The actual baseline was published `b85db399` and the final products were final-007. The exact comparison actors were dictionary `589b4fa3…`, body `55d15f4e…`, genuine dictionary factory `1b1bcbb8…`, and font helper `229e4a57…`. These Source.cs files are byte-identical to those compiled actors; packaging project paths differ. Their full hashes, source/runtime guards and raw observations are in [the allocation evidence](../../docs/validation/api-extensibility/allocations/README.md).
+The actual baseline was published `b85db399` and the final products were final-007. The exact comparison actors were dictionary `589b4fa3…`, body `55d15f4e…`, genuine dictionary factory `1b1bcbb8…`, and font helper `229e4a57…`. These Source.cs files are byte-identical to those compiled actors; packaging project paths differ. Their full hashes, source/runtime guards and raw observations are in the allocation evidence.
 
 | Workload | Before B/op | Final B/op |
 | --- | ---: | ---: |

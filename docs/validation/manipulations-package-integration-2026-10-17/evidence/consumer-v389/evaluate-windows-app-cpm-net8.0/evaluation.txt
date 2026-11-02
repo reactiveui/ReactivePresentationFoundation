@@ -1,7 +1,0 @@
-Backend=WindowsWpf
-RequestedBackend=WindowsWpf
-UseWPF=true
-TFM=net8.0-windows
-PortableWpf=
-OutputType=Exe
-CPM=true

@@ -1,2 +1,0 @@
-/dev/shm/rpf-component-connector-contracts/source001.patch: OK
-/dev/shm/rpf-component-connector-contracts/repository/src/RPF.System.Xaml/IComponentConnector.cs: OK

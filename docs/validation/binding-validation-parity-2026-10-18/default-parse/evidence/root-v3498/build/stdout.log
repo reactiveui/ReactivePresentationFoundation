@@ -1,9 +1,0 @@
-  Determining projects to restore...
-  All projects are up-to-date for restore.
-/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Sdks/Microsoft.NET.Sdk/targets/Microsoft.NET.RuntimeIdentifierInference.targets(385,5): message NETSDK1057: You are using a preview version of .NET. See: https://aka.ms/dotnet-support-policy [/workspace/ReactivePresentationFoundation/validation/BindingDefaultParsePrecedenceV3482/FocusedTests/FocusedTests.csproj]
-  RPF.Core -> /tmp/default-parse-build-v3482/bin/RPF.Core/release_net10.0/RPF.Core.dll
-  RPF.System.Xaml -> /tmp/default-parse-build-v3482/bin/RPF.System.Xaml/release_net10.0/System.Xaml.dll
-  RPF.WindowsBase -> /tmp/default-parse-build-v3482/bin/RPF.WindowsBase/release_net10.0/WindowsBase.dll
-  RPF.Input.Manipulations -> /tmp/default-parse-build-v3482/bin/RPF.Input.Manipulations/release_net10.0/System.Windows.Input.Manipulations.dll
-  RPF.PresentationCore -> /tmp/default-parse-build-v3482/bin/RPF.PresentationCore/release_net10.0/PresentationCore.dll
-  RPF.PresentationFramework -> /tmp/default-parse-build-v3482/bin/RPF.PresentationFramework/release_net10.0/PresentationFramework.dll

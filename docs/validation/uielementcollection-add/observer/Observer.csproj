@@ -1,9 +1,0 @@
-<Project Sdk="Microsoft.NET.Sdk">
-  <PropertyGroup><TargetFramework>net10.0</TargetFramework><Nullable>enable</Nullable><ImplicitUsings>enable</ImplicitUsings><TreatWarningsAsErrors>true</TreatWarningsAsErrors><AssemblyName>UIElementCollectionObserver</AssemblyName></PropertyGroup>
-  <ItemGroup>
-    <Reference Include="PresentationFramework" HintPath="/dev/shm/rpf-uielementcollection-add/evidence/runtime-baseline/PresentationFramework.dll" Private="false" />
-    <Reference Include="PresentationCore" HintPath="/dev/shm/rpf-uielementcollection-add/evidence/runtime-baseline/PresentationCore.dll" Private="false" />
-    <Reference Include="RPF.WindowsBase" HintPath="/dev/shm/rpf-uielementcollection-add/evidence/runtime-baseline/RPF.WindowsBase.dll" Private="false" />
-    <Reference Include="RPF.Core" HintPath="/dev/shm/rpf-uielementcollection-add/evidence/runtime-baseline/RPF.Core.dll" Private="false" />
-  </ItemGroup>
-</Project>

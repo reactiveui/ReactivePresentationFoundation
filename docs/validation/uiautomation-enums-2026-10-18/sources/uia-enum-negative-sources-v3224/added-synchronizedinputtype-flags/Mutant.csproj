@@ -1,7 +1,0 @@
-<Project Sdk="Microsoft.NET.Sdk">
-  <PropertyGroup>
-    <MutatedRelativePath>SynchronizedInputType.cs</MutatedRelativePath>
-    <MutatedSource>$(MSBuildProjectDirectory)/SynchronizedInputType.cs</MutatedSource>
-  </PropertyGroup>
-  <Import Project="../Mutant.props" />
-</Project>

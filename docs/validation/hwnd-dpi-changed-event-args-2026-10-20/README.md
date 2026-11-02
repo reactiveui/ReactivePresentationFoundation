@@ -4,7 +4,7 @@
 
 This record accepts the passive public `System.Windows.HwndDpiChangedEventArgs` class and `HwndDpiChangedEventHandler` delegate in physical `PresentationCore`. It covers the two internal construction paths, exact old/new DPI and suggested-rectangle storage, inherited `HandledEventArgs` state, legacy raw-DPI and native `RECT` conversion, direct typed delegate invocation, exact declared public/protected metadata, source and package delivery, and the platform boundary below.
 
-The accepted product source is [`HwndDpiChangedEventArgs.cs`](../../../src/RPF.PresentationCore/HwndDpiChangedEventArgs.cs). The reusable focused project is [`FocusedTests.csproj`](../../../validation/HwndDpiChangedEventArgsParityV4004/FocusedTests/FocusedTests.csproj), with cases in [`Contracts.cs`](../../../validation/HwndDpiChangedEventArgsParityV4004/FocusedTests/Contracts.cs). The [consumer guide](../../hwnd-dpi-changed-event-args.md) describes the usable contract. The companion [`manifest.json`](manifest.json) is the machine-readable acceptance ledger.
+The accepted product source is [`HwndDpiChangedEventArgs.cs`](../../../src/RPF.PresentationCore/HwndDpiChangedEventArgs.cs). The reusable focused project is [`FocusedTests.csproj`](../../../validation/HwndDpiChangedEventArgsParityV4004/FocusedTests/FocusedTests.csproj), with cases in [`Contracts.cs`](../../../validation/HwndDpiChangedEventArgsParityV4004/FocusedTests/Contracts.cs). The [consumer guide](../../hwnd-dpi-changed-event-args.md) describes the usable contract. The companion `manifest.json` is the machine-readable acceptance ledger.
 
 ## Exact technical commit
 

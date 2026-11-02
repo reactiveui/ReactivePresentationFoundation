@@ -21,10 +21,10 @@ spread=Pad; interpolation=SRgbLinearInterpolation; opacity=1.00
 
 | Host | Backend path | Evidence |
 | --- | --- | --- |
-| Windows | Native WPF | [windows-wpf-full.png](windows-wpf-full.png) |
-| Windows | Portable RPF/Skia | [windows-portable-full.png](windows-portable-full.png) |
-| WSL2 | Portable RPF/Skia through X11 | [wsl2-x11-full.png](wsl2-x11-full.png) |
-| WSL2 | Portable RPF/Skia through native Wayland | [wsl2-wayland-full.png](wsl2-wayland-full.png) |
+| Windows | Native WPF | windows-wpf-full.png |
+| Windows | Portable RPF/Skia | windows-portable-full.png |
+| WSL2 | Portable RPF/Skia through X11 | wsl2-x11-full.png |
+| WSL2 | Portable RPF/Skia through native Wayland | wsl2-wayland-full.png |
 
 The control and retained paths show the same olive interpolated padding before
 the axis, lime interior, and hard blue transition at the duplicate endpoint.

@@ -1,6 +1,0 @@
-{
-  "files": [
-    { "path": "tools/InspectPackages.cs", "ranges": [{ "start": 57, "end": 57 }, { "start": 524, "end": 530 }, { "start": 545, "end": 548 }, { "start": 557, "end": 580 }] },
-    { "path": "tools/Release.cs", "ranges": [{ "start": 137, "end": 137 }, { "start": 144, "end": 144 }, { "start": 370, "end": 371 }] }
-  ]
-}

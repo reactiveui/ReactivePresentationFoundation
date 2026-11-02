@@ -1,1 +1,0 @@
-<Configuration><CodeCoverage><ModulePaths><Include><ModulePath>.*PresentationFramework.dll$</ModulePath></Include></ModulePaths><Sources><Include><Source>.*[/\\](WritingCancelledEventArgs|WritingProgressChangedEventArgs)\.cs$</Source></Include></Sources></CodeCoverage></Configuration>

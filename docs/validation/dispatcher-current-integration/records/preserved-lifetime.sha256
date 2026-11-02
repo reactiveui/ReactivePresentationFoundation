@@ -1,3 +1,0 @@
-c0f86ae66d3f2dde728bbcfc7586efed5af73089fdc1f3bcc9169fb88657e404  src/RPF.WindowsBase/DispatcherLifetime.cs
-26beb3323a0c75dd096422618345d874d61b4d73e1249de3033b2dd6f2fb1d39  tests/RPF.WindowsBase.Tests/DispatcherLifetimeTests.cs
-136b2d538c131c8792325f61291339828cdcd1faffc6fc4e89190a3be8c27d7b  tests/RPF.Presentation.Tests/DispatcherWindowLifetimeTests.cs

@@ -1,3 +1,0 @@
-# Preserve actual process output and test reports byte-for-byte.
-records/*.log -text -diff
-records/*.trx -text -diff

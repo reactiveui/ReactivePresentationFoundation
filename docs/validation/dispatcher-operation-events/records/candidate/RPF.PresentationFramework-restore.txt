@@ -1,3 +1,0 @@
-  Determining projects to restore...
-  Restored /tmp/rpf-dispatcher-operation-events/src/RPF.PresentationFramework/RPF.PresentationFramework.csproj (in 1.23 sec).
-  4 of 5 projects are up-to-date for restore.

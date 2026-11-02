@@ -1,3 +1,0 @@
-TypeConverterAttribute.xml	https://raw.githubusercontent.com/dotnet/dotnet-api-docs/main/xml/System.ComponentModel/TypeConverterAttribute.xml
-TypeDescriptor.xml	https://raw.githubusercontent.com/dotnet/dotnet-api-docs/main/xml/System.ComponentModel/TypeDescriptor.xml
-AssemblyLoadContext.xml	https://raw.githubusercontent.com/dotnet/dotnet-api-docs/main/xml/System.Runtime.Loader/AssemblyLoadContext.xml

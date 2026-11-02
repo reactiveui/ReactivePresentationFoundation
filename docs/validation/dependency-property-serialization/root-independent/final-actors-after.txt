@@ -1,3 +1,0 @@
-artifacts/dependency-property-serialization-independent/runtime/Serialization.Genuine.dll: OK
-artifacts/dependency-property-serialization-independent/observer/Serialization.Observer.dll: OK
-artifacts/foundation-independent-review/dispatcher-private-observer/bin/Release/net10.0/DispatcherPrivateObserver.dll: OK

@@ -65,7 +65,7 @@ Root corrected the following source and harness defects before producing the ret
 6. `CarrierMetadata` targets `net11.0` so the SDK 11 `System.Reflection.MetadataLoadContext` assembly can be resolved from `$(MSBuildToolsPath)`. Its comparison logic is unchanged.
 7. The package-caller restore uses explicit source mapping: `RPF.ReachFramework` resolves only from the isolated local package source and `Microsoft.*` framework packages resolve from NuGet.org. This replaces the failed local-only restore without changing the package under test.
 
-The exact preparation-time source identities are in [PINS.md](PINS.md). Any later root correction requires refreshed hashes and fresh dependent receipts.
+The exact preparation-time source identities are in PINS.md. Any later root correction requires refreshed hashes and fresh dependent receipts.
 
 ## Validation and publication rules
 
@@ -77,7 +77,7 @@ These are validation requirements, not pass statements. A publishable result mus
 
 ## Receipt-backed build, test, and coverage results
 
-The final corrected source identities in [PINS.md](PINS.md) are bound directly by the selected-file coverage receipts and the correction manifest. The retained Linux Release logs record these completed results:
+The final corrected source identities in PINS.md are bound directly by the selected-file coverage receipts and the correction manifest. The retained Linux Release logs record these completed results:
 
 | Scope | `net8.0` | `net9.0` | `net10.0` | `net11.0` |
 | --- | --- | --- | --- | --- |

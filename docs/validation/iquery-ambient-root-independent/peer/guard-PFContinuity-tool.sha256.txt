@@ -1,7 +1,0 @@
-artifacts/iquery-ambient-annotations/PFContinuity/Program.cs: OK
-artifacts/iquery-ambient-annotations/PFContinuity/PFContinuity.csproj: OK
-artifacts/iquery-ambient-annotations/PFContinuity/bin/Release/net10.0/PFContinuity.dll: OK
-artifacts/iquery-ambient-annotations/PFContinuity/bin/Release/net10.0/PFContinuity.deps.json: OK
-artifacts/iquery-ambient-annotations/PFContinuity/bin/Release/net10.0/PFContinuity.runtimeconfig.json: OK
-artifacts/iquery-ambient-annotations/PFContinuity-build.txt: OK
-artifacts/iquery-ambient-annotations/PFContinuity-build.exit: OK

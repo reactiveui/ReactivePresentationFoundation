@@ -55,4 +55,4 @@ relative to this directory. No Microsoft reference binary is redistributed.
 
 ## Current composed root gate
 
-The [root integration](root/README.md) preserves main parent `fe63318e72c59567834f63af573b08ed98bb6785`, builds the affected products and both edited test projects strictly, and passes 1,809 Linux tests. The [independent review](root-independent/README.md) records current canonical metadata/semantic attributes, unchanged genuine and actual SDK callers, private implementation ownership and allocation observations. Historical worker counts and products above are not relabeled as current execution.
+The root integration preserves main parent `fe63318e72c59567834f63af573b08ed98bb6785`, builds the affected products and both edited test projects strictly, and passes 1,809 Linux tests. The independent review records current canonical metadata/semantic attributes, unchanged genuine and actual SDK callers, private implementation ownership and allocation observations. Historical worker counts and products above are not relabeled as current execution.

@@ -4,7 +4,7 @@ This delivery adds TextEffect, TextEffectCollection and its nested Enumerator, a
 
 ## Comparison scope
 
-The saved [C# probe](SurfaceAudit.cs) compares the nine complete type declarations listed in [types.txt](types.txt), plus only the TextEffects field/property/accessor declarations for the three framework owners. Existing unrelated owner declarations and inheritance are deliberately excluded from that projection; this is not an exact-class claim for those owners.
+The saved C# probe compares the nine complete type declarations listed in types.txt, plus only the TextEffects field/property/accessor declarations for the three framework owners. Existing unrelated owner declarations and inheritance are deliberately excluded from that projection; this is not an exact-class claim for those owners.
 
 The probe includes accessible methods, fields, properties, events, explicit-interface declarations, parameter names, params/default projections, readonly method projections, enum values and static type flags. Custom attributes beyond those projections, recursive nullable annotations, physical assembly identities and complete behavior are excluded. The reference is Microsoft.WindowsDesktop.App.Ref 10.0.13 with .NET 10 framework references. Candidate/reference path lists and hashes identify the inspected artifacts. The probe takes the framework reference directory, candidate paths, reference paths and selected type list as arguments.
 
@@ -30,7 +30,7 @@ Pixel formats supply managed built-in metadata. Default value identity differs f
 
 PixelFormat bit widths and masks use private immutable lookup tables; mask views remain fresh and channel-byte access remains defensive. C# generated/refined the managed tables; no generation runtime is required by the product. Neutral English exception messages are retained without claiming the complete WPF localized message catalog.
 
-Renderer text effects are not implemented here. The [resolver investigation](text-effect-resolution-prerequisites.md) records why TextEffectResolver/Target require a symbol-aware text container and TextPointer model before a faithful implementation. FlowDocument's existing inheritance and other owner gaps remain open. Full WPF parity, arbitrary prebuilt-library binding and macOS/native execution remain separate work; frozen inventory totals are unchanged.
+Renderer text effects are not implemented here. The resolver investigation records why TextEffectResolver/Target require a symbol-aware text container and TextPointer model before a faithful implementation. FlowDocument's existing inheritance and other owner gaps remain open. Full WPF parity, arbitrary prebuilt-library binding and macOS/native execution remain separate work; frozen inventory totals are unchanged.
 
 See [text effects](../../text-effect-contracts.md), [bitmap sizing](../../bitmap-size-options.md), and the [worklist](../../api-parity-worklist.md). Each feature section is published through the GitHub app with an expected-head lease and matching local/published trees. Remote commit IDs differ because app publication preserves remote parent history.
 

@@ -1,3 +1,0 @@
-PASS all captured raw metadata/source/build receipt gzip files decompress byte-identically to guarded originals.
-PASS all seven fresh root audit files and three root summary/worklists decompress byte-identically.
-PASS all three current aliases are byte-identical to dated 21:21 files.

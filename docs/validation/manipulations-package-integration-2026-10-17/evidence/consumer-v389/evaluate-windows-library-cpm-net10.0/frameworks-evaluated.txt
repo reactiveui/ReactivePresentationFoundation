@@ -1,2 +1,0 @@
-Microsoft.NETCore.App
-Microsoft.WindowsDesktop.App.WPF

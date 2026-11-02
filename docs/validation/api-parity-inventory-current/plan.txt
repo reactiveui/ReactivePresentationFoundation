@@ -1,1 +1,0 @@
-2428 types, 378 present, 2050 absent; 1557 ordered edges; no cycles.

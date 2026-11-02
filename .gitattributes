@@ -19,7 +19,6 @@ validation/DashboardBuildReports/2026-10-17-478f97a3/already-committed-qualifica
 validation/DashboardBuildReports/2026-10-17-478f97a3/report-commit.txt -whitespace
 
 # Preserve the source-boundary receipt's exact captured Git patch context.
-docs/validation/extensions-boundary-2026-10-17/source/product-inputs-versus-head.patch -whitespace
 
 # Preserve original hash-pinned DataGridLength sources and frozen caller inputs.
 validation/DataGridLengthParityV239/Upstream/** -text -whitespace
@@ -35,12 +34,9 @@ validation/XamlServicesActualV198/Frozen/** -text -whitespace
 validation/XamlXmlMarkupParityV263/FrozenV270/** -text -whitespace
 validation/XamlServicesParity/Guidance/** -text -whitespace
 validation/XamlXmlMarkupActualV270/records/*.diff -text -whitespace
-docs/validation/xaml-object-writer-services-2026-10-17/inputs/xml-scope/*.diff -text -whitespace
-docs/validation/xaml-object-writer-services-2026-10-17/provenance/services/Guidance/** -text -whitespace
 
 # Preserve the original, licensed Int32 collection conversion source guidance.
 validation/Int32CollectionConversionParityV287/Guidance/** -text -whitespace
-docs/validation/int32-collection-conversion-2026-10-17/inputs/guidance/** -text -whitespace
 validation/Int32CollectionParameterNamesV314/parameter-names.patch -text -whitespace
 
 # Preserve the original Ribbon guidance and immutable genuine capture bytes.
@@ -49,16 +45,13 @@ validation/RibbonControlLengthActualV303/Frozen/** -text -whitespace
 
 # Retain the exact compiled cleanup source and its receipt-bound snapshot.
 validation/ClipboardNativeRetirementV344/Program.cs -text -whitespace
-docs/validation/clipboard-native-retirement-2026-10-17/evidence/source/Program.cs -text -whitespace
 
 # Preserve the reviewed metadata-only repair patch context.
 validation/Int32CollectionMetadataRepairV339/metadata-repair.patch -text -whitespace
-docs/validation/int32-collection-metadata-repair-2026-10-17/sources/metadata-repair.patch -text -whitespace
 
 # Preserve licensed text-buffer guidance and reference/source-pinned helper snapshots.
 validation/TextBufferParityV341/Guidance/** -text -whitespace
 validation/TextBufferMetadataV340/records/*.txt -text -whitespace
-docs/validation/text-buffer-contracts-2026-10-17/inputs/guidance/** -text -whitespace
 validation/TextBufferMetadataV340/records/*.json -text -whitespace
 
 # Preserve original Manipulations guidance and strict-helper authority snapshots.
@@ -67,9 +60,6 @@ validation/AddingNewItemEventArgsParityV1376/Guidance/** -text -whitespace
 validation/ManipulatorMetadataV375/records/** -text -whitespace
 
 # Preserve exact source capsules and raw verification evidence for Manipulations.
-docs/validation/manipulations-package-integration-2026-10-17/evidence/** -text -whitespace
-docs/validation/manipulations-loader-2026-10-17/evidence/** -text -whitespace
-docs/validation/inertia-behaviors-2026-10-17/evidence/** -text -whitespace
 validation/InertiaBehaviorImplementationV397/** -text -whitespace
 validation/InertiaBehaviorParityV398/** -text -whitespace
 validation/InertiaBehaviorMetadataV399/** -text -whitespace
@@ -79,23 +69,18 @@ validation/ManipulationPivotParityV413/** -text -whitespace
 
 # Preserve compiler-source provenance and exact metadata probe receipts.
 validation/PackagingNestedForwarderProbeV406/** -text -whitespace
-docs/validation/packaging-nested-forwarder-probe-2026-10-17/evidence-v420/** -text -whitespace
 
 # Preserve exact pivot source capsules and verified collection evidence.
-docs/validation/manipulation-pivot-2026-10-17/evidence/** -text -whitespace
 validation/ManipulationPivotMetadataV427/** -text -whitespace
 validation/ManipulationPivotActualV430/** -text -whitespace
 validation/ManipulationPivotNanDiagnosisV443/** -text -whitespace
 
 # Preserve byte-exact native clipboard validation sources and raw evidence.
-docs/validation/windows-clipboard-repair-2026-10-17/evidence/** -text -whitespace
 validation/DashboardClipboardRepairV434/** -text -whitespace
-docs/validation/foundation-real-carriers-2026-10-17/evidence/** -text -whitespace
 validation/FoundationRealCarrierV551/** -text -whitespace
 
 # Preserve measured manipulation source, oracle callers and immutable receipts.
 src/RPF.Input.Manipulations/*.cs -text -whitespace
-docs/validation/manipulations-processors-2026-10-17/evidence/** -text -whitespace
 validation/ManipulationsFullIntegrationV482/** -text -whitespace
 validation/ManipulationsFullMetadataV463/** -text -whitespace
 validation/ManipulationsProcessorsActualV495/** -text -whitespace
@@ -114,87 +99,67 @@ validation/ManipulationProcessorImplementationV453/** -text -whitespace
 validation/FoundationActualCarrierClosureV629/** -text -whitespace
 validation/FoundationExternalRoutesV425/** -text -whitespace
 validation/FoundationDependencyClosureAnalysisV617/** -text -whitespace
-docs/validation/foundation-carrier-closure-2026-10-17/** -text -whitespace
 
 # Preserve binding query acceptance sources and immutable receipts.
 validation/BindingInspectionParityV682/** -text -whitespace
-docs/validation/binding-inspection-2026-10-17/** -text -whitespace
 
 # Preserve collection converter acceptance inputs and receipts.
 validation/PointCollectionConverterParityV694/** -text -whitespace
 validation/Point3DCollectionConverterParityV695/** -text -whitespace
 validation/Vector3DCollectionConverterParityV701/** -text -whitespace
-docs/validation/point-collection-conversion-2026-10-17/** -text -whitespace
-docs/validation/point3d-collection-conversion-2026-10-17/** -text -whitespace
-docs/validation/vector3d-collection-conversion-2026-10-17/** -text -whitespace
 
 # Preserve manipulation package delivery harness and raw evidence bytes.
 validation/ManipulationsPackageTransitionV651/** -text -whitespace
 validation/ManipulationsDeliveryScopeV550/** -text -whitespace
-docs/validation/manipulations-package-delivery-2026-10-17/** -text -whitespace
 
 # Preserve TemplateBinding origin validation sources and complete receipts.
 validation/TemplateBindingOriginV720/** -text -whitespace
-docs/validation/template-binding-origin-2026-10-17/** -text -whitespace
 
 # Preserve explicit owner-admission source and declaration-inventory evidence.
 validation/ApiOwnerAdmissionV711/** -text -whitespace
 validation/ApiOwnerAdmissionV760/** -text -whitespace
-docs/validation/api-parity-baseline-2026-10-17-v771/** -text -whitespace
 
 # Preserve Windows clipboard diagnostic validators and measured evidence.
 validation/DashboardReportTriageV396/TRIAGE-V738.md -text -whitespace
 validation/DashboardReportTriageV396/V738/** -text -whitespace
 validation/DashboardClipboardRepairV738/** -text -whitespace
-docs/validation/dashboard-clipboard-diagnostics-v738/** -text -whitespace
 
 # Preserve Point4D converter validation and compact immutable evidence.
 validation/Point4DConverterParityV766/** -text -whitespace
-docs/validation/point4d-conversion-2026-10-17/** -text -whitespace
 
 # Preserve Vector3D converter validation and scoped evidence.
 validation/Vector3DConverterParityV774/** -text -whitespace
-docs/validation/vector3d-conversion-2026-10-17/** -text -whitespace
 
 # Preserve DoubleCollection verification and shared collection replay sources.
 validation/DoubleCollectionParityV778/** -text -whitespace
 validation/CollectionActorHostV796/** -text -whitespace
-docs/validation/double-collection-2026-10-17/** -text -whitespace
 
 # Preserve VectorCollection validation and complete frozen evidence.
 validation/VectorCollectionParityV779/** -text -whitespace
-docs/validation/vector-collection-2026-10-17/** -text -whitespace
 
 # Preserve the local C# genuine Windows capture runner and readiness records.
 validation/LocalWindowsCaptureV810/** -text -whitespace
 
 # Preserve Point3D converter validation and compact evidence.
 validation/Point3DConverterParityV803/** -text -whitespace
-docs/validation/point3d-conversion-2026-10-17/** -text -whitespace
 
 # Preserve Quaternion converter validation and compact evidence.
 validation/QuaternionConverterParityV804/** -text -whitespace
-docs/validation/quaternion-conversion-2026-10-17/** -text -whitespace
 
 # Preserve supplied Windows capture and provenance-review evidence byte for byte.
 validation/BitmapWindowsReviewV830/** -text -whitespace
-docs/validation/bitmap-windows-capture-2026-10-17/** -text -whitespace
 
 # Preserve internal Freezable factory validation and evidence.
 validation/FreezableDefaultFactoryV825/** -text -whitespace
-docs/validation/freezable-default-values-2026-10-17/** -text -whitespace
 
 # Preserve BitmapSizeOptions validation, resources, and retained evidence.
 validation/BitmapSizeOptionsImplementationV831/** -text -whitespace
-docs/validation/bitmap-size-options-2026-10-17/** -text -whitespace
 
 # Preserve GeneralTransform3DCollection validation and evidence.
 validation/GeneralTransform3DCollectionParityV820/** -text -whitespace
-docs/validation/general-transform3d-collection-2026-10-17/** -text -whitespace
 
 # Preserve GeneralTransform3DGroup validation and evidence.
 validation/GeneralTransform3DGroupParityV821/** -text -whitespace
-docs/validation/general-transform3d-group-2026-10-17/** -text -whitespace
 
 # Preserve canonical generator and routed-event reference sources verbatim.
 validation/GeneratorPositionParityV1455/Guidance/** -text -whitespace
@@ -221,21 +186,12 @@ validation/FamilyTypefaceParityV2730/Caller/Guidance/CompositeFontParser.cs -tex
 validation/FamilyTypefaceParityV2730/Caller/Guidance/FontDifferentiator.cs -text -whitespace
 validation/FamilyTypefaceParityV2730/evidence/wpf-4726a1a94599e1c2aa090f5326e2ca930f016c7d/** -text -whitespace
 # Preserve exact source and raw evidence bytes for the October 18 contract gates.
-docs/validation/client-side-provider-description-2026-10-18/** -text -whitespace
-docs/validation/simple-event-carriers-2026-10-18/** -text -whitespace
-docs/validation/binding-validation-parity-2026-10-18/default-parse/** -text -whitespace
-docs/validation/enum-full-metadata-audit-2026-10-18/** -text -whitespace
-docs/validation/ready-delegate-contracts-2026-10-18/** -text -whitespace
 validation/SimpleEventCarriersParityV3336/Guidance/** -text -whitespace
 validation/ReadyDelegateContractsV3427/Guidance/** -text -whitespace
 # Preserve the pinned passive-contract discovery snapshot.
-docs/validation/passive-contract-inventory-2026-10-18/** -text -whitespace
 # Preserve exact BCL-derived carrier authority and root evidence bytes.
-docs/validation/bcl-passive-event-payloads-2026-10-18/** -text -whitespace
 validation/BclPassiveEventPayloadsParityV3547/Guidance/** -text -whitespace
 # Preserve the typed-return and writing-carrier authority and measured evidence.
-docs/validation/return-carrier-2026-10-18/** -text -whitespace
-docs/validation/writing-cancellation-progress-2026-10-18/** -text -whitespace
 validation/ReturnEventCarriersParityV3586/Guidance/** -text -whitespace
 validation/WritingProgressCarriersParityV3587/Guidance/** -text -whitespace
 # Preserve exact routed-contract authority and measured root evidence.
@@ -243,18 +199,13 @@ validation/RoutedEventDispatchV3152/authority/** -text -whitespace
 validation/RoutedEventDispatchV3152/evidence/** -text -whitespace
 # Preserve exact diagnostic-carrier authority and measured evidence bytes.
 validation/DiagnosticCarriersParityV3607/Guidance/** -text -whitespace
-docs/validation/diagnostic-carriers-2026-10-18/** -text -whitespace
 # Preserve exact XPS carrier authority and measured evidence bytes.
 validation/ReachXpsResourceStreamParityV3757/Guidance/** -text -whitespace
-docs/validation/xps-resource-stream-2026-10-18/** -text -whitespace
 # Preserve exact KeyTip carrier authority and measured evidence bytes.
 validation/RibbonKeyTipAccessedCarrierParityV3755/Guidance/** -text -whitespace
-docs/validation/ribbon-key-tip-accessed-event-args-2026-10-18/** -text -whitespace
 
 # Preserve exact GiveFeedback carrier validation inputs and measured evidence bytes.
 validation/GiveFeedbackEventArgsParityV3826/** -text -whitespace
-docs/validation/give-feedback-event-2026-10-18/** -text -whitespace
 
 # Preserve exact SpotLocation authority, fixture, and measured evidence bytes.
 validation/ReachSpotLocationParityV3766/** -text -whitespace
-docs/validation/spot-location-2026-10-18/** -text -whitespace

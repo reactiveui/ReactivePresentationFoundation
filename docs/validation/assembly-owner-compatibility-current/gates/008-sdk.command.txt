@@ -1,1 +1,0 @@
-dotnet build tests/RPF.Sdk.Tests/RPF.Sdk.Tests.csproj -c Release -f net10.0 -p:RPFRuntimeTargetFrameworks=net10.0 -p:CopyLocalRuntimeTargetAssets=false -m:1 -p:UseSharedCompilation=false --disable-build-servers --nologo

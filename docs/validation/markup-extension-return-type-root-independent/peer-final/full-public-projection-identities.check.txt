@@ -1,2 +1,0 @@
-/tmp/rpf-markup-return-type-post-nonvirtual/surface.json.before-rows.json: OK
-/tmp/rpf-markup-return-type-post-nonvirtual/surface.json.after-rows.json: OK

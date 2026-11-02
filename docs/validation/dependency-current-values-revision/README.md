@@ -6,7 +6,7 @@ The fresh normal worktree started at published `ad29365` and performed a locked 
 
 Peer review identified a concrete P1 defect: during an installed binding's initial getter, converter or validator, `SetCurrentValue` invalidated the expression's entire raw request. Its old source was discarded. A lower style could then replace the current value despite the binding expression remaining attached. The bounded correction invalidates only the old effective request. The existing source stamp permits the pending raw expression base to commit beneath the newer modifier and rebases the modifier to the actual local origin. No presentation producer code changed.
 
-[The generated summary](summary.json) contains original, historical-P1 and revised observations, report counters/failure names and SHA-256 guards. [Records](records/) contain the exact source/product/actor manifests and strict build receipts. Large TRXs remain in ignored artifacts with their hashes published; they are not duplicated in the repository.
+The generated summary contains original, historical-P1 and revised observations, report counters/failure names and SHA-256 guards. Records contain the exact source/product/actor manifests and strict build receipts. Large TRXs remain in ignored artifacts with their hashes published; they are not duplicated in the repository.
 
 | Same unchanged actor | Before P1 on corrected baseline | Revised P1 |
 |---|---:|---:|

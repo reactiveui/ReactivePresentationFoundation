@@ -1,5 +1,0 @@
-d6ee1ec2596ab54d7f6b56590b12cdfd18bc4c7ede1fbf4fafea9cbe469e7ba4  src/RPF.Xaml.Compiler/bin/Release/net10.0/RPF.Xaml.Compiler.deps.json
-ef36dde209531d2cb123c1cf43fe8ed40eb7bf5f55f75677ed8688927efaec63  src/RPF.Xaml.Compiler/bin/Release/net10.0/RPF.Xaml.Compiler.dll
-0663aacfe1ce3e50e0f1e03f407143e7f26b836fc1e481c2c3b2e7a9cf49eb9e  src/RPF.Xaml.Compiler/bin/Release/net10.0/RPF.Xaml.Compiler.pdb
-9950d4583cfc9a106857c0d5b8a75b53e8774852b57b80bc3823a74d44a4d87f  src/RPF.Xaml.Compiler/bin/Release/net10.0/RPF.Xaml.Compiler.runtimeconfig.json
-6dc7d338980baeaaace3c683587be2e7c6b1f406d9b798ee3cfd1764a02de0a3  src/RPF.Xaml.Compiler/bin/Release/net10.0/RPF.Xaml.Compiler.xml

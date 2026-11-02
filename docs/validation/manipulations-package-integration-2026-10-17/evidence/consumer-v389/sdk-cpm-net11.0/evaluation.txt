@@ -1,7 +1,0 @@
-Backend=Portable
-RequestedBackend=Portable
-UseWPF=false
-TFM=net11.0
-PortableWpf=
-OutputType=Exe
-CPM=true

@@ -1,2 +1,0 @@
-artifacts/foundation-independent-review/resource-authority/runtime010/ResourceAuthority.dll: OK
-artifacts/foundation-independent-review/resource-authority/runtime010/PresentationFramework.dll: OK

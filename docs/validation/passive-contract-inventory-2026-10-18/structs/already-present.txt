@@ -1,6 +1,0 @@
-/workspace/ReactivePresentationFoundation/src/RPF.Input.Manipulations/Manipulator2D.cs:17:public struct Manipulator2D
-/workspace/ReactivePresentationFoundation/schema/browser-base-api.cs.template:39:    public struct MSG
-/workspace/ReactivePresentationFoundation/src/RPF.UIAutomationClient/Automation/ClientSideProviderDescription.cs:19:public struct ClientSideProviderDescription
-/workspace/ReactivePresentationFoundation/src/RPF.Ribbon/RibbonControlLength.cs:22:public struct RibbonControlLength : IEquatable<RibbonControlLength>
-/workspace/ReactivePresentationFoundation/src/RPF.PresentationFramework/ThemeMode.cs:19:public readonly struct ThemeMode : IEquatable<ThemeMode>
-/workspace/ReactivePresentationFoundation/src/RPF.PresentationFramework/Controls/HierarchicalVirtualizationConstraints.cs:16:public struct HierarchicalVirtualizationConstraints

@@ -4,10 +4,10 @@ Status: PASS on all four required routes. The [shared-source sample](../../../sa
 
 | Route | Deterministic receipt | UI | Physical Home | Popup/container eligibility |
 | --- | --- | --- | --- | --- |
-| Windows WPF | [PASS](windows-wpf.txt) | [baseline](windows-wpf.png) | [PASS](windows-wpf-physical-key.png) | [PASS](windows-wpf-popup.png) |
-| Windows Portable RPF | [PASS](windows-rpf.txt) | [parity](windows-rpf.png) | [PASS](windows-rpf-physical-key.png) | [PASS](windows-rpf-popup.png), [pointer selection](windows-rpf-pointer-selection.png) |
-| WSL2 X11/XWayland | [PASS](linux-x11.txt) | [parity](linux-x11.png) | [PASS](linux-x11-physical-key.png) | [PASS](linux-x11-explicit-popup.png) |
-| WSL2 native Wayland | [PASS](linux-wayland.txt) | [parity](linux-wayland.png) | [PASS](linux-wayland-physical-key.png) | [PASS](linux-wayland-popup.png) |
+| Windows WPF | PASS | baseline | PASS | PASS |
+| Windows Portable RPF | PASS | parity | PASS | PASS, pointer selection |
+| WSL2 X11/XWayland | PASS | parity | PASS | PASS |
+| WSL2 native Wayland | PASS | parity | PASS | PASS |
 
 The Windows runs used .NET SDK `11.0.100-rc.2.26504.105`. Linux used a self-contained `linux-x64` cross-publish on WSL2 kernel `6.6.87.2-microsoft-standard-WSL2`; this validates the Linux runtime without installing an SDK in the `RPFLocal` distro. X11 was forced with `DISPLAY=:0` and `WAYLAND_DISPLAY` removed. Native Wayland was forced with `WAYLAND_DISPLAY=wayland-0`, `XDG_RUNTIME_DIR=/mnt/wslg/runtime-dir` and `DISPLAY` removed.
 

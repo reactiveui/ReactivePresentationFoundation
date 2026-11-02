@@ -28,4 +28,4 @@ This evidence exercises the writer's constructors, settings snapshot, XML/text/s
 
 The same source also passes strict Release System.Xaml builds on .NET 8, 9 and 11. Those are build-only results; the latest actual runtime comparison and scoped coverage above remain .NET 10.
 
-The separate [04:32 UTC hourly regression](validation/hourly-regression-2026-10-17-0432/report.md) records eight consumer and four producer rebuilds, 2,884 passing existing Linux .NET 10 tests and two successful samples against the captured composed source. This operational result does not expand the focused oracle, metadata or coverage scope above.
+The separate 04:32 UTC hourly regression records eight consumer and four producer rebuilds, 2,884 passing existing Linux .NET 10 tests and two successful samples against the captured composed source. This operational result does not expand the focused oracle, metadata or coverage scope above.

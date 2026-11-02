@@ -1,9 +1,0 @@
-{
-  "StartedUtc": "2026-10-17T04:40:46.0106358Z",
-  "InventorySha256": "6edd1fd0554d54dead81c8cc633f068dfc9949ffa209251e422a579bbbb1596d",
-  "ToolSha256": "736083a1b1e716538c9bae277e1fda29f2c4d076f13059da72d3e04f2dff39c6",
-  "Target": "/workspace/ReactivePresentationFoundation/artifacts/hourly-regression-v11/pinned",
-  "Files": 1021,
-  "LogicalBytes": 1463208790,
-  "ProcessInspectionLimitation": "The two exact UID-0 platform daemons are verified only by PID, UID tuple, start ticks and exact command line. Their cwd/exe/open descriptors are unreadable under task UID 1000 and are NOT proven free of the retiring path. Every other live process requires full inspection. Process scans are snapshots, not a lock against new consumers; root must maintain the reviewed consumer exclusion while execution runs."
-}

@@ -1,1 +1,0 @@
-Microsoft.WindowsDesktop.App.Ref|9.0.21

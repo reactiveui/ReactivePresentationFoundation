@@ -1,1 +1,0 @@
-{"method":"Index","exception":"System.IO.FileLoadException","Message":"Could not load file or assembly \u0027WindowsBase, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35\u0027. The located assembly\u0027s manifest definition does not match the assembly reference. (0x80131040)"}

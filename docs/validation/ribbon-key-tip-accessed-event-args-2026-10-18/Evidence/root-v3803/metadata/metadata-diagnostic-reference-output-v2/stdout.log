@@ -1,9 +1,0 @@
-{
-  "passed": true,
-  "rawEqual": false,
-  "normalizedEqual": true,
-  "expectedDistinctAccessorDifferences": 2,
-  "duplicatedExtractionRowsRemoved": 4,
-  "accessors": ["get_TargetKeyTipScope", "set_TargetKeyTipScope"],
-  "scope": "Diagnostic only: preserves the raw failure and removes exactly the two compiler-generated accessor attributes duplicated in method and property views."
-}

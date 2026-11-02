@@ -1,8 +1,0 @@
-Popup Width=152.28125, Height=23
-Standalone separator offered 120x24: Desired=Size { Width = 0, Height = 1 }
-Window: Desired=Size { Width = 152.28125, Height = 23 }; Render=Size { Width = 152.28125, Height = 23 }; Bounds=Rect { X = 0.359375, Y = 0, Width = 152.28125, Height = 23, Left = 0.359375, Top = 0, Right = 152.640625, Bottom = 23 }
-StackPanel: Desired=Size { Width = 152.28125, Height = 23 }; Render=Size { Width = 152.28125, Height = 23 }; Bounds=Rect { X = 0, Y = 0, Width = 152.28125, Height = 23, Left = 0, Top = 0, Right = 152.28125, Bottom = 23 }
-MenuItem: Desired=Size { Width = 152.28125, Height = 22 }; Render=Size { Width = 152.28125, Height = 22 }; Bounds=Rect { X = 0, Y = 0, Width = 152.28125, Height = 22, Left = 0, Top = 0, Right = 152.28125, Bottom = 22 }
-ContentPresenter: Desired=Size { Width = 120.28125, Height = 13.96875 }; Render=Size { Width = 120.28125, Height = 22 }; Bounds=Rect { X = 20, Y = 0, Width = 120.28125, Height = 22, Left = 20, Top = 0, Right = 140.28125, Bottom = 22 }
-TextBlock: Desired=Size { Width = 120.28125, Height = 13.96875 }; Render=Size { Width = 120.28125, Height = 22 }; Bounds=Rect { X = 0, Y = 0, Width = 120.28125, Height = 22, Left = 0, Top = 0, Right = 120.28125, Bottom = 22 }
-Separator: Desired=Size { Width = 0, Height = 1 }; Render=Size { Width = 152.28125, Height = 1 }; Bounds=Rect { X = 0, Y = 22, Width = 152.28125, Height = 1, Left = 0, Top = 22, Right = 152.28125, Bottom = 23 }

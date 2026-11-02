@@ -1,8 +1,0 @@
-M	src/RPF.PresentationCore/Visual.TreeTransactions.cs
-M	src/RPF.PresentationCore/Visual.cs
-M	src/RPF.PresentationFramework/Documents/TextElement.cs
-M	src/RPF.PresentationFramework/FrameworkContentElement.cs
-M	src/RPF.PresentationFramework/FrameworkElement.Lifecycle.cs
-M	src/RPF.PresentationFramework/FrameworkElement.cs
-M	src/RPF.WindowsBase/DependencyObject.cs
-M	tests/RPF.Presentation.Tests/FrameworkElementLifecycleTests.cs

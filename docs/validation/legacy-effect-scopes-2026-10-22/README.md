@@ -14,7 +14,7 @@ query identity, lifecycle/thread ordering, mutation/retirement and unchanged pix
 for direct and Drawing resource playback. Existing state, brush, cache, image,
 viewport/video and retained geometry regressions also pass.
 
-The [declared symbol report](declared-surface.json) now has three missing
+The declared symbol report now has three missing
 DrawingContext operations and zero extra rows. The same ordinary source caller
 compiles against RPF and WPF 10.0.13 references. The adjacent C# auditor accepts
 framework references, candidate paths, WPF reference paths and type names as four

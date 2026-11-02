@@ -21,7 +21,7 @@ Linux net10.0 builds pass with zero warnings/errors. Seventy-five selected tests
 
 The fourteen new cases cover mapping/crops, tile mirroring, detached UIElement clipping and opacity, cycles, shared allocation rejection/recovery, generic container and clipped bounds, and direct/nested video rejection. Existing reentrant same-root viewport rendering exposed a guard regression during development; independent root calls now have separate visual paths while brush playback shares its caller's path. The original viewport tests pass without assertion changes. Final receipts accompany this file.
 
-The [scoped declaration audit](surface.json) retains zero missing/extra VisualBrush symbols against Microsoft.WindowsDesktop.App.Ref 10.0.13 using the [existing C# auditor](../symbol-text-pointers-2026-10-22/SurfaceAudit.cs). No new public/protected API is introduced. The audit excludes most attributes, recursive annotations, physical owner identity and runtime equivalence.
+The scoped declaration audit retains zero missing/extra VisualBrush symbols against Microsoft.WindowsDesktop.App.Ref 10.0.13 using the existing C# auditor. No new public/protected API is introduced. The audit excludes most attributes, recursive annotations, physical owner identity and runtime equivalence.
 
 ```sh
 dotnet build tests/RPF.Wpf.Skia.Tests -f net10.0 --no-restore

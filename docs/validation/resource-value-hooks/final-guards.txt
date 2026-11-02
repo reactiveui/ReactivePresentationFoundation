@@ -1,8 +1,0 @@
-All18 frozen candidate010 DLL/PDB/XML outputs: SHA256 PASS before/after runtime replays.
-Product source2files: exactprebuild010 hashes unchanged after all gates.
-Focused005 exactcommitted testsource f6515743aef485427e14592644106198807f20a661777940d9488f16c6837f9f: SHA256PASS before/after compilation/runtime.
-Focused005 validationproject and3actor files: SHA256PASS before/after final010/rejected007 executions.
-Legacy0033actor files: SHA256PASS before/after final010 fullrun.
-Alltracked existing Presentation tests: SHA256PASS before/after legacyfullrun; sourceunchanged from parent.
-Observer003source/project andsameDLL8c081b1c016c9f4354d289662882ff6efaace0a5b92e8e50fdde0ebc13032b78: SHA256PASS before/after baseline/final.
-Immediatebaseline rawsourcecopies/fullruntimeclosure: SHA256PASS after gates.

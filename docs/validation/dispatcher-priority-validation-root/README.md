@@ -48,7 +48,7 @@ operation controls remain 168/200 B, raw 80 B with eight fields, and cached Resu
 access remains zero bytes with stable identity. No before-method timing is
 invented for a missing API, nor any native WPF performance comparison claimed.
 
-The [isolated report](../dispatcher-priority-validation/REPORT.md) preserves its
+The isolated report preserves its
 earlier DTO and Events epochs; [peer review](../dispatcher-priority-validation-independent/README.md)
 accepts that frozen delivery. Those older counts are separate from the P2
 composition above. See the [user guide](../../dispatcher-priority-validation.md)

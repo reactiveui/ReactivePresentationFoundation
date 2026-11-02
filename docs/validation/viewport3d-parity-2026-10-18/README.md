@@ -6,10 +6,10 @@ This evidence records one shared WPF XAML and C# source tree running on native M
 
 | Host | Rendering path | Initial depth pick | Full scenario | Evidence |
 | --- | --- | --- | --- | --- |
-| Windows | Microsoft WPF | PASS | PASS | [initial](windows-wpf-initial.png), [full](windows-wpf-full.png) |
-| Windows | Portable RPF | PASS | PASS | [initial](windows-portable-initial.png), [full](windows-portable-full.png) |
-| WSL2 Linux | Portable RPF, X11 forced | PASS | PASS | [initial](linux-x11-initial.png), [full](linux-x11-full.png) |
-| WSL2 Linux | Portable RPF, native Wayland forced | PASS | PASS | [initial](linux-wayland-initial.png), [full](linux-wayland-full.png) |
+| Windows | Microsoft WPF | PASS | PASS | initial, full |
+| Windows | Portable RPF | PASS | PASS | initial, full |
+| WSL2 Linux | Portable RPF, X11 forced | PASS | PASS | initial, full |
+| WSL2 Linux | Portable RPF, native Wayland forced | PASS | PASS | initial, full |
 
 Every initial receipt reports eight mesh intersections and the same nearest hit: distance `8.900`, triangle `4,5,6`, barycentric weights `0.500,0.000,0.500`, and point `0,0,1`. Every full receipt reports `near-first=True`, `moved-far-first=True`, `orthographic-far-first=True`, `barycentric=True`, `ancestry=True`, `named=True`, `shared-mesh=True`, and `material=True`.
 
@@ -30,7 +30,7 @@ Semantic behavior matches across all four paths. Native WPF and Portable RPF int
 - Native viewport engine: the copied Windows and Linux binaries match their RID-specific Rust build outputs by SHA-256.
 - Framework repair: signed commit `efcbee52e8da6350b75b65674cb84a37020d19b5` teaches the XAML compiler to route WPF's explicit `PresentationCore` CLR namespace through the typed scene emitter.
 
-The complete build, test, and native-binary receipts are in [BUILD-RECEIPTS.md](BUILD-RECEIPTS.md). Use [SHA256SUMS](SHA256SUMS) to verify the eight screenshots.
+The complete build, test, and native-binary receipts are in BUILD-RECEIPTS.md. Use SHA256SUMS to verify the eight screenshots.
 
 ## Scope boundary
 

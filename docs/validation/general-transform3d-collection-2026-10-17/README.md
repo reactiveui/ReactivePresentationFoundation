@@ -1,6 +1,6 @@
 # GeneralTransform3DCollection evidence — 2026-10-17
 
-[evidence.tar.xz](evidence.tar.xz) is a retained scoped snapshot; [evidence.sha256](evidence.sha256) verifies the archive. The archive's `SHA256SUMS` verifies its payload. Original absolute paths in receipts identify the producer's workspace and remain unmodified.
+evidence.tar.xz is a retained scoped snapshot; evidence.sha256 verifies the archive. The archive's `SHA256SUMS` verifies its payload. Original absolute paths in receipts identify the producer's workspace and remain unmodified.
 
 The accepted `accepted/launcher/receipt.json` records .NET 10.0.13 execution of the V892 runner, exit code 0 and no timeout. Raw stdout, stderr, TUnit JSON/HTML and Cobertura XML are retained. All 12 focused tests passed. `collection-coverage-receipt.json` records 155/155 executable lines and 38/38 branches. `graph-coverage-receipt.json`, `graph-changed-lines.json` and `graph-changed.diff` scope the new internal boundary against C146 to 25/25 executable changed lines and 10/10 branches. Both pass the 98% gate; whole assembly coverage is not claimed.
 

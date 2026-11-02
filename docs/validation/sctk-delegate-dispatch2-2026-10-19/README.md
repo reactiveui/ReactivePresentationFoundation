@@ -43,7 +43,7 @@ which proposed removing that direct implementation. The compiled
 conflicting blanket implementation establish that it remains direct. The
 clipboard's unit-data keyboard/pointer implementations likewise remain direct.
 
-The retained [exact macro expansion](evidence/current-main-v3955/delegate-dispatch2-expansion.txt)
+The retained exact macro expansion
 shows the callback's `&QueueHandle<State>` passed unchanged to both
 `data.event(...)` and `UserData::event_created_child(...)`. The blanket does
 not capture, replace, or construct a queue handle.

@@ -16,7 +16,7 @@ Original14-row journal001 formerly exited1 on callback-clears-Template; it now c
 
 The normal C# lab executes all10modes/23PNGs. Four HCC images are byte-identical to the c146 images individually inspected by Root: replacement centeredred20×10→30×18; base green4px header above blue6→14px content, desired20×10→30×18; bothM1→2/A1→2 and whiteoutside. JSON retains raw bounds/desired/render/pixels/hits/header sizes. The actual SDK dashboard library executes window construction/layout and routed resize/mode callbacks for all10modes; it does not show a native window or establish whole executable/XAML compilation, overflow clipping, native theme/selection order, or complete GroupBox/Expander/TabItem/Core sealing parity.
 
-![Replacement after resize](images/HeaderedContentLayoutProbe-replace-resized.png)
-![Base header/content after resize](images/HeaderedContentLayoutProbe-base-resized.png)
+Replacement after resize
+Base header/content after resize
 
 Reproduce using [the source-owned fixtures](../../../validation/HeaderedContentLayoutDispatch/README.md) and [the C# lab](../../../samples/LayoutControlLab/README.md); see [the feature guide](../../guides/headered-content-layout-dispatch.md). Historical first compiler-path setup, sparse checkout/staging, strict analyzer and before runtime failures remain explicitly classified rather than erased. The raw reports and binary actors remain in ignored workspaces, while this compact packet retains sources, summaries, selected raw observations and pinned inputs.

@@ -1,3 +1,0 @@
-/tmp/rpf-dispatcher-operation-callback/artifacts/dispatcher-operation-callback/composed/windowsbase-results/RPF.WindowsBase.Tests_net10.0_x64.trx: OK
-/tmp/rpf-dispatcher-operation-callback/artifacts/dispatcher-operation-callback/composed/presentation-results/RPF.Presentation.Tests_net10.0_x64.trx: OK
-/tmp/rpf-dispatcher-operation-callback/artifacts/dispatcher-operation-callback/composed/skia-results/RPF.Wpf.Skia.Tests_net10.0_x64.trx: OK

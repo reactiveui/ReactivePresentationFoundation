@@ -1,1 +1,0 @@
-dotnet validation/FrameworkName/PortableHost/bin/Release/net10.0/FrameworkName.PortableHost.dll

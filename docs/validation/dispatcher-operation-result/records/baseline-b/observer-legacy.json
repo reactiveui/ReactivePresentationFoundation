@@ -1,1 +1,0 @@
-{"product":"/tmp/rpf-api-workers/dispatcher-base-result/artifacts/dispatcher-base-result/baseline-b/observer-runtime/RPF.WindowsBase.dll","sha256":"9279d7fca2cb6013604deb4bfc7d3bd0d5cd76ebd9887f142c2954c613473e63","scenario":"cached-legacy-delegate-queue-and-pump","iterations":200000,"bytesPerOperation":264,"elapsedTicks":588769990,"frequency":1000000000}

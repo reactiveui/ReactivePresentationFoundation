@@ -1,1 +1,0 @@
-{"method":"Measure","result":{"name":"current","iterations":4096,"bytes":229376,"bytesPerOperation":56,"elapsedTicks":2638732,"frequency":1000000000,"sameThread":true,"sinkAlive":false,"publicationStackBytes":80,"sourceStampStackBytes":24,"currentRequestShallowBytes":56,"frameShallowBytes":null}}

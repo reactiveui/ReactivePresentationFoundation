@@ -1,1 +1,0 @@
-{"passed":true,"assertions":37,"failures":0,"caseCount":8}

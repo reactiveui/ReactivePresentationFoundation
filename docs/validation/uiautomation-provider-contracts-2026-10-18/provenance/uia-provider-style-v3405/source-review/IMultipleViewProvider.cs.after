@@ -1,1 +1,0 @@
-#nullabledisable[ComVisible(true)][Guid("6278cab1-b556-4a1a-b4e0-418acc523201")][InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]publicinterfaceIMultipleViewProviderstringGetViewName(intviewId);voidSetCurrentView(intviewId);intCurrentViewget;int[]GetSupportedViews();

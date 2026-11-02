@@ -1,6 +1,0 @@
-/workspace/ReactivePresentationFoundation/validation/DashboardClipboardRepairV434/CoverageControlsV525/Controls.cs(205,9): error SST1449: Replace this 'Console.WriteLine' call with the application's logging abstraction (https://github.com/glennawatson/RoslynCommonAnalyzers/blob/main/docs/rules/SST1449.md)
-/workspace/ReactivePresentationFoundation/validation/DashboardClipboardRepairV434/CoverageControlsV525/Controls.cs(198,39): error SST2101: Replace this collection creation with a collection expression (https://github.com/glennawatson/RoslynCommonAnalyzers/blob/main/docs/rules/SST2101.md)
-/workspace/ReactivePresentationFoundation/validation/DashboardClipboardRepairV434/CoverageControlsV525/Controls.cs(230,38): error PSH1315: 'GetResult' parks this thread on 'stdout'; await instead of blocking (https://github.com/glennawatson/RoslynCommonAnalyzers/blob/main/docs/rules/PSH1315.md)
-/workspace/ReactivePresentationFoundation/validation/DashboardClipboardRepairV434/CoverageControlsV525/Controls.cs(230,71): error PSH1315: 'GetResult' parks this thread on 'stderr'; await instead of blocking (https://github.com/glennawatson/RoslynCommonAnalyzers/blob/main/docs/rules/PSH1315.md)
-
-The build failed. Fix the build errors and run again.

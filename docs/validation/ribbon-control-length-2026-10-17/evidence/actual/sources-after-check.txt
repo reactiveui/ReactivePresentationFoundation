@@ -1,3 +1,0 @@
-src/RPF.Ribbon/RibbonControlLength.cs: OK
-src/RPF.Ribbon/RibbonControlLengthConverter.cs: OK
-src/RPF.Ribbon/RibbonControlLengthUnitType.cs: OK

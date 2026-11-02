@@ -6,7 +6,7 @@ Linux net10.0 builds pass with zero warnings/errors. Forty selected tests pass: 
 
 Tests use actual Skia pixel playback with bounded fixture-native frame buffers and the managed viewport/media event and ownership protocols. They prove pixels, alpha, lease return, source closure, omission retirement, failed-tile recovery and reentrant same-root generation fencing. They do not certify a hardware GPU driver, external decoder, or macOS compositor. Unopened-video tests now check transparent output; the new media fixture cases verify real supplied video pixels rather than merely removing the old rejection assertion.
 
-The [scoped VisualBrush declaration audit](surface.json) retains zero missing/extra symbols against Microsoft.WindowsDesktop.App.Ref 10.0.13 using the [existing C# auditor](../symbol-text-pointers-2026-10-22/SurfaceAudit.cs). No public API or signing changes are introduced. Most attributes, recursive annotations, physical identity and runtime equivalence remain outside that comparison.
+The scoped VisualBrush declaration audit retains zero missing/extra symbols against Microsoft.WindowsDesktop.App.Ref 10.0.13 using the existing C# auditor. No public API or signing changes are introduced. Most attributes, recursive annotations, physical identity and runtime equivalence remain outside that comparison.
 
 ```sh
 dotnet build tests/RPF.Wpf.Skia.Tests -f net10.0 --no-restore

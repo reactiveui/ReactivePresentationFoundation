@@ -1,1 +1,0 @@
-005 broadened comparison deliberately stopped at changed PF/Condition source; no PF or consumer output was reused. 007 scopes complete equality to reused prerequisites, build/config, schema and generator. WindowsBase output is bootstrap only and is rebuilt for the new friend.

@@ -14,7 +14,7 @@ Three alternating fresh-process pairs each retain 100,000 actual controls. With 
 
 The aggregate Rust `rpf-window` run passes 7/8 tests. Its single failure is second-owner creation returning 0 after an event loop was created on a separate Rust test thread. A separately run popup-focus/placement test also fails: it expected outside motion `(330.0, 10.0)` and observed retained inside motion `(10.0, 10.0)`. The activated-popup key/text/modifier test passes separately. These native-window outcomes are distinct from the ProgressBar-specific generated-sample interaction and do not establish broad native compatibility.
 
-Current-source hashes and receipt digests are listed in the [raw evidence map](raw-mapping.json). Producer artifacts are identified by path and SHA-256; historical pre-rebase copies remain separately labeled and preserved.
+Current-source hashes and receipt digests are listed in the raw evidence map. Producer artifacts are identified by path and SHA-256; historical pre-rebase copies remain separately labeled and preserved.
 
 ## Historical evidence: pre-rebase source at 1e8
 

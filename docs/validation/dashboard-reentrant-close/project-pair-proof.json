@@ -1,6 +1,0 @@
-{
-  "passed": true,
-  "scope": "Byte-exact pair after replacing only SDK attribute; all project properties/items identical.",
-  "rpfProject": "/tmp/rpf-dashboard-reentrant-review/source-after/samples/OperationsDashboard/OperationsDashboard.App/OperationsDashboard.App.csproj",
-  "baselineProject": "/tmp/rpf-dashboard-reentrant-review/source-after/samples/OperationsDashboard/OperationsDashboard.App/OperationsDashboard.App.csproj.before"
-}

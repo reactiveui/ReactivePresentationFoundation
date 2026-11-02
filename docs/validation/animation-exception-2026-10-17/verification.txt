@@ -1,9 +1,0 @@
-Verification performed 2026-10-17 UTC; no build/test execution performed by this documentation pass.
-Repository CWD: /workspace/ReactivePresentationFoundation
-Fresh extraction CWD: /tmp/animation-verify-v1114.YvsIgs
-Command from extraction CWD: sha256sum -c SHA256SUMS
-Result: exit 0, all 123 manifest entries OK.
-Outer checksum CWD: /workspace/ReactivePresentationFoundation/docs/validation/animation-exception-2026-10-17
-Command: sha256sum -c evidence.sha256
-Result: exit 0, evidence.tar.xz OK.
-Archive file paths are relative; no links, DLL, PDB or nupkg files retained.

@@ -1,8 +1,0 @@
-tests/RPF.WindowsBase.Tests/GroupDescriptionFoundationTests.Callbacks.cs: OK
-tests/RPF.WindowsBase.Tests/GroupDescriptionFoundationTests.Collections.cs: OK
-tests/RPF.WindowsBase.Tests/GroupDescriptionFoundationTests.Getter.cs: OK
-tests/RPF.WindowsBase.Tests/GroupDescriptionFoundationTests.Helpers.cs: OK
-tests/RPF.WindowsBase.Tests/GroupDescriptionFoundationTests.Lifetime.cs: OK
-tests/RPF.WindowsBase.Tests/GroupDescriptionFoundationTests.Threading.cs: OK
-tests/RPF.WindowsBase.Tests/GroupDescriptionFoundationTests.cs: OK
-src/RPF.WindowsBase/GroupDescription.cs: OK

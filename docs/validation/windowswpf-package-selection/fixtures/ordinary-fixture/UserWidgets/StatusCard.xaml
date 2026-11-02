@@ -1,3 +1,0 @@
-<UserControl x:Class="UserWidgets.StatusCard" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-<Border Padding="12"><StackPanel><TextBlock Text="Ordinary WPF library" /><ProgressBar x:Name="Progress" Minimum="0" Maximum="100" Value="42" /><Button x:Name="RefreshButton" Content="Refresh" Click="Refresh"><Button.Template><ControlTemplate TargetType="Button"><Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}"><ContentPresenter /></Border></ControlTemplate></Button.Template></Button></StackPanel></Border>
-</UserControl>

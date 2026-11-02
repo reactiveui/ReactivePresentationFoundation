@@ -1,7 +1,0 @@
-/tmp/rpf-relative-source-final-build/final/delivery.sha256: OK
-/tmp/rpf-relative-source-final-build/final/delivery-paths.txt: OK
-/tmp/rpf-relative-source-final-build/final/implementation.patch: OK
-/tmp/rpf-relative-source-current-preflight/validation/RelativeSource/Metadata/Program.cs: OK
-/tmp/rpf-relative-source-current-preflight/validation/RelativeSource/RuntimeHost/Program.cs: OK
-/tmp/rpf-relative-source-current-preflight/validation/RelativeSource/Costs/Program.cs: OK
-/workspace/ReactivePresentationFoundation/artifacts/relative-source-root/current43de/root-verification.json: OK

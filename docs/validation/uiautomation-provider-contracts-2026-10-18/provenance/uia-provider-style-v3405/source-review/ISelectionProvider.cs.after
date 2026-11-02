@@ -1,1 +1,0 @@
-#nullabledisable[ComVisible(true)][Guid("fb8b03af-3bdf-48d4-bd36-1a65793be168")][InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]publicinterfaceISelectionProviderIRawElementProviderSimple[]GetSelection();boolCanSelectMultiple[return:MarshalAs(UnmanagedType.Bool)]get;boolIsSelectionRequired[return:MarshalAs(UnmanagedType.Bool)]get;

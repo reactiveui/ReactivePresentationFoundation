@@ -1,6 +1,0 @@
-Applied patch to 'README.md' cleanly.
-Applied patch to 'docs/control-benchmarks.md' cleanly.
-Applied patch to 'docs/desktop-menus.md' cleanly.
-Applied patch to 'samples/DesktopControlLab/MainWindow.Layout.cs' cleanly.
-Applied patch to 'samples/DesktopControlLab/README.md' cleanly.
-Applied patch to 'samples/OperationsDashboard/README.md' cleanly.

@@ -1,1 +1,0 @@
-Canonical serialization hook metadata match: True

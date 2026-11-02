@@ -1,1 +1,0 @@
-Initial AST fixer correctly rejected a single named underscore lambda parameter at FrameworkAutomaticInitializationTests:124 before inserting a discard there; earlier partial file edits were restored. Revised fixer validates all files before writing and renames unused single underscore parameters only when no identifier references exist.

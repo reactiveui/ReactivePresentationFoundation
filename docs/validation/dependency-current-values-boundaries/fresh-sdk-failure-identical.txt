@@ -1,7 +1,0 @@
-LocalCoercionFailure: identical
-LocalValidationFailure: identical
-LocalNewerCurrent: identical
-LocalPendingWrapper: identical
-LocalUnsetObservation: identical
-AcceptedRetirementReturningOldCandidate: identical
-RejectedValidationReturningOldCandidate: identical

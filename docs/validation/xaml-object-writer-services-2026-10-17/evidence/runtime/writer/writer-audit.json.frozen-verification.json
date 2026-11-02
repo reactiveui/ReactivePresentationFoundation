@@ -1,7 +1,0 @@
-{
-  "Policy": "Exact entire public observation schema and recursive structured values; ONLY Error.Raw and recursive Inner.Raw diagnostic text excluded. Provenance is in separate sidecars.",
-  "Pass": true,
-  "ExpectedRows": 200,
-  "ActualRows": 200,
-  "Differences": []
-}

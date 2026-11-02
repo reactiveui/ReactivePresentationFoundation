@@ -16,4 +16,4 @@ Only two UID-0 platform daemons were exempted from cwd, executable-link and open
 
 The first audit rejected an evidence directory inside the repository before deletion began. Its original diagnostic is retained in `records/audit-rejected-location.log`; the corrected external audit, verification and execution passed.
 
-This retirement supersedes the v11 pinned-retention statement in the historical [v11 report](../hourly-regression-2026-10-17-0313/report.md). The replacement [v12 report](../hourly-regression-2026-10-17-0432/report.md) records the current retained baseline. Both reports now link to this retirement. Original machine receipts, runtime logs and result archives remain unchanged.
+This retirement supersedes the v11 pinned-retention statement in the historical v11 report. The replacement v12 report records the current retained baseline. Both reports now link to this retirement. Original machine receipts, runtime logs and result archives remain unchanged.

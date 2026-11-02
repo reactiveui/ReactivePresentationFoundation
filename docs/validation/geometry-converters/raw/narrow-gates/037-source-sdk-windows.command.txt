@@ -1,1 +1,0 @@
-dotnet build validation/GeometryConverters/SourceSdk/GeometryConverters.SourceSdk.csproj -c Release -p:RPFBackend=WindowsWpf -p:RPFRuntimeTargetFrameworks=net10.0 -p:CopyLocalRuntimeTargetAssets=false -m:1 -p:UseSharedCompilation=false --disable-build-servers --nologo

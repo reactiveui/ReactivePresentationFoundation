@@ -1,1 +1,0 @@
-{"scenario":"foreign-token-access","requirements":{"foreignFactoryAccessRejectedBeforeInvocation":true,"foreignOwnedInstanceAccessRejected":true,"foreignAccessDidNotPublishAnApplication":true,"originalOwnerStillConstructedItsActualInstance":true}}

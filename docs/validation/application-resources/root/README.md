@@ -1,3 +1,0 @@
-# Orchestrator resource replay
-
-Eight focused ApplicationResourceTests passed. The unchanged Microsoft-reference fixture returned29 and verified its before/after hash. All162 executable/runtime support files and15 fixture closure files matched before/after, independent of enumeration order. An initial broad enumeration included two generated reports; their expected replacement was excluded from the executable-input comparison and the original broad inventory is retained. This replay uses the resource-only historical candidate described by the worker record; it is not a current Header-combined build or Windows WPF execution. Separate combined integration evidence follows with the binding repair.

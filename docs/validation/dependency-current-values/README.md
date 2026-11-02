@@ -4,7 +4,7 @@ This is the bounded `SetCurrentValue` behavior prerequisite for later dependency
 
 The frozen baseline is commit `45a514ca12f2056af776cbd9776a2cf9fc61fcf8` plus the previously reviewed sealing-only product patch. Before product edits, all **517 producer-source hashes** matched the root's coherent 18-file sealing closure. Those source-matched root products were reused transparently. The final closure changes only the WindowsBase DLL, PDB and XML; the other producer inputs and the preapplied Freezable sealing source remain unchanged.
 
-[The generated summary](summary.json) retains before/after observations, exact binary hashes, test failures and report hashes. [Records](records/) retain the build logs and source/product/actor guards. Large test reports remain in ignored `artifacts/dependency-current-values`; their SHA-256 hashes and counters are published in the summary. The C# evidence application can regenerate the summary from those artifacts.
+The generated summary retains before/after observations, exact binary hashes, test failures and report hashes. Records retain the build logs and source/product/actor guards. Large test reports remain in ignored `artifacts/dependency-current-values`; their SHA-256 hashes and counters are published in the summary. The C# evidence application can regenerate the summary from those artifacts.
 
 | Gate | Frozen baseline | Final |
 |---|---:|---:|

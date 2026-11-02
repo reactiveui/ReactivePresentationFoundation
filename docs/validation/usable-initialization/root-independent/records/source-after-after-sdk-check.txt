@@ -1,9 +1,0 @@
-/workspace/ReactivePresentationFoundation/validation/UsableDuringInitialization/Directory.Build.props: OK
-/workspace/ReactivePresentationFoundation/validation/UsableDuringInitialization/Directory.Build.targets: OK
-/workspace/ReactivePresentationFoundation/validation/UsableDuringInitialization/Directory.Packages.props: OK
-/workspace/ReactivePresentationFoundation/validation/UsableDuringInitialization/Genuine/Genuine.csproj: OK
-/workspace/ReactivePresentationFoundation/validation/UsableDuringInitialization/NegativeGenuine/NegativeGenuine.csproj: OK
-/workspace/ReactivePresentationFoundation/validation/UsableDuringInitialization/NegativeShared/Calls.cs: OK
-/workspace/ReactivePresentationFoundation/validation/UsableDuringInitialization/NegativeSourceSdk/NegativeSourceSdk.csproj: OK
-/workspace/ReactivePresentationFoundation/validation/UsableDuringInitialization/Shared/Calls.cs: OK
-/workspace/ReactivePresentationFoundation/validation/UsableDuringInitialization/SourceSdk/SourceSdk.csproj: OK

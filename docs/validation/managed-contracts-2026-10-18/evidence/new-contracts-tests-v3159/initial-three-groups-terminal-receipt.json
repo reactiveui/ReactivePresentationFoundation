@@ -1,7 +1,0 @@
-{
-  "chunk_id": "b89016",
-  "wall_time_seconds": 0.000049827,
-  "exit_code": 1,
-  "original_token_count": 151,
-  "output": "PresentationCore.dll: OK\nPresentationCore.pdb: OK\nPresentationFramework.dll: OK\nPresentationFramework.pdb: OK\nWindowsBase.dll: OK\nWindowsBase.pdb: OK\nPresentationCore.dll: OK\nPresentationCore.pdb: OK\nPresentationFramework.dll: OK\nPresentationFramework.pdb: OK\nWindowsBase.dll: OK\nWindowsBase.pdb: OK\nPresentationCore.dll: OK\nPresentationCore.pdb: OK\nPresentationFramework.dll: OK\nPresentationFramework.pdb: OK\nWindowsBase.dll: OK\nWindowsBase.pdb: OK\nmkdir: cannot create directory ‘/workspace/scratch/new-contracts-tests-v3159/HierarchicalVirtualizationAndScrollInfoTests’: No space left on device\n"
-}

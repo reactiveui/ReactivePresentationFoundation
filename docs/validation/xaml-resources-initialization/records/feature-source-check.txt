@@ -1,6 +1,0 @@
-/dev/shm/rpf-resources-initialization-final/repository/src/RPF.Xaml.Compiler/ResourceEmitter.cs: OK
-/dev/shm/rpf-resources-initialization-final/repository/src/RPF.Xaml.Compiler/XamlEmitter.cs: OK
-/dev/shm/rpf-resources-initialization-final/repository/tests/RPF.Sdk.Tests/AttributeEmitterTests.cs: OK
-/dev/shm/rpf-resources-initialization-final/repository/tests/RPF.Sdk.Tests/FrameworkInitializationCompilerTests.Resources.cs: OK
-/dev/shm/rpf-resources-initialization-final/repository/tests/RPF.Sdk.Tests/FrameworkInitializationCompilerTests.Resources.Support.cs: OK
-/dev/shm/rpf-resources-initialization-final/repository/tests/RPF.Sdk.Tests/FrameworkInitializationCompilerTests.Resources.Scopes.cs: OK

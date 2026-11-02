@@ -1,1 +1,0 @@
-<Project><Target Name="ObserveNativeCopyPlan" BeforeTargets="CopyFilesToOutputDirectory"><WriteLinesToFile File="$(MSBuildProjectDirectory)/native-copy-plan.txt" Lines="@(NativeCopyLocalItems->'%(Identity)')" Overwrite="true"/><Error Condition="'@(NativeCopyLocalItems)' != ''" Text="Native copy plan must be empty for this managed-only validation build."/></Target></Project>

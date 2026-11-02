@@ -1,8 +1,0 @@
-{
-  "scope": "RPF implementation IL only; two affected declaring types (all methods and constructors), symbolic metadata operands, locals and exception regions; no Microsoft method bodies",
-  "beforeEntries": 27,
-  "afterEntries": 27,
-  "changed": [],
-  "added": [],
-  "unchanged": true
-}

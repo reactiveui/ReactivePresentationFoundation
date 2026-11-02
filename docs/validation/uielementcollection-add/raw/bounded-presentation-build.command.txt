@@ -1,1 +1,0 @@
-env DOTNET_GCHeapHardLimit=0x30000000 dotnet build tests/RPF.Presentation.Tests/RPF.Presentation.Tests.csproj -c Release -f net10.0 -r linux-x64 -p:AppendRuntimeIdentifierToOutputPath=false -p:TargetFrameworks=net10.0 -p:RPFRuntimeTargetFrameworks=net10.0 -p:BuildProjectReferences=false -m:1 -p:UseSharedCompilation=false --disable-build-servers

@@ -1,5 +1,0 @@
-9a0dad6272b3559e38a9bbae2243ca8020a05d09f87aa5ae49647102eefa4ed7  src/RPF.Xaml.Compiler/Compiler.cs
-b1167d33b017f11e45b5911691d31bf8c7489605c925bc25c447da12d2020965  src/RPF.Xaml.Compiler/XamlEmitter.cs
-9fd5d2bd339494e165aa5cdbce9f55d9ad088c67f3bc7ceb2f53e1c9a1266461  src/RPF.Xaml.Compiler/AttributeEmitter.cs
-3662b6f0a6a0cdb4bf195e1c13fde414373ab6d16732c1f939d161b51199c03b  src/RPF.Xaml.Compiler/ResourceEmitter.cs
-b2132495852185b0629387111369d46c45749b09373dc6cdca7d1254b8a37b20  src/RPF.Xaml.Compiler/SceneEmitter.cs

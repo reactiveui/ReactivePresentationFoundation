@@ -1,1 +1,0 @@
-/workspace/scratch/manipulations-consumer-v389-run01/direct-net9.0/Program.cs

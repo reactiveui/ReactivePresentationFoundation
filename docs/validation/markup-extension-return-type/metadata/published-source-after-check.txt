@@ -1,2 +1,0 @@
-validation/MarkupReturnType/MetadataReader/MetadataReader.csproj: OK
-validation/MarkupReturnType/MetadataReader/Program.cs: OK

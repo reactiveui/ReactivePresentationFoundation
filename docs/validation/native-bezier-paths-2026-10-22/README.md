@@ -15,10 +15,10 @@ legacy effects, drawing/image/brush/cache, viewport/video and ink tests also pas
 The final product/test build has zero warnings/errors. Per-class logs and counts
 accompany this receipt.
 
-The [declared symbol report](declared-surface.json) is byte-identical to the
+The declared symbol report is byte-identical to the
 previous opacity-mask report: two missing DrawingContext operations and zero extra
 rows, with the same ordinary caller compiling against both reference sets.
-Regenerate with the [previous C# auditor](../drawing-opacity-masks-2026-10-22/SourceAudit.cs).
+Regenerate with the previous C# auditor.
 This section changes private renderer implementation, adding no canonical API
 slots. That scoped declaration check excludes most attributes, recursive
 annotations, physical assembly identity and native runtime equivalence.

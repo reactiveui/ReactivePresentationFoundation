@@ -1,5 +1,0 @@
-  Determining projects to restore...
-  All projects are up-to-date for restore.
-/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Sdks/Microsoft.NET.Sdk/targets/Microsoft.NET.RuntimeIdentifierInference.targets(385,5): message NETSDK1057: You are using a preview version of .NET. See: https://aka.ms/dotnet-support-policy [/tmp/rpf-linux-dispatch-package-source/src/RPF.Sdk/RPF.Sdk.csproj::TargetFramework=net10.0]
-  RPF.Sdk -> /tmp/rpf-linux-dispatch-package-source/src/RPF.Sdk/bin/Release/net10.0/RPF.Sdk.dll
-  Successfully created package '/tmp/rpf-linux-dispatch-package-git-execution/packages/RPF.Sdk.0.1.0-preview.0.132.nupkg'.

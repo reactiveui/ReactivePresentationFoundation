@@ -1,3 +1,0 @@
-From /workspace/ReactivePresentationFoundation
- * remote-tracking branch origin/main -> FETCH_HEAD
-Already up to date.

@@ -1,7 +1,0 @@
-Unhandled exception. System.IO.FileNotFoundException: Could not load file or assembly 'ReactiveUI.Primitives.Core, Version=9.0.0.0, Culture=neutral, PublicKeyToken=null'. The system cannot find the file specified.
-
-File name: 'ReactiveUI.Primitives.Core, Version=9.0.0.0, Culture=neutral, PublicKeyToken=null'
-   at RPF.Core.ReactivePropertyStore.ObserveValue[T](ReactiveProperty`1 property)
-   at System.Windows.DependencyObject.ObserveValue(DependencyProperty property) in /tmp/rpf-application-resources-cfd/src/RPF.WindowsBase/DependencyObject.cs:line 208
-   at Program.<<Main>$>g__Reentry|0_4(String mode) in /tmp/rpf-application-resources-cfd/tools/ApplicationResourceEvidence/Program.cs:line 82
-   at Program.<Main>$(String[] args) in /tmp/rpf-application-resources-cfd/tools/ApplicationResourceEvidence/Program.cs:line 5

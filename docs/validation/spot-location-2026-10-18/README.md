@@ -1,6 +1,6 @@
 # SpotLocation validation — 18 October 2026
 
-**Bounded result: ACCEPT for the passive `System.Windows.Xps.Packaging.SpotLocation` carrier; HOLD for XPS services, release publication, genuine Windows execution, and broad regression coverage.** The sealed v3928 technical closure, v3938 exact-base replay, root clean application, and root focused integration rerun substantiate this result. The type is owned by physical assembly `ReachFramework`; the [consumer guide](../../spot-location.md) describes the bounded contract, and the [root ledger](ROOT-RESULTS.md) separates closure evidence from fresh root execution.
+**Bounded result: ACCEPT for the passive `System.Windows.Xps.Packaging.SpotLocation` carrier; HOLD for XPS services, release publication, genuine Windows execution, and broad regression coverage.** The sealed v3928 technical closure, v3938 exact-base replay, root clean application, and root focused integration rerun substantiate this result. The type is owned by physical assembly `ReachFramework`; the [consumer guide](../../spot-location.md) describes the bounded contract, and the root ledger separates closure evidence from fresh root execution.
 
 The original v3766 packet prepared the passive carrier and evidence fixture. Independent review v3773 found a blocking repository-analyzer omission: the explicit empty constructor lacked the required source-only `SST1433` suppression. The corrected overlay adds that suppression, changes finite-coordinate assertions to raw-bit comparisons, fences the standalone fixture with an empty `Directory.Build.targets`, strengthens official-owner pins, and supplies exact root commands. Final static admission v3789 accepted that corrected lineage. Root re-admission v3825 corrected the documentation merge and comparator wording and added positive/negative comparator and body/storage controls. Documentation review v3828 prepared the GiveFeedback-aware merge. Composite v3833 combined the admitted inputs; trackability review v3843 added the tracked whole-file selector and evidence requirements. Composite v3867 was rejected for stale navigation and incomplete executable controls. Review v3887 supplied corrections, and v3890 sealed the accepted product, fixture, selector, coverage binding, and repeated package audit after QueryContinueDrag.
 
@@ -47,7 +47,7 @@ The licensed source establishes the field bodies, the reference assembly establi
 | Upstream source license | 1,115 bytes; SHA-256 `ae48df11a335dc1a615f4f938b69cba73bcf4485c4f97af49b38efb0f216353b` | Complete dotnet/wpf MIT license, byte-identical to live `DOTNET-WPF-LICENSE.txt` at review time |
 | Desktop package license | 1,137 bytes; SHA-256 `a89886665765362eb77e0f8e26602c924520041d1711b2eedc136434fe4d01ab` | License retained by both pinned desktop packages |
 
-[`SOURCE-MAP.tsv`](SOURCE-MAP.tsv) preserves the type-to-complete-source relationship in a compact machine-readable row. The complete archive member and license, rather than the excerpt alone, are the source and licensing authorities.
+`SOURCE-MAP.tsv` preserves the type-to-complete-source relationship in a compact machine-readable row. The complete archive member and license, rather than the excerpt alone, are the source and licensing authorities.
 
 ## Corrected product and independent-review pins
 
@@ -80,7 +80,7 @@ The `SST1433` and `SST1420` suppressions are analyzer inputs. Because `SuppressM
 
 ## Validation results
 
-The exact receipt hashes and coverage totals are retained in [`CLOSURE-RESULTS.md`](CLOSURE-RESULTS.md); [`ROOT-RESULTS.md`](ROOT-RESULTS.md) records the final bounded decision and distinguishes retained closure evidence from root's fresh replay.
+The exact receipt hashes and coverage totals are retained in `CLOSURE-RESULTS.md`; `ROOT-RESULTS.md` records the final bounded decision and distinguishes retained closure evidence from root's fresh replay.
 
 | Gate | Result | Scope |
 | --- | --- | --- |

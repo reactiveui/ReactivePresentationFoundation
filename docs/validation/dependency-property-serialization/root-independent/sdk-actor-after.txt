@@ -1,1 +1,0 @@
-artifacts/dependency-property-serialization-independent/sdk-runtime/Serialization.SourceSdk.dll: OK

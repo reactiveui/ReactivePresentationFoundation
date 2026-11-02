@@ -1,6 +1,0 @@
-{
-  "fixture": "/workspace/ReactivePresentationFoundation/artifacts/dependency-object-nullable-root-independent/callers/Genuine.dll",
-  "fixtureSha256": "f577450b65d5ad6f00b4f1509f0c228ad8ddc911992b584450d5c5157156baf6",
-  "runtime": "/workspace/ReactivePresentationFoundation/artifacts/dependency-object-nullable-root-independent/before-runtime",
-  "observed": true
-}

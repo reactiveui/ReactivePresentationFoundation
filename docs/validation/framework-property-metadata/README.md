@@ -39,11 +39,11 @@ GitHub Actions credits are exhausted. Native Windows/macOS behavior, physical in
 
 ## Evidence and reproduction
 
-- [products](products/): strict coherent builds, source reviews, exact pins, new Presentation gates and unchanged failing controls replayed after repair.
-- [readonly](readonly/README.md): actual application-time read-only identity, authorization, failure/retry, strict and full WindowsBase gates.
-- [genuine](genuine/README.md): reference declarations, public documentation basis, unchanged callers and exact before/after observations.
-- [regression](regression/README.md): unchanged SDK, renderer and compatibility actors in separate final closures.
-- [allocations](allocations/README.md): all 62 measurements, lifetime/thread controls and complete guarded input inventories.
-- [consumers](consumers/README.md): shared source builds, actual dashboard/native receipts, capture comparison and source/runtime guards.
+- products: strict coherent builds, source reviews, exact pins, new Presentation gates and unchanged failing controls replayed after repair.
+- readonly: actual application-time read-only identity, authorization, failure/retry, strict and full WindowsBase gates.
+- genuine: reference declarations, public documentation basis, unchanged callers and exact before/after observations.
+- regression: unchanged SDK, renderer and compatibility actors in separate final closures.
+- allocations: all 62 measurements, lifetime/thread controls and complete guarded input inventories.
+- consumers: shared source builds, actual dashboard/native receipts, capture comparison and source/runtime guards.
 
 Reusable C# callers and the declaration reader are in [FrameworkMetadataMerge](../../../validation/FrameworkMetadataMerge/README.md); allocation instructions are in [FrameworkMetadata.Measurements](../../../benchmarks/FrameworkMetadata.Measurements/README.md). See the [user guide](../../framework-property-metadata.md) for supported APIs and the [desktop backlog](../../desktop-compatibility-backlog.md) for remaining work. Ledgers preserve original artifact paths as provenance; no implementation/reference binaries are redistributed here. Verify packaged bytes with `sha256sum -c files.sha256` from this folder.

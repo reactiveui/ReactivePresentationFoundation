@@ -6,7 +6,7 @@ The baseline is published commit `552c890a3c5a6182f198d175d9c5ffdf3161082f`. Fin
 
 ## Execution and compilation
 
-Checks ran locally on Debian 13.6/Linux 6.18.44 x64, .NET 10.0.12 and SDK 11.0.100-rc.2.26504.105. Final compiler, SDK tests and all six consumer builds pass with zero warnings/errors. The final combined SDK suite passes all 383 cases, with zero failures or skips. The unchanged prior SDK binary passes all 365 cases with the new compiler. New focused gates pass eleven emission cases and nine generated execution cases; the latter include two existing controls. These overlapping runs are not separate additions to the combined total. See [the SDK evidence](sdk/README.md).
+Checks ran locally on Debian 13.6/Linux 6.18.44 x64, .NET 10.0.12 and SDK 11.0.100-rc.2.26504.105. Final compiler, SDK tests and all six consumer builds pass with zero warnings/errors. The final combined SDK suite passes all 383 cases, with zero failures or skips. The unchanged prior SDK binary passes all 365 cases with the new compiler. New focused gates pass eleven emission cases and nine generated execution cases; the latter include two existing controls. These overlapping runs are not separate additions to the combined total. See the SDK evidence.
 
 The four shared source-SDK probes improve from one control pass and three failures to four passes. They observe actual generated fields/content, root and logical-content lookup before visual materialization, the original alias after Name changes, and a visible target's live forward ElementName binding. Shared C#/XAML input is unchanged. Removing exactly one cached-scope declaration and four registration lines restores the old generated C# byte-for-byte.
 
@@ -32,11 +32,11 @@ Broader owning-scope lookup/registration, post-layout public FindName template l
 
 ## Evidence and reproduction
 
-- [compiler](compiler/README.md): strict producer, source/output/configuration pins and orchestrator/independent reviews.
-- [sdk](sdk/README.md): unchanged actor, focused/full new actor, actual source corrections and classed-dictionary failure history.
-- [syntax](syntax/README.md): actual Microsoft WPF diagnostics and generated field.
-- [genuine](genuine/README.md): unchanged shared inputs, exact generated delta, source-SDK outcomes and separate BAML failures.
-- [allocations](allocations/README.md): all nine observations, exact generated inputs, lifetime/GC controls and complete guarded inventories.
-- [consumers](consumers/README.md): six strict builds, four fresh actors, actual receipts, image comparison and native lifecycle.
+- compiler: strict producer, source/output/configuration pins and orchestrator/independent reviews.
+- sdk: unchanged actor, focused/full new actor, actual source corrections and classed-dictionary failure history.
+- syntax: actual Microsoft WPF diagnostics and generated field.
+- genuine: unchanged shared inputs, exact generated delta, source-SDK outcomes and separate BAML failures.
+- allocations: all nine observations, exact generated inputs, lifetime/GC controls and complete guarded inventories.
+- consumers: six strict builds, four fresh actors, actual receipts, image comparison and native lifecycle.
 
 Reusable examples and commands are in [GeneratedPageNames](../../../validation/GeneratedPageNames/README.md) and [GeneratedPageNames.Measurements](../../../benchmarks/GeneratedPageNames.Measurements/README.md). The [user guide](../../generated-page-names.md) explains supported behavior and remaining limits. Ledgers retain original artifact paths as provenance; no implementation/reference binaries are redistributed here. Verify packaged files with `sha256sum -c files.sha256` from this directory.

@@ -1,1 +1,0 @@
-{"method":"LocalRetirementThenGetterFailure","result":{"origin":"local","before":2,"rawUnset":false,"raw":1,"effectiveAfterOuter":99,"effectiveAfterFreshCoercion":2,"caught":"System.InvalidOperationException","originalGetterFailurePreserved":true}}

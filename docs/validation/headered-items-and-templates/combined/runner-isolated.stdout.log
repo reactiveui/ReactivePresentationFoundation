@@ -1,4 +1,0 @@
-framework-build exit 0
-presentation-build exit 0
-presentation-runtime exit 0
-Combined strict build and actual full Presentation runtime completed; all source/runtime guards unchanged.

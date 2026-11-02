@@ -2,7 +2,7 @@
 
 Status: **accepted from exact successor-validation base `421dd8b83bdb28a09133781ee5dcf46c3522e36d`.**
 
-This record accompanies the accepted `System.Windows.DataFormat` carrier in physical strong-named assembly `PresentationCore`, supplied by project and package `RPF.PresentationCore`. The compact tracked [root evidence](evidence/README.md) binds the final sources, actors, package, commands, results, negative controls, and dirty-state guard.
+This record accompanies the accepted `System.Windows.DataFormat` carrier in physical strong-named assembly `PresentationCore`, supplied by project and package `RPF.PresentationCore`. The compact tracked root evidence binds the final sources, actors, package, commands, results, negative controls, and dirty-state guard.
 
 ## Reviewed contract
 
@@ -25,7 +25,7 @@ The selected WPF 10.0.13 reference surface contains five rows: one constructor, 
 | Reference assembly | `PresentationCore, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35`; SHA-256 `bea140c070282b1b9c42f8637218b88ec27b0ed1de2dd72fb80f138612f8efa5` | Public declaration authority |
 | Runtime assembly | Same assembly identity; SHA-256 `0e605ccc78d7929eb8da4473cdcb6d7ef79db07b3f69e780745ae1f2aa5a6e31` | Selected compiled implementation profile; not an executed Windows oracle |
 
-The complete package, source-member, resource, license, policy, predecessor, and packet identities are in [PINS.md](PINS.md).
+The complete package, source-member, resource, license, policy, predecessor, and packet identities are in PINS.md.
 
 ## Executed validation scope
 
@@ -35,11 +35,11 @@ The tracked combined C# validator uses `PEReader`, `System.Reflection.Metadata`,
 
 ## Root evidence
 
-Every row below is bound to the final composed sources and binaries by the tracked [evidence manifest](evidence/MANIFEST.sha256).
+Every row below is bound to the final composed sources and binaries by the tracked evidence manifest.
 
 | Evidence group | Accepted result |
 | --- | --- |
-| Composition and policy | Guarded navigation preimages, collision/case/symlink checks, evaluated items, central versions, analyzers, and private-worktree isolation pass. The 63f-to-9e interval has zero intersection with all 202 destinations in the exact-63f predecessor packet; six exact-9e evidence additions bring that packet to 208 mapped destinations. The [exact-421 successor review](EXACT-421-SUCCESSOR.md) records zero technical overlap and the semantic reconstruction of all four navigation files. |
+| Composition and policy | Guarded navigation preimages, collision/case/symlink checks, evaluated items, central versions, analyzers, and private-worktree isolation pass. The 63f-to-9e interval has zero intersection with all 202 destinations in the exact-63f predecessor packet; six exact-9e evidence additions bring that packet to 208 mapped destinations. The exact-421 successor review records zero technical overlap and the semantic reconstruction of all four navigation files. |
 | Builds and focused behavior | 24/24 strict four-target actor builds have zero warnings/errors; main and focused actors each pass 4/4 on every target. |
 | Coverage | Product files and union are 100%; the validator is 639/642 lines and 240/243 branches. Every per-file/union loss control returns 1. |
 | Metadata and IL | No-load raw metadata and symbolic bodies pass for REF, runtime, four source actors, and four package actors. The two runtime interfaces, getter flags `2534`, `Create` flags `145`, and one MethodImpl remain explicit. |
@@ -48,7 +48,7 @@ Every row below is bound to the final composed sources and binaries by the track
 | Negative controls | The 80-case validator suite plus project, feed, coverage, dirty, and evidence controls reach the intended semantic gates with exact nonzero exits. |
 | Documentation and evidence | Link/fragment checks, nonempty tracked receipts, deterministic manifest/seal, final diff, authorized external-delta isolation, and immediate dirty-state equality pass. |
 
-The stable-path [root result ledger](ROOT-RESULTS-PENDING.md) contains exact final counts, hashes, and receipt paths. The filename is retained so predecessor links remain valid.
+The stable-path root result ledger contains exact final counts, hashes, and receipt paths. The filename is retained so predecessor links remain valid.
 
 ## Claim boundary
 

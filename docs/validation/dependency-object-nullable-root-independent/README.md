@@ -45,7 +45,7 @@ probes, not assertions that null identifiers are valid at runtime. WPF's
 oblivious annotations do not promise a nonnull returned value or permit an
 invalid identifier. Runtime validation remains unchanged.
 
-The fresh [metadata and preservation results](results/) are explicitly checked:
+The fresh metadata and preservation results are explicitly checked:
 
 | Current independent gate | Result |
 | --- | --- |
@@ -62,7 +62,7 @@ types, slots, implementation flags and nonnullable semantic attributes remain
 included. It preserves existing RPF virtual-slot differences from WPF rather
 than claiming those differences are canonical. The raw metadata remains present.
 The diagnostic Compare tool itself exits 0 when reporting mismatches, so the
-[explicit count assertions](assert-counts.sh.txt) inspect its JSON, including
+explicit count assertions inspect its JSON, including
 the intentional before count of 104.
 
 The emitted-IL reader examines only these five own RPF types, resolving metadata
@@ -74,7 +74,7 @@ post-edit source and all producer inputs are hash-recorded. No runtime algorithm
 new field, caller assertion, test source or execution optimization is introduced.
 No microbenchmark is needed or reported for this annotation-only repair.
 
-[Guards](guards/) pass before/after for all 18 current products, 534 selected
+Guards pass before/after for all 18 current products, 534 selected
 managed/schema/template producer inputs, both entire 66-file private runtimes,
 two callers, 48 diagnostic tool/source files, five SDK/source inputs and the
 new host's four source/five output files. Runtime copies have distinct inodes.
@@ -93,7 +93,7 @@ before-SDK recompilation is claimed here; current before metadata and genuine
 runtime observations use the actual callback baseline.
 
 The [existing published fixture/observer](../../../validation/DependencyObjectNullableCalls/README.md)
-remains the reusable source-admission check. The additional [tool sources](tools/)
+remains the reusable source-admission check. The additional tool sources
 are included as text because their diagnostic implementations were previously
 only hash-referenced in ignored worker artifacts. Restore ordinary source/project
 names in isolated directories. Reference-pack and Roslyn/MetadataLoadContext

@@ -1,5 +1,0 @@
-System.Windows.Media.Brush
-System.Windows.Media.SolidColorBrush
-System.Windows.Media.GradientBrush
-System.Windows.Media.LinearGradientBrush
-System.Windows.Media.RadialGradientBrush

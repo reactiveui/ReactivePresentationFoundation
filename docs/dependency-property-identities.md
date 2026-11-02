@@ -84,7 +84,7 @@ for product/actor guards, failures retained during observer setup and test resul
 
 The current integration includes all preceding foundation changes and an actual
 RPF SDK build of the same physical reference-fixture source. Its separate
-[integration record](validation/dependency-property-identities/root/README.md)
+integration record
 distinguishes current results from the historical isolated worker measurements.
 
 To build the fixture and observer with the .NET 10 SDK or later:

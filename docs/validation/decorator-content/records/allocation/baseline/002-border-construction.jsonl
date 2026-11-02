@@ -1,1 +1,0 @@
-{"name":"border-construction","measured":true,"warmup":128,"iterations":4096,"allocatedBytes":7176192,"bytesPerOperation":1752,"elapsedTicks":7905612,"stopwatchFrequency":1000000000,"gen0":0,"gen1":0,"gen2":0,"thread":1,"coherent":true,"attachedLogicalParentIsOwner":false,"result":31}

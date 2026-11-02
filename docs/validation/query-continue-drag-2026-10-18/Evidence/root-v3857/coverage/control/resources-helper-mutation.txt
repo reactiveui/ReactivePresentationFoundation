@@ -1,1 +1,0 @@
-type=System.Windows.QueryContinueDragEventArgsResources; duplicatedEntriesCleared=6; targetLines=0/3; targetBranches=0/0; rootLines=28/19009; rootBranches=6/10207

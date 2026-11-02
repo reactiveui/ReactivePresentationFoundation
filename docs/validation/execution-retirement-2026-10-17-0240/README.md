@@ -19,16 +19,16 @@ The immutable before and after inventories record paths, directory entries, logi
 - The three retained v9 dependencies used by the frozen v140 host: `ReactiveUI.Primitives.dll`, `ReactiveUI.Primitives.Core.dll`, and `ReactiveUI.Disposables.dll` under `artifacts/hourly-regression-v9/pinned/RPF.WindowsBase.Tests/`.
 - The complete historical evidence roots `docs/validation/hourly-regression-2026-10-16-1620/records`, `validation/ContentFocus/records` (including root evidence), and `validation/XamlReaderWriterExceptionsParity/records`.
 
-The earlier [v9 cleanup receipt](../hourly-regression-2026-10-17-0144/cleanup/README.md) remains separate and unmodified. This retirement introduces no product behavior change and reruns no historical tests.
+The earlier v9 cleanup receipt remains separate and unmodified. This retirement introduces no product behavior change and reruns no historical tests.
 
 ## Durable records
 
-- [Freeze receipt](records/freeze.txt), [verification receipt](records/verify.txt), [completed deletion receipt](records/delete.txt), and [deletion-start marker](records/deletion-started.json).
-- [Negative hash-guard receipt](records/negative-hash-guard.txt): an intentionally wrong before-manifest hash was rejected without mutation after retirement; this is separate from the successful deletion receipts.
-- [Root consumer review](records/consumer-review.txt) and [exact-path consumer search output](records/consumer-reference-search.txt). The empty search output records no matches in the searched executable/project inputs; the review explains the historical evidence and retained consumers.
-- Complete immutable [before inventory](records/before.json.gz) and [after inventory](records/after.json.gz), compressed deterministically with gzip timestamp zero. The uncompressed hashes below pin the original JSON bytes.
-- The exact reviewed [C# helper source](tool/Program.cs), [project](tool/ExecutionRetirementV224.csproj), local [props](tool/Directory.Build.props) / [targets](tool/Directory.Build.targets), and [original preparation instructions](tool/README.md). The original instructions describe the pre-deletion workflow; this is a completed receipt, not authorization to run deletion again.
-- [Bundle SHA-256 manifest](records.sha256), covering this README and every retained record and tool input.
+- Freeze receipt, verification receipt, completed deletion receipt, and deletion-start marker.
+- Negative hash-guard receipt: an intentionally wrong before-manifest hash was rejected without mutation after retirement; this is separate from the successful deletion receipts.
+- Root consumer review and exact-path consumer search output. The empty search output records no matches in the searched executable/project inputs; the review explains the historical evidence and retained consumers.
+- Complete immutable before inventory and after inventory, compressed deterministically with gzip timestamp zero. The uncompressed hashes below pin the original JSON bytes.
+- The exact reviewed C# helper source, project, local props / targets, and original preparation instructions. The original instructions describe the pre-deletion workflow; this is a completed receipt, not authorization to run deletion again.
+- Bundle SHA-256 manifest, covering this README and every retained record and tool input.
 
 | Original uncompressed file | SHA-256 |
 | --- | --- |

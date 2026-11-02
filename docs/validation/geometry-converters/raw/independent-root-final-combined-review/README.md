@@ -1,9 +1,0 @@
-# Root replay of converters on the final composed runtime
-
-The root reviewer independently ran the unchanged replay driver against the frozen 33-file final logical/converter FrameworkName host runtime. All seven functional and three observational entry points in the unchanged WPF-reference fixture `d0ce463c7e5dfe0b2a4bdcdcd6fc01966ef286e52aa04cb8727544c8ef58cb85` returned marker 31. Both converter-discovery records reported exact converter type identity and exact value type identity, with values outside the default load context. The unchanged BCL restoration utility passed all 12 ambient-context cases, LIFO checks, and restoration to the initial context.
-
-Driver SHA-256: `25c7723628e550c3218ad36e14a23ce98822c8f12fb64dc9a0ffbd6813f098a5`. Invoked from `../rpf-converters-current-d085/replay-current-combined.sh`, with `../logical-current-evidence/logical-snapshot-genuine-runtime` as input and this new directory as output. No product, fixture, or utility was rebuilt. The driver executes sequential processes with a 128 MiB managed-heap cap.
-
-All original driver guards passed before/after: 33 source-runtime files, eight restoration-utility source-runtime files, the original genuine fixture, and 19 copied execution inputs. The root also checked all seven frozen converter source files against the actual combined source tree, the full 33-file input runtime inventory, and the driver itself before and after execution. Those additional logs are retained in `../converter-root-final-combined-source-guards`.
-
-This complements the separate pure-converter 1,263-test result and final composed 1,306-test presentation result. It does not replace pending SDK/Skia gates, establish native WPF output for observational cases, or claim Windows/macOS execution or general asynchronous load-context restoration.

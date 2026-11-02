@@ -1,9 +1,0 @@
-Unhandled exception. System.IO.FileNotFoundException: Could not find file '/tmp/rpf-binding-v687/validation/TemplateBindingOriginV720/Focused/bin/Release/net10.0/PresentationCore.dll.orig'.
-File name: '/tmp/rpf-binding-v687/validation/TemplateBindingOriginV720/Focused/bin/Release/net10.0/PresentationCore.dll.orig'
-   at Interop.ThrowExceptionForIoErrno(ErrorInfo errorInfo, String path, Boolean isDirError)
-   at Microsoft.Win32.SafeHandles.SafeFileHandle.Open(String path, OpenFlags flags, Int32 mode, Boolean failForSymlink, Boolean& wasSymlink, Func`4 createOpenException)
-   at Microsoft.Win32.SafeHandles.SafeFileHandle.Open(String fullPath, FileMode mode, FileAccess access, FileShare share, FileOptions options, Int64 preallocationSize, UnixFileMode openPermissions, Int64& fileLength, UnixFileMode& filePermissions, Boolean failForSymlink, Boolean& wasSymlink, Func`4 createOpenException)
-   at System.IO.File.OpenHandle(String path, FileMode mode, FileAccess access, FileShare share, FileOptions options, Int64 preallocationSize)
-   at System.IO.File.ReadAllBytes(String path)
-   at Program.<<Main>$>g__Hash|0_1(String p) in /tmp/template-origin-pdb-proof-v764/Program.cs:line 10
-   at Program.<Main>$(String[] args) in /tmp/template-origin-pdb-proof-v764/Program.cs:line 21

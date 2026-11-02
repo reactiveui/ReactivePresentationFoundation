@@ -1,7 +1,0 @@
-f899b77291248e02c2aa3f736a3c44c259e6e0eb718a55dc8f71fd3ab36baf83  ./README.md
-836ff5587fb696bb36e6519db421b35a673ce8f9dce8522726ddc5aecfed8d0f  ./acceptance.json
-9f4ca1ed12410d207821130b65734e76a62b3dfa1707d5ce9df8acd92e1e98c6  ./evidence.tar.gz
-18582e6653a428ece95dc9110c1bf5725ea29fd7f6f2a15cccc27d91400429dd  ./evidence.tar.gz.sha256
-da2a20f3b42cbd6e1b7304860716aee823baaef6142437e5f3ca6ce1e0e365b3  ./independent-review-v2856/REVIEW.md
-0de255bbb65190147b36fcf1b68603ce004c9a65f5be94ac62c336ae135b4fe6  ./independent-review-v2856/SHA256SUMS
-79cd72120cb083d56fe25a3aaaea31832b796d52d84789dcb411fa19085d0a37  ./seal-verification.log

@@ -15,7 +15,7 @@ The unchanged application sources compose two independent workspaces. Each works
 | WSL2 X11/XWayland | Pass | `RPF_COLLECTION_VIEW_RECEIPT PASS` | Pass |
 | WSL2 native Wayland | Pass | `RPF_COLLECTION_VIEW_RECEIPT PASS` | Pass |
 
-All four routes completed strict analyzers-as-errors builds with the same deterministic result. Exact receipts are available for [Windows WPF](windows-wpf.txt), [Windows Portable RPF](windows-rpf.txt), [WSL2 X11/XWayland](linux-x11.txt), and [WSL2 native Wayland](linux-wayland.txt). GUI evidence is captured for [Windows Portable RPF](windows-rpf.png), [WSL2 X11/XWayland](linux-x11.png), and [WSL2 native Wayland](linux-wayland.png).
+All four routes completed strict analyzers-as-errors builds with the same deterministic result. Exact receipts are available for Windows WPF, Windows Portable RPF, WSL2 X11/XWayland, and WSL2 native Wayland. GUI evidence is captured for Windows Portable RPF, WSL2 X11/XWayland, and WSL2 native Wayland.
 
 ## Compatibility boundary
 

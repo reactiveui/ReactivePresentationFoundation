@@ -1,1 +1,0 @@
-tests/RPF.Presentation.Tests/DependencyPropertySerializationTests.cs: OK

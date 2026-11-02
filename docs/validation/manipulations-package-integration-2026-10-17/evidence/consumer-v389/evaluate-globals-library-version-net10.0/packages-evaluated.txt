@@ -1,6 +1,0 @@
-RPF.Ribbon|0.1.0-preview.0.525|
-RPF.PresentationFramework|0.1.0-preview.0.525|
-RPF.Reactive|0.1.0-preview.0.525|
-RPF.System.Xaml|0.1.0-preview.0.525|
-RPF.Input.Manipulations|0.1.0-preview.0.525|
-RPF.WindowsBase.Facade|0.1.0-preview.0.525|

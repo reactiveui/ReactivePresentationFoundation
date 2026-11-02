@@ -1,7 +1,0 @@
-{
-  "phase": "alignment",
-  "fileCount": 23,
-  "patchSHA256": "367d71e4e569f05426c4d065e0d99a631099f557464faf8c4c636d73a9be5b01",
-  "forwardAppliedMatchesAllFinalHashes": true,
-  "inverseAppliedRestoresAllOriginalHashesAndAbsentFiles": true
-}

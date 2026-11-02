@@ -1,3 +1,0 @@
-Tracked replacement byte-identical tests/RPF.WindowsBase.Tests/DerivedReadOnlyBooleanTests.cs
-Tracked replacement byte-identical tests/RPF.WindowsBase.Tests/DerivedReadOnlyBooleanTests.Helpers.cs
-Tracked replacement byte-identical tests/RPF.WindowsBase.Tests/DerivedReadOnlyBooleanTests.Access.cs

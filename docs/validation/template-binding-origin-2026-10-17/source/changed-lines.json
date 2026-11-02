@@ -1,8 +1,0 @@
-{
-  "files": [
-    { "path": "src/RPF.PresentationFramework/FrameworkElement.cs", "ranges": [ { "start": 346, "end": 346 }, { "start": 353, "end": 353 }, { "start": 379, "end": 380 } ] },
-    { "path": "src/RPF.PresentationFramework/FrameworkElement.Binding.cs", "ranges": [ { "start": 80, "end": 80 }, { "start": 86, "end": 86 }, { "start": 114, "end": 116 } ] },
-    { "path": "src/RPF.PresentationFramework/BindingExpression.cs", "ranges": [ { "start": 123, "end": 123 } ] },
-    { "path": "src/RPF.Xaml.Compiler/AttributeEmitter.cs", "ranges": [ { "start": 568, "end": 568 } ] }
-  ]
-}

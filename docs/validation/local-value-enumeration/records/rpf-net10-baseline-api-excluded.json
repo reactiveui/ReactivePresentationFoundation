@@ -1,9 +1,0 @@
-[
-  {
-    "name": "System.Windows.DependencyObject",
-    "isPublic": true,
-    "baseType": "System.Windows.Threading.DispatcherObject",
-    "interfaces": [],
-    "methods": []
-  }
-]

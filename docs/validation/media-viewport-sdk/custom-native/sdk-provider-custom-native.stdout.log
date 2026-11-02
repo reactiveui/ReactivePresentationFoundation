@@ -1,2 +1,0 @@
-{"callerOwnedNativeReuse":true,"fixture":"/workspace/ReactivePresentationFoundation/artifacts/framework-initialization-native-media-runtime/fixtures/long-video.mkv","descriptor":{"SourceGeneration":1,"Sequence":1,"PresentationTime":"00:00:00","Duration":"00:00:00.0160000","Width":160,"Height":90,"RowBytes":640,"ByteLength":57600},"actualPixelsSha256":"a2577a2c200a292899df966cb7ce4d7694fafac5fdb071ce29fd2aa63274b09e"}
-PASS: real lazy provider registration, original application failure and actual provider ownership policy.

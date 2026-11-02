@@ -1,4 +1,0 @@
-Unhandled exception. System.InvalidOperationException: Original input changed: /workspace/ReactivePresentationFoundation/validation/RibbonLoaderActualV320/Focused/LoaderCases.cs
-   at Guard.Require(Boolean value, String message) in /workspace/ReactivePresentationFoundation/validation/SystemWindowsExtensionsActualV208/Shared/Guard.cs:line 10
-   at Proof.Fixture(String fixture) in /workspace/ReactivePresentationFoundation/validation/RibbonLoaderActualV320/Shared/Proof.cs:line 38
-   at Program.<Main>$(String[] args) in /workspace/ReactivePresentationFoundation/validation/RibbonLoaderActualV320/Launcher/Program.cs:line 13

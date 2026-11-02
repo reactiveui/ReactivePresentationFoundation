@@ -1,7 +1,0 @@
-{
-  "actor": "/workspace/ReactivePresentationFoundation/artifacts/resource-reference-exception/oracle/PresentationFramework.dll",
-  "actorHash": "2446f9a76b605f910a3c90fe4134f7b9c96b13f4b742b646363e7c5a43d69609",
-  "actorMvid": "1448376b-42a6-4f5a-a823-636433cb698d",
-  "caller": "/workspace/ReactivePresentationFoundation/validation/DataGridLengthParityV239/GenuineCaller/bin/Release/net10.0/DataGridLengthReferenceCaller.dll",
-  "callerHash": "f54bdae71876237dfaf1d2856e2dfae5fe748bb7ebf1f1faafcb8b8f49dc851c"
-}

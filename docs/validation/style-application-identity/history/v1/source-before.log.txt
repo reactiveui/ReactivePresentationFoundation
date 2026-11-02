@@ -1,2 +1,0 @@
-probe/Probe.csproj: FAILED open or read
-probe/Program.cs: FAILED open or read

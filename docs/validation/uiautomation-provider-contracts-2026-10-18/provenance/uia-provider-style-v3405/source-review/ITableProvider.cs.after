@@ -1,1 +1,0 @@
-#nullabledisable[ComVisible(true)][Guid("9c860395-97b3-490a-b52a-858cc22af166")][InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]publicinterfaceITableProvider:IGridProviderIRawElementProviderSimple[]GetRowHeaders();IRawElementProviderSimple[]GetColumnHeaders();RowOrColumnMajorRowOrColumnMajorget;

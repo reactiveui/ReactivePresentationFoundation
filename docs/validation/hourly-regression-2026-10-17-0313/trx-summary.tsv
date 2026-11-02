@@ -1,8 +1,0 @@
-suite	total	executed	passed	failed	notExecuted
-RPF.Core.Tests	34	34	34	0	0
-RPF.WindowsBase.Tests	716	716	716	0	0
-RPF.Presentation.Tests	1893	1893	1893	0	0
-RPF.Wpf.Skia.Tests	175	175	175	0	0
-RPF.Rendering.Skia.Tests	4	4	4	0	0
-RPF.Media.Tests	62	62	62	0	0
-TOTAL	2884	2884	2884	0	0

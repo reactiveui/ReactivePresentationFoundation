@@ -1,3 +1,0 @@
-<SourceUri>k__BackingField: System.Runtime.CompilerServices.CompilerGeneratedAttribute() System.Diagnostics.DebuggerBrowsableAttribute(0;)
-<LineNumber>k__BackingField: System.Runtime.CompilerServices.CompilerGeneratedAttribute() System.Diagnostics.DebuggerBrowsableAttribute(0;)
-<LinePosition>k__BackingField: System.Runtime.CompilerServices.CompilerGeneratedAttribute() System.Diagnostics.DebuggerBrowsableAttribute(0;)

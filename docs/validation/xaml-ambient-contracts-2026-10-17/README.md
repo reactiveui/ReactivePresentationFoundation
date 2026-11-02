@@ -1,6 +1,6 @@
 # XAML ambient contracts: root V224 evidence
 
-The accepted own-source scope consists of `AmbientPropertyValue.cs` and `IAmbientProvider.cs`. The [summary](summary.json) distinguishes their accepted contract evidence from pending official-owner/package integration. The [guide](../../xaml-ambient-contracts.md) describes the public behavior. No broad parity baseline is changed.
+The accepted own-source scope consists of `AmbientPropertyValue.cs` and `IAmbientProvider.cs`. The summary distinguishes their accepted contract evidence from pending official-owner/package integration. The [guide](../../xaml-ambient-contracts.md) describes the public behavior. No broad parity baseline is changed.
 
 The recorded 41-case execution is a **composed candidate**, using uncommitted `XamlAccessLevel` forwarding, official Extensions owner selection, loader and MSBuild/package inputs. Boundary acceptance remains pending. A two-file source commit plus these receipts would not turn that composition into a committed 41-case closure or establish package shipment. The forwarder snapshot is retained as a pending input, not included in the accepted two-file scope.
 

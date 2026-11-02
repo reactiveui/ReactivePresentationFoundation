@@ -1,6 +1,0 @@
-fe3a7afefadf134f7c66b6f2251a8ef1db0f99f42455d030f07bc73bdbf36096  /tmp/rpf-markup-return-type-current/artifacts/markup-return-type-current/ReferenceFixture.dll
-4007ba4a10a582f8aedf9dcfa19ab08f1a5d16fe98dd869db41378a7b9af0099  /tmp/rpf-markup-return-type-current/artifacts/markup-return-type-current/PlainSourceFixture.dll
-3ce615a6ce4e70a90acfaaf0364b93ce3fbe231372e572eb0bce608c2e60b786  validation/MarkupReturnType/Shared/Calls.cs
-eb61624f1f918348b3c297fea626bf0f7835a6a0a0786273cac0a13af002e267  validation/MarkupReturnType/Shared/InvalidUsage.cs
-24e183e36f7171e4715a7da76add42141f675804608ef08310d3c3ff8adf060d  validation/MarkupReturnType/Shared/LegacyWarnings.cs
-951c0dce12f8ea0fc12426d3b169b2e1f041b23faf6e7b68e3da840e116ac857  /tmp/rpf-markup-return-type-current/artifacts/markup-return-type-current/ActualSourceSdk.dll

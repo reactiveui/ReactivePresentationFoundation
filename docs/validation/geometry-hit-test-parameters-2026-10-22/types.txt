@@ -1,3 +1,0 @@
-System.Windows.Media.GeometryHitTestParameters
-System.Windows.Media.HitTestParameters
-System.Windows.Media.PointHitTestParameters

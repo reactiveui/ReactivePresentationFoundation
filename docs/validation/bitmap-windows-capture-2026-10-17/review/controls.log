@@ -1,8 +1,0 @@
-baseline: exit=0 expected=success
-receipt-runtime: exit=134 expected=failure
-output-hash: exit=134 expected=failure
-source-byte: exit=134 expected=failure
-command-timeout: exit=134 expected=failure
-row-order-rehashed: exit=134 expected=failure
-duplicate-property-rehashed: exit=134 expected=failure
-Control copies retained: /tmp/bitmap-review-controls-3555eeb50435426ca9b259538de89624

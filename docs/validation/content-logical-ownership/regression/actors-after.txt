@@ -1,4 +1,0 @@
-artifacts/content-logical-final-gates/sdk-runtime/RPF.Sdk.Tests.dll: OK
-artifacts/content-logical-final-gates/skia-runtime/RPF.Wpf.Skia.Tests.dll: OK
-artifacts/content-logical-final-gates/compatibility-runtime/RPF.Wpf.Compatibility.Tests.dll: OK
-artifacts/content-logical-final-gates/sdk-runtime/RPF.Xaml.Compiler.dll: OK

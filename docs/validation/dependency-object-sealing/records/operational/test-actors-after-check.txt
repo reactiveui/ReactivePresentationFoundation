@@ -1,3 +1,0 @@
-artifacts/dependency-object-sealing/operational/windowsbase-runtime/RPF.WindowsBase.Tests.dll: OK
-artifacts/dependency-object-sealing/operational/serialization-windowsbase-runtime/RPF.WindowsBase.Tests.dll: OK
-artifacts/dependency-object-sealing/operational/serialization-focused-runtime/RPF.Presentation.Tests.dll: OK

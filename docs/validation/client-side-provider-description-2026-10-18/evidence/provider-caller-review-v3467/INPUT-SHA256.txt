@@ -1,7 +1,0 @@
-df32a4616bbc7569499fcbbde2a3ca5d161d0d225e6f081ff3b40a63c741d642  /workspace/scratch/provider-description-genuine-caller-v3453/caller/Caller.cs
-9245ce96397635a1b8d786011104ebf613e7bdff7c1363f243859a161a4dd497  /workspace/scratch/provider-description-genuine-caller-v3453/caller/Caller.csproj
-393efd9ba2d251a08ff5eb2d46c7d5de3c324508d4c9375757fc596094431510  /workspace/scratch/provider-description-genuine-caller-v3453/host/Host.csproj
-fefe45211e6e9521da01486baac0bde3128c0459e1db5e2a1b27b6aae8ec32c3  /workspace/scratch/provider-description-genuine-caller-v3453/host/Metadata.cs
-5b44f8fb2b94f45d99b4e83baf047e0032ddbe229f6b710893bbdfb7b9dbd082  /workspace/scratch/provider-description-genuine-caller-v3453/host/Program.cs
-3bb8a1ae0049bf503d10bb488f9cb1103ab4df28de67fb68979f928dd481be8f  /workspace/scratch/provider-description-genuine-caller-v3453/provenance/ClientSideProviderDescription.cs
-259799442cd6eb8d94a857d0f36ed060291c630cdc99d42f029a38740cb160f3  /workspace/scratch/provider-description-genuine-caller-v3453/provenance/UIAutomationClient.cs

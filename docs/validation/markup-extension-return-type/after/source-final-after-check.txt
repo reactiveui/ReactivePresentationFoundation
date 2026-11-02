@@ -1,7 +1,0 @@
-src/RPF.System.Xaml/Markup/AmbientAttribute.cs: OK
-src/RPF.System.Xaml/Markup/ContentPropertyAttribute.cs: OK
-src/RPF.System.Xaml/Markup/IProvideValueTarget.cs: OK
-src/RPF.System.Xaml/Markup/IQueryAmbient.cs: OK
-src/RPF.System.Xaml/Markup/IUriContext.cs: OK
-src/RPF.System.Xaml/Markup/MarkupExtension.cs: OK
-src/RPF.System.Xaml/Markup/MarkupExtensionReturnTypeAttribute.cs: OK

@@ -1,4 +1,0 @@
-Unhandled exception. System.IO.FileNotFoundException: Could not load file or assembly 'System.Xaml, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089'. The system cannot find the file specified.
-
-File name: 'System.Xaml, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089'
-   at Program.<Main>$(String[] args)

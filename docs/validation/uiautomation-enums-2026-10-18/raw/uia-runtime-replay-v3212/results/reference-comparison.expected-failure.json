@@ -1,1 +1,0 @@
-{"passed":false,"expectedPassed":false,"expectedFailure":true,"comparison":"exact seventeen-enum reference/candidate raw contracts; no attributes stripped or normalized","reason":"Genuine reference strips runtime/source COM attributes; reference remains caller compilation and identity authority."}

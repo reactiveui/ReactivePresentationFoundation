@@ -1,1 +1,0 @@
-{"scenario":"factory-throw-after-activation","requirements":{"originalFactoryExceptionPreserved":true,"actualConstructedApplicationOwnedBeforeReturn":true,"explicitlyActivatedCurrentPreserved":true,"unreturnedOwnedApplicationHostClosedByToken":true,"unownedAttemptRetainedNoCleanupFailure":true,"callerDispatcherStillLive":true,"factoryOwnerCleanupReleasedHost":true}}

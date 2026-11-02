@@ -1,7 +1,0 @@
-validation/FreezableNullableCalls/Shared/Caller.cs: OK
-validation/FreezableNullableCalls/Shared/Node.cs: OK
-validation/FreezableNullableCalls/Genuine/Genuine.csproj: OK
-validation/FreezableNullableCalls/SourceSdk/SourceSdk.csproj: OK
-validation/FreezableNullableCalls/Observer/Program.cs: OK
-validation/FreezableNullableCalls/Observer/Observer.csproj: OK
-artifacts/freezable-nullable-calls/frozen-genuine/Genuine.dll: OK

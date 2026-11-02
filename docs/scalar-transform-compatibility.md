@@ -22,4 +22,4 @@ Local Linux validation on 23 October 2026 passed 25 selected cases. Strict
 compilation completed with zero warnings or errors. All 29 examined reference
 annotation entries match the pinned reference, and the declared-symbol audit has
 no missing or extra entries for these five types. See the
-[validation receipts](validation/scalar-transform-2026-10-23/tests.json).
+validation receipts.

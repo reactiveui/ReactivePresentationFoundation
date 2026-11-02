@@ -1,3 +1,0 @@
-delegate	/tmp/uia27-full-metadata-v3415/runtime/ReachFramework.dll	System.Windows.Xps.Serialization.XpsSerializationCompletedEventHandler
-delegate	/tmp/uia27-full-metadata-v3415/runtime/ReachFramework.dll	System.Windows.Xps.Serialization.XpsSerializationProgressChangedEventHandler
-delegate	/tmp/uia27-full-metadata-v3415/runtime/PresentationFramework.dll	System.Windows.Documents.Serialization.WritingCompletedEventHandler

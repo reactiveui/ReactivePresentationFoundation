@@ -1,5 +1,0 @@
-{
-  "files": [
-    { "path": "src/RPF.Wpf.Compatibility/CompatibilityLoadContext.cs", "ranges": [{ "start": 55, "end": 57 }] }
-  ]
-}

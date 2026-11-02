@@ -27,7 +27,7 @@ assembly references. The project, physical source, SDK imports and compiler DLL
 are hash-recorded; this project does not emit a separate resolved-reference list.
 
 Both binaries run marker 31 with process exit 0 in fresh private contexts.
-Each [receipt](results/) records unchanged actor bytes, every loaded assembly's
+Each receipt records unchanged actor bytes, every loaded assembly's
 path/hash and private context, and the FrameworkElement base chain's actual
 DependencyObject owner. The actual implementation, facade and
 PresentationFramework products above are all loaded. The original actor checks
@@ -71,7 +71,7 @@ cross-filesystem hardlink staging failure occurred before tests; its corrected
 staging and raw logs are preserved there. This observer uses plain independent
 copies and never attempts a hardlink between /tmp and /workspace.
 
-[Guard records](guards/) pass before/after for all 18 root products, the 534-entry
+Guard records pass before/after for all 18 root products, the 534-entry
 producer snapshot including schema templates, the entire 66-file private managed
 runtime, two caller files and 12 selected actor/SDK/source inputs. The original
 caller binaries also match their recorded origins. All runtime copies have
@@ -79,7 +79,7 @@ distinct inodes. Later IDE-only main changes leave this producer snapshot
 unchanged; the recorded build parent remains c9a1c9e. No prior Dispatcher evidence,
 worker proof or root product was modified.
 
-The [C# tool sources](tools/) are supplied as text to make the checks reproducible
+The C# tool sources are supplied as text to make the checks reproducible
 without distributing binaries. Restore their ordinary .cs/.csproj names into
 separate empty directories. The metadata helper's two reference-pack path locals
 identify the pinned public inputs; adjust those paths to the same 10.0.13 packs

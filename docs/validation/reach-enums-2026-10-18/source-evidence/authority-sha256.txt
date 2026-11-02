@@ -1,4 +1,0 @@
-478d15f63f3fea4885e1344e481fd8ee921b8725d50698ce49c0ff981d3c375e  /workspace/scratch/wpf-enum-inventory-v3249/inventory.json
-cf1d5720787ef5b35271db8a2b4a22cdbe7a6f7dba28ca69e293c8e1fe89d921  /tmp/genuine-enum-owners-v3146/ReachFramework.dll
-e0778034b9a4f63dd36c01c0be81bd30eed44587094a63798d0283242e46e482  /workspace/toolchains/nuget/microsoft.windowsdesktop.app.ref/10.0.13/ref/net10.0/ReachFramework.dll
-ae48df11a335dc1a615f4f938b69cba73bcf4485c4f97af49b38efb0f216353b  /tmp/genuine-wpf-csharp-v3109/wpf-4726a1a94599e1c2aa090f5326e2ca930f016c7d/LICENSE.TXT

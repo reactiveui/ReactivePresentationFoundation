@@ -29,9 +29,9 @@ The same allocation actor on .NET 10.0.12 observed unchanged construction costs 
 
 Replacement layout and real base-content rendering, before and after resizing:
 
-![ContentControl replacement layout](validation/content-control-layout/visuals/ContentLayoutProbe-replace-small.png)
-![Resized ContentControl replacement layout](validation/content-control-layout/visuals/ContentLayoutProbe-replace-resized.png)
-![UserControl base content](validation/content-control-layout/visuals/UserLayoutProbe-base-small.png)
-![Resized UserControl base content](validation/content-control-layout/visuals/UserLayoutProbe-base-resized.png)
+ContentControl replacement layout
+Resized ContentControl replacement layout
+UserControl base content
+Resized UserControl base content
 
 The subsequent [ItemsControl layout repair](items-control-layout-dispatch.md) extends inherited override dispatch to its existing item host. Headered/selector layout routes, proper ItemsPresenter/template hosting, ContentPresenter's canonical base type, framework Core sealing and native Windows/macOS visual verification remain separate work; these changes do not establish complete WPF or control-family parity.

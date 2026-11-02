@@ -1,3 +1,0 @@
-All guards passed: retire 1348 files; 2011564259 logical bytes. Canonical/source/metadata/coverage/results and retained sibling/v9/v10 checksums unchanged.
-Retired exactly 1348 generated files (2011564259 logical bytes). All recorded survivors unchanged. Exact historical binary replay is retired; source, metadata, coverage, results and consumer evidence remain.
-AFTER_SHA256=8dbb8d07d8a96e90221d9505096cba7b9f8629c77d0dff2f37c350117ab49f4b

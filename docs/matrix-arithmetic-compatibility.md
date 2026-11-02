@@ -20,7 +20,7 @@ A separate same-host oracle extracts the genuine managed numeric source, with a
 namespace rename, storage-only Point/Vector carriers and unrelated formatting and
 rectangle helpers removed. It uses the source's `DoubleUtil.IsZero` predicate.
 The archived C# generator, canonical snapshots, comparison harness and provenance
-are in [source oracle](validation/matrix-arithmetic-2026-10-23/source-oracle/Provenance.cs).
+are in source oracle.
 The comparison covers constructor/setter/reset history, 3,000 five-step mutation
 histories, 40,000 products, post-product mutation, inversion and point/vector
 transformation. All 25 multiplication-state pairs must occur for the harness to
@@ -42,4 +42,4 @@ it does not suppress numeric validation.
 Local Linux validation on 23 October 2026 passed 78 selected unit/rendering cases,
 including 15 Skia cases. Strict presentation, WindowsBase test and Skia builds
 report zero warnings or errors. See the
-[receipts](validation/matrix-arithmetic-2026-10-23/tests.json).
+receipts.

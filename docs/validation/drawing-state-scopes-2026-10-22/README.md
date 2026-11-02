@@ -21,7 +21,7 @@ viewport/video lifetime and retained-render regressions also pass. Half opacity
 uses an 8-bit alpha of 128 and expected white contribution 127, with the existing
 one-channel raster tolerance.
 
-[The raw metadata report](declared-surface.json) has four missing DrawingContext
+The raw metadata report has four missing DrawingContext
 operations and zero extra declared rows. The same embedded ordinary source caller
 compiles against both Microsoft.WindowsDesktop.App.Ref 10.0.13 and RPF. Build the
 adjacent C# auditor in an isolated temporary directory outside product build

@@ -20,4 +20,4 @@ For reproduction, overlay the retained source tree and root build policy on a fu
 
 ## Independent acceptance review
 
-The [independent archive review](independent-review.md) passes final archive `c1436034c1c6babbfc404e63f7d60360edcfc45ce05757bf614bb16058827cef`. All 1,675 payload hashes, both eleven-entry fixture manifests and 1,145 product-source mappings verify. Raw coverage was independently recounted as 82/82 lines and 4/4 branches. All reproduction findings are resolved.
+The independent archive review passes final archive `c1436034c1c6babbfc404e63f7d60360edcfc45ce05757bf614bb16058827cef`. All 1,675 payload hashes, both eleven-entry fixture manifests and 1,145 product-source mappings verify. Raw coverage was independently recounted as 82/82 lines and 4/4 branches. All reproduction findings are resolved.

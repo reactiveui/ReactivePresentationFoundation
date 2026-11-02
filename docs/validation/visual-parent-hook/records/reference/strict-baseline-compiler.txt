@@ -1,1 +1,0 @@
-artifacts/visual-parent-hook-nextgap/fixture/OrdinaryParentOverride.cs(8,29): error CS0115: 'OrdinaryParentOverride.OnVisualParentChanged(DependencyObject)': no suitable method found to override

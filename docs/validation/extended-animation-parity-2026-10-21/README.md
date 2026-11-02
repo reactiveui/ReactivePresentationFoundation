@@ -6,7 +6,7 @@ This delivery adds 51 public WPF types: six Matrix animation types, plus nine-ty
 
 The selected cohort contains the 51 new types and nine existing repaired animation types. All 60 class/interface contracts match the pinned Microsoft.WindowsDesktop.App.Ref 10.0.13 declarations. The saved reports have zero missing accessible method declarations, zero method-contract mismatches and zero declared accessible field/property/event differences.
 
-WpfExtensibilityAudit provides the class/method comparison. The supplementary [C# probe](SurfaceAudit.cs) compares fields, properties and events; it takes the .NET framework-reference directory, candidate-path list and WindowsDesktop reference-path list. The candidates are PresentationCore, WindowsBase, System.Xaml and PresentationFramework, against 50 reference assemblies. [Hashes](audited-assemblies.sha256) identify the inspected outputs.
+WpfExtensibilityAudit provides the class/method comparison. The supplementary C# probe compares fields, properties and events; it takes the .NET framework-reference directory, candidate-path list and WindowsDesktop reference-path list. The candidates are PresentationCore, WindowsBase, System.Xaml and PresentationFramework, against 50 reference assemblies. Hashes identify the inspected outputs.
 
 Custom attributes, nullable annotations, physical assembly binding/forwarding, arbitrary prebuilt WPF compatibility and complete runtime behavior are excluded. Historical inventory counts remain unchanged. This cohort does not certify complete WPF API parity.
 

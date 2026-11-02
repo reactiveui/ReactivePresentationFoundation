@@ -1,2 +1,0 @@
-artifacts/dispatcher-current-integration/frozen-actors/GenuineOperations.dll: OK
-artifacts/dispatcher-current-integration/frozen-actors/ReferenceFixture.dll: OK

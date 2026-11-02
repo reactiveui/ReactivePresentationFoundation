@@ -1,5 +1,0 @@
-# Review correction 01
-
-Subsequent inspection of `tools/StyleSetterEvidence/Program.cs` found a bounded weak-reference lifetime probe: it retains a Style, creates and releases an ordinary styled Border in a NoInlining method, performs full collections, and fails if that element is alive. Therefore the initial review statement that no new GC weak-reference proof was found in the slice was too broad. The precise limit is that this probe has no trigger or external binding source, and no new trigger/data-source GC lifetime proof was identified. Source ownership and existing actual source-notification detachment tests were reviewed separately; no new target-retention defect was identified.
-
-The shared XAML/code-behind source is referenced by the validation project using actual SDK props/targets. Its project has local source-runtime validation wiring and is not an untouched end-user project; the separately included sample project is the ordinary `<Project Sdk="RPF.Sdk">` switch. Claims should describe the shared application source and actual generated SDK Page runtime, not claim the harness project itself has only one textual SDK change.

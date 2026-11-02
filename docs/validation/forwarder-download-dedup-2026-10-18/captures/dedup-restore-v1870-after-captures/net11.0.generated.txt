@@ -1,1 +1,0 @@
-Microsoft.WindowsDesktop.App.Ref|11.0.0-rc.2.26504.105

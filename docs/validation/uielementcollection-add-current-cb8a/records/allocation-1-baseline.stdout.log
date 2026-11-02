@@ -1,2 +1,0 @@
-{"iterations":4096,"generic":{"AllocatedBytes":0,"ElapsedTicks":60887335,"Checksum":0},"untyped":{"AllocatedBytes":0,"ElapsedTicks":38935301,"Checksum":0},"timestampFrequency":1000000000,"finalCount":0,"limits":"Actual warmed Add/RemoveAt membership and callback/layout machinery; new child, arrays and cold initialization excluded. No speedup, native host, WPF runtime or cross-platform parity claim."}
-{"passed":true,"fixtureSha256":"6521f2f6c5df1840f622be61df0cfa1ded39fc3716ecf26e56f23375009ca560","result":31}

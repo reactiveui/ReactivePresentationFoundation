@@ -1,2 +1,0 @@
-/workspace/scratch/manipulations-consumer-v389-run01/evaluate-portable-app-cpm-net10.0/Program.cs
-/workspace/scratch/manipulations-consumer-v389-run01/packages/rpf.sdk/0.1.0-preview.0.525/Sdk/WpfBootstrap.cs

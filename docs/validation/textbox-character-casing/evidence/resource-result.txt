@@ -1,1 +1,0 @@
-Compiled StaticResource, DynamicResource replacement, Binding DataContext replacement, Style setter, template literal and TemplateBinding owner change all passed actual typed-property and committed-input checks.

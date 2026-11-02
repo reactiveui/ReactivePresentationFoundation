@@ -1,4 +1,0 @@
-  Determining projects to restore...
-  Restored /tmp/rpf-dispatcher-operation-callback/src/RPF.System.Xaml/RPF.System.Xaml.csproj (in 321 ms).
-  Restored /tmp/rpf-dispatcher-operation-callback/src/RPF.Core/RPF.Core.csproj (in 323 ms).
-  Restored /tmp/rpf-dispatcher-operation-callback/src/RPF.WindowsBase/RPF.WindowsBase.csproj (in 324 ms).

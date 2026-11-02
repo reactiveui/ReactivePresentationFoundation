@@ -53,9 +53,9 @@ The CTS actor remains unchanged SHA-256
 It executes directly in the fully guarded copied app runtime, retains the
 completed generic operation and dispatcher, and reports
 `ControlSourceAlive=False CompletedOperationSourceAlive=False` after bounded
-collections. Its exact raw output is [results/after-registration.txt](results/after-registration.txt),
+collections. Its exact raw output is results/after-registration.txt,
 with a separate numeric exit record. It is not JSON. The
-[original actor source](../dispatcher-operations/inputs/registration-lifetime.cs.txt)
+original actor source
 shows the retained objects and collection control. This one observer checks
 successful generic completion; the parent regression suite provides the broader
 success/fault and Action/generic lifetime coverage.
@@ -76,7 +76,7 @@ frequency are preserved in the JSON; shared-host timings do not certify CPU
 speed or native WPF performance. The separate optimization's 168/200 B figures
 are not this API A result. The actor does not report collection counts.
 
-The separate metadata reviewer supplied the unchanged [15 payloads](metadata/final-files.sha256),
+The separate metadata reviewer supplied the unchanged 15 payloads,
 whose original and copied manifests both pass. All 21 selected genuine rows
 match: canonical 19 API rows, the base awaiter and generic type shape, including
 slots, parameter names, recursive nullable positions and noncompiler attributes.
@@ -103,7 +103,7 @@ observer. Earlier RPF consumers embedding the reversed Completed/Executing
 enum constants must rebuild; genuine WPF consumers already embed canonical
 values.
 
-[Guard records](guards/) pass before and after execution for all 18 products,
+Guard records pass before and after execution for all 18 products,
 522 producer inputs, both entire 33-file runtimes, three copied callers and
 18 actor/SDK/source inputs. Supplemental observer source hashes also pass, and
 root/worker measurement, genuine, nullable host and shared source files compare

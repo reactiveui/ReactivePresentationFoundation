@@ -22,10 +22,10 @@ baseline=True | live-paint=True | replaced=True | cleared=True | restored=True
 
 | Host | Build | Result | Evidence |
 |---|---|---:|---|
-| Windows, Microsoft WPF | `RPFBackend=WindowsWpf` | PASS | [windows-wpf.png](windows-wpf.png) |
-| Windows, Portable RPF | `RPFBackend=Portable` | PASS | [windows-portable-rpf.png](windows-portable-rpf.png) |
-| WSL2, Portable RPF over X11 | `DISPLAY=:0`, Wayland unset | PASS | [wsl-x11.png](wsl-x11.png) |
-| WSL2, Portable RPF over native Wayland | `WAYLAND_DISPLAY=wayland-0`, X11 unset | PASS | [wsl-wayland.png](wsl-wayland.png) |
+| Windows, Microsoft WPF | `RPFBackend=WindowsWpf` | PASS | windows-wpf.png |
+| Windows, Portable RPF | `RPFBackend=Portable` | PASS | windows-portable-rpf.png |
+| WSL2, Portable RPF over X11 | `DISPLAY=:0`, Wayland unset | PASS | wsl-x11.png |
+| WSL2, Portable RPF over native Wayland | `WAYLAND_DISPLAY=wayland-0`, X11 unset | PASS | wsl-wayland.png |
 
 The WSL build used isolated intermediates under `/tmp/rpf-retained-drawing` and completed with zero warnings and zero errors. The freshly built native window library was copied beside the application and matched SHA-256 `7a762c95dc58cfe534b873c3da8f8a4a8bb2fb13e7e4f303c8cb718f1391649a` at both locations.
 

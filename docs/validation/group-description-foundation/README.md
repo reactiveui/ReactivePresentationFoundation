@@ -1,6 +1,6 @@
 # GroupDescription foundation validation
 
-The [published-source binding](published-source-continuity.md) binds this frozen candidate evidence to published OneWay commit `6bae4ec5`, preserving the original build parents and prepublication labels below. It required no rebuild or test repeat.
+The published-source binding binds this frozen candidate evidence to published OneWay commit `6bae4ec5`, preserving the original build parents and prepublication labels below. It required no rebuild or test repeat.
 
 The new abstract, open WindowsBase `GroupDescription` implements the canonical public/protected grouping-description contract and explicit `INotifyPropertyChanged` route, with its facade forwarder. It supplies lazy owned names/current sort criteria, comparer resets, virtual name matching, serialization predicates and synchronous accepted-state notification semantics. It does not add `PropertyGroupDescription` or a collection-view engine. The [guide](../../group-descriptions.md) describes use and the [own C# fixtures](../../../validation/GroupDescriptionFoundation/README.md) reproduce the scoped checks.
 

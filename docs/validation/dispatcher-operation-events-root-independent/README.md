@@ -51,7 +51,7 @@ handler invocation outside locks. Snapshots are cleared before invocation,
 persistent handlers remain until removal, and shutdown attempts captured work
 and timer cleanup despite errors. The first handler error, late-subscription and
 winner-thread rules remain explicit portable policies pending a native oracle.
-The worker's 25 deterministic/bounded cases and [peer review](../dispatcher-operation-events-independent/FINAL.md)
+The worker's 25 deterministic/bounded cases and peer review
 provide supporting evidence, not exhaustive interleaving or full Dispatcher parity.
 
 `guard-results.jsonl` asserts complete ledgers and numeric successful counts:
@@ -69,6 +69,6 @@ receipts. No product change or actor rerun resolved that curation-only mistake.
 [compatibility host](../../../validation/DecoratorRecovery/PortableHost/Program.cs).
 Frozen actor/tool hashes preserve exact execution identity; no binaries are
 shipped in this proof. The prior isolated Result/Freezable epochs remain in the
-[historical report](../dispatcher-operation-events/REPORT.md). Native Windows,
+historical report. Native Windows,
 macOS, mobile, mutable priority and complete API coverage remain unverified here.
 `files.sha256` covers every payload except itself.

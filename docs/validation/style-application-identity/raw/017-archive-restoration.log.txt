@@ -1,3 +1,0 @@
-reports/full/RPF.Presentation.Tests_net10.0_x64.trx
-reports/full/RPF.Presentation.Tests-linux-net10.0-report.html
-reports/full/RPF.Presentation.Tests-linux-net10.0.tunit-report.json

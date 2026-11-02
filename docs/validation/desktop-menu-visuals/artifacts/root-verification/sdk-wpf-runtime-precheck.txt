@@ -1,3 +1,0 @@
-validation/MenuSharedLab/SourceSdk/bin/Release/net10.0-windows/MenuSharedLab.SourceSdk.deps.json: OK
-validation/MenuSharedLab/SourceSdk/bin/Release/net10.0-windows/MenuSharedLab.SourceSdk.dll: OK
-validation/MenuSharedLab/SourceSdk/bin/Release/net10.0-windows/MenuSharedLab.SourceSdk.pdb: OK

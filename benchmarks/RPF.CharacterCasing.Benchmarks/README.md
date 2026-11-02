@@ -1,6 +1,6 @@
 # TextBox CharacterCasing committed-input observer
 
-This C# executable observes real retained TextBox editing through ordinary references to a completed RPF net10 runtime. It does not mirror implementation or inspect private fields. The [actual Linux receipts](../../docs/validation/textbox-character-casing/committed-input-observer/README.md) record the runtime/source identities, full raw data and precise scope.
+This C# executable observes real retained TextBox editing through ordinary references to a completed RPF net10 runtime. It does not mirror implementation or inspect private fields. The actual Linux receipts record the runtime/source identities, full raw data and precise scope.
 
 Each mode uses one retained TextBox with MaxLength=8 and InvariantCulture. After 256 discarded warmups, five rounds each perform 1000 bounded edits: restore programmatic `seed`, SelectAll, construct a fresh committed `Abg` TextCompositionEventArgs, dispatch the actual TextInput routed event, and verify expected text, caret, selection, event handling, original event payload and owner thread. This is the same public committed-input route as the feature's runtime tests. Text cannot grow without bound.
 

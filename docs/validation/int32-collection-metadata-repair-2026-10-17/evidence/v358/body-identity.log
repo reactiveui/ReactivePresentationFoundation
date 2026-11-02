@@ -1,1 +1,0 @@
-PASS: all 52 actual method bodies and raw IL bytes preserved; exactly one provider parameter rename and two NullableAttribute(1)-only return Param row removals.

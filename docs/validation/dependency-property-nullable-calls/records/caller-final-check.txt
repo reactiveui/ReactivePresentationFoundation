@@ -1,2 +1,0 @@
-validation/DependencyPropertyNullableCalls/Shared/PropertyCalls.cs: OK
-artifacts/dependency-property-nullable-calls/frozen-genuine/Genuine.dll: OK

@@ -1,2 +1,0 @@
-Unhandled exception. System.InvalidOperationException: Event allocation or delivery control failed: [{"scenario":"none","iterations":20000,"bytesPerOperation":168.0064,"elapsedTicks":40877242,"frequency":1000000000,"notifications":0,"expectedCalls":0}]
-   at Program.<Main>$(String[] args)

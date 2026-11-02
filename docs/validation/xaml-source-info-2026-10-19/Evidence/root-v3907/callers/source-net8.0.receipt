@@ -1,4 +1,0 @@
-exit=0
-actor=/workspace/scratch/xaml-source-info-root-v3943/net8.0/bin/SourceCaller/release_net8.0/SourceCaller.dll
-actor_sha256=bc9e4cb213b5ed36fc8cbcf98f1b5a34726eb1cafd3a44e3e04f91db4fc8dd7d
-presentation_core_sha256=12bea38255246dc13e547b12b4b25be252fba017dd0f41eacc2693ea88de8e24

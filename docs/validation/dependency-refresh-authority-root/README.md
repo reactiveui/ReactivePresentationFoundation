@@ -36,7 +36,7 @@ winner; both hook payloads, observer write order, logical parents and balanced
 committed/uncommitted cleanup are asserted. Historical failures remain in the
 [isolated record](../dependency-refresh-authority/README.md).
 
-The [independent current gate](../dependency-refresh-authority-root-independent/REPORT.md)
+The independent current gate
 replays the unchanged genuine/SDK matrix, canonical style controls, fresh SDK
 callers and live-idle-thread lifetime case. It compares the current Events-era
 public surface and twelve DO fields before/after and measures the actual root
@@ -45,7 +45,7 @@ closures. Construction stays 120 B, cached reads 0 B and the current request
 SetCurrentValue 104 B. The stack publication structure grows 80→88 B. These are
 correctness costs; no CPU speedup or native WPF performance equivalence is claimed.
 
-The [final peer review](../dependency-refresh-authority-independent/FINAL.md)
+The final peer review
 accepts the frozen 2cfe worker scope and exact authorized test migrations. Its
 1,972-case result is separate from this later 1,997-case composition. All 539
 producer/schema/template inputs, 250 combined test sources, physical fixture

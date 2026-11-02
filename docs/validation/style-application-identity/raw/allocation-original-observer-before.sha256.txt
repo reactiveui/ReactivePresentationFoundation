@@ -1,2 +1,0 @@
-c800b19b22f22bc7b9bbdc4de367cb09d9ea834beb1abf95d9cef885c62ed7ae  /tmp/rpf-style-seal-471b-original/StyleSetterEvidence.dll
-2921d6e552d27a140be8cd59db6485b42a60f5286ddc248de28acd9e7cf6cade  /dev/shm/style-setters-current-96209e4-stage/new/tools/StyleSetterEvidence/Program.cs

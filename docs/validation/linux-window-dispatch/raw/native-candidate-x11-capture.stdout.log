@@ -1,6 +1,0 @@
-capture 0: pointer_first=0, events=7, down=5, up=6, key_down=2, text=3, key_up=4; passed
-capture 0: pointer_first=1, events=6, down=1, up=2, key_down=3, text=4, key_up=5; passed
-capture 1: pointer_first=0, events=6, down=4, up=5, key_down=1, text=2, key_up=3; passed
-capture 1: pointer_first=1, events=6, down=1, up=2, key_down=3, text=4, key_up=5; passed
-capture 2: pointer_first=0, events=6, down=4, up=5, key_down=1, text=2, key_up=3; passed
-capture 2: pointer_first=1, events=6, down=1, up=2, key_down=3, text=4, key_up=5; passed

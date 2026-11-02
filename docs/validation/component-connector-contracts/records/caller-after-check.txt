@@ -1,5 +1,0 @@
-/dev/shm/rpf-component-connector-contracts/Fixtures/Shared/Calls.cs: OK
-/dev/shm/rpf-component-connector-contracts/Fixtures/Directory.Build.props: OK
-/dev/shm/rpf-component-connector-contracts/Fixtures/Directory.Build.targets: OK
-/dev/shm/rpf-component-connector-contracts/Fixtures/Genuine/Genuine.csproj: OK
-/dev/shm/rpf-component-connector-contracts/Fixtures/SourceSdk/SourceSdk.csproj: OK

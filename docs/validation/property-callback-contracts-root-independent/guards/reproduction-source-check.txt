@@ -1,7 +1,0 @@
-/workspace/rpf-api-workers/property-callback-contracts/artifacts/property-callback-contracts/metadata/Metadata.csproj: OK
-/workspace/rpf-api-workers/property-callback-contracts/artifacts/property-callback-contracts/compare/Program.cs: OK
-/workspace/rpf-api-workers/property-callback-contracts/artifacts/property-callback-contracts/compare/Compare.csproj: OK
-artifacts/foundation-independent-review/dispatcher-private-observer/Program.cs: OK
-artifacts/foundation-independent-review/dispatcher-private-observer/PrivateFixtureRunner.cs: OK
-artifacts/foundation-independent-review/dispatcher-private-observer/AuditManifest.cs: OK
-artifacts/foundation-independent-review/dispatcher-private-observer/DispatcherPrivateObserver.csproj: OK

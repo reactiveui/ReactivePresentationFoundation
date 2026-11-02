@@ -1,1 +1,0 @@
-/tmp/rpf-markup-return-type-current/src/RPF.System.Xaml/Markup/MarkupExtensionReturnTypeAttribute.cs: OK

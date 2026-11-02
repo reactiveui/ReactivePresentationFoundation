@@ -1,2 +1,0 @@
-validation/DispatcherBaseResult/RetentionObserver/Program.cs: OK
-validation/DispatcherBaseResult/RetentionObserver/bin/Release/net10.0/RetentionObserver.dll: OK

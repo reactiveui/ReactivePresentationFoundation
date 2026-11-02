@@ -1,7 +1,0 @@
-{
-  "directory": "/tmp/rpf-api-workers/dependency-object-nonvirtual-implementation/artifacts/dependency-object-nonvirtual/final-before-runtime",
-  "fixture": "/tmp/rpf-api-workers/dependency-object-nonvirtual-implementation/artifacts/dependency-object-nonvirtual/final-caller-runtime/SourceSdk.dll",
-  "sha256": "deb318af1d6339ce49031feea6af47510ac618836ee2d56f0f5795b148b80366",
-  "result": 31,
-  "error": null
-}

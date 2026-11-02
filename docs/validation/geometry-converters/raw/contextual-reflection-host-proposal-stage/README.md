@@ -1,9 +1,0 @@
-# Actual PF discovery failure and proposed host scope
-
-This proposal is not yet applied to the live prototype source or compiled. The unchanged genuine converter binary first executed against the strict fresh converter closure with the existing host. Four documented direct functional cases pass31 and three observational cases report31. The three TypeDescriptor/identity cases return0. Actual ConverterDiscoveryIdentity records show geometry in an isolated context, converters in Default, and both exactType/exactValue false. Correct physical PF converter names alone do not establish type identity.
-
-The separate genuine-before-host-scope directory preserves the executed managed runtime as independent copies, all ten observations, actual converter/value context reports and before/after fixture/runtime/compiled-input guards. The preimplementation 21-file and 72-file stages remain unchanged.
-
-The proposed single line enters the new CompatibilityLoadContext's contextual-reflection scope before loading the application, resolving the entry type/method and invoking it. A using declaration restores the prior context on returns and exceptions, retaining existing exception unwrapping and argument validation. No assembly resolver, facade, converter parsing policy, public method signature or direct default-context behavior changes here.
-
-Root and independent review are required before applying/compiling this scope. After approval, replay the identical genuine binary in fresh processes and require actual type/context identity and conversion, then check prior contextual-reflection state after success and failed lookup. Run the existing compatibility suite and full coherent current product/consumer gates. The helper-control result is retained but is not substituted for this actual PF negative/positive proof. No Microsoft implementation bodies were read.

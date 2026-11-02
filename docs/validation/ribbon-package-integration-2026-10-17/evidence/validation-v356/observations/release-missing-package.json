@@ -1,7 +1,0 @@
-{
-  "code": 1,
-  "exception": "",
-  "consoleEvidence": "CLI stdout/stderr remain with the normal TUnit logging; console text is not captured or asserted here.",
-  "protocol": [],
-  "detail": null
-}

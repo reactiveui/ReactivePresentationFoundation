@@ -1,3 +1,0 @@
-artifacts/iquery-ambient-annotations/Evidence/Program.cs: OK
-artifacts/iquery-ambient-annotations/Evidence/Evidence.csproj: OK
-artifacts/iquery-ambient-annotations/Evidence/bin/Release/net10.0/Evidence.dll: OK

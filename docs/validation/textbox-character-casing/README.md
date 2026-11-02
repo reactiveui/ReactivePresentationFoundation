@@ -4,11 +4,11 @@
 
 The root reviewer independently built the actual `c712187e519cff20ce48bfb41cf167a37bc38f3a` parent with this feature and the corrected BCL enum parser. Strict builds completed with zero warnings/errors. Presentation passed 965/965, SDK passed 269/269 including 25 casing compiler cases, WPF Skia passed 152/152 including all three casing raster cases, and the frame renderer passed 4/4; all had zero failures/skips. The final 993 managed source inputs, 167 SDK runtime inputs and 205 WPF Skia runtime inputs passed their execution guards. Earlier Presentation/frame checks retain a separate source map before the compiler-only correction. No Header or Application.Current overlay is included in these results.
 
-The first combined SDK build rejected a private helper enum placed before the constructor. Moving it after the constructor corrected the member-order diagnostic without changing parsing behavior or analyzer settings. Its failed build and the clean final build are both retained in [root review records](root-review/sdk-final-build.log).
+The first combined SDK build rejected a private helper enum placed before the constructor. Moving it after the constructor corrected the member-order diagnostic without changing parsing behavior or analyzer settings. Its failed build and the clean final build are both retained in root review records.
 
-The [public conversion audit](literal-conversion/final-observed.json) checks standard BCL enum conversion alongside cached WPF declaration attributes. The parser uses that converter, supports defined numeric, case-insensitive, padded and comma-combined forms, and rejects results outside the three valid values. This is a declaration/BCL check, with no native WPF execution claim.
+The public conversion audit checks standard BCL enum conversion alongside cached WPF declaration attributes. The parser uses that converter, supports defined numeric, case-insensitive, padded and comma-combined forms, and rejects results outside the three valid values. This is a declaration/BCL check, with no native WPF execution claim.
 
-The [committed-input observer](committed-input-observer/README.md) measures actual bounded edits through the control in three final fresh processes. Normal measured 480 managed bytes/operation; Lower and Upper medians were 512. Lower retains a 518.32-byte maximum round. These whole-operation measurements include reset, selection, event payload, dispatch and validation. They compare different semantic work, establish no speed ranking and do not claim zero editing allocations. The original possibly overlapping run remains excluded from final quiescence claims.
+The committed-input observer measures actual bounded edits through the control in three final fresh processes. Normal measured 480 managed bytes/operation; Lower and Upper medians were 512. Lower retains a 518.32-byte maximum round. These whole-operation measurements include reset, selection, event payload, dispatch and validation. They compare different semantic work, establish no speed ranking and do not claim zero editing allocations. The original possibly overlapping run remains excluded from final quiescence claims.
 
 These receipts cover the independently authored CharacterCasing proposal on base commit `d2dee01a4a0b3a2f81f9ae2dee4faeb3445910b8`. The checks used Linux x64, SDK `11.0.100-rc.2.26504.105`, target `net10.0`, runtime `10.0.12`, the .NET 10 Windows Desktop reference declarations, and the repository's enabled warnings-as-errors and analyzers. No browser engine or native desktop display was used for these visual checks. Admission review prepared unchanged feature sources against `21500a37c38b2059f3a5d4c3f577f8995c4e50b9`; these original receipts do not claim a replay on that newer commit or a combined Header overlay.
 
@@ -22,9 +22,9 @@ The built `RPF.Xaml.Compiler.dll` compiled the real [TextCasingView.xaml](../../
 
 The consumer constructed the generated view, verified all three typed enum values and preserved initial programmatic text, then dispatched committed `Abg` text through each actual TextBox. The resulting values were `Abg`, `abg` and `ABG`. It measured and arranged the actual view and painted it using `SkiaVisualRenderer` into a 360×240 raster. The complete resulting raster exactly matched a separately constructed generated view whose expected strings were assigned programmatically. It differed from the initial raster.
 
-![Initial programmatic text retains its casing](sample-before.png)
+Initial programmatic text retains its casing
 
-![Committed input paints Normal, Lower and Upper glyphs](sample-after.png)
+Committed input paints Normal, Lower and Upper glyphs
 
 This proves managed committed-input behavior and actual Skia glyph output for the generated sample. It does not establish physical keyboard input, a native SDK application/window, Windows/macOS execution or native WPF rendering parity.
 
@@ -38,4 +38,4 @@ The Normal branch returns its original input string. Programmatic edits and empt
 
 ## Preserved receipts
 
-[Evidence index](evidence/README.md) maps the exact build/test logs, machine-readable TUnit reports, metadata output, generated C# and executed C# fixture to these claims. The fixture project retains its original isolated absolute paths for provenance; it is not an SDK package or a relocatable application.
+Evidence index maps the exact build/test logs, machine-readable TUnit reports, metadata output, generated C# and executed C# fixture to these claims. The fixture project retains its original isolated absolute paths for provenance; it is not an SDK package or a relocatable application.

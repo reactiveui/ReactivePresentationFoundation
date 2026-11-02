@@ -1,3 +1,0 @@
-delegate	/tmp/simple-contracts-metadata-v3473/candidate/UIAutomationClient.dll	System.Windows.Automation.ClientSideProviderFactoryCallback
-delegate	/tmp/simple-contracts-metadata-v3473/candidate/PresentationCore.dll	System.Windows.AutoResizedEventHandler
-delegate	/tmp/simple-contracts-metadata-v3473/candidate/ReachFramework.dll	System.Windows.Xps.Packaging.PackagingProgressEventHandler

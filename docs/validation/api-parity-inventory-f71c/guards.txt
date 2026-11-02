@@ -1,2 +1,0 @@
-Unhandled exception. System.ArgumentException: prepare ROOT PRODUCTS NEW_MANIFEST | analyze OUTPUT HISTORICAL_OUTPUT | report OUTPUT
-   at Program.<Main>$(String[] args) in /tmp/rpf-api-current-status-f71c/Program.cs:line 59

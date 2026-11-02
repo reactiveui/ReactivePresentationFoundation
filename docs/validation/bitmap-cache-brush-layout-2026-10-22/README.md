@@ -20,9 +20,9 @@ reentrancy, clones, shutdown and aborted operations. Presentation connection
 tests use the existing internal lifecycle seam; existing VisualBrush native-root
 tests also exercise fake native hosts. No hardware/native compositor is certified.
 
-The [declared-symbol audit](surface.json) reports zero missing/extra declarations
+The declared-symbol audit reports zero missing/extra declarations
 for BitmapCacheBrush and VisualBrush against Microsoft.WindowsDesktop.App.Ref
-10.0.13. It uses the [existing C# auditor](../symbol-text-pointers-2026-10-22/SurfaceAudit.cs)
+10.0.13. It uses the existing C# auditor
 and excludes most attributes, recursive annotations, physical assembly identity and
 runtime equivalence. Public declarations and SDK/settings-only migration remain
 unchanged. Raster cache rendering, internal wrapper visuals and complete WPF

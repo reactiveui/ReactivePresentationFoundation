@@ -23,10 +23,10 @@ The cross-host receipt also proves WPF's tick-latched controller publication. `R
 
 ## Four-host visual evidence
 
-- [Windows Microsoft WPF](windows-wpf.png)
-- [Windows Portable RPF](windows-rpf.png)
-- [WSL2 X11](wsl-x11.png)
-- [WSL2 Wayland](wsl-wayland.png)
+- Windows Microsoft WPF
+- Windows Portable RPF
+- WSL2 X11
+- WSL2 Wayland
 
 All four images show the full scenario `PASS`, matching retained geometry, matching ordinary/retained gradients, and matching semantic receipts. Font rasterization, decoration, and edge antialiasing remain platform-renderer differences rather than semantic failures.
 
@@ -42,7 +42,7 @@ All builds were serialized (`-m:1`, compiler-server reuse disabled) and all TUni
 - Focused shared-gradient rendering invalidation: 1 passed.
 - Focused `DoubleAnimation` resource compilation: 1 passed.
 
-Focused Cobertura reports are retained as [presentation.cobertura.xml.gz](presentation.cobertura.xml.gz), [skia.cobertura.xml.gz](skia.cobertura.xml.gz), and [sdk.cobertura.xml.gz](sdk.cobertura.xml.gz). The TUnit coverage reader reports `Clock` at 69.26% line / 57.79% branch coverage, `ResourceEmitter` at 30.51% / 22.51% overall with `EmitDoubleAnimation` at 90.91% line coverage, and `LinearGradientBrush` at 51.28% line coverage in the focused raster run.
+Focused Cobertura reports are retained as presentation.cobertura.xml.gz, skia.cobertura.xml.gz, and sdk.cobertura.xml.gz. The TUnit coverage reader reports `Clock` at 69.26% line / 57.79% branch coverage, `ResourceEmitter` at 30.51% / 22.51% overall with `EmitDoubleAnimation` at 90.91% line coverage, and `LinearGradientBrush` at 51.28% line coverage in the focused raster run.
 
 ## Issue found and fixed
 
@@ -54,4 +54,4 @@ The sample also runs the automatic full scenario at application-idle priority. T
 
 These animation, Freezable, XAML compiler, control rendering, and retained rendering features are portable compatibility work; none is marked Windows-only. Genuine Windows-only boundaries remain OS integrations such as `D3DImage`, HWND/`VisualTarget` hosting, Direct3D device sharing, Windows shell integration, COM/OLE, and Windows automation integration. General WPF drawing or brush features that are not implemented yet remain compatibility gaps rather than being reclassified as Windows-only.
 
-The exact native WPF probe output is retained in [wpf-oracle.txt](wpf-oracle.txt), and [SHA256SUMS](SHA256SUMS) authenticates the evidence files.
+The exact native WPF probe output is retained in wpf-oracle.txt, and SHA256SUMS authenticates the evidence files.

@@ -1,4 +1,0 @@
-323003d3c04d7bd32196adea1ebf35b12a834cf17be4157f5d31a0ba78effe81  /tmp/rpf-character-casing-evidence/sample-before.png
-efca42404eecf42fb15139cf00e4a4c2b1a9f3e1b2a0f4135d757f955b391b45  /tmp/rpf-character-casing-evidence/sample-after.png
-1d31c25854ff0fb1027b2620c86634d80482db79dab9a16fe7ea1483b4ea3658  /tmp/rpf-character-casing-evidence/generated/TextCasingCard.TextCasingView.g.cs
-bd962aaf35839fc6004ba8469ce223c2cd856ff90af133ff0ebe685455bb4f5a  /tmp/rpf-character-casing-evidence/generated-resources/TextCasingResourceCard.ResourceCasingView.g.cs

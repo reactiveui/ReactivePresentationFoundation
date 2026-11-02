@@ -18,7 +18,7 @@ The sole uncovered selected line is `DependencyObject.cs:415`, the internal base
 
 Metadata captures cover all declared public/protected members on the complete `DependencyObject`, `Freezable`, and `PropertyMetadata` types, including RPF infrastructure overrides, without API-delta filtering. The raw comparison fails because compiler nullable attribute encoding moved between members and enclosing context. The semantic comparison excludes only `NullableAttribute`/`NullableContextAttribute` encoding while retaining effective read/write nullability and all other captured flags. Controls reject effective nullability, member flags, added protected members, parameter names, and type identity changes. The baseline `/tmp/freezable-baseline-v829-actor/RPF.WindowsBase.dll` is existing RPF, not genuine Windows WPF. This establishes no public/protected API delta against that baseline; it does not certify whole-type WPF parity.
 
-[evidence.tar.xz](evidence.tar.xz) contains:
+evidence.tar.xz contains:
 
 - `source/`: the exact five accepted factory source files and MIT license. In particular, `Freezable.GraphOperations.cs` is the v873 frozen source, not later working-tree collection changes.
 - `validation/`: focused test and metadata helper sources, project configuration, and changed-code coverage helper sources.
@@ -27,6 +27,6 @@ Metadata captures cover all declared public/protected members on the complete `D
 - `builds/`: successful strict build logs and bounded original failed v829/v835 attempts, plus intervening build attempts. Earlier failures remain evidence of the build history, not accepted results.
 - `provenance/`: actor and baseline before/after hashes and retained orchestration/resume logs. Original absolute paths in logs and receipts identify the producer workspace.
 
-Binary DLLs/PDBs and runtime distributions are deliberately excluded from this capsule. Their original paths and hashes remain in captures and provenance manifests; reproducing execution requires rebuilding or separately retaining those exact actors. No upstream WPF source is quoted or redistributed here. `manifest.sha256` inside the archive hashes every retained payload file, and [evidence.sha256](evidence.sha256) hashes the archive. Verify the outer hash with `sha256sum -c evidence.sha256` from this directory; after extracting the archive, verify its internal manifest from the extracted root.
+Binary DLLs/PDBs and runtime distributions are deliberately excluded from this capsule. Their original paths and hashes remain in captures and provenance manifests; reproducing execution requires rebuilding or separately retaining those exact actors. No upstream WPF source is quoted or redistributed here. `manifest.sha256` inside the archive hashes every retained payload file, and evidence.sha256 hashes the archive. Verify the outer hash with `sha256sum -c evidence.sha256` from this directory; after extracting the archive, verify its internal manifest from the extracted root.
 
 The validation project [README](../../../validation/FreezableDefaultFactoryV825/README.md) explains execution. The [user guide](../../freezable-default-values.md) describes observable ownership, promotion, replacement, clone, freeze, and lifetime behavior.

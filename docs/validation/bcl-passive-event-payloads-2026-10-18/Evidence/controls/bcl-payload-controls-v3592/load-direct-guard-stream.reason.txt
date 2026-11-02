@@ -1,1 +1,0 @@
-System.IO.InvalidDataException: Global assembly load audit rejected: Prepare, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null: Unknown or non-snapshot load in guarded ALC.

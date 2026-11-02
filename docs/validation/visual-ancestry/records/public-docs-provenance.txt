@@ -1,6 +1,0 @@
-Read public API documentation XML only, no implementation bodies:
-https://raw.githubusercontent.com/dotnet/dotnet-api-docs/main/xml/System.Windows.Media/Visual.xml
-Fetched 2026-10-16 UTC. This is an unversioned main-branch snapshot and supplements, rather than replaces, pinned WPF 10.0.13 metadata/XML.
-Its FindCommonVisualAncestor remarks explicitly permit a Visual3D argument because 2D and 3D objects can have common visual ancestors.
-Its IsAncestorOf and IsDescendantOf remarks say 'To be added'; no self/null/nonvisual/thread/first-error behavior is inferred from these docs.
-The initial guessed assembly-directory URL returned404; the namespace-directory XML URL above succeeded. No Microsoft source-body link was followed.

@@ -1,1 +1,0 @@
-patching file src/RPF.WindowsBase/Dispatcher.cs

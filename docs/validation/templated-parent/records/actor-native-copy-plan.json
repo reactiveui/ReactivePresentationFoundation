@@ -1,9 +1,0 @@
-{
-  "Properties": {
-    "CopyLocalLockFileAssemblies": "false",
-    "CopyLocalRuntimeTargetAssets": "false"
-  },
-  "Items": {
-    "NativeCopyLocalItems": []
-  }
-}

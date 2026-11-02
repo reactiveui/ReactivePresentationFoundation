@@ -1,4 +1,0 @@
-Microsoft.WindowsDesktop.App.Ref|[8.0.32];[9.0.21];[10.0.13]
-Microsoft.NETCore.App.Ref|[8.0.32]
-Microsoft.WindowsDesktop.App.Ref|[8.0.32]
-Microsoft.AspNetCore.App.Ref|[8.0.32]

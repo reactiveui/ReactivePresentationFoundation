@@ -10,10 +10,10 @@ The full receipt then runs eight deterministic states. It proves an online-only 
 
 | Host | Rendering path | Initial | Full scenario | Evidence |
 | --- | --- | --- | --- | --- |
-| Windows | Microsoft WPF | PASS | PASS | [initial](windows-wpf-initial.png), [full](windows-wpf-full.png) |
-| Windows | Portable RPF | PASS | PASS | [initial](windows-rpf-initial.png), [full](windows-rpf-full.png) |
-| WSL2 Linux | Portable RPF, X11 forced | PASS | PASS | [initial](linux-x11-initial.png), [full](linux-x11-full.png) |
-| WSL2 Linux | Portable RPF, native Wayland forced | PASS | PASS | [initial](linux-wayland-initial.png), [full](linux-wayland-full.png) |
+| Windows | Microsoft WPF | PASS | PASS | initial, full |
+| Windows | Portable RPF | PASS | PASS | initial, full |
+| WSL2 Linux | Portable RPF, X11 forced | PASS | PASS | initial, full |
+| WSL2 Linux | Portable RPF, native Wayland forced | PASS | PASS | initial, full |
 
 Every final receipt reports `PASS`, `stage=6`, `state=replaced-acknowledged`, `style=True`, `bindings=True`, and `template=True`. It also shows the same acknowledged amber card, orange border, current binding root, checked source values, named template part, disabled state, `0.35` opacity, and gray template background. Template validation is tracked independently so toggling the template preserves the active telemetry and local-value state.
 
@@ -35,7 +35,7 @@ The WPF and Portable RPF content is deliberately the same 1040 by 760 logical sc
 - Wayland selection: `WAYLAND_DISPLAY=wayland-0` with `DISPLAY` unset.
 - Linux native host: the copied application binary matches the RID-specific Rust build artifact by SHA-256.
 
-The exact build commands are reproduced in [`validation/TriggerStateParitySample/README.md`](../../../validation/TriggerStateParitySample/README.md). Additional environment and native-host receipts are in [BUILD-RECEIPTS.md](BUILD-RECEIPTS.md), and [SHA256SUMS](SHA256SUMS) covers all eight PNGs.
+The exact build commands are reproduced in [`validation/TriggerStateParitySample/README.md`](../../../validation/TriggerStateParitySample/README.md). Additional environment and native-host receipts are in BUILD-RECEIPTS.md, and SHA256SUMS covers all eight PNGs.
 
 ## Issues resolved during validation
 

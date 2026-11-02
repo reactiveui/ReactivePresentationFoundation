@@ -16,7 +16,7 @@ The [C# example](../validation/XamlIndexingReader/Shared/Calls.cs) snapshots act
 
 Cursor range/sentinel policy belongs to a concrete reader implementation; this contract does not add a framework parser, cursor cache or validation algorithm. The sample is a real user implementation, rather than an automatic RPF XamlReader producer.
 
-The same physical source compiles against genuine WindowsDesktop references and the RPF SDK. Before the addition the SDK reports the missing interface, while the genuine binary has an expected missing-type failure on RPF and a separately passing healthy control. After the addition, both binaries execute through the real compatibility host. [Validation receipts](validation/xaml-indexing-reader/summary.json) pin the exact sources, metadata and results.
+The same physical source compiles against genuine WindowsDesktop references and the RPF SDK. Before the addition the SDK reports the missing interface, while the genuine binary has an expected missing-type failure on RPF and a separately passing healthy control. After the addition, both binaries execute through the real compatibility host. Validation receipts pin the exact sources, metadata and results.
 
 All preexisting System.Xaml bodies and fields remain unchanged. A synthetic allocation or CPU benchmark would not measure a new product algorithm here. Managed validation uses .NET10.0.12 on Linux; native Windows/macOS and full framework reader behavior remain separate validation work.
 

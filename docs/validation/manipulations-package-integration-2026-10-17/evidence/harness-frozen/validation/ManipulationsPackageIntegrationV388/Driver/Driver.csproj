@@ -1,4 +1,0 @@
-<Project Sdk="Microsoft.NET.Sdk">
-  <PropertyGroup><OutputType>Exe</OutputType></PropertyGroup>
-  <ItemGroup><Compile Include="../Shared/InputsGuard.cs" Link="InputsGuard.cs" /></ItemGroup>
-</Project>

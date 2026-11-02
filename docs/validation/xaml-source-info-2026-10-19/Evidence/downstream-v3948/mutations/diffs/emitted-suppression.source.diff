@@ -1,7 +1,0 @@
---- /workspace/scratch/xaml-source-info-downstream-v3948/work/mutations/canonical.cs	2026-10-19 09:39:36.433773438 +0000
-+++ /workspace/scratch/xaml-source-info-downstream-v3948/work/mutations/emitted-suppression.cs	2026-10-19 09:39:38.462180106 +0000
-@@ -1,3 +1,4 @@
-+#define CODE_ANALYSIS
- // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
- // Chris Pulman and contributors licenses this file to you under the MIT license.
- // See the LICENSE file in the project root for full license information.

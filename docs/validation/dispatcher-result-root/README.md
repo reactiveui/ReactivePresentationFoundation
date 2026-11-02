@@ -43,9 +43,9 @@ unrelated resolution errors; its log/exit are preserved as an invalid invocation
 separately from the corrected missing-API baseline. No fixture or product source
 was changed to hide it. `source-sdk-selection.txt` records resolved references.
 
-The [independent current gate](../dispatcher-result-root-independent/REPORT.md)
+The independent current gate
 replays unchanged genuine/SDK callers, scoped canonical metadata, allocation and
-retention controls. The [isolated report](../dispatcher-operation-result/REPORT.md)
+retention controls. The isolated report
 and [source review](../dispatcher-operation-result-independent/README.md) retain
 their original test counts and epochs. Action/typed/legacy queue-and-pump costs
 remain 168/200/264 B, and warmed Result reads allocate 0 B in bounded Linux tests;

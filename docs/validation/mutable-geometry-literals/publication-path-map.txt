@@ -1,4 +1,0 @@
-Original frozen evidence target -> published text target (bytes unchanged)
-docs/validation/mutable-geometry-literals/raw/geometry-declaration-projection.diff -> docs/validation/mutable-geometry-literals/raw/geometry-declaration-projection.diff.txt
-docs/validation/mutable-geometry-literals/raw/geometry-declaration-projection-corrected.diff -> docs/validation/mutable-geometry-literals/raw/geometry-declaration-projection-corrected.diff.txt
-Original command logs and frozen source manifests retain their executed paths.

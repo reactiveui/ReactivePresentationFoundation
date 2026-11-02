@@ -1,4 +1,0 @@
-/workspace/ReactivePresentationFoundation/artifacts/constructor-argument-worker-xml/Program.cs: OK
-/workspace/ReactivePresentationFoundation/artifacts/constructor-argument-worker-xml/bin/Release/net10.0/XmlProof.dll: OK
-/tmp/rpf-api-workers/constructor-argument-attribute-plan/artifacts/constructor-argument-attribute-plan/BodyAudit/Program.cs: OK
-/tmp/rpf-api-workers/constructor-argument-attribute-plan/artifacts/constructor-argument-attribute-plan/BodyAudit/bin/Release/net10.0/BodyAudit.dll: OK

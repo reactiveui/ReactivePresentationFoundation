@@ -37,7 +37,7 @@ The initial DpiChangedEventArgs comparison failed and is retained as history. Th
 
 ## Retained evidence
 
-[evidence.tar.gz](evidence.tar.gz) and [SHA256SUMS](SHA256SUMS) retain the root-sealed dossier. The archive separates results/initial (all v1498 history) from results/dpi-final (all v1527 history), with corresponding sources/initial and sources/dpi-final, the six final fixture sources, and tool/source hashes. The historical absolute paths in receipts describe the execution workspace; use the retained archive copies for review.
+evidence.tar.gz and SHA256SUMS retain the root-sealed dossier. The archive separates results/initial (all v1498 history) from results/dpi-final (all v1527 history), with corresponding sources/initial and sources/dpi-final, the six final fixture sources, and tool/source hashes. The historical absolute paths in receipts describe the execution workspace; use the retained archive copies for review.
 
 Initial results supply the 11 accepted types other than DpiChangedEventArgs and DpiChangedEventHandler. Final DPI results supply those two accepted comparisons, caller-launcher, focused-third-launcher, coverage-third.cobertura.xml, whole-source-coverage.json, and final source identity receipts. Do not substitute the initial failing DPI comparison or earlier coverage reports for final evidence.
 

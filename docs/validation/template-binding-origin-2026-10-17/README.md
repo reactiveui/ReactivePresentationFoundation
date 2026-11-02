@@ -6,15 +6,15 @@ This dossier records the root-run validation of `TemplateBindingOriginV720` on 2
 
 | Check | Result | Evidence |
 | --- | --- | --- |
-| Actual generated-template and compiler tests, .NET 10 | 4 passed, 0 failed, 0 skipped | [collection log](logs/collection.log), [test report](results/tests.json) |
-| Changed executable lines | 11/11, 100% | [coverage assessment](receipts/changed-code-coverage.json) |
+| Actual generated-template and compiler tests, .NET 10 | 4 passed, 0 failed, 0 skipped | collection log, test report |
+| Changed executable lines | 11/11, 100% | coverage assessment |
 | Branches on changed executable lines | 4/4, 100% | Same assessment |
-| Producer, runner, source and portable PDB proof | Passed; 12 visible sequence points across 11 distinct lines | [PDB proof](receipts/pdb-proof.json), [successful proof log](logs/pdb-proof-attempt3.log) |
-| PresentationFramework Release build, net8.0/net9.0/net10.0/net11.0 | Succeeded, 0 warnings, 0 errors | [four-target build](logs/template-origin-v765-four-tfm.log) |
+| Producer, runner, source and portable PDB proof | Passed; 12 visible sequence points across 11 distinct lines | PDB proof, successful proof log |
+| PresentationFramework Release build, net8.0/net9.0/net10.0/net11.0 | Succeeded, 0 warnings, 0 errors | four-target build |
 
-The full, unfiltered collection is retained as [gzip-compressed Cobertura](results/coverage.cobertura.xml.gz). Decompression reproduces the original report bytes with SHA-256 `2c9ecc259d930eb82a3d87c7e5bb1f557b8551a2e34d7998ebe86c782d96a5e5`. The collection used `SkipAutoProperties=False` and no source exclusions. The 100% figures apply only to the declared changed executable lines and branches, not whole modules: the collection log reports 9.7% aggregate line coverage. Both `get_IsTemplateBinding` and `set_IsTemplateBinding` have visible sequence points on line 123; collapsing by source line must not silently omit either accessor.
+The full, unfiltered collection is retained as gzip-compressed Cobertura. Decompression reproduces the original report bytes with SHA-256 `2c9ecc259d930eb82a3d87c7e5bb1f557b8551a2e34d7998ebe86c782d96a5e5`. The collection used `SkipAutoProperties=False` and no source exclusions. The 100% figures apply only to the declared changed executable lines and branches, not whole modules: the collection log reports 9.7% aggregate line coverage. Both `get_IsTemplateBinding` and `set_IsTemplateBinding` have visible sequence points on line 123; collapsing by source line must not silently omit either accessor.
 
-The root compared all twelve original runner DLL/PDB artifacts with actual producer outputs, preserved stale artifacts separately, and restored runner files. [Before hashes](receipts/before.sha256), [producer comparisons](receipts/producer-comparisons.tsv), [restored hashes](receipts/restored.sha256) and the PDB proof retain this chain. Binary copies are deliberately omitted. The proof checks module identity, deterministic PDB checksum, source checksums and changed sequence points; its [source](proof/Program.cs) and [project](proof/Proof.csproj) are retained. Deterministic PDB checksum verification zeros the 20-byte metadata ID at `MetadataReader.DebugMetadataHeader.IdStartOffset` before hashing.
+The root compared all twelve original runner DLL/PDB artifacts with actual producer outputs, preserved stale artifacts separately, and restored runner files. Before hashes, producer comparisons, restored hashes and the PDB proof retain this chain. Binary copies are deliberately omitted. The proof checks module identity, deterministic PDB checksum, source checksums and changed sequence points; its source and project are retained. Deterministic PDB checksum verification zeros the 20-byte metadata ID at `MetadataReader.DebugMetadataHeader.IdStartOffset` before hashing.
 
 ## Behavior and limits
 
@@ -24,10 +24,10 @@ The fixture uses supported `Button` template targets. An earlier `Control` targe
 
 ## Retained unsuccessful history
 
-- [V755](history/v755-collection.log) rejected unknown `--settings`; it is not a successful collection.
-- [V756](history/v756-collection.log) used a relative coverage settings path, failed in the child process and left instrumented DLLs. It is not accepted evidence.
-- [V757](history/v757-collection.log) passed four tests but produced an empty coverage report (`N/A` summary). Passing tests alone did not establish coverage; that report is not accepted.
-- The [first PDB proof](logs/pdb-proof.log) failed because a successful collector deletes `.orig` backups. The [second attempt](logs/pdb-proof-attempt2.log) used an incorrect raw-PDB checksum calculation. Only attempt 3 is accepted, using the recorded before/restored snapshots and corrected deterministic checksum calculation.
+- V755 rejected unknown `--settings`; it is not a successful collection.
+- V756 used a relative coverage settings path, failed in the child process and left instrumented DLLs. It is not accepted evidence.
+- V757 passed four tests but produced an empty coverage report (`N/A` summary). Passing tests alone did not establish coverage; that report is not accepted.
+- The first PDB proof failed because a successful collector deletes `.orig` backups. The second attempt used an incorrect raw-PDB checksum calculation. Only attempt 3 is accepted, using the recorded before/restored snapshots and corrected deterministic checksum calculation.
 
 ## Reproduction context
 

@@ -1,1 +1,0 @@
-Both manifests, every product/test source and d085 preimage passed; source overlay composed.

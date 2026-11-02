@@ -1,4 +1,0 @@
-   Compiling rpf-media v0.1.0 (/workspace/ReactivePresentationFoundation/artifacts/media-current-dependency-gate/source/rpf-media)
-    Finished `test` profile [unoptimized] target(s) in 1.89s
-     Running unittests src/lib.rs (artifacts/media-current-dependency-gate/target/debug/deps/rpf_media-e1a8b7d6793c40cc)
-   Doc-tests rpf_media

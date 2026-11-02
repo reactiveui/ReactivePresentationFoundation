@@ -85,7 +85,7 @@ The links below preserve the detailed navigation previously accumulated in the r
 - [dated validation record](validation/family-typeface-2026-10-18/README.md)
 - [LanguageSpecificStringDictionary guide](language-specific-string-dictionary.md)
 - [dated validation record](validation/language-specific-string-dictionary-2026-10-18/README.md)
-- [Post-seal acceptance](validation/language-specific-string-dictionary-2026-10-18/POSTSEAL-ACCEPTANCE.md)
+- Post-seal acceptance
 - [text run typography guide](text-run-typography-properties.md)
 - [scoped validation record](validation/text-run-typography-properties-2026-10-18/README.md)
 - [foundation ownership and migration guide](foundation-ownership.md)
@@ -129,7 +129,7 @@ The links below preserve the detailed navigation previously accumulated in the r
 - [focus eligibility and control guide](focus-eligibility-contracts.md)
 - [bounded validation record](validation/focus-eligibility-2026-10-17/README.md)
 - [Linux popup scaling and local geometry guide](wayland-popup-scaling.md)
-- [03:13 UTC hourly producer/consumer receipt](validation/hourly-regression-2026-10-17-0313/report.md)
+- 03:13 UTC hourly producer/consumer receipt
 - [Linux D-Bus transport](linux-dbus.md)
 - [SDK options](consumer/sdk-and-packages.md)
 - [Linux accessibility](linux-atspi.md)
@@ -224,7 +224,7 @@ The links below preserve the detailed navigation previously accumulated in the r
 - [accepted validation dossier](validation/data-format-2026-10-19/README.md)
 - [SpotLocation guide](spot-location.md)
 - [18 October validation dossier](validation/spot-location-2026-10-18/README.md)
-- [root result ledger](validation/spot-location-2026-10-18/ROOT-RESULTS.md)
+- root result ledger
 - [XamlSourceInfo guide](xaml-source-info.md)
 - [validation dossier](validation/xaml-source-info-2026-10-19/README.md)
 - [gesture-recognition result guide](gesture-recognition-result.md)
@@ -289,7 +289,7 @@ The links below preserve the detailed navigation previously accumulated in the r
 - [XML-writer settings](xaml-xml-writer-settings.md)
 - [FigureLength](figure-length.md)
 - [LengthConverter](length-converter.md)
-- [18:45 hourly report](validation/hourly-regression-2026-10-16-1845/report.md)
+- 18:45 hourly report
 - [ModifierKeys serialization](modifier-keys-value-serializer.md)
 - [Point conversion](point-conversion.md)
 - [Vector conversion](vector-conversion.md)
@@ -300,7 +300,7 @@ The links below preserve the detailed navigation previously accumulated in the r
 - [XmlNamespaceMapping](xml-namespace-mapping.md)
 - [Servo popup-close diagnostics](servo-popup-diagnostics.md)
 - [Servo scaled-input/hover diagnostics](servo-hover-diagnostics.md)
-- [21:04 hourly report](validation/hourly-regression-2026-10-16-2104/report.md)
+- 21:04 hourly report
 - [Runtime build reports](runtime-build-reports.md)
 - [CalendarDateRange](calendar-date-range.md)
 - [collection-view group data](collection-view-group.md)

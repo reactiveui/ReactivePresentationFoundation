@@ -1,7 +1,0 @@
-net8.0: all three exact pins present in restore graph.
-net9.0: all three exact pins present in restore graph.
-net10.0: all three exact pins present in restore graph.
-net11.0: all three exact pins present in restore graph.
-/dev/shm/windows-restore-v2121-native/packages/microsoft.windowsdesktop.app.ref/8.0.32/ref/net8.0/PresentationFramework.dll: SHA256 676A98B218136F877F716A43F8A11390FA0E1F8D84800253AD09A516235D7ED3
-/dev/shm/windows-restore-v2121-native/packages/microsoft.windowsdesktop.app.ref/9.0.21/ref/net9.0/PresentationFramework.dll: SHA256 E0B51C9095C4FB6D517AF39D5EB87B75503B8934B67DA5922C2299BD2270E82B
-/dev/shm/windows-restore-v2121-native/packages/microsoft.windowsdesktop.app.ref/10.0.13/ref/net10.0/PresentationFramework.dll: SHA256 BC08E2CDC2396A5BA481C77184C529C201E6D234DE4D7B5773241A61CF1A02A8

@@ -18,10 +18,10 @@ This receipt records the shared-source `KeyboardFocusSample` validation performe
 
 | Host | Backend | Result | Evidence |
 | --- | --- | --- | --- |
-| Windows | Microsoft WPF | PASS: lifecycle, tab order, focus scopes, containers and directional navigation | [screenshot](windows-wpf-full.png) |
-| Windows | Portable RPF | PASS: lifecycle, tab order, focus scopes, containers and directional navigation | [screenshot](windows-rpf-full.png) |
-| WSL2 Linux | Portable RPF over X11/XWayland | PASS: lifecycle, tab order, focus scopes, containers and directional navigation | [screenshot](linux-x11-full.png) |
-| WSL2 Linux | Portable RPF over native Wayland | PASS: lifecycle, tab order, focus scopes, containers and directional navigation | [screenshot](linux-wayland-full.png) |
+| Windows | Microsoft WPF | PASS: lifecycle, tab order, focus scopes, containers and directional navigation | screenshot |
+| Windows | Portable RPF | PASS: lifecycle, tab order, focus scopes, containers and directional navigation | screenshot |
+| WSL2 Linux | Portable RPF over X11/XWayland | PASS: lifecycle, tab order, focus scopes, containers and directional navigation | screenshot |
+| WSL2 Linux | Portable RPF over native Wayland | PASS: lifecycle, tab order, focus scopes, containers and directional navigation | screenshot |
 
 The Windows WPF receipt was also read through Windows UI Automation. The three Portable receipts were inspected in their rendered windows. The Linux application came from one fresh isolated `linux-x64` build; X11 was forced with `DISPLAY=:0` and an empty `WAYLAND_DISPLAY`, while native Wayland was forced with `WAYLAND_DISPLAY=wayland-0` and an empty `DISPLAY`.
 
@@ -36,7 +36,7 @@ The Windows WPF receipt was also read through Windows UI Automation. The three P
 - Mtpunittestmcp measured 100% line and branch coverage for the new focus-overlay renderer path.
 - Native WPF, Windows Portable RPF and WSL2 Linux Portable RPF builds completed with zero warnings and zero errors.
 
-All new tests use awaited TUnit assertions and ran serially. GitHub Actions were deliberately not used. Exact command forms, artifact hashes and coverage-source hashes are recorded in [AUTOMATED-EVIDENCE](AUTOMATED-EVIDENCE.md). Capture hashes are recorded in [SHA256SUMS](SHA256SUMS).
+All new tests use awaited TUnit assertions and ran serially. GitHub Actions were deliberately not used. Exact command forms, artifact hashes and coverage-source hashes are recorded in AUTOMATED-EVIDENCE. Capture hashes are recorded in SHA256SUMS.
 
 ## Compatibility boundaries
 

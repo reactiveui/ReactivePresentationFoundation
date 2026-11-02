@@ -1,6 +1,0 @@
-src/Directory.Build.props: OK
-Directory.Build.props: OK
-Directory.Packages.props: OK
-src/RPF.System.Xaml/RPF.System.Xaml.csproj: OK
-build/SystemWindowsExtensions.Official.props: OK
-build/SystemWindowsExtensions.Official.targets: OK

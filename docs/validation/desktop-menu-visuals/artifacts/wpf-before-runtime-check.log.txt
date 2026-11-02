@@ -1,3 +1,0 @@
-validation/MenuSharedLab/bin/Release/net10.0-windows/MenuSharedLab.Wpf.deps.json: OK
-validation/MenuSharedLab/bin/Release/net10.0-windows/MenuSharedLab.Wpf.dll: OK
-validation/MenuSharedLab/bin/Release/net10.0-windows/MenuSharedLab.Wpf.pdb: OK

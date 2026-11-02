@@ -6,7 +6,7 @@ The root-verified v272 actual PresentationFramework actor passes strict metadata
 | --- | --- | --- |
 | Strict Release PresentationFramework .NET 10 build | PASS, zero warnings/errors, 51.96 seconds | `evidence/build/build.log` |
 | All PresentationFramework sources and captured build inputs/dependency DLL guards | PASS, unchanged across build | `evidence/build/{sources,inputs}-before.sha256`, corresponding `-after-check.txt` |
-| Actual metadata | PASS, 39 declared public member rows, no differences, `sourceDeclaredOwnerExempt: false` | `evidence/build/metadata-actual.json.gz`, `metadata-comparison.json`, [inventory](member-inventory.md) |
+| Actual metadata | PASS, 39 declared public member rows, no differences, `sourceDeclaredOwnerExempt: false` | `evidence/build/metadata-actual.json.gz`, `metadata-comparison.json`, inventory |
 | Frozen observation replay | PASS, exactly 10,784 unique original cases | `evidence/runtime/coverage-audit.json.comparison.json.gz`, full candidate JSON |
 | DataGridLength whole file | 41/41 lines, 32/32 branches | `evidence/runtime/coverage-gate.json.gz` |
 | Converter whole file | 59/59 lines, 50/50 branches | Same gate; full unfiltered `coverage.cobertura.xml.gz` |

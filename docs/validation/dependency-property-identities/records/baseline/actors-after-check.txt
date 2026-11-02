@@ -1,6 +1,0 @@
-artifacts/dependency-property-identities/baseline/Identity.ReferenceFixture.dll: OK
-artifacts/dependency-property-identities/baseline002/observer/Identity.Observer: OK
-artifacts/dependency-property-identities/baseline002/observer/Identity.Observer.deps.json: OK
-artifacts/dependency-property-identities/baseline002/observer/Identity.Observer.dll: OK
-artifacts/dependency-property-identities/baseline002/observer/Identity.Observer.pdb: OK
-artifacts/dependency-property-identities/baseline002/observer/Identity.Observer.runtimeconfig.json: OK

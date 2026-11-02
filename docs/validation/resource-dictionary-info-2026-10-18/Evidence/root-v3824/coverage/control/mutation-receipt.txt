@@ -1,2 +1,0 @@
-targetEntriesCleared=20; rootLines=5/42520; targetLineRate=0
-negativeGateExit=1

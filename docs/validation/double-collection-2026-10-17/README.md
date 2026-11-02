@@ -98,7 +98,7 @@ and [isolated host instructions](../../../validation/CollectionActorHostV796/REA
 using fresh external directories. These recipes are not re-executed results.
 Verify capsule bytes with `sha256sum -c SHA256SUMS` inside this directory; verify
 live product source with `sha256sum -c docs/validation/double-collection-2026-10-17/inputs/product-sources.sha256`
-from the repository root. See [source provenance](inputs/provenance.md) and the
+from the repository root. See source provenance and the
 [consumer guide](../../double-collection.md).
 
 This documentation curation ran no build, test or Git command and changed no

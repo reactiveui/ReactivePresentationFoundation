@@ -14,10 +14,10 @@ The parent scenario also remained `PASS`, including `xaml-object=True`, validati
 
 | Surface | Build | Live result | Evidence |
 | --- | --- | --- | --- |
-| Windows native WPF | `WindowsWpf`, `net10.0-windows` | PASS | [windows-wpf.png](windows-wpf.png) |
-| Windows Portable RPF | `Portable`, `win-x64` | PASS | [windows-portable.png](windows-portable.png) |
-| WSL2 X11/XWayland | `Portable`, `linux-x64`, `DISPLAY=:0` | PASS | [linux-x11.png](linux-x11.png) |
-| WSL2 native Wayland | `Portable`, `linux-x64`, `WAYLAND_DISPLAY=wayland-0` | PASS | [linux-wayland.png](linux-wayland.png) |
+| Windows native WPF | `WindowsWpf`, `net10.0-windows` | PASS | windows-wpf.png |
+| Windows Portable RPF | `Portable`, `win-x64` | PASS | windows-portable.png |
+| WSL2 X11/XWayland | `Portable`, `linux-x64`, `DISPLAY=:0` | PASS | linux-x11.png |
+| WSL2 native Wayland | `Portable`, `linux-x64`, `WAYLAND_DISPLAY=wayland-0` | PASS | linux-wayland.png |
 
 The WPF and RPF images have expected platform-theme differences in window chrome, font metrics, and stock control styling. The control hierarchy, values, validation state, transaction state, and deterministic receipts match.
 

@@ -18,10 +18,10 @@ This receipt records the shared-source `KeyboardFocusSample` validation performe
 
 | Host | Backend | Result | Evidence |
 | --- | --- | --- | --- |
-| Windows | Microsoft WPF | PASS: lifecycle, tab order, containers and directional navigation | [screenshot](windows-wpf-full.png) |
-| Windows | Portable RPF | PASS: lifecycle, tab order, containers and directional navigation | [screenshot](windows-rpf-full.png) |
-| WSL2 Linux | Portable RPF over X11/XWayland | PASS: lifecycle, tab order, containers and directional navigation | [screenshot](linux-x11-full.png) |
-| WSL2 Linux | Portable RPF over native Wayland | PASS: lifecycle, tab order, containers and directional navigation | [screenshot](linux-wayland-full.png) |
+| Windows | Microsoft WPF | PASS: lifecycle, tab order, containers and directional navigation | screenshot |
+| Windows | Portable RPF | PASS: lifecycle, tab order, containers and directional navigation | screenshot |
+| WSL2 Linux | Portable RPF over X11/XWayland | PASS: lifecycle, tab order, containers and directional navigation | screenshot |
+| WSL2 Linux | Portable RPF over native Wayland | PASS: lifecycle, tab order, containers and directional navigation | screenshot |
 
 The Windows WPF receipt was read through Windows UI Automation. The RPF receipts were inspected in the rendered windows. Every backend scrolled the final focused directional control into the same advanced scenario region. The Linux application came from one fresh, isolated `linux-x64` source-SDK build with analyzers enabled; X11 was selected with `DISPLAY=:0` and no `WAYLAND_DISPLAY`, while native Wayland was selected with `WAYLAND_DISPLAY=wayland-0` and no `DISPLAY`.
 
@@ -35,9 +35,9 @@ The Windows WPF receipt was read through Windows UI Automation. The RPF receipts
 - The source-backed Portable RPF wrapper built with zero warnings and zero errors for Windows `win-x64` and WSL2 Linux `linux-x64`.
 - The same source-backed wrapper built with zero warnings and zero errors against native Microsoft WPF.
 
-All tests use TUnit assertions and ran serially. GitHub Actions were deliberately not used. Exact commands, result summaries and generated-artifact hashes are recorded in [AUTOMATED-EVIDENCE](AUTOMATED-EVIDENCE.md).
+All tests use TUnit assertions and ran serially. GitHub Actions were deliberately not used. Exact commands, result summaries and generated-artifact hashes are recorded in AUTOMATED-EVIDENCE.
 
-The four capture hashes are recorded in [SHA256SUMS](SHA256SUMS).
+The four capture hashes are recorded in SHA256SUMS.
 
 ## Compatibility boundaries
 

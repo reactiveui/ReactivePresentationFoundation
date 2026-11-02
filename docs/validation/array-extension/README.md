@@ -1,6 +1,6 @@
 # Array markup validation
 
-Current-source addendum: [bf36 regeneration and fresh2688 gates](records/current-bf36/CURRENT-ADDENDUM.md). ArraySX741/ref5b4e retain their original058 compilation parent with actual current generated-output byte equivalence. Fresh current WB638/PF1875 actors and Skia175 pass2688; older evidence below remains historical and immutable.
+Current-source addendum: bf36 regeneration and fresh2688 gates. ArraySX741/ref5b4e retain their original058 compilation parent with actual current generated-output byte equivalence. Fresh current WB638/PF1875 actors and Skia175 pass2688; older evidence below remains historical and immutable.
 
 ## Historical058 product/operational evidence
 

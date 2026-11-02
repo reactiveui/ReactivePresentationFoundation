@@ -1,6 +1,0 @@
-*** Begin Patch
-*** Update File: src/RPF.Wpf.Compatibility/CompatibilityLoadContext.cs
-@@
--        name is "WindowsBase" or "PresentationCore" or "PresentationFramework" or "System.Xaml" or "System.Windows.Controls.Ribbon" ||
-+        name is "WindowsBase" or "PresentationCore" or "PresentationFramework" or "System.Xaml" or "System.Windows.Controls.Ribbon" or "System.Windows.Input.Manipulations" ||
-*** End Patch

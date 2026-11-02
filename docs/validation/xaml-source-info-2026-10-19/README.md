@@ -25,7 +25,7 @@ The selected WPF 10.0.13 reference surface contains seven rows: one constructor,
 | Reference assembly | `PresentationCore, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35`; SHA-256 `bea140c070282b1b9c42f8637218b88ec27b0ed1de2dd72fb80f138612f8efa5` | Public declarations and genuine-reference compilation |
 | Runtime assembly | Same assembly identity; SHA-256 `0e605ccc78d7929eb8da4473cdcb6d7ef79db07b3f69e780745ae1f2aa5a6e31` | Selected compiled implementation metadata and symbolic IL |
 
-The complete package, MVID, source, license, final-base, source-file, tool, package, and evidence pins are in [PINS.md](PINS.md).
+The complete package, MVID, source, license, final-base, source-file, tool, package, and evidence pins are in PINS.md.
 
 ## Root corrections
 
@@ -38,7 +38,7 @@ Root preserved the public and runtime contract while adapting the prepared packe
 5. The three retained tools were rewritten into named source files (`CoverageMutatorProgram.cs`, `MetadataInspectorProgram.cs`, and `NegativeControlsProgram.cs`) to satisfy strict analyzers while preserving their command contracts. Their complete-file coverage was measured after the rewrite.
 6. Named matrix environment, analyzer, disk-capacity, and restore attempts remain beside the accepted matrix results. The downstream packet separately labels its failed packaging attempts as diagnostics. Provisional root metadata, mutation, resource, package, and package-caller evidence was removed after the clean downstream closure superseded it.
 
-[ROOT-CORRECTIONS.md](Evidence/root-v3907/integration/ROOT-CORRECTIONS.md) preserves the detailed chronology and boundaries.
+ROOT-CORRECTIONS.md preserves the detailed chronology and boundaries.
 
 ## Build and behavior results
 
@@ -84,13 +84,13 @@ The test matrix actors and clean downstream/package actors have distinct complet
 
 The unchanged caller compiled once against only the pinned WPF reference assembly, then replayed successfully against all four retained matrix actors and all four extracted package actors. Each isolated package caller restored from the fresh 45-package local feed, built, and ran successfully for its target. Receipts bind the loaded `PresentationCore.dll` hash to the matching actor under test.
 
-The technical-closure normal package has 67 entries and 60 `lib/` assets: one primary `PresentationCore.dll`/XML pair per target plus 52 unchanged satellite resource assemblies across 13 cultures per target. It contains no PDB or validation payload. Each primary DLL/XML pair is byte-identical to its clean downstream source actor. The separately pinned current-main package preserves that inventory while binding the admission-base actors. Both package inventories and SHA-256 values are pinned in [PINS.md](PINS.md).
+The technical-closure normal package has 67 entries and 60 `lib/` assets: one primary `PresentationCore.dll`/XML pair per target plus 52 unchanged satellite resource assemblies across 13 cultures per target. It contains no PDB or validation payload. Each primary DLL/XML pair is byte-identical to its clean downstream source actor. The separately pinned current-main package preserves that inventory while binding the admission-base actors. Both package inventories and SHA-256 values are pinned in PINS.md.
 
 The carrier adds no resource source file, manifest resource, satellite, resource name, lookup call, or native call. Per-target manifest rows and bytes match the exact-base baseline.
 
 ## Result ledger and claim boundary
 
-[ROOT-RESULTS-PENDING.md](ROOT-RESULTS-PENDING.md) is retained at its prepared path and now contains the receipt-backed accepted ledger. The downstream component manifest binds 232 retained files and excludes only itself. The final cohort `MANIFEST.sha256` uses repo-root paths to bind every intended staged XamlSourceInfo cohort blob except itself; independent review records the manifest hash externally and rehashes every listed staged blob. Replayable `.sha256` files contain only repository-contained paths. External or temporary hash observations use explanatory `.hash-receipt.txt` files and are not presented as replayable manifests.
+ROOT-RESULTS-PENDING.md is retained at its prepared path and now contains the receipt-backed accepted ledger. The downstream component manifest binds 232 retained files and excludes only itself. The final cohort `MANIFEST.sha256` uses repo-root paths to bind every intended staged XamlSourceInfo cohort blob except itself; independent review records the manifest hash externally and rehashes every listed staged blob. Replayable `.sha256` files contain only repository-contained paths. External or temporary hash observations use explanatory `.hash-receipt.txt` files and are not presented as replayable manifests.
 
 These results establish the selected public declarations, direct managed storage behavior, selected source/runtime private shape and debugger display, four-target Linux execution, whole-file product/tool coverage, caller compatibility, resource nondependency, and the inspected normal package surface.
 

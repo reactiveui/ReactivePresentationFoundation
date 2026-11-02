@@ -1,1 +1,0 @@
-{"method":"StalePayloadGetterControl","result":{"raw":"requested","effective":"requested","transitions":[["previous","nested-winner"],["nested-winner","requested"]]}}

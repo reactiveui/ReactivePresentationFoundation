@@ -1,8 +1,0 @@
-  Determining projects to restore...
-  Restored /workspace/scratch/xaml-current-main-rebase-v3952/repo/src/RPF.Core/RPF.Core.csproj (in 1.94 sec).
-  Restored /workspace/scratch/xaml-current-main-rebase-v3952/repo/src/RPF.Input.Manipulations/RPF.Input.Manipulations.csproj (in 1.91 sec).
-  Restored /workspace/scratch/xaml-current-main-rebase-v3952/repo/src/RPF.WindowsBase/RPF.WindowsBase.csproj (in 1.64 sec).
-  Restored /workspace/scratch/xaml-current-main-rebase-v3952/repo/validation/XamlSourceInfoParityV3899/Callers/Source/SourceCaller.csproj (in 1.94 sec).
-  Restored /workspace/scratch/xaml-current-main-rebase-v3952/repo/src/RPF.System.Xaml/RPF.System.Xaml.csproj (in 76 ms).
-  Restored /workspace/scratch/xaml-current-main-rebase-v3952/repo/src/RPF.PresentationCore/RPF.PresentationCore.csproj (in 155 ms).
-  1 of 7 projects are up-to-date for restore.

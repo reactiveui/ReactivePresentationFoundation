@@ -1,5 +1,0 @@
-/workspace/rpf-api-workers/dispatcher-current-integration/artifacts/dispatcher-independent-review/MetadataReader.dll: OK
-/workspace/rpf-api-workers/dispatcher-current-integration/artifacts/dispatcher-independent-review/DispatcherProbe.dll: OK
-/workspace/rpf-api-workers/dispatcher-current-integration/artifacts/dispatcher-independent-review/MetadataReader.cs: OK
-/workspace/rpf-api-workers/dispatcher-current-integration/artifacts/dispatcher-independent-review/DispatcherProbe.cs: OK
-/workspace/rpf-api-workers/dispatcher-current-integration/artifacts/dispatcher-independent-review/System.Reflection.MetadataLoadContext.dll: OK

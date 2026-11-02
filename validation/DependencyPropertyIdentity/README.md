@@ -19,6 +19,6 @@ returns a nonzero exit for missing members or failed markers. Baseline missing
 measurements are exceptions, not zero-allocation observations.
 
 See [the guide](../../docs/dependency-property-identities.md) and
-[current validation](../../docs/validation/dependency-property-identities/root/README.md)
+current validation
 for scope, exact products and platform limits. No native WPF implementation
 body is inspected or executed by these Linux fixtures.

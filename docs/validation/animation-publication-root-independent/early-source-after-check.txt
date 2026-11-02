@@ -1,3 +1,0 @@
-validation/AnimationPublicationAuthority/Directory.Build.props: OK
-validation/AnimationPublicationAuthority/Directory.Build.targets: OK
-validation/AnimationPublicationAuthority/SourceSdk/SourceSdk.csproj: OK

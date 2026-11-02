@@ -1,1 +1,0 @@
-dotnet validation/StyleSetters/PortableHost/bin/Release/net10.0/FrameworkName.PortableHost.dll ProbeStyleSetters 

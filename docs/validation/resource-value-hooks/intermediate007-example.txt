@@ -1,2 +1,0 @@
-Resource hook safety: otherThreadStorageCompleted=True; rawRequest=raw; consumerReleased=True
-Resource hook example: first=Day palette; second=Night palette; requests=6; passed=True

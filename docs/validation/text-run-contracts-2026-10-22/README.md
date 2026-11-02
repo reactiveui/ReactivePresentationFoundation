@@ -14,9 +14,9 @@ metadata and unrestricted pixel-scale storage, including NaN and infinity. Exist
 drawing/state/mask/legacy-effect and retained-resource tests also pass. The product
 and test build passes with zero warnings/errors. Raw logs/counts accompany this file.
 
-The [before report](before-declared-surface.json) records both types absent and the
+The before report records both types absent and the
 ordinary derived caller failing against RPF while compiling against WPF references.
-The [after report](declared-surface.json) has no missing or extra declared rows for
+The after report has no missing or extra declared rows for
 either type, and that same caller compiles against both reference sets. This checks
 declared accessible signatures, hierarchy/flags, parameter names/defaults and
 explicit interfaces. Most attributes and recursive annotations remain outside the
@@ -28,7 +28,7 @@ The auditor emits the embedded ordinary caller against Microsoft's genuine
 Microsoft.WindowsDesktop.App.Ref 10.0.13 assemblies. The separate C# BinaryCallerHost
 loads that emitted DLL unchanged against the built RPF assemblies on Linux and
 invokes its derived run, buffer and property getters. The
-[runtime receipt](unchanged-binary-caller.json) passes and records identical expected
+runtime receipt passes and records identical expected
 and actual PresentationCore assembly identities, including version and public key
 token. It also verifies length, font family, pixel scale and optional defaults.
 The DLL's SHA-256 accompanies the receipt. This is a scoped prebuilt-library proof,

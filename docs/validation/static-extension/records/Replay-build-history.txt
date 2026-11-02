@@ -1,3 +1,0 @@
-The first Replay adapter strict build failed exit1,0 warnings,1 error, elapsed2.58s:
-Entry.cs(36,13): error CA1508: 'AssemblyLoadContext.CurrentContextualReflectionContext is not null' is always 'false'.
-The first full Replay.txt was inadvertently overwritten by the second invocation of the same fixture script; this is a tooling provenance limitation, not a retained original full compiler log. The exact diagnostic and counters were retained in the tool-call result. The original Entry source is pinned by current9f/records/new-tools-source001.sha256. Revision uses a NoInlining getter for contextual scope checks without removing either predicate. Subsequent fixture labels use versioned directories.

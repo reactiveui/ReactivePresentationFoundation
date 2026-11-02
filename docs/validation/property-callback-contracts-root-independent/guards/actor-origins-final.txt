@@ -1,2 +1,0 @@
-/workspace/rpf-api-workers/property-callback-contracts/artifacts/property-callback-contracts/baseline/runtime/PropertyCallbacks.Genuine.dll: OK
-validation/PropertyCallbackContracts/SourceSdk/bin/Release/net10.0/PropertyCallbacks.SourceSdk.dll: OK

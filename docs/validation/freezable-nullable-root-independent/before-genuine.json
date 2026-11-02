@@ -1,6 +1,0 @@
-{
-  "fixture": "/tmp/rpf-api-workers/freezable-nullable-calls/artifacts/freezable-nullable-calls/frozen-genuine/Genuine.dll",
-  "fixtureSha256": "d590e09660c3fa7228680569daccc77de21a27c9764de74472428cf057dfea3f",
-  "runtime": "/workspace/ReactivePresentationFoundation/artifacts/freezable-nullable-root-independent/before-runtime",
-  "valid": true
-}

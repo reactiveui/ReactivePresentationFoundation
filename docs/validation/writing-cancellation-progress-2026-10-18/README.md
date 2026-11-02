@@ -16,14 +16,14 @@ Both delegates return `void` and take `object sender` followed by their exact pa
 
 | Root gate | Actual result | Retained evidence |
 | --- | --- | --- |
-| Strict real PresentationFramework net10.0 analyzer build | PASS, exit 0 | [v3603 receipt and logs](Evidence/builds/return-writing-owner-build-v3603/) |
-| Strict focused project analyzer build | PASS, exit 0 | [v3623 receipt and logs](Evidence/builds/focused-build-v3623/) |
-| Focused tests | 4 passed, 0 failed, 0 skipped, Linux net10.0; includes 840-row matrix | [v3625 raw output and receipt](Evidence/coverage/tests-v3625/) |
-| Whole two payload files line coverage | 10/10 executable lines, 100%; >=98% applicable threshold passed | [root measurement](Evidence/coverage/writing-coverage.json), [whole-file scope](Evidence/coverage/writing-scope.json), [raw Cobertura](Evidence/coverage/tests-v3625/results/coverage.cobertura.xml) |
+| Strict real PresentationFramework net10.0 analyzer build | PASS, exit 0 | v3603 receipt and logs |
+| Strict focused project analyzer build | PASS, exit 0 | v3623 receipt and logs |
+| Focused tests | 4 passed, 0 failed, 0 skipped, Linux net10.0; includes 840-row matrix | v3625 raw output and receipt |
+| Whole two payload files line coverage | 10/10 executable lines, 100%; >=98% applicable threshold passed | root measurement, whole-file scope, raw Cobertura |
 | Whole payload file branch coverage | 0/0 measured branches, N/A | Same complete-file measurement; zero denominator is not 100% |
-| Exact public/protected metadata | Four writing types exactly equal genuine WPF 10.0.13 REF and runtime; 12 extracts and 8 exact comparisons passed | [raw selected results](Evidence/metadata/results/), [pinned inputs](Evidence/metadata/inputs-v3618/), [root receipt](Evidence/metadata/actual-v3618/receipt.json) |
-| Compiled delegate body policy | Both writing delegates passed for candidate, REF and runtime | [candidate proof](Evidence/metadata/results/candidate-delegate-body-proof.json), [REF proof](Evidence/metadata/results/reference-delegate-body-proof.json), [runtime proof](Evidence/metadata/results/runtime-delegate-body-proof.json) |
-| Owner builds across net8.0/net9.0/net10.0/net11.0 | PASS, all exits 0; net8 36.8s, net9 40.0s, net11 41.1s; strict net10 above | [v3626 receipts and logs](Evidence/builds/four-targets-v3626/) |
+| Exact public/protected metadata | Four writing types exactly equal genuine WPF 10.0.13 REF and runtime; 12 extracts and 8 exact comparisons passed | raw selected results, pinned inputs, root receipt |
+| Compiled delegate body policy | Both writing delegates passed for candidate, REF and runtime | candidate proof, REF proof, runtime proof |
+| Owner builds across net8.0/net9.0/net10.0/net11.0 | PASS, all exits 0; net8 36.8s, net9 40.0s, net11 41.1s; strict net10 above | v3626 receipts and logs |
 | Genuine-REF typed caller and genuine managed runtime replay for these four writing types | NOT RUN; no result claimed | Earlier BCL payload replay covers different contracts |
 | New writing negative/load controls | NOT RUN; no new control result claimed | Admission scope is the recorded managed tests/builds and metadata |
 | Admission and final packet checks | Root approved managed-scope admission; final packet checks passed | Final bytes, hashes and metadata JSON checked before integration |
@@ -34,7 +34,7 @@ No writer, event producer, framework event dispatch, serializer, PrintTicket pip
 
 ## Pinned source authority and license
 
-Authority is genuine WPF 10.0.13 at [dotnet/wpf commit 4726a1a94599e1c2aa090f5326e2ca930f016c7d](https://github.com/dotnet/wpf/tree/4726a1a94599e1c2aa090f5326e2ca930f016c7d). Complete upstream files and the complete MIT license are retained in [Guidance](Guidance/):
+Authority is genuine WPF 10.0.13 at [dotnet/wpf commit 4726a1a94599e1c2aa090f5326e2ca930f016c7d](https://github.com/dotnet/wpf/tree/4726a1a94599e1c2aa090f5326e2ca930f016c7d). Complete upstream files and the complete MIT license are retained in Guidance:
 
 | Retained file | Original path under `src/Microsoft.DotNet.Wpf/src/` |
 | --- | --- |
@@ -43,9 +43,9 @@ Authority is genuine WPF 10.0.13 at [dotnet/wpf commit 4726a1a94599e1c2aa090f532
 | `SerializerWriter.cs` | `PresentationFramework/System/Windows/Documents/Serialization/SerializerWriter.cs`; full upstream context only, not an implemented writer dependency |
 | `LICENSE.TXT` | Complete upstream MIT `LICENSE.TXT` |
 
-[Guidance/SHA256SUMS.txt](Guidance/SHA256SUMS.txt) pins retained authority bytes. [Reference assembly hash provenance](Guidance/reference-assembly-SHA256SUMS.txt) records genuine `Microsoft.WindowsDesktop.App.Ref/10.0.13/ref/net10.0/PresentationFramework.dll`; no DLL is copied. Authority pins do not establish runtime acceptance. Preserve both upstream notices and the product's project/upstream license headers.
+Guidance/SHA256SUMS.txt pins retained authority bytes. Reference assembly hash provenance records genuine `Microsoft.WindowsDesktop.App.Ref/10.0.13/ref/net10.0/PresentationFramework.dll`; no DLL is copied. Authority pins do not establish runtime acceptance. Preserve both upstream notices and the product's project/upstream license headers.
 
-The final independent review v3587 is retained as [Evidence/REVIEW-v3587.md](Evidence/REVIEW-v3587.md), together with all four complete [product snapshots](Evidence/product-source/), their [packet-relative hashes](Evidence/product-source-SHA256SUMS.txt), the project MIT license, and the complete [focused test project](Evidence/focused-tests/). The original v3579 manifest is historical provenance and is not a hash manifest for the later reviewed product bytes. The source-only review's expected checks are not execution receipts. All documentation-agent writes remain private; no managed program, build, test, authored script, syntax check, Git operation or live source/document write was executed by this agent.
+The final independent review v3587 is retained as Evidence/REVIEW-v3587.md, together with all four complete product snapshots, their packet-relative hashes, the project MIT license, and the complete focused test project. The original v3579 manifest is historical provenance and is not a hash manifest for the later reviewed product bytes. The source-only review's expected checks are not execution receipts. All documentation-agent writes remain private; no managed program, build, test, authored script, syntax check, Git operation or live source/document write was executed by this agent.
 
 The shared root metadata v3618 run passed 33 operations for six types: these four writing types plus two Return contracts. The packet retains the four writing type result directories (12 extracts and 8 comparisons), the complete process-exit record and three shared delegate proofs. Each proof selects three delegates: two writing delegates and one Return delegate. The unrelated Return type extract directories are not duplicated here. Complete input manifests retain shared-run provenance; metadata equality does not demonstrate runtime behavior. No attribute or nullability normalization is claimed.
 

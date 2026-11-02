@@ -4,14 +4,14 @@ The remote dependency update to wgpu 30.0.1 and pollster 1.0.1 initially produce
 
 | Actual root gate | Outcome | Original raw log |
 | --- | --- | --- |
-| Remote baseline Cargo check | Failed with 13 compiler errors | [Baseline](logs/check-baseline.log) |
-| Candidate Cargo check | Passed | [Candidate](logs/check-candidate-round1.log) |
-| Ordinary tests | 6 CPU passes; 11 GPU cases ignored | [Ordinary](logs/tests-candidate-round1.log) |
-| Explicit software-Vulkan tests | 2 GPU units + 9 integrations passed; 0 ignored | [Vulkan](logs/tests-candidate-gpu-round1.log) |
-| All-target Clippy with `-D warnings` | Passed with no warnings/errors | [Clippy](logs/clippy-candidate-round1.log) |
-| Cargo formatting check | Passed; original log empty | [Formatting](logs/fmt-candidate-round1.log) |
+| Remote baseline Cargo check | Failed with 13 compiler errors | Baseline |
+| Candidate Cargo check | Passed | Candidate |
+| Ordinary tests | 6 CPU passes; 11 GPU cases ignored | Ordinary |
+| Explicit software-Vulkan tests | 2 GPU units + 9 integrations passed; 0 ignored | Vulkan |
+| All-target Clippy with `-D warnings` | Passed with no warnings/errors | Clippy |
+| Cargo formatting check | Passed; original log empty | Formatting |
 
-[Receipt](receipt.json) records exact commands, working directory/environment, source/lock/log hashes and byte-preserved [Rust](logs/rustc-version.txt)/[Cargo](logs/cargo-version.txt) identities. Root supplied actual command and exit-status receipts; this source-only publication worker did not execute them. The tests use the actual requested fallback Vulkan adapter and Mesa Lavapipe software driver. Ordinary ignored cases are distinct from the explicit Vulkan passes.
+Receipt records exact commands, working directory/environment, source/lock/log hashes and byte-preserved Rust/Cargo identities. Root supplied actual command and exit-status receipts; this source-only publication worker did not execute them. The tests use the actual requested fallback Vulkan adapter and Mesa Lavapipe software driver. Ordinary ignored cases are distinct from the explicit Vulkan passes.
 
 The actual toolchain was Rust 1.99.0. Rust 1.90 execution, hardware adapters, Windows/macOS, a new Release shared library and any performance result remain unverified by this phase. The unchanged earlier [publication manifest](../../../native/rpf-viewport-native/publication-manifest.json) retains wgpu 27/pollster 0.4 source and Release-binary hashes. The frozen [provider benchmark receipt](../../../benchmarks/ViewportPerformanceProbe/results/linux-net10-2026-10-14/receipt.json) retains its original binary attribution and correctness-only scope. These earlier results are not rewritten as wgpu 30 evidence.
 

@@ -1,8 +1,0 @@
-src/RPF.PresentationCore/RPF.PresentationCore.csproj Stylecurrent==ownershippreimage
-src/RPF.PresentationFramework/RPF.PresentationFramework.csproj Stylecurrent==ownershippreimage
-Clipboard.cs Stylecurrent clipboard source bytes unchanged
-DataFormats.cs Stylecurrent clipboard source bytes unchanged
-DataObject.cs Stylecurrent clipboard source bytes unchanged
-IDataObject.cs Stylecurrent clipboard source bytes unchanged
-TextDataFormat.cs Stylecurrent clipboard source bytes unchanged
-IClipboardBackend.cs Stylecurrent clipboard source bytes unchanged

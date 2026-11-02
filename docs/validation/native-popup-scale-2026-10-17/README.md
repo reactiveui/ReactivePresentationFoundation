@@ -2,7 +2,7 @@
 
 This evidence supports bounded acceptance of Linux popup scaling and geometry at the requested 98% native whole-method line and branch thresholds. It does not establish complete WPF, whole-engine, physical-input, macOS-runtime, or all-platform compatibility. Clipboard work is separate and remains open.
 
-Download the [evidence archive](evidence.tar.gz) and verify its [SHA-256 checksum](SHA256SUMS), then verify the inner `SHA256SUMS` after extraction.
+Download the evidence archive and verify its SHA-256 checksum, then verify the inner `SHA256SUMS` after extraction.
 
 ## Retained evidence layout
 

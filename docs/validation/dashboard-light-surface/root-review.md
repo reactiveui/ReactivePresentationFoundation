@@ -1,3 +1,0 @@
-# Orchestrator visual review
-
-The orchestrator inspected the actual after-2 both-media X11 capture and the native perspective/animated geometry captures. The lab displays readable text and controls, real geometry and two decoded video surfaces. The paired pixel receipt records unchanged viewport and both media drawing-region hashes, with text on white contrast 1.5006:1 before and 14.6791:1 after. These are scoped Linux software-renderer observations; the orchestrator did not rerun the native probe or establish Windows/macOS, physical-audio, hardware, accessibility conformance or WPF pixel parity. All 184 frozen native/readability proposal hashes were verified before staging.

@@ -1,2 +1,0 @@
-Unhandled exception. System.IO.InvalidDataException: net8.0: expected exactly the three pinned downloads; got .
-   at Program.<Main>$(String[] args) in /workspace/scratch/build-report-v1794/fixtures/VerifyRestoreGraph.cs:line 44

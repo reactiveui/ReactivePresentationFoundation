@@ -1,6 +1,0 @@
-origins=3438
-blobs=1997
-pdb_documents=1189
-frozen_snapshot_files=1715
-external_actor_binaries=42
-archive_bytes=4614956

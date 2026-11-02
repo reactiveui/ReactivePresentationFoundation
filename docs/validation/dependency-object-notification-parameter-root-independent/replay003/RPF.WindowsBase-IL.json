@@ -1,8 +1,0 @@
-{
-  "passed": true,
-  "ownMethods": 838,
-  "approvedExceptionParameterStrings": 0,
-  "otherInstructionDifferences": [],
-  "tokenHeaderTablesMatch": true,
-  "scope": "Own RPF PE bodies in the selected producer only; decoded instructions preserve token operands and normalize user-string offsets. No execution strings may change. Parameter metadata, assembly attributes and PDB bytes are outside this body comparison."
-}

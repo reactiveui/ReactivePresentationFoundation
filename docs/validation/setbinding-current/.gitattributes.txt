@@ -1,6 +1,0 @@
-records/** -diff -text
-fixtures/** -diff -text
-archives/** -diff -text
-audit-source/** -text
-current-independent-review/** -diff -text
-isolated-independent-review/** -diff -text

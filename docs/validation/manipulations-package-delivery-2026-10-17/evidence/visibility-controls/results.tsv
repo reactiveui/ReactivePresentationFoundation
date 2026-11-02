@@ -1,5 +1,0 @@
-hidden-private-ancestor	0	PASS
-exposed-public-ancestor	1	PASS
-public-ancestor-private-child	1	PASS
-orphan-nested-visibility	1	PASS
-nested-top-level-visibility	1	PASS

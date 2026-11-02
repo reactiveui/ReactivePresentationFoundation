@@ -24,11 +24,11 @@ All four portable consumer actors and both genuine WPF Page/BAML builds pass. Ac
 
 ## Evidence groups
 
-- [Declaration audit](audit/README.md): actual producer/reference identities, the 254-class intersection, all twenty restrictions and constructor classifications, final gate baseline, and independent gate acceptance/rejection cases. The tool reads declaration metadata, not Microsoft implementation bodies.
-- [Compatibility and managed tests](compatibility/README.md): frozen genuine-reference callers, actual old failures and candidate execution, generated dictionary instances/factories, strict product/test builds and full impacted suites.
-- [Unchanged managed actor replay](managed/README.md): 340 WindowsBase, Skia, binary-compatibility and Core cases executed against the final runtime, plus the root's independent declaration-delta review.
-- [Allocation and lifetime measurements](allocations/README.md): unchanged before/after actors, fixed work, allocated-byte observations, actual weak-lifetime checks and explicit unsupported baseline cases.
-- [Sample and dashboard](consumers/README.md): the same shared classed dictionary compiled as genuine WPF pages and portable pages, real DynamicResource updates, independent instances, focused raster changes and native Linux shutdown.
+- Declaration audit: actual producer/reference identities, the 254-class intersection, all twenty restrictions and constructor classifications, final gate baseline, and independent gate acceptance/rejection cases. The tool reads declaration metadata, not Microsoft implementation bodies.
+- Compatibility and managed tests: frozen genuine-reference callers, actual old failures and candidate execution, generated dictionary instances/factories, strict product/test builds and full impacted suites.
+- Unchanged managed actor replay: 340 WindowsBase, Skia, binary-compatibility and Core cases executed against the final runtime, plus the root's independent declaration-delta review.
+- Allocation and lifetime measurements: unchanged before/after actors, fixed work, allocated-byte observations, actual weak-lifetime checks and explicit unsupported baseline cases.
+- Sample and dashboard: the same shared classed dictionary compiled as genuine WPF pages and portable pages, real DynamicResource updates, independent instances, focused raster changes and native Linux shutdown.
 
 Strict failures and corrections remain visible. The first unseal build exposed DrawingContext disposal and FontFamily self-IEquatable analyzer errors. A disposal formatting diagnostic was corrected without disabling its rule. Independent review also caught the proposed typed-equality forwarder's derived-base-call recursion before publication; that proposal was removed, and a bounded recursion regression exercises the ordinary source pattern. None of those failed or unexecuted artifacts is substituted for final passing evidence.
 

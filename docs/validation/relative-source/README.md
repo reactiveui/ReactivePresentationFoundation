@@ -2,7 +2,7 @@
 
 The final candidate is built from published `43de0e4c` plus the owned RelativeSource feature. The normal presentation product and fresh presentation/raster actors build with zero warnings and errors. Actual current runs pass **2,192 distinct tests**: 381 WindowsBase, 1,647 presentation and 164 raster; none fail or skip. The separately executed parser class passed 28 cases. Full raw TRX/JSON/HTML reports remain ignored and are retained by hash, rather than duplicated here.
 
-The unchanged ordinary caller compiles against genuine WPF references and the actual RPF SDK. Its frozen genuine binary originally raised MissingMethodException against the old constructor, while a separate healthy private-RPF control passed. Parent independent checks record the same source's two CS0115 errors before, a strict successful SDK build after, and genuine/fresh SDK marker 31 under private final RPF. The unchanged constructor/attribute matrix also passes. See [root-independent evidence](root-independent/) for the independently compiled SDK actors.
+The unchanged ordinary caller compiles against genuine WPF references and the actual RPF SDK. Its frozen genuine binary originally raised MissingMethodException against the old constructor, while a separate healthy private-RPF control passed. Parent independent checks record the same source's two CS0115 errors before, a strict successful SDK build after, and genuine/fresh SDK marker 31 under private final RPF. The unchanged constructor/attribute matrix also passes. See root-independent evidence for the independently compiled SDK actors.
 
 The public metadata audit matches canonical inheritance, extensibility, enum values, three constructors, twelve method/accessor declarations, six property views, parameter names/flags, recursive nullable positions and all noncompiler attributes. The Mode property has canonical `ConstructorArgument("mode")`. Four getter `CompilerGeneratedAttribute` extras are disclosed in the raw diff; raw attribute identity is not claimed. The audit reads public/protected reference metadata only.
 
@@ -12,8 +12,8 @@ The same allocation actors run against published baseline and final closure. The
 
 The SDK-generated custom CLR ancestor page and actual dashboard execute generated click handlers and render through Skia. Images show the **initial UI state** and **state after interactions under the same candidate**, not implementation before/after. Self changes 48→72, ancestor height 110→170 after reparenting, and PreviousData rows follow the actual move. The enclosing App/MainWindow/DesktopControlLab also passes a normal actual-SDK compile; this is not a native application launch.
 
-- [Summary](summary.json), [public metadata](receipts/public-metadata.json), [raw contract differences](receipts/raw-contract.diff), [allocation/lifetime report](receipts/feature-costs-after.json), [raster report](receipts/visual.json).
-- [Initial state](pixels/initial.png) and [after generated interactions](pixels/after-interaction.png).
+- Summary, public metadata, raw contract differences, allocation/lifetime report, raster report.
+- Initial state and after generated interactions.
 - [C# fixtures and audit environment](../../../validation/RelativeSource/README.md), [feature guide](../../relative-source.md).
 
 Constructor/default/serialization and collection-error edges remain documented portable policies pending a Windows oracle. Relative revision guarantees exclude general same-context INPC reentry. Native Windows and macOS behavior remains unverified. No Browser/Servo feature was developed in this section.

@@ -1,2 +1,0 @@
-artifacts/dependency-object-calls-independent/measurements/before-runtime/OrdinaryProperty.Measurements.dll: OK
-artifacts/dependency-object-calls-independent/measurements/after-runtime/OrdinaryProperty.Measurements.dll: OK

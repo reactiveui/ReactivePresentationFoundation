@@ -1,1 +1,0 @@
-benchmarks/NameScopes/NullableCompatibility/Shared/NullableInputs.cs: OK

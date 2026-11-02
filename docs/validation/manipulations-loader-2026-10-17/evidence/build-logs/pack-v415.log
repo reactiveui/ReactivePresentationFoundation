@@ -1,7 +1,0 @@
-Unhandled exception. System.InvalidOperationException: Complete PDB source document hash differs: /workspace/ReactivePresentationFoundation/src/RPF.Input.Manipulations/obj/Release/net10.0/RPF.Input.Manipulations.AssemblyInfo.cs
-   at Guard.Require(Boolean value, String message) in /workspace/ReactivePresentationFoundation/validation/ManipulationsLoaderActualV390/Shared/Guard.cs:line 10
-   at Proof.<>c__DisplayClass9_0.<DocumentScope>b__0(DocumentHandle handle) in /workspace/ReactivePresentationFoundation/validation/ManipulationsLoaderActualV390/Shared/Proof.cs:line 69
-   at System.Linq.Enumerable.IEnumerableSelectIterator`2.ToArray()
-   at Proof.DocumentScope(String pdb) in /workspace/ReactivePresentationFoundation/validation/ManipulationsLoaderActualV390/Shared/Proof.cs:line 42
-   at Proof.PairSources(String dll, String pdb, String repository, IEnumerable`1 sources) in /workspace/ReactivePresentationFoundation/validation/ManipulationsLoaderActualV390/Shared/Proof.cs:line 35
-   at Program.<Main>$(String[] args) in /workspace/ReactivePresentationFoundation/validation/ManipulationsLoaderActualV390/Pack/Program.cs:line 37

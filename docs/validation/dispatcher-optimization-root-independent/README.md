@@ -26,13 +26,13 @@ warnings/errors in 3.31 seconds. Those managed producer inputs match current
 parent c2: 521 unchanged inputs match current bytes, and the remaining API A
 DispatcherOperation source hash matches the current committed parent. Only that
 file's private optimization is dirty. The baseline build, source and product
-provenance records are retained under [baseline](baseline/).
+provenance records are retained under baseline.
 
 The initial optimization check preceded the facade-forwarder integration. Its
-paired measurements and metadata remain explicitly [epoch001](retained-epoch001/)
+paired measurements and metadata remain explicitly epoch001
 evidence. Both WindowsBase implementation files are byte-identical to the
 corresponding current baseline/B002 files, verified again in
-[retained-proof-binding.json](retained-proof-binding.json). The facade and
+retained-proof-binding.json. The facade and
 PresentationFramework files differ, so both final complete runtime closures
 received fresh genuine/nullable/SDK/CTS and private-owner checks. Measurements
 and metadata reads were not needlessly repeated for unchanged implementations.
@@ -90,9 +90,9 @@ collections. Its outputs are raw text with separate numeric exits. The genuine
 and nullable/SDK hosts use private contexts; this CTS executable uses the normal
 application context. The SDK DLL is retained from the successful API A actual
 SDK build, not freshly recompiled for B. Its original portable selection and
-build receipt are under [retained-sdk](retained-sdk/).
+build receipt are under retained-sdk.
 
-The [metadata records](metadata/) compare all public/protected method attribute
+The metadata records compare all public/protected method attribute
 records on Dispatcher and both operation types: three type records and 42
 accessible method records, including public annotation carriers and generic
 parameter/return attributes. Only per-file path and SHA fields are removed from
@@ -111,7 +111,7 @@ and exit 1 are retained separately; the identical public carrier projection
 proves the optimization preserves that debt. It is not counted as an exact
 WPF match. Missing APIs and further parity work remain independent tasks.
 
-[Guards](guards/) cover before/after final root products (18), producer inputs
+Guards cover before/after final root products (18), producer inputs
 (522), both complete private runtimes (33 each), three caller binaries and the
 18 frozen actor/SDK/source inputs. The two coauthor files outside the producer
 set are separately guarded. The original normal baseline product closure and

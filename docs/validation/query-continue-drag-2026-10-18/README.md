@@ -4,7 +4,7 @@ Status: **bounded accepted for the passive managed carrier, delegate, localized 
 
 This dossier covers `System.Windows.QueryContinueDragEventArgs` and `System.Windows.QueryContinueDragEventHandler` in physical strong-named assembly `PresentationCore`, supplied by repository project `RPF.PresentationCore`. The [consumer guide](../../query-continue-drag-event.md) describes the bounded managed contract.
 
-The retained root evidence was produced on Linux on 19 October 2026 with SDK `11.0.100-rc.2.26504.105` in Release configuration. It proves strict `RPF.PresentationCore` builds for all four target frameworks, a clean analyzer-corrected `net10.0` fixture build, six passing focused tests, 100% coverage of the two selected executable files, the final normal package layout and README identity, exact selected declared metadata against the official WPF runtime, cross-target candidate equality, package/build selected-profile equality, and the required symbolic IL patterns. [ROOT-RESULTS-PENDING.md](ROOT-RESULTS-PENDING.md) binds those claims to exact receipts and keeps every broader unproved gate visibly pending.
+The retained root evidence was produced on Linux on 19 October 2026 with SDK `11.0.100-rc.2.26504.105` in Release configuration. It proves strict `RPF.PresentationCore` builds for all four target frameworks, a clean analyzer-corrected `net10.0` fixture build, six passing focused tests, 100% coverage of the two selected executable files, the final normal package layout and README identity, exact selected declared metadata against the official WPF runtime, cross-target candidate equality, package/build selected-profile equality, and the required symbolic IL patterns. ROOT-RESULTS-PENDING.md binds those claims to exact receipts and keeps every broader unproved gate visibly pending.
 
 This final documentation overlay performed read-only source/evidence inspection and SHA-256 hashing. It did not run a managed program, build, analyzer, test, coverage collector, metadata extractor, Windows process, or network request. Its updates report retained evidence; they do not create a new execution result.
 
@@ -76,7 +76,7 @@ The resource base name is exactly `System.Windows.QueryContinueDragEventArgsReso
 | `zh-Hans` | `“{0}”DragAction 无效。` |
 | `zh-Hant` | `'{0}' DragAction 無效。` |
 
-[RESOURCE-CATALOG.tsv](RESOURCE-CATALOG.tsv) retains the corresponding proposal filename, key, exact format, and message rendered with the required literal. Root must inspect the main manifest and every satellite assembly, verify the exact one-key sets and values, verify `fr-FR` fallback to `fr`, and prove that no generated public strongly typed resource class expands the API.
+RESOURCE-CATALOG.tsv retains the corresponding proposal filename, key, exact format, and message rendered with the required literal. Root must inspect the main manifest and every satellite assembly, verify the exact one-key sets and values, verify `fr-FR` fallback to `fr`, and prove that no generated public strongly typed resource class expands the API.
 
 ## Typed routed dispatch
 
@@ -97,7 +97,7 @@ The live cohort contains the three reviewed product C# files, the neutral plus 1
 | Focused product test | 1 C# file | The root-corrected test retains pinned resource literals and adds analyzer justifications plus complete delegate assertions. |
 | External fixture and metadata plans | 4 files | The executed fixture and the later source-retained Mono.Cecil profiler are retained as evidence. |
 
-Exact reviewed and executed identities are in [PINS.md](PINS.md). Final atomic-integration, collision, generated-schema, duplicate-type, and `DragDrop`-shell receipts remain required before admission.
+Exact reviewed and executed identities are in PINS.md. Final atomic-integration, collision, generated-schema, duplicate-type, and `DragDrop`-shell receipts remain required before admission.
 
 ## Authored focused checks
 
@@ -120,7 +120,7 @@ The retained Mono.Cecil profiler read the official WPF 10.0.13 REF and runtime a
 
 The raw profiles also retain the deliberate REF/runtime distinction: the REF has the internal parameterless placeholder, while the runtime and candidates have the internal `(Boolean, DragDropKeyStates)` constructor and three private mutable fields. The candidate payload/handler profiles establish the strong-named `PresentationCore, Version=10.0.0.0` owner, exact type/member/property/parameter shapes, generated delegate methods, nullable-oblivious inputs, and absence of an added public resource type.
 
-The symbolic IL verification passes for the official runtime and all four owner-build candidates: one zero-parameter `RoutedEventArgs::.ctor()` call, both unchanged constructor input stores, the literal `value`, `ArgumentException(String)`, the exact typed-handler cast, and `Invoke(genericTarget, this)`. Candidate resource-helper profiles are cross-target equal and show `CurrentUICulture` lookup plus `CurrentCulture` formatting. The four package DLLs are distinct build actors: their file hashes and MVIDs differ from the corresponding owner-build DLLs, while 12 zero-byte normalized diffs prove exact selected metadata plus IL equality for the payload, handler, and helper. Exact actor, profile, and tool hashes are in [PINS.md](PINS.md).
+The symbolic IL verification passes for the official runtime and all four owner-build candidates: one zero-parameter `RoutedEventArgs::.ctor()` call, both unchanged constructor input stores, the literal `value`, `ArgumentException(String)`, the exact typed-handler cast, and `Invoke(genericTarget, this)`. Candidate resource-helper profiles are cross-target equal and show `CurrentUICulture` lookup plus `CurrentCulture` formatting. The four package DLLs are distinct build actors: their file hashes and MVIDs differ from the corresponding owner-build DLLs, while 12 zero-byte normalized diffs prove exact selected metadata plus IL equality for the payload, handler, and helper. Exact actor, profile, and tool hashes are in PINS.md.
 
 ## Package result
 
@@ -138,7 +138,7 @@ The authority roles are distinct:
 - the corrected v3785 review supplies the only accepted-for-root candidate bytes and exact metadata/IL expectations;
 - live `RoutedEventArgs`, `DragAction`, `DragDropKeyStates`, and PresentationCore resource precedent supply real dependencies rather than API shells.
 
-Exact packages, assemblies, sources, resources, license, dependencies, proposal files, and review records are identified in [PINS.md](PINS.md). Documentation preparation rechecked the complete `CORRECTED.sha256` successfully. That hash check establishes packet integrity only.
+Exact packages, assemblies, sources, resources, license, dependencies, proposal files, and review records are identified in PINS.md. Documentation preparation rechecked the complete `CORRECTED.sha256` successfully. That hash check establishes packet integrity only.
 
 ## Root acceptance gates
 

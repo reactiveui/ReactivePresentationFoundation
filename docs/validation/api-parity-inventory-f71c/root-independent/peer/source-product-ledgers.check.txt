@@ -1,4 +1,0 @@
-/workspace/ReactivePresentationFoundation/docs/validation/markup-extension-return-type-root-independent/coauthor43f9/producer541.sha256: OK
-/workspace/ReactivePresentationFoundation/docs/validation/markup-extension-return-type-root-independent/coauthor43f9/current303-test-source.sha256: OK
-/workspace/ReactivePresentationFoundation/docs/validation/markup-extension-return-type-root-independent/current-additive-source.sha256: OK
-/tmp/rpf-markup-return-type-post-nonvirtual/products.sha256: OK

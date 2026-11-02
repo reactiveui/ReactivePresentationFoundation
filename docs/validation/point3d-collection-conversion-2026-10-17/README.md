@@ -1,6 +1,6 @@
 # Point3DCollectionConverter evidence — 2026-10-17
 
-[evidence.tar.xz](evidence.tar.xz) is a compact scoped archive with an internal `SHA256SUMS` inventory. Extract with `tar -xJf evidence.tar.xz` in an empty directory and verify with `sha256sum -c SHA256SUMS`.
+evidence.tar.xz is a compact scoped archive with an internal `SHA256SUMS` inventory. Extract with `tar -xJf evidence.tar.xz` in an empty directory and verify with `sha256sum -c SHA256SUMS`.
 
 - `logs`: strict product/caller/metadata/focused build logs, focused execution, coverage gate and actor integrity records; failed V714 and corrected V715 are both retained.
 - `metadata/v719`: reference and actual public-declared metadata and successful comparison; `metadata/v742`: semantic comparison, whitespace-positive result and name/flags/parameter negative inputs/results. The common controls table also records the other two converter controls.

@@ -1,4 +1,0 @@
-sample-theme-before.png: byte-identical to previously published capture
-sample-theme-after.png: byte-identical to previously published capture
-dashboard-theme-before.png: byte-identical to previously published capture
-dashboard-theme-after.png: byte-identical to previously published capture

@@ -1,6 +1,0 @@
-/tmp/uia27-full-metadata-v3415/candidate.tsv: OK
-/tmp/uia27-full-metadata-v3415/reference.tsv: OK
-/tmp/uia27-full-metadata-v3415/runtime.tsv: OK
-/tmp/uia27-full-metadata-v3415/candidate-targets.tsv: OK
-/tmp/uia27-full-metadata-v3415/reference-targets.tsv: OK
-/tmp/uia27-full-metadata-v3415/runtime-targets.tsv: OK

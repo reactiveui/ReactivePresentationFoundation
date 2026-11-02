@@ -54,4 +54,4 @@ Original receipts, logs, binary-log identities, clean closure source, final prod
 
 ## Durable acceptance
 
-The [source-only archive](evidence.tar.gz) has SHA-256 `9f4ca1ed12410d207821130b65734e76a62b3dfa1707d5ce9df8acd92e1e98c6` (158,688 bytes). [Independent review v2856](independent-review-v2856/REVIEW.md) passed exact extraction, all 93 files, 92 internal hashes, 95 physical input pins, current source, documentation and execution-receipt checks. [Postseal acceptance](acceptance.json) closes the pending archival/approval statements in the preserved preapproval snapshot without changing the sealed archive.
+The source-only archive has SHA-256 `9f4ca1ed12410d207821130b65734e76a62b3dfa1707d5ce9df8acd92e1e98c6` (158,688 bytes). Independent review v2856 passed exact extraction, all 93 files, 92 internal hashes, 95 physical input pins, current source, documentation and execution-receipt checks. Postseal acceptance closes the pending archival/approval statements in the preserved preapproval snapshot without changing the sealed archive.

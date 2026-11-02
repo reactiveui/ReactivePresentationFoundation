@@ -1,1 +1,0 @@
-System.IO.InvalidDataException: Exactly 11 selected genuine MemberRefs/callsites in the common NoInlining Exercise helper are required.

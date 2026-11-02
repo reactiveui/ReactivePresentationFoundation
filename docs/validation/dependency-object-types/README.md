@@ -51,4 +51,4 @@ WPF feature completion.
 
 ## Current composed integration
 
-The [root integration](root/README.md) preserves main parent `bc1c0a378514613b8ddf4792aff23d00b4f1ba38`, rebuilds the affected products strictly and passes 1,801 Linux tests. The [independent review](root-independent/README.md) checks canonical declarations, annotations, private implementation ownership, the unchanged genuine caller and a freshly built actual RPF SDK project. The historical candidate/nullability projects above use direct pinned references; they are not relabeled as actual SDK builds.
+The root integration preserves main parent `bc1c0a378514613b8ddf4792aff23d00b4f1ba38`, rebuilds the affected products strictly and passes 1,801 Linux tests. The independent review checks canonical declarations, annotations, private implementation ownership, the unchanged genuine caller and a freshly built actual RPF SDK project. The historical candidate/nullability projects above use direct pinned references; they are not relabeled as actual SDK builds.

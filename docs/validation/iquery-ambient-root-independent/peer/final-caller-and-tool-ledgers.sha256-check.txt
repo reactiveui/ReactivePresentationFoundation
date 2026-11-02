@@ -1,4 +1,0 @@
-artifacts/iquery-ambient-annotations/fixture-source.sha256: OK
-artifacts/iquery-ambient-annotations/frozen-genuine.sha256: OK
-artifacts/iquery-ambient-annotations/initial-evidence-tool.sha256: OK
-artifacts/iquery-ambient-annotations/final/PFContinuity-tool.sha256: OK

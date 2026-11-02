@@ -1,6 +1,0 @@
-/reference:/workspace/ReactivePresentationFoundation/artifacts/iquery-ambient-root/after-runtime/PresentationCore.dll
-/reference:/workspace/ReactivePresentationFoundation/artifacts/iquery-ambient-root/after-runtime/PresentationFramework.dll
-/reference:/workspace/ReactivePresentationFoundation/artifacts/iquery-ambient-root/after-runtime/RPF.Core.dll
-/reference:/workspace/ReactivePresentationFoundation/artifacts/iquery-ambient-root/after-runtime/RPF.WindowsBase.dll
-/reference:/workspace/ReactivePresentationFoundation/artifacts/iquery-ambient-root/after-runtime/System.Xaml.dll
-/reference:/workspace/ReactivePresentationFoundation/artifacts/iquery-ambient-root/after-runtime/WindowsBase.dll

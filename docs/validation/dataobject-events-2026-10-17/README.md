@@ -34,7 +34,7 @@ The v1560 fifth strict framework build passed with zero warnings/errors in 85.96
 
 ## Evidence layout and seal status
 
-The independent archive seal is **ACCEPTED**. Durable evidence is retained in [evidence.tar.gz](evidence.tar.gz), with its outer checksum in [SHA256SUMS](SHA256SUMS). Independent extraction verified every inner checksum, all recorded actor/runner/tool binary pins, and byte comparisons for all nine selected production sources. The archive contains no DLL, PDB, key, or profraw files. Binary pins identify the original execution binaries; those binaries are not bundled.
+The independent archive seal is **ACCEPTED**. Durable evidence is retained in evidence.tar.gz, with its outer checksum in SHA256SUMS. Independent extraction verified every inner checksum, all recorded actor/runner/tool binary pins, and byte comparisons for all nine selected production sources. The archive contains no DLL, PDB, key, or profraw files. Binary pins identify the original execution binaries; those binaries are not bundled.
 
 The retained layout is `results/initial/` for selected v1560 DataObject metadata, comparisons, focused/caller/coverage receipts, framework logs and `pdb-review-final/`; `results/final/` for the v1587 result set; and `sources/initial/` and `sources/final/` for the frozen source inputs. `fixture/` contains the five DataObject fixtures, `tools/`, `private/` build configuration, shared metadata under `GenericRoutedPropertyOwnershipParityV1340/`, and central `Directory.Packages.props`. The inner `SHA256SUMS` covers retained files; `results/actors.sha256`, `results/runners.sha256`, and `results/tools.sha256` retain binary pins. This is a sealed evidence bundle, not a self-contained runtime replay.
 

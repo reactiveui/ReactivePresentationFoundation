@@ -1,8 +1,0 @@
-regular file|1|646220|4136960|tests/RPF.Presentation.Tests/bin/Release/net10.0/RPF.Presentation.Tests.dll
-regular file|1|646344|4136960|artifacts/templated-parent-final/runtime-after/RPF.Presentation.Tests.dll
-regular file|1|646223|987120|tests/RPF.Presentation.Tests/bin/Release/net10.0/RPF.Presentation.Tests.pdb
-regular file|1|646345|987120|artifacts/templated-parent-final/runtime-after/RPF.Presentation.Tests.pdb
-regular file|1|646217|42092|tests/RPF.Presentation.Tests/bin/Release/net10.0/RPF.Presentation.Tests.deps.json
-regular file|1|646346|42092|artifacts/templated-parent-final/runtime-after/RPF.Presentation.Tests.deps.json
-regular file|1|646219|330|tests/RPF.Presentation.Tests/bin/Release/net10.0/RPF.Presentation.Tests.runtimeconfig.json
-regular file|1|646347|330|artifacts/templated-parent-final/runtime-after/RPF.Presentation.Tests.runtimeconfig.json

@@ -1,3 +1,0 @@
-Unhandled exception. System.InvalidOperationException: Before manifest SHA-256 does not match externally supplied immutable expectation; no deletion performed
-   at Program.<>c__DisplayClass0_0.<<Main>$>g__Require|0(Boolean ok, String message) in /workspace/ReactivePresentationFoundation/validation/ExecutionRetirementV224/Program.cs:line 10
-   at Program.<Main>$(String[] args) in /workspace/ReactivePresentationFoundation/validation/ExecutionRetirementV224/Program.cs:line 84

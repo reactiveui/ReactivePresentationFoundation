@@ -1,3 +1,0 @@
-31555a735de6bfe13186644bfbdf816e5261c6003878cbcb953a6fe09ee89787  validation/MenuSharedLab/SourceSdk/bin/Release/net10.0-windows/MenuSharedLab.SourceSdk.deps.json
-4c5cd7d138c80e16f138814ca3eb726fd6419b64af894a50678cd8b688eb17d3  validation/MenuSharedLab/SourceSdk/bin/Release/net10.0-windows/MenuSharedLab.SourceSdk.dll
-37b89c24571a52a8d44d9ad7d5edba082797d858a37bfaf5de1a9074eeef0a59  validation/MenuSharedLab/SourceSdk/bin/Release/net10.0-windows/MenuSharedLab.SourceSdk.pdb

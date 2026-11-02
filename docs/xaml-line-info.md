@@ -17,7 +17,7 @@ The [unchanged C# example](../validation/XamlLineInfo/Shared/Calls.cs) uses a re
 
 Both interfaces match the pinned WPF public contract, including owner assembly, accessibility, method flags, parameter names and attributes. They add no executable bodies or fields. All preexisting System.Xaml bodies and storage remain unchanged, so an allocation or CPU benchmark would not measure a new product algorithm.
 
-This section supplies the service contracts for reader/writer implementations. Framework XAML reader/writer integration remains separate work. Validation uses .NET10.0.12 on Linux and does not certify native Windows/macOS behavior or complete WPF compatibility. See the [validation receipts](validation/xaml-line-info/summary.json) for exact inputs and scope.
+This section supplies the service contracts for reader/writer implementations. Framework XAML reader/writer integration remains separate work. Validation uses .NET10.0.12 on Linux and does not certify native Windows/macOS behavior or complete WPF compatibility. See the validation receipts for exact inputs and scope.
 
 To compile the example through the RPF SDK after building the repository's full XAML compiler:
 

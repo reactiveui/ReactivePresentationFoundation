@@ -1,3 +1,0 @@
-/tmp/rpf-markup-return-type-post-nonvirtual/ActualSourceSdk.dll: OK
-/tmp/rpf-markup-return-type-post-nonvirtual/ReferenceFixture.dll: OK
-/tmp/rpf-markup-return-type-post-nonvirtual/PlainSourceFixture.dll: OK

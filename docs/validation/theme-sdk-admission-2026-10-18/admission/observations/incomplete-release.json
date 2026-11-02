@@ -1,6 +1,0 @@
-{
-  "actualPackageCount": 10,
-  "expectedPackageCount": 33,
-  "error": "Release requires exactly thirty-three first-party NuGet packages.",
-  "completeFeedClaim": false
-}

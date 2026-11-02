@@ -1,6 +1,0 @@
-ProbeParent	0
-ProbeHelpers	0
-Verify	0
-VerifyStylePrecedence	0
-VerifyDistinctTrees	0
-LogicalFormatting.Verify	0

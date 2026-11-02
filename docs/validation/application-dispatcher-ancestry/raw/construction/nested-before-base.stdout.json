@@ -1,1 +1,0 @@
-{"scenario":"nested-before-base","requirements":{"nestedAdmissionRejectedBeforeBaseConstruction":true,"outerFactoryRetainedItsExactInstance":true,"outerDerivedConstructorObservedOwnCurrent":true}}

@@ -1,3 +1,0 @@
-DOTNET_GCHeapHardLimit=30000000
-DOTNET_TieredCompilation=0
-Counterbalanced process order, same frozen actor, 20000 warmup/200000 measured iterations; shared host, no affinity reservation.

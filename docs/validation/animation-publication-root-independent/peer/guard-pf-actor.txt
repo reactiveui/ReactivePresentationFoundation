@@ -1,4 +1,0 @@
-artifacts/animation-authority-bridge/epoch7776/after/frozen-PF-actor/RPF.Presentation.Tests.deps.json: OK
-artifacts/animation-authority-bridge/epoch7776/after/frozen-PF-actor/RPF.Presentation.Tests.dll: OK
-artifacts/animation-authority-bridge/epoch7776/after/frozen-PF-actor/RPF.Presentation.Tests.pdb: OK
-artifacts/animation-authority-bridge/epoch7776/after/frozen-PF-actor/RPF.Presentation.Tests.runtimeconfig.json: OK

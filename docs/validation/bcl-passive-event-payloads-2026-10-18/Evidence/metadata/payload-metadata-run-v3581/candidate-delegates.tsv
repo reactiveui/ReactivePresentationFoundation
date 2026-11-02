@@ -1,3 +1,0 @@
-delegate	/tmp/payload-six-metadata-v3581/candidate/ReachFramework.dll	System.Windows.Xps.Serialization.XpsSerializationCompletedEventHandler
-delegate	/tmp/payload-six-metadata-v3581/candidate/ReachFramework.dll	System.Windows.Xps.Serialization.XpsSerializationProgressChangedEventHandler
-delegate	/tmp/payload-six-metadata-v3581/candidate/PresentationFramework.dll	System.Windows.Documents.Serialization.WritingCompletedEventHandler

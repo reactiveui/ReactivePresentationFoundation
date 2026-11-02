@@ -1,7 +1,0 @@
-manifest.json: OK
-paths.txt: OK
-files.sha256: OK
-semantic-three-comparers.patch: OK
-candidate-common-inputs.sha256: OK
-candidate-feature-sources-final.sha256: OK
-common-input-delta.diff: OK

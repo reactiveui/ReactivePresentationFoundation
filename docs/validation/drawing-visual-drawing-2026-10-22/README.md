@@ -10,9 +10,9 @@ VisualTreeHelperDrawingTests 4, DrawingVisualInkTests 16 and RetainedOnRenderTes
 They cover transaction snapshots, null/clear, shared resources, independent nodes,
 dirty/hidden content and thread rejection. Build/test receipts accompany this file.
 
-The [C# auditor](SurfaceAudit.cs), with [project](Audit.csproj), compares only the
+The C# auditor, with project, compares only the
 Drawing property and getter against Microsoft.WindowsDesktop.App.Ref 10.0.13.
-[Zero missing/extra rows](surface.json) apply to that projection, not to the full
+Zero missing/extra rows apply to that projection, not to the full
 DrawingVisual inheritance graph or other members. Most attributes, recursive
 annotations, physical identity and runtime equivalence are excluded.
 

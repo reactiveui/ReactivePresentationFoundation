@@ -1,7 +1,0 @@
-{
-  "code": 1,
-  "exception": "System.IO.InvalidDataException: Unexpected managed payload System.Windows.Controls.Ribbon.\n   at RPF.Tools.InspectPackages.ManagedAssemblyInspector.Validate(ZipArchiveEntry entry, String packageId) in /workspace/ReactivePresentationFoundation/tools/InspectPackages.cs:line 554\n   at RPF.Tools.InspectPackages.PackagePayloadInspector.ValidateManagedAssemblies(ZipArchive archive, String packageId) in /workspace/ReactivePresentationFoundation/tools/InspectPackages.cs:line 307\n   at RPF.Tools.InspectPackages.PackagePayloadInspector.Validate(ZipArchive archive, String id, String version, Boolean allowPartialNative, List\u00601 nativeReports) in /workspace/ReactivePresentationFoundation/tools/InspectPackages.cs:line 286\n   at RPF.Tools.InspectPackages.PackageInspectionRunner.RunAsync(String[] args) in /workspace/ReactivePresentationFoundation/tools/InspectPackages.cs:line 82\n   at RPF.Tools.InspectPackages.PackageInspectionRunner.RunAsync(String[] args) in /workspace/ReactivePresentationFoundation/tools/InspectPackages.cs:line 85\n   at RPF.Tools.InspectPackages.\u003CMain\u003E(String[] args)\n   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)\n   at System.Reflection.MethodBaseInvoker.InvokeDirectByRefWithFewArgs(Object obj, Span\u00601 copyOfArgs, BindingFlags invokeAttr)",
-  "consoleEvidence": "CLI stdout/stderr remain with the normal TUnit logging; console text is not captured or asserted here.",
-  "protocol": [],
-  "detail": null
-}

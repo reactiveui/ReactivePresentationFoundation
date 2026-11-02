@@ -1,2 +1,0 @@
-artifacts/dependency-object-sealing-independent/runtime/Sealing.Genuine.dll: OK
-artifacts/dependency-object-sealing-independent/observer/Sealing.Observer.dll: OK

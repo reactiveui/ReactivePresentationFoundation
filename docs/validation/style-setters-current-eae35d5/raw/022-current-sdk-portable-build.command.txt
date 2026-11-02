@@ -1,1 +1,0 @@
-dotnet build validation/StyleSetters/SourceSdk/StyleSetterSourceSdk.csproj -p:RPFBackend=Portable -c Release -p:RPFRuntimeTargetFrameworks=net10.0 -p:BuildProjectReferences=false -p:CopyLocalRuntimeTargetAssets=false -m:1 -p:UseSharedCompilation=false --disable-build-servers --nologo 

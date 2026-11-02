@@ -1,6 +1,6 @@
 # Point3DConverter evidence — 2026-10-17
 
-[evidence.tar.xz](evidence.tar.xz) is a bounded evidence archive (under 3 MB). Its adjacent [SHA256 receipt](evidence.sha256) identifies the archive. Extract into an empty directory using `tar -xJf evidence.tar.xz`, then run `sha256sum -c SHA256SUMS` to check the internal inventory.
+evidence.tar.xz is a bounded evidence archive (under 3 MB). Its adjacent SHA256 receipt identifies the archive. Extract into an empty directory using `tar -xJf evidence.tar.xz`, then run `sha256sum -c SHA256SUMS` to check the internal inventory.
 
 - `logs`: four individual strict product builds (net8.0/net9.0/net10.0/net11.0, zero warnings/errors), four successful harness builds, three-test TUnit collection, private actor inventory and after-check, and caller before/after integrity records.
 - `metadata`: canonical reference and product JSON/XML, successful full five-row declared-member/effective-nullability comparison, whitespace-positive result and type-name, type-flags and first parameter-name negative controls.

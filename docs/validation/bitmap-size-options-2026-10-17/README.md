@@ -2,7 +2,7 @@
 
 This capsule supports bounded acceptance of the new `BitmapSizeOptions` API in the selected .NET 10 actor. It establishes exact declared metadata and cross-platform behavior with one explicitly scoped newline projection. It does not establish raw 304/304 behavior parity, execution of RPF on Windows, or whole-platform certification. The actor includes other pending changes.
 
-[evidence.tar.xz](evidence.tar.xz) contains the retained records and selected actor; [evidence.sha256](evidence.sha256) checks the archive. Extract to an empty directory and verify the internal `SHA256SUMS` with `sha256sum --check SHA256SUMS`. Recorded absolute paths describe the original runs and are not portable commands.
+evidence.tar.xz contains the retained records and selected actor; evidence.sha256 checks the archive. Extract to an empty directory and verify the internal `SHA256SUMS` with `sha256sum --check SHA256SUMS`. Recorded absolute paths describe the original runs and are not portable commands.
 
 ## Results and boundaries
 

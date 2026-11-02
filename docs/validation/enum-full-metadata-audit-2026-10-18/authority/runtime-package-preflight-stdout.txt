@@ -1,1 +1,0 @@
-Verified 17 runtime owners against the hash-pinned 10.0.13 official package.

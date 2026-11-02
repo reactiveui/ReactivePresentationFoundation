@@ -1,2 +1,0 @@
-/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Roslyn/bincore/csc.dll: OK
-/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/MSBuild.dll: OK

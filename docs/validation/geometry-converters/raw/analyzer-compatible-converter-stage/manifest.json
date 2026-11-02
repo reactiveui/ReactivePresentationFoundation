@@ -1,8 +1,0 @@
-{
-  "schemaVersion": 1,
-  "status": "Frozen analyzer-compatible converter sources; strict retry pending",
-  "baseCommit": "d08565f383ed72e83a4370e92cfaa8ca6d7dc4d3",
-  "reviewedDraftSha256": "2e316f86e931e5a9e79a9c5d0a21df2d03125b387b9bcd3a9cf86599eb3d079a",
-  "fileHashesSha256": "d467e1b41b883f6c9c3743b106f1f81a95f69bc01e48978d681e059701a48bf3",
-  "changeScope": "Only method-local CA1725/SST1318 exact-WPF parameter-name suppressions, line wrapping and named pair-count constant; no host or functional policy change"
-}

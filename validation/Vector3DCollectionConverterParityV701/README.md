@@ -1,6 +1,6 @@
 # Vector3DCollectionConverter V701 — verified product evidence
 
-The converter and the collection's TypeConverter discovery attribute are implemented. See the [user guide](../../docs/vector3d-collection-conversion.md) and [retained evidence index](../../docs/validation/vector3d-collection-conversion-2026-10-17/INDEX.md).
+The converter and the collection's TypeConverter discovery attribute are implemented. See the [user guide](../../docs/vector3d-collection-conversion.md) and retained evidence index.
 
 Root verified all four product target frameworks with strict zero-warning/zero-error builds. Complete public declared metadata against Microsoft.WindowsDesktop.App.Ref 10.0.13 PresentationCore matches: the constructor and four override rows, type/member flags, attributes, return metadata and parameter names/flags/nullability. The shared helper is under `validation/PointCollectionConverterParityV694/Metadata`; it compares parsed JSON with DeepEquals, accepts a whitespace-only formatting change and rejects independent name, flags and parameter mutations. Type references use full names rather than raw assembly identities; this is a declaration check, not an assembly identity equivalence claim.
 

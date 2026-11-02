@@ -8,7 +8,7 @@ The frozen before inventory pins the complete captured scope; the after inventor
 
 The complete v11 pinned set remained present: 1,021 files, unchanged. The three retained v9 dependencies used by the isolated migration host also remained protected: `ReactiveUI.Primitives.dll`, `ReactiveUI.Primitives.Core.dll`, and `ReactiveUI.Disposables.dll` under `artifacts/hourly-regression-v9/pinned/RPF.WindowsBase.Tests/`. The remaining v10 siblings, all captured historical source, metadata, coverage and result records, and other inventoried survivors were unchanged.
 
-The fresh [consumer review](records/consumer-review.txt) records the reviewed scope and consumer findings. The [deletion-start marker](records/deletion-started.json), [build output](records/build.txt), [freeze output](records/freeze.txt), [verification output](records/verify.txt), and [delete output](records/delete.txt) preserve the operation receipts. Verification and deletion each reported all guards passed, including retained siblings and v9/v11 checksums. The durable manifest checks completed 50 checks successfully.
+The fresh consumer review records the reviewed scope and consumer findings. The deletion-start marker, build output, freeze output, verification output, and delete output preserve the operation receipts. Verification and deletion each reported all guards passed, including retained siblings and v9/v11 checksums. The durable manifest checks completed 50 checks successfully.
 
 The historical v11 report captured both v10 and v11 retained at that time. This new receipt supersedes that report only for the retention status of the exact `artifacts/hourly-regression-v10/pinned` subtree. The v11 retention statement remains valid, and the frozen historical report and its receipt are not edited. Earlier protections for v10 siblings, v9 dependencies, source, metadata, coverage, results and all other historical evidence remain in force.
 
@@ -16,10 +16,10 @@ This cleanup changes no product source or behavior and does not rerun historical
 
 ## Durable records
 
-- Complete immutable [before inventory](records/before.json.gz) and [after inventory](records/after.json.gz), compressed with gzip timestamp zero. Their uncompressed SHA-256 values are recorded below.
-- [Final completion receipt](records/receipt.json), the readable machine receipt recording the completed deletion and its final counts and hashes.
-- [Deletion-start marker](records/deletion-started.json), consumer review, and build/freeze/verification/deletion logs.
-- [Bundle SHA-256 manifest](records.sha256), covering this README and each retained record.
+- Complete immutable before inventory and after inventory, compressed with gzip timestamp zero. Their uncompressed SHA-256 values are recorded below.
+- Final completion receipt, the readable machine receipt recording the completed deletion and its final counts and hashes.
+- Deletion-start marker, consumer review, and build/freeze/verification/deletion logs.
+- Bundle SHA-256 manifest, covering this README and each retained record.
 
 | Original uncompressed inventory | SHA-256 |
 | --- | --- |

@@ -1,7 +1,0 @@
-{
-  "phase": "metadata",
-  "fileCount": 13,
-  "patchSHA256": "e0c5beb8bba10788fbfd34136c305281f170c4cea1dcbbf23253f9dc4e10cf4c",
-  "forwardAppliedMatchesAllFinalHashes": true,
-  "inverseAppliedRestoresAllOriginalHashesAndAbsentFiles": true
-}

@@ -1,3 +1,0 @@
-Temporary C# generation control; the scratch source path is intentionally non-replayable after cleanup.
-source_sha256=a210cf123b2c648cc22680709ff99cbe8ec7b8abb7aaa8dcd18a391b51099db4 temporary_CSharp_corrupt_condition_control
-report_sha256=d38a5aa9e8bdb581ff7eebc89b5f76a5ac35ffe72ef7a16c431f65692de829e9 retained_corrupt_condition_cobertura

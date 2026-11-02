@@ -1,7 +1,0 @@
-./PREREQUISITES.md: OK
-./inputs/coordination.txt: OK
-./inputs/peer-sources.sha256: OK
-./original-animation-audit-check.txt: OK
-./peer-sources-check.txt: OK
-./result-ready-check.txt: OK
-./tracked-status.txt: OK

@@ -1,6 +1,6 @@
 # External dashboard runtime report — 2026-10-17
 
-The [exact published Markdown](LiveTestingErrors.md) is retained unchanged. It reports successful Windows/Linux builds and fresh package consumption at one frozen source, a passing Linux dashboard probe, and the continuing Windows clipboard failure. **Windows incident OPEN; runtime acceptance HOLD; cause UNKNOWN.**
+The exact published Markdown is retained unchanged. It reports successful Windows/Linux builds and fresh package consumption at one frozen source, a passing Linux dashboard probe, and the continuing Windows clipboard failure. **Windows incident OPEN; runtime acceptance HOLD; cause UNKNOWN.**
 
 ## Provenance
 

@@ -1,2 +1,0 @@
-probe/Probe.csproj: OK
-probe/Program.cs: OK

@@ -1,9 +1,0 @@
-<Project Sdk="Microsoft.NET.Sdk">
-  <PropertyGroup>
-    <AssemblyName>PivotReferenceCaller</AssemblyName>
-    <OfficialReferenceDirectory>$(MSBuildThisFileDirectory)../../ApiBaselineV134/capture/references</OfficialReferenceDirectory>
-  </PropertyGroup>
-  <ItemGroup>
-    <Reference Include="System.Windows.Input.Manipulations"><HintPath>$(OfficialReferenceDirectory)/System.Windows.Input.Manipulations.dll</HintPath><Private>false</Private></Reference>
-  </ItemGroup>
-</Project>

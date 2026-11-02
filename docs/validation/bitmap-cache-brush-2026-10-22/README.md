@@ -1,9 +1,9 @@
 # BitmapCacheBrush contract validation — 22 October 2026
 
 The new sealed brush matches the pinned Microsoft.WindowsDesktop.App.Ref 10.0.13
-under the [scoped declared-symbol comparison](surface.json), including canonical
+under the scoped declared-symbol comparison, including canonical
 protected overrides. The comparison also retains zero differences for VisualBrush.
-The auditor is [C#](../symbol-text-pointers-2026-10-22/SurfaceAudit.cs); most attributes,
+The auditor is C#; most attributes,
 recursive annotations, physical assembly identity and runtime equivalence are
 outside its scope.
 

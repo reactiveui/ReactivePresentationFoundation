@@ -1,6 +1,6 @@
 # Scoped assembly-owner compatibility
 
-The [published Style/UIElementCollection integration supplement](current-parent/README.md) records the fresh current-parent ownership gate. The original ddc0752 results and snapshots below remain historical, with their original scope and hashes.
+The published Style/UIElementCollection integration supplement records the fresh current-parent ownership gate. The original ddc0752 results and snapshots below remain historical, with their original scope and hashes.
 
 The unchanged genuine-WPF-reference fixture now passes all **11 assembly-owner probes** and **9 existing-member probes**. Its remaining `UsePropertyPath` probe reports `MissingMethodException` for `.ctor(string, object[])`, replacing its baseline `TypeLoadException`. The identical baseline RPF-compiled control binary passes all **21** cases against the repaired closure. These results cover the exercised type loads and members, not complete type or behavioral compatibility.
 

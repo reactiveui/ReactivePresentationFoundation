@@ -1,4 +1,0 @@
-artifacts/wpf-extensibility-gates/actor-009-presentation/RPF.Presentation.Tests.deps.json: OK
-artifacts/wpf-extensibility-gates/actor-009-presentation/RPF.Presentation.Tests.dll: OK
-artifacts/wpf-extensibility-gates/actor-009-presentation/RPF.Presentation.Tests.pdb: OK
-artifacts/wpf-extensibility-gates/actor-009-presentation/RPF.Presentation.Tests.runtimeconfig.json: OK

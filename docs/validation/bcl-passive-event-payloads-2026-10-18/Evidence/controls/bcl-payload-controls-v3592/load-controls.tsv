@@ -1,5 +1,0 @@
-unknown-default	2	System.IO.InvalidDataException: Global assembly load audit rejected: Prepare, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null: Unknown Default assembly (host tools are limited to the pinned host).
-load-file	2	System.IO.InvalidDataException: Global assembly load audit rejected: Prepare, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null: Assembly outside guarded ALC/exact Default runtime inventory.
-other-alc	2	System.IO.InvalidDataException: Global assembly load audit rejected: Prepare, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null: Assembly outside guarded ALC/exact Default runtime inventory.
-direct-guard-stream	2	System.IO.InvalidDataException: Global assembly load audit rejected: Prepare, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null: Unknown or non-snapshot load in guarded ALC.
-no-default-wpf	2	System.IO.InvalidDataException: Global assembly load audit rejected: PresentationFramework, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35: Assembly outside guarded ALC/exact Default runtime inventory.

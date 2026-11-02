@@ -8,10 +8,10 @@ The unchanged application sources compose two conventional collection workspaces
 
 | Route | Build/publish result | Receipt | Rendered evidence |
 |---|---:|---:|---:|
-| Windows WPF | 0 warnings, 0 errors | [`RPF_COLLECTION_VIEW_RECEIPT PASS`](windows-wpf.txt) | [Screenshot](windows-wpf.png) |
-| Windows Portable RPF (`win-x64`) | 0 warnings, 0 errors | [`RPF_COLLECTION_VIEW_RECEIPT PASS`](windows-rpf.txt) | [Screenshot](windows-rpf.png) |
-| WSL2 X11/XWayland | Linux publish exited 0 with no compiler/analyzer warnings or errors | [`RPF_COLLECTION_VIEW_RECEIPT PASS`](wsl2-x11.txt) | [Screenshot](wsl2-x11.png) |
-| WSL2 native Wayland | Same Linux publish | [`RPF_COLLECTION_VIEW_RECEIPT PASS`](wsl2-wayland.txt) | [Screenshot](wsl2-wayland.png) |
+| Windows WPF | 0 warnings, 0 errors | `RPF_COLLECTION_VIEW_RECEIPT PASS` | Screenshot |
+| Windows Portable RPF (`win-x64`) | 0 warnings, 0 errors | `RPF_COLLECTION_VIEW_RECEIPT PASS` | Screenshot |
+| WSL2 X11/XWayland | Linux publish exited 0 with no compiler/analyzer warnings or errors | `RPF_COLLECTION_VIEW_RECEIPT PASS` | Screenshot |
+| WSL2 native Wayland | Same Linux publish | `RPF_COLLECTION_VIEW_RECEIPT PASS` | Screenshot |
 
 Every receipt contains `isolated=True`, `bound-isolated=True`, `primary-bound[True]`, `secondary-bound[True]` and `grouping[True]`. Both bound-source instances report every focused check as true:
 

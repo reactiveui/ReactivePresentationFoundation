@@ -1,5 +1,0 @@
-validation/DependencyObjectNullableCalls/Shared/NullableCalls.cs: OK
-validation/DependencyObjectNullableCalls/SourceSdk/SourceSdk.csproj: OK
-src/RPF.Sdk/Sdk/Sdk.props: OK
-src/RPF.Sdk/Sdk/Sdk.targets: OK
-src/RPF.Xaml.Compiler/bin/Release/net10.0/RPF.Xaml.Compiler.dll: OK

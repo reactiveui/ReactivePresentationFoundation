@@ -10,7 +10,7 @@ The genuine Name probe checks field identity, type/default, SetValue/ReadLocalVa
 
 The allocation fixture separately measures 4,096 warmed Name getter and self-FindName pairs and verifies every returned identity. This bounded scenario is distinct from descendant-tree traversal, mutation, binding allocation or timing. Its observer and genuine-reference probe binaries are unchanged between baseline and candidate.
 
-The [signature backlog](known-gaps/README.md) records genuine MissingMethodException results for SetterBaseCollection, BindingBase/BindingExpressionBase and the integer-returning UIElementCollection.Add signature. Those remain unresolved, and this feature does not claim complete WPF or SDK migration parity.
+The signature backlog records genuine MissingMethodException results for SetterBaseCollection, BindingBase/BindingExpressionBase and the integer-returning UIElementCollection.Add signature. Those remain unresolved, and this feature does not claim complete WPF or SDK migration parity.
 
 Validation is scoped to Linux x64 .NET 10 and the selected compiler/runtime fixtures. No Microsoft WPF runtime, physical/native window, packaged SDK consumer, .NET 8/9/11 execution or Windows/macOS result is implied.
 
@@ -18,4 +18,4 @@ The final strict .NET 10 Presentation suite passes 977 cases, including seven ne
 
 Baseline and candidate both allocate 0 bytes for 4,096 warmed Name getter/self-FindName pairs. `raw/closure-metadata-audit.json` verifies the readonly sentinel field and absence of obsolete get_UnsetValue references in the coherent candidate host closure. `raw/source-guards.json` identifies the tested feature source; `raw/validated-closures.json` identifies retained executable outputs. The prerequisite's 61 proposed file hashes remain unchanged at this separate Name freeze boundary.
 
-For publication, exact XML/TRX text uses a `.txt` suffix and genuine compiled C# fixtures use `.dll.base64.txt` archives. [The mapping](publication-mapping.json) records original paths and byte hashes. Decode fixture archives with C# Convert.FromBase64String before replay; the supplied projects also provide the complete genuine-reference fixture source. Historical executed paths and manifests retain their original identities.
+For publication, exact XML/TRX text uses a `.txt` suffix and genuine compiled C# fixtures use `.dll.base64.txt` archives. The mapping records original paths and byte hashes. Decode fixture archives with C# Convert.FromBase64String before replay; the supplied projects also provide the complete genuine-reference fixture source. Historical executed paths and manifests retain their original identities.

@@ -1,5 +1,0 @@
-Control.cs	IDENTICAL after accessor-symbol normalization
-ContentPresenter.cs	IDENTICAL after accessor-symbol normalization
-FrameworkElement.Names.cs	IDENTICAL after accessor-symbol normalization
-BindingValueObserver.ElementName.cs	IDENTICAL after accessor-symbol normalization
-RelativeSource resolver BYTE IDENTICAL

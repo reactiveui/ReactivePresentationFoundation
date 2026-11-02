@@ -1,6 +1,0 @@
-UIAutomationClient	System.Windows.Automation.ClientSideProviderDescription
-UIAutomationClient	System.Windows.Automation.ClientSideProviderFactoryCallback
-PresentationCore	System.Windows.AutoResizedEventArgs
-PresentationCore	System.Windows.AutoResizedEventHandler
-ReachFramework	System.Windows.Xps.Packaging.PackagingProgressEventArgs
-ReachFramework	System.Windows.Xps.Packaging.PackagingProgressEventHandler

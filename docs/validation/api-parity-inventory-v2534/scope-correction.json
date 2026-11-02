@@ -1,7 +1,0 @@
-{
-  "rawArtifact": "/tmp/api-inventory-refresh-v2534/scanner/summary.json",
-  "rawArtifactPreserved": true,
-  "supersededHistoricalText": ["four pinned WPF references", "Only four WPF assemblies"],
-  "correctScope": "22 pinned WPF/shared reference assemblies and six accepted frozen candidate scanner assemblies; eight physical manifest actors in a 10-root-DLL/26-satellite closure.",
-  "limitationsRetained": ["Logical normalized assembly-owner aliases are not physical identity certification.", "Named signature types omit assembly qualification.", "Missing-type member records are omitted from member-gaps JSONL.", "Declared rows include accessor rows and do not establish inherited-call failures or functional completion.", "Nullable annotations/custom attributes and full transitive generic substitution are not certified.", "WebBrowser and BrowserInteropHelper remain user-owned excluded work.", "Current CharacterMetrics source is outside the accepted old candidate cohort."]
-}

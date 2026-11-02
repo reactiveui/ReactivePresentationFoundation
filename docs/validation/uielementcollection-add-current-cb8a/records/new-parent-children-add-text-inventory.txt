@@ -1,3 +1,0 @@
-tests/RPF.Platform.Rust.Tests/MenuInputTests.cs:86:        root.Children.Add(item);
-tests/RPF.Presentation.Tests/FrameworkElementNameTests.cs:105:        root.Children.Add(element);
-tests/RPF.Presentation.Tests/FrameworkElementNameTests.cs:106:        root.Children.Add(target);

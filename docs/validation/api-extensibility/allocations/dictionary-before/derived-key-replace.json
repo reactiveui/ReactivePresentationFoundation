@@ -1,1 +1,0 @@
-{"name":"derived-key-replace","measured":false,"supported":false,"errorType":"System.TypeLoadException","Message":"Could not load type \u0027ObservedDerivedDictionary\u0027 from assembly \u0027GenuineFactory, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null\u0027 because the parent type is sealed."}

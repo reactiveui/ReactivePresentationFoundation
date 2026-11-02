@@ -2,7 +2,7 @@
 
 Cached `RustViewportProvider.AcquireFrame` now checks its existing session with `TryGetValue` before evaluating the original `GetValue(source, CreateSession)` callback. On the measured Linux .NET 10.0.12 software-Vulkan host, every one of three 4096-call repeats dropped from 393216 to 131072 owner managed bytes: **96 → 32 bytes per cached call, saving 64 bytes**. The remaining 32 bytes belong to the independent frame lease wrapper.
 
-The [guarded receipt](receipt.json) separates production validation, authored source hashes, complete binary-bundle isolation and the exact raw comparison. [All 42 compared children](cached-session-comparison.json) exited successfully and verified real final actor retirement. The [identical-input control](identical-binary-control.json) separately ran 42 fresh processes with the same bundle on both sides; it confirms a control, not an optimization result. Both reports are preserved byte-for-byte.
+The guarded receipt separates production validation, authored source hashes, complete binary-bundle isolation and the exact raw comparison. All 42 compared children exited successfully and verified real final actor retirement. The identical-input control separately ran 42 fresh processes with the same bundle on both sides; it confirms a control, not an optimization result. Both reports are preserved byte-for-byte.
 
 | Unchanged workload | Baseline owner allocation | Candidate owner allocation | Scope |
 | --- | ---: | ---: | --- |
@@ -37,12 +37,12 @@ The exact candidate passed strict Release compilation and all 20 adapter tests o
 
 | Runtime | Build footer | Test footer |
 | --- | --- | --- |
-| .NET 8 | [strict](build-net8.0-footer.txt) | [20 passed](tests-net8.0-footer.txt) |
-| .NET 9 | [strict](build-net9.0-footer.txt) | [20 passed](tests-net9.0-footer.txt) |
-| .NET 10 | [strict](build-net10.0-footer.txt) | [20 passed](tests-net10.0-footer.txt) |
-| .NET 11 | [strict](build-net11.0-footer.txt) | [20 passed](tests-net11.0-footer.txt) |
+| .NET 8 | strict | 20 passed |
+| .NET 9 | strict | 20 passed |
+| .NET 10 | strict | 20 passed |
+| .NET 11 | strict | 20 passed |
 
-The [isolated .NET 10 build footer](build-isolated-net10.0-footer.txt) records the measured adapter's strict build separately. Full original log hashes and source/binary guard values are preserved in the JSON receipt. The tests verify source ownership, real dispatcher identities, coalescing, retained allocations, failures and retirement; no lifetime race repair is included in this allocation change.
+The isolated .NET 10 build footer records the measured adapter's strict build separately. Full original log hashes and source/binary guard values are preserved in the JSON receipt. The tests verify source ownership, real dispatcher identities, coalescing, retained allocations, failures and retirement; no lifetime race repair is included in this allocation change.
 
 Use the [benchmark build/comparison commands](../../../benchmarks/ViewportPerformanceProbe/README.md) with two compatible complete RPF bundles and the same measured probe/native files. Reproduce with three repeats, 4096 unchanged operations, 32 completed changed frames and a 250 ms idle observation on a fixed otherwise idle host. Keep all bundle files except the adapter DLL identical and record actual output hashes. Exact historical binary hashes identify this measurement rather than promise reproducibility from a differently versioned compiler/source tree.
 

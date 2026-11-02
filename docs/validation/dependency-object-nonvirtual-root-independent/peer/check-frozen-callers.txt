@@ -1,4 +1,0 @@
-artifacts/dependency-object-nonvirtual/Genuine-frozen.dll: OK
-validation/DependencyObjectNonvirtual/Shared/Caller.cs: OK
-validation/DependencyObjectNonvirtual/Shared/Probe.cs: OK
-validation/DependencyObjectNonvirtual/NegativeShared/Forbidden.cs: OK

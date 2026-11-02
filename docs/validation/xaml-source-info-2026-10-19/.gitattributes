@@ -1,2 +1,0 @@
-# Retained evidence preserves raw tool output, including source-significant whitespace.
-Evidence/** -whitespace

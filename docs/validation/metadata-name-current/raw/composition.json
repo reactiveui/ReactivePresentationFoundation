@@ -1,9 +1,0 @@
-{
-  "baseCommit": "d2d3c54332c02717e9cb6f92e5d4f6804db40f1b",
-  "resourceBindingComposition": "/dev/shm/rpf-resource-binding-admission-300c549/evidence/composition.json",
-  "metadataManifest": "/dev/shm/rpf-metadata-prerequisite-stage/manifest.json",
-  "nameManifest": "/dev/shm/rpf-framework-name-feature-stage/manifest.json",
-  "frameworkElementThreeWayMerged": true,
-  "rootWorkingTreeUntouched": true,
-  "alignmentOrMenuApplied": false
-}

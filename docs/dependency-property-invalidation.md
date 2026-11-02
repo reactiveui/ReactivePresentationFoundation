@@ -19,4 +19,4 @@ The implementation adds one forwarding member and reuses nonvirtual `CoerceValue
 
 Public metadata matches the canonical member's flags, parameter identity, effective nullability, defaults and modifiers. RPF additionally emits `NullableContextAttribute(0)` on this method to carry nullable-Unknown inside its annotated class; raw custom-attribute metadata is therefore explicitly qualified rather than asserted identical. Native Windows/macOS execution and undocumented native exception/provider ordering remain separate validation work.
 
-The source, caller, metadata, lifetime, allocation and regression receipts are described in [the validation record](validation/dependency-property-invalidation/REPORT.md).
+The source, caller, metadata, lifetime, allocation and regression receipts are described in the validation record.

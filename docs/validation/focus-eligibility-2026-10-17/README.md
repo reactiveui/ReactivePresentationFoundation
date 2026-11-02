@@ -20,7 +20,7 @@ Evidence retention includes the frozen source snapshot, private fixture configur
 
 ## Archive status and limits
 
-The sealed [evidence archive](evidence.tar.gz) and [outer SHA-256 manifest](SHA256SUMS) are retained here. Independent extraction passed the outer archive hash, every inner manifest hash, actor and execution binary pins, all 11 frozen source identities against the corrected third gate, and a byte comparison of the 13 supplemental cases. No DLLs, PDBs, signing keys or raw profiling files are included.
+The sealed evidence archive and outer SHA-256 manifest are retained here. Independent extraction passed the outer archive hash, every inner manifest hash, actor and execution binary pins, all 11 frozen source identities against the corrected third gate, and a byte comparison of the 13 supplemental cases. No DLLs, PDBs, signing keys or raw profiling files are included.
 
 The archive contains `results/` (all V1555 results, including the linked-test snapshot), `sources/` (the V1538 source snapshot), `proof/` (strict framework build log, actor and execution hashes, and the 1,091-document PDB review), and `fixture/` (portable and private fixtures, frozen linked tests, tools and shared package configuration). Replay requires separately supplied matching actor binaries and dependencies, and `TestsSourceRoot` pointing to the extracted `fixture/linked-tests` root. Current repository tests include later TextBox wrap work and require a new actor.
 

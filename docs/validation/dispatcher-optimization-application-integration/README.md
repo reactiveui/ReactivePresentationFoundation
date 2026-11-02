@@ -34,14 +34,14 @@ and checks all 18 products around execution.
 
 The original CTS executable runs in the guarded application context and retains
 the completed generic operation and dispatcher while collecting unused sources.
-Its output is [raw text](results/registration.txt), with a separate numeric exit,
+Its output is raw text, with a separate numeric exit,
 not JSON. Other caller receipts retain their original JSON formats. These checks
 exercise dispatcher compatibility and retention after composition; the caller
 code does not directly exercise Application shutdown/lifetime behavior. Actual
 Application regressions and full-suite outcomes belong to the orchestrator's
 [current root records](../dispatcher-optimization-root/README.md).
 
-[Summary](summary.json) and [guards](guards/) record the full 18 products, 522
+Summary and guards record the full 18 products, 522
 producer inputs, all 33 managed runtime files, three caller files and 18 frozen
 actor/SDK/source inputs. All hashes pass before/after execution. Independent
 copies have distinct inodes, and the two coauthor Build/SDK-test files outside

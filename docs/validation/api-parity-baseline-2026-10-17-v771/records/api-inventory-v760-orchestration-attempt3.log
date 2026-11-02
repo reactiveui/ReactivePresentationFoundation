@@ -1,4 +1,0 @@
-System.InvalidOperationException: output exists
-   at Program.Require(Boolean value, String reason) in /workspace/ReactivePresentationFoundation/validation/ApiOwnerAdmissionV760/Program.cs:line 14
-   at Program.Execute(String[] args) in /workspace/ReactivePresentationFoundation/validation/ApiOwnerAdmissionV760/Program.cs:line 31
-   at Program.Main(String[] args) in /workspace/ReactivePresentationFoundation/validation/ApiOwnerAdmissionV760/Program.cs:line 28

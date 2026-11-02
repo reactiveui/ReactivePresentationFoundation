@@ -2,7 +2,7 @@
 
 Status: **ACCEPTED — scoped root PASS**.
 
-This dossier covers only `System.Windows.Diagnostics.ResourceDictionaryInfo` in physical `PresentationFramework`. The [consumer guide](../../resource-dictionary-info.md) describes the bounded contract. [ROOT-RESULTS.md](ROOT-RESULTS.md) records the executed gates, [PINS.md](PINS.md) binds the inputs, and [`Evidence/root-v3824`](Evidence/root-v3824/) retains 149 manifest-listed files. `MANIFEST.sha256` has SHA-256 `728c2722b8f26516f3af08dec2783c1c244a43a6b72b8c996c3af61ad570e5f7` and passed independent `sha256sum -c` verification.
+This dossier covers only `System.Windows.Diagnostics.ResourceDictionaryInfo` in physical `PresentationFramework`. The [consumer guide](../../resource-dictionary-info.md) describes the bounded contract. ROOT-RESULTS.md records the executed gates, PINS.md binds the inputs, and `Evidence/root-v3824` retains 149 manifest-listed files. `MANIFEST.sha256` has SHA-256 `728c2722b8f26516f3af08dec2783c1c244a43a6b72b8c996c3af61ad570e5f7` and passed independent `sha256sum -c` verification.
 
 Root accepted the scoped evidence after confirming that the independent review found no product or test defect. Broader reproducibility enhancements requested by that review were expressly waived as disproportionate to this passive 57-line carrier. This disposition does not turn the focused result into a generalized validation framework or broaden the behavior claimed here.
 

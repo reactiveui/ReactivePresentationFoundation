@@ -1,5 +1,0 @@
-Source-only identifier overlay after root's actual repaired-runner compilation reported eleven CS0229 ambiguities between Contract.Version and the implicitly imported System.Version type. No author build or execution.
-
-Original contains the prior repair files byte exact. Proposed changes the validation version constant identifier to ValidationVersion and its bare references in Contract, Workflow and PackageInspection. MSBuild property names Version/PackageVersion, string value0.0.0-sdk-validation, CLR AssemblyDefinition.Version and System.Version are unchanged. All package/source/native assertions and async child ownership remain unchanged. The project explicitly enables warning errors, latest recommended analyzers and enforced code style. No suppressions or analyzer changes are introduced.
-
-Root builds proposed/PackageContract.csproj strictly, then runs the compiled actual DLL with the original CLI and a fresh execution output. Scope remains actual local net10.0 packages with one provenance-checked Linux-x64 core RID at most; optional engines are managed-only. Prior failed build logs/stages remain historical evidence, not passing results.

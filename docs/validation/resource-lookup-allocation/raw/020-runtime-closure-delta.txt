@@ -1,9 +1,0 @@
---- docs/validation/resource-lookup-allocation/raw/020-before-runtime-closure.sha256	2026-10-15 02:27:44.100900929 +0000
-+++ docs/validation/resource-lookup-allocation/raw/020-candidate-runtime-closure.sha256	2026-10-15 02:27:44.148900593 +0000
-@@ -1,5 +1,5 @@
- 2e8787720882ad8ea9307f6f1b1c0b3d29b6b56452773696a2d32fac00affa90  ./PresentationCore.dll
--1a3eeff68cba6dc7619b4c53be1426aa796d2eaaeaa9d818adb412bb6866191e  ./PresentationFramework.dll
-+2a0be9232c1e4b23fdd6e8d24926e58db67b11a87d091c94c9519e9d59be0d68  ./PresentationFramework.dll
- 79f5a5648f6e103a70d84a0582a5b9250f67e3b4705faf23573d1a40d3dd97f2  ./RPF.Core.dll
- d226f7a6a35cbb5836939cc0e33c8f8cc3a4e1180d5a01b4d98dc72d9c91878e  ./RPF.WindowsBase.dll
- 2228e78ee6a52b84ac62f08828dbe9736a4054a2e3412a96de0e023d64c1d618  ./ResourceLookupEvidence.dll

@@ -1,6 +1,0 @@
-438dc104a83607bf616e1b14647711f5348d7c66775979fe35c4090ba68c445a  src/RPF.Core/bin/Release/net10.0/RPF.Core.dll
-8cd05534b933dcfc7aea9eca486b2bc848415200deaa0c08dedabe21cd3033d5  src/RPF.Core/bin/Release/net10.0/RPF.Core.pdb
-43832f47587e4ae4b00c8898e01ec5dea48fb3be763299a8a5e5cf397eca983a  src/RPF.WindowsBase/bin/Release/net10.0/RPF.WindowsBase.dll
-b6a86217df2d0b08acc3176ae6dc7b714426b7beb39653bef74991ffcab9cb8e  src/RPF.WindowsBase/bin/Release/net10.0/RPF.WindowsBase.pdb
-772e6df70de1df63aa893376a8eff34cf1b34a0817f1456fc5be9c7c290800ca  tests/RPF.Core.Tests/bin/Release/net10.0/RPF.Core.Tests.dll
-4eb985ff4df94d2b049e4705ab02146be53c9384bb49f516956b48bc247e7acc  tests/RPF.WindowsBase.Tests/bin/Release/net10.0/RPF.WindowsBase.Tests.dll

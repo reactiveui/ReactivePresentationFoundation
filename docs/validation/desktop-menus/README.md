@@ -1,6 +1,6 @@
 # Desktop menu admission record
 
-The [current published-base composition record](current-d2d3c54/README.md) validates these feature deltas and the separate public-close settlement repair together with the published Header cleanup and compiler casing support. The original records below remain historical evidence for their exact isolated inputs.
+The current published-base composition record validates these feature deltas and the separate public-close settlement repair together with the published Header cleanup and compiler casing support. The original records below remain historical evidence for their exact isolated inputs.
 
 This isolated stage adds independently authored partial `MenuBase`, `Menu` and `MenuItem` contracts. It is based on `21500a37c38b2059f3a5d4c3f577f8995c4e50b9` plus the exact ten Header30 product files, committed locally as `dc45cd6506d542b1c16b0909b2243f1c6ceefef7`. Header30's frozen manifest SHA256 is `ac40acf64508b2dbe0b8c384c56d5831da8468a57b8376b14ce43ff83dd29ed7`. Admission to the parent's current tree requires its guarded reconciliation; this stage does not claim a current-root combined run.
 

@@ -1,1 +1,0 @@
-{"scenario":"null-factory-result","requirements":{"nullFactoryResultRejected":true,"nullResultDidNotPublishAnApplication":true,"nullResultAttemptCannotRepeat":true,"nullResultAttemptDidNotAdoptLaterCaller":true,"laterCallerRemainsCurrent":true}}

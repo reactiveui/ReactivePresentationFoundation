@@ -1,4 +1,0 @@
-Directory.Build.props: OK
-Directory.Build.targets: OK
-Directory.Packages.props: OK
-src/Directory.Build.props: OK

@@ -1,9 +1,0 @@
-case	exit	timedOut
-manifest-sha	2	false
-file-sha	2	false
-mvid	2	false
-identity	2	false
-extra-file	2	false
-extra-directory	2	false
-wrong-member	2	false
-unused-support	2	false

@@ -35,4 +35,4 @@ Insertion navigation uses per-Run `StringInfo.ParseCombiningCharacters` boundari
 
 Layout methods delegate through the document's `RichTextBox` formatting owner and the editor projection. `HasValidLayout` reports current arranged geometry; character rectangles are empty without the required layout. WPF-style forced layout revalidation is absent.
 
-Detached text elements are unsupported: obtaining their pointers requires an attached document. Complex arbitrary tree edits do not constitute a complete WPF `TextContainer`. Renderer application of text effects remains outside this pointer/resolver work. See [text-effect contracts](text-effect-contracts.md) and the [resolution prerequisite status](validation/text-imaging-parity-2026-10-22/text-effect-resolution-prerequisites.md).
+Detached text elements are unsupported: obtaining their pointers requires an attached document. Complex arbitrary tree edits do not constitute a complete WPF `TextContainer`. Renderer application of text effects remains outside this pointer/resolver work. See [text-effect contracts](text-effect-contracts.md) and the resolution prerequisite status.

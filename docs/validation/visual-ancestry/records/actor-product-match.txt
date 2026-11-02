@@ -1,2 +1,0 @@
-Presentation actor: five required implementation DLLs match candidate; facade not present/requested.
-Measurements: all six runtime DLLs match candidate.

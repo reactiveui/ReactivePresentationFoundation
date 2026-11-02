@@ -1,1 +1,0 @@
-{"scenario":"simultaneous-first-constructors","requirements":{"bothRealOwnersReachedObservation":true,"exactlyOneConstructorSucceeded":true,"exactlyOneConstructorRejected":true,"winningDerivedBodyObservedOwnCurrent":true,"thirdThreadReadActualSingleton":true,"foreignShutdownRejected":true,"shutdownDoesNotPermitAnotherSingleton":true}}

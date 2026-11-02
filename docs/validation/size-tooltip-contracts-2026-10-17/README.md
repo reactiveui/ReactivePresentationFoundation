@@ -1,6 +1,6 @@
 # Size change and tooltip event contracts — 17 October 2026
 
-The scoped size change and tooltip event contracts are accepted against the retained Linux/.NET 10 receipts. This covers event payloads, delegates, and the six selected `ToolTipService` event members. The sealed [evidence archive](evidence.tar.gz) and [checksum](SHA256SUMS) passed independent extraction, all inner hashes, execution binary pins, and comparisons of all seven selected production source files.
+The scoped size change and tooltip event contracts are accepted against the retained Linux/.NET 10 receipts. This covers event payloads, delegates, and the six selected `ToolTipService` event members. The sealed evidence archive and checksum passed independent extraction, all inner hashes, execution binary pins, and comparisons of all seven selected production source files.
 
 | Slice | Focused tests | Whole selected-source lines | Branches | Raw metadata | Genuine reference caller |
 | --- | ---: | ---: | ---: | --- | --- |

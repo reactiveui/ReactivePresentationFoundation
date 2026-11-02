@@ -1,1 +1,0 @@
-dotnet /dev/shm/rpf-uielementcollection-add-stage/tools/runtime/Evidence.dll audit /dev/shm/rpf-add-current-cb8a/src/RPF.PresentationFramework/bin/Release/net10.0/PresentationFramework.dll

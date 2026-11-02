@@ -1,6 +1,6 @@
 # KeyTip accessed carrier validation — 18 October 2026
 
-Status: **ACCEPTED for the bounded passive carrier and delegate contract**. This dossier covers `System.Windows.Controls.KeyTipAccessedEventArgs` and `KeyTipAccessedEventHandler` in physical `System.Windows.Controls.Ribbon`, supplied by `RPF.Ribbon`. The [consumer guide](../../key-tip-accessed-event-args.md) explains their use; [ROOT-RESULTS.md](ROOT-RESULTS.md) records the measured result.
+Status: **ACCEPTED for the bounded passive carrier and delegate contract**. This dossier covers `System.Windows.Controls.KeyTipAccessedEventArgs` and `KeyTipAccessedEventHandler` in physical `System.Windows.Controls.Ribbon`, supplied by `RPF.Ribbon`. The [consumer guide](../../key-tip-accessed-event-args.md) explains their use; ROOT-RESULTS.md records the measured result.
 
 ## Accepted surface
 
@@ -34,7 +34,7 @@ The cases cover construction and storage, dispatch and failure behavior, exact c
 
 ## Metadata result
 
-Canonical implementation source comes from MIT-licensed dotnet/wpf commit `4726a1a94599e1c2aa090f5326e2ca930f016c7d`. [PINS.md](PINS.md) records source, license, WPF 10.0.13 REF/runtime, candidate, dependency, and review identities.
+Canonical implementation source comes from MIT-licensed dotnet/wpf commit `4726a1a94599e1c2aa090f5326e2ca930f016c7d`. PINS.md records source, license, WPF 10.0.13 REF/runtime, candidate, dependency, and review identities.
 
 The delegate is raw-equal to both genuine REF and runtime across all declared public/protected metadata. The class is raw-equal to genuine runtime across that scope. Its official REF comparison preserves one known projection split: official REF omits `CompilerGeneratedAttribute` from `get_TargetKeyTipScope` and `set_TargetKeyTipScope`, while candidate output and genuine runtime retain both markers. A C# diagnostic gate proved these are exactly the two distinct differences, duplicated in the extractor's method and property views, and that no other difference remains.
 
@@ -54,7 +54,7 @@ The retained evidence directory contains:
 - durable genuine reference/runtime owner DLLs, selected licensed source, and upstream license;
 - the independent dependency/suppression review.
 
-[`Evidence/root-v3803/MANIFEST.sha256`](Evidence/root-v3803/MANIFEST.sha256) binds 109 evidence files. Historical [`Evidence/reviews/AUDIT.md`](Evidence/reviews/AUDIT.md) and [`Evidence/reviews/REVIEW.md`](Evidence/reviews/REVIEW.md) retain the original rejected proposal and corrected source/test lineage.
+`Evidence/root-v3803/MANIFEST.sha256` binds 109 evidence files. Historical `Evidence/reviews/AUDIT.md` and `Evidence/reviews/REVIEW.md` retain the original rejected proposal and corrected source/test lineage.
 
 ## Claim limits
 

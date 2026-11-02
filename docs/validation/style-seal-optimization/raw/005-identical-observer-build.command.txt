@@ -1,1 +1,0 @@
-dotnet build tools/StyleSealEvidence/StyleSealEvidence.csproj -c Release -p:CopyLocalRuntimeTargetAssets=false -p:UseSharedCompilation=false --disable-build-servers -m:1 --nologo 

@@ -1,2 +1,0 @@
-# Retain genuine upstream files byte-for-byte, including original whitespace.
-original/* -text whitespace=-blank-at-eol,-blank-at-eof

@@ -1,9 +1,0 @@
-{
-  "passed": false,
-  "baseline": "/workspace/ReactivePresentationFoundation/artifacts/wpf-extensibility-b85/csharp-gate-tests001/sealed-report/gate-baseline.json",
-  "baselineSha256": "b19fc752171cdbeb6498ceca6c42d7fc3068f199e8832244cff2b349d90746fc",
-  "referenceIdentityChanged": false,
-  "restrictiveSealingCount": 1,
-  "lostMatchedTypes": [],
-  "newOrChangedFindings": []
-}

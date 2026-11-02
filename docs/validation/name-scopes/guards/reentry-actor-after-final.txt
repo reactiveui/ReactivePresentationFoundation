@@ -1,7 +1,0 @@
-artifacts/name-scopes/reentry-before-frozen/AttachedNameScopeTests.cs: OK
-artifacts/name-scopes/reentry-before-frozen/RPF.Presentation.Tests.deps.json: OK
-artifacts/name-scopes/reentry-before-frozen/RPF.Presentation.Tests.dll: OK
-artifacts/name-scopes/reentry-before-frozen/RPF.Presentation.Tests.pdb: OK
-artifacts/name-scopes/reentry-before-frozen/RPF.Presentation.Tests.runtimeconfig.json: OK
-artifacts/name-scopes/reentry-before-frozen/pf-focused-tests.exit: OK
-artifacts/name-scopes/reentry-before-frozen/pf-focused-tests.txt: OK

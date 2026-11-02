@@ -1,1 +1,0 @@
-PASS: 33 runtime files are independent copies of B002; implementation and facade separately compared identical

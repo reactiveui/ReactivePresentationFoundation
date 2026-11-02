@@ -20,11 +20,11 @@ SDK: `11.0.100-rc.2.26504.105`; target: .NET 10. References: 22 Microsoft.Window
 ## Retained compact receipts
 
 - [Published summary](../../api-parity-baseline-2026-10-16-1630.json): copied directly from the frozen summary, with 436/2,428 types, 5,933 SDK-key and 5,666 strict matches out of 37,100 reference rows; present types contain 9,908 reference rows.
-- [Core manifest](core-inputs.json) and [expanded manifest](expanded-inputs.json): exact reference/candidate paths, lengths and SHA-256 guards, plus evidence guards and reference policy.
-- [Source provenance summary](source-provenance-summary.json): exact captured status, original/frozen producer mappings, output timestamps and build-receipt guards. The full 1,122-entry fingerprint list remains in the raw capture.
-- [Execution receipt](execution.json): guarded manifest hash and metadata-only scope.
-- [Raw artifact hashes](raw-artifact-hashes.json): paths, lengths and SHA-256 values for raw metadata, audit rows and text build receipts, without duplicating those larger files.
-- [Retained metadata hashes](retained-metadata.sha256): integrity receipt for the compact metadata retained here.
+- Core manifest and expanded manifest: exact reference/candidate paths, lengths and SHA-256 guards, plus evidence guards and reference policy.
+- Source provenance summary: exact captured status, original/frozen producer mappings, output timestamps and build-receipt guards. The full 1,122-entry fingerprint list remains in the raw capture.
+- Execution receipt: guarded manifest hash and metadata-only scope.
+- Raw artifact hashes: paths, lengths and SHA-256 values for raw metadata, audit rows and text build receipts, without duplicating those larger files.
+- Retained metadata hashes: integrity receipt for the compact metadata retained here.
 
 The [raw capture](../../../artifacts/api-parity-baseline-2026-10-16-1630/) retains the six DLLs, six portable PDBs, full source provenance, audit rows and original build receipts. Raw producer build logs are not a complete command transcript; the capture command/SDK receipt records consumer tool commands, and does not establish every producer invocation. No missing producer command has been reconstructed here. Build logs and PDBs must be reviewed separately for compilation history.
 

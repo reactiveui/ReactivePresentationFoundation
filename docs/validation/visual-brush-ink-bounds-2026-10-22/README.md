@@ -6,7 +6,7 @@ Transient DrawingContext capture reuses retained-command ink measurement without
 
 Linux net10.0 builds pass with zero warnings/errors. Sixty-nine selected tests pass: seven VisualBrushInkBoundsTests, three VisualBrushEmbeddedBoundsTests, four existing VisualBrushBoundsTests, and 55 Core tests (DrawingVisualInkTests 16, VisualBrushTests 4, ContentBrushTests 4, TileBrushTests 5, Viewport3DTests 10, VisualBrushLayoutTests 10, VisualBrushNativeRootTests 6). Receipts accompany this file. The last test-only Skia build follows product compilation through the project graph.
 
-The [scoped VisualBrush declaration audit](surface.json) retains zero missing/extra symbols against Microsoft.WindowsDesktop.App.Ref 10.0.13 using the [existing C# auditor](../symbol-text-pointers-2026-10-22/SurfaceAudit.cs). Existing public signatures are preserved; no signing changes or public helper APIs were added. The audit excludes most attributes, recursive annotations, physical owner identity and runtime equivalence.
+The scoped VisualBrush declaration audit retains zero missing/extra symbols against Microsoft.WindowsDesktop.App.Ref 10.0.13 using the existing C# auditor. Existing public signatures are preserved; no signing changes or public helper APIs were added. The audit excludes most attributes, recursive annotations, physical owner identity and runtime equivalence.
 
 ```sh
 dotnet build tests/RPF.Presentation.Tests -f net10.0 --no-restore

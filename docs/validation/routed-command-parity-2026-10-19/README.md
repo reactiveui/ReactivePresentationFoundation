@@ -8,10 +8,10 @@ RPF_ROUTED_COMMAND_RECEIPT PASS | primary=PASS; initial-save-denied=True; edited
 
 | Route | Deterministic scenario | Physical input | Evidence |
 | --- | --- | --- | --- |
-| Windows WPF | PASS | `Ctrl+P`, `Ctrl+S` PASS | [scenario](windows-wpf.png), [promote](windows-wpf-promote-gesture.png), [save](windows-wpf-gesture.png), [receipt](windows-wpf.txt) |
-| Windows Portable RPF | PASS | `Ctrl+P`, `Ctrl+S` PASS | [scenario](windows-rpf.png), [promote](windows-rpf-promote-gesture.png), [save](windows-rpf-gesture.png), [receipt](windows-rpf.txt) |
-| WSL2 X11/XWayland | PASS | `Ctrl+P`, `Ctrl+S` PASS | [scenario](linux-x11.png), [gestures](linux-x11-gesture.png), [receipt](linux-x11.txt) |
-| WSL2 native Wayland | PASS | `Ctrl+P`, `Ctrl+S` PASS | [scenario](linux-wayland.png), [gestures](linux-wayland-gesture.png), [receipt](linux-wayland.txt) |
+| Windows WPF | PASS | `Ctrl+P`, `Ctrl+S` PASS | scenario, promote, save, receipt |
+| Windows Portable RPF | PASS | `Ctrl+P`, `Ctrl+S` PASS | scenario, promote, save, receipt |
+| WSL2 X11/XWayland | PASS | `Ctrl+P`, `Ctrl+S` PASS | scenario, gestures, receipt |
+| WSL2 native Wayland | PASS | `Ctrl+P`, `Ctrl+S` PASS | scenario, gestures, receipt |
 
 The physical-input evidence also proves the WPF target rule for ancestor `InputBinding` declarations: a binding without an explicit `CommandTarget` starts routed-command processing at the element that owns the binding (`CommandWorkspace`), even when a nested editor has keyboard focus.
 

@@ -16,7 +16,7 @@ Reference inputs are genuine pinned 10.0.13 public declaration metadata. System.
 
 ## Source-only evidence capsule
 
-Publication capsule: [evidence.tar.gz](evidence.tar.gz), with [SHA-256 sidecar](SHA256SUMS).
+Publication capsule: evidence.tar.gz, with SHA-256 sidecar.
 
 Capsule SHA-256: `2416f8c9ab82885f01a76c5fa31b501bfe1283355207d7c397c0c35956396d82`.
 
@@ -24,4 +24,4 @@ Root seal/inner-hash verification: PASS: all inner hashes and copy origins check
 
 The source-only capsule retains raw scanner/guard/planner evidence, corrected summary and scope correction, audit sidecars/report, all 17 control cases, five bounded execution receipts, source/PDB provenance and tool source/configuration. Its 3,151 copied files have physical-origin hashes; five generated manifest files describe the selection. Binary inputs and mutation payloads are represented by hashes. Actual shell sealing is separate from independent archive review. The [v1711 dossier](../api-parity-inventory-v1711/README.md) remains unchanged.
 
-Independent [fresh-extraction review](archive-review.md) PASS: 3,156 retained files, 3,155 inner hashes, 3,151 copied-file origins and 2,989 hash-only omissions verified. Both digests, all raw totals and graph edges, five successful refresh receipts and all 17 controls agree. The [raw audit](raw-audit.md) and [scope correction](scope-correction.json) preserve their separate review boundaries. The final archive is 12,546,331 bytes.
+Independent fresh-extraction review PASS: 3,156 retained files, 3,155 inner hashes, 3,151 copied-file origins and 2,989 hash-only omissions verified. Both digests, all raw totals and graph edges, five successful refresh receipts and all 17 controls agree. The raw audit and scope correction preserve their separate review boundaries. The final archive is 12,546,331 bytes.

@@ -20,7 +20,7 @@ Genuine3043/candidate 3050 explicitly skips DocumentPage: visual/native initiali
 
 ## Original authority
 
-Authority: dotnet/wpf 10.0.13 commit `4726a1a94599e1c2aa090f5326e2ca930f016c7d`. Retained [source](authority/DocumentPage.cs), [complete MIT license](authority/LICENSE.TXT) and full raw [reference](authority/reference.json), [runtime](authority/runtime.json), [candidate](authority/candidate.json) metadata replace lost older excerpts explicitly.
+Authority: dotnet/wpf 10.0.13 commit `4726a1a94599e1c2aa090f5326e2ca930f016c7d`. Retained source, complete MIT license and full raw reference, runtime, candidate metadata replace lost older excerpts explicitly.
 
 | File | SHA-256 |
 | --- | --- |

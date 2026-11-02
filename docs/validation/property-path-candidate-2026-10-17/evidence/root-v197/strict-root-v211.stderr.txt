@@ -1,4 +1,0 @@
-System.IO.InvalidDataException: Declared member row count differs from immutable profile inventory: System.Windows.PropertyPath
-   at Gate.Validate(JsonNode document, Boolean allowLegacy) in /workspace/ReactivePresentationFoundation/validation/PropertyPathStrongMetadata/Program.cs:line 100
-   at Gate.Compare(String[] args) in /workspace/ReactivePresentationFoundation/validation/PropertyPathStrongMetadata/Program.cs:line 108
-   at Gate.Run(String[] args) in /workspace/ReactivePresentationFoundation/validation/PropertyPathStrongMetadata/Program.cs:line 36

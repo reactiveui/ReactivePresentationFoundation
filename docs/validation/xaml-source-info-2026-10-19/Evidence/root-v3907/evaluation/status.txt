@@ -1,2 +1,0 @@
-evaluation_cells=16
-nonempty_stderr=0

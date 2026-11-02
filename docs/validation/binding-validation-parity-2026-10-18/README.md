@@ -10,10 +10,10 @@ The scenario proves canonical Binding object-element compilation, default numeri
 
 | Host | Result | Evidence | SHA-256 |
 |---|---|---|---|
-| Windows Microsoft WPF | PASS, XAML object binding, 5/5 event pairs | [windows-wpf.png](windows-wpf.png) | `9EFA5AD20A0698F6E21F39BE1076A7BE884B2825934942453CC9F0945230C21D` |
-| Windows Portable RPF | PASS, XAML object binding, 5/5 event pairs | [windows-rpf.png](windows-rpf.png) | `79875CBB646DAF55CA2EBDD98A057061D3B4ACA75C46CE615E587374B75F6C92` |
-| WSL2 X11 | PASS, XAML object binding, 5/5 event pairs | [wsl2-x11.png](wsl2-x11.png) | `747D3257C1E86E6B19FCC57D17511F1B4C0CF8C7D70C6EC3B01E05E1B9661E5D` |
-| WSL2 native Wayland | PASS, XAML object binding, 5/5 event pairs | [wsl2-wayland.png](wsl2-wayland.png) | `C244FF855C5C4A832F56236139DF01C2B602B4AB9660B494EF589250DFB3E3DE` |
+| Windows Microsoft WPF | PASS, XAML object binding, 5/5 event pairs | windows-wpf.png | `9EFA5AD20A0698F6E21F39BE1076A7BE884B2825934942453CC9F0945230C21D` |
+| Windows Portable RPF | PASS, XAML object binding, 5/5 event pairs | windows-rpf.png | `79875CBB646DAF55CA2EBDD98A057061D3B4ACA75C46CE615E587374B75F6C92` |
+| WSL2 X11 | PASS, XAML object binding, 5/5 event pairs | wsl2-x11.png | `747D3257C1E86E6B19FCC57D17511F1B4C0CF8C7D70C6EC3B01E05E1B9661E5D` |
+| WSL2 native Wayland | PASS, XAML object binding, 5/5 event pairs | wsl2-wayland.png | `C244FF855C5C4A832F56236139DF01C2B602B4AB9660B494EF589250DFB3E3DE` |
 
 The focused TUnit validation suite passed 48/48 with no skips. Focused coverage reported 96.27% line and 90.00% branch coverage for `BindingExpressionBase`, 84.79% line and 77.69% branch coverage for `BindingExpression`, 82.68% line and 75.00% branch coverage for `Validation`, and 100% line and branch coverage for `ValidationRule`. It includes reentrant rule and event retirement, nonvisual cleanup, staged owner substitution, exception-filter suppression/content/error cases, single-pair TwoWay `IDataErrorInfo` publication, accepted-value transfer-cache parity, explicit-plus-implicit rule ordering, multi-error deltas, self-referential property/entity providers, invoke-before-store registration replacement, provider lifetime, throwing providers, and weak notification lifetime.
 
@@ -31,4 +31,4 @@ The two converter cases check actual generated C# compilation with the installed
 
 ## Default conversion static Parse precedence
 
-The later [default-conversion correction packet](default-parse/README.md) documents the forward custom-string Parse precedence correction and six new actual-binding cases. It retains the genuine WPF 10.0.13 source and MIT license with hashes. Its verification state is recorded separately; the historical test totals, coverage and four-host screenshots above do not validate this change.
+The later default-conversion correction packet documents the forward custom-string Parse precedence correction and six new actual-binding cases. It retains the genuine WPF 10.0.13 source and MIT license with hashes. Its verification state is recorded separately; the historical test totals, coverage and four-host screenshots above do not validate this change.

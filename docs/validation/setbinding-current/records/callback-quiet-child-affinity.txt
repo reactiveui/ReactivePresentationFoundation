@@ -1,1 +1,0 @@
-pid 507110's current affinity list: 2

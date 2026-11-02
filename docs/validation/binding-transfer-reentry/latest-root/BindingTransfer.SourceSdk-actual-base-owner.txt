@@ -1,1 +1,0 @@
-passed=True marker=31 actualDependencyObjectOwner=/workspace/ReactivePresentationFoundation/artifacts/foundation-independent-review/root-binding-transfer-latest/runtime/RPF.WindowsBase.dll

@@ -18,7 +18,7 @@ Filtered tile samples are taken within the fully opaque/transparent texels.
 Existing drawing, brush, image, cache, viewport/video and ink regressions pass.
 Former mask-rejection cases now exercise unsupported nonempty guidelines.
 
-The [declared symbol report](declared-surface.json) has two missing DrawingContext
+The declared symbol report has two missing DrawingContext
 operations and zero extra declared rows. The same embedded ordinary source caller
 compiles against RPF and WPF 10.0.13 references. The adjacent C# auditor accepts
 framework references, candidate paths, WPF reference paths and type names as four

@@ -32,22 +32,22 @@ Selected evidence is directly readable:
 
 | Evidence | Receipt |
 | --- | --- |
-| Pinned reference and compiled candidate declaration rows | [Reference](raw/declaration-audit/reference-converter-declarations.json), [candidate](raw/declaration-audit/candidate-converter-declarations.json), [comparison](raw/declaration-audit/converter-comparisons.json) |
-| Pinned attribute constructor representation | [Public metadata](raw/narrow-gates/reference-attribute-constructors.json) |
-| Actual wrong-context and corrected genuine calls | [Before](raw/genuine-before-host-scope/evidence/all-observations.json), [after](raw/genuine-after-host-scope/evidence/all-observations.json), [exact identities](raw/genuine-after-host-scope/evidence/reports/ConverterDiscoveryIdentity.json) |
-| Bounded synchronous context restoration | [Twelve cases and nested order](raw/restoration-results/restoration.json) |
-| Allocation control and actual outcomes | [Guarded measurement](raw/narrow-gates/039-allocation-guarded-results.json) |
-| Unchanged SDK example binaries executed on RPF | [Portable](raw/sdk-example-replay/portable/evidence/observed.json), [Windows-reference](raw/sdk-example-replay/windows/evidence/observed.json) |
-| Independent root replay | [Scope and result](raw/independent-root-review/README.md), [exact driver](raw/independent-root-review/replay.sh.txt) |
-| Fresh combined converter replay | [All ten markers](raw/combined-final-replay/evidence/all-observations.json), [exact identities](raw/combined-final-replay/evidence/reports/ConverterDiscoveryIdentity.json), [ambient restoration](raw/combined-final-replay/restoration/restoration.json), [unchanged driver](raw/replay-current-combined.sh.txt) |
-| Independent root replay on the final combined closure | [Scope and result](raw/independent-root-final-combined-review/README.md), [extra source/runtime guards](raw/independent-root-final-combined-source-guards/source-after.log) |
-| Separate composed 1,306-test framework result | [Root scope and result](raw/independent-composed-framework-review/README.md), [stdout](raw/independent-composed-framework-review/tests.stdout.log), [frozen source manifest](raw/composed-source-provenance/manifest.json) |
-| Shared WindowsBase and compatibility gates | [122/122](raw/shared-final-gates/logical-final-windowsbase-tests.stdout.log), [10/10](raw/shared-final-gates/logical-final-compatibility-tests.stdout.log) |
-| Shared SDK original environment failure and unchanged retry | [288/289 original](raw/shared-final-gates/logical-final-sdk-tests.stdout.log), [289/289 outside-repository temporary directory](raw/shared-final-gates/logical-final-sdk-external-temp-tests.stdout.log), [retry command](raw/shared-final-gates/logical-final-sdk-external-temp-tests.command.txt) |
-| Shared Skia gate and guarded native inputs | [159/159](raw/shared-final-gates/logical-final-skia-tests.stdout.log), [native hashes](raw/shared-final-gates/final-external-native-inputs.sha256), [runtime guard](raw/shared-final-gates/final-skia-runtime-before.sha256) |
-| Independent review of the four remaining shared gates | [Scope, counters, and full closure checks](raw/independent-composed-framework-review/ROOT-COMPOSED-GATE-REVIEW.md) |
+| Pinned reference and compiled candidate declaration rows | Reference, candidate, comparison |
+| Pinned attribute constructor representation | Public metadata |
+| Actual wrong-context and corrected genuine calls | Before, after, exact identities |
+| Bounded synchronous context restoration | Twelve cases and nested order |
+| Allocation control and actual outcomes | Guarded measurement |
+| Unchanged SDK example binaries executed on RPF | Portable, Windows-reference |
+| Independent root replay | Scope and result, exact driver |
+| Fresh combined converter replay | All ten markers, exact identities, ambient restoration, unchanged driver |
+| Independent root replay on the final combined closure | Scope and result, extra source/runtime guards |
+| Separate composed 1,306-test framework result | Root scope and result, stdout, frozen source manifest |
+| Shared WindowsBase and compatibility gates | 122/122, 10/10 |
+| Shared SDK original environment failure and unchanged retry | 288/289 original, 289/289 outside-repository temporary directory, retry command |
+| Shared Skia gate and guarded native inputs | 159/159, native hashes, runtime guard |
+| Independent review of the four remaining shared gates | Scope, counters, and full closure checks |
 
-The [archive index](archives.json) records original and encoded byte counts and SHA256 values for 155 lossless gzip/base64 archives. All 69,046,754 original bytes were restored and hash/length-verified with the unchanged C# helper, then independently byte-compared with their frozen source inputs. Both directory arguments retained trailing separators; [the final verification](final-archive-restore-verification.txt) records the initial 135-archive check and the additional 20-archive gate check. Readable small receipts retain their original bytes; [the publication path map](publication-path-map.txt) records data-file suffix changes. Historical 21/72-file preparation and baseline snapshots remain historical inputs; the later attribute-constructor clarification takes precedence over any earlier inference from serialized attribute text.
+The archive index records original and encoded byte counts and SHA256 values for 155 lossless gzip/base64 archives. All 69,046,754 original bytes were restored and hash/length-verified with the unchanged C# helper, then independently byte-compared with their frozen source inputs. Both directory arguments retained trailing separators; the final verification records the initial 135-archive check and the additional 20-archive gate check. Readable small receipts retain their original bytes; the publication path map records data-file suffix changes. Historical 21/72-file preparation and baseline snapshots remain historical inputs; the later attribute-constructor clarification takes precedence over any earlier inference from serialized attribute text.
 
 Three small XML evidence files are published with an added `.txt` suffix; their original bytes are unchanged. The path map records each original and published name. Historical manifests, runtime inventories, hashes, and public-document URLs retain the original XML names because they describe the frozen inputs rather than publication filenames.
 

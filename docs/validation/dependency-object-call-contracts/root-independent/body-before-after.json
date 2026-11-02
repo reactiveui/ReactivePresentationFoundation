@@ -1,8 +1,0 @@
-{
-  "passed": true,
-  "ownMethods": 661,
-  "approvedExceptionParameterStrings": 6,
-  "otherInstructionDifferences": [],
-  "tokenHeaderTablesMatch": true,
-  "scope": "Own RPF PE bodies only; decoded instructions preserve token operands and normalize user-string offsets. Exactly six CallerArgumentExpression literals may change dependencyProperty to dp. Parameter metadata, assembly attributes and PDB bytes are outside this body comparison."
-}

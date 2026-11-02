@@ -1,6 +1,0 @@
-artifacts/final-static/refs/PresentationCore.dll: OK
-artifacts/final-static/refs/PresentationFramework.dll: OK
-artifacts/final-static/refs/RPF.Core.dll: OK
-artifacts/final-static/refs/RPF.WindowsBase.dll: OK
-artifacts/final-static/refs/System.Xaml.dll: OK
-artifacts/final-static/refs/WindowsBase.dll: OK

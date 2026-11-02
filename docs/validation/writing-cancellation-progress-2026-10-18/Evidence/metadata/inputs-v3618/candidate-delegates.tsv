@@ -1,3 +1,0 @@
-delegate	/tmp/return-writing-metadata-v3618/candidate/PresentationFramework.dll	System.Windows.Navigation.ReturnEventHandler`1
-delegate	/tmp/return-writing-metadata-v3618/candidate/PresentationFramework.dll	System.Windows.Documents.Serialization.WritingCancelledEventHandler
-delegate	/tmp/return-writing-metadata-v3618/candidate/PresentationFramework.dll	System.Windows.Documents.Serialization.WritingProgressChangedEventHandler

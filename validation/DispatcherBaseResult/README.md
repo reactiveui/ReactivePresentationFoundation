@@ -22,7 +22,7 @@ baseline has two CS1061 errors; reference-resolution errors are not that baselin
 `Observer` measures warmed queue/pump allocation, Result reads and raw operation
 layout. `RetentionObserver` distinguishes required result/exception ownership from
 unwanted callback retention. Build and run these C# probes with the selected RPF
-closure; the [current integration commands](../../docs/validation/dispatcher-result-root/run.sh.txt)
-and [independent replay](../../docs/validation/dispatcher-result-root-independent/REPORT.md)
+closure; the current integration commands
+and independent replay
 retain exact guarded inputs. The [user guide](../../docs/dispatcher-operation-result.md)
 explains behavior, measured costs and remaining native-platform questions.

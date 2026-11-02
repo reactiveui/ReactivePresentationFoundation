@@ -16,7 +16,7 @@ The metadata comparisons report raw and semantic equality. Each set of mutation 
 
 ## Evidence layout
 
-The [evidence archive](evidence.tar.gz) contains root-level `results/`, `sources/`, and `fixture/` directories. Results retain the complete run history, comparison JSON, focused coverage JSON, Cobertura reports, and PDB/source proof. Sources retain source and configuration inputs; fixture retains the final caller fixtures and tooling sources. Verify the outer [SHA-256 manifest](SHA256SUMS), then the archive's inner `SHA256SUMS` after extraction.
+The evidence archive contains root-level `results/`, `sources/`, and `fixture/` directories. Results retain the complete run history, comparison JSON, focused coverage JSON, Cobertura reports, and PDB/source proof. Sources retain source and configuration inputs; fixture retains the final caller fixtures and tooling sources. Verify the outer SHA-256 manifest, then the archive's inner `SHA256SUMS` after extraction.
 
 The strict build receipt is `results/framework-second.log`; `results/pdb-review/identity-receipt.json` independently verifies six modules and all 1,068 source documents. Focused coverage receipts are `results/{ContentPositionParityV1433,GetPageNumberCompletedEventArgsParityV1434,DataTransferEventArgsParityV1435}/whole-source-coverage.json`. ContentPosition and page-number caller receipts are their `caller-launcher/receipt.json`; the final data-transfer caller receipt is `results/DataTransferEventArgsParityV1435/caller-third-launcher/receipt.json`. The first acceptance script stopped at an earlier data-transfer failure and is retained as history, not an aggregate success receipt. All four `*-comparison.json` files record raw equality and mutation controls.
 

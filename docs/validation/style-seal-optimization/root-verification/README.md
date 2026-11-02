@@ -1,7 +1,0 @@
-# Independent Style sealing allocation replay
-
-Root replayed all fifteen StyleSealTraversalTests against final candidate `30cfb25fe9a1ed29b2f2dbe838af4ff41f4d9058c560e4e41c66fc4ac8afb27a`: fifteen passed, zero failed or skipped. The unchanged Microsoft-reference fixture also passed with marker 43, ordinary/triggered/restored widths 42/84/42, and sealed graph true. Its before/after SHA-256 remained `26799267352ef30db5f527b69e27313e5619afe0a1af9df52ca6827189dcd396`. The host executes the previously compiled real portable SDK Page. This is not native Windows execution or a new SDK source compilation.
-
-Both changed candidate source guards, all fifty-one recorded test-runtime guards and all 160 paired closure guards passed before and after replay. Root also checked the isolated checkout: the only tracked product change is StyleSealContext; the additional source is its tests and evidence tool. The worker's complete strict 1157-test gate and independent source/metadata review remain separate supporting evidence.
-
-The two worker allocation pairs report first one-setter sealing 824 to 328 bytes and first element/application 4912.408 to 4416.408 bytes. Construction and warmed read/repeated sealing costs remain unchanged in those workloads. Larger graph observations and raw timings are preserved in the worker record; no general speed or Microsoft WPF performance conclusion is drawn. This optimization does not close the separately documented Style API gaps.

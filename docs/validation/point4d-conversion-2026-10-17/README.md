@@ -1,6 +1,6 @@
 # Point4DConverter evidence — 2026-10-17
 
-[evidence.tar.xz](evidence.tar.xz) is the compact evidence archive with an internal `SHA256SUMS` inventory. Extract it in an empty directory with `tar -xJf evidence.tar.xz`, then run `sha256sum -c SHA256SUMS`.
+evidence.tar.xz is the compact evidence archive with an internal `SHA256SUMS` inventory. Extract it in an empty directory with `tar -xJf evidence.tar.xz`, then run `sha256sum -c SHA256SUMS`.
 
 - `logs`: final individual strict product builds for all four target frameworks, the earlier failed combined V772 run, metadata/genuine caller/host/focused builds, three-test TUnit collection, actor hashes and integrity records.
 - `metadata`: five-row reference/product metadata, successful semantic comparison, JSON whitespace-positive receipt and `contract.name`, `contract.attributes` and first method parameter-name negative controls.

@@ -1,3 +1,0 @@
-case	expected_exit	actual_exit	diagnostic
-evidence-delete-control	1	1	missing validator/ref.json
-evidence-zero-control	1	1	zeroed validator/ref.json

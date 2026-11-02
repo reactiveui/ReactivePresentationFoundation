@@ -61,7 +61,7 @@ failure or a reason to rerun passing product checks.
 the source-body guard is in
 [FreezableNullableCalls](../../../validation/FreezableNullableCalls/EvidenceTools/SourceGuard/Program.cs),
 and the frozen Result/default actors are documented in the
-[isolated priority report](../dispatcher-priority-validation/REPORT.md).
+isolated priority report.
 The original pure-WB observer correction remains transparently documented there.
 No Microsoft implementation bodies or assemblies were execution-loaded. Native
 Windows/macOS policies, mobile support, whole Dispatcher API parity and complete

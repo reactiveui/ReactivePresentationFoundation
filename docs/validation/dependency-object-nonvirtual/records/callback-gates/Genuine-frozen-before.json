@@ -1,7 +1,0 @@
-{
-  "directory": "/tmp/rpf-api-workers/dependency-object-nonvirtual-implementation/artifacts/dependency-object-nonvirtual/final-before-runtime",
-  "fixture": "/tmp/rpf-api-workers/dependency-object-nonvirtual-implementation/artifacts/dependency-object-nonvirtual/final-caller-runtime/Genuine-frozen.dll",
-  "sha256": "45db512604188cf3cc47a4e817d47c969e1a10cf70c7cbc289ced789214d3c11",
-  "result": 31,
-  "error": null
-}

@@ -34,7 +34,7 @@ Original receipts remain under `/tmp/recovery-v1589-results`: the six `*-compari
 
 The original fixture harness was losslessly retired to `/tmp/retired-harnesses-v1610/recovery-v1589-harness.tar.gz`. Its outer archive checksum, all-file checksums and tar comparison were verified. Executable binaries remain outside Git. Public fixture sources are in `validation/StartupEventArgsParityV1570`, `validation/ExitEventArgsParityV1571` and `validation/SessionEndingCancelEventArgsParityV1572`.
 
-The [evidence archive](evidence.tar.gz) and its [outer SHA-256 manifest](SHA256SUMS) are accepted after independent verification. The archive SHA-256 is `d3f9951caa499fd20fe7132e30d6b15c37bf586829741cf6fca9309c2e0faa51`. Its layout retains:
+The evidence archive and its outer SHA-256 manifest are accepted after independent verification. The archive SHA-256 is `d3f9951caa499fd20fe7132e30d6b15c37bf586829741cf6fca9309c2e0faa51`. Its layout retains:
 
 - `results/`: the entire V1589 results tree, including private configuration and the superseded incomplete export.
 - `sources/`: the frozen V1589 source snapshot.

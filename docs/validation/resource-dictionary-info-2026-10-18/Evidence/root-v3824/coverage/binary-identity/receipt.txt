@@ -1,2 +1,0 @@
-dll_and_pdb_unchanged=true
-focused_tests=3/3

@@ -1,7 +1,0 @@
-{
-  "chunk_id": "a72dbc",
-  "wall_time_seconds": 0.000035753,
-  "exit_code": 0,
-  "original_token_count": 75,
-  "output": "PresentationCore.dll: OK\nPresentationCore.pdb: OK\nPresentationFramework.dll: OK\nPresentationFramework.pdb: OK\nWindowsBase.dll: OK\nWindowsBase.pdb: OK\nPresentationCore.dll: OK\nPresentationCore.pdb: OK\nPresentationFramework.dll: OK\nPresentationFramework.pdb: OK\nWindowsBase.dll: OK\nWindowsBase.pdb: OK\n"
-}

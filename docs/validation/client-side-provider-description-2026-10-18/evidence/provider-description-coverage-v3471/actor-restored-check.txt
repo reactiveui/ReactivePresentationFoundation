@@ -1,2 +1,0 @@
-/tmp/provider-description-build-v3454/bin/FocusedTests/release/UIAutomationClient.dll: OK
-/tmp/provider-description-build-v3454/bin/FocusedTests/release/UIAutomationClient.pdb: OK

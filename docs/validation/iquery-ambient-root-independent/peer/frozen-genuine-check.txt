@@ -1,3 +1,0 @@
-artifacts/iquery-ambient-annotations/frozen-genuine/Forwarding.dll: OK
-artifacts/iquery-ambient-annotations/frozen-genuine/Implementations.dll: OK
-artifacts/iquery-ambient-annotations/frozen-genuine/Operations.dll: OK

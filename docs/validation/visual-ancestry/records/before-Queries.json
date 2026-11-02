@@ -1,9 +1,0 @@
-{
-  "fixture": "/tmp/rpf-api-workers/visual-ancestry/artifacts/visual-ancestry/frozen-genuine/Genuine.dll",
-  "fixtureSha256": "3b6cbdf1f28957ee63064caecb6258e072d1e8e083d976c0d5239d9ac2e73d48",
-  "directory": "/tmp/rpf-api-workers/visual-ancestry/artifacts/visual-ancestry/products-before",
-  "method": "Queries",
-  "valid": null,
-  "errorType": "System.MissingMethodException",
-  "errorMessage": "Method not found: \u0027Boolean System.Windows.Media.Visual.IsAncestorOf(System.Windows.DependencyObject)\u0027."
-}

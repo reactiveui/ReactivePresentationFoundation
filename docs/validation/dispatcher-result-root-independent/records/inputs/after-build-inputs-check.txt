@@ -1,6 +1,0 @@
-Directory.Build.props: OK
-Directory.Packages.props: OK
-global.json: OK
-build/WpfAssemblyIdentity.props: OK
-build/keys/microsoft-ecma-public.snk: OK
-build/keys/microsoft-wpf-public.snk: OK

@@ -1,8 +1,0 @@
-namespace System.Windows
-{
-    public partial class Window
-    {
-        /// <summary>Occurs before a window closes and allows cancellation.</summary>
-        public event System.ComponentModel.CancelEventHandler? Closing;
-    }
-}

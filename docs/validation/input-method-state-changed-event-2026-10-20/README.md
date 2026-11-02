@@ -1,6 +1,6 @@
 # InputMethodStateChanged event validation — 20 October 2026
 
-Status: **bounded accepted** for the passive `System.Windows.Input.InputMethodStateChangedEventArgs` carrier, `InputMethodStateChangedEventHandler` delegate, and internal `InputMethodStateType` discriminator on exact technical commit `04194e6a4d9250fab31bf94eefecb917c3053c74`. The [consumer guide](../../input-method-state-changed-event.md) describes the usable behavior and platform boundary. The companion [`manifest.json`](manifest.json) is the machine-readable acceptance ledger.
+Status: **bounded accepted** for the passive `System.Windows.Input.InputMethodStateChangedEventArgs` carrier, `InputMethodStateChangedEventHandler` delegate, and internal `InputMethodStateType` discriminator on exact technical commit `04194e6a4d9250fab31bf94eefecb917c3053c74`. The [consumer guide](../../input-method-state-changed-event.md) describes the usable behavior and platform boundary. The companion `manifest.json` is the machine-readable acceptance ledger.
 
 ## Exact technical commit
 

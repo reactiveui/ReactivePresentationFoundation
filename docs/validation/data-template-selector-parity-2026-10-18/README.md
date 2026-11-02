@@ -10,10 +10,10 @@ Full move, replace, selector swap, reset, and composed-host scenario: PASS | ite
 
 | Host | UI stack | Result | Evidence |
 | --- | --- | --- | --- |
-| Windows | Microsoft WPF | PASS | [screenshot](windows-wpf.png) |
-| Windows | Portable RPF | PASS | [screenshot](windows-rpf.png) |
-| WSL2 Linux | Portable RPF over X11/XWayland | PASS | [screenshot](linux-x11.png) |
-| WSL2 Linux | Portable RPF over native Wayland | PASS | [screenshot](linux-wayland.png) |
+| Windows | Microsoft WPF | PASS | screenshot |
+| Windows | Portable RPF | PASS | screenshot |
+| WSL2 Linux | Portable RPF over X11/XWayland | PASS | screenshot |
+| WSL2 Linux | Portable RPF over native Wayland | PASS | screenshot |
 
 The layouts, selected data templates, observable collection result, and control-template composition match. Window chrome, native checkbox styling, font rasterization, and small metric differences remain host-renderer details rather than semantic differences.
 

@@ -1,7 +1,0 @@
-{
-  "Policy": "v178: exact rows; recursive error Raw/StackTrace evidence-only; Message evidence-only for four explicit System.Xaml exception types; all other fields exact",
-  "ExpectedRows": 151,
-  "ActualRows": 151,
-  "Pass": true,
-  "Differences": []
-}

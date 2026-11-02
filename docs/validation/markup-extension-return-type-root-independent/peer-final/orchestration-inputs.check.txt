@@ -1,4 +1,0 @@
-/tmp/rpf-markup-return-type-post-nonvirtual/run-contracts.sh: OK
-/tmp/rpf-markup-return-type-post-nonvirtual/run-tests.sh: OK
-/tmp/rpf-markup-return-type-post-nonvirtual/Directory.Build.props: OK
-/tmp/rpf-markup-return-type-post-nonvirtual/Directory.Build.targets: OK

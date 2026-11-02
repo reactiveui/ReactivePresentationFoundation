@@ -1,1 +1,0 @@
-{"scenario":"foreign-factory-publication","requirements":{"foreignFactoryResultRejected":true,"foreignAppNotClaimedOrClosedByOtherDispatcher":true,"foreignOwnerCompletedOwnCleanup":true}}

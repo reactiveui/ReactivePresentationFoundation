@@ -1,7 +1,0 @@
-{
-  "requestedManagedGates": "All passed",
-  "supplementalNativeManagedBuild": "Cancelled with SIGTERM after root reported cgroup memory pressure",
-  "exitCode": 143,
-  "nativeMenuInputExecutionClaimed": false,
-  "rustRebuildPerformed": false
-}

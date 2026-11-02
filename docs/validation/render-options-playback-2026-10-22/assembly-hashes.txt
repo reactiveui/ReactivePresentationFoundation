@@ -1,5 +1,0 @@
-e389987e1ad7d75bb74b14c708eecd067995e8bc5441ef40f7be873f0e208fbf  src/RPF.PresentationCore/bin/Debug/net10.0/PresentationCore.dll
-e31b5ce3dccfa1b022164be604b25437f97f86578aca184fde576e6ae16e5992  src/RPF.PresentationFramework/bin/Debug/net10.0/PresentationFramework.dll
-2dd4b5ee9f827043a36494579460f53378f95390afa84e7dd4d08a31245ff108  src/RPF.Wpf.Skia/bin/Debug/net10.0/RPF.Wpf.Skia.dll
-d2c0e3e7f81818b4b2ca051f60bd2b67e9d46c712f5e426299eb3d783e256df2  tests/RPF.Presentation.Tests/bin/Debug/net10.0/RPF.Presentation.Tests.dll
-6d2afed11f28936692ceeb64f3e3a4f115ddceabbb292f53b839c90cff4bf559  tests/RPF.Wpf.Skia.Tests/bin/Debug/net10.0/RPF.Wpf.Skia.Tests.dll

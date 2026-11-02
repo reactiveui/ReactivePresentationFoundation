@@ -1,7 +1,0 @@
-Canonical source: dotnet/wpf tag v10.0.0, complete unchanged file.
-Source: https://raw.githubusercontent.com/dotnet/wpf/v10.0.0/src/Microsoft.DotNet.Wpf/src/PresentationFramework/System/Windows/RoutedPropertyChangedEventArgs.cs
-License: https://raw.githubusercontent.com/dotnet/wpf/v10.0.0/LICENSE.TXT
-Official caller/metadata reference: Microsoft.WindowsDesktop.App.Ref 10.0.13, ref/net10.0.
-The canonical source includes the delegate. The product delegate is already generated from schema/wpf-events.json; it is not duplicated here.
-Only the missing protected override is transplanted, retaining explicit typed cast and invocation.
-Microsoft WPF references are compiler/metadata inputs; no Microsoft WPF runtime execution is claimed.

@@ -1,7 +1,0 @@
-{
-  "before": "docs/validation/desktop-menus/records/native-runtime-before.json",
-  "unchanged": true,
-  "fileCount": 41,
-  "changed": [],
-  "scope": "Original successful native packet run 2/2, before subsequent Framework selection cleanup build."
-}

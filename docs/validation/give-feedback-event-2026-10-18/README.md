@@ -2,7 +2,7 @@
 
 Status: **accepted for the bounded managed carrier and delegate contract**.
 
-This record covers `System.Windows.GiveFeedbackEventArgs` and `System.Windows.GiveFeedbackEventHandler` in physical assembly `PresentationCore`. The [consumer guide](../../give-feedback-event.md) explains how the payload behaves. [ROOT-RESULTS.md](ROOT-RESULTS.md) records the executed gates, and [`Evidence/root-v3826`](Evidence/root-v3826/) retains their raw artifacts in an 85-file manifest with SHA-256 `7d1eac068108e3a11a204477fed47d90c608480428bfe60afb1e060dc2b1210a`.
+This record covers `System.Windows.GiveFeedbackEventArgs` and `System.Windows.GiveFeedbackEventHandler` in physical assembly `PresentationCore`. The [consumer guide](../../give-feedback-event.md) explains how the payload behaves. ROOT-RESULTS.md records the executed gates, and `Evidence/root-v3826` retains their raw artifacts in an 85-file manifest with SHA-256 `7d1eac068108e3a11a204477fed47d90c608480428bfe60afb1e060dc2b1210a`.
 
 ## Accepted contract
 
@@ -26,7 +26,7 @@ The earlier v3767 proposal is rejected because it added a private `IsValidDragDr
 - Six deliberate metadata mutations were rejected, covering each type and the `Effects` property against both genuine actors.
 - The focused tests separately verify the internal constructor, two mutable private fields, explicit accessors, generated delegate members, nullable-oblivious signatures, and absence of the rejected helper.
 
-Exact hashes, actor identities, MVIDs, raw logs, test results, coverage, metadata profiles, mutation controls, source authority, and package evidence are in [ROOT-RESULTS.md](ROOT-RESULTS.md), [PINS.md](PINS.md), and the evidence manifest.
+Exact hashes, actor identities, MVIDs, raw logs, test results, coverage, metadata profiles, mutation controls, source authority, and package evidence are in ROOT-RESULTS.md, PINS.md, and the evidence manifest.
 
 ## Behavior and failures
 

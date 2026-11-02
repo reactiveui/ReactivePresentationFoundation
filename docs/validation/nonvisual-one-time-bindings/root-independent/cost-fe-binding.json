@@ -1,1 +1,0 @@
-{"mode":"fe-binding","warmup":128,"samples":512,"bytes":2467912,"bytesPerOperation":4820.140625,"retained":512,"thread":1,"corelib":"/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.Private.CoreLib.dll"}

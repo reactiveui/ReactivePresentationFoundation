@@ -1,3 +1,0 @@
-# Provenance observation only; paths may be external or omitted and are not replayable manifest entries.
-c3f9e585a7655289fffdebb33e6e1702927e5d699480cea1283617bce82a3739  /workspace/scratch/xaml-current-main-rebase-v3952/source-caller-stage/net9.0/SourceCaller.dll
-a733ad78abbd70fe6b8a830c9055f0c6f6879756a5f42fdca5028492ebffba73  /workspace/scratch/xaml-current-main-rebase-v3952/source-caller-stage/net9.0/PresentationCore.dll

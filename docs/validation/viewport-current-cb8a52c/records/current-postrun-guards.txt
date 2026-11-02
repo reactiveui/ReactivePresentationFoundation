@@ -1,1 +1,0 @@
-All328 source/config inputs,158 runtime inputs, both immutable stages and reused metadata-reader hash verified after full36+closure audit.

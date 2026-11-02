@@ -1,1 +1,0 @@
-artifacts/dependency-object-serialization/operational/Serialization.SourceSdk.dll: OK

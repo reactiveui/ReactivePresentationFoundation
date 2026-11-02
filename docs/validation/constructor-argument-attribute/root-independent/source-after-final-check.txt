@@ -1,6 +1,0 @@
-validation/ConstructorArguments/Directory.Build.props: OK
-validation/ConstructorArguments/Directory.Build.targets: OK
-validation/ConstructorArguments/Admission/SourceSdk/SourceSdk.csproj: OK
-validation/ConstructorArguments/Admission/Shared/Caller.cs: OK
-validation/ConstructorArguments/Operations/SourceSdk/SourceSdk.csproj: OK
-validation/ConstructorArguments/Operations/Shared/Caller.cs: OK

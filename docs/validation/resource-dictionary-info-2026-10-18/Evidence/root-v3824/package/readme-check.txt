@@ -1,3 +1,0 @@
-package_readme_byte_equal=0
-consumer_doc_links=12
-resource_info_link_count=1

@@ -6,7 +6,7 @@ hook now match the supported WPF declarations. RPF recording conveniences live
 in RPF.Presentation.DrawingRecorder and extensions. See the
 [migration guide](../../drawing-context-facade.md).
 
-[The raw declared-surface report](declared-surface.json) compares the built
+The raw declared-surface report compares the built
 net10.0 candidate with Microsoft.WindowsDesktop.App.Ref 10.0.13 using the adjacent
 C# metadata auditor. DrawingContext has zero extra rows and ten missing drawing
 operations. Its implemented declarations no longer require abstract-flag

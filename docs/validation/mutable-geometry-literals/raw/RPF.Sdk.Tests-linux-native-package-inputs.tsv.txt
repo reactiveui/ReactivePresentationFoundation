@@ -1,5 +1,0 @@
-HarfBuzzSharp.NativeAssets.Linux/14.2.1.301	harfbuzzsharp.nativeassets.linux/14.2.1.301	runtimes/linux-x64/native/libHarfBuzzSharp.so
-Microsoft.Testing.Extensions.CodeCoverage/18.12.0	microsoft.testing.extensions.codecoverage/18.12.0	runtimes/linux-x64/native/Cov_x64.config
-Microsoft.Testing.Extensions.CodeCoverage/18.12.0	microsoft.testing.extensions.codecoverage/18.12.0	runtimes/linux-x64/native/libCoverageInstrumentationMethod.so
-Microsoft.Testing.Extensions.CodeCoverage/18.12.0	microsoft.testing.extensions.codecoverage/18.12.0	runtimes/linux-x64/native/libInstrumentationEngine.so
-SkiaSharp.NativeAssets.Linux.NoDependencies/4.153.1	skiasharp.nativeassets.linux.nodependencies/4.153.1	runtimes/linux-x64/native/libSkiaSharp.so

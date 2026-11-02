@@ -1,4 +1,0 @@
-/home/engineer/.copilot/repos/ReactivePresentationFoundation/src/RPF.PresentationCore/bin/Debug/net10.0/PresentationCore.dll
-/home/engineer/.copilot/repos/ReactivePresentationFoundation/src/RPF.WindowsBase/bin/Debug/net10.0/WindowsBase.dll
-/home/engineer/.copilot/repos/ReactivePresentationFoundation/src/RPF.System.Xaml/bin/Debug/net10.0/System.Xaml.dll
-/home/engineer/.copilot/repos/ReactivePresentationFoundation/src/RPF.PresentationFramework/bin/Debug/net10.0/PresentationFramework.dll

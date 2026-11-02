@@ -72,7 +72,7 @@ The payload only records the choice. It does not continue, drop, or cancel anyth
 
 Every other underlying integer throws `ArgumentException`. Validation occurs before storage, so a failed assignment leaves the preceding action unchanged. The exception is constructed with the message-only overload: `ParamName` is null. The inserted format argument is the literal text `value`, rather than the rejected numeric enum value.
 
-The resource lookup uses `CurrentUICulture`; composite formatting uses `CurrentCulture`. The exact neutral format is `'{0}' DragAction is not valid.`, producing `'value' DragAction is not valid.` Unsupported specific cultures follow normal `ResourceManager` fallback. For example, `fr-FR` resolves the retained `fr` format and produces `DragAction 'value' non valide.` The [canonical resource catalog](validation/query-continue-drag-2026-10-18/RESOURCE-CATALOG.tsv) lists the neutral and 13 satellite values exactly.
+The resource lookup uses `CurrentUICulture`; composite formatting uses `CurrentCulture`. The exact neutral format is `'{0}' DragAction is not valid.`, producing `'value' DragAction is not valid.` Unsupported specific cultures follow normal `ResourceManager` fallback. For example, `fr-FR` resolves the retained `fr` format and produces `DragAction 'value' non valide.` The canonical resource catalog lists the neutral and 13 satellite values exactly.
 
 ## Routed dispatch
 

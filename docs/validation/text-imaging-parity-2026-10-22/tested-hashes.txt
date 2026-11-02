@@ -1,6 +1,0 @@
-b44c5e0fcec37fec51d085de63454b2cbe22cc01603db293aceceb63470b9866  tests/RPF.Presentation.Tests/bin/Debug/net10.0/RPF.Presentation.Tests.dll
-35e1f7dde48e1b7c8b58212c0848ac28cf884819ea1c20376e3d5c29bfe7e919  tests/RPF.Presentation.Tests/bin/Debug/net10.0/PresentationCore.dll
-af9438cf5a28199244be34fab24d6981a8eaeda06bc239a29860af29116c7b43  tests/RPF.Presentation.Tests/bin/Debug/net10.0/PresentationFramework.dll
-20f2d884a9452533b3e5b7c622d61451c6ee409caa864dd05ffe238548b538b0  tests/RPF.Presentation.Tests/bin/Debug/net10.0/WindowsBase.dll
-a39d12e30ee00cc04007750be1790bed3439761ee47de2550848f77913a62553  tests/RPF.Presentation.Tests/bin/Debug/net10.0/System.Xaml.dll
-e3886d85420136a87e05ddd80d6894c1a50695e96f6052076b2d26592b38609d  tests/RPF.WindowsBase.Tests/bin/Debug/net10.0/RPF.WindowsBase.Tests.dll

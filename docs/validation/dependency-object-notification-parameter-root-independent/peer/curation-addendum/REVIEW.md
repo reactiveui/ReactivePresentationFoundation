@@ -1,9 +1,0 @@
-# Final notification-parameter curation extension
-
-Accepted final documentation/delivery packaging as an extension of the unchanged operational peer review (SHA256 383aa728caf0dff596730cb2ed78cc55e155fff307ceafbe1a07226c2b0ea939). No material blocker found.
-
-Independently rechecked all 222 delivery-source entries, all 153 curated-proof entries, all 67 frozen operational core inputs and all 79 frozen operational receipt entries; every checksum passes. All 222 published paths exist. The top-level guide, fixture README and validation README accurately distinguish source named-argument repair from preexisting CLR binary continuity, 45 renames from one already-e declaration, 8,203 decoded own-method body comparisons from 11,983 type/method/field records, and the limited property/event/assembly metadata scope.
-
-The documentation preserves parent chronology (5667, coauthor43f9, finalf71), separately identifies original/relocated/main-checkout callers, records 2,030 regressions plus only the 15 affected SDK cases from the full actor, discloses setup failures, and identifies which complete TRXs remain local with hashes. WB and affected-SDK raw TRXs are included as text. It explains the tools' pinned reference layout rather than claiming all audit utilities are portable; the ordinary genuine/SDK fixture uses portable relative paths. Existing RPF callers using the former `args:` source name must migrate, as explicitly disclosed. No native or whole-framework parity/performance claim is introduced.
-
-Delivery path-list SHA256: 4df74a8ecfabc9919827712ae3fb15faf7513d6701a84fe18d6c350ac5083fbb. Delivery source ledger: a32fc8b3f2f938651119513aee85804f5b031e9be306b2dc8e0a786db0bc4c19. Delivery proof ledger: 168582d367ec2cb4fea02632014529ae6ee8a2010998ce9b7f14ba9fcad7de6d. No builds/tests or existing source/proof/docs/Git edits were performed for this extension.

@@ -1,9 +1,0 @@
-[
-  {
-    "Name": "_observeNonvisualSource",
-    "type": "System.Boolean",
-    "flags": "Private, InitOnly",
-    "nullable": "NotNull/NotNull[]",
-    "attributes": []
-  }
-]

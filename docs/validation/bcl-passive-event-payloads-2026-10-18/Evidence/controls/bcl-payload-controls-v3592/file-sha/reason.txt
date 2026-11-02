@@ -1,1 +1,0 @@
-System.IO.InvalidDataException: Canonical lowercase SHA-256 file pin mismatch: /workspace/scratch/bcl-payload-controls-v3592/file-sha/candidates/PresentationFramework.dll

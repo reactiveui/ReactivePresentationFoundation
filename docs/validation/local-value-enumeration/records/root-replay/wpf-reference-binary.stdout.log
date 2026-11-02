@@ -1,3 +1,0 @@
-System.Windows.LocalValueEntry forwarded to RPF.WindowsBase
-System.Windows.LocalValueEnumerator forwarded to RPF.WindowsBase
-PASS: WPF reference-metadata compiled fixture traversed a preserved portable snapshot through WindowsBase forwards.

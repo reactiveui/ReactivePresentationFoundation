@@ -1,8 +1,0 @@
- M src/RPF.PresentationFramework/Application.cs
- M src/RPF.PresentationFramework/BindingValueObserver.cs
- M src/RPF.PresentationFramework/FrameworkElement.cs
- M src/RPF.PresentationFramework/ResourceDictionary.cs
-?? src/RPF.PresentationFramework/ResourceDictionaryCollection.cs
-?? src/RPF.PresentationFramework/ResourceReferenceKeyNotFoundException.cs
-?? tests/RPF.Presentation.Tests/ApplicationResourceTests.cs
-?? tests/RPF.Presentation.Tests/BindingConstructorOwnershipTests.cs

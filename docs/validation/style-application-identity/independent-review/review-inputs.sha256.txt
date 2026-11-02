@@ -1,8 +1,0 @@
-68afe52e6eef94504180166a337d4a1ecec0420517f776e6efccb831f21a0c9b  /dev/shm/style-application-identity-preparation/preparation-files.sha256
-f76b8ffe04211e2b87fe04838b74f9e5a22bed4c5b7c7cba4750eb4c1edec9f2  /dev/shm/style-application-identity-preparation/proposed-source.sha256
-baceb4a804752ff74c47149bb9a6efaf87f606b5731a59fa27511d3be1b56b6f  /dev/shm/style-application-identity-preparation/proposed-three-comparer-edits.patch
-4aa440349948dd50c1aa814a75a1fdb59d14620c595830d26a52bd3c197c7f60  /dev/shm/style-application-identity-preparation/proposed/src/RPF.PresentationFramework/FrameworkElement.cs
-8a033d4e5be8a00c18f0f000da592e48db5cc6ee561fae0b44d07870a70317da  /dev/shm/style-application-identity-preparation/proposed/src/RPF.PresentationFramework/FrameworkContentElement.cs
-92e73a590cd3eb9338fe9ac4751236009856f3327ae6358114927e800e603dc6  /dev/shm/style-application-identity-preparation/test-fixture-before-product-edit.cs
-fd71e4012c44e62aa84456e923741cadc92088883fa8de4a4e5f717a075ba713  /dev/shm/style-application-identity-preparation/probe-v2/bin/Release/net10.0/Probe.dll
-6c23b4c35b5e3d0ec2290b6bca4ff98d7cf7052816bd9f6a858eba977c5467e4  /dev/shm/style-application-identity-preparation/baseline-v2/isolated-results.json

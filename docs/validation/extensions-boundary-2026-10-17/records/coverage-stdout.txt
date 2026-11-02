@@ -1,4 +1,0 @@
-  Out of process file artifacts produced:
-    - /workspace/scratch/extensions-v222/results/tunit/coverage.cobertura.xml
-
-Test application process didn't exit gracefully, exit code is '134'

@@ -38,13 +38,13 @@ The two first-subscription tests explicitly enable inherited metadata. The origi
 
 ## Evidence map
 
-- [protocol](protocol/README.md): the original actual-write certificates and prepared-publication prerequisite gates.
-- [products](products/): strict builds, exact source/product hashes and independent source reviews.
-- [presentation](presentation/): final1400, same-actor coercion control, precise corrections, original input hashes and runtime guards.
-- [genuine](genuine/): original/final caller outcomes, references, selected declarations, first-event history and final WB131.
-- [regression](regression/): final SDK/renderer/compatibility counters, unchanged actors, source/runtime inventories and the initial native-library setup error.
-- [allocations](allocations/README.md): complete grouped observations, comparisons and guards for all five actors.
-- [consumers](consumers/): shared-source builds, actual receipts, images, inputs and retained lookup diagnostic.
+- protocol: the original actual-write certificates and prepared-publication prerequisite gates.
+- products: strict builds, exact source/product hashes and independent source reviews.
+- presentation: final1400, same-actor coercion control, precise corrections, original input hashes and runtime guards.
+- genuine: original/final caller outcomes, references, selected declarations, first-event history and final WB131.
+- regression: final SDK/renderer/compatibility counters, unchanged actors, source/runtime inventories and the initial native-library setup error.
+- allocations: complete grouped observations, comparisons and guards for all five actors.
+- consumers: shared-source builds, actual receipts, images, inputs and retained lookup diagnostic.
 
 Ledgers intentionally retain original repository-root artifact paths. They are provenance records for the observed executions; those local binaries are not included. Reusable caller and observer instructions are in [ContentControlLogical](../../../validation/ContentControlLogical/README.md), [ContentContext](../../../validation/ContentContext/README.md), [DecoratorContent](../../../validation/DecoratorContent/README.md) and [ContentControlLogical.Measurements](../../../benchmarks/ContentControlLogical.Measurements/README.md).
 

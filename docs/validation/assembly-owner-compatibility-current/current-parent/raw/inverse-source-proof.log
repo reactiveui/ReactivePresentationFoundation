@@ -1,6 +1,0 @@
-Exact inverse: src/RPF.PresentationCore/RPF.PresentationCore.csproj
-Exact inverse: src/RPF.PresentationFramework/RPF.PresentationFramework.csproj
-Exact inverse: src/RPF.PresentationFramework/TypeForwarders.cs
-Exact inverse: src/RPF.WindowsBase.Facade/RPF.WindowsBase.Facade.csproj
-Exact inverse: src/RPF.WindowsBase.Facade/TypeForwarders.cs
-Exact inverse: tests/RPF.Wpf.Compatibility.Tests/CompatibilityHostTests.cs

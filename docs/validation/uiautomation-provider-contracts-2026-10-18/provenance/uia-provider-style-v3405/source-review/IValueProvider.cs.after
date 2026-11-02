@@ -1,1 +1,0 @@
-#nullabledisable[ComVisible(true)][Guid("c7935180-6fb3-4201-b174-7df73adbf64a")][InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]publicinterfaceIValueProvidervoidSetValue([MarshalAs(UnmanagedType.LPWStr)]stringvalue);stringValueget;boolIsReadOnly[return:MarshalAs(UnmanagedType.Bool)]get;

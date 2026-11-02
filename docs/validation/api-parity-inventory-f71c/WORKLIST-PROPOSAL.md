@@ -1,9 +1,0 @@
-The root README/worklist should describe this as a reviewed **f71c0be1 snapshot**, not a live counter or functional completion percentage.
-
-Proposed concise status text:
-
-> The 2026-10-16 public metadata inventory at f71c0be1 finds 380 of 2,428 pinned WPF type identities, with 2,048 absent. Of 37,100 declaration rows, 5,227 match the SDK signature projection and 4,928 match the stricter scanner projection. These are declared API inventory counts, including accessors; custom attributes, nullability, inherited resolution and operational compatibility have separate verification gates. The inheritance queue has 1,557 verified edges and no node certified complete from presence alone. See the dated inventory receipt and dated worklist snapshot for exact inputs and outstanding base contracts.
-
-Add the new JSON as `docs/api-parity-worklist-2026-10-16-f71c.json` from the separately frozen `worklist-candidate.json`. Preserve the existing Events snapshot file and proofs. The new JSON is 2.2 MB and contains all pinned inputs and 2,428 ordered nodes; its SHA-256 is retained in `full-output-identities.sha256`. Human worklist changes should point to the dated queue and explicitly retain work already in flight on notification parameter names, animation, and ValueSerializer.
-
-After those assignments, the foundation queue should name DependencyObject.InvalidateProperty; Visual/parent contracts; UIElement/FrameworkElement layout slots and extension hooks; input argument and IInputElement inheritance; FrameworkTemplate/RelativeSource; ICollectionView/CollectionView/ItemCollection; UIElementCollection; and graphics base chains. Each needs a bounded behavior/caller section, documentation, guarded local tests and its own unsigned reviewed commit. The raw slot count is triage evidence, not thirty-four independently certified runtime defects. No Browser work is authorized by this inventory.

@@ -1,4 +1,0 @@
-9e6437862e2ccd993010d917df9a687dec515d72	24a49805e9f5f0bd03f2f229aecb8f4335cbbd1c	feat(binding): add collection-view master-detail parity [skip ci]
-24a49805e9f5f0bd03f2f229aecb8f4335cbbd1c	63f06619edad5abc203ed51082151bf80dc444f0	fix(analyzers): preserve Transform3D.Value [skip ci]
-63f06619edad5abc203ed51082151bf80dc444f0	63288f6f9d21ad80bbbf71a5e85560147fa1603c	feat(reach): add WPF SpotLocation parity
-63288f6f9d21ad80bbbf71a5e85560147fa1603c	0bde4b609b79429d0d6668e0bcbf01deabcbe5fc	feat(samples): add MultiBinding parity [skip ci]

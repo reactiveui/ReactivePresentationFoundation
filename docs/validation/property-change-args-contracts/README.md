@@ -76,7 +76,7 @@ application-activation assumptions. That rejected epoch receipt is preserved;
 it is not a candidate pass or an event-args regression. The corrected actor
 passes all 1,488 tests without product changes or weakened assertions.
 
-The [audit source snapshots](audit-sources) record the small C# public metadata,
+The audit source snapshots record the small C# public metadata,
 comparison and own-field helpers used by these local checks. Microsoft metadata
 reads are public only; private field inspection is restricted to RPF's own types.
 Microsoft bodies/reference assemblies are never executed. Strict caller commands

@@ -20,13 +20,13 @@ The reference scope is 22 Microsoft.WindowsDesktop.App.Ref 10.0.13 assemblies, w
 ## Retained compact receipts
 
 - [Published summary](../../api-parity-baseline-2026-10-16-1740.json): 453/2,428 present types, 6,057 SDK-key and 5,794 strict matches out of 37,100 reference rows. The [worklist](../../api-parity-worklist-2026-10-16-1740.json) contains 2,428 nodes and 1,557 edges, with zero types certified complete. WebBrowser and BrowserInteropHelper remain user-owned excluded work.
-- [Core manifest](core-inputs.json) and [expanded manifest](expanded-inputs.json): exact candidate/reference and evidence guards.
-- [Source provenance summary](source-provenance-summary.json): captured status, producer mappings and timestamps; the full 1,141 fingerprints remain in the raw capture.
-- [Original inputs before](original-inputs-before.json), [after](original-inputs-after.json) and [stability result](input-stability-result.json): unchanged input and frozen-copy evidence.
-- [Execution receipt](execution.json), [consumer commands](capture-commands.json) and [tool identities](tool-identities-after-execution.json): metadata execution scope and consumer identities.
-- [Raw artifact hashes](raw-artifact-hashes.json): guards for raw artifacts without duplicating binaries or large audit JSONL files.
-- [Root verification](root-verification.json): independent comparison results and hashes of root review artifacts, including the fresh audit.
-- [Retained metadata hashes](retained-metadata.sha256): integrity receipt for compact files here.
+- Core manifest and expanded manifest: exact candidate/reference and evidence guards.
+- Source provenance summary: captured status, producer mappings and timestamps; the full 1,141 fingerprints remain in the raw capture.
+- Original inputs before, after and stability result: unchanged input and frozen-copy evidence.
+- Execution receipt, consumer commands and tool identities: metadata execution scope and consumer identities.
+- Raw artifact hashes: guards for raw artifacts without duplicating binaries or large audit JSONL files.
+- Root verification: independent comparison results and hashes of root review artifacts, including the fresh audit.
+- Retained metadata hashes: integrity receipt for compact files here.
 
 The capture attached no producer build receipts. Separate ContentFocus product-build and System.Xaml attribute strict-build records are now available as compilation context; they are not retroactively treated as capture inputs or proof that every dirty source produced the frozen binaries.
 

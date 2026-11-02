@@ -1,5 +1,0 @@
-Unhandled exception. System.IO.InvalidDataException: Target must be a canonical pinned primary DLL.
-   at PinnedMetadataProfile.ResolveOwners(String[] args) in /workspace/scratch/abstract-contract-metadata-tool-v3340/PinnedMetadataProfile.cs:line 124
-   at PinnedMetadataProfile.Resolve(String[] args) in /workspace/scratch/abstract-contract-metadata-tool-v3340/PinnedMetadataProfile.cs:line 13
-   at FullMetadata.Run(String[] args) in /workspace/scratch/abstract-contract-metadata-tool-v3340/FullMetadata.cs:line 13
-   at Program.Main(String[] args) in /workspace/scratch/abstract-contract-metadata-tool-v3340/Program.cs:line 6

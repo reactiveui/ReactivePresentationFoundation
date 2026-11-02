@@ -1,4 +1,0 @@
-  Determining projects to restore...
-  Restored /tmp/rpf-dispatcher-operation-callback/src/RPF.WindowsBase.Facade/RPF.WindowsBase.Facade.csproj (in 413 ms).
-  Restored /tmp/rpf-dispatcher-operation-callback/src/RPF.PresentationCore/RPF.PresentationCore.csproj (in 412 ms).
-  3 of 5 projects are up-to-date for restore.

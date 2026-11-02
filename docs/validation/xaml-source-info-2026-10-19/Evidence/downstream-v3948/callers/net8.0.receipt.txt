@@ -1,7 +1,0 @@
-framework=net8.0
-build_exit=0
-run_exit=0
-output_actor_sha256=3f499e1f07fcf447c60b6b69e747dea7c8d918d6087c5920407030aa12031b21
-package_actor_sha256=3f499e1f07fcf447c60b6b69e747dea7c8d918d6087c5920407030aa12031b21
-byte_match=true
-resolved_package_reference=/workspace/scratch/xaml-source-info-downstream-v3948/work/package-callers/final-packages/rpf.presentationcore/0.1.0-preview.0.832/lib/net8.0/PresentationCore.dll

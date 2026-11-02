@@ -49,7 +49,7 @@ The forty-eight SDK cases use actual packaged SDK imports and verify automatic M
 
 ## Evidence map and verification
 
-[SHA256SUMS](SHA256SUMS) binds this record and every archived evidence file. Raw report XML, HTML and TUnit JSON are gzip-compressed byte-for-byte copies; source capsules remain readable. Large package archives, actor binaries, caches, binlogs and build outputs are retained at their original recorded paths rather than duplicated here.
+SHA256SUMS binds this record and every archived evidence file. Raw report XML, HTML and TUnit JSON are gzip-compressed byte-for-byte copies; source capsules remain readable. Large package archives, actor binaries, caches, binlogs and build outputs are retained at their original recorded paths rather than duplicated here.
 
 - `evidence/harness-frozen/`: unchanged V388/V389 source and preparation READMEs plus V383 patches, captured before this status record was added. Those preparation READMEs remain historical preparation instructions, not current result summaries.
 - `evidence/source-final/`: exact final guarded tool, SDK, package, registration and harness inputs; `frozen-source-capture.sha256` binds both readable source capsules.

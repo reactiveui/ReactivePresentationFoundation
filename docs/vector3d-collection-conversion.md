@@ -14,7 +14,7 @@ The collection's existing split parser accepts repeated, leading and trailing co
 
 ## Validation recorded on 2026-10-17
 
-The [retained evidence](validation/vector3d-collection-conversion-2026-10-17/INDEX.md) records strict builds across all four target frameworks with zero warnings and errors, matching complete public declared metadata (constructor plus four overrides), and three passing actual TUnit tests against frozen product assemblies. Whole-converter coverage is 10/10 executable lines and 12/12 branches (100% each), exceeding the 98% gate. Assembly-wide coverage totals are not the converter coverage denominator.
+The retained evidence records strict builds across all four target frameworks with zero warnings and errors, matching complete public declared metadata (constructor plus four overrides), and three passing actual TUnit tests against frozen product assemblies. Whole-converter coverage is 10/10 executable lines and 12/12 branches (100% each), exceeding the 98% gate. Assembly-wide coverage totals are not the converter coverage denominator.
 
 The identical genuine-reference-compiled caller succeeded against the product actor in Availability and Run. Genuine WPF Availability and Run both failed during native initialization: `DirectWriteForwarder` could not load `api-ms-win-crt-heap-l1-1-0.dll`. Genuine availability was therefore not established; there is no executable genuine semantic oracle or native behavioral parity claim.
 

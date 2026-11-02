@@ -1,1 +1,0 @@
-dotnet /dev/shm/rpf-uielementcollection-add-stage/tools/runtime/Evidence.dll fixture-audit /dev/shm/rpf-uielementcollection-add-stage/evidence/baseline/UIElementCollectionReferenceFixture.dll

@@ -1,7 +1,0 @@
-d02b6f5bfb572b30bf9a774b898b2f1d778e5b29da1c232a11c591a3feda5eeb  /dev/shm/rpf-content-control-admission/fixtures/Genuine/bin/Release/net10.0-windows/ContentDispatch.Genuine.dll
-907460384eb28b941e7150813ca5e4a80039b57344ae5932ad6bc40a360300fa  /dev/shm/rpf-content-control-admission/fixtures/SourceSdk/bin/Release/net10.0/ContentDispatch.SourceSdk.dll
-f01b4bfd083fffa969587ff27361254b06a2a2fee18a0cb09ce078f71e37cb05  /dev/shm/rpf-content-control-admission/fixtures/Shared/CanonicalCalls.cs
-799caf88691f9ad3abde8e63107fa1c18f9f4ef2790e5646d2566a9022059740  /dev/shm/rpf-content-control-implementation/repo/validation/ContentLayoutDispatch/SourceSdk/bin/Release/net10.0/ContentDispatch.SourceSdk.dll
-f5e6cc966a5c0f036e121e3da5c34a308db57a7fe1fa32b0e97ffc382b898ab4  /dev/shm/rpf-layout-core-plan/canonical-layout-all-owners.jsonl
-bc08e2cdc2396a5ba481c77184c529c201e6d234de4d7b5773241a61cf1a02a8  /workspace/toolchains/nuget/microsoft.windowsdesktop.app.ref/10.0.13/ref/net10.0/PresentationFramework.dll
-7ede0d79a113e963c9e611b2b9a1167dc4681eace7ac05e55831cab0e2625246  /workspace/toolchains/nuget/microsoft.windowsdesktop.app.ref/10.0.13/ref/net10.0/PresentationFramework.xml

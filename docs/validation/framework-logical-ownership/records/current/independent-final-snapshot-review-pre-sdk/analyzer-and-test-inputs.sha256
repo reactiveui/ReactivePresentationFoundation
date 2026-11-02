@@ -1,6 +1,0 @@
-4d59b1d5f6bd4a5a2aaf0b6e209136bab464a4e8504366cb53d1d1b9daadbcf5  /workspace/ReactivePresentationFoundation/artifacts/logical-snapshot-analyzer-source-stage/stage.sha256
-7ff6f4c21459325b359dcc25c109d02165a8ff02d1aa8d4bf1e2ca4c12e3b75f  /workspace/ReactivePresentationFoundation/artifacts/logical-snapshot-analyzer-source-stage/source.diff
-2c14f1593248b3f338a66fb203ba7dae59b2238b61e9d83305e64961b1a06c01  /workspace/ReactivePresentationFoundation/artifacts/logical-snapshot-analyzer-source-stage/proposed/FrameworkElement.LogicalTree.cs
-fbb20adc4ffbd16be782932f05d684017ed62939d596eeb2730d9c43a17abedf  /dev/shm/rpf-logical-context-snapshot-tests-draft/files.sha256
-bc4035c5f1eefc2cea4b2062f68ff6da42c6179d2cf62d3f21702a8c31f22939  /dev/shm/rpf-logical-context-snapshot-tests-draft/proposed/tests/RPF.Presentation.Tests/FrameworkContextSnapshotTests.cs
-4fe353d4f2af83d8897f6ee7596a01e60a7892c7768671208138274e60a998c7  /dev/shm/rpf-logical-context-snapshot-independent-review/review-analyzer-4d59b1d5-and-tests-bc4035.md

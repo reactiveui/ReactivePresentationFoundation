@@ -24,4 +24,4 @@ Local allocation observations on Linux .NET 10.0.12 use 128 warmups and 512 samp
 
 See [validation records](validation/array-extension/README.md) and [portable caller/probe sources](../validation/ArrayMarkupExtension). Existing compiler built-ins and Browser/native code are outside this change.
 
-The [published-header source binding](validation/array-extension/records/published47-binding/README.md) and [independent combined validation](validation/combined-header-array/README.md) retain the final source continuity, original callers and complete XML checks.
+The published-header source binding and [independent combined validation](validation/combined-header-array/README.md) retain the final source continuity, original callers and complete XML checks.

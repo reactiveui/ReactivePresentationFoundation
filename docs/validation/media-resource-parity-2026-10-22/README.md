@@ -4,7 +4,7 @@ This delivery adds eleven public WPF types: TransformConverter, TransformValueSe
 
 ## Declaration comparison
 
-The selected fourteen types have matching declared symbol contracts under the saved [C# probe](SurfaceAudit.cs). The comparison includes accessible methods, fields, properties, events, explicit-interface declarations, parameter names, params/default projections, readonly method projections, and nested enumerator methods. Every missing/extra array is empty. The class audit covers thirteen classes with zero class/interface differences, missing or extra accessible methods, or method-contract mismatches.
+The selected fourteen types have matching declared symbol contracts under the saved C# probe. The comparison includes accessible methods, fields, properties, events, explicit-interface declarations, parameter names, params/default projections, readonly method projections, and nested enumerator methods. Every missing/extra array is empty. The class audit covers thirteen classes with zero class/interface differences, missing or extra accessible methods, or method-contract mismatches.
 
 The target is Microsoft.WindowsDesktop.App.Ref 10.0.13 with .NET 10 framework references. Candidate/reference path lists and SHA-256 hashes identify the inspected artifacts. Run the probe with the framework reference directory, candidate-path list and reference-path list. The audit reads metadata without executing either implementation. Custom attributes beyond the listed projections, recursive nullable annotations, physical assembly identity and complete behavior are excluded. Converter discovery attributes have focused behavioral coverage.
 

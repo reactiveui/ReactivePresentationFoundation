@@ -1,7 +1,0 @@
-Owner	Original source excerpt	Product destination
-RPF.WindowsBase	PresentationTraceSources.cs	Diagnostics/PresentationTraceLevel.cs
-RPF.WindowsBase	PackageDigitalSignatureManager.cs	Packaging/CertificateEmbeddingOption.cs
-RPF.WindowsBase	PackageDigitalSignature.cs	Packaging/VerifyResult.cs
-RPF.WindowsBase	AuthenticationType.cs	RightsManagement/AuthenticationType.cs
-RPF.WindowsBase	UserActivationMode.cs	RightsManagement/UserActivationMode.cs
-RPF.WindowsBase	Right.cs	RightsManagement/ContentRight.cs

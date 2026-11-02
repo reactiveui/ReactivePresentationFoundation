@@ -1,9 +1,0 @@
-{
-  "scenario": "GeometryGroup.IsEmpty with one zero-radius ellipse",
-  "iterations": 256,
-  "result": false,
-  "allocatedBytes": 0,
-  "elapsedNanoseconds": 175900,
-  "runtime": "10.0.13",
-  "coreIdentity": "PresentationCore, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35"
-}

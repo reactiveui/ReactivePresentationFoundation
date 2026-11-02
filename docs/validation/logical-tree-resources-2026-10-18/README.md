@@ -8,10 +8,10 @@ The initial receipt verifies logical traversal, the `Run` string child, named lo
 
 | Host | Rendering path | Initial | Full scenario | Evidence |
 | --- | --- | --- | --- | --- |
-| Windows | Microsoft WPF | PASS | PASS | [initial](windows-wpf-initial.png), [full](windows-wpf-full.png) |
-| Windows | Portable RPF | PASS | PASS | [initial](windows-rpf-initial.png), [full](windows-rpf-full.png) |
-| WSL2 Linux | Portable RPF, X11 forced | PASS | PASS | [initial](linux-x11-initial.png), [full](linux-x11-full.png) |
-| WSL2 Linux | Portable RPF, native Wayland forced | PASS | PASS | [initial](linux-wayland-initial.png), [full](linux-wayland-full.png) |
+| Windows | Microsoft WPF | PASS | PASS | initial, full |
+| Windows | Portable RPF | PASS | PASS | initial, full |
+| WSL2 Linux | Portable RPF, X11 forced | PASS | PASS | initial, full |
+| WSL2 Linux | Portable RPF, native Wayland forced | PASS | PASS | initial, full |
 
 Every full receipt reports `stage=3`, `named=True`, and `inactive-clear=True`, with the expected purple resource identity and foreground after reparenting.
 
@@ -43,4 +43,4 @@ The Linux build used one MSBuild node and isolated `obj`, `bin`, and generator c
 
 The receipts prove behavioral parity for the tested logical-tree and resource operations; they do not assert pixel-identical rasterization. WSLg X11 and native Wayland selection are covered, but other Linux compositors are not represented here. COM/OLE activation, HWND hosting, registry integration, and Windows shell integration require Windows and are intentionally documented as Windows-only rather than emulated by this portable sample.
 
-Use [SHA256SUMS](SHA256SUMS) to verify the captured images. The analyzer-enabled build results, environment details, and matching native-host hashes are recorded in [BUILD-RECEIPTS.md](BUILD-RECEIPTS.md).
+Use SHA256SUMS to verify the captured images. The analyzer-enabled build results, environment details, and matching native-host hashes are recorded in BUILD-RECEIPTS.md.

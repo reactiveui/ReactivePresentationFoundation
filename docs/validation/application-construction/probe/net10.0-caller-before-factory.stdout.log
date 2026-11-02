@@ -1,1 +1,0 @@
-{"scenario":"caller-before-factory","requirements":{"factoryAdmissionRechecked":true,"callerAppNotClaimed":true,"callerCurrentPreserved":true,"callerDispatcherStillLive":true}}

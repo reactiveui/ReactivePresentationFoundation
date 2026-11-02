@@ -1,1 +1,0 @@
-dotnet build tools/StyleSetterMemberReferenceAudit/StyleSetterMemberReferenceAudit.csproj -c Release -o /dev/shm/style-setters-current-audit/bin -m:1 -p:UseSharedCompilation=false --disable-build-servers --nologo 

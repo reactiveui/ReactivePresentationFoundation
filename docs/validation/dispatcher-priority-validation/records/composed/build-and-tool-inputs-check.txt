@@ -1,7 +1,0 @@
-validation/FreezableNullableCalls/EvidenceTools/SourceGuard/SourceGuard.csproj: OK
-validation/FreezableNullableCalls/EvidenceTools/SourceGuard/Program.cs: OK
-Directory.Build.props: OK
-Directory.Build.targets: OK
-Directory.Packages.props: OK
-global.json: OK
-build/WpfAssemblyIdentity.props: OK

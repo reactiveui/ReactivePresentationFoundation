@@ -1,6 +1,6 @@
 # KeyboardEventHandler validation — 20 October 2026
 
-Status: **bounded accepted** for the passive `System.Windows.Input.KeyboardEventHandler` delegate on original technical commit `501d88f679cf7f7083fbc7560fa3ef2695030f90`, with its analyzer-only focused-test repair recorded at `c297627f93a07296be8112a14cd88c63779b8a9a`. The repair's exact parent is documentation base `58495d1cc1e4a456d663a45085804d05500fbe46`. The [consumer guide](../../keyboard-event-handler.md) describes the usable contract and behavior boundary. The companion [`manifest.json`](manifest.json) is the machine-readable acceptance ledger.
+Status: **bounded accepted** for the passive `System.Windows.Input.KeyboardEventHandler` delegate on original technical commit `501d88f679cf7f7083fbc7560fa3ef2695030f90`, with its analyzer-only focused-test repair recorded at `c297627f93a07296be8112a14cd88c63779b8a9a`. The repair's exact parent is documentation base `58495d1cc1e4a456d663a45085804d05500fbe46`. The [consumer guide](../../keyboard-event-handler.md) describes the usable contract and behavior boundary. The companion `manifest.json` is the machine-readable acceptance ledger.
 
 ## Original technical acceptance
 

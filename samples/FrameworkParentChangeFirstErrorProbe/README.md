@@ -2,7 +2,7 @@
 
 This C# application runs one genuine Window and owner-dispatcher shutdown scenario in a fresh process. A committed detach raises DataContextChanged; its handler shuts down the owner and throws the original exception. Mandatory reconciliation then unloads the detached branch, whose handler throws a distinct error. The independent leaf must still receive Unloaded, both states must be cleared before callbacks, and the first context exception must retain its identity. The host is a retained deterministic presentation boundary; this is a functional test, with no native desktop or WPF parity claim.
 
-Strict builds and fresh-process executions passed on Linux .NET 8–11. The [receipt](../../docs/validation/framework-parent-change-lifetime/first-error/receipt.json) records the thirteen actual requirements and output identities. These four scenarios are separate from the 884-case Presentation suite.
+Strict builds and fresh-process executions passed on Linux .NET 8–11. The receipt records the thirteen actual requirements and output identities. These four scenarios are separate from the 884-case Presentation suite.
 
 From the repository root, run the default .NET 10 probe against the chosen source checkout:
 

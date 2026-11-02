@@ -1,5 +1,0 @@
-Bus ID: ab8dbb7cbd55892c47a85d726ad216a1
-Connection name: :1.0
-Daemon has owner: True
-:1.0
-org.freedesktop.DBus

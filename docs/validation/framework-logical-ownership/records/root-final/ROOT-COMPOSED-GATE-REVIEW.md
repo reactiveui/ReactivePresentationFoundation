@@ -1,7 +1,0 @@
-# Root review of the remaining composed gates
-
-The root reviewer read the actual final TRX counters: WindowsBase 122/122, compatibility 10/10, SDK 289/289, and Skia 159/159. Each completed with zero failed, unexecuted, or pending tests. The original first SDK run remains 288 passed / one failed in its separate TRX. Its temporary project inherited repository build settings; the retry changed only the external temporary directory and disabled shared compilation for implicitly built fixtures. The test/product sources and assertions were unchanged. The original failing and corrected command/result records remain separate.
-
-The Skia run used the declared, existing Linux x64 SkiaSharp 4.153.1 and HarfBuzzSharp 14.2.1.301 native inputs. This is Linux CPU rendering evidence; it is not Windows/macOS or native WPF execution.
-
-After these gates, the root independently checked all four complete test-runtime SHA-256 inventories against their frozen before-run inventories, and checked the 1,290-entry final composed source inventory again. Every check passed; the corresponding `*-current-gate-runtime-check.log` files and `source-after-shared-gates.log` are retained here. This is an independent evidence/closure review, not an additional execution of those four suites. The root's separate 1,306-test presentation execution and unchanged genuine-reference/lifetime executions are documented in this folder's original README.

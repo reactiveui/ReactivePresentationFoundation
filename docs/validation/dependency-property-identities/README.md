@@ -6,9 +6,9 @@ or WPF parity. The clean-room specification is the Microsoft WindowsBase
 10.0.13 public metadata and XML documentation; no implementation bodies were
 read. Native WPF was not executed.
 
-The [current combined integration](root/README.md) includes canonical callback
+The current combined integration includes canonical callback
 annotations, actual RPF SDK admission and 1,823 passing local tests. Its
-[independent evidence](root-independent/README.md) records final private assembly
+independent evidence records final private assembly
 owners, unchanged callers, allocations and exact public metadata. The isolated
 worker results below remain historical and use different products.
 

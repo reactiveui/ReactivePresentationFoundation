@@ -1,2 +1,0 @@
-# Preserve snapshots and raw process evidence, including original CRLF/whitespace.
-* -text whitespace=-blank-at-eol,-blank-at-eof

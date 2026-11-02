@@ -1,2 +1,0 @@
-PresentationCore.dll
-PresentationFramework.dll

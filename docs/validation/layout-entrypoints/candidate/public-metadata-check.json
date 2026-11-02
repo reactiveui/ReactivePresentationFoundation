@@ -1,9 +1,0 @@
-{
-  "scope": "All selected public layout entrypoint metadata positions; protected Core differences remain reported separately",
-  "uiExact": true,
-  "frameworkDeclaredExact": true,
-  "referenceUiCount": 2,
-  "candidateUiCount": 2,
-  "referenceFrameworkCount": 0,
-  "candidateFrameworkCount": 0
-}

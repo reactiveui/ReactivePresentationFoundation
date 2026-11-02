@@ -1,5 +1,0 @@
-  Determining projects to restore...
-  Restored /workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/tools/RPF.BuildTools/RPF.BuildTools.csproj (in 302 ms).
-  Restored /workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/src/RPF.Xaml.Compiler/RPF.Xaml.Compiler.csproj (in 303 ms).
-  Restored /workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/tests/RPF.Sdk.Tests/RPF.Sdk.Tests.csproj (in 335 ms).
-  5 of 8 projects are up-to-date for restore.

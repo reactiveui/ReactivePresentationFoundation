@@ -1,4 +1,0 @@
-artifacts/wpf-extensibility-gates/actor-001-sdk/RPF.Sdk.Tests.deps.json: OK
-artifacts/wpf-extensibility-gates/actor-001-sdk/RPF.Sdk.Tests.dll: OK
-artifacts/wpf-extensibility-gates/actor-001-sdk/RPF.Sdk.Tests.pdb: OK
-artifacts/wpf-extensibility-gates/actor-001-sdk/RPF.Sdk.Tests.runtimeconfig.json: OK

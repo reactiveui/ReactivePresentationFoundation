@@ -13,10 +13,10 @@ BitmapCacheBrushTests 5, BitmapCacheTests 6, BitmapCacheBrushLayoutTests 19,
 VisualBrushLayoutTests 10, VisualBrushNativeRootTests 6 and RenderTextOptionsXamlTests 1.
 Receipts accompany this file.
 
-The [C# auditor](SurfaceAudit.cs) and [project](Audit.csproj) compare only CacheMode's
+The C# auditor and project compare only CacheMode's
 field/property/accessors on UIElement and the full scoped declarations of the two
 selected brush types against Microsoft.WindowsDesktop.App.Ref 10.0.13.
-[No missing/extra symbols](surface.json) are found. The utility also supports a
+No missing/extra symbols are found. The utility also supports a
 GetDrawing projection used by the next section. Most custom attributes, recursive
 annotations, physical identity and runtime equivalence are excluded. This does not
 certify UIElement's entire API or a persistent ordinary-element raster cache.

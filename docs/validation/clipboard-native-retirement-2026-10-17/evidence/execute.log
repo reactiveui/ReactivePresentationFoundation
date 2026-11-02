@@ -1,2 +1,0 @@
-GUARDS PASS: exact native-build only; all 307 accepted runtime files retain original accepted bytes and paths; all 85 target files have accepted runner copies.
-COMPLETE: retired only 85 duplicate native-build files / 618239372 logical bytes; full survivor inventory verified.

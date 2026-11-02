@@ -1,2 +1,0 @@
-validation/DispatcherBaseResult/Observer/Program.cs: OK
-/tmp/rpf-api-workers/dispatcher-base-result/artifacts/dispatcher-base-result/baseline-b/observer-runtime/Observer.dll: OK

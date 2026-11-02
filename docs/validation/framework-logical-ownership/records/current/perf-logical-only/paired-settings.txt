@@ -1,1 +1,0 @@
-heapHardLimit=0x10000000 gcServer=0 tieredCompilation=0 cpuAffinity=2 count=100000 blocks=5 warmup=5000 scope=single-process-two-ALC-paired-ABBA

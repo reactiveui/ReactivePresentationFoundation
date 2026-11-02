@@ -1,1 +1,0 @@
-pid 517219's current affinity list: 2

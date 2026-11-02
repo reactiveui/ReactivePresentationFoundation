@@ -31,9 +31,9 @@ satellites: 26 actual culture DLLs. Every one of the 1,124 PDB source entries is
 checked against a retained snapshot. Source identity is established by PDB
 documents and SHA-256, not by a direct Git checkout or assembly Git stamp.
 
-The [source-only archive](evidence.tar.gz), [outer digest](evidence.tar.gz.sha256)
-and [seal verification log](seal-verification.log) are published by the root after
-review. Root independent fresh extraction passed; the [independent verification log](independent-verification.log) checks the outer digest, every archived member, all 1,124 product and eight tool source documents, and live artifact pins. The archive's README retains its preacceptance staging state. The archive
+The source-only archive, outer digest
+and seal verification log are published by the root after
+review. Root independent fresh extraction passed; the independent verification log checks the outer digest, every archived member, all 1,124 product and eight tool source documents, and live artifact pins. The archive's README retains its preacceptance staging state. The archive
 contains source, fixtures, metadata, input hashes, logs and scope evidence, with
 all-member SHA256SUMS and separate product/tool source document hash ledgers.
 The actual v1199 bounded-process and pdb-review projects, all eight physical tool

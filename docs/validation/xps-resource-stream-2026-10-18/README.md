@@ -22,7 +22,7 @@ Construction retains both references unchanged, including null. `Initialize()` c
 | Runtime metadata | Raw exact across all declared public/protected metadata |
 | Private storage | Focused reflection verifies only mutable private `_stream : Stream` and `_uri : Uri` fields |
 
-The final product source is SHA-256 `416a5b40…`; the final test source is `ce42259b…`; the focused project is `3567963d…`. The coverage collector left the `ReachFramework` DLL/PDB pair byte-identical. Full identities and receipts are in [`ROOT-RESULTS.md`](ROOT-RESULTS.md).
+The final product source is SHA-256 `416a5b40…`; the final test source is `ce42259b…`; the focused project is `3567963d…`. The coverage collector left the `ReachFramework` DLL/PDB pair byte-identical. Full identities and receipts are in `ROOT-RESULTS.md`.
 
 ## Root corrections
 
@@ -40,7 +40,7 @@ The source authority is dotnet/wpf commit `4726a1a94599e1c2aa090f5326e2ca930f016
 
 The genuine 10.0.13 reference `ReachFramework.dll` is `e0778034…`, and the genuine runtime owner is `cf1d5720…`. The final candidate was freshly extracted with those SHA-pinned owner closures. Both raw comparisons passed with 135 rejected leaf mutations and 73 rejected cardinality mutations, showing that the comparator controls were active.
 
-Source and reference evidence is retained under [`validation/ReachXpsResourceStreamParityV3757/Guidance`](../../../validation/ReachXpsResourceStreamParityV3757/Guidance/README.md). The original v3763 source review, v3776 final static admission, and v3782 correction review are retained under [`Evidence/reviews`](Evidence/reviews/). Root build, test, coverage, metadata, actor, and guard evidence is under [`Evidence/root-v3781`](Evidence/root-v3781/).
+Source and reference evidence is retained under [`validation/ReachXpsResourceStreamParityV3757/Guidance`](../../../validation/ReachXpsResourceStreamParityV3757/Guidance/README.md). The original v3763 source review, v3776 final static admission, and v3782 correction review are retained under `Evidence/reviews`. Root build, test, coverage, metadata, actor, and guard evidence is under `Evidence/root-v3781`.
 
 ## Scope limits
 

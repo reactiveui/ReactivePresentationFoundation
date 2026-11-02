@@ -1,1 +1,0 @@
-PASS: all 74 current scoped source hashes match the root v231 source manifest.

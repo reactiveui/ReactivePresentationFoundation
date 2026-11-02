@@ -1,7 +1,0 @@
-<Project Sdk="Microsoft.NET.Sdk">
-  <PropertyGroup>
-    <MutatedRelativePath>TreeScope.cs</MutatedRelativePath>
-    <MutatedSource>$(MSBuildProjectDirectory)/TreeScope.cs</MutatedSource>
-  </PropertyGroup>
-  <Import Project="../Mutant.props" />
-</Project>

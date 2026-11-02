@@ -6,7 +6,7 @@ Linux net10.0 builds pass with zero warnings/errors. Forty-eight selected tests 
 
 Tests use the production Window and framework lifecycle with fake native hosts on isolated dispatcher threads. They validate ownership and layout decisions without opening a display window; they do not certify an external compositor or arbitrary HWND hosting. The final test-only build follows compilation of product changes through the complete project graph.
 
-The [scoped VisualBrush declaration audit](surface.json) retains zero missing/extra symbols against Microsoft.WindowsDesktop.App.Ref 10.0.13 using the [existing C# auditor](../symbol-text-pointers-2026-10-22/SurfaceAudit.cs). Most attributes, recursive annotations, physical owner identity and runtime equivalence are outside this comparison.
+The scoped VisualBrush declaration audit retains zero missing/extra symbols against Microsoft.WindowsDesktop.App.Ref 10.0.13 using the existing C# auditor. Most attributes, recursive annotations, physical owner identity and runtime equivalence are outside this comparison.
 
 ```sh
 dotnet build tests/RPF.Presentation.Tests -f net10.0 --no-restore

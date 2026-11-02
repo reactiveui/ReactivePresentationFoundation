@@ -54,7 +54,7 @@ Local Linux validation on 23 October 2026 passed 63 selected cases (49 managed,
 and top-level reference annotation audits found no missing or extra entries for
 the two stream types; the nullable caller compiled against both RPF and WPF
 reference assemblies. These scoped results and their limits are recorded in
-[validation receipts](validation/stream-geometry-2026-10-23/tests.json).
+validation receipts.
 
 Scalar converter eligibility follows the stream's filled/stroked and identity
 transform checks. Smooth joins do not prevent stream conversion; path markup
@@ -67,6 +67,6 @@ a context with an instance makes ineligible values throw `NotSupportedException`
 The scalar conversion follow-up passed 22 selected Linux cases and a strict build
 with zero warnings or errors. It covers smooth line/arc/coalesced cubic streams,
 contextual rejection for gaps, hollows, transformed streams and PathGeometry,
-and context-free conversion. See the [conversion receipts](validation/stream-serialization-2026-10-23/tests.json).
+and context-free conversion. See the conversion receipts.
 See [transform identity compatibility](transform-identity-compatibility.md) for
 the subsequent animated-transform and cancelling-group identity work and its limits.

@@ -1,7 +1,0 @@
-/tmp/rpf-markup-return-type-post-nonvirtual/SourceSdk/MarkupReturnType.SourceSdk.csproj: OK
-/tmp/rpf-markup-return-type-current/validation/MarkupReturnType/Shared/Calls.cs: OK
-/tmp/rpf-markup-return-type-current/validation/MarkupReturnType/Shared/InvalidUsage.cs: OK
-/tmp/rpf-markup-return-type-current/validation/MarkupReturnType/Shared/LegacyWarnings.cs: OK
-/workspace/ReactivePresentationFoundation/src/RPF.Sdk/Sdk/Sdk.props: OK
-/workspace/ReactivePresentationFoundation/src/RPF.Sdk/Sdk/Sdk.targets: OK
-/workspace/ReactivePresentationFoundation/src/RPF.Xaml.Compiler/bin/Release/net10.0/RPF.Xaml.Compiler.dll: OK

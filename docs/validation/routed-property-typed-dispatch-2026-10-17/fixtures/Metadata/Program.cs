@@ -1,1 +1,0 @@
-FullMetadata.Run(args);

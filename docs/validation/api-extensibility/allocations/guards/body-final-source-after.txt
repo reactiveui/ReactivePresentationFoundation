@@ -1,4 +1,0 @@
-/workspace/ReactivePresentationFoundation/artifacts/parity-recovery/resource-dictionary-unseal-b85d/body-observer/Source.cs: OK
-/workspace/ReactivePresentationFoundation/artifacts/parity-recovery/resource-dictionary-unseal-b85d/body-observer/ExtensibilityBodies.Measurements.csproj: OK
-/workspace/ReactivePresentationFoundation/artifacts/parity-recovery/resource-dictionary-unseal-b85d/font-binding-genuine/FontBinding.cs: OK
-/workspace/ReactivePresentationFoundation/artifacts/parity-recovery/resource-dictionary-unseal-b85d/font-binding-genuine/CanonicalFontBinding.csproj: OK

@@ -1,3 +1,0 @@
-using System.Runtime.Loader;
-AssemblyLoadContext.Default.Resolving+=(context,name)=> {var path=Path.Combine(args[0],name.Name+".dll");return File.Exists(path)?context.LoadFromAssemblyPath(path):null;};
-return Runner.Run(args.Skip(1).ToArray());

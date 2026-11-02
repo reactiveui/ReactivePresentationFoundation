@@ -1,2 +1,0 @@
-benchmarks/NameScopes/Operations/Program.cs: OK
-benchmarks/NameScopes/Operations/bin/Release/net10.0/NameScopes.Operations.dll: OK

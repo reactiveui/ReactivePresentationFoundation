@@ -1,2 +1,0 @@
-src/RPF.WindowsBase/DependencyProperty.cs: OK
-src/RPF.WindowsBase/DependencyPropertyKey.cs: OK

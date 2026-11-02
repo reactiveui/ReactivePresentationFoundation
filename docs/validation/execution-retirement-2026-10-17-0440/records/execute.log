@@ -1,3 +1,0 @@
-GUARDS PASS: exact v11 pinned only; 1021 files; 1463208790 logical bytes; v12/v9/actors/Frozen and old v11 siblings unchanged.
-COMPLETE: retired only exact v11 pinned, 1021 files (1463208790 logical bytes); full frozen survivor inventory verified.
-AFTER_SHA256=79520655e70d57cf4885b9c62e38c7691b0ca9bbc8679f3e76bf34dc6be3ea1f

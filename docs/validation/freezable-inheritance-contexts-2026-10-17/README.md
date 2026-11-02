@@ -2,7 +2,7 @@
 
 **Accepted source cohort: v1241, including the change-traversal empty-list storage reset and corrected ownership-lifetime cases.** This capsule supersedes the v1226 seal, whose expanded raw payload and original archive digest remain under `history/v1226/`.
 
-[evidence.tar.gz](evidence.tar.gz) retains scoped sources and original receipts. [evidence.sha256](evidence.sha256) verifies the archive; its inner `SHA256SUMS` verifies every payload file. Original absolute producer paths remain unchanged. No binaries, bin/obj output or links are included. This is an audit artifact, not a self-contained runtime distribution.
+evidence.tar.gz retains scoped sources and original receipts. evidence.sha256 verifies the archive; its inner `SHA256SUMS` verifies every payload file. Original absolute producer paths remain unchanged. No binaries, bin/obj output or links are included. This is an audit artifact, not a self-contained runtime distribution.
 
 `accepted/focused-launcher/receipt.json` records .NET 10.0.13 execution, exit 0, no timeout and no launcher error. Raw stdout/stderr, TUnit JSON/HTML and Cobertura XML retain **98/98 passing selected tests**. The exact TUnit groups are FreezableTests (50), ContextTests (18), BoundaryContracts (3), Contracts (10), CloneSourceMutationContracts (3), CollectionContextPropagationContracts (2) and FocusedContracts (12). This is 21 inheritance-context, 50 WindowsBase Freezable, 15 collection and 12 clone source-reservation tests; `proof/test-groups.json` records each group summary.
 

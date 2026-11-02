@@ -1,5 +1,0 @@
-artifacts/dependency-object-calls-independent/sdk-runtime/DependencyObjectCalls.DerivedGenuine.dll: OK
-artifacts/dependency-object-calls-independent/sdk-runtime/DependencyObjectCalls.DerivedSourceSdk.dll: OK
-artifacts/dependency-object-calls-independent/sdk-runtime/DependencyObjectCalls.Genuine.dll: OK
-artifacts/dependency-object-calls-independent/sdk-runtime/DependencyObjectCalls.Runner.dll: OK
-artifacts/dependency-object-calls-independent/sdk-runtime/DependencyObjectCalls.SourceSdk.dll: OK

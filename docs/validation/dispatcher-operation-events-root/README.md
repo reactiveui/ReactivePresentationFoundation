@@ -16,9 +16,9 @@ are guarded together.
 The [independent current gate](../dispatcher-operation-events-root-independent/README.md)
 replays original genuine and fresh SDK callers, canonical metadata, stable task
 and Result controls, layout/allocation and live-thread lifetime probes. The
-[isolated report](../dispatcher-operation-events/REPORT.md) preserves its
+isolated report preserves its
 initial Result-only baseline and later Freezable composition separately. Its
-[final peer review](../dispatcher-operation-events-independent/FINAL.md)
+final peer review
 accepts that scoped implementation, without claiming native edge policies.
 
 Terminal delivery follows task settlement and uses an immutable snapshot

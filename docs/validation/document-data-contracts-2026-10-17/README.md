@@ -1,6 +1,6 @@
 # Document and data leaf contracts — accepted 2026-10-17
 
-This record accepts six standalone public API contracts against genuine Microsoft.WindowsDesktop.App.Ref 10.0.13 metadata and the retained candidate actor closure. The [evidence archive](evidence.tar.gz) and [SHA-256 manifest](SHA256SUMS) retain receipts, source and proof history, and fixtures. The archive contains `results/` (all recovery receipts, including failed attempts), `sources/` (the retained source snapshot), and `fixture/` (the four validation harnesses, aggregate fixture, filter tests, metadata comparator, and coverage/PDB tooling sources). Receipt paths below are relative to `results/`; original absolute paths in receipts describe the execution environment.
+This record accepts six standalone public API contracts against genuine Microsoft.WindowsDesktop.App.Ref 10.0.13 metadata and the retained candidate actor closure. The evidence archive and SHA-256 manifest retain receipts, source and proof history, and fixtures. The archive contains `results/` (all recovery receipts, including failed attempts), `sources/` (the retained source snapshot), and `fixture/` (the four validation harnesses, aggregate fixture, filter tests, metadata comparator, and coverage/PDB tooling sources). Receipt paths below are relative to `results/`; original absolute paths in receipts describe the execution environment.
 
 | Contract | Raw metadata equality | Rejected leaf mutation controls |
 | --- | --- | ---: |

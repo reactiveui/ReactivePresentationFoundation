@@ -17,14 +17,14 @@ nonreadonly CharacterBufferReference type; no readonly modifier is added to that
 public struct.
 Raw logs/counts and successful build receipts accompany this file.
 
-The [declaration comparison](declared-surface.json) has zero missing/extra rows
+The declaration comparison has zero missing/extra rows
 for TextCharacters and the two prerequisite text-run contracts. The same ordinary
 caller compiles against both RPF and WPF 10.0.13 references. The adjacent auditor
 compares declared accessible symbols, hierarchy/flags, parameter names/defaults
 and explicit interfaces. Most attributes and recursive annotations remain outside
 that check; frozen inventory counts and type certifications are unchanged.
 
-The [binary runtime receipt](unchanged-binary-caller.json) constructs TextCharacters
+The binary runtime receipt constructs TextCharacters
 through a library compiled against the genuine WPF references, then runs that
 DLL unchanged against RPF on Linux. It verifies data/property callbacks and the
 matching PresentationCore version/public-key identity. The emitted DLL hash is

@@ -14,10 +14,10 @@ and closed ordering, negative radii, resource identity, frozen isolated snapshot
 real point/double clocks, stopping/restoring base values, incompatible-clock atomic
 recording and actual line/ellipse/animated Skia pixels.
 
-The adjacent [callable projection](../draw-drawing-2026-10-22/callable-projection.json)
+The adjacent callable projection
 verifies parameter names/types/order and defaults for these four overloads and
 DrawDrawing, while deliberately normalizing abstract flags. Its
-[raw declaration report](../draw-drawing-2026-10-22/context-surface-debt.json) keeps
+raw declaration report keeps
 the abstract-slot, class hierarchy, constructor/disposal and other differences
 explicit. This is not full DrawingContext API parity. Most attributes, recursive
 annotations, physical identity and native runtime behavior remain outside this

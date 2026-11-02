@@ -1,8 +1,0 @@
-V378 consumer exclusion maintained
-V378 cached-path direct replay retired
-V378 UID-0 visibility limitation accepted
-V378 complete run04 keeper retained
-
-Root reviewed the fixed target constants and nonrecursive per-file deletion in V378. The two earlier consumer attempts ended before the complete profile; their source, logs, observations, binlogs and compiled/published outputs remain outside the retirement targets and are frozen survivors. Durable history records and original source archives are retained. No active or scheduled task is assigned to replay these earlier cache paths; root owns all execution and keeps that exclusion through this operation. Future reproduction must perform a fresh restore and may not claim the same historical extraction state.
-The complete successful run04 tree and all its package bytes remain keepers. Every retired file must have an exact same-relative byte/hash copy there, and every cached archive must match a retained original source archive. Counts, logical bytes, modes and ownership must match the frozen inventory before mutation; post-checks must preserve every survivor and keeper.
-The precise UID-0 platform daemons retain the documented visibility exception: cwd, exe, descriptors and environment are unproven. This assessment accepts that limited uncertainty for duplicate extraction-cache retirement. Sequential process checks are not a lock, cannot prove mapped or future consumers, and do not establish physical storage recovered. No accepted actual actor, golden, source archive, producer output or unrelated cache is a deletion target.

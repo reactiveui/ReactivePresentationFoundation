@@ -48,4 +48,4 @@ Mutable setters replace previous init setters and change their emitted binary si
 
 ## Independent acceptance review
 
-The [independent archive review](independent-review.md) passes final archive `ab639b23ddea1ebfdb3c2d98a39fd9ac204e40766f558d778477b52dcfd37689`. All 1,796 payload hashes, 1,145 product-document mappings, 1,145 snapshot mappings, 39 tool-source entries and 26 public-fixture entries verify. Earlier reproduction findings are resolved; raw execution evidence remains unchanged.
+The independent archive review passes final archive `ab639b23ddea1ebfdb3c2d98a39fd9ac204e40766f558d778477b52dcfd37689`. All 1,796 payload hashes, 1,145 product-document mappings, 1,145 snapshot mappings, 39 tool-source entries and 26 public-fixture entries verify. Earlier reproduction findings are resolved; raw execution evidence remains unchanged.

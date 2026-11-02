@@ -36,4 +36,4 @@ Native Windows/macOS execution, native WPF timing, and ambiguous native wait/fau
 
 ## Nullable source admission
 
-A declaration-only admission correction preserves WPF's nullable-oblivious signatures on the new generic dispatcher members. The same source compiles against WPF references, initially fails three nullable-forwarding errors through the portable SDK, and now compiles with 0 warnings/errors. The genuine nullable observer passes unchanged, all 164 behavior tests still pass, and allocation remains Action 208 B / Func<int> 240 B. See [raw receipts](nullable/README.md).
+A declaration-only admission correction preserves WPF's nullable-oblivious signatures on the new generic dispatcher members. The same source compiles against WPF references, initially fails three nullable-forwarding errors through the portable SDK, and now compiles with 0 warnings/errors. The genuine nullable observer passes unchanged, all 164 behavior tests still pass, and allocation remains Action 208 B / Func<int> 240 B. See raw receipts.

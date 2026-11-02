@@ -13,7 +13,7 @@ class receipts, and 42 Skia cases across visual bounds/rendering, live video and
 viewport retirement. Six new cases verify callback counts, size invalidation,
 hidden ink, failed recording recovery, live resource identity, invalidation during
 recording and recursive snapshot identity. Build and test receipts accompany this
-file; the Skia build receipt is in the [vector delivery](../image-brush-vector-2026-10-22/build.txt).
+file; the Skia build receipt is in the vector delivery.
 
 Product changes are C# and add no public/protected declarations. SDK/settings-only
 migration and existing native provider protocols remain unchanged. Lazy recording

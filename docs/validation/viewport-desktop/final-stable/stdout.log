@@ -1,3 +1,0 @@
-Ready baseline: RPF native viewport desktop probe 265828; PNG /workspace/ReactivePresentationFoundation/artifacts/viewport-desktop-execution/run-final-csharp-stable/baseline.png; acknowledgment /workspace/ReactivePresentationFoundation/artifacts/viewport-desktop-execution/run-final-csharp-stable/ack-baseline-1d37a91636574bda981078ee8ea586fc
-Ready camera: RPF native viewport desktop probe 265828; PNG /workspace/ReactivePresentationFoundation/artifacts/viewport-desktop-execution/run-final-csharp-stable/camera.png; acknowledgment /workspace/ReactivePresentationFoundation/artifacts/viewport-desktop-execution/run-final-csharp-stable/ack-camera-79e2f04e5d314a988cb991c7ad644f88
-Passed real desktop viewport checks; presented frames: 71; active native actors: 0.

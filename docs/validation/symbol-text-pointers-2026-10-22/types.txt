@@ -1,6 +1,0 @@
-System.Windows.Documents.ContentPosition
-System.Windows.Documents.TextPointer
-System.Windows.Documents.TextPointerContext
-System.Windows.Documents.LogicalDirection
-System.Windows.Documents.TextEffectResolver
-System.Windows.Documents.TextEffectTarget

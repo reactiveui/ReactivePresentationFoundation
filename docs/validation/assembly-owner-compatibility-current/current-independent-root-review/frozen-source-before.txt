@@ -1,6 +1,0 @@
-/dev/shm/rpf-ownership-current-24b1802/current-source-stage/proposed/src/RPF.PresentationCore/RPF.PresentationCore.csproj: OK
-/dev/shm/rpf-ownership-current-24b1802/current-source-stage/proposed/src/RPF.PresentationFramework/RPF.PresentationFramework.csproj: OK
-/dev/shm/rpf-ownership-current-24b1802/current-source-stage/proposed/src/RPF.PresentationFramework/TypeForwarders.cs: OK
-/dev/shm/rpf-ownership-current-24b1802/current-source-stage/proposed/src/RPF.WindowsBase.Facade/RPF.WindowsBase.Facade.csproj: OK
-/dev/shm/rpf-ownership-current-24b1802/current-source-stage/proposed/src/RPF.WindowsBase.Facade/TypeForwarders.cs: OK
-/dev/shm/rpf-ownership-current-24b1802/current-source-stage/proposed/tests/RPF.Wpf.Compatibility.Tests/CompatibilityHostTests.cs: OK

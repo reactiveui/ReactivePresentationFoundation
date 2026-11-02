@@ -28,4 +28,4 @@ threads. The identity predicates and their validation remain scoped here.
 Local Linux validation passed 29 selected cases across the new identity tests,
 existing transform and markup tests, and stream scalar conversion tests. The
 strict build completed with zero warnings or errors. See the
-[validation receipts](validation/transform-identity-2026-10-23/tests.json).
+validation receipts.

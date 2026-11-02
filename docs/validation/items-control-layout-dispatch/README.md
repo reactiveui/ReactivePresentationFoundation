@@ -28,7 +28,7 @@ The normal C# headless application builds with zero warnings/errors and exports 
 
 | Same replacement scene before | Correct returned-size output | Real base item after resize |
 | --- | --- | --- |
-| ![Before: red fills allocated slot](images/before-replace-small.png) | ![After: centered red item override](images/ItemsLayoutProbe-replace-small.png) | ![After: real blue own-item child](images/ItemsLayoutProbe-base-resized.png) |
+| Before: red fills allocated slot | After: centered red item override | After: real blue own-item child |
 
 Template-ignore behavior is deliberately preserved: merely assigning Template does not create/layout it, and explicit ApplyTemplate can own an extra root without making this default item host arrange it. Proper ItemsPresenter/theme hosting, complete headered/selector/ComboBox/TabControl routes and final FrameworkElement Core sealing remain separate work. Native Windows/macOS and overflow clipping remain unverified.
 

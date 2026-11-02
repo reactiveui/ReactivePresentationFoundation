@@ -1,5 +1,0 @@
-{
-  "scope": "Strict25-case regression fixture for original/repaired runtime comparison; final setup extraction preserves case behavior.",
-  "path": "tests/RPF.Presentation.Tests/MenuTests.cs",
-  "sha256": "db414f8b4733a7c73e4250b621eb873911b1d6759791f8a5d9bb36a3f91cdbba"
-}

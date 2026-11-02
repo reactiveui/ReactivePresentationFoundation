@@ -1,3 +1,0 @@
-/workspace/ReactivePresentationFoundation/artifacts/parity-recovery/contentcontrol-logical-4bdd/frozen-first-use-observer/ContentFirstUse.Measurements.deps.json: OK
-/workspace/ReactivePresentationFoundation/artifacts/parity-recovery/contentcontrol-logical-4bdd/frozen-first-use-observer/ContentFirstUse.Measurements.dll: OK
-/workspace/ReactivePresentationFoundation/artifacts/parity-recovery/contentcontrol-logical-4bdd/frozen-first-use-observer/ContentFirstUse.Measurements.runtimeconfig.json: OK

@@ -1,5 +1,0 @@
-/dev/shm/rpf-array-extension-implementation/normal-sx005/products/System.Xaml.dll: OK
-/dev/shm/rpf-array-extension-implementation/normal-sx005/products/System.Xaml.pdb: OK
-/dev/shm/rpf-array-extension-implementation/normal-sx005/products/System.Xaml.xml: OK
-/dev/shm/rpf-array-extension-implementation/normal-sx005/refs/ref/System.Xaml.dll: OK
-/dev/shm/rpf-array-extension-implementation/normal-sx005/refs/refint/System.Xaml.dll: OK

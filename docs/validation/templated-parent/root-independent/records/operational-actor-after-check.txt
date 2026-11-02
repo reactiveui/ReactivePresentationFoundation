@@ -1,4 +1,0 @@
-/workspace/ReactivePresentationFoundation/artifacts/templated-parent-root/currentbae5/before-runtime/Operational.deps.json: OK
-/workspace/ReactivePresentationFoundation/artifacts/templated-parent-root/currentbae5/before-runtime/Operational.dll: OK
-/workspace/ReactivePresentationFoundation/artifacts/templated-parent-root/currentbae5/before-runtime/Operational.pdb: OK
-/workspace/ReactivePresentationFoundation/artifacts/templated-parent-root/currentbae5/before-runtime/Operational.runtimeconfig.json: OK

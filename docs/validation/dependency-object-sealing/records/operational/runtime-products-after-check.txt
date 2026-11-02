@@ -1,4 +1,0 @@
-runtime: all18productfiles byte-identical
-windowsbase-runtime: all18productfiles byte-identical
-serialization-windowsbase-runtime: all18productfiles byte-identical
-serialization-focused-runtime: all18productfiles byte-identical

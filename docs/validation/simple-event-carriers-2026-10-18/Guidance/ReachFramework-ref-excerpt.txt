@@ -1,8 +1,0 @@
-    public partial class PackagingProgressEventArgs : System.EventArgs
-    {
-        public PackagingProgressEventArgs(System.Windows.Xps.Packaging.PackagingAction action, int numberCompleted) { }
-        public System.Windows.Xps.Packaging.PackagingAction Action { get { throw null; } }
-        public int NumberCompleted { get { throw null; } }
-    }
-    public delegate void PackagingProgressEventHandler(object sender, System.Windows.Xps.Packaging.PackagingProgressEventArgs e);
-    public partial class SpotLocation

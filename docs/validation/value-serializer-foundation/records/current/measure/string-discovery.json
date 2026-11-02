@@ -1,1 +1,0 @@
-{"method":"Measure","contextualReflection":true,"fixtureContext":"serializer-measurement","result":{"name":"string-discovery","coldBytes":14336,"coldTicks":2186978,"iterations":4096,"bytes":0,"bytesPerOperation":0,"elapsedTicks":734676,"frequency":1000000000,"sameThread":true,"sinkAlive":true}}

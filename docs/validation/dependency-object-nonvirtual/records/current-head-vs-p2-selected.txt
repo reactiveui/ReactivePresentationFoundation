@@ -1,1 +1,0 @@
-All24 original selected sources at published8fa HEAD match the captured P2 source epoch exactly.

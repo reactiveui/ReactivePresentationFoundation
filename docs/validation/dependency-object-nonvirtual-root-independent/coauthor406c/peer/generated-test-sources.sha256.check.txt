@@ -1,5 +1,0 @@
-tests/RPF.Presentation.Tests/obj/Release/net10.0/.NETCoreApp,Version=v10.0.AssemblyAttributes.cs: OK
-tests/RPF.Presentation.Tests/obj/Release/net10.0/MicrosoftTestingPlatformEntryPoint.cs: OK
-tests/RPF.Presentation.Tests/obj/Release/net10.0/RPF.Presentation.Tests.AssemblyInfo.cs: OK
-tests/RPF.Presentation.Tests/obj/Release/net10.0/RPF.Presentation.Tests.GlobalUsings.g.cs: OK
-tests/RPF.Presentation.Tests/obj/Release/net10.0/SelfRegisteredExtensions.cs: OK

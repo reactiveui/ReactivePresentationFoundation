@@ -1,5 +1,0 @@
-# Root scope review
-
-Baseline: 388b28294157256545a5d814bfa822e905642d17. Root reviewed final-baseline.diff against the pinned changed-lines.json and selected-PDB proof. Every changed executable InspectPackages/Release sequence point is included; complete new helpers, complete changed OwnedPayload and its extracted helper are included. Registration arrays, XML and fixture assertion edits are separate frozen data/profile inputs. The Build pack target executed all21 real packs; SDK behavior is verified through60 actual-package cases,48 evaluation-only. Loader predicate is recorded in the dirty pack source diff but is outside this commit and remains pending separate verification. No inertia implementation was an input to version525.
-
-The one unmerged v408 report covers43/43 selected executable lines and56/56branches. Root verified all50 tests, post-input immutability, pairedPDB complete visible selected start lines, consumer60/60 post manifest and archive hashes. No blanket tool/SDK coverage claim is made.

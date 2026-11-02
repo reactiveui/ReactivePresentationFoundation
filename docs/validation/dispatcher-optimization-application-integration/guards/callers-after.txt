@@ -1,3 +1,0 @@
-/workspace/ReactivePresentationFoundation/artifacts/dispatcher-optimization-independent/callers/GenuineOperations.dll: OK
-/workspace/ReactivePresentationFoundation/artifacts/dispatcher-optimization-independent/callers/ReferenceFixture.dll: OK
-/workspace/ReactivePresentationFoundation/artifacts/dispatcher-optimization-independent/callers/SourceSdk.dll: OK

@@ -1,8 +1,0 @@
-Reader	inventory-pin	1
-Reader	canonical-pin	1
-Reader	wrong-carrier	1
-Reader	wrong-role	2
-Consumer	inventory-pin	1
-Consumer	canonical-pin	1
-Consumer	wrong-carrier	1
-Consumer	wrong-role	1

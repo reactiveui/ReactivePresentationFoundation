@@ -1,1 +1,0 @@
-{"method":"Measure","result":{"name":"object-construction","iterations":4096,"bytes":491520,"bytesPerOperation":120,"elapsedTicks":329632,"frequency":1000000000,"generation0Collections":0,"sameThread":true,"sinkAlive":true}}

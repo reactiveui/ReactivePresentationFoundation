@@ -14,13 +14,13 @@ buffers, hierarchy and declared placement, sealed overrides and exception orderi
 Product and test builds have zero warnings/errors. Per-class raw logs and counts
 accompany this receipt. No analyzer suppressions were added for these four types.
 
-The [declaration comparison](declared-surface.json) has zero missing/extra rows
+The declaration comparison has zero missing/extra rows
 across the seven-type text-run cohort. It checks declared accessible signatures,
 type/slot flags and ancestry, parameter names/defaults and explicit interfaces.
 Most attributes and recursive annotations remain outside that gate. Inventory
 counts and complete-type certification totals are unchanged.
 
-The [unchanged binary proof](unchanged-binary-caller.json) executes all six public
+The unchanged binary proof executes all six public
 control-run constructor forms through a library compiled against Microsoft's WPF
 10.0.13 references. On Linux/RPF it verifies lengths, empty buffers, expected null
 properties, retained identity across line/paragraph runs and the exact expected

@@ -37,7 +37,7 @@ A handler exception propagates after the reset. A subclass handler can use prote
 
 ## Evidence and limits
 
-The retained [canonical source](validation/document-page-2026-10-18/authority/DocumentPage.cs) and [MIT license](validation/document-page-2026-10-18/authority/LICENSE.TXT) come from dotnet/wpf v10.0.13 at commit `4726a1a94599e1c2aa090f5326e2ca930f016c7d`. Full genuine reference/runtime and candidate metadata extracts are retained in the dossier's authority directory.
+The retained canonical source and MIT license come from dotnet/wpf v10.0.13 at commit `4726a1a94599e1c2aa090f5326e2ca930f016c7d`. Full genuine reference/runtime and candidate metadata extracts are retained in the dossier's authority directory.
 
 Fourteen focused tests passed against the actual candidate using real `DrawingVisual`, committed `DrawingContext.DrawRectangle` content and actual `VisualTreeHelper`. They cover bounds fallback, virtual getters, protected helpers, event order, repeated disposal, exceptions, repopulation and Missing. The recovered whole-file coverage gate passes at 100% reported lines and branches, including the nested missing-page subclass. Independent source/coverage review had accepted the historical seven-file cohort.
 

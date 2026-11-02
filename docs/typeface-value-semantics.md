@@ -8,4 +8,4 @@ The implementation follows [WPF v10.0.13 Typeface.cs](https://github.com/dotnet/
 
 This section does not complete `Typeface`: glyph lookup, face names and font metrics still require the font backend. It adds no migration steps or platform-specific dependencies.
 
-Local validation on Linux passed a net10.0 build with zero warnings/errors and all three `TypefaceValueTests`. The [declaration comparison](validation/typeface-value-2026-10-22/declarations.json) against the genuine WPF reference assembly reports no extra declarations and explicitly lists the remaining font-dependent members. The five-argument constructor and both equality/hash overrides match the reference signatures, including parameter names.
+Local validation on Linux passed a net10.0 build with zero warnings/errors and all three `TypefaceValueTests`. The declaration comparison against the genuine WPF reference assembly reports no extra declarations and explicitly lists the remaining font-dependent members. The five-argument constructor and both equality/hash overrides match the reference signatures, including parameter names.

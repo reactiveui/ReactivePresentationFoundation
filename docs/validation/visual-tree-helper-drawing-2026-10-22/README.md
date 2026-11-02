@@ -12,10 +12,10 @@ and RetainedOnRenderTests 6. Tests cover null/empty, collection isolation, share
 geometry/brush/clip identities, hidden/dirty callback counts and thread rejection.
 Build and test receipts accompany this file.
 
-The [scoped metadata comparison](surface.json) reports zero missing/extra symbols
+The scoped metadata comparison reports zero missing/extra symbols
 for the GetDrawing and CacheMode projections and full selected brush declarations
 against WPF reference pack 10.0.13, using the adjacent
-[C# auditor](../ui-element-cache-mode-2026-10-22/SurfaceAudit.cs). It excludes most
+C# auditor. It excludes most
 attributes, recursive annotations, physical identity and runtime equivalence.
 Neither VisualTreeHelper nor UIElement is certified complete. Text and RPF
 visual/viewport command conversion remain unsupported; complete WPF/platform parity

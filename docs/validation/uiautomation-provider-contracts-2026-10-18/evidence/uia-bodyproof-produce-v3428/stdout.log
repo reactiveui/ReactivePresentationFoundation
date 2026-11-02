@@ -1,1 +1,0 @@
-{"output":"/tmp/uia-bodyproof-mutants-v3428-run","sourceManifestSha256":"74775d501523f0be33a6f44fd9edf072a35b7b63da8656098b954d771dc10243","cases":7,"mutants":5,"baselines":2,"clonedOwnersPerCase":11,"retainedCore":167,"execution":"Producer only; body-proof tool results pending verify."}

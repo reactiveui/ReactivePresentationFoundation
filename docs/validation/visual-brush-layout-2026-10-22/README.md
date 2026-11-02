@@ -6,7 +6,7 @@ Content replacement, clearing, disabling automatic layout, operation abortion an
 
 Linux net10.0 builds pass with zero warnings/errors. Fifty-five selected tests pass: VisualBrushLayoutTests 10, VisualBrushTests 4, ContentBrushTests 4, CanvasLayoutTests 8, DockPanelLayoutTests 11, ContentLayoutDispatchTests 16 and FrameworkInitializationDirtyLayoutTests 2. The final test-only build follows compilation of changed product sources through the project graph; the last added case verifies arrangement failure and subsequent recovery. Receipts accompany this file.
 
-The [declared-symbol comparison](surface.json) reports no missing/extra VisualBrush symbols against Microsoft.WindowsDesktop.App.Ref 10.0.13 using the [existing C# audit](../symbol-text-pointers-2026-10-22/SurfaceAudit.cs). It excludes most attributes, recursive annotations, physical assembly identity and runtime equivalence. OnPropertyChanged now performs real work, so the former SST1181 API-preservation suppression is removed. Public/protected declarations are unchanged.
+The declared-symbol comparison reports no missing/extra VisualBrush symbols against Microsoft.WindowsDesktop.App.Ref 10.0.13 using the existing C# audit. It excludes most attributes, recursive annotations, physical assembly identity and runtime equivalence. OnPropertyChanged now performs real work, so the former SST1181 API-preservation suppression is removed. Public/protected declarations are unchanged.
 
 ```sh
 dotnet build tests/RPF.Presentation.Tests -f net10.0 --no-restore

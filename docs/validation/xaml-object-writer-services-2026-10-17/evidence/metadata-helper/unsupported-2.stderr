@@ -1,2 +1,0 @@
-System.IO.InvalidDataException: Extract accepts at most one candidate DLL path after the immutable profile.
-   at Gate.Run(String[] args) in /workspace/ReactivePresentationFoundation/validation/XamlWriterServicesStrongMetadataV197/Program.cs:line 41

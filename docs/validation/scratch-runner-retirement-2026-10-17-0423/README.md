@@ -6,7 +6,7 @@ The original v284 execution started at `2026-10-17T04:16:20.796468Z` and failed 
 
 Recovery v296 is a separate, completed operation. Its reviewed DLL SHA-256 is `5a574c508835e029752a2afe70fa7fd0b530975da9d38f06d3f8fef0408bf6aa`. It verified the exact original 842-file missing prefix, the 292-file surviving suffix, and all 3,325 preserved files against their original SHA-256 values. It removed the remaining 292 files, then confirmed all eight candidate roots absent and every original preserved path, type, file length, and SHA-256 unchanged. Recovery completed at `2026-10-17T04:23:12.6771389Z`. Its strict build completed with zero warnings and zero errors in 4.50 seconds.
 
-The preserved set includes the complete v11 pinned tree, the three required v9 ReactiveUI DLLs, v275, XML-markup and datagrid scopes, affected parents and siblings, actors, fixtures, launchers, results and receipts. The complete machine receipt records snapshot hashes and details in [recovery-receipt.json](records/recovery-receipt.json).
+The preserved set includes the complete v11 pinned tree, the three required v9 ReactiveUI DLLs, v275, XML-markup and datagrid scopes, affected parents and siblings, actors, fixtures, launchers, results and receipts. The complete machine receipt records snapshot hashes and details in recovery-receipt.json.
 
 ## Process inspection limit
 
@@ -16,7 +16,7 @@ These are source-only C# helper implementations and operational evidence. Their 
 
 ## Durable records
 
-- [Original inventory](records/original-inventory.json.gz) is gzip-compressed with timestamp zero; its uncompressed bytes have SHA-256 `7a53c2f893acf5e8a79203c2d786fdf91325a07b0f0ebd0a9a76cd519798a2d4`.
+- Original inventory is gzip-compressed with timestamp zero; its uncompressed bytes have SHA-256 `7a53c2f893acf5e8a79203c2d786fdf91325a07b0f0ebd0a9a76cd519798a2d4`.
 - Original deletion-started marker, failure, final build log, recovery identity, strict build log, and final receipt are retained under `records/`.
 - Complete recovery before/after inventories and candidate/preserved subsets are retained as `records/recovery-*.json.gz`; their uncompressed SHA-256 values bind directly to the final receipt.
 - `SHA256SUMS` covers each record and this README. Run `sha256sum -c SHA256SUMS` from this directory to check the bundle. Decompress the inventory with `gzip -dc records/original-inventory.json.gz` to check its original byte-exact identity.

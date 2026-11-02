@@ -1,6 +1,6 @@
 # Computed HasHeader validation
 
-The [fresh bf36 validation](refresh-bf36/README.md) records rebuilt WindowsBase/presentation products and test actors after upstream template and test migrations: **2,688 combined Linux passes**. The [independent orchestrator receipt](../combined-header-array/README.md) verifies the new runtime and original callers. Both explicitly include the separately reviewed Array candidate, reserved for another commit. The older evidence below belongs to the earlier source epoch and its 2,687-test closure.
+The fresh bf36 validation records rebuilt WindowsBase/presentation products and test actors after upstream template and test migrations: **2,688 combined Linux passes**. The [independent orchestrator receipt](../combined-header-array/README.md) verifies the new runtime and original callers. Both explicitly include the separately reviewed Array candidate, reserved for another commit. The older evidence below belongs to the earlier source epoch and its 2,687-test closure.
 
 The feature adds one internal typed WB helper, twelve WB regression rows and two PF regression rows. The existing HCC `OnPropertyChanged` changes one callsite. The public/protected API, class extensibility and pre-existing instance fields remain unchanged. See the [guide](../../guides/headered-content-computed-flag.md).
 

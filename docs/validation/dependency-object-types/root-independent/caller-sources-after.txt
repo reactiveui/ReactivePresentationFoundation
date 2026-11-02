@@ -1,2 +1,0 @@
-validation/DependencyObjectTypes/NullableCompatibility/Shared/Caller.cs: OK
-validation/DependencyObjectTypes/ReferenceFixture/PublicCalls.cs: OK

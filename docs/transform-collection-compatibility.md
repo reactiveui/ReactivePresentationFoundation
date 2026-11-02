@@ -31,7 +31,7 @@ top-level reference annotations match the pinned reference for the collection
 and enumerator. The nullable caller compiles against both implementations with
 warnings treated as errors. These audits exclude recursive annotations, most
 custom attributes, assembly identity and native runtime equivalence.
-See the [validation receipts](validation/transform-collection-2026-10-23/tests.json).
+See the validation receipts.
 
 Negative constructor capacity creates an empty collection, following WPF's
 frugal storage capacity behavior. This differs from `List<T>`'s constructor.

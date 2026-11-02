@@ -25,4 +25,4 @@ Across 4,096 warmed same-thread operations, mutable/frozen status reads allocate
 
 ## Current root integration
 
-The [composed root gate](root/README.md) uses parent `45a514ca12f2056af776cbd9776a2cf9fc61fcf8`, preserves the descriptor and serialization work and passes 1,816 Linux tests. The [independent review](root-independent/README.md) records current source/body/field and canonical metadata/attribute checks, both genuine and actual SDK caller processes, and unchanged allocation observations. Historical worker159/156/4 and169-body counts remain associated with their own isolated products.
+The composed root gate uses parent `45a514ca12f2056af776cbd9776a2cf9fc61fcf8`, preserves the descriptor and serialization work and passes 1,816 Linux tests. The independent review records current source/body/field and canonical metadata/attribute checks, both genuine and actual SDK caller processes, and unchanged allocation observations. Historical worker159/156/4 and169-body counts remain associated with their own isolated products.

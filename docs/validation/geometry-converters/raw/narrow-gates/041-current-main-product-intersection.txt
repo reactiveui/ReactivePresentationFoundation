@@ -1,6 +1,0 @@
-A	src/RPF.PresentationFramework/CornerRadiusConverter.cs
-A	src/RPF.PresentationFramework/GeometryConverterText.cs
-A	src/RPF.PresentationFramework/ThicknessConverter.cs
-M	src/RPF.WindowsBase/CornerRadius.cs
-M	src/RPF.WindowsBase/Thickness.cs
-M	src/RPF.Wpf.Compatibility/WpfCompatibilityHost.cs

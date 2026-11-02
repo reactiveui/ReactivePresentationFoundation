@@ -1,1 +1,0 @@
-viewport render passed: RustViewportStatistics { DeviceGeneration = 1, Backend = 1, DeviceKind = 4, ResidentBytes = 171304, SubmittedFrames = 2, MeshUploadBytes = 216, RenderedFrames = 2 }

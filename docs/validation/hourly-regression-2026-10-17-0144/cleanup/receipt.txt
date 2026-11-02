@@ -1,5 +1,0 @@
-Prechecks passed: retire 1006 files (1460927294 bytes); preserve 3 files (1009152 bytes); v10 1009 files intact.
-PRESERVED 163640059f959096ce0f5d5596210991e14b1f8b981bfe5964d3fdab080a13ab  /workspace/ReactivePresentationFoundation/artifacts/hourly-regression-v9/pinned/RPF.WindowsBase.Tests/ReactiveUI.Disposables.dll
-PRESERVED 47c1d27f5eb32397d3e67ab8cd818a7865fdea6c5b9c304b1d722c53ee50def2  /workspace/ReactivePresentationFoundation/artifacts/hourly-regression-v9/pinned/RPF.WindowsBase.Tests/ReactiveUI.Primitives.Core.dll
-PRESERVED be645d1a548dcac7ddbce248ab61555499f3345f1ae7404610ec28e19215ce4f  /workspace/ReactivePresentationFoundation/artifacts/hourly-regression-v9/pinned/RPF.WindowsBase.Tests/ReactiveUI.Primitives.dll
-Retired exactly 1006 v9 generated runtime files (1460927294 bytes). Preserved exact three active host dependencies unchanged; all 1009 v10 files unchanged. v9 logs/results/manifests retained.

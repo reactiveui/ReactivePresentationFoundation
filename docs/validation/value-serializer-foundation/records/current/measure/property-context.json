@@ -1,1 +1,0 @@
-{"method":"Measure","contextualReflection":true,"fixtureContext":"serializer-measurement","result":{"name":"property-context","coldBytes":680,"coldTicks":385798,"iterations":4096,"bytes":0,"bytesPerOperation":0,"elapsedTicks":21730,"frequency":1000000000,"sameThread":true,"sinkAlive":true}}

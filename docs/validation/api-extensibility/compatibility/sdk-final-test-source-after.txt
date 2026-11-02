@@ -1,2 +1,0 @@
-tests/RPF.Sdk.Tests/GeneratedPageNameScopeTests.NonFramework.cs: OK
-tests/RPF.Sdk.Tests/ResourceDictionaryDerivedExecutionTests.cs: OK

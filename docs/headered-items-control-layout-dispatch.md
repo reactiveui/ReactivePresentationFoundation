@@ -30,7 +30,7 @@ The same frozen .NET10.0.12 allocation actor records 36 rows before/after. Thirt
 
 The [C# layout lab](../samples/LayoutControlLab/README.md) adds two header scenes; the dashboard Layout lab exposes the same scenes through routed mode/resize buttons. Headless rendering or SDK library-scene execution is separate from a native window or complete dashboard executable/XAML build.
 
-![Canonical replacement returns its own extent](validation/headered-items-control-layout-dispatch/images/HeaderedLayoutProbe-replace-small.png)
-![Base forwarding lays out the green header above the blue item](validation/headered-items-control-layout-dispatch/images/HeaderedLayoutProbe-base-small.png)
+Canonical replacement returns its own extent
+Base forwarding lays out the green header above the blue item
 
 MenuItem retains its own Core overrides and is only partially affected. ListBox, ComboBox, TabControl and HeaderedContentControl require separate dispatch work. Canonical final FrameworkElement Core slots remain blocked in part by the excluded Browser-owned legacy override; Browser sources are untouched. Native Windows theme layout and callback ordering remain unverified.

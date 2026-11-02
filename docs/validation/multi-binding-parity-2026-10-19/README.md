@@ -10,12 +10,12 @@ The scenario covers inline and resource-backed definitions, ordered converter va
 
 | Host | Result | Evidence | SHA-256 |
 |---|---|---|---|
-| Windows Microsoft WPF | PASS, all 32 workspace checks and isolation | [windows-wpf.png](windows-wpf.png) | `D0D55B4E761DF3D3941A3E5D3FDF624F5DDABA2106B94E141FF5B4F41DFEDCB9` |
-| Windows Microsoft WPF typed input | `Dorothy` propagated to every live target | [windows-wpf-native-input.png](windows-wpf-native-input.png) | `F31C054428768F64A99F51554F67327FBF2C572177F329420F19D7FE5D70AB53` |
-| Windows Portable RPF | PASS, all 32 workspace checks and isolation | [windows-rpf.png](windows-rpf.png) | `7FD5FC9C9F831C4350EAC9147F1D4FE54A8BEEABF2A650815B51404CEF259723` |
-| Windows Portable RPF typed input | `Dorothy` propagated to every live target | [windows-rpf-native-input.png](windows-rpf-native-input.png) | `CBA8EB553A0391B99FECB00F749B3E887E3818CB045B2AAA9B7FCB207C42B518` |
-| WSL2 X11/XWayland | PASS, `WAYLAND_DISPLAY` unset and `RPF_BACKEND=x11` | [wsl2-x11.png](wsl2-x11.png) | `5234CD092FC85080C50A5D4903A595B25B9E0EDFCEBEBBE58A2662D4AF802D47` |
-| WSL2 native Wayland | PASS, `DISPLAY` unset and `RPF_BACKEND=wayland` | [wsl2-wayland.png](wsl2-wayland.png) | `B8D789729998B7A6B5E3975BC11D61FADDA2D1ECAECEE571BC655932695C53E7` |
+| Windows Microsoft WPF | PASS, all 32 workspace checks and isolation | windows-wpf.png | `D0D55B4E761DF3D3941A3E5D3FDF624F5DDABA2106B94E141FF5B4F41DFEDCB9` |
+| Windows Microsoft WPF typed input | `Dorothy` propagated to every live target | windows-wpf-native-input.png | `F31C054428768F64A99F51554F67327FBF2C572177F329420F19D7FE5D70AB53` |
+| Windows Portable RPF | PASS, all 32 workspace checks and isolation | windows-rpf.png | `7FD5FC9C9F831C4350EAC9147F1D4FE54A8BEEABF2A650815B51404CEF259723` |
+| Windows Portable RPF typed input | `Dorothy` propagated to every live target | windows-rpf-native-input.png | `CBA8EB553A0391B99FECB00F749B3E887E3818CB045B2AAA9B7FCB207C42B518` |
+| WSL2 X11/XWayland | PASS, `WAYLAND_DISPLAY` unset and `RPF_BACKEND=x11` | wsl2-x11.png | `5234CD092FC85080C50A5D4903A595B25B9E0EDFCEBEBBE58A2662D4AF802D47` |
+| WSL2 native Wayland | PASS, `DISPLAY` unset and `RPF_BACKEND=wayland` | wsl2-wayland.png | `B8D789729998B7A6B5E3975BC11D61FADDA2D1ECAECEE571BC655932695C53E7` |
 
 The self-contained Linux executable used by both WSL2 routes has SHA-256 `0DFCB1B0A1E53BF6534A11D8CC2665F6A1375EC8EDCFA324BBD5410D3237CBF6`. A separate native Linux desktop was not available on this Windows host; the validation project retains native X11 and Wayland commands for an external Linux session. The WSL2 screenshots establish semantic and rendered output for both Linux backends, not physical Linux keyboard delivery.
 

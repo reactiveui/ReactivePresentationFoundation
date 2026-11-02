@@ -1,9 +1,0 @@
-framework	actor_role	sha256	mvid	ordered_runtime_match
-net8.0	downstream-package-source	3f499e1f07fcf447c60b6b69e747dea7c8d918d6087c5920407030aa12031b21	7bf971dd-eb03-4d9a-9345-2117f8ea4c7b	true
-net9.0	downstream-package-source	41c19242ae7ae0e559b6544254c073da7013e6b09f2919359f78e2246dca9487	2866845e-516a-43bf-8ffd-4f8a2bdb9c24	true
-net10.0	downstream-package-source	19d912ec89daafcf0ce6b5c13426e48143652d49dde88cff75d1f654f2c57d6f	751b5fd6-d76e-464f-9958-dcae3caf854c	true
-net11.0	downstream-package-source	44d945ba1aa6af59a407ca490ad298beb2999ab149fe5c6a5ff541fb3b79f9f1	93ff3096-4c50-4de9-b037-ad9d9a730690	true
-net8.0	retained-current-matrix	12bea38255246dc13e547b12b4b25be252fba017dd0f41eacc2693ea88de8e24	15b93013-9c64-4a08-9c7d-c178e8820f06	not-rebound-here
-net9.0	retained-current-matrix	123fb480f2d81e1b9abc1641bda150e35b6492db44c5b2de9c34840e4d74eac0	544e1371-cc91-46c2-8200-63ae20f35ca3	not-rebound-here
-net10.0	retained-current-matrix	d226325c4e84e4551bd065d1cbe488472acf4fb49330e11b6dc79b91d126f8a7	8d982ea5-d7bd-4aea-b231-eb69acf5482f	not-rebound-here
-net11.0	retained-current-matrix	423dd66f908bacbe1fb6bd4f701fe0aa31182f9cc7c180373a8dedaaebecfee0	775e21c1-161d-4ee1-b7c4-eecb493036f3	not-rebound-here

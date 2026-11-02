@@ -1,9 +1,0 @@
-{
-  "scope": "Preparation-language provenance; not a product or metadata parity result",
-  "pythonSyntaxAndPathPreflightExecuted": true,
-  "purpose": "One Python command AST-parsed the subsequently removed draft runner and checked that the 28 historical canonical input paths existed. It did not execute the draft runner, scan assemblies, build or mutate products.",
-  "draftPythonRunnerExecuted": false,
-  "draftPythonRunnerRemoved": true,
-  "correction": "After the parent supplied the C#/Rust-only restriction, the draft was removed and replaced with the retained C# orchestrator. Final capture, manifest expansion, audit, summary, planning and publication were executed through C# tools.",
-  "captureUtc": "2026-10-16T18:51:43.7274891+00:00"
-}

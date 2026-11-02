@@ -1,2 +1,0 @@
-RPF.Core||0.1.0-preview.0.525
-RPF.Reactive||0.1.0-preview.0.525

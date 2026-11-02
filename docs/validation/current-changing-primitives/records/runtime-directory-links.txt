@@ -1,2 +1,0 @@
-artifacts/final-composition/runtime/Fixtures	/dev/shm/rpf-content-control-implementation/current-ce5/runtime/Fixtures
-artifacts/final-composition/runtime/runtimes	/dev/shm/rpf-content-control-implementation/current-ce5/runtime/runtimes

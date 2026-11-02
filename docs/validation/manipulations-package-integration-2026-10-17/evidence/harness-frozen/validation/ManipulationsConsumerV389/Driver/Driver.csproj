@@ -1,9 +1,0 @@
-<Project Sdk="Microsoft.NET.Sdk">
-  <PropertyGroup><OutputType>Exe</OutputType><AssemblyName>V389.Driver</AssemblyName><TargetFramework>net11.0</TargetFramework></PropertyGroup>
-  <ItemGroup>
-    <Reference Include="NuGet.Packaging;NuGet.Common;NuGet.Frameworks;NuGet.Versioning;NuGet.Configuration;Newtonsoft.Json;System.Security.Cryptography.Pkcs">
-      <HintPath>$(MSBuildSDKsPath)/../%(Identity).dll</HintPath>
-      <Private>true</Private>
-    </Reference>
-  </ItemGroup>
-</Project>

@@ -1,5 +1,0 @@
-Bitmap 160x30
-Size { Width = 160, Height = 30 }
-Rect { X = 0, Y = 0, Width = 160, Height = 30, Left = 0, Top = 0, Right = 160, Bottom = 30 }
-Grayscale direction gutter pixels: 0
-RectangleDrawCommand { Brush = #FFFFFFFF, Pen = , Rect = Rect { X = 0, Y = 0, Width = 160, Height = 30, Left = 0, Top = 0, Right = 160, Bottom = 30 }, RadiusX = 0, RadiusY = 0 }

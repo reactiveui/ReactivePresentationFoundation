@@ -1,5 +1,0 @@
-Microsoft (R) Visual C# Compiler version 5.9.0-1.26423.113 (e34a38d2ae1fc26406a317517196e55c68ff83ab)
-Copyright (C) Microsoft Corporation. All rights reserved.
-
-artifacts/media-timeline-parameter-stage/validation/MediaTimelineNamedArguments.cs(13,87): error CS1739: The best overload for 'GetAsFrozenCore' does not have a parameter named 'source'
-artifacts/media-timeline-parameter-stage/validation/MediaTimelineNamedArguments.cs(16,111): error CS1739: The best overload for 'GetCurrentValueAsFrozenCore' does not have a parameter named 'source'

@@ -1,7 +1,0 @@
-{
-  "code": 1,
-  "exception": "System.IO.InvalidDataException: RPF.Ribbon framework assets differ: net10.0, net11.0, net9.0.\n   at RPF.Tools.InspectPackages.ManagedFrameworkInspector.Validate(ZipArchive archive, String id) in /workspace/ReactivePresentationFoundation/tools/InspectPackages.cs:line 692\n   at RPF.Tools.InspectPackages.PackageInspectionRunner.RunAsync(String[] args) in /workspace/ReactivePresentationFoundation/tools/InspectPackages.cs:line 85\n   at RPF.Tools.InspectPackages.PackageInspectionRunner.RunAsync(String[] args) in /workspace/ReactivePresentationFoundation/tools/InspectPackages.cs:line 85\n   at RPF.Tools.InspectPackages.\u003CMain\u003E(String[] args)\n   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)\n   at System.Reflection.MethodBaseInvoker.InvokeDirectByRefWithFewArgs(Object obj, Span\u00601 copyOfArgs, BindingFlags invokeAttr)",
-  "consoleEvidence": "CLI stdout/stderr remain with the normal TUnit logging; console text is not captured or asserted here.",
-  "protocol": [],
-  "detail": null
-}

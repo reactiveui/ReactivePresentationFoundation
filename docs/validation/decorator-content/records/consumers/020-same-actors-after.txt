@@ -1,8 +1,0 @@
-validation/DecoratorContent/Probe/bin/Release/net10.0/DecoratorContent.Probe.dll: OK
-/workspace/ReactivePresentationFoundation/artifacts/decorator-consumer-recovery/final-runtime/probe/DecoratorContent.Probe.dll: OK
-validation/DecoratorContent/Probe/bin/Release/net10.0/DecoratorContent.SourceSdk.dll: OK
-/workspace/ReactivePresentationFoundation/artifacts/decorator-consumer-recovery/final-runtime/probe/DecoratorContent.SourceSdk.dll: OK
-validation/DecoratorContent/Probe/bin/Release/net10.0/DecoratorDashboard.SourceSdk.dll: OK
-/workspace/ReactivePresentationFoundation/artifacts/decorator-consumer-recovery/final-runtime/probe/DecoratorDashboard.SourceSdk.dll: OK
-validation/DecoratorContent/SourceSdk/bin/native/Release/net10.0/DecoratorContent.SourceSdk.dll: OK
-/workspace/ReactivePresentationFoundation/artifacts/decorator-consumer-recovery/final-runtime/native/DecoratorContent.SourceSdk.dll: OK

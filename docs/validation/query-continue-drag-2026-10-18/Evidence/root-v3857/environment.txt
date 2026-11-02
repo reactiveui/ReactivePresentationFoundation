@@ -1,6 +1,0 @@
-execution_date=2026-10-19 UTC
-repository_head=c08d5b7d6a45e221535ad25fd19b6bd2573a7057
-sdk=11.0.100-rc.2.26504.105
-os=Linux 6.18.55 x86_64
-configuration=Release
-targets=net8.0;net9.0;net10.0;net11.0

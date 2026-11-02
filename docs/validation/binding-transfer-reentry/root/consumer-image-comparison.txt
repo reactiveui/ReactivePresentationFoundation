@@ -1,4 +1,0 @@
-sample-theme-before byte-identical
-sample-theme-after byte-identical
-dashboard-theme-before byte-identical
-dashboard-theme-after byte-identical

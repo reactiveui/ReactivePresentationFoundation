@@ -1,9 +1,0 @@
-control	exit	expectedMessageObserved
-manifest-hash	134	true
-owner-file-hash	134	true
-missing-owner	134	true
-duplicate-owner	134	true
-unlisted-target	134	true
-target-list-hash	134	true
-duplicate-targets	134	true
-fake-internal-owner	134	true

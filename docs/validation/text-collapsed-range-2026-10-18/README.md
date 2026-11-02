@@ -51,4 +51,4 @@ Canonical WPF is tag `v10.0.13`, commit `4726a1a94599e1c2aa090f5326e2ca930f016c7
 
 ## Retention boundary
 
-The source-only evidence archive is [evidence.tar.gz](evidence.tar.gz), with [hash sidecar](evidence.tar.gz.sha256). Archive extraction review must independently verify its internal hashes, exact file set, evidence bindings, public validation source and four final documents before publication. Binary payloads, including Microsoft assemblies and restored DLL/PDB backups, are retained as hash inventories rather than embedded executable bytes. The executed gates above do not themselves constitute independent archive acceptance.
+The source-only evidence archive is evidence.tar.gz, with hash sidecar. Archive extraction review must independently verify its internal hashes, exact file set, evidence bindings, public validation source and four final documents before publication. Binary payloads, including Microsoft assemblies and restored DLL/PDB backups, are retained as hash inventories rather than embedded executable bytes. The executed gates above do not themselves constitute independent archive acceptance.

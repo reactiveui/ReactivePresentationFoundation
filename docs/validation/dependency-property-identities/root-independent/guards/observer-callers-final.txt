@@ -1,7 +1,0 @@
-/workspace/ReactivePresentationFoundation/artifacts/dependency-property-identities-independent/callers/Identity.ReferenceFixture.dll: OK
-/workspace/ReactivePresentationFoundation/artifacts/dependency-property-identities-independent/callers/Identity.SourceSdk.dll: OK
-/workspace/ReactivePresentationFoundation/artifacts/dependency-property-identities-independent/observer/Identity.Observer: OK
-/workspace/ReactivePresentationFoundation/artifacts/dependency-property-identities-independent/observer/Identity.Observer.deps.json: OK
-/workspace/ReactivePresentationFoundation/artifacts/dependency-property-identities-independent/observer/Identity.Observer.dll: OK
-/workspace/ReactivePresentationFoundation/artifacts/dependency-property-identities-independent/observer/Identity.Observer.pdb: OK
-/workspace/ReactivePresentationFoundation/artifacts/dependency-property-identities-independent/observer/Identity.Observer.runtimeconfig.json: OK

@@ -1,4 +1,0 @@
-Disk filesystem:
-Filesystem     Type    1K-blocks     Used Available Use% Mounted on
-overlay        overlay  32978704 21700624   9583976  70% /
-d08565f383ed72e83a4370e92cfaa8ca6d7dc4d3

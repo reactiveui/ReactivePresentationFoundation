@@ -1,5 +1,0 @@
-System.InvalidOperationException: Observed source changed during capture: artifacts/viewport-controls-gate/source/src/RPF.Viewport.Rust/RustViewportProvider.cs
-   at ViewportDesktopCapture.CaptureSession.Require(Boolean condition, String message) in /workspace/ReactivePresentationFoundation/artifacts/csharp-viewport-desktop-capture-execution/ViewportDesktopCapture/CaptureSession.cs:line 214
-   at ViewportDesktopCapture.CaptureSession.RunAsync(Settings settings, CancellationToken cancellation) in /workspace/ReactivePresentationFoundation/artifacts/csharp-viewport-desktop-capture-execution/ViewportDesktopCapture/CaptureSession.cs:line 66
-   at ViewportDesktopCapture.CaptureSession.RunAsync(Settings settings, CancellationToken cancellation) in /workspace/ReactivePresentationFoundation/artifacts/csharp-viewport-desktop-capture-execution/ViewportDesktopCapture/CaptureSession.cs:line 108
-   at ViewportDesktopCapture.Program.Main(String[] args) in /workspace/ReactivePresentationFoundation/artifacts/csharp-viewport-desktop-capture-execution/ViewportDesktopCapture/Program.cs:line 21

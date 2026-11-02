@@ -1,8 +1,0 @@
-Control copies and evidence retained: /tmp/bitmap-review-controls-8af709a18c154d258c1d775b5639e5d8
-Unhandled exception. System.InvalidOperationException: Reflection-based serialization has been disabled for this application. Either use the source generator APIs or explicitly configure the 'JsonSerializerOptions.TypeInfoResolver' property.
-   at System.Text.Json.ThrowHelper.ThrowInvalidOperationException_JsonSerializerIsReflectionDisabled()
-   at System.Text.Json.JsonSerializerOptions.ConfigureForJsonSerializer()
-   at System.Text.Json.JsonSerializer.GetTypeInfo(JsonSerializerOptions options, Type inputType)
-   at System.Text.Json.JsonSerializer.GetTypeInfo[T](JsonSerializerOptions options)
-   at System.Text.Json.JsonSerializer.Serialize[TValue](TValue value, JsonSerializerOptions options)
-   at Program.<Main>$(String[] args)

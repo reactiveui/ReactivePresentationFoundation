@@ -1,3 +1,0 @@
-System.InvalidOperationException: Choose structure or cleanup-failure.
-   at Program.Require(Boolean condition, String message) in /tmp/rpf-dashboard-17/tests/RPF.Dashboard.Desktop.Probe/Program.cs:line 172
-   at Program.Main(String[] args) in /tmp/rpf-dashboard-17/tests/RPF.Dashboard.Desktop.Probe/Program.cs:line 28

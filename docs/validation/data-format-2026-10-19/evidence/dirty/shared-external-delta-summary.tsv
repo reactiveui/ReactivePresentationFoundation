@@ -1,8 +1,0 @@
-task_start_head	46433f87b3a9acd88feabd6fee8138c9258215e6
-final_head	63f06619edad5abc203ed51082151bf80dc444f0
-raw_manifest_delta_paths	1187
-technical_destination_overlap	0
-raw_navigation_delta_paths	README.md,docs/consumer/README.md
-consumer_overlay_reconstruction	MATCH
-separately_owned_semantic_merge	README.md and docs/consumer/README.md XamlSourceInfo paragraphs
-final_guard	MATCH

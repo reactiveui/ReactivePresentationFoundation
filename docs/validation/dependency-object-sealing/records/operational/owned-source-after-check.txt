@@ -1,4 +1,0 @@
-src/RPF.WindowsBase/DependencyObject.cs: OK
-src/RPF.WindowsBase/Freezable.cs: OK
-src/RPF.PresentationFramework/FrameworkElement.Binding.cs: OK
-tests/RPF.WindowsBase.Tests/DependencyObjectSealingTests.cs: OK

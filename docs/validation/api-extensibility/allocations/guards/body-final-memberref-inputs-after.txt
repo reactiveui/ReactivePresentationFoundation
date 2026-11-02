@@ -1,5 +1,0 @@
-artifacts/parity-recovery/resource-dictionary-unseal-b85d/memberref-reader/Program.cs: OK
-artifacts/parity-recovery/resource-dictionary-unseal-b85d/memberref-reader/SignatureNames.cs: OK
-artifacts/parity-recovery/resource-dictionary-unseal-b85d/memberref-reader/VisualParentAudit.csproj: OK
-artifacts/parity-recovery/resource-dictionary-unseal-b85d/memberref-reader/bin/Release/net11.0/VisualParentAudit.dll: OK
-artifacts/parity-recovery/resource-dictionary-unseal-b85d/font-binding-genuine/bin/Release/net10.0-windows/CanonicalFontBinding.dll: OK

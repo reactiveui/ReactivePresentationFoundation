@@ -1,4 +1,0 @@
-/workspace/ReactivePresentationFoundation/validation/DashboardClipboardRepairV434/Coverage/Gate.cs(795,81): error SST2203: Replace the length subtraction with a from-end index (https://github.com/glennawatson/RoslynCommonAnalyzers/blob/main/docs/rules/SST2203.md)
-/workspace/ReactivePresentationFoundation/validation/DashboardClipboardRepairV434/Coverage/Gate.cs(788,22): error SST2015: 'segmentIndex++' both reads and writes 'segmentIndex' inside a larger expression; give it its own statement (https://github.com/glennawatson/RoslynCommonAnalyzers/blob/main/docs/rules/SST2015.md)
-
-The build failed. Fix the build errors and run again.

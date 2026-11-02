@@ -1,3 +1,0 @@
-# Independent orchestrator allocation replay
-
-The orchestrator executed the unchanged standalone observer in separate original/candidate processes with identical disabled-tiering settings and verified every guarded runtime file afterwards. Measured bytes per lookup at active depths1/2/8/9/32 were0/176/760/760/1552 before and0/0/0/456/1248 after. Every measured lookup hit; retained-path and cycle/shared-DAG observations are recorded in the raw JSON. This is one independent allocation replay, not another timing comparison or a current Header/Binding combined build. The five original paired observations and disclosed deep-path timing tradeoff retain their separate scope.

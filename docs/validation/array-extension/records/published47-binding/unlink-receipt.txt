@@ -1,3 +1,0 @@
-Removed ONLY owned untracked regular copy tests/RPF.WindowsBase.Tests/DerivedReadOnlyBooleanTests.cs after published byte match
-Removed ONLY owned untracked regular copy tests/RPF.WindowsBase.Tests/DerivedReadOnlyBooleanTests.Helpers.cs after published byte match
-Removed ONLY owned untracked regular copy tests/RPF.WindowsBase.Tests/DerivedReadOnlyBooleanTests.Access.cs after published byte match

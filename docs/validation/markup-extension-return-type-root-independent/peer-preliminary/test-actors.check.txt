@@ -1,3 +1,0 @@
-/tmp/rpf-markup-return-type-current/artifacts/markup-return-type-current/windowsbase-runtime/RPF.WindowsBase.Tests.dll: OK
-/tmp/rpf-markup-return-type-current/artifacts/markup-return-type-current/presentation-runtime/RPF.Presentation.Tests.dll: OK
-/tmp/rpf-markup-return-type-current/artifacts/markup-return-type-current/skia-runtime/RPF.Wpf.Skia.Tests.dll: OK

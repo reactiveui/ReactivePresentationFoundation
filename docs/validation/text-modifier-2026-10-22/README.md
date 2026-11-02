@@ -13,14 +13,14 @@ The 102-case prior baseline also passes. The full product/test build has zero
 warnings/errors, with no new analyzer suppressions for TextModifier. Counts and
 per-class raw logs accompany this receipt.
 
-The [declaration report](declared-surface.json) has zero missing or extra rows
+The declaration report has zero missing or extra rows
 across all eight types added in these text-run sections. It compares declared
 accessible signatures, type/slot flags, ancestry, parameter names/defaults and
 explicit interfaces. Most attributes and recursive annotations remain outside
 the comparison; frozen inventory counts and complete-type certifications remain
 unchanged.
 
-The [unchanged-library receipt](unchanged-binary-caller.json) loads an application
+The unchanged-library receipt loads an application
 modifier compiled against genuine WPF 10.0.13 references. A caller compiled in
 that library invokes the abstract ModifyProperties slot and returns the same
 properties object on Linux/RPF. The host also checks empty-buffer behavior,

@@ -1,8 +1,0 @@
-System.Windows.Automation.Text.AnimationStyle
-System.Windows.Automation.Text.BulletStyle
-System.Windows.Automation.Text.CapStyle
-System.Windows.Automation.Text.FlowDirections
-System.Windows.Automation.Text.HorizontalTextAlignment
-System.Windows.Automation.Text.OutlineStyles
-System.Windows.Automation.Text.TextDecorationLineStyle
-System.Windows.Automation.Provider.ProviderOptions

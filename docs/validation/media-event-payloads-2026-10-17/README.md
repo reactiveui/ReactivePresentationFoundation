@@ -2,7 +2,7 @@
 
 The accepted candidate adds `CalendarModeChangedEventArgs`, `RenderingEventArgs` and `DownloadProgressEventArgs` as bounded standalone payload contracts. Calendar has a public two-mode constructor and inherited routed-event state. Rendering and download expose getters to consumers; their internal constructors are exercised through explicitly labeled standalone reflection setup. This evidence does not establish event producers, event owners, delivery, frame scheduling, actual downloads, full framework parity or official Windows-runtime replay.
 
-One shared [source-only evidence archive](evidence.tar.gz), pinned by [SHA256SUMS](SHA256SUMS), contains all three fixtures, the final frozen source closure, results and PDB-extracted sources, combined harness and exact linked test-source snapshot, verification tool sources and physical artifact hash receipts. It avoids duplicating the shared closure across three dossiers. Binary actors and retired runners are represented by hashes and retirement stream verification; executable binaries are not nested in this archive.
+One shared source-only evidence archive, pinned by SHA256SUMS, contains all three fixtures, the final frozen source closure, results and PDB-extracted sources, combined harness and exact linked test-source snapshot, verification tool sources and physical artifact hash receipts. It avoids duplicating the shared closure across three dossiers. Binary actors and retired runners are represented by hashes and retirement stream verification; executable binaries are not nested in this archive.
 
 | Payload | Raw full-type equality | Rejected leaf mutations | Whole-source executable lines | Conditional branches |
 | --- | --- | --- | --- | --- |

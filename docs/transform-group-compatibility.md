@@ -29,7 +29,7 @@ match WPF, and the nullable caller compiles against both libraries with warnings
 treated as errors. These audits exclude most raw custom attributes, recursive
 annotations, assembly identity and native runtime equivalence. Content-property
 metadata is separately asserted by a focused test.
-See the [validation receipts](validation/transform-group-2026-10-23/tests.json).
+See the validation receipts.
 
 The WPF `System.Windows.Markup.XamlReader` wrapper remains a separate missing API;
 the parsing test exercises RPF's existing System.Xaml entry point.

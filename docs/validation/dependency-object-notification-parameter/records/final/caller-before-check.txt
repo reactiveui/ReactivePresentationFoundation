@@ -1,2 +1,0 @@
-/workspace/rpf-api-workers/dependency-object-declared-contracts/validation/DependencyObjectNotificationParameter/Shared/Caller.cs: OK
-/tmp/rpf-dependency-object-notification-parameter-implementation/artifacts/notification-parameter/Genuine/bin/Release/net10.0-windows/Genuine.dll: OK

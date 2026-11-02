@@ -1,4 +1,0 @@
-artifacts/dependency-object-nonvirtual/implementation.patch: OK
-artifacts/dependency-object-nonvirtual/new-files.txt: OK
-artifacts/dependency-object-nonvirtual/new-files.sha256: OK
-docs/validation/dependency-object-nonvirtual/files.sha256: OK

@@ -1,4 +1,0 @@
-source /workspace/setup/activate.sh
-export DISPLAY=:104
-export LD_LIBRARY_PATH=/workspace/ReactivePresentationFoundation/artifacts/native/linux-x64:/workspace/toolchains/nuget/skiasharp.nativeassets.linux.nodependencies/4.153.1/runtimes/linux-x64/native:/workspace/toolchains/nuget/harfbuzzsharp.nativeassets.linux/14.2.1.301/runtimes/linux-x64/native:$LD_LIBRARY_PATH
-DOTNET_GCHeapHardLimit=0x20000000 timeout 20s dotnet artifacts/decorator-consumer-recovery/final-runtime/probe/DecoratorContent.Probe.dll sample /workspace/ReactivePresentationFoundation/artifacts/decorator-consumer-recovery/runs/final-sample-018

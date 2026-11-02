@@ -1,3 +1,0 @@
-System.Windows.Media.ImageSourceConverter
-System.Windows.Media.ImageSourceValueSerializer
-System.Windows.Media.ImageSource

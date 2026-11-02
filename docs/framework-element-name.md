@@ -10,4 +10,4 @@ Name metadata sets `UIPropertyMetadata.IsAnimationProhibited` and no layout or i
 
 The [scoped validation](validation/framework-element-name/README.md) keeps the prerequisite separate, records genuine Microsoft-reference-compiled baseline and candidate probes, and checks supported source styles, binding, aliases, thread access, animation rejection and generated fields.
 
-The original [isolated failure probes](validation/framework-element-name/known-gaps/README.md) recorded three signature gaps. Subsequent [Style setters](style-setters.md), [SetBinding validation](validation/setbinding-current/README.md) and [UIElementCollection.Add](uielementcollection-add.md) address those selected contracts. Their scoped evidence does not establish full SDK migration parity.
+The original isolated failure probes recorded three signature gaps. Subsequent [Style setters](style-setters.md), [SetBinding validation](validation/setbinding-current/README.md) and [UIElementCollection.Add](uielementcollection-add.md) address those selected contracts. Their scoped evidence does not establish full SDK migration parity.

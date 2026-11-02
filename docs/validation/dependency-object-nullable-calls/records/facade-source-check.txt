@@ -1,1 +1,0 @@
-src/RPF.WindowsBase.Facade/TypeForwarders.cs: OK

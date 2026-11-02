@@ -1,5 +1,0 @@
-framework	owner_build	focused_build	focused_total	focused_passed	focused_failed	focused_skipped	actor_sha256
-net8.0	0	0	7	7	0	0	8eb23d8dd1c0a226860884d10c2502befceb3981200195be66bc197951a45792
-net9.0	0	0	7	7	0	0	a733ad78abbd70fe6b8a830c9055f0c6f6879756a5f42fdca5028492ebffba73
-net10.0	0	0	7	7	0	0	ca6f95b8f4fd68df2c47348b325ea1d9ee93efd4f1c0c6e9cf46c390e886eef1
-net11.0	0	0	7	7	0	0	0cce983533fd86846491d30a26795f6419d8483ec2de46b086b60723f5b31f11

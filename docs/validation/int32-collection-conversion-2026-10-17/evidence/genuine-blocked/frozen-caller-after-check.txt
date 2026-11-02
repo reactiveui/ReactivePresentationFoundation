@@ -1,2 +1,0 @@
-/workspace/scratch/int32-collection-conversion-v292-genuine/frozen-caller/Int32CollectionConversionReferenceCaller.dll: OK
-/workspace/scratch/int32-collection-conversion-v292-genuine/frozen-caller/Int32CollectionConversionReferenceCaller.pdb: OK

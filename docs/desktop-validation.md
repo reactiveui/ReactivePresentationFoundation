@@ -19,7 +19,7 @@ The current wave covers repeated button actions, drag handles, grid resizing, ma
 
 The package inspection records **15 coherent local packages at 0.1.0-preview.0.89**. Their only native payloads are Linux x64 `librpf_native.so` and `librpf_window.so`. The inspection covers package versions, licensing, hashes, zip contents and exclusion of test helpers. It is not a complete six-RID distribution or release verification.
 
-The published [validation manifest](validation/desktop-interaction-2026-10-14/validation.json) records exact evidence hashes and scopes. Full logs and package inspection remain ignored local artifacts:
+The published validation manifest records exact evidence hashes and scopes. Full logs and package inspection remain ignored local artifacts:
 
 - Presentation: `artifacts/interaction-presentation-scope-thumb-tests-net{8,9,11}.0-gate11.log` and `artifacts/interaction-presentation-scope-thumb-tests-net10-gate10.log`.
 - Platform: `artifacts/interaction-platform-host-tests-net{8,9,10,11}.0-gate3.log`.
@@ -31,7 +31,7 @@ Earlier interaction logs with 735 presentation tests or 105 platform tests descr
 
 ### SDK lab captures
 
-The six published captures are [baseline](validation/desktop-interaction-2026-10-14/baseline.png), [masked](validation/desktop-interaction-2026-10-14/masked.png), [alternate mask](validation/desktop-interaction-2026-10-14/alternate-mask.png), [resized](validation/desktop-interaction-2026-10-14/resized.png), [help](validation/desktop-interaction-2026-10-14/help.png) and [message](validation/desktop-interaction-2026-10-14/message.png). Review them with the [scene report](validation/desktop-interaction-2026-10-14/scenes.txt). The published copies preserve the local output bytes; they are not Microsoft WPF reference images.
+The six published captures are baseline, masked, alternate mask, resized, help and message. Review them with the scene report. The published copies preserve the local output bytes; they are not Microsoft WPF reference images.
 
 The report records a six-code-unit password length, default mask U+25CF, configured Segoe UI at size 22, pane widths of approximately 629.33 and 314.67 DIPs, an 8-DIP divider, and open help/message states. It does not record plaintext or resolved fallback fonts. The probe assigns password, mask, grid width and open state directly. Its Skia captures show arranged control content, including the separate help/message content; they are not operating-system screenshots, physical typing/dragging evidence or WPF pixel comparisons.
 

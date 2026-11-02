@@ -1,8 +1,0 @@
-/tmp/four-owner-focused-v3363/bin/Focused/release/RPF.Wpf.Compatibility.dll
-/tmp/four-owner-focused-v3363/bin/Focused/release/RPF.Wpf.Compatibility.pdb
-/tmp/four-owner-focused-v3363/bin/Focused/release/RPF.BuildTools.dll
-/tmp/four-owner-focused-v3363/bin/Focused/release/RPF.BuildTools.pdb
-/tmp/uia-admission-tools-v3228/bin/InspectPackages/release/InspectPackages.dll
-/tmp/uia-admission-tools-v3228/bin/InspectPackages/release/InspectPackages.pdb
-/tmp/uia-admission-tools-v3228/bin/Release/release/Release.dll
-/tmp/uia-admission-tools-v3228/bin/Release/release/Release.pdb
