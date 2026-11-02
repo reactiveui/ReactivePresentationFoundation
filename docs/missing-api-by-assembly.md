@@ -3,7 +3,7 @@
 | Assembly | Missing types | Missing members |
 |---|---:|---:|
 | PresentationFramework | 233 | 4122 |
-| PresentationCore | 86 | 2329 |
+| PresentationCore | 79 | 2298 |
 | WindowsBase | 6 | 71 |
 | System.Xaml | 0 | 4 |
 
@@ -302,12 +302,7 @@ Missing types: 136. Missing members (including on missing types): 2820.
 - `System.IO.Packaging.PackWebResponse` (class) - 9 members
 
 ### System.Windows
-- `System.Windows.DataObjectExtensions` (class) - 4 members
 - `System.Windows.DragDrop` (class) - 37 members
-- `System.Windows.DragEventArgs` (class) - 6 members
-- `System.Windows.DragEventHandler` (delegate) - 4 members
-- `System.Windows.EventRoute` (class) - 6 members
-- `System.Windows.ITypedDataObject` (interface) - 4 members
 - `System.Windows.StrokeCollectionConverter` (class) - 6 members
 - `System.Windows.UIElement3D` (class) - 325 members
 
@@ -331,8 +326,6 @@ Missing types: 136. Missing members (including on missing types): 2820.
 - `System.Windows.Ink.StrokeCollectionChangedEventHandler` (delegate) - 4 members
 - `System.Windows.Ink.StrokeHitEventArgs` (class) - 2 members
 - `System.Windows.Ink.StrokeHitEventHandler` (delegate) - 4 members
-- `System.Windows.Ink.StylusPointsReplacedEventArgs` (class) - 3 members
-- `System.Windows.Ink.StylusPointsReplacedEventHandler` (delegate) - 4 members
 
 ### System.Windows.Input
 - `System.Windows.Input.Stylus` (class) - 84 members
