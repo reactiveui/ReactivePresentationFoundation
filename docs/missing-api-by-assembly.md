@@ -3,7 +3,7 @@
 | Assembly | Missing types | Missing members |
 |---|---:|---:|
 | PresentationFramework | 269 | 4736 |
-| PresentationCore | 125 | 2649 |
+| PresentationCore | 118 | 2596 |
 | WindowsBase | 6 | 71 |
 | System.Xaml | 0 | 4 |
 
@@ -387,13 +387,6 @@ Missing types: 136. Missing members (including on missing types): 2820.
 - `System.Windows.Input.KeyGestureConverter` (class) - 5 members
 - `System.Windows.Input.KeyGestureValueSerializer` (class) - 5 members
 - `System.Windows.Input.Manipulation` (class) - 12 members
-- `System.Windows.Input.ManipulationBoundaryFeedbackEventArgs` (class) - 4 members
-- `System.Windows.Input.ManipulationCompletedEventArgs` (class) - 8 members
-- `System.Windows.Input.ManipulationDelta` (class) - 5 members
-- `System.Windows.Input.ManipulationDeltaEventArgs` (class) - 12 members
-- `System.Windows.Input.ManipulationInertiaStartingEventArgs` (class) - 10 members
-- `System.Windows.Input.ManipulationStartedEventArgs` (class) - 6 members
-- `System.Windows.Input.ManipulationStartingEventArgs` (class) - 8 members
 - `System.Windows.Input.MouseGestureConverter` (class) - 5 members
 - `System.Windows.Input.MouseGestureValueSerializer` (class) - 5 members
 - `System.Windows.Input.Stylus` (class) - 84 members
