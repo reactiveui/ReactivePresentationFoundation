@@ -1,0 +1,157 @@
+// Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
+// Chris Pulman and contributors licenses this file to you under the MIT license.
+// See the LICENSE file in the project root for full license information.
+using System.Collections;
+using System.Collections.Generic;
+
+namespace System.Windows.Documents;
+
+#nullable disable annotations
+
+/// <summary>Holds the columns of a table in order.</summary>
+public sealed class TableColumnCollection : IList<TableColumn>, IList
+{
+    /// <summary>Stores the columns of the collection.</summary>
+    private readonly List<TableColumn> _items = [];
+
+    /// <summary>Initializes a new instance of the <see cref="TableColumnCollection"/> class.</summary>
+    internal TableColumnCollection()
+    {
+    }
+
+    /// <summary>Gets or sets the number of columns the collection can hold before it grows.</summary>
+    public int Capacity
+    {
+        get => _items.Capacity;
+        set => _items.Capacity = value;
+    }
+
+    /// <summary>Gets the number of columns in the collection.</summary>
+    public int Count => _items.Count;
+
+    /// <summary>Gets whether the collection is read-only, which it never is.</summary>
+    public bool IsReadOnly => false;
+
+    /// <summary>Gets whether the collection is synchronized, which it never is.</summary>
+    public bool IsSynchronized => false;
+
+    /// <summary>Gets the object that synchronizes access to the collection.</summary>
+    public object SyncRoot => _items;
+
+    /// <summary>Gets or sets the columns at an index.</summary>
+    /// <param name="index">The zero-based index.</param>
+    /// <returns>The item at the index.</returns>
+    public TableColumn this[int index]
+    {
+        get => _items[index];
+        set
+        {
+            ArgumentNullException.ThrowIfNull(value);
+            _items[index] = value;
+        }
+    }
+
+    /// <summary>Adds an item to the end of the collection.</summary>
+    /// <param name="item">The item to add.</param>
+    public void Add(TableColumn item)
+    {
+        ArgumentNullException.ThrowIfNull(item);
+        _items.Add(item);
+    }
+
+    /// <summary>Removes every item from the collection.</summary>
+    public void Clear() => _items.Clear();
+
+    /// <summary>Reports whether the collection holds an item.</summary>
+    /// <param name="item">The item to find.</param>
+    /// <returns>Whether the item is in the collection.</returns>
+    public bool Contains(TableColumn item) => _items.Contains(item);
+
+    /// <summary>Copies the items to an array.</summary>
+    /// <param name="array">The destination array.</param>
+    /// <param name="index">The index in the array to start at.</param>
+    public void CopyTo(Array array, int index) => ((ICollection)_items).CopyTo(array, index);
+
+    /// <summary>Copies the items to an array of the item type.</summary>
+    /// <param name="array">The destination array.</param>
+    /// <param name="arrayIndex">The index in the array to start at.</param>
+    public void CopyTo(TableColumn[] array, int arrayIndex) => _items.CopyTo(array, arrayIndex);
+
+    /// <summary>Finds the index of an item.</summary>
+    /// <param name="item">The item to find.</param>
+    /// <returns>The zero-based index, or -1 when the item is not in the collection.</returns>
+    public int IndexOf(TableColumn item) => _items.IndexOf(item);
+
+    /// <summary>Inserts an item at an index.</summary>
+    /// <param name="index">The zero-based index to insert at.</param>
+    /// <param name="item">The item to insert.</param>
+    public void Insert(int index, TableColumn item)
+    {
+        ArgumentNullException.ThrowIfNull(item);
+        _items.Insert(index, item);
+    }
+
+    /// <summary>Removes the first occurrence of an item.</summary>
+    /// <param name="item">The item to remove.</param>
+    /// <returns>Whether the item was removed.</returns>
+    public bool Remove(TableColumn item) => _items.Remove(item);
+
+    /// <summary>Removes the item at an index.</summary>
+    /// <param name="index">The zero-based index of the item to remove.</param>
+    public void RemoveAt(int index) => _items.RemoveAt(index);
+
+    /// <summary>Removes a range of items.</summary>
+    /// <param name="index">The zero-based index of the first item to remove.</param>
+    /// <param name="count">The number of items to remove.</param>
+    public void RemoveRange(int index, int count) => _items.RemoveRange(index, count);
+
+    /// <summary>Returns an enumerator over the items.</summary>
+    /// <returns>The enumerator.</returns>
+    public IEnumerator<TableColumn> GetEnumerator() => _items.GetEnumerator();
+
+    /// <summary>Releases the unused capacity of the collection.</summary>
+    public void TrimToSize() => _items.TrimExcess();
+
+    /// <inheritdoc/>
+    bool IList.IsFixedSize => false;
+
+    /// <inheritdoc/>
+    bool IList.IsReadOnly => false;
+
+    /// <inheritdoc/>
+    object IList.this[int index]
+    {
+        get => _items[index];
+        set => this[index] = (TableColumn)value;
+    }
+
+    /// <inheritdoc/>
+    int IList.Add(object value)
+    {
+        Add((TableColumn)value);
+        return Count - 1;
+    }
+
+    /// <inheritdoc/>
+    void IList.Clear() => Clear();
+
+    /// <inheritdoc/>
+    bool IList.Contains(object value) => value is TableColumn item && Contains(item);
+
+    /// <inheritdoc/>
+    int IList.IndexOf(object value) => value is TableColumn item ? IndexOf(item) : -1;
+
+    /// <inheritdoc/>
+    void IList.Insert(int index, object value) => Insert(index, (TableColumn)value);
+
+    /// <inheritdoc/>
+    void IList.Remove(object value) => _ = value is TableColumn item && Remove(item);
+
+    /// <inheritdoc/>
+    void IList.RemoveAt(int index) => RemoveAt(index);
+
+    /// <inheritdoc/>
+    IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
+}
+
+#nullable restore annotations

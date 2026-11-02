@@ -1,0 +1,65 @@
+// Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
+// Chris Pulman and contributors licenses this file to you under the MIT license.
+// See the LICENSE file in the project root for full license information.
+using System.Collections.Generic;
+using System.Windows.Automation.Peers;
+
+namespace System.Windows.Documents;
+
+#nullable disable annotations
+
+/// <summary>Shows content in rows and columns of cells.</summary>
+public class Table : Block
+{
+    /// <summary>Identifies the CellSpacing dependency property.</summary>
+    public static readonly DependencyProperty CellSpacingProperty = DependencyProperty.Register(
+        nameof(CellSpacing),
+        typeof(double),
+        typeof(Table),
+        new(DefaultCellSpacing));
+
+    /// <summary>The space between cells when none is set.</summary>
+    private const double DefaultCellSpacing = 2;
+
+    /// <summary>Stores the columns of the table.</summary>
+    private TableColumnCollection _columns;
+
+    /// <summary>Stores the row groups of the table.</summary>
+    private TableRowGroupCollection _rowGroups;
+
+    /// <summary>Gets or sets the space between the cells of the table.</summary>
+    public double CellSpacing
+    {
+        get => (double)GetValue(CellSpacingProperty);
+        set => SetValue(CellSpacingProperty, value);
+    }
+
+    /// <summary>Gets the columns of the table.</summary>
+    public TableColumnCollection Columns => _columns ??= new();
+
+    /// <summary>Gets the row groups of the table.</summary>
+    public TableRowGroupCollection RowGroups => _rowGroups ??= new();
+
+    /// <summary>Gets the content of the table, which is its row groups.</summary>
+    internal override IEnumerable<TextElement> Children => RowGroups;
+
+    /// <summary>Signals that the table is about to be initialized.</summary>
+    public override void BeginInit()
+    {
+    }
+
+    /// <summary>Signals that the table has been initialized.</summary>
+    public override void EndInit()
+    {
+    }
+
+    /// <summary>Reports whether the columns of the table should be serialized.</summary>
+    /// <returns>Whether the table has columns.</returns>
+    public bool ShouldSerializeColumns() => Columns.Count > 0;
+
+    /// <summary>Creates the automation peer of the table. Table automation is not implemented on this platform, so there is no peer.</summary>
+    /// <returns>Always null.</returns>
+    protected virtual AutomationPeer OnCreateAutomationPeer() => null;
+}
+
+#nullable restore annotations

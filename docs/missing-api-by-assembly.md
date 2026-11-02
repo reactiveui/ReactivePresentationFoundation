@@ -2,7 +2,7 @@
 
 | Assembly | Missing types | Missing members |
 |---|---:|---:|
-| PresentationFramework | 250 | 4331 |
+| PresentationFramework | 241 | 4220 |
 | PresentationCore | 113 | 2544 |
 | WindowsBase | 6 | 71 |
 | System.Xaml | 0 | 4 |
@@ -239,15 +239,6 @@ Missing types: 269. Missing members (including on missing types): 4736.
 - `System.Windows.Documents.Glyphs` (class) - 29 members
 - `System.Windows.Documents.PageContent` (class) - 11 members
 - `System.Windows.Documents.PageContentCollection` (class) - 4 members
-- `System.Windows.Documents.Table` (class) - 10 members
-- `System.Windows.Documents.TableCell` (class) - 22 members
-- `System.Windows.Documents.TableCellCollection` (class) - 17 members
-- `System.Windows.Documents.TableColumn` (class) - 5 members
-- `System.Windows.Documents.TableColumnCollection` (class) - 17 members
-- `System.Windows.Documents.TableRow` (class) - 3 members
-- `System.Windows.Documents.TableRowCollection` (class) - 17 members
-- `System.Windows.Documents.TableRowGroup` (class) - 3 members
-- `System.Windows.Documents.TableRowGroupCollection` (class) - 17 members
 - `System.Windows.Documents.Typography` (class) - 172 members
 
 ### System.Windows.Documents.Serialization
