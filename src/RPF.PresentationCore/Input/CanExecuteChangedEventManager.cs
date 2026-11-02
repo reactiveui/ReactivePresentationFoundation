@@ -71,6 +71,14 @@ public class CanExecuteChangedEventManager : WeakEventManager
         typedSource.CanExecuteChanged -= OnCanExecuteChanged;
     }
 
+    /// <summary>Purges dead command listeners using the base listener-list handling.</summary>
+    /// <param name="source">The live command, or null when it has been collected.</param>
+    /// <param name="data">The command's listener list.</param>
+    /// <param name="purgeAll">Whether all command data is being discarded.</param>
+    /// <returns>Whether dead registrations or the entire command entry were removed.</returns>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Style", "SST1181", Justification = "Preserves the WPF protected Purge override on CanExecuteChangedEventManager.")]
+    protected override bool Purge(object source, object data, bool purgeAll) => base.Purge(source, data, purgeAll);
+
     /// <summary>Delivers a CanExecuteChanged notification to its weak listeners.</summary>
     /// <param name="sender">The command that raised the event.</param>
     /// <param name="args">The original notification arguments.</param>
