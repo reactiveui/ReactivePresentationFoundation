@@ -3,7 +3,7 @@
 | Assembly | Missing types | Missing members |
 |---|---:|---:|
 | PresentationFramework | 233 | 4122 |
-| PresentationCore | 76 | 2259 |
+| PresentationCore | 73 | 2213 |
 | WindowsBase | 6 | 71 |
 | System.Xaml | 0 | 4 |
 
@@ -302,7 +302,6 @@ Missing types: 136. Missing members (including on missing types): 2820.
 - `System.IO.Packaging.PackWebResponse` (class) - 9 members
 
 ### System.Windows
-- `System.Windows.DragDrop` (class) - 37 members
 - `System.Windows.StrokeCollectionConverter` (class) - 6 members
 - `System.Windows.UIElement3D` (class) - 325 members
 
@@ -343,8 +342,7 @@ Missing types: 136. Missing members (including on missing types): 2820.
 - `System.Windows.Interop.D3DImage` (class) - 26 members
 - `System.Windows.Interop.HwndSource` (class) - 32 members
 - `System.Windows.Interop.HwndTarget` (class) - 8 members
-- `System.Windows.Interop.Imaging` (class) - 3 members
-- `System.Windows.Interop.InteropBitmap` (class) - 7 members
+- `System.Windows.Interop.InteropBitmap` (class) - 4 members
 
 ### System.Windows.Media
 - `System.Windows.Media.FontEmbeddingManager` (class) - 4 members
@@ -361,7 +359,6 @@ Missing types: 136. Missing members (including on missing types): 2820.
 - `System.Windows.Media.Imaging.BitmapEncoder` (class) - 10 members
 - `System.Windows.Media.Imaging.BitmapFrame` (class) - 15 members
 - `System.Windows.Media.Imaging.BitmapMetadata` (class) - 26 members
-- `System.Windows.Media.Imaging.BitmapPalette` (class) - 3 members
 - `System.Windows.Media.Imaging.BitmapPalettes` (class) - 24 members
 - `System.Windows.Media.Imaging.BmpBitmapDecoder` (class) - 2 members
 - `System.Windows.Media.Imaging.BmpBitmapEncoder` (class) - 1 members
