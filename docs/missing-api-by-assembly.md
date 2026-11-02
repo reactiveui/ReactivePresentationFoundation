@@ -2,7 +2,7 @@
 
 | Assembly | Missing types | Missing members |
 |---|---:|---:|
-| PresentationFramework | 236 | 4160 |
+| PresentationFramework | 233 | 4122 |
 | PresentationCore | 113 | 2544 |
 | WindowsBase | 6 | 71 |
 | System.Xaml | 0 | 4 |
@@ -206,7 +206,6 @@ Missing types: 269. Missing members (including on missing types): 4736.
 - `System.Windows.Controls.Primitives.GridViewRowPresenterBase` (class) - 7 members
 - `System.Windows.Controls.Primitives.IItemContainerGenerator` (interface) - 10 members
 - `System.Windows.Controls.Primitives.IRecyclingItemContainerGenerator` (interface) - 1 members
-- `System.Windows.Controls.Primitives.IScrollInfo` (interface) - 24 members
 - `System.Windows.Controls.Primitives.LayoutInformation` (class) - 3 members
 - `System.Windows.Controls.Primitives.MultiSelector` (class) - 8 members
 - `System.Windows.Controls.Primitives.ScrollBar` (class) - 34 members
@@ -252,8 +251,6 @@ Missing types: 269. Missing members (including on missing types): 4736.
 
 ### System.Windows.Interop
 - `System.Windows.Interop.DynamicScriptObject` (class) - 7 members
-- `System.Windows.Interop.IErrorPage` (interface) - 8 members
-- `System.Windows.Interop.IProgressPage` (interface) - 6 members
 
 ### System.Windows.Markup
 - `System.Windows.Markup.EventSetterHandlerConverter` (class) - 5 members
