@@ -2,7 +2,7 @@
 
 | Assembly | Missing types | Missing members |
 |---|---:|---:|
-| PresentationFramework | 268 | 4584 |
+| PresentationFramework | 267 | 4524 |
 | PresentationCore | 113 | 2544 |
 | WindowsBase | 6 | 71 |
 | System.Xaml | 0 | 4 |
@@ -29,7 +29,6 @@ Missing types: 269. Missing members (including on missing types): 4736.
 - `System.Windows.Localization` (class) - 6 members
 - `System.Windows.MessageBox` (class) - 12 members
 - `System.Windows.SystemCommands` (class) - 10 members
-- `System.Windows.SystemFonts` (class) - 60 members
 - `System.Windows.TemplateBindingExpression` (class) - 1 members
 - `System.Windows.TemplateBindingExpressionConverter` (class) - 3 members
 - `System.Windows.TemplateBindingExtension` (class) - 6 members
