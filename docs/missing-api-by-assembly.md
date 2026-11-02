@@ -3,7 +3,7 @@
 | Assembly | Missing types | Missing members |
 |---|---:|---:|
 | PresentationFramework | 269 | 4736 |
-| PresentationCore | 133 | 2776 |
+| PresentationCore | 130 | 2744 |
 | WindowsBase | 6 | 71 |
 | System.Xaml | 0 | 4 |
 
@@ -357,10 +357,6 @@ Missing types: 136. Missing members (including on missing types): 2820.
 ### System.Windows.Diagnostics
 - `System.Windows.Diagnostics.VisualDiagnostics` (class) - 4 members
 
-### System.Windows.Documents
-- `System.Windows.Documents.DocumentPaginator` (class) - 18 members
-- `System.Windows.Documents.DynamicDocumentPaginator` (class) - 13 members
-- `System.Windows.Documents.IDocumentPaginatorSource` (interface) - 1 members
 
 ### System.Windows.Ink
 - `System.Windows.Ink.DrawingAttributeIds` (class) - 7 members
