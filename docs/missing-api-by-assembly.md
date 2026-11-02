@@ -3,7 +3,7 @@
 | Assembly | Missing types | Missing members |
 |---|---:|---:|
 | PresentationFramework | 269 | 4736 |
-| PresentationCore | 136 | 2820 |
+| PresentationCore | 134 | 2790 |
 | WindowsBase | 6 | 71 |
 | System.Xaml | 0 | 4 |
 
@@ -407,8 +407,6 @@ Missing types: 136. Missing members (including on missing types): 2820.
 - `System.Windows.Input.MouseGestureValueSerializer` (class) - 5 members
 - `System.Windows.Input.NavigationCommands` (class) - 16 members
 - `System.Windows.Input.Stylus` (class) - 84 members
-- `System.Windows.Input.TextComposition` (class) - 9 members
-- `System.Windows.Input.TextCompositionManager` (class) - 21 members
 
 ### System.Windows.Input.StylusPlugIns
 - `System.Windows.Input.StylusPlugIns.DynamicRenderer` (class) - 18 members
