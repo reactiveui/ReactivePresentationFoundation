@@ -39,7 +39,10 @@ internal static class MacFolderDialog
         panel.ShowsHiddenFiles = model.ShowHiddenItems;
         panel.Title = model.Title;
 
-        var directory = InitialDirectory(model);
+        var root = Directory.Exists(model.RootDirectory) ? new FolderDialogRoot(model.RootDirectory) : null;
+        var directory = root is null
+            ? InitialDirectory(model)
+            : root.ChooseInitial(model.FolderName, model.InitialDirectory, model.DefaultDirectory);
 
         if (directory is not null)
         {
@@ -48,11 +51,11 @@ internal static class MacFolderDialog
 
         while (Run(panel, owner))
         {
-            var urls = panel.Urls;
-            var names = new string[urls.Length];
-            for (var i = 0; i < urls.Length; i++)
+            var names = ReadSelection(panel);
+            if (root?.AllowsAll(names) == false)
             {
-                names[i] = urls[i].Path ?? throw new InvalidOperationException("The selected Cocoa URL is not a filesystem path.");
+                panel.DirectoryUrl = NSUrl.FromFilename(root.Root);
+                continue;
             }
 
             FolderDialogSelection.ResolveLinks(names, model.DereferenceLinks);
@@ -63,6 +66,21 @@ internal static class MacFolderDialog
         }
 
         return false;
+    }
+
+    /// <summary>Reads the complete set of selected local paths from the panel.</summary>
+    /// <param name="panel">The completed panel.</param>
+    /// <returns>The selected filesystem paths.</returns>
+    private static string[] ReadSelection(NSOpenPanel panel)
+    {
+        var urls = panel.Urls;
+        var names = new string[urls.Length];
+        for (var index = 0; index < urls.Length; index++)
+        {
+            names[index] = urls[index].Path ?? throw new InvalidOperationException("The selected Cocoa URL is not a filesystem path.");
+        }
+
+        return names;
     }
 
     /// <summary>Chooses the first available directory hint.</summary>
