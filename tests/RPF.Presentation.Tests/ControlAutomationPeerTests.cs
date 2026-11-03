@@ -84,6 +84,27 @@ public sealed class ControlAutomationPeerTests
         await Assert.That(peer.GetPattern(PatternInterface.ExpandCollapse)).IsSameReferenceAs(peer);
     }
 
+    /// <summary>A collapsed expander exposes its header and hides its content.</summary>
+    /// <returns>A task representing the asynchronous assertions.</returns>
+    [Test]
+    public async Task ExpanderPeerHidesTheContentWhenCollapsed()
+    {
+        var peer = new ExpanderAutomationPeer(new Expander { Header = new TextBlock(), Content = new Button() });
+
+        await Assert.That(CountChildren<ButtonAutomationPeer>(peer)).IsEqualTo(0);
+        await Assert.That(CountChildren<TextBlockAutomationPeer>(peer)).IsEqualTo(1);
+    }
+
+    /// <summary>An expanded expander exposes its content.</summary>
+    /// <returns>A task representing the asynchronous assertions.</returns>
+    [Test]
+    public async Task ExpanderPeerExposesTheContentWhenExpanded()
+    {
+        var peer = new ExpanderAutomationPeer(new Expander { Header = new TextBlock(), Content = new Button(), IsExpanded = true });
+
+        await Assert.That(CountChildren<ButtonAutomationPeer>(peer)).IsEqualTo(1);
+    }
+
     /// <summary>The grid splitter peer exposes itself for the transform pattern.</summary>
     /// <returns>A task representing the asynchronous assertions.</returns>
     [Test]
@@ -162,5 +183,24 @@ public sealed class ControlAutomationPeerTests
 
         await Assert.That(peer.GetAutomationControlType()).IsEqualTo(AutomationControlType.Pane);
         await Assert.That(peer.GetClassName()).IsEqualTo("Viewport3D");
+    }
+
+    /// <summary>Counts the child peers of a given type.</summary>
+    /// <typeparam name="T">The peer type to count.</typeparam>
+    /// <param name="peer">The parent peer.</param>
+    /// <returns>The number of matching child peers.</returns>
+    private static int CountChildren<T>(AutomationPeer peer)
+        where T : AutomationPeer
+    {
+        var count = 0;
+        foreach (var child in peer.GetChildren())
+        {
+            if (child is T)
+            {
+                count++;
+            }
+        }
+
+        return count;
     }
 }
