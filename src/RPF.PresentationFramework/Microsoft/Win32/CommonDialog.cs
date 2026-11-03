@@ -38,8 +38,7 @@ public abstract class CommonDialog
         }
 
         var app = Application.CurrentOrNull;
-        var owner = app?.CheckAccess() == true ? app.MainWindow : null;
-        return ShowCore(owner is { IsVisible: true } ? owner : null);
+        return ShowCore(app?.CheckAccess() == true ? FindDefaultManagedOwner(app) : null);
     }
 
     /// <summary>Shows a dialog associated with an existing window.</summary>
@@ -95,6 +94,44 @@ public abstract class CommonDialog
         }
 
         throw new InvalidOperationException("Show the dialog on its construction thread.");
+    }
+
+    /// <summary>Finds the active managed owner or a compatible main-window fallback.</summary>
+    /// <param name="app">The application on the current dispatcher.</param>
+    /// <returns>The selected owner, or null when no active owner is known.</returns>
+    private static Window FindDefaultManagedOwner(Application app)
+    {
+        var canReportActivation = false;
+        Window active = null;
+        foreach (var window in app.Windows.Snapshot())
+        {
+            if (!window.CheckAccess() || !window.IsVisible || window.NativeHost is not RPF.Presentation.IActiveWindowHost { IsOpen: true } host)
+            {
+                continue;
+            }
+
+            canReportActivation = true;
+            if (host.IsActive)
+            {
+                if (active is not null)
+                {
+                    return null;
+                }
+
+                active = window;
+            }
+        }
+
+        return canReportActivation ? active : FindCompatibleMainOwner(app);
+    }
+
+    /// <summary>Uses the visible main window when hosts do not report activation.</summary>
+    /// <param name="app">The application on the current dispatcher.</param>
+    /// <returns>The compatible fallback, or null.</returns>
+    private static Window FindCompatibleMainOwner(Application app)
+    {
+        var main = app.MainWindow;
+        return main?.CheckAccess() == true && main.IsVisible ? main : null;
     }
 
     /// <summary>Finds the RPF window, if any, represented by an active native handle.</summary>

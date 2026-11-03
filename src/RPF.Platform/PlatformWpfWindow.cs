@@ -7,7 +7,7 @@ using System.Runtime.ExceptionServices;
 namespace RPF.Platform;
 
 /// <summary>Provides rust wpf window behavior.</summary>
-public sealed class PlatformWpfWindow : IPopupWindowHost, IWin32WindowHost, IWin32WindowOwnerHost, IWaylandDialogParentHost
+public sealed class PlatformWpfWindow : IPopupWindowHost, IWin32WindowHost, IWin32WindowOwnerHost, IWaylandDialogParentHost, IActiveWindowHost
 {
     /// <summary>The native pointer button press event kind.</summary>
     private const int PointerButtonPressed = 4;
@@ -158,6 +158,16 @@ public sealed class PlatformWpfWindow : IPopupWindowHost, IWin32WindowHost, IWin
 
     /// <summary>Gets the is open.</summary>
     public bool IsOpen { get; private set; }
+
+    /// <inheritdoc />
+    bool IActiveWindowHost.IsActive
+    {
+        get
+        {
+            VerifyAccess();
+            return CanPump && _backend.IsActive(_handle) == 1;
+        }
+    }
 
     /// <inheritdoc />
     IntPtr IWin32WindowHost.WindowHandle
