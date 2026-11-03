@@ -10,6 +10,12 @@ namespace RPF.Wayland.Protocol;
 /// <summary>A keyboard device (wl_keyboard).</summary>
 internal sealed class WlKeyboard : WaylandObject
 {
+    /// <summary>The release request opcode, available since version 3.</summary>
+    private const int ReleaseRequest = 0;
+
+    /// <summary>The first protocol version that supports release.</summary>
+    private const uint ReleaseVersion = 3;
+
     /// <summary>The keymap event opcode.</summary>
     private const int KeymapEvent = 0;
 
@@ -30,6 +36,9 @@ internal sealed class WlKeyboard : WaylandObject
 
     /// <summary>The wl_keyboard.key_state value for released.</summary>
     private const uint KeyReleased = 0;
+
+    /// <summary>Whether the device has been retired.</summary>
+    private bool _released;
 
     /// <summary>Initializes a new instance of the <see cref="WlKeyboard"/> class.</summary>
     /// <param name="connection">The owning connection.</param>
@@ -56,9 +65,39 @@ internal sealed class WlKeyboard : WaylandObject
     /// <summary>Gets or sets the handler called when the compositor reports repeat settings, with the rate per second and the delay in milliseconds.</summary>
     internal Action<int, int>? RepeatInfoChanged { get; set; }
 
+    /// <summary>Retires this device and releases it on versions supporting the request.</summary>
+    /// <param name="version">The bound seat version inherited by the device.</param>
+    internal void Release(uint version)
+    {
+        if (_released)
+        {
+            return;
+        }
+
+        _released = true;
+        Entered = null;
+        Left = null;
+        KeyChanged = null;
+        KeymapReceived = null;
+        ModifiersChanged = null;
+        RepeatInfoChanged = null;
+        if (version < ReleaseVersion)
+        {
+            return;
+        }
+
+        var writer = Request(ReleaseRequest);
+        writer.End();
+    }
+
     /// <inheritdoc />
     internal override void Dispatch(int opcode, ref WireReader body)
     {
+        if (_released && opcode != KeymapEvent)
+        {
+            return;
+        }
+
         _ = opcode switch
         {
             KeymapEvent => AnnounceKeymap(ref body),
@@ -81,7 +120,10 @@ internal sealed class WlKeyboard : WaylandObject
         var descriptor = Connection.TakeDescriptor();
         try
         {
-            KeymapReceived?.Invoke(descriptor, checked((int)size));
+            if (!_released)
+            {
+                KeymapReceived?.Invoke(descriptor, checked((int)size));
+            }
         }
         finally
         {

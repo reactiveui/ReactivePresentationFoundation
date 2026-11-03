@@ -316,6 +316,17 @@ internal sealed unsafe class WaylandWindow : IDisposable
     /// <summary>Queues a pointer exit.</summary>
     internal void OnPointerLeft() => Input.Push(PointerPacket(InputPacket.PointerExited, 0));
 
+    /// <summary>Cancels outstanding pointer input when the seat loses its pointer.</summary>
+    internal void OnPointerCapabilityLost()
+    {
+        LeftButtonDown = false;
+        Array.Clear(_pendingWheel);
+        Array.Clear(_pendingScroll);
+        Array.Clear(_scrollRemainder);
+        Input.Push(PointerPacket(InputPacket.PointerCanceled, 0));
+        OnPointerLeft();
+    }
+
     /// <summary>Queues a button transition.</summary>
     /// <param name="evdevButton">The Linux button code.</param>
     /// <param name="pressed">Whether the button is now down.</param>

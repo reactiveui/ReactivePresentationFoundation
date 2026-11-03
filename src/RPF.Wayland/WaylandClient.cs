@@ -57,6 +57,15 @@ internal sealed class WaylandClient : IDisposable
     /// <summary>The optional foreign-surface exporter, bound on first use.</summary>
     private XdgExporter? _exporter;
 
+    /// <summary>The pointer associated with the current seat capability.</summary>
+    private WlPointer? _pointer;
+
+    /// <summary>The keyboard associated with the current seat capability.</summary>
+    private WlKeyboard? _keyboard;
+
+    /// <summary>The negotiated version of the bound seat and its devices.</summary>
+    private uint _seatVersion;
+
     /// <summary>The surface holding pointer focus.</summary>
     private uint _pointerSurface;
 
@@ -282,27 +291,43 @@ internal sealed class WaylandClient : IDisposable
         }
 
         var seat = Connection.Add<WlSeat>(new(Connection));
-        Registry.Bind(global.Name, "wl_seat"u8, Math.Min(global.Version, SeatVersion), seat);
+        _seatVersion = Math.Min(global.Version, SeatVersion);
+        Registry.Bind(global.Name, "wl_seat"u8, _seatVersion, seat);
         seat.CapabilitiesChanged = capabilities => OnCapabilities(seat, capabilities);
         Seat = seat;
     }
 
-    /// <summary>Creates the devices the seat now offers.</summary>
+    /// <summary>Reconciles pointer and keyboard objects with the seat's current capabilities.</summary>
     /// <param name="seat">The seat.</param>
     /// <param name="capabilities">The capability bits.</param>
     private void OnCapabilities(WlSeat seat, uint capabilities)
     {
-        if ((capabilities & WlSeat.PointerCapability) != 0)
+        if ((capabilities & WlSeat.PointerCapability) != 0 && _pointer is null)
         {
-            ConnectPointer(seat.GetPointer());
+            _pointer = seat.GetPointer();
+            ConnectPointer(_pointer);
+        }
+        else if ((capabilities & WlSeat.PointerCapability) == 0 && _pointer is not null)
+        {
+            PointerWindow()?.OnPointerCapabilityLost();
+            _pointerSurface = NoSurface;
+            _pointer.Release(_seatVersion);
+            _pointer = null;
         }
 
-        if ((capabilities & WlSeat.KeyboardCapability) == 0)
+        if ((capabilities & WlSeat.KeyboardCapability) != 0 && _keyboard is null)
         {
-            return;
+            _keyboard = seat.GetKeyboard();
+            ConnectKeyboard(_keyboard);
         }
-
-        ConnectKeyboard(seat.GetKeyboard());
+        else if ((capabilities & WlSeat.KeyboardCapability) == 0 && _keyboard is not null)
+        {
+            OnKeyboardLeft(_keyboardSurface);
+            _keyboard.Release(_seatVersion);
+            _keyboard = null;
+            RepeatRate = DefaultRepeatRate;
+            RepeatDelay = DefaultRepeatDelay;
+        }
     }
 
     /// <summary>Wires pointer events to the focused window.</summary>
@@ -376,6 +401,9 @@ internal sealed class WaylandClient : IDisposable
 
         KeyboardWindow()?.OnKeyboardLeft();
         _keyboardSurface = NoSurface;
+        _heldModifierKeys.Clear();
+        Modifiers = 0;
+        _xkb.UpdateMask(0, 0, 0, 0);
     }
 
     /// <summary>Updates held modifiers and routes a key to the focused window.</summary>

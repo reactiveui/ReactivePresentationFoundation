@@ -15,6 +15,12 @@ internal sealed class WlPointer : WaylandObject
     /// <summary>The horizontal scroll axis.</summary>
     internal const uint HorizontalAxis = 1;
 
+    /// <summary>The release request opcode, available since version 3.</summary>
+    private const int ReleaseRequest = 1;
+
+    /// <summary>The first protocol version that supports release.</summary>
+    private const uint ReleaseVersion = 3;
+
     /// <summary>The enter event opcode.</summary>
     private const int EnterEvent = 0;
 
@@ -38,6 +44,9 @@ internal sealed class WlPointer : WaylandObject
 
     /// <summary>The wl_pointer.button_state value for pressed.</summary>
     private const uint ButtonPressed = 1;
+
+    /// <summary>Whether the device has been retired.</summary>
+    private bool _released;
 
     /// <summary>Initializes a new instance of the <see cref="WlPointer"/> class.</summary>
     /// <param name="connection">The owning connection.</param>
@@ -67,9 +76,40 @@ internal sealed class WlPointer : WaylandObject
     /// <summary>Gets or sets the handler called when a group of pointer events is complete.</summary>
     internal Action? FrameEnded { get; set; }
 
+    /// <summary>Retires this device and releases it on versions supporting the request.</summary>
+    /// <param name="version">The bound seat version inherited by the device.</param>
+    internal void Release(uint version)
+    {
+        if (_released)
+        {
+            return;
+        }
+
+        _released = true;
+        Entered = null;
+        Left = null;
+        Moved = null;
+        ButtonChanged = null;
+        Scrolled = null;
+        WheelScrolled = null;
+        FrameEnded = null;
+        if (version < ReleaseVersion)
+        {
+            return;
+        }
+
+        var writer = Request(ReleaseRequest);
+        writer.End();
+    }
+
     /// <inheritdoc />
     internal override void Dispatch(int opcode, ref WireReader body)
     {
+        if (_released)
+        {
+            return;
+        }
+
         _ = opcode switch
         {
             EnterEvent => AnnounceEnter(ref body),
