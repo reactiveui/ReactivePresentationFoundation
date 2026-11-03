@@ -120,7 +120,8 @@ public sealed partial class AnimationPublicationAuthorityTests
         var owner = new Owner();
         var first = Clock(OldValue);
         owner.ApplyAnimationClock(Owner.ValueProperty, first);
-        var dictionary = (System.Collections.IDictionary)typeof(System.Windows.Media.Animation.Animatable).GetField("_animations", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(owner)!;
+        var store = typeof(System.Windows.Media.Animation.Animatable).GetField("_animations", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(owner)!;
+        var dictionary = (System.Collections.IDictionary)store.GetType().GetField("_animations", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(store)!;
         var storage = dictionary[Owner.ValueProperty]!;
         var bindings = (System.Collections.IList)storage.GetType().GetProperty("Clocks", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(storage)!;
         var binding = bindings[0]!;

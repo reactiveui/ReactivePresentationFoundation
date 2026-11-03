@@ -931,7 +931,7 @@ public class Clock : DispatcherObject
 
         foreach (var handler in _timeHandlers.Snapshot)
         {
-            if (handler.Target is Animatable.ClockBinding binding)
+            if (handler.Target is AnimationStore.ClockBinding binding)
             {
                 binding.AcceptTimingMutation(this);
             }

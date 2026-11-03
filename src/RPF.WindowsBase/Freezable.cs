@@ -205,6 +205,15 @@ public abstract partial class Freezable : DependencyObject
     internal void PublishCloneCursor() =>
         Volatile.Write(ref _frozenCloneEntries, new(new(_cloneEntries, _cloneEntryCount, true)));
 
+    /// <inheritdoc/>
+    internal override void WriteAnimationPreamble() => VerifyMutationAccess();
+
+    /// <inheritdoc/>
+    internal override void ReadAnimationPreamble() => ReadPreamble();
+
+    /// <inheritdoc/>
+    internal override void WriteAnimationPostscript() => WritePostscript();
+
     /// <summary>Adds a child context, retaining singleton ownership strongly.</summary>
     /// <param name="owner">The owner whose value retains this child.</param>
     /// <param name="property">The optional property identity.</param>
