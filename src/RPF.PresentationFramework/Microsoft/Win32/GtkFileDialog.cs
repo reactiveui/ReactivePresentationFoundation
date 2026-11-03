@@ -83,7 +83,7 @@ internal sealed class GtkFileDialog : IDisposable
         _dialog = NativeMethods.CreateFileDialog(model.Title, 0, action, 0);
         try
         {
-            if (Directory.Exists(model.RootDirectory))
+            if (model is not OpenFolderDialog && Directory.Exists(model.RootDirectory))
             {
                 _navigationRoot = new(_dialog, model.RootDirectory);
             }

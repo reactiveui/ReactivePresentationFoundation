@@ -39,10 +39,7 @@ internal static class MacFolderDialog
         panel.ShowsHiddenFiles = model.ShowHiddenItems;
         panel.Title = model.Title;
 
-        var root = Directory.Exists(model.RootDirectory) ? new FolderDialogRoot(model.RootDirectory) : null;
-        var directory = root is null
-            ? InitialDirectory(model)
-            : root.ChooseInitial(model.FolderName, model.InitialDirectory, model.DefaultDirectory);
+        var directory = InitialDirectory(model);
 
         if (directory is not null)
         {
@@ -52,12 +49,6 @@ internal static class MacFolderDialog
         while (Run(panel, owner))
         {
             var names = ReadSelection(panel);
-            if (root?.AllowsAll(names) == false)
-            {
-                panel.DirectoryUrl = NSUrl.FromFilename(root.Root);
-                continue;
-            }
-
             FolderDialogSelection.ResolveLinks(names, model.DereferenceLinks);
             if (tryAccept(names))
             {
