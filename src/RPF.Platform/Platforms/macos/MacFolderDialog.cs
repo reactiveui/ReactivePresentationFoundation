@@ -16,6 +16,9 @@ internal static class MacFolderDialog
     /// <summary>The event-pump interval in milliseconds.</summary>
     private const int PumpInterval = 10;
 
+    /// <summary>The folder locations accepted for explicit client identifiers.</summary>
+    private static readonly FolderDialogHistory History = new();
+
     /// <summary>Shows the picker and publishes each complete selection for acceptance.</summary>
     /// <param name="model">The dialog options.</param>
     /// <param name="owner">The optional Cocoa owner.</param>
@@ -39,7 +42,8 @@ internal static class MacFolderDialog
         panel.ShowsHiddenFiles = model.ShowHiddenItems;
         panel.Title = model.Title;
 
-        var directory = InitialDirectory(model);
+        var client = model.ClientGuid;
+        var directory = InitialDirectory(model, client);
 
         if (directory is not null)
         {
@@ -50,7 +54,7 @@ internal static class MacFolderDialog
         {
             var names = ReadSelection(panel);
             FolderDialogSelection.ResolveLinks(names, model.DereferenceLinks);
-            if (tryAccept(names))
+            if (History.TryAccept(client, names, tryAccept))
             {
                 return true;
             }
@@ -76,23 +80,18 @@ internal static class MacFolderDialog
 
     /// <summary>Chooses the first available directory hint.</summary>
     /// <param name="model">The folder dialog options.</param>
+    /// <param name="client">The identifier captured when configuring the dialog.</param>
     /// <returns>An existing initial directory, or null.</returns>
-    private static string? InitialDirectory(OpenFolderDialog model)
+    private static string? InitialDirectory(OpenFolderDialog model, Guid? client)
     {
-        if (Directory.Exists(model.FolderName))
+        if (Directory.Exists(model.InitialDirectory))
         {
-            return Path.GetFullPath(model.FolderName);
+            return Path.GetFullPath(model.InitialDirectory);
         }
 
-        foreach (var directory in new[] { model.InitialDirectory, model.DefaultDirectory, model.RootDirectory })
-        {
-            if (Directory.Exists(directory))
-            {
-                return directory;
-            }
-        }
-
-        return null;
+        return Directory.Exists(model.FolderName)
+            ? Path.GetFullPath(model.FolderName)
+            : History.ChooseInitial(client, model.InitialDirectory, model.DefaultDirectory, model.RootDirectory);
     }
 
     /// <summary>Runs a panel without starving the managed dispatcher.</summary>

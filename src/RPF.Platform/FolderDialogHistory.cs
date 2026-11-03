@@ -1,0 +1,71 @@
+// Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
+// Chris Pulman and contributors licenses this file to you under the MIT license.
+// See the LICENSE file in the project root for full license information.
+using System.Collections.Concurrent;
+using System.IO;
+
+namespace RPF.Platform;
+
+/// <summary>Remembers accepted folder locations for explicit client identifiers in this process.</summary>
+internal sealed class FolderDialogHistory
+{
+    /// <summary>The most recently accepted folder for each client identifier.</summary>
+    private readonly ConcurrentDictionary<Guid, string> _directories = new();
+
+    /// <summary>Publishes a tentative selection and remembers it only after it is accepted.</summary>
+    /// <param name="client">The identifier captured before the dialog is shown.</param>
+    /// <param name="names">The tentative selection.</param>
+    /// <param name="accept">The selection callback.</param>
+    /// <returns>Whether the selection was accepted.</returns>
+    internal bool TryAccept(Guid? client, string[] names, Func<string[], bool> accept)
+    {
+        ArgumentNullException.ThrowIfNull(accept);
+        if (!accept(names))
+        {
+            return false;
+        }
+
+        Remember(client, names);
+        return true;
+    }
+
+    /// <summary>Records the first path of an accepted nonempty selection.</summary>
+    /// <param name="client">The explicit client identifier, or null.</param>
+    /// <param name="names">The accepted selection.</param>
+    internal void Remember(Guid? client, string[] names)
+    {
+        ArgumentNullException.ThrowIfNull(names);
+        if (client is not Guid value || names.Length == 0)
+        {
+            return;
+        }
+
+        _directories[value] = names[0];
+    }
+
+    /// <summary>Chooses an existing initial folder, remembered folder, default, or root, in that order.</summary>
+    /// <param name="client">The explicit client identifier, or null.</param>
+    /// <param name="initial">The explicit initial directory.</param>
+    /// <param name="fallback">The default directory.</param>
+    /// <param name="root">The navigation-root hint.</param>
+    /// <returns>The absolute directory path, or null when no hint exists.</returns>
+    internal string? ChooseInitial(Guid? client, string initial, string fallback, string root)
+    {
+        if (Directory.Exists(initial))
+        {
+            return Path.GetFullPath(initial);
+        }
+
+        if (client is Guid value && _directories.TryGetValue(value, out var remembered) && Directory.Exists(remembered))
+        {
+            return Path.GetFullPath(remembered);
+        }
+
+        if (Directory.Exists(fallback))
+        {
+            return Path.GetFullPath(fallback);
+        }
+
+        return Directory.Exists(root) ? Path.GetFullPath(root) : null;
+    }
+}
