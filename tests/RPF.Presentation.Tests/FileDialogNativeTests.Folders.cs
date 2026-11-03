@@ -35,6 +35,8 @@ public sealed partial class FileDialogNativeTests
             var linkedMultiple = SelectMultipleFolders(root.FullName, expectedCount: 4);
             var veto = VetoFolderSelection(root.FullName, second, first, client);
             var rememberedAfterVeto = RememberedFolder(client);
+            var navigation = ExerciseNavigationRoot(root.FullName);
+            var boundary = CheckRootSelections(root.FullName);
 
             await Assert.That(single.Result).IsTrue();
             await Assert.That(single.Name).IsEqualTo(first);
@@ -59,11 +61,35 @@ public sealed partial class FileDialogNativeTests
             await Assert.That(veto.Observed).IsEqualTo(second);
             await Assert.That(veto.Restored).IsEqualTo(first);
             await Assert.That(rememberedAfterVeto).IsEqualTo(first);
+            await VerifyRootResults(navigation, boundary);
         }
         finally
         {
             root.Delete(recursive: true);
         }
+    }
+
+    /// <summary>Checks the native navigation and selection-boundary observations.</summary>
+    /// <param name="navigation">The native navigation observations.</param>
+    /// <param name="boundary">The path-batch validation observations.</param>
+    /// <returns>The assertion task.</returns>
+    private static async Task VerifyRootResults(
+        (bool? Result, bool StartedAtRoot, bool VisitedChild, bool OutsideRequestAccepted, bool ReturnedToChild, string Name, string Child) navigation,
+        (bool Root, bool Child, bool Sibling, bool Mixed, bool Unrestricted, bool OpenFile, bool SaveFile) boundary)
+    {
+        await Assert.That(navigation.Result).IsTrue();
+        await Assert.That(navigation.StartedAtRoot).IsTrue();
+        await Assert.That(navigation.VisitedChild).IsTrue();
+        await Assert.That(navigation.OutsideRequestAccepted).IsTrue();
+        await Assert.That(navigation.ReturnedToChild).IsTrue();
+        await Assert.That(navigation.Name).IsEqualTo(navigation.Child);
+        await Assert.That(boundary.Root).IsTrue();
+        await Assert.That(boundary.Child).IsTrue();
+        await Assert.That(boundary.Sibling).IsFalse();
+        await Assert.That(boundary.Mixed).IsFalse();
+        await Assert.That(boundary.Unrestricted).IsTrue();
+        await Assert.That(boundary.OpenFile).IsTrue();
+        await Assert.That(boundary.SaveFile).IsTrue();
     }
 
     /// <summary>Selects one folder and records what the acceptance event observed.</summary>
@@ -165,6 +191,98 @@ public sealed partial class FileDialogNativeTests
     {
         using var backend = CreateBackend(dialog);
         return (string)InvokeBackend(backend, "ChooseDirectory")!;
+    }
+
+    /// <summary>Exercises root navigation and a sibling-prefix escape attempt in a real GTK chooser.</summary>
+    /// <param name="parent">An owned temporary parent directory.</param>
+    /// <returns>The observed navigation and selected path.</returns>
+    private static (bool? Result, bool StartedAtRoot, bool VisitedChild, bool OutsideRequestAccepted, bool ReturnedToChild, string Name, string Child) ExerciseNavigationRoot(string parent)
+    {
+        const int SettleTicks = 8;
+        const int EscapeAttempted = 2;
+        const int ReadyToSelect = 3;
+        var root = Directory.CreateDirectory(Path.Combine(parent, "limited")).FullName;
+        var child = Directory.CreateDirectory(Path.Combine(root, "child")).FullName;
+        var outside = Directory.CreateDirectory(Path.Combine(parent, "limited-sibling")).FullName;
+        var dialog = new OpenFolderDialog { RootDirectory = root, InitialDirectory = outside, FolderName = outside, AddToRecent = false };
+        var stage = 0;
+        var attemptTick = 0;
+        var started = false;
+        var visited = false;
+        var attempted = false;
+        var returned = false;
+        var result = Drive(() => dialog.ShowDialog(), (window, isMessage, tick) =>
+        {
+            var current = CurrentFolder(window);
+            if (stage == 0 && tick >= SelectionTick && current == root)
+            {
+                started = true;
+                _ = Call(nameof(CurrentFolder), window, child);
+                stage = 1;
+            }
+            else if (stage == 1 && current == child)
+            {
+                visited = true;
+                attempted = (int)Call(nameof(CurrentFolder), window, outside)! != 0;
+                attemptTick = tick;
+                stage = EscapeAttempted;
+            }
+            else if (stage == EscapeAttempted && tick >= attemptTick + SettleTicks)
+            {
+                returned = current == child;
+                stage = ReadyToSelect;
+            }
+            else if (stage == ReadyToSelect)
+            {
+                SelectFolderWhenLoaded(window, tick, child);
+            }
+        });
+        return (result, started, visited, attempted, returned, dialog.FolderName, child);
+    }
+
+    /// <summary>Checks single and multiple selections against the root boundary.</summary>
+    /// <param name="parent">An owned temporary parent directory.</param>
+    /// <returns>The boundary decisions for the selected paths.</returns>
+    private static (bool Root, bool Child, bool Sibling, bool Mixed, bool Unrestricted, bool OpenFile, bool SaveFile) CheckRootSelections(string parent)
+    {
+        var root = Path.Combine(parent, "limited");
+        var child = Path.Combine(root, "child");
+        var sibling = Path.Combine(parent, "limited-sibling");
+        using var constrained = CreateBackend(new OpenFolderDialog { RootDirectory = root, AddToRecent = false });
+        using var unrestricted = CreateBackend(new OpenFolderDialog { AddToRecent = false });
+        using var open = CreateBackend(new OpenFileDialog { RootDirectory = root, AddToRecent = false });
+        using var save = CreateBackend(new SaveFileDialog { RootDirectory = root, AddToRecent = false });
+        var insideFile = Path.Combine(child, "file.txt");
+        var outsideFile = Path.Combine(sibling, "file.txt");
+        return (Allowed(constrained, [root]), Allowed(constrained, [child]), Allowed(constrained, [sibling]), Allowed(constrained, [child, sibling]), Allowed(unrestricted, [sibling]),
+            Allowed(open, [insideFile]) && !Allowed(open, [outsideFile]), Allowed(save, [insideFile]) && !Allowed(save, [outsideFile]));
+    }
+
+    /// <summary>Asks the backend to validate a batch of selected paths.</summary>
+    /// <param name="backend">The GTK backend.</param>
+    /// <param name="paths">The proposed selections.</param>
+    /// <returns>Whether the batch is within the configured boundary.</returns>
+    private static bool Allowed(IDisposable backend, string[] paths) => (bool)InvokeBackend(backend, "SelectionWithinRoot", (object)paths)!;
+
+    /// <summary>Reads the chooser's current folder and frees its native filename.</summary>
+    /// <param name="window">The GTK chooser.</param>
+    /// <returns>The current path, or null during navigation.</returns>
+    private static string? CurrentFolder(nint window)
+    {
+        var value = (nint)Call("GetCurrentFolder", window)!;
+        if (value == 0)
+        {
+            return null;
+        }
+
+        try
+        {
+            return System.Runtime.InteropServices.Marshal.PtrToStringUTF8(value);
+        }
+        finally
+        {
+            _ = Call("Free", value);
+        }
     }
 
     /// <summary>Selects and accepts a folder once GTK has loaded the chooser.</summary>

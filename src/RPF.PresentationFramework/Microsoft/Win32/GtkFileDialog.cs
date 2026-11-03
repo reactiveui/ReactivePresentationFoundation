@@ -70,6 +70,9 @@ internal sealed class GtkFileDialog : IDisposable
     /// <summary>The setting restored after the chooser closes.</summary>
     private readonly int _recent;
 
+    /// <summary>The optional GTK navigation boundary.</summary>
+    private readonly GtkNavigationRoot? _navigationRoot;
+
     /// <summary>The owned native chooser, or zero after disposal.</summary>
     private nint _dialog;
 
@@ -91,7 +94,13 @@ internal sealed class GtkFileDialog : IDisposable
         _dialog = NativeMethods.CreateFileDialog(model.Title, 0, action, 0);
         try
         {
+            if (Directory.Exists(model.RootDirectory))
+            {
+                _navigationRoot = new(_dialog, model.RootDirectory);
+            }
+
             Configure(saving);
+            _navigationRoot?.ThrowIfFailed();
             NativeMethods.SetBoolean(_settings, RecentSetting, model.AddToRecent ? _recent : 0, 0);
         }
         catch
@@ -116,16 +125,7 @@ internal sealed class GtkFileDialog : IDisposable
     {
         get
         {
-            var list = NativeMethods.GetFileNames(_dialog);
-            var result = new List<string>();
-            for (var node = list; node != 0; node = Marshal.ReadIntPtr(node, IntPtr.Size))
-            {
-                var text = Marshal.ReadIntPtr(node);
-                result.Add(Marshal.PtrToStringUTF8(text)!);
-                NativeMethods.Free(text);
-            }
-
-            NativeMethods.FreeList(list);
+            var result = GetSelectedNames();
             ResolveSelectedFolderLinks(result);
             if (_model is FileDialog)
             {
@@ -144,6 +144,7 @@ internal sealed class GtkFileDialog : IDisposable
             return;
         }
 
+        _navigationRoot?.Disconnect(_dialog);
         NativeMethods.Destroy(_dialog);
         _dialog = 0;
         NativeMethods.SetBoolean(_settings, RecentSetting, _recent, 0);
@@ -152,7 +153,20 @@ internal sealed class GtkFileDialog : IDisposable
 
     /// <summary>Shows or resumes the native chooser.</summary>
     /// <returns>Whether a selection was submitted.</returns>
-    internal bool Show() => GtkDialogLoop.Run(_dialog) == Accept;
+    internal bool Show()
+    {
+        while (GtkDialogLoop.Run(_dialog, _navigationRoot is null ? null : _navigationRoot.ThrowIfFailed) == Accept)
+        {
+            if (_navigationRoot is null || SelectionWithinRoot(GetSelectedNames()))
+            {
+                return true;
+            }
+
+            Message("The selected location is outside the navigation root.");
+        }
+
+        return false;
+    }
 
     /// <summary>Shows a default-negative creation/replacement confirmation.</summary>
     /// <param name="message">The text to display.</param>
@@ -196,6 +210,44 @@ internal sealed class GtkFileDialog : IDisposable
 
             _gtkThread = Thread.CurrentThread;
         }
+    }
+
+    /// <summary>Reads and releases the native selected path list.</summary>
+    /// <returns>The selected local paths.</returns>
+    private List<string> GetSelectedNames()
+    {
+        var list = NativeMethods.GetFileNames(_dialog);
+        var result = new List<string>();
+        for (var node = list; node != 0; node = Marshal.ReadIntPtr(node, IntPtr.Size))
+        {
+            var text = Marshal.ReadIntPtr(node);
+            result.Add(Marshal.PtrToStringUTF8(text)!);
+            NativeMethods.Free(text);
+        }
+
+        NativeMethods.FreeList(list);
+        return result;
+    }
+
+    /// <summary>Checks all native selections against an active navigation root.</summary>
+    /// <param name="names">The selected local paths.</param>
+    /// <returns>Whether all paths remain in the permitted namespace.</returns>
+    private bool SelectionWithinRoot(IReadOnlyList<string> names)
+    {
+        if (_navigationRoot is null)
+        {
+            return true;
+        }
+
+        foreach (var name in names)
+        {
+            if (!_navigationRoot.Contains(name))
+            {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     /// <summary>Resolves selected directory links before publishing folder results.</summary>
@@ -275,7 +327,9 @@ internal sealed class GtkFileDialog : IDisposable
             directory = _model.RootDirectory;
         }
 
-        return directory;
+        return _navigationRoot is not null && !string.IsNullOrEmpty(directory) && !_navigationRoot.Contains(directory)
+            ? _navigationRoot.Root
+            : directory;
     }
 
     /// <summary>Applies the initial folder and file-name hint.</summary>
@@ -301,6 +355,11 @@ internal sealed class GtkFileDialog : IDisposable
         }
 
         var path = Path.GetFullPath(name, Directory.Exists(directory) ? directory : Environment.CurrentDirectory);
+        if (_navigationRoot?.Contains(path) == false)
+        {
+            return;
+        }
+
         if (saving)
         {
             _ = NativeMethods.CurrentFolder(_dialog, Path.GetDirectoryName(path)!);

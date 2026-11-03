@@ -24,8 +24,9 @@ internal static class GtkDialogLoop
 
     /// <summary>Shows a GTK dialog without blocking managed timers or window repainting.</summary>
     /// <param name="dialog">The native dialog.</param>
+    /// <param name="checkCallback">Checks for errors captured by native callbacks.</param>
     /// <returns>The selected response identifier.</returns>
-    internal static int Run(nint dialog)
+    internal static int Run(nint dialog, Action? checkCallback = null)
     {
         var response = 0;
         var frame = new DispatcherFrame();
@@ -36,8 +37,9 @@ internal static class GtkDialogLoop
         };
         var signal = NativeMethods.Connect(dialog, "response", Marshal.GetFunctionPointerForDelegate(handler), 0, 0, 0);
         var timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(PumpInterval) };
-        timer.Tick += static (_, _) =>
+        timer.Tick += (_, _) =>
         {
+            checkCallback?.Invoke();
             if (Application.CurrentOrNull is { } app && app.CheckAccess())
             {
                 app.PumpWindows();
@@ -46,12 +48,15 @@ internal static class GtkDialogLoop
             for (var count = 0; count < EventBurst && NativeMethods.EventsPending() != 0; count++)
             {
                 _ = NativeMethods.Iterate(0);
+                checkCallback?.Invoke();
             }
         };
         try
         {
             NativeMethods.ShowAll(dialog);
+            checkCallback?.Invoke();
             NativeMethods.Present(dialog);
+            checkCallback?.Invoke();
             timer.Start();
             Dispatcher.PushFrame(frame);
             return response;

@@ -118,6 +118,13 @@ internal static partial class NativeMethods
     [LibraryImport(Gtk, EntryPoint = "gtk_file_chooser_set_current_folder", StringMarshalling = StringMarshalling.Utf8)]
     internal static partial int CurrentFolder(nint dialog, string folder);
 
+    /// <summary>Gets the chooser's current local folder as an owned GLib filename.</summary>
+    /// <param name="dialog">The native chooser.</param>
+    /// <returns>The allocated filename, or zero when no folder is selected.</returns>
+    [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+    [LibraryImport(Gtk, EntryPoint = "gtk_file_chooser_get_current_folder")]
+    internal static partial nint GetCurrentFolder(nint dialog);
+
     /// <summary>Calls gtk_file_chooser_set_filename.</summary>
     /// <param name="dialog">The native dialog argument.</param>
     /// <param name="filename">The native filename argument.</param>
