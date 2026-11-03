@@ -54,6 +54,9 @@ internal sealed class WaylandClient : IDisposable
     /// <summary>Whether clipboard creation has been attempted.</summary>
     private bool _clipboardCreated;
 
+    /// <summary>The optional foreign-surface exporter, bound on first use.</summary>
+    private XdgExporter? _exporter;
+
     /// <summary>The surface holding pointer focus.</summary>
     private uint _pointerSurface;
 
@@ -68,6 +71,7 @@ internal sealed class WaylandClient : IDisposable
         Connection = connection;
         Registry = connection.Display.GetRegistry();
         Registry.GlobalAdded = OnGlobalAdded;
+        Registry.GlobalRemoved = OnGlobalRemoved;
         connection.Roundtrip();
         Compositor = Bind("wl_compositor"u8, "wl_compositor", CompositorVersion, static c => new WlCompositor(c));
         Shm = Bind("wl_shm"u8, "wl_shm", ShmVersion, static c => new WlShm(c));
@@ -195,6 +199,18 @@ internal sealed class WaylandClient : IDisposable
         return _clipboard;
     }
 
+    /// <summary>Gets the optional foreign-surface exporter.</summary>
+    /// <returns>The exporter, or null when unavailable.</returns>
+    internal XdgExporter? GetExporter()
+    {
+        if (_exporter is null && TryBindGlobal("zxdg_exporter_v2"u8, "zxdg_exporter_v2", 1, static c => new XdgExporter(c), out var exporter))
+        {
+            _exporter = exporter;
+        }
+
+        return _exporter;
+    }
+
     /// <summary>Gets the text a key produces with no modifiers held, in the compositor's current layout.</summary>
     /// <param name="evdevCode">The Linux key code.</param>
     /// <returns>The Unicode scalar, or zero.</returns>
@@ -219,6 +235,30 @@ internal sealed class WaylandClient : IDisposable
         var output = Connection.Add<WlOutput>(new(Connection));
         Registry.Bind(name, "wl_output"u8, Math.Min(version, OutputVersion), output);
         Outputs.Add(output);
+    }
+
+    /// <summary>Forgets a withdrawn global so a later lazy bind does not use its stale name.</summary>
+    /// <param name="name">The numeric name.</param>
+    private void OnGlobalRemoved(uint name)
+    {
+        string? removed = null;
+        foreach (var global in _globals)
+        {
+            if (global.Value.Name != name)
+            {
+                continue;
+            }
+
+            removed = global.Key;
+            break;
+        }
+
+        if (removed is null)
+        {
+            return;
+        }
+
+        _ = _globals.Remove(removed);
     }
 
     /// <summary>Binds a required singleton global.</summary>

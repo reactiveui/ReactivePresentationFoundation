@@ -58,6 +58,9 @@ internal sealed unsafe class WaylandWindow : IDisposable
     /// <summary>The window that anchors this popup, or null for a top-level window.</summary>
     private readonly WaylandWindow? _owner;
 
+    /// <summary>Exported references which must retire before the surface.</summary>
+    private readonly HashSet<XdgExported> _exports = [];
+
     /// <summary>The fractional scroll carried between events, per axis.</summary>
     private readonly double[] _scrollRemainder = new double[AxisCount];
 
@@ -169,6 +172,14 @@ internal sealed unsafe class WaylandWindow : IDisposable
     /// <inheritdoc />
     public void Dispose()
     {
+        foreach (var exported in _exports)
+        {
+            exported.Retired = null;
+            exported.Dispose();
+        }
+
+        _exports.Clear();
+
         _client.Detach(_surface.Id);
         _framebuffer?.Dispose();
         _popup?.Destroy();
@@ -205,6 +216,24 @@ internal sealed unsafe class WaylandWindow : IDisposable
         WaylandWindow window = new(client, owner, bounds);
         window.InitializePopup();
         return window;
+    }
+
+    /// <summary>Starts exporting this live top-level surface without waiting for the compositor.</summary>
+    /// <param name="handleReceived">Receives the raw handle on the connection's pump thread.</param>
+    /// <returns>A lease which must remain alive while the handle is used, or null when exporting is unavailable.</returns>
+    internal IDisposable? TryExportHandle(Action<string> handleReceived)
+    {
+        ArgumentNullException.ThrowIfNull(handleReceived);
+        if (!IsOpen || _toplevel is null || _client.GetExporter() is not { } exporter)
+        {
+            return null;
+        }
+
+        var exported = exporter.ExportToplevel(_surface);
+        exported.HandleReceived = handleReceived;
+        exported.Retired = value => _exports.Remove(value);
+        _ = _exports.Add(exported);
+        return exported;
     }
 
     /// <summary>Asks the compositor to move and resize the popup.</summary>

@@ -63,6 +63,9 @@ internal sealed class GtkFileDialog : IDisposable
     /// <summary>The optional GTK navigation boundary.</summary>
     private readonly GtkNavigationRoot? _navigationRoot;
 
+    /// <summary>The exported Wayland owner retained while the chooser is alive.</summary>
+    private readonly GtkDialogParent? _parent;
+
     /// <summary>The owned native chooser, or zero after disposal.</summary>
     [SuppressMessage("Reliability", "SST2317", Justification = "The chooser is disposed on its GTK owner thread; finalizer-thread destruction is unsafe.")]
     private nint _dialog;
@@ -90,6 +93,7 @@ internal sealed class GtkFileDialog : IDisposable
 
             Configure(saving);
             _navigationRoot?.ThrowIfFailed();
+            _parent = GtkDialogParent.TryCreate(model.DialogOwner);
         }
         catch
         {
@@ -132,17 +136,24 @@ internal sealed class GtkFileDialog : IDisposable
             return;
         }
 
-        _navigationRoot?.Disconnect(_dialog);
-        NativeMethods.Destroy(_dialog);
-        _dialog = 0;
-        GC.KeepAlive(_handlers);
+        try
+        {
+            _navigationRoot?.Disconnect(_dialog);
+            NativeMethods.Destroy(_dialog);
+            _dialog = 0;
+            GC.KeepAlive(_handlers);
+        }
+        finally
+        {
+            _parent?.Dispose();
+        }
     }
 
     /// <summary>Shows or resumes the native chooser.</summary>
     /// <returns>Whether a selection was submitted.</returns>
     internal bool Show()
     {
-        while (GtkDialogLoop.Run(_dialog, _navigationRoot is null ? null : _navigationRoot.ThrowIfFailed) == Accept)
+        while (RunChooser() == Accept)
         {
             if (_navigationRoot is null || SelectionWithinRoot(GetSelectedNames()))
             {
@@ -197,6 +208,14 @@ internal sealed class GtkFileDialog : IDisposable
 
             _gtkThread = Thread.CurrentThread;
         }
+    }
+
+    /// <summary>Reimports the owner before showing or resuming the chooser.</summary>
+    /// <returns>The native response.</returns>
+    private int RunChooser()
+    {
+        _parent?.Apply(_dialog);
+        return GtkDialogLoop.Run(_dialog, _navigationRoot is null ? null : _navigationRoot.ThrowIfFailed);
     }
 
     /// <summary>Reads and releases the native selected path list.</summary>

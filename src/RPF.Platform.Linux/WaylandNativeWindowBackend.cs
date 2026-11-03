@@ -5,7 +5,7 @@
 namespace RPF.Platform.Linux;
 
 /// <summary>Provides the host's window services over a pure managed Wayland client.</summary>
-internal sealed class WaylandNativeWindowBackend : INativeWindowBackend, IDisposable
+internal sealed class WaylandNativeWindowBackend : INativeWindowBackend, IWaylandDialogParentBackend, IDisposable
 {
     /// <summary>The status for an unknown window handle.</summary>
     private const int InvalidHandle = -1;
@@ -61,6 +61,13 @@ internal sealed class WaylandNativeWindowBackend : INativeWindowBackend, IDispos
 
     /// <inheritdoc />
     public int IsMainThread() => 1;
+
+    /// <inheritdoc />
+    public IDisposable? TryExportDialogParent(ulong identity, Action<string> handleReady)
+    {
+        ArgumentNullException.ThrowIfNull(handleReady);
+        return _windows.TryGetValue(identity, out var window) ? window.TryExportHandle(handleReady) : null;
+    }
 
     /// <inheritdoc />
     public ulong Create(ReadOnlySpan<byte> title, uint width, uint height)
