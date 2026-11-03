@@ -78,6 +78,124 @@ public sealed class CommonDialogOwnerHandleTests
         await Assert.That(enabledAfterRun).IsTrue();
     }
 
+    /// <summary>A hidden owner with a live native window still owns the dialog.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task ShowDialogAcceptsHiddenOwnerWithLiveHandle()
+    {
+        var (visible, open, handle, reads, enabledDuringRun, enabledAfterRun) = await RunWithOwner(new Win32Host { Handle = new(InitialHandle) }, (owner, host) =>
+        {
+            var native = (Win32Host)host;
+            owner.Visibility = Visibility.Hidden;
+            var visible = owner.IsVisible;
+            var open = host.IsOpen;
+            ComponentDispatcher.EnterThreadModal += (_, _) => native.Handle = new(UpdatedHandle);
+            var received = IntPtr.Zero;
+            var enabled = true;
+            var dialog = new ProbeDialog(value =>
+            {
+                received = value;
+                enabled = owner.IsEnabled;
+                return true;
+            });
+            _ = dialog.ShowDialog(owner);
+            return (visible, open, received, native.Reads, enabled, owner.IsEnabled);
+        });
+
+        await Assert.That(visible).IsFalse();
+        await Assert.That(open).IsTrue();
+        await Assert.That(handle).IsEqualTo((IntPtr)InitialHandle);
+        await Assert.That(reads).IsEqualTo(1);
+        await Assert.That(enabledDuringRun).IsFalse();
+        await Assert.That(enabledAfterRun).IsTrue();
+    }
+
+    /// <summary>Captures the explicit owner before disabling it invokes application callbacks.</summary>
+    /// <param name="hidden">Whether the live owner is hidden.</param>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task ExplicitOwnerHandleIsCapturedBeforeEnabledChanges(bool hidden)
+    {
+        var (handle, reads) = await RunWithOwner(new Win32Host { Handle = new(InitialHandle) }, (owner, host) =>
+        {
+            var native = (Win32Host)host;
+            if (hidden)
+            {
+                owner.Visibility = Visibility.Hidden;
+            }
+
+            owner.IsEnabledChanged += (_, args) =>
+            {
+                if (args.NewValue is not false)
+                {
+                    return;
+                }
+
+                native.Handle = new(UpdatedHandle);
+            };
+            var received = IntPtr.Zero;
+            var dialog = new ProbeDialog(value =>
+            {
+                received = value;
+                return true;
+            });
+            _ = dialog.ShowDialog(owner);
+            return (received, native.Reads);
+        });
+
+        await Assert.That(handle).IsEqualTo((IntPtr)InitialHandle);
+        await Assert.That(reads).IsEqualTo(1);
+    }
+
+    /// <summary>A hidden owner needs an open host and a nonzero native handle.</summary>
+    /// <param name="closeHost">Whether to close the host instead of clearing its handle.</param>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task ShowDialogRejectsHiddenOwnerWithoutLiveHandle(bool closeHost)
+    {
+        var (failure, open, reads, ran, enabled) = await RunWithOwner(new Win32Host { Handle = new(InitialHandle) }, (owner, host) =>
+        {
+            var native = (Win32Host)host;
+            owner.Visibility = Visibility.Hidden;
+            if (closeHost)
+            {
+                host.Dispose();
+            }
+            else
+            {
+                native.Handle = IntPtr.Zero;
+            }
+
+            var ran = false;
+            var dialog = new ProbeDialog(_ =>
+            {
+                ran = true;
+                return true;
+            });
+            Exception? failure = null;
+            try
+            {
+                _ = dialog.ShowDialog(owner);
+            }
+            catch (InvalidOperationException exception)
+            {
+                failure = exception;
+            }
+
+            return (failure, host.IsOpen, native.Reads, ran, owner.IsEnabled);
+        });
+
+        await Assert.That(failure).IsTypeOf<InvalidOperationException>();
+        await Assert.That(open).IsEqualTo(!closeHost);
+        await Assert.That(reads).IsEqualTo(closeHost ? 0 : 1);
+        await Assert.That(ran).IsFalse();
+        await Assert.That(enabled).IsTrue();
+    }
+
     /// <summary>Closing the owner during modal entry does not change the already captured owner handle.</summary>
     /// <returns>The assertion task.</returns>
     [Test]

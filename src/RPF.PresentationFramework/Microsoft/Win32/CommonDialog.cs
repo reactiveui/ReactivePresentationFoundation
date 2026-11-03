@@ -36,7 +36,7 @@ public abstract class CommonDialog
     }
 
     /// <summary>Shows a dialog associated with an existing window.</summary>
-    /// <param name="owner">The shown owner, or null to select the default owner.</param>
+    /// <param name="owner">The owner window, or null to select the default owner.</param>
     /// <returns>True on acceptance; false on cancellation.</returns>
     public bool? ShowDialog(Window owner)
     {
@@ -47,12 +47,18 @@ public abstract class CommonDialog
         }
 
         owner.VerifyAccess();
-        if (!owner.IsVisible)
+        IntPtr? capturedHandle = null;
+        if (owner.NativeHost is RPF.Presentation.IWin32WindowHost { IsOpen: true } host)
         {
-            throw new InvalidOperationException("The dialog owner must be shown.");
+            capturedHandle = host.WindowHandle;
         }
 
-        return ShowCore(owner);
+        if (!owner.IsVisible && capturedHandle.GetValueOrDefault() == IntPtr.Zero)
+        {
+            throw new InvalidOperationException("The dialog owner must have an available native window.");
+        }
+
+        return ShowCore(owner, capturedHandle);
     }
 
     /// <summary>Provides the legacy common-dialog hook contract.</summary>
@@ -86,8 +92,9 @@ public abstract class CommonDialog
 
     /// <summary>Coordinates owner input and restores it even when user callbacks throw.</summary>
     /// <param name="owner">The optional managed owner.</param>
+    /// <param name="capturedHandle">A handle captured for an explicit owner, or null.</param>
     /// <returns>The platform result.</returns>
-    private bool ShowCore(Window owner)
+    private bool ShowCore(Window owner, IntPtr? capturedHandle = null)
     {
         if (_showing)
         {
@@ -101,9 +108,9 @@ public abstract class CommonDialog
         try
         {
             owner?.SetCurrentValue(UIElement.IsEnabledProperty, false);
-            var hwndOwner = owner?.NativeHost is RPF.Presentation.IWin32WindowHost { IsOpen: true } host
+            var hwndOwner = capturedHandle ?? (owner?.NativeHost is RPF.Presentation.IWin32WindowHost { IsOpen: true } host
                 ? host.WindowHandle
-                : IntPtr.Zero;
+                : IntPtr.Zero);
             try
             {
                 ComponentDispatcher.PushModal();
