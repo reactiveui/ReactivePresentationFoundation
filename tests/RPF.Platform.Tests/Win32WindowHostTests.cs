@@ -70,6 +70,37 @@ public sealed partial class Win32WindowHostTests
         await Assert.That(closed).IsEqualTo(IntPtr.Zero);
     }
 
+    /// <summary>Preparing a Windows host leaves the same HWND hidden until Show and destroys it on disposal.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task PreparedWindowsHostIsHiddenUntilShownAndReusesHandle()
+    {
+        if (!OperatingSystem.IsWindows())
+        {
+            Skip.Test(WindowsBackendRequired);
+            return;
+        }
+
+        var (prepared, open, hidden, afterPump, shown, visible, closed) = ReadPreparedHostLifetime();
+        await Assert.That(prepared).IsNotEqualTo(IntPtr.Zero);
+        await Assert.That(open).IsTrue();
+        await Assert.That(hidden).IsTrue();
+        await Assert.That(afterPump).IsEqualTo(prepared);
+        await Assert.That(shown).IsEqualTo(prepared);
+        await Assert.That(visible).IsTrue();
+        await Assert.That(closed).IsFalse();
+    }
+
+    /// <summary>Unsupported backends decline hidden host creation without allocating a host.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task UnsupportedBackendDeclinesHiddenHost()
+    {
+        var factory = new PlatformWpfBootstrap.RustPresentationHostFactory(InertWindowBackend.Instance);
+        var host = factory.CreateHidden(new());
+        await Assert.That(host).IsNull();
+    }
+
     /// <summary>Native destruction outside backend.Close retires the borrowed HWND immediately.</summary>
     /// <returns>The assertion task.</returns>
     [Test]
@@ -128,6 +159,26 @@ public sealed partial class Win32WindowHostTests
         return (before, shown, valid, capability.WindowHandle);
     }
 
+    /// <summary>Observes preparation, pumping, show, and disposal on the creating thread.</summary>
+    /// <returns>The native handle and visibility observations.</returns>
+    private static (IntPtr Prepared, bool Open, bool Hidden, IntPtr AfterPump, IntPtr Shown, bool Visible, bool Closed) ReadPreparedHostLifetime()
+    {
+        using var backend = new WindowsNativeWindowBackend();
+        var factory = new PlatformWpfBootstrap.RustPresentationHostFactory(backend);
+        using var host = factory.CreateHidden(new Window { Width = WindowWidth, Height = WindowHeight })!;
+        var capability = (IWin32WindowHost)host;
+        var prepared = capability.WindowHandle;
+        var open = host.IsOpen;
+        var hidden = !NativeMethods.IsWindowVisible(prepared);
+        host.Pump();
+        var afterPump = capability.WindowHandle;
+        host.Show();
+        var shown = capability.WindowHandle;
+        var visible = NativeMethods.IsWindowVisible(shown);
+        host.Dispose();
+        return (prepared, open, hidden, afterPump, shown, visible, NativeMethods.IsWindow(prepared));
+    }
+
     /// <summary>Native window operations used by the tests.</summary>
     private static partial class NativeMethods
     {
@@ -138,6 +189,14 @@ public sealed partial class Win32WindowHostTests
         [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
         [return: MarshalAs(UnmanagedType.Bool)]
         internal static partial bool IsWindow(IntPtr handle);
+
+        /// <summary>Determines whether a window has its visible style.</summary>
+        /// <param name="handle">The window handle.</param>
+        /// <returns>Whether the window is visible.</returns>
+        [LibraryImport("user32.dll")]
+        [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+        [return: MarshalAs(UnmanagedType.Bool)]
+        internal static partial bool IsWindowVisible(IntPtr handle);
 
         /// <summary>Destroys a window.</summary>
         /// <param name="handle">The window handle.</param>

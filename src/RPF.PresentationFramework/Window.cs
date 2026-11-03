@@ -24,6 +24,9 @@ public partial class Window : ContentControl
     /// <summary>Guards host creation against reentrant Show callbacks.</summary>
     private bool _showInProgress;
 
+    /// <summary>Records whether the native source initialization notification has been raised.</summary>
+    private bool _sourceInitialized;
+
     /// <summary>Retains host retirement without independently rooting the Window visual tree.</summary>
     private DispatcherHostRegistration? _dispatcherShutdownRegistration;
 
@@ -72,6 +75,9 @@ public partial class Window : ContentControl
 
     /// <summary>Notifies subscribers when the closed changes.</summary>
     public event EventHandler? Closed;
+
+    /// <summary>Occurs when the native source for this window is initialized.</summary>
+    public event EventHandler? SourceInitialized;
 
     /// <summary>Gets the windows owned by this window.</summary>
     public WindowCollection OwnedWindows => _ownedWindows;
@@ -122,7 +128,7 @@ public partial class Window : ContentControl
         try
         {
             Visibility = Visibility.Visible;
-            if (_closed || _host is not null)
+            if (_closed || (_host is not null && _retirePresentationSource is not null))
             {
                 return;
             }
@@ -166,6 +172,56 @@ public partial class Window : ContentControl
 
     /// <summary>Closes regardless of cancellation during owner or application shutdown.</summary>
     internal void CloseForShutdown() => CloseCore(true);
+
+    /// <summary>Creates an unshown native host when the registered platform supports one.</summary>
+    internal void EnsureNativeHost()
+    {
+        VerifyAccess();
+        VerifyCanShow();
+        if (_closingInProgress)
+        {
+            throw new InvalidOperationException("A window cannot create a native source while it is closing.");
+        }
+
+        if (_host is not null || RPF.Presentation.PresentationRuntime.HostFactory is not RPF.Presentation.IHiddenWindowHostFactory factory)
+        {
+            return;
+        }
+
+        var host = factory.CreateHidden(this);
+        if (host is null)
+        {
+            return;
+        }
+
+        var attached = false;
+        try
+        {
+            VerifyCanShow();
+            attached = true;
+            AttachHost(host);
+        }
+        catch (Exception exception)
+        {
+            System.Runtime.ExceptionServices.ExceptionDispatchInfo? failure = System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(exception);
+            if (attached)
+            {
+                CaptureCleanup(CloseForShutdown, ref failure);
+            }
+            else
+            {
+                CaptureCleanup(host.Dispose, ref failure);
+            }
+
+            failure?.Throw();
+        }
+
+        NotifySourceInitialized();
+    }
+
+    /// <summary>Raises the <see cref="SourceInitialized"/> event.</summary>
+    /// <param name="e">The event data.</param>
+    protected virtual void OnSourceInitialized(EventArgs e) => SourceInitialized?.Invoke(this, e);
 
     /// <summary>Creates the automation peer for this window.</summary>
     /// <returns>The peer.</returns>
@@ -346,20 +402,35 @@ public partial class Window : ContentControl
     /// <summary>Acquires one real host and preserves the original show failure through mandatory cleanup.</summary>
     private void ShowCore()
     {
-        LayoutClientSurface();
-        UpdateLayout();
         VerifyCanShow();
-        var host = (RPF.Presentation.PresentationRuntime.HostFactory ?? throw new InvalidOperationException("Register a presentation host factory before showing a window.")).Create(this);
-        var attached = false;
+        var host = AcquireHost(out var prepared);
+
+        var attached = _host is not null;
+        var notifyingSource = false;
         try
         {
             VerifyCanShow();
-            _host = host;
-            attached = true;
+            if (!attached)
+            {
+                attached = true;
+                AttachHost(host);
+                if (prepared)
+                {
+                    notifyingSource = true;
+                    NotifySourceInitialized();
+                    notifyingSource = false;
+                }
+            }
+
+            if (_closed)
+            {
+                return;
+            }
+
+            LayoutClientSurface();
+            UpdateLayout();
+            VerifyCanShow();
             _retirePresentationSource = new WindowPresentationSource(this).Dispose;
-            _dispatcherShutdownRegistration = new(this, host);
-            _application = Application.CurrentOrNull;
-            _application?.RegisterWindow(this);
             UpdateIsVisibleCache();
             if (_closed)
             {
@@ -375,12 +446,15 @@ public partial class Window : ContentControl
             host.Show();
             if (!_closed)
             {
+                notifyingSource = true;
+                NotifySourceInitialized();
+                notifyingSource = false;
                 SetPresentationConnected(true);
             }
 
             _host?.Invalidate();
         }
-        catch (Exception exception)
+        catch (Exception exception) when (!notifyingSource)
         {
             System.Runtime.ExceptionServices.ExceptionDispatchInfo? failure = System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(exception);
             CaptureCleanup(CloseForShutdown, ref failure);
@@ -391,6 +465,45 @@ public partial class Window : ContentControl
 
             failure?.Throw();
         }
+    }
+
+    /// <summary>Acquires the existing, prepared, or new host for a show request.</summary>
+    /// <param name="prepared">Whether a hidden host was newly prepared.</param>
+    /// <returns>The host to show.</returns>
+    private RPF.Presentation.IWindowHost AcquireHost(out bool prepared)
+    {
+        prepared = false;
+        if (_host is not null)
+        {
+            return _host;
+        }
+
+        var factory = RPF.Presentation.PresentationRuntime.HostFactory ?? throw new InvalidOperationException("Register a presentation host factory before showing a window.");
+        var host = (factory as RPF.Presentation.IHiddenWindowHostFactory)?.CreateHidden(this);
+        prepared = host is not null;
+        return host ?? factory.Create(this);
+    }
+
+    /// <summary>Attaches a host and registers its mandatory lifetime cleanup.</summary>
+    /// <param name="host">The host owned by this window.</param>
+    private void AttachHost(RPF.Presentation.IWindowHost host)
+    {
+        _host = host;
+        _dispatcherShutdownRegistration = new(this, host);
+        _application = Application.CurrentOrNull;
+        _application?.RegisterWindow(this);
+    }
+
+    /// <summary>Raises source initialization once, including during reentrant callbacks.</summary>
+    private void NotifySourceInitialized()
+    {
+        if (_sourceInitialized)
+        {
+            return;
+        }
+
+        _sourceInitialized = true;
+        OnSourceInitialized(EventArgs.Empty);
     }
 
     /// <summary>Rejects closed windows and stopped dispatchers before creating or attaching a host.</summary>

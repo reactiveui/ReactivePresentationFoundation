@@ -58,7 +58,7 @@ internal static class PlatformWpfBootstrap
 
     /// <summary>Provides rust presentation host factory behavior.</summary>
     /// <param name="backend">The native window services each host uses.</param>
-    private sealed class RustPresentationHostFactory(INativeWindowBackend backend) : IPresentationHostFactory
+    internal sealed class RustPresentationHostFactory(INativeWindowBackend backend) : IPresentationHostFactory, IHiddenWindowHostFactory
     {
         /// <summary>Shares one GPU context between the windows of the thread that creates the first window.</summary>
         private readonly GpuRendering _gpu = new();
@@ -67,5 +67,27 @@ internal static class PlatformWpfBootstrap
         /// <param name="window">The window value.</param>
         /// <returns>The operation result.</returns>
         public IWindowHost Create(Window window) => new PlatformWpfWindow(window, backend, _gpu.ForCurrentThread());
+
+        /// <inheritdoc />
+        public IWindowHost? CreateHidden(Window window)
+        {
+            ArgumentNullException.ThrowIfNull(window);
+            if (backend is not IHiddenNativeWindowBackend || PopupPresentationRuntime.TryGetPopupBounds(window, out _))
+            {
+                return null;
+            }
+
+            var host = new PlatformWpfWindow(window, backend, _gpu.ForCurrentThread());
+            try
+            {
+                host.PrepareHidden();
+                return host;
+            }
+            catch
+            {
+                host.Dispose();
+                throw;
+            }
+        }
     }
 }

@@ -34,7 +34,17 @@ public sealed class WindowInteropHelper
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Security", "SST2328", Justification = "Preserves the WPF native handle contract, which exposes the owner handle as an IntPtr.")]
     public IntPtr Owner { get; set; }
 
-    /// <summary>Gets the current handle. Creating an unshown native window is not yet supported.</summary>
+    /// <summary>Creates the native window if needed and returns its handle.</summary>
     /// <returns>The live Windows handle, or zero when unavailable.</returns>
-    public IntPtr EnsureHandle() => Handle;
+    public IntPtr EnsureHandle()
+    {
+        var handle = Handle;
+        if (handle == IntPtr.Zero)
+        {
+            _window.EnsureNativeHost();
+            handle = Handle;
+        }
+
+        return handle;
+    }
 }

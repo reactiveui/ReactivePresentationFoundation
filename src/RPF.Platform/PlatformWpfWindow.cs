@@ -96,6 +96,9 @@ public sealed class PlatformWpfWindow : IPopupWindowHost, IWin32WindowHost
     /// <summary>Stores the handle.</summary>
     private ulong _handle;
 
+    /// <summary>Records that the native window exists but has not yet been shown.</summary>
+    private bool _prepared;
+
     /// <summary>Stores the GPU context shared with other windows of this thread, or null once GPU rendering is unavailable.</summary>
     private GpuContext? _gpu;
 
@@ -159,7 +162,7 @@ public sealed class PlatformWpfWindow : IPopupWindowHost, IWin32WindowHost
         get
         {
             VerifyAccess();
-            return CanPump && _backend is IWin32WindowHandleProvider provider
+            return IsOpen && _handle != 0 && _backend is IWin32WindowHandleProvider provider
                 ? provider.GetWindowHandle(_handle)
                 : IntPtr.Zero;
         }
@@ -223,7 +226,7 @@ public sealed class PlatformWpfWindow : IPopupWindowHost, IWin32WindowHost
     }
 
     /// <summary>Gets whether callbacks have left a valid open host to pump.</summary>
-    private bool CanPump => IsOpen && _handle != 0;
+    private bool CanPump => IsOpen && _handle != 0 && !_prepared;
 
     /// <summary>Gets whether pointer packets can be compared in the transient host's coordinate space.</summary>
     private bool CanRouteTransientPointer => SupportsTransientPointerRouting(_hasScreenGeometry, CoordinateSpace);
@@ -256,7 +259,7 @@ public sealed class PlatformWpfWindow : IPopupWindowHost, IWin32WindowHost
     {
         VerifyAccess();
         ObjectDisposedException.ThrowIf(Volatile.Read(ref _disposed) != 0, this);
-        if (IsOpen)
+        if (IsOpen && !_prepared)
         {
             return;
         }
@@ -266,7 +269,20 @@ public sealed class PlatformWpfWindow : IPopupWindowHost, IWin32WindowHost
             throw new InvalidOperationException("macOS presentation requires the process main thread.");
         }
 
-        _handle = CreateNativeWindow();
+        if (_prepared)
+        {
+            if (((IHiddenNativeWindowBackend)_backend).ShowPrepared(_handle) != 0)
+            {
+                throw new InvalidOperationException("The prepared native window could not be shown.");
+            }
+
+            _prepared = false;
+        }
+        else
+        {
+            _handle = CreateNativeWindow();
+        }
+
         if (_handle == 0)
         {
             throw new InvalidOperationException("The native window could not be created.");
@@ -415,13 +431,34 @@ public sealed class PlatformWpfWindow : IPopupWindowHost, IWin32WindowHost
         return true;
     }
 
+    /// <summary>Creates a hidden native window without pumping events or presenting content.</summary>
+    internal void PrepareHidden()
+    {
+        VerifyAccess();
+        ObjectDisposedException.ThrowIf(Volatile.Read(ref _disposed) != 0, this);
+        if (_backend is not IHiddenNativeWindowBackend hidden)
+        {
+            throw new PlatformNotSupportedException("This native backend cannot create a hidden window.");
+        }
+
+        var title = Encoding.UTF8.GetBytes(_window.Title ?? string.Empty);
+        _handle = hidden.CreateHidden(title, Dimension(_window.Width), Dimension(_window.Height));
+        if (_handle == 0)
+        {
+            throw new InvalidOperationException("The hidden native window could not be created.");
+        }
+
+        _prepared = true;
+        IsOpen = true;
+    }
+
     /// <summary>Gets this host's live backend identity only for its owning backend.</summary>
     /// <param name="backend">The expected backend instance.</param>
     /// <returns>The backend-local identity, or zero when unavailable.</returns>
     internal ulong GetBackendHandle(INativeWindowBackend backend)
     {
         VerifyAccess();
-        return CanPump && ReferenceEquals(_backend, backend) ? _handle : 0;
+        return IsOpen && _handle != 0 && ReferenceEquals(_backend, backend) ? _handle : 0;
     }
 
     /// <summary>Checks the native owned-handle close result so disposal can report a failed shutdown phase.</summary>
