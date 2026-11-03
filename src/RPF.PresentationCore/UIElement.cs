@@ -718,7 +718,11 @@ public partial class UIElement : Media.Visual, IInputElement
 
     /// <summary>Runs the existing visual input hook before class and instance handlers.</summary>
     /// <param name="e">The routed input.</param>
-    internal void InvokeRoutedInputHook(RoutedEventArgs e) => InvokeInputHook(e);
+    internal void InvokeRoutedInputHook(RoutedEventArgs e)
+    {
+        InvokeInputHook(e);
+        InvokeRouteObservers(e);
+    }
 
     /// <summary>Captures this element's instance and class registrations before dispatch.</summary>
     /// <param name="routedEvent">The routed event identifier.</param>

@@ -309,6 +309,7 @@ public partial class Style : Threading.DispatcherObject
             DataTrigger data => ValidateDataTrigger(data),
             MultiTrigger multi => ValidateConditions(multi.EffectiveConditions, false),
             MultiDataTrigger multi => ValidateConditions(multi.EffectiveConditions, true),
+            EventTrigger evented => evented.RoutedEvent is not null,
             _ => false,
         };
         if (!valid)
@@ -332,7 +333,7 @@ public partial class Style : Threading.DispatcherObject
     /// <returns>Whether a property trigger or one of its conditions declares a source name.</returns>
     private static bool HasNamedSource(TriggerBase trigger)
     {
-        if (trigger is Trigger { SourceName: not null })
+        if (trigger is Trigger { SourceName: not null } or EventTrigger { SourceName: not null })
         {
             return true;
         }

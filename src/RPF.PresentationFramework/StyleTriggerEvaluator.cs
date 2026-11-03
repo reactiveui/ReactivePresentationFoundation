@@ -9,6 +9,12 @@ internal sealed class StyleTriggerEvaluator
     /// <summary>Describes a missing trigger property.</summary>
     private const string MissingTriggerPropertyMessage = "A trigger requires a dependency property.";
 
+    /// <summary>Describes an event trigger without a routed event.</summary>
+    private const string MissingEventMessage = "An EventTrigger requires a routed event.";
+
+    /// <summary>Describes an event trigger whose source is not an element that can receive routed events.</summary>
+    private const string EventSourceMessage = "An EventTrigger source must be a UIElement.";
+
     /// <summary>Describes a missing condition property.</summary>
     private const string MissingConditionPropertyMessage = "A property condition requires a dependency property.";
 
@@ -29,6 +35,9 @@ internal sealed class StyleTriggerEvaluator
 
     /// <summary>Stores triggers in inherited precedence order.</summary>
     private readonly List<TriggerBase> _triggers = [];
+
+    /// <summary>Stores the event triggers, which run actions rather than match conditions.</summary>
+    private readonly List<EventTrigger> _eventTriggers = [];
 
     /// <summary>Stores dependency property subscriptions.</summary>
     private readonly List<IDisposable> _subscriptions = [];
@@ -196,6 +205,27 @@ internal sealed class StyleTriggerEvaluator
                 _subscriptions.Add(source.Key.ObserveChanges(property).Subscribe(new ChangeObserver(NotifyChanged)));
             }
         }
+
+        foreach (var trigger in _eventTriggers)
+        {
+            ObserveEvent(trigger);
+        }
+    }
+
+    /// <summary>Observes the routed event of an event trigger on its source, running its actions while the style is applied.</summary>
+    /// <param name="trigger">The event trigger.</param>
+    private void ObserveEvent(EventTrigger trigger)
+    {
+        var routedEvent = trigger.RoutedEvent ?? throw new InvalidOperationException(MissingEventMessage);
+        if (ResolveConditionSource(trigger, trigger.SourceName) is not UIElement source)
+        {
+            throw new InvalidOperationException(EventSourceMessage);
+        }
+
+        var relay = new EventRelay(trigger, _element);
+        Action<RoutedEventArgs> observer = relay.Invoke;
+        source.AddRouteObserver(routedEvent, observer);
+        _subscriptions.Add(new RouteSubscription(source, routedEvent, observer));
     }
 
     /// <summary>Releases every partially installed observation, retaining the original failure.</summary>
@@ -252,7 +282,17 @@ internal sealed class StyleTriggerEvaluator
             CollectTriggers(inherited);
         }
 
-        _triggers.AddRange(style.Triggers);
+        foreach (var trigger in style.Triggers)
+        {
+            if (trigger is EventTrigger eventTrigger)
+            {
+                _eventTriggers.Add(eventTrigger);
+            }
+            else
+            {
+                _triggers.Add(trigger);
+            }
+        }
     }
 
     /// <summary>Creates one observation for each distinct binding.</summary>
@@ -390,6 +430,27 @@ internal sealed class StyleTriggerEvaluator
         }
 
         return source!;
+    }
+
+    /// <summary>Runs the actions of one event trigger against the element that owns it.</summary>
+    /// <param name="trigger">The event trigger.</param>
+    /// <param name="owner">The element that owns the trigger.</param>
+    private sealed class EventRelay(EventTrigger trigger, FrameworkElement owner)
+    {
+        /// <summary>Runs the actions for one occurrence of the routed event.</summary>
+        /// <param name="e">The routed event data, which the actions do not use.</param>
+        [System.Diagnostics.CodeAnalysis.SuppressMessage("Style", "SST1461", Justification = "Route observers receive the routed event data, but trigger actions run from the trigger alone.")]
+        public void Invoke(RoutedEventArgs e) => trigger.InvokeActions(owner);
+    }
+
+    /// <summary>Removes one event observer when the style is detached.</summary>
+    /// <param name="source">The element that the observer is registered on.</param>
+    /// <param name="routedEvent">The observed routed event.</param>
+    /// <param name="observer">The registered observer.</param>
+    private sealed class RouteSubscription(UIElement source, RoutedEvent routedEvent, Action<RoutedEventArgs> observer) : IDisposable
+    {
+        /// <summary>Removes the observer.</summary>
+        public void Dispose() => source.RemoveRouteObserver(routedEvent, observer);
     }
 
     /// <summary>Requests reevaluation through the reactive property stream.</summary>

@@ -11,4 +11,8 @@ public abstract class TriggerAction : DependencyObject
     internal TriggerAction()
     {
     }
+
+    /// <summary>Runs the action against the element that owns the trigger.</summary>
+    /// <param name="frameworkElement">The element that owns the trigger.</param>
+    internal abstract void Invoke(FrameworkElement frameworkElement);
 }
