@@ -1,0 +1,25 @@
+// Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
+// Chris Pulman and contributors licenses this file to you under the MIT license.
+// See the LICENSE file in the project root for full license information.
+using System.Windows.Media.Animation;
+
+namespace System.Windows;
+
+/// <summary>Describes the transition between two visual states of a group.</summary>
+public class VisualTransition : DependencyObject
+{
+    /// <summary>Gets or sets the state the transition starts from, or null for any state.</summary>
+    public string? From { get; set; }
+
+    /// <summary>Gets or sets the state the transition ends in, or null for any state.</summary>
+    public string? To { get; set; }
+
+    /// <summary>Gets or sets the duration of a generated transition.</summary>
+    public Duration GeneratedDuration { get; set; }
+
+    /// <summary>Gets or sets the easing function of a generated transition.</summary>
+    public IEasingFunction? GeneratedEasingFunction { get; set; }
+
+    /// <summary>Gets or sets the storyboard that plays the transition.</summary>
+    public Storyboard? Storyboard { get; set; }
+}
