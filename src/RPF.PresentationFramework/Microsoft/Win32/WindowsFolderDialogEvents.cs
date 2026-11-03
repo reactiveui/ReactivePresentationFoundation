@@ -18,9 +18,6 @@ internal sealed partial class WindowsFolderDialogEvents(OpenFolderDialog model, 
     /// <summary>Gets an exception to rethrow after leaving native callbacks.</summary>
     internal ExceptionDispatchInfo? Error => callbacks.Error;
 
-    /// <summary>Gets whether the most recent tentative result was accepted.</summary>
-    internal bool Accepted { get; private set; }
-
     /// <inheritdoc/>
     int IWindowsFolderDialogEvents.OnFileOk(nint dialog)
     {
@@ -33,8 +30,7 @@ internal sealed partial class WindowsFolderDialogEvents(OpenFolderDialog model, 
         {
             // The callback supplies IFileDialog, which need not share the
             // IFileOpenDialog vtable used to retrieve multiple results.
-            Accepted = model.TryAccept(WindowsFolderDialog.ReadResults(openDialog));
-            return Accepted ? 0 : 1;
+            return model.TryAccept(WindowsFolderDialog.ReadResults(openDialog)) ? 0 : 1;
         }
         catch (Exception error)
         {

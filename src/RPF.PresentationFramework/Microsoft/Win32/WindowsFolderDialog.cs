@@ -128,13 +128,7 @@ internal static unsafe class WindowsFolderDialog
                 result = ((delegate* unmanaged[Stdcall]<nint, nint, int>)Table(dialog)[3])(dialog, owner);
             }
 
-            if (callbacks.Error is not null || result == Cancelled)
-            {
-                return false;
-            }
-
-            Marshal.ThrowExceptionForHR(result);
-            return events.Accepted;
+            return callbacks.Error is null && result >= 0;
         }
         finally
         {

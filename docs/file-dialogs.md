@@ -6,6 +6,8 @@ The Cocoa implementation is cross-compiled but has not been run on macOS. `MacWp
 
 `RPF.Presentation.IWin32WindowHost` is an additive optional host capability exposing a borrowed `WindowHandle`. It returns the current Windows HWND, or zero when unavailable or closed. `PlatformWpfWindow` resolves its opaque backend identity through the Windows backend rather than casting the identity to a pointer. Common dialogs capture the handle before modal-entry callbacks, matching WPF's ordering. Custom hosts can implement the capability; existing hosts continue to pass zero. Read the handle on the host thread immediately before use and never retain it across callbacks or destroy it.
 
+The Windows folder picker follows WPF's result contract: a failed native `IFileDialog.Show` result yields `false`, while a successful HRESULT yields `true`. Managed failures captured during dialog callbacks are rethrown after native cleanup.
+
 RPF supplies `Microsoft.Win32.OpenFileDialog` and `SaveFileDialog` in the canonical `PresentationFramework` assembly, together with their `FileDialog`, `CommonItemDialog` and `CommonDialog` bases. Existing C# and XAML can retain their WPF namespaces. Use `RPF.Sdk`, `UseWPF=true` and `RPFBackend=Portable`; the [SDK migration fixture](../validation/FileDialogs/README.md) keeps application C# and XAML unchanged.
 
 On Fedora, install the GTK 3 runtime (`sudo dnf install gtk3`). The backend uses the system GTK file chooser through C# interop; it requires an accessible X11 or Wayland display. GTK was already installed on the Fedora 45 validation machine. No external dialog executable is required.
