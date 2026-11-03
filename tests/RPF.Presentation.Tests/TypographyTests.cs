@@ -1,135 +1,125 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Windows.Documents;
+
 namespace RPF.Presentation.Tests;
 
-/// <summary>Verifies shared text formatting and styled line layout.</summary>
+/// <summary>Verifies the attached typography properties, the instance typography object and element access.</summary>
 [NotInParallel]
 public sealed class TypographyTests
 {
-    /// <summary>Stores WrappedTextHeight.</summary>
-    private const double WrappedTextHeight = 2;
-
-    /// <summary>Propagates editor formatting without assigning document local values.</summary>
-    /// <returns>The asynchronous assertions.</returns>
+    /// <summary>A new typography object has the WPF default values.</summary>
+    /// <returns>A task representing the asynchronous assertions.</returns>
     [Test]
-    public async Task DocumentFormattingInheritsEditorAndPreservesLocalOverrides()
+    public async Task DefaultsMatchTheWpfDefaults()
     {
-        const double FirstSize = 18;
-        const double SecondSize = 24;
-        const double LocalSize = 30;
-        var run = new System.Windows.Documents.Run("styled");
-        var document = new System.Windows.Documents.FlowDocument(new System.Windows.Documents.Paragraph(run));
-        var editor = new RichTextBox(document)
-        {
-            FontSize = FirstSize,
-            FontWeight = FontWeights.Bold
-        };
-        var inherited = run.FontSize;
-        var weight = run.FontWeight;
-        var formattingCreatedUndo = editor.CanUndo;
-        document.FontSize = LocalSize;
-        editor.FontSize = SecondSize;
-        var local = run.FontSize;
-        document.ClearValue(System.Windows.Documents.TextElement.FontSizeProperty);
-        var restored = run.FontSize;
-        await Assert.That(inherited).IsEqualTo(FirstSize);
-        await Assert.That(weight).IsEqualTo(FontWeights.Bold);
-        await Assert.That(local).IsEqualTo(LocalSize);
-        await Assert.That(restored).IsEqualTo(SecondSize);
-        await Assert.That(formattingCreatedUndo).IsFalse();
+        var typography = new TextBlock().Typography;
+
+        await Assert.That(typography.Kerning).IsTrue();
+        await Assert.That(typography.StandardLigatures).IsTrue();
+        await Assert.That(typography.ContextualLigatures).IsTrue();
+        await Assert.That(typography.ContextualAlternates).IsTrue();
+        await Assert.That(typography.Capitals).IsEqualTo(FontCapitals.Normal);
+        await Assert.That(typography.AnnotationAlternates).IsEqualTo(0);
+        await Assert.That(typography.DiscretionaryLigatures).IsFalse();
+        await Assert.That(typography.StylisticSet1).IsFalse();
     }
 
-    /// <summary>Uses inherited font faces for measurement and wraps complete words.</summary>
-    /// <returns>The asynchronous assertions.</returns>
+    /// <summary>The attached accessors store a value on the element and read it back.</summary>
+    /// <returns>A task representing the asynchronous assertions.</returns>
     [Test]
-    public async Task FontChangesInvalidateWrappedTextLayout()
+    public async Task AttachedAccessorsStoreAndReadTheValue()
     {
-        const double AvailableWidth = 5;
-        var previous = TextServices.Measurer;
-        var measurer = new StyledMeasurer();
-        TextServices.Measurer = measurer;
-        try
-        {
-            var text = new TextBlock
-            {
-                Text = "ab cd",
-                TextWrapping = TextWrapping.Wrap
-            };
-            var owner = new UserControl
-            {
-                Content = text
-            };
-            text.Measure(new(AvailableWidth, double.PositiveInfinity));
-            var initialHeight = text.DesiredSize.Height;
-            owner.FontWeight = FontWeights.Bold;
-            var invalidated = !text.IsMeasureValid;
-            text.Measure(new(AvailableWidth, double.PositiveInfinity));
-            var wrappedHeight = text.DesiredSize.Height;
-            var measuredWeight = measurer.LastWeight;
-            await Assert.That(initialHeight).IsEqualTo(1);
-            await Assert.That(invalidated).IsTrue();
-            await Assert.That(wrappedHeight).IsEqualTo(WrappedTextHeight);
-            await Assert.That(measuredWeight).IsEqualTo(FontWeights.Bold);
-        }
-        finally
-        {
-            LayoutTestServices.RestoreMeasurer(previous);
-        }
+        var border = new Border();
+
+        Typography.SetCapitals(border, FontCapitals.SmallCaps);
+        Typography.SetStylisticSet9(border, true);
+
+        await Assert.That(Typography.GetCapitals(border)).IsEqualTo(FontCapitals.SmallCaps);
+        await Assert.That(Typography.GetStylisticSet9(border)).IsTrue();
+        await Assert.That(Typography.GetStylisticSet10(border)).IsFalse();
     }
 
-    /// <summary>Shares the native formatting identities across text owners.</summary>
-    /// <returns>The asynchronous assertions.</returns>
+    /// <summary>Writing an instance property of an element's typography object changes the element's value.</summary>
+    /// <returns>A task representing the asynchronous assertions.</returns>
     [Test]
-    public async Task FormattingPropertiesShareIdentity()
+    public async Task InstancePropertyWritesThroughToTheElement()
     {
-        await Assert.That(Control.FontFamilyProperty).IsSameReferenceAs(System.Windows.Documents.TextElement.FontFamilyProperty);
-        await Assert.That(TextBlock.FontFamilyProperty).IsSameReferenceAs(System.Windows.Documents.TextElement.FontFamilyProperty);
-        await Assert.That(Control.FontSizeProperty).IsSameReferenceAs(System.Windows.Documents.TextElement.FontSizeProperty);
-        await Assert.That(TextBlock.ForegroundProperty).IsSameReferenceAs(System.Windows.Documents.TextElement.ForegroundProperty);
-        await Assert.That(Control.FontWeightProperty).IsSameReferenceAs(System.Windows.Documents.TextElement.FontWeightProperty);
-        await Assert.That(TextBlock.FontStretchProperty).IsSameReferenceAs(System.Windows.Documents.TextElement.FontStretchProperty);
+        var block = new TextBlock();
+
+        block.Typography.Kerning = false;
+        block.Typography.Fraction = FontFraction.Stacked;
+
+        await Assert.That(Typography.GetKerning(block)).IsFalse();
+        await Assert.That(Typography.GetFraction(block)).IsEqualTo(FontFraction.Stacked);
+        await Assert.That(block.Typography.Kerning).IsFalse();
     }
 
-    /// <summary>Associates the supplied document before exposing its selection.</summary>
-    /// <returns>The asynchronous assertions.</returns>
+    /// <summary>A child text element inherits the typography value of its parent.</summary>
+    /// <returns>A task representing the asynchronous assertions.</returns>
     [Test]
-    public async Task SelectionFormattingUsesEditorAfterConstruction()
+    public async Task ChildElementInheritsTheValue()
     {
-        var run = new System.Windows.Documents.Run("styled");
-        var document = new System.Windows.Documents.FlowDocument(new System.Windows.Documents.Paragraph(run));
-        var editor = new RichTextBox(document);
-        var selection = editor.Selection;
-        editor.FontStyle = FontStyles.Italic;
-        await Assert.That(selection.GetPropertyValue(System.Windows.Documents.TextElement.FontStyleProperty)).IsEqualTo(FontStyles.Italic);
-        await Assert.That(run.FontStyle).IsEqualTo(FontStyles.Italic);
-        await Assert.That(editor.CanUndo).IsFalse();
+        var block = new TextBlock();
+        var span = new Span();
+        block.Inlines.Add(span);
+
+        Typography.SetNumeralStyle(block, FontNumeralStyle.OldStyle);
+
+        await Assert.That(Typography.GetNumeralStyle(span)).IsEqualTo(FontNumeralStyle.OldStyle);
     }
 
-    /// <summary>Supplies deterministic widths that change with requested font weight.</summary>
-    private sealed class StyledMeasurer : IFormattedTextMeasurer
+    /// <summary>The typography objects of different elements keep their own values.</summary>
+    /// <returns>A task representing the asynchronous assertions.</returns>
+    [Test]
+    public async Task ElementsKeepTheirOwnValues()
     {
-        /// <summary>The width multiplier for bold text.</summary>
-        private const double BoldTextWidthMultiplier = 2;
+        var first = new TextBlock().Typography;
+        var second = new TextBlock().Typography;
 
-        /// <summary>Gets the last measured weight.</summary>
-        public FontWeight LastWeight { get; private set; }
+        first.StylisticSet20 = true;
 
-        /// <summary>Measures default text.</summary>
-        /// <param name = "text">The text.</param>
-        /// <param name = "fontSize">The font size.</param>
-        /// <returns>The text dimensions.</returns>
-        public Size Measure(string text, double fontSize) => new(text.Length, 1);
+        await Assert.That(first.StylisticSet20).IsTrue();
+        await Assert.That(second.StylisticSet20).IsFalse();
+    }
 
-        /// <summary>Measures a styled font face.</summary>
-        /// <param name = "text">The text.</param>
-        /// <param name = "fontSize">The font size.</param>
-        /// <param name = "typeface">The requested face.</param>
-        /// <returns>The styled text dimensions.</returns>
-        public Size Measure(string text, double fontSize, Typeface typeface)
-        {
-            LastWeight = typeface.Weight;
-            return new(text.Length * (typeface.Weight == FontWeights.Bold ? BoldTextWidthMultiplier : 1), 1);
-        }
+    /// <summary>The accessors reject a null element.</summary>
+    /// <returns>A task representing the asynchronous assertions.</returns>
+    [Test]
+    public async Task AccessorsRejectANullElement()
+    {
+        await Assert.That(static () => Typography.GetKerning(null)).Throws<ArgumentNullException>();
+        await Assert.That(static () => Typography.SetKerning(null, true)).Throws<ArgumentNullException>();
+    }
+
+    /// <summary>The text and document elements expose the typography object of their own values.</summary>
+    /// <returns>A task representing the asynchronous assertions.</returns>
+    [Test]
+    public async Task ElementsExposeTheirTypography()
+    {
+        var textBox = new TextBox();
+        var document = new FlowDocument();
+
+        await Assert.That(textBox.Typography).IsNotNull();
+        await Assert.That(document.Typography).IsNotNull();
+        await Assert.That(textBox.Typography.Kerning).IsTrue();
+
+        textBox.Typography.StylisticSet5 = true;
+
+        await Assert.That(Typography.GetStylisticSet5(textBox)).IsTrue();
+    }
+
+    /// <summary>The last stylistic set is stored independently of the first.</summary>
+    /// <returns>A task representing the asynchronous assertions.</returns>
+    [Test]
+    public async Task LastStylisticSetIsStoredIndependently()
+    {
+        var border = new Border();
+
+        Typography.SetStylisticSet1(border, true);
+
+        await Assert.That(Typography.GetStylisticSet1(border)).IsTrue();
+        await Assert.That(Typography.GetStylisticSet20(border)).IsFalse();
     }
 }

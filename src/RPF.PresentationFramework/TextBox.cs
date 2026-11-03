@@ -7,7 +7,7 @@ using RPF.Presentation;
 namespace System.Windows.Controls;
 
 /// <summary>Edits plain text with UTF-16 selection offsets and text-element navigation.</summary>
-public class TextBox : Primitives.TextBoxBase
+public partial class TextBox : Primitives.TextBoxBase
 {
     /// <summary>Identifies the text.</summary>
     public static readonly DependencyProperty TextProperty = DependencyProperty.Register(
