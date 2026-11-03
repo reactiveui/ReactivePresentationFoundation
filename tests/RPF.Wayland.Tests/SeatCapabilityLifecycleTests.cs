@@ -42,11 +42,17 @@ public class SeatCapabilityLifecycleTests
     /// <summary>The shift modifier flag.</summary>
     private const uint ShiftModifier = 4;
 
+    /// <summary>The control modifier flag.</summary>
+    private const uint ControlModifier = 2;
+
     /// <summary>The current seat protocol version.</summary>
     private const uint CurrentSeatVersion = 8;
 
     /// <summary>The test window size.</summary>
     private const int WindowSize = 64;
+
+    /// <summary>A surface id distinct from the focused test window.</summary>
+    private const uint UnfocusedSurface = 1000;
 
     /// <summary>Repeated announcements retain devices; removal retires them and reappearance creates new devices.</summary>
     /// <param name="seatVersion">The advertised seat protocol version.</param>
@@ -146,6 +152,43 @@ public class SeatCapabilityLifecycleTests
         await Assert.That(window.Input.Count).IsEqualTo(0);
     }
 
+    /// <summary>Closing the focused surface clears modifiers even when no leave arrives first.</summary>
+    /// <returns>A task that completes when the assertions finish.</returns>
+    [Test]
+    public async Task DetachingFocusedSurfaceClearsModifiers()
+    {
+        if (!OperatingSystem.IsLinux())
+        {
+            return;
+        }
+
+        using var compositor = new ScriptedCompositor(CurrentSeatVersion);
+        using var client = new WaylandClient(new WaylandConnection(compositor.Connect()));
+        using var window = WaylandWindow.Open(client, "test"u8, WindowSize, WindowSize);
+        var devices = compositor.Snapshot();
+        var keyboard = devices.Keyboards[0];
+        compositor.SendWindowInput(devices.Pointers[0], keyboard, window.SurfaceId);
+        compositor.SendShiftPress(keyboard);
+        Synchronize(client);
+        await Assert.That(client.Modifiers).IsEqualTo(ShiftModifier);
+        while (window.Input.TryDequeue(out _) == 1)
+        {
+            // Discard input that preceded the detach.
+        }
+
+        client.Detach(UnfocusedSurface);
+        await Assert.That(client.Modifiers).IsEqualTo(ShiftModifier);
+
+        client.Detach(window.SurfaceId);
+        await Assert.That(client.Modifiers).IsEqualTo(0U);
+        window.Update();
+        await Assert.That(window.Input.Count).IsEqualTo(0);
+        compositor.SendControlPress(keyboard, UnfocusedSurface);
+        compositor.SendKeyboardLeave(keyboard, window.SurfaceId);
+        Synchronize(client);
+        await Assert.That(client.Modifiers).IsEqualTo(ControlModifier);
+    }
+
     /// <summary>Synchronizes events and their generated requests.</summary>
     /// <param name="client">The client connection.</param>
     private static void Synchronize(WaylandClient client)
@@ -187,6 +230,9 @@ public class SeatCapabilityLifecycleTests
 
         /// <summary>The left shift key.</summary>
         private const uint ShiftKey = 42;
+
+        /// <summary>The left control key.</summary>
+        private const uint ControlKey = 29;
 
         /// <summary>The repeat delay.</summary>
         private const uint RepeatDelay = 500;
@@ -329,7 +375,21 @@ public class SeatCapabilityLifecycleTests
 
         /// <summary>Sends a matching keyboard leave.</summary>
         /// <param name="keyboard">The keyboard id.</param>
-        internal void SendKeyboardLeave(uint keyboard) => Send(keyboard, KeyboardLeaveEvent, FirstSerial, SurfaceId);
+        /// <param name="surface">The surface losing focus.</param>
+        internal void SendKeyboardLeave(uint keyboard, uint surface = SurfaceId) => Send(keyboard, KeyboardLeaveEvent, FirstSerial, surface);
+
+        /// <summary>Presses shift on the focused surface.</summary>
+        /// <param name="keyboard">The keyboard id.</param>
+        internal void SendShiftPress(uint keyboard) => Send(keyboard, KeyEvent, FirstSerial, 0, ShiftKey, 1);
+
+        /// <summary>Focuses a surface and presses control.</summary>
+        /// <param name="keyboard">The keyboard id.</param>
+        /// <param name="surface">The focused surface id.</param>
+        internal void SendControlPress(uint keyboard, uint surface)
+        {
+            Send(keyboard, 1, FirstSerial, surface, 0);
+            Send(keyboard, KeyEvent, FirstSerial, 0, ControlKey, 1);
+        }
 
         /// <summary>Enters a window, presses a pointer button, and starts an immediately repeating key.</summary>
         /// <param name="pointer">The pointer id.</param>

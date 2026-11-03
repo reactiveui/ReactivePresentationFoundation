@@ -160,9 +160,13 @@ internal sealed class WaylandClient : IDisposable
     /// <param name="surfaceId">The window's surface id.</param>
     internal void Detach(uint surfaceId)
     {
+        if (_keyboardSurface == surfaceId)
+        {
+            OnKeyboardLeft(surfaceId);
+        }
+
         _ = _windows.Remove(surfaceId);
         _pointerSurface = _pointerSurface == surfaceId ? NoSurface : _pointerSurface;
-        _keyboardSurface = _keyboardSurface == surfaceId ? NoSurface : _keyboardSurface;
     }
 
     /// <summary>Binds a global when the compositor offers it.</summary>
