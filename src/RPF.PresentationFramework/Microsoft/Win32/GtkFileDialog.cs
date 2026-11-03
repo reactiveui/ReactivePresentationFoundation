@@ -240,17 +240,17 @@ internal sealed class GtkFileDialog : IDisposable
     private string ChooseDirectory()
     {
         var directory = _model.InitialDirectory;
-        if (directory.Length == 0 && _model.ClientGuid is Guid client)
+        if (!Directory.Exists(directory) && _model.ClientGuid is Guid client)
         {
             _ = Directories.TryGetValue(client, out directory);
         }
 
-        if (string.IsNullOrEmpty(directory))
+        if (!Directory.Exists(directory))
         {
             directory = _model.DefaultDirectory;
         }
 
-        if (directory.Length == 0)
+        if (!Directory.Exists(directory))
         {
             directory = _model.RootDirectory;
         }

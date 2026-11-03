@@ -21,6 +21,10 @@ public sealed partial class FileDialogNativeTests
             var client = Guid.NewGuid();
             var single = SelectSingleFolder(root.FullName, first, client);
             var rememberedAfterAccept = RememberedFolder(client);
+            var missing = Path.Combine(root.FullName, "missing");
+            var fallback = InitialFolder(new OpenFolderDialog { InitialDirectory = missing, DefaultDirectory = second, AddToRecent = false });
+            var rememberedFallback = InitialFolder(new OpenFolderDialog { InitialDirectory = missing, DefaultDirectory = second, ClientGuid = client, AddToRecent = false });
+            var rootFallback = InitialFolder(new OpenFolderDialog { InitialDirectory = missing, DefaultDirectory = missing, RootDirectory = second, AddToRecent = false });
             var multiple = SelectMultipleFolders(root.FullName);
             var veto = VetoFolderSelection(root.FullName, second, first, client);
             var rememberedAfterVeto = RememberedFolder(client);
@@ -30,6 +34,9 @@ public sealed partial class FileDialogNativeTests
             await Assert.That(single.SafeName).IsEqualTo(Path.GetFileName(first));
             await Assert.That(single.Observed).IsEqualTo(first);
             await Assert.That(rememberedAfterAccept).IsEqualTo(first);
+            await Assert.That(fallback).IsEqualTo(second);
+            await Assert.That(rememberedFallback).IsEqualTo(first);
+            await Assert.That(rootFallback).IsEqualTo(second);
             await Assert.That(multiple.Result).IsTrue();
             await Assert.That(multiple.Names.Order(StringComparer.Ordinal).SequenceEqual(new[] { first, second }.Order(StringComparer.Ordinal))).IsTrue();
             await Assert.That(veto.Result).IsFalse();
@@ -118,7 +125,15 @@ public sealed partial class FileDialogNativeTests
     /// <returns>The remembered folder.</returns>
     private static string RememberedFolder(Guid client)
     {
-        using var backend = CreateBackend(new OpenFolderDialog { ClientGuid = client, AddToRecent = false });
+        return InitialFolder(new OpenFolderDialog { ClientGuid = client, AddToRecent = false });
+    }
+
+    /// <summary>Reads the directory selected from the dialog's available hints.</summary>
+    /// <param name="dialog">The folder dialog options.</param>
+    /// <returns>The selected directory hint.</returns>
+    private static string InitialFolder(OpenFolderDialog dialog)
+    {
+        using var backend = CreateBackend(dialog);
         return (string)InvokeBackend(backend, "ChooseDirectory")!;
     }
 
