@@ -59,7 +59,7 @@ public class Table : Block
 
     /// <summary>Creates the automation peer of the table. Table automation is not implemented on this platform, so there is no peer.</summary>
     /// <returns>Always null.</returns>
-    protected virtual AutomationPeer OnCreateAutomationPeer() => null;
+    protected override AutomationPeer OnCreateAutomationPeer() => null;
 }
 
 #nullable restore annotations

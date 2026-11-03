@@ -163,7 +163,7 @@ public class TableCell : TextElement
 
     /// <summary>Creates the automation peer of the cell. Table automation is not implemented on this platform, so there is no peer.</summary>
     /// <returns>Always null.</returns>
-    protected virtual AutomationPeer OnCreateAutomationPeer() => null;
+    protected override AutomationPeer OnCreateAutomationPeer() => null;
 }
 
 #nullable restore annotations
