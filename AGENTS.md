@@ -38,7 +38,6 @@ Reach full WPF 10.0.13 public API parity in RPF, working on Windows, Linux and m
 
 - Commit to `main` until full WPF parity is reached.
 - Use Conventional Commits for commit messages and pull request titles: https://www.conventionalcommits.org/en/v1.0.0/
-- Use unsigned commits.
 - One commit per batch: code, tests, and the updated inventory doc together.
 
 ## Tools
