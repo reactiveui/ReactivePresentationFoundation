@@ -55,6 +55,7 @@ internal static class MacFolderDialog
                 names[i] = urls[i].Path ?? throw new InvalidOperationException("The selected Cocoa URL is not a filesystem path.");
             }
 
+            FolderDialogSelection.ResolveLinks(names, model.DereferenceLinks);
             if (tryAccept(names))
             {
                 return true;
