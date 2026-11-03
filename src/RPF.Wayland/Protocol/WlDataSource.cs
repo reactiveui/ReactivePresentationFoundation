@@ -2,6 +2,7 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using RPF.Wayland.Interop;
 using RPF.Wayland.Wire;
 
 namespace RPF.Wayland.Protocol;
@@ -55,6 +56,8 @@ internal sealed class WlDataSource : WaylandObject
         }
 
         _destroyed = true;
+        SendRequested = null;
+        Cancelled = null;
         var writer = Request(DestroyRequest);
         writer.End();
     }
@@ -77,7 +80,15 @@ internal sealed class WlDataSource : WaylandObject
     {
         var mimeType = Encoding.UTF8.GetString(body.ReadString());
         var descriptor = Connection.TakeDescriptor();
-        SendRequested?.Invoke(mimeType, descriptor);
+        if (_destroyed || SendRequested is not { } handler)
+        {
+            _ = LibC.Close(descriptor);
+        }
+        else
+        {
+            handler(mimeType, descriptor);
+        }
+
         return true;
     }
 
@@ -85,6 +96,11 @@ internal sealed class WlDataSource : WaylandObject
     /// <returns>Always <see langword="true"/>.</returns>
     private bool AnnounceCancelled()
     {
+        if (_destroyed)
+        {
+            return true;
+        }
+
         Cancelled?.Invoke();
         return true;
     }

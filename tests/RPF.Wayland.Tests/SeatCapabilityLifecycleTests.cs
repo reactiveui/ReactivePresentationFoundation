@@ -24,6 +24,15 @@ public class SeatCapabilityLifecycleTests
     /// <summary>The version introducing device release.</summary>
     private const uint ReleaseVersion = 3;
 
+    /// <summary>The version introducing seat release.</summary>
+    private const uint SeatReleaseVersion = 5;
+
+    /// <summary>The first advertised seat name.</summary>
+    private const uint FirstSeatGlobal = 4;
+
+    /// <summary>A second advertised seat name.</summary>
+    private const uint SecondSeatGlobal = 5;
+
     /// <summary>The number of devices requested after reacquisition.</summary>
     private const int ReacquiredCount = 2;
 
@@ -32,6 +41,9 @@ public class SeatCapabilityLifecycleTests
 
     /// <summary>The stale input serial.</summary>
     private const uint StaleSerial = 201;
+
+    /// <summary>The offset from an enter serial to its following key serial.</summary>
+    private const uint SerialKeyOffset = 2;
 
     /// <summary>The first repeat rate.</summary>
     private const uint FirstRepeatRate = 33;
@@ -50,6 +62,9 @@ public class SeatCapabilityLifecycleTests
 
     /// <summary>The test window size.</summary>
     private const int WindowSize = 64;
+
+    /// <summary>The time to wait for a scripted event to reach the client socket, in microseconds.</summary>
+    private const int EventArrivalTimeout = 1_000_000;
 
     /// <summary>A surface id distinct from the focused test window.</summary>
     private const uint UnfocusedSurface = 1000;
@@ -189,6 +204,227 @@ public class SeatCapabilityLifecycleTests
         await Assert.That(client.Modifiers).IsEqualTo(ControlModifier);
     }
 
+    /// <summary>A seat announced after startup is bound and its devices become usable.</summary>
+    /// <returns>A task that completes when the assertions finish.</returns>
+    [Test]
+    public async Task LateSeatGlobalIsBound()
+    {
+        if (!OperatingSystem.IsLinux())
+        {
+            return;
+        }
+
+        using var compositor = new ScriptedCompositor(CurrentSeatVersion, advertiseSeat: false);
+        using var client = new WaylandClient(new WaylandConnection(compositor.Connect()));
+        await Assert.That(client.Seat is null).IsTrue();
+        compositor.SendSeatGlobal(FirstSeatGlobal);
+        Synchronize(client);
+        Synchronize(client);
+        var devices = compositor.Snapshot();
+        await Assert.That(client.Seat is null).IsFalse();
+        await Assert.That(devices.Seats.Length).IsEqualTo(1);
+        await Assert.That(devices.Pointers.Length).IsEqualTo(1);
+        await Assert.That(devices.Keyboards.Length).IsEqualTo(1);
+        compositor.SendInput(devices.Pointers[0], devices.Keyboards[0], FirstSerial, FirstRepeatRate);
+        Synchronize(client);
+        await Assert.That(client.Modifiers).IsEqualTo(ShiftModifier);
+    }
+
+    /// <summary>Removing the active seat retires it and binds an already advertised replacement.</summary>
+    /// <param name="seatVersion">The advertised version of each seat.</param>
+    /// <returns>A task that completes when the assertions finish.</returns>
+    [Test]
+    [Arguments(8U)]
+    [Arguments(3U)]
+    [Arguments(2U)]
+    public async Task ActiveSeatRemovalUsesAdvertisedReplacement(uint seatVersion)
+    {
+        if (!OperatingSystem.IsLinux())
+        {
+            return;
+        }
+
+        using var compositor = new ScriptedCompositor(seatVersion);
+        using var client = new WaylandClient(new WaylandConnection(compositor.Connect()));
+        var initial = compositor.Snapshot();
+        compositor.SendInput(initial.Pointers[0], initial.Keyboards[0], FirstSerial, FirstRepeatRate);
+        Synchronize(client);
+        await Assert.That(client.Modifiers).IsEqualTo(ShiftModifier);
+        compositor.SendSeatGlobal(SecondSeatGlobal);
+        compositor.SendSeatGlobal(SecondSeatGlobal);
+        Synchronize(client);
+        await Assert.That(compositor.Snapshot().Seats.Length).IsEqualTo(1);
+
+        compositor.RemoveGlobal(FirstSeatGlobal);
+        Synchronize(client);
+        Synchronize(client);
+        var replaced = compositor.Snapshot();
+        await Assert.That(replaced.Seats.Length).IsEqualTo(ReacquiredCount);
+        await Assert.That(replaced.Pointers.Length).IsEqualTo(ReacquiredCount);
+        await Assert.That(replaced.Keyboards.Length).IsEqualTo(ReacquiredCount);
+        await Assert.That(replaced.PointerReleases).IsEqualTo(seatVersion >= ReleaseVersion ? 1 : 0);
+        await Assert.That(replaced.KeyboardReleases).IsEqualTo(seatVersion >= ReleaseVersion ? 1 : 0);
+        await Assert.That(replaced.SeatReleases).IsEqualTo(seatVersion >= SeatReleaseVersion ? 1 : 0);
+        await Assert.That(client.Modifiers).IsEqualTo(0U);
+        await Assert.That(client.RepeatRate).IsEqualTo(DefaultRepeatRate);
+        await Assert.That(client.Connection.InputSerial).IsEqualTo(0U);
+
+        compositor.RemoveGlobal(FirstSeatGlobal);
+        compositor.SendCapabilities(initial.Seats[0], BothCapabilities);
+        compositor.SendInput(initial.Pointers[0], initial.Keyboards[0], StaleSerial, StaleRepeatRate);
+        Synchronize(client);
+        var stale = compositor.Snapshot();
+        await Assert.That(stale.Seats.Length).IsEqualTo(ReacquiredCount);
+        await Assert.That(stale.Pointers.Length).IsEqualTo(ReacquiredCount);
+        await Assert.That(stale.Keyboards.Length).IsEqualTo(ReacquiredCount);
+        await Assert.That(stale.PointerReleases).IsEqualTo(replaced.PointerReleases);
+        await Assert.That(stale.KeyboardReleases).IsEqualTo(replaced.KeyboardReleases);
+        await Assert.That(stale.SeatReleases).IsEqualTo(replaced.SeatReleases);
+        await Assert.That(client.Connection.InputSerial).IsEqualTo(0U);
+        await Assert.That(client.Modifiers).IsEqualTo(0U);
+        await Assert.That(client.RepeatRate).IsEqualTo(DefaultRepeatRate);
+
+        compositor.SendInput(replaced.Pointers[1], replaced.Keyboards[1], FirstSerial, FirstRepeatRate);
+        Synchronize(client);
+        await Assert.That(client.Modifiers).IsEqualTo(ShiftModifier);
+        await Assert.That(client.Connection.InputSerial).IsEqualTo(FirstSerial + SerialKeyOffset);
+    }
+
+    /// <summary>Removing an inactive seat does not replace or disturb the active seat.</summary>
+    /// <returns>A task that completes when the assertions finish.</returns>
+    [Test]
+    public async Task InactiveSeatRemovalLeavesActiveSeatUntouched()
+    {
+        if (!OperatingSystem.IsLinux())
+        {
+            return;
+        }
+
+        using var compositor = new ScriptedCompositor(CurrentSeatVersion);
+        using var client = new WaylandClient(new WaylandConnection(compositor.Connect()));
+        var initial = compositor.Snapshot();
+        compositor.SendInput(initial.Pointers[0], initial.Keyboards[0], FirstSerial, FirstRepeatRate);
+        compositor.SendSeatGlobal(SecondSeatGlobal);
+        compositor.RemoveGlobal(SecondSeatGlobal);
+        Synchronize(client);
+        var current = compositor.Snapshot();
+        await Assert.That(current.Seats.Length).IsEqualTo(1);
+        await Assert.That(current.PointerReleases).IsEqualTo(0);
+        await Assert.That(current.KeyboardReleases).IsEqualTo(0);
+        await Assert.That(current.SeatReleases).IsEqualTo(0);
+        await Assert.That(client.Modifiers).IsEqualTo(ShiftModifier);
+        await Assert.That(client.Connection.InputSerial).IsEqualTo(FirstSerial + SerialKeyOffset);
+        compositor.RemoveGlobal(FirstSeatGlobal);
+        Synchronize(client);
+        Synchronize(client);
+        await Assert.That(client.Seat is null).IsTrue();
+        await Assert.That(compositor.Snapshot().Seats.Length).IsEqualTo(1);
+    }
+
+    /// <summary>Clipboard creation recovers after a late seat and reuses its manager after replacement.</summary>
+    /// <returns>A task that completes when the assertions finish.</returns>
+    [Test]
+    public async Task ClipboardRecoversAndReusesManagerAfterSeatReplacement()
+    {
+        if (!OperatingSystem.IsLinux())
+        {
+            return;
+        }
+
+        using var compositor = new ScriptedCompositor(CurrentSeatVersion, advertiseSeat: false);
+        using var client = new WaylandClient(new WaylandConnection(compositor.Connect()));
+        await Assert.That(client.GetClipboard() is null).IsTrue();
+        compositor.SendSeatGlobal(FirstSeatGlobal);
+        Synchronize(client);
+        Synchronize(client);
+        var first = client.GetClipboard();
+        await Assert.That(first is null).IsFalse();
+        compositor.SendSeatGlobal(SecondSeatGlobal);
+        compositor.RemoveGlobal(FirstSeatGlobal);
+        Synchronize(client);
+        Synchronize(client);
+        var replacement = client.GetClipboard();
+        await Assert.That(replacement is null).IsFalse();
+        await Assert.That(ReferenceEquals(first, replacement)).IsFalse();
+        Synchronize(client);
+        var clipboard = compositor.ClipboardSnapshot();
+        await Assert.That(clipboard.ManagerBindings).IsEqualTo(1);
+        await Assert.That(clipboard.Devices).IsEqualTo(ReacquiredCount);
+        await Assert.That(clipboard.DeviceReleases).IsEqualTo(1);
+    }
+
+    /// <summary>Clipboard operations stop when their initial pump retires the seat.</summary>
+    /// <param name="operation">The operation: get, set, or clear.</param>
+    /// <returns>A task that completes when the assertions finish.</returns>
+    [Test]
+    [Arguments("get")]
+    [Arguments("set")]
+    [Arguments("clear")]
+    public async Task ClipboardOperationStopsWhenPumpRetiresSeat(string operation)
+    {
+        if (!OperatingSystem.IsLinux())
+        {
+            return;
+        }
+
+        using var compositor = new ScriptedCompositor(CurrentSeatVersion);
+        using var socket = compositor.Connect();
+        using var client = new WaylandClient(new WaylandConnection(socket));
+        var devices = compositor.Snapshot();
+        compositor.SendInput(devices.Pointers[0], devices.Keyboards[0], FirstSerial, FirstRepeatRate);
+        Synchronize(client);
+        var clipboard = client.GetClipboard()!;
+        List<(string Name, byte[] Data)> records = [("text/plain", [1])];
+        await Assert.That(clipboard.Set(records)).IsTrue();
+        Synchronize(client);
+        var before = compositor.ClipboardSnapshot();
+        compositor.RemoveGlobal(FirstSeatGlobal);
+        await Assert.That(socket.Poll(EventArrivalTimeout, SelectMode.SelectRead)).IsTrue();
+        if (operation == "get")
+        {
+            await Assert.That(clipboard.Get() is null).IsTrue();
+        }
+        else if (operation == "set")
+        {
+            await Assert.That(clipboard.Set(records)).IsFalse();
+        }
+        else
+        {
+            await Assert.That(clipboard.Clear()).IsFalse();
+        }
+
+        Synchronize(client);
+        var after = compositor.ClipboardSnapshot();
+        await Assert.That(after.Selections).IsEqualTo(before.Selections);
+        await Assert.That(after.DeviceReleases).IsEqualTo(1);
+    }
+
+    /// <summary>Retirement during clipboard creation cannot publish a clipboard for the removed seat.</summary>
+    /// <returns>A task that completes when the assertions finish.</returns>
+    [Test]
+    public async Task SeatRemovalDuringClipboardCreationDiscardsDevice()
+    {
+        if (!OperatingSystem.IsLinux())
+        {
+            return;
+        }
+
+        using var compositor = new ScriptedCompositor(CurrentSeatVersion);
+        using var client = new WaylandClient(new WaylandConnection(compositor.Connect()));
+        compositor.RemoveSeatWhenDataDeviceCreated();
+        await Assert.That(client.GetClipboard() is null).IsTrue();
+        Synchronize(client);
+        await Assert.That(client.Seat is null).IsTrue();
+        await Assert.That(compositor.ClipboardSnapshot().DeviceReleases).IsEqualTo(1);
+        compositor.SendSeatGlobal(SecondSeatGlobal);
+        Synchronize(client);
+        Synchronize(client);
+        await Assert.That(client.GetClipboard() is null).IsFalse();
+        var state = compositor.ClipboardSnapshot();
+        await Assert.That(state.ManagerBindings).IsEqualTo(1);
+        await Assert.That(state.Devices).IsEqualTo(ReacquiredCount);
+    }
+
     /// <summary>Synchronizes events and their generated requests.</summary>
     /// <param name="client">The client connection.</param>
     private static void Synchronize(WaylandClient client)
@@ -225,9 +461,6 @@ public class SeatCapabilityLifecycleTests
         /// <summary>The repeat event opcode.</summary>
         private const int RepeatEvent = 5;
 
-        /// <summary>The key serial offset.</summary>
-        private const uint SerialKeyOffset = 2;
-
         /// <summary>The left shift key.</summary>
         private const uint ShiftKey = 42;
 
@@ -243,8 +476,14 @@ public class SeatCapabilityLifecycleTests
         /// <summary>The shell global name.</summary>
         private const uint ShellGlobal = 3;
 
-        /// <summary>The seat global name.</summary>
-        private const uint SeatGlobal = 4;
+        /// <summary>The data-device manager global name.</summary>
+        private const uint DataManagerGlobal = 6;
+
+        /// <summary>The supported data-device manager version.</summary>
+        private const uint DataManagerVersion = 3;
+
+        /// <summary>The data-device release request opcode.</summary>
+        private const int DataDeviceReleaseRequest = 2;
 
         /// <summary>The compositor and shell version.</summary>
         private const uint GlobalVersion = 6;
@@ -260,6 +499,9 @@ public class SeatCapabilityLifecycleTests
 
         /// <summary>The pointer button event.</summary>
         private const int ButtonEvent = 3;
+
+        /// <summary>The seat release request opcode.</summary>
+        private const int SeatReleaseRequest = 3;
 
         /// <summary>The Linux primary pointer button.</summary>
         private const uint LeftButton = 272;
@@ -279,8 +521,17 @@ public class SeatCapabilityLifecycleTests
         /// <summary>The requested keyboards.</summary>
         private readonly List<uint> _keyboards = [];
 
+        /// <summary>The bound seats.</summary>
+        private readonly List<uint> _seats = [];
+
+        /// <summary>The data devices requested from the manager.</summary>
+        private readonly List<uint> _dataDevices = [];
+
         /// <summary>The advertised seat version.</summary>
         private readonly uint _seatVersion;
+
+        /// <summary>Whether to advertise the first seat during initial registry enumeration.</summary>
+        private readonly bool _advertiseSeat;
 
         /// <summary>The server side socket.</summary>
         private Socket? _peer;
@@ -306,17 +557,37 @@ public class SeatCapabilityLifecycleTests
         /// <summary>The seat object id.</summary>
         private uint _seat;
 
+        /// <summary>The bound data-device manager object id.</summary>
+        private uint _dataManager;
+
+        /// <summary>Whether the next device request should withdraw the active seat.</summary>
+        private bool _removeSeatOnDataDevice;
+
+        /// <summary>The number of manager bindings.</summary>
+        private int _managerBindings;
+
+        /// <summary>The number of data-device release requests.</summary>
+        private int _dataDeviceReleases;
+
+        /// <summary>The number of selection requests.</summary>
+        private int _selections;
+
         /// <summary>The number of pointer releases.</summary>
         private int _pointerReleases;
 
         /// <summary>The number of keyboard releases.</summary>
         private int _keyboardReleases;
 
+        /// <summary>The number of seat releases.</summary>
+        private int _seatReleases;
+
         /// <summary>Initializes a new instance of the <see cref="ScriptedCompositor"/> class.</summary>
         /// <param name="seatVersion">The advertised version.</param>
-        internal ScriptedCompositor(uint seatVersion)
+        /// <param name="advertiseSeat">Whether to advertise a seat at startup.</param>
+        internal ScriptedCompositor(uint seatVersion, bool advertiseSeat = true)
         {
             _seatVersion = seatVersion;
+            _advertiseSeat = advertiseSeat;
             _listener.Start();
         }
 
@@ -343,17 +614,49 @@ public class SeatCapabilityLifecycleTests
 
         /// <summary>Copies the recorded requests.</summary>
         /// <returns>The devices and release counts.</returns>
-        internal (uint[] Pointers, uint[] Keyboards, int PointerReleases, int KeyboardReleases) Snapshot()
+        internal (uint[] Pointers, uint[] Keyboards, int PointerReleases, int KeyboardReleases, uint[] Seats, int SeatReleases) Snapshot()
         {
             lock (_gate)
             {
-                return (_pointers.ToArray(), _keyboards.ToArray(), _pointerReleases, _keyboardReleases);
+                return (_pointers.ToArray(), _keyboards.ToArray(), _pointerReleases, _keyboardReleases, _seats.ToArray(), _seatReleases);
             }
         }
 
         /// <summary>Announces the available seat capabilities.</summary>
         /// <param name="capabilities">The capability mask.</param>
         internal void SendCapabilities(uint capabilities) => Send(_seat, 0, capabilities);
+
+        /// <summary>Announces capabilities on a specific seat object.</summary>
+        /// <param name="seat">The seat object id.</param>
+        /// <param name="capabilities">The capability mask.</param>
+        internal void SendCapabilities(uint seat, uint capabilities) => Send(seat, 0, capabilities);
+
+        /// <summary>Advertises a seat global.</summary>
+        /// <param name="name">The registry name.</param>
+        internal void SendSeatGlobal(uint name) => SendGlobal(name, "wl_seat", _seatVersion);
+
+        /// <summary>Withdraws a global.</summary>
+        /// <param name="name">The registry name.</param>
+        internal void RemoveGlobal(uint name) => Send(_registry, 1, name);
+
+        /// <summary>Withdraws the initial seat while the next data device is being created.</summary>
+        internal void RemoveSeatWhenDataDeviceCreated()
+        {
+            lock (_gate)
+            {
+                _removeSeatOnDataDevice = true;
+            }
+        }
+
+        /// <summary>Copies clipboard-related request counts.</summary>
+        /// <returns>The manager, device, release, and selection counts.</returns>
+        internal (int ManagerBindings, int Devices, int DeviceReleases, int Selections) ClipboardSnapshot()
+        {
+            lock (_gate)
+            {
+                return (_managerBindings, _dataDevices.Count, _dataDeviceReleases, _selections);
+            }
+        }
 
         /// <summary>Announces pointer and keyboard input.</summary>
         /// <param name="pointer">The pointer id.</param>
@@ -451,7 +754,11 @@ public class SeatCapabilityLifecycleTests
                 SendGlobal(1, "wl_compositor", GlobalVersion);
                 SendGlobal(ShmGlobal, "wl_shm", 1);
                 SendGlobal(ShellGlobal, "xdg_wm_base", GlobalVersion);
-                SendGlobal(SeatGlobal, "wl_seat", _seatVersion);
+                SendGlobal(DataManagerGlobal, "wl_data_device_manager", DataManagerVersion);
+                if (_advertiseSeat)
+                {
+                    SendSeatGlobal(FirstSeatGlobal);
+                }
             }
             else if (target == 1 && opcode == 0)
             {
@@ -481,9 +788,22 @@ public class SeatCapabilityLifecycleTests
             {
                 _shell = id;
             }
-            else if (name == SeatGlobal)
+            else if (name == DataManagerGlobal)
+            {
+                lock (_gate)
+                {
+                    _dataManager = id;
+                    _managerBindings++;
+                }
+            }
+            else if (name is FirstSeatGlobal or SecondSeatGlobal)
             {
                 _seat = id;
+                lock (_gate)
+                {
+                    _seats.Add(id);
+                }
+
                 SendCapabilities(BothCapabilities);
             }
         }
@@ -494,7 +814,11 @@ public class SeatCapabilityLifecycleTests
         /// <param name="body">The request arguments.</param>
         private void ProcessObjectRequest(uint target, int opcode, byte[] body)
         {
-            if (target == _compositor && opcode == 0)
+            if (target == _dataManager && opcode == 1)
+            {
+                RecordDataDevice(body);
+            }
+            else if (target == _compositor && opcode == 0)
             {
                 _surface = Word(body, 0);
             }
@@ -512,6 +836,26 @@ public class SeatCapabilityLifecycleTests
             }
         }
 
+        /// <summary>Records a data device and optionally withdraws its seat during creation.</summary>
+        /// <param name="body">The request arguments.</param>
+        private void RecordDataDevice(byte[] body)
+        {
+            bool remove;
+            lock (_gate)
+            {
+                _dataDevices.Add(Word(body, 0));
+                remove = _removeSeatOnDataDevice;
+                _removeSeatOnDataDevice = false;
+            }
+
+            if (!remove)
+            {
+                return;
+            }
+
+            RemoveGlobal(FirstSeatGlobal);
+        }
+
         /// <summary>Records device creation and release requests.</summary>
         /// <param name="target">The target object.</param>
         /// <param name="opcode">The request opcode.</param>
@@ -520,9 +864,13 @@ public class SeatCapabilityLifecycleTests
         {
             lock (_gate)
             {
-                if (target == _seat && (opcode is 0 or 1))
+                if (_seats.Contains(target))
                 {
-                    (opcode == 0 ? _pointers : _keyboards).Add(Word(body, 0));
+                    RecordSeatRequest(opcode, body);
+                }
+                else if (_dataDevices.Contains(target))
+                {
+                    RecordDataDeviceRequest(opcode);
                 }
                 else if (_pointers.Contains(target) && opcode == 1)
                 {
@@ -532,6 +880,35 @@ public class SeatCapabilityLifecycleTests
                 {
                     _keyboardReleases++;
                 }
+            }
+        }
+
+        /// <summary>Records a data-device request while the gate is held.</summary>
+        /// <param name="opcode">The request opcode.</param>
+        private void RecordDataDeviceRequest(int opcode)
+        {
+            if (opcode == 1)
+            {
+                _selections++;
+            }
+            else if (opcode == DataDeviceReleaseRequest)
+            {
+                _dataDeviceReleases++;
+            }
+        }
+
+        /// <summary>Records a request for a seat, while the gate is held.</summary>
+        /// <param name="opcode">The request opcode.</param>
+        /// <param name="body">The request arguments.</param>
+        private void RecordSeatRequest(int opcode, byte[] body)
+        {
+            if (opcode is 0 or 1)
+            {
+                (opcode == 0 ? _pointers : _keyboards).Add(Word(body, 0));
+            }
+            else if (opcode == SeatReleaseRequest)
+            {
+                _seatReleases++;
             }
         }
 

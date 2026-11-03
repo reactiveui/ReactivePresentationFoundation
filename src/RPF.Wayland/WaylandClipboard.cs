@@ -23,9 +23,6 @@ internal sealed unsafe class WaylandClipboard
     /// <summary>The number of descriptors in a pipe.</summary>
     private const int PipeEnds = 2;
 
-    /// <summary>The newest wl_data_device_manager version used.</summary>
-    private const uint ManagerVersion = 3;
-
     /// <summary>The client that owns the connection.</summary>
     private readonly WaylandClient _client;
 
@@ -44,6 +41,9 @@ internal sealed unsafe class WaylandClipboard
     /// <summary>The bytes to serve for each MIME type of the published source.</summary>
     private Dictionary<string, byte[]> _payloads = [];
 
+    /// <summary>Whether the associated seat has been retired.</summary>
+    private bool _retired;
+
     /// <summary>Initializes a new instance of the <see cref="WaylandClipboard"/> class.</summary>
     /// <param name="client">The client, which must have bound a seat.</param>
     /// <param name="manager">The manager global.</param>
@@ -61,7 +61,7 @@ internal sealed unsafe class WaylandClipboard
     internal static WaylandClipboard? TryCreate(WaylandClient client)
     {
         ArgumentNullException.ThrowIfNull(client);
-        if (client.Seat is not { } seat || !client.TryBindGlobal("wl_data_device_manager"u8, "wl_data_device_manager", ManagerVersion, static c => new WlDataDeviceManager(c), out var manager))
+        if (client.Seat is not { } seat || client.GetClipboardManager() is not { } manager)
         {
             return null;
         }
@@ -71,6 +71,21 @@ internal sealed unsafe class WaylandClipboard
         return new(client, manager, device);
     }
 
+    /// <summary>Retires the seat's clipboard channel without pumping the connection.</summary>
+    internal void Retire()
+    {
+        if (_retired)
+        {
+            return;
+        }
+
+        _retired = true;
+        RetirePrevious();
+        _published = null;
+        _payloads = [];
+        _device.Release(_client.BoundVersion(WaylandClient.DataDeviceManagerInterface));
+    }
+
     /// <summary>Publishes records as the clipboard contents.</summary>
     /// <param name="records">The format names and data.</param>
     /// <returns><see langword="true"/> when published; false when no input event has given the client the right to.</returns>
@@ -78,6 +93,11 @@ internal sealed unsafe class WaylandClipboard
     {
         ArgumentNullException.ThrowIfNull(records);
         _ = _client.Pump();
+        if (_retired)
+        {
+            return false;
+        }
+
         var serial = _client.Connection.InputSerial;
         if (serial == 0 || records.Count > ClipboardPacket.MaximumFormats)
         {
@@ -107,6 +127,11 @@ internal sealed unsafe class WaylandClipboard
     internal List<(string Name, byte[] Data)>? Get()
     {
         _ = _client.Pump();
+        if (_retired)
+        {
+            return null;
+        }
+
         if (_published is not null)
         {
             return _published;
@@ -121,6 +146,11 @@ internal sealed unsafe class WaylandClipboard
     internal bool Clear()
     {
         _ = _client.Pump();
+        if (_retired)
+        {
+            return false;
+        }
+
         var serial = _client.Connection.InputSerial;
         if (serial == 0)
         {

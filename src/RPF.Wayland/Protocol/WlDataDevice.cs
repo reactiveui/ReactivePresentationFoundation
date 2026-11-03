@@ -12,6 +12,12 @@ internal sealed class WlDataDevice : WaylandObject
     /// <summary>The set_selection request opcode.</summary>
     private const int SetSelectionRequest = 1;
 
+    /// <summary>The release request opcode.</summary>
+    private const int ReleaseRequest = 2;
+
+    /// <summary>The first version supporting release.</summary>
+    private const uint ReleaseVersion = 2;
+
     /// <summary>The data_offer event opcode.</summary>
     private const int DataOfferEvent = 0;
 
@@ -20,6 +26,9 @@ internal sealed class WlDataDevice : WaylandObject
 
     /// <summary>The offers announced and not yet destroyed, by id.</summary>
     private readonly Dictionary<uint, WlDataOffer> _offers = [];
+
+    /// <summary>Whether this device has been retired.</summary>
+    private bool _released;
 
     /// <summary>Initializes a new instance of the <see cref="WlDataDevice"/> class.</summary>
     /// <param name="connection">The owning connection.</param>
@@ -30,6 +39,32 @@ internal sealed class WlDataDevice : WaylandObject
 
     /// <summary>Gets the offer currently holding the clipboard, or null when it is empty or ours.</summary>
     internal WlDataOffer? Selection { get; private set; }
+
+    /// <summary>Retires this device and its outstanding offers.</summary>
+    /// <param name="version">The bound data-device manager version.</param>
+    internal void Release(uint version)
+    {
+        if (_released)
+        {
+            return;
+        }
+
+        _released = true;
+        foreach (var offer in _offers.Values)
+        {
+            offer.Destroy();
+        }
+
+        _offers.Clear();
+        Selection = null;
+        if (version < ReleaseVersion)
+        {
+            return;
+        }
+
+        var writer = Request(ReleaseRequest);
+        writer.End();
+    }
 
     /// <summary>Takes ownership of the clipboard, or clears it when the source is null.</summary>
     /// <param name="source">The source, or null to clear.</param>
@@ -59,6 +94,12 @@ internal sealed class WlDataDevice : WaylandObject
     private bool AnnounceOffer(ref WireReader body)
     {
         var offer = Connection.Add<WlDataOffer>(new(Connection, body.ReadUInt()));
+        if (_released)
+        {
+            offer.Destroy();
+            return true;
+        }
+
         _offers[offer.Id] = offer;
         return true;
     }
@@ -69,6 +110,11 @@ internal sealed class WlDataDevice : WaylandObject
     private bool AnnounceSelection(ref WireReader body)
     {
         var id = body.ReadUInt();
+        if (_released)
+        {
+            return true;
+        }
+
         Selection = _offers.GetValueOrDefault(id);
         foreach (var (key, offer) in _offers)
         {

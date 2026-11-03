@@ -9,6 +9,9 @@ namespace RPF.Wayland;
 /// <summary>Connects to a compositor, binds the globals windows need and routes seat input to windows.</summary>
 internal sealed class WaylandClient : IDisposable
 {
+    /// <summary>The clipboard manager interface name.</summary>
+    internal const string DataDeviceManagerInterface = "wl_data_device_manager";
+
     /// <summary>The newest wl_compositor version used, which adds preferred buffer scale.</summary>
     private const uint CompositorVersion = 6;
 
@@ -20,6 +23,9 @@ internal sealed class WaylandClient : IDisposable
 
     /// <summary>The newest wl_seat version used, which adds high-resolution wheel events.</summary>
     private const uint SeatVersion = 8;
+
+    /// <summary>The newest data-device manager version used.</summary>
+    private const uint DataDeviceManagerVersion = 3;
 
     /// <summary>The newest wl_output version used, which adds the scale event.</summary>
     private const uint OutputVersion = 3;
@@ -39,6 +45,9 @@ internal sealed class WaylandClient : IDisposable
     /// <summary>The advertised globals by interface name, keeping the first of each.</summary>
     private readonly Dictionary<string, (uint Name, uint Version)> _globals = [];
 
+    /// <summary>The currently advertised seat globals by registry name.</summary>
+    private readonly Dictionary<uint, uint> _seats = [];
+
     /// <summary>Produces text for key presses from the compositor's keymap.</summary>
     private readonly XkbKeyboard _xkb = new();
 
@@ -48,8 +57,14 @@ internal sealed class WaylandClient : IDisposable
     /// <summary>The modifier keys currently held, by evdev code.</summary>
     private readonly HashSet<uint> _heldModifierKeys = [];
 
+    /// <summary>Whether initial global discovery has completed.</summary>
+    private readonly bool _seatBindingEnabled;
+
     /// <summary>The clipboard, created on first use.</summary>
     private WaylandClipboard? _clipboard;
+
+    /// <summary>The data-device manager, shared across seat replacements.</summary>
+    private WlDataDeviceManager? _clipboardManager;
 
     /// <summary>Whether clipboard creation has been attempted.</summary>
     private bool _clipboardCreated;
@@ -65,6 +80,9 @@ internal sealed class WaylandClient : IDisposable
 
     /// <summary>The negotiated version of the bound seat and its devices.</summary>
     private uint _seatVersion;
+
+    /// <summary>The registry name of the bound seat, or zero when none is bound.</summary>
+    private uint _seatName;
 
     /// <summary>The surface holding pointer focus.</summary>
     private uint _pointerSurface;
@@ -85,6 +103,7 @@ internal sealed class WaylandClient : IDisposable
         Compositor = Bind("wl_compositor"u8, "wl_compositor", CompositorVersion, static c => new WlCompositor(c));
         Shm = Bind("wl_shm"u8, "wl_shm", ShmVersion, static c => new WlShm(c));
         WmBase = Bind("xdg_wm_base"u8, "xdg_wm_base", WmBaseVersion, static c => new XdgWmBase(c));
+        _seatBindingEnabled = true;
         BindSeat();
         connection.Roundtrip();
 
@@ -208,8 +227,28 @@ internal sealed class WaylandClient : IDisposable
         }
 
         _clipboardCreated = true;
-        _clipboard = WaylandClipboard.TryCreate(this);
+        var seat = Seat;
+        var clipboard = WaylandClipboard.TryCreate(this);
+        if (!ReferenceEquals(seat, Seat))
+        {
+            clipboard?.Retire();
+            return null;
+        }
+
+        _clipboard = clipboard;
         return _clipboard;
+    }
+
+    /// <summary>Gets the shared data-device manager when advertised.</summary>
+    /// <returns>The manager, or null when unavailable.</returns>
+    internal WlDataDeviceManager? GetClipboardManager()
+    {
+        if (_clipboardManager is null && TryBindGlobal("wl_data_device_manager"u8, DataDeviceManagerInterface, DataDeviceManagerVersion, static c => new WlDataDeviceManager(c), out var manager))
+        {
+            _clipboardManager = manager;
+        }
+
+        return _clipboardManager;
     }
 
     /// <summary>Gets the optional foreign-surface exporter.</summary>
@@ -240,6 +279,22 @@ internal sealed class WaylandClient : IDisposable
     private void OnGlobalAdded(uint name, string interfaceName, uint version)
     {
         _ = _globals.TryAdd(interfaceName, (name, version));
+        if (interfaceName == "wl_seat")
+        {
+            _ = _seats.TryAdd(name, version);
+            if (_seatBindingEnabled && Seat is null)
+            {
+                BindSeat();
+            }
+
+            return;
+        }
+
+        if (interfaceName == DataDeviceManagerInterface && _clipboard is null)
+        {
+            _clipboardCreated = false;
+        }
+
         if (interfaceName != "wl_output")
         {
             return;
@@ -254,6 +309,20 @@ internal sealed class WaylandClient : IDisposable
     /// <param name="name">The numeric name.</param>
     private void OnGlobalRemoved(uint name)
     {
+        if (_seats.Remove(name) && name == _seatName && Seat is { } seat)
+        {
+            _clipboard?.Retire();
+            _clipboard = null;
+            _clipboardCreated = false;
+            OnCapabilities(seat, 0);
+            seat.Release(_seatVersion);
+            Seat = null;
+            _seatName = 0;
+            _seatVersion = 0;
+            Connection.InputSerial = 0;
+            BindSeat();
+        }
+
         string? removed = null;
         foreach (var global in _globals)
         {
@@ -289,14 +358,19 @@ internal sealed class WaylandClient : IDisposable
     /// <summary>Binds the seat and its pointer and keyboard.</summary>
     private void BindSeat()
     {
-        if (!_globals.TryGetValue("wl_seat", out var global))
+        if (Seat is not null || _seats.Count == 0)
         {
             return;
         }
 
+        using var enumerator = _seats.GetEnumerator();
+        _ = enumerator.MoveNext();
+        var global = enumerator.Current;
         var seat = Connection.Add<WlSeat>(new(Connection));
-        _seatVersion = Math.Min(global.Version, SeatVersion);
-        Registry.Bind(global.Name, "wl_seat"u8, _seatVersion, seat);
+        _clipboardCreated = false;
+        _seatName = global.Key;
+        _seatVersion = Math.Min(global.Value, SeatVersion);
+        Registry.Bind(global.Key, "wl_seat"u8, _seatVersion, seat);
         seat.CapabilitiesChanged = capabilities => OnCapabilities(seat, capabilities);
         Seat = seat;
     }

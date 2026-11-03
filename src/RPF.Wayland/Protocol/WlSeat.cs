@@ -21,8 +21,17 @@ internal sealed class WlSeat : WaylandObject
     /// <summary>The get_keyboard request opcode.</summary>
     private const int GetKeyboardRequest = 1;
 
+    /// <summary>The release request opcode, available since version 5.</summary>
+    private const int ReleaseRequest = 3;
+
+    /// <summary>The first protocol version that supports release.</summary>
+    private const uint ReleaseVersion = 5;
+
     /// <summary>The capabilities event opcode.</summary>
     private const int CapabilitiesEvent = 0;
+
+    /// <summary>Whether the seat has been retired.</summary>
+    private bool _released;
 
     /// <summary>Initializes a new instance of the <see cref="WlSeat"/> class.</summary>
     /// <param name="connection">The owning connection.</param>
@@ -56,10 +65,30 @@ internal sealed class WlSeat : WaylandObject
         return keyboard;
     }
 
+    /// <summary>Retires the seat and releases it when supported by its bound version.</summary>
+    /// <param name="version">The bound seat version.</param>
+    internal void Release(uint version)
+    {
+        if (_released)
+        {
+            return;
+        }
+
+        _released = true;
+        CapabilitiesChanged = null;
+        if (version < ReleaseVersion)
+        {
+            return;
+        }
+
+        var writer = Request(ReleaseRequest);
+        writer.End();
+    }
+
     /// <inheritdoc />
     internal override void Dispatch(int opcode, ref WireReader body)
     {
-        if (opcode != CapabilitiesEvent)
+        if (_released || opcode != CapabilitiesEvent)
         {
             return;
         }
