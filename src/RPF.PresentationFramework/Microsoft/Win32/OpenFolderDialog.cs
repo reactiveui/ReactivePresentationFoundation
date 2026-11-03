@@ -93,7 +93,7 @@ public sealed class OpenFolderDialog : CommonItemDialog
             var names = dialog.FileNames;
             if (TryAccept(names))
             {
-                dialog.RememberAcceptedFolder(names);
+                dialog.RememberAcceptedSelection(names);
                 return true;
             }
         }

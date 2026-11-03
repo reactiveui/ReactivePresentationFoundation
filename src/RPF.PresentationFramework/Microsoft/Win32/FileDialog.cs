@@ -113,8 +113,10 @@ public abstract partial class FileDialog : CommonItemDialog
         using var dialog = new GtkFileDialog(this);
         while (dialog.Show())
         {
-            if (TryAccept(dialog.FileNames, dialog.FilterIndex, dialog.Confirm, dialog.Message))
+            var names = dialog.FileNames;
+            if (TryAccept(names, dialog.FilterIndex, dialog.Confirm, dialog.Message))
             {
+                dialog.RememberAcceptedSelection(names);
                 return true;
             }
         }

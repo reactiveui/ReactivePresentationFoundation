@@ -1,7 +1,6 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
-using System.Collections.Concurrent;
 using System.IO;
 using System.IO.Enumeration;
 using System.Runtime.InteropServices;
@@ -45,11 +44,8 @@ internal sealed class GtkFileDialog : IDisposable
     private static readonly object InitializationGate = new();
 #endif
 
-    /// <summary>Remembers explicit client identifiers within this process.</summary>
-    private static readonly ConcurrentDictionary<Guid, string> Directories = new();
-
-    /// <summary>Persists accepted folder selections for explicit clients.</summary>
-    private static readonly DialogClientStateStore FolderDirectories = new();
+    /// <summary>Persists accepted locations for explicit clients.</summary>
+    private static readonly DialogClientStateStore ClientDirectories = new();
 
     /// <summary>The GTK owner thread, once initialization succeeds.</summary>
     private static Thread? _gtkThread;
@@ -126,11 +122,6 @@ internal sealed class GtkFileDialog : IDisposable
         {
             var result = GetSelectedNames();
             ResolveSelectedFolderLinks(result);
-            if (_model is FileDialog)
-            {
-                RememberDirectory(result);
-            }
-
             return [.. result];
         }
     }
@@ -182,9 +173,9 @@ internal sealed class GtkFileDialog : IDisposable
     /// <param name="message">The text to display.</param>
     internal void Message(string message) => _ = ShowMessage(message, false);
 
-    /// <summary>Remembers a folder only after the application accepts it.</summary>
-    /// <param name="names">The accepted folder paths.</param>
-    internal void RememberAcceptedFolder(string[] names) => RememberDirectory(names);
+    /// <summary>Remembers a location only after the application accepts it.</summary>
+    /// <param name="names">The accepted item paths.</param>
+    internal void RememberAcceptedSelection(string[] names) => RememberDirectory(names);
 
     /// <summary>Checks the runtime dependency, display and GTK thread affinity.</summary>
     private static void InitializeGtk()
@@ -310,22 +301,15 @@ internal sealed class GtkFileDialog : IDisposable
 
     /// <summary>Remembers the selected location for an explicit client identifier.</summary>
     /// <param name="names">The selected paths.</param>
-    private void RememberDirectory(IReadOnlyList<string> names)
+    private void RememberDirectory(string[] names)
     {
-        if (_clientGuid is not Guid client || names.Count == 0)
+        if (_clientGuid is not Guid client || names.Length == 0)
         {
             return;
         }
 
-        if (_model is OpenFolderDialog)
-        {
-            Directories[client] = names[0];
-            FolderDirectories.Write(client, names[0]);
-        }
-        else
-        {
-            Directories[client] = Path.GetDirectoryName(names[0])!;
-        }
+        var directory = _model is OpenFolderDialog ? names[0] : Path.GetDirectoryName(names[0]);
+        ClientDirectories.Write(client, directory);
     }
 
     /// <summary>Selects the configured initial folder, falling back to remembered state and root hints.</summary>
@@ -335,17 +319,7 @@ internal sealed class GtkFileDialog : IDisposable
         var directory = _model.InitialDirectory;
         if (!Directory.Exists(directory) && _clientGuid is Guid client)
         {
-            if (_model is OpenFolderDialog)
-            {
-                if (!Directories.TryGetValue(client, out directory))
-                {
-                    directory = FolderDirectories.Read(client);
-                }
-            }
-            else
-            {
-                _ = Directories.TryGetValue(client, out directory);
-            }
+            directory = ClientDirectories.Read(client);
         }
 
         if (!Directory.Exists(directory))

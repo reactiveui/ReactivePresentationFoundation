@@ -39,11 +39,9 @@ public sealed partial class FileDialogNativeTests
             var navigation = ExerciseNavigationRoot(root.FullName);
             var fileRoots = CheckFileRootSelections(root.FullName);
             var recent = ObserveRecentSettings(root.FullName);
+            var history = ExerciseSharedHistory(root.FullName, first, second);
 
-            await Assert.That(single.Result).IsTrue();
-            await Assert.That(single.Name).IsEqualTo(first);
-            await Assert.That(single.SafeName).IsEqualTo(Path.GetFileName(first));
-            await Assert.That(single.Observed).IsEqualTo(first);
+            await VerifySingleFolder(single, first);
             await Assert.That(rememberedAfterAccept).IsEqualTo(first);
             await Assert.That(fallback).IsEqualTo(second);
             await Assert.That(rememberedFallback).IsEqualTo(first);
@@ -66,11 +64,24 @@ public sealed partial class FileDialogNativeTests
             await VerifyClientMutation(clientMutation, first);
             await VerifyRootResults(navigation, fileRoots, root.FullName);
             await VerifyRecentObservations(recent);
+            await VerifySharedHistory(history, first, second);
         }
         finally
         {
             root.Delete(recursive: true);
         }
+    }
+
+    /// <summary>Checks the selected folder and its published safe name.</summary>
+    /// <param name="result">The observed selection.</param>
+    /// <param name="folder">The expected folder.</param>
+    /// <returns>The assertion task.</returns>
+    private static async Task VerifySingleFolder((bool? Result, string Name, string SafeName, string? Observed) result, string folder)
+    {
+        await Assert.That(result.Result).IsTrue();
+        await Assert.That(result.Name).IsEqualTo(folder);
+        await Assert.That(result.SafeName).IsEqualTo(Path.GetFileName(folder));
+        await Assert.That(result.Observed).IsEqualTo(folder);
     }
 
     /// <summary>Checks parent navigation and the unchanged file-dialog boundaries.</summary>
