@@ -1,5 +1,9 @@
 # RPF documentation
 
+![RPF](../assets/branding/rpf-header-light.svg)
+
+[Home](../README.md) · [Consumer guide](consumer/README.md) · [Current status](current-state.md)
+
 Start with the [consumer guide](consumer/README.md) for installation and usage, or [current state](current-state.md) for the implementation boundaries and dated validation routes.
 
 ## Main guides
@@ -10,6 +14,7 @@ Start with the [consumer guide](consumer/README.md) for installation and usage, 
 | Backend selection and frameworks | [Platforms and targeting](consumer/platforms-and-targeting.md) |
 | Build and deployment | [Build and publish](consumer/build-and-publish.md) |
 | Controls, binding and XAML | [Controls and XAML](consumer/controls-and-xaml.md) |
+| API patterns and examples | [API and examples](consumer/api-and-examples.md) |
 | Typed binding extension | [Compiled bindings](compiled-bindings.md) |
 | Text and documents | [Text and documents](consumer/text-and-documents.md) |
 | Reactive programming | [Properties, events and scheduling](consumer/reactive-programming.md) |

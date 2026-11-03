@@ -1,23 +1,27 @@
 # Current RPF state
 
-Documentation reviewed against repository source on **25 October 2026**. This page separates the active development model from the dated evidence retained throughout the repository.
+![RPF](../assets/branding/rpf-header-light.svg)
+
+[Home](../README.md) · [Consumer guide](consumer/README.md) · [Documentation index](README.md)
+
+The validation records below describe dated source snapshots. The SDK, platform and work-tracking pointers were reviewed against the repository on **3 November 2026**. This page separates the active development model from the dated evidence retained throughout the repository.
 
 ## Source of truth
 
 | Question | Authoritative source |
 | --- | --- |
-| Build SDK and test runner | [global.json](../global.json): .NET 11 RC2 SDK and Microsoft.Testing.Platform |
+| Build SDK and test runner | [global.json](../global.json): .NET 11 RC3 SDK and Microsoft.Testing.Platform |
 | Runtime target frameworks | [Directory.Build.props](../Directory.Build.props): net10.0/net11.0, with Windows and workload-dependent Apple variants |
 | Native WPF versus portable selection | [SDK targets](../src/RPF.Sdk/Sdk/Sdk.targets): backend defaults, package references and portable target conversion |
 | Compiler host | [SDK targets](../src/RPF.Sdk/Sdk/Sdk.targets): packaged net10.0 XAML compiler |
 | Build/package/verification commands | [Build.cs](../tools/Build.cs) and [build guide](consumer/repository-and-releases.md) |
-| Remaining implementation work | [Durable queue](../.agents/work-items.json), [desktop backlog](desktop-compatibility-backlog.md) and scoped guides |
+| Remaining implementation work | [Missing API inventory](missing-api-by-assembly.md), [desktop backlog](desktop-compatibility-backlog.md) and scoped guides |
 
 The portable implementation uses managed window/input, media and viewport paths. The browser's current bridge calls the external Servo engine directly from managed code. Older Rust adapter instructions describe retained tooling or historical routes; they are not prerequisites for ordinary managed portable execution. External native libraries and platform services remain necessary for the features that use them. See [migration details](rust-native-aot-migration.md).
 
 ## Supported scenarios and limits
 
-Use the [consumer guide](consumer/README.md) for application-facing instructions and [compiled bindings](compiled-bindings.md) for the optional typed binding extension. Inline formatting, embedded UI, backgrounds, decorations and text effects have scoped implementation evidence; the text/document system remains partial. Dependency-property, binding and animation compatibility work continues in the shared queue.
+Use the [consumer guide](consumer/README.md) for application-facing instructions and [compiled bindings](compiled-bindings.md) for the optional typed binding extension. Inline formatting, embedded UI, backgrounds, decorations and text effects have scoped implementation evidence; the text/document system remains partial. Dependency-property, binding and animation compatibility work continues in the inventory.
 
 Neither a matching declaration nor an isolated fixture proves a complete control or feature family. The [API baseline](api-parity-baseline.md) and [control ledger](control-compatibility.md) retain their own inventory dates and scopes. Avoid treating their counts as current behavioral coverage. General WPF parity, full presentation Native AOT, complete accessibility/IME/printing and all desktop hardware/platform combinations remain open.
 

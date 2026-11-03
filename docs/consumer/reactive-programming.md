@@ -1,6 +1,8 @@
 # Reactive properties, events, scheduling and animation
 
-[Consumer documentation](../../README.md) · [Guide index](README.md)
+![RPF](../../assets/branding/rpf-header-light.svg)
+
+[Home](../../README.md) · [Guide index](README.md) · [API and examples](api-and-examples.md)
 
 Test counts and .NET 8–11 matrices below belong to the linked historical receipts. Current runtime targets are .NET 10 and 11; those receipts do not establish current-source suite totals or complete platform acceptance.
 

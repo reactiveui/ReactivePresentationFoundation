@@ -1,6 +1,8 @@
 # Browser, media and 3D providers
 
-[Canonical README](../../README.md) · [Guide index](README.md)
+![RPF](../../assets/branding/rpf-header-light.svg)
+
+[Home](../../README.md) · [Guide index](README.md) · [API and examples](api-and-examples.md)
 
 ## Provider selection and deployment
 

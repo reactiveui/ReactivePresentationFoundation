@@ -1,6 +1,8 @@
 # Editors, designers and experimental mobile targets
 
-[Canonical README](../../README.md) · [Guide index](README.md)
+![RPF](../../assets/branding/rpf-header-light.svg)
+
+[Home](../../README.md) · [Guide index](README.md) · [API and examples](api-and-examples.md)
 
 ## Visual Studio on Windows
 

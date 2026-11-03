@@ -1,10 +1,12 @@
 # Get started and migrate WPF source
 
-[Consumer documentation](../../README.md) · [Guide index](README.md)
+![RPF](../../assets/branding/rpf-header-light.svg)
+
+[Home](../../README.md) · [Guide index](README.md) · [API and examples](api-and-examples.md)
 
 ## Get started
 
-Use the .NET SDK selected by [global.json](../../global.json): **11.0.100-rc.2.26504.105**, rolling forward to compatible installed patches with prereleases enabled. The packaged XAML compiler runs on .NET 10, so install a .NET 10 runtime alongside the build SDK. The window, input, rendering, media and Viewport3D layers are managed code, so building and running them needs no Rust. The Servo provider is also managed; its separately deployed Servo engine remains native. Linux windows use Wayland; media playback needs the FFmpeg shared libraries and an audio server such as PulseAudio or PipeWire.
+Use the .NET SDK selected by [global.json](../../global.json): **11.0.100-rc.3.26522.148**, rolling forward to compatible installed patches with prereleases enabled. The packaged XAML compiler runs on .NET 10, so install a .NET 10 runtime alongside the build SDK. The window, input, rendering, media and Viewport3D layers are managed code, so building and running them needs no Rust. The Servo provider is also managed; its separately deployed Servo engine remains native. Linux windows use Wayland; media playback needs the FFmpeg shared libraries and an audio server such as PulseAudio or PipeWire.
 
 From this repository, build a local package set:
 
@@ -64,7 +66,7 @@ For an application outside this repository:
 
 ```json
 {
-  "sdk": { "version": "11.0.100-rc.2.26504.105", "rollForward": "latestPatch", "allowPrerelease": true },
+  "sdk": { "version": "11.0.100-rc.3.26522.148", "rollForward": "latestPatch", "allowPrerelease": true },
   "msbuild-sdks": { "RPF.Sdk": "ACTUAL_PACKAGE_VERSION" }
 }
 ```

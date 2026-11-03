@@ -1,6 +1,8 @@
 # Repository builds, verification and releases
 
-[Consumer documentation](../../README.md) · [Guide index](README.md)
+![RPF](../../assets/branding/rpf-header-light.svg)
+
+[Home](../../README.md) · [Guide index](README.md) · [API and examples](api-and-examples.md)
 
 ## Repository tooling, verification and releases
 

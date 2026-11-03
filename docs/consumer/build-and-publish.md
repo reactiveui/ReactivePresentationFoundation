@@ -1,6 +1,8 @@
 # Build, run and publish an application
 
-[Consumer documentation](../../README.md) · [Guide index](README.md)
+![RPF](../../assets/branding/rpf-header-light.svg)
+
+[Home](../../README.md) · [Guide index](README.md) · [API and examples](api-and-examples.md)
 
 ## Build, run and publish
 
@@ -11,12 +13,12 @@ dotnet run --project samples/ControlGallery -c Release
 dotnet run --project samples/ControlGallery -c Release -p:RPFBackend=Portable
 ```
 
-A Windows-source-TFM application can be published explicitly for each OS:
+A Windows-source-TFM application can be published for Windows and Linux:
 
 ```text
 dotnet publish samples/TaskBoard -c Release -r win-x64 --self-contained false -o artifacts/publish/taskboard-win-x64
 dotnet publish samples/TaskBoard -c Release -r linux-x64 --self-contained false -o artifacts/publish/taskboard-linux-x64
-dotnet publish samples/TaskBoard -c Release -r osx-arm64 --self-contained false -o artifacts/publish/taskboard-osx-arm64
+# macOS needs a macOS-targeted framework and matching Cocoa assets; see platforms guide.
 ```
 
 Windows RID publishing defaults to native WPF for the sample's Windows TFM. Add `-p:RPFBackend=Portable` to a Windows publish to test the portable implementation. Replace the RID and output directory for the remaining architectures. For a multi-targeted project, select one framework, for example `-f net10.0-windows` for native WPF or `-f net10.0` for a normalized portable target.

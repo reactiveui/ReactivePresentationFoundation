@@ -1,6 +1,8 @@
 # Controls, XAML, bindings, resources and templates
 
-[Consumer documentation](../../README.md) · [Guide index](README.md)
+![RPF](../../assets/branding/rpf-header-light.svg)
+
+[Home](../../README.md) · [Guide index](README.md) · [API and examples](api-and-examples.md)
 
 ## Implemented UI features
 
@@ -15,7 +17,7 @@ The table describes the portable preview. Native Windows builds retain Microsoft
 | Styles | Explicit and implicit styles, WPF-shaped setter collections, automatic sealing, property/data triggers and multi-condition variants | [Setter guide](../style-setters.md); local values outrank template/style layers, not the full WPF precedence model |
 | Templates | ControlTemplate, DataTemplate, TemplateBinding, ContentPresenter, named template trigger targets | [ControlGallery](../../samples/ControlGallery/MainWindow.xaml); no arbitrary markup-extension support; the [`XData` API guide](../xdata.md) covers its public data contract and XML reader, not portable `x:XData` parser integration |
 | Binding | BindingBase/BindingExpressionBase hierarchy, markup services, DataContext, INPC updates, nested paths, source-object binding, TwoWay, OneWay, OneTime, OneWayToSource, Default; source updates, converters and bounded C# fallback/null/format policies | [Binding](../../src/RPF.PresentationFramework/Binding.cs), [current contract limits](../validation/setbinding-current/README.md), [markup parser](../../src/RPF.Xaml.Compiler/BindingMarkupParser.cs); supported markup options listed below |
-| Collections | Observable item updates, item templates, nested ItemsControl and reusable UserControls | [TaskBoard](../../samples/TaskBoard); filtering is performed by application collections, not WPF CollectionView filtering |
+| Collections | Observable item updates, item templates, nested ItemsControl and reusable UserControls | [TaskBoard](../../samples/TaskBoard); the TaskBoard filters application collections; [CollectionViewWorkspaceSample](../../samples/CollectionViewWorkspaceSample) exercises filtering, sorting, currency and grouping within its documented limits |
 | Lifetime and layout | Loaded/Unloaded events, multiwindow shutdown policies and ownership, Visibility, content Padding and read-only dependency properties | [OperationsDashboard](../../samples/OperationsDashboard); native ownership/activation and general tunneling routes remain incomplete |
 | Framework initialization | [`ISupportInitialize`, `Initialized`, retained attachment/layout completion and scoped ambient resources](../framework-initialization.md) | Partial portable contract; [guarded managed validation](../validation/framework-initialization/README.md) records 4,902 passing cases, with separately scoped [allocation observations](../framework-initialization-final-allocation.md) and native clock/CPU raster checks. |
 | Headers and selection | Header templates/selectors/formatting, directional expansion and named radio groups | [Control catalog](../control-compatibility.md); anonymous radio grouping currently uses the visual parent |
@@ -68,7 +70,7 @@ For managed runtime node processing, use the [object writer](../xaml-object-writ
 
 ## Runtime binding and compiled XAML
 
-Portable XAML is compiled into generated C# initialization code. A `{Binding ...}` expression still creates a runtime binding with source subscriptions and property transfer; this does not provide typed compiled bindings. `x:Bind`/`x:DataType` compiled binding syntax is not supplied. Use supported ordinary bindings and converters, or implement explicit typed application code where needed.
+Portable XAML is compiled into generated C# initialization code. A `{Binding ...}` expression still creates a runtime binding with source subscriptions and property transfer; this does not provide typed compiled bindings. The optional portable `x:Bind` and `x:DataType` extension provides typed compiled bindings within its documented scope; see [compiled bindings](../compiled-bindings.md) and its sample. Ordinary WPF bindings remain available.
 
 For shared themes, retain WPF resource keys and component URIs; for custom controls, see [Control layout overrides](../control-layout-dispatch.md), [Decorator content](../decorator-content.md), [logical content ownership](../content-logical-ownership.md), [style setters](../style-setters.md), [template parents](../templated-parent.md) and [resource hooks](../resource-dictionary-value-hooks.md). [Scoped compatibility evidence](compatibility-evidence.md) maps the remaining property, markup, event and lifetime contracts without implying full WPF parity.
 

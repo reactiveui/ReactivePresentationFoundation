@@ -1,20 +1,27 @@
 # Reactive Presentation Foundation (RPF)
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/branding/rpf-header-dark.svg">
-  <source media="(prefers-color-scheme: light)" srcset="assets/branding/rpf-header-light.svg">
-  <img alt="Reactive Presentation Foundation — Build once. Run everywhere. Reactively." src="assets/branding/rpf-header-light.png" width="1200">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/reactiveui/ReactivePresentationFoundation/main/assets/branding/rpf-header-dark.svg">
+  <img alt="Reactive Presentation Foundation" src="https://raw.githubusercontent.com/reactiveui/ReactivePresentationFoundation/main/assets/branding/rpf-header-light.png" width="1200">
 </picture>
 
-RPF is a development-preview framework for sharing WPF application and control-library source between Microsoft WPF on Windows and an independently authored portable runtime. `RPF.Sdk` selects the backend and compiles supported source XAML. The portable stack uses C#, ReactiveUI.Primitives and CPU Skia rendering, with managed desktop, media and browser integrations.
+**Build desktop applications with WPF-style XAML and C#, sharing source across Windows, Linux and macOS.** RPF is a development-preview framework with an independently authored portable presentation runtime. Its MSBuild SDK can select Microsoft WPF on Windows or compile supported XAML for RPF's portable runtime, which uses managed platform integration and Skia rendering.
 
-**Portable WPF compatibility is incomplete.** An SDK change starts a migration; applications still need checks for unsupported controls, Windows dependencies, XAML features and platform behavior. Windows native builds use Microsoft WPF. Desktop compatibility is the priority; Android and iOS remain experimental roadmap work.
+RPF is useful when you want to try an existing WPF application on another desktop OS, share controls and view models, or build a new application with familiar layout, binding and resources. It is not yet a complete WPF replacement: check your controls, XAML, native integrations and dependencies on every target. Windows and Linux have scoped execution evidence; macOS builds and execution need validation on your own target. See [current status](https://github.com/reactiveui/ReactivePresentationFoundation/blob/main/docs/current-state.md) and the [missing API inventory](https://github.com/reactiveui/ReactivePresentationFoundation/blob/main/docs/missing-api-by-assembly.md).
 
 ## Get started
 
-Use the SDK pinned in [global.json](global.json), currently `11.0.100-rc.2.26504.105`, with the .NET 10 runtime installed for the packaged XAML compiler. Repository runtime libraries target **.NET 10 and .NET 11**. Historical .NET 8/9 receipts describe earlier builds.
+Obtain a matching `RPF.Sdk` and runtime package set from a verified release artifact or a local feed. Public NuGet publication is a separate release step; do not assume a package version is available. Install a suitable .NET SDK for your application and the .NET 10 runtime used by the packaged XAML compiler. The repository currently targets .NET 10 and 11; see its [SDK pin](https://github.com/reactiveui/ReactivePresentationFoundation/blob/main/global.json).
 
-Obtain a matching SDK/runtime package set from verified build artifacts or create a local feed. Configure NuGet and resolve `RPF.Sdk` at the actual package version before using this project shape:
+Configure your feed and resolve the actual SDK package version in `global.json`:
+
+```json
+{
+  "msbuild-sdks": { "RPF.Sdk": "YOUR_PACKAGE_VERSION" }
+}
+```
+
+Replace the placeholder with the version in your feed. An existing WPF application can start by changing its project SDK while keeping its XAML and code-behind:
 
 ```xml
 <Project Sdk="RPF.Sdk">
@@ -26,54 +33,44 @@ Obtain a matching SDK/runtime package set from verified build artifacts or creat
 </Project>
 ```
 
-Keep the application's XAML and code-behind for the first migration check. A Windows-targeted application on Windows defaults to native WPF. Force the portable route explicitly when comparing implementations:
-
-```text
-dotnet run --project samples/WpfSdkSwitch -c Release -p:RPFBackend=Portable
+```sh
+dotnet restore MyApp.csproj
+dotnet run --project MyApp.csproj -p:RPFBackend=Portable
 ```
 
-Repository samples require the local package feed and generated SDK-version settings first. Follow [getting started](docs/consumer/getting-started.md) for package creation, external-application setup and Linux prerequisites. [Backend selection and targeting](docs/consumer/platforms-and-targeting.md) explains host/RID selection and multiple TFMs. NuGet publication is an independent release opt-in, disabled by default.
+On Windows, omit the backend option to use native WPF by default for a Windows-targeted project. On Linux and macOS, the portable backend is selected for this project shape. On macOS, this Windows-targeted project normalizes to plain `net10.0` and does not select the Cocoa backend; a macOS-targeted framework, workload and matching package assets are needed, and that route is not yet validated. Linux requires a working Wayland session and native dependencies; optional browser, media and 3D features have additional prerequisites. See [installation and migration](https://github.com/reactiveui/ReactivePresentationFoundation/blob/main/docs/consumer/getting-started.md), [platforms](https://github.com/reactiveui/ReactivePresentationFoundation/blob/main/docs/consumer/platforms-and-targeting.md), and [troubleshooting](https://github.com/reactiveui/ReactivePresentationFoundation/blob/main/docs/consumer/troubleshooting.md).
 
-## What is available
+## What you can build
 
-| Area | Current implementation and guide |
+- Windows, layouts and interactive controls using supported XAML, code-behind, routed events, styles and templates.
+- Data-driven views with `DataContext`, bindings, change notifications and observable collections. The optional [compiled binding extension](https://github.com/reactiveui/ReactivePresentationFoundation/blob/main/docs/compiled-bindings.md) provides typed paths within its documented scope.
+- Reactive property and event streams, dispatcher scheduling and scoped animations; see [reactive programming](https://github.com/reactiveui/ReactivePresentationFoundation/blob/main/docs/consumer/reactive-programming.md).
+- Text editing and partial document support, plus optional browser, media and 3D integrations with their own dependencies and limits.
+
+For a runnable example, [WpfSdkSwitch](https://github.com/reactiveui/ReactivePresentationFoundation/tree/main/samples/WpfSdkSwitch) shows one source project using either backend. [TaskBoard](https://github.com/reactiveui/ReactivePresentationFoundation/tree/main/samples/TaskBoard) demonstrates templates, collections and two-way binding. [ControlGallery](https://github.com/reactiveui/ReactivePresentationFoundation/tree/main/samples/ControlGallery) explores controls and styles. Repository samples need the local packages prepared first.
+
+## Publish for desktop
+
+Choose a runtime identifier (RID) for the destination and test the resulting application on that OS. For example:
+
+```sh
+dotnet publish MyApp.csproj -c Release -r win-x64 --self-contained false -p:RPFBackend=Portable
+dotnet publish MyApp.csproj -c Release -r linux-x64 --self-contained false -p:RPFBackend=Portable
+# macOS requires a macOS-targeted project and matching Cocoa assets; see the platform guide.
+```
+
+Framework-dependent output requires the matching .NET runtime on the destination. Other desktop RIDs include `win-arm64`, `linux-arm64`, `osx-x64` and `osx-arm64`. A RID alone does not prove that a feature or external native dependency works on that machine. See [build and publish](https://github.com/reactiveui/ReactivePresentationFoundation/blob/main/docs/consumer/build-and-publish.md).
+
+## Explore the documentation
+
+| I want to… | Guide |
 | --- | --- |
-| Application and controls | Startup, windows, dispatcher, layout and common interactive controls; [controls and XAML](docs/consumer/controls-and-xaml.md) lists supported scenarios. |
-| Binding and resources | Runtime binding, observable collections, styles, triggers and templates; see [binding guidance](docs/consumer/controls-and-xaml.md#bindings-resources-and-templates-in-practice). |
-| Compiled binding extension | Opt-in typed `x:Bind` paths and `x:DataType` for visual and nonvisual dependency properties; see [compiled bindings](docs/compiled-bindings.md). Ordinary WPF bindings remain available. |
-| Text and documents | Editable text, inline formatting and embedded content, partial FlowDocument/RichTextBox editing and serialization; see [text and documents](docs/consumer/text-and-documents.md). |
-| Drawing and reactive APIs | Retained Skia drawing, property/event streams, scoped animation and dispatcher-backed scheduling; see [reactive programming](docs/consumer/reactive-programming.md). |
-| Browser | Managed bridge to an external Servo engine, with scoped Linux navigation, script and rendering evidence; see [browser deployment](docs/consumer/browser-media-and-3d.md). |
-| Media and 3D | Managed media transport with FFmpeg/audio prerequisites, Media3D contracts and managed software viewport rendering; see [media and 3D](docs/consumer/browser-media-and-3d.md). |
-| Development tools | Local packaging, RID publishing, native WPF design-time selection and Rider/VS Code portable previews; see [editors and designers](docs/consumer/designers-and-mobile.md). |
+| Install packages or migrate WPF source | [Getting started](https://github.com/reactiveui/ReactivePresentationFoundation/blob/main/docs/consumer/getting-started.md) |
+| Choose a backend, framework or OS | [Platforms and targeting](https://github.com/reactiveui/ReactivePresentationFoundation/blob/main/docs/consumer/platforms-and-targeting.md) |
+| Use controls, binding, resources and templates | [Controls and XAML](https://github.com/reactiveui/ReactivePresentationFoundation/blob/main/docs/consumer/controls-and-xaml.md) |
+| Explore APIs and examples | [API and examples](https://github.com/reactiveui/ReactivePresentationFoundation/blob/main/docs/consumer/api-and-examples.md) |
+| Use text, browser, media or 3D | [Text and documents](https://github.com/reactiveui/ReactivePresentationFoundation/blob/main/docs/consumer/text-and-documents.md) · [Browser, media and 3D](https://github.com/reactiveui/ReactivePresentationFoundation/blob/main/docs/consumer/browser-media-and-3d.md) |
+| Diagnose a build or runtime issue | [Troubleshooting](https://github.com/reactiveui/ReactivePresentationFoundation/blob/main/docs/consumer/troubleshooting.md) |
+| Find detailed contracts and validation | [Documentation index](https://github.com/reactiveui/ReactivePresentationFoundation/blob/main/docs/README.md) · [Validation](https://github.com/reactiveui/ReactivePresentationFoundation/blob/main/validation/README.md) |
 
-Full WPF API/behavior parity, arbitrary BAML and third-party binaries, complete document/printing, accessibility, IME, interop, virtualization, effects and animation trees remain incomplete. Windows and Linux have scoped runtime evidence; packaged RID names and CI configuration do not establish execution on every architecture or macOS. Core and browser Native AOT probes do not establish Native AOT support for the entire presentation stack.
-
-See [current state and validation boundaries](docs/current-state.md), the [control ledger](docs/control-compatibility.md) and the [desktop backlog](docs/desktop-compatibility-backlog.md). API declaration inventories are dated snapshots, not functional compatibility percentages.
-
-## Build and validate the repository
-
-Start with the [repository build guide](docs/consumer/repository-and-releases.md) and [validation entry points](validation/README.md). Native-engine prerequisites vary by route; skipped packaging requires an existing prepared feed.
-
-```text
-dotnet build RPF.slnx -c Release
-dotnet run tools/Build.cs -- pack
-dotnet run tools/Build.cs -- verify --skip-pack
-```
-
-Tests use TUnit and Microsoft.Testing.Platform. [Windows](validation/current/windows.md) and [Fedora Linux](validation/current/linux.md) retain the 24 October full-suite and packaged-application results, including skips, prerequisites and limitations. They are recorded evidence, not tests rerun by this documentation update. The [Fedora WSL2 setup](docs/fedora-wsl2-setup.md) supplies a reproducible Windows-hosted Linux environment.
-
-The active window/input/media/viewport paths are managed; ordinary portable development does not require Rust. Legacy Rust projects remain in the repository for their documented routes. External engine libraries, codecs, audio services and graphics drivers still have deployment and licensing requirements. See the [native migration record](docs/rust-native-aot-migration.md).
-
-Use [repository cleanup](docs/repository-cleanup.md) to reclaim generated output safely. Historical validation logs are retained in a checksum-indexed archive; [restoration instructions](validation/README.md) explain how to replay older cohorts.
-
-## Documentation and samples
-
-- [Consumer guide](docs/consumer/README.md): installation, migration, deployment and troubleshooting.
-- [Documentation index](docs/README.md): feature contracts, API guides and retained validation dossiers.
-- [WpfSdkSwitch](samples/WpfSdkSwitch): minimal shared-source SDK migration.
-- [CompatibilityApp](samples/CompatibilityApp) and [CompatibilityControls](samples/CompatibilityControls): reusable control-library integration.
-- [ControlGallery](samples/ControlGallery), [TaskBoard](samples/TaskBoard) and [OperationsDashboard](samples/OperationsDashboard): controls, binding and reactive application scenarios.
-- [MultiBinding sample](samples/MultiBindingParitySample/README.md) and [compiled binding sample](samples/CompiledBindingsSample/README.md): focused binding workflows.
-
-Contributing agents must use the [durable work queue](.agents/README.md) to claim disjoint scopes and record verification and remaining actions. See [release/signing](docs/releasing.md), [licensing](docs/licensing.md) and the [MIT license](LICENSE).
+The portable implementation does not yet offer full WPF API or behavioral parity, arbitrary third-party binary/BAML compatibility, or complete accessibility, IME, printing, interop and presentation-wide Native AOT support. Consult the [control ledger](https://github.com/reactiveui/ReactivePresentationFoundation/blob/main/docs/control-compatibility.md) and test the features your application uses. RPF is licensed under the [MIT license](https://github.com/reactiveui/ReactivePresentationFoundation/blob/main/LICENSE); external engines and libraries have their own licenses.
