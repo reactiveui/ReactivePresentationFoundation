@@ -142,6 +142,9 @@ internal sealed unsafe class WaylandWindow : IDisposable
     /// <summary>Gets the surface id used to route input.</summary>
     internal uint SurfaceId => _surface.Id;
 
+    /// <summary>Gets the popup's anchor, or null for a top-level window.</summary>
+    internal WaylandWindow? Owner => _owner;
+
     /// <summary>Gets the logical width.</summary>
     internal int Width { get; private set; }
 

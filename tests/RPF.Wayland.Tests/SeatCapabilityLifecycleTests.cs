@@ -69,6 +69,87 @@ public class SeatCapabilityLifecycleTests
     /// <summary>A surface id distinct from the focused test window.</summary>
     private const uint UnfocusedSurface = 1000;
 
+    /// <summary>Focus is known only while one current seat and keyboard identify a live surface.</summary>
+    /// <returns>A task that completes when the assertions finish.</returns>
+    [Test]
+    public async Task DialogOwnerFocusTracksSeatAndKeyboardLifecycle()
+    {
+        if (!OperatingSystem.IsLinux())
+        {
+            return;
+        }
+
+        using var compositor = new ScriptedCompositor(CurrentSeatVersion);
+        using var client = new WaylandClient(new WaylandConnection(compositor.Connect()));
+        using var first = WaylandWindow.Open(client, "first"u8, WindowSize, WindowSize);
+        using var second = WaylandWindow.Open(client, "second"u8, WindowSize, WindowSize);
+        var keyboard = compositor.Snapshot().Keyboards[0];
+        await Assert.That(client.HasDialogOwnerFocus(first) is null).IsTrue();
+        compositor.SendControlPress(keyboard, first.SurfaceId);
+        Synchronize(client);
+        await Assert.That(client.HasDialogOwnerFocus(first) is true).IsTrue();
+        await Assert.That(client.HasDialogOwnerFocus(second) is false).IsTrue();
+        await Assert.That(first.IsActive).IsFalse();
+
+        compositor.SendSeatGlobal(SecondSeatGlobal);
+        Synchronize(client);
+        await Assert.That(client.HasDialogOwnerFocus(first) is null).IsTrue();
+        compositor.RemoveGlobal(SecondSeatGlobal);
+        Synchronize(client);
+        await Assert.That(client.HasDialogOwnerFocus(first) is true).IsTrue();
+        compositor.SendCapabilities(0);
+        Synchronize(client);
+        await Assert.That(client.HasDialogOwnerFocus(first) is null).IsTrue();
+        compositor.SendCapabilities(BothCapabilities);
+        Synchronize(client);
+        var replacement = compositor.Snapshot().Keyboards[1];
+        await Assert.That(client.HasDialogOwnerFocus(first) is null).IsTrue();
+        compositor.SendControlPress(replacement, UnfocusedSurface);
+        Synchronize(client);
+        await Assert.That(client.HasDialogOwnerFocus(first) is null).IsTrue();
+        compositor.SendControlPress(replacement, second.SurfaceId);
+        Synchronize(client);
+        await Assert.That(client.HasDialogOwnerFocus(first) is false).IsTrue();
+        await Assert.That(client.HasDialogOwnerFocus(second) is true).IsTrue();
+        compositor.SendKeyboardLeave(replacement, second.SurfaceId);
+        Synchronize(client);
+        await Assert.That(client.HasDialogOwnerFocus(second) is null).IsTrue();
+        compositor.RemoveGlobal(FirstSeatGlobal);
+        Synchronize(client);
+        await Assert.That(client.HasDialogOwnerFocus(first) is null).IsTrue();
+    }
+
+    /// <summary>Popup focus follows a complete live owner chain and rejects detached ancestors.</summary>
+    /// <returns>A task that completes when the assertions finish.</returns>
+    [Test]
+    public async Task DialogOwnerFocusResolvesPopupAncestors()
+    {
+        if (!OperatingSystem.IsLinux())
+        {
+            return;
+        }
+
+        using var compositor = new ScriptedCompositor(CurrentSeatVersion);
+        using var client = new WaylandClient(new WaylandConnection(compositor.Connect()));
+        using var first = WaylandWindow.Open(client, "first"u8, WindowSize, WindowSize);
+        using var second = WaylandWindow.Open(client, "second"u8, WindowSize, WindowSize);
+        using var popup = WaylandWindow.OpenPopup(client, first, new(0, 0, WindowSize, WindowSize));
+        using var nested = WaylandWindow.OpenPopup(client, popup, new(0, 0, WindowSize, WindowSize));
+        var keyboard = compositor.Snapshot().Keyboards[0];
+        compositor.SendControlPress(keyboard, nested.SurfaceId);
+        Synchronize(client);
+        await Assert.That(client.HasDialogOwnerFocus(first) is true).IsTrue();
+        await Assert.That(client.HasDialogOwnerFocus(popup) is true).IsTrue();
+        await Assert.That(client.HasDialogOwnerFocus(nested) is true).IsTrue();
+        await Assert.That(client.HasDialogOwnerFocus(second) is false).IsTrue();
+        client.Detach(popup.SurfaceId);
+        await Assert.That(client.HasDialogOwnerFocus(first) is null).IsTrue();
+        await Assert.That(client.HasDialogOwnerFocus(second) is null).IsTrue();
+        await Assert.That(client.HasDialogOwnerFocus(popup) is null).IsTrue();
+        client.Detach(nested.SurfaceId);
+        await Assert.That(client.HasDialogOwnerFocus(first) is null).IsTrue();
+    }
+
     /// <summary>Repeated announcements retain devices; removal retires them and reappearance creates new devices.</summary>
     /// <param name="seatVersion">The advertised seat protocol version.</param>
     /// <returns>A task that completes when the assertions finish.</returns>

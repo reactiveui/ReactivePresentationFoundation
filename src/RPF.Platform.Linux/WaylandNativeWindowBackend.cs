@@ -5,7 +5,7 @@
 namespace RPF.Platform.Linux;
 
 /// <summary>Provides the host's window services over a pure managed Wayland client.</summary>
-internal sealed class WaylandNativeWindowBackend : INativeWindowBackend, IWaylandDialogParentBackend, IDisposable
+internal sealed class WaylandNativeWindowBackend : INativeWindowBackend, IWaylandDialogParentBackend, IDialogOwnerFocusBackend, IDisposable
 {
     /// <summary>The status for an unknown window handle.</summary>
     private const int InvalidHandle = -1;
@@ -167,6 +167,11 @@ internal sealed class WaylandNativeWindowBackend : INativeWindowBackend, IWaylan
 
         return window.IsActive ? 1 : 0;
     }
+
+    /// <inheritdoc />
+    public bool? HasDialogOwnerFocus(ulong identity) => _client is not null && _windows.TryGetValue(identity, out var window)
+        ? _client.HasDialogOwnerFocus(window)
+        : null;
 
     /// <inheritdoc />
     public int SupportsPopup(ulong owner) => _windows.ContainsKey(owner) ? OwnerRelativePopups : 0;

@@ -175,6 +175,38 @@ internal sealed class WaylandClient : IDisposable
     /// <param name="window">The window.</param>
     internal void Attach(uint surfaceId, WaylandWindow window) => _windows[surfaceId] = window;
 
+    /// <summary>Determines whether keyboard focus belongs to a window or one of its popups.</summary>
+    /// <param name="window">The prospective dialog owner.</param>
+    /// <returns>True when focused, false for another live top-level, or null when focus is indeterminate.</returns>
+    internal bool? HasDialogOwnerFocus(WaylandWindow window)
+    {
+        if (!HasSingleKeyboardSeat() ||
+            !IsAttached(window) || KeyboardWindow() is not { } focused)
+        {
+            return null;
+        }
+
+        var found = false;
+        var remaining = _windows.Count;
+        for (WaylandWindow? current = focused; current is not null; current = current.Owner)
+        {
+            if (remaining == 0 || !IsAttached(current))
+            {
+                return null;
+            }
+
+            remaining--;
+            found |= ReferenceEquals(current, window);
+        }
+
+        if (found)
+        {
+            return true;
+        }
+
+        return window.Owner is null ? false : null;
+    }
+
     /// <summary>Removes a window.</summary>
     /// <param name="surfaceId">The window's surface id.</param>
     internal void Detach(uint surfaceId)
@@ -271,6 +303,17 @@ internal sealed class WaylandClient : IDisposable
     /// <summary>Processes pending compositor events without blocking.</summary>
     /// <returns><see langword="true"/> when any event was handled.</returns>
     internal bool Pump() => Connection.Pump(0);
+
+    /// <summary>Checks that exactly one advertised seat is bound with a keyboard.</summary>
+    /// <returns>Whether the keyboard can identify the client's focus.</returns>
+    private bool HasSingleKeyboardSeat() => _seats.Count == 1 && Seat is not null &&
+        _seats.ContainsKey(_seatName) && _keyboard is not null;
+
+    /// <summary>Checks that the window is still open and registered on this connection.</summary>
+    /// <param name="window">The window to check.</param>
+    /// <returns>Whether the window is live and attached.</returns>
+    private bool IsAttached(WaylandWindow window) => window.IsOpen &&
+        _windows.TryGetValue(window.SurfaceId, out var attached) && ReferenceEquals(window, attached);
 
     /// <summary>Records an advertised global and binds outputs as they appear.</summary>
     /// <param name="name">The numeric name.</param>

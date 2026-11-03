@@ -12,6 +12,9 @@ public sealed class CommonDialogActiveOwnerTests
     /// <summary>The expected probe failure.</summary>
     private const string DialogFailure = "dialog failure";
 
+    /// <summary>The native Windows owner path does not use the managed resolver.</summary>
+    private const string WindowsOwnerPath = "Windows uses the native active HWND path.";
+
     /// <summary>Selection follows activation changes rather than the main window.</summary>
     /// <returns>The assertion task.</returns>
     [Test]
@@ -35,6 +38,106 @@ public sealed class CommonDialogActiveOwnerTests
         await Assert.That(mainSelected).IsTrue();
         await Assert.That(ambiguous).IsTrue();
         await Assert.That(noSelection).IsTrue();
+    }
+
+    /// <summary>Focus disambiguates active windows only when every candidate reports a definite state.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task ResolverDisambiguatesActiveWindowsUsingKnownFocus()
+    {
+        var (mainSelected, secondarySelected, unknown, neither, duplicate, uniqueActive, focusNotQueried, hiddenIgnored, closedIgnored) = await RunScenario(
+            static (app, main, secondary, mainHost, secondaryHost) =>
+        {
+            mainHost.Active = true;
+            secondaryHost.Active = true;
+            mainHost.Focus = true;
+            secondaryHost.Focus = false;
+            var mainSelected = ReferenceEquals(Resolve(app), main);
+            mainHost.Focus = false;
+            secondaryHost.Focus = true;
+            var secondarySelected = ReferenceEquals(Resolve(app), secondary);
+            mainHost.Focus = null;
+            var unknown = Resolve(app) is null;
+            mainHost.Focus = false;
+            secondaryHost.Focus = false;
+            var neither = Resolve(app) is null;
+            mainHost.Focus = true;
+            secondaryHost.Focus = true;
+            var duplicate = Resolve(app) is null;
+            mainHost.Focus = null;
+            secondaryHost.Active = false;
+            var previousFocusReads = mainHost.FocusReads;
+            var uniqueActive = ReferenceEquals(Resolve(app), main);
+            var focusNotQueried = mainHost.FocusReads == previousFocusReads;
+            secondaryHost.Active = true;
+            secondary.Visibility = Visibility.Hidden;
+            var hiddenIgnored = ReferenceEquals(Resolve(app), main);
+            secondary.Show();
+            secondaryHost.Dispose();
+            return (mainSelected, secondarySelected, unknown, neither, duplicate, uniqueActive, focusNotQueried, hiddenIgnored, ReferenceEquals(Resolve(app), main));
+        });
+
+        await Assert.That(mainSelected).IsTrue();
+        await Assert.That(secondarySelected).IsTrue();
+        await Assert.That(unknown).IsTrue();
+        await Assert.That(neither).IsTrue();
+        await Assert.That(duplicate).IsTrue();
+        await Assert.That(uniqueActive).IsTrue();
+        await Assert.That(focusNotQueried).IsTrue();
+        await Assert.That(hiddenIgnored).IsTrue();
+        await Assert.That(closedIgnored).IsTrue();
+    }
+
+    /// <summary>A host without focus reporting keeps multiple active owners ambiguous.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task ResolverRequiresEveryActiveHostToReportFocus()
+    {
+        var ambiguous = await RunScenario(
+            static (app, main, secondary, mainHost, secondaryHost) =>
+            {
+                mainHost.Active = true;
+                secondaryHost.Active = true;
+                secondaryHost.Focus = true;
+                return Resolve(app) is null;
+            },
+            noFocusMain: true);
+
+        await Assert.That(ambiguous).IsTrue();
+    }
+
+    /// <summary>The focus-selected owner is disabled for the duration of the dialog.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task ShowDialogDisablesFocusSelectedOwner()
+    {
+        if (OperatingSystem.IsWindows())
+        {
+            Skip.Test(WindowsOwnerPath);
+            return;
+        }
+
+        var (mainDuring, secondaryDuring, secondaryAfter) = await RunScenario(static (app, main, secondary, mainHost, secondaryHost) =>
+        {
+            mainHost.Active = true;
+            secondaryHost.Active = true;
+            mainHost.Focus = false;
+            secondaryHost.Focus = true;
+            var mainDuring = false;
+            var secondaryDuring = true;
+            var dialog = new ProbeDialog(() =>
+            {
+                mainDuring = main.IsEnabled;
+                secondaryDuring = secondary.IsEnabled;
+                return true;
+            });
+            _ = dialog.ShowDialog();
+            return (mainDuring, secondaryDuring, secondary.IsEnabled);
+        });
+
+        await Assert.That(mainDuring).IsTrue();
+        await Assert.That(secondaryDuring).IsFalse();
+        await Assert.That(secondaryAfter).IsTrue();
     }
 
     /// <summary>Hidden and closed capable hosts do not supply an active owner.</summary>
@@ -94,7 +197,7 @@ public sealed class CommonDialogActiveOwnerTests
     {
         if (OperatingSystem.IsWindows())
         {
-            Skip.Test("Windows uses the native active HWND path.");
+            Skip.Test(WindowsOwnerPath);
             return;
         }
 
@@ -137,7 +240,7 @@ public sealed class CommonDialogActiveOwnerTests
     {
         if (OperatingSystem.IsWindows())
         {
-            Skip.Test("Windows uses the native active HWND path.");
+            Skip.Test(WindowsOwnerPath);
             return;
         }
 
@@ -190,8 +293,9 @@ public sealed class CommonDialogActiveOwnerTests
     /// <param name="operation">The synchronous scenario.</param>
     /// <param name="plainMain">Whether the main host lacks activation capability.</param>
     /// <param name="plainSecondary">Whether the secondary host lacks activation capability.</param>
+    /// <param name="noFocusMain">Whether the main host lacks focus reporting.</param>
     /// <returns>The observations.</returns>
-    private static Task<T> RunScenario<T>(Func<Application, Window, Window, ActiveHost, ActiveHost, T> operation, bool plainMain = false, bool plainSecondary = false)
+    private static Task<T> RunScenario<T>(Func<Application, Window, Window, ActiveHost, ActiveHost, T> operation, bool plainMain = false, bool plainSecondary = false, bool noFocusMain = false)
     {
         var completion = new TaskCompletionSource<T>(TaskCreationOptions.RunContinuationsAsynchronously);
         var thread = new Thread(() =>
@@ -209,7 +313,8 @@ public sealed class CommonDialogActiveOwnerTests
                     var secondary = new Window();
                     var mainHost = new ActiveHost();
                     var secondaryHost = new ActiveHost();
-                    PresentationRuntime.HostFactory = new HostFactory(main, plainMain ? new PlainHost() : mainHost, plainSecondary ? new PlainHost() : secondaryHost);
+                    IWindowHost selectedMainHost = noFocusMain ? new NoFocusHost(mainHost) : mainHost;
+                    PresentationRuntime.HostFactory = new HostFactory(main, plainMain ? new PlainHost() : selectedMainHost, plainSecondary ? new PlainHost() : secondaryHost);
                     var app = new Application { MainWindow = main, ShutdownMode = ShutdownMode.OnExplicitShutdown };
                     using var session = PresentationRuntime.StartExternalApplication(app);
                     _ = session.Pump();
@@ -245,7 +350,7 @@ public sealed class CommonDialogActiveOwnerTests
     }
 
     /// <summary>A host exposing controllable activation state.</summary>
-    private sealed class ActiveHost : IActiveWindowHost
+    private sealed class ActiveHost : IActiveWindowHost, IDialogOwnerFocusHost
     {
         /// <inheritdoc />
         public bool IsOpen { get; private set; }
@@ -256,8 +361,24 @@ public sealed class CommonDialogActiveOwnerTests
         /// <inheritdoc />
         public bool IsActive => Active;
 
+        /// <inheritdoc />
+        public bool? HasDialogOwnerFocus
+        {
+            get
+            {
+                FocusReads++;
+                return Focus;
+            }
+        }
+
         /// <summary>Gets or sets the activation state reported to the resolver.</summary>
         internal bool Active { get; set; }
+
+        /// <summary>Gets or sets the reported focus state.</summary>
+        internal bool? Focus { get; set; }
+
+        /// <summary>Gets the number of focus state queries.</summary>
+        internal int FocusReads { get; private set; }
 
         /// <inheritdoc />
         public void Show() => IsOpen = true;
@@ -270,6 +391,32 @@ public sealed class CommonDialogActiveOwnerTests
 
         /// <inheritdoc />
         public void Invalidate() { }
+    }
+
+    /// <summary>Forwards activation without exposing focus reporting.</summary>
+    /// <param name="inner">The underlying controllable host.</param>
+    private sealed class NoFocusHost(ActiveHost inner) : IActiveWindowHost
+    {
+        /// <inheritdoc />
+        public bool IsOpen => inner.IsOpen;
+
+        /// <inheritdoc />
+        public bool Topmost { get => inner.Topmost; set => inner.Topmost = value; }
+
+        /// <inheritdoc />
+        public bool IsActive => inner.IsActive;
+
+        /// <inheritdoc />
+        public void Show() => inner.Show();
+
+        /// <inheritdoc />
+        public void Dispose() => inner.Dispose();
+
+        /// <inheritdoc />
+        public void Pump() => inner.Pump();
+
+        /// <inheritdoc />
+        public void Invalidate() => inner.Invalidate();
     }
 
     /// <summary>A host without activation reporting.</summary>

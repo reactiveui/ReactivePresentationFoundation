@@ -102,7 +102,7 @@ public abstract class CommonDialog
     private static Window FindDefaultManagedOwner(Application app)
     {
         var canReportActivation = false;
-        Window active = null;
+        var active = new List<(Window Window, RPF.Presentation.IActiveWindowHost Host)>();
         foreach (var window in app.Windows.Snapshot())
         {
             if (!window.CheckAccess() || !window.IsVisible || window.NativeHost is not RPF.Presentation.IActiveWindowHost { IsOpen: true } host)
@@ -113,16 +113,48 @@ public abstract class CommonDialog
             canReportActivation = true;
             if (host.IsActive)
             {
-                if (active is not null)
+                active.Add((window, host));
+            }
+        }
+
+        if (!canReportActivation)
+        {
+            return FindCompatibleMainOwner(app);
+        }
+
+        if (active.Count <= 1)
+        {
+            return active.Count == 1 ? active[0].Window : null;
+        }
+
+        return FindFocusedOwner(active);
+    }
+
+    /// <summary>Disambiguates active owners when each host knows its keyboard focus state.</summary>
+    /// <param name="active">The active managed windows and their hosts.</param>
+    /// <returns>The single focused owner, or null if focus is ambiguous or unknown.</returns>
+    private static Window FindFocusedOwner(List<(Window Window, RPF.Presentation.IActiveWindowHost Host)> active)
+    {
+        Window focused = null;
+        foreach (var (window, host) in active)
+        {
+            if (host is not RPF.Presentation.IDialogOwnerFocusHost focusHost || focusHost.HasDialogOwnerFocus is not bool hasFocus)
+            {
+                return null;
+            }
+
+            if (hasFocus)
+            {
+                if (focused is not null)
                 {
                     return null;
                 }
 
-                active = window;
+                focused = window;
             }
         }
 
-        return canReportActivation ? active : FindCompatibleMainOwner(app);
+        return focused;
     }
 
     /// <summary>Uses the visible main window when hosts do not report activation.</summary>
