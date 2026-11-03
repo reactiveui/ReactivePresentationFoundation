@@ -16,6 +16,9 @@ public partial class UIElement
     /// <summary>The element's pending arrangement request.</summary>
     private LinkedListNode<UIElement>? _arrangeRequest;
 
+    /// <summary>Gets the slot assigned to this element by the last arrange.</summary>
+    internal Rect LayoutSlot => _previousFinalRect;
+
     /// <summary>Completes pending measurement and arrangement throughout this dispatcher.</summary>
     public void UpdateLayout()
     {
@@ -59,6 +62,15 @@ public partial class UIElement
         {
             ResumeLayout(visual, visual.VisualChildren[index]);
         }
+    }
+
+    /// <summary>Gets the element whose layout most recently failed on a dispatcher.</summary>
+    /// <param name="dispatcher">The dispatcher.</param>
+    /// <returns>The failing element, or null when no layout has failed on the dispatcher.</returns>
+    internal static UIElement? FindLayoutExceptionElement(Threading.Dispatcher dispatcher)
+    {
+        ArgumentNullException.ThrowIfNull(dispatcher);
+        return LayoutStates.TryGetValue(dispatcher, out var state) ? state.RecoveryElement : null;
     }
 
     /// <summary>Requests parent measurement when a child's accepted desired size changes.</summary>
@@ -266,6 +278,9 @@ public partial class UIElement
 
         /// <summary>Allows input and shutdown to run when callbacks keep requesting more layout.</summary>
         private bool _yielding;
+
+        /// <summary>Gets the last queue-owned failing element, or null.</summary>
+        internal UIElement? RecoveryElement => _recoveryElement;
 
         /// <summary>Enters one accepted explicit layout pass.</summary>
         internal void Enter() => _depth++;
