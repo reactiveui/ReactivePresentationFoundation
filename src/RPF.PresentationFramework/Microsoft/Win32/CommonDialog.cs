@@ -1,6 +1,7 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Windows.Interop;
 using System.Windows.Threading;
 
 namespace Microsoft.Win32;
@@ -96,7 +97,18 @@ public abstract class CommonDialog
         try
         {
             owner?.SetCurrentValue(UIElement.IsEnabledProperty, false);
-            return RunDialog(IntPtr.Zero);
+            var hwndOwner = owner?.NativeHost is RPF.Presentation.IWin32WindowHost { IsOpen: true } host
+                ? host.WindowHandle
+                : IntPtr.Zero;
+            try
+            {
+                ComponentDispatcher.PushModal();
+                return RunDialog(hwndOwner);
+            }
+            finally
+            {
+                ComponentDispatcher.PopModal();
+            }
         }
         finally
         {

@@ -1,0 +1,99 @@
+// Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
+// Chris Pulman and contributors licenses this file to you under the MIT license.
+// See the LICENSE file in the project root for full license information.
+using System.IO;
+
+namespace Microsoft.Win32;
+
+#nullable disable annotations
+/// <summary>Lets the user select one or more folders.</summary>
+public sealed class OpenFolderDialog : CommonItemDialog
+{
+    /// <summary>Occurs when a folder selection is about to be accepted.</summary>
+    [SuppressMessage("Design", "RCS1159", Justification = "WPF requires the canonical CancelEventHandler event delegate.")]
+    [SuppressMessage("Design", "SST2304", Justification = "WPF requires the canonical CancelEventHandler event delegate.")]
+    public event CancelEventHandler FolderOk;
+
+    /// <summary>Gets or sets the first selected folder name.</summary>
+    public string FolderName
+    {
+        get => Items is { Length: > 0 } ? Items[0] : string.Empty;
+        set => Items = value is null ? null : [value];
+    }
+
+    /// <summary>Gets a copy of the selected folder names.</summary>
+    public string[] FolderNames => Items is null ? [] : (string[])Items.Clone();
+
+    /// <summary>Gets the final component of the first selected folder name.</summary>
+    public string SafeFolderName => Path.GetFileName(FolderName) ?? string.Empty;
+
+    /// <summary>Gets the final components of the selected folder names.</summary>
+    public string[] SafeFolderNames => Array.ConvertAll(FolderNames, static name => Path.GetFileName(name) ?? string.Empty);
+
+    /// <summary>Gets or sets whether multiple folders can be selected.</summary>
+    public bool Multiselect { get; set; }
+
+    /// <inheritdoc/>
+    public override void Reset()
+    {
+        base.Reset();
+        Multiselect = false;
+    }
+
+    /// <inheritdoc/>
+    public override string ToString()
+    {
+        var baseText = base.ToString();
+        return $"{baseText}, FolderName: {FolderName}";
+    }
+
+    /// <summary>Publishes a tentative selection and restores the old selection if it is rejected.</summary>
+    /// <param name="names">The selected folder paths.</param>
+    /// <returns>Whether the selection was accepted.</returns>
+    internal bool TryAccept(string[] names)
+    {
+        var previous = Items;
+        var accepted = false;
+        try
+        {
+            Items = (string[])names.Clone();
+            var args = new CancelEventArgs();
+            OnItemOk(args);
+            accepted = !args.Cancel;
+            return accepted;
+        }
+        finally
+        {
+            if (!accepted)
+            {
+                Items = previous;
+            }
+        }
+    }
+
+    /// <inheritdoc/>
+    protected override void OnItemOk(CancelEventArgs e) => FolderOk?.Invoke(this, e);
+
+    /// <inheritdoc/>
+    private protected override bool RunNativeDialog(IntPtr hwndOwner)
+    {
+        if (OperatingSystem.IsWindows())
+        {
+            return WindowsFolderDialog.Show(this, hwndOwner);
+        }
+
+        using var dialog = new GtkFileDialog(this);
+        while (dialog.Show())
+        {
+            var names = dialog.FileNames;
+            if (TryAccept(names))
+            {
+                dialog.RememberAcceptedFolder(names);
+                return true;
+            }
+        }
+
+        return false;
+    }
+}
+#nullable restore annotations

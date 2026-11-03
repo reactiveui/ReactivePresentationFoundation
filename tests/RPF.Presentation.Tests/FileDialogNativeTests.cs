@@ -55,8 +55,9 @@ public sealed partial class FileDialogNativeTests
     private static readonly Type Abi = typeof(FileDialog).Assembly.GetType("Microsoft.Win32.NativeMethods", throwOnError: true)!;
 
     /// <summary>Native acceptance, cancellation, multi-selection and save confirmations operate on this host.</summary>
+    /// <returns>A task representing the asynchronous test.</returns>
     [Test]
-    public void NativeOpenAndSaveOperateCorrectly()
+    public async Task NativeOpenAndSaveOperateCorrectly()
     {
         if (!OperatingSystem.IsLinux() || Environment.GetEnvironmentVariable("RPF_FILE_DIALOG_NATIVE_TESTS") != "1")
         {
@@ -65,11 +66,13 @@ public sealed partial class FileDialogNativeTests
         }
 
         Exception? failure = null;
+        Task? folderTests = null;
         var thread = new Thread(() =>
         {
             try
             {
-                ExecuteNativeScenarios();
+                folderTests = ExecuteNativeScenarios();
+                VerifyApplicationOwners();
             }
             catch (Exception exception)
             {
@@ -78,6 +81,11 @@ public sealed partial class FileDialogNativeTests
         });
         thread.Start();
         thread.Join();
+        if (folderTests is not null)
+        {
+            await folderTests;
+        }
+
         if (failure is null)
         {
             return;
@@ -87,10 +95,12 @@ public sealed partial class FileDialogNativeTests
     }
 
     /// <summary>Runs every native scenario on one dedicated GTK owner thread.</summary>
-    private static void ExecuteNativeScenarios()
+    /// <returns>The folder assertions to await after the GTK thread exits.</returns>
+    private static Task ExecuteNativeScenarios()
     {
         VerifyDependencyFailuresAndRetry();
         var directory = Directory.CreateTempSubdirectory("rpf-native-file-dialog-");
+        Task folderTests;
         try
         {
             var first = Path.Combine(directory.FullName, "one 日本語 100%.TXT");
@@ -109,12 +119,15 @@ public sealed partial class FileDialogNativeTests
 #if FILE_DIALOG_PACKAGE_TESTS
             VerifySdkView(first, directory.FullName);
 #endif
-            VerifyApplicationOwners();
+            // Folder dialogs must run before application owner cleanup shuts down this dispatcher.
+            folderTests = VerifyFolderDialogs();
         }
         finally
         {
             directory.Delete(recursive: true);
         }
+
+        return folderTests;
     }
 
 #if FILE_DIALOG_CALLER_TESTS
@@ -504,7 +517,7 @@ public sealed partial class FileDialogNativeTests
     /// <summary>Creates a real native backend for resource and message-path checks.</summary>
     /// <param name="model">The public dialog options.</param>
     /// <returns>The owned backend.</returns>
-    private static IDisposable CreateBackend(FileDialog model) => (IDisposable)Activator.CreateInstance(
+    private static IDisposable CreateBackend(CommonItemDialog model) => (IDisposable)Activator.CreateInstance(
         Backend,
         BindingFlags.Instance | BindingFlags.NonPublic,
         binder: null,

@@ -29,6 +29,9 @@ internal sealed class GtkFileDialog : IDisposable
     /// <summary>The display-name flag passed to native custom filters.</summary>
     private const int DisplayNameFlag = 4;
 
+    /// <summary>The GTK file chooser action for selecting folders.</summary>
+    private const int SelectFolderAction = 2;
+
     /// <summary>The token count in one description/pattern pair.</summary>
     private const int FilterPairSize = 2;
 
@@ -52,7 +55,7 @@ internal sealed class GtkFileDialog : IDisposable
     private static Thread? _gtkThread;
 
     /// <summary>The canonical dialog being presented.</summary>
-    private readonly FileDialog _model;
+    private readonly CommonItemDialog _model;
 
     /// <summary>The filters retained by the native chooser.</summary>
     private readonly List<nint> _filters = [];
@@ -72,14 +75,20 @@ internal sealed class GtkFileDialog : IDisposable
 
     /// <summary>Initializes a new instance of the <see cref="GtkFileDialog"/> class.</summary>
     /// <param name="model">The managed options.</param>
-    internal GtkFileDialog(FileDialog model)
+    internal GtkFileDialog(CommonItemDialog model)
     {
         InitializeGtk();
         _model = model;
         _settings = NativeMethods.Settings();
         NativeMethods.GetBoolean(_settings, RecentSetting, out _recent, 0);
         var saving = model is SaveFileDialog || (model is OpenFileDialog { CheckFileExists: false, Multiselect: false });
-        _dialog = NativeMethods.CreateFileDialog(model.Title, 0, saving ? 1 : 0, 0);
+        var action = saving ? 1 : 0;
+        if (model is OpenFolderDialog)
+        {
+            action = SelectFolderAction;
+        }
+
+        _dialog = NativeMethods.CreateFileDialog(model.Title, 0, action, 0);
         try
         {
             Configure(saving);
@@ -100,7 +109,7 @@ internal sealed class GtkFileDialog : IDisposable
     private delegate int FilterHandler(nint info, nint data);
 
     /// <summary>Gets the selected one-based filter index.</summary>
-    internal int FilterIndex => _filters.Count == 0 ? _model.FilterIndex : _filters.IndexOf(NativeMethods.GetFilter(_dialog)) + 1;
+    internal int FilterIndex => _filters.Count == 0 ? ((FileDialog)_model).FilterIndex : _filters.IndexOf(NativeMethods.GetFilter(_dialog)) + 1;
 
     /// <summary>Gets the selected local paths and releases the native list and strings.</summary>
     internal string[] FileNames
@@ -117,9 +126,9 @@ internal sealed class GtkFileDialog : IDisposable
             }
 
             NativeMethods.FreeList(list);
-            if (_model.ClientGuid is Guid client && result.Count > 0)
+            if (_model is FileDialog)
             {
-                Directories[client] = Path.GetDirectoryName(result[0])!;
+                RememberDirectory(result);
             }
 
             return [.. result];
@@ -152,6 +161,10 @@ internal sealed class GtkFileDialog : IDisposable
     /// <summary>Shows a validation error without dismissing the chooser.</summary>
     /// <param name="message">The text to display.</param>
     internal void Message(string message) => _ = ShowMessage(message, false);
+
+    /// <summary>Remembers a folder only after the application accepts it.</summary>
+    /// <param name="names">The accepted folder paths.</param>
+    internal void RememberAcceptedFolder(string[] names) => RememberDirectory(names);
 
     /// <summary>Checks the runtime dependency, display and GTK thread affinity.</summary>
     private static void InitializeGtk()
@@ -189,15 +202,37 @@ internal sealed class GtkFileDialog : IDisposable
     private void Configure(bool saving)
     {
         _ = NativeMethods.AddButton(_dialog, "_Cancel", Cancel);
-        _ = NativeMethods.AddButton(_dialog, _model is SaveFileDialog ? "_Save" : "_Open", Accept);
+        var acceptLabel = _model switch
+        {
+            SaveFileDialog => "_Save",
+            OpenFolderDialog => "_Select",
+            _ => "_Open",
+        };
+        _ = NativeMethods.AddButton(_dialog, acceptLabel, Accept);
         NativeMethods.DefaultResponse(_dialog, Accept);
         NativeMethods.Modal(_dialog, 1);
         NativeMethods.LocalOnly(_dialog, 1);
-        NativeMethods.Multiple(_dialog, _model is OpenFileDialog { Multiselect: true } ? 1 : 0);
+        NativeMethods.Multiple(_dialog, _model is OpenFileDialog { Multiselect: true } or OpenFolderDialog { Multiselect: true } ? 1 : 0);
         NativeMethods.ShowHidden(_dialog, _model.ShowHiddenItems ? 1 : 0);
-        ConfigureFilters();
+        if (_model is FileDialog fileDialog)
+        {
+            ConfigureFilters(fileDialog);
+        }
+
         ConfigureSelection(saving);
         ConfigurePlaces();
+    }
+
+    /// <summary>Remembers the selected location for an explicit client identifier.</summary>
+    /// <param name="names">The selected paths.</param>
+    private void RememberDirectory(IReadOnlyList<string> names)
+    {
+        if (_model.ClientGuid is not Guid client || names.Count == 0)
+        {
+            return;
+        }
+
+        Directories[client] = _model is OpenFolderDialog ? names[0] : Path.GetDirectoryName(names[0])!;
     }
 
     /// <summary>Selects the configured initial folder, falling back to remembered state and root hints.</summary>
@@ -233,12 +268,19 @@ internal sealed class GtkFileDialog : IDisposable
             _ = NativeMethods.CurrentFolder(_dialog, directory);
         }
 
-        if (_model.FileName.Length == 0)
+        var name = _model switch
+        {
+            FileDialog fileDialog => fileDialog.FileName,
+            OpenFolderDialog folderDialog => folderDialog.FolderName,
+            _ => string.Empty,
+        };
+
+        if (name.Length == 0)
         {
             return;
         }
 
-        var path = Path.GetFullPath(_model.FileName, Directory.Exists(directory) ? directory : Environment.CurrentDirectory);
+        var path = Path.GetFullPath(name, Directory.Exists(directory) ? directory : Environment.CurrentDirectory);
         if (saving)
         {
             _ = NativeMethods.CurrentFolder(_dialog, Path.GetDirectoryName(path)!);
@@ -269,9 +311,10 @@ internal sealed class GtkFileDialog : IDisposable
     }
 
     /// <summary>Creates native filter choices with case-insensitive WPF-style glob matching.</summary>
-    private void ConfigureFilters()
+    /// <param name="model">The file-specific filter options.</param>
+    private void ConfigureFilters(FileDialog model)
     {
-        var tokens = _model.Filter.Split('|');
+        var tokens = model.Filter.Split('|');
         for (var index = 0; index + 1 < tokens.Length; index += FilterPairSize)
         {
             var filter = NativeMethods.CreateFilter();
@@ -298,7 +341,7 @@ internal sealed class GtkFileDialog : IDisposable
 
         if (_filters.Count != 0)
         {
-            var index = Math.Clamp(_model.FilterIndex - 1L, 0, _filters.Count - 1);
+            var index = Math.Clamp(model.FilterIndex - 1L, 0, _filters.Count - 1);
             NativeMethods.SetFilter(_dialog, _filters[(int)index]);
         }
     }

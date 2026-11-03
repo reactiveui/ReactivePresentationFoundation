@@ -15,7 +15,10 @@
     <Using Include="TUnit.Assertions.Extensions" />
     <Compile Include="../../../tests/RPF.Presentation.Tests/FileDialogTests.cs" Link="FileDialogTests.cs" />
     <Compile Include="../../../tests/RPF.Presentation.Tests/FileDialogNativeTests.cs" Link="FileDialogNativeTests.cs" />
+    <Compile Include="../../../tests/RPF.Presentation.Tests/FileDialogNativeTests.Folders.cs" Link="FileDialogNativeTests.Folders.cs" />
+    <Compile Include="../../../tests/RPF.Presentation.Tests/OpenFolderDialogTests.cs" Link="OpenFolderDialogTests.cs" />
     <Compile Include="../../../tests/RPF.Presentation.Tests/FileDialogOwnerTests.cs" Link="FileDialogOwnerTests.cs" />
+    <Compile Include="../../../tests/RPF.Presentation.Tests/CommonDialogOwnerHandleTests.cs" Link="CommonDialogOwnerHandleTests.cs" />
   </ItemGroup>
   <PropertyGroup Condition="'$(TargetFramework)' == 'net10.0'">
     <DefineConstants>$(DefineConstants);FILE_DIALOG_CALLER_TESTS</DefineConstants>

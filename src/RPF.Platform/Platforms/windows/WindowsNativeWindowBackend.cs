@@ -7,7 +7,7 @@ using RPF.Platform.Windows.Interop;
 namespace RPF.Platform.Windows;
 
 /// <summary>Provides the host's window services over Win32.</summary>
-internal sealed class WindowsNativeWindowBackend : INativeWindowBackend, IDisposable
+internal sealed class WindowsNativeWindowBackend : INativeWindowBackend, IWin32WindowHandleProvider, IDisposable
 {
     /// <summary>The status for an unknown window handle.</summary>
     private const int InvalidHandle = -1;
@@ -52,6 +52,10 @@ internal sealed class WindowsNativeWindowBackend : INativeWindowBackend, IDispos
 
     /// <inheritdoc />
     public int IsMainThread() => 1;
+
+    /// <inheritdoc />
+    public IntPtr GetWindowHandle(ulong handle) =>
+        _windows.TryGetValue(handle, out var window) && window.IsOpen ? window.Handle : IntPtr.Zero;
 
     /// <inheritdoc />
     public ulong Create(ReadOnlySpan<byte> title, uint width, uint height)

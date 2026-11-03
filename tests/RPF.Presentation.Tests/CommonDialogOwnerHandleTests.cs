@@ -1,0 +1,261 @@
+// Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
+// Chris Pulman and contributors licenses this file to you under the MIT license.
+// See the LICENSE file in the project root for full license information.
+using System.Windows;
+using System.Windows.Interop;
+using Microsoft.Win32;
+using RPF.Presentation;
+
+namespace RPF.Presentation.Tests;
+
+/// <summary>Checks borrowed Windows owner handles without requiring a native window.</summary>
+[NotInParallel]
+public sealed class CommonDialogOwnerHandleTests
+{
+    /// <summary>The owner handle captured before modal entry.</summary>
+    private const int InitialHandle = 17;
+
+    /// <summary>The replacement handle observed only after modal entry.</summary>
+    private const int UpdatedHandle = 29;
+
+    /// <summary>Resolves the owner handle before modal callbacks, as WPF does.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task ShowDialogForwardsHandleCapturedBeforeModalEntry()
+    {
+        var (handle, reads, enabledDuringRun, enabledAfterRun) = await RunWithOwner(new Win32Host(), (owner, host) =>
+        {
+            var native = (Win32Host)host;
+            native.Handle = new(InitialHandle);
+            ComponentDispatcher.EnterThreadModal += (_, _) => native.Handle = new(UpdatedHandle);
+            var received = IntPtr.Zero;
+            var enabled = true;
+            var dialog = new ProbeDialog(value =>
+            {
+                received = value;
+                enabled = owner.IsEnabled;
+                return true;
+            });
+            _ = dialog.ShowDialog(owner);
+            return (received, native.Reads, enabled, owner.IsEnabled);
+        });
+
+        await Assert.That(handle).IsEqualTo((IntPtr)InitialHandle);
+        await Assert.That(reads).IsEqualTo(1);
+        await Assert.That(enabledDuringRun).IsFalse();
+        await Assert.That(enabledAfterRun).IsTrue();
+    }
+
+    /// <summary>Closing the owner during modal entry does not change the already captured owner handle.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task ShowDialogRetainsHandleCapturedBeforeOwnerCloses()
+    {
+        var (handle, reads, open) = await RunWithOwner(new Win32Host { Handle = new(InitialHandle) }, (owner, host) =>
+        {
+            ComponentDispatcher.EnterThreadModal += (_, _) => owner.Close();
+            IntPtr received = new(-1);
+            var dialog = new ProbeDialog(value =>
+            {
+                received = value;
+                return false;
+            });
+            _ = dialog.ShowDialog(owner);
+            return (received, ((Win32Host)host).Reads, host.IsOpen);
+        });
+
+        await Assert.That(handle).IsEqualTo((IntPtr)InitialHandle);
+        await Assert.That(reads).IsEqualTo(1);
+        await Assert.That(open).IsFalse();
+    }
+
+    /// <summary>Hosts that do not expose HWNDs retain the zero-owner contract.</summary>
+    /// <param name="showOwner">Whether to supply a shown owner.</param>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    [Arguments(true)]
+    [Arguments(false)]
+    public async Task ShowDialogWithoutNativeCapabilityPassesZero(bool showOwner)
+    {
+        var handle = await RunWithOwner(new Host(), (owner, host) =>
+        {
+            IntPtr received = new(-1);
+            var dialog = new ProbeDialog(value =>
+            {
+                received = value;
+                return true;
+            });
+            _ = dialog.ShowDialog(showOwner ? owner : null);
+            return received;
+        });
+
+        await Assert.That(handle).IsEqualTo(IntPtr.Zero);
+    }
+
+    /// <summary>A handle-provider failure still restores the managed owner and modal state.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task OwnerHandleFailureRestoresModalState()
+    {
+        var (message, enabled, modal, ran) = await RunWithOwner(new Win32Host { FailRead = true }, (owner, host) =>
+        {
+            var ranDialog = false;
+            var dialog = new ProbeDialog(_ =>
+            {
+                ranDialog = true;
+                return true;
+            });
+            string? failure = null;
+            try
+            {
+                _ = dialog.ShowDialog(owner);
+            }
+            catch (InvalidOperationException exception)
+            {
+                failure = exception.Message;
+            }
+
+            return (failure, owner.IsEnabled, ComponentDispatcher.IsThreadModal, ranDialog);
+        });
+
+        await Assert.That(message).IsEqualTo("handle failure");
+        await Assert.That(enabled).IsTrue();
+        await Assert.That(modal).IsFalse();
+        await Assert.That(ran).IsFalse();
+    }
+
+    /// <summary>Creates the owner and thread-static modal state on an isolated synchronous thread.</summary>
+    /// <typeparam name="T">The observation type.</typeparam>
+    /// <param name="host">The optional-capability test host.</param>
+    /// <param name="operation">The scenario to observe.</param>
+    /// <returns>The scenario observations.</returns>
+    private static Task<T> RunWithOwner<T>(IWindowHost host, Func<Window, IWindowHost, T> operation)
+    {
+        var completion = new TaskCompletionSource<T>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var thread = new Thread(() =>
+        {
+            var previous = PresentationRuntime.HostFactory;
+            PresentationRuntime.HostFactory = new HostFactory(host);
+            var owner = new Window();
+            try
+            {
+                T observation;
+                try
+                {
+                    owner.Show();
+                    observation = operation(owner, host);
+                }
+                finally
+                {
+                    try
+                    {
+                        owner.Close();
+                    }
+                    finally
+                    {
+                        PresentationRuntime.HostFactory = previous;
+                    }
+                }
+
+                completion.SetResult(observation);
+            }
+            catch (Exception exception)
+            {
+                completion.SetException(exception);
+            }
+        }) { IsBackground = true };
+        thread.Start();
+        return completion.Task;
+    }
+
+    /// <summary>A dialog that observes the protected owner argument.</summary>
+    /// <param name="operation">The simulated native operation.</param>
+    private sealed class ProbeDialog(Func<IntPtr, bool> operation) : CommonDialog
+    {
+        /// <inheritdoc />
+        public override void Reset()
+        {
+        }
+
+        /// <inheritdoc />
+        protected override bool RunDialog(IntPtr hwndOwner) => operation(hwndOwner);
+    }
+
+    /// <summary>Supplies the test host.</summary>
+    /// <param name="host">The host to attach.</param>
+    private sealed class HostFactory(IWindowHost host) : IPresentationHostFactory
+    {
+        /// <inheritdoc />
+        public IWindowHost Create(Window window) => host;
+    }
+
+    /// <summary>A host with managed lifecycle only.</summary>
+    private sealed class Host : IWindowHost
+    {
+        /// <inheritdoc />
+        public bool IsOpen { get; private set; }
+
+        /// <inheritdoc />
+        public bool Topmost { get; set; }
+
+        /// <inheritdoc />
+        public void Show() => IsOpen = true;
+
+        /// <inheritdoc />
+        public void Dispose() => IsOpen = false;
+
+        /// <inheritdoc />
+        public void Pump()
+        {
+        }
+
+        /// <inheritdoc />
+        public void Invalidate()
+        {
+        }
+    }
+
+    /// <summary>Composes lifecycle behavior with an observable borrowed HWND.</summary>
+    private sealed class Win32Host : IWin32WindowHost
+    {
+        /// <summary>The managed lifecycle.</summary>
+        private readonly Host _host = new();
+
+        /// <inheritdoc />
+        public bool IsOpen => _host.IsOpen;
+
+        /// <inheritdoc />
+        public bool Topmost { get => _host.Topmost; set => _host.Topmost = value; }
+
+        /// <inheritdoc />
+        IntPtr IWin32WindowHost.WindowHandle
+        {
+            get
+            {
+                Reads++;
+                return FailRead ? throw new InvalidOperationException("handle failure") : Handle;
+            }
+        }
+
+        /// <summary>Gets or sets the currently borrowed HWND.</summary>
+        internal IntPtr Handle { get; set; }
+
+        /// <summary>Gets or sets whether reading the HWND fails.</summary>
+        internal bool FailRead { get; set; }
+
+        /// <summary>Gets the number of handle reads.</summary>
+        internal int Reads { get; private set; }
+
+        /// <inheritdoc />
+        public void Show() => _host.Show();
+
+        /// <inheritdoc />
+        public void Dispose() => _host.Dispose();
+
+        /// <inheritdoc />
+        public void Pump() => _host.Pump();
+
+        /// <inheritdoc />
+        public void Invalidate() => _host.Invalidate();
+    }
+}

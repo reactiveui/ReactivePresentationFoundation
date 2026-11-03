@@ -1,0 +1,144 @@
+// Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
+// Chris Pulman and contributors licenses this file to you under the MIT license.
+// See the LICENSE file in the project root for full license information.
+using System.IO;
+using Microsoft.Win32;
+
+namespace RPF.Presentation.Tests;
+
+/// <summary>Exercises real GTK chooser windows on an isolated Linux display.</summary>
+public sealed partial class FileDialogNativeTests
+{
+    /// <summary>Exercises actual GTK folder selection, cancellation, multi-selection and veto on the GTK owner thread.</summary>
+    /// <returns>The assertion task, which may be awaited after the GTK thread exits.</returns>
+    private static async Task VerifyFolderDialogs()
+    {
+        var root = Directory.CreateTempSubdirectory("rpf-native-folder-dialog-");
+        try
+        {
+            var first = Directory.CreateDirectory(Path.Combine(root.FullName, "one 日本語 100%")).FullName;
+            var second = Directory.CreateDirectory(Path.Combine(root.FullName, "two folders")).FullName;
+            var client = Guid.NewGuid();
+            var single = SelectSingleFolder(root.FullName, first, client);
+            var rememberedAfterAccept = RememberedFolder(client);
+            var multiple = SelectMultipleFolders(root.FullName);
+            var veto = VetoFolderSelection(root.FullName, second, first, client);
+            var rememberedAfterVeto = RememberedFolder(client);
+
+            await Assert.That(single.Result).IsTrue();
+            await Assert.That(single.Name).IsEqualTo(first);
+            await Assert.That(single.SafeName).IsEqualTo(Path.GetFileName(first));
+            await Assert.That(single.Observed).IsEqualTo(first);
+            await Assert.That(rememberedAfterAccept).IsEqualTo(first);
+            await Assert.That(multiple.Result).IsTrue();
+            await Assert.That(multiple.Names.Order(StringComparer.Ordinal).SequenceEqual(new[] { first, second }.Order(StringComparer.Ordinal))).IsTrue();
+            await Assert.That(veto.Result).IsFalse();
+            await Assert.That(veto.Count).IsEqualTo(1);
+            await Assert.That(veto.Observed).IsEqualTo(second);
+            await Assert.That(veto.Restored).IsEqualTo(first);
+            await Assert.That(rememberedAfterVeto).IsEqualTo(first);
+        }
+        finally
+        {
+            root.Delete(recursive: true);
+        }
+    }
+
+    /// <summary>Selects one folder and records what the acceptance event observed.</summary>
+    /// <param name="root">The parent directory.</param>
+    /// <param name="first">The folder to select.</param>
+    /// <param name="client">The identifier for remembered state.</param>
+    /// <returns>The result and observed folder names.</returns>
+    private static (bool? Result, string Name, string SafeName, string? Observed) SelectSingleFolder(string root, string first, Guid client)
+    {
+        var dialog = new OpenFolderDialog { InitialDirectory = root, AddToRecent = false, ClientGuid = client };
+        string? observed = null;
+        dialog.FolderOk += (_, _) => observed = dialog.FolderName;
+        var result = Drive(() => dialog.ShowDialog(), (window, _, tick) => SelectFolderWhenLoaded(window, tick, first));
+        return (result, dialog.FolderName, dialog.SafeFolderName, observed);
+    }
+
+    /// <summary>Selects both folders in the parent directory.</summary>
+    /// <param name="root">The parent directory.</param>
+    /// <returns>The result and selected folder names.</returns>
+    private static (bool? Result, string[] Names) SelectMultipleFolders(string root)
+    {
+        var dialog = new OpenFolderDialog { InitialDirectory = root, Multiselect = true, AddToRecent = false };
+        var result = Drive(() => dialog.ShowDialog(), static (window, _, tick) =>
+        {
+            if (tick < SelectionTick)
+            {
+                return;
+            }
+
+            NativeMethods.SelectAll(window);
+            if (SelectedNames(window).Length != SecondFilter)
+            {
+                return;
+            }
+
+            NativeMethods.Respond(window, Accept);
+        });
+        return (result, dialog.FolderNames);
+    }
+
+    /// <summary>Vetoes a selection and then cancels the chooser.</summary>
+    /// <param name="root">The parent directory.</param>
+    /// <param name="candidate">The folder to select.</param>
+    /// <param name="previous">The initial folder to restore.</param>
+    /// <param name="client">The identifier for remembered state.</param>
+    /// <returns>The result, veto count, and observed and restored names.</returns>
+    private static (bool? Result, int Count, string? Observed, string Restored) VetoFolderSelection(string root, string candidate, string previous, Guid client)
+    {
+        var dialog = new OpenFolderDialog { FolderName = previous, InitialDirectory = root, AddToRecent = false, ClientGuid = client };
+        var vetoes = 0;
+        string? observed = null;
+        dialog.FolderOk += (_, args) =>
+        {
+            vetoes++;
+            observed = dialog.FolderName;
+            args.Cancel = true;
+        };
+        var result = Drive(() => dialog.ShowDialog(), (window, _, tick) =>
+        {
+            if (vetoes > 0)
+            {
+                NativeMethods.Respond(window, Cancel);
+            }
+            else
+            {
+                SelectFolderWhenLoaded(window, tick, candidate);
+            }
+        });
+        return (result, vetoes, observed, dialog.FolderName);
+    }
+
+    /// <summary>Reads the initial folder chosen for an existing client identifier.</summary>
+    /// <param name="client">The identifier for remembered state.</param>
+    /// <returns>The remembered folder.</returns>
+    private static string RememberedFolder(Guid client)
+    {
+        using var backend = CreateBackend(new OpenFolderDialog { ClientGuid = client, AddToRecent = false });
+        return (string)InvokeBackend(backend, "ChooseDirectory")!;
+    }
+
+    /// <summary>Selects and accepts a folder once GTK has loaded the chooser.</summary>
+    /// <param name="window">The chooser window.</param>
+    /// <param name="tick">The current automation tick.</param>
+    /// <param name="folder">The folder to select.</param>
+    private static void SelectFolderWhenLoaded(nint window, int tick, string folder)
+    {
+        if (tick < SelectionTick)
+        {
+            return;
+        }
+
+        _ = Call("SetFileName", window, folder);
+        if (!SelectedNames(window).Contains(folder, StringComparer.Ordinal))
+        {
+            return;
+        }
+
+        NativeMethods.Respond(window, Accept);
+    }
+}

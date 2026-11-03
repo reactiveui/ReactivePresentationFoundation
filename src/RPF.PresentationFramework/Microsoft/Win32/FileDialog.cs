@@ -108,7 +108,7 @@ public abstract partial class FileDialog : CommonItemDialog
     protected override void OnItemOk(CancelEventArgs e) => FileOk?.Invoke(this, e);
 
     /// <inheritdoc/>
-    private protected override bool RunNativeDialog()
+    private protected override bool RunNativeDialog(IntPtr hwndOwner)
     {
         using var dialog = new GtkFileDialog(this);
         while (dialog.Show())

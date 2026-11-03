@@ -328,7 +328,7 @@ internal sealed unsafe class WindowsWindow : IDisposable
 
         try
         {
-            return target.Process(message, wordParameter, longParameter);
+            return target.Process(window, message, wordParameter, longParameter);
         }
         catch (Exception error) when (target.Record(error))
         {
@@ -393,6 +393,14 @@ internal sealed unsafe class WindowsWindow : IDisposable
     private static uint Combine(uint high, uint low) =>
         SupplementaryStart + ((high - HighSurrogateStart) << SurrogateBits) + (low - LowSurrogateStart);
 
+    /// <summary>Runs the default handling for a message.</summary>
+    /// <param name="window">The window receiving the message.</param>
+    /// <param name="message">The message.</param>
+    /// <param name="wordParameter">The first parameter.</param>
+    /// <param name="longParameter">The second parameter.</param>
+    /// <returns>The default result.</returns>
+    private static nint Default(nint window, uint message, nuint wordParameter, nint longParameter) => UnsafeNativeMethods.DefWindowProc(window, message, wordParameter, longParameter);
+
     /// <summary>Maps a failure from the window procedure to the next pump.</summary>
     /// <param name="error">The failure.</param>
     /// <returns>Always <see langword="true"/>, so the exception is caught and does not cross the native boundary.</returns>
@@ -427,17 +435,18 @@ internal sealed unsafe class WindowsWindow : IDisposable
     }
 
     /// <summary>Handles one message.</summary>
+    /// <param name="window">The window receiving the message.</param>
     /// <param name="message">The message.</param>
     /// <param name="wordParameter">The first parameter.</param>
     /// <param name="longParameter">The second parameter.</param>
     /// <returns>The message result.</returns>
-    private nint Process(uint message, nuint wordParameter, nint longParameter) => message switch
+    private nint Process(nint window, uint message, nuint wordParameter, nint longParameter) => message switch
     {
         Win32.WmClose => Close(),
         Win32.WmActivate => Activate(wordParameter),
         Win32.WmEraseBackground => 1,
         Win32.WmPaint => RepaintRequested(),
-        Win32.WmMouseActivate => _isPopup ? Win32.MouseNoActivate : Default(message, wordParameter, longParameter),
+        Win32.WmMouseActivate => _isPopup ? Win32.MouseNoActivate : Default(window, message, wordParameter, longParameter),
         Win32.WmMouseMove => PointerMoved(longParameter),
         Win32.WmMouseLeave => PointerLeft(),
         Win32.WmLeftButtonDown => ButtonChanged(LeftButton, pressed: true, longParameter),
@@ -449,20 +458,13 @@ internal sealed unsafe class WindowsWindow : IDisposable
         Win32.WmCaptureChanged => CaptureLost(longParameter),
         Win32.WmMouseWheel => Wheel(wordParameter, longParameter, vertical: true),
         Win32.WmMouseHorizontalWheel => Wheel(wordParameter, longParameter, vertical: false),
-        Win32.WmKeyDown or Win32.WmSysKeyDown => Key(wordParameter, longParameter, pressed: true, message),
-        Win32.WmKeyUp or Win32.WmSysKeyUp => Key(wordParameter, longParameter, pressed: false, message),
+        Win32.WmKeyDown or Win32.WmSysKeyDown => Key(window, wordParameter, longParameter, pressed: true, message),
+        Win32.WmKeyUp or Win32.WmSysKeyUp => Key(window, wordParameter, longParameter, pressed: false, message),
         Win32.WmChar => Text(wordParameter),
         Win32.WmDpiChanged => DpiChanged(longParameter),
-        Win32.WmNonClientDestroy => Destroyed(message, wordParameter, longParameter),
-        _ => Default(message, wordParameter, longParameter),
+        Win32.WmNonClientDestroy => Destroyed(window, message, wordParameter, longParameter),
+        _ => Default(window, message, wordParameter, longParameter),
     };
-
-    /// <summary>Runs the default handling for a message.</summary>
-    /// <param name="message">The message.</param>
-    /// <param name="wordParameter">The first parameter.</param>
-    /// <param name="longParameter">The second parameter.</param>
-    /// <returns>The default result.</returns>
-    private nint Default(uint message, nuint wordParameter, nint longParameter) => UnsafeNativeMethods.DefWindowProc(Handle, message, wordParameter, longParameter);
 
     /// <summary>Marks the window closed; the host destroys it.</summary>
     /// <returns>Zero.</returns>
@@ -616,12 +618,13 @@ internal sealed unsafe class WindowsWindow : IDisposable
     }
 
     /// <summary>Queues a key transition.</summary>
+    /// <param name="window">The window receiving the message.</param>
     /// <param name="wordParameter">The virtual-key code.</param>
     /// <param name="longParameter">The key flags.</param>
     /// <param name="pressed">Whether the key went down.</param>
     /// <param name="message">The original message, for system keys that must reach the default handler.</param>
     /// <returns>Zero for ordinary keys; the default result for system keys.</returns>
-    private nint Key(nuint wordParameter, nint longParameter, bool pressed, uint message)
+    private nint Key(nint window, nuint wordParameter, nint longParameter, bool pressed, uint message)
     {
         var key = WindowsKeyMap.Map(wordParameter, longParameter);
         if (key != HostKey.None)
@@ -637,7 +640,7 @@ internal sealed unsafe class WindowsWindow : IDisposable
             });
         }
 
-        return message is Win32.WmSysKeyDown or Win32.WmSysKeyUp ? Default(message, wordParameter, longParameter) : 0;
+        return message is Win32.WmSysKeyDown or Win32.WmSysKeyUp ? Default(window, message, wordParameter, longParameter) : 0;
     }
 
     /// <summary>Queues typed text, joining UTF-16 surrogate pairs.</summary>
@@ -685,14 +688,17 @@ internal sealed unsafe class WindowsWindow : IDisposable
     }
 
     /// <summary>Drops the window from the routing table when Windows finishes destroying it.</summary>
+    /// <param name="window">The window receiving the message.</param>
     /// <param name="message">The message.</param>
     /// <param name="wordParameter">The first parameter.</param>
     /// <param name="longParameter">The second parameter.</param>
     /// <returns>The default result.</returns>
-    private nint Destroyed(uint message, nuint wordParameter, nint longParameter)
+    private nint Destroyed(nint window, uint message, nuint wordParameter, nint longParameter)
     {
-        _ = Windows.Remove(Handle);
-        return Default(message, wordParameter, longParameter);
+        _ = Windows.Remove(window);
+        IsOpen = false;
+        Handle = 0;
+        return Default(window, message, wordParameter, longParameter);
     }
 
     /// <summary>Builds a pointer packet at the current position.</summary>

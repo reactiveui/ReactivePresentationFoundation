@@ -1,0 +1,334 @@
+// Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
+// Chris Pulman and contributors licenses this file to you under the MIT license.
+// See the LICENSE file in the project root for full license information.
+using System.Runtime.InteropServices;
+using System.Runtime.InteropServices.Marshalling;
+using System.Runtime.Versioning;
+
+namespace Microsoft.Win32;
+
+/// <summary>Presents the Windows Shell folder picker without runtime COM marshalling.</summary>
+[SupportedOSPlatform("windows")]
+internal static unsafe class WindowsFolderDialog
+{
+    /// <summary>The HRESULT returned when the user cancels.</summary>
+    private const int Cancelled = unchecked((int)0x800704C7);
+
+    /// <summary>STA initialization with obsolete OLE 1 DDE disabled.</summary>
+    private const uint ApartmentFlags = 6;
+
+    /// <summary>The IFileDialog.SetDefaultFolder virtual method slot.</summary>
+    private const int SetDefaultFolderSlot = 11;
+
+    /// <summary>The IFileDialog.SetFolder virtual method slot.</summary>
+    private const int SetFolderSlot = 12;
+
+    /// <summary>The IFileDialog.SetTitle virtual method slot.</summary>
+    private const int SetTitleSlot = 17;
+
+    /// <summary>The IFileDialog.SetFileName virtual method slot.</summary>
+    private const int SetFileNameSlot = 15;
+
+    /// <summary>The Shell folder item interface.</summary>
+    private static readonly Guid ShellItemId = new("43826d1e-e718-42ee-bc55-a1e261c37bfe");
+
+    /// <summary>Shows the picker on the calling apartment thread.</summary>
+    /// <param name="model">The options and selection callback.</param>
+    /// <param name="owner">The optional native owner window.</param>
+    /// <returns>Whether the user accepted the selection.</returns>
+    internal static bool Show(OpenFolderDialog model, nint owner = 0)
+    {
+        // COINIT_APARTMENTTHREADED | COINIT_DISABLE_OLE1DDE. An already initialized
+        // MTA fails with RPC_E_CHANGED_MODE rather than moving callbacks to another thread.
+        Marshal.ThrowExceptionForHR(NativeMethods.InitializeCom(0, ApartmentFlags));
+        nint dialog = 0;
+        var callbacks = new WindowsFolderDialogCallbackState();
+        bool accepted;
+        try
+        {
+            var classId = new Guid("dc1c5a9c-e88a-4dde-a5a1-60f82a20aef7");
+            var interfaceId = new Guid("d57c7288-d4ad-4768-be02-9d969532d960");
+            Marshal.ThrowExceptionForHR(NativeMethods.CreateInstance(in classId, 0, 1, in interfaceId, out dialog));
+            Configure(dialog, model);
+            accepted = ShowCore(dialog, model, owner, callbacks);
+        }
+        finally
+        {
+            Release(dialog);
+            NativeMethods.UninitializeCom();
+        }
+
+        callbacks.Error?.Throw();
+        return accepted;
+    }
+
+    /// <summary>Gets all accepted Shell items while OnFileOk is running.</summary>
+    /// <param name="dialog">The IFileOpenDialog pointer.</param>
+    /// <returns>The absolute parsing names.</returns>
+    internal static string[] ReadResults(nint dialog)
+    {
+        nint items = 0;
+        try
+        {
+            Marshal.ThrowExceptionForHR(((delegate* unmanaged[Stdcall]<nint, nint*, int>)Table(dialog)[27])(dialog, &items));
+            uint count = 0;
+            Marshal.ThrowExceptionForHR(((delegate* unmanaged[Stdcall]<nint, uint*, int>)Table(items)[7])(items, &count));
+            var result = new string[checked((int)count)];
+            for (uint index = 0; index < count; index++)
+            {
+                nint item = 0;
+                nint name = 0;
+                try
+                {
+                    Marshal.ThrowExceptionForHR(((delegate* unmanaged[Stdcall]<nint, uint, nint*, int>)Table(items)[8])(items, index, &item));
+
+                    // SIGDN_DESKTOPABSOLUTEPARSING matches CommonItemDialog's WPF contract.
+                    Marshal.ThrowExceptionForHR(((delegate* unmanaged[Stdcall]<nint, uint, nint*, int>)Table(item)[5])(item, 0x80028000, &name));
+                    result[index] = Marshal.PtrToStringUni(name) ?? string.Empty;
+                }
+                finally
+                {
+                    Marshal.FreeCoTaskMem(name);
+                    Release(item);
+                }
+            }
+
+            return result;
+        }
+        finally
+        {
+            Release(items);
+        }
+    }
+
+    /// <summary>Closes a dialog after a managed callback failed.</summary>
+    /// <param name="dialog">The IFileDialog pointer.</param>
+    internal static void CloseAfterCallbackFailure(nint dialog) =>
+        ((delegate* unmanaged[Stdcall]<nint, int, int>)Table(dialog)[23])(dialog, Cancelled);
+
+    /// <summary>Subscribes for selection validation until the modal call returns.</summary>
+    /// <param name="dialog">The dialog argument.</param>
+    /// <param name="model">The model argument.</param>
+    /// <param name="owner">The owner argument.</param>
+    /// <param name="callbacks">The first failure shared by native callbacks.</param>
+    /// <returns>The native result.</returns>
+    private static bool ShowCore(nint dialog, OpenFolderDialog model, nint owner, WindowsFolderDialogCallbackState callbacks)
+    {
+        var events = new WindowsFolderDialogEvents(model, dialog, callbacks);
+        var sink = ComInterfaceMarshaller<IWindowsFolderDialogEvents>.ConvertToUnmanaged(events);
+        uint cookie = 0;
+        var subscribed = false;
+        try
+        {
+            Marshal.ThrowExceptionForHR(((delegate* unmanaged[Stdcall]<nint, void*, uint*, int>)Table(dialog)[7])(dialog, sink, &cookie));
+            subscribed = true;
+            int result;
+            using (var loop = WindowsDialogLoop.Start(dialog, callbacks))
+            {
+                result = ((delegate* unmanaged[Stdcall]<nint, nint, int>)Table(dialog)[3])(dialog, owner);
+            }
+
+            if (callbacks.Error is not null || result == Cancelled)
+            {
+                return false;
+            }
+
+            Marshal.ThrowExceptionForHR(result);
+            return events.Accepted;
+        }
+        finally
+        {
+            if (subscribed)
+            {
+                _ = ((delegate* unmanaged[Stdcall]<nint, uint, int>)Table(dialog)[8])(dialog, cookie);
+            }
+
+            ComInterfaceMarshaller<IWindowsFolderDialogEvents>.Free(sink);
+            GC.KeepAlive(events);
+        }
+    }
+
+    /// <summary>Applies the WPF common item options to IFileDialog.</summary>
+    /// <param name="dialog">The dialog argument.</param>
+    /// <param name="model">The model argument.</param>
+    private static void Configure(nint dialog, OpenFolderDialog model)
+    {
+        var options = GetOptions(model);
+        Marshal.ThrowExceptionForHR(((delegate* unmanaged[Stdcall]<nint, uint, int>)Table(dialog)[9])(dialog, options));
+        if (model.ClientGuid is { } clientId)
+        {
+            Marshal.ThrowExceptionForHR(((delegate* unmanaged[Stdcall]<nint, Guid*, int>)Table(dialog)[24])(dialog, &clientId));
+        }
+
+        SetFolder(dialog, model.DefaultDirectory, SetDefaultFolderSlot);
+        if (!string.IsNullOrEmpty(model.InitialDirectory))
+        {
+            if (string.IsNullOrEmpty(model.DefaultDirectory))
+            {
+                SetFolder(dialog, model.InitialDirectory, SetDefaultFolderSlot);
+            }
+
+            SetFolder(dialog, model.InitialDirectory, SetFolderSlot);
+        }
+
+        SetNavigationRoot(dialog, model.RootDirectory);
+        SetText(dialog, model.Title, SetTitleSlot);
+        SetText(dialog, model.FolderName, SetFileNameSlot);
+        if (model.CustomPlaces is not { } places)
+        {
+            return;
+        }
+
+        foreach (var place in places)
+        {
+            AddPlace(dialog, place);
+        }
+    }
+
+    /// <summary>Combines the WPF options with folder picker defaults.</summary>
+    /// <param name="model">The managed options.</param>
+    /// <returns>The FILEOPENDIALOGOPTIONS value.</returns>
+    private static uint GetOptions(OpenFolderDialog model)
+    {
+        // PICKFOLDERS | FORCEFILESYSTEM | PATHMUSTEXIST | FILEMUSTEXIST | DEFAULTNOMINIMODE.
+        var options = 0x20001860U;
+        options |= model.Multiselect ? 0x200U : 0;
+        options |= model.AddToRecent ? 0 : 0x02000000U;
+        options |= model.DereferenceLinks ? 0 : 0x00100000U;
+        options |= model.ShowHiddenItems ? 0x10000000U : 0;
+        options |= model.ValidateNames ? 0 : 0x100U;
+        return options;
+    }
+
+    /// <summary>Applies an optional default or initial directory if it resolves.</summary>
+    /// <param name="dialog">The dialog argument.</param>
+    /// <param name="path">The path argument.</param>
+    /// <param name="slot">The slot argument.</param>
+    private static void SetFolder(nint dialog, string path, int slot)
+    {
+        var item = ParseItem(path);
+        try
+        {
+            if (item != 0)
+            {
+                Marshal.ThrowExceptionForHR(((delegate* unmanaged[Stdcall]<nint, nint, int>)Table(dialog)[slot])(dialog, item));
+            }
+        }
+        finally
+        {
+            Release(item);
+        }
+    }
+
+    /// <summary>Uses IFileDialog2 for the optional navigation root.</summary>
+    /// <param name="dialog">The dialog argument.</param>
+    /// <param name="path">The path argument.</param>
+    private static void SetNavigationRoot(nint dialog, string path)
+    {
+        var item = ParseItem(path);
+        nint dialog2 = 0;
+        try
+        {
+            if (item == 0)
+            {
+                return;
+            }
+
+            var interfaceId = new Guid("61744fc7-85b5-4791-a9b0-272276309b13");
+            var result = ((delegate* unmanaged[Stdcall]<nint, Guid*, nint*, int>)Table(dialog)[0])(dialog, &interfaceId, &dialog2);
+            if (result >= 0)
+            {
+                Marshal.ThrowExceptionForHR(((delegate* unmanaged[Stdcall]<nint, nint, int>)Table(dialog2)[28])(dialog2, item));
+            }
+        }
+        finally
+        {
+            Release(dialog2);
+            Release(item);
+        }
+    }
+
+    /// <summary>Adds a valid shortcut at the bottom of the Shell places list.</summary>
+    /// <param name="dialog">The dialog argument.</param>
+    /// <param name="place">The place argument.</param>
+    private static void AddPlace(nint dialog, FileDialogCustomPlace place)
+    {
+        nint item = 0;
+        try
+        {
+            if (place.KnownFolder != Guid.Empty)
+            {
+                var folderId = place.KnownFolder;
+                _ = NativeMethods.GetKnownFolderItem(in folderId, 0, 0, in ShellItemId, out item);
+            }
+            else
+            {
+                item = ParseItem(place.Path);
+            }
+
+            if (item != 0)
+            {
+                var result = ((delegate* unmanaged[Stdcall]<nint, nint, int, int>)Table(dialog)[21])(dialog, item, 0);
+
+                // WPF ignores E_INVALIDARG for Shell items that cannot be places.
+                if (result != unchecked((int)0x80070057))
+                {
+                    Marshal.ThrowExceptionForHR(result);
+                }
+            }
+        }
+        finally
+        {
+            Release(item);
+        }
+    }
+
+    /// <summary>Parses an optional path; nonexistent hints are ignored as in WPF.</summary>
+    /// <param name="path">The path argument.</param>
+    /// <returns>The native result.</returns>
+    private static nint ParseItem(string? path)
+    {
+        if (string.IsNullOrEmpty(path))
+        {
+            return 0;
+        }
+
+        var result = NativeMethods.CreateItem(path, 0, in ShellItemId, out var item);
+        if (result >= 0)
+        {
+            return item;
+        }
+
+        Release(item);
+        return 0;
+    }
+
+    /// <summary>Passes a UTF-16 string directly to the Shell interface.</summary>
+    /// <param name="dialog">The dialog argument.</param>
+    /// <param name="text">The text argument.</param>
+    /// <param name="slot">The slot argument.</param>
+    private static void SetText(nint dialog, string text, int slot)
+    {
+        fixed (char* characters = text)
+        {
+            Marshal.ThrowExceptionForHR(((delegate* unmanaged[Stdcall]<nint, char*, int>)Table(dialog)[slot])(dialog, characters));
+        }
+    }
+
+    /// <summary>Gets an unmanaged COM virtual method table.</summary>
+    /// <param name="instance">The instance argument.</param>
+    /// <returns>The native result.</returns>
+    private static void** Table(nint instance) => *(void***)instance;
+
+    /// <summary>Releases an owned interface reference.</summary>
+    /// <param name="instance">The instance argument.</param>
+    private static void Release(nint instance)
+    {
+        if (instance == 0)
+        {
+            return;
+        }
+
+        _ = ((delegate* unmanaged[Stdcall]<nint, uint>)Table(instance)[2])(instance);
+    }
+}

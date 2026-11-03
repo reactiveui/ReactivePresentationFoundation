@@ -58,11 +58,12 @@ public abstract class CommonItemDialog : CommonDialog
     }
 
     /// <inheritdoc/>
-    protected override bool RunDialog(IntPtr hwndOwner) => RunNativeDialog();
+    protected override bool RunDialog(IntPtr hwndOwner) => RunNativeDialog(hwndOwner);
 
     /// <summary>Runs the concrete item dialog.</summary>
+    /// <param name="hwndOwner">The current Windows owner HWND, or zero.</param>
     /// <returns>Whether the user accepted the selection.</returns>
-    private protected abstract bool RunNativeDialog();
+    private protected abstract bool RunNativeDialog(IntPtr hwndOwner);
 
     /// <summary>Restores the common item options without clearing application data.</summary>
     private void Initialize()

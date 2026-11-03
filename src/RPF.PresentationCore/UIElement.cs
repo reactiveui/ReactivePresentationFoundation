@@ -2,6 +2,7 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 using System.ComponentModel;
+using System.Diagnostics.CodeAnalysis;
 using RPF.Presentation.Automation;
 
 namespace System.Windows;
@@ -1021,7 +1022,7 @@ public partial class UIElement : Media.Visual, IInputElement
     /// <returns>The cached invocation callback.</returns>
     private static Action<Delegate, object, RoutedEventArgs> CreateDelegateInvoker(Type type)
     {
-        var invoke = type.GetMethod("Invoke") ?? throw new ArgumentException("The handler must be a delegate.", nameof(type));
+        var invoke = GetDelegateInvokeMethod(type);
         var parameters = invoke.GetParameters();
         if (invoke.ReturnType != typeof(void) || parameters.Length != 2 || parameters[0].ParameterType != typeof(object) || !typeof(RoutedEventArgs).IsAssignableFrom(parameters[1].ParameterType))
         {
@@ -1036,6 +1037,22 @@ public partial class UIElement : Media.Visual, IInputElement
             sender,
             Linq.Expressions.Expression.Convert(arguments, parameters[1].ParameterType));
         return Linq.Expressions.Expression.Lambda<Action<Delegate, object, RoutedEventArgs>>(call, handler, sender, arguments).Compile();
+    }
+
+    /// <summary>Gets the runtime-preserved invocation method of a concrete delegate type.</summary>
+    /// <param name="type">The delegate type.</param>
+    /// <returns>The delegate invocation method.</returns>
+    [UnconditionalSuppressMessage("Trimming", "IL2070", Justification =
+        "The runtime type guard restricts this lookup to concrete delegate types. The .NET trimmer always retains delegate Invoke methods, " +
+        "as documented by dotnet/runtime v10.0.0 System/Dynamic/Utils/TypeUtils.cs GetInvokeMethod (lines 884-889).")]
+    private static Reflection.MethodInfo GetDelegateInvokeMethod(Type type)
+    {
+        if (!type.IsSubclassOf(typeof(MulticastDelegate)))
+        {
+            throw new ArgumentException("The handler must be a delegate.", nameof(type));
+        }
+
+        return type.GetMethod("Invoke") ?? throw new ArgumentException("The handler must be a delegate.", nameof(type));
     }
 
     /// <summary>Enforces registered event delegate identity before changing the handler store.</summary>

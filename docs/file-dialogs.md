@@ -1,4 +1,8 @@
-# OpenFileDialog and SaveFileDialog on Linux
+# File and folder dialogs
+
+`OpenFolderDialog` has a partial implementation using the same GTK chooser on Linux and a Windows Shell folder picker. It exposes folder names, multiple selection and the cancellable `FolderOk` event. A macOS backend is not yet implemented. As with the file dialogs below, GTK currently treats `RootDirectory` as a starting-directory hint rather than setting the shell navigation-tree root; folder link and name-validation options also need further parity work. Windows folder dialogs forward the owner HWND when the host exposes it; a native Windows test verifies Shell ownership. The inventory entry remains open until the missing platform behavior and verification are complete.
+
+`RPF.Presentation.IWin32WindowHost` is an additive optional host capability exposing a borrowed `WindowHandle`. It returns the current Windows HWND, or zero when unavailable or closed. `PlatformWpfWindow` resolves its opaque backend identity through the Windows backend rather than casting the identity to a pointer. Common dialogs capture the handle before modal-entry callbacks, matching WPF's ordering. Custom hosts can implement the capability; existing hosts continue to pass zero. Read the handle on the host thread immediately before use and never retain it across callbacks or destroy it.
 
 RPF supplies `Microsoft.Win32.OpenFileDialog` and `SaveFileDialog` in the canonical `PresentationFramework` assembly, together with their `FileDialog`, `CommonItemDialog` and `CommonDialog` bases. Existing C# and XAML can retain their WPF namespaces. Use `RPF.Sdk`, `UseWPF=true` and `RPFBackend=Portable`; the [SDK migration fixture](../validation/FileDialogs/README.md) keeps application C# and XAML unchanged.
 
