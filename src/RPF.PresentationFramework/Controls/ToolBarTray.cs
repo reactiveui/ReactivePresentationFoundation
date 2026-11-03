@@ -182,6 +182,12 @@ public class ToolBarTray : FrameworkElement, IAddChild
         return arrangeSize;
     }
 
+    /// <summary>Gets a visual child of the tray, which is a tool bar.</summary>
+    /// <param name="index">The index of the child.</param>
+    /// <returns>The visual child.</returns>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Maintainability", "SST1181", Justification = "WPF 10.0.13 declares this protected override on ToolBarTray, so the public surface must keep it.")]
+    protected override Visual GetVisualChild(int index) => base.GetVisualChild(index);
+
     /// <summary>Draws the background of the tray.</summary>
     /// <param name="drawingContext">The drawing context.</param>
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Naming", "CA1725", Justification = "Retains the pinned WPF UIElement override parameter name.")]
