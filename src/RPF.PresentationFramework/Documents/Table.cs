@@ -38,7 +38,7 @@ public class Table : Block
     public TableColumnCollection Columns => _columns ??= new();
 
     /// <summary>Gets the row groups of the table.</summary>
-    public TableRowGroupCollection RowGroups => _rowGroups ??= new();
+    public TableRowGroupCollection RowGroups => _rowGroups ??= new(this);
 
     /// <summary>Gets the content of the table, which is its row groups.</summary>
     internal override IEnumerable<TextElement> Children => RowGroups;
@@ -57,9 +57,9 @@ public class Table : Block
     /// <returns>Whether the table has columns.</returns>
     public bool ShouldSerializeColumns() => Columns.Count > 0;
 
-    /// <summary>Creates the automation peer of the table. Table automation is not implemented on this platform, so there is no peer.</summary>
-    /// <returns>Always null.</returns>
-    protected override AutomationPeer OnCreateAutomationPeer() => null;
+    /// <summary>Creates the automation peer of the table.</summary>
+    /// <returns>The table peer.</returns>
+    protected override AutomationPeer OnCreateAutomationPeer() => new TableAutomationPeer(this);
 }
 
 #nullable restore annotations

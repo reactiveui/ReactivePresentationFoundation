@@ -14,7 +14,7 @@ public class TableRowGroup : TextElement
     private TableRowCollection _rows;
 
     /// <summary>Gets the rows of the group.</summary>
-    public TableRowCollection Rows => _rows ??= new();
+    public TableRowCollection Rows => _rows ??= new(this);
 
     /// <summary>Gets the content of the group, which is its rows.</summary>
     internal override IEnumerable<TextElement> Children => Rows;

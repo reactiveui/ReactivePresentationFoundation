@@ -14,9 +14,14 @@ public sealed class TableRowGroupCollection : IList<TableRowGroup>, IList
     /// <summary>Stores the row groups of the collection.</summary>
     private readonly List<TableRowGroup> _items = [];
 
+    /// <summary>Stores the table that owns the collection, so each row group can report its table.</summary>
+    private readonly Table _owner;
+
     /// <summary>Initializes a new instance of the <see cref="TableRowGroupCollection"/> class.</summary>
-    internal TableRowGroupCollection()
+    /// <param name="owner">The table that owns the row groups.</param>
+    internal TableRowGroupCollection(Table owner)
     {
+        _owner = owner;
     }
 
     /// <summary>Gets or sets the number of row groups the collection can hold before it grows.</summary>
@@ -47,7 +52,9 @@ public sealed class TableRowGroupCollection : IList<TableRowGroup>, IList
         set
         {
             ArgumentNullException.ThrowIfNull(value);
+            _ = _items[index].SetParentWithoutNotification(null);
             _items[index] = value;
+            _ = value.SetParentWithoutNotification(_owner);
         }
     }
 
@@ -57,10 +64,19 @@ public sealed class TableRowGroupCollection : IList<TableRowGroup>, IList
     {
         ArgumentNullException.ThrowIfNull(item);
         _items.Add(item);
+        _ = item.SetParentWithoutNotification(_owner);
     }
 
     /// <summary>Removes every item from the collection.</summary>
-    public void Clear() => _items.Clear();
+    public void Clear()
+    {
+        foreach (var item in _items)
+        {
+            _ = item.SetParentWithoutNotification(null);
+        }
+
+        _items.Clear();
+    }
 
     /// <summary>Reports whether the collection holds an item.</summary>
     /// <param name="item">The item to find.</param>
@@ -89,21 +105,44 @@ public sealed class TableRowGroupCollection : IList<TableRowGroup>, IList
     {
         ArgumentNullException.ThrowIfNull(item);
         _items.Insert(index, item);
+        _ = item.SetParentWithoutNotification(_owner);
     }
 
     /// <summary>Removes the first occurrence of an item.</summary>
     /// <param name="item">The item to remove.</param>
     /// <returns>Whether the item was removed.</returns>
-    public bool Remove(TableRowGroup item) => _items.Remove(item);
+    public bool Remove(TableRowGroup item)
+    {
+        if (!_items.Remove(item))
+        {
+            return false;
+        }
+
+        _ = item.SetParentWithoutNotification(null);
+        return true;
+    }
 
     /// <summary>Removes the item at an index.</summary>
     /// <param name="index">The zero-based index of the item to remove.</param>
-    public void RemoveAt(int index) => _items.RemoveAt(index);
+    public void RemoveAt(int index)
+    {
+        var item = _items[index];
+        _items.RemoveAt(index);
+        _ = item.SetParentWithoutNotification(null);
+    }
 
     /// <summary>Removes a range of items.</summary>
     /// <param name="index">The zero-based index of the first item to remove.</param>
     /// <param name="count">The number of items to remove.</param>
-    public void RemoveRange(int index, int count) => _items.RemoveRange(index, count);
+    public void RemoveRange(int index, int count)
+    {
+        for (var offset = index; offset < index + count; offset++)
+        {
+            _ = _items[offset].SetParentWithoutNotification(null);
+        }
+
+        _items.RemoveRange(index, count);
+    }
 
     /// <summary>Returns an enumerator over the items.</summary>
     /// <returns>The enumerator.</returns>

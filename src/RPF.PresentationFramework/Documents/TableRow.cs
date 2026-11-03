@@ -14,7 +14,7 @@ public class TableRow : TextElement
     private TableCellCollection _cells;
 
     /// <summary>Gets the cells of the row.</summary>
-    public TableCellCollection Cells => _cells ??= new();
+    public TableCellCollection Cells => _cells ??= new(this);
 
     /// <summary>Gets the content of the row, which is its cells.</summary>
     internal override IEnumerable<TextElement> Children => Cells;

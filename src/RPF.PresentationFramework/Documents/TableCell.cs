@@ -161,9 +161,9 @@ public class TableCell : TextElement
     /// <summary>Gets the content of the cell, which is its blocks.</summary>
     internal override IEnumerable<TextElement> Children => Blocks;
 
-    /// <summary>Creates the automation peer of the cell. Table automation is not implemented on this platform, so there is no peer.</summary>
-    /// <returns>Always null.</returns>
-    protected override AutomationPeer OnCreateAutomationPeer() => null;
+    /// <summary>Creates the automation peer of the cell.</summary>
+    /// <returns>The table cell peer.</returns>
+    protected override AutomationPeer OnCreateAutomationPeer() => new TableCellAutomationPeer(this);
 }
 
 #nullable restore annotations
