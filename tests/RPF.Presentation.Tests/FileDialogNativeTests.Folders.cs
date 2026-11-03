@@ -35,6 +35,7 @@ public sealed partial class FileDialogNativeTests
             var linkedMultiple = SelectMultipleFolders(root.FullName, expectedCount: 4);
             var veto = VetoFolderSelection(root.FullName, second, first, client);
             var rememberedAfterVeto = RememberedFolder(client);
+            var clientMutation = ExerciseClientMutation(root.FullName, first);
             var navigation = ExerciseNavigationRoot(root.FullName);
             var fileRoots = CheckFileRootSelections(root.FullName);
             var recent = ObserveRecentSettings(root.FullName);
@@ -62,6 +63,7 @@ public sealed partial class FileDialogNativeTests
             await Assert.That(veto.Observed).IsEqualTo(second);
             await Assert.That(veto.Restored).IsEqualTo(first);
             await Assert.That(rememberedAfterVeto).IsEqualTo(first);
+            await VerifyClientMutation(clientMutation, first);
             await VerifyRootResults(navigation, fileRoots, root.FullName);
             await VerifyRecentObservations(recent);
         }
@@ -96,14 +98,42 @@ public sealed partial class FileDialogNativeTests
     /// <param name="root">The parent directory.</param>
     /// <param name="first">The folder to select.</param>
     /// <param name="client">The identifier for remembered state.</param>
+    /// <param name="replacementClient">A client identifier to assign in the acceptance event.</param>
     /// <returns>The result and observed folder names.</returns>
-    private static (bool? Result, string Name, string SafeName, string? Observed) SelectSingleFolder(string root, string first, Guid client)
+    private static (bool? Result, string Name, string SafeName, string? Observed) SelectSingleFolder(string root, string first, Guid client, Guid? replacementClient = null)
     {
         var dialog = new OpenFolderDialog { InitialDirectory = root, AddToRecent = false, ClientGuid = client };
         string? observed = null;
-        dialog.FolderOk += (_, _) => observed = dialog.FolderName;
+        dialog.FolderOk += (_, _) =>
+        {
+            observed = dialog.FolderName;
+            dialog.ClientGuid = replacementClient ?? dialog.ClientGuid;
+        };
         var result = Drive(() => dialog.ShowDialog(), (window, _, tick) => SelectFolderWhenLoaded(window, tick, first));
         return (result, dialog.FolderName, dialog.SafeFolderName, observed);
+    }
+
+    /// <summary>Changes the client in FolderOk and reads the history of both clients.</summary>
+    /// <param name="root">The parent directory.</param>
+    /// <param name="folder">The accepted folder.</param>
+    /// <returns>The result and the original and replacement client histories.</returns>
+    private static (bool? Result, string Original, string Replacement) ExerciseClientMutation(string root, string folder)
+    {
+        var original = Guid.NewGuid();
+        var replacement = Guid.NewGuid();
+        var result = SelectSingleFolder(root, folder, original, replacement);
+        return (result.Result, RememberedFolder(original), RememberedFolder(replacement));
+    }
+
+    /// <summary>Checks that FolderOk mutation does not redirect the saved selection.</summary>
+    /// <param name="result">The observed dialog result and histories.</param>
+    /// <param name="folder">The expected accepted folder.</param>
+    /// <returns>The assertion task.</returns>
+    private static async Task VerifyClientMutation((bool? Result, string Original, string Replacement) result, string folder)
+    {
+        await Assert.That(result.Result).IsTrue();
+        await Assert.That(result.Original).IsEqualTo(folder);
+        await Assert.That(result.Replacement).IsEqualTo(string.Empty);
     }
 
     /// <summary>Selects both folders in the parent directory.</summary>

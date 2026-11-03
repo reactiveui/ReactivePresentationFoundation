@@ -57,6 +57,9 @@ internal sealed class GtkFileDialog : IDisposable
     /// <summary>The canonical dialog being presented.</summary>
     private readonly CommonItemDialog _model;
 
+    /// <summary>The client identity captured when the chooser is configured.</summary>
+    private readonly Guid? _clientGuid;
+
     /// <summary>The filters retained by the native chooser.</summary>
     private readonly List<nint> _filters = [];
 
@@ -79,6 +82,7 @@ internal sealed class GtkFileDialog : IDisposable
     {
         InitializeGtk();
         _model = model;
+        _clientGuid = model.ClientGuid;
         var saving = model is SaveFileDialog || (model is OpenFileDialog { CheckFileExists: false, Multiselect: false });
         var action = saving ? 1 : 0;
         if (model is OpenFolderDialog)
@@ -308,7 +312,7 @@ internal sealed class GtkFileDialog : IDisposable
     /// <param name="names">The selected paths.</param>
     private void RememberDirectory(IReadOnlyList<string> names)
     {
-        if (_model.ClientGuid is not Guid client || names.Count == 0)
+        if (_clientGuid is not Guid client || names.Count == 0)
         {
             return;
         }
@@ -329,7 +333,7 @@ internal sealed class GtkFileDialog : IDisposable
     private string ChooseDirectory()
     {
         var directory = _model.InitialDirectory;
-        if (!Directory.Exists(directory) && _model.ClientGuid is Guid client)
+        if (!Directory.Exists(directory) && _clientGuid is Guid client)
         {
             if (_model is OpenFolderDialog)
             {

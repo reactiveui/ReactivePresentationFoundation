@@ -72,6 +72,13 @@ public sealed partial class FileDialogNativeTests
             return;
         }
 
+        var stateDirectory = Environment.GetEnvironmentVariable("XDG_STATE_HOME");
+        if (!IsIsolatedRecentDirectory(stateDirectory, Path.GetTempPath()) || string.Equals(stateDirectory, dataDirectory, StringComparison.Ordinal))
+        {
+            Skip.Test("Set XDG_STATE_HOME to a separate fresh, empty rpf-dialog-test-* temporary directory.");
+            return;
+        }
+
         Exception? failure = null;
         Task? folderTests = null;
         var thread = new Thread(() =>
