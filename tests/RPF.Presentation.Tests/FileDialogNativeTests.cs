@@ -65,6 +65,13 @@ public sealed partial class FileDialogNativeTests
             return;
         }
 
+        var dataDirectory = Environment.GetEnvironmentVariable("XDG_DATA_HOME");
+        if (!IsIsolatedRecentDirectory(dataDirectory, Path.GetTempPath()) || !GlibUsesRecentDirectory(dataDirectory!))
+        {
+            Skip.Test("Set XDG_DATA_HOME to a fresh, empty rpf-dialog-test-* directory directly under the system temporary directory.");
+            return;
+        }
+
         Exception? failure = null;
         Task? folderTests = null;
         var thread = new Thread(() =>

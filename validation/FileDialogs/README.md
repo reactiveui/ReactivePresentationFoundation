@@ -2,21 +2,24 @@
 
 This fixture covers the canonical WPF `CommonDialog`, `CommonItemDialog`, `FileDialog`, `OpenFileDialog` and `SaveFileDialog` contracts and native GTK 3 operation. Implementation and validation code use C# only. See [behavior and limitations](../../docs/file-dialogs.md).
 
-`FocusedTests` links the three file-dialog test files from `RPF.Presentation.Tests` and references the source framework. Native tests require `RPF_FILE_DIALOG_NATIVE_TESTS=1`; otherwise the native test is explicitly skipped. Build for net8.0, net9.0, net10.0 or net11.0 with the repository SDK. Run each executable with its corresponding runtime. The net10.0 fixture additionally runs the genuine reference caller.
+`FocusedTests` links the file-dialog tests from `RPF.Presentation.Tests` and references the source framework. Native tests require `RPF_FILE_DIALOG_NATIVE_TESTS=1`; otherwise the native test is explicitly skipped. Build for net8.0, net9.0, net10.0 or net11.0 with the repository SDK. Run each executable with its corresponding runtime. The net10.0 fixture additionally runs the genuine reference caller.
 
 Example after a Release build:
 
 ```bash
-env -u WAYLAND_DISPLAY GDK_BACKEND=x11 RPF_FILE_DIALOG_NATIVE_TESTS=1 \
-  XDG_DATA_HOME="$PWD/artifacts/file-dialog-validation/xdg-data" \
-  XDG_CONFIG_HOME="$PWD/artifacts/file-dialog-validation/xdg-config" \
-  XDG_CACHE_HOME="$PWD/artifacts/file-dialog-validation/xdg-cache" \
+recent_data=$(mktemp -d "${TMPDIR:-/tmp}/rpf-dialog-test-XXXXXX")
+recent_config=$(mktemp -d "${TMPDIR:-/tmp}/rpf-dialog-config-XXXXXX")
+recent_cache=$(mktemp -d "${TMPDIR:-/tmp}/rpf-dialog-cache-XXXXXX")
+env -u WAYLAND_DISPLAY GDK_BACKEND=x11 GSETTINGS_BACKEND=memory RPF_FILE_DIALOG_NATIVE_TESTS=1 \
+  XDG_DATA_HOME="$recent_data" \
+  XDG_CONFIG_HOME="$recent_config" \
+  XDG_CACHE_HOME="$recent_cache" \
   xvfb-run -a dotnet validation/FileDialogs/FocusedTests/bin/Release/net10.0/FocusedTests.dll \
   --coverage --coverage-output-format cobertura \
   --coverage-settings "$PWD/validation/FileDialogs/production-coverage.runsettings"
 ```
 
-On a real Wayland desktop, use `GDK_BACKEND=wayland` and preserve `WAYLAND_DISPLAY` and `XDG_RUNTIME_DIR`. Isolate XDG data/config/cache directories to avoid modifying the user's recent-file history. Native automation selects real chooser entries through C# GTK imports; it does not substitute returned filenames. Tests cover accept, cancel, multiselect, Unicode/space/percent paths, filters, validation, veto, exceptions, create/overwrite prompts, owner dispatching and cleanup.
+On a real Wayland desktop, use `GDK_BACKEND=wayland` and preserve `WAYLAND_DISPLAY` and `XDG_RUNTIME_DIR`. Each native run requires a fresh, empty `rpf-dialog-test-*` directory directly under the process temporary directory as `XDG_DATA_HOME`; the test skips before GTK initialization if that condition is not met or GLib already cached a different data directory. Use an isolated GTK configuration with recent history enabled. Isolate XDG config/cache directories as well. Native automation selects real chooser entries through C# GTK imports; it does not substitute returned filenames. Tests cover accept, cancel, multiselect, Unicode/space/percent paths, filters, validation, veto, exceptions, create/overwrite prompts, owner dispatching and cleanup.
 
 `GenuineCaller` compiles only against official Microsoft.WindowsDesktop.App.Ref 10.0.13 assemblies in `artifacts/verification-packages`. Its resolved-reference receipt is written under `obj/Release/net10.0`. It calls the canonical APIs and executes unchanged against RPF; it has no source-framework project reference.
 

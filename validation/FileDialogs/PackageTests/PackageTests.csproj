@@ -17,6 +17,7 @@
     <Compile Include="../../../tests/RPF.Presentation.Tests/FileDialogTests.cs" Link="FileDialogTests.cs" />
     <Compile Include="../../../tests/RPF.Presentation.Tests/FileDialogNativeTests.cs" Link="FileDialogNativeTests.cs" />
     <Compile Include="../../../tests/RPF.Presentation.Tests/FileDialogNativeTests.Folders.cs" Link="FileDialogNativeTests.Folders.cs" />
+    <Compile Include="../../../tests/RPF.Presentation.Tests/FileDialogNativeTests.Isolation.cs" Link="FileDialogNativeTests.Isolation.cs" />
     <Compile Include="../../../tests/RPF.Presentation.Tests/FileDialogOwnerTests.cs" Link="FileDialogOwnerTests.cs" />
   </ItemGroup>
 </Project>
