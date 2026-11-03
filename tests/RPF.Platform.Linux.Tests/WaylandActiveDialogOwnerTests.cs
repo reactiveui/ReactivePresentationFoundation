@@ -38,7 +38,29 @@ public sealed partial class WaylandActiveDialogOwnerTests
         }
 
         VerifyIsolation();
-        var result = await Task.Run(RunDialog);
+        var result = await Task.Run(static () => RunDialog(false));
+        await Assert.That(result.Result).IsFalse();
+        await Assert.That(result.MainVisible).IsTrue();
+        await Assert.That(result.SecondaryVisible).IsTrue();
+        await Assert.That(result.MainEnabledDuring).IsTrue();
+        await Assert.That(result.SecondaryEnabledDuring).IsFalse();
+        await Assert.That(result.MainEnabledAfter).IsTrue();
+        await Assert.That(result.SecondaryEnabledAfter).IsTrue();
+    }
+
+    /// <summary>Keyboard focus selects the secondary owner when both top-levels report active.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task OwnerlessChooserUsesFocusWhenBothWindowsAreActive()
+    {
+        if (!OperatingSystem.IsLinux() || Environment.GetEnvironmentVariable("RPF_WAYLAND_AMBIGUOUS_DIALOG_OWNER_TESTS") != "1")
+        {
+            Skip.Test("Run on an isolated Wayland display with RPF_WAYLAND_AMBIGUOUS_DIALOG_OWNER_TESTS=1.");
+            return;
+        }
+
+        VerifyIsolation();
+        var result = await Task.Run(static () => RunDialog(true));
         await Assert.That(result.Result).IsFalse();
         await Assert.That(result.MainVisible).IsTrue();
         await Assert.That(result.SecondaryVisible).IsTrue();
@@ -107,8 +129,10 @@ public sealed partial class WaylandActiveDialogOwnerTests
         directory.Name.StartsWith("rpf-dialog-test-", StringComparison.Ordinal);
 
     /// <summary>Creates the application and drives both native event loops on a dedicated thread.</summary>
+    /// <param name="ambiguous">Whether to require both top-levels to report activation.</param>
     /// <returns>The chooser and window state observed during and after cancellation.</returns>
-    private static (bool? Result, bool MainVisible, bool SecondaryVisible, bool MainEnabledDuring, bool SecondaryEnabledDuring, bool MainEnabledAfter, bool SecondaryEnabledAfter) RunDialog()
+    private static (bool? Result, bool MainVisible, bool SecondaryVisible, bool MainEnabledDuring, bool SecondaryEnabledDuring, bool MainEnabledAfter, bool SecondaryEnabledAfter)
+        RunDialog(bool ambiguous)
     {
         var previousFactory = PresentationRuntime.HostFactory;
         using var backend = new WaylandNativeWindowBackend();
@@ -128,7 +152,14 @@ public sealed partial class WaylandActiveDialogOwnerTests
                 ?? throw new InvalidOperationException("The secondary host cannot report activation.");
             var mainHost = factory.GetHost(main) as IActiveWindowHost
                 ?? throw new InvalidOperationException("The main host cannot report activation.");
-            WaitForSecondaryActivation(session, main, secondary, mainHost, activeHost);
+            if (ambiguous)
+            {
+                WaitForAmbiguousFocus(session, mainHost, activeHost);
+            }
+            else
+            {
+                WaitForSecondaryActivation(session, main, secondary, mainHost, activeHost);
+            }
 
             return ShowDialog(main, secondary);
         }
@@ -136,6 +167,35 @@ public sealed partial class WaylandActiveDialogOwnerTests
         {
             PresentationRuntime.HostFactory = previousFactory;
         }
+    }
+
+    /// <summary>Waits for both activated top-levels and known keyboard focus on the secondary.</summary>
+    /// <param name="session">The application session to pump.</param>
+    /// <param name="main">The main activation and focus host.</param>
+    /// <param name="secondary">The secondary activation and focus host.</param>
+    private static void WaitForAmbiguousFocus(ApplicationSession session, IActiveWindowHost main, IActiveWindowHost secondary)
+    {
+        if (main is not IDialogOwnerFocusHost mainFocus || secondary is not IDialogOwnerFocusHost secondaryFocus)
+        {
+            throw new InvalidOperationException("The hosts cannot report dialog-owner focus.");
+        }
+
+        using var pace = new ManualResetEventSlim(false);
+        var start = Stopwatch.GetTimestamp();
+        while (Stopwatch.GetElapsedTime(start).TotalMilliseconds < TimeoutMilliseconds)
+        {
+            _ = session.Pump();
+            if (main.IsActive && secondary.IsActive && mainFocus.HasDialogOwnerFocus == false && secondaryFocus.HasDialogOwnerFocus.GetValueOrDefault())
+            {
+                return;
+            }
+
+            _ = pace.Wait(TickMilliseconds);
+        }
+
+        var mainState = $"main active={main.IsActive}, focus={mainFocus.HasDialogOwnerFocus}";
+        var secondaryState = $"secondary active={secondary.IsActive}, focus={secondaryFocus.HasDialogOwnerFocus}";
+        throw new InvalidOperationException($"The compositor did not report two active windows with secondary focus: {mainState}; {secondaryState}.");
     }
 
     /// <summary>Waits for both the old deactivation and the new activation to be processed.</summary>
