@@ -219,13 +219,13 @@ public sealed class CommonDialogOwnerHandleTests
         await Assert.That(open).IsFalse();
     }
 
-    /// <summary>Hosts that do not expose HWNDs retain the zero-owner contract.</summary>
+    /// <summary>Explicit hosts without HWNDs pass zero; ownerless Windows dialogs use a native fallback.</summary>
     /// <param name="showOwner">Whether to supply a shown owner.</param>
     /// <returns>The assertion task.</returns>
     [Test]
     [Arguments(true)]
     [Arguments(false)]
-    public async Task ShowDialogWithoutNativeCapabilityPassesZero(bool showOwner)
+    public async Task ShowDialogWithoutNativeCapabilityUsesPlatformFallback(bool showOwner)
     {
         var handle = await RunWithOwner(new Host(), (owner, host) =>
         {
@@ -239,7 +239,14 @@ public sealed class CommonDialogOwnerHandleTests
             return received;
         });
 
-        await Assert.That(handle).IsEqualTo(IntPtr.Zero);
+        if (OperatingSystem.IsWindows() && !showOwner)
+        {
+            await Assert.That(handle).IsNotEqualTo(IntPtr.Zero);
+        }
+        else
+        {
+            await Assert.That(handle).IsEqualTo(IntPtr.Zero);
+        }
     }
 
     /// <summary>A handle-provider failure still restores the managed owner and modal state.</summary>

@@ -1,6 +1,8 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.ComponentModel;
+using System.Runtime.InteropServices;
 using System.Windows.Interop;
 using System.Windows.Threading;
 
@@ -25,11 +27,16 @@ public abstract class CommonDialog
     /// <summary>Resets the dialog options.</summary>
     public abstract void Reset();
 
-    /// <summary>Shows a dialog using the application's main window when available.</summary>
+    /// <summary>Shows a dialog using the platform's default owner.</summary>
     /// <returns>True on acceptance; false on cancellation.</returns>
     public virtual bool? ShowDialog()
     {
         CheckPermissionsToShowDialog();
+        if (OperatingSystem.IsWindows())
+        {
+            return ShowWithWindowsDefaultOwner();
+        }
+
         var app = Application.CurrentOrNull;
         var owner = app?.CheckAccess() == true ? app.MainWindow : null;
         return ShowCore(owner is { IsVisible: true } ? owner : null);
@@ -88,6 +95,56 @@ public abstract class CommonDialog
         }
 
         throw new InvalidOperationException("Show the dialog on its construction thread.");
+    }
+
+    /// <summary>Finds the RPF window, if any, represented by an active native handle.</summary>
+    /// <param name="handle">The active native window.</param>
+    /// <returns>The managed window, or null for foreign and temporary windows.</returns>
+    private static Window FindManagedOwner(IntPtr handle)
+    {
+        var app = Application.CurrentOrNull;
+        if (app?.CheckAccess() != true)
+        {
+            return null;
+        }
+
+        foreach (var window in app.Windows.Snapshot())
+        {
+            if (window.NativeHost is RPF.Presentation.IWin32WindowHost { IsOpen: true } host && host.WindowHandle == handle)
+            {
+                return window;
+            }
+        }
+
+        return null;
+    }
+
+    /// <summary>Uses the active HWND or a temporary hidden window for an ownerless Windows dialog.</summary>
+    /// <returns>The platform result.</returns>
+    private bool ShowWithWindowsDefaultOwner()
+    {
+        var handle = NativeMethods.GetActiveWindow();
+        var temporary = handle == IntPtr.Zero;
+        if (temporary)
+        {
+            handle = NativeMethods.CreateDialogOwner();
+            if (handle == IntPtr.Zero)
+            {
+                throw new Win32Exception(Marshal.GetLastPInvokeError());
+            }
+        }
+
+        try
+        {
+            return ShowCore(FindManagedOwner(handle), handle);
+        }
+        finally
+        {
+            if (temporary)
+            {
+                _ = NativeMethods.DestroyDialogOwner(handle);
+            }
+        }
     }
 
     /// <summary>Coordinates owner input and restores it even when user callbacks throw.</summary>

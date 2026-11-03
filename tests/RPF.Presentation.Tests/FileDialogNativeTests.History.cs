@@ -125,7 +125,12 @@ public sealed partial class FileDialogNativeTests
             return false;
         }
 
+#if NET11_0_OR_GREATER
+        var status = process.WaitForExitStatus();
+        return !status.Canceled && status.Signal is null && status.ExitCode == 0;
+#else
         return process.ExitCode == 0;
+#endif
     }
 
     /// <summary>Checks shared history, veto behavior, refresh and explicit initial precedence.</summary>
