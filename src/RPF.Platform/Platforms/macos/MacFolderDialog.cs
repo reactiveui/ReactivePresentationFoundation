@@ -42,6 +42,9 @@ internal static class MacFolderDialog
         panel.ShowsHiddenFiles = model.ShowHiddenItems;
         panel.Title = model.Title;
 
+        var places = FolderDialogPlaces.Resolve(model.CustomPlaces);
+        using var placesAccessory = places.Length == 0 ? null : new MacFolderDialogPlaces(panel, places);
+
         var client = model.ClientGuid;
         var directory = InitialDirectory(model, client);
 
@@ -50,8 +53,14 @@ internal static class MacFolderDialog
             panel.DirectoryUrl = NSUrl.FromFilename(directory);
         }
 
-        while (Run(panel, owner))
+        while (true)
         {
+            placesAccessory?.Attach();
+            if (!Run(panel, owner))
+            {
+                return false;
+            }
+
             var names = ReadSelection(panel);
             FolderDialogSelection.ResolveLinks(names, model.DereferenceLinks);
             if (History.TryAccept(client, names, tryAccept))
@@ -59,8 +68,6 @@ internal static class MacFolderDialog
                 return true;
             }
         }
-
-        return false;
     }
 
     /// <summary>Reads the complete set of selected local paths from the panel.</summary>
