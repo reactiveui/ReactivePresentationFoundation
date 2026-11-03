@@ -1,8 +1,9 @@
 # Reactive Presentation Foundation (RPF)
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/reactiveui/ReactivePresentationFoundation/main/assets/branding/rpf-header-dark.svg">
-  <img alt="Reactive Presentation Foundation" src="https://raw.githubusercontent.com/reactiveui/ReactivePresentationFoundation/main/assets/branding/rpf-header-light.png" width="1200">
+  <source media="(prefers-color-scheme: dark)" srcset="assets/branding/rpf-header-dark.png">
+  <source media="(prefers-color-scheme: light)" srcset="assets/branding/rpf-header-light.png">
+  <img alt="Reactive Presentation Foundation — Build once. Run everywhere. Reactively." src="assets/branding/rpf-header-light.png" width="1200">
 </picture>
 
 **Build desktop applications with WPF-style XAML and C#, sharing source across Windows, Linux and macOS.** RPF is a development-preview framework with an independently authored portable presentation runtime. Its MSBuild SDK can select Microsoft WPF on Windows or compile supported XAML for RPF's portable runtime, which uses managed platform integration and Skia rendering.

@@ -1,6 +1,10 @@
 # RPF.Sdk
 
-![RPF](https://raw.githubusercontent.com/reactiveui/ReactivePresentationFoundation/main/assets/branding/rpf-header-light.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="../../assets/branding/rpf-logo-dark.png">
+  <source media="(prefers-color-scheme: light)" srcset="../../assets/branding/rpf-logo-light.png">
+  <img alt="RPF logo" src="../../assets/branding/rpf-logo-light.png" width="160">
+</picture>
 
 MSBuild SDK for sharing WPF-style XAML and C# between Microsoft WPF on Windows and the RPF portable desktop runtime. RPF is a preview with incomplete WPF compatibility.
 

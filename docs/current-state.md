@@ -1,6 +1,10 @@
 # Current RPF state
 
-![RPF](../assets/branding/rpf-header-light.svg)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="../assets/branding/rpf-logo-dark.png">
+  <source media="(prefers-color-scheme: light)" srcset="../assets/branding/rpf-logo-light.png">
+  <img alt="RPF logo" src="../assets/branding/rpf-logo-light.png" width="160">
+</picture>
 
 [Home](../README.md) · [Consumer guide](consumer/README.md) · [Documentation index](README.md)
 
