@@ -51,6 +51,24 @@ internal static unsafe partial class UnsafeNativeMethods
     [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
     internal static partial int DestroyWindow(nint window);
 
+    /// <summary>Sets a pointer-sized window attribute on 64-bit Windows.</summary>
+    /// <param name="window">The window.</param>
+    /// <param name="index">The attribute index.</param>
+    /// <param name="value">The new value.</param>
+    /// <returns>The previous value, or zero on failure.</returns>
+    [LibraryImport("user32.dll", EntryPoint = "SetWindowLongPtrW", SetLastError = true)]
+    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+    internal static partial nint SetWindowLongPtr64(nint window, int index, nint value);
+
+    /// <summary>Sets a pointer-sized window attribute on 32-bit Windows.</summary>
+    /// <param name="window">The window.</param>
+    /// <param name="index">The attribute index.</param>
+    /// <param name="value">The new value.</param>
+    /// <returns>The previous value, or zero on failure.</returns>
+    [LibraryImport("user32.dll", EntryPoint = "SetWindowLongW", SetLastError = true)]
+    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+    internal static partial nint SetWindowLong32(nint window, int index, nint value);
+
     /// <summary>Runs the default handling for a message.</summary>
     /// <param name="window">The window.</param>
     /// <param name="message">The message.</param>

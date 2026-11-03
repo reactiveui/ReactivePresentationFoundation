@@ -7,7 +7,7 @@ using System.Runtime.ExceptionServices;
 namespace RPF.Platform;
 
 /// <summary>Provides rust wpf window behavior.</summary>
-public sealed class PlatformWpfWindow : IPopupWindowHost, IWin32WindowHost
+public sealed class PlatformWpfWindow : IPopupWindowHost, IWin32WindowHost, IWin32WindowOwnerHost
 {
     /// <summary>The native pointer button press event kind.</summary>
     private const int PointerButtonPressed = 4;
@@ -96,6 +96,9 @@ public sealed class PlatformWpfWindow : IPopupWindowHost, IWin32WindowHost
     /// <summary>Stores the handle.</summary>
     private ulong _handle;
 
+    /// <summary>Stores a borrowed owner HWND until the native window is created.</summary>
+    private nint _nativeOwner;
+
     /// <summary>Records that the native window exists but has not yet been shown.</summary>
     private bool _prepared;
 
@@ -166,6 +169,14 @@ public sealed class PlatformWpfWindow : IPopupWindowHost, IWin32WindowHost
                 ? provider.GetWindowHandle(_handle)
                 : IntPtr.Zero;
         }
+    }
+
+    /// <inheritdoc />
+    void IWin32WindowOwnerHost.SetOwner(IntPtr owner)
+    {
+        VerifyAccess();
+        _nativeOwner = owner;
+        ApplyNativeOwner();
     }
 
     /// <summary>Gets whether transient coordinates are desktop-absolute or owner-relative.</summary>
@@ -281,6 +292,10 @@ public sealed class PlatformWpfWindow : IPopupWindowHost, IWin32WindowHost
         else
         {
             _handle = CreateNativeWindow();
+            if (_nativeOwner != 0)
+            {
+                ApplyNativeOwner();
+            }
         }
 
         if (_handle == 0)
@@ -432,7 +447,8 @@ public sealed class PlatformWpfWindow : IPopupWindowHost, IWin32WindowHost
     }
 
     /// <summary>Creates a hidden native window without pumping events or presenting content.</summary>
-    internal void PrepareHidden()
+    /// <param name="owner">The borrowed Win32 owner handle, when present.</param>
+    internal void PrepareHidden(nint owner = 0)
     {
         VerifyAccess();
         ObjectDisposedException.ThrowIf(Volatile.Read(ref _disposed) != 0, this);
@@ -442,7 +458,10 @@ public sealed class PlatformWpfWindow : IPopupWindowHost, IWin32WindowHost
         }
 
         var title = Encoding.UTF8.GetBytes(_window.Title ?? string.Empty);
-        _handle = hidden.CreateHidden(title, Dimension(_window.Width), Dimension(_window.Height));
+        _nativeOwner = owner;
+        _handle = owner != 0 && _backend is IWin32OwnedHiddenWindowBackend owned
+            ? owned.CreateHiddenOwned(title, Dimension(_window.Width), Dimension(_window.Height), owner)
+            : hidden.CreateHidden(title, Dimension(_window.Width), Dimension(_window.Height));
         if (_handle == 0)
         {
             throw new InvalidOperationException("The hidden native window could not be created.");
@@ -550,6 +569,17 @@ public sealed class PlatformWpfWindow : IPopupWindowHost, IWin32WindowHost
         }
 
         throw new PlatformNotSupportedException($"The native backend cannot create this popup (status {status}).");
+    }
+
+    /// <summary>Applies the stored HWND when this backend supports native Windows ownership.</summary>
+    private void ApplyNativeOwner()
+    {
+        if (_handle == 0 || _backend is not IWin32WindowOwnerBackend ownerBackend)
+        {
+            return;
+        }
+
+        _ = ownerBackend.SetOwner(_handle, _nativeOwner);
     }
 
     /// <summary>Updates logical layout dimensions from native geometry and framebuffer pixels.</summary>

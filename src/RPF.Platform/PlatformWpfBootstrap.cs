@@ -80,7 +80,7 @@ internal static class PlatformWpfBootstrap
             var host = new PlatformWpfWindow(window, backend, _gpu.ForCurrentThread());
             try
             {
-                host.PrepareHidden();
+                host.PrepareHidden(new System.Windows.Interop.WindowInteropHelper(window).Owner);
                 return host;
             }
             catch

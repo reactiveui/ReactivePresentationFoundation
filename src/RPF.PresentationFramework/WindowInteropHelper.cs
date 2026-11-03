@@ -32,7 +32,11 @@ public sealed class WindowInteropHelper
 
     /// <summary>Gets or sets the native handle of the window that owns this window.</summary>
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Security", "SST2328", Justification = "Preserves the WPF native handle contract, which exposes the owner handle as an IntPtr.")]
-    public IntPtr Owner { get; set; }
+    public IntPtr Owner
+    {
+        get => _window.GetOwnerHandle();
+        set => _window.SetInteropOwnerHandle(value);
+    }
 
     /// <summary>Creates the native window if needed and returns its handle.</summary>
     /// <returns>The live Windows handle, or zero when unavailable.</returns>

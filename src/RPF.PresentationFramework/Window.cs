@@ -36,6 +36,9 @@ public partial class Window : ContentControl
     /// <summary>Stores the owning window.</summary>
     private Window? _owner;
 
+    /// <summary>Stores the borrowed native owner handle shared by interop helpers.</summary>
+    private IntPtr _ownerHandle;
+
     /// <summary>Stores whether close has been accepted and the window can no longer reopen.</summary>
     private bool _closed;
 
@@ -173,6 +176,22 @@ public partial class Window : ContentControl
     /// <summary>Closes regardless of cancellation during owner or application shutdown.</summary>
     internal void CloseForShutdown() => CloseCore(true);
 
+    /// <summary>Gets the stored native owner on the window's dispatcher.</summary>
+    /// <returns>The borrowed owner handle.</returns>
+    internal IntPtr GetOwnerHandle()
+    {
+        VerifyAccess();
+        return _ownerHandle;
+    }
+
+    /// <summary>Updates native ownership requested through window interop.</summary>
+    /// <param name="ownerHandle">The borrowed native owner handle.</param>
+    internal void SetInteropOwnerHandle(IntPtr ownerHandle)
+    {
+        VerifyAccess();
+        SetOwnerHandle(ownerHandle, true);
+    }
+
     /// <summary>Creates an unshown native host when the registered platform supports one.</summary>
     internal void EnsureNativeHost()
     {
@@ -231,6 +250,17 @@ public partial class Window : ContentControl
     /// <param name="drawingContext">The drawing context.</param>
     protected override void OnRender(DrawingContext drawingContext) =>
         drawingContext.DrawRectangle(Background, null, new(0, 0, RenderSize.Width, RenderSize.Height));
+
+    /// <summary>Reads a managed owner's current borrowed native handle.</summary>
+    /// <param name="owner">The managed owner, if any.</param>
+    /// <returns>The current handle or zero.</returns>
+    private static IntPtr GetOwnerWindowHandle(Window? owner) =>
+        owner?._host is RPF.Presentation.IWin32WindowHost { IsOpen: true } host ? host.WindowHandle : IntPtr.Zero;
+
+    /// <summary>Checks whether an owner has a usable presentation or native handle.</summary>
+    /// <param name="owner">The prospective owner.</param>
+    /// <returns>Whether ownership can be assigned.</returns>
+    private static bool CanUseOwner(Window? owner) => owner?.IsVisible != false || GetOwnerWindowHandle(owner) != IntPtr.Zero;
 
     /// <summary>Attempts one cleanup operation while preserving the first failure.</summary>
     /// <param name="cleanup">The independent cleanup operation.</param>
@@ -379,14 +409,45 @@ public partial class Window : ContentControl
             }
         }
 
-        if (value is { IsVisible: false })
+        if (!CanUseOwner(value))
         {
-            throw new InvalidOperationException("An owner must be shown before ownership is assigned.");
+            throw new InvalidOperationException("An owner must have a native handle or be shown before ownership is assigned.");
         }
 
         _owner?._ownedWindows.Remove(this);
         _owner = value;
         _owner?._ownedWindows.Add(this);
+        SetOwnerHandle(GetOwnerWindowHandle(value), false);
+    }
+
+    /// <summary>Stores an owner and applies it to an existing native source.</summary>
+    /// <param name="ownerHandle">The borrowed native owner handle.</param>
+    /// <param name="clearManagedOwner">Whether an incompatible managed owner is detached.</param>
+    private void SetOwnerHandle(IntPtr ownerHandle, bool clearManagedOwner)
+    {
+        if (_ownerHandle == IntPtr.Zero && ownerHandle == IntPtr.Zero)
+        {
+            return;
+        }
+
+        _ownerHandle = ownerHandle;
+        if (_host is null)
+        {
+            return;
+        }
+
+        if (_host is RPF.Presentation.IWin32WindowOwnerHost ownerHost)
+        {
+            ownerHost.SetOwner(ownerHandle);
+        }
+
+        if (!clearManagedOwner || _owner is null || GetOwnerWindowHandle(_owner) == ownerHandle)
+        {
+            return;
+        }
+
+        _owner._ownedWindows.Remove(this);
+        _owner = null;
     }
 
     /// <summary>Accepts the current host client size before the dispatcher flushes retained layout requests.</summary>
@@ -492,6 +553,12 @@ public partial class Window : ContentControl
         _dispatcherShutdownRegistration = new(this, host);
         _application = Application.CurrentOrNull;
         _application?.RegisterWindow(this);
+        if (_ownerHandle == IntPtr.Zero || host is not RPF.Presentation.IWin32WindowOwnerHost ownerHost)
+        {
+            return;
+        }
+
+        ownerHost.SetOwner(_ownerHandle);
     }
 
     /// <summary>Raises source initialization once, including during reentrant callbacks.</summary>

@@ -2,12 +2,13 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using System.Runtime.InteropServices;
 using RPF.Platform.Windows.Interop;
 
 namespace RPF.Platform.Windows;
 
 /// <summary>Provides the host's window services over Win32.</summary>
-internal sealed class WindowsNativeWindowBackend : INativeWindowBackend, IHiddenNativeWindowBackend, IWin32WindowHandleProvider, IDisposable
+internal sealed class WindowsNativeWindowBackend : INativeWindowBackend, IHiddenNativeWindowBackend, IWin32OwnedHiddenWindowBackend, IWin32WindowHandleProvider, IWin32WindowOwnerBackend, IDisposable
 {
     /// <summary>The status for an unknown window handle.</summary>
     private const int InvalidHandle = -1;
@@ -17,6 +18,12 @@ internal sealed class WindowsNativeWindowBackend : INativeWindowBackend, IHidden
 
     /// <summary>The status when a clipboard operation fails.</summary>
     private const int ClipboardFailed = -2;
+
+    /// <summary>The status when a native owner change fails.</summary>
+    private const int OwnerChangeFailed = -2;
+
+    /// <summary>The size of a pointer on 64-bit Windows.</summary>
+    private const int Pointer64Size = 8;
 
     /// <summary>The status when a feature is unavailable.</summary>
     private const int Unsupported = -4;
@@ -58,10 +65,29 @@ internal sealed class WindowsNativeWindowBackend : INativeWindowBackend, IHidden
         _windows.TryGetValue(handle, out var window) && window.IsOpen ? window.Handle : IntPtr.Zero;
 
     /// <inheritdoc />
+    public int SetOwner(ulong identity, nint owner)
+    {
+        if (!_windows.TryGetValue(identity, out var window) || !window.IsOpen || window.Handle == 0)
+        {
+            return InvalidHandle;
+        }
+
+        const int ownerIndex = -8; // GWLP_HWNDPARENT
+        var previous = IntPtr.Size == Pointer64Size
+            ? UnsafeNativeMethods.SetWindowLongPtr64(window.Handle, ownerIndex, owner)
+            : UnsafeNativeMethods.SetWindowLong32(window.Handle, ownerIndex, owner);
+        var error = Marshal.GetLastPInvokeError();
+        return previous == 0 && error != 0 ? OwnerChangeFailed : 0;
+    }
+
+    /// <inheritdoc />
     public ulong Create(ReadOnlySpan<byte> title, uint width, uint height) => CreateWindow(title, width, height, show: true);
 
     /// <inheritdoc />
     public ulong CreateHidden(ReadOnlySpan<byte> title, uint width, uint height) => CreateWindow(title, width, height, show: false);
+
+    /// <inheritdoc />
+    public ulong CreateHiddenOwned(ReadOnlySpan<byte> title, uint width, uint height, nint owner) => CreateWindow(title, width, height, show: false, owner);
 
     /// <inheritdoc />
     public int ShowPrepared(ulong handle)
@@ -314,10 +340,11 @@ internal sealed class WindowsNativeWindowBackend : INativeWindowBackend, IHidden
     /// <param name="width">The client width.</param>
     /// <param name="height">The client height.</param>
     /// <param name="show">Whether to show it immediately.</param>
+    /// <param name="owner">The owner HWND.</param>
     /// <returns>The window identity.</returns>
-    private ulong CreateWindow(ReadOnlySpan<byte> title, uint width, uint height, bool show)
+    private ulong CreateWindow(ReadOnlySpan<byte> title, uint width, uint height, bool show, nint owner = 0)
     {
-        var window = WindowsWindow.Create(Encoding.UTF8.GetString(title), checked((int)width), checked((int)height), show);
+        var window = WindowsWindow.Create(Encoding.UTF8.GetString(title), checked((int)width), checked((int)height), show, owner);
         try
         {
             var handle = _nextHandle++;

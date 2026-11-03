@@ -140,8 +140,9 @@ internal sealed unsafe class WindowsWindow : IDisposable
     /// <param name="width">The client width in device-independent units.</param>
     /// <param name="height">The client height in device-independent units.</param>
     /// <param name="show">Whether to show the window immediately.</param>
+    /// <param name="owner">The owner HWND, or zero.</param>
     /// <returns>The created window.</returns>
-    internal static WindowsWindow Create(string title, int width, int height, bool show = true)
+    internal static WindowsWindow Create(string title, int width, int height, bool show = true, nint owner = 0)
     {
         EnsureClass();
         WindowsWindow window = new(isPopup: false);
@@ -158,7 +159,7 @@ internal sealed unsafe class WindowsWindow : IDisposable
             Win32.UseDefault,
             rect.Width,
             rect.Height,
-            0,
+            owner,
             0,
             UnsafeNativeMethods.GetModuleHandle(null),
             0);
