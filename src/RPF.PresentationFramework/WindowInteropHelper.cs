@@ -3,25 +3,38 @@
 // See the LICENSE file in the project root for full license information.
 namespace System.Windows.Interop;
 
-/// <summary>Provides the native window interop of a window. This platform has no native window handle, so the handle is always zero.</summary>
+/// <summary>Provides native window interop for a window.</summary>
 public sealed class WindowInteropHelper
 {
+    /// <summary>The window whose native host is queried.</summary>
+    private readonly Window _window;
+
     /// <summary>Initializes a new instance of the <see cref="WindowInteropHelper"/> class for a window.</summary>
     /// <param name="window">The window to help.</param>
     public WindowInteropHelper(Window window)
     {
         ArgumentNullException.ThrowIfNull(window);
+        _window = window;
     }
 
-    /// <summary>Gets the native handle of the window, which is zero on this platform.</summary>
+    /// <summary>Gets the current Windows handle, or zero when the host does not expose a live HWND.</summary>
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Security", "SST2328", Justification = "Preserves the WPF native handle contract, which exposes the window handle as an IntPtr.")]
-    public IntPtr Handle => IntPtr.Zero;
+    public IntPtr Handle
+    {
+        get
+        {
+            _window.VerifyAccess();
+            return _window.NativeHost is RPF.Presentation.IWin32WindowHost { IsOpen: true } host
+                ? host.WindowHandle
+                : IntPtr.Zero;
+        }
+    }
 
     /// <summary>Gets or sets the native handle of the window that owns this window.</summary>
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Security", "SST2328", Justification = "Preserves the WPF native handle contract, which exposes the owner handle as an IntPtr.")]
     public IntPtr Owner { get; set; }
 
-    /// <summary>Creates the native handle of the window. This platform has none, so the handle is zero.</summary>
-    /// <returns>The native handle, which is zero.</returns>
+    /// <summary>Gets the current handle. Creating an unshown native window is not yet supported.</summary>
+    /// <returns>The live Windows handle, or zero when unavailable.</returns>
     public IntPtr EnsureHandle() => Handle;
 }
