@@ -37,6 +37,7 @@ public sealed partial class FileDialogNativeTests
             var rememberedAfterVeto = RememberedFolder(client);
             var navigation = ExerciseNavigationRoot(root.FullName);
             var boundary = CheckRootSelections(root.FullName);
+            var recent = ObserveRecentSettings(root.FullName);
 
             await Assert.That(single.Result).IsTrue();
             await Assert.That(single.Name).IsEqualTo(first);
@@ -62,6 +63,7 @@ public sealed partial class FileDialogNativeTests
             await Assert.That(veto.Restored).IsEqualTo(first);
             await Assert.That(rememberedAfterVeto).IsEqualTo(first);
             await VerifyRootResults(navigation, boundary);
+            await VerifyRecentObservations(recent);
         }
         finally
         {

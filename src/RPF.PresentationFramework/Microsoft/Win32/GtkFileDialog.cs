@@ -38,9 +38,6 @@ internal sealed class GtkFileDialog : IDisposable
     /// <summary>The pointer-sized offset of GtkFileFilterInfo.display_name.</summary>
     private const int DisplayNamePointerIndex = 3;
 
-    /// <summary>The GTK recent-file setting.</summary>
-    private const string RecentSetting = "gtk-recent-files-enabled";
-
     /// <summary>Serializes initialization of the process-global GTK runtime.</summary>
 #if NET9_0_OR_GREATER
     private static readonly Lock InitializationGate = new();
@@ -63,17 +60,11 @@ internal sealed class GtkFileDialog : IDisposable
     /// <summary>Keeps managed filter callbacks alive until the chooser is destroyed.</summary>
     private readonly List<FilterHandler> _handlers = [];
 
-    /// <summary>The GTK settings object.</summary>
-    [SuppressMessage("Design", "SST2317", Justification = "Borrowed GTK settings singleton; it is owned by GTK and must not be released by this dialog.")]
-    private readonly nint _settings;
-
-    /// <summary>The setting restored after the chooser closes.</summary>
-    private readonly int _recent;
-
     /// <summary>The optional GTK navigation boundary.</summary>
     private readonly GtkNavigationRoot? _navigationRoot;
 
     /// <summary>The owned native chooser, or zero after disposal.</summary>
+    [SuppressMessage("Reliability", "SST2317", Justification = "The chooser is disposed on its GTK owner thread; finalizer-thread destruction is unsafe.")]
     private nint _dialog;
 
     /// <summary>Initializes a new instance of the <see cref="GtkFileDialog"/> class.</summary>
@@ -82,8 +73,6 @@ internal sealed class GtkFileDialog : IDisposable
     {
         InitializeGtk();
         _model = model;
-        _settings = NativeMethods.Settings();
-        NativeMethods.GetBoolean(_settings, RecentSetting, out _recent, 0);
         var saving = model is SaveFileDialog || (model is OpenFileDialog { CheckFileExists: false, Multiselect: false });
         var action = saving ? 1 : 0;
         if (model is OpenFolderDialog)
@@ -101,7 +90,6 @@ internal sealed class GtkFileDialog : IDisposable
 
             Configure(saving);
             _navigationRoot?.ThrowIfFailed();
-            NativeMethods.SetBoolean(_settings, RecentSetting, model.AddToRecent ? _recent : 0, 0);
         }
         catch
         {
@@ -147,7 +135,6 @@ internal sealed class GtkFileDialog : IDisposable
         _navigationRoot?.Disconnect(_dialog);
         NativeMethods.Destroy(_dialog);
         _dialog = 0;
-        NativeMethods.SetBoolean(_settings, RecentSetting, _recent, 0);
         GC.KeepAlive(_handlers);
     }
 

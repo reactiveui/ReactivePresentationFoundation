@@ -11,6 +11,7 @@ recent_data=$(mktemp -d "${TMPDIR:-/tmp}/rpf-dialog-test-XXXXXX")
 recent_config=$(mktemp -d "${TMPDIR:-/tmp}/rpf-dialog-config-XXXXXX")
 recent_cache=$(mktemp -d "${TMPDIR:-/tmp}/rpf-dialog-cache-XXXXXX")
 env -u WAYLAND_DISPLAY GDK_BACKEND=x11 GSETTINGS_BACKEND=memory RPF_FILE_DIALOG_NATIVE_TESTS=1 \
+  TESTINGPLATFORM_TELEMETRY_OPTOUT=1 DOTNET_CLI_TELEMETRY_OPTOUT=1 \
   XDG_DATA_HOME="$recent_data" \
   XDG_CONFIG_HOME="$recent_config" \
   XDG_CACHE_HOME="$recent_cache" \
@@ -19,7 +20,7 @@ env -u WAYLAND_DISPLAY GDK_BACKEND=x11 GSETTINGS_BACKEND=memory RPF_FILE_DIALOG_
   --coverage-settings "$PWD/validation/FileDialogs/production-coverage.runsettings"
 ```
 
-On a real Wayland desktop, use `GDK_BACKEND=wayland` and preserve `WAYLAND_DISPLAY` and `XDG_RUNTIME_DIR`. Each native run requires a fresh, empty `rpf-dialog-test-*` directory directly under the process temporary directory as `XDG_DATA_HOME`; the test skips before GTK initialization if that condition is not met or GLib already cached a different data directory. Use an isolated GTK configuration with recent history enabled. Isolate XDG config/cache directories as well. Native automation selects real chooser entries through C# GTK imports; it does not substitute returned filenames. Tests cover accept, cancel, multiselect, Unicode/space/percent paths, filters, validation, veto, exceptions, create/overwrite prompts, owner dispatching and cleanup.
+On a real Wayland desktop, use `GDK_BACKEND=wayland` and preserve `WAYLAND_DISPLAY` and `XDG_RUNTIME_DIR`. Each native run requires a fresh, empty `rpf-dialog-test-*` directory directly under the process temporary directory as `XDG_DATA_HOME`; the test skips before GTK initialization if that condition is not met or GLib already cached a different data directory. Disable test-platform and .NET CLI telemetry as shown so their startup files do not make the directory nonempty before the guard runs. Use an isolated GTK configuration with recent history enabled. Isolate XDG config/cache directories as well. Native automation selects real chooser entries through C# GTK imports; it does not substitute returned filenames. Tests cover accept, cancel, multiselect, Unicode/space/percent paths, filters, validation, veto, exceptions, create/overwrite prompts, owner dispatching and cleanup.
 
 `GenuineCaller` compiles only against official Microsoft.WindowsDesktop.App.Ref 10.0.13 assemblies in `artifacts/verification-packages`. Its resolved-reference receipt is written under `obj/Release/net10.0`. It calls the canonical APIs and executes unchanged against RPF; it has no source-framework project reference.
 

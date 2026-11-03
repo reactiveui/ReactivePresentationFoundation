@@ -212,30 +212,6 @@ internal static partial class NativeMethods
     [LibraryImport(Gtk, EntryPoint = "gtk_message_dialog_new", StringMarshalling = StringMarshalling.Utf8)]
     internal static partial nint CreateMessage(nint parent, int flags, int type, int buttons, string format, string message);
 
-    /// <summary>Calls gtk_settings_get_default.</summary>
-    /// <returns>The native result.</returns>
-    [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
-    [LibraryImport(Gtk, EntryPoint = "gtk_settings_get_default")]
-    internal static partial nint Settings();
-
-    /// <summary>Calls g_object_get.</summary>
-    /// <param name="instance">The native instance argument.</param>
-    /// <param name="property">The native property argument.</param>
-    /// <param name="value">The native value argument.</param>
-    /// <param name="terminator">The native terminator argument.</param>
-    [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
-    [LibraryImport(GObject, EntryPoint = "g_object_get", StringMarshalling = StringMarshalling.Utf8)]
-    internal static partial void GetBoolean(nint instance, string property, out int value, nint terminator);
-
-    /// <summary>Calls g_object_set.</summary>
-    /// <param name="instance">The native instance argument.</param>
-    /// <param name="property">The native property argument.</param>
-    /// <param name="value">The native value argument.</param>
-    /// <param name="terminator">The native terminator argument.</param>
-    [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
-    [LibraryImport(GObject, EntryPoint = "g_object_set", StringMarshalling = StringMarshalling.Utf8)]
-    internal static partial void SetBoolean(nint instance, string property, int value, nint terminator);
-
     /// <summary>Calls g_signal_connect_data.</summary>
     /// <param name="instance">The native instance argument.</param>
     /// <param name="signal">The native signal argument.</param>
