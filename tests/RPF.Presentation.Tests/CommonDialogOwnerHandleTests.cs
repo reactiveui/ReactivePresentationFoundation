@@ -1,6 +1,7 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Reflection;
 using System.Windows;
 using System.Windows.Interop;
 using Microsoft.Win32;
@@ -17,6 +18,37 @@ public sealed class CommonDialogOwnerHandleTests
 
     /// <summary>The replacement handle observed only after modal entry.</summary>
     private const int UpdatedHandle = 29;
+
+    /// <summary>Retains the managed owner during native presentation and clears it after failure.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task ManagedOwnerIsScopedToDialogPresentation()
+    {
+        var (during, after, restored) = await RunWithOwner(new Host(), (owner, host) =>
+        {
+            var property = typeof(CommonDialog).GetProperty("DialogOwner", BindingFlags.Instance | BindingFlags.NonPublic)!;
+            var observed = false;
+            ProbeDialog? dialog = null;
+            dialog = new(_ =>
+            {
+                observed = ReferenceEquals(property.GetValue(dialog), owner);
+                throw new InvalidOperationException("dialog failure");
+            });
+            try
+            {
+                _ = dialog.ShowDialog(owner);
+            }
+            catch (InvalidOperationException exception) when (exception.Message == "dialog failure")
+            {
+            }
+
+            return (observed, property.GetValue(dialog), owner.IsEnabled);
+        });
+
+        await Assert.That(during).IsTrue();
+        await Assert.That(after).IsNull();
+        await Assert.That(restored).IsTrue();
+    }
 
     /// <summary>Resolves the owner handle before modal callbacks, as WPF does.</summary>
     /// <returns>The assertion task.</returns>

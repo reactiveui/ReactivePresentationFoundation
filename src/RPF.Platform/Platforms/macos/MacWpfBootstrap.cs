@@ -8,5 +8,10 @@ namespace RPF.Platform.MacOS;
 public static class MacWpfBootstrap
 {
     /// <summary>Installs text, image, clipboard and window services that use AppKit directly.</summary>
-    public static void Initialize() => PlatformWpfBootstrap.Initialize(new MacNativeWindowBackend());
+    public static void Initialize()
+    {
+        var backend = new MacNativeWindowBackend();
+        PlatformWpfBootstrap.Initialize(backend);
+        PresentationRuntime.FolderDialogService = new MacFolderDialogService(backend);
+    }
 }

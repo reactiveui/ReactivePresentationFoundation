@@ -82,6 +82,11 @@ public sealed class OpenFolderDialog : CommonItemDialog
             return WindowsFolderDialog.Show(this, hwndOwner);
         }
 
+        if (OperatingSystem.IsMacOS())
+        {
+            return ShowPlatformDialog();
+        }
+
         using var dialog = new GtkFileDialog(this);
         while (dialog.Show())
         {
@@ -95,5 +100,11 @@ public sealed class OpenFolderDialog : CommonItemDialog
 
         return false;
     }
+
+    /// <summary>Invokes the registered platform service with the current owner and acceptance transaction.</summary>
+    /// <returns>Whether the service accepted a selection.</returns>
+    private bool ShowPlatformDialog() => (RPF.Presentation.PresentationRuntime.FolderDialogService
+        ?? throw new InvalidOperationException("Register a folder-dialog service before showing a folder dialog on this platform."))
+        .Show(this, DialogOwner, TryAccept);
 }
 #nullable restore annotations

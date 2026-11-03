@@ -415,6 +415,15 @@ public sealed class PlatformWpfWindow : IPopupWindowHost, IWin32WindowHost
         return true;
     }
 
+    /// <summary>Gets this host's live backend identity only for its owning backend.</summary>
+    /// <param name="backend">The expected backend instance.</param>
+    /// <returns>The backend-local identity, or zero when unavailable.</returns>
+    internal ulong GetBackendHandle(INativeWindowBackend backend)
+    {
+        VerifyAccess();
+        return CanPump && ReferenceEquals(_backend, backend) ? _handle : 0;
+    }
+
     /// <summary>Checks the native owned-handle close result so disposal can report a failed shutdown phase.</summary>
     /// <param name="backend">The backend that owns the handle.</param>
     /// <param name="handle">The native handle detached from this host before cleanup.</param>

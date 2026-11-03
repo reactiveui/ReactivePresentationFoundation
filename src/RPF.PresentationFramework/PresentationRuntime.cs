@@ -15,6 +15,21 @@ public static class PresentationRuntime
     /// <summary>Gets or sets the factory that creates independent embedded browser views.</summary>
     public static IBrowserBackendFactory? BrowserBackendFactory { get; set; }
 
+    /// <summary>Gets or sets the native folder-dialog service installed by the current platform host.</summary>
+    public static IFolderDialogService? FolderDialogService { get; set; }
+
+    /// <summary>Pumps the current application's windows from a nested native event loop.</summary>
+    /// <remarks>Call this on the application dispatcher thread while a native modal service is active.</remarks>
+    public static void PumpApplicationWindows()
+    {
+        if (Application.CurrentOrNull is not { } application || !application.CheckAccess())
+        {
+            return;
+        }
+
+        application.PumpWindows();
+    }
+
     /// <summary>Publishes a completed application on its owner thread before resources and pages are initialized.</summary>
     /// <param name="application">The application whose constructor has completed.</param>
     public static void ActivateApplication(Application application)

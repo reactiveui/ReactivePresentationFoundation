@@ -95,6 +95,9 @@ internal sealed class MacWindow : IDisposable
     /// <summary>Gets a value indicating whether the window is still showing or minimised.</summary>
     internal bool IsOpen => _window.IsVisible || _window.IsMiniaturized;
 
+    /// <summary>Gets the Cocoa window for platform-owned modal presentation.</summary>
+    internal NSWindow CocoaWindow => _window;
+
     /// <summary>Gets a value indicating whether the window is the key window.</summary>
     internal bool IsActive => _window.IsKeyWindow;
 
@@ -175,6 +178,23 @@ internal sealed class MacWindow : IDisposable
         }
     }
 
+    /// <summary>Starts the Cocoa application the first time a window or dialog is shown.</summary>
+    internal static void EnsureApplication()
+    {
+        if (NSApplication.SharedApplication.ActivationPolicy == NSApplicationActivationPolicy.Regular)
+        {
+            return;
+        }
+
+        NSApplication.Init();
+        var application = NSApplication.SharedApplication;
+        application.ActivationPolicy = NSApplicationActivationPolicy.Regular;
+        application.FinishLaunching();
+
+        // NSRunningApplication.Activate works on every supported macOS; NSApplication's activateIgnoringOtherApps is deprecated from 14.
+        _ = NSRunningApplication.CurrentApplication.Activate(NSApplicationActivationOptions.ActivateAllWindows);
+    }
+
     /// <summary>Reads the client size in points.</summary>
     /// <param name="width">Receives the width.</param>
     /// <param name="height">Receives the height.</param>
@@ -247,23 +267,6 @@ internal sealed class MacWindow : IDisposable
     /// <param name="type">The event type.</param>
     /// <returns>Whether the event is a keyboard event.</returns>
     private static bool IsKeyboardEvent(NSEventType type) => type is NSEventType.KeyDown or NSEventType.KeyUp or NSEventType.FlagsChanged;
-
-    /// <summary>Starts the Cocoa application the first time a window is made.</summary>
-    private static void EnsureApplication()
-    {
-        if (NSApplication.SharedApplication.ActivationPolicy == NSApplicationActivationPolicy.Regular)
-        {
-            return;
-        }
-
-        NSApplication.Init();
-        var application = NSApplication.SharedApplication;
-        application.ActivationPolicy = NSApplicationActivationPolicy.Regular;
-        application.FinishLaunching();
-
-        // NSRunningApplication.Activate works on every supported macOS; NSApplication's activateIgnoringOtherApps is deprecated from 14.
-        _ = NSRunningApplication.CurrentApplication.Activate(NSApplicationActivationOptions.ActivateAllWindows);
-    }
 
     /// <summary>Converts a top-left logical screen rectangle to Cocoa's bottom-left coordinates.</summary>
     /// <param name="bounds">The rectangle.</param>

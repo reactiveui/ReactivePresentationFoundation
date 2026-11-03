@@ -2,6 +2,7 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using AppKit;
 using CoreGraphics;
 
 namespace RPF.Platform.MacOS;
@@ -247,6 +248,15 @@ internal sealed class MacNativeWindowBackend : INativeWindowBackend, IDisposable
 
     /// <inheritdoc />
     public int ClearClipboard() => MacClipboard.Clear() ? 0 : ClipboardFailed;
+
+    /// <summary>Resolves an open managed host owned by this backend to its Cocoa window.</summary>
+    /// <param name="host">The managed presentation host.</param>
+    /// <returns>The Cocoa owner, or null when the host does not belong to this backend.</returns>
+    internal NSWindow? GetCocoaWindow(PlatformWpfWindow host)
+    {
+        var handle = host.GetBackendHandle(this);
+        return handle != 0 && _windows.TryGetValue(handle, out var window) ? window.CocoaWindow : null;
+    }
 
     /// <summary>Reports whether the calling thread is the Cocoa main thread.</summary>
     /// <returns>Whether it is the main thread.</returns>

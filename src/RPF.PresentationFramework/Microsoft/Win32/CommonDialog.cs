@@ -19,6 +19,9 @@ public abstract class CommonDialog
     /// <summary>Gets or sets application data attached to this dialog.</summary>
     public object Tag { get; set; }
 
+    /// <summary>Gets the managed owner for the current presentation, if any.</summary>
+    internal Window DialogOwner { get; private set; }
+
     /// <summary>Resets the dialog options.</summary>
     public abstract void Reset();
 
@@ -94,6 +97,7 @@ public abstract class CommonDialog
         using var lifetime = RPF.Threading.DispatcherLifetime.PreventShutdown(Dispatcher.CurrentDispatcher);
         var enabled = owner?.IsEnabled ?? false;
         _showing = true;
+        DialogOwner = owner;
         try
         {
             owner?.SetCurrentValue(UIElement.IsEnabledProperty, false);
@@ -112,6 +116,7 @@ public abstract class CommonDialog
         }
         finally
         {
+            DialogOwner = null;
             _showing = false;
             if (owner is not null)
             {

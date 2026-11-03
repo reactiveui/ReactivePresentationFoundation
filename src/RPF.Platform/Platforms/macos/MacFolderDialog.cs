@@ -1,0 +1,134 @@
+// Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
+// Chris Pulman and contributors licenses this file to you under the MIT license.
+// See the LICENSE file in the project root for full license information.
+
+using System.IO;
+using System.Windows.Threading;
+using AppKit;
+using Foundation;
+using Microsoft.Win32;
+
+namespace RPF.Platform.MacOS;
+
+/// <summary>Shows a Cocoa folder picker while continuing the RPF dispatcher.</summary>
+internal static class MacFolderDialog
+{
+    /// <summary>The event-pump interval in milliseconds.</summary>
+    private const int PumpInterval = 10;
+
+    /// <summary>Shows the picker and publishes each complete selection for acceptance.</summary>
+    /// <param name="model">The dialog options.</param>
+    /// <param name="owner">The optional Cocoa owner.</param>
+    /// <param name="tryAccept">The transaction that publishes and validates a selection.</param>
+    /// <returns>Whether a selection was accepted.</returns>
+    internal static bool Show(OpenFolderDialog model, NSWindow? owner, Func<string[], bool> tryAccept)
+    {
+        ArgumentNullException.ThrowIfNull(model);
+        ArgumentNullException.ThrowIfNull(tryAccept);
+        if (!NSThread.IsMain)
+        {
+            throw new InvalidOperationException("A macOS folder dialog must be shown on the main thread.");
+        }
+
+        MacWindow.EnsureApplication();
+        using var panel = NSOpenPanel.OpenPanel;
+        panel.CanChooseDirectories = true;
+        panel.CanChooseFiles = false;
+        panel.AllowsMultipleSelection = model.Multiselect;
+        panel.ResolvesAliases = model.DereferenceLinks;
+        panel.ShowsHiddenFiles = model.ShowHiddenItems;
+        panel.Title = model.Title;
+
+        var directory = InitialDirectory(model);
+
+        if (directory is not null)
+        {
+            panel.DirectoryUrl = NSUrl.FromFilename(directory);
+        }
+
+        while (Run(panel, owner))
+        {
+            var urls = panel.Urls;
+            var names = new string[urls.Length];
+            for (var i = 0; i < urls.Length; i++)
+            {
+                names[i] = urls[i].Path ?? throw new InvalidOperationException("The selected Cocoa URL is not a filesystem path.");
+            }
+
+            if (tryAccept(names))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>Chooses the first available directory hint.</summary>
+    /// <param name="model">The folder dialog options.</param>
+    /// <returns>An existing initial directory, or null.</returns>
+    private static string? InitialDirectory(OpenFolderDialog model)
+    {
+        if (Directory.Exists(model.FolderName))
+        {
+            return Path.GetFullPath(model.FolderName);
+        }
+
+        foreach (var directory in new[] { model.InitialDirectory, model.DefaultDirectory, model.RootDirectory })
+        {
+            if (Directory.Exists(directory))
+            {
+                return directory;
+            }
+        }
+
+        return null;
+    }
+
+    /// <summary>Runs a panel without starving the managed dispatcher.</summary>
+    /// <param name="panel">The configured panel.</param>
+    /// <param name="owner">The optional sheet owner.</param>
+    /// <returns>Whether the user selected the accept button.</returns>
+    private static bool Run(NSOpenPanel panel, NSWindow? owner)
+    {
+        var frame = new DispatcherFrame();
+        var completed = false;
+        var accepted = false;
+        void Complete(nint result)
+        {
+            accepted = result == (nint)NSModalResponse.OK;
+            completed = true;
+            frame.Continue = false;
+        }
+
+        var timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(PumpInterval) };
+        timer.Tick += static (_, _) =>
+        {
+            PresentationRuntime.PumpApplicationWindows();
+            MacWindow.PumpEvents();
+        };
+        try
+        {
+            if (owner is null)
+            {
+                panel.Begin(Complete);
+            }
+            else
+            {
+                panel.BeginSheet(owner, Complete);
+            }
+
+            timer.Start();
+            Dispatcher.PushFrame(frame);
+            return completed && accepted;
+        }
+        finally
+        {
+            timer.Stop();
+            if (!completed)
+            {
+                panel.Cancel(panel);
+            }
+        }
+    }
+}
