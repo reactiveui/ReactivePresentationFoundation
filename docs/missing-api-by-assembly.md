@@ -3,7 +3,7 @@
 | Assembly | Missing types | Missing members |
 |---|---:|---:|
 | PresentationFramework | 187 | 2429 |
-| PresentationCore | 57 | 1032 |
+| PresentationCore | 54 | 1007 |
 | WindowsBase | 6 | 70 |
 | System.Xaml | 0 | 0 |
 
@@ -240,12 +240,9 @@ Missing types: 187. Missing members (including on missing types): 2429.
 
 ## PresentationCore.dll
 
-Missing types: 57. Missing members (including on missing types): 1032.
+Missing types: 54. Missing members (including on missing types): 1007.
 
 ### System.IO.Packaging
-- `System.IO.Packaging.PackWebRequest` (class) - 15 members
-- `System.IO.Packaging.PackWebRequestFactory` (class) - 1 members
-- `System.IO.Packaging.PackWebResponse` (class) - 9 members
 
 ### System.Windows
 - `System.Windows.UIElement3D` (class) - 325 members
