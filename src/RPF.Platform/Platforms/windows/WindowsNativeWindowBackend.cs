@@ -7,7 +7,7 @@ using RPF.Platform.Windows.Interop;
 namespace RPF.Platform.Windows;
 
 /// <summary>Provides the host's window services over Win32.</summary>
-internal sealed class WindowsNativeWindowBackend : INativeWindowBackend, IWin32WindowHandleProvider, IDisposable
+internal sealed class WindowsNativeWindowBackend : INativeWindowBackend, IHiddenNativeWindowBackend, IWin32WindowHandleProvider, IDisposable
 {
     /// <summary>The status for an unknown window handle.</summary>
     private const int InvalidHandle = -1;
@@ -58,12 +58,21 @@ internal sealed class WindowsNativeWindowBackend : INativeWindowBackend, IWin32W
         _windows.TryGetValue(handle, out var window) && window.IsOpen ? window.Handle : IntPtr.Zero;
 
     /// <inheritdoc />
-    public ulong Create(ReadOnlySpan<byte> title, uint width, uint height)
+    public ulong Create(ReadOnlySpan<byte> title, uint width, uint height) => CreateWindow(title, width, height, show: true);
+
+    /// <inheritdoc />
+    public ulong CreateHidden(ReadOnlySpan<byte> title, uint width, uint height) => CreateWindow(title, width, height, show: false);
+
+    /// <inheritdoc />
+    public int ShowPrepared(ulong handle)
     {
-        var window = WindowsWindow.Create(Encoding.UTF8.GetString(title), checked((int)width), checked((int)height));
-        var handle = _nextHandle++;
-        _windows[handle] = window;
-        return handle;
+        if (!_windows.TryGetValue(handle, out var window) || !window.IsOpen || window.Handle == 0)
+        {
+            return InvalidHandle;
+        }
+
+        window.Show();
+        return window.IsOpen && window.Handle != 0 ? 0 : InvalidHandle;
     }
 
     /// <inheritdoc />
@@ -299,4 +308,26 @@ internal sealed class WindowsNativeWindowBackend : INativeWindowBackend, IWin32W
         Horizontal = packet.Horizontal,
         Vertical = packet.Vertical,
     };
+
+    /// <summary>Creates and registers a top-level window.</summary>
+    /// <param name="title">The UTF-8 title.</param>
+    /// <param name="width">The client width.</param>
+    /// <param name="height">The client height.</param>
+    /// <param name="show">Whether to show it immediately.</param>
+    /// <returns>The window identity.</returns>
+    private ulong CreateWindow(ReadOnlySpan<byte> title, uint width, uint height, bool show)
+    {
+        var window = WindowsWindow.Create(Encoding.UTF8.GetString(title), checked((int)width), checked((int)height), show);
+        try
+        {
+            var handle = _nextHandle++;
+            _windows.Add(handle, window);
+            return handle;
+        }
+        catch
+        {
+            window.Dispose();
+            throw;
+        }
+    }
 }

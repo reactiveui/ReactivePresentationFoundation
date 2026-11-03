@@ -139,8 +139,9 @@ internal sealed unsafe class WindowsWindow : IDisposable
     /// <param name="title">The window title.</param>
     /// <param name="width">The client width in device-independent units.</param>
     /// <param name="height">The client height in device-independent units.</param>
-    /// <returns>The shown window.</returns>
-    internal static WindowsWindow Create(string title, int width, int height)
+    /// <param name="show">Whether to show the window immediately.</param>
+    /// <returns>The created window.</returns>
+    internal static WindowsWindow Create(string title, int width, int height, bool show = true)
     {
         EnsureClass();
         WindowsWindow window = new(isPopup: false);
@@ -161,9 +162,21 @@ internal sealed unsafe class WindowsWindow : IDisposable
             0,
             UnsafeNativeMethods.GetModuleHandle(null),
             0);
-        window.Register();
-        _ = UnsafeNativeMethods.ShowWindow(window.Handle, Win32.ShowNormal);
-        return window;
+        try
+        {
+            window.Register();
+            if (show)
+            {
+                window.Show();
+            }
+
+            return window;
+        }
+        catch
+        {
+            window.Dispose();
+            throw;
+        }
     }
 
     /// <summary>Creates a popup owned by another window and shows it without activating it.</summary>
@@ -226,6 +239,9 @@ internal sealed unsafe class WindowsWindow : IDisposable
             window.RethrowFailure();
         }
     }
+
+    /// <summary>Shows this window.</summary>
+    internal void Show() => _ = UnsafeNativeMethods.ShowWindow(Handle, Win32.ShowNormal);
 
     /// <summary>Reads the client size.</summary>
     /// <param name="width">Receives the width in pixels.</param>
