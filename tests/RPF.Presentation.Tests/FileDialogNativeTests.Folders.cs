@@ -25,7 +25,14 @@ public sealed partial class FileDialogNativeTests
             var fallback = InitialFolder(new OpenFolderDialog { InitialDirectory = missing, DefaultDirectory = second, AddToRecent = false });
             var rememberedFallback = InitialFolder(new OpenFolderDialog { InitialDirectory = missing, DefaultDirectory = second, ClientGuid = client, AddToRecent = false });
             var rootFallback = InitialFolder(new OpenFolderDialog { InitialDirectory = missing, DefaultDirectory = missing, RootDirectory = second, AddToRecent = false });
-            var multiple = SelectMultipleFolders(root.FullName);
+            var multiple = SelectMultipleFolders(root.FullName, SecondFilter);
+            var intermediate = Path.Combine(root.FullName, "intermediate link");
+            var link = Path.Combine(root.FullName, "folder link");
+            _ = Directory.CreateSymbolicLink(intermediate, first);
+            _ = Directory.CreateSymbolicLink(link, intermediate);
+            var dereferenced = SelectLinkedFolder(root.FullName, link, true);
+            var retainedLink = SelectLinkedFolder(root.FullName, link, false);
+            var linkedMultiple = SelectMultipleFolders(root.FullName, expectedCount: 4);
             var veto = VetoFolderSelection(root.FullName, second, first, client);
             var rememberedAfterVeto = RememberedFolder(client);
 
@@ -39,6 +46,14 @@ public sealed partial class FileDialogNativeTests
             await Assert.That(rootFallback).IsEqualTo(second);
             await Assert.That(multiple.Result).IsTrue();
             await Assert.That(multiple.Names.Order(StringComparer.Ordinal).SequenceEqual(new[] { first, second }.Order(StringComparer.Ordinal))).IsTrue();
+            await Assert.That(dereferenced.Result).IsTrue();
+            await Assert.That(dereferenced.Name).IsEqualTo(first);
+            await Assert.That(dereferenced.Observed).IsEqualTo(first);
+            await Assert.That(retainedLink.Result).IsTrue();
+            await Assert.That(retainedLink.Name).IsEqualTo(link);
+            await Assert.That(retainedLink.Observed).IsEqualTo(link);
+            await Assert.That(linkedMultiple.Result).IsTrue();
+            await Assert.That(linkedMultiple.Names.Order(StringComparer.Ordinal).SequenceEqual(new[] { first, first, first, second }.Order(StringComparer.Ordinal))).IsTrue();
             await Assert.That(veto.Result).IsFalse();
             await Assert.That(veto.Count).IsEqualTo(1);
             await Assert.That(veto.Observed).IsEqualTo(second);
@@ -67,11 +82,12 @@ public sealed partial class FileDialogNativeTests
 
     /// <summary>Selects both folders in the parent directory.</summary>
     /// <param name="root">The parent directory.</param>
+    /// <param name="expectedCount">The number of folders expected in the chooser.</param>
     /// <returns>The result and selected folder names.</returns>
-    private static (bool? Result, string[] Names) SelectMultipleFolders(string root)
+    private static (bool? Result, string[] Names) SelectMultipleFolders(string root, int expectedCount)
     {
         var dialog = new OpenFolderDialog { InitialDirectory = root, Multiselect = true, AddToRecent = false };
-        var result = Drive(() => dialog.ShowDialog(), static (window, _, tick) =>
+        var result = Drive(() => dialog.ShowDialog(), (window, _, tick) =>
         {
             if (tick < SelectionTick)
             {
@@ -79,7 +95,7 @@ public sealed partial class FileDialogNativeTests
             }
 
             NativeMethods.SelectAll(window);
-            if (SelectedNames(window).Length != SecondFilter)
+            if (SelectedNames(window).Length != expectedCount)
             {
                 return;
             }
@@ -87,6 +103,20 @@ public sealed partial class FileDialogNativeTests
             NativeMethods.Respond(window, Accept);
         });
         return (result, dialog.FolderNames);
+    }
+
+    /// <summary>Selects a symbolic link with the requested dereferencing option.</summary>
+    /// <param name="root">The containing directory.</param>
+    /// <param name="link">The directory link to select.</param>
+    /// <param name="dereference">Whether the target should be returned.</param>
+    /// <returns>The dialog result, selected path, and path observed during acceptance.</returns>
+    private static (bool? Result, string Name, string? Observed) SelectLinkedFolder(string root, string link, bool dereference)
+    {
+        var dialog = new OpenFolderDialog { InitialDirectory = root, DereferenceLinks = dereference, AddToRecent = false };
+        string? observed = null;
+        dialog.FolderOk += (_, _) => observed = dialog.FolderName;
+        var result = Drive(() => dialog.ShowDialog(), (window, _, tick) => SelectFolderWhenLoaded(window, tick, link));
+        return (result, dialog.FolderName, observed);
     }
 
     /// <summary>Vetoes a selection and then cancels the chooser.</summary>

@@ -126,6 +126,7 @@ internal sealed class GtkFileDialog : IDisposable
             }
 
             NativeMethods.FreeList(list);
+            ResolveSelectedFolderLinks(result);
             if (_model is FileDialog)
             {
                 RememberDirectory(result);
@@ -194,6 +195,25 @@ internal sealed class GtkFileDialog : IDisposable
             }
 
             _gtkThread = Thread.CurrentThread;
+        }
+    }
+
+    /// <summary>Resolves selected directory links before publishing folder results.</summary>
+    /// <param name="names">The native selected paths.</param>
+    private void ResolveSelectedFolderLinks(List<string> names)
+    {
+        if (_model is not OpenFolderDialog { DereferenceLinks: true })
+        {
+            return;
+        }
+
+        for (var index = 0; index < names.Count; index++)
+        {
+            var name = names[index];
+            if (Directory.Exists(name))
+            {
+                names[index] = Directory.ResolveLinkTarget(name, returnFinalTarget: true)?.FullName ?? name;
+            }
         }
     }
 
