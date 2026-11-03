@@ -48,6 +48,9 @@ internal sealed class GtkFileDialog : IDisposable
     /// <summary>Remembers explicit client identifiers within this process.</summary>
     private static readonly ConcurrentDictionary<Guid, string> Directories = new();
 
+    /// <summary>Persists accepted folder selections for explicit clients.</summary>
+    private static readonly DialogClientStateStore FolderDirectories = new();
+
     /// <summary>The GTK owner thread, once initialization succeeds.</summary>
     private static Thread? _gtkThread;
 
@@ -310,7 +313,15 @@ internal sealed class GtkFileDialog : IDisposable
             return;
         }
 
-        Directories[client] = _model is OpenFolderDialog ? names[0] : Path.GetDirectoryName(names[0])!;
+        if (_model is OpenFolderDialog)
+        {
+            Directories[client] = names[0];
+            FolderDirectories.Write(client, names[0]);
+        }
+        else
+        {
+            Directories[client] = Path.GetDirectoryName(names[0])!;
+        }
     }
 
     /// <summary>Selects the configured initial folder, falling back to remembered state and root hints.</summary>
@@ -320,7 +331,17 @@ internal sealed class GtkFileDialog : IDisposable
         var directory = _model.InitialDirectory;
         if (!Directory.Exists(directory) && _model.ClientGuid is Guid client)
         {
-            _ = Directories.TryGetValue(client, out directory);
+            if (_model is OpenFolderDialog)
+            {
+                if (!Directories.TryGetValue(client, out directory))
+                {
+                    directory = FolderDirectories.Read(client);
+                }
+            }
+            else
+            {
+                _ = Directories.TryGetValue(client, out directory);
+            }
         }
 
         if (!Directory.Exists(directory))

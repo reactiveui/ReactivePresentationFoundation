@@ -3,14 +3,22 @@
 // See the LICENSE file in the project root for full license information.
 using System.Collections.Concurrent;
 using System.IO;
+using Microsoft.Win32;
 
 namespace RPF.Platform;
 
-/// <summary>Remembers accepted folder locations for explicit client identifiers in this process.</summary>
+/// <summary>Remembers accepted folder locations for explicit client identifiers.</summary>
 internal sealed class FolderDialogHistory
 {
     /// <summary>The most recently accepted folder for each client identifier.</summary>
     private readonly ConcurrentDictionary<Guid, string> _directories = new();
+
+    /// <summary>The optional persistent store for platform dialogs.</summary>
+    private readonly DialogClientStateStore? _persistent;
+
+    /// <summary>Initializes a new instance of the <see cref="FolderDialogHistory"/> class.</summary>
+    /// <param name="persistent">The store to use for accepted folders.</param>
+    internal FolderDialogHistory(DialogClientStateStore? persistent = null) => _persistent = persistent;
 
     /// <summary>Publishes a tentative selection and remembers it only after it is accepted.</summary>
     /// <param name="client">The identifier captured before the dialog is shown.</param>
@@ -41,6 +49,7 @@ internal sealed class FolderDialogHistory
         }
 
         _directories[value] = names[0];
+        _persistent?.Write(value, names[0]);
     }
 
     /// <summary>Chooses an existing initial folder, remembered folder, default, or root, in that order.</summary>
@@ -56,7 +65,13 @@ internal sealed class FolderDialogHistory
             return Path.GetFullPath(initial);
         }
 
-        if (client is Guid value && _directories.TryGetValue(value, out var remembered) && Directory.Exists(remembered))
+        var remembered = _persistent?.Read(client);
+        if (remembered is null && client is Guid value)
+        {
+            _ = _directories.TryGetValue(value, out remembered);
+        }
+
+        if (Directory.Exists(remembered))
         {
             return Path.GetFullPath(remembered);
         }

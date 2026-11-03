@@ -17,7 +17,7 @@ internal static class MacFolderDialog
     private const int PumpInterval = 10;
 
     /// <summary>The folder locations accepted for explicit client identifiers.</summary>
-    private static readonly FolderDialogHistory History = new();
+    private static readonly FolderDialogHistory History = new(new DialogClientStateStore());
 
     /// <summary>Shows the picker and publishes each complete selection for acceptance.</summary>
     /// <param name="model">The dialog options.</param>

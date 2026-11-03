@@ -18,6 +18,7 @@
     <DefineConstants>$(DefineConstants);RPF_MACOS_BACKEND</DefineConstants>
   </PropertyGroup>
   <ItemGroup>
+    <Compile Include="../RPF.PresentationFramework/Microsoft/Win32/DialogClientStateStore.cs" Link="DialogClientStateStore.cs" />
     <ProjectReference Include="../RPF.Platform.Input/RPF.Platform.Input.csproj" />
     <ProjectReference Include="../RPF.Gpu/RPF.Gpu.csproj" />
     <Using Include="RPF.Gpu" />

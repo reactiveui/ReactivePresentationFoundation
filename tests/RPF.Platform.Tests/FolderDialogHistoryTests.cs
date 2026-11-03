@@ -2,6 +2,7 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 using System.IO;
+using Microsoft.Win32;
 
 namespace RPF.Platform.Tests;
 
@@ -99,6 +100,22 @@ public sealed class FolderDialogHistoryTests
         await Assert.That(history.ChooseInitial(client, string.Empty, folders.Fallback, folders.Root)).IsEqualTo(folders.Remembered);
         await Assert.That(history.TryAccept(client, [folders.Initial], static _ => true)).IsTrue();
         await Assert.That(history.ChooseInitial(client, string.Empty, folders.Fallback, folders.Root)).IsEqualTo(folders.Initial);
+    }
+
+    /// <summary>Accepted selections survive a fresh history instance, while rejected selections do not.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task PersistedHistoryChangesOnlyAfterAcceptance()
+    {
+        using var folders = new TestFolders();
+        var client = Guid.NewGuid();
+        var history = new FolderDialogHistory(new DialogClientStateStore(folders.Root, "history-test"));
+        await Assert.That(history.TryAccept(client, [folders.Remembered], static _ => true)).IsTrue();
+        await Assert.That(history.TryAccept(client, [folders.Initial], static _ => false)).IsFalse();
+
+        var reopened = new FolderDialogHistory(new DialogClientStateStore(folders.Root, "history-test"));
+        await Assert.That(reopened.ChooseInitial(client, string.Empty, folders.Fallback, folders.Root)).IsEqualTo(folders.Remembered);
+        await Assert.That(reopened.ChooseInitial(client, folders.Initial, folders.Fallback, folders.Root)).IsEqualTo(folders.Initial);
     }
 
     /// <summary>Missing or invalid candidate directories are skipped in priority order.</summary>
