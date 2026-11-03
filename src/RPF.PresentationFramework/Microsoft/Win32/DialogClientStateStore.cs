@@ -27,8 +27,8 @@ internal sealed class DialogClientStateStore
     /// <summary>Serializes access to the fallback cache and disk.</summary>
     private readonly Lock _gate = new();
 
-    /// <summary>Directories whose latest write could not be persisted.</summary>
-    private readonly Dictionary<Guid, string> _fallback = new();
+    /// <summary>Failed writes and the first valid disk value observed after each failure.</summary>
+    private readonly Dictionary<Guid, (string Directory, string? Baseline)> _fallback = new();
 
     /// <summary>Configured storage root.</summary>
     private readonly string? _storageRoot;
@@ -57,7 +57,31 @@ internal sealed class DialogClientStateStore
 
         lock (_gate)
         {
-            return _fallback.TryGetValue(client, out var directory) ? directory : ReadCore(client);
+            if (!_fallback.TryGetValue(client, out var pending))
+            {
+                return ReadCore(client);
+            }
+
+            var current = ReadCore(client);
+            if (current is null)
+            {
+                return pending.Directory;
+            }
+
+            if (pending.Baseline is null)
+            {
+                // A restored value may predate the failed write; observe it before accepting a change.
+                _fallback[client] = (pending.Directory, current);
+                return pending.Directory;
+            }
+
+            if (string.Equals(current, pending.Baseline, StringComparison.Ordinal))
+            {
+                return pending.Directory;
+            }
+
+            _ = _fallback.Remove(client);
+            return current;
         }
     }
 
@@ -91,7 +115,7 @@ internal sealed class DialogClientStateStore
             }
             else
             {
-                _fallback[client] = directory;
+                _fallback[client] = (directory, null);
             }
         }
     }
