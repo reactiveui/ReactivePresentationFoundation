@@ -7,7 +7,8 @@ using System.Runtime.ExceptionServices;
 namespace RPF.Platform;
 
 /// <summary>Provides rust wpf window behavior.</summary>
-public sealed class PlatformWpfWindow : IPopupWindowHost, IWin32WindowHost, IWin32WindowOwnerHost, IWaylandDialogParentHost, IActiveWindowHost, IDialogOwnerFocusHost, IDialogModalHost
+public sealed class PlatformWpfWindow : IPopupWindowHost, IWin32WindowHost, IWin32WindowOwnerHost, IWaylandDialogParentHost,
+    IActiveWindowHost, IDialogOwnerFocusHost, IDialogModalHost, IDialogInputModalHost
 {
     /// <summary>The native pointer button press event kind.</summary>
     private const int PointerButtonPressed = 4;
@@ -126,6 +127,15 @@ public sealed class PlatformWpfWindow : IPopupWindowHost, IWin32WindowHost, IWin
     /// <summary>Tracks activation transitions for popup dismissal.</summary>
     private bool _wasActive;
 
+    /// <summary>Counts independent dialog-owner input suppression scopes.</summary>
+    private int _dialogInputDepth;
+
+    /// <summary>Tracks the suppression last applied to this host's native input queue.</summary>
+    private bool _inputSuppressed;
+
+    /// <summary>Invalidates a native pointer operation when input suppression begins during a callback.</summary>
+    private ulong _inputSuppressionEpoch;
+
     /// <summary>Stores the disposed.</summary>
     private int _disposed;
 
@@ -219,6 +229,29 @@ public sealed class PlatformWpfWindow : IPopupWindowHost, IWin32WindowHost, IWin
         return IsOpen && _handle != 0 && _backend is IDialogModalBackend backend ? backend.EnterDialogModal(_handle) : null;
     }
 
+    /// <inheritdoc />
+    IDisposable? IDialogInputModalHost.EnterDialogInputModal()
+    {
+        VerifyAccess();
+        if (!IsOpen || _handle == 0 || _backend is not IInputSuppressionBackend || _backend is not IDialogModalBackend)
+        {
+            return null;
+        }
+
+        _dialogInputDepth = checked(_dialogInputDepth + 1);
+        var lease = new DialogInputLease(ReleaseDialogInput, VerifyAccess);
+        try
+        {
+            SynchronizeInputSuppression();
+            return lease;
+        }
+        catch
+        {
+            lease.Dispose();
+            throw;
+        }
+    }
+
     /// <summary>Gets whether transient coordinates are desktop-absolute or owner-relative.</summary>
     public PopupCoordinateSpace CoordinateSpace
     {
@@ -275,6 +308,9 @@ public sealed class PlatformWpfWindow : IPopupWindowHost, IWin32WindowHost, IWin
             return new(geometry.WorkX, geometry.WorkY, geometry.WorkWidth, geometry.WorkHeight);
         }
     }
+
+    /// <summary>Gets whether dialog-owner input suppression is active.</summary>
+    internal bool IsDialogInputSuppressed => _dialogInputDepth != 0;
 
     /// <summary>Gets whether callbacks have left a valid open host to pump.</summary>
     private bool CanPump => IsOpen && _handle != 0 && !_prepared;
@@ -656,14 +692,24 @@ public sealed class PlatformWpfWindow : IPopupWindowHost, IWin32WindowHost, IWin
             return;
         }
 
-        var suppressed = !_window.IsEnabled;
+        var suppressed = !_window.IsEnabled || IsDialogInputSuppressed;
         backend.SetInputSuppressed(_handle, suppressed);
-        if (!suppressed)
+        var entered = suppressed && !_inputSuppressed;
+        _inputSuppressed = suppressed;
+        if (!entered)
         {
             return;
         }
 
+        _inputSuppressionEpoch = unchecked(_inputSuppressionEpoch + 1);
         _input.PointerCanceled();
+    }
+
+    /// <summary>Ends one dialog-owner input suppression scope.</summary>
+    private void ReleaseDialogInput()
+    {
+        _dialogInputDepth--;
+        SynchronizeInputSuppression();
     }
 
     /// <summary>Cancels logical input only when native activation actually leaves the host.</summary>
@@ -723,7 +769,11 @@ public sealed class PlatformWpfWindow : IPopupWindowHost, IWin32WindowHost, IWin
         var window = ResolveKeyboardRecipient(_window);
         if (window.NativeHost is PlatformWpfWindow recipient && recipient.CanPump)
         {
-            recipient._input.Dispatch(packet);
+            if (!recipient._inputSuppressed)
+            {
+                recipient._input.Dispatch(packet);
+            }
+
             return;
         }
 
@@ -736,6 +786,11 @@ public sealed class PlatformWpfWindow : IPopupWindowHost, IWin32WindowHost, IWin
         var status = 0;
         while (CanPump && (status = _backend.NextEvent(_handle, 1, EventPacketSize, out var input)) == 1)
         {
+            if (_inputSuppressed)
+            {
+                continue;
+            }
+
             switch (input.Category)
             {
                 case KeyboardCategory:
@@ -768,16 +823,8 @@ public sealed class PlatformWpfWindow : IPopupWindowHost, IWin32WindowHost, IWin
 
                 case WheelCategory:
                     {
-                        var packet = new NativeWheelEvent
-                        {
-                            Version = input.Version,
-                            X = (float)(input.X / _scale),
-                            Y = (float)(input.Y / _scale),
-                            Horizontal = input.Horizontal,
-                            Vertical = input.Vertical,
-                            Modifiers = input.Modifiers,
-                        };
-                        _input.DispatchWheel(packet);
+                        var wheel = CreateWheelPacket(input);
+                        _input.DispatchWheel(wheel);
                         break;
                     }
 
@@ -795,6 +842,20 @@ public sealed class PlatformWpfWindow : IPopupWindowHost, IWin32WindowHost, IWin
             ? "The native input queue overflowed; pending input was discarded."
             : "The native ordered input ABI rejected the poll request.");
     }
+
+    /// <summary>Converts an ordered native event to a scaled wheel packet.</summary>
+    /// <param name="input">The ordered native event.</param>
+    /// <returns>The wheel packet.</returns>
+    private NativeWheelEvent CreateWheelPacket(NativeWindowEvent input) =>
+        new()
+        {
+            Version = input.Version,
+            X = (float)(input.X / _scale),
+            Y = (float)(input.Y / _scale),
+            Horizontal = input.Horizontal,
+            Vertical = input.Vertical,
+            Modifiers = input.Modifiers,
+        };
 
     /// <summary>Preserves ordered pointer button transitions and routes focus.</summary>
     /// <param name="pointer">The captured pointer transition.</param>
@@ -815,8 +876,9 @@ public sealed class PlatformWpfWindow : IPopupWindowHost, IWin32WindowHost, IWin
     /// <summary>Clears tooltip and input hover while retaining a captured gesture.</summary>
     private void DispatchPointerExit()
     {
+        var epoch = _inputSuppressionEpoch;
         PopupPresentationRuntime.NotifyPointerExited(_window);
-        if (!CanPump)
+        if (!CanPump || _inputSuppressed || epoch != _inputSuppressionEpoch)
         {
             return;
         }
@@ -828,12 +890,13 @@ public sealed class PlatformWpfWindow : IPopupWindowHost, IWin32WindowHost, IWin
     /// <param name="position">The logical client point.</param>
     private void DispatchPointerMove(Point position)
     {
+        var epoch = _inputSuppressionEpoch;
         if (CanRouteTransientPointer)
         {
             PopupPresentationRuntime.NotifyPointerMoved(_window, position);
         }
 
-        if (!CanPump)
+        if (!CanPump || _inputSuppressed || epoch != _inputSuppressionEpoch)
         {
             return;
         }
@@ -845,12 +908,13 @@ public sealed class PlatformWpfWindow : IPopupWindowHost, IWin32WindowHost, IWin
     /// <param name="position">The logical client point.</param>
     private void DispatchPointerPress(Point position)
     {
+        var epoch = _inputSuppressionEpoch;
         if (CanRouteTransientPointer)
         {
             PopupPresentationRuntime.NotifyPointerPressed(_window, position);
         }
 
-        if (!CanPump)
+        if (!CanPump || _inputSuppressed || epoch != _inputSuppressionEpoch)
         {
             return;
         }
@@ -944,5 +1008,26 @@ public sealed class PlatformWpfWindow : IPopupWindowHost, IWin32WindowHost, IWin
         }
 
         throw new InvalidOperationException("The native window must be used on its creating thread.");
+    }
+
+    /// <summary>Releases a dialog-owner input scope exactly once.</summary>
+    /// <param name="release">The release callback.</param>
+    /// <param name="verifyAccess">The owner-thread check.</param>
+    private sealed class DialogInputLease(Action release, Action verifyAccess) : IDisposable
+    {
+        /// <summary>The pending release callback.</summary>
+        private Action? _release = release;
+
+        /// <inheritdoc />
+        public void Dispose()
+        {
+            if (Volatile.Read(ref _release) is null)
+            {
+                return;
+            }
+
+            verifyAccess();
+            Interlocked.Exchange(ref _release, null)?.Invoke();
+        }
     }
 }

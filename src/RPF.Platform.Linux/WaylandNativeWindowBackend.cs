@@ -74,7 +74,7 @@ internal sealed class WaylandNativeWindowBackend : INativeWindowBackend, IWaylan
             return;
         }
 
-        window.Input.SetSuppressed(suppressed);
+        window.SetInputSuppressed(suppressed);
     }
 
     /// <inheritdoc />

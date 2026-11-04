@@ -143,6 +143,65 @@ public class SeatCapabilityLifecycleTests
         await Assert.That(openAfterDispose).IsFalse();
     }
 
+    /// <summary>Input delivered by the compositor is discarded while the window queue is suppressed.</summary>
+    /// <returns>A task that completes when the assertions finish.</returns>
+    [Test]
+    public async Task SuppressedWindowDiscardsCompositorInputUntilResumed()
+    {
+        if (!OperatingSystem.IsLinux())
+        {
+            return;
+        }
+
+        using var compositor = new ScriptedCompositor(CurrentSeatVersion);
+        using var client = new WaylandClient(new WaylandConnection(compositor.Connect()));
+        using var window = WaylandWindow.Open(client, "input-owner"u8, WindowSize, WindowSize);
+        var keyboard = compositor.Snapshot().Keyboards[0];
+        window.SetInputSuppressed(true);
+        compositor.SendControlPress(keyboard, window.SurfaceId);
+        Synchronize(client);
+        var suppressedCount = window.Input.Count;
+        window.SetInputSuppressed(false);
+        compositor.SendControlPress(keyboard, window.SurfaceId);
+        Synchronize(client);
+        var resumedCount = window.Input.Count;
+        await Assert.That(suppressedCount).IsEqualTo(0);
+        await Assert.That(resumedCount).IsGreaterThan(0);
+    }
+
+    /// <summary>Suppressed key repeats, pointer buttons and partial scrolls cannot leak after resuming.</summary>
+    /// <returns>A task that completes when the assertions finish.</returns>
+    [Test]
+    public async Task ResumingSuppressedWindowClearsPartialNativeInput()
+    {
+        const int wheelDelta = 120;
+        if (!OperatingSystem.IsLinux())
+        {
+            return;
+        }
+
+        using var compositor = new ScriptedCompositor(CurrentSeatVersion);
+        using var client = new WaylandClient(new WaylandConnection(compositor.Connect()));
+        using var window = WaylandWindow.Open(client, "gesture-owner"u8, WindowSize, WindowSize);
+        var devices = compositor.Snapshot();
+        window.SetInputSuppressed(true);
+        compositor.SendWindowInput(devices.Pointers[0], devices.Keyboards[0], window.SurfaceId);
+        Synchronize(client);
+        var wasPressed = window.LeftButtonDown;
+        window.SetInputSuppressed(true);
+        var pressedAfterRepeatedSuppression = window.LeftButtonDown;
+        window.OnScroll(0, 1);
+        window.OnWheel(1, wheelDelta);
+        window.SetInputSuppressed(false);
+        var pressedAfter = window.LeftButtonDown;
+        window.Update();
+        var pending = window.Input.Count;
+        await Assert.That(wasPressed).IsTrue();
+        await Assert.That(pressedAfterRepeatedSuppression).IsTrue();
+        await Assert.That(pressedAfter).IsFalse();
+        await Assert.That(pending).IsEqualTo(0);
+    }
+
     /// <summary>Focus is known only while one current seat and keyboard identify a live surface.</summary>
     /// <returns>A task that completes when the assertions finish.</returns>
     [Test]

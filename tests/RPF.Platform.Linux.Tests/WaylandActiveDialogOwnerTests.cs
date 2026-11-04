@@ -26,7 +26,7 @@ public sealed partial class WaylandActiveDialogOwnerTests
     /// <summary>The maximum wait for activation or the chooser.</summary>
     private const int TimeoutMilliseconds = 10_000;
 
-    /// <summary>An ownerless chooser disables the compositor-active secondary window and restores it on cancellation.</summary>
+    /// <summary>An ownerless chooser suppresses input for the active secondary window without changing its enabled state.</summary>
     /// <returns>The assertion task.</returns>
     [Test]
     public async Task OwnerlessChooserUsesActiveSecondaryWindow()
@@ -43,9 +43,12 @@ public sealed partial class WaylandActiveDialogOwnerTests
         await Assert.That(result.MainVisible).IsTrue();
         await Assert.That(result.SecondaryVisible).IsTrue();
         await Assert.That(result.MainEnabledDuring).IsTrue();
-        await Assert.That(result.SecondaryEnabledDuring).IsFalse();
+        await Assert.That(result.SecondaryEnabledDuring).IsTrue();
+        await Assert.That(result.DuringSuppression.Main).IsFalse();
+        await Assert.That(result.DuringSuppression.Secondary).IsTrue();
         await Assert.That(result.MainEnabledAfter).IsTrue();
         await Assert.That(result.SecondaryEnabledAfter).IsTrue();
+        await Assert.That(result.EnabledChanges).IsEqualTo(0);
     }
 
     /// <summary>Keyboard focus selects the secondary owner when both top-levels report active.</summary>
@@ -65,9 +68,32 @@ public sealed partial class WaylandActiveDialogOwnerTests
         await Assert.That(result.MainVisible).IsTrue();
         await Assert.That(result.SecondaryVisible).IsTrue();
         await Assert.That(result.MainEnabledDuring).IsTrue();
-        await Assert.That(result.SecondaryEnabledDuring).IsFalse();
+        await Assert.That(result.SecondaryEnabledDuring).IsTrue();
+        await Assert.That(result.DuringSuppression.Main).IsFalse();
+        await Assert.That(result.DuringSuppression.Secondary).IsTrue();
         await Assert.That(result.MainEnabledAfter).IsTrue();
         await Assert.That(result.SecondaryEnabledAfter).IsTrue();
+        await Assert.That(result.EnabledChanges).IsEqualTo(0);
+    }
+
+    /// <summary>An application change to the owner during a chooser is not restored away.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task OwnerEnabledChangeDuringChooserPersists()
+    {
+        if (!OperatingSystem.IsLinux() || Environment.GetEnvironmentVariable("RPF_WAYLAND_ACTIVE_DIALOG_OWNER_TESTS") != "1")
+        {
+            Skip.Test("Run on an isolated Wayland display with RPF_WAYLAND_ACTIVE_DIALOG_OWNER_TESTS=1.");
+            return;
+        }
+
+        VerifyIsolation();
+        var result = await Task.Run(static () => RunDialog(false, true));
+        await Assert.That(result.Result).IsFalse();
+        await Assert.That(result.SecondaryEnabledDuring).IsTrue();
+        await Assert.That(result.DuringSuppression.Secondary).IsTrue();
+        await Assert.That(result.SecondaryEnabledAfter).IsFalse();
+        await Assert.That(result.EnabledChanges).IsEqualTo(1);
     }
 
     /// <summary>Requires isolated GTK and RPF storage without changing the process environment.</summary>
@@ -130,9 +156,11 @@ public sealed partial class WaylandActiveDialogOwnerTests
 
     /// <summary>Creates the application and drives both native event loops on a dedicated thread.</summary>
     /// <param name="ambiguous">Whether to require both top-levels to report activation.</param>
+    /// <param name="changeOwner">Whether application code disables the selected owner during presentation.</param>
     /// <returns>The chooser and window state observed during and after cancellation.</returns>
-    private static (bool? Result, bool MainVisible, bool SecondaryVisible, bool MainEnabledDuring, bool SecondaryEnabledDuring, bool MainEnabledAfter, bool SecondaryEnabledAfter)
-        RunDialog(bool ambiguous)
+    private static (bool? Result, bool MainVisible, bool SecondaryVisible, bool MainEnabledDuring, bool SecondaryEnabledDuring,
+        bool MainEnabledAfter, bool SecondaryEnabledAfter, (bool Main, bool Secondary) DuringSuppression, int EnabledChanges)
+        RunDialog(bool ambiguous, bool changeOwner = false)
     {
         var previousFactory = PresentationRuntime.HostFactory;
         using var backend = new WaylandNativeWindowBackend();
@@ -161,7 +189,7 @@ public sealed partial class WaylandActiveDialogOwnerTests
                 WaitForSecondaryActivation(session, main, secondary, mainHost, activeHost);
             }
 
-            return ShowDialog(main, secondary);
+            return ShowDialog(main, secondary, changeOwner);
         }
         finally
         {
@@ -228,15 +256,21 @@ public sealed partial class WaylandActiveDialogOwnerTests
     /// <summary>Observes and cancels the chooser after it appears.</summary>
     /// <param name="main">The main window.</param>
     /// <param name="secondary">The active secondary window.</param>
+    /// <param name="changeOwner">Whether to disable the owner from application code.</param>
     /// <returns>The chooser and window state observed during and after cancellation.</returns>
-    private static (bool? Result, bool MainVisible, bool SecondaryVisible, bool MainEnabledDuring, bool SecondaryEnabledDuring, bool MainEnabledAfter, bool SecondaryEnabledAfter) ShowDialog(
+    private static (bool? Result, bool MainVisible, bool SecondaryVisible, bool MainEnabledDuring, bool SecondaryEnabledDuring,
+        bool MainEnabledAfter, bool SecondaryEnabledAfter, (bool Main, bool Secondary) DuringSuppression, int EnabledChanges) ShowDialog(
         Window main,
-        Window secondary)
+        Window secondary,
+        bool changeOwner)
     {
         var mainVisible = false;
         var secondaryVisible = false;
         var mainEnabled = false;
         var secondaryEnabled = true;
+        var suppression = (Main: false, Secondary: false);
+        var enabledChanges = 0;
+        secondary.IsEnabledChanged += (_, _) => enabledChanges++;
         var found = false;
         var start = Stopwatch.GetTimestamp();
         var timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(TickMilliseconds) };
@@ -250,6 +284,12 @@ public sealed partial class WaylandActiveDialogOwnerTests
                 secondaryVisible = secondary.IsVisible;
                 mainEnabled = main.IsEnabled;
                 secondaryEnabled = secondary.IsEnabled;
+                if (changeOwner)
+                {
+                    secondary.IsEnabled = false;
+                }
+
+                suppression = (((PlatformWpfWindow)main.NativeHost!).IsDialogInputSuppressed, ((PlatformWpfWindow)secondary.NativeHost!).IsDialogInputSuppressed);
                 NativeMethods.Respond(chooser, Cancel);
             }
             else if (Stopwatch.GetElapsedTime(start).TotalMilliseconds >= TimeoutMilliseconds)
@@ -267,7 +307,7 @@ public sealed partial class WaylandActiveDialogOwnerTests
                 throw new InvalidOperationException("The GTK chooser returned without being observed.");
             }
 
-            return (result, mainVisible, secondaryVisible, mainEnabled, secondaryEnabled, main.IsEnabled, secondary.IsEnabled);
+            return (result, mainVisible, secondaryVisible, mainEnabled, secondaryEnabled, main.IsEnabled, secondary.IsEnabled, suppression, enabledChanges);
         }
         finally
         {

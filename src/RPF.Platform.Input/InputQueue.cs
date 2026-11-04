@@ -29,6 +29,9 @@ internal sealed class InputQueue
     /// <summary>Gets the number of pending packets.</summary>
     internal int Count { get; private set; }
 
+    /// <summary>Gets whether newly received native input is discarded.</summary>
+    internal bool IsSuppressed => _suppressed;
+
     /// <summary>Changes whether input is admitted and discards pending packets when suppression begins.</summary>
     /// <param name="suppressed">Whether input should be discarded.</param>
     internal void SetSuppressed(bool suppressed)

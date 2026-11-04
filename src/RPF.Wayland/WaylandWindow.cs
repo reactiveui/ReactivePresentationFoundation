@@ -232,6 +232,23 @@ internal sealed unsafe class WaylandWindow : IDisposable
         return new DialogModalLease(ReleaseDialogModal);
     }
 
+    /// <summary>Changes input admission and retires partial native gestures at the boundary.</summary>
+    /// <param name="suppressed">Whether native input is suppressed.</param>
+    internal void SetInputSuppressed(bool suppressed)
+    {
+        if (Input.IsSuppressed == suppressed)
+        {
+            return;
+        }
+
+        Input.SetSuppressed(suppressed);
+        LeftButtonDown = false;
+        _repeatCode = 0;
+        Array.Clear(_pendingWheel);
+        Array.Clear(_pendingScroll);
+        Array.Clear(_scrollRemainder);
+    }
+
     /// <summary>Starts exporting this live top-level surface without waiting for the compositor.</summary>
     /// <param name="handleReceived">Receives the raw handle on the connection's pump thread.</param>
     /// <returns>A lease which must remain alive while the handle is used, or null when exporting is unavailable.</returns>

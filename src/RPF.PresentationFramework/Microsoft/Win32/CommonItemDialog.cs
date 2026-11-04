@@ -71,6 +71,12 @@ public abstract class CommonItemDialog : CommonDialog
         }
 
         using var nativeModal = (owner.NativeHost as RPF.Presentation.IDialogModalHost)?.EnterDialogModal();
+        using var inputModal = nativeModal is null ? null : (owner.NativeHost as RPF.Presentation.IDialogInputModalHost)?.EnterDialogInputModal();
+        if (inputModal is not null)
+        {
+            return RunNativeDialog(hwndOwner);
+        }
+
         _ownerScopes ??= [];
         _ = _ownerScopes.TryGetValue(owner, out var count);
         _ownerScopes[owner] = count + 1;
