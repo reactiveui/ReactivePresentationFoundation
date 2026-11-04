@@ -1,0 +1,34 @@
+# ICC matrix/TRC validation
+
+The two unchanged ICC files in `Genuine` are from Clinton Ingram's
+[Compact ICC Profiles](https://github.com/saucecontrol/Compact-ICC-Profiles),
+released under CC0-1.0. Their SHA-256 hashes are:
+
+- `sRGB-v2-nano.icc`: `72c1355ac9fa7c7e626e1faa30bd4ef89e57a3d039df249f9ca3f0aed98b3c58`
+- `AdobeCompat-v2.icc`: `60fb2adecacf82132db0b1c09b303316f3bbd9e2823e7ba096d01627d12d57c9`
+
+The TUnit reference project targets Windows Desktop runtime 10.0.13 with roll
+forward disabled. Its two cases loaded these files using actual WPF and checked
+native channel preservation and RGB byte results. It passed both cases locally
+on Windows x64. The files are also encoded in the portable tests so the test
+project needs no fixture-copy configuration.
+
+Independent color reference values were generated on Linux x64 using LittleCMS
+2.16 (`lcms2-2.16-8.fc45.x86_64`), with the supplied source ICC profile,
+`cmsCreate_sRGBProfile()` destination, `TYPE_RGB_FLT` input/output, relative
+colorimetric intent, and default flags. Input `(0.5, 0.25, 0.75)` produced:
+
+- sRGB nano: `(0.50032258, 0.250120997, 0.750058949)`
+- Adobe compatible: `(0.570874274, 0.241195455, 0.768584192)`
+
+For nano, equal-channel inputs `0`, `1/19`, `10/19`, and `1` yielded red
+outputs `0`, `0.0508533604`, `0.525764346`, and `1.00000286`. LittleCMS
+floating-point output can exceed the nominal range slightly; the RPF foundation
+clips its result. Portable tests compare with a documented tolerance, not an
+assertion of bit-for-bit equivalence with Windows ICM.
+
+The v2 specification reserves header bytes 84–99. WPF 10.0.13 accepts these
+profiles with a v4-style profile ID in those bytes and with overlapping ignored
+description data. The parser permits those compatibility extensions while
+validating bounds and the matrix and curve data it consumes. This test does not
+establish full ICC, ContextColor, Color, Native AOT or WPF parity.
