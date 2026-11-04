@@ -124,6 +124,11 @@ public struct Color : IFormattable, IEquatable<Color>
         }
     }
 
+    /// <summary>Gets the color profile associated with this color.</summary>
+    /// <remarks>Colors currently constructible by RPF have no profile. Profile-backed colors are not implemented.</remarks>
+    [SuppressMessage("Style", "SST1460", Justification = "Preserve pinned WPF v10.0.13 Color accessor metadata without an added IsReadOnlyAttribute.")]
+    public ColorContext ColorContext => null;
+
     /// <summary>Gets or sets the sRGB red byte.</summary>
     [SuppressMessage("Style", "SST1460", Justification = "Preserve pinned WPF v10.0.13 Color accessor metadata without an added IsReadOnlyAttribute.")]
     public byte R
@@ -396,6 +401,13 @@ public struct Color : IFormattable, IEquatable<Color>
         _g = ScRgbToSRgb(_linearGreen);
         _b = ScRgbToSRgb(_linearBlue);
     }
+
+    /// <summary>Gets a copy of the native channels of a profile-backed color.</summary>
+    /// <returns>The native channel values.</returns>
+    /// <exception cref="InvalidOperationException">The color has no profile.</exception>
+    /// <remarks>Profile-backed colors are not implemented; colors currently constructible by RPF have no profile.</remarks>
+    [SuppressMessage("Style", "SST1460", Justification = "Preserve pinned WPF v10.0.13 Color method metadata without an added IsReadOnlyAttribute.")]
+    public float[] GetNativeColorValues() => throw new InvalidOperationException("Color context is null.");
 
     /// <summary>Tests this color against another color using exact linear channels.</summary>
     /// <param name="color">The other color.</param>
