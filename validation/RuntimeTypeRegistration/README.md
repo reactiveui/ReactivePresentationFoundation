@@ -4,6 +4,9 @@ This TUnit executable links the production WindowsBase registration sources and 
 It isolates registration generation with minimal dependency-owner identity contracts; it does not claim full WPF API parity.
 It verifies lazy generated owner initialization, static attached owners, CLR concurrency and cached failures, custom
 TypeDescriptor converters, public Parse preservation, and explicit registration after a clear missing-registration error.
+Provider lifecycle tests also cover a type provider installed before registration and later removed, plus a temporary
+instance-specific provider. The registered-only converter path re-registers the type when the exposed provider reports
+it unregistered; a provider can receive repeated registration calls while it continues to report the type unregistered.
 
 ```powershell
 dotnet run --project validation/RuntimeTypeRegistration -c Release
@@ -24,3 +27,7 @@ Linux verification used the Fedora WSL toolchain at `/opt/rpf/dotnet`, with isol
 `/home/rpf/validation/runtime-registration-native`. `MinVerSkip=true`, `EnableSourceControlManagerQueries=false`, and
 `EnableSourceLink=false` avoided scanning the Windows-mounted repository for build metadata; all analyzers remained enabled.
 macOS was not available for this validation.
+
+For the provider-restoration change, the registered-only suite passed 10 tests on Windows and 10 in a strict
+linux-x64 Native AOT executable on Fedora. The ordinary Windows JIT suite passed two tests. A Windows Native AOT
+publish could not find a platform linker; the macOS target cross-compiled, but native macOS execution was not tested.

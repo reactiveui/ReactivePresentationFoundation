@@ -111,11 +111,12 @@ public static class RuntimeTypeRegistry
             return TypeDescriptor.GetConverter(type);
         }
 
-        if (!ConversionTypes.ContainsKey(type))
+        if (!ConversionTypes.TryGetValue(type, out var registration))
         {
             throw MissingConverter(type);
         }
 
+        registration.EnsureProviderRegistered();
         return TypeDescriptor.GetConverterFromRegisteredType(type);
     }
 
@@ -131,11 +132,12 @@ public static class RuntimeTypeRegistry
         }
 
         var type = instance.GetType();
-        if (!ConversionTypes.ContainsKey(type))
+        if (!ConversionTypes.TryGetValue(type, out var registration))
         {
             throw MissingConverter(type);
         }
 
+        registration.EnsureProviderRegistered();
         return TypeDescriptor.GetConverterFromRegisteredType(instance);
     }
 
@@ -162,9 +164,10 @@ public static class RuntimeTypeRegistry
 
     /// <summary>Retains the registered conversion type's public parsing methods.</summary>
     /// <param name="type">The type with preserved public methods.</param>
-    internal static void RegisterParsingType([DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicMethods)] Type type)
+    /// <param name="registerProvider">Registers the type with the current TypeDescriptor provider.</param>
+    internal static void RegisterParsingType([DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicMethods)] Type type, Action registerProvider)
     {
-        _ = ConversionTypes.TryAdd(type, new(type));
+        _ = ConversionTypes.TryAdd(type, new(type, registerProvider));
     }
 
     /// <summary>Creates an actionable error for a missing conversion registration.</summary>
@@ -175,10 +178,22 @@ public static class RuntimeTypeRegistry
 
     /// <summary>Stores annotated type metadata without losing the public-method preservation contract.</summary>
     /// <param name="type">The preserved conversion type.</param>
-    private sealed class ConversionType([DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicMethods)] Type type)
+    /// <param name="registerProvider">Registers with the current type provider.</param>
+    private sealed class ConversionType([DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicMethods)] Type type, Action registerProvider)
     {
         /// <summary>Gets the exact conversion type with public methods preserved.</summary>
         [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicMethods)]
         internal Type Type { get; } = type;
+
+        /// <summary>Restores registration after a provider change exposes an unregistered provider.</summary>
+        internal void EnsureProviderRegistered()
+        {
+            if (TypeDescriptor.GetProvider(Type).IsRegisteredType(Type))
+            {
+                return;
+            }
+
+            registerProvider();
+        }
     }
 }

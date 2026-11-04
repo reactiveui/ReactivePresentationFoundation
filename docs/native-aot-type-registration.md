@@ -22,6 +22,10 @@ Converter registration delegates to .NET's `TypeDescriptor.RegisterType<T>()` an
 Native AOT converter retrieval uses `GetConverterFromRegisteredType`, rather than an independent converter cache.
 Custom TypeDescriptionProvider implementations used under Native AOT must support .NET's registered-type descriptor
 APIs. Ordinary applications retain the original TypeDescriptor discovery path, including dynamically added providers.
+Before registered converter lookup, RPF checks the current type provider and repeats the typed registration if that
+provider reports the type unregistered. This restores an underlying reflection provider exposed after an earlier custom
+provider is removed. Providers that continue to report a type unregistered can receive repeated registration calls;
+provider changes concurrent with lookup are not atomic.
 `RuntimeTypeRegistry.GetConverterForInstance` is an additive instance-based lookup for framework code and applications
 that need instance-specific TypeDescriptor providers; it uses the corresponding registered-instance API when reflection
 fallback is disabled. Its instance type must be registered in that mode.
