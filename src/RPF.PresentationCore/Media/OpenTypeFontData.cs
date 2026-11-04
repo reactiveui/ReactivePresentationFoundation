@@ -42,4 +42,10 @@ internal sealed class OpenTypeFontData
     /// <summary>Inspects existing default-instance vertical metrics without synthesizing missing data.</summary>
     /// <returns>The immutable raw vertical metrics, or null when both vertical tables are absent.</returns>
     internal OpenTypeVerticalMetrics? ReadVerticalMetrics() => OpenTypeVerticalMetrics.Parse(_bytes);
+
+    /// <summary>Decodes a bounded reachable graph of raw TrueType glyph data without producing rendering geometry.</summary>
+    /// <param name="glyphId">The requested root glyph ID.</param>
+    /// <param name="limits">The complete caller-specified work and allocation limits.</param>
+    /// <returns>The immutable reachable glyph graph.</returns>
+    internal OpenTypeGlyphGraph ReadGlyphGraph(int glyphId, OpenTypeGlyphGraph.ReadLimits limits) => OpenTypeGlyphGraph.Read(_bytes, glyphId, limits);
 }

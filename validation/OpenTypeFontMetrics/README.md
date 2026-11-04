@@ -145,6 +145,61 @@ or implement public `GlyphTypeface` APIs. Layouts follow OpenType
 [vhea](https://learn.microsoft.com/en-us/typography/opentype/spec/vhea) and
 [vmtx](https://learn.microsoft.com/en-us/typography/opentype/spec/vmtx).
 
+## Raw TrueType glyph graphs
+
+`OpenTypeFontData.ReadGlyphGraph(glyphId, limits)` decodes one requested glyph
+and its reachable component graph. It accepts standalone TrueType SFNT with
+`head`, a complete version-1.0 `maxp`, `loca` and `glyf`. Both short (stored
+offsets multiplied by two) and long `loca` forms are validated, including the
+extra final entry, monotonicity and bounds against the complete glyph table.
+Collections, compressed fonts, CFF/CFF2 outline containers, alternate location
+formats and nonzero `glyphDataFormat` fail explicitly.
+
+An empty `loca` interval has no header or bounds. It differs from a present
+zero-contour header, which can retain instructions. Simple glyphs expose their
+strictly increasing contour endpoints, expanded logical flags and exact signed
+delta coordinates. Flag-repeat counts mean additional entries; the storage-only
+repeat bit is cleared in the expanded flags. On/off-curve points are retained
+without adding implied midpoint points or closing curves.
+
+Composite nodes retain source-order component records, signed byte/word XY
+arguments or unsigned point-number arguments, raw signed F2DOT14 coefficients,
+and all nonreserved placement/metric/overlap flags. The first component requires
+XY arguments, child glyph IDs are checked, and transform-layout flags must be
+mutually exclusive. Any negative contour count selects the composite layout;
+minus one is recommended by OpenType rather than required. An instruction flag
+on any component causes instructions to be read after the final component.
+Instructions are copied and bounded, never executed.
+
+Traversal is iterative and memoized, with active-path cycle detection. Every
+call requires limits for unique glyph nodes, decoded simple points, component
+records, copied instruction bytes and component-edge path depth. Cache hits also
+check completed subtree height, so a subtree first reached by a shorter path
+cannot bypass a later deeper-path limit. Limits are charged before allocating
+their corresponding data. The complete location/state indexes are independently
+bounded by the font's 16-bit glyph count. `maxp` declared maxima are not trusted
+as allocation or traversal limits.
+
+All returned collections are read-only snapshots independent of the input.
+Only reachable glyph payloads are decoded; unrelated glyph bodies are outside
+that call's validation. Header bounds are retained, not recomputed from points.
+This is a raw binary/graph decoder rather than a full semantic font validator.
+Point-attachment target indices and phantom points are not resolved. Transform
+application, offset-policy interpretation (including conflicting scaled/unscaled
+flags), metric inheritance, hinting, variation deltas, contour/path generation,
+subsetting and public `GlyphTypeface` outline parity remain separate work.
+Budgets count unique decoded graph data, not a hypothetical flattened expansion;
+any future flattening consumer needs its own expanded-instance/point limits.
+
+Fixtures exercise both location widths; signed byte/word/zero deltas; repeated
+flags; empty/zero-contour distinctions; unsigned attachment arguments; all raw
+matrix layouts; earlier-component instruction flags; shared DAGs; cycles;
+cached-depth checks; every resource bound; malformed records/indexes and all
+nonempty truncations of simple/composite samples. Layouts follow OpenType
+[glyf](https://learn.microsoft.com/en-us/typography/opentype/spec/glyf),
+[loca](https://learn.microsoft.com/en-us/typography/opentype/spec/loca) and
+[maxp](https://learn.microsoft.com/en-us/typography/opentype/spec/maxp).
+
 The focused TUnit executable source-links the production reader, so the
 synthetic fixtures test the actual implementation without exposing internals.
 Fixtures contain only the five tables read by this foundation; they are not
