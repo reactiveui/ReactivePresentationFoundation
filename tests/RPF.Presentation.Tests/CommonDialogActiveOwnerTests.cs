@@ -106,10 +106,10 @@ public sealed class CommonDialogActiveOwnerTests
         await Assert.That(ambiguous).IsTrue();
     }
 
-    /// <summary>The focus-selected owner is disabled for the duration of the dialog.</summary>
+    /// <summary>The focus-selected owner's managed state is unchanged during presentation.</summary>
     /// <returns>The assertion task.</returns>
     [Test]
-    public async Task ShowDialogDisablesFocusSelectedOwner()
+    public async Task ShowDialogPreservesFocusSelectedOwnerState()
     {
         if (OperatingSystem.IsWindows())
         {
@@ -136,7 +136,7 @@ public sealed class CommonDialogActiveOwnerTests
         });
 
         await Assert.That(mainDuring).IsTrue();
-        await Assert.That(secondaryDuring).IsFalse();
+        await Assert.That(secondaryDuring).IsTrue();
         await Assert.That(secondaryAfter).IsTrue();
     }
 
@@ -186,14 +186,14 @@ public sealed class CommonDialogActiveOwnerTests
         await Assert.That(hiddenMainIgnored).IsTrue();
     }
 
-    /// <summary>The selected managed window is disabled while presenting and restored on success or failure.</summary>
+    /// <summary>The selected managed window remains enabled on success or failure.</summary>
     /// <param name="fail">Whether the dialog throws during presentation.</param>
     /// <param name="passNull">Whether the null-owner overload is used.</param>
     /// <returns>The assertion task.</returns>
     [Test]
     [Arguments(false, false)]
     [Arguments(true, true)]
-    public async Task ShowDialogDisablesAndRestoresActiveOwner(bool fail, bool passNull)
+    public async Task ShowDialogPreservesActiveOwnerState(bool fail, bool passNull)
     {
         if (OperatingSystem.IsWindows())
         {
@@ -227,7 +227,7 @@ public sealed class CommonDialogActiveOwnerTests
         });
 
         await Assert.That(mainDuring).IsTrue();
-        await Assert.That(secondaryDuring).IsFalse();
+        await Assert.That(secondaryDuring).IsTrue();
         await Assert.That(secondaryAfter).IsTrue();
         await Assert.That(message).IsEqualTo(fail ? DialogFailure : null);
         await Assert.That(ownerCleared).IsTrue();

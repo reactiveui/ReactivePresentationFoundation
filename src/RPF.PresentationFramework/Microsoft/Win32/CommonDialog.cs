@@ -12,10 +12,6 @@ namespace Microsoft.Win32;
 /// <summary>Provides the canonical base contract for modal system dialogs.</summary>
 public abstract class CommonDialog
 {
-    /// <summary>Tracks nested modal use of managed owners on their dispatcher thread.</summary>
-    [ThreadStatic]
-    private static Dictionary<Window, int> _ownerScopes;
-
     /// <summary>The thread that constructed this dialog.</summary>
     private readonly Thread _thread = Thread.CurrentThread;
 
@@ -221,30 +217,6 @@ public abstract class CommonDialog
         return null;
     }
 
-    /// <summary>Records a modal owner before disabling it can invoke application callbacks.</summary>
-    /// <param name="owner">The managed owner.</param>
-    private static void EnterOwnerScope(Window owner)
-    {
-        _ownerScopes ??= [];
-        _ = _ownerScopes.TryGetValue(owner, out var count);
-        _ownerScopes[owner] = count + 1;
-    }
-
-    /// <summary>Refreshes an owner's binding only when its last modal scope has ended.</summary>
-    /// <param name="owner">The managed owner.</param>
-    private static void ExitOwnerScope(Window owner)
-    {
-        var remaining = _ownerScopes[owner] - 1;
-        if (remaining != 0)
-        {
-            _ownerScopes[owner] = remaining;
-            return;
-        }
-
-        _ = _ownerScopes.Remove(owner);
-        System.Windows.Data.BindingOperations.GetBindingExpressionBase(owner, UIElement.IsEnabledProperty)?.UpdateTarget();
-    }
-
     /// <summary>Uses the active HWND or a temporary hidden window for an ownerless Windows dialog.</summary>
     /// <returns>The platform result.</returns>
     private bool ShowWithWindowsDefaultOwner()
@@ -273,29 +245,17 @@ public abstract class CommonDialog
         }
     }
 
-    /// <summary>Coordinates owner input and restores it even when user callbacks throw.</summary>
+    /// <summary>Preserves the current managed owner and modal state during presentation.</summary>
     /// <param name="owner">The optional managed owner.</param>
     /// <param name="capturedHandle">A handle captured for an explicit owner, or null.</param>
     /// <returns>The platform result.</returns>
     private bool ShowCore(Window owner, IntPtr? capturedHandle = null)
     {
         using var lifetime = RPF.Threading.DispatcherLifetime.PreventShutdown(Dispatcher.CurrentDispatcher);
-        var manageOwnerInput = owner is not null && !OperatingSystem.IsWindows();
-        var enabled = manageOwnerInput && owner!.IsEnabled;
         var previousOwner = DialogOwner;
-        if (manageOwnerInput)
-        {
-            EnterOwnerScope(owner!);
-        }
-
         DialogOwner = owner;
         try
         {
-            if (manageOwnerInput)
-            {
-                owner!.SetCurrentValue(UIElement.IsEnabledProperty, false);
-            }
-
             var hwndOwner = capturedHandle ?? (owner?.NativeHost is RPF.Presentation.IWin32WindowHost { IsOpen: true } host
                 ? host.WindowHandle
                 : IntPtr.Zero);
@@ -313,17 +273,6 @@ public abstract class CommonDialog
         finally
         {
             DialogOwner = previousOwner;
-            if (manageOwnerInput)
-            {
-                try
-                {
-                    owner!.SetCurrentValue(UIElement.IsEnabledProperty, enabled);
-                }
-                finally
-                {
-                    ExitOwnerScope(owner!);
-                }
-            }
         }
     }
 }

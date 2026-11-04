@@ -7,6 +7,10 @@ namespace Microsoft.Win32;
 /// <summary>Provides common options for file-system item dialogs.</summary>
 public abstract class CommonItemDialog : CommonDialog
 {
+    /// <summary>Tracks nested Unix item dialogs using each managed owner.</summary>
+    [ThreadStatic]
+    private static Dictionary<Window, int> _ownerScopes;
+
     /// <summary>Initializes a new instance of the <see cref="CommonItemDialog"/> class.</summary>
     private protected CommonItemDialog() => Initialize();
 
@@ -58,7 +62,44 @@ public abstract class CommonItemDialog : CommonDialog
     }
 
     /// <inheritdoc/>
-    protected override bool RunDialog(IntPtr hwndOwner) => RunNativeDialog(hwndOwner);
+    protected override bool RunDialog(IntPtr hwndOwner)
+    {
+        var owner = DialogOwner;
+        if (OperatingSystem.IsWindows() || owner is null)
+        {
+            return RunNativeDialog(hwndOwner);
+        }
+
+        _ownerScopes ??= [];
+        _ = _ownerScopes.TryGetValue(owner, out var count);
+        _ownerScopes[owner] = count + 1;
+        var enabled = owner.IsEnabled;
+        try
+        {
+            owner.SetCurrentValue(UIElement.IsEnabledProperty, false);
+            return RunNativeDialog(hwndOwner);
+        }
+        finally
+        {
+            try
+            {
+                owner.SetCurrentValue(UIElement.IsEnabledProperty, enabled);
+            }
+            finally
+            {
+                var remaining = _ownerScopes[owner] - 1;
+                if (remaining != 0)
+                {
+                    _ownerScopes[owner] = remaining;
+                }
+                else
+                {
+                    _ = _ownerScopes.Remove(owner);
+                    System.Windows.Data.BindingOperations.GetBindingExpressionBase(owner, UIElement.IsEnabledProperty)?.UpdateTarget();
+                }
+            }
+        }
+    }
 
     /// <summary>Runs the concrete item dialog.</summary>
     /// <param name="hwndOwner">The current Windows owner HWND, or zero.</param>

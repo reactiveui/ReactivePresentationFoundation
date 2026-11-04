@@ -24,20 +24,14 @@ public sealed class CommonDialogOwnerHandleTests
     /// <summary>The replacement handle observed only after modal entry.</summary>
     private const int UpdatedHandle = 29;
 
-    /// <summary>Windows presentation leaves the managed owner state untouched, as WPF does.</summary>
+    /// <summary>CommonDialog leaves the managed owner state untouched, as WPF does.</summary>
     /// <param name="initial">The initial enabled state.</param>
     /// <returns>The assertion task.</returns>
     [Test]
     [Arguments(true)]
     [Arguments(false)]
-    public async Task WindowsPresentationDoesNotChangeManagedOwnerEnabled(bool initial)
+    public async Task PresentationDoesNotChangeManagedOwnerEnabled(bool initial)
     {
-        if (!OperatingSystem.IsWindows())
-        {
-            Skip.Test("This test checks the Windows WPF owner contract.");
-            return;
-        }
-
         var (during, after, events) = await RunWithOwner(new Win32Host { Handle = new(InitialHandle) }, (owner, host) =>
         {
             owner.IsEnabled = initial;
@@ -56,20 +50,14 @@ public sealed class CommonDialogOwnerHandleTests
         await Assert.That(events).IsEqualTo(0);
     }
 
-    /// <summary>A Windows dialog does not undo an owner state change made by application code.</summary>
+    /// <summary>A dialog does not undo an owner state change made by application code.</summary>
     /// <param name="fail">Whether the dialog throws after changing the owner.</param>
     /// <returns>The assertion task.</returns>
     [Test]
     [Arguments(false)]
     [Arguments(true)]
-    public async Task WindowsPresentationPreservesOwnerChanges(bool fail)
+    public async Task PresentationPreservesOwnerChanges(bool fail)
     {
-        if (!OperatingSystem.IsWindows())
-        {
-            Skip.Test("This test checks the Windows WPF owner contract.");
-            return;
-        }
-
         var (enabledAfter, threw) = await RunWithOwner(new Win32Host { Handle = new(InitialHandle) }, (owner, host) =>
         {
             var threw = false;
@@ -143,7 +131,7 @@ public sealed class CommonDialogOwnerHandleTests
                 depth++;
                 if (depth == nestedDepth)
                 {
-                    innerOwned = ReferenceEquals(property.GetValue(dialog), owner) && owner.IsEnabled == OperatingSystem.IsWindows();
+                    innerOwned = ReferenceEquals(property.GetValue(dialog), owner) && owner.IsEnabled;
                     throw new InvalidOperationException("inner failure");
                 }
 
@@ -165,12 +153,12 @@ public sealed class CommonDialogOwnerHandleTests
 
         await Assert.That(innerOwned).IsTrue();
         await Assert.That(outerRestored).IsTrue();
-        await Assert.That(disabledAfterInner).IsEqualTo(!OperatingSystem.IsWindows());
+        await Assert.That(disabledAfterInner).IsFalse();
         await Assert.That(ownerAfter).IsNull();
         await Assert.That(enabledAfter).IsTrue();
     }
 
-    /// <summary>A bound owner stays disabled until the last nested dialog returns.</summary>
+    /// <summary>A bound owner remains enabled throughout nested custom dialogs.</summary>
     /// <param name="sameDialog">Whether the inner and outer presentations share a dialog.</param>
     /// <returns>The assertion task.</returns>
     [Test]
@@ -202,16 +190,15 @@ public sealed class CommonDialogOwnerHandleTests
             return (disabledAfterInner, owner.IsEnabled);
         });
 
-        await Assert.That(disabledAfterInner).IsEqualTo(!OperatingSystem.IsWindows());
+        await Assert.That(disabledAfterInner).IsFalse();
         await Assert.That(enabledAfter).IsTrue();
     }
 
-    /// <summary>Owner restoration callbacks may open another dialog without corrupting modal scopes.</summary>
+    /// <summary>Presenting a custom dialog does not invoke owner restoration callbacks.</summary>
     /// <returns>The assertion task.</returns>
     [Test]
-    public async Task OwnerRestorationCanReenterDialog()
+    public async Task OwnerPresentationDoesNotRaiseEnabledChanged()
     {
-        const int expectedRuns = 2;
         var (runs, restored, after) = await RunWithOwner(new Win32Host { Handle = new(InitialHandle) }, (owner, host) =>
         {
             var runs = 0;
@@ -237,8 +224,8 @@ public sealed class CommonDialogOwnerHandleTests
             return (runs, restored, owner.IsEnabled);
         });
 
-        await Assert.That(runs).IsEqualTo(OperatingSystem.IsWindows() ? 1 : expectedRuns);
-        await Assert.That(restored).IsEqualTo(!OperatingSystem.IsWindows());
+        await Assert.That(runs).IsEqualTo(1);
+        await Assert.That(restored).IsFalse();
         await Assert.That(after).IsTrue();
     }
 
@@ -266,7 +253,7 @@ public sealed class CommonDialogOwnerHandleTests
 
         await Assert.That(handle).IsEqualTo((IntPtr)InitialHandle);
         await Assert.That(reads).IsEqualTo(1);
-        await Assert.That(enabledDuringRun).IsEqualTo(OperatingSystem.IsWindows());
+        await Assert.That(enabledDuringRun).IsTrue();
         await Assert.That(enabledAfterRun).IsTrue();
     }
 
@@ -298,11 +285,11 @@ public sealed class CommonDialogOwnerHandleTests
         await Assert.That(open).IsTrue();
         await Assert.That(handle).IsEqualTo((IntPtr)InitialHandle);
         await Assert.That(reads).IsEqualTo(1);
-        await Assert.That(enabledDuringRun).IsEqualTo(OperatingSystem.IsWindows());
+        await Assert.That(enabledDuringRun).IsTrue();
         await Assert.That(enabledAfterRun).IsTrue();
     }
 
-    /// <summary>Captures the explicit owner before disabling it invokes application callbacks.</summary>
+    /// <summary>Captures the explicit owner without changing its enabled state.</summary>
     /// <param name="hidden">Whether the live owner is hidden.</param>
     /// <returns>The assertion task.</returns>
     [Test]

@@ -25,10 +25,10 @@ public sealed class DialogOwnerFocusIntegrationTests
         }
 
         var observations = await RunScenario(explicitOnly: false);
-        await Assert.That(observations[0]).IsEqualTo(new(false, true, true, true));
-        await Assert.That(observations[1]).IsEqualTo(new(true, false, true, true));
-        await Assert.That(observations[2]).IsEqualTo(new(true, true, true, true));
-        await Assert.That(observations[3]).IsEqualTo(new(false, true, true, true));
+        await Assert.That(observations[0]).IsEqualTo(new(true, false, true, true, true, true));
+        await Assert.That(observations[1]).IsEqualTo(new(false, true, true, true, true, true));
+        await Assert.That(observations[2]).IsEqualTo(new(false, false, true, true, true, true));
+        await Assert.That(observations[3]).IsEqualTo(new(true, false, true, true, true, true));
     }
 
     /// <summary>An explicit owner takes precedence over the focused host on every platform.</summary>
@@ -36,8 +36,14 @@ public sealed class DialogOwnerFocusIntegrationTests
     [Test]
     public async Task ExplicitOwnerOverridesNativeFocus()
     {
+        if (OperatingSystem.IsWindows())
+        {
+            Skip.Test("The simulated backend does not provide a Windows HWND.");
+            return;
+        }
+
         var observations = await RunScenario(explicitOnly: true);
-        await Assert.That(observations[0]).IsEqualTo(new(false, true, true, true));
+        await Assert.That(observations[0]).IsEqualTo(new(true, false, true, true, true, true));
     }
 
     /// <summary>Runs windows and dialog on their own dispatcher thread.</summary>
@@ -110,21 +116,30 @@ public sealed class DialogOwnerFocusIntegrationTests
     {
         var mainDuring = true;
         var secondaryDuring = true;
-        var dialog = new ProbeDialog(() =>
+        var mainOwner = false;
+        var secondaryOwner = false;
+        var ownerProperty = typeof(CommonDialog).GetProperty("DialogOwner", BindingFlags.Instance | BindingFlags.NonPublic)!;
+        ProbeDialog? dialog = null;
+        dialog = new(() =>
         {
             mainDuring = main.IsEnabled;
             secondaryDuring = secondary.IsEnabled;
+            var selected = ownerProperty.GetValue(dialog);
+            mainOwner = ReferenceEquals(selected, main);
+            secondaryOwner = ReferenceEquals(selected, secondary);
         });
         _ = explicitOwner ? dialog.ShowDialog(main) : dialog.ShowDialog();
-        return new(mainDuring, secondaryDuring, main.IsEnabled, secondary.IsEnabled);
+        return new(mainOwner, secondaryOwner, mainDuring, secondaryDuring, main.IsEnabled, secondary.IsEnabled);
     }
 
     /// <summary>States observed during and after a modal presentation.</summary>
+    /// <param name="MainOwner">Whether the main window is the dialog owner.</param>
+    /// <param name="SecondaryOwner">Whether the secondary window is the dialog owner.</param>
     /// <param name="MainDuring">Main window enabled during presentation.</param>
     /// <param name="SecondaryDuring">Secondary window enabled during presentation.</param>
     /// <param name="MainAfter">Main window enabled afterward.</param>
     /// <param name="SecondaryAfter">Secondary window enabled afterward.</param>
-    private readonly record struct Observation(bool MainDuring, bool SecondaryDuring, bool MainAfter, bool SecondaryAfter);
+    private readonly record struct Observation(bool MainOwner, bool SecondaryOwner, bool MainDuring, bool SecondaryDuring, bool MainAfter, bool SecondaryAfter);
 
     /// <summary>Creates real platform hosts backed by controllable native windows.</summary>
     /// <param name="main">The main window.</param>

@@ -39,7 +39,7 @@ public sealed class FileDialogOwnerTests
                 return true;
             };
             await Assert.That(dialog.ShowDialog(owner)).IsTrue();
-            await Assert.That(observedEnabled).IsEqualTo(OperatingSystem.IsWindows());
+            await Assert.That(observedEnabled).IsTrue();
             await Assert.That(owner.IsEnabled).IsTrue();
             owner.IsEnabled = false;
             await Assert.That(dialog.ShowDialog(owner)).IsTrue();
