@@ -5,17 +5,21 @@
 // Licensed to the .NET Foundation under one or more agreements under the MIT license.
 using System.Collections;
 using System.IO.Packaging;
+using System.Text;
 using System.Windows.Markup;
 using System.Windows.Navigation;
 using MS.Internal;
 
 namespace System.Windows.Documents;
 
-/// <summary>Loads registered fixed-page package parts while preserving inline precedence.</summary>
+/// <summary>Loads registered fixed-page parts or restrictive loose XAML files while preserving inline precedence.</summary>
 public sealed partial class PageContent
 {
     /// <summary>The supported fixed-page part media type.</summary>
     private static readonly ContentType FixedPageMimeType = new("application/vnd.ms-package.xps-fixedpage+xml");
+
+    /// <summary>The parsed WPF unexpected-page-root diagnostic.</summary>
+    private static readonly CompositeFormat UnsupportedPageFormat = CompositeFormat.Parse(XpsValidationMessages.UnsupportedPageType);
 
     /// <summary>Checks inline or weakly cached page ownership without loading a source.</summary>
     /// <param name="pageVisual">The candidate fixed-page visual.</param>
@@ -47,7 +51,7 @@ public sealed partial class PageContent
             return;
         }
 
-        throw new NotSupportedException("PageContent.Source supports only registered package-backed fixed-page parts.");
+        throw new NotSupportedException("PageContent.Source supports registered package-backed fixed-page parts and .xaml file sources.");
     }
 
     /// <summary>Loads a registered fixed-page part after enforcing the caller's package context.</summary>
@@ -57,6 +61,12 @@ public sealed partial class PageContent
     private static FixedPage? LoadExternalPage(Uri? baseUri, Uri source)
     {
         XpsLoadingContext.EnforcePackageRelativeUri(baseUri, source);
+        if (source.IsFile)
+        {
+            object? result = XpsLooseFileMaterializer.Load(source);
+            return result is null or FixedPage ? (FixedPage?)result : ThrowUnsupportedPageType(result.GetType());
+        }
+
         EnsureSupportedTransport(source);
         Uri packageUri = PackUriHelper.GetPackageUri(source);
         Package package = PackageStore.GetPackage(packageUri) ?? throw new NotSupportedException("PageContent.Source requires an open package registered in PackageStore.");
@@ -73,6 +83,15 @@ public sealed partial class PageContent
     [SuppressMessage("Design", "CA2201", Justification = "Pinned WPF PageContent._LoadPageImpl throws ApplicationException for unsupported stream MIME types.")]
     [SuppressMessage("Design", "SST2409", Justification = "Pinned WPF PageContent._LoadPageImpl throws ApplicationException for unsupported stream MIME types.")]
     private static FixedPage? ThrowUnsupportedPageMimeType() => throw new ApplicationException(XpsValidationMessages.UnsupportedPageMimeType);
+
+    /// <summary>Preserves WPF's root-type exception outside the loose XAML parser boundary.</summary>
+    /// <param name="resultType">The unexpected root type.</param>
+    /// <returns>Never returns.</returns>
+    [DoesNotReturn]
+    [SuppressMessage("Design", "CA2201", Justification = "Pinned WPF PageContent._LoadPageImpl throws ApplicationException for an unexpected root type.")]
+    [SuppressMessage("Design", "SST2409", Justification = "Pinned WPF PageContent._LoadPageImpl throws ApplicationException for an unexpected root type.")]
+    private static FixedPage? ThrowUnsupportedPageType(Type resultType) =>
+        throw new ApplicationException(string.Format(Globalization.CultureInfo.CurrentCulture, UnsupportedPageFormat, resultType));
 
     /// <summary>Returns the current weakly cached page without opening its source.</summary>
     /// <returns>The live cached page, or null.</returns>

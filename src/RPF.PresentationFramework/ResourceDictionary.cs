@@ -56,6 +56,13 @@ public partial class ResourceDictionary : IDictionary, IDictionary<object, objec
         {
             ValidateSource(value);
 
+            if (IsUnsafe)
+            {
+                field = value;
+                Clear();
+                throw new NotSupportedException("Restrictive resource dictionary Source loading is not implemented.");
+            }
+
             lock (_gate)
             {
                 if (_isReadOnly)

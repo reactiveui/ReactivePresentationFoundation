@@ -9,8 +9,9 @@ namespace System.Windows.Documents;
 
 /// <summary>References an inline or registered package-backed fixed document.</summary>
 /// <remarks>
-/// Registered sources use schema validation and restrictive object construction. Loose sources,
-/// BAML, remote dictionaries, and WPF's inheritance isolation remain unsupported.
+/// Registered sources use schema validation and restrictive object construction. Loose sources
+/// in .xaml files use generic restrictive parsing, including filesystem-supported UNC locations.
+/// BAML, other source transports, remote dictionaries, and WPF's inheritance isolation remain unsupported.
 /// </remarks>
 [UsableDuringInitialization(false)]
 public sealed partial class DocumentReference : FrameworkElement, IUriContext

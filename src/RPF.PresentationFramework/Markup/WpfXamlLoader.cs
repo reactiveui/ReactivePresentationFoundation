@@ -15,17 +15,19 @@ internal static class WpfXamlLoader
     /// <summary>Loads all nodes from a reader and returns the created root object.</summary>
     /// <param name="reader">The XAML node reader.</param>
     /// <param name="baseUri">The URI used to resolve relative references.</param>
+    /// <param name="isUnsafe">Whether the trusted caller supplied restrictive nodes.</param>
     /// <returns>The root object created by the object writer.</returns>
-    internal static object Load(System.Xaml.XamlReader reader, Uri baseUri) => Load(reader, false, baseUri);
+    internal static object Load(System.Xaml.XamlReader reader, Uri baseUri, bool isUnsafe = false) => Load(reader, false, baseUri, isUnsafe);
 
     /// <summary>Loads all nodes from a reader and returns the created root object.</summary>
     /// <param name="reader">The XAML node reader.</param>
     /// <param name="skipJournaledProperties">Whether to skip journaled dependency properties.</param>
     /// <param name="baseUri">The URI used to resolve relative references.</param>
+    /// <param name="isUnsafe">Whether dictionaries must retain restrictive source provenance.</param>
     /// <returns>The root object created by the object writer.</returns>
-    internal static object Load(System.Xaml.XamlReader reader, bool skipJournaledProperties, Uri baseUri)
+    internal static object Load(System.Xaml.XamlReader reader, bool skipJournaledProperties, Uri baseUri, bool isUnsafe = false)
     {
-        WpfXamlLoaderState state = new(reader, null, skipJournaledProperties);
+        WpfXamlLoaderState state = new(reader, null, skipJournaledProperties, isUnsafe);
         object result;
         try
         {

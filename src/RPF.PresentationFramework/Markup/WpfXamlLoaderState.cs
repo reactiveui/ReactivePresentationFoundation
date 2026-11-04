@@ -34,6 +34,9 @@ internal sealed partial class WpfXamlLoaderState
     /// <summary>The style connector supplied by an existing root object.</summary>
     private readonly IStyleConnector _styleConnector;
 
+    /// <summary>Whether dictionaries created in this session retain restrictive source loading.</summary>
+    private readonly bool _isUnsafe;
+
     /// <summary>Whether line information capability has been checked.</summary>
     private bool _lineInfoInitialized;
 
@@ -55,11 +58,13 @@ internal sealed partial class WpfXamlLoaderState
     /// <param name="reader">The XAML node reader.</param>
     /// <param name="styleConnector">The connector supplied by an existing root object.</param>
     /// <param name="skipJournaledProperties">Whether to skip journaled dependency properties.</param>
-    internal WpfXamlLoaderState(System.Xaml.XamlReader reader, IStyleConnector styleConnector, bool skipJournaledProperties)
+    /// <param name="isUnsafe">Whether the trusted caller supplied a restrictive reader.</param>
+    internal WpfXamlLoaderState(System.Xaml.XamlReader reader, IStyleConnector styleConnector, bool skipJournaledProperties, bool isUnsafe = false)
     {
         Reader = reader;
         _styleConnector = styleConnector;
         _skipJournaledProperties = skipJournaledProperties;
+        _isUnsafe = isUnsafe;
         LineInfo = reader as IXamlLineInfo;
         XamlObjectWriterSettings settings = new()
         {
@@ -167,6 +172,11 @@ internal sealed partial class WpfXamlLoaderState
     /// <param name="args">The object instance that began initialization.</param>
     private void OnAfterBeginInit(object sender, XamlObjectEventArgs args)
     {
+        if (_isUnsafe && args.Instance is ResourceDictionary resourceDictionary)
+        {
+            resourceDictionary.IsUnsafe = true;
+        }
+
         if (args.Instance is UIElement uiElement)
         {
             int persistId = _persistId;

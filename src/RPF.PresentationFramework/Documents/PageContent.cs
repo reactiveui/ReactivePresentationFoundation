@@ -12,7 +12,8 @@ namespace System.Windows.Documents;
 
 /// <summary>Hosts a single fixed page and provides dispatcher-based page-root requests.</summary>
 /// <remarks>
-/// Registered package-backed fixed pages use the validated restrictive materializer. Other source transports,
+/// Registered package-backed fixed pages use the validated restrictive materializer. File .xaml sources use
+/// generic restrictive parsing, including filesystem-supported UNC locations. Other source transports,
 /// BAML, external resource dictionaries, and the WPF application-level inheritance boundary remain unsupported.
 /// </remarks>
 [ContentProperty(nameof(Child))]
