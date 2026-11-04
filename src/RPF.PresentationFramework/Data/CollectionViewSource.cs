@@ -5,6 +5,7 @@ using System.Collections;
 using System.Collections.ObjectModel;
 using System.Collections.Specialized;
 using System.ComponentModel;
+using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.Runtime.CompilerServices;
 
@@ -252,7 +253,7 @@ public partial class CollectionViewSource : DependencyObject, ISupportInitialize
     /// <returns>The registered dependency property.</returns>
     private static DependencyProperty RegisterReadOnlyProperty(
         string name,
-        Type propertyType,
+        [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicParameterlessConstructor)] Type propertyType,
         object defaultValue,
         out DependencyPropertyKey key)
     {

@@ -6,6 +6,8 @@ The strict Native AOT publish currently fails on `main`. A clean Linux source sn
 
 The `KeyTime` and `RepeatBehavior` converters use registered built-in converters for number and duration lookups, and `Duration` uses the registered instance lookup for formatting; a separate [focused Native AOT fixture](../../AnimationConverterAot/README.md) checks those paths and custom providers. The key, modifier and mouse-action value serializers and ParserContext XML whitespace conversion also use current registered converters; a separate [input serializer fixture](../../InputSerializerAot/README.md) checks provider behavior. Enum registration and the other registration and reflection diagnostics still prevent a strict folder smoke publish.
 
+The read-only `CollectionViewSource` property registration helper propagates its property-type constructor preservation requirement. A Fedora strict publish no longer reports its former IL2067 diagnostic, but still fails on other diagnostics and does not produce a verified Native AOT smoke executable.
+
 ```sh
 dotnet publish validation/FileDialogs/AotSmoke/RPF.FileDialogs.AotSmoke.csproj -c Release -f net10.0 -r linux-x64 --self-contained true -p:IlcTreatWarningsAsErrors=true
 data=$(mktemp -d /tmp/rpf-dialog-test-data-XXXXXX)
