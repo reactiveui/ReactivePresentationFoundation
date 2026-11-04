@@ -131,6 +131,11 @@ public sealed partial class FileDialogNativeTests
             return VerifyFocusedFolderNames();
         }
 
+        if (Environment.GetEnvironmentVariable("RPF_FOLDER_FAILURE_FOCUSED_TESTS") == "1")
+        {
+            return VerifyFocusedFolderFailure();
+        }
+
         var tests = ExecuteNativeScenarios();
         VerifyApplicationOwners();
         return tests;
@@ -165,7 +170,7 @@ public sealed partial class FileDialogNativeTests
             VerifySdkView(first, directory.FullName);
 #endif
             // Folder dialogs must run before application owner cleanup shuts down this dispatcher.
-            folderTests = VerifyFolderDialogs();
+            folderTests = Task.WhenAll(VerifyFolderDialogs(), VerifyFocusedFolderFailure());
         }
         finally
         {
